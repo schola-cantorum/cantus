@@ -80,7 +80,7 @@ curl http://localhost:8765/health
 
 ## 桌面（Win / macOS / Linux）
 
-桌面與筆電使用者請看 [`docs/quickstart-desktop.md`](./docs/quickstart-desktop.md)，內含五分鐘 API key 路徑的跨平台 walkthrough，Windows / macOS / Linux 不需設定本機 LLM 就能跑通。下方的 Colab 範例仍是 4-bit 本機 Gemma 的建議路徑。
+桌面與筆電使用者請看 [`docs/quickstart-desktop.md`](./docs/quickstart-desktop.md)，內含五分鐘 API key 路徑的跨平台 walkthrough，Windows / macOS / Linux 不需設定本機 LLM 就能跑通。下方的 Colab 範例仍是 4-bit 本機 Gemma 的建議路徑，已知限制寫在範例後面。
 
 ## 30-second Quickstart
 
@@ -99,6 +99,8 @@ result = agent.run("What is 17 plus 25?")
 final = result.stream[-1]  # FinalAnswerAction when the loop converged
 print(getattr(final, "answer", final))
 ```
+
+> **已知限制（OQ-015）。** 在 Colab 上，這條預設 prompt 路徑用 4-bit Gemma E2B 時，每一次有紀錄的執行都沒有模型輸出；上面用的 E4B 沒有驗證過。詳見[常見錯誤第 8 節](https://github.com/schola-cantorum/cantus/blob/main/docs/site/zh-tw/cookbook/errors.md)。修正預計在之後的版本推出。
 
 ## 多 provider 快速上手（v0.2.1）
 

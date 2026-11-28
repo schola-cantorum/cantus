@@ -2,7 +2,7 @@
 id: T-0028
 title: State the empty model output on the default prompt path (OQ-015) as a known limitation before v0.7.0
 epic: 0000-maintenance
-status: todo
+status: done
 blocked_by: []
 lightweight_reason: Changes documentation pages, the notebooks' Markdown cells, llms.txt prose and the generated docs/api corpus only; no change to cantus/ runtime behaviour, public API, tests, workflows, pyproject dependencies or guard scripts.
 ---
@@ -129,3 +129,68 @@ Out of scope:
 - Stages 1, 4, 5, 6, 8 and 9 run (ADR-0012); stage 6 is `/code-review` on the captured diff. Stage 7
   does not run.
 - No test code changes are planned; if one becomes necessary, its test plan table goes to the user first.
+- Implementation, 2026-11-28. Departures from the deliverable as written:
+  - Section 8 gains a second heading, "Safeguards for a model that does produce output", for the rest
+    of the section; the statement's own heading is as written in the deliverable.
+  - Links: the repository records no URL for the published site (no hostname in
+    `docs/site/.vitepress/config.ts`, no deploy workflow; `pyproject.toml` points at GitHub). The
+    READMEs and notebooks therefore link the page on GitHub at `blob/main`. `README.md` is the PyPI
+    description, so its link is absolute. Site pages use relative links with the heading anchor; the
+    GitHub links carry no anchor, deliberately, because GitHub's heading slugs were not checked, and
+    their text names section 8.
+  - Section 8 also corrects pre-existing claims it touched: the runtime check (renamed from "runtime
+    fallback") is the one that applies to the default `agent.run`; `parse_tool_call` raises
+    `GrammarError` instead of sharing the `validator_name`; the advice to switch to E4B through
+    `mount_drive_and_load` now excludes the default path until OQ-015 is fixed.
+- Items of T-0020's "Known, not changed" list (`T-0020:275-287`) that this ticket corrected:
+  - `llms.txt:152`: "asks the LLM for exactly one JSON object".
+  - `notebooks/README.md:17`: the grammar claim. Lines `:22` and `:27` carry no grammar claim on this
+    branch's base.
+  - `admin_setup.ipynb:13` (the first cell): the grammar claim.
+  - The task_template note's item 2: "spec-defined" and the `agent-runtime` Requirement.
+
+  The other items of that list are not touched. Items of T-0018's list (`T-0018:181-195`, section 8 of
+  `cookbook/errors.md`) that this ticket touched:
+  - the assumption that the agent decodes under a grammar (`:234` at `04d108e`): corrected;
+  - the "same `validator_name` at the grammar layer" sentence (`:238`): corrected;
+  - the replay example (`:258-262`) and its E4B line (`:254`): marked as illustrative and as not
+    expected on the default path. The replay's format is not corrected.
+
+  Retrospective decision 5 stays deferred for everything else.
+- Known residual left for the release step:
+  - The `#@markdown` note in `task_template.ipynb`'s variant code cell (`:48-52`) still suggests E4B
+    and points at `docs/cookbook/errors.md`.
+  - The Colab badges and raw URLs open the notebooks at `blob/v0.6.0`, which do not carry this
+    statement.
+
+  Both change with `cantus_version` at the release step.
+- Known residual left for OQ-015's epic: the `Agent.run` docstring (`cantus/core/agent.py:236-237`) and
+  `tests/test_failure_handling.py:282-286` (user's decision, 2026-11-28).
+- Not changed, judged unnecessary: `llms.txt:178` (`# or "E2B"` in the Tier 1 example). The
+  statement at `:152` covers it.
+- Stage 6 (`/code-review`, 2026-11-28): two `harness-reviewer` axes on the captured packet. Standards
+  gave 22 findings and Spec 21, none high. A delta review by a fresh reviewer then checked each one:
+  - 32 fixed, or needed no change (S-05, S-21 and F04 were records, not defects);
+  - 7 accepted as recorded here: the duplicated statement, the links, `llms.txt:178`, and the
+    release-step residuals;
+  - 4 not fully fixed in that pass: F07, F10, S-18 and F21.
+
+  The delta review also raised 17 new findings (N1–N17). All were applied in the same pass, together
+  with the four partial fixes; N16 was taken as the recorded decision on GitHub anchors. The fixes after
+  the delta review were not sent back to a reviewer. Raw output: `.scratch/T-0028/evidence/stage6-review-raw.json`
+  and `stage6-delta-review-raw.json` (local).
+- Stage 8 (2026-11-28): the final build in the in-app browser. Evidence:
+  `.scratch/T-0028/evidence/stage8-browser.md` (local).
+
+## Coverage report
+
+| AC | Evidence | Result |
+|---|---|---|
+| Every listed place carries the statement or a link, en and zh-tw; none says handled / retried / "not a bug" for E2B on the default path, or offers `max_iterations=12` as the remedy | `phrase-grep.txt` (saved grep, final content) | met |
+| Labels match OQ-015; nothing beyond its evidence | stage-6 Spec axis, then the delta review (`stage6-delta-review-raw.json`); its N1–N5 applied | met, after fixes not re-reviewed |
+| Notebooks: pin, Colab links and code cells byte-identical; nbformat valid | `notebook-checks.txt` | met |
+| `docs/api/` regenerated and equal to the generator's output; `vv_skip_baseline.json` unchanged; parity and sweep tests pass; fences of `quickstart.md` unchanged | `full-checks.txt` (docs/api hashes before and after regeneration; baseline unchanged), `docs-tests.txt`, `fence-diff.txt` | met |
+| pytest, ruff, mypy, dev-path guard, verify-project, docs build pass on the pushed commit | `full-checks.txt`, run on the committed tree; it records the commit | met on the commit it names; re-run if a later commit is pushed |
+| Nothing under `cantus/`, `tests/`, `scripts/`, `.github/workflows/`, `pyproject.toml` changes | `git diff --stat` in `full-checks.txt` | met |
+
+Not covered: the Colab surface itself (no run, by scope); rendering on GitHub and PyPI; Windows.

@@ -61,7 +61,7 @@ FinalAnswerAction
 4. 如果結果是 `ValidationErrorObservation` → 不會自動重跑任何東西；這個 observation 留在 stream 上，下一輪會把 feedback 攤給 LLM 看，讓它自己修正。
 5. 如果跑滿 `max_iterations` 都還沒收到 `FinalAnswerAction` → append 一筆 `MaxIterationsObservation` 後 return。
 
-預設額度是 `max_iterations=8` 與 `max_retries=3`。目前真正限制迴圈的只有 `max_iterations`：`max_retries` 會被接受，但每次驗證失敗都只是用掉一次 iteration，所以改它不會改變一次 run 的結果。像 Gemma 4 E2B 這類小模型常常會短路成一個空的 `final_answer`；遇到這種情況，呼叫端可以傳 `max_iterations=12`，給迴圈多一點空間收斂。這是呼叫端自行覆寫的設定，不是框架的預設值。
+預設額度是 `max_iterations=8` 與 `max_retries=3`。目前真正限制迴圈的只有 `max_iterations`：`max_retries` 會被接受，但每次驗證失敗都只是用掉一次 iteration，所以改它不會改變一次 run 的結果。確實有輸出的小模型，可能會短路成一個空的 `final_answer`；遇到這種模型，呼叫端可以傳 `max_iterations=12`，給迴圈多一點空間收斂。這是呼叫端自行覆寫的設定，不是框架的預設值。不過它對 Colab 上 4-bit Gemma 的已知限制預期沒有幫助：在那裡，每一次有紀錄的 E2B 執行，預設的 prompt 路徑都沒有輸出（E4B 未驗證），詳見[常見錯誤 → 已知限制（OQ-015）](../cookbook/errors.md#已知限制-預設-prompt-路徑沒有任何輸出-oq-015)。
 
 ## 三種錯誤閉環
 

@@ -80,7 +80,7 @@ curl http://localhost:8765/health
 
 ## Desktop (Win / macOS / Linux)
 
-Desktop and laptop users — see [`docs/quickstart-desktop.md`](./docs/quickstart-desktop.md) for a 5-minute API-key-backed walkthrough that works on Windows, macOS, and Linux. The Colab path below remains the recommended route for 4-bit local Gemma.
+Desktop and laptop users — see [`docs/quickstart-desktop.md`](./docs/quickstart-desktop.md) for a 5-minute API-key-backed walkthrough that works on Windows, macOS, and Linux. The Colab path below remains the recommended route for 4-bit local Gemma, with the known limitation stated after the quickstart.
 
 ## 30-second Quickstart
 
@@ -99,6 +99,8 @@ result = agent.run("What is 17 plus 25?")
 final = result.stream[-1]  # FinalAnswerAction when the loop converged
 print(getattr(final, "answer", final))
 ```
+
+> **Known limitation (OQ-015).** On Colab, this default prompt path produced no model output with 4-bit Gemma E2B in every recorded run; E4B, used above, has not been verified. See [Common errors, section 8](https://github.com/schola-cantorum/cantus/blob/main/docs/site/cookbook/errors.md). A fix is planned for a later release.
 
 ## Multi-provider quickstart (v0.2.1)
 

@@ -61,7 +61,7 @@ The first positional parameter is named `workflow_or_query` for forward compatib
 4. If the result is a `ValidationErrorObservation` → nothing is re-run automatically; the observation stays on the stream, and the next round shows the LLM the feedback so it can correct itself.
 5. If `max_iterations` is reached without a `FinalAnswerAction` → append a `MaxIterationsObservation` and return.
 
-The default budgets are `max_iterations=8` and `max_retries=3`. Only `max_iterations` bounds the loop today: `max_retries` is accepted, but every validation failure simply uses up one iteration, so changing it does not change a run. Small models such as Gemma 4 E2B often short-circuit to an empty `final_answer`; for those, callers may pass `max_iterations=12` to give the loop more room to converge. That is a caller-supplied override, not a framework default.
+The default budgets are `max_iterations=8` and `max_retries=3`. Only `max_iterations` bounds the loop today: `max_retries` is accepted, but every validation failure simply uses up one iteration, so changing it does not change a run. A small model that does produce output can short-circuit to an empty `final_answer`; for such a model, callers may pass `max_iterations=12` to give the loop more room to converge. That is a caller-supplied override, not a framework default. It is not expected to help with the known limitation of 4-bit Gemma on Colab, where the default prompt path produced no output in every recorded E2B run (E4B not verified); see [Common errors → Known limitation (OQ-015)](../cookbook/errors.md#known-limitation-empty-output-on-the-default-prompt-path-oq-015).
 
 ## Three error-closing loops
 

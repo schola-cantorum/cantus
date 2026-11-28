@@ -35,6 +35,8 @@ final = state.stream[-1]
 print("Agent answer:", getattr(final, "answer", final))
 ```
 
+> **Known limitation (OQ-015).** On Colab, 4-bit Gemma E2B through `mount_drive_and_load` produced no output on this default prompt path in every recorded run; E4B, the variant the notebook uses by default, has not been verified. See [Common errors → Known limitation (OQ-015)](./cookbook/errors.md#known-limitation-empty-output-on-the-default-prompt-path-oq-015). A fix is planned for a later release.
+
 ## What to Do After It Runs
 
 Once `agent.run` finishes, `state.stream` is an append-only `EventStream` that holds the entire Action / Observation sequence. To inspect the trace:
