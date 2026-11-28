@@ -2,8 +2,14 @@
 
 Close-out step 3 for epic 0001 (Tool rename, phase one), prepared on 2026-11-20 after the last ticket
 landed (`main` at `61ed932`). Agile principle 12: what to change about how the next epic runs. This
-file records what happened and what is proposed; **apart from decision 14, none of the proposals is decided**. The decisions
-are the user's, listed under "Decisions for the user", and the outcome of each will be added here.
+file records what happened and what is proposed. The decisions are the user's, listed under "Decisions
+for the user", with each outcome in its `Decision:` line. **Status on 2026-11-28:** decision 14 was taken
+on 2026-11-20; decisions 2, 15 and 16, and decision 9 in part, were taken on 2026-11-28. With them the
+epic is closed once the ticket file of T-0027, the ticket that `review.md` requires for C1 and C5, is committed
+on its ticket branch (it reaches `main` with that ticket's PR); C2 is covered by the exception recorded
+in `chain-analysis.md`. The other twelve decisions were deferred by the user to the next epic's
+stage 1 (by ADR-0017's order, async core); `OPEN-QUESTIONS.md` OQ-016 indexes them, following
+`docs/agents/workflow.md:215-216` by analogy (they are process decisions, not architecture-level ones). T-0027 and T-0028 are planned ids, not yet opened.
 
 Sources: the tickets' Comments, the two adversarial-review rounds, ADR-0018, and the session handoffs
 written during the epic. The handoffs are local files under `.proj.handoffs/`, which is not committed;
@@ -34,7 +40,7 @@ where an observation cites one, the evidence cannot be checked from the reposito
 ### 2. AC-40 (Colab T4 comparison) ends the epic 'not verified': the stage-8 protocol was written…
 
 - **What happened:** AC-40 (Colab T4 comparison) ends the epic 'not verified': the stage-8 protocol was written before anyone had run the surface, and the criterion cannot be falsified with the current prompt path. T-0010 ran on L4 (user's choice) and got a vacuous 60=60; T-0020 ran on T4 with the reading fixed in advance and got the same vacuous result (all 120 outputs empty).
-- **Evidence:** T-0010-wire-format-and-grammar.md:246, :282-287, :322-329; .proj.handoffs/_archive/2026-11-18-1405-...t0011.md:85-111 (L4, vacuous, 'not verified as written', user approved the PR on that basis) and :158-160 (retrospective items: 'AC-40 cannot be falsified with the current prompt', 'a stage-8 protocol written before anyone had run the surface needed three corrections'); T-0020-root-docs-notebooks-and-sweep.md:101-112 (reading decided before the run; D5b: closing the epic with AC-40 unverified is the user's decision at close-out), :327-361 (T4 result), :229; .proj.specs/OPEN-QUESTIONS.md:614-650 (OQ-015, added by T-0026 / PR #72).
+- **Evidence:** T-0010-wire-format-and-grammar.md:246, :282-287, :322-329; .proj.handoffs/_archive/2026-11-18-1405-...t0011.md:85-111 (L4, vacuous, 'not verified as written', user approved the PR on that basis) and :158-160 (retrospective items: 'AC-40 cannot be falsified with the current prompt', 'a stage-8 protocol written before anyone had run the surface needed three corrections'); T-0020-root-docs-notebooks-and-sweep.md:101-112 (reading decided before the run; D5b: closing the epic with AC-40 unverified is the user's decision at close-out), :327-361 (T4 result), :229; .proj.specs/OPEN-QUESTIONS.md:618-699 (OQ-015, added by T-0026 / PR #72; AC-40 at :672-673).
 - **Cost:** Two hand-run Colab sessions by the user (one driven through the user's Chrome), two challenger runs on the reading, a reports folder per run, and one AC that stays open. The run 'says nothing about the rename's effect on the model' (T-0020:346-347).
 - **Proposed change:** At stage 2/3, any AC whose stage-8 surface has never been exercised gets a feasibility probe (one dry run of the protocol on the baseline build) before the spec freezes; the Verifiability axis prompt asks 'has this protocol run once on the baseline?'. A vacuity rule is written into the AC itself rather than at the last ticket.
 - **Correction (review of this file):** the L4 run (T-0010) was driven by the agent in the user's browser at the user's request; only the T4 run (T-0020) was run by the user by hand.
@@ -86,7 +92,7 @@ where an observation cites one, the evidence cannot be checked from the reposito
 ### 9. T-0020's PR (#71) carried changes outside the reviewed range and outside the ticket
 
 - **What happened:** T-0020's PR (#71) carried changes outside the reviewed range and outside the ticket: (a) the Colab record program was committed without re-running `ruff check .`, failing CI; fixed by a per-file ignore in pyproject.toml; (b) with Auto-fix on, the stale pillow acknowledgement was deleted from `.github/workflows/supply-chain.yml` — a workflow change after stage 6/7's range `13ddcbc...dccb737`; T-0021's ticket text now describes an acknowledgement that no longer exists; (c) three OQ-014 (codemod) commits also rode on the ticket branch.
-- **Evidence:** T-0020:366-382 (both CI failures, the fix, 'outside the range stage 6 and stage 7 reviewed', 'T-0021's ticket still describes the acknowledgement it added; both are for the user to weigh at landing'); pyproject.toml:368-374; .github/workflows/supply-chain.yml:54-56, :125-127; .proj.tickets/0000-maintenance/T-0021-acknowledge-openhands-pillow-advisories.md:3, :42 (still describes the acknowledgement; status done); `git log 13ddcbc..tickets/T-0020/root-docs-notebooks-and-sweep` shows 8ccf904, 3de46d5, 47bee87 (OQ-014) and bcffb2d (pillow) on the branch; `git show --stat 6a92ab8` lists supply-chain.yml (35 lines), OPEN-QUESTIONS.md (+99), pyproject.toml. Whether the user asked for OQ-014 to go on that branch: OPEN-QUESTIONS.md:521 says the user raised the codemod on 2026-11-20; branch choice not read (inferred).
+- **Evidence:** T-0020:366-382 (both CI failures, the fix, 'outside the range stage 6 and stage 7 reviewed', 'T-0021's ticket still describes the acknowledgement it added; both are for the user to weigh at landing'); pyproject.toml:368-374; .github/workflows/supply-chain.yml:54-56, :125-127; .proj.tickets/0000-maintenance/T-0021-acknowledge-openhands-pillow-advisories.md:5, :42 (status done at :5; :42 still describes the acknowledgement); `git log 13ddcbc..tickets/T-0020/root-docs-notebooks-and-sweep` shows 8ccf904, 3de46d5, 47bee87 (OQ-014) and bcffb2d (pillow) on the branch; `git show --stat 6a92ab8` lists supply-chain.yml (35 lines), OPEN-QUESTIONS.md (+99), pyproject.toml. Whether the user asked for OQ-014 to go on that branch: OPEN-QUESTIONS.md:521 says the user raised the codemod on 2026-11-20; branch choice not read (inferred).
 - **Cost:** A workflow file changed with no stage-7 pass although AGENTS.md says workflow changes always get stage 7; a done maintenance ticket is stale; hard rule 1 (one branch per ticket) was stretched; the squash commit title hides the supply-chain and OQ changes.
 - **Proposed change:** (1) Pre-push checklist re-runs ruff/mypy/dev-paths/verify-project on the exact commit being pushed, including record-only commits. (2) Rule for Auto-fix: it may not edit `.github/workflows/`, `scripts/` or dependency files on a ticket branch; a CI failure not caused by the ticket becomes its own 0000-maintenance ticket. (3) Record in T-0021 (or a follow-up) that its acknowledgement was removed in #71. (4) OQ/unrelated records go on their own lightweight ticket, as T-0026 later did.
 - **Facts to weigh (review of this file):** the pillow removal is what T-0021's own guard was built to demand (it fails the job once the installed version differs from `acknowledged_for`), it only deletes ignore entries so the audit is stricter, the user had turned Auto-fix on for the PR, and the workflow file records the removal. T-0021's ticket describes what it delivered and is not wrong; it lacks a pointer to the removal. What remains true: a workflow file changed without a stage-7 pass, on another ticket's branch.
@@ -153,89 +159,104 @@ where an observation cites one, the evidence cannot be checked from the reposito
 
 ## Decisions for the user
 
-Each is open. "Suggested" is the preparing session's recommendation, not a decision.
+Each item's outcome is in its `Decision:` line (see the status at the top of this file). "Suggested" is the preparing session's recommendation, not a decision.
 
 1. **Does ADR-0018 become the project's general stage-8 rule?**
    - Options: (a) Accept as general: status accepted, add `enforcement: manual` + `## Enforcement`, amend Scope, OQ-001 stays open only for channel gateways and points at it; (b) accept for epic 0001 only and re-decide per epic; (c) keep proposed. If (a): also fold in the hygiene lessons (free port/bind check/stop by port, baseline control run) or leave them to a harness doc.
    - Evidence: docs/adr/0018-stage-8-runs-the-real-process.md:2, :60-64; .proj.handoffs/_archive/2026-11-17-2043-tool-rename-epic-t0007.md:72-80 (user chose to leave it proposed; enforcement field and section if accepted; OQ-001 stays open); .proj.specs/OPEN-QUESTIONS.md:34-37; docs/adr/0013-release-gate.md:24 and 0014:27 (existing Enforcement convention).
    - Suggested: (a)
-   - Decision: _open_
+   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective.
    - Note: option (a) needs more than a new Scope: the ADR's decision sentence, its build section and its identity section are written for epic 0001 and would be restated in general terms, or an Amendment section added. `enforcement: manual` with an Enforcement section follows ADR-0003's convention.
 
 2. **Is epic 0001 closed with AC-40 'not verified (vacuous)'?**
    - Options: (a) Close; AC-40 stays recorded as unverified and OQ-015 carries the cause into the async-core/prompt-assembly epic; (b) keep the epic open until a non-vacuous run exists (needs OQ-015 fixed first, i.e. another epic); (c) close and add an explicit re-run of the AC-40 comparison as an AC of the epic that resolves OQ-015.
-   - Evidence: T-0020-root-docs-notebooks-and-sweep.md:111-112 (D5b: the user's decision at close-out), :353-357 ('no later ticket repeats the run'); .proj.specs/OPEN-QUESTIONS.md:614-650 (OQ-015).
+   - Evidence: T-0020-root-docs-notebooks-and-sweep.md:111-112 (D5b: the user's decision at close-out), :353-357 ('no later ticket repeats the run'); .proj.specs/OPEN-QUESTIONS.md:618-699 (OQ-015; AC-40 at :672-673).
    - Suggested: (a)
-   - Decision: _open_
+   - Decision: (a), decided by the user on 2026-11-28, after decision 16 was answered. Epic 0001 is
+     to be closed with AC-40 recorded as not verified, under the condition stated at the top of this
+     file; OQ-015 carries the cause. "The default loop runs on Colab" becomes an input to the next
+     epic's stage 1 (by ADR-0017's order, async core), not a re-run of AC-40: AC-40 is bound to
+     epic 0001's branch build (`traceability.md:22`, protocol at `:197-199`, TR-150 at `:383`), and a
+     post-fix comparison against v0.6.0 would hold trivially, since v0.6.0 keeps the empty output.
+     Literally, AC-40's count half holds (60 ≤ 60, `spec.en.md:134`); "not verified" is the vacuity
+     reading fixed in advance in T-0010 (step 10, `T-0010:179-182`) and refined in T-0020 (D4–D7b,
+     `T-0020:101-112`). No written rule names closing an epic with an unverified criterion. The nearest
+     rule, `docs/agents/workflow.md:136-138`, stated for browser-reachable surfaces, covers a criterion
+     whose evidence no tool can obtain (it stays unverified and dependent gates stay blocked); AC-40's evidence was obtained and was
+     vacuous. T-0020 D5b (`:111-112`) left the close to the user.
    - Note: closing also depends on decision 16: `docs/agents/review.md` requires a ticket for each chain that crosses a trust boundary before the epic is called done.
 
 3. **ADR-0015, ADR-0016 and ADR-0017 are still `status: proposed`; ADR-0017's phase one is implemented and the Charter cites ADR-0015. Change any status now?**
    - Options: (a) ADR-0017 → accepted (phase one landed; phase two pending is stated in the ADR), 0015/0016 stay proposed until their epics; (b) accept 0015 as well since the Charter already relies on it; (c) leave all three until v0.7.0 is released.
-   - Evidence: docs/adr/0015-seams-with-mainstream-defaults.md:2, 0016:2, 0017:2 (all `status: proposed`); AGENTS.md Charter item 2 ('recorded in an ADR (ADR-0015)'); OPEN-QUESTIONS.md:619-620 ('ADR-0015, still `proposed`'); handoff constraint 'docs/adr/0017 不要改' applied during the epic (.proj.handoffs/2026-11-19-1735-next-session-prompt.md:35).
+   - Evidence: docs/adr/0015-seams-with-mainstream-defaults.md:2, 0016:2, 0017:2 (all `status: proposed`); AGENTS.md Charter item 2 ('recorded in an ADR (ADR-0015)'); OPEN-QUESTIONS.md:623-624 ('ADR-0015, still `proposed`'); handoff constraint 'docs/adr/0017 不要改' applied during the epic (.proj.handoffs/2026-11-19-1735-next-session-prompt.md:35).
    - Suggested: (a)
-   - Decision: _open_
+   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective.
 
 4. **What happens to the review items left unanswered at push in T-0014–T-0019 (and T-0016's two)?**
    - Options: Per item or per group: fix in a 0000-maintenance ticket / record as known and drop / defer to a named epic. Suggested groups: (1) page-content defects F-13 (zh-tw meaning inversion), FB-01 (medium), F-01, F-04, F-18, F-19, F-21, FA-05, FA-09, FB-06, FB-12; (2) migration-guide structure S-07, S-18, S-21, S-17, P-17; (3) test hygiene T-0014 S-03/S-04/S-15/S-16, T-0015 S-10/S-14–S-18/S-21/P-11/S-24/S-25; (4) docstrings S-05–S-07, SEC-T0014-1/-4; (5) docs/api generator S-26/P-14, checker self-tests S-11; (6) optional hardening sentences SEC-T0017-2/-3, T-0016's three sentences and ludus wording; (7) declined refactors T-0012 S6-19, T-0013 S-10.
    - Evidence: T-0014:158-176; T-0015:277-288; T-0016:245-250; T-0017:219-226; T-0018:235-243; T-0019:288-302; T-0012:265; T-0013:179; .proj.handoffs/2026-11-19-1735-tool-rename-epic-t0020.md:103-105.
    - Suggested: triage once into at most three maintenance tickets; drop the declined refactors
-   - Decision: _open_
+   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective.
 
 5. **Who owns the 'Known, not changed' lists of pre-existing inaccuracies (T-0018 R14, T-0020)?**
    - Options: (a) One 0000-maintenance documentation ticket that fixes them (lightweight path: docs only); (b) split: factual errors now, grammar/prompt claims wait for OQ-015's epic; (c) leave recorded.
    - Evidence: T-0018-remaining-site-pages.md:181-195; T-0020:275-287; _archive/2026-11-19-1340-tool-rename-epic-t0019.md:176-177 ('keeps growing (R14) with no ticket owning it').
    - Suggested: (b)
-   - Decision: _open_
+   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective. Two exceptions, both from the user's decisions of 2026-11-28: T-0027 (planned) adds the missing `PYTHONPATH=.` to the commands it rewrites (`T-0020:284-285`); T-0028 (planned, decision 15) corrects the grammar claims it touches, for example `notebooks/README.md:17` and `docs/site/cookbook/errors.md:234-236` (`T-0020:281`; T-0018:181-185), and names them in its Comments without editing T-0020. The rest of both lists stays deferred.
 
 6. **Should the approved test plan table (and challenger report, objections table, stage-6 findings/dispositions, mutation summary) be committed?**
    - Options: (a) Commit under `.proj.specs/<epic>/reports/T-NNNN/`; (b) keep the standing answer (row list in the ticket, rest in `.scratch/`) and tell reviewers not to re-raise it; (c) commit only the test plan table and stage-6 dispositions.
    - Evidence: Standing answer: _archive/2026-11-18-0013-tool-rename-epic-t0009.md:151-153; re-raised: T-0008:216, T-0014:167, T-0018:242 (S-05), T-0019:289 (S-07); T-0020:52, :234; claude-orchestration rule that the metacognition report stays in the conversation (CLAUDE.md entrypoint text).
    - Suggested: (c)
-   - Decision: _open_
+   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective.
 
 7. **Do fixes made after stage 6/7 need a re-review before push?**
    - Options: (a) Yes when they touch shipped files: one fresh-context delta review of the fix diff; (b) no: harness + mutation + stage 8 on the final commit is enough, disclosed at push (current practice); (c) only for fixes to code under `cantus/`.
    - Evidence: T-0019:301-302; T-0020:240-242; _archive/2026-11-18-2231-tool-rename-epic-t0016.md:107-110 (a review fix that was itself a tautology).
    - Suggested: (a)
-   - Decision: _open_
+   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective.
 
 8. **What may Auto-fix change on a ticket PR, and what is done about the #71 workflow edit?**
    - Options: Policy: (a) Auto-fix limited to failures the ticket caused, never `.github/workflows/`, `scripts/`, dependencies; (b) allowed but each such change needs a stage-7 pass before merge; (c) unrestricted as now. For #71 (already merged): (i) accept and annotate T-0021 that its acknowledgement was removed in #71; (ii) run a retroactive stage-7 look at the 35-line supply-chain.yml diff; (iii) nothing.
-   - Evidence: T-0020:374-382; .github/workflows/supply-chain.yml:54-56, :125-127; .proj.tickets/0000-maintenance/T-0021-acknowledge-openhands-pillow-advisories.md:3, :42; AGENTS.md lightweight-path text ('changes to workflows, dependencies or guard scripts still get stage 7').
+   - Evidence: T-0020:374-382; .github/workflows/supply-chain.yml:54-56, :125-127; .proj.tickets/0000-maintenance/T-0021-acknowledge-openhands-pillow-advisories.md:5, :42; AGENTS.md lightweight-path text ('changes to workflows, dependencies or guard scripts still get stage 7').
    - Suggested: policy (a); for #71: (i) accept and annotate T-0021
-   - Decision: _open_
+   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective.
    - Note: see the facts added to observation 9: the removal was what T-0021's guard demanded and it makes the audit stricter.
 
 9. **Open the maintenance tickets T-0020 promised, and in what order relative to the v0.7.0 release?**
    - Options: Four were named, 'opening each one is the user's call': (1) llms.txt v0.5.0 lines at release (reminder ticket or add to the release checklist); (2) install smoke and workflow import the installed package — before v0.7.0; (3) `persist-credentials: false` on six checkout steps (low); (4) `--host 0.0.0.0` without auth on three quickstart pages + an OQ on whether `cantus serve` should warn/refuse.
    - Evidence: T-0020:259-274.
    - Suggested: open (2) now, before the release; keep (1) as the reminder ticket the user chose; (4) is widened by the chain analysis; (3) low priority
-   - Decision: _open_
+   - Decision: in part, by the user on 2026-11-28: item (4) is absorbed by T-0027 (decision 16). For
+     the other items the 2026-11-20 decisions in T-0020 stand (`T-0020:259-274`): (1) a `0000-maintenance`
+     reminder ticket for the llms.txt lines; (2) the install-smoke ticket, finished before the v0.7.0
+     release (`:263-267`), which the user restated on 2026-11-27 in the session's conversation (not recorded elsewhere in the repository); (3) a low-priority ticket. When each
+     is opened is the user's call (`:273-274`), not decided here.
    - Note: the user decided on 2026-11-20 (T-0020, "Open stage 6 and stage 7 suggestions") that a `0000-maintenance` ticket holds the llms.txt reminder. Folding it into the release checklist instead would change that decision and amend ADR-0013 or `docs/DOCS_RELEASE_SIGNOFF.md`.
 
 10. **Change the handoff practice for the next epic?**
    - Options: (a) Distil the epic's standing procedure, role rules and pitfalls into committed docs (workflow.md / claude-orchestration.md / runtime.md) and restrict handoffs to state; (b) keep chained handoffs but forbid references to archived ones (each handoff self-contained); (c) keep as is and raise `expires.sessions`.
    - Evidence: .proj.handoffs/2026-11-19-1735-tool-rename-epic-t0020.md:3-5, :10-40, :155-156; docs/agents/runtime.md:171-175; AGENTS.md ('a handoff expires, so it stays out of history'); 2026-11-19-1735-next-session-prompt.md:9-39.
    - Suggested: (a)
-   - Decision: _open_
+   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective.
 
 11. **Is 15 tickets too large for one epic; set a split rule for the next one?**
    - Options: (a) Soft cap (e.g. ~8 tickets) checked at stage 4; (b) split by kind: behaviour epic and documentation/sweep epic under one spec; (c) no cap, but stage 3 treats a high round-2 P1 count as a split signal; (d) keep as is.
    - Evidence: Ticket list T-0006..T-0020 in .proj.tickets/0001-tool-rename-phase-one/; round-2.md:159 (14 P1 carried); _archive/2026-11-12-2356-...stage4.md:35-37 (43 ACs, 123 rows); hard rule 3 (P0 surviving round 2 means the epic is too large) did not trigger.
    - Suggested: (c)
-   - Decision: _open_
+   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective.
 
 12. **Write the guard-row / mutation practice into the /tdd rule (hard rule 2)?**
    - Options: (a) Yes: R/G/P row marking and mutation-as-evidence for G rows become the documented rule; (b) keep /tdd strict and require artificial reds; (c) keep the per-ticket 'approved exception'.
    - Evidence: _archive/2026-11-17-2043-tool-rename-epic-t0007.md:95-98, :159-160; T-0011:157-158; _archive/2026-11-18-2231-...t0016.md:106-110, :152-153; T-0020:155-157.
    - Suggested: (a)
-   - Decision: _open_
+   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective.
 
 13. **Add CI coverage for declared lower bounds (FastAPI 0.115, Textual 8.0)?**
    - Options: (a) A lower-bound job (uv resolution lowest-direct) as a maintenance ticket with stage 7; (b) raise the declared lower bounds to what is tested; (c) leave.
    - Evidence: T-0012:201, :270; T-0013:135, :168; _archive/2026-11-18-1836-tool-rename-epic-t0014.md:134-135.
    - Suggested: (a)
-   - Decision: _open_
+   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective.
 
 14. **Which branch carries the close-out artefacts (chain-analysis.md, evidence report, any ADR change)?**
    - Options: Handoffs say to ask before starting; not verified here whether this was already answered in the current session. Options: a `specs/0001-tool-rename-phase-one` follow-up branch, or a new `tickets/T-0027/...` maintenance branch (next free id after T-0026).
@@ -247,21 +268,75 @@ Each is open. "Suggested" is the preparing session's recommendation, not a decis
    - Options: (a) ship with a stated limitation in the release notes, the notebook and the README; (b) fix first, which needs a spec and therefore an epic.
    - Evidence: `.proj.specs/OPEN-QUESTIONS.md`, OQ-015; the defect is in v0.6.0 too.
    - Suggested: (a)
-   - Decision: _open_
+   - Decision: (a), decided by the user on 2026-11-28. v0.7.0 ships with OQ-015 stated as a known
+     limitation. A lightweight documentation ticket, T-0028 (planned, not yet opened), writes it into
+     the user-facing documents before the release, the root `README.md` and `README.zhTW.md` included:
+     E2B on the default prompt path produces no output (verified on an L4 and a T4), and the notebook's
+     default variant, E4B, has never been run (OQ-015, `OPEN-QUESTIONS.md:659-663`). The same ticket
+     corrects the texts that say the opposite, for example `notebooks/task_template.ipynb:102-103`
+     ("not a bug"), `notebooks/README.md:17` and `docs/site/cookbook/errors.md:234-236`. The CHANGELOG line
+     comes from `/tw-emoji-release-note` at the release step. Facts behind the call: ADR-0013's gate
+     (`:14-22`) asks for no Colab run; both Colab runs recorded empty output on v0.6.0 as well
+     (OQ-015, `OPEN-QUESTIONS.md:632-638`); the loader is unchanged since v0.6.0 (`git diff --stat
+     v0.6.0 HEAD -- cantus/model/loader.py` is empty, run on 2026-11-28 at `d1a3030`; local, untracked
+     record `.scratch/epic-0001-close-out/2026-11-28/round2/loader-diff-since-v060.txt`), and the prompt changed only in
+     its key names, the `error_type` value, the parse-feedback texts and event reprs
+     (`spec.en.md:204-205`), not in its layout or the missing output-format instruction; a fix is
+     runtime behaviour and needs a spec; its likely home (OQ-015 does not settle it), the async-core
+     epic, is expected to ship as v0.8.0 (ADR-0017:36).
+     Known residual, decided by the user on 2026-11-28: the `Agent.run` docstring
+     (`cantus/core/agent.py:236-237`) keeps advising E2B users to pass `max_iterations=12`, and
+     `tests/test_failure_handling.py:282-286` asserts it. Both are left for the epic that fixes OQ-015,
+     where OQ-015 records them. T-0028 still corrects the same advice in the user-facing documents
+     (for example `task_template.ipynb:103`), so the docstring and the documents disagree until then.
 
 16. **Which tickets are opened for the chains that cross a trust boundary (C1, C2, C5)?**
    - Options: the three proposals in `review/chain-analysis.md`, "Tickets this analysis asks for".
    - Evidence: `docs/agents/review.md` requires a ticket before the epic is called done.
    - Suggested: open the documentation ticket now (C1, C5). For C2, an open question is not enough under `review.md`: either open a ticket, `status: pending`, in the epic that will carry the runtime change (a small `cantus serve` hardening epic before v0.7.0, or the next epic that touches the server), or approve an explicit exception and record it. The three questions go to `OPEN-QUESTIONS.md` with the documentation ticket.
-   - Decision: _open_
+   - Decision: decided by the user on 2026-11-28, as suggested; for C2 the user chose the explicit
+     exception among the suggested options.
+     - **C1 and C5:** the lightweight documentation ticket T-0027 (planned, not yet opened), widened
+       beyond the proposal in `chain-analysis.md` by the facts found when it was checked: the three
+       zh-tw channel pages; a `CANTUS_SERVE_BEARER_TOKEN` step wherever `--auth-mode bearer` is added
+       (without it the server exits 1, `cantus/serve/security.py:81-85`, `cantus/cli.py:301-305`);
+       `docs/site/protocols/serve.md:109`, which calls auth `none` fit for loopback and teaching; and
+       the quickstart's "running on 127.0.0.1" right after the `0.0.0.0` command. The quickstart drops
+       `--host 0.0.0.0` and binds `127.0.0.1` with bearer auth (user, 2026-11-28, after review), which
+       replaces both options of proposal 1 for the quickstart; the documents advise bearer auth even on
+       loopback, which is also C2's interim mitigation (below). It absorbs the quickstart ticket of
+       decision 9, item (4). The three open questions are to be added to `OPEN-QUESTIONS.md` by T-0027
+       in proposal 3's wording; the first keeps both options, warn or refuse on a non-loopback host
+       with auth none: the two warnings a default start prints
+       (`cantus/serve/app.py:198-206`, `cantus/cli.py:307-313`) do not look at the host.
+     - **C2:** an explicit exception to `docs/agents/review.md`'s rule, approved by the user on
+       2026-11-28; its terms are in `chain-analysis.md`, "Decisions on the tickets". A ticket is not
+       opened now because no compliant home exists yet (inferred from these facts): a ticket in an epic
+       directory without a spec fails `tests/test_collaboration_workflow.py:132-136`; `0000-maintenance`
+       is excluded because the fix changes HTTP behaviour (`docs/agents/workflow.md:175-176`); a pending
+       ticket under epic 0001 would pass the check but falls outside its frozen spec. Revisit
+       condition, as amended by the user on 2026-11-28 after review: the next epic that touches
+       `cantus serve` (expected: async core) decides at its stage 1 whether C2 is in its spec, and at
+       the latest its stage 4 opens C2's ticket, `status: pending` if it is not. Before that epic's
+       spec is written, the browser leg of C2 is run once in a real browser.
+       Interim mitigation, in T-0027: the documents advise bearer auth even on loopback. Verified on
+       2026-11-28 in process (FastAPI `TestClient`, no browser,
+       `.scratch/T-0027/c2-bearer-check-2026-11-28.txt`, local and untracked): with bearer auth on, C2's
+       cross-site `text/plain` POST gets 401 and the tool body does not run; with auth none it gets 200
+       and the body runs. What a real browser does is not verified. The default configuration stays
+       exposed until the runtime fix lands, and `/openapi.json` stays public under auth (C5).
 
 17. **Is the codemod of OQ-014 built, in which form, and when?**
    - Options: see OQ-014.
-   - Evidence: `.proj.specs/OPEN-QUESTIONS.md`, OQ-014 ("Revisit when: epic 1 closes").
+   - Evidence: `.proj.specs/OPEN-QUESTIONS.md`, OQ-014 (its Revisit when first read "epic 1 closes"; on 2026-11-28 it became the next epic's stage 1, `OPEN-QUESTIONS.md:609-614`).
    - Suggested: undecided between two paths. A standalone script outside `cantus/` can fit ADR-0012's letter, but it rewrites users' files, OQ-014 lists the safety requirements a spec would have to state, and ADR-0012 says that in doubt a change is not lightweight; so the full pipeline, or the lightweight path with stage 7 kept, are the candidates. The user's stated preference is to consider it before the async-core epic.
-   - Decision: _open_
+   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective.
 
 ## Candidate ADRs and rule changes
+
+- Added 2026-11-28: whether `docs/agents/review.md`'s chain-analysis rule gains a written exception
+  clause (who approves, what the record must state, the revisit condition). C2's exception at this
+  close-out is a one-off with no clause behind it (`review/chain-analysis.md`, "Decisions on the tickets").
 
 - Amend ADR-0018: status proposed -> accepted as the general stage-8 rule; add `enforcement: manual` and an `## Enforcement` section (convention of ADR-0013/0014); rewrite Scope (docs/adr/0018:60-64); keep OQ-001 open for channel gateways and point it at the ADR (per _archive/2026-11-17-2043-...t0007.md:72-80). Optionally add harness hygiene (free port, bind check, stop by port, baseline control run, corrected record when an earlier stage-8 record proves vacuous, cf. T-0020 D19).
 - Status of ADR-0015 / ADR-0016 / ADR-0017 (all `proposed`, dated 2026-11-12): ADR-0017 phase one is implemented and merged; the Charter cites ADR-0015 as the record of seams. Candidate: accept ADR-0017 (with a note that phase two is pending) and state a rule for when a `proposed` ADR that the Charter relies on becomes `accepted`.
@@ -276,30 +351,60 @@ Each is open. "Suggested" is the preparing session's recommendation, not a decis
 
 ## Candidate tickets and open questions
 
-- From the chain analysis: the documentation ticket for C1 and C5 (the SEC-T0020-6 ticket below, widened by the channel pages and the documentation routes); a ticket for C2 (runtime, needs a spec); three open questions (non-loopback host with auth none; documentation routes under auth; `validate_args` and hooks over HTTP).
-- OQ-014 (codemod) and OQ-015 (empty model output on Colab) are open and need a decision here: see decisions 17 and 15.
+- From the chain analysis: the documentation ticket for C1 and C5 (the SEC-T0020-6 ticket below, widened by the channel pages and the documentation routes); a ticket for C2 (runtime, needs a spec); three open questions (non-loopback host with auth none; documentation routes under auth; `validate_args` and hooks over HTTP). (2026-11-28: C1 and C5 → T-0027; C2 → the exception recorded in `chain-analysis.md`; the three questions → T-0027.)
+- OQ-014 (codemod) and OQ-015 (empty model output on Colab) are open: decision 15 settled only the release question (2026-11-28), decision 17 was deferred to the next epic's stage 1.
 
 - Ticket (0000-maintenance, before v0.7.0): make `scripts/smoke_install.sh` and the cross-platform-install workflow import the installed package rather than the checkout's source tree (T-0020:263-267, SEC-T0020-8; ADR-0013 item 4 relies on it). Stage 7 applies.
 - Ticket (0000-maintenance, release reminder) or ADR-0013/DOCS_RELEASE_SIGNOFF.md checklist addition: v0.7.0 release-step edits — llms.txt :7-9 version lines (T-0020:259-262), the guide's 'Status: unreleased' line and V5 (T-0019:293-297), `blob/v0.7.0` links live only after the tag, notebook `cantus_version`/Colab links (spec D7), channel pages' `>=0.7.0` (SEC-T0018-6).
 - Ticket (0000-maintenance, low): `persist-credentials: false` on the six checkout steps of the five workflows other than test.yml (T-0020:268-269; stage 7 runs).
-- Ticket (0000-maintenance, docs) + open question: `--host 0.0.0.0` without auth on the three quickstart pages; OQ: should `cantus serve` warn or refuse on a non-loopback host with auth none (T-0020:270-272; related chain inputs SEC-T0018-5, SEC-T0016-5, SEC-T0012-2).
+- Ticket (0000-maintenance, docs) + open question: `--host 0.0.0.0` without auth on the three quickstart pages; OQ: should `cantus serve` warn or refuse on a non-loopback host with auth none (T-0020:270-272; related chain inputs SEC-T0018-5, SEC-T0016-5, SEC-T0012-2). (2026-11-28: absorbed by T-0027.)
 - Ticket (0000-maintenance): annotate T-0021 (or add a follow-up record) that its pillow 12.3.0 acknowledgement was removed in PR #71; decide whether the supply-chain.yml diff gets a retroactive stage-7 look (T-0020:374-382).
 - Ticket (0000-maintenance, docs): page-content defects left open — F-13 (zh-tw/protocols/adapters.md:330 meaning inversion), FB-01 (quickstart-desktop :127/:150 provider function calling vs agent tools, medium), F-01 ('system prompt' wording), F-04/F-18/F-19/F-21, FA-09/FB-06, FB-12 (interactive manual data under docs/site/public/ still teaches `@skill`) — T-0017:219-226, T-0018:235-243.
-- Ticket (0000-maintenance, docs): the 'Known, not changed' lists — T-0018:181-195 (R14) and T-0020:275-287; items about grammar-constrained decoding claims may wait for OQ-015's epic.
+- Ticket (0000-maintenance, docs): the 'Known, not changed' lists — T-0018:181-195 (R14) and T-0020:275-287; items about grammar-constrained decoding claims may wait for OQ-015's epic. (2026-11-28: decision 5 deferred; T-0027 and T-0028 take the items named in its Decision line.)
 - Ticket or drop (user's call): migration-guide structure S-07, S-18, S-21, S-17, P-17 (T-0019:288-302).
 - Ticket or drop: test hygiene and declined refactors — T-0014 S-03/S-04/S-15/S-16 (:158-169), T-0015 S-10/S-14-S-18/S-21/P-11/S-24/S-25 (:277-288), T-0012 S6-19 (:265), T-0013 S-10 (:179), T-0017 S-11 and S-26/P-14 (docs/api generator, :219-222). T-0015 S-21/P-11 matters for phase two: removing `tests/legacy/` would take the new-name checks in test_final_exports.py with it (D2 decided it stays for now, T-0020:63).
 - Ticket (0000-maintenance, stage 7 because CI changes): CI job for declared lower bounds — FastAPI 0.115 and Textual 8.0 (T-0012:201/:270, T-0013:135/:168).
 - Ticket: root-cause the local Python 3.10-3.12 page-runner failure (pydantic reaches ssl after the runner's preamble replaces socket.socket; 15 page-execution tests) so local matrices do not depend on PR CI (_archive/2026-11-19-1212-...t0018.md:144-147).
 - Settled, no new item needed (say so at the retrospective): D1 the lower-case 'skill' prose in cantus/protocols/_common.py:4, cantus/core/result.py:15, tests/cli/fixture_registry.py:3 stays, recorded as known and unowned; D2 tests/legacy/test_final_exports.py stays; D3 docs/README.md:64 stays (T-0020:61-64). T-0020's S-14, S-15, S-16, FB-11 were decided 'not adopted' on 2026-11-20 (T-0020:249-267).
-- Already open, no action in this epic: OQ-010-OQ-013 (later epics), OQ-014 codemod (user wants it considered before the async-core epic, OPEN-QUESTIONS.md:515-524), OQ-015 empty model output on Colab (614ff). OQ-001 stays open; update its text to point at ADR-0018 if the ADR is accepted.
+- Already open: OQ-010-OQ-013 (later epics, no action in this epic); OQ-014 codemod (decision 17, deferred to the next epic's stage 1; OPEN-QUESTIONS.md:515-524); OQ-015 empty model output on Colab (decision 15 settles only the release; the fix stays open, 618ff). OQ-001 stays open; update its text to point at ADR-0018 if the ADR is accepted.
 - Open question candidate: phase-two / epic-2 inputs noted but unowned — core imports grammar (`_action_name`), a stage-6 finding that followed from an approved decision (_archive/2026-11-18-1405-...t0011.md:66-69, :160-161); hooks and validate_args do not run over HTTP (R2-5 family, chain-analysis input) — confirm these are carried by the chain analysis or an OQ rather than only by handoffs.
 - Open question candidate: reviewer-context isolation — the host injects CLAUDE.md and the memory index into fresh reviewers (round-1.md:15-16, round-2.md:153-155); is that acceptable under hard rule 3 or does the next epic need a control?
 - Correction to carry: T-0013's recorded AC-42 result was vacuous (servers could not bind, errno 48) and is superseded only in T-0020's Comments (D19, T-0020:113-116); decide whether T-0013's ticket gets a pointer.
 
 ## 給使用者（zh-TW）
 
-這份是 epic 0001 的 retrospective 草稿：記錄這個 epic 實際怎麼跑、花了什麼代價，以及下一個 epic 建議怎麼
-改。除了第 14 題（close-out 的分支，你已在 2026-11-20 決定）以外，其餘都是提案，還沒有決定。
+這份是 epic 0001 的 retrospective：記錄這個 epic 實際怎麼跑、花了什麼代價，以及下一個 epic 建議怎麼改。
+
+**2026-11-28 的狀態：關閉 epic 0001 所需的決定都已做出；T-0027 的票檔 commit 到它的票分支上之後，epic 就算完成。**
+你在這天回答了這次提出的四個問題。關 epic 需要的是第 2、16 題，第 15 題影響的是發版：
+
+- **C1 與 C5（第 16 題）：** 採建議，開文件維護票 T-0027。quickstart 拿掉 `--host 0.0.0.0`，改成綁 `127.0.0.1` 並開 bearer
+  （你在審查後同意）；文件建議連 loopback 也開 bearer，這同時是 C2 的暫時緩解。這張票也負責：
+  - 把三則待決問題寫進 `OPEN-QUESTIONS.md`；第一則保留「警告或拒絕」兩個選項。
+  - 補上指令缺少的 `PYTHONPATH=.`。這是第 5 題清單裡的一項，你同意先處理；T-0028 也會修正它碰到的 grammar 說法，
+    第 5 題其餘的項目仍然延後。
+- **C2（第 16 題）：** 在建議的選項中選了「明確核准例外」，這是單次的例外。
+  - **重新檢視的條件**（你在審查後同意的調整版）：下一個動到 `cantus serve` 的 epic（預期是 async core）在 stage 1 決定
+    C2 要不要列入 spec；最晚在 stage 4 開出 C2 的票，沒列入範圍就先以 pending 開。
+  - **寫那個 epic 的 spec 之前：** 先在實際的瀏覽器跑一次 C2 的瀏覽器那一段（link 4）。細節在 `chain-analysis.md`，
+    OQ-016 也列了這個條件。
+  - **runtime 修正之前的暴露：** 預設設定仍然暴露在外，文件路由（例如 `/openapi.json`）在開了 auth 後也仍然公開。
+    T-0027 會先在文件中建議連 loopback 也開 bearer。
+  - **已驗證，沒有經過瀏覽器：** 2026-11-28 在 process 內確認，開了 bearer 時跨站請求回 401，tool 不會執行。
+- **AC-40（第 2 題）：** 採建議，在 AC-40 未驗證的情況下關閉 epic。
+- **v0.7.0（第 15 題）：** 採建議，照常發行，OQ-015 列為已知限制，由文件維護票 T-0028 在發版前寫進對外文件
+  （含兩份根目錄 README），並修正說法相反的文字（例如 task_template 的「not a bug」），同時寫明預設的 E4B 從沒跑過。
+  - `Agent.run` 的 docstring 仍然建議 `max_iterations=12`，測試也斷言這項建議。你決定先記成已知殘留，留到修 OQ-015 的 epic；
+    在那之前，docstring 和對外文件的說法不一致。
+
+第 9 題只決定了一項：quickstart 那張票併入 T-0027。其餘三項沿用 2026-11-20 的決定，什麼時候開票由你決定。
+install smoke 要在發版前完成，這是你在 2026-11-27 的對話中再次確認的，repo 裡沒有其他紀錄。
+
+第 14 題在 2026-11-20 已決定。其餘十二題（第 1、3–8、10–13、17 題）你決定留到下一個 epic 的 stage 1 再回答；
+照 ADR-0017 的順序，下一個 epic 是 async core。這十二題的索引記在 `OPEN-QUESTIONS.md` 的 OQ-016。
+另外，OQ-014 補記了延後的紀錄，OQ-015 補記了第 15 題的決定與一項已知殘留。T-0027 與 T-0028 是預定的票號，還沒開出。
+
+以下是 2026-11-20 準備這份檔案時的說明，保留作為紀錄。
 
 關 epic 之前一定要回答的是第 2 題與第 16 題：AC-40 未驗證下要不要關，以及三條跨信任邊界的鏈要開哪些票。
 依 `review.md`，C2 必須有票（可以是 pending），只記成待決問題不夠，除非你明確核准例外。第 15 題（v0.7.0

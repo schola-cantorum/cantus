@@ -603,11 +603,15 @@ and needs a spec; a script or an agent prompt may fit the lightweight path (ADR-
 - Whether later epics that rename public names add their own rules to the same tool.
 
 **Not blocked.** Epic 1 and its close-out; the v0.7.0 release (the guide and the warnings are
-complete without a codemod); the async-core epic's stage 1, unless the user decides the codemod
-goes first.
+complete without a codemod); the async-core epic's requirement, which its stage 1 converges together
+with this question.
 
-**Revisit when.** Epic 1 closes: decide at the retrospective, before the async-core epic reaches
-stage 1, whether the codemod is built, in which form, and on which path.
+**Revisit when.** The next epic (expected: async core) starts stage 1: decide there, before its spec
+is written, whether the codemod is built, in which form, on which path, and whether it goes first.
+Superseded condition: this entry first said "Epic 1 closes: decide at the retrospective"; on
+2026-11-28 the user deferred retrospective decision 17 to the next epic's stage 1 (see OQ-016). The
+user's preference to consider the codemod before the async-core work starts is kept by deciding it at
+that stage 1.
 
 ---
 
@@ -666,9 +670,16 @@ and the fix changes what the model receives, which is runtime behaviour and need
   server side. They were not run for this question.
 
 **Blocks.** Epic 1's AC-40 stays unverified for this reason: with no output, the comparison cannot
-see the rename (T-0020, D5b leaves closing the epic to the user). Choices still open:
-- Whether the v0.7.0 release waits for a fix or ships with this stated as a known limitation. The
-  defect is in v0.6.0 too, and ADR-0013's gate does not ask for a Colab run. The user decides.
+see the rename (T-0020, D5b leaves closing the epic to the user).
+
+Decided on 2026-11-28 (epic 1 retrospective, decision 15):
+- v0.7.0 does not wait for a fix. It ships with this stated as a known limitation, written into the
+  user-facing documents before the release by the `0000-maintenance` ticket T-0028 (planned).
+- A known residual is left for the fix: the `Agent.run` docstring advises E2B users to pass
+  `max_iterations=12` (`cantus/core/agent.py:236-237`), and `tests/test_failure_handling.py:282-286`
+  asserts the advice. Both runs above used twelve turns per query and got no output.
+
+Choices still open:
 - The fix. Candidates: add an output-format instruction to the bare prompt and keep the text-JSON
   path (the L4 diagnostic got a JSON object with a `thought` key this way); apply the chat template,
   in `ModelHandle.generate` or in the prompt-assembly seam; or both.
@@ -684,5 +695,66 @@ see the rename (T-0020, D5b leaves closing the epic to the user). Choices still 
 was shown on Colab. Work on local providers is not held up by this question, which is not a claim
 that they were verified. The codemod question (OQ-014).
 
-**Revisit when.** The async-core epic reaches stage 1, or a ticket for a fix before the v0.7.0
-release is opened, whichever comes first.
+**Revisit when.** The async-core epic reaches stage 1. (The alternative trigger, a ticket for a fix
+before the v0.7.0 release, fell away on 2026-11-28 with decision 15.)
+
+---
+
+## OQ-016 — Which of epic 1's retrospective decisions does the next epic take up, and how?
+
+**Deferred on:** 2026-11-28
+**Status:** open
+
+**Reason.** At epic 1's close-out the user answered decisions 2 and 16, which closing the epic needs,
+decision 15, which the release needs, and part of decision 9. The user deferred the other twelve to
+the next epic's stage 1; by ADR-0017's order that epic is async core. They are process and record
+decisions about how the next epic runs, not architecture-level ones, so they are settled best when
+that epic's requirement converges. `docs/agents/workflow.md:215-216` sends retrospective questions
+that are not yet answerable here; this entry follows it by analogy, as an index, so the next stage 1
+finds them. Each decision's options, evidence and suggestion stay in the retrospective and are not
+repeated here.
+
+**Evidence.** All in `.proj.specs/0001-tool-rename-phase-one/review/retrospective.md`, "Decisions for
+the user". Verified: each `Decision:` line below reads "deferred by the user on 2026-11-28 to the next
+epic's stage 1".
+- 1: ADR-0018 as the general stage-8 rule. Verified: ADR-0018:60-61 names epic 1's close-out
+  retrospective as the place to decide it, and it is still `status: proposed`.
+- 3: the status of ADR-0015, ADR-0016 and ADR-0017. Verified: accepting any of them as written fails
+  `tests/test_guardrail_config.py:750-778` unless the ADR gains `enforcement: manual` with an
+  `## Enforcement` section, or a control that cites it.
+- 4: review items left unanswered at push in T-0014 to T-0019.
+- 5: who owns the "Known, not changed" lists (T-0018 R14, T-0020). Two exceptions follow from the
+  user's decisions of 2026-11-28: T-0027 (planned) adds the missing `PYTHONPATH=.` on the commands it
+  rewrites, and T-0028 (planned, decision 15) corrects the grammar claims it touches.
+- 6: committing test plan tables and stage-6 dispositions.
+- 7: re-review of fixes made after stage 6 and 7.
+- 8: what Auto-fix may change on a ticket PR, and the #71 workflow edit. Inferred: the v0.7.0 release
+  security review covers `v0.6.0..` the release commit, so it includes that edit.
+- 10: handoff practice.
+- 11: epic size.
+- 12: R/G/P marking of test plan rows.
+- 13: CI coverage of declared lower bounds. Inferred: its option (b) changes dependency bounds that
+  ship in the wheel metadata, so choosing (b) after v0.7.0 means a later release.
+- 17: the codemod, which is OQ-014.
+
+Also for that stage 1, from the same close-out:
+- C2's exception (`review/chain-analysis.md`, "Decisions on the tickets"). The next epic that touches
+  `cantus serve` (expected: async core) decides at its stage 1 whether C2 is in its spec, and at the
+  latest its stage 4 opens C2's ticket, `status: pending` if it is not. Before that spec is written,
+  C2's browser leg is run once in a real browser.
+- Proposals with no numbered decision: observations 2, 5, 11, 12 and 16 in full; parts of others:
+  observation 3's committed stage-8 drivers, observation 7's push-gate disposition rule (decision 4
+  covers only the items already accumulated), observation 8's readings re-check step, observation 9's
+  items (1) and (4), observation 13's root cause of the local 3.10–3.12 page-runner failure,
+  observation 14's committed documentation harness, and observation 15's question of an earlier
+  version bump. The main proposals of observations 1 and 15 are covered by decisions 11 and 9.
+- The retrospective's two open-question candidates (reviewer-context isolation; phase-two inputs
+  that have no owner), its correction to carry (a pointer from T-0013 to T-0020's D19), and the
+  candidate rule on an exception clause for `docs/agents/review.md`'s chain rule.
+
+**Blocks.** Nothing in epic 1 or in the v0.7.0 release. The candidate options are in the
+retrospective, decision by decision, and are not ruled in or out here.
+
+**Not blocked.** Closing epic 1, T-0027, T-0028 and the v0.7.0 release.
+
+**Revisit when.** The next epic (expected: async core) starts stage 1.

@@ -58,7 +58,7 @@ is the user's decision; the proposals are under "Tickets this analysis asks for"
 | B5. Tool arguments -> tool body (three entry paths) | (1) Tool.run / __call__ and the HTTP endpoint do not validate or run hooks (tool.py:82-87; app.py:249); documented as V6 and in ludus-migration.md:26. So the same tool has different guarantees per entry path. (2) Remote adapter tools trust the remote schema: validate_args only checks that args is a dict (adapters/_remote_tool.py:58-63), so model-supplied arguments reach the remote framework unvalidated. (3) pydantic validation is type coercion, not authorization: no path/command allow-listing exists in cantus; that is left to the tool body. (4) hooks are developer-set and not checked for callability at construction (security-T-0006.md:24, accepted). |
 | B6. Remote frameworks / MCP servers -> cantus (adapters) | (1) The MCP adapters do not work against MCP SDK 1.x; behaviour is deferred to epic 2 (spec.en.md:226-227, 266), so the controls above are untested against a real server. (2) Remote descriptions enter the prompt verbatim (prompt-injection vector) and nothing consumes is_remote to gate or label them (inferred: no reader of is_remote found in agent.py). (3) A re-exported remote tool loses is_remote (security-T-0011.md:20). (4) Remote tool names are not constrained before they become a registry key or, if served, a URL path segment /tools/{name} (app.py:277; inferred, not exercised). (5) export_as_mcp_server exposes tool bodies without hooks or validate_args, same as B5 (security-T-0017.md:25). |
 | B7. Documentation / notebooks / scripts -> student machine | (1) quickstart-desktop teaches cantus serve --host 0.0.0.0 with no --auth-mode (docs/site/quickstart-desktop.md:78; same in zh-tw and docs/quickstart-desktop.md:72); flagged as SEC-T0020-6, not changed, a follow-up docs ticket was suggested (security-T-0020.md:23). (2) The channel cookbooks start cantus serve without --auth-mode and then tunnel the whole port publicly (docs/site/channels/line.md:55-59, 69; telegram.md:61; discord.md:72), which publishes every /tools/{name} and /skills/{name} route unauthenticated and hook-free on the internet; flagged as SEC-T0018-5, not changed (security-T-0018.md:18). No ticket for either was found in this pass (inferred; tickets not searched). (3) Docs on main lead the published package: channel pages require cantus-agent[serve]>=0.7.0, which is not on PyPI (line.md:8; spec.en.md:271-273), and the notebook tells students to switch cantus_version to a moving ref to get the new API (task_template.ipynb:69, 76; README.md:46; security-T-0020.md:21). (4) scripts/smoke_install.sh installs with uv pip install --system into the user's system interpreter and, from the repo root, python -c imports the source tree rather than the installed package (scripts/smoke_install.sh:30-39, 33; security-T-0020.md:25). |
-| B8. CI / PR author -> repository credentials and PyPI release | (1) cross-platform-install.yml, docs.yml, repo-hygiene.yml and supply-chain.yml check out without persist-credentials: false while running PR-controlled code (cross-platform-install.yml:27, 39; docs.yml:18, 24; repo-hygiene.yml:18, 31; supply-chain.yml:66, 84); the token is read-only, so impact is low; accepted as SEC-T0020-3 with a suggested maintenance ticket (security-T-0020.md:20). (2) Actions are pinned to mutable tags, including pypa/gh-action-pypi-publish@release/v1 in the job that holds id-token: write (release.yml:47, 51) and actions/checkout@v6, setup-python@v6, setup-uv@v8.1.0. (3) workflow_dispatch with target pypi publishes from whatever ref is dispatched (release.yml:6-15, 46); whether the pypi environment has required reviewers or branch rules is a GitHub setting not visible in the repository (inferred unknown). (4) CI installs unpinned dependencies (security-T-0006.md:21). (5) v0.7.0 is unreleased and the package still reports 0.6.0, so installs from main cannot be told apart by version (MIGRATION V5, :2098-2103). |
+| B8. CI / PR author -> repository credentials and PyPI release | (1) five workflows other than test.yml check out without persist-credentials: false, in six steps: docs.yml:18, release.yml:27, cross-platform-install.yml:27, supply-chain.yml:66, repo-hygiene.yml:18 and :31 (as in the inventory row SEC-T0020-3; corrected on 2026-11-28, the earlier list here had wrong lines and omitted release.yml). Four of them run PR-controlled code; release.yml runs only on a published release or workflow_dispatch (release.yml:3-15) and its job holds id-token: write, a different risk; the token is read-only, so impact is low; accepted as SEC-T0020-3 with a suggested maintenance ticket (security-T-0020.md:20). (2) Actions are pinned to mutable tags, including pypa/gh-action-pypi-publish@release/v1 in the job that holds id-token: write (release.yml:47, 51) and actions/checkout@v6, setup-python@v6, setup-uv@v8.1.0. (3) workflow_dispatch with target pypi publishes from whatever ref is dispatched (release.yml:6-15, 46); whether the pypi environment has required reviewers or branch rules is a GitHub setting not visible in the repository (inferred unknown). (4) CI installs unpinned dependencies (security-T-0006.md:21). (5) v0.7.0 is unreleased and the package still reports 0.6.0, so installs from main cannot be told apart by version (MIGRATION V5, :2098-2103). |
 | B9. Pickled / persisted events -> cantus process | (1) A v0.6 pickle still loads through the legacy module __getattr__ (W4/W5) into half-formed objects: CallToolAction with tool_name silently '', ToolObservation / ToolErrorObservation raising AttributeError on .tool_name or repr (MIGRATION:1583-1588; round-1 R-23) - a robustness and integrity gap, not code execution added by cantus. (2) Any user code that unpickles event files from an untrusted source has the usual pickle code-execution risk; cantus neither does this nor warns about it beyond X10. (3) GET /events returns whatever dicts the persistence file holds, including argument and result values if the host wrote them, and with auth none it is open (dashboard.py:122-152; inferred from code, no persistence is attached by default). |
 | B10. Deprecation machinery -> process-global warning state | (1) Under -W error or pytest filterwarnings=error every legacy use except W13 raises, including inside cantus serve start-up paths (MIGRATION V9, :2086-2091; security-T-0007.md:22). (2) A first import inside warnings.catch_warnings() loses the filter (spec.en.md:201-202; MIGRATION V2). (3) _insert_locked relies on CPython-private names (_deprecation.py:196-222). (4) Silencing the whole category hides nothing security-relevant from serve (the open-introspection notice is a UserWarning, app.py:199-206), but a blanket -W ignore would hide that UserWarning too (security-T-0019.md:16). (the blanket-ignore remark is this analysis's inference, not in the cited report) |
 
@@ -68,7 +68,7 @@ is the user's decision; the proposals are under "Tickets this analysis asks for"
 
 1. `cantus serve` defaults to `auth_mode` none (`cantus/config.py:76`); in that mode the tool,
    dashboard and introspection routes carry no auth dependency (`cantus/serve/app.py:153-156`,
-   `:173-176`, `:207-210`).
+   `:174-179`, `:207-210`).
 2. The CLI's only warning is for auth none together with the dashboard; it never looks at the host
    (`cantus/cli.py:307-313`), so a non-loopback bind gets no warning of its own and is not refused.
 3. The quickstart teaches `cantus serve --host 0.0.0.0` with no `--auth-mode`
@@ -77,8 +77,9 @@ is the user's decision; the proposals are under "Tickets this analysis asks for"
    paired with `--auth-mode bearer` (`docs/site/quickstart-desktop.md:93`), but the note sits fifteen
    lines below the `0.0.0.0` command and speaks only of the tunnel. The LINE, Telegram and Discord
    cookbooks bind `127.0.0.1` and then tunnel the port (`docs/site/channels/line.md:55-59`, `:69`
-   and siblings); their commands have no `--auth-mode` and they point back to the quickstart's tunnel
-   section instead of repeating its note.
+   and siblings); their commands have no `--auth-mode` and carry no security note; LINE and Discord point back to the
+   quickstart's tunnel section (`line.md:3`, `discord.md:3`), Telegram to the LINE cookbook
+   (`telegram.md:3`). The zh-tw mirrors under `docs/site/zh-tw/channels/` have the same commands.
 4. `POST /tools/{name}` and its alias call `tool_instance.run(**body)` (`cantus/serve/app.py:249`):
    neither `validate_args` nor a hook runs, which the spec states is intended, as in v0.6.
 
@@ -192,6 +193,60 @@ user to open or decline:
    HTTP dispatch runs `validate_args` and hooks (R2-5 family, beside OQ-010).
 
 Until the user decides, the epic is not called done.
+
+## Decisions on the tickets (2026-11-28)
+
+The user answered on 2026-11-28 (retrospective, decision 16, whose suggestion restated the proposals
+above and added the option of a hardening epic before v0.7.0). T-0027 is a planned ticket id, not yet opened when this section was written:
+
+1. **C1 and C5: ticket T-0027** (`0000-maintenance`, lightweight path), proposal 1 widened by the facts
+   found when the proposal was checked: the three zh-tw channel pages; a `CANTUS_SERVE_BEARER_TOKEN`
+   step wherever `--auth-mode bearer` is added, since without it the server exits 1
+   (`cantus/serve/security.py:81-85`, `cantus/cli.py:301-305`); `docs/site/protocols/serve.md:109`,
+   which calls auth `none` fit for loopback and teaching; and the quickstart's "running on 127.0.0.1"
+   right after the `0.0.0.0` command. The quickstart drops `--host 0.0.0.0` and binds `127.0.0.1`
+   with bearer auth: proposal 1's "bind `127.0.0.1`" alone is replaced, because T-0027 also carries
+   C2's interim mitigation (item 2), advising bearer auth even on loopback. The three open questions of
+   proposal 3 are to be added to `OPEN-QUESTIONS.md` by T-0027 in proposal 3's wording; the first keeps
+   both options, warn or refuse, since the two warnings a default start prints
+   (`cantus/serve/app.py:198-206`, `cantus/cli.py:307-313`) do not look at the host.
+2. **C2: an explicit exception, approved by the user.** `review.md` asks for a ticket before the epic
+   is called done, and no compliant home exists yet (inferred from these facts): a ticket in an epic
+   directory without a spec fails `tests/test_collaboration_workflow.py:132-136`; `0000-maintenance` is
+   excluded because the fix changes HTTP behaviour (`docs/agents/workflow.md:175-176`); a pending ticket
+   under epic 0001 would pass that check but falls outside its frozen spec, which can no longer take it
+   in, while the next epic's spec is not yet written and its stage 1 can. This is a one-off exception:
+   `review.md` has no exception clause, and whether one is written is listed among the retrospective's
+   candidate rule changes. The exception has these terms:
+   - **Revisit condition** (amended by the user on 2026-11-28 after review): the next epic that
+     touches `cantus serve` (expected: async core) decides at its stage 1 whether C2 is in its spec,
+     and at the latest its stage 4 opens C2's ticket, `status: pending` if it is not.
+     ADR-0016:67-68 already sends that epic into the same endpoint for another reason, an
+     `async def` endpoint calling a synchronous tool (the ADR cites `app.py:237-246`; on this commit
+     the endpoint is `cantus/serve/app.py:240-267`). `OPEN-QUESTIONS.md` OQ-016 lists this condition
+     so that the next epic's stage 1 finds it.
+   - **Before that epic's spec is written:** the browser leg (link 4) is run once in a real browser.
+     The P1 grade rests on it.
+   - **Interim mitigation, in T-0027:** the documents advise bearer auth even on loopback. The page
+     cannot know the token, and a request without it is refused before the tool body runs. Verified
+     on 2026-11-28 in process with FastAPI's `TestClient` (no browser, no socket). The script and its
+     output are local and untracked: `.scratch/T-0027/c2_bearer_check.py` and
+     `.scratch/T-0027/c2-bearer-check-2026-11-28.txt`; the output records the method, the commit and
+     the request headers. Link 3's request (`Content-Type: text/plain`, `Origin: https://evil.example`,
+     `Host: attacker.example:8765`) gets 401 with bearer auth on and the body does not run; with auth
+     none it gets 200 and the body runs; a preflight gets 405 in both modes; `/openapi.json` answers
+     200 without credentials in both modes. Not verified: what a real browser sends. Residual exposure:
+     the default configuration until the runtime fix lands, and the documentation routes, which stay
+     public under auth. `/openapi.json` was checked here; `/docs` and `/redoc` follow from C5
+     (`cantus/serve/app.py:137-143`, `cantus/config.py:71-73`). A page using DNS rebinding could read
+     them (inferred).
+3. **Not taken:** the option, in retrospective decision 16's suggestion, of a small `cantus serve`
+   hardening epic before v0.7.0. v0.7.0 ships with C2 open. The release security review (ADR-0013
+   item 1) is expected to see this record once it is on `main` (inferred: the file is then inside the
+   diff since `v0.6.0`).
+
+With these decisions, the epic is not called done until T-0027's ticket file is committed on its
+ticket branch.
 
 ## Finding inventory
 
