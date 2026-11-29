@@ -2,7 +2,7 @@
 id: T-0029
 title: Make the install smoke test the installed wheel, not the checkout's source tree
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: []
 lightweight_reason: Changes scripts/smoke_install.sh and .github/workflows/cross-platform-install.yml only; no change to cantus/ runtime behaviour or public API. A workflow and a script change, so stage 7 runs.
 ---
@@ -223,3 +223,37 @@ evidence report。
   `SMOKE_PYTHON=3.12`; caller environments unchanged; `CI=true` without `SMOKE_PYTHON` exits 2
   (`.scratch/T-0029/evidence/ci-requires-smoke-python.txt`, local). uv leaves its own empty
   `uv-setuptools-*.lock` files in `TMPDIR`; the smoke's directory itself is removed.
+- Stage 8 (2026-11-29), surface: GitHub Actions runners, the PR's `cross-platform-install` workflow.
+  - First run on `4f11131` (run 46258133499): ubuntu-latest and macos-latest passed; windows-latest
+    failed at Step 4 with `Distribution not found at: file:///D:/tmp/cantus-smoke.../...whl`. Git Bash
+    converted `/tmp/.../x.whl` for uv in Step 2 but not `/tmp/.../x.whl[serve,openai]`. This was B5,
+    recorded at stage 6 for stage 8 to check. Fixed in `bf6fde0` (Auto-fix): where `cygpath` exists,
+    the temporary directory is converted to a native path (`cygpath -m`) before any tool sees it.
+    Not re-reviewed; macOS re-run locally passed (no `cygpath` there, branch skipped).
+  - Second run on `bf6fde0` (run 46259598547): all three passed. Each log shows the eight steps: the
+    sdist and the wheel built from it; `cantus.__file__` under the venv's purelib with matching
+    version 0.6.0; the first line of `cantus serve --help`; bitsandbytes present on Linux and absent on
+    macOS and Windows (`MINGW64_NT-10.0-26100`); "90 file names match the tracked sources"; and Step 8
+    rejecting the checkout's own `cantus/__init__.py` (under the runner's workspace on Linux and macOS,
+    and `D:\a\cantus\cantus\cantus\__init__.py` on Windows). Venvs were based on
+    setup-python's 3.12.16 (Linux), 3.12.10 (macOS) and 3.12.10 (Windows). Jobs took about 25 s, 23 s
+    and 62 s because setup-uv restored its cache; every step still ran.
+  - Merged as `5ff07c9` (#77). The `main` push run on `5ff07c9` (run 46260806988) passed on all three
+  OSes; that is the run ADR-0013 item 4 can cite until `main` moves again.
+
+## Coverage report
+
+| AC | Evidence | Result |
+|---|---|---|
+| Three OSes pass on the PR, and each log shows the wheel built by `uv build`, purelib path and version, zero missing files, `serve --help`, bitsandbytes, and the negative check | Run 46259598547 on `bf6fde0` | met (after one Windows fix, `bf6fde0`) |
+| Local mode passes on macOS from the root and from another directory; caller environments untouched | `local-from-root.txt`, `local-from-tmp.txt`, `env-check.txt` (local; script sha256 `ce807b40…`) | met on macOS |
+| Each guard fails when it should, outside the checkout | `guard-failures.txt` A–F (local): `MANIFEST.in` regression, stale `build/lib`, no git checkout, `PYTHONSAFEPATH`, PyPI 0.6.0, invalid versions; the negative check in every CI log | met |
+| PyPI mode: read before 0.7.0; with 0.6.0 fails at the import check with a clear message; run after v0.7.0 is published | `guard-failures.txt` E; the post-release run is owed by the release session and its evidence report | met for the pre-release part; the post-release run is open |
+| `test_rename_sweep.py`, `test_guardrail_config.py:418-425`, pytest, ruff, mypy, dev-path guard, verify-project pass on the pushed commit | PR #77 CI (pytest 3.10–3.12, ruff + mypy, verify-project, dev paths) and local `checks-precommit.txt` | met |
+| Stage 7 runs: no new permission, action, secret or untrusted input in `run:`; `VERSION` validated; temp paths via `mktemp` and cleaned | `.proj.specs/0000-maintenance/review/security-T-0029.md` | met: 13 candidates, all false positives |
+| Local evidence saved and summarised with the commit in this ticket | Comments above | met |
+
+Not covered: the file `release.yml` uploads (out of scope); Windows paths containing spaces or non-ASCII
+characters on a student machine (B5/F13; the runner's path has neither); the fixes after stage 7
+(`4f11131`, `bf6fde0`) were not re-reviewed.
+
