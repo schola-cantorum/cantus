@@ -77,7 +77,7 @@ Turn on bearer auth from the first start. Generate a random token with a command
 python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-In the shell that will run the server, set the token and put the current directory on the import path. `--registry-import mytools.app:registry` imports `mytools` from the current directory, and the `cantus` command does not add that directory by itself:
+In the shell that will run the server, set the token and put the current directory on the import path. `--registry-import mytools.app:registry` imports `mytools` from the current directory, and the `cantus` command does not add that directory by itself. Replace `<token>`, angle brackets included, with the value the command above printed; a server started with the literal `<token>` would accept a token anyone can read on this page:
 
 ```bash
 # macOS / Linux
@@ -89,7 +89,7 @@ $env:CANTUS_SERVE_BEARER_TOKEN = "<token>"
 $env:PYTHONPATH = "."
 
 # Windows cmd
-set "CANTUS_SERVE_BEARER_TOKEN=<token>"
+set CANTUS_SERVE_BEARER_TOKEN=<token>
 set PYTHONPATH=.
 ```
 
@@ -99,7 +99,7 @@ Then start the server on loopback:
 cantus serve --host 127.0.0.1 --port 8765 --auth-mode bearer --registry-import mytools.app:registry
 ```
 
-If `CANTUS_SERVE_BEARER_TOKEN` is not set, `--auth-mode bearer` exits with status 1 instead of starting. In cmd, keep the quotes around the whole assignment: without them, `<` and `>` are read as redirection. Callers send the token as `Authorization: Bearer <token>`.
+If `CANTUS_SERVE_BEARER_TOKEN` is not set, `--auth-mode bearer` exits with status 1 instead of starting. Callers send the token as `Authorization: Bearer <token>`.
 
 **Security note.** Binding `127.0.0.1` keeps other machines out, but not web pages: a page open in your own browser can send requests to a server on loopback. With bearer auth on, such a request gets `401` before any tool runs. This walkthrough never needs `--host 0.0.0.0`, because the tunnel below connects to `127.0.0.1`. Bearer auth does not cover `/docs`, `/openapi.json` and `/redoc`: they stay public and list every tool's name, description and arguments. The "Documentation routes stay public" section of [`cantus.serve` core](./site/protocols/serve.md) shows how to switch them off.
 
@@ -119,7 +119,7 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 ## Inspect with `cantus tui`
 
-`cantus tui` is a read-only terminal dashboard over a running server's `/introspection` and `/health` endpoints. Install the `tui` extra and point it at the same server (local or tunnelled). The server and the tunnel already hold two shells, so open a third one and set the same token there; without it, `/introspection` answers `401`:
+`cantus tui` is a read-only terminal dashboard over a running server's `/introspection` and `/health` endpoints. Install the `tui` extra and point it at the same server (local or tunnelled). The server and the tunnel already hold two shells, so open a third one in the same folder, with the same Python environment active, and set the same token there; without it, `/introspection` and `/health` answer `401`:
 
 ```bash
 # macOS / Linux
@@ -129,7 +129,7 @@ export CANTUS_SERVE_BEARER_TOKEN="<token>"
 $env:CANTUS_SERVE_BEARER_TOKEN = "<token>"
 
 # Windows cmd
-set "CANTUS_SERVE_BEARER_TOKEN=<token>"
+set CANTUS_SERVE_BEARER_TOKEN=<token>
 ```
 
 Then install the extra and start the dashboard:

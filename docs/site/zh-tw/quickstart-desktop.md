@@ -83,7 +83,7 @@ pip install cantus-agent[serve]
 python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-在要跑伺服器的那個 shell 裡設定 token，並把目前的資料夾加進 import 路徑。`--registry-import mytools.app:registry` 會從目前的資料夾匯入 `mytools`，而 `cantus` 指令不會自己把這個資料夾加進去：
+在要跑伺服器的那個 shell 裡設定 token，並把目前的資料夾加進 import 路徑。`--registry-import mytools.app:registry` 會從目前的資料夾匯入 `mytools`，而 `cantus` 指令不會自己把這個資料夾加進去。請把 `<token>` 連同角括號一起換成上面那行指令印出來的值；如果伺服器用字面上的 `<token>` 啟動，任何讀過這一頁的人都知道這組 token：
 
 ```bash
 # macOS / Linux
@@ -95,7 +95,7 @@ $env:CANTUS_SERVE_BEARER_TOKEN = "<token>"
 $env:PYTHONPATH = "."
 
 # Windows cmd
-set "CANTUS_SERVE_BEARER_TOKEN=<token>"
+set CANTUS_SERVE_BEARER_TOKEN=<token>
 set PYTHONPATH=.
 ```
 
@@ -105,7 +105,7 @@ set PYTHONPATH=.
 cantus serve --host 127.0.0.1 --port 8765 --auth-mode bearer --registry-import mytools.app:registry
 ```
 
-如果沒設 `CANTUS_SERVE_BEARER_TOKEN`，`--auth-mode bearer` 不會啟動伺服器，而是直接結束，結束代碼是 1。在 cmd 裡，整段指派要用引號包起來，不然 `<` 和 `>` 會被當成重新導向。呼叫端要用 `Authorization: Bearer <token>` 帶上 token。
+如果沒設 `CANTUS_SERVE_BEARER_TOKEN`，`--auth-mode bearer` 不會啟動伺服器，而是直接結束，結束代碼是 1。呼叫端要用 `Authorization: Bearer <token>` 帶上 token。
 
 **安全提醒：** 綁 `127.0.0.1` 擋得住其他電腦，擋不住網頁：你自己瀏覽器裡開著的網頁，也能對 loopback 上的伺服器送出請求。開了 bearer auth，這種請求在任何 tool 執行之前就會拿到 `401`。這份教學從頭到尾都不需要 `--host 0.0.0.0`，因為下面的 tunnel 連的就是 `127.0.0.1`。bearer auth 管不到 `/docs`、`/openapi.json` 和 `/redoc`：這三個路由仍然公開，而且會列出每個 tool 的名稱、說明與參數。關掉它們的方法見 [`cantus.serve` 核心](./protocols/serve.md#documentation-routes)。
 
@@ -125,7 +125,7 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 ## 用 `cantus tui` 觀測
 
-`cantus tui` 是一個唯讀的終端機儀表板，掛在某台執行中伺服器的 `/introspection` 與 `/health` 端點之上。裝好 `tui` 這個 extra，再把它指向同一台伺服器（本機或走 tunnel 的都行）。伺服器和 tunnel 已經各佔一個 shell，所以請再開第三個 shell，設定同一組 token；少了它，`/introspection` 會回 `401`：
+`cantus tui` 是一個唯讀的終端機儀表板，掛在某台執行中伺服器的 `/introspection` 與 `/health` 端點之上。裝好 `tui` 這個 extra，再把它指向同一台伺服器（本機或走 tunnel 的都行）。伺服器和 tunnel 已經各佔一個 shell，所以請在同一個資料夾再開第三個 shell，啟用同一個 Python 環境，並設定同一組 token；少了它，`/introspection` 和 `/health` 都會回 `401`：
 
 ```bash
 # macOS / Linux
@@ -135,7 +135,7 @@ export CANTUS_SERVE_BEARER_TOKEN="<token>"
 $env:CANTUS_SERVE_BEARER_TOKEN = "<token>"
 
 # Windows cmd
-set "CANTUS_SERVE_BEARER_TOKEN=<token>"
+set CANTUS_SERVE_BEARER_TOKEN=<token>
 ```
 
 接著裝好 extra，啟動儀表板：

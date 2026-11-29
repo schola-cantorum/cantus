@@ -54,14 +54,17 @@ cantus **不會**自動讀 `.env`。要嘛用 `direnv`、要嘛 `source` 自己�
 
 ## 4. 啟動 cantus serve
 
-先把 bearer auth 打開，下一步的 tunnel 才不會把你的 tool 公開出去。如果要跑伺服器的 shell 已經照[桌面版 quickstart](../quickstart-desktop.md#serve-via-cli) 設好 `CANTUS_SERVE_BEARER_TOKEN`，這一步可以跳過。否則就在那個 shell 裡設一組隨機 token，並把印出來的值複製下來：在其他 shell 裡跑 `cantus tui` 或 `curl` 時要用同一組。PowerShell 與 cmd 的寫法見 quickstart：
+先把 bearer auth 打開，下一步的 tunnel 才不會把你的 tool 公開出去。如果要跑伺服器的 shell 已經照[桌面版 quickstart](../quickstart-desktop.md#serve-via-cli) 設好 `CANTUS_SERVE_BEARER_TOKEN`（設好了的話，`echo "${CANTUS_SERVE_BEARER_TOKEN:+set}"` 會印出 `set`），下面那行產生 token 的指令就可以跳過；否則就在那個 shell 裡執行它。這行指令也會把 token 印出來，因為在其他 shell 跑 `cantus tui` 時要用同一組值。請把它當成密碼看待，別讓它出現在投影或分享的螢幕上。PowerShell 與 cmd 的寫法見 quickstart：
 
 ```bash
 export CANTUS_SERVE_BEARER_TOKEN="$(python -c "import secrets; print(secrets.token_urlsafe(32))")"
 echo "$CANTUS_SERVE_BEARER_TOKEN"
 ```
 
+請在放著 `mytools/` 的資料夾裡啟動伺服器。和 quickstart 一樣，`PYTHONPATH=.` 讓 `--registry-import` 找得到這個資料夾，因為 `cantus` 指令不會自己把目前的資料夾加進 import 路徑：
+
 ```bash
+export PYTHONPATH=.
 cantus serve \
   --host 127.0.0.1 \
   --port 8765 \
