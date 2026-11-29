@@ -62,6 +62,12 @@ trap 'rm -rf "$SMOKE_TMP"' EXIT
 # An absolute path, so Step 8 still finds the venv after it changes directory
 # (TMPDIR may be relative).
 SMOKE_TMP="$(CDPATH='' cd -- "$SMOKE_TMP" && pwd)"
+# Git Bash on Windows: hand native tools (uv, python.exe) a Windows path such as
+# C:/Users/.../Temp/..., because MSYS does not convert every argument form; a
+# wheel path followed by [extras] reaches uv unconverted as D:/tmp/....
+if command -v cygpath > /dev/null 2>&1; then
+  SMOKE_TMP="$(cygpath -m "$SMOKE_TMP")"
+fi
 
 echo "==> Step 0: virtual environment in a temporary directory"
 # In CI the workflow must name the interpreter; an empty value would let uv pick
