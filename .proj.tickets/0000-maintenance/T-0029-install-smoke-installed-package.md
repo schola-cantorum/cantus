@@ -2,7 +2,7 @@
 id: T-0029
 title: Make the install smoke test the installed wheel, not the checkout's source tree
 epic: 0000-maintenance
-status: todo
+status: processing
 blocked_by: []
 lightweight_reason: Changes scripts/smoke_install.sh and .github/workflows/cross-platform-install.yml only; no change to cantus/ runtime behaviour or public API. A workflow and a script change, so stage 7 runs.
 ---
