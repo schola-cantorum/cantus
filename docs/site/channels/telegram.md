@@ -45,10 +45,11 @@ telegram_channel = TelegramWebhookChannel()
 
 ## 4. Start cantus serve
 
-Turn on bearer auth so that the tunnel in the next step does not publish your tools. In the shell that will run the server, set a random token (the PowerShell and cmd forms are in the [desktop quickstart](../quickstart-desktop.md#serve-via-cli)):
+Turn on bearer auth so that the tunnel in the next step does not publish your tools. If the shell that will run the server already has `CANTUS_SERVE_BEARER_TOKEN` from the [desktop quickstart](../quickstart-desktop.md#serve-via-cli), skip this step. Otherwise set a random token there, and copy the printed value: `cantus tui` or `curl` in another shell needs the same one. The PowerShell and cmd forms are in the quickstart:
 
 ```bash
 export CANTUS_SERVE_BEARER_TOKEN="$(python -c "import secrets; print(secrets.token_urlsafe(32))")"
+echo "$CANTUS_SERVE_BEARER_TOKEN"
 ```
 
 ```bash

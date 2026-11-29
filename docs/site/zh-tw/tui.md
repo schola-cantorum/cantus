@@ -13,7 +13,7 @@ pip install cantus-agent[tui]
 cantus tui --url http://127.0.0.1:8765
 ```
 
-如果 server 像[桌面版 quickstart](./quickstart-desktop.md) 那樣用 `--auth-mode bearer` 啟動，TUI 要帶上同一組 token，`/introspection` 才不會回 `401`。請在 `CANTUS_SERVE_BEARER_TOKEN` 設成 server 那組 token 的 shell 裡執行：
+如果 server 像[桌面版 quickstart](./quickstart-desktop.md#serve-via-cli) 那樣用 `--auth-mode bearer` 啟動，TUI 要帶上同一組 token，`/introspection` 才不會回 `401`。請在 `CANTUS_SERVE_BEARER_TOKEN` 存著跟 server 同一組 token 的 shell 裡執行：
 
 ```bash
 cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
@@ -72,4 +72,4 @@ cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 
 ## 與 serve 的關係
 
-`cantus tui` 自己不會起任何 server，它純粹只是 `/introspection` 的 render 端。所以你得先在另一個 shell 把 `cantus serve` 跑起來（做法見 [`docs/quickstart-desktop.md`](./quickstart-desktop.md)），再把這個工具指過去連它。如果 server 是用 `auth_mode=none` 啟用 introspection 的，它會在啟動時印一則警告，提醒你 `/introspection` 目前不需要認證就能存取——等到要對外曝光時，記得改成 `bearer` 或 `api-key`。
+`cantus tui` 自己不會起任何 server，它純粹只是 `/introspection` 的 render 端。所以你得先在另一個 shell 把 `cantus serve` 跑起來（做法見 [`docs/quickstart-desktop.md`](./quickstart-desktop.md)），再把這個工具指過去連它。如果 server 是用 `auth_mode=none` 啟用 introspection 的，它會在啟動時印一則警告，提醒你 `/introspection` 目前不需要認證就能存取。就算只在 loopback，也請讓 server 用 `bearer` 或 `api-key` 啟動，因為你瀏覽器裡的網頁也連得到它；要對外曝光時更是一定要改。

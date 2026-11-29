@@ -51,10 +51,11 @@ export CANTUS_SERVE_CHANNEL_LINE_ACCESS_TOKEN="<channel access token from step 1
 
 ## 4. 啟動 cantus serve
 
-先把 bearer auth 打開，下一步的 tunnel 才不會把你的 tool 公開出去。在要跑伺服器的 shell 裡設一組隨機 token（PowerShell 與 cmd 的寫法見 [桌面版 quickstart](../quickstart-desktop.md)）：
+先把 bearer auth 打開，下一步的 tunnel 才不會把你的 tool 公開出去。如果要跑伺服器的 shell 已經照[桌面版 quickstart](../quickstart-desktop.md#serve-via-cli) 設好 `CANTUS_SERVE_BEARER_TOKEN`，這一步可以跳過。否則就在那個 shell 裡設一組隨機 token，並把印出來的值複製下來：在其他 shell 裡跑 `cantus tui` 或 `curl` 時要用同一組。PowerShell 與 cmd 的寫法見 quickstart：
 
 ```bash
 export CANTUS_SERVE_BEARER_TOKEN="$(python -c "import secrets; print(secrets.token_urlsafe(32))")"
+echo "$CANTUS_SERVE_BEARER_TOKEN"
 ```
 
 ```bash

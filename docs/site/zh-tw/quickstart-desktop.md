@@ -69,7 +69,7 @@ print(getattr(final, "answer", final))
 42
 ```
 
-## 用 CLI 啟動服務
+## 用 CLI 啟動服務 {#serve-via-cli}
 
 只要你的 `Registry` 在某個 module 裡以頂層名稱（top-level binding）曝露出來，就能直接從 shell 啟動 FastAPI 伺服器——不必自己寫 `import uvicorn`。先裝 `serve` 這個 extra：
 
@@ -77,7 +77,7 @@ print(getattr(final, "answer", final))
 pip install cantus-agent[serve]
 ```
 
-第一次啟動就把 bearer auth 打開。用下面這行三個作業系統都能跑的指令產生一組隨機 token，產生的值只有你自己知道就好：
+第一次啟動就把 bearer auth 打開。用下面這行三個作業系統都能跑的指令產生一組隨機 token，這個值別讓別人知道：
 
 ```bash
 python -c "import secrets; print(secrets.token_urlsafe(32))"
@@ -95,7 +95,7 @@ $env:CANTUS_SERVE_BEARER_TOKEN = "<token>"
 $env:PYTHONPATH = "."
 
 # Windows cmd
-set CANTUS_SERVE_BEARER_TOKEN=<token>
+set "CANTUS_SERVE_BEARER_TOKEN=<token>"
 set PYTHONPATH=.
 ```
 
@@ -105,7 +105,7 @@ set PYTHONPATH=.
 cantus serve --host 127.0.0.1 --port 8765 --auth-mode bearer --registry-import mytools.app:registry
 ```
 
-如果沒設 `CANTUS_SERVE_BEARER_TOKEN`，`--auth-mode bearer` 不會啟動，而是以狀態碼 1 結束。呼叫方要用 `Authorization: Bearer <token>` 帶上 token。
+如果沒設 `CANTUS_SERVE_BEARER_TOKEN`，`--auth-mode bearer` 不會啟動伺服器，而是直接結束，結束代碼是 1。在 cmd 裡，整段指派要用引號包起來，不然 `<` 和 `>` 會被當成重新導向。呼叫端要用 `Authorization: Bearer <token>` 帶上 token。
 
 **安全提醒：** 綁 `127.0.0.1` 擋得住其他電腦，擋不住網頁：你自己瀏覽器裡開著的網頁，也能對 loopback 上的伺服器送出請求。開了 bearer auth，這種請求在任何 tool 執行之前就會拿到 `401`。這份教學從頭到尾都不需要 `--host 0.0.0.0`，因為下面的 tunnel 連的就是 `127.0.0.1`。bearer auth 管不到 `/docs`、`/openapi.json` 和 `/redoc`：這三個路由仍然公開，而且會列出每個 tool 的名稱、說明與參數。關掉它們的方法見 [`cantus.serve` 核心](./protocols/serve.md#documentation-routes)。
 
@@ -125,7 +125,20 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 ## 用 `cantus tui` 觀測
 
-`cantus tui` 是一個唯讀的終端機儀表板，掛在某台執行中伺服器的 `/introspection` 與 `/health` 端點之上。裝好 `tui` 這個 extra，再把它指向同一台伺服器（本機或走 tunnel 的都行）。要在 `CANTUS_SERVE_BEARER_TOKEN` 跟伺服器是同一組 token 的 shell 裡執行；少了它，`/introspection` 會回 `401`：
+`cantus tui` 是一個唯讀的終端機儀表板，掛在某台執行中伺服器的 `/introspection` 與 `/health` 端點之上。裝好 `tui` 這個 extra，再把它指向同一台伺服器（本機或走 tunnel 的都行）。伺服器和 tunnel 已經各佔一個 shell，所以請再開第三個 shell，設定同一組 token；少了它，`/introspection` 會回 `401`：
+
+```bash
+# macOS / Linux
+export CANTUS_SERVE_BEARER_TOKEN="<token>"
+
+# Windows PowerShell
+$env:CANTUS_SERVE_BEARER_TOKEN = "<token>"
+
+# Windows cmd
+set "CANTUS_SERVE_BEARER_TOKEN=<token>"
+```
+
+接著裝好 extra，啟動儀表板：
 
 ```bash
 pip install cantus-agent[tui]

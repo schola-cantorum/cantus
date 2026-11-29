@@ -100,14 +100,14 @@ uvicorn.run(app, host=settings.host, port=settings.port)
 
 ## Authentication
 
-這個 auth gate 補上了第一版 serve 刻意延後的那一塊。它預設是 **opt-in** 的（`auth_mode = AuthMode.NONE`），所以既有的 cookbook 跟範例不用改任何東西就能升級。要把它打開，設兩個環境變數即可。
+這個 auth gate 補上了第一版 serve 刻意延後的那一塊。它預設是 **opt-in** 的（`auth_mode = AuthMode.NONE`），所以在 auth gate 之前寫好的程式碼不用改任何東西就能繼續用。這一頁的簡短範例在 loopback 上沿用這個預設；桌面版 quickstart 與各 channel cookbook 則照下表的建議，一開始就用 bearer auth。要把它打開，設兩個環境變數即可。
 
 ### Three auth modes
 
 | `CANTUS_SERVE_AUTH_MODE` | Header expected | Token 環境變數 | 適用情境 |
 | --- | --- | --- | --- |
 | `none`（預設） | （無） | — | 向後相容。就算只在 loopback 也不建議：你瀏覽器裡開著的網頁也能對 loopback 上的 server 送出請求 |
-| `bearer` | `Authorization: Bearer <token>` | `CANTUS_SERVE_BEARER_TOKEN` | 標準的 RFC 6750 Bearer。就算只在 loopback 也建議開啟；搭配 reverse proxy 或 tunnel 對外暴露時則一定要開 |
+| `bearer` | `Authorization: Bearer <token>` | `CANTUS_SERVE_BEARER_TOKEN` | 標準的 RFC 6750 Bearer。就算只在 loopback 也建議開啟。搭配 reverse proxy 或 tunnel 對外暴露時，一定要用這個模式或 `api-key` |
 | `api-key` | `X-API-Key: <token>` | `CANTUS_SERVE_API_KEY` | 內部系統 / 監控腳本 / 不想用 Authorization header 的場合 |
 
 ### Quick start — 啟用 bearer

@@ -100,14 +100,14 @@ uvicorn.run(app, host=settings.host, port=settings.port)
 
 ## Authentication
 
-The auth gate fills in the piece that was deliberately deferred from the first serve release. It is **opt-in** by default (`auth_mode = AuthMode.NONE`), so existing cookbooks and examples upgrade without changes. To turn it on, set two env variables.
+The auth gate fills in the piece that was deliberately deferred from the first serve release. It is **opt-in** by default (`auth_mode = AuthMode.NONE`), so code written before the auth gate keeps working unchanged. The short examples on this page use that default on loopback; the desktop quickstart and the channel cookbooks start with bearer auth, which the table below advises. To turn it on, set two env variables.
 
 ### Three auth modes
 
 | `CANTUS_SERVE_AUTH_MODE` | Header expected | Token env variable | When to use |
 | --- | --- | --- | --- |
 | `none` (default) | (none) | — | Backward compatibility. Not advised even on loopback: a web page open in your browser can send requests to a loopback server |
-| `bearer` | `Authorization: Bearer <token>` | `CANTUS_SERVE_BEARER_TOKEN` | Standard RFC 6750 Bearer. Advised even on loopback, and required with a reverse proxy or tunnel for external exposure |
+| `bearer` | `Authorization: Bearer <token>` | `CANTUS_SERVE_BEARER_TOKEN` | Standard RFC 6750 Bearer. Advised even on loopback. Behind a reverse proxy or tunnel, this mode or `api-key` is required |
 | `api-key` | `X-API-Key: <token>` | `CANTUS_SERVE_API_KEY` | Internal systems / monitoring scripts / cases where you would rather not use the Authorization header |
 
 ### Quick start — enabling bearer
