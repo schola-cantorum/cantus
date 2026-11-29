@@ -7,6 +7,8 @@ on:
   pull_request:
     paths:
       - "pyproject.toml"
+      - "MANIFEST.in"
+      - ".gitattributes"
       - "scripts/smoke_install.sh"
       - ".github/workflows/cross-platform-install.yml"
 
@@ -27,6 +29,7 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Set up Python 3.12
+        id: python
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -35,38 +38,14 @@ jobs:
         # setup-uv 未發佈浮動 v8 major tag（僅有 v8.1.0 / v8.0.0），故 pin 完整版本
         uses: astral-sh/setup-uv@v8.1.0
 
-      - name: Install cantus-agent (no extras)
-        run: uv pip install --system .
-
-      - name: Import smoke
-        run: python -c "from cantus import tool, Agent, load_chat_model"
-
-      - name: Install cantus-agent[serve,openai]
-        run: uv pip install --system ".[serve,openai]"
-
-      - name: Smoke - cantus serve --help
-        run: cantus serve --help
-
-      - name: Install cantus-agent[runtime]
-        run: uv pip install --system ".[runtime]"
-
-      - name: Assert bitsandbytes presence per OS
+      # The script is the smoke (T-0029): it builds the wheel through the sdist,
+      # installs it into a throwaway venv based on the interpreter setup-python
+      # installed above, checks that cantus is imported from that venv (python -I,
+      # fails closed), compares the installed file names with the tracked sources,
+      # asserts bitsandbytes per OS, and shows the check rejecting an import from
+      # the source tree. .gitattributes keeps the script's LF line endings on Windows.
+      - name: Install smoke (scripts/smoke_install.sh)
         shell: bash
-        run: |
-          set -eo pipefail
-          echo "Installed packages matching 'bitsandbytes':"
-          uv pip list | grep -i '^bitsandbytes' || echo "(none)"
-          case "${RUNNER_OS}" in
-            Linux)
-              uv pip list | grep -i '^bitsandbytes' > /dev/null \
-                || (echo "FAIL: bitsandbytes missing on Linux runtime extras" >&2; exit 1)
-              echo "ok: bitsandbytes present on Linux"
-              ;;
-            macOS|Windows)
-              if uv pip list | grep -i '^bitsandbytes' > /dev/null; then
-                echo "FAIL: bitsandbytes unexpectedly present on ${RUNNER_OS}" >&2
-                exit 1
-              fi
-              echo "ok: bitsandbytes absent on ${RUNNER_OS}"
-              ;;
-          esac
+        env:
+          SMOKE_PYTHON: ${{ steps.python.outputs.python-path }}
+        run: bash scripts/smoke_install.sh
