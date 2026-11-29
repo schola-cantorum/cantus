@@ -878,3 +878,45 @@ R2-5 risk itself (verified by reading: the auth dependency runs before the endpo
 calls `run` directly, `cantus/serve/app.py:240-249`).
 
 **Revisit when.** The async-core epic (second in ADR-0017's order) reaches stage 1.
+
+---
+
+## OQ-020 — How should `cantus tui` render strings that come from the server or its clients?
+
+**Deferred on:** 2026-11-29
+**Status:** open
+
+**Reason.** The fix changes how the TUI renders every pane (escape markup, or pass `Content`/`Text`
+instead of `str`), which is runtime behaviour of `cantus/tui/` and may not take the lightweight path
+(verified: `docs/agents/workflow.md:175-176`). What has to happen first: the next epic that touches
+the TUI or `cantus serve` takes it up at stage 1. The user decided on 2026-11-29, at the v0.7.0
+release gate, that v0.7.0 ships with it as a known item (T-0030).
+
+**Evidence.**
+- Verified by reading `0427e97`: `POST /tools/{name}` stores the request body unchanged as
+  `CallToolAction(args=body)` on both the success and the error path (`cantus/serve/app.py:245-264`);
+  the workflow trace summary prints `arg_keys={sorted(event.args)}` (`cantus/serve/introspection.py:372`);
+  the TUI joins those summaries into a string and passes it to `Static.update`
+  (`cantus/tui/widgets.py:50-56`, `:110-112`, `:252-253`); nothing under `cantus/tui/` escapes markup.
+- Verified by reading Textual 8.2.7's source (the version in the development environment): a
+  `Static` parses markup from a `str`, and an unmatched closing tag raises `MarkupError`. An argument
+  key that starts with `]` escapes the list repr's quote, so `"]x[/]"` raises `MarkupError` and
+  `"][@click=app.quit]x"` forms a clickable action. Inferred, not run: the TUI exits on the next poll,
+  and again on each restart while the run stays in the session list.
+- Verified: the same shape existed in v0.6.0 (`CallSkillAction` with the same summary and the same
+  Inspector); this release only renamed it and added the `/skills/{name}` alias, the same handler.
+- Related: SEC-T0013-1 (`.proj.specs/0001-tool-rename-phase-one/review/security-T-0013.md`) found the
+  same sink for tool names and descriptions from a malicious server in the Tools tab's `DataTable`,
+  and suggested one ticket for every pane; that ticket was never opened. This entry takes it over.
+- Found by the v0.7.0 release security review
+  (`.proj.specs/_reports/release-v0.7.0-security.md`, candidate serve-01 / cross-ticket-2).
+
+**Blocks.** The next epic that touches the TUI or `cantus serve`. Options kept open: escape at every
+sink in `cantus/tui/`; pass rich `Text`/Textual `Content` objects instead of strings; also restrict
+the characters of argument keys in the server's summary. Not ruled in or out here.
+
+**Not blocked.** The v0.7.0 release, which states it as a known, unfixed item in the CHANGELOG with
+bearer auth as the mitigation (inferred: bearer auth limits who can call a tool route, so who can
+plant such a key).
+
+**Revisit when.** The next epic that touches `cantus/tui/` or `cantus serve` starts stage 1.

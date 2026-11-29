@@ -4,9 +4,9 @@
 
 ## Versioning
 
-- Current release: `v0.5.0` (PyPI name `cantus-agent`, import name `cantus`). Install with `pip install cantus-agent==0.5.0`; add extras as needed: `cantus-agent[runtime]` (local Gemma 4 loader), `cantus-agent[providers]` (openai + anthropic + google + groq), `cantus-agent[serve]` (FastAPI server + channels), `cantus-agent[tui]` (terminal dashboard).
-- Git install: `pip install git+https://github.com/schola-cantorum/cantus@v0.5.0`.
-- Notebooks: open `notebooks/task_template.ipynb` in Colab via `https://colab.research.google.com/github/schola-cantorum/cantus/blob/v0.5.0/notebooks/task_template.ipynb`. The companion `notebooks/admin_setup.ipynb` mirrors Gemma 4 weights to Drive once per installation.
+- Current release: `v0.7.0` (PyPI name `cantus-agent`, import name `cantus`). Install with `pip install cantus-agent==0.7.0`; add extras as needed: `cantus-agent[runtime]` (local Gemma 4 loader), `cantus-agent[providers]` (openai + anthropic + google + groq), `cantus-agent[serve]` (FastAPI server + channels), `cantus-agent[tui]` (terminal dashboard).
+- Git install: `pip install git+https://github.com/schola-cantorum/cantus@v0.7.0`.
+- Notebooks: open `notebooks/task_template.ipynb` in Colab via `https://colab.research.google.com/github/schola-cantorum/cantus/blob/v0.7.0/notebooks/task_template.ipynb`. The companion `notebooks/admin_setup.ipynb` mirrors Gemma 4 weights to Drive once per installation.
 
 ## When to use this file
 
