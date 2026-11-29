@@ -811,12 +811,11 @@ with `bearer` or `api-key`, so it may not take the lightweight path (verified:
 **Evidence.**
 - Verified: FastAPI creates the routes from `Settings.docs_url`, `openapi_url` and `redoc_url`
   (`cantus/serve/app.py:137-143`, `cantus/config.py:71-73`). No auth dependency is passed for them.
-- Verified on an installed build: `/openapi.json` answers 200 without credentials under bearer auth,
-  while `POST /tools/<name>` answers 401. Recorded in T-0027's ticket file, stage 8 of 2026-11-29
-  (`.proj.tickets/0000-maintenance/T-0027-serve-exposure-docs.md`); an earlier in-process check of
-  2026-11-28 is in `.proj.specs/0001-tool-rename-phase-one/review/chain-analysis.md`, C2's interim mitigation.
-- Inferred: `/docs` and `/redoc` behave the same, since they come from the same constructor arguments.
-  Not verified: T-0027's run requested only `/openapi.json` without a token.
+- Verified on an installed build: `/openapi.json`, `/docs` and `/redoc` each answer 200 without
+  credentials under bearer auth, while `POST /tools/<name>` answers 401. Recorded in T-0027's ticket
+  file, stage 8 of 2026-11-29 (`.proj.tickets/0000-maintenance/T-0027-serve-exposure-docs.md`); an
+  earlier in-process check of 2026-11-28 is in
+  `.proj.specs/0001-tool-rename-phase-one/review/chain-analysis.md`, C2's interim mitigation.
 - Verified: each tool route's OpenAPI entry carries the tool's name, description and argument schema
   (`cantus/serve/app.py:235-238`, `cantus/serve/app.py:268-284`).
 - Inferred, not verified: a web page using DNS rebinding could read these routes from a loopback
