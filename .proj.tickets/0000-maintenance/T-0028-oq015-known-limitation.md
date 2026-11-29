@@ -182,6 +182,13 @@ Out of scope:
 - Stage 8 (2026-11-28): the final build in the in-app browser. Evidence:
   `.scratch/T-0028/evidence/stage8-browser.md` (local).
 
+- 2026-11-29, after the PR description review (user's decision): `notebooks/README.md`,
+  `task_template.ipynb` and `admin_setup.ipynb` said "the cause found in the code is not specific to the
+  variant", which reads as more settled than OQ-015 (the cause on a T4 was not checked). It now reads
+  "the likely cause, seen in the code and in one L4 diagnostic (the cause on a T4 was not checked), does
+  not depend on the variant". Checks re-run on the fix: `.scratch/T-0028/evidence/checks-wording-fix.txt`
+  and `notebook-checks-fix.txt` (local). Not sent back to a reviewer.
+
 ## Coverage report
 
 | AC | Evidence | Result |

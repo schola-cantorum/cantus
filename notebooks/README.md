@@ -16,7 +16,7 @@ This directory ships ready-to-run Colab notebooks so you can experience the Cant
 
 `task_template.ipynb` defaults to `model_variant = "E4B"` (4B parameters). `E2B` (2B parameters) is available and labelled experimental.
 
-> **Known limitation (OQ-015).** On Colab, 4-bit Gemma E2B through `mount_drive_and_load` produced no output on the default prompt path in every recorded run (an L4 and a T4, 12 turns per query): every reply was empty, so no tool was called and no answer was given. E4B, the default, has never been run on this path; the cause found in the code is not specific to the variant, so it is expected to behave the same and more retries are not expected to help (inferred). Details: [Common errors, section 8](https://github.com/schola-cantorum/cantus/blob/main/docs/site/cookbook/errors.md). A fix is planned for a later release.
+> **Known limitation (OQ-015).** On Colab, 4-bit Gemma E2B through `mount_drive_and_load` produced no output on the default prompt path in every recorded run (an L4 and a T4, 12 turns per query): every reply was empty, so no tool was called and no answer was given. E4B, the default, has never been run on this path; the likely cause, seen in the code and in one L4 diagnostic (the cause on a T4 was not checked), does not depend on the variant, so it is expected to behave the same and more retries are not expected to help (inferred). Details: [Common errors, section 8](https://github.com/schola-cantorum/cantus/blob/main/docs/site/cookbook/errors.md). A fix is planned for a later release.
 
 ## Release-manager smoke notebooks
 
