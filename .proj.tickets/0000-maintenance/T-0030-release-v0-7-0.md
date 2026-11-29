@@ -2,7 +2,7 @@
 id: T-0030
 title: Prepare the v0.7.0 release commit (version, CHANGELOG, published anchors, llms.txt)
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: []
 lightweight_reason: Bumps the version string and refreshes documentation, notebook Markdown, llms.txt and the CHANGELOG for the release. The only runtime effect is the version value that /health and the OpenAPI info report (cantus/serve/dashboard.py:96, cantus/serve/app.py:139); shapes and symbols do not change, which the user accepted on 2026-11-29 as not an API change. No change to tests, workflows, dependency declarations or guard scripts, so stage 7 is skipped under ADR-0012:19-21.
 ---
@@ -182,3 +182,42 @@ approval); `docs/migrations/*` other than the v0.6→v0.7 guide; ADRs, `pyprojec
 - Gate 2 (2026-11-29): `/evidence-report` at `.proj.specs/_reports/release-v0.7.0.html`: contents,
   gate status, the six known items shipped, cost, a 16-row evidence table (13 verified, 3 inferred),
   out-of-scope, and the decision for the user. Self-contained (no external requests).
+- Final checks on `b183ac3` (the PR head): pytest 1961 passed, ruff, mypy, `check_no_dev_paths.sh`,
+  `verify-project.py` and `npm run docs:build` pass; `docs/api/` regenerates unchanged; both notebooks
+  validate with nbformat; a wheel built from `git archive b183ac3` asserts `0.7.0` for the
+  distribution and `cantus.__version__`.
+- Gate 4 (2026-11-29): PR #79's `cross-platform-install` run 46266592343 passed on ubuntu-latest,
+  macos-latest and windows-latest; each log shows `cantus_agent-0.7.0.tar.gz` and the wheel built from
+  it, and `version = 0.7.0 (distribution), 0.7.0 (module)`. The merge commit's push run on `main`,
+  46267150414 on `1950448`, passed on all three.
+- Gate 3 (2026-11-29): the user reported the six `docs/DOCS_RELEASE_SIGNOFF.md` items signed off.
+- Merged as `1950448` (#79), squash. The PR was merged before this record was written, as with #77;
+  this close-out PR carries it.
+- Release (2026-11-29), with the user's approval after the merge: annotated tag `v0.7.0` ("cantus
+  v0.7.0") on `1950448`, pushed; GitHub release "cantus v0.7.0" created from it with notes produced by
+  `/tw-emoji-release-note` (the `[0.7.0]` section of the tagged `CHANGELOG.md`, links made absolute to
+  the tag, plus the migration guide and the two gate reports). `release.yml` run 46267524027 built the
+  sdist and wheel, passed `twine check --strict`, and published to PyPI:
+  `https://pypi.org/project/cantus-agent/0.7.0/` lists `cantus_agent-0.7.0-py3-none-any.whl` and
+  `cantus_agent-0.7.0.tar.gz`.
+- After publishing (T-0029's follow-up): `UV_NO_CACHE=1 bash scripts/smoke_install.sh 0.7.0` on macOS
+  installed `cantus-agent==0.7.0` from PyPI and passed every PyPI-mode step: `cantus` from the venv's
+  site-packages with matching version 0.7.0, `cantus serve --help`, the `[runtime]` extra, bitsandbytes
+  absent on Darwin. Linux and Windows were not run in PyPI mode. Evidence (local):
+  `.scratch/T-0030/pypi-smoke-0.7.0.txt`, `t30-final-checks.txt`, `gh-release-v070.md`.
+
+## Coverage report
+
+| AC | Evidence | Result |
+|---|---|---|
+| AC grep: no published 0.6.0 anchor or pre-release claim; what remains listed with a reason | residual list in the Comments above | met |
+| A wheel from the branch asserts 0.7.0 | `git archive b183ac3` wheel; PR #79 smoke logs on three OSes; PyPI-mode smoke | met |
+| CHANGELOG entry from `/tw-emoji-release-note`, version 0.7.0, `[#NN]` of `[0.7.0]` resolve, Changelog page builds | `CHANGELOG.md` at `v0.7.0`; 20 link definitions at the end; docs build | met; older sections' undefined references recorded as pre-existing |
+| Notebooks valid; only Markdown and parameter text changed; Colab links name v0.7.0 | nbformat validation; the diff; the tag now exists | met |
+| Sweep, parity, pytest, ruff, mypy, guards, verify-project, docs build; three-OS smoke shows 0.7.0 | final checks on `b183ac3`; runs 46266592343 and 46267150414 | met |
+| Gate 1 and gate 2 reports on the branch; gate 3 signed off; nothing merged before the four gates held | `.proj.specs/_reports/release-v0.7.0-security.md`, `release-v0.7.0.html`; gate 3 above; the merge followed gate 4 and the user's sign-off | met |
+| Stage 6 runs | Comments (stage 6 and its dispositions) | met; the fixes after stage 6 were checked by gate 1's second part, not by a second stage 6 |
+
+Not covered: Linux and Windows in PyPI mode; Colab with 0.7.0 (OQ-015 stands); the two
+multi-provider smoke notebooks (decision 5); a real browser for C2 and OQ-020.
+
