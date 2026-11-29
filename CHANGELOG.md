@@ -53,9 +53,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### 🔒 安全性 (Security)
 
 - `openhands` extra 的 supply-chain audit：#49 曾暫時認列上游經 browser-use 鎖定的 pillow 12.3.0（42 筆 advisory）；之後這個 extra 解析到已修正的 pillow 13.0.0，認列在 #71 移除，audit 不再豁免任何 pillow advisory。另移除 11 筆已比對不到任何套件的 litellm 豁免，對使用者沒有影響。([#44], [#49], [#71])
-- 已知、尚未修正（C2）：在預設的 auth `none` 下，`cantus serve` 不檢查 `Origin` 與 `Host`，也接受 `text/plain` 的 JSON body。以 TestClient 在程式內實測過，帶外站 `Origin`、`Content-Type: text/plain` 的請求會執行 tool；瀏覽器裡的網頁能送出這種請求是推論，沒有在瀏覽器實測。緩解（已實測）：連 loopback 也用 `--auth-mode bearer` 啟動，沒有 token 的請求在 tool 執行前就回 401。是否修正由下一個碰到 `cantus serve` 的 epic 在 stage 1 決定。([#76])
+- 已知、尚未修正（C2）：在預設的 auth `none` 下，`cantus serve` 不檢查 `Origin` 與 `Host`，也接受 `text/plain` 的 JSON body。以 TestClient 在程式內實測過，帶外站 `Origin`、`Content-Type: text/plain` 的請求會執行 tool；瀏覽器裡的網頁能送出這種請求是推論，沒有在瀏覽器實測。因為也不檢查 `Host`，網頁還可能經由 DNS rebinding 讀到回應，包括 introspection 與 tool 的結果（推論，沒有實測）。緩解（已實測）：連 loopback 也用 `--auth-mode bearer` 啟動，沒有 token 的請求在 tool 執行前就回 401；bearer 保護 tool 與 introspection 路由，但不保護文件路由（見下一條 OQ-018）。是否修正由下一個碰到 `cantus serve` 的 epic 在 stage 1 決定。([#76])
 - 已知、尚未修正（OQ-018）：開啟 `bearer` 或 `api-key` 之後，`/docs`、`/openapi.json` 與 `/redoc` 仍然公開，會列出每個 tool 的名稱、說明與參數。不需要時可用 `Settings(docs_url=None, openapi_url=None, redoc_url=None)` 關閉；在 bash 裡也可以把 `CANTUS_SERVE_DOCS_URL`、`CANTUS_SERVE_OPENAPI_URL`、`CANTUS_SERVE_REDOC_URL` 設成空值（PowerShell 與 cmd 的寫法未驗證），見 serve 頁的「文件路由仍然公開」一節。([#76])
-- 已知、尚未修正（OQ-020，v0.6.0 就已存在）：能呼叫 tool 路由的 HTTP client，可以在引數的 key 裡放入 Textual markup；`cantus tui` 的 Inspector 會把它當成 markup 顯示，因此正在執行的 TUI 可能因 `MarkupError` 而結束，或顯示被偽造的 trace。server 本身不受影響。緩解：用 `--auth-mode bearer` 限制誰能呼叫 tool 路由。
+- 已知、尚未修正（OQ-020，v0.6.0 就已存在）：`cantus tui` 會把來自 server 的字串當成 Textual markup 顯示。能呼叫 tool 路由的 HTTP client 可以在引數的 key 裡放入 markup，Inspector 顯示後，正在執行的 TUI 可能因 `MarkupError` 而結束，或顯示被偽造的 trace；注入的 markup 也能形成一個連結，操作者點擊後會執行 TUI 的 action（讀 Textual 8.2.7 原始碼驗證）。這筆紀錄留在 session 清單裡時，TUI 每次重啟都可能再結束（推論）。server 回傳的 tool 名稱與說明也以同樣方式進入 Tools 分頁。server 本身不受影響。緩解：用 `--auth-mode bearer` 限制誰能經由 tool 路由植入這種 key；`cantus tui` 只連到自己信任的 server，因為 bearer 擋不住惡意的 server。
 
 ## ✨ [0.6.0] - 2026-09-06
 

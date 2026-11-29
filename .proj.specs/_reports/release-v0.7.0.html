@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cantus v0.7.0 發版證據報告（ADR-0013 gate 2）</title>
+<style>
+:root{
+  --bg:#f6f7f9; --paper:#ffffff; --ink:#1d2430; --muted:#5b6575; --rule:#d9dee6;
+  --accent:#1f5f8b; --accent-soft:#e3eef6; --warn:#8a4b0f; --warn-soft:#f7ecdf;
+  --ok:#2f6b3a; --ok-soft:#e5f1e7;
+  --sans:-apple-system,"Segoe UI","PingFang TC","Noto Sans TC",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#11151b; --paper:#181d25; --ink:#e3e7ee; --muted:#9aa4b3; --rule:#2c3440;
+    --accent:#7fb6dc; --accent-soft:#1c2c3a; --warn:#e0a466; --warn-soft:#2e2418;
+    --ok:#8cc79a; --ok-soft:#1b2a1f;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.7;font-size:16px}
+main{max-width:58rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+header{border-bottom:1px solid var(--rule);padding-bottom:1.25rem;margin-bottom:2rem}
+h1{font-size:1.65rem;line-height:1.35;margin:0 0 .4rem}
+.meta{color:var(--muted);font-size:.9rem}
+h2{font-size:1.2rem;margin:2.4rem 0 .8rem;padding-top:.4rem;border-top:1px solid var(--rule)}
+h3{font-size:1.02rem;margin:1.5rem 0 .5rem}
+p{margin:.6rem 0}
+code{font-family:var(--mono);font-size:.88em;background:var(--accent-soft);padding:.05em .3em;border-radius:3px}
+.answer{background:var(--paper);border:1px solid var(--accent);border-left-width:6px;padding:1rem 1.25rem;margin:1rem 0 1.5rem}
+.answer strong{color:var(--accent)}
+.scroll{overflow-x:auto;margin:.8rem 0}
+table{border-collapse:collapse;width:100%;min-width:40rem;background:var(--paper);font-size:.92rem}
+th,td{border:1px solid var(--rule);padding:.5rem .65rem;vertical-align:top;text-align:left}
+th{background:var(--accent-soft);font-weight:600}
+td.st-ok{color:var(--ok);background:var(--ok-soft);font-weight:600;white-space:nowrap}
+td.st-wait{color:var(--warn);background:var(--warn-soft);font-weight:600;white-space:nowrap}
+.tier{white-space:nowrap;font-weight:600}
+.t-v{color:var(--ok)} .t-i{color:var(--warn)} .t-e{color:var(--accent)}
+ul{padding-left:1.3rem;margin:.5rem 0} li{margin:.25rem 0}
+.decision{background:var(--paper);border:1px solid var(--rule);padding:1rem 1.25rem;margin-top:1rem}
+.small{font-size:.88rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>cantus v0.7.0 發版證據報告</h1>
+  <div class="meta">ADR-0013 第 2 項 gate ・ 2026-11-29 ・ 範圍 <code>v0.6.0</code>（<code>f0804a4</code>）至發版 commit（T-0030 branch，本報告寫於 <code>6dafae0</code> 之上）</div>
+</header>
+
+<section>
+<h2>結論</h2>
+<div class="answer">
+  <p><strong>v0.7.0 的內容與證據齊備，可以在 gate 3 簽核、PR 的三 OS install smoke 通過之後發版。</strong>
+  這個版本的主體是 Skill → Tool 改名（epic 0001），舊名稱在別名過渡期內仍可用；另外帶著六個已知、尚未修正的項目發佈，都已寫進 CHANGELOG 與 <code>OPEN-QUESTIONS.md</code>。</p>
+  <p>還沒完成的：gate 3（你的人工簽核）與 gate 4 在發版 commit 上的三 OS smoke（PR 開啟後執行）。gate 1 已完成，沒有阻擋發版的 finding。</p>
+</div>
+</section>
+
+<section>
+<h2>這個版本包含什麼</h2>
+<h3>Skill 改名為 Tool（epic 0001，PR #57～#71）</h3>
+<ul>
+  <li>新 API：<code>Tool</code>、<code>@tool</code>、<code>register_tool()</code>、<code>Registry(tools=[...])</code>、<code>Agent(model, tools=[...])</code>；<code>cantus serve</code> 新增 <code>/tools</code> 路由，TUI 分頁改為 Tools。</li>
+  <li>舊名稱（<code>Skill</code>、<code>@skill</code>、<code>/skills</code> 路由等）在別名過渡期內仍可用，使用時發出 <code>CantusDeprecationWarning</code> 或 HTTP <code>Deprecation</code>／<code>Link</code> header。</li>
+  <li>沒有別名的 breaking changes：事件類別名稱與欄位、registry kind、模型看到的錯誤文字、introspection 的值、<code>_dispatch_skill</code> 覆寫等，完整清單在 <code>docs/migrations/MIGRATION_v0.6.0_to_v0.7.0.md</code>。</li>
+  <li>epic 的 15 張票全部 done；43 條 AC 中 42 條驗證，AC-40（Colab T4 比對）未驗證。</li>
+</ul>
+<h3>改名之後的維護票</h3>
+<ul>
+  <li><strong>T-0027（#76）</strong>：<code>cantus serve</code> 的文件改為一開始就用 bearer auth，quickstart 只綁 <code>127.0.0.1</code>；記下 OQ-017～019。</li>
+  <li><strong>T-0028（#75）</strong>：把 OQ-015（Colab 上 4-bit Gemma E2B 沒有輸出）寫成對外的已知限制。</li>
+  <li><strong>T-0029（#77、#78）</strong>：install smoke 改為驗證安裝好的 wheel，三 OS 共用同一支 script。</li>
+  <li><strong>T-0030（本發版 commit）</strong>：版本號、CHANGELOG <code>[0.7.0]</code>、README／notebook／<code>llms.txt</code> 錨點、遷移指南與 <code>errors.md</code> 的發版說法、OQ-020。</li>
+</ul>
+</section>
+
+<section>
+<h2>四項 gate 的狀態</h2>
+<div class="scroll"><table>
+<thead><tr><th>Gate</th><th>狀態</th><th>證據</th></tr></thead>
+<tbody>
+<tr><td>1. 從 <code>v0.6.0</code> 到發版 commit 的 security review</td><td class="st-ok">完成</td><td>第一部分 <code>v0.6.0..0427e97</code>：5 個角度、19 個 LOW 候選、每個候選一位獨立 reviewer 過濾；2 個候選指向同一個真問題（OQ-020，v0.6.0 就有），17 個誤報。第二部分 <code>0427e97..6dafae0</code>（發版 commit）：10 個候選，2 個為真（CHANGELOG 對 C2 與 OQ-020 揭露不完整，已修正），8 個誤報。報告：<code>.proj.specs/_reports/release-v0.7.0-security.md</code></td></tr>
+<tr><td>2. 發版證據報告</td><td class="st-ok">本報告</td><td><code>.proj.specs/_reports/release-v0.7.0.html</code></td></tr>
+<tr><td>3. <code>docs/DOCS_RELEASE_SIGNOFF.md</code> 人工簽核</td><td class="st-wait">等你簽核</td><td>六項，全部需要人工（Cloudflare Pages、knowledge graph 快照、NotebookLM、zh-TW 譯文、瀏覽器檢查、文件版面決定）</td></tr>
+<tr><td>4. 三 OS install smoke</td><td class="st-wait">發版 commit 待跑</td><td>T-0029 之後的 main（<code>5ff07c9</code>）已全綠：run 46260806988。發版 commit 的 PR 會觸發同一個 workflow（<code>pyproject.toml</code> 改動）。</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<h2>帶著發佈的已知項目</h2>
+<div class="scroll"><table>
+<thead><tr><th>項目</th><th>內容</th><th>緩解</th></tr></thead>
+<tbody>
+<tr><td>OQ-015</td><td>Colab 上以 <code>mount_drive_and_load</code> 載入的 4-bit Gemma E2B，預設 prompt 路徑每次都沒有輸出。</td><td>無；修正排在之後的版本。改用雲端或 Ollama 等 provider。</td></tr>
+<tr><td>C2</td><td>auth <code>none</code> 時，<code>cantus serve</code> 不檢查 <code>Origin</code>／<code>Host</code>，也接受 <code>text/plain</code> body。</td><td>連 loopback 也用 <code>--auth-mode bearer</code>。</td></tr>
+<tr><td>OQ-017</td><td>綁定非 loopback 的 host 而 auth 為 <code>none</code> 時，不另外警告或拒絕。</td><td>照 quickstart 綁 <code>127.0.0.1</code>。</td></tr>
+<tr><td>OQ-018</td><td>開了 auth 之後，<code>/docs</code>、<code>/openapi.json</code>、<code>/redoc</code> 仍然公開。</td><td><code>Settings(...=None)</code> 或 bash 的空變數關閉。</td></tr>
+<tr><td>OQ-019</td><td>經由 HTTP 呼叫 tool 不執行 <code>validate_args</code> 與 hook（和 v0.6 相同）。</td><td>bearer auth 限制誰能呼叫；不能用 hook 當安全邊界。</td></tr>
+<tr><td>OQ-020</td><td>HTTP client 可以在引數 key 放 Textual markup，讓 <code>cantus tui</code> 結束或顯示偽造的 trace（v0.6.0 就有）。</td><td>bearer auth 限制誰能呼叫 tool 路由。</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<h2>證據鏈</h2>
+<ol>
+  <li>要發佈的程式碼全部在 <code>v0.6.0..0427e97</code>；發版 commit 只改版本號、文件、notebook 說明、CHANGELOG 與紀錄，沒有改 <code>cantus/</code> 的程式碼（版本字串除外）。</li>
+  <li>每張改動程式碼的票都經過 stage 6 與 stage 7；release 層級的 gate 1 再跨票審一次，找到的唯一真問題是 v0.6.0 就有的，使用者決定帶著發佈並公開說明。</li>
+  <li>發版 commit 建出的 wheel 回報 0.7.0，並在 macOS 本機斷言過；pytest、ruff、mypy、文件建置等檢查通過；三 OS 的實際安裝由 gate 4 在 PR 上驗證。</li>
+  <li>所有已知未修項目都寫進 CHANGELOG 的 Security 與「已知行為」兩節，並附緩解方式，所以使用者在升級前就能看到。</li>
+</ol>
+</section>
+
+<section>
+<h2>代價</h2>
+<ul>
+  <li>在 Colab 上用預設設定跑 4-bit Gemma 的學生，agent 會沒有任何輸出（OQ-015）；這是這個版本最直接影響教學的限制。</li>
+  <li>預設 auth <code>none</code> 的 <code>cantus serve</code> 仍可被瀏覽器裡的網頁呼叫（C2，瀏覽器這一段是推論）；只靠文件建議學生開 bearer。</li>
+  <li>使用舊名稱的程式碼會開始看到警告；在把警告當錯誤的設定下（例如 pytest <code>filterwarnings = error</code>）會直接失敗。</li>
+  <li>兩本 multi-provider smoke notebook 這次沒有跑（需要你的 provider API key），雲端 provider 的端到端行為只由 <code>tests/providers/</code> 的自動測試涵蓋。</li>
+</ul>
+</section>
+
+<section>
+<h2>證據表</h2>
+<div class="scroll"><table>
+<thead><tr><th>#</th><th>主張</th><th>出處</th><th>可信度</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>版本號在 <code>pyproject.toml</code> 與 <code>cantus/__init__.py</code> 都是 0.7.0</td><td><code>pyproject.toml:7</code>、<code>cantus/__init__.py:19</code></td><td class="tier t-v">已驗證</td></tr>
+<tr><td>2</td><td>從發版 branch 建出的 wheel，metadata 與 <code>cantus.__version__</code> 都是 0.7.0</td><td>本機 macOS：<code>uv build</code> 後安裝到乾淨 venv，以 <code>importlib.metadata.version</code> 斷言（T-0030 Comments）</td><td class="tier t-v">已驗證</td></tr>
+<tr><td>3</td><td>epic 0001 的 15 張票都是 done</td><td><code>.proj.tickets/0001-tool-rename-phase-one/</code> 15 個檔案皆為 <code>status: done</code></td><td class="tier t-v">已驗證</td></tr>
+<tr><td>4</td><td>epic 0001 的 43 條 AC 中 42 條驗證，AC-40 未驗證</td><td><code>.proj.specs/0001-tool-rename-phase-one/review/retrospective.md:24</code></td><td class="tier t-v">已驗證</td></tr>
+<tr><td>5</td><td>gate 1：第一部分 19 個候選中 2 個指向同一個真問題、17 個誤報；第二部分 10 個候選中 2 個為真（已修正）、8 個誤報</td><td>workflow <code>wf_d0d6c1ff-072</code>；<code>release-v0.7.0-security.md</code></td><td class="tier t-v">已驗證</td></tr>
+<tr><td>6</td><td>OQ-020 在 v0.6.0 就存在</td><td>gate 1 serve-tui diff：v0.6.0 已有相同的 <code>arg_keys</code> 摘要與 Inspector；OQ-020 的 Evidence</td><td class="tier t-v">已驗證</td></tr>
+<tr><td>7</td><td>OQ-020 可讓執行中的 TUI 結束</td><td>依 Textual 8.2.7 原始碼推得，沒有實際執行（OQ-020）</td><td class="tier t-i">推論</td></tr>
+<tr><td>8</td><td>main 在 <code>5ff07c9</code> 的三 OS install smoke 全綠</td><td>GitHub Actions run 46260806988</td><td class="tier t-v">已驗證</td></tr>
+<tr><td>9</td><td>auth <code>none</code> 時，帶外站 <code>Origin</code> 的 <code>text/plain</code> 請求會執行 tool</td><td>TestClient 程式內實測（chain-analysis C2，2026-11-28）</td><td class="tier t-v">已驗證</td></tr>
+<tr><td>10</td><td>瀏覽器裡的網頁能送出 C2 那種請求</td><td>依瀏覽器的簡單請求規則推得，沒有在瀏覽器實測（chain-analysis C2）</td><td class="tier t-i">推論</td></tr>
+<tr><td>11</td><td>bearer auth 下，C2 的請求回 401 且 tool 沒有執行</td><td>安裝版實測（T-0027 stage 8）</td><td class="tier t-v">已驗證</td></tr>
+<tr><td>12</td><td>4-bit Gemma E2B 在 Colab 的預設路徑沒有輸出</td><td>L4 與 T4 各 120 個輸出全空（OQ-015、<code>docs/site/cookbook/errors.md</code>）</td><td class="tier t-v">已驗證</td></tr>
+<tr><td>13</td><td>0.7.0 在 Colab 上的行為與測過的 build 相同</td><td>prompt 組裝、grammar、loader 自 <code>fdf6359</code> 起沒有變動（<code>git diff fdf6359..0427e97</code> 無輸出）；0.7.0 本身沒有在 Colab 跑過</td><td class="tier t-i">推論</td></tr>
+<tr><td>14</td><td>發版 commit 沒有改動 <code>cantus/</code> 的程式碼，只有版本字串</td><td><code>git diff --stat 0427e97..</code>發版 commit：<code>cantus/</code> 底下只有 <code>__init__.py</code> 一行</td><td class="tier t-v">已驗證</td></tr>
+<tr><td>15</td><td>CHANGELOG <code>[0.7.0]</code> 由 <code>/tw-emoji-release-note</code> 產生，並寫出六個已知項目</td><td><code>CHANGELOG.md</code> <code>[0.7.0]</code> 段；T-0030 Comments</td><td class="tier t-v">已驗證</td></tr>
+<tr><td>16</td><td>multi-provider smoke notebook 這次沒有執行</td><td>使用者 2026-11-29 決定（T-0030 decision 5）</td><td class="tier t-v">已驗證</td></tr>
+</tbody></table></div>
+<p class="small">pytest 等檢查在發版 commit 定稿後重跑並記於 T-0030；gate 4 在發版 commit 上的 run 於 PR 開啟後產生。</p>
+</section>
+
+<section>
+<h2>不涵蓋的範圍</h2>
+<ul>
+  <li>PyPI 上實際發佈的檔案：<code>release.yml</code> 在 release 事件時重新建置，這份報告驗證的是同一個 commit、同一條建置路徑的 wheel。發佈後要用 <code>bash scripts/smoke_install.sh 0.7.0</code> 再驗一次（T-0029 的後續要求）。</li>
+  <li>0.7.0 在 Colab、Windows 學生機器、真實瀏覽器上的行為。</li>
+  <li>gate 3 的六項人工檢查本身；本報告只列出它們尚未簽核。</li>
+  <li>依賴套件的漏洞掃描（由 <code>supply-chain.yml</code> 的 pip-audit 負責）。</li>
+</ul>
+</section>
+
+<section>
+<h2>要你決定的事</h2>
+<div class="decision">
+  <p>你是否接受帶著上述六個已知項目發佈 v0.7.0，並在完成 <code>docs/DOCS_RELEASE_SIGNOFF.md</code> 的六項簽核、PR 三 OS smoke 通過後，核准合入並打 <code>v0.7.0</code> tag？</p>
+</div>
+</section>
+</main>
+</body>
+</html>

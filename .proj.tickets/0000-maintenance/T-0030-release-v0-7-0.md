@@ -130,9 +130,9 @@ approval); `docs/migrations/*` other than the v0.6→v0.7 guide; ADRs, `pyprojec
 - Gate 1 (2026-11-29): workflow `wf_d0d6c1ff-072` reviewed `v0.6.0..0427e97` with the project
   security-review skill in five lenses (serve and TUI; core; adapters; CI and scripts; cross-ticket),
   on a detached worktree at `0427e97`, with one independent false-positive reviewer per candidate
-  (24 agents, none failed). 19 low candidates: one true positive found twice (serve-01 =
-  cross-ticket-2: HTTP-client-controlled argument keys reach the TUI Inspector as Textual markup;
-  present since v0.6.0); 18 false positives. The user decided to ship v0.7.0 with it as a known item:
+  (24 agents, none failed). 19 low candidates: two of them (serve-01 and cross-ticket-2) are the same
+  true positive (HTTP-client-controlled argument keys reach the TUI Inspector as Textual markup;
+  present since v0.6.0); 17 false positives. The user decided to ship v0.7.0 with it as a known item:
   OQ-020 records it and takes over SEC-T0013-1's never-opened ticket; the CHANGELOG lists it. The
   report is `.proj.specs/_reports/release-v0.7.0-security.md`.
 - Stage 6 (2026-11-29): `/code-review` on `0427e97..65a8c1a`, Standards and Spec, each a fresh
@@ -173,3 +173,12 @@ approval); `docs/migrations/*` other than the v0.6→v0.7 guide; ADRs, `pyprojec
     links in the READMEs and notebooks.
 - nbformat: `notebooks/task_template.ipynb` and `notebooks/admin_setup.ipynb` validate with nbformat 4
   after the edits (run with `uvx --from nbformat`).
+- Gate 1, second part (2026-11-29, S4): workflow `wf_f763a963-814` reviewed the release commit's own
+  diff `0427e97..6dafae0` with the security-review skill (one candidate reviewer, one independent
+  false-positive reviewer per candidate, 11 agents, none failed). 10 candidates: rc-1 and rc-3 true
+  (low; the CHANGELOG understated OQ-020 and C2), 8 false positives. Both CHANGELOG bullets were
+  revised with `/tw-emoji-release-note`. With the first part, the review covers `v0.6.0..` the
+  release commit, as ADR-0013 item 1 asks. Report: `.proj.specs/_reports/release-v0.7.0-security.md`.
+- Gate 2 (2026-11-29): `/evidence-report` at `.proj.specs/_reports/release-v0.7.0.html`: contents,
+  gate status, the six known items shipped, cost, a 16-row evidence table (13 verified, 3 inferred),
+  out-of-scope, and the decision for the user. Self-contained (no external requests).
