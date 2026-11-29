@@ -106,8 +106,8 @@ uvicorn.run(app, host=settings.host, port=settings.port)
 
 | `CANTUS_SERVE_AUTH_MODE` | Header expected | Token 環境變數 | 適用情境 |
 | --- | --- | --- | --- |
-| `none`（預設） | （無） | — | 本機 loopback / 教學環境 / 向後相容 |
-| `bearer` | `Authorization: Bearer <token>` | `CANTUS_SERVE_BEARER_TOKEN` | 標準的 RFC 6750 Bearer，搭配 reverse proxy 或 tunnel 對外暴露 |
+| `none`（預設） | （無） | — | 向後相容。就算只在 loopback 也不建議：你瀏覽器裡開著的網頁也能對 loopback 上的 server 送出請求 |
+| `bearer` | `Authorization: Bearer <token>` | `CANTUS_SERVE_BEARER_TOKEN` | 標準的 RFC 6750 Bearer。就算只在 loopback 也建議開啟；搭配 reverse proxy 或 tunnel 對外暴露時則一定要開 |
 | `api-key` | `X-API-Key: <token>` | `CANTUS_SERVE_API_KEY` | 內部系統 / 監控腳本 / 不想用 Authorization header 的場合 |
 
 ### Quick start — 啟用 bearer
@@ -172,7 +172,19 @@ export CANTUS_SERVE_DASHBOARD_REQUIRES_AUTH=false
 
 如果你設了 `CANTUS_SERVE_AUTH_MODE=bearer` 卻忘了設 `CANTUS_SERVE_BEARER_TOKEN`（或是設了 api-key 模式卻忘了 `CANTUS_SERVE_API_KEY`），`serve()` 會在建構 app 的時候就丟出 `ValueError`。訊息裡會帶著字面的 `BEARER_TOKEN` / `API_KEY`，這樣你就不會誤以為 auth 已經開了、實際上每個請求卻照樣放行。
 
-> ⚠️ **生產環境警示**：`auth_mode` 預設成 `NONE` 是為了讓升級路徑向後相容，**並不是**因為這在生產環境是個合理的預設。一旦你把 cantus serve 暴露到 loopback 之外（綁 `0.0.0.0`、接上 tunnel、部署到 cloud VM），就**必須**把 `auth_mode` 改成 `bearer` 或 `api-key`，並設一個高熵的 token（至少 32 bytes 的隨機字串）。未來的 tunnel helper 預期會擔任第二道防線：如果它在 `auth_mode=NONE` 的狀態下要開 tunnel，會大聲警告，甚至直接拒絕執行。
+> ⚠️ **生產環境警示**：`auth_mode` 預設成 `NONE` 是為了讓升級路徑向後相容，**並不是**因為這在生產環境是個合理的預設。一旦你把 cantus serve 暴露到 loopback 之外（綁 `0.0.0.0`、接上 tunnel、部署到 cloud VM），就**必須**把 `auth_mode` 改成 `bearer` 或 `api-key`，並設一個高熵的 token（至少 32 bytes 的隨機字串）。未來的 tunnel helper 預期會擔任第二道防線：如果它在 `auth_mode=NONE` 的狀態下要開 tunnel，會大聲警告，甚至直接拒絕執行。loopback 也擋不住你自己的瀏覽器：你開著的網頁一樣能對 `127.0.0.1` 送出請求，所以就算 server 只綁 loopback，也請把 bearer auth 打開。
+
+### 文件路由仍然公開 {#documentation-routes}
+
+FastAPI 的文件路由 `/docs`、`/openapi.json` 和 `/redoc` 沒有套用 auth dependency。就算開了 `bearer` 或 `api-key`，匿名請求照樣拿得到回應，而 `/openapi.json` 會列出每個 tool 的名稱、說明與參數 schema。要關掉它們，可以用 `Settings(docs_url=None, openapi_url=None, redoc_url=None)`；在 bash 裡，也可以在執行 `cantus serve` 之前把這三個變數設成空值：
+
+```bash
+export CANTUS_SERVE_DOCS_URL=
+export CANTUS_SERVE_OPENAPI_URL=
+export CANTUS_SERVE_REDOC_URL=
+```
+
+設好之後，三個路由都會回 `404`。這裡只列 bash 的寫法：在 PowerShell 和 cmd 裡，指派空值可能會直接刪掉變數，而不是設成空字串，這個情況還沒驗證過。
 
 ### Design notes
 
@@ -284,7 +296,7 @@ serve(registry)
 - `introspection`（預設 `True`）：要不要掛載整組 endpoint。設成 `Settings(introspection=False)` 後它們全部回 `404`，而 dashboard 跟 tool invoke endpoint 不受影響。
 - `introspection_requires_auth`（預設 `True`）：當 `auth_mode != NONE` 時，整組 `/introspection/*`（**包含** `/introspection/workflows/{run_id}`）是否用 `require_auth` 包起來。設成 `False` 可以開放匿名讀取，行為跟 `dashboard_requires_auth` 一致。
 
-> ⚠️ **`auth_mode=none` 的 config cliff**：當 `auth_mode` 是 `none`（預設）時，根本沒有認證可套，所以 `introspection_requires_auth`（以及 `dashboard_requires_auth`）**會被忽略**，`/introspection` 對任何連得到 server 的人都是可讀的。在這個情況下（`auth_mode=none` 且 `introspection` 有啟用），`serve()` 會在建構 app 時 emit 一則 `UserWarning`，明說 `/introspection` 目前不用認證就能存取（這則訊息**不含**任何 token）。一旦你把 server 暴露到 loopback 之外（綁 `0.0.0.0`、接上 tunnel），就把 `auth_mode` 改成 `bearer` 或 `api-key`，introspection 會跟其他東西一起被保護起來。
+> ⚠️ **`auth_mode=none` 的 config cliff**：當 `auth_mode` 是 `none`（預設）時，根本沒有認證可套，所以 `introspection_requires_auth`（以及 `dashboard_requires_auth`）**會被忽略**，`/introspection` 對任何連得到 server 的人都是可讀的。在這個情況下（`auth_mode=none` 且 `introspection` 有啟用），`serve()` 會在建構 app 時 emit 一則 `UserWarning`，明說 `/introspection` 目前不用認證就能存取（這則訊息**不含**任何 token）。一旦你把 server 暴露到 loopback 之外（綁 `0.0.0.0`、接上 tunnel），就把 `auth_mode` 改成 `bearer` 或 `api-key`，introspection 會跟其他東西一起被保護起來。只綁 loopback 也一樣：你瀏覽器裡開著的網頁，也連得到 `127.0.0.1` 上的 server。
 
 ### workflow-trace summary 的去敏感契約
 

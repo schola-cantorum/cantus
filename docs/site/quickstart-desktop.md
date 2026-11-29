@@ -71,18 +71,49 @@ You should see `42` from the direct call, followed by the agent's own reply (wit
 
 ## Serve via CLI
 
-Once your `Registry` is exposed as a top-level binding in a module, you can start the FastAPI server from the shell — no need to write `import uvicorn` yourself:
+Once your `Registry` is exposed as a top-level binding in a module, you can start the FastAPI server from the shell — no need to write `import uvicorn` yourself. Install the `serve` extra:
 
 ```bash
 pip install cantus-agent[serve]
-cantus serve --host 0.0.0.0 --port 8765 --registry-import mytools.app:registry
 ```
+
+Turn on bearer auth from the first start. Generate a random token with a command that works on all three operating systems, and keep the value to yourself:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+In the shell that will run the server, set the token and put the current directory on the import path. `--registry-import mytools.app:registry` imports `mytools` from the current directory, and the `cantus` command does not add that directory by itself:
+
+```bash
+# macOS / Linux
+export CANTUS_SERVE_BEARER_TOKEN="<token>"
+export PYTHONPATH=.
+
+# Windows PowerShell
+$env:CANTUS_SERVE_BEARER_TOKEN = "<token>"
+$env:PYTHONPATH = "."
+
+# Windows cmd
+set CANTUS_SERVE_BEARER_TOKEN=<token>
+set PYTHONPATH=.
+```
+
+Then start the server on loopback:
+
+```bash
+cantus serve --host 127.0.0.1 --port 8765 --auth-mode bearer --registry-import mytools.app:registry
+```
+
+If `CANTUS_SERVE_BEARER_TOKEN` is not set, `--auth-mode bearer` exits with status 1 instead of starting. Callers send the token as `Authorization: Bearer <token>`.
+
+**Security note.** Binding `127.0.0.1` keeps other machines out, but not web pages: a page open in your own browser can send requests to a server on loopback. With bearer auth on, such a request gets `401` before any tool runs. This walkthrough never needs `--host 0.0.0.0`, because the tunnel below connects to `127.0.0.1`. Bearer auth does not cover `/docs`, `/openapi.json` and `/redoc`: they stay public and list every tool's name, description and arguments. [`cantus.serve` core](./protocols/serve.md#documentation-routes) shows how to switch them off.
 
 The CLI accepts overrides for `--host`, `--port`, `--auth-mode {none,bearer,api-key}`, `--dashboard` / `--no-dashboard`, and one or more `--channels DOTTED_PATH`. Unset flags fall through to `CANTUS_SERVE_*` env vars and finally to `Settings` defaults; press `Ctrl-C` for a graceful uvicorn shutdown.
 
 ## Expose via Cloudflare Tunnel
 
-Once `cantus serve` is running on `127.0.0.1`, a single `cloudflared` invocation gives you a public HTTPS URL you can hand to a webhook (LINE, Discord, Telegram, Google Chat) without opening any inbound firewall port. Install `cloudflared` from the [official Cloudflare downloads page](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), then in a second shell:
+With `cantus serve` running on `127.0.0.1` as started above, a single `cloudflared` invocation gives you a public HTTPS URL you can hand to a webhook (LINE, Discord, Telegram, Google Chat) without opening any inbound firewall port. Install `cloudflared` from the [official Cloudflare downloads page](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), then in a second shell:
 
 ```bash
 cloudflared tunnel --url http://127.0.0.1:8765
@@ -90,15 +121,15 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 `cloudflared` prints a randomly-assigned `https://<slug>.trycloudflare.com` URL. Press `Ctrl-C` to tear the tunnel down — the URL stops resolving immediately.
 
-**Security note.** The quick-tunnel mode shown above is unauthenticated. Anyone who learns the URL can hit your FastAPI app. Pair it with `cantus serve --auth-mode bearer` so callers must present a token, and rotate the token between sessions. The read-only `/introspection` endpoints are enabled by default and are just as reachable over the tunnel. `--auth-mode bearer` protects them alongside the `/tools` routes; with `auth_mode=none`, the server prints a startup warning that `/introspection` is open. The quick-tunnel mode writes no token to disk. If you later upgrade to a named tunnel, do not commit the resulting `cert.pem` to version control — it is the long-lived credential for your tunnel namespace.
+**Security note.** The quick tunnel itself is unauthenticated: anyone who learns the URL can reach your FastAPI app, so keep the server on `--auth-mode bearer` as started above, and rotate the token between sessions. Even then, `/docs`, `/openapi.json` and `/redoc` answer over the tunnel without a token. The `/channels/*` webhook routes are not behind bearer auth either; each checks its platform's own signature or secret instead. The read-only `/introspection` endpoints are enabled by default and are just as reachable over the tunnel. `--auth-mode bearer` protects them alongside the `/tools` routes; with `auth_mode=none`, the server prints a startup warning that `/introspection` is open. The quick-tunnel mode writes no token to disk. If you later upgrade to a named tunnel, do not commit the resulting `cert.pem` to version control — it is the long-lived credential for your tunnel namespace.
 
 ## Inspect with `cantus tui`
 
-`cantus tui` is a read-only terminal dashboard over a running server's `/introspection` and `/health` endpoints. Install the `tui` extra and point it at the same server (local or tunnelled):
+`cantus tui` is a read-only terminal dashboard over a running server's `/introspection` and `/health` endpoints. Install the `tui` extra and point it at the same server (local or tunnelled). Run it in a shell where `CANTUS_SERVE_BEARER_TOKEN` holds the same token as the server's; without it, `/introspection` answers `401`:
 
 ```bash
 pip install cantus-agent[tui]
-cantus tui --url http://127.0.0.1:8765
+cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 ```
 
 It opens five tabs — **Dashboard**, **Tools**, **Permissions**, **Dataflow**, and **Inspector** — switchable with keys `1`–`5`. Press `Enter` on a row in the Sessions list to jump to that run's step trace in the Inspector. Match `--auth-mode` to the server. With `--auth-mode bearer` it reads `CANTUS_SERVE_BEARER_TOKEN` from the environment; with `--auth-mode api-key` it reads `CANTUS_SERVE_API_KEY`. Treat both as secrets and never log or share them. The workflow step trace shows only de-sensitized summaries (tool names, argument key names, and result/exception type names, never their values), so it is safe to inspect even on a tunnelled server. See [Terminal UI](./tui.md) for the full pane reference.

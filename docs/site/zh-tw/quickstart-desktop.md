@@ -71,18 +71,49 @@ print(getattr(final, "answer", final))
 
 ## 用 CLI 啟動服務
 
-只要你的 `Registry` 在某個 module 裡以頂層名稱（top-level binding）曝露出來，就能直接從 shell 啟動 FastAPI 伺服器——不必自己寫 `import uvicorn`：
+只要你的 `Registry` 在某個 module 裡以頂層名稱（top-level binding）曝露出來，就能直接從 shell 啟動 FastAPI 伺服器——不必自己寫 `import uvicorn`。先裝 `serve` 這個 extra：
 
 ```bash
 pip install cantus-agent[serve]
-cantus serve --host 0.0.0.0 --port 8765 --registry-import mytools.app:registry
 ```
+
+第一次啟動就把 bearer auth 打開。用下面這行三個作業系統都能跑的指令產生一組隨機 token，產生的值只有你自己知道就好：
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+在要跑伺服器的那個 shell 裡設定 token，並把目前的資料夾加進 import 路徑。`--registry-import mytools.app:registry` 會從目前的資料夾匯入 `mytools`，而 `cantus` 指令不會自己把這個資料夾加進去：
+
+```bash
+# macOS / Linux
+export CANTUS_SERVE_BEARER_TOKEN="<token>"
+export PYTHONPATH=.
+
+# Windows PowerShell
+$env:CANTUS_SERVE_BEARER_TOKEN = "<token>"
+$env:PYTHONPATH = "."
+
+# Windows cmd
+set CANTUS_SERVE_BEARER_TOKEN=<token>
+set PYTHONPATH=.
+```
+
+接著在 loopback 上啟動伺服器：
+
+```bash
+cantus serve --host 127.0.0.1 --port 8765 --auth-mode bearer --registry-import mytools.app:registry
+```
+
+如果沒設 `CANTUS_SERVE_BEARER_TOKEN`，`--auth-mode bearer` 不會啟動，而是以狀態碼 1 結束。呼叫方要用 `Authorization: Bearer <token>` 帶上 token。
+
+**安全提醒：** 綁 `127.0.0.1` 擋得住其他電腦，擋不住網頁：你自己瀏覽器裡開著的網頁，也能對 loopback 上的伺服器送出請求。開了 bearer auth，這種請求在任何 tool 執行之前就會拿到 `401`。這份教學從頭到尾都不需要 `--host 0.0.0.0`，因為下面的 tunnel 連的就是 `127.0.0.1`。bearer auth 管不到 `/docs`、`/openapi.json` 和 `/redoc`：這三個路由仍然公開，而且會列出每個 tool 的名稱、說明與參數。關掉它們的方法見 [`cantus.serve` 核心](./protocols/serve.md#documentation-routes)。
 
 這個 CLI 接受幾種覆寫參數：`--host`、`--port`、`--auth-mode {none,bearer,api-key}`、`--dashboard` / `--no-dashboard`，以及一個或多個 `--channels DOTTED_PATH`。沒設定的旗標會往下退到 `CANTUS_SERVE_*` 環境變數，最後再退到 `Settings` 預設值；按 `Ctrl-C` 就能讓 uvicorn 優雅關機。
 
 ## 透過 Cloudflare Tunnel 對外曝露
 
-只要 `cantus serve` 跑在 `127.0.0.1` 上，一行 `cloudflared` 指令就能給你一個公開的 HTTPS URL，可以直接拿去掛 webhook（LINE、Discord、Telegram、Google Chat），完全不用開任何對內的防火牆 port。先從 [Cloudflare 官方下載頁](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)裝好 `cloudflared`，然後另開一個 shell：
+照上面的方式讓 `cantus serve` 跑在 `127.0.0.1` 上之後，一行 `cloudflared` 指令就能給你一個公開的 HTTPS URL，可以直接拿去掛 webhook（LINE、Discord、Telegram、Google Chat），完全不用開任何對內的防火牆 port。先從 [Cloudflare 官方下載頁](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)裝好 `cloudflared`，然後另開一個 shell：
 
 ```bash
 cloudflared tunnel --url http://127.0.0.1:8765
@@ -90,15 +121,15 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 `cloudflared` 會印出一個隨機指派的 `https://<slug>.trycloudflare.com` URL。按 `Ctrl-C` 就能把 tunnel 收掉——那個 URL 會立刻失效、解析不到。
 
-**安全提醒：** 這種 quick-tunnel 模式沒有任何驗證，任何人只要拿到 URL，就能直接打你的 FastAPI app。把它搭配 `cantus serve --auth-mode bearer` 一起用，這樣呼叫方就得帶上 token 才行，而且記得每次 session 之間都把 token 換掉。唯讀的 `/introspection` 端點也是同一回事：它們預設就開著，從 tunnel 一樣打得到——`cantus serve --auth-mode bearer` 會跟 `/tools` 路由一起把它們保護起來（若是 `auth_mode=none`，伺服器啟動時會印出一行警告，提醒你 `/introspection` 正開著沒擋）。quick-tunnel 模式不會把任何 token 寫到硬碟上；之後如果你升級成 named tunnel，產生出來的 `cert.pem` 千萬不要 commit 進版控（它是你整個 tunnel namespace 的長期憑證）。
+**安全提醒：** quick tunnel 本身沒有任何驗證，任何人只要拿到 URL，就能連到你的 FastAPI app，所以伺服器要照上面那樣維持 `--auth-mode bearer`，而且每次 session 之間都把 token 換掉。即使如此，`/docs`、`/openapi.json` 和 `/redoc` 不帶 token 也能從 tunnel 打得到。`/channels/*` 的 webhook 路由同樣不受 bearer auth 管，各自改用平台自己的簽章或 secret 檢查。唯讀的 `/introspection` 端點預設就開著，從 tunnel 一樣打得到——`--auth-mode bearer` 會跟 `/tools` 路由一起把它們保護起來（若是 `auth_mode=none`，伺服器啟動時會印出一行警告，提醒你 `/introspection` 正開著沒擋）。quick-tunnel 模式不會把任何 token 寫到硬碟上；之後如果你升級成 named tunnel，產生出來的 `cert.pem` 千萬不要 commit 進版控（它是你整個 tunnel namespace 的長期憑證）。
 
 ## 用 `cantus tui` 觀測
 
-`cantus tui` 是一個唯讀的終端機儀表板，掛在某台執行中伺服器的 `/introspection` 與 `/health` 端點之上。裝好 `tui` 這個 extra，再把它指向同一台伺服器（本機或走 tunnel 的都行）：
+`cantus tui` 是一個唯讀的終端機儀表板，掛在某台執行中伺服器的 `/introspection` 與 `/health` 端點之上。裝好 `tui` 這個 extra，再把它指向同一台伺服器（本機或走 tunnel 的都行）。要在 `CANTUS_SERVE_BEARER_TOKEN` 跟伺服器是同一組 token 的 shell 裡執行；少了它，`/introspection` 會回 `401`：
 
 ```bash
 pip install cantus-agent[tui]
-cantus tui --url http://127.0.0.1:8765
+cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 ```
 
 它會開出五個分頁——**Dashboard**、**Tools**、**Permissions**、**Dataflow**、**Inspector**——用按鍵 `1`–`5` 切換；在 Sessions 清單的某一列上按 `Enter`，就能跳到那次執行的 step trace（在 Inspector 裡看）。`--auth-mode` 要跟伺服器對上：用 `--auth-mode bearer` 時，它會從環境變數讀 `CANTUS_SERVE_BEARER_TOKEN`；用 `--auth-mode api-key` 時則讀 `CANTUS_SERVE_API_KEY`——兩者都當成機密看待，絕對別記進 log，也別分享出去。workflow 的 step trace 只會顯示去敏化後的摘要（tool 名稱、參數的 key 名稱，以及結果／例外的型別名稱，永遠不會是它們的值），所以就算對方是走 tunnel 的伺服器，觀測起來也很安全。完整的 pane 說明請見 [Terminal UI](./tui.md)。

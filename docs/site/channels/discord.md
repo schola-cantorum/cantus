@@ -54,15 +54,24 @@ cantus does **not** read `.env` automatically. Either use `direnv` or `source` y
 
 ## 4. Start cantus serve
 
+Turn on bearer auth so that the tunnel in the next step does not publish your tools. In the shell that will run the server, set a random token (the PowerShell and cmd forms are in the [desktop quickstart](../quickstart-desktop.md#serve-via-cli)):
+
+```bash
+export CANTUS_SERVE_BEARER_TOKEN="$(python -c "import secrets; print(secrets.token_urlsafe(32))")"
+```
+
 ```bash
 cantus serve \
   --host 127.0.0.1 \
   --port 8765 \
+  --auth-mode bearer \
   --registry-import mytools.app:registry \
   --channels mytools.app:discord_channel
 ```
 
 Once it starts, cantus prints the Discord Gateway connection progress (IDENTIFY → READY), and the bot flips from offline to online in your Discord client. The FastAPI lifespan wraps `discord_channel.connect()` in an `asyncio.create_task` that runs in the background; `Ctrl-C` triggers the lifespan shutdown, cantus calls `discord_channel.disconnect()` to close cleanly (close code 1000), and the bot goes back to offline.
+
+Bearer auth does not apply to `POST /channels/discord/interactions`: that route is mounted without the auth dependency and checks Discord's Ed25519 signature itself. It does protect `/tools`, `/introspection` and the dashboard routes.
 
 ## 5. Expose the interactions URL with Cloudflare Tunnel
 
@@ -73,6 +82,8 @@ cloudflared tunnel --url http://127.0.0.1:8765
 ```
 
 Your public interactions entry point is `https://<slug>.trycloudflare.com/channels/discord/interactions`.
+
+**Security note.** The tunnel publishes the whole port, not only the webhook route. Keep `--auth-mode bearer` on the server: without it, anyone who learns the URL can call every tool through `POST /tools/<name>`. Even with it, `/docs`, `/openapi.json` and `/redoc` stay public and list every tool; [`cantus.serve` core](../protocols/serve.md#documentation-routes) shows how to switch them off.
 
 ## 6. Set the Interactions Endpoint URL in the Developer Portal
 

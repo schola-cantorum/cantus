@@ -13,6 +13,12 @@ pip install cantus-agent[tui]
 cantus tui --url http://127.0.0.1:8765
 ```
 
+A server started with `--auth-mode bearer`, as the [desktop quickstart](./quickstart-desktop.md#serve-via-cli) does, answers `401` on `/introspection` until the TUI sends the same token. Run the TUI in a shell where `CANTUS_SERVE_BEARER_TOKEN` holds the server's token:
+
+```bash
+cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
+```
+
 Common flags:
 
 | Flag | Default | Purpose |

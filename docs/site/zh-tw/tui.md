@@ -13,6 +13,12 @@ pip install cantus-agent[tui]
 cantus tui --url http://127.0.0.1:8765
 ```
 
+如果 server 像[桌面版 quickstart](./quickstart-desktop.md) 那樣用 `--auth-mode bearer` 啟動，TUI 要帶上同一組 token，`/introspection` 才不會回 `401`。請在 `CANTUS_SERVE_BEARER_TOKEN` 設成 server 那組 token 的 shell 裡執行：
+
+```bash
+cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
+```
+
 常用旗標：
 
 | 旗標 | 預設值 | 用途 |

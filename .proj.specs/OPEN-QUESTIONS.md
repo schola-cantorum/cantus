@@ -758,3 +758,98 @@ retrospective, decision by decision, and are not ruled in or out here.
 **Not blocked.** Closing epic 1, T-0027, T-0028 and the v0.7.0 release.
 
 **Revisit when.** The next epic (expected: async core) starts stage 1.
+
+---
+
+## OQ-017 — Should `cantus serve` warn or refuse when it binds a non-loopback host with auth `none`?
+
+**Deferred on:** 2026-11-29
+**Status:** open
+
+**Reason.** Either answer changes what `cantus serve` does at startup: a new warning text or a
+refusal with a new exit code. Both are runtime behaviour and CLI contract surface, so neither fits
+the lightweight path (`docs/agents/workflow.md:175-176`). T-0027 handles the documented commands
+only. Recorded by T-0027 from epic 0001's close-out (chain C1; `review/chain-analysis.md`, proposal 3).
+
+**Evidence.**
+- Verified: the default host is `127.0.0.1` and the default auth mode is `none`
+  (`cantus/config.py:58`, `cantus/config.py:76`).
+- Verified: a default start prints two warnings, and neither looks at the host. `serve()` warns that
+  `/introspection` is open whenever auth is off (`cantus/serve/app.py:198-206`); the CLI warns when
+  auth is `none` and the dashboard is on (`cantus/cli.py:307-313`). Both fire the same way for
+  `127.0.0.1` and `0.0.0.0` (inferred from the conditions, which test only `auth_mode` and
+  `dashboard`).
+- Verified: before T-0027 the desktop quickstart taught `--host 0.0.0.0` with no auth flag
+  (`docs/site/quickstart-desktop.md:78` on `2425c0a`; SEC-T0020-6). T-0027 removes it from the
+  documents; nothing stops a student from typing it.
+
+**Blocks.** The next epic that touches `cantus serve` (expected: async core), at its stage 1. Options
+kept open: (a) warn on a non-loopback host with auth `none`; (b) refuse to start, with an explicit
+opt-out flag. Not ruled in or out here.
+
+**Not blocked.** T-0027 and the v0.7.0 release: the documents no longer teach the unsafe command.
+
+**Revisit when.** The next epic that touches `cantus serve` starts stage 1.
+
+---
+
+## OQ-018 — Should `/docs`, `/openapi.json` and `/redoc` come under the auth dependency when auth is on?
+
+**Deferred on:** 2026-11-29
+**Status:** open
+
+**Reason.** Putting the three routes behind auth changes HTTP behaviour for every server that runs
+with `bearer` or `api-key`, so it is not lightweight-path work. Recorded by T-0027 from epic 0001's
+close-out (chain C5; `review/chain-analysis.md`, proposal 3).
+
+**Evidence.**
+- Verified: the routes are created by FastAPI from `Settings.docs_url`, `openapi_url` and
+  `redoc_url` (`cantus/serve/app.py:137-143`, `cantus/config.py:71-73`), with no auth dependency.
+- Verified: `/openapi.json` answers 200 without credentials under bearer auth, in process with
+  FastAPI's `TestClient` on 2026-11-28 (`.scratch/T-0027/c2-bearer-check-2026-11-28.txt`, local and
+  untracked). `/docs` and `/redoc` follow from the same constructor arguments (inferred).
+- Verified: each tool route's OpenAPI entry carries the tool's name, description and argument schema
+  (`cantus/serve/app.py:234-237`, `cantus/serve/app.py:268-284`).
+- Inferred: a web page using DNS rebinding could read these routes from a loopback server, because
+  `cantus serve` does not check `Host` (`review/chain-analysis.md`, C2).
+- Verified: T-0027 documents how to switch the routes off, with `Settings(... = None)` or, in bash,
+  empty `CANTUS_SERVE_*_URL` variables (`docs/site/protocols/serve.md`, "Documentation routes stay
+  public").
+
+**Blocks.** The next epic that touches `cantus serve`. Options kept open: put the routes behind the
+same dependency as `/tools`; switch them off by default when auth is on; leave them public and keep
+the documented opt-out.
+
+**Not blocked.** T-0027 and the v0.7.0 release.
+
+**Revisit when.** The next epic that touches `cantus serve` starts stage 1.
+
+---
+
+## OQ-019 — Should HTTP dispatch (`POST /tools/{name}`) run `validate_args` and the tool's hooks?
+
+**Deferred on:** 2026-11-29
+**Status:** open
+
+**Reason.** This is the R2-5 family. Running validation or hooks over HTTP changes what a served tool
+does, and the hook-call contract itself is open in OQ-010, which the async-core epic settles when it
+splits the loop. Deciding HTTP dispatch before that would be redone. Recorded by T-0027 from epic
+0001's close-out (`review/chain-analysis.md`, proposal 3).
+
+**Evidence.**
+- Verified: the HTTP endpoint calls `tool_instance.run(**body)` directly (`cantus/serve/app.py:240-249`).
+  The agent path validates arguments and calls `pre_hook` first (`cantus/core/agent.py:475-508`).
+- Verified: a test pins today's behaviour, that hooks do not run over HTTP
+  (`tests/serve/test_app.py:294`).
+- Verified: round 2 of epic 0001's review graded it P2, intended, wider surface: a tool set with a
+  self-check gate served over HTTP bypasses the gate
+  (`.proj.specs/0001-tool-rename-phase-one/review/round-2.md:133`).
+- OQ-010 covers what `pre_hook` and validation promise in the loop; it is not repeated here.
+
+**Blocks.** The async-core epic's spec, alongside OQ-010. Options kept open: run validation and hooks
+on HTTP calls; run validation only; keep today's behaviour and document it on the serve page.
+
+**Not blocked.** T-0027 and the v0.7.0 release: bearer auth keeps anonymous callers away from the
+endpoint, which is the mitigation the documents now advise.
+
+**Revisit when.** The async-core epic (second in ADR-0017's order) reaches stage 1.

@@ -45,13 +45,22 @@ telegram_channel = TelegramWebhookChannel()
 
 ## 4. Start cantus serve
 
+Turn on bearer auth so that the tunnel in the next step does not publish your tools. In the shell that will run the server, set a random token (the PowerShell and cmd forms are in the [desktop quickstart](../quickstart-desktop.md#serve-via-cli)):
+
+```bash
+export CANTUS_SERVE_BEARER_TOKEN="$(python -c "import secrets; print(secrets.token_urlsafe(32))")"
+```
+
 ```bash
 cantus serve \
   --host 127.0.0.1 \
   --port 8765 \
+  --auth-mode bearer \
   --registry-import mytools.app:registry \
   --channels mytools.app:telegram_channel
 ```
+
+Bearer auth does not apply to `POST /channels/telegram`: that route is mounted without the auth dependency and checks the `X-Telegram-Bot-Api-Secret-Token` header itself. It does protect `/tools`, `/introspection` and the dashboard routes.
 
 ## 5. Cloudflare Tunnel
 
@@ -62,6 +71,8 @@ cloudflared tunnel --url http://127.0.0.1:8765
 ```
 
 You'll get a `https://<slug>.trycloudflare.com` URL.
+
+**Security note.** The tunnel publishes the whole port, not only the webhook route. Keep `--auth-mode bearer` on the server: without it, anyone who learns the URL can call every tool through `POST /tools/<name>`. Even with it, `/docs`, `/openapi.json` and `/redoc` stay public and list every tool; [`cantus.serve` core](../protocols/serve.md#documentation-routes) shows how to switch them off.
 
 ## 6. Register the webhook URL with Telegram
 

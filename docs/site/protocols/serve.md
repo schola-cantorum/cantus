@@ -106,8 +106,8 @@ The auth gate fills in the piece that was deliberately deferred from the first s
 
 | `CANTUS_SERVE_AUTH_MODE` | Header expected | Token env variable | When to use |
 | --- | --- | --- | --- |
-| `none` (default) | (none) | — | Local loopback / teaching environments / backward compatibility |
-| `bearer` | `Authorization: Bearer <token>` | `CANTUS_SERVE_BEARER_TOKEN` | Standard RFC 6750 Bearer, paired with a reverse proxy or tunnel for external exposure |
+| `none` (default) | (none) | — | Backward compatibility. Not advised even on loopback: a web page open in your browser can send requests to a loopback server |
+| `bearer` | `Authorization: Bearer <token>` | `CANTUS_SERVE_BEARER_TOKEN` | Standard RFC 6750 Bearer. Advised even on loopback, and required with a reverse proxy or tunnel for external exposure |
 | `api-key` | `X-API-Key: <token>` | `CANTUS_SERVE_API_KEY` | Internal systems / monitoring scripts / cases where you would rather not use the Authorization header |
 
 ### Quick start — enabling bearer
@@ -172,7 +172,19 @@ With it off, `/tools`, `/health`, and `/events` return 200 to anonymous requests
 
 If you set `CANTUS_SERVE_AUTH_MODE=bearer` but forget to set `CANTUS_SERVE_BEARER_TOKEN` (or set api-key mode but forget `CANTUS_SERVE_API_KEY`), `serve()` raises `ValueError` while building the app. The message contains the literal `BEARER_TOKEN` / `API_KEY`, so you never end up thinking auth is on while every request actually passes through.
 
-> ⚠️ **Production warning**: `auth_mode` defaults to `NONE` to keep the upgrade path backward compatible, **not** because that is a sensible production default. Once you expose cantus serve beyond loopback (binding `0.0.0.0`, attaching a tunnel, deploying to a cloud VM), you **must** switch `auth_mode` to `bearer` or `api-key` and set a high-entropy token (at least 32 random bytes). A future tunnel helper is expected to act as a second line of defense by warning loudly, or refusing to run, if it spawns a tunnel while `auth_mode=NONE`.
+> ⚠️ **Production warning**: `auth_mode` defaults to `NONE` to keep the upgrade path backward compatible, **not** because that is a sensible production default. Once you expose cantus serve beyond loopback (binding `0.0.0.0`, attaching a tunnel, deploying to a cloud VM), you **must** switch `auth_mode` to `bearer` or `api-key` and set a high-entropy token (at least 32 random bytes). A future tunnel helper is expected to act as a second line of defense by warning loudly, or refusing to run, if it spawns a tunnel while `auth_mode=NONE`. Loopback is not a boundary against your own browser either: a web page you have open can send requests to `127.0.0.1`, so turn on bearer auth even when the server binds loopback only.
+
+### Documentation routes stay public {#documentation-routes}
+
+FastAPI's documentation routes `/docs`, `/openapi.json` and `/redoc` are not behind the auth dependency. With `bearer` or `api-key` on, they still answer anonymous requests, and `/openapi.json` lists every tool's name, description and argument schema. Switch them off with `Settings(docs_url=None, openapi_url=None, redoc_url=None)`, or, in bash, by setting the three variables to empty values before `cantus serve`:
+
+```bash
+export CANTUS_SERVE_DOCS_URL=
+export CANTUS_SERVE_OPENAPI_URL=
+export CANTUS_SERVE_REDOC_URL=
+```
+
+Each route then answers `404`. Only the bash form is shown: in PowerShell and cmd, an empty assignment can delete the variable instead of setting it empty, and that case has not been verified.
 
 ### Design notes
 
@@ -284,7 +296,7 @@ When `Settings.introspection is True` (the default), `serve()` mounts an extra g
 - `introspection` (default `True`): whether to mount the whole group of endpoints. With `Settings(introspection=False)`, they all return `404`, while the dashboard and tool invoke endpoints are unaffected.
 - `introspection_requires_auth` (default `True`): when `auth_mode != NONE`, whether the whole `/introspection/*` group (**including** `/introspection/workflows/{run_id}`) is wrapped with `require_auth`. Set `False` to allow anonymous reads, matching the behavior of `dashboard_requires_auth`.
 
-> ⚠️ **The `auth_mode=none` config cliff**: when `auth_mode` is `none` (the default), there is no authentication to apply, so `introspection_requires_auth` (and `dashboard_requires_auth`) **are ignored** and `/introspection` is readable by anyone who can reach the server. In this situation (`auth_mode=none` and `introspection` enabled), `serve()` emits a `UserWarning` during app build stating that `/introspection` is currently accessible without authentication (the message **contains no** token). Once you expose the server beyond loopback (binding `0.0.0.0`, attaching a tunnel), switch `auth_mode` to `bearer` or `api-key` and introspection is protected along with everything else.
+> ⚠️ **The `auth_mode=none` config cliff**: when `auth_mode` is `none` (the default), there is no authentication to apply, so `introspection_requires_auth` (and `dashboard_requires_auth`) **are ignored** and `/introspection` is readable by anyone who can reach the server. In this situation (`auth_mode=none` and `introspection` enabled), `serve()` emits a `UserWarning` during app build stating that `/introspection` is currently accessible without authentication (the message **contains no** token). Once you expose the server beyond loopback (binding `0.0.0.0`, attaching a tunnel), switch `auth_mode` to `bearer` or `api-key` and introspection is protected along with everything else. The same holds on loopback: a web page open in your browser can reach a server on `127.0.0.1`.
 
 ### The workflow-trace summary redaction contract
 

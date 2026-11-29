@@ -45,13 +45,22 @@ telegram_channel = TelegramWebhookChannel()
 
 ## 4. 啟動 cantus serve
 
+先把 bearer auth 打開，下一步的 tunnel 才不會把你的 tool 公開出去。在要跑伺服器的 shell 裡設一組隨機 token（PowerShell 與 cmd 的寫法見 [桌面版 quickstart](../quickstart-desktop.md)）：
+
+```bash
+export CANTUS_SERVE_BEARER_TOKEN="$(python -c "import secrets; print(secrets.token_urlsafe(32))")"
+```
+
 ```bash
 cantus serve \
   --host 127.0.0.1 \
   --port 8765 \
+  --auth-mode bearer \
   --registry-import mytools.app:registry \
   --channels mytools.app:telegram_channel
 ```
+
+bearer auth 管不到 `POST /channels/telegram`：這個路由掛載時沒有套用 auth dependency，而是自己檢查 `X-Telegram-Bot-Api-Secret-Token` header。`/tools`、`/introspection` 和 dashboard 路由則會受到保護。
 
 ## 5. Cloudflare Tunnel
 
@@ -62,6 +71,8 @@ cloudflared tunnel --url http://127.0.0.1:8765
 ```
 
 你會拿到一個 `https://<slug>.trycloudflare.com` 的 URL。
+
+**安全提醒：** tunnel 公開的是整個 port，不只是 webhook 路由。伺服器要維持 `--auth-mode bearer`：少了它，任何拿到 URL 的人都能透過 `POST /tools/<name>` 呼叫每一個 tool。就算開了，`/docs`、`/openapi.json` 和 `/redoc` 仍然公開，而且會列出每一個 tool；關掉它們的方法見 [`cantus.serve` 核心](../protocols/serve.md#documentation-routes)。
 
 ## 6. 把 webhook URL 註冊給 Telegram
 

@@ -51,15 +51,24 @@ export CANTUS_SERVE_CHANNEL_LINE_ACCESS_TOKEN="<channel access token from step 1
 
 ## 4. 啟動 cantus serve
 
+先把 bearer auth 打開，下一步的 tunnel 才不會把你的 tool 公開出去。在要跑伺服器的 shell 裡設一組隨機 token（PowerShell 與 cmd 的寫法見 [桌面版 quickstart](../quickstart-desktop.md)）：
+
+```bash
+export CANTUS_SERVE_BEARER_TOKEN="$(python -c "import secrets; print(secrets.token_urlsafe(32))")"
+```
+
 ```bash
 cantus serve \
   --host 127.0.0.1 \
   --port 8765 \
+  --auth-mode bearer \
   --registry-import mytools.app:registry \
   --channels mytools.app:line_channel
 ```
 
 CLI 解析完你的參數後，會把 `line_channel` 推進 `app.state.channels`。接著 `serve()` 會對它呼叫 `mount(app)`，註冊出 `POST /channels/line` 這條路由。FastAPI 的 lifespan 會開一個 app 等級的 `httpx.AsyncClient`，專門用來送回覆。按 `Ctrl-C` 就會把整套乾淨關掉。
+
+bearer auth 管不到 `POST /channels/line`：這個路由掛載時沒有套用 auth dependency，而是自己檢查 LINE 的 `X-Line-Signature`。`/tools`、`/introspection` 和 dashboard 路由則會受到保護。
 
 ## 5. 用 Cloudflare Tunnel 開一個對外網址
 
@@ -70,6 +79,8 @@ cloudflared tunnel --url http://127.0.0.1:8765
 ```
 
 `cloudflared` 會印出一個像 `https://<slug>.trycloudflare.com` 的臨時網址，把它複製起來。你對外的 webhook 入口就是 `https://<slug>.trycloudflare.com/channels/line`。
+
+**安全提醒：** tunnel 公開的是整個 port，不只是 webhook 路由。伺服器要維持 `--auth-mode bearer`：少了它，任何拿到 URL 的人都能透過 `POST /tools/<name>` 呼叫每一個 tool。就算開了，`/docs`、`/openapi.json` 和 `/redoc` 仍然公開，而且會列出每一個 tool；關掉它們的方法見 [`cantus.serve` 核心](../protocols/serve.md#documentation-routes)。
 
 ## 6. 回 LINE Developers Console 設定 webhook URL
 
