@@ -28,7 +28,8 @@
 # failing step.
 #
 # Optional: SMOKE_PYTHON selects the interpreter for the virtual environment
-# (passed to `uv venv --python`: a version such as 3.12 or a path).
+# (passed to `uv venv --python`: a version such as 3.12 or a path). When CI=true
+# it is required.
 
 set -euo pipefail
 
@@ -58,8 +59,17 @@ fi
 
 SMOKE_TMP="$(mktemp -d "${TMPDIR:-/tmp}/cantus-smoke.XXXXXX")"
 trap 'rm -rf "$SMOKE_TMP"' EXIT
+# An absolute path, so Step 8 still finds the venv after it changes directory
+# (TMPDIR may be relative).
+SMOKE_TMP="$(CDPATH='' cd -- "$SMOKE_TMP" && pwd)"
 
 echo "==> Step 0: virtual environment in a temporary directory"
+# In CI the workflow must name the interpreter; an empty value would let uv pick
+# one silently and the gate would no longer say which Python it tested.
+if [ "${CI:-}" = "true" ] && [ -z "${SMOKE_PYTHON:-}" ]; then
+  echo "FAIL: CI is set but SMOKE_PYTHON is empty; pass the interpreter to test" >&2
+  exit 2
+fi
 if [ -n "${SMOKE_PYTHON:-}" ]; then
   uv venv --quiet --python "$SMOKE_PYTHON" "$SMOKE_TMP/venv"
 else
@@ -201,7 +211,7 @@ for name in extra:
     print(f"installed but not tracked: {name}")
 if missing or extra:
     sys.exit("FAIL: the installed files differ from the tracked sources")
-print(f"ok: {len(installed)} files match the tracked sources")
+print(f"ok: {len(installed)} file names match the tracked sources (names, not contents)")
 '
 
   echo "==> Step 8: negative check (the same check from the checkout, without -I, must fail)"

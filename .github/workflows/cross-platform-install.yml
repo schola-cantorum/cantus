@@ -8,6 +8,7 @@ on:
     paths:
       - "pyproject.toml"
       - "MANIFEST.in"
+      - ".gitattributes"
       - "scripts/smoke_install.sh"
       - ".github/workflows/cross-platform-install.yml"
 
@@ -40,7 +41,7 @@ jobs:
       # The script is the smoke (T-0029): it builds the wheel through the sdist,
       # installs it into a throwaway venv based on the interpreter setup-python
       # installed above, checks that cantus is imported from that venv (python -I,
-      # fails closed), compares the installed files with the tracked sources,
+      # fails closed), compares the installed file names with the tracked sources,
       # asserts bitsandbytes per OS, and shows the check rejecting an import from
       # the source tree. .gitattributes keeps the script's LF line endings on Windows.
       - name: Install smoke (scripts/smoke_install.sh)

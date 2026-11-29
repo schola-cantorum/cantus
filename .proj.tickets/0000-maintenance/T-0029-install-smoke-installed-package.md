@@ -214,3 +214,12 @@ evidence report。
   exploitable or introduced by this change). Four non-security notes are listed in the report for the
   user to decide: "files match" checks names only, `SMOKE_PYTHON` may be empty if the step id
   changes, a relative `TMPDIR`, and `.gitattributes` missing from the PR paths.
+- After stage 7 (user, 2026-11-29: "fix first, then open the PR"): the four non-security notes were
+  applied and not sent back to a reviewer. Step 7 now prints "file names match the tracked sources
+  (names, not contents)" and the workflow comment says "file names"; with `CI=true` an empty
+  `SMOKE_PYTHON` fails at Step 0 (exit 2); the temporary directory is made absolute, so a relative
+  `TMPDIR` works; `.gitattributes` joins the PR paths. Re-checked on macOS (script sha256
+  `ce807b407bf283e5…`): both local runs pass, the second from `/tmp` with `TMPDIR=rel-tmpdir` and
+  `SMOKE_PYTHON=3.12`; caller environments unchanged; `CI=true` without `SMOKE_PYTHON` exits 2
+  (`.scratch/T-0029/evidence/ci-requires-smoke-python.txt`, local). uv leaves its own empty
+  `uv-setuptools-*.lock` files in `TMPDIR`; the smoke's directory itself is removed.
