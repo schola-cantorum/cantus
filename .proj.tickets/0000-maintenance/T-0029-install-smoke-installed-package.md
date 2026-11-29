@@ -208,3 +208,9 @@ evidence report。
   - `import-path.txt`, `wheel-compare.txt`: the Context measurements.
   - Not run locally: Linux, Windows (stage 8).
 
+- Stage 7 (2026-11-29): report at `.proj.specs/0000-maintenance/review/security-T-0029.md`, on
+  `6fbda1c..176fa56`. Two candidate reviewers (CI and supply chain; local script execution) raised 13
+  low candidates; an independent reviewer per candidate judged all 13 false positives (none
+  exploitable or introduced by this change). Four non-security notes are listed in the report for the
+  user to decide: "files match" checks names only, `SMOKE_PYTHON` may be empty if the step id
+  changes, a relative `TMPDIR`, and `.gitattributes` missing from the PR paths.
