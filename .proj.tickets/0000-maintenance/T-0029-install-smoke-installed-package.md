@@ -2,7 +2,7 @@
 id: T-0029
 title: Make the install smoke test the installed wheel, not the checkout's source tree
 epic: 0000-maintenance
-status: processing
+status: review
 blocked_by: []
 lightweight_reason: Changes scripts/smoke_install.sh and .github/workflows/cross-platform-install.yml only; no change to cantus/ runtime behaviour or public API. A workflow and a script change, so stage 7 runs.
 ---
@@ -10,7 +10,8 @@ lightweight_reason: Changes scripts/smoke_install.sh and .github/workflows/cross
 ## Context
 
 ADR-0013 item 4 makes "the three-OS install smoke is green" a release gate
-(`docs/adr/0013-release-gate.md:22`). The smoke does not test what it claims.
+(`docs/adr/0013-release-gate.md:22`). The smoke does not test what it claims. Line numbers of the two
+changed files below refer to `6fbda1c`, before this ticket.
 
 - Verified: `scripts/smoke_install.sh:33` and `.github/workflows/cross-platform-install.yml:42` run
   `python -c "from cantus import tool, Agent, load_chat_model"` from the repository root. With `-c`,
@@ -34,7 +35,11 @@ ADR-0013 item 4 makes "the three-OS install smoke is green" a release gate
   from that sdist (`.github/workflows/release.yml:39-40`, `pyproject.toml:3`, `MANIFEST.in`). Measured
   on 2026-11-29 with `uv build --wheel` as a proxy for the direct path, on a `git archive` of
   `6fbda1c`: both wheels hold the same 96 files (`.scratch/T-0029/evidence/wheel-compare.txt`, local).
-  The difference guards against a future `MANIFEST.in` gap, not a present defect.
+  The difference guards against a future `MANIFEST.in` gap, not a present defect in a clean checkout.
+  On a developer checkout the direct path can be wrong today: on 2026-11-29 a direct wheel build from
+  this checkout picked up a stale, gitignored `build/lib/` from 2026-09-06 and shipped
+  `cantus/adapters/_remote_skill.py`, a module renamed away in epic 0001 (found during
+  implementation; the integrity check caught it).
 - Verified: even after the import is fixed, an import check loads only what `cantus/__init__.py`
   imports eagerly (`cantus/__init__.py:7-56`); `cantus.serve`, `cantus.tui`, the adapters and the
   provider modules load lazily, so a wheel missing one of them would still pass an import check.
@@ -157,3 +162,49 @@ evidence report。
   chain-analysis :172, the lazy-import limit, the PyPI-mode follow-up, and corrected evidence labels.
   Not taken: building once and sharing the wheel across OSes (two more third-party actions, and still
   not the uploaded file); asserting on `direct_url.json` (the positive check already covers it).
+- Stage 6 (2026-11-29): `/code-review` on `6fbda1c..8d5c93d`, Standards and Spec axes, each a fresh
+  `harness-reviewer`. No high finding. Standards: 2 rule findings (low), 18 correctness/portability
+  findings (worst B1, medium: local mode wrote `cantus_agent.egg-info/` into the checkout, whose
+  stale `SOURCES.txt` could hide a `MANIFEST.in` regression locally) and 4 smells. Spec: 1 medium (F1:
+  no `.gitattributes`, so a Windows checkout may give the script CRLF endings and Git Bash would fail)
+  and 16 low. Raw reports stayed in the session; the packet manifest is local.
+- Stage-6 dispositions, chosen by the user ("fix as suggested"):
+  - Design change: local mode copies the tracked files, with their working-tree contents, into the
+    temporary directory and builds there. The checkout is only read (no `egg-info`, no `.pyc`), a
+    stale `build/lib/` or an untracked file cannot reach the wheel, and uncommitted edits are still
+    tested (B1, F4, B15, F11).
+  - New `.gitattributes` with `*.sh text eol=lf` (F1). This is outside the two files the Deliverable
+    named; every tracked `.sh` was already LF in the index, so no file changes content.
+  - Script: git and work-tree preflight before any install, and the integrity check fails first on an
+    empty list (B4); Step 8 runs with `-B`, clears `PYTHONPATH` and `PYTHONSAFEPATH`, and asserts the
+    rejected module is the checkout's `cantus/` (B2, B3, F5); the sdist is asserted and named (F3);
+    `sys.base_prefix` is printed (F2); the workflow passes setup-python's interpreter path
+    (`steps.python.outputs.python-path`), not a version (F2, B10, B11); a clear message when `tool` is
+    missing (F7); interpreter existence checked (B6); `uv pip list` errors no longer hidden (B7);
+    NUL-separated file lists (B14); `CDPATH=''` (B16); the first line of `serve --help` is printed
+    (F6); the temp variable renamed from `TMP` to `SMOKE_TMP`, which Git Bash exports (F12); comments
+    and usage corrected, including the download size and the uv cache (B2, B9, B12, F9); messages say
+    "tracked but not installed" / "installed but not tracked" (B13).
+  - Ticket: status `review` (A1); line numbers marked as `6fbda1c` (F16, B18); the stale `build/lib`
+    finding added to Context (F11); evidence summary below (A2, F10, F17).
+  - Recorded, not changed: Windows path conversion, temp paths with spaces, nested `bash` on the
+    Windows runner (B5, F13, B17; stage 8's windows job is the check); the bitsandbytes rule
+    duplicated from `pyproject.toml`, fail-open on an unknown OS, and no check that `[runtime]` really
+    installed (C4, F15, B8; all pre-existing); PyPI mode skips the integrity check (F8, by design);
+    `requirement()` naming, repeated mode tests, embedded Python unseen by ruff (C1–C3);
+    `persist-credentials` (SEC-T0020-3, own ticket).
+- Local evidence (macOS 27.2.1, script sha256 `4c4f6b0810085fce…`, on `8d5c93d` plus the stage-6
+  fixes that the next commit records), saved under `.scratch/T-0029/evidence/` (local):
+  - `local-from-root.txt`, `local-from-tmp.txt` (the latter with `SMOKE_PYTHON=3.12`): all eight steps
+    pass; the sdist and the wheel built from it are named; 90 installed files match the tracked
+    sources; Step 8 rejects `<repo>/cantus/__init__.py`.
+  - `env-check.txt`: the system Python's package list, the repository `.venv`'s list and
+    `git status --porcelain --ignored` are identical before and after both runs.
+  - `guard-failures.txt` (harness `guards2.sh`): a clone whose `MANIFEST.in` excludes
+    `cantus/serve/dashboard.py` fails at Step 7 with "tracked but not installed"; a stale
+    `build/lib/` module does not reach the wheel; a copy without `.git` fails before any install;
+    `PYTHONSAFEPATH=1` and `PYTHONPATH` set by the caller do not change Step 8; PyPI mode with `0.6.0`
+    fails at Step 3 with the "before 0.7.0" message; five invalid version arguments exit 2.
+  - `import-path.txt`, `wheel-compare.txt`: the Context measurements.
+  - Not run locally: Linux, Windows (stage 8).
+
