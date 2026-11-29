@@ -54,15 +54,28 @@ cantus **不會**自動讀 `.env`。要嘛用 `direnv`、要嘛 `source` 自己�
 
 ## 4. 啟動 cantus serve
 
+先把 bearer auth 打開，下一步的 tunnel 才不會把你的 tool 公開出去。如果要跑伺服器的 shell 已經照[桌面版 quickstart](../quickstart-desktop.md#serve-via-cli) 設好 `CANTUS_SERVE_BEARER_TOKEN`（設好了的話，`echo "${CANTUS_SERVE_BEARER_TOKEN:+set}"` 會印出 `set`），下面那行產生 token 的指令就可以跳過；否則就在那個 shell 裡執行它。這行指令也會把 token 印出來，因為在其他 shell 跑 `cantus tui` 時要用同一組值。請把它當成密碼看待，別讓它出現在投影或分享的螢幕上。PowerShell 與 cmd 的寫法見 quickstart：
+
 ```bash
+export CANTUS_SERVE_BEARER_TOKEN="$(python -c "import secrets; print(secrets.token_urlsafe(32))")"
+echo "$CANTUS_SERVE_BEARER_TOKEN"
+```
+
+請在放著 `mytools/` 的資料夾裡啟動伺服器。和 quickstart 一樣，`PYTHONPATH=.` 讓 `--registry-import` 找得到這個資料夾，因為 `cantus` 指令不會自己把目前的資料夾加進 import 路徑：
+
+```bash
+export PYTHONPATH=.
 cantus serve \
   --host 127.0.0.1 \
   --port 8765 \
+  --auth-mode bearer \
   --registry-import mytools.app:registry \
   --channels mytools.app:discord_channel
 ```
 
 啟動後會看到 cantus 印 Discord Gateway 連線狀態（IDENTIFY → READY），bot 在 Discord client 上的「online/offline」會切到 online。FastAPI lifespan 把 `discord_channel.connect()` 包成 `asyncio.create_task` 在背景跑；`Ctrl-C` 觸發 lifespan shutdown，cantus 呼叫 `discord_channel.disconnect()` 乾淨斷線（close code 1000），bot 切回 offline。
+
+bearer auth 管不到 `POST /channels/discord/interactions`：這個路由掛載時沒有套用 auth dependency，而是自己檢查 Discord 的 Ed25519 簽章。`/tools`、`/introspection` 和 dashboard 路由則會受到保護。
 
 ## 5. 用 Cloudflare Tunnel 暴露 interactions 公網 URL
 
@@ -73,6 +86,8 @@ cloudflared tunnel --url http://127.0.0.1:8765
 ```
 
 你的 interactions 公網入口是 `https://<slug>.trycloudflare.com/channels/discord/interactions`。
+
+**安全提醒：** tunnel 公開的是整個 port，不只是 webhook 路由。伺服器要維持 `--auth-mode bearer`：少了它，任何拿到 URL 的人都能透過 `POST /tools/<name>` 呼叫每一個 tool。就算開了，`/docs`、`/openapi.json` 和 `/redoc` 仍然公開，而且會列出每一個 tool；關掉它們的方法見 [`cantus.serve` 核心](../protocols/serve.md#documentation-routes)。
 
 ## 6. 回 Discord Developer Portal 設 Interactions Endpoint URL
 

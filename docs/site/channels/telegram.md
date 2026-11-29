@@ -45,13 +45,26 @@ telegram_channel = TelegramWebhookChannel()
 
 ## 4. Start cantus serve
 
+Turn on bearer auth so that the tunnel in the next step does not publish your tools. If the shell that will run the server already has `CANTUS_SERVE_BEARER_TOKEN` from the [desktop quickstart](../quickstart-desktop.md#serve-via-cli) (`echo "${CANTUS_SERVE_BEARER_TOKEN:+set}"` prints `set` when it does), skip the token command below. Otherwise run it in that shell. It also prints the token, because `cantus tui` in another shell needs the same value; treat it like a password and keep it off a projector or a shared screen. The PowerShell and cmd forms are in the quickstart:
+
 ```bash
+export CANTUS_SERVE_BEARER_TOKEN="$(python -c "import secrets; print(secrets.token_urlsafe(32))")"
+echo "$CANTUS_SERVE_BEARER_TOKEN"
+```
+
+Start the server from the folder that holds `mytools/`. As in the quickstart, `PYTHONPATH=.` lets `--registry-import` find that folder, because the `cantus` command does not add the current directory by itself:
+
+```bash
+export PYTHONPATH=.
 cantus serve \
   --host 127.0.0.1 \
   --port 8765 \
+  --auth-mode bearer \
   --registry-import mytools.app:registry \
   --channels mytools.app:telegram_channel
 ```
+
+Bearer auth does not apply to `POST /channels/telegram`: that route is mounted without the auth dependency and checks the `X-Telegram-Bot-Api-Secret-Token` header itself. It does protect `/tools`, `/introspection` and the dashboard routes.
 
 ## 5. Cloudflare Tunnel
 
@@ -62,6 +75,8 @@ cloudflared tunnel --url http://127.0.0.1:8765
 ```
 
 You'll get a `https://<slug>.trycloudflare.com` URL.
+
+**Security note.** The tunnel publishes the whole port, not only the webhook route. Keep `--auth-mode bearer` on the server: without it, anyone who learns the URL can call every tool through `POST /tools/<name>`. Even with it, `/docs`, `/openapi.json` and `/redoc` stay public and list every tool; [`cantus.serve` core](../protocols/serve.md#documentation-routes) shows how to switch them off.
 
 ## 6. Register the webhook URL with Telegram
 

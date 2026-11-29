@@ -13,6 +13,12 @@ pip install cantus-agent[tui]
 cantus tui --url http://127.0.0.1:8765
 ```
 
+A server started with `--auth-mode bearer`, as the [desktop quickstart](./quickstart-desktop.md#serve-via-cli) does, answers `401` on `/introspection` until the TUI sends the same token. Run the TUI in a shell where `CANTUS_SERVE_BEARER_TOKEN` holds the server's token:
+
+```bash
+cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
+```
+
 Common flags:
 
 | Flag | Default | Purpose |
@@ -66,4 +72,4 @@ cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 
 ## How it relates to serve
 
-`cantus tui` does not start a server of its own. It is only the render side of `/introspection`. Start `cantus serve` in another shell first (see [`docs/quickstart-desktop.md`](./quickstart-desktop.md)), then point this tool at it. If the server enables introspection with `auth_mode=none`, it prints a warning at startup noting that `/introspection` is currently reachable without authentication. Once it is exposed publicly, switch to `bearer` or `api-key`.
+`cantus tui` does not start a server of its own. It is only the render side of `/introspection`. Start `cantus serve` in another shell first (see [`docs/quickstart-desktop.md`](./quickstart-desktop.md)), then point this tool at it. If the server enables introspection with `auth_mode=none`, it prints a warning at startup noting that `/introspection` is currently reachable without authentication. Run the server with `bearer` or `api-key` even on loopback, since a web page in your browser can reach it, and always once it is exposed publicly.
