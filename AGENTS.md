@@ -61,7 +61,7 @@ prepare the environment (mirroring model weights, pinning notebooks). Operators 
 **Out of scope.** Course syllabus, slides, exercises and the assessment platform live outside this
 repository. Multi-tenant serving and teacher dashboards are deferred.
 
-**Status.** v0.6.0 is on PyPI. Round 0 is satisfied by the existing codebase (ADR-0010).
+**Status.** v0.7.0 is on PyPI. Round 0 is satisfied by the existing codebase (ADR-0010).
 
 **Gate (product work):** satisfied. The Charter was filled in on 2026-11-10 and round 0 is the
 existing codebase ([ADR-0010](docs/adr/0010-existing-codebase-satisfies-round-zero.md)); no walking

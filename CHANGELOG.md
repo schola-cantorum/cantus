@@ -6,6 +6,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## ✨ [0.7.0] - 2026-11-29
+
 > Skill 改名為 Tool：`@skill` 改為 `@tool`、`Skill` 改為 `Tool`，建議以 `Agent(model, tools=[...])` 明確把工具交給 agent。舊名稱在別名過渡期（alias period）內仍可用：Python 的舊名稱會發出 `CantusDeprecationWarning`，舊的 HTTP 路由則以 `Deprecation`／`Link` header 與 server log 提示，之後的版本移除。沒給 `tools=` 的 agent 在過渡期內仍會退回全域 registry。另有一批沒有 alias 的變更，完整清單與修改前後的程式碼見 [`MIGRATION_v0.6.0_to_v0.7.0.md`](docs/migrations/MIGRATION_v0.6.0_to_v0.7.0.md)。
 
 ### 💥 Breaking Changes
@@ -30,6 +32,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - 模型輸出的 action key 改為 `"tool_name"`；`serve()` 與 adapter 的錯誤訊息改稱 Tool。([#61], [#62], [#63])
 - 文件站全面改用 Tool API；Skill 頁改為指向 Tool 頁的 moved page。([#68], [#69])
+- `cantus serve` 的文件改為一開始就用 bearer auth：桌面版 quickstart 只綁 `127.0.0.1` 並加上 `--auth-mode bearer`，附三個作業系統都能用的 token 產生與設定方式；LINE、Telegram、Discord cookbook 同樣改用 bearer，並說明 `/channels/*` webhook 路由不受 bearer 影響、各自驗證平台簽章；serve 頁不再把 auth `none` 寫成適合教學，改建議連 loopback 也開 bearer。([#76])
+- 文件與 notebook 把 OQ-015 寫成已知限制：在 Colab 上以 `mount_drive_and_load` 載入的 4-bit Gemma E2B，預設 prompt 路徑在每一次有紀錄的執行裡都沒有輸出（L4 與 T4 已驗證），換成 E4B 或加大 `max_iterations` 預期都沒有幫助（推論），修正排在之後的版本。([#75])
+- （貢獻者）install smoke 改為驗證安裝好的 wheel：`scripts/smoke_install.sh` 成為三個作業系統共用的唯一實作，先建 sdist 再從 sdist 建 wheel、裝進暫存 venv，以 `python -I` 確認 cantus 來自 site-packages，並比對安裝的檔名與 git 追蹤的原始碼。([#77], [#78])
 
 ### ⚠️ 棄用 (Deprecated)
 
@@ -38,6 +43,29 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### 🔒 安全性 (Security)
 
 - 安裝 `openhands` extra 會連帶裝到 pillow 12.3.0，它有 42 筆已知 advisory（13.0.0 修正），原因是上游 openhands 經 browser-use 鎖定這個版本；CI 的 supply-chain audit 暫時將它們列為已知，上游放寬後 job 會失敗以提醒移除。另移除 11 筆已比對不到任何套件的 litellm 豁免，對使用者沒有影響。([#44], [#49])
+- 已知、尚未修正：在預設的 auth `none` 下，使用者瀏覽器裡開著的網頁可以對 loopback 上的 `cantus serve` 送出跨站請求並執行 tool。請連 loopback 也用 `--auth-mode bearer`（或 `api-key`）啟動；Origin 與 Host 檢查留待之後碰到 `cantus serve` 的 epic 處理。([#76])
+- 已知、尚未修正：開啟 `bearer` 或 `api-key` 之後，`/docs`、`/openapi.json` 與 `/redoc` 仍然公開，會列出每個 tool 的名稱、說明與參數。不需要時請用 `Settings(docs_url=None, openapi_url=None, redoc_url=None)` 或空的 `CANTUS_SERVE_DOCS_URL`、`CANTUS_SERVE_OPENAPI_URL`、`CANTUS_SERVE_REDOC_URL` 關閉（見 serve 頁的「Documentation routes stay public」）。([#76])
+
+
+[#37]: https://github.com/schola-cantorum/cantus/pull/37
+[#44]: https://github.com/schola-cantorum/cantus/pull/44
+[#49]: https://github.com/schola-cantorum/cantus/pull/49
+[#50]: https://github.com/schola-cantorum/cantus/pull/50
+[#57]: https://github.com/schola-cantorum/cantus/pull/57
+[#58]: https://github.com/schola-cantorum/cantus/pull/58
+[#59]: https://github.com/schola-cantorum/cantus/pull/59
+[#60]: https://github.com/schola-cantorum/cantus/pull/60
+[#61]: https://github.com/schola-cantorum/cantus/pull/61
+[#62]: https://github.com/schola-cantorum/cantus/pull/62
+[#63]: https://github.com/schola-cantorum/cantus/pull/63
+[#64]: https://github.com/schola-cantorum/cantus/pull/64
+[#65]: https://github.com/schola-cantorum/cantus/pull/65
+[#68]: https://github.com/schola-cantorum/cantus/pull/68
+[#69]: https://github.com/schola-cantorum/cantus/pull/69
+[#75]: https://github.com/schola-cantorum/cantus/pull/75
+[#76]: https://github.com/schola-cantorum/cantus/pull/76
+[#77]: https://github.com/schola-cantorum/cantus/pull/77
+[#78]: https://github.com/schola-cantorum/cantus/pull/78
 
 ## ✨ [0.6.0] - 2026-09-06
 

@@ -16,7 +16,7 @@ if TYPE_CHECKING:
     from cantus.core.observation import ToolObservation as SkillObservation  # noqa: F401  # legacy-alias
     from cantus.protocols.tool import Tool as Skill  # noqa: F401  # legacy-alias
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 
 from cantus._deprecation import CantusDeprecationWarning
 from cantus._deprecation import warn_legacy as _warn_legacy

@@ -1,7 +1,7 @@
 # Migrating cantus v0.6.0 → v0.7.0
 
-**Status: unreleased.** This guide describes the code on `main` that will be published as cantus
-v0.7.0. Until that release, an install from `main` still reports version `0.6.0` (see
+**Status: released in cantus v0.7.0.** Install it with `pip install cantus-agent==0.7.0`. Before the
+release, an install from `main` reported version `0.6.0` (see
 [V5](#installs-from-main-before-the-release-v5)).
 
 cantus v0.7.0 renames **Skill** to **Tool**. The decorator `@skill` becomes `@tool`, the class
@@ -2097,10 +2097,10 @@ exception instead ([A2](#cantus-serve-under-an-error-filter-a2)), and W13 is nev
 
 ### Installs from `main` before the release (V5)
 
-Until v0.7.0 is published, an install from `main` (for example `pip install git+https://...`)
-reports `cantus.__version__ == "0.6.0"` while it has the v0.7 API. Check for a feature, such as
-`hasattr(cantus, "tool")`, instead of comparing versions. For the same reason, a package that
-requires `cantus-agent>=0.7` cannot be installed against `main` before the release.
+This applied until v0.7.0 was published: an install from `main` (for example
+`pip install git+https://...`) reported `cantus.__version__ == "0.6.0"` while it had the v0.7 API, so
+code that ran against such an install had to check for a feature, such as `hasattr(cantus, "tool")`,
+instead of comparing versions. With the release installed, `cantus.__version__` is `"0.7.0"`.
 
 ### HTTP calls do not run hooks (V6)
 

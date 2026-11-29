@@ -2,7 +2,7 @@
 id: T-0030
 title: Prepare the v0.7.0 release commit (version, CHANGELOG, published anchors, llms.txt)
 epic: 0000-maintenance
-status: todo
+status: review
 blocked_by: []
 lightweight_reason: Bumps the version string and refreshes documentation, notebook Markdown, llms.txt and the CHANGELOG for the release. The only runtime effect is the version value that /health and the OpenAPI info report (cantus/serve/dashboard.py:96, cantus/serve/app.py:139); shapes and symbols do not change, which the user accepted on 2026-11-29 as not an API change. No change to tests, workflows, dependency declarations or guard scripts, so stage 7 is skipped under ADR-0012:19-21.
 ---
@@ -33,7 +33,7 @@ Verified on `0427e97`:
 
 ## Decisions (user, 2026-11-29)
 
-1. A lightweight ticket on `tickets/T-0030/release-v0.7.0`, not a `release/*` branch.
+1. A lightweight ticket on `tickets/T-0030/release-v0-7-0`, not a `release/*` branch.
 2. The never-opened llms.txt reminder ticket from T-0020 is folded in here.
 3. **Order (revised at the stage-4 gate):** the gates run before this ticket merges, so `main` claims
    0.7.0 only for the minutes between the merge and the tag. ADR-0013 gate 1 reviews
