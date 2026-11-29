@@ -231,23 +231,41 @@ missing required keys 'thought' or 'action'
 
 ## 8. 空 FinalAnswer 與小模型 robustness
 
-學生在 Colab 用 Gemma 4 E2B（2B 參數量）跑 cantus，最常踩到的雷長這樣：`agent.run` 第一輪就回 `FinalAnswerAction(answer="")`，loop 當場結束，一個 tool 都沒呼叫過。表面上看，agent 啥事沒做就交卷了。
+### 已知限制：預設 prompt 路徑沒有任何輸出（OQ-015）
 
-癥結在於小模型的偷懶習性。sub-3B 模型在 grammar-constrained decoding 下特別愛走捷徑——`final_answer` 既然吃任意字串，那最省 token 的合法輸出，當然就是空字串。v0.1.2 把這條捷徑分兩層堵掉，外加兩條給呼叫端的實用配套。
+用 `mount_drive_and_load` 載入的 4-bit Gemma 4 E2B，在 Colab 上每一次有紀錄的執行裡，預設的 prompt 路徑都完全沒有輸出。每一次模型輸出都是空字串，每一輪都變成 `error_type` 為 `json_syntax` 的 `action_parse` 錯誤，`agent.run` 最後以 `MaxIterationsObservation` 結束，沒有呼叫任何 tool，也沒有最終答案。這和下面防護機制處理的「空的 `final_answer`」是不同的問題：這裡是模型的整段輸出都是空的，所以什麼都解析不出來。cantus 0.6.0 與測過的改名 build 都有這個問題；除非發版前 prompt 組裝或 loader 有變動，0.7.0 預期也有（推論）。
 
-先講堵漏的兩層。第一層在 schema：`cantus/grammar/tool_call.py` 的 `build_schema()` 給 `final_answer` 欄位加上 `{"type": "string", "minLength": 1}`，`outlines` / `xgrammar` 這類 grammar-constrained decoder 在生成階段就不會吐出空字串。第二層是 runtime fallback，補的是沒走 grammar 路徑的 caller——例如自己直接 `agent.step()`、或測試時塞了 mock model。這時 `_parse_action()` 解析完仍會做一次 `final_answer.strip() != ""` 檢查，沒過就 append 一筆 `ValidationErrorObservation(validator_name="non_empty_final_answer", feedback="FinalAnswerAction.answer must be non-empty after str.strip(); call a tool or write a substantive answer")` 進 `state.stream`，讓 loop 繼續 retry，直到 `max_retries` 或 `max_iterations` 其中一個先見底。
+- **已驗證**：在 Colab 的 L4 與 T4 上（transformers 5.22.1、torch 2.14.1、greedy decoding、五個 query、`max_iterations=12`），每次執行的 120 個輸出全部是空的；`cantus-agent==0.6.0` 與測過的改名 build（L4 用 `c7a4888`，T4 用 `fdf6359`）都一樣。
+- **在 L4 上、針對一個 prompt 驗證過**：生成的第一個 token 有 0.94 的機率是 end-of-turn token，所以 greedy decoding 什麼都不會回；用模型預設的 sampling 跑五次，也都沒有輸出。同一個 prompt 套上 tokenizer 的 chat template 後，模型會用它自己的 tool-call 格式回答，cantus 的 parser 不接受這個格式；不套 chat template、只在後面加一行指示時，模型會回一個 JSON 物件。
+- **在 T4 上驗證過**：模型與 loader 在 agent loop 之外是正常的；載入模型後，用一個寫明想要什麼輸出的純文字 prompt 生成，會得到文字。
+- **未驗證**：notebook 預設的 E4B（從來沒有在這條路徑上跑過）；T4 上的原因（T4 沒有做診斷）；T4 上的預設 sampling；其他套件版本（學生 notebook 安裝 `transformers` 時沒有固定版本）。
+- **在程式中驗證過**：除非 `Soul` 有提供，`Agent` 送出的是一個沒有套 chat template、也沒有說明輸出格式的純 JSON 字串，`ModelHandle.generate` 照原樣 tokenize，沒有任何 grammar 約束。
+- **推論，沒有實際執行**：原因和 variant 無關。所以預期 E4B 不會不同，多 retry 或調高 `max_iterations` 也預期沒有幫助。
+- Colab 以外的 4-bit 路徑用的是同一個 loader，但沒有跑過。這裡也不對「用 `load_chat_model` 載入、再包進 `ChatModelAsHandle` 的模型」做任何主張；它們同樣沒有為這個問題跑過。
 
-兩層刻意共用同一個 `validator_name`。這樣下游不管 grep 還是丟給 NotebookLM 建索引，盯一個字串就同時涵蓋了 schema 層和 runtime 層，省得追兩套命名。
+修正預計在之後的版本推出，追蹤編號是 repository 裡 `.proj.specs/OPEN-QUESTIONS.md` 的 OQ-015。
 
-接著是兩條配套。第一條：sub-3B 模型建議把 `max_iterations` 開到 `12`。`Agent.run` 預設 `max_iterations=8`，對 4B 以上的模型綽綽有餘；但 sub-3B 那一票（Gemma 4 E2B、其他 2B 級的 instruct 變體）常常前 8 次 retry 全砸在空答上，根本來不及生出像樣的回覆。caller 顯式傳 `max_iterations=12` 就是多留幾次機會給它收斂：
+### 給確實有輸出的模型的防護機制
+
+本節其餘內容說明這些防護機制，不能當作 E2B 或 E4B 在預設路徑上可以運作的證據。
+
+如果小模型確實有輸出（例如 prompt 路徑可以正常運作時的 Gemma 4 E2B，2B 參數量），可能會踩到這個雷：`agent.run` 第一輪就回 `FinalAnswerAction(answer="")`，loop 當場結束，一個 tool 都沒呼叫過。表面上看，agent 什麼事都沒做就交卷了。
+
+一種解釋是小模型的偷懶習性：呼叫端如果接上了 grammar-constrained decoder，sub-3B 模型在這種解碼下特別愛走捷徑（預設的 prompt 路徑沒有接上，見上面的已知限制）——`final_answer` 既然吃任意字串，那最省 token 的合法輸出，當然就是空字串。v0.1.2 把這條捷徑分兩層堵掉，外加兩條給呼叫端的實用配套。
+
+先講堵漏的兩層。第一層在 schema：`cantus/grammar/tool_call.py` 的 `build_schema()` 給 `final_answer` 欄位加上 `{"type": "string", "minLength": 1}`，`outlines` / `xgrammar` 這類 grammar-constrained decoder 在生成階段就不會吐出空字串。預設的 `ModelHandle` 沒有用這類 decoder，這一層只在呼叫端自己接上時才有作用。第二層是 runtime 檢查。預設的 `agent.run` 本來就沒有接 grammar-constrained decoder，所以實際作用的是這一層（自己直接呼叫 `agent.step()`、或測試時塞了 mock model 也是）：`_parse_action()` 解析完會做一次 `final_answer.strip() != ""` 檢查，沒過就 append 一筆 `ValidationErrorObservation(validator_name="non_empty_final_answer", feedback="FinalAnswerAction.answer must be non-empty after str.strip(); call a tool or write a substantive answer")` 進 `state.stream`，下一輪會把這段 feedback 給模型看，直到 `max_iterations` 見底。
+
+`cantus/grammar/tool_call.py` 的 `parse_tool_call` 遇到空的 `final_answer` 時（檢查的是長度，不是 `strip()`），會丟出 `GrammarError`，不帶這個 `validator_name`。
+
+接著是兩條配套。第一條（適用於確實有輸出的模型）：sub-3B 模型建議把 `max_iterations` 開到 `12`。`Agent.run` 預設 `max_iterations=8`，對 4B 以上的模型綽綽有餘；但 sub-3B 那一票（Gemma 4 E2B、其他 2B 級的 instruct 變體）可能前 8 次 retry 全砸在空答上，根本來不及生出像樣的回覆。caller 顯式傳 `max_iterations=12` 就是多留幾次機會給它收斂：
 
 ```python
 state = agent.run("找一本科幻小說", max_iterations=12)
 ```
 
-這是呼叫端自己覆寫的設定，不是框架 default——4B 以上的模型，`8` 就夠了，別動。
+這是呼叫端自己覆寫的設定，不是框架 default——4B 以上的模型，`8` 就夠了，別動。不過在 Colab 上用 4-bit E2B 走預設 prompt 路徑時，這招沒有用：上面已知限制裡的那幾次執行，用的就是 `max_iterations=12`，一樣沒有輸出（E4B 未驗證）。
 
-第二條配套是觀測用的：拿 `state.stream.replay()` 把整段 retry 攤開來看。在生出非空答之前，stream 會夾進一筆或多筆 `ValidationErrorObservation(validator_name="non_empty_final_answer", ...)`，replay 出來就是一條清楚的軌跡：
+第二條配套是觀測用的：拿 `state.stream.replay()` 把整段 retry 攤開來看。在生出非空答之前，stream 會夾進一筆或多筆 `ValidationErrorObservation(validator_name="non_empty_final_answer", ...)`，replay 出來就是一條清楚的軌跡。下面的 replay 是示意，不是實際執行的紀錄；在預設路徑上，Colab 的 4-bit Gemma 目前預期不會產生這樣的軌跡（見上面的已知限制）：
 
 <!-- vv:skip: needs Colab and Google Drive -->
 ```python
@@ -264,4 +282,4 @@ print(state.stream.replay())
 # [4] Action      :: FinalAnswerAction(answer='推薦《零號宇宙》— ...')
 ```
 
-最後提醒一點：stream 裡冒出 `ValidationErrorObservation(validator_name="non_empty_final_answer", ...)` 是框架在自動 retry，不是 bug，別急著改 code。但要是同一個 `agent.run` 內這類條目連續出現三次以上，與其再往上加 retry，不如回頭 `mount_drive_and_load(variant="E4B")` 換顆大一點的模型，通常更省事。
+最後提醒一點：stream 裡冒出 `ValidationErrorObservation(validator_name="non_empty_final_answer", ...)` 表示下一輪會把 feedback 給模型看；框架不會自動重跑（見 Agent 頁）。但如果每一輪都是 `json_syntax` 的 `action_parse`，原始輸出又是空的，那就是上面的已知限制，換 E4B 或加 retry 預期都不會好轉（推論）。對確實有輸出的模型來說，要是同一個 `agent.run` 內 `non_empty_final_answer` 條目連續出現三次以上，與其再往上加 retry，不如換一個確實有輸出、大一點的模型，通常更省事。在已知限制修好之前，透過 `mount_drive_and_load` 載入的 E4B 不算在內（推論）。

@@ -228,21 +228,39 @@ missing required keys 'thought' or 'action'
 
 ## 8. 空 FinalAnswer 與小模型 robustness (Empty FinalAnswer and small-model robustness)
 
-Run cantus on Colab with Gemma 4 E2B (2B parameters) and you will eventually hit this: `agent.run` returns `FinalAnswerAction(answer="")` on the very first turn and ends the loop, without ever calling a tool. The agent looks finished, but it did nothing. The reason is that sub-3B models cut corners under grammar-constrained decoding. Since `final_answer` accepts any string, the empty string is the cheapest legal output in tokens, so that is what the model reaches for. Since v0.1.2, cantus closes this shortcut on four levels:
+### Known limitation: empty output on the default prompt path (OQ-015)
 
-1. **Schema-level `minLength: 1` constraint**: `build_schema()` in `cantus/grammar/tool_call.py` adds `{"type": "string", "minLength": 1}` to the `final_answer` field, so a grammar-constrained decoder such as `outlines` / `xgrammar` won't emit an empty string during generation.
+With 4-bit Gemma 4 E2B loaded through `mount_drive_and_load`, the default prompt path produced no output at all in every recorded run on Colab. Every model output was the empty string, every turn became an `action_parse` error of type `json_syntax`, and `agent.run` ended with `MaxIterationsObservation`, without a tool call or a final answer. This is a different failure from the empty `final_answer` that the safeguards below handle: here the model's whole output is empty, so nothing parses. cantus 0.6.0 and the Tool-rename builds tested have it; 0.7.0 is expected to have it too unless the prompt assembly or the loader changes before the release (inferred).
 
-2. **Runtime fallback `ValidationErrorObservation(validator_name="non_empty_final_answer", ...)`**: if the caller doesn't go through the grammar path (for example, calling `agent.step()` directly or testing with a mock model), `_parse_action()` still checks `final_answer.strip() != ""` after parsing. On failure it appends `ValidationErrorObservation(validator_name="non_empty_final_answer", feedback="FinalAnswerAction.answer must be non-empty after str.strip(); call a tool or write a substantive answer")` to `state.stream`, and the loop keeps retrying until `max_retries` or `max_iterations` is exhausted. The same `validator_name` is used at the grammar layer, so a downstream grep or NotebookLM index covers both layers with one string.
+- **Verified** on a Colab L4 and a Colab T4 (transformers 5.22.1, torch 2.14.1, greedy decoding, five queries with `max_iterations=12`): all 120 outputs of each run were empty, on `cantus-agent==0.6.0` and on the Tool-rename builds tested (`c7a4888` on the L4, `fdf6359` on the T4).
+- **Verified on the L4, for one prompt:** the first generated token is the end-of-turn token with probability 0.94, so greedy decoding returns nothing, and five runs with the model's default sampling returned nothing either. Wrapped in the tokenizer's chat template, the same prompt got an answer in the model's own tool-call shape, which cantus's parser does not accept; with one instruction line appended and no chat template, it got a JSON object.
+- **Verified on the T4:** the model and the loader work outside the agent loop; loading the model and generating from a bare prompt that states the output wanted returns text.
+- **Not verified:** the notebook's default variant, E4B, which has never been run on this path; the cause on a T4, where no diagnostic was made; default sampling on a T4; other package versions (the student notebook installs `transformers` unpinned).
+- **Verified in the code:** unless a `Soul` supplies one, `Agent` sends one bare JSON string with no chat template and no instruction about the output format, and `ModelHandle.generate` tokenizes it as it is, with no grammar constraint.
+- **Inferred, not run:** the cause is not specific to the variant. So E4B is not expected to behave differently, and more retries or a larger `max_iterations` are not expected to help.
+- The same loader serves the 4-bit path outside Colab, which was not run. Nothing here is a claim about models loaded with `load_chat_model` and wrapped in `ChatModelAsHandle`; they were not run for this question either.
 
-3. **Suggested `max_iterations=12` for sub-3B models**: `Agent.run` defaults to `max_iterations=8`, which is enough for 4B+ models. But sub-3B models (Gemma 4 E2B and other 2B-class instruct variants) can burn through 8 retries before producing a non-empty answer, so passing `max_iterations=12` explicitly gives them more headroom:
+A fix is planned for a later release and tracked as OQ-015 in the repository's `.proj.specs/OPEN-QUESTIONS.md`.
+
+### Safeguards for a model that does produce output
+
+The rest of this section describes these safeguards. It is not evidence that E2B or E4B works on the default path.
+
+With a small model that does produce output, for example Gemma 4 E2B (2B parameters) behind a prompt path that works, you can hit this: `agent.run` returns `FinalAnswerAction(answer="")` on the very first turn and ends the loop, without ever calling a tool. The agent looks finished, but it did nothing. One explanation is that sub-3B models cut corners under grammar-constrained decoding, when a caller has wired such a decoder in; the default prompt path does not (see the known limitation above). Since `final_answer` accepts any string, the empty string is the cheapest legal output in tokens, so that is what the model reaches for. Since v0.1.2, cantus closes this shortcut on four levels:
+
+1. **Schema-level `minLength: 1` constraint**: `build_schema()` in `cantus/grammar/tool_call.py` adds `{"type": "string", "minLength": 1}` to the `final_answer` field, so a grammar-constrained decoder such as `outlines` / `xgrammar` won't emit an empty string during generation. The default `ModelHandle` does not use such a decoder; this level applies only when the caller wires one in.
+
+2. **Runtime check `ValidationErrorObservation(validator_name="non_empty_final_answer", ...)`**: `agent.run` does not go through a grammar-constrained decoder by default, so this is the check that applies there (and when calling `agent.step()` directly or testing with a mock model): `_parse_action()` checks `final_answer.strip() != ""` after parsing. On failure it appends `ValidationErrorObservation(validator_name="non_empty_final_answer", feedback="FinalAnswerAction.answer must be non-empty after str.strip(); call a tool or write a substantive answer")` to `state.stream`, and the next iteration shows the model that feedback, until `max_iterations` is exhausted. `parse_tool_call` in `cantus/grammar/tool_call.py` rejects an empty `final_answer` (a length check, not `strip()`) with a `GrammarError`, without this `validator_name`.
+
+3. **Suggested `max_iterations=12` for sub-3B models that do produce output**: `Agent.run` defaults to `max_iterations=8`, which is enough for 4B+ models. But sub-3B models (Gemma 4 E2B and other 2B-class instruct variants) can burn through 8 retries before producing a non-empty answer, so passing `max_iterations=12` explicitly gives them more headroom:
 
    ```python
    state = agent.run("Find a science fiction novel", max_iterations=12)
    ```
 
-   Note that this is a caller-supplied override, not a framework default — keep `8` for 4B+ models.
+   Note that this is a caller-supplied override, not a framework default — keep `8` for 4B+ models. On the default prompt path on Colab it did not help 4-bit E2B: the runs behind the known limitation above used `max_iterations=12` and got no output (E4B not verified).
 
-4. **Observe the retry sequence with EventStream replay**: before a non-empty answer appears, the stream picks up one or more `ValidationErrorObservation(validator_name="non_empty_final_answer", ...)` entries. Use `state.stream.replay()` to see the full retry trace:
+4. **Observe the retry sequence with EventStream replay**: before a non-empty answer appears, the stream picks up one or more `ValidationErrorObservation(validator_name="non_empty_final_answer", ...)` entries. Use `state.stream.replay()` to see the full retry trace. The replay below is illustrative, not a recorded run; on the default path, 4-bit Gemma on Colab is not expected to produce it today (see the known limitation above):
 
    ```python
    from cantus import Agent, mount_drive_and_load
@@ -258,4 +276,4 @@ Run cantus on Colab with Gemma 4 E2B (2B parameters) and you will eventually hit
    # [4] Action      :: FinalAnswerAction(answer='I recommend "Universe Zero" — ...')
    ```
 
-A single `ValidationErrorObservation(validator_name="non_empty_final_answer", ...)` in the EventStream is the framework **retrying automatically**, not a bug. If three or more such entries appear in a row within the same `agent.run`, switching to `mount_drive_and_load(variant="E4B")` is usually more practical than adding more retries.
+A single `ValidationErrorObservation(validator_name="non_empty_final_answer", ...)` in the EventStream means the next iteration shows the model the feedback; nothing is re-run automatically (see the Agent page). If every turn instead ends in `action_parse` with `json_syntax` and the raw output is empty, you are seeing the known limitation above, which neither E4B nor more retries is expected to fix (inferred). For a model that does produce output, if three or more `non_empty_final_answer` entries appear in a row within the same `agent.run`, switching to a larger model that does produce output is usually more practical than adding more retries. Until the known limitation is fixed, that does not include E4B through `mount_drive_and_load` (inferred).

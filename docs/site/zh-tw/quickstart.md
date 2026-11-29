@@ -35,6 +35,8 @@ final = state.stream[-1]
 print("Agent answer:", getattr(final, "answer", final))
 ```
 
+> **已知限制（OQ-015）。** 在 Colab 上，用 `mount_drive_and_load` 載入的 4-bit Gemma E2B，每一次有紀錄的執行走這條預設 prompt 路徑時都沒有輸出；notebook 預設使用的 E4B 沒有驗證過。詳見[常見錯誤 → 已知限制（OQ-015）](./cookbook/errors.md#已知限制-預設-prompt-路徑沒有任何輸出-oq-015)。修正預計在之後的版本推出。
+
 ## 跑完之後做什麼
 
 `agent.run` 一結束，`state.stream` 就是一個只增不刪（append-only）的 `EventStream`，裡面裝著整段 Action / Observation 序列。想看這條 trace，可以這樣做：

@@ -149,7 +149,7 @@ Built-in implementations:
 
 ## Tool-call grammar (for reference)
 
-The agent asks the LLM for exactly one JSON object per turn:
+The agent parses exactly one JSON object per turn from the model's output. The default prompt does not state this shape, and with 4-bit Gemma E2B on Colab the default prompt path produced no output at all in every recorded run (known limitation OQ-015; E4B not verified; see docs/site/cookbook/errors.md, section 8). The shape it parses:
 
 ```json
 {
