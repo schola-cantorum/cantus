@@ -233,7 +233,7 @@ missing required keys 'thought' or 'action'
 
 ### 已知限制：預設 prompt 路徑沒有任何輸出（OQ-015）
 
-用 `mount_drive_and_load` 載入的 4-bit Gemma 4 E2B，在 Colab 上每一次有紀錄的執行裡，預設的 prompt 路徑都完全沒有輸出。每一次模型輸出都是空字串，每一輪都變成 `error_type` 為 `json_syntax` 的 `action_parse` 錯誤，`agent.run` 最後以 `MaxIterationsObservation` 結束，沒有呼叫任何 tool，也沒有最終答案。這和下面防護機制處理的「空的 `final_answer`」是不同的問題：這裡是模型的整段輸出都是空的，所以什麼都解析不出來。cantus 0.6.0 與測過的改名 build 都有這個問題。cantus 0.7.0 帶著這個已知限制發佈：從 T4 上測過的那個 build 之後，prompt 組裝（`cantus/core/agent.py`）、grammar 與 loader（`cantus/model/`）都沒有變動（以 `git diff` 驗證），所以 0.7.0 的行為相同（推論；0.7.0 本身沒有在 Colab 上跑過）。
+用 `mount_drive_and_load` 載入的 4-bit Gemma 4 E2B，在 Colab 上每一次有紀錄的執行裡，預設的 prompt 路徑都完全沒有輸出。每一次模型輸出都是空字串，每一輪都變成 `error_type` 為 `json_syntax` 的 `action_parse` 錯誤，`agent.run` 最後以 `MaxIterationsObservation` 結束，沒有呼叫任何 tool，也沒有最終答案。這和下面防護機制處理的「空的 `final_answer`」是不同的問題：這裡是模型的整段輸出都是空的，所以什麼都解析不出來。cantus 0.6.0 與測過的改名 build 都有這個問題。cantus 0.7.0 帶著這個已知限制發佈：從 T4 上測過的那個 build 之後，prompt 組裝（`cantus/core/agent.py`，以及它用到的 `cantus/core/registry.py` tool 規格）、grammar（`cantus/grammar/`）與 loader（`cantus/model/`）都沒有變動（以 `git diff fdf6359..0427e97` 驗證），所以 0.7.0 的行為相同（推論；0.7.0 本身沒有在 Colab 上跑過）。
 
 - **已驗證**：在 Colab 的 L4 與 T4 上（transformers 5.22.1、torch 2.14.1、greedy decoding、五個 query、`max_iterations=12`），每次執行的 120 個輸出全部是空的；`cantus-agent==0.6.0` 與測過的改名 build（L4 用 `c7a4888`，T4 用 `fdf6359`）都一樣。
 - **在 L4 上、針對一個 prompt 驗證過**：生成的第一個 token 有 0.94 的機率是 end-of-turn token，所以 greedy decoding 什麼都不會回；用模型預設的 sampling 跑五次，也都沒有輸出。同一個 prompt 套上 tokenizer 的 chat template 後，模型會用它自己的 tool-call 格式回答，cantus 的 parser 不接受這個格式；不套 chat template、只在後面加一行指示時，模型會回一個 JSON 物件。

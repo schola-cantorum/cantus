@@ -127,3 +127,49 @@ approval); `docs/migrations/*` other than the v0.6→v0.7 guide; ADRs, `pyprojec
   to the `[0.7.0]` section, ADR-0012:19-21 as the reason to skip stage 7, external bookmarks as the
   reason to keep the V5 anchor, and the `/health` value change named in `lightweight_reason`. The user
   answered the three open questions (decisions 4 to 6).
+- Gate 1 (2026-11-29): workflow `wf_d0d6c1ff-072` reviewed `v0.6.0..0427e97` with the project
+  security-review skill in five lenses (serve and TUI; core; adapters; CI and scripts; cross-ticket),
+  on a detached worktree at `0427e97`, with one independent false-positive reviewer per candidate
+  (24 agents, none failed). 19 low candidates: one true positive found twice (serve-01 =
+  cross-ticket-2: HTTP-client-controlled argument keys reach the TUI Inspector as Textual markup;
+  present since v0.6.0); 18 false positives. The user decided to ship v0.7.0 with it as a known item:
+  OQ-020 records it and takes over SEC-T0013-1's never-opened ticket; the CHANGELOG lists it. The
+  report is `.proj.specs/_reports/release-v0.7.0-security.md`.
+- Stage 6 (2026-11-29): `/code-review` on `0427e97..65a8c1a`, Standards and Spec, each a fresh
+  `harness-reviewer`; no high. Standards: 18 rule findings (medium S1–S5) and 3 smells. Spec: 11
+  (medium F1, F2, F7). The user chose "fix as suggested":
+  - CHANGELOG regenerated with `/tw-emoji-release-note`: the stale pillow bullet now says #49's
+    acknowledgement was removed in #71 (S1); #70 to #74 were weighed and #71's user-facing change is
+    added, while #70 (the guide, already linked), #72, #73 and #74 (internal records) are left out
+    (S2); a "Known behaviour" heading with OQ-017 and OQ-019 (S3/F1); a "Contributors" heading for
+    T-0029 (F11); the version line (S8); link definitions moved to the end of the file (S9); C2 marked
+    with what was verified and what is inferred, "or api-key" and the promised fix removed (S12/F4);
+    the bash-only qualifier for the docs-route variables (S11); the zh-tw heading name (S17); OQ-020.
+  - `task_template.ipynb`'s note rewritten: an older tag fails the imports, and a runtime that already
+    imported cantus must be deleted so the new version is imported (S5, F10).
+  - `errors.md` en/zh-tw: the grammar is `cantus/grammar/`; the range `fdf6359..0427e97` is named; it
+    covers `cantus/core/agent.py`, `cantus/core/registry.py`, `cantus/grammar/` and `cantus/model/`,
+    and `git diff --stat` prints nothing for them (S13/F6).
+  - Residual list below (S6/F2); nbformat validation recorded (F8); every check is re-run on the
+    pushed commit (F7/S7); the release commit's own diff gets a security-review pass (S4).
+  - Recorded, not changed: `AGENTS.md`/`SECURITY.md` claim 0.7.0 on the branch and for the minutes
+    between the merge and the publish (S14/F9; decision 3); the lightweight qualification (S15, the
+    user's decision); heading emoji ✨ as in 0.6.0 (S16); "發佈"/"發布" both Taiwan usage (S18); the
+    interactive manual's "v0.5.0 architecture" belongs to gate 3's knowledge-graph review item (F5);
+    older CHANGELOG sections' undefined `[#NN]` references (for example `[#33]`, `[#28]`, `[#35]`) are
+    pre-existing and still plain text (F3); smells J1–J3.
+- Residual hits of the AC grep after the fixes, with reasons:
+  - `README.md:219-220`, `README.zhTW.md:219-220`: the migration-guide list (history).
+  - `docs/agents/README.md:34`, `pyproject.toml:170`, `:198`, `:297`, `:348`: history (ADR-0010
+    summary; comments naming the version a feature arrived in).
+  - `docs/site/cookbook/errors.md:236`, `:238`, zh-tw same lines, `docs/api/cookbook/errors.md:233`,
+    `:235`: the 0.6.0 measurements behind OQ-015 (history).
+  - `notebooks/task_template.ipynb:69`: "a tag before v0.7.0, such as v0.6.0, makes the imports fail"
+    (a true compatibility statement).
+  - `docs/interactive/**`, `docs/site/public/interactive/**` (10 lines): the interactive manual is a
+    snapshot of the v0.5.0 architecture; reviewing it is gate 3's second sign-off item.
+  - Correct only once the tag exists: the channel pages' `cantus-agent[serve]>=0.7.0`, the
+    `blob/v0.7.0` links in `cantus/_deprecation.py:11` and `cantus/core/agent.py:153`, the Colab
+    links in the READMEs and notebooks.
+- nbformat: `notebooks/task_template.ipynb` and `notebooks/admin_setup.ipynb` validate with nbformat 4
+  after the edits (run with `uvx --from nbformat`).

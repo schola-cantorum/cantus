@@ -32,9 +32,19 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - 模型輸出的 action key 改為 `"tool_name"`；`serve()` 與 adapter 的錯誤訊息改稱 Tool。([#61], [#62], [#63])
 - 文件站全面改用 Tool API；Skill 頁改為指向 Tool 頁的 moved page。([#68], [#69])
+- 根目錄的 README、`docs/quickstart-desktop.md`、`llms.txt` 與 notebook 改用 Tool API；`task_template.ipynb` 預設 pin 的版本改為 `v0.7.0`。([#71])
 - `cantus serve` 的文件改為一開始就用 bearer auth：桌面版 quickstart 只綁 `127.0.0.1` 並加上 `--auth-mode bearer`，附三個作業系統都能用的 token 產生與設定方式；LINE、Telegram、Discord cookbook 同樣改用 bearer，並說明 `/channels/*` webhook 路由不受 bearer 影響、各自驗證平台簽章；serve 頁不再把 auth `none` 寫成適合教學，改建議連 loopback 也開 bearer。([#76])
 - 文件與 notebook 把 OQ-015 寫成已知限制：在 Colab 上以 `mount_drive_and_load` 載入的 4-bit Gemma E2B，預設 prompt 路徑在每一次有紀錄的執行裡都沒有輸出（L4 與 T4 已驗證），換成 E4B 或加大 `max_iterations` 預期都沒有幫助（推論），修正排在之後的版本。([#75])
-- （貢獻者）install smoke 改為驗證安裝好的 wheel：`scripts/smoke_install.sh` 成為三個作業系統共用的唯一實作，先建 sdist 再從 sdist 建 wheel、裝進暫存 venv，以 `python -I` 確認 cantus 來自 site-packages，並比對安裝的檔名與 git 追蹤的原始碼。([#77], [#78])
+- `cantus.__version__` `"0.6.0"` → `"0.7.0"`；`pyproject.toml [project].version` 同步保持一致。
+
+### 📌 已知行為 (Known behaviour)
+
+- 經由 HTTP 呼叫 tool（`POST /tools/{name}` 與舊的 `/skills/{name}`）只執行 tool 本體，不會執行 `validate_args`、`pre_hook` 與 `post_hook`，和 v0.6 相同；只有 `Agent` 呼叫 tool 時才會執行（見遷移指南 V6、OQ-019）。([#63])
+- `cantus serve` 綁定非 loopback 的 host 而 auth 是 `none` 時，不會因為 host 而另外警告或拒絕啟動；現有的兩則啟動警告只看 auth 與 introspection／dashboard 設定（OQ-017）。請照 quickstart 用 `--host 127.0.0.1` 與 `--auth-mode bearer`。([#76])
+
+### 🧰 貢獻者 (Contributors)
+
+- install smoke 改為驗證安裝好的 wheel：`scripts/smoke_install.sh` 成為三個作業系統共用的唯一實作，先建 sdist 再從 sdist 建 wheel、裝進暫存 venv，以 `python -I` 確認 cantus 來自 site-packages，並比對安裝的檔名與 git 追蹤的原始碼。([#77], [#78])
 
 ### ⚠️ 棄用 (Deprecated)
 
@@ -42,30 +52,10 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### 🔒 安全性 (Security)
 
-- 安裝 `openhands` extra 會連帶裝到 pillow 12.3.0，它有 42 筆已知 advisory（13.0.0 修正），原因是上游 openhands 經 browser-use 鎖定這個版本；CI 的 supply-chain audit 暫時將它們列為已知，上游放寬後 job 會失敗以提醒移除。另移除 11 筆已比對不到任何套件的 litellm 豁免，對使用者沒有影響。([#44], [#49])
-- 已知、尚未修正：在預設的 auth `none` 下，使用者瀏覽器裡開著的網頁可以對 loopback 上的 `cantus serve` 送出跨站請求並執行 tool。請連 loopback 也用 `--auth-mode bearer`（或 `api-key`）啟動；Origin 與 Host 檢查留待之後碰到 `cantus serve` 的 epic 處理。([#76])
-- 已知、尚未修正：開啟 `bearer` 或 `api-key` 之後，`/docs`、`/openapi.json` 與 `/redoc` 仍然公開，會列出每個 tool 的名稱、說明與參數。不需要時請用 `Settings(docs_url=None, openapi_url=None, redoc_url=None)` 或空的 `CANTUS_SERVE_DOCS_URL`、`CANTUS_SERVE_OPENAPI_URL`、`CANTUS_SERVE_REDOC_URL` 關閉（見 serve 頁的「Documentation routes stay public」）。([#76])
-
-
-[#37]: https://github.com/schola-cantorum/cantus/pull/37
-[#44]: https://github.com/schola-cantorum/cantus/pull/44
-[#49]: https://github.com/schola-cantorum/cantus/pull/49
-[#50]: https://github.com/schola-cantorum/cantus/pull/50
-[#57]: https://github.com/schola-cantorum/cantus/pull/57
-[#58]: https://github.com/schola-cantorum/cantus/pull/58
-[#59]: https://github.com/schola-cantorum/cantus/pull/59
-[#60]: https://github.com/schola-cantorum/cantus/pull/60
-[#61]: https://github.com/schola-cantorum/cantus/pull/61
-[#62]: https://github.com/schola-cantorum/cantus/pull/62
-[#63]: https://github.com/schola-cantorum/cantus/pull/63
-[#64]: https://github.com/schola-cantorum/cantus/pull/64
-[#65]: https://github.com/schola-cantorum/cantus/pull/65
-[#68]: https://github.com/schola-cantorum/cantus/pull/68
-[#69]: https://github.com/schola-cantorum/cantus/pull/69
-[#75]: https://github.com/schola-cantorum/cantus/pull/75
-[#76]: https://github.com/schola-cantorum/cantus/pull/76
-[#77]: https://github.com/schola-cantorum/cantus/pull/77
-[#78]: https://github.com/schola-cantorum/cantus/pull/78
+- `openhands` extra 的 supply-chain audit：#49 曾暫時認列上游經 browser-use 鎖定的 pillow 12.3.0（42 筆 advisory）；之後這個 extra 解析到已修正的 pillow 13.0.0，認列在 #71 移除，audit 不再豁免任何 pillow advisory。另移除 11 筆已比對不到任何套件的 litellm 豁免，對使用者沒有影響。([#44], [#49], [#71])
+- 已知、尚未修正（C2）：在預設的 auth `none` 下，`cantus serve` 不檢查 `Origin` 與 `Host`，也接受 `text/plain` 的 JSON body。以 TestClient 在程式內實測過，帶外站 `Origin`、`Content-Type: text/plain` 的請求會執行 tool；瀏覽器裡的網頁能送出這種請求是推論，沒有在瀏覽器實測。緩解（已實測）：連 loopback 也用 `--auth-mode bearer` 啟動，沒有 token 的請求在 tool 執行前就回 401。是否修正由下一個碰到 `cantus serve` 的 epic 在 stage 1 決定。([#76])
+- 已知、尚未修正（OQ-018）：開啟 `bearer` 或 `api-key` 之後，`/docs`、`/openapi.json` 與 `/redoc` 仍然公開，會列出每個 tool 的名稱、說明與參數。不需要時可用 `Settings(docs_url=None, openapi_url=None, redoc_url=None)` 關閉；在 bash 裡也可以把 `CANTUS_SERVE_DOCS_URL`、`CANTUS_SERVE_OPENAPI_URL`、`CANTUS_SERVE_REDOC_URL` 設成空值（PowerShell 與 cmd 的寫法未驗證），見 serve 頁的「文件路由仍然公開」一節。([#76])
+- 已知、尚未修正（OQ-020，v0.6.0 就已存在）：能呼叫 tool 路由的 HTTP client，可以在引數的 key 裡放入 Textual markup；`cantus tui` 的 Inspector 會把它當成 markup 顯示，因此正在執行的 TUI 可能因 `MarkupError` 而結束，或顯示被偽造的 trace。server 本身不受影響。緩解：用 `--auth-mode bearer` 限制誰能呼叫 tool 路由。
 
 ## ✨ [0.6.0] - 2026-09-06
 
@@ -1247,3 +1237,24 @@ without calling any skill. v0.1.2 closes that loophole from four angles
   workflows.
 - Docs: `docs/overview.md`, `docs/quickstart.md`, `docs/protocols/*.md`,
   `docs/cookbook/*.md`, `docs/llms-txt.md`, plus `llms.txt` at repo root.
+
+[#37]: https://github.com/schola-cantorum/cantus/pull/37
+[#44]: https://github.com/schola-cantorum/cantus/pull/44
+[#49]: https://github.com/schola-cantorum/cantus/pull/49
+[#50]: https://github.com/schola-cantorum/cantus/pull/50
+[#57]: https://github.com/schola-cantorum/cantus/pull/57
+[#58]: https://github.com/schola-cantorum/cantus/pull/58
+[#59]: https://github.com/schola-cantorum/cantus/pull/59
+[#60]: https://github.com/schola-cantorum/cantus/pull/60
+[#61]: https://github.com/schola-cantorum/cantus/pull/61
+[#62]: https://github.com/schola-cantorum/cantus/pull/62
+[#63]: https://github.com/schola-cantorum/cantus/pull/63
+[#64]: https://github.com/schola-cantorum/cantus/pull/64
+[#65]: https://github.com/schola-cantorum/cantus/pull/65
+[#68]: https://github.com/schola-cantorum/cantus/pull/68
+[#69]: https://github.com/schola-cantorum/cantus/pull/69
+[#71]: https://github.com/schola-cantorum/cantus/pull/71
+[#75]: https://github.com/schola-cantorum/cantus/pull/75
+[#76]: https://github.com/schola-cantorum/cantus/pull/76
+[#77]: https://github.com/schola-cantorum/cantus/pull/77
+[#78]: https://github.com/schola-cantorum/cantus/pull/78
