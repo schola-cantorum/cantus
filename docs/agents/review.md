@@ -57,7 +57,7 @@ diagnostic may help, but cannot satisfy stage 3 or authorize ticket creation.
 |---|---|
 | Round 1, all axes complete, zero P0 | Pass; carry P1/P2 under the existing rules. |
 | Round 1, all axes complete, P0 remains | Revise spec/traceability and run round 2 with four new reviewers. |
-| Round 2, all axes complete, zero P0 | Pass. |
+| Round 2, all axes complete, zero P0 | Pass; check the P1 size signal in [workflow.md](workflow.md#stage-3--adversarial-review). |
 | Round 2, P0 remains | Split the epic and return to stage 1. |
 | Any incomplete or stale result | Report the gap; do not pass or infer the P0 count. |
 
@@ -77,7 +77,8 @@ Each subagent gets exactly one axis. Fixed axes are what make the review reprodu
    must reach an acceptance criterion. Report each combination that does not.
 2. **Verifiability.** Can each acceptance criterion be judged pass or fail without interpretation?
    Words like "appropriately", "reasonably", "as needed", "where possible" make a criterion
-   unjudgeable: grade those P0.
+   unjudgeable: grade those P0. Also ask whether a criterion's stage-8 protocol has run once on the
+   baseline and whether the criterion states its vacuity rule ([workflow.md](workflow.md#stage-2--write-the-spec)).
 3. **Contract conflict.** Does the spec contradict `CONTEXT.md` vocabulary, an existing ADR, or an
    established seam? Name the conflicting document and line. A spec that overrides an ADR is
    allowed, but it must say so explicitly rather than silently.
@@ -111,7 +112,8 @@ standard than the first, and a review that would have converged reports fresh fi
 ### Two rounds, then split
 
 Two rounds is the ceiling. P0 findings surviving round 2 mean the epic's surface is too large to
-converge on, so split the epic and restart at pipeline stage 1.
+converge on, so split the epic and restart at pipeline stage 1. A high count of P1 carried out of
+round 2 is a softer size signal; its threshold is in [workflow.md](workflow.md#stage-3--adversarial-review).
 
 Watch the reverse failure too: revisions that add new specification surface must be self-checked
 before round 2, or the review is chasing a target that moves as fast as it advances. Before adding
@@ -129,7 +131,8 @@ then wait.
 ### Stage 7: per-ticket, diff-scoped
 
 Use the project `security-review` skill (`.claude/skills/` or `.agents/skills/`), then fix confirmed
-findings and verify those fixes. Claude's built-in command has the same name;
+findings and verify those fixes; a fix that changes a shipped file also gets the delta review in
+[workflow.md](workflow.md#fixes-after-stage-6-or-7). Claude's built-in command has the same name;
 explicitly load the project file so both runtimes apply the same scope and policy.
 The parent captures the diff and persists the report; delegated reviewers stay read-only.
 
@@ -144,7 +147,7 @@ The per-ticket security-review scope covers one branch diff, so it cannot see a 
 tickets. Run a separate analysis after the epic's last ticket lands.
 
 **Input:** every finding from the epic's tickets, whatever their grade, plus the trust boundaries the
-spec describes.
+spec lists (a stage-2 gate in [workflow.md](workflow.md#stage-2--write-the-spec)).
 
 **Question:** can defects that are individually low-severity be composed into a chain that crosses a
 trust boundary?
