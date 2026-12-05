@@ -2,7 +2,7 @@
 id: T-0031
 title: Apply epic 0001's retrospective process decisions (ADR statuses, workflow rules) and open their follow-up tickets
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: []
 lightweight_reason: Changes ADRs, docs/agents/*.md, docs/guide.md, pointer clauses in AGENTS.md, the tdd, implement and handoff skill text in both runtime trees, docs/agents/skill-sources.json, OPEN-QUESTIONS.md, the epic 0001 retrospective's status lines and Decision lines, the ticket's records under .proj.specs/0000-maintenance/reports/T-0031/ and ticket files only; no change to cantus/ runtime behaviour or public API.
 ---
