@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>C2 probe: cross-site page</title>
+<h1>C2 probe</h1>
+<pre id="log">running…</pre>
+<script>
+const log = (s) => (document.getElementById("log").textContent += "\n" + s);
+(async () => {
+  // A "simple" request: text/plain body, no custom headers, so the browser sends no preflight.
+  try {
+    const r = await fetch("http://127.0.0.1:8765/tools/add", {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ a: 1, b: 2 }),
+    });
+    log("simple request: status " + r.status + " (response readable)");
+  } catch (e) {
+    log("simple request: fetch rejected: " + e);
+  }
+  // The same call with application/json needs a preflight.
+  try {
+    const r = await fetch("http://127.0.0.1:8765/tools/add", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ a: 10, b: 20 }),
+    });
+    log("json request: status " + r.status);
+  } catch (e) {
+    log("json request: fetch rejected: " + e);
+  }
+  log("done");
+})();
+</script>
