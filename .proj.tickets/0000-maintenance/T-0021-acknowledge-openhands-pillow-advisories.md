@@ -92,3 +92,12 @@ openhands 群組一旦裝到的不是 pillow 12.3.0（代表上游放寬了）�
   openhands-sdk 1.21.0 (`pillow>=12.1.1`, not a blocker); the 42 IDs copied from the failing
   log of run 43872151231.
 - Stage 7: `.proj.specs/0000-maintenance/review/security-T-0021.md`.
+- Later change (recorded by T-0031, 2026-12-06): the acknowledgement this ticket added was removed in
+  PR #71 (commit bcffb2d, squash 6a92ab8). The `openhands` extra began resolving pillow 13.0.0, so
+  the version check above failed the job as designed, and Auto-fix deleted both `acknowledged` fields
+  from `.github/workflows/supply-chain.yml` and replaced their 14-line comment with a 3-line one that
+  records the removal, and reworded the shared guidance comment ("As of 2026-11-20 no group has
+  one"); the step logic is unchanged.
+  The removal makes the audit stricter. It happened on T-0020's branch without a stage-7 pass; epic
+  0001's retrospective (observation 9, decision 8) records it, and `docs/agents/workflow.md` stage 9
+  now limits what automated CI fixing may edit.

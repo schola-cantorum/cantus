@@ -225,8 +225,8 @@
     "code-review": "Capture committed and pending layers with a shared snapshot; disclose smell reference on demand.",
     "grilling": "Bound question batches and factual delegation; carry forward approvals while retaining final confirmation.",
     "to-spec": "Use configured tracker and traceability; replace length and seam-count preferences with coverage.",
-    "implement": "Preserve TDD gates, scope checks to configured tools and review pending work before skill-owned commits.",
-    "tdd": "Reuse approved test plans and seams; load examples on demand.",
+    "implement": "Preserve TDD gates, scope checks to configured tools and review pending work before skill-owned commits. cantus (2026-12-06, T-0031): both trees point R/G/P rows, the stage-5/6 records and the review of post-review fixes at workflow.md.",
+    "tdd": "Reuse approved test plans and seams; load examples on demand. cantus (2026-12-06, T-0031): both trees limit 'red before green' and 'one slice at a time' to R rows and point G/P rows at workflow.md stage 5.",
     "init-template": "Trigger on requested adoption, not placeholder presence alone. Both runtime trees: describe ADR adoption dates by the INIT_DATE placeholder rather than a fixed ADR count (2026-11-01).",
     "research": "Codex tree: the read-only harness-researcher returns cited evidence, observed facts, source claims, inferences, verification date and unresolved questions without nested delegation; the main session saves the Markdown artifact using the existing language and tracker conventions (2026-11-01).",
     "agent-browser": "Compact branch-specific discovery and permit evidence-equivalent native tools. Restore Apache-2.0 text and add a prominent modification notice without changing execution guidance.",
@@ -234,7 +234,8 @@
     "domain-modeling": "cantus (2026-11-10): ADR-FORMAT.md in both trees notes that front matter is required and checked by the ADR guard.",
     "diagnosing-bugs": "cantus (2026-11-10): manual invocation in both trees (Claude disable-model-invocation, Codex allow_implicit_invocation: false).",
     "tune-skills": "cantus (2026-11-10): Claude tree verification example no longer names archify, which cantus does not import.",
-    "eli5": "cantus-only skill; copied into both trees with agents/openai.yaml for Codex."
+    "eli5": "cantus-only skill; copied into both trees with agents/openai.yaml for Codex.",
+    "handoff": "cantus (2026-12-06, T-0031): both trees state that a handoff carries state only and point at docs/agents/runtime.md."
   },
   "licensing": {
     "verified_on": "2026-09-13",

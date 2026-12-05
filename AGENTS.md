@@ -117,11 +117,13 @@ upstream examples; use the existing configuration without asking to set it up ag
    Ticket ids are global, sequential, and permanent — branch names depend on them never changing.
 2. **Two tables gate a ticket's tests.** A **test plan table** before the first test is written, which
    the user approves; a **coverage report table** when the ticket closes. Between them, `/tdd` governs
-   the loop: one seam, one test, one minimal implementation per cycle.
+   the loop: for R rows, one seam, one test, one minimal implementation per cycle. Row kinds and their evidence:
+   [workflow.md](docs/agents/workflow.md#stage-5--implement).
 3. **Adversarial review runs a frozen prompt in fresh contexts.** Each axis in each round uses a new
    reviewer conversation without the parent transcript. Round 2 replays round 1's prompt verbatim; only the
    spec version changes. Two rounds is the ceiling. P0 findings surviving round 2 mean the epic is
-   too large: split it and restart at stage 1.
+   too large: split it and restart at stage 1. The softer size signals (P1 count at stage 3, ticket
+   count at stage 4) are in [workflow.md](docs/agents/workflow.md).
 4. **Verify against the surface that actually runs the behaviour.** `/agent-browser` drives
    Chrome/Chromium and Electron over CDP, so it verifies browser-reachable surfaces only. Any other
    surface — a native client, a daemon, a CLI, a game server — needs a harness this project supplies.
@@ -134,6 +136,7 @@ upstream examples; use the existing configuration without asking to set it up ag
    `specs/<NNNN-epic-slug>` branch. Merging into
    `main` (a PR merge or a local merge) happens only when the user approves that specific change;
    earlier approvals do not carry over. See [ADR-0014](docs/adr/0014-commit-and-landing-authority.md).
+   Automated CI fixing on a ticket PR has limits: [workflow.md](docs/agents/workflow.md#stage-9--land-it).
 
 ## Language
 
@@ -154,6 +157,7 @@ Document language and bilingual sync rules: [docs/agents/language.md](docs/agent
     review/prompt.md              the frozen adversarial-review prompt
     review/round-N.md             findings, graded P0 / P1 / P2
     reports/*.html                standalone evidence reports
+    reports/T-NNNN/               a ticket's approved test plan and stage-6 dispositions
   _reports/*.html                 project-level reports
 .proj.handoffs/                   session handoffs; local only, gitignored
 .proj.tickets/
