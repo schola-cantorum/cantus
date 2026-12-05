@@ -2,7 +2,7 @@
 id: T-0044
 title: Star-import test fails only on cantus warnings, not on fastapi's OpenTelemetry DeprecationWarning
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: []
 lightweight_reason: Changes one test script in tests/legacy/test_w01_w02_w03_construction.py. No change to cantus/ runtime behaviour or public API, no workflow, dependency or guard-script change.
 ---
@@ -58,5 +58,9 @@ fastapi 0.165 開始依賴 OpenTelemetry，而 OpenTelemetry 1.46 匯入時會�
   | 3 | FAIL (1 failed) with the mutation; source restored afterwards |
   | 4 | pytest 1957 passed / 7 skipped; ruff clean; mypy clean (89 files); `verify-project.py` PASS |
 
-- Stage 8 surface: GitHub Actions `test.yml` pytest jobs on this ticket's PR. Not yet observed.
-- After this lands, PR #81 (T-0043) needs `main` merged in to re-run its pytest jobs.
+- Stage 8 (2026-12-05), surface: GitHub Actions `test.yml` on PR #82, run 47521631890 at head
+  `f6a4ad1`: `pytest on Python 3.10`, `3.11` and `3.12` passed, as did all ten checks on the PR.
+- Landed: PR #82 merged into `main` as `cb27eff` on 2026-12-05 with the user's approval.
+- After it landed, `main` was merged into PR #81 (T-0043) as `d5d3d0e` to re-run its pytest jobs.
+- Process gap: this final record was written after the merge instead of in the ticket branch's
+  last commit, so it lands through a separate close-out PR.
