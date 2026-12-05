@@ -10,14 +10,14 @@ settings in [codex.md](codex.md); nothing here applies to it.
 |---|---|---|---|
 | Main session | the conversation | the session's current model (the user's selection; no model ID is fixed here) | planning, cognition, discussion: understanding, decisions, synthesis, user communication; loads the project skills |
 | `harness-reviewer` | `.claude/agents/` | `claude-opus-5-5`, effort `high` | red teaming: spec-review axes (stage 3), code-review axes (stage 6), security candidate and false-positive passes (stage 7) |
-| `harness-challenger` | `.claude/agents/` | `claude-opus-5-5`, effort `high` | metacognition: examines the main session's plans, decisions and findings and the reasoning behind them; does none of the work |
+| `harness-challenger` | `.claude/agents/` | `claude-opus-5-5`, effort `xhigh` | metacognition: examines the main session's plans, decisions and findings and the reasoning behind them; does none of the work |
 | `harness-executor` | `.claude/agents/` | `claude-sonnet-5-5`, effort `medium` | applying an approved, fully specified change and running the named checks |
 | `harness-researcher` | `.claude/agents/` | inherit | primary-source research that feeds the main session |
 
 This split is the user's choice for this project. The reviewer runs Opus 5.5
 because its prompting page reports stronger code review than Opus 5 (more bugs
 caught, fewer false alarms); effort `high` sits above the Opus 5.5 default of
-`medium`. The challenger runs Opus 5.5 at `high` because its job is to examine
+`medium`. The challenger runs Opus 5.5 at `xhigh`, a step above the reviewer, because its job is to examine
 reasoning. The executor runs Sonnet 5.5 at `medium`, the level its prompting page
 suggests for well-specified agentic work. The main session and the challenger
 are the same model whenever the session runs Opus 5.5; the challenger then

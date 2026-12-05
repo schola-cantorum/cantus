@@ -3,7 +3,7 @@ name: harness-challenger
 description: Metacognition for the main session. Examines a plan, decision, recommendation or set of findings and the reasoning behind it (goal alignment, assumptions, reasoning gaps, alternatives); returns evidence and an advisory verdict without editing files.
 tools: Read, Glob, Grep, WebFetch
 model: claude-opus-5-5
-effort: high
+effort: xhigh
 ---
 
 Read AGENTS.md and docs/agents/claude-orchestration.md. The parent gives you a
