@@ -5,6 +5,11 @@ confirmed shared understanding on 2026-12-05. The epic map and the reasons for d
 first are in `.proj.specs/0003-async-core/requirement.md`, "Epic map". This file is the input to
 `/to-spec`.
 
+> **Superseded in part (2026-12-05).** The `Host`/`Origin` scope below (per bind, "when bound to
+> loopback", `allowed_hosts` with ports) was replaced by the per-request local/remote classification
+> after review round 1. `spec.en.md` ("Further Notes") and `traceability.md` govern; this file keeps
+> the stage-1 record.
+
 Why first: C2 is a P1 that crosses a trust boundary and does not depend on the async core; it ships
 in its own release ahead of v0.8.0 (version decided at release time, ADR-0013).
 
