@@ -86,3 +86,17 @@ for this loop.
   CHANGELOG entry and a migration guide.
 - `Agent`'s constructor grows one optional argument per seam. Every seam argument is optional, so
   `Agent(model=..., tools=[...])` (ADR-0017) stays the first thing students write.
+
+## Amendment (2026-12-05): loop steps, prompt assembly, `RunEnd`
+
+Settled at stage 1 of epic `0003-async-core` (`.proj.specs/0003-async-core/requirement.md`):
+
+- The parts the loop is split into are called **loop steps** (`CONTEXT.md`); "stage" in this ADR's
+  Consequences means a loop step, since "stage" names the delivery pipeline's stages.
+- Prompt assembly now has an open question: OQ-015 (4-bit Gemma on Colab returns empty output with
+  today's prompt). Its interface is decided: `Agent(..., prompt_assembler=...)`, Protocol
+  `PromptAssembler`, default `DefaultPromptAssembler`, input one `PromptContext` object, output
+  `list[Message]`. Its default's content follows the OQ-015 Colab probe.
+- `RunEnd` also fires when a Tool's `max_retries` budget is exhausted, which ends the run with a
+  terminal observation.
+- Seam methods may be synchronous or asynchronous; the loop awaits a result that is awaitable.

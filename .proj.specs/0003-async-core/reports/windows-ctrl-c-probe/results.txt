@@ -1,0 +1,40 @@
+  "python": "3.10.11 (tags/v3.10.11:7d4cc5a, Apr  5 2023, 00:38:17) [MSC v.1929 64 bit (AMD64)]",
+  "parent_console": 0,
+  "control": {
+    "ready": "READY console=0",
+    "returncode": null,
+    "output": "",
+    "timed_out": true
+  },
+  "m1_console_group0": {
+    "ready": "READY console=0",
+    "send": "ok",
+    "returncode": 0,
+    "output": "INTERRUPTED after 1.05s"
+  },
+  "m2_new_group": {
+    "ready": "READY console=0",
+    "send": "ok",
+    "returncode": 0,
+    "output": "INTERRUPTED after 1.01s"
+  }
+  "python": "3.13.17 (tags/v3.13.17:64e080d, Oct 21 2026, 14:08:53) [MSC v.1944 64 bit (AMD64)]",
+  "parent_console": 0,
+  "control": {
+    "ready": "READY console=0",
+    "returncode": null,
+    "output": "",
+    "timed_out": true
+  },
+  "m1_console_group0": {
+    "ready": "READY console=0",
+    "send": "ok",
+    "returncode": 0,
+    "output": "INTERRUPTED after 1.06s"
+  },
+  "m2_new_group": {
+    "ready": "READY console=0",
+    "send": "ok",
+    "returncode": 0,
+    "output": "INTERRUPTED after 1.08s"
+  }

@@ -75,3 +75,21 @@ starts a new thread per call, the option rejected below. The evidence is in
   (including the ipykernel version Colab pins), interrupts on Python 3.10 to 3.14, thread leaks,
   and an applied `nest_asyncio`. Colab itself and Windows interrupts are verified by hand at stage 8;
   this adds a notebook surface to the stage-8 harness question in OQ-001.
+
+## Amendment (2026-12-05): delivery split, cancellation, cookbooks
+
+Settled at stage 1 of epic `0003-async-core` (`.proj.specs/0003-async-core/requirement.md`):
+
+- The work is delivered by epic `0003-async-core` (runner, `arun`, loop steps); the MCP adapters fix
+  moves to epic `0004-async-surfaces`, after the runner as this ADR requires.
+- A `CancelledError` the caller did not request reaches the `run()` caller as a cantus
+  `RuntimeError` subclass chained with `raise ... from`; a caller-requested interrupt stays
+  `KeyboardInterrupt`.
+- Each model handle has one lock, and Hugging Face generation stops cooperatively on cancel, because
+  a thread running synchronous generation cannot be cancelled.
+- The channel cookbooks are not updated by the async-core epic: how a student's worker runs beside
+  `cantus serve` is OQ-011, a later epic, and the cookbooks change there. The `app.py` endpoint fix
+  goes with HTTP dispatch in `0004-async-surfaces`.
+- Windows interrupts are verified by a `windows-latest` CI job on the installed build in a real
+  process (feasibility probe of 2026-12-05 in the requirement file), under ADR-0018 as amended by
+  T-0031; manual Windows verification is not done.

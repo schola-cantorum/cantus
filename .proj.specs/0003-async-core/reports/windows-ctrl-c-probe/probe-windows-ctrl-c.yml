@@ -1,0 +1,25 @@
+# Temporary probe (epic 0003-async-core, stage 1, finding A6): can a windows-latest runner deliver
+# Ctrl-C to a child process that blocks like ADR-0016's run() wrapper? Lives only on the
+# probe/windows-ctrl-c branch, which is deleted after one run.
+name: probe-windows-ctrl-c
+on:
+  push:
+    branches: [probe/windows-ctrl-c]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Probe
+        run: python scripts/probes/ctrl_c_parent.py

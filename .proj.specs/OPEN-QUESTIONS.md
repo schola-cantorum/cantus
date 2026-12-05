@@ -366,7 +366,9 @@ epic.
 ## OQ-010 — What do `max_retries` and a `pre_hook` promise once the loop is split into stages?
 
 **Deferred on:** 2026-11-17
-**Status:** open
+**Status:** resolved (2026-12-05)
+
+**Resolution.** Settled at stage 1 of epic `0003-async-core` (`.proj.specs/0003-async-core/requirement.md`, "Dispatch and validation" and "`max_retries`"). `max_retries` is enforced, counted per Tool name and reset by that Tool's success; `validate_args` failures and `post_hook` `Result(ok=False)` count, parse failures and exceptions raised by `pre_hook` or the body do not; `max_retries=0` ends the run at the first counted failure; exhaustion ends the run with a terminal observation. Bodies receive validated Pydantic instances; `pre_hook(**args)` keeps its signature and its dict-replaces-arguments contract, and the arguments are validated again after it. The schema always comes from the Tool. Carried by epic `0003-async-core`.
 
 **Reason.** Both are behaviour of the agent loop that the async-core epic rewrites when it splits the
 loop into stages (ADR-0015, ADR-0016). `max_retries` is a public parameter and the hook call is
@@ -482,7 +484,9 @@ stage 1 (`Args:` descriptions).
 ## OQ-013 — How does the split loop keep a student's private dispatch override from being skipped silently?
 
 **Deferred on:** 2026-11-18
-**Status:** open
+**Status:** resolved (2026-12-05)
+
+**Resolution.** Settled at stage 1 of epic `0003-async-core` (`.proj.specs/0003-async-core/requirement.md`). `_dispatch_tool(self, action)` keeps its signature, becomes `async def` and stays the supported override point until the permissions epic; a sync override raises `TypeError` at class definition with the async form in its message. The `_dispatch_skill` guard stays and its message is updated in the same change.
 
 **Reason.** Epic 1 renames the private method `Agent._dispatch_skill` to `_dispatch_tool` with no
 shim (X8). A subclass that still defines the old method would lose its override silently, and
@@ -606,12 +610,7 @@ and needs a spec; a script or an agent prompt may fit the lightweight path (ADR-
 complete without a codemod); the async-core epic's requirement, which its stage 1 converges together
 with this question.
 
-**Revisit when.** The next epic (expected: async core) starts stage 1: decide there, before its spec
-is written, whether the codemod is built, in which form, on which path, and whether it goes first.
-Superseded condition: this entry first said "Epic 1 closes: decide at the retrospective"; on
-2026-11-28 the user deferred retrospective decision 17 to the next epic's stage 1 (see OQ-016). The
-user's preference to consider the codemod before the async-core work starts is kept by deciding it at
-that stage 1.
+**Revisit when.** The alias-removal epic starts stage 1. Decided on 2026-12-05 at stage 1 of epic `0003-async-core` (`.proj.specs/0003-async-core/requirement.md`): no codemod is built before the async-core work, because the aliases keep v0.6 code working through v0.8 and later epics may add rename rules.
 
 ---
 
@@ -694,6 +693,8 @@ Choices still open:
 **Not blocked.** The Tool rename itself: both builds behave alike on empty output, and the W2 warning
 was shown on Colab. Work on local providers is not held up by this question, which is not a claim
 that they were verified. The codemod question (OQ-014).
+
+**Progress (2026-12-05).** Stage 1 of epic `0003-async-core` decided: "runs the full loop on Colab" gates the v0.8.0 release, with no Charter exception; the prompt-assembler seam's default follows a Colab probe the user runs (`.scratch/probes/oq015_colab_probe.py`: baseline, instruction line, chat template, chat template with a system turn; E2B and, if mirrored, E4B). If the instruction route works, epic `0003-async-core`'s default carries it; otherwise a separate Gemma epic follows `0004-async-surfaces`. ADR-0015's "no open question" sentence is amended.
 
 **Revisit when.** The async-core epic reaches stage 1. (The alternative trigger, a ticket for a fix
 before the v0.7.0 release, fell away on 2026-11-28 with decision 15.)
@@ -848,7 +849,9 @@ switch them off (verified: T-0027's diff).
 ## OQ-019 — Should HTTP dispatch (`POST /tools/{name}`) run `validate_args` and the tool's hooks?
 
 **Deferred on:** 2026-11-29
-**Status:** open
+**Status:** resolved (2026-12-05)
+
+**Resolution.** Settled at stage 1 of epic `0003-async-core` (`.proj.specs/0003-async-core/requirement.md`, "Epic map"): HTTP dispatch goes through the same dispatch loop step as the agent (validate, `pre_hook`, run, `post_hook`); a validation failure answers 422, and the spec of epic `0004-async-surfaces`, which carries it, states the status of every other failure. `tests/serve/test_app.py:294` is inverted there. A student's `_dispatch_tool` override does not apply on the HTTP path (`serve()` takes a Registry, not an Agent); the serve page says so.
 
 **Reason.** This is the R2-5 family. Running validation or hooks over HTTP changes what a served tool
 does (verified: see Evidence). The hook-call contract itself is open in OQ-010, which waits for the
