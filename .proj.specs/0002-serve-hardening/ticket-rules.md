@@ -13,8 +13,8 @@ spec branch's PR) and D2 (the reading of AC-16 in T-0041).
 
 Size rule: soft cap of about 8 tickets checked at stage 4, plus a high round-2 P1 count as a split
 signal (the user's decision at this epic's stage 1 on 2026-12-05, question Q2, recorded in
-`.proj.specs/0003-async-core/requirement.md` on branch `specs/0003-async-core`, and to be written
-into `docs/agents/workflow.md` by T-0031). This epic has seven tickets plus one maintenance prefactor.
+`.proj.specs/0003-async-core/requirement.md` on branch `specs/0003-async-core`; T-0031 has since
+written it into `docs/agents/workflow.md`, stage 3's size signal and stage 4's gate). This epic has seven tickets plus one maintenance prefactor.
 
 ## 1. The frozen spec stays frozen
 
@@ -24,7 +24,10 @@ ticket: the decided behaviour goes in the ticket's acceptance criteria tagged wi
 (a suffix `-a`, `-b`, `-c` marks the part a ticket takes when a finding spans tickets) and becomes a
 row of the stage-5 test plan table, which the user approves (hard rule 2). Where a resolution
 changes how an AC is read, the ticket states the reading and the AC is judged against it at stages
-6 and 8. Each ticket's stage-7 report is a new file `review/security-T-NNNN.md`.
+6 and 8. Each ticket's stage-7 report is a new file `review/security-T-NNNN.md`. The prefactor
+T-0035 is a lightweight ticket: its stage-5 and stage-6 records go in
+`.proj.specs/0000-maintenance/reports/T-0035/`, and a stage-7 report, if stage 7 runs, in
+`.proj.specs/0000-maintenance/review/security-T-0035.md`, all on its own ticket branch.
 
 ## 2. Process rules in force
 
