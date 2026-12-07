@@ -486,6 +486,8 @@ calling.
 
 **Not blocked.** Epic 1.
 
+**Progress (2026-12-05).** The install-hint fix is carried by epic `0002-serve-hardening` (`.proj.specs/0002-serve-hardening/requirement.md`), with a test that every hint names `cantus-agent`. The `Args:` descriptions stay with the tool-calling epic.
+
 **Revisit when.** The async-core epic reaches stage 1 (install hints); the tool-calling epic reaches
 stage 1 (`Args:` descriptions).
 
@@ -803,7 +805,9 @@ retrospective, decision by decision, and are not ruled in or out here.
 ## OQ-017 — Should `cantus serve` warn or refuse when it binds a non-loopback host with auth `none`?
 
 **Deferred on:** 2026-11-29
-**Status:** open
+**Status:** resolved (2026-12-05)
+
+**Resolution.** Settled at stage 1 of epic `0002-serve-hardening` (`.proj.specs/0002-serve-hardening/requirement.md`): option (b). `cantus serve` refuses to start on a non-loopback host with auth `none` unless an explicit opt-out flag (and matching setting) is given; the message names the flag and the auth options.
 
 **Reason.** Either answer changes what `cantus serve` does at startup: a new warning text, or a
 refusal with an opt-out flag (inferred from the options under Blocks). Runtime behaviour and CLI flags
@@ -845,7 +849,9 @@ opt-out flag. Not ruled in or out here.
 ## OQ-018 — Should `/docs`, `/openapi.json` and `/redoc` come under the auth dependency when auth is on?
 
 **Deferred on:** 2026-11-29
-**Status:** open
+**Status:** resolved (2026-12-05)
+
+**Resolution.** Settled at stage 1 of epic `0002-serve-hardening` (`.proj.specs/0002-serve-hardening/requirement.md`): when auth is on, the three routes sit behind the same auth dependency as `/tools`; the documented opt-out stays. The routes are also covered by C2's `Host` and `Origin` checks.
 
 **Reason.** Putting the three routes behind auth changes HTTP behaviour for every server that runs
 with `bearer` or `api-key` and keeps the routes on (inferred from the constructor arguments cited
@@ -923,7 +929,9 @@ calls `run` directly, `cantus/serve/app.py:240-249`).
 ## OQ-020 — How should `cantus tui` render strings that come from the server or its clients?
 
 **Deferred on:** 2026-11-29
-**Status:** open
+**Status:** resolved (2026-12-05)
+
+**Resolution.** Settled at stage 1 of epic `0002-serve-hardening` (`.proj.specs/0002-serve-hardening/requirement.md`): every sink in `cantus/tui/` receives rich `Text` / Textual `Content` objects instead of markup-parsed strings, tested with this entry's two keys and with SEC-T0013-1's tool names and descriptions.
 
 **Reason.** The fix changes how the TUI renders every pane (escape markup, or pass `Content`/`Text`
 instead of `str`), which is runtime behaviour of `cantus/tui/` and may not take the lightweight path
