@@ -53,8 +53,9 @@ browser surfaces (the VitePress docs site).
 **Not blocked.** Lightweight-path tickets that only touch documentation verify against the built docs
 site; release smoke stays the three-OS install matrix.
 
-**Revisit when.** The first epic touching the CLI, `cantus serve`, a channel gateway or the TUI
-reaches stage 8.
+**Revisit when.** An epic with a channel-gateway criterion against a real chat platform reaches
+stage 2. Superseded condition (until 2026-12-05): the first epic touching the CLI, `cantus serve`, a
+channel gateway or the TUI reaches stage 8.
 
 **Note (2026-11-12).** ADR-0016 adds a fourth surface: notebooks (Jupyter and Colab). Its tests drive
 a real kernel through nbclient, and its stage 8 checks Colab and Windows interrupts by hand.
@@ -67,6 +68,12 @@ above: the in-process app and pilot tests stay CI tests and are not stage-8 evid
 `tests/cli/` runs mostly in-process, not in a subprocess as the Evidence paragraph says). The epic's close-out
 decides whether the ADR becomes the general rule. This question stays open until then, and for
 channel gateways against a real chat platform (see OQ-011).
+
+**Note (2026-12-05, recorded by T-0031).** ADR-0018 is accepted as the general stage-8 rule for the
+script, notebook, `cantus serve`, `cantus tui` and dependent-package surfaces, with an amendment that
+lets a CI job on the target operating system count under stated conditions. It replaces "Ruled in"
+above, the Reason's sentences about `docs/agents/workflow.md` and about no epic having needed stage 8,
+and the Blocks line about CLI, serve and TUI. This question now covers only channel gateways against a real chat platform (see OQ-011).
 
 ---
 
@@ -437,6 +444,11 @@ Google Chat space setting accepts the bare id, the `spaces/` form, or both. When
 stage 1, ADR-0017's delivery order gains it, and the sentence in ADR-0016 that gives the cookbook
 worker update to the async-core epic moves with it. Its stage 8 needs the real platforms (OQ-001).
 
+**Note (2026-12-06, recorded by T-0031).** The delivery order gained this epic before its stage 1:
+the 2026-12-05 stage 1 of epics 0002 and 0003 placed it after `0004-async-surfaces` (ADR-0017,
+Amendment). The ADR-0016 sentence about the cookbook worker moves with ADR-0016's amendment on branch
+`specs/0003-async-core`; until that branch lands, ADR-0016 on `main` still reads the old way.
+
 **Not blocked.** The gateways' inbound side (signature checks, queueing) and the async-core epic's
 other work.
 
@@ -705,9 +717,35 @@ before the v0.7.0 release, fell away on 2026-11-28 with decision 15.)
 ## OQ-016 — Which of epic 1's retrospective decisions does the next epic take up, and how?
 
 **Deferred on:** 2026-11-28
-**Status:** open
+**Status:** resolved (2026-12-06)
 
-**Reason.** At epic 1's close-out the user answered decisions 2 and 16, which closing the epic needs,
+**Resolution.** Settled at the 2026-12-05 stage 1 of epics 0002 and 0003, and recorded at T-0031's
+stage-5 gate on 2026-12-06, where the user accepted the
+retrospective's suggested option for each numbered decision except 11 (options a and c) and 17
+(moved to a later stage 1). The outcome of each item indexed below, as recorded in the
+retrospective's `Decision:` lines:
+- Decisions 1 and 3: ADR-0018 and ADR-0017 accepted with Amendments (T-0031).
+- Decisions 6, 7, 8, 10, 11, 12: rules in `docs/agents/workflow.md`, `runtime.md`,
+  `claude-orchestration.md` and `review.md` (T-0031); for #71, T-0021 is annotated (T-0031).
+- Decision 4: T-0032. Decision 5, option (b): T-0033. Decision 13, option (a): T-0034.
+- Decision 17 (OQ-014): deferred again, to the alias-removal epic's stage 1; no codemod is built
+  before the async-core work. OQ-014's new revisit condition is recorded on branch
+  `specs/0003-async-core` and reaches `main` with that branch; until then OQ-014 on `main` still
+  shows the earlier condition.
+- C2's exception: taken up by epic 0002 (branch `specs/0002-serve-hardening`, its requirement and
+  `reports/c2-browser-probe/`).
+- Observations: 1 → decision 11's rules; 2 → the stage-2 probe and vacuity rule; 3 → ADR-0018 and the
+  stage-8 harness procedure (its committed drivers are in OQ-025); 5 → the executor-brief rules in
+  `claude-orchestration.md`; 9 (1) → the pre-push rerun in `workflow.md` stage 9, 9 (2)-(3) →
+  decision 8, 9 (4) → "One branch, one ticket" in `workflow.md`; 15 → `0.8.0.dev0` with 0003's first
+  merge (branch `specs/0003-async-core`); 16 → the stage-2 trust-boundary rule. Observations 1
+  (per-ticket record of carried P1/P2), 7 (push-gate disposition), 8 (readings re-check), 11
+  (making the challenger and fact-check practice the documented default), 12, 13 (local 3.10–3.12
+  page runner), 14 (committed documentation harness) and 16 (dispositions for "pre-existing, not
+  covered" security notes) are in OQ-025.
+- The four candidates at the end of this entry: OQ-021 to OQ-024.
+
+**Reason.** (Line numbers below in this entry are as of 2026-11-28.) At epic 1's close-out the user answered decisions 2 and 16, which closing the epic needs,
 decision 15, which the release needs, and part of decision 9. The user deferred the other twelve to
 the next epic's stage 1; by ADR-0017's order that epic is async core. They are process and record
 decisions about how the next epic runs, not architecture-level ones, so they are settled best when
@@ -716,7 +754,8 @@ that are not yet answerable here; this entry follows it by analogy, as an index,
 finds them. Each decision's options, evidence and suggestion stay in the retrospective and are not
 repeated here.
 
-**Evidence.** All in `.proj.specs/0001-tool-rename-phase-one/review/retrospective.md`, "Decisions for
+**Evidence.** As of 2026-11-28; line numbers and the quoted `Decision:` wording are from that date.
+All in `.proj.specs/0001-tool-rename-phase-one/review/retrospective.md`, "Decisions for
 the user". Verified: each `Decision:` line below reads "deferred by the user on 2026-11-28 to the next
 epic's stage 1".
 - 1: ADR-0018 as the general stage-8 rule. Verified: ADR-0018:60-61 names epic 1's close-out
@@ -928,3 +967,149 @@ bearer auth as the mitigation (inferred: bearer auth limits who can call a tool 
 plant such a key).
 
 **Revisit when.** The next epic that touches `cantus/tui/` or `cantus serve` starts stage 1.
+
+---
+
+## OQ-021 — Is the host's injection of project instructions and memory into fresh reviewers acceptable under hard rule 3?
+
+**Deferred on:** 2026-12-06
+**Status:** open
+
+**Reason.** Hard rule 3 asks for fresh contexts; the host still loads CLAUDE.md, AGENTS.md and the
+memory index into a new reviewer. Whether that needs a control depends on whether the next stage 3
+shows an effect, and a control (an option to omit automatic loading, a reviewer run outside the
+project) is a host capability to check first. Recorded by T-0031 from epic 0001's retrospective.
+
+**Evidence.**
+- Verified: round 2 of epic 0001 recorded two exposures, a grep that returned round-1 lines and the
+  memory index loaded by the host (`.proj.specs/0001-tool-rename-phase-one/review/round-2.md:153-155`).
+- Verified: `docs/agents/review.md:44-47` says fresh conversation context does not isolate project
+  instructions or external memory services; `docs/agents/runtime.md:131` (Codex section) says
+  freshness does not disable external memory services.
+- Inferred: no stage 3 since then has measured whether the injected text changed a finding.
+
+**Blocks.** Nothing now. Options kept open: accept and disclose per round; supply rules explicitly
+with automatic loading off, where the host allows it; run reviewers from a checkout without memory.
+
+**Not blocked.** Stage 3 of epics 0002 and 0003 runs under the current rules and discloses exposures.
+
+**Revisit when.** A stage-3 round records an exposure that changed a finding, or the host offers a
+documented way to start a reviewer without project instructions or memory.
+
+---
+
+## OQ-022 — Does `cantus/core` keep importing the grammar module's private `_action_name`?
+
+**Deferred on:** 2026-12-06
+**Status:** open
+
+**Reason.** The import follows from a decision approved in epic 0001 (one rule for `tool_name` and
+`skill_name` in both parsers), so changing it means changing where that rule lives, which is runtime
+code and needs an epic. Recorded by T-0031 from the retrospective's candidate "phase-two inputs that
+have no owner"; the other half of that candidate, hooks and `validate_args` over HTTP, is OQ-019.
+
+**Evidence.**
+- Verified: `cantus/core/agent.py:36` imports `_action_name` from `cantus/grammar/tool_call.py:37`,
+  and `cantus/core/agent.py:393` calls it.
+- Verified: SEC-T0010-01 (`.proj.specs/0001-tool-rename-phase-one/review/security-T-0010.md:20`)
+  judged the shared precedence rule not a defect; SEC-T0019-7 (`security-T-0019.md:31`) notes that an
+  external filter that reads only `skill_name` is bypassed once `tool_name` takes precedence.
+- Inferred: the stage-6 finding that raised the import in T-0011 is recorded only in an archived
+  handoff, which is why this entry exists.
+
+**Blocks.** Nothing now. Options: make the function public in the grammar module; move the rule into
+the dispatch loop step of 0003; leave it.
+
+**Not blocked.** Epics 0002 and 0003.
+
+**Revisit when.** The epic that introduces the dispatch loop step (`0003-async-core`) starts stage 2,
+or the alias-removal epic removes `skill_name`.
+
+---
+
+## OQ-023 — Does T-0013 get a pointer to the correction of its AC-42 record?
+
+**Deferred on:** 2026-12-06
+**Status:** open
+
+**Reason.** The rule that a correction is written into the ticket holding the vacuous record is new
+(`docs/agents/workflow.md`, stage 8, harness procedure) and applies to work not yet past stage 8, so
+it does not reach T-0013 by itself. Editing a `done` ticket of a closed epic is a records decision
+for the user. Recorded by T-0031 from the retrospective's "correction to carry".
+
+**Evidence.**
+- Verified: T-0020 D19 says T-0013's recorded AC-42 rounds were vacuous and T-0020's re-run supersedes
+  them (`.proj.tickets/0001-tool-rename-phase-one/T-0020-root-docs-notebooks-and-sweep.md:114-116`).
+- Verified: T-0013 still reads "AC-42 is met on the ticket build"
+  (`.proj.tickets/0001-tool-rename-phase-one/T-0013-tui-tools-tab.md:217`).
+
+**Blocks.** Nothing.
+
+**Not blocked.** Everything; AC-42 is met by T-0020's re-run.
+
+**Revisit when.** The user decides it (raised at T-0031's landing gate). The pointer would go on its
+own lightweight ticket (`docs/agents/workflow.md`, stage 9, "One branch, one ticket").
+
+---
+
+## OQ-024 — Does `docs/agents/review.md`'s chain rule get a written exception clause?
+
+**Deferred on:** 2026-12-06
+**Status:** open
+
+**Reason.** C2's exception at epic 0001's close-out was a one-off with no clause behind it. A clause
+(who approves, what the record states, the revisit condition) is better written from more than one
+case; epic 0002 now carries C2. Recorded by T-0031 from the retrospective's candidate rule change.
+
+**Evidence.**
+- Verified: the rule, "A chain that crosses a trust boundary opens a ticket before the epic is called
+  done" (`docs/agents/review.md:155-156`).
+- Verified: the one-off exception and its terms
+  (`.proj.specs/0001-tool-rename-phase-one/review/chain-analysis.md:213-229`).
+
+**Blocks.** Nothing now; a second exception would need the user's approval case by case, as C2 did.
+
+**Not blocked.** Epic 0002's handling of C2.
+
+**Revisit when.** A second chain-analysis exception is proposed, or epic 0002's close-out.
+
+---
+
+## OQ-025 — Which of epic 0001's remaining retrospective proposals become rules or tickets?
+
+**Deferred on:** 2026-12-06
+**Status:** open
+
+**Reason.** At the stage-5 gate of T-0031 (2026-12-06) the user deferred the proposals below, which
+no numbered decision covered: each needs either a tool that does not exist yet or experience from
+the next epic to be sized. Items marked (stage 6) were found unowned by T-0031's stage-6 review and
+placed here by the 2026-12-06 rule that observations left without a rule go to an open question;
+the user confirms them at T-0031's landing gate. Recorded by T-0031 so they keep an owner after OQ-016 closed.
+
+**Evidence.** All verified by reading `.proj.specs/0001-tool-rename-phase-one/review/retrospective.md`
+(the "Proposed change" line of each observation, line numbers as of 2026-12-06), unless marked
+inferred:
+- Observation 1 (stage 6), :42: record the P2 findings each ticket carries at `/to-tickets` (P1
+  already travels with its ticket, `docs/agents/review.md`, Grading).
+- Observation 3, :58: promote the reusable stage-8 drivers out of `.scratch/` into a committed harness.
+- Observation 7, :88: every "not changed" review item gets a disposition (fix, ticket, dropped) at the
+  push gate. Inferred: the stage-6 disposition rule in `docs/agents/workflow.md` covers stage-6
+  findings; this proposal also covers stage-7 and push-gate suggestions.
+- Observation 8, :95: a "readings re-check" step before stage 6.
+- Observation 12, :125: a recorded "what moved" note when `main` changes files in an open epic's scope, and
+  a check that a merged ticket file ends at `status: done`.
+- Observation 13, :133: the root cause of the local Python 3.10–3.12 page-runner failure.
+- Observation 14, :140: a committed documentation harness (snippet runner on two builds, mutation check,
+  browser pass).
+- Observation 11 (stage 6), :118: make fact checks before the stage-5 gate, "smallest change that
+  meets the AC, wider options labelled", prototypes in the recommended form, a page-facts axis for
+  documentation tickets and scaling by ticket size the documented default. Verified: the challenger
+  gate before the test plan is already in `docs/agents/claude-orchestration.md` (metacognition gates).
+- Observation 16 (stage 6), :161: give every "pre-existing, not covered" note in a security report a
+  disposition at the push gate.
+
+**Blocks.** Nothing now.
+
+**Not blocked.** Epics 0002 and 0003; each proposal can still be taken up by a ticket that needs it.
+
+**Revisit when.** The close-out retrospective of epic 0002 or 0003, whichever comes first.

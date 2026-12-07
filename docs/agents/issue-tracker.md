@@ -16,6 +16,8 @@ every review and every deferral, which is why they are versioned rather than scr
     review/round-1.md
     review/round-2.md
     reports/<slug>.html
+    reports/<ticket-id>/test-plan.md   approved test plan table (workflow.md, stage 5)
+    reports/<ticket-id>/stage6.md      stage-6 findings and dispositions
   _reports/<slug>.html
 .proj.tickets/
   NNNN-<epic-slug>/
@@ -42,7 +44,7 @@ retain their existing format and purpose.
 - **`.proj.tickets/0000-maintenance/`** holds lightweight-path tickets (see
   [workflow.md](workflow.md#lightweight-path-cantus-override) and ADR-0012). It never has a spec;
   `.proj.specs/0000-maintenance/review/` holds only the stage-7 reports of lightweight tickets that
-  need one. Its tickets use the same frontmatter plus `lightweight_reason:`.
+  need one, and `.proj.specs/0000-maintenance/reports/<ticket-id>/` their stage-5 and stage-6 records. Its tickets use the same frontmatter plus `lightweight_reason:`.
 - **`.proj.tickets/_legacy/`** and **`.proj.specs/_legacy/`** hold work frozen during the
   harness-agile migration: tickets kept in the old status-directory layout and throwaway spec
   snapshots. They are not on any status view, carry no `T-NNNN` id, and are not review

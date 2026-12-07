@@ -22,7 +22,7 @@ sessions_used: 0
 
 Include a "suggested skills" section in the document, naming which skills the next agent should call the Skill tool for.
 
-Do not duplicate content already captured in other artifacts (specs, plans, ADRs, issues, commits, diffs). Reference them by path or URL instead.
+Do not duplicate content already captured in other artifacts (specs, plans, ADRs, issues, commits, diffs). Reference them by path or URL instead. A handoff carries state only; `docs/agents/runtime.md`, handoff section, says what that includes.
 
 Redact any sensitive information, such as API keys, passwords, or personally identifiable information.
 

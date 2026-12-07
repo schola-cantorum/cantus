@@ -1,5 +1,6 @@
 ---
-status: proposed
+status: accepted
+enforcement: manual
 date: 2026-11-17
 ---
 
@@ -44,7 +45,8 @@ must not be importable: the working directory, the script's directory and `PYTHO
 outside the repository checkout.
 
 **What does not count.** Results from pytest or CI may be attached to a stage-8 report, but they
-are stage-5 evidence and do not cover a surface in the table. Where a ticket's stage-8 note names
+are stage-5 evidence and do not cover a surface in the table. (The Amendment below adds one exception: a
+CI job that meets its conditions.) Where a ticket's stage-8 note names
 CI or pytest runs next to a real surface, the real surface is the gate. A criterion about the
 repository itself, with no surface in the table (the sweep test, the page runner, the CI install
 smoke), is checked by CI on that commit; a rendered page or Markdown file goes through the browser
@@ -61,7 +63,40 @@ the mode only, and a bearer token used for a run is a throwaway made for that ru
 close-out retrospective decides whether it becomes the project's general rule and amends this ADR.
 It does not change ADR-0009 (drift diagnosis on native hosts) or the release gate's three-OS
 install smoke (ADR-0013). Channel gateways against a real chat platform are not decided here;
-OQ-001 stays open for them.
+OQ-001 stays open for them. The retrospective made it the general rule; the Amendment below states
+how, and replaces this paragraph's first two sentences.
+
+## Amendment (2026-12-05, T-0031)
+
+Epic 0001's retrospective (decision 1) made this ADR the project's general stage-8 rule. The user
+accepted it at the 2026-12-05 stage 1 of epics 0002 and 0003.
+
+- **Scope.** Every epic ticket and every lightweight ticket whose criterion names a surface in the
+  table runs stage 8 as described above. The epic-0001 specifics read as that epic's instance: each
+  spec names its own build (ticket build or branch build), its baseline, and how a run proves which
+  cantus ran. The identity rule stays general: SHA, `cantus.__file__`, Python version and operating
+  system are recorded, and the source tree is not importable.
+- **A CI job as stage-8 evidence.** A surface in the table on a given operating system (for example
+  `cantus serve` on Windows) may be verified by a CI job instead of by hand when all of these hold:
+  the job builds the package from the commit under test and installs it into a fresh environment on a
+  runner of that operating system; it drives the real process, not pytest against the source tree;
+  it runs outside the checkout and records the build's SHA, `cantus.__file__`, the Python version and
+  the operating system; and a feasibility probe with a control run that is expected to fail has shown
+  that the job can fail, under the rule in `docs/agents/workflow.md` stage 2. Its log, or a saved copy,
+  is the evidence; a log that has expired is not. Everything else in "What does not count" stands:
+  ordinary pytest and CI results remain stage-5 evidence.
+- **Harness procedure.** How to run a harness cleanly (free port, bind check, stop by port, stray
+  processes, baseline control run, correcting a record later found vacuous) is procedure, kept in
+  `docs/agents/workflow.md` stage 8, not part of this decision.
+- **OQ-001** stays open only for channel gateways against a real chat platform.
+
+## Enforcement
+
+No file can check that a ticket's stage 8 ran on an installed build. The main session writes the
+stage-8 record in the ticket's Comments before the PR opens, naming the surface, the build's SHA and
+how the surface was driven. The user checks that record at the landing gate (stage 9, ADR-0014)
+before approving the merge; a ticket whose criterion names a surface and has no such record does not
+land.
 
 ## Considered options
 

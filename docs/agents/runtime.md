@@ -1,7 +1,8 @@
 # Runtime adapters
 
 Use the shared contract and active-runtime section for skills, delegation and tools;
-read the handoff section when writing or resuming from a handoff. Reuse unchanged context already loaded.
+read the handoff section when writing or resuming from a handoff, and the shell and tool pitfalls
+before running commands. Reuse unchanged context already loaded.
 The shared rules live in `AGENTS.md`. This document contains the operational rules
 needed by an adopted project and is independent of removable template history.
 
@@ -36,8 +37,8 @@ must be preserved or reapplied during updates.
 A skill present in both trees keeps one invocation policy: Claude
 `disable-model-invocation: true` pairs with Codex `agents/openai.yaml`
 `policy.allow_implicit_invocation: false`. Ask for the
-user's explicit invocation when required; an existing explicit instruction carries
-forward. Other skills remain discoverable. Do not interpret Claude-specific shell
+user's explicit invocation when required, rather than carrying out the skill's steps by hand;
+an existing explicit instruction carries forward. Other skills remain discoverable. Do not interpret Claude-specific shell
 injection syntax or frontmatter as a Codex permission grant.
 
 Shared product state belongs in AGENTS.md. If an older skill calls the Charter or
@@ -45,6 +46,21 @@ build commands "CLAUDE.md", read or edit the corresponding section in AGENTS.md;
 keep CLAUDE.md as the import adapter. Tracker conventions override upstream `.scratch/`
 examples. Skills that explicitly require a particular output destination retain it
 unless a project adapter or the user states otherwise.
+
+### Shell and tool pitfalls
+
+Seen repeatedly in this project's sessions; each cost a wrong result that looked like a product
+failure or a lost edit.
+
+- A shell heredoc whose delimiter is unquoted runs backticks and `$(...)` inside it. Quote the
+  delimiter (`<<'EOF'`) or write the file with an editing tool.
+- `cd` inside a command can move the session's working directory for later commands. Use absolute
+  paths or `git -C <path>`.
+- zsh does not split an unquoted `$var` into words, and `$var:x` is a modifier, not text: a loop over
+  a space-separated list runs once, silently. Use arrays, `${var}` or `bash -c`.
+- Running Python from the repository root: see AGENTS.md, "Build and test commands".
+- Some editing tools refuse to overwrite a file that a script changed since the tool last read it;
+  read it again first.
 
 ## Claude Code
 
@@ -80,6 +96,8 @@ project-rule paths from [review.md](review.md). If the host can omit automatic
 CLAUDE.md loading, supply the necessary rules explicitly; that option is not a
 new minimum-version requirement. Keep the role's existing model and read tools.
 If a fresh conversation cannot be established, report stage 3 as incomplete.
+
+Auto-fix on a pull request follows the limits in [workflow.md](workflow.md#stage-9--land-it).
 
 For security review, explicitly read `.claude/skills/security-review/SKILL.md`.
 The built-in `/security-review` remains a host capability, not proof that this
@@ -167,6 +185,13 @@ instead of copying their contents. Include:
 - Repository/worktree path, branch, base and HEAD; tracked and untracked changes.
 - Checks actually run, results, unverified areas, remaining actions and blockers.
 - Project skills needed next, using the receiving host's invocation syntax.
+
+A session handoff carries state only: where the work stands, what is open and what was decided. Procedure,
+role rules and pitfalls that hold beyond one session belong in the committed documents (this file,
+[workflow.md](workflow.md), [claude-orchestration.md](claude-orchestration.md)); a handoff that finds
+one missing names it as an open item rather than carrying it forward. A handoff never refers the
+reader to an archived or expired handoff, and facts such as commit ranges, owners and counts are
+re-derived with the command that produced them, not copied from an earlier handoff.
 
 The receiving agent first checks the handoff's frontmatter. It is expired once the
 current time is past `expires.at`, or once `sessions_used` has reached

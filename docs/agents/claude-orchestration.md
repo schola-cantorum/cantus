@@ -10,14 +10,14 @@ settings in [codex.md](codex.md); nothing here applies to it.
 |---|---|---|---|
 | Main session | the conversation | the session's current model (the user's selection; no model ID is fixed here) | planning, cognition, discussion: understanding, decisions, synthesis, user communication; loads the project skills |
 | `harness-reviewer` | `.claude/agents/` | `claude-opus-5-5`, effort `high` | red teaming: spec-review axes (stage 3), code-review axes (stage 6), security candidate and false-positive passes (stage 7) |
-| `harness-challenger` | `.claude/agents/` | `claude-opus-5-5`, effort `high` | metacognition: examines the main session's plans, decisions and findings and the reasoning behind them; does none of the work |
+| `harness-challenger` | `.claude/agents/` | `claude-opus-5-5`, effort `xhigh` | metacognition: examines the main session's plans, decisions and findings and the reasoning behind them; does none of the work |
 | `harness-executor` | `.claude/agents/` | `claude-sonnet-5-5`, effort `medium` | applying an approved, fully specified change and running the named checks |
 | `harness-researcher` | `.claude/agents/` | inherit | primary-source research that feeds the main session |
 
 This split is the user's choice for this project. The reviewer runs Opus 5.5
 because its prompting page reports stronger code review than Opus 5 (more bugs
 caught, fewer false alarms); effort `high` sits above the Opus 5.5 default of
-`medium`. The challenger runs Opus 5.5 at `high` because its job is to examine
+`medium`. The challenger runs Opus 5.5 at `xhigh`, a step above the reviewer, because its job is to examine
 reasoning. The executor runs Sonnet 5.5 at `medium`, the level its prompting page
 suggests for well-specified agentic work. The main session and the challenger
 are the same model whenever the session runs Opus 5.5; the challenger then
@@ -28,7 +28,10 @@ this has been measured here; revisit it with evidence from real runs.
 
 - **Reviewer.** Use `harness-reviewer` where a stage prescribes independent review.
   It reviews artefacts (a spec, a diff); the challenger reviews the main session's
-  thinking. Keep them separate.
+  thinking. Keep them separate. It also runs the delta review of a fix made after
+  stage 6 or 7 ([workflow.md](workflow.md#fixes-after-stage-6-or-7)), in a new
+  invocation. It has no shell: when executed output is evidence (test runs, a
+  stage-8 log, a mutation result), save it to a file and pass the path.
 - **Metacognition gates.** Run `harness-challenger` only at these points, and
   resolve everything else in the main session:
   - stage 1, after the requirement converges and before the user confirms it;
@@ -63,8 +66,16 @@ this has been measured here; revisit it with evidence from real runs.
   a separate context pays for itself; the main session may apply small edits
   directly. The executor cannot load skills: when the work falls under a skill
   (for example the `/tdd` loop required by hard rule 2), put that skill's steps
-  and gates into the handoff. Commits stay with the main session and the commit
-  skill.
+  and gates into the handoff, including each row's kind (R, G or P, workflow.md
+  stage 5). Commits stay with the main session and the commit skill.
+- **Executor brief and its check.** The brief (the handoff to the executor named
+  above, not a session handoff in `.proj.handoffs/`) names each slice in order and the
+  files it may touch; asks for the failing output of each R slice before its
+  implementation; labels G rows "no red expected" and names their mutations; and
+  forbids `git stash`, `git commit`, `cd`, and search-and-replace across files
+  unless the brief lists that replacement. The main session does not take the
+  report on trust: it greps each reported test id, reruns the named checks and
+  reads the diff before accepting the work.
 - **Nesting.** The reviewer, the challenger and the executor do not start subagents.
 
 ## Writing for the reader

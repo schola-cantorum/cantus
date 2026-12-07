@@ -11,6 +11,11 @@ in `chain-analysis.md`. The other twelve decisions were deferred by the user to 
 stage 1 (by ADR-0017's order, async core); `OPEN-QUESTIONS.md` OQ-016 indexes them, following
 `docs/agents/workflow.md:215-216` by analogy (they are process decisions, not architecture-level ones). T-0027 and T-0028 are planned ids, not yet opened.
 
+**Status on 2026-12-06:** eleven of the twelve deferred decisions were taken at the stage 1 of epics
+0002 and 0003, and decision 17 was moved to the alias-removal epic's stage 1; a few details of
+decisions 1, 7 and 11 were settled on 2026-12-06 at T-0031's stage-5 gate. The `Decision:` lines
+record the outcomes, T-0031 applies them, and OQ-016 is resolved.
+
 Sources: the tickets' Comments, the two adversarial-review rounds, ADR-0018, and the session handoffs
 written during the epic. The handoffs are local files under `.proj.handoffs/`, which is not committed;
 where an observation cites one, the evidence cannot be checked from the repository alone.
@@ -165,7 +170,7 @@ Each item's outcome is in its `Decision:` line (see the status at the top of thi
    - Options: (a) Accept as general: status accepted, add `enforcement: manual` + `## Enforcement`, amend Scope, OQ-001 stays open only for channel gateways and points at it; (b) accept for epic 0001 only and re-decide per epic; (c) keep proposed. If (a): also fold in the hygiene lessons (free port/bind check/stop by port, baseline control run) or leave them to a harness doc.
    - Evidence: docs/adr/0018-stage-8-runs-the-real-process.md:2, :60-64; .proj.handoffs/_archive/2026-11-17-2043-tool-rename-epic-t0007.md:72-80 (user chose to leave it proposed; enforcement field and section if accepted; OQ-001 stays open); .proj.specs/OPEN-QUESTIONS.md:34-37; docs/adr/0013-release-gate.md:24 and 0014:27 (existing Enforcement convention).
    - Suggested: (a)
-   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective.
+   - Decision: (a), deferred on 2026-11-28; decided by the user on 2026-12-05 at the stage 1 of epics 0002 and 0003; the harness hygiene is written as procedure in `docs/agents/workflow.md` stage 8, not in the ADR (user, 2026-12-06). Applied by T-0031, with an amendment for CI-job evidence.
    - Note: option (a) needs more than a new Scope: the ADR's decision sentence, its build section and its identity section are written for epic 0001 and would be restated in general terms, or an Amendment section added. `enforcement: manual` with an Enforcement section follows ADR-0003's convention.
 
 2. **Is epic 0001 closed with AC-40 'not verified (vacuous)'?**
@@ -190,37 +195,37 @@ Each item's outcome is in its `Decision:` line (see the status at the top of thi
    - Options: (a) ADR-0017 → accepted (phase one landed; phase two pending is stated in the ADR), 0015/0016 stay proposed until their epics; (b) accept 0015 as well since the Charter already relies on it; (c) leave all three until v0.7.0 is released.
    - Evidence: docs/adr/0015-seams-with-mainstream-defaults.md:2, 0016:2, 0017:2 (all `status: proposed`); AGENTS.md Charter item 2 ('recorded in an ADR (ADR-0015)'); OPEN-QUESTIONS.md:623-624 ('ADR-0015, still `proposed`'); handoff constraint 'docs/adr/0017 不要改' applied during the epic (.proj.handoffs/2026-11-19-1735-next-session-prompt.md:35).
    - Suggested: (a)
-   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective.
+   - Decision: (a), deferred on 2026-11-28; decided by the user on 2026-12-05 at the stage 1 of epics 0002 and 0003. Applied by T-0031: ADR-0017 accepted with an Amendment restating the delivery order by epic; ADR-0015 and ADR-0016 stay proposed until `0003-async-core` lands.
 
 4. **What happens to the review items left unanswered at push in T-0014–T-0019 (and T-0016's two)?**
    - Options: Per item or per group: fix in a 0000-maintenance ticket / record as known and drop / defer to a named epic. Suggested groups: (1) page-content defects F-13 (zh-tw meaning inversion), FB-01 (medium), F-01, F-04, F-18, F-19, F-21, FA-05, FA-09, FB-06, FB-12; (2) migration-guide structure S-07, S-18, S-21, S-17, P-17; (3) test hygiene T-0014 S-03/S-04/S-15/S-16, T-0015 S-10/S-14–S-18/S-21/P-11/S-24/S-25; (4) docstrings S-05–S-07, SEC-T0014-1/-4; (5) docs/api generator S-26/P-14, checker self-tests S-11; (6) optional hardening sentences SEC-T0017-2/-3, T-0016's three sentences and ludus wording; (7) declined refactors T-0012 S6-19, T-0013 S-10.
    - Evidence: T-0014:158-176; T-0015:277-288; T-0016:245-250; T-0017:219-226; T-0018:235-243; T-0019:288-302; T-0012:265; T-0013:179; .proj.handoffs/2026-11-19-1735-tool-rename-epic-t0020.md:103-105.
    - Suggested: triage once into at most three maintenance tickets; drop the declined refactors
-   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective.
+   - Decision: as suggested, deferred on 2026-11-28; decided by the user on 2026-12-05 at the stage 1 of epics 0002 and 0003: T-0032 triages the items.
 
 5. **Who owns the 'Known, not changed' lists of pre-existing inaccuracies (T-0018 R14, T-0020)?**
    - Options: (a) One 0000-maintenance documentation ticket that fixes them (lightweight path: docs only); (b) split: factual errors now, grammar/prompt claims wait for OQ-015's epic; (c) leave recorded.
    - Evidence: T-0018-remaining-site-pages.md:181-195; T-0020:275-287; _archive/2026-11-19-1340-tool-rename-epic-t0019.md:176-177 ('keeps growing (R14) with no ticket owning it').
    - Suggested: (b)
-   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective. Two exceptions, both from the user's decisions of 2026-11-28: T-0027 (planned) adds the missing `PYTHONPATH=.` to the commands it rewrites (`T-0020:284-285`); T-0028 (planned, decision 15) corrects the grammar claims it touches, for example `notebooks/README.md:17` and `docs/site/cookbook/errors.md:234-236` (`T-0020:281`; T-0018:181-185), and names them in its Comments without editing T-0020. The rest of both lists stays deferred.
+   - Decision: (b), deferred on 2026-11-28; decided by the user on 2026-12-05 at the stage 1 of epics 0002 and 0003: T-0033 fixes the factual errors; the rest waits for OQ-015's epic. Two exceptions, both from the user's decisions of 2026-11-28: T-0027 (planned) adds the missing `PYTHONPATH=.` to the commands it rewrites (`T-0020:284-285`); T-0028 (planned, decision 15) corrects the grammar claims it touches, for example `notebooks/README.md:17` and `docs/site/cookbook/errors.md:234-236` (`T-0020:281`; T-0018:181-185), and names them in its Comments without editing T-0020. The rest of both lists stays deferred.
 
 6. **Should the approved test plan table (and challenger report, objections table, stage-6 findings/dispositions, mutation summary) be committed?**
    - Options: (a) Commit under `.proj.specs/<epic>/reports/T-NNNN/`; (b) keep the standing answer (row list in the ticket, rest in `.scratch/`) and tell reviewers not to re-raise it; (c) commit only the test plan table and stage-6 dispositions.
    - Evidence: Standing answer: _archive/2026-11-18-0013-tool-rename-epic-t0009.md:151-153; re-raised: T-0008:216, T-0014:167, T-0018:242 (S-05), T-0019:289 (S-07); T-0020:52, :234; claude-orchestration rule that the metacognition report stays in the conversation (CLAUDE.md entrypoint text).
    - Suggested: (c)
-   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective.
+   - Decision: (c), deferred on 2026-11-28; decided by the user on 2026-12-05 at the stage 1 of epics 0002 and 0003. Applied by T-0031 (`docs/agents/workflow.md`, stages 5 and 6).
 
 7. **Do fixes made after stage 6/7 need a re-review before push?**
    - Options: (a) Yes when they touch shipped files: one fresh-context delta review of the fix diff; (b) no: harness + mutation + stage 8 on the final commit is enough, disclosed at push (current practice); (c) only for fixes to code under `cantus/`.
    - Evidence: T-0019:301-302; T-0020:240-242; _archive/2026-11-18-2231-tool-rename-epic-t0016.md:107-110 (a review fix that was itself a tautology).
    - Suggested: (a)
-   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective.
+   - Decision: (a), deferred on 2026-11-28; decided by the user on 2026-12-05 at the stage 1 of epics 0002 and 0003. Applied by T-0031; "shipped" means any file outside `.proj.*` (user, 2026-12-06).
 
 8. **What may Auto-fix change on a ticket PR, and what is done about the #71 workflow edit?**
    - Options: Policy: (a) Auto-fix limited to failures the ticket caused, never `.github/workflows/`, `scripts/`, dependencies; (b) allowed but each such change needs a stage-7 pass before merge; (c) unrestricted as now. For #71 (already merged): (i) accept and annotate T-0021 that its acknowledgement was removed in #71; (ii) run a retroactive stage-7 look at the 35-line supply-chain.yml diff; (iii) nothing.
    - Evidence: T-0020:374-382; .github/workflows/supply-chain.yml:54-56, :125-127; .proj.tickets/0000-maintenance/T-0021-acknowledge-openhands-pillow-advisories.md:5, :42; AGENTS.md lightweight-path text ('changes to workflows, dependencies or guard scripts still get stage 7').
    - Suggested: policy (a); for #71: (i) accept and annotate T-0021
-   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective.
+   - Decision: policy (a) and, for #71, (i), deferred on 2026-11-28; decided by the user on 2026-12-05 at the stage 1 of epics 0002 and 0003. Applied by T-0031 (`docs/agents/workflow.md` stage 9; T-0021 annotated).
    - Note: see the facts added to observation 9: the removal was what T-0021's guard demanded and it makes the audit stricter.
 
 9. **Open the maintenance tickets T-0020 promised, and in what order relative to the v0.7.0 release?**
@@ -238,25 +243,25 @@ Each item's outcome is in its `Decision:` line (see the status at the top of thi
    - Options: (a) Distil the epic's standing procedure, role rules and pitfalls into committed docs (workflow.md / claude-orchestration.md / runtime.md) and restrict handoffs to state; (b) keep chained handoffs but forbid references to archived ones (each handoff self-contained); (c) keep as is and raise `expires.sessions`.
    - Evidence: .proj.handoffs/2026-11-19-1735-tool-rename-epic-t0020.md:3-5, :10-40, :155-156; docs/agents/runtime.md:171-175; AGENTS.md ('a handoff expires, so it stays out of history'); 2026-11-19-1735-next-session-prompt.md:9-39.
    - Suggested: (a)
-   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective.
+   - Decision: (a), deferred on 2026-11-28; decided by the user on 2026-12-05 at the stage 1 of epics 0002 and 0003. Applied by T-0031 (`docs/agents/runtime.md`, `claude-orchestration.md`, `workflow.md`).
 
 11. **Is 15 tickets too large for one epic; set a split rule for the next one?**
    - Options: (a) Soft cap (e.g. ~8 tickets) checked at stage 4; (b) split by kind: behaviour epic and documentation/sweep epic under one spec; (c) no cap, but stage 3 treats a high round-2 P1 count as a split signal; (d) keep as is.
    - Evidence: Ticket list T-0006..T-0020 in .proj.tickets/0001-tool-rename-phase-one/; round-2.md:159 (14 P1 carried); _archive/2026-11-12-2356-...stage4.md:35-37 (43 ACs, 123 rows); hard rule 3 (P0 surviving round 2 means the epic is too large) did not trigger.
    - Suggested: (c)
-   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective.
+   - Decision: (a) and (c), deferred on 2026-11-28; decided by the user on 2026-12-05 at the stage 1 of epics 0002 and 0003; the thresholds (more than five P1; maintenance prefactor tickets not counted) were decided on 2026-12-06. Applied by T-0031.
 
 12. **Write the guard-row / mutation practice into the /tdd rule (hard rule 2)?**
    - Options: (a) Yes: R/G/P row marking and mutation-as-evidence for G rows become the documented rule; (b) keep /tdd strict and require artificial reds; (c) keep the per-ticket 'approved exception'.
    - Evidence: _archive/2026-11-17-2043-tool-rename-epic-t0007.md:95-98, :159-160; T-0011:157-158; _archive/2026-11-18-2231-...t0016.md:106-110, :152-153; T-0020:155-157.
    - Suggested: (a)
-   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective.
+   - Decision: (a), deferred on 2026-11-28; decided by the user on 2026-12-05 at the stage 1 of epics 0002 and 0003. Applied by T-0031 (`docs/agents/workflow.md` stage 5).
 
 13. **Add CI coverage for declared lower bounds (FastAPI 0.115, Textual 8.0)?**
    - Options: (a) A lower-bound job (uv resolution lowest-direct) as a maintenance ticket with stage 7; (b) raise the declared lower bounds to what is tested; (c) leave.
    - Evidence: T-0012:201, :270; T-0013:135, :168; _archive/2026-11-18-1836-tool-rename-epic-t0014.md:134-135.
    - Suggested: (a)
-   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective.
+   - Decision: (a), deferred on 2026-11-28; decided by the user on 2026-12-05 at the stage 1 of epics 0002 and 0003: T-0034.
 
 14. **Which branch carries the close-out artefacts (chain-analysis.md, evidence report, any ADR change)?**
    - Options: Handoffs say to ask before starting; not verified here whether this was already answered in the current session. Options: a `specs/0001-tool-rename-phase-one` follow-up branch, or a new `tickets/T-0027/...` maintenance branch (next free id after T-0026).
@@ -330,7 +335,7 @@ Each item's outcome is in its `Decision:` line (see the status at the top of thi
    - Options: see OQ-014.
    - Evidence: `.proj.specs/OPEN-QUESTIONS.md`, OQ-014 (its Revisit when first read "epic 1 closes"; on 2026-11-28 it became the next epic's stage 1, `OPEN-QUESTIONS.md:609-614`).
    - Suggested: undecided between two paths. A standalone script outside `cantus/` can fit ADR-0012's letter, but it rewrites users' files, OQ-014 lists the safety requirements a spec would have to state, and ADR-0012 says that in doubt a change is not lightweight; so the full pipeline, or the lightweight path with stage 7 kept, are the candidates. The user's stated preference is to consider it before the async-core epic.
-   - Decision: deferred by the user on 2026-11-28 to the next epic's stage 1; not answered at this retrospective.
+   - Decision: deferred on 2026-11-28; on 2026-12-05 the user moved it to the alias-removal epic's stage 1, and no codemod is built before the async-core work (OQ-014, as amended on branch `specs/0003-async-core`).
 
 ## Candidate ADRs and rule changes
 
@@ -403,6 +408,10 @@ install smoke 要在發版前完成，這是你在 2026-11-27 的對話中再次
 第 14 題在 2026-11-20 已決定。其餘十二題（第 1、3–8、10–13、17 題）你決定留到下一個 epic 的 stage 1 再回答；
 照 ADR-0017 的順序，下一個 epic 是 async core。這十二題的索引記在 `OPEN-QUESTIONS.md` 的 OQ-016。
 另外，OQ-014 補記了延後的紀錄，OQ-015 補記了第 15 題的決定與一項已知殘留。T-0027 與 T-0028 是預定的票號，還沒開出。
+
+**2026-12-06 的狀態：** 延後的十二題中，有十一題在 epic 0002 與 0003 的 stage 1 做了決定，第 17 題改到移除別名那個 epic 的
+stage 1 再決定；第 1、7、11 題的部分細節在 2026-12-06 T-0031 的 stage 5 關卡決定。各題的 `Decision:` 行記錄結果，
+由 T-0031 落實，OQ-016 已結案。
 
 以下是 2026-11-20 準備這份檔案時的說明，保留作為紀錄。
 
