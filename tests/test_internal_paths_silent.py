@@ -9,6 +9,7 @@ from cantus import Agent, CantusDeprecationWarning, Registry, register_tool
 from cantus.core.observation import ToolErrorObservation
 from cantus.grammar.tool_call import build_schema, parse_tool_call
 from tests.agent_helpers import ScriptedModel, call_json, final_json, tool_results
+from tests.serve_helpers import LOOPBACK_BASE_URL
 
 _call_json = call_json
 _final_json = final_json
@@ -66,7 +67,7 @@ def test_serve_routes_are_silent(records):
     from cantus.serve import serve
 
     app = serve(_registry())
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
 
     assert client.post("/tools/echo", json={"value": "hi"}).json() == {"result": "hi"}
     assert client.get("/tools").status_code == 200
@@ -89,7 +90,7 @@ def test_workflow_trace_route_after_an_invocation_is_silent(records):
 
     from cantus.serve import serve
 
-    client = TestClient(serve(_registry()))
+    client = TestClient(serve(_registry()), base_url=LOOPBACK_BASE_URL)
 
     assert client.post("/tools/echo", json={"value": "hi"}).json() == {"result": "hi"}
     run_id = client.get("/introspection/sessions").json()[0]["id"]
@@ -118,7 +119,7 @@ def test_the_tool_serve_surface_is_silent_with_bearer_auth_and_logs_nothing(capl
         from cantus.serve.introspection import collect_tools  # noqa: F401
 
         settings = Settings(auth_mode="bearer", bearer_token="t0k")
-        client = TestClient(serve(_registry(), settings=settings))
+        client = TestClient(serve(_registry(), settings=settings), base_url=LOOPBACK_BASE_URL)
         headers = {"Authorization": "Bearer t0k"}
 
         assert client.post("/tools/echo", json={"value": "hi"}, headers=headers).status_code == 200
@@ -220,7 +221,7 @@ from fastapi.testclient import TestClient
 
 from cantus.serve import serve
 
-client = TestClient(serve(registry))
+client = TestClient(serve(registry), base_url="http://127.0.0.1:8765")
 for path in ("/tools", "/health", "/events", "/introspection", "/introspection/tools"):
     assert client.get(path).status_code == 200, path
 posted = client.post("/tools/echo", json={"value": "hi"})
