@@ -777,7 +777,11 @@ def test_rollup_tools_list_holds_the_literal_entries_for_two_tools() -> None:
 
     from cantus.serve import serve
 
-    body = TestClient(serve(_registry_with_two_named_tools()), base_url=LOOPBACK_BASE_URL).get("/introspection").json()
+    body = (
+        TestClient(serve(_registry_with_two_named_tools()), base_url=LOOPBACK_BASE_URL)
+        .get("/introspection")
+        .json()
+    )
 
     assert body["tools"] == [
         {
@@ -886,9 +890,11 @@ def test_openapi_snapshot_schema_requires_tools() -> None:
 
     from cantus.serve import serve
 
-    schema = TestClient(serve(_registry_with_echo()), base_url=LOOPBACK_BASE_URL).get("/openapi.json").json()[
-        "components"
-    ]["schemas"]["IntrospectionSnapshot"]
+    schema = (
+        TestClient(serve(_registry_with_echo()), base_url=LOOPBACK_BASE_URL)
+        .get("/openapi.json")
+        .json()["components"]["schemas"]["IntrospectionSnapshot"]
+    )
 
     assert "tools" in schema["properties"]
     assert "tools" in schema["required"]
@@ -912,7 +918,11 @@ def test_dataflow_has_a_tool_node_and_a_dispatch_edge_without_a_channel() -> Non
 
     from cantus.serve import serve
 
-    body = TestClient(serve(_add_registry()), base_url=LOOPBACK_BASE_URL).get("/introspection/dataflow").json()
+    body = (
+        TestClient(serve(_add_registry()), base_url=LOOPBACK_BASE_URL)
+        .get("/introspection/dataflow")
+        .json()
+    )
 
     assert {"id": "tool:add", "kind": "tool", "label": "add"} in body["nodes"]
     assert {"source": "serve", "target": "tool:add", "label": "dispatch"} in body["edges"]
@@ -951,7 +961,9 @@ def test_session_source_is_tool_colon_name_after_a_failing_call() -> None:
 
     from cantus.serve import serve
 
-    client = TestClient(serve(_registry_with_boom()), raise_server_exceptions=False, base_url=LOOPBACK_BASE_URL)
+    client = TestClient(
+        serve(_registry_with_boom()), raise_server_exceptions=False, base_url=LOOPBACK_BASE_URL
+    )
     assert client.post("/tools/boom", json={"value": "x"}).status_code == 500
 
     assert client.get("/introspection/sessions").json()[-1]["source"] == "tool:boom"
@@ -1039,7 +1051,11 @@ def test_openapi_describes_the_tool_list_route_and_the_tool_entry_component() ->
 
     from cantus.serve import serve
 
-    document = TestClient(serve(_registry_with_echo()), base_url=LOOPBACK_BASE_URL).get("/openapi.json").json()
+    document = (
+        TestClient(serve(_registry_with_echo()), base_url=LOOPBACK_BASE_URL)
+        .get("/openapi.json")
+        .json()
+    )
     operation = document["paths"]["/introspection/tools"]["get"]
     component = document["components"]["schemas"]["ToolEntry"]
 

@@ -15,3 +15,12 @@ Decisions approved with the table:
   `_app_with_routes`, the dashboard-and-introspection app in `tests/legacy/test_alias_routes.py`) are
   converted too, so each file uses one style.
 - The constant lives in a new module `tests/serve_helpers.py`, following `tests/agent_helpers.py`.
+
+Notes added after approval (stage 6, 2026-12-08; the rows above are unchanged):
+
+- G row: the first run renamed the test instead of deleting it and compared `--collect-only`
+  counts by eye (stage-6 findings S-4, S-5). It was redone as approved on the final tree: the test
+  was deleted and a shell comparison of the full run's summary exits 1 on a mismatch. The results
+  are in the ticket's coverage report.
+- The run commands are the ones AGENTS.md's "Build and test commands" shows (finding S-3).
+

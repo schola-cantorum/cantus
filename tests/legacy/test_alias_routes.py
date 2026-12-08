@@ -136,7 +136,11 @@ def _headers(mode: str, which: str) -> dict[str, str]:
 
 
 def _client(mode: str = "none", **kwargs: Any) -> TestClient:
-    return TestClient(serve(_registry(), settings=_settings(mode, **kwargs)), raise_server_exceptions=False, base_url=LOOPBACK_BASE_URL)
+    return TestClient(
+        serve(_registry(), settings=_settings(mode, **kwargs)),
+        raise_server_exceptions=False,
+        base_url=LOOPBACK_BASE_URL,
+    )
 
 
 def _serve_records(caplog) -> list[logging.LogRecord]:
@@ -499,7 +503,9 @@ def test_alias_invoke_runs_no_hooks():
         calls.append("post")
 
     app = serve(Registry(tools=[tool(echo, pre_hook=pre, post_hook=post)]), settings=_settings())
-    response = TestClient(app, base_url=LOOPBACK_BASE_URL).post("/skills/echo", json={"value": "hi"})
+    response = TestClient(app, base_url=LOOPBACK_BASE_URL).post(
+        "/skills/echo", json={"value": "hi"}
+    )
     assert response.status_code == 200
     assert response.json() == {"result": "hi"}
     assert calls == []
@@ -614,7 +620,9 @@ def _gated(mode: str, **kwargs: Any) -> list[str]:
     registry = Registry(tools=[_make("add"), _make("multiply")])
     app = serve(registry, settings=_settings(mode, **kwargs))
     headers = _headers(mode, "right") if mode != "none" else {}
-    response = TestClient(app, base_url=LOOPBACK_BASE_URL).get("/introspection/permissions", headers=headers)
+    response = TestClient(app, base_url=LOOPBACK_BASE_URL).get(
+        "/introspection/permissions", headers=headers
+    )
     assert response.status_code == 200
     gated: list[str] = response.json()["gated_routes"]
     return gated

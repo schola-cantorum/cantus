@@ -209,7 +209,9 @@ def _add_app(**kwargs: Any) -> Any:
 def test_post_tools_add_returns_the_sum() -> None:
     from fastapi.testclient import TestClient
 
-    resp = TestClient(_add_app(), base_url=LOOPBACK_BASE_URL).post("/tools/add", json={"a": 3, "b": 4})
+    resp = TestClient(_add_app(), base_url=LOOPBACK_BASE_URL).post(
+        "/tools/add", json={"a": 3, "b": 4}
+    )
 
     assert resp.status_code == 200
     assert resp.json() == {"result": 7}
@@ -218,7 +220,11 @@ def test_post_tools_add_returns_the_sum() -> None:
 def test_tools_add_openapi_operation_is_not_deprecated_and_has_the_tool_texts() -> None:
     from fastapi.testclient import TestClient
 
-    operation = TestClient(_add_app(), base_url=LOOPBACK_BASE_URL).get("/openapi.json").json()["paths"]["/tools/add"]["post"]
+    operation = (
+        TestClient(_add_app(), base_url=LOOPBACK_BASE_URL)
+        .get("/openapi.json")
+        .json()["paths"]["/tools/add"]["post"]
+    )
 
     assert operation["requestBody"]["content"]["application/json"]["schema"] == _ADD_SCHEMA
     assert operation["summary"] == "Invoke Tool: add"
@@ -239,7 +245,11 @@ def test_tool_without_arguments_answers_200() -> None:
 def test_tool_without_docstring_gets_the_fallback_description() -> None:
     from fastapi.testclient import TestClient
 
-    operation = TestClient(_add_app(), base_url=LOOPBACK_BASE_URL).get("/openapi.json").json()["paths"]["/tools/nodoc"]["post"]
+    operation = (
+        TestClient(_add_app(), base_url=LOOPBACK_BASE_URL)
+        .get("/openapi.json")
+        .json()["paths"]["/tools/nodoc"]["post"]
+    )
 
     assert operation["description"] == "Invoke cantus Tool 'nodoc'"
 
@@ -257,7 +267,11 @@ def test_tool_that_raises_answers_500() -> None:
         """Always raises."""
         raise ValueError("kaboom")
 
-    client = TestClient(serve(Registry(tools=[tool(boom)])), raise_server_exceptions=False, base_url=LOOPBACK_BASE_URL)
+    client = TestClient(
+        serve(Registry(tools=[tool(boom)])),
+        raise_server_exceptions=False,
+        base_url=LOOPBACK_BASE_URL,
+    )
 
     assert client.post("/tools/boom", json={"value": "x"}).status_code == 500
 
@@ -312,7 +326,9 @@ def test_pre_and_post_hooks_do_not_run_over_http() -> None:
         return value
 
     registry = Registry(tools=[tool(echo, pre_hook=pre, post_hook=post)])
-    resp = TestClient(serve(registry), base_url=LOOPBACK_BASE_URL).post("/tools/echo", json={"value": "own"})
+    resp = TestClient(serve(registry), base_url=LOOPBACK_BASE_URL).post(
+        "/tools/echo", json={"value": "own"}
+    )
 
     assert resp.status_code == 200
     assert resp.json() == {"result": "own"}
@@ -375,7 +391,9 @@ def test_registry_built_from_a_tool_list_serves_every_tool() -> None:
         """Negate."""
         return -n
 
-    client = TestClient(serve(Registry(tools=[tool(double), tool(negate)])), base_url=LOOPBACK_BASE_URL)
+    client = TestClient(
+        serve(Registry(tools=[tool(double), tool(negate)])), base_url=LOOPBACK_BASE_URL
+    )
 
     assert client.post("/tools/double", json={"n": 4}).json() == {"result": 8}
     assert client.post("/tools/negate", json={"n": 4}).json() == {"result": -4}

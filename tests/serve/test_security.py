@@ -507,7 +507,9 @@ def test_dashboard_off_hides_get_tools_but_not_the_invoke_route() -> None:
     from cantus.config import Settings
     from cantus.serve import serve
 
-    client = TestClient(serve(_registry_with_echo(), settings=Settings(dashboard=False)), base_url=LOOPBACK_BASE_URL)
+    client = TestClient(
+        serve(_registry_with_echo(), settings=Settings(dashboard=False)), base_url=LOOPBACK_BASE_URL
+    )
 
     assert client.get("/tools").status_code == 404
     resp = client.post("/tools/echo", json={"value": "hi"})

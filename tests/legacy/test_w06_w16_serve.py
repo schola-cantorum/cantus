@@ -147,7 +147,11 @@ def test_openapi_has_no_skill_entry_component():
     from cantus import Registry
     from cantus.serve import serve
 
-    schemas = TestClient(serve(Registry()), base_url=LOOPBACK_BASE_URL).get("/openapi.json").json()["components"]["schemas"]
+    schemas = (
+        TestClient(serve(Registry()), base_url=LOOPBACK_BASE_URL)
+        .get("/openapi.json")
+        .json()["components"]["schemas"]
+    )
 
     assert "SkillEntry" not in schemas
 
@@ -252,7 +256,9 @@ def test_a_registry_filled_by_the_legacy_decorator_is_served_on_both_families():
 
         registry = cantus.get_registry()
 
-    client = TestClient(serve(registry, settings=Settings(auth_mode="none")), base_url=LOOPBACK_BASE_URL)
+    client = TestClient(
+        serve(registry, settings=Settings(auth_mode="none")), base_url=LOOPBACK_BASE_URL
+    )
 
     assert client.post("/tools/legacy_add", json={"a": 3, "b": 4}).json() == {"result": 7}
     assert client.post("/skills/legacy_add", json={"a": 3, "b": 4}).json() == {"result": 7}

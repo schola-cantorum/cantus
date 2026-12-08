@@ -1,7 +1,9 @@
 """T-0035 evidence: a stand-in for epic 0002's remote-request guard.
 
-Not part of the test suite. Load it with
-``PYTHONPATH=.proj.specs/0000-maintenance/reports/T-0035 pytest -p stub_guard_plugin``.
+Not part of the test suite. From the repository root, load it with::
+
+    PATH="$PWD/.venv/bin:$PATH" PYTHONPATH=.proj.specs/0000-maintenance/reports/T-0035 \
+        .venv/bin/python -m pytest -p stub_guard_plugin
 
 It wraps ``serve()`` so every app it builds answers 403 to a guarded request
 (HTTP or WebSocket, path not under ``/channels/``) whose connection address,

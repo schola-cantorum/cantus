@@ -2,7 +2,7 @@
 id: T-0035
 title: Serve tests call the app through a loopback base URL
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: []
 lightweight_reason: Changes test files only (the in-process client's base URL); no change to cantus/ runtime behaviour or public API.
 ---
@@ -50,19 +50,23 @@ epic 0002 會加一道守門員，把「連線位址不是 loopback」的請求�
   | `tests/serve/channels/test_line.py` (5), `test_telegram.py` (4), `test_discord_interactions.py` (7), `test_payload_pass_through.py` (2), `test_401_indistinguishability.py` (3), all `TestClient(app)` | each `app` is a bare `FastAPI()` with a channel's routes registered on it, not an app built by `serve()`; the paths are under `/channels/`, outside the guard |
   | `tests/serve/channels/test_line.py:207`, `test_telegram.py:241`, `test_googlechat_send.py:59`, `test_discord_send.py:46`, `httpx.AsyncClient(timeout=10.0)` | outbound clients to a mocked platform API, not a client of a cantus app |
 
-  Not in the grep because they set a `base_url` of their own: the providers' and the TUI's clients
-  call fake model servers or a stubbed cantus server, not an app built in-process by `serve()`.
-  `tests/serve/channels/test_realtime_lifecycle.py` builds `serve()` apps but drives the lifespan
-  directly and opens no HTTP client.
+  Outside the grep altogether, because no line in them matches the pattern: the providers' tests
+  (they pass a `base_url` to a model constructor that talks to a fake SDK) and the TUI's tests (they
+  mock HTTP with `respx.mock(base_url=...)`); neither builds an in-process client of an app made by
+  `serve()`. Files that build `serve()` apps without opening an HTTP client:
+  `tests/serve/channels/test_realtime_lifecycle.py` and `tests/serve/channels/test_googlechat_lifecycle.py`
+  (they drive the lifespan directly), and `tests/serve/test_config.py:362,384` (they call
+  `app.openapi()` directly).
 
 - Stage 5 coverage report (2026-12-08). Only test code changes, so line coverage of `cantus/` does
   not apply; the R row is measured with the stub guard
-  (`.proj.specs/0000-maintenance/reports/T-0035/stub_guard_plugin.py`, loaded with
-  `PYTHONPATH=.proj.specs/0000-maintenance/reports/T-0035 pytest -p stub_guard_plugin`).
+  (`.proj.specs/0000-maintenance/reports/T-0035/stub_guard_plugin.py`, loaded from the repository
+  root with `PATH="$PWD/.venv/bin:$PATH" PYTHONPATH=.proj.specs/0000-maintenance/reports/T-0035
+  .venv/bin/python -m pytest -p stub_guard_plugin`). Every run below was repeated on the final tree,
+  after the stage-6 fixes.
 
   | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
   |---|---|---|---|---|
-  | `serve()` app through an in-process client | full suite under the stub guard | red, before the change (`f375590`): 105 failed, 1856 passed, 3 skipped, all in the nine converted files; 84 failures show the 403 directly and the other 21 are its consequences (`KeyError` on `paths`, `tools`, `components`, `nodes` of the 403 body, or a log record that was never written because no route ran). Green, after the change: 1961 passed, 3 skipped, 0 failed | AC1 | the subprocess script in `tests/test_internal_paths_silent.py` (it uses the literal `http://127.0.0.1:8765`, because the child process does not import `tests/`) runs outside the plugin; the grep row covers it. Hand-assembled `FastAPI()` apps do not pass through the stub; they were converted anyway and are covered by the grep |
+  | `serve()` app through an in-process client | full suite under the stub guard | red, before the change (`f375590`): 105 failed, 1856 passed, 3 skipped, all in the nine converted files; 84 failures show the 403 directly and the other 21 are its consequences (`KeyError` on `paths`, `tools`, `components`, `nodes` of the 403 body, or a log record that was never written because no route ran). Green, after the change: 1961 passed, 3 skipped, 0 failed | AC1 | the subprocess script in `tests/test_internal_paths_silent.py` (it uses the literal `http://127.0.0.1:8765`, because the child process does not import `tests/`) runs outside the plugin; the grep row covers it. Hand-assembled `FastAPI()` apps do not pass through the stub; they were converted anyway and are covered by the grep. A test whose assertions are all negative passes against the stub's 403 body too, so the stub cannot show that its client was converted (for example `tests/serve/test_security.py`'s `test_secretstr_does_not_leak_in_repr_json_openapi_or_log`); the grep covers those |
   | test source | the grep and table above | every remaining construction listed with its reason | AC1 | judged at stage 6, not measured |
-  | pytest's test count | full suite, `--no-cov` | before 1961 passed, 3 skipped; after 1961 passed, 3 skipped. Mutation: one converted test renamed so it is no longer collected (`tests/serve/test_arch2_smoke.py`): collected 1963 → 1962; restored: 1963 | AC2 | — |
-
+  | pytest's test count | full suite, `--no-cov` | before 1961 passed, 3 skipped; after 1961 passed, 3 skipped. Check: a shell comparison of the run's summary with `1961 passed, 3 skipped` that exits 1 on a mismatch. Mutation: `test_arch2_serve_composes_with_memory_and_agent_without_interference` deleted from `tests/serve/test_arch2_smoke.py`: `AC2 count mismatch: expected 1961 passed, 3 skipped; got 1960 passed, 3 skipped`, exit 1. Control, restored: `AC2 OK`, exit 0. (`--collect-only` reports 1963: the 1961 plus two function-level skips in `tests/test_memory.py`; the third skip is the module-level skip of `tests/integration/test_mlx_smoke.py`, which collects no test.) | AC2 | — |

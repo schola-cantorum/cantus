@@ -389,7 +389,9 @@ def test_get_tools_lists_literal_specs_sorted_by_name() -> None:
         """Double."""
         return n * 2
 
-    client = TestClient(serve(Registry(tools=[tool(zeta), tool(alpha)])), base_url=LOOPBACK_BASE_URL)
+    client = TestClient(
+        serve(Registry(tools=[tool(zeta), tool(alpha)])), base_url=LOOPBACK_BASE_URL
+    )
     resp = client.get("/tools")
 
     assert resp.status_code == 200
@@ -435,7 +437,11 @@ def test_get_tools_openapi_summary_and_operation_id() -> None:
     from cantus import Registry
     from cantus.serve import serve
 
-    operation = TestClient(serve(Registry()), base_url=LOOPBACK_BASE_URL).get("/openapi.json").json()["paths"]["/tools"]["get"]
+    operation = (
+        TestClient(serve(Registry()), base_url=LOOPBACK_BASE_URL)
+        .get("/openapi.json")
+        .json()["paths"]["/tools"]["get"]
+    )
 
     assert operation["summary"] == "List registered Tools"
     assert operation["operationId"] == "dashboard_list_tools_tools_get"
@@ -453,7 +459,10 @@ def test_get_tools_with_the_dashboard_off_is_404_and_invoke_still_works() -> Non
         """Echo back."""
         return value
 
-    client = TestClient(serve(Registry(tools=[tool(echo)]), settings=Settings(dashboard=False)), base_url=LOOPBACK_BASE_URL)
+    client = TestClient(
+        serve(Registry(tools=[tool(echo)]), settings=Settings(dashboard=False)),
+        base_url=LOOPBACK_BASE_URL,
+    )
 
     assert client.get("/tools").status_code == 404
     assert client.post("/tools/echo", json={"value": "hi"}).json() == {"result": "hi"}
