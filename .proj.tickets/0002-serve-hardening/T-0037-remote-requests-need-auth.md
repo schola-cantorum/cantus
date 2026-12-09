@@ -2,7 +2,7 @@
 id: T-0037
 title: Remote requests need authentication; the server refuses to start exposed without it
 epic: 0002-serve-hardening
-status: todo
+status: processing
 blocked_by: [T-0031, T-0035]
 ---
 
