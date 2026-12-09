@@ -29,6 +29,7 @@ from cantus.core.agent import Agent
 from cantus.protocols.memory import ShortTermMemory
 from cantus.serve import serve
 from cantus.serve.channel import LocalMockReceiver
+from tests.serve_helpers import LOOPBACK_BASE_URL
 
 
 class _StubModel:
@@ -63,7 +64,7 @@ def test_arch2_serve_composes_with_memory_and_agent_without_interference() -> No
 
     # 5) Compose all four through cantus.serve(...).
     app = serve(registry, channels=[receiver])
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
 
     # 6) Invoke the Tool through the served endpoint and capture the HTTP response.
     payload = {"text": "cantus"}

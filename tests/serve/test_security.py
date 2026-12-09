@@ -26,6 +26,8 @@ from typing import Any
 
 import pytest
 
+from tests.serve_helpers import LOOPBACK_BASE_URL
+
 
 @pytest.fixture(autouse=True)
 def _clear_cantus_serve_env(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
@@ -71,7 +73,7 @@ def test_none_mode_preserves_v040_behavior() -> None:
     Settings = _fresh_settings_class()
     settings = Settings()
     app = serve(_registry_with_echo(), settings=settings)
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
 
     resp = client.post("/tools/echo", json={"value": "hi"})
     assert resp.status_code == 200
@@ -99,7 +101,7 @@ def test_bearer_missing_header_401(monkeypatch: pytest.MonkeyPatch) -> None:
     from fastapi.testclient import TestClient
 
     app = _bearer_app(monkeypatch)
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     resp = client.post("/tools/echo", json={"value": "hi"})
     assert resp.status_code == 401
     assert resp.json() == _AUTH_REQUIRED_BODY
@@ -109,7 +111,7 @@ def test_bearer_wrong_token_401(monkeypatch: pytest.MonkeyPatch) -> None:
     from fastapi.testclient import TestClient
 
     app = _bearer_app(monkeypatch)
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     resp = client.post(
         "/tools/echo",
         json={"value": "hi"},
@@ -126,7 +128,7 @@ def test_bearer_401_bodies_byte_identical_between_missing_and_wrong(
     from fastapi.testclient import TestClient
 
     app = _bearer_app(monkeypatch)
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     missing = client.post("/tools/echo", json={"value": "hi"})
     wrong = client.post(
         "/tools/echo",
@@ -146,7 +148,7 @@ def test_bearer_no_space_after_scheme_returns_401(
     from fastapi.testclient import TestClient
 
     app = _bearer_app(monkeypatch)
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     resp = client.post(
         "/tools/echo",
         json={"value": "hi"},
@@ -161,7 +163,7 @@ def test_bearer_empty_token_returns_401(monkeypatch: pytest.MonkeyPatch) -> None
     from fastapi.testclient import TestClient
 
     app = _bearer_app(monkeypatch)
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     resp = client.post(
         "/tools/echo",
         json={"value": "hi"},
@@ -179,7 +181,7 @@ def test_bearer_uppercase_scheme_still_accepted(
     from fastapi.testclient import TestClient
 
     app = _bearer_app(monkeypatch)
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     resp = client.post(
         "/tools/echo",
         json={"value": "hi"},
@@ -196,7 +198,7 @@ def test_bearer_extra_whitespace_around_token_accepted(
     from fastapi.testclient import TestClient
 
     app = _bearer_app(monkeypatch)
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     resp = client.post(
         "/tools/echo",
         json={"value": "hi"},
@@ -212,7 +214,7 @@ def test_bearer_correct_token_200(monkeypatch: pytest.MonkeyPatch) -> None:
     from fastapi.testclient import TestClient
 
     app = _bearer_app(monkeypatch)
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     resp = client.post(
         "/tools/echo",
         json={"value": "hi"},
@@ -239,7 +241,7 @@ def test_api_key_mode_missing_header_401(monkeypatch: pytest.MonkeyPatch) -> Non
     from fastapi.testclient import TestClient
 
     app = _api_key_app(monkeypatch)
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     resp = client.post("/tools/echo", json={"value": "hi"})
     assert resp.status_code == 401
     assert resp.json() == _AUTH_REQUIRED_BODY
@@ -249,7 +251,7 @@ def test_api_key_mode_wrong_key_401(monkeypatch: pytest.MonkeyPatch) -> None:
     from fastapi.testclient import TestClient
 
     app = _api_key_app(monkeypatch)
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     resp = client.post(
         "/tools/echo",
         json={"value": "hi"},
@@ -263,7 +265,7 @@ def test_api_key_mode_correct_key_200(monkeypatch: pytest.MonkeyPatch) -> None:
     from fastapi.testclient import TestClient
 
     app = _api_key_app(monkeypatch)
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     resp = client.post(
         "/tools/echo",
         json={"value": "hi"},
@@ -300,7 +302,7 @@ def test_secretstr_does_not_leak_in_repr_json_openapi_or_log(
     from cantus.serve import serve
 
     app = serve(_registry_with_echo(), settings=settings)
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     openapi = client.get("/openapi.json").json()
     openapi_text = json.dumps(openapi)
     assert "correct-secret" not in openapi_text
@@ -462,7 +464,7 @@ def test_bearer_mode_ignores_an_api_key_header_alone() -> None:
     from cantus.serve import serve
 
     settings = Settings(auth_mode="bearer", bearer_token="t0k")
-    client = TestClient(serve(_registry_with_echo(), settings=settings))
+    client = TestClient(serve(_registry_with_echo(), settings=settings), base_url=LOOPBACK_BASE_URL)
     resp = client.post("/tools/echo", json={"value": "hi"}, headers={"X-API-Key": "t0k"})
 
     assert resp.status_code == 401
@@ -476,7 +478,7 @@ def test_get_tools_is_gated_when_the_dashboard_requires_auth() -> None:
     from cantus.serve import serve
 
     settings = Settings(auth_mode="bearer", bearer_token="t0k", dashboard_requires_auth=True)
-    client = TestClient(serve(_registry_with_echo(), settings=settings))
+    client = TestClient(serve(_registry_with_echo(), settings=settings), base_url=LOOPBACK_BASE_URL)
 
     anonymous = client.get("/tools")
     assert anonymous.status_code == 401
@@ -493,7 +495,7 @@ def test_get_tools_is_open_when_the_dashboard_does_not_require_auth() -> None:
     from cantus.serve import serve
 
     settings = Settings(auth_mode="bearer", bearer_token="t0k", dashboard_requires_auth=False)
-    client = TestClient(serve(_registry_with_echo(), settings=settings))
+    client = TestClient(serve(_registry_with_echo(), settings=settings), base_url=LOOPBACK_BASE_URL)
 
     assert client.get("/tools").status_code == 200
     assert client.post("/tools/echo", json={"value": "hi"}).status_code == 401
@@ -505,7 +507,9 @@ def test_dashboard_off_hides_get_tools_but_not_the_invoke_route() -> None:
     from cantus.config import Settings
     from cantus.serve import serve
 
-    client = TestClient(serve(_registry_with_echo(), settings=Settings(dashboard=False)))
+    client = TestClient(
+        serve(_registry_with_echo(), settings=Settings(dashboard=False)), base_url=LOOPBACK_BASE_URL
+    )
 
     assert client.get("/tools").status_code == 404
     resp = client.post("/tools/echo", json={"value": "hi"})
