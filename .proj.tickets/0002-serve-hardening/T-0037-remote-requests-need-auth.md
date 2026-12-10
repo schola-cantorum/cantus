@@ -2,7 +2,7 @@
 id: T-0037
 title: Remote requests need authentication; the server refuses to start exposed without it
 epic: 0002-serve-hardening
-status: review
+status: done
 blocked_by: [T-0031, T-0035]
 ---
 
@@ -81,7 +81,7 @@ service is down, staying open). The relay probe's real runs.
 - build 之後才改設定，不會讓遠端請求通過；有開 auth 時 opt-out 不起作用。
 - `cantus serve` 會自己把 opt-out 警告印在 stderr 一次。
 
-stage 8 跑真的 CLI、用本機 LAN IP 打 `0.0.0.0` 的 server（第二台機器選配）、cloudflared tunnel、真實 WebSocket，以及由你跑的 Colab。
+stage 8 跑了真的 CLI、用本機 LAN IP 打 `0.0.0.0` 的 server、cloudflared tunnel（含 TUI）和真實 WebSocket，都通過。依你 2026-12-10 的決定：第二台 LAN 機器那部分記成未驗證；Colab 不跑，文件裡「Colab port proxy 算遠端」的說法已經拿掉。
 
 ## Comments
 
@@ -159,5 +159,35 @@ stage 8 跑真的 CLI、用本機 LAN IP 打 `0.0.0.0` 的 server（第二台機
   | app: WebSocket refusal | same file, 7 WebSocket cases | red first: the handshake was accepted; green with the denial response (403 + JSON) and with close 1008 plus the record when the extension is empty, `None` or absent; refused through a forwarding header too. M9 guard refuses every remote WebSocket → 2 failed | AC-01, AC-04 (reading H8) | a real server's handshake: stage 8 |
   | `serve()`: startup refusal and opt-out | `tests/serve/test_startup_refusal.py` (19 cases) | red first: no `ValueError`; no warning or log record. M12 refusal for every host → 8 failed; M13 refusal and warning ignore auth → 3. `cantus/serve/app.py` 98% lines | AC-07 | — |
   | `cantus serve` | `tests/cli/test_serve_remote.py` (12 cases; `uvicorn.run` replaced, nothing binds) | red first: flag unknown (`SystemExit: 2`), `--help`, uncaught `ValidationError`. M14 no startup refusal → 2 failed; M15 registry import does not catch settings errors → 1; M18 the CLI does not print the opt-out warning itself → 6. `cantus/cli.py` 97% lines | AC-06, AC-08 | the uncovered lines are pre-existing channel-attribute errors. "Never binds" is asserted as `uvicorn.run` not called; the real process is stage 8 |
-  | docs | `tests/docs/test_serve_remote_statements.py` (15 exact quotes, both languages) | red first: 13 failed (two `tui.md` quotes added at stage 6); green. `tests/docs/` 196 passed; `npm run docs:build` complete; `npm run docs:api` leaves `docs/api/` unchanged | AC-12 (this ticket's part) | the wording of the new section in both languages: P row, judged at stage 6. The Colab sentence waits for the stage-8 Colab row |
+  | docs | `tests/docs/test_serve_remote_statements.py` (15 exact quotes, both languages) | red first: 13 failed (two `tui.md` quotes added at stage 6); green. `tests/docs/` 196 passed; `npm run docs:build` complete; `npm run docs:api` leaves `docs/api/` unchanged | AC-12 (this ticket's part) | the wording of the new section in both languages: P row, judged at stage 6. The Colab sentence was removed after stage 8 (the user chose not to run the Colab row) |
   | whole repository | full pytest, ruff, mypy, dev-path check, verify-project | 2141 passed, 3 skipped; ruff and mypy clean; both scripts pass; the changed modules compile on Python 3.10.19 | — | the suite was not run on Python 3.10 or 3.11 locally; CI runs them |
+
+- Stage 8 (2026-12-10). Ticket build: commit `bb6b402` (the last commit that changes `cantus/`),
+  `git archive` into a directory outside the checkout, `uv build --wheel`
+  (`cantus_agent-0.7.0-py3-none-any.whl`, sha256
+  `d95e5ca909364358bc249e6e9d1ca7ea024562e3434070ccc06de587349a227b`), installed with `[serve,tui]`
+  into a fresh virtual environment. Every run printed `cantus.__file__` (the environment's
+  `site-packages`), version 0.7.0, Python 3.13.11, macOS arm64; the working directory and
+  `PYTHONPATH` were the run directory, outside the checkout. Driven by the scripts in
+  `.proj.specs/0002-serve-hardening/reports/T-0037/stage8/` (`s8_local.sh`, `s8_tunnel.sh`), which
+  check the port is free, list stray processes before and after, confirm the process bound the port
+  and stop everything by pid. Logs there are redacted (LAN address, tunnel host, client addresses,
+  local paths); the bearer token was a throwaway and is not recorded.
+
+  | Row | Surface, how driven | Result | Verdict |
+  |---|---|---|---|
+  | AC-15, TR-72 | real `cantus serve --host 0.0.0.0` (auth `none`), shell | exit status 1; stderr `cantus serve: error: host '0.0.0.0' is not a loopback address and auth_mode is none …`; no uvicorn start line; port not listening (`local.log` §1) | verified |
+  | AC-15, TR-72 | real `cantus serve --host 127.0.0.1 --allow-unauthenticated-remote`, `curl` | bound the port; stderr has `cantus serve: WARNING: allow_unauthenticated_remote is set …` once, beside the introspection and dashboard warnings; local `POST /tools/add` 200; the same with `X-Forwarded-For` 200 (`local.log` §2) | verified |
+  | AC-15, TR-73 | a script with default `Settings` and `uvicorn.run(app, host="0.0.0.0")`, `curl` from this machine | to this machine's LAN address: 403 `{"detail":"Remote access requires authentication"}` and the server record `refused remote: POST "/tools/add" address="<lan-ip>:18765" forwarding="none"`; to `127.0.0.1`: 200 `{"result":3}` (`local.log` §3). The server ran only for this check | verified for a request to the LAN address; **a request from a second LAN machine was not run (user decision 2026-12-10): that part is unverified** |
+  | WebSocket (reading H8) | the same process; the `websockets` client library and a `curl` upgrade request | without a forwarding header: connected, `hello`; with `X-Forwarded-For`: handshake refused, HTTP 403 with the JSON body, and the record `refused remote: WEBSOCKET "/ws" … forwarding="x-forwarded-for"` (`local.log` §4). uvicorn's websockets implementation; wsproto not run | verified |
+  | AC-17, TR-75 | real `cantus serve` with LINE mounted behind a real cloudflared quick tunnel (cloudflared 2026.6.0), `curl` through the tunnel | auth `none`: `POST /tools/add` 403 with the JSON detail, server record `forwarding="cf-connecting-ip,x-forwarded-for,x-forwarded-proto"` (so the 403 is the guard's, not Cloudflare's); bad-signature `POST /channels/line` 401 `Authentication required`; a direct loopback control 200 (`tunnel.log` §A, `tunnel-access.log`) | verified |
+  | AC-17, TR-75 | auth `bearer`; the real `cantus tui --url <tunnel> --auth-mode bearer` in a pseudo-terminal for 12 s (`s8_tui_pty.py` prints the screen text) | through the tunnel `/health` is 401 without the token and 200 with it; the TUI screen shows `up · cantus 0.7.0`, never "server unreachable"; the access log has six polls of `/health` and `/introspection`, all 200 (`tunnel.log` §B) | verified |
+  | Colab (C2-2, V2-F8) | `stage8/colab_ticket_build.ipynb`, prepared | not run: the user decided on 2026-12-10 not to run it | **unverified**; per the 2026-12-05 adjudication the page's claim that Colab port-proxy requests count as remote was removed (the relay probe's `Via` measurement stands, and `Via` stays in the forwarding-header list) |
+
+  A first run of the local rows was vacuous: `cantus` could not import the registry module (a console
+  script does not put the working directory on `sys.path`), so the exit status 1 of row 1 was an
+  import error. It is kept as `local.vacuous-1.log`; the run was repeated from a clean state with
+  `PYTHONPATH` set to the run directory, and the table above is from that rerun. The quick-tunnel
+  service answered on the first attempt this time; the new host was resolved over DNS-over-HTTPS for
+  `curl`, and the TUI ran once the system resolver knew the host.
+

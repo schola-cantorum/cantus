@@ -29,7 +29,7 @@ Dispositions: **fixed** (in the commit that adds this file), **moved** (to the n
 | S-10 | The R row names `tui.md`, the quote scan did not | low | fixed: two `tui.md` quotes added |
 | S-11 | TUI, WebSocket and "warns once" statements incomplete | low | fixed |
 | S-12 | Channel pages' reason sentence invited "none is safe" | low | fixed: bearer auth protects the tools; the 403 is a safety net |
-| S-13 | Colab sentence precedes its stage-8 row | low | open until stage 8: removed if the Colab row is not run |
+| S-13 | Colab sentence precedes its stage-8 row | low | fixed after stage 8: the user chose not to run the Colab row, so the sentence was removed (a later commit, with its own delta review below) |
 | S-14 | Ticket's zh-TW section stale | low | fixed |
 | S-15, S-16, S-17 | `_guard.py`, `_aliases.py`, `app.py` style against the neighbouring modules | low | fixed: docstrings, typed ASGI aliases defined once in `_guard.py`, top-level import, module logger, merged conditions |
 | S-18 | Test conventions (local imports, a test name, `--help` spawned differently) | low | fixed in part: `importorskip` with `# noqa: E402` kept, as `tests/cli` and `tests/legacy` do |
@@ -59,7 +59,7 @@ Dispositions: **fixed** (in the commit that adds this file), **moved** (to the n
 | P-15–P-18 | = S-1, S-11, S-3, S-7 | low | fixed |
 | P-19 | Help text and doubled `cantus.serve:` prefix | low | fixed |
 | P-20–P-22, P-26 | Contract list, mutation evidence, report header, log-advice handover | low | fixed in the records |
-| P-23 | = S-13 | low | open until stage 8 |
+| P-23 | = S-13 | low | fixed, as S-13 |
 | P-24 | Old migration guide, quickstart flag lists, Settings table | low | moved: T-0042 (listed in the ticket's contract list); the historic guide is not edited |
 | P-25 | Empty `server` treated as no address; `extensions: None` raised | low | fixed: malformed addresses are remote (`address="invalid"`) |
 
@@ -100,3 +100,21 @@ checked cell by cell.
 
 The delta review is one round by rule. The fixes made after it (the rows above marked fixed) were
 not sent to a further round; all checks and all 18 mutations were rerun after them.
+
+## Delta review of the Colab sentence's removal (after stage 8)
+
+The user chose on 2026-12-10 not to run the stage-8 Colab row, so the page's claim that Colab
+port-proxy requests count as remote was removed (S-13, P-23; `docs/site/protocols/serve.md` and its
+zh-tw mirror, two lines each). One fresh `harness-reviewer` read that diff alone (`bb6b402` to the
+working tree, `docs/` only) on the Standards axis. No statement that Colab or Codespaces requests
+are remote or get 403 remains; the two languages agree.
+
+| Id | Finding | Sev. | Disposition |
+|---|---|---|---|
+| E-1 | `serve.md:103` (written at stage 6) says requests "through a relay" are refused, which read with line 110 includes Colab and contradicts line 181 | low | fixed: "through a relay that marks what it forwards" |
+| E-2 | "not verified against a running server" is wrong: the relay probe ran an echo server behind the Colab proxy | low | fixed: "against a cantus server" |
+| E-3 | "Other relays … not verified" sat beside firm statements about nginx, `ssh -R`, `socat` | low | fixed: what is unverified is whether their requests are refused |
+
+One round by rule; these three wording fixes were not sent to a further round. No file under
+`cantus/` changed after `bb6b402`, so the stage-8 runs stand.
+
