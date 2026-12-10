@@ -106,8 +106,8 @@ uvicorn.run(app, host=settings.host, port=settings.port)
 
 | `CANTUS_SERVE_AUTH_MODE` | Header expected | Token 環境變數 | 適用情境 |
 | --- | --- | --- | --- |
-| `none`（預設） | （無） | — | 向後相容。就算只在 loopback 也不建議：你瀏覽器裡開著的網頁也能對 loopback 上的 server 送出請求 |
-| `bearer` | `Authorization: Bearer <token>` | `CANTUS_SERVE_BEARER_TOKEN` | 標準的 RFC 6750 Bearer。就算只在 loopback 也建議開啟。前面只要有任何中繼（tunnel、reverse proxy、container 或 Colab port proxy），都務必使用這個模式或 `api-key`。會標記轉送請求的中繼（Cloudflare Tunnel 會）沒開 auth 時會拿到 `403`，但不做標記的中繼（nginx 預設的 `proxy_pass`）看起來就跟本機請求一樣 |
+| `none`（預設） | （無） | — | 向後相容。就算只在 loopback 也不建議：你瀏覽器裡開著的網頁也能對 loopback 上的 server 送出請求（[`Host` 檢查](#host-check)擋下的是 DNS rebinding，也就是這種網頁讀到回應的途徑；它擋不住網頁送出請求） |
+| `bearer` | `Authorization: Bearer <token>` | `CANTUS_SERVE_BEARER_TOKEN` | 標準的 RFC 6750 Bearer。就算只在 loopback 也建議開啟。前面只要有任何中繼（tunnel、reverse proxy、container 或 Colab port proxy），都務必使用這個模式或 `api-key`。會標記轉送請求的中繼（Cloudflare Tunnel 會）沒開 auth 時會拿到 `403`，但不做標記的中繼（nginx 預設的 `proxy_pass`）看起來就跟本機請求一樣，而且只要它把 `Host` 改寫成 loopback 就會被處理 |
 | `api-key` | `X-API-Key: <token>` | `CANTUS_SERVE_API_KEY` | 內部系統 / 監控腳本 / 不想用 Authorization header 的場合 |
 
 ### Quick start — 啟用 bearer
@@ -176,18 +176,37 @@ export CANTUS_SERVE_DASHBOARD_REQUIRES_AUTH=false
 
 ### 本機與遠端請求 {#local-and-remote-requests}
 
-伺服器在 routing 之前，會先把每個請求分成**本機**或**遠端**。請求如果是從非 loopback 的位址進來（例如其他電腦連到綁 `0.0.0.0` 的伺服器），或帶有中繼會加的標頭（`Forwarded`、`X-Forwarded-For`、`X-Real-IP`、`CF-Connecting-IP`、`Via`、`X-Forwarded-Host`、`X-Forwarded-Proto` 其中之一），就算遠端；其餘都算本機。`auth_mode=none` 時，遠端請求會拿到 `403 {"detail":"Remote access requires authentication"}`，任何 tool 都不會執行；開了 `bearer` 或 `api-key` 時，跟以前一樣，路由需要憑證就要帶。個別路由的旗標照樣有效：`dashboard_requires_auth=false` 時，`/tools`、`/health`、`/events` 不帶憑證也會回應遠端請求。
+伺服器在 routing 之前，會先把每個請求分成**本機**或**遠端**。請求如果是從非 loopback 的位址進來（例如其他電腦連到綁 `0.0.0.0` 的伺服器），或帶有中繼會加的標頭（`Forwarded`、`X-Forwarded-For`、`X-Real-IP`、`CF-Connecting-IP`、`Via`、`X-Forwarded-Host`、`X-Forwarded-Proto` 其中之一），就算遠端；其餘都算本機。`auth_mode=none` 時，遠端請求會拿到 `403 {"detail":"Remote access requires authentication"}`，任何 tool 都不會執行；開了 `bearer` 或 `api-key` 時，跟以前一樣，路由需要憑證就要帶。個別路由的旗標照樣有效：`dashboard_requires_auth=false` 時，`/tools`、`/health`、`/events` 不需要憑證；經過中繼打到這些路由的請求，`Host` 則必須是允許的名稱（見 [`Host` 檢查](#host-check)）。
 
-- **中繼。** 伺服器前面只要有任何中繼，就要開 auth。Cloudflare Tunnel 會加 `CF-Connecting-IP` 和 `X-Forwarded-For`（2026-12 實測過），所以經過它的請求算遠端。經過其他中繼（包含 Colab 和 Codespaces 的 port proxy）的請求會不會被拒絕，還沒有對著 cantus 伺服器驗證過：不要指望它們會被擋下。nginx 預設的 `proxy_pass` 一個都不加，`ssh -R`、`socat`、`kubectl port-forward` 也一樣，它們轉來的請求看起來就是本機請求：請開 auth，不要指望伺服器替你擋。跑在 Unix socket 上的伺服器也是：它的請求算不算遠端，要看 ASGI server 回報什麼，所以請開 auth。
+- **中繼。** 伺服器前面只要有任何中繼，就要開 auth。Cloudflare Tunnel 會加 `CF-Connecting-IP` 和 `X-Forwarded-For`（2026-12 實測過），所以經過它的請求算遠端。經過其他中繼（包含 Colab 和 Codespaces 的 port proxy）的請求會不會被拒絕，還沒有對著 cantus 伺服器驗證過：不要指望它們會被擋下。nginx 預設的 `proxy_pass` 一個都不加，`ssh -R`、`socat`、`kubectl port-forward` 也一樣，它們轉來的請求看起來就是本機請求，改由 [`Host` 檢查](#host-check)把關：請開 auth，不要指望這兩道檢查替你擋。跑在 Unix socket 上的伺服器也是：它的請求算不算遠端，要看 ASGI server 回報什麼，所以請開 auth。
 - **拒絕啟動。** `host` 不是 loopback 位址、而 `auth_mode` 是 `none` 時，`serve()`（以及 `cantus serve`）會丟出 `ValueError`，訊息會先請你開 auth，再說明 opt-out。
-- **Opt-out。** 如果你是刻意要在信任的網路（例如教室網路）上跑一個開放的伺服器，可以設定 `allow_unauthenticated_remote`：`cantus serve --allow-unauthenticated-remote`，或 `CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE=true`。這時伺服器可以綁任何 host，遠端請求也不需要 auth 就能通過。`serve()` 會發出一個 `UserWarning`，並在 `cantus.serve` logger 寫一筆 `WARNING`；`cantus serve` 則改成把同樣的文字在 stderr 印一次（走 CLI 時不會寫進 log）：其他電腦，以及透過 DNS rebinding 的網頁，都能執行每一個 tool。`serve()` 建立 app 時如果有開 auth，opt-out 就不起作用。這個旗標只能把 opt-out 打開；如果 shell 繼承了這個變數、你想關掉它，請執行 `unset CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE`。`serve()` 回傳之後才在 `app.state.settings` 關掉 auth 或設定 opt-out，都不會讓遠端請求通過。
+- **Opt-out。** 如果你是刻意要在信任的網路（例如教室網路）上跑一個開放的伺服器，可以設定 `allow_unauthenticated_remote`：`cantus serve --allow-unauthenticated-remote`，或 `CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE=true`。這時伺服器可以綁任何 host，遠端請求也不需要 auth 就能通過；經過會標記請求的中繼進來的請求，`Host` 仍然必須是允許的名稱（見 [`Host` 檢查](#host-check)）。`serve()` 會發出一個 `UserWarning`，並在 `cantus.serve` logger 寫一筆 `WARNING`；`cantus serve` 則改成把同樣的文字在 stderr 印一次（走 CLI 時不會寫進 log）：其他電腦，以及透過 DNS rebinding 的網頁，都能執行每一個 tool。`serve()` 建立 app 時如果有開 auth，opt-out 就不起作用。這個旗標只能把 opt-out 打開；如果 shell 繼承了這個變數、你想關掉它，請執行 `unset CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE`。`serve()` 回傳之後才在 `app.state.settings` 關掉 auth 或設定 opt-out，都不會讓遠端請求通過。
 - **`/channels/` 底下的路徑**不做這些檢查，WebSocket 也一樣：每個 channel 自己驗證平台的簽章或 secret。不要把你自己的路由放在 `/channels/` 底下。你自己寫的 channel 如果掛在別的路徑（例如 `/hooks/x`），就跟其他路由一樣要受檢查。
-- **你自己加的路由。** 有開 auth 時，擋住遠端請求的只有各路由自己的 auth dependency。`serve()` 回傳之後才加的路由，或掛在 `/channels/` 之外的 channel，都沒有這個 dependency：請自己加上 `Depends(require_auth)`（從 `cantus.serve` 匯入），或自行驗證請求。
+- **你自己加的路由。** 有開 auth 時，遠端請求由各路由自己的 auth dependency 擋下；經過中繼、打到沒有這個 dependency 的路由的請求，`Host` 還必須是允許的名稱。`serve()` 回傳之後才加的路由，或掛在 `/channels/` 之外的 channel，都沒有 auth dependency：請在路由上加 `dependencies=[Depends(require_auth)]`（`require_auth` 從 `cantus.serve` 匯入），或自行驗證請求。這樣寫的話，經過中繼而沒帶憑證的請求也會拿到 `401`；用其他方式掛（寫成參數，或在目前的 FastAPI 版本上掛在 `include_router`）的路由一樣會檢查憑證，但經過中繼又沒帶憑證的請求可能會先拿到 `400 Host not allowed`。
 - **Log。** 每次拒絕都會在 `cantus.serve` logger 寫一筆 `WARNING`，例如 `refused remote: POST "/tools/add" address="192.168.1.5:8765" forwarding="none"`。被拒絕的 WebSocket 握手也會拿到同樣的 `403`；ASGI server 如果不支援 WebSocket denial response 擴充，則改用 1008 關閉連線。
+
+### `Host` 檢查 {#host-check}
+
+**本機**請求的 `Host` 必須是 `localhost`、loopback IP 位址（`127.0.0.1`、`[::1]`）或 `allowed_hosts` 裡的名稱；不比 port，也不分大小寫。其他名稱、沒有 `Host` 標頭，或 `Host` 標頭超過一個，都會拿到 `400 {"detail":"Host not allowed"}`，任何 tool 都不會執行。擋下 DNS rebinding 的就是這項檢查：把自己的網域名稱指向 `127.0.0.1` 的網頁，送出的 `Host` 會是那個網域名稱。除了 `/channels/` 底下的路徑，每個路徑都會檢查，包含沒有註冊的路徑和 WebSocket 握手；這項檢查跟 `auth_mode` 無關。
+
+- **`allowed_hosts`。** 這台機器額外可以用的名稱清單，例如 `Settings(allowed_hosts=["dev.local"])` 或 `CANTUS_SERVE_ALLOWED_HOSTS='["dev.local"]'`（JSON list）。每一項是不帶 port 的主機名稱或 IP；IPv6 可以加方括號也可以不加，名稱只能用 ASCII，所以國際化網域名稱要寫成 `xn--` 的形式。`*`、結尾的點、port 和 zone identifier 在建立 `Settings` 時就會被拒絕。請在呼叫 `serve()` 之前設定：之後才加進 `app.state.settings` 的項目不會生效。它不是瀏覽器的 origin，也不是用來開放 tunnel 的方法：`auth_mode=none` 時把中繼的公開名稱加進去，只要中繼不標記請求，或設了 opt-out，所有用這個名稱的請求都進得來。
+- **`0.0.0.0`。** `http://0.0.0.0:8765`（用 `--host 0.0.0.0` 時 uvicorn 印出的位址）跟其他名稱一樣會被拒絕。在執行伺服器的那台機器上，請開 `http://127.0.0.1:8765`；`cantus serve` 綁 `0.0.0.0` 或 `::` 時會在 stderr 印出該開的位址（綁 `::` 時是 `http://[::1]:8765`），除非你把綁定的位址放進了 `allowed_hosts`。
+- **經過中繼的請求。** 只因為中繼加的標頭才算遠端的請求（它是從 loopback 進來的），帶了有效憑證時不檢查 `Host`；它要去的路由在自己的 `dependencies` 裡列了 `require_auth` 時也不檢查，這時沒帶憑證會拿到該路由的 `401`。其他情況照樣檢查，`Host` 是外部名稱就回 `400`。所以經過 Cloudflare Tunnel 時，不需要憑證的路由（用 `dashboard_requires_auth=false` 或 `introspection_requires_auth=false` 開放的路由、文件路由、設了 opt-out 時的所有路由、對不到任何路由的路徑、WebSocket 路由）會回 `400`，除非請求帶了憑證，或 tunnel 的主機名稱在 `allowed_hosts` 裡（設了 opt-out 時沒有憑證可帶，只剩 `allowed_hosts` 這條路）。在 Colab 上，port proxy 送來的 `Host` 是每個 runtime 都不同的內部名稱（2026-12 實測過），所以在那裡請帶憑證。這條規則的原因：使用 DNS rebinding 的網頁可以在自己的請求加上 `X-Forwarded-For`，所以不能單靠這個標頭就關掉檢查。
+- **它擋不到的情況。** 從非 loopback 位址進來的請求不檢查 `Host`，所以綁 `0.0.0.0` 的伺服器上，不需要憑證的路由仍然可能被指向這台機器 LAN 位址的 rebinding 網頁讀到：在這種伺服器上請開 auth，個別路由的旗標也維持預設值。把 `Host` 改寫成 loopback 的中繼（nginx 預設的 `proxy_pass`）會通過檢查，保留公開名稱又不標記請求的中繼會拿到 `400`：兩種都請先開 auth，第二種有需要時，開了 auth 之後才把公開名稱加進 `allowed_hosts`。這項檢查擋的是網頁讀到回應；網頁仍然可以對 loopback 上的伺服器送出跨站請求。
+- **Log。** `refused host: POST "/tools/add" host="attacker.example:8765" forwarding="none" advice="open http://localhost:8765 or http://127.0.0.1:8765; a name of your own for this machine can go in allowed_hosts"`。沒有標頭時寫成 `<missing>`，重複時寫成 `<duplicate:2>` 加上第一個值；值本身以 `<` 開頭時，開頭會寫成 `\x3c`。經過中繼的請求則是 `advice="this request came through a relay: send a credential, turning authentication on first if it is off; add the relay's host name to allowed_hosts only with authentication on"`。
+
+經過中繼的請求，`Host` 不是允許的名稱時會拿到什麼：
+
+| 路由 | 沒帶憑證 | 帶有效憑證 |
+|---|---|---|
+| 在自己的 `dependencies` 裡列了 `require_auth`（每個 tool 路由，以及旗標開著時的 dashboard 與 introspection 路由） | 路由回的 `401` | 正常處理 |
+| 用其他方式掛 `require_auth`、不需要憑證、是 WebSocket 路由，或根本不存在 | `400 Host not allowed` | 交給 app 處理 |
+
+`require_auth` 被 `app.dependency_overrides` 換掉時，第一列不適用。
 
 ### 文件路由仍然公開 {#documentation-routes}
 
-FastAPI 的文件路由 `/docs`、`/openapi.json` 和 `/redoc` 沒有套用 auth dependency。就算開了 `bearer` 或 `api-key`，匿名請求照樣拿得到回應，而 `/openapi.json` 會列出每個 tool 的名稱、說明與參數 schema。要關掉它們，可以用 `Settings(docs_url=None, openapi_url=None, redoc_url=None)`；在 bash 裡，也可以在執行 `cantus serve` 之前把這三個變數設成空值：
+FastAPI 的文件路由 `/docs`、`/openapi.json` 和 `/redoc` 沒有套用 auth dependency。就算開了 `bearer` 或 `api-key`，匿名請求照樣拿得到回應（經過會標記請求的中繼時，只有 `Host` 是允許的名稱、或帶了有效憑證的請求拿得到：見 [`Host` 檢查](#host-check)），而 `/openapi.json` 會列出每個 tool 的名稱、說明與參數 schema。要關掉它們，可以用 `Settings(docs_url=None, openapi_url=None, redoc_url=None)`；在 bash 裡，也可以在執行 `cantus serve` 之前把這三個變數設成空值：
 
 ```bash
 export CANTUS_SERVE_DOCS_URL=
@@ -307,7 +326,7 @@ serve(registry)
 - `introspection`（預設 `True`）：要不要掛載整組 endpoint。設成 `Settings(introspection=False)` 後它們全部回 `404`，而 dashboard 跟 tool invoke endpoint 不受影響。
 - `introspection_requires_auth`（預設 `True`）：當 `auth_mode != NONE` 時，整組 `/introspection/*`（**包含** `/introspection/workflows/{run_id}`）是否用 `require_auth` 包起來。設成 `False` 可以開放匿名讀取，行為跟 `dashboard_requires_auth` 一致。
 
-> ⚠️ **`auth_mode=none` 的 config cliff**：當 `auth_mode` 是 `none`（預設）時，根本沒有認證可套，所以 `introspection_requires_auth`（以及 `dashboard_requires_auth`）**會被忽略**，`/introspection` 對每一個本機請求都是可讀的（設了 opt-out 的話，遠端請求也讀得到；否則遠端請求會拿到 `403`）。在這個情況下（`auth_mode=none` 且 `introspection` 有啟用），`serve()` 會在建構 app 時 emit 一則 `UserWarning`，明說 `/introspection` 目前不用認證就能存取（這則訊息**不含**任何 token）。一旦你把 server 暴露到 loopback 之外（綁 `0.0.0.0`、接上 tunnel），就把 `auth_mode` 改成 `bearer` 或 `api-key`，introspection 會跟其他東西一起被保護起來。只綁 loopback 也一樣：你瀏覽器裡開著的網頁，也連得到 `127.0.0.1` 上的 server。
+> ⚠️ **`auth_mode=none` 的 config cliff**：當 `auth_mode` 是 `none`（預設）時，根本沒有認證可套，所以 `introspection_requires_auth`（以及 `dashboard_requires_auth`）**會被忽略**，`/introspection` 對每一個本機請求都是可讀的（設了 opt-out 的話，遠端請求也讀得到，但經過中繼的請求仍要通過 [`Host` 檢查](#host-check)；否則遠端請求會拿到 `403`）。在這個情況下（`auth_mode=none` 且 `introspection` 有啟用），`serve()` 會在建構 app 時 emit 一則 `UserWarning`，明說 `/introspection` 目前不用認證就能存取（這則訊息**不含**任何 token）。一旦你把 server 暴露到 loopback 之外（綁 `0.0.0.0`、接上 tunnel），就把 `auth_mode` 改成 `bearer` 或 `api-key`，introspection 會跟其他東西一起被保護起來。只綁 loopback 也一樣：你瀏覽器裡開著的網頁，也連得到 `127.0.0.1` 上的 server（[`Host` 檢查](#host-check)擋的是它經由 DNS rebinding 讀到回應，不是送出請求）。
 
 ### workflow-trace summary 的去敏感契約
 

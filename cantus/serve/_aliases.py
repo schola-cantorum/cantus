@@ -108,7 +108,7 @@ class CantusFastAPI(FastAPI):
         The guard sits outside Starlette's error and user middleware, so it runs first for
         every request, including routes and middleware added after ``serve()`` returns.
         """
-        guarded = RequestGuard(super().build_middleware_stack(), self.state)
+        guarded = RequestGuard(super().build_middleware_stack(), self)
         return AliasNotice(guarded, self.state.alias_state)
 
 

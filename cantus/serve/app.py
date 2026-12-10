@@ -33,7 +33,7 @@ import httpx
 from fastapi import Depends, FastAPI, Request
 from fastapi.params import Depends as DependsType
 
-from cantus.config import AuthMode, Settings
+from cantus.config import AuthMode, Settings, checked_allowed_hosts
 from cantus.core.action import CallToolAction
 from cantus.core.event_stream import EventStream
 from cantus.core.observation import ToolErrorObservation, ToolObservation
@@ -189,6 +189,7 @@ def serve(
     app.state.remote_gate_at_build = RemoteGateAtBuild(
         auth_attached=apply_auth,
         opt_out=effective_settings.allow_unauthenticated_remote,
+        allowed_hosts=tuple(checked_allowed_hosts(effective_settings.allowed_hosts)),
     )
     tool_dependencies: list[DependsType] = (
         [Depends(require_auth)] if apply_auth else []

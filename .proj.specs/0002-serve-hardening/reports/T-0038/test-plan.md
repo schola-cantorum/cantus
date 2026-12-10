@@ -253,3 +253,48 @@ reporting a non-JSON list variable as `cantus serve: error:` (D6).
 
 Mutation evidence goes in `reports/T-0038/mutations.txt` (tracked; `*.log` is gitignored, which is
 why T-0037's `mutations.log` is not on `main`).
+
+## Notes added after approval (the rows above are unchanged)
+
+Stage 5, 2026-12-11.
+
+- **R\* rows.** The WebSocket refusal row passed when first run at slice 5 (slice 3's check already
+  covers WebSocket scopes): it is a guard row proved by M13; M14 proves the pass-through row below it. The "paths rule 1 does not
+  exempt" row was red at slice 7 (200 or 404 before the lookup existed) and stayed an R row; M18
+  covers it as well.
+- **Cases added beyond the rows.** `Host` values `localhost ` (trailing space), `[::1]x` and `[::1]:`;
+  an `allowed_hosts` list mixing a name and an IPv6 literal; `[fd00::1]` as an entry matching the same
+  bracketed `Host`; a wrong bearer token on a route the lookup cannot see (400). M23 to M27 cover
+  behaviour the plan names without a mutation.
+- **`_records` helper.** The opt-out warning is logged on `cantus.serve` at `WARNING` too, so the record
+  assertions select messages that start with `refused `.
+- **`header_log_value`.** It now returns the value already escaped and cut; its four direct tests in
+  `tests/serve/test_remote_access.py` pass unchanged, and the escaping is tested through the `host`
+  record.
+- **`docs/api/`.** `scripts/gen_docs_api.mjs` was run after the page changes and produced no difference.
+- **Observed once, not caused by this ticket (not investigated further):**
+  `tests/cli/test_signal_handling.py::test_keyboard_interrupt_exits_0` failed once in a run of
+  `tests/serve tests/legacy tests/cli` (the child received the interrupt while still importing the
+  registry module) and passed in three reruns and in both full-suite runs.
+
+Stage 6, 2026-12-11 (`reports/T-0038/stage6.md`).
+
+- **Mutations that differ from the ones the rows name.** TR-15's row names "the `Host` check attached
+  at build as a dependency of the routes that exist then"; M8 runs the check only for paths registered
+  when `serve()` built the app, which fails the row the same way (the later route answers 200). The
+  legacy alias row names "the `Host` check run as a route dependency (after routing)"; M12 lets routing
+  run before the refusal is sent, so the alias headers and the first-use record appear.
+- **D5 and D6 addition.** A zone identifier (`%…`) is refused in a `Host` literal and in an
+  `allowed_hosts` entry (P-1, P-8).
+- **D6 addition.** `serve()` checks `allowed_hosts` again when it builds the app, because pydantic does
+  not validate a value assigned after construction; an invalid value raises `ValueError` naming
+  `allowed_hosts` (P-9).
+- **D7 additions.** The line is printed for any spelling of the unspecified address, and is not printed
+  when that address is an `allowed_hosts` entry (P-2, P-17).
+- **D9.** Rule 1 applies to HTTP requests only (P-18). Rule 2 applies only to an app built with
+  authentication on: built with auth `none` and the opt-out, a by-header request is always
+  `Host`-checked, even if `auth_mode` is switched on afterwards (P-7).
+- **Rows completed.** Relayed `POST /hooks/x`; the opt-out 200 cases for `Via` and for no connection
+  address; `root_path` with a valid token and with a route added after `serve()` (S-7).
+- **Mutations M28–M33** cover the stage-6 fixes; all 34 were rerun on the final tree.
+

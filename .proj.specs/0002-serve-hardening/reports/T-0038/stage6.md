@@ -1,0 +1,84 @@
+# T-0038 — stage 6 findings and dispositions
+
+Review of the staged change on `tickets/T-0038/host-check-blocks-dns-rebinding` against base
+`origin/main` `1145413` (HEAD `e369dcb` holding the approved test plan; staged diff SHA-256
+`073b227be5e536a7b4465d5e11802ec4af7d8ac84507b0beaec53d73e526ecd1`, nothing unstaged or untracked). Two fresh `harness-reviewer` invocations, one per axis,
+read the same packet on 2026-12-11. No reviewer had a shell: measured numbers come from the main
+session's runs. The snapshot did not change while they read. The fixes below were made after both
+reports were in, and are in the commit that adds this file; the delta review of those fixes is
+recorded at the end.
+
+Dispositions: **fixed**, **moved** (to the named ticket), **dropped** (with reason). Severity as the
+reviewer graded it. Dropped findings and the two contract additions (P-1/P-8, P-2) await the user's
+confirmation.
+
+## Standards axis (S)
+
+| Id | Finding | Sev. | Disposition |
+|---|---|---|---|
+| S-1 | Ticket still `status: processing` with stage 5 done | med | fixed: `review` |
+| S-2 | The ticket's zh-TW section lacked TR-43, H2 and the CLI line | low–med | fixed |
+| S-3 | Suite total, mutation controls and "the tree this commit holds" described different trees (2294 vs 2295; 125 vs 126) | med | fixed: every mutation rerun on the final tree; the coverage report rewritten from that run |
+| S-4 | "27 mutations" for 28 entries | low | fixed: the count is taken from the file (34 after the fixes) |
+| S-5 | M6 listed 8 of 17 failing ids | low | fixed: the runner lists every failing id |
+| S-6 | Notes credited M14 to the refusal row; M8 and M12 differ from the mutations the approved rows name | low | fixed: Notes state which row each proves and the two substitutions |
+| S-7 | Approved rows not fully exercised: relayed `/hooks/x`; opt-out 200 cases without an address and with `Via`; `root_path` with a token | low–med | fixed: three tests added |
+| S-8 | Page and docstring stated the `include_router` blind spot as unconditional; older FastAPI flattens included routers | med | fixed: "on current FastAPI versions … may get" on the pages; the docstring says "on current FastAPI" |
+| S-9 | Config-cliff note: "remote ones too if you set the opt-out" is partly false for relayed requests | low–med | fixed, both languages |
+| S-10 | `RequestGuard.__call__` docstring described only the remote gate | low | fixed |
+| S-11 | `credential_accepted` was a new unlisted public name | med–low | fixed: private, `_credential_accepted` |
+| S-12 | The CLI line says `0.0.0.0` is refused even when it is in `allowed_hosts` | low–med | fixed: no line then (see P-2) |
+| S-13 | `config.py` comment on `allowed_hosts` inaccurate | low | fixed |
+| S-14 | `_settings_error_text` docstring narrower than its behaviour | low | fixed: the docstring says the sentence goes on every `SettingsError` |
+| S-15 | "adding a tunnel's public name while auth is none lets in every request" overstated | low | fixed: conditional on an unmarked relay or the opt-out |
+| S-16 | Quickstart and channel pages omitted "unless the tunnel's name is in `allowed_hosts`" | low | fixed, both languages |
+| S-17 | Module docstring omitted two H2 conditions | low | fixed |
+| S-18 | Kelvin sign accepted through `.lower()` | low | fixed (see P-10) |
+| S-19 | zh-tw 「稱呼伺服器」 reads unnaturally | low | fixed: 「`Host` 必須是允許的名稱」 |
+| S-20 | Commit message says 「合約」 where 「契約」 is also common | low | dropped: both are in use in Taiwan and the commit is made |
+| S-21 | Ticket AC cites `serve.md:109` and `:299`, stale since T-0037 | low | fixed: a Comment gives the current lines; the AC text is stage 4's and is left as written |
+| S-22 | Helpers copied from `test_remote_access.py` while others were imported from it | med | fixed: `_recording_app`, `_client`, `_app_with_websocket` are imported; `_asgi_request` stays, with a comment on how it differs |
+| S-23 | A third hand-written ASGI scope in the legacy test | low | dropped: `tests/legacy/` files stand alone so they can be deleted with the aliases |
+| S-24 | `_credential_demanded` named the opposite of what it answers | med–low | fixed: `_relayed_exempt` |
+| S-25 | `RemoteGateAtBuild` now also holds `allowed_hosts` | low | dropped: renaming it touches T-0037's records and tests for no behaviour; its docstring names all three facts |
+| S-26 | `_Escaped` marker type is an implicit protocol | low | dropped: one producer, one consumer, both in `_guard.py`; T-0039 can revisit when it adds two more header fields |
+| S-27 | Two keyword arguments on `log_value` with one caller | low | dropped: same reason as S-26 |
+| S-28 | Repeated expressions in `_guard.py` | low | fixed: `_forwarding_text`, `_built`. The `Host`-value collection stays separate from `header_log_value` (one decides, one describes) |
+| S-29 | `owner: Any` | low | dropped: `_guard.py` avoids importing FastAPI's application type, as before |
+| S-30 | Comment implied the scope copy is required by Starlette | low | fixed: the comment says a matcher may write into its scope (FastAPI's included router does) and who reads `scope["route"]` |
+| S-31 | `route.matches` and the credential check run outside Starlette's error middleware | low | dropped: an exception there reaches the ASGI server as a 500, as any error in the guard would; no route class in cantus raises from `matches` |
+| S-32 | `_ipv6_entries` parses the entries on each bracketed request | low | dropped: a handful of entries, only for bracketed `Host` values |
+| S-33 | Validator placed between field groups | low | dropped: it sits next to its field |
+| S-34 | CLI fixture left `CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE` set | low | fixed |
+| S-35 | Test path `/included-nowhere` misleading | low | fixed: `/no-such-path` |
+| S-36 | Test module docstring omitted AC-01 (H2) | low | fixed |
+
+## Spec axis (P)
+
+| Id | Finding | Sev. | Disposition |
+|---|---|---|---|
+| P-1 | `allowed_hosts` accepted IPv6 entries with a zone identifier, whose text may hold a space or `/` (measured: `"[::1% ]"` accepted) | med | fixed: an entry containing `%` is rejected. **Contract addition to D6** |
+| P-2 | D7's line is untrue when the operator put `0.0.0.0` in `allowed_hosts`, which D7 itself suggests | low–med | fixed: the line is not printed when the bind address is an `allowed_hosts` entry. **Contract addition to D7** |
+| P-3 | = S-15 | low | fixed |
+| P-4 | Documentation-routes paragraph omitted the credential way out | low | fixed |
+| P-5 | "unless the request carries a credential" does not hold under the opt-out | low | fixed: the page says only `allowed_hosts` applies there |
+| P-6 | "prints that address" wrong for `::` | low | fixed |
+| P-7 | Rule 2 applies only to apps built with auth on; D9's wording does not say so | low | fixed in the records: Notes and the docstring state it. Behaviour kept (stricter; settings after build only tighten) |
+| P-8 | `Host: [::1%eth0]` passed as loopback (measured) | low | fixed: a zone identifier in a `Host` literal is refused. **Contract addition to D5** |
+| P-9 | `serve()` used an `allowed_hosts` value assigned after construction without validating it | low | fixed: `serve()` checks the list again and raises `ValueError` naming `allowed_hosts`; the guard compares lower-cased entries and ignores a value that is no longer a list |
+| P-10 | Kelvin sign lower-cased into an accepted name | low | fixed: the name pattern is ASCII before lower-casing |
+| P-11 | = S-7 | low | fixed |
+| P-12 | = S-3 | low | fixed |
+| P-13 | = S-11 | low | fixed |
+| P-14 | The JSON-list sentence is added to every `SettingsError`, a student's own `BaseSettings` included | low | dropped: such an error is also a structured variable that is not JSON, and the sentence's example names a cantus variable only as an example. pydantic-settings at its floor stays unverified (test plan) |
+| P-15 | = S-34 | low | fixed |
+| P-16 | For a server bound to `::1` the local advice names `http://127.0.0.1` | low | dropped: the same sentence names `http://localhost`, which reaches a `::1` bind; the wording is the user's (D8) |
+| P-17 | Other spellings of the unspecified address printed no line | low | fixed: any literal `ipaddress` reports as unspecified |
+| P-18 | A WebSocket route that lists `require_auth` would have been exempt by rule 1 | low | fixed: rule 1 applies to HTTP requests only, as D9 says |
+| P-19 | No 401-versus-400 table; no word on `dependency_overrides`; entry forms incomplete | low | fixed, both languages |
+| P-20 | "keeps it from reading the answers" credits the `Host` check with what the same-origin policy does; the opt-out text still names DNS rebinding | low | first half fixed (the sentence now says the check stops DNS rebinding); second half dropped: D11 keeps the warning text |
+
+## Not covered by the reviewers
+
+No executed evidence beyond `checks.txt`; fastapi other than 0.166.0 and pydantic-settings 2.4;
+stage 8. T-0037's test plan was read by the Standards reviewer only through this ticket's citations.

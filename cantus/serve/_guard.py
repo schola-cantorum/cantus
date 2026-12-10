@@ -1,11 +1,20 @@
-"""cantus.serve._guard — sorts guarded requests into local and remote before routing.
+"""cantus.serve._guard — the checks every guarded request meets before routing.
 
 A request is *remote* when its connection address (``scope["server"]``, the local address the
 ASGI server accepted it on) is present and not a loopback address, or when it carries a
-forwarding header; otherwise it is *local*. A remote request is refused with 403 unless
-authentication is on or the operator opted out (as decided when ``serve()`` built the app). Paths under ``/channels/`` are not guarded.
-The refusal record's grammar (:func:`log_refusal`) is shared by every check of epic 0002.
-Not a public symbol.
+forwarding header; otherwise it is *local*.
+
+- A remote request is refused with 403 unless authentication is on or the operator opted out
+  (as decided when ``serve()`` built the app).
+- A local request must name the server in its ``Host`` header by ``localhost``, a loopback IP
+  literal or an ``allowed_hosts`` entry, else it is refused with 400. This is what stops DNS
+  rebinding. A request that is remote only because of a forwarding header meets the same
+  check, because a rebinding page can add such a header itself. It is exempt only on an app
+  built with authentication on, when it presents a valid credential or its route lists
+  ``require_auth`` (not overridden) as a dependency.
+
+Paths under ``/channels/`` are not guarded. The refusal record's grammar
+(:func:`log_refusal`) is shared by every check of epic 0002. Not a public symbol.
 """
 
 from __future__ import annotations
@@ -18,7 +27,11 @@ import unicodedata
 from collections.abc import Awaitable, Callable, MutableMapping
 from typing import Any
 
+from starlette.datastructures import Headers
+from starlette.routing import Match
+
 from cantus.config import AuthMode
+from cantus.serve.security import _credential_accepted, require_auth
 
 Scope = MutableMapping[str, Any]
 Message = MutableMapping[str, Any]
@@ -27,10 +40,12 @@ Send = Callable[[Message], Awaitable[None]]
 ASGIApp = Callable[[Scope, Receive, Send], Awaitable[None]]
 
 REMOTE_DETAIL = "Remote access requires authentication"
+HOST_DETAIL = "Host not allowed"
 UNGUARDED_PREFIX = "/channels/"
 
 _logger = logging.getLogger("cantus.serve")
 _METHOD = re.compile(r"[A-Z]{1,20}")
+_PORT = re.compile(r"[0-9]{1,5}")
 _MAX_VALUE = 200
 _ELLIPSIS = "…"
 # Line and paragraph separators and format characters (bidi controls, U+FEFF, zero-width
@@ -70,14 +85,24 @@ def _escape_char(char: str) -> str:
     return char
 
 
-def log_value(value: str) -> str:
+class _Escaped(str):
+    """Text that is already escaped and cut for a refusal record."""
+
+
+def log_value(value: str, *, placeholder: str = "", header: bool = False) -> str:
     """Escape ``value`` and cut it to 200 characters without splitting an escape.
 
     Backslash, double quote, C0, DEL and C1 characters, line and paragraph separators and
     format characters become visible text. A cut value ends in an ellipsis and is at most
-    200 characters long.
+    200 characters long. ``placeholder`` is written unescaped in front of the value. For a
+    ``header`` value a leading ``<`` becomes ``\\x3c``, so a request cannot imitate the
+    ``<missing>`` and ``<duplicate:N>`` placeholders.
     """
     units = [_escape_char(char) for char in value]
+    if header and value.startswith("<"):
+        units[0] = "\\x3c"
+    if placeholder:
+        units.insert(0, placeholder)
     if sum(len(unit) for unit in units) <= _MAX_VALUE:
         return "".join(units)
     kept: list[str] = []
@@ -99,26 +124,28 @@ def log_method(scope: Scope) -> str:
 
 
 def header_log_value(scope: Scope, name: bytes) -> str:
-    """A request header as a refusal record names it, before escaping.
+    """A request header as a refusal record names it, escaped and cut.
 
     ``<missing>`` when the header is absent; ``<duplicate:N>`` followed by the first value
-    when it appears N times; otherwise its value. The name is matched in any case and header
-    bytes are decoded as Latin-1.
+    when it appears N times; otherwise its value. A value that itself begins with ``<`` is
+    written with ``\\x3c``. The name is matched in any case and header bytes are decoded as
+    Latin-1.
     """
     wanted = name.lower()
     values = [value for key, value in scope.get("headers", []) if key.lower() == wanted]
     if not values:
-        return "<missing>"
-    first: str = values[0].decode("latin-1")
-    if len(values) > 1:
-        return f"<duplicate:{len(values)}>{first}"
-    return first
+        return _Escaped("<missing>")
+    placeholder = f"<duplicate:{len(values)}>" if len(values) > 1 else ""
+    return _Escaped(log_value(values[0].decode("latin-1"), placeholder=placeholder, header=True))
 
 
 def log_refusal(check: str, scope: Scope, fields: list[tuple[str, str]]) -> None:
     """Write the one WARNING record a refusal produces (shared grammar for every check)."""
     parts = [f'refused {check}: {log_method(scope)} "{log_value(str(scope.get("path", "")))}"']
-    parts += [f'{name}="{log_value(value)}"' for name, value in fields]
+    parts += [
+        f'{name}="{value if isinstance(value, _Escaped) else log_value(value)}"'
+        for name, value in fields
+    ]
     _logger.warning(" ".join(parts))
 
 
@@ -181,6 +208,11 @@ def forwarding_header_names(scope: Scope) -> list[str]:
     return sorted(name.decode("latin-1") for name in present)
 
 
+def _forwarding_text(scope: Scope) -> str:
+    """The forwarding-header names as a refusal record writes them, or ``none``."""
+    return ",".join(forwarding_header_names(scope)) or "none"
+
+
 def remote_by_address(scope: Scope) -> bool:
     """True when the connection address is present and not a loopback address."""
     address = _connection_address(scope)
@@ -221,16 +253,85 @@ def is_guarded(scope: Scope) -> bool:
     )
 
 
+# --- the Host check ---------------------------------------------------------------
+
+
+def host_is_allowed(value: str, allowed: list[str]) -> bool:
+    """True when a ``Host`` header value names ``localhost``, a loopback IP or an allowed host.
+
+    The value is ``name``, ``name:port``, ``[v6]`` or ``[v6]:port``; a port is 1 to 5 digits
+    and is otherwise ignored, and a zone identifier (``%eth0``) is refused. Names compare case-insensitively and IPv6 literals by address.
+    Nothing is resolved through DNS. ``allowed`` holds lower-case ``allowed_hosts`` entries.
+    """
+    if value.startswith("["):
+        literal, bracket, rest = value[1:].partition("]")
+        if not bracket or "%" in literal:
+            return False
+        if rest and not (rest[0] == ":" and _PORT.fullmatch(rest[1:])):
+            return False
+        try:
+            address = ipaddress.IPv6Address(literal)
+        except ValueError:
+            return False
+        return is_loopback_host(literal) or address in _ipv6_entries(allowed)
+    name, colon, port = value.partition(":")
+    if colon and not _PORT.fullmatch(port):
+        return False
+    name = name.lower()
+    if name == "localhost" or (_is_ipv4(name) and is_loopback_host(name)):
+        return True
+    return name in allowed
+
+
+def _is_ipv4(name: str) -> bool:
+    """True for a dotted-quad IPv4 literal."""
+    try:
+        ipaddress.IPv4Address(name)
+    except ValueError:
+        return False
+    return True
+
+
+def _ipv6_entries(allowed: list[str]) -> set[ipaddress.IPv6Address]:
+    """The IPv6 addresses among ``allowed_hosts`` entries, written with or without brackets."""
+    addresses = set()
+    for entry in allowed:
+        try:
+            addresses.add(ipaddress.IPv6Address(entry.removeprefix("[").removesuffix("]")))
+        except ValueError:
+            continue
+    return addresses
+
+
+RELAY_ADVICE = (
+    "this request came through a relay: send a credential, turning authentication on first "
+    "if it is off; add the relay's host name to allowed_hosts only with authentication on"
+)
+
+
+def _local_advice(scope: Scope) -> str:
+    """The advice a ``host`` record gives for a local request, with the connection's port."""
+    address = _connection_address(scope)
+    port = "" if address is None or address[1] is None else f":{address[1]}"
+    return (
+        f"open http://localhost{port} or http://127.0.0.1{port}; "
+        "a name of your own for this machine can go in allowed_hosts"
+    )
+
+
 # --- the guard ----------------------------------------------------------------------
 
 
 class RemoteGateAtBuild:
-    """What ``serve()`` decided at build time: auth dependencies attached, opt-out set."""
+    """What ``serve()`` decided at build time: auth attached, opt-out set, allowed host names."""
 
-    def __init__(self, *, auth_attached: bool, opt_out: bool) -> None:
-        """Record the two build-time facts the remote gate depends on."""
+    def __init__(
+        self, *, auth_attached: bool, opt_out: bool, allowed_hosts: tuple[str, ...] = ()
+    ) -> None:
+        """Record the build-time facts the remote gate and the Host check depend on."""
         self.auth_attached = auth_attached
         self.opt_out = opt_out
+        self.allowed_hosts = allowed_hosts
 
 
 _CLOSED_GATE = RemoteGateAtBuild(auth_attached=False, opt_out=False)
@@ -239,21 +340,110 @@ _CLOSED_GATE = RemoteGateAtBuild(auth_attached=False, opt_out=False)
 class RequestGuard:
     """ASGI layer inside the app ``serve()`` returns; runs before routing."""
 
-    def __init__(self, app: ASGIApp, state: Any) -> None:
-        """Wrap ``app``; ``state`` is the application's ``state`` (settings and build facts)."""
+    def __init__(self, app: ASGIApp, owner: Any) -> None:
+        """Wrap ``app``, the middleware stack of ``owner`` (the application ``serve()`` returns).
+
+        ``owner.state`` holds the settings and the build facts; ``owner.router`` and
+        ``owner.dependency_overrides`` say which routes demand a credential.
+        """
         self._app = app
-        self._state = state
+        self._owner = owner
+        self._state = owner.state
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        """Refuse a guarded remote request the gate does not let through; else pass it on."""
-        if is_guarded(scope) and is_remote(scope) and not self._remote_allowed():
-            forwarding = ",".join(forwarding_header_names(scope)) or "none"
+        """Apply the remote gate, then the ``Host`` check; pass on what neither refuses.
+
+        A remote request the gate does not let through gets 403. A local request, and a
+        request remote only by a forwarding header that is not exempt, must name an allowed
+        host or gets 400.
+        """
+        if not is_guarded(scope):
+            await self._app(scope, receive, send)
+            return
+        if is_remote(scope):
+            if not self._remote_allowed():
+                log_refusal(
+                    "remote",
+                    scope,
+                    [("address", _address_text(scope)), ("forwarding", _forwarding_text(scope))],
+                )
+                await refuse(scope, receive, send, 403, REMOTE_DETAIL)
+                return
+            host_checked = not remote_by_address(scope) and not self._relayed_exempt(scope)
+            advice = RELAY_ADVICE
+        else:
+            host_checked = True
+            advice = _local_advice(scope)
+        if host_checked and not self._host_allowed(scope):
             log_refusal(
-                "remote", scope, [("address", _address_text(scope)), ("forwarding", forwarding)]
+                "host",
+                scope,
+                [
+                    ("host", header_log_value(scope, b"host")),
+                    ("forwarding", _forwarding_text(scope)),
+                    ("advice", advice),
+                ],
             )
-            await refuse(scope, receive, send, 403, REMOTE_DETAIL)
+            await refuse(scope, receive, send, 400, HOST_DETAIL)
             return
         await self._app(scope, receive, send)
+
+    def _built(self) -> RemoteGateAtBuild:
+        """The facts ``serve()`` recorded at build; a closed gate if it recorded none."""
+        built: RemoteGateAtBuild = getattr(self._state, "remote_gate_at_build", _CLOSED_GATE)
+        return built
+
+    def _relayed_exempt(self, scope: Scope) -> bool:
+        """Whether a request remote only by a forwarding header is exempt from the Host check.
+
+        It is when it presents the credential ``require_auth`` would accept now, or when the
+        route it reaches lists ``require_auth`` in its own dependencies. Never when the app
+        was built without the auth dependencies: no route demands a credential then, even if
+        ``auth_mode`` was switched on afterwards.
+        """
+        if not self._built().auth_attached:
+            return False
+        if _credential_accepted(self._state.settings, Headers(scope=scope)):
+            return True
+        return self._route_demands_credential(scope)
+
+    def _route_demands_credential(self, scope: Scope) -> bool:
+        """Whether the first route that fully matches lists ``require_auth`` as a dependency.
+
+        Only for HTTP requests: ``require_auth`` cannot serve a WebSocket route. False for an
+        unmatched path, a method mismatch, a mount and a route whose ``require_auth`` this
+        lookup cannot see (declared as a parameter, or, on current FastAPI, on an included
+        router), and whenever ``require_auth`` is overridden. The lookup runs on a copy of
+        the scope, because a route's matcher may write into the scope it is given and the
+        alias notice reads ``scope["route"]`` when the response starts.
+        """
+        if scope["type"] != "http" or require_auth in self._owner.dependency_overrides:
+            return False
+        probe = dict(scope)
+        for route in self._owner.router.routes:
+            match, _ = route.matches(probe)
+            if match is Match.FULL:
+                dependencies = getattr(route, "dependencies", None) or []
+                return any(getattr(dep, "dependency", None) is require_auth for dep in dependencies)
+        return False
+
+    def _host_allowed(self, scope: Scope) -> bool:
+        """Whether the request carries exactly one ``Host`` header naming an allowed host.
+
+        An ``allowed_hosts`` entry counts only if it was there when ``serve()`` built the app
+        and still is, so settings changed after build can only tighten the check.
+        """
+        values = [value for name, value in scope.get("headers", []) if name.lower() == b"host"]
+        if len(values) != 1:
+            return False
+        current = self._state.settings.allowed_hosts
+        still_listed = (
+            {entry.lower() for entry in current if isinstance(entry, str)}
+            if isinstance(current, (list, tuple))
+            else set()
+        )
+        allowed = [entry for entry in self._built().allowed_hosts if entry in still_listed]
+        return host_is_allowed(values[0].decode("latin-1"), allowed)
 
     def _remote_allowed(self) -> bool:
         """Whether the remote gate lets a remote request on to routing.
@@ -263,7 +453,7 @@ class RequestGuard:
         Settings changed after build can therefore only make the gate stricter.
         """
         settings = self._state.settings
-        built: RemoteGateAtBuild = getattr(self._state, "remote_gate_at_build", _CLOSED_GATE)
+        built = self._built()
         if built.auth_attached:
             return bool(settings.auth_mode != AuthMode.NONE)
         return built.opt_out and bool(settings.allow_unauthenticated_remote)

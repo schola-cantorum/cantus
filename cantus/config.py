@@ -14,9 +14,11 @@ pattern.
 
 from __future__ import annotations
 
+import ipaddress
+import re
 from enum import Enum
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 
 try:
     from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -43,6 +45,49 @@ class AuthMode(str, Enum):
     NONE = "none"
     BEARER = "bearer"
     API_KEY = "api-key"
+
+
+_HOST_NAME = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?")
+
+
+def _allowed_host_entry(entry: object) -> str:
+    """One ``allowed_hosts`` entry, lower-cased; raise ``ValueError`` if it is not a host.
+
+    An entry is a host name (ASCII letters, digits, ``.``, ``-``, ``_``, starting and ending
+    with a letter or digit), an IPv4 literal, or an IPv6 literal with or without brackets and
+    without a zone identifier. It carries no port.
+    """
+    if isinstance(entry, str) and "%" not in entry:
+        if entry.startswith("[") and entry.endswith("]"):
+            try:
+                ipaddress.IPv6Address(entry[1:-1])
+            except ValueError:
+                pass
+            else:
+                return entry.lower()
+        else:
+            try:
+                ipaddress.ip_address(entry)
+            except ValueError:
+                if _HOST_NAME.fullmatch(entry):
+                    return entry.lower()
+            else:
+                return entry.lower()
+    raise ValueError(
+        f"allowed_hosts entry {entry!r} is not a host name or an IP literal "
+        "(no port, wildcard, space, slash or zone identifier)"
+    )
+
+
+def checked_allowed_hosts(entries: object) -> list[str]:
+    """``allowed_hosts`` as a list of valid, lower-cased entries; raise ``ValueError`` otherwise.
+
+    ``Settings`` runs it at construction. ``serve()`` runs it again, because a value assigned
+    to the field afterwards is not validated by pydantic.
+    """
+    if not isinstance(entries, (list, tuple)):
+        raise ValueError(f"allowed_hosts must be a list of host names, not {entries!r}")
+    return [_allowed_host_entry(entry) for entry in entries]
 
 
 class Settings(BaseSettings):
@@ -81,6 +126,16 @@ class Settings(BaseSettings):
     # requests (other machines, tunnels, proxies) through with auth_mode none,
     # and lets serve() build an app for a non-loopback host without auth.
     allow_unauthenticated_remote: bool = False
+    # Epic 0002 (T-0038): names (host names or IP literals, no port) a request may give in its
+    # Host header besides localhost and loopback IP literals. Local requests meet the check,
+    # and so do requests that are remote only because of a forwarding header.
+    allowed_hosts: list[str] = []
+
+    @field_validator("allowed_hosts")
+    @classmethod
+    def _check_allowed_hosts(cls, entries: list[str]) -> list[str]:
+        """Reject entries that are not host names or IP literals; lower-case the rest."""
+        return checked_allowed_hosts(entries)
 
     # v0.4.5 cantus-channel-gateway-webhook: per-platform channel secrets.
     channel_line_secret: SecretStr | None = None
