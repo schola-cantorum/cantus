@@ -7,25 +7,24 @@ stack, marks every response of a request an alias route took, including the ones
 error middleware, and logs each alias template once per application. A response produced before
 routing (by a middleware the host added) is not marked. On any other application the route is
 registered without the headers and the log.
+
+:class:`CantusFastAPI` also puts the request guard (:mod:`cantus.serve._guard`) in front of the
+middleware stack, inside the alias notice, so a request the guard refuses never reaches routing
+and is never marked.
 """
 
 from __future__ import annotations
 
 import logging
 import threading
-from collections.abc import Awaitable, Callable, MutableMapping
+from collections.abc import Callable
 from typing import Any
 
 from fastapi import FastAPI
 from fastapi.params import Depends as DependsType
 
 from cantus._deprecation import GUIDE_URL
-
-Scope = MutableMapping[str, Any]
-Message = MutableMapping[str, Any]
-Receive = Callable[[], Awaitable[Message]]
-Send = Callable[[Message], Awaitable[None]]
-ASGIApp = Callable[[Scope, Receive, Send], Awaitable[None]]
+from cantus.serve._guard import ASGIApp, Message, Receive, RequestGuard, Scope, Send
 
 _logger = logging.getLogger("cantus.serve")
 
@@ -96,7 +95,7 @@ class AliasNotice:
 
 
 class CantusFastAPI(FastAPI):
-    """The application ``serve()`` returns: FastAPI whose outermost layer is the alias notice."""
+    """The application ``serve()`` returns: FastAPI wrapped in the alias notice and the request guard."""
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         """Build the application with an empty :class:`AliasState`."""
@@ -104,8 +103,13 @@ class CantusFastAPI(FastAPI):
         self.state.alias_state = AliasState()
 
     def build_middleware_stack(self) -> ASGIApp:
-        """Build the stack and wrap it in :class:`AliasNotice`."""
-        return AliasNotice(super().build_middleware_stack(), self.state.alias_state)
+        """Build the stack, put the request guard in front, and wrap both in :class:`AliasNotice`.
+
+        The guard sits outside Starlette's error and user middleware, so it runs first for
+        every request, including routes and middleware added after ``serve()`` returns.
+        """
+        guarded = RequestGuard(super().build_middleware_stack(), self.state)
+        return AliasNotice(guarded, self.state.alias_state)
 
 
 def add_alias_route(

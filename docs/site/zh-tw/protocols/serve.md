@@ -100,14 +100,14 @@ uvicorn.run(app, host=settings.host, port=settings.port)
 
 ## Authentication
 
-這個 auth gate 補上了第一版 serve 刻意延後的那一塊。它預設是 **opt-in** 的（`auth_mode = AuthMode.NONE`），所以在 auth gate 之前寫好的程式碼不用改任何東西就能繼續用。這一頁開頭的 quick start 在 loopback 上沿用這個預設，Google Chat cookbook 也是，因為它從 Pub/Sub 拉訊息、不開 tunnel；桌面版 quickstart 與 LINE、Telegram、Discord cookbook 則照下表的建議，一開始就用 bearer auth。要打開 auth gate，設兩個環境變數即可。
+這個 auth gate 補上了第一版 serve 刻意延後的那一塊。它預設是 **opt-in** 的（`auth_mode = AuthMode.NONE`），所以在 auth gate 之前寫好的程式碼，在 loopback 上不用改任何東西就能繼續用（沒開 auth 又綁非 loopback 的 `host` 現在會被拒絕，經過會做標記的中繼進來的請求也是，見[本機與遠端請求](#local-and-remote-requests)）。這一頁開頭的 quick start 在 loopback 上沿用這個預設，Google Chat cookbook 也是，因為它從 Pub/Sub 拉訊息、不開 tunnel；桌面版 quickstart 與 LINE、Telegram、Discord cookbook 則照下表的建議，一開始就用 bearer auth。要打開 auth gate，設兩個環境變數即可。
 
 ### Three auth modes
 
 | `CANTUS_SERVE_AUTH_MODE` | Header expected | Token 環境變數 | 適用情境 |
 | --- | --- | --- | --- |
 | `none`（預設） | （無） | — | 向後相容。就算只在 loopback 也不建議：你瀏覽器裡開著的網頁也能對 loopback 上的 server 送出請求 |
-| `bearer` | `Authorization: Bearer <token>` | `CANTUS_SERVE_BEARER_TOKEN` | 標準的 RFC 6750 Bearer。就算只在 loopback 也建議開啟。搭配 reverse proxy 或 tunnel 對外暴露時，務必使用這個模式或 `api-key`：`cantus serve` 不會替你檢查這件事 |
+| `bearer` | `Authorization: Bearer <token>` | `CANTUS_SERVE_BEARER_TOKEN` | 標準的 RFC 6750 Bearer。就算只在 loopback 也建議開啟。前面只要有任何中繼（tunnel、reverse proxy、container 或 Colab port proxy），都務必使用這個模式或 `api-key`。會標記轉送請求的中繼（Cloudflare Tunnel 會）沒開 auth 時會拿到 `403`，但不做標記的中繼（nginx 預設的 `proxy_pass`）看起來就跟本機請求一樣 |
 | `api-key` | `X-API-Key: <token>` | `CANTUS_SERVE_API_KEY` | 內部系統 / 監控腳本 / 不想用 Authorization header 的場合 |
 
 ### Quick start — 啟用 bearer
@@ -172,7 +172,18 @@ export CANTUS_SERVE_DASHBOARD_REQUIRES_AUTH=false
 
 如果你設了 `CANTUS_SERVE_AUTH_MODE=bearer` 卻忘了設 `CANTUS_SERVE_BEARER_TOKEN`（或是設了 api-key 模式卻忘了 `CANTUS_SERVE_API_KEY`），`serve()` 會在建構 app 的時候就丟出 `ValueError`。訊息裡會帶著字面的 `BEARER_TOKEN` / `API_KEY`，這樣你就不會誤以為 auth 已經開了、實際上每個請求卻照樣放行。
 
-> ⚠️ **生產環境警示**：`auth_mode` 預設成 `NONE` 是為了讓升級路徑向後相容，**並不是**因為這在生產環境是個合理的預設。一旦你把 cantus serve 暴露到 loopback 之外（綁 `0.0.0.0`、接上 tunnel、部署到 cloud VM），就**必須**把 `auth_mode` 改成 `bearer` 或 `api-key`，並設一個高熵的 token（至少 32 bytes 的隨機字串）。未來的 tunnel helper 預期會擔任第二道防線：如果它在 `auth_mode=NONE` 的狀態下要開 tunnel，會大聲警告，甚至直接拒絕執行。loopback 也擋不住你自己的瀏覽器：你開著的網頁一樣能對 `127.0.0.1` 送出請求，所以就算 server 只綁 loopback，也請把 bearer auth 打開。
+> ⚠️ **生產環境警示**：`auth_mode` 預設成 `NONE` 是為了讓升級路徑向後相容，**並不是**因為這在生產環境是個合理的預設。一旦你把 cantus serve 暴露到 loopback 之外（綁 `0.0.0.0`、接上 tunnel、部署到 cloud VM），就**必須**把 `auth_mode` 改成 `bearer` 或 `api-key`，並設一個高熵的 token（至少 32 bytes 的隨機字串）。`cantus serve` 本身就是第二道防線：`auth_mode=NONE` 時它拒絕在非 loopback 的 host 上啟動，並且對來自其他電腦、或經過會做標記的中繼的請求回 `403`；詳見[本機與遠端請求](#local-and-remote-requests)。loopback 也擋不住你自己的瀏覽器：你開著的網頁一樣能對 `127.0.0.1` 送出請求，所以就算 server 只綁 loopback，也請把 bearer auth 打開。
+
+### 本機與遠端請求 {#local-and-remote-requests}
+
+伺服器在 routing 之前，會先把每個請求分成**本機**或**遠端**。請求如果是從非 loopback 的位址進來（例如其他電腦連到綁 `0.0.0.0` 的伺服器），或帶有中繼會加的標頭（`Forwarded`、`X-Forwarded-For`、`X-Real-IP`、`CF-Connecting-IP`、`Via`、`X-Forwarded-Host`、`X-Forwarded-Proto` 其中之一），就算遠端；其餘都算本機。`auth_mode=none` 時，遠端請求會拿到 `403 {"detail":"Remote access requires authentication"}`，任何 tool 都不會執行；開了 `bearer` 或 `api-key` 時，跟以前一樣，路由需要憑證就要帶。個別路由的旗標照樣有效：`dashboard_requires_auth=false` 時，`/tools`、`/health`、`/events` 不帶憑證也會回應遠端請求。
+
+- **中繼。** 伺服器前面只要有任何中繼，就要開 auth。Cloudflare Tunnel 會加 `CF-Connecting-IP` 和 `X-Forwarded-For`（2026-12 實測過），所以經過它的請求算遠端。經過其他中繼（包含 Colab 和 Codespaces 的 port proxy）的請求會不會被拒絕，還沒有對著 cantus 伺服器驗證過：不要指望它們會被擋下。nginx 預設的 `proxy_pass` 一個都不加，`ssh -R`、`socat`、`kubectl port-forward` 也一樣，它們轉來的請求看起來就是本機請求：請開 auth，不要指望伺服器替你擋。跑在 Unix socket 上的伺服器也是：它的請求算不算遠端，要看 ASGI server 回報什麼，所以請開 auth。
+- **拒絕啟動。** `host` 不是 loopback 位址、而 `auth_mode` 是 `none` 時，`serve()`（以及 `cantus serve`）會丟出 `ValueError`，訊息會先請你開 auth，再說明 opt-out。
+- **Opt-out。** 如果你是刻意要在信任的網路（例如教室網路）上跑一個開放的伺服器，可以設定 `allow_unauthenticated_remote`：`cantus serve --allow-unauthenticated-remote`，或 `CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE=true`。這時伺服器可以綁任何 host，遠端請求也不需要 auth 就能通過。`serve()` 會發出一個 `UserWarning`，並在 `cantus.serve` logger 寫一筆 `WARNING`；`cantus serve` 則改成把同樣的文字在 stderr 印一次（走 CLI 時不會寫進 log）：其他電腦，以及透過 DNS rebinding 的網頁，都能執行每一個 tool。`serve()` 建立 app 時如果有開 auth，opt-out 就不起作用。這個旗標只能把 opt-out 打開；如果 shell 繼承了這個變數、你想關掉它，請執行 `unset CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE`。`serve()` 回傳之後才在 `app.state.settings` 關掉 auth 或設定 opt-out，都不會讓遠端請求通過。
+- **`/channels/` 底下的路徑**不做這些檢查，WebSocket 也一樣：每個 channel 自己驗證平台的簽章或 secret。不要把你自己的路由放在 `/channels/` 底下。你自己寫的 channel 如果掛在別的路徑（例如 `/hooks/x`），就跟其他路由一樣要受檢查。
+- **你自己加的路由。** 有開 auth 時，擋住遠端請求的只有各路由自己的 auth dependency。`serve()` 回傳之後才加的路由，或掛在 `/channels/` 之外的 channel，都沒有這個 dependency：請自己加上 `Depends(require_auth)`（從 `cantus.serve` 匯入），或自行驗證請求。
+- **Log。** 每次拒絕都會在 `cantus.serve` logger 寫一筆 `WARNING`，例如 `refused remote: POST "/tools/add" address="192.168.1.5:8765" forwarding="none"`。被拒絕的 WebSocket 握手也會拿到同樣的 `403`；ASGI server 如果不支援 WebSocket denial response 擴充，則改用 1008 關閉連線。
 
 ### 文件路由仍然公開 {#documentation-routes}
 
@@ -296,7 +307,7 @@ serve(registry)
 - `introspection`（預設 `True`）：要不要掛載整組 endpoint。設成 `Settings(introspection=False)` 後它們全部回 `404`，而 dashboard 跟 tool invoke endpoint 不受影響。
 - `introspection_requires_auth`（預設 `True`）：當 `auth_mode != NONE` 時，整組 `/introspection/*`（**包含** `/introspection/workflows/{run_id}`）是否用 `require_auth` 包起來。設成 `False` 可以開放匿名讀取，行為跟 `dashboard_requires_auth` 一致。
 
-> ⚠️ **`auth_mode=none` 的 config cliff**：當 `auth_mode` 是 `none`（預設）時，根本沒有認證可套，所以 `introspection_requires_auth`（以及 `dashboard_requires_auth`）**會被忽略**，`/introspection` 對任何連得到 server 的人都是可讀的。在這個情況下（`auth_mode=none` 且 `introspection` 有啟用），`serve()` 會在建構 app 時 emit 一則 `UserWarning`，明說 `/introspection` 目前不用認證就能存取（這則訊息**不含**任何 token）。一旦你把 server 暴露到 loopback 之外（綁 `0.0.0.0`、接上 tunnel），就把 `auth_mode` 改成 `bearer` 或 `api-key`，introspection 會跟其他東西一起被保護起來。只綁 loopback 也一樣：你瀏覽器裡開著的網頁，也連得到 `127.0.0.1` 上的 server。
+> ⚠️ **`auth_mode=none` 的 config cliff**：當 `auth_mode` 是 `none`（預設）時，根本沒有認證可套，所以 `introspection_requires_auth`（以及 `dashboard_requires_auth`）**會被忽略**，`/introspection` 對每一個本機請求都是可讀的（設了 opt-out 的話，遠端請求也讀得到；否則遠端請求會拿到 `403`）。在這個情況下（`auth_mode=none` 且 `introspection` 有啟用），`serve()` 會在建構 app 時 emit 一則 `UserWarning`，明說 `/introspection` 目前不用認證就能存取（這則訊息**不含**任何 token）。一旦你把 server 暴露到 loopback 之外（綁 `0.0.0.0`、接上 tunnel），就把 `auth_mode` 改成 `bearer` 或 `api-key`，introspection 會跟其他東西一起被保護起來。只綁 loopback 也一樣：你瀏覽器裡開著的網頁，也連得到 `127.0.0.1` 上的 server。
 
 ### workflow-trace summary 的去敏感契約
 

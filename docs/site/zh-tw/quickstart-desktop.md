@@ -121,7 +121,7 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 `cloudflared` 會印出一個隨機指派的 `https://<slug>.trycloudflare.com` URL。按 `Ctrl-C` 就能把 tunnel 收掉——那個 URL 會立刻失效、解析不到。
 
-**安全提醒：** quick tunnel 本身沒有任何驗證，任何人只要拿到 URL，就能連到你的 FastAPI app，所以伺服器要照上面那樣維持 `--auth-mode bearer`，而且每次 session 之間都把 token 換掉。即使如此，`/docs`、`/openapi.json` 和 `/redoc` 不帶 token 也能從 tunnel 打得到。`/channels/*` 的 webhook 路由同樣不受 bearer auth 管，各自改用平台自己的簽章或 secret 檢查。唯讀的 `/introspection` 端點預設就開著，從 tunnel 一樣打得到——`--auth-mode bearer` 會跟 `/tools` 路由一起把它們保護起來（若是 `auth_mode=none`，伺服器啟動時會印出一行警告，提醒你 `/introspection` 正開著沒擋）。quick-tunnel 模式不會把任何 token 寫到硬碟上；之後如果你升級成 named tunnel，產生出來的 `cert.pem` 千萬不要 commit 進版控（它是你整個 tunnel namespace 的長期憑證）。
+**安全提醒：** quick tunnel 本身沒有任何驗證，任何人只要拿到 URL，就能連到你的 FastAPI app，所以伺服器要照上面那樣維持 `--auth-mode bearer`，而且每次 session 之間都把 token 換掉。即使如此，`/docs`、`/openapi.json` 和 `/redoc` 不帶 token 也能從 tunnel 打得到。`/channels/*` 的 webhook 路由同樣不受 bearer auth 管，各自改用平台自己的簽章或 secret 檢查。唯讀的 `/introspection` 端點預設就開著。經過 tunnel 時，`--auth-mode bearer` 會跟 `/tools` 路由一起把它們保護起來；若是 `auth_mode=none`，伺服器對所有經過 tunnel 的請求都回 `403`，只有 `/channels/*` 例外（見[本機與遠端請求](./protocols/serve.md#local-and-remote-requests)）。quick-tunnel 模式不會把任何 token 寫到硬碟上；之後如果你升級成 named tunnel，產生出來的 `cert.pem` 千萬不要 commit 進版控（它是你整個 tunnel namespace 的長期憑證）。
 
 ## 用 `cantus tui` 觀測
 

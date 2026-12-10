@@ -87,7 +87,7 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 Your public interactions entry point is `https://<slug>.trycloudflare.com/channels/discord/interactions`.
 
-**Security note.** The tunnel publishes the whole port, not only the webhook route. Keep `--auth-mode bearer` on the server: without it, anyone who learns the URL can call every tool through `POST /tools/<name>`. Even with it, `/docs`, `/openapi.json` and `/redoc` stay public and list every tool; [`cantus.serve` core](../protocols/serve.md#documentation-routes) shows how to switch them off.
+**Security note.** The tunnel publishes the whole port, not only the webhook route. Keep `--auth-mode bearer` on the server: bearer auth is what protects your tools. With `auth_mode=none` and no opt-out, the server does answer requests that arrive through Cloudflare Tunnel with `403` ([local and remote requests](../protocols/serve.md#local-and-remote-requests)), but that is a safety net, not a reason to leave auth off. `/channels/` stays reachable either way, guarded by the platform's own signature. Even with it, `/docs`, `/openapi.json` and `/redoc` stay public and list every tool; [`cantus.serve` core](../protocols/serve.md#documentation-routes) shows how to switch them off.
 
 ## 6. Set the Interactions Endpoint URL in the Developer Portal
 

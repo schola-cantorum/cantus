@@ -77,6 +77,10 @@ class Settings(BaseSettings):
     api_key: SecretStr | None = None
     bearer_token: SecretStr | None = None
     dashboard_requires_auth: bool = True
+    # Epic 0002 (T-0037): the operator's explicit opt-out that lets remote
+    # requests (other machines, tunnels, proxies) through with auth_mode none,
+    # and lets serve() build an app for a non-loopback host without auth.
+    allow_unauthenticated_remote: bool = False
 
     # v0.4.5 cantus-channel-gateway-webhook: per-platform channel secrets.
     channel_line_secret: SecretStr | None = None
