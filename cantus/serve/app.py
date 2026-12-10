@@ -61,6 +61,8 @@ RESERVED_TOP_LEVEL_NAMES: frozenset[str] = (
     RESERVED_DASHBOARD_NAMES | RESERVED_CHANNEL_NAMES | RESERVED_INTROSPECTION_NAMES
 )
 
+_logger = logging.getLogger("cantus.serve")
+
 _TYPE_ERROR = "cantus.serve expects a Registry instance"
 _RESERVED_DASHBOARD_VALUE_ERROR = (
     "Tool name {name!r} collides with a reserved dashboard path "
@@ -75,9 +77,8 @@ _RESERVED_INTROSPECTION_VALUE_ERROR = (
     "(reserved introspection path)"
 )
 
-
 _NON_LOOPBACK_WITHOUT_AUTH = (
-    "cantus.serve: host {host!r} is not a loopback address and auth_mode is none, so other "
+    "host {host!r} is not a loopback address and auth_mode is none, so other "
     "machines could run every Tool without authentication. Turn authentication on: "
     "--auth-mode bearer with CANTUS_SERVE_BEARER_TOKEN, or --auth-mode api-key with "
     "CANTUS_SERVE_API_KEY. To run an open server on purpose, set the opt-out: the setting "
@@ -85,8 +86,7 @@ _NON_LOOPBACK_WITHOUT_AUTH = (
     "or the flag --allow-unauthenticated-remote."
 )
 
-
-_OPT_OUT_WARNING = (
+OPT_OUT_WARNING = (
     "cantus.serve: allow_unauthenticated_remote is set and auth_mode is none: other machines, "
     "and web pages through DNS rebinding, can run every Tool without authentication. Turn "
     "authentication on (--auth-mode bearer or api-key) unless this server runs on a network "
@@ -118,6 +118,10 @@ def serve(
             with a reserved dashboard path (the names of the dashboard routes,
             including the v0.6 alias list route). The message contains the literal
             substring ``"reserved dashboard path"``.
+        ValueError: if ``settings.host`` is not a loopback address (``localhost`` or a
+            loopback IP literal), ``auth_mode`` is ``none`` and
+            ``allow_unauthenticated_remote`` is false. The message says to turn
+            authentication on and names the opt-out.
     """
     if not isinstance(registry, Registry):
         raise TypeError(_TYPE_ERROR)
@@ -127,19 +131,13 @@ def serve(
     validate_auth_config(effective_settings)
     # Epic 0002: an early, readable refusal for a non-loopback bind without auth. The
     # per-request remote gate is the protection that does not depend on Settings.host.
-    if (
-        effective_settings.auth_mode == AuthMode.NONE
-        and not effective_settings.allow_unauthenticated_remote
-        and not is_loopback_host(effective_settings.host)
-    ):
-        raise ValueError(_NON_LOOPBACK_WITHOUT_AUTH.format(host=effective_settings.host))
-    if (
-        effective_settings.auth_mode == AuthMode.NONE
-        and effective_settings.allow_unauthenticated_remote
-    ):
-        # Also logged, so the warning survives warnings.filterwarnings("ignore").
-        warnings.warn(_OPT_OUT_WARNING, UserWarning, stacklevel=2)
-        logging.getLogger("cantus.serve").warning(_OPT_OUT_WARNING)
+    if effective_settings.auth_mode == AuthMode.NONE:
+        if effective_settings.allow_unauthenticated_remote:
+            # Also logged, so the warning survives warnings.filterwarnings("ignore").
+            warnings.warn(OPT_OUT_WARNING, UserWarning, stacklevel=2)
+            _logger.warning(OPT_OUT_WARNING)
+        elif not is_loopback_host(effective_settings.host):
+            raise ValueError(_NON_LOOPBACK_WITHOUT_AUTH.format(host=effective_settings.host))
 
     import cantus
 
@@ -190,7 +188,7 @@ def serve(
     # because the routes' auth dependencies are attached once, at build time.
     app.state.remote_gate_at_build = RemoteGateAtBuild(
         auth_attached=apply_auth,
-        opt_out=bool(effective_settings.allow_unauthenticated_remote),
+        opt_out=effective_settings.allow_unauthenticated_remote,
     )
     tool_dependencies: list[DependsType] = (
         [Depends(require_auth)] if apply_auth else []
@@ -233,10 +231,10 @@ def serve(
         # Config-cliff guard: when auth_mode is NONE, introspection_requires_auth
         # has no effect (there is no auth to apply), so the read-only
         # /introspection surface is reachable by anyone who can reach the
-        # server. Surface that at build time — loudly but without blocking. An
-        # open server answers only local requests unless the operator opts out
-        # (allow_unauthenticated_remote); the request guard refuses remote ones.
-        # The message names the surface but never any token value.
+        # server: local requests, and remote ones too once the operator opts out
+        # (allow_unauthenticated_remote); otherwise the request guard refuses
+        # remote requests. Surface that at build time — loudly but without
+        # blocking. The message names the surface but never any token value.
         if not apply_auth:
             warnings.warn(
                 "cantus.serve: the /introspection endpoints are enabled and "

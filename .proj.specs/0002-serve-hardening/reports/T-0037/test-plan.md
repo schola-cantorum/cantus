@@ -161,3 +161,38 @@ grammar (D2); the WebSocket refusal shape (D3); the `/channels/` exemption, WebS
 custom `WebhookChannel`s outside `/channels/` now guarded (K2-F9); auth changes after build can only
 tighten the gate; CLI settings errors reported as `cantus serve: error:`. Noted for T-0038: the
 remote-by-header `Host` rule (H2).
+
+## Notes added after approval (the rows above are unchanged)
+
+Stage 6 and 7, 2026-12-10; the user approved these the same day.
+
+- **D2 additions** (findings P-2, P-9, C-6). A header value in a record is `<missing>` when the header
+  is absent and `<duplicate:N>` followed by the first value when it appears N times. Escaping also
+  covers Unicode line and paragraph separators and format characters (categories Zl, Zp, Cf: U+2028,
+  U+2029, bidi controls, U+FEFF, zero-width characters), written `\uXXXX` (`\UXXXXXXXX` above the
+  BMP). The 200-character cut never splits an escape: whole escaped units are kept while they fit in
+  199 characters, then `…`.
+- **D3, auth state** (P-1, P-7). Stricter than the approved sentence: with the auth dependencies
+  attached at build, a remote request passes only while `auth_mode` is still on, and the opt-out is
+  not consulted; without them, it passes only when the opt-out was set at build and is still set.
+- **D3, connection address** (P-25). A `scope["server"]` that is present but not a `(host, port)` pair
+  is remote and is written `address="invalid"`.
+- **D3, `remote_by_header`** exists beside `remote_by_address` for T-0038 (P-4). Which routes demand
+  no credential is not recorded by this ticket; T-0038 decides where that comes from.
+- **D4, CLI** (P-14, C-8). `cantus serve` prints the opt-out text itself, once, as
+  `cantus serve: WARNING: …`, and silences `serve()`'s warning and log record while it builds the app,
+  so the text reaches stderr whatever a registry module did to logging.
+- **Mutations.** TR-06 and TR-08 name "gate answers 403 / demands a credential for every remote
+  request"; M3 in `mutations.log` is that mutation (the auth branch of the gate removed), run once for
+  TR-05, TR-06, TR-08 and the authenticated WebSocket row. Mutations M16–M18 cover behaviour added by
+  the stage-6 fixes. `mutations.log` in this folder holds every mutation's diff, the selected tests,
+  the control and the failing test ids, run on the final tree.
+- **Rows moved.** The refused-alias cases (`/skills`, `/introspection/skills`, `POST /skills/add`) are
+  in `tests/legacy/test_remote_guard_aliases.py`: epic 0001's rename sweep allows those literals only
+  under `tests/legacy/`. Cases added beyond the rows: a non-string, an empty and a one-element
+  `scope["server"]`; `header_log_value` is tested directly, because no check of this ticket logs a
+  header value.
+- **Docs P row.** The page does not state the remote-by-header `Host` rule (H2), nor that remote
+  requests skip `Origin`: neither check exists until T-0038 and T-0039, which document them. K2-F4/R2-F4's reading "a browser cannot use a forwarding
+  header to bypass" is not adopted: a DNS-rebinding page can add one (H2).
+

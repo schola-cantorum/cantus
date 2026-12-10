@@ -17,6 +17,8 @@ from __future__ import annotations
 
 import argparse
 import importlib
+import logging
+import re
 import sys
 import warnings
 from types import ModuleType
@@ -111,8 +113,8 @@ def _build_parser() -> argparse.ArgumentParser:
         default=None,
         help=(
             "Let requests from other machines, tunnels and proxies run Tools without "
-            "authentication when auth-mode is none (sets "
-            "CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE). Prefer --auth-mode."
+            "authentication when auth-mode is none (same as "
+            "CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE=true). Prefer --auth-mode."
         ),
     )
     serve_parser.add_argument(
@@ -280,6 +282,19 @@ def _apply_override(
         setattr(settings, settings_attr, value)
 
 
+class _DropMessage(logging.Filter):
+    """Logging filter that drops the records whose message is exactly ``text``."""
+
+    def __init__(self, text: str) -> None:
+        """Remember the message to drop."""
+        super().__init__()
+        self._text = text
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        """Keep every record except the one carrying the remembered message."""
+        return record.getMessage() != self._text
+
+
 def _cmd_serve(args: argparse.Namespace) -> int:
     try:
         import uvicorn
@@ -324,14 +339,26 @@ def _cmd_serve(args: argparse.Namespace) -> int:
 
     from cantus.serve import serve as _build_app
 
+    from cantus.serve.app import OPT_OUT_WARNING
+
+    # serve() warns and logs the opt-out. Both are silenced here and the CLI prints the text
+    # itself below, once, so it reaches stderr whatever the registry module did to logging.
+    serve_logger = logging.getLogger("cantus.serve")
+    drop_opt_out = _DropMessage(OPT_OUT_WARNING)
+    serve_logger.addFilter(drop_opt_out)
     try:
         with warnings.catch_warnings():
-            # serve() both warns and logs the opt-out; the log record is the one printed here.
-            warnings.filterwarnings("ignore", message=".*allow_unauthenticated_remote is set")
+            warnings.filterwarnings("ignore", message=re.escape(OPT_OUT_WARNING))
             app = _build_app(registry, channels=channels, settings=settings)
     except ValueError as exc:
         print(f"cantus serve: error: {exc}", file=sys.stderr)
         return 1
+    finally:
+        serve_logger.removeFilter(drop_opt_out)
+
+    if settings.auth_mode == AuthMode.NONE and settings.allow_unauthenticated_remote:
+        text = OPT_OUT_WARNING.removeprefix("cantus.serve: ")
+        sys.stderr.write(f"cantus serve: WARNING: {text}\n")
 
     if settings.auth_mode == AuthMode.NONE and settings.dashboard is True:
         sys.stderr.write(

@@ -46,7 +46,7 @@ def test_an_exposed_host_without_auth_exits_1_and_never_starts(how, monkeypatch,
     assert uvicorn_calls == []
     assert err.startswith("cantus serve: error: ")
     assert "--allow-unauthenticated-remote" in err
-    assert "Uvicorn running" not in err
+    assert "error: cantus.serve:" not in err
 
 
 @pytest.mark.parametrize(
@@ -58,14 +58,19 @@ def test_an_exposed_host_without_auth_exits_1_and_never_starts(how, monkeypatch,
     ],
     ids=["flag", "env", "exposed-host-with-flag"],
 )
+@pytest.mark.parametrize("quiet_logging", [False, True], ids=["default-logging", "logging-turned-down"])
 def test_the_opt_out_starts_the_server_and_prints_its_warning_once(
-    argv_tail, env, expected_host, monkeypatch, capsys, uvicorn_calls
+    argv_tail, env, expected_host, quiet_logging, monkeypatch, capsys, uvicorn_calls, recwarn, request
 ):
     for name, value in env.items():
         monkeypatch.setenv(name, value)
     # No logging handlers, as in a fresh `cantus serve` process before uvicorn configures
     # them (pytest attaches its own handlers only for the test call, so clear them here).
     monkeypatch.setattr(logging.root, "handlers", [])
+    if quiet_logging:
+        # A registry module may have turned logging down; the warning must still show.
+        logging.disable(logging.CRITICAL)
+        request.addfinalizer(lambda: logging.disable(logging.NOTSET))
 
     rc = main(["serve", *REGISTRY, *argv_tail])
 
@@ -73,13 +78,16 @@ def test_the_opt_out_starts_the_server_and_prints_its_warning_once(
     assert rc == 0
     assert [call["host"] for call in uvicorn_calls] == [expected_host]
     assert err.count(OPT_OUT) == 1
+    assert "cantus serve: WARNING: allow_unauthenticated_remote is set" in err
     assert "auth-mode=none AND dashboard=on" in err
+    # The existing introspection warning still goes through `warnings`; the opt-out does not.
+    messages = [str(w.message) for w in recwarn]
+    assert any("/introspection endpoints are enabled" in m for m in messages)
+    assert not any(OPT_OUT in m for m in messages)
 
 
 def test_help_lists_the_opt_out_flag():
-    result = subprocess.run(
-        [sys.executable, "-m", "cantus", "serve", "--help"], capture_output=True, text=True, check=True
-    )
+    result = subprocess.run(["cantus", "serve", "--help"], capture_output=True, text=True, check=True)
 
     assert "--allow-unauthenticated-remote" in result.stdout
 

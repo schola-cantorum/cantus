@@ -72,57 +72,92 @@ service is down, staying open). The relay probe's real runs.
 
 ## 給使用者（zh-TW）
 
-這張票做出守門員的骨架：每個請求依連線位址和轉送標頭分成本機或遠端，遠端在沒開 auth 時回 403；`serve()` 和 `cantus serve` 在非 loopback 又沒 auth 時拒絕啟動，opt-out 時發出警告。動工第一步先實測 cloudflared、Colab、Codespaces、nginx 實際送什麼標頭，再決定轉送標頭清單。拒絕的 log 格式和 WebSocket 拒絕方式在這裡定死，後兩張守門員票沿用。文件裡「中繼前面一律要開 auth」也在這張改。stage 8 跑真的 LAN 連線和 cloudflared tunnel。
+這張票做出守門員的骨架：每個請求依連線位址和轉送標頭分成本機或遠端，遠端在沒開 auth 時回 403；`serve()` 和 `cantus serve` 在非 loopback 又沒 auth 時拒絕啟動，opt-out 時發出警告。動工第一步實測了 cloudflared、nginx、Colab 實際送什麼標頭（Codespaces 依你的決定跳過），再決定轉送標頭清單共 7 個，其中 `Via` 是 Colab 唯一的標記。拒絕的 log 格式和 WebSocket 拒絕方式在這裡定死，後兩張守門員票沿用。文件裡「中繼前面一律要開 auth」也在這張改。
+
+做完的樣子，依你 2026-12-09、12-10 的決定：
+- WebSocket 被拒絕時回跟 HTTP 一樣的 403 和 JSON；server 不支援時才用 1008 關閉（H8）。
+- 連線位址缺少算本機；Unix socket 和 `testserver` 這類名稱算遠端（H6）。
+- 只因轉送標頭而算遠端的請求，在不需要憑證的路由上仍要做 Host 檢查（H2）；這條由 T-0038 實作。
+- build 之後才改設定，不會讓遠端請求通過；有開 auth 時 opt-out 不起作用。
+- `cantus serve` 會自己把 opt-out 警告印在 stderr 一次。
+
+stage 8 跑真的 CLI、用本機 LAN IP 打 `0.0.0.0` 的 server（第二台機器選配）、cloudflared tunnel、真實 WebSocket，以及由你跑的 Colab。
 
 ## Comments
 
 - Stage 5 entry (2026-12-09): T-0031 is `done` on `main` (K2-F1). Relay probe:
   `.proj.specs/0002-serve-hardening/reports/relay-probe/results.md` (cloudflared, nginx and Colab
-  measured; Codespaces skipped by the user). Test plan and contract decisions D1–D4:
+  measured; Codespaces skipped by the user, so this part of the "relay probe first" criterion is
+  partly met and no page claims Codespaces is remote). Test plan and contract decisions D1–D4:
   `.proj.specs/0002-serve-hardening/reports/T-0037/test-plan.md`, approved 2026-12-09 after the
-  challenger gate.
+  challenger gate; its notes record what stage 6 and 7 added on 2026-12-10.
+
+- Stage 6 and 7 (2026-12-10): findings and dispositions in
+  `.proj.specs/0002-serve-hardening/reports/T-0037/stage6.md`; security report in
+  `.proj.specs/0002-serve-hardening/review/security-T-0037.md` (no finding at the report threshold).
 
 - Readings stated (they change how the frozen spec is read; judged at stages 6 and 8):
-  - AC-01 / spec "reads `Settings` once at build time": a remote request passes only when auth was
-    attached at build and `auth_mode` is still on, or the opt-out was set at build and still is
-    (K2-F15, R2-F17; settings changed after build can only tighten the gate).
-  - §1 "Unix socket … local": a missing or `None` connection address is local; uvicorn reports a Unix
-    socket as `(path, None)`, which is present and not loopback, so it is remote (user decision H6).
+  - AC-01 / spec "reads `Settings` once at build time": with the auth dependencies attached at
+    build, a remote request passes only while `auth_mode` is still on; without them, only when the
+    opt-out was set at build and still is (K2-F15, R2-F17). For remote requests, settings changed
+    after build can only tighten the gate. (`require_auth` still reads `auth_mode` per request, so
+    turning auth off after build opens local requests, as before this ticket.)
+  - §1 "Unix socket … local": a missing or `None` connection address is local; uvicorn 0.55 reports
+    a Unix socket as `(path, None)`, which is present and not loopback, so it is remote (user decision
+    H6). Other servers or versions may report none; the docs say to turn auth on for a Unix socket.
   - AC-03 / §2.3 "closes with 1008": a refused WebSocket handshake gets the HTTP refusal through the
     `websocket.http.response` extension when the server offers it, else close 1008 (user decision H8).
   - AC-01 "skips the `Host` and `Origin` checks": a request remote only by a forwarding header keeps
-    the `Host` check on routes that demand no credential (user decision H2); T-0038 implements it.
+    the `Host` check on routes that demand no credential (user decision H2); T-0038 implements and
+    documents it, and decides where "this route demands no credential" comes from.
+  - K2-F4/R2-F4: the reading "a browser cannot use a forwarding header to bypass" is not adopted; a
+    DNS-rebinding page is same-origin and can add one, which is what H2 answers.
   - Spec "wraps the app": the guard sits inside `CantusFastAPI`'s middleware stack (K2-F8). The startup
     refusal lives in `serve()` (K2-F12). "A remote request needs authentication" means where its route
     requires it (K2-F14). The CLI reports settings errors through its own handling (K2-F16).
   - R2-F7's flooding half: refusals are not rate-limited; one record per refusal is accepted.
+  - ticket-rules §3 assigns the `Host not allowed` log advice (C2-1, R2-F1) to this ticket; it moves to
+    T-0038 with the `host` record, because `Host: 0.0.0.0` (R2-F16) is decided there.
 
 - Contract surface added (for T-0042's CHANGELOG and migration guide):
-  `Settings.allow_unauthenticated_remote` and `CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE`;
-  `cantus serve --allow-unauthenticated-remote`; `serve()` raises `ValueError` for a non-loopback
-  `host` with auth `none` and no opt-out (breaking for `Settings(host="0.0.0.0")` callers); the opt-out
-  `UserWarning` and its `cantus.serve` log record; local/remote classification (connection address;
-  `localhost` and loopback literals local; no address local; Unix sockets and other names remote) and
-  the forwarding-header list (`Forwarded`, `X-Forwarded-For`, `X-Real-IP`, `CF-Connecting-IP`, `Via`,
-  `X-Forwarded-Host`, `X-Forwarded-Proto`); remote requests with auth `none` get 403
-  `Remote access requires authentication` (breaking for in-process test clients on a non-loopback base
-  URL, for tunnels and for LAN clients); the refusal log grammar
-  (`refused <check>: <method> "<path>" <field>="<value>" …`); WebSocket refusal shape; `/channels/`
-  exemption, WebSockets included; custom `WebhookChannel`s outside `/channels/` are now guarded
-  (K2-F9); settings changed after build only tighten the gate; `cantus serve` reports invalid settings
-  as `cantus serve: error:` with exit 1. For T-0038: the remote-by-header `Host` rule (H2), and the
-  `host` record's fields and advice text.
+  - `Settings.allow_unauthenticated_remote` and `CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE`;
+    `cantus serve --allow-unauthenticated-remote` (also in `--help`).
+  - `serve()` raises `ValueError` for a non-loopback `host` (an empty string included) with auth `none`
+    and no opt-out: breaking for `Settings(host="0.0.0.0")` callers. The opt-out `UserWarning` and its
+    `cantus.serve` log record, also on a loopback host; no effect with auth on.
+  - Local/remote classification: connection address; `localhost` and loopback literals local; no
+    address local; Unix sockets, other names and malformed addresses remote. The forwarding-header
+    list: `Forwarded`, `X-Forwarded-For`, `X-Real-IP`, `CF-Connecting-IP`, `Via`, `X-Forwarded-Host`,
+    `X-Forwarded-Proto`.
+  - Remote requests with auth `none` get 403 `Remote access requires authentication`: breaking for
+    in-process test clients on a non-loopback base URL, for tunnels and for LAN clients. A refused
+    request to a legacy alias route carries no `Deprecation`/`Link` header and logs no alias notice
+    (exception to epic 0001's AC-27, K2-F5).
+  - The guard runs before Starlette's error and user middleware: middleware a host adds never sees a
+    refused request, and routes added after `serve()` returns are guarded.
+  - The refusal log grammar (`refused <check>: <method> "<path>" <field>="<value>" …`, escaping, the
+    200-character cut, `<missing>`, `<duplicate:N>`); the WebSocket refusal shape.
+  - `/channels/` exemption, WebSockets included, matched after removing `root_path`; custom
+    `WebhookChannel`s outside `/channels/` are now guarded (K2-F9).
+  - `cantus serve` reports invalid settings as `cantus serve: error:` with exit 1, including a
+    `Settings()` built while the registry or a channel module imports (`invalid settings: …`), and
+    prints the opt-out warning as `cantus serve: WARNING: …`.
+  - Left for T-0042 (stage-6 P-24): the Settings table and the CLI flag lists on the serve and
+    quickstart pages; `docs/migrations/MIGRATION_v0.3.6_to_v0.4.0.md:88` still shows
+    `CANTUS_SERVE_HOST=0.0.0.0` (historic guide, not edited).
+  - For T-0038: the remote-by-header `Host` rule (H2), the `host` record's fields and advice text.
 
-- Stage 5 coverage report (2026-12-10; every run on the final tree before stage 6).
+- Stage 5 coverage report (2026-12-10). Every number below is from the final tree, after the stage-6,
+  stage-7 and delta-review fixes; `reports/T-0037/mutations.log` holds each mutation's diff, selected tests,
+  control and failing test ids from that run.
 
   | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
   |---|---|---|---|---|
-  | `Settings` | `tests/serve/test_remote_access.py` (4 settings tests, 11 cases) | red first: `AttributeError` on the field, and no `ValidationError` for `maybe`; green. `cantus/config.py` 100% lines | AC-06 (this field) | `allowed_hosts`, `allowed_origins`: T-0038, T-0039 |
-  | app from `serve()`: classification and remote gate | `tests/serve/test_remote_access.py` (108 cases in all) | red first: TR-01 (200 before the guard), `localhost` addresses, the 42 forwarding-header cases, `/channels/` and `root_path` (403), auth state after build (200 with the Tool run: the fail-open the challenger named). Guards by mutation, each with a passing control: M1 drop `via` → 7 failed; M2 only IP literals → 2 failed; M3 gate ignores auth → 6 failed (TR-05, TR-06, TR-08, authenticated WebSocket); M4 missing address remote → 2 failed; M5 opt-out ignored → 1 failed; M6 guard only on `/tools/` → 10 failed; M7 no `/channels/` exemption → 3 failed; M8 gate skipped for `text/plain` → 1 failed; M10 `lifespan` not passed → 1 failed; M11 guard as innermost user middleware → 1 failed. `cantus/serve/_guard.py` 99% lines before the non-string host case was added | AC-01, AC-04 | TR-05's "no `Host`/`Origin` check" half and TR-30's order against the 415 check cannot fail until T-0038/T-0039 add those checks; they rerun these rows. `::ffff:127.0.0.1` is loopback without the explicit mapping on Python 3.10.19 and 3.13.11, so that branch's red was not observable |
-  | app: refusal record (D2) | same file, record tests (11 cases) | red first: no record, and the body was not the compact `{"detail":"…"}`; green | AC-04 | `<missing>` / `<duplicate:N>` values and the `host`, `origin`, `media-type` fields: T-0038, T-0039 |
-  | app: WebSocket refusal | same file, WebSocket tests (4 cases) | red first: the handshake was accepted; green with the denial response (403 + JSON) and with close 1008 when the extension is absent. M9 guard refuses every remote WebSocket → 2 failed | AC-01, AC-04 (reading H8) | a real server's handshake: stage 8 |
-  | `serve()`: startup refusal and opt-out | `tests/serve/test_startup_refusal.py` (19 cases) | red first: no `ValueError`; no warning or log record. M12 refusal for every host → 8 failed; M13 refusal ignores auth → 2 failed; M14 warning regardless of auth → 1 failed. `cantus/serve/app.py` 98% lines | AC-07 | — |
-  | `cantus serve` | `tests/cli/test_serve_remote.py` (9 cases; `uvicorn.run` replaced, nothing binds) | red first: opt-out flag unknown (`SystemExit: 2`), `--help`, uncaught `ValidationError`. M15 no startup refusal → 2 failed; M16 registry import does not catch settings errors → 1 failed. The opt-out text printed once was also seen in a real loopback process (`--allow-unauthenticated-remote`, stopped by pid). `cantus/cli.py` 92% lines | AC-06, AC-08 | uncovered lines are the pre-existing `tui` command and channel-attribute errors |
-  | docs | `tests/docs/test_serve_remote_statements.py` (13 exact quotes, both languages) | red first: 13 failed; green after the rewrites. `tests/docs/` 194 passed; `npm run docs:build` complete; `npm run docs:api` leaves `docs/api/` unchanged | AC-12 (this ticket's part) | the wording of the new section in both languages: P row, judged at stage 6 |
-  | whole repository | full pytest, ruff, mypy, dev-path check, verify-project | 2109 passed, 3 skipped (2110 with the non-string host case); ruff and mypy clean; both scripts pass; the changed modules compile on Python 3.10.19 | — | the suite was not run on Python 3.10 or 3.11 locally; CI runs them |
-
+  | `Settings` | `tests/serve/test_remote_access.py`, 11 settings cases | red first: `AttributeError` on the field, and no `ValidationError` for `maybe`; green. `cantus/config.py` 100% lines | AC-06 (this field) | `allowed_hosts`, `allowed_origins`: T-0038, T-0039 |
+  | app from `serve()`: classification and remote gate | `tests/serve/test_remote_access.py` (131 cases in all), `tests/legacy/test_remote_guard_aliases.py` (3) | red first: TR-01 (200 before the guard), `localhost` addresses, the forwarding-header cases, `/channels/` and `root_path` (403), auth state after build (200 with the Tool run). Mutations, each with a passing control: M1 drop `via` → 7 failed; M2 only IP literals → 2; M3 gate refuses every remote request unless opted out → 6 (TR-05, TR-06, TR-08, authenticated WebSocket); M4 missing address remote → 2; M5 opt-out ignored → 1; M6 guard only on `/tools/` → 7; M7 no `/channels/` exemption → 3; M8 gate skipped for `text/plain` → 1; M10 `lifespan` not passed → 1; M11 guard as innermost user middleware → 1; M16 turning auth off falls back to the opt-out → 1. `cantus/serve/_guard.py` 100% lines (one partial branch), `_aliases.py` 100% | AC-01, AC-04 | TR-05's "no `Host`/`Origin` check" half and TR-30's order against the 415 check cannot fail until T-0038/T-0039 add those checks; they rerun these rows. The refused-alias test's "no `Deprecation`/`Link`" assertion holds for any guard placed before routing, so it documents the exception rather than detecting a regression. `::ffff:127.0.0.1` is loopback without the explicit mapping on Python 3.10.19 and 3.13.11, so that branch's red was not observable. Cutting `root_path` only at a `/` boundary has no observable effect on the exemption (a mutation removing it fails no test); it is kept to match Starlette |
+  | app: refusal record (D2) | same file, 24 record cases | red first: no record; body not the compact `{"detail":"…"}`. M17 cut at 200 instead of 199 plus `…` → 2 failed. Boundaries: methods of 20 and 21 letters, paths of 200 and 201 characters, an escape at the cut, U+2028 / U+2029 / U+202E / U+FEFF and an astral format character, malformed address | AC-04 | `header_log_value` (`<missing>`, `<duplicate:N>`) is tested directly: no check of this ticket logs a header value; T-0038/T-0039 use it |
+  | app: WebSocket refusal | same file, 7 WebSocket cases | red first: the handshake was accepted; green with the denial response (403 + JSON) and with close 1008 plus the record when the extension is empty, `None` or absent; refused through a forwarding header too. M9 guard refuses every remote WebSocket → 2 failed | AC-01, AC-04 (reading H8) | a real server's handshake: stage 8 |
+  | `serve()`: startup refusal and opt-out | `tests/serve/test_startup_refusal.py` (19 cases) | red first: no `ValueError`; no warning or log record. M12 refusal for every host → 8 failed; M13 refusal and warning ignore auth → 3. `cantus/serve/app.py` 98% lines | AC-07 | — |
+  | `cantus serve` | `tests/cli/test_serve_remote.py` (12 cases; `uvicorn.run` replaced, nothing binds) | red first: flag unknown (`SystemExit: 2`), `--help`, uncaught `ValidationError`. M14 no startup refusal → 2 failed; M15 registry import does not catch settings errors → 1; M18 the CLI does not print the opt-out warning itself → 6. `cantus/cli.py` 97% lines | AC-06, AC-08 | the uncovered lines are pre-existing channel-attribute errors. "Never binds" is asserted as `uvicorn.run` not called; the real process is stage 8 |
+  | docs | `tests/docs/test_serve_remote_statements.py` (15 exact quotes, both languages) | red first: 13 failed (two `tui.md` quotes added at stage 6); green. `tests/docs/` 196 passed; `npm run docs:build` complete; `npm run docs:api` leaves `docs/api/` unchanged | AC-12 (this ticket's part) | the wording of the new section in both languages: P row, judged at stage 6. The Colab sentence waits for the stage-8 Colab row |
+  | whole repository | full pytest, ruff, mypy, dev-path check, verify-project | 2141 passed, 3 skipped; ruff and mypy clean; both scripts pass; the changed modules compile on Python 3.10.19 | — | the suite was not run on Python 3.10 or 3.11 locally; CI runs them |

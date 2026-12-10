@@ -27,6 +27,8 @@ STALE = [
     ("docs/site/quickstart-desktop.md", "are just as reachable over the tunnel"),
     ("docs/quickstart-desktop.md", "are equally reachable over the tunnel"),
     ("docs/site/zh-tw/quickstart-desktop.md", "從 tunnel 一樣打得到"),
+    ("docs/site/tui.md", "(either a local address or one exposed through a tunnel) |"),
+    ("docs/site/zh-tw/tui.md", "（本機位址、或經由 tunnel 對外曝光的位址都行） |"),
 ]
 
 
