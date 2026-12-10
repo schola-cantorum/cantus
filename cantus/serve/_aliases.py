@@ -104,8 +104,15 @@ class CantusFastAPI(FastAPI):
         self.state.alias_state = AliasState()
 
     def build_middleware_stack(self) -> ASGIApp:
-        """Build the stack and wrap it in :class:`AliasNotice`."""
-        return AliasNotice(super().build_middleware_stack(), self.state.alias_state)
+        """Build the stack, put the request guard in front, and wrap both in :class:`AliasNotice`.
+
+        The guard sits outside Starlette's error and user middleware, so it runs first for
+        every request, including routes and middleware added after ``serve()`` returns.
+        """
+        from cantus.serve._guard import RequestGuard
+
+        guarded = RequestGuard(super().build_middleware_stack(), self.state)
+        return AliasNotice(guarded, self.state.alias_state)
 
 
 def add_alias_route(

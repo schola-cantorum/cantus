@@ -76,7 +76,7 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 You'll get a `https://<slug>.trycloudflare.com` URL.
 
-**Security note.** The tunnel publishes the whole port, not only the webhook route. Keep `--auth-mode bearer` on the server: without it, anyone who learns the URL can call every tool through `POST /tools/<name>`. Even with it, `/docs`, `/openapi.json` and `/redoc` stay public and list every tool; [`cantus.serve` core](../protocols/serve.md#documentation-routes) shows how to switch them off.
+**Security note.** The tunnel publishes the whole port, not only the webhook route. Keep `--auth-mode bearer` on the server: requests through the tunnel count as remote, so with `auth_mode=none` the server answers them `403` and only `/channels/` stays reachable, guarded by the platform's own signature ([local and remote requests](../protocols/serve.md#local-and-remote-requests)). Even with it, `/docs`, `/openapi.json` and `/redoc` stay public and list every tool; [`cantus.serve` core](../protocols/serve.md#documentation-routes) shows how to switch them off.
 
 ## 6. Register the webhook URL with Telegram
 

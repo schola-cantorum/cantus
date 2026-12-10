@@ -18,8 +18,11 @@ from __future__ import annotations
 import argparse
 import importlib
 import sys
+import warnings
 from types import ModuleType
 from typing import Any
+
+from pydantic import ValidationError
 
 from cantus.config import AuthMode, Settings
 from cantus.core.registry import Registry
@@ -99,6 +102,18 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_const",
         const=False,
         help="Force dashboard endpoints off (overrides CANTUS_SERVE_DASHBOARD).",
+    )
+    serve_parser.add_argument(
+        "--allow-unauthenticated-remote",
+        dest="allow_unauthenticated_remote",
+        action="store_const",
+        const=True,
+        default=None,
+        help=(
+            "Let requests from other machines, tunnels and proxies run Tools without "
+            "authentication when auth-mode is none (sets "
+            "CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE). Prefer --auth-mode."
+        ),
     )
     serve_parser.add_argument(
         "--channels",
@@ -184,6 +199,8 @@ def _resolve_registry_import(spec: str) -> Registry:
         module = importlib.import_module(module_name)
     except ImportError as exc:
         raise RegistryImportError(str(exc)) from exc
+    except ValidationError as exc:  # Settings() built while the module imports
+        raise RegistryImportError(f"invalid settings: {exc}") from exc
     try:
         obj = getattr(module, attr_name)
     except AttributeError as exc:
@@ -225,6 +242,10 @@ def _resolve_channels_import(specs: list[str]) -> list[Any]:
         except ImportError as exc:
             raise RegistryImportError(
                 f"cannot import channel from {spec!r}: {exc}"
+            ) from exc
+        except ValidationError as exc:  # Settings() built while the module imports
+            raise RegistryImportError(
+                f"cannot import channel from {spec!r}: invalid settings: {exc}"
             ) from exc
         try:
             obj = getattr(module, attr_name)
@@ -289,8 +310,13 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     else:
         channels = None
 
-    settings = Settings()
+    try:
+        settings = Settings()
+    except ValidationError as exc:
+        print(f"cantus serve: error: invalid settings: {exc}", file=sys.stderr)
+        return 1
     _apply_override(settings, args, "host", "host")
+    _apply_override(settings, args, "allow_unauthenticated_remote", "allow_unauthenticated_remote")
     _apply_override(settings, args, "port", "port")
     _apply_override(settings, args, "dashboard", "dashboard")
     if args.auth_mode is not None:
@@ -299,7 +325,10 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     from cantus.serve import serve as _build_app
 
     try:
-        app = _build_app(registry, channels=channels, settings=settings)
+        with warnings.catch_warnings():
+            # serve() both warns and logs the opt-out; the log record is the one printed here.
+            warnings.filterwarnings("ignore", message=".*allow_unauthenticated_remote is set")
+            app = _build_app(registry, channels=channels, settings=settings)
     except ValueError as exc:
         print(f"cantus serve: error: {exc}", file=sys.stderr)
         return 1

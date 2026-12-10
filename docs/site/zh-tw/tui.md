@@ -23,7 +23,7 @@ cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 
 | 旗標 | 預設值 | 用途 |
 | --- | --- | --- |
-| `--url` | `http://127.0.0.1:8765` | 目標 `cantus serve` 的 base URL（本機位址、或經由 tunnel 對外曝光的位址都行） |
+| `--url` | `http://127.0.0.1:8765` | 目標 `cantus serve` 的 base URL（本機位址、或經由 tunnel 對外曝光的位址都行；經過 tunnel 時，server 必須用 `--auth-mode bearer` 或 `api-key` 啟動，否則會對 TUI 回 `403`） |
 | `--auth-mode` | `none` | 認證模式，三選一：`none` / `bearer` / `api-key`，必須跟 server 的 `auth_mode` 一致 |
 | `--poll-interval` | `2.0` | 自動刷新間隔，單位是秒 |
 

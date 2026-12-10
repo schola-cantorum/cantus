@@ -24,6 +24,7 @@ is then injected through ``openapi_extra``.
 from __future__ import annotations
 
 import asyncio
+import logging
 import warnings
 from contextlib import asynccontextmanager
 from typing import Any
@@ -38,6 +39,7 @@ from cantus.core.event_stream import EventStream
 from cantus.core.observation import ToolErrorObservation, ToolObservation
 from cantus.core.registry import Registry
 from cantus.serve._aliases import CantusFastAPI, add_alias_route
+from cantus.serve._guard import RemoteGateAtBuild, is_loopback_host
 from cantus.serve.channel import Channel, RealtimeChannel, WebhookChannel
 from cantus.serve.dashboard import (
     RESERVED_DASHBOARD_NAMES,
@@ -74,6 +76,24 @@ _RESERVED_INTROSPECTION_VALUE_ERROR = (
 )
 
 
+_NON_LOOPBACK_WITHOUT_AUTH = (
+    "cantus.serve: host {host!r} is not a loopback address and auth_mode is none, so other "
+    "machines could run every Tool without authentication. Turn authentication on: "
+    "--auth-mode bearer with CANTUS_SERVE_BEARER_TOKEN, or --auth-mode api-key with "
+    "CANTUS_SERVE_API_KEY. To run an open server on purpose, set the opt-out: the setting "
+    "allow_unauthenticated_remote, the variable CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE=true, "
+    "or the flag --allow-unauthenticated-remote."
+)
+
+
+_OPT_OUT_WARNING = (
+    "cantus.serve: allow_unauthenticated_remote is set and auth_mode is none: other machines, "
+    "and web pages through DNS rebinding, can run every Tool without authentication. Turn "
+    "authentication on (--auth-mode bearer or api-key) unless this server runs on a network "
+    "you trust."
+)
+
+
 def serve(
     registry: Registry,
     *,
@@ -105,6 +125,21 @@ def serve(
     effective_settings = settings if settings is not None else Settings()
     # Fail-fast: auth_mode != NONE without its corresponding token raises here.
     validate_auth_config(effective_settings)
+    # Epic 0002: an early, readable refusal for a non-loopback bind without auth. The
+    # per-request remote gate is the protection that does not depend on Settings.host.
+    if (
+        effective_settings.auth_mode == AuthMode.NONE
+        and not effective_settings.allow_unauthenticated_remote
+        and not is_loopback_host(effective_settings.host)
+    ):
+        raise ValueError(_NON_LOOPBACK_WITHOUT_AUTH.format(host=effective_settings.host))
+    if (
+        effective_settings.auth_mode == AuthMode.NONE
+        and effective_settings.allow_unauthenticated_remote
+    ):
+        # Also logged, so the warning survives warnings.filterwarnings("ignore").
+        warnings.warn(_OPT_OUT_WARNING, UserWarning, stacklevel=2)
+        logging.getLogger("cantus.serve").warning(_OPT_OUT_WARNING)
 
     import cantus
 
@@ -151,6 +186,12 @@ def serve(
     app.state.session_tracker = SessionTracker()
 
     apply_auth = effective_settings.auth_mode != AuthMode.NONE
+    # Epic 0002: the request guard opens the remote gate only for what was decided here,
+    # because the routes' auth dependencies are attached once, at build time.
+    app.state.remote_gate_at_build = RemoteGateAtBuild(
+        auth_attached=apply_auth,
+        opt_out=bool(effective_settings.allow_unauthenticated_remote),
+    )
     tool_dependencies: list[DependsType] = (
         [Depends(require_auth)] if apply_auth else []
     )
@@ -192,9 +233,10 @@ def serve(
         # Config-cliff guard: when auth_mode is NONE, introspection_requires_auth
         # has no effect (there is no auth to apply), so the read-only
         # /introspection surface is reachable by anyone who can reach the
-        # server. Surface that at build time — loudly but without blocking, so
-        # the legitimate local-teaching use of an open server still works. The
-        # message names the surface but never any token value.
+        # server. Surface that at build time — loudly but without blocking. An
+        # open server answers only local requests unless the operator opts out
+        # (allow_unauthenticated_remote); the request guard refuses remote ones.
+        # The message names the surface but never any token value.
         if not apply_auth:
             warnings.warn(
                 "cantus.serve: the /introspection endpoints are enabled and "
