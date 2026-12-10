@@ -285,16 +285,18 @@ def _apply_override(
 
 
 def _unspecified_bind_hint(host: str, port: int, allowed_hosts: list[str]) -> str | None:
-    """The line telling the operator which URL to open when ``host`` is ``0.0.0.0`` or ``::``.
+    """The line telling the operator which URL to open when ``host`` is the unspecified address.
 
-    uvicorn prints the bind address, and the Host check refuses it (T-0038, R2-F16). None for
-    any other host, and when the operator listed the address in ``allowed_hosts``.
+    That is ``0.0.0.0`` or ``::`` in any spelling ``ipaddress`` reads. uvicorn prints the bind
+    address, and the Host check refuses it (T-0038, R2-F16). None for any other host (a name,
+    ``0``, an IPv4-mapped literal), and when the operator listed the address in
+    ``allowed_hosts``.
     """
     try:
         address = ipaddress.ip_address(host)
     except ValueError:
         return None
-    if not address.is_unspecified:
+    if not address.is_unspecified or getattr(address, "ipv4_mapped", None) is not None:
         return None
     if any(_same_address(entry, address) for entry in allowed_hosts):
         return None

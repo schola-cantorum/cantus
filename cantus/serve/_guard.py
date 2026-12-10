@@ -8,10 +8,11 @@ forwarding header; otherwise it is *local*.
   (as decided when ``serve()`` built the app).
 - A local request must name the server in its ``Host`` header by ``localhost``, a loopback IP
   literal or an ``allowed_hosts`` entry, else it is refused with 400. This is what stops DNS
-  rebinding. A request that is remote only because of a forwarding header meets the same
-  check, because a rebinding page can add such a header itself. It is exempt only on an app
-  built with authentication on, when it presents a valid credential or its route lists
-  ``require_auth`` (not overridden) as a dependency.
+  rebinding. A remote request meets the same check unless it arrived on a remote IP address:
+  a rebinding page can add a forwarding header itself, and an odd connection address (a
+  name, a Unix-socket path, ``0.0.0.0``) proves nothing. It is exempt only on an app
+  built with authentication on, when it presents a valid credential or, for an HTTP
+  request, its route lists ``require_auth`` (not overridden) as a dependency.
 
 Paths under ``/channels/`` are not guarded. The refusal record's grammar
 (:func:`log_refusal`) is shared by every check of epic 0002. Not a public symbol.
@@ -80,7 +81,7 @@ def _escape_char(char: str) -> str:
         return '\\"'
     if code < 0x20 or 0x7F <= code <= 0x9F:
         return f"\\x{code:02x}"
-    if unicodedata.category(char) in _ESCAPED_CATEGORIES:
+    if unicodedata.category(char) in _ESCAPED_CATEGORIES or (char != " " and char.isspace()):
         return f"\\u{code:04x}" if code <= 0xFFFF else f"\\U{code:08x}"
     return char
 
@@ -98,7 +99,8 @@ def log_value(value: str, *, placeholder: str = "", header: bool = False) -> str
     ``header`` value a leading ``<`` becomes ``\\x3c``, so a request cannot imitate the
     ``<missing>`` and ``<duplicate:N>`` placeholders.
     """
-    units = [_escape_char(char) for char in value]
+    # Each character becomes at least one, so the first 201 decide the whole result.
+    units = [_escape_char(char) for char in value[: _MAX_VALUE + 1]]
     if header and value.startswith("<"):
         units[0] = "\\x3c"
     if placeholder:
@@ -219,6 +221,24 @@ def remote_by_address(scope: Scope) -> bool:
     return address is not None and not is_loopback_host(address[0])
 
 
+def arrived_on_remote_ip(scope: Scope) -> bool:
+    """True when the connection address is an IP literal that is neither loopback nor unspecified.
+
+    Only such a request skips the ``Host`` check outright. Every other remote request (a
+    forwarding header, or an address that is a name, a Unix-socket path, ``0.0.0.0`` or
+    malformed) keeps it unless exempt: for the remote gate "not loopback" is the safe reading
+    of an odd address, for the ``Host`` check it is not.
+    """
+    address = _connection_address(scope)
+    if address is None or not isinstance(address[0], str):
+        return False
+    try:
+        ip = ipaddress.ip_address(address[0].removeprefix("[").removesuffix("]"))
+    except ValueError:
+        return False
+    return not ip.is_unspecified and not is_loopback_host(address[0])
+
+
 def remote_by_header(scope: Scope) -> bool:
     """True when the request carries a forwarding header."""
     return bool(forwarding_header_names(scope))
@@ -260,8 +280,9 @@ def host_is_allowed(value: str, allowed: list[str]) -> bool:
     """True when a ``Host`` header value names ``localhost``, a loopback IP or an allowed host.
 
     The value is ``name``, ``name:port``, ``[v6]`` or ``[v6]:port``; a port is 1 to 5 digits
-    and is otherwise ignored, and a zone identifier (``%eth0``) is refused. Names compare case-insensitively and IPv6 literals by address.
-    Nothing is resolved through DNS. ``allowed`` holds lower-case ``allowed_hosts`` entries.
+    and is otherwise ignored, and a zone identifier (``%eth0``) is refused. Names compare
+    case-insensitively and IPv6 literals by address. Nothing is resolved through DNS.
+    ``allowed`` holds lower-case ``allowed_hosts`` entries.
     """
     if value.startswith("["):
         literal, bracket, rest = value[1:].partition("]")
@@ -353,9 +374,9 @@ class RequestGuard:
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         """Apply the remote gate, then the ``Host`` check; pass on what neither refuses.
 
-        A remote request the gate does not let through gets 403. A local request, and a
-        request remote only by a forwarding header that is not exempt, must name an allowed
-        host or gets 400.
+        A remote request the gate does not let through gets 403. A local request must name
+        an allowed host or gets 400; so must a remote request that did not arrive on a remote
+        IP address (:func:`arrived_on_remote_ip`) and is not exempt.
         """
         if not is_guarded(scope):
             await self._app(scope, receive, send)
@@ -369,8 +390,8 @@ class RequestGuard:
                 )
                 await refuse(scope, receive, send, 403, REMOTE_DETAIL)
                 return
-            host_checked = not remote_by_address(scope) and not self._relayed_exempt(scope)
-            advice = RELAY_ADVICE
+            host_checked = not arrived_on_remote_ip(scope) and not self._relayed_exempt(scope)
+            advice = RELAY_ADVICE if remote_by_header(scope) else _local_advice(scope)
         else:
             host_checked = True
             advice = _local_advice(scope)
@@ -394,7 +415,7 @@ class RequestGuard:
         return built
 
     def _relayed_exempt(self, scope: Scope) -> bool:
-        """Whether a request remote only by a forwarding header is exempt from the Host check.
+        """Whether a remote request that did not arrive on a remote IP is exempt from the Host check.
 
         It is when it presents the credential ``require_auth`` would accept now, or when the
         route it reaches lists ``require_auth`` in its own dependencies. Never when the app
@@ -413,18 +434,25 @@ class RequestGuard:
         Only for HTTP requests: ``require_auth`` cannot serve a WebSocket route. False for an
         unmatched path, a method mismatch, a mount and a route whose ``require_auth`` this
         lookup cannot see (declared as a parameter, or, on current FastAPI, on an included
-        router), and whenever ``require_auth`` is overridden. The lookup runs on a copy of
-        the scope, because a route's matcher may write into the scope it is given and the
-        alias notice reads ``scope["route"]`` when the response starts.
+        router), whenever ``require_auth`` is overridden, and when a route's matcher raises
+        (this runs outside Starlette's error handling; the request is then ``Host``-checked).
+        The lookup runs on a copy of the scope, because a route's matcher may write into the
+        scope it is given (FastAPI's included router does) and the alias notice reads
+        ``scope["route"]`` when the response starts.
         """
         if scope["type"] != "http" or require_auth in self._owner.dependency_overrides:
             return False
         probe = dict(scope)
-        for route in self._owner.router.routes:
-            match, _ = route.matches(probe)
-            if match is Match.FULL:
-                dependencies = getattr(route, "dependencies", None) or []
-                return any(getattr(dep, "dependency", None) is require_auth for dep in dependencies)
+        try:
+            for route in self._owner.router.routes:
+                match, _ = route.matches(probe)
+                if match is Match.FULL:
+                    dependencies = getattr(route, "dependencies", None) or []
+                    return any(
+                        getattr(dep, "dependency", None) is require_auth for dep in dependencies
+                    )
+        except Exception:  # noqa: BLE001 - a matcher that fails here will fail again in routing
+            return False
         return False
 
     def _host_allowed(self, scope: Scope) -> bool:

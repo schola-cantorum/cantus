@@ -300,6 +300,7 @@ def test_the_advice_has_no_port_without_a_connection_address(caplog):
         ((b"<duplicate:2>x",), "\\x3cduplicate:2>x"),
         ((b"<missing>", b"y"), "<duplicate:2>\\x3cmissing>"),
         ((b"a<b",), "a<b"),
+        ((b"\xa0<missing>",), "\\u00a0<missing>"),
     ],
     ids=[
         "missing",
@@ -310,6 +311,7 @@ def test_the_advice_has_no_port_without_a_connection_address(caplog):
         "forged-duplicate",
         "duplicate-whose-first-is-forged",
         "inner-angle-bracket",
+        "no-break-space-before-a-forged-placeholder",
     ],
 )
 def test_the_refused_host_value_is_written_escaped(hosts, written, caplog):
@@ -870,3 +872,76 @@ def test_an_entry_assigned_after_construction_is_lower_cased_when_the_app_is_bui
     assert _post_add(app, "DEV.local:1").status_code == 200
     settings.allowed_hosts = "dev.local"  # not a list any more: nothing is allowed
     assert _post_add(app, "dev.local").status_code == 400
+
+
+def test_a_route_whose_matcher_raises_counts_as_demanding_no_credential():
+    from starlette.routing import Route
+
+    class Exploding(Route):
+        def matches(self, scope):
+            raise ValueError("too many digits")
+
+    async def never(request):  # pragma: no cover - the route is never dispatched
+        raise AssertionError
+
+    app, _ = _recording_app(_bearer())
+    app.router.routes.insert(0, Exploding("/boom", never))
+
+    assert _get(app, "/boom")[:2] == (400, HOST_BODY)
+
+
+def test_an_invalid_allowed_hosts_value_is_refused_before_the_opt_out_warning():
+    import warnings
+
+    settings = Settings(**OPEN)
+    settings.allowed_hosts = ["a b"]
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        with pytest.raises(ValueError, match="allowed_hosts"):
+            _recording_app(settings)
+
+    assert [str(w.message) for w in caught if "allow_unauthenticated_remote is set" in str(w.message)] == []
+
+
+# --- stage 7 (SEC-3): only a real remote IP address skips the Host check ----------
+
+ODD_ADDRESSES = [("testserver", 80), ("/tmp/cantus.sock", None), ("0.0.0.0", 8765), ("::", 8765), (), (8765, 8765)]
+ODD_IDS = ["name", "unix-socket", "unspecified-v4", "unspecified-v6", "empty", "non-string-host"]
+
+
+@pytest.mark.parametrize("server", ODD_ADDRESSES, ids=ODD_IDS)
+def test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check(server, caplog):
+    app, _ = _recording_app(_bearer(dashboard_requires_auth=False))
+
+    def get(path, host, headers=()):
+        return _asgi_request(app, hosts=(host,), server=server, method="GET", path=path, headers=list(headers))
+
+    with caplog.at_level("WARNING", logger="cantus.serve"):
+        refused = get("/tools", b"t.example")
+
+    assert refused[:2] == (400, HOST_BODY)
+    assert [r.getMessage().split(" advice=")[0] for r in _records(caplog)] == [
+        'refused host: GET "/tools" host="t.example" forwarding="none"'
+    ]
+    assert get("/tools", b"localhost")[0] == 200
+    assert get("/tools", b"t.example", [AUTH])[0] == 200
+    assert get("/introspection/tools", b"t.example")[0] == 401
+
+
+@pytest.mark.parametrize("server", ODD_ADDRESSES, ids=ODD_IDS)
+def test_under_the_opt_out_such_an_address_keeps_the_host_check_too(server):
+    app, calls = _recording_app(Settings(**OPEN))
+
+    assert _asgi_request(app, hosts=(b"t.example",), server=server)[:2] == (400, HOST_BODY)
+    assert _asgi_request(app, hosts=(b"127.0.0.1:8765",), server=server)[0] == 200
+    assert calls == [(1, 2)]
+
+
+@pytest.mark.parametrize("server", [("192.168.1.5", 8765), ("[fd00::1]", 8765), ("2001:db8::1", 8765)])
+def test_a_remote_ip_connection_address_still_skips_the_host_check(server):
+    app, _ = _recording_app(_bearer(dashboard_requires_auth=False))
+
+    status, _, _ = _asgi_request(app, hosts=(b"t.example",), server=server, method="GET", path="/tools")
+
+    assert status == 200

@@ -128,7 +128,7 @@ def test_an_unspecified_bind_prints_the_loopback_url_once(host, line, monkeypatc
     assert err.count("on this machine, open") == 1
 
 
-@pytest.mark.parametrize("host", ["127.0.0.1", "localhost", "192.168.1.5"])
+@pytest.mark.parametrize("host", ["127.0.0.1", "localhost", "192.168.1.5", "::ffff:0.0.0.0", "0"])
 def test_other_binds_print_no_loopback_url_line(host, monkeypatch, capsys, uvicorn_calls):
     monkeypatch.setenv("CANTUS_SERVE_BEARER_TOKEN", "t0k-for-tests")
 

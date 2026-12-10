@@ -9,8 +9,8 @@ reports were in, and are in the commit that adds this file; the delta review of 
 recorded at the end.
 
 Dispositions: **fixed**, **moved** (to the named ticket), **dropped** (with reason). Severity as the
-reviewer graded it. Dropped findings and the two contract additions (P-1/P-8, P-2) await the user's
-confirmation.
+reviewer graded it. The user approved the dispositions, the dropped findings included, and the
+contract additions (P-1/P-8, P-2, P-9) on 2026-12-11.
 
 ## Standards axis (S)
 
@@ -82,3 +82,32 @@ confirmation.
 
 No executed evidence beyond `checks.txt`; fastapi other than 0.166.0 and pydantic-settings 2.4;
 stage 8. T-0037's test plan was read by the Standards reviewer only through this ticket's citations.
+
+## Delta review of the fixes (D)
+
+One fresh `harness-reviewer` invocation read the diff between the reviewed snapshot and the fixed tree
+(shipped files and records separately) on 2026-12-11, against the findings above. Its findings are
+fixed in the commit that follows `a4d7169`, together with the stage-7 changes
+(`review/security-T-0038.md`); that commit's changes to shipped files were reviewed in turn, as
+recorded below.
+
+| Id | Finding | Sev. | Disposition |
+|---|---|---|---|
+| D-1 | M2, M31 and M32 were run before the last CLI test was added, so "rerun on the final tree" was untrue | med | fixed: all 41 mutations run after the last test was written; the records take their numbers from that run |
+| D-2 | Ticket said M30 → 4; the file says 5 | low | fixed |
+| D-3 | "`:109` and `:320`" was already stale | low | fixed: `:330` |
+| D-4 | `checked_allowed_hosts` was a new unlisted public name | med–low | fixed: `_checked_allowed_hosts` |
+| D-5 | `serve()`'s docstring and the page did not mention the new `ValueError` | low | fixed |
+| D-6 | `::ffff:0.0.0.0` counts as unspecified on recent Python and printed a URL that cannot connect | low | fixed: no line for an IPv4-mapped literal (measured on 3.13.11: it was printed) |
+| D-7 | `--host 0` prints no line | low | dropped: `0` is not an IP literal; with auth `none` the start is refused all the same |
+| D-8 | `_unspecified_bind_hint` docstring narrower than its behaviour | low | fixed |
+| D-9 | The 401-versus-400 table held only for an app built with auth on and a marked request | med–low | fixed: the sentence above the table states its scope and what the other cases get, both languages |
+| D-10 | Module docstring and "Routes you add yourself" did not say rule 1 is HTTP only | low | fixed |
+| D-11 | The ticket's zh-TW section contradicted D7 and lacked the stage-6 additions | low | fixed |
+| D-12 | One docstring line of about 145 characters | low | fixed |
+| D-13 | No mutation for the `%` rule in `config.py` or the guard's lower-cased comparison; M2's mechanism changed | low | fixed: M34, M35; the test plan's notes explain M2 |
+| D-14 | P-14's reason may not hold if `SettingsError` has other causes | low | dropped: the stage-7 false-positive pass read pydantic-settings' source: the message holds the field and source names only, and is raised when a structured value fails to parse |
+| D-15 | With the opt-out, an invalid `allowed_hosts` was refused after the opt-out warning had been emitted | low | fixed: checked first (M40) |
+| D-16 | S-30's disposition quoted words the comment did not contain | low | fixed: the docstring now says "FastAPI's included router does" |
+| D-17 | `config.py` comment said relayed requests meet the check, without the exemptions | low | fixed |
+

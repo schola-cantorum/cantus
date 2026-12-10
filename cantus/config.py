@@ -79,7 +79,7 @@ def _allowed_host_entry(entry: object) -> str:
     )
 
 
-def checked_allowed_hosts(entries: object) -> list[str]:
+def _checked_allowed_hosts(entries: object) -> list[str]:
     """``allowed_hosts`` as a list of valid, lower-cased entries; raise ``ValueError`` otherwise.
 
     ``Settings`` runs it at construction. ``serve()`` runs it again, because a value assigned
@@ -127,15 +127,16 @@ class Settings(BaseSettings):
     # and lets serve() build an app for a non-loopback host without auth.
     allow_unauthenticated_remote: bool = False
     # Epic 0002 (T-0038): names (host names or IP literals, no port) a request may give in its
-    # Host header besides localhost and loopback IP literals. Local requests meet the check,
-    # and so do requests that are remote only because of a forwarding header.
+    # Host header besides localhost and loopback IP literals. Local requests meet the check;
+    # so do requests that are remote only because of a forwarding header, unless exempt
+    # (cantus.serve._guard).
     allowed_hosts: list[str] = []
 
     @field_validator("allowed_hosts")
     @classmethod
     def _check_allowed_hosts(cls, entries: list[str]) -> list[str]:
         """Reject entries that are not host names or IP literals; lower-case the rest."""
-        return checked_allowed_hosts(entries)
+        return _checked_allowed_hosts(entries)
 
     # v0.4.5 cantus-channel-gateway-webhook: per-platform channel secrets.
     channel_line_secret: SecretStr | None = None

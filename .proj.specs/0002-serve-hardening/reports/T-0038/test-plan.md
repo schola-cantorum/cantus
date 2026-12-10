@@ -296,5 +296,30 @@ Stage 6, 2026-12-11 (`reports/T-0038/stage6.md`).
   `Host`-checked, even if `auth_mode` is switched on afterwards (P-7).
 - **Rows completed.** Relayed `POST /hooks/x`; the opt-out 200 cases for `Via` and for no connection
   address; `root_path` with a valid token and with a route added after `serve()` (S-7).
-- **Mutations M28–M33** cover the stage-6 fixes; all 34 were rerun on the final tree.
+- **Mutations M28–M35** cover the stage-6 fixes.
+
+Stage 6 delta review and stage 7, 2026-12-11; the user approved these the same day.
+
+- **AC-01, further reading (stage 7, SEC-3).** "Remote by connection address skips the `Host` check"
+  is read as: the connection address is an IP literal that is neither loopback nor unspecified. A
+  remote request with any other connection address (a name, a Unix-socket path, `0.0.0.0`, a
+  malformed value) is treated like one remote only by header (D9). For the remote gate an odd address
+  is safely "not loopback"; for the `Host` check that reading would switch the check off. Its record
+  carries the relay advice when a forwarding header is present and the local advice otherwise.
+- **D2 addition (SEC-7).** White space other than the ASCII space is escaped (`\u00a0` for a no-break
+  space), so a value cannot put an invisible character in front of a forged placeholder.
+- **D8, unchanged output (SEC-8).** A value is cut to 201 characters before it is escaped; the record
+  is the same.
+- **D9 (SEC-9).** A route whose matcher raises during the lookup counts as demanding no credential.
+- **D7 (D-6, D-7).** No line for an IPv4-mapped literal (`::ffff:0.0.0.0`) or for `--host 0`.
+- **D6 (D-15).** `serve()` checks `allowed_hosts` before it emits the opt-out warning.
+- **SEC-1, accepted by the user.** With auth on, a page can mark its requests as relayed and try
+  tokens against a route that lists `require_auth`. No change to D9; the pages ask for a long random
+  token; input to the epic's chain analysis.
+- **M2's mechanism changed.** The approved row names "remove the entry validator → the server
+  starts". Since `serve()` checks the list again, the mutated CLI still refuses to start, with
+  `cantus serve: error: allowed_hosts entry …` in place of `invalid settings: …`; the row's test fails
+  on that prefix.
+- **Mutations M36–M40** cover the stage-7 and delta-review fixes. All 41 (M1–M40, M11a and M11b) were
+  run on the tree of the commit that adds this note, after the last test was written.
 
