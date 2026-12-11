@@ -104,7 +104,11 @@ def test_origins_with_http_or_https_are_valid_allowed_origins_entries(entry):
     assert Settings(allowed_origins=[entry]).allowed_origins == [entry]
 
 
-@pytest.mark.parametrize("value", [["http://a/"], "http://a"], ids=["bad-entry", "not-a-list"])
+@pytest.mark.parametrize(
+    "value",
+    [["http://a/"], "http://a", ["http\u017f://a"]],
+    ids=["bad-entry", "not-a-list", "long-s-in-the-scheme"],
+)
 def test_allowed_origins_assigned_after_construction_is_checked_when_the_app_is_built(value):
     settings = Settings(allow_unauthenticated_remote=True)
     settings.allowed_origins = value

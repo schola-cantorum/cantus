@@ -356,14 +356,15 @@ def is_own_origin(origin: _Origin, scope: Scope) -> bool:
     """True for ``http://<h>:<p>``: ``<h>`` a loopback name, ``<p>`` the connection's port.
 
     ``<h>`` is ``localhost`` or a loopback IP literal as the ``Host`` check reads one. There
-    is no own origin when the connection address is absent or its port is not a number.
+    is no own origin when the connection address is absent or its port is not an integer.
     """
     address = _connection_address(scope)
     if address is None or not isinstance(address[1], int):
         return False
     if origin.scheme != "http" or origin.port != address[1]:
         return False
-    # A parsed host is a name without ":" or an IPv6 address, so this reads it as D5 does.
+    # A parsed host is a name without ":" or an IPv6 address, so this reads it as
+    # host_is_allowed reads the name in a Host header.
     return is_loopback_host(str(origin.host))
 
 
@@ -492,7 +493,7 @@ class RequestGuard:
         an allowed host or gets 400; so must a remote request that did not arrive on a remote
         IP address (:func:`arrived_on_remote_ip`) and is not exempt. A request that did not
         arrive on a remote IP address and carries an ``Origin`` that is not allowed gets 403.
-        A ``POST`` to a Tool route that is not ``application/json`` gets 415. The first check
+        A ``POST`` under a Tool prefix that is not ``application/json`` gets 415. The first check
         that fails writes one record and answers; what none refuses is passed on.
         """
         if not is_guarded(scope):

@@ -115,9 +115,10 @@ def _parse_origin(text: object) -> _Origin | None:
 
     The scheme is ``http`` or ``https`` in any case. The host is a name or IPv4 literal (the
     characters an ``allowed_hosts`` name may hold) or a bracketed IPv6 literal without a zone
-    identifier. The port is 1 to 65535. A path (a trailing ``/`` included), a query, a
-    fragment, userinfo, white space and ``null`` do not match. Both an ``allowed_origins``
-    entry and a request's ``Origin`` header are read this way.
+    identifier. The port is 1 to 5 digits naming a number from 1 to 65535. A path (a
+    trailing ``/`` included), a query, a fragment, userinfo, white space and ``null`` do not
+    match. Both an ``allowed_origins`` entry and a request's ``Origin`` header are read this
+    way.
     """
     if not isinstance(text, str):
         return None
