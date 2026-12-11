@@ -74,6 +74,8 @@ def test_allowed_origins_reads_a_json_list_from_the_environment_and_normalises_i
         "chrome-extension://abc",
         "//a:1",
         "NULL",
+        "http\u017f://a",
+        "http\u017f://a:1",
         7,
     ],
 )
@@ -435,13 +437,15 @@ def test_a_relayed_request_runs_without_an_origin_or_from_an_own_or_listed_origi
     listed = settings()
     listed.allowed_origins = [FOREIGN_ORIGIN]
     app, calls = _recording_app(plain)
-    listed_app, _ = _recording_app(listed)
+    listed_app, listed_calls = _recording_app(listed)
+
+    # The own origin follows the connection: port 8765 on loopback, port 80 for `testserver`.
+    own = "http://localhost:8765" if base_url == LOOPBACK else "http://localhost"
 
     assert _post_add(app, base_url=base_url, headers=headers).status_code == 200
+    assert _post_add(app, own, base_url=base_url, headers=headers).status_code == 200
     assert _post_add(listed_app, FOREIGN_ORIGIN, base_url=base_url, headers=headers).status_code == 200
-    if base_url == LOOPBACK:
-        assert _post_add(app, "http://localhost:8765", headers=headers).status_code == 200
-    assert calls
+    assert (calls, listed_calls) == ([(1, 2), (1, 2)], [(1, 2)])
 
 
 # --- allowed_origins (D13, D18) ---------------------------------------------------
@@ -501,7 +505,7 @@ def test_an_origin_assigned_after_construction_is_compared_as_an_origin_not_as_t
 
 def test_invalid_entries_appended_after_build_are_ignored_and_raise_nothing():
     app, calls = _recording_app(Settings(allowed_origins=["http://dev.local:8765"]))
-    app.state.settings.allowed_origins.extend(["*", "http://a/", 123])
+    app.state.settings.allowed_origins.extend(["*", "http://a/", 123, "http\u017f://a"])
 
     assert _post_add(app, FOREIGN_ORIGIN).status_code == 403
     assert _post_add(app, "http://dev.local:8765").status_code == 200
@@ -560,6 +564,8 @@ def test_an_origin_refusal_writes_one_record_and_records_no_session(caplog):
         (("",), "", NOT_A_BROWSER_ADVICE),
         (("http://localhost:8765/x",), "http://localhost:8765/x", NOT_A_BROWSER_ADVICE),
         (("localhost:8765",), "localhost:8765", NOT_A_BROWSER_ADVICE),
+        (("http://localhost:0",), "http://localhost:0", NOT_A_BROWSER_ADVICE),
+        (("http://a.example:70000",), "http://a.example:70000", NOT_A_BROWSER_ADVICE),
         (
             ("http://a.example", "http://localhost:8765"),
             "<duplicate:2>http://a.example",
@@ -586,12 +592,13 @@ def test_the_origin_record_names_the_value_and_gives_the_advice_for_its_kind(
 def test_the_origin_record_escapes_quotes_controls_and_odd_white_space(caplog):
     app, _ = _recording_app()
     # Header bytes are read as Latin-1: U+202E arrives as three bytes, U+00A0 as one.
-    value = 'http://a"b\r\n' + "\u202e".encode().decode("latin-1") + "\u00a0"
+    # U+00AD (soft hyphen) is a format character Latin-1 can carry.
+    value = 'http://a"b\r\n' + "\u202e".encode().decode("latin-1") + "\u00a0\u00ad"
 
     with caplog.at_level("WARNING", logger="cantus.serve"):
         _raw(app, value)
 
-    assert 'origin="http://a\\"b\\x0d\\x0a\u00e2\\x80\u00ae\\u00a0"' in _records(caplog)[0]
+    assert 'origin="http://a\\"b\\x0d\\x0a\u00e2\\x80\u00ae\\u00a0\\u00ad"' in _records(caplog)[0]
 
 
 def test_a_long_origin_is_cut_to_200_characters_in_the_record(caplog):

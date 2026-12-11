@@ -17,6 +17,7 @@ from __future__ import annotations
 import ipaddress
 import re
 from enum import Enum
+from typing import NamedTuple
 
 from pydantic import SecretStr, field_validator
 
@@ -90,21 +91,33 @@ def _checked_allowed_hosts(entries: object) -> list[str]:
     return [_allowed_host_entry(entry) for entry in entries]
 
 
-_ORIGIN = re.compile(r"(https?)://(\[[^\]]*\]|[^:\[\]]+)(?::([0-9]{1,5}))?", re.IGNORECASE)
+# ASCII only: without the flag, ignoring case lets U+017F (long s) stand for the "s" of https.
+_ORIGIN = re.compile(
+    r"(https?)://(\[[^\]]*\]|[^:\[\]]+)(?::([0-9]{1,5}))?", re.IGNORECASE | re.ASCII
+)
 _DEFAULT_PORTS = {"http": 80, "https": 443}
 
-# An origin as the ``Origin`` check compares it: scheme, host and port. The host is a
-# lower-case name (or IPv4 literal), or an IPv6 address; a missing port is the scheme's default.
-_OriginKey = tuple[str, "str | ipaddress.IPv6Address", int]
+
+class _Origin(NamedTuple):
+    """An origin as the ``Origin`` check compares it.
+
+    ``host`` is a lower-case name (or IPv4 literal) or an IPv6 address; ``port`` is the
+    scheme's default when the text names none.
+    """
+
+    scheme: str
+    host: str | ipaddress.IPv6Address
+    port: int
 
 
-def _parse_origin(text: object) -> _OriginKey | None:
+def _parse_origin(text: object) -> _Origin | None:
     """Read ``scheme://host`` or ``scheme://host:port``; ``None`` for anything else.
 
     The scheme is ``http`` or ``https`` in any case. The host is a name or IPv4 literal (the
     characters an ``allowed_hosts`` name may hold) or a bracketed IPv6 literal without a zone
-    identifier. The port is 1 to 5 digits. A path (a trailing ``/`` included), a query, a
-    fragment, userinfo, white space and ``null`` do not match.
+    identifier. The port is 1 to 65535. A path (a trailing ``/`` included), a query, a
+    fragment, userinfo, white space and ``null`` do not match. Both an ``allowed_origins``
+    entry and a request's ``Origin`` header are read this way.
     """
     if not isinstance(text, str):
         return None
@@ -124,14 +137,21 @@ def _parse_origin(text: object) -> _OriginKey | None:
         key = host.lower()
     else:
         return None
-    return scheme, key, int(port) if port is not None else _DEFAULT_PORTS[scheme]
+    number = int(port) if port is not None else _DEFAULT_PORTS[scheme]
+    if not 1 <= number <= 65535:
+        return None
+    return _Origin(scheme, key, number)
 
 
-def _origin_text(origin: _OriginKey) -> str:
-    """An origin in its normal form: lower case, and no port when it is the scheme's default."""
-    scheme, host, port = origin
-    name = host if isinstance(host, str) else f"[{host.compressed}]"
-    return f"{scheme}://{name}" + ("" if port == _DEFAULT_PORTS[scheme] else f":{port}")
+def _origin_text(origin: _Origin) -> str:
+    """An origin in its normal form.
+
+    Lower case, an IPv6 host in its compressed spelling, and no port when it is the scheme's
+    default.
+    """
+    host = origin.host if isinstance(origin.host, str) else f"[{origin.host.compressed}]"
+    default_port = origin.port == _DEFAULT_PORTS[origin.scheme]
+    return f"{origin.scheme}://{host}" + ("" if default_port else f":{origin.port}")
 
 
 def _allowed_origin_entry(entry: object) -> str:
@@ -140,7 +160,7 @@ def _allowed_origin_entry(entry: object) -> str:
     An entry is ``http://host[:port]`` or ``https://host[:port]`` with a port from 1 to 65535.
     """
     origin = _parse_origin(entry)
-    if origin is None or not 1 <= origin[2] <= 65535:
+    if origin is None:
         raise ValueError(
             f"allowed_origins entry {entry!r} is not an origin: write scheme://host[:port] "
             "with http or https (no path, trailing slash, wildcard, space or null)"
@@ -149,7 +169,7 @@ def _allowed_origin_entry(entry: object) -> str:
 
 
 def _checked_allowed_origins(entries: object) -> list[str]:
-    """``allowed_origins`` as a list of valid entries in normal form; raise ``ValueError`` otherwise.
+    """``allowed_origins`` as valid entries in normal form; raise ``ValueError`` otherwise.
 
     ``Settings`` runs it at construction. ``serve()`` runs it again, because a value assigned
     to the field afterwards is not validated by pydantic.

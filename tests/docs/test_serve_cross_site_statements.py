@@ -38,8 +38,11 @@ CURL_PAGES = sorted(
         ROOT / "README.zhTW.md",
     ]
 )
-_TOOL_ROUTE = re.compile(r"/(?:tools|" + "skills" + r")/[A-Za-z0-9_{<$-]")
-_SENDS_BODY = re.compile(r"\s(?:-d|--data|--data-raw|--data-binary|--json)\s")
+_TOOL_ROUTE = re.compile(r"/(?:tools|skills)/[A-Za-z0-9_{<$-]")
+_CURL = re.compile(r"\s*(?:[$>]\s+)?curl\s")
+_SENDS_BODY = re.compile(
+    r"\s(?:-d|--data(?:-raw|-binary|-urlencode)?|--json|-F|--form)(?=[\s'\"=@{])"
+)
 _JSON_HEADER = re.compile(r"content-type:\s*application/json", re.IGNORECASE)
 
 
@@ -48,7 +51,7 @@ def curl_commands(text: str) -> list[str]:
     commands: list[str] = []
     lines = iter(text.splitlines())
     for line in lines:
-        if not line.lstrip().startswith("curl "):
+        if not _CURL.match(line):
             continue
         command = line
         while command.rstrip().endswith("\\"):
@@ -80,4 +83,6 @@ def test_the_curl_scan_finds_a_body_sent_without_the_header():
     page = "curl http://localhost:8765/tools/add \\\n  -d '{}'\ncurl http://localhost:8765/tools\n"
 
     assert [needs_json_header(c) for c in curl_commands(page)] == [True, False]
+    assert needs_json_header(curl_commands("$ curl x/tools/add -d'{}'")[0])
+    assert needs_json_header(curl_commands("curl x/tools/add -F a=1")[0])
     assert not needs_json_header('curl x/tools/add -H "Content-Type: application/json" -d "{}"')

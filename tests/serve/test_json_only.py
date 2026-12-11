@@ -16,12 +16,20 @@ pytest.importorskip("fastapi")
 from starlette.websockets import WebSocket  # noqa: E402
 
 from cantus.config import Settings  # noqa: E402
+from tests.serve.test_origin_check import (  # noqa: E402
+    BEARER,
+    LAN,
+    LOOPBACK,
+    OPEN,
+    ORIGIN_BODY,
+    XFF,
+    _bearer,
+    _records,
+)
 from tests.serve.test_remote_access import _client, _recording_app  # noqa: E402
 
 MEDIA_BODY = b'{"detail":"Content-Type must be application/json"}'
 BODY = b'{"a": 1, "b": 2}'
-LOOPBACK = "http://127.0.0.1:8765"
-LAN = "http://192.168.1.5:8765"
 
 
 def _post(app, content_type, path="/tools/add", base_url=LOOPBACK, headers=None, method="POST"):
@@ -42,6 +50,8 @@ def test_a_text_plain_tool_call_is_refused_and_runs_no_tool():
     assert calls == []
 
 
+# Not test_host_check's `_asgi_request`: that helper always adds `Content-Type:
+# application/json`, and these rows need none, one or several values of their own.
 def _raw(app, *content_types, **kwargs):
     """Raw ASGI `POST /tools/add` carrying exactly the given `Content-Type` header values."""
     import asyncio
@@ -128,16 +138,6 @@ def test_a_bodyless_call_to_a_tool_without_parameters_is_refused():
 # --- the `media-type` record (D16) ------------------------------------------------
 
 MEDIA_ADVICE = "send the header Content-Type: application/json; with curl, add it with -H"
-
-
-def _records(caplog):
-    return [
-        r.getMessage()
-        for r in caplog.records
-        if r.name == "cantus.serve"
-        and r.levelname == "WARNING"
-        and r.getMessage().startswith("refused ")
-    ]
 
 
 @pytest.mark.parametrize(
@@ -261,19 +261,10 @@ def test_channels_are_not_media_type_checked_and_a_root_path_is_followed():
     assert calls == []
 
 
-TOKEN = "t0k-for-tests"
-BEARER = {"Authorization": f"Bearer {TOKEN}"}
-XFF = {"X-Forwarded-For": "203.0.113.7"}
-OPEN = {"allow_unauthenticated_remote": True}
 FOREIGN_HOST = {"Host": "attacker.example:8765"}
 FOREIGN_ORIGIN = {"Origin": "http://localhost:8899"}
 REMOTE_BODY = b'{"detail":"Remote access requires authentication"}'
 HOST_BODY = b'{"detail":"Host not allowed"}'
-ORIGIN_BODY = b'{"detail":"Origin not allowed"}'
-
-
-def _bearer(**kwargs):
-    return Settings(auth_mode="bearer", bearer_token=TOKEN, **kwargs)
 
 
 @pytest.mark.parametrize(

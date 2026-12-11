@@ -107,7 +107,7 @@ cantus serve --host 127.0.0.1 --port 8765 --auth-mode bearer --registry-import m
 
 如果沒設 `CANTUS_SERVE_BEARER_TOKEN`，`--auth-mode bearer` 不會啟動伺服器，而是直接結束，結束代碼是 1。呼叫端要用 `Authorization: Bearer <token>` 帶上 token。
 
-**安全提醒：** 綁 `127.0.0.1` 擋得住其他電腦。你自己瀏覽器裡開著的網頁仍然能對 loopback 上的伺服器送出請求；伺服器會拒絕其中會執行 tool 的請求（其他網站的網頁拿到 `403 Origin not allowed`，不是 `application/json` 的 tool 呼叫拿到 `415`），bearer auth 則是這些檢查後面的另一道防線，也擋在這台機器上其他程式的前面。這份教學從頭到尾都不需要 `--host 0.0.0.0`，因為下面的 tunnel 連的就是 `127.0.0.1`。bearer auth 管不到 `/docs`、`/openapi.json` 和 `/redoc`：這三個路由仍然公開，而且會列出每個 tool 的名稱、說明與參數。關掉它們的方法見 [`cantus.serve` 核心](./protocols/serve.md#documentation-routes)。
+**安全提醒：** 綁 `127.0.0.1` 擋得住其他電腦。你自己瀏覽器裡開著的網頁仍然能對 loopback 上的伺服器送出請求；伺服器會拒絕其中的 tool 呼叫（其他網站的網頁拿到 `403 Origin not allowed`，不是 `application/json` 的 tool 呼叫拿到 `415`），bearer auth 則是這些檢查後面的另一道防線，也擋在這台機器上其他程式的前面。這份教學從頭到尾都不需要 `--host 0.0.0.0`，因為下面的 tunnel 連的就是 `127.0.0.1`。bearer auth 管不到 `/docs`、`/openapi.json` 和 `/redoc`：這三個路由仍然公開，而且會列出每個 tool 的名稱、說明與參數。關掉它們的方法見 [`cantus.serve` 核心](./protocols/serve.md#documentation-routes)。
 
 這個 CLI 接受幾種覆寫參數：`--host`、`--port`、`--auth-mode {none,bearer,api-key}`、`--dashboard` / `--no-dashboard`，以及一個或多個 `--channels DOTTED_PATH`。沒設定的旗標會往下退到 `CANTUS_SERVE_*` 環境變數，最後再退到 `Settings` 預設值；按 `Ctrl-C` 就能讓 uvicorn 優雅關機。
 

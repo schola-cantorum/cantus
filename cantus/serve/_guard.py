@@ -18,8 +18,9 @@ forwarding header; otherwise it is *local*.
   entry, else it is refused with 403. This is what stops a page on another site from calling
   the server. Every request meets it except one that arrived on a remote IP address; a
   credential does not exempt a request. No CORS header is added.
-- A ``POST`` to a Tool route, local or remote, must send ``Content-Type: application/json``,
-  else it is refused with 415: a page cannot send that type cross-site without a preflight.
+- A ``POST`` under a Tool prefix (a Tool call, an unknown Tool name or any other route
+  registered there), local or remote, must send ``Content-Type: application/json``, else it
+  is refused with 415: a page cannot send that type cross-site without a preflight.
 
 The checks run in that order and the first that fails answers; authentication runs later, in
 the route. Paths under ``/channels/`` are not guarded. The refusal record's grammar
@@ -39,7 +40,7 @@ from typing import Any
 from starlette.datastructures import Headers
 from starlette.routing import Match
 
-from cantus.config import AuthMode, _OriginKey, _parse_origin
+from cantus.config import AuthMode, _Origin, _parse_origin
 from cantus.serve.security import _credential_accepted, require_auth
 
 Scope = MutableMapping[str, Any]
@@ -141,7 +142,7 @@ def log_method(scope: Scope) -> str:
 def _header_values(scope: Scope, name: bytes) -> list[str]:
     """Every value of the request header ``name`` (lower case), decoded as Latin-1."""
     return [
-        bytes(value).decode("latin-1")
+        value.decode("latin-1")
         for key, value in scope.get("headers", [])
         if key.lower() == name
     ]
@@ -351,21 +352,19 @@ def _ipv6_entries(allowed: list[str]) -> set[ipaddress.IPv6Address]:
 # --- the Origin check -------------------------------------------------------------
 
 
-def is_own_origin(origin: _OriginKey, scope: Scope) -> bool:
+def is_own_origin(origin: _Origin, scope: Scope) -> bool:
     """True for ``http://<h>:<p>``: ``<h>`` a loopback name, ``<p>`` the connection's port.
 
     ``<h>`` is ``localhost`` or a loopback IP literal as the ``Host`` check reads one. There
-    is no own origin when the connection address is absent or has no port.
+    is no own origin when the connection address is absent or its port is not a number.
     """
     address = _connection_address(scope)
     if address is None or not isinstance(address[1], int):
         return False
-    scheme, host, port = origin
-    if scheme != "http" or port != address[1]:
+    if origin.scheme != "http" or origin.port != address[1]:
         return False
-    if isinstance(host, str):
-        return host == "localhost" or (_is_ipv4(host) and is_loopback_host(host))
-    return is_loopback_host(str(host))
+    # A parsed host is a name without ":" or an IPv6 address, so this reads it as D5 does.
+    return is_loopback_host(str(origin.host))
 
 
 PAGE_ADVICE = (
@@ -380,7 +379,7 @@ NO_ORIGIN_ADVICE = (
 NOT_A_BROWSER_ADVICE = (
     "this is not an Origin a browser sends; a client of your own should send none"
 )
-_OTHER_SCHEME = re.compile(r"(?!https?://)[a-z][a-z0-9+.-]*://", re.IGNORECASE)
+_OTHER_SCHEME = re.compile(r"(?!https?://)[a-z][a-z0-9+.-]*://", re.IGNORECASE | re.ASCII)
 
 
 def _origin_advice(scope: Scope) -> str:
@@ -400,7 +399,11 @@ MEDIA_TYPE_ADVICE = "send the header Content-Type: application/json; with curl, 
 
 
 def is_tool_call(scope: Scope) -> bool:
-    """True for an HTTP ``POST`` whose path, ``root_path`` removed, is under a Tool prefix."""
+    """True for an HTTP ``POST`` whose path, ``root_path`` removed, is under a Tool prefix.
+
+    That covers a call to a Tool, to a name no Tool has, and to any other ``POST`` route
+    registered under the prefix.
+    """
     return (
         scope["type"] == "http"
         and scope.get("method") == "POST"
@@ -445,7 +448,11 @@ def _local_advice(scope: Scope) -> str:
 
 
 class RemoteGateAtBuild:
-    """What ``serve()`` decided at build time: auth attached, opt-out set, allowed names and origins."""
+    """What ``serve()`` decided at build time.
+
+    Whether auth was attached, whether the opt-out was set, and the allowed host names and
+    origins.
+    """
 
     def __init__(
         self,
@@ -500,8 +507,9 @@ class RequestGuard:
                 )
                 await refuse(scope, receive, send, 403, REMOTE_DETAIL)
                 return
-            origin_checked = not arrived_on_remote_ip(scope)
-            host_checked = origin_checked and not self._relayed_exempt(scope)
+            on_remote_ip = arrived_on_remote_ip(scope)
+            origin_checked = not on_remote_ip
+            host_checked = not on_remote_ip and not self._relayed_exempt(scope)
             advice = RELAY_ADVICE if remote_by_header(scope) else _local_advice(scope)
         else:
             host_checked = origin_checked = True
@@ -606,7 +614,14 @@ class RequestGuard:
         return host_is_allowed(values[0], allowed)
 
     def _origin_allowed(self, scope: Scope) -> bool:
-        """Whether the request carries no ``Origin`` header, or exactly one naming an allowed origin."""
+        """Whether the request carries no ``Origin`` header, or exactly one that is allowed.
+
+        Allowed are the server's own origins (:func:`is_own_origin`) and ``allowed_origins``
+        entries. An entry counts only if it was there when ``serve()`` built the app and
+        still is, so settings changed after build can only tighten the check. Origins are
+        compared, not spellings, and a current value that is not a list, or a current entry
+        that is not a valid origin, counts as absent.
+        """
         values = _header_values(scope, b"origin")
         if not values:
             return True
@@ -618,10 +633,10 @@ class RequestGuard:
         if is_own_origin(origin, scope):
             return True
         built = {_parse_origin(entry) for entry in self._built().allowed_origins}
-        current = self._state.settings.allowed_origins
+        current = getattr(self._state.settings, "allowed_origins", None)
         if not isinstance(current, (list, tuple)):
             return False
-        # Origins are compared, not spellings; an entry that is no origin parses to None.
+        # An entry that is no origin parses to None, which no request's origin equals.
         return origin in built and origin in {_parse_origin(entry) for entry in current}
 
     def _remote_allowed(self) -> bool:
