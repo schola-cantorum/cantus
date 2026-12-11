@@ -2,7 +2,7 @@
 id: T-0039
 title: Cross-site browser calls are refused (Origin check, JSON-only Tool calls)
 epic: 0002-serve-hardening
-status: todo
+status: processing
 blocked_by: [T-0031, T-0038]
 ---
 
@@ -54,3 +54,16 @@ the marker, the ticket build does not, and its log shows `POST` and `OPTIONS /to
 擋下跨站的瀏覽器呼叫：本機請求帶了不是自己的 Origin 就回 403；Tool 呼叫不是 `application/json` 一律回 415。新增並驗證 `allowed_origins`。四項檢查都到齊後，在這裡重新驗證整個檢查順序。stage 8 用真的瀏覽器跑 C2 探測，先跑 v0.7.0 對照組，每次都在新的空目錄裡跑。
 
 ## Comments
+
+- Stage 5 entry (2026-12-11): T-0038 is `done` on `main` (`7bafc69`). Test plan and contract
+  decisions D12–D18: `.proj.specs/0002-serve-hardening/reports/T-0039/test-plan.md`, approved
+  2026-12-11 after the challenger gate. The user decided that day: a remote request that did not
+  arrive on a remote IP address meets the `Origin` check (D14 option B, a reading of AC-01 and TR-05
+  against their letter, as H2 was); the `origin` record carries one of three advice sentences and
+  the `media-type` record one (D16); own origins are `http` only (D12); no warning for a shared
+  domain in `allowed_origins` (D13).
+
+- Readings stated (they change how the frozen spec is read; judged at stages 6 and 8): the test
+  plan's "Readings this ticket states" section (AC-03's WebSocket refusal with T-0037's D3; AC-01 and
+  TR-05 with D14; §2.3's order with D17; own origins on port 80; TR-31's media-type value; AC-05's
+  "missing" for a bodyless `POST`).
