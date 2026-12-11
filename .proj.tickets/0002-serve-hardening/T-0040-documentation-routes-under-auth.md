@@ -2,7 +2,7 @@
 id: T-0040
 title: Documentation routes require authentication when auth is on
 epic: 0002-serve-hardening
-status: review
+status: done
 blocked_by: [T-0031]
 ---
 
