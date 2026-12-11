@@ -67,4 +67,5 @@ The five packages, and why each is a decision rather than a bump:
   held by google-genai) and lmnr; no version those parents allow is outside the advisories. T-0045
   acknowledged the four ids on the `main` and `openhands` matrix entries with
   `acknowledged_for: "orjson==3.13.0"`, so the job fails again as soon as another orjson is
-  installed. The shared list is unchanged at four entries.
+  installed; a fix the resolver does not pick (for example a 4.x release, which lmnr excludes)
+  would not trigger that and is revisited by hand. The shared list is unchanged at four entries.

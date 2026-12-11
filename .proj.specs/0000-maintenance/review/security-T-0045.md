@@ -24,7 +24,7 @@
 
 ## 使用者需要知道的殘留風險
 
-- 這張票讓稽核轉綠，**沒有降低任何使用者的風險**：裝了 `dspy`、`langchain`（搭配 `all`）或 `openhands` 的環境仍然有 `orjson` 3.13.0 與 4 筆沒有修正版的 advisory。`cantus-agent[serve]` 等不含這些 extra 的安裝沒有 `orjson`。
+- 這張票讓稽核轉綠，**沒有降低任何使用者的風險**：裝了 `dspy`、`langchain`（搭配 `all`）或 `openhands` 的環境仍然有 `orjson` 3.13.0 與 4 筆沒有修正版的 advisory。不裝 extra，以及單獨裝 `serve`、`tui`、`mcp`、`huggingface` 或 provider extra 的解析結果裡沒有 `orjson`（其他組合沒有解析）。
 - 把 `orjson` 限制在 3.10.6 以下可以避開其中兩個 heap overflow，但要改相依宣告、會改變使用者裝到的版本，而且引用的文章不建議降版。這張票沒有做，由使用者決定是否另開票。
 - 修正版若以上層套件裝不到的版本發布（例如 4.x 而 lmnr 要求 `<4`），該 group 會維持綠燈，要靠人工回頭看。
 

@@ -11,8 +11,8 @@ lightweight_reason: Adds acknowledgements to .github/workflows/supply-chain.yml,
 
 On 2026-12-11 `pip-audit (main)` and `pip-audit (openhands)` failed on PR #88 (run 48715665712) with
 `orjson 3.13.0` and `PYSEC-2026-4403`, `-4404`, `-4405`, `-4406`. The PR changes no dependency,
-workflow or script; the advisories were published on 2026-12-08 and 2026-12-10 against a version the
-audit had been installing all along. Every branch fails the same way until this is handled.
+workflow or script; the advisories were published on 2026-12-08 and 2026-12-10 against 3.13.0, the
+newest release since October, which the audit had very likely been installing all along (inferred). Every branch fails the same way until this is handled.
 
 Findings (`.proj.specs/0000-maintenance/reports/T-0045/research.md`): no fixed orjson release
 exists, and no version the parents allow is outside the advisories, so a version bound cannot clear
@@ -43,7 +43,7 @@ group installs (the user's choice on 2026-12-11, option B).
 
 ## 給使用者（zh-TW）
 
-`orjson` 3.13.0 被公布了 4 個還沒有修正版的漏洞，所以每個分支的 supply-chain 檢查都會紅。cantus 自己不用 `orjson`，它是 `dspy`、`langchain`（和 `all` 一起裝時）與 `openhands` 這三個 extra 帶進來的；只裝 `cantus-agent[serve]` 的學生環境裡沒有它。版本限制救不了（沒有任何可用版本不在受影響範圍內），所以這張票在 workflow 裡明確認列這 4 筆、寫清楚理由與何時回頭看。你在 2026-12-11 選了寫在 `main` 與 `openhands` 兩個 group 各自的 matrix 項目上：只要裝到的 `orjson` 不再是 3.13.0（例如上游發了修正版），這個檢查就會紅，提醒把認列拿掉。workflow 裡的規則說明也跟著改成允許這種寫法用在多個 group 都裝的套件。
+`orjson` 3.13.0 被公布了 4 個還沒有修正版的漏洞，所以每個分支的 supply-chain 檢查都會紅。cantus 自己不用 `orjson`，它是 `dspy`、`langchain`（和 `all` 一起裝時）與 `openhands` 這三個 extra 帶進來的；只裝 `cantus-agent[serve]` 的學生環境裡沒有它。版本限制救不了（沒有任何可用版本不在受影響範圍內），所以這張票在 workflow 裡明確認列這 4 筆、寫清楚理由與何時回頭看。你在 2026-12-11 選了寫在 `main` 與 `openhands` 兩個 group 各自的 matrix 項目上：只要裝到的 `orjson` 不再是 3.13.0（例如上游發了修正版），這個檢查就會紅，提醒把認列拿掉。例外：修正版若以解析不到的形式發布（例如 4.x，而 `openhands` 這邊的上層套件要求 `<4`；或只有 pre-release），該 group 會維持綠燈，要靠人工回頭看。workflow 裡的規則說明也跟著改成允許這種寫法用在多個 group 都裝的套件。
 
 ## Comments
 
@@ -67,9 +67,11 @@ group installs (the user's choice on 2026-12-11, option B).
   | workflow guardrails | `tests/test_guardrail_config.py` (65) | 65 passed with the change | AC 2 | the acknowledgement fields are not inspected by any test |
   | the audit step | local run, `reports/T-0045/step-local-run.txt` | control (acknowledged) exit 0 ("No known vulnerabilities found, 4 ignored"); fields removed exit 1 ("Found 4 known vulnerabilities in 1 package"); orjson 3.12.0 exit 1 with the stale message | AC 1 | the groups' full closures were not installed locally; the PR's workflow run covers them |
 
-- Revisit when (the version check enforces only the first; the rest is by hand): the orjson a group
-  installs is no longer 3.13.0 (the job fails); orjson, or a fork the parents move to, publishes a
-  fix that a parent's range cannot reach (lmnr allows `<4`); dspy, langsmith as held by google-genai,
+- Revisit when (the version check catches the first, and a parent dropping orjson altogether, since
+  the job also fails when the package is absent; the rest is by hand): the orjson a group installs
+  is no longer 3.13.0; orjson, or a fork the parents move to, publishes a
+  fix the resolver does not pick (outside a parent's range: lmnr allows `<4`; a pre-release; another
+  release line); dspy, langsmith as held by google-genai,
   or lmnr stops requiring orjson; the next release is prepared.
 
 - Not done here, by scope:
@@ -93,4 +95,9 @@ group installs (the user's choice on 2026-12-11, option B).
   Dispositions: `.proj.specs/0000-maintenance/reports/T-0045/stage6.md`; security report:
   `.proj.specs/0000-maintenance/review/security-T-0045.md` (no finding at the report threshold).
   Acceptance criterion 3 is open until the workflow runs on the PR.
+
+- Delta review of the fixes (2026-12-11): one `harness-reviewer` invocation read the committed
+  workflow against `origin/main` and the records; findings G-1 to G-18 and their dispositions are in
+  `reports/T-0045/stage6.md`. The comment edits that answer it were not reviewed again; they change
+  no key, value or script line.
 
