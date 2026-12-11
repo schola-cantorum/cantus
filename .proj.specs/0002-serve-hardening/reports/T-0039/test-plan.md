@@ -358,3 +358,39 @@ and its 415, breaking for `curl -d` without the header, bodyless calls, form pos
 and `media-type` records and their advice sentences (D16); the full order (D17); `allowed_origins`
 read at build and only tightened afterwards; no CORS headers (D18); `serve()` raising `ValueError`
 for an invalid `allowed_origins` assigned after construction (D13).
+
+## Notes added after approval (the rows above are unchanged)
+
+Stage 5, 2026-12-11.
+
+- **R\* rows.** Green when first run, so guard rows proved by the mutation named: the refused
+  `Origin` values (N12; 32 cases, later 34), the three after-build rows (N20, N21, N22), the
+  WebSocket refusal row (N28) and `POST /tools/unknown` (N33). The option-B row was red (200 before
+  the check was widened) and stayed an R row; N26 covers it as well.
+- **Settings rows.** The invalid-entry cases passed before the field existed, for the wrong reason
+  (pydantic rejects an unknown field); they were not observed red once the field existed, because
+  the field and its validator were added together. N1 to N4 prove the validator.
+- **Escaping row.** Header bytes are decoded as Latin-1, so U+202E cannot appear in a header value:
+  the test sends its three UTF-8 bytes, which are written `\u00e2`-as-is, `\x80` and `\u00ae`-as-is
+  (a C1 control escaped, two printable Latin-1 letters kept), and one U+00A0, written `\u00a0`.
+- **`/hooks/x` in the "does not apply" row.** A `text/plain` body reaches the hook's route, which
+  answers 422 itself (its handler takes a JSON object); the row asserts that answer, not a handler
+  call.
+- **Cases added beyond the rows.** A bracketed host that is not IPv6 (`http://[::g]`,
+  `http://[127.0.0.1]:8765`) as an entry and as an `Origin`; `file://` and `localhost:8765` in the
+  advice row; a valid `allowed_origins` variable starts the server.
+- **Existing tests changed.** `tests/serve/test_host_check.py`: T-0038's by-header TR-05 test drops
+  its foreign `Origin` (option B). `tests/legacy/test_alias_routes.py`: the two malformed-JSON
+  cases send `Content-Type: application/json`. No other existing test changed.
+- **Helper.** `_guard.py` reads header values through one function (`_header_values`), used by the
+  `Host`, `Origin` and media-type checks and by `header_log_value`; T-0038's tests pass unchanged.
+- **Legacy sweep.** The alias prefix in `JSON_ONLY_PREFIXES` carries the `legacy-alias` line marker
+  that `tests/test_rename_sweep.py` honours under `cantus/`; the pages name the alias only as "its
+  v0.6 alias".
+- **Docs row.** The `curl` scan also covers `README.zhTW.md` (the plan's "two READMEs"). Sentences
+  amended rather than scanned for: the production warning, the config-cliff note and `tui.md`
+  (their advice stands; the reason now names other programs on the machine).
+- **`docs/api/`.** `scripts/gen_docs_api.mjs` was run after the page changes and produced no
+  difference.
+- **Measured versions.** fastapi 0.167.0, starlette 1.10.0, uvicorn 0.56.0, httpx 0.29.0,
+  pydantic-settings 2.16.4, Python 3.13.11.
