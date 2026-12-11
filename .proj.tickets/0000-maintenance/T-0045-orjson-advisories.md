@@ -2,7 +2,7 @@
 id: T-0045
 title: Supply-chain audit fails on four orjson advisories that have no fixed release
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: []
 lightweight_reason: Adds acknowledgements to .github/workflows/supply-chain.yml, rewrites that file's rule for where an acknowledgement goes, and adds the records around them. No change to cantus/ runtime behaviour or public API, and no dependency declaration changes. The workflow edit means stage 7 still runs.
 ---
@@ -94,10 +94,21 @@ group installs (the user's choice on 2026-12-11, option B).
   a security candidate pass with an independent false-positive pass read the uncommitted change.
   Dispositions: `.proj.specs/0000-maintenance/reports/T-0045/stage6.md`; security report:
   `.proj.specs/0000-maintenance/review/security-T-0045.md` (no finding at the report threshold).
-  Acceptance criterion 3 is open until the workflow runs on the PR.
+  Acceptance criterion 3 was open at that point; see stage 8.
 
 - Delta review of the fixes (2026-12-11): one `harness-reviewer` invocation read the committed
   workflow against `origin/main` and the records; findings G-1 to G-18 and their dispositions are in
   `reports/T-0045/stage6.md`. The comment edits that answer it were not reviewed again; they change
   no key, value or script line.
+
+- Stage 8 (2026-12-11), on the real surface: the supply-chain workflow on PR #89, run 48726271901,
+  head `cbc2e32`. All three jobs passed. `pip-audit (main)`: "Group-scoped acknowledgements: 4",
+  "No known vulnerabilities found, 10 ignored" (the four orjson ids on the matrix entry and six
+  matches from the shared list). `pip-audit (openhands)`: "Group-scoped acknowledgements: 4", "No
+  known vulnerabilities found, 4 ignored". `pip-audit (mlx)`: "Group-scoped acknowledgements: 0", "No
+  known vulnerabilities found". The PR's other seven checks passed at the same head (pytest on 3.10,
+  3.11 and 3.12, ruff + mypy, the dev-path check, the collaboration-structure check, the docs
+  build). Acceptance criterion 3 is met. Not verified: the stale-version failure on a real runner
+  (covered by the local run only), and what the job does once a fixed orjson is published.
+  The commit that adds this record changes the ticket only.
 
