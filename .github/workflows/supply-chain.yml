@@ -43,6 +43,32 @@ jobs:
             extras: "all,serve,tui,mcp,langchain,dspy,huggingface"
             os: ubuntu-latest
             python: "3.12"
+            # orjson 3.13.0, four advisories with no fixed release (T-0045,
+            # 2026-12-11): PYSEC-2026-4403 (loads: one object key substituted
+            # for another on a hash match, also across requests in a process),
+            # -4404 and -4406 (dumps: heap overflows in the compact writer),
+            # -4405 (loads: released memoryview). 3.13.0 is the newest release
+            # on PyPI. No orjson version the
+            # parents allow clears the audit: dspy 3.5.0 requires >=3.9.0 and
+            # langsmith 0.8.5 (held there by google-genai through `all`)
+            # >=3.9.14, inside PYSEC-2026-4403's range (2.0.10 to 3.13.0).
+            # As of 2026-12-11 no cantus/ code imports orjson and `cantus
+            # serve` does not use it; the known paths for users of this group
+            # are running dspy modules and switching LangSmith tracing on.
+            # `acknowledged_for` fails the job once the orjson installed in
+            # this group is no longer 3.13.0. Then delete both fields from
+            # this entry, or, if the new version is still inside some of the
+            # advisories, rewrite the entry for it (version, IDs and this
+            # comment); either way correct the "As of T-0045" sentence in the
+            # rules below. `openhands` resolves orjson on its own and fails
+            # separately: its comment refers to this one, so move the
+            # description there if this entry goes first. A fix the resolver
+            # does not pick (a pre-release, another release line, a fork)
+            # leaves this green: see the ticket's "Revisit when". Research:
+            # .proj.specs/0000-maintenance/reports/T-0045/research.md
+            acknowledged_for: "orjson==3.13.0"
+            acknowledged: >-
+              PYSEC-2026-4403 PYSEC-2026-4404 PYSEC-2026-4405 PYSEC-2026-4406
           # Pinned to 3.12 by its own environment marker. This is the group
           # that carries litellm — the dependency the ARCH-2 item was written
           # about — so an audit that skipped it would miss its own motivating
@@ -51,9 +77,27 @@ jobs:
             extras: "openhands"
             os: ubuntu-latest
             python: "3.12"
-            # No group-scoped acknowledgement: the 42 pillow 12.3.0 IDs that
-            # T-0021 acknowledged here were removed once this extra resolved
-            # pillow 13.0.0, which fixes them (T-0020, 2026-11-20).
+            # The 42 pillow 12.3.0 IDs that T-0021 acknowledged here were
+            # removed once this extra resolved pillow 13.0.0, which fixes them
+            # (T-0020, 2026-11-20).
+            # orjson 3.13.0: the four advisories with no fixed release that
+            # T-0045 acknowledged on 2026-12-11 (described on the `main` entry
+            # above and in that ticket's research file), acknowledged here on
+            # their own because this group resolves orjson separately, through
+            # lmnr 0.9.6 (>=3.0.0,<4), which openhands-sdk pulls. As of
+            # 2026-12-11 the known paths for users of this extra are running
+            # OpenHands with observability on (lmnr) and, for someone who also
+            # installs and runs the LiteLLM proxy, that proxy. When the orjson
+            # installed in this group is no longer 3.13.0 the job fails: then
+            # delete both fields from this entry, or rewrite it for the new
+            # version (version, IDs and this comment) if that is still inside
+            # some of the advisories; either way correct the "As of T-0045"
+            # sentence in the rules below. `main` fails separately. lmnr's
+            # `<4` means a fix released as 4.x leaves this group green, as does
+            # one the resolver does not pick: see the ticket's "Revisit when".
+            acknowledged_for: "orjson==3.13.0"
+            acknowledged: >-
+              PYSEC-2026-4403 PYSEC-2026-4404 PYSEC-2026-4405 PYSEC-2026-4406
           # Its environment marker restricts it to darwin/arm64, so on a Linux
           # runner this group would install nothing and audit nothing.
           - group: mlx
@@ -100,9 +144,11 @@ jobs:
       #
       # A finding fails this job by design. To acknowledge an advisory that
       # cannot be acted on, add its ID WITH a comment naming the advisory and
-      # why it is unactionable: on the matrix entry (`acknowledged`, see below)
-      # when only one group installs the package, otherwise as
-      # `--ignore-vuln <ID>` in the shared list below. Do not reach for
+      # why it is unactionable: preferably on the matrix entry (`acknowledged`,
+      # see below) of each group that installs the package, where a version
+      # check makes the job fail once the acknowledgement is out of date; or
+      # as `--ignore-vuln <ID>` in the shared list below, which has no such
+      # check and applies to every group. Do not reach for
       # `continue-on-error`: a warning nobody reads is not a guardrail, which is
       # the failure this whole workflow exists to correct.
       #
@@ -117,18 +163,28 @@ jobs:
       # (2026-11-10), all through `dspy` / `langchain`; the backlog ticket's
       # log records each removal.
       #
-      # An advisory that only one group installs is acknowledged on that
-      # group's matrix entry instead (`acknowledged`, space-separated IDs, with
-      # its own comment), so it cannot hide the same finding in another group.
-      # It must name the exact version it was written for in
+      # An advisory acknowledged on a group's matrix entry (`acknowledged`,
+      # space-separated IDs, with its own comment) applies to that group only,
+      # so it cannot hide the same finding in a group that was not meant to
+      # carry it. It must name the exact version it was written for in
       # `acknowledged_for` (`<package>==<version>`); the step fails when a
-      # different version is installed, so a lifted pin cannot leave stale
-      # IDs behind. As of 2026-11-20 no group has one: `openhands` carried 42
-      # pillow 12.3.0 IDs from T-0021 until the extra resolved pillow 13.0.0.
+      # different version is installed, so a lifted pin or a new release
+      # cannot leave stale IDs behind. `--ignore-vuln` is not scoped to a
+      # package (T-0021's review found it matching IDs and aliases across
+      # the group; not tested again since), and `acknowledged_for` checks one
+      # package's version, not which package a finding belongs to. The step
+      # checks one package per entry today: a group that needs a second one
+      # needs the script extended (a change stage 7 reviews) rather than an
+      # entry moved to the shared list, which would drop its version check. As of T-0045 (2026-12-11) `main` and `openhands`
+      # each carry the four orjson 3.13.0 IDs, which have no fixed release;
+      # `openhands` carried 42 pillow 12.3.0 IDs from T-0021 until the extra
+      # resolved pillow 13.0.0.
       #
       # Nothing outside these lists is acknowledged. A newly published advisory,
       # against any package in any of the three groups, still fails the job.
-      # Remove an entry the moment its package is bumped past the fix version.
+      # Remove a shared-list entry the moment its package is bumped past the
+      # fix version. A matrix entry makes the job fail on any version change,
+      # which is the cue to delete or rewrite it by hand.
       - name: Audit installed dependencies
         env:
           # Passed through the environment, not interpolated into the script.

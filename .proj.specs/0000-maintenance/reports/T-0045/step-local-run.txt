@@ -1,0 +1,31 @@
+# T-0045: the audit step run locally, 2026-12-11
+The step's script as extracted from .github/workflows/supply-chain.yml (yaml: jobs.audit.steps['Audit installed dependencies'].run), run with bash in two throwaway Python 3.12 environments holding only orjson, pip-audit 2.10.1 and a current pip. This exercises the acknowledgement and stale-version logic, not the groups' full dependency closures: the workflow run on the PR is the real surface.
+
+## fields removed (mutation)
+orjson 3.13.0, GROUP_ACKNOWLEDGED and GROUP_ACKNOWLEDGED_FOR empty: exit 1
+```
+Group-scoped acknowledgements: 0
+Found 4 known vulnerabilities in 1 package
+Name   Version ID              Fix Versions
+------ ------- --------------- ------------
+orjson 3.13.0  PYSEC-2026-4404
+orjson 3.13.0  PYSEC-2026-4405
+orjson 3.13.0  PYSEC-2026-4403
+orjson 3.13.0  PYSEC-2026-4406
+```
+
+## acknowledged (control)
+orjson 3.13.0, the matrix entry's values: exit 0
+```
+Group-scoped acknowledgements: 4
+No known vulnerabilities found, 4 ignored
+```
+
+## another orjson version (mutation)
+orjson 3.12.0, the matrix entry's values (written for 3.13.0): exit 1
+```
+Group-scoped acknowledgements: 4
+No known vulnerabilities found, 4 ignored
+::error::Group-scoped acknowledgements are for 'orjson==3.13.0' but orjson 3.12.0 is installed. Delete 'acknowledged' and 'acknowledged_for' from this group's matrix entry (see its comment).
+```
+
