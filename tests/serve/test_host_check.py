@@ -513,9 +513,8 @@ def _app_with_extra_routes(settings):
 @pytest.mark.parametrize(
     ("method", "path"),
     [
-        ("GET", "/openapi.json"),
-        ("GET", "/docs"),
-        ("GET", "/redoc"),
+        # T-0040 took the documentation routes out of this list: with auth on they demand a
+        # credential (tests/serve/test_documentation_routes.py).
         ("GET", "/nope"),
         ("GET", "/tools/add"),
         ("GET", "/extra"),

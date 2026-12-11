@@ -303,7 +303,13 @@ def test_secretstr_does_not_leak_in_repr_json_openapi_or_log(
 
     app = serve(_registry_with_echo(), settings=settings)
     client = TestClient(app, base_url=LOOPBACK_BASE_URL)
-    openapi = client.get("/openapi.json").json()
+    # The schema route needs the credential (T-0040): without it this would scan the 401 body.
+    schema_response = client.get(
+        "/openapi.json", headers={"Authorization": "Bearer correct-secret"}
+    )
+    assert schema_response.status_code == 200
+    openapi = schema_response.json()
+    assert "/tools/echo" in openapi["paths"]
     openapi_text = json.dumps(openapi)
     assert "correct-secret" not in openapi_text
     assert "correct-key" not in openapi_text

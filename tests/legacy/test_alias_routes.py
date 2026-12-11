@@ -604,6 +604,9 @@ def test_snapshot_keeps_both_lists_as_given_when_they_differ():
 
 # --- Row 32: gated routes ---------------------------------------------------
 
+# With auth on the documentation routes demand the credential too (T-0040), so every
+# expected list for `bearer` and `api-key` below holds them.
+_DOCS = ["/docs", "/docs/oauth2-redirect", "/openapi.json", "/redoc"]
 _INVOKE = ["/skills/add", "/skills/multiply", "/tools/add", "/tools/multiply"]
 _DASHBOARD = ["/events", "/health", "/skills", "/tools"]
 _INTROSPECTION = [
@@ -641,16 +644,16 @@ def _make(name: str):
 
 def test_gated_routes_lists_the_alias_paths_beside_the_primaries():
     assert _gated("none") == []
-    both = sorted(_INVOKE + _DASHBOARD + _INTROSPECTION)
+    both = sorted(_DOCS + _INVOKE + _DASHBOARD + _INTROSPECTION)
     assert _gated("bearer") == both
     assert _gated("api-key") == both
     off = {"dashboard_requires_auth": False, "introspection_requires_auth": False}
-    assert _gated("bearer", **off) == _INVOKE
+    assert _gated("bearer", **off) == sorted(_DOCS + _INVOKE)
     only_dash = {"dashboard_requires_auth": True, "introspection_requires_auth": False}
-    assert _gated("bearer", **only_dash) == sorted(_INVOKE + _DASHBOARD)
+    assert _gated("bearer", **only_dash) == sorted(_DOCS + _INVOKE + _DASHBOARD)
     only_intro = {"dashboard_requires_auth": False, "introspection_requires_auth": True}
-    assert _gated("bearer", **only_intro) == sorted(_INVOKE + _INTROSPECTION)
-    assert _gated("bearer", dashboard=False) == sorted(_INVOKE + _INTROSPECTION)
+    assert _gated("bearer", **only_intro) == sorted(_DOCS + _INVOKE + _INTROSPECTION)
+    assert _gated("bearer", dashboard=False) == sorted(_DOCS + _INVOKE + _INTROSPECTION)
 
 
 def test_gated_routes_with_introspection_off_lists_the_invoke_and_dashboard_paths():
@@ -659,7 +662,7 @@ def test_gated_routes_with_introspection_off_lists_the_invoke_and_dashboard_path
     settings = _settings("bearer", introspection=False)
     app = serve(Registry(tools=[_make("add"), _make("multiply")]), settings=settings)
 
-    assert collect_permissions(app, settings).gated_routes == sorted(_INVOKE + _DASHBOARD)
+    assert collect_permissions(app, settings).gated_routes == sorted(_DOCS + _INVOKE + _DASHBOARD)
 
 
 # --- Row 13, legacy half ----------------------------------------------------

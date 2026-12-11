@@ -1,0 +1,109 @@
+## build
+<s8>/venv/lib/python3.13/site-packages/cantus/__init__.py
+cantus 0.7.0 python 3.13.11 uvicorn 0.56.0 fastapi 0.167.0 macOS-27.2.1-arm64-arm-64bit-Mach-O
+## strays before
+none
+
+## 1. cantus serve --auth-mode bearer (port 8792; the token is random per run and not printed)
+pid 7393 bound 8792
+no token    GET  /openapi.json: 401 application/json {"detail":"Authentication required"}
+no token    HEAD /openapi.json: 401
+no token    GET  /docs: 401 application/json {"detail":"Authentication required"}
+no token    HEAD /docs: 401
+no token    GET  /redoc: 401 application/json {"detail":"Authentication required"}
+no token    HEAD /redoc: 401
+no token    GET  /docs/oauth2-redirect: 401 application/json {"detail":"Authentication required"}
+no token    HEAD /docs/oauth2-redirect: 401
+wrong token GET  /openapi.json: 401 application/json {"detail":"Authentication required"}
+wrong token HEAD /openapi.json: 401
+wrong token GET  /docs: 401 application/json {"detail":"Authentication required"}
+wrong token HEAD /docs: 401
+wrong token GET  /redoc: 401 application/json {"detail":"Authentication required"}
+wrong token HEAD /redoc: 401
+wrong token GET  /docs/oauth2-redirect: 401 application/json {"detail":"Authentication required"}
+wrong token HEAD /docs/oauth2-redirect: 401
+token       GET  /openapi.json: 200 application/json {"openapi":"3.1.0","info":{"title":"cantus","version":"0.7.0
+token       HEAD /openapi.json: 200
+token       GET  /docs: 200 text/html; charset=utf-8      <!DOCTYPE html>     <html>     <head>     <meta name="v
+token       HEAD /docs: 200
+token       GET  /redoc: 200 text/html; charset=utf-8      <!DOCTYPE html>     <html>     <head>     <title>cantus
+token       HEAD /redoc: 200
+token       GET  /docs/oauth2-redirect: 200 text/html; charset=utf-8      <!doctype html>     <html lang="en-US">     <head>     
+token       HEAD /docs/oauth2-redirect: 200
+paths in /openapi.json with the token: ['/tools', '/tools/add']
+documentation routes in gated_routes: ['/docs', '/docs/oauth2-redirect', '/openapi.json', '/redoc']
+POST /docs with the token: 405
+server stderr:
+INFO:     Started server process [7393]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8792 (Press CTRL+C to quit)
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [7393]
+server stdout:
+INFO:     127.0.0.1:53218 - "GET /openapi.json HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53220 - "HEAD /openapi.json HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53221 - "GET /docs HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53223 - "HEAD /docs HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53224 - "GET /redoc HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53225 - "HEAD /redoc HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53226 - "GET /docs/oauth2-redirect HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53227 - "HEAD /docs/oauth2-redirect HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53228 - "GET /openapi.json HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53229 - "HEAD /openapi.json HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53230 - "GET /docs HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53231 - "HEAD /docs HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53232 - "GET /redoc HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53233 - "HEAD /redoc HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53234 - "GET /docs/oauth2-redirect HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53235 - "HEAD /docs/oauth2-redirect HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53236 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53237 - "HEAD /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53238 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53239 - "HEAD /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53240 - "GET /redoc HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53241 - "HEAD /redoc HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53242 - "GET /docs/oauth2-redirect HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53243 - "HEAD /docs/oauth2-redirect HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53244 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53245 - "GET /introspection/permissions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53246 - "POST /docs HTTP/1.1" 405 Method Not Allowed
+
+## 2. a documentation URL under /channels/ (D23)
+auth none: exit 1
+cantus serve: error: docs_url='/channels/docs' (CANTUS_SERVE_DOCS_URL) puts a documentation route under /channels/. Requests to paths under /channels/ skip the remote gate and the Host and Origin checks, because those paths are for channel webhooks. Choose a path outside /channels/.
+port 8792 not bound
+auth bearer: exit 1
+cantus serve: error: docs_url='/channels/docs' (CANTUS_SERVE_DOCS_URL) puts a documentation route under /channels/. Requests to paths under /channels/ skip the remote gate and the Host and Origin checks, because those paths are for channel webhooks. Choose a path outside /channels/.
+port 8792 not bound
+docs_url /{p}/docs, auth none: exit 1
+cantus serve: error: docs_url='/{p}/docs' (CANTUS_SERVE_DOCS_URL) contains a brace. A documentation route must have a fixed path: a path parameter can make it answer under /channels/, where requests skip the remote gate and the Host and Origin checks. Remove the braces.
+
+## 3. cantus serve with auth off (port 8792)
+pid 7499 bound 8792
+auth off    GET  /openapi.json: 200 application/json {"openapi":"3.1.0","info":{"title":"cantus","version":"0.7.0
+auth off    HEAD /openapi.json: 200
+auth off    GET  /docs: 200 text/html; charset=utf-8      <!DOCTYPE html>     <html>     <head>     <meta name="v
+auth off    HEAD /docs: 200
+auth off    GET  /redoc: 200 text/html; charset=utf-8      <!DOCTYPE html>     <html>     <head>     <title>cantus
+auth off    HEAD /redoc: 200
+auth off    GET  /docs/oauth2-redirect: 200 text/html; charset=utf-8      <!doctype html>     <html lang="en-US">     <head>     
+auth off    HEAD /docs/oauth2-redirect: 200
+server stderr:
+<s8>/venv/lib/python3.13/site-packages/cantus/cli.py:403: UserWarning: cantus.serve: the /introspection endpoints are enabled and reachable without authentication (auth_mode=none). Anyone who can reach this server can read its introspection data. Set auth_mode to bearer or api-key to require credentials.
+  app = _build_app(registry, channels=channels, settings=settings)
+cantus serve: WARNING: auth-mode=none AND dashboard=on — server is unauthenticated and exposes dashboard endpoints. Set --auth-mode (bearer|api-key) or CANTUS_SERVE_DASHBOARD=false for production deployment.
+INFO:     Started server process [7499]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8792 (Press CTRL+C to quit)
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [7499]
+
+## strays after
+none
+port 8792 free
