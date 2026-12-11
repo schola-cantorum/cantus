@@ -394,3 +394,39 @@ Stage 5, 2026-12-11.
   difference.
 - **Measured versions.** fastapi 0.167.0, starlette 1.10.0, uvicorn 0.56.0, httpx 0.29.0,
   pydantic-settings 2.16.4, Python 3.13.11.
+
+Stage 6 and 7, 2026-12-11 (`reports/T-0039/stage6.md`, `review/security-T-0039.md`).
+
+- **D12, narrowed.** An `Origin` whose port is 0 or above 65535 is not read as an origin at all
+  (D12 said "1 to 5 digits, read as a number"). The answer is 403 either way; what changes is the
+  advice in the record, which is now the third sentence, since no `allowed_origins` entry can name
+  such a port (stage 6, P-2).
+- **D12, a port reported as text.** An ASGI server that reports the connection's port as text gives
+  no own origin (the ASGI specification says a number; uvicorn reports one) (P-13).
+- **D13 addition.** The pattern that reads an origin is ASCII-only: a scheme written with U+017F
+  (`httpſ`) is an invalid entry like any other, where it raised `KeyError` (P-1). An IPv6 host is
+  stored in its compressed spelling (`http://[FD00:0::1]:8765` as `http://[fd00::1]:8765`) (P-12).
+- **D18.** The guard reads `allowed_origins` with `getattr`, so a settings object without the field
+  counts as an empty list (stage 7, C-8).
+- **Mutations that differ from the ones the rows name.** "Own origins use `Settings.port`" (TR-17,
+  TR-24) is run as the constant 8765 (N8, N18), which is that setting's default and fails the same
+  cases. "Current entries parsed without catching errors" is run as a call that a non-string entry
+  cannot take (N22). "The media-type check run as a route dependency after `require_auth`" is run
+  as a check that waits for a valid credential (N40). "The two checks run after routing" is run by
+  letting the app handle the request before the refusal is sent (N42), as T-0038's M12 did.
+- **What proves the refused `Origin` values** (34 cases, a guard row since they passed when first
+  run): N12 fails 6 (a path, a fragment, a query, a trailing space, the comma-joined value); N44 the
+  zone identifier; N46 userinfo; N48 and N57 the repeated header (N48 two own origins, N57 a foreign
+  one followed by an own one); N49 the `https` spelling of an own origin; N50 the four foreign
+  hosts on the server's port; N51 the 25 values that cannot be read; N56 a foreign origin and an
+  own origin without its port. Every case fails under at least one of them.
+- **What proves the invalid entries** (31 cases): N55 (no validator) fails the 30 strings; the
+  thirty-first is a non-string, rejected by the field's type. N12, N44 to N47 and N4 each remove one
+  rule and fail the cases that rule alone rejects (15 cases between them); the other 15 strings are
+  rejected by the shape of the pattern itself, for which N55 is the only proof.
+- **Mutations N44–N57** cover the stage-6 and stage-7 fixes and the gaps above; 57 in all.
+- **The opt-out paragraph** (P row): amended to name the allowed origin; the warning text it quotes
+  ("web pages through DNS rebinding") is `OPT_OUT_WARNING`, kept by T-0038's D11.
+- **Cases added.** `http\u017f://a` and `http\u017f://a:1` as entries and appended after build;
+  `Origin: http://localhost:0` and `http://a.example:70000` in the advice row; U+00AD in the
+  escaping row; the own origin of a request on `http://testserver` (`http://localhost`).
