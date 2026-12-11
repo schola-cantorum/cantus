@@ -38,7 +38,7 @@ curl http://localhost:8765/health
 {"status":"ok","cantus_version":"0.7.0"}
 ```
 
-registry 裡的每個 tool 都會自動掛在 `POST /tools/{spec_for_llm.name}`。引數放在 JSON body 裡，回傳的形狀是 `{"result": <jsonable>}`。Swagger UI 預設掛在 `/docs`、OpenAPI JSON 在 `/openapi.json`、ReDoc 在 `/redoc`。每個 tool 的 `args_schema` 會直接投影到該 endpoint 的 `requestBody.application/json.schema`，所以學生只要打開 Swagger UI，就能一眼看出每個 tool 該怎麼呼叫。
+registry 裡的每個 tool 都會自動掛在 `POST /tools/{spec_for_llm.name}`。引數放在 JSON body 裡，回傳的形狀是 `{"result": <jsonable>}`。Swagger UI 預設掛在 `/docs`、OpenAPI JSON 在 `/openapi.json`、ReDoc 在 `/redoc`。每個 tool 的 `args_schema` 會直接投影到該 endpoint 的 `requestBody.application/json.schema`，所以學生只要打開 Swagger UI，就能一眼看出每個 tool 該怎麼呼叫。`auth_mode` 是 `bearer` 或 `api-key` 時，這三個路由需要憑證，而瀏覽器不會送憑證：見[文件路由](#documentation-routes)。
 
 別名過渡期內，v0.6 的路由路徑仍然可以呼叫，並會帶上 deprecation header；請見 [Tool 頁的遷移一節](./tool.md#migrating-from-skill)。
 
@@ -51,9 +51,9 @@ registry 裡的每個 tool 都會自動掛在 `POST /tools/{spec_for_llm.name}`�
 | `host` | `str` | `"127.0.0.1"` | uvicorn 綁定的 host；預設只開 localhost |
 | `port` | `int` | `8765` | uvicorn 綁定的 port |
 | `dashboard` | `bool` | `True` | 是否啟用 `/tools`、`/health`、`/events` 三個 dashboard endpoint |
-| `docs_url` | `str \| None` | `"/docs"` | Swagger UI 的掛載路徑；設成 `None` 就關閉 |
-| `openapi_url` | `str \| None` | `"/openapi.json"` | OpenAPI JSON 的路徑；設成 `None` 就關閉 |
-| `redoc_url` | `str \| None` | `"/redoc"` | ReDoc 的路徑；設成 `None` 就關閉 |
+| `docs_url` | `str \| None` | `"/docs"` | Swagger UI 的掛載路徑；設成 `None` 就關閉。必須是 `/channels/` 以外的固定路徑：見[文件路由](#documentation-routes) |
+| `openapi_url` | `str \| None` | `"/openapi.json"` | OpenAPI JSON 的路徑；設成 `None` 就關閉。路徑的規則相同 |
+| `redoc_url` | `str \| None` | `"/redoc"` | ReDoc 的路徑；設成 `None` 就關閉。路徑的規則相同 |
 | `auth_mode` | `AuthMode` | `AuthMode.NONE` | 認證模式。共三個 enum value：`"none"` / `"bearer"` / `"api-key"`。預設的 `NONE` 維持原本不需 auth 的行為 |
 | `api_key` | `SecretStr \| None` | `None` | api-key 模式用的 token（從 env 載入後以 `SecretStr` 包裝，所以 `repr`、JSON dump、OpenAPI schema 都不會洩漏它） |
 | `bearer_token` | `SecretStr \| None` | `None` | bearer 模式用的 token；`SecretStr` 行為同上 |
@@ -197,7 +197,7 @@ export CANTUS_SERVE_DASHBOARD_REQUIRES_AUTH=false
 
 - **`allowed_hosts`。** 這台機器額外可以用的名稱清單，例如 `Settings(allowed_hosts=["dev.local"])` 或 `CANTUS_SERVE_ALLOWED_HOSTS='["dev.local"]'`（JSON list）。每一項是不帶 port 的主機名稱或 IP；IPv6 可以加方括號也可以不加，名稱只能用 ASCII，所以國際化網域名稱要寫成 `xn--` 的形式。`*`、結尾的點、port 和 zone identifier 在建立 `Settings` 時就會被拒絕；建立之後才指定的值如果不是合法項目組成的 list，`serve()` 會丟 `ValueError`。請在呼叫 `serve()` 之前設定：之後才加進 `app.state.settings` 的項目不會生效。只加你自己設定的名稱，因為拒絕紀錄裡的 `host` 可能是攻擊網頁的網域。最好用你寫在自己 hosts 檔裡的名稱：同一個網路上的任何人都能回應 `.local` 名稱（例如上面的 `dev.local`）的查詢。它不是瀏覽器的 origin（用這些名稱開的頁面，origin 還要另外放進 [`allowed_origins`](#origin-check)），也不是用來開放 tunnel 的方法：`auth_mode=none` 時把中繼的公開名稱加進去，只要中繼不標記請求，或設了 opt-out，所有用這個名稱的請求都進得來。
 - **`0.0.0.0`。** `http://0.0.0.0:8765`（用 `--host 0.0.0.0` 時 uvicorn 印出的位址）跟其他名稱一樣會被拒絕。在執行伺服器的那台機器上，請開 `http://127.0.0.1:8765`；`cantus serve` 綁 `0.0.0.0` 或 `::` 時會在 stderr 印出該開的位址（綁 `::` 時是 `http://[::1]:8765`），除非你把綁定的位址放進了 `allowed_hosts`。
-- **經過中繼的請求。** 只因為中繼加的標頭才算遠端的請求（它是從 loopback 進來的），帶了有效憑證時不檢查 `Host`；它要去的路由在自己的 `dependencies` 裡列了 `require_auth` 時也不檢查，這時沒帶憑證會拿到該路由的 `401`。其他情況照樣檢查，`Host` 是外部名稱就回 `400`。所以經過 Cloudflare Tunnel 時，不需要憑證的路由（用 `dashboard_requires_auth=false` 或 `introspection_requires_auth=false` 開放的路由、文件路由、設了 opt-out 時的所有路由、對不到任何路由的路徑、WebSocket 路由）會回 `400`，除非請求帶了憑證，或 tunnel 的主機名稱在 `allowed_hosts` 裡（設了 opt-out 時沒有憑證可帶，只剩 `allowed_hosts` 這條路）。在 Colab 上，port proxy 送來的 `Host` 是每個 runtime 都不同的內部名稱（2026-12 實測過），所以在那裡請帶憑證。這條規則的原因：使用 DNS rebinding 的網頁可以在自己的請求加上 `X-Forwarded-For`，所以不能單靠這個標頭就關掉檢查。
+- **經過中繼的請求。** 只因為中繼加的標頭才算遠端的請求（它是從 loopback 進來的），帶了有效憑證時不檢查 `Host`；它要去的路由在自己的 `dependencies` 裡列了 `require_auth` 時也不檢查，這時沒帶憑證會拿到該路由的 `401`。其他情況照樣檢查，`Host` 是外部名稱就回 `400`。所以經過 Cloudflare Tunnel 時，不需要憑證的路由（用 `dashboard_requires_auth=false` 或 `introspection_requires_auth=false` 開放的路由、設了 opt-out 時的所有路由、對不到任何路由的路徑、WebSocket 路由）會回 `400`，除非請求帶了憑證，或 tunnel 的主機名稱在 `allowed_hosts` 裡（設了 opt-out 時沒有憑證可帶，只剩 `allowed_hosts` 這條路）。在 Colab 上，port proxy 送來的 `Host` 是每個 runtime 都不同的內部名稱（2026-12 實測過），所以在那裡請帶憑證。這條規則的原因：使用 DNS rebinding 的網頁可以在自己的請求加上 `X-Forwarded-For`，所以不能單靠這個標頭就關掉檢查。
 - **它擋不到的情況。** 從這台機器的其他 IP 位址（不是 loopback）進來的請求不檢查 `Host`，所以綁 `0.0.0.0` 的伺服器上，不需要憑證的路由仍然可能被指向這台機器 LAN 位址的 rebinding 網頁讀到：在這種伺服器上請開 auth，個別路由的旗標也維持預設值。把 `Host` 改寫成 loopback 的中繼（nginx 預設的 `proxy_pass`）會通過檢查，保留公開名稱又不標記請求的中繼會拿到 `400`：兩種都請先開 auth，第二種有需要時，開了 auth 之後才把公開名稱加進 `allowed_hosts`。從 container 或 VM 發佈出來的伺服器（例如 `docker run -p 127.0.0.1:8765:8765`）看到的是 container 的位址，不是 loopback，所以它的請求同樣不檢查 `Host`。這項檢查擋的是網頁經由 DNS rebinding 讀到回應；網頁從它自己的網站送出的請求，由 [`Origin` 檢查](#origin-check)處理。
 - **它不是存取控制。** 這項檢查管的是瀏覽器網頁能做什麼。能自己決定 `Host` 的 client（經過會原樣轉送 `Host` 的 reverse proxy 或 TCP tunnel 連進來的任何人）可以送 `Host: localhost` 通過檢查，所以中繼後面仍然要開 auth。另外，開了 auth 時，網頁還是可以把請求標成經過中繼來試 token，每猜錯一次拿到一個 `401`：請用夠長的隨機 token，quickstart 產生的就是。
 - **Log。** `refused host: POST "/tools/add" host="attacker.example:8765" forwarding="none" advice="open http://localhost:8765 or http://127.0.0.1:8765; a name of your own for this machine can go in allowed_hosts"`。沒有標頭時寫成 `<missing>`，重複時寫成 `<duplicate:2>` 加上第一個值；值本身以 `<` 開頭時，開頭會寫成 `\x3c`。帶有中繼標頭的請求則是 `advice="this request came through a relay: send a credential, turning authentication on first if it is off; add the relay's host name to allowed_hosts only with authentication on"`。
@@ -206,7 +206,7 @@ app 建立時有開 auth、這台機器上的中繼標記了請求（請求從 l
 
 | 路由 | 沒帶憑證 | 帶有效憑證 |
 |---|---|---|
-| 在自己的 `dependencies` 裡列了 `require_auth`（每個 tool 路由，以及旗標開著時的 dashboard 與 introspection 路由） | 路由回的 `401` | 正常處理 |
+| 在自己的 `dependencies` 裡列了 `require_auth`（每個 tool 路由、文件路由，以及旗標開著時的 dashboard 與 introspection 路由） | 路由回的 `401` | 正常處理 |
 | 用其他方式掛 `require_auth`、不需要憑證、是 WebSocket 路由，或根本不存在 | `400 Host not allowed` | 交給 app 處理 |
 
 `require_auth` 被 `app.dependency_overrides` 換掉時，第一列不適用。
@@ -225,7 +225,7 @@ app 建立時有開 auth、這台機器上的中繼標記了請求（請求從 l
 
 | 頁面 | 結果 | 怎麼處理 |
 | --- | --- | --- |
-| `http://127.0.0.1:8765/docs` 或 `http://localhost:8765/docs` 的 Swagger UI | 可以用 | |
+| `http://127.0.0.1:8765/docs` 或 `http://localhost:8765/docs` 的 Swagger UI | `auth_mode=none` 時可以用 | 開了 auth 時，這個頁面本身就要帶憑證，而瀏覽器不會帶：見[文件路由](#documentation-routes) |
 | 別的本機 port 上的頁面（`http://localhost:8899`、`:8888` 上的 notebook） | `403` | `allowed_origins`，再加你自己的 CORS middleware |
 | 會把請求轉給 cantus 的前端 dev server（`http://localhost:5173` 上的 Vite） | `403` | `allowed_origins=["http://localhost:5173"]`；不需要設定 CORS，瀏覽器看到的只有一個 origin |
 | 經由本機 port forwarding 換了 port 的伺服器頁面（`ssh -L 9000:localhost:8765`） | 頁面開得起來；它的 `POST` 拿到 `403` | `allowed_origins=["http://localhost:9000"]` |
@@ -243,9 +243,24 @@ app 建立時有開 auth、這台機器上的中繼標記了請求（請求從 l
 - **你自己的路由。** 這條規則涵蓋 `/tools/` 底下的每一個 `POST`，以及它的 v0.6 alias。你加在別處的路由不在範圍內：如果它會改動任何東西，請只把 body 當 JSON 解析，並自己檢查 `Content-Type`。絕對不要讓 `GET` 路由改動任何東西，或執行 tool、agent：跨站的 `GET` 不帶 `Origin`，這裡沒有任何檢查擋得住它。
 - **Log。** `refused media-type: POST "/tools/add" content-type="text/plain" advice="send the header Content-Type: application/json; with curl, add it with -H"`。沒有標頭時寫成 `<missing>`。
 
-### 文件路由仍然公開 {#documentation-routes}
+### 文件路由需要憑證 {#documentation-routes}
 
-FastAPI 的文件路由 `/docs`、`/openapi.json` 和 `/redoc` 沒有套用 auth dependency。就算開了 `bearer` 或 `api-key`，匿名請求照樣拿得到回應（經過會標記請求的中繼時，只有 `Host` 是允許的名稱、或帶了有效憑證的請求拿得到：見 [`Host` 檢查](#host-check)），而 `/openapi.json` 會列出每個 tool 的名稱、說明與參數 schema。要關掉它們，可以用 `Settings(docs_url=None, openapi_url=None, redoc_url=None)`；在 bash 裡，也可以在執行 `cantus serve` 之前把這三個變數設成空值：
+`auth_mode` 是 `bearer` 或 `api-key` 時，FastAPI 的文件路由 `/docs`、`/openapi.json` 和 `/redoc`，加上 Swagger UI 的 OAuth2 redirect 頁面 `/docs/oauth2-redirect`，都需要跟 tool 路由一樣的憑證。請求沒帶或帶錯時，每個路由都回 `401`，`GET` 和 `HEAD` 都一樣（`GET` 會拿到 `{"detail":"Authentication required"}` 這段內容），跟 `dashboard_requires_auth`、`introspection_requires_auth` 怎麼設無關。`/introspection/permissions` 的 `gated_routes` 會列出其中存在的路由。`auth_mode=none` 時，它們跟其他路由一樣，不帶憑證就會回應。
+
+瀏覽器不會帶憑證，所以開了 auth 之後，用瀏覽器打不開 `/docs` 和 `/redoc`，只會看到 `401` 的內容。schema 會列出每個 tool 的名稱、說明與參數 schema，要讀它請用 `curl`：
+
+```bash
+curl -H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN" http://127.0.0.1:8765/openapi.json
+```
+
+用 `api-key` 時，改送 `-H "X-API-Key: $CANTUS_SERVE_API_KEY"`。
+
+- **換路徑。** `docs_url`、`openapi_url` 和 `redoc_url` 可以搬動這三個路由，搬過去的路由一樣需要憑證。redirect 頁面不管 `docs_url` 設成什麼，都留在 `/docs/oauth2-redirect`；`docs_url` 和 `openapi_url` 都有設的時候它才存在。
+- **必須是 `/channels/` 以外的固定路徑。** `docs_url`、`openapi_url` 或 `redoc_url` 以 `/channels/` 開頭，或含有路徑參數（`{`）時，建立伺服器的當下就會被拒絕：`serve()` 丟出 `ValueError`，`cantus serve` 則印出錯誤，結束代碼是 1。送到 `/channels/` 底下路徑的請求不經過遠端閘門，也不檢查 `Host` 和 `Origin`（見[本機與遠端請求](#local-and-remote-requests)），而帶參數的路徑（例如 `/{p}/docs`）在 `/channels/` 底下也會回應。`auth_mode=none` 時，其他路由都會拒絕的遠端請求，就能讀到放在那裡的文件路由。
+- **經過中繼。** 開了 auth 時，經過中繼而沒帶憑證的請求會拿到路由回的 `401`；帶了有效憑證就正常處理，不管 `Host` 是什麼（見 [`Host` 檢查](#host-check)）。帶了 `Origin` 的請求仍然要通過 [`Origin` 檢查](#origin-check)。
+- **cantus 不認得的 FastAPI 版本。** 開了 auth 時，如果 `serve()` 在新建的 app 上找到的文件路由跟設定要求的不一樣，就會丟出 `RuntimeError`。FastAPI 升級後若把這些路由註冊在別的路徑，伺服器會在啟動時就停下來，不會留下一條沒檢查憑證的路由。
+
+要對所有人關掉這些路由，可以用 `Settings(docs_url=None, openapi_url=None, redoc_url=None)`；在 bash 裡，也可以在執行 `cantus serve` 之前把這三個變數設成空值：
 
 ```bash
 export CANTUS_SERVE_DOCS_URL=
@@ -253,7 +268,7 @@ export CANTUS_SERVE_OPENAPI_URL=
 export CANTUS_SERVE_REDOC_URL=
 ```
 
-設好之後，三個路由都會回 `404`。這裡只列 bash 的寫法：在 PowerShell 和 cmd 裡，指派空值可能會直接刪掉變數，而不是設成空字串，這個情況還沒驗證過。
+設好之後，三個路由都會回 `404`，有沒有帶憑證都一樣；`openapi_url` 關掉時，`/docs` 和 `/redoc` 也跟著關掉。這裡只列 bash 的寫法：在 PowerShell 和 cmd 裡，指派空值可能會直接刪掉變數，而不是設成空字串，這個情況還沒驗證過。
 
 ### Design notes
 

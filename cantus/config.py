@@ -203,6 +203,9 @@ class Settings(BaseSettings):
     # startup UserWarning at build time. The flag only gates the surface when
     # auth_mode is bearer or api-key.
     introspection_requires_auth: bool = True
+    # Epic 0002 (T-0040): with auth_mode bearer or api-key the three documentation routes
+    # (and the Swagger OAuth2 redirect route) need the credential. None or "" switches a
+    # route off. serve() refuses a value under /channels/ or with a path parameter.
     docs_url: str | None = "/docs"
     openapi_url: str | None = "/openapi.json"
     redoc_url: str | None = "/redoc"

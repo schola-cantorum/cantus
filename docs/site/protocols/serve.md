@@ -38,7 +38,7 @@ Expected response:
 {"status":"ok","cantus_version":"0.7.0"}
 ```
 
-Every tool in the registry is automatically mounted at `POST /tools/{spec_for_llm.name}`. Arguments go in the JSON body, and the response shape is `{"result": <jsonable>}`. The Swagger UI is mounted at `/docs` by default, the OpenAPI JSON at `/openapi.json`, and ReDoc at `/redoc`. Each tool's `args_schema` is projected straight into the `requestBody.application/json.schema` of its endpoint, so a student can open the Swagger UI and see exactly how to call any tool.
+Every tool in the registry is automatically mounted at `POST /tools/{spec_for_llm.name}`. Arguments go in the JSON body, and the response shape is `{"result": <jsonable>}`. The Swagger UI is mounted at `/docs` by default, the OpenAPI JSON at `/openapi.json`, and ReDoc at `/redoc`. Each tool's `args_schema` is projected straight into the `requestBody.application/json.schema` of its endpoint, so a student can open the Swagger UI and see exactly how to call any tool. With `auth_mode` `bearer` or `api-key` these three routes need the credential, which a browser does not send: see [documentation routes](#documentation-routes).
 
 During the alias period the v0.6 route paths still answer, with deprecation headers; see the [Tool page's migration section](./tool.md#migrating-from-skill).
 
@@ -53,9 +53,9 @@ During the alias period the v0.6 route paths still answer, with deprecation head
 | `dashboard` | `bool` | `True` | Whether to enable the `/tools`, `/health`, and `/events` dashboard endpoints |
 | `introspection` | `bool` | `True` | Whether to mount the read-only `/introspection/*` endpoints |
 | `introspection_requires_auth` | `bool` | `True` | When `auth_mode != NONE`, whether `/introspection/*` also requires auth |
-| `docs_url` | `str \| None` | `"/docs"` | Mount path for the Swagger UI; set to `None` to disable |
-| `openapi_url` | `str \| None` | `"/openapi.json"` | Path for the OpenAPI JSON; set to `None` to disable |
-| `redoc_url` | `str \| None` | `"/redoc"` | Path for ReDoc; set to `None` to disable |
+| `docs_url` | `str \| None` | `"/docs"` | Mount path for the Swagger UI; set to `None` to disable. A fixed path outside `/channels/`: see [documentation routes](#documentation-routes) |
+| `openapi_url` | `str \| None` | `"/openapi.json"` | Path for the OpenAPI JSON; set to `None` to disable. Same rule for the path |
+| `redoc_url` | `str \| None` | `"/redoc"` | Path for ReDoc; set to `None` to disable. Same rule for the path |
 | `auth_mode` | `AuthMode` | `AuthMode.NONE` | Authentication mode. Three enum values: `"none"` / `"bearer"` / `"api-key"`. The default `NONE` keeps the original no-auth behavior |
 | `api_key` | `SecretStr \| None` | `None` | Token for api-key mode (loaded from env and wrapped in `SecretStr`, so `repr`, JSON dumps, and the OpenAPI schema never leak it) |
 | `bearer_token` | `SecretStr \| None` | `None` | Token for bearer mode; same `SecretStr` behavior as above |
@@ -197,7 +197,7 @@ A **local** request must name the server by `localhost`, a loopback IP address (
 
 - **`allowed_hosts`.** A list of extra names for this machine, for example `Settings(allowed_hosts=["dev.local"])` or `CANTUS_SERVE_ALLOWED_HOSTS='["dev.local"]'` (a JSON list). An entry is a host name or an IP literal without a port; an IPv6 literal may be written with or without brackets, and a name is ASCII, so an internationalised name is written in its `xn--` form. `*`, a trailing dot, a port and a zone identifier are rejected when `Settings` is built, and `serve()` raises `ValueError` for a value assigned afterwards that is not a list of valid entries. Set it before `serve()`: an entry added to `app.state.settings` afterwards is ignored. Add only names you set up yourself, because the `host` in a refusal record can be an attacker page's domain. Prefer a name you map in your own hosts file: anyone on the same network can answer a lookup for a `.local` name such as the `dev.local` above. It is not a browser origin (a page served under one of these names also needs its origin in [`allowed_origins`](#origin-check)), and it is not a way to open a tunnel: with `auth_mode=none`, adding a relay's public name lets in every request that names it whenever the relay does not mark its requests, or the opt-out is set.
 - **`0.0.0.0`.** `http://0.0.0.0:8765`, the address uvicorn prints for `--host 0.0.0.0`, is refused like any other name. On the machine that runs the server, open `http://127.0.0.1:8765`; `cantus serve` prints the address to open on stderr when it binds `0.0.0.0` or `::` (`http://[::1]:8765` for `::`), unless you put the bind address in `allowed_hosts`.
-- **Requests through a relay.** A request that is remote only because of a relay's header (it arrived on loopback) skips the `Host` check when it carries a valid credential, or when its route lists `require_auth` in its own `dependencies`; in the second case a missing credential gets the route's `401`. Otherwise it meets the check, and a foreign `Host` gets `400`. So through Cloudflare Tunnel, a route that needs no credential (one opened by `dashboard_requires_auth=false` or `introspection_requires_auth=false`, the documentation routes, every route under the opt-out, a path that matches nothing, a WebSocket route) answers `400` unless the request carries a credential or the tunnel's host name is in `allowed_hosts` (under the opt-out there is no credential to send, so only `allowed_hosts` applies). On Colab the port proxy's `Host` is an internal name that changes with each runtime (measured in 2026-12), so send a credential there. The reason for the rule: a page using DNS rebinding can add `X-Forwarded-For` to its own requests, so that header alone must not switch the check off.
+- **Requests through a relay.** A request that is remote only because of a relay's header (it arrived on loopback) skips the `Host` check when it carries a valid credential, or when its route lists `require_auth` in its own `dependencies`; in the second case a missing credential gets the route's `401`. Otherwise it meets the check, and a foreign `Host` gets `400`. So through Cloudflare Tunnel, a route that needs no credential (one opened by `dashboard_requires_auth=false` or `introspection_requires_auth=false`, every route under the opt-out, a path that matches nothing, a WebSocket route) answers `400` unless the request carries a credential or the tunnel's host name is in `allowed_hosts` (under the opt-out there is no credential to send, so only `allowed_hosts` applies). On Colab the port proxy's `Host` is an internal name that changes with each runtime (measured in 2026-12), so send a credential there. The reason for the rule: a page using DNS rebinding can add `X-Forwarded-For` to its own requests, so that header alone must not switch the check off.
 - **What it does not cover.** A request that arrived on another IP address of the machine (not loopback) skips the check, so on a server bound to `0.0.0.0` a route that needs no credential can still be read by a rebinding page that points at the machine's LAN address: keep auth on and the per-route flags at their defaults there. A relay that rewrites `Host` to loopback (nginx's default `proxy_pass`) passes the check, and one that keeps the public name without marking its requests gets `400`: for both, turn auth on first, and add the public name to `allowed_hosts` only after that, if the second case needs it. A server published from a container or a VM (for example `docker run -p 127.0.0.1:8765:8765`) sees the container's address, not loopback, so its requests skip the check as well. The check stops a page from reading answers through DNS rebinding; requests a page sends from its own site are the business of the [`Origin` check](#origin-check).
 - **It is not access control.** The check is about what a browser page can do. A client that chooses its own `Host` (anyone who reaches the server through a reverse proxy or TCP tunnel that passes `Host` along) can send `Host: localhost` and pass, so a relay still needs auth on. And with auth on, a page can still try tokens through a request it marks as relayed, getting `401` for each wrong one: use a long random token, as the quickstart generates.
 - **The log.** `refused host: POST "/tools/add" host="attacker.example:8765" forwarding="none" advice="open http://localhost:8765 or http://127.0.0.1:8765; a name of your own for this machine can go in allowed_hosts"`. A missing header is written `<missing>`, a repeated one `<duplicate:2>` followed by its first value, and a value that itself begins with `<` is written with `\x3c`. A request that carries a relay's header gets `advice="this request came through a relay: send a credential, turning authentication on first if it is off; add the relay's host name to allowed_hosts only with authentication on"`.
@@ -206,7 +206,7 @@ What a request gets when the app was built with auth on, a relay on this machine
 
 | The route | No credential | Valid credential |
 |---|---|---|
-| lists `require_auth` in its own `dependencies` (every tool route, and the dashboard and introspection routes while their flags are on) | `401` from the route | served |
+| lists `require_auth` in its own `dependencies` (every tool route, the documentation routes, and the dashboard and introspection routes while their flags are on) | `401` from the route | served |
 | has `require_auth` attached another way, needs no credential, is a WebSocket route, or does not exist | `400 Host not allowed` | passed on to the app |
 
 The first row does not apply while `require_auth` is replaced through `app.dependency_overrides`.
@@ -225,7 +225,7 @@ What a page of your own gets, and the way out:
 
 | The page | What happens | Way out |
 | --- | --- | --- |
-| The Swagger UI at `http://127.0.0.1:8765/docs` or `http://localhost:8765/docs` | works | |
+| The Swagger UI at `http://127.0.0.1:8765/docs` or `http://localhost:8765/docs` | works with `auth_mode=none` | with auth on the page itself needs the credential, which a browser does not send: [documentation routes](#documentation-routes) |
 | A page on another local port (`http://localhost:8899`, a notebook on `:8888`) | `403` | `allowed_origins`, plus CORS middleware of your own |
 | A front-end dev server that proxies to cantus (Vite on `http://localhost:5173`) | `403` | `allowed_origins=["http://localhost:5173"]`; no CORS setup is needed, the browser sees one origin |
 | The server's pages through local port forwarding to another port (`ssh -L 9000:localhost:8765`) | the page loads; its `POST` gets `403` | `allowed_origins=["http://localhost:9000"]` |
@@ -243,9 +243,24 @@ A `POST` to a tool route must carry exactly one `Content-Type` header whose medi
 - **Routes of your own.** The rule covers every `POST` under `/tools/` and its v0.6 alias. A route you add elsewhere is not covered: if it changes anything, parse its body as JSON only, and check the `Content-Type` yourself. Never let a `GET` route change anything or run a tool or an agent: a cross-site `GET` carries no `Origin`, so no check here stops it.
 - **The log.** `refused media-type: POST "/tools/add" content-type="text/plain" advice="send the header Content-Type: application/json; with curl, add it with -H"`. A missing header is written `<missing>`.
 
-### Documentation routes stay public {#documentation-routes}
+### Documentation routes need the credential {#documentation-routes}
 
-FastAPI's documentation routes `/docs`, `/openapi.json` and `/redoc` are not behind the auth dependency. With `bearer` or `api-key` on, they still answer anonymous requests (through a relay that marks its requests, only when the request names an allowed host or carries a valid credential: see [the `Host` check](#host-check)), and `/openapi.json` lists every tool's name, description and argument schema. Switch them off with `Settings(docs_url=None, openapi_url=None, redoc_url=None)`, or, in bash, by setting the three variables to empty values before `cantus serve`:
+With `auth_mode` `bearer` or `api-key`, FastAPI's documentation routes `/docs`, `/openapi.json` and `/redoc`, and the Swagger UI's OAuth2 redirect page `/docs/oauth2-redirect`, need the same credential as the tool routes. Without it, or with a wrong one, each answers `401`, to `GET` and `HEAD` alike (a `GET` gets the body `{"detail":"Authentication required"}`), whatever `dashboard_requires_auth` and `introspection_requires_auth` are. `/introspection/permissions` lists the ones that exist in `gated_routes`. With `auth_mode=none` they answer without a credential, as every other route does then.
+
+A browser does not send the credential, so with auth on it cannot open `/docs` or `/redoc`: it shows the `401` body. Read the schema, which lists every tool's name, description and argument schema, with `curl`:
+
+```bash
+curl -H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN" http://127.0.0.1:8765/openapi.json
+```
+
+With `api-key`, send `-H "X-API-Key: $CANTUS_SERVE_API_KEY"` instead.
+
+- **Other paths.** `docs_url`, `openapi_url` and `redoc_url` move the three routes, and the moved routes need the credential the same way. The redirect page stays at `/docs/oauth2-redirect` whatever `docs_url` is; it exists while `docs_url` and `openapi_url` are both set.
+- **A fixed path outside `/channels/`.** A `docs_url`, `openapi_url` or `redoc_url` that starts with `/channels/`, or that contains a path parameter (a `{`), is refused when the server is built: `serve()` raises `ValueError`, and `cantus serve` prints the error and exits with status 1. Requests to paths under `/channels/` skip the remote gate and the `Host` and `Origin` checks ([local and remote requests](#local-and-remote-requests)), and a path with a parameter, such as `/{p}/docs`, also answers under `/channels/`. With `auth_mode=none`, remote requests that every other route refuses could read a documentation route there.
+- **Through a relay.** With auth on, a request through a relay without a credential gets the route's `401`; with a valid one it is served whatever its `Host` ([the `Host` check](#host-check)). A request that carries an `Origin` must still pass [the `Origin` check](#origin-check).
+- **A FastAPI version cantus does not know.** With auth on, `serve()` raises `RuntimeError` if the documentation routes it finds on the new application are not the ones the settings call for. A FastAPI upgrade that registers these routes under other paths then stops the server at startup, where it would otherwise leave a route without the credential check.
+
+Switch the routes off for everyone with `Settings(docs_url=None, openapi_url=None, redoc_url=None)`, or, in bash, by setting the three variables to empty values before `cantus serve`:
 
 ```bash
 export CANTUS_SERVE_DOCS_URL=
@@ -253,7 +268,7 @@ export CANTUS_SERVE_OPENAPI_URL=
 export CANTUS_SERVE_REDOC_URL=
 ```
 
-Each route then answers `404`. Only the bash form is shown: in PowerShell and cmd, an empty assignment can delete the variable instead of setting it empty, and that case has not been verified.
+Each route then answers `404`, with or without a credential; with `openapi_url` off, `/docs` and `/redoc` are off too. Only the bash form is shown: in PowerShell and cmd, an empty assignment can delete the variable instead of setting it empty, and that case has not been verified.
 
 ### Design notes
 
