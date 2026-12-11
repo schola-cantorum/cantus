@@ -1,0 +1,64 @@
+## build (ticket-build)
+<s8>/venv/lib/python3.13/site-packages/cantus/__init__.py
+cantus 0.7.0 python 3.13.11 uvicorn 0.56.0 httptools False macOS-27.2.1-arm64-arm-64bit-Mach-O
+## strays before
+none
+
+## 1. cantus serve on defaults
+pid 13285 bound 18765
+forged Host attacker.example:18765: 400 {"detail":"Host not allowed"}
+calls.txt after the forged request: absent
+default Host: 200 {"result":3}
+calls.txt after the default request: add 1 2
+Host 0.0.0.0:18765: 400 {"detail":"Host not allowed"}
+Host localhost:1: 200 {"result":3}
+-- raw socket (no curl): missing and repeated Host
+none: HTTP/1.1 400 Bad Request | server header: [] | body: 'Invalid HTTP request received.'
+two: HTTP/1.1 400 Bad Request | server header: [] | body: 'Invalid HTTP request received.'
+two-same: HTTP/1.1 400 Bad Request | server header: [] | body: 'Invalid HTTP request received.'
+calls.txt at the end: add 1 2;add 1 2;
+server stderr:
+<s8>/venv/lib/python3.13/site-packages/cantus/cli.py:403: UserWarning: cantus.serve: the /introspection endpoints are enabled and reachable without authentication (auth_mode=none). Anyone who can reach this server can read its introspection data. Set auth_mode to bearer or api-key to require credentials.
+  app = _build_app(registry, channels=channels, settings=settings)
+cantus serve: WARNING: auth-mode=none AND dashboard=on — server is unauthenticated and exposes dashboard endpoints. Set --auth-mode (bearer|api-key) or CANTUS_SERVE_DASHBOARD=false for production deployment.
+INFO:     Started server process [13285]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18765 (Press CTRL+C to quit)
+refused host: POST "/tools/add" host="attacker.example:18765" forwarding="none" advice="open http://localhost:18765 or http://127.0.0.1:18765; a name of your own for this machine can go in allowed_hosts"
+refused host: POST "/tools/add" host="0.0.0.0:18765" forwarding="none" advice="open http://localhost:18765 or http://127.0.0.1:18765; a name of your own for this machine can go in allowed_hosts"
+WARNING:  Invalid HTTP request received.
+WARNING:  Invalid HTTP request received.
+WARNING:  Invalid HTTP request received.
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [13285]
+
+## 2. real WebSocket handshakes (script-built app on 127.0.0.1)
+pid 13467 bound 18765
+Host (default): connected; first message: hello
+handshake with Host attacker.example:18765 (curl): HTTP 400 {"detail":"Host not allowed"}
+handshake with the default Host (curl): HTTP 101
+server stderr:
+<s8>/run/s8_ws_app.py:11: UserWarning: cantus.serve: the /introspection endpoints are enabled and reachable without authentication (auth_mode=none). Anyone who can reach this server can read its introspection data. Set auth_mode to bearer or api-key to require credentials.
+  app = serve(registry, settings=Settings())
+INFO:     Started server process [13467]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18765 (Press CTRL+C to quit)
+INFO:     127.0.0.1:50788 - "WebSocket /ws" [accepted]
+INFO:     connection open
+refused host: WEBSOCKET "/ws" host="attacker.example:18765" forwarding="none" advice="open http://localhost:18765 or http://127.0.0.1:18765; a name of your own for this machine can go in allowed_hosts"
+INFO:     127.0.0.1:50789 - "WebSocket /ws" 400
+INFO:     connection rejected (400 Bad Request)
+INFO:     127.0.0.1:50790 - "WebSocket /ws" [accepted]
+INFO:     connection open
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [13467]
+
+## strays after
+none
+port 18765 free

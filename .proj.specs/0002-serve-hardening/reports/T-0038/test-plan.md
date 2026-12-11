@@ -329,8 +329,10 @@ Second delta review (of commit `77e6a51`), 2026-12-11 (`reports/T-0038/stage6.md
   reports `::ffff:0.0.0.0` as unspecified, so removing that line fails no test there: the cases are
   in the suite (`mapped-unspecified`, and `::ffff:192.168.1.5` still skipping the check), but no
   mutation can prove the line on these versions.
-- **Advice (E-7).** M41 proves that the advice follows the forwarding header, not the connection
-  address.
-- **All 42 mutations** (M1–M41, with M11a and M11b) were run on the tree of the commit that adds
-  this note, after the last test was written.
+- **Advice (E-7).** M41 proves that a remote request without a forwarding header does not get the
+  relay advice (one odd address, `testserver`, is exercised).
+- **Loopback addresses with a forwarding header (F-1 of the third delta review).** `::1`, `[::1]`,
+  `::ffff:127.0.0.1` and `127.0.0.2` keep the `Host` check; M42 proves it.
+- **All 43 mutations** (M1–M42, with M11a and M11b) were run on the tree of the commit that adds the
+  stage-8 records, after the last test was written and after the last change under `cantus/`.
 

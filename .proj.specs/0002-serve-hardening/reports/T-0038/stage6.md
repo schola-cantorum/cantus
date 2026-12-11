@@ -138,3 +138,23 @@ commit that follows `77e6a51`; stage 8 was rerun on that commit.
 | E-14 | Standards | The `.local` warning sat beside a `dev.local` example; awkward zh-tw wording | low | fixed: the sentence says to prefer a hosts-file name and names the example, both languages |
 | E-15 | Standards | A few lines over 100 characters | low | dropped: no line-length rule is enforced (`E501` is not selected) |
 
+## Third delta review, of commit `4e86a9a` (F)
+
+One fresh `harness-reviewer` invocation read the files `4e86a9a` changed on 2026-12-11 (no diff
+file; the old code as quoted to it) on the three axes. It compared `arrived_on_remote_ip` before and
+after for every address shape: the only difference is `::ffff:0.0.0.0` on older Python patch
+releases, which now keeps the `Host` check. Nothing above P2. Its findings are fixed in the commit
+that adds the stage-8 records; that commit changes tests, page wording and docstrings only, and was
+not reviewed again (the ticket's stage-8 comment says so).
+
+| Id | Axis | Finding | Sev. | Disposition |
+|---|---|---|---|---|
+| F-1 | Security | No test for a loopback connection address other than `127.0.0.1` with a forwarding header | low | fixed: four addresses and M42 |
+| F-2, F-3 | Spec | "treated like one through a relay" suggested the relay advice and read as covering loopback; the English list read as complete | low | fixed, both languages: "neither a loopback address nor the IP address of a remote connection (for example …)", "under the same rule"; the log paragraph says "a request that carries a relay's header" |
+| F-4 | Standards | Two docstring lines over 100 characters, against D-12's precedent | low | fixed; `_guard.py` has no line over 100 characters now |
+| F-5 | Standards | Awkward sentence about `.local` names in both languages | low | fixed. Whether a hosts-file entry wins over mDNS for a `.local` name on every system was not checked |
+| F-6 | records | The coverage report named the wrong commit | low | fixed |
+| F-7 | records | The security report understated what `4e86a9a` changed | low | fixed |
+| F-8 | records | M41's claim was wider than what it proves | low | fixed |
+| F-9 | records | The coverage report did not carry the "no mutation for the IPv4-mapped line" note and counted six odd addresses | low | fixed |
+

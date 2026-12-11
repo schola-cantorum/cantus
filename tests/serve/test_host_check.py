@@ -986,3 +986,12 @@ def test_a_remote_ip_including_an_ipv4_mapped_one_still_skips_the_host_check():
     )
 
     assert status == 200
+
+
+@pytest.mark.parametrize("server", [("::1", 8765), ("[::1]", 8765), ("::ffff:127.0.0.1", 8765), ("127.0.0.2", 8765)])
+def test_a_relayed_request_on_any_loopback_address_keeps_the_host_check(server):
+    app, calls = _recording_app(Settings(**OPEN))
+
+    assert _asgi_request(app, hosts=(b"t.example",), headers=[XFF], server=server)[:2] == (400, HOST_BODY)
+    assert _asgi_request(app, hosts=(b"[::1]:8765",), headers=[XFF], server=server)[0] == 200
+    assert calls == [(1, 2)]

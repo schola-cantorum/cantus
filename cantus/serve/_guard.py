@@ -94,10 +94,11 @@ def log_value(value: str, *, placeholder: str = "", header: bool = False) -> str
     """Escape ``value`` and cut it to 200 characters without splitting an escape.
 
     Backslash, double quote, C0, DEL and C1 characters, line and paragraph separators, format
-    characters and white space other than the ASCII space become visible text. A cut value ends in an ellipsis and is at most
-    200 characters long. ``placeholder`` is written unescaped in front of the value. For a
-    ``header`` value a leading ``<`` becomes ``\\x3c``, so a request cannot imitate the
-    ``<missing>`` and ``<duplicate:N>`` placeholders.
+    characters and white space other than the ASCII space become visible text. A cut value
+    ends in an ellipsis and is at most 200 characters long. ``placeholder`` is written
+    unescaped in front of the value. For a ``header`` value a leading ``<`` becomes
+    ``\\x3c``, so a request cannot imitate the ``<missing>`` and ``<duplicate:N>``
+    placeholders.
     """
     # Each character becomes at least one, so the first 201 decide the whole result.
     units = [_escape_char(char) for char in value[: _MAX_VALUE + 1]]
@@ -226,8 +227,9 @@ def arrived_on_remote_ip(scope: Scope) -> bool:
 
     Such a request skips the ``Host`` check outright, with or without a forwarding header.
     Every other remote request (remote only by a forwarding header, or with an address that
-    is a name, a Unix-socket path, ``0.0.0.0`` or malformed) keeps it unless exempt: for the remote gate "not loopback" is the safe reading
-    of an odd address, for the ``Host`` check it is not.
+    is a name, a Unix-socket path, ``0.0.0.0`` or malformed) keeps it unless exempt: for the
+    remote gate "not loopback" is the safe reading of an odd address, for the ``Host`` check
+    it is not.
     """
     address = _connection_address(scope)
     if address is None or not isinstance(address[0], str):
@@ -421,7 +423,7 @@ class RequestGuard:
         return built
 
     def _relayed_exempt(self, scope: Scope) -> bool:
-        """Whether a remote request that did not arrive on a remote IP is exempt from the Host check.
+        """Whether a remote request not arriving on a remote IP is exempt from the Host check.
 
         It is when it presents the credential ``require_auth`` would accept now, or when the
         route it reaches lists ``require_auth`` in its own dependencies. Never when the app

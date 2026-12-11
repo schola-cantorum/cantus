@@ -46,7 +46,8 @@
 - 連線位址各種形狀的結果：沒有位址或 loopback 是本機；LAN IPv4、global IPv6、IPv4-mapped 的 LAN 位址、帶 zone 的 link-local 位址是遠端且跳過 `Host` 檢查（AC-01，與修正前相同）；`0.0.0.0`、`::`、名稱、Unix socket 路徑、空的或格式異常的值是遠端且照樣檢查，除非豁免（SEC-3）。
 - 複審發現（處置在 `reports/T-0038/stage6.md` 的 E 表）：E-2，IPv4-mapped 的 unspecified 位址原本交給 Python 版本決定，已改成依對應的 IPv4 位址判斷；E-8，Unix socket 的建議網址連不到該 server、`host` 紀錄沒有 address 欄位，不處理（紀錄欄位是使用者核准的 D8）；E-13，SEC-3 的 breaking 範圍補上「Unix socket 前面放會轉送公開 `Host` 的 reverse proxy」。
 - SEC-3 的 breaking 範圍：`Host` 不是允許的名稱時，開了 auth 的 app 上不需要憑證的路由，以及 opt-out 下的所有路由，對下列請求從 200 變成 400：用非 IP base URL（例如預設的 `testserver`）的 in-process 測試 client；跑在 Unix socket 上、前面有轉送公開 `Host` 的 reverse proxy 的 server。
-- 修正這些發現的 commit 只改了 `_guard.py` 的 IPv4-mapped 判斷、說明文字與文件，stage 8 在該 commit 上重跑。
+- 修正這些發現的 commit（`4e86a9a`）在 `cantus/` 底下只改了 `_guard.py` 的 IPv4-mapped 判斷與移除一個沒有作用的 `noqa`，其餘是說明文字、`config.py` 的註解、測試、文件與紀錄；stage 8 在該 commit 上重跑。
+- `4e86a9a` 的複審（第三次，2026-12-11）確認這個改動只會更嚴：唯一的行為差異是舊的 Python 修補版本上 `::ffff:0.0.0.0` 從「跳過檢查」變成「照樣檢查」。它指出一個測試缺口（F-1）：沒有測試涵蓋「連線位址是 IPv6 或 IPv4-mapped 的 loopback，再加上轉送標頭」。已補上測試與 mutation M42。
 
 ## 沒有涵蓋的範圍
 

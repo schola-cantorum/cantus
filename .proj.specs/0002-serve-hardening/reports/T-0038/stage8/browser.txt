@@ -1,0 +1,7 @@
+## browser row (R2-F16, D7): ticket build 4e86a9a, `cantus serve --registry-import s8_registry:registry --port 18765` on defaults (bound 127.0.0.1), pid 15887, stopped by pid afterwards
+browser: the Claude desktop app's built-in browser pane, Chrome/156.0.8078.129 (Chromium), macOS 27.2.1; driven with the app's browser tools (navigate, script evaluation, screenshot)
+1. navigate http://0.0.0.0:18765/docs -> the page was served with HTTP status 400; body text: {"detail":"Host not allowed"}; location.href http://0.0.0.0:18765/docs
+2. navigate http://127.0.0.1:18765/docs -> title "cantus - Swagger UI"; #swagger-ui present; the screenshot showed the route list (POST /tools/add, GET /tools, GET /health, ...)
+server stderr (refusal records):
+refused host: GET "/docs" host="0.0.0.0:18765" forwarding="none" advice="open http://localhost:18765 or http://127.0.0.1:18765; a name of your own for this machine can go in allowed_hosts"
+refused host: GET "/favicon.ico" host="0.0.0.0:18765" forwarding="none" advice="open http://localhost:18765 or http://127.0.0.1:18765; a name of your own for this machine can go in allowed_hosts"
