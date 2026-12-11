@@ -72,4 +72,4 @@ cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 
 ## 與 serve 的關係
 
-`cantus tui` 自己不會起任何 server，它純粹只是 `/introspection` 的 render 端。所以你得先在另一個 shell 把 `cantus serve` 跑起來（做法見 [`docs/quickstart-desktop.md`](./quickstart-desktop.md)），再把這個工具指過去連它。如果 server 是用 `auth_mode=none` 啟用 introspection 的，它會在啟動時印一則警告，提醒你 `/introspection` 目前不需要認證就能存取。就算只在 loopback，也請讓 server 用 `bearer` 或 `api-key` 啟動，因為你瀏覽器裡的網頁也連得到它；要對外曝光時更是一定要改。
+`cantus tui` 自己不會起任何 server，它純粹只是 `/introspection` 的 render 端。所以你得先在另一個 shell 把 `cantus serve` 跑起來（做法見 [`docs/quickstart-desktop.md`](./quickstart-desktop.md)），再把這個工具指過去連它。如果 server 是用 `auth_mode=none` 啟用 introspection 的，它會在啟動時印一則警告，提醒你 `/introspection` 目前不需要認證就能存取。就算只在 loopback，也請讓 server 用 `bearer` 或 `api-key` 啟動：其他網站的網頁讀不到 `/introspection`、也執行不了 tool，但這台機器上的其他程式不用憑證兩件事都做得到。要對外曝光時更是一定要改。

@@ -33,7 +33,7 @@ import httpx
 from fastapi import Depends, FastAPI, Request
 from fastapi.params import Depends as DependsType
 
-from cantus.config import AuthMode, Settings, _checked_allowed_hosts
+from cantus.config import AuthMode, Settings, _checked_allowed_hosts, _checked_allowed_origins
 from cantus.core.action import CallToolAction
 from cantus.core.event_stream import EventStream
 from cantus.core.observation import ToolErrorObservation, ToolObservation
@@ -125,6 +125,8 @@ def serve(
         ValueError: if ``settings.allowed_hosts`` is not a list of valid entries (a value
             assigned after the ``Settings`` object was built is checked here). The message
             contains ``allowed_hosts``.
+        ValueError: if ``settings.allowed_origins`` is not a list of valid entries, checked
+            the same way. The message contains ``allowed_origins``.
     """
     if not isinstance(registry, Registry):
         raise TypeError(_TYPE_ERROR)
@@ -134,6 +136,7 @@ def serve(
     validate_auth_config(effective_settings)
     # pydantic does not validate a value assigned to the field after construction.
     allowed_hosts = tuple(_checked_allowed_hosts(effective_settings.allowed_hosts))
+    allowed_origins = tuple(_checked_allowed_origins(effective_settings.allowed_origins))
     # Epic 0002: an early, readable refusal for a non-loopback bind without auth. The
     # per-request remote gate is the protection that does not depend on Settings.host.
     if effective_settings.auth_mode == AuthMode.NONE:
@@ -195,6 +198,7 @@ def serve(
         auth_attached=apply_auth,
         opt_out=effective_settings.allow_unauthenticated_remote,
         allowed_hosts=allowed_hosts,
+        allowed_origins=allowed_origins,
     )
     tool_dependencies: list[DependsType] = (
         [Depends(require_auth)] if apply_auth else []

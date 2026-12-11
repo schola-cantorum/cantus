@@ -237,7 +237,9 @@ def test_alias_responses_carry_both_headers_on_200_401_and_500():
     assert boom.status_code == 500
     _assert_notice(boom)
 
-    bad_json = _client().post("/skills/add", content=b"{not json")
+    bad_json = _client().post(
+        "/skills/add", content=b"{not json", headers={"Content-Type": "application/json"}
+    )
     assert bad_json.status_code == 500
     _assert_notice(bad_json)
 
@@ -262,7 +264,7 @@ def test_primary_and_other_responses_carry_neither_header():
     responses = [
         client.post("/tools/add", json={"a": 3, "b": 4}),
         client.post("/tools/boom", json={"x": 1}),
-        client.post("/tools/add", content=b"{not json"),
+        client.post("/tools/add", content=b"{not json", headers={"Content-Type": "application/json"}),
         bearer.post("/tools/add", json={"a": 3, "b": 4}),
         client.get("/tools/add"),
         client.head("/tools"),

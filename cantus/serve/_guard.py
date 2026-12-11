@@ -13,8 +13,17 @@ forwarding header; otherwise it is *local*.
   name, a Unix-socket path, ``0.0.0.0``) proves nothing. It is exempt only on an app
   built with authentication on, when it presents a valid credential or, for an HTTP
   request, its route lists ``require_auth`` (not overridden) as a dependency.
+- A request that carries an ``Origin`` header must come from one of the server's own origins
+  (``http://`` plus a loopback name plus the connection's port) or an ``allowed_origins``
+  entry, else it is refused with 403. This is what stops a page on another site from calling
+  the server. Every request meets it except one that arrived on a remote IP address; a
+  credential does not exempt a request. No CORS header is added.
+- A ``POST`` under a Tool prefix (a Tool call, an unknown Tool name or any other route
+  registered there), local or remote, must send ``Content-Type: application/json``, else it
+  is refused with 415: a page cannot send that type cross-site without a preflight.
 
-Paths under ``/channels/`` are not guarded. The refusal record's grammar
+The checks run in that order and the first that fails answers; authentication runs later, in
+the route. Paths under ``/channels/`` are not guarded. The refusal record's grammar
 (:func:`log_refusal`) is shared by every check of epic 0002. Not a public symbol.
 """
 
@@ -31,7 +40,7 @@ from typing import Any
 from starlette.datastructures import Headers
 from starlette.routing import Match
 
-from cantus.config import AuthMode
+from cantus.config import AuthMode, _Origin, _parse_origin
 from cantus.serve.security import _credential_accepted, require_auth
 
 Scope = MutableMapping[str, Any]
@@ -42,7 +51,11 @@ ASGIApp = Callable[[Scope, Receive, Send], Awaitable[None]]
 
 REMOTE_DETAIL = "Remote access requires authentication"
 HOST_DETAIL = "Host not allowed"
+ORIGIN_DETAIL = "Origin not allowed"
+MEDIA_TYPE_DETAIL = "Content-Type must be application/json"
 UNGUARDED_PREFIX = "/channels/"
+# A POST under these prefixes is a Tool call; the second is the v0.6 alias of the first.
+JSON_ONLY_PREFIXES = ("/tools/", "/skills/")  # legacy-alias
 
 _logger = logging.getLogger("cantus.serve")
 _METHOD = re.compile(r"[A-Z]{1,20}")
@@ -126,6 +139,15 @@ def log_method(scope: Scope) -> str:
     return method if _METHOD.fullmatch(method) else "<invalid>"
 
 
+def _header_values(scope: Scope, name: bytes) -> list[str]:
+    """Every value of the request header ``name`` (lower case), decoded as Latin-1."""
+    return [
+        value.decode("latin-1")
+        for key, value in scope.get("headers", [])
+        if key.lower() == name
+    ]
+
+
 def header_log_value(scope: Scope, name: bytes) -> str:
     """A request header as a refusal record names it, escaped and cut.
 
@@ -134,12 +156,11 @@ def header_log_value(scope: Scope, name: bytes) -> str:
     written with ``\\x3c``. The name is matched in any case and header bytes are decoded as
     Latin-1.
     """
-    wanted = name.lower()
-    values = [value for key, value in scope.get("headers", []) if key.lower() == wanted]
+    values = _header_values(scope, name.lower())
     if not values:
         return _Escaped("<missing>")
     placeholder = f"<duplicate:{len(values)}>" if len(values) > 1 else ""
-    return _Escaped(log_value(values[0].decode("latin-1"), placeholder=placeholder, header=True))
+    return _Escaped(log_value(values[0], placeholder=placeholder, header=True))
 
 
 def log_refusal(check: str, scope: Scope, fields: list[tuple[str, str]]) -> None:
@@ -328,6 +349,82 @@ def _ipv6_entries(allowed: list[str]) -> set[ipaddress.IPv6Address]:
     return addresses
 
 
+# --- the Origin check -------------------------------------------------------------
+
+
+def is_own_origin(origin: _Origin, scope: Scope) -> bool:
+    """True for ``http://<h>:<p>``: ``<h>`` a loopback name, ``<p>`` the connection's port.
+
+    ``<h>`` is ``localhost`` or a loopback IP literal as the ``Host`` check reads one. There
+    is no own origin when the connection address is absent or its port is not an integer.
+    """
+    address = _connection_address(scope)
+    if address is None or not isinstance(address[1], int):
+        return False
+    if origin.scheme != "http" or origin.port != address[1]:
+        return False
+    # A parsed host is a name without ":" or an IPv6 address, so this reads it as
+    # host_is_allowed reads the name in a Host header.
+    return is_loopback_host(str(origin.host))
+
+
+PAGE_ADVICE = (
+    "a web page at this origin sent the request; if the page is yours, add its origin to "
+    "allowed_origins (a page on another origin also needs CORS middleware of your own); "
+    "otherwise nothing needs changing"
+)
+NO_ORIGIN_ADVICE = (
+    "the page has no origin that allowed_origins can name; if it is yours, serve it over http "
+    "and add that origin; otherwise nothing needs changing"
+)
+NOT_A_BROWSER_ADVICE = (
+    "this is not an Origin a browser sends; a client of your own should send none"
+)
+_OTHER_SCHEME = re.compile(r"(?!https?://)[a-z][a-z0-9+.-]*://", re.IGNORECASE | re.ASCII)
+
+
+def _origin_advice(scope: Scope) -> str:
+    """The advice an ``origin`` record gives, by the kind of value that was refused."""
+    values = _header_values(scope, b"origin")
+    if len(values) == 1:
+        if _parse_origin(values[0]) is not None:
+            return PAGE_ADVICE
+        if values[0].lower() == "null" or _OTHER_SCHEME.match(values[0]):
+            return NO_ORIGIN_ADVICE
+    return NOT_A_BROWSER_ADVICE
+
+
+# --- JSON-only Tool calls ---------------------------------------------------------
+
+MEDIA_TYPE_ADVICE = "send the header Content-Type: application/json; with curl, add it with -H"
+
+
+def is_tool_call(scope: Scope) -> bool:
+    """True for an HTTP ``POST`` whose path, ``root_path`` removed, is under a Tool prefix.
+
+    That covers a call to a Tool, to a name no Tool has, and to any other ``POST`` route
+    registered under the prefix.
+    """
+    return (
+        scope["type"] == "http"
+        and scope.get("method") == "POST"
+        and app_path(scope).startswith(JSON_ONLY_PREFIXES)
+    )
+
+
+def sends_json(scope: Scope) -> bool:
+    """True when the request has exactly one ``Content-Type`` and it is ``application/json``.
+
+    The media type is the text before the first ``;``, with surrounding spaces and tabs
+    removed, in any case; parameters are ignored. A browser page cannot send this type
+    cross-site without a preflight.
+    """
+    values = _header_values(scope, b"content-type")
+    if len(values) != 1:
+        return False
+    return values[0].partition(";")[0].strip(" \t").lower() == "application/json"
+
+
 RELAY_ADVICE = (
     "this request came through a relay: send a credential, turning authentication on first "
     "if it is off; add the relay's host name to allowed_hosts only with authentication on"
@@ -352,15 +449,25 @@ def _local_advice(scope: Scope) -> str:
 
 
 class RemoteGateAtBuild:
-    """What ``serve()`` decided at build time: auth attached, opt-out set, allowed host names."""
+    """What ``serve()`` decided at build time.
+
+    Whether auth was attached, whether the opt-out was set, and the allowed host names and
+    origins.
+    """
 
     def __init__(
-        self, *, auth_attached: bool, opt_out: bool, allowed_hosts: tuple[str, ...] = ()
+        self,
+        *,
+        auth_attached: bool,
+        opt_out: bool,
+        allowed_hosts: tuple[str, ...] = (),
+        allowed_origins: tuple[str, ...] = (),
     ) -> None:
-        """Record the build-time facts the remote gate and the Host check depend on."""
+        """Record the build-time facts the remote gate and the Host and Origin checks depend on."""
         self.auth_attached = auth_attached
         self.opt_out = opt_out
         self.allowed_hosts = allowed_hosts
+        self.allowed_origins = allowed_origins
 
 
 _CLOSED_GATE = RemoteGateAtBuild(auth_attached=False, opt_out=False)
@@ -380,11 +487,14 @@ class RequestGuard:
         self._state = owner.state
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        """Apply the remote gate, then the ``Host`` check; pass on what neither refuses.
+        """Apply the remote gate and the ``Host``, ``Origin`` and media-type checks, in that order.
 
         A remote request the gate does not let through gets 403. A local request must name
         an allowed host or gets 400; so must a remote request that did not arrive on a remote
-        IP address (:func:`arrived_on_remote_ip`) and is not exempt.
+        IP address (:func:`arrived_on_remote_ip`) and is not exempt. A request that did not
+        arrive on a remote IP address and carries an ``Origin`` that is not allowed gets 403.
+        A ``POST`` under a Tool prefix that is not ``application/json`` gets 415. The first check
+        that fails writes one record and answers; what none refuses is passed on.
         """
         if not is_guarded(scope):
             await self._app(scope, receive, send)
@@ -398,10 +508,12 @@ class RequestGuard:
                 )
                 await refuse(scope, receive, send, 403, REMOTE_DETAIL)
                 return
-            host_checked = not arrived_on_remote_ip(scope) and not self._relayed_exempt(scope)
+            on_remote_ip = arrived_on_remote_ip(scope)
+            origin_checked = not on_remote_ip
+            host_checked = not on_remote_ip and not self._relayed_exempt(scope)
             advice = RELAY_ADVICE if remote_by_header(scope) else _local_advice(scope)
         else:
-            host_checked = True
+            host_checked = origin_checked = True
             advice = _local_advice(scope)
         if host_checked and not self._host_allowed(scope):
             log_refusal(
@@ -414,6 +526,25 @@ class RequestGuard:
                 ],
             )
             await refuse(scope, receive, send, 400, HOST_DETAIL)
+            return
+        if origin_checked and not self._origin_allowed(scope):
+            log_refusal(
+                "origin",
+                scope,
+                [("origin", header_log_value(scope, b"origin")), ("advice", _origin_advice(scope))],
+            )
+            await refuse(scope, receive, send, 403, ORIGIN_DETAIL)
+            return
+        if is_tool_call(scope) and not sends_json(scope):
+            log_refusal(
+                "media-type",
+                scope,
+                [
+                    ("content-type", header_log_value(scope, b"content-type")),
+                    ("advice", MEDIA_TYPE_ADVICE),
+                ],
+            )
+            await refuse(scope, receive, send, 415, MEDIA_TYPE_DETAIL)
             return
         await self._app(scope, receive, send)
 
@@ -471,7 +602,7 @@ class RequestGuard:
         An ``allowed_hosts`` entry counts only if it was there when ``serve()`` built the app
         and still is, so settings changed after build can only tighten the check.
         """
-        values = [value for name, value in scope.get("headers", []) if name.lower() == b"host"]
+        values = _header_values(scope, b"host")
         if len(values) != 1:
             return False
         current = self._state.settings.allowed_hosts
@@ -481,7 +612,33 @@ class RequestGuard:
             else set()
         )
         allowed = [entry for entry in self._built().allowed_hosts if entry in still_listed]
-        return host_is_allowed(values[0].decode("latin-1"), allowed)
+        return host_is_allowed(values[0], allowed)
+
+    def _origin_allowed(self, scope: Scope) -> bool:
+        """Whether the request carries no ``Origin`` header, or exactly one that is allowed.
+
+        Allowed are the server's own origins (:func:`is_own_origin`) and ``allowed_origins``
+        entries. An entry counts only if it was there when ``serve()`` built the app and
+        still is, so settings changed after build can only tighten the check. Origins are
+        compared, not spellings, and a current value that is not a list, or a current entry
+        that is not a valid origin, counts as absent.
+        """
+        values = _header_values(scope, b"origin")
+        if not values:
+            return True
+        if len(values) != 1:
+            return False
+        origin = _parse_origin(values[0])
+        if origin is None:
+            return False
+        if is_own_origin(origin, scope):
+            return True
+        built = {_parse_origin(entry) for entry in self._built().allowed_origins}
+        current = getattr(self._state.settings, "allowed_origins", None)
+        if not isinstance(current, (list, tuple)):
+            return False
+        # An entry that is no origin parses to None, which no request's origin equals.
+        return origin in built and origin in {_parse_origin(entry) for entry in current}
 
     def _remote_allowed(self) -> bool:
         """Whether the remote gate lets a remote request on to routing.

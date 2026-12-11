@@ -1,0 +1,67 @@
+## build
+<s8>/venv-ticket/lib/python3.13/site-packages/cantus/__init__.py
+cantus 0.7.0 python 3.13.11 uvicorn 0.56.0 fastapi 0.167.0 macOS-27.2.1-arm64-arm-64bit-Mach-O
+## strays before
+none
+
+## 1. cantus serve on defaults (port 8791)
+pid 28793 bound 8791
+curl -d alone (a form type): 415 {"detail":"Content-Type must be application/json"}
+marker.txt: absent
+with Content-Type: text/plain: 415 {"detail":"Content-Type must be application/json"}
+marker.txt: absent
+with Content-Type: application/json and Origin http://localhost:8899: 403 {"detail":"Origin not allowed"}
+marker.txt: absent
+with Content-Type: application/json and Origin http://127.0.0.1:8791 (own): 200 {"result":3}
+marker.txt: add(1, 2) ran;
+with Content-Type: application/json, no Origin: 200 {"result":3}
+marker.txt: add(1, 2) ran;add(1, 2) ran;
+server stderr:
+<s8>/venv-ticket/lib/python3.13/site-packages/cantus/cli.py:403: UserWarning: cantus.serve: the /introspection endpoints are enabled and reachable without authentication (auth_mode=none). Anyone who can reach this server can read its introspection data. Set auth_mode to bearer or api-key to require credentials.
+  app = _build_app(registry, channels=channels, settings=settings)
+cantus serve: WARNING: auth-mode=none AND dashboard=on ‚Äî server is unauthenticated and exposes dashboard endpoints. Set --auth-mode (bearer|api-key) or CANTUS_SERVE_DASHBOARD=false for production deployment.
+INFO:     Started server process [28793]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8791 (Press CTRL+C to quit)
+refused media-type: POST "/tools/add" content-type="application/x-www-form-urlencoded" advice="send the header Content-Type: application/json; with curl, add it with -H"
+refused media-type: POST "/tools/add" content-type="text/plain" advice="send the header Content-Type: application/json; with curl, add it with -H"
+refused origin: POST "/tools/add" origin="http://localhost:8899" advice="a web page at this origin sent the request; if the page is yours, add its origin to allowed_origins (a page on another origin also needs CORS middleware of your own); otherwise nothing needs changing"
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [28793]
+server stdout:
+INFO:     127.0.0.1:61092 - "POST /tools/add HTTP/1.1" 415 Unsupported Media Type
+INFO:     127.0.0.1:61093 - "POST /tools/add HTTP/1.1" 415 Unsupported Media Type
+INFO:     127.0.0.1:61094 - "POST /tools/add HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:61095 - "POST /tools/add HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61096 - "POST /tools/add HTTP/1.1" 200 OK
+
+## 2. real WebSocket handshakes (script-built app on 127.0.0.1:8791)
+pid 28831 bound 8791
+handshake with Origin http://localhost:8899: HTTP 403 {"detail":"Origin not allowed"}
+handshake with Origin http://127.0.0.1:8791 (own): HTTP 101 ÅhelloàË
+handshake without Origin: HTTP 101 ÅhelloàË
+server stderr:
+<s8>/run-local/s8_ws_app.py:19: UserWarning: cantus.serve: the /introspection endpoints are enabled and reachable without authentication (auth_mode=none). Anyone who can reach this server can read its introspection data. Set auth_mode to bearer or api-key to require credentials.
+  app = serve(Registry(tools=[add]), settings=Settings())
+INFO:     Started server process [28831]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8791 (Press CTRL+C to quit)
+refused origin: WEBSOCKET "/ws" origin="http://localhost:8899" advice="a web page at this origin sent the request; if the page is yours, add its origin to allowed_origins (a page on another origin also needs CORS middleware of your own); otherwise nothing needs changing"
+INFO:     127.0.0.1:61097 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:61098 - "WebSocket /ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:61100 - "WebSocket /ws" [accepted]
+INFO:     connection open
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [28831]
+
+## strays after
+none
+port 8791 free
