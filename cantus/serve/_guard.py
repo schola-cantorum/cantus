@@ -93,8 +93,8 @@ class _Escaped(str):
 def log_value(value: str, *, placeholder: str = "", header: bool = False) -> str:
     """Escape ``value`` and cut it to 200 characters without splitting an escape.
 
-    Backslash, double quote, C0, DEL and C1 characters, line and paragraph separators and
-    format characters become visible text. A cut value ends in an ellipsis and is at most
+    Backslash, double quote, C0, DEL and C1 characters, line and paragraph separators, format
+    characters and white space other than the ASCII space become visible text. A cut value ends in an ellipsis and is at most
     200 characters long. ``placeholder`` is written unescaped in front of the value. For a
     ``header`` value a leading ``<`` becomes ``\\x3c``, so a request cannot imitate the
     ``<missing>`` and ``<duplicate:N>`` placeholders.
@@ -224,9 +224,9 @@ def remote_by_address(scope: Scope) -> bool:
 def arrived_on_remote_ip(scope: Scope) -> bool:
     """True when the connection address is an IP literal that is neither loopback nor unspecified.
 
-    Only such a request skips the ``Host`` check outright. Every other remote request (a
-    forwarding header, or an address that is a name, a Unix-socket path, ``0.0.0.0`` or
-    malformed) keeps it unless exempt: for the remote gate "not loopback" is the safe reading
+    Such a request skips the ``Host`` check outright, with or without a forwarding header.
+    Every other remote request (remote only by a forwarding header, or with an address that
+    is a name, a Unix-socket path, ``0.0.0.0`` or malformed) keeps it unless exempt: for the remote gate "not loopback" is the safe reading
     of an odd address, for the ``Host`` check it is not.
     """
     address = _connection_address(scope)
@@ -236,7 +236,9 @@ def arrived_on_remote_ip(scope: Scope) -> bool:
         ip = ipaddress.ip_address(address[0].removeprefix("[").removesuffix("]"))
     except ValueError:
         return False
-    return not ip.is_unspecified and not is_loopback_host(address[0])
+    # An IPv4-mapped literal is judged by its IPv4 address, whatever the Python version does.
+    ip = getattr(ip, "ipv4_mapped", None) or ip
+    return not ip.is_unspecified and not ip.is_loopback
 
 
 def remote_by_header(scope: Scope) -> bool:
@@ -331,7 +333,11 @@ RELAY_ADVICE = (
 
 
 def _local_advice(scope: Scope) -> str:
-    """The advice a ``host`` record gives for a local request, with the connection's port."""
+    """The advice a ``host`` record gives when no forwarding header is present.
+
+    For a local request, and for a remote one whose connection address is not a remote IP.
+    The URLs carry the connection's port when the address has one.
+    """
     address = _connection_address(scope)
     port = "" if address is None or address[1] is None else f":{address[1]}"
     return (
@@ -451,7 +457,9 @@ class RequestGuard:
                     return any(
                         getattr(dep, "dependency", None) is require_auth for dep in dependencies
                     )
-        except Exception:  # noqa: BLE001 - a matcher that fails here will fail again in routing
+        except Exception:
+            # Not logged here: if the request passes the Host check, routing calls the same
+            # matcher and the error surfaces there, inside Starlette's error handling.
             return False
         return False
 

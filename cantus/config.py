@@ -127,9 +127,9 @@ class Settings(BaseSettings):
     # and lets serve() build an app for a non-loopback host without auth.
     allow_unauthenticated_remote: bool = False
     # Epic 0002 (T-0038): names (host names or IP literals, no port) a request may give in its
-    # Host header besides localhost and loopback IP literals. Local requests meet the check;
-    # so do requests that are remote only because of a forwarding header, unless exempt
-    # (cantus.serve._guard).
+    # Host header besides localhost and loopback IP literals. Which requests meet the check is
+    # decided in cantus.serve._guard: local ones, and remote ones that did not arrive on a
+    # remote IP address and are not exempt.
     allowed_hosts: list[str] = []
 
     @field_validator("allowed_hosts")

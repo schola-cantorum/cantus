@@ -320,6 +320,17 @@ Stage 6 delta review and stage 7, 2026-12-11; the user approved these the same d
   starts". Since `serve()` checks the list again, the mutated CLI still refuses to start, with
   `cantus serve: error: allowed_hosts entry …` in place of `invalid settings: …`; the row's test fails
   on that prefix.
-- **Mutations M36–M40** cover the stage-7 and delta-review fixes. All 41 (M1–M40, M11a and M11b) were
-  run on the tree of the commit that adds this note, after the last test was written.
+- **Mutations M36–M40** cover the stage-7 and delta-review fixes.
+
+Second delta review (of commit `77e6a51`), 2026-12-11 (`reports/T-0038/stage6.md`, findings E).
+
+- **SEC-3, IPv4-mapped addresses (E-2).** `arrived_on_remote_ip` judges an IPv4-mapped connection
+  address by its IPv4 address. On the Pythons measured (3.13.11 and 3.11.14) `ipaddress` already
+  reports `::ffff:0.0.0.0` as unspecified, so removing that line fails no test there: the cases are
+  in the suite (`mapped-unspecified`, and `::ffff:192.168.1.5` still skipping the check), but no
+  mutation can prove the line on these versions.
+- **Advice (E-7).** M41 proves that the advice follows the forwarding header, not the connection
+  address.
+- **All 42 mutations** (M1–M41, with M11a and M11b) were run on the tree of the commit that adds
+  this note, after the last test was written.
 

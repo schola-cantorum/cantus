@@ -906,8 +906,24 @@ def test_an_invalid_allowed_hosts_value_is_refused_before_the_opt_out_warning():
 
 # --- stage 7 (SEC-3): only a real remote IP address skips the Host check ----------
 
-ODD_ADDRESSES = [("testserver", 80), ("/tmp/cantus.sock", None), ("0.0.0.0", 8765), ("::", 8765), (), (8765, 8765)]
-ODD_IDS = ["name", "unix-socket", "unspecified-v4", "unspecified-v6", "empty", "non-string-host"]
+ODD_ADDRESSES = [
+    ("testserver", 80),
+    ("/tmp/cantus.sock", None),
+    ("0.0.0.0", 8765),
+    ("::", 8765),
+    ("::ffff:0.0.0.0", 8765),
+    (),
+    (8765, 8765),
+]
+ODD_IDS = [
+    "name",
+    "unix-socket",
+    "unspecified-v4",
+    "unspecified-v6",
+    "mapped-unspecified",
+    "empty",
+    "non-string-host",
+]
 
 
 @pytest.mark.parametrize("server", ODD_ADDRESSES, ids=ODD_IDS)
@@ -943,5 +959,30 @@ def test_a_remote_ip_connection_address_still_skips_the_host_check(server):
     app, _ = _recording_app(_bearer(dashboard_requires_auth=False))
 
     status, _, _ = _asgi_request(app, hosts=(b"t.example",), server=server, method="GET", path="/tools")
+
+    assert status == 200
+
+
+def test_the_advice_follows_the_forwarding_header_not_the_connection_address(caplog):
+    app, _ = _recording_app(_bearer(dashboard_requires_auth=False))
+    odd = ("testserver", 80)
+
+    with caplog.at_level("WARNING", logger="cantus.serve"):
+        _asgi_request(app, hosts=(b"t.example",), server=odd, method="GET", path="/tools")
+        _asgi_request(app, hosts=(b"t.example",), server=odd, method="GET", path="/tools", headers=[XFF])
+
+    assert [r.getMessage().split(" advice=")[1] for r in _records(caplog)] == [
+        '"open http://localhost:80 or http://127.0.0.1:80; '
+        'a name of your own for this machine can go in allowed_hosts"',
+        f'"{RELAY_ADVICE}"',
+    ]
+
+
+def test_a_remote_ip_including_an_ipv4_mapped_one_still_skips_the_host_check():
+    app, _ = _recording_app(_bearer(dashboard_requires_auth=False))
+
+    status, _, _ = _asgi_request(
+        app, hosts=(b"t.example",), server=("::ffff:192.168.1.5", 8765), method="GET", path="/tools"
+    )
 
     assert status == 200

@@ -102,21 +102,21 @@ stage 5 補充（2026-12-10 你核准），以及 stage 6、7 後的調整（202
     request remote.
 
 - Stage 5 coverage report (2026-12-11), measured on the tree of the commit that adds the stage-7 and
-  delta-review fixes. Full suite: 2338 passed, 3 skipped (197 of them in this ticket's four test
-  files: 161, 19, 4 and 13); `ruff`, `mypy cantus`, the dev-path check, `verify-project.py` and the
+  delta-review fixes (the commit after `77e6a51`). Full suite: 2342 passed, 3 skipped (201 of them in this ticket's four test
+  files: 165, 19, 4 and 13); `ruff`, `mypy cantus`, the dev-path check, `verify-project.py` and the
   docs build pass; `scripts/gen_docs_api.mjs` produces no difference.
-  `reports/T-0038/mutations.txt` holds each of the 41 mutations (M1 to M40, with M11a and M11b) with
+  `reports/T-0038/mutations.txt` holds each of the 42 mutations (M1 to M41, with M11a and M11b) with
   its diff, selection, passing control and every failing id, all run on that tree; the failure counts
   below are copied from it.
 
   | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
   |---|---|---|---|---|
-  | `Settings.allowed_hosts` | `tests/serve/test_host_check.py` (161 in all), the settings cases at the top and under "stage-6 additions" | red first: missing field (the invalid-entry cases passed at first for the wrong reason, `extra="forbid"`, and were red once the field existed without its validator); zone identifiers, the Kelvin sign and values assigned after construction were red at stage 6. M1 → 2 failed; M33 → 1; M34 → 2; M30 → 5; M35 → 1; M40 → 1. `cantus/config.py` 100% lines | AC-06 (this field) | `allowed_origins`: T-0039 |
+  | `Settings.allowed_hosts` | `tests/serve/test_host_check.py` (165 in all), the settings cases at the top and under "stage-6 additions" | red first: missing field (the invalid-entry cases passed at first for the wrong reason, `extra="forbid"`, and were red once the field existed without its validator); zone identifiers, the Kelvin sign and values assigned after construction were red at stage 6. M1 → 2 failed; M33 → 1; M34 → 2; M30 → 5; M35 → 1; M40 → 1. `cantus/config.py` 100% lines | AC-06 (this field) | `allowed_origins`: T-0039 |
   | `cantus serve`: settings errors, loopback URL line | `tests/cli/test_serve_allowed_hosts.py` (19) | red first: `SettingsError` traceback on all three paths; no line for `0.0.0.0` / `::`; later, other spellings of the unspecified address, an allowed bind address, an IPv4-mapped literal. M2 → 1; M31 → 3; M32 → 2; M39 → 1. `cantus/cli.py` 98% lines (the uncovered lines predate this ticket) | AC-06 (TR-43), AC-02 (D7) | pydantic-settings at its declared floor (2.4) was not run; measured on 2.16.4 |
   | app: `Host` parsing and the local check | `tests/serve/test_host_check.py` | red first: TR-10, missing and repeated `Host`, the edge values (200 before the check); zone identifiers red at stage 6. Guard rows by mutation: M3 → 1; M4 → 1; M5 → 3; M6 → 17; M7 → 1; M8 → 1; M9 → 1; M10 → 1; M11a → 1; M11b → 3; M22 → 1; M28 → 2. `cantus/serve/_guard.py` 100% lines, one partial branch that predates this ticket | AC-02, AC-04 (TR-27 for this check) | The full suite stayed green when the check went in, and again when stage 7 widened it to odd connection addresses: no existing test depended on either |
   | app: `host` record, advice, placeholder escaping | same file | red first: no record; a no-break space before a forged placeholder red at stage 7. M26 → 3; M38 → 1 | AC-04 | `origin` and media-type records: T-0039. Cutting the value to 201 characters before escaping it (stage 7, SEC-8) changes no output, so no test or mutation can tell it apart |
   | app: WebSocket | same file | the two refusal cases passed when first run (slice 3's check already covers WebSocket scopes), so they are guard rows: M13 → 2. M14 → 2 proves the pass-through row; M29 → 1 the WebSocket route that lists `require_auth` | AC-02, AC-04 | a real server's handshake: stage 8 |
-  | app: remote requests that keep the `Host` check (H2, D9, SEC-3) | same file; `tests/legacy/test_host_guard_aliases.py` (4) | red first: opt-out cases (200), flag-opened routes and ungated paths (200 / 404), the two forms the route lookup cannot see, the WebSocket case, the overridden dependency, the unset secret, `allowed_hosts` after build; at stage 7, six odd connection addresses and a route whose matcher raises. M15 → 1; M16 → 1; M17 → 1; M18 → 2; M19 → 1; M20 → 1; M21 → 1; M23 → 1; M24 → 1; M25 → 1; M27 → 7; M36 → 12; M37 → 1; M12 → 3 (legacy alias rows). `cantus/serve/security.py` 100% lines | AC-01 (readings: D9, SEC-3), AC-04 | fastapi versions other than 0.166.0; what `ssh -R`, `socat` or Codespaces send as `Host`; ASGI servers other than uvicorn |
+  | app: remote requests that keep the `Host` check (H2, D9, SEC-3) | same file; `tests/legacy/test_host_guard_aliases.py` (4) | red first: opt-out cases (200), flag-opened routes and ungated paths (200 / 404), the two forms the route lookup cannot see, the WebSocket case, the overridden dependency, the unset secret, `allowed_hosts` after build; at stage 7, six odd connection addresses and a route whose matcher raises. M15 → 1; M16 → 1; M17 → 1; M18 → 2; M19 → 1; M20 → 1; M21 → 1; M23 → 1; M24 → 1; M25 → 1; M27 → 7; M36 → 14; M37 → 1; M41 → 1 (which advice sentence a record carries); M12 → 3 (legacy alias rows). `cantus/serve/security.py` 100% lines | AC-01 (readings: D9, SEC-3), AC-04 | fastapi versions other than 0.166.0; what `ssh -R`, `socat` or Codespaces send as `Host`; ASGI servers other than uvicorn |
   | docs | `tests/docs/test_serve_host_statements.py` (13) | red first: 13 stale quotes present; green after the rewrite. The parity check and the page runner pass | AC-12 (this ticket's part) | the wording itself is a P row, judged at stage 6 (`reports/T-0038/stage6.md`) |
 
 - Stage 6 and 7 (2026-12-11): findings and dispositions in
@@ -133,11 +133,13 @@ stage 5 補充（2026-12-10 你核准），以及 stage 6、7 後的調整（202
   - **SEC-3 (reading of AC-01):** only a request whose connection address is an IP literal that is
     neither loopback nor unspecified skips the `Host` check. A remote request with any other
     connection address (a name such as `testserver`, a Unix-socket path, `0.0.0.0`, a malformed value)
-    is treated like one remote only by header: breaking for in-process test clients on a non-IP base
-    URL that reach credential-free routes of an app built with auth on, or any route under the
-    opt-out, with a `Host` that is not allowed;
+    is treated like one remote only by header. Breaking, when the `Host` is not allowed, on
+    credential-free routes of an app built with auth on and on every route under the opt-out: for
+    in-process test clients on a non-IP base URL (the default `testserver`), and for a server on a
+    Unix socket behind a reverse proxy that passes the public `Host` along. An IPv4-mapped address
+    is judged by its IPv4 address;
   - refusal records also escape white space other than the ASCII space (U+00A0 is written
-    ` `): an addition to D2;
+    `\u00a0`): an addition to D2;
   - a route whose matcher raises during the guard's lookup counts as demanding no credential.
   - Accepted, with the user's decision (SEC-1): with auth on, a page that marks its requests as
     relayed can try tokens against a route that lists `require_auth` (401 or 200). Not worse than

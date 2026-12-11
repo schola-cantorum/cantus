@@ -106,8 +106,35 @@ recorded below.
 | D-11 | The ticket's zh-TW section contradicted D7 and lacked the stage-6 additions | low | fixed |
 | D-12 | One docstring line of about 145 characters | low | fixed |
 | D-13 | No mutation for the `%` rule in `config.py` or the guard's lower-cased comparison; M2's mechanism changed | low | fixed: M34, M35; the test plan's notes explain M2 |
-| D-14 | P-14's reason may not hold if `SettingsError` has other causes | low | dropped: the stage-7 false-positive pass read pydantic-settings' source: the message holds the field and source names only, and is raised when a structured value fails to parse |
+| D-14 | P-14's reason may not hold if `SettingsError` has other causes | low | dropped: the stage-7 false-positive pass read pydantic-settings' source (2.14.1, from another environment; this ticket measured 2.16.4): the message holds the field and source names only, and is raised when a structured value fails to parse |
 | D-15 | With the opt-out, an invalid `allowed_hosts` was refused after the opt-out warning had been emitted | low | fixed: checked first (M40) |
 | D-16 | S-30's disposition quoted words the comment did not contain | low | fixed: the docstring now says "FastAPI's included router does" |
 | D-17 | `config.py` comment said relayed requests meet the check, without the exemptions | low | fixed |
+
+## Second delta review, of commit `77e6a51` (E)
+
+One fresh `harness-reviewer` invocation read the diff `a4d7169..77e6a51` on 2026-12-11 on the
+Standards, Spec and Security axes. It found no address for which a request skips both the remote
+gate and the `Host` check (`arrived_on_remote_ip` implies `remote_by_address`, so the gate always
+runs first), proved that cutting a value to 201 characters before escaping leaves every record
+unchanged, and found the `try/except` in the route lookup fail-closed. Its findings are fixed in the
+commit that follows `77e6a51`; stage 8 was rerun on that commit.
+
+| Id | Axis | Finding | Sev. | Disposition |
+|---|---|---|---|---|
+| E-1 | Spec | The ticket's contract list held a literal no-break space where it meant to show its escape | med | fixed: `\u00a0` |
+| E-2 | Security | `arrived_on_remote_ip` left IPv4-mapped addresses to the Python version | low | fixed: judged by the IPv4 address; not observable on the Pythons measured (test plan notes) |
+| E-3 | Spec | The Unix-socket sentence omitted `0.0.0.0`, malformed addresses and the auth-on condition | low | fixed, both languages |
+| E-4 | Spec | The sentence above the table did not say the request arrived on loopback | low | fixed, both languages |
+| E-5 | Standards | "anyone behind a reverse proxy" reads as the back-end side | low | fixed: "anyone who reaches the server through …", both languages |
+| E-6 | Standards | Four docstrings or comments behind the code; `_relayed_exempt`'s name narrower than its scope | low | docstrings and comments fixed; the name is kept, its docstring states the scope |
+| E-7 | Spec | No assertion on which advice an odd-address request gets | low | fixed: a test and M41 |
+| E-8 | Security | For a Unix socket the local advice names URLs that cannot reach it; the `host` record has no address field | low | dropped: the record's fields are the user's D8; a Unix-socket server is outside what `cantus serve` starts |
+| E-9 | Standards | An inert `noqa`; the swallowed exception is not logged | low | fixed: the `noqa` is gone and a comment says why nothing is logged there |
+| E-10 | Spec | The white-space escaping also changes the path in T-0037's `remote` record | low | accepted: the ticket's contract list states the addition for every refusal record; T-0042 writes it up |
+| E-11 | records | The security report's placeholder and one unclear phrase | low | fixed |
+| E-12 | records | D-14 did not name the version read | low | fixed |
+| E-13 | Spec | The breaking scope of SEC-3 omitted a Unix-socket server behind a proxy | low | fixed in the ticket's contract list |
+| E-14 | Standards | The `.local` warning sat beside a `dev.local` example; awkward zh-tw wording | low | fixed: the sentence says to prefer a hosts-file name and names the example, both languages |
+| E-15 | Standards | A few lines over 100 characters | low | dropped: no line-length rule is enforced (`E501` is not selected) |
 

@@ -17,7 +17,7 @@
 | SEC-4 | `serve.md`、quickstart、channel 頁 | 文件／虛假的安全感 | low／0.35 | 強化（low，0.5）：能自己決定 `Host` 的中繼 client 可以送 `Host: localhost` 通過；程式行為與 v0.7.0 相同 | 已修文件：新增「它不是存取控制」一段，中英文同步 |
 | SEC-5 | `_guard.py` 本機建議文字 | 不安全的引導 | low／0.3 | 已接受（low，0.3）：用字是使用者核准的 D8；中繼建議句也能由攻擊者觸發（FP-3） | 程式不改；文件補上「只加你自己設定的名稱，紀錄裡的 `host` 可能是攻擊網頁的網域」 |
 | SEC-6 | `cli.py` 提示、`serve.md` 範例 `dev.local` | 不安全的範例 | low／0.2 | 強化（low，0.15）：需要同網段攻擊者搶答 mDNS、受害者自己去開這個名稱 | 範例不改；文件補上「`.local` 名稱由同網路上的任何人回答」 |
-| SEC-7 | `_guard.py` 跳脫 | log 偽造 | low／0.6 | 誤報（依 T-0037 DC-4 與 upstream 排除項）：行為存在（h11 接受 0xA0），瀏覽器送不出 | 已修（D2 補充，使用者核准）：空白以外的空白字元一律跳脫；mutation M38 |
+| SEC-7 | `_guard.py` 跳脫 | log 偽造 | low／0.6 | 誤報（依 T-0037 DC-4 與 upstream 排除項）：行為存在（h11 接受 0xA0），瀏覽器送不出 | 已修（D2 補充，使用者核准）：ASCII 空白以外的空白字元一律跳脫；mutation M38 |
 | SEC-8 | `_guard.py` `log_value` | 可用性 | low／0.25 | 誤報（0.9）：線性成本，受 HTTP 層上限約束；同 T-0037 C-12 | 已強化：先取前 201 個字元再跳脫，輸出不變 |
 | SEC-9 | `_guard.py` 路由查詢在錯誤處理外層 | 錯誤處理 | low／0.25 | 誤報（0.85）：同一個請求在 routing 時也會丟同樣的例外；client 看到的都是 500 | 已強化：查詢時的例外一律當成「不要求憑證」，改走 `Host` 檢查；mutation M37 |
 | SEC-10 | `_guard.py` 查詢與實際分派不一致 | 授權邏輯 | low／0.15 | 誤報（0.9）：前提是學生自己的 middleware 改寫路徑或替換 router | 不改 |
@@ -41,7 +41,12 @@
 
 ## 修正的 delta review（Security 軸）
 
-（見文末；由修正的複審填入。）
+- 範圍：commit `77e6a51` 相對於 `a4d7169` 的 shipped diff，由一個新的 `harness-reviewer` 在 Standards、Spec、Security 三個面向審查（2026-12-11）。reviewer 沒有 shell，執行過的證據引用主 session 的測試與 `reports/T-0038/mutations.txt`。
+- 結論：這批修正只讓檢查變嚴，沒有放寬任何保護。`arrived_on_remote_ip` 為真時 `remote_by_address` 一定為真，所以跳過 `Host` 檢查的請求一定先經過遠端閘門；本機請求一律檢查 `Host`。沒有任何連線位址能同時跳過兩道保護。
+- 連線位址各種形狀的結果：沒有位址或 loopback 是本機；LAN IPv4、global IPv6、IPv4-mapped 的 LAN 位址、帶 zone 的 link-local 位址是遠端且跳過 `Host` 檢查（AC-01，與修正前相同）；`0.0.0.0`、`::`、名稱、Unix socket 路徑、空的或格式異常的值是遠端且照樣檢查，除非豁免（SEC-3）。
+- 複審發現（處置在 `reports/T-0038/stage6.md` 的 E 表）：E-2，IPv4-mapped 的 unspecified 位址原本交給 Python 版本決定，已改成依對應的 IPv4 位址判斷；E-8，Unix socket 的建議網址連不到該 server、`host` 紀錄沒有 address 欄位，不處理（紀錄欄位是使用者核准的 D8）；E-13，SEC-3 的 breaking 範圍補上「Unix socket 前面放會轉送公開 `Host` 的 reverse proxy」。
+- SEC-3 的 breaking 範圍：`Host` 不是允許的名稱時，開了 auth 的 app 上不需要憑證的路由，以及 opt-out 下的所有路由，對下列請求從 200 變成 400：用非 IP base URL（例如預設的 `testserver`）的 in-process 測試 client；跑在 Unix socket 上、前面有轉送公開 `Host` 的 reverse proxy 的 server。
+- 修正這些發現的 commit 只改了 `_guard.py` 的 IPv4-mapped 判斷、說明文字與文件，stage 8 在該 commit 上重跑。
 
 ## 沒有涵蓋的範圍
 
