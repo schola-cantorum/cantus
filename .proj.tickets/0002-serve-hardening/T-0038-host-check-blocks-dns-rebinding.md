@@ -2,7 +2,7 @@
 id: T-0038
 title: Local requests must name the server by a loopback host name (DNS rebinding)
 epic: 0002-serve-hardening
-status: review
+status: done
 blocked_by: [T-0031, T-0037]
 ---
 
@@ -172,4 +172,13 @@ stage 5 補充（2026-12-10 你核准），以及 stage 6、7 後的調整（202
   Not verified: browsers other than Chromium; the `cantus serve` line for an unspecified bind on a
   real process (the harness binds loopback only; the line is covered in-process); a second LAN
   machine, Colab, Codespaces; ASGI servers other than uvicorn; uvicorn with httptools.
+
+- Stage 9 (2026-12-11). PR #88. Its first CI run failed only in `pip-audit (main)` and
+  `pip-audit (openhands)`, on four advisories published that week against orjson 3.13.0, a transitive
+  dependency this ticket does not touch; that became T-0045 (PR #89, merged as `2ac3c73`). `main` was
+  then merged into this branch (`d77e94b`, no conflict, nothing under `cantus/`, `tests/` or `docs/`
+  changed by the merge), and all ten checks passed at that head: pytest on 3.10, 3.11 and 3.12,
+  ruff + mypy, the three pip-audit groups, the dev-path check, the collaboration-structure check and
+  the docs build. Locally at the same head: 2346 passed, 3 skipped. The user approved merging this
+  PR once its checks were green. The commit that adds this record changes the ticket only.
 
