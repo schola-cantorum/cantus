@@ -532,7 +532,7 @@ def test_a_relayed_request_to_a_gated_route_is_left_to_the_route():
 
     assert _get(app, "/tools/add", method="POST")[0] == 401
     assert _get(app, "/extra-auth")[0] == 401
-    assert _get(app, "/tools/add", method="POST", headers=[XFF, AUTH, ("origin", "https://x.example")])[0] == 200
+    assert _get(app, "/tools/add", method="POST", headers=[XFF, AUTH])[0] == 200
     assert _get(app, "/extra-auth", headers=[XFF, AUTH])[0] == 200
     assert calls == [(1, 2)]
 

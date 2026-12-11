@@ -90,6 +90,75 @@ def _checked_allowed_hosts(entries: object) -> list[str]:
     return [_allowed_host_entry(entry) for entry in entries]
 
 
+_ORIGIN = re.compile(r"(https?)://(\[[^\]]*\]|[^:\[\]]+)(?::([0-9]{1,5}))?", re.IGNORECASE)
+_DEFAULT_PORTS = {"http": 80, "https": 443}
+
+# An origin as the ``Origin`` check compares it: scheme, host and port. The host is a
+# lower-case name (or IPv4 literal), or an IPv6 address; a missing port is the scheme's default.
+_OriginKey = tuple[str, "str | ipaddress.IPv6Address", int]
+
+
+def _parse_origin(text: object) -> _OriginKey | None:
+    """Read ``scheme://host`` or ``scheme://host:port``; ``None`` for anything else.
+
+    The scheme is ``http`` or ``https`` in any case. The host is a name or IPv4 literal (the
+    characters an ``allowed_hosts`` name may hold) or a bracketed IPv6 literal without a zone
+    identifier. The port is 1 to 5 digits. A path (a trailing ``/`` included), a query, a
+    fragment, userinfo, white space and ``null`` do not match.
+    """
+    if not isinstance(text, str):
+        return None
+    match = _ORIGIN.fullmatch(text)
+    if match is None:
+        return None
+    scheme, host, port = match[1].lower(), match[2], match[3]
+    key: str | ipaddress.IPv6Address
+    if host.startswith("["):
+        if "%" in host:
+            return None
+        try:
+            key = ipaddress.IPv6Address(host[1:-1])
+        except ValueError:
+            return None
+    elif _HOST_NAME.fullmatch(host):
+        key = host.lower()
+    else:
+        return None
+    return scheme, key, int(port) if port is not None else _DEFAULT_PORTS[scheme]
+
+
+def _origin_text(origin: _OriginKey) -> str:
+    """An origin in its normal form: lower case, and no port when it is the scheme's default."""
+    scheme, host, port = origin
+    name = host if isinstance(host, str) else f"[{host.compressed}]"
+    return f"{scheme}://{name}" + ("" if port == _DEFAULT_PORTS[scheme] else f":{port}")
+
+
+def _allowed_origin_entry(entry: object) -> str:
+    """One ``allowed_origins`` entry in its normal form; raise ``ValueError`` if it is not one.
+
+    An entry is ``http://host[:port]`` or ``https://host[:port]`` with a port from 1 to 65535.
+    """
+    origin = _parse_origin(entry)
+    if origin is None or not 1 <= origin[2] <= 65535:
+        raise ValueError(
+            f"allowed_origins entry {entry!r} is not an origin: write scheme://host[:port] "
+            "with http or https (no path, trailing slash, wildcard, space or null)"
+        )
+    return _origin_text(origin)
+
+
+def _checked_allowed_origins(entries: object) -> list[str]:
+    """``allowed_origins`` as a list of valid entries in normal form; raise ``ValueError`` otherwise.
+
+    ``Settings`` runs it at construction. ``serve()`` runs it again, because a value assigned
+    to the field afterwards is not validated by pydantic.
+    """
+    if not isinstance(entries, (list, tuple)):
+        raise ValueError(f"allowed_origins must be a list of origins, not {entries!r}")
+    return [_allowed_origin_entry(entry) for entry in entries]
+
+
 class Settings(BaseSettings):
     """12-factor configuration for `cantus.serve(...)`.
 
@@ -137,6 +206,17 @@ class Settings(BaseSettings):
     def _check_allowed_hosts(cls, entries: list[str]) -> list[str]:
         """Reject entries that are not host names or IP literals; lower-case the rest."""
         return _checked_allowed_hosts(entries)
+
+    # Epic 0002 (T-0039): origins (scheme://host[:port]) a browser page may send requests
+    # from, besides the server's own origins. Which requests meet the check is decided in
+    # cantus.serve._guard. It adds no CORS headers.
+    allowed_origins: list[str] = []
+
+    @field_validator("allowed_origins")
+    @classmethod
+    def _check_allowed_origins(cls, entries: list[str]) -> list[str]:
+        """Reject entries that are not origins; store the rest in their normal form."""
+        return _checked_allowed_origins(entries)
 
     # v0.4.5 cantus-channel-gateway-webhook: per-platform channel secrets.
     channel_line_secret: SecretStr | None = None
