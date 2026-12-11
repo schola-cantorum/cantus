@@ -103,7 +103,7 @@ _DOCUMENTATION_URL_WITH_PARAMETER = (
 _DOCUMENTATION_ROUTES_NOT_AS_EXPECTED = (
     "cantus.serve cannot put the documentation routes behind authentication: the "
     "settings call for {expected}, but the routes found on the new application are "
-    "{found}, or one of them has no handler to register again. The installed FastAPI "
+    "{found}, or one of them cannot be registered again as it is. The installed FastAPI "
     "may register its documentation routes in a way this cantus version does not know. "
     "Set docs_url, openapi_url and redoc_url to None to switch the documentation routes "
     "off, or install a FastAPI version cantus supports."
@@ -151,7 +151,7 @@ def serve(
         ValueError: if ``settings.allowed_origins`` is not a list of valid entries, checked
             the same way. The message contains ``allowed_origins``.
         ValueError: if ``docs_url``, ``openapi_url`` or ``redoc_url`` starts with
-            ``/channels/`` or contains a path parameter (``{``). The message names the
+            ``/channels/`` or contains a ``{`` (the mark of a path parameter). The message names the
             field and its environment variable.
         RuntimeError: with ``auth_mode`` ``bearer`` or ``api-key``, if the installed FastAPI
             registers its documentation routes in a way this version cannot put behind
@@ -314,7 +314,7 @@ def _refuse_unguardable_documentation_url(settings: Settings) -> None:
     Requests to paths under ``/channels/`` skip the remote gate and the ``Host`` and
     ``Origin`` checks, so a documentation route must never match one: neither by its
     prefix nor through a path parameter (``/{p}/docs`` matches ``/channels/docs``). Every
-    value with a brace is refused, whether or not its parameter could match there.
+    value with a ``{`` is refused, whether or not it is a parameter that could match there.
     """
     for field in ("docs_url", "openapi_url", "redoc_url"):
         value = getattr(settings, field)
