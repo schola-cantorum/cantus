@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import importlib
+import ipaddress
 import logging
 import re
 import sys
@@ -25,6 +26,7 @@ from types import ModuleType
 from typing import Any
 
 from pydantic import ValidationError
+from pydantic_settings import SettingsError
 
 from cantus.config import AuthMode, Settings
 from cantus.core.registry import Registry
@@ -201,8 +203,8 @@ def _resolve_registry_import(spec: str) -> Registry:
         module = importlib.import_module(module_name)
     except ImportError as exc:
         raise RegistryImportError(str(exc)) from exc
-    except ValidationError as exc:  # Settings() built while the module imports
-        raise RegistryImportError(f"invalid settings: {exc}") from exc
+    except (ValidationError, SettingsError) as exc:  # Settings() built while the module imports
+        raise RegistryImportError(_settings_error_text(exc)) from exc
     try:
         obj = getattr(module, attr_name)
     except AttributeError as exc:
@@ -245,9 +247,9 @@ def _resolve_channels_import(specs: list[str]) -> list[Any]:
             raise RegistryImportError(
                 f"cannot import channel from {spec!r}: {exc}"
             ) from exc
-        except ValidationError as exc:  # Settings() built while the module imports
+        except (ValidationError, SettingsError) as exc:  # Settings() built while the module imports
             raise RegistryImportError(
-                f"cannot import channel from {spec!r}: invalid settings: {exc}"
+                f"cannot import channel from {spec!r}: {_settings_error_text(exc)}"
             ) from exc
         try:
             obj = getattr(module, attr_name)
@@ -280,6 +282,55 @@ def _apply_override(
     value = getattr(args, cli_attr)
     if value is not None:
         setattr(settings, settings_attr, value)
+
+
+def _unspecified_bind_hint(host: str, port: int, allowed_hosts: list[str]) -> str | None:
+    """The line telling the operator which URL to open when ``host`` is the unspecified address.
+
+    That is ``0.0.0.0`` or ``::`` in any spelling ``ipaddress`` reads. uvicorn prints the bind
+    address, and the Host check refuses it (T-0038, R2-F16). None for any other host (a name,
+    ``0``, an IPv4-mapped literal), and when the operator listed the address in
+    ``allowed_hosts``.
+    """
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return None
+    if not address.is_unspecified or getattr(address, "ipv4_mapped", None) is not None:
+        return None
+    if any(_same_address(entry, address) for entry in allowed_hosts):
+        return None
+    loopback, printed = ("127.0.0.1", host) if address.version == 4 else ("[::1]", f"[{host}]")
+    return (
+        f"cantus serve: on this machine, open http://{loopback}:{port} "
+        f"(http://{printed}:{port} is refused: Host not allowed)\n"
+    )
+
+
+def _same_address(entry: str, address: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    """Whether an ``allowed_hosts`` entry is the IP literal ``address``, brackets allowed."""
+    try:
+        return ipaddress.ip_address(entry.removeprefix("[").removesuffix("]")) == address
+    except ValueError:
+        return False
+
+
+_JSON_LIST_HINT = (
+    "A list variable takes a JSON list, for example "
+    "CANTUS_SERVE_ALLOWED_HOSTS='[\"dev.local\"]'."
+)
+
+
+def _settings_error_text(exc: ValidationError | SettingsError) -> str:
+    """``invalid settings: ...`` for an error ``Settings()`` raised.
+
+    A ``SettingsError`` is what pydantic-settings raises when a variable for a list or other
+    structured field is not JSON; its message names the field but not the cure, so one
+    sentence is added to every such error.
+    """
+    if isinstance(exc, SettingsError):
+        return f"invalid settings: {exc}. {_JSON_LIST_HINT}"
+    return f"invalid settings: {exc}"
 
 
 class _DropMessage(logging.Filter):
@@ -327,8 +378,8 @@ def _cmd_serve(args: argparse.Namespace) -> int:
 
     try:
         settings = Settings()
-    except ValidationError as exc:
-        print(f"cantus serve: error: invalid settings: {exc}", file=sys.stderr)
+    except (ValidationError, SettingsError) as exc:
+        print(f"cantus serve: error: {_settings_error_text(exc)}", file=sys.stderr)
         return 1
     _apply_override(settings, args, "host", "host")
     _apply_override(settings, args, "allow_unauthenticated_remote", "allow_unauthenticated_remote")
@@ -367,6 +418,10 @@ def _cmd_serve(args: argparse.Namespace) -> int:
             "Set --auth-mode (bearer|api-key) or "
             "CANTUS_SERVE_DASHBOARD=false for production deployment.\n"
         )
+
+    hint = _unspecified_bind_hint(settings.host, settings.port, settings.allowed_hosts)
+    if hint is not None:
+        sys.stderr.write(hint)
 
     uvicorn.run(app, host=settings.host, port=settings.port)
     return 0

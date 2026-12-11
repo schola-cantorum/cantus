@@ -1,0 +1,36 @@
+## build
+<s8>/venv/lib/python3.13/site-packages/cantus/__init__.py 0.7.0 3.13.11 uvicorn 0.56.0
+cloudflared version 2026.6.0 (built 2026-06-08T18:16:09Z)
+## strays before
+none
+tunnel attempt 1 failed: failed to request quick Tunnel: Post "https://api.trycloudflare.com/tunnel": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+tunnel attempt 2 failed: failed to request quick Tunnel: Post "https://api.trycloudflare.com/tunnel": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+tunnel attempt 3 failed: failed to request quick Tunnel: Post "https://api.trycloudflare.com/tunnel": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+tunnel: https://<quick-tunnel-host>
+resolved over DoH: yes
+
+## A. auth none with the opt-out, no allowed_hosts
+server pid 15560 bound 18765
+control, direct loopback POST /tools/add: 200
+through tunnel POST /tools/add: 400 {"detail":"Host not allowed"}
+calls.txt: add 1 2;
+server log, refusals:
+refused host: POST "/tools/add" host="<quick-tunnel-host>" forwarding="cf-connecting-ip,x-forwarded-for,x-forwarded-proto" advice="this request came through a relay: send a credential, turning authentication on first if it is off; add the relay's host name to allowed_hosts only with authentication on"
+
+## A2. the same server with the tunnel host in CANTUS_SERVE_ALLOWED_HOSTS
+server pid 15589 bound 18765
+through tunnel POST /tools/add: 200 {"result":3}
+server log, refusals: 0
+
+## B. --auth-mode bearer (throwaway token), no allowed_hosts
+server pid 15610 bound 18765
+through tunnel POST /tools/add without a token: 401 {"detail":"Authentication required"}
+through tunnel POST /tools/add with the token (Authorization: <redacted>): 200 {"result":3}
+through tunnel GET /openapi.json without a token: 400 {"detail":"Host not allowed"}
+through tunnel GET /openapi.json with the token: 200 {"openapi":"3.1.0","info":{"title":"cantus","version":"0.7.0"},"paths":{"/tools/add":{"post":{"summary":"Invoke Tool: add","description":"Add two integers and record the call.","operationId":"invoke_t
+server log, refusals:
+refused host: GET "/openapi.json" host="<quick-tunnel-host>" forwarding="cf-connecting-ip,x-forwarded-for,x-forwarded-proto" advice="this request came through a relay: send a credential, turning authentication on first if it is off; add the relay's host name to allowed_hosts only with authentication on"
+
+## strays after
+none
+port 18765 free

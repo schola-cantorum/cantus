@@ -84,7 +84,7 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 `cloudflared` 會印出一個像 `https://<slug>.trycloudflare.com` 的臨時網址，把它複製起來。你對外的 webhook 入口就是 `https://<slug>.trycloudflare.com/channels/line`。
 
-**安全提醒：** tunnel 公開的是整個 port，不只是 webhook 路由。伺服器要維持 `--auth-mode bearer`：保護 tool 的是 bearer auth。`auth_mode=none`、又沒設 opt-out 時，伺服器確實會對經過 Cloudflare Tunnel 的請求回 `403`（見[本機與遠端請求](../protocols/serve.md#local-and-remote-requests)），但那只是多一層保險，不是可以不開 auth 的理由。`/channels/` 不論哪種情況都打得到，靠的是平台自己的簽章。就算開了，`/docs`、`/openapi.json` 和 `/redoc` 仍然公開，而且會列出每一個 tool；關掉它們的方法見 [`cantus.serve` 核心](../protocols/serve.md#documentation-routes)。
+**安全提醒：** tunnel 公開的是整個 port，不只是 webhook 路由。伺服器要維持 `--auth-mode bearer`：保護 tool 的是 bearer auth。`auth_mode=none`、又沒設 opt-out 時，伺服器確實會對經過 Cloudflare Tunnel 的請求回 `403`（見[本機與遠端請求](../protocols/serve.md#local-and-remote-requests)），但那只是多一層保險，不是可以不開 auth 的理由。`/channels/` 不論哪種情況都打得到，靠的是平台自己的簽章。就算開了，`/docs`、`/openapi.json` 和 `/redoc` 也不受 bearer auth 管，而且會列出每一個 tool：本機請求不帶 token 就讀得到，經過 tunnel 而沒帶 token 的請求則會拿到 `400 Host not allowed`（除非你把 tunnel 的主機名稱放進 `allowed_hosts`）；關掉它們的方法見 [`cantus.serve` 核心](../protocols/serve.md#documentation-routes)。
 
 ## 6. 回 LINE Developers Console 設定 webhook URL
 
