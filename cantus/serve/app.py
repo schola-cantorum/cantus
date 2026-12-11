@@ -92,21 +92,21 @@ _NON_LOOPBACK_WITHOUT_AUTH = (
 
 _DOCUMENTATION_URL_UNDER_CHANNELS = (
     "{field}={value!r} (CANTUS_SERVE_{env}) puts a documentation route under /channels/. "
-    "Requests to paths under /channels/ skip the remote-access, Host and Origin checks, "
-    "because those paths are for channel webhooks. Choose a path outside /channels/."
+    "Requests to paths under /channels/ skip the remote gate and the Host and Origin "
+    "checks, because those paths are for channel webhooks. Choose a path outside /channels/."
 )
 _DOCUMENTATION_URL_WITH_PARAMETER = (
-    "{field}={value!r} (CANTUS_SERVE_{env}) contains a path parameter. A documentation "
-    "route must have a fixed path: one with a parameter would also answer under "
-    "/channels/, where requests skip the remote-access, Host and Origin checks. "
-    "Remove the braces."
+    "{field}={value!r} (CANTUS_SERVE_{env}) contains a brace. A documentation route must "
+    "have a fixed path: a path parameter can make it answer under /channels/, where "
+    "requests skip the remote gate and the Host and Origin checks. Remove the braces."
 )
 _DOCUMENTATION_ROUTES_NOT_AS_EXPECTED = (
     "cantus.serve cannot put the documentation routes behind authentication: the "
     "settings call for {expected}, but the routes found on the new application are "
-    "{found}. The installed FastAPI may register its documentation routes in a way this "
-    "cantus version does not know. Set docs_url, openapi_url and redoc_url to None to "
-    "switch the documentation routes off, or install a FastAPI version cantus supports."
+    "{found}, or one of them has no handler to register again. The installed FastAPI "
+    "may register its documentation routes in a way this cantus version does not know. "
+    "Set docs_url, openapi_url and redoc_url to None to switch the documentation routes "
+    "off, or install a FastAPI version cantus supports."
 )
 
 OPT_OUT_WARNING = (
@@ -313,7 +313,8 @@ def _refuse_unguardable_documentation_url(settings: Settings) -> None:
 
     Requests to paths under ``/channels/`` skip the remote gate and the ``Host`` and
     ``Origin`` checks, so a documentation route must never match one: neither by its
-    prefix nor through a path parameter (``/{p}/docs`` matches ``/channels/docs``).
+    prefix nor through a path parameter (``/{p}/docs`` matches ``/channels/docs``). Every
+    value with a brace is refused, whether or not its parameter could match there.
     """
     for field in ("docs_url", "openapi_url", "redoc_url"):
         value = getattr(settings, field)

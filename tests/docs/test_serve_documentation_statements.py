@@ -2,6 +2,10 @@
 
 Exact quotes, not paraphrases: each one said the documentation routes answer without a
 credential while auth is on. And the serve page shows how to read the schema with the token.
+
+The section those pages point at keeps its anchor on both serve pages, every page that links
+to it still does, and `docs/quickstart-desktop.md`, which names the section by its title,
+quotes the current one.
 """
 
 from __future__ import annotations

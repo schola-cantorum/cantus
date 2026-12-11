@@ -52,8 +52,8 @@ registry 裡的每個 tool 都會自動掛在 `POST /tools/{spec_for_llm.name}`�
 | `port` | `int` | `8765` | uvicorn 綁定的 port |
 | `dashboard` | `bool` | `True` | 是否啟用 `/tools`、`/health`、`/events` 三個 dashboard endpoint |
 | `docs_url` | `str \| None` | `"/docs"` | Swagger UI 的掛載路徑；設成 `None` 就關閉。必須是 `/channels/` 以外的固定路徑：見[文件路由](#documentation-routes) |
-| `openapi_url` | `str \| None` | `"/openapi.json"` | OpenAPI JSON 的路徑；設成 `None` 就關閉。路徑的規則相同 |
-| `redoc_url` | `str \| None` | `"/redoc"` | ReDoc 的路徑；設成 `None` 就關閉。路徑的規則相同 |
+| `openapi_url` | `str \| None` | `"/openapi.json"` | OpenAPI JSON 的路徑；設成 `None` 就關閉。跟 `docs_url` 一樣，必須是 `/channels/` 以外的固定路徑 |
+| `redoc_url` | `str \| None` | `"/redoc"` | ReDoc 的路徑；設成 `None` 就關閉。跟 `docs_url` 一樣，必須是 `/channels/` 以外的固定路徑 |
 | `auth_mode` | `AuthMode` | `AuthMode.NONE` | 認證模式。共三個 enum value：`"none"` / `"bearer"` / `"api-key"`。預設的 `NONE` 維持原本不需 auth 的行為 |
 | `api_key` | `SecretStr \| None` | `None` | api-key 模式用的 token（從 env 載入後以 `SecretStr` 包裝，所以 `repr`、JSON dump、OpenAPI schema 都不會洩漏它） |
 | `bearer_token` | `SecretStr \| None` | `None` | bearer 模式用的 token；`SecretStr` 行為同上 |
@@ -225,7 +225,7 @@ app 建立時有開 auth、這台機器上的中繼標記了請求（請求從 l
 
 | 頁面 | 結果 | 怎麼處理 |
 | --- | --- | --- |
-| `http://127.0.0.1:8765/docs` 或 `http://localhost:8765/docs` 的 Swagger UI | `auth_mode=none` 時可以用 | 開了 auth 時，這個頁面本身就要帶憑證，而瀏覽器不會帶：見[文件路由](#documentation-routes) |
+| `http://127.0.0.1:8765/docs` 或 `http://localhost:8765/docs` 的 Swagger UI | `auth_mode=none` 時可以用 | 開了 auth 時，這個頁面本身就需要憑證，而瀏覽器不會送憑證：見[文件路由](#documentation-routes) |
 | 別的本機 port 上的頁面（`http://localhost:8899`、`:8888` 上的 notebook） | `403` | `allowed_origins`，再加你自己的 CORS middleware |
 | 會把請求轉給 cantus 的前端 dev server（`http://localhost:5173` 上的 Vite） | `403` | `allowed_origins=["http://localhost:5173"]`；不需要設定 CORS，瀏覽器看到的只有一個 origin |
 | 經由本機 port forwarding 換了 port 的伺服器頁面（`ssh -L 9000:localhost:8765`） | 頁面開得起來；它的 `POST` 拿到 `403` | `allowed_origins=["http://localhost:9000"]` |
@@ -245,7 +245,7 @@ app 建立時有開 auth、這台機器上的中繼標記了請求（請求從 l
 
 ### 文件路由需要憑證 {#documentation-routes}
 
-`auth_mode` 是 `bearer` 或 `api-key` 時，FastAPI 的文件路由 `/docs`、`/openapi.json` 和 `/redoc`，加上 Swagger UI 的 OAuth2 redirect 頁面 `/docs/oauth2-redirect`，都需要跟 tool 路由一樣的憑證。請求沒帶或帶錯時，每個路由都回 `401`，`GET` 和 `HEAD` 都一樣（`GET` 會拿到 `{"detail":"Authentication required"}` 這段內容），跟 `dashboard_requires_auth`、`introspection_requires_auth` 怎麼設無關。`/introspection/permissions` 的 `gated_routes` 會列出其中存在的路由。`auth_mode=none` 時，它們跟其他路由一樣，不帶憑證就會回應。
+`auth_mode` 是 `bearer` 或 `api-key` 時，FastAPI 的文件路由 `/docs`、`/openapi.json` 和 `/redoc`，加上 Swagger UI 的 OAuth2 redirect 頁面 `/docs/oauth2-redirect`，都需要跟 tool 路由一樣的憑證。請求沒帶或帶錯時，每個路由都回 `401`，`GET` 和 `HEAD` 都一樣（`GET` 會拿到 `{"detail":"Authentication required"}` 這段內容），跟 `dashboard_requires_auth`、`introspection_requires_auth` 怎麼設無關。`/introspection/permissions` 的 `gated_routes` 會列出其中存在的路由。設了 `dashboard_requires_auth=false` 或 `introspection_requires_auth=false` 時，`/tools` 或 `/introspection/tools` 不帶憑證仍然拿得到同樣的 tool 資料。`auth_mode=none` 時，它們跟其他路由一樣，不帶憑證就會回應。
 
 瀏覽器不會帶憑證，所以開了 auth 之後，用瀏覽器打不開 `/docs` 和 `/redoc`，只會看到 `401` 的內容。schema 會列出每個 tool 的名稱、說明與參數 schema，要讀它請用 `curl`：
 
@@ -256,7 +256,7 @@ curl -H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN" http://127.0.0.1:8765
 用 `api-key` 時，改送 `-H "X-API-Key: $CANTUS_SERVE_API_KEY"`。
 
 - **換路徑。** `docs_url`、`openapi_url` 和 `redoc_url` 可以搬動這三個路由，搬過去的路由一樣需要憑證。redirect 頁面不管 `docs_url` 設成什麼，都留在 `/docs/oauth2-redirect`；`docs_url` 和 `openapi_url` 都有設的時候它才存在。
-- **必須是 `/channels/` 以外的固定路徑。** `docs_url`、`openapi_url` 或 `redoc_url` 以 `/channels/` 開頭，或含有路徑參數（`{`）時，建立伺服器的當下就會被拒絕：`serve()` 丟出 `ValueError`，`cantus serve` 則印出錯誤，結束代碼是 1。送到 `/channels/` 底下路徑的請求不經過遠端閘門，也不檢查 `Host` 和 `Origin`（見[本機與遠端請求](#local-and-remote-requests)），而帶參數的路徑（例如 `/{p}/docs`）在 `/channels/` 底下也會回應。`auth_mode=none` 時，其他路由都會拒絕的遠端請求，就能讀到放在那裡的文件路由。
+- **必須是 `/channels/` 以外的固定路徑。** `docs_url`、`openapi_url` 或 `redoc_url` 以 `/channels/` 開頭，或含有路徑參數（`{`）時，建立伺服器的當下就會被拒絕：`serve()` 丟出 `ValueError`，`cantus serve` 則印出錯誤，結束代碼是 1。送到 `/channels/` 底下路徑的請求不經過遠端閘門，也不檢查 `Host` 和 `Origin`（見[本機與遠端請求](#local-and-remote-requests)），而帶參數的路徑（例如 `/{p}/docs`）在 `/channels/` 底下也可能回應。`auth_mode=none` 時，其他路由會拒絕的遠端請求，以及使用 DNS rebinding 的網頁，就能讀到放在那裡的文件路由。
 - **經過中繼。** 開了 auth 時，經過中繼而沒帶憑證的請求會拿到路由回的 `401`；帶了有效憑證就正常處理，不管 `Host` 是什麼（見 [`Host` 檢查](#host-check)）。帶了 `Origin` 的請求仍然要通過 [`Origin` 檢查](#origin-check)。
 - **cantus 不認得的 FastAPI 版本。** 開了 auth 時，如果 `serve()` 在新建的 app 上找到的文件路由跟設定要求的不一樣，就會丟出 `RuntimeError`。FastAPI 升級後若把這些路由註冊在別的路徑，伺服器會在啟動時就停下來，不會留下一條沒檢查憑證的路由。
 
@@ -268,7 +268,7 @@ export CANTUS_SERVE_OPENAPI_URL=
 export CANTUS_SERVE_REDOC_URL=
 ```
 
-設好之後，三個路由都會回 `404`，有沒有帶憑證都一樣；`openapi_url` 關掉時，`/docs` 和 `/redoc` 也跟著關掉。這裡只列 bash 的寫法：在 PowerShell 和 cmd 裡，指派空值可能會直接刪掉變數，而不是設成空字串，這個情況還沒驗證過。
+設好之後，三個路由都會回 `404`；`openapi_url` 關掉時，`/docs` 和 `/redoc` 也跟著關掉。這裡只列 bash 的寫法：在 PowerShell 和 cmd 裡，指派空值可能會直接刪掉變數，而不是設成空字串，這個情況還沒驗證過。
 
 ### Design notes
 

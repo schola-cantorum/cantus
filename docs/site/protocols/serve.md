@@ -54,8 +54,8 @@ During the alias period the v0.6 route paths still answer, with deprecation head
 | `introspection` | `bool` | `True` | Whether to mount the read-only `/introspection/*` endpoints |
 | `introspection_requires_auth` | `bool` | `True` | When `auth_mode != NONE`, whether `/introspection/*` also requires auth |
 | `docs_url` | `str \| None` | `"/docs"` | Mount path for the Swagger UI; set to `None` to disable. A fixed path outside `/channels/`: see [documentation routes](#documentation-routes) |
-| `openapi_url` | `str \| None` | `"/openapi.json"` | Path for the OpenAPI JSON; set to `None` to disable. Same rule for the path |
-| `redoc_url` | `str \| None` | `"/redoc"` | Path for ReDoc; set to `None` to disable. Same rule for the path |
+| `openapi_url` | `str \| None` | `"/openapi.json"` | Path for the OpenAPI JSON; set to `None` to disable. A fixed path outside `/channels/`, as for `docs_url` |
+| `redoc_url` | `str \| None` | `"/redoc"` | Path for ReDoc; set to `None` to disable. A fixed path outside `/channels/`, as for `docs_url` |
 | `auth_mode` | `AuthMode` | `AuthMode.NONE` | Authentication mode. Three enum values: `"none"` / `"bearer"` / `"api-key"`. The default `NONE` keeps the original no-auth behavior |
 | `api_key` | `SecretStr \| None` | `None` | Token for api-key mode (loaded from env and wrapped in `SecretStr`, so `repr`, JSON dumps, and the OpenAPI schema never leak it) |
 | `bearer_token` | `SecretStr \| None` | `None` | Token for bearer mode; same `SecretStr` behavior as above |
@@ -245,7 +245,7 @@ A `POST` to a tool route must carry exactly one `Content-Type` header whose medi
 
 ### Documentation routes need the credential {#documentation-routes}
 
-With `auth_mode` `bearer` or `api-key`, FastAPI's documentation routes `/docs`, `/openapi.json` and `/redoc`, and the Swagger UI's OAuth2 redirect page `/docs/oauth2-redirect`, need the same credential as the tool routes. Without it, or with a wrong one, each answers `401`, to `GET` and `HEAD` alike (a `GET` gets the body `{"detail":"Authentication required"}`), whatever `dashboard_requires_auth` and `introspection_requires_auth` are. `/introspection/permissions` lists the ones that exist in `gated_routes`. With `auth_mode=none` they answer without a credential, as every other route does then.
+With `auth_mode` `bearer` or `api-key`, FastAPI's documentation routes `/docs`, `/openapi.json` and `/redoc`, and the Swagger UI's OAuth2 redirect page `/docs/oauth2-redirect`, need the same credential as the tool routes. Without it, or with a wrong one, each answers `401`, to `GET` and `HEAD` alike (a `GET` gets the body `{"detail":"Authentication required"}`), whatever `dashboard_requires_auth` and `introspection_requires_auth` are. `/introspection/permissions` lists, in `gated_routes`, the ones that exist. With `dashboard_requires_auth=false` or `introspection_requires_auth=false`, `/tools` or `/introspection/tools` still gives the same tool data without a credential. With `auth_mode=none` they answer without a credential, as every other route does then.
 
 A browser does not send the credential, so with auth on it cannot open `/docs` or `/redoc`: it shows the `401` body. Read the schema, which lists every tool's name, description and argument schema, with `curl`:
 
@@ -256,7 +256,7 @@ curl -H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN" http://127.0.0.1:8765
 With `api-key`, send `-H "X-API-Key: $CANTUS_SERVE_API_KEY"` instead.
 
 - **Other paths.** `docs_url`, `openapi_url` and `redoc_url` move the three routes, and the moved routes need the credential the same way. The redirect page stays at `/docs/oauth2-redirect` whatever `docs_url` is; it exists while `docs_url` and `openapi_url` are both set.
-- **A fixed path outside `/channels/`.** A `docs_url`, `openapi_url` or `redoc_url` that starts with `/channels/`, or that contains a path parameter (a `{`), is refused when the server is built: `serve()` raises `ValueError`, and `cantus serve` prints the error and exits with status 1. Requests to paths under `/channels/` skip the remote gate and the `Host` and `Origin` checks ([local and remote requests](#local-and-remote-requests)), and a path with a parameter, such as `/{p}/docs`, also answers under `/channels/`. With `auth_mode=none`, remote requests that every other route refuses could read a documentation route there.
+- **A fixed path outside `/channels/`.** A `docs_url`, `openapi_url` or `redoc_url` that starts with `/channels/`, or that contains a path parameter (a `{`), is refused when the server is built: `serve()` raises `ValueError`, and `cantus serve` prints the error and exits with status 1. Requests to paths under `/channels/` skip the remote gate and the `Host` and `Origin` checks ([local and remote requests](#local-and-remote-requests)), and a path with a parameter, such as `/{p}/docs`, can also answer under `/channels/`. With `auth_mode=none`, a documentation route there could be read by remote requests, and by a web page using DNS rebinding, that the other routes refuse.
 - **Through a relay.** With auth on, a request through a relay without a credential gets the route's `401`; with a valid one it is served whatever its `Host` ([the `Host` check](#host-check)). A request that carries an `Origin` must still pass [the `Origin` check](#origin-check).
 - **A FastAPI version cantus does not know.** With auth on, `serve()` raises `RuntimeError` if the documentation routes it finds on the new application are not the ones the settings call for. A FastAPI upgrade that registers these routes under other paths then stops the server at startup, where it would otherwise leave a route without the credential check.
 
@@ -268,7 +268,7 @@ export CANTUS_SERVE_OPENAPI_URL=
 export CANTUS_SERVE_REDOC_URL=
 ```
 
-Each route then answers `404`, with or without a credential; with `openapi_url` off, `/docs` and `/redoc` are off too. Only the bash form is shown: in PowerShell and cmd, an empty assignment can delete the variable instead of setting it empty, and that case has not been verified.
+Each route then answers `404`; with `openapi_url` off, `/docs` and `/redoc` are off too. Only the bash form is shown: in PowerShell and cmd, an empty assignment can delete the variable instead of setting it empty, and that case has not been verified.
 
 ### Design notes
 

@@ -12,6 +12,8 @@ import pytest
 
 pytest.importorskip("fastapi")
 
+from pydantic import SecretStr  # noqa: E402
+
 from cantus.config import Settings  # noqa: E402
 from tests.serve.test_host_check import _asgi_request  # noqa: E402
 from tests.serve.test_remote_access import _client, _recording_app  # noqa: E402
@@ -167,7 +169,7 @@ def test_serve_refuses_a_documentation_url_under_channels(field, value, auth, re
 )
 @pytest.mark.parametrize("auth", [Settings, _bearer], ids=["auth-none", "auth-bearer"])
 def test_serve_refuses_a_documentation_url_with_a_path_parameter(field, value, auth, recwarn):
-    """Such a route would also answer paths under /channels/, which no check looks at."""
+    """A parameter can make the route answer under /channels/, which no check looks at."""
     with pytest.raises(ValueError) as raised:
         _app(auth(allow_unauthenticated_remote=True, **{field: value}))
 
@@ -367,8 +369,6 @@ def test_a_local_request_with_a_foreign_host_or_origin_is_refused_before_the_rou
 
 
 def test_after_build_the_documentation_routes_follow_the_settings_like_the_tool_routes():
-    from pydantic import SecretStr
-
     from cantus.config import AuthMode
     from cantus.serve.security import require_auth
 
@@ -382,6 +382,7 @@ def test_after_build_the_documentation_routes_follow_the_settings_like_the_tool_
 
     switched_on = _app()
     switched_on.state.settings.auth_mode = AuthMode.BEARER
+    # A real SecretStr, so that a gate applied by mistake answers 401, not an error.
     switched_on.state.settings.bearer_token = SecretStr(TOKEN)
     client = _client(switched_on)
     assert [client.get(path).status_code for path in FOUR] == [200] * 4
