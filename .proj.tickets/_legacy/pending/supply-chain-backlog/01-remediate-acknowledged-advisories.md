@@ -61,3 +61,11 @@ The five packages, and why each is a decision rather than a bump:
   litellm 1.109.0 is outside every range. T-0003 removed the eleven litellm entries instead
   of adding thirteen. The acknowledged list is now four entries (diskcache, langchain-core,
   langsmith), all reached through `dspy` / `langchain`.
+- 2026-12-11: `pip-audit (main)` and `pip-audit (openhands)` went red on PR #88 with four
+  advisories published on 2026-12-08 and 2026-12-10 against orjson 3.13.0 (PYSEC-2026-4403 to
+  -4406), the newest release, with no fixed version. orjson comes in through dspy, langsmith (as
+  held by google-genai) and lmnr; no version those parents allow is outside the advisories. T-0045
+  acknowledged the four ids on the `main` and `openhands` matrix entries with
+  `acknowledged_for: "orjson==3.13.0"`, so the job fails again as soon as another orjson is
+  installed; a fix the resolver does not pick (for example a 4.x release, which lmnr excludes)
+  would not trigger that and is revisited by hand. The shared list is unchanged at four entries.
