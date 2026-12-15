@@ -368,7 +368,7 @@ action = expose_as_openhands_action(my_cantus_tool)
 
 ## SDK gate
 
-`import_hf_tool` 用的是既有的 `cantus-agent[huggingface]` extras（現在是 `smolagents>=1.26,<2`；這個 group 不再依賴 transformers），除此之外**不引入任何新依賴**。沒裝 smolagents 時，匯入 `cantus.adapters.huggingface` 會丟 `ImportError("pip install cantus[huggingface]")`；至於 `cantus.adapters` 套件本身（不帶 extras）仍然可以正常匯入，那個 lazy stub 只會在第一次呼叫時才解析。
+`import_hf_tool` 用的是既有的 `cantus-agent[huggingface]` extras（現在是 `smolagents>=1.26,<2`；這個 group 不再依賴 transformers），除此之外**不引入任何新依賴**。沒裝 smolagents 時，匯入 `cantus.adapters.huggingface` 會丟出 `ImportError`，提示你跑 `pip install "cantus-agent[huggingface]"`；至於 `cantus.adapters` 套件本身（不帶 extras）仍然可以正常匯入，那個 lazy stub 只會在第一次呼叫時才解析。
 
 ## 與 batch2 一節的關係
 
