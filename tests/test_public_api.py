@@ -303,7 +303,7 @@ def test_v032_mcp_gate_requires_extras(monkeypatch):
             del sys.modules[mod_name]
     monkeypatch.setitem(sys.modules, "mcp", None)
 
-    with pytest.raises(ImportError, match=r"pip install cantus\[mcp\]"):
+    with pytest.raises(ImportError, match=r'pip install "cantus-agent\[mcp\]"'):
         import cantus.adapters.mcp  # noqa: F401
 
 
@@ -364,7 +364,7 @@ def test_v033_batch2_gates_require_extras(monkeypatch, module_name, extras):
             monkeypatch.delitem(sys.modules, mod_name)
     monkeypatch.setitem(sys.modules, sdk_module, None)
 
-    with pytest.raises(ImportError, match=rf"pip install cantus\[{extras}\]"):
+    with pytest.raises(ImportError, match=rf'pip install "cantus-agent\[{extras}\]"'):
         importlib.import_module(module_name)
 
 

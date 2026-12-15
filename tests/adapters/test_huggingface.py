@@ -130,7 +130,7 @@ def test_import_without_smolagents_sdk_raises_actionable_error(monkeypatch):
             monkeypatch.delitem(sys.modules, mod_name)
     monkeypatch.setitem(sys.modules, "smolagents", None)
 
-    with pytest.raises(ImportError, match=r"pip install cantus\[huggingface\]"):
+    with pytest.raises(ImportError, match=r'pip install "cantus-agent\[huggingface\]"'):
         importlib.import_module("cantus.adapters.huggingface")
 
 

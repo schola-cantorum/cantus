@@ -14,10 +14,10 @@ copies a commented command as readily as a bare one.
 
 Two things are out of scope by construction. Prose is not scanned, so a sentence
 naming the importable package (``cantus``) still reads naturally. And the rule
-cannot tell a command from its output: the package's own gate messages say
-``pip install cantus[serve]``, so a page that one day quotes such a traceback
-inside a ``console`` fence would fail here. No in-scope page does today; the
-fix then is to correct the message, not to loosen this test.
+cannot tell a command from its output, so a page quoting a traceback inside a
+``console`` fence is checked like a command. The package's own gate messages
+name ``cantus-agent`` (T-0036, ``tests/test_install_hints.py``), so quoting one
+passes; a message that did not would be fixed, not this test loosened.
 """
 
 from __future__ import annotations

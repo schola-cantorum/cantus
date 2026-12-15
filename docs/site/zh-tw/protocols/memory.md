@@ -149,4 +149,4 @@ print(restored)  # [{'action': 'search', ...}, {'observation': ...}]
 - **忘了在 `__init__` 裡初始化內部容器**，於是第一次呼叫 `recall` 就直接拋 `AttributeError`。
 - **以為可以用 `@memory` 來註冊**：package surface 會直接拋 ImportError，請改用 class。
 - **把 LLM 呼叫塞進 `recall` 裡**：memory 應該是純粹的檢索。要做 summarization，請把它拆成一個 tool 或一個 workflow，再讓 memory 去存它的結果。
-- **用了 `BM25Memory` 或 `EmbeddingMemory` 卻沒裝 extras**：runtime 會提示你去跑 `pip install 'cantus[memory]'`。
+- **用了 `BM25Memory` 或 `EmbeddingMemory` 卻沒裝 extras**：runtime 會提示你去跑 `pip install "cantus-agent[memory]"`（uv 建立的環境則是 `uv pip install "cantus-agent[memory]"`）。

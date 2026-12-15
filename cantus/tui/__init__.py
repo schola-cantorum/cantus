@@ -8,7 +8,7 @@ the server and issues only GET requests.
 
 ``run_tui`` is the package entry point invoked by the ``cantus tui`` CLI
 subcommand. Textual is imported lazily inside the function body so that
-``import cantus.tui`` does not require the ``cantus[tui]`` optional
+``import cantus.tui`` does not require the ``cantus-agent[tui]`` optional
 dependencies to be installed — the CLI surfaces an actionable install hint
 when they are missing.
 """
