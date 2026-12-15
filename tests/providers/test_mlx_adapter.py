@@ -173,7 +173,7 @@ def test_missing_mlx_lm_yields_actionable_import_error(
         _import_adapter_with_unavailable_mlx(
             monkeypatch, platform_name="darwin", machine="arm64"
         )
-    assert "pip install cantus[mlx]" in str(exc.value)
+    assert 'pip install "cantus-agent[mlx]"' in str(exc.value)
 
 
 def test_non_apple_silicon_platform_message_names_the_constraint(
@@ -184,7 +184,7 @@ def test_non_apple_silicon_platform_message_names_the_constraint(
             monkeypatch, platform_name="linux", machine="x86_64"
         )
     message = str(exc.value)
-    assert "pip install cantus[mlx]" in message
+    assert 'pip install "cantus-agent[mlx]"' in message
     assert "Apple Silicon" in message
     assert "arm64" in message
 

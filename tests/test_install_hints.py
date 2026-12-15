@@ -12,8 +12,11 @@ computed with the helper that builds them.
 
 from __future__ import annotations
 
+import importlib
 import io
+import platform
 import sys
+import types
 from collections.abc import Iterator
 from contextlib import redirect_stderr, redirect_stdout
 
@@ -52,18 +55,18 @@ def fresh_cli(monkeypatch: pytest.MonkeyPatch) -> Iterator[pytest.MonkeyPatch]:
             "cantus.serve."
         ):
             monkeypatch.delitem(sys.modules, name)
-    for attribute in ("cli", "config", "serve"):
-        if attribute in vars(cantus):
-            monkeypatch.delattr(cantus, attribute)
+    present = {name for name in _PACKAGE_ATTRIBUTES if name in vars(cantus)}
+    for attribute in present:
+        monkeypatch.delattr(cantus, attribute)
     yield monkeypatch
-    # A module imported during the test may have set the package attribute again;
-    # monkeypatch restores the original values it recorded above.
-    for attribute in ("cli", "config", "serve"):
-        if attribute in vars(cantus) and attribute not in _ORIGINAL_ATTRIBUTES:
+    # An import during the test sets these attributes again. One that was absent before is
+    # removed here; monkeypatch then restores the ones it recorded above.
+    for attribute in _PACKAGE_ATTRIBUTES - present:
+        if attribute in vars(cantus):
             delattr(cantus, attribute)
 
 
-_ORIGINAL_ATTRIBUTES = {name for name in ("cli", "config", "serve") if name in vars(cantus)}
+_PACKAGE_ATTRIBUTES = frozenset({"cli", "config", "serve"})
 
 
 def _block(monkeypatch: pytest.MonkeyPatch, *names: str) -> None:
@@ -75,12 +78,12 @@ def _block(monkeypatch: pytest.MonkeyPatch, *names: str) -> None:
 
 
 def _run_cli(argv: list[str]) -> tuple[int, str, str]:
-    import cantus.cli
+    cli = importlib.import_module("cantus.cli")
 
     out, err = io.StringIO(), io.StringIO()
     with redirect_stdout(out), redirect_stderr(err):
         try:
-            code = cantus.cli.main(argv)
+            code = cli.main(argv)
         except SystemExit as exc:  # argparse's --help
             code = int(exc.code or 0)
     return code, out.getvalue(), err.getvalue()
@@ -138,3 +141,247 @@ def test_cantus_tui_runs_with_only_the_tui_extra(fresh_cli: pytest.MonkeyPatch) 
 
     assert code == 0, err
     assert calls and calls[0][0] == "http://127.0.0.1:8765"
+
+
+# --- hints raised at import, by a call, or printed by the CLI (H1-H17, D27, D28) --------
+
+
+def _import_fresh(monkeypatch: pytest.MonkeyPatch, module: str, *blocked: str) -> BaseException:
+    """Import ``module`` again with ``blocked`` modules hidden; return what it raised."""
+    for name in list(sys.modules):
+        if name == module or name.startswith(f"{module}."):
+            monkeypatch.delitem(sys.modules, name)
+    _block(monkeypatch, *blocked)
+    with pytest.raises(ImportError) as info:
+        importlib.import_module(module)
+    return info.value
+
+
+@pytest.mark.parametrize(
+    ("module", "blocked", "expected"),
+    [
+        (
+            "cantus.config",
+            "pydantic_settings",
+            f"cantus.config requires pydantic-settings. Run: {_cmd('serve')}",
+        ),
+        *[
+            (
+                "cantus.serve",
+                name,
+                "cantus.serve requires the FastAPI, Uvicorn, and pydantic-settings SDKs. "
+                f"Run: {_cmd('serve')}",
+            )
+            for name in _SERVE_MODULES
+        ],
+        (
+            "cantus.adapters.dspy",
+            "dspy",
+            f"cantus.adapters.dspy requires the dspy-ai SDK. Run: {_cmd('dspy')}",
+        ),
+        (
+            "cantus.adapters.mcp",
+            "mcp",
+            f"cantus.adapters.mcp requires the mcp SDK. Run: {_cmd('mcp')}",
+        ),
+        (
+            "cantus.adapters.langchain",
+            "langchain_core",
+            f"cantus.adapters.langchain requires the langchain-core SDK. Run: {_cmd('langchain')}",
+        ),
+        (
+            "cantus.adapters.openhands",
+            "openhands",
+            f"cantus.adapters.openhands requires the openhands SDK. Run: {_cmd('openhands')}",
+        ),
+        (
+            "cantus.adapters.huggingface",
+            "smolagents",
+            "cantus.adapters.huggingface requires the smolagents SDK. "
+            f"Run: {_cmd('huggingface')}",
+        ),
+    ],
+    ids=[
+        "H1-config",
+        "H2-serve-fastapi",
+        "H2-serve-uvicorn",
+        "H2-serve-pydantic_settings",
+        "H6-dspy",
+        "H7-mcp",
+        "H10-langchain",
+        "H11-openhands",
+        "H12-huggingface",
+    ],
+)
+def test_an_import_gate_names_the_install_command(
+    fresh_cli: pytest.MonkeyPatch, module: str, blocked: str, expected: str
+) -> None:
+    error = _import_fresh(fresh_cli, module, blocked)
+
+    assert str(error) == expected
+
+
+@pytest.mark.parametrize(
+    ("platform_name", "machine", "note"),
+    [
+        ("darwin", "arm64", ""),
+        (
+            "linux",
+            "x86_64",
+            " — note: MLX is supported only on Apple Silicon (macOS arm64); "
+            "the current platform is not arm64 (linux/x86_64).",
+        ),
+    ],
+    ids=["H17-apple-silicon", "H17-elsewhere"],
+)
+def test_the_mlx_gate_names_the_install_command_before_its_platform_note(
+    monkeypatch: pytest.MonkeyPatch, platform_name: str, machine: str, note: str
+) -> None:
+    monkeypatch.setattr(sys, "platform", platform_name)
+    monkeypatch.setattr(platform, "machine", lambda: machine)
+
+    error = _import_fresh(monkeypatch, "cantus.model.providers.mlx", "mlx_lm")
+
+    assert str(error) == f"MLXChatModel requires the mlx-lm package. Run: {_cmd('mlx')}" + note
+
+
+@pytest.fixture
+def mcp_without_entry_points(monkeypatch: pytest.MonkeyPatch) -> types.ModuleType:
+    """``cantus.adapters.mcp`` imported against an ``mcp`` module that has neither entry point."""
+    for name in list(sys.modules):
+        if name == "cantus.adapters.mcp" or name == "mcp" or name.startswith("mcp."):
+            monkeypatch.delitem(sys.modules, name)
+    monkeypatch.setitem(sys.modules, "mcp", types.ModuleType("mcp"))
+    return importlib.import_module("cantus.adapters.mcp")
+
+
+def test_mcp_without_a_server_entry_point_names_the_install_command(
+    mcp_without_entry_points: types.ModuleType,
+) -> None:
+    with pytest.raises(RuntimeError) as info:
+        mcp_without_entry_points._start_server(
+            name="n",
+            version="1",
+            tools=[],
+            backing_tools=[],
+            transport="stdio",
+            host="127.0.0.1",
+            port=0,
+        )
+
+    assert str(info.value) == (
+        "mcp SDK present but missing the expected `mcp.server.Server` entry point; "
+        f"check the SDK changelog and install a compatible version: {_cmd('mcp')}"
+    )
+
+
+def test_mcp_without_a_client_entry_point_names_the_install_command(
+    mcp_without_entry_points: types.ModuleType,
+) -> None:
+    with pytest.raises(RuntimeError) as info:
+        mcp_without_entry_points._mcp_list_tools(transport="stdio", command_or_url="x")
+
+    assert str(info.value) == (
+        "mcp SDK present but missing the expected `mcp.client` entry point; "
+        f"install a compatible version: {_cmd('mcp')}"
+    )
+
+
+@pytest.mark.parametrize(
+    ("provider", "group"),
+    [
+        ("openai", "openai"),
+        ("anthropic", "anthropic"),
+        ("google", "google"),
+        ("groq", "groq"),
+        ("nvidia", "openai"),
+        ("ollama", "openai"),
+        ("mlx", "mlx"),
+        ("omlx", "openai"),
+    ],
+)
+def test_load_chat_model_names_the_install_command_for_the_provider(
+    monkeypatch: pytest.MonkeyPatch, provider: str, group: str
+) -> None:
+    from cantus.model.factory import load_chat_model
+
+    _block(monkeypatch, f"cantus.model.providers.{provider}")
+
+    with pytest.raises(ImportError) as info:
+        load_chat_model(f"{provider}/some-model")
+
+    assert str(info.value) == (
+        f"adapter for provider {provider!r} requires its optional extras. Run: {_cmd(group)}"
+    )
+
+
+def test_the_loader_names_the_install_command(monkeypatch: pytest.MonkeyPatch) -> None:
+    from cantus.model.loader import _load_with_quant_config
+
+    _block(monkeypatch, "torch")
+
+    with pytest.raises(RuntimeError) as info:
+        _load_with_quant_config("some/model", "e2b")
+
+    assert str(info.value) == (
+        f"Loader requires the `runtime` extras. Install with: {_cmd('runtime')}"
+    )
+
+
+def test_bm25_memory_names_the_install_command(monkeypatch: pytest.MonkeyPatch) -> None:
+    from cantus.protocols.memory import BM25Memory, Turn
+
+    _block(monkeypatch, "rank_bm25")
+    memory = BM25Memory()
+    memory.remember(Turn(user="hi", assistant="hello"))
+
+    with pytest.raises(RuntimeError) as info:
+        memory.recall("hi")
+
+    assert str(info.value) == (
+        f"BM25Memory requires the `rank-bm25` package. Install with: {_cmd('memory')}"
+    )
+
+
+def test_embedding_memory_names_the_install_command(monkeypatch: pytest.MonkeyPatch) -> None:
+    from cantus.protocols.memory import EmbeddingMemory
+
+    _block(monkeypatch, "sentence_transformers")
+
+    with pytest.raises(RuntimeError) as info:
+        EmbeddingMemory()._ensure_model()
+
+    assert str(info.value) == (
+        f"EmbeddingMemory requires `sentence-transformers`. Install with: {_cmd('memory')}"
+    )
+
+
+@pytest.mark.parametrize(
+    ("argv", "blocked", "expected"),
+    [
+        (["serve", "--registry-import", "tests.cli.fixture_registry:registry"], "uvicorn", H3_LINE),
+        (["tui", "--url", "http://127.0.0.1:8765"], "textual", H4_LINE),
+    ],
+    ids=["H3", "H4"],
+)
+def test_the_cli_prints_one_line_with_the_install_command(
+    monkeypatch: pytest.MonkeyPatch, argv: list[str], blocked: str, expected: str
+) -> None:
+    _block(monkeypatch, blocked)
+
+    code, _, err = _run_cli(argv)
+
+    assert code == 1
+    assert err == expected + "\n"
+
+
+@pytest.mark.parametrize("columns", ["40", "200"])
+def test_cantus_tui_help_names_the_install_command(
+    monkeypatch: pytest.MonkeyPatch, columns: str
+) -> None:
+    monkeypatch.setenv("COLUMNS", columns)
+
+    code, out, _ = _run_cli(["tui", "--help"])
+
+    assert code == 0
+    assert f"Requires the tui extra: {_cmd('tui')}." in " ".join(out.split())

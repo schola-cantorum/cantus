@@ -21,6 +21,8 @@ from typing import Any
 
 from cantus.model.chat import ChatModel
 
+from cantus._install_hint import install_command
+
 
 _REGISTRY: dict[str, tuple[str, str]] = {
     "openai": ("cantus.model.providers.openai", "OpenAIChatModel"),
@@ -84,7 +86,7 @@ def load_chat_model(spec: str, **kwargs: Any) -> ChatModel:
     except ImportError as exc:
         raise ImportError(
             f"adapter for provider {provider!r} requires its optional extras. "
-            f"Run: pip install cantus[{extras_group}]"
+            f"Run: {install_command(extras_group)}"
         ) from exc
 
     adapter_cls = getattr(module, class_name)

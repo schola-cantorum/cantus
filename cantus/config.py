@@ -21,12 +21,14 @@ from typing import NamedTuple
 
 from pydantic import SecretStr, field_validator
 
+from cantus._install_hint import install_command
+
 try:
     from pydantic_settings import BaseSettings, SettingsConfigDict
 except ImportError as exc:
     raise ImportError(
         "cantus.config requires pydantic-settings. "
-        "Run: pip install cantus[serve]"
+        f"Run: {install_command('serve')}"
     ) from exc
 
 

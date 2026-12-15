@@ -13,12 +13,14 @@ from __future__ import annotations
 
 from typing import Any
 
+from cantus._install_hint import install_command
+
 try:  # SDK gate — fail loud the moment this module is imported.
     import dspy
 except ImportError as exc:
     raise ImportError(
         "cantus.adapters.dspy requires the dspy-ai SDK. "
-        "Run: pip install cantus[dspy]"
+        f"Run: {install_command('dspy')}"
     ) from exc
 
 from cantus.adapters._arguments import resolve_tool

@@ -35,13 +35,15 @@ import inspect
 import keyword
 from typing import Any
 
+from cantus._install_hint import install_command
+
 
 try:  # SDK gate.
     from smolagents import Tool as SmolagentsTool
 except ImportError as exc:
     raise ImportError(
         "cantus.adapters.huggingface requires the smolagents SDK. "
-        "Run: pip install cantus[huggingface]"
+        f"Run: {install_command('huggingface')}"
     ) from exc
 
 from cantus.adapters._arguments import resolve_tool

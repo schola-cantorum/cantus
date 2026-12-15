@@ -20,10 +20,12 @@ from typing import Any
 
 from cantus.model.chat import ChatResponse, Message
 
+from cantus._install_hint import install_command
+
 try:
     import mlx_lm
 except ImportError as exc:  # pragma: no cover - exercised via importlib in tests
-    _hint = "MLXChatModel requires the mlx-lm package. Run: pip install cantus[mlx]"
+    _hint = f"MLXChatModel requires the mlx-lm package. Run: {install_command('mlx')}"
     if sys.platform != "darwin" or platform.machine() != "arm64":
         _hint += (
             " — note: MLX is supported only on Apple Silicon (macOS arm64); "

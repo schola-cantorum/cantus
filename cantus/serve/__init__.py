@@ -8,6 +8,8 @@ pointing to the install command. Task 7.2 refines the gate to also cover
 
 from __future__ import annotations
 
+from cantus._install_hint import install_command
+
 try:
     import fastapi as _fastapi  # noqa: F401
     import uvicorn as _uvicorn  # noqa: F401
@@ -15,7 +17,7 @@ try:
 except ImportError as exc:
     raise ImportError(
         "cantus.serve requires the FastAPI, Uvicorn, and pydantic-settings SDKs. "
-        "Run: pip install cantus[serve]"
+        f"Run: {install_command('serve')}"
     ) from exc
 
 from typing import Any

@@ -88,7 +88,7 @@ def test_import_without_dspy_sdk_raises_actionable_error(monkeypatch):
             del sys.modules[mod_name]
     monkeypatch.setitem(sys.modules, "dspy", None)
 
-    with pytest.raises(ImportError, match=r"pip install cantus\[dspy\]"):
+    with pytest.raises(ImportError, match=r'pip install "cantus-agent\[dspy\]"'):
         importlib.import_module("cantus.adapters.dspy")
 
 

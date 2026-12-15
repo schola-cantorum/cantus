@@ -13,12 +13,14 @@ from __future__ import annotations
 
 from typing import Any
 
+from cantus._install_hint import install_command
+
 try:
     import mcp as _mcp
 except ImportError as exc:
     raise ImportError(
         "cantus.adapters.mcp requires the mcp SDK. "
-        "Run: pip install cantus[mcp]"
+        f"Run: {install_command('mcp')}"
     ) from exc
 
 # Re-export McpServer so `from cantus.adapters.mcp import McpServer`
@@ -50,8 +52,8 @@ def _start_server(
     if Server is None:
         raise RuntimeError(
             "mcp SDK present but missing the expected `mcp.server.Server` "
-            "entry point; pin a compatible version via `pip install "
-            "'cantus[mcp]'` and check the SDK changelog."
+            "entry point; check the SDK changelog and install a compatible version: "
+            f"{install_command('mcp')}"
         )
 
     server = Server(name=name, version=version)
@@ -113,7 +115,7 @@ def _mcp_list_tools(
     if client_module is None:
         raise RuntimeError(
             "mcp SDK present but missing the expected `mcp.client` entry point; "
-            "pin a compatible version via `pip install 'cantus[mcp]'`."
+            f"install a compatible version: {install_command('mcp')}"
         )
     list_tools = getattr(client_module, "list_tools", None)
     if list_tools is None:
