@@ -6,10 +6,10 @@ For the data contract behind each endpoint, see [`docs/protocols/serve.md`](./pr
 
 ## Install and launch
 
-`cantus tui` requires the `tui` extra. The Textual dependency sits behind a lazy import gate, so if the extra is missing, `cantus tui` prints `cantus tui: error: the tui extra is not installed.` and the command to run, `pip install "cantus-agent[tui]"` (in a uv environment, `uv pip install "cantus-agent[tui]"`):
+`cantus tui` requires the `tui` extra. The Textual dependency sits behind a lazy import gate, so if the extra is missing, `cantus tui` prints this line and exits with status 1: `cantus tui: error: the tui extra is not installed. Run: pip install "cantus-agent[tui]" (in a uv environment: uv pip install "cantus-agent[tui]")`. Install the extra and start the dashboard:
 
 ```bash
-pip install cantus-agent[tui]
+pip install "cantus-agent[tui]"
 cantus tui --url http://127.0.0.1:8765
 ```
 

@@ -111,8 +111,15 @@ def test_a_page_quotes_the_current_install_hint(page: str, phrase: str, old: str
     assert lines, f"{page}: no line holds both {phrase!r} and {new!r}"
 
 
+_TUI_LINE = (
+    "cantus tui: error: the tui extra is not installed. "
+    'Run: pip install "cantus-agent[tui]" '
+    '(in a uv environment: uv pip install "cantus-agent[tui]")'
+)
+
+
 def test_the_tui_page_quotes_the_line_cantus_tui_prints() -> None:
-    """The tui page and its mirror quote the error line of D28 word for word."""
+    """The tui page and its mirror quote the error line of D28 word for word, in code."""
     for page in ("docs/site/tui.md", "docs/site/zh-tw/tui.md"):
         text = (_ROOT / page).read_text(encoding="utf-8")
-        assert "cantus tui: error: the tui extra is not installed." in text, page
+        assert f"`{_TUI_LINE}`" in text, page

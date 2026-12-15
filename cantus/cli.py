@@ -48,10 +48,11 @@ _SERVE_EXTRA_MODULES: tuple[str, ...] = ("uvicorn", "fastapi", "pydantic_setting
 
 
 class _KeepCommandsWhole(argparse.HelpFormatter):
-    """Help formatter that wraps the description at spaces only.
+    """Help formatter that wraps the description at spaces only, never inside a word.
 
-    argparse's default wraps at hyphens too, which splits ``cantus-agent`` across two lines
-    of a narrow terminal and breaks the install command a reader copies from it.
+    argparse's default also wraps at hyphens, which splits ``cantus-agent`` across two lines
+    of a narrow terminal. Words stay whole; a narrow terminal can still put ``pip install``
+    and the requirement on separate lines.
     """
 
     def _fill_text(self, text: str, width: int, indent: str) -> str:
@@ -385,7 +386,11 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     try:
         for name in _SERVE_EXTRA_MODULES:
             importlib.import_module(name)
-    except ImportError:
+    except ModuleNotFoundError as exc:
+        # Only a module of the extra that is absent means the extra is missing; an installed
+        # one that fails to import shows its own error.
+        if exc.name not in _SERVE_EXTRA_MODULES:
+            raise
         print(
             "cantus serve: error: the serve extra is not installed. "
             f"Run: {install_command('serve')}",

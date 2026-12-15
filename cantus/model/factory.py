@@ -20,9 +20,8 @@ from __future__ import annotations
 import importlib
 from typing import Any
 
-from cantus.model.chat import ChatModel
-
 from cantus._install_hint import install_command
+from cantus.model.chat import ChatModel
 
 
 _REGISTRY: dict[str, tuple[str, str]] = {
@@ -40,8 +39,8 @@ _REGISTRY: dict[str, tuple[str, str]] = {
 # endpoint), so its missing-extras hint must point at the openai extras group:
 # there is no `cantus-agent[nvidia]`. Ollama and omlx point there too (the local
 # Ollama daemon and the local omlx / mlx-omni-server both expose OpenAI-compatible
-# endpoints), though their own extras exist as aliases of it. Keeping the map explicit makes the
-# special cases auditable. The `mlx` adapter is in-process (mlx-lm on Apple
+# endpoints), though their own extras exist as aliases of it. Keeping the map
+# explicit makes the special cases auditable. The `mlx` adapter is in-process (mlx-lm on Apple
 # Silicon), not OpenAI-compatible, so it carries its own `cantus-agent[mlx]` extras
 # closure rather than aliasing `openai`.
 _EXTRAS_HINT: dict[str, str] = {

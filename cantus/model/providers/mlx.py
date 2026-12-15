@@ -18,9 +18,8 @@ import sys
 from collections.abc import Iterator
 from typing import Any
 
-from cantus.model.chat import ChatResponse, Message
-
 from cantus._install_hint import install_command
+from cantus.model.chat import ChatResponse, Message
 
 try:
     import mlx_lm

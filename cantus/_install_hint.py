@@ -2,8 +2,8 @@
 
 cantus is imported as ``cantus`` but installed as ``cantus-agent``. A hint names the
 distribution, quotes the requirement in double quotes (single quotes fail in Windows
-``cmd.exe``; an unquoted bracket fails in zsh), and gives the uv form too, because a
-uv-created virtual environment has no ``pip`` of its own.
+``cmd.exe``; an unquoted bracket is a glob pattern in bash and zsh), and gives the uv form
+too, because a uv-created virtual environment has no ``pip`` of its own.
 """
 
 from __future__ import annotations

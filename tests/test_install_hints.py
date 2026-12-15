@@ -15,6 +15,7 @@ from __future__ import annotations
 import ast
 import importlib
 import io
+import os
 import platform
 import re
 import subprocess
@@ -46,9 +47,11 @@ _SERVE_MODULES = ("fastapi", "uvicorn", "pydantic_settings")
 
 # --- the CLI without the serve extra (D32) ------------------------------------
 
+_PACKAGE_ATTRIBUTES = frozenset({"cli", "config", "serve"})
+
 
 @pytest.fixture
-def fresh_cli(monkeypatch: pytest.MonkeyPatch) -> Iterator[pytest.MonkeyPatch]:
+def fresh_imports(monkeypatch: pytest.MonkeyPatch) -> Iterator[pytest.MonkeyPatch]:
     """Let a test import ``cantus.cli`` again under blocked modules, then put everything back.
 
     ``cantus.cli``, ``cantus.config`` and the ``cantus.serve`` modules are taken out of
@@ -71,7 +74,6 @@ def fresh_cli(monkeypatch: pytest.MonkeyPatch) -> Iterator[pytest.MonkeyPatch]:
             delattr(cantus, attribute)
 
 
-_PACKAGE_ATTRIBUTES = frozenset({"cli", "config", "serve"})
 
 
 def _block(monkeypatch: pytest.MonkeyPatch, *names: str) -> None:
@@ -100,9 +102,9 @@ def _run_cli(argv: list[str]) -> tuple[int, str, str]:
     ids=["all-serve-modules", *_SERVE_MODULES],
 )
 def test_cantus_serve_without_the_serve_extra_prints_the_hint(
-    fresh_cli: pytest.MonkeyPatch, blocked: tuple[str, ...]
+    fresh_imports: pytest.MonkeyPatch, blocked: tuple[str, ...]
 ) -> None:
-    _block(fresh_cli, *blocked)
+    _block(fresh_imports, *blocked)
 
     code, _, err = _run_cli(["serve", "--registry-import", "tests.cli.fixture_registry:registry"])
 
@@ -111,8 +113,8 @@ def test_cantus_serve_without_the_serve_extra_prints_the_hint(
     assert "Traceback" not in err
 
 
-def test_cantus_help_works_without_the_serve_extra(fresh_cli: pytest.MonkeyPatch) -> None:
-    _block(fresh_cli, *_SERVE_MODULES)
+def test_cantus_help_works_without_the_serve_extra(fresh_imports: pytest.MonkeyPatch) -> None:
+    _block(fresh_imports, *_SERVE_MODULES)
 
     for argv in (["--help"], ["serve", "--help"], ["tui", "--help"]):
         code, out, err = _run_cli(argv)
@@ -121,9 +123,9 @@ def test_cantus_help_works_without_the_serve_extra(fresh_cli: pytest.MonkeyPatch
 
 
 def test_cantus_tui_without_textual_or_the_serve_extra_prints_the_tui_hint(
-    fresh_cli: pytest.MonkeyPatch,
+    fresh_imports: pytest.MonkeyPatch,
 ) -> None:
-    _block(fresh_cli, *_SERVE_MODULES, "textual")
+    _block(fresh_imports, *_SERVE_MODULES, "textual")
 
     code, _, err = _run_cli(["tui", "--url", "http://127.0.0.1:8765"])
 
@@ -131,8 +133,8 @@ def test_cantus_tui_without_textual_or_the_serve_extra_prints_the_tui_hint(
     assert err == H4_LINE + "\n"
 
 
-def test_cantus_tui_runs_with_only_the_tui_extra(fresh_cli: pytest.MonkeyPatch) -> None:
-    _block(fresh_cli, *_SERVE_MODULES)
+def test_cantus_tui_runs_with_only_the_tui_extra(fresh_imports: pytest.MonkeyPatch) -> None:
+    _block(fresh_imports, *_SERVE_MODULES)
     calls: list[tuple[str, str, float]] = []
 
     def fake_run_tui(url: str, *, auth_mode: str = "none", poll_interval: float = 2.0) -> None:
@@ -140,7 +142,7 @@ def test_cantus_tui_runs_with_only_the_tui_extra(fresh_cli: pytest.MonkeyPatch) 
 
     import cantus.tui
 
-    fresh_cli.setattr(cantus.tui, "run_tui", fake_run_tui)
+    fresh_imports.setattr(cantus.tui, "run_tui", fake_run_tui)
 
     code, _, err = _run_cli(["tui", "--url", "http://127.0.0.1:8765"])
 
@@ -219,9 +221,9 @@ def _import_fresh(monkeypatch: pytest.MonkeyPatch, module: str, *blocked: str) -
     ],
 )
 def test_an_import_gate_names_the_install_command(
-    fresh_cli: pytest.MonkeyPatch, module: str, blocked: str, expected: str
+    fresh_imports: pytest.MonkeyPatch, module: str, blocked: str, expected: str
 ) -> None:
-    error = _import_fresh(fresh_cli, module, blocked)
+    error = _import_fresh(fresh_imports, module, blocked)
 
     assert str(error) == expected
 
@@ -446,10 +448,18 @@ def test_a_stated_hint_names_the_distribution(path: str, where: str, expected: s
 
 
 def _package_files() -> list[Path]:
+    """The tracked files under ``cantus/``, never an empty list.
+
+    ``GIT_*`` variables (set inside git hooks) are dropped so the listing is this checkout's;
+    an empty listing would let every scan pass without reading anything.
+    """
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
     listed = subprocess.run(
-        ["git", "ls-files", "-z", "cantus"], cwd=_ROOT, capture_output=True, check=True
+        ["git", "ls-files", "-z", "cantus"], cwd=_ROOT, env=env, capture_output=True, check=True
     ).stdout.decode()
-    return [_ROOT / name for name in listed.split("\0") if name]
+    files = [_ROOT / name for name in listed.split("\0") if name]
+    assert any(path.name == "_install_hint.py" for path in files), "git ls-files listed no package"
+    return files
 
 
 def _lines_matching(pattern: re.Pattern[str]) -> list[str]:
@@ -502,3 +512,28 @@ def test_only_the_helper_spells_out_an_install_command() -> None:
             ):
                 found.append(f"{path.relative_to(_ROOT)}:{node.lineno}")
     assert found == []
+
+
+class _BrokenInstall:
+    """A meta-path finder for which ``name`` is installed but fails to import (stage 6, J-3)."""
+
+    def __init__(self, name: str) -> None:
+        self.name = name
+
+    def find_spec(self, fullname: str, path: object, target: object = None) -> None:
+        if fullname == self.name:
+            raise ImportError("a dependency of this module is broken", name="broken_dependency")
+        return None
+
+
+def test_cantus_serve_does_not_call_a_broken_install_missing(
+    fresh_imports: pytest.MonkeyPatch,
+) -> None:
+    """A serve module that is installed but fails to import shows its own error, not H3."""
+    for loaded in list(sys.modules):
+        if loaded == "fastapi" or loaded.startswith("fastapi."):
+            fresh_imports.delitem(sys.modules, loaded)
+    fresh_imports.setattr(sys, "meta_path", [_BrokenInstall("fastapi"), *sys.meta_path])
+
+    with pytest.raises(ImportError, match="a dependency of this module is broken"):
+        _run_cli(["serve", "--registry-import", "tests.cli.fixture_registry:registry"])
