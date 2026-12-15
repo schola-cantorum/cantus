@@ -1,0 +1,76 @@
+# T-0036 mutation evidence
+
+Run 2026-12-16 on 82a7f06 (after the last change under cantus/ and the last test). Each mutation is applied alone, the named check runs, the file is restored. Paths relative to the repository root.
+
+M1 [G docs/api row: site page changed, docs/api not regenerated] docs/site/protocols/memory.md
+  exit=1 -> KILLED
+  |  docs/api/protocols/memory.md | 2 +-
+
+M2 [quote scan: an unquoted requirement in a comment] cantus/config.py
+  exit=1 -> KILLED
+  | E   AssertionError: assert ['cantus/conf...agent[serve]'] == []
+  | E     
+  | E     Left contains one more item: 'cantus/config.py:24: from cantus._install_hint import install_command  # pip install cantus-agent[serve]'
+  | E     Use -v to get more diff
+
+M3 [AST scan: a hint written by hand in a gate] cantus/config.py
+  exit=1 -> KILLED
+  | E   AssertionError: assert ['cantus/config.py:30'] == []
+  | E     
+  | E     Left contains one more item: 'cantus/config.py:30'
+  | E     Use -v to get more diff
+
+M4 [helper without the uv form (H3 and every H row)] cantus/_install_hint.py
+  exit=1 -> KILLED
+  | E   assert 'cantus serve...ent[serve]"\n' == 'cantus serve...nt[serve]")\n'
+  | E     
+  | E     Skipping 83 identical leading characters in diff, use -v to show
+  | E     - nt[serve]" (in a uv environment: uv pip install "cantus-agent[serve]")
+
+M5 [helper with single quotes] cantus/_install_hint.py
+  exit=1 -> KILLED
+  | E   assert "cantus.confi...gent[serve]')" == 'cantus.confi...gent[serve]")'
+  | E     
+  | E     Skipping 49 identical leading characters in diff, use -v to show
+  | E     - p install "cantus-agent[serve]" (in a uv environment: uv pip install "cantus-agent[serve]")
+
+M6 [D32: pydantic_settings imported at module level again] cantus/cli.py
+  exit=1 -> KILLED
+  | E   ModuleNotFoundError: import of pydantic_settings halted; None in sys.modules
+  | FAILED tests/test_install_hints.py::test_cantus_help_works_without_the_serve_extra
+
+M7 [D32: only uvicorn probed (fastapi missing reaches the registry import)] cantus/cli.py
+  exit=1 -> KILLED
+  | E   assert 'cantus serve...nt[serve]")\n' == 'cantus serve...nt[serve]")\n'
+  | E     
+  | E     - cantus serve: error: the serve extra is not installed. Run: pip install "cantus-agent[serve]" (in a uv environment: uv pip install "cantus-agent[serve]")
+  | E     + cantus serve: error: cannot import registry from 'tests.cli.fixture_registry:registry': cantus.serve requires the FastAPI, Uvicorn, and pydantic-settings SDKs. Run: pip install "cantus-agent[s
+
+M8 [H5: help wrapped at hyphens] cantus/cli.py
+  exit=1 -> KILLED
+  | E   assert 'Requires the tui extra: pip install "cantus-agent[tui]" (in a uv environment: uv pip install "cantus-agent[tui]").' in 'usage: cantus tui [-h] [--url URL] [--auth-mode {none,bearer,api-key
+  | E    +  where 'usage: cantus tui [-h] [--url URL] [--auth-mode {none,bearer,api-key}] [--poll-interval POLL_INTERVAL] Launch a stand...ey` reads CA NTUS_SERVE_API_KEY. --poll-interval POLL_INTERVAL Se
+  | E    +    where <built-in method join of str object at 0x10219a770> = ' '.join
+  | E    +    and   ['usage:', 'cantus', 'tui', '[-h]', '[--url', 'URL]', ...] = <built-in method split of str object at 0x7be6362a00>()
+
+M9 [P6: hint wrapped across two docstring lines] cantus/adapters/huggingface.py
+  exit=1 -> KILLED
+  | E   AssertionError: cantus/adapters/huggingface.py (module) lacks 'pip install "cantus-agent[huggingface]"'
+  | E   assert False
+  | E    +  where False = any(<generator object test_a_stated_hint_names_the_distribution.<locals>.<genexpr> at 0x1098f6f60>)
+  | FAILED tests/test_install_hints.py::test_a_stated_hint_names_the_distribution[P6]
+
+M10 [wrong-name scan: an old mention comes back] cantus/tui/__init__.py
+  exit=1 -> KILLED
+  | E   AssertionError: assert ['cantus/tui/...]`` optional'] == []
+  | E     
+  | E     Left contains one more item: 'cantus/tui/__init__.py:11: ``import cantus.tui`` does not require the ``cantus[tui]`` optional'
+  | E     Use -v to get more diff
+
+M11 [docs: tui page keeps the old sentence] docs/site/tui.md
+  exit=1 -> KILLED
+  | E   AssertionError: docs/site/tui.md still says 'prints a hint to run `pip install cantus-agent[tui]`'
+  | E   assert 'prints a hi...-agent[tui]`' not in '# `cantus t... publicly.\n'
+  | E     
+  | E     'prints a hint to r... cantus-agent[tui]`' is contained here:
+

@@ -2,7 +2,7 @@
 id: T-0036
 title: Install hints name "cantus-agent" in a form every shell accepts
 epic: 0002-serve-hardening
-status: processing
+status: review
 blocked_by: [T-0031]
 ---
 
@@ -45,3 +45,15 @@ Installed ticket build in a fresh venv without the `serve` extra: `cantus serve`
 把 `cantus/` 裡所有安裝提示改成雙引號的 `pip install "cantus-agent[...]"`，不管是哪種例外、CLI 文字或 docstring，也包括被拆成兩段字串的提示。逐處列出提示位置並逐一測試；不是提示的 `cantus[` 字樣逐條決定改寫或豁免；文件頁裡引用舊提示的地方一起改。
 
 ## Comments
+
+- 2026-12-16: contract items for T-0042 (ticket-rules §2; D31 in `reports/T-0036/test-plan.md`):
+  every install hint cantus raises or prints now reads
+  `pip install "cantus-agent[<extra>]" (in a uv environment: uv pip install "cantus-agent[<extra>]")`
+  (the full message of each site is in D27); `cantus serve` and `cantus tui` print
+  `cantus serve: error: the serve extra is not installed. Run: …` and
+  `cantus tui: error: the tui extra is not installed. Run: …` (D28); `cantus tui --help` names the
+  command; no message contains `cantus[` any more, so code matching the old substring breaks;
+  `cantus tui` and every `--help` work without the `serve` extra, and `cantus serve` reports a
+  missing `fastapi` or `pydantic-settings` as it reports `uvicorn` (D32, which also fixes a crash
+  added by T-0038 and not released: a base or `[tui]`-only install died with
+  `ModuleNotFoundError: pydantic_settings`).

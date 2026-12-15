@@ -253,3 +253,38 @@ rewritten. Any other existing test that turns red is listed in the coverage repo
 - `docs/site/model-providers.md:20` says there is no `ollama` or `omlx` extra, which
   `pyproject.toml` contradicts; not an install hint, left for the `0000-maintenance` ticket of D30.
 - Whether a student can tell they are in a uv environment (D26 names both commands instead).
+
+## Notes added after approval (the rows above are unchanged)
+
+- **Test files.** All `hint`, `cli`, `imports` and `scan` rows are in `tests/test_install_hints.py`;
+  the docs R row is `tests/docs/test_install_hint_pages.py` (the table named neither for the docs
+  row). The docs file also checks that the tui page and its mirror quote D28's line word for word.
+- **H5 needed a formatter.** At `COLUMNS=40`, argparse (Python 3.13) wraps the description at
+  hyphens and split `cantus-agent` across two lines, so the H5 row stayed red after the text
+  changed. The `tui` subparser now uses a help formatter that wraps at spaces only
+  (`_KeepCommandsWhole` in `cantus/cli.py`); mutation M8 shows the row fails without it.
+- **Rows green before their slice.** H3 and H4 (slice 2's `cli` row) took their text in slice 1,
+  because slice 1's test already compares the full line; their first run in slice 2 failed only
+  on a bug in the test's fixture (since fixed). The double-quote scan and the AST scan (slice 3)
+  were red at the base (`cantus/cli.py:355` unquoted; 16 hand-written literals, measured before
+  drafting) and went green with slice 2. Each of the four is proven by a mutation (M2, M3, M4).
+- **Existing tests.** As listed, plus `tests/cli/test_auth_mode_mapping.py`, whose first test now
+  checks `_AUTH_MODE_CLI_VALUES` and `AuthMode(value)` (D32 removed `_AUTH_MODE_BY_CLI_VALUE`).
+  `tests/serve/test_lazy_import.py`'s docstring and the docstrings of `tests/test_factory.py`
+  that name `cantus[openai]` are test prose outside the scan; only the first was rewritten.
+- **Mutations.** M1–M11 in `reports/T-0036/mutations.txt`, all killed.
+
+## Coverage report (2026-12-16, on `82a7f06`)
+
+Full suite: 2759 passed, 3 skipped. `ruff check .`, `mypy cantus`, `check_no_dev_paths.sh`,
+`verify-project.py` pass.
+
+| Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
+|---|---|---|---|---|
+| imports (D32) | `tests/test_install_hints.py`: 7 cases (serve with all and each of 3 modules blocked; `--help` ×3; tui without textual; tui with only the tui extra) | mutations M6, M7 killed | AC-11, ticket Stage 8 | an install with `fastapi` but no `uvicorn` in a real venv: covered in-process only |
+| hint (H1–H17) | 9 import-gate cases, 2 mlx branches, 2 mcp, 8 providers, loader, 2 memory | `cantus/_install_hint.py` 100 %; mutations M4, M5 | AC-11 | none |
+| cli (H3–H5) | 2 one-line cases, H5 at `COLUMNS` 40 and 200 | `cantus/cli.py` 98 % (lines 269, 280, 289-290 are the channel-import error paths, unchanged by this ticket); M8 | AC-11 | none |
+| hint (P1–P11) | 13 cases | M9 | AC-11 | none |
+| scan | 3 tests | M2, M3, M10 | AC-11 | a new hint that calls the helper but names an extra that does not exist |
+| docs | 14 cases (`test_install_hint_pages.py`); `docs/api/` regeneration | M1, M11 | AC-12 (ticket) | P rows judged at stage 6 |
+| S8 | stage 8 | — | AC-11 | run at stage 8 |
