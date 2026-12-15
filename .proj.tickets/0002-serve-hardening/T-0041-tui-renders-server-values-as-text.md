@@ -2,7 +2,7 @@
 id: T-0041
 title: The TUI shows server values as plain text and survives malformed data
 epic: 0002-serve-hardening
-status: todo
+status: processing
 blocked_by: [T-0031]
 ---
 
