@@ -273,18 +273,37 @@ rewritten. Any other existing test that turns red is listed in the coverage repo
   `tests/serve/test_lazy_import.py`'s docstring and the docstrings of `tests/test_factory.py`
   that name `cantus[openai]` are test prose outside the scan; only the first was rewritten.
 - **Mutations.** M1–M11 in `reports/T-0036/mutations.txt`, all killed.
+- **After stage 6 and 7** (`reports/T-0036/stage6.md`, `review/security-T-0036.md`; the user's
+  standing instruction of 2026-12-15 is to take the main session's recommendations):
+  - **D32, worded exactly.** `import cantus.cli` imports the standard library, `pydantic` (a base
+    dependency) and cantus's own modules, and nothing from the `serve` extra.
+  - **The probes, narrowed (J-3).** `cantus serve` prints H3 only when the module it probes is
+    itself absent (`ModuleNotFoundError` naming that module); `cantus tui` prints H4 only for an
+    absent `textual`. An installed module that fails to import now shows its own error, where it
+    used to be reported as a missing extra. Added tests, beyond the rows:
+    `test_cantus_serve_shows_the_error_of_a_broken_install` (3 modules × 3 kinds of failure) and
+    `test_cantus_tui_shows_the_error_of_a_broken_textual` (3 kinds); `tests/tui/test_cli_tui.py`
+    simulates the absent extra with a `ModuleNotFoundError` named `textual`.
+  - **D30, narrowed by one fence.** The bash fence right after `docs/site/tui.md:9` (and mirror) is
+    quoted in this ticket, because the rewritten sentence leads into it. The `0000-maintenance`
+    ticket's list gains `docs/quickstart-desktop.md:71, 138` and
+    `docs/site/protocols/adapters.md:10-11, 164-169` (and mirror), found by the reviewers.
+  - **Docs row, as changed.** `docs/quickstart-desktop.md` installs with uv, so its lines 173 and
+    193 read `uv pip install "cantus-agent[...]"`; the adapters pages give both forms; the tui
+    pages quote the whole H4 line in code. The docs test pins each.
 
-## Coverage report (2026-12-16, on `82a7f06`)
+## Coverage report (2026-12-16, on `ef4bb69`)
 
-Full suite: 2759 passed, 3 skipped. `ruff check .`, `mypy cantus`, `check_no_dev_paths.sh`,
-`verify-project.py` pass.
+Full suite: 2771 passed, 3 skipped. `ruff check .`, `mypy cantus`, `check_no_dev_paths.sh`,
+`verify-project.py` pass (rerun on the commit that is pushed). Mutations M1–M16, each with an
+unmutated control: all killed (`mutations.txt`). Stage 8: `stage8/`.
 
 | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
 |---|---|---|---|---|
-| imports (D32) | `tests/test_install_hints.py`: 7 cases (serve with all and each of 3 modules blocked; `--help` ×3; tui without textual; tui with only the tui extra) | mutations M6, M7 killed | AC-11, ticket Stage 8 | an install with `fastapi` but no `uvicorn` in a real venv: covered in-process only |
-| hint (H1–H17) | 9 import-gate cases, 2 mlx branches, 2 mcp, 8 providers, loader, 2 memory | `cantus/_install_hint.py` 100 %; mutations M4, M5 | AC-11 | none |
-| cli (H3–H5) | 2 one-line cases, H5 at `COLUMNS` 40 and 200 | `cantus/cli.py` 98 % (lines 269, 280, 289-290 are the channel-import error paths, unchanged by this ticket); M8 | AC-11 | none |
+| imports (D32) | 7 cases (serve with all and each of 3 modules blocked; `--help` ×3; tui without textual; tui with only the tui extra), plus 12 broken-install cases | mutations M6, M7, M12–M15 killed | AC-11, ticket Stage 8 | a probed module that imports another absent probed module (none does today; F1 of the last delta review) |
+| hint (H1–H17) | 9 import-gate cases, 2 mlx branches, 2 mcp, 8 providers, loader, 2 memory | `cantus/_install_hint.py` 100 %; M4, M5 | AC-11 | none |
+| cli (H3–H5) | 2 one-line cases, H5 at `COLUMNS` 40 and 200 | `cantus/cli.py` 98 % (lines 270, 281, 290-291 are the channel-import error paths, unchanged by this ticket); M8 | AC-11 | none |
 | hint (P1–P11) | 13 cases | M9 | AC-11 | none |
-| scan | 3 tests | M2, M3, M10 | AC-11 | a new hint that calls the helper but names an extra that does not exist |
-| docs | 14 cases (`test_install_hint_pages.py`); `docs/api/` regeneration | M1, M11 | AC-12 (ticket) | P rows judged at stage 6 |
-| S8 | stage 8 | — | AC-11 | run at stage 8 |
+| scan | 3 tests | M2, M3, M10 | AC-11 | a new hint that calls the helper with an extra that does not exist |
+| docs | 13 page cases and the tui line (`test_install_hint_pages.py`); `docs/api/` regeneration | M1, M11, M16 | AC-12 (ticket) | P rows judged at stage 6 (`stage6.md`) |
+| S8 | `stage8/` (uv venv without pip, `[tui]`-only venv in tmux, `python -m venv`) | on the wheel of `ef4bb69` | AC-11 | Windows, Linux, bash |

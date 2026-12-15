@@ -2,7 +2,7 @@
 id: T-0036
 title: Install hints name "cantus-agent" in a form every shell accepts
 epic: 0002-serve-hardening
-status: review
+status: done
 blocked_by: [T-0031]
 ---
 
@@ -57,3 +57,9 @@ Installed ticket build in a fresh venv without the `serve` extra: `cantus serve`
   missing `fastapi` or `pydantic-settings` as it reports `uvicorn` (D32, which also fixes a crash
   added by T-0038 and not released: a base or `[tui]`-only install died with
   `ModuleNotFoundError: pydantic_settings`).
+- 2026-12-16: the explicit list of hint sites and mentions the acceptance criteria ask for is the
+  Inventory of `reports/T-0036/test-plan.md` (H1–H17, P1–P11, mentions, pages). Records: stage 6
+  `reports/T-0036/stage6.md`, stage 7 `review/security-T-0036.md` (0 findings at the report
+  threshold), stage 8 `reports/T-0036/stage8/`, mutations `reports/T-0036/mutations.txt`. One more
+  contract item for T-0042: an installed `serve` or `tui` dependency that fails to import now
+  shows its own error instead of the install hint.
