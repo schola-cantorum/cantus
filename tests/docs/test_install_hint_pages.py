@@ -51,13 +51,13 @@ _CASES: list[tuple[str, str, str, str]] = [
         "docs/site/protocols/adapters.md",
         "Without smolagents installed",
         'ImportError("pip install cantus[huggingface]")',
-        'pip install "cantus-agent[huggingface]"',
+        'uv pip install "cantus-agent[huggingface]"',
     ),
     (
         "docs/site/zh-tw/protocols/adapters.md",
         "沒裝 smolagents 時",
         'ImportError("pip install cantus[huggingface]")',
-        'pip install "cantus-agent[huggingface]"',
+        'uv pip install "cantus-agent[huggingface]"',
     ),
     (
         "docs/site/tui.md",
@@ -75,13 +75,13 @@ _CASES: list[tuple[str, str, str, str]] = [
         "docs/quickstart-desktop.md",
         "cantus-agent[mlx]",
         "pip install cantus[mlx]",
-        'pip install "cantus-agent[mlx]"',
+        'uv pip install "cantus-agent[mlx]"',
     ),
     (
         "docs/quickstart-desktop.md",
         "cantus-agent[openai]",
         "pip install cantus[openai]",
-        'pip install "cantus-agent[openai]"',
+        'uv pip install "cantus-agent[openai]"',
     ),
     (
         "docs/site/channels/google-chat.md",

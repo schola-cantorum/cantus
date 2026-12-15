@@ -476,7 +476,9 @@ def _cmd_serve(args: argparse.Namespace) -> int:
 def _cmd_tui(args: argparse.Namespace) -> int:
     try:
         import textual  # noqa: F401  -- probe the cantus-agent[tui] extra
-    except ImportError:
+    except ModuleNotFoundError as exc:
+        if exc.name != "textual":  # installed but broken: show its own error
+            raise
         print(
             "cantus tui: error: the tui extra is not installed. "
             f"Run: {install_command('tui')}",

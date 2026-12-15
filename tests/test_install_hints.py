@@ -74,8 +74,6 @@ def fresh_imports(monkeypatch: pytest.MonkeyPatch) -> Iterator[pytest.MonkeyPatc
             delattr(cantus, attribute)
 
 
-
-
 def _block(monkeypatch: pytest.MonkeyPatch, *names: str) -> None:
     for name in names:
         for loaded in list(sys.modules):
@@ -450,15 +448,17 @@ def test_a_stated_hint_names_the_distribution(path: str, where: str, expected: s
 def _package_files() -> list[Path]:
     """The tracked files under ``cantus/``, never an empty list.
 
-    ``GIT_*`` variables (set inside git hooks) are dropped so the listing is this checkout's;
+    The variables that point git at another repository or index (set inside git hooks) are
+    dropped, so the listing is this checkout's;
     an empty listing would let every scan pass without reading anything.
     """
-    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    redirecting = {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_PREFIX"}
+    env = {key: value for key, value in os.environ.items() if key not in redirecting}
     listed = subprocess.run(
         ["git", "ls-files", "-z", "cantus"], cwd=_ROOT, env=env, capture_output=True, check=True
     ).stdout.decode()
     files = [_ROOT / name for name in listed.split("\0") if name]
-    assert any(path.name == "_install_hint.py" for path in files), "git ls-files listed no package"
+    assert any(path.name == "_install_hint.py" for path in files), "git ls-files did not list cantus/_install_hint.py"
     return files
 
 
@@ -514,26 +514,66 @@ def test_only_the_helper_spells_out_an_install_command() -> None:
     assert found == []
 
 
-class _BrokenInstall:
-    """A meta-path finder for which ``name`` is installed but fails to import (stage 6, J-3)."""
+class _FailingFinder:
+    """A meta-path finder that makes importing ``name`` raise ``error`` (stage 6 J-3, delta F1).
 
-    def __init__(self, name: str) -> None:
+    It stands for a module that is installed but cannot be imported, for example because one
+    of its own dependencies is missing.
+    """
+
+    def __init__(self, name: str, error: ImportError) -> None:
         self.name = name
+        self.error = error
 
     def find_spec(self, fullname: str, path: object, target: object = None) -> None:
         if fullname == self.name:
-            raise ImportError("a dependency of this module is broken", name="broken_dependency")
+            raise self.error
         return None
 
 
-def test_cantus_serve_does_not_call_a_broken_install_missing(
-    fresh_imports: pytest.MonkeyPatch,
-) -> None:
-    """A serve module that is installed but fails to import shows its own error, not H3."""
-    for loaded in list(sys.modules):
-        if loaded == "fastapi" or loaded.startswith("fastapi."):
-            fresh_imports.delitem(sys.modules, loaded)
-    fresh_imports.setattr(sys, "meta_path", [_BrokenInstall("fastapi"), *sys.meta_path])
+_BROKEN = {
+    "missing-dependency": lambda: ModuleNotFoundError("No module named 'h11'", name="h11"),
+    "missing-submodule": lambda: ModuleNotFoundError("No module named 'x.y'", name="x.y"),
+    "other-import-error": lambda: ImportError("cannot import name 'X' from 'starlette'"),
+}
 
-    with pytest.raises(ImportError, match="a dependency of this module is broken"):
-        _run_cli(["serve", "--registry-import", "tests.cli.fixture_registry:registry"])
+
+def _install_failing_finder(
+    monkeypatch: pytest.MonkeyPatch, module: str, error: ImportError
+) -> None:
+    for loaded in list(sys.modules):
+        if loaded == module or loaded.startswith(f"{module}."):
+            monkeypatch.delitem(sys.modules, loaded)
+    monkeypatch.setattr(sys, "meta_path", [_FailingFinder(module, error), *sys.meta_path])
+
+
+@pytest.mark.parametrize("kind", sorted(_BROKEN))
+@pytest.mark.parametrize("module", _SERVE_MODULES)
+def test_cantus_serve_shows_the_error_of_a_broken_install(
+    fresh_imports: pytest.MonkeyPatch, module: str, kind: str
+) -> None:
+    """Only an absent module of the extra means the extra is missing; any other failure shows."""
+    error = _BROKEN[kind]()
+    cli = importlib.import_module("cantus.cli")  # outside pytest.raises: the probe must raise
+    _install_failing_finder(fresh_imports, module, error)
+
+    with pytest.raises(ImportError) as info, redirect_stderr(io.StringIO()) as err:
+        cli.main(["serve", "--registry-import", "tests.cli.fixture_registry:registry"])
+
+    assert info.value is error
+    assert err.getvalue() == ""
+
+
+@pytest.mark.parametrize("kind", sorted(_BROKEN))
+def test_cantus_tui_shows_the_error_of_a_broken_textual(
+    monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    error = _BROKEN[kind]()
+    cli = importlib.import_module("cantus.cli")
+    _install_failing_finder(monkeypatch, "textual", error)
+
+    with pytest.raises(ImportError) as info, redirect_stderr(io.StringIO()) as err:
+        cli.main(["tui", "--url", "http://127.0.0.1:8765"])
+
+    assert info.value is error
+    assert err.getvalue() == ""

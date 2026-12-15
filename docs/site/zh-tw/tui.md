@@ -6,7 +6,7 @@
 
 ## 安裝與啟動
 
-`cantus tui` 需要 `tui` extra。Textual 這個相依藏在一道 lazy import gate 後面，所以如果你少裝了這個 extra，`cantus tui` 會印出這一行並以結束代碼 1 結束：`cantus tui: error: the tui extra is not installed. Run: pip install "cantus-agent[tui]" (in a uv environment: uv pip install "cantus-agent[tui]")`。裝好 extra 再啟動 dashboard：
+`cantus tui` 需要 `tui` extra。Textual 這個相依藏在一道 lazy import gate 後面，所以如果你少裝了這個 extra，`cantus tui` 會印出這一行，然後以結束代碼 1 退出：`cantus tui: error: the tui extra is not installed. Run: pip install "cantus-agent[tui]" (in a uv environment: uv pip install "cantus-agent[tui]")`。裝好 extra 再啟動儀表板：
 
 ```bash
 pip install "cantus-agent[tui]"
