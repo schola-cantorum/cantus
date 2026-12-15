@@ -12,17 +12,22 @@ computed with the helper that builds them.
 
 from __future__ import annotations
 
+import ast
 import importlib
 import io
 import platform
+import re
+import subprocess
 import sys
 import types
 from collections.abc import Iterator
 from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
 
 import pytest
 
 import cantus
+from tests.docs.test_install_pin import _WRONG_INSTALL_NAME
 
 
 def _cmd(extra: str) -> str:
@@ -385,3 +390,115 @@ def test_cantus_tui_help_names_the_install_command(
 
     assert code == 0
     assert f"Requires the tui extra: {_cmd('tui')}." in " ".join(out.split())
+
+
+# --- hints stated in docstrings and comments (P1-P11), and the scans (D29, X4) ------------
+
+_ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.mark.parametrize(
+    ("path", "where", "expected"),
+    [
+        ("cantus/__init__.py", "#", 'pip install "cantus-agent[serve]"'),
+        ("cantus/__init__.py", "__getattr__", 'pip install "cantus-agent[serve]"'),
+        ("cantus/adapters/mcp.py", "module", 'pip install "cantus-agent[mcp]"'),
+        ("cantus/adapters/mcp_server.py", "module", 'pip install "cantus-agent[mcp]"'),
+        ("cantus/adapters/mcp_server.py", "#", 'pip install "cantus-agent[mcp]"'),
+        ("cantus/adapters/huggingface.py", "module", 'pip install "cantus-agent[huggingface]"'),
+        (
+            "cantus/model/factory.py",
+            "load_chat_model",
+            'pip install "cantus-agent[<extras-group>]"',
+        ),
+        ("cantus/model/providers/nvidia.py", "module", 'pip install "cantus-agent[openai]"'),
+        ("cantus/model/providers/ollama.py", "module", 'pip install "cantus-agent[openai]"'),
+        ("cantus/model/providers/ollama.py", "module", 'pip install "cantus-agent[ollama]"'),
+        ("cantus/model/providers/omlx.py", "module", 'pip install "cantus-agent[openai]"'),
+        ("cantus/model/providers/omlx.py", "module", 'pip install "cantus-agent[omlx]"'),
+        ("cantus/adapters/__init__.py", "module", "pip install cantus-agent"),
+    ],
+    ids=["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9a", "P9b", "P10a", "P10b", "P11"],
+)
+def test_a_stated_hint_names_the_distribution(path: str, where: str, expected: str) -> None:
+    """Each docstring or comment that tells the reader an install command states it whole.
+
+    The text must sit on one line of the docstring or comment, so a hint wrapped across two
+    lines does not pass.
+    """
+    source = (_ROOT / path).read_text(encoding="utf-8")
+    if where == "#":
+        texts = [line for line in source.splitlines() if line.lstrip().startswith("#")]
+    else:
+        tree = ast.parse(source)
+        node: ast.AST = tree
+        if where != "module":
+            node = next(
+                n
+                for n in ast.walk(tree)
+                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == where
+            )
+        docstring = ast.get_docstring(node, clean=False)  # type: ignore[arg-type]
+        assert docstring is not None
+        texts = docstring.splitlines()
+
+    assert any(expected in text for text in texts), f"{path} ({where}) lacks {expected!r}"
+
+
+def _package_files() -> list[Path]:
+    listed = subprocess.run(
+        ["git", "ls-files", "-z", "cantus"], cwd=_ROOT, capture_output=True, check=True
+    ).stdout.decode()
+    return [_ROOT / name for name in listed.split("\0") if name]
+
+
+def _lines_matching(pattern: re.Pattern[str]) -> list[str]:
+    found = []
+    for path in _package_files():
+        if path.suffix == ".typed":
+            continue
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            if pattern.search(line):
+                found.append(f"{path.relative_to(_ROOT)}:{number}: {line.strip()}")
+    return found
+
+
+def test_no_file_in_the_package_names_the_wrong_distribution() -> None:
+    """No ``cantus[...]`` and no ``pip install cantus`` anywhere under ``cantus/``, no exceptions."""
+    assert _lines_matching(_WRONG_INSTALL_NAME) == []
+
+
+_UNQUOTED_REQUIREMENT = re.compile(r"""install[ ]+(?:-[\w-]+[ ]+)*'?cantus-agent\[""")
+
+
+def test_an_install_command_quotes_the_requirement_in_double_quotes() -> None:
+    """``install cantus-agent[x]`` bare or in single quotes fails in some shell; double quotes do not."""
+    assert _lines_matching(_UNQUOTED_REQUIREMENT) == []
+
+
+def test_only_the_helper_spells_out_an_install_command() -> None:
+    """Every raised or printed hint gets its command from ``install_command``.
+
+    A string constant (f-string parts included) that is not a docstring and holds
+    ``pip install`` is a hint written by hand, which would miss the uv form.
+    """
+    found = []
+    for path in _package_files():
+        if path.suffix != ".py" or path.name == "_install_hint.py":
+            continue
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        docstrings = set()
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                first = node.body[0] if node.body else None
+                if isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant):
+                    docstrings.add(id(first.value))
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Constant)
+                and isinstance(node.value, str)
+                and id(node) not in docstrings
+                and "pip install" in node.value
+            ):
+                found.append(f"{path.relative_to(_ROOT)}:{node.lineno}")
+    assert found == []

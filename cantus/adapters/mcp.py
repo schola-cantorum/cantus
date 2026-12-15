@@ -1,7 +1,7 @@
 """cantus.adapters.mcp — SDK gate module.
 
 Importing this module triggers the `mcp` SDK import. When the SDK is not
-installed (the user has not run `pip install cantus[mcp]`), the import
+installed (the user has not run `pip install "cantus-agent[mcp]"`), the import
 fails with an actionable :class:`ImportError`. This keeps the
 `cantus.adapters.mcp_server` and `cantus.adapters.mcp_client` modules
 importable without the SDK (so input validation and structural tests

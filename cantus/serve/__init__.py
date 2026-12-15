@@ -1,6 +1,6 @@
 """cantus.serve — FastAPI app factory for cantus Tool registry.
 
-Importing this module triggers the FastAPI SDK import. When `cantus[serve]`
+Importing this module triggers the FastAPI SDK import. When `cantus-agent[serve]`
 is not installed, the import fails with an actionable :class:`ImportError`
 pointing to the install command. Task 7.2 refines the gate to also cover
 `uvicorn` and `pydantic_settings`.

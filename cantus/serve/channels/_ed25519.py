@@ -9,11 +9,11 @@ callers cannot accidentally distinguish "wrong signature" from "wrong
 length" via the exception surface (preserving the v0.4.1 401
 indistinguishability discipline).
 
-Cross-platform wheel matrix (B2 cantus[serve] C-extension discipline)
----------------------------------------------------------------------
+Cross-platform wheel matrix (B2 cantus-agent[serve] C-extension discipline)
+---------------------------------------------------------------------------
 
 ``pynacl>=1.5,<2`` ships prebuilt binary wheels for every operating
-system and CPython version supported by ``cantus[serve]==0.4.6``. No
+system and CPython version supported by ``cantus-agent[serve]==0.4.6``. No
 source build is required when installing into a clean virtualenv on
 any of the following targets:
 

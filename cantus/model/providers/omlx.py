@@ -16,9 +16,9 @@ sentinel string ``"omlx"`` for the api_key field that the openai SDK requires;
 it does NOT consult any environment variable. An explicit ``api_key=`` value is
 preserved for callers who front the server with an authenticating proxy.
 
-Because the runtime SDK is ``openai``, there is intentionally NO ``cantus[omlx]``
+Because the runtime SDK is ``openai``, there is intentionally NO ``cantus-agent[omlx]``
 extras dependency closure beyond a documentary alias; install via
-``pip install cantus[openai]`` (or the documentary ``pip install cantus[omlx]``
+``pip install "cantus-agent[openai]"`` (or the documentary ``pip install "cantus-agent[omlx]"``
 alias, which resolves to the same set).
 
 Connection failures (server not running, wrong port) surface as the underlying

@@ -7,7 +7,7 @@ returns an `McpServer` instance. `McpServer.tools` reflects each Tool's
 validates the transport, performs a fail-loud port-in-use probe for HTTP
 transport, then delegates to the `mcp` SDK (which is imported lazily; if
 not installed, callers see `ImportError` with an actionable
-`pip install cantus[mcp]` hint).
+`pip install "cantus-agent[mcp]"` hint).
 """
 
 from __future__ import annotations
@@ -152,7 +152,7 @@ class McpServer:
             finally:
                 probe.close()
 
-        # Lazy SDK import. Raises ImportError("... pip install cantus[mcp]")
+        # Lazy SDK import. Raises an ImportError naming pip install "cantus-agent[mcp]"
         # if the `mcp` SDK is not installed.
         from cantus.adapters.mcp import _start_server
 
