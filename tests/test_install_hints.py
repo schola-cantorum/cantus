@@ -21,7 +21,7 @@ import re
 import subprocess
 import sys
 import types
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
@@ -449,16 +449,17 @@ def _package_files() -> list[Path]:
     """The tracked files under ``cantus/``, never an empty list.
 
     The variables that point git at another repository or index (set inside git hooks) are
-    dropped, so the listing is this checkout's;
-    an empty listing would let every scan pass without reading anything.
+    dropped, so the listing is this checkout's. An empty listing would let every scan pass
+    without reading anything.
     """
-    redirecting = {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_PREFIX"}
+    redirecting = {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"}
     env = {key: value for key, value in os.environ.items() if key not in redirecting}
     listed = subprocess.run(
         ["git", "ls-files", "-z", "cantus"], cwd=_ROOT, env=env, capture_output=True, check=True
     ).stdout.decode()
     files = [_ROOT / name for name in listed.split("\0") if name]
-    assert any(path.name == "_install_hint.py" for path in files), "git ls-files did not list cantus/_install_hint.py"
+    listed_helper = any(path.name == "_install_hint.py" for path in files)
+    assert listed_helper, "git ls-files did not list cantus/_install_hint.py"
     return files
 
 
@@ -531,10 +532,19 @@ class _FailingFinder:
         return None
 
 
-_BROKEN = {
-    "missing-dependency": lambda: ModuleNotFoundError("No module named 'h11'", name="h11"),
-    "missing-submodule": lambda: ModuleNotFoundError("No module named 'x.y'", name="x.y"),
-    "other-import-error": lambda: ImportError("cannot import name 'X' from 'starlette'"),
+# How an installed module can fail to import. Each error carries a ``name`` that is not the
+# probed module, or is the probed module on a plain ImportError (a partially initialised
+# module), so the probe must check both the exception's type and its name.
+_BROKEN: dict[str, Callable[[str], ImportError]] = {
+    "missing-dependency": lambda module: ModuleNotFoundError(
+        "No module named 'h11'", name="h11"
+    ),
+    "missing-submodule": lambda module: ModuleNotFoundError(
+        f"No module named '{module}.sub'", name=f"{module}.sub"
+    ),
+    "other-import-error": lambda module: ImportError(
+        f"cannot import name 'X' from partially initialized module '{module}'", name=module
+    ),
 }
 
 
@@ -553,7 +563,7 @@ def test_cantus_serve_shows_the_error_of_a_broken_install(
     fresh_imports: pytest.MonkeyPatch, module: str, kind: str
 ) -> None:
     """Only an absent module of the extra means the extra is missing; any other failure shows."""
-    error = _BROKEN[kind]()
+    error = _BROKEN[kind](module)
     cli = importlib.import_module("cantus.cli")  # outside pytest.raises: the probe must raise
     _install_failing_finder(fresh_imports, module, error)
 
@@ -568,7 +578,7 @@ def test_cantus_serve_shows_the_error_of_a_broken_install(
 def test_cantus_tui_shows_the_error_of_a_broken_textual(
     monkeypatch: pytest.MonkeyPatch, kind: str
 ) -> None:
-    error = _BROKEN[kind]()
+    error = _BROKEN[kind]("textual")
     cli = importlib.import_module("cantus.cli")
     _install_failing_finder(monkeypatch, "textual", error)
 

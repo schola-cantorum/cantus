@@ -387,9 +387,9 @@ def _cmd_serve(args: argparse.Namespace) -> int:
         for name in _SERVE_EXTRA_MODULES:
             importlib.import_module(name)
     except ModuleNotFoundError as exc:
-        # Only a module of the extra that is absent means the extra is missing; an installed
-        # one that fails to import shows its own error.
-        if exc.name not in _SERVE_EXTRA_MODULES:
+        # Only the probed module itself being absent means the extra is missing; an installed
+        # module that fails to import shows its own error.
+        if exc.name != name:
             raise
         print(
             "cantus serve: error: the serve extra is not installed. "

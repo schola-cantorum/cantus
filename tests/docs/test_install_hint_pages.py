@@ -7,6 +7,7 @@ found line itself must hold. Old texts are copied from the pages as they were at
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -109,6 +110,10 @@ def test_a_page_quotes_the_current_install_hint(page: str, phrase: str, old: str
     assert old not in text, f"{page} still says {old!r}"
     lines = [line for line in text.splitlines() if phrase in line and new in line]
     assert lines, f"{page}: no line holds both {phrase!r} and {new!r}"
+    if new.startswith("uv ") and page.endswith("adapters.md"):
+        # D26: the adapters pages give the pip form as well as the uv form.
+        pip_form = re.compile(r"(?<!uv )" + re.escape(new.removeprefix("uv ")))
+        assert any(pip_form.search(line) for line in lines), f"{page}: no pip form"
 
 
 _TUI_LINE = (
