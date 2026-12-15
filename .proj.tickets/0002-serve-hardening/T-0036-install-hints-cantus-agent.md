@@ -2,7 +2,7 @@
 id: T-0036
 title: Install hints name "cantus-agent" in a form every shell accepts
 epic: 0002-serve-hardening
-status: todo
+status: processing
 blocked_by: [T-0031]
 ---
 
