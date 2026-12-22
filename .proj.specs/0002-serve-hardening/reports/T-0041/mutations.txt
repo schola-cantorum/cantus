@@ -1,0 +1,209 @@
+# T-0041 mutation evidence
+
+Run on 40b4054, after the last change under cantus/, tests/ and docs/. Each mutation is applied alone in a
+clone of that commit: the named check first runs unmutated (control, must pass), then mutated (must
+fail). Paths are relative to the repository root. "Green on base" marks a case of an R* row that
+already passed before this ticket; its mutation is what proves it.
+
+M1 [text panes given a str (markup parsed)] cantus/tui/widgets.py
+  control: exit=0 4 passed, 43 deselected in 2.00s
+  mutated: exit=1 1 failed, 43 deselected in 0.89s -> KILLED
+  | E   AssertionError: assert True is False
+  | E    +  where True = CantusTUI(title='cantus tui', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'})._exit
+  | FAILED tests/tui/test_server_values.py::test_clicking_a_pane_does_not_run_an_action_a_server_wrote[asyncio-health]
+
+M2 [table cells given a str (markup parsed)] cantus/tui/widgets.py
+  control: exit=0 1 passed, 46 deselected in 0.55s
+  mutated: exit=1 1 failed, 46 deselected in 0.70s -> KILLED
+  | E   AssertionError: [<text 'b[' [Span(0, 2, 'bold')] ''>, <text 'b' [Span(0, 1, 'bold')] ''>, <text 'b' [Span(0, 1, 'bold')] ''>, <text 'b' [Span(0, 1, 'bold')] ''>, <text '1' [] ''>]
+  | E   assert [[Span(0, 2, ... 'bold')], []] == [[], [], [], [], []]
+  | E     
+  | E     At index 0 diff: [Span(0, 2, 'bold')] != []
+
+M3 [newline not escaped] cantus/tui/_text.py
+  control: exit=0 2 passed, 45 deselected in 0.54s
+  mutated: exit=1 1 failed, 45 deselected in 0.71s -> KILLED
+  | E   AssertionError: assert [['a\nb', 'a\... 'a\nb', '1']] == [['a\\x0ab', ...\\x0ab', '1']]
+  | E     
+  | E     At index 0 diff: ['a\nb', 'a\nb', 'a\nb', 'a\nb', '1'] != ['a\\x0ab', 'a\\x0ab', 'a\\x0ab', 'a\\x0ab', '1']
+  | E     Use -v to get more diff
+
+M4 [format characters not escaped] cantus/tui/_text.py
+  control: exit=0 4 passed, 43 deselected in 0.68s
+  mutated: exit=1 1 failed, 43 deselected in 0.85s -> KILLED
+  | E   AssertionError: assert [['a\u202eb',...u202eb', '1']] == [['a\\u202eb'...u202eb', '1']]
+  | E     
+  | E     At index 0 diff: ['a\u202eb', 'a\u202eb', 'a\u202eb', 'a\u202eb', '1'] != ['a\\u202eb', 'a\\u202eb', 'a\\u202eb', 'a\\u202eb', '1']
+  | E     Use -v to get more diff
+
+M5 [run id escaped before it is cut] cantus/tui/widgets.py
+  control: exit=0 1 passed, 46 deselected in 0.37s
+  mutated: exit=1 1 failed, 46 deselected in 0.35s -> KILLED
+  | E   AssertionError: assert '\\x1b\\x1b' == '\\x1b\\x1b\\...x1b\\x1b\\x1b'
+  | E     
+  | E     - \x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b
+  | E     + \x1b\x1b
+
+M6 [backslash escaped] cantus/tui/_text.py
+  control: exit=0 2 passed, 45 deselected in 0.52s
+  mutated: exit=1 1 failed, 45 deselected in 0.69s -> KILLED
+  | E   AssertionError: assert [['C:\\\\new\...\\\x1b', '1']] == [['C:\\new\\x...w\\x1b', '1']]
+  | E     
+  | E     At index 0 diff: ['C:\\\\new\\\\x', 'C:\\\\new\\\\x1b', 'C:\\\\new\\\\x1b', 'C:\\\\new\\\\x1b', '1'] != ['C:\\new\\x', 'C:\\new\\x1b', 'C:\\new\\x1b', 'C:\\new\\x1b', '1']
+  | E     Use -v to get more diff
+
+M7 [bool taken for a count] cantus/tui/_text.py
+  control: exit=0 2 passed, 65 deselected in 0.99s
+  mutated: exit=1 1 failed, 65 deselected in 0.65s -> KILLED
+  | E   AssertionError: assert {<class 'cant... /tools', ...} == {<class 'cant... /tools', ...}
+  | E     
+  | E     Omitting 6 identical items, use -vv to show
+  | E     Differing items:
+
+M8 [bool taken for text] cantus/tui/_text.py
+  control: exit=0 1 passed, 66 deselected in 0.73s
+  mutated: exit=1 1 failed, 66 deselected in 0.62s -> KILLED
+  | E   AssertionError: assert {<class 'cant... /tools', ...} == {<class 'cant... /tools', ...}
+  | E     
+  | E     Omitting 5 identical items, use -vv to show
+  | E     Differing items:
+
+M9 [a number in a text field refused (green on base: started-number)] cantus/tui/_text.py
+  control: exit=0 1 passed, 66 deselected in 0.69s
+  mutated: exit=1 1 failed, 66 deselected in 0.66s -> KILLED
+  | E   AssertionError: assert {<class 'cant... /tools', ...} == {<class 'cant... /tools', ...}
+  | E     
+  | E     Omitting 6 identical items, use -vv to show
+  | E     Differing items:
+
+M10 [unknown edge target dropped (green on base)] cantus/tui/widgets.py
+  control: exit=0 1 passed, 66 deselected in 0.64s
+  mutated: exit=1 1 failed, 66 deselected in 0.66s -> KILLED
+  | E   AssertionError: assert {<class 'cant... /tools', ...} == {<class 'cant... /tools', ...}
+  | E     
+  | E     Omitting 6 identical items, use -vv to show
+  | E     Differing items:
+
+M11 [null permissions treated as malformed (green on base)] cantus/tui/app.py
+  control: exit=0 1 passed, 66 deselected in 0.75s
+  mutated: exit=1 1 failed, 66 deselected in 0.61s -> KILLED
+  | E   AssertionError: assert {<class 'cant...utes: ?', ...} == {<class 'cant...utes: —', ...}
+  | E     
+  | E     Omitting 6 identical items, use -vv to show
+  | E     Differing items:
+
+M12 [null args_schema treated as malformed (green on base)] cantus/tui/widgets.py
+  control: exit=0 1 passed, 66 deselected in 0.63s
+  mutated: exit=1 1 failed, 66 deselected in 0.59s -> KILLED
+  | E   AssertionError: assert {<class 'cant... /tools', ...} == {<class 'cant... /tools', ...}
+  | E     
+  | E     Omitting 6 identical items, use -vv to show
+  | E     Differing items:
+
+M13 [null depth treated as malformed (green on base)] cantus/tui/widgets.py
+  control: exit=0 1 passed, 66 deselected in 0.61s
+  mutated: exit=1 1 failed, 66 deselected in 0.59s -> KILLED
+  | E   AssertionError: assert {<class 'cant... /tools', ...} == {<class 'cant... /tools', ...}
+  | E     
+  | E     Omitting 6 identical items, use -vv to show
+  | E     Differing items:
+
+M14 [backstop removed] cantus/tui/app.py
+  control: exit=0 7 passed, 60 deselected in 2.33s
+  mutated: exit=1 1 failed, 60 deselected in 2.09s -> KILLED
+  | E   RuntimeError: unforeseen
+  | FAILED tests/tui/test_malformed_data.py::test_an_unforeseen_error_stays_in_its_pane[asyncio-SessionsPane-update_sessions-shown0]
+
+M15 [G: cursor not restored after a poll] cantus/tui/widgets.py
+  control: exit=0 1 passed, 66 deselected in 0.69s
+  mutated: exit=1 1 failed, 66 deselected in 2.38s -> KILLED
+  | E   AssertionError: assert 'new' == 'b'
+  | E     
+  | E     - b
+  | E     + new
+
+M16 [G: panes blanked on an outage] cantus/tui/app.py
+  control: exit=0 1 passed, 35 deselected in 2.07s
+  mutated: exit=1 1 failed, 35 deselected in 0.80s -> KILLED
+  | E   AssertionError: assert 0 == 1
+  | E    +  where 0 = SessionsPane(id='sessions').row_count
+  | FAILED tests/tui/test_app.py::test_unreachable_server_degrades_then_recovers[asyncio]
+
+M17 [G: panes blanked on an outage (other tabs)] cantus/tui/app.py
+  control: exit=0 1 passed, 35 deselected in 2.07s
+  mutated: exit=1 1 failed, 35 deselected in 0.70s -> KILLED
+  | E   AssertionError: assert 0 == 1
+  | E    +  where 0 = ToolsPane(id='skills-table').row_count
+  | FAILED tests/tui/test_app.py::test_new_tabs_retain_last_good_data_on_outage[asyncio]
+
+M18 [dots left in the run id] cantus/tui/client.py
+  control: exit=0 7 passed, 42 deselected in 0.18s
+  mutated: exit=1 1 failed, 1 passed, 42 deselected in 0.10s -> KILLED
+  | E   AssertionError: assert [b'/introspec...3Fy%23z%252F'] == [b'/introspec...3Fy%23z%252F']
+  | E     
+  | E     At index 0 diff: b'/introspection/workflows/..%2Fx%3Fy%23z%252F' != b'/introspection/workflows/%2E%2E%2Fx%3Fy%23z%252F'
+  | E     Use -v to get more diff
+
+M19 [run id error not caught] cantus/tui/client.py
+  control: exit=0 2 passed, 47 deselected in 0.07s
+  mutated: exit=1 1 failed, 47 deselected in 0.11s -> KILLED
+  | E   UnicodeEncodeError: 'utf-8' codec can't encode character '\ud800' in position 0: surrogates not allowed
+  | FAILED tests/tui/test_client.py::test_a_run_id_that_cannot_be_in_a_url_is_not_asked_about[asyncio-lone-surrogate]
+
+M20 [detail escaped before it is cut] cantus/tui/client.py
+  control: exit=0 1 passed, 48 deselected in 0.06s
+  mutated: exit=1 1 failed, 48 deselected in 0.09s -> KILLED
+  | E   AssertionError: assert 'HTTP 400: \\...x1b\\x1b\\x1b' == 'HTTP 400: \\...x1b\\x1b\\x1b'
+  | E     
+  | E     Skipping 119 identical leading characters in diff, use -v to show
+  | E     - x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\
+
+M21 [detail not escaped] cantus/tui/client.py
+  control: exit=0 1 passed, 48 deselected in 0.07s
+  mutated: exit=1 1 failed, 48 deselected in 0.09s -> KILLED
+  | E   AssertionError: assert 'HTTP 400: \x...b\x1b\x1b\x1b' == 'HTTP 400: \\...x1b\\x1b\\x1b'
+  | E     
+  | E     - HTTP 400: \x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x
+  | E     + HTTP 400: ...
+
+M22 [deep JSON not caught] cantus/tui/client.py
+  control: exit=0 4 passed, 45 deselected in 0.09s
+  mutated: exit=1 1 failed, 2 passed, 45 deselected in 0.13s -> KILLED
+  | E   RecursionError: maximum recursion depth exceeded while decoding a JSON array from a unicode string
+  | FAILED tests/tui/test_client.py::test_a_200_that_is_not_json_is_an_error_with_its_status[asyncio-body2]
+
+M23 [workflow 404 as an error (green on base)] cantus/tui/client.py
+  control: exit=0 3 passed, 46 deselected in 0.09s
+  mutated: exit=1 1 failed, 1 passed, 46 deselected in 0.10s -> KILLED
+  | E   AssertionError: assert False is True
+  | E    +  where False = FetchResult(ok=False, data=None, error='HTTP 404: not found', status=404).ok
+  | FAILED tests/tui/test_client.py::test_workflow_404_maps_to_none_data[asyncio]
+
+M24 [transport failure given a status (green on base)] cantus/tui/client.py
+  control: exit=0 1 passed, 48 deselected in 0.06s
+  mutated: exit=1 1 failed, 48 deselected in 0.07s -> KILLED
+  | E   AssertionError: assert (False, 0, 'C...ror: refused') == (False, None,...ror: refused')
+  | E     
+  | E     At index 1 diff: 0 != None
+  | E     Use -v to get more diff
+
+M25 [one endpoint down reported as the server down] cantus/tui/app.py
+  control: exit=0 14 passed, 5 deselected in 3.08s
+  mutated: exit=1 1 failed, 3 passed, 5 deselected in 1.03s -> KILLED
+  | E   AssertionError: assert {<class 'cant... /tools', ...} == {<class 'cant... /tools', ...}
+  | E     
+  | E     Omitting 6 identical items, use -vv to show
+  | E     Differing items:
+
+M26 [a non-string source counted as an active tool (green on base)] cantus/tui/widgets.py
+  control: exit=0 16 passed, 87 deselected in 0.36s
+  mutated: exit=1 1 failed, 4 passed, 87 deselected in 0.35s -> KILLED
+  | E   AttributeError: 'int' object has no attribute 'startswith'
+  | FAILED tests/tui/test_app.py::test_active_tool_names_skips_sessions_that_do_not_count[session3]
+
+M27 [docs: a quoted line changed] docs/site/zh-tw/tui.md
+  control: exit=0 6 passed in 0.31s
+  mutated: exit=1 1 failed, 1 passed in 0.32s -> KILLED
+  | E   AssertionError: /health unreachable
+  | E   assert '`/health unreachable`' in '# `cantus tui` — 終端機觀測儀表板\n\n`cantus tui` 是一個**唯讀**的終端機儀表板（Textual TUI）。它透過 server 的 `/introspection` 與 `/health` end...ack，也請讓 server 用 `bearer` 或 `api-key` 啟動：
+  | FAILED tests/docs/test_tui_page.py::test_the_page_quotes_what_the_health_pane_shows[docs/site/zh-tw/tui.md]

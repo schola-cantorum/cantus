@@ -280,3 +280,48 @@ None expected: `Content` compares equal to its plain string, so the cell and `.b
 - Fonts and how a terminal draws the escaped text; wide characters and emoji widths.
 - Right-to-left letters (Arabic, Hebrew) are content, not controls, and still render right to left.
 - A cantus server older than v0.7.0 (other field names) is not exercised.
+
+## Notes added after approval (the rows above are unchanged)
+
+- **Clicks (row 2) moved to the text panes.** Measured on the base: a click never runs an action
+  written in a table cell, whatever `default_cell_formatter` puts in its spans, so the row's test
+  was green there and proved nothing. A click on the Health, Permissions, Dataflow or Inspector
+  pane does run it: `][@click=app.quit]x` as the health version quits the app. The test clicks
+  those four panes (red on the base, all four).
+- **Row 1's shape.** One app per crafted string, with the string in every text field at once and
+  every pane compared, instead of one app per field and string. A 4xx `detail` is covered at the
+  client (escaped) and in the Health pane (`markup-in-detail`). Counts (`event_count`, `depth`,
+  `index`) take no text; a string there shows `?` (D36). Extra strings: NUL, a tag character above
+  U+FFFF, a Windows path, Chinese with an emoji.
+- **Fields.** `null` in `event_count` or `index` shows `?`. A missing or null `auth_mode` and
+  `cantus_version` show `?`, as a missing one did. A session whose `id` cannot be an id shows `run
+  ?` and `?` in the Inspector, and no request is sent for it.
+- **`FetchResult.error` for a 200 that is not JSON** is `invalid JSON` without the parser's message.
+- **Inspector, beyond D37's table.** When the server refuses the trace, the Inspector shows
+  `HTTP <status>: <detail>`; before, it said the run had no recorded steps. An unreachable server
+  still gets that placeholder.
+- **Optional parameters** `snapshot_problem`, `health_problem` (`HealthPane.update_health`) and
+  `problem` (`InspectorPane.show_run`), and the methods `mark_malformed()` on every pane and
+  `SessionsPane.has_selection()`, are new on exported classes: contract items, beside D40's.
+- **Test files.** The Health rows are in `tests/tui/test_failed_answers.py`; the client rows are in
+  the existing `tests/tui/test_client.py`.
+- **Green on the base**, each proven by a mutation: `started-number` (M9), `edge-target-unknown`
+  (M10), `permissions-null` (M11), `properties-null` (M12), `depth-null` (M13), the workflow 404
+  (M23), a connection error without a status (M24), `active_tool_names` with a non-string source
+  (M26). In row 1 and the helpers row: ordinary text, and helpers given markup or a backslash,
+  which they returned unchanged before too (M6 for the backslash).
+
+## Coverage report (2026-12-22)
+
+Full suite: 2874 passed, 3 skipped. Mutations M1–M27, each with an unmutated control
+(`mutations.txt`).
+
+| Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
+|---|---|---|---|---|
+| pilot, plain text | 21 strings × every pane; 4 clicks | M1, M2, M3, M4 | AC-10 (TR-58–62) | how a terminal draws the text: stage 8 |
+| helpers | 21 strings, the run-id cut, 7 junk shapes × 8 helpers, counts | M5, M6, M26 | AC-10 | none |
+| pilot, malformed data | 49 shapes, each compared on all 7 panes and after recovery; duplicate ids; cursor; 7 backstop cases | M7–M15 | AC-10 (TR-63) | none |
+| pilot, failed answers | 14 combinations of the two endpoints, 5 trace answers; the existing outage tests | M16, M17, M25 | AC-10 (TR-64) | none |
+| client | 9 statuses × 2 endpoints, 7 bodies without a detail, cut and escape, 4 bad 200s, 7 run ids, 2 unusable ids | M18–M24 | AC-10 | none |
+| docs | quoted lines compared with the code, both locales | M27 | AC-12 (ticket) | P row judged at stage 6 |
+| S8 | `stage8/` | — | AC-16 | run at stage 8 |

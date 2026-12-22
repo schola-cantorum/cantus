@@ -2,7 +2,7 @@
 id: T-0041
 title: The TUI shows server values as plain text and survives malformed data
 epic: 0002-serve-hardening
-status: processing
+status: review
 blocked_by: [T-0031]
 ---
 
@@ -58,3 +58,20 @@ AC-16 as read above, in a real terminal, over at least three polls.
 TUI 收到的所有值一律顯示成純文字，控制字元和 Unicode 格式字元都跳脫；資料格式錯誤時逐個 pane 規定顯示 `?`，不再崩潰；重複的 session id 視為正常、分兩列顯示；4xx 回應會顯示狀態碼和原因，不再一律說「server unreachable」。AC-16 照你核准的解讀：能用 HTTP 塞的欄位用真的 `cantus serve`，其餘用回放固定 JSON 的 stub 伺服器；OSC 52 在支援它的終端機上跑，並先用 v0.7.0 證明修正前剪貼簿真的會被改。
 
 ## Comments
+
+- 2026-12-22: the approved plan, with the per-pane tables this ticket's acceptance criteria ask
+  for (D36, D37), is `reports/T-0041/test-plan.md`.
+- 2026-12-22: contract items for T-0042 (ticket-rules §2; D40 and the plan's notes):
+  - `cantus tui` draws every server value as plain text. Control characters (newline included) and
+    invisible format characters show as `\xNN`, `\uNNNN` or `\UNNNNNNNN`; the exported `format_*`
+    helpers and `short_id` return escaped text.
+  - A value of the wrong shape shows `?` instead of ending the app; sessions with the same id are
+    separate rows. The counting helpers skip malformed entries instead of raising.
+  - The Health pane names the endpoint that failed and the server's reason; `— down (server
+    unreachable)` is shown only when neither endpoint answers. The Inspector shows a refusal's
+    status and reason.
+  - `FetchResult` has a new field `status`; `error` is `HTTP <status>: <detail>`, `invalid JSON`
+    or `invalid run id`. `IntrospectionClient.workflow` percent-encodes the run id.
+  - `SessionsPane`, `ToolsPane` and `QueuePane` are `DataTable[Content]`, no longer
+    `DataTable[str]`. New on exported panes: `mark_malformed()`, `SessionsPane.has_selection()`,
+    and optional parameters of `HealthPane.update_health` and `InspectorPane.show_run`.
