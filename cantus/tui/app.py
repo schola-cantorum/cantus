@@ -19,7 +19,7 @@ from textual.containers import Horizontal, Vertical
 from textual.widgets import DataTable, Footer, Header, TabbedContent, TabPane
 
 from cantus.tui._text import MALFORMED
-from cantus.tui.client import FetchResult, IntrospectionClient
+from cantus.tui.client import INVALID_RUN_ID, FetchResult, IntrospectionClient
 from cantus.tui.widgets import (
     DataflowPane,
     HealthPane,
@@ -42,6 +42,30 @@ class _IntrospectionClient(Protocol):
     async def workflow(self, run_id: str) -> FetchResult: ...
 
     async def aclose(self) -> None: ...
+
+
+def _answered(result: FetchResult) -> bool:
+    return result.ok or result.status is not None
+
+
+def _problem(path: str, result: FetchResult) -> str | None:
+    """What to say about a fetch that gave no JSON object, or None when it gave one."""
+    if result.ok and isinstance(result.data, dict):
+        return None
+    if result.ok or result.status == 200:
+        return f"{path} sent an invalid response"
+    return f"{path} unreachable" if result.status is None else f"{path} answered {result.error}"
+
+
+def _trace_problem(result: FetchResult) -> str | None:
+    """What the Inspector says in place of a trace.
+
+    An unreachable server gets the same placeholder as a run without a trace; the Health pane
+    is the one that reports liveness.
+    """
+    if result.ok or (result.status is None and result.error != INVALID_RUN_ID):
+        return None
+    return MALFORMED if result.status in (None, 200) else result.error
 
 
 class _Pane(Protocol):
@@ -166,9 +190,11 @@ class CantusTUI(App[None]):
         self._draw(
             self._health,
             lambda: self._health.update_health(
-                reachable=snap.ok and health.ok,
+                reachable=_answered(snap) or _answered(health),
                 snapshot=snapshot,
                 health=health.data if health.ok else None,
+                snapshot_problem=_problem("/introspection", snap),
+                health_problem=_problem("/health", health),
             ),
         )
         await self._refresh_inspector()
@@ -192,15 +218,15 @@ class CantusTUI(App[None]):
             return
         run_id = self._sessions.current_run_id()
         session = self._sessions.current_session()
-        trace: Any = MALFORMED  # an id that cannot be asked about
+        trace: Any = None
+        problem: str | None = MALFORMED  # an id that cannot be asked about
         if run_id is not None:
             result = await self._client.workflow(run_id)
-            # An unreachable workflow fetch (ok=False) renders the same placeholder
-            # as a 404; the Health pane is the single source of truth for liveness.
-            trace = result.data if result.ok else None
+            trace, problem = result.data, _trace_problem(result)
+        shown_id = MALFORMED if run_id is None else run_id
         self._draw(
             self._inspector,
-            lambda: self._inspector.show_run(MALFORMED if run_id is None else run_id, session, trace),
+            lambda: self._inspector.show_run(shown_id, session, trace, problem),
         )
 
     async def on_data_table_row_highlighted(

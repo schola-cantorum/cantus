@@ -30,6 +30,7 @@ from cantus.tui._text import (
     as_flag,
     as_object,
     as_text,
+    escape,
     is_count,
     is_id,
     objects_in,
@@ -345,6 +346,7 @@ class InspectorPane(_TextPane):
         run_id: str | None,
         session: dict[str, Any] | None,
         data: dict[str, Any] | None,
+        problem: str | None = None,
     ) -> None:
         """Render the full trace of ``data`` (a WorkflowTrace) for ``run_id``.
 
@@ -353,12 +355,15 @@ class InspectorPane(_TextPane):
         unreachable workflow fetch) — the header is still shown above the
         placeholder. Otherwise the steps are rendered in execution order with
         full, untruncated summaries, or ``?`` when ``data`` is not a trace.
+        ``problem`` stands in place of the trace when the server gave none.
         """
         if run_id is None:
             self._show(NO_SELECTION_TEXT)
             return
         header = format_inspector_header(run_id, session)
-        if data is None:
+        if problem is not None:
+            trace = escape(problem)
+        elif data is None:
             trace = NO_TRACE_TEXT
         elif not isinstance(data, dict):
             trace = MALFORMED
@@ -429,26 +434,39 @@ class HealthPane(_TextPane):
         reachable: bool,
         snapshot: dict[str, Any] | None,
         health: dict[str, Any] | None,
+        snapshot_problem: str | None = None,
+        health_problem: str | None = None,
     ) -> None:
+        """Summarise the last poll.
+
+        ``reachable=False`` means the server answered nothing at all. When it answered one
+        endpoint and not the other, or refused one, ``health_problem`` or
+        ``snapshot_problem`` says so in place of the lines that endpoint feeds.
+        """
         if not reachable:
             self._show(f"{PLACEHOLDER} down (server unreachable)")
             return
-        version = _or_unknown(as_object(health).get("cantus_version"))
-        data = as_object(snapshot)
-        sessions = data.get("sessions", [])
-        queues = data.get("queues", [])
-        auth_mode = _or_unknown(as_object(data.get("permissions")).get("auth_mode"))
-        counts = session_counts(sessions)
-        depth = max_queue_depth(queues)
-        depth_text = PLACEHOLDER if depth is None else str(depth)
-        self._show(
-            f"up · cantus {version}\n"
-            f"runs {counts['total']} · "
-            f"running {counts['running']} · "
-            f"completed {counts['completed']} · "
-            f"error {counts['error']}\n"
-            f"max queue depth {depth_text} · auth {auth_mode}"
-        )
+        if health_problem is None:
+            first = f"up · cantus {_or_unknown(as_object(health).get('cantus_version'))}"
+        else:
+            first = f"{PLACEHOLDER} {escape(health_problem)}"
+        rest = _activity(snapshot) if snapshot_problem is None else escape(snapshot_problem)
+        self._show(f"{first}\n{rest}")
+
+
+def _activity(snapshot: dict[str, Any] | None) -> str:
+    """The Health pane's lines about runs, queues and auth."""
+    data = as_object(snapshot)
+    counts = session_counts(data.get("sessions", []))
+    depth = max_queue_depth(data.get("queues", []))
+    auth_mode = _or_unknown(as_object(data.get("permissions")).get("auth_mode"))
+    return (
+        f"runs {counts['total']} · "
+        f"running {counts['running']} · "
+        f"completed {counts['completed']} · "
+        f"error {counts['error']}\n"
+        f"max queue depth {PLACEHOLDER if depth is None else depth} · auth {auth_mode}"
+    )
 
 
 def __getattr__(name: str) -> Any:

@@ -156,3 +156,127 @@ async def test_repr_and_error_never_leak_token(monkeypatch: Any) -> None:
             assert "s3cret-token" not in (result.error or "")
     finally:
         await c.aclose()
+
+
+# --- failed answers (T-0041; D37) -----------------------------------------------------------
+
+
+async def _fetch_one(name: str, response: httpx.Response | Exception) -> Any:
+    c = _client()
+    path = {"snapshot": "/introspection", "health": "/health"}[name]
+    try:
+        with respx.mock(base_url=BASE) as rmock:
+            route = rmock.get(path)
+            if isinstance(response, Exception):
+                route.mock(side_effect=response)
+            else:
+                route.mock(return_value=response)
+            return await getattr(c, name)()
+    finally:
+        await c.aclose()
+
+
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize("name", ["snapshot", "health"])
+@pytest.mark.parametrize("status", [307, 400, 401, 403, 404, 415, 422, 500, 503])
+async def test_an_answer_other_than_200_gives_its_status_and_detail(name: str, status: int) -> None:
+    result = await _fetch_one(name, httpx.Response(status, json={"detail": "Host not allowed"}))
+
+    assert (result.ok, result.data, result.status) == (False, None, status)
+    assert result.error == f"HTTP {status}: Host not allowed"
+
+
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize(
+    "response",
+    [
+        httpx.Response(403, json={}),
+        httpx.Response(403, json={"detail": [{"msg": "x"}]}),
+        httpx.Response(403, json={"detail": None}),
+        httpx.Response(403, json=["detail"]),
+        httpx.Response(403, text="<h1>Forbidden</h1>"),
+        httpx.Response(403),
+        httpx.Response(403, text="[" * 100_000),
+    ],
+    ids=["no-detail", "list", "null", "not-an-object", "html", "empty", "deep"],
+)
+async def test_an_answer_without_a_text_detail_gives_its_status(response: httpx.Response) -> None:
+    result = await _fetch_one("snapshot", response)
+
+    assert (result.ok, result.status, result.error) == (False, 403, "HTTP 403")
+
+
+@pytest.mark.anyio("asyncio")
+async def test_a_detail_is_cut_and_then_escaped() -> None:
+    long = await _fetch_one("health", httpx.Response(400, json={"detail": "\x1b" * 300}))
+    link = await _fetch_one("health", httpx.Response(400, json={"detail": "][@click=app.quit]x\n"}))
+
+    assert long.error == "HTTP 400: " + r"\x1b" * 120
+    assert link.error == r"HTTP 400: ][@click=app.quit]x\x0a"
+
+
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize("body", ["<h1>hi</h1>", "", "[" * 100_000, "\xff\xfe{"])
+async def test_a_200_that_is_not_json_is_an_error_with_its_status(body: str) -> None:
+    result = await _fetch_one("snapshot", httpx.Response(200, content=body.encode("latin-1")))
+
+    assert (result.ok, result.status, result.error) == (False, 200, "invalid JSON")
+
+
+@pytest.mark.anyio("asyncio")
+async def test_no_answer_has_no_status() -> None:
+    result = await _fetch_one("health", httpx.ConnectError("refused"))
+
+    assert (result.ok, result.status, result.error) == (False, None, "ConnectError: refused")
+
+
+# --- the run id in the request path (T-0041; D38) ---------------------------------------------
+
+
+async def _workflow(run_id: str, status: int = 200) -> tuple[Any, list[bytes]]:
+    c = _client()
+    try:
+        with respx.mock(base_url=BASE, assert_all_called=False) as rmock:
+            route = rmock.route().mock(return_value=httpx.Response(status, json={"detail": "no"}))
+            result = await c.workflow(run_id)
+            return result, [call.request.url.raw_path for call in route.calls]
+    finally:
+        await c.aclose()
+
+
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize(
+    ("run_id", "segment"),
+    [
+        ("0b9f-42", b"0b9f-42"),
+        ("../x?y#z%2F", b"%2E%2E%2Fx%3Fy%23z%252F"),
+        ("..", b"%2E%2E"),
+        (".", b"%2E"),
+        ("a b\\c", b"a%20b%5Cc"),
+        ("\x1b]52", b"%1B%5D52"),
+        ("天", b"%E5%A4%A9"),
+    ],
+)
+async def test_a_run_id_stays_one_path_segment(run_id: str, segment: bytes) -> None:
+    result, paths = await _workflow(run_id)
+
+    assert paths == [b"/introspection/workflows/" + segment]
+    assert (result.ok, result.status) == (True, 200)
+
+
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize("run_id", ["\ud800", "a" * 70_000], ids=["lone-surrogate", "too-long"])
+async def test_a_run_id_that_cannot_be_in_a_url_is_not_asked_about(run_id: str) -> None:
+    result, paths = await _workflow(run_id)
+
+    assert paths == []
+    assert (result.ok, result.status, result.error) == (False, None, "invalid run id")
+
+
+@pytest.mark.anyio("asyncio")
+async def test_a_workflow_answer_other_than_404_is_an_error() -> None:
+    missing, _ = await _workflow("r1", status=404)
+    refused, _ = await _workflow("r1", status=401)
+
+    assert (missing.ok, missing.data, missing.status) == (True, None, 404)
+    assert (refused.ok, refused.status, refused.error) == (False, 401, "HTTP 401: no")
