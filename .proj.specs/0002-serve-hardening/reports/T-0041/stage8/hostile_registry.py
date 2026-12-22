@@ -1,4 +1,5 @@
 """Stage-8 registry (T-0041): Tools whose name, description and argument names are hostile."""
+
 from cantus import tool
 from cantus.core.registry import Registry
 

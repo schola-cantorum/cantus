@@ -86,4 +86,5 @@ a run has no trace" does not hold when the server is unreachable (it shows the p
 Health pane reports that), and "whether `/health` or `/introspection` failed" leaves out both at
 once, which the table right below the sentence shows.
 
-Full suite on `b900bc5`: 2894 passed, 3 skipped (Python 3.13).
+Full suite on `b900bc5`: 2894 passed, 3 skipped (Python 3.13); also run, all passing, in an unlocked
+Python 3.10 environment like CI's.
