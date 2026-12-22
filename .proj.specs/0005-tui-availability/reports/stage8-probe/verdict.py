@@ -1,0 +1,192 @@
+"""What a stage-8 measurement of the TUI means: PASS, FAIL or NOT VERIFIED, with the reasons.
+
+No input or output here; `run.py` measures and prints. The time limits are those of `ticket-rules.md`,
+section 3; the number of presses is the spec's (AC-17 to AC-19).
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+
+PASS = "PASS"
+SLOWEST = 1.0  # seconds a key press may take
+SLOWEST_CONTROL = 0.3  # the same for `control`, whose server answers at once
+FEWEST = 20  # digit presses that make a measurement
+LATE_READING = 0.2  # seconds a screen may be read after the time a scenario names
+DIGITS = "12345"
+
+
+@dataclass(frozen=True)
+class Press:
+    """A digit key and the seconds until the screen showed its effect; None when it never did."""
+
+    key: str
+    seconds: float | None
+
+
+@dataclass(frozen=True)
+class Quit:
+    """How the program ended: seconds after `q` (None when it did not), exit status, a traceback seen.
+
+    ``in_flight`` is None unless the scenario claims that a request was unanswered at that moment;
+    ``early`` says that the program was gone before the key.
+    """
+
+    seconds: float | None
+    status: str
+    traceback: bool = False
+    in_flight: bool | None = None
+    early: bool = False
+
+
+@dataclass(frozen=True)
+class Measured:
+    """What one scenario measured.
+
+    ``texts`` are the (tab, text) pairs that must be on the screen, ``screens`` the judged screens.
+    ``unmet`` says what kept the scenario from showing anything, such as a request that never came;
+    ``failed`` what a scenario of its own kind already found wrong.
+    ``presses`` and ``quit`` are None where they are not measured; ``status`` is the expected one.
+    ``read_by`` is the time after the request at which the texts must be on the screen, ``read_at`` when
+    the screen was read.
+    """
+
+    name: str
+    texts: Sequence[tuple[str, str]] = ()
+    screens: Mapping[str, str] = field(default_factory=dict)
+    unmet: Sequence[str] = ()
+    failed: Sequence[str] = ()
+    presses: Sequence[Press] | None = None
+    quit: Quit | None = None
+    status: str = "0"
+    read_by: float | None = None
+    read_at: float | None = None
+
+
+def judge(m: Measured) -> str:
+    """The verdict on one scenario. A condition that was not met comes before every failure."""
+    unmet, failed = list(m.unmet), list(m.failed)
+    for tab, text in m.texts:
+        if text not in m.screens.get(tab, ""):
+            failed.append(f"tab {tab} does not show {text!r}")
+    if m.presses is not None:
+        slow = _slow_presses(m.presses, SLOWEST)
+        failed += slow
+        if not slow:  # a run that a dead key cut short has shown its failure
+            unmet += _too_few(m.presses)
+    if m.quit is not None:
+        failed += _unclean(m.quit, m.status)
+        if m.quit.in_flight is False:
+            unmet.append("no request was in flight at q")
+    if m.read_by is not None and (m.read_at is None or m.read_at > m.read_by + LATE_READING):
+        when = "never" if m.read_at is None else f"at {m.read_at:.1f} s"
+        unmet.append(f"the screen was read {when}, not {m.read_by:.1f} s")
+    if unmet:
+        also = f" (and: {'; '.join(failed)})" if failed else ""
+        return f"NOT VERIFIED: {'; '.join(unmet)}{also}"
+    return f"FAIL: {'; '.join(failed)}" if failed else PASS
+
+
+def judge_run(measured: Sequence[Measured]) -> dict[str, str]:
+    """The verdict on each scenario of one run; without a good control none of them counts."""
+    verdicts = {m.name: judge(m) for m in measured}
+    control = next((m for m in measured if m.name == "control"), None)
+    if control is None:
+        why = "it did not run"
+    elif not control.presses:
+        why = "no digit key was measured"
+    else:
+        slow = _slow_presses(control.presses, SLOWEST_CONTROL)
+        why = '; '.join(slow) if slow else verdicts["control"].partition(": ")[2]
+    if not why:
+        return verdicts
+    void = f"NOT VERIFIED: the run is void, control: {why}"
+    return dict.fromkeys(verdicts, void)
+
+
+def _slow_presses(presses: Sequence[Press], limit: float) -> list[str]:
+    dead = [p for p in presses if p.seconds is None]
+    if dead:
+        return [f"key {dead[0].key} was not handled"]
+    slowest = max(presses, key=lambda p: p.seconds or 0.0, default=None)
+    if slowest is None or slowest.seconds is None or slowest.seconds <= limit:
+        return []
+    return [f"key {slowest.key} took {slowest.seconds:.2f} s"]
+
+
+def _too_few(presses: Sequence[Press]) -> list[str]:
+    if len(presses) < FEWEST:
+        return [f"{len(presses)} presses, not {FEWEST}"]
+    pressed = {p.key for p in presses}
+    return [f"key {key} never pressed" for key in DIGITS if key not in pressed]
+
+
+def _unclean(quit_: Quit, status: str) -> list[str]:
+    if quit_.seconds is None:
+        return ["q was not handled"]
+    found = ["the program had ended before q"] if quit_.early else []
+    if quit_.seconds > SLOWEST:
+        found.append(f"q took {quit_.seconds:.2f} s")
+    if quit_.status != status:
+        found.append(f"exit status {quit_.status}, not {status}")
+    return [*found, "a traceback"] if quit_.traceback else found
+
+
+def run_shown(screen: str) -> str | None:
+    """The run in the Inspector's header; None when the screen is not the Inspector."""
+    header = re.search(r"run (r\d) ·", screen)
+    return header[1] if header else None
+
+
+def late_answer(name: str, screens: Sequence[str], end: Quit, *, late_request_logged: bool) -> Measured:
+    """r1 was selected while the trace of r0 was late; ``screens`` are in the order they were seen."""
+    unmet = [] if late_request_logged else ["no trace of r0 was on its way when r1 was selected"]
+    seen_r1 = whole = ever_whole = False
+    failed: list[str] = []
+    for screen in screens:
+        header, trace = run_shown(screen), re.search(r"trace-of-(r\d)", screen)
+        if seen_r1 and header == "r0":
+            failed.append("the Inspector showed r0 after r1")
+        if header == "r1" and trace and trace[1] == "r0":
+            failed.append("the Inspector showed r0's steps under r1")
+        seen_r1 |= header == "r1"
+        whole = header == "r1" and trace is not None and trace[1] == "r1"
+        ever_whole |= whole
+    if not failed and not ever_whole:
+        failed.append("the Inspector never showed r1 with its trace")
+    elif not failed and not whole:
+        failed.append("the last screen is not r1 with its trace")
+    return Measured(name, unmet=unmet, failed=list(dict.fromkeys(failed)), quit=end)
+
+
+def bad_token(name: str, output: str, end: Quit, *, secret: str, message: str) -> Measured:
+    """`cantus tui` was given a token that cannot be sent; ``output`` is all the terminal showed."""
+    if end.status in ("126", "127"):  # the shell's own: not executable, not found
+        return Measured(name, unmet=["the command could not be started"])
+    failed = ["the token is on the screen"] if secret in output else []
+    if message not in output:
+        failed.append("the message is missing")
+    if end.seconds is None:
+        return Measured(name, failed=[*failed, "the program did not end"])
+    return Measured(name, failed=failed, quit=end, status="1")
+
+
+def real_server(calls: Sequence[int | None], traces: Sequence[str], own: Sequence[Sequence[str]]) -> Measured:
+    """``calls`` are the HTTP statuses of the Tool calls; ``own`` is what each run's Inspector must hold.
+
+    The last text of each ``own`` is a step that no other run has.
+    """
+    unmet = ["a Tool call did not reach the server"] if None in calls else []
+    steps = [texts[-1] for texts in own]
+    if len(set(steps)) < len(steps):
+        unmet.append("both runs have the same steps")
+        steps = []
+    failed = []
+    for i, (trace, texts) in enumerate(zip(traces, own, strict=True), 1):
+        if any(text not in trace for text in texts):
+            failed.append(f"run {i} does not show its own steps")
+        others = [j for j, step in enumerate(steps, 1) if j != i and step in trace]
+        failed += [f"run {i} also shows steps of run {j}" for j in others]
+    return Measured("real-server", unmet=unmet, failed=failed)

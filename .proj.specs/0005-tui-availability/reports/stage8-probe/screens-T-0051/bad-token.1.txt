@@ -1,0 +1,121 @@
+╭─────────────────────────────────────────────────── Traceback (most recent call last) ────────────────────────────────────────────────────╮
+│ <env>/lib/python3.13/site-packages/cantus/tui/app.py:145 in on_mount                                                    │
+│                                                                                                                                          │
+│   142 │                                                                                                                                  │
+│   143 │   async def on_mount(self) -> None:                                                                                              │
+│   144 │   │   if self._client is None:                                                                                                   │
+│ ❱ 145 │   │   │   self._client = IntrospectionClient(self._url, auth_mode=self._auth_mode)                                               │
+│   146 │   │   self._sessions = self.query_one(SessionsPane)                                                                              │
+│   147 │   │   self._tools = self.query_one(ToolsPane)                                                                                    │
+│   148 │   │   self._permissions = self.query_one(PermissionsPane)                                                                        │
+│                                                                                                                                          │
+│ ╭──────────────────────────────────────────── locals ────────────────────────────────────────────╮                                       │
+│ │ self = CantusTUI(title='cantus tui', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}) │                                       │
+│ ╰────────────────────────────────────────────────────────────────────────────────────────────────╯                                       │
+│                                                                                                                                          │
+│ <env>/lib/python3.13/site-packages/cantus/tui/client.py:98 in __init__                                                  │
+│                                                                                                                                          │
+│    95 │   ) -> None:                                                                                                                     │
+│    96 │   │   self._base_url = url.rstrip("/")                                                                                           │
+│    97 │   │   self._auth_mode = auth_mode                                                                                                │
+│ ❱  98 │   │   self._client = httpx.AsyncClient(                                                                                          │
+│    99 │   │   │   base_url=self._base_url,                                                                                               │
+│   100 │   │   │   headers=_auth_headers(auth_mode),                                                                                      │
+│   101 │   │   │   timeout=timeout,                                                                                                       │
+│                                                                                                                                          │
+│ ╭───────────────────────────────────── locals ──────────────────────────────────────╮                                                    │
+│ │ auth_mode = 'bearer'                                                              │                                                    │
+│ │      self = IntrospectionClient(url='http://127.0.0.1:52601', auth_mode='bearer') │                                                    │
+│ │   timeout = 5.0                                                                   │                                                    │
+│ │       url = 'http://127.0.0.1:52601'                                              │                                                    │
+│ ╰───────────────────────────────────────────────────────────────────────────────────╯                                                    │
+│                                                                                                                                          │
+│ <env>/lib/python3.13/site-packages/httpx/_client.py:1376 in __init__                                                    │
+│                                                                                                                                          │
+│   1373 │   │   trust_env: bool = True,                                                                                                   │
+│   1374 │   │   default_encoding: str | typing.Callable[[bytes], str] = "utf-8",                                                          │
+│   1375 │   ) -> None:                                                                                                                    │
+│ ❱ 1376 │   │   super().__init__(                                                                                                         │
+│   1377 │   │   │   auth=auth,                                                                                                            │
+│   1378 │   │   │   params=params,                                                                                                        │
+│   1379 │   │   │   headers=headers,                                                                                                      │
+│                                                                                                                                          │
+│ ╭────────────────────────────────────────────── locals ──────────────────────────────────────────────╮                                   │
+│ │             auth = None                                                                            │                                   │
+│ │         base_url = 'http://127.0.0.1:52601'                                                        │                                   │
+│ │             cert = None                                                                            │                                   │
+│ │          cookies = None                                                                            │                                   │
+│ │ default_encoding = 'utf-8'                                                                         │                                   │
+│ │      event_hooks = None                                                                            │                                   │
+│ │ follow_redirects = False                                                                           │                                   │
+│ │          headers = {'Authorization': 'Bearer PROBETOKEN天'}                                        │                                   │
+│ │            http1 = True                                                                            │                                   │
+│ │            http2 = False                                                                           │                                   │
+│ │           limits = Limits(max_connections=100, max_keepalive_connections=20, keepalive_expiry=5.0) │                                   │
+│ │    max_redirects = 20                                                                              │                                   │
+│ │           mounts = None                                                                            │                                   │
+│ │           params = None                                                                            │                                   │
+│ │            proxy = None                                                                            │                                   │
+│ │             self = <httpx.AsyncClient object at 0x10ba24ad0>                                       │                                   │
+│ │          timeout = 5.0                                                                             │                                   │
+│ │        transport = None                                                                            │                                   │
+│ │        trust_env = True                                                                            │                                   │
+│ │           verify = True                                                                            │                                   │
+│ ╰────────────────────────────────────────────────────────────────────────────────────────────────────╯                                   │
+│                                                                                                                                          │
+│ <env>/lib/python3.13/site-packages/httpx/_client.py:210 in __init__                                                     │
+│                                                                                                                                          │
+│    207 │   │                                                                                                                             │
+│    208 │   │   self._auth = self._build_auth(auth)                                                                                       │
+│    209 │   │   self._params = QueryParams(params)                                                                                        │
+│ ❱  210 │   │   self.headers = Headers(headers)                                                                                           │
+│    211 │   │   self._cookies = Cookies(cookies)                                                                                          │
+│    212 │   │   self._timeout = Timeout(timeout)                                                                                          │
+│    213 │   │   self.follow_redirects = follow_redirects                                                                                  │
+│                                                                                                                                          │
+│ ╭─────────────────────────── locals ───────────────────────────╮                                                                         │
+│ │             auth = None                                      │                                                                         │
+│ │         base_url = 'http://127.0.0.1:52601'                  │                                                                         │
+│ │          cookies = None                                      │                                                                         │
+│ │ default_encoding = 'utf-8'                                   │                                                                         │
+│ │      event_hooks = {}                                        │                                                                         │
+│ │ follow_redirects = False                                     │                                                                         │
+│ │          headers = {'Authorization': 'Bearer PROBETOKEN天'}  │                                                                         │
+│ │    max_redirects = 20                                        │                                                                         │
+│ │           params = None                                      │                                                                         │
+│ │             self = <httpx.AsyncClient object at 0x10ba24ad0> │                                                                         │
+│ │          timeout = 5.0                                       │                                                                         │
+│ │        trust_env = True                                      │                                                                         │
+│ ╰──────────────────────────────────────────────────────────────╯                                                                         │
+│                                                                                                                                          │
+│ <env>/lib/python3.13/site-packages/httpx/_models.py:156 in __init__                                                     │
+│                                                                                                                                          │
+│    153 │   │   elif isinstance(headers, Mapping):                                                                                        │
+│    154 │   │   │   for k, v in headers.items():                                                                                          │
+│    155 │   │   │   │   bytes_key = _normalize_header_key(k, encoding)                                                                    │
+│ ❱  156 │   │   │   │   bytes_value = _normalize_header_value(v, encoding)                                                                │
+│    157 │   │   │   │   self._list.append((bytes_key, bytes_key.lower(), bytes_value))                                                    │
+│    158 │   │   elif headers is not None:                                                                                                 │
+│    159 │   │   │   for k, v in headers:                                                                                                  │
+│                                                                                                                                          │
+│ ╭───────────────────────────────── locals ─────────────────────────────────╮                                                             │
+│ │ bytes_key = b'Authorization'                                             │                                                             │
+│ │  encoding = None                                                         │                                                             │
+│ │   headers = {'Authorization': 'Bearer PROBETOKEN天'}                     │                                                             │
+│ │         k = 'Authorization'                                              │                                                             │
+│ │      self = <repr-error "'Headers' object has no attribute '_encoding'"> │                                                             │
+│ │         v = 'Bearer PROBETOKEN天'                                        │                                                             │
+│ ╰──────────────────────────────────────────────────────────────────────────╯                                                             │
+│                                                                                                                                          │
+│ <env>/lib/python3.13/site-packages/httpx/_models.py:82 in _normalize_header_value                                       │
+│                                                                                                                                          │
+│     79 │   │   return value                                                                     ╭───────────── locals ─────────────╮     │
+│     80 │   if not isinstance(value, str):                                                       │ encoding = None                  │     │
+│     81 │   │   raise TypeError(f"Header value must be str or bytes, not {type(value)}")         │    value = 'Bearer PROBETOKEN天' │     │
+│ ❱   82 │   return value.encode(encoding or "ascii")                                             ╰──────────────────────────────────╯     │
+│     83                                                                                                                                   │
+│     84                                                                                                                                   │
+│     85 def _parse_content_type_charset(content_type: str) -> str | None:                                                                 │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+UnicodeEncodeError: 'ascii' codec can't encode character '\u5929' in position 17: ordinal not in range(128)
+Pane is dead (status 0, Tue Dec 22 18:54:36 2026)

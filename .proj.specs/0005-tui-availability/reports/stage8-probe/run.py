@@ -1,17 +1,25 @@
 """Stage-8 harness of epic 0005: an installed `cantus tui` in tmux against a server that misbehaves.
 
-usage: run.py <python of the environment cantus is installed in> <workdir outside the checkout> [names]
+usage: run.py <python of the build's environment> <workdir outside the checkout> --wheel W --commit C [names]
 
-Scenarios that measure drawing run one at a time; the others mostly wait, and run together. A key
-press "takes effect" when the screen shows it: `3`, `4` or `5` hides the Dashboard's Queue pane and
-`1` brings it back; `q` ends the program. The time includes tmux and one screen capture (about
+Without names every scenario runs but `label`; `control` always runs. `--list` prints what would run.
+It takes about two and a half minutes. The verdicts are those of `verdict.py`; the exit status is 0 when
+every scenario passed.
+
+Scenarios in ALONE measure drawing and run one at a time; those in TOGETHER mostly wait, and run at the
+same time. A digit key "takes effect" when the screen shows it: `2` to `5` hide the Dashboard's Queue
+pane and `1` brings it back; `q` ends the program. The time includes tmux and one screen capture (about
 10 ms). Where a scenario is about the request of one key, the TUI is paused first, so that no poll can
-have sent it. Nothing is judged here: the output is the measurements, with "vacuous" when the server
-never got the request a scenario is about; the spec says what the rest must be. Every captured screen
-is kept in the workdir.
+have sent it. The workdir keeps every judged screen; of the digit keys, all times and the slowest screen
+(`<scenario>.presses.txt`). README.md says how to add a scenario.
 """
 
+from __future__ import annotations
+
+import argparse
 import concurrent.futures as cf
+import hashlib
+import itertools
 import json
 import os
 import pathlib
@@ -24,12 +32,19 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import zipfile
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from dataclasses import dataclass, replace
 
-PY, W = pathlib.Path(sys.argv[1]).absolute(), pathlib.Path(sys.argv[2]).resolve()
+import verdict
+from verdict import Measured, Press, Quit
+
 HERE = pathlib.Path(__file__).resolve().parent
-CANTUS = PY.parent / "cantus"
-LIMIT = 6.0
-TEXTS = r"timed out|too large|compressed|unreachable|\d+ hidden|\d+ more not shown|loading|cannot be sent"
+DEAD_AFTER = 6.0  # seconds after which a key counts as not handled
+READ_BY = 6.5  # seconds after a slow request began at which its text must be on the screen
+LATE_ANSWER = 4.5  # seconds to watch the Inspector; the late answer comes 3 s after its request
+ROLL_UP, HEALTH, TRACE = "/introspection", "/health", "/introspection/workflows/"
+CLEAN = {k: v for k, v in os.environ.items() if k != "PYTHONPATH" and not k.startswith("CANTUS_")}
 REGISTRY = '''
 from cantus import Registry, tool
 registry = Registry()
@@ -41,255 +56,496 @@ registry.register("tool", add)
 '''
 
 
-def sh(*args):
-    return subprocess.run([str(a) for a in args], capture_output=True, text=True, cwd=W).stdout
+@dataclass(frozen=True)
+class Scenario:
+    """`before` is pressed against a fast server; then the mode changes; then `key` is pressed.
+
+    ``before`` of None starts the TUI in the mode. ``about`` is the request that has to reach the server.
+    ``texts`` are (tab, text) pairs, at least one, that the answers of the fast server do not show.
+    ``read_by`` is the time after that request at which they must be on the screen; without it they are
+    read after the digit keys. ``again`` are the keys that send the request once more, so that it is in
+    flight when `q` is pressed. ``tab`` is the one looked at most. Without ``digits`` only `q` is measured.
+    """
+
+    mode: str
+    about: str
+    texts: tuple[tuple[str, str], ...]
+    before: tuple[str, ...] | None = ()
+    key: str | None = None
+    again: tuple[str, ...] = ()
+    tab: str = "3"
+    read_by: float | None = None
+    digits: bool = True
 
 
-def wait(done, seconds):
+PAUSED, IN_SESSIONS = ("p",), ("p", "Tab")
+TIMED_OUT = (("1", "/introspection timed out"),)
+UP = (("1", "up · cantus stub"),)
+
+TOGETHER = {
+    "startup": Scenario("drip-introspection", ROLL_UP, TIMED_OUT, None, read_by=READ_BY),
+    "startup-health": Scenario("drip-health", HEALTH, (("1", "— /health timed out"),), None, read_by=READ_BY),
+    "refresh": Scenario("drip-introspection", ROLL_UP, TIMED_OUT, PAUSED, "r", ("r",), read_by=READ_BY),
+    "highlight": Scenario(
+        "drip-r1", TRACE + "r1", (("5", "run r1 ·"), ("5", "timed out")), IN_SESSIONS, "Down",
+        ("1", "Tab", "Tab", "Up", "Down"), "5", READ_BY,
+    ),
+    "select": Scenario(
+        "drip-r0", TRACE + "r0", (("5", "run r0 ·"), ("5", "timed out")), IN_SESSIONS, "Enter",
+        ("1", "Tab", "Tab", "Enter"), "5", READ_BY,
+    ),
+    "gzip": Scenario("gzip", ROLL_UP, (("1", "/introspection sent a compressed response"),)),
+    "toolarge": Scenario("toolarge", ROLL_UP, (("1", "/introspection sent a response that is too large"),)),
+    "quit-poll": Scenario("drip-introspection", ROLL_UP, UP, digits=False),
+    "quit-startup": Scenario("drip-introspection", ROLL_UP, (("1", "(connecting…)"),), None, digits=False),
+    "quit-refresh": Scenario("drip-introspection", ROLL_UP, UP, PAUSED, "r", digits=False),
+    "quit-trace": Scenario("drip-r1", TRACE + "r1", UP, IN_SESSIONS, "Down", digits=False),
+}
+# Name of a scenario of its own kind -> the method of Bench that runs it. They run with TOGETHER.
+SPECIAL = {"late-answer": "late_answer", "bad-token": "bad_token", "real-server": "real_server"}
+# `label` can use a gigabyte on a build without a fix, so it runs only when it is named.
+ALONE = {
+    "control": Scenario("fast", ROLL_UP, (*UP, ("1", "runs 3 ·"))),
+    "chunks": Scenario("chunks", ROLL_UP, (*UP, ("1", "runs 4 ·"))),
+    "informational": Scenario("informational", ROLL_UP, TIMED_OUT, read_by=READ_BY),
+    "tiny": Scenario("tiny", ROLL_UP, (("1", "· 499000 hidden"),)),
+    "product": Scenario("product", ROLL_UP, (("4", "· 1000000 hidden"),), tab="4"),
+    "collide": Scenario("collide", ROLL_UP, (("4", "· 31000 hidden"),), tab="4"),
+    "label-small": Scenario("label-small", ROLL_UP, (("4", "LLLLLLLL"),), tab="4"),
+    "wide": Scenario("wide", ROLL_UP, (("1", "runs 1000 ·"),)),
+    "wide-inspector": Scenario("wide", TRACE + "r0", (("5", "[1] k :: t ::"),), tab="5"),
+    "wide-cell": Scenario("wide-cell", ROLL_UP, (("1", "runs 1000 ·"),)),
+    "label": Scenario("label", ROLL_UP, (("4", "LLLLLLLL"),), tab="4"),
+}
+
+
+def wait(done: Callable[[], object], seconds: float) -> bool:
     end = time.time() + seconds
     while time.time() < end:
         if done():
             return True
-        time.sleep(0.05)
+        time.sleep(0.02)
     return False
 
 
-def bound(port):
+def bound(port: int) -> bool:
     with socket.socket() as s:
         return s.connect_ex(("127.0.0.1", port)) == 0
 
 
+class Terminal:
+    """A command in a tmux server of its own, 140×40."""
+
+    def __init__(self, sock: str, folder: pathlib.Path):
+        self.folder, self.sock = folder, sock
+        self.settings = folder / f"{sock}.conf"
+        self.settings.write_text("set -g remain-on-exit on\n")
+
+    def tmux(self, *args: str) -> str:
+        line = ["tmux", "-L", self.sock, "-f", str(self.settings), *args]
+        return subprocess.run(line, capture_output=True, text=True, cwd=self.folder).stdout
+
+    def start(self, command: str, environment: Mapping[str, str]) -> None:
+        line = ["tmux", "-L", self.sock, "-f", str(self.settings), "new-session", "-d", "-s", "p"]
+        line += ["-x", "140", "-y", "40", command]
+        subprocess.run(line, env={**CLEAN, **environment}, cwd=self.folder, check=True)
+
+    def screen(self) -> str:
+        return self.tmux("capture-pane", "-p", "-t", "p")
+
+    def everything(self) -> str:
+        """The screen and its history, with wrapped lines joined."""
+        return self.tmux("capture-pane", "-p", "-J", "-S", "-", "-t", "p")
+
+    def dead(self) -> bool:
+        return self.tmux("display", "-p", "-t", "p", "#{pane_dead}").strip() == "1"
+
+    def status(self) -> str:
+        return self.tmux("display", "-p", "-t", "p", "#{pane_dead_status}").strip()
+
+    def close(self) -> None:
+        self.tmux("kill-server")
+
+
 class Run:
-    def __init__(self, name, mode="fast", args="", env=None, server=None):
-        self.name, self.sock, self.mode = name, f"e0005-{name}-{os.getpid()}", W / f"{name}.mode"
-        self.log = self.mode.with_suffix(".log")
+    """One TUI in a terminal, and the server it talks to. A context manager: it stops both."""
+
+    def __init__(self, bench: Bench, name: str, mode="fast", auth="none", env=None, server=None):
+        self.name, self.folder, self.auth, self.env = name, bench.folder, auth, dict(env or {})
+        self.mode_file = self.folder / f"{name}.mode"
+        self.log, self.shots, self.pressed = self.mode_file.with_suffix(".log"), 0, []
         self.log.write_text("")
-        self.set(mode)
+        self.set_mode(mode)
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0))
             self.port = s.getsockname()[1]
-        assert not bound(self.port)
-        environment = {**os.environ, **(env or {})}
-        command = server or [sys.executable, HERE / "server.py", "{port}", self.mode]
-        command = [str(a).replace("{port}", str(self.port)) for a in command]
-        out = (W / f"{name}.server.txt").open("w")
-        self.server = subprocess.Popen(command, cwd=W, env=environment, stdout=out, stderr=out)
-        assert wait(lambda: bound(self.port), 20) and self.server.poll() is None, "server not bound"
-        self.environment, self.shots = environment, 0
-        self.command = f"{CANTUS} tui --url http://127.0.0.1:{self.port} {args}"
+        self.url = f"http://127.0.0.1:{self.port}"
+        command = server or [sys.executable, HERE / "server.py", "{port}", self.mode_file]
+        self.serve = [str(a).replace("{port}", str(self.port)) for a in command]
+        self.tui = f"{bench.cantus} tui --url {self.url}" + (f" --auth-mode {auth}" if auth != "none" else "")
+        self.short = str(bench.cantus.parent) + "/"
+        self.terminal = Terminal(f"e0005-{name}-{os.getpid()}", self.folder)
+        self.screen, self.dead = self.terminal.screen, self.terminal.dead
 
-    def start(self):
-        line = ["tmux", "-L", self.sock, "-f", "/dev/null", "new-session", "-d", "-s", "p", "-x", "140", "-y", "40", self.command]
-        subprocess.run(line, env=self.environment, cwd=W, check=True)
-        self.t("set", "-g", "remain-on-exit", "on")
-        time.sleep(3)
+    def __enter__(self) -> Run:
+        if bound(self.port):
+            raise RuntimeError(f"{self.name}: port {self.port} is taken")
+        self.out = (self.folder / f"{self.name}.server.txt").open("w")
+        self.server = subprocess.Popen(
+            self.serve, cwd=self.folder, env={**CLEAN, **self.env}, stdout=self.out, stderr=self.out
+        )
+        if not wait(lambda: bound(self.port), 20) or self.server.poll() is not None:
+            self.__exit__()
+            raise RuntimeError(f"{self.name}: the server did not start, see {self.out.name}")
+        return self
 
-    def set(self, mode):
-        self.current = mode
-        self.mode.write_text(mode)
+    def __exit__(self, *exc: object) -> None:
+        self.terminal.close()
+        self.server.terminate()
+        self.server.wait()
+        self.out.close()
 
-    def t(self, *args):
-        return sh("tmux", "-L", self.sock, "-f", "/dev/null", *args)
+    def start(self) -> None:
+        self.terminal.start(self.tui, self.env)
+        wait(lambda: "─ Queue" in self.screen() or self.dead(), 3)
 
-    def screen(self):
-        return self.t("capture-pane", "-p", "-t", "p")
+    def set_mode(self, mode: str) -> None:
+        self.mode = mode
+        self.mode_file.write_text(mode)
 
-    def keep(self, text=None):
+    def keep(self, text: str) -> str:
         self.shots += 1
-        (W / f"{self.name}.{self.shots}.txt").write_text(text or self.screen())
+        (self.folder / f"{self.name}.{self.shots}.txt").write_text(text)
+        return text
 
-    def press(self, *keys):
+    def send(self, key: str) -> None:
+        self.pressed.append(key)
+        self.terminal.tmux("send-keys", "-t", "p", key)
+
+    def press(self, *keys: str) -> None:
         for key in keys:
-            self.t("send-keys", "-t", "p", key)
+            self.send(key)
             time.sleep(0.3)
 
-    def asked(self, path):
-        """Whether the server got this request in the current mode."""
-        rows = [line.split() for line in self.log.read_text().splitlines()]
-        return any(m == self.current and p == path for _, m, p in rows)
+    def look(self, tab: str, texts: Sequence[str], until: float) -> str:
+        """The screen of a tab when it shows the texts, or else at the given time."""
+        if tab != "1" or "─ Queue" not in self.screen():
+            self.send(tab)
+        screen = self.screen()
+        while any(text not in screen for text in texts) and time.time() < until:
+            time.sleep(0.02)
+            screen = self.screen()
+        return self.keep(screen)
 
-    def key(self, key, done):
+    def starts(self, path: str) -> list[list[str]]:
+        """The log's start lines, split, of the requests for a path in the current mode."""
+        rows = [line.split() for line in self.log.read_text().splitlines()]
+        return [r for r in rows if r[0] == "start" and r[3:] == [self.mode, path]]
+
+    def in_flight(self, path: str) -> bool:
+        ended = {r.split()[2] for r in self.log.read_text().splitlines() if r.startswith("end ")}
+        return any(row[2] not in ended for row in self.starts(path))
+
+    def effect(self, key: str, done: Callable[[], object]) -> float | None:
         start = time.time()
-        self.t("send-keys", "-t", "p", key)
-        while time.time() - start < LIMIT:
+        self.send(key)
+        while time.time() - start < DEAD_AFTER:
             if done():
                 return time.time() - start
             time.sleep(0.01)
         return None
 
-    def digits(self, tab, seconds):
-        """Alternate one tab's key and 1 for some seconds and 20 presses; the slowest of them."""
-        times, end = [], time.time() + seconds
-        while time.time() < end or len(times) < 20:
-            times.append(self.key(tab, lambda: "─ Queue" not in self.screen()))
-            times.append(self.key("1", lambda: "─ Queue" in self.screen()))
-            if None in times:
-                return f"{len(times)} presses, one NOT handled in {LIMIT:g}s"
-            time.sleep(0.13)
-        return f"{len(times)} presses, slowest {max(times):.2f}s"
+    def digits(self, tab: str) -> Iterator[Press]:
+        """The digit keys without end: `tab` twice, then one of the others, each followed by `1`."""
+        others = itertools.cycle(k for k in "2345" if k != tab)
+        slowest, file = -1.0, self.folder / f"{self.name}.presses.txt"
+        times: list[str] = []
+        while True:
+            for key in (tab, "1", tab, "1", next(others), "1"):
+                last = ""
 
-    def texts(self, tab):
-        """The words of traceability 2.2 and 2.3 on the Dashboard and on the scenario's tab."""
-        found = []
-        for key in ("1", tab):
-            self.press(key)
-            self.keep()
-            found += [f"tab {key}: {x}" for x in re.findall(TEXTS, self.screen())]
-        return sorted(set(found))
+                def shown() -> bool:
+                    nonlocal last
+                    last = self.screen()
+                    return "Permissions" in last and ("─ Queue" in last) == (key == "1")
 
-    def dead(self):
-        return self.t("display", "-p", "-t", "p", "#{pane_dead}").strip() == "1"
+                press = Press(key, self.effect(key, shown))
+                seconds = DEAD_AFTER if press.seconds is None else press.seconds
+                times.append(f"{key} {'not handled' if press.seconds is None else f'{seconds:.2f} s'}")
+                if seconds > slowest:
+                    slowest, screen = seconds, f"the screen after the slowest, {times[-1]}:\n{last}"
+                file.write_text(f"{', '.join(times)}\n{screen}")
+                time.sleep(0.13)
+                yield press
 
-    def ended(self):
-        text = self.t("capture-pane", "-p", "-S", "-", "-t", "p")
-        self.keep(text)
-        status = self.t("display", "-p", "-t", "p", "#{pane_dead_status}").strip()
-        return f"exit status {status}, traceback {'Traceback' in text}", text
+    def ending(self, seconds: float | None, **known: bool | None) -> Quit:
+        """How the program ended; what the terminal holds is kept."""
+        text = self.keep(self.terminal.everything())
+        return Quit(seconds, self.terminal.status(), "Traceback" in text, **known)
 
-    def quit(self):
-        took = self.key("q", self.dead)
-        return f"q NOT handled in {LIMIT:g}s" if took is None else f"q {took:.2f}s, {self.ended()[0]}"
+    def quit(self, in_flight: bool | None = None) -> Quit:
+        early = self.dead()
+        return self.ending(self.effect("q", self.dead), in_flight=in_flight, early=early)
 
-    def close(self):
-        self.t("kill-server")
-        self.server.terminate()
-        self.server.wait()
+    def tell(self, end: Quit, *notes: str) -> None:
+        """Print what a scenario did, for the record."""
+        after = "after q" if "q" in self.pressed else "after its start"
+        left = "did not end" if end.seconds is None else f"ended {end.seconds:.2f} s {after}"
+        flight = {None: "", True: ", with the request in flight", False: ", nothing in flight"}[end.in_flight]
+        presses = f", {self.name}.presses.txt" if (self.folder / f"{self.name}.presses.txt").exists() else ""
+        serve = " ".join(self.serve)
+        for path in (self.short, f"{HERE}/", f"{self.folder}/"):
+            serve = serve.replace(path, "")
+        lines = [
+            *notes,
+            f"{left}{flight}; exit status {end.status or '-'}, traceback {end.traceback}",
+            f"tui: {self.tui.replace(self.short, '')}; auth {self.auth}",
+            f"server: {serve}",
+            f"keys: {' '.join(self.pressed) or '-'}",
+            f"screens: {self.name}.1.txt to {self.name}.{self.shots}.txt{presses}",
+        ]
+        print("\n".join(f"{self.name if i == 0 else '':15} {x}" for i, x in enumerate(lines)), flush=True)
 
 
-def report(name, *lines):
-    print("\n".join(f"{name if i == 0 else '':18} {line}" for i, line in enumerate(lines)), flush=True)
+class Bench:
+    """Runs scenarios on one installed build."""
+
+    def __init__(self, python: pathlib.Path, folder: pathlib.Path):
+        self.folder, self.cantus = folder, python.parent / "cantus"
+
+    def measure(self, name: str) -> Measured:
+        if name in SPECIAL:
+            return getattr(self, SPECIAL[name])(name)
+        return self.scenario(name, {**TOGETHER, **ALONE}[name])
+
+    def scenario(self, name: str, s: Scenario) -> Measured:
+        with Run(self, name, s.mode if s.before is None else "fast") as run:
+            run.start()
+            if s.before is not None:
+                run.press(*s.before)
+                run.set_mode(s.mode)
+                if s.key:
+                    run.send(s.key)
+            landed = wait(lambda: run.starts(s.about), 4)
+            row = run.starts(s.about)[0] if landed else []
+            began = float(row[1]) if landed else time.time()
+
+            presses: list[Press] = []
+            keys = run.digits(s.tab)
+
+            def go(until: float, least: int = 0) -> bool:
+                """Press digit keys; False when one was not handled."""
+                while s.digits and (time.time() < until or len(presses) < least):
+                    presses.append(next(keys))
+                    if presses[-1].seconds is None:
+                        return False
+                return True
+
+            def read(until: float) -> dict[str, str]:
+                tabs = dict.fromkeys(tab for tab, _ in s.texts)
+                return {tab: run.look(tab, [x for t, x in s.texts if t == tab], until) for tab in tabs}
+
+            screens: dict[str, str] = {}
+            read_at = None
+            if s.read_by is None:
+                if go(time.time() + 5, verdict.FEWEST):
+                    screens = read(time.time() + verdict.SLOWEST)
+            elif go(began + s.read_by - 1.2):  # a key may take a second, and the tab one more key
+                screens, read_at = read(began + s.read_by), time.time() - began
+                go(0, verdict.FEWEST)
+            alive = not presses or presses[-1].seconds is not None
+            if alive:
+                run.press(*s.again)
+            claimed = bool(s.again) or not s.digits
+            end = run.quit(wait(lambda: run.in_flight(s.about), 1) if claimed else None)
+            sent = f"request: {' '.join(row)}" if landed else f"request: no GET {s.about}"
+            when = f"; texts read {read_at:.1f} s after it" if read_at is not None else ""
+            run.tell(end, *([pace(presses)] if presses else []), sent + when)
+            return Measured(
+                name,
+                texts=s.texts,
+                screens=screens,
+                unmet=[] if landed else [f"the server never got GET {s.about}"],
+                presses=presses if s.digits else None,
+                quit=end,
+                read_by=None if read_at is None else s.read_by,
+                read_at=read_at,
+            )
+
+    def late_answer(self, name: str) -> Measured:
+        """Run r1 is selected while the trace of r0 is on its way."""
+        with Run(self, name) as run:
+            run.start()
+            run.press("Tab")
+            run.set_mode("late-r0")
+            logged = wait(lambda: run.in_flight(TRACE + "r0"), 4)
+            pressed, screens = time.time(), []
+            run.send("Down")
+            run.send("5")
+            while time.time() - pressed < LATE_ANSWER:
+                screen = run.screen()
+                if not screens or screens[-1] != screen:
+                    screens.append(run.keep(screen))
+            end = run.quit()
+            shown = [r for r, _ in itertools.groupby(filter(None, map(verdict.run_shown, screens)))]
+            row = " ".join(run.starts(TRACE + "r0")[0]) if logged else "none"
+            run.tell(end, f"late request: {row}; Down pressed at {pressed:.3f}", f"Inspector showed {shown}")
+            return verdict.late_answer(name, screens, end, late_request_logged=logged)
+
+    def bad_token(self, name: str) -> Measured:
+        """A token that cannot be an HTTP header."""
+        variable = "CANTUS_SERVE_BEARER_TOKEN"
+        with Run(self, name, auth="bearer", env={variable: "PROBETOKEN天"}) as run:
+            began = time.time()
+            run.start()
+            ended = wait(run.dead, 5)
+            end = run.ending(time.time() - began if ended else None)
+            output = run.terminal.everything()
+            run.tell(end, f"token printed {'PROBETOKEN' in output}")
+            message = f"cantus tui: error: {variable} holds a character that cannot be sent in an HTTP header"
+            took = replace(end, seconds=0.0) if ended else end  # it is not about q
+            return verdict.bad_token(name, output, took, secret="PROBETOKEN", message=message)
+
+    def real_server(self, name: str) -> Measured:
+        """A real `cantus serve`: one Tool, one run that worked and one that failed."""
+        token = secrets.token_hex(16)
+        (self.folder / "probe_registry.py").write_text(REGISTRY)
+        env = {"PYTHONPATH": str(self.folder), "CANTUS_SERVE_BEARER_TOKEN": token}
+        server = [self.cantus, "serve", "--registry-import", "probe_registry:registry"]
+        server += ["--port", "{port}", "--auth-mode", "bearer"]
+        texts = (("1", "runs 2 ·"), ("2", "Add two numbers"), ("3", "auth_mode: bearer"), ("4", "add ["))
+        own = [("· completed", "arg_keys=['a', 'b']"), ("· error", "arg_keys=['wrong']")]
+        with Run(self, name, auth="bearer", env=env, server=server) as run:
+            calls = [call(run.url, token, {"a": 1, "b": 2}), call(run.url, token, {"wrong": 1})]
+            run.start()
+            wait(lambda: "runs 2 ·" in run.screen(), 5)
+            screens = {tab: run.look(tab, [text], time.time() + verdict.SLOWEST) for tab, text in texts}
+            traces = []
+            for keys in (("1", "Tab", "5"), ("1", "Tab", "Tab", "Down", "5")):
+                run.press(*keys)
+                time.sleep(0.5)
+                traces.append(run.keep(run.screen()))
+            end = run.quit()
+            run.tell(end, f"Tool calls answered {calls}")
+            found = verdict.real_server(calls, traces, own)
+            return replace(found, texts=texts, screens=screens, quit=end)
 
 
-def scenario(name, mode, about, before=(), key=None, measure=5.0, tab="3"):
-    """`before` is pressed against a fast server; then the mode changes; then `key` is pressed."""
-    run = Run(name, mode if before is None else "fast")
+def pace(presses: Sequence[Press]) -> str:
+    if presses[-1].seconds is None:
+        return f"{len(presses)} digit presses, the last not handled"
+    return f"{len(presses)} digit presses, slowest {max(p.seconds or 0.0 for p in presses):.2f} s"
+
+
+def call(url: str, token: str, arguments: dict[str, int]) -> int | None:
+    """The status of one Tool call; None when the server did not answer."""
+    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+    request = urllib.request.Request(f"{url}/tools/add", json.dumps(arguments).encode(), headers)
     try:
-        run.start()
-        if before is not None:
-            run.press(*before)
-            run.set(mode)
-            if key:
-                run.press(key)
-        landed, since = wait(lambda: run.asked(about), 4), time.time()
-        digits = run.digits(tab, measure) if measure else "not measured"
-        if mode.startswith("drip") and measure:
-            time.sleep(max(0, since + 6.5 - time.time()))
-        texts = run.texts(tab) if measure and "NOT" not in digits else "not read"
-        if key and measure and mode.startswith("drip"):  # quit with a fresh slow request in flight
-            run.press("1")
-        report(name, f"digits: {digits}; {run.quit()}", f"texts: {texts}" + ("" if landed else f"; VACUOUS: no {about}"))
-    finally:
-        run.close()
+        return urllib.request.urlopen(request, timeout=10).status
+    except urllib.error.HTTPError as error:
+        return error.code
+    except OSError:
+        return None
 
 
-def late_answer():
-    """Run r1 is selected while the trace of r0 is on its way; which runs does the Inspector show?"""
-    run = Run("late-answer")
-    try:
-        run.start()
-        run.press("Tab")
-        run.set("late-r0")
-        landed = wait(lambda: run.asked("/introspection/workflows/r0"), 4)
-        pressed = time.time()
-        run.t("send-keys", "-t", "p", "Down")
-        run.t("send-keys", "-t", "p", "5")
-        seen = []
-        while time.time() - pressed < 4.5:  # the late answer comes 3 s after its request
-            lines = [x.strip(" │") for x in run.screen().splitlines() if "run r" in x or "trace-of" in x or "loading" in x]
-            if lines and (not seen or seen[-1] != lines):
-                seen.append(lines)
-        run.keep()
-        report("late-answer", f"r1 selected; the Inspector showed {seen}" + ("" if landed else "; VACUOUS: r0 not asked"))
-    finally:
-        run.close()
+def git(*args: str) -> str:
+    done = subprocess.run(["git", "-C", HERE, *args], capture_output=True, text=True)
+    if done.returncode:
+        raise SystemExit(f"run.py: git {args[0]}: {done.stderr.strip()}")
+    return done.stdout.strip()
 
 
-def bad_token():
-    """A token that cannot be an HTTP header: how does the program end, and is the token printed?"""
-    run = Run("bad-token", args="--auth-mode bearer", env={"CANTUS_SERVE_BEARER_TOKEN": "PROBETOKEN天"})
-    try:
-        run.start()
-        ended = wait(run.dead, 5)
-        state, text = run.ended()
-        report("bad-token", f"ended {ended}, {state}, token printed {'PROBETOKEN' in text}", f"texts: {re.findall(TEXTS, text)}")
-    finally:
-        run.close()
+def identify(
+    python: pathlib.Path, wheel: pathlib.Path, commit: str, workdir: pathlib.Path
+) -> dict[str, str]:
+    """What is installed in the environment; refuses anything but this wheel, built from this commit."""
+    commit = git("rev-parse", "--verify", f"{commit}^{{commit}}")
+    code = (
+        "import json,sys,textual,httpx,cantus;"
+        "print(json.dumps([sys.version.split()[0],sys.prefix,textual.__version__,httpx.__version__,cantus.__file__]))"
+    )
+    out = subprocess.run([python, "-c", code], capture_output=True, text=True, cwd=workdir, env=CLEAN)
+    if out.returncode:
+        raise SystemExit(f"run.py: no usable build in {python}: {out.stderr.strip()}")
+    version, prefix, textual, httpx, file = json.loads(out.stdout)
+    package = pathlib.Path(file).resolve().parent
+    if not package.is_relative_to(pathlib.Path(prefix).resolve()):
+        raise SystemExit(f"run.py: {file} is not installed in {prefix}; an editable install is no build")
+    with zipfile.ZipFile(wheel) as archive:
+        for name in archive.namelist():
+            if name.startswith("cantus/") and name.endswith(".py"):
+                installed = package.parent / name
+                if not installed.exists() or installed.read_bytes() != archive.read(name):
+                    raise SystemExit(f"run.py: {name} differs from the one in {wheel.name}")
+    for line in git("ls-tree", "-r", "--full-tree", commit, "cantus").splitlines():
+        blob, name = line.split()[2], line.partition("\t")[2]
+        if name.endswith(".py"):
+            installed = package.parent / name
+            data = installed.read_bytes() if installed.exists() else b""
+            if hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest() != blob:
+                raise SystemExit(f"run.py: the installed {name} is not the one of {commit[:7]}")
+    return {
+        "commit": commit,
+        "cantus.__file__": file,
+        "wheel": f"{wheel.name} sha256 {hashlib.sha256(wheel.read_bytes()).hexdigest()}",
+        "versions": f"Python {version}, textual {textual}, httpx {httpx}",
+    }
 
 
-def real_server():
-    """A real `cantus serve`: one Tool, one run that worked and one that failed, so their traces differ."""
-    token = secrets.token_hex(16)
-    (W / "probe_registry.py").write_text(REGISTRY)
-    env = {"PYTHONPATH": str(W), "CANTUS_SERVE_BEARER_TOKEN": token}
-    server = [CANTUS, "serve", "--registry-import", "probe_registry:registry", "--port", "{port}", "--auth-mode", "bearer"]
-    run = Run("real-server", args="--auth-mode bearer", env=env, server=server)
-    try:
-        for arguments in ({"a": 1, "b": 2}, {"wrong": 1}):
-            headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
-            request = urllib.request.Request(f"http://127.0.0.1:{run.port}/tools/add", json.dumps(arguments).encode(), headers)
-            try:
-                urllib.request.urlopen(request).read()
-            except urllib.error.HTTPError:
-                pass
-        run.start()
-        shown = {}
-        for key, expected in (("1", "runs 2"), ("2", "Add two numbers"), ("3", "auth_mode: bearer"), ("4", "add \\[")):
-            run.press(key)
-            shown[key] = bool(re.search(expected, run.screen()))
-            run.keep()
-        run.press("1", "Tab")
-        traces = []
-        for keys in (("5",), ("1", "Tab", "Tab", "Down", "5")):
-            run.press(*keys)
-            time.sleep(0.5)
-            run.keep()
-            traces.append([x.strip(" │") for x in run.screen().splitlines() if re.match(r"[ │]*(run |\[\d)", x)])
-        report("real-server", f"tabs as expected {shown}; {run.quit()}", f"traces: {traces}")
-    finally:
-        run.close()
+def machine() -> str:
+    def out(*line: str) -> str:
+        return subprocess.run(line, capture_output=True, text=True).stdout.strip()
+
+    chip = out("sysctl", "-n", "machdep.cpu.brand_string") if sys.platform == "darwin" else ""
+    return f"{platform.platform()} {platform.machine()} {chip}, {out('tmux', '-V')}, 140x40"
+
+
+def strays() -> list[str]:
+    """Process ids left by earlier runs: a terminal, the stub server, or the real server."""
+    ps = subprocess.run(["ps", "-axo", "pid,command"], capture_output=True, text=True).stdout
+    ours = r" *\d+ (tmux -L e0005-|\S*python.*(stage8-probe/server\.py \d+ |probe_registry:registry))"
+    return [x.split()[0] for x in ps.splitlines() if re.match(ours, x, re.I)]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Stage-8 harness of epic 0005")
+    parser.add_argument("python", type=pathlib.Path)
+    parser.add_argument("workdir", type=pathlib.Path)
+    parser.add_argument("names", nargs="*")
+    parser.add_argument("--wheel", type=pathlib.Path, required=True)
+    parser.add_argument("--commit", required=True, help="the commit the wheel was built from")
+    parser.add_argument("--list", action="store_true", help="print what would run")
+    args = parser.parse_args()
+
+    known = [*TOGETHER, *SPECIAL, *ALONE]
+    unknown = [n for n in args.names if n not in known]
+    if unknown:
+        parser.error(f"unknown scenario: {', '.join(unknown)}; there are: {', '.join(known)}")
+    wanted = {"control", *args.names} if args.names else set(known) - {"label"}
+    if args.list:
+        print("\n".join(n for n in known if n in wanted))
+        return 0
+
+    workdir = args.workdir.resolve()
+    if HERE.parents[3] in (workdir, *workdir.parents):
+        parser.error("the workdir has to be outside the checkout")
+    workdir.mkdir(parents=True, exist_ok=True)
+    python = args.python.absolute()
+    build = {**identify(python, args.wheel, args.commit, workdir), "machine": machine()}
+    print("\n".join(f"{key}: {value}" for key, value in build.items()))
+    print(f"stray processes of earlier runs: {strays()}\n", flush=True)
+
+    bench = Bench(python, workdir)
+    with cf.ThreadPoolExecutor(8) as pool:
+        measured = list(pool.map(bench.measure, [n for n in (*TOGETHER, *SPECIAL) if n in wanted]))
+    measured += [bench.measure(n) for n in ALONE if n in wanted]
+
+    verdicts = verdict.judge_run(measured)
+    print("\nVerdicts")
+    print("\n".join(f"{name:15} {verdicts[name]}" for name in known if name in verdicts))
+    return 0 if set(verdicts.values()) == {verdict.PASS} else 1
 
 
 if __name__ == "__main__":
-    W.mkdir(parents=True, exist_ok=True)
-    only = sys.argv[3:]
-    print(platform.platform(), platform.machine(), sh("sysctl", "-n", "machdep.cpu.brand_string").strip(), sh("tmux", "-V").strip())
-    print(sh(PY, "-c", "import sys,textual,httpx,cantus;print(sys.version.split()[0],'textual',textual.__version__,'httpx',httpx.__version__,cantus.__file__)").strip())
-    strays = [x.split()[0] for x in sh("ps", "-axo", "pid,command").splitlines() if re.match(r" *\d+ (tmux -L e0005-|\S*python\S* \S*stage8-probe/server.py)", x, re.I)]
-    print("stray processes of earlier runs:", strays)
-    roll, trace = "/introspection", "/introspection/workflows/r"
-    together = {
-        "startup": lambda n: scenario(n, "drip-introspection", roll, before=None),
-        "startup-health": lambda n: scenario(n, "drip-health", "/health", before=None),
-        "refresh": lambda n: scenario(n, "drip-introspection", roll, ["p"], "r"),
-        "highlight": lambda n: scenario(n, "drip-r1", trace + "1", ["p", "Tab"], "Down", tab="5"),
-        "select": lambda n: scenario(n, "drip-r0", trace + "0", ["p", "Tab"], "Enter", tab="5"),
-        "gzip": lambda n: scenario(n, "gzip", roll),
-        "toolarge": lambda n: scenario(n, "toolarge", roll),
-        "quit-poll": lambda n: scenario(n, "drip-introspection", roll, measure=0),
-        "quit-startup": lambda n: scenario(n, "drip-introspection", roll, before=None, measure=0),
-        "quit-refresh": lambda n: scenario(n, "drip-introspection", roll, ["p"], "r", measure=0),
-        "quit-trace": lambda n: scenario(n, "drip-r1", trace + "1", ["p", "Tab"], "Down", measure=0),
-        "late-answer": lambda n: late_answer(),
-        "bad-token": lambda n: bad_token(),
-        "real-server": lambda n: real_server(),
-    }
-    alone = {
-        "control": lambda n: scenario(n, "fast", roll),
-        "chunks": lambda n: scenario(n, "chunks", roll),
-        "informational": lambda n: scenario(n, "informational", roll),
-        "tiny": lambda n: scenario(n, "tiny", roll),
-        "product": lambda n: scenario(n, "product", roll, tab="4"),
-        "label-small": lambda n: scenario(n, "label-small", roll, tab="4"),
-        "collide": lambda n: scenario(n, "collide", roll, tab="4"),
-        "wide": lambda n: scenario(n, "wide", roll),
-        "wide-inspector": lambda n: scenario(n, "wide", trace + "0", tab="5"),
-        "wide-cell": lambda n: scenario(n, "wide-cell", roll),
-        "label": lambda n: scenario(n, "label", roll, tab="4"),
-    }
-    with cf.ThreadPoolExecutor(8) as pool:
-        for job in [pool.submit(f, n) for n, f in together.items() if not only or n in only]:
-            job.result()
-    for n, f in alone.items():
-        # `label` can use a gigabyte on a build without the fix, so it runs only when named.
-        if n in only or (not only and n != "label"):
-            f(n)
+    sys.exit(main())

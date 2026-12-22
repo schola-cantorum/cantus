@@ -2,7 +2,7 @@
 id: T-0051
 title: The stage-8 harness for the TUI proves what it measures
 epic: 0000-maintenance
-status: todo
+status: done
 blocked_by: []
 lightweight_reason: Changes only the epic's measuring scripts and their record under .proj.specs/; no change to cantus/ runtime behaviour, public API, workflows, dependencies or guard scripts.
 ---
@@ -50,3 +50,34 @@ they name.
 測試腳本，不改 cantus 本身。測試計畫表仍會先給你核准。
 
 ## Comments
+
+- 2026-12-22, stage 5 coverage report, on the final files after the stage-6 fixes. Test plan and its notes:
+  `.proj.specs/0000-maintenance/reports/T-0051/test-plan.md`. Line coverage of `cantus/` does not apply, because no
+  line of it changes.
+
+  | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
+  |---|---|---|---|---|
+  | verdict, rows 1 to 7 | 51 tests in `test_harness.py`, red before their code | 14 mutations of `verdict.py`, each failing 1 to 4 tests; unmutated all pass | V2-1, V2-2, V2-6 to V2-9, V2-12 | - |
+  | scenario table | 22 tests: every scenario names a text that a fast server does not already show | red: six scenarios without one, or with one that was there before | V2-1 | - |
+  | captured screen | 1 test through a real tmux terminal | finds a title notice and tells `/health` from `/introspection` | V2-10 | the texts of later tickets do not exist yet |
+  | server, rows 8 and 9 | 3 tests against `server.py` as a process | red: no start and end in the log, and 1,048,576 bytes for `chunks` | V2-4, V2-6, ticket-rules 3 | the other modes are seen through the baseline run only |
+  | command, row 10 | the full run on the build of `e4d6957`, `run-T-0051.txt` | 24 of 24 verdicts as in the approved table. Mutation: a text for `control` that is never drawn voids the run, exit 1 | all | `run.py` has no unit tests: reading at 6.5 s, the digit keys and the request at `q` are seen in runs only. The keys that send a request again before `q` cannot be reached on the baseline; they were tried by hand against a fast server. `label` at full size |
+  | command, row 11 | four refusals, run by hand and not committed | refused: an editable install, a wheel with one changed file, a commit whose `cantus/*.py` are not the installed ones, a commit that does not exist | V2-11, K2-13 | files other than `*.py` are not compared |
+  | command, row 12 | `--list` | `label` lists `control` and `label`; with the rule removed only `label`; an unknown name is an error | V2-9 | - |
+  | record, row 13 | SHA-256 of `run.txt` against `review/round-2.md` | equal; a copy with one more space is not | ticket | - |
+  | README, row 14 | stage 6 | rewritten after both reviewers found it wrong | ticket | - |
+
+- **How the spec's words read now.** The spec says that the harness prints `VACUOUS`; it prints
+  `NOT VERIFIED: the server never got GET …`. Traceability 3.9 says that the README holds the baseline run and the
+  controls: it holds their table, and the run is `run-T-0051.txt`.
+- **Which scenarios pass on the baseline.** "Stage 8" above names `control` and `real-server` only; the approved table is
+  the complete list, with five more.
+- **Finding for T-0056.** `wide-cell` is at the edge on the baseline: each poll freezes the screen for about 0.8 s, and
+  `q` took 0.33 s in the committed run but 1.01 s and 1.26 s in two runs before it. Also in the harness README, which
+  T-0056 reads.
+- The runs before the last one are not committed. The first showed two wrong expectations of the harness itself,
+  corrected since: `wide-inspector` named a text that wraps, and a tab was read 0.3 s after its key.
+- Stage 6: `reports/T-0051/stage6.md`. Stage 7 does not run: the change touches no workflow, dependency or guard
+  script. Stage 8 is the baseline run above.
+- `real-server`: the Tool call with a wrong argument answers 500 (OQ-019 in `.proj.specs/OPEN-QUESTIONS.md`); the scenario
+  only needs two runs with different steps.
