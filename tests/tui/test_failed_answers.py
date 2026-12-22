@@ -1,0 +1,108 @@
+"""The Health pane says which endpoint failed and how (T-0041; AC-10, TR-64, D37)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+
+pytest.importorskip("textual")
+
+from cantus.tui.client import FetchResult  # noqa: E402
+from cantus.tui.widgets import HealthPane, InspectorPane  # noqa: E402
+from tests.tui.test_malformed_data import GOOD, HEALTH, SNAPSHOT, WORKFLOW, _drawn  # noqa: E402
+from tests.tui.test_server_values import _app  # noqa: E402
+
+# No test in this module may reach a legacy name: a cantus deprecation warning is an error here.
+pytestmark = pytest.mark.filterwarnings("error::cantus.CantusDeprecationWarning")
+
+
+class SwitchableClient:
+    """Serves good data until a test replaces one of its answers."""
+
+    def __init__(self) -> None:
+        self.answers = {
+            "snapshot": FetchResult(ok=True, data=SNAPSHOT, status=200),
+            "health": FetchResult(ok=True, data=HEALTH, status=200),
+            "workflow": FetchResult(ok=True, data=WORKFLOW, status=200),
+        }
+
+    async def snapshot(self) -> FetchResult:
+        return self.answers["snapshot"]
+
+    async def health(self) -> FetchResult:
+        return self.answers["health"]
+
+    async def workflow(self, run_id: str) -> FetchResult:
+        return self.answers["workflow"]
+
+    async def aclose(self) -> None:
+        return None
+
+
+OK = None
+DOWN = FetchResult(ok=False, error="ConnectError: refused")
+REFUSED = FetchResult(ok=False, error="HTTP 403: Origin not allowed", status=403)
+NOT_JSON = FetchResult(ok=False, error="invalid JSON", status=200)
+NOT_OBJECT = FetchResult(ok=True, data=[1], status=200)
+MARKUP = FetchResult(ok=False, error="HTTP 400: ][@click=app.quit]x[/]", status=400)
+
+UP = "up · cantus 0.8.0"
+RUNS = "\nruns 1 · running 1 · completed 0 · error 0\nmax queue depth 3 · auth none"
+
+HEALTH_LINES: dict[str, tuple[FetchResult | None, FetchResult | None, str]] = {
+    "both-ok": (OK, OK, UP + RUNS),
+    "both-down": (DOWN, DOWN, "— down (server unreachable)"),
+    "health-ok-snapshot-refused": (OK, REFUSED, UP + "\n/introspection answered HTTP 403: Origin not allowed"),
+    "health-ok-snapshot-down": (OK, DOWN, UP + "\n/introspection unreachable"),
+    "health-ok-snapshot-not-json": (OK, NOT_JSON, UP + "\n/introspection sent an invalid response"),
+    "health-ok-snapshot-not-object": (OK, NOT_OBJECT, UP + "\n/introspection sent an invalid response"),
+    "health-refused-snapshot-ok": (REFUSED, OK, "— /health answered HTTP 403: Origin not allowed" + RUNS),
+    "both-refused": (REFUSED, REFUSED, "— /health answered HTTP 403: Origin not allowed\n/introspection answered HTTP 403: Origin not allowed"),
+    "health-refused-snapshot-down": (REFUSED, DOWN, "— /health answered HTTP 403: Origin not allowed\n/introspection unreachable"),
+    "health-down-snapshot-ok": (DOWN, OK, "— /health unreachable" + RUNS),
+    "health-down-snapshot-refused": (DOWN, REFUSED, "— /health unreachable\n/introspection answered HTTP 403: Origin not allowed"),
+    "health-not-json-snapshot-ok": (NOT_JSON, OK, "— /health sent an invalid response" + RUNS),
+    "health-not-object-snapshot-down": (NOT_OBJECT, DOWN, "— /health sent an invalid response\n/introspection unreachable"),
+    "markup-in-detail": (MARKUP, OK, "— /health answered HTTP 400: ][@click=app.quit]x[/]" + RUNS),
+}
+
+
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize(("health", "snapshot", "lines"), list(HEALTH_LINES.values()), ids=list(HEALTH_LINES))
+async def test_the_health_pane_names_what_failed(
+    health: FetchResult | None, snapshot: FetchResult | None, lines: str
+) -> None:
+    client = SwitchableClient()
+    app: Any = _app(client)  # type: ignore[arg-type]
+    async with app.run_test(size=(160, 50)) as pilot:
+        await pilot.pause()
+        client.answers["health"] = health or client.answers["health"]
+        client.answers["snapshot"] = snapshot or client.answers["snapshot"]
+        await app.action_refresh()
+        await pilot.pause()
+
+        # Every pane but Health keeps the last good data: one endpoint's failure blanks nothing.
+        assert _drawn(app) == {**GOOD, HealthPane: lines}
+
+
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize(
+    ("answer", "trace"),
+    [
+        (FetchResult(ok=True, data=None, status=404), "(no recorded steps for this run)"),
+        (DOWN, "(no recorded steps for this run)"),
+        (NOT_JSON, "?"),
+        (FetchResult(ok=False, error="invalid run id"), "?"),
+        (REFUSED, "HTTP 403: Origin not allowed"),
+    ],
+    ids=["no-trace", "down", "not-json", "invalid-id", "refused"],
+)
+async def test_the_inspector_says_why_there_is_no_trace(answer: FetchResult, trace: str) -> None:
+    client = SwitchableClient()
+    client.answers["workflow"] = answer
+    app: Any = _app(client)  # type: ignore[arg-type]
+    async with app.run_test(size=(160, 50)) as pilot:
+        await pilot.pause()
+
+        assert _drawn(app)[InspectorPane] == f"run r1 · tool:add · running\n\n{trace}"

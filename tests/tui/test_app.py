@@ -82,6 +82,11 @@ def _app(client: FakeClient) -> Any:
     return CantusTUI(url="http://x", client=client, poll_interval=999)
 
 
+def _cells(table: Any, row: int) -> tuple[str, ...]:
+    """The text of each cell in a row; cells are rich ``Text`` objects (T-0041)."""
+    return tuple(cell.plain for cell in table.get_row_at(row))
+
+
 # --- pure formatting helpers (no Textual runtime) ------------------------
 
 
@@ -270,8 +275,8 @@ async def test_tools_tab_lists_tools_and_marks_active() -> None:
         await pilot.pause()
         table = app.query_one(ToolsPane)
         assert table.row_count == 2
-        assert tuple(table.get_row_at(0)) == ("echo", "echo back", "text", "active")
-        assert tuple(table.get_row_at(1)) == ("sum", "add numbers", "—", "")
+        assert _cells(table, 0) == ("echo", "echo back", "text", "active")
+        assert _cells(table, 1) == ("sum", "add numbers", "—", "")
 
         # A snapshot with no tools empties the table.
         client.snapshot_result = _snapshot(sessions=[], tools=[])
@@ -284,7 +289,7 @@ async def test_tools_tab_lists_tools_and_marks_active() -> None:
         await pilot.press("r")
         await pilot.pause()
         assert table.row_count == 1
-        assert tuple(table.get_row_at(0)) == ("sum", "add numbers", "—", "")
+        assert _cells(table, 0) == ("sum", "add numbers", "—", "")
 
 
 @pytest.mark.anyio("asyncio")
@@ -315,11 +320,11 @@ async def test_update_tools_rebuilds_the_rows() -> None:
         pane = app.query_one(ToolsPane)
         pane.update_tools(tools, {"echo"})
         assert pane.row_count == 2
-        assert tuple(pane.get_row_at(0)) == ("echo", "echo back", "text", "active")
-        assert tuple(pane.get_row_at(1)) == ("sum", "add numbers", "—", "")
+        assert _cells(pane, 0) == ("echo", "echo back", "text", "active")
+        assert _cells(pane, 1) == ("sum", "add numbers", "—", "")
         pane.update_tools(tools[:1], set())
         assert pane.row_count == 1
-        assert tuple(pane.get_row_at(0)) == ("echo", "echo back", "text", "")
+        assert _cells(pane, 0) == ("echo", "echo back", "text", "")
 
 
 @pytest.mark.anyio("asyncio")
@@ -516,7 +521,7 @@ async def test_sessions_pane_lists_runs() -> None:
         await pilot.pause()
         table = app.query_one(SessionsPane)
         assert table.row_count == 1
-        row = table.get_row_at(0)
+        row = _cells(table, 0)
         assert "tool:echo" in row
         assert "completed" in row
 
@@ -539,8 +544,8 @@ async def test_queue_pane_depth_and_null_placeholder() -> None:
         await pilot.pause()
         table = app.query_one(QueuePane)
         assert table.row_count == 2
-        assert "2" in table.get_row_at(0)
-        assert PLACEHOLDER in table.get_row_at(1)
+        assert "2" in _cells(table, 0)
+        assert PLACEHOLDER in _cells(table, 1)
 
 
 @pytest.mark.anyio("asyncio")
