@@ -266,10 +266,16 @@ def mcp_without_entry_points(monkeypatch: pytest.MonkeyPatch) -> Iterator[types.
         if name == "cantus.adapters.mcp" or name == "mcp" or name.startswith("mcp."):
             monkeypatch.delitem(sys.modules, name)
     monkeypatch.setitem(sys.modules, "mcp", types.ModuleType("mcp"))
+    adapters = importlib.import_module("cantus.adapters")
+    before = vars(adapters).get("mcp")
     yield importlib.import_module("cantus.adapters.mcp")
-    # Imported against the fake: no later test may see it.
+    # Imported against the fake: no later test may see it. monkeypatch puts back the module
+    # it recorded, and the package attribute goes back with it.
     del sys.modules["cantus.adapters.mcp"]
-    vars(sys.modules["cantus.adapters"]).pop("mcp", None)
+    if before is None:
+        vars(adapters).pop("mcp", None)
+    else:
+        adapters.mcp = before  # type: ignore[attr-defined]
 
 
 def test_mcp_without_a_server_entry_point_names_the_install_command(
@@ -547,9 +553,9 @@ class _FailingFinder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
         raise self.error
 
 
-# How an installed module can fail to import. Each error carries a ``name`` that is not the
-# probed module, or is the probed module on a plain ImportError (a partially initialised
-# module), so the probe must check both the exception's type and its name.
+# How an installed module can fail to import. `cantus serve` only looks whether its modules are
+# there, so each of these must come out as it is; `cantus tui` imports textual to find out, so
+# its check has to tell all three from an absent textual, by the exception's type and its name.
 _BROKEN: dict[str, Callable[[str], ImportError]] = {
     "missing-dependency": lambda module: ModuleNotFoundError(
         "No module named 'h11'", name="h11"
@@ -577,7 +583,9 @@ def _plain_registry(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, extra: str 
     source = f"{extra}\nfrom cantus.core.registry import Registry\n\nregistry = Registry()\n"
     (tmp_path / "plain_registry.py").write_text(source, encoding="utf-8")
     monkeypatch.syspath_prepend(tmp_path)
-    monkeypatch.delitem(sys.modules, "plain_registry", raising=False)
+    # Recorded as absent, so monkeypatch removes the imported module again.
+    monkeypatch.setitem(sys.modules, "plain_registry", None)
+    del sys.modules["plain_registry"]
     return "plain_registry:registry"
 
 
@@ -610,7 +618,7 @@ def test_cantus_serve_shows_the_error_of_a_broken_install(
     """Only an absent module of the extra means the extra is missing; any other failure shows."""
     spec = _plain_registry(fresh_imports, tmp_path)
     error = _BROKEN[kind](module)
-    cli = importlib.import_module("cantus.cli")  # outside pytest.raises: the probe must raise
+    cli = importlib.import_module("cantus.cli")  # outside pytest.raises: `main` must raise
     _install_failing_finder(fresh_imports, module, error)
 
     with pytest.raises(ImportError) as info, redirect_stderr(io.StringIO()) as err:
