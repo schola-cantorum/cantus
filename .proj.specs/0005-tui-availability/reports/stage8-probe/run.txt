@@ -1,0 +1,40 @@
+== Python 3.13, all scenarios
+macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1 tmux 3.6b
+3.13.11 textual 8.2.8 httpx 0.29.0 <workdir>/env3.13/lib/python3.13/site-packages/cantus/__init__.py
+
+quit-in-poll       digits: -                                          q 0.37s, exit status 0, traceback False
+                   Health: ['up · cantus stub']; asked for ['/introspection']
+late-answer        r1 selected; the Inspector showed [['run r1 · ssss · completed', '[0] k :: t :: trace-of-r1'], ['run r0 · ssss · completed', '[0] k :: t :: trace-of-r0']]
+gzip               digits: 50 presses, slowest 0.06s                  q 0.36s, exit status 0, traceback False
+                   Health: ['up · cantus stub']; asked for ['/health', '/introspection', '/introspection/workflows/r0']
+toolarge           digits: 52 presses, slowest 0.06s                  q 0.36s, exit status 0, traceback False
+                   Health: ['up · cantus stub']; asked for ['/health', '/introspection', '/introspection/workflows/r0']
+startup            digits: 2 presses, one NOT handled in 6s           q NOT handled in 6s
+                   Health: []; asked for ['/introspection']
+startup-health     digits: 2 presses, one NOT handled in 6s           q NOT handled in 6s
+                   Health: []; asked for ['/health', '/introspection']
+refresh            digits: 2 presses, one NOT handled in 6s           q NOT handled in 6s
+                   Health: ['up · cantus stub']; asked for ['/introspection']
+highlight          digits: 2 presses, one NOT handled in 6s           q NOT handled in 6s
+                   Health: ['up · cantus stub']; asked for ['/health', '/introspection', '/introspection/workflows/r0']
+select             digits: 2 presses, one NOT handled in 6s           q NOT handled in 6s
+                   Health: []; asked for ['/health', '/introspection', '/introspection/workflows/r0']
+control            digits: 52 presses, slowest 0.05s                  q 0.29s, exit status 0, traceback False
+                   Health: ['up · cantus stub']; asked for ['/health', '/introspection', '/introspection/workflows/r0']
+tiny               digits: 2 presses, one NOT handled in 6s           q NOT handled in 6s
+                   Health: ['up · cantus stub']; asked for ['/health', '/introspection']
+product            digits: 2 presses, one NOT handled in 6s           q NOT handled in 6s
+                   Health: ['up · cantus stub']; asked for ['/health', '/introspection', '/introspection/workflows/r0']
+wide               digits: 42 presses, slowest 0.29s                  q 0.34s, exit status 0, traceback False
+                   Health: ['up · cantus stub']; asked for ['/health', '/introspection', '/introspection/workflows/r0']
+wide-inspector     digits: 28 presses, slowest 0.61s                  q 0.38s, exit status 0, traceback False
+                   Health: ['up · cantus stub']; asked for ['/health', '/introspection', '/introspection/workflows/r0']
+
+== Python 3.10, two scenarios
+macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1 tmux 3.6b
+3.10.19 textual 8.2.8 httpx 0.29.0 <workdir>/env3.10/lib/python3.10/site-packages/cantus/__init__.py
+
+quit-in-poll       digits: -                                          q 0.30s, exit status 0, traceback False
+                   Health: ['up · cantus stub']; asked for ['/introspection']
+control            digits: 52 presses, slowest 0.06s                  q 0.30s, exit status 0, traceback False
+                   Health: ['up · cantus stub']; asked for ['/health', '/introspection', '/introspection/workflows/r0']
