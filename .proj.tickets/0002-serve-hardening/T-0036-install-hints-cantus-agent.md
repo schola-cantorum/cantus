@@ -61,5 +61,9 @@ Installed ticket build in a fresh venv without the `serve` extra: `cantus serve`
   Inventory of `reports/T-0036/test-plan.md` (H1–H17, P1–P11, mentions, pages). Records: stage 6
   `reports/T-0036/stage6.md`, stage 7 `review/security-T-0036.md` (0 findings at the report
   threshold), stage 8 `reports/T-0036/stage8/`, mutations `reports/T-0036/mutations.txt`. One more
-  contract item for T-0042: an installed `serve` or `tui` dependency that fails to import now
-  shows its own error instead of the install hint.
+  contract item for T-0042: `cantus tui` with an installed but broken `textual` now shows that error
+  instead of the install hint; so does `cantus serve` for a broken `uvicorn`, `fastapi` or
+  `pydantic-settings`, unless the registry or channel module itself imports `cantus.serve`, whose
+  import gate still gives the hint.
+- 2026-12-22: CI on Python 3.10 found that the serve check imported FastAPI before the registry
+  module; fixed in `27c73ce` (`reports/T-0036/stage6.md`).

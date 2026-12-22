@@ -1,7 +1,7 @@
 ## build
-commit: ef4bb6964013112d99ab3322ff882ec7694210c0
+commit: 27c73ce186308020889d20b072db0727605551e4
 Successfully built dist/cantus_agent-0.7.0-py3-none-any.whl
-wheel: cantus_agent-0.7.0-py3-none-any.whl  sha256: 95930df79d8863e4867569ae93fedab13c4cd812d9a7e250c30b6cb0cbb057ca
+wheel: cantus_agent-0.7.0-py3-none-any.whl  sha256: a496790f02abd42148000f1024d107080f85134fade4e84c88823d87d191778d
 
 ## A. uv venv (no pip), no extras
 $ which pip -> pip not found
@@ -40,7 +40,7 @@ pydantic_settings present: False
                                       │                                                            │
                                       │                                                            │
 pane process: zsh -c /private/tmp/claude-501/-Users-phoenix-dev-schola-can
-stopped tmux session s8t0036 (pane pid 54610)
+stopped tmux session s8t0036 (pane pid 4337)
 
 ## C. python -m venv (has pip), no extras
 [notice] To update, run: <work>/c/bin/python -m pip install --upgrade pip

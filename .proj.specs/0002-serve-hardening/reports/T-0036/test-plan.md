@@ -284,6 +284,13 @@ rewritten. Any other existing test that turns red is listed in the coverage repo
     `test_cantus_serve_shows_the_error_of_a_broken_install` (3 modules × 3 kinds of failure) and
     `test_cantus_tui_shows_the_error_of_a_broken_textual` (3 kinds); `tests/tui/test_cli_tui.py`
     simulates the absent extra with a `ModuleNotFoundError` named `textual`.
+  - **The serve check, changed again after CI (2026-12-22).** `cantus serve` no longer imports the
+    three modules to find out whether they are there; it uses `importlib.util.find_spec`, so the
+    registry module loads before FastAPI, as on `main` (`stage6.md`, "The CI failure"). This
+    replaces the `ModuleNotFoundError` rule above for `serve`; the rule stands for `tui`. A broken
+    FastAPI shows its own error when the CLI loads it, but a registry or channel module that imports
+    `cantus.serve` meets that package's import gate, which still gives the install hint. Added test:
+    `test_cantus_serve_loads_the_registry_before_fastapi`.
   - **D30, narrowed by one fence.** The bash fence right after `docs/site/tui.md:9` (and mirror) is
     quoted in this ticket, because the rewritten sentence leads into it. The `0000-maintenance`
     ticket's list gains `docs/quickstart-desktop.md:71, 138` and
@@ -292,18 +299,19 @@ rewritten. Any other existing test that turns red is listed in the coverage repo
     193 read `uv pip install "cantus-agent[...]"`; the adapters pages give both forms; the tui
     pages quote the whole H4 line in code. The docs test pins each.
 
-## Coverage report (2026-12-16, on `ef4bb69`)
+## Coverage report (2026-12-22, on `130248f`)
 
-Full suite: 2771 passed, 3 skipped. `ruff check .`, `mypy cantus`, `check_no_dev_paths.sh`,
+Full suite: 2772 passed, 3 skipped (locked environment, Python 3.13); also run in an unlocked
+Python 3.10 environment like CI's. `ruff check .`, `mypy cantus`, `check_no_dev_paths.sh`,
 `verify-project.py` pass (rerun on the commit that is pushed). Mutations M1–M16, each with an
 unmutated control: all killed (`mutations.txt`). Stage 8: `stage8/`.
 
 | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
 |---|---|---|---|---|
-| imports (D32) | 7 cases (serve with all and each of 3 modules blocked; `--help` ×3; tui without textual; tui with only the tui extra), plus 12 broken-install cases | mutations M6, M7, M12–M15 killed | AC-11, ticket Stage 8 | a probed module that imports another absent probed module (none does today; F1 of the last delta review) |
+| imports (D32) | 7 cases (serve with all and each of 3 modules blocked; `--help` ×3; tui without textual; tui with only the tui extra), plus 12 broken-install cases and the load-order test | mutations M6, M7, M12–M15 killed | AC-11, ticket Stage 8 | a registry module that imports `cantus.serve` while FastAPI is broken (gate message, accepted) |
 | hint (H1–H17) | 9 import-gate cases, 2 mlx branches, 2 mcp, 8 providers, loader, 2 memory | `cantus/_install_hint.py` 100 %; M4, M5 | AC-11 | none |
 | cli (H3–H5) | 2 one-line cases, H5 at `COLUMNS` 40 and 200 | `cantus/cli.py` 98 % (lines 270, 281, 290-291 are the channel-import error paths, unchanged by this ticket); M8 | AC-11 | none |
 | hint (P1–P11) | 13 cases | M9 | AC-11 | none |
 | scan | 3 tests | M2, M3, M10 | AC-11 | a new hint that calls the helper with an extra that does not exist |
 | docs | 13 page cases and the tui line (`test_install_hint_pages.py`); `docs/api/` regeneration | M1, M11, M16 | AC-12 (ticket) | P rows judged at stage 6 (`stage6.md`) |
-| S8 | `stage8/` (uv venv without pip, `[tui]`-only venv in tmux, `python -m venv`) | on the wheel of `ef4bb69` | AC-11 | Windows, Linux, bash |
+| S8 | `stage8/` (uv venv without pip, `[tui]`-only venv in tmux, `python -m venv`) | on the wheel of `27c73ce` | AC-11 | Windows, Linux, bash |

@@ -90,6 +90,31 @@ meaning issues (J-10, F7, F8) are dropped as above.
   ticket's list. Changing more shipped text for these would start another review round for no
   change in behaviour.
 
-Mutations were run again with an unmutated control for each, on `ef4bb69` (M1–M16, all killed:
-`mutations.txt`). The runner (`mutate.py`) lived in the session's scratch directory and is not
-committed; each entry in the evidence names the file, the replacement and the check.
+## The CI failure on Python 3.10, and its fix
+
+PR #93's first CI run (`bb57a25`) failed on Python 3.10 only:
+`tests/legacy/test_w06_w16_serve.py::test_cli_serve_stops_on_w2_when_deprecation_warnings_are_errors`.
+This ticket caused it. The check of `_cmd_serve` imported `fastapi` before the registry module, and
+the FastAPI that CI installs there (0.162.5, unlocked) imports `opentelemetry._logs`, which emits a
+`DeprecationWarning`; with warnings as errors the command stopped on that instead of on the
+registry module's own warning. Reproduced locally in an unlocked 3.10 environment (3.12, with
+FastAPI 0.168.4, passed). The local runs before the push used the locked 3.13 environment only.
+
+- **`27c73ce`**: the check uses `importlib.util.find_spec`, which imports nothing, so the registry
+  loads before FastAPI as on `main`; `import fastapi` just before `cantus.serve` keeps a broken
+  FastAPI's own error. Delta review (fresh reviewer, three axes): no high finding, no security
+  defect. F1 (medium): a registry or channel module that itself imports `cantus.serve` meets that
+  package's import gate, which calls a broken FastAPI missing. Accepted: every import gate under
+  `cantus/` treats any `ImportError` that way, on `main` too, and changing them all is a contract
+  change of its own; the contract item for T-0042 is worded to match. F3 (stale test comments), F4
+  and F5 (a test module and a package attribute not restored): fixed in `130248f`. F2 (`find_spec`
+  raises for a stubbed module without a spec) and F6 (`uvicorn` and `pydantic-settings` still load
+  before the registry): dropped; the first needs a stub, the second is `main`'s order.
+- **`130248f`** (tests only; fresh reviewer): no defect. One wording suggestion, dropped.
+
+The split test run also showed that the `fresh_imports` fixture left a re-imported module behind
+when nothing had imported `cantus.cli` before; fixed in `27c73ce`.
+
+Mutations were run again on `130248f`, each with an unmutated control, in clones of the commit
+(M1–M16, all killed: `mutations.txt`). The runner is not committed; each entry in the evidence
+names the file, the change and the check.

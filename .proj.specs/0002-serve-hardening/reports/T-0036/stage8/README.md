@@ -1,11 +1,11 @@
 # T-0036 stage 8 evidence
 
-Ticket build: the wheel built from commit `ef4bb69`, the last commit that changes `cantus/`
+Ticket build: the wheel built from commit `27c73ce`, the last commit that changes `cantus/`
 (`git archive` of the commit, `uv build --wheel`; the sha256 is in `run.txt`), outside the
-checkout. Python 3.13.11 (uv-managed), zsh 5.9, tmux 3.6b, macOS. All runs on 2026-12-16.
+checkout. Python 3.13.11 (uv-managed), zsh 5.9, tmux 3.6b, macOS. Run on 2026-12-22.
 `s8_t0036.zsh` is the script; `run.txt` is its output from the last run, with the work directory
 written as `<work>/` and the session's scratch directory as `<scratch>/`. Earlier runs on
-`8109f07` gave the same answers.
+`8109f07` and `ef4bb69` (2026-12-16) gave the same answers.
 
 Surfaces:
 

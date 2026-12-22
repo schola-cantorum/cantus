@@ -1,119 +1,125 @@
 # T-0036 mutation evidence
 
-Run 2026-12-16 on ef4bb69, after the last change under cantus/, tests/ and docs/. Each mutation is applied alone: the named check first runs unmutated (control, must pass), then mutated (must fail); the file is restored after each. Paths are relative to the repository root. An earlier run of M1-M11 on 82a7f06 (without controls) is superseded by this one.
+Run on 130248f, after the last change under cantus/, tests/ and docs/. Each mutation is applied alone in a
+clone of that commit: the named check first runs unmutated (control, must pass), then mutated (must
+fail). Paths are relative to the repository root. M7, M12 and M13 were rewritten for the serve
+check as it is since the CI fix; earlier runs are superseded by this one.
 
 M1 [G docs/api row: site page changed, docs/api not regenerated] docs/site/protocols/memory.md
-  control (unmutated): exit=0 
-  mutated: exit=1 -> KILLED
+  control: exit=0 
+  mutated: exit=1  -> KILLED
   |  docs/api/protocols/memory.md | 2 +-
 
 M2 [quote scan: an unquoted requirement in a comment] cantus/config.py
-  control (unmutated): exit=0 ============================== 1 passed in 0.06s ===============================
-  mutated: exit=1 -> KILLED
+  control: exit=0 1 passed in 0.08s
+  mutated: exit=1 1 failed in 0.11s -> KILLED
   | E   AssertionError: assert ['cantus/conf...agent[serve]'] == []
   | E     
   | E     Left contains one more item: 'cantus/config.py:24: from cantus._install_hint import install_command  # pip install cantus-agent[serve]'
   | E     Use -v to get more diff
 
 M3 [AST scan: a hint written by hand in a gate] cantus/config.py
-  control (unmutated): exit=0 ============================== 1 passed in 0.12s ===============================
-  mutated: exit=1 -> KILLED
+  control: exit=0 1 passed in 0.17s
+  mutated: exit=1 1 failed in 0.19s -> KILLED
   | E   AssertionError: assert ['cantus/config.py:30'] == []
   | E     
   | E     Left contains one more item: 'cantus/config.py:30'
   | E     Use -v to get more diff
 
-M4 [helper without the uv form (H3 and every H row)] cantus/_install_hint.py
-  control (unmutated): exit=0 ============================== 2 passed in 0.04s ===============================
-  mutated: exit=1 -> KILLED
+M4 [helper without the uv form] cantus/_install_hint.py
+  control: exit=0 2 passed in 0.04s
+  mutated: exit=1 2 failed in 0.09s -> KILLED
   | E   assert 'cantus serve...ent[serve]"\n' == 'cantus serve...nt[serve]")\n'
   | E     
   | E     Skipping 83 identical leading characters in diff, use -v to show
   | E     - nt[serve]" (in a uv environment: uv pip install "cantus-agent[serve]")
 
 M5 [helper with single quotes] cantus/_install_hint.py
-  control (unmutated): exit=0 ============================== 9 passed in 0.26s ===============================
-  mutated: exit=1 -> KILLED
+  control: exit=0 9 passed in 0.33s
+  mutated: exit=1 9 failed in 0.37s -> KILLED
   | E   assert "cantus.confi...gent[serve]')" == 'cantus.confi...gent[serve]")'
   | E     
   | E     Skipping 49 identical leading characters in diff, use -v to show
   | E     - p install "cantus-agent[serve]" (in a uv environment: uv pip install "cantus-agent[serve]")
 
 M6 [D32: pydantic_settings imported at module level again] cantus/cli.py
-  control (unmutated): exit=0 ============================== 1 passed in 0.04s ===============================
-  mutated: exit=1 -> KILLED
+  control: exit=0 1 passed in 0.05s
+  mutated: exit=1 1 failed in 0.10s -> KILLED
   | E   ModuleNotFoundError: import of pydantic_settings halted; None in sys.modules
   | FAILED tests/test_install_hints.py::test_cantus_help_works_without_the_serve_extra
 
-M7 [D32: only uvicorn probed (fastapi missing reaches the registry import)] cantus/cli.py
-  control (unmutated): exit=0 ============================== 4 passed in 0.22s ===============================
-  mutated: exit=1 -> KILLED
+M7 [D32: only uvicorn looked for] cantus/cli.py
+  control: exit=0 4 passed in 0.06s
+  mutated: exit=1 2 failed, 2 passed in 0.26s -> KILLED
   | E   assert 'cantus serve...nt[serve]")\n' == 'cantus serve...nt[serve]")\n'
   | E     
   | E     - cantus serve: error: the serve extra is not installed. Run: pip install "cantus-agent[serve]" (in a uv environment: uv pip install "cantus-agent[serve]")
   | E     + cantus serve: error: cannot import registry from 'tests.cli.fixture_registry:registry': cantus.serve requires the FastAPI, Uvicorn, and pydantic-settings SDKs. Run: pip install "cantus-agent[s
 
 M8 [H5: help wrapped at hyphens] cantus/cli.py
-  control (unmutated): exit=0 ============================== 2 passed in 0.04s ===============================
-  mutated: exit=1 -> KILLED
+  control: exit=0 2 passed in 0.05s
+  mutated: exit=1 1 failed, 1 passed in 0.08s -> KILLED
   | E   assert 'Requires the tui extra: pip install "cantus-agent[tui]" (in a uv environment: uv pip install "cantus-agent[tui]").' in 'usage: cantus tui [-h] [--url URL] [--auth-mode {none,bearer,api-key
   | E    +  where 'usage: cantus tui [-h] [--url URL] [--auth-mode {none,bearer,api-key}] [--poll-interval POLL_INTERVAL] Launch a stand...ey` reads CA NTUS_SERVE_API_KEY. --poll-interval POLL_INTERVAL Se
-  | E    +    where <built-in method join of str object at 0x10646a770> = ' '.join
-  | E    +    and   ['usage:', 'cantus', 'tui', '[-h]', '[--url', 'URL]', ...] = <built-in method split of str object at 0x77f6386a00>()
+  | E    +    where <built-in method join of str object at 0x10230e770> = ' '.join
+  | E    +    and   ['usage:', 'cantus', 'tui', '[-h]', '[--url', 'URL]', ...] = <built-in method split of str object at 0x76c17de400>()
 
 M9 [P6: hint wrapped across two docstring lines] cantus/adapters/huggingface.py
-  control (unmutated): exit=0 ============================== 13 passed in 0.04s ==============================
-  mutated: exit=1 -> KILLED
+  control: exit=0 13 passed in 0.06s
+  mutated: exit=1 1 failed, 12 passed in 0.07s -> KILLED
   | E   AssertionError: cantus/adapters/huggingface.py (module) lacks 'pip install "cantus-agent[huggingface]"'
   | E   assert False
-  | E    +  where False = any(<generator object test_a_stated_hint_names_the_distribution.<locals>.<genexpr> at 0x108387030>)
+  | E    +  where False = any(<generator object test_a_stated_hint_names_the_distribution.<locals>.<genexpr> at 0x10c72e5a0>)
   | FAILED tests/test_install_hints.py::test_a_stated_hint_names_the_distribution[P6]
 
 M10 [wrong-name scan: an old mention comes back] cantus/tui/__init__.py
-  control (unmutated): exit=0 ============================== 1 passed in 0.08s ===============================
-  mutated: exit=1 -> KILLED
+  control: exit=0 1 passed in 0.07s
+  mutated: exit=1 1 failed in 0.10s -> KILLED
   | E   AssertionError: assert ['cantus/tui/...]`` optional'] == []
   | E     
   | E     Left contains one more item: 'cantus/tui/__init__.py:11: ``import cantus.tui`` does not require the ``cantus[tui]`` optional'
   | E     Use -v to get more diff
 
 M11 [docs: tui page keeps the old sentence] docs/site/tui.md
-  control (unmutated): exit=0 ============================== 14 passed in 0.05s ==============================
-  mutated: exit=1 -> KILLED
+  control: exit=0 14 passed in 0.06s
+  mutated: exit=1 1 failed, 13 passed in 0.08s -> KILLED
   | E   AssertionError: docs/site/tui.md still says 'prints a hint to run `pip install cantus-agent[tui]`'
   | E   assert 'prints a hi...-agent[tui]`' not in '# `cantus t... publicly.\n'
   | E     
   | E     'prints a hint to r... cantus-agent[tui]`' is contained here:
 
-M12 [serve probe: the name check removed (any absent module reads as a missing extra)] cantus/cli.py
-  control (unmutated): exit=0 ============================== 9 passed in 0.24s ===============================
-  mutated: exit=1 -> KILLED
-  | E   Failed: DID NOT RAISE ImportError
-  | FAILED tests/test_install_hints.py::test_cantus_serve_shows_the_error_of_a_broken_install[fastapi-missing-dependency]
+M12 [the check imports the modules (the CI failure on 3.10)] cantus/cli.py
+  control: exit=0 1 passed in 0.15s
+  mutated: exit=1 1 failed in 0.34s -> KILLED
+  | E   assert 'fastapi loaded: False' in "cantus serve: error: cannot import registry from 'plain_registry:registry': fastapi loaded: True\n"
+  | FAILED tests/test_install_hints.py::test_cantus_serve_loads_the_registry_before_fastapi
 
-M13 [serve probe: widened to ImportError, name check kept] cantus/cli.py
-  control (unmutated): exit=0 ============================== 9 passed in 0.24s ===============================
-  mutated: exit=1 -> KILLED
-  | E   Failed: DID NOT RAISE ImportError
-  | FAILED tests/test_install_hints.py::test_cantus_serve_shows_the_error_of_a_broken_install[fastapi-other-import-error]
+M13 [a broken FastAPI is left to the import gate] cantus/cli.py
+  control: exit=0 9 passed in 0.20s
+  mutated: exit=1 3 failed, 6 passed in 0.24s -> KILLED
+  | E   assert ImportError('cantus.serve requires the FastAPI, Uvicorn, and pydantic-settings SDKs. Run: pip install "cantus-agent[serve]" (in a uv environment: uv pip install "cantus-agent[serve]")') is 
+  | E    +  where ImportError('cantus.serve requires the FastAPI, Uvicorn, and pydantic-settings SDKs. Run: pip install "cantus-agent[serve]" (in a uv environment: uv pip install "cantus-agent[serve]")') 
+  | E   assert ImportError('cantus.serve requires the FastAPI, Uvicorn, and pydantic-settings SDKs. Run: pip install "cantus-agent[serve]" (in a uv environment: uv pip install "cantus-agent[serve]")') is 
+  | E    +  where ImportError('cantus.serve requires the FastAPI, Uvicorn, and pydantic-settings SDKs. Run: pip install "cantus-agent[serve]" (in a uv environment: uv pip install "cantus-agent[serve]")') 
 
 M14 [tui probe: widened to ImportError, name check kept] cantus/cli.py
-  control (unmutated): exit=0 ============================== 3 passed in 0.04s ===============================
-  mutated: exit=1 -> KILLED
+  control: exit=0 3 passed in 0.04s
+  mutated: exit=1 1 failed, 2 passed in 0.06s -> KILLED
   | E   Failed: DID NOT RAISE ImportError
   | FAILED tests/test_install_hints.py::test_cantus_tui_shows_the_error_of_a_broken_textual[other-import-error]
 
 M15 [tui probe: the name check removed] cantus/cli.py
-  control (unmutated): exit=0 ============================== 3 passed in 0.04s ===============================
-  mutated: exit=1 -> KILLED
+  control: exit=0 3 passed in 0.06s
+  mutated: exit=1 2 failed, 1 passed in 0.07s -> KILLED
+  | E   Failed: DID NOT RAISE ImportError
   | E   Failed: DID NOT RAISE ImportError
   | FAILED tests/test_install_hints.py::test_cantus_tui_shows_the_error_of_a_broken_textual[missing-dependency]
+  | FAILED tests/test_install_hints.py::test_cantus_tui_shows_the_error_of_a_broken_textual[missing-submodule]
 
 M16 [docs: adapters page keeps only the uv form] docs/site/protocols/adapters.md
-  control (unmutated): exit=0 ============================== 14 passed in 0.04s ==============================
-  mutated: exit=1 -> KILLED
+  control: exit=0 14 passed in 0.05s
+  mutated: exit=1 1 failed, 13 passed in 0.06s -> KILLED
   | E   AssertionError: docs/site/protocols/adapters.md: no pip form
   | E   assert False
-  | E    +  where False = any(<generator object test_a_page_quotes_the_current_install_hint.<locals>.<genexpr> at 0x109c5e260>)
+  | E    +  where False = any(<generator object test_a_page_quotes_the_current_install_hint.<locals>.<genexpr> at 0x109f56180>)
   | FAILED tests/docs/test_install_hint_pages.py::test_a_page_quotes_the_current_install_hint[site/protocols/adapters.md:uv pip install "cantus-agent[huggingface]"]
-
