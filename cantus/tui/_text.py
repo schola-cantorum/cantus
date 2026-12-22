@@ -12,6 +12,9 @@ from __future__ import annotations
 import unicodedata
 from typing import Any
 
+# Shown in place of a value whose shape is not the expected one.
+MALFORMED = "?"
+
 # Unicode categories with no visible glyph of their own: controls (C0, DEL, C1), format
 # characters (bidi overrides, zero-width), lone surrogates, line and paragraph separators.
 _INVISIBLE = frozenset({"Cc", "Cf", "Cs", "Zl", "Zp"})
@@ -37,6 +40,40 @@ def _code(point: int) -> str:
     return f"\\U{point:08x}"
 
 
-def display(value: Any) -> str:
-    """The text a pane shows for a value the server sent."""
+def as_text(value: Any) -> str:
+    """A text field: a string, or a number as written; null or missing as nothing."""
+    if value is None:
+        return ""
+    if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+        return MALFORMED
     return escape(str(value))
+
+
+def as_flag(value: Any) -> str:
+    """A true-or-false field."""
+    return str(value) if isinstance(value, bool) else MALFORMED
+
+
+def as_count(value: Any) -> str:
+    """A whole number. JSON ``true`` and ``3.0`` are not whole numbers."""
+    return str(value) if is_count(value) else MALFORMED
+
+
+def is_count(value: Any) -> bool:
+    """Whether ``value`` is a JSON integer (``bool`` is an ``int`` in Python, not in JSON)."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def is_id(value: Any) -> bool:
+    """Whether ``value`` can identify something: a string or a whole number."""
+    return isinstance(value, str) or is_count(value)
+
+
+def as_object(value: Any) -> dict[str, Any]:
+    """``value`` if it is a JSON object, else an empty one."""
+    return value if isinstance(value, dict) else {}
+
+
+def objects_in(value: Any) -> list[dict[str, Any]]:
+    """The JSON objects in ``value`` if it is a list, else none."""
+    return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
