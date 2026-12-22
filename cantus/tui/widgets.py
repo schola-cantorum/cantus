@@ -48,7 +48,8 @@ def short_id(value: Any, width: int = 8) -> str:
 
     Cut first and escaped after, so that an escape is never cut in half.
     """
-    return as_text(str(value)[:width] if is_id(value) else value)
+    cuttable = isinstance(value, (str, int, float)) and not isinstance(value, bool)
+    return as_text(str(value)[:width] if cuttable else value)
 
 
 def _or_unknown(value: Any) -> str:

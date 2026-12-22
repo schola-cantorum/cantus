@@ -162,6 +162,7 @@ CASES: dict[str, tuple[str, Any, dict[type, Any]]] = {
     "index-list": ("workflow.steps.0.index", [1], {InspectorPane: "run r1 · tool:add · running\n\n[?] action :: Call :: s"}),
     "index-null": ("workflow.steps.0.index", None, {InspectorPane: "run r1 · tool:add · running\n\n[?] action :: Call :: s"}),
     # ids
+    "session-id-empty": ("snapshot.sessions.0.id", "", {SessionsPane: [["", "tool:add", "running", "t1", "2"]], InspectorPane: "run  · tool:add · running\n\n?"}),
     "session-id-list": ("snapshot.sessions.0.id", [1], {SessionsPane: [["?", "tool:add", "running", "t1", "2"]], InspectorPane: "run ? · tool:add · running\n\n?"}),
     "node-id-list": ("snapshot.dataflow.nodes.0.id", [1], {DataflowPane: "one [tool]\ntwo [agent]"}),
     "node-id-list-no-label": ("snapshot.dataflow.nodes.0", {"id": [1], "kind": "tool"}, {DataflowPane: "? [tool]\ntwo [agent]"}),

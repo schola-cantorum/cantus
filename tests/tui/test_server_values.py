@@ -17,7 +17,7 @@ pytest.importorskip("textual")
 from textual.widgets._data_table import default_cell_formatter  # noqa: E402
 
 from cantus.tui.app import CantusTUI  # noqa: E402
-from cantus.tui.client import FetchResult  # noqa: E402
+from cantus.tui.client import INVALID_RUN_ID, FetchResult  # noqa: E402
 from cantus.tui.widgets import (  # noqa: E402
     DataflowPane,
     HealthPane,
@@ -79,6 +79,8 @@ class StubClient:
         return FetchResult(ok=True, data=self.results["health"], status=200)
 
     async def workflow(self, run_id: str) -> FetchResult:
+        if not run_id:  # as the real client: nothing to ask about
+            return FetchResult(ok=False, error=INVALID_RUN_ID)
         return FetchResult(ok=True, data=self.results["workflow"], status=200)
 
     async def aclose(self) -> None:
@@ -126,6 +128,7 @@ def _drawn_rows(pane: Any) -> list[list[str]]:
     for index in range(pane.row_count):
         drawn = [default_cell_formatter(cell) for cell in pane.get_row_at(index)]
         assert [cell.spans for cell in drawn] == [[]] * len(drawn), drawn
+        assert not any(cell.style for cell in drawn), drawn
         rows.append([cell.plain for cell in drawn])
     return rows
 
@@ -232,6 +235,8 @@ def test_a_run_id_is_cut_before_it_is_escaped() -> None:
     """Cutting after escaping could leave half an escape, such as ``\\x1``."""
     assert short_id("\x1b" * 9) == r"\x1b" * 8
     assert short_id(1234567890) == "12345678"
+    assert short_id(1.23456789012) == "1.234567"
+    assert (short_id(None), short_id(True), short_id([1])) == ("", "?", "?")
     assert format_inspector_header("\x1b" * 9, None) == "run " + r"\x1b" * 8
 
 

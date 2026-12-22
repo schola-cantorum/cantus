@@ -207,11 +207,12 @@ async def test_an_answer_without_a_text_detail_gives_its_status(response: httpx.
 
 
 @pytest.mark.anyio("asyncio")
-async def test_a_detail_is_cut_and_then_escaped() -> None:
-    long = await _fetch_one("health", httpx.Response(400, json={"detail": "\x1b" * 300}))
+async def test_a_detail_is_escaped_and_cut_between_characters() -> None:
+    long = await _fetch_one("health", httpx.Response(400, json={"detail": "a" + "\x1b" * 300}))
     link = await _fetch_one("health", httpx.Response(400, json={"detail": "][@click=app.quit]x\n"}))
 
-    assert long.error == "HTTP 400: " + r"\x1b" * 30  # 120 characters on screen, no escape cut
+    # At most 120 characters on screen: a 30th escape would end at 121, so it is left out whole.
+    assert long.error == "HTTP 400: a" + r"\x1b" * 29
     assert link.error == r"HTTP 400: ][@click=app.quit]x\x0a"
 
 

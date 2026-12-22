@@ -53,7 +53,7 @@ The workflow step `summary` shown in the Inspector is a **structural projection*
 
 ## When the server refuses, or sends odd data
 
-The Health pane says which endpoint failed and how. The panes that endpoint fills keep the last good data until a refresh succeeds.
+The Health pane says which endpoint failed and how. The other panes keep the data of the last successful refresh until the endpoint they need answers again.
 
 | Health shows | What it means |
 | --- | --- |
