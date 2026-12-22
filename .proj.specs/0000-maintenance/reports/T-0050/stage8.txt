@@ -1,0 +1,23 @@
+T-0050 stage 8, 2026-12-22. Surface: Claude Code 2.1.354 in the desktop app, the session that edited the role files.
+Role files edited 10:56:30 (+08:00); delegations sent about 11:01:36. No model or effort argument was passed;
+no CLAUDE_CODE_SUBAGENT_MODEL*, CLAUDE_CODE_EFFORT_LEVEL or ANTHROPIC_*MODEL variable was set.
+Files: ~/.claude/projects/<project folder of this worktree>/99c8ba3d-da61-45e1-9304-49a014f5b74e/subagents/agent-<id>.{meta.json,jsonl}
+
+Attached as an additional directory: another checkout of this repository whose role files name the old models.
+
+RESULT: not met. All three ran the previous models.
+
+agent-aeea6b34139a8b5fc
+  expected: harness-reviewer claude-opus-5-6 high
+  meta.json: {"agentType":"harness-reviewer","isBuiltIn":false,"launchedWithDefaults":true,"description":"T-0050 review of the stage 6 fixes","toolUseId":"toolu_01MBgawZt9dD4RmLgGPVbGME","spawnDepth":1,"requestShape":"background","requestNonInteractive":true,"model":"claude-opus-5-5","modelNotNamed":true,"pickedEffortModel":"claude-opus-5-6","finished":true}
+  jsonl, 67 assistant records from 2026-12-22T03:01:38.324Z: model=claude-opus-5-5 effort=high version=2.1.354
+
+agent-aa1c075b684b5dd9a
+  expected: harness-challenger claude-opus-5-6 xhigh
+  meta.json: {"agentType":"harness-challenger","isBuiltIn":false,"launchedWithDefaults":true,"description":"Challenge the drafted oversight section","toolUseId":"toolu_01HudS1K4V5sHm2w9mxpiVn9","spawnDepth":1,"requestShape":"background","requestNonInteractive":true,"model":"claude-opus-5-5","modelNotNamed":true,"pickedEffortModel":"claude-opus-5-6","finished":true}
+  jsonl, 22 assistant records from 2026-12-22T03:01:38.704Z: model=claude-opus-5-5 effort=xhigh version=2.1.354
+
+agent-a774ce823b2062f7e
+  expected: harness-executor claude-sonnet-5-6 medium
+  meta.json: {"agentType":"harness-executor","isBuiltIn":false,"launchedWithDefaults":true,"description":"Run named checks for T-0050","toolUseId":"toolu_01DVJUYkQy8xV3oA59gvRnuq","spawnDepth":1,"requestShape":"background","requestNonInteractive":true,"model":"claude-sonnet-5-5","modelNotNamed":true,"pickedEffortModel":"claude-opus-5-6","finished":true}
+  jsonl, 3 assistant records from 2026-12-22T03:01:39.286Z: model=claude-sonnet-5-5 effort=medium version=2.1.354
