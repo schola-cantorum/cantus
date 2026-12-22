@@ -2,7 +2,7 @@
 id: T-0051
 title: The stage-8 harness for the TUI proves what it measures
 epic: 0000-maintenance
-status: todo
+status: processing
 blocked_by: []
 lightweight_reason: Changes only the epic's measuring scripts and their record under .proj.specs/; no change to cantus/ runtime behaviour, public API, workflows, dependencies or guard scripts.
 ---
