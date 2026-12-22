@@ -51,3 +51,18 @@ The new baseline goes to `run-T-0051.txt` with its judged screens in `screens-T-
 ## Not covered
 
 Other terminals and operating systems; `label` at full size on the baseline; the scenarios later tickets add.
+
+## Notes added after approval (2026-12-22; the rows above are unchanged)
+
+- Row 7: two equal traces fail `real-server` instead of making it "not verified". The two Tool calls differ, so
+  equal steps on the screen are the defect the scenario looks for. "Not verified" is kept for a harness that
+  expects the same steps of both.
+- Row 11 goes further than approved: the harness also compares the installed files with the wheel and with the
+  commit. In the first try a commit that does not exist was accepted; that run was stopped and not used.
+- Of the digit keys the record keeps every time and the slowest screen (`*.presses.txt`), not every screen; the other
+  screens are those whose texts, ending or sequence were judged.
+- Digit keys: not `2`, `3`, `4`, `5` in turn, but the scenario's own tab twice and then one of the others, each
+  followed by `1`, so that the tab that draws most is looked at most. All five are pressed.
+- Rows 1 to 6 got stricter cases at stage 6 (see `stage6.md`); none of the approved ones was removed, except that a
+  Dashboard screen after r1 now fails `late-answer`, whose last screen has to be r1 with its trace.
+- `wide-cell` failed twice and passed once; see the ticket's Comments.
