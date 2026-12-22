@@ -69,3 +69,7 @@ The five packages, and why each is a decision rather than a bump:
   `acknowledged_for: "orjson==3.13.0"`, so the job fails again as soon as another orjson is
   installed; a fix the resolver does not pick (for example a 4.x release, which lmnr excludes)
   would not trigger that and is revisited by hand. The shared list is unchanged at four entries.
+- 2026-12-22: both groups went red again, on PR #93, with CVE-2026-137940 against pillow 13.0.0, the
+  newest release; upstream names 13.1.0 (planned 2027-01-02) as the fix. T-0047 acknowledged it on the
+  `main` and `openhands` matrix entries next to orjson's four ids and changed each entry to
+  `<package>==<version>:<ID>`, so every id carries its own version check. The shared list is unchanged at four entries.
