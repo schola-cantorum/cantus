@@ -87,4 +87,9 @@ cantus 自己不用 `pillow`；它跟著 `runtime`（在 Colab 跑 Gemma 用的 
   false-positive pass and a review of the fix. Dispositions: `reports/T-0047/stage6.md`; security
   report: `.proj.specs/0000-maintenance/review/security-T-0047.md` (no finding at the threshold).
 
-- Stage 8: open until the supply-chain workflow runs on this ticket's PR.
+- Stage 8 (2026-12-22), on the real surface: the supply-chain workflow on PR #95, run 50946069538,
+  head `dc893d0`. All three jobs passed: `main` "Group-scoped acknowledgements: 5", "No known
+  vulnerabilities found, 13 ignored"; `openhands` 5 and "9 ignored"; `mlx` 0 and "No known
+  vulnerabilities found". AC 4 is met. The PR's `ruff + mypy` fails on `_translate.py:338`, which is
+  T-0046's (PR #94). Not verified: a stale entry on a real runner (local runs only). The commit that
+  adds this record changes the ticket only.
