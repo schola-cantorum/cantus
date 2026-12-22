@@ -82,4 +82,6 @@ so.
   ticket". Reasons recorded with the decision: the other startup refusals already print
   `cantus serve: error:`; catching every `RuntimeError` in the CLI would hide bugs in student code
   that runs while the app is built. The ticket is still `todo` and blocked by T-0036 and T-0041.
-
+- 2026-12-22: stage 5 entry. #93 (T-0036) and #96 (T-0041) are on `main` (`e4d6957`), merged into this
+  branch. The user decided the open items of the earlier tickets, each as recommended; they are
+  listed at the top of `reports/T-0042/test-plan.md`.
