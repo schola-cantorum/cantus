@@ -13,7 +13,7 @@ they need no delta review (workflow.md, "Fixes after stage 6 or 7"). Verdict fix
 | S2 | A server that does not start is left running | fixed: `Run` is a context manager that stops both |
 | S3 | `VACUOUS` in the spec, `NOT VERIFIED` in the harness | fixed: the ticket and the README state the reading |
 | S4 | Docstring names a table that does not exist; steps for a new scenario incomplete | fixed: README rewritten, `SPECIAL` table |
-| S5 | Row 7 changed after approval | **put to the user** with the report of this ticket |
+| S5 | Row 7 changed after approval | the user agreed on 2026-12-22 (「同意並開 PR」) |
 | S6 | Ticket status | fixed: `review` |
 | S7 | Screens of the digit keys not in the record | fixed: all times and the slowest screen are kept and committed |
 | S8 | `Authorization` value in a committed screen | dropped: it is the harness's fake token, and showing that it is printed is the scenario's purpose |
@@ -46,6 +46,6 @@ they need no delta review (workflow.md, "Fixes after stage 6 or 7"). Verdict fix
 | F16 | `bad-token`: message without the variable, `q` never pressed, a constant time, wrapped lines | fixed |
 | F17 | A control without key presses passes | fixed |
 | F18 | Order of the digit keys differs from the plan | fixed: noted in the plan |
-| F19 | As S5 | **put to the user** |
+| F19 | As S5 | as S5 |
 | F20 | Three claims in the Comments without evidence | fixed: reworded; the refusals and the earlier runs are named as not committed |
 | F21 | "Stage 8" of the ticket against the approved table; the finding is not in T-0056 | fixed: the Comments say which list holds, and the README that T-0056 uses has the finding. T-0056's file is another ticket's and is not edited here |

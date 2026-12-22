@@ -56,7 +56,7 @@ Other terminals and operating systems; `label` at full size on the baseline; the
 
 - Row 7: two equal traces fail `real-server` instead of making it "not verified". The two Tool calls differ, so
   equal steps on the screen are the defect the scenario looks for. "Not verified" is kept for a harness that
-  expects the same steps of both.
+  expects the same steps of both. The user agreed to this change on 2026-12-22.
 - Row 11 goes further than approved: the harness also compares the installed files with the wheel and with the
   commit. In the first try a commit that does not exist was accepted; that run was stopped and not used.
 - Of the digit keys the record keeps every time and the slowest screen (`*.presses.txt`), not every screen; the other
