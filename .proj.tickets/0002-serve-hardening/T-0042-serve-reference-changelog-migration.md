@@ -2,7 +2,7 @@
 id: T-0042
 title: Serve reference page under the page runner, CHANGELOG entry and migration guide
 epic: 0002-serve-hardening
-status: todo
+status: processing
 blocked_by: [T-0031, T-0036, T-0037, T-0038, T-0039, T-0040, T-0041]
 ---
 
