@@ -57,7 +57,7 @@ Health pane 會說明 `/health` 或 `/introspection` 哪一個失敗、怎麼失
 
 | Health 顯示 | 代表什麼 |
 | --- | --- |
-| `— down (server unreachable)` | TUI 連不上 server，或連線中斷了。請檢查 URL，確認 `cantus serve` 有在執行；如果你有用 proxy，也請檢查系統的 proxy 設定 |
+| `— down (server unreachable)` | TUI 連不上 server，或連線中斷了。請檢查 URL，確認 `cantus serve` 有在執行；如果你有用 proxy，也請檢查系統的 proxy 設定，以及 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY` 這幾個環境變數 |
 | `/introspection timed out` | TUI 已經連上，但完整的回應沒有及時送到。每個請求總共有 5 秒，包含連線的時間。可能是 server 正忙，或中間的網路、proxy、tunnel 太慢。下一次刷新時 TUI 會再問一次；如果一直出現這一行，請查看 server 自己的 log，或不經過 tunnel 直接連線試試 |
 | `/introspection answered HTTP 401: Authentication required` | server 回了錯誤，後面接的是它自己給的原因。看到 `401`，請檢查 `--auth-mode` 和 token；看到 `400` 或 `403`，原因會寫出是哪一項檢查擋下請求 |
 | `— /health unreachable` | 連線失敗或中斷，所以這個端點沒有送來完整的回應 |

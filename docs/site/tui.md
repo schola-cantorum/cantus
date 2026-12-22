@@ -57,7 +57,7 @@ The Health pane says whether `/health` or `/introspection` failed, and how. Sess
 
 | Health shows | What it means |
 | --- | --- |
-| `— down (server unreachable)` | The TUI could not connect, or the connection broke. Check the URL, that `cantus serve` is running, and the proxy settings of your system if you use a proxy |
+| `— down (server unreachable)` | The TUI could not connect, or the connection broke. Check the URL, that `cantus serve` is running, and, if you use a proxy, your system's proxy settings and the variables `HTTP_PROXY`, `HTTPS_PROXY` and `ALL_PROXY` |
 | `/introspection timed out` | The TUI was connected, but the whole answer did not arrive in time. Each request has 5 seconds in all, connecting included. The server is busy, or the network, proxy or tunnel in between is slow. The TUI asks again at the next refresh; if the line stays, look at the server's own log, or connect without the tunnel |
 | `/introspection answered HTTP 401: Authentication required` | The server answered with an error, followed by the server's own reason. For `401`, check `--auth-mode` and the token. For `400` and `403`, the reason names the check that refused the request |
 | `— /health unreachable` | No whole answer came from that endpoint, because the connection failed or broke |

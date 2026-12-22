@@ -60,7 +60,7 @@ class FetchResult:
     - ``ok=False, error=<msg>``, one of:
 
       - ``<exception>: <message>``: mostly that no connection was made, by the deadline
-        (``ConnectTimeout``) or at all (``ConnectError``), or that it broke;
+        (``ConnectTimeout``) or at all (such as ``ConnectError``), or that it broke;
       - :data:`TIMED_OUT`: the request was sent, and the whole answer had not come by the deadline;
       - ``HTTP <status>``, with the answer's ``detail`` when it has one;
       - ``invalid JSON``, :data:`INVALID_RUN_ID`, or ``client closed`` after ``aclose()``.
@@ -114,10 +114,12 @@ class IntrospectionClient:
         timeout: Seconds that each request has in all, connecting included.
 
     Raises:
-        ValueError: ``timeout`` is not a finite int or float above 0, or the token or a proxy
-            setting cannot be used.
-        httpx.InvalidURL: ``url`` or the URL of a proxy cannot be used.
+        ValueError: ``timeout`` is not a finite int or float above 0, a proxy setting cannot be
+            used, or the token has a character that is not ASCII. The last can also come from a
+            request, when the environment has changed since.
+        httpx.InvalidURL: ``url`` or the URL of a proxy cannot be parsed.
         ImportError: A SOCKS proxy is set, and the package httpx needs for it is missing.
+        OSError: ``SSL_CERT_FILE`` or ``SSL_CERT_DIR`` names something that cannot be read.
     """
 
     def __init__(
@@ -172,7 +174,8 @@ class IntrospectionClient:
             await asyncio.wait({task})
         except asyncio.CancelledError:
             scope.cancel()
-            while not task.done():  # a second cancellation must not end the wait
+            # Raised again below. A second one must not end the wait for the connection to close.
+            while not task.done():
                 with suppress(asyncio.CancelledError):
                     await asyncio.wait({task})
             raise
@@ -191,7 +194,7 @@ class IntrospectionClient:
 
         try:
             http = self._http()
-        except UnicodeEncodeError:  # a ValueError too, but about the token
+        except UnicodeEncodeError:  # a ValueError too, but as a rule about the token
             raise
         except (ImportError, ValueError, httpx.InvalidURL):
             # It worked when this object was made, so the proxy settings have changed: on Windows
@@ -244,8 +247,11 @@ class IntrospectionClient:
             # One path segment whatever the server called the run. quote() leaves dots alone,
             # and ".." would climb out of the segment.
             segment = quote(run_id, safe="").replace(".", "%2E")
+        except UnicodeEncodeError:  # a lone surrogate
+            return FetchResult(ok=False, error=INVALID_RUN_ID)
+        try:
             result = await self._get(f"/introspection/workflows/{segment}")
-        except (UnicodeEncodeError, httpx.InvalidURL):  # a lone surrogate, or far too long
+        except httpx.InvalidURL:  # far too long
             return FetchResult(ok=False, error=INVALID_RUN_ID)
         if result.status == 404:
             return FetchResult(ok=True, data=None, status=404)

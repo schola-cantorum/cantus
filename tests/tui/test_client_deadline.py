@@ -12,6 +12,7 @@ import socket
 import ssl
 import time
 from collections.abc import Awaitable, Iterator
+from contextlib import suppress
 from pathlib import Path
 from typing import Any
 
@@ -283,7 +284,8 @@ async def test_unfinished_requests_do_not_use_up_the_client(
             client = IntrospectionClient(f"https://localhost:{good.port}", timeout=T)
             requests = [asyncio.ensure_future(client.snapshot()) for _ in range(count)]
             if way.startswith("cancelled"):
-                await proxy.reached(requests=100)  # as many as one pool would let through
+                with suppress(asyncio.TimeoutError):  # one pool would let only 100 through
+                    await proxy.reached(requests=count)
                 await asyncio.sleep(0.2)
                 for request in requests:
                     request.cancel()
@@ -294,9 +296,9 @@ async def test_unfinished_requests_do_not_use_up_the_client(
             result, _ = await timed(client.snapshot())
             await client.aclose()
 
+    assert in_the_way > 100, "no more than one pool holds got through"
     assert result == FetchResult(ok=True, data={}, status=200)
     assert closed
-    assert in_the_way > 100, "not enough requests got far enough to fill a pool of 100"
 
 
 def _switching(first: loopback.Script, good: Server, count: int) -> loopback.Script:
@@ -495,25 +497,29 @@ async def test_a_defect_while_a_request_is_set_up_is_not_taken_for_a_proxy(
         await client.snapshot()
 
 
-async def test_a_token_that_becomes_unusable_is_not_taken_for_a_proxy(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("name", CALLS)
+async def test_a_token_that_becomes_unusable_is_not_taken_for_something_else(
+    name: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
     client = IntrospectionClient("http://127.0.0.1:9", auth_mode="bearer", timeout=T)
     monkeypatch.setenv("CANTUS_SERVE_BEARER_TOKEN", "天")
 
     with pytest.raises(UnicodeEncodeError):
-        await client.snapshot()
+        await call(client, name)
 
 
 async def test_a_second_cancellation_still_waits_until_the_connection_is_closed() -> None:
     async with serve(loopback.takes_a_request) as server:
         client = IntrospectionClient(f"http://127.0.0.1:{server.port}", timeout=5)
-        before = asyncio.all_tasks()
+        others = asyncio.all_tasks()
         request = asyncio.ensure_future(client.snapshot())
         await server.reached(requests=1)
+        others |= {task for task in asyncio.all_tasks() if "accept" in repr(task.get_coro())}
         request.cancel()
         await asyncio.sleep(0)
         request.cancel()
         await asyncio.wait({request}, timeout=1)
 
         assert request.cancelled()
-        assert asyncio.all_tasks() - before == set(), "a request goes on after its caller was told"
+        assert asyncio.all_tasks() - others == set(), "a request goes on after its caller was told"
         assert await server.all_closed()
