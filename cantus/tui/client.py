@@ -119,7 +119,7 @@ class IntrospectionClient:
             request, when the environment has changed since.
         httpx.InvalidURL: ``url`` or the URL of a proxy cannot be parsed.
         ImportError: A SOCKS proxy is set, and the package httpx needs for it is missing.
-        OSError: ``SSL_CERT_FILE`` or ``SSL_CERT_DIR`` names something that cannot be read.
+        OSError: ``SSL_CERT_FILE`` names something that cannot be read.
     """
 
     def __init__(

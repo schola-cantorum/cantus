@@ -290,6 +290,7 @@ async def test_unfinished_requests_do_not_use_up_the_client(
                 for request in requests:
                     request.cancel()
             await asyncio.wait(requests, timeout=T + 3)
+            ended_early = sum(request.cancelled() for request in requests)
             in_the_way = len(proxy.requests) if unanswered else sum(p.answered for p in proxy.peers)
             closed = await proxy.all_closed()
 
@@ -297,6 +298,7 @@ async def test_unfinished_requests_do_not_use_up_the_client(
             await client.aclose()
 
     assert in_the_way > 100, "no more than one pool holds got through"
+    assert ended_early == (count if way.startswith("cancelled") else 0)
     assert result == FetchResult(ok=True, data={}, status=200)
     assert closed
 
