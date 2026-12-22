@@ -1,0 +1,43 @@
+---
+id: T-0057
+title: Changelog, migration guide and one full harness run for the epic
+epic: 0005-tui-availability
+status: todo
+blocked_by: [T-0052, T-0053, T-0054, T-0049, T-0055, T-0056, T-0042]
+---
+
+## Context
+
+User story 8 and AC-16: the epic changes texts, limits, timing and exported symbols that students build on.
+Shared rules: `.proj.specs/0005-tui-availability/ticket-rules.md`.
+
+## Deliverable
+
+A student who upgrades finds every changed behaviour in one place, and one build is shown to pass every
+real-terminal scenario.
+
+## Acceptance criteria
+
+- AC-16 (TR-61). The entries are built from the running contract lists in the Comments of every ticket, and
+  name at least the spec's twelve items; each list item is either in the guide or listed here with the
+  reason it is not.
+- Migration code blocks have been run, before and after.
+- **The version** (K2-10): the user names it when this ticket starts. Without an answer the ticket is
+  `pending`, not finished under a made-up name.
+- All scenarios of the harness pass on one build of this branch. A failure that needs a change under
+  `cantus/` gets a ticket of its own, which blocks this one.
+
+## Review findings carried
+
+K2-10 (P2).
+
+## Stage 8
+
+AC-17, AC-18 and AC-19 together on one build, `quit-` scenarios on Python 3.13 and 3.10.
+
+## 給使用者（zh-TW）
+
+把這個 epic 改變的所有行為寫進 CHANGELOG 和 migration guide，讓升級的學生知道要改什麼，並在同一個版本上把所有真實
+終端機情境完整跑過一次。開始時會請你決定版本號。
+
+## Comments

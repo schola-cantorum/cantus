@@ -1,0 +1,117 @@
+"""server.py <port> <mode-file>: a stub `cantus serve` whose behaviour is the word in the mode file.
+
+fast            small honest answers
+drip-<what>     introspection, health, or the trace of one run (r1, r2) comes one byte a second
+late-r0         the first request for the trace of run r0 takes 3 s, every other answer is immediate
+gzip            /introspection is gzip-encoded whatever the client asked for
+toolarge        /introspection is valid JSON of 1 MiB + 1 byte
+tiny            /introspection holds about 1 MB of two-byte sessions
+product         1000 nodes with one id and 1000 edges
+label           one node with a label of 900 kB and 999 edges to it (label-small: 20 kB)
+collide         as many nodes as fit 1 MiB, with integer ids that Python hashes to one value
+chunks          /introspection is a 1 MiB body in chunks of one byte
+informational   /introspection is an endless run of `100 Continue` answers
+wide-cell       one session with a source of 900 kB, then 999 small ones
+wide            1000 sessions and 1000 Tools with long values, 1000 steps; just under 1 MiB
+
+Each request is one line in the log: time, mode, path.
+"""
+
+import gzip
+import json
+import pathlib
+import sys
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+MODE = pathlib.Path(sys.argv[2])
+LOG = MODE.with_suffix(".log")
+MIB = 1024 * 1024
+LATE = []
+
+
+def session(i, width=4):
+    return {"id": f"r{i}", "source": "s" * width, "status": "completed", "started_at": "t", "event_count": 1}
+
+
+def small(value):
+    return json.dumps(value, separators=(",", ":")).encode()
+
+
+def label(size):
+    return {"nodes": [{"id": 0, "label": "L" * size}], "edges": [{"source": 0, "target": 0}] * 999}
+
+
+BASE = {"sessions": [session(i) for i in range(3)], "tools": [], "queues": [], "permissions": {}, "dataflow": {}}
+GRAPHS = {
+    "product": {"nodes": [{"id": "a"}] * 1000, "edges": [{"source": "a", "target": "a"}] * 1000},
+    "label": label(900_000),
+    "label-small": label(20_000),
+    "collide": {"nodes": [{"id": (2**61 - 1) * i} for i in range(32_000)], "edges": []},
+}
+WIDE = {
+    **BASE,
+    "sessions": [session(i, 400) for i in range(1000)],
+    "tools": [{"name": f"t{i}", "description": "d" * 400, "args_schema": {}} for i in range(1000)],
+}
+
+
+def body(mode, what):
+    if what == "health":
+        return b'{"cantus_version": "stub"}'
+    if what != "introspection":
+        n, text = (1000, "x" * 900) if mode == "wide" else (1, f"trace-of-{what}")
+        return json.dumps({"steps": [{"index": i, "kind": "k", "type": "t", "summary": text} for i in range(n)]}).encode()
+    if mode in ("toolarge", "chunks"):
+        raw = small(BASE)
+        return raw + b" " * (MIB + (mode == "toolarge") - len(raw))
+    if mode == "tiny":
+        return small({**BASE, "sessions": [0] * 500_000})
+    if mode == "wide-cell":
+        return small({**BASE, "sessions": [session(0, 900_000)] + [session(i) for i in range(1, 1000)]})
+    if mode in GRAPHS:
+        return small({**BASE, "dataflow": GRAPHS[mode]})
+    return small(WIDE if mode == "wide" else BASE)
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def do_GET(self):
+        what = self.path.rsplit("/", 1)[1]
+        mode = MODE.read_text().strip()
+        with LOG.open("a") as log:
+            log.write(f"{time.time():.2f} {mode} {self.path}\n")
+        raw, slow = body(mode, what), mode == f"drip-{what}"
+        if mode == "late-r0" and what == "r0" and not LATE:
+            LATE.append(True)
+            time.sleep(3)
+        zipped = mode == "gzip" and what == "introspection"
+        raw = gzip.compress(raw) if zipped else raw
+        try:
+            while mode == "informational" and what == "introspection":
+                self.wfile.write(b"HTTP/1.1 100 \r\n\r\n" * 4096)
+            self.send_response(200)
+            if zipped:
+                self.send_header("Content-Encoding", "gzip")
+            if mode == "chunks" and what == "introspection":
+                self.send_header("Transfer-Encoding", "chunked")
+                self.end_headers()
+                self.wfile.write(b"".join(b"1\r\n%c\r\n" % byte for byte in raw) + b"0\r\n\r\n")
+                return
+            self.send_header("Content-Length", str(len(raw) + (600 if slow else 0)))
+            self.end_headers()
+            for _ in range(600 if slow else 0):
+                self.wfile.write(b" ")
+                self.wfile.flush()
+                time.sleep(1)
+            self.wfile.write(raw)
+        except OSError:
+            self.close_connection = True
+
+    def log_message(self, *args):
+        pass
+
+
+if __name__ == "__main__":
+    ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), Handler).serve_forever()

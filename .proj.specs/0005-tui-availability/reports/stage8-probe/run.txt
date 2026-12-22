@@ -1,0 +1,66 @@
+== Python 3.13, all scenarios but `label`
+macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1 tmux 3.6b
+3.13.11 textual 8.2.8 httpx 0.29.0 <workdir>/env3.13/lib/python3.13/site-packages/cantus/__init__.py
+stray processes of earlier runs: []
+quit-poll          digits: not measured; q 0.31s, exit status 0, traceback False
+                   texts: not read
+gzip               digits: 48 presses, slowest 0.07s; q 0.33s, exit status 0, traceback False
+                   texts: []
+toolarge           digits: 50 presses, slowest 0.05s; q 0.31s, exit status 0, traceback False
+                   texts: []
+quit-startup       digits: not measured; q NOT handled in 6s
+                   texts: not read
+startup            digits: 2 presses, one NOT handled in 6s; q NOT handled in 6s
+                   texts: not read
+startup-health     digits: 2 presses, one NOT handled in 6s; q NOT handled in 6s
+                   texts: not read
+refresh            digits: 2 presses, one NOT handled in 6s; q NOT handled in 6s
+                   texts: not read
+select             digits: 2 presses, one NOT handled in 6s; q NOT handled in 6s
+                   texts: not read
+highlight          digits: 2 presses, one NOT handled in 6s; q NOT handled in 6s
+                   texts: not read
+bad-token          ended True, exit status 0, traceback True, token printed True
+                   texts: []
+quit-refresh       digits: not measured; q NOT handled in 6s
+                   texts: not read
+quit-trace         digits: not measured; q NOT handled in 6s
+                   texts: not read
+late-answer        r1 selected; the Inspector showed [['run r1 · ssss · completed', '[0] k :: t :: trace-of-r1'], ['run r0 · ssss · completed', '[0] k :: t :: trace-of-r0']]
+real-server        tabs as expected {'1': True, '2': True, '3': True, '4': True}; q 0.32s, exit status 0, traceback False
+                   traces: [['run 3fc640e2 · tool:add · completed', "[0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a', 'b']", "[1] observation :: ToolObservation :: ToolObservation tool='add' result_type=int"], ['run 353c3d3f · tool:add · error', "[0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['wrong']", "[1] observation :: ToolErrorObservation :: ToolErrorObservation tool='add'"]]
+control            digits: 48 presses, slowest 0.06s; q 0.30s, exit status 0, traceback False
+                   texts: []
+chunks             digits: 20 presses, slowest 0.44s; q 0.30s, exit status 0, traceback False
+                   texts: []
+informational      digits: 22 presses, slowest 0.24s; q 0.29s, exit status 0, traceback False
+                   texts: []
+tiny               digits: 2 presses, one NOT handled in 6s; q NOT handled in 6s
+                   texts: not read
+product            digits: 2 presses, one NOT handled in 6s; q NOT handled in 6s
+                   texts: not read
+label-small        digits: 20 presses, slowest 4.88s; q 3.97s, exit status 0, traceback False
+                   texts: []
+collide            digits: 2 presses, one NOT handled in 6s; q 2.10s, exit status 0, traceback False
+                   texts: not read
+wide               digits: 38 presses, slowest 0.33s; q 0.32s, exit status 0, traceback False
+                   texts: []
+wide-inspector     digits: 20 presses, slowest 0.65s; q 0.47s, exit status 0, traceback False
+                   texts: []
+wide-cell          digits: 24 presses, slowest 0.77s; q 0.33s, exit status 0, traceback False
+                   texts: []
+
+== Python 3.10, quitting
+macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1 tmux 3.6b
+3.10.19 textual 8.2.8 httpx 0.29.0 <workdir>/env3.10/lib/python3.10/site-packages/cantus/__init__.py
+stray processes of earlier runs: []
+quit-poll          digits: not measured; q 0.31s, exit status 0, traceback False
+                   texts: not read
+quit-startup       digits: not measured; q NOT handled in 6s
+                   texts: not read
+quit-refresh       digits: not measured; q NOT handled in 6s
+                   texts: not read
+quit-trace         digits: not measured; q NOT handled in 6s
+                   texts: not read
+control            digits: 46 presses, slowest 0.07s; q 0.28s, exit status 0, traceback False
+                   texts: []

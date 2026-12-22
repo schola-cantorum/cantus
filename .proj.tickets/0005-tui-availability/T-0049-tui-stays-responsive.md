@@ -1,0 +1,57 @@
+---
+id: T-0049
+title: Keys keep working while requests run
+epic: 0005-tui-availability
+status: todo
+blocked_by: [T-0052]
+---
+
+## Context
+
+User stories 1 and 6 and AC-07, AC-08, AC-13: startup, `r`, a cursor move and Enter wait for the server
+inside the message handler, so no key works meanwhile, not even `q`. This id was announced for "time and
+selection"; the breakdown moved the deadline (D2) to T-0052 and what the Inspector shows for a selection (D8,
+most of D6) to T-0055. Shared rules: `.proj.specs/0005-tui-availability/ticket-rules.md`.
+
+## Deliverable
+
+Against a server of any speed, every key takes effect at once, `q` leaves cleanly, and an answer for a run
+that is no longer selected is not drawn.
+
+## Acceptance criteria
+
+- AC-07 (TR-22 to TR-24, TR-73). `Down` after `r` is part of TR-23 (K2-8).
+- AC-08 (TR-25 to TR-29, TR-74), with the number of ticks and the time watched fixed in the test plan
+  (V2-16).
+- AC-13 (TR-53; TR-54 is T-0052's) and TR-55.
+- From AC-09: TR-33 and TR-34, so that a poll neither repeats nor restarts a slow trace. A rebuild posts no
+  highlight event (C2-13).
+- **The cancelling half of TR-42 and TR-43:** when the list becomes empty or the cursor's row has no usable
+  id, the request in flight is cancelled and its answer is not drawn. Without it, this ticket would let a
+  late answer overwrite a correct screen, which today's waiting poll cannot.
+- An Inspector request that a subclass cancelled frees its slot: the next refresh, `r` or Enter asks again
+  (C2-4, R2-9).
+- `late-answer` passes only when the Inspector showed r1 and its trace, and never r0 afterwards (V2-2).
+- The contract list also names: `run_test()` raises Textual's `WorkerFailed` around the original exception
+  (K2-3); an injected client's calls are now cancelled (K2-4); `on_worker_state_changed` sees the app's
+  workers (C2-13).
+- Until T-0055 lands, the Inspector keeps the previous trace on screen until the new one arrives, as today.
+- The TUI page and its mirror: `r` does nothing while a refresh runs; the shell prompt can wait for a name
+  lookup after `q` (TR-58, TR-59).
+
+## Review findings carried
+
+V2-2 (P1); C2-4 (part), C2-13 (part), V2-16, K2-3, K2-4, K2-8, R2-9 (P2).
+
+## Stage 8
+
+AC-17 (TR-62): `startup`, `startup-health`, `refresh`, `highlight`, `select`. TR-65: `late-answer`. TR-66: the four
+`quit-` scenarios on Python 3.13 and 3.10. `control`.
+
+## 給使用者（zh-TW）
+
+現在只要 server 很慢，啟動時、按 `r`、移動游標或按 Enter 之後，所有按鍵都沒有反應，連 `q` 也不能離開。做完後等待都在
+背景進行，按鍵隨時有作用，`q` 能乾淨離開，也不會再發生「選了新的 run，畫面卻跳回舊的」。「載入中」的顯示由另一張票
+（T-0055）處理。
+
+## Comments
