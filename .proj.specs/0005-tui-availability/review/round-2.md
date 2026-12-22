@@ -87,7 +87,10 @@ AC-12's "no other value is shortened" and is therefore the user's decision.
 ## Dispositions
 
 - **Size signal:** the user decided on 2026-12-22 to keep one epic (「維持一個 epic」).
-- **R2-4:** put to the user, not answered yet.
+- **R2-4:** the user decided on 2026-12-22 to limit how much text one pane draws (「加上上限」). What is over
+  the limit is not drawn and a notice says so. This is an exception to AC-12's "no other value is
+  shortened" and to E9. The ticket that takes it measures the number, with values that grow when they
+  are escaped, and puts it to the user in its stage 5 test plan; the spec stays frozen.
 - The other findings are assigned at stage 4, with those not taken shown to the user.
 
 ## The reports, as returned
