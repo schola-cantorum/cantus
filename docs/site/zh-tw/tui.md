@@ -33,7 +33,7 @@ cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 
 | 鍵 | 分頁 | 顯示內容 |
 | --- | --- | --- |
-| `1` | **Dashboard** | 主總覽。左側是 Sessions 清單（最近被 dispatch 的那幾個 run），右側由上到下堆疊著 Queue（各 channel 的 queue 深度）與 Health（server 是否連得上，外加 `cantus_version`） |
+| `1` | **Dashboard** | 主總覽。左側是 Sessions 清單（最近被 dispatch 的那幾個 run），右側由上到下堆疊著 Queue（各 channel 的 queue 深度）與 Health（server 有沒有回應、它的 `cantus_version`，以及出錯時[是哪裡出了問題](#server-拒絕請求或送來奇怪的資料時)） |
 | `2` | **Tools** | 列出伺服器上每個 tool 的名稱、說明與引數名稱；若有 run 正在進行、且當下用到某個 tool，那個 tool 會被標記出來 |
 | `3` | **Permissions** | 目前生效的認證設定：`auth_mode`、`dashboard_requires_auth` / `introspection_requires_auth` 這兩個 flag，以及被 auth gate 擋住的路徑清單。token 值**永遠不會**顯示 |
 | `4` | **Dataflow** | 由 registry 與 channels 推導出來的靜態元件拓樸（節點與邊：serve、event stream、各個 tool、各個 channel） |
@@ -50,6 +50,22 @@ cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 | `q` | 離開 |
 
 Inspector 裡顯示的 workflow 步驟 `summary` 是一份**結構投影**，而且 server 端早就先幫你去敏感過了。它只保留 tool 名稱、引數的**鍵名**，以及結果的**型別名稱**；引數值、結果值、原始例外訊息則**一律不收**。也因為這樣，就算你連的是一台對外曝光的 server，Inspector 也不會把 secret 或 PII 漏出來。
+
+## server 拒絕請求或送來奇怪的資料時
+
+Health pane 會說明是哪個端點失敗、怎麼失敗。其他 pane 會留著上一次成功抓到的資料，直到下一次刷新成功。
+
+| Health 顯示 | 代表什麼 |
+| --- | --- |
+| `— down (server unreachable)` | 完全沒有回應。請檢查 URL，並確認 `cantus serve` 有在執行 |
+| `/introspection answered HTTP 401: Authentication required` | server 回了錯誤，後面接的是它自己給的原因。看到 `401`，請檢查 `--auth-mode` 和 token；看到 `400` 或 `403`，原因會寫出是哪一項檢查擋下請求 |
+| `/health unreachable` | 這個端點沒有回應，但另一個端點有 |
+| `/introspection sent an invalid response` | 回來的內容不是 TUI 看得懂的 JSON，URL 可能指到 `cantus serve` 以外的服務 |
+
+server 送來的所有內容，TUI 一律當成純文字顯示：
+
+- `?` 代表這個值的種類不對，例如該是數字的地方送來文字。
+- 看不見的字元，或會影響終端機的字元，會顯示成代碼：`\x1b` 是 escape 字元，`\x0a` 是換行，`\u202e` 會讓後面的文字反向排列。
 
 ## 三種認證模式
 
