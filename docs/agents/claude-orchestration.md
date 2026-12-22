@@ -9,20 +9,29 @@ settings in [codex.md](codex.md); nothing here applies to it.
 | Role | Where | Model | Used for |
 |---|---|---|---|
 | Main session | the conversation | the session's current model (the user's selection; no model ID is fixed here) | planning, cognition, discussion: understanding, decisions, synthesis, user communication; loads the project skills |
-| `harness-reviewer` | `.claude/agents/` | `claude-opus-5-5`, effort `high` | red teaming: spec-review axes (stage 3), code-review axes (stage 6), security candidate and false-positive passes (stage 7) |
-| `harness-challenger` | `.claude/agents/` | `claude-opus-5-5`, effort `xhigh` | metacognition: examines the main session's plans, decisions and findings and the reasoning behind them; does none of the work |
-| `harness-executor` | `.claude/agents/` | `claude-sonnet-5-5`, effort `medium` | applying an approved, fully specified change and running the named checks |
+| `harness-reviewer` | `.claude/agents/` | `claude-opus-5-6`, effort `high` | red teaming: spec-review axes (stage 3), code-review axes (stage 6), security candidate and false-positive passes (stage 7) |
+| `harness-challenger` | `.claude/agents/` | `claude-opus-5-6`, effort `xhigh` | metacognition: examines the main session's plans, decisions and findings and the reasoning behind them; does none of the work |
+| `harness-executor` | `.claude/agents/` | `claude-sonnet-5-6`, effort `medium` | applying an approved, fully specified change and running the named checks |
 | `harness-researcher` | `.claude/agents/` | inherit | primary-source research that feeds the main session |
 
-This split is the user's choice for this project. The reviewer runs Opus 5.5
-because its prompting page reports stronger code review than Opus 5 (more bugs
-caught, fewer false alarms); effort `high` sits above the Opus 5.5 default of
-`medium`. The challenger runs Opus 5.5 at `xhigh`, a step above the reviewer, because its job is to examine
-reasoning. The executor runs Sonnet 5.5 at `medium`, the level its prompting page
-suggests for well-specified agentic work. The main session and the challenger
-are the same model whenever the session runs Opus 5.5; the challenger then
-differs by fresh context, role and its fixed effort, not by model. None of
-this has been measured here; revisit it with evidence from real runs.
+This split is the user's choice for this project, and so are the models (the newest
+Opus and Sonnet, chosen 2026-12-22) and the efforts. The sources in this paragraph
+were read on that date. The Opus 5.6 prompting page says nothing about code review,
+and the gains over Opus 5 that the Opus 5.5 page reports are not evidence for Opus 5.6.
+The [launch post](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6) gives no
+code-review result for Opus 5.6 either. It does report better vulnerability finding
+than Opus 5.5 (Anthropic's internal CVE Rediscovery evaluation, 91.2% against 81.2%),
+measured with cyber and bio safeguards off. Claude Code runs with them on: a flagged security request in a
+subagent [re-runs on another model or fails](https://code.claude.com/docs/en/model-config#subagents-switch-or-fail-without-asking),
+so a pass, most likely at stage 7, may not run on the model in the table. The
+[effort page](https://platform.claude.com/docs/en/build-with-claude/effort) says to
+start both models at `medium`, their default, and to retest, because the levels are
+calibrated differently from 5.5. The efforts here were chosen for 5.5 and kept: the
+reviewer at `high`, the challenger at `xhigh`, a step above the reviewer, because its
+job is to examine reasoning, and the executor at `medium`. When the session runs
+Opus 5.6, the main session, the reviewer and the challenger are the same model; the
+two roles then differ from it by fresh context, role and pinned effort, not by model.
+None of this has been measured here; revisit it with evidence from real runs.
 
 ## Delegating
 
@@ -91,9 +100,11 @@ documents those files tell them to read, and the handoff; write a handoff for
 its reader, for example stating scope explicitly when it goes to the executor.
 Official prompting pages:
 
+- Claude Opus 5.6: <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6>
 - Claude Opus 5.5: <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5>
 - Claude Opus 5: <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5>
 - Claude Opus 4.8: <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8>
+- Claude Sonnet 5.6: <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6>
 - Claude Sonnet 5.5: <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5>
 - Claude Sonnet 5: <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5>
 - All current models: <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices>
@@ -107,24 +118,39 @@ The differences that most often change the text:
   section, not just the first"); they do not generalize an instruction.
 - **Verification:** Opus 5 verifies its own work unprompted, so skip
   "double-check" steps in text it reads. The Opus 5.5 page treats Opus 5
-  patterns as a starting point, so test the same removal there.
+  patterns as a starting point, so test the same removal there. The Opus 5.6
+  page (read 2026-12-22) does not mention self-verification; it says to keep Opus 5.5
+  prompts and change them only where a behaviour it describes shows up, so treat
+  Opus 5.6 like Opus 5.5 here.
+- **Reviewer and challenger handoffs** (Opus 5.6, read 2026-12-22): its page,
+  written for direct API use, says it writes more concisely than Opus 5.5, in rare
+  cases too tersely for detailed work, and on some tasks with search or document
+  tools can read more than the task needs. If earlier reports came back thin, ask
+  for each finding's full evidence in the handoff; at stage 3, decide that before the
+  prompt is frozen.
 - **Frontend direction:** for Opus 5.5, name the default styles to avoid. For
   Opus 4.8 and Sonnet 5, give a concrete alternative spec or ask for several
   directions for the user to choose from.
-- **Executor handoffs** (Sonnet 5.5, read 2026-11-17): its page treats Sonnet 5
-  patterns as a starting point and says effort levels were recalibrated. It
-  tends to add tests, documentation and small supporting files nobody asked
-  for, and at `medium` it sometimes stops to ask before the work is done; the
-  role file tells it to do neither, so list every file a handoff expects.
+- **Executor handoffs** (Sonnet 5.6, read 2026-12-22): its page says it sometimes
+  makes changes nobody asked for, can stop to ask more often than wanted, and
+  sometimes leaves important details out of its report. The role file addresses the
+  first two in its own words. For its sample texts the page reports limits: the one
+  against stopping to ask made guesses and unrequested edits more likely, and adding
+  the one against unrequested changes helped less on coding tasks. List every
+  file a handoff expects, and ask the report to name what failed, what was assumed
+  and what was not read or tested.
 - **Delegation** matters only for a model that can delegate. The main session
   on Opus 5 delegates readily and needs damping; on Opus 4.8 it delegates rarely.
 
 ## Changing the assignment
 
 Model IDs live in each role's `model:` frontmatter; Claude Code accepts an alias,
-a full model ID or `inherit`. A full model ID only works on a Claude Code version
-that recognizes it; an older version fails the delegation with an unrecognized
-model error, so update Claude Code or fall back to `inherit`. After adding or renaming a role, start a new
+a full model ID or `inherit`. A model can require a minimum Claude Code version;
+below it the API refuses the request with "Claude Code … does not support this
+model" ([error reference](https://code.claude.com/docs/en/errors)), so update Claude
+Code and start a new session, or fall back to `inherit`. For Opus 5.6
+and Sonnet 5.6, Claude Code's [model page](https://code.claude.com/docs/en/model-config)
+asks for v2.1.354 or later (both read 2026-12-22). After adding or renaming a role, start a new
 session and confirm it in `/agents`: a running session may not see new role
 files. If an account lacks a pinned model, or the model is retired, set that role
 to `inherit` or a current model and update the table above. A role's `effort:`
