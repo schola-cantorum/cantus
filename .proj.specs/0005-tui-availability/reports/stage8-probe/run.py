@@ -85,6 +85,7 @@ UP = (("1", "up · cantus stub"),)
 TOGETHER = {
     "startup": Scenario("drip-introspection", ROLL_UP, TIMED_OUT, None, read_by=READ_BY),
     "startup-health": Scenario("drip-health", HEALTH, (("1", "— /health timed out"),), None, read_by=READ_BY),
+    "poll-slow": Scenario("drip-introspection", ROLL_UP, TIMED_OUT, read_by=READ_BY),
     "refresh": Scenario("drip-introspection", ROLL_UP, TIMED_OUT, PAUSED, "r", ("r",), read_by=READ_BY),
     "highlight": Scenario(
         "drip-r1", TRACE + "r1", (("5", "run r1 ·"), ("5", "timed out")), IN_SESSIONS, "Down",

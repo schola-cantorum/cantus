@@ -8,7 +8,7 @@ measurements (`design-probes.md` in this folder). The user has not read this tab
 
 Seams, all confirmed at `/to-spec`: `IntrospectionClient` against a loopback server that controls timing and
 bytes (S4); `CantusTUI` through Textual's pilot with an injected client; the TUI page; `pyproject.toml`; the
-installed command in a terminal (stage 8). T is 1 s in the tests unless a row says otherwise. New files:
+installed command in a terminal (stage 8). T is 2 s, as the spec says. New files:
 `tests/tui/loopback.py` (server, HTTP proxy, a certificate made at test time) and `tests/tui/test_client_deadline.py`.
 Every test there has an outer limit of its own, because today's client can wait for ever, and clears the proxy
 variables.
@@ -24,7 +24,7 @@ variables.
 | 7 | R | A proxy that never answers `CONNECT`: `ConnectTimeout: …` by T + 1 s, `status` None | AC-02; TR-68 | - |
 | 8 | G | The same for an unanswered TLS handshake, direct and behind a proxy, and for a name lookup that hangs | AC-02; TR-07, TR-68, C2-6 | `httpx.ConnectTimeout` from the library too (respx). Mutation: always `TIMED_OUT` |
 | 9 | G | Refused, a name that does not resolve and a connection that breaks in mid-body are errors that are not `TIMED_OUT` and have no status | AC-02; TR-06, TR-08, C2-6 | mutations: every library error is a timeout; it carries a status |
-| 10 | G | The second of two requests to a server that then goes silent is `TIMED_OUT` | AC-01; TR-69 | mutation: "connected" remembered from the first |
+| 10 | G | The second of two requests to a server that then goes silent is `TIMED_OUT` | AC-01; TR-69 | mutation: never `TIMED_OUT` |
 | 11 | R | After 120 unfinished requests through a proxy the next one succeeds, and the proxy saw all their connections close within 1 s | R2-3 | cancelled in the handshake; timed out in it; handshake with a peer that speaks no TLS. The proxy counts more than 100 answered `CONNECT`, else the test fails |
 | 12 | G | Two requests at once each get their own result | R2-3 | one connected to a silent server, one in a handshake that is never answered; one cancelled while the other is answered. Mutation: "connected" kept on the client |
 | 13 | R | Cancelling the caller raises `CancelledError` within 1 s and the peer sees the connection close within 1 s, with garbage collection off | AC-13; TR-54 | direct handshake (red today), handshake behind a proxy (red today), before the headers, in mid-body. Mutations: catch the cancellation; do not close the stream |
@@ -48,7 +48,8 @@ By hand, once: the client's tests on httpx 0.27.0 with Python 3.10 (C2-17). Exis
 - **The stream of a cancelled handshake is closed explicitly.** httpcore forgets it, and the socket stayed open until a
   garbage collection.
 - httpx's `trace` extension tells whether the request itself began to be sent. The extra therefore asks for
-  `httpcore>=1.0.6` (older ones fail with a SOCKS proxy, or raise a bare `ssl.SSLError`), and declares `anyio` and `rich`.
+  `httpcore>=1.0.9` (before 1.0.3 they fail with a SOCKS proxy, before 1.0.6 a bad certificate raises a bare `ssl.SSLError`, and 1.0.9 is the
+  first that asks for a repaired h11), and declares `anyio>=4.16` and `rich`.
 
 **What this costs.** No connection is reused: each request connects anew, with a handshake for `https`. TR-69's "kept-alive
 connection" no longer exists; AC-01 is read as "also for a second request" (row 10). The tunnel measurements of
@@ -80,6 +81,16 @@ began, every digit key works meanwhile, `q` ends with status 0. On the baseline 
 
 ## Not covered
 
-A proxy that is a real product; Windows. `anyio` below 4.16 can leave a socket open until a garbage collection when a
-cancellation falls on the instant a TCP connection completes; 0.7.1 does so more often, and no floor is set for it. A
-connection that the peer resets while it is being made can do the same through asyncio itself.
+A proxy that is a real product; Windows; system proxy settings that change (an environment variable stands in for them). A
+connection that the peer resets while it is being made can stay open until a garbage collection, through asyncio itself; 0.7.1 does
+the same.
+
+## Notes added during the work (2026-12-22)
+
+- T was 1 s at first; the stage-6 review pointed at the spec's 2 s.
+- Row 10 named a mutation that cannot fail it; row 12 is the row that fails for it.
+- Rows added by the reviews, each red first: a proxy setting that becomes unusable is a failed request; the client keeps no token; a
+  defect or an unusable token while a request is set up is not taken for a proxy; a second cancellation still waits for the connection
+  to close. Row 11 also cancels and times out in `CONNECT`.
+- `anyio` below 4.16 left more sockets open in this design than in 0.7.1 when a cancellation met a connection being made, so the floor
+  was set after all.
