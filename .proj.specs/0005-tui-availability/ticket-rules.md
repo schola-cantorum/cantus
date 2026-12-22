@@ -26,9 +26,10 @@ Two readings hold for every ticket:
 
 ## 2. Process
 
-- **Merging.** Whether product PRs may merge before the 0.7.1 tag is the user's decision and is **open**;
-  the recommendation is to wait. Until it is answered, no PR of an epic ticket is proposed for merging.
-  T-0051 and the specs PR change no shipped file and are not affected.
+- **Merging.** Every product PR of this epic waits for the v0.7.1 tag (user decision, 2026-12-22: 「全部等 tag」),
+  T-0054 included; 0.7.1 lists the token in a crash as a known issue. Work on ticket branches may go on
+  before. T-0051 and the specs PR change no shipped file and do not wait. Each merge still needs the user's
+  approval of that change (hard rule 6).
 - **Files left alone until T-0042 is on `main`:** the CLI module, `CHANGELOG.md`, `docs/migrations/`, the serve and
   desktop quickstart pages with their mirrors, and the page-runner files under `tests/docs/`.
 - **Order.** One session works the tickets one after the other: T-0051, T-0052, T-0053, T-0056, T-0049, T-0055, T-0054, T-0057; T-0054 may
