@@ -16,9 +16,11 @@ from __future__ import annotations
 
 from typing import Any
 
+from textual.content import Content
 from textual.widgets import DataTable, Static
 
 from cantus._deprecation import warn_legacy
+from cantus.tui._text import display
 
 PLACEHOLDER = "—"
 NO_TRACE_TEXT = "(no recorded steps for this run)"
@@ -27,8 +29,11 @@ NO_DATAFLOW_TEXT = "(no components to display)"
 
 
 def short_id(value: str, width: int = 8) -> str:
-    """Trim a long run id to a stable short prefix for display."""
-    return value[:width] if value else ""
+    """Trim a long run id to a stable short prefix for display.
+
+    Cut first and escaped after, so that an escape is never cut in half.
+    """
+    return display(value[:width]) if value else ""
 
 
 def session_counts(sessions: list[dict[str, Any]]) -> dict[str, int]:
@@ -49,10 +54,10 @@ def max_queue_depth(queues: list[dict[str, Any]]) -> int | None:
 
 def format_step(step: dict[str, Any]) -> str:
     """Render one workflow step as a single display line."""
-    index = step.get("index", "?")
-    kind = step.get("kind", "")
-    type_ = step.get("type", "")
-    summary = step.get("summary", "")
+    index = display(step.get("index", "?"))
+    kind = display(step.get("kind", ""))
+    type_ = display(step.get("type", ""))
+    summary = display(step.get("summary", ""))
     return f"[{index}] {kind} :: {type_} :: {summary}"
 
 
@@ -97,12 +102,12 @@ def format_dataflow(graph: dict[str, Any]) -> str:
     lines: list[str] = []
     for n in nodes:
         node_id = n.get("id")
-        label = n.get("label") or node_id or ""
-        kind = n.get("kind", "")
+        label = display(n.get("label") or node_id or "")
+        kind = display(n.get("kind", ""))
         lines.append(f"{label} [{kind}]")
         for e in edges_by_source.get(node_id, []):
-            target_label = label_by_id.get(e.get("target"), e.get("target", ""))
-            edge_label = e.get("label", "")
+            target_label = display(label_by_id.get(e.get("target"), e.get("target", "")))
+            edge_label = display(e.get("label", ""))
             lines.append(f"  --{edge_label}--> {target_label}")
     return "\n".join(lines)
 
@@ -120,8 +125,8 @@ def format_inspector_header(run_id: str, session: dict[str, Any] | None) -> str:
     """
     parts = [f"run {short_id(run_id)}"]
     if session is not None:
-        source = str(session.get("source", ""))
-        status = str(session.get("status", ""))
+        source = display(session.get("source", ""))
+        status = display(session.get("status", ""))
         if source:
             parts.append(source)
         if status:
@@ -129,7 +134,22 @@ def format_inspector_header(run_id: str, session: dict[str, Any] | None) -> str:
     return " · ".join(parts)
 
 
-class SessionsPane(DataTable[str]):
+def _add_cells(table: DataTable[Content], *cells: str) -> None:
+    """Add a row whose cells are drawn as they are: Textual parses a ``str`` as markup."""
+    table.add_row(*(Content(cell) for cell in cells))
+
+
+class _TextPane(Static):
+    """A pane of plain lines; ``body`` is the text on screen."""
+
+    body: str
+
+    def _show(self, text: str) -> None:
+        self.body = text
+        self.update(Content(text))
+
+
+class SessionsPane(DataTable[Content]):
     """Master list of recent runs; the row cursor drives the Inspector pane."""
 
     def on_mount(self) -> None:
@@ -150,13 +170,13 @@ class SessionsPane(DataTable[str]):
             run_id = str(s.get("id", ""))
             self._run_ids.append(run_id)
             self._sessions_by_id[run_id] = s
-            self.add_row(
+            _add_cells(
+                self,
                 short_id(run_id),
-                str(s.get("source", "")),
-                str(s.get("status", "")),
-                str(s.get("started_at", "")),
-                str(s.get("event_count", 0)),
-                key=run_id or None,
+                display(s.get("source", "")),
+                display(s.get("status", "")),
+                display(s.get("started_at", "")),
+                display(s.get("event_count", 0)),
             )
         if previous and previous in self._run_ids:
             self.move_cursor(row=self._run_ids.index(previous))
@@ -173,7 +193,7 @@ class SessionsPane(DataTable[str]):
         return self._sessions_by_id.get(run_id) if run_id else None
 
 
-class ToolsPane(DataTable[str]):
+class ToolsPane(DataTable[Content]):
     """Registered tools with an argument summary and an active-run marker."""
 
     def on_mount(self) -> None:
@@ -187,10 +207,11 @@ class ToolsPane(DataTable[str]):
         for tool in tools:
             name = str(tool.get("name", ""))
             properties = (tool.get("args_schema") or {}).get("properties") or {}
-            args_summary = ", ".join(properties.keys()) if properties else PLACEHOLDER
-            self.add_row(
-                name,
-                str(tool.get("description", "")),
+            args_summary = ", ".join(display(key) for key in properties) or PLACEHOLDER
+            _add_cells(
+                self,
+                display(name),
+                display(tool.get("description", "")),
                 args_summary,
                 "active" if name in active else "",
             )
@@ -201,7 +222,7 @@ class ToolsPane(DataTable[str]):
         self.update_tools(skills, active)
 
 
-class QueuePane(DataTable[str]):
+class QueuePane(DataTable[Content]):
     """Per-channel queue depth; display-only (no row cursor)."""
 
     def on_mount(self) -> None:
@@ -213,20 +234,20 @@ class QueuePane(DataTable[str]):
         self.clear()
         for q in queues:
             depth = q.get("depth")
-            self.add_row(
-                str(q.get("channel", "")),
-                str(q.get("kind", "")),
-                PLACEHOLDER if depth is None else str(depth),
+            _add_cells(
+                self,
+                display(q.get("channel", "")),
+                display(q.get("kind", "")),
+                PLACEHOLDER if depth is None else display(depth),
             )
 
 
-class InspectorPane(Static):
+class InspectorPane(_TextPane):
     """The selected run's full workflow trace, headed by a one-line run header."""
 
     def on_mount(self) -> None:
         self.border_title = "Inspector"
-        self.body = NO_SELECTION_TEXT
-        self.update(self.body)
+        self._show(NO_SELECTION_TEXT)
 
     def show_run(
         self,
@@ -243,23 +264,20 @@ class InspectorPane(Static):
         full, untruncated summaries.
         """
         if run_id is None:
-            self.body = NO_SELECTION_TEXT
-            self.update(self.body)
+            self._show(NO_SELECTION_TEXT)
             return
         header = format_inspector_header(run_id, session)
         steps = (data or {}).get("steps", [])
         trace = format_replay(steps) if (data is not None and steps) else NO_TRACE_TEXT
-        self.body = f"{header}\n\n{trace}"
-        self.update(self.body)
+        self._show(f"{header}\n\n{trace}")
 
 
-class PermissionsPane(Static):
+class PermissionsPane(_TextPane):
     """Effective auth posture; renders only known keys, never a token/secret."""
 
     def on_mount(self) -> None:
         self.border_title = "Permissions"
-        self.body = "(connecting…)"
-        self.update(self.body)
+        self._show("(connecting…)")
 
     def update_permissions(self, permissions: dict[str, Any]) -> None:
         """Render the four known auth-posture keys.
@@ -267,40 +285,36 @@ class PermissionsPane(Static):
         Only the explicit, safe keys are read — the payload is never echoed
         wholesale — so no token or unexpected field can leak through this pane.
         """
-        auth_mode = permissions.get("auth_mode", "?")
-        dashboard = permissions.get("dashboard_requires_auth", "?")
-        introspection = permissions.get("introspection_requires_auth", "?")
+        auth_mode = display(permissions.get("auth_mode", "?"))
+        dashboard = display(permissions.get("dashboard_requires_auth", "?"))
+        introspection = display(permissions.get("introspection_requires_auth", "?"))
         routes = permissions.get("gated_routes") or []
-        routes_text = ", ".join(str(r) for r in routes) if routes else PLACEHOLDER
-        self.body = (
+        routes_text = ", ".join(display(r) for r in routes) if routes else PLACEHOLDER
+        self._show(
             f"auth_mode: {auth_mode}\n"
             f"dashboard_requires_auth: {dashboard}\n"
             f"introspection_requires_auth: {introspection}\n"
             f"gated_routes: {routes_text}"
         )
-        self.update(self.body)
 
 
-class DataflowPane(Static):
+class DataflowPane(_TextPane):
     """Component topology rendered as a textual adjacency listing."""
 
     def on_mount(self) -> None:
         self.border_title = "Dataflow"
-        self.body = NO_DATAFLOW_TEXT
-        self.update(self.body)
+        self._show(NO_DATAFLOW_TEXT)
 
     def update_dataflow(self, graph: dict[str, Any]) -> None:
-        self.body = format_dataflow(graph)
-        self.update(self.body)
+        self._show(format_dataflow(graph))
 
 
-class HealthPane(Static):
+class HealthPane(_TextPane):
     """Synthesized server-status summary; never contains a token or secret."""
 
     def on_mount(self) -> None:
         self.border_title = "Health"
-        self.body = "(connecting…)"
-        self.update(self.body)
+        self._show("(connecting…)")
 
     def update_health(
         self,
@@ -310,17 +324,17 @@ class HealthPane(Static):
         health: dict[str, Any] | None,
     ) -> None:
         if not reachable:
-            self.body = f"{PLACEHOLDER} down (server unreachable)"
-            self.update(self.body)
+            self._show(f"{PLACEHOLDER} down (server unreachable)")
             return
-        version = (health or {}).get("cantus_version", "?")
+        version = display((health or {}).get("cantus_version", "?"))
         sessions = (snapshot or {}).get("sessions", [])
         queues = (snapshot or {}).get("queues", [])
-        auth_mode = ((snapshot or {}).get("permissions") or {}).get("auth_mode", "?")
+        permissions = (snapshot or {}).get("permissions") or {}
+        auth_mode = display(permissions.get("auth_mode", "?"))
         counts = session_counts(sessions)
         depth = max_queue_depth(queues)
         depth_text = PLACEHOLDER if depth is None else str(depth)
-        self.body = (
+        self._show(
             f"up · cantus {version}\n"
             f"runs {counts['total']} · "
             f"running {counts['running']} · "
@@ -328,7 +342,6 @@ class HealthPane(Static):
             f"error {counts['error']}\n"
             f"max queue depth {depth_text} · auth {auth_mode}"
         )
-        self.update(self.body)
 
 
 def __getattr__(name: str) -> Any:
