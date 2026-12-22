@@ -7,17 +7,23 @@ master list plus the Queue and Health panes; the Inspector tab follows the
 Sessions row cursor. The app polls the injected
 :class:`~cantus.tui.client.IntrospectionClient` on a fixed interval. The client
 is injectable so the app can be driven headlessly in tests with canned responses.
+
+The server is not trusted. When ``/introspection`` fails, the panes it feeds keep their last
+good data and the Health pane says what happened; the Inspector says why a run has no trace.
+Whatever goes wrong while one pane is updated stays in that pane.
 """
 
 from __future__ import annotations
 
-from typing import Protocol
+from collections.abc import Callable
+from typing import Any, Protocol
 
 from textual.app import App, ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.widgets import DataTable, Footer, Header, TabbedContent, TabPane
 
-from cantus.tui.client import FetchResult, IntrospectionClient
+from cantus.tui._text import MALFORMED
+from cantus.tui.client import INVALID_RUN_ID, FetchResult, IntrospectionClient
 from cantus.tui.widgets import (
     DataflowPane,
     HealthPane,
@@ -40,6 +46,38 @@ class _IntrospectionClient(Protocol):
     async def workflow(self, run_id: str) -> FetchResult: ...
 
     async def aclose(self) -> None: ...
+
+
+def _answered(result: FetchResult) -> bool:
+    return result.ok or result.status is not None
+
+
+def _problem(path: str, result: FetchResult) -> str | None:
+    """What to say about a fetch that gave no JSON object, or None when it gave one."""
+    if result.ok and isinstance(result.data, dict):
+        return None
+    if result.ok or result.status == 200:
+        return f"{path} sent an invalid response"
+    return f"{path} unreachable" if result.status is None else f"{path} answered {result.error}"
+
+
+def _trace_problem(result: FetchResult) -> str | None:
+    """What the Inspector says in place of a trace.
+
+    An unreachable server gets the same placeholder as a run without a trace; the Health pane
+    is the one that reports liveness.
+    """
+    if result.ok and result.status == 200 and result.data is None:
+        return MALFORMED  # a body of ``null``; without a trace the server answers 404
+    if result.ok or (result.status is None and result.error != INVALID_RUN_ID):
+        return None
+    return MALFORMED if result.status in (None, 200) else result.error
+
+
+class _Pane(Protocol):
+    """What every pane offers besides its own update method."""
+
+    def mark_malformed(self) -> None: ...
 
 
 class CantusTUI(App[None]):
@@ -130,37 +168,72 @@ class CantusTUI(App[None]):
         assert self._client is not None  # set in on_mount before any fetch
         snap = await self._client.snapshot()
         health = await self._client.health()
-        reachable = snap.ok and health.ok
-        # Only repaint sessions/queue from a successful snapshot, so a transient
-        # outage retains the most recently fetched rows instead of blanking.
-        if snap.ok and snap.data is not None:
-            sessions = snap.data.get("sessions", [])
-            self._sessions.update_sessions(sessions)
-            rows = snap.data.get("tools")
-            if rows is None:
-                rows = snap.data.get("skills", [])  # legacy-alias
-            self._tools.update_tools(rows, active_tool_names(sessions))
-            self._permissions.update_permissions(snap.data.get("permissions") or {})
-            self._dataflow.update_dataflow(snap.data.get("dataflow") or {})
-            self._queue.update_queues(snap.data.get("queues", []))
-        self._health.update_health(
-            reachable=reachable,
-            snapshot=snap.data if snap.ok else None,
-            health=health.data if health.ok else None,
+        # Only repaint from a snapshot that arrived whole, so an outage, or a body that is not
+        # an object at all, retains the most recently fetched rows instead of blanking them.
+        snapshot = snap.data if snap.ok and isinstance(snap.data, dict) else None
+        if snapshot is not None:
+            sessions = snapshot.get("sessions", [])
+            tools: Any = snapshot.get("tools")
+            if tools is None:
+                tools = snapshot.get("skills", snapshot.get("tools", []))  # legacy-alias
+            self._draw(self._sessions, lambda: self._sessions.update_sessions(sessions))
+            self._draw(
+                self._tools, lambda: self._tools.update_tools(tools, active_tool_names(sessions))
+            )
+            permissions = snapshot.get("permissions")
+            self._draw(
+                self._permissions,
+                lambda: self._permissions.update_permissions(
+                    {} if permissions is None else permissions
+                ),
+            )
+            dataflow = snapshot.get("dataflow")
+            self._draw(
+                self._dataflow,
+                lambda: self._dataflow.update_dataflow({} if dataflow is None else dataflow),
+            )
+            self._draw(self._queue, lambda: self._queue.update_queues(snapshot.get("queues", [])))
+        self._draw(
+            self._health,
+            lambda: self._health.update_health(
+                reachable=_answered(snap) or _answered(health),
+                snapshot=snapshot,
+                health=health.data if health.ok else None,
+                snapshot_problem=_problem("/introspection", snap),
+                health_problem=_problem("/health", health),
+            ),
         )
         await self._refresh_inspector()
 
+    def _draw(self, pane: _Pane, update: Callable[[], None]) -> None:
+        """Run one pane's update; whatever it raises stays in that pane.
+
+        The panes already show data of the wrong shape as ``?``. This is for a shape nobody
+        foresaw: the server must not be able to end the dashboard.
+        """
+        try:
+            update()
+        except Exception as exc:
+            self.log.error(f"{type(pane).__name__}: {exc!r}")
+            pane.mark_malformed()
+
     async def _refresh_inspector(self) -> None:
         assert self._client is not None  # set in on_mount before any fetch
-        run_id = self._sessions.current_run_id()
-        if run_id is None:
-            self._inspector.show_run(None, None, None)
+        if not self._sessions.has_selection():
+            self._draw(self._inspector, lambda: self._inspector.show_run(None, None, None))
             return
+        run_id = self._sessions.current_run_id()
         session = self._sessions.current_session()
-        result = await self._client.workflow(run_id)
-        # An unreachable workflow fetch (ok=False) renders the same placeholder
-        # as a 404; the Health pane is the single source of truth for liveness.
-        self._inspector.show_run(run_id, session, result.data if result.ok else None)
+        trace: Any = None
+        problem: str | None = MALFORMED  # an id that cannot be asked about
+        if run_id is not None:
+            result = await self._client.workflow(run_id)
+            trace, problem = result.data, _trace_problem(result)
+        shown_id = MALFORMED if run_id is None else run_id
+        self._draw(
+            self._inspector,
+            lambda: self._inspector.show_run(shown_id, session, trace, problem),
+        )
 
     async def on_data_table_row_highlighted(
         self, event: DataTable.RowHighlighted

@@ -1,0 +1,28 @@
+# T-0046: mypy runs, 2026-12-22 (Python 3.13 environment with the CI extras, a new cache per run, project configuration)
+
+## mypy 2.5.0, before the change
+```
+cantus/model/providers/_translate.py:338: error: Returning Any from function declared to return "dict[str, Any]"  [no-any-return]
+Found 1 error in 1 file (checked 90 source files)
+```
+
+## mypy 2.5.0, after the change
+```
+Success: no issues found in 90 source files
+```
+
+## mypy 2.4.1, before the change
+```
+Success: no issues found in 90 source files
+```
+
+## mypy 2.4.1, after the change
+```
+Success: no issues found in 90 source files
+```
+
+## mypy 2.4.1, mutation: `converted` annotated as list[Any]
+```
+cantus/model/providers/_translate.py:338: error: Incompatible return value type (got "list[Any]", expected "dict[str, Any]")  [return-value]
+Found 1 error in 1 file (checked 90 source files)
+```

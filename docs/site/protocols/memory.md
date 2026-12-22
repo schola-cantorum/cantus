@@ -149,4 +149,4 @@ You should see, across the four blocks above:
 - **Forgetting to initialize the internal container in `__init__`**, so the first call to `recall` raises `AttributeError`.
 - **Assuming you can register with `@memory`**: the package surface raises ImportError directly. Use a class instead.
 - **Putting an LLM call inside `recall`**: memory should be pure retrieval. For summarization, split it into a tool or a workflow, then let memory store the result.
-- **Using `BM25Memory` or `EmbeddingMemory` without installing the extras**: at runtime you will be told to run `pip install 'cantus[memory]'`.
+- **Using `BM25Memory` or `EmbeddingMemory` without installing the extras**: at runtime you will be told to run `pip install "cantus-agent[memory]"` (in a uv environment, `uv pip install "cantus-agent[memory]"`).

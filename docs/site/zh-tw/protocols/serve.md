@@ -8,7 +8,7 @@
 
 ## Quick start
 
-先裝 serve extras。FastAPI、uvicorn、pydantic-settings 都躲在 lazy import gate 後面，所以如果沒裝，`import cantus.serve` 會丟出 `ImportError("... pip install cantus[serve]")`：
+先裝 serve extras。FastAPI、uvicorn、pydantic-settings 都躲在 lazy import gate 後面，所以如果沒裝，`import cantus.serve` 會丟出 `ImportError`，提示你跑 `pip install "cantus-agent[serve]"`（uv 建立的環境則是 `uv pip install "cantus-agent[serve]"`）：
 
 ```bash
 pip install "cantus-agent[serve]"

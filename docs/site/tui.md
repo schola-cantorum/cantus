@@ -6,10 +6,10 @@ For the data contract behind each endpoint, see [`docs/protocols/serve.md`](./pr
 
 ## Install and launch
 
-`cantus tui` requires the `tui` extra. The Textual dependency sits behind a lazy import gate, so if the extra is missing, `cantus tui` prints a hint to run `pip install cantus-agent[tui]`:
+`cantus tui` requires the `tui` extra. The Textual dependency sits behind a lazy import gate, so if the extra is missing, `cantus tui` prints this line and exits with status 1: `cantus tui: error: the tui extra is not installed. Run: pip install "cantus-agent[tui]" (in a uv environment: uv pip install "cantus-agent[tui]")`. Install the extra and start the dashboard:
 
 ```bash
-pip install cantus-agent[tui]
+pip install "cantus-agent[tui]"
 cantus tui --url http://127.0.0.1:8765
 ```
 
@@ -33,7 +33,7 @@ On startup the screen is a `TabbedContent` with five tabs. Press number keys `1`
 
 | Key | Tab | What it shows |
 | --- | --- | --- |
-| `1` | **Dashboard** | The main overview. On the left, a Sessions list (the most recently dispatched runs). On the right, Queue (the queue depth per channel) and Health (whether the server is reachable, plus `cantus_version`) stacked top to bottom |
+| `1` | **Dashboard** | The main overview. On the left, a Sessions list (the most recently dispatched runs). On the right, Queue (the queue depth per channel) and Health (whether the server answers, its `cantus_version`, and [what went wrong](#when-the-server-refuses-or-sends-odd-data) if it does not) stacked top to bottom |
 | `2` | **Tools** | The name, description, and argument names of every tool the server holds. A tool that an in-flight run is currently using is marked |
 | `3` | **Permissions** | The effective authentication settings: `auth_mode`, the `dashboard_requires_auth` / `introspection_requires_auth` flags, and the list of paths behind the auth gate. Token values are **never** shown |
 | `4` | **Dataflow** | The static component topology derived from the registry and channels (nodes and edges: serve, the event stream, each tool, each channel) |
@@ -50,6 +50,24 @@ On startup the screen is a `TabbedContent` with five tabs. Press number keys `1`
 | `q` | Quit |
 
 The workflow step `summary` shown in the Inspector is a **structural projection** that the server has already sanitized. It contains only the tool name, the argument **key names**, and the result **type name**. It **never** contains argument values, result values, or raw exception messages. So even when you connect to a publicly exposed server, the Inspector will not surface secrets or PII.
+
+## When the server refuses, or sends odd data
+
+The Health pane says whether `/health` or `/introspection` failed, and how. Sessions, Tools, Permissions, Dataflow, and Queue keep the data of the last successful refresh until the next one succeeds.
+
+| Health shows | What it means |
+| --- | --- |
+| `— down (server unreachable)` | Nothing answered. Check the URL and that `cantus serve` is running |
+| `/introspection answered HTTP 401: Authentication required` | The server answered with an error, followed by the server's own reason. For `401`, check `--auth-mode` and the token. For `400` and `403`, the reason names the check that refused the request |
+| `— /health unreachable` | That endpoint did not answer, but the other one did |
+| `/introspection sent an invalid response` | The answer was not the JSON the TUI expects. The URL may point at something other than `cantus serve` |
+
+A line about `/health` starts with `—` in place of `up`. If the server refuses to give the steps of a run, the Inspector shows the status and the reason, such as `HTTP 401: Authentication required`.
+
+The TUI shows everything a server sends as plain text:
+
+- `?` stands for a value that is missing or of the wrong kind, such as a list where a name belongs.
+- A control or formatting character, which would act on your terminal or hide or reorder text, is shown as a code: `\x1b` is the escape character, `\x0a` a line break, `\u202e` a character that reverses the text after it.
 
 ## The three authentication modes
 

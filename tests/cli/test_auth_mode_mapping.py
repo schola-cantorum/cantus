@@ -14,17 +14,22 @@ from contextlib import redirect_stderr
 
 import pytest
 
-from cantus.cli import _AUTH_MODE_BY_CLI_VALUE, main
+from cantus.cli import _AUTH_MODE_CLI_VALUES, main
 from cantus.config import AuthMode, Settings
 
 
-def test_mapping_table_matches_enum():
-    """Dict literally maps `none` / `bearer` / `api-key` to enum members."""
-    assert _AUTH_MODE_BY_CLI_VALUE == {
-        "none": AuthMode.NONE,
-        "bearer": AuthMode.BEARER,
-        "api-key": AuthMode.API_KEY,
-    }
+def test_cli_values_are_the_enum_values():
+    """`--auth-mode` offers `none` / `bearer` / `api-key`, each the value of an enum member.
+
+    The CLI keeps plain strings so that `import cantus.cli` needs no serve extra (T-0036, D32);
+    `_cmd_serve` turns the value into `AuthMode(value)`.
+    """
+    assert _AUTH_MODE_CLI_VALUES == ("none", "bearer", "api-key")
+    assert [AuthMode(value) for value in _AUTH_MODE_CLI_VALUES] == [
+        AuthMode.NONE,
+        AuthMode.BEARER,
+        AuthMode.API_KEY,
+    ]
 
 
 def _no_op_serve_capturing_settings(captured: dict):

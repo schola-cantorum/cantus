@@ -99,7 +99,7 @@ async def test_a_subclass_of_the_legacy_pane_is_found_as_a_tools_pane():
         pane = app.query_one(cantus.tui.widgets.ToolsPane)
         assert isinstance(pane, Mine)
         pane.update_tools([{"name": "echo", "description": "echo back", "args_schema": {}}], set())
-        assert tuple(pane.get_row_at(0)) == ("echo", "echo back", "—", "")
+        assert tuple(map(str, pane.get_row_at(0))) == ("echo", "echo back", "—", "")
 
 
 # --- Row 10: active_skill_names (W15) ------------------------------------------
@@ -177,8 +177,8 @@ async def test_update_skills_fills_the_rows_and_emits_one_w17_per_call_at_the_ca
         assert str(records[0].message) == EXPECTED["W17"]
         assert records[0].filename == str(tmp_path / "call_update_skills.py")
         assert records[0].lineno == 2
-        assert tuple(pane.get_row_at(0)) == ("echo", "echo back", "text", "active")
-        assert tuple(pane.get_row_at(1)) == ("sum", "add numbers", "—", "")
+        assert tuple(map(str, pane.get_row_at(0))) == ("echo", "echo back", "text", "active")
+        assert tuple(map(str, pane.get_row_at(1))) == ("sum", "add numbers", "—", "")
         assert pane.row_count == 2
 
         with warnings.catch_warnings(record=True) as caught:
@@ -190,7 +190,7 @@ async def test_update_skills_fills_the_rows_and_emits_one_w17_per_call_at_the_ca
         assert str(records[0].message) == EXPECTED["W17"]
         assert records[0].filename == str(tmp_path / "call_update_skills.py")
         assert records[0].lineno == 6
-        assert tuple(pane.get_row_at(0)) == ("echo", "echo back", "text", "")
+        assert tuple(map(str, pane.get_row_at(0))) == ("echo", "echo back", "text", "")
 
 
 def test_update_skills_prints_the_w17_text_once_under_default_filters(tmp_path):
