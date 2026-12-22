@@ -2,7 +2,7 @@
 id: T-0052
 title: Every request has one deadline, and a timeout says so
 epic: 0005-tui-availability
-status: todo
+status: processing
 blocked_by: [T-0051]
 ---
 
