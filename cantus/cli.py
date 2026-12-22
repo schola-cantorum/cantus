@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import importlib
+import importlib.util
 import ipaddress
 import logging
 import re
@@ -383,14 +384,9 @@ class _DropMessage(logging.Filter):
 
 
 def _cmd_serve(args: argparse.Namespace) -> int:
-    try:
-        for name in _SERVE_EXTRA_MODULES:
-            importlib.import_module(name)
-    except ModuleNotFoundError as exc:
-        # Only the probed module itself being absent means the extra is missing; an installed
-        # module that fails to import shows its own error.
-        if exc.name != name:
-            raise
+    # Look for the modules without importing them: FastAPI's own imports can fail or warn, and
+    # an error in the registry module should show first.
+    if any(importlib.util.find_spec(name) is None for name in _SERVE_EXTRA_MODULES):
         print(
             "cantus serve: error: the serve extra is not installed. "
             f"Run: {install_command('serve')}",
@@ -433,6 +429,10 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     _apply_override(settings, args, "dashboard", "dashboard")
     if args.auth_mode is not None:
         settings.auth_mode = AuthMode(args.auth_mode)
+
+    # An installed FastAPI that cannot be imported shows its own error here; the import gate of
+    # `cantus.serve` would call it missing.
+    import fastapi  # noqa: F401
 
     from cantus.serve import serve as _build_app
 

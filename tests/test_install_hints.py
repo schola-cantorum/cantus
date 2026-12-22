@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import ast
 import importlib
+import importlib.abc
+import importlib.machinery
 import io
 import os
 import platform
@@ -58,20 +60,27 @@ def fresh_imports(monkeypatch: pytest.MonkeyPatch) -> Iterator[pytest.MonkeyPatc
     ``sys.modules`` (and off the ``cantus`` package) through ``monkeypatch``, so the next import
     runs the module body again and the originals return at teardown.
     """
-    for name in list(sys.modules):
-        if name in ("cantus.cli", "cantus.config") or name == "cantus.serve" or name.startswith(
-            "cantus.serve."
-        ):
-            monkeypatch.delitem(sys.modules, name)
+    for name in _reimported_modules():
+        monkeypatch.delitem(sys.modules, name)
     present = {name for name in _PACKAGE_ATTRIBUTES if name in vars(cantus)}
     for attribute in present:
         monkeypatch.delattr(cantus, attribute)
     yield monkeypatch
-    # An import during the test sets these attributes again. One that was absent before is
-    # removed here; monkeypatch then restores the ones it recorded above.
+    # What the test imported goes, module and package attribute together; monkeypatch then
+    # restores the ones it recorded above.
+    for name in _reimported_modules():
+        del sys.modules[name]
     for attribute in _PACKAGE_ATTRIBUTES - present:
-        if attribute in vars(cantus):
-            delattr(cantus, attribute)
+        vars(cantus).pop(attribute, None)
+
+
+def _reimported_modules() -> list[str]:
+    return [
+        name
+        for name in sys.modules
+        if name in ("cantus.cli", "cantus.config", "cantus.serve")
+        or name.startswith("cantus.serve.")
+    ]
 
 
 def _block(monkeypatch: pytest.MonkeyPatch, *names: str) -> None:
@@ -251,13 +260,16 @@ def test_the_mlx_gate_names_the_install_command_before_its_platform_note(
 
 
 @pytest.fixture
-def mcp_without_entry_points(monkeypatch: pytest.MonkeyPatch) -> types.ModuleType:
+def mcp_without_entry_points(monkeypatch: pytest.MonkeyPatch) -> Iterator[types.ModuleType]:
     """``cantus.adapters.mcp`` imported against an ``mcp`` module that has neither entry point."""
     for name in list(sys.modules):
         if name == "cantus.adapters.mcp" or name == "mcp" or name.startswith("mcp."):
             monkeypatch.delitem(sys.modules, name)
     monkeypatch.setitem(sys.modules, "mcp", types.ModuleType("mcp"))
-    return importlib.import_module("cantus.adapters.mcp")
+    yield importlib.import_module("cantus.adapters.mcp")
+    # Imported against the fake: no later test may see it.
+    del sys.modules["cantus.adapters.mcp"]
+    vars(sys.modules["cantus.adapters"]).pop("mcp", None)
 
 
 def test_mcp_without_a_server_entry_point_names_the_install_command(
@@ -515,21 +527,24 @@ def test_only_the_helper_spells_out_an_install_command() -> None:
     assert found == []
 
 
-class _FailingFinder:
-    """A meta-path finder that makes importing ``name`` raise ``error`` (stage 6 J-3, delta F1).
+class _FailingFinder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
+    """A meta-path finder for which ``name`` is installed but raises ``error`` when it loads.
 
-    It stands for a module that is installed but cannot be imported, for example because one
-    of its own dependencies is missing.
+    It stands for a module that is there and cannot be imported, for example because one of
+    its own dependencies is missing (stage 6 J-3, delta F1).
     """
 
     def __init__(self, name: str, error: ImportError) -> None:
         self.name = name
         self.error = error
 
-    def find_spec(self, fullname: str, path: object, target: object = None) -> None:
-        if fullname == self.name:
-            raise self.error
-        return None
+    def find_spec(
+        self, fullname: str, path: object, target: object = None
+    ) -> importlib.machinery.ModuleSpec | None:
+        return importlib.machinery.ModuleSpec(fullname, self) if fullname == self.name else None
+
+    def exec_module(self, module: types.ModuleType) -> None:
+        raise self.error
 
 
 # How an installed module can fail to import. Each error carries a ``name`` that is not the
@@ -557,18 +572,49 @@ def _install_failing_finder(
     monkeypatch.setattr(sys, "meta_path", [_FailingFinder(module, error), *sys.meta_path])
 
 
+def _plain_registry(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, extra: str = "") -> str:
+    """Write a registry module that imports nothing from the serve extra; return its spec."""
+    source = f"{extra}\nfrom cantus.core.registry import Registry\n\nregistry = Registry()\n"
+    (tmp_path / "plain_registry.py").write_text(source, encoding="utf-8")
+    monkeypatch.syspath_prepend(tmp_path)
+    monkeypatch.delitem(sys.modules, "plain_registry", raising=False)
+    return "plain_registry:registry"
+
+
+def test_cantus_serve_loads_the_registry_before_fastapi(
+    fresh_imports: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Checking for the extra does not import FastAPI.
+
+    FastAPI's own imports can fail or warn (with warnings as errors), and that must not stand
+    in front of an error in the student's registry module.
+    """
+    for loaded in list(sys.modules):
+        if loaded == "fastapi" or loaded.startswith("fastapi."):
+            fresh_imports.delitem(sys.modules, loaded)
+    check = "import sys\nraise ImportError(f\"fastapi loaded: {'fastapi' in sys.modules}\")"
+
+    code, _, err = _run_cli(
+        ["serve", "--registry-import", _plain_registry(fresh_imports, tmp_path, check)]
+    )
+
+    assert code == 1
+    assert "fastapi loaded: False" in err
+
+
 @pytest.mark.parametrize("kind", sorted(_BROKEN))
 @pytest.mark.parametrize("module", _SERVE_MODULES)
 def test_cantus_serve_shows_the_error_of_a_broken_install(
-    fresh_imports: pytest.MonkeyPatch, module: str, kind: str
+    fresh_imports: pytest.MonkeyPatch, tmp_path: Path, module: str, kind: str
 ) -> None:
     """Only an absent module of the extra means the extra is missing; any other failure shows."""
+    spec = _plain_registry(fresh_imports, tmp_path)
     error = _BROKEN[kind](module)
     cli = importlib.import_module("cantus.cli")  # outside pytest.raises: the probe must raise
     _install_failing_finder(fresh_imports, module, error)
 
     with pytest.raises(ImportError) as info, redirect_stderr(io.StringIO()) as err:
-        cli.main(["serve", "--registry-import", "tests.cli.fixture_registry:registry"])
+        cli.main(["serve", "--registry-import", spec])
 
     assert info.value is error
     assert err.getvalue() == ""
