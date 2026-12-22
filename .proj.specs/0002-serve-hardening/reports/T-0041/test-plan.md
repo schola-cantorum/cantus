@@ -277,6 +277,7 @@ None expected: `Content` compares equal to its plain string, so the cell and `.b
 ## Not verified by any row
 
 - Terminals other than tmux (iTerm2, Terminal.app, Windows Terminal) for OSC 52 (A7).
+- A long value wraps in a text pane, and the wrapped part can look like a line of its own (stage 7, C1).
 - Fonts and how a terminal draws the escaped text; wide characters and emoji widths.
 - Right-to-left letters (Arabic, Hebrew) are content, not controls, and still render right to left.
 - A cantus server older than v0.7.0 (other field names) is not exercised.
@@ -311,17 +312,37 @@ None expected: `Content` compares equal to its plain string, so the cell and `.b
   (M26). In row 1 and the helpers row: ordinary text, and helpers given markup or a backslash,
   which they returned unchanged before too (M6 for the backslash).
 
-## Coverage report (2026-12-22)
+- **After stages 6 to 8** (`stage6.md`, `review/security-T-0041.md`, `stage8/`):
+  - **Table cells are rich `Text`, not `Content` (D33, D35, D40).** Textual cannot measure a `Content`
+    cell and cut every value to its column header's width. The reason the plan gave for `Content`,
+    that it compares equal to a string, is gone with it: tests that compared cells with strings now
+    compare `str(cell)` (six lines in `tests/tui/test_app.py`, six in `tests/legacy/`). The text
+    panes keep `Content`. Contract item: `DataTable[Text]`.
+  - **Step `index` is a text field (D36).** The table listed it as a count, while row 1 and TR-59
+    want a crafted index shown literally; the spec wins. Missing, null and other shapes show `?`.
+  - **Missing or malformed (D36).** `null` in `nodes` or `edges` counts as missing. `null` in
+    `sessions`, `queues` or `tools` is a row of `?` (`tools` still falls back to a v0.6 server's
+    `skills`). A `null` workflow body is `?`. A node without a usable label or id is `?`. Edges
+    without any node show the "no components" text.
+  - **Detail (D37)**: limited to 120 characters as shown on screen, never inside an escape, instead
+    of cut and then escaped. The text of a transport error is escaped too.
+  - **Empty run id (D38, D39)**: no request, `invalid run id`; its row is selected again after a poll.
+  - **Names.** D33's `display()` became one function per kind of field (`as_text`, `as_flag`,
+    `as_count`). The new tests use their own stub clients, not the existing `FakeClient`.
+  - Health's total counts every item of `sessions`, malformed ones too: it is the number of rows.
 
-Full suite: 2874 passed, 3 skipped. Mutations M1–M27, each with an unmutated control
-(`mutations.txt`).
+## Coverage report (2026-12-22, on `048a012`)
 
-| Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
+Full suite: see `stage6.md`, last section. Mutations M1–M29 (with M2b and M20b), each with an
+unmutated control: 31 of 31 killed (`mutations.txt`). Measured by `tests/tui` alone, lines and
+branches: `_text.py` 100 %, `widgets.py` 98 %, `client.py` 98 %, `app.py` 93 %.
+
+| Seam | Tests | Mutations | Acceptance criterion | Uncovered, and why |
 |---|---|---|---|---|
-| pilot, plain text | 21 strings × every pane; 4 clicks | M1, M2, M3, M4 | AC-10 (TR-58–62) | how a terminal draws the text: stage 8 |
-| helpers | 21 strings, the run-id cut, 7 junk shapes × 8 helpers, counts | M5, M6, M26 | AC-10 | none |
-| pilot, malformed data | 49 shapes, each compared on all 7 panes and after recovery; duplicate ids; cursor; 7 backstop cases | M7–M15 | AC-10 (TR-63) | none |
+| pilot, plain text | 22 strings, each in every text field, all panes compared; 4 clicks; drawn column widths | M1, M2, M2b, M3, M4 | AC-10 (TR-58–62) | how a terminal draws the text: stage 8 |
+| helpers | 22 strings, the run-id cut, 7 junk shapes × 8 helpers, counts | M5, M6, M26 | AC-10 | an integer of more than 4300 digits (`str()` refuses it; JSON parsing refuses it first) |
+| pilot, malformed data | 63 shapes, each compared on all panes (two whole-snapshot cases leave Health to the next row) and after recovery; duplicate and empty ids; cursor; 7 backstop cases | M7–M15, M28, M29 | AC-10 (TR-63) | none |
 | pilot, failed answers | 14 combinations of the two endpoints, 5 trace answers; the existing outage tests | M16, M17, M25 | AC-10 (TR-64) | none |
-| client | 9 statuses × 2 endpoints, 7 bodies without a detail, cut and escape, 4 bad 200s, 7 run ids, 2 unusable ids | M18–M24 | AC-10 | none |
-| docs | quoted lines compared with the code, both locales | M27 | AC-12 (ticket) | P row judged at stage 6 |
-| S8 | `stage8/` | — | AC-16 | run at stage 8 |
+| client | 9 statuses × 2 endpoints, 7 bodies without a detail, cut and escape, 4 bad 200s, 7 run ids, 3 unusable ids | M18–M24, M20b | AC-10 | lines 67→73, 71→73: an auth mode whose token is not set (unchanged code) |
+| docs | the quoted lines compared with what the panes draw, both locales | M27 | AC-12 (ticket) | P row judged at stage 6 |
+| S8 | `stage8/`: 64 checks | — | AC-16 | other terminals, Windows, Linux |
