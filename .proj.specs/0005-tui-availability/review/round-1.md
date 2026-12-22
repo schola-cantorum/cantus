@@ -82,6 +82,66 @@ Run on the baseline build, Python 3.13, unless stated. "Read" means the cited li
 
 Everything else is recorded as reported and not checked by the parent.
 
+## Dispositions
+
+The user approved the proposed dispositions of the P0 and the P1 subjects on 2026-12-22 (「照建議修改」), after
+seeing them as a table. The P2 dispositions are the main session's; those marked **not taken** are
+shown to the user. TR and AC numbers are those of the revised files.
+
+| Finding | Disposition |
+|---|---|
+| **P0** C1, R1 | the two values of an edge line are cut to 80 characters (§2.3, TR-78, TR-79). The self-check found the same product for the edge's own label: 0.03 MB gave 10 MB and a freeze of 2.6 s; covered by the same rule |
+| C2, V3 | notice beside the title in the top border; seen at 140×40 and 80×24 (TR-77); scrolling by key is out of scope |
+| C3, V7, K1, K2 | contract list extended to twelve items; the cursor tests are named |
+| C4, R15 | the header shows the row under the cursor (TR-76). A trace answered while the run was still running is stale until the next refresh, or `r` when paused: accepted |
+| C5, R4 | measured in the real TUI: 0.45 s with 1-byte chunks, 0.25 s with endless 1xx answers; no extra limit, both are stage-8 scenarios (TR-63) |
+| C6 | TR-37, TR-38, TR-41, TR-42 |
+| V1, V6 | harness: the TUI is paused before a key whose request is measured, the log is kept, `VACUOUS` is printed; baseline rerun |
+| V2 | a missing text is a failure; only the control and the server's log decide "not verified" |
+| V4 | AC-07, TR-24 |
+| V5 | one run that worked and one that failed; texts per tab (TR-67) |
+| K3 | TR-59 |
+| R2 | no cookies are kept (TR-71) |
+| R3 | the index does not hash the server's integers (TR-80) |
+| R6 | known limit, stated on the page (TR-58) |
+| R7, C15, R8 | an unusable token is refused early; exceptions leave the client without library frames (TR-56, TR-82) |
+| C7 | 49 pairs (TR-19) |
+| C8 | TR-72 |
+| C9, R16 | clicks defined (§1, TR-32, TR-75) |
+| C10, R23 | TR-45 |
+| C11 | TR-22, TR-73; the other panes keep the 0.7.1 texts. Other words for "not yet connected" there: **not taken**, 0.7.1 shows the same |
+| C12, R18 | TR-68 to TR-70 |
+| C13 | TR-53 (`ctrl+q`), TR-54. An injected client that ignores cancellation at `q`: **not taken**, it is that client's fault |
+| C14, R9 | TR-55, TR-83 |
+| C16 | TR-81 |
+| C17, K4 | TR-59 |
+| C18 | anyio: TR-84; repeated `identity`: TR-16; narrow terminal: TR-77. Scrolling back at each poll: **not taken**, older; the page advises `p` |
+| V8 | 6.5 s after the request (AC-17); 1 s for the close (TR-54); "at once" defined |
+| V9 | T fixed at 2 s and 4 s |
+| V10 | short token, wide output, a control that must print it, injection points named (TR-56) |
+| V11 | the history is searched; `bad-token` on the baseline shows that a traceback is found |
+| V12 | four `quit-` scenarios on both Pythons |
+| V13 | `real-server` ran on the baseline |
+| V14 | one wording, for the captured screens |
+| V15 | TR-57 says which lines and what advice |
+| V16 | AC-16 |
+| V17 | TR-25, TR-29 |
+| V18 | versions and the CI runner named |
+| V19 | AC-06, AC-07, AC-09, AC-11 |
+| K5 | departures from M1, D5, M7 and M8 are listed in the spec |
+| K6 | `ConnectTimeout: ` (§2.1) |
+| K7 | TR-60 names the test that covers the page |
+| K8 | the departure from ADR-0018 is stated; commit and screens are recorded |
+| K9 | bind check and stray list in the harness |
+| K10 | the per-pane backstop stays and is named |
+| K11 | wording corrected in all three places |
+| R5 | measured: 0.8 s, and 320 MB after eight pages; recorded as a known limit and a stage-8 scenario. A cut for wide cells: **not taken**, E9's decision is the user's |
+| R10 | the callback may read the method and keeps nothing |
+| R11 | own worker groups, cancelled counts as ended (TR-26, TR-74) |
+| R12 | stated in the contract section; a warning in the TUI: **not taken** |
+| R13, R14, R17, R19, R20, R21 | recorded as accepted consequences, **no change of behaviour** |
+| R22 | `cantus serve` keeps 100 runs, so the page's sentence stays true; **not taken** |
+
 ## The reports, as returned
 
 Only headings are demoted and absolute paths shortened to `<repo>` and `<env>`.
