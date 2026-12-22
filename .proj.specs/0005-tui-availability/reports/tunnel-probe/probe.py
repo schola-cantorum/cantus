@@ -7,7 +7,6 @@ random and neither it nor the tunnel's host name is printed.
 """
 
 import concurrent.futures as cf
-import json
 import os
 import pathlib
 import re
