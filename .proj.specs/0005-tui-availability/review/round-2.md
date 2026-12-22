@@ -86,7 +86,9 @@ AC-12's "no other value is shortened" and is therefore the user's decision.
 
 ## Dispositions
 
-Not decided yet: the user first answers the size signal and R2-4.
+- **Size signal:** the user decided on 2026-12-22 to keep one epic (「維持一個 epic」).
+- **R2-4:** put to the user, not answered yet.
+- The other findings are assigned at stage 4, with those not taken shown to the user.
 
 ## The reports, as returned
 
