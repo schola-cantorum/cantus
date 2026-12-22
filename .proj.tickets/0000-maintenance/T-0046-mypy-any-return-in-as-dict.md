@@ -67,5 +67,8 @@ CI 每次都裝最新版的 mypy，2.5.0 對 `_as_dict` 裡一行程式多報了
   `.proj.specs/0000-maintenance/reports/T-0046/stage6.md`. Stage 7 does not run: no workflow,
   dependency or guard-script change (workflow.md, lightweight path).
 
-- Stage 8: the `ruff + mypy` job on this ticket's PR (AC 4). Open until that run; its result is
-  recorded here before the PR is reported as ready.
+- Stage 8 (2026-12-22), on the real surface: `test.yml` on PR #94, run 50944290815, head `72f2d99`.
+  `ruff + mypy` passed with mypy 2.5.0 ("Success: no issues found in 90 source files"), as did pytest
+  on 3.10, 3.11 and 3.12. AC 4 is met. The PR's other checks passed except `pip-audit (main)` and
+  `pip-audit (openhands)`, which fail on pillow's CVE-2026-137940 and are T-0047's. The commit that
+  adds this record changes the ticket only.
