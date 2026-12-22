@@ -8,17 +8,24 @@ error status rather than a raised exception, so the TUI can degrade
 gracefully when the server is unreachable. An answer other than 200 is an
 error too, with its status and the reason the server gave.
 
+One deadline covers a whole request, from the call to the last byte. Every request has a
+connection of its own, which is closed when the request ends, early or not.
+
 Auth credentials are read from the environment (never from disk or the CLI),
-sent as a header, and never stored anywhere a ``repr`` would surface them.
+sent as a header, and never stored on the client.
 """
 
 from __future__ import annotations
 
+import asyncio
 import os
+import sys
+from contextlib import suppress
 from dataclasses import dataclass
 from typing import Any
 from urllib.parse import quote
 
+import anyio
 import httpx
 
 from cantus.tui._text import escape
@@ -28,6 +35,15 @@ API_KEY_ENV = "CANTUS_SERVE_API_KEY"
 
 # The ``error`` of a workflow fetch that was not sent, because its id cannot be in a URL.
 INVALID_RUN_ID = "invalid run id"
+
+# The ``error`` of a request that had been sent and had no whole answer at its deadline.
+TIMED_OUT = "timed out"
+
+# The ``error`` of a request that was under way, or asked for, when the client was closed.
+_CLOSED = "client closed"
+
+# How long ``aclose`` waits for requests to end; ending one takes milliseconds.
+_CLOSING_LIMIT = 0.5
 
 # A refusal's ``detail`` is cut to this many characters on screen, so that one refusal does not
 # push the rest of the Health pane out of view.
@@ -41,11 +57,16 @@ class FetchResult:
     - ``ok=True, data=<json>``: the request reached the server and returned 200.
     - ``ok=True, data=None``: workflow fetch reached the server but the run has
       no recorded trace (HTTP 404) — a normal "nothing to show" case.
-    - ``ok=False, error=<msg>``: the server was unreachable or timed out, answered
-      with another status (``error`` is ``HTTP <status>``, with the answer's ``detail``
-      when it has one), or sent a body the client could not parse.
+    - ``ok=False, error=<msg>``, one of:
 
-    ``status`` is the HTTP status of the answer, or None when there was none. Text from the
+      - ``<exception>: <message>``: mostly that no connection was made, by the deadline
+        (``ConnectTimeout``) or at all (``ConnectError``), or that it broke;
+      - :data:`TIMED_OUT`: the request was sent, and the whole answer had not come by the deadline;
+      - ``HTTP <status>``, with the answer's ``detail`` when it has one;
+      - ``invalid JSON``, :data:`INVALID_RUN_ID`, or ``client closed`` after ``aclose()``.
+
+    ``status`` is the HTTP status of the whole answer, or None when there was none; for
+    :data:`TIMED_OUT` it is None even when a status had arrived. Text from the
     server in ``error`` has its control and format characters escaped.
     """
 
@@ -84,7 +105,20 @@ def _detail(resp: httpx.Response) -> str:
 
 
 class IntrospectionClient:
-    """Async HTTP client for the cantus serve read-only introspection layer."""
+    """Async HTTP client for the cantus serve read-only introspection layer.
+
+    Args:
+        url: Base URL of the server.
+        auth_mode: ``"none"``, ``"bearer"`` or ``"api-key"``. The token is read from the
+            environment at every request, as the proxy settings are.
+        timeout: Seconds that each request has in all, connecting included.
+
+    Raises:
+        ValueError: ``timeout`` is not a finite int or float above 0, or the token or a proxy
+            setting cannot be used.
+        httpx.InvalidURL: ``url`` or the URL of a proxy cannot be used.
+        ImportError: A SOCKS proxy is set, and the package httpx needs for it is missing.
+    """
 
     def __init__(
         self,
@@ -93,19 +127,95 @@ class IntrospectionClient:
         auth_mode: str = "none",
         timeout: float = 5.0,
     ) -> None:
+        # The upper bound refuses infinity and an int too large for a clock; nan fails both.
+        if (
+            isinstance(timeout, bool)
+            or not isinstance(timeout, (int, float))
+            or not 0 < timeout <= sys.float_info.max
+        ):
+            raise ValueError("timeout has to be a finite number of seconds above 0")
         self._base_url = url.rstrip("/")
         self._auth_mode = auth_mode
-        self._client = httpx.AsyncClient(
+        self._timeout = timeout
+        self._ssl = httpx.create_ssl_context()  # shared, because loading the certificates is slow
+        self._running: dict[asyncio.Task[FetchResult], anyio.CancelScope] = {}
+        self._closed = False
+        self._http()  # a URL or a proxy that cannot be used fails here, not at the first request
+
+    def _http(self) -> httpx.AsyncClient:
+        """An HTTP client for one request.
+
+        httpcore keeps a place in its pool for a request that ended between a proxy's ``CONNECT``
+        and the end of the TLS handshake. With a pool of its own no request can take another's.
+        """
+        return httpx.AsyncClient(
             base_url=self._base_url,
-            headers=_auth_headers(auth_mode),
-            timeout=timeout,
+            headers=_auth_headers(self._auth_mode),
+            timeout=None,
+            verify=self._ssl,
         )
 
     async def _get(self, path: str) -> FetchResult:
+        """Run one request and wait until nothing is left of it.
+
+        The request has a task of its own, and only ``scope`` cancels it: at the deadline, from
+        here, or from :meth:`aclose`. The caller's cancellation arrives here and is raised again.
+        In one task Python 3.10 cannot tell it from the deadline's, and would lose it.
+        """
+        if self._closed:
+            return FetchResult(ok=False, error=_CLOSED)
+        scope = anyio.CancelScope(deadline=anyio.current_time() + self._timeout)
+        task = asyncio.create_task(self._fetch(path, scope))
+        self._running[task] = scope
+        task.add_done_callback(self._running.pop)
         try:
-            resp = await self._client.get(path)
+            await asyncio.wait({task})
+        except asyncio.CancelledError:
+            scope.cancel()
+            while not task.done():  # a second cancellation must not end the wait
+                with suppress(asyncio.CancelledError):
+                    await asyncio.wait({task})
+            raise
+        return task.result()
+
+    async def _fetch(self, path: str, scope: anyio.CancelScope) -> FetchResult:
+        connected = False
+        stream: Any = None
+
+        async def trace(name: str, info: dict[str, Any]) -> None:
+            nonlocal connected, stream
+            if name.endswith("connect_tcp.complete"):
+                stream = info["return_value"]
+            elif name.endswith("send_request_headers.started"):
+                connected = info["request"].method != b"CONNECT"  # that one is the proxy's
+
+        try:
+            http = self._http()
+        except UnicodeEncodeError:  # a ValueError too, but about the token
+            raise
+        except (ImportError, ValueError, httpx.InvalidURL):
+            # It worked when this object was made, so the proxy settings have changed: on Windows
+            # and macOS they can while the TUI runs. The message of the exception is left out,
+            # because it can hold a proxy's password.
+            return FetchResult(ok=False, error="ConnectError: the proxy settings cannot be used")
+
+        resp: httpx.Response | None = None
+        try:
+            with scope:
+                async with http as client:
+                    resp = await client.get(path, extensions={"trace": trace})
         except httpx.HTTPError as exc:
             return FetchResult(ok=False, error=escape(f"{type(exc).__name__}: {exc}"))
+        finally:
+            if stream is not None:  # httpcore forgets the one of a cancelled TLS handshake
+                await stream.aclose()
+        if resp is None and self._closed:
+            return FetchResult(ok=False, error=_CLOSED)
+        if resp is None and connected:
+            return FetchResult(ok=False, error=TIMED_OUT)
+        if resp is None:
+            late = f"ConnectTimeout: not connected within {self._timeout:g} s"
+            return FetchResult(ok=False, error=late)
         status = resp.status_code
         if status != 200:
             return FetchResult(ok=False, error=f"HTTP {status}{_detail(resp)}", status=status)
@@ -142,7 +252,15 @@ class IntrospectionClient:
         return result
 
     async def aclose(self) -> None:
-        await self._client.aclose()
+        """End every request under way and close its connection; refuse later ones.
+
+        Waits half a second at most.
+        """
+        self._closed = True
+        for scope in self._running.values():
+            scope.cancel()
+        if self._running:
+            await asyncio.wait(set(self._running), timeout=_CLOSING_LIMIT)
 
     def __repr__(self) -> str:
         # Deliberately omits headers/token so credentials never leak via repr.
@@ -158,4 +276,5 @@ __all__ = [
     "BEARER_TOKEN_ENV",
     "API_KEY_ENV",
     "INVALID_RUN_ID",
+    "TIMED_OUT",
 ]

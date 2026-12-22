@@ -284,3 +284,10 @@ async def test_a_workflow_answer_other_than_404_is_an_error() -> None:
 
     assert (missing.ok, missing.data, missing.status) == (True, None, 404)
     assert (refused.ok, refused.status, refused.error) == (False, 401, "HTTP 401: no")
+
+
+def test_the_error_of_a_late_answer_is_a_public_name() -> None:
+    from cantus.tui import client
+
+    assert "TIMED_OUT" in client.__all__
+    assert client.TIMED_OUT == "timed out"

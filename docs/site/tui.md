@@ -57,12 +57,13 @@ The Health pane says whether `/health` or `/introspection` failed, and how. Sess
 
 | Health shows | What it means |
 | --- | --- |
-| `— down (server unreachable)` | Nothing answered. Check the URL and that `cantus serve` is running |
+| `— down (server unreachable)` | The TUI could not connect, or the connection broke. Check the URL, that `cantus serve` is running, and the proxy settings of your system if you use a proxy |
+| `/introspection timed out` | The TUI was connected, but the whole answer did not arrive in time. Each request has 5 seconds in all, connecting included. The server is busy, or the network, proxy or tunnel in between is slow. The TUI asks again at the next refresh; if the line stays, look at the server's own log, or connect without the tunnel |
 | `/introspection answered HTTP 401: Authentication required` | The server answered with an error, followed by the server's own reason. For `401`, check `--auth-mode` and the token. For `400` and `403`, the reason names the check that refused the request |
-| `— /health unreachable` | That endpoint did not answer, but the other one did |
+| `— /health unreachable` | No whole answer came from that endpoint, because the connection failed or broke |
 | `/introspection sent an invalid response` | The answer was not the JSON the TUI expects. The URL may point at something other than `cantus serve` |
 
-A line about `/health` starts with `—` in place of `up`. If the server refuses to give the steps of a run, the Inspector shows the status and the reason, such as `HTTP 401: Authentication required`.
+A line about `/health` starts with `—` in place of `up`. If the server refuses to give the steps of a run, the Inspector shows the status and the reason, such as `HTTP 401: Authentication required`. If the steps do not arrive in time, it shows `timed out`. `(no recorded steps for this run)` usually means just that, but the TUI also shows it when it could not connect to ask for the steps, or when the connection broke, even if Health looks normal. If you expected steps, press `r`.
 
 The TUI shows everything a server sends as plain text:
 
