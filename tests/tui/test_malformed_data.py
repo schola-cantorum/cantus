@@ -13,7 +13,6 @@ import pytest
 
 pytest.importorskip("textual")
 
-import cantus.tui.widgets as widgets  # noqa: E402
 from cantus.tui.widgets import (  # noqa: E402
     DataflowPane,
     HealthPane,
@@ -37,6 +36,9 @@ from tests.tui.test_server_values import (  # noqa: E402
     _drawn_rows,
     _drawn_text,
 )
+
+# No test in this module may reach a legacy name: a cantus deprecation warning is an error here.
+pytestmark = pytest.mark.filterwarnings("error::cantus.CantusDeprecationWarning")
 
 SNAPSHOT: dict[str, Any] = {
     "sessions": [
@@ -113,6 +115,11 @@ CASES: dict[str, tuple[str, Any, dict[type, Any]]] = {
     "tools-number": ("snapshot.tools", 5, {ToolsPane: [["?"] * 4]}),
     "queues-string": ("snapshot.queues", "abc", {QueuePane: [["?"] * 3], HealthPane: _health(depth="—")}),
     "nodes-string": ("snapshot.dataflow.nodes", "abc", {DataflowPane: "?"}),
+    "nodes-empty-object": ("snapshot.dataflow.nodes", {}, {DataflowPane: "?"}),
+    "edges-false": ("snapshot.dataflow.edges", False, {DataflowPane: "?"}),
+    "nodes-null": ("snapshot.dataflow.nodes", None, {DataflowPane: "(no components to display)"}),
+    "tools-null": ("snapshot.tools", None, {ToolsPane: [["?"] * 4]}),
+    "sessions-null": ("snapshot.sessions", None, {SessionsPane: [["?"] * 5], HealthPane: NO_COUNT, **NO_SESSION}),
     "edges-object": ("snapshot.dataflow.edges", {"a": 1}, {DataflowPane: "?"}),
     "steps-string": ("workflow.steps", "abc", {InspectorPane: "run r1 · tool:add · running\n\n?"}),
     "gated-routes-string": ("snapshot.permissions.gated_routes", "/tools", {PermissionsPane: _permissions(routes="?")}),
@@ -122,6 +129,7 @@ CASES: dict[str, tuple[str, Any, dict[type, Any]]] = {
     "dataflow-list": ("snapshot.dataflow", [1], {DataflowPane: "?"}),
     "args-schema-string": ("snapshot.tools.0.args_schema", "abc", {ToolsPane: [["add", "Add", "?", "active"]]}),
     "properties-list": ("snapshot.tools.0.args_schema.properties", ["a"], {ToolsPane: [["add", "Add", "?", "active"]]}),
+    "workflow-null": ("workflow", None, {InspectorPane: "run r1 · tool:add · running\n\n?"}),
     "workflow-list": ("workflow", [1], {InspectorPane: "run r1 · tool:add · running\n\n?"}),
     # items that are not objects
     "session-item": ("snapshot.sessions.0", 7, {SessionsPane: [["?"] * 5], HealthPane: _health(running="0"), ToolsPane: NO_SESSION[ToolsPane], InspectorPane: "run ?\n\n?"}),
@@ -151,11 +159,17 @@ CASES: dict[str, tuple[str, Any, dict[type, Any]]] = {
     "depth-string": ("snapshot.queues.0.depth", "x", {QueuePane: [["line", "webhook", "?"]], HealthPane: _health(depth="—")}),
     "depth-true": ("snapshot.queues.0.depth", True, {QueuePane: [["line", "webhook", "?"]], HealthPane: _health(depth="—")}),
     "depth-mixed": ("snapshot.queues", [{"channel": "a", "kind": "k", "depth": "9"}, {"channel": "b", "kind": "k", "depth": 1}], {QueuePane: [["a", "k", "?"], ["b", "k", "1"]], HealthPane: _health(depth="1")}),
-    "index-string": ("workflow.steps.0.index", "x", {InspectorPane: "run r1 · tool:add · running\n\n[?] action :: Call :: s"}),
+    "index-list": ("workflow.steps.0.index", [1], {InspectorPane: "run r1 · tool:add · running\n\n[?] action :: Call :: s"}),
+    "index-null": ("workflow.steps.0.index", None, {InspectorPane: "run r1 · tool:add · running\n\n[?] action :: Call :: s"}),
     # ids
     "session-id-list": ("snapshot.sessions.0.id", [1], {SessionsPane: [["?", "tool:add", "running", "t1", "2"]], InspectorPane: "run ? · tool:add · running\n\n?"}),
     "node-id-list": ("snapshot.dataflow.nodes.0.id", [1], {DataflowPane: "one [tool]\ntwo [agent]"}),
     "node-id-list-no-label": ("snapshot.dataflow.nodes.0", {"id": [1], "kind": "tool"}, {DataflowPane: "? [tool]\ntwo [agent]"}),
+    "node-id-float-no-label": ("snapshot.dataflow.nodes.0", {"id": 1.5, "kind": "tool"}, {DataflowPane: "? [tool]\ntwo [agent]"}),
+    "node-id-missing-no-label": ("snapshot.dataflow.nodes.0", {"kind": "tool"}, {DataflowPane: "? [tool]\ntwo [agent]"}),
+    "node-label-zero": ("snapshot.dataflow.nodes.0.label", 0, {DataflowPane: "0 [tool]\n  --calls--> two\ntwo [agent]"}),
+    "node-label-list": ("snapshot.dataflow.nodes.0.label", [], {DataflowPane: "? [tool]\n  --calls--> two\ntwo [agent]"}),
+    "node-label-empty": ("snapshot.dataflow.nodes.0.label", "", {DataflowPane: "n1 [tool]\n  --calls--> two\ntwo [agent]"}),
     "edge-source-list": ("snapshot.dataflow.edges.0.source", [1], {DataflowPane: "one [tool]\ntwo [agent]"}),
     "edge-target-list": ("snapshot.dataflow.edges.0.target", [1], {DataflowPane: "one [tool]\n  --calls--> ?\ntwo [agent]"}),
     "edge-target-unknown": ("snapshot.dataflow.edges.0.target", "n9", {DataflowPane: "one [tool]\n  --calls--> n9\ntwo [agent]"}),
@@ -223,6 +237,13 @@ async def test_sessions_with_the_same_id_are_separate_rows() -> None:
 
         assert sessions.cursor_row == 1  # the first row with the selected id
         assert sessions.current_run_id() == "b"
+
+        await pilot.press("down", "down", "down")
+        assert sessions.current_run_id() == ""
+        await app.action_refresh()
+        await pilot.pause()
+
+        assert sessions.cursor_row == 3  # an empty id is an id too
 
 
 @pytest.mark.anyio("asyncio")
@@ -298,4 +319,4 @@ def test_counts_leave_malformed_entries_out() -> None:
     assert session_counts(sessions) == {"total": 4, "running": 2, "completed": 0, "error": 0}  # type: ignore[arg-type]
     assert max_queue_depth([*depths, "x"]) == 2  # type: ignore[list-item]
     assert active_tool_names(sessions) == {"a"}  # type: ignore[arg-type]
-    assert widgets.max_queue_depth([]) is None
+    assert max_queue_depth([]) is None

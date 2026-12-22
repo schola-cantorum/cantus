@@ -211,7 +211,7 @@ async def test_a_detail_is_cut_and_then_escaped() -> None:
     long = await _fetch_one("health", httpx.Response(400, json={"detail": "\x1b" * 300}))
     link = await _fetch_one("health", httpx.Response(400, json={"detail": "][@click=app.quit]x\n"}))
 
-    assert long.error == "HTTP 400: " + r"\x1b" * 120
+    assert long.error == "HTTP 400: " + r"\x1b" * 30  # 120 characters on screen, no escape cut
     assert link.error == r"HTTP 400: ][@click=app.quit]x\x0a"
 
 
@@ -225,9 +225,10 @@ async def test_a_200_that_is_not_json_is_an_error_with_its_status(body: str) -> 
 
 @pytest.mark.anyio("asyncio")
 async def test_no_answer_has_no_status() -> None:
-    result = await _fetch_one("health", httpx.ConnectError("refused"))
+    result = await _fetch_one("health", httpx.ConnectError("refused\x1b"))
 
-    assert (result.ok, result.status, result.error) == (False, None, "ConnectError: refused")
+    assert (result.ok, result.status) == (False, None)
+    assert result.error == r"ConnectError: refused\x1b"
 
 
 # --- the run id in the request path (T-0041; D38) ---------------------------------------------
@@ -265,7 +266,9 @@ async def test_a_run_id_stays_one_path_segment(run_id: str, segment: bytes) -> N
 
 
 @pytest.mark.anyio("asyncio")
-@pytest.mark.parametrize("run_id", ["\ud800", "a" * 70_000], ids=["lone-surrogate", "too-long"])
+@pytest.mark.parametrize(
+    "run_id", ["", "\ud800", "a" * 70_000], ids=["empty", "lone-surrogate", "too-long"]
+)
 async def test_a_run_id_that_cannot_be_in_a_url_is_not_asked_about(run_id: str) -> None:
     result, paths = await _workflow(run_id)
 

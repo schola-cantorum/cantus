@@ -33,6 +33,9 @@ from cantus.tui.widgets import (  # noqa: E402
     short_id,
 )
 
+# No test in this module may reach a legacy name: a cantus deprecation warning is an error here.
+pytestmark = pytest.mark.filterwarnings("error::cantus.CantusDeprecationWarning")
+
 # (the string a server sends, the text on screen), both written out by hand.
 CRAFTED = {
     "stray-close-tag": ("]x[/]", "]x[/]"),
@@ -47,6 +50,7 @@ CRAFTED = {
     "carriage-return": ("a\rb", r"a\x0db"),
     "del": ("a\x7fb", r"a\x7fb"),
     "c1-csi": ("a\x9bb", r"a\x9bb"),
+    "soft-hyphen": ("a\u00adb", r"a\u00adb"),
     "bidi-override": ("a\u202eb", r"a\u202eb"),
     "zero-width-space": ("a\u200bb", r"a\u200bb"),
     "line-separator": ("a\u2028b", r"a\u2028b"),
@@ -69,13 +73,13 @@ class StubClient:
         self.results = {"snapshot": snapshot, "health": health, "workflow": workflow}
 
     async def snapshot(self) -> FetchResult:
-        return FetchResult(ok=True, data=self.results["snapshot"])
+        return FetchResult(ok=True, data=self.results["snapshot"], status=200)
 
     async def health(self) -> FetchResult:
-        return FetchResult(ok=True, data=self.results["health"])
+        return FetchResult(ok=True, data=self.results["health"], status=200)
 
     async def workflow(self, run_id: str) -> FetchResult:
-        return FetchResult(ok=True, data=self.results["workflow"])
+        return FetchResult(ok=True, data=self.results["workflow"], status=200)
 
     async def aclose(self) -> None:
         return None
@@ -107,7 +111,7 @@ def _everywhere(raw: str) -> StubClient:
             },
         },
         health={"status": "ok", "cantus_version": raw},
-        workflow={"steps": [{"index": 0, "kind": raw, "type": raw, "summary": raw}]},
+        workflow={"steps": [{"index": raw, "kind": raw, "type": raw, "summary": raw}]},
     )
 
 
@@ -136,7 +140,7 @@ def _drawn_text(pane: Any) -> str:
 @each_crafted
 async def test_every_pane_shows_a_server_string_as_plain_text(raw: str, shown: str) -> None:
     # The run column holds the first eight characters of the id, cut before escaping.
-    run = "".join({c: s for c, s in zip(raw, _shown_per_character(raw, shown))}[c] for c in raw[:8])
+    run = "".join(_shown_per_character(raw, shown)[:8])
     app = _app(_everywhere(raw))
     async with app.run_test(size=(160, 50)) as pilot:
         await pilot.pause()
@@ -157,7 +161,7 @@ async def test_every_pane_shows_a_server_string_as_plain_text(raw: str, shown: s
             f"  ----> {shown}?"
         )
         assert _drawn_text(app.query_one(InspectorPane)) == (
-            f"run {run} · {shown} · {shown}\n\n[0] {shown} :: {shown} :: {shown}"
+            f"run {run} · {shown} · {shown}\n\n[{shown}] {shown} :: {shown} :: {shown}"
         )
         assert _drawn_text(app.query_one(HealthPane)) == (
             f"up · cantus {shown}\n"
@@ -212,8 +216,8 @@ async def test_clicking_a_pane_does_not_run_an_action_a_server_wrote(key: str, p
 
 @each_crafted
 def test_the_formatting_helpers_return_plain_escaped_strings(raw: str, shown: str) -> None:
-    step = {"index": 0, "kind": raw, "type": raw, "summary": raw}
-    line = f"[0] {shown} :: {shown} :: {shown}"
+    step = {"index": raw, "kind": raw, "type": raw, "summary": raw}
+    line = f"[{shown}] {shown} :: {shown} :: {shown}"
     graph = {"nodes": [{"id": raw, "kind": raw}], "edges": []}
     header = format_inspector_header("r1", {"source": raw, "status": raw})
 
@@ -227,4 +231,41 @@ def test_the_formatting_helpers_return_plain_escaped_strings(raw: str, shown: st
 def test_a_run_id_is_cut_before_it_is_escaped() -> None:
     """Cutting after escaping could leave half an escape, such as ``\\x1``."""
     assert short_id("\x1b" * 9) == r"\x1b" * 8
+    assert short_id(1234567890) == "12345678"
     assert format_inspector_header("\x1b" * 9, None) == "run " + r"\x1b" * 8
+
+
+@pytest.mark.anyio("asyncio")
+async def test_table_columns_are_wide_enough_for_their_values() -> None:
+    """Read from the drawn lines: a cell Textual cannot measure is cut to its header's width."""
+    session = {
+        "id": "0b9f42aa-1c", "source": "tool:query_the_weather", "status": "completed",
+        "started_at": "2026-12-22T09:00:00+08:00", "event_count": 12,
+    }
+    client = _everywhere("x")
+    client.results["snapshot"].update(
+        sessions=[session],
+        tools=[{
+            "name": "query_the_weather", "description": "Look up tomorrow's weather 查天氣",
+            "args_schema": {"properties": {"city": {}, "day": {}}},
+        }],
+        queues=[{"channel": "line-classroom", "kind": "webhook", "depth": 3}],
+    )
+    app = _app(client)
+    async with app.run_test(size=(400, 40)) as pilot:
+        await pilot.pause()
+        lines = {}
+        for key, pane in (("1", SessionsPane), ("1", QueuePane), ("2", ToolsPane)):
+            await pilot.press(key)
+            await pilot.pause()
+            # The header is drawn first, the only row second; two spaces separate the cells.
+            lines[pane] = app.query_one(pane).render_line(1).text.split("  ")
+
+    drawn = {pane: [cell.strip() for cell in cells if cell.strip()] for pane, cells in lines.items()}
+    assert drawn == {
+        SessionsPane: [
+            "0b9f42aa", "tool:query_the_weather", "completed", "2026-12-22T09:00:00+08:00", "12"
+        ],
+        QueuePane: ["line-classroom", "webhook", "3"],
+        ToolsPane: ["query_the_weather", "Look up tomorrow's weather 查天氣", "city, day"],
+    }

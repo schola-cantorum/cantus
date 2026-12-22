@@ -1,10 +1,7 @@
 """cantus.tui.widgets — the dashboard panes and their formatting helpers.
 
 Each pane is a thin Textual widget over a small pure-formatting helper so the
-data→display mapping can be unit-tested without driving the full app. Values come from a
-server that may be broken or hostile: they are drawn as plain text, and one whose shape is
-not the expected one is drawn as ``?`` (``cantus.tui._text``).
-
+data→display mapping can be unit-tested without driving the full app:
 
 - :class:`SessionsPane` — master list of recent runs (the focus target).
 - :class:`ToolsPane` — registered tools with an active-run marker.
@@ -13,6 +10,9 @@ not the expected one is drawn as ``?`` (``cantus.tui._text``).
 - :class:`QueuePane` — per-channel queue depth.
 - :class:`InspectorPane` — the selected run's full workflow trace.
 - :class:`HealthPane` — synthesized server-status summary.
+
+Values come from a server that may be broken or hostile. They are drawn as plain text, and one
+whose shape is not the expected one is drawn as ``?`` (``cantus.tui._text``).
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from rich.text import Text
 from textual.content import Content
 from textual.widgets import DataTable, Static
 
@@ -47,7 +48,12 @@ def short_id(value: Any, width: int = 8) -> str:
 
     Cut first and escaped after, so that an escape is never cut in half.
     """
-    return as_text(value[:width] if isinstance(value, str) else value)
+    return as_text(str(value)[:width] if is_id(value) else value)
+
+
+def _or_unknown(value: Any) -> str:
+    """A text field that shows ``?`` when it is missing."""
+    return MALFORMED if value is None else as_text(value)
 
 
 def session_counts(sessions: list[dict[str, Any]]) -> dict[str, int]:
@@ -71,7 +77,7 @@ def format_step(step: dict[str, Any]) -> str:
     """Render one workflow step as a single display line."""
     if not isinstance(step, dict):
         return MALFORMED
-    index = as_count(step.get("index"))
+    index = _or_unknown(step.get("index"))
     kind = as_text(step.get("kind"))
     type_ = as_text(step.get("type"))
     summary = as_text(step.get("summary"))
@@ -105,16 +111,16 @@ def format_dataflow(graph: dict[str, Any]) -> str:
     Each node prints a ``label [kind]`` header (label falling back to the id
     when absent), followed by one indented ``--<label>--> <target label>`` line
     per outgoing edge. Nodes are listed in input order so the rendering is
-    stable; an isolated node still prints its header. An empty graph (no nodes
-    and no edges) returns :data:`NO_DATAFLOW_TEXT`; one that is not a graph returns ``?``.
+    stable; an isolated node still prints its header. A graph without
+    nodes returns :data:`NO_DATAFLOW_TEXT`; one that is not a graph returns ``?``.
     """
     if not isinstance(graph, dict):
         return MALFORMED
-    nodes = graph.get("nodes") or []
-    edges = graph.get("edges") or []
-    if not isinstance(nodes, list) or not isinstance(edges, list):
+    nodes = graph.get("nodes")
+    edges = graph.get("edges")
+    if not isinstance(nodes, (list, type(None))) or not isinstance(edges, (list, type(None))):
         return MALFORMED
-    if not nodes and not edges:
+    if not nodes:
         return NO_DATAFLOW_TEXT
     label_by_id = {n["id"]: _node_label(n) for n in objects_in(nodes) if is_id(n.get("id"))}
     edges_by_source: dict[Any, list[dict[str, Any]]] = {}
@@ -139,7 +145,10 @@ def format_dataflow(graph: dict[str, Any]) -> str:
 
 def _node_label(node: dict[str, Any]) -> str:
     """A node's label, falling back to its id."""
-    return as_text(node.get("label") or node.get("id"))
+    label, node_id = node.get("label"), node.get("id")
+    if label is None or label == "":
+        return as_text(node_id) if is_id(node_id) else MALFORMED
+    return as_text(label)
 
 
 def format_replay(steps: list[dict[str, Any]]) -> str:
@@ -166,17 +175,21 @@ def format_inspector_header(run_id: str, session: dict[str, Any] | None) -> str:
     return " · ".join(parts)
 
 
-def _add_cells(table: DataTable[Content], *cells: str) -> None:
-    """Add a row whose cells are drawn as they are: Textual parses a ``str`` as markup."""
-    table.add_row(*(Content(cell) for cell in cells))
+def _add_cells(table: DataTable[Text], *cells: str) -> None:
+    """Add a row whose cells are drawn as they are: Textual parses a ``str`` as markup.
+
+    Rich ``Text``, not Textual ``Content``: a table cannot measure a ``Content``, and would cut
+    every value to the width of its column's header.
+    """
+    table.add_row(*(Text(cell, no_wrap=True, end="") for cell in cells))
 
 
-def _malformed_row(table: DataTable[Content]) -> None:
+def _malformed_row(table: DataTable[Text]) -> None:
     _add_cells(table, *[MALFORMED] * len(table.columns))
 
 
 def _fill(
-    table: DataTable[Content], items: Any, cells: Callable[[dict[str, Any]], tuple[str, ...]]
+    table: DataTable[Text], items: Any, cells: Callable[[dict[str, Any]], tuple[str, ...]]
 ) -> None:
     """Add one row per item; an item, or a list, of the wrong shape is a row of ``?``."""
     if not isinstance(items, list):
@@ -203,7 +216,7 @@ class _TextPane(Static):
         self._show(MALFORMED)
 
 
-class SessionsPane(DataTable[Content]):
+class SessionsPane(DataTable[Text]):
     """Master list of recent runs; the row cursor drives the Inspector pane."""
 
     def on_mount(self) -> None:
@@ -222,7 +235,7 @@ class SessionsPane(DataTable[Content]):
         self.clear()
         self._rows = list(sessions) if isinstance(sessions, list) else []
         _fill(self, sessions, self._cells)
-        if previous:
+        if previous is not None:
             ids = [_run_id(session) for session in self._rows]
             if previous in ids:
                 self.move_cursor(row=ids.index(previous))
@@ -263,7 +276,7 @@ def _run_id(session: Any) -> str | None:
     return str(run_id) if is_id(run_id) else None
 
 
-class ToolsPane(DataTable[Content]):
+class ToolsPane(DataTable[Text]):
     """Registered tools with an argument summary and an active-run marker."""
 
     def on_mount(self) -> None:
@@ -306,7 +319,7 @@ def _args_summary(schema: Any) -> str:
     return ", ".join(as_text(name) for name in properties) or PLACEHOLDER
 
 
-class QueuePane(DataTable[Content]):
+class QueuePane(DataTable[Text]):
     """Per-channel queue depth; display-only (no row cursor)."""
 
     def on_mount(self) -> None:
@@ -371,11 +384,6 @@ class InspectorPane(_TextPane):
             steps = data.get("steps")
             trace = NO_TRACE_TEXT if steps is None or steps == [] else format_replay(steps)
         self._show(f"{header}\n\n{trace}")
-
-
-def _or_unknown(value: Any) -> str:
-    """A text field that shows ``?`` when it is missing."""
-    return MALFORMED if value is None else as_text(value)
 
 
 class PermissionsPane(_TextPane):

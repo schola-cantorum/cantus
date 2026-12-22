@@ -5,7 +5,8 @@ only GET requests against the ``/introspection`` roll-up, ``/health``, and
 per-run ``/introspection/workflows/{run_id}`` endpoints. Every call returns a
 :class:`FetchResult`; connection failures and timeouts become an explicit
 error status rather than a raised exception, so the TUI can degrade
-gracefully when the server is unreachable.
+gracefully when the server is unreachable. An answer other than 200 is an
+error too, with its status and the reason the server gave.
 
 Auth credentials are read from the environment (never from disk or the CLI),
 sent as a header, and never stored anywhere a ``repr`` would surface them.
@@ -28,7 +29,8 @@ API_KEY_ENV = "CANTUS_SERVE_API_KEY"
 # The ``error`` of a workflow fetch that was not sent, because its id cannot be in a URL.
 INVALID_RUN_ID = "invalid run id"
 
-# A refusal's ``detail`` is cut to this many characters: the Health pane has five lines.
+# A refusal's ``detail`` is cut to this many characters on screen, so that one refusal does not
+# push the rest of the Health pane out of view.
 _DETAIL_LIMIT = 120
 
 
@@ -78,7 +80,7 @@ def _detail(resp: httpx.Response) -> str:
     except (ValueError, RecursionError):
         return ""
     detail = body.get("detail") if isinstance(body, dict) else None
-    return f": {escape(detail[:_DETAIL_LIMIT])}" if isinstance(detail, str) else ""
+    return f": {escape(detail, _DETAIL_LIMIT)}" if isinstance(detail, str) else ""
 
 
 class IntrospectionClient:
@@ -103,7 +105,7 @@ class IntrospectionClient:
         try:
             resp = await self._client.get(path)
         except httpx.HTTPError as exc:
-            return FetchResult(ok=False, error=f"{type(exc).__name__}: {exc}")
+            return FetchResult(ok=False, error=escape(f"{type(exc).__name__}: {exc}"))
         status = resp.status_code
         if status != 200:
             return FetchResult(ok=False, error=f"HTTP {status}{_detail(resp)}", status=status)
@@ -121,7 +123,13 @@ class IntrospectionClient:
         return await self._get("/health")
 
     async def workflow(self, run_id: str) -> FetchResult:
-        """GET ``/introspection/workflows/{run_id}``; 404 maps to ok/data=None."""
+        """GET ``/introspection/workflows/{run_id}``; 404 maps to ok/data=None.
+
+        The id is percent-encoded into one path segment. For an id that cannot be one, nothing
+        is sent and ``error`` is :data:`INVALID_RUN_ID`.
+        """
+        if not run_id:  # the path of the collection, not of a run
+            return FetchResult(ok=False, error=INVALID_RUN_ID)
         try:
             # One path segment whatever the server called the run. quote() leaves dots alone,
             # and ".." would climb out of the segment.
@@ -144,4 +152,10 @@ class IntrospectionClient:
         )
 
 
-__all__ = ["IntrospectionClient", "FetchResult", "BEARER_TOKEN_ENV", "API_KEY_ENV"]
+__all__ = [
+    "IntrospectionClient",
+    "FetchResult",
+    "BEARER_TOKEN_ENV",
+    "API_KEY_ENV",
+    "INVALID_RUN_ID",
+]

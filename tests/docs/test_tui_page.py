@@ -3,40 +3,48 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 pytest.importorskip("textual")
 
 from cantus.tui._text import escape  # noqa: E402
-from cantus.tui.app import _problem  # noqa: E402
 from cantus.tui.client import FetchResult  # noqa: E402
+from cantus.tui.widgets import HealthPane  # noqa: E402
+from tests.tui.test_failed_answers import OK, SwitchableClient  # noqa: E402
+from tests.tui.test_server_values import _app  # noqa: E402
 
 _ROOT = Path(__file__).resolve().parents[2]
 _PAGES = ("docs/site/tui.md", "docs/site/zh-tw/tui.md")
 
-# What the Health pane says for a failed fetch, written out by hand and checked against the code.
+_DOWN = FetchResult(ok=False, error="ConnectError: x")
+_NOT_JSON = FetchResult(ok=False, error="invalid JSON", status=200)
+_REFUSED = FetchResult(ok=False, error="HTTP 401: Authentication required", status=401)
+
+# A line the page quotes, and the answers of /health and /introspection that produce it.
 _QUOTED = {
-    "/introspection answered HTTP 401: Authentication required": (
-        "/introspection",
-        FetchResult(ok=False, error="HTTP 401: Authentication required", status=401),
-    ),
-    "/introspection sent an invalid response": (
-        "/introspection",
-        FetchResult(ok=False, error="invalid JSON", status=200),
-    ),
-    "/health unreachable": ("/health", FetchResult(ok=False, error="ConnectError: x")),
+    "— down (server unreachable)": (_DOWN, _DOWN),
+    "/introspection answered HTTP 401: Authentication required": (OK, _REFUSED),
+    "/introspection sent an invalid response": (OK, _NOT_JSON),
+    "— /health unreachable": (_DOWN, OK),
 }
 
 
-@pytest.mark.parametrize("page", _PAGES)
-def test_the_page_quotes_what_the_health_pane_shows(page: str) -> None:
-    text = (_ROOT / page).read_text(encoding="utf-8")
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize("line", list(_QUOTED))
+async def test_the_page_quotes_a_line_the_health_pane_draws(line: str) -> None:
+    client = SwitchableClient()
+    health, snapshot = _QUOTED[line]
+    client.answers["health"] = health or client.answers["health"]
+    client.answers["snapshot"] = snapshot or client.answers["snapshot"]
+    app: Any = _app(client)  # type: ignore[arg-type]
+    async with app.run_test(size=(160, 50)) as pilot:
+        await pilot.pause()
+        assert line in app.query_one(HealthPane).visual.plain.splitlines()
 
-    for line, (path, result) in _QUOTED.items():
-        assert _problem(path, result) == line
-        assert f"`{line}`" in text, line
-    assert "`— down (server unreachable)`" in text
+    for page in _PAGES:
+        assert f"| `{line}` |" in (_ROOT / page).read_text(encoding="utf-8"), page
 
 
 @pytest.mark.parametrize("page", _PAGES)

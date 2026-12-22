@@ -3,8 +3,8 @@
 A string from the server may come from anyone who can reach it: a Tool's name, an argument
 key in a recorded run, a refusal's ``detail``. Nothing in it may act on the terminal or on the
 TUI, so characters that move the cursor, write the clipboard, reorder or hide text are
-replaced by a visible escape. Markup is the panes' part: they draw :class:`Content` objects,
-which Textual does not parse.
+replaced by a visible escape. Markup is the panes' part: they draw rich ``Text`` and Textual
+``Content`` objects, which are not parsed.
 """
 
 from __future__ import annotations
@@ -20,24 +20,31 @@ MALFORMED = "?"
 _INVISIBLE = frozenset({"Cc", "Cf", "Cs", "Zl", "Zp"})
 
 
-def escape(text: str) -> str:
+def escape(text: str, limit: int | None = None) -> str:
     r"""Show each invisible character of ``text`` as ``\xNN``, ``\uNNNN`` or ``\UNNNNNNNN``.
 
     A newline is escaped too: a pane draws one value per line, and a value that could start a
-    line of its own could pass for another. A backslash stays as it is.
+    line of its own could pass for another. A backslash stays as it is. The result is cut to
+    ``limit`` characters, never inside an escape.
     """
-    return "".join(
-        _code(ord(character)) if unicodedata.category(character) in _INVISIBLE else character
-        for character in text
-    )
+    shown, length = [], 0
+    for character in text:
+        part = _shown(character)
+        length += len(part)
+        if limit is not None and length > limit:
+            break
+        shown.append(part)
+    return "".join(shown)
 
 
-def _code(point: int) -> str:
-    if point < 0x100:
+def _shown(character: str) -> str:
+    category = unicodedata.category(character)
+    if category not in _INVISIBLE:
+        return character
+    point = ord(character)
+    if category == "Cc":
         return f"\\x{point:02x}"
-    if point < 0x10000:
-        return f"\\u{point:04x}"
-    return f"\\U{point:08x}"
+    return f"\\u{point:04x}" if point < 0x10000 else f"\\U{point:08x}"
 
 
 def as_text(value: Any) -> str:

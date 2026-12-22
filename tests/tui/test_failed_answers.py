@@ -13,6 +13,9 @@ from cantus.tui.widgets import HealthPane, InspectorPane  # noqa: E402
 from tests.tui.test_malformed_data import GOOD, HEALTH, SNAPSHOT, WORKFLOW, _drawn  # noqa: E402
 from tests.tui.test_server_values import _app  # noqa: E402
 
+# No test in this module may reach a legacy name: a cantus deprecation warning is an error here.
+pytestmark = pytest.mark.filterwarnings("error::cantus.CantusDeprecationWarning")
+
 
 class SwitchableClient:
     """Serves good data until a test replaces one of its answers."""

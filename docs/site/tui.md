@@ -53,19 +53,21 @@ The workflow step `summary` shown in the Inspector is a **structural projection*
 
 ## When the server refuses, or sends odd data
 
-The Health pane says which endpoint failed and how. The other panes keep the last good data until the next successful refresh.
+The Health pane says which endpoint failed and how. The panes that endpoint fills keep the last good data until a refresh succeeds.
 
 | Health shows | What it means |
 | --- | --- |
 | `— down (server unreachable)` | Nothing answered. Check the URL and that `cantus serve` is running |
 | `/introspection answered HTTP 401: Authentication required` | The server answered with an error, followed by the server's own reason. For `401`, check `--auth-mode` and the token. For `400` and `403`, the reason names the check that refused the request |
-| `/health unreachable` | That endpoint did not answer, but the other one did |
+| `— /health unreachable` | That endpoint did not answer, but the other one did |
 | `/introspection sent an invalid response` | The answer was not the JSON the TUI expects. The URL may point at something other than `cantus serve` |
+
+A line about `/health` starts with `—` in place of `up`. If the server refuses to give the steps of a run, the Inspector shows the status and the reason, such as `HTTP 401: Authentication required`.
 
 The TUI shows everything a server sends as plain text:
 
-- `?` stands for a value of the wrong kind, such as text where a number belongs.
-- A character you could not see, or that would act on your terminal, is shown as a code: `\x1b` is the escape character, `\x0a` a line break, `\u202e` a character that reverses the text after it.
+- `?` stands for a value that is missing or of the wrong kind, such as a list where a name belongs.
+- A control or formatting character, which would act on your terminal or hide or reorder text, is shown as a code: `\x1b` is the escape character, `\x0a` a line break, `\u202e` a character that reverses the text after it.
 
 ## The three authentication modes
 

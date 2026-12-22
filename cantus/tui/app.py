@@ -7,6 +7,9 @@ master list plus the Queue and Health panes; the Inspector tab follows the
 Sessions row cursor. The app polls the injected
 :class:`~cantus.tui.client.IntrospectionClient` on a fixed interval. The client
 is injectable so the app can be driven headlessly in tests with canned responses.
+
+The server is not trusted. A failed fetch leaves the last good data in place and is named in
+the Health pane, and whatever goes wrong while one pane is updated stays in that pane.
 """
 
 from __future__ import annotations
@@ -63,6 +66,8 @@ def _trace_problem(result: FetchResult) -> str | None:
     An unreachable server gets the same placeholder as a run without a trace; the Health pane
     is the one that reports liveness.
     """
+    if result.ok and result.status == 200 and result.data is None:
+        return MALFORMED  # a body of ``null``; without a trace the server answers 404
     if result.ok or (result.status is None and result.error != INVALID_RUN_ID):
         return None
     return MALFORMED if result.status in (None, 200) else result.error
@@ -167,9 +172,9 @@ class CantusTUI(App[None]):
         snapshot = snap.data if snap.ok and isinstance(snap.data, dict) else None
         if snapshot is not None:
             sessions = snapshot.get("sessions", [])
-            tools = snapshot.get("tools")
+            tools: Any = snapshot.get("tools")
             if tools is None:
-                tools = snapshot.get("skills", [])  # legacy-alias
+                tools = snapshot.get("skills", snapshot.get("tools", []))  # legacy-alias
             self._draw(self._sessions, lambda: self._sessions.update_sessions(sessions))
             self._draw(
                 self._tools, lambda: self._tools.update_tools(tools, active_tool_names(sessions))
