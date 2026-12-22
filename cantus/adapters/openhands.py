@@ -15,12 +15,14 @@ OpenHands runtime should use :func:`expose_as_openhands_action` instead.
 
 from __future__ import annotations
 
+from cantus._install_hint import install_command
+
 try:  # SDK gate.
     from openhands.events import Action
 except ImportError as exc:
     raise ImportError(
         "cantus.adapters.openhands requires the openhands SDK. "
-        "Run: pip install cantus[openhands]"
+        f"Run: {install_command('openhands')}"
     ) from exc
 
 from cantus.adapters._arguments import resolve_tool

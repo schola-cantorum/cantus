@@ -1,0 +1,52 @@
+## build
+commit: 27c73ce186308020889d20b072db0727605551e4
+Successfully built dist/cantus_agent-0.7.0-py3-none-any.whl
+wheel: cantus_agent-0.7.0-py3-none-any.whl  sha256: a496790f02abd42148000f1024d107080f85134fade4e84c88823d87d191778d
+
+## A. uv venv (no pip), no extras
+$ which pip -> pip not found
+$ python -m pip -> <work>/a/bin/python: No module named pip
+$ cantus serve --registry-import x:y
+cantus serve: error: the serve extra is not installed. Run: pip install "cantus-agent[serve]" (in a uv environment: uv pip install "cantus-agent[serve]")
+exit=1
+$ cantus tui
+cantus tui: error: the tui extra is not installed. Run: pip install "cantus-agent[tui]" (in a uv environment: uv pip install "cantus-agent[tui]")
+exit=1
+$ cantus --help (first line)
+usage: cantus [-h] {serve,tui} ...
+exit=0
+$ python -c 'import cantus.serve'
+ImportError: cantus.serve requires the FastAPI, Uvicorn, and pydantic-settings SDKs. Run: pip install "cantus-agent[serve]" (in a uv environment: uv pip install "cantus-agent[serve]")
+$ uv pip install "cantus-agent[serve]"    # copied from the line above
+ + websockets==17.4
+exit=0
+$ python -c 'import cantus.serve; print(ok)'
+import cantus.serve: ok
+version 0.7.0 | cantus from <work>/a/lib/python3.13/site-packages/cantus/__init__.py
+
+## B. uv venv with only the tui extra
+pydantic_settings present: False
+--- tmux pane after 4 s (cantus tui --url http://127.0.0.1:<free port>) ---
+ ⭘                                cantus tui — polling every 2s
+ Dashboard  Tools  Permissions  Dataflow  Inspector
+╸━━━━━━━━━╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+╭─ Sessions ─────────────────────────╮╭─ Queue ────────────────────────────────────────────────────╮
+│ run  source  status  started  event││ channel  kind  depth                                       │
+│                                  ▏ ││                                                            │
+╰────────────────────────────────────╯│                                                            │
+                                      │                                                            │
+                                      │                                                            │
+                                      │                                                            │
+                                      │                                                            │
+                                      │                                                            │
+pane process: zsh -c /private/tmp/claude-501/-Users-phoenix-dev-schola-can
+stopped tmux session s8t0036 (pane pid 4337)
+
+## C. python -m venv (has pip), no extras
+[notice] To update, run: <work>/c/bin/python -m pip install --upgrade pip
+cantus serve: error: the serve extra is not installed. Run: pip install "cantus-agent[serve]" (in a uv environment: uv pip install "cantus-agent[serve]")
+$ pip install "cantus-agent[serve]"    # copied from the line above
+[notice] To update, run: pip install --upgrade pip
+exit=0
+import cantus.serve: ok
+version 0.7.0 | cantus from <work>/c/lib/python3.13/site-packages/cantus/__init__.py

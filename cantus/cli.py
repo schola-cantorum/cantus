@@ -17,26 +17,55 @@ from __future__ import annotations
 
 import argparse
 import importlib
+import importlib.util
 import ipaddress
 import logging
 import re
 import sys
+import textwrap
 import warnings
 from types import ModuleType
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from pydantic import ValidationError
-from pydantic_settings import SettingsError
 
-from cantus.config import AuthMode, Settings
+from cantus._install_hint import install_command
 from cantus.core.registry import Registry
 
+if TYPE_CHECKING:
+    from pydantic_settings import SettingsError
 
-_AUTH_MODE_BY_CLI_VALUE: dict[str, AuthMode] = {
-    "none": AuthMode.NONE,
-    "bearer": AuthMode.BEARER,
-    "api-key": AuthMode.API_KEY,
-}
+    from cantus.config import Settings
+
+# `cantus.cli` imports nothing from the serve extra (pydantic-settings, FastAPI, uvicorn), so
+# `cantus tui` and every `--help` work in an install without it; the serve path imports them
+# inside the functions that need them, after `_cmd_serve` has checked they are there.
+
+# The `--auth-mode` values; each is the value of a `cantus.config.AuthMode` member.
+_AUTH_MODE_CLI_VALUES: tuple[str, ...] = ("none", "bearer", "api-key")
+
+# The modules `cantus serve` needs; `_cmd_serve` checks them before anything else.
+_SERVE_EXTRA_MODULES: tuple[str, ...] = ("uvicorn", "fastapi", "pydantic_settings")
+
+
+class _KeepCommandsWhole(argparse.HelpFormatter):
+    """Help formatter that wraps the description at spaces only, never inside a word.
+
+    argparse's default also wraps at hyphens, which splits ``cantus-agent`` across two lines
+    of a narrow terminal. Words stay whole; a narrow terminal can still put ``pip install``
+    and the requirement on separate lines.
+    """
+
+    def _fill_text(self, text: str, width: int, indent: str) -> str:
+        text = " ".join(text.split())
+        return textwrap.fill(
+            text,
+            width,
+            initial_indent=indent,
+            subsequent_indent=indent,
+            break_on_hyphens=False,
+            break_long_words=False,
+        )
 
 
 class RegistryImportError(Exception):
@@ -83,7 +112,7 @@ def _build_parser() -> argparse.ArgumentParser:
     serve_parser.add_argument(
         "--auth-mode",
         type=str,
-        choices=list(_AUTH_MODE_BY_CLI_VALUE.keys()),
+        choices=list(_AUTH_MODE_CLI_VALUES),
         default=None,
         help=(
             "Authentication mode (default: CANTUS_SERVE_AUTH_MODE env or none). "
@@ -134,10 +163,12 @@ def _build_parser() -> argparse.ArgumentParser:
     tui_parser = subparsers.add_parser(
         "tui",
         help="Launch the terminal dashboard client for a running cantus serve.",
+        formatter_class=_KeepCommandsWhole,
         description=(
             "Launch a standalone terminal dashboard that connects over HTTP to "
             "a running `cantus serve` instance and polls its read-only "
-            "/introspection + /health endpoints. Requires cantus[tui]."
+            "/introspection + /health endpoints. "
+            f"Requires the tui extra: {install_command('tui')}."
         ),
     )
     tui_parser.add_argument(
@@ -150,7 +181,7 @@ def _build_parser() -> argparse.ArgumentParser:
     tui_parser.add_argument(
         "--auth-mode",
         type=str,
-        choices=list(_AUTH_MODE_BY_CLI_VALUE.keys()),
+        choices=list(_AUTH_MODE_CLI_VALUES),
         default="none",
         help=(
             "Authentication mode (default: none). `bearer` reads "
@@ -199,6 +230,8 @@ def _resolve_registry_import(spec: str) -> Registry:
             f"attr_name {attr_name!r} is not a valid Python identifier "
             f"(spec {spec!r})"
         )
+    from pydantic_settings import SettingsError
+
     try:
         module = importlib.import_module(module_name)
     except ImportError as exc:
@@ -227,6 +260,8 @@ def _resolve_channels_import(specs: list[str]) -> list[Any]:
     is imported lazily so that `import cantus.cli` does not transitively
     pull `cantus.serve.channel` into sys.modules.
     """
+    from pydantic_settings import SettingsError
+
     from cantus.serve.channel import Channel
 
     channels = []
@@ -328,6 +363,8 @@ def _settings_error_text(exc: ValidationError | SettingsError) -> str:
     structured field is not JSON; its message names the field but not the cure, so one
     sentence is added to every such error.
     """
+    from pydantic_settings import SettingsError
+
     if isinstance(exc, SettingsError):
         return f"invalid settings: {exc}. {_JSON_LIST_HINT}"
     return f"invalid settings: {exc}"
@@ -347,15 +384,20 @@ class _DropMessage(logging.Filter):
 
 
 def _cmd_serve(args: argparse.Namespace) -> int:
-    try:
-        import uvicorn
-    except ImportError:
+    # Look for the modules without importing them: FastAPI's own imports can fail or warn, and
+    # an error in the registry module should show first.
+    if any(importlib.util.find_spec(name) is None for name in _SERVE_EXTRA_MODULES):
         print(
-            "cantus serve: error: cantus[serve] not installed. "
-            "Run: pip install cantus-agent[serve]",
+            "cantus serve: error: the serve extra is not installed. "
+            f"Run: {install_command('serve')}",
             file=sys.stderr,
         )
         return 1
+
+    import uvicorn
+    from pydantic_settings import SettingsError
+
+    from cantus.config import AuthMode, Settings
 
     try:
         registry = _resolve_registry_import(args.registry_import)
@@ -386,7 +428,11 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     _apply_override(settings, args, "port", "port")
     _apply_override(settings, args, "dashboard", "dashboard")
     if args.auth_mode is not None:
-        settings.auth_mode = _AUTH_MODE_BY_CLI_VALUE[args.auth_mode]
+        settings.auth_mode = AuthMode(args.auth_mode)
+
+    # An installed FastAPI that cannot be imported shows its own error here; the import gate of
+    # `cantus.serve` would call it missing.
+    import fastapi  # noqa: F401
 
     from cantus.serve import serve as _build_app
 
@@ -429,11 +475,13 @@ def _cmd_serve(args: argparse.Namespace) -> int:
 
 def _cmd_tui(args: argparse.Namespace) -> int:
     try:
-        import textual  # noqa: F401  -- probe the cantus[tui] extra
-    except ImportError:
+        import textual  # noqa: F401  -- probe the cantus-agent[tui] extra
+    except ModuleNotFoundError as exc:
+        if exc.name != "textual":  # installed but broken: show its own error
+            raise
         print(
-            "cantus tui: error: cantus[tui] not installed. "
-            "Run: pip install cantus-agent[tui]",
+            "cantus tui: error: the tui extra is not installed. "
+            f"Run: {install_command('tui')}",
             file=sys.stderr,
         )
         return 1

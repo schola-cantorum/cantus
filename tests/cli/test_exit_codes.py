@@ -106,9 +106,9 @@ def test_missing_uvicorn_exits_1(monkeypatch):
 
     Scenario: missing serve extras exits 1.
 
-    Hides `uvicorn` from the import system for the duration of the test so
-    that `_cmd_serve`'s lazy import raises ImportError exactly as in a
-    truly missing-extras environment.
+    Hides `uvicorn` from the import system for the duration of the test, so
+    `_cmd_serve`'s check of the serve modules fails. An install without the
+    whole extra is covered by `tests/test_install_hints.py` (T-0036).
     """
     # Force the lazy `import uvicorn` inside `_cmd_serve` to fail.
     monkeypatch.setitem(sys.modules, "uvicorn", None)
@@ -123,4 +123,5 @@ def test_missing_uvicorn_exits_1(monkeypatch):
             ]
         )
     assert rc == 1
-    assert "cantus[serve] not installed" in err.getvalue()
+    assert "the serve extra is not installed" in err.getvalue()
+    assert 'pip install "cantus-agent[serve]"' in err.getvalue()

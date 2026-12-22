@@ -60,7 +60,7 @@ def test_import_without_openhands_sdk_raises_actionable_error(monkeypatch):
             del sys.modules[mod_name]
     monkeypatch.setitem(sys.modules, "openhands", None)
 
-    with pytest.raises(ImportError, match=r"pip install cantus\[openhands\]"):
+    with pytest.raises(ImportError, match=r'pip install "cantus-agent\[openhands\]"'):
         importlib.import_module("cantus.adapters.openhands")
 
 

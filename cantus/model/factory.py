@@ -9,9 +9,10 @@ cantus ships eight providers — `openai`, `anthropic`, `google`, `groq`,
 `nvidia`, `ollama`, `mlx`, and `omlx`. NVIDIA NIM, the local Ollama daemon, and
 the local omlx / mlx-omni-server are all OpenAI-compatible at the wire layer
 (subclasses of `OpenAIChatModel`), so their missing-extras hints point at
-`cantus[openai]` rather than phantom `cantus[nvidia]` / `cantus[ollama]` /
-`cantus[omlx]` packages. The `mlx` adapter runs mlx-lm in-process on Apple
-Silicon and has its own `cantus[mlx]` extras closure.
+`cantus-agent[openai]`. There is no `cantus-agent[nvidia]` extra; `cantus-agent[ollama]`
+and `cantus-agent[omlx]` exist only as aliases of the same dependency set. The
+`mlx` adapter runs mlx-lm in-process on Apple Silicon and has its own
+`cantus-agent[mlx]` extra.
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ from __future__ import annotations
 import importlib
 from typing import Any
 
+from cantus._install_hint import install_command
 from cantus.model.chat import ChatModel
 
 
@@ -34,13 +36,14 @@ _REGISTRY: dict[str, tuple[str, str]] = {
 }
 
 # NVIDIA's adapter runs on the openai SDK (NIM exposes an OpenAI-compatible
-# endpoint), so its missing-extras hint must point at the openai extras group
-# rather than a non-existent `cantus[nvidia]`. Ollama and omlx follow the same
-# pattern (the local Ollama daemon and the local omlx / mlx-omni-server both
-# expose OpenAI-compatible endpoints). Keeping the map explicit makes the
-# special cases auditable. The `mlx` adapter is in-process (mlx-lm on Apple
-# Silicon), not OpenAI-compatible, so it carries its own `cantus[mlx]` extras
-# closure rather than aliasing `openai`.
+# endpoint), so its missing-extras hint must point at the openai extras group:
+# there is no `cantus-agent[nvidia]`. Ollama and omlx point there too (the
+# local Ollama daemon and the local omlx / mlx-omni-server both expose
+# OpenAI-compatible endpoints), though their own extras exist as aliases of
+# it. Keeping the map explicit makes the special cases auditable. The `mlx`
+# adapter is in-process (mlx-lm on Apple Silicon), not OpenAI-compatible, so it
+# carries its own `cantus-agent[mlx]` extras closure rather than aliasing
+# `openai`.
 _EXTRAS_HINT: dict[str, str] = {
     "openai": "openai",
     "anthropic": "anthropic",
@@ -67,7 +70,7 @@ def load_chat_model(spec: str, **kwargs: Any) -> ChatModel:
             unsupported.
         ImportError: if the adapter module's optional dependency is not
             installed; the message contains the exact installation hint
-            ``pip install cantus[<extras-group>]``.
+            ``pip install "cantus-agent[<extras-group>]"``.
     """
     provider, model_id = _parse_spec(spec)
 
@@ -84,7 +87,7 @@ def load_chat_model(spec: str, **kwargs: Any) -> ChatModel:
     except ImportError as exc:
         raise ImportError(
             f"adapter for provider {provider!r} requires its optional extras. "
-            f"Run: pip install cantus[{extras_group}]"
+            f"Run: {install_command(extras_group)}"
         ) from exc
 
     adapter_cls = getattr(module, class_name)

@@ -16,6 +16,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from cantus._install_hint import install_command
+
 
 SHARED_DRIVE_ROOT_ENV = "CANTUS_MODEL_ROOT"
 DEFAULT_DRIVE_ROOT = "/content/drive/Shareddrives/colab-llm-agent/models"
@@ -128,7 +130,7 @@ def _load_with_quant_config(model_id_or_path: str, variant: str) -> ModelHandle:
     except ImportError as exc:
         raise RuntimeError(
             "Loader requires the `runtime` extras. "
-            "Install with: pip install 'cantus[runtime]'"
+            f"Install with: {install_command('runtime')}"
         ) from exc
 
     quant = BitsAndBytesConfig(  # type: ignore[no-untyped-call]

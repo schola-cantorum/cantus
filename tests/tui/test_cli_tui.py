@@ -29,7 +29,7 @@ def test_tui_missing_extra_exits_nonzero_with_hint(
 
     def fake_import(name: str, *args: Any, **kwargs: Any) -> Any:
         if name == "textual":
-            raise ImportError("simulated missing textual")
+            raise ModuleNotFoundError("No module named 'textual'", name="textual")
         return real_import(name, *args, **kwargs)
 
     monkeypatch.setattr(builtins, "__import__", fake_import)

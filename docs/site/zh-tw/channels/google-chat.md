@@ -2,7 +2,7 @@
 
 這份教學會帶你從零開始，把一個 Google Chat app 接到 `cantus serve`，做出一個能跑的 echo bot：space 裡的成員講一句話，bot 就回一句。Google Chat 要的 GCP 設定，確實比 LINE、Telegram、Discord 都多一些；但它也少掉那三個都需要的東西：因為 cantus 是用 pull 的方式去 Cloud Pub/Sub 拿資料，你的筆電完全不需要對外的 HTTPS 端點，所以也就不必額外跑一個 Cloudflare Tunnel。只要有一個帶 Pub/Sub Subscriber 權限的 service account 就夠了。
 
-> 設計取捨：Google Chat 其實也有一條走 HTTPS webhook、用 RS256 JWT 簽章的模式，但 cantus 並不支援那條路。原因是 RS256 加上 JWKS 公鑰輪替，會把 `pyjwt` 和 `cryptography` 拉進 `cantus[serve]`，而且這樣還是得有一個公開端點。相對地，Pub/Sub pull 用 IAM service account 來認證，剛好能漂亮地對上學生的情境（一台躲在 NAT 後面的筆電）。
+> 設計取捨：Google Chat 其實也有一條走 HTTPS webhook、用 RS256 JWT 簽章的模式，但 cantus 並不支援那條路。原因是 RS256 加上 JWKS 公鑰輪替，會把 `pyjwt` 和 `cryptography` 拉進 `cantus-agent[serve]`，而且這樣還是得有一個公開端點。相對地，Pub/Sub pull 用 IAM service account 來認證，剛好能漂亮地對上學生的情境（一台躲在 NAT 後面的筆電）。
 
 ## 0. 你會用到的東西
 

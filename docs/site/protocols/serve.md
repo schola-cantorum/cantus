@@ -8,7 +8,7 @@ This page covers four public surfaces: Quick start, the `cantus.config.Settings`
 
 ## Quick start
 
-Install the serve extras. FastAPI, uvicorn, and pydantic-settings sit behind a lazy import gate, so if they are not installed, `import cantus.serve` raises `ImportError("... pip install cantus[serve]")`:
+Install the serve extras. FastAPI, uvicorn, and pydantic-settings sit behind a lazy import gate, so if they are not installed, `import cantus.serve` raises an `ImportError` telling you to run `pip install "cantus-agent[serve]"` (in a uv environment, `uv pip install "cantus-agent[serve]"`):
 
 ```bash
 pip install "cantus-agent[serve]"
