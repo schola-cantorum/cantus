@@ -8,8 +8,9 @@ Sessions row cursor. The app polls the injected
 :class:`~cantus.tui.client.IntrospectionClient` on a fixed interval. The client
 is injectable so the app can be driven headlessly in tests with canned responses.
 
-The server is not trusted. When a poll fails, the Health pane says so and the other panes keep
-their last good data; whatever goes wrong while one pane is updated stays in that pane.
+The server is not trusted. When ``/introspection`` fails, the panes it feeds keep their last
+good data and the Health pane says what happened; the Inspector says why a run has no trace.
+Whatever goes wrong while one pane is updated stays in that pane.
 """
 
 from __future__ import annotations

@@ -79,7 +79,7 @@ class StubClient:
         return FetchResult(ok=True, data=self.results["health"], status=200)
 
     async def workflow(self, run_id: str) -> FetchResult:
-        if not run_id:  # as the real client: nothing to ask about
+        if not run_id:  # the real client sends nothing for an empty id
             return FetchResult(ok=False, error=INVALID_RUN_ID)
         return FetchResult(ok=True, data=self.results["workflow"], status=200)
 

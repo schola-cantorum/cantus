@@ -53,7 +53,7 @@ Inspector 裡顯示的 workflow 步驟 `summary` 是一份**結構投影**，而
 
 ## server 拒絕請求，或送來奇怪的資料時 {#when-the-server-refuses-or-sends-odd-data}
 
-Health pane 會說明是哪個端點失敗、怎麼失敗。其他 pane 會留著上一次成功抓到的內容，直到它們需要的端點恢復。
+Health pane 會說明 `/health` 或 `/introspection` 哪一個失敗、怎麼失敗。Sessions、Tools、Permissions、Dataflow 與 Queue 會留著上一次成功刷新的內容，直到下一次刷新成功。
 
 | Health 顯示 | 代表什麼 |
 | --- | --- |
