@@ -2,7 +2,7 @@
 id: T-0060
 title: The /channels/ exemption covers only routes declared under /channels/
 epic: 0002-serve-hardening
-status: processing
+status: review
 blocked_by: []
 ---
 

@@ -1,0 +1,29 @@
+Row 14 before the pages changed, 2026-12-23.
+FAILED tests/docs/test_serve_channels_statements.py::test_the_stale_statement_is_gone[docs/site/protocols/serve.md:Paths under `/channels/` meet ]
+FAILED tests/docs/test_serve_channels_statements.py::test_the_stale_statement_is_gone[docs/site/protocols/serve.md:**Paths under `/channels/`** a]
+FAILED tests/docs/test_serve_channels_statements.py::test_the_stale_statement_is_gone[docs/site/protocols/serve.md:every path except those under ]
+FAILED tests/docs/test_serve_channels_statements.py::test_the_stale_statement_is_gone[docs/site/protocols/serve.md:Requests to paths under `/chan]
+FAILED tests/docs/test_serve_channels_statements.py::test_the_stale_statement_is_gone[docs/site/protocols/serve.md:can also answer under `/channe]
+FAILED tests/docs/test_serve_channels_statements.py::test_the_stale_statement_is_gone[docs/site/zh-tw/protocols/serve.md:`/channels/` \u5e95\u4e0b\u7684\u8def\u5f91\u5b8c
+FAILED tests/docs/test_serve_channels_statements.py::test_the_stale_statement_is_gone[docs/site/zh-tw/protocols/serve.md:**`/channels/` \u5e95\u4e0b\u7684\u8def\u5f91**\u
+FAILED tests/docs/test_serve_channels_statements.py::test_the_stale_statement_is_gone[docs/site/zh-tw/protocols/serve.md:\u9664\u4e86 `/channels/` \u5e95\u4e0b\u7684\u8de
+FAILED tests/docs/test_serve_channels_statements.py::test_the_stale_statement_is_gone[docs/site/zh-tw/protocols/serve.md:\u9001\u5230 `/channels/` \u5e95\u4e0b\u8def\u5f9
+FAILED tests/docs/test_serve_channels_statements.py::test_the_stale_statement_is_gone[docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md:Paths under `/channels/` skip ]
+FAILED tests/docs/test_serve_channels_statements.py::test_the_stale_statement_is_gone[docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md:Under `/channels/` no check ru]
+FAILED tests/docs/test_serve_channels_statements.py::test_the_stale_statement_is_gone[docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md:The checks skip every path und]
+FAILED tests/docs/test_serve_channels_statements.py::test_the_stale_statement_is_gone[docs/site/quickstart-desktop.md:except those under `/channels/]
+FAILED tests/docs/test_serve_channels_statements.py::test_the_stale_statement_is_gone[docs/quickstart-desktop.md:except those under `/channels/]
+FAILED tests/docs/test_serve_channels_statements.py::test_the_stale_statement_is_gone[docs/site/zh-tw/quickstart-desktop.md:\u53ea\u6709 `/channels/*` \u4f8b\u5916]
+FAILED tests/docs/test_serve_channels_statements.py::test_the_stale_statement_is_gone[docs/site/channels/line.md:. `/channels/` stays reachable]
+FAILED tests/docs/test_serve_channels_statements.py::test_the_stale_statement_is_gone[docs/site/channels/telegram.md:. `/channels/` stays reachable]
+FAILED tests/docs/test_serve_channels_statements.py::test_the_stale_statement_is_gone[docs/site/channels/discord.md:. `/channels/` stays reachable]
+FAILED tests/docs/test_serve_channels_statements.py::test_the_stale_statement_is_gone[docs/site/zh-tw/channels/line.md:\u3002`/channels/` \u4e0d\u8ad6\u54ea\u7a2e\u60c5\u
+FAILED tests/docs/test_serve_channels_statements.py::test_the_stale_statement_is_gone[docs/site/zh-tw/channels/telegram.md:\u3002`/channels/` \u4e0d\u8ad6\u54ea\u7a2e\u60
+FAILED tests/docs/test_serve_channels_statements.py::test_the_stale_statement_is_gone[docs/site/zh-tw/channels/discord.md:\u3002`/channels/` \u4e0d\u8ad6\u54ea\u7a2e\u60c
+FAILED tests/docs/test_serve_channels_statements.py::test_the_rule_is_stated_by_route[docs/site/protocols/serve.md:**Routes declared under `/chan]
+FAILED tests/docs/test_serve_channels_statements.py::test_the_rule_is_stated_by_route[docs/site/protocols/serve.md:a route of yours such as `/{ag]
+FAILED tests/docs/test_serve_channels_statements.py::test_the_rule_is_stated_by_route[docs/site/zh-tw/protocols/serve.md:**\u5ba3\u544a\u5728 `/channels/` \u5e95\u4e0b\u7
+FAILED tests/docs/test_serve_channels_statements.py::test_the_rule_is_stated_by_route[docs/site/zh-tw/protocols/serve.md:\u4f60\u81ea\u5df1\u7684 `/{agent}/run`]
+FAILED tests/docs/test_serve_channels_statements.py::test_the_rule_is_stated_by_route[docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md:Only routes declared under `/c]
+FAILED tests/docs/test_serve_channels_statements.py::test_the_rule_is_stated_by_route[docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md:`/{agent}/run`]
+============================== 27 failed in 0.11s ==============================

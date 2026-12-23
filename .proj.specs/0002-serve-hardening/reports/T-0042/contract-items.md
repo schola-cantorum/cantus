@@ -20,7 +20,7 @@ or the reason an item needs none. Item 11 was completed by this ticket (`9dfd024
 | 7 | Settings are fixed at build: later changes can only tighten the gate, `Host` and `Origin` checks | T37:100; T38:97; T39:108 | A | Changed: 在 `serve()` 建立 app 時就定下來 | none: the settings are new; the serve page says it |
 | 8 | `cantus serve` prints `cantus serve: error: invalid settings: ...`, exit 1 (was a traceback), also when `Settings()` runs while the registry or a channel module imports; a non-JSON list adds one sentence with the JSON form | T37:142; T38:98 | C | Fixed: 不合法的設定; the extra sentence with the JSON form is left out | none: nothing to upgrade; S1 to H2 show the JSON form of the lists |
 | 9 | `cantus serve --host 0.0.0.0` / `::` prints `cantus serve: on this machine, open http://127.0.0.1:<port> (...)`, not when that address is in `allowed_hosts` | T38:85,131 | A | Added: `--host 0.0.0.0` | H1 names the address to open |
-| 10 | `serve()` raises `ValueError` (CLI exit 1), any auth mode, when `docs_url`/`openapi_url`/`redoc_url` starts with `/channels/` or contains `{` | T40:75-78 | B | Breaking: 文件路由的 URL 有限制 | S2 |
+| 10 | `serve()` raises `ValueError` (CLI exit 1), any auth mode, when `docs_url`/`openapi_url`/`redoc_url` starts with `/channels/` or contains `{` (the message's reasons corrected by T-0060, D54) | T40:75-78; T-0060 | B | Breaking: 文件路由的 URL 有限制 | S2 |
 | 11 | `serve()` raises `RuntimeError` with auth on when FastAPI registers unexpected documentation routes; this ticket (S-11) makes the CLI print one line, exit 1 | T40:79,126 | C | Changed: 文件路由跟設定不符 | none: no supported FastAPI triggers it |
 
 ## Remote gate and guard
@@ -35,7 +35,7 @@ or the reason an item needs none. Item 11 was completed by this ticket (`9dfd024
 | 17 | Guard runs before user middleware, which never sees a refused request | T37:136 | B | Breaking: 檢查在你的 middleware 之前執行 | M1 |
 | 18 | Consequence of 17: a student's `CORSMiddleware` no longer answers a preflight or call from its allowed origin; 403 `Origin not allowed` unless the origin is also in `allowed_origins` | not in any ticket list; T39's plan D18 implies it | B | Breaking: 檢查在你的 middleware 之前執行 (`CORSMiddleware`) | M2 |
 | 19 | Routes added after `serve()` returns are guarded | T37:137 | B | Breaking: 檢查在你的 middleware 之前執行 | M1 |
-| 20 | `/channels/` exempt from every check, WebSockets included, matched after `root_path` is removed; custom `WebhookChannel`s elsewhere are guarded | T37:140 | B (custom only) | Breaking: 自訂 `WebhookChannel` | C1; `root_path` is left to the code, it changes nothing for a reader of the guide |
+| 20 | Routes declared under `/channels/` are exempt from every check, WebSockets included, the path read after `root_path` is removed; another route that also answers there, and custom `WebhookChannel`s elsewhere, are guarded | T37:140; narrowed by T-0060 (D51) | B (custom only) | Breaking: 自訂 `WebhookChannel` | C1; `root_path` is left to the code, it changes nothing for a reader of the guide |
 | 21 | Refused WebSocket handshake: 403 or 400 with JSON; close 1008 only without the denial extension | T37:108,139 | B | Breaking: WebSocket 握手也受檢查 | W1 |
 | 22 | Refused legacy-alias request: no `Deprecation`/`Link` header, no alias log notice | T37:133-135 | C | Changed: 被拒絕的 v0.6 別名請求 | none: a refused call has nothing to migrate to but the entry of its check |
 | 23 | Refusal records on `cantus.serve`: `refused remote|host|origin|media-type: <method> "<path>" ...`; escaping, 200-character cut, `<missing>`, `<duplicate:N>`, leading `<` as `\x3c`, U+00A0 as `\u00a0`; fixed advice; not rate-limited | T37:118,138; T38:94,142; T39:105 | A | Added: 拒絕紀錄 | L1 |
@@ -46,7 +46,7 @@ or the reason an item needs none. Item 11 was completed by this ticket (`9dfd024
 |---|---|---|---|---|---|
 | 24 | Local request needs exactly one `Host` naming `localhost`, a loopback literal or an `allowed_hosts` entry; else 400 `Host not allowed` | T38:80 | B | Breaking: `Host` 檢查 | H1 |
 | 25 | Refused unless configured: `0.0.0.0`, `foo.localhost`, `localhost.`, `127.1`, unbracketed IPv6. See note a on configuring them | T38:83 | B | Breaking: `Host` 檢查 | H1 |
-| 26 | Unregistered path with a foreign `Host`: 400, was 404 | T38:89 (relays) | C | none: follows from 24 | none: follows from 24 |
+| 26 | Unregistered path with a foreign `Host`: 400, was 404; since T-0060 (D52) also under `/channels/` | T38:89 (relays); T-0060 | C | none: follows from 24 | none: follows from 24 |
 | 27 | `Origin`, when sent, must be `http://` + loopback + the connection's port, or an `allowed_origins` entry; else 403. Credential and opt-out do not exempt; only arrival on a remote IP does | T39:89-96 | B | Breaking: `Origin` 檢查 | H2, S1 (what skips the check) |
 | 28 | No CORS headers are added | T39:109 | C | none: not a change, 0.7.0 adds none either | H2 (last paragraph) |
 | 29 | `POST` under `/tools/` or the v0.6 alias needs one `Content-Type: application/json`; else 415 `Content-Type must be application/json` (`curl -d`, forms) | T39:97-101 | B | Breaking: Tool 呼叫只收 JSON | J1 |
