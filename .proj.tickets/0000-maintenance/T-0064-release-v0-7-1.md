@@ -2,7 +2,7 @@
 id: T-0064
 title: Prepare the v0.7.1 release commit and run the ADR-0013 release gate
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: []
 lightweight_reason: Bumps the version string and refreshes the CHANGELOG, README, llms.txt, notebook text and documentation for the release. The only runtime effect is the version value that /health and the OpenAPI info report; no shape, symbol, flag, route or setting changes. One docstring under cantus/ (load_chat_model) is corrected, which the user agreed to on 2026-12-23. No change to tests, workflows, dependency declarations or guard scripts, so stage 7 does not run on this ticket; gate 1 reviews its diff all the same.
 ---
@@ -142,6 +142,19 @@ Out of scope: the tag, the GitHub release and the publish, which need the user's
   ends. `_realtime.py:85` and `:168` say "consecutive", and `MIGRATION_v0.4.5_to_v0.4.6.md:92` says that a wrong token stops after 10 tries, which is false. The install pages recommend 3.11 without saying how to
   choose it (`uv venv --python 3.12`). The Discord page's line 76 promises a log line that cantus never prints, and four small wording points there are in `stage6.md`.
 
+- Final head before the merge (2026-12-23): `c72d2f1`, 13 of 13 checks green, the audit of the same day included (run 51302224706). Checked right before the merge: `main` still at `fae26b7`; h11 0.16.0, orjson 3.13.0,
+  pillow 13.0.0, filelock 4.7.0 and langchain-core 1.9.6 on PyPI, as before; the CHANGELOG's date was that day's.
+- Gate 3 (2026-12-23): asked in this session "Have you signed off the five documentation items?" (items 1 and 3 to 6 of `docs/DOCS_RELEASE_SIGNOFF.md`; item 2, the knowledge graph, is the agreed exception), the user answered
+  「Signed off」. As for 0.7.0, the boxes of the checklist file stay empty and the record is here.
+- Approval of merge, tag and release (2026-12-23): the coordinating session offered 「三項都核准（我建議）：合入 #115 的 `c72d2f1`，main 的檢查全過就打 `v0.7.1` tag 並建立 GitHub release。上傳 PyPI 仍要你自己按。」 and 「只核准合入」, and asked
+  「要核准合入 #115（`c72d2f1`），並在所有條件成立時打 `v0.7.1` tag、建立 GitHub release 嗎？」; the user: 「三項都核准」. This session read that answer in the other session's history before it acted.
+- Merge: #115, squash, `a9a4173` (10:06 UTC). Its tree equals that of `c72d2f1`; the four push workflows on `main` passed, `cross-platform-install` among them (run 51305252860); the checks script ended with "ALL CONDITIONS HOLD" twice.
+- Release: annotated tag `v0.7.1` on `a9a4173`; GitHub release "cantus v0.7.1", with the notes made from the `[0.7.1]` section by `/tw-emoji-release-note`. `release.yml` run 51306164585 waited for the `pypi` environment until a
+  deployment approval by the user's account (the run's approval history gives the account, not the time); the job ran from 11:24:18 to 11:24:53 UTC. No session approved it.
+- PyPI: https://pypi.org/project/cantus-agent/0.7.1/ lists `cantus_agent-0.7.1-py3-none-any.whl` (sha256 `f5504a32…`) and `cantus_agent-0.7.1.tar.gz` (`835cb123…`). The coordinating session compared both with the tag, installed
+  `cantus-agent[serve,tui]==0.7.1` on Python 3.13 and 3.10, and saw the new text on the documentation site.
+- After the publish: `UV_NO_CACHE=1 bash scripts/smoke_install.sh 0.7.1` on macOS installed `cantus-agent==0.7.1` from PyPI and passed every PyPI-mode step: version 0.7.1 in both places, `cantus serve --help`, the `[runtime]` extra, bitsandbytes absent on Darwin. The README's Colab link for `task_template.ipynb` opens the notebook at `v0.7.1`; the notebook was not run.
+
 ## Coverage report
 
 No test code changed, so there are no R or G rows; the criteria are met by existing checks, one-off checks and review.
@@ -154,13 +167,13 @@ No test code changed, so there are no R or G rows; the criteria are met by exist
 | 4 | `nbformat` validates both; the diff holds version text only | met |
 | 5 | 3451 passed, 3 skipped; ruff, mypy, `check_no_dev_paths.sh`, `verify-project.py`, `docs:build`; `docs/api/` without difference; CI at `403e11d`, runs 51295740045, 51295740044, 51295740255 | met; the corrections after the check of #115 change documentation too, so the local checks ran again on them, and the pull request's head must be green before the merge |
 | 6 | stage 8 above | met; the provider call and the public tunnel were not run |
-| 7 | gates above | gates 1, 2 and 4 met; gate 3 waits for the user |
-| 8 | nothing is merged | holds |
+| 7 | gates above | met |
+| 8 | the merge came after all four gates and the user's approval | met |
 | 9 | `stage6.md` | met |
 | 10 | `twine check --strict` on the sdist and wheel of `28b9143`, and again on the last commit that changes a file outside `.proj.*` | met |
-| 11 | – | to do right before the merge |
+| 11 | "Final head before the merge" above | met |
 
 What still names 0.7.0 or an unreleased state, with the reason: the migration lists of both READMEs and `docs/README.md` (history); `cantus/__init__.py:98`, `_deprecation.py`,
 `core/agent.py`, `core/registry.py`, `serve/_aliases.py`, the Tool and Skill pages (where the rename began, or the guide in that tag); the common-errors page (measurements on older builds); `task_template.ipynb:69` (a true
 compatibility statement); `scripts/smoke_install.sh` (examples, and the first version with `tool`); `supply-chain.yml:70` (pillow's own release). Not covered: Colab, a second LAN machine, Windows by hand, the two smoke notebooks,
-PyPI mode of the smoke script (after the publish, by the session that publishes, recorded in the close-out).
+Linux and Windows in PyPI mode.
