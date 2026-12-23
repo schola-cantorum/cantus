@@ -88,13 +88,13 @@ server 也無法顯示，頁面會寫清楚。
 
   | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
   |---|---|---|---|---|
-  | `IntrospectionClient` against loopback servers, rows 1 to 13 and 21 to 25 | 144 cases in `tests/tui/test_client_answers.py`; R rows red first | `client.py` 99 %, `_framing.py` 100 % of lines and branches in `tests/tui`. 63 mutations, `reports/T-0053/mutations.txt`, each caught | AC-03, AC-04, TR-09 to TR-18, TR-71, R2-1, R2-5, C2-7 | a real proxy product; Windows; the case behind a SOCKS proxy needs `socksio`, which CI does not install: run by hand, passed |
-  | the same on Python 3.10 with httpx 0.27.0 | by hand, with `test_failed_answers.py`: 184 passed, 1 skipped | - | C2-17 | - |
+  | `IntrospectionClient` against loopback servers, rows 1 to 13 and 21 to 26 | 153 cases in `tests/tui/test_client_answers.py`; R rows red first | `client.py` 99 %, `_framing.py` 100 % of lines and branches in `tests/tui`. 71 mutations, `reports/T-0053/mutations.txt`, each caught | AC-03, AC-04, TR-09 to TR-18, TR-71, R2-1, R2-5, C2-7 | a real proxy product; Windows; the case behind a SOCKS proxy needs `socksio`, which CI does not install: run by hand, passed |
+  | the same on Python 3.10 with httpx 0.27.0 | by hand, with `test_failed_answers.py`: 193 passed, 1 skipped | - | C2-17 | - |
   | panes through the pilot, rows 14 to 17 | 49 pairs, every status, the last good data: `tests/tui/test_failed_answers.py` | `app.py` 95 %, `widgets.py` 98 % | AC-05, AC-06, TR-19 to TR-21, TR-72 | TR-20's notices are T-0056's |
   | exports, row 18; pages, rows 19 and 20 | `test_client_answers.py`, `tests/docs/test_tui_page.py`, red first; the prose was judged at stage 6 | - | C2-13, AC-15 | - |
-  | full suite | 3208 passed, 4 skipped (Python 3.13), on `51095b2`. The first CI run failed in row 13 on 3.10 and 3.11: a garbage collection of the suite's own objects, repaired in the test | - | - | - |
+  | full suite | 3217 passed, 4 skipped (Python 3.13), on `f942239`. The first CI run failed in row 13 on 3.10 and 3.11: a garbage collection of the suite's own objects, repaired in the test | - | - | - |
 
 - Stage 6: `reports/T-0053/stage6.md`, with the outside check of the pull request and the reviews of each repair. Stage 7: `review/security-T-0053.md`; its finding S7-1, the freeze through h11, is fixed here.
-- **Stage 8**, on a wheel built from `51095b2` (`reports/T-0053/stage8/`): `control`, `gzip`, `toolarge`, `chunks`, `informational`, `real-server`, `poll-slow`, `quit-poll`,
-  `redirect`, `spaces` and `chunk-spaces` pass; the slowest key took 0.67 s, in `chunks`. On the baseline `e4d6957` seven of them fail: `redirect` ends the TUI and shows the
+- **Stage 8**, on a wheel built from `f942239` (`reports/T-0053/stage8/`): `control`, `gzip`, `toolarge`, `chunks`, `informational`, `real-server`, `poll-slow`, `quit-poll`,
+  `redirect`, `spaces` and `chunk-spaces` pass; the slowest key took 0.75 s, in `chunks`. On the baseline `e4d6957` seven of them fail: `redirect` ends the TUI and shows the
   key, and `spaces` leaves it deaf to `q`. Not verified on other terminals or systems.
