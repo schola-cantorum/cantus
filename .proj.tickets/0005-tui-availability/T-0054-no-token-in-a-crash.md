@@ -77,3 +77,9 @@ T-0042 先完成，因為兩張票會改同一個檔案。
 - Checked in T-0052's records: `review/security-T-0052.md` does not conclude that a crash never shows the token; it leaves that to this ticket. Its test that the
   client keeps no token covers both modes. The outside check of pull request 100 that found no token while connecting, sending, reading and decoding used
   `Authorization: Bearer` in the output it quotes, so it does not speak for `api-key`.
+- 2026-12-23, from T-0042's last check in a pty; each showed the token and ended with status 0: `NO_PROXY=localhost,fe80::/10`;
+  `HTTP_PROXY=http://127.0.0.1:abc`; `SSL_CERT_FILE` that names a file which exists but holds no certificate. Read, not run: on Windows a SOCKS proxy of the
+  system reaches httpx from the registry as `socks4://`.
+- **The TUI page, to undo here:** T-0042 adds a clause to the sentence "`cantus tui` masks tokens internally, so no tab ever prints their plaintext value" on both
+  pages, which points at the known issue in the CHANGELOG of 0.7.1 (a crash can show the credential). When this ticket has fixed it, take the clause out and make the
+  sentence one that is true, for both auth modes and for a crash as well.
