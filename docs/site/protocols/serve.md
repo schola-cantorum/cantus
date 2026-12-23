@@ -129,7 +129,7 @@ app = serve(registry, settings=settings)
 
 ## Authentication
 
-The auth gate fills in the piece that was deliberately deferred from the first serve release. It is **opt-in** by default (`auth_mode = AuthMode.NONE`), so code written before the auth gate still starts on loopback without a change. What it accepts is narrower now, with or without auth: a tool call must be [JSON](#json-only), and an unknown [`Host`](#host-check) or a web page on another [`Origin`](#origin-check) is refused. Without auth, so are a non-loopback `host` and [remote requests](#local-and-remote-requests), which include those of a `TestClient` with its [default base URL](#testing-your-server). The quick start at the top of this page keeps that default on loopback, and so does the Google Chat cookbook, which pulls from Pub/Sub and opens no tunnel; the desktop quickstart and the LINE, Telegram and Discord cookbooks start with bearer auth, as the table below advises. To turn the gate on, set two env variables.
+The auth gate fills in the piece that was deliberately deferred from the first serve release. It is **opt-in** by default (`auth_mode = AuthMode.NONE`), so code written before the auth gate still starts on loopback without a change. What it accepts on loopback is narrower now, with or without auth: a tool call must be [JSON](#json-only), and an unknown [`Host`](#host-check) or a web page on another [`Origin`](#origin-check) is refused. Without auth, so are a non-loopback `host` and [remote requests](#local-and-remote-requests), which include those of a `TestClient` with its [default base URL](#testing-your-server). The quick start at the top of this page keeps that default on loopback, and so does the Google Chat cookbook, which pulls from Pub/Sub and opens no tunnel; the desktop quickstart and the LINE, Telegram and Discord cookbooks start with bearer auth, as the table below advises. To turn the gate on, set two env variables.
 
 ### Three auth modes
 
@@ -193,7 +193,7 @@ If you want to let a monitoring system such as Prometheus or Grafana poll `/heal
 export CANTUS_SERVE_DASHBOARD_REQUIRES_AUTH=false
 ```
 
-With it off, `/tools`, `/health`, and `/events` return 200 to anonymous requests, while `POST /tools/<name>` still requires a token.
+With it off, `/tools`, `/health`, and `/events` return 200 to anonymous requests, provided the request names an allowed host ([local and remote requests](#local-and-remote-requests) says when that is checked), while `POST /tools/<name>` still requires a token.
 
 ### Fail-fast on a missing token
 

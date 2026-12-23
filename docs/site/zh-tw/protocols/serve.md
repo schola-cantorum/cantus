@@ -129,7 +129,7 @@ app = serve(registry, settings=settings)
 
 ## Authentication
 
-這個 auth gate 補上了第一版 serve 刻意延後的那一塊。它預設是 **opt-in** 的（`auth_mode = AuthMode.NONE`），所以在 auth gate 之前寫好的程式碼，在 loopback 上不用改就能啟動。不過現在接受的請求變少了，有沒有開 auth 都一樣：tool 呼叫必須是 [JSON](#json-only)，不認得的 [`Host`](#host-check) 和其他 [`Origin`](#origin-check) 的網頁會被拒絕。沒開 auth 時，非 loopback 的 `host` 和[遠端請求](#local-and-remote-requests)也會被拒絕，用[預設 base URL](#testing-your-server) 的 `TestClient` 送的就算遠端請求。這一頁開頭的 quick start 在 loopback 上沿用這個預設，Google Chat cookbook 也是，因為它從 Pub/Sub 拉訊息、不開 tunnel；桌面版 quickstart 與 LINE、Telegram、Discord cookbook 則照下表的建議，一開始就用 bearer auth。要打開 auth gate，設兩個環境變數即可。
+這個 auth gate 補上了第一版 serve 刻意延後的那一塊。它預設是 **opt-in** 的（`auth_mode = AuthMode.NONE`），所以在 auth gate 之前寫好的程式碼，在 loopback 上不用改就能啟動。不過它在 loopback 上接受的請求變少了，有沒有開 auth 都一樣：tool 呼叫必須是 [JSON](#json-only)，不認得的 [`Host`](#host-check) 和其他 [`Origin`](#origin-check) 的網頁會被拒絕。沒開 auth 時，非 loopback 的 `host` 和[遠端請求](#local-and-remote-requests)也會被拒絕，用[預設 base URL](#testing-your-server) 的 `TestClient` 送的就算遠端請求。這一頁開頭的 quick start 在 loopback 上沿用這個預設，Google Chat cookbook 也是，因為它從 Pub/Sub 拉訊息、不開 tunnel；桌面版 quickstart 與 LINE、Telegram、Discord cookbook 則照下表的建議，一開始就用 bearer auth。要打開 auth gate，設兩個環境變數即可。
 
 ### Three auth modes
 
@@ -193,7 +193,7 @@ curl http://localhost:8765/tools/my_tool \
 export CANTUS_SERVE_DASHBOARD_REQUIRES_AUTH=false
 ```
 
-關掉之後，`/tools`、`/health`、`/events` 對匿名請求會回 200，但 `POST /tools/<name>` 仍然需要 token。
+關掉之後，`/tools`、`/health`、`/events` 對匿名請求會回 200，條件是請求的 `Host` 是允許的名稱（什麼時候會檢查，見[本機與遠端請求](#local-and-remote-requests)）；但 `POST /tools/<name>` 仍然需要 token。
 
 ### token 漏設時 fail-fast
 

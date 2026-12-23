@@ -425,11 +425,11 @@ A name with a trailing dot cannot: leave the dot out. Write an IPv6 address with
 ### A web page must come from an allowed origin (H2)
 
 A request that carries an `Origin` header, which browsers add, must come from the server's own
-origin (`http://localhost:<port>` or `http://127.0.0.1:<port>`, with the port the request arrived
-on) or from an entry of the new setting `allowed_origins`. Anything else gets
+origin (`http://localhost:<port>`, `http://127.0.0.1:<port>` or `http://[::1]:<port>`, with the port
+the request arrived on) or from an entry of the new setting `allowed_origins`. Anything else gets
 `403 Origin not allowed`, and a valid credential does not change that. Clients that send no `Origin`
-(`curl`, Python) are not affected. A request that arrives on another IP address of the machine, as on
-a server bound to `0.0.0.0`, skips this check: only authentication protects the server there.
+(`curl`, Python) are not affected. A request that arrives on another IP address of the machine, as
+on a server bound to `0.0.0.0`, skips this check: only authentication protects the server there.
 
 These pages stop working until you list their origin: a page on another local port (a front-end dev
 server, a notebook), the server's own pages through a port forwarded to another port, over TLS, or
@@ -585,7 +585,9 @@ What v0.7.1 prints:
 200 hi
 ```
 
-With `curl`, add the header `Content-Type: application/json`:
+With `curl`, add the header `Content-Type: application/json`. If the server runs with
+`--auth-mode bearer`, as in the quickstart, the call also needs
+`-H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN"`, as before:
 
 <!-- guide:exempt: needs the running server of your own registry -->
 ```bash
@@ -628,7 +630,8 @@ the same origins in `allowed_origins`.
 both places by the origins you use: on a server that other machines can reach, `*` lets every web
 page read the answers and, without authentication, run your tools. If the page calls the server
 through a tunnel or proxy, put the public name in `allowed_hosts` too, because a preflight carries
-no credential ([R3](#open-routes-behind-a-relay-check-the-host-name-r3)).
+no credential. That also opens every route without `require_auth` to anyone who knows the name
+([R3](#open-routes-behind-a-relay-check-the-host-name-r3)).
 
 **Before (code for v0.7.0):**
 
@@ -870,10 +873,12 @@ What v0.7.1 prints:
 200 /tools/echo
 ```
 
-With `curl`, add `-H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN"`. The Swagger UI works in a
-browser only with `auth_mode` `none`. Use that for a short look at your tools, on loopback, on a
-computer only you use and with no tunnel or proxy in front, and turn authentication on again
-afterwards.
+With `curl`, add `-H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN"`, or with `api-key`
+`-H "X-API-Key: $CANTUS_SERVE_API_KEY"`.
+
+The Swagger UI works in a browser only with `auth_mode` `none`. Use that for a short look at your
+tools, on loopback, on a computer only you use and with no tunnel or proxy in front, and turn
+authentication on again afterwards.
 
 ### Custom webhook channels belong under `/channels/` (C1)
 
@@ -1085,10 +1090,11 @@ have to change; the exception types are the same.
 
 This entry and the three below concern code that imports from `cantus.tui`. The options of the
 `cantus tui` command are the same, but the server it reads follows the entries above. If you had to
-turn authentication on, add `--auth-mode` and set the token; a LAN address or a tunnel URL then
-works as before (a tunnel that keeps its public name in `Host` and does not mark its requests also
-needs that name in `allowed_hosts`). On the server's own machine use `localhost` or `127.0.0.1` in
-`--url`, not `0.0.0.0`; a name of your own has to be in `allowed_hosts`.
+turn authentication on, add `--auth-mode bearer` and set `CANTUS_SERVE_BEARER_TOKEN`, or
+`--auth-mode api-key` and `CANTUS_SERVE_API_KEY`; a LAN address or a tunnel URL then works as before
+(a tunnel that keeps its public name in `Host` and does not mark its requests also needs that name
+in `allowed_hosts`). On the server's own machine use `localhost` or `127.0.0.1` in `--url`, not
+`0.0.0.0`; a name of your own has to be in `allowed_hosts`.
 
 - `FetchResult.error` is now `HTTP 401: Authentication required` where it was `HTTP 401`: the
   answer's `detail` follows the status. An answer that is not JSON gives `invalid JSON` without the

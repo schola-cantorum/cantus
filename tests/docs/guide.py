@@ -88,7 +88,7 @@ def parse_guide(text: str) -> Guide:
                 entries[-1].series_fences.append(fence)
             elif exempt and entries:
                 entries[-1].exempt += 1
-            elif fence.info not in _PLAIN_INFOS and not exempt:
+            elif fence.info not in _PLAIN_INFOS:
                 bare.append(fence)
             number = fence.close_line
         elif heading := _HEADING.match(line):
@@ -137,7 +137,7 @@ def _series(entry: Entry) -> Iterator[list[Fence]]:
 def check_format(guide: Guide) -> list[str]:
     """Every rule of the format the guide breaks; nothing is run."""
     problems = [
-        f"line {fence.open_line}: {fence.info} fence without an exemption"
+        f"line {fence.open_line}: {fence.info} fence without an exemption in an entry"
         for fence in guide.bare_fences
     ]
     for entry in guide.entries:

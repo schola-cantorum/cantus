@@ -101,6 +101,7 @@ def test_a_correct_guide_has_no_problem_and_is_counted() -> None:
          "bash fence without an exemption"),
         ("```bash", "```python", None),
         ("Turn authentication on.", "```powershell\ncantus serve\n```", "powershell fence without"),
+        ("## Requests", "<!-- guide:exempt: before the first entry -->\n```bash\nls\n```", "bash fence without"),
         ("Turn authentication on.", "See [there](#nowhere).", "no heading for the link #nowhere"),
         ("(#a-socket-r2)", "(#the-answer-changed-r1)", "the index lists"),
         (
