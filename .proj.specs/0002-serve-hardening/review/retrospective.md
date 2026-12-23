@@ -2,7 +2,9 @@
 
 Close-out step 3 for epic 0002 (serve hardening), prepared on 2026-12-23 after the last ticket landed (`main` at
 `76aec0f`). Agile principle 12: what to change about how the next epic runs. This file records what happened and what is
-proposed; it changes no rule. **Status: every proposal below is open; the user decides.** Epic 0001's retrospective
+proposed; it changes no rule. **Status: every proposal below is open; the user decides. The epic is
+not closed: T-0060 (K1) and decisions 2 to 4 of `chain-analysis.md` are outstanding.** Corrected on the same day after the coordinating session's check of
+PR #106. Epic 0001's retrospective
 became ticket T-0031, and the accepted proposals here can take the same route.
 
 Evidence marked *local* (handoffs in `.proj.handoffs/`, session transcripts, `.scratch/`) is not committed, so it cannot
@@ -16,23 +18,26 @@ mutation total and the statuses were checked again by the main session.
 | Scope | 17 acceptance criteria, 75 traceability rows, 7 tickets and 1 prefactor (T-0035), 9 PRs (#86 to #88, #90 to #93, #96, #101) after the specs PR (#85), 2026-12-05 to 2026-12-23 |
 | Stage 3 | round 1: 0 P0, 25 P1, 57 P2. Round 2: 0 P0, **22 P1**, 58 P2 (with duplicates across axes; nine groups). The size signal is "more than five P1" |
 | Stage 4 | 7 tickets against a signal of "more than about eight" |
-| Stage 6 | 345 rows in first reviews, cross-references included: 1 high, 47 medium, 10 low to medium, 286 low, 1 info; then 25 delta reviews (1 to 9 per ticket) |
+| Stage 6 | 345 finding ids in the 319 rows of the first reviews, cross-references included: 1 high, 47 medium, 10 low to medium, 286 low, 1 info; then 25 delta reviews (1 to 9 per ticket) |
 | Stage 7 | 83 candidates, 14 more from the filters, none at the report threshold; **one "false positive" was wrong** (T-0041 C8) |
 | Mutations | 228 recorded, none surviving in the final records |
 | CI failures before a merge | #88 once and #93 three times; one of the four was the ticket's own |
 | Acceptance | 7 criteria verified, 9 with a stated limit, 1 partly unverified: AC-15, whose second LAN machine was not run, by the user's decision |
-| Close-out | 43 chain proposals merged into 21 candidates; one new P1 (K1) in the code this epic delivered |
+| Close-out | 43 chain proposals merged into 21 candidates; one new P1 (K1) in the code this epic delivered. The coordinating session's check added two chains (K22, K23) and more shapes of K1 |
 
 By-products of the epic's own tickets: T-0045, T-0046, T-0047, T-0048, and T-0049, which grew into epic 0005.
 
 ## Observations
 
-### 1. A defect was fixed where it was found, and its siblings were not looked for
+### 1. A question asked at stage 3 was closed by a ruling, and nobody ran what the ruling allows
 
+- Stage 3 asked it. Round 1's V-F12 (P2) names "`/channels/` prefix vs matched route" (`review/round-1.md:76`). It was closed as "path-based guard"
+  (`:193`), and the traceability rows were written from that ruling. Its consequence, that a parameterised route is reached unguarded, was neither
+  stated to the user nor tried. That is K1. The first version of this file said that no one had asked; that was wrong.
 - T-0040's stage 6 found that a documentation URL with a path parameter answers under `/channels/` and escapes the guard
-  (`reports/T-0040/stage6.md:54`), and refused such URLs. No one asked whether any other route can do the same. Routes a student
-  adds can: that is K1, found only at the close-out, three tickets later.
-- The input was on record: T-0037 C-5 graded the prefix exemption low because "core has no such route". The premise was
+  (`reports/T-0040/stage6.md:54`), and refused such URLs. That was the ruling's
+  consequence in plain sight, and it was fixed for documentation URLs only. K1 was found at the close-out.
+- Stage 7 had it too: T-0037 C-5 graded the prefix exemption low because "core has no such route". The premise was
   about core; the tickets' own documentation speaks of routes students add.
 - The same shape: the credential leak was tested with `bearer` and not with `api-key` (observation 2).
 
@@ -99,6 +104,8 @@ only after it is merged and the main checkout is updated. T-0058 (#104, merged o
 - A session wrote a test count into a record before the run (never committed), and one stopped at "Prompt is too long" for
   hours before it was compacted and wrote its handoff (both *local*).
 - A draft of the missing section exists from T-0050 (*local*, shared notes).
+- The coordinating session's independent check, which was still running when the user had the close-out PR merged, found four P1 corrections in these documents, one of them the first
+  observation above. The close-out's own reviewer had not flagged that sentence.
 
 ### 11. Whether the fix of a delta finding needs another delta review is read both ways
 
@@ -113,11 +120,25 @@ their last review, each saying so; T-0042 went on for nine rounds until one foun
   verification agent created stray environments (*local*). No committed document mentions it.
 - `tests/cli/test_signal_handling.py:53-54` and `:63` use a fixed port and a fixed 1.5 s wait; the test failed under load on `main`'s own
   code (`reports/T-0042/coverage-report.md:23-26`).
-- Nine worktrees sit on ticket branches whose PR is merged (T-0036, T-0037, T-0038, T-0039, T-0041, T-0042, T-0046, T-0047,
-  T-0050). Two hold local evidence: `happy-roentgen-2db353` (T-0037's logs, now also here) and `recursing-ellis-ddeba6`
+- As of 2026-12-23, eleven worktrees sat on ticket branches whose PR is merged (T-0036, T-0037, T-0038, T-0039, T-0041, T-0042, T-0046, T-0047,
+  T-0048, T-0050, T-0058). Two hold local evidence: `happy-roentgen-2db353` (T-0037's logs, now also here) and `recursing-ellis-ddeba6`
   (`.scratch/t0042`, cited by T-0042's stage 6). `nifty-jones-d24def`, on no ticket, holds the verification reports.
 
-### 13. What worked and should be kept
+- T-0058's stage 6 lists the sentences in the process documents that its new text contradicts or repeats, for the user
+  (`.proj.specs/0000-maintenance/reports/T-0058/stage6.md:96-131`): contradicted or no longer accurate, `workflow.md:245-248` with `issue-tracker.md:104` (P-9),
+  `runtime.md:97`, `CLAUDE.md:9`, `review.md:11-12`, `claude-orchestration.md:9-15`, `:98` and `:147`; repeating replaced advice, `runtime.md:68`, `:208-209` and
+  `claude-orchestration.md:150-151`; in tension, `runtime.md:174-175`, `workflow.md:111` and `review.md:36-37`. Line numbers as listed there. It also names `docs/guide.md:19`, `:50` and `scripts/verify-project.py:127`, outside the
+  files it was asked about. None has a ticket (W-12).
+
+### 13. No test does what a page tells a reader to type
+
+The desktop quickstart failed in two places for someone who followed it from an empty folder with 0.7.0: it never creates a virtual environment, so the first
+`uv pip install` stops with "No virtual environment found"; and the first install brings no provider SDK, so step 5 stops with
+`ModuleNotFoundError: No module named 'openai'`. The page is in the page runner's scope (`tests/docs/pages.py:29`) and passed, because the runner executes the
+Python blocks in the test environment, where the extras are already installed, and no shell command. The first was found by a reviewer of T-0048 (its stage 6, S-4), both were measured by
+T-0061, which types the page's commands literally (`qs.sh`, `qs5.py`, in `reports/T-0061/` of `0000-maintenance`; on its branch when this was written). Proposal P-17.
+
+### 14. What worked and should be kept
 
 - The challenger before each test plan: it changed designs before code (T-0040's build check, T-0042 twice).
 - Guard rows proven by a mutation with a control; delta reviews in a fresh context.
@@ -147,22 +168,23 @@ Each names the document it would change. "Suggested" is this session's recommend
 
 | Id | Proposal | Document | From | Suggested |
 |---|---|---|---|---|
-| **P-1** | A finding's disposition names its siblings: which other inputs, modes or callers reach the same code, and whether each was checked | `docs/agents/workflow.md`, stage 6 | 1 | adopt |
+| **P-1** | (a) Stage 3: a finding closed by a ruling records what the ruling lets through, in a sentence the user can judge, and one traceability row tries it. (b) Stage 6: a disposition names the siblings, which other inputs, modes or callers reach the same code, and whether each was checked | `docs/agents/review.md`, adjudication, and `docs/agents/workflow.md`, stage 3, for (a); `workflow.md`, stage 6, for (b) | 1 | adopt both; (a) is the one that would have caught K1 |
 | **P-2** | A "false positive" that rests on "no path does this" is run, or is recorded as "read only" and goes to the chain analysis as open. A check on credentials covers every auth mode | `docs/agents/review.md`, security review (and the project `security-review` skill) | 2 | adopt |
 | **P-3** | The spec's trust boundaries also name each secret and who may receive it | `docs/agents/workflow.md`, stage 2 gate | 3 | adopt |
 | **P-4** | The rule to raise the count exists; add that `round-2.md` records it with the threshold and the user's answer | `docs/agents/workflow.md`, stage 3 | 4 | adopt; keep the threshold until a second epic has data |
 | **P-5** | Stage 8 of anything that draws (TUI, page) looks at the drawn result and says so | ADR-0018, or `workflow.md` stage 8 | 5 | adopt in `workflow.md` |
-| **P-6** | Before a push, every evidence file a record cites is tracked (`git ls-files`); evidence is not named `*.log` | `docs/agents/workflow.md`, stage 8 | 7 | adopt |
+| **P-6** | Before a push, every evidence file a record cites is tracked (`git ls-files`), or is marked *local* where it is cited; evidence is not named `*.log` | `docs/agents/workflow.md`, stage 8 | 7 | adopt |
 | **P-7** | A mutation run is a write: it waits until every reviewer of the checkout has reported, or runs in a clone | `docs/agents/runtime.md`, concurrent work | 6 | adopt |
-| **P-8** | The fix of a delta finding needs another delta review only if it changes code or a statement about behaviour; state the ceiling | `docs/agents/workflow.md`, "Fixes after stage 6 or 7" | 11 | adopt |
-| **P-9** | A ticket whose change can be checked only after its merge lands at `review`; a record-only commit sets `done` | `workflow.md` "Ticket status at landing", `issue-tracker.md` | 9 | adopt |
-| **P-10** | A check that no ticket named in a merged branch stays below `done`, unless P-9 applies | `scripts/verify-project.py` (a guard script, so stage 7 runs) | 12 | adopt, small |
+| **P-8** | The fix of a delta finding needs another delta review only if it changes code or a statement about behaviour; otherwise the record says it was not reviewed again. After the third round the main session asks the user whether to go on. This loosens today's rule for text, which covers any file outside `.proj.*` | `docs/agents/workflow.md`, "Fixes after stage 6 or 7" | 11 | adopt. Three is a judgement: five of the seven tickets needed at most three rounds |
+| **P-9** | A ticket whose change can be checked only after its merge lands at `review`; a record-only PR of its own, approved like any other, sets `done` | `workflow.md` "Ticket status at landing", `issue-tracker.md:104`, and ADR-0014, which states the same rule ("the agent sets a ticket's `status: done` in the ticket branch's last commit") and would need an amendment | 9 | adopt |
+| **P-10** | At an epic's close-out, list the merged PRs' branches (`gh pr list --state merged`) and compare the ticket ids in them with the statuses on `main`. It cannot go into `scripts/verify-project.py`, as first proposed: that script is static and offline, and a squash merge leaves no trace of the branch in a checkout | `docs/agents/workflow.md`, "Epic close-out" | 12 | adopt as a manual step |
 | **P-11** | Not trusting a report is written for the executor role only (`claude-orchestration.md:85-87`). Write down overseeing a sub session: the brief lists every gate that applies, the overseer reruns and does not trust the report, no number before its run, a handoff before the context is full | `docs/agents/runtime.md` or `claude-orchestration.md`, from T-0050's draft | 10 | adopt |
 | **P-12** | Before a push that changes `cantus/`, run the changed tests on Python 3.10 with freshly resolved dependencies; drop `uv.lock` from the automated-fixer list or track it | `docs/agents/workflow.md`, "Before every push" | 8 | adopt the run; tracking the lock is a separate decision |
-| **P-13** | The rule to call `.venv/bin/python` exists; add the reason (`python` and `python3` may be aliases) and correct the `python3 scripts/verify-project.py` line | `AGENTS.md`, build commands (one sentence) | 12 | adopt |
+| **P-13** | The rule to call `.venv/bin/python` exists; add the reason (`python` and `python3` may be aliases), and write the `verify-project.py` command as "the absolute path of a Python 3.11 or later", since `.venv` may hold 3.10 | `AGENTS.md:187`, `workflow.md:228`, `runtime.md:70` and `:205` | 12 | adopt |
 | **P-14** | An exception clause for chains: the user approves it, the record states what holds, where it is disclosed and what brings it back | `docs/agents/review.md` (OQ-024) | chain analysis, decision 4 | adopt: this epic is the second case |
 | **P-15** | P2 findings travel by id into a ticket, and a ticket that receives a moved item lists it | `docs/agents/workflow.md`, stage 4 | OQ-025, 1 and 7 | adopt |
-| **P-16** | T-0031's leftovers. ST-31: a lightweight ticket with an untried stage-8 surface runs its probe before stage 5. ST-32: the transition rule covers every process document. Hard rule 1 links to `workflow.md` stage 9, "One branch, one ticket" | `workflow.md`; `AGENTS.md` | T-0031 stage 6; still not done | adopt all three |
+| **P-16** | T-0031's leftovers. ST-31 and ST-32 were written once and **reverted**, because each went beyond what the user had approved (`.proj.specs/0000-maintenance/reports/T-0031/stage6.md:46-47`), so they need that approval now. ST-31, new obligation: "A lightweight ticket whose stage-8 surface has never been run does the feasibility probe before its stage-5 table goes to the user." ST-32, wider scope: "A rule added to `AGENTS.md`, `CLAUDE.md` or any file in `docs/agents/` applies to the stages an epic or ticket has not yet started." Hard rule 1: add "what else a ticket branch may carry: `workflow.md`, stage 9, 'One branch, one ticket'" | `workflow.md:63-67` and `:10-11`; `AGENTS.md`, hard rule 1 | T-0031 stage 6 | the link: adopt. ST-31 and ST-32: the user's choice; both are cheap |
+| **P-17** | Before a release, the commands of each quickstart are typed as written, from an empty folder and a clean shell, against the wheel to be released, in the order of the page. What is not run is named | `docs/DOCS_RELEASE_SIGNOFF.md` (the manual checklist of ADR-0013), or a script later | 13 | adopt as a manual item; a script only when it has been done twice |
 
 Work without a ticket, each needing the user's word before one is opened:
 
@@ -175,14 +197,20 @@ Work without a ticket, each needing the user's word before one is opened:
 | **W-5** | T-0043's status and its missing stage-8 record | lightweight |
 | **W-6** | OQ-019 is still open on `main` though a local branch of epic 0003 resolves it; OQ-012 does not say that its install-hint half is delivered | with epic 0003's specs PR, or lightweight |
 | **W-7** | removing merged worktrees: only the user decides, and `.scratch` in the two named above is read first | none |
-| **W-8** | T-0048 (quoted install commands): the id is in use, its ticket file is not on `main` yet | in progress in its own session |
+| **W-8** | T-0048 (quoted install commands) | done: #105 |
+| **W-9** | K9: the refusal record suggests `allowed_hosts` without mentioning auth. Its wording is the user's decision D8 of T-0038 | a changed log text; the user's word, then an epic |
+| **W-10** | K19: webhook replay, Discord's timestamp, whole bodies read before the signature check | an open question for the channel work, next to OQ-011 |
+| **W-11** | K21: the MCP HTTP transport has no auth, `Host` or `Origin` check. The epic that repairs the adapter must carry them | an input of epic 0003's or its successor's stage 1, recorded in `OPEN-QUESTIONS.md` |
+| **W-12** | the contradictory sentences T-0058 lists (observation 12) | lightweight, with the accepted proposals |
+| **W-13** | D-8 and D-10 to D-13 of the text appendix | the user's word, then T-0061 or a second documentation ticket; D-8 before 0.7.1; D-11 may go to epic 0005 |
 
-OQ-023 is done here: T-0013 has the pointer. OQ-024 and OQ-025 stay open until P-14 and the table above are decided.
+OQ-023: T-0013 has the pointer. The user sent the question to this close-out; that they approved the pointer itself is not on record, and the coordinating
+session asks them (`OPEN-QUESTIONS.md`). OQ-024 and OQ-025 stay open until P-14 and the table above are decided.
 
 ## 給使用者（zh-TW）
 
-- **最重要的一課**：找到缺陷時只修了發現它的那個地方，沒有問「還有誰會走到同一段程式」。K1 就是這樣漏掉的，憑證外洩只測 bearer 也是。
-  對應 P-1、P-2。
+- **最重要的一課**：K1 的問題在 spec 審查第一輪就有人問過，當時用一句裁定結案，沒有人說明那個裁定會放行什麼，也沒有人試。後來 T-0040 碰到同一件事，
+  又只修了文件網址。對應 P-1；憑證外洩只測 bearer 對應 P-2。
 - **第二課**：spec 只問「誰連得到伺服器」，沒有問「誰會收到 token」。對應 P-3。
 - **流程面**：P-4 到 P-16 多半是一兩句話的規則，建議一次核准，用一張像 T-0031 那樣的票處理。
 - **K1 你已經決定**（T-0060，發版前修）。流程提案都不急，可以和下一個 epic 的 stage 1 一起看。
