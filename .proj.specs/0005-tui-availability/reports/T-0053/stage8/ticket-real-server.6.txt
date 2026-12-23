@@ -1,0 +1,40 @@
+ ⭘                                                    cantus tui — polling every 2s
+ Dashboard  Tools  Permissions  Dataflow  Inspector
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸━━━━━━━━━╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+run 2f9f7697 · tool:add · error
+
+[0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['wrong']
+[1] observation :: ToolErrorObservation :: ToolErrorObservation tool='add'
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 1 Dashboard  2 Tools  3 Permissions  4 Dataflow  5 Inspector  r Refresh  p Pause/Resume  q Quit                                ▏^p palette

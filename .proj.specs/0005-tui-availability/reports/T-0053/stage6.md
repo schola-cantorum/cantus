@@ -85,4 +85,26 @@ Two more fresh agents (`claude-opus-5-6`): passed with conditions; nothing over 
 | F4 to F7 | a docstring, the row `unreachable` on the pages, a tight test, figures | low | fixed |
 | A-3 | 48 MB for a moment | low | accepted, in "Not covered" |
 
-LAST
+## Delta review of `5f71ff0`
+
+One fresh `harness-reviewer` (`claude-opus-5-6`), who read and ran nothing: no P0, and no P1 in `cantus/`.
+
+| Id | Finding (shortened) | Severity | Disposition (in `a1560c2`) |
+|---|---|---|---|
+| F1 | no test guards the limit of 4096, nor that 100 is not 1000 | P1 | fixed: the limits are tested at their edges, and the test of many short runs looks at the reason. The mutation "the line of a chunk may have any length" had survived, as the reviewer expected |
+| F2 | the client's `restart()` is tested only with `socksio`, which CI does not install | P2 | fixed: a test without the package, and a mutation |
+| F3 | two more places on the pages, and a docstring, do not name an answer that is no proper HTTP | P2 | fixed |
+| F4, F5 | two docstrings | P2 | fixed |
+| F6 | a tight limit of 0.2 s | P2 | fixed: 0.5 s |
+
+## Delta review of `a1560c2`
+
+Another fresh one (`claude-opus-5-6`), reading only: no P0, no P1. The runtime behaviour is unchanged, and each new test can fail for its reason.
+
+| Id | Finding (shortened) | Severity | Disposition (in `d8f930d`) |
+|---|---|---|---|
+| P2-1 | the header case is refused for its length before h11 matches the line | P2 | fixed: a length that h11 takes, and the test looks at the reason |
+| P2-2, P2-3 | a long line; "refused for its framing" in a docstring | P2 | fixed; the pages keep the short form |
+| P2-4 | line numbers in a note of T-0057 | P2 | fixed |
+
+These last fixes are one test, two docstrings and a note. The parent checked them by running the tests and the mutations; no further review was made.

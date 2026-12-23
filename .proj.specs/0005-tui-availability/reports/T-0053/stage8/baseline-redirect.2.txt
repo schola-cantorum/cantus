@@ -1,0 +1,296 @@
+╭─────────────────────────────────────────────────── Traceback (most recent call last) ────────────────────────────────────────────────────╮
+│ <env, cut by the terminal> │
+│ 81c4c9/scratchpad/envb/lib/python3.13/site-packages/cantus/tui/app.py:154 in on_mount                                                    │
+│                                                                                                                                          │
+│   151 │   │   self._queue = self.query_one(QueuePane)                                                                                    │
+│   152 │   │   self._health = self.query_one(HealthPane)                                                                                  │
+│   153 │   │   self._set_status()                                                                                                         │
+│ ❱ 154 │   │   await self._fetch()                                                                                                        │
+│   155 │   │   self.set_interval(self._poll_interval, self._tick)                                                                         │
+│   156 │                                                                                                                                  │
+│   157 │   def _set_status(self) -> None:                                                                                                 │
+│                                                                                                                                          │
+│ ╭──────────────────────────────────────────── locals ────────────────────────────────────────────╮                                       │
+│ │ self = CantusTUI(title='cantus tui', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}) │                                       │
+│ ╰────────────────────────────────────────────────────────────────────────────────────────────────╯                                       │
+│                                                                                                                                          │
+│ <env, cut by the terminal> │
+│ 81c4c9/scratchpad/envb/lib/python3.13/site-packages/cantus/tui/app.py:169 in _fetch                                                      │
+│                                                                                                                                          │
+│   166 │   async def _fetch(self) -> None:                                                                                                │
+│   167 │   │   """Fetch the roll-up + health and update the panes (no pause check)."""                                                    │
+│   168 │   │   assert self._client is not None  # set in on_mount before any fetch                                                        │
+│ ❱ 169 │   │   snap = await self._client.snapshot()                                                                                       │
+│   170 │   │   health = await self._client.health()                                                                                       │
+│   171 │   │   # Only repaint from a snapshot that arrived whole, so an outage, or a body that                                            │
+│   172 │   │   # an object at all, retains the most recently fetched rows instead of blanking t                                           │
+│                                                                                                                                          │
+│ ╭──────────────────────────────────────────── locals ────────────────────────────────────────────╮                                       │
+│ │ self = CantusTUI(title='cantus tui', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}) │                                       │
+│ ╰────────────────────────────────────────────────────────────────────────────────────────────────╯                                       │
+│                                                                                                                                          │
+│ <env, cut by the terminal> │
+│ 81c4c9/scratchpad/envb/lib/python3.13/site-packages/cantus/tui/client.py:119 in snapshot                                                 │
+│                                                                                                                                          │
+│   116 │                                                                                                                                  │
+│   117 │   async def snapshot(self) -> FetchResult:                                                                                       │
+│   118 │   │   """GET ``/introspection`` — the roll-up of sessions/queues/permissions."""                                                 │
+│ ❱ 119 │   │   return await self._get("/introspection")                                                                                   │
+│   120 │                                                                                                                                  │
+│   121 │   async def health(self) -> FetchResult:                                                                                         │
+│   122 │   │   """GET ``/health`` — liveness plus the reported cantus version."""                                                         │
+│                                                                                                                                          │
+│ ╭─────────────────────────────────── locals ────────────────────────────────────╮                                                        │
+│ │ self = IntrospectionClient(url='http://127.0.0.1:54237', auth_mode='api-key') │                                                        │
+│ ╰───────────────────────────────────────────────────────────────────────────────╯                                                        │
+│                                                                                                                                          │
+│ <env, cut by the terminal> │
+│ 81c4c9/scratchpad/envb/lib/python3.13/site-packages/cantus/tui/client.py:106 in _get                                                     │
+│                                                                                                                                          │
+│   103 │                                                                                                                                  │
+│   104 │   async def _get(self, path: str) -> FetchResult:                                                                                │
+│   105 │   │   try:                                                                                                                       │
+│ ❱ 106 │   │   │   resp = await self._client.get(path)                                                                                    │
+│   107 │   │   except httpx.HTTPError as exc:                                                                                             │
+│   108 │   │   │   return FetchResult(ok=False, error=escape(f"{type(exc).__name__}: {exc}"))                                             │
+│   109 │   │   status = resp.status_code                                                                                                  │
+│                                                                                                                                          │
+│ ╭─────────────────────────────────── locals ────────────────────────────────────╮                                                        │
+│ │ path = '/introspection'                                                       │                                                        │
+│ │ self = IntrospectionClient(url='http://127.0.0.1:54237', auth_mode='api-key') │                                                        │
+│ ╰───────────────────────────────────────────────────────────────────────────────╯                                                        │
+│                                                                                                                                          │
+│ <env, cut by the terminal> │
+│ 81c4c9/scratchpad/envb/lib/python3.13/site-packages/httpx/_client.py:1768 in get                                                         │
+│                                                                                                                                          │
+│   1765 │   │                                                                                                                             │
+│   1766 │   │   **Parameters**: See `httpx.request`.                                                                                      │
+│   1767 │   │   """                                                                                                                       │
+│ ❱ 1768 │   │   return await self.request(                                                                                                │
+│   1769 │   │   │   "GET",                                                                                                                │
+│   1770 │   │   │   url,                                                                                                                  │
+│   1771 │   │   │   params=params,                                                                                                        │
+│                                                                                                                                          │
+│ ╭───────────────────────────────── locals ──────────────────────────────────╮                                                            │
+│ │             auth = <httpx._client.UseClientDefault object at 0x1099bcc20> │                                                            │
+│ │          cookies = None                                                   │                                                            │
+│ │       extensions = None                                                   │                                                            │
+│ │ follow_redirects = <httpx._client.UseClientDefault object at 0x1099bcc20> │                                                            │
+│ │          headers = None                                                   │                                                            │
+│ │           params = None                                                   │                                                            │
+│ │             self = <httpx.AsyncClient object at 0x109cf0ad0>              │                                                            │
+│ │          timeout = <httpx._client.UseClientDefault object at 0x1099bcc20> │                                                            │
+│ │              url = '/introspection'                                       │                                                            │
+│ ╰───────────────────────────────────────────────────────────────────────────╯                                                            │
+│                                                                                                                                          │
+│ <env, cut by the terminal> │
+│ 81c4c9/scratchpad/envb/lib/python3.13/site-packages/httpx/_client.py:1540 in request                                                     │
+│                                                                                                                                          │
+│   1537 │   │   │   timeout=timeout,                                                                                                      │
+│   1538 │   │   │   extensions=extensions,                                                                                                │
+│   1539 │   │   )                                                                                                                         │
+│ ❱ 1540 │   │   return await self.send(request, auth=auth, follow_redirects=follow_redirects)                                             │
+│   1541 │                                                                                                                                 │
+│   1542 │   @asynccontextmanager                                                                                                          │
+│   1543 │   async def stream(                                                                                                             │
+│                                                                                                                                          │
+│ ╭────────────────────────────────── locals ───────────────────────────────────╮                                                          │
+│ │             auth = <httpx._client.UseClientDefault object at 0x1099bcc20>   │                                                          │
+│ │          content = None                                                     │                                                          │
+│ │          cookies = None                                                     │                                                          │
+│ │             data = None                                                     │                                                          │
+│ │       extensions = None                                                     │                                                          │
+│ │            files = None                                                     │                                                          │
+│ │ follow_redirects = <httpx._client.UseClientDefault object at 0x1099bcc20>   │                                                          │
+│ │          headers = None                                                     │                                                          │
+│ │             json = None                                                     │                                                          │
+│ │           method = 'GET'                                                    │                                                          │
+│ │           params = None                                                     │                                                          │
+│ │          request = <Request('GET', 'http://127.0.0.1:54237/introspection')> │                                                          │
+│ │             self = <httpx.AsyncClient object at 0x109cf0ad0>                │                                                          │
+│ │          timeout = <httpx._client.UseClientDefault object at 0x1099bcc20>   │                                                          │
+│ │              url = '/introspection'                                         │                                                          │
+│ ╰─────────────────────────────────────────────────────────────────────────────╯                                                          │
+│                                                                                                                                          │
+│ <env, cut by the terminal> │
+│ 81c4c9/scratchpad/envb/lib/python3.13/site-packages/httpx/_client.py:1629 in send                                                        │
+│                                                                                                                                          │
+│   1626 │   │                                                                                                                             │
+│   1627 │   │   auth = self._build_request_auth(request, auth)                                                                            │
+│   1628 │   │                                                                                                                             │
+│ ❱ 1629 │   │   response = await self._send_handling_auth(                                                                                │
+│   1630 │   │   │   request,                                                                                                              │
+│   1631 │   │   │   auth=auth,                                                                                                            │
+│   1632 │   │   │   follow_redirects=follow_redirects,                                                                                    │
+│                                                                                                                                          │
+│ ╭────────────────────────────────── locals ───────────────────────────────────╮                                                          │
+│ │             auth = <httpx.Auth object at 0x109f182f0>                       │                                                          │
+│ │ follow_redirects = False                                                    │                                                          │
+│ │          request = <Request('GET', 'http://127.0.0.1:54237/introspection')> │                                                          │
+│ │             self = <httpx.AsyncClient object at 0x109cf0ad0>                │                                                          │
+│ │           stream = False                                                    │                                                          │
+│ ╰─────────────────────────────────────────────────────────────────────────────╯                                                          │
+│                                                                                                                                          │
+│ <env, cut by the terminal> │
+│ 81c4c9/scratchpad/envb/lib/python3.13/site-packages/httpx/_client.py:1657 in _send_handling_auth                                         │
+│                                                                                                                                          │
+│   1654 │   │   │   request = await auth_flow.__anext__()                                                                                 │
+│   1655 │   │   │                                                                                                                         │
+│   1656 │   │   │   while True:                                                                                                           │
+│ ❱ 1657 │   │   │   │   response = await self._send_handling_redirects(                                                                   │
+│   1658 │   │   │   │   │   request,                                                                                                      │
+│   1659 │   │   │   │   │   follow_redirects=follow_redirects,                                                                            │
+│   1660 │   │   │   │   │   history=history,                                                                                              │
+│                                                                                                                                          │
+│ ╭──────────────────────────────────── locals ─────────────────────────────────────╮                                                      │
+│ │             auth = <httpx.Auth object at 0x109f182f0>                           │                                                      │
+│ │        auth_flow = <async_generator object Auth.async_auth_flow at 0x109f1d540> │                                                      │
+│ │ follow_redirects = False                                                        │                                                      │
+│ │          history = []                                                           │                                                      │
+│ │          request = <Request('GET', 'http://127.0.0.1:54237/introspection')>     │                                                      │
+│ │             self = <httpx.AsyncClient object at 0x109cf0ad0>                    │                                                      │
+│ ╰─────────────────────────────────────────────────────────────────────────────────╯                                                      │
+│                                                                                                                                          │
+│ <env, cut by the terminal> │
+│ 81c4c9/scratchpad/envb/lib/python3.13/site-packages/httpx/_client.py:1715 in _send_handling_redirects                                    │
+│                                                                                                                                          │
+│   1712 │   │   │                                                                                                                         │
+│   1713 │   │   │   except BaseException as exc:                                                                                          │
+│   1714 │   │   │   │   await response.aclose()                                                                                           │
+│ ❱ 1715 │   │   │   │   raise exc                                                                                                         │
+│   1716 │                                                                                                                                 │
+│   1717 │   async def _send_single_request(self, request: Request) -> Response:                                                           │
+│   1718 │   │   """                                                                                                                       │
+│                                                                                                                                          │
+│ ╭────────────────────────────────── locals ───────────────────────────────────╮                                                          │
+│ │ follow_redirects = False                                                    │                                                          │
+│ │          history = []                                                       │                                                          │
+│ │          request = <Request('GET', 'http://127.0.0.1:54237/introspection')> │                                                          │
+│ │         response = <Response [302 Found]>                                   │                                                          │
+│ │             self = <httpx.AsyncClient object at 0x109cf0ad0>                │                                                          │
+│ ╰─────────────────────────────────────────────────────────────────────────────╯                                                          │
+│                                                                                                                                          │
+│ <env, cut by the terminal> │
+│ 81c4c9/scratchpad/envb/lib/python3.13/site-packages/httpx/_client.py:1704 in _send_handling_redirects                                    │
+│                                                                                                                                          │
+│   1701 │   │   │   │   if not response.has_redirect_location:                                                                            │
+│   1702 │   │   │   │   │   return response                                                                                               │
+│   1703 │   │   │   │                                                                                                                     │
+│ ❱ 1704 │   │   │   │   request = self._build_redirect_request(request, response)                                                         │
+│   1705 │   │   │   │   history = history + [response]                                                                                    │
+│   1706 │   │   │   │                                                                                                                     │
+│   1707 │   │   │   │   if follow_redirects:                                                                                              │
+│                                                                                                                                          │
+│ ╭────────────────────────────────── locals ───────────────────────────────────╮                                                          │
+│ │ follow_redirects = False                                                    │                                                          │
+│ │          history = []                                                       │                                                          │
+│ │          request = <Request('GET', 'http://127.0.0.1:54237/introspection')> │                                                          │
+│ │         response = <Response [302 Found]>                                   │                                                          │
+│ │             self = <httpx.AsyncClient object at 0x109cf0ad0>                │                                                          │
+│ ╰─────────────────────────────────────────────────────────────────────────────╯                                                          │
+│                                                                                                                                          │
+│ <env, cut by the terminal> │
+│ 81c4c9/scratchpad/envb/lib/python3.13/site-packages/httpx/_client.py:482 in _build_redirect_request                                      │
+│                                                                                                                                          │
+│    479 │   │   """                                                                                                                       │
+│    480 │   │   method = self._redirect_method(request, response)                                                                         │
+│    481 │   │   url = self._redirect_url(request, response)                                                                               │
+│ ❱  482 │   │   headers = self._redirect_headers(request, url, method)                                                                    │
+│    483 │   │   stream = self._redirect_stream(request, method)                                                                           │
+│    484 │   │   cookies = Cookies(self.cookies)                                                                                           │
+│    485 │   │   return Request(                                                                                                           │
+│                                                                                                                                          │
+│ ╭────────────────────────────── locals ───────────────────────────────╮                                                                  │
+│ │   method = 'GET'                                                    │                                                                  │
+│ │  request = <Request('GET', 'http://127.0.0.1:54237/introspection')> │                                                                  │
+│ │ response = <Response [302 Found]>                                   │                                                                  │
+│ │     self = <httpx.AsyncClient object at 0x109cf0ad0>                │                                                                  │
+│ │      url = URL('http://xn--a/')                                     │                                                                  │
+│ ╰─────────────────────────────────────────────────────────────────────╯                                                                  │
+│                                                                                                                                          │
+│ <env, cut by the terminal> │
+│ 81c4c9/scratchpad/envb/lib/python3.13/site-packages/httpx/_client.py:552 in _redirect_headers                                            │
+│                                                                                                                                          │
+│    549 │   │   """                                                                                                                       │
+│    550 │   │   headers = Headers(request.headers)                                                                                        │
+│    551 │   │                                                                                                                             │
+│ ❱  552 │   │   if not _same_origin(url, request.url):                                                                                    │
+│    553 │   │   │   if not _is_https_redirect(request.url, url):                                                                          │
+│    554 │   │   │   │   # Strip Authorization headers when responses are redirected                                                       │
+│    555 │   │   │   │   # away from the origin. (Except for direct HTTP to HTTPS redirects.)                                              │
+│                                                                                                                                          │
+│ ╭─────────────────────────────────────────────────────────────── locals ───────────────────────────────────────────────────────────────╮ │
+│ │ headers = Headers({'host': '127.0.0.1:54237', 'accept': '*/*', 'accept-encoding': 'gzip, deflate', 'connection': 'keep-alive',       │ │
+│ │           'user-agent': 'python-httpx/0.29.0', 'x-api-key': '<the probe's own key>'})                                                │ │
+│ │  method = 'GET'                                                                                                                      │ │
+│ │ request = <Request('GET', 'http://127.0.0.1:54237/introspection')>                                                                   │ │
+│ │    self = <httpx.AsyncClient object at 0x109cf0ad0>                                                                                  │ │
+│ │     url = URL('http://xn--a/')                                                                                                       │ │
+│ ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │
+│                                                                                                                                          │
+│ <env, cut by the terminal> │
+│ 81c4c9/scratchpad/envb/lib/python3.13/site-packages/httpx/_client.py:89 in _same_origin                                                  │
+│                                                                                                                                          │
+│     86 │   """                                                                                                                           │
+│     87 │   return (                                                                                                                      │
+│     88 │   │   url.scheme == other.scheme                                                                                                │
+│ ❱   89 │   │   and url.host == other.host                                                                                                │
+│     90 │   │   and _port_or_default(url) == _port_or_default(other)                                                                      │
+│     91 │   )                                                                                                                             │
+│     92                                                                                                                                   │
+│                                                                                                                                          │
+│ ╭────────────────────── locals ───────────────────────╮                                                                                  │
+│ │ other = URL('http://127.0.0.1:54237/introspection') │                                                                                  │
+│ │   url = URL('http://xn--a/')                        │                                                                                  │
+│ ╰─────────────────────────────────────────────────────╯                                                                                  │
+│                                                                                                                                          │
+│ <env, cut by the terminal> │
+│ 81c4c9/scratchpad/envb/lib/python3.13/site-packages/httpx/_urls.py:191 in host                                                           │
+│                                                                                                                                          │
+│   188 │   │   host: str = self._uri_reference.host                                             ╭────────── locals ───────────╮           │
+│   189 │   │                                                                                    │ host = 'xn--a'              │           │
+│   190 │   │   if host.startswith("xn--"):                                                      │ self = URL('http://xn--a/') │           │
+│ ❱ 191 │   │   │   host = idna.decode(host)                                                     ╰─────────────────────────────╯           │
+│   192 │   │                                                                                                                              │
+│   193 │   │   return host                                                                                                                │
+│   194                                                                                                                                    │
+│                                                                                                                                          │
+│ <env, cut by the terminal> │
+│ 81c4c9/scratchpad/envb/lib/python3.13/site-packages/idna/core.py:885 in decode                                                           │
+│                                                                                                                                          │
+│   882 │   │   trailing_dot = True                                                              ╭───────── locals ─────────╮              │
+│   883 │   for label in labels:                                                                 │      display = False     │              │
+│   884 │   │   try:                                                                             │        label = 'xn--a'   │              │
+│ ❱ 885 │   │   │   u = ulabel(label)                                                            │       labels = ['xn--a'] │              │
+│   886 │   │   except IDNAError:                                                                │       result = []        │              │
+│   887 │   │   │   if display and label[:4].lower() == "xn--":                                  │            s = 'xn--a'   │              │
+│   888 │   │   │   │   u = label.lower()                                                        │   std3_rules = False     │              │
+│                                                                                                │       strict = False     │              │
+│                                                                                                │ trailing_dot = False     │              │
+│                                                                                                │        uts46 = False     │              │
+│                                                                                                ╰──────────────────────────╯              │
+│                                                                                                                                          │
+│ <env, cut by the terminal> │
+│ 81c4c9/scratchpad/envb/lib/python3.13/site-packages/idna/core.py:617 in ulabel                                                           │
+│                                                                                                                                          │
+│   614 │   # U-label and so display identically to a different wire-format name.                ╭─────── locals ───────╮                  │
+│   615 │   if _punycode(label) != label_bytes:                                                  │       label = '\x80' │                  │
+│   616 │   │   raise IDNAError("A-label is not the canonical Punycode encoding of its U-label", │ label_bytes = b'a'   │                  │
+│ ❱ 617 │   check_label(label)                                                                   ╰──────────────────────╯                  │
+│   618 │   return label                                                                                                                   │
+│   619                                                                                                                                    │
+│   620                                                                                                                                    │
+│                                                                                                                                          │
+│ <env, cut by the terminal> │
+│ 81c4c9/scratchpad/envb/lib/python3.13/site-packages/idna/core.py:515 in check_label                                                      │
+│                                                                                                                                          │
+│   512 │   │   │   │   │   position=pos + 1,                                                    ╭───── locals ──────╮                     │
+│   513 │   │   │   │   )                                                                        │       cp = '\x80' │                     │
+│   514 │   │   else:                                                                            │ cp_value = 128    │                     │
+│ ❱ 515 │   │   │   raise InvalidCodepoint(                                                      │    label = '\x80' │                     │
+│   516 │   │   │   │   f"Codepoint {_unot(cp_value)} at position {pos + 1} of {label!r} not all │      pos = 0      │                     │
+│   517 │   │   │   │   code="disallowed_codepoint",                                             ╰───────────────────╯                     │
+│   518 │   │   │   │   text=label,                                                                                                        │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+InvalidCodepoint: Codepoint U+0080 at position 1 of '\x80' not allowed
+Pane is dead (status 0, Wed Dec 23 14:00:27 2026)

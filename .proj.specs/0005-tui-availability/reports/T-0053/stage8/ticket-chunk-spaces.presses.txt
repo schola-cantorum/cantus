@@ -1,0 +1,42 @@
+3 0.03 s, 1 0.03 s, 3 0.04 s, 1 0.04 s, 2 0.03 s, 1 0.05 s, 3 0.06 s, 1 0.05 s, 3 0.03 s, 1 0.05 s, 4 0.06 s, 1 0.05 s, 3 0.05 s, 1 0.05 s, 3 0.06 s, 1 0.05 s, 5 0.03 s, 1 0.05 s, 3 0.05 s, 1 0.06 s, 3 0.06 s, 1 0.06 s, 2 0.02 s, 1 0.06 s, 3 0.03 s, 1 0.06 s, 3 0.06 s, 1 0.06 s
+the screen after the slowest, 3 0.06 s:
+ ⭘                                                    cantus tui — polling every 2s
+ Dashboard  Tools  Permissions  Dataflow  Inspector
+━━━━╺━━━━━━━━╸━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+auth_mode: ?
+dashboard_requires_auth: ?
+introspection_requires_auth: ?
+gated_routes: —
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 1 Dashboard  2 Tools  3 Permissions  4 Dataflow  5 Inspector  r Refresh  p Pause/Resume  q Quit                                ▏^p palette

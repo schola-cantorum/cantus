@@ -1,0 +1,40 @@
+│ <env, cut by the terminal> │
+│ 81c4c9/scratchpad/envb/lib/python3.13/site-packages/idna/core.py:885 in decode                                                           │
+│                                                                                                                                          │
+│   882 │   │   trailing_dot = True                                                              ╭───────── locals ─────────╮              │
+│   883 │   for label in labels:                                                                 │      display = False     │              │
+│   884 │   │   try:                                                                             │        label = 'xn--a'   │              │
+│ ❱ 885 │   │   │   u = ulabel(label)                                                            │       labels = ['xn--a'] │              │
+│   886 │   │   except IDNAError:                                                                │       result = []        │              │
+│   887 │   │   │   if display and label[:4].lower() == "xn--":                                  │            s = 'xn--a'   │              │
+│   888 │   │   │   │   u = label.lower()                                                        │   std3_rules = False     │              │
+│                                                                                                │       strict = False     │              │
+│                                                                                                │ trailing_dot = False     │              │
+│                                                                                                │        uts46 = False     │              │
+│                                                                                                ╰──────────────────────────╯              │
+│                                                                                                                                          │
+│ <env, cut by the terminal> │
+│ 81c4c9/scratchpad/envb/lib/python3.13/site-packages/idna/core.py:617 in ulabel                                                           │
+│                                                                                                                                          │
+│   614 │   # U-label and so display identically to a different wire-format name.                ╭─────── locals ───────╮                  │
+│   615 │   if _punycode(label) != label_bytes:                                                  │       label = '\x80' │                  │
+│   616 │   │   raise IDNAError("A-label is not the canonical Punycode encoding of its U-label", │ label_bytes = b'a'   │                  │
+│ ❱ 617 │   check_label(label)                                                                   ╰──────────────────────╯                  │
+│   618 │   return label                                                                                                                   │
+│   619                                                                                                                                    │
+│   620                                                                                                                                    │
+│                                                                                                                                          │
+│ <env, cut by the terminal> │
+│ 81c4c9/scratchpad/envb/lib/python3.13/site-packages/idna/core.py:515 in check_label                                                      │
+│                                                                                                                                          │
+│   512 │   │   │   │   │   position=pos + 1,                                                    ╭───── locals ──────╮                     │
+│   513 │   │   │   │   )                                                                        │       cp = '\x80' │                     │
+│   514 │   │   else:                                                                            │ cp_value = 128    │                     │
+│ ❱ 515 │   │   │   raise InvalidCodepoint(                                                      │    label = '\x80' │                     │
+│   516 │   │   │   │   f"Codepoint {_unot(cp_value)} at position {pos + 1} of {label!r} not all │      pos = 0      │                     │
+│   517 │   │   │   │   code="disallowed_codepoint",                                             ╰───────────────────╯                     │
+│   518 │   │   │   │   text=label,                                                                                                        │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+InvalidCodepoint: Codepoint U+0080 at position 1 of '\x80' not allowed
+
+Pane is dead (status 0, Wed Dec 23 14:00:27 2026)
