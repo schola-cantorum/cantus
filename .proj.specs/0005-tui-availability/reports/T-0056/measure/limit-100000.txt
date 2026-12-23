@@ -1,15 +1,17 @@
 # macOS-27.2.1-arm64-arm-64bit-Mach-O arm, Python 3.13.11, textual 8.2.8 rich 15.0.0; limit 100000
-all panes full, Inspector        longest 0.86  in all 1.23  (body of 1.8 MiB)
-the same, 80x24                  longest 0.86  in all 1.25  (body of 1.8 MiB)
-all panes full, Dashboard        longest 0.51  in all 0.51  (body of 1.8 MiB)
-all panes full, Permissions      longest 0.89  in all 1.33  (body of 1.8 MiB)
-all panes full, Dataflow         longest 0.79  in all 1.14  (body of 1.8 MiB)
-all panes full of escapes        longest 0.19  in all 0.27
-a trace of 270,000               longest 0.37  in all 0.72
-one cell of 900,000 escapes      longest 0.01  in all 0.00
-auth_mode of 1,000,000 escapes   longest 0.01  in all 0.00
-gated_routes, 200,000 escapes    longest 0.10  in all 0.16
-sideways: letters, selectors     longest 0.06  in all 0.06; a step sideways 0.33
-sideways: accents                longest 0.06  in all 0.06
-sideways: wide, then accents     longest 0.06  in all 0.06; a step sideways 0.13
-sideways: old Hangul             longest 0.06  in all 0.06; a step sideways 0.28
+all panes full, Inspector        longest 0.38  in all 1.12
+the same, 80x24                  longest 0.38  in all 0.75
+all panes full, Dashboard        longest 0.35  in all 0.42
+all panes full, Permissions      longest 0.51  in all 1.12
+all panes full, Dataflow         longest 0.35  in all 0.91
+the cursor on row 3, Inspector   longest 0.78  in all 1.71
+the cursor on row 3, 80x24       longest 0.46  in all 1.36
+all panes full of escapes        longest 0.11  in all 0.26
+a trace of 270,000               longest 0.41  in all 0.82
+one cell of 900,000 escapes      longest 0.02  in all 0.00
+auth_mode of 1,000,000 escapes   longest 0.00  in all 0.00
+gated_routes, 200,000 escapes    longest 0.12  in all 0.15
+sideways: letters, selectors     longest 0.03  in all 0.06; a step sideways 0.30
+sideways: accents                longest 0.03  in all 0.05; a step sideways 0.26
+sideways: wide, then accents     longest 0.03  in all 0.06; a step sideways 0.14
+sideways: old Hangul             longest 0.04  in all 0.07; a step sideways 0.31

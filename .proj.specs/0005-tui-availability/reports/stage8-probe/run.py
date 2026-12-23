@@ -117,6 +117,7 @@ ALONE = {
     "wide-cell": Scenario("wide-cell", ROLL_UP, (("1", "runs 1000 ·"), ("1", "· long text cut"))),
     "wide-cell-del": Scenario("wide-cell-del", ROLL_UP, (("1", "runs 1000 ·"), ("1", "· long text cut"))),
     "wide-text": Scenario("wide-text", TRACE + "r0", (("5", "[1] k :: t ::"), ("5", "Inspector · 572 hidden")), tab="5"),
+    "wide-permissions": Scenario("wide-text", ROLL_UP, (("3", "Permissions · "), ("4", "Dataflow · ")), tab="3"),
     "label": Scenario("label", ROLL_UP, (("4", "LLLLLLLL"),), tab="4"),
 }
 

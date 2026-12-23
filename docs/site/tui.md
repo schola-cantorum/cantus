@@ -82,7 +82,13 @@ So that the keys keep working, each pane draws a limited amount, and the title i
 
 A value is cut after 500 characters. Where a long one would push other lines out of view, or be repeated on many lines, each value has less room: 80 characters in the arrows of Dataflow and the first line of the Inspector, and 24 in Health. A code such as `\x1b` counts as the four characters you see. The number of runs in Health and the mark on a tool in use still count the whole list.
 
-To read a value or a list in full, ask the server for `/introspection` with a browser or `curl`. To read a long list here, press `p` first: each refresh rebuilds the list, and it could jump back to the top.
+The TUI cannot show what it left out, but the server can. This saves its whole answer to a file, which is safer than printing it: the answer may hold characters that act on your terminal. If the server asks for a token, add `-H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN"`. The steps of one run are at `/introspection/workflows/<run id>`, and `/introspection` has the full run ids.
+
+```text
+curl -o introspection.json http://127.0.0.1:8765/introspection
+```
+
+To read a long list here, press `p` first: each refresh rebuilds the list, and it could jump back to the top.
 
 ## The three authentication modes
 

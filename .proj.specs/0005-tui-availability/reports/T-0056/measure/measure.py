@@ -5,7 +5,7 @@ usage: <python of a build> measure.py [<limit of a pane>]    all shapes, about a
 
 Processor time, because it does not depend on what else the machine does. "longest" is the longest time without a chance for a
 key, "in all" the sum of those over 20 ms in the worst of three polls: a key pressed at the start of a poll can wait that long. A
-limit replaces the build's own, to compare limits; 0 leaves it. Bodies are kept below 1 MiB each.
+limit replaces the build's own, to compare limits; 0 leaves it. Each body is below 1 MiB, the limit that T-0053 sets.
 """
 
 import asyncio
@@ -35,19 +35,26 @@ def distinct(start, count):
     return "".join(WIDE[(start + i) % len(WIDE)] for i in range(count))
 
 
-def full(size, text):
-    """Every pane of /introspection with ``size`` characters, in values of 480 that all differ."""
-    number = iter(range(10**9))
+def full(size, text, first="sessions", room=255_000):
+    """/introspection with ``size`` characters in a pane, ``first`` before the others, while ``room`` lasts.
+
+    Values have 480 characters and all differ. The room is what 1 MiB holds of characters of three and four bytes.
+    """
+    number, names = iter(range(10**9)), ["sessions", "tools", "queues", "gated_routes", "dataflow"]
+    share, names = {}, [first, *(n for n in names if n != first)]
+    for name in names:
+        share[name] = min(size, room)
+        room -= share[name]
 
     def values(count, columns):
         return [{c: text(next(number)) for c in columns} for _ in range(count // (480 * len(columns)) + 2)]
 
     return {
-        "sessions": [{"id": f"r{i}", **row} for i, row in enumerate(values(size, ("source", "status", "started_at")))],
-        "tools": values(size, ("name", "description")),
-        "queues": values(size, ("channel", "kind")),
-        "permissions": {"gated_routes": [text(next(number)) for _ in range(size // 480 + 2)]},
-        "dataflow": {"nodes": values(size, ("id", "kind"))},
+        "sessions": [{"id": f"r{i}", **row} for i, row in enumerate(values(share["sessions"], ("source", "status", "started_at")))],
+        "tools": values(share["tools"], ("name", "description")),
+        "queues": values(share["queues"], ("channel", "kind")),
+        "permissions": {"gated_routes": [text(next(number)) for _ in range(share["gated_routes"] // 480 + 2)]},
+        "dataflow": {"nodes": values(share["dataflow"], ("id", "kind"))},
     }
 
 
@@ -70,20 +77,22 @@ def rows(value):
 
 
 ROOM = LIMIT or 50_000
-# name: (/introspection, steps, terminal, tab, whether to step sideways through Sessions)
+# name: (/introspection, steps, terminal, tab, whether to step sideways through Sessions, row of its cursor)
 SHAPES = {
     "all panes full, Inspector": lambda: (full(ROOM, wide), trace(max(20, ROOM // 1000 - 14)), SIZE, "5", False),
     "the same, 80x24": lambda: (full(ROOM, wide), trace(max(20, ROOM // 1000 - 14)), SMALL, "5", False),
     "all panes full, Dashboard": lambda: (full(ROOM, wide), [], SIZE, "1", False),
-    "all panes full, Permissions": lambda: (full(ROOM, wide), [], SIZE, "3", False),
-    "all panes full, Dataflow": lambda: (full(ROOM, wide), [], SIZE, "4", False),
-    "all panes full of escapes": lambda: (full(200_000, escapes), [{"summary": escapes(i)} for i in range(1000)], SIZE, "5", False),
+    "all panes full, Permissions": lambda: (full(ROOM, wide, "gated_routes"), [], SIZE, "3", False),
+    "all panes full, Dataflow": lambda: (full(ROOM, wide, "dataflow"), [], SIZE, "4", False),
+    "the cursor on row 3, Inspector": lambda: (full(ROOM, wide), trace(max(20, ROOM // 1000 - 14)), SIZE, "5", False, 3),
+    "the cursor on row 3, 80x24": lambda: (full(ROOM, wide), trace(max(20, ROOM // 1000 - 14)), SMALL, "5", False, 3),
+    "all panes full of escapes": lambda: (full(200_000, escapes, room=10**7), [{"summary": escapes(i)} for i in range(1000)], SIZE, "5", False),
     "a trace of 270,000": lambda: (FEW, trace(270), SIZE, "5", False),
     "one cell of 900,000 escapes": lambda: ({**FEW, "sessions": [{"id": "r0", "source": "\x7f" * 900_000}]}, [], SIZE, "1", False),
     "auth_mode of 1,000,000 escapes": lambda: ({**FEW, "permissions": {"auth_mode": "\x7f" * 1_000_000}}, [], SIZE, "3", False),
     "gated_routes, 200,000 escapes": lambda: ({**FEW, "permissions": {"gated_routes": ["\x7f" * 200] * 1000}}, [], SIZE, "3", False),
     "sideways: letters, selectors": lambda: (rows(lambda c: c + "y" * 99 + "\ufe0f" * 1900), [], SIZE, "1", True),
-    "sideways: accents": lambda: (rows(lambda c: c + "y" + "\u0301" * 1900 + "y" * 98), [], SIZE, "1", True),
+    "sideways: accents": lambda: (rows(lambda c: c + "y" * 99 + "\u0301" * 1900), [], SIZE, "1", True),
     "sideways: wide, then accents": lambda: (rows(lambda c: c + "天" * 249 + "\u0301" * 250), [], SIZE, "1", True),
     "sideways: old Hangul": lambda: (rows(lambda c: c + "天" * 150 + "\ud7b0" * 349), [], SIZE, "1", True),
 }
@@ -100,6 +109,7 @@ class Client:
         return FetchResult(True, {}, status=200)
 
     async def workflow(self, run_id):
+        await asyncio.sleep(0.02)  # as a server nearby
         return FetchResult(True, self.answers[1] if self.now else {"steps": []}, status=200)
 
     async def aclose(self):
@@ -107,7 +117,7 @@ class Client:
 
 
 async def main(name):
-    snapshot, steps, size, tab, sideways = SHAPES[name]()
+    snapshot, steps, size, tab, sideways, row = (*SHAPES[name](), 0)[:6]
     largest = max(len(json.dumps(b, ensure_ascii=False).encode()) for b in (snapshot, steps))
     client = Client(snapshot, steps)
     app = CantusTUI(client=client, poll_interval=999)
@@ -120,6 +130,8 @@ async def main(name):
             still.append(time.thread_time() - start)
 
     async with app.run_test(size=size) as pilot:
+        table = app.query_one(SessionsPane)
+        table.move_cursor(row=row)
         await pilot.press(tab)
         await pilot.pause()
         client.now = True
@@ -130,14 +142,13 @@ async def main(name):
             await app.action_refresh()
             await pilot.pause(0.25)
             polls.append((max(still), sum(s for s in still if s > 0.02)))
-        table = app.query_one(SessionsPane)
         while sideways and table.scroll_x < table.max_scroll_x - 1 and len(scrolled) < 12 and sum(scrolled) < 15:
             still.clear()
             table.scroll_x = min(table.scroll_x + 31, table.max_scroll_x)
             await pilot.pause(0.02)
             scrolled.append(max(still))
         beating.cancel()
-        end = f"; a step sideways {max(scrolled):.2f}" if scrolled else ""
+        end = f"; a step sideways {max(scrolled):.2f}" if scrolled else "; did not scroll" if sideways else ""
         over = "" if largest < MIB else f"  (body of {largest / MIB:.1f} MiB)"
         print(f"{name:32} longest {max(p[0] for p in polls):.2f}  in all {max(p[1] for p in polls):.2f}{end}{over}", flush=True)
 

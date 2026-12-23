@@ -558,9 +558,10 @@ async def test_routes_are_left_out_whole_and_counted() -> None:
 
 
 def test_the_header_of_the_inspector_is_cut() -> None:
-    session = {"source": "s" * 81, "status": "t" * 80}
-
-    assert format_inspector_header("r1", session) == f"run r1 · {'s' * LINE}… · {'t' * LINE}"
+    for source, status in (("s" * 81, "t" * 80), ("s" * 80, "t" * 81)):
+        shown = [v if len(v) == LINE else v[:LINE] + "…" for v in (source, status)]
+        header = format_inspector_header("r1", {"source": source, "status": status})
+        assert header == f"run r1 · {shown[0]} · {shown[1]}"
 
 
 @asynchronous

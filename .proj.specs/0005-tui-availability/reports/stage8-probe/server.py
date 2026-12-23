@@ -13,7 +13,7 @@ chunks          /introspection is a 256 kB body with four sessions, in chunks of
 informational   /introspection is an endless run of `100 Continue` answers
 wide-cell       one session with a source of 900 kB, then 999 small ones
 wide-cell-del   the same with U+007F, which takes one byte and is shown as four characters
-wide-text       every pane over its limit, with characters that are all distinct and two columns wide: the width of
+wide-text       every pane over its limit, with values that all differ, of characters two columns wide: the width of
                 other text is known faster or remembered; and a trace of 1000 steps of 100 such characters
 wide            1000 sessions and 1000 Tools with long values, 1000 steps; just under 1 MiB
 
@@ -67,7 +67,7 @@ DISTINCT = [chr(c) for r in ((0x3400, 0x4DC0), (0x4E00, 0xA000), (0xAC00, 0xD7A4
 
 def full():
     """Every pane over its limit of 50,000 characters, in values of 480 that all differ and are not all ASCII."""
-    value = ("".join(DISTINCT[480 * i % 90_000 :][:480]) for i in itertools.count())
+    value = ("".join(DISTINCT[(480 * i + n) % len(DISTINCT)] for n in range(480)) for i in itertools.count())
     return {
         "sessions": [{"id": f"r{i}", "source": next(value), "status": next(value), "started_at": next(value)} for i in range(37)],
         "tools": [{"name": next(value), "description": next(value)} for _ in range(54)],
