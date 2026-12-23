@@ -1,6 +1,6 @@
 # Cantus Desktop Quickstart (Windows / macOS / Linux)
 
-Five minutes from a clean `pip` to your first `Agent.run(...)` reply, using an API-key-backed chat model. This is the recommended entry point for first-time cantus users running on a desktop or laptop (i.e. anywhere outside Google Colab).
+Five minutes from an empty folder to your first `Agent.run(...)` reply, using an API-key-backed chat model. This is the recommended entry point for first-time cantus users running on a desktop or laptop (i.e. anywhere outside Google Colab).
 
 If you are running in Colab and want to load 4-bit Gemma from Google Drive, see [`quickstart.md`](./quickstart.md) instead.
 
@@ -14,11 +14,32 @@ If you are running in Colab and want to load 4-bit Gemma from Google Drive, see 
 
 ### 1. Install cantus
 
+Create an empty folder for your project and open a terminal in it. Create a virtual environment there; without one, `uv pip install` stops with `No virtual environment found`:
+
 ```bash
-uv pip install cantus-agent
+uv venv
 ```
 
-`cantus-agent` publishes wheels for Linux, macOS, and Windows. The default install pulls a single runtime dependency (`pydantic`). It does not pull `bitsandbytes` — that package is gated behind `sys_platform == 'linux'` because its 4-bit quantization kernels target CUDA and are non-functional outside Linux + CUDA.
+Activate it, so that `python` and `cantus` in this terminal are the ones inside it. Do this again in every new terminal you open for this walkthrough (the Windows lines were not tested; if PowerShell refuses to run the script, use cmd):
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+
+# Windows PowerShell
+.venv\Scripts\activate
+
+# Windows cmd
+.venv\Scripts\activate.bat
+```
+
+Then install the package. The `openai` extra adds the OpenAI SDK, which step 5 needs:
+
+```bash
+uv pip install "cantus-agent[openai]"
+```
+
+`cantus-agent` publishes wheels for Linux, macOS, and Windows. Without an extra, it pulls a single runtime dependency (`pydantic`). It does not pull `bitsandbytes` — that package is gated behind `sys_platform == 'linux'` because its 4-bit quantization kernels target CUDA and are non-functional outside Linux + CUDA.
 
 ### 2. Provide an API key
 
@@ -145,7 +166,7 @@ uv pip install "cantus-agent[tui]"
 cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 ```
 
-It opens five tabs — **Dashboard**, **Tools**, **Permissions**, **Dataflow**, and **Inspector** — switchable with keys `1`–`5`. Press `Enter` on a row in the Sessions list to jump to that run's step trace in the Inspector. Match `--auth-mode` to the server. With `--auth-mode bearer` it reads `CANTUS_SERVE_BEARER_TOKEN` from the environment; with `--auth-mode api-key` it reads `CANTUS_SERVE_API_KEY`. Treat both as secrets and never log or share them. The workflow step trace shows only de-sensitized summaries (tool names, argument key names, and result/exception type names, never their values), so it is safe to inspect even on a tunnelled server. See [Terminal UI](./tui.md) for the full pane reference.
+It opens five tabs — **Dashboard**, **Tools**, **Permissions**, **Dataflow**, and **Inspector** — switchable with keys `1`–`5`. Press `Enter` on a row in the Sessions list to jump to that run's step trace in the Inspector. Match `--auth-mode` to the server. With `--auth-mode bearer` it reads `CANTUS_SERVE_BEARER_TOKEN` from the environment; with `--auth-mode api-key` it reads `CANTUS_SERVE_API_KEY`. Treat both as secrets and never log or share them. The workflow step trace shows only de-sensitized summaries (tool names, argument key names, and result type names, never their values) when the server is `cantus serve`. Another server can send your token back and the TUI can then show it, so connect only to a server you trust. The token can also appear on the error screen after a crash, or go to a proxy set on your computer: [Terminal UI](./tui.md#the-three-authentication-modes) says how to prevent that. See [Terminal UI](./tui.md) for the full pane reference.
 
 ## Local LLMs via Ollama
 
@@ -221,5 +242,5 @@ print(response.message.content)
 - [Quickstart (Model APIs)](./quickstart-providers.md) — the same agent on each of the eight providers.
 - [Quickstart (Build an Agent)](./quickstart-agent.md) — add an identity, a guardrail and memory, one piece at a time.
 - [Cookbook: patterns](./cookbook/patterns.md) — runnable recipes for composing tools, hooks, workflows and memory.
-- `cantus-agent[serve]` — wrap your agent behind a FastAPI HTTP endpoint (`from cantus.serve import serve`).
+- `cantus-agent[serve]` — offer your tools over HTTP; `serve()` runs no agent (`from cantus.serve import serve`).
 - `docs/llm_wiki/research/cloudflare_tunnel_vs_ngrok.md` in the repository — why this walkthrough picks `cloudflared` over `ngrok` (free random subdomain, no auth token persisted, clean `Ctrl-C` teardown).

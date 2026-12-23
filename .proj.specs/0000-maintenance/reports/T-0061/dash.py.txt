@@ -1,0 +1,4 @@
+from cantus import Registry; from cantus.config import Settings; from cantus.serve import serve; from starlette.testclient import TestClient
+for req in (True, False):
+    c = TestClient(serve(Registry(tools=[]), settings=Settings(auth_mode="bearer", bearer_token="tok-THROWAWAY-0001", dashboard_requires_auth=req)), base_url="http://127.0.0.1:8765")
+    print("dashboard_requires_auth", req, {p: (c.get(p).status_code, c.get(p, headers={"Authorization": "Bearer tok-THROWAWAY-0001"}).status_code) for p in ("/tools", "/health", "/events")})

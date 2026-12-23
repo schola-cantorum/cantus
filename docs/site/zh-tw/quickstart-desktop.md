@@ -1,6 +1,6 @@
 # Cantus 桌面版快速上手（Windows / macOS / Linux）
 
-從乾淨的 `pip` 環境到你第一個 `Agent.run(...)` 回覆，只要五分鐘，過程中會用上一個以 API key 驗證的 chat model。如果你是第一次接觸 cantus，又是在桌機或筆電上跑（也就是 Google Colab 以外的任何地方），這份就是建議的入門起點。
+從一個空資料夾到你第一個 `Agent.run(...)` 回覆，只要五分鐘，過程中會用上一個以 API key 驗證的 chat model。如果你是第一次接觸 cantus，又是在桌機或筆電上跑（也就是 Google Colab 以外的任何地方），這份就是建議的入門起點。
 
 如果你是在 Colab 裡跑、想從 Google Drive 載入 4-bit Gemma，請改看 [`quickstart.md`](./quickstart.md)。
 
@@ -14,11 +14,32 @@
 
 ### 1. 安裝 cantus
 
+先為你的專案建立一個空資料夾，在裡面開終端機，並建立虛擬環境；少了它，`uv pip install` 會停下來，顯示 `No virtual environment found`：
+
 ```bash
-uv pip install cantus-agent
+uv venv
 ```
 
-`cantus-agent` 為 Linux、macOS、Windows 都發了 wheel。預設安裝只會拉進一個 runtime 相依套件（`pydantic`），不會拉 `bitsandbytes`——那個套件被 `sys_platform == 'linux'` 這個條件擋住，因為它的 4-bit 量化 kernel 是針對 CUDA 寫的，在 Linux + CUDA 以外的環境根本跑不動。
+接著啟用它，這個終端機裡的 `python` 和 `cantus` 才會是環境裡的那一份。這份教學裡每開一個新的終端機，都要再啟用一次（Windows 的兩行沒有實測；PowerShell 不肯執行這個 script 時，請改用 cmd）：
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+
+# Windows PowerShell
+.venv\Scripts\activate
+
+# Windows cmd
+.venv\Scripts\activate.bat
+```
+
+然後安裝套件。`openai` 這個 extra 會裝上 OpenAI SDK，第 5 步需要它：
+
+```bash
+uv pip install "cantus-agent[openai]"
+```
+
+`cantus-agent` 為 Linux、macOS、Windows 都發了 wheel。不加 extra 時只會拉進一個 runtime 相依套件（`pydantic`），不會拉 `bitsandbytes`——那個套件被 `sys_platform == 'linux'` 這個條件擋住，因為它的 4-bit 量化 kernel 是針對 CUDA 寫的，在 Linux + CUDA 以外的環境根本跑不動。
 
 ### 2. 提供 API key
 
@@ -145,7 +166,7 @@ uv pip install "cantus-agent[tui]"
 cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 ```
 
-它會開出五個分頁——**Dashboard**、**Tools**、**Permissions**、**Dataflow**、**Inspector**——用按鍵 `1`–`5` 切換；在 Sessions 清單的某一列上按 `Enter`，就能跳到那次執行的 step trace（在 Inspector 裡看）。`--auth-mode` 要跟伺服器對上：用 `--auth-mode bearer` 時，它會從環境變數讀 `CANTUS_SERVE_BEARER_TOKEN`；用 `--auth-mode api-key` 時則讀 `CANTUS_SERVE_API_KEY`——兩者都當成機密看待，絕對別記進 log，也別分享出去。workflow 的 step trace 只會顯示去敏化後的摘要（tool 名稱、參數的 key 名稱，以及結果／例外的型別名稱，永遠不會是它們的值），所以就算對方是走 tunnel 的伺服器，觀測起來也很安全。完整的 pane 說明請見 [Terminal UI](./tui.md)。
+它會開出五個分頁——**Dashboard**、**Tools**、**Permissions**、**Dataflow**、**Inspector**——用按鍵 `1`–`5` 切換；在 Sessions 清單的某一列上按 `Enter`，就能跳到那次執行的 step trace（在 Inspector 裡看）。`--auth-mode` 要跟伺服器對上：用 `--auth-mode bearer` 時，它會從環境變數讀 `CANTUS_SERVE_BEARER_TOKEN`；用 `--auth-mode api-key` 時則讀 `CANTUS_SERVE_API_KEY`——兩者都當成機密看待，絕對別記進 log，也別分享出去。對方是 `cantus serve` 時，workflow 的 step trace 只會顯示去敏化後的摘要（tool 名稱、參數的 key 名稱，以及結果的型別名稱，不會是它們的值）。別的 server 可能把你的 token 送回來，TUI 可能會顯示它，所以請只連到自己信任的 server。token 也可能出現在當掉之後的錯誤畫面，或送到電腦上設定的 proxy；避免的方法見 [Terminal UI](./tui.md#三種認證模式)。完整的 pane 說明請見 [Terminal UI](./tui.md)。
 
 ## 透過 Ollama 跑本機 LLM
 
@@ -221,5 +242,5 @@ print(response.message.content)
 - [Quickstart（模型 API）](./quickstart-providers.md) — 同一個 agent，換上八種 provider 各跑一次。
 - [Quickstart（建置 Agent）](./quickstart-agent.md) — 一塊一塊加上身分、防護與記憶。
 - [Cookbook：patterns](./cookbook/patterns.md) — 可直接跑的食譜，示範怎麼組合 tool、hook、workflow 與 memory。
-- `cantus-agent[serve]` — 把你的 agent 包進一個 FastAPI HTTP 端點背後（`from cantus.serve import serve`）。
+- `cantus-agent[serve]` — 把你的 tool 用 HTTP 提供出去；`serve()` 不會執行 agent（`from cantus.serve import serve`）。
 - repository 裡的 `docs/llm_wiki/research/cloudflare_tunnel_vs_ngrok.md` — 為什麼這份教學選了 `cloudflared` 而不是 `ngrok`（免費隨機子網域、不會留下 auth token、`Ctrl-C` 收得乾淨俐落）。
