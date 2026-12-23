@@ -86,10 +86,10 @@ class CantusTUI(App[None]):
     TITLE = "cantus tui"
 
     CSS = """
-    #sessions { width: 38%; border: round $accent; }
+    #sessions { width: 38%; }
     #right { width: 1fr; }
-    #queue { height: 1fr; border: round $accent; }
-    #health { height: 7; border: round $accent; }
+    #queue { height: 1fr; }
+    #health { height: 7; }
     """
 
     BINDINGS = [

@@ -11,7 +11,7 @@ pytest.importorskip("textual")
 
 from cantus.tui._text import escape  # noqa: E402
 from cantus.tui.client import FetchResult  # noqa: E402
-from cantus.tui.widgets import HealthPane, InspectorPane  # noqa: E402
+from cantus.tui.widgets import HealthPane, InspectorPane, ToolsPane, format_replay  # noqa: E402
 from tests.tui.test_failed_answers import OK, SwitchableClient  # noqa: E402
 from tests.tui.test_server_values import _app  # noqa: E402
 
@@ -80,3 +80,31 @@ def test_the_page_explains_the_question_mark_and_the_escapes(page: str) -> None:
 )
 def test_the_page_no_longer_says_health_shows_reachability_only(page: str, old: str) -> None:
     assert old not in (_ROOT / page).read_text(encoding="utf-8")
+
+
+@pytest.mark.anyio("asyncio")
+async def test_the_page_quotes_the_notices_of_a_pane_that_leaves_something_out() -> None:
+    app: Any = _app(SwitchableClient())  # type: ignore[arg-type]
+    async with app.run_test(size=(160, 50)) as pilot:
+        await pilot.pause()
+        tools = app.query_one(ToolsPane)
+        tools.update_tools([{}] * 1001, set())
+        hidden = str(tools.border_title).removeprefix("Tools ")
+        tools.update_tools([{"name": "x" * 2001}], set())
+        cut = str(tools.border_title).removeprefix("Tools ")
+
+    assert (hidden, cut) == ("· 1 hidden", "· long text cut")
+    for page in _PAGES:
+        text = (_ROOT / page).read_text(encoding="utf-8")
+        assert f"| `{hidden}` |" in text and f"| `{cut}` |" in text, page
+        assert f"`{format_replay([{}] * 1001).splitlines()[-1]}`" in text, page
+
+
+@pytest.mark.parametrize("page", _PAGES)
+def test_the_page_states_the_limits_the_panes_have(page: str) -> None:
+    from cantus.tui import _text
+
+    text = (_ROOT / page).read_text(encoding="utf-8")
+    for limit in ("ROW_LIMIT", "PANE_LIMIT", "VALUE_LIMIT", "LINE_LIMIT", "HEALTH_LIMIT"):
+        number = getattr(_text, limit)
+        assert f" {number if number <= 1000 else f'{number:,}'} " in text, limit

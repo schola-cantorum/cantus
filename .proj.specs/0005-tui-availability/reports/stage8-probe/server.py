@@ -12,6 +12,8 @@ collide         as many nodes as fit 1 MiB, with integer ids that Python hashes 
 chunks          /introspection is a 256 kB body with four sessions, in chunks of one byte
 informational   /introspection is an endless run of `100 Continue` answers
 wide-cell       one session with a source of 900 kB, then 999 small ones
+wide-cell-del   the same with U+007F, which takes one byte and is shown as four characters
+wide-text       two tables full of U+007F, and a trace of 100,000 Chinese characters that are all distinct
 wide            1000 sessions and 1000 Tools with long values, 1000 steps; just under 1 MiB
 
 Each request has a line in the log when it starts, `start <time> <number> <mode> <path>`, and one when it
@@ -39,7 +41,7 @@ def session(i, width=4):
 
 
 def small(value):
-    return json.dumps(value, separators=(",", ":")).encode()
+    return json.dumps(value, separators=(",", ":"), ensure_ascii=False).encode()  # U+007F stays one byte
 
 
 def label(size):
@@ -58,6 +60,15 @@ WIDE = {
     "sessions": [session(i, 400) for i in range(1000)],
     "tools": [{"name": f"t{i}", "description": "d" * 400, "args_schema": {}} for i in range(1000)],
 }
+DEL = {
+    **BASE,
+    "sessions": [{**session(i), "source": "\x7f" * 250} for i in range(1000)],
+    "tools": [{"name": f"t{i}", "description": "\x7f" * 500} for i in range(1000)],
+}
+
+
+def wide_text(i):
+    return "".join(chr(0x4E00 + (100 * i + n) % 20_000) for n in range(100))
 
 
 def body(mode, what):
@@ -65,7 +76,10 @@ def body(mode, what):
         return b'{"cantus_version": "stub"}'
     if what != "introspection":
         n, text = (1000, "x" * 900) if mode == "wide" else (1, f"trace-of-{what}")
-        return json.dumps({"steps": [{"index": i, "kind": "k", "type": "t", "summary": text} for i in range(n)]}).encode()
+        steps = [{"index": i, "kind": "k", "type": "t", "summary": text} for i in range(n)]
+        if mode == "wide-text":
+            steps = [{**steps[0], "index": i, "summary": wide_text(i)} for i in range(1000)]
+        return json.dumps({"steps": steps}).encode()
     if mode == "toolarge":
         return small(BASE).ljust(MIB + 1)
     if mode == "chunks":  # a quarter of the limit, so that it ends well before the deadline
@@ -74,6 +88,11 @@ def body(mode, what):
         return small({**BASE, "sessions": [0] * 500_000})
     if mode == "wide-cell":
         return small({**BASE, "sessions": [session(0, 900_000)] + [session(i) for i in range(1, 1000)]})
+    if mode == "wide-cell-del":
+        first = {**session(0), "source": "\x7f" * 900_000}
+        return small({**BASE, "sessions": [first] + [session(i) for i in range(1, 1000)]})
+    if mode == "wide-text":
+        return small(DEL)
     if mode in GRAPHS:
         return small({**BASE, "dataflow": GRAPHS[mode]})
     return small(WIDE if mode == "wide" else BASE)

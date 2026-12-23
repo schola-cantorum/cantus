@@ -34,7 +34,7 @@ On startup the screen is a `TabbedContent` with five tabs. Press number keys `1`
 | Key | Tab | What it shows |
 | --- | --- | --- |
 | `1` | **Dashboard** | The main overview. On the left, a Sessions list (the most recently dispatched runs). On the right, Queue (the queue depth per channel) and Health (whether the server answers, its `cantus_version`, and [what went wrong](#when-the-server-refuses-or-sends-odd-data) if it does not) stacked top to bottom |
-| `2` | **Tools** | The name, description, and argument names of every tool the server holds. A tool that an in-flight run is currently using is marked |
+| `2` | **Tools** | The name, description, and argument names of the tools the server holds, up to the first 1000. A tool that an in-flight run is currently using is marked |
 | `3` | **Permissions** | The effective authentication settings: `auth_mode`, the `dashboard_requires_auth` / `introspection_requires_auth` flags, and the list of paths behind the auth gate. Token values are **never** shown |
 | `4` | **Dataflow** | The static component topology derived from the registry and channels (nodes and edges: serve, the event stream, each tool, each channel) |
 | `5` | **Inspector** | The Action/Observation step trace for a single run (drilled in from a Sessions row; see below) |
@@ -68,6 +68,19 @@ The TUI shows everything a server sends as plain text:
 
 - `?` stands for a value that is missing or of the wrong kind, such as a list where a name belongs.
 - A control or formatting character, which would act on your terminal or hide or reorder text, is shown as a code: `\x1b` is the escape character, `\x0a` a line break, `\u202e` a character that reverses the text after it.
+
+## When a server sends a lot
+
+So that the keys keep working, each pane draws a limited amount, and the title in its top border says when something is missing:
+
+| Title ends with | What it means |
+| --- | --- |
+| `· 1 hidden` | Rows, lines, or gated routes are left out, and this is how many. A table shows its first 1000 rows; Dataflow and the Inspector show their first 1000 lines, or fewer if those have more than 100,000 characters together, and their last line repeats the number: `… 1 more not shown`. Permissions shows paths up to 100,000 characters |
+| `· long text cut` | Nothing is left out, but a long value is shortened. `…` stands where it was cut |
+
+A value is cut after 2,000 characters. Where a long one would push other lines out of view, or be repeated on many lines, it is shorter: 80 characters in the arrows of Dataflow, the first line of the Inspector, and `auth_mode` in Permissions, and 32 in Health. The number of runs in Health and the mark on a tool in use still count the whole list.
+
+To read a long list, press `p` first: each refresh rebuilds the list, and it could jump back to the top.
 
 ## The three authentication modes
 

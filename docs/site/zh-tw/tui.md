@@ -34,7 +34,7 @@ cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 | 鍵 | 分頁 | 顯示內容 |
 | --- | --- | --- |
 | `1` | **Dashboard** | 主總覽。左側是 Sessions 清單（最近被 dispatch 的那幾個 run），右側由上到下堆疊著 Queue（各 channel 的 queue 深度）與 Health（server 有沒有回應、它的 `cantus_version`，以及出錯時[是哪裡出了問題](#when-the-server-refuses-or-sends-odd-data)） |
-| `2` | **Tools** | 列出伺服器上每個 tool 的名稱、說明與引數名稱；若有 run 正在進行、且當下用到某個 tool，那個 tool 會被標記出來 |
+| `2` | **Tools** | 列出伺服器上 tool 的名稱、說明與引數名稱，最多前 1000 個；若有 run 正在進行、且當下用到某個 tool，那個 tool 會被標記出來 |
 | `3` | **Permissions** | 目前生效的認證設定：`auth_mode`、`dashboard_requires_auth` / `introspection_requires_auth` 這兩個 flag，以及被 auth gate 擋住的路徑清單。token 值**永遠不會**顯示 |
 | `4` | **Dataflow** | 由 registry 與 channels 推導出來的靜態元件拓樸（節點與邊：serve、event stream、各個 tool、各個 channel） |
 | `5` | **Inspector** | 單一 run 的 Action/Observation 步驟軌跡（從某一列 Sessions 鑽進去看，詳見下方） |
@@ -68,6 +68,19 @@ server 送來的所有內容，TUI 一律當成純文字顯示：
 
 - `?` 代表這個值缺了，或種類不對，例如該是名稱的地方送來一份清單。
 - 控制字元和格式字元會影響終端機，或藏起、打亂文字，所以會顯示成代碼：`\x1b` 是 escape 字元，`\x0a` 是換行，`\u202e` 會讓後面的文字反向排列。
+
+## server 送來很多資料時 {#when-a-server-sends-a-lot}
+
+為了讓按鍵一直有反應，每個 pane 能畫的內容有上限。有東西沒顯示時，上框線的標題會說明：
+
+| 標題結尾 | 代表什麼 |
+| --- | --- |
+| `· 1 hidden` | 有幾列、幾行或幾條受保護的路徑沒顯示，數字就是數量。表格顯示前 1000 列；Dataflow 和 Inspector 顯示前 1000 行，如果這些行加起來超過 100,000 個字元，就會更少，最後一行會再寫一次數量：`… 1 more not shown`。Permissions 的路徑最多顯示 100,000 個字元 |
+| `· long text cut` | 每一項都有顯示，但有太長的值被截短，截斷的地方會有 `…` |
+
+一個值最多顯示 2,000 個字元。如果太長會把其他行擠出畫面，或會在很多行重複出現，上限就更短：Dataflow 的箭頭、Inspector 的第一行，以及 Permissions 的 `auth_mode` 是 80 個字元，Health 是 32 個。Health 的 run 數量，以及使用中 tool 的標示，仍然以整份清單計算。
+
+要讀很長的清單，請先按 `p`：每次刷新都會重建清單，畫面可能會跳回最上面。
 
 ## 三種認證模式
 
