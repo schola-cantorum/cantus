@@ -1,0 +1,92 @@
+# T-0053 test plan
+
+Ticket: `.proj.tickets/0005-tui-availability/T-0053-answer-size-limit.md`. Branch: on top of T-0052's (`e4ed572`, pull request 100).
+
+**Adopted on 2026-12-23 by the session under the user's delegation** (「授權一路做到 v0.7.1 結束 中間所有都可以自己做」) after the
+`harness-challenger` gate (`claude-opus-5-6`, conditional; its objections are answered at the end). The user started the ticket (「開始 T-0053」) and has not read
+this plan.
+
+Seams, all confirmed at `/to-spec`: `IntrospectionClient` against a loopback server that controls timing and bytes (S4,
+`tests/tui/loopback.py`); `CantusTUI` through Textual's pilot with an injected client; the TUI page; the installed command in a
+terminal (stage 8). Tests of the client are in the new `tests/tui/test_client_answers.py`. T is 2 s, and 4 s where a row says T/2, as the spec has it.
+
+| # | Kind | Seam | Test intent | Acceptance criterion | Boundary conditions |
+|---|---|---|---|---|---|
+| 1 | R | client | A body of 1,048,576 bytes is the normal result, one of 1,048,577 is `TOO_LARGE` with the answer's status | AC-03; TR-09, TR-10 | snapshot, health, workflow; with `Content-Length` and chunked |
+| 2 | R | client | Reading stops at the limit, and nothing of the request is left | AC-03; TR-11, TR-12 | the server goes silent after 1,048,577 bytes: less than T/2; it offers 100 MB: its writes fail before 20 MB. With garbage collection off the connection closes within 1 s and no task is left |
+| 3 | G | client | What the server declares is not used | AC-03; TR-13 | `Content-Length` of 10 MB and a slow body: `TIMED_OUT`. Mutation: refuse on `Content-Length` |
+| 4 | R | client | An error answer over the limit is `TOO_LARGE` with its status | AC-03; TR-14 | 401, 404 (trace), 500 |
+| 5 | R | client | Every request asks for `Accept-Encoding: identity`, once and nothing else | AC-04; TR-15 | the three requests |
+| 6 | G | client | An answer that is not encoded is a normal one | AC-04; TR-16 | header absent, empty, `identity`, `Identity`, `identity, identity`, twice. Mutation: any `Content-Encoding` is refused |
+| 7 | R | client | An encoded answer is `COMPRESSED` with its status, before its body is read | AC-04; TR-17, TR-18 | `gzip`, `br`, `deflate`, `zstd`, an unknown word, `identity, gzip`; 200, 401, 404 (trace), 500; with a slow body in less than T/2 |
+| 8 | R | client | A redirect is a failed answer `HTTP 302`, whatever its `Location` is | R2-1 | the three requests. Red today: `about:blank`, `mailto:x`, `http://xn--a/`, `//xn--a/`, a relative path of 65,531 characters, a port that is no number. Green today: empty, not ASCII, `/login`, another host; the target is never asked. Mutation for these: follow redirects |
+| 9 | R | client | A TLS error after the handshake is a failed connection: `ok` False, no status, not `TIMED_OUT` | the deliverable; verification of T-0052 | a damaged record before the headers and in mid-body |
+| 10 | G | client | An answer that breaks the protocol is unreachable; `100 Continue` without end is `TIMED_OUT` | C2-7 | no HTTP at all; headers over the library's limit; closed before the headers; a proxy's 407 and 502 to `CONNECT`. Mutations: catch only `httpx.ConnectError`; no deadline |
+| 11 | R | client | `Set-Cookie2` is not parsed | R2-5 | 80 kB of `a,` beside one `Set-Cookie`, without which the standard library parses nothing: the best of three calls takes less than 20 ms more than with a header of the same size and another name; 0.36 s today |
+| 12 | G | client | No request carries a `Cookie` | AC-03; TR-71, V2-15 | 12 normal answers with 3000 new `Set-Cookie` each; the control, one `httpx.AsyncClient`, does send one. Mutation: one HTTP client for all requests with a default jar |
+| 13 | R | client | What is done after the last byte stays short | the note on parsing in the ticket | a server that compresses when it is asked to: 175 kB of gzip at 0.9 T, 120 MB when unpacked, holds the loop for over a second today; and 1 MiB of the slowest plain JSON known (`[[],[]],…`) at the same time is a normal result, with the loop held less than 0.5 s |
+| 14 | R | pane | Health's texts for all 49 pairs, `— down` only for unreachable × unreachable | AC-05; TR-19 | the 7 results on each side |
+| 15 | R | pane | The same text for every status | AC-05, AC-06; TR-72 | too large and compressed with 200, 401, 404, 500; Health and Inspector |
+| 16 | G | pane | The other panes keep the last good data | AC-05; TR-20 without the notices | timed out, too large, compressed after a good refresh. Mutation: draw an empty snapshot |
+| 17 | R | pane | The Inspector says `response too large`, `compressed response` below the run's header | AC-06; TR-21 | - |
+| 18 | R | exports | `TOO_LARGE` and `COMPRESSED` are in `__all__` | C2-13 | - |
+| 19 | R | pages | Both pages quote the two Health texts and the two Inspector texts exactly as drawn, and state 1 MiB for each answer | AC-15; TR-57, TR-58, TR-60 | extends `tests/docs/test_tui_page.py` |
+| 20 | P | pages, docstrings | What to do. Too large: a server that holds more than 1 MiB cannot be shown; fewer Tools or shorter descriptions, or its own answer. Compressed: something in between compresses; connect without it. `HTTP 302`: check whether the address needs `https`. The client's docstring no longer names answers that raise | TR-57, TR-58 | both languages |
+
+Existing tests have to pass unchanged. By hand, once: the client's tests on httpx 0.27.0 with Python 3.10.
+
+## Design
+
+- **The body is read as it comes** (`stream` and `aiter_raw`), counted, and given up one byte over the limit. Nothing is ever decompressed: an
+  answer with a `Content-Encoding` is refused on its headers.
+- **A response hook of httpx takes `Location` off the answer** before httpx looks at it. httpx builds the next request of a redirect even when it does
+  not follow it, and that raises `InvalidURL`, `idna.IDNAError` and more. Taking the header away leaves nothing to raise, instead of a list of
+  exceptions that would have to be complete. The client never used it.
+- **A cookie jar that refuses everything,** with both protocols switched off, so that the standard library returns before it parses.
+- **`ssl.SSLError` is caught** beside `httpx.HTTPError`, because the library does not turn it into its own error after the handshake. Any other
+  exception still ends the app (AC-14); its output is T-0054's. **This departs from the spec's** "errors are not caught more widely than in 0.7.1" (contract surface); the ticket's deliverable,
+  that no answer ends the app, needs it.
+- Not taken: a list of exceptions to catch, which cannot be shown to be complete; httpx's transport without its client, which would mean to do
+  the proxy settings of the environment ourselves.
+- `FetchResult.error` gets two constants. They come before the status in `app.py`, so that a status of 200 does not read as an invalid response.
+
+## Measured before the plan
+
+On httpx 0.29.0 with Python 3.13 and httpx 0.27.0 with 3.10, with a prototype (Apple M1):
+
+- Ten odd `Location` values give `HTTP 302` through the hook. Without it `//xn--a/` ends the TUI, and with `api-key` shows the key (T-0054).
+- 100 MB offered: the server got rid of 3.4 MB. Endless `100 Continue`: `TIMED_OUT` at 2.04 s. Endless chunks of one byte: 1 MiB in 4.7 to 6.4 s.
+- A damaged TLS record raises `ssl.SSLError`, no `httpx.HTTPError`, before the headers and in mid-body.
+- `Set-Cookie2` of 80 kB: 0.36 s with the default jar, 0.0001 s with the refusing one.
+- `json.loads` of the slowest 1 MiB found: 0.06 s, 0.09 s on 3.10. So parsing after the deadline, 1.2 s with gzip today, is bounded by the size.
+
+## Stage 8
+
+On the ticket build, with the harness of T-0051: `control`, `gzip`, `toolarge`, `chunks`, `informational`, `real-server`, `poll-slow`, and a new one, `redirect`: `/introspection` answers
+302 to `//xn--a/`, with `api-key`; the TUI stays, Health says `/introspection answered HTTP 302`, the key is 0 times in the output. The control is the same on the baseline, where
+the key has to appear.
+
+## Not covered
+
+**A SOCKS proxy that closes early or answers with something else** ends the TUI: `socksio.ProtocolError`, which neither httpx nor httpcore turns into its
+own error (run with a fake proxy; the same before this ticket). It needs the package `socksio`, which no extra of cantus installs. Left to T-0054, which has to cover
+any exception. A proxy or a tunnel that is a real product; Windows. That Linux, too, lets a server get rid of less than 20 MB is shown by CI only. The size of the headers is the library's limit, not ours. A crash through anything else than an answer is
+T-0054's.
+- 19,000 answers with random status lines, headers and bodies, on both versions: nothing but `httpx.HTTPError`.
+
+## The challenger's objections
+
+| Id | Objection | Answer |
+|---|---|---|
+| CH-1 | row 13 was no G row, and `TIMED_OUT` would have passed it | taken: R, with the gzip case, and the plain case has to be a normal result |
+| CH-2 | 65,000 characters do not reach the limit; some cases are green today | taken: each case was run on the code of today and marked |
+| CH-3 | T/2 needs T = 4 s | taken |
+| CH-4 | 3000 cookies in each answer, not in all | taken |
+| CH-5 | row 11 needs a `Set-Cookie` too, and a control | taken |
+| CH-6 | the mutation cannot break the `100 Continue` half | taken: a second one |
+| CH-7 | a reading of the spec and two contract items are missing | taken: above, and in the ticket |
+| CH-8 | a generator left behind by stopping early | taken: row 2 looks at the tasks |
+| CH-9 | SOCKS | confirmed by running; not covered, to T-0054 |
+| CH-10 | the harness has no auth for a scenario, and "0 times" needs a control | taken |
+| CH-11 | the page names a cause and no way out | taken: row 20 |
+| CH-12 | rows 1 and 14 mix cases that pass today | 1,048,576 bytes and 25 of the 49 pairs are green today; the others red |

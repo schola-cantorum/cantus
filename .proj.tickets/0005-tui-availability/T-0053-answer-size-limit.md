@@ -2,7 +2,7 @@
 id: T-0053
 title: Answers have a size limit, and oversized or compressed ones say so
 epic: 0005-tui-availability
-status: todo
+status: processing
 blocked_by: [T-0052]
 ---
 
