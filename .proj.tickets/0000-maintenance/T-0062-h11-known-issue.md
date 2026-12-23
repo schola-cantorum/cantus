@@ -32,24 +32,41 @@ Not here: any change of dependency or parser, a limit in `cantus serve`, and the
 
 ## 給使用者（zh-TW）
 
-`cantus serve` 靠 uvicorn 收 HTTP 請求，uvicorn 用的解析器 `h11` 有個弱點：有人送一個畸形的請求，不需要 token，就能讓整個 server 停住幾秒到十幾秒，重複送就一直停著。
+`cantus serve` 靠 uvicorn 收 HTTP 請求，uvicorn 用的解析器 `h11` 有個弱點：有人送一個格式不正確的請求，不需要 token，就能讓整個 server 停住幾秒到十幾秒，重複送就會停得更久。
 0.7.0 也有。修正要等上游合入並發行，所以 0.7.1 先寫進已知問題。
 
-讀者能做的是只綁 `127.0.0.1`，不要把 port 開放給不信任的網路。我在 Chromium 裡試過，沒找到讓網頁觸發它的方法。經過 Cloudflare Tunnel 時會不會發生沒有測，所以條目也這樣寫。
+讀者能做的是只綁 `127.0.0.1`、前面不放 tunnel 或 proxy，也不要把 port 開放給不信任的網路；同一台電腦上的其他使用者仍然送得到。在 Chromium 裡沒找到讓網頁觸發它的方法，但試的寫法
+不多。經過 Cloudflare Tunnel 時會不會發生沒有測，條目請讀者當作可能發生。`serve.md` 沒有寫這件事，這張票也沒有改它。
 
 ## Comments
 
-- Stage 1 (2026-12-23): the user's decision above. Stage 4: the challenger run for T-0059 (`claude-opus-5-6`, `xhigh`, 2.1.354) covered this entry and
-  asked for a ticket of its own; this is it. Accepted from it: say that requests can be repeated, which readers are affected, and that a web page and
-  a tunnel were or were not tried. Not accepted: a sentence on the chunk header, which is upstream's claim and not measured here; it is in `research.md`.
-- Stage 5: no test code changes, so there is no table to approve (`workflow.md`, lightweight path).
+- Stage 1 (2026-12-23): the user's decision above. Stage 4: the challenger run on the draft of T-0059, the ticket that records the close-out decisions of epic 0002
+  (on its own branch), covered this entry (`claude-opus-5-6`, `xhigh`, 2.1.354) and asked for a ticket of its own. The report and a table of dispositions were
+  shown to the user on 2026-12-23; the coordinating session agreed to the separate ticket and gave the id. Accepted: say that requests can be repeated, which
+  readers are affected, and what was tried with a web page and a tunnel. Not accepted: a sentence on the chunk header, which is upstream's claim and not
+  measured here; it is in `research.md`.
+- Stage 5: no test code changes, so there is no table to approve (`workflow.md`, lightweight path). The entry went through `/tw-emoji-release-note` and its
+  sanitizer. "check" is an existing or one-off check outside R, G and P. AC 4 is stage 8.
 
-  | Kind | Seam | Test intent | Acceptance criterion |
-  |---|---|---|---|
-  | check (existing) | `tests/docs` | release records, links and page parity | AC 3 |
-  | check (existing) | `npm run docs:build` | the site builds | AC 3 |
-  | check (one-off) | the entry read against `research.md`, sentence by sentence | AC 1, AC 2 | judged at stage 6 |
+  | Kind | Seam | Test intent | Scope | Acceptance criterion | Boundary conditions |
+  |---|---|---|---|---|---|
+  | check (existing) | `tests/docs` | release records, links and page parity | all pages | AC 3 | says nothing about whether prose is true |
+  | check (existing) | `npm run docs:build` | the site builds | site | AC 3 | – |
+  | check (one-off) | `git diff --name-only` against `main` | only the listed paths | branch | AC 3 | – |
+  | P | the h11 entry of `CHANGELOG.md` | each sentence against `research.md` | the entry | AC 1, AC 2 | judged at stage 6 |
 
-- **Revisit when h11 releases a version above 0.16.0.** Nothing signals that: there is no advisory, and the audit pins nothing. The session that prepares a release
-  looks at PyPI by hand, repeats the measurement of `research.md`, and then removes or corrects the entry. A lower bound on h11 or uvicorn in the
-  `serve` extra would be a dependency change and the user's decision.
+- Coverage report (2026-12-23).
+
+  | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
+  |---|---|---|---|---|
+  | `tests/docs` | 538 | all pass | AC 3 | – |
+  | site build | `npm run docs:build` | completes | AC 3 | – |
+  | paths | `git diff --name-only` | only the listed paths | AC 3 | – |
+  | wording | two stage-6 axes and one delta review | `reports/T-0062/stage6.md` | AC 1, AC 2 | what `research.md` lists as not measured |
+
+- **Revisit when h11 releases a version above 0.16.0.** Nothing signals that: there is no advisory, and the audit pins nothing. ADR-0013 and the sign-off list do
+  not mention it. The coordinating session was asked to put it on its checklist for the 0.7.1 release; for later releases the session that prepares one looks at
+  PyPI by hand, repeats the measurement of `research.md`, and then removes or corrects the entry. A lower bound on h11 or uvicorn in the `serve` extra would
+  be a dependency change and the user's decision.
+- Not changed, and reported to the coordinating session: `docs/site/protocols/serve.md` advises auth for relays and shared machines and does not say that auth does not stop
+  this; a reader of the English pages alone does not learn of it.
