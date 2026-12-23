@@ -2,14 +2,13 @@
 id: T-0060
 title: The /channels/ exemption covers only routes declared under /channels/
 epic: 0002-serve-hardening
-status: review
+status: done
 blocked_by: []
 ---
 
 ## Context
 
-The epic's close-out found K1 (P1, new; `review/chain-analysis.md` and `reports/close-out/`, which land
-with the close-out's own PR). The request guard exempts every path that starts with
+The epic's close-out found K1 (P1, new; `review/chain-analysis.md` and `reports/close-out/`). The request guard exempts every path that starts with
 `/channels/` (`cantus/serve/_guard.py`, `is_guarded`), without asking which route answers it. A route
 whose first segment is a parameter (`/{agent}/run`, `/{room}/ws`), a catch-all or an application
 mounted at the root also answers under `/channels/`, and is reached there with no remote gate, no
@@ -92,3 +91,15 @@ Baselines: the released 0.7.0 and `main`. A real browser: a page on another port
   note in `serve.md`.
 - 2026-12-23: the user approved the test plan (draft 3) with D51 A', D52 checked and D54 keep, and that
   stage 3 does not run again.
+- 2026-12-23: the user gave the same answer (「核准」) in the coordinating session, after seeing D51's table of
+  custom channels that become checked.
+- Done: `cantus/serve/_guard.py` looks up the route that serves a `/channels/` path and exempts the
+  request only when that route is declared there. Stage 5: `coverage-report.md`, `mutations.txt` and the red
+  outputs. Stage 6: `stage6.md`. Stage 7: `review/security-T-0060.md`, no finding above the threshold. Stage 8:
+  `stage8/README.md`. All but the security review are in `reports/T-0060/`.
+- CHANGELOG: the reworded `[Unreleased]` lines went through the release-note skill's sanitizer, which changed
+  nothing.
+- Left open, by decision: a student's middleware that rewrites a request after the checks, and a route or
+  router class with its own matcher, can still lead an exempt request to another route.
+- For the coordinating session: two cases of `tests/providers/test_nvidia_adapter.py` fail when the top-level
+  tests run before them in the same process, on `main` too. Not touched here.
