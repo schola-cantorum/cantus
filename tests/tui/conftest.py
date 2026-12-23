@@ -1,4 +1,4 @@
-"""Fixtures of the tests that talk to a server on this machine."""
+"""Fixtures for the tests of this folder; none of them uses the proxy settings of the machine."""
 
 from __future__ import annotations
 
@@ -8,8 +8,6 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-
-from tests.tui import loopback
 
 
 @pytest.fixture(autouse=True)
@@ -22,6 +20,8 @@ def no_proxy_of_the_machine(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.fixture
 def tls(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> ssl.SSLContext:
     """A server context whose certificate the client trusts."""
+    from tests.tui import loopback  # needs the package cryptography
+
     public, context = loopback.certificate(tmp_path)
     monkeypatch.setenv("SSL_CERT_FILE", str(public))
     return context

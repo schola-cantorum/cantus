@@ -1,0 +1,102 @@
+"""cantus.tui._framing — look at an HTTP/1.1 answer before h11 reads it.
+
+h11 matches a header line, and the line in front of a chunk, with patterns that take time by the
+square of the spaces in a row: one line of 90 kB can hold the event loop for up to a minute, with
+every key and the deadline of the request. Nobody writes such a line except to do that.
+
+Only the framing is looked at: the head, the lines in front of chunks, and what follows the last
+chunk. A body may hold anything. Where the framing ends is found the way h11 finds it.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+import httpcore
+
+# With fewer in a row the patterns stay fast, however many such runs there are.
+_TOO_MANY = 1000
+_SPACES = re.compile(rb"\s{%d}" % _TOO_MANY)
+
+_BLANK_LINE = re.compile(rb"\n\r?\n")
+_NO_LINES = re.compile(rb"\r?\n")
+_INTERIM = re.compile(rb"HTTP/\d\.\d 1(?!01)\d\d")  # a 101 is the last answer of a connection
+_CHUNKED = re.compile(rb"^transfer-encoding", re.IGNORECASE | re.MULTILINE)
+_CHUNK_SIZE = re.compile(rb"[0-9A-Fa-f]{1,20}")
+
+
+class _Framing:
+    """Follows the answer on one connection."""
+
+    def __init__(self) -> None:
+        self._part = "head"  # then "chunk line" and "trailer", or "rest": nothing more to look at
+        self._data = bytearray()  # of the part so far
+        self._looked = 0  # how much of it was looked at before
+        self._chunk = 0  # what is still to come of a chunk
+
+    def look_at(self, data: bytes) -> None:
+        """Take the next bytes; raises when the framing in them has too many spaces."""
+        self._data += data
+        while self._part != "rest" and self._data:
+            if self._chunk:
+                passed = min(self._chunk, len(self._data))
+                self._chunk -= passed
+                del self._data[:passed]
+                continue
+            end = self._end()
+            framing = bytes(self._data if end is None else self._data[:end])
+            if _SPACES.search(framing, max(0, self._looked - _TOO_MANY)):
+                raise httpcore.RemoteProtocolError("too many spaces around the answer")
+            if end is None:
+                self._looked = len(self._data)
+                return
+            del self._data[:end]
+            self._looked = 0
+            self._next(framing)
+        if self._part == "rest":
+            self._data.clear()
+
+    def _end(self) -> int | None:
+        """Where this part ends, or None when that has not come yet."""
+        if self._part == "chunk line":
+            at = self._data.find(b"\r\n", max(0, self._looked - 1))
+            return None if at < 0 else at + 2
+        none = _NO_LINES.match(self._data)
+        found = none or _BLANK_LINE.search(self._data, max(0, self._looked - 2))
+        return found.end() if found else None
+
+    def _next(self, framing: bytes) -> None:
+        if self._part == "chunk line":
+            size = _CHUNK_SIZE.match(framing)
+            length = int(size.group(), 16) if size else None
+            if length:
+                self._chunk = length + len(b"\r\n")
+            else:  # the last chunk, or a line that h11 refuses
+                self._part = "rest" if length is None else "trailer"
+        elif self._part == "head" and _INTERIM.match(framing):
+            pass  # another head follows
+        elif self._part == "head" and _CHUNKED.search(framing):
+            self._part = "chunk line"
+        else:
+            self._part = "rest"
+
+
+def look_at_what_it_reads(stream: Any) -> None:
+    """Have ``stream``, a new connection of httpcore, refuse such an answer when it reads one."""
+    read, framing = stream.read, _Framing()
+
+    async def checked(max_bytes: int, timeout: float | None = None) -> bytes:
+        data: bytes = await read(max_bytes, timeout)
+        framing.look_at(data)
+        return data
+
+    stream.read = checked
+
+
+def refuse_http_2(stream: Any) -> None:
+    """Refuse a TLS connection on which the server picked what this client did not offer."""
+    tls = stream.get_extra_info("ssl_object")
+    picked = tls.selected_alpn_protocol() if tls is not None else None
+    if picked not in (None, "http/1.1"):
+        raise httpcore.RemoteProtocolError(f"the server picked {picked}")

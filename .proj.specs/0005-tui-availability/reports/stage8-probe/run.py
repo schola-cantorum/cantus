@@ -110,6 +110,7 @@ ALONE = {
     "chunks": Scenario("chunks", ROLL_UP, (*UP, ("1", "runs 4 ·"))),
     "informational": Scenario("informational", ROLL_UP, TIMED_OUT, read_by=READ_BY),
     "spaces": Scenario("spaces", ROLL_UP, (("1", "/introspection unreachable"),)),
+    "chunk-spaces": Scenario("chunk-spaces", ROLL_UP, (("1", "/introspection unreachable"),)),
     "tiny": Scenario("tiny", ROLL_UP, (("1", "· 499000 hidden"),)),
     "product": Scenario("product", ROLL_UP, (("4", "· 1000000 hidden"),), tab="4"),
     "collide": Scenario("collide", ROLL_UP, (("4", "· 31000 hidden"),), tab="4"),
@@ -323,7 +324,11 @@ class Bench:
     def scenario(self, name: str, s: Scenario) -> Measured:
         with Run(self, name, s.mode if s.before is None else "fast") as run:
             run.start()
+            unmet = []
             if s.before is not None:
+                # On a busy machine the first request can come late; it must not meet the new mode.
+                if not wait(lambda: "up · cantus" in run.screen(), 8):
+                    unmet.append("the fast answers never came to the screen")
                 run.press(*s.before)
                 run.set_mode(s.mode)
                 if s.key:
@@ -367,7 +372,7 @@ class Bench:
                 name,
                 texts=s.texts,
                 screens=screens,
-                unmet=[] if landed else [f"the server never got GET {s.about}"],
+                unmet=unmet if landed else [*unmet, f"the server never got GET {s.about}"],
                 presses=presses if s.digits else None,
                 quit=end,
                 read_by=None if read_at is None else s.read_by,

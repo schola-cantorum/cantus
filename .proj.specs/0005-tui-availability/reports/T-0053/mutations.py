@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 WORK, ROOT = pathlib.Path(sys.argv[1]), pathlib.Path.cwd()
-C, A = "cantus/tui/client.py", "cantus/tui/app.py"
+C, A, F = "cantus/tui/client.py", "cantus/tui/app.py", "cantus/tui/_framing.py"
 CLIENT, PANES = "tests/tui/test_client_answers.py", "tests/tui/test_failed_answers.py"
 JAR = "            cookies=CookieJar(DefaultCookiePolicy(netscape=False, rfc2965=False)),\n"
 HOOK = '            event_hooks={"response": [_drop_location]},\n'
@@ -34,8 +34,8 @@ MUTATIONS = [
     ("Location stays", "8", [(C, HOOK, "")], [CLIENT]),
     ("redirects are followed", "8", [(C, HOOK, "            follow_redirects=True,\n")], [CLIENT]),
     ("only a 302 loses its Location", "8", [(C, '    resp.headers.pop("Location", None)', '    if resp.status_code == 302:\n        resp.headers.pop("Location", None)')], [CLIENT]),
-    ("a TLS error is not caught", "9", [(C, "except (httpx.HTTPError, ssl.SSLError, ImportError) as exc:", "except (httpx.HTTPError, ImportError) as exc:")], [CLIENT]),
-    ("only failed connections are caught", "10", [(C, "except (httpx.HTTPError, ssl.SSLError, ImportError) as exc:", "except (httpx.ConnectError, ssl.SSLError, ImportError) as exc:")], [CLIENT]),
+    ("a TLS error is not caught", "9", [(C, "except (httpx.HTTPError, ssl.SSLError) as exc:", "except httpx.HTTPError as exc:")], [CLIENT]),
+    ("only failed connections are caught", "10", [(C, "except (httpx.HTTPError, ssl.SSLError) as exc:", "except (httpx.ConnectError, ssl.SSLError) as exc:")], [CLIENT]),
     ("no deadline", "10", [(C, "anyio.CancelScope(deadline=anyio.current_time() + self._timeout)", "anyio.CancelScope()")], [CLIENT]),
     ("the default cookie jar", "11", [(C, JAR, "")], [CLIENT]),
     ("one HTTP client for all, default jar", "12", [
@@ -50,14 +50,18 @@ MUTATIONS = [
     ("compressed reads as a status", "14, 15", [(A, "    if result.error == COMPRESSED:\n", "    if False:\n")], [PANES]),
     ("a failed refresh empties the panes", "16", [(A, "        if snapshot is not None:\n", "        snapshot = snapshot or {}\n        if True:\n")], [PANES]),
     ("the Inspector hides the reason", "17", [(A, "in (TIMED_OUT, TOO_LARGE, COMPRESSED):", "== TIMED_OUT:")], [PANES]),
-    ("no look at spaces", "21", [(C, "        if _ENDLESS_SPACES.search(tail + data):", "        if False:")], [CLIENT]),
-    ("each piece is looked at alone", "21", [(C, "        tail = (tail + data)[-_SPACES:]\n", "")], [CLIENT]),
-    ("line ends are no spaces", "21", [(C, 'rb":\\s{%d}"', 'rb":[ \\t]{%d}"')], [CLIENT]),
-    ("spaces anywhere are refused", "21", [(C, 'rb":\\s{%d}"', 'rb"\\s{%d}"')], [CLIENT]),
-    ("800 spaces are too many", "21", [(C, "_SPACES = 1000", "_SPACES = 800")], [CLIENT]),
-    ("not over TLS", "21", [(C, '                _refuse_endless_spaces(info["return_value"])', "                pass")], [CLIENT]),
-    ("not before TLS", "21", [(C, "                _refuse_endless_spaces(stream)", "                pass")], [CLIENT]),
-    ("HTTP/2 is not caught", "22", [(C, "ssl.SSLError, ImportError)", "ssl.SSLError)")], [CLIENT]),
+    ("no look at spaces", "21", [(F, "            if _SPACES.search(framing, max(0, self._looked - _TOO_MANY)):", "            if False:")], [CLIENT]),
+    ("each piece is looked at alone", "21", [(F, "max(0, self._looked - _TOO_MANY)", "self._looked")], [CLIENT]),
+    ("line ends are no spaces", "21", [(F, 'rb"\\s{%d}"', 'rb"[ \\t]{%d}"')], [CLIENT]),
+    ("800 spaces are too many", "21", [(F, "_TOO_MANY = 1000", "_TOO_MANY = 800")], [CLIENT]),
+    ("lines of chunks are not looked at", "21", [(F, "elif self._part == \"head\" and _CHUNKED.search(framing):", "elif False:")], [CLIENT]),
+    ("only the first chunk is", "21", [(F, '                self._chunk = length + len(b"\\r\\n")\n', '                self._part = "rest"\n')], [CLIENT]),
+    ("what follows the last chunk is not", "21", [(F, '"rest" if length is None else "trailer"', '"rest"')], [CLIENT]),
+    ("a 100 is the last answer", "21", [(F, "elif self._part == \"head\" and _INTERIM.match(framing):", "elif False:")], [CLIENT]),
+    ("bodies are looked at as well", "21", [(F, "        while self._part != \"rest\" and self._data:", "        if _SPACES.search(data):\n            raise httpcore.RemoteProtocolError(\"x\")\n        while self._part != \"rest\" and self._data:")], [CLIENT]),
+    ("not over TLS", "21", [(C, '                look_at_what_it_reads(info["return_value"])', "                pass")], [CLIENT]),
+    ("not before TLS", "21", [(C, "                look_at_what_it_reads(stream)", "                pass")], [CLIENT]),
+    ("HTTP/2 is taken", "22", [(C, '                refuse_http_2(info["return_value"])\n', "")], [CLIENT]),
     ("a reason of any length", "23", [(C, '{exc}", _MESSAGE_LIMIT))', '{exc}"))')], [CLIENT]),
     ("a status changes the text of /introspection", "15", [(A, "    if result.error == TOO_LARGE:\n", '    if result.error == TOO_LARGE and (path == "/health" or result.status == 200):\n')], [PANES]),
     ("the reasons are not exported", "18", [(C, '    "TOO_LARGE",\n    "COMPRESSED",\n]', "]")], [CLIENT]),

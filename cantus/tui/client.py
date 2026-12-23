@@ -25,7 +25,6 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-import re
 import ssl
 import sys
 from contextlib import suppress
@@ -35,9 +34,9 @@ from typing import Any
 from urllib.parse import quote
 
 import anyio
-import httpcore
 import httpx
 
+from cantus.tui._framing import look_at_what_it_reads, refuse_http_2
 from cantus.tui._text import escape
 
 BEARER_TOKEN_ENV = "CANTUS_SERVE_BEARER_TOKEN"
@@ -57,12 +56,6 @@ COMPRESSED = "compressed response"
 
 # The most bytes of a body that are taken.
 _BODY_LIMIT = 1024 * 1024
-
-# h11 reads a header that is a colon, spaces and a character it refuses with a pattern that takes
-# time by the square of the spaces: 90 kB hold the event loop for about half a minute. No honest
-# header has a run of spaces like this one after its colon, and no JSON that a server would send.
-_SPACES = 1000
-_ENDLESS_SPACES = re.compile(rb":\s{%d}" % _SPACES)
 
 # The ``error`` of a request that was under way, or asked for, when the client was closed.
 _CLOSED = "client closed"
@@ -155,21 +148,6 @@ async def _body(resp: httpx.Response) -> bytes | str:
     return bytes(body)
 
 
-def _refuse_endless_spaces(stream: Any) -> None:
-    """Look at what ``stream``, a connection of httpcore, reads before h11 does."""
-    read, tail = stream.read, b""
-
-    async def checked(max_bytes: int, timeout: float | None = None) -> bytes:
-        nonlocal tail
-        data: bytes = await read(max_bytes, timeout)
-        if _ENDLESS_SPACES.search(tail + data):
-            raise httpcore.RemoteProtocolError("a header of spaces only")
-        tail = (tail + data)[-_SPACES:]
-        return data
-
-    stream.read = checked
-
-
 class IntrospectionClient:
     """Async HTTP client for the cantus serve read-only introspection layer.
 
@@ -258,9 +236,10 @@ class IntrospectionClient:
             nonlocal connected, stream
             if name.endswith("connect_tcp.complete"):
                 stream = info["return_value"]
-                _refuse_endless_spaces(stream)
+                look_at_what_it_reads(stream)
             elif name.endswith("start_tls.complete"):
-                _refuse_endless_spaces(info["return_value"])
+                refuse_http_2(info["return_value"])
+                look_at_what_it_reads(info["return_value"])
             elif name.endswith("send_request_headers.started"):
                 connected = info["request"].method != b"CONNECT"  # that one is the proxy's
 
@@ -280,9 +259,8 @@ class IntrospectionClient:
             with scope:
                 async with http, http.stream("GET", path, extensions={"trace": trace}) as resp:
                     status, body = resp.status_code, await _body(resp)
-        except (httpx.HTTPError, ssl.SSLError, ImportError) as exc:
-            # httpx has an error of its own for TLS that fails in the handshake, but not later. An
-            # ImportError: the server picked HTTP/2, which nobody offered and no package here reads.
+        except (httpx.HTTPError, ssl.SSLError) as exc:
+            # httpx has an error of its own for TLS that fails in the handshake, but not later.
             return FetchResult(ok=False, error=escape(f"{type(exc).__name__}: {exc}", _MESSAGE_LIMIT))
         finally:
             if stream is not None:  # httpcore forgets the one of a cancelled TLS handshake

@@ -45,6 +45,6 @@ def test_every_third_party_import_of_the_tui_is_declared_by_its_extra() -> None:
 def test_the_extra_asks_for_the_versions_the_client_was_measured_with() -> None:
     """Older ones answer nothing behind a SOCKS proxy, raise a bare SSLError or leave sockets open.
 
-    ``cantus/tui/`` does not import httpcore, so the test above does not see it.
+    The test above looks at the names only.
     """
     assert {"anyio>=4.16,<5", "httpcore>=1.0.9,<2"} <= set(_extra())

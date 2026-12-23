@@ -57,3 +57,25 @@ server 也無法顯示，頁面會寫清楚。
   - A damaged TLS record after the handshake raises a bare `ssl.SSLError`, which is no `httpx.HTTPError`, and ends the TUI.
   - Decompressing and parsing run after the last byte, outside the deadline: 175 kB of gzip sent at 4.8 s gave a call of 6 s and a loop that
     stood still for 1.2 s, during which a cancellation was lost. The tests need a row for the time that parsing takes.
+- 2026-12-23, from T-0042's runs in a pty (`b95ddbb` and 0.7.0): these redirects end the TUI: `about:blank`, `mailto:x`, a relative path of 65,531 characters, `http://xn--a/`,
+  and `//xn--a/`, which with `api-key` shows the key as well. All are rows of the test plan now.
+- 2026-12-23: test plan with the challenger's objections and the measurements behind the design: `.proj.specs/0005-tui-availability/reports/T-0053/test-plan.md`. The
+  session adopted it under the user's delegation; the user has not read it.
+- **Readings.** The spec says that errors are "not caught more widely than in 0.7.1". This ticket catches `ssl.SSLError` too, because its deliverable is that no answer ends
+  the app. (A server that picks HTTP/2 is refused by this client itself.) TR-20 is done here without its notices, which are T-0056's.
+- Contract items for T-0057 (ticket-rules, section 2):
+  - `TOO_LARGE` (`"response too large"`) and `COMPRESSED` (`"compressed response"`) are exported from `cantus.tui.client`: the `error` of an answer with more than
+    1,048,576 bytes of body, and of one with a `Content-Encoding` other than `identity`; `status` is the answer's. They come before the status: a 404 for a trace
+    is then an error, not "no trace", and **a 400, 401 or 403 no longer shows its status and `detail`** (narrows AC-10 of epic 0002).
+  - The limit counts bytes of the body. Chunk framing and `1xx` answers are bounded by the deadline only.
+  - A server whose roll-up has more than 1 MiB can no longer be shown.
+  - Every request asks for `Accept-Encoding: identity`. A server or tunnel that compresses all the same is refused, where 0.7.1 unpacked the answer.
+  - Every redirect gives `HTTP 3xx` with its status. Before, an odd `Location` raised `httpx.InvalidURL` or `idna.IDNAError` out of the client, gave
+    `invalid run id` for a trace, or `RemoteProtocolError: …` without a status.
+  - A TLS error after the handshake gives `SSLError: …` without a status, and Health says `unreachable`; before, it raised `ssl.SSLError`.
+  - An answer with 1000 or more whitespace characters in a row in its headers, in the line of a chunk or in a trailer gives `RemoteProtocolError: …` without a status. In a body they are normal.
+  - A TLS server that picks another protocol than HTTP/1.1 gives `RemoteProtocolError: …`; before, it raised `ModuleNotFoundError`, or spoke HTTP/2 when `h2` was installed.
+  - The message of a library in `error` has 500 characters at most.
+  - Health: `{path} sent a response that is too large`, `{path} sent a compressed response`; the Inspector: `response too large`, `compressed response`.
+- **For T-0054:** a SOCKS proxy that closes early, or answers with something else, still ends the TUI with `socksio.ProtocolError`. It needs the package `socksio`, which no extra of
+  cantus installs.

@@ -10,7 +10,6 @@ import gzip
 import http.cookiejar
 import os
 import ssl
-import sys
 import time
 from typing import Any
 
@@ -115,9 +114,12 @@ async def test_a_server_cannot_send_much_more_than_the_limit(no_garbage_collecti
         client = IntrospectionClient(f"http://127.0.0.1:{server.port}", timeout=4)
         before = asyncio.all_tasks()
         result, _ = await timed(client.snapshot())
-        for _ in range(3):  # Python closes a generator that was left early in a task of its own
-            await asyncio.sleep(0)
-        left = {t for t in asyncio.all_tasks() - before if "accept" not in repr(t.get_coro())}
+        # Python closes a generator that was left early in a task of its own, some turns later.
+        for _ in range(100):
+            left = {t for t in asyncio.all_tasks() - before if "accept" not in repr(t.get_coro())}
+            if not left:
+                break
+            await asyncio.sleep(0.01)
         closed = await server.all_closed()
 
     assert result == failed(TOO_LARGE, 200)
@@ -283,73 +285,98 @@ async def test_continue_without_end_is_timed_out() -> None:
 # Rows 21 to 23: found by the reviews.
 
 
+CHUNKED = b"HTTP/1.1 200 OK\r\ntransfer-encoding: chunked\r\n\r\n"
+RUN = 20_000
+
+
 def _spaces(where: str, number: int, end: bytes) -> bytes:
+    """An answer with a run of spaces in its framing; ``end`` comes right after it."""
     run = b"a:" + b" " * number + end + b"\r\n"
     if where == "folded":
         run = b"a:\n" + b" \n" * number + b" " + end + b"\r\n"
-    start = b"HTTP/1.1 200 OK\r\n"
     if where == "trailer":
-        return start + b"transfer-encoding: chunked\r\n\r\n2\r\n{}\r\n0\r\n" + run + b"\r\n"
-    return start + run + b"content-length: 2\r\n\r\n{}"
+        return CHUNKED + b"2\r\n{}\r\n0\r\n" + run + b"\r\n"
+    if where == "chunk":
+        return CHUNKED + b"2;x" + b" " * number + end + b"\r\n{}\r\n0\r\n\r\n"
+    if where == "second chunk":
+        return CHUNKED + b"1\r\n{\r\n1; x" + b"\t" * number + end + b"\r\n}\r\n0\r\n\r\n"
+    start = b"HTTP/1.1 100 Continue\r\n\r\n" if where == "after a 100" else b""
+    return start + b"HTTP/1.1 200 OK\r\n" + run + b"content-length: 2\r\n\r\n{}"
 
 
-@pytest.mark.parametrize("pieces", [1, 40], ids=["at once", "in pieces"])
-@pytest.mark.parametrize("where", ["header", "folded", "trailer"])
-async def test_a_header_of_spaces_does_not_hold_the_loop(where: str, pieces: int) -> None:
-    """h11 reads it with a pattern that takes time by the square of its length: 90,000 spaces, about half a minute."""
-    answer = _spaces(where, 20_000, b"\0")
-    size = len(answer) // pieces + 1
+FRAMING = ["header", "folded", "after a 100", "chunk", "second chunk", "trailer"]
+
+
+@pytest.mark.parametrize("piece", [0, 700, 7], ids=["at once", "in pieces", "in crumbs"])
+@pytest.mark.parametrize("where", FRAMING)
+async def test_spaces_in_the_framing_do_not_hold_the_loop(where: str, piece: int) -> None:
+    """h11 reads them with patterns that take time by the square of their number: 90,000 hold it for up to a minute."""
+    answer = _spaces(where, RUN if piece != 7 else 2000, b"\n" if "chunk" in where else b"\0")
+
+    async def slowly(peer: Peer) -> None:
+        await peer.request()
+        for start in range(0, len(answer), piece or len(answer)):
+            await peer.send(answer[start : start + (piece or len(answer))])
+            await asyncio.sleep(0)  # lets the client read, so that the pieces stay pieces
+            await asyncio.sleep(0)
+
     start = time.thread_time()
-    result, _ = await ask(sends(*(answer[i : i + size] for i in range(0, len(answer), size))))
+    result, _ = await ask(slowly)
 
-    assert isinstance(result, FetchResult)
-    assert (result.ok, result.status) == (False, None)
-    assert str(result.error).startswith("RemoteProtocolError: ")
-    assert time.thread_time() - start < 0.5
+    assert result == FetchResult(ok=False, error="RemoteProtocolError: too many spaces around the answer")
+    assert time.thread_time() - start < (0.5 if piece != 7 else 1)
 
 
-@pytest.mark.parametrize("where", ["header", "trailer"])
-async def test_a_header_with_some_spaces_is_a_normal_one(where: str) -> None:
+@pytest.mark.parametrize("where", [w for w in FRAMING if w != "folded"])
+async def test_some_spaces_in_the_framing_are_normal(where: str) -> None:
     result, _ = await ask(sends(_spaces(where, 900, b"x")))
 
     assert result == FetchResult(ok=True, data={}, status=200)
 
 
-async def test_a_long_run_of_spaces_in_the_body_is_a_normal_one() -> None:
-    body = b'{"a": "' + b" " * 50_000 + b'", "b":\n' + b" " * 900 + b"1}"
-    result, _ = await ask(sends(head(length=len(body)) + body))
+@pytest.mark.parametrize("framing", ["length", "chunks", "small chunks", "until closed"])
+async def test_no_number_of_spaces_in_a_body_matters(framing: str) -> None:
+    """Whoever calls a Tool chooses the names of its arguments, and so what a run's trace holds."""
+    body = b'{"a": "b:' + b" " * 50_000 + b'\\n;", "c":' + b"\n" * 5000 + b"1}"
+    if framing == "length":
+        answer = head(length=len(body)) + body
+    elif framing == "until closed":
+        answer = head(length=None) + body
+    else:
+        size = 50_000 if framing == "chunks" else 333
+        pieces = [body[i : i + size] for i in range(0, len(body), size)]
+        answer = CHUNKED + b"".join(b"%x;e=1\r\n%b\r\n" % (len(p), p) for p in pieces) + b"0\r\nt: 1\r\n\r\n"
+    result, _ = await ask(sends(answer, close=framing == "until closed"), "workflow")
 
-    assert result.ok
+    assert result.ok and result.data["c"] == 1 and len(result.data["a"]) == 50_004
 
 
 async def test_the_same_over_tls_and_behind_a_proxy(tls: ssl.SSLContext, monkeypatch: pytest.MonkeyPatch) -> None:
-    async with serve(sends(_spaces("header", 20_000, b"\0")), tls) as server:
-        async with serve(loopback.tunnel(server.port)) as proxy, serve(sends(_spaces("header", 20_000, b"\0"))) as bad:
-            for way, port in (("", 0), ("through", proxy.port), ("the proxy itself", bad.port)):
+    bad = sends(_spaces("chunk", RUN, b"\n"))
+    async with serve(bad, tls) as server, serve(sends(_spaces("header", RUN, b"\0"))) as answers_itself:
+        async with serve(loopback.tunnel(server.port)) as proxy:
+            for way, port in (("direct", 0), ("through", proxy.port), ("the proxy itself", answers_itself.port)):
                 if port:
                     monkeypatch.setenv("HTTPS_PROXY", f"http://127.0.0.1:{port}")
                 client = IntrospectionClient(f"https://localhost:{server.port}", timeout=T)
                 start = time.thread_time()
                 result, _ = await timed(client.snapshot())
                 await client.aclose()
-                assert str(result.error).startswith("RemoteProtocolError: "), way
+                assert result.error == "RemoteProtocolError: too many spaces around the answer", way
                 assert time.thread_time() - start < 0.5, way
 
 
 async def test_a_server_that_picks_http_2_is_a_failed_connection(
     tls: ssl.SSLContext, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Nobody offered it. httpcore then imports a package that the extra does not install."""
+    """Nobody offered it. httpcore would read it with the package ``h2``, which the extra does not install."""
     monkeypatch.setattr(ssl.SSLObject, "selected_alpn_protocol", lambda self: "h2")
-    monkeypatch.setitem(sys.modules, "h2", None)
-    monkeypatch.delitem(sys.modules, "httpcore._async.http2", raising=False)
     async with serve(loopback.answers, tls) as server:
         client = IntrospectionClient(f"https://localhost:{server.port}", timeout=T)
         result, _ = await timed(client.snapshot())
         await client.aclose()
 
-    assert isinstance(result, FetchResult)
-    assert (result.ok, result.status) == (False, None)
+    assert result == FetchResult(ok=False, error="RemoteProtocolError: the server picked h2")
 
 
 async def test_the_reason_of_a_failed_connection_is_not_long() -> None:
@@ -417,7 +444,7 @@ async def test_what_comes_after_the_last_byte_is_short(kind: str) -> None:
         body = gzip.compress(b"[" + b"[[],[]]," * 15_000_000 + b"0]", 6) if packs else plain
         extra = ["content-encoding: gzip"] if packs else []
         await peer.send(head("200 OK", *extra, length=len(body)) + body[:-1])
-        await asyncio.sleep(0.9 * T)
+        await asyncio.sleep(0.9 * 4)
         await peer.send(body[-1:])
 
     longest = 0.0
@@ -430,12 +457,12 @@ async def test_what_comes_after_the_last_byte_is_short(kind: str) -> None:
             longest = max(longest, time.thread_time() - start)
 
     beating = asyncio.ensure_future(beats())
-    result, took = await ask(late)
+    result, took = await ask(late, timeout=4)
     beating.cancel()
 
     assert result.ok, result
     assert 0 < longest < 0.5
-    assert took < T + 1
+    assert took < 5
 
 
 # Row 18.
