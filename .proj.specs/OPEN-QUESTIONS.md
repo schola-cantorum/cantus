@@ -1030,13 +1030,13 @@ or the alias-removal epic removes `skill_name`.
 ## OQ-023 — Does T-0013 get a pointer to the correction of its AC-42 record?
 
 **Deferred on:** 2026-12-06
-**Status:** resolved (2026-12-23), pending the user's confirmation
+**Status:** resolved (2026-12-23), confirmed by the user the same day
 
 **Resolution.** The user sent this question to epic 0002's close-out on 2026-12-22
 (`.proj.specs/0002-serve-hardening/reports/T-0042/test-plan.md:20-26`), and the close-out added the pointer to T-0013's Comments (#106).
-**What the record does not show:** that the user approved the pointer itself. The words "add the pointer" come from the session that
-ran the close-out's coordination, not from the user, who is being asked to confirm; if the answer is no, the three lines are removed. It also
-went on the epic's `specs/` branch, although `docs/agents/workflow.md` (stage 9, "One branch, one ticket") puts another ticket's
+The user confirmed it on 2026-12-23: the coordinating session asked 「OQ-023 的三行更正指標要不要保留。」 among four points, with keeping it as its suggestion, and the user
+answered 「照建議處理」 (relayed to T-0059). At the time of #106 that approval was not on record; the pointer had been added on the coordinating
+session's word. It went on the epic's `specs/` branch, although `docs/agents/workflow.md` (stage 9, "One branch, one ticket") puts another ticket's
 note on a lightweight ticket of its own. The text below is as deferred.
 
 **Reason.** The rule that a correction is written into the ticket holding the vacuous record is new
@@ -1073,12 +1073,15 @@ case; epic 0002 now carries C2. Recorded by T-0031 from the retrospective's cand
   done" (`docs/agents/review.md:155-156`).
 - Verified: the one-off exception and its terms
   (`.proj.specs/0001-tool-rename-phase-one/review/chain-analysis.md:213-229`).
+- Added on 2026-12-23: the second case has come, and both conditions of "Revisit when" are met. Epic 0002 has fifteen exceptions so far (OQ-026, eleven; OQ-027,
+  four). The user approved them in two answers, **not case by case as "Blocks" below asks**, and nothing but a person rereads their conditions. A clause is proposal P-14 of
+  `.proj.specs/0002-serve-hardening/review/retrospective.md`, which the user has not decided; so this stays open.
 
 **Blocks.** Nothing now; a second exception would need the user's approval case by case, as C2 did.
 
 **Not blocked.** Epic 0002's handling of C2.
 
-**Revisit when.** A second chain-analysis exception is proposed, or epic 0002's close-out.
+**Revisit when.** A second chain-analysis exception is proposed, or epic 0002's close-out. (Both happened on 2026-12-23; now: when the user decides P-14.)
 
 ---
 
@@ -1120,3 +1123,104 @@ inferred:
 **Not blocked.** Epics 0002 and 0003; each proposal can still be taken up by a ticket that needs it.
 
 **Revisit when.** The close-out retrospective of epic 0002 or 0003, whichever comes first.
+
+---
+
+## OQ-026 — Which chains of epic 0002 stand as accepted risks, and what reopens each one?
+
+**Deferred on:** 2026-12-23
+**Status:** resolved (2026-12-23): accepted by the user; the terms below stay in force
+
+**Resolution.** Two answers of the user, both on 2026-12-23, both relayed to T-0059 by the coordinating session:
+
+1. That session listed four points, the third being 「K5、K8–K12、K15、K16、K17、K22、K23 要不要照條件接受」, and asked 「這四項要照我的建議處理嗎（保留指標、
+   K2/K3/K4/K7 記為例外、其餘照條件接受、h11 列入已知問題）？」. The user: 「照建議處理」. The analysis had conditions for the first eight only.
+2. For the last three it then asked: 「K17、K22、K23：接受，serve 頁不再寫明這些風險時重新檢視。」, one of three points under 「三項都照建議嗎？」. The user:
+   「三項都照建議」.
+
+In English: the user agreed to accept all eleven on conditions, and for the last three to the condition that the serve page names the risk. One approval covered all
+eleven, not one each, as C2 of epic 0001 had.
+
+**Reason.** `docs/agents/review.md` wants a ticket for every chain that crosses a trust boundary before an epic is called done.
+For these eleven the user recorded an exception instead. This entry holds the terms, so that they are not only in the
+close-out's analysis. What each chain does, and its evidence: `.proj.specs/0002-serve-hardening/review/chain-analysis.md`.
+
+| Chain | Accepted risk, in one line | Reopens when |
+|---|---|---|
+| K5 (P2) | `cantus tui` sends the credential of your own server to whatever server `--url` names | the way the client gets its credential changes (OQ-027), or a page recommends watching several servers |
+| K8 (P2) | with auth on and `dashboard_requires_auth=False`, `/events` needs no credential and returns stored values as they are | `/events`, persistence or what the dashboard flag opens changes, or a page shows persistence and the flag together; how to check, below |
+| K9 (P1) | auth `none` behind a relay that adds no header: a remote client runs Tools | cantus documents another relay as supported, or a relay of this kind is measured to carry a usable mark |
+| K10 (P2) | with auth on, a student's route without `require_auth` answers remote requests | cantus offers a way to run a student's agent or worker in the server (OQ-011), or a page shows a student's route behind a tunnel |
+| K11 (P1) | opt-out and a non-loopback address: a rebinding page runs every Tool | the opt-out changes, or a page tells people to run cantus in a container |
+| K12 (P2) | on a `0.0.0.0` server, a rebinding page that guesses a weak token runs Tools too, not only a client that reaches the port | rate limiting or token generation is worked on, or a placeholder token is seen in real use; how to check, below |
+| K15 (P2) | an operator who adds a stranger's name from a refusal record lets a rebinding page in | the wording of the refusal records or the allow lists change |
+| K16 (P2) | a cross-site `GET` runs a student's `GET` route | cantus adds a `GET` route that changes state, or a page shows a student's `GET` route that does |
+| K17 (P2) | with auth `none`, a page can frame `/docs` and trick a click that runs a Tool | the serve page no longer says so (the note "The `auth_mode=none` config cliff") |
+| K22 (P2) | with auth `none`, a student's page that repeats its input unescaped lets any web page run Tools | the serve page no longer says so ("Own origins") |
+| K23 (P2) | `include_router` with the router of the served app drops every check, once the outer application starts | the serve page no longer says so ("An application of your own") |
+
+The sentences in the last column for K5 to K16 are those of the analysis, which the user could read when answering. For K8 and K12 they were too loose to check, so
+two lists say what to look at at least. **The sentence governs.** The lists were written after the first answer, by T-0059 with the coordinating session; the user has not
+seen them.
+
+**K8.** Compare with `d89843b`, other settings at their defaults, cantus's own routes only. It has changed at least when:
+
+1. with `dashboard_requires_auth=False`, `/tools` with its v0.6 alias `/skills`, `/health` or `/events` returns a kind of data it did not return, or another route answers without a credential;
+2. cantus sets `app.state.event_persistence` itself or writes to it;
+3. `JsonLinesPersistence` stores a kind of data it did not store.
+
+**One reading is open.** Taken by the letter, "a page shows persistence and the flag together" was true when the user accepted it and still is. The serve page tells how to turn the
+flag off in one section ("Whether the dashboard requires auth") and how to attach a store in another (`GET /events`), and there warns that a request then needs no credential to read the events; the 0.7.1 guide names both
+in a warning. T-0059 and the coordinating session read the sentence as "a page that recommends doing both", under which it is not met. That is narrower than the letter, so the
+user is asked to confirm it.
+
+**K12.** It has happened at least when:
+
+1. a ticket or a change makes `serve()` or `cantus serve` limit failed credentials or generate a token;
+2. an issue in this repository, or the user, reports a server that ran with a placeholder token.
+
+**Evidence.** On `cd95d55` (2026-12-23) no condition holds, K8's by the reading above: `.proj.specs/0000-maintenance/reports/T-0059/conditions.md`, which says per chain what was run and what was
+read. Where a reader of 0.7.1 can learn of each: the analysis, decision 4. K8, K12 and K15 are on the pages but not in the CHANGELOG, K15 there only for `allowed_origins`.
+
+**Blocks.** Nothing.
+
+**Not blocked.** Closing epic 0002, as far as these chains go.
+
+**Revisit when.** A condition above is true; the chain then needs a ticket or the user's word again. The session that prepares a release reads this table by hand,
+from 0.7.1 on. No document reminds it. The analysis the user read said that every line "is read again at the next release's security review (ADR-0013, item 1)"; that was wrong, because that
+review covers the diff since the last tag and does not mention open questions.
+
+---
+
+## OQ-027 — Where does the work on who receives the credential of `cantus tui` go (K2, K3, K4, K7)?
+
+**Deferred on:** 2026-12-23
+**Status:** open; an exception recorded by the user stands until then
+
+**Reason.** The four chains need new behaviour in the client: no proxy for a loopback server (K2); no credential to another listener behind `localhost` (K3)
+or to a program that takes the port of a stopped server (K4); hiding the known credential in text that a server sends back (K7). Epic 0005's frozen spec
+protects the token but does not cover where the client sends it (`.proj.specs/0005-tui-availability/spec.en.md:309-314`), so it cannot take them in as it stands. K6, the crash
+screen, is not part of this: it is T-0054's.
+
+**The exception.** Both answers of the user are from 2026-12-23 and were relayed to T-0059 by the coordinating session.
+
+- It asked 「K2、K3、K4、K7 的程式修正放哪裡（建議現在記為例外，之後另開 epic）」 among four points; the user answered 「照建議處理」.
+- It asked for the end of the exception: 「K2、K3、K4、K7 的例外：最遲由 0.7.1 之後第一個進入 stage 1 或 stage 4 的 epic 開票或決定歸屬。」; the user answered 「三項都照建議」.
+
+So the work is to get an epic of its own later, and **the first epic that enters stage 1 or stage 4 after 0.7.1 opens the ticket, or decides where the work goes**, at the latest. That is
+most likely `0003-async-core` at its stage 4 (inferred: its stage 1 is over by ADR-0017, and epic 0005 is past its stage 4). If 0003 reaches stage 4 before 0.7.1 is out, the duty moves to the next
+epic. No document reminds either stage of this entry.
+
+**Evidence.**
+
+- Verified, by running it on `main` and on 0.7.0: `.proj.specs/0002-serve-hardening/reports/close-out/` and `.proj.specs/0000-maintenance/reports/T-0061/measurements.txt`. K2, K3 and K4 are the
+  same in both. K7 is in both for the version field, a trace summary and the list of gated paths; through the reason of a `401` it is new in 0.7.1.
+- Verified, by reading: what a reader of 0.7.1 is told. K2, K3 and K4 are in the CHANGELOG's known issues and in the warning "Tokens are credentials" of `docs/site/tui.md`, with ways to
+  avoid them. **K7 is on the TUI page only** ("On the screen"); the CHANGELOG's known issues do not have it. The coordinating session has it on the checklist of the 0.7.1 release.
+- Not verified: Windows, Linux, separate user accounts, a real system proxy.
+
+**Blocks.** Nothing now.
+
+**Not blocked.** 0.7.1; closing epic 0002, as far as these chains go; epic 0005, whose scope this does not change. K5 (OQ-026) can join the same work.
+
+**Revisit when.** The first epic after 0.7.1 enters stage 1 or stage 4.
