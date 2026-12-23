@@ -91,9 +91,9 @@ server 也無法顯示，頁面會寫清楚。
   | the same on Python 3.10 with httpx 0.27.0 | by hand, with `test_failed_answers.py`: 154 passed, 1 skipped | - | C2-17 | - |
   | panes through the pilot, rows 14 to 17 | 49 pairs, every status, the last good data: `tests/tui/test_failed_answers.py` | `app.py` 95 %, `widgets.py` 98 % | AC-05, AC-06, TR-19 to TR-21, TR-72 | TR-20's notices are T-0056's |
   | exports, row 18; pages, rows 19 and 20 | `test_client_answers.py`, `tests/docs/test_tui_page.py`, red first; the prose was judged at stage 6 | - | C2-13, AC-15 | - |
-  | full suite | 3178 passed, 4 skipped (Python 3.13), on `d8f930d` | - | - | - |
+  | full suite | 3178 passed, 4 skipped (Python 3.13), on `d8f930d`; after it one test and words in comments and docstrings changed. The first CI run failed in row 13 on 3.10 and 3.11: a garbage collection of the suite's own objects, repaired in the test | - | - | - |
 
-- Stage 6: `reports/T-0053/stage6.md`, with four delta reviews. Stage 7: `review/security-T-0053.md`; its finding S7-1, the freeze through h11, is fixed here.
+- Stage 6: `reports/T-0053/stage6.md`, with five delta reviews. Stage 7: `review/security-T-0053.md`; its finding S7-1, the freeze through h11, is fixed here.
 - **Stage 8**, on a wheel built from `d8f930d` (`reports/T-0053/stage8/`): `control`, `gzip`, `toolarge`, `chunks`, `informational`, `real-server`, `poll-slow`, `quit-poll`,
   `redirect`, `spaces` and `chunk-spaces` pass; the slowest key took 0.52 s, in `chunks`. On the baseline `e4d6957` seven of them fail: `redirect` ends the TUI and shows the
   key, and `spaces` leaves it deaf to `q`. Not verified on other terminals or systems.

@@ -108,3 +108,9 @@ Another fresh one (`claude-opus-5-6`), reading only: no P0, no P1. The runtime b
 | P2-4 | line numbers in a note of T-0057 | P2 | fixed |
 
 These last fixes are one test, two docstrings and a note. The parent checked them by running the tests and the mutations; no further review was made.
+
+## Review of the repair for CI
+
+The first CI run of pull request 110 failed in row 13 on Python 3.10 and 3.11 (see the notes at the end of the plan). A fresh `harness-reviewer` (`claude-opus-5-6`), reading only, looked at the
+repair and at `d8f930d`: no P0, no P1, six P2. The repair hides no delay that a user could have. Wrong or unclear words in two comments and two docstrings, and the missing records, are fixed. Accepted: other tests with a
+limit of processor time could meet a collection as well; they make few objects, so that is unlikely.

@@ -6,6 +6,7 @@ The rows are those of ``reports/T-0053/test-plan.md`` in the epic's folder.
 from __future__ import annotations
 
 import asyncio
+import gc
 import gzip
 import http.cookiejar
 import os
@@ -312,7 +313,7 @@ def _runs(where: str) -> bytes:
     run = b" " * 99 + b"x"
     if where == "chunk":
         return CHUNKED + b"5;" + run * 1500 + b"\n\r\n"
-    return b"HTTP/1.1 200 OK\r\na:" + run * 1000 + b"\0\r\n\r\n"  # h11 takes no head over 100 KiB
+    return b"HTTP/1.1 200 OK\r\na:" + run * 1000 + b"\0\r\n\r\n"  # httpcore gives up on an unfinished head over 100 KiB
 
 
 @pytest.mark.parametrize("where", ["header", "chunk"])
@@ -323,7 +324,7 @@ async def test_many_short_runs_do_not_hold_the_loop(where: str) -> None:
     assert (result.ok, result.status) == (False, None)
     if where == "chunk":  # each run costs again there, so the length of the line decides
         assert result.error == SLOW
-    else:  # h11 has matched the line, and says so
+    else:  # h11 has tried to match the line, and says so
         assert "illegal header line" in str(result.error)
     assert time.thread_time() - start < 0.5
 
@@ -553,9 +554,16 @@ async def test_what_comes_after_the_last_byte_is_short(kind: str) -> None:
             await asyncio.sleep(0.005)
             longest = max(longest, time.thread_time() - start)
 
-    beating = asyncio.ensure_future(beats())
-    result, took = await ask(late, timeout=4)
-    beating.cancel()
+    # Before 3.12 a full collection can run while JSON is read. It goes through every object of the process, which
+    # are millions after the rest of the suite and few in the TUI: those of the suite are set aside.
+    gc.collect()
+    gc.freeze()
+    try:
+        beating = asyncio.ensure_future(beats())
+        result, took = await ask(late, timeout=4)
+        beating.cancel()
+    finally:
+        gc.unfreeze()
 
     assert result.ok, result
     assert 0 < longest < 0.5
