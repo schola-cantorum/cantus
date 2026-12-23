@@ -1,0 +1,248 @@
+HEAD 32109fd + working tree
+
+OK  M1 drop via from the forwarding-header list (TR-02)
+  file: cantus/serve/_guard.py
+  select: pytest tests/serve/test_remote_access.py -k "forwarding_header"
+    -        b"via",
+  control: 47 passed, 84 deselected, 47 warnings in 0.64s
+  mutated: 7 failed, 40 passed, 84 deselected, 47 warnings in 0.66s
+    FAILED tests/serve/test_remote_access.py::test_a_forwarding_header_on_a_loopback_connection_makes_the_request_remote[for=1.2.3.4-lower-Via]
+    FAILED tests/serve/test_remote_access.py::test_a_forwarding_header_on_a_loopback_connection_makes_the_request_remote[for=1.2.3.4-upper-Via]
+    FAILED tests/serve/test_remote_access.py::test_a_forwarding_header_on_a_loopback_connection_makes_the_request_remote[for=1.2.3.4-<lambda>-Via]
+    FAILED tests/serve/test_remote_access.py::test_a_forwarding_header_on_a_loopback_connection_makes_the_request_remote[-lower-Via]
+    FAILED tests/serve/test_remote_access.py::test_a_forwarding_header_on_a_loopback_connection_makes_the_request_remote[-upper-Via]
+    FAILED tests/serve/test_remote_access.py::test_a_forwarding_header_on_a_loopback_connection_makes_the_request_remote[-<lambda>-Via]
+    FAILED tests/serve/test_remote_access.py::test_the_remote_record_names_the_address_and_the_forwarding_headers[header-names-sorted]
+    E   assert 200 == 403
+    E   assert 200 == 403
+
+OK  M2 accept only IP literals as loopback (TR-03, A1)
+  file: cantus/serve/_guard.py
+  select: pytest tests/serve/test_remote_access.py -k "loopback_connection_addresses"
+    -    if host.lower() == "localhost":
+    -        return True
+  control: 7 passed, 124 deselected, 7 warnings in 0.39s
+  mutated: 2 failed, 5 passed, 124 deselected, 7 warnings in 0.42s
+    FAILED tests/serve/test_remote_access.py::test_loopback_connection_addresses_are_local[server5]
+    FAILED tests/serve/test_remote_access.py::test_loopback_connection_addresses_are_local[server6]
+    E   assert 403 == 200
+    E   assert 403 == 200
+
+OK  M3 gate answers 403 for every remote request unless the opt-out is set (TR-05, TR-06, TR-08, A2)
+  file: cantus/serve/_guard.py
+  select: pytest tests/serve/test_remote_access.py -k "authenticated_remote_request or routes_401 or per_route_flags or lets_these_remote_websockets"
+    -        if built.auth_attached:
+    -            return bool(settings.auth_mode != AuthMode.NONE)
+  control: 7 passed, 124 deselected, 1 warning in 0.45s
+  mutated: 6 failed, 1 passed, 124 deselected, 1 warning in 0.50s
+    FAILED tests/serve/test_remote_access.py::test_an_authenticated_remote_request_runs_the_tool[fields0-credential0]
+    FAILED tests/serve/test_remote_access.py::test_an_authenticated_remote_request_runs_the_tool[fields1-credential1]
+    FAILED tests/serve/test_remote_access.py::test_a_remote_request_without_a_credential_gets_the_routes_401[fields0]
+    FAILED tests/serve/test_remote_access.py::test_a_remote_request_without_a_credential_gets_the_routes_401[fields1]
+    FAILED tests/serve/test_remote_access.py::test_per_route_flags_apply_to_remote_requests_as_today
+    FAILED tests/serve/test_remote_access.py::test_the_guard_lets_these_remote_websockets_through[authenticated-remote]
+    E   assert (403, 403) == (200, 200)
+    E     
+
+OK  M4 a missing connection address is remote (TR-04)
+  file: cantus/serve/_guard.py
+  select: pytest tests/serve/test_remote_access.py -k "without_a_connection_address"
+    -    return address is not None and not is_loopback_host(address[0])
+    +    return address is None or not is_loopback_host(address[0])
+  control: 2 passed, 129 deselected, 2 warnings in 0.37s
+  mutated: 2 failed, 129 deselected, 2 warnings in 0.40s
+    FAILED tests/serve/test_remote_access.py::test_a_request_without_a_connection_address_is_local[server0]
+    FAILED tests/serve/test_remote_access.py::test_a_request_without_a_connection_address_is_local[None]
+    E   assert 403 == 200
+    E   assert 403 == 200
+
+OK  M5 opt-out ignored (TR-07)
+  file: cantus/serve/_guard.py
+  select: pytest tests/serve/test_remote_access.py -k "operator_opted_out"
+    -        return built.opt_out and bool(settings.allow_unauthenticated_remote)
+    +        return False
+  control: 1 passed, 130 deselected, 2 warnings in 0.40s
+  mutated: 1 failed, 130 deselected, 2 warnings in 0.43s
+    FAILED tests/serve/test_remote_access.py::test_a_remote_request_runs_the_tool_when_the_operator_opted_out
+    E   assert 403 == 200
+    E    +  where 403 = <Response [403 Forbidden]>.status_code
+
+OK  M6 guard only on /tools/ (TR-15 remote part, K2-F9)
+  file: cantus/serve/_guard.py
+  select: pytest tests/serve/test_remote_access.py -k "covers_every_guarded_route"
+    -    return scope["type"] in ("http", "websocket") and not app_path(scope).startswith(
+    -        UNGUARDED_PREFIX
+    -    )
+    +    return scope["type"] in ("http", "websocket") and app_path(scope).startswith("/tools/")
+  control: 7 passed, 124 deselected, 7 warnings in 0.44s
+  mutated: 7 failed, 124 deselected, 7 warnings in 0.51s
+    FAILED tests/serve/test_remote_access.py::test_the_remote_refusal_covers_every_guarded_route[GET-/openapi.json]
+    FAILED tests/serve/test_remote_access.py::test_the_remote_refusal_covers_every_guarded_route[GET-/docs]
+    FAILED tests/serve/test_remote_access.py::test_the_remote_refusal_covers_every_guarded_route[GET-/tools]
+    FAILED tests/serve/test_remote_access.py::test_the_remote_refusal_covers_every_guarded_route[GET-/health]
+    FAILED tests/serve/test_remote_access.py::test_the_remote_refusal_covers_every_guarded_route[GET-/nope]
+    FAILED tests/serve/test_remote_access.py::test_the_remote_refusal_covers_every_guarded_route[GET-/extra]
+    FAILED tests/serve/test_remote_access.py::test_the_remote_refusal_covers_every_guarded_route[POST-/hooks/x]
+    E   assert 200 == 403
+    E    +  where 200 = <Response [200 OK]>.status_code
+
+OK  M7 no /channels/ exemption (C2-4, R2-F14)
+  file: cantus/serve/_guard.py
+  select: pytest tests/serve/test_remote_access.py -k "channel_requests or lets_these_remote_websockets"
+    -    return scope["type"] in ("http", "websocket") and not app_path(scope).startswith(
+    -        UNGUARDED_PREFIX
+    -    )
+    +    return scope["type"] in ("http", "websocket")
+  control: 4 passed, 127 deselected, 3 warnings in 0.46s
+  mutated: 3 failed, 1 passed, 127 deselected, 3 warnings in 0.49s
+    FAILED tests/serve/test_remote_access.py::test_remote_channel_requests_reach_the_channels_own_checks[lan-address]
+    FAILED tests/serve/test_remote_access.py::test_remote_channel_requests_reach_the_channels_own_checks[forwarding-header]
+    FAILED tests/serve/test_remote_access.py::test_the_guard_lets_these_remote_websockets_through[channels-path]
+    E   assert [403, 403, 403] == [200, 200, 200]
+    E     
+
+OK  M8 gate skipped for text/plain (TR-30)
+  file: cantus/serve/_guard.py
+  select: pytest tests/serve/test_remote_access.py -k "media_type_check"
+    -        if is_guarded(scope) and is_remote(scope) and not self._remote_allowed():
+    +        if is_guarded(scope) and is_remote(scope) and not self._remote_allowed() and (b"content-type", b"text/plain") not in scope.get("headers", []):
+  control: 1 passed, 130 deselected, 1 warning in 0.40s
+  mutated: 1 failed, 130 deselected, 1 warning in 0.44s
+    FAILED tests/serve/test_remote_access.py::test_the_remote_gate_answers_before_any_media_type_check
+    E   assert 200 == 403
+    E    +  where 200 = <Response [200 OK]>.status_code
+
+OK  M9 guard refuses every remote WebSocket (A2)
+  file: cantus/serve/_guard.py
+  select: pytest tests/serve/test_remote_access.py -k "lets_these_remote_websockets"
+    -        if is_guarded(scope) and is_remote(scope) and not self._remote_allowed():
+    +        if (scope["type"] == "websocket" and is_remote(scope)) or (is_guarded(scope) and is_remote(scope) and not self._remote_allowed()):
+  control: 2 passed, 129 deselected, 1 warning in 0.41s
+  mutated: 2 failed, 129 deselected, 1 warning in 0.45s
+    FAILED tests/serve/test_remote_access.py::test_the_guard_lets_these_remote_websockets_through[authenticated-remote]
+    FAILED tests/serve/test_remote_access.py::test_the_guard_lets_these_remote_websockets_through[channels-path]
+    E   starlette.testclient.WebSocketDenialResponse
+    E   starlette.testclient.WebSocketDenialResponse
+
+OK  M10 lifespan not passed through (C2-17)
+  file: cantus/serve/_guard.py
+  select: pytest tests/serve/test_remote_access.py -k "lifespan_passes"
+    -        await self._app(scope, receive, send)
+    +        if scope["type"] != "lifespan":
+    +            await self._app(scope, receive, send)
+  control: 1 passed, 130 deselected, 1 warning in 0.41s
+  mutated: 1 failed, 130 deselected, 1 warning in 0.45s
+    FAILED tests/serve/test_remote_access.py::test_the_lifespan_passes_through_the_guard
+    E   TypeError: 'NoneType' object is not subscriptable
+
+OK  M11 guard installed as the innermost user middleware (C2-17, K2-F8)
+  file: cantus/serve/_aliases.py
+  select: pytest tests/serve/test_remote_access.py -k "student_middleware"
+    -        guarded = RequestGuard(super().build_middleware_stack(), self.state)
+    -        return AliasNotice(guarded, self.state.alias_state)
+    +        from starlette.middleware import Middleware
+    +
+    +        self.user_middleware.append(Middleware(RequestGuard, state=self.state))
+    +        return AliasNotice(super().build_middleware_stack(), self.state.alias_state)
+  control: 1 passed, 130 deselected, 1 warning in 0.40s
+  mutated: 1 failed, 130 deselected, 1 warning in 0.43s
+    FAILED tests/serve/test_remote_access.py::test_student_middleware_added_after_serve_never_sees_a_refused_request
+    E   AssertionError: assert ['/tools/add', '/tools/add'] == ['/tools/add']
+    E     
+
+OK  M12 startup refusal for every host (TR-45)
+  file: cantus/serve/app.py
+  select: pytest tests/serve/test_startup_refusal.py -k "loopback_host_builds"
+    -        elif not is_loopback_host(effective_settings.host):
+    +        else:
+  control: 10 passed, 9 deselected in 0.37s
+  mutated: 8 failed, 2 passed, 9 deselected in 0.39s
+    FAILED tests/serve/test_startup_refusal.py::test_a_loopback_host_builds_without_the_opt_out_warning[127.0.0.1]
+    FAILED tests/serve/test_startup_refusal.py::test_a_loopback_host_builds_without_the_opt_out_warning[127.0.0.2]
+    FAILED tests/serve/test_startup_refusal.py::test_a_loopback_host_builds_without_the_opt_out_warning[localhost]
+    FAILED tests/serve/test_startup_refusal.py::test_a_loopback_host_builds_without_the_opt_out_warning[LOCALHOST]
+    FAILED tests/serve/test_startup_refusal.py::test_a_loopback_host_builds_without_the_opt_out_warning[::1]
+    FAILED tests/serve/test_startup_refusal.py::test_a_loopback_host_builds_without_the_opt_out_warning[[::1]]
+    FAILED tests/serve/test_startup_refusal.py::test_a_loopback_host_builds_without_the_opt_out_warning[::ffff:127.0.0.1]
+    FAILED tests/serve/test_startup_refusal.py::test_a_loopback_host_builds_without_the_opt_out_warning[0:0:0:0:0:0:0:1]
+    E   ValueError: host '127.0.0.1' is not a loopback address and auth_mode is none, so other machines could run every Tool without authentication. Turn authentication on: -
+    E   ValueError: host '127.0.0.2' is not a loopback address and auth_mode is none, so other machines could run every Tool without authentication. Turn authentication on: -
+
+OK  M13 startup refusal and opt-out warning ignore auth (TR-46, TR-48)
+  file: cantus/serve/app.py
+  select: pytest tests/serve/test_startup_refusal.py -k "authenticated_non_loopback or opt_out_with_auth"
+    -    if effective_settings.auth_mode == AuthMode.NONE:
+    +    if True:
+  control: 3 passed, 16 deselected in 0.34s
+  mutated: 3 failed, 16 deselected in 0.37s
+    FAILED tests/serve/test_startup_refusal.py::test_an_authenticated_non_loopback_host_builds_without_the_opt_out_warning[fields0]
+    FAILED tests/serve/test_startup_refusal.py::test_an_authenticated_non_loopback_host_builds_without_the_opt_out_warning[fields1]
+    FAILED tests/serve/test_startup_refusal.py::test_the_opt_out_with_auth_does_not_warn
+    E   ValueError: host '0.0.0.0' is not a loopback address and auth_mode is none, so other machines could run every Tool without authentication. Turn authentication on: --a
+    E   ValueError: host '0.0.0.0' is not a loopback address and auth_mode is none, so other machines could run every Tool without authentication. Turn authentication on: --a
+
+OK  M14 no startup refusal (TR-49)
+  file: cantus/serve/app.py
+  select: pytest tests/cli/test_serve_remote.py -k "exposed_host_without_auth"
+    -            raise ValueError(_NON_LOOPBACK_WITHOUT_AUTH.format(host=effective_settings.host))
+    +            pass
+  control: 2 passed, 10 deselected in 0.30s
+  mutated: 2 failed, 10 deselected, 2 warnings in 0.37s
+    FAILED tests/cli/test_serve_remote.py::test_an_exposed_host_without_auth_exits_1_and_never_starts[flag]
+    FAILED tests/cli/test_serve_remote.py::test_an_exposed_host_without_auth_exits_1_and_never_starts[env]
+    E   assert 0 == 1
+    E   assert 0 == 1
+
+OK  M15 registry import does not catch settings errors (C2-14)
+  file: cantus/cli.py
+  select: pytest tests/cli/test_serve_remote.py -k "settings-during-registry-import"
+    -    except ValidationError as exc:  # Settings() built while the module imports
+    -        raise RegistryImportError(f"invalid settings: {exc}") from exc
+  control: 1 passed, 11 deselected in 0.24s
+  mutated: 1 failed, 11 deselected in 0.28s
+    FAILED tests/cli/test_serve_remote.py::test_a_malformed_setting_is_reported_as_a_cli_error[settings-during-registry-import]
+    E   pydantic_core._pydantic_core.ValidationError: 1 validation error for Settings
+    E   allow_unauthenticated_remote
+
+OK  M16 turning auth off after build falls back to the opt-out (stage-6 P-1)
+  file: cantus/serve/_guard.py
+  select: pytest tests/serve/test_remote_access.py -k "after_build"
+    -        if built.auth_attached:
+    -            return bool(settings.auth_mode != AuthMode.NONE)
+    +        if built.auth_attached and settings.auth_mode != AuthMode.NONE:
+    +            return True
+  control: 5 passed, 126 deselected, 4 warnings in 0.42s
+  mutated: 1 failed, 4 passed, 126 deselected, 4 warnings in 0.46s
+    FAILED tests/serve/test_remote_access.py::test_settings_changed_after_build_never_open_the_remote_gate[auth-turned-off-after-build-with-the-opt-out]
+    E   assert 200 == 403
+    E    +  where 200 = <Response [200 OK]>.status_code
+
+OK  M17 cut at 200 instead of 199 plus ellipsis (stage-6 P-8)
+  file: cantus/serve/_guard.py
+  select: pytest tests/serve/test_remote_access.py -k "escapes_and_cuts"
+    -        if length + len(unit) > _MAX_VALUE - 1:
+    +        if length + len(unit) > _MAX_VALUE:
+  control: 13 passed, 118 deselected, 13 warnings in 0.42s
+  mutated: 2 failed, 11 passed, 118 deselected, 13 warnings in 0.45s
+    FAILED tests/serve/test_remote_access.py::test_the_record_escapes_and_cuts_the_method_and_path[long-path]
+    FAILED tests/serve/test_remote_access.py::test_the_record_escapes_and_cuts_the_method_and_path[path-of-201]
+    E   assert False
+    E    +  where False = <built-in method startswith of str object at 0x78e1e17700>(('refused remote: POST "/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+
+OK  M18 cantus serve does not print the opt-out warning itself (stage-6 P-14)
+  file: cantus/cli.py
+  select: pytest tests/cli/test_serve_remote.py -k "prints_its_warning_once"
+    -        sys.stderr.write(f"cantus serve: WARNING: {text}\n")
+    +        _ = text
+  control: 6 passed, 6 deselected in 0.36s
+  mutated: 6 failed, 6 deselected in 0.40s
+    FAILED tests/cli/test_serve_remote.py::test_the_opt_out_starts_the_server_and_prints_its_warning_once[default-logging-flag]
+    FAILED tests/cli/test_serve_remote.py::test_the_opt_out_starts_the_server_and_prints_its_warning_once[default-logging-env]
+    FAILED tests/cli/test_serve_remote.py::test_the_opt_out_starts_the_server_and_prints_its_warning_once[default-logging-exposed-host-with-flag]
+    FAILED tests/cli/test_serve_remote.py::test_the_opt_out_starts_the_server_and_prints_its_warning_once[logging-turned-down-flag]
+    FAILED tests/cli/test_serve_remote.py::test_the_opt_out_starts_the_server_and_prints_its_warning_once[logging-turned-down-env]
+    FAILED tests/cli/test_serve_remote.py::test_the_opt_out_starts_the_server_and_prints_its_warning_once[logging-turned-down-exposed-host-with-flag]
+    E   AssertionError: assert 0 == 1
+    E    +  where 0 = <built-in method count of str object at 0x10ad63690>('allow_unauthenticated_remote is set')
+
+ALL OK

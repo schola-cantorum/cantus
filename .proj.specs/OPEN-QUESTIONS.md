@@ -1030,7 +1030,11 @@ or the alias-removal epic removes `skill_name`.
 ## OQ-023 — Does T-0013 get a pointer to the correction of its AC-42 record?
 
 **Deferred on:** 2026-12-06
-**Status:** open
+**Status:** resolved (2026-12-23)
+
+**Resolution.** The user sent this question to epic 0002's close-out on 2026-12-22
+(`.proj.specs/0002-serve-hardening/reports/T-0042/test-plan.md:20-26`). The pointer is in T-0013's Comments, added on
+that epic's `specs/` branch rather than on a ticket of its own. The text below is as deferred.
 
 **Reason.** The rule that a correction is written into the ticket holding the vacuous record is new
 (`docs/agents/workflow.md`, stage 8, harness procedure) and applies to work not yet past stage 8, so
