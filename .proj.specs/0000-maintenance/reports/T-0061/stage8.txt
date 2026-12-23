@@ -151,3 +151,9 @@ docs/site/zh-tw/quickstart-desktop.md /bin/zsh | ['uv pip install "cantus-agent[
 docs/site/zh-tw/quickstart-desktop.md /bin/bash | ['uv pip install "cantus-agent[openai]"'] | ['INSTALL=0', 'step 3', '42', 'step 4', 'step 5', '42', 'STEPS=0']
 docs/quickstart-desktop.md /bin/zsh | ['uv pip install "cantus-agent[openai]"'] | ['INSTALL=0', 'step 3', 'step 4', 'step 5', '42', 'STEPS=0']
 docs/quickstart-desktop.md /bin/bash | ['uv pip install "cantus-agent[openai]"'] | ['INSTALL=0', 'step 3', 'step 4', 'step 5', '42', 'STEPS=0']
+
+## Browser, third time: the site built from e2e2bcd
+The two passes above ended at 0041de8; seven later commits changed the pages (7a72c42 to aeef7be), so all seven changed pages were opened
+again: /tui, /protocols/serve, /quickstart-desktop, their /zh-tw pages and /changelog. The sentences those commits and e2e2bcd added were
+found on each page (4 to 8 phrases a page, none missing), no code block has a curl to localhost, every in-page link has its target, and the
+warning on both TUI pages renders as one quote with four items (seen on screen).

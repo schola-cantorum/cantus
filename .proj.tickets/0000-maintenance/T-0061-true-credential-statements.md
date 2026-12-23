@@ -40,7 +40,8 @@ output and the scripts: `.proj.specs/0000-maintenance/reports/T-0061/`.
 ## Deliverable
 
 - `CHANGELOG.md` `[Unreleased]`: the crash entry corrected; a new known issue for the proxy and `[::1]`.
-- `docs/site/tui.md` and mirror: the warning at line 89 (now with a short list), the claims at lines 38 and 52, and the one
+- `docs/site/tui.md` and mirror: the warning at line 89 (now with a short list), the claims at lines 38 and 52, that `cantus tui` and `cantus serve`
+  read the same variables (K5, in that list), and the claim
   about web pages in the last paragraph.
 - `docs/site/quickstart-desktop.md`, its mirror and `docs/quickstart-desktop.md`: the "safe to inspect"
   sentence, creating and activating a virtual environment before the first install, "from a clean `pip`", and what
@@ -50,7 +51,8 @@ output and the scripts: `.proj.specs/0000-maintenance/reports/T-0061/`.
   auth on adds the header; a paragraph after the examples saying why; what runs over HTTP; that the dashboard
   endpoints need the credential with auth on; `127.0.0.1` for `/health` too; one sentence in the note on shared
   machines; what the Inspector shows; how a web page can
-  still get around the checks with auth off; a program that takes the port; no `include_router`.
+  still get around the checks with auth off; a program that takes the port; no `include_router`; that `GET /events`
+  returns events as stored (K8).
 - `docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md`, entry T1: the sentence on `--url`; the note for
   readers who stay on 0.7.0: which package to install.
 - Not here, historical documents (coordinating session, 2026-12-23): the 0.5.0 guide (`MIGRATION_v0.4.7_to_v0.5.0.md:49`)
@@ -62,7 +64,8 @@ output and the scripts: `.proj.specs/0000-maintenance/reports/T-0061/`.
 
 ## Acceptance criteria
 
-1. Each new sentence matches `measurements.txt`, or says it was not measured.
+1. Each new sentence matches `measurements.txt`, or says it was not measured, or rests on reading the source, and then
+   the table above or `stage6.md` says so (rows 6 and 8; `[::1]` with `api-key`).
 2. No current page has a command, or advice on one, that sends a credential to `localhost`; the 0.4.1 guide is
    historical and keeps its two.
 3. English and zh-tw say the same; `tests/docs` passes; `npm run docs:build` completes.
@@ -88,6 +91,14 @@ output and the scripts: `.proj.specs/0000-maintenance/reports/T-0061/`.
 - quickstart 第一步改裝 `cantus-agent[openai]`，否則第 5 步會因為沒有 OpenAI SDK 而失敗。
 - serve 頁另外寫明三件事：server 停止後佔用 port 的程式會收到 token；你自己的頁面若把輸入原樣輸出，別的網站就能執行你的 tool；
   不要用 `include_router` 取 `serve()` 的 router，檢查不會跟著過去。
+- serve 頁寫明 `GET /events` 會照存進去的樣子回傳事件，包含引數值與結果值，沒有遮蔽（K8）。
+- TUI 頁寫明 `cantus tui` 和 `cantus serve` 讀同一組環境變數，所以會把你的 server token 送到 `--url` 指定的任何位址（K5）。
+
+範圍比你當初決定的大。原本是收尾找到的四項文字；其餘是主 session 在 2026-12-23 分批加入的，並表示已向你回報：TUI 頁與 quickstart 的
+同類說法、dashboard 範例、虛擬環境步驟、收尾清單的 D-1 到 D-9 與 D-11、K4、K5、K8、自己寫的頁面、`include_router`。另外兩處是我多改的，
+主 session 事後同意：quickstart 第一個安裝指令的 `[openai]`，以及 0.7.1 遷移指南 T1 的 `localhost`。
+
+只讀了程式碼、沒有實跑的：`serve()` 不執行 agent、0.7.0 的安裝提示寫 `cantus[...]`、`api-key` 模式下 `[::1]` 的情形。誘導點擊 `/docs` 沒有實跑。
 
 沒有實測的：Windows、Linux，以及不同使用者帳號之間的情形。macOS 的系統 proxy 是模擬的，沒有真的改電腦的設定。
 
@@ -105,7 +116,8 @@ output and the scripts: `.proj.specs/0000-maintenance/reports/T-0061/`.
   decision, still open (close-out PR #107, decision 2).
 - Scope (2026-12-23), second addition by the coordinating session: the virtual environment step, the note on shared
   machines, and the close-out list D-1 to D-9, of which D-6, D-7 and D-9 were still open.
-- Scope (2026-12-23), third addition by the coordinating session: rows 10 to 12, and later rows 13 to 15. Row 9 came from the second delta review.
+- Scope (2026-12-23), third addition by the coordinating session: rows 10 to 12, and later rows 13 to 15.
+  Row 9 came from the second delta review. The coordinating session says it reported all three additions to the user.
 - D-8, for the release commit of 0.7.1 (agreed by the coordinating session, 2026-12-23): `line.md:8`, `telegram.md:8` and
   `discord.md:9` under `docs/site/channels/` and `docs/site/zh-tw/channels/`, both the words "0.7.0 or later" and the
   command's `>=0.7.0`, become 0.7.1; `google-chat.md:11` for consistency. Not before: `uv pip install --dry-run
@@ -133,12 +145,17 @@ output and the scripts: `.proj.specs/0000-maintenance/reports/T-0061/`.
   | paths | `git diff --name-only` | only the listed paths | AC 4 | — |
   | wording | two stage-6 axes and the delta reviews of every later fix | `reports/T-0061/stage6.md` | AC 1, AC 3 | Windows, Linux and separate user accounts were not measured |
 
+- Left as they are, reported to the coordinating session: `tui.md:3` (its tone about a "misbehaving server"), and the
+  `pip install` blocks at `tui.md:12` and `serve.md:20`, which do not work in an environment made by `uv venv`. Pasting the
+  quickstart's activation block into an interactive `zsh -f` prints `command not found: #` for its comment lines, and
+  activation still works; the page's older blocks are written the same way.
 - Stage 6 (2026-12-23): two fresh `harness-reviewer` runs, Standards and Spec, on commit a42a653. No high-severity
   finding. Findings and dispositions: `reports/T-0061/stage6.md`. Stage 7 does not run: the diff has no workflow,
   dependency or guard-script change. Every later commit that changed a shipped page got a
-  delta review, in the same file; one high finding, the quickstart's missing OpenAI SDK, fixed in 7a72c42. All runs were
-  `claude-opus-5-6` at `high`.
+  delta review, in the same file; two high findings: the quickstart's missing OpenAI SDK, fixed in 7a72c42, and, conditional,
+  the TUI page not naming SOCKS proxies (on 6b4eead), fixed in 9a5907f. All runs were `claude-opus-5-6` at `high`.
 - Stage 8 (2026-12-23): `reports/T-0061/stage8.txt`. The measurements repeated on a wheel of the branch in a fresh
   environment outside every checkout; the quickstart followed from an empty folder in zsh and bash, with a real install
-  and a fake OpenAI endpoint; the changed pages read from the built site in a browser. The code side of the proxy and
+  and a fake OpenAI endpoint; the changed pages read from the built site in a browser, at 0041de8 and,
+  because later commits changed them, again at e2e2bcd. The code side of the proxy and
   the port is not decided: see the first scope entry.

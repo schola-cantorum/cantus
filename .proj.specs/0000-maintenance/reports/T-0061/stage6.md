@@ -168,4 +168,22 @@ adds this file, unless another is named. The page of each finding is the one it 
 | 352a31f-F4 "do so" refers to the wrong thing | fixed |
 | 352a31f-F5 the link lands on the section, not on the note | dropped: it is the right section |
 
-The commit that adds this section gets one more read before the push; its result is in the PR's final report.
+## Delta review of aeef7be (low 2), the last one before the PR was opened
+
+| Finding | Disposition |
+|---|---|
+| L-1 `tui.md:100` "once the server is exposed publicly" can read as expose first, auth later | open when the PR was opened; fixed in e2e2bcd |
+| L-2 `tui.md:94` sends the reader to a new terminal, where `NO_PROXY` of `:92` is not set | open when the PR was opened; measured (`extra6_cases.py`: the token goes to the proxy, also after repeating the command of `:92` without that server's host), fixed in e2e2bcd |
+
+The verification of PR 108 by the coordinating session (two agents, no P0 or P1) asked for both, and for the corrections to
+the ticket and `stage8.txt` made after it.
+
+## Delta review of e2e2bcd (medium 1, conditional; low 2)
+
+"Fixed" here means in the commit that adds this section.
+
+| Finding | Disposition |
+|---|---|
+| F1 the new sentence names `NO_PROXY` only, while a lower-case `no_proxy` wins | fixed: the host goes into every value of the command |
+| F2 a new terminal can bring back a SOCKS variable or a bad `SSL_CERT_FILE` | fixed: repeat the steps of the first two items |
+| F3 "does not apply there" is too absolute, a terminal can inherit values | fixed: the statement is gone |
