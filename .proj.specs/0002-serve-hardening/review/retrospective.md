@@ -2,8 +2,13 @@
 
 Close-out step 3 for epic 0002 (serve hardening), prepared on 2026-12-23 after the last ticket landed (`main` at
 `76aec0f`). Agile principle 12: what to change about how the next epic runs. This file records what happened and what is
+<<<<<<< HEAD
 proposed; it changes no rule. **Status: every proposal below is open; the user decides. The user agreed on
-2026-12-23 to close the epic with the merge of #112 (`chain-analysis.md`, "What the epic needed"); the proposals, the OQ-025 table and the work items below stay undecided.** Corrected on the same day after the coordinating session's check of
+2026-12-23 to close the epic, and it is closed (`chain-analysis.md`, "What the epic needed"); the proposals, the OQ-025 table and the work items below stay undecided.** Corrected on the same day after the coordinating session's check of
+=======
+proposed; it changes no rule. **Status: every proposal below is open; the user decides. The epic is
+not closed: `chain-analysis.md`, "What the epic still needs", lists what is left.** Corrected on the same day after the coordinating session's check of
+>>>>>>> origin/main
 PR #106. Epic 0001's retrospective
 became ticket T-0031, and the accepted proposals here can take the same route.
 
@@ -190,7 +195,11 @@ Work without a ticket, each needing the user's word before one is opened:
 
 | Id | Work | Path |
 |---|---|---|
+<<<<<<< HEAD
 | **W-1** | K1 and the other items of `chain-analysis.md`, "Decisions for the user" | decided on 2026-12-23: T-0060 landed (#109); OQ-026, OQ-027 and T-0054 hold the rest |
+=======
+| **W-1** | K1 and the other items of `chain-analysis.md`, "Decisions for the user" | decided on 2026-12-23: T-0060 landed (#109); OQ-026, OQ-027 and T-0054 hold the rest, except S3; see "What the epic still needs" there |
+>>>>>>> origin/main
 | **W-2** | `docs_url` without a leading slash ends `cantus serve` in a traceback (measured); `openapi_url` and `redoc_url` are stated to do the same, not run. The fix is a new refusal at startup | an epic, contract surface |
 | **W-3** | the signal test's fixed port and wait | lightweight |
 | **W-4** | Colab's proxy was measured with an echo server, Codespaces never; no run of either against `cantus serve` | needs the user's account; keep as a documented limit until then |
