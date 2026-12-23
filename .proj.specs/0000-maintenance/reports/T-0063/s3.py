@@ -13,7 +13,7 @@ import warnings
 from functools import partial
 
 import fastapi
-from fastapi import APIRouter, Depends, WebSocket
+from fastapi import APIRouter, Depends, Response, WebSocket
 from fastapi.routing import APIRoute
 from starlette.routing import Match
 from starlette.testclient import TestClient, WebSocketDenialResponse
@@ -202,3 +202,90 @@ for auth in ({}, {"auth_mode": "bearer", "bearer_token": "tok-1"}):
             except WebSocketDenialResponse as refused:
                 seen.append(f"{path}: {refused.status_code}")
         print(f"  auth {auth.get('auth_mode', 'none'):6} {sender:28} {' | '.join(seen)}")
+
+print("== added after the check of PR #114")
+MODES = {
+    "none": {},
+    "bearer": {"auth_mode": "bearer", "bearer_token": "tok-1"},
+    "api-key": {"auth_mode": "api-key", "api_key": "key-1"},
+}
+CORS = {
+    "Access-Control-Allow-Origin": "http://evil.example",
+    "Access-Control-Allow-Headers": "authorization,content-type",
+}
+PAGE, REBIND, REBIND_TOKEN, FOREIGN_TOKEN, TUNNEL, NEAR = list(SENDERS)
+
+
+class PostOnly(Rewrite):
+    """As Rewrite, but it leaves every other method alone."""
+
+    async def __call__(self, scope, receive, send):
+        changes = scope["type"] == "http" and scope["method"] == "POST"
+        await (super().__call__ if changes else self.app)(scope, receive, send)
+
+
+def show(label, app, method, path, target, base, headers):
+    line = []
+    for where in (path, target):
+        RAN.clear()
+        answer = TestClient(app, base_url=base).request(method, where, content=b'{"a":1,"b":2}', headers=headers)
+        line.append(f"{method} {where}: {answer.status_code} ran={RAN}")
+    print(f"  {label}: {' | '.join(line)}")
+
+
+for auth in ("none", "bearer"):
+    app = build(MODES[auth])
+    channel(app)
+
+    @app.options("/channels/demo")
+    def answers_preflight():
+        return Response(headers=CORS)
+
+    app.add_middleware(PostOnly, source="/channels/demo", change={"path": "/tools/add"})
+    asked = TestClient(app, base_url=HERE).options("/channels/demo", headers=ASK)
+    print(f"  preflight, the channel answers OPTIONS, only POST is rewritten, {auth}: {asked.status_code}", end=" ")
+    print(f"allow-origin={asked.headers.get('access-control-allow-origin')}")
+    show(f"then the POST with the token, {auth}", app, "POST", "/channels/demo", "/tools/add", *SENDERS[FOREIGN_TOKEN])
+
+    app = build(MODES[auth])
+    channel(app)
+
+    @app.options("/private")
+    def private_options():
+        RAN.append("own route")
+        return {}
+
+    app.add_middleware(Rewrite, source="/channels/demo", change={"path": "/private"})
+    show(f"(b) the target accepts OPTIONS, a preflight, {auth}", app, "OPTIONS", "/channels/demo", "/private", HERE, ASK)
+
+app = build({**MODES["bearer"], "allowed_hosts": ["x.trycloudflare.com"]})
+to_own_route(app)
+show("(b) tunnel, its name in allowed_hosts, bearer", app, "POST", "/channels/demo", "/private", *SENDERS[TUNNEL])
+app = build(MODES["bearer"])
+to_tool(app)
+relayed = {**SENDERS[REBIND_TOKEN][1], "X-Forwarded-For": "203.0.113.7"}
+show("(a) rebinding, token, X-Forwarded-For, bearer", app, "POST", "/channels/demo", "/tools/add", HERE, relayed)
+for name, form, target in (
+    ("(a)", to_tool, "/tools/add"),
+    ("(b)", to_own_route, "/private"),
+    ("(b) with require_auth", partial(to_own_route, needs=NEEDS), "/private"),
+):
+    for sender in (PAGE, TUNNEL):
+        app = build(MODES["api-key"])
+        form(app)
+        show(f"{name} {sender}, api-key, no key", app, "POST", "/channels/demo", target, *SENDERS[sender])
+
+for auth in ("none", "bearer"):
+    app = build(MODES[auth])
+
+    @app.websocket("/channels/ws", dependencies=NEEDS)
+    async def guarded(ws: WebSocket):
+        await ws.accept()
+
+    for note, headers in (("no token", {}), ("token", {"Authorization": "Bearer tok-1"})):
+        try:
+            with TestClient(app, base_url=HERE).websocket_connect("ws://127.0.0.1:8765/channels/ws", headers=headers):
+                outcome = "accepted"
+        except Exception as error:  # noqa: BLE001 - the kind of failure is the result
+            outcome = type(error).__name__
+        print(f"  Depends(require_auth) on a WebSocket route, {auth}, {note}: {outcome}")

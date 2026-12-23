@@ -262,16 +262,22 @@ Who gets through that would be refused at the target's own path:
 | Sender | auth `none` | auth `bearer`, target without `require_auth` | auth `bearer`, a Tool or a target with `require_auth` |
 |---|---|---|---|
 | a web page without the token (cross-site or DNS rebinding) | yes | yes | no |
-| a DNS rebinding page that has the valid token | yes | yes | yes (400 at its own path) |
-| a caller through a tunnel, without the token | yes | yes (400 at its own path; close to K10) | no |
+| a DNS rebinding page that has the valid token | yes | yes | yes (at its own path 400, or 403 if the page adds `X-Forwarded-For`) |
+| a caller through a tunnel, without the token | yes | yes, unless `allowed_hosts` names the tunnel (then the route answers directly as well: K10) | no |
 | a caller from the LAN, without the token | yes, if the server can be reached there | no: the route answers it directly as well | no |
 
 `cantus serve` does not start on a non-loopback address with auth `none` unless the opt-out is set, and with the opt-out the remote gate is open anyway (read). So the LAN cell under `none` needs a server that the student starts
-on such an address while `Settings.host` still says loopback. Nothing stops `uvicorn.run(app, host="0.0.0.0")`, which a student who adds such middleware may well write. A plain cross-site page cannot send the token: the browser asks first, and the
-preflight gets 405 without a CORS header (run). A request with a foreign `Origin` and the token that does arrive runs the target (run); a page could send it only where the student's own CORS middleware lets it.
+on such an address while `Settings.host` still says loopback. Nothing stops `uvicorn.run(app, host="0.0.0.0")`, which a student who adds such middleware may well write.
 
-A WebSocket route is worse off: (b) was run for one, and all four senders without the token read it, with auth `none` and `bearer`; `require_auth` cannot serve a WebSocket route. The senders were simulated in process: the LAN by the
-address, the tunnel by its headers. `api-key` was not run.
+A plain cross-site page cannot send the token as long as its preflight is refused: 405 without a CORS header in the one shape of (a) that was run for this. It can where the student's code answers the
+preflight: their CORS middleware (K1's analysis), or a channel route that answers `OPTIONS` with CORS headers while the middleware rewrites `POST` only (run: the `POST` with the token then runs the Tool). And where the target of
+(b) accepts `OPTIONS`, the preflight itself runs it, with auth `none` and `bearer` (run).
+
+WebSocket: (b) was run, (c) was not. The page and the tunnel read the student's socket, with auth `none` and `bearer`; under `bearer` a LAN caller reads it directly as well. `require_auth` is no way out there:
+`Depends(require_auth)` on a WebSocket route ends every handshake in a `TypeError` (run). `api-key` behaves as `bearer` where it was run: (a), and (b) with and without `require_auth`, for a cross-site page and a tunnel.
+
+Every row was run in process with a test client, on the FastAPI version in the first line of `s3.txt`. None was run in a browser, over a socket, through a real tunnel or from a real LAN: the LAN is an address and the tunnel is
+headers.
 
 With the middleware of (a) alone, and no route under `/channels/`, all six requests of the probe are refused; only the JSON rule is lost, and only to a program that sends no `Origin`, which can send JSON anyway
 (`reports/T-0059/s3.txt`). In 0.7.0 nothing was checked at all. It is of K23's kind, a student's own construction, and the serve page warns of it.
@@ -303,6 +309,10 @@ describes all three forms, was then merged on the user's word. The inference cov
 token when auth is on. It added 「如果這會改變你『也接受』的決定，請告訴我。」 and proposed a corrections-only pull request. The user answered 「做更正 PR」. That is an order for T-0063; it is not recorded as an
 acceptance of the wider group of senders. **That group is undecided** (OQ-026). It was not unknown: the boundary table above lists K1 under other computers and tunnels. The questions left it out, and for these
 three forms it was measured only afterwards. The page with the token and the WebSocket route are new to the user with T-0063's pull request.
+
+**What happens to the epic if the user declines is open too.** On 2026-12-23 T-0059's session had told the user, of (b) and (c), 「不接受的話，就要開票修，epic 0002 會等那張票開出來才能關。」, and `review.md` wants the ticket before an epic is
+called done. The session proposes for this group: if the user accepts, the epic stays closed on the same condition; if they decline, a ticket is opened at once and the epic stays closed with it. That is a proposal, put to the user with
+the question, not a ruling.
 
 Not in the way by any rule, but without an owner until the user says what happens to them: the 17 proposals, the OQ-025 table and the work items of `retrospective.md`. Epic 0001 closed with such
 items deferred to a named stage 1 and indexed in one open question (OQ-016).
@@ -359,13 +369,14 @@ Not in the list because they become true or false only at the release: the sampl
 - **你已經決定的（2026-12-23）**：K1 修好了（T-0060）。K2、K3、K4、K7 先記為例外，最遲由 0.7.1 之後第一個進入 stage 1 或 stage 4 的 epic 處理（OQ-027）。
   K5、K8 到 K12、K15 到 K17、K22、K23 接受，條件在 OQ-026。K6 剩下的部分由擴大後的 T-0054 處理。
 - **你同意關閉（2026-12-23）**：你確認 K8 的條件讀成「某頁建議兩件一起做」，並同意 T-0054 擴大後的文字先留在分支 `tickets/T-0056/bounded-lists-and-text`（`e877223`）、AC-15 的第二台機器維持不跑。
-  Epic 0002 已關閉：你說可以關的時候還不知道 K1 剩下的後兩種寫法，後來你接受了它們，並直接要求合入寫明關閉的 #113。
+  Epic 0002 已關閉：你說可以關的時候還不知道 K1 剩下的後兩種寫法，後來你接受了它們，並直接要求合入寫明關閉的 #113。所以「關閉的決定在你知道三種寫法之後仍然成立」是推論，不是你的原話。
 - **你接受的 K1 剩下的情形**，都要有 `/channels/` 底下的路由，再加上你自己寫的程式；serve 頁已提醒這些寫法：
   - 你的 middleware 把請求改寫到 Tool，或改寫到你的另一條路由；或自訂 `matches()` 的路由類別拒絕請求後，由較寬的路由接手。
-  - 被跳過的是 server 自己的檢查（遠端、`Host`、`Origin`、只收 JSON）。路由自己的 `require_auth` 仍然有效：開了 bearer 時，Tool 與加了 `require_auth` 的路由會擋下沒有 token 的人。
+  - 你接受之後才補充的說明（範圍變窄）：被跳過的是 server 自己的檢查（遠端、`Host`、`Origin`、只收 JSON）。路由自己的 `require_auth` 仍然有效：開了 bearer 時，Tool 與加了 `require_auth` 的路由會擋下沒有 token 的人。
 - **還沒決定：提問時漏講的來源，沒有記成你已接受**（OQ-026）：
-  - 不只網頁，從 tunnel 進來的人也做得到；開了 bearer 也一樣，只要目標路由沒有加 `require_auth`（和你已接受的 K10 相近）。
+  - 不只網頁，從 tunnel 進來的人也做得到；開了 bearer 時，目標路由沒加 `require_auth` 就也一樣（若 `allowed_hosts` 已列出 tunnel 的名稱，本來就能直接呼叫，那是你已接受的 K10）。
   - 沒開 auth 時，從 LAN 進來的人也做得到，前提是你自己用 uvicorn 把 server 開在對外位址。`cantus serve` 不會這樣啟動，但自己用 uvicorn 時沒有東西會擋。
-  - DNS rebinding 的網頁若拿到有效 token，連 Tool 和加了 `require_auth` 的路由都能執行。一般的外站網頁不行，瀏覽器會先被擋下。
-  - 目標若是 WebSocket 路由，開了 bearer 也會被讀到，因為 `require_auth` 不能用在 WebSocket。
-- **關閉後還要記得的**：0.7.1 發版前手動看一次 OQ-026 的表；0.7.1 之後第一個進入 stage 1 或 stage 4 的 epic 要處理 OQ-027；17 項流程提案、OQ-025 與回顧裡的待辦還沒有決定。
+  - DNS rebinding 的網頁若拿到有效 token，連 Tool 和加了 `require_auth` 的路由都能執行。一般的外站網頁通常不行，因為瀏覽器的 preflight 會被拒絕；但你自己的程式若回應 preflight（CORS middleware，或 channel 路由自己處理 `OPTIONS`），就可以。
+  - middleware 把 WebSocket 連線改寫到你的另一條 WebSocket 路由時，網頁和 tunnel 來的人開了 bearer 也讀得到；`require_auth` 不能用在 WebSocket。自訂 `matches()` 的寫法沒有對 WebSocket 量過。
+  - 你的決定會影響什麼，也還沒定案。Session 的提議：接受的話，條件相同，epic 0002 維持關閉；不接受的話，立刻開票修，epic 0002 帶著那張票維持關閉。先前對你說的是「epic 0002 會等那張票開出來才能關」，所以這要由你決定。
+- **關閉後還要記得的**：K1 剩下的情形，漏講的來源還等你決定；0.7.1 發版前手動看一次 OQ-026 的表；0.7.1 之後第一個進入 stage 1 或 stage 4 的 epic 要處理 OQ-027；17 項流程提案、OQ-025 與回顧裡的待辦還沒有決定。

@@ -41,3 +41,16 @@ the changed method, `require_auth` on the target, the text of the message before
 | R6 | "Measured afterwards" reads as "unknown before" | said in the analysis |
 | R7 | This file was out of date | rewritten |
 | – | W-14 rests on a weak reason | reworded |
+
+## 4. The coordinating session's check of `d961dce`
+
+Two independent agents of that session, reported by message: no P1, P2 only. Its extra cases were run again here and are at the end of `s3.txt`.
+
+| Point | Disposition |
+|---|---|
+| "It does not reopen the epic" and a deadline were the session's own rulings | the deadline is dropped; the rest is marked as a proposal, with the declining branch, wherever the epic is called closed next to this group |
+| The preflight was run for one shape, and other code can answer it | said, and run; a target that accepts `OPTIONS` runs on the preflight itself, under `bearer` too |
+| The tunnel cell needs `allowed_hosts` not to name the tunnel | said and run |
+| WebSocket was run for (b) only; `Depends(require_auth)` raises there | said and run |
+| `api-key`; 403 with `X-Forwarded-For` | run and said |
+| Stale lines in T-0059; OQ-024's count; the inference and the later clarification in Chinese; the quoted proposal; FastAPI's version | fixed, or named in the ticket |

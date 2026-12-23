@@ -21,7 +21,7 @@ user what #113 left out:
 >
 > 如果這會改變你「也接受」的決定，請告訴我。
 
-It proposed a pull request with corrections only. The user: 「做更正 PR」. That orders this ticket. It is not recorded as an acceptance of the wider group of senders.
+It went on: 「我建議把它縮成只含更正的 PR：只改紀錄、不改程式，合入前一樣會先問你。」, and its question was 「要把 T-0063 改成只含更正的 PR 嗎？」. The user: 「做更正 PR」. That orders this ticket. It is not recorded as an acceptance of the wider group of senders.
 
 The third and fourth answers and their questions are quoted in T-0059's ticket. Two things are not. The message before the fourth question ended with 「不接受的話，就要開票修，epic 0002 會等那張票開出來才能關。」 And the coordinating session put forms (b) and (c) to the user in its own session on the same day, and relayed it:
 「K1 剩下的這兩種情形也比照接受嗎（條件：serve 頁不再寫明這些風險時重新檢視）？」 — 「比照接受」.
@@ -32,7 +32,8 @@ The third and fourth answers and their questions are quoted in T-0059's ticket. 
 - `chain-analysis.md`, `retrospective.md`, the HTML report: the same corrections, which commits closed the epic, what about the closing is an inference, and where T-0054's wider text is.
 - `reports/T-0063/`: `s3.py` and `s3.txt`, the three forms for six senders with controls, a preflight and a WebSocket; `stage6.md`.
 
-Not here: T-0059's own records, which stay as merged; the serve page (W-14 of the retrospective, undecided); the 17 process proposals; any code.
+Not here: T-0059's own records, which stay as merged. Two of its Comments are known to be stale: "before the merge" (third and fourth answers) is true of #113, not of #112; and "#112 was merged at `98ecc62`" names the head, the commit on `main`
+is `f260be5`. Nor: the serve page (W-14 of the retrospective, undecided); the 17 process proposals; any code.
 
 ## Acceptance criteria
 
@@ -48,9 +49,9 @@ Epic 0002 已隨 #113 關閉，這張票只更正紀錄，不改程式：
 
 - **範圍變窄，已告訴過你**：K1 剩下的情形跳過的是 server 自己的檢查。你的路由若自己加了 `require_auth`，開了 auth 時仍然擋得住沒有 token 的人。
 - **範圍變寬，已告訴過你**：不只網頁，從 tunnel 或 LAN 進來的人也能利用。
-- **上一點說得太寬的地方**：LAN 只在你自己把沒開 auth 的 server 開在對外位址時才算數；`cantus serve` 不會這樣啟動，但自己用 uvicorn 時沒有東西會擋。開了 bearer 時，LAN 的人沒有多得到什麼，tunnel 的人則有。
-- **範圍變寬，你還沒看過**：DNS rebinding 的網頁若拿到有效 token，經改寫後可以執行 Tool 和加了 `require_auth` 的路由（直接呼叫是 400）；目標若是 WebSocket 路由，開了 bearer 也會被讀到。
-- **需要你決定**：上面變寬的來源要不要比照接受（條件相同，epic 0002 維持關閉），還是開票修。你回答之前，紀錄寫成「未決」。
+- **上一點說得太寬的地方**：LAN 只在你自己把沒開 auth 的 server 開在對外位址時才算數；`cantus serve` 不會這樣啟動，但自己用 uvicorn 時沒有東西會擋。開了 bearer 時，LAN 的人沒有多得到什麼；tunnel 的人則有，除非 `allowed_hosts` 已列出那個 tunnel 的名稱（那是你已接受的 K10）。
+- **範圍變寬，你還沒看過**：DNS rebinding 的網頁若拿到有效 token，經改寫後可以執行 Tool 和加了 `require_auth` 的路由（直接呼叫是 400 或 403）；一般的外站網頁只有在你自己的程式回應 preflight 時才做得到。middleware 把 WebSocket 連線改寫到你的另一條 WebSocket 路由時，網頁和 tunnel 來的人開了 bearer 也讀得到，而 `require_auth` 不能用在 WebSocket。
+- **需要你決定**：上面變寬的來源要不要比照接受（條件相同），還是開票修。Session 的提議：接受的話，epic 0002 維持關閉；不接受的話，立刻開票，epic 0002 帶著那張票維持關閉。先前對你說的是「epic 0002 會等那張票開出來才能關」，所以這一點也由你決定。你回答之前，紀錄寫成「未決」。
 - 「關閉的決定在你知道三種寫法之後仍然成立」是推論，紀錄裡已標明。
 - 待你決定、不擋發版：要不要在 serve 頁加一句，說明這時只剩路由自己的 `require_auth` 有效（W-14）。
 
@@ -72,7 +73,8 @@ Epic 0002 已隨 #113 關閉，這張票只更正紀錄，不改程式：
   | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
   |---|---|---|---|---|
   | record form, paths | the first two checks | pass; only `.proj.*` | AC 4 | – |
-  | K1's remainder | `s3.py` | sixteen cases with six senders each, two preflights, eight WebSocket cases | AC 2 | a header rewritten, a nested router class, older FastAPI: read only; `api-key`, a real tunnel or LAN: not run |
-  | content | one stage-6 review, both axes, and the challenger | `reports/T-0063/stage6.md` | AC 1, AC 2, AC 3 | the fixes after them had no second review |
+  | K1's remainder | `s3.py` | sixteen cases with six senders each, two preflights, eight WebSocket cases, and the eighteen lines added after the check of the pull request | AC 2 | a header rewritten, a nested router class, older FastAPI: read only; (c) for a WebSocket, a browser, a real tunnel or LAN: not run |
+  | content | one stage-6 review, both axes, and the challenger | `reports/T-0063/stage6.md` | AC 1, AC 2, AC 3 | the fixes after them were checked by the coordinating session at `d961dce`; the fixes after that check were not |
 
 - Stage 8 (2026-12-23), in Chromium 156 on the working tree that became this commit: the HTML report shows the opening and the decisions; no sideways scroll, no external request.
+  The sentences changed after the check of `d961dce` were checked in the file, not on screen.

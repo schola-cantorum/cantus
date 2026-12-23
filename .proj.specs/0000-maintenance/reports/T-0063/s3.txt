@@ -123,3 +123,22 @@ fastapi 0.168.4
   auth bearer page, DNS rebinding          /channels/ws: read 'own route' | /ws: 400
   auth bearer through a tunnel             /channels/ws: read 'own route' | /ws: 400
   auth bearer from the LAN                 /channels/ws: read 'own route' | /ws: read 'own route'
+== added after the check of PR #114
+  preflight, the channel answers OPTIONS, only POST is rewritten, none: 200 allow-origin=http://evil.example
+  then the POST with the token, none: POST /channels/demo: 200 ran=['Tool'] | POST /tools/add: 403 ran=[]
+  (b) the target accepts OPTIONS, a preflight, none: OPTIONS /channels/demo: 200 ran=['own route'] | OPTIONS /private: 403 ran=[]
+  preflight, the channel answers OPTIONS, only POST is rewritten, bearer: 200 allow-origin=http://evil.example
+  then the POST with the token, bearer: POST /channels/demo: 200 ran=['Tool'] | POST /tools/add: 403 ran=[]
+  (b) the target accepts OPTIONS, a preflight, bearer: OPTIONS /channels/demo: 200 ran=['own route'] | OPTIONS /private: 403 ran=[]
+  (b) tunnel, its name in allowed_hosts, bearer: POST /channels/demo: 200 ran=['own route'] | POST /private: 200 ran=['own route']
+  (a) rebinding, token, X-Forwarded-For, bearer: POST /channels/demo: 200 ran=['Tool'] | POST /tools/add: 403 ran=[]
+  (a) page, cross-site text/plain, api-key, no key: POST /channels/demo: 401 ran=[] | POST /tools/add: 403 ran=[]
+  (a) through a tunnel, api-key, no key: POST /channels/demo: 401 ran=[] | POST /tools/add: 401 ran=[]
+  (b) page, cross-site text/plain, api-key, no key: POST /channels/demo: 200 ran=['own route'] | POST /private: 403 ran=[]
+  (b) through a tunnel, api-key, no key: POST /channels/demo: 200 ran=['own route'] | POST /private: 400 ran=[]
+  (b) with require_auth page, cross-site text/plain, api-key, no key: POST /channels/demo: 401 ran=[] | POST /private: 403 ran=[]
+  (b) with require_auth through a tunnel, api-key, no key: POST /channels/demo: 401 ran=[] | POST /private: 401 ran=[]
+  Depends(require_auth) on a WebSocket route, none, no token: TypeError
+  Depends(require_auth) on a WebSocket route, none, token: TypeError
+  Depends(require_auth) on a WebSocket route, bearer, no token: TypeError
+  Depends(require_auth) on a WebSocket route, bearer, token: TypeError

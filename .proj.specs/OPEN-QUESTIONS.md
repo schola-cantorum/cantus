@@ -1073,7 +1073,7 @@ case; epic 0002 now carries C2. Recorded by T-0031 from the retrospective's cand
   done" (`docs/agents/review.md:155-156`).
 - Verified: the one-off exception and its terms
   (`.proj.specs/0001-tool-rename-phase-one/review/chain-analysis.md:213-229`).
-- Added on 2026-12-23: the second case has come, and both conditions of "Revisit when" are met. Epic 0002 closes on sixteen exceptions (OQ-026, twelve; OQ-027,
+- Added on 2026-12-23: the second case has come, and both conditions of "Revisit when" are met. Epic 0002 closes on sixteen exceptions (OQ-026, twelve, one of them undecided in part; OQ-027,
   four). The user approved fifteen of them in two answers, **not case by case as "Blocks" below asks**, and of the last, K1's remainder, form (a) together with two other points in a third and forms (b) and (c) by themselves in a fourth; and nothing but a person rereads their conditions. A clause is proposal P-14 of
   `.proj.specs/0002-serve-hardening/review/retrospective.md`, which the user has not decided; so this stays open.
 
@@ -1181,21 +1181,30 @@ Who gets through that would be refused at the target's own path:
 | Sender | auth `none` | auth `bearer`, target without `require_auth` | auth `bearer`, a Tool or a target with `require_auth` |
 |---|---|---|---|
 | a web page without the token (cross-site or DNS rebinding) | yes | yes | no |
-| a DNS rebinding page that has the valid token | yes | yes | yes (400 at its own path) |
-| a caller through a tunnel, without the token | yes | yes (400 at its own path; close to K10) | no |
+| a DNS rebinding page that has the valid token | yes | yes | yes (at its own path 400, or 403 if the page adds `X-Forwarded-For`) |
+| a caller through a tunnel, without the token | yes | yes, unless `allowed_hosts` names the tunnel (then the route answers directly as well: K10) | no |
 | a caller from the LAN, without the token | yes, if the server can be reached there | no: the route answers it directly as well | no |
 
 `cantus serve` does not start on a non-loopback address with auth `none` unless the opt-out is set, and with the opt-out the remote gate is open anyway (read). So the LAN cell under `none` needs a server that the student starts
-on such an address while `Settings.host` still says loopback. Nothing stops `uvicorn.run(app, host="0.0.0.0")`, which a student who adds such middleware may well write. A plain cross-site page cannot send the token: the browser asks first, and the
-preflight gets 405 without a CORS header (run). A request with a foreign `Origin` and the token that does arrive runs the target (run); a page could send it only where the student's own CORS middleware lets it.
+on such an address while `Settings.host` still says loopback. Nothing stops `uvicorn.run(app, host="0.0.0.0")`, which a student who adds such middleware may well write.
 
-A WebSocket route is worse off: (b) was run for one, and all four senders without the token read it, with auth `none` and `bearer`; `require_auth` cannot serve a WebSocket route. The senders were simulated in process: the LAN by the
-address, the tunnel by its headers. `api-key` was not run.
+A plain cross-site page cannot send the token as long as its preflight is refused: 405 without a CORS header in the one shape of (a) that was run for this. It can where the student's code answers the
+preflight: their CORS middleware (K1's analysis), or a channel route that answers `OPTIONS` with CORS headers while the middleware rewrites `POST` only (run: the `POST` with the token then runs the Tool). And where the target of
+(b) accepts `OPTIONS`, the preflight itself runs it, with auth `none` and `bearer` (run).
+
+WebSocket: (b) was run, (c) was not. The page and the tunnel read the student's socket, with auth `none` and `bearer`; under `bearer` a LAN caller reads it directly as well. `require_auth` is no way out there:
+`Depends(require_auth)` on a WebSocket route ends every handshake in a `TypeError` (run). `api-key` behaves as `bearer` where it was run: (a), and (b) with and without `require_auth`, for a cross-site page and a tunnel.
+
+Every row was run in process with a test client, on the FastAPI version in the first line of `s3.txt`. None was run in a browser, over a socket, through a real tunnel or from a real LAN: the LAN is an address and the tunnel is
+headers.
 
 **Undecided: the wider group of senders.** When accepting, the user was told of web pages, and that authentication does not stop (b) and (c). That `require_auth` does stop them makes the accepted risk narrower. The callers through a
 tunnel and from the LAN, the page with the token, and WebSocket routes make it wider. The user was told of the first two after #113 was merged, was asked to say so if it changed their decision, and answered 「做更正 PR」, which is not
-recorded as an acceptance; the last two are put to them with T-0063's pull request. The acceptance above does not cover this group until the user says so. It needs their word before the next epic enters stage 1 or stage 4 (as OQ-027),
-or a ticket. It does not reopen epic 0002: the user closed it, and the forms and what brings them back are the same.
+recorded as an acceptance; the last two are put to them with T-0063's pull request. The acceptance above does not cover this group until the user says so.
+
+**What happens to the epic if the user declines is open too.** On 2026-12-23 T-0059's session had told the user, of (b) and (c), 「不接受的話，就要開票修，epic 0002 會等那張票開出來才能關。」, and `review.md` wants the ticket before an epic is
+called done. The session proposes for this group: if the user accepts, the epic stays closed on the same condition; if they decline, a ticket is opened at once and the epic stays closed with it. That is a proposal, put to the user with
+the question, not a ruling.
 
 How to check the condition, which reads 「serve 頁不再寫明這些風險時，就重新檢視」 as the user saw it and governs: it is met when the page loses the sense of either of these two statements. Both are at `docs/site/protocols/serve.md:221` on `5363667`, and in the
 zh-tw mirror: "if a middleware of yours changes them afterwards, the request can end up at another route, where the checks would have refused it", and "a route or router class that overrides `matches()` can also lead to an unchecked
