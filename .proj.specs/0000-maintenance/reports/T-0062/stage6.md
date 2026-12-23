@@ -14,7 +14,7 @@ checkout did not change while they read. No high-severity finding.
 | F7, S-14 | The one visible sign, uvicorn's log line, is not named; "stops" can be read as an exit | low | fixed |
 | F8 | "keeps it stopped" in the ticket was not measured | low | fixed |
 | F9, S-2 | The test plan table had a shifted row, no P row and two columns missing | med | fixed |
-| F10, S-15 (last) | `serve.md` does not say that auth does not stop this | low | not here (AC 3); reported to the coordinating session |
+| F10, S-15 (last) | `serve.md` does not say that auth does not stop this | low | reported, then added to this ticket by the coordinating session's decision: a paragraph on the serve page and its mirror |
 | S-1 | No coverage report | med | fixed |
 | S-3 | "Revisit when" sits in a ticket nobody reads at the next release | med | the ticket names who carries it; an `OPEN-QUESTIONS.md` entry was not added, because T-0059 is editing that file |
 | S-4 | No usable advice for readers who follow the tunnel pages | med | fixed: treat it as possible, close the tunnel after use, and no setting was found |
@@ -29,5 +29,12 @@ Fixed in `60ee2dd`. Both transcripts: `claude-opus-5-6`, effort `high`, Claude C
 ## Delta review of `60ee2dd`
 
 One fresh `harness-reviewer`, Spec axis, on the fix alone (`claude-opus-5-6`, `high`, 2.1.354): 0 high, 0 medium, 9 low, all fixed in the commit that adds this section. Two change the
-shipped entry, one phrase each: which parsers must both be absent (D3), and that it is `cantus serve` that has no setting (D1). D2 and D4 to D9 are in these records. By the
-one-review rule the two phrases were not sent to another round.
+shipped entry, one phrase each: which parsers must both be absent (D3), and that it is `cantus serve` that has no setting (D1). D2 and D4 to D9 are in these records. The two phrases were read
+in the next round.
+
+## Delta review of `24aadfb`: the serve page, and the two phrases above
+
+One fresh `harness-reviewer`, Spec axis: 0 high, 3 medium, 9 low. The two phrases are right. All findings on the page are fixed in the commit that adds this section: it says that installing
+`httptools` or `zttp` was not tested (E1), what a reader can do (E2), that auth stays on (E6), who can send the request, in a paragraph of its own (E7), "before cantus checks anything" (E8),
+a duration like the entry's (E9), the sentence of the TUI page for the link (E10) and two words (E11). In the records: AC 5 in both tables and the stage-8 record of the page (E3), the
+page in "Revisit when" (E4), this file (E5), the Chinese summary (E12).

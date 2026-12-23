@@ -41,7 +41,7 @@ Not here: any change of dependency or parser, a limit in `cantus serve`, and the
 0.7.0 也有。修正要等上游合入並發行，所以 0.7.1 先寫進已知問題。
 
 讀者能做的是只綁 `127.0.0.1`、前面不放 tunnel 或 proxy，也不要把 port 開放給不信任的網路；同一台電腦上的其他使用者仍然送得到。在 Chromium 裡沒找到讓網頁觸發它的方法，但試的寫法
-不多。經過 Cloudflare Tunnel 時會不會發生沒有測，條目請讀者當作可能發生。serve 頁也在提醒讀者開 auth 的地方補了一句：auth 擋不住這種停住，細節見變更紀錄。
+不多。經過 Cloudflare Tunnel 時會不會發生沒有測，條目請讀者當作可能發生。serve 頁也在提醒讀者開 auth 的地方補了一段：auth 擋不住這個問題、可以怎麼做，細節見變更紀錄。
 
 ## Comments
 
@@ -59,21 +59,22 @@ Not here: any change of dependency or parser, a limit in `cantus serve`, and the
   | check (existing) | `npm run docs:build` | the site builds | site | AC 3 | – |
   | check (one-off) | `git diff --name-only` against `main` | only the listed paths | branch | AC 3 | – |
   | P | the h11 entry of `CHANGELOG.md` | each sentence against `research.md` | the entry | AC 1, AC 2 | judged at stage 6 |
+  | P | the added paragraph of the serve page | each sentence against the entry; both locales say the same | both locales | AC 5 | judged at the delta reviews |
 
 - Coverage report (2026-12-23).
 
   | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
   |---|---|---|---|---|
-  | `tests/docs` | 538 | all pass | AC 3 | – |
+  | `tests/docs` | 538, rerun after the serve page changed | all pass | AC 3 | – |
   | site build | `npm run docs:build` | completes | AC 3 | – |
   | paths | `git diff --name-only` | only the listed paths | AC 3 | – |
-  | wording | two stage-6 axes and one delta review | `reports/T-0062/stage6.md` | AC 1, AC 2 | what `research.md` lists as not measured |
+  | wording | two stage-6 axes and three delta reviews | `reports/T-0062/stage6.md` | AC 1, AC 2, AC 5 | what `research.md` lists as not measured |
 
 - Stage 8 (2026-12-23), the built site in Chromium 156: the changelog page in both locales shows the entry with its five sub-items between the `cantus tui` entries and `orjson`,
   and its link points at python-hyper/h11 pull request 233. The build was that of `60ee2dd`; two phrases changed after it (`reports/T-0062/stage6.md`).
 - **Revisit when h11 releases a version above 0.16.0.** Nothing signals that: there is no advisory, and the audit pins nothing. ADR-0013 and the sign-off list do
   not mention it. The coordinating session was asked to put it on its checklist for the 0.7.1 release; for later releases the session that prepares one looks at
-  PyPI by hand, repeats the measurement of `research.md`, and then removes or corrects the entry. A lower bound on h11 or uvicorn in the `serve` extra would
+  PyPI by hand, repeats the measurement of `research.md`, and then removes or corrects the entry and the paragraph on the serve page and its mirror. A lower bound on h11 or uvicorn in the `serve` extra would
   be a dependency change and the user's decision.
 - Scope addition (2026-12-23): `docs/site/protocols/serve.md` did not say that auth does not stop this, which stage 6 had found (F10) and this ticket had reported. The
   coordinating session decided to add it here; the user sees it at the merge.
