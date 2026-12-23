@@ -7,8 +7,8 @@
 | 函式 | 方向 | 依賴 |
 | --- | --- | --- |
 | `expose_as_anthropic_memory_tool(memory)` | cantus → Anthropic API | core install（不需外部 SDK） |
-| `export_as_mcp_server(tools, *, name, version)` | cantus → MCP server | `pip install cantus-agent[mcp]` |
-| `import_mcp_server(*, transport, command_or_url)` | MCP server → cantus | `pip install cantus-agent[mcp]` |
+| `export_as_mcp_server(tools, *, name, version)` | cantus → MCP server | `pip install "cantus-agent[mcp]"` |
+| `import_mcp_server(*, transport, command_or_url)` | MCP server → cantus | `pip install "cantus-agent[mcp]"` |
 
 設計原則：
 
@@ -161,12 +161,12 @@ LangChain、DSPy、HuggingFace（`smolagents`）與 OpenHands 的 adapter 都已
 
 | 函式 | 方向 | 依賴 |
 | --- | --- | --- |
-| `expose_as_langchain_tool(tool)` | cantus → LangChain | `pip install cantus-agent[langchain]` |
-| `import_langchain_tool(tool)` | LangChain → cantus | `pip install cantus-agent[langchain]` |
-| `expose_as_dspy_tool(tool)` | cantus → DSPy | `pip install cantus-agent[dspy]` |
-| `import_dspy_tool(tool)` | DSPy → cantus | `pip install cantus-agent[dspy]` |
-| `expose_as_hf_tool(tool)` | cantus → HuggingFace `smolagents.Tool`（v0.3.3 僅 export；v0.3.4 補上 import） | `pip install cantus-agent[huggingface]` |
-| `expose_as_openhands_action(tool)` | cantus → OpenHands（僅 export） | `pip install cantus-agent[openhands]`（僅 Python 3.12） |
+| `expose_as_langchain_tool(tool)` | cantus → LangChain | `pip install "cantus-agent[langchain]"` |
+| `import_langchain_tool(tool)` | LangChain → cantus | `pip install "cantus-agent[langchain]"` |
+| `expose_as_dspy_tool(tool)` | cantus → DSPy | `pip install "cantus-agent[dspy]"` |
+| `import_dspy_tool(tool)` | DSPy → cantus | `pip install "cantus-agent[dspy]"` |
+| `expose_as_hf_tool(tool)` | cantus → HuggingFace `smolagents.Tool`（v0.3.3 僅 export；v0.3.4 補上 import） | `pip install "cantus-agent[huggingface]"` |
+| `expose_as_openhands_action(tool)` | cantus → OpenHands（僅 export） | `pip install "cantus-agent[openhands]"`（僅 Python 3.12） |
 
 設計原則延續 v0.3.2 的 `adapters.md`：純包裝層、`Tool.spec_for_llm()` 形狀不變、`Registry.KINDS` 不變、不引入 `Adapter` ABC。錯誤命名沿用 `<framework>_handshake_failed` / `<framework>_remote_error` 的慣例。
 

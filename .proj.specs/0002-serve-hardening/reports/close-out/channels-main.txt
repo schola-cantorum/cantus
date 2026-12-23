@@ -1,0 +1,28 @@
+== settings {}
+cross-site POST /bot/run                  {"detail":"Host not allowed"} [400]
+cross-site POST /channels/run             {"agent":"channels"} [200]
+relayed GET /index.html                   {"detail":"Remote access requires authentication"} [403]
+relayed GET /channels/..%2Findex.html     STATIC-FILE [200]
+cross-origin WebSocket /bot/ws            InvalidStatus: server rejected WebSocket connection: HTTP 403
+cross-origin WebSocket /channels/ws       accepted, read back: answer from the agent: secret-channels
+-- server output
+version 0.7.0 has guard True
+refused host: POST "/bot/run" host="evil.example:55100" forwarding="none" advice="open http://localhost:55100 or http://127.0.0.1:55100; a name of your own for this machine can go in allowed_hosts"
+ROUTE RAN run agent=channels
+refused remote: GET "/index.html" address="127.0.0.1:55100" forwarding="x-forwarded-for"
+refused remote: WEBSOCKET "/bot/ws" address="127.0.0.1:55100" forwarding="x-forwarded-for"
+ROUTE RAN ws room=channels message=hi
+== settings {"auth_mode":"bearer","bearer_token":"tok-1"}
+cross-site POST /bot/run                  {"detail":"Host not allowed"} [400]
+cross-site POST /channels/run             {"agent":"channels"} [200]
+relayed GET /index.html                   {"detail":"Host not allowed"} [400]
+relayed GET /channels/..%2Findex.html     STATIC-FILE [200]
+cross-origin WebSocket /bot/ws            InvalidStatus: server rejected WebSocket connection: HTTP 403
+cross-origin WebSocket /channels/ws       accepted, read back: answer from the agent: secret-channels
+-- server output
+version 0.7.0 has guard True
+refused host: POST "/bot/run" host="evil.example:55210" forwarding="none" advice="open http://localhost:55210 or http://127.0.0.1:55210; a name of your own for this machine can go in allowed_hosts"
+ROUTE RAN run agent=channels
+refused host: GET "/index.html" host="evil.example" forwarding="x-forwarded-for" advice="this request came through a relay: send a credential, turning authentication on first if it is off; add the relay's host name to allowed_hosts only with authentication on"
+refused origin: WEBSOCKET "/bot/ws" origin="http://evil.example" advice="a web page at this origin sent the request; if the page is yours, add its origin to allowed_origins (a page on another origin also needs CORS middleware of your own); otherwise nothing needs changing"
+ROUTE RAN ws room=channels message=hi

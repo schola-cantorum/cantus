@@ -1,0 +1,26 @@
+== settings {}
+cross-site POST /bot/run                  {"agent":"bot"} [200]
+cross-site POST /channels/run             {"agent":"channels"} [200]
+relayed GET /index.html                   STATIC-FILE [200]
+relayed GET /channels/..%2Findex.html     STATIC-FILE [200]
+cross-origin WebSocket /bot/ws            accepted, read back: answer from the agent: secret-bot
+cross-origin WebSocket /channels/ws       accepted, read back: answer from the agent: secret-channels
+-- server output
+version 0.7.0 has guard False
+ROUTE RAN run agent=bot
+ROUTE RAN run agent=channels
+ROUTE RAN ws room=bot message=hi
+ROUTE RAN ws room=channels message=hi
+== settings {"auth_mode":"bearer","bearer_token":"tok-1"}
+cross-site POST /bot/run                  {"agent":"bot"} [200]
+cross-site POST /channels/run             {"agent":"channels"} [200]
+relayed GET /index.html                   STATIC-FILE [200]
+relayed GET /channels/..%2Findex.html     STATIC-FILE [200]
+cross-origin WebSocket /bot/ws            accepted, read back: answer from the agent: secret-bot
+cross-origin WebSocket /channels/ws       accepted, read back: answer from the agent: secret-channels
+-- server output
+version 0.7.0 has guard False
+ROUTE RAN run agent=bot
+ROUTE RAN run agent=channels
+ROUTE RAN ws room=bot message=hi
+ROUTE RAN ws room=channels message=hi

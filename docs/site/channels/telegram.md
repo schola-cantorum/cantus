@@ -5,7 +5,7 @@ This walkthrough takes you from zero to a Telegram bot wired into `cantus serve`
 ## 0. What you'll need
 
 - A Telegram account (signed in through the app).
-- `cantus-agent[serve]>=0.7.0` and `cloudflared` installed.
+- `cantus-agent[serve]` 0.7.0 or later (`uv pip install "cantus-agent[serve]>=0.7.0"`) and `cloudflared`, both installed.
 
 ## 1. Register a bot with `@BotFather`
 

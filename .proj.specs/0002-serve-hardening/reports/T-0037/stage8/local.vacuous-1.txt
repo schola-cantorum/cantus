@@ -1,0 +1,63 @@
+## build
+<s8>/venv/lib/python3.13/site-packages/cantus/__init__.py
+0.7.0 3.13.11 macOS-27.2.1-arm64-arm-64bit-Mach-O
+## strays before
+none
+
+## 1. cantus serve --host 0.0.0.0 (auth none)
+exit status: 1
+stderr:
+cantus serve: error: cannot import registry from 's8_registry:registry': No module named 's8_registry'
+uvicorn start lines in stderr: 0
+port 18765 not listening
+
+## 2. cantus serve --host 127.0.0.1 --allow-unauthenticated-remote
+NOT BOUND
+local POST /tools/add: 000 cat: 2.body: No such file or directory
+
+relayed POST /tools/add (X-Forwarded-For): 000 cat: 2r.body: No such file or directory
+
+./s8_local.sh: line 21: kill: (9094) - No such process
+stderr:
+cantus serve: error: cannot import registry from 's8_registry:registry': No module named 's8_registry'
+opt-out warning count: 0
+
+## 3. uvicorn.run(app, host="0.0.0.0") with default Settings; LAN address <lan-ip>
+pid 9351 bound 18765
+POST http://<lan-ip>:18765/tools/add: 403 {"detail":"Remote access requires authentication"}
+POST http://127.0.0.1:18765/tools/add: 200 {"result":3}
+
+## 4. real WebSocket handshakes against the same process
+connected; first message: hello
+handshake refused: HTTP 403 {"detail":"Remote access requires authentication"}
+  curl> HTTP/1.1 403 Forbidden
+  curl> content-type: application/json
+  curl> content-length: 50
+  curl> Date: Thu, 10 Dec 2026 13:52:17 GMT
+  curl> Connection: close
+  curl> 
+  curl> {"detail":"Remote access requires authentication"}
+server stderr:
+<s8>/run/s8_uvicorn_any.py:10: UserWarning: cantus.serve: the /introspection endpoints are enabled and reachable without authentication (auth_mode=none). Anyone who can reach this server can read its introspection data. Set auth_mode to bearer or api-key to require credentials.
+  app = serve(registry)
+INFO:     Started server process [9351]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:18765 (Press CTRL+C to quit)
+refused remote: POST "/tools/add" address="<lan-ip>:18765" forwarding="none"
+INFO:     <client> - "WebSocket /ws" [accepted]
+INFO:     connection open
+refused remote: WEBSOCKET "/ws" address="127.0.0.1:18765" forwarding="x-forwarded-for"
+INFO:     1.2.3.4:0 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+refused remote: WEBSOCKET "/ws" address="127.0.0.1:18765" forwarding="x-forwarded-for"
+INFO:     1.2.3.4:0 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [9351]
+
+## strays after
+none
+port 18765 free

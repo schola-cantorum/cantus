@@ -68,7 +68,7 @@ You should see the agent's reply. With a capable model it invokes the `add` tool
 Once your `Registry` is exposed as a top-level binding in a module, you can start the FastAPI server from the shell — no need to write `import uvicorn` yourself. Install the `serve` extra:
 
 ```bash
-pip install cantus-agent[serve]
+uv pip install "cantus-agent[serve]"
 ```
 
 Turn on bearer auth from the first start. Generate a random token with a command that works on all three operating systems, and keep the value to yourself:
@@ -135,7 +135,7 @@ set CANTUS_SERVE_BEARER_TOKEN=<token>
 Then install the extra and start the dashboard:
 
 ```bash
-pip install cantus-agent[tui]
+uv pip install "cantus-agent[tui]"
 cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 ```
 
