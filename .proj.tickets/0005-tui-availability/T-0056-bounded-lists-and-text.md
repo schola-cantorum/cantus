@@ -14,8 +14,9 @@ escaped. Shared rules: `.proj.specs/0005-tui-availability/ticket-rules.md`.
 
 ## Deliverable
 
-Whatever an answer of up to 1 MiB holds, every pane draws within the 1 s that M4 promises, and says when
-it left something out.
+Whatever an answer of up to 1 MiB holds, every pane draws a limited amount, and says when it left something out.
+M4's 1 s is not shown here: the plan, "The 1 s", says what was measured, and since 2026-12-23 T-0049 has to show it (the
+user's decision, in T-0049's criteria).
 
 ## Acceptance criteria
 
@@ -57,7 +58,7 @@ text that shows that its data was drawn; `control`.
   50,000」), and later that day the departures that had not been named to them before (「核准其餘偏離」), so all of them are approved. The rest was adopted under their
   delegation of 2026-12-22. Merging needs an approval of its own.
 - Contract items for T-0057 (ticket-rules, section 2):
-  - **Every pane** draws at most 1000 rows or lines and 50,000 characters as shown; whole rows, lines or `gated_routes` after that are hidden. Its title,
+  - **Every pane** draws at most 1000 rows or lines and 50,000 characters as shown (Permissions and the Inspector up to 600 more, for the lines above the routes and the trace); whole rows, lines or `gated_routes` after that are hidden. Its title,
     in the top border, then ends with ` · N hidden`, or with ` · long text cut` when a value was cut or argument names were left out.
   - One value has at most 500 characters and then `…`; 80 for the two values of a dataflow edge and for `source` and `status` in the
     Inspector's header; 24 for the version, `auth_mode` and queue depth in Health. The argument names of a Tool end with `, …`
@@ -80,7 +81,7 @@ text that shows that its data was drawn; `control`.
 
   | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
   |---|---|---|---|---|
-  | panes and `CantusTUI` through the pilot, format helpers; rows 1 to 20 | 60 tests in `tests/tui/test_bounds.py`, about 30 s. The first version of the file was red before the change; the final one, run on the code of `60371a8` by the outside check, has 40 failures, one at least for every R row | `tests/tui` as a whole: `_text.py` 100 %, `widgets.py` 98 % of lines and branches (this file alone: 96 % and 93 %). 42 mutations, named with their result in `reports/T-0056/mutations.txt`, all caught | AC-11, AC-12, the notices of AC-05 (TR-20), R2-4, C2-2, C2-3, V2-17, R2-8 | in `widgets.py` the deprecated names, which other tests cover |
+  | panes and `CantusTUI` through the pilot, format helpers; rows 1 to 20 | 60 tests in `tests/tui/test_bounds.py`, about 30 s. The first version of the file was red before the change; the final one, run on the code of `60371a8` by the outside check, has 40 failures, one at least for every R row (46 failures with the six tests that came after it) | `tests/tui` as a whole: `_text.py` 100 %, `widgets.py` 98 % of lines and branches (this file alone: 96 % and 93 %). 42 mutations, named with their result in `reports/T-0056/mutations.txt`, all caught | AC-11, AC-12, the notices of AC-05 (TR-20), R2-4, C2-2, C2-3, V2-17, R2-8 | in `widgets.py` the deprecated names, which other tests cover |
   | pages, rows 21 and 22 | 3 cases in `tests/docs/test_tui_page.py`, written after the page and seen to fail on the pages of `60371a8`; the prose was judged by reviewers, the `curl` command was run against `bearer` and `api-key` servers | - | AC-15 (TR-58, TR-59) | PowerShell |
   | full suite | 3035 passed, 3 skipped (Python 3.13), on `9fde175`; after merging `main` (T-0042, T-0061) 3514 tests, all passed but `test_keyboard_interrupt_exits_0`, which gives `cantus serve` 1.5 s to start: it failed once at a load of 17 and passed three times alone. Before: 3029 passed on `b3a4000`; after it only pages, one test and records changed, and `tests/tui` and `tests/docs` passed again | - | - | - |
 

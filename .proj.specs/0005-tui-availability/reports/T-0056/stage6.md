@@ -145,7 +145,7 @@ three P1 and nine P2, all in tests and records. Their reports are local, in `.sc
 |---|---|---|---|
 | F1 | "with room" is not true, and the figures of the attack are in no file | P1 | "with room" and the raw output in `163b48e`; repeated runs with their load: `stage8/repeated.txt` |
 | F2 | TR-36 and AC-09 are not among the departures | P1 | added, with a test, and a note in T-0055 |
-| F3 | the branch says that the user has not read the plan, the pull request that they approved | P1 | the approval in `163b48e`; now with its scope, and the user is asked again |
+| F3 | the branch says that the user has not read the plan, the pull request that they approved | P1 | the approval in `163b48e`; then with its scope; since then the user approved the rest too, see the plan |
 | F4 | `8793f26` changed both pages without a fresh review | P2 | reviewed together with this change, see below |
 | F5 | the version that Health cuts is at `/health` | P2 | fixed on both pages |
 | F6 | measurements and mutations do not name their build | P2 | `measure.py` prints the place, a digest of the code and the load; `mutations.txt` names its commit |

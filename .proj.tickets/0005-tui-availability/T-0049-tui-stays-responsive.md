@@ -39,6 +39,11 @@ that is no longer selected is not drawn.
 - The TUI page and its mirror: `r` does nothing while a refresh runs; the shell prompt can wait for a name
   lookup after `q` (TR-58, TR-59).
 
+- **M4's 1 s with the slowest answer known** (moved here from T-0056 by the user on 2026-12-23): `reports/T-0056/measure/keys.py`, on the machine that
+  runs stage 8 and while it is quiet as that script defines it, with `poll` and with `r`, at 140x40 and at 80x24, 20 presses each: **no press over 1 s in
+  any of the four runs.** A run in which the machine was not quiet, before or after, counts for nothing and is run again. If a press is over, the ticket
+  is not done and the promise goes back to the user; the script, its data and this rule are not made easier.
+
 ## Review findings carried
 
 V2-2 (P1); C2-4 (part), C2-13 (part), V2-16, K2-3, K2-4, K2-8, R2-9 (P2).
@@ -47,6 +52,8 @@ V2-2 (P1); C2-4 (part), C2-13 (part), V2-16, K2-3, K2-4, K2-8, R2-9 (P2).
 
 AC-17 (TR-62): `startup`, `startup-health`, `refresh`, `highlight`, `select`. TR-65: `late-answer`. TR-66: the four
 `quit-` scenarios on Python 3.13 and 3.10. `control`.
+
+The four runs of `measure/keys.py` (above), with their output in this ticket's records.
 
 ## 給使用者（zh-TW）
 
@@ -57,7 +64,5 @@ AC-17 (TR-62): `startup`, `startup-health`, `refresh`, `highlight`, `select`. TR
 ## Comments
 
 - 2026-12-23, from the outside check of T-0056, confirmed by T-0056's session: **`r` and a digit 20 ms later takes over 1 s** within the limits of T-0056 (median 1.04 s, 20 of 25, on a quiet M1), because
-  `action_refresh` awaits `_fetch()` in the message queue. In a worker the same answer gave no key over 1 s. T-0056 therefore does not claim M4's 1 s after `r`; **this ticket has to show it**: a stage 8
-  scenario with that answer (three tables of 1000 rows with 49 CJK characters that all differ; Permissions, Dataflow and the trace full to 50,000; the rest of each MiB `{}`; cursor on row 3; Inspector tab),
-  `r` then a digit, at least 20 times, also at 80x24. Figures: `reports/T-0056/measure/refresh-key.txt`. If it still fails, the promise goes back to the user.
+  `action_refresh` awaits `_fetch()` in the message queue. In a worker the same answer gave no key over 1 s. T-0056 therefore does not claim M4's 1 s after `r`; **this ticket has to show it**, see the acceptance criteria, which have the rule. Figures: `reports/T-0056/measure/refresh-key.txt`.
   **The user agreed to this on 2026-12-23.** Asked: 「上限維持 50,000，「1 秒」改由 T-0049 達成，可以嗎？」 Answer: 「可以，維持 50,000」.

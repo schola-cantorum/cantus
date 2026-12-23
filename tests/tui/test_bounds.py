@@ -199,8 +199,25 @@ async def test_a_number_goes_before_a_cut() -> None:
 
 
 @asynchronous
-async def test_a_cut_in_the_header_of_the_inspector_is_told() -> None:
-    app = _app(client(sessions=[{"id": "r1", "source": "s" * (LINE + 1)}], steps=[{}]))
+async def test_the_same_in_panes_of_lines() -> None:
+    routes = [LONG, *(f"/{i:097}" for i in range(510))]
+    nodes, steps = [{"id": LONG}] + [{}] * 1000, [{"summary": LONG}] + [{}] * 1000
+    app = _app(client(permissions={"gated_routes": routes}, dataflow={"nodes": nodes}, steps=steps))
+    async with app.run_test(size=(140, 40)) as pilot:
+        await pilot.pause()
+        assert app.query_one(DataflowPane).border_title == "Dataflow · 1 hidden"
+        assert app.query_one(InspectorPane).border_title == "Inspector · 1 hidden"
+        assert app.query_one(PermissionsPane).border_title == f"Permissions · {511 - 1 - (PANE - VALUE - 3) // 100} hidden"
+
+
+@asynchronous
+@pytest.mark.parametrize("key", ["source", "status"])
+@pytest.mark.parametrize("traced", [True, False], ids=["steps", "no trace"])
+async def test_a_cut_in_the_header_of_the_inspector_is_told(key: str, traced: bool) -> None:
+    server = client(sessions=[{"id": "r1", key: "s" * (LINE + 1)}], steps=[{}])
+    if not traced:
+        server.results["workflow"] = None
+    app = _app(server)
     async with app.run_test(size=(140, 40)) as pilot:
         await pilot.pause()
         assert app.query_one(InspectorPane).border_title == "Inspector · long text cut"
@@ -393,7 +410,7 @@ CASES = {
 for name, call in CASES.items():
     best = 9.0
     for _ in range(3):
-        start = time.perf_counter(); text = call(); best = min(best, time.perf_counter() - start)
+        start = time.process_time(); text = call(); best = min(best, time.process_time() - start)
         if best < 1: break
     lines = text.splitlines()
     print(name, len(lines), lines[-1], best < 1, sep="|", flush=True)
@@ -401,7 +418,7 @@ for name, call in CASES.items():
 
 
 def test_the_worst_graphs_and_traces_take_less_than_a_second() -> None:
-    """In an interpreter of its own, because the suite measures coverage and that is slow."""
+    """Of the processor, so that a busy machine does not count, and in an interpreter without the suite's coverage."""
     root = Path(__file__).resolve().parents[2]
     done = subprocess.run([sys.executable, "-c", SPEED], cwd=root, capture_output=True, text=True, timeout=120)
 
@@ -469,9 +486,10 @@ def test_the_values_of_a_line_are_cut(raw: str, shown: str) -> None:
     ("raw", "shown"),
     [
         ("e" + "\u0301" * 600, "e" + "\u0301" * (VALUE - 1) + "…"),
+        ("e" + "\u20dd" * 600, "e" + "\u20dd" * (VALUE - 1) + "…"),
         ("\u200d" * 600, r"\u200d" * (VALUE // 6) + "…"),
     ],
-    ids=["marks", "zero-width joiners"],
+    ids=["marks", "enclosing marks", "zero-width joiners"],
 )
 def test_what_takes_no_width_counts_as_well(raw: str, shown: str) -> None:
     """Marks pile up on one letter, and a table full of them took seconds to scroll sideways (security review, S-02)."""
@@ -479,14 +497,24 @@ def test_what_takes_no_width_counts_as_well(raw: str, shown: str) -> None:
 
 
 @asynchronous
-async def test_marks_count_to_the_limit_of_a_pane() -> None:
-    value = "e" + "\u0301" * (VALUE - 1)
+@pytest.mark.parametrize("value", ["e" + "\u0301" * 499, "e" + "\u20dd" * 499, "ee" + "\u200d" * 83], ids=["marks", "enclosing", "joiners"])
+async def test_what_takes_no_width_counts_to_the_limit_of_a_pane(value: str) -> None:
     steps, tools = [{"index": 0, "summary": value}] * 200, [{"name": value}] * 200
-    app = _app(client(tools=tools, steps=steps))
+    app = _app(client(tools=tools, steps=steps, permissions={"gated_routes": [value] * 200}))
     async with app.run_test(size=(140, 40)) as pilot:
         await pilot.pause()
         assert app.query_one(ToolsPane).row_count == PANE // (VALUE + 1)  # and the dash for its arguments
         assert app.query_one(InspectorPane).border_title == f"Inspector · {200 - PANE // (VALUE + 12)} hidden"
+        assert app.query_one(PermissionsPane).border_title == f"Permissions · {200 - (PANE + 2) // (VALUE + 2)} hidden"
+
+
+@asynchronous
+async def test_marks_count_in_the_names_of_arguments() -> None:
+    names = ["e" + "\u0301" * 98 + str(i) for i in range(6)]  # five of 100 and the ", " between them are over 500
+    app = _app(client(tools=[{"name": "t", "args_schema": {"properties": dict.fromkeys(names)}}]))
+    async with app.run_test(size=(140, 40)) as pilot:
+        await pilot.pause()
+        assert _drawn_rows(app.query_one(ToolsPane))[0][2] == ", ".join(names[:4]) + ", …"
 
 
 @asynchronous

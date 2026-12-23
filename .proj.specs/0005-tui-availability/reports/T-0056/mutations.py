@@ -59,6 +59,12 @@ MUTATIONS = [
     ("marks take no room in a pane", "18", T, "        size += separator + size_of(part)\n", '        size += separator + size_of(part) - str(part).count("\\u0301")\n'),
     ("a cut hides the number", "5", W, "if bounded is not None and bounded.hidden:", "if bounded is not None and bounded.hidden and not bounded.cut:"),
     ("a cut in the header is not told", "19", W, "header = _header(run_id, session, bounded)", "header = _header(run_id, session, Bounded())"),
+    ("marks take no room in a list on one line", "24", T, "for value in values), len, limit", "for value in values), lambda s: len(s) - s.count('\\u0301'), limit"),
+    ("enclosing marks take no room in a value", "24", T, "        length += len(part)\n", '        length += 0 if unicodedata.category(character) == "Me" else len(part)\n'),
+    ("a cut hides the number in panes of lines", "24", W, "if bounded is not None and bounded.hidden:", "if bounded is not None and bounded.hidden and not (bounded.cut and isinstance(pane, _TextPane)):"),
+    ("a cut status is not told", "24", W, 'bounded.text(session.get("status"), LINE_LIMIT)', 'Bounded().text(session.get("status"), LINE_LIMIT)'),
+    ("a cut in the header is not told without a trace", "24", W, "data is None:\n            trace = NO_TRACE_TEXT", "data is None:\n            trace, bounded = NO_TRACE_TEXT, Bounded()"),
+    ("zero-width escapes take one place in a table", "24", T, "lambda row: sum(map(len, row))", "lambda row: sum(len(c) - 5 * c.count('\\\\u200d') for c in row)"),
     ("a pane of 100,000", "18, 20", T, "PANE_LIMIT = 50_000", "PANE_LIMIT = 100_000"),
 ]
 
