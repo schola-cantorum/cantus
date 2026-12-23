@@ -1,7 +1,8 @@
 """Install commands on documentation pages work when pasted (ADR-0003).
 
 Two rules: the first is about the name, the second (T-0048) about the quotes. The last
-section compares what ``model-providers.md`` says about extras with ``pyproject.toml``.
+section compares the table and the sentence about missing extras in
+``model-providers.md`` with ``pyproject.toml``; the rest of that page is not checked.
 
 The package is imported as ``cantus`` and installed as ``cantus-agent``. The
 two spellings are one character apart and only one of them works, so a page
@@ -28,12 +29,12 @@ double quotes, because zsh takes a bare ``[serve]`` for a file pattern and Windo
 outside a shell fence. The rule does not see:
 
 - ``CHANGELOG.md``, which the two ``changelog.md`` pages only include;
-- outside a shell fence, a command continued on a second line, or one whose
-  installer it does not know (``uvx --from``).
+- a command continued on a second line, or one whose installer it does not know
+  (``uvx --from``), unless ``cantus-agent[`` is bare in a shell fence or has a version.
 
-It reports some lines that are right; no page has one today: a comment or program
-output in a shell fence that names an extra, a ``requirements.txt`` line, and a
-sentence that says ``pip install`` without backticks and then has a Markdown link.
+It also reports some lines that are right. No page has one today; examples are a
+comment or program output in a shell fence that names an extra, a ``requirements.txt``
+line, an escaped ``\\[``, and a sentence with a bare ``pip install`` and a Markdown link.
 """
 
 from __future__ import annotations
@@ -193,8 +194,9 @@ _UNQUOTED_COMMAND = re.compile(
     r"""(?:"[^"`]*"|[^"`|;&\[])*\["""
 )
 
-# The requirement alone, with a version: pasted after an installer, bash takes the
-# ``>`` as a redirection and drops the version without a message.
+# The requirement alone, with a version. Pasted after an installer it stops zsh like
+# any bare extra; with ``>=``, bash redirects the output to a file named after the
+# version and installs without it, and says nothing.
 _UNQUOTED_VERSIONED = re.compile(r"""(?<!")cantus-agent\[[^\]`]*\][ ]*[<>=!~]""")
 
 # In a shell fence the name of an extra is taken for part of a command, whichever
@@ -210,7 +212,7 @@ _QUOTE_CHECKED_PAGES: tuple[str, ...] = (
 
 
 def install_quote_problems(text: str, *, name: str) -> list[str]:
-    """Every line of a page that installs extras outside double quotes.
+    """Every line of a page that breaks the quote rule of the module docstring.
 
     zsh reads the bare ``[serve]`` as a file pattern and stops with "no matches
     found"; Windows ``cmd.exe`` does not know single quotes.

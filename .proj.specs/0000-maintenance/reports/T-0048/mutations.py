@@ -32,6 +32,7 @@ MUTATIONS = [
     ("5", "drop uv tool install", CHECK, "|uv[ ]+tool[ ]+install|", "|", REJECT),
     ("5", "drop pipx install", CHECK, "|pipx[ ]+install)", ")", REJECT),
     ("5", "drop the version rule", CHECK, "        or _UNQUOTED_VERSIONED.search(line)\n", "", VERSION),
+    ("5", "no space before the version", CHECK, "\\][ ]*[<>=!~]", "\\][<>=!~]", VERSION),
     ("5", "drop the fence rule", CHECK, "(number in in_shell_fence and _UNQUOTED_IN_FENCE", "(False and _UNQUOTED_IN_FENCE", FENCE),
     ("5", "read shell fences only", CHECK, "        if _UNQUOTED_COMMAND.search(line)\n", "        if (number in in_shell_fence and _UNQUOTED_COMMAND.search(line))\n", REJECT),
     ("6", "do not stop at a backtick", CHECK, ARGS, '(?:"[^"`]*"|[^"|;&\\[])*', ACCEPT),
