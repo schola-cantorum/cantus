@@ -4,6 +4,7 @@ argv: path of the Chrome binary. Loopback only; the profile is a temporary folde
 """
 
 import json
+import pathlib
 import subprocess
 import sys
 import tempfile
@@ -16,6 +17,7 @@ import uvicorn
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 
+import cantus
 from cantus import Registry, register_tool
 from cantus.config import Settings
 from cantus.serve import serve
@@ -37,6 +39,7 @@ SCRIPT = (
     "body:'{\"a\":20,\"b\":22}'}).then(r=>r.text()).then(t=>{document.getElementById('o').textContent="
     "'answer: '+t})</script>"
 )
+print("request guard present:", (pathlib.Path(cantus.__file__).parent / "serve/_guard.py").exists())
 print(subprocess.run([sys.argv[1], "--version"], capture_output=True, text=True).stdout.strip())
 for label, settings in (("none", {}), ("bearer", {"auth_mode": "bearer", "bearer_token": "tok-1"})):
     registry = Registry()

@@ -104,7 +104,7 @@ only after it is merged and the main checkout is updated. T-0058 (#104, merged o
 - A session wrote a test count into a record before the run (never committed), and one stopped at "Prompt is too long" for
   hours before it was compacted and wrote its handoff (both *local*).
 - A draft of the missing section exists from T-0050 (*local*, shared notes).
-- After the close-out PR was merged, the coordinating session's independent check still found four P1 corrections in these documents, one of them the first
+- The coordinating session's independent check, which was still running when the user had the close-out PR merged, found four P1 corrections in these documents, one of them the first
   observation above. The close-out's own reviewer had not flagged that sentence.
 
 ### 11. Whether the fix of a delta finding needs another delta review is read both ways
@@ -120,14 +120,15 @@ their last review, each saying so; T-0042 went on for nine rounds until one foun
   verification agent created stray environments (*local*). No committed document mentions it.
 - `tests/cli/test_signal_handling.py:53-54` and `:63` use a fixed port and a fixed 1.5 s wait; the test failed under load on `main`'s own
   code (`reports/T-0042/coverage-report.md:23-26`).
-- Ten worktrees sat on ticket branches whose PR was merged on 2026-12-23 (T-0036, T-0037, T-0038, T-0039, T-0041, T-0042, T-0046, T-0047,
-  T-0050, T-0058). Two hold local evidence: `happy-roentgen-2db353` (T-0037's logs, now also here) and `recursing-ellis-ddeba6`
+- As of 2026-12-23, eleven worktrees sat on ticket branches whose PR is merged (T-0036, T-0037, T-0038, T-0039, T-0041, T-0042, T-0046, T-0047,
+  T-0048, T-0050, T-0058). Two hold local evidence: `happy-roentgen-2db353` (T-0037's logs, now also here) and `recursing-ellis-ddeba6`
   (`.scratch/t0042`, cited by T-0042's stage 6). `nifty-jones-d24def`, on no ticket, holds the verification reports.
 
 - T-0058's stage 6 lists the sentences in the process documents that its new text contradicts or repeats, for the user
   (`.proj.specs/0000-maintenance/reports/T-0058/stage6.md:96-131`): contradicted or no longer accurate, `workflow.md:245-248` with `issue-tracker.md:104` (P-9),
   `runtime.md:97`, `CLAUDE.md:9`, `review.md:11-12`, `claude-orchestration.md:9-15`, `:98` and `:147`; repeating replaced advice, `runtime.md:68`, `:208-209` and
-  `claude-orchestration.md:150-151`; in tension, `runtime.md:174-175`, `workflow.md:111` and `review.md:36-37`. Line numbers as listed there. None has a ticket (W-12).
+  `claude-orchestration.md:150-151`; in tension, `runtime.md:174-175`, `workflow.md:111` and `review.md:36-37`. Line numbers as listed there. It also names `docs/guide.md:19`, `:50` and `scripts/verify-project.py:127`, outside the
+  files it was asked about. None has a ticket (W-12).
 
 ### 13. What worked and should be kept
 
@@ -192,7 +193,7 @@ Work without a ticket, each needing the user's word before one is opened:
 | **W-10** | K19: webhook replay, Discord's timestamp, whole bodies read before the signature check | an open question for the channel work, next to OQ-011 |
 | **W-11** | K21: the MCP HTTP transport has no auth, `Host` or `Origin` check. The epic that repairs the adapter must carry them | an input of epic 0003's or its successor's stage 1, recorded in `OPEN-QUESTIONS.md` |
 | **W-12** | the contradictory sentences T-0058 lists (observation 12) | lightweight, with the accepted proposals |
-| **W-13** | D-8 and D-10 to D-13 of the text appendix | T-0061 or a second documentation ticket; D-8 before 0.7.1 |
+| **W-13** | D-8 and D-10 to D-13 of the text appendix | the user's word, then T-0061 or a second documentation ticket; D-8 before 0.7.1; D-11 may go to epic 0005 |
 
 OQ-023: T-0013 has the pointer. The user sent the question to this close-out; that they approved the pointer itself is not on record, and the coordinating
 session asks them (`OPEN-QUESTIONS.md`). OQ-024 and OQ-025 stay open until P-14 and the table above are decided.

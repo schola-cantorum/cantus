@@ -6,12 +6,14 @@ web page can cause: a foreign Host (DNS rebinding) and a foreign Origin.
 
 import asyncio
 import json
+import pathlib
 import warnings
 
 from fastapi import APIRouter, FastAPI
 from fastapi.responses import PlainTextResponse
 from starlette.middleware.cors import CORSMiddleware
 
+import cantus
 from cantus import Registry, register_tool
 from cantus.config import Settings
 from cantus.serve import serve
@@ -76,6 +78,7 @@ def show(label, result):
     print(f"  {label:58} {status} ran={RAN} {body}" + (f" | allow-origin {allow}" if allow else ""))
 
 
+print("request guard present:", (pathlib.Path(cantus.__file__).parent / "serve/_guard.py").exists())
 for mode, settings in (("none", {}), ("bearer", BEARER)):
     print(f"== F1 what a page reaches under /channels/, auth {mode}")
     app = build(**settings)
@@ -149,6 +152,11 @@ for mode, settings in (("none", {}), ("bearer", BEARER)):
     show(
         f"{mode}: outer.include_router(app.router)", call(outer, "POST", "/tools/add", {**PAGE, **JSON}, ADD)
     )
+    plain = {**LOCAL, "content-type": "text/plain"}
+    show(f"{mode}: the same, cross-site text/plain", call(outer, "POST", "/tools/add", plain, ADD))
+    if settings:
+        token = {**PAGE, **JSON, "authorization": "Bearer tok-1"}
+        show(f"{mode}: the same, with the token", call(outer, "POST", "/tools/add", token, ADD))
     outer = FastAPI()
     outer.mount("/api", build(**settings))
     show(f"{mode}: outer.mount('/api', app)", call(outer, "POST", "/api/tools/add", {**PAGE, **JSON}, ADD))

@@ -1,8 +1,8 @@
 # Epic 0002 — vulnerability chain analysis
 
 Close-out step 1 for epic 0002 (serve hardening), run on 2026-12-23 against `main` at `76aec0f` (tickets T-0036 to
-T-0042). The rule is in `docs/agents/review.md`, "Epic close-out: chain analysis". **Status on 2026-12-23: decided by the user are K1 (T-0060) and the text
-before 0.7.1 (T-0061); decisions 2, 3 and 4 are open.** Corrected on the same day after the coordinating session's independent check of
+T-0042). The rule is in `docs/agents/review.md`, "Epic close-out: chain analysis". **Status on 2026-12-23: decided by the user are K1 (T-0060) and the text that
+T-0061 carries (D-1 to D-7, D-9); decisions 2, 3 and 4 and the text rows D-8 and D-10 to D-13 are open.** Corrected on the same day after the coordinating session's independent check of
 PR #106; what that check added is marked (check).
 
 ## Result
@@ -20,7 +20,7 @@ PR #106; what that check added is marked (check).
   K7 are in 0.7.0. T-0054 covers part of K6; the rest has no ticket.
 - **Two chains were missed and are added: K22 and K23 (check).** A student's own page that repeats its input gives any web page
   the Tools of a default server (run in Chrome); moving the app's routes into another application drops the guard. Both are in 0.7.0.
-- **K5, K8 to K12 and K15 to K17 cross a boundary too.** They are residual risks the epic accepted, documented or put out of
+- **K5, K8 to K12 and K15 to K17 cross a boundary too.** They are residual risks whose single findings the tickets accepted, documented or put out of
   scope; K17 is stated on no page of `main`. Under `review.md` they, K22 and K23 need a ticket each or the user's exception (decision 4, OQ-024).
 - K13, K14 and K18 to K21 cross none by themselves, or are outside the epic.
 - Epic 0001's three crossing chains are closed for what they described: C2 (a web page running a Tool on the default
@@ -38,7 +38,7 @@ PR #106; what that check added is marked (check).
   `high`, version 2.1.354.
 - The reviewers have no shell. Everything called **run** was run by the main session; scripts and output are in
   `reports/close-out/`, with a control on the v0.7.0 source for the process and uvicorn runs. The rest is **read** (in code)
-  or **inferred**. The in-process rows have no 0.7.0 control: "in 0.7.0" for them is inferred: 0.7.0 has no guard (K9 to K12, K15 to K17) and no opt-out (K11, K14);
+  or **inferred**. The rows of `in-process.txt` have no 0.7.0 control (the follow-up scripts do): "in 0.7.0" for them is inferred: 0.7.0 has no guard (K9 to K12, K15 to K17) and no opt-out (K11, K14);
   its hook behaviour is in its own changelog (K13, `CHANGELOG.md:109`); K8 was read, not compared.
 - The first pass over the evidence found one vacuous experiment (K13), a check on the wrong key (K18) and a hand-written
   summary (K1). All three were redone; the committed output is from the corrected scripts.
@@ -46,8 +46,9 @@ PR #106; what that check added is marked (check).
   All were applied, and two experiments were added (a route with a JSON body, the proxy password under `bearer`). It ran `claude-opus-5-6`, effort `high`, version 2.1.354. The two agents that gathered the acceptance evidence and the retrospective
   inputs ran the same model at effort `medium`.
 - (check) The coordinating session then checked #106 in three independent passes, on its own scripts, and reproduced K1 to K4 and K6 to
-  K17. The points it added were run again here before they were written down: `reports/close-out/followup_in_process.py`, `own_page.py`,
-  `os_proxy.py`, each with a run on the v0.7.0 source.
+  K17, except the guessing in K12 and the click in K17, which nobody has run. The points it added were run again here before they were written down: `reports/close-out/followup_in_process.py`, `own_page.py`,
+  `os_proxy.py`, each with a run on the v0.7.0 source. A further
+  reviewer (`claude-opus-5-6`, `high`, 2.1.354) read these corrections: 0 high, 8 medium, 12 low, all applied, and not reviewed again.
 - Grades borrow the P1/P2 scale: P1 is medium or higher with preconditions a careful student can meet, P2 the rest. A
   ticket depends on crossing a boundary, not on the grade.
 - Not run: real DNS rebinding, a public attacker origin, browsers other than Chromium, a second machine or user,
@@ -71,7 +72,8 @@ with it; nobody asked to whom the client sends it.
 ## K1 — a student's route behind a parameter skips every check (P1, new; T-0060)
 
 0. Stage 3 raised the question. V-F12 of round 1 (P2) asked about the "`/channels/` prefix vs matched route"; it was closed by a
-   ruling, "path-based guard" (`review/round-1.md:76`, `:193`), and TR-14, TR-15 and TR-67 were written from it. Nobody ran what the
+   ruling, "path-based guard" (`review/round-1.md:76`, `:193`; TR-11, TR-14, TR-15). C-F11 asked about the prefix's edges, and R-F10 about a student's own unsigned route there, which became
+   TR-67's sentence that such paths must verify requests themselves. Nobody ran what the
    ruling lets through.
 1. `is_guarded` exempts a path by the prefix `/channels/` alone (`cantus/serve/_guard.py`, `is_guarded`; accepted as
    low in T-0037 C-5 because "core has no such route").
@@ -91,7 +93,8 @@ with it; nobody asked to whom the client sends it.
 `/{one}/`, a route added with `include_router`, a sub-application mounted at `/{tenant}/sub` with its own `openapi.json`, and, **when no route
 matches**, the student's HTTP middleware and 404 handler. `/%63hannels/run` works like `/channels/run` (`channels-main.txt`). The check also ran a
 route that declares `HEAD` (*local*). With a student's `CORSMiddleware(allow_origins=["*"])` the preflight on `/channels/question` is answered, the JSON
-`POST` runs with auth `bearer`, and the page may read the reply; `/bot/question` and `/tools/add` stay refused.
+`POST` runs with auth `bearer`, and the page may read the reply; `/bot/question` and `/tools/add` stay refused. The pages already
+say never to allow `*` (`serve.md:214`, `:244`, the guide `:629-631`).
 
 **Bounds.** cantus's own Tool routes have a fixed first segment and are not reachable this way. An HTTP route with
 `require_auth` answers 401 under `bearer`; under auth `none` the dependency does nothing. A route that takes a JSON
@@ -112,7 +115,7 @@ nothing matches. That was wrong: it would have left the middleware and the 404 h
 
 | Id | Chain | Evidence | 0.7.0 | What users are told | Ticket |
 |---|---|---|---|---|---|
-| **K2** P2 | `cantus tui` honours the proxy environment even for `http://127.0.0.1`, and with no proxy variable set it takes the operating system's proxy (check; run with the macOS lookup replaced, `os-proxy-main.txt`): every poll hands the credential to the proxy, in clear. `NO_PROXY=localhost` and `127.0.0.0/8` do not help; `127.0.0.1` does. Using it also needs a way to reach the server (tunnel, LAN) | run | same (run) | nothing; `CHANGELOG.md:67` tells people to unset or correct a bad proxy setting; correcting it leads here. T-0061 rewrites it | none for the code |
+| **K2** P2 | `cantus tui` honours the proxy environment even for `http://127.0.0.1`, and with no `*_proxy` variable at all, `NO_PROXY` included, it takes the operating system's proxy (check; macOS and Windows by the source of Python; run with the macOS lookup replaced, through the TUI's client class, `os-proxy-main.txt`): every poll hands the credential to the proxy, in clear. When a variable names the proxy, `NO_PROXY=localhost` and `127.0.0.0/8` do not help; `127.0.0.1` does. (Any `NO_PROXY` keeps the system proxy out, because the system is then not asked.) Using it also needs a way to reach the server (tunnel, LAN) | run | same (run) | nothing; `CHANGELOG.md:67` tells people to unset or correct a bad proxy setting; correcting it leads here. T-0061 rewrites it | none for the code |
 | **K3** P2 | the server listens on `127.0.0.1` only; `serve.md:161` and `:178` send the credential to `http://localhost:8765`. On a shared computer another user can hold `[::1]:8765`, take the credential, relay the request and use it | run, as one user; resolver order inferred beyond macOS | same (run) | nothing. `serve.md:209` tells shared computers to turn auth on | none |
 | **K4** P2 | `cantus tui` keeps polling after the server stops; whoever takes the port gets the credential, which works again if the server restarts with it | run, as one user | same (run) | nothing (D-10); the quickstart suggests a new token per session | none |
 | **K6** P1 | the crash screen shows credential and server address together and exits 0 (corrects T-0041 C8). Whoever sees it can run Tools if they reach the server; if it is loopback-only, a rebinding page that knows the token reads it with `GET` (T-0038 SEC-1 with a known token), but its `POST` gets 403. A password in a proxy URL with an invalid port is shown too, with auth `none` and `bearer`; with a `socks4://` proxy it was not | crash, `GET`, `POST` run; copying from a screen and rebinding inferred | crash same (run); its `POST` was 200, so 0.7.1 is better | token: `CHANGELOG.md:65-72`, `tui.md:89`. Proxy password: no, `CHANGELOG.md:65` ties the leak to `--auth-mode` | T-0054, after 0.7.1; it names neither the proxy password, nor `SSL_CERT_FILE`, nor the `api-key` redirect |
@@ -124,10 +127,12 @@ httpx drops `Authorization` across origins but not `X-API-Key` (read); epic 0005
 
 ## Residual risks that hold
 
-| Id | What holds | Evidence | Disclosed | Judgement |
+The last column says how the tickets disposed of the single findings. As chains none is accepted yet: decision 4.
+
+| Id | What holds | Evidence | Disclosed | In the tickets |
 |---|---|---|---|---|
 | K9 P1 | auth `none` behind a relay that adds no header: a remote client sends `Host: localhost` and runs Tools. The refusal record for a public name suggests `allowed_hosts` without mentioning auth (`_local_advice`) | run in process; a real relay inferred | `serve.md:139`, `:208`, `:226` | accepted (T-0038 SEC-4, SEC-5). The wording of the record is the user's (D8); whether it should mention auth has no owner (retrospective, W-9) |
-| K11 P1 | opt-out and a non-loopback address (LAN bind, a container published on loopback): a rebinding page runs every Tool | run in process | startup warning, `serve.md:211`, `:225`, `:245`, the guide | accepted by the user |
+| K11 P1 | opt-out and a non-loopback address (LAN bind, a container published on loopback): a rebinding page runs every Tool | run in process | startup warning, `serve.md:211`, `:225`, `:245`, the guide | the opt-out is the user's decision (spec, AC-07) |
 | K10 P2 | turning auth on lets remote requests through to a student's route without `require_auth`: at once on a LAN bind; through a relay once its name is in `allowed_hosts`, or if the relay delivers `Host: localhost`. On a LAN bind a cross-site page can `POST` to it as well | run in process | `serve.md:213`, the guide | accepted (T-0037 C-10, T-0042 C5) |
 | K12 P2 | a guessable token on a `0.0.0.0` server: a rebinding page that guesses it can also run Tools (on loopback it gets 403). `<token>` is accepted as a token | run in process with the right token; guessing not run | long random token advised, `serve.md:202`, `:226` | guessing accepted (T-0038 SEC-1); running Tools on `0.0.0.0` was not named then, so decision 4 asks |
 | K8 P2 | `dashboard_requires_auth=False`, documented for `/health`, opens `/events`, which returns stored values as they are if the student attached persistence | run in process | paths listed (`serve.md:196`, the guide); not that values are raw | documented flag |
@@ -151,8 +156,9 @@ Boundary crossed: T1. Run in Chrome 159 from a page on another local port (`own-
 three things it names. Preconditions: the default auth mode and a student's cross-site-scripting mistake. First filed here under K21 as "not a chain"; that was wrong.
 
 **K23 (P2, in 0.7.0 too) — moving the app's routes into another application drops the guard.** `outer.include_router(app.router)` copies the routes, not the
-guard: with auth `none` a rebinding page runs a Tool; with auth on every Tool call ends in a 500. `outer.mount(path, app)` keeps the guard. Run in process
-(`followup-main.txt`). Boundary crossed: T1, and T2 on a LAN bind (inferred). No page recommends `include_router` for this, and none warns.
+guard: with auth `none` any web page runs a Tool, rebound or with a plain cross-site `text/plain` `POST`; with auth `bearer` a Tool call ends in a 500, with or without the token. `outer.mount(path, app)` keeps the guard. Run in process
+(`followup-main.txt`). Boundary crossed: T1, and T2 on a LAN bind (inferred). `serve.md:215` states the principle ("The checks belong to
+the application `serve()` returns") and that a mounted app keeps them; no page names `include_router(app.router)`.
 
 ## Outside the epic, or not a chain
 
@@ -178,12 +184,12 @@ here; ids come from the coordinating session.
    until it lands. When it does, that ticket adds its result here.
 2. **K2, K3, K4, K7: where does the client-side work go?** It is new behaviour: no proxy for loopback, hiding the known credential in server text, saying
    when a server that was up has changed. The first version said "one ticket in epic 0005" and left out an obstacle: that epic's spec is
-   frozen (`.proj.specs/0005-tui-availability/ticket-rules.md`, section 1) and its trust boundary is what a hostile or slow server answers (`spec.en.md`, "Trust
-   boundary"), not where the client sends the credential. Epic 0001 kept C2 out of a frozen spec for the same reason
+   frozen (`.proj.specs/0005-tui-availability/ticket-rules.md`, section 1) and its trust boundary (`.proj.specs/0005-tui-availability/spec.en.md:309-314`) names "the token in the environment" among what is protected
+   and "a proxy or a tunnel" among the attackers, but only for what they can do to an answer. It does not cover where the client sends the credential. Epic 0001 kept C2 out of a frozen spec for the same reason
    (`.proj.specs/0001-tool-rename-phase-one/review/chain-analysis.md:213-217`). Options:
    - (a) a ticket in epic 0005 with a reading of the frozen spec that the user approves, as T-0060 has. Quick; it stretches that spec, and it
      would be the epic's eighth ticket.
-   - (b) a new epic with its own spec, for who receives the credential. Clean, and it can take K5 and P-3; slower.
+   - (b) a new epic with its own spec, for who receives the credential. Clean, it can take K5, and it would be the first use of P-3; slower.
    - (c) an exception recorded here, with terms as in decision 4, resting on T-0061's text until the work has a home.
 
    Not decided. Whichever it is, the code ships after 0.7.1.
@@ -191,8 +197,8 @@ here; ids come from the coordinating session.
    `SSL_CERT_FILE` and the `api-key` redirect.
 4. **Accept K5, K8 to K12, K15 and K16 as residual risks?** The table below proposes the terms, one line each; nothing is accepted until the user
    says so. For every line: it is read again at the next release's security review (ADR-0013, item 1). A second case for OQ-024.
-   **K17 is not proposed for acceptance yet:** `serve.md:455` says the opposite, and D-7 is not on `main`. **K22 and K23 are not proposed either:** no page
-   tells the user of them (D-12, D-13); the options are a sentence now and acceptance after, or a ticket.
+   **K17 is not proposed for acceptance yet:** `serve.md:455` says the opposite, and D-7 is not on `main`. **K22 and K23 are not proposed either:** the serve page
+   states the principle behind each (`:242`, `:215`) but not the case (D-12, D-13); the options are a sentence now and acceptance after, or a ticket.
 
    | Id | Comes back when | Can a reader of 0.7.1 learn it? CHANGELOG `[Unreleased]` / pages |
    |---|---|---|
@@ -206,7 +212,8 @@ here; ids come from the coordinating session.
    | K16 | cantus adds a `GET` route that changes state, or a page shows a student's `GET` route that does | yes / yes (`serve.md:240`, `:267`) |
 
    The disclosure column is the check's finding for the CHANGELOG, and the pages cited in the tables above.
-5. **Text before 0.7.1: decided** (user, 2026-12-23, 「開 T-0061」, as that ticket records). The list, with who has each row, is in the appendix.
+5. **Text before 0.7.1.** Decided for D-1 to D-7 and D-9 (user, 2026-12-23, 「開 T-0061」, as that ticket records). **Open: D-8 and D-10 to D-13.** Recommended: D-8 before
+   0.7.1, because three channel pages promise a `403` that 0.7.0 does not give; D-10, D-12 and D-13 in the same ticket, one sentence each. The list is in the appendix.
 
 Answers alone do not close the epic: `review.md` wants a ticket **open** for each crossing chain, or an exception recorded. Until T-0060 has landed and that
 holds for K2 to K12, K15 to K17, K22 and K23, it is not done.
@@ -215,7 +222,7 @@ holds for K2 to K12, K15 to K17, K22 and K23, it is not done.
 
 | Report | Items | Feed a candidate | Others |
 |---|---|---|---|
-| T-0036 | C1–C6 | C6 → K20 | C1 is T-0048 (id reserved, its ticket file is not on `main` yet); C2–C5 dropped or fixed |
+| T-0036 | C1–C6 | C6 → K20 | C1 is T-0048 (done, #105); C2–C5 dropped or fixed |
 | T-0037 | C-1–C-14, DC-1–DC-6 | C-1, C-9 → K9; C-5 → K1; C-10 → K1, K10; DC-1 → K14 | the rest fixed, dropped or carried into T-0038 |
 | T-0038 | SEC-1–SEC-13, FP-1–FP-4 | SEC-1 → K6, K12; SEC-2, FP-1 → K11, K12; SEC-4 → K9; SEC-5, SEC-6, FP-3 → K15 | SEC-13 is reconnaissance only |
 | T-0039 | C-1–C-11, FP-1, FP-2 | C-3 → K11; C-4 → K16; C-5, C-6 → K15; C-1, C-2, FP-1, FP-2 → K21 | |
@@ -227,8 +234,9 @@ Listed candidates 83, added by the filters 14, T-0037's delta review 6: 103 item
 
 ## Appendix: text to correct before 0.7.1
 
-Owner, as T-0061's ticket stood on its branch on 2026-12-23 (`0041de8`): D-1 to D-7 and D-9 are in T-0061. **D-8 and D-10 to D-13 have no
-owner yet**; the coordinating session hands them on. T-0061 measured again, and its wording replaces this list's where they differ. Lines are those of `main` at `76aec0f`. Each page under
+Owner, as T-0061's ticket stood on its branch on 2026-12-23 (`0041de8`): D-1 to D-7 and D-9 are in T-0061. **D-8, D-10, D-12 and D-13 have no
+owner yet, and the user has not decided on them**; the coordinating session hands them on. D-8 has to be settled before 0.7.1. D-11 is left to epic 0005, which edits that
+page after 0.7.1, unless the user wants it earlier. T-0061 measured again, and its wording replaces this list's where they differ. Lines are those of `main` at `76aec0f`. Each page under
 `docs/site/` has a mirror under `docs/site/zh-tw/`; the same line number holds the same text there for every row below.
 K1's sentences (`serve.md:206`, `:212`, `:213`, the guide's `:614-615`) belong to T-0060, not to this list.
 
@@ -244,9 +252,9 @@ K1's sentences (`serve.md:206`, `:212`, `:213`, the guide's `:614-615`) belong t
 | D-8 | `docs/site/channels/line.md:8`, `telegram.md:8`, `discord.md:9`, `google-chat.md:11` | "`cantus-agent[serve]>=0.7.0`" | The pages describe 0.7.1: `line.md:87`, `telegram.md:79` and `discord.md:90` promise `403` through a tunnel without auth. 0.7.0 has no such check. Change to `>=0.7.1` in the release's documentation | `channels-v0.7.0.txt`: "has guard False", a relayed `GET` answers 200 without auth |
 | D-9 | `docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md:10-15` | the advice for staying on 0.7.0, with the weaknesses it keeps | It leaves out that 0.7.0's import errors for some extras say `pip install cantus[...]`, another project on PyPI. One sentence: install `cantus-agent[...]` instead | K20, read in the v0.7.0 source |
 | D-10 | `CHANGELOG.md` known issues and `docs/site/tui.md` | nothing | `cantus tui` keeps sending the credential after the server stops, to whoever takes the port. One sentence: close the TUI when the server stops, and use a new token if something else answered on that port | K4, `processes-main.txt`: "fake server on the freed port saw token= True" |
-| D-11 | `docs/site/tui.md:93` | "Run the server with `bearer` or `api-key` even on loopback: a web page on another site cannot read `/introspection` or run a tool, but any o" | The same over-statement as D-7. T-0061 leaves it to epic 0005, which edits that page | K17 |
+| D-11 | `docs/site/tui.md:93` | "a web page on another site cannot read `/introspection` or run a tool" | The same over-statement as D-7 | K17 |
 | D-12 | `docs/site/protocols/serve.md:242` | "so three things share that trust" | A page of the student's own is a fourth: if it repeats input unescaped, any web page can run Tools through it. Escape input, and turn auth on | K22, `own-page-main.txt` |
-| D-13 | `docs/site/protocols/serve.md:213` (routes you add yourself) | nothing | `outer.include_router(app.router)` drops every check; use `outer.mount(path, app)` | K23, `followup-main.txt` |
+| D-13 | `docs/site/protocols/serve.md:215` (an application of your own) | "The checks belong to the application `serve()` returns" | `outer.include_router(app.router)` drops every check; use `outer.mount(path, app)` | K23, `followup-main.txt` |
 
 Not in the list because they become true or false only at the release: the sample version in `docs/site/protocols/serve.md:59` and `:370`.
 
@@ -260,4 +268,5 @@ Not in the list because they become true or false only at the release: the sampl
 - **驗證後補上的兩條**：K22，學生自己的網頁若把輸入原樣輸出，任何網頁都能經由它執行 Tool（沒開 auth 時，Chrome 實測）；K23，用
   `include_router` 把 cantus 的路由搬進別的應用程式，檢查會整個消失。0.7.0 都一樣，但文件還沒寫。
 - **還要你決定**：憑證那幾條的程式修正放哪裡（第 2 項，三個選項）、T-0054 要不要擴大範圍、K5、K8 到 K12、K15、K16 要不要照表列的條件接受。
-  K17、K22、K23 要先有文件說明，現在不建議接受。文字修正你已決定開 T-0061。
+  K17、K22、K23 現在不建議接受：先寫進文件再決定，或開票修程式。文字修正中，D-1 到 D-7 與 D-9 由 T-0061 處理；
+  D-8 與 D-10 到 D-13 還沒有負責的票，其中 D-8（channel 頁的版本下限）要在 0.7.1 之前決定。

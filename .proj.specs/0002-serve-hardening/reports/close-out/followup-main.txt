@@ -1,3 +1,4 @@
+request guard present: True
 == F1 what a page reaches under /channels/, auth none
   GET /bot/ (control)                                        400 ran=[] {"detail":"Host not allowed"}
   GET /channels/                                             200 ran=['student middleware', 'route /{one}/'] {"one":"channels"}
@@ -29,6 +30,9 @@
   POST /tools/add                                            403 ran=[] {"detail":"Origin not allowed"}
 == F4 the app's routes moved into another FastAPI application, foreign Host, JSON tool call
   none: outer.include_router(app.router)                     200 ran=['tool add'] {"result":3}
+  none: the same, cross-site text/plain                      200 ran=['tool add'] {"result":3}
   none: outer.mount('/api', app)                             400 ran=[] {"detail":"Host not allowed"}
   bearer: outer.include_router(app.router)                   500 ran=[] Internal Server Error
+  bearer: the same, cross-site text/plain                    500 ran=[] Internal Server Error
+  bearer: the same, with the token                           500 ran=[] Internal Server Error
   bearer: outer.mount('/api', app)                           400 ran=[] {"detail":"Host not allowed"}

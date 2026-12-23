@@ -5,10 +5,12 @@ The macOS lookup is replaced by a function that names a fake proxy; the computer
 
 import asyncio
 import os
+import pathlib
 import socket
 import threading
 import urllib.request
 
+import cantus
 from cantus.tui.client import IntrospectionClient
 
 for name in list(os.environ):
@@ -41,6 +43,7 @@ async def poll(url):
     await client.aclose()
 
 
+print("request guard present:", (pathlib.Path(cantus.__file__).parent / "serve/_guard.py").exists())
 proxy, server = listen("proxy"), listen("server")
 real = urllib.request.getproxies_macosx_sysconf
 
@@ -52,6 +55,7 @@ def fake():
 for label, lookup, no_proxy in (
     ("no variable, no system proxy (control)", dict, None),
     ("no variable, a system proxy", fake, None),
+    ("NO_PROXY=localhost, a system proxy", fake, "localhost"),
     ("NO_PROXY=127.0.0.1, a system proxy", fake, "127.0.0.1"),
 ):
     urllib.request.getproxies_macosx_sysconf = lookup
