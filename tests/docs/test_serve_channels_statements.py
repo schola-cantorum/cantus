@@ -22,6 +22,7 @@ STALE = [
     (SERVE, "every path except those under `/channels/`"),
     (SERVE, "Requests to paths under `/channels/` skip"),
     (SERVE, "can also answer under `/channels/`"),
+    (SERVE, "under `/channels/`; nothing checks them"),
     (SERVE_ZH, "`/channels/` 底下的路徑完全不做這些檢查"),
     (SERVE_ZH, "**`/channels/` 底下的路徑**不做這些檢查"),
     (SERVE_ZH, "除了 `/channels/` 底下的路徑"),

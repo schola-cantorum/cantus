@@ -9,6 +9,7 @@ test says otherwise.
 from __future__ import annotations
 
 import logging
+import re
 
 import pytest
 
@@ -138,10 +139,14 @@ def _handshake(app, path, headers, root_path=""):
 
 
 # FastAPI 0.137.0 to 0.143.0 cannot list every route of an included router with its full path, so
-# those routes are checked under /channels/ too (D51 accepts it; the fix came with 0.143.1).
-_FASTAPI = tuple(int(part) for part in fastapi.__version__.split(".")[:3])
+# those are checked under /channels/ too (D51 accepts it): all of them before 0.137.2, which
+# brought `iter_route_contexts`, and WebSocket routes before 0.143.1, which fixed their path.
+_FASTAPI = tuple(int(part) for part in re.findall(r"\d+", fastapi.__version__)[:3])
 needs_listing = pytest.mark.skipif(
-    (0, 137, 0) <= _FASTAPI < (0, 143, 1), reason="this FastAPI does not list included routes"
+    (0, 137, 0) <= _FASTAPI < (0, 137, 2), reason="this FastAPI cannot list included routes"
+)
+needs_websocket_path = pytest.mark.skipif(
+    (0, 137, 0) <= _FASTAPI < (0, 143, 1), reason="this FastAPI lists no path for these routes"
 )
 
 
@@ -185,7 +190,7 @@ def test_a_custom_channels_http_route_stays_exempt(mount, path, kind, root_path,
             "/channels/demo/live",
             "/live",
             id="included-router",
-            marks=needs_listing,
+            marks=needs_websocket_path,
         ),
     ],
 )
@@ -556,7 +561,7 @@ class _PickyRouter(APIRouter):
 
 def _picky(app):
     router = _PickyRouter()
-    _http("/hook")(router)
+    _http("/hook", declared="/channels/demo/hook")(router)
     app.include_router(router, prefix="/channels/demo")
 
 
@@ -645,7 +650,7 @@ SHAPES = {
 }
 # D51 accepts that these are checked although a channel put them under /channels/.
 ACCEPTED_REFUSALS = {"root-sub-app-own-channels"}
-LISTED = {"channel-included", "channel-included-websocket"}
+LISTED = {"channel-included": needs_listing, "channel-included-websocket": needs_websocket_path}
 
 
 def _mounted_with_declared(app, at, path):
@@ -656,13 +661,14 @@ def _mounted_with_declared(app, at, path):
 
 @pytest.mark.parametrize(
     "shape",
-    [pytest.param(s, marks=needs_listing) if s in LISTED else s for s in SHAPES],
+    [pytest.param(s, marks=LISTED[s]) if s in LISTED else s for s in SHAPES],
 )
 def test_the_guard_agrees_with_the_route_that_really_runs(shape, site):
     """The route that answers a permitted request decides whether a foreign one is exempt.
 
     `declared` comes from the handler that ran, so a FastAPI version that chooses its routes in
-    another way than the guard's lookup makes this fail.
+    another way than the guard's lookup makes this fail. A static file names its mount by its text.
+    `app.frontend` and the preflight, which no such handler answers, have tests of their own.
     """
     channel, student, method, path = SHAPES[shape]
     app = _app(channel=channel, student=_static(site) if student is STATIC else student)
@@ -673,7 +679,11 @@ def test_the_guard_agrees_with_the_route_that_really_runs(shape, site):
     else:
         permitted = _send(app, method, path, JSON)
         assert permitted.status_code == 200
-        declared = "/" if student is STATIC else permitted.json()["declared"]
+        if student is STATIC:
+            assert permitted.text in ("page at the root", "page under channels")
+            declared = "/"
+        else:
+            declared = permitted.json()["declared"]
         exempt = _send(app, method, path, FOREIGN_ORIGIN).status_code != 403
 
     expected = declared.startswith("/channels/") and shape not in ACCEPTED_REFUSALS

@@ -888,11 +888,11 @@ The checks skip the routes declared under `/channels/`, where the channels cantu
 because each verifies its platform's signature or secret. A `WebhookChannel` you wrote that mounts
 somewhere else is now checked like any other route, so a platform's request through a tunnel is
 refused. Mount it under `/channels/`, change the webhook URL you registered at the platform to the
-exact URL that the new route answers (one that only a redirect leads there, because of a trailing
-slash, is checked), and verify every request in the channel, as `handle` does here: nothing else
-does there. Declare the route as below; the
-[`cantus.serve` page](https://github.com/schola-cantorum/cantus/blob/main/docs/site/protocols/serve.md#local-and-remote-requests)
-lists the few shapes that are checked even under `/channels/`.
+exact URL that the new route answers (one that needs a redirect to get there, because a trailing
+slash is missing or extra, can be refused), and verify every request in the channel, as `handle`
+does here: nothing else does there. Declare the route as below; "A channel of your own" on the
+[`cantus.serve` page](https://github.com/schola-cantorum/cantus/blob/main/docs/site/protocols/serve.md)
+names routes that are checked even under `/channels/`.
 
 **Before (code for v0.7.0):**
 
