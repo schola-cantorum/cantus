@@ -28,26 +28,32 @@ output and the scripts: `.proj.specs/0000-maintenance/reports/T-0061/`.
 | 7 | `serve.md`: a web page "cannot run a tool" with auth off (D-7) | `/docs` answers `200` with no header against framing, `401` with auth on. The click itself was not run |
 | 8 | 0.7.1 guide, advice for staying on 0.7.0 (D-9) | 0.7.0's import errors name `cantus[...]`, which is another project on PyPI (read) |
 
+| 9 | Desktop quickstart, "to your first `Agent.run(...)` reply" with only `cantus-agent` installed | Step 5 stops with `ModuleNotFoundError: No module named 'openai'`. With `cantus-agent[openai]` it prints the answer (fake endpoint) |
+| 10 | Nothing says that a program taking the port of a stopped server gets the credential (K4) | `cantus tui` kept polling and sent it 8 times in about 4 s; `curl` sent it too. Same on 0.7.0 |
+| 11 | `serve.md`, own origins: a page of the student's own is not named (F3) | A page that echoes its input ran a Tool for a page on another port, auth `none`; escaped, or with `bearer`, it did not. Same on 0.7.0 |
+| 12 | `serve.md` does not warn about `include_router` (F4) | Uvicorn did not start. With lifespan off and auth `none`, a foreign `Host`, a foreign `Origin` and `text/plain` all ran the Tool; with `bearer`, `500`. `mount` kept the checks |
+
 ## Deliverable
 
 - `CHANGELOG.md` `[Unreleased]`: the crash entry corrected; a new known issue for the proxy and `[::1]`.
 - `docs/site/tui.md` and mirror: the warning at line 89 (now with a short list), and the claims at lines 38 and 52.
 - `docs/site/quickstart-desktop.md`, its mirror and `docs/quickstart-desktop.md`: the "safe to inspect"
   sentence, creating and activating a virtual environment before the first install, "from a clean `pip`", and what
-  `serve()` publishes.
+  `serve()` offers; the `openai` extra in the first install, without which step 5 fails.
 - `docs/site/protocols/serve.md` and mirror: `127.0.0.1` in the two examples with a token, in the no-token half of
   the first one, so one block names one host, and in the `/tools` and `/events` examples, to which a reader with
   auth on adds the header; a paragraph after the examples saying why; what runs over HTTP; that the dashboard
   endpoints need the credential with auth on; `127.0.0.1` for `/health` too; one sentence in the note on shared
-  machines; what the Inspector shows; that a page can frame `/docs` with auth off.
+  machines; what the Inspector shows; the two ways a web
+  page has around the checks with auth off; a program that takes the port; no `include_router`.
 - `docs/migrations/MIGRATION_v0.4.0_to_v0.4.1.md`: `127.0.0.1` in its two examples with a token. No other
   page has a `curl` to `localhost` that carries one.
 - `docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md`, entry T1: the sentence on `--url`; the note for
   readers who stay on 0.7.0: which package to install.
 - Not here: the 0.5.0 guide (`MIGRATION_v0.4.7_to_v0.5.0.md:49`) and the 0.5.0 section of the CHANGELOG, which say the
   token is never leaked. They record what was written for that release (coordinating session, 2026-12-23).
-- Not here: the sentences on `/channels/` (T-0060), the channel pages, whose version floor (D-8) is reported to the
-  coordinating session, and `tui.md:99`, which says like D-7 that a web page cannot run a tool: epic 0005 edits
+- Not here: the sentences on `/channels/` (T-0060), the channel pages, whose version floor (D-8) belongs in the release
+  commit: `>=0.7.1` cannot be installed before the release (measured), and `tui.md:99`, which says like D-7 that a web page cannot run a tool: epic 0005 edits
   that page, so it is reported too.
 
 ## Acceptance criteria
@@ -74,6 +80,9 @@ output and the scripts: `.proj.specs/0000-maintenance/reports/T-0061/`.
 - 桌面版 quickstart 補上建立與啟用虛擬環境的步驟。原本照頁面從頭做，第一個安裝指令就會失敗。
 - 收尾清單的另外三項：`serve()` 提供的是 tool，不是 agent；沒開 auth 時，網頁可以把 `/docs` 嵌進框架誘導點擊；留在 0.7.0 的人
   看到安裝 `cantus[...]` 的提示時，要裝的是 `cantus-agent[...]`。
+- quickstart 第一步改裝 `cantus-agent[openai]`，否則第 5 步會因為沒有 OpenAI SDK 而失敗。
+- serve 頁另外寫明三件事：server 停止後占用 port 的程式會收到 token；你自己的頁面若把輸入原樣輸出，別的網站就能執行你的 tool；
+  不要用 `include_router` 取 `serve()` 的 router，檢查不會跟著過去。
 
 沒有實測的：Windows、Linux，以及不同使用者帳號之間的情形。macOS 的系統 proxy 是模擬的，沒有真的改電腦的設定。
 
@@ -90,6 +99,7 @@ output and the scripts: `.proj.specs/0000-maintenance/reports/T-0061/`.
   handed the code side of the proxy (`trust_env`, T-0054) to epic 0005.
 - Scope (2026-12-23), second addition by the coordinating session: the virtual environment step, the note on shared
   machines, and the close-out list D-1 to D-9, of which D-6, D-7 and D-9 were still open.
+- Scope (2026-12-23), third addition by the coordinating session: rows 10 to 12. Row 9 came from the second delta review.
 - Stage 5 (2026-12-23). No test code changes, so the table needs no approval (workflow.md, lightweight path); it is
   recorded here.
 
@@ -109,7 +119,7 @@ output and the scripts: `.proj.specs/0000-maintenance/reports/T-0061/`.
   | site build | `npm run docs:build` | completes | AC 3 | — |
   | `localhost` | grep | no match | AC 2 | — |
   | paths | `git diff --name-only` | only the listed paths | AC 4 | — |
-  | wording | two stage-6 axes and two delta reviews | `reports/T-0061/stage6.md` | AC 1, AC 3 | Windows, Linux and separate user accounts were not measured |
+  | wording | two stage-6 axes and three delta reviews | `reports/T-0061/stage6.md` | AC 1, AC 3 | Windows, Linux and separate user accounts were not measured |
 
 - Stage 6 (2026-12-23): two fresh `harness-reviewer` runs, Standards and Spec, on commit a42a653. No high-severity
   finding. Findings and dispositions: `reports/T-0061/stage6.md`. Stage 7 does not run: the diff has no workflow,

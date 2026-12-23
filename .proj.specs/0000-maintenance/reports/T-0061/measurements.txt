@@ -299,3 +299,47 @@ auth bearer GET /docs 401 {'content-length': '36', 'content-type': 'application/
 
 ## read, not run: 0.7.0's own messages, for example cantus/adapters/mcp.py:21 "Run: pip install cantus[mcp]"; `cantus` on PyPI
 # lists another author (https://pypi.org/pypi/cantus/json, 2026-12-23)
+
+## qs5.py: steps 3 to 5 of the desktop quickstart, fresh environments, cantus-agent from PyPI, a fake OpenAI endpoint on 127.0.0.1
+== cantus-agent
+step 3
+42
+step 4
+step 5
+Traceback (most recent call last):
+ModuleNotFoundError: No module named 'openai'
+== cantus-agent[openai]
+step 3
+42
+step 4
+step 5
+42
+
+## more_cases.py: F4 include_router and mount, F3 a page that echoes its input (chrome-headless-shell), K4 a program that takes the port
+main F4 none include_router lifespan auto -> uvicorn did not start
+main F4 none include_router lifespan off {'foreign Host': (200, 'tool ran'), 'foreign Origin': (200, 'tool ran'), 'text/plain': (200, 'tool ran'), 'plain call': (200, 'tool ran')}
+main F4 none mount lifespan auto {'foreign Host': (400, 'did not run'), 'foreign Origin': (403, 'did not run'), 'text/plain': (415, 'did not run'), 'plain call': (200, 'tool ran')}
+main F4 bearer include_router lifespan auto -> uvicorn did not start
+main F4 bearer include_router lifespan off {'foreign Host': (500, 'did not run'), 'foreign Origin': ('ReadError', 'did not run'), 'text/plain': (500, 'did not run'), 'plain call': (500, 'did not run')}
+main F4 bearer mount lifespan auto {'foreign Host': (400, 'did not run'), 'foreign Origin': (403, 'did not run'), 'text/plain': (415, 'did not run'), 'plain call': (401, 'did not run')}
+main F3 none input as it is | page on another port navigated there | tool calls: [(20, 22)]
+main F3 none input escaped | page on another port navigated there | tool calls: []
+main F3 bearer input as it is | page on another port navigated there | tool calls: []
+main F3 bearer input escaped | page on another port navigated there | tool calls: []
+main K4 server stopped, another program took the port | requests: 9 | from cantus tui with the token: 8 | from curl with the token: True
+v070 F4 none include_router lifespan auto -> uvicorn did not start
+v070 F4 none include_router lifespan off {'foreign Host': (200, 'tool ran'), 'foreign Origin': (200, 'tool ran'), 'text/plain': (200, 'tool ran'), 'plain call': (200, 'tool ran')}
+v070 F4 none mount lifespan auto {'foreign Host': (200, 'tool ran'), 'foreign Origin': (200, 'tool ran'), 'text/plain': (200, 'tool ran'), 'plain call': (200, 'tool ran')}
+v070 F4 bearer include_router lifespan auto -> uvicorn did not start
+v070 F4 bearer include_router lifespan off {'foreign Host': (500, 'did not run'), 'foreign Origin': ('ReadError', 'did not run'), 'text/plain': (500, 'did not run'), 'plain call': (500, 'did not run')}
+v070 F4 bearer mount lifespan auto {'foreign Host': (401, 'did not run'), 'foreign Origin': (401, 'did not run'), 'text/plain': (401, 'did not run'), 'plain call': (401, 'did not run')}
+v070 F3 none input as it is | page on another port navigated there | tool calls: [(20, 22)]
+v070 F3 none input escaped | page on another port navigated there | tool calls: []
+v070 F3 bearer input as it is | page on another port navigated there | tool calls: []
+v070 F3 bearer input escaped | page on another port navigated there | tool calls: []
+v070 K4 server stopped, another program took the port | requests: 9 | from cantus tui with the token: 8 | from curl with the token: True
+
+## the version floor of the channel pages (D-8): uv pip install --dry-run 'cantus-agent[serve]>=0.7.1', 2026-12-23
+  ╰─▶ Because only cantus-agent[serve]<=0.7.0 is available and you require
+      cantus-agent[serve]>=0.7.1, we can conclude that your requirements are
+      unsatisfiable.

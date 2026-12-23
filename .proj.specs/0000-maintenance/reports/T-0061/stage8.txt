@@ -119,3 +119,25 @@ curl 127.0.0.1 -> {"result":"10"} [200 via 127.0.0.1] | listener got token: Fals
 was found on each. No code block with a credential names localhost; the one left is curl http://localhost:8765/health (auth off).
 The warning on /tui and /zh-tw/tui was also looked at on screen: the list renders inside the quote, and its link goes to /changelog.
 Not opened: docs/quickstart-desktop.md and the two migration guides, which are not pages of the site.
+
+# Second pass, commit 0041de8 (main merged in). Its cantus package is identical to the wheel measured above, so those runs hold.
+
+## paste.py: the corrected quickstarts pasted from the top to the first install, empty folder, clean shell, macOS
+docs/site/quickstart-desktop.md /bin/zsh exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install cantus-agent --dry-run'] | ['ENV=.venv', 'Would install 6 packages', ' + cantus-agent==0.7.0']
+docs/site/quickstart-desktop.md /bin/bash exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install cantus-agent --dry-run'] | ['ENV=.venv', 'Would install 6 packages', ' + cantus-agent==0.7.0']
+docs/site/zh-tw/quickstart-desktop.md /bin/zsh exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install cantus-agent --dry-run'] | ['ENV=.venv', 'Would install 6 packages', ' + cantus-agent==0.7.0']
+docs/site/zh-tw/quickstart-desktop.md /bin/bash exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install cantus-agent --dry-run'] | ['ENV=.venv', 'Would install 6 packages', ' + cantus-agent==0.7.0']
+docs/quickstart-desktop.md /bin/zsh exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install cantus-agent --dry-run'] | ['ENV=.venv', 'Would install 6 packages', ' + cantus-agent==0.7.0']
+docs/quickstart-desktop.md /bin/bash exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install cantus-agent --dry-run'] | ['ENV=.venv', 'Would install 6 packages', ' + cantus-agent==0.7.0']
+
+## Browser, rebuilt site: /quickstart-desktop, /tui, /protocols/serve and their /zh-tw pages
+The new text is there; no code block on them has a curl to localhost any more (0 on each). The links to the api-key section resolve on both serve
+pages; the link from /quickstart-desktop to the TUI page was clicked and landed on 'The three authentication modes'.
+
+# Third pass: the install step now names the openai extra; paste.py again on the final pages
+docs/site/quickstart-desktop.md /bin/zsh exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install "cantus-agent[openai]" --dry-run'] | ['ENV=.venv', 'Would install 17 packages', ' + cantus-agent==0.7.0']
+docs/site/quickstart-desktop.md /bin/bash exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install "cantus-agent[openai]" --dry-run'] | ['ENV=.venv', 'Would install 17 packages', ' + cantus-agent==0.7.0']
+docs/site/zh-tw/quickstart-desktop.md /bin/zsh exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install "cantus-agent[openai]" --dry-run'] | ['ENV=.venv', 'Would install 17 packages', ' + cantus-agent==0.7.0']
+docs/site/zh-tw/quickstart-desktop.md /bin/bash exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install "cantus-agent[openai]" --dry-run'] | ['ENV=.venv', 'Would install 17 packages', ' + cantus-agent==0.7.0']
+docs/quickstart-desktop.md /bin/zsh exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install "cantus-agent[openai]" --dry-run'] | ['ENV=.venv', 'Would install 17 packages', ' + cantus-agent==0.7.0']
+docs/quickstart-desktop.md /bin/bash exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install "cantus-agent[openai]" --dry-run'] | ['ENV=.venv', 'Would install 17 packages', ' + cantus-agent==0.7.0']

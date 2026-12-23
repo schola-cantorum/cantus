@@ -20,7 +20,7 @@
 uv venv
 ```
 
-接著啟用它，這個終端機裡的 `python` 和 `cantus` 才會是環境裡的那一份。這份教學裡每開一個新的終端機，都要再啟用一次（Windows 的兩行沒有實測）：
+接著啟用它，這個終端機裡的 `python` 和 `cantus` 才會是環境裡的那一份。這份教學裡每開一個新的終端機，都要再啟用一次（Windows 的兩行沒有實測；PowerShell 不肯執行這個 script 時，請改用 cmd）：
 
 ```bash
 # macOS / Linux
@@ -33,13 +33,13 @@ source .venv/bin/activate
 .venv\Scripts\activate.bat
 ```
 
-然後安裝套件：
+然後安裝套件。`openai` 這個 extra 會裝上 OpenAI SDK，第 5 步需要它：
 
 ```bash
-uv pip install cantus-agent
+uv pip install "cantus-agent[openai]"
 ```
 
-`cantus-agent` 為 Linux、macOS、Windows 都發了 wheel。預設安裝只會拉進一個 runtime 相依套件（`pydantic`），不會拉 `bitsandbytes`——那個套件被 `sys_platform == 'linux'` 這個條件擋住，因為它的 4-bit 量化 kernel 是針對 CUDA 寫的，在 Linux + CUDA 以外的環境根本跑不動。
+`cantus-agent` 為 Linux、macOS、Windows 都發了 wheel。不加 extra 時只會拉進一個 runtime 相依套件（`pydantic`），不會拉 `bitsandbytes`——那個套件被 `sys_platform == 'linux'` 這個條件擋住，因為它的 4-bit 量化 kernel 是針對 CUDA 寫的，在 Linux + CUDA 以外的環境根本跑不動。
 
 ### 2. 提供 API key
 
@@ -166,7 +166,7 @@ uv pip install "cantus-agent[tui]"
 cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 ```
 
-它會開出五個分頁——**Dashboard**、**Tools**、**Permissions**、**Dataflow**、**Inspector**——用按鍵 `1`–`5` 切換；在 Sessions 清單的某一列上按 `Enter`，就能跳到那次執行的 step trace（在 Inspector 裡看）。`--auth-mode` 要跟伺服器對上：用 `--auth-mode bearer` 時，它會從環境變數讀 `CANTUS_SERVE_BEARER_TOKEN`；用 `--auth-mode api-key` 時則讀 `CANTUS_SERVE_API_KEY`——兩者都當成機密看待，絕對別記進 log，也別分享出去。對方是 `cantus serve` 時，workflow 的 step trace 只會顯示去敏化後的摘要（tool 名稱、參數的 key 名稱，以及結果的型別名稱，不會是它們的值）。別的 server 可能把你的 token 送回來，TUI 就會顯示它，所以請只連到自己信任的 server。token 也可能出現在當掉之後的錯誤畫面，或送到電腦上設定的 proxy；避免的方法見 [Terminal UI](./tui.md#三種認證模式)。完整的 pane 說明請見 [Terminal UI](./tui.md)。
+它會開出五個分頁——**Dashboard**、**Tools**、**Permissions**、**Dataflow**、**Inspector**——用按鍵 `1`–`5` 切換；在 Sessions 清單的某一列上按 `Enter`，就能跳到那次執行的 step trace（在 Inspector 裡看）。`--auth-mode` 要跟伺服器對上：用 `--auth-mode bearer` 時，它會從環境變數讀 `CANTUS_SERVE_BEARER_TOKEN`；用 `--auth-mode api-key` 時則讀 `CANTUS_SERVE_API_KEY`——兩者都當成機密看待，絕對別記進 log，也別分享出去。對方是 `cantus serve` 時，workflow 的 step trace 只會顯示去敏化後的摘要（tool 名稱、參數的 key 名稱，以及結果的型別名稱，不會是它們的值）。別的 server 可能把你的 token 送回來，TUI 可能會顯示它，所以請只連到自己信任的 server。token 也可能出現在當掉之後的錯誤畫面，或送到電腦上設定的 proxy；避免的方法見 [Terminal UI](./tui.md#三種認證模式)。完整的 pane 說明請見 [Terminal UI](./tui.md)。
 
 ## 透過 Ollama 跑本機 LLM
 

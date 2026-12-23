@@ -13,7 +13,8 @@
 > in your browser can run your tools, a public address starts without authentication, the
 > documentation routes stay open, and a client can disturb `cantus tui`. If you stay, keep the
 > server on loopback and start it with `--auth-mode bearer`. When 0.7.0 tells you to install
-> `cantus[...]`, install `cantus-agent[...]` instead: `cantus` on PyPI is another project.
+> `cantus[...]`, install `"cantus-agent[...]==0.7.0"` instead, with the quotes: `cantus` on PyPI is
+> another project.
 
 If you only use `Agent`, tools, memory or the model providers, only [I1](#install-hints-read-differently-i1)
 can affect you. If you start `cantus serve` as the quickstart shows, on loopback with

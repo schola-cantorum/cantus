@@ -67,3 +67,26 @@ adds this file, unless another is named. The page of each finding is the one it 
 | L9 a colon left hanging | fixed |
 | L10 `serve.md:472` says the Inspector shows only the redacted summary; `tui.md:3` sounds carefree | the first fixed; the second is about keystrokes and is outside the lines agreed for that page, reported |
 | L11 the cross-reference names half an entry; the known issues have no anchor | the first fixed; the second dropped, the heading changes at the release |
+
+## Delta review of 0041de8 (Spec and Standards; high 1, medium 3, low 12)
+
+"Fixed" here means in the commit that adds this section.
+
+| Finding | Disposition |
+|---|---|
+| S1 high: the quickstart fails at step 5, no OpenAI SDK | measured (`qs5.py`), fixed: `"cantus-agent[openai]"` in the first install |
+| S2 "keep the existing `NO_PROXY`" keeps the IPv6 range that crashes the TUI | fixed: take such ranges out |
+| S3 the quickstarts promise crash advice the TUI page does not have | fixed: the TUI page has it |
+| S4 PowerShell may refuse the activation script | fixed as advice to use cmd; not tested |
+| S5 "the TUI then shows it" | fixed: "can" |
+| S6 "as it is" | fixed |
+| S7 the click on a framed `/docs` was not run | fixed: the page says so |
+| S8 `[::1]` was not measured with `api-key` | dropped: both modes use one client and differ in one header (read) |
+| S9 the command that overwrites comes before the advice to add | fixed on the TUI page; on the serve page the advice follows the command |
+| S10 `uv venv` may pick a Python older than 3.10 | dropped: not observed, and the page lists 3.10 as a requirement |
+| S11 `pip install` blocks on the TUI and serve pages do not work in an environment made by `uv venv` | outside this ticket's lines, reported |
+| S12 the 0.7.0 advice lacks quotes and the version | fixed |
+| D1 "two names" is ambiguous | fixed |
+| D2 the anchor with a dash breaks on GitHub | fixed: explicit id on both pages |
+| D3 「框架」 | fixed: `iframe` |
+| D4 "publish" | fixed: "offer" |
