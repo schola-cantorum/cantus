@@ -1,0 +1,101 @@
+== K12 token guessing by a rebinding page that marks itself relayed (auth on)
+K12   401 ran=[] | rebind GET /tools, XFF, no cred | {"detail":"Authentication required"}
+K12   401 ran=[] | rebind GET /tools, XFF, wrong token | {"detail":"Authentication required"}
+K12   200 ran=[] | rebind GET /tools, XFF, right token | [{"name":"add","description":"add","args_schema":{"properties":{"a":{"title":"A","type":"i
+K12   400 ran=[] | rebind GET /tools, no XFF, right token | {"detail":"Host not allowed"}
+K12   403 ran=[] | rebind POST /tools/add, XFF, right token, own Origin | {"detail":"Origin not allowed"}
+== K11 opt-out on a non-loopback address
+K11   200 ran=[(1, 2)] | rebind to LAN IP: POST tool | {"result":3}
+K11   415 ran=[] | cross-site text/plain to LAN IP | {"detail":"Content-Type must be application/json"}
+K11   200 ran=['mine-post'] | cross-site POST to student's non-tool route on LAN IP | {"ran":true}
+K11   400 ran=[] | same app, rebind to loopback | {"detail":"Host not allowed"}
+K11   400 ran=[] | same app, rebind to loopback + XFF | {"detail":"Host not allowed"}
+== K10 auth on, 0.0.0.0, public dashboards / own route; page rebinds to LAN IP
+K10   200 ran=[] | rebind LAN, no cred /events | []
+K10   400 ran=[] | rebind loopback+XFF, no cred /events | {"detail":"Host not allowed"}
+K10   404 ran=[] | rebind LAN, no cred /sessions | {"detail":"Not Found"}
+K10   400 ran=[] | rebind loopback+XFF, no cred /sessions | {"detail":"Host not allowed"}
+K10   200 ran=[] | rebind LAN, no cred /tools | [{"name":"add","description":"add","args_schema":{"properties":{"a":{"title":"A","type":"i
+K10   400 ran=[] | rebind loopback+XFF, no cred /tools | {"detail":"Host not allowed"}
+K10   200 ran=[] | rebind LAN, no cred /introspection | {"tools":[{"name":"add","description":"add","args_schema":{"properties":{"a":{"title":"A",
+K10   400 ran=[] | rebind loopback+XFF, no cred /introspection | {"detail":"Host not allowed"}
+K10   404 ran=[] | rebind LAN, no cred /introspection/workflows | {"detail":"Not Found"}
+K10   400 ran=[] | rebind loopback+XFF, no cred /introspection/workflows | {"detail":"Host not allowed"}
+K10   200 ran=[] | rebind LAN, no cred /mine | {"mine":"student data"}
+K10   400 ran=[] | rebind loopback+XFF, no cred /mine | {"detail":"Host not allowed"}
+K10   401 ran=[] | rebind LAN, no cred /openapi.json | {"detail":"Authentication required"}
+K10   401 ran=[] | rebind loopback+XFF, no cred /openapi.json | {"detail":"Authentication required"}
+== K9 unmarked relay (byte forwarder, ssh -R): loopback, no forwarding header, attacker chooses Host
+K9    200 ran=[(1, 2)] | auth none, Host localhost, JSON | {"result":3}
+K9    400 ran=[] | auth none, Host = relay's public name | {"detail":"Host not allowed"}
+K9    401 ran=[] | auth bearer, Host localhost, no cred | {"detail":"Authentication required"}
+== K10 auth on + tunnel name in allowed_hosts: own routes
+K10   200 ran=[] | tunnel GET /mine | {"mine":"student data"}
+K10   200 ran=['mine-post'] | tunnel POST /mine-post | {"ran":true}
+K10   400 ran=[] | tunnel GET /mine name not listed | {"detail":"Host not allowed"}
+K10   401 ran=[] | tunnel GET /mine-auth | {"detail":"Authentication required"}
+K10   200 ran=[] | attacker sends Host: localhost through tunnel that keeps it, name not listed | {"mine":"student data"}
+== K1 own route under /channels/
+K1    200 ran=['channels-mine'] | auth none, LAN, cross-site | {"ran":true}
+== K1 doc routes
+K1    307 ran=[] | docs_url=/channels GET /channels/ from LAN auth none | 
+K1    403 ran=[] | follow to /channels | {"detail":"Remote access requires authentication"}
+== K1 parameterised route / root mount reached through /channels/
+K1    403 ran=[] | none relay POST /mybot/ask | {"detail":"Remote access requires authentication"}
+K1    200 ran=[('ask', 'channels')] | none relay POST /channels/ask | {"bot":"channels"}
+K1    200 ran=[('ask', 'channels')] | none LAN  POST /channels/ask | {"bot":"channels"}
+K1    200 ran=[('ask', 'channels')] | none rebind/cross-site loopback POST /channels/ask | {"bot":"channels"}
+K1    200 ran=[('askauth', 'channels')] | none LAN  POST /channels/askauth (require_auth) | {"bot":"channels"}
+K1    403 ran=[] | none relay GET /index.html | {"detail":"Remote access requires authentication"}
+K1    200 ran=[] | none relay GET /channels/../index.html | 
+K1    400 ran=[] | bearer relay POST /mybot/ask | {"detail":"Host not allowed"}
+K1    200 ran=[('ask', 'channels')] | bearer relay POST /channels/ask | {"bot":"channels"}
+K1    200 ran=[('ask', 'channels')] | bearer LAN  POST /channels/ask | {"bot":"channels"}
+K1    200 ran=[('ask', 'channels')] | bearer rebind/cross-site loopback POST /channels/ask | {"bot":"channels"}
+K1    401 ran=[] | bearer LAN  POST /channels/askauth (require_auth) | {"detail":"Authentication required"}
+K1    400 ran=[] | bearer relay GET /index.html | {"detail":"Host not allowed"}
+K1    200 ran=[] | bearer relay GET /channels/../index.html | 
+== K14 auth switched on after build of an opt-out app
+K14   200 ran=[(1, 2)] | LAN POST tool, no cred | {"result":3}
+K14   200 ran=[] | permissions | {"auth_mode":"bearer","dashboard_requires_auth":true,"introspection_requires_auth":true,"g
+== K14 dependency_overrides left in
+K14   200 ran=[(1, 2)] | LAN POST tool, no cred | {"result":3}
+== K12 placeholder token
+K12   200 ran=[(1, 2)] | <token> | {"result":3}
+== K8 /health opened for monitoring also opens /events with raw values
+K8    200 ran=[] | LAN, foreign Host, no cred | [{"type":"ToolObservation","args":{"pw":"SENTINEL"}}]
+K8    200 ran=[] | relay, listed name, no cred | [{"type":"ToolObservation","args":{"pw":"SENTINEL"}}]
+K8    400 ran=[] | relay, unlisted name | {"detail":"Host not allowed"}
+K8    401 ran=[] | control: flag at default, LAN, no cred | {"detail":"Authentication required"}
+== K9 advice text and what following it opens
+K9    400 ran=[] | auth none, unmarked relay keeps public name | {"detail":"Host not allowed"}
+   log: refused host: POST "/tools/add" host="demo.example" forwarding="none" advice="open http://localhost:8765 or http://127.0.0.1:8765; a name of your own for this machine can go in allowed_hosts"
+K9    200 ran=[(1, 2)] | after following it | {"result":3}
+K10   400 ran=[] | auth on, tunnel, own route | {"detail":"Host not allowed"}
+   log: refused host: GET "/mine" host="demo.example" forwarding="x-forwarded-for" advice="this request came through a relay: send a credential, turning authentication on first if it is off; add the relay's host name to allowed_hosts only with authentication on"
+== K12 weak token on a 0.0.0.0 server, page rebound to the LAN IP
+K12   200 ran=[(1, 2)] | LAN IP POST with page Origin | {"result":3}
+K12   403 ran=[] | loopback+XFF POST with page Origin | {"detail":"Origin not allowed"}
+== K15 attacker's names added to both lists, auth none
+K15   403 ran=[] | {'allowed_hosts': ['evil.example']} | {"detail":"Origin not allowed"}
+K15   400 ran=[] | {'allowed_origins': ['http://evil.example:8765']} | {"detail":"Host not allowed"}
+K15   200 ran=[(1, 2)] | {'allowed_hosts': ['evil.example'], 'allowed_origins': ['http://evil.example:8765']} | {"result":3}
+== K16 no-Origin GET (image tag) reaches a student's GET route, auth on
+K16   200 ran=[] | GET /mine, loopback Host, no Origin | {"mine":"student data"}
+== K17 framing headers on /docs
+   (200, ['content-length', 'content-type'])
+== K19 webhook replay (LINE)
+K19   200 ran=[] | same signed body, time 1 | {"ok":true}
+K19   200 ran=[] | same signed body, time 2 | {"ok":true}
+== K13 hook written the supported way, over HTTP
+  hook attached: True
+K13   200 ran=[] | token, wrong types | {"result":"xy"}
+  hook calls over HTTP: 0
+== K15 only allowed_hosts gains the attacker's name, auth none
+K15   200 ran=[] | rebind GET, no Origin /introspection | {"tools":[{"name":"add","description":"add","args_schema":{"properties":{"a":{"title":"A",
+K15   200 ran=[] | rebind GET, no Origin /tools | [{"name":"add","description":"add","args_schema":{"properties":{"a":{"title":"A","type":"i
+K15   200 ran=[] | rebind GET, no Origin /events | []
+== K14 what the operator sees after switching auth on late
+   {'auth_mode': 'bearer', 'dashboard_requires_auth': True, 'introspection_requires_auth': True, 'gated_routes': ['/mine-auth']}
+== N2 auth on, 0.0.0.0, cross-site simple POST to own route on the LAN address
+N2    200 ran=['mine-post'] | no Host/Origin match, no cred | {"ran":true}
