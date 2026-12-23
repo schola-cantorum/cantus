@@ -2,7 +2,7 @@
 id: T-0056
 title: Long lists, repeated values and long text stay bounded on screen
 epic: 0005-tui-availability
-status: todo
+status: processing
 blocked_by: [T-0051]
 ---
 

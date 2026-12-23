@@ -1,0 +1,19 @@
+# baseline e4d6957, Apple M1, Python 3.13.11, textual 8.2.8
+trace  100000 x      tables none 140x40  cursor 0: longest stall 0.08s, stalled in all 0.11s
+trace  100000 del    tables none 140x40  cursor 0: longest stall 0.08s, stalled in all 0.11s
+trace  100000 emoji  tables none 140x40  cursor 0: longest stall 0.21s, stalled in all 0.36s
+trace  100000 han    tables none 140x40  cursor 0: longest stall 0.45s, stalled in all 0.83s
+trace  100000 han    tables del  140x40  cursor 0: longest stall 0.73s, stalled in all 1.11s
+trace  200000 han    tables none 140x40  cursor 0: longest stall 0.77s, stalled in all 1.49s
+trace  200000 han    tables del  140x40  cursor 0: longest stall 1.06s, stalled in all 1.81s
+trace   50000 han    tables del  140x40  cursor 0: longest stall 0.43s, stalled in all 0.48s
+trace    1000 x      tables del  140x40  cursor 0: longest stall 0.36s, stalled in all 0.41s
+trace  100000 emoji  tables del  80x24   cursor 0: longest stall 0.49s, stalled in all 0.63s
+trace  100000 han    tables del  80x24   cursor 0: longest stall 0.73s, stalled in all 1.17s
+cell      x      200000  poll 0.23/0.25s  tab switch 0.02s  RSS +21 MB, after all pages +113 MB
+cell      天      200000  poll 0.53/0.44s  tab switch 0.02s  RSS +39 MB, after all pages +240 MB
+cell      x       10000  poll 0.08/0.10s  tab switch 0.02s  RSS +6 MB, after all pages +9 MB
+cells          1000000  poll 0.36/0.38s  tab switch 0.02s  RSS +15 MB, after all pages +19 MB
+tools          1000000  poll 0.36/0.36s  tab switch 0.05s  RSS +17 MB, after all pages +17 MB
+lines          1000000  poll 0.93/1.15s  tab switch 0.86s  RSS +179 MB, after all pages +179 MB
+auth           1000000  poll 1.67/1.04s  tab switch 0.90s  RSS +211 MB, after all pages +211 MB
