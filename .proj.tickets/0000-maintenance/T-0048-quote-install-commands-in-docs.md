@@ -2,7 +2,7 @@
 id: T-0048
 title: Install commands with extras in the documentation work in zsh
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: [T-0042]
 lightweight_reason: Changes documentation pages and adds documentation tests. No file under cantus/ changes, so neither runtime behaviour nor public API does; no workflow, dependency or guard-script change, so stage 7 does not run.
 ---
@@ -106,3 +106,38 @@ README 的單引號改成雙引號，因為 Windows 的 `cmd.exe` 不認單引�
   in answer to 「要核准 T-0048 的測試計畫，並照建議回答三個問題（quickstart 改用 `uv pip install`、README 改雙引號、
   歷史文件不改）嗎？」. So: question 1, the desktop quickstart commands become `uv pip install`; question 2, the
   README commands get double quotes; question 3, history stays as it is.
+- Coverage report (2026-12-23, Python 3.13.11 unless named). Records in `.proj.specs/0000-maintenance/reports/T-0048/`.
+
+  | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
+  |---|---|---|---|---|
+  | page, row 1 (R) | `test_page_writes_extras_in_double_quotes` | red on the 7 planned pages (40 lines), then green; `red-green.txt` | 2 | `CHANGELOG.md` as the site prints it, notebooks, guides |
+  | page, row 2 (R) | same test, requirement rule | red on the 8 channel pages, then green | 2 | — |
+  | page, row 3 (R) | `test_an_extra_the_page_calls_missing_is_not_declared` | red in both locales on `ollama` and `omlx`, then green; red again with the old statement put back | 4 | skipped on Python 3.10 (`tomllib`); passed on 3.11 and 3.13 |
+  | page, row 4 (G) | `test_every_extra_in_the_provider_table_is_declared` | one extra renamed in each locale: both caught | 4 | skipped on 3.10 as row 3; extras named in prose (open question above) |
+  | checker, row 5 (G) | three `test_the_quote_check_rejects_…` tests | 9 mutations, all caught | 3 | a continued line and unknown installers outside a fence |
+  | checker, row 6 (G) | two `test_the_quote_check_accepts_…` tests | 5 mutations, all caught | 3 | — |
+  | page list, row 7 (G) | `test_the_quote_check_covers_every_page_it_was_written_for` | English pages only: caught | 3 | — |
+  | page, row 8 (G) | row 1's test | a bare or single-quoted command put back on 5 pages: all caught | 3 | — |
+  | page, row 9 (P) | stage 6 | both reviewers: true in both languages; wording points fixed | 1, 4 | — |
+
+  `mutations.txt`: 24 mutations caught, 22 of them counted above and 2 for row 3; control 165 passed.
+  `test_install_pin.py` alone: 165 passed on 3.13 and 3.11; 161 passed, 4 skipped on 3.10. Whole suite on
+  `af06487`, in four parts at the same time: 3384 passed, 3 skipped, 1 failed. The failure,
+  `test_keyboard_interrupt_exits_0`, is the timeout under load that T-0046 recorded; alone it passed twice.
+  No package file changed.
+
+- Stage 6 (2026-12-23): two `harness-reviewer` axes and three delta reviews; findings and dispositions in
+  `stage6.md`. Stage 7 does not run: no workflow, dependency or guard-script change.
+
+- Stage 8 (2026-12-23), on macOS only.
+  - Shells: `stage8/run.py` on the pages of `af06487` (`f5cdb74` changed no command). 19 distinct commands, each in an
+    interactive `zsh -f` (5.9) and `bash --norc` (3.2.57): 38 runs, 0 failed; output in `stage8/run.txt`. With
+    `--dry-run`, so nothing was installed; the caches were empty, so every answer came from PyPI. Controls: the bare form
+    stops zsh with "no matches found"; bash accepts it, but with `>=0.7.0` leaves a file named `=0.7.0`;
+    `pip install` in the `uv venv` is "command not found".
+  - `[openhands]` is empty on Python 3.13, so that run shows only that the name arrived. PyPI has 0.7.0, so
+    the extras are those of 0.7.0. Fish, PowerShell, `cmd.exe` and Linux were not run.
+  - Browser: the site built from `4ab01ff`, 14 changed pages read in the built-in browser: every command with
+    extras has straight double quotes. The Google Chat line changed later was read in the built HTML.
+  - Found on the way: the desktop quickstart never creates an environment, and without one `uv pip install`
+    stops with "No virtual environment found" (exit 2). That is older than this ticket and not changed here.
