@@ -75,7 +75,7 @@ text that shows that its data was drawn; `control`.
   | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
   |---|---|---|---|---|
   | panes and `CantusTUI` through the pilot, format helpers; rows 1 to 20 | 54 tests in `tests/tui/test_bounds.py`, about 25 s; R rows red first: 31 failed on `60371a8` | `_text.py` 100 %, `widgets.py` 98 % of lines and branches. 36 mutations, named with their result in `reports/T-0056/mutations.txt`, all caught | AC-11, AC-12, the notices of AC-05 (TR-20), R2-4, C2-2, C2-3, V2-17, R2-8 | in `widgets.py` the deprecated names, which other tests cover |
-  | pages, rows 21 and 22 | 3 cases in `tests/docs/test_tui_page.py`, red first; the prose was judged by reviewers, the `curl` command was run against `bearer` and `api-key` servers | - | AC-15 (TR-58, TR-59) | PowerShell |
+  | pages, rows 21 and 22 | 3 cases in `tests/docs/test_tui_page.py`, written after the page and seen to fail on the pages of `60371a8`; the prose was judged by reviewers, the `curl` command was run against `bearer` and `api-key` servers | - | AC-15 (TR-58, TR-59) | PowerShell |
   | full suite | 3029 passed, 3 skipped (Python 3.13), on `b3a4000`; after it only pages, one test and records changed, and `tests/tui` and `tests/docs` passed again | - | - | - |
 
 - Stage 6: `reports/T-0056/stage6.md`: two axes, three delta reviews and two attacks. Stage 7: `review/security-T-0056.md`; two findings over the threshold, both
