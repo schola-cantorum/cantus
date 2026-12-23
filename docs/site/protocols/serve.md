@@ -403,7 +403,7 @@ app = serve(registry)
 app.state.event_persistence = JsonLinesPersistence("events.jsonl")
 ```
 
-The endpoint returns each event as your code stored it, with nothing redacted: if you store an agent's events, the arguments and results of its tools are in the answer (`serve()` stores nothing itself, tool calls over HTTP included). With `auth_mode=none` or `dashboard_requires_auth=false`, a request needs no credential to read them.
+The endpoint returns each event as your code stored it, with nothing redacted: if you store an agent's events, the arguments and results of its tools are in the answer (`serve()` adds nothing to this store itself, not even for tool calls over HTTP). With `auth_mode=none` or `dashboard_requires_auth=false`, a request needs no credential to read them.
 
 ### Turning the dashboard off
 

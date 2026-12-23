@@ -151,5 +151,21 @@ adds this file, unless another is named. The page of each finding is the one it 
 | F2 "both values" is unclear | fixed: the two variable names |
 | F3 the two halves were measured separately | dropped: `extra2_cases.py` covers both names, `extra5_cases.py` the brackets |
 
-The commit that adds this section changes three sentences. A last reviewer reads them before the push; its result is in the
-report to the coordinating session, and any finding that changes a page is added here.
+## Delta reviews of 9a5907f (low 5) and 352a31f (medium 1, low 4)
+
+"Fixed" here means in the commit that adds this section.
+
+| Finding | Disposition |
+|---|---|
+| 9a5907f-1 the crash advice alone can turn a crash into a leak | fixed: it points to the `NO_PROXY` item |
+| 9a5907f-2 "in bash or zsh" is too narrow for `no_proxy` | fixed: macOS and Linux; other shells were not run |
+| 9a5907f-3 a server on another computer was not measured | holds: `extra5_cases.py` used `[::1]` on this computer; the rule is in httpx's code (read) |
+| 9a5907f-4 a non-ASCII host name in `NO_PROXY` may crash the TUI | dropped: read, not measured, rare |
+| 9a5907f-5 wording, a missing comma | fixed (the comma in 352a31f) |
+| 352a31f-F1 "`serve()` stores nothing itself" is false: it keeps runs in memory for `/introspection` | fixed: nothing goes into this store |
+| 352a31f-F2 setting the other server's token in the same shell overwrites your own | fixed: another terminal |
+| 352a31f-F3 `--auth-mode none` sends nothing | fixed |
+| 352a31f-F4 "do so" refers to the wrong thing | fixed |
+| 352a31f-F5 the link lands on the section, not on the note | dropped: it is the right section |
+
+The commit that adds this section gets one more read before the push; its result is in the PR's final report.

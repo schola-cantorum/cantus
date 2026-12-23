@@ -403,7 +403,7 @@ app = serve(registry)
 app.state.event_persistence = JsonLinesPersistence("events.jsonl")
 ```
 
-這個 endpoint 會照你的程式存進去的樣子回傳每個事件，不會去除敏感內容：如果你存的是 agent 的事件，回應裡就有它呼叫 tool 的引數值與結果值（`serve()` 自己不會存任何事件，經由 HTTP 的 tool 呼叫也不會存）。`auth_mode=none` 或 `dashboard_requires_auth=false` 時，不用憑證就讀得到。
+這個 endpoint 會照你的程式存進去的樣子回傳每個事件，不會去除敏感內容：如果你存的是 agent 的事件，回應裡就有它呼叫 tool 的引數值與結果值（`serve()` 自己不會寫入這個持久化層，經由 HTTP 的 tool 呼叫也不會）。`auth_mode=none` 或 `dashboard_requires_auth=false` 時，不用憑證就讀得到。
 
 ### 關掉 dashboard
 
