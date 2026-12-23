@@ -89,3 +89,12 @@ T-0042 先完成，因為兩張票會改同一個檔案。
   `http://127.0.0.1:99999` ends with `OverflowError`, 0 times.
   - **Stage 8 runs these two addresses first**, each with both modes. The user should get one clear line that names `--url`, not a traceback, as for an unusable token.
 - Schedule, as the coordinating session reports the user's decision of 2026-12-23: the fix for credentials in a crash, the redirect with `api-key` included, stays after 0.7.1.
+- 2026-12-23, **the credential goes to a proxy, for a server on this machine too.** Measured for epic 0002's close-out and T-0061 (its evidence: `close-out/processes-main.txt` and
+  `processes-v0.7.0.txt` in that epic's reports), and the first point run again here on the code of T-0053:
+  - with `HTTP_PROXY` set, a request to `--url http://127.0.0.1:…` goes to the proxy with the token, for `bearer` and `api-key`; `NO_PROXY=localhost` does not stop it,
+    `NO_PROXY=127.0.0.1` does;
+  - not run again here: with `--url http://localhost:…` another process that holds the same port on `[::1]` receives the token (a shared computer); a crash also
+    shows the password in the address of a proxy, with auth `none` too.
+  - **A decision for the user, when this ticket is designed,** because it is contract surface: does the TUI use the environment's proxy for a loopback address at all; does it
+    use one for any address (`trust_env`); is `localhost` asked as `127.0.0.1`. Put the choices and what each breaks (a classroom behind a proxy) in front of them.
+- T-0061 changes three sentences about credentials on the TUI page and its mirror. It comes before the clean-up of that page noted above: read the page again then.
