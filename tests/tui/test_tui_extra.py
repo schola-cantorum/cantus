@@ -29,12 +29,22 @@ def _imported() -> set[str]:
     return names - set(sys.stdlib_module_names) - {"cantus"}
 
 
-def test_every_third_party_import_of_the_tui_is_declared_by_its_extra() -> None:
+def _extra() -> list[str]:
+    """The requirements of the ``tui`` extra."""
     project = tomllib.loads((_ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    declared = {
-        re.split(r"[^A-Za-z0-9_-]", requirement)[0]
-        for requirement in project["optional-dependencies"]["tui"]
-    }
+    return project["optional-dependencies"]["tui"]
+
+
+def test_every_third_party_import_of_the_tui_is_declared_by_its_extra() -> None:
+    declared = {re.split(r"[^A-Za-z0-9_-]", requirement)[0] for requirement in _extra()}
 
     assert _imported() >= {"httpx", "rich", "textual"}, "the search itself has to work"
     assert _imported() <= declared
+
+
+def test_the_extra_asks_for_the_versions_the_client_was_measured_with() -> None:
+    """Older ones answer nothing behind a SOCKS proxy, raise a bare SSLError or leave sockets open.
+
+    ``cantus/tui/`` does not import httpcore, so the test above does not see it.
+    """
+    assert {"anyio>=4.16,<5", "httpcore>=1.0.9,<2"} <= set(_extra())

@@ -525,3 +525,84 @@ async def test_a_second_cancellation_still_waits_until_the_connection_is_closed(
         assert request.cancelled()
         assert asyncio.all_tasks() - others == set(), "a request goes on after its caller was told"
         assert await server.all_closed()
+
+
+# Found by the independent verification of pull request 100.
+
+
+async def test_a_server_whose_certificate_is_not_trusted_gets_no_request(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _, context = loopback.certificate(tmp_path)  # unlike the fixture ``tls``: not made known
+    monkeypatch.setenv("CANTUS_SERVE_BEARER_TOKEN", "PROBETOKEN")
+
+    async with serve(loopback.answers, context) as server:
+        client = IntrospectionClient(f"https://localhost:{server.port}", auth_mode="bearer", timeout=T)
+        results = [(await timed(call(client, name)))[0] for name in CALLS]
+        await client.aclose()
+
+    for result in results:
+        assert (result.ok, result.data, result.status) == (False, None, None)
+        assert str(result.error).startswith("ConnectError: ") and "CERTIFICATE_VERIFY_FAILED" in result.error
+    assert server.requests == []
+
+
+@pytest.mark.parametrize("stage", ["answered", "headers", "body"])
+async def test_a_request_that_ended_by_itself_leaves_nothing_behind(
+    stage: str, no_garbage_collection: None
+) -> None:
+    """An answered one, and those whose deadline came after they had been sent."""
+    script = {
+        "answered": loopback.answers,
+        "headers": loopback.takes_a_request,
+        "body": loopback.drips(head(), b" ", 0.05),
+    }[stage]
+    async with serve(script) as server:
+        client = IntrospectionClient(f"http://127.0.0.1:{server.port}", timeout=0.3)
+        result, _ = await timed(client.snapshot())
+        closed = await server.all_closed()
+        kept = repr(vars(client))
+        await client.aclose()
+
+    assert result == (FetchResult(ok=True, data={}, status=200) if stage == "answered" else LATE)
+    assert closed
+    assert "Task" not in kept
+
+
+async def test_closing_the_client_ends_every_request_under_way(no_garbage_collection: None) -> None:
+    async with serve(loopback.takes_a_request) as server:
+        client = IntrospectionClient(f"http://127.0.0.1:{server.port}", timeout=5)
+        requests = [asyncio.ensure_future(call(client, name)) for name in CALLS]
+        await server.reached(len(CALLS), len(CALLS))
+        await client.aclose()
+        await asyncio.sleep(0)  # the callers hear of it one turn after their requests have ended
+        at_once = [request.done() for request in requests]
+        closed = await server.all_closed()
+        later, _ = await timed(client.snapshot())
+
+    assert at_once == [True] * len(CALLS), "aclose returned while a request was still under way"
+    ended = FetchResult(ok=False, error="client closed")
+    assert [request.result() for request in requests] == [ended] * len(CALLS)
+    assert later == ended
+    assert closed
+
+
+async def test_closing_the_client_waits_half_a_second_at_most(monkeypatch: pytest.MonkeyPatch) -> None:
+    release, asked = asyncio.Event(), asyncio.Event()
+
+    async def deaf(*args: Any, **kwargs: Any) -> Any:
+        asked.set()
+        while not release.is_set():
+            with suppress(asyncio.CancelledError):
+                await release.wait()
+        raise socket.gaierror(socket.EAI_NONAME, "not known")
+
+    monkeypatch.setattr(asyncio.get_running_loop(), "getaddrinfo", deaf)
+    client = IntrospectionClient("http://deaf.example", timeout=5)
+    request = asyncio.ensure_future(client.snapshot())
+    await asyncio.wait_for(asked.wait(), 3)
+    _, took = await timed(client.aclose(), 3)
+    release.set()
+    await asyncio.wait({request}, timeout=3)
+
+    assert 0.4 < took < 1

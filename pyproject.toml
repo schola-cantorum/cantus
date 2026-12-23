@@ -225,8 +225,10 @@ dev = [
     "pytest-cov>=4.0",
     "pytest-recording>=0.13",
     "respx>=0.21",
-    # Makes the certificate of the TLS servers in tests/tui/loopback.py.
-    "cryptography>=42",
+    # Makes the certificate of the TLS servers in tests/tui/loopback.py. The
+    # floor is the one google-auth sets, because `all` includes this extra: it
+    # asks nothing new of a user's environment.
+    "cryptography>=38.0.3",
     "mypy>=1.10",
     "ruff>=0.5",
     # Read by tests/test_guardrail_config.py, which parses the CI

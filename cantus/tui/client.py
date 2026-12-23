@@ -2,11 +2,12 @@
 
 ``IntrospectionClient`` polls a running ``cantus serve`` over HTTP using
 only GET requests against the ``/introspection`` roll-up, ``/health``, and
-per-run ``/introspection/workflows/{run_id}`` endpoints. Every call returns a
-:class:`FetchResult`; connection failures and timeouts become an explicit
-error status rather than a raised exception, so the TUI can degrade
-gracefully when the server is unreachable. An answer other than 200 is an
-error too, with its status and the reason the server gave.
+per-run ``/introspection/workflows/{run_id}`` endpoints. Whatever the server or
+the network does, a call returns a :class:`FetchResult`: connection failures and
+timeouts become an explicit error status rather than a raised exception, so the
+TUI can degrade gracefully when the server is unreachable. An answer other than
+200 is an error too, with its status and the reason the server gave. A call raises
+``UnicodeEncodeError`` when the token has become one that is not ASCII.
 
 One deadline covers a whole request, from the call to the last byte. Every request has a
 connection of its own, which is closed when the request ends, early or not.
