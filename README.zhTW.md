@@ -50,13 +50,13 @@ pip install git+https://github.com/schola-cantorum/cantus@<commit-sha>
 Runtime extras（Gemma 4 + transformers + bitsandbytes）需要：
 
 ```bash
-pip install 'cantus-agent[runtime]==0.7.0'
+pip install "cantus-agent[runtime]==0.7.0"
 ```
 
 Serve extras（v0.4.0 —— FastAPI app factory；會一併安裝 `fastapi`、`uvicorn`、`pydantic-settings`，以及 channel gateway 用的 `httpx`、`pynacl`、`websockets`、`google-cloud-pubsub`）：
 
 ```bash
-pip install 'cantus-agent[serve]==0.7.0'
+pip install "cantus-agent[serve]==0.7.0"
 ```
 
 ## Serve Quickstart（v0.4.0）
@@ -106,7 +106,7 @@ print(getattr(final, "answer", final))
 
 Tier 2 ChatModel adapter 讓同一個 Agent 改接 OpenAI、Anthropic、Google Gemini、Groq 或 NVIDIA NIM，不再侷限於本地 Gemma；另有三個本機後端（Ollama、in-process MLX，以及 omlx / mlx-omni-server 端點）也走同一個 `load_chat_model`。八家的完整步驟見 [`docs/site/zh-tw/quickstart-providers.md`](./docs/site/zh-tw/quickstart-providers.md)；不需要 API key、一塊一塊把 agent 組起來的版本見 [`docs/site/zh-tw/quickstart-agent.md`](./docs/site/zh-tw/quickstart-agent.md)。**把 `ChatModel` 餵給 `Agent` 之前一定要先用 `ChatModelAsHandle` 包一層**——Agent 只認得 Tier 1 `.generate(prompt) -> str` 介面。
 
-OpenAI（`pip install 'cantus-agent[openai]'`，並設定 `OPENAI_API_KEY`）：
+OpenAI（`pip install "cantus-agent[openai]"`，並設定 `OPENAI_API_KEY`）：
 
 ```python
 from cantus import Agent, ChatModelAsHandle, load_chat_model
@@ -118,7 +118,7 @@ final = result.stream[-1]  # FinalAnswerAction when the loop converged
 print(getattr(final, "answer", final))
 ```
 
-Anthropic（`pip install 'cantus-agent[anthropic]'`，並設定 `ANTHROPIC_API_KEY`）：
+Anthropic（`pip install "cantus-agent[anthropic]"`，並設定 `ANTHROPIC_API_KEY`）：
 
 ```python
 from cantus import Agent, ChatModelAsHandle, load_chat_model
@@ -130,7 +130,7 @@ final = result.stream[-1]  # FinalAnswerAction when the loop converged
 print(getattr(final, "answer", final))
 ```
 
-Google Gemini（`pip install 'cantus-agent[google]'`，並設定 `GOOGLE_API_KEY`；使用 `google-genai`，**非**舊版 `google-generativeai`）：
+Google Gemini（`pip install "cantus-agent[google]"`，並設定 `GOOGLE_API_KEY`；使用 `google-genai`，**非**舊版 `google-generativeai`）：
 
 ```python
 from cantus import Agent, ChatModelAsHandle, load_chat_model
@@ -142,7 +142,7 @@ final = result.stream[-1]  # FinalAnswerAction when the loop converged
 print(getattr(final, "answer", final))
 ```
 
-Groq（`pip install 'cantus-agent[groq]'`，並設定 `GROQ_API_KEY`）：
+Groq（`pip install "cantus-agent[groq]"`，並設定 `GROQ_API_KEY`）：
 
 ```python
 from cantus import Agent, ChatModelAsHandle, load_chat_model
@@ -154,7 +154,7 @@ final = result.stream[-1]  # FinalAnswerAction when the loop converged
 print(getattr(final, "answer", final))
 ```
 
-NVIDIA NIM（`pip install 'cantus-agent[openai]'` — NIM 走 OpenAI SDK，因此**不**另開 `cantus-agent[nvidia]` extras；設定 `NVIDIA_API_KEY`）：
+NVIDIA NIM（`pip install "cantus-agent[openai]"` — NIM 走 OpenAI SDK，因此**不**另開 `cantus-agent[nvidia]` extras；設定 `NVIDIA_API_KEY`）：
 
 ```python
 from cantus import Agent, ChatModelAsHandle, load_chat_model
