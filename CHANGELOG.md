@@ -62,10 +62,15 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 已知、這一版尚未修正：
 
-- **`cantus tui` 可能在當掉時把 token 印在終端機上**（0.7.0 也有）：`cantus tui` 建不起 HTTP client 時，會在啟動時當掉，結束狀態是 0；用了 `--auth-mode` 時（`bearer` 與 `api-key` 都一樣），錯誤畫面還會印出 token。
+- **`cantus tui` 可能在當掉時把 token 印在終端機上**（0.7.0 也有）：`cantus tui` 建不起 HTTP client 時，會在啟動時當掉，結束狀態是 0，錯誤畫面會印出 `--url` 的內容，包括寫在裡面的密碼；用了 `--auth-mode` 時（`bearer` 與 `api-key` 都一樣），還會印出 token。proxy 網址裡有密碼、而網址本身無效時（實測過的是 port 不是數字與 IP 位址無效），那個密碼也會印出來，沒用 `--auth-mode` 也一樣。
   - 已知的原因有三類：`--url` 的 IP 位址無效或 port 不是數字，例如 `http://192.168.1.500:8765` 或 `http://localhost:abc`；token 含有非 ASCII 字元；環境裡的 proxy 或 TLS 設定有問題。最後一類實測過的例子有：`ALL_PROXY`、`HTTP_PROXY` 或 `HTTPS_PROXY`（小寫的變數名稱也算）指向 SOCKS proxy 而沒有安裝 `socksio`、使用不支援的 scheme（例如 `socks4://`）或無效的 port；`NO_PROXY` 是 `localhost,fe80::/10` 這樣的值；`SSL_CERT_FILE` 指向不存在或不是憑證的檔案。Windows 的系統 proxy 設定可能有同樣的效果，沒有實測。
-  - 修正排在 0.7.1 之後的版本。在那之前，請確認 `--url` 正確，使用只含 ASCII 字元的 token，並在執行 `cantus tui` 前取消或改正這些設定；`socks5://` 也可以改為安裝 `socksio`，但這對 `socks4://` 沒有用。
-  - 只要 `cantus tui` 當掉，不論在啟動時還是執行中，都當作 token 已經顯示過：請換一個，也不要分享那個畫面。
+  - 修正排在 0.7.1 之後的版本。在那之前，請確認 `--url` 正確，使用只含 ASCII 字元的 token，並在執行 `cantus tui` 前做三件事：取消有問題的 proxy 變數（大小寫兩種名稱都要取消），把 `NO_PROXY` 設成 `localhost,127.0.0.1`，改正或取消有問題的 `SSL_CERT_FILE`。只設 `NO_PROXY` 不夠，有問題的 proxy 變數還在時仍會當掉。把 proxy 換成能用的，或為 `socks5://` 安裝 `socksio`，都能避免當掉，但 token 可能因此送給那個 proxy，見下一項。
+  - 只要 `cantus tui` 當掉，不論在啟動時還是執行中，都當作 token、`--url` 裡的密碼與 proxy 網址裡的密碼已經顯示過：請換掉，也不要分享那個畫面。
+- **`cantus tui` 可能把 token 送給別的程式**（0.7.0 也有）：用了 `--auth-mode`、而 `--url` 是 `http://` 開頭時，有兩種情況：
+  - 有設定 proxy 時，請求會送到那個 proxy，token 也在裡面，連自己電腦上的 server 也一樣。`HTTP_PROXY` 與 `ALL_PROXY`（小寫的名稱也算）都會這樣；環境裡沒有任何 proxy 變數、連 `NO_PROXY` 也沒有時，改用 macOS 的系統 proxy 設定，結果相同（以模擬的系統設定測得；Windows 沒有實測）。
+  - `--url` 寫 `localhost` 時，會先試 IPv6 位址 `::1`（在 macOS 上實測）；電腦上別的程式聽在 `[::1]` 的同一個 port 時，收到 token 的是它。
+  - 連自己電腦上的 server 時，請先設定 `NO_PROXY=localhost,127.0.0.1`，並在 `--url` 寫 `http://127.0.0.1:8765`。只取消 proxy 變數不夠，因為系統的 proxy 設定可能接著生效；`NO_PROXY` 只寫 `localhost` 也擋不住 `http://127.0.0.1`。環境裡已有小寫的 `no_proxy` 時以它為準，要改的是它。
+  - 如果曾在這樣的環境裡執行過 `cantus tui`，請換一個 token。連 `https://` 的 server 時，經過的 proxy 沒有收到 token。
 - **連到故障或不可信的 server 時，`cantus tui` 可能結束或沒有反應**（0.7.0 也有）：
   - 直接結束，結束狀態是 0：server（或中間的 proxy）回應轉址，而 `Location` 是某些無效的值，例如 `about:blank` 或 `http://xn--a/`；或 TLS 連線建立後收到損毀的資料。用 `--auth-mode api-key` 時，其中有的轉址（例如 `//xn--a/`）會讓錯誤畫面印出 API key：請換一個 key，也不要分享那個畫面。實測的這些情況裡，`bearer` 的 token 沒有被印出來。
   - 對按鍵沒有反應，連 `q` 也一樣：收到解壓縮後很大的回應，或 server 把回應傳得很慢時，可能持續很久，沒有時間上限。這時請關掉那個終端機視窗，或從別處結束該行程。

@@ -1,0 +1,175 @@
+# T-0061 raw measurements, 2026-12-23. Every credential is a throwaway value.
+# main = wheel built from 970c999; v070 = cantus-agent 0.7.0 from PyPI; socksio = main plus httpx[socks].
+# macOS 27.2.1, one user account, curl 8.7.1. Scripts: tui_cases.py (pty), http_cases.py, floor.py, extra_cases.py,
+# all beside this file with .txt added. http_cases.py calls curl with --noproxy '*'; extra_cases.py does not.
+# extra_cases.py ran in venvs holding sitecustomize.py, which stands in for a macOS system HTTP proxy.
+
+main 0.7.0 site-packages/cantus/__init__.py 0.29.0 8.2.8 3.13.11
+v070 0.7.0 site-packages/cantus/__init__.py 0.29.0 8.2.8 3.13.11
+
+## tui-main
+main noproxy-env exit 0  up | proxy cred False | server req 12 | set()
+main http_proxy exit 0  up | proxy cred True | server req 0 | set()
+main http_proxy-lower exit 0  up | proxy cred True | server req 0 | set()
+main all_proxy exit 0  up | proxy cred True | server req 0 | set()
+main https_proxy-only exit 0  up | proxy cred False | server req 12 | set()
+main http_proxy-apikey exit 0  up | proxy cred True | server req 0 | set()
+main http_proxy-localhost exit 0  up | proxy cred True | server req 0 | set()
+main no_proxy-localhost exit 0  up | proxy cred True | server req 0 | set()
+main no_proxy-127 exit 0  up | proxy cred False | server req 14 | set()
+main no_proxy-both exit 0  up | proxy cred False | server req 14 | set()
+main no_proxy-127-url-localhost exit 0  up | proxy cred True | server req 0 | set()
+main no_proxy-localhost-url-localhost exit 0  up | proxy cred False | server req 14 | set()
+main crash-socks-bearer exit 0  crashed | proxy cred False | server req 0 | {'token', 'server_addr', 'server_port'}
+main crash-socks-apikey exit 0  crashed | proxy cred False | server req 0 | {'api_key', 'server_addr', 'server_port'}
+main crash-socks-none exit 0  crashed | proxy cred False | server req 0 | {'server_addr', 'server_port'}
+main crash-socks4-none exit 0  crashed | proxy cred False | server req 0 | {'server_addr', 'server_port'}
+main crash-badport-none exit 0  crashed | proxy cred False | server req 0 | {'server_port', 'server_addr', 'proxy_password'}
+main crash-noproxyval-none exit 0  crashed | proxy cred False | server req 0 | {'server_addr', 'server_port'}
+main crash-cert-none exit 0  crashed | proxy cred False | server req 0 | {'server_addr', 'server_port'}
+main echo401-bearer exit 0  up | proxy cred False | server req 14 | {'token'}
+main echo401-apikey exit 0  up | proxy cred False | server req 14 | {'api_key'}
+main echoversion-bearer exit 0  up | proxy cred False | server req 14 | {'token'}
+main echoversion-apikey exit 0  up | proxy cred False | server req 14 | {'api_key'}
+
+## tui-v070
+v070 noproxy-env exit 0  up | proxy cred False | server req 12 | set()
+v070 http_proxy exit 0  up | proxy cred True | server req 0 | set()
+v070 http_proxy-lower exit 0  up | proxy cred True | server req 0 | set()
+v070 all_proxy exit 0  up | proxy cred True | server req 0 | set()
+v070 https_proxy-only exit 0  up | proxy cred False | server req 12 | set()
+v070 http_proxy-apikey exit 0  up | proxy cred True | server req 0 | set()
+v070 http_proxy-localhost exit 0  up | proxy cred True | server req 0 | set()
+v070 no_proxy-localhost exit 0  up | proxy cred True | server req 0 | set()
+v070 no_proxy-127 exit 0  up | proxy cred False | server req 14 | set()
+v070 no_proxy-both exit 0  up | proxy cred False | server req 14 | set()
+v070 no_proxy-127-url-localhost exit 0  up | proxy cred True | server req 0 | set()
+v070 no_proxy-localhost-url-localhost exit 0  up | proxy cred False | server req 14 | set()
+v070 crash-socks-bearer exit 0  crashed | proxy cred False | server req 0 | {'token', 'server_port', 'server_addr'}
+v070 crash-socks-apikey exit 0  crashed | proxy cred False | server req 0 | {'server_port', 'server_addr', 'api_key'}
+v070 crash-socks-none exit 0  crashed | proxy cred False | server req 0 | {'server_port', 'server_addr'}
+v070 crash-socks4-none exit 0  crashed | proxy cred False | server req 0 | {'server_port', 'server_addr'}
+v070 crash-badport-none exit 0  crashed | proxy cred False | server req 0 | {'server_port', 'proxy_password', 'server_addr'}
+v070 crash-noproxyval-none exit 0  crashed | proxy cred False | server req 0 | {'server_port', 'server_addr'}
+v070 crash-cert-none exit 0  crashed | proxy cred False | server req 0 | {'server_port', 'server_addr'}
+v070 echo401-bearer exit 0  up | proxy cred False | server req 14 | set()
+v070 echo401-apikey exit 0  up | proxy cred False | server req 14 | set()
+v070 echoversion-bearer exit 0  up | proxy cred False | server req 16 | {'token'}
+v070 echoversion-apikey exit 0  up | proxy cred False | server req 16 | {'api_key'}
+
+## tui-main-extra
+main no_proxy-lower-wins exit 0  up | proxy cred True | socks cred False | server req 0 | set()
+main no_proxy-lower-only exit 0  up | proxy cred False | socks cred False | server req 14 | set()
+main tabs-bearer exit 0  up | proxy cred False | socks cred False | server req 16 | set()
+main tabs-apikey exit 0  up | proxy cred False | socks cred False | server req 16 | set()
+main badport-bearer exit 0  crashed | proxy cred False | socks cred False | server req 0 | {'server_port', 'proxy_password', 'server_addr', 'token'}
+main badhost-none exit 0  crashed | proxy cred False | socks cred False | server req 0 | {'proxy_password', 'server_addr', 'server_port'}
+
+## tui-v070-extra
+v070 no_proxy-lower-wins exit 0  up | proxy cred True | socks cred False | server req 0 | set()
+v070 no_proxy-lower-only exit 0  up | proxy cred False | socks cred False | server req 14 | set()
+v070 tabs-bearer exit 0  up | proxy cred False | socks cred False | server req 16 | set()
+v070 tabs-apikey exit 0  up | proxy cred False | socks cred False | server req 16 | set()
+v070 badport-bearer exit 0  crashed | proxy cred False | socks cred False | server req 0 | {'token', 'server_addr', 'proxy_password', 'server_port'}
+v070 badhost-none exit 0  crashed | proxy cred False | socks cred False | server req 0 | {'server_addr', 'proxy_password', 'server_port'}
+
+## tui-socksio
+socksio socks exit 0  up | proxy cred False | socks cred True | server req 0 | set()
+socksio socks-no_proxy exit 0  up | proxy cred False | socks cred False | server req 12 | set()
+
+## http_cases.py on main
+== item 4: HTTP
+body {'n': 5} -> {"result":"10"} [200 via 127.0.0.1] | ran: ['body n=5']
+body {'n': 'ab'} -> {"result":"'abab'"} [200 via 127.0.0.1] | ran: ["body n='ab'"]
+body {'n': 5, 'extra': 1} -> Internal Server Error [500 via 127.0.0.1] | ran: []
+body {} -> Internal Server Error [500 via 127.0.0.1] | ran: []
+== item 4: Agent dispatch, same tool
+args {'n': 5} -> ToolObservation(tool_name='twice', result='POST:2010') | ran: ['validate_args', 'pre_hook', 'body n=1005', 'post_hook']
+args {'n': 'ab'} -> ToolErrorObservation(tool_name='twice', message="args validation failed: ValidationError: 1 validation error for TwiceArgs\nn\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='ab', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing") | ran: ['validate_args']
+== item 3: listener on [::1], real server on 127.0.0.1, same port
+curl localhost -> {"result":"10"} [200 via ::1] | listener got token: True | requests: 1
+curl 127.0.0.1 -> {"result":"10"} [200 via 127.0.0.1] | listener got token: False | requests: 0
+
+## http_cases.py on v070
+== item 4: HTTP
+body {'n': 5} -> {"result":"10"} [200 via 127.0.0.1] | ran: ['body n=5']
+body {'n': 'ab'} -> {"result":"'abab'"} [200 via 127.0.0.1] | ran: ["body n='ab'"]
+body {'n': 5, 'extra': 1} -> Internal Server Error [500 via 127.0.0.1] | ran: []
+body {} -> Internal Server Error [500 via 127.0.0.1] | ran: []
+== item 4: Agent dispatch, same tool
+args {'n': 5} -> ToolObservation(tool_name='twice', result='POST:2010') | ran: ['validate_args', 'pre_hook', 'body n=1005', 'post_hook']
+args {'n': 'ab'} -> ToolErrorObservation(tool_name='twice', message="args validation failed: ValidationError: 1 validation error for TwiceArgs\nn\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='ab', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing") | ran: ['validate_args']
+== item 3: listener on [::1], real server on 127.0.0.1, same port
+curl localhost -> {"result":"10"} [200 via ::1] | listener got token: True | requests: 1
+curl 127.0.0.1 -> {"result":"10"} [200 via 127.0.0.1] | listener got token: False | requests: 0
+
+## floor.py
+## main
+none relayed tool call 403
+none /docs no credential 200
+none /openapi.json no credential 200
+none /redoc no credential 200
+bearer relayed tool call 401
+bearer /docs no credential 401
+bearer /openapi.json no credential 401
+bearer /redoc no credential 401
+## v070
+none relayed tool call 200
+none /docs no credential 200
+none /openapi.json no credential 200
+none /redoc no credential 200
+bearer relayed tool call 401
+bearer /docs no credential 200
+bearer /openapi.json no credential 200
+bearer /redoc no credential 200
+
+## screens with an echoing server (main), lines holding the credential
+— /health answered HTTP 401: bad credential key-THROWAWAY-0002
+/introspection answered HTTP 401: bad credential key-THROWAWAY-0002
+— /health answered HTTP 401: bad credential Bearer tok-THROWAWAY-0001
+/introspection answered HTTP 401: bad credential Bearer tok-THROWAWAY-0001
+up · cantus key-THROWAWAY-0002
+up · cantus Bearer tok-THROWAWAY-0001
+
+## crash screen, invalid proxy port, --auth-mode bearer (main), lines holding a credential
+│ 212 │ │ │ url = 'http://user:pw-THROWAWAY-0003@127.0.0.1:abc' │ │
+│ │ authority = 'user:pw-THROWAWAY-0003@127.0.0.1:abc' │ │
+│ │ authority_dict = {'userinfo': 'user:pw-THROWAWAY-0003', 'host': '127.0.0.1', 'port': 'abc'} │ │
+│ │ authority_match = <re.Match object; span=(0, 36), match='user:pw-THROWAWAY-0003@127.0.0.1:abc'> │ │
+│ │ headers = {'Authorization': 'Bearer tok-THROWAWAY-0001'} │ │
+│ │ parsed_userinfo = 'user:pw-THROWAWAY-0003' │ │
+│ ❱ 117 │ │ │ self._uri_reference = urlparse(url, **kwargs) │ url = 'http://user:pw-THROWAWAY-0003@127.0.0.1:abc' │ │
+
+## extra_cases.py (after the challenger's report)
+main tui  system proxy, no variables         up | token to: proxy True, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+main tui  system proxy, NO_PROXY set         up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+main tui  socks5, no socksio, NO_PROXY set   crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+main tui  all_proxy lowercase                up | token to: proxy True, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+main tui  localhost, [::1] listener          up | token to: proxy False, server False, [::1] listener True | proxy saw CONNECT False | on screen: token False, password False
+main tui  127.0.0.1, [::1] listener          up | token to: proxy False, server True, [::1] listener False | proxy saw CONNECT False | on screen: token False, password False
+main tui  https, HTTPS_PROXY                 up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT True | on screen: token False, password False
+main tui  https, ALL_PROXY                   up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT True | on screen: token False, password False
+main tui  password in --url, bad proxy port  crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password True
+main curl http_proxy                         200 | token to: proxy True, server False
+main curl HTTP_PROXY uppercase               200 | token to: proxy False, server True
+main curl ALL_PROXY                          200 | token to: proxy True, server False
+main curl all_proxy                          200 | token to: proxy True, server False
+main curl http_proxy, NO_PROXY=127.0.0.1     200 | token to: proxy False, server True
+main curl http_proxy, NO_PROXY=localhost     200 | token to: proxy True, server False
+main curl http_proxy, both hosts in NO_PROXY 200 | token to: proxy False, server True
+v070 tui  system proxy, no variables         up | token to: proxy True, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  system proxy, NO_PROXY set         up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  socks5, no socksio, NO_PROXY set   crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+v070 tui  all_proxy lowercase                up | token to: proxy True, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  localhost, [::1] listener          up | token to: proxy False, server False, [::1] listener True | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  127.0.0.1, [::1] listener          up | token to: proxy False, server True, [::1] listener False | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  https, HTTPS_PROXY                 up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT True | on screen: token False, password False
+v070 tui  https, ALL_PROXY                   up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT True | on screen: token False, password False
+v070 tui  password in --url, bad proxy port  crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password True
+v070 curl http_proxy                         200 | token to: proxy True, server False
+v070 curl HTTP_PROXY uppercase               200 | token to: proxy False, server True
+v070 curl ALL_PROXY                          200 | token to: proxy True, server False
+v070 curl all_proxy                          200 | token to: proxy True, server False
+v070 curl http_proxy, NO_PROXY=127.0.0.1     200 | token to: proxy False, server True
+v070 curl http_proxy, NO_PROXY=localhost     200 | token to: proxy True, server False
+v070 curl http_proxy, both hosts in NO_PROXY 200 | token to: proxy False, server True

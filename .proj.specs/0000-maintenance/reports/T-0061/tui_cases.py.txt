@@ -1,0 +1,109 @@
+"""Run `cantus tui` in a pty against recording servers. argv: <venv dir> <label>"""
+import concurrent.futures as cf, fcntl, http.server, json, os, pty, select, struct, subprocess, sys, termios, threading, time
+import pyte
+VENV, LABEL = sys.argv[1], sys.argv[2]
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ev")
+TOK, KEY, PW = "tok-THROWAWAY-0001", "key-THROWAWAY-0002", "pw-THROWAWAY-0003"
+
+def server(mode):
+    """mode: ok | echo401 | echoname. Records (request target, credential header)."""
+    seen = []
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a): pass
+        def do_GET(self):
+            cred = self.headers.get("Authorization") or self.headers.get("X-API-Key")
+            seen.append((self.path, cred)); code = 200
+            if mode == "echo401": code, body = 401, {"detail": f"bad credential {cred}"}
+            elif "/health" in self.path:
+                body = {"status": "ok", "cantus_version": cred if mode == "echoname" else "0.0-fake"}
+            else:
+                body = {"sessions": [], "queues": {}, "permissions": {}, "dataflow": {"nodes": [], "edges": []},
+                        "tools": [], "skills": []}
+            b = json.dumps(body).encode()
+            self.send_response(code); self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+    s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    return s, seen
+
+def socks(seen):
+    import socket
+    L = socket.create_server(("127.0.0.1", 0))
+    def go(c):
+        c.recv(262); c.sendall(b"\x05\x00"); c.recv(262); c.sendall(b"\x05\x00\x00\x01" + b"\0" * 6)
+        d = c.recv(65536).decode("latin1"); seen.append(d); c.close()
+    def loop():
+        while True: threading.Thread(target=go, args=(L.accept()[0],), daemon=True).start()
+    threading.Thread(target=loop, daemon=True).start(); return L.getsockname()[1]
+def run(case):
+    name, smode, args, env, host = case
+    srv, seen = server(smode); prx, pseen = server("ok")
+    sp, pp = srv.server_address[1], prx.server_address[1]
+    e = {"PATH": "/usr/bin:/bin", "HOME": os.environ["HOME"], "TERM": "xterm-256color", "LANG": "en_US.UTF-8",
+         "CANTUS_SERVE_BEARER_TOKEN": TOK, "CANTUS_SERVE_API_KEY": KEY}
+    sseen = []; skp = socks(sseen)
+    e |= {k: v.format(P=pp, PW=PW, SP=skp) for k, v in env.items()}
+    cmd = [f"{VENV}/bin/cantus", "tui", "--url", f"http://{host}:{sp}", "--poll-interval", "1", *args]
+    m, sl = pty.openpty(); fcntl.ioctl(sl, termios.TIOCSWINSZ, struct.pack("HHHH", 60, 200, 0, 0))
+    p = subprocess.Popen(cmd, stdin=sl, stdout=sl, stderr=sl, env=e, cwd=OUT, start_new_session=True); os.close(sl)
+    raw, end, sent, snap = b"", time.time() + 25, False, None
+    screen = pyte.Screen(200, 60); st = pyte.ByteStream(screen); t0 = time.time()
+    while time.time() < end:
+        r, _, _ = select.select([m], [], [], .2)
+        if r:
+            try: d = os.read(m, 65536)
+            except OSError: break
+            if not d: break
+            raw += d; st.feed(d)
+        elif p.poll() is not None: break
+        if not sent and time.time() - t0 > 8:
+            snap = "\n".join(l.rstrip() for l in screen.display if l.strip()); sent = True
+            for k in ("12345" if name.startswith("tabs") else ""):
+                os.write(m, k.encode()); time.sleep(.6); d = os.read(m, 1 << 20); raw += d; st.feed(d)
+                snap += f"\n=== tab {k}\n" + "\n".join(l.rstrip() for l in screen.display if l.strip())
+            os.write(m, b"q")
+    killed = False
+    try: rc = p.wait(3)
+    except subprocess.TimeoutExpired: p.kill(); rc = p.wait(); killed = True
+    os.close(m); srv.shutdown(); prx.shutdown()
+    open(f"{OUT}/tui-{LABEL}-{name}.raw", "wb").write(raw)
+    if snap: open(f"{OUT}/tui-{LABEL}-{name}.screen.txt", "w").write(snap)
+    txt = raw.decode("utf8", "replace")
+    return dict(case=name, env=env, host=host, args=args, exit=rc, killed=killed, started=sent,
+        proxy_got_requests=len(pseen), proxy_got_credential=any(c for _, c in pseen), proxy_first=pseen[:1], socks_got_credential=any(TOK in x for x in sseen),
+        server_got_requests=len(seen), server_got_credential=any(c for _, c in seen),
+        output_has=dict(token=TOK in txt, api_key=KEY in txt, proxy_password=PW in txt,
+                        server_addr=f"{host}:{sp}" in txt, server_port=str(sp) in txt))
+B, A, L = ["--auth-mode", "bearer"], ["--auth-mode", "api-key"], "127.0.0.1"
+PX = "http://127.0.0.1:{P}"; SK = "socks5://user:{PW}@127.0.0.1:{P}"
+X = [("no_proxy-lower-wins", "ok", B, {"HTTP_PROXY": PX, "no_proxy": "localhost", "NO_PROXY": "127.0.0.1"}, L),
+ ("no_proxy-lower-only", "ok", B, {"HTTP_PROXY": PX, "no_proxy": "localhost,127.0.0.1"}, L),
+ ("tabs-bearer", "ok", B, {}, L), ("tabs-apikey", "ok", A, {}, L),
+ ("badport-bearer", "ok", B, {"HTTP_PROXY": "http://user:{PW}@127.0.0.1:abc"}, L),
+ ("badhost-none", "ok", [], {"HTTP_PROXY": "http://user:{PW}@192.168.1.500:80"}, L),
+ ("socks", "ok", B, {"ALL_PROXY": "socks5://127.0.0.1:{SP}"}, L),
+ ("socks-no_proxy", "ok", B, {"ALL_PROXY": "socks5://127.0.0.1:{SP}", "NO_PROXY": "localhost,127.0.0.1"}, L)]
+C = X + [("noproxy-env", "ok", B, {}, L), ("http_proxy", "ok", B, {"HTTP_PROXY": PX}, L),
+ ("http_proxy-lower", "ok", B, {"http_proxy": PX}, L), ("all_proxy", "ok", B, {"ALL_PROXY": PX}, L),
+ ("https_proxy-only", "ok", B, {"HTTPS_PROXY": PX}, L), ("http_proxy-apikey", "ok", A, {"HTTP_PROXY": PX}, L),
+ ("http_proxy-localhost", "ok", B, {"HTTP_PROXY": PX}, "localhost"),
+ ("no_proxy-localhost", "ok", B, {"HTTP_PROXY": PX, "NO_PROXY": "localhost"}, L),
+ ("no_proxy-127", "ok", B, {"HTTP_PROXY": PX, "NO_PROXY": "127.0.0.1"}, L),
+ ("no_proxy-both", "ok", B, {"HTTP_PROXY": PX, "NO_PROXY": "localhost,127.0.0.1"}, L),
+ ("no_proxy-127-url-localhost", "ok", B, {"HTTP_PROXY": PX, "NO_PROXY": "127.0.0.1"}, "localhost"),
+ ("no_proxy-localhost-url-localhost", "ok", B, {"HTTP_PROXY": PX, "NO_PROXY": "localhost"}, "localhost"),
+ ("crash-socks-bearer", "ok", B, {"ALL_PROXY": SK}, L), ("crash-socks-apikey", "ok", A, {"ALL_PROXY": SK}, L),
+ ("crash-socks-none", "ok", [], {"ALL_PROXY": SK}, L),
+ ("crash-socks4-none", "ok", [], {"HTTP_PROXY": "socks4://user:{PW}@127.0.0.1:{P}"}, L),
+ ("crash-badport-none", "ok", [], {"HTTP_PROXY": "http://user:{PW}@127.0.0.1:abc"}, L),
+ ("crash-noproxyval-none", "ok", [], {"HTTP_PROXY": "http://user:{PW}@127.0.0.1:{P}", "NO_PROXY": "localhost,fe80::/10"}, L),
+ ("crash-cert-none", "ok", [], {"HTTP_PROXY": "http://user:{PW}@127.0.0.1:{P}", "SSL_CERT_FILE": "/nonexistent.pem"}, L),
+ ("echo401-bearer", "echo401", B, {}, L), ("echo401-apikey", "echo401", A, {}, L),
+ ("echoversion-bearer", "echoname", B, {}, L), ("echoversion-apikey", "echoname", A, {}, L)]
+only = sys.argv[3:]
+C = [c for c in C if not only or c[0] in only]
+with cf.ThreadPoolExecutor(6) as ex, open(f"{OUT}/tui-{LABEL}{"-extra" if only else ""}.jsonl", "w") as f:
+    for r in ex.map(run, C):
+        f.write(json.dumps(r) + "\n")
+        print(LABEL, r["case"], "exit", r["exit"], "KILLED" if r["killed"] else "", "up" if r["started"] else "crashed",
+              "| proxy cred", r["proxy_got_credential"], "| socks cred", r["socks_got_credential"], "| server req", r["server_got_requests"], "|", {k for k, v in r["output_has"].items() if v})

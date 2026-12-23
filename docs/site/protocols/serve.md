@@ -61,6 +61,8 @@ Expected response:
 
 Every tool in the registry is automatically mounted at `POST /tools/{spec_for_llm.name}`. Arguments go in the JSON body, and the response shape is `{"result": <jsonable>}`. The Swagger UI is mounted at `/docs` by default, the OpenAPI JSON at `/openapi.json`, and ReDoc at `/redoc`. Each tool's `args_schema` is projected straight into the `requestBody.application/json.schema` of its endpoint, so a student can open the Swagger UI and see exactly how to call any tool. With `auth_mode` `bearer` or `api-key` these three routes need the credential, which a browser does not send: see [documentation routes](#documentation-routes).
 
+A call over HTTP runs only the tool's body. The arguments are not checked against `args_schema`, and the tool's `pre_hook` and `post_hook` do not run: an `Agent` does those steps when it calls a tool (see the [Tool page](./tool.md)). A value of the wrong type reaches your function as it was sent, and a missing required argument, or one your function does not take, gets `500`. Do not rely on a hook to check or block a call that comes over HTTP; put the check inside the function.
+
 During the alias period the v0.6 route paths still answer, with deprecation headers; see the [Tool page's migration section](./tool.md#migrating-from-skill).
 
 ## Configuration
@@ -152,13 +154,13 @@ Calling it:
 
 ```bash
 # No token: 401
-curl http://localhost:8765/tools/my_tool \
+curl http://127.0.0.1:8765/tools/my_tool \
   -H "Content-Type: application/json" \
   -d '{"value":"hi"}'
 # {"detail":"Authentication required"}
 
 # Correct token: 200
-curl http://localhost:8765/tools/my_tool \
+curl http://127.0.0.1:8765/tools/my_tool \
   -H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"value":"hi"}'
@@ -175,13 +177,15 @@ export CANTUS_SERVE_API_KEY=$(openssl rand -hex 32)
 Pass the `X-API-Key` header when you call:
 
 ```bash
-curl http://localhost:8765/tools/my_tool \
+curl http://127.0.0.1:8765/tools/my_tool \
   -H "X-API-Key: $CANTUS_SERVE_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"value":"hi"}'
 ```
 
 A tool call must say its body is JSON; `curl -d` alone sends a form type and gets `415` (see [Tool calls take JSON only](#json-only)).
+
+These examples use `127.0.0.1` rather than `localhost` because they carry a token. `localhost` can also mean the IPv6 address `::1`, and `curl` on macOS tries that first: another program on the computer that listens on `[::1]:8765` then receives the token, and can pass the call on to your server so that the answer looks normal. If `http_proxy` or `ALL_PROXY` is set, `curl` sends the request to that proxy, token included, even for `127.0.0.1`: set `NO_PROXY=localhost,127.0.0.1` first.
 
 ### Whether the dashboard requires auth
 

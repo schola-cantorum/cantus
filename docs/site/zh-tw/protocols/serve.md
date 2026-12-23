@@ -61,6 +61,8 @@ curl http://localhost:8765/health
 
 registry 裡的每個 tool 都會自動掛在 `POST /tools/{spec_for_llm.name}`。引數放在 JSON body 裡，回傳的形狀是 `{"result": <jsonable>}`。Swagger UI 預設掛在 `/docs`、OpenAPI JSON 在 `/openapi.json`、ReDoc 在 `/redoc`。每個 tool 的 `args_schema` 會直接投影到該 endpoint 的 `requestBody.application/json.schema`，所以學生只要打開 Swagger UI，就能一眼看出每個 tool 該怎麼呼叫。`auth_mode` 是 `bearer` 或 `api-key` 時，這三個路由需要憑證，而瀏覽器不會送憑證：見[文件路由](#documentation-routes)。
 
+經由 HTTP 呼叫時，只會執行 tool 的本體。引數不會依 `args_schema` 檢查，tool 的 `pre_hook` 與 `post_hook` 也不會執行：這些步驟是 `Agent` 呼叫 tool 時才做的（見 [Tool 頁](./tool.md)）。型別不對的值會原樣傳進你的函式；少了必填的引數，或多了函式不收的引數，則回 `500`。不要指望 hook 檢查或擋下經由 HTTP 的呼叫，請把檢查寫在函式裡。
+
 別名過渡期內，v0.6 的路由路徑仍然可以呼叫，並會帶上 deprecation header；請見 [Tool 頁的遷移一節](./tool.md#migrating-from-skill)。
 
 ## Configuration
@@ -152,13 +154,13 @@ export CANTUS_SERVE_BEARER_TOKEN=$(openssl rand -hex 32)
 
 ```bash
 # 沒帶 token：401
-curl http://localhost:8765/tools/my_tool \
+curl http://127.0.0.1:8765/tools/my_tool \
   -H "Content-Type: application/json" \
   -d '{"value":"hi"}'
 # {"detail":"Authentication required"}
 
 # 帶對的 token：200
-curl http://localhost:8765/tools/my_tool \
+curl http://127.0.0.1:8765/tools/my_tool \
   -H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"value":"hi"}'
@@ -175,13 +177,15 @@ export CANTUS_SERVE_API_KEY=$(openssl rand -hex 32)
 呼叫時改帶 `X-API-Key` header：
 
 ```bash
-curl http://localhost:8765/tools/my_tool \
+curl http://127.0.0.1:8765/tools/my_tool \
   -H "X-API-Key: $CANTUS_SERVE_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"value":"hi"}'
 ```
 
 呼叫 tool 時必須標明 body 是 JSON；只寫 `curl -d` 會送出 form 型別，拿到 `415`（見 [Tool 呼叫只收 JSON](#json-only)）。
+
+這幾個範例帶著 token，所以用 `127.0.0.1` 而不用 `localhost`。`localhost` 也可能指 IPv6 位址 `::1`，macOS 上的 `curl` 就會先試它：這時電腦上別的程式只要聽在 `[::1]:8765`，就會收到 token，還能把呼叫轉給你的伺服器，讓回應看起來一切正常。設了 `http_proxy` 或 `ALL_PROXY` 時，`curl` 會把請求連同 token 送到那個 proxy，連 `127.0.0.1` 也一樣：請先設定 `NO_PROXY=localhost,127.0.0.1`。
 
 ### dashboard 要不要套 auth
 

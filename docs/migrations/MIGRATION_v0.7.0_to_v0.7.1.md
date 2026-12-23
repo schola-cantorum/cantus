@@ -1093,8 +1093,9 @@ This entry and the three below concern code that imports from `cantus.tui`. The 
 turn authentication on, add `--auth-mode bearer` and set `CANTUS_SERVE_BEARER_TOKEN`, or
 `--auth-mode api-key` and `CANTUS_SERVE_API_KEY`; a LAN address or a tunnel URL then works as before
 (a tunnel that keeps its public name in `Host` and does not mark its requests also needs that name
-in `allowed_hosts`). On the server's own machine use `localhost` or `127.0.0.1` in `--url`, not
-`0.0.0.0`; a name of your own has to be in `allowed_hosts`.
+in `allowed_hosts`). On the server's own machine use `127.0.0.1` in `--url`, not `0.0.0.0`; a name
+of your own has to be in `allowed_hosts`. `localhost` works too, but with authentication on, another
+program listening on `[::1]` at the same port can receive the credential.
 
 - `FetchResult.error` is now `HTTP 401: Authentication required` where it was `HTTP 401`: the
   answer's `detail` follows the status. An answer that is not JSON gives `invalid JSON` without the

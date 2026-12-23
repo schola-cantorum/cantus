@@ -86,7 +86,7 @@ export CANTUS_SERVE_BEARER_TOKEN="<your-token>"
 cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 ```
 
-> ⚠️ **token 就是憑證。** 請把 `CANTUS_SERVE_BEARER_TOKEN` 與 `CANTUS_SERVE_API_KEY` 當成密碼一樣看待：別讓它們出現在原始碼、log、截圖或版本控制裡，一旦外洩就要立刻輪替。`cantus tui` 在內部會把 token 遮罩掉，所以任何一個分頁都不會印出它們的明文值；但當掉之後的錯誤畫面仍可能顯示它們，見[變更紀錄](./changelog.md)裡 0.7.1 的已知問題。
+> ⚠️ **token 就是憑證。** 請把 `CANTUS_SERVE_BEARER_TOKEN` 與 `CANTUS_SERVE_API_KEY` 當成密碼一樣看待：別讓它們出現在原始碼、log、截圖或版本控制裡，一旦外洩就要立刻輪替。`cantus tui` 自己不會把 token 寫進任何分頁，但 token 仍可能外洩。server 把它送回來時（例如放在 `401` 的原因裡），畫面會照一般文字顯示；當掉之後的錯誤畫面也可能印出它。網址是 `http://` 開頭時，token 還可能送到環境變數或系統設定指定的 proxy，連自己電腦上的 server 也一樣：連這種 server 時，請先設定 `NO_PROXY=localhost,127.0.0.1`，並在 `--url` 寫 `127.0.0.1`，不要寫 `localhost`。細節見[變更紀錄](./changelog.md)裡 0.7.1 的已知問題。
 
 ## 與 serve 的關係
 

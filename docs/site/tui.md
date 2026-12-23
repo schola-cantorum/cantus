@@ -86,7 +86,7 @@ export CANTUS_SERVE_BEARER_TOKEN="<your-token>"
 cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 ```
 
-> ⚠️ **Tokens are credentials.** Treat `CANTUS_SERVE_BEARER_TOKEN` and `CANTUS_SERVE_API_KEY` the way you would a password: keep them out of source code, logs, screenshots, and version control, and rotate them if one leaks. `cantus tui` masks tokens internally, so no tab ever prints their plaintext value; an error screen after a crash can still show them, see the known issues of 0.7.1 in the [changelog](./changelog.md).
+> ⚠️ **Tokens are credentials.** Treat `CANTUS_SERVE_BEARER_TOKEN` and `CANTUS_SERVE_API_KEY` the way you would a password: keep them out of source code, logs, screenshots, and version control, and rotate them if one leaks. `cantus tui` does not write the token into any tab itself, but the token can still leak. A server that sends it back, for example in the reason for a `401`, gets it shown like any other text, and an error screen after a crash can print it. With an `http://` URL the token can also go to a proxy named in your environment or system settings, even when the server is on your own computer: for such a server, set `NO_PROXY=localhost,127.0.0.1` first, and write `127.0.0.1` rather than `localhost` in `--url`. The known issues of 0.7.1 in the [changelog](./changelog.md) have the details.
 
 ## How it relates to serve
 
