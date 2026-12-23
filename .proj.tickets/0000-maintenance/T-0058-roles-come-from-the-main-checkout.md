@@ -42,10 +42,16 @@ Text B, replacing the sentence that begins "After adding or renaming a role, sta
 
 > After adding, renaming or editing a role, start a new Claude Code process, then delegate once without a `model` argument and read `model` and `effort` in that subagent's transcript. Until then, pass `model` when delegating: a process that was already running may still use the old definition.
 
+**Amendment, 2026-12-23.** The stage 6 review found that text B did not say an edited role must first
+reach the main checkout (SP-1). Asked whether text B should say so, the user answered 「補上這個條件」. The
+wording of the added clause is the agent's. Text B as amended:
+
+> After adding, renaming or editing a role, get the change into the main checkout first (see the next paragraph), start a new Claude Code process, then delegate once without a `model` argument and read `model` and `effort` in that subagent's transcript. Until then, pass `model` when delegating: a process that was already running may still use the old definition.
+
 ## Deliverable
 
-- `docs/agents/claude-orchestration.md`, section "Changing the assignment": texts A and B, re-wrapped to
-  the file's width and not reworded.
+- `docs/agents/claude-orchestration.md`, section "Changing the assignment": text A and the amended text B,
+  re-wrapped to the file's width and not reworded.
 - A list, for the user, of the other sentences in `docs/agents/`, `AGENTS.md` and `CLAUDE.md` that the
   two texts contradict or repeat, in `reports/T-0058/stage6.md`. None of them is changed here: each is
   a further process-rule change.
@@ -55,8 +61,8 @@ Text B, replacing the sentence that begins "After adding or renaming a role, sta
 
 ## Acceptance criteria
 
-1. With line breaks collapsed, the section contains texts A and B exactly, the replaced sentence is gone,
-   and nothing else in the document changes except line wrapping.
+1. With line breaks collapsed, the section contains text A and the amended text B exactly, the replaced
+   sentence is gone, and nothing else in the document changes except line wrapping.
 2. `python3 scripts/verify-project.py` passes, and no file changes outside
    `docs/agents/claude-orchestration.md`, this ticket and `.proj.specs/0000-maintenance/reports/T-0058/`.
 3. Stage 8: the procedure of text B, performed once. In a Claude Code process started after the main
@@ -71,14 +77,15 @@ Text B, replacing the sentence that begins "After adding or renaming a role, sta
 
 - 主 checkout 要停在最新的 `main`。在 worktree 開的 session，實測時用的是主 checkout 的角色檔，不是
   worktree 自己那一份；主 checkout 留在舊 branch，就會繼續用舊模型。這是從前後幾次執行推論的，沒有直接看到載入路徑。
-- 新增、改名或修改角色之後，要開新的 Claude Code process，不帶 `model` 委派一次，再從那個 subagent 的紀錄檔
-  確認模型和 effort。確認之前，委派時自己帶上 `model`。
+- 新增、改名或修改角色之後，先讓修改進到主 checkout，再開新的 Claude Code process，不帶 `model` 委派一次，
+  從那個 subagent 的紀錄檔確認模型和 effort。確認之前，委派時自己帶上 `model`。
 
 有三個限制：實測的 session 都掛了主 checkout 的 `.proj.handoffs`，分不出是不是因此才讀到主 checkout；執行中的
 process 會不會自己重新載入角色檔，還不知道；官方頁面說改過的角色檔幾秒內就會生效、不必重啟，所以這裡的做法比官方說法保守。
 
-完成的樣子：兩段文字照你 2026-12-23 核准的版本寫進文件，只重新斷行；照新步驟實際委派一次 reviewer，紀錄檔顯示
-Opus 5.6、effort `high`；其他文件裡和這兩段重複或衝突的句子列在 `reports/T-0058/stage6.md` 給你決定，這張票不改。
+完成的樣子：兩段文字照你 2026-12-23 核准的版本寫進文件，只重新斷行；第二段再依你同日的決定補上「先讓修改進到
+主 checkout」，這一句的英文措辭是 agent 寫的。照新步驟實際委派一次 reviewer（在補這一句之前跑的，當時角色檔的修改已經在
+主 checkout，所以條件也符合），紀錄檔顯示 Opus 5.6、effort `high`；其他文件裡和這兩段重複或衝突的句子列在 `reports/T-0058/stage6.md` 給你決定，這張票不改。
 
 建議先合入 PR #103：文件引用的 T-0050 實測紀錄在那個 PR 裡，`main` 上的 T-0050 票目前還寫著實測沒通過。
 
@@ -109,10 +116,14 @@ Opus 5.6、effort `high`；其他文件裡和這兩段重複或衝突的句子�
 
 - Stage 6 (2026-12-23): one fresh `harness-reviewer` run covering both axes, as the coordinating session
   asked, instead of the two runs `/code-review` describes. No high-severity finding. Dispositions and the
-  list of other sentences: `.proj.specs/0000-maintenance/reports/T-0058/stage6.md`. The fixes touch only
-  `.proj.*` files, so no further review is needed. Stage 7 does not run: the diff has no workflow,
+  list of other sentences: `.proj.specs/0000-maintenance/reports/T-0058/stage6.md`. The first fixes touched
+  only `.proj.*` files. The amendment of text B changed the document, so a fresh `harness-reviewer` read
+  that fix diff on the Spec axis: no high-severity finding, dispositions in the same file. The one-off
+  check of the texts was rerun against the amended text B and passed. Stage 7 does not run: the diff has no workflow,
   dependency or guard-script change.
 - Stage 8 (2026-12-23): AC 3 met. The stage 6 delegation, without a `model` argument, ran
-  `claude-opus-5-6` at `high` on Claude Code 2.1.354. Record: `reports/T-0058/stage8.txt`.
+  `claude-opus-5-6` at `high` on Claude Code 2.1.354. Record: `reports/T-0058/stage8.txt`. It ran before
+  text B was amended and still satisfies the added condition: T-0050's role files were already in the main
+  checkout when the process started.
 - Landing order, for the user: merge PR #103 first. Until it lands, T-0050 on `main` says its stage 8 is
   not met and the cause not confirmed, and the evidence this change cites is not on `main`.

@@ -151,12 +151,13 @@ model" ([error reference](https://code.claude.com/docs/en/errors)), so update Cl
 Code and start a new session, or fall back to `inherit`. For Opus 5.6
 and Sonnet 5.6, Claude Code's [model page](https://code.claude.com/docs/en/model-config)
 asks for v2.1.354 or later (both read 2026-12-22). After adding, renaming or editing
-a role, start a new Claude Code process, then delegate once without a `model`
-argument and read `model` and `effort` in that subagent's transcript. Until then,
-pass `model` when delegating: a process that was already running may still use the
-old definition. If an account lacks a pinned model, or the model is retired, set that
-role to `inherit` or a current model and update the table above. A role's `effort:`
-frontmatter overrides the session effort; roles without it inherit the session's.
+a role, get the change into the main checkout first (see the next paragraph), start a
+new Claude Code process, then delegate once without a `model` argument and read
+`model` and `effort` in that subagent's transcript. Until then, pass `model` when
+delegating: a process that was already running may still use the old definition. If
+an account lacks a pinned model, or the model is retired, set that role to `inherit`
+or a current model and update the table above. A role's `effort:` frontmatter
+overrides the session effort; roles without it inherit the session's.
 
 Keep the main checkout on an up-to-date `main`. In T-0050's stage 8, sessions in
 worktrees ran the role definitions of the main checkout, not their own copy, so a
