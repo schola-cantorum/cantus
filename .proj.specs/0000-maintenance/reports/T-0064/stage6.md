@@ -62,3 +62,13 @@
 | SPEC-3 | this file pointed at an id it does not hold | low | fixed |
 | SPEC-4 | a sentence of the session's own stood among the user's decisions | low | fixed: marked as the session's |
 | STD-1 to STD-4 | wording: zh-tw twice, `llms.txt`, OQ-027 | low | fixed |
+
+## Second delta review (one fresh reviewer; nothing above low)
+
+Every row above confirmed as fixed. Three low points are left for a documentation ticket: the text is not wrong, and a further change would need a further review.
+
+| Id | Finding | Disposition |
+|---|---|---|
+| F-1 | serve page: the 2,000 requests also had longer headers than the 300; only the CHANGELOG says so | left |
+| F-2 | README: the new `curl` needs a terminal that holds the token (bash or zsh); otherwise the answer is 401 | left; it fails closed |
+| F-3 | zh-tw serve page, permissions row: a little more than the English says | left |
