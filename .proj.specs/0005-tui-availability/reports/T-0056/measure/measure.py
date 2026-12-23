@@ -10,13 +10,17 @@ limit replaces the build's own, to compare limits; 0 leaves it. Each body is bel
 """
 
 import asyncio
+import hashlib
 import importlib.metadata
 import json
+import os
+import pathlib
 import platform
 import subprocess
 import sys
 import time
 
+import cantus
 import cantus.tui._text
 import cantus.tui.widgets
 from cantus.tui.app import CantusTUI
@@ -191,6 +195,10 @@ if len(sys.argv) > 2:
     asyncio.run(main(sys.argv[2]))
 else:
     versions = " ".join(f"{p} {importlib.metadata.version(p)}" for p in ("textual", "rich"))
+    where = pathlib.Path(cantus.__file__).parent
+    digest = hashlib.sha256(b"".join((where / "tui" / f"{n}.py").read_bytes() for n in ("_text", "app", "client", "widgets")))
+    load = " ".join(f"{x:.1f}" for x in os.getloadavg())
+    print(f"# {time.strftime('%Y-%m-%d %H:%M')}, load {load}; {where.parent.parent.parent.parent.name}/.../cantus, tui/*.py sha256 {digest.hexdigest()[:16]}")
     print(f"# {platform.platform()} {platform.processor()}, Python {platform.python_version()}, {versions}; limit {LIMIT or 'of the build'}", flush=True)
     for shape in SHAPES:
         try:

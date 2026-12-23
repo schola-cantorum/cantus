@@ -67,6 +67,11 @@ text that shows that its data was drawn; `control`.
     update; it sets `BORDER_TITLE` instead. `BORDER_TITLE = ""` gives the bare notice.
   - All seven panes bring a round border in their `DEFAULT_CSS`; Tools, Permissions, Dataflow and Inspector had none in `cantus tui`, and the
     others had none in another app. A pane is two columns and two rows smaller inside: a style such as `max-height: 5` now shows three. With `border: none` the notice is not drawn.
+  - `body` of a text pane is the text as drawn, so it is limited too, and `row_count` and `get_row_at` of Tools and Queue know the drawn rows only. The lines above a trace or the routes
+    do not count to the 50,000.
+  - `update_sessions`, `update_tools` and `update_queues` call the pane's own `mark_malformed()` for what is no list; an override of it runs there too.
+  - Two sentences of the 0.7.1 migration guide are no longer complete: the helpers do not return the whole text, and `current_run_id()` and `current_session()` find a run among the
+    drawn rows only.
   - `CantusTUI.CSS` no longer holds the borders of `#sessions`, `#queue` and `#health`.
   - The rows of Sessions are those drawn: its cursor stops at the last of them. A selected run past them is no longer found after a refresh; the cursor goes to the first row (T-0055 completes TR-38).
   - The deprecated names `SkillsPane` and `update_skills` get all of this, with the title `Tools`.
@@ -74,7 +79,7 @@ text that shows that its data was drawn; `control`.
 
   | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
   |---|---|---|---|---|
-  | panes and `CantusTUI` through the pilot, format helpers; rows 1 to 20 | 54 tests in `tests/tui/test_bounds.py`, about 25 s; R rows red first: 31 failed on `60371a8` | `_text.py` 100 %, `widgets.py` 98 % of lines and branches. 36 mutations, named with their result in `reports/T-0056/mutations.txt`, all caught | AC-11, AC-12, the notices of AC-05 (TR-20), R2-4, C2-2, C2-3, V2-17, R2-8 | in `widgets.py` the deprecated names, which other tests cover |
+  | panes and `CantusTUI` through the pilot, format helpers; rows 1 to 20 | 60 tests in `tests/tui/test_bounds.py`, about 30 s. The first version of the file was red before the change; the final one, run on the code of `60371a8` by the outside check, has 40 failures, one at least for every R row | `tests/tui` as a whole: `_text.py` 100 %, `widgets.py` 98 % of lines and branches (this file alone: 96 % and 93 %). 42 mutations, named with their result in `reports/T-0056/mutations.txt`, all caught | AC-11, AC-12, the notices of AC-05 (TR-20), R2-4, C2-2, C2-3, V2-17, R2-8 | in `widgets.py` the deprecated names, which other tests cover |
   | pages, rows 21 and 22 | 3 cases in `tests/docs/test_tui_page.py`, written after the page and seen to fail on the pages of `60371a8`; the prose was judged by reviewers, the `curl` command was run against `bearer` and `api-key` servers | - | AC-15 (TR-58, TR-59) | PowerShell |
   | full suite | 3029 passed, 3 skipped (Python 3.13), on `b3a4000`; after it only pages, one test and records changed, and `tests/tui` and `tests/docs` passed again | - | - | - |
 

@@ -53,6 +53,12 @@ MUTATIONS = [
     ("the events column is not cut", "16", W, "bounded.count(session.get(\"event_count\", 0))", "str(session.get(\"event_count\", 0))"),
     ("the depth column is not cut", "16", W, "else bounded.count(depth)", "else str(depth)"),
     ("a failing update does not reset the pane", "5", A, "            pane.mark_malformed()", "            pass"),
+    ("runs that the text limit hides stay rows", "2", W, "return items[: self.row_count]", "return items[:1000]"),
+    ("marks take no room in a value", "16", T, "        length += len(part)\n", "        length += 0 if unicodedata.combining(character) else len(part)\n"),
+    ("escapes of zero-width characters take none", "16", T, "        length += len(part)\n", '        length += 0 if unicodedata.category(character) == "Cf" else len(part)\n'),
+    ("marks take no room in a pane", "18", T, "        size += separator + size_of(part)\n", '        size += separator + size_of(part) - str(part).count("\\u0301")\n'),
+    ("a cut hides the number", "5", W, "if bounded is not None and bounded.hidden:", "if bounded is not None and bounded.hidden and not bounded.cut:"),
+    ("a cut in the header is not told", "19", W, "header = _header(run_id, session, bounded)", "header = _header(run_id, session, Bounded())"),
     ("a pane of 100,000", "18, 20", T, "PANE_LIMIT = 50_000", "PANE_LIMIT = 100_000"),
 ]
 

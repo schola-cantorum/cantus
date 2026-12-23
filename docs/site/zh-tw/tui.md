@@ -80,9 +80,9 @@ server 送來的所有內容，TUI 一律當成純文字顯示：
 
 值被截斷的地方會有 `…`，標題寫的是數量時也一樣。如果一個 tool 的引數太多，或 Permissions 的路徑太多，清單會以 `, …` 結尾，後面的名稱不會顯示。
 
-一個值最多顯示 500 個字元。如果太長會把其他行擠出畫面，或會在很多行重複出現，每個值的上限就更短：Dataflow 的箭頭和 Inspector 的第一行是 80 個字元，Health 是 24 個。`\x1b` 這類代碼以你看到的四個字元計算。Health 的 run 數量，以及使用中 tool 的標示，仍然以整份清單計算。
+一個值最多顯示 500 個字元。如果太長會把其他行擠出畫面，或會在很多行重複出現，每個值的上限就更短：Dataflow 的箭頭和 Inspector 的第一行是 80 個字元，Health 是 24 個。`\x1b` 這類代碼以你看到的四個字元計算。這些上限只是讓 TUI 保持能用，不代表 server 誠實：順序由 server 決定，所以哪些內容不顯示也由它決定。Health 的 run 數量，以及使用中 tool 的標示，仍然以整份清單計算。
 
-TUI 沒辦法顯示被省略的部分，但可以直接向 server 要。下面的指令會把完整的回應存成檔案，請把網址換成你給 `--url` 的那個。存檔比直接印出來安全，因為回應裡可能有會影響終端機的字元。如果 server 有開認證，請依它的模式加上 header 和 token（見下一節的表格）：`bearer` 用 `-H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN"`，`api-key` 用 `-H "X-API-Key: $CANTUS_SERVE_API_KEY"`。某個 run 的步驟在 `/introspection/workflows/<run id>`，完整的 run id 可以在 `/introspection` 裡找到。
+TUI 沒辦法顯示被省略的部分，但可以直接向 server 要。下面的指令會把完整的回應存成檔案，請把網址換成你給 `--url` 的那個。存檔比直接印出來安全，因為回應裡可能有會影響終端機的字元。如果 server 有開認證，請依它的模式加上 header 和 token（見下一節的表格）：`bearer` 用 `-H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN"`，`api-key` 用 `-H "X-API-Key: $CANTUS_SERVE_API_KEY"`。某個 run 的步驟在 `/introspection/workflows/<run id>`，完整的 run id 可以在 `/introspection` 裡找到。Health 顯示的版本則來自 `/health`。
 
 ```text
 curl -o introspection.json http://127.0.0.1:8765/introspection

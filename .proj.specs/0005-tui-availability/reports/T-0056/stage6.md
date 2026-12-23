@@ -99,7 +99,7 @@ One fresh `harness-reviewer`, reading, and one agent that attacked the code by r
 
 | Id | Finding (shortened) | Severity | Disposition (all in `bda3e0e` unless noted) |
 |---|---|---|---|
-| F-01 | the "worst known" left out the cursor on another row | medium | fixed: two shapes in `measure.py`, a third after the attack |
+| F-01 | the "worst known" left out the cursor on another row | medium | fixed: two shapes in `measure.py`. A third was written after the attack, but it was not the attack's own shape, and gave 0.64; that one came with `163b48e` (`measure/slowest.txt`) |
 | F-02 | stage 8 looks mostly at a lighter tab | medium | fixed: `wide-permissions` |
 | F-03 | the page says that `/introspection` has everything; the steps are elsewhere, and a browser sends no token | medium | fixed, corrected again after G-01 |
 | F-04 | four departures are missing from the plan | medium | fixed |
@@ -135,3 +135,26 @@ The third challenge judged the final limits (its objections and answers are at t
 first run of `many-cells` failed on both builds, with keys not handled: the stub server needed over 5 s to make its answer, and keys wait for a
 request on this branch (T-0049). With the stub repaired the scenario passes. These changes are in the harness, the measuring script and the records only;
 the parent checked them by running them, and no further review was made.
+
+## The outside check of pull request 102
+
+2026-12-23. The coordinating session had `0a99ec1` checked by two agents of its own (`claude-opus-5-6`), who ran the suite, the scenarios and 35 mutations of their own. No defect in `cantus/`, no P0;
+three P1 and nine P2, all in tests and records. Their reports are local, in `.scratch/t0056-verify/` of the worktree `nifty-jones-d24def`.
+
+| Id | Finding (shortened) | Severity | Disposition |
+|---|---|---|---|
+| F1 | "with room" is not true, and the figures of the attack are in no file | P1 | "with room" and the raw output in `163b48e`; repeated runs with their load: `stage8/repeated.txt` |
+| F2 | TR-36 and AC-09 are not among the departures | P1 | added, with a test, and a note in T-0055 |
+| F3 | the branch says that the user has not read the plan, the pull request that they approved | P1 | the approval in `163b48e`; now with its scope, and the user is asked again |
+| F4 | `8793f26` changed both pages without a fresh review | P2 | reviewed together with this change, see below |
+| F5 | the version that Health cuts is at `/health` | P2 | fixed on both pages |
+| F6 | measurements and mutations do not name their build | P2 | `measure.py` prints the place, a digest of the code and the load; `mutations.txt` names its commit |
+| F7 | one run of `wide-cell` | P2 | the outside check ran it nine times: 0.09 to 0.27 s, all passed; the baseline over 1 s in four of four. More in `stage8/repeated.txt` |
+| F8 | more rows that promise the run's header | P2 | added |
+| F9 | the coverage report was written after stage 6 | P2 | true, and not to be undone; `workflow.md` wants it before |
+| F10 | gaps in the contract list | P2 | added |
+| F11 | old figures in the security review | P2 | corrected |
+| F12 | the page does not say that the server decides what is left out | P2 | added |
+| gaps in the tests | the selected run and the text limit; marks and zero-width characters; a number before a cut; a cut in the header | - | six tests, six mutations |
+
+DELTA

@@ -105,6 +105,26 @@ async def test_the_cursor_and_the_selected_run_stay_within_the_drawn_rows() -> N
 
 
 @asynchronous
+async def test_a_selected_run_that_the_text_limit_hides_is_given_up() -> None:
+    """Every run is still there, in the same place; only the others' texts have grown (TR-36, as read in the plan)."""
+    server = client(sessions=[{"id": f"r{i}", "source": "s" * 40} for i in range(200)])
+    app = _app(server)
+    async with app.run_test(size=(140, 40)) as pilot:
+        await pilot.pause()
+        sessions = app.query_one(SessionsPane)
+        sessions.move_cursor(row=150)
+        await pilot.pause()
+        assert sessions.current_run_id() == "r150"
+
+        for session in server.results["snapshot"]["sessions"]:
+            session["source"] = "s" * VALUE
+        await app.action_refresh()
+        await pilot.pause()
+        assert sessions.row_count < 100
+        assert (sessions.cursor_row, sessions.current_run_id()) == (0, "r0")
+
+
+@asynchronous
 async def test_items_that_are_no_objects_count_and_the_whole_list_is_used_elsewhere() -> None:
     running = {"id": "last", "source": "tool:add", "status": "running"}
     app = _app(client(sessions=[0] * 1000 + ["x", running], tools=[{"name": "add"}]))
@@ -166,6 +186,23 @@ def _fails_with_a_reason(pane: Any, bounded: Any = None) -> None:
     if bounded is not None:
         raise RuntimeError
     pane.border_title = pane.BORDER_TITLE
+
+
+@asynchronous
+async def test_a_number_goes_before_a_cut() -> None:
+    app = _app(client(tools=[{"name": LONG}] * 1001))
+    async with app.run_test(size=(140, 40)) as pilot:
+        await pilot.pause()
+        tools = app.query_one(ToolsPane)
+        assert tools.border_title == f"Tools · {1001 - tools.row_count} hidden"
+
+
+@asynchronous
+async def test_a_cut_in_the_header_of_the_inspector_is_told() -> None:
+    app = _app(client(sessions=[{"id": "r1", "source": "s" * (LINE + 1)}], steps=[{}]))
+    async with app.run_test(size=(140, 40)) as pilot:
+        await pilot.pause()
+        assert app.query_one(InspectorPane).border_title == "Inspector · long text cut"
 
 
 @asynchronous
@@ -425,6 +462,30 @@ def test_the_values_of_a_line_are_cut(raw: str, shown: str) -> None:
     assert format_step(step) == format_replay([step]) == f"[{shown}] {shown} :: {shown} :: {shown}"
     assert format_dataflow({"nodes": [{"label": raw, "kind": raw}]}) == f"{shown} [{shown}]"
     assert format_dataflow({"nodes": [{"id": raw}]}) == f"{shown} []"
+
+
+@pytest.mark.parametrize(
+    ("raw", "shown"),
+    [
+        ("e" + "\u0301" * 600, "e" + "\u0301" * (VALUE - 1) + "…"),
+        ("\u200d" * 600, r"\u200d" * (VALUE // 6) + "…"),
+    ],
+    ids=["marks", "zero-width joiners"],
+)
+def test_what_takes_no_width_counts_as_well(raw: str, shown: str) -> None:
+    """Marks pile up on one letter, and a table full of them took seconds to scroll sideways (security review, S-02)."""
+    assert format_step({"index": 0, "summary": raw}) == f"[0]  ::  :: {shown}"
+
+
+@asynchronous
+async def test_marks_count_to_the_limit_of_a_pane() -> None:
+    value = "e" + "\u0301" * (VALUE - 1)
+    steps, tools = [{"index": 0, "summary": value}] * 200, [{"name": value}] * 200
+    app = _app(client(tools=tools, steps=steps))
+    async with app.run_test(size=(140, 40)) as pilot:
+        await pilot.pause()
+        assert app.query_one(ToolsPane).row_count == PANE // (VALUE + 1)  # and the dash for its arguments
+        assert app.query_one(InspectorPane).border_title == f"Inspector · {200 - PANE // (VALUE + 12)} hidden"
 
 
 @asynchronous

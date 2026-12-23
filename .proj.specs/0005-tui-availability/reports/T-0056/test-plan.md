@@ -2,9 +2,13 @@
 
 Ticket: `.proj.tickets/0005-tui-availability/T-0056-bounded-lists-and-text.md`.
 
-**The user approved the limits and the departures from the spec on 2026-12-23** (「核准 50,000」), in answer to the question whether to approve "the
-limits of T-0056 and the list of departures", after a summary of both. The rest of this plan was adopted that day by the session under the
-user's delegation (「授權一路做到 v0.7.1 結束 中間所有都可以自己做」), and the code was written before the approval. Merging needs an approval of its own.
+**The user approved the limits and the departures from the spec on 2026-12-23** (「核准 50,000」), as the answer to 「T-0056 的顯示上限與偏離 spec 的清單，要核准嗎？」.
+What they had in front of them then: the four limits; that the 1 s holds with little room, with the 0.92 s and the figures for a busy machine; and three groups of departures (tables
+that stop before 1000 rows, 550 and 569 lines, a hidden run that cannot be selected), with a link to this plan. **Not named to them:** the details of AC-12 and TR-52 beyond the
+number 500, and TR-36, which was missing here until the outside check of pull request 102. The third challenge had not returned. **So they are asked once more**, with the complete list.
+
+The rest of this plan was adopted that day by the session under the user's delegation (「授權一路做到 v0.7.1 結束 中間所有都可以自己做」), and the code was written before the
+approval. Merging needs an approval of its own.
 
 Three `harness-challenger` gates (`claude-opus-5-6`, all conditional; the objections are answered at the end) saw 200,000, 100,000 and these final
 numbers. The third reported after the user's approval and recommends the same limit. One reviewer and one attacker have checked them (`stage6.md`).
@@ -25,7 +29,7 @@ All count characters **as shown**, so after escaping. A cut never falls inside a
 | **24** | the version, `auth_mode` and the queue depth in Health | Health has five lines of 48 columns on a terminal of 80×24. Layout, not speed |
 
 What counts to the 50,000: the cells; the lines and the breaks between them; not the line `… N more not shown`, nor the lines above a trace or the
-routes.
+routes, so that the Inspector and Permissions can hold up to 600 more.
 
 **How the numbers came about.** 200,000, then 100,000 were proposed, each on a worst case that was not the worst. The reviews, the second challenge and
 new measurements each found a slower one: tables with text that is not all ASCII, values that all differ (the library remembers the width of
@@ -83,6 +87,7 @@ the user to approve:
 |---|---|---|
 | **AC-11, TR-44**, table of 2.3, user story 4 | the first min(n, 1000) items; N = n − 1000 | fewer when the rows have more than 50 characters on average; N counts every item not drawn. The spec's own `wide` data (1000 rows of 400) shows 120 Sessions |
 | **TR-46** | the cursor stops at the 1000th session | at the last one drawn |
+| **TR-36**, AC-09 | the cursor stays on its row while the row has the same id | not when the *other* rows get longer text and push it past the last one drawn: the cursor goes to the first row, although ids and order are the same |
 | TR-37, TR-38 (AC-09, AC-10) | the selected run is given up when it is past the 1000th row | also when it is past the last one drawn |
 | Title notice (section 1, AC-11) | `· N hidden` in five panes | also `· long text cut`; Permissions can have both, Health the second |
 | Table of 2.3 | borders for Tools, Dataflow, Inspector | for Permissions too |
@@ -91,7 +96,7 @@ the user to approve:
 | **TR-78** | 1000 lines, less than 1.1 million characters | case one (a label of 900,000 and 999 edges to it): 550 lines, the node's own line cut at 500; case two (500 nodes with one id): 569 lines. Far below 1.1 million |
 | TR-51 | 1001 lines, `1000000 more` | the same for its data; fewer lines with long labels |
 | last sentence of 2.3, TR-52, E9, AC-12 | every other value in full, many argument names and many `gated_routes` too | a value at most 500; argument names up to 500 together; routes up to 50,000 together, the rest counted |
-| TR-31, TR-39, TR-76 | the Inspector's header with the run's source and status | each cut at 80 |
+| TR-21, TR-31, TR-39, TR-41, TR-42, TR-76, AC-06, AC-10 | the Inspector's header with the run's source and status | each cut at 80 |
 | Out of Scope, "a length limit for a value that is drawn once" | none | 500, and 80 and 24 for the layout |
 | AC-15 (TR-58, TR-59) | the page states 1000 rows per table, 1000 lines, and that Tools shows the first 1000 | it states 50,000 characters too |
 | `requirement.md` D5, M7 | 1000 entries for each list | fewer when the text is long |
@@ -126,6 +131,7 @@ a refusal's reason, which the client has cut at 120 since 0.7.1. Both notices fi
 | 19 | R | Long values in Health, Permissions and the Inspector's header push nothing out of view | R2-4 | each of 5,000 characters, the depth of 4,000 digits; with 100,000 runs on 80×24 the last line is drawn |
 | 20 | R | One poll hands Textual a bounded amount of text | M4 | one body per pane of 1 MiB of U+007F: at most 50,000 characters in a pane, 600 more for the lines above them, and 501 in a cell, 504 with `, …`. Counts, so it does not depend on the machine |
 | 21 | R | Both pages quote the two notices and state the limits | AC-15; TR-58, TR-59 | 1000 rows or lines, 50,000, 500, 80 and 24 characters, what `…` means, `p` to read a long list, Tools shows the first 1000 |
+| 24 | G | A run that only the text limit hides is given up; a number goes before a cut; a cut in the Inspector's header is told; marks and zero-width characters count to every limit | the outside check of pull request 102 | 200 runs whose texts grow; 600 marks on one letter. Mutations in `mutations.txt` |
 | 22 | P | Prose of the pages, docstrings, contract list | AC-15 | the promise of "full, untruncated summaries" is gone everywhere |
 
 **Speed rows** (10, 13, 15): the best of three runs in a separate interpreter, because the suite always measures coverage.
