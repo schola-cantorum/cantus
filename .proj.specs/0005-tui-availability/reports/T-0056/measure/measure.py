@@ -3,7 +3,8 @@
 usage: <python of a build> measure.py [<limit of a pane>]    all shapes, about a minute
        <python of a build> measure.py <limit> <shape>        one shape, in this process
 
-Processor time, because it does not depend on what else the machine does. "longest" is the longest time without a chance for a
+Processor time depends less than the clock on what else the machine does, but on a busy one it still grew by more than half:
+run it alone. "longest" is the longest time without a chance for a
 key, "in all" the sum of those over 20 ms in the worst of three polls: a key pressed at the start of a poll can wait that long. A
 limit replaces the build's own, to compare limits; 0 leaves it. Each body is below 1 MiB, the limit that T-0053 sets.
 """
@@ -28,7 +29,7 @@ if LIMIT:
 MIB = 1024 * 1024
 WIDE = [chr(c) for r in ((0x3400, 0x4DC0), (0x4E00, 0xA000), (0xAC00, 0xD7A4), (0x20000, 0x2FFFE)) for c in range(*r)]
 FEW = {"sessions": [{"id": f"r{i}"} for i in range(4)], "tools": [], "queues": [], "permissions": {}, "dataflow": {}}
-SIZE, SMALL = (140, 40), (80, 24)
+SIZE, SMALL, TINY = (140, 40), (80, 24), (30, 10)
 
 
 def distinct(start, count):
@@ -62,6 +63,11 @@ def wide(number):
     return distinct(480 * number, 480)
 
 
+def words(number, size=480):
+    """Words of three wide characters, which wrap badly in a narrow terminal."""
+    return " ".join(distinct(size * number + i, 3) for i in range(0, size - 3, 4))
+
+
 def escapes(number):
     return WIDE[number] + "\x7f" * 119
 
@@ -86,6 +92,9 @@ SHAPES = {
     "all panes full, Dataflow": lambda: (full(ROOM, wide, "dataflow"), [], SIZE, "4", False),
     "the cursor on row 3, Inspector": lambda: (full(ROOM, wide), trace(max(20, ROOM // 1000 - 14)), SIZE, "5", False, 3),
     "the cursor on row 3, 80x24": lambda: (full(ROOM, wide), trace(max(20, ROOM // 1000 - 14)), SMALL, "5", False, 3),
+    "the same in words, 30x10": lambda: (
+        full(ROOM, words), [{"index": i, "summary": words(i, max(20, ROOM // 1000 - 14))} for i in range(1000)], TINY, "5", False, 3
+    ),
     "all panes full of escapes": lambda: (full(200_000, escapes, room=10**7), [{"summary": escapes(i)} for i in range(1000)], SIZE, "5", False),
     "a trace of 270,000": lambda: (FEW, trace(270), SIZE, "5", False),
     "one cell of 900,000 escapes": lambda: ({**FEW, "sessions": [{"id": "r0", "source": "\x7f" * 900_000}]}, [], SIZE, "1", False),

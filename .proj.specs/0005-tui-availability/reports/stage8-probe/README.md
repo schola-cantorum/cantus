@@ -62,6 +62,9 @@ Texts that wait for a decision are added by the ticket that decides them.
 
 `label` was not run on this build.
 
+Added by T-0056 (`reports/T-0056/stage8/baseline.txt`): `wide-cell-del` FAIL (a key took 3.5 s, and no notice), `wide-text` and `wide-permissions` FAIL, text
+missing. `wide` and `wide-cell` ask for the notices of T-0056 since then, so they fail on the baseline too.
+
 **`wide-cell` is at the edge.** Each poll freezes the screen for about 0.8 s, and `q` is pressed once, so the verdict
 depends on when it falls: 0.33 s in the committed run, 1.01 s and 1.26 s (FAIL) in two runs before it. T-0056 has
 to bring the freeze down, not to find a run that passes.

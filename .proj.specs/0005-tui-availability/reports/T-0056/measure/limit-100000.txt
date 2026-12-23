@@ -1,17 +1,18 @@
 # macOS-27.2.1-arm64-arm-64bit-Mach-O arm, Python 3.13.11, textual 8.2.8 rich 15.0.0; limit 100000
-all panes full, Inspector        longest 0.38  in all 1.12
-the same, 80x24                  longest 0.38  in all 0.75
-all panes full, Dashboard        longest 0.35  in all 0.42
-all panes full, Permissions      longest 0.51  in all 1.12
-all panes full, Dataflow         longest 0.35  in all 0.91
-the cursor on row 3, Inspector   longest 0.78  in all 1.71
-the cursor on row 3, 80x24       longest 0.46  in all 1.36
-all panes full of escapes        longest 0.11  in all 0.26
-a trace of 270,000               longest 0.41  in all 0.82
+all panes full, Inspector        longest 0.37  in all 0.75
+the same, 80x24                  longest 0.38  in all 1.14
+all panes full, Dashboard        longest 0.48  in all 0.57
+all panes full, Permissions      longest 0.83  in all 1.56
+all panes full, Dataflow         longest 0.76  in all 1.18
+the cursor on row 3, Inspector   longest 0.68  in all 1.05
+the cursor on row 3, 80x24       longest 0.68  in all 1.09
+the same in words, 30x10         longest 0.48  in all 1.23
+all panes full of escapes        longest 0.14  in all 0.28
+a trace of 270,000               longest 0.35  in all 0.70
 one cell of 900,000 escapes      longest 0.02  in all 0.00
-auth_mode of 1,000,000 escapes   longest 0.00  in all 0.00
-gated_routes, 200,000 escapes    longest 0.12  in all 0.15
-sideways: letters, selectors     longest 0.03  in all 0.06; a step sideways 0.30
-sideways: accents                longest 0.03  in all 0.05; a step sideways 0.26
-sideways: wide, then accents     longest 0.03  in all 0.06; a step sideways 0.14
-sideways: old Hangul             longest 0.04  in all 0.07; a step sideways 0.31
+auth_mode of 1,000,000 escapes   longest 0.01  in all 0.00
+gated_routes, 200,000 escapes    longest 0.10  in all 0.21
+sideways: letters, selectors     longest 0.05  in all 0.08; a step sideways 0.29
+sideways: accents                longest 0.05  in all 0.08; a step sideways 0.22
+sideways: wide, then accents     longest 0.03  in all 0.05; a step sideways 0.15
+sideways: old Hangul             longest 0.05  in all 0.08; a step sideways 0.27

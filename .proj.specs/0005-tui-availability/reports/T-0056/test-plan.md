@@ -4,7 +4,7 @@ Ticket: `.proj.tickets/0005-tui-availability/T-0056-bounded-lists-and-text.md`.
 
 **Adopted on 2026-12-23 by the session under the user's delegation** (「授權一路做到 v0.7.1 結束 中間所有都可以自己做」), after two
 `harness-challenger` gates (`claude-opus-5-6`, both conditional; the objections are answered at the end). The final numbers are the answer to
-the second gate and have not been before a third; a reviewer and an attacker have checked them (`stage6.md`). **The user has not read this plan**, the code
+the second gate and have not been before a third; one reviewer and one attacker have checked them (`stage6.md`). **The user has not read this plan**, the code
 was written before they could, and whether the delegation reaches a ticket that ships after 0.7.1 is theirs to say. The pull request therefore asks
 for two things: the approval of the limits and departures below, and later the merge.
 
@@ -31,22 +31,30 @@ new measurements each found a slower one: tables with text that is not all ASCII
 a text it has seen), all panes full at once, marks without a width. 50,000 is the first number that holds against all of them with room.
 
 **Measured** on an Apple M1, processor time of the event loop, in seconds: the longest time without a chance for a key, and the sum of these times in
-one poll, which a key pressed at its start can wait (`measure/measure.py` and its three outputs, Textual 8.2.8, Rich 15.0.0):
+one poll, which a key pressed at its start can wait (`measure/measure.py` and its three outputs, each run alone; Textual 8.2.8, Rich 15.0.0).
+The first five rows fill the limit of their column with characters that differ and are two columns wide; 0.7.1 got the answer made for 50,000:
 
 | Answer, each body at most 1 MiB | 0.7.1 | limit 100,000 | **50,000** |
 |---|---|---|---|
-| panes full of distinct wide characters, on Permissions (the worst known) | 0.23, sum 0.68 | 0.51, sum 1.12 | **0.23, sum 0.66** |
-| the same on the Inspector, the cursor of Sessions on another row, 140×40 | 0.24, sum 0.39 | 0.78, sum **1.71** | **0.22, sum 0.37** |
-| the same, 80×24 | 0.27, sum 0.65 | 0.46, sum 1.36 | **0.26, sum 0.63** |
-| every pane full of U+007F | 0.43, sum 1.17 | 0.11, sum 0.26 | **0.09, sum 0.16** |
-| a trace of 270,000 distinct characters | 1.19, sum 2.42 | 0.41, sum 0.82 | **0.25, sum 0.45** |
-| one cell of 900,000 × U+007F | 0.76, sum 1.90 | 0.02 | **0.01** |
-| `auth_mode` of 1,000,000 × U+007F | 1.37, sum 3.06 | 0.00 | **0.01** |
-| `gated_routes` of 200,000 × U+007F | 0.18, sum 0.33 | 0.12, sum 0.15 | **0.06, sum 0.11** |
-| one step sideways in a table past marks without a width | 4.84 | 0.30 | **0.32** |
+| panes full, on Permissions | 0.24, sum 0.71 | 0.83, sum **1.56** | **0.22, sum 0.65** |
+| panes full, on Dataflow | 0.24, sum 0.58 | 0.76, sum 1.18 | **0.22, sum 0.55** |
+| panes full, on the Inspector, 80×24 | 0.23, sum 0.53 | 0.38, sum 1.14 | **0.23, sum 0.51** |
+| the same with the cursor of Sessions on another row | 0.23, sum 0.57 | 0.68, sum 1.09 | **0.25, sum 0.56** |
+| the same in short words, 30×10 | 0.24, sum 0.65 | 0.48, sum 1.23 | **0.22, sum 0.64** |
+| every pane full of U+007F | 0.45, sum 1.13 | 0.14, sum 0.28 | **0.06, sum 0.14** |
+| a trace of 270,000 distinct characters | 1.06, sum 2.11 | 0.35, sum 0.70 | **0.17, sum 0.33** |
+| one cell of 900,000 × U+007F | 0.68, sum 1.61 | 0.02 | **0.01** |
+| `auth_mode` of 1,000,000 × U+007F | 1.10, sum 2.60 | 0.01 | **0.01** |
+| `gated_routes` of 200,000 × U+007F | 0.16, sum 0.36 | 0.10, sum 0.21 | **0.04, sum 0.07** |
+| the slowest step sideways in a table past marks without a width | 4.86 | 0.29 | **0.29** |
 
-The first three rows are no faster than 0.7.1 for 50,000, because their answers were made to just fill that limit: they show what the limit itself lets
-through. The promise "any answer of up to 1 MiB" also needs the size limit of T-0053.
+In 1 MiB there is room for about 255,000 such characters, so with a limit of 100,000 not every pane is full. The first five rows are no faster than
+0.7.1 for 50,000, because their answers just fill that limit: they show what the limit itself lets through.
+
+**The slowest known** came from the agent that attacked the final code: three tables of 1000 rows with 40 characters in a cell, the other panes in words of three
+characters, the cursor on another row, 30×10. One refresh stands still for 0.92 in all (0.32 at a stretch); on a busy machine 1.07 to 1.65. 0.7.1 needs 0.93
+to 0.97 for the same answer, 1.07 to 1.18 when busy. A third of it is that a refresh asks for the trace three times when the cursor is not on the first row, as in
+0.7.1; T-0049 and T-0055 end that. In a terminal the slowest key took 0.42 s (stage 8). The promise "any answer of up to 1 MiB" also needs the size limit of T-0053.
 
 **What a user can lose.** Classroom use, tens of Tools and runs of tens of steps, stays whole. Hidden are: Tools after about 100 whose descriptions all have
 500 characters; steps after about 500 of 100 characters each. Cut are: a description over 500 characters (cantus takes the first paragraph of the
@@ -69,7 +77,8 @@ the user to approve:
 | TR-49, TR-50, table of 2.3 | the first 1000 lines, each in full | the first 1000 or 50,000 characters; each value at most 500 |
 | **TR-78** | 1000 lines, less than 1.1 million characters | case one (a label of 900,000 and 999 edges to it): 550 lines, the node's own line cut at 500; case two (500 nodes with one id): 569 lines. Far below 1.1 million |
 | TR-51 | 1001 lines, `1000000 more` | the same for its data; fewer lines with long labels |
-| last sentence of 2.3, TR-52, E9, AC-12 | every other value in full | at most 500 |
+| last sentence of 2.3, TR-52, E9, AC-12 | every other value in full, many argument names and many `gated_routes` too | a value at most 500; argument names up to 500 together; routes up to 50,000 together, the rest counted |
+| TR-31, TR-39, TR-76 | the Inspector's header with the run's source and status | each cut at 80 |
 | Out of Scope, "a length limit for a value that is drawn once" | none | 500, and 80 and 24 for the layout |
 | AC-05, TR-19 | Health's texts with the server's version, mode and queue depth | each cut at 24 |
 
@@ -118,7 +127,7 @@ Existing assertions that change: `test_format_replay_renders_steps_in_order_untr
 
 ## Stage 8
 
-On the ticket build, with the harness of T-0051: `control`, `tiny`, `product`, `label`, `collide`, `wide`, `wide-inspector`, `wide-cell`, and two
+On the ticket build, with the harness of T-0051: `control`, `tiny`, `product`, `label`, `collide`, `wide`, `wide-inspector`, `wide-cell`, and three
 new ones: `wide-cell-del` (one cell of 900 kB of U+007F), `wide-text` (every pane full, on the Inspector) and
 `wide-permissions` (the same data on the slowest tab). A press over 1 s fails; one over 0.8 s is reported to the user as too little room.
 
@@ -128,7 +137,8 @@ Scrolling these panes by key (out of scope in the spec). Slower machines get no 
 numbers scale. The limits count characters, not columns: in Health a version and
 an `auth_mode` of 24 wide characters push the last value out of view; Permissions shows it. A refusal's reason can do the same, as in 0.7.1. A node's label can imitate the
 line `… N more not shown`, but not the title. Terminals that draw stacked marks over the border.
-Other versions of Rich, whose code sets the speed. Slower machines: one half as fast needs up to about 1.3 s for the worst answer.
+Other versions of Rich, whose code sets the speed. Slower machines: one half as fast needs up to about 1.8 s for the slowest known answer.
+An edge whose source is no node is not drawn and not counted, as in 0.7.1.
 
 ## The first challenge: objections
 
@@ -157,11 +167,11 @@ on one letter as codes. Verdict: conditional.
 
 | Objection | Answer |
 |---|---|
-| O-1 the "worst known" repeated one text, whose width the library remembers | **Right.** Measured with values that all differ, in every pane, below 1 MiB: up to 0.78, sum 1.71. The limit is 50,000 now, and stage 8 uses that data |
+| O-1 the "worst known" repeated one text, whose width the library remembers | **Right.** Measured with values that all differ, in as many panes as 1 MiB fills: up to 0.83, sum 1.56. The limit is 50,000 now, and stage 8 uses that data |
 | O-2 only the longest standstill was shown, not the sum | Taken: both are in the table |
 | O-3 AC-11, TR-44, TR-46 and the table of 2.3 changed without being named | Taken: the table of departures |
 | O-4 "50,000 breaks TR-78" is no reason, as the other rows gave way too | Taken: TR-78 is a departure now |
-| O-5 the rule for marks was not shown to be needed | **Right.** With 500 a value, a step sideways takes at most 0.33 s without it. The rule is gone, and with it a gap that the delta review found and the risk of spoiling honest text |
+| O-5 the rule for marks was not shown to be needed | **Right.** With 500 a value, a step sideways takes at most 0.29 s without it. The rule is gone, and with it a gap that the delta review found and the risk of spoiling honest text |
 | O-6 80 for `auth_mode` in Permissions is not needed | **Right**, gone |
 | O-7 500 has no reason in panes of lines | Kept, and said: one rule for every value |
 | O-8 number of limits, sources of figures, versions | Taken |
