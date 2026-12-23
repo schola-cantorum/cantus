@@ -127,7 +127,7 @@ T-0054's.
   `Transfer-Encoding`, heads that end with line feeds alone, and the end of a chunk's line were added after the outside check.
 - Row 22 has no case with the package `h2` installed. A real server cannot show it: Python's TLS server does not pick what was not offered, and then goes on with HTTP/1.1.
 - `framing.py` holds 29 shapes of hostile framing: 0.06 s of processor time at most, where three of them took up to a minute.
-- `agreement.py` sends random answers through the check and h11 at once: over 110,000 legal ones, none refused; as many hostile ones, no call over 0.05 s, against seconds without the check. A limit of 1000 let
+- `agreement.py` sends random answers through the check and h11 at once: over 230,000 legal ones, none refused; as many hostile ones, no call over 0.05 s, against seconds without the check. A limit of 1000 let
   many runs of 999 take 0.36 s.
 - Row 13 failed on CI with Python 3.10 (0.69 and 0.84 s) and 3.11 (0.64 and 0.68 s), and passed with 3.12. Before 3.12 a full garbage collection can run while JSON is read, and it goes through every object
   of the process. `json.loads` of this 1 MiB on an M1: 0.03 s; with five million other objects up to 0.23 s on 3.10 and 0.19 s on 3.11, 0.04 s on 3.12. With six million the test measured 1.3 s, and under 0.1 s since it

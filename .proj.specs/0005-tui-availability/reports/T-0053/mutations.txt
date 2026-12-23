@@ -1,71 +1,74 @@
-# on f942239, Python 3.13, without socksio
--         none (control)                             193 passed, 1 skipped in 25.83s
-1         one byte less                              6 failed, 146 passed, 1 skipped in 15.07s
+# on 6d096f0, Python 3.13 on macOS, without socksio
+-         none (control)                             207 passed, 1 skipped in 25.76s
+1         one byte less                              6 failed, 160 passed, 1 skipped in 16.29s
           test_a_body_has_one_mebibyte_at_most
-1         one byte more                              10 failed, 142 passed, 1 skipped in 18.80s
+1         one byte more                              10 failed, 156 passed, 1 skipped in 19.75s
           test_a_body_has_one_mebibyte_at_most
           test_an_error_answer_has_the_same_limit
           test_the_client_stops_reading_at_the_limit
-2         counted after reading it all               2 failed, 150 passed, 1 skipped in 23.18s
+2         counted after reading it all               2 failed, 164 passed, 1 skipped in 24.25s
           test_a_server_cannot_send_much_more_than_the_limit
           test_the_client_stops_reading_at_the_limit
-3         the declared length is believed            1 failed, 151 passed, 1 skipped in 12.81s
+3         the declared length is believed            1 failed, 165 passed, 1 skipped in 13.64s
           test_a_declared_length_is_not_believed
-4, 7      no status with the two reasons             18 failed, 134 passed, 1 skipped in 14.64s
+4, 7      no status with the two reasons             18 failed, 148 passed, 1 skipped in 15.95s
           test_a_body_has_one_mebibyte_at_most
           test_a_server_cannot_send_much_more_than_the_limit
           test_an_encoded_answer_is_refused_before_its_body
           test_an_encoded_answer_is_refused_whatever_its_status_is
           test_an_error_answer_has_the_same_limit
           test_the_client_stops_reading_at_the_limit
-4, 7      a large 404 is no trace                    7 failed, 145 passed, 1 skipped in 15.03s
+4, 7      a large 404 is no trace                    7 failed, 159 passed, 1 skipped in 16.01s
           test_an_encoded_answer_is_refused_whatever_its_status_is
           test_an_error_answer_has_the_same_limit
-5, 13     httpx's own Accept-Encoding                2 failed, 150 passed, 1 skipped in 12.21s
+5, 13     httpx's own Accept-Encoding                2 failed, 164 passed, 1 skipped in 12.81s
           test_every_request_asks_for_an_answer_that_is_not_compressed
           test_what_comes_after_the_last_byte_is_short
-6         any Content-Encoding is refused            5 failed, 147 passed, 1 skipped in 15.21s
+6         any Content-Encoding is refused            5 failed, 161 passed, 1 skipped in 15.90s
           test_an_answer_that_is_not_encoded_is_a_normal_one
-7         only gzip is refused                       4 failed, 148 passed, 1 skipped in 14.90s
+7         only gzip is refused                       4 failed, 162 passed, 1 skipped in 16.04s
           test_an_encoded_answer_is_refused_whatever_its_status_is
-7         only the first coding counts               1 failed, 151 passed, 1 skipped in 14.91s
+7         only the first coding counts               1 failed, 165 passed, 1 skipped in 15.57s
           test_an_encoded_answer_is_refused_whatever_its_status_is
-7         refused after the body                     1 failed, 151 passed, 1 skipped in 18.92s
+7         refused after the body                     1 failed, 165 passed, 1 skipped in 20.29s
           test_an_encoded_answer_is_refused_before_its_body
-8         Location stays                             24 failed, 128 passed, 1 skipped in 15.02s
+8         Location stays                             24 failed, 142 passed, 1 skipped in 16.42s
           test_a_redirect_is_a_failed_answer
           test_a_redirect_leaves_the_credential_out_of_the_result
           test_every_kind_of_redirect_is_a_failed_answer
-8         redirects are followed                     34 failed, 118 passed, 1 skipped in 33.52s
+8         redirects are followed                     34 failed, 132 passed, 1 skipped in 34.90s
           test_a_redirect_is_a_failed_answer
           test_a_redirect_leaves_the_credential_out_of_the_result
           test_every_kind_of_redirect_is_a_failed_answer
           test_the_target_of_a_redirect_is_never_asked
-8         only a 302 loses its Location              4 failed, 148 passed, 1 skipped in 14.98s
+8         only a 302 loses its Location              4 failed, 162 passed, 1 skipped in 16.01s
           test_every_kind_of_redirect_is_a_failed_answer
-9         a TLS error is not caught                  2 failed, 150 passed, 1 skipped in 14.52s
+9         a TLS error is not caught                  2 failed, 164 passed, 1 skipped in 15.72s
           test_a_damaged_tls_record_is_a_failed_connection
-10        only failed connections are caught         36 failed, 116 passed, 1 skipped in 15.50s
+10        only failed connections are caught         39 failed, 127 passed, 1 skipped in 16.70s
+          test_a_connection_that_cannot_be_looked_at_does_not_end_the_app
           test_a_connection_that_nobody_looks_at_is_not_used
           test_a_long_status_line_is_refused
           test_a_proxy_that_refuses_is_a_failed_connection
           test_a_server_that_picks_http_2_is_a_failed_connection
           test_an_answer_that_breaks_the_protocol_is_a_failed_connection
+          test_an_answer_that_nobody_looked_at_is_not_taken
           test_many_short_runs_do_not_hold_the_loop
+          test_nor_one_that_is_read_in_another_way
           test_nor_one_whose_tls_nobody_looks_at
           test_spaces_in_the_framing_do_not_hold_the_loop
           test_the_client_begins_the_framing_with_its_request
           test_the_reason_of_a_failed_connection_is_not_long
           test_the_same_over_tls_and_behind_a_proxy
-10        no deadline                                2 failed, 150 passed, 1 skipped in 30.06s
+10        no deadline                                2 failed, 164 passed, 1 skipped in 33.06s
           test_a_declared_length_is_not_believed
           test_continue_without_end_is_timed_out
-11        the default cookie jar                     1 failed, 151 passed, 1 skipped in 16.34s
+11        the default cookie jar                     1 failed, 165 passed, 1 skipped in 17.38s
           test_an_old_kind_of_cookie_is_not_parsed
-12        one HTTP client for all, default jar       2 failed, 150 passed, 1 skipped in 16.29s
+12        one HTTP client for all, default jar       2 failed, 164 passed, 1 skipped in 17.44s
           test_an_old_kind_of_cookie_is_not_parsed
           test_no_request_carries_a_cookie
-5, 7, 13  compressed answers are unpacked            20 failed, 132 passed, 1 skipped in 37.76s
+5, 7, 13  compressed answers are unpacked            20 failed, 146 passed, 1 skipped in 36.69s
           test_a_body_has_one_mebibyte_at_most
           test_a_server_cannot_send_much_more_than_the_limit
           test_an_encoded_answer_is_refused_before_its_body
@@ -74,33 +77,34 @@
           test_every_request_asks_for_an_answer_that_is_not_compressed
           test_the_client_stops_reading_at_the_limit
           test_what_comes_after_the_last_byte_is_short
-14, 15    a large answer with 200 reads as invalid   3 failed, 38 passed in 11.17s
+14, 15    a large answer with 200 reads as invalid   3 failed, 38 passed in 10.53s
           test_the_health_pane_has_a_text_for_every_pair_of_results
           test_the_other_panes_keep_the_last_good_data
           test_the_two_reasons_read_the_same_for_every_status
-14, 15    compressed reads as a status               6 failed, 35 passed in 13.61s
+14, 15    compressed reads as a status               6 failed, 35 passed in 11.78s
           test_the_health_pane_has_a_text_for_every_pair_of_results
           test_the_other_panes_keep_the_last_good_data
           test_the_two_reasons_read_the_same_for_every_status
-16        a failed refresh empties the panes         28 failed, 13 passed in 14.21s
+16        a failed refresh empties the panes         28 failed, 13 passed in 12.44s
           test_the_health_pane_names_what_failed
           test_the_other_panes_keep_the_last_good_data
           test_the_two_reasons_read_the_same_for_every_status
-17        the Inspector hides the reason             2 failed, 39 passed in 13.55s
+17        the Inspector hides the reason             2 failed, 39 passed in 12.10s
           test_the_two_reasons_read_the_same_for_every_status
-21        no look at spaces                          13 failed, 139 passed, 1 skipped in 18.29s
+21        no look at spaces                          16 failed, 150 passed, 1 skipped in 18.71s
+          test_a_new_answer_begins_with_nothing_of_the_old
           test_chunks_are_announced_in_any_spelling
           test_spaces_in_the_framing_do_not_hold_the_loop
           test_the_limits_of_the_framing
           test_the_line_of_a_chunk_ends_only_with_both_characters
-21        each piece is looked at alone              6 failed, 146 passed, 1 skipped in 16.99s
+21        each piece is looked at alone              6 failed, 160 passed, 1 skipped in 17.91s
           test_spaces_in_the_framing_do_not_hold_the_loop
-21        line ends are no spaces                    1 failed, 151 passed, 1 skipped in 15.63s
+21        line ends are no spaces                    1 failed, 165 passed, 1 skipped in 17.83s
           test_spaces_in_the_framing_do_not_hold_the_loop
-21        80 spaces are too many                     8 failed, 144 passed, 1 skipped in 15.64s
+21        80 spaces are too many                     8 failed, 158 passed, 1 skipped in 17.84s
           test_some_spaces_in_the_framing_are_normal
           test_the_limits_of_the_framing
-21        lines of chunks are not looked at          29 failed, 123 passed, 1 skipped in 20.77s
+21        lines of chunks are not looked at          29 failed, 137 passed, 1 skipped in 21.37s
           test_a_head_has_a_limited_number_of_lines
           test_a_header_has_a_limited_number_of_spaces
           test_a_line_feed_does_not_make_the_line_of_a_chunk_shorter
@@ -110,20 +114,20 @@
           test_the_limits_of_the_framing
           test_the_line_of_a_chunk_ends_only_with_both_characters
           test_the_same_over_tls_and_behind_a_proxy
-21        only the first chunk is                    7 failed, 145 passed, 1 skipped in 19.90s
+21        only the first chunk is                    7 failed, 159 passed, 1 skipped in 22.02s
           test_spaces_in_the_framing_do_not_hold_the_loop
           test_the_limits_of_the_framing
-21        what follows the last chunk is not         14 failed, 138 passed, 1 skipped in 18.26s
+21        what follows the last chunk is not         14 failed, 152 passed, 1 skipped in 20.59s
           test_a_head_has_a_limited_number_of_lines
           test_a_header_has_a_limited_number_of_spaces
           test_spaces_in_the_framing_do_not_hold_the_loop
           test_the_limits_of_the_framing
-21        a 100 is the last answer                   6 failed, 146 passed, 1 skipped in 20.35s
+21        a 100 is the last answer                   6 failed, 160 passed, 1 skipped in 21.18s
           test_spaces_in_the_framing_do_not_hold_the_loop
           test_the_client_begins_the_framing_with_its_request
           test_the_framing_begins_with_the_request
           test_the_limits_of_the_framing
-21        bodies are looked at as well               32 failed, 120 passed, 1 skipped in 15.33s
+21        bodies are looked at as well               32 failed, 134 passed, 1 skipped in 17.52s
           test_a_body_has_one_mebibyte_at_most
           test_a_head_can_end_with_line_feeds_alone
           test_a_header_with_a_similar_name_does_not_announce_chunks
@@ -134,87 +138,123 @@
           test_the_client_begins_the_framing_with_its_request
           test_the_client_stops_reading_at_the_limit
           test_the_same_over_tls_and_behind_a_proxy
-21        the line of a chunk may have any length    3 failed, 149 passed, 1 skipped in 15.03s
+21        the line of a chunk may have any length    3 failed, 163 passed, 1 skipped in 16.66s
           test_a_line_feed_does_not_make_the_line_of_a_chunk_shorter
           test_many_short_runs_do_not_hold_the_loop
           test_the_limits_of_the_framing
-21        1000 spaces are too few                    7 failed, 145 passed, 1 skipped in 14.61s
+21        1000 spaces are too few                    10 failed, 156 passed, 1 skipped in 17.11s
+          test_a_new_answer_begins_with_nothing_of_the_old
           test_chunks_are_announced_in_any_spelling
           test_the_limits_of_the_framing
           test_the_line_of_a_chunk_ends_only_with_both_characters
-21        a chunk's line may have 4097 bytes         1 failed, 151 passed, 1 skipped in 14.79s
+21        a chunk's line may have 4097 bytes         1 failed, 165 passed, 1 skipped in 16.58s
           test_the_limits_of_the_framing
-21        the client does not begin anew             1 failed, 151 passed, 1 skipped in 16.03s
+21        the client does not begin anew             1 failed, 165 passed, 1 skipped in 17.87s
           test_the_client_begins_the_framing_with_its_request
-24        a status line may have any length          4 failed, 148 passed, 1 skipped in 14.59s
+24        a status line may have any length          8 failed, 158 passed, 1 skipped in 16.71s
           test_a_long_status_line_is_refused
+          test_a_new_answer_begins_with_nothing_of_the_old
           test_the_limits_of_the_framing
-24        a header may have any number of spaces     17 failed, 135 passed, 1 skipped in 14.81s
+          test_what_the_limits_let_through_keeps_little_memory
+24        a header may have any number of spaces     20 failed, 146 passed, 1 skipped in 17.34s
           test_a_header_has_a_limited_number_of_spaces
           test_many_short_runs_do_not_hold_the_loop
-24        one space more in a header                 16 failed, 136 passed, 1 skipped in 15.14s
+          test_what_the_limits_let_through_keeps_little_memory
+24        one space more in a header                 16 failed, 150 passed, 1 skipped in 16.95s
           test_a_header_has_a_limited_number_of_spaces
-24        tabs do not count                          8 failed, 144 passed, 1 skipped in 13.74s
+24        a status line of 24,000                    6 failed, 160 passed, 1 skipped in 16.81s
+          test_a_new_answer_begins_with_nothing_of_the_old
+          test_the_limits_of_the_framing
+          test_what_the_limits_let_through_keeps_little_memory
+24        one character more in a status line        5 failed, 161 passed, 1 skipped in 16.94s
+          test_a_new_answer_begins_with_nothing_of_the_old
+          test_the_limits_of_the_framing
+24        tabs do not count                          9 failed, 157 passed, 1 skipped in 16.91s
           test_a_header_has_a_limited_number_of_spaces
-24        spaces do not count                        9 failed, 143 passed, 1 skipped in 14.04s
+          test_what_the_limits_let_through_keeps_little_memory
+24        spaces do not count                        11 failed, 155 passed, 1 skipped in 16.34s
           test_a_header_has_a_limited_number_of_spaces
           test_many_short_runs_do_not_hold_the_loop
-24        each line that continues a header is one   8 failed, 144 passed, 1 skipped in 13.79s
+          test_what_the_limits_let_through_keeps_little_memory
+24        each line that continues a header is one   8 failed, 158 passed, 1 skipped in 16.31s
           test_a_header_has_a_limited_number_of_spaces
-24        a line feed at the end of a piece is a line's end 8 failed, 144 passed, 1 skipped in 13.65s
+24        a line feed at the end of a piece is a line's end 8 failed, 158 passed, 1 skipped in 16.48s
           test_a_head_has_a_limited_number_of_lines
           test_a_header_has_a_limited_number_of_spaces
-24        a header begins with each piece            8 failed, 144 passed, 1 skipped in 13.33s
+24        a header begins with each piece            8 failed, 158 passed, 1 skipped in 16.37s
           test_a_header_has_a_limited_number_of_spaces
-24        a line feed at the end of a piece is forgotten 3 failed, 149 passed, 1 skipped in 14.49s
+24        a line feed at the end of a piece is forgotten 3 failed, 163 passed, 1 skipped in 16.75s
           test_a_head_has_a_limited_number_of_lines
           test_a_header_that_comes_alone_is_not_part_of_the_status_line
-24        all headers count together                 19 failed, 133 passed, 1 skipped in 13.53s
+24        all headers count together                 25 failed, 141 passed, 1 skipped in 16.07s
+          test_a_head_has_a_limited_number_of_lines
           test_a_header_has_a_limited_number_of_spaces
           test_a_header_that_comes_alone_is_not_part_of_the_status_line
+          test_a_new_answer_begins_with_nothing_of_the_old
           test_a_redirect_is_a_failed_answer
           test_an_old_kind_of_cookie_is_not_parsed
           test_many_headers_are_normal
           test_no_request_carries_a_cookie
-26        a head may have any number of lines        4 failed, 148 passed, 1 skipped in 14.37s
+          test_the_lines_of_several_heads_do_not_add_up
+26        a head may have any number of lines        4 failed, 162 passed, 1 skipped in 18.35s
           test_a_head_has_a_limited_number_of_lines
-26        3000 lines are too many                    6 failed, 146 passed, 1 skipped in 14.22s
+26        3000 lines are too many                    9 failed, 157 passed, 1 skipped in 16.24s
           test_a_head_has_a_limited_number_of_lines
+          test_a_new_answer_begins_with_nothing_of_the_old
           test_no_request_carries_a_cookie
           test_the_lines_of_several_heads_do_not_add_up
-26        8192 lines                                 4 failed, 148 passed, 1 skipped in 14.53s
+26        8192 lines                                 4 failed, 162 passed, 1 skipped in 17.23s
           test_a_head_has_a_limited_number_of_lines
-26        the lines of each piece count for themselves 2 failed, 150 passed, 1 skipped in 14.64s
+26        the lines of each piece count for themselves 2 failed, 164 passed, 1 skipped in 16.86s
           test_a_head_has_a_limited_number_of_lines
-26        the lines of all heads count together      4 failed, 148 passed, 1 skipped in 12.65s
+26        the lines of all heads count together      4 failed, 162 passed, 1 skipped in 14.77s
           test_a_head_has_a_limited_number_of_lines
           test_continue_without_end_is_timed_out
           test_the_lines_of_several_heads_do_not_add_up
-24        a trailer has no limit                     10 failed, 142 passed, 1 skipped in 13.79s
+24        a trailer has no limit                     10 failed, 156 passed, 1 skipped in 16.91s
           test_a_head_has_a_limited_number_of_lines
           test_a_header_has_a_limited_number_of_spaces
-21        a line feed ends the line of a chunk       2 failed, 150 passed, 1 skipped in 14.44s
+21        a line feed ends the line of a chunk       2 failed, 164 passed, 1 skipped in 16.79s
           test_a_line_feed_does_not_make_the_line_of_a_chunk_shorter
           test_the_limits_of_the_framing
-21        only lowercase announces chunks            3 failed, 149 passed, 1 skipped in 14.70s
+21        only lowercase announces chunks            3 failed, 163 passed, 1 skipped in 16.89s
           test_chunks_are_announced_in_any_spelling
-21        a head ends with both characters only      1 failed, 151 passed, 1 skipped in 14.52s
+21        a head ends with both characters only      1 failed, 165 passed, 1 skipped in 17.01s
           test_a_head_can_end_with_line_feeds_alone
-21        a chunk line ends with a line feed         2 failed, 150 passed, 1 skipped in 14.62s
+21        a chunk line ends with a line feed         2 failed, 164 passed, 1 skipped in 17.04s
           test_a_line_feed_does_not_make_the_line_of_a_chunk_shorter
           test_the_line_of_a_chunk_ends_only_with_both_characters
-25        a connection that nobody looks at is used  5 failed, 147 passed, 1 skipped in 14.68s
+25        a connection that nobody looks at is used  5 failed, 161 passed, 1 skipped in 16.45s
           test_a_connection_that_nobody_looks_at_is_not_used
           test_nor_one_whose_tls_nobody_looks_at
-25        TLS that nobody looks at is used           4 failed, 148 passed, 1 skipped in 14.71s
+25        TLS that nobody looks at is used           4 failed, 162 passed, 1 skipped in 16.76s
           test_nor_one_whose_tls_nobody_looks_at
-25        the TLS to a proxy stands for the one behind it 1 failed, 151 passed, 1 skipped in 14.65s
+25        the TLS to a proxy stands for the one behind it 1 failed, 165 passed, 1 skipped in 16.84s
           test_nor_one_whose_tls_nobody_looks_at
-25        a CONNECT needs no look                    1 failed, 151 passed, 1 skipped in 14.91s
+25        a CONNECT needs no look                    1 failed, 165 passed, 1 skipped in 16.95s
           test_nor_one_whose_tls_nobody_looks_at
-26        4097 lines                                 4 failed, 148 passed, 1 skipped in 14.70s
+26        4097 lines                                 4 failed, 162 passed, 1 skipped in 17.22s
           test_a_head_has_a_limited_number_of_lines
-25        looked for after the request               115 failed, 37 passed, 1 skipped, 1 warning in 4.23s
+25        an answer that nobody looked at is taken   2 failed, 164 passed, 1 skipped in 17.22s
+          test_an_answer_that_nobody_looked_at_is_not_taken
+          test_nor_one_that_is_read_in_another_way
+25        a check that saw nothing will do           1 failed, 165 passed, 1 skipped in 16.71s
+          test_nor_one_that_is_read_in_another_way
+25        a stream that cannot be looked at ends the app 1 failed, 165 passed, 1 skipped in 16.71s
+          test_a_connection_that_cannot_be_looked_at_does_not_end_the_app
+24        a new answer keeps the count of lines      1 failed, 165 passed, 1 skipped in 16.42s
+          test_a_new_answer_begins_with_nothing_of_the_old
+24        a new answer keeps the line                1 failed, 165 passed, 1 skipped in 16.59s
+          test_a_new_answer_begins_with_nothing_of_the_old
+24        a new answer keeps what was looked at      2 failed, 164 passed, 1 skipped in 17.08s
+          test_a_new_answer_begins_with_nothing_of_the_old
+24        a new answer keeps the old data            1 failed, 165 passed, 1 skipped in 17.06s
+          test_a_new_answer_begins_with_nothing_of_the_old
+24        a new answer keeps the rest of a chunk     1 failed, 165 passed, 1 skipped in 16.37s
+          test_a_new_answer_begins_with_nothing_of_the_old
+25        a new answer counts as seen                3 failed, 163 passed, 1 skipped in 16.56s
+          test_a_new_answer_begins_with_nothing_of_the_old
+25        looked for after the request               116 failed, 50 passed, 1 skipped in 6.67s
           test_a_body_has_one_mebibyte_at_most
           test_a_connection_that_nobody_looks_at_is_not_used
           test_a_damaged_tls_record_is_a_failed_connection
@@ -239,6 +279,7 @@
           test_many_short_runs_do_not_hold_the_loop
           test_no_number_of_spaces_in_a_body_matters
           test_no_request_carries_a_cookie
+          test_nor_one_that_is_read_in_another_way
           test_nor_one_whose_tls_nobody_looks_at
           test_some_spaces_in_the_framing_are_normal
           test_spaces_in_the_framing_do_not_hold_the_loop
@@ -248,14 +289,17 @@
           test_the_same_over_tls_and_behind_a_proxy
           test_the_target_of_a_redirect_is_never_asked
           test_what_comes_after_the_last_byte_is_short
-21        a similar header announces chunks          2 failed, 150 passed, 1 skipped in 14.50s
+21        a similar header announces chunks          2 failed, 164 passed, 1 skipped in 16.74s
           test_a_header_with_a_similar_name_does_not_announce_chunks
-21        a new answer goes on with the old          2 failed, 150 passed, 1 skipped in 16.64s
+21        a new answer goes on with the old          3 failed, 163 passed, 1 skipped in 17.92s
+          test_a_new_answer_begins_with_nothing_of_the_old
           test_the_client_begins_the_framing_with_its_request
           test_the_framing_begins_with_the_request
-21        not over TLS                               1 failed, 151 passed, 1 skipped in 15.73s
+21        not over TLS                               3 failed, 163 passed, 1 skipped in 16.52s
+          test_a_damaged_tls_record_is_a_failed_connection
+          test_a_proxy_that_speaks_tls_itself_works
           test_the_same_over_tls_and_behind_a_proxy
-21        not before TLS                             102 failed, 50 passed, 1 skipped in 3.83s
+21        not before TLS                             102 failed, 64 passed, 1 skipped in 5.90s
           test_a_body_has_one_mebibyte_at_most
           test_a_declared_length_is_not_believed
           test_a_header_with_a_similar_name_does_not_announce_chunks
@@ -283,17 +327,17 @@
           test_the_same_over_tls_and_behind_a_proxy
           test_the_target_of_a_redirect_is_never_asked
           test_what_comes_after_the_last_byte_is_short
-22        HTTP/2 is taken                            1 failed, 151 passed, 1 skipped in 16.33s
+22        HTTP/2 is taken                            1 failed, 165 passed, 1 skipped in 16.41s
           test_a_server_that_picks_http_2_is_a_failed_connection
-23        a reason of any length                     1 failed, 151 passed, 1 skipped in 16.77s
+23        a reason of any length                     1 failed, 165 passed, 1 skipped in 16.01s
           test_the_reason_of_a_failed_connection_is_not_long
-15        a status changes the text of /introspection 3 failed, 38 passed in 13.53s
+15        a status changes the text of /introspection 3 failed, 38 passed in 9.63s
           test_the_two_reasons_read_the_same_for_every_status
-18        the reasons are not exported               1 failed, 151 passed, 1 skipped in 16.79s
+18        the reasons are not exported               1 failed, 165 passed, 1 skipped in 15.59s
           test_the_two_reasons_are_public
-71 mutations; as expected
+82 mutations; as expected
 
-By hand, on the same commit: Python 3.10 with httpx 0.27.0 (test_client_answers.py, test_failed_answers.py)
-======================= 193 passed, 1 skipped in 25.03s ========================
+By hand, on e5b73a0: Python 3.10 with httpx 0.27.0 (test_client_answers.py, test_failed_answers.py)
+======================= 207 passed, 1 skipped in 26.96s ========================
 Python 3.13 with socksio (test_client_answers.py)
-============================= 153 passed in 14.39s =============================
+============================= 167 passed in 17.01s =============================
