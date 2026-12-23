@@ -241,7 +241,7 @@ here; ids come from the coordinating session.
 
 | Chains | Covered by |
 |---|---|
-| K1 | T-0060, done (#109). **What is left of it (T-0060's S3)** has a security report's disposition, "accepted residual, low", and a sentence on the serve page ("Middleware you add"), and since the user's third and fourth answers (numbered in OQ-026) an exception, OQ-026. (T-0060's own "left open, by decision" was the session's) |
+| K1 | T-0060, done (#109). **What is left of it (T-0060's S3)** has a security report's disposition, "accepted residual, low", and a sentence on the serve page ("Middleware you add"), and since the user's third, fourth and fifth answers (numbered in OQ-026) an exception, OQ-026. (T-0060's own "left open, by decision" was the session's) |
 | K2, K3, K4, K7 | exception, OQ-027 |
 | K5, K8 to K12, K15 to K17, K22, K23 | exception, OQ-026 |
 | K6 | T-0054, open on `main`; its wider text for the proxy password is `e877223` on the pushed branch `tickets/T-0056/bounded-lists-and-text` (#102) |
@@ -303,16 +303,16 @@ not wait. That was this session's reading; the user confirmed it with the closin
 **Epic 0002 is closed.** #112, which the closing question named, was merged without the last two answers: its head `98ecc62` became `f260be5` on `main`, and that text says that the epic is not
 closed. #113 carried them (head `5317c0a`, on `main` as `5363667`), merged on 2026-12-23 on the user's own word to T-0059's session, 「merge #113」. The user's closing word came before (b) and (c) were known. That it still
 stands after them is an inference, from three things: the message on (b) and (c) said 「不接受的話，就要開票修，epic 0002 會等那張票開出來才能關。」 (quoted in T-0063); they were accepted, twice; and #113, whose text says that the epic is closed and
-describes all three forms, was then merged on the user's word. The inference covers the three forms, not the wider group of senders below.
+describes all three forms, was then merged on the user's word. The inference covers the three forms; for the wider group of senders the user said it themselves (below).
 
 **After the closing.** The message that reported the merge told the user what #113 did not say: that callers from the LAN and through a tunnel can use S3 as well, and that `require_auth` on the target stops those without the
 token when auth is on. It added 「如果這會改變你『也接受』的決定，請告訴我。」 and proposed a corrections-only pull request. The user answered 「做更正 PR」. That is an order for T-0063; it is not recorded as an
-acceptance of the wider group of senders. **That group is undecided** (OQ-026). It was not unknown: the boundary table above lists K1 under other computers and tunnels. The questions left it out, and for these
+acceptance of the wider group of senders. It was not unknown: the boundary table above lists K1 under other computers and tunnels. The questions left it out, and for these
 three forms it was measured only afterwards. The page with the token and the WebSocket route are new to the user with T-0063's pull request.
 
-**What happens to the epic if the user declines is open too.** On 2026-12-23 T-0059's session had told the user, of (b) and (c), 「不接受的話，就要開票修，epic 0002 會等那張票開出來才能關。」, and `review.md` wants the ticket before an epic is
-called done. The session proposes for this group: if the user accepts, the epic stays closed on the same condition; if they decline, a ticket is opened at once and the epic stays closed with it. That is a proposal, put to the user with
-the question, not a ruling.
+**Accepted by the user on 2026-12-23, in a fifth answer.** T-0059's session described the four kinds of sender with their limits (quoted in T-0063), offered a ticket as the other way, and asked 「K1 漏講的四種來源要比照接受，並讓 epic 0002 維持關閉嗎？」. The user:
+「比照接受」. The condition is the same: the serve page no longer says so. So the epic stays closed on the user's word, given with all of this known. Still not measured, as the user was told: (c) for a WebSocket, and anything
+in a real browser, tunnel or LAN.
 
 Not in the way by any rule, but without an owner until the user says what happens to them: the 17 proposals, the OQ-025 table and the work items of `retrospective.md`. Epic 0001 closed with such
 items deferred to a named stage 1 and indexed in one open question (OQ-016).
@@ -369,14 +369,13 @@ Not in the list because they become true or false only at the release: the sampl
 - **你已經決定的（2026-12-23）**：K1 修好了（T-0060）。K2、K3、K4、K7 先記為例外，最遲由 0.7.1 之後第一個進入 stage 1 或 stage 4 的 epic 處理（OQ-027）。
   K5、K8 到 K12、K15 到 K17、K22、K23 接受，條件在 OQ-026。K6 剩下的部分由擴大後的 T-0054 處理。
 - **你同意關閉（2026-12-23）**：你確認 K8 的條件讀成「某頁建議兩件一起做」，並同意 T-0054 擴大後的文字先留在分支 `tickets/T-0056/bounded-lists-and-text`（`e877223`）、AC-15 的第二台機器維持不跑。
-  Epic 0002 已關閉：你說可以關的時候還不知道 K1 剩下的後兩種寫法，後來你接受了它們，並直接要求合入寫明關閉的 #113。所以「關閉的決定在你知道三種寫法之後仍然成立」是推論，不是你的原話。
+  Epic 0002 已關閉：你說可以關的時候還不知道 K1 剩下的後兩種寫法，後來你接受了它們，並直接要求合入寫明關閉的 #113。所以「關閉的決定在你知道三種寫法之後仍然成立」當時是推論；第五次回答時，你在知道全部情形後同意維持關閉。
 - **你接受的 K1 剩下的情形**，都要有 `/channels/` 底下的路由，再加上你自己寫的程式；serve 頁已提醒這些寫法：
   - 你的 middleware 把請求改寫到 Tool，或改寫到你的另一條路由；或自訂 `matches()` 的路由類別拒絕請求後，由較寬的路由接手。
   - 你接受之後才補充的說明（範圍變窄）：被跳過的是 server 自己的檢查（遠端、`Host`、`Origin`、只收 JSON）。路由自己的 `require_auth` 仍然有效：開了 bearer 時，Tool 與加了 `require_auth` 的路由會擋下沒有 token 的人。
-- **還沒決定：提問時漏講的來源，沒有記成你已接受**（OQ-026）：
+- **提問時漏講的來源，你在 2026-12-23 第五次回答時接受了**（「比照接受」，條件相同，epic 0002 維持關閉，OQ-026）：
   - 不只網頁，從 tunnel 進來的人也做得到；開了 bearer 時，目標路由沒加 `require_auth` 就也一樣（若 `allowed_hosts` 已列出 tunnel 的名稱，本來就能直接呼叫，那是你已接受的 K10）。
   - 沒開 auth 時，從 LAN 進來的人也做得到，前提是你自己用 uvicorn 把 server 開在對外位址。`cantus serve` 不會這樣啟動，但自己用 uvicorn 時沒有東西會擋。
   - DNS rebinding 的網頁若拿到有效 token，連 Tool 和加了 `require_auth` 的路由都能執行。一般的外站網頁通常不行，因為瀏覽器的 preflight 會被拒絕；但你自己的程式若回應 preflight（CORS middleware，或 channel 路由自己處理 `OPTIONS`），就可以。
   - middleware 把 WebSocket 連線改寫到你的另一條 WebSocket 路由時，網頁和 tunnel 來的人開了 bearer 也讀得到；`require_auth` 不能用在 WebSocket。自訂 `matches()` 的寫法沒有對 WebSocket 量過。
-  - 你的決定會影響什麼，也還沒定案。Session 的提議：接受的話，條件相同，epic 0002 維持關閉；不接受的話，立刻開票修，epic 0002 帶著那張票維持關閉。先前對你說的是「epic 0002 會等那張票開出來才能關」，所以這要由你決定。
-- **關閉後還要記得的**：K1 剩下的情形，漏講的來源還等你決定；0.7.1 發版前手動看一次 OQ-026 的表；0.7.1 之後第一個進入 stage 1 或 stage 4 的 epic 要處理 OQ-027；17 項流程提案、OQ-025 與回顧裡的待辦還沒有決定。
+- **關閉後還要記得的**：0.7.1 發版前手動看一次 OQ-026 的表；0.7.1 之後第一個進入 stage 1 或 stage 4 的 epic 要處理 OQ-027；17 項流程提案、OQ-025 與回顧裡的待辦還沒有決定。

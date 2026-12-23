@@ -54,3 +54,5 @@ Two independent agents of that session, reported by message: no P1, P2 only. Its
 | WebSocket was run for (b) only; `Depends(require_auth)` raises there | said and run |
 | `api-key`; 403 with `X-Forwarded-For` | run and said |
 | Stale lines in T-0059; OQ-024's count; the inference and the later clarification in Chinese; the quoted proposal; FastAPI's version | fixed, or named in the ticket |
+
+After this, the user accepted the wider group of senders (fifth answer, quoted in the ticket). The records say so now, and the proposal for the declining branch is gone from them. No reviewer has read that change.
