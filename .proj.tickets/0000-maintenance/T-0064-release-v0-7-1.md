@@ -118,3 +118,35 @@ Out of scope: the tag, the GitHub release and the publish, which need the user's
 - Stage 5 (2026-12-23). No test code changes, so no table needed approval. What changed in `[0.7.1]` against the `[Unreleased]` text of `fae26b7`: the heading; the entry on the three settings (wrong for the opt-out);
   the entry on install hints; the new section "Known behaviour"; in the known issues K7, h11 and memory, the sentence on the upstream fix, the webhook size, orjson, langchain-core with langsmith, and Python 3.10. The text
   went through the sanitizer of `/tw-emoji-release-note`, which changed nothing.
+- Stage 6 (2026-12-23): `/code-review`, two axes, then two delta reviews of the fixes: `.proj.specs/0000-maintenance/reports/T-0064/stage6.md`. No high finding; nothing above low is open.
+- Gate 1 (2026-12-23): `.proj.specs/_reports/release-v0.7.1-security.md`. Gate 2: `.proj.specs/_reports/release-v0.7.1.html`, with the OQ-026 evaluation, the h11 check, the audit's result and what was not run.
+- Stage 8 (2026-12-23, `28b9143`, macOS, Python 3.13): the wheel built from the committed tree, in a clean environment; the commands of `docs/site/quickstart-desktop.md` in zsh; the instructions of `llms.txt` and the
+  README with bearer; the built site in Chromium, the changed text on 20 pages in both locales. `cantus --version`, which the brief asked for, does not exist (exit 2, the CLI has `serve` and `tui` only), so the version is
+  asserted through the metadata, `/health`, the OpenAPI info and the TUI.
+- Gate 4 (2026-12-23): pull request #115 at `403e11d`, `cross-platform-install` run 51295740039: passed on Ubuntu, macOS and Windows, each log shows `0.7.1 (distribution), 0.7.1 (module)`.
+- Gate 3: open. The evidence per item is in gate 2's report. The docs site's address in the repository's settings, `cantus.rtfm.diy`, did not resolve from this machine on 2026-12-23.
+- Follow-ups without a ticket, for the user: the missing hint of five providers with `factory.py`'s module docstring and `OllamaChatModel(api_key="")` falling back to `OPENAI_API_KEY`; the caps on `langchain-core` and
+  `google-genai`; splitting the publish job; the ignore for diskcache in `supply-chain.yml`, which looks stale; the three low points of the second delta review.
+
+## Coverage report
+
+No test code changed, so there are no R or G rows; the criteria are met by existing checks, one-off checks and review.
+
+| AC | Evidence | Result |
+|---|---|---|
+| 1 | the search repeated on the release commit; residual list below | met |
+| 2 | stage 8 above, asserted | met |
+| 3 | diff of the two sections; the differences are listed under stage 5, plus the corrections in `stage6.md`; no undefined `[#NN]` | met |
+| 4 | `nbformat` validates both; the diff holds version text only | met |
+| 5 | 3451 passed, 3 skipped; ruff, mypy, `check_no_dev_paths.sh`, `verify-project.py`, `docs:build`; `docs/api/` without difference; CI at `403e11d`, runs 51295740045, 51295740044, 51295740255 | met; later commits change `.proj.*` only |
+| 6 | stage 8 above | met; the provider call and the public tunnel were not run |
+| 7 | gates above | gates 1, 2 and 4 met; gate 3 waits for the user |
+| 8 | nothing is merged | holds |
+| 9 | `stage6.md` | met |
+| 10 | `twine check --strict` on the sdist and wheel of `28b9143` | met |
+| 11 | – | to do right before the merge |
+
+What still names 0.7.0 or an unreleased state, with the reason: the migration lists of both READMEs and `docs/README.md` (history); `SECURITY.md:17` (true to the letter; with the user); `cantus/__init__.py:98`, `_deprecation.py`,
+`core/agent.py`, `core/registry.py`, `serve/_aliases.py`, the Tool and Skill pages (where the rename began, or the guide in that tag); the common-errors page (measurements on older builds); `task_template.ipynb:69` (a true
+compatibility statement); `scripts/smoke_install.sh` (examples, and the first version with `tool`); `supply-chain.yml:70` (pillow's own release). Not covered: Colab, a second LAN machine, Windows by hand, the two smoke notebooks,
+PyPI mode of the smoke script (after the publish, by the session that publishes, recorded in the close-out).
