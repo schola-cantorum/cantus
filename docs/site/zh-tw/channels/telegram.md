@@ -5,7 +5,7 @@
 ## 0. 你會用到的東西
 
 - 一個 Telegram 帳號（用 App 登入即可）。
-- 已安裝 `cantus-agent[serve]` 0.7.0 以上版本（`uv pip install "cantus-agent[serve]>=0.7.0"`）與 `cloudflared`。
+- 已安裝 `cantus-agent[serve]` 0.7.1 以上版本（`uv pip install "cantus-agent[serve]>=0.7.1"`）與 `cloudflared`。
 
 ## 1. 跟 `@BotFather` 申請一個 bot
 
@@ -76,7 +76,7 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 你會拿到一個 `https://<slug>.trycloudflare.com` 的 URL。
 
-**安全提醒：** tunnel 公開的是整個 port，不只是 webhook 路由。伺服器要維持 `--auth-mode bearer`：保護 tool 的是 bearer auth。`auth_mode=none`、又沒設 opt-out 時，伺服器確實會對經過 Cloudflare Tunnel 的請求回 `403`（見[本機與遠端請求](../protocols/serve.md#local-and-remote-requests)），但那只是多一層保險，不是可以不開 auth 的理由。channel 自己在 `/channels/` 底下的路由不論哪種情況都打得到，靠的是平台自己的簽章。`/docs`、`/openapi.json` 和 `/redoc` 會列出每一個 tool，開了 bearer auth 之後，讀它們也要帶 token：沒帶的請求會拿到 `401`，從本機或經過 tunnel 都一樣；用 `curl` 讀它們和關掉它們的方法，見 [`cantus.serve` 核心](../protocols/serve.md#documentation-routes)。
+**安全提醒：** tunnel 公開的是整個 port，不只是 webhook 路由。伺服器要維持 `--auth-mode bearer`：保護 tool 的是 bearer auth。有些已知問題 auth 擋不住：知道 URL 的人不用 token，可能也能讓伺服器停住，或佔用大量記憶體（經過 tunnel 的情況沒有實測），所以 tunnel 用完就關掉（見[說明](../protocols/serve.md#fail-fast-on-a-missing-token)）。`auth_mode=none`、又沒設 opt-out 時，伺服器確實會對經過 Cloudflare Tunnel 的請求回 `403`（見[本機與遠端請求](../protocols/serve.md#local-and-remote-requests)），但那只是多一層保險，不是可以不開 auth 的理由。channel 自己在 `/channels/` 底下的路由不論哪種情況都打得到，靠的是平台自己的簽章。`/docs`、`/openapi.json` 和 `/redoc` 會列出每一個 tool，開了 bearer auth 之後，讀它們也要帶 token：沒帶的請求會拿到 `401`，從本機或經過 tunnel 都一樣；用 `curl` 讀它們和關掉它們的方法，見 [`cantus.serve` 核心](../protocols/serve.md#documentation-routes)。
 
 ## 6. 把 webhook URL 註冊給 Telegram
 
