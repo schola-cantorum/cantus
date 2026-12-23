@@ -193,7 +193,7 @@ curl http://localhost:8765/tools/my_tool \
 export CANTUS_SERVE_DASHBOARD_REQUIRES_AUTH=false
 ```
 
-關掉之後，`/tools`、`/health`、`/events` 對匿名請求會回 200，條件是請求的 `Host` 是允許的名稱（什麼時候會檢查，見[本機與遠端請求](#local-and-remote-requests)）；但 `POST /tools/<name>` 仍然需要 token。
+關掉之後，`/tools`、`/health`、`/events` 對匿名請求會回 200，條件是請求的 `Host` 是允許的名稱（什麼時候會檢查，見 [`Host` 檢查](#host-check)）；但 `POST /tools/<name>` 仍然需要 token。
 
 ### token 漏設時 fail-fast
 

@@ -193,7 +193,7 @@ If you want to let a monitoring system such as Prometheus or Grafana poll `/heal
 export CANTUS_SERVE_DASHBOARD_REQUIRES_AUTH=false
 ```
 
-With it off, `/tools`, `/health`, and `/events` return 200 to anonymous requests, provided the request names an allowed host ([local and remote requests](#local-and-remote-requests) says when that is checked), while `POST /tools/<name>` still requires a token.
+With it off, `/tools`, `/health`, and `/events` return 200 to anonymous requests, provided the request names an allowed host wherever the [`Host` check](#host-check) applies, while `POST /tools/<name>` still requires a token.
 
 ### Fail-fast on a missing token
 

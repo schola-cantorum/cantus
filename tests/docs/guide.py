@@ -9,7 +9,7 @@ The before block is code for the old release and the first output is what the ol
 for it, which this build cannot check. ``text refused`` is what this build prints for the same
 block, and the last output what it prints for the after block. The first two outputs must differ:
 otherwise there was nothing to migrate. Every other fence, except plain ``text`` and ``json``,
-carries ``<!-- guide:exempt: <reason> -->`` on the line above it, and an entry without any code
+belongs to an entry and carries ``<!-- guide:exempt: <reason> -->`` on the line above it, and an entry without any code
 ``<!-- guide:prose: <reason> -->``.
 
 This module is a helper imported by the docs test modules; it holds no tests.
@@ -47,7 +47,7 @@ class Entry:
 
 @dataclass
 class Guide:
-    """A parsed guide: entries in order, the index, fences lacking an exemption, dead anchors."""
+    """A parsed guide: entries in order, the index, fences without a valid exemption, dead anchors."""
 
     entries: list[Entry]
     index: list[tuple[str, str]]
@@ -71,7 +71,7 @@ class Guide:
 
 
 def parse_guide(text: str) -> Guide:
-    """Split a guide into entries. Fences before the first entry are held to the same rules."""
+    """Split a guide into entries. Before the first one only plain ``text`` and ``json`` may stand."""
     lines = text.split("\n")
     fences = {fence.open_line: fence for fence in parse_page(text).fences}
     entries: list[Entry] = []
