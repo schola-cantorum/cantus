@@ -83,3 +83,9 @@ T-0042 先完成，因為兩張票會改同一個檔案。
 - **The TUI page, to undo here:** T-0042 adds a clause to the sentence "`cantus tui` masks tokens internally, so no tab ever prints their plaintext value" on both
   pages, which points at the known issue in the CHANGELOG of 0.7.1 (a crash can show the credential). When this ticket has fixed it, take the clause out and make the
   sentence one that is true, for both auth modes and for a crash as well.
+- 2026-12-23, **a mistyped address shows the credential**, the way a student meets most easily (T-0042, in a pty): `--url http://192.168.1.500:8765`, no valid IP address, and
+  `--url http://localhost:abc`, a port that is no number, show it twice and end with status 0, with `bearer` and with `api-key`; with `bearer` on 0.7.0 from PyPI too. The
+  exception is `httpx.InvalidURL` while the client is built. Controls: `http://127.0.0.1:9`, `localhost:8765` and `htp://localhost:8765` do not crash, 0 times;
+  `http://127.0.0.1:99999` ends with `OverflowError`, 0 times.
+  - **Stage 8 runs these two addresses first**, each with both modes. The user should get one clear line that names `--url`, not a traceback, as for an unusable token.
+- Schedule, as the coordinating session reports the user's decision of 2026-12-23: the fix for credentials in a crash, the redirect with `api-key` included, stays after 0.7.1.
