@@ -7,6 +7,9 @@ spec 的清單，要核准嗎？」). Named were: the four numbers; that the 1 s
 before 1000 rows, 550 and 569 lines, a hidden run that cannot be selected; with a link to this plan. **Every other row of the table of departures was not named to them,** and
 some came later: AC-15, D5 and M7 with the third challenge, TR-36 and the rows on the header with the outside check of pull request 102. **They are asked once more, with the complete table.**
 
+**Later that day the user confirmed the number and moved the 1 s after `r` to T-0049**, knowing the figures of "The 1 s" below. Asked: 「上限維持 50,000，「1 秒」改由 T-0049 達成，可以嗎？」 Answer: 「可以，維持 50,000」. This answer does not speak of the
+other departures, which are still open.
+
 The rest of this plan was adopted that day by the session under the user's delegation (「授權一路做到 v0.7.1 結束 中間所有都可以自己做」). The epic ships after 0.7.1, so whether the delegation
 reaches this ticket is an open question to the user as well. The code was written before the approval. Merging needs an approval of its own.
 

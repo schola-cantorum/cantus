@@ -60,3 +60,4 @@ AC-17 (TR-62): `startup`, `startup-health`, `refresh`, `highlight`, `select`. TR
   `action_refresh` awaits `_fetch()` in the message queue. In a worker the same answer gave no key over 1 s. T-0056 therefore does not claim M4's 1 s after `r`; **this ticket has to show it**: a stage 8
   scenario with that answer (three tables of 1000 rows with 49 CJK characters that all differ; Permissions, Dataflow and the trace full to 50,000; the rest of each MiB `{}`; cursor on row 3; Inspector tab),
   `r` then a digit, at least 20 times, also at 80x24. Figures: `reports/T-0056/measure/refresh-key.txt`. If it still fails, the promise goes back to the user.
+  **The user agreed to this on 2026-12-23.** Asked: 「上限維持 50,000，「1 秒」改由 T-0049 達成，可以嗎？」 Answer: 「可以，維持 50,000」.
