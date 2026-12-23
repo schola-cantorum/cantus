@@ -33,7 +33,7 @@ test fails when a page goes back to the bare form.
 | `docs/quickstart-desktop.md` | two shell fences: `serve`, `tui`; `uv pip install` too, as its `mlx` and `openai` fences already are |
 | `docs/site/protocols/adapters.md` and its mirror | eight table cells each |
 | `README.md`, `README.zhTW.md` | seven commands each: single quotes become double (question 2) |
-| `docs/site/channels/{discord,google-chat,line,telegram}.md` and mirrors | the prerequisite `cantus-agent[serve]>=0.7.0`, a requirement with no command, becomes the full quoted command, in the `uv pip` form because these pages follow the desktop quickstart; Google Chat does not, so it gives the `pip` and the `uv pip` form; the version stays |
+| `docs/site/channels/{discord,google-chat,line,telegram}.md` and mirrors | the prerequisite `cantus-agent[serve]>=0.7.0`, a requirement with no command, becomes the full quoted command, in the `uv pip` form on the LINE, Discord and Telegram pages, which follow the desktop quickstart, and in both forms on the Google Chat page, which does not; the version stays |
 | `docs/site/model-providers.md` and its mirror | the statement about extras |
 | `tests/docs/test_install_pin.py` | the check |
 
@@ -45,7 +45,8 @@ Read and left alone:
   (line 8 names a pin, not a command).
 - **Single quotes, open question.** `CONTRIBUTING.md:54, 63`, `CONTRIBUTING.zhTW.md:45, 54` and
   `notebooks/README.md:23` work in zsh and bash and fail in `cmd.exe`, like the README commands did. This
-  ticket, as sent for approval, called CONTRIBUTING double-quoted, which was wrong. Changing them, and checking them, is the user's call.
+  ticket, as sent for approval, called CONTRIBUTING double-quoted, which was wrong. Changing
+  them, and checking them, is the user's call.
 - **Extras named in prose, open question.** `model-providers.md` also names `providers`, `ollama` and `omlx`
   outside its table. They are declared today (stage 6 checked); no test compares them, because approved row 4
   is the table only.

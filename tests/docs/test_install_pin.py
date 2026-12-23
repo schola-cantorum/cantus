@@ -2,7 +2,7 @@
 
 Two rules: the first is about the name, the second (T-0048) about the quotes. The last
 section compares the table and the sentence about missing extras in
-``model-providers.md`` with ``pyproject.toml``; the rest of that page is not checked.
+``model-providers.md`` with ``pyproject.toml``; the rest of that page is not compared.
 
 The package is imported as ``cantus`` and installed as ``cantus-agent``. The
 two spellings are one character apart and only one of them works, so a page
@@ -30,7 +30,7 @@ outside a shell fence. The rule does not see:
 
 - ``CHANGELOG.md``, which the two ``changelog.md`` pages only include;
 - a command continued on a second line, or one whose installer it does not know
-  (``uvx --from``), unless ``cantus-agent[`` is bare in a shell fence or has a version.
+  (``uvx --from``), unless ``cantus-agent[`` is in a shell fence or has a version.
 
 It also reports some lines that are right. No page has one today; examples are a
 comment or program output in a shell fence that names an extra, a ``requirements.txt``

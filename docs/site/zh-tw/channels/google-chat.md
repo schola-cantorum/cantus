@@ -8,7 +8,7 @@
 
 - 一個 [Google Cloud](https://console.cloud.google.com/) 帳號（Google Workspace 或一般 Gmail 帳號都可以）。
 - 一個你能管理的 [Google Chat space](https://chat.google.com/)，拿來當測試目標。
-- 已安裝 `cantus-agent[serve]` 0.7.0 以上版本（`pip install "cantus-agent[serve]>=0.7.0"`，在 uv 環境裡則是 `uv pip install "cantus-agent[serve]>=0.7.0"`）。
+- 已安裝 `cantus-agent[serve]` 0.7.0 以上版本（`pip install "cantus-agent[serve]>=0.7.0"`，uv 建立的環境則是 `uv pip install "cantus-agent[serve]>=0.7.0"`）。
 - 一台筆電，什麼作業系統都行。`google-cloud-pubsub` 和它連帶會裝進來的依賴 `grpcio`，在 Linux x86_64、macOS arm64 與 x86_64、Windows AMD64 上都有預先編好的 wheel。
 - **不需要** `cloudflared`、`ngrok` 或任何 tunnel。
 
