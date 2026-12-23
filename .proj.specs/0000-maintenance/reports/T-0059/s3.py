@@ -4,12 +4,9 @@ import logging
 import os
 import warnings
 
-<<<<<<< HEAD
 from fastapi import APIRouter
 from fastapi.routing import APIRoute
 from starlette.routing import Match
-=======
->>>>>>> origin/main
 from starlette.testclient import TestClient
 
 from cantus import Registry, register_tool
@@ -35,11 +32,7 @@ class Rewrite:
         await self.app(scope, receive, send)
 
 
-<<<<<<< HEAD
 def build(source, target, channel_route, **settings):
-=======
-def build(source, target, channel_route):
->>>>>>> origin/main
     registry = Registry()
 
     def add(a: int, b: int) -> int:
@@ -48,11 +41,7 @@ def build(source, target, channel_route):
         return a + b
 
     register_tool(add, registry=registry)
-<<<<<<< HEAD
     app = serve(registry, settings=Settings(**settings))
-=======
-    app = serve(registry, settings=Settings())
->>>>>>> origin/main
     if channel_route:
 
         @app.post("/channels/demo")
@@ -84,7 +73,6 @@ for label, source, channel_route, headers in CASES:
     path = "/tools/add" if source == "/unused" else source
     answer = client.post(path, content=b'{"a":1,"b":2}', headers=headers)
     print(f"{label}: {answer.status_code} ran={RAN}")
-<<<<<<< HEAD
 
 app = build("/channels/demo", "/tools/add", True, auth_mode="bearer", bearer_token="tok-1")
 RAN.clear()
@@ -142,5 +130,3 @@ for auth in ({}, {"auth_mode": "bearer", "bearer_token": "tok-1"}):
         RAN.clear()
         answer = client.post(path, headers=PAGE)
         print(f"{auth.get('auth_mode', 'none')}: a web page, POST {path}: {answer.status_code} ran={RAN}")
-=======
->>>>>>> origin/main
