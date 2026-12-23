@@ -40,7 +40,7 @@ routes, so that the Inspector and Permissions can hold up to 600 more.
 **How the numbers came about.** 200,000, then 100,000 were proposed, each on a worst case that was not the worst. The reviews, the second challenge and
 new measurements each found a slower one: tables with text that is not all ASCII, values that all differ (the library remembers the width of
 a text it has seen), all panes full at once, marks without a width. Of the three numbers tried, 50,000 is the only one with which
-**an automatic refresh** stayed below 1 s against all of them on a quiet Apple M1. **After `r` it does not hold,** see "The 1 s" below.
+**an automatic refresh** stayed below 1 s against all of them on a quiet Apple M1 ("quiet" is defined below). **After `r` it does not hold,** see "The 1 s" below.
 
 **Measured** on an Apple M1, processor time of the event loop, in seconds: the longest time without a chance for a key, and the sum of these times in
 one poll, which a key pressed at its start can wait (`measure/measure.py` and its three outputs, measured again on 2026-12-23, each once and begun at a load below 2.5; Textual 8.2.8, Rich 15.0.0).
@@ -77,18 +77,22 @@ Once more on the quiet machine, one run each: 0.7.1 1.13, limit 100,000 1.36, **
 
 **The 1 s.** The outside check of pull request 102 found a slower answer and a slower order of keys (`measure/refresh-key.txt`): `r`, and a digit 20 ms later, in a terminal of 140×40.
 
-| Key pressed | least / median / most | over 1 s |
-|---|---|---|
-| during an automatic refresh, quiet M1 (outside check) | 0.62 / 0.74 / 0.85 | 0 of 20 |
-| **after `r`**, quiet M1 (outside check) | 0.83 / **1.04** / 3.75 | **20 of 25** |
-| after `r`, run again here with other work on the machine | 1.07 / 1.25 / 1.52 | 15 of 15 |
+Measured since then with `measure/keys.py` in this branch, whose docstring says what a **quiet** machine is (a load below 2.5 at the start, and a fixed loop of 0.08 s that takes less than 0.1 s, before and after);
+Apple M1, 20 presses of `3` each, output in `measure/keys.txt`:
+
+| `3` pressed | 140×40: least / median / most | over 1 s | 80×24 | over 1 s | quiet |
+|---|---|---|---|---|---|
+| during an automatic refresh | 0.64 / 0.68 / 0.75 | **0 of 20** | 0.63 / 0.68 / 0.76 | **0 of 20** | yes, both |
+| **20 ms after `r`** | 0.74 / 1.09 / 1.20 | **19 of 20** | 0.71 / 1.11 / 1.31 | **19 of 20** | 80×24 yes; 140×40 not at its end (0.108 s) |
+
+On a machine with other work (outside checks, their own scripts): during an automatic refresh 0 of 20 over 1 s at a load of about 5, and 10 of 22, 13 of 22 and 1 of 22 at loads of 4 to 6.5; after `r` 20 of 25, and 20 of 20 at both sizes.
 
 **So this ticket does not keep M4's 1 s after `r`.** Three causes, all in 0.7.1 too: a refresh asks for the trace three times when the cursor is not on the first row (T-0049, T-0055); `r` waits for
 the whole refresh inside the app's message queue, so every later key waits too, while the timer's refresh lets keys in between (T-0049); and entries that are hidden are still parsed and
 walked, about 0.2 s. With `r` in a worker, one changed line as an experiment, no key of the same answer took over 1 s, on the same busy machine (`measure/refresh-key.txt`). That is T-0049's subject, with its cancelling and
 its order of answers, so it is not done here; T-0049 gets this answer as a test. A lower limit would hide more and leave that wait in place.
 
-For an automatic refresh the 1 s holds on a quiet M1, and not always on a busy one. The least of the longest standstills was 0.43 on the busy machine, and 0.30 on the quiet one. A third of the sum is that a refresh asks for the trace
+For an automatic refresh the 1 s held in these 40 presses on a quiet M1, at both sizes; on a busy one it often does not. The least of the longest standstills was 0.43 on the busy machine, and 0.30 on the quiet one. A third of the sum is that a refresh asks for the trace
 three times when the cursor is not on the first row, as in 0.7.1; T-0049 and T-0055 end that. In a terminal of 140×40 the slowest key took 0.49 s for this
 answer, against 0.97 s in 0.7.1, and 0.50 s on the Permissions tab (stage 8). Five more runs of
 that tab (`stage8/repeated.txt`) gave 0.41, 0.43, 0.43, 0.90 and 1.02 s: **the run of 1.02 s failed**, while other work began on the machine. 0.7.1 took 0.47 to 0.78 s there, so on that

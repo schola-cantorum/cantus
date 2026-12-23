@@ -1,6 +1,6 @@
-# on 9fde175, Python 3.13
--          none (control)                         60 passed in 31.26s
-1          1001 rows                              11 failed, 49 passed in 18.79s
+# on 3299697, Python 3.13
+-          none (control)                         68 passed in 36.49s
+1          1001 rows                              11 failed, 57 passed in 22.29s
            test_a_failed_refresh_leaves_the_notices
            test_a_large_count_fits_into_the_title
            test_a_pane_in_another_app_draws_its_border_and_keeps_its_own_title
@@ -10,32 +10,32 @@
            test_the_cursor_and_the_selected_run_stay_within_the_drawn_rows
            test_the_notice_is_on_the_screen_without_scrolling
            test_the_plain_title_comes_back_when_the_reason_is_gone
-2          every row is remembered                2 failed, 58 passed in 31.83s
+2          every row is remembered                2 failed, 66 passed in 37.39s
            test_a_selected_run_that_the_text_limit_hides_is_given_up
            test_the_cursor_and_the_selected_run_stay_within_the_drawn_rows
-3          only objects count                     3 failed, 57 passed in 27.21s
+3          only objects count                     3 failed, 65 passed in 32.44s
            test_a_large_count_fits_into_the_title
            test_items_that_are_no_objects_count_and_the_whole_list_is_used_elsewhere
-4          counts of the first 1000 runs          2 failed, 58 passed in 30.13s
+4          counts of the first 1000 runs          2 failed, 66 passed in 36.04s
            test_items_that_are_no_objects_count_and_the_whole_list_is_used_elsewhere
            test_long_values_leave_the_lines_below_in_view
-4          `active` from the first 1000 runs      1 failed, 59 passed in 30.46s
+4          `active` from the first 1000 runs      1 failed, 67 passed in 36.37s
            test_items_that_are_no_objects_count_and_the_whole_list_is_used_elsewhere
-5          a malformed table keeps the notice     2 failed, 58 passed in 30.86s
+5          a malformed table keeps the notice     2 failed, 66 passed in 37.02s
            test_a_failing_update_leaves_the_plain_title
            test_the_plain_title_comes_back_when_the_reason_is_gone
-5          the text panes never drop a notice     2 failed, 58 passed in 30.31s
+5          the text panes never drop a notice     2 failed, 66 passed in 37.76s
            test_a_failing_update_leaves_the_plain_title
            test_the_plain_title_comes_back_when_the_reason_is_gone
-6          text panes have no border              7 failed, 53 passed in 23.43s
+6          text panes have no border              7 failed, 61 passed in 29.59s
            test_a_large_count_fits_into_the_title
            test_a_pane_in_another_app_draws_its_border_and_keeps_its_own_title
            test_the_notice_is_on_the_screen_without_scrolling
-6          the title is fixed                     1 failed, 59 passed in 31.21s
+6          the title is fixed                     1 failed, 67 passed in 38.90s
            test_a_pane_in_another_app_draws_its_border_and_keeps_its_own_title
-7          a failed refresh resets the titles     1 failed, 59 passed in 31.40s
+7          a failed refresh resets the titles     1 failed, 67 passed in 38.53s
            test_a_failed_refresh_leaves_the_notices
-8          999 lines                              15 failed, 45 passed in 25.74s
+8          999 lines                              16 failed, 52 passed in 32.63s
            test_a_failed_refresh_leaves_the_notices
            test_a_graph_counts_nodes_and_edges_together
            test_a_large_count_fits_into_the_title
@@ -45,8 +45,9 @@
            test_steps_that_are_no_list_leave_the_plain_title
            test_the_notice_is_on_the_screen_without_scrolling
            test_the_plain_title_comes_back_when_the_reason_is_gone
+           test_the_same_in_panes_of_lines
            test_the_worst_graphs_and_traces_take_less_than_a_second
-9          nodes only are counted                 13 failed, 47 passed in 32.04s
+9          nodes only are counted                 13 failed, 55 passed in 37.55s
            test_a_graph_counts_nodes_and_edges_together
            test_an_integer_id_and_its_text_stay_apart
            test_hidden_edges_of_hidden_nodes_count
@@ -54,114 +55,137 @@
            test_repeated_values_do_not_multiply
            test_the_two_values_of_an_edge_line_are_cut
            test_the_worst_graphs_and_traces_take_less_than_a_second
-11, 12     the label of an edge is not cut        3 failed, 57 passed in 33.79s
+11, 12     the label of an edge is not cut        3 failed, 65 passed in 37.91s
            test_repeated_values_do_not_multiply
            test_the_two_values_of_an_edge_line_are_cut
-11, 12     the target of an edge is not cut       3 failed, 57 passed in 32.13s
+11, 12     the target of an edge is not cut       3 failed, 65 passed in 37.37s
            test_repeated_values_do_not_multiply
            test_the_two_values_of_an_edge_line_are_cut
-13         ids looked up as integers              1 failed, 59 passed in 143.56s (0:02:23)
+13         ids looked up as integers              1 failed, 67 passed in 156.60s (0:02:36)
            test_the_worst_graphs_and_traces_take_less_than_a_second
-14         ids looked up by their text            1 failed, 59 passed in 31.18s
+14         ids looked up by their text            1 failed, 67 passed in 36.95s
            test_an_integer_id_and_its_text_stay_apart
-15         all lines are made, then cut           1 failed, 59 passed in 33.00s
+15         all lines are made, then cut           1 failed, 67 passed in 38.95s
            test_nothing_is_made_of_a_hidden_entry
-15         hidden rows are made                   1 failed, 59 passed in 34.96s
+15         hidden rows are made                   1 failed, 67 passed in 38.04s
            test_nothing_is_made_of_a_hidden_row
-16         a value of 501                         9 failed, 51 passed in 33.51s
+16         a value of 501                         10 failed, 58 passed in 37.15s
            test_argument_names_are_cut_by_whole_names
            test_long_values_leave_the_lines_below_in_view
            test_the_values_of_a_cell_and_a_route_are_cut
            test_the_values_of_a_line_are_cut
            test_what_takes_no_width_counts_as_well
-16         cut inside an escape                   4 failed, 56 passed in 35.01s
+16         cut inside an escape                   4 failed, 64 passed in 37.24s
            test_the_two_values_of_an_edge_line_are_cut
            test_the_values_of_a_cell_and_a_route_are_cut
            test_the_values_of_a_line_are_cut
            test_what_takes_no_width_counts_as_well
-16         a cut is not noted                     10 failed, 50 passed in 25.20s
+16         a cut is not noted                     13 failed, 55 passed in 27.16s
            test_a_cut_in_the_header_of_the_inspector_is_told
            test_a_pane_in_another_app_draws_its_border_and_keeps_its_own_title
            test_long_values_leave_the_lines_below_in_view
            test_the_notice_is_on_the_screen_without_scrolling
            test_the_plain_title_comes_back_when_the_reason_is_gone
            test_the_values_of_a_cell_and_a_route_are_cut
-16         no … after a cut                       14 failed, 46 passed in 32.83s
+16         no … after a cut                       16 failed, 52 passed in 36.44s
            test_a_million_characters_give_textual_a_bounded_amount
            test_long_values_leave_the_lines_below_in_view
            test_the_header_of_the_inspector_is_cut
+           test_the_same_in_panes_of_lines
            test_the_two_values_of_an_edge_line_are_cut
            test_the_values_of_a_cell_and_a_route_are_cut
            test_the_values_of_a_line_are_cut
            test_what_takes_no_width_counts_as_well
-17         left-out names are not noted           1 failed, 59 passed in 33.45s
+17         left-out names are not noted           1 failed, 67 passed in 39.29s
            test_argument_names_are_cut_by_whole_names
-17, 18     the separators do not count            8 failed, 52 passed in 28.47s
+17, 18     the separators do not count            13 failed, 55 passed in 33.46s
            test_a_failed_refresh_leaves_the_notices
            test_a_pane_of_lines_stops_at_its_limit
            test_argument_names_are_cut_by_whole_names
+           test_marks_count_in_the_names_of_arguments
            test_repeated_values_do_not_multiply
            test_routes_are_left_out_whole_and_counted
            test_the_notice_is_on_the_screen_without_scrolling
            test_the_plain_title_comes_back_when_the_reason_is_gone
-18         short lines after a long one           3 failed, 57 passed in 33.86s
+           test_the_same_in_panes_of_lines
+           test_what_takes_no_width_counts_to_the_limit_of_a_pane
+18         short lines after a long one           3 failed, 65 passed in 39.65s
            test_a_pane_of_lines_stops_at_its_limit
            test_a_selected_run_that_the_text_limit_hides_is_given_up
            test_a_table_stops_at_the_same_limit
-18         the limit of a pane is exclusive       3 failed, 57 passed in 34.83s
+18         the limit of a pane is exclusive       3 failed, 65 passed in 38.42s
            test_a_pane_of_lines_stops_at_its_limit
            test_a_table_stops_at_the_same_limit
            test_argument_names_are_cut_by_whole_names
-18         hidden routes are not counted          5 failed, 55 passed in 29.72s
+18         hidden routes are not counted          9 failed, 59 passed in 33.23s
            test_a_failed_refresh_leaves_the_notices
            test_routes_are_left_out_whole_and_counted
            test_the_notice_is_on_the_screen_without_scrolling
            test_the_plain_title_comes_back_when_the_reason_is_gone
-19         Health cuts at 500                     3 failed, 57 passed in 36.02s
+           test_the_same_in_panes_of_lines
+           test_what_takes_no_width_counts_to_the_limit_of_a_pane
+19         Health cuts at 500                     3 failed, 65 passed in 40.50s
            test_a_million_characters_give_textual_a_bounded_amount
            test_long_values_leave_the_lines_below_in_view
-19         the depth is not cut                   1 failed, 59 passed in 37.06s
+19         the depth is not cut                   1 failed, 67 passed in 39.89s
            test_long_values_leave_the_lines_below_in_view
-19         the header is not cut at 80            1 failed, 59 passed in 37.19s
+19         the header is not cut at 80            3 failed, 65 passed in 40.73s
+           test_a_cut_in_the_header_of_the_inspector_is_told
            test_the_header_of_the_inspector_is_cut
-19         Permissions does not cut its mode      6 failed, 54 passed in 32.18s
+19         Permissions does not cut its mode      6 failed, 62 passed in 37.33s
            test_a_million_characters_give_textual_a_bounded_amount
            test_long_values_leave_the_lines_below_in_view
            test_the_notice_is_on_the_screen_without_scrolling
            test_the_plain_title_comes_back_when_the_reason_is_gone
-18, 20     a table has no limit for its text      4 failed, 56 passed in 36.54s
+18, 20     a table has no limit for its text      6 failed, 62 passed in 41.02s
            test_a_million_characters_give_textual_a_bounded_amount
            test_a_selected_run_that_the_text_limit_hides_is_given_up
            test_a_table_stops_at_the_same_limit
-           test_marks_count_to_the_limit_of_a_pane
-16         the events column is not cut           4 failed, 56 passed in 35.28s
+           test_what_takes_no_width_counts_to_the_limit_of_a_pane
+16         the events column is not cut           4 failed, 64 passed in 36.04s
            test_the_values_of_a_cell_and_a_route_are_cut
-16         the depth column is not cut            4 failed, 56 passed in 36.65s
+16         the depth column is not cut            4 failed, 64 passed in 36.01s
            test_the_values_of_a_cell_and_a_route_are_cut
-5          a failing update does not reset the pane 1 failed, 59 passed in 36.23s
+5          a failing update does not reset the pane 1 failed, 67 passed in 35.12s
            test_a_failing_update_leaves_the_plain_title
-2          runs that the text limit hides stay rows 1 failed, 59 passed in 35.59s
+2          runs that the text limit hides stay rows 1 failed, 67 passed in 34.88s
            test_a_selected_run_that_the_text_limit_hides_is_given_up
-16         marks take no room in a value          1 failed, 59 passed in 36.37s
+16         marks take no room in a value          1 failed, 67 passed in 35.04s
            test_what_takes_no_width_counts_as_well
-16         escapes of zero-width characters take none 1 failed, 59 passed in 35.88s
+16         escapes of zero-width characters take none 1 failed, 67 passed in 33.44s
            test_what_takes_no_width_counts_as_well
-18         marks take no room in a pane           1 failed, 59 passed in 31.75s
-           test_marks_count_to_the_limit_of_a_pane
-5          a cut hides the number                 1 failed, 59 passed in 29.67s
+18         marks take no room in a pane           2 failed, 66 passed in 36.01s
+           test_marks_count_in_the_names_of_arguments
+           test_what_takes_no_width_counts_to_the_limit_of_a_pane
+5          a cut hides the number                 2 failed, 66 passed in 35.42s
            test_a_number_goes_before_a_cut
-19         a cut in the header is not told        1 failed, 59 passed in 27.37s
+           test_the_same_in_panes_of_lines
+19         a cut in the header is not told        4 failed, 64 passed in 34.67s
            test_a_cut_in_the_header_of_the_inspector_is_told
-18, 20     a pane of 100,000                      13 failed, 47 passed in 23.19s
+24         marks take no room in a list on one line 2 failed, 66 passed in 36.29s
+           test_marks_count_in_the_names_of_arguments
+           test_what_takes_no_width_counts_to_the_limit_of_a_pane
+24         enclosing marks take no room in a value 1 failed, 67 passed in 35.25s
+           test_what_takes_no_width_counts_as_well
+24         a cut hides the number in panes of lines 1 failed, 67 passed in 35.05s
+           test_the_same_in_panes_of_lines
+24         a cut status is not told               2 failed, 66 passed in 30.66s
+           test_a_cut_in_the_header_of_the_inspector_is_told
+24         a cut in the header is not told without a trace 2 failed, 66 passed in 29.86s
+           test_a_cut_in_the_header_of_the_inspector_is_told
+24         zero-width escapes take one place in a table 1 failed, 67 passed in 28.82s
+           test_what_takes_no_width_counts_to_the_limit_of_a_pane
+18, 20     a pane of 100,000                      16 failed, 52 passed in 24.77s
            test_a_failed_refresh_leaves_the_notices
            test_a_million_characters_give_textual_a_bounded_amount
            test_a_pane_of_lines_stops_at_its_limit
            test_a_selected_run_that_the_text_limit_hides_is_given_up
            test_a_table_stops_at_the_same_limit
-           test_marks_count_to_the_limit_of_a_pane
            test_repeated_values_do_not_multiply
            test_routes_are_left_out_whole_and_counted
            test_the_graph_stops_at_the_same_limit
            test_the_notice_is_on_the_screen_without_scrolling
            test_the_plain_title_comes_back_when_the_reason_is_gone
-42 mutations; as expected
+           test_the_same_in_panes_of_lines
+           test_what_takes_no_width_counts_to_the_limit_of_a_pane
+48 mutations; as expected
