@@ -140,3 +140,16 @@ adds this file, unless another is named. The page of each finding is the one it 
 | L3 which variables to unset became unclear | fixed: those that do not work |
 | L4 an unbracketed IPv6 host was measured only for the crash | measured with a server on `[::1]`: the proxy is skipped |
 | L5 「伺服器」 and 「方括號」 | fixed in the new sentences |
+
+## Delta review of 6b4eead (high 1, conditional; low 2)
+
+"Fixed" here means in the commit that adds this section.
+
+| Finding | Disposition |
+|---|---|
+| F1 high, conditional: "a proxy variable that does not work" lets a reader keep a SOCKS proxy that works elsewhere, and the TUI crashes with the token on screen | fixed: any proxy variable the TUI cannot use, such as a SOCKS proxy (measured before, `extra_cases.py`) |
+| F2 "both values" is unclear | fixed: the two variable names |
+| F3 the two halves were measured separately | dropped: `extra2_cases.py` covers both names, `extra5_cases.py` the brackets |
+
+The commit that adds this section changes three sentences. A last reviewer reads them before the push; its result is in the
+report to the coordinating session, and any finding that changes a page is added here.
