@@ -1,0 +1,19 @@
+# memory.py: the client asks 60 times, each time with one long status line or one long header. Peak of the resident memory; Apple M1, macOS, Python 3.13, h11 0.16.0.
+
+== before (d8f930d)
+status    100 characters in 1 piece(s): after 1 answer   57 MB, after 60   57 MB; taken
+status  16000 characters in 1 piece(s): after 1 answer   63 MB, after 60   65 MB; taken
+status  60000 characters in 1 piece(s): after 1 answer   73 MB, after 60  555 MB; taken
+status  80000 characters in 2 piece(s): after 1 answer   77 MB, after 60  567 MB; taken
+tabs    16000 characters in 1 piece(s): after 1 answer   61 MB, after 60   63 MB; taken
+tabs    60000 characters in 1 piece(s): after 1 answer   68 MB, after 60  478 MB; taken
+plain   60000 characters in 1 piece(s): after 1 answer   59 MB, after 60   59 MB; taken
+
+== with the limits: 16,384 bytes for the status line, 8192 spaces and tabs for a header
+status    100 characters in 1 piece(s): after 1 answer   58 MB, after 60   58 MB; taken
+status  16000 characters in 1 piece(s): after 1 answer   63 MB, after 60   65 MB; taken
+status  60000 characters in 1 piece(s): after 1 answer   58 MB, after 60   60 MB; RemoteProtocolError: an answer that would cost too much to read
+status  80000 characters in 2 piece(s): after 1 answer   58 MB, after 60   59 MB; RemoteProtocolError: an answer that would cost too much to read
+tabs    16000 characters in 1 piece(s): after 1 answer   59 MB, after 60   61 MB; taken
+tabs    60000 characters in 1 piece(s): after 1 answer   58 MB, after 60   62 MB; RemoteProtocolError: an answer that would cost too much to read
+plain   60000 characters in 1 piece(s): after 1 answer   58 MB, after 60   59 MB; taken

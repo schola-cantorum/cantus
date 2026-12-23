@@ -30,7 +30,7 @@ throughout. The dispositions are the session's, under the user's delegation. No 
 | S-20 | 搜尋金鑰時只去掉換行；金鑰若在 traceback 框線內被折成兩行，中間會夾著框線字元與空白，計數會是 0，得到假的「沒有外洩」。 | low, confirmed | fixed in `36eaada` |
 | S-21 | README 的 baseline 表已把 `redirect` 寫成 FAIL，並說「the API key is in its output」，但 repository 沒有這次 baseline 執行的紀錄；計畫也還把這個對照列為待做。 | low, refuted | dropped (refuted): the records come after the review |
 | S-22 | 「19,000 answers with random status lines…」這一點放錯段落：它是量測結果，卻落在「Not covered」底下。 | low, confirmed | fixed in `36eaada` |
-| S-23 | 計畫與實作的 commit 時間戳完全相同，歷史看不出計畫早於第一個測試，也看不出 red 先於 green。 | low, confirmed | recorded: 61 tests failed on `e4ed572` before the change (coverage report) |
+| S-23 | 計畫與實作的 commit 時間戳完全相同，歷史看不出計畫早於第一個測試，也看不出 red 先於 green。 | low, confirmed | recorded. The final tests on the code of `e4ed572`, run by the outside check with the missing names added: 94 failed, 78 passed |
 | S-24 | 已進入 stage 6，票的狀態仍是 `processing`。 | low, confirmed | not done: the status went from `processing` to `done` |
 | S-25 | 頁面測試 import 私有常數 `_BODY_LIMIT`，違反 spec 的測試原則。 | low, confirmed | fixed in `36eaada` |
 | S-26 | [判斷題：Primitive Obsession／Mysterious Name] `_body` 回傳 `bytes \| str`，用型別區分「內容」與「拒收原因」；之後變數 `body` 可能裝著錯誤文字，並寫成 `error=body`。 | low, confirmed | dropped: a private function with one caller |
@@ -114,3 +114,21 @@ These last fixes are one test, two docstrings and a note. The parent checked the
 The first CI run of pull request 110 failed in row 13 on Python 3.10 and 3.11 (see the notes at the end of the plan). A fresh `harness-reviewer` (`claude-opus-5-6`), reading only, looked at the
 repair and at `d8f930d`: no P0, no P1, six P2. The repair hides no delay that a user could have. Wrong or unclear words in two comments and two docstrings, and the missing records, are fixed. Accepted: other tests with a
 limit of processor time could meet a collection as well; they make few objects, so that is unlikely.
+
+## The outside check of pull request 110
+
+2026-12-23. The coordinating session had `76979c6` checked by four agents, and each of them by another. Their reports are local, in `.scratch/pr110-verify/` of the worktree `nifty-jones-d24def`. The check of the
+framing was not passed in 850,000 random streams; sizes, compression, redirects, the deadline and the recorded figures hold.
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| a status line of 60 kB makes the TUI keep up to 0.9 GB; the same before this ticket | P1 | confirmed and fixed, row 24. **It was more than that line:** headers with many spaces or tabs do the same (478 MB after 60 answers), which the outside check had not seen. Of 21 shapes tried after the repair none keeps more than 8 MB. `memory.py`, `memory.txt` |
+| no test notices a check that knows only the lowercase `transfer-encoding` | P1 | tests and a mutation |
+| the plan says 0.9 T for row 13, the test has 0.85 | P1 | fixed in the plan |
+| the check is not there when httpcore renames its events | P2 | fixed, row 25. Another method for reading: "Not covered" |
+| a refused 400, 401 or 403 does not show its status; 204 and 302 with a `Content-Encoding` read as compressed | P2 | accepted: the spec's order (K2-5, traceability 2.1); the contract list says it |
+| HTTP/2 is only simulated | P2 | said in the plan |
+| the check costs more than h11 on legal framing; its buffer relies on h11's limit | P2 | accepted, in "Not covered" and in the module |
+| differences from the plan that are not noted; tests of row 21 that are guards; three details without a test | P2 | noted; tests and mutations for a head that ends with line feeds and for the end of a chunk's line |
+| a comment on T-0057 and the harness are in this pull request | P2 | true; the epic's tickets and harness travel with its pull requests |
+| the departure on `ssl.SSLError` is on the ticket only | P2 | it is also under "Design" in the plan, and in the pull request |

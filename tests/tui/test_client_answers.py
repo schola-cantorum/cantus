@@ -288,7 +288,7 @@ async def test_continue_without_end_is_timed_out() -> None:
 # Rows 21 to 23: found by the reviews.
 
 
-SLOW = "RemoteProtocolError: an answer that would take too long to read"
+SLOW = "RemoteProtocolError: an answer that would cost too much to read"
 CHUNKED = b"HTTP/1.1 200 OK\r\ntransfer-encoding: chunked\r\n\r\n"
 RUN = 20_000
 
@@ -313,7 +313,7 @@ def _runs(where: str) -> bytes:
     run = b" " * 99 + b"x"
     if where == "chunk":
         return CHUNKED + b"5;" + run * 1500 + b"\n\r\n"
-    return b"HTTP/1.1 200 OK\r\na:" + run * 1000 + b"\0\r\n\r\n"  # httpcore gives up on an unfinished head over 100 KiB
+    return b"HTTP/1.1 200 OK\r\na:" + run * 1000 + b"\0\r\n\r\n"
 
 
 @pytest.mark.parametrize("where", ["header", "chunk"])
@@ -322,10 +322,7 @@ async def test_many_short_runs_do_not_hold_the_loop(where: str) -> None:
     result, _ = await ask(sends(_runs(where)))
 
     assert (result.ok, result.status) == (False, None)
-    if where == "chunk":  # each run costs again there, so the length of the line decides
-        assert result.error == SLOW
-    else:  # h11 has tried to match the line, and says so
-        assert "illegal header line" in str(result.error)
+    assert result.error == SLOW
     assert time.thread_time() - start < 0.5
 
 
@@ -336,13 +333,79 @@ async def test_many_short_runs_do_not_hold_the_loop(where: str) -> None:
         (CHUNKED + b"2;", b" " * 99),
         (CHUNKED + b"2\r\n{}\r\n0\r\na:", b" " * 99),
         (CHUNKED, b"2;".ljust(4094, b"x")),  # 4096 with its line end
+        (b"", b"HTTP/1.1 200 ".ljust(16382, b"x")),
+        (b"HTTP/1.1 103 Early Hints\r\n\r\n", b"HTTP/1.1 200 ".ljust(16382, b"x")),
     ],
-    ids=["head", "chunk", "trailer", "length of a chunk's line"],
+    ids=["head", "chunk", "trailer", "length of a chunk's line", "of the status line", "of a second one"],
 )
 def test_the_limits_of_the_framing(start: bytes, most: bytes) -> None:
     Framing().look_at(start + most + b"\r\n" if len(most) > 99 else start + most + b"x")
     with pytest.raises(httpcore.RemoteProtocolError):
         Framing().look_at(start + most + most[-1:] + (b"\r\n" if len(most) > 99 else b"x"))
+
+
+@pytest.mark.parametrize("piece", [70_000, 3000], ids=["at once", "in pieces"])
+async def test_a_long_status_line_is_refused(piece: int) -> None:
+    """h11's patterns for such lines make the process keep hundreds of MB, and none of it is body."""
+    answer = b"HTTP/1.1 200 " + b"R" * 60_000 + b"\r\ncontent-length: 2\r\n\r\n{}"
+    result, _ = await ask(sends(*(answer[at : at + piece] for at in range(0, len(answer), piece))))
+
+    assert result == FetchResult(ok=False, error=SLOW)
+
+
+@pytest.mark.parametrize("piece", [70_000, 6], ids=["at once", "each line in two pieces"])
+@pytest.mark.parametrize("line", [b"\ty", b" y", b"\ty\r\n", b" y\n"], ids=["tabs", "spaces", "continued", "with line feeds"])
+@pytest.mark.parametrize("start", [b"HTTP/1.1 200 OK\r\nb: 1\r\nabc:x", CHUNKED + b"0\r\nabc:x"], ids=["header", "trailer"])
+def test_a_header_has_a_limited_number_of_spaces(start: bytes, line: bytes, piece: int) -> None:
+    def look(spaces: int) -> None:
+        framing, answer = Framing(), start + (b"\r\n" if line.endswith(b"\n") else b"") + line * spaces + b"\r\nb: 1\r\n\r\n"
+        for at in range(0, len(answer), piece):
+            framing.look_at(answer[at : at + piece])
+
+    look(8192)
+    with pytest.raises(httpcore.RemoteProtocolError):
+        look(8193)
+
+
+async def test_many_headers_are_normal() -> None:
+    result, _ = await ask(sends(head("200 OK", *["x: " + "y z" * 2000] * 15, length=2) + b"{}"))
+
+    assert result == FetchResult(ok=True, data={}, status=200)
+
+
+@pytest.mark.parametrize("name", ["Transfer-Encoding", "TRANSFER-ENCODING", "transfer-Encoding"])
+def test_chunks_are_announced_in_any_spelling(name: str) -> None:
+    announced = b"HTTP/1.1 200 OK\r\n" + name.encode() + b": chunked\r\n\r\n"
+    with pytest.raises(httpcore.RemoteProtocolError):
+        Framing().look_at(announced + b"2;" + b" " * 100)
+
+
+def test_a_head_can_end_with_line_feeds_alone() -> None:
+    Framing().look_at(b"HTTP/1.1 200 OK\ncontent-length: 5002\n\n[" + b" " * 5000 + b"1]")
+
+
+def test_the_line_of_a_chunk_ends_only_with_both_characters() -> None:
+    with pytest.raises(httpcore.RemoteProtocolError):
+        Framing().look_at(CHUNKED + b"4e20;x\n" + b" " * 100)
+
+
+def test_a_line_feed_does_not_make_the_line_of_a_chunk_shorter() -> None:
+    with pytest.raises(httpcore.RemoteProtocolError):
+        Framing().look_at(CHUNKED + b"2;x\n" + b"y" * 4096)
+
+
+async def test_a_connection_that_nobody_looks_at_is_not_used(monkeypatch: pytest.MonkeyPatch) -> None:
+    """As with an httpcore that reports a new connection under another name."""
+    asked = []
+
+    async def script(peer: Peer) -> None:
+        asked.append(await peer.request())
+
+    monkeypatch.setattr(module, "look_at_what_it_reads", lambda stream: None)
+    result, _ = await ask(script)
+
+    assert result == FetchResult(ok=False, error="LocalProtocolError: the answer could not be checked")
+    assert asked == []
 
 
 FRAMING = ["header", "folded", "after a 100", "chunk", "second chunk", "trailer"]

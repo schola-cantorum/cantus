@@ -3,11 +3,15 @@
 h11 0.16 matches a header line, and the line in front of a chunk, with patterns that take time by
 the square of the spaces in a row: one line of 90 kB can hold the event loop for up to a minute,
 with every key and the deadline of the request. Nobody writes such a line except to do that. The
-repair for h11 is https://github.com/python-hyper/h11/pull/233; once every h11 that the ``tui``
-extra allows has it, this check can go.
+repair for h11 is https://github.com/python-hyper/h11/pull/233.
+
+Its patterns for the status line and for a header with spaces or tabs in it also make the process keep
+memory: 60 answers with one such line of 60 kB left more than 300 MB, lines of 16 kB a few MB. That
+repair is not about this. Once every h11 that the ``tui`` extra allows is free of both, this check can go.
 
 Only the framing is looked at: the head, the lines in front of chunks, and what follows the last
-chunk. A body may hold anything. Where the framing ends is found the way h11 finds it.
+chunk. A body may hold anything. Where the framing ends is found the way h11 finds it. An unfinished
+part is kept here as well as in h11, which gives up on one at the 100 KiB that httpcore sets.
 """
 
 from __future__ import annotations
@@ -18,11 +22,16 @@ from typing import Any
 import httpcore
 
 # In a head or a trailer the patterns stay fast with fewer in a row, however many such runs there
-# are. In the line of a chunk each run costs again, so that line has a length as well.
+# are. In the line of a chunk each run costs again, so that line has a short limit.
 _TOO_MANY = 100
 _LONGEST_CHUNK_LINE = 4096
+# What takes memory is each character of the status line, and each gap in a header, counted with the
+# lines that continue it. Below 16,000 of them it is little. A long header without gaps takes none.
+_LONGEST_STATUS_LINE = 16 * 1024
+_MOST_SPACES = 8192
 _SPACES = re.compile(rb"\s{%d}" % _TOO_MANY)
 
+_NEXT_LINE = re.compile(rb"\n(?=[^ \t])")  # one that begins with a space continues the line before
 _BLANK_LINE = re.compile(rb"\n\r?\n")
 _NO_LINES = re.compile(rb"\r?\n")
 _INTERIM = re.compile(rb"HTTP/\d\.\d 1(?!01)\d\d")  # a 101 is the last answer of a connection
@@ -41,10 +50,11 @@ class Framing:
         self._part = "head"  # then "chunk line" and "trailer", or "rest": nothing more to look at
         self._data = bytearray()  # of the part so far
         self._looked = 0  # how much of it was looked at before
+        self._line = 0  # where the line begins that it ends with
         self._chunk = 0  # what is still to come of a chunk
 
     def look_at(self, data: bytes) -> None:
-        """Take the next bytes; raises at a run of spaces or a line in front of a chunk over the limits.
+        """Take the next bytes; raises at spaces or a line over the limits.
 
         The limits are far below what makes h11 slow, and far above what servers send.
         """
@@ -57,17 +67,32 @@ class Framing:
                 continue
             end = self._end()
             framing = bytes(self._data if end is None else self._data[:end])
-            long = self._part == "chunk line" and len(framing) > _LONGEST_CHUNK_LINE
-            if long or _SPACES.search(framing, max(0, self._looked - _TOO_MANY)):
-                raise httpcore.RemoteProtocolError("an answer that would take too long to read")
+            if self._costly(framing) or _SPACES.search(framing, max(0, self._looked - _TOO_MANY)):
+                raise httpcore.RemoteProtocolError("an answer that would cost too much to read")
             if end is None:
                 self._looked = len(self._data)
                 return
             del self._data[:end]
-            self._looked = 0
+            self._looked = self._line = 0
             self._next(framing)
         if self._part == "rest":
             self._data.clear()
+
+    def _costly(self, framing: bytes) -> bool:
+        """Whether a line of this part is too long, or has too many spaces."""
+        if self._part == "chunk line":
+            return len(framing) > _LONGEST_CHUNK_LINE
+        ends = [end.end() for end in _NEXT_LINE.finditer(framing, max(0, self._looked - 1))]
+        for end in [*ends, len(framing)]:
+            begin, self._line = self._line, end
+            if begin == 0 and self._part == "head":
+                costly = end > _LONGEST_STATUS_LINE
+            else:
+                costly = framing.count(b" ", begin, end) + framing.count(b"\t", begin, end) > _MOST_SPACES
+            if costly:
+                return True
+        self._line = begin  # the last one can go on
+        return False
 
     def _end(self) -> int | None:
         """Where this part ends, or None when that has not come yet."""

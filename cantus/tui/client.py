@@ -34,6 +34,7 @@ from typing import Any
 from urllib.parse import quote
 
 import anyio
+import httpcore
 import httpx
 
 from cantus.tui._framing import Framing, look_at_what_it_reads, refuse_http_2
@@ -243,8 +244,9 @@ class IntrospectionClient:
                 refuse_http_2(info["return_value"])
                 framing = look_at_what_it_reads(info["return_value"])
             elif name.endswith("send_request_headers.started"):
-                if framing is not None:
-                    framing.restart()
+                if framing is None:  # an httpcore that calls the events above by other names
+                    raise httpcore.LocalProtocolError("the answer could not be checked")
+                framing.restart()
                 connected = info["request"].method != b"CONNECT"  # that one is the proxy's
 
         try:

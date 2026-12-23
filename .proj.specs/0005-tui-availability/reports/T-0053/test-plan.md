@@ -34,6 +34,8 @@ terminal (stage 8). Tests of the client are in the new `tests/tui/test_client_an
 | 21 | R | client | Spaces in the framing do not hold the loop: a failed connection. In a body they are normal, however many | stage 7, S7-1; its delta review, D-1 and D-2; M4 | 20,000 spaces with a character that h11 refuses after them: in a header, in folded lines, after a `100`, in the line of the first and of a later chunk (with a lone line feed), in a trailer; at once, in pieces of 700 and of 7 bytes; over TLS; behind a proxy and from the proxy; after the greeting of a SOCKS proxy. 1000 runs of 99 in a header, 1500 in the line of a chunk. 90 are normal, and so is a header with a similar name. 50,000 in a JSON string after a colon are normal, with a length, in large and small chunks, and until the connection closes |
 | 22 | R | client | A server that picks HTTP/2, which nobody offered, is a failed connection | stage 7, S7-2 | whether the package `h2` is installed or not; the choice is simulated in Python's `ssl` |
 | 23 | R | client | The reason of a failed connection has 500 characters at most | stage 7, S7-3 | 60,000 control characters in a header |
+| 24 | R | client, framing | A status line of more than 16,384 bytes, or a header or trailer with more than 8192 spaces and tabs, is a failed connection | outside check of pull request 110, F-1; the deliverable | the limits at their edge, also after a `103`; a header with the lines that continue it, in one piece and cut inside the lines. 15 headers of 6000 characters, and one of 80,000 without spaces, are normal (row 11, and R2-1's `Location` in row 8) |
+| 25 | R | client | When the check could not be put on the connection, the request is not sent | the same check, P2-1 | as with an httpcore that names its events otherwise |
 | 20 | P | pages, docstrings | What to do. Too large: a server that holds more than 1 MiB cannot be shown; fewer Tools or shorter descriptions, or its own answer. Compressed: something in between compresses; connect without it. `HTTP 302`: check whether the address needs `https`. The client's docstring no longer names answers that raise | TR-57, TR-58 | both languages |
 
 Existing tests have to pass unchanged. By hand, once: the client's tests on httpx 0.27.0 with Python 3.10.
@@ -78,6 +80,10 @@ the key has to appear.
 
 ## Not covered
 
+**Only the body is limited to 1 MiB.** A head can have the 100 KiB of httpcore, and an endless run of chunk framing or `1xx` answers ends with the deadline; reading 8 MB of the dearest legal framing
+took 0.85 s in all, in small parts (outside check). The check keeps an unfinished head as h11 does, and relies on that limit of 100 KiB. If a later httpcore reads by another method than `read`, the check would
+not see it; the tests would.
+
 The pages do not say how to save a server's own answer; T-0056 adds that. A header block of 33,000 one-letter headers holds the loop for 0.1 s. On Python 3.10.0 to 3.10.6,
 which put no limit on the digits of a number, a number of 1 MiB holds it longer (0.8 s when simulated on 3.13, 10 s on 3.10). That drawing an answer within
 1 MiB can hold the loop is T-0056's.
@@ -110,7 +116,11 @@ T-0054's.
 ## Notes added during the work
 
 - Rows 21 to 23 were added after stage 7, each red first. Row 8 has 301, 303, 307 and 308 as well, and one case that looks for the credential in the result.
-- Row 13 sends its last byte at 0.9 T; its first version did at 0.75 T.
+- Row 13 sends its last byte at 0.85 T, not at 0.9 T; its first version did at 0.75 T. Its two cases send the same answer now, because this client does not ask for gzip: the first one is for the
+  code before, and for a mutation.
+- Row 21: the pieces of 7 bytes carry 2000 spaces, not 20,000. Its cases that are green without the check (90 spaces, bodies, similar names) guard against refusing too much. The usual spelling
+  `Transfer-Encoding`, heads that end with line feeds alone, and the end of a chunk's line were added after the outside check.
+- Row 22 has no case with the package `h2` installed. A real server cannot show it: Python's TLS server does not pick what was not offered, and then goes on with HTTP/1.1.
 - `framing.py` holds 29 shapes of hostile framing: 0.07 s of processor time at most (30,000 headers), where three of them took up to a minute.
 - `agreement.py` sends random answers through the check and h11 at once: over 40,000 legal ones, none refused; as many hostile ones, no call over 0.05 s, against seconds without the check. A limit of 1000 let
   many runs of 999 take 0.36 s.

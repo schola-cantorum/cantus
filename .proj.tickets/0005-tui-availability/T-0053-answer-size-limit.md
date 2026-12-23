@@ -73,13 +73,14 @@ server 也無法顯示，頁面會寫清楚。
   - Every redirect gives `HTTP 3xx` with its status. Before, an odd `Location` raised `httpx.InvalidURL` or `idna.IDNAError` out of the client, gave
     `invalid run id` for a trace, or `RemoteProtocolError: …` without a status.
   - A TLS error after the handshake gives `SSLError: …` without a status, and Health says `unreachable`; before, it raised `ssl.SSLError`.
-  - An answer with 100 or more whitespace characters in a row in its headers, in the line of a chunk or in a trailer, or with such a line of more than 4096 bytes, gives `RemoteProtocolError: …` without a status. In a body they are normal.
+  - An answer with 100 or more whitespace characters in a row in its headers, in the line of a chunk or in a trailer, or with such a line of more than 4096 bytes, gives `RemoteProtocolError: …` without a status. In a body they are normal. The same for a status line of more than 16,384 bytes, and for a header or trailer with more than 8192 spaces and tabs: h11's patterns make the process keep hundreds of MB for them.
   - A TLS server that picks another protocol than HTTP/1.1 gives `RemoteProtocolError: …`; before, it raised `ModuleNotFoundError`, or spoke HTTP/2 when `h2` was installed.
   - The message of a library in `error` has 500 characters at most.
   - Health: `{path} sent a response that is too large`, `{path} sent a compressed response`; the Inspector: `response too large`, `compressed response`.
 - **The h11 freeze.** h11 0.16.0, the newest release, reads such lines in quadratic time. The repair is public but not merged: https://github.com/python-hyper/h11/pull/233 (opened
   2026-12-20; read on 2026-12-23). Its change of `header_field` covers headers and trailers, its change of `chunk_header` the lines of chunks: both shapes found here. The client's check runs before
-  h11 reads. When a release has the repair and the `tui` extra can ask for it, `cantus/tui/_framing.py` can go. `cantus serve` reads requests with h11 as well; the coordinating session
+  h11 reads. When a release has the repair and the `tui` extra can ask for it, the limits on spaces in a row can go; **not the whole of `cantus/tui/_framing.py`:** the memory that long lines take is another matter, which that
+  repair does not touch (read, not run). `cantus serve` reads requests with h11 as well; the coordinating session
   measured it, and it is not in this epic.
 - **For T-0054:** a SOCKS proxy that closes early, or answers with something else, still ends the TUI with `socksio.ProtocolError`. It needs the package `socksio`, which no extra of
   cantus installs.
