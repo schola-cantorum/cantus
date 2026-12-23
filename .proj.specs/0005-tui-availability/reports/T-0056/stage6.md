@@ -149,7 +149,7 @@ three P1 and nine P2, all in tests and records. Their reports are local, in `.sc
 | F4 | `8793f26` changed both pages without a fresh review | P2 | reviewed together with this change, see below |
 | F5 | the version that Health cuts is at `/health` | P2 | fixed on both pages |
 | F6 | measurements and mutations do not name their build | P2 | `measure.py` prints the place, a digest of the code and the load; `mutations.txt` names its commit |
-| F7 | one run of `wide-cell` | P2 | the outside check ran it nine times: 0.09 to 0.27 s, all passed; the baseline over 1 s in four of four. More in `stage8/repeated.txt` |
+| F7 | one run of `wide-cell` | P2 | the outside check ran it nine times: 0.09 to 0.27 s, all passed; the baseline over 1 s in four of four. Here, on a quiet machine: 0.09 to 0.14 s in five runs, the baseline 0.81 to 1.09 s in three (`stage8/repeated.txt`) |
 | F8 | more rows that promise the run's header | P2 | added |
 | F9 | the coverage report was written after stage 6 | P2 | true, and not to be undone; `workflow.md` wants it before |
 | F10 | gaps in the contract list | P2 | added |
@@ -157,4 +157,18 @@ three P1 and nine P2, all in tests and records. Their reports are local, in `.sc
 | F12 | the page does not say that the server decides what is left out | P2 | added |
 | gaps in the tests | the selected run and the text limit; marks and zero-width characters; a number before a cut; a cut in the header | - | six tests, six mutations |
 
-DELTA
+## Review of the changes for that check
+
+One fresh `harness-reviewer` (`claude-opus-5-6`) read the page section of `8793f26` and `353f797`: no P0, two P1, nine P2; nothing against pages or tests that would stop them.
+
+| Id | Finding (shortened) | Severity | Disposition |
+|---|---|---|---|
+| D5-01 | the approval is still written too wide | P1 | fixed: what was named to the user, and that every other row was not |
+| D5-02 | the plan refers to mutations that `mutations.txt` does not hold yet | P1 | fixed: the run of all 42 |
+| D5-03, D5-04 | AC-09's header; "every place" is too much | P2 | fixed |
+| D5-05 | the new test lets the selected row grow too, and the table names only the others | P2 | fixed |
+| D5-06 to D5-08 | the address; opening the file; the token among the arguments of `curl` | P2 | fixed on both pages |
+| D5-09 | the delegation's reach is in doubt | P2 | said in the plan; the user is asked |
+| D5-10, D5-11 | wording of the note in T-0055 and of row 24 | P2 | fixed |
+
+These fixes are wording, and one line of a test. The parent checked them; no further review was made.

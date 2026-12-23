@@ -2,13 +2,13 @@
 
 Ticket: `.proj.tickets/0005-tui-availability/T-0056-bounded-lists-and-text.md`.
 
-**The user approved the limits and the departures from the spec on 2026-12-23** (「核准 50,000」), as the answer to 「T-0056 的顯示上限與偏離 spec 的清單，要核准嗎？」.
-What they had in front of them then: the four limits; that the 1 s holds with little room, with the 0.92 s and the figures for a busy machine; and three groups of departures (tables
-that stop before 1000 rows, 550 and 569 lines, a hidden run that cannot be selected), with a link to this plan. **Not named to them:** the details of AC-12 and TR-52 beyond the
-number 500, and TR-36, which was missing here until the outside check of pull request 102. The third challenge had not returned. **So they are asked once more**, with the complete list.
+**On 2026-12-23 the user approved the four limits, and the departures from the spec as far as they had been named to them** (「核准 50,000」, as the answer to 「T-0056 的顯示上限與偏離
+spec 的清單，要核准嗎？」). Named were: the four numbers; that the 1 s holds with little room, with 0.92 s and the figures for a busy machine; and three groups of departures: tables that stop
+before 1000 rows, 550 and 569 lines, a hidden run that cannot be selected; with a link to this plan. **Every other row of the table of departures was not named to them,** and
+some came later: AC-15, D5 and M7 with the third challenge, TR-36 and the rows on the header with the outside check of pull request 102. **They are asked once more, with the complete table.**
 
-The rest of this plan was adopted that day by the session under the user's delegation (「授權一路做到 v0.7.1 結束 中間所有都可以自己做」), and the code was written before the
-approval. Merging needs an approval of its own.
+The rest of this plan was adopted that day by the session under the user's delegation (「授權一路做到 v0.7.1 結束 中間所有都可以自己做」). The epic ships after 0.7.1, so whether the delegation
+reaches this ticket is an open question to the user as well. The code was written before the approval. Merging needs an approval of its own.
 
 Three `harness-challenger` gates (`claude-opus-5-6`, all conditional; the objections are answered at the end) saw 200,000, 100,000 and these final
 numbers. The third reported after the user's approval and recommends the same limit. One reviewer and one attacker have checked them (`stage6.md`).
@@ -34,25 +34,25 @@ routes, so that the Inspector and Permissions can hold up to 600 more.
 **How the numbers came about.** 200,000, then 100,000 were proposed, each on a worst case that was not the worst. The reviews, the second challenge and
 new measurements each found a slower one: tables with text that is not all ASCII, values that all differ (the library remembers the width of
 a text it has seen), all panes full at once, marks without a width. Of the three numbers tried, 50,000 is the only one that
-stays below 1 s against all of them on an idle Apple M1, and against the slowest only just.
+stays below 1 s against all of them on an idle Apple M1; against the slowest 0.69 s on a quiet one, and 0.91 to 1.84 s with other work running.
 
 **Measured** on an Apple M1, processor time of the event loop, in seconds: the longest time without a chance for a key, and the sum of these times in
-one poll, which a key pressed at its start can wait (`measure/measure.py` and its three outputs, each run alone; Textual 8.2.8, Rich 15.0.0).
+one poll, which a key pressed at its start can wait (`measure/measure.py` and its three outputs, measured again on 2026-12-23, each once and begun at a load below 2.5; Textual 8.2.8, Rich 15.0.0).
 The first five rows fill the limit of their column with characters that differ and are two columns wide; 0.7.1 got the answer made for 50,000:
 
 | Answer, each body at most 1 MiB | 0.7.1 | limit 100,000 | **50,000** |
 |---|---|---|---|
-| panes full, on Permissions | 0.24, sum 0.71 | 0.83, sum **1.56** | **0.22, sum 0.65** |
-| panes full, on Dataflow | 0.24, sum 0.58 | 0.76, sum 1.18 | **0.22, sum 0.55** |
-| panes full, on the Inspector, 80×24 | 0.23, sum 0.53 | 0.38, sum 1.14 | **0.23, sum 0.51** |
-| the same with the cursor of Sessions on another row | 0.23, sum 0.57 | 0.68, sum 1.09 | **0.25, sum 0.56** |
-| the same in short words, 30×10 | 0.24, sum 0.65 | 0.48, sum 1.23 | **0.22, sum 0.64** |
-| every pane full of U+007F | 0.45, sum 1.13 | 0.14, sum 0.28 | **0.06, sum 0.14** |
-| a trace of 270,000 distinct characters | 1.06, sum 2.11 | 0.35, sum 0.70 | **0.17, sum 0.33** |
-| one cell of 900,000 × U+007F | 0.68, sum 1.61 | 0.02 | **0.01** |
-| `auth_mode` of 1,000,000 × U+007F | 1.10, sum 2.60 | 0.01 | **0.01** |
-| `gated_routes` of 200,000 × U+007F | 0.16, sum 0.36 | 0.10, sum 0.21 | **0.04, sum 0.07** |
-| the slowest step sideways in a table past marks without a width | 4.86 | 0.29 | **0.29** |
+| panes full, on Permissions | 0.25, sum 0.68 | 0.44, sum 1.09 | **0.26, sum 0.69** |
+| panes full, on Dataflow | 0.24, sum 0.58 | 0.33, sum 0.91 | **0.26, sum 0.58** |
+| panes full, on the Inspector, 80×24 | 0.26, sum 0.55 | 0.37, sum 1.11 | **0.23, sum 0.52** |
+| the same with the cursor of Sessions on another row | 0.26, sum 0.58 | 0.69, sum 1.09 | **0.25, sum 0.54** |
+| the same in short words, 30×10 | 0.24, sum 0.59 | 0.58, sum **1.44** | **0.24, sum 0.60** |
+| every pane full of U+007F | 0.39, sum 1.03 | 0.14, sum 0.28 | **0.09, sum 0.17** |
+| a trace of 270,000 distinct characters | 1.01, sum 2.04 | 0.34, sum 0.69 | **0.19, sum 0.37** |
+| one cell of 900,000 × U+007F | 0.64, sum 1.57 | 0.02 | **0.01** |
+| `auth_mode` of 1,000,000 × U+007F | 1.08, sum 2.54 | 0.01 | **0.00** |
+| `gated_routes` of 200,000 × U+007F | 0.16, sum 0.34 | 0.09, sum 0.13 | **0.06, sum 0.12** |
+| the slowest step sideways in a table past marks without a width | 4.64 | 0.29 | **0.29** |
 
 In 1 MiB there is room for about 255,000 such characters, so with a limit of 100,000 not every pane is full. The first five rows are no faster than
 0.7.1 for 50,000, because their answers just fill that limit: they show what the limit itself lets through.
@@ -67,9 +67,13 @@ cursor on another row, 30×10. Measured six times each (`measure/slowest.txt`), 
 | **50,000** | **0.91** | 0.91 to 1.84 |
 | 50,000 with Rich 14.2.0 | 0.84 | 0.84 to 1.26 |
 
-So the 1 s holds on an idle M1 only just, and not on a busy one. The longest standstill in a row was 0.43. A third of the sum is that a refresh asks for the trace
+Once more on the quiet machine, one run each: 0.7.1 1.13, limit 100,000 1.36, **50,000 0.69**.
+
+So the 1 s holds on an idle M1, and not always on a busy one. The least of the longest standstills was 0.43 on the busy machine, and 0.30 on the quiet one. A third of the sum is that a refresh asks for the trace
 three times when the cursor is not on the first row, as in 0.7.1; T-0049 and T-0055 end that. In a terminal of 140×40 the slowest key took 0.49 s for this
-answer, against 0.97 s in 0.7.1, and 0.50 s on the Permissions tab (stage 8). The promise "any answer of up to 1 MiB" also needs the size limit of T-0053.
+answer, against 0.97 s in 0.7.1, and 0.50 s on the Permissions tab (stage 8). Five more runs of
+that tab (`stage8/repeated.txt`) gave 0.41, 0.43, 0.43, 0.90 and 1.02 s: **the run of 1.02 s failed**, while other work began on the machine. 0.7.1 took 0.47 to 0.78 s there, so on that
+tab this ticket makes nothing faster; it does for the answers that 0.7.1 is slow with. The promise "any answer of up to 1 MiB" also needs the size limit of T-0053.
 
 **What a user can lose.** Classroom use, tens of Tools and runs of tens of steps, stays whole. Hidden are: Tools after about 100 whose descriptions all have
 500 characters; steps
@@ -80,14 +84,14 @@ steps cannot be seen. Nothing in the TUI shows the rest; the page says how to sa
 
 ## Where this departs from the frozen spec
 
-R2-4 is the user's exception to AC-12's "no other value is shortened" and to E9. The limits go further than that sentence, so every place is listed for
-the user to approve:
+R2-4 is the user's exception to AC-12's "no other value is shortened" and to E9. The limits go further than that sentence, so the places are listed for
+the user to approve, by the criteria and rows of the matrix; the spec's contract surface, items 6, 9 and 10, says the same things again:
 
 | Spec | It says | Now |
 |---|---|---|
 | **AC-11, TR-44**, table of 2.3, user story 4 | the first min(n, 1000) items; N = n − 1000 | fewer when the rows have more than 50 characters on average; N counts every item not drawn. The spec's own `wide` data (1000 rows of 400) shows 120 Sessions |
 | **TR-46** | the cursor stops at the 1000th session | at the last one drawn |
-| **TR-36**, AC-09 | the cursor stays on its row while the row has the same id | not when the *other* rows get longer text and push it past the last one drawn: the cursor goes to the first row, although ids and order are the same |
+| **TR-36**, AC-09 | the cursor stays on its row while the row has the same id | not when longer text, of the rows before it or its own, puts it past the last one drawn: the cursor goes to the first row, although ids and order are the same |
 | TR-37, TR-38 (AC-09, AC-10) | the selected run is given up when it is past the 1000th row | also when it is past the last one drawn |
 | Title notice (section 1, AC-11) | `· N hidden` in five panes | also `· long text cut`; Permissions can have both, Health the second |
 | Table of 2.3 | borders for Tools, Dataflow, Inspector | for Permissions too |
@@ -96,7 +100,7 @@ the user to approve:
 | **TR-78** | 1000 lines, less than 1.1 million characters | case one (a label of 900,000 and 999 edges to it): 550 lines, the node's own line cut at 500; case two (500 nodes with one id): 569 lines. Far below 1.1 million |
 | TR-51 | 1001 lines, `1000000 more` | the same for its data; fewer lines with long labels |
 | last sentence of 2.3, TR-52, E9, AC-12 | every other value in full, many argument names and many `gated_routes` too | a value at most 500; argument names up to 500 together; routes up to 50,000 together, the rest counted |
-| TR-21, TR-31, TR-39, TR-41, TR-42, TR-76, AC-06, AC-10 | the Inspector's header with the run's source and status | each cut at 80 |
+| TR-21, TR-31, TR-39, TR-41, TR-42, TR-76, AC-06, AC-09, AC-10 | the Inspector's header with the run's source and status | each cut at 80 |
 | Out of Scope, "a length limit for a value that is drawn once" | none | 500, and 80 and 24 for the layout |
 | AC-15 (TR-58, TR-59) | the page states 1000 rows per table, 1000 lines, and that Tools shows the first 1000 | it states 50,000 characters too |
 | `requirement.md` D5, M7 | 1000 entries for each list | fewer when the text is long |
@@ -131,7 +135,7 @@ a refusal's reason, which the client has cut at 120 since 0.7.1. Both notices fi
 | 19 | R | Long values in Health, Permissions and the Inspector's header push nothing out of view | R2-4 | each of 5,000 characters, the depth of 4,000 digits; with 100,000 runs on 80×24 the last line is drawn |
 | 20 | R | One poll hands Textual a bounded amount of text | M4 | one body per pane of 1 MiB of U+007F: at most 50,000 characters in a pane, 600 more for the lines above them, and 501 in a cell, 504 with `, …`. Counts, so it does not depend on the machine |
 | 21 | R | Both pages quote the two notices and state the limits | AC-15; TR-58, TR-59 | 1000 rows or lines, 50,000, 500, 80 and 24 characters, what `…` means, `p` to read a long list, Tools shows the first 1000 |
-| 24 | G | A run that only the text limit hides is given up; a number goes before a cut; a cut in the Inspector's header is told; marks and zero-width characters count to every limit | the outside check of pull request 102 | 200 runs whose texts grow; 600 marks on one letter. Mutations in `mutations.txt` |
+| 24 | G | A run that only the text limit hides is given up; a number goes before a cut; a cut in the Inspector's header is told; marks count to the limits of a value and of a pane, zero-width characters to that of a value | the outside check of pull request 102 | 200 runs whose texts grow; 600 marks on one letter. Mutations in `mutations.txt` |
 | 22 | P | Prose of the pages, docstrings, contract list | AC-15 | the promise of "full, untruncated summaries" is gone everywhere |
 
 **Speed rows** (10, 13, 15): the best of three runs in a separate interpreter, because the suite always measures coverage.

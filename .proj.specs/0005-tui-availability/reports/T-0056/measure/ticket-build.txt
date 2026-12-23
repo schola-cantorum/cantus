@@ -1,18 +1,20 @@
+# 2026-12-23 13:54, load 1.9 3.0 8.8; env-t56/.../cantus, tui/*.py sha256 8ee600c3de3281ca
 # macOS-27.2.1-arm64-arm-64bit-Mach-O arm, Python 3.13.11, textual 8.2.8 rich 15.0.0; limit of the build
-all panes full, Inspector        longest 0.22  in all 0.33
-the same, 80x24                  longest 0.23  in all 0.51
-all panes full, Dashboard        longest 0.22  in all 0.28
-all panes full, Permissions      longest 0.22  in all 0.65
-all panes full, Dataflow         longest 0.22  in all 0.55
-the cursor on row 3, Inspector   longest 0.24  in all 0.39
-the cursor on row 3, 80x24       longest 0.25  in all 0.56
-the same in words, 30x10         longest 0.22  in all 0.64
-all panes full of escapes        longest 0.06  in all 0.14
-a trace of 270,000               longest 0.17  in all 0.33
+all panes full, Inspector        longest 0.25  in all 0.36
+the same, 80x24                  longest 0.23  in all 0.52
+all panes full, Dashboard        longest 0.23  in all 0.29
+all panes full, Permissions      longest 0.26  in all 0.69
+all panes full, Dataflow         longest 0.26  in all 0.58
+the cursor on row 3, Inspector   longest 0.26  in all 0.41
+the cursor on row 3, 80x24       longest 0.25  in all 0.54
+the same in words, 30x10         longest 0.24  in all 0.60
+many cells and words, 30x10      longest 0.30  in all 0.69
+all panes full of escapes        longest 0.09  in all 0.17
+a trace of 270,000               longest 0.19  in all 0.37
 one cell of 900,000 escapes      longest 0.01  in all 0.00
-auth_mode of 1,000,000 escapes   longest 0.01  in all 0.00
-gated_routes, 200,000 escapes    longest 0.04  in all 0.07
-sideways: letters, selectors     longest 0.02  in all 0.02; a step sideways 0.29
+auth_mode of 1,000,000 escapes   longest 0.00  in all 0.00
+gated_routes, 200,000 escapes    longest 0.06  in all 0.12
+sideways: letters, selectors     longest 0.03  in all 0.05; a step sideways 0.29
 sideways: accents                longest 0.04  in all 0.07; a step sideways 0.22
-sideways: wide, then accents     longest 0.02  in all 0.02; a step sideways 0.13
-sideways: old Hangul             longest 0.03  in all 0.05; a step sideways 0.28
+sideways: wide, then accents     longest 0.04  in all 0.07; a step sideways 0.15
+sideways: old Hangul             longest 0.03  in all 0.07; a step sideways 0.26

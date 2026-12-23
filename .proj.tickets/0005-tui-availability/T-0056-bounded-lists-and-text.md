@@ -53,8 +53,9 @@ text that shows that its data was drawn; `control`.
 
 - 2026-12-23: test plan with the measured limits of R2-4, **every departure from the frozen spec** (AC-11, AC-12, TR-44 to TR-46, TR-49 to
   TR-52, TR-78 among them) and both challenges:
-  `.proj.specs/0005-tui-availability/reports/T-0056/test-plan.md`. **The user approved the limits and the departures on 2026-12-23** (「核准
-  50,000」); the rest was adopted under their delegation of 2026-12-22. Merging needs an approval of its own.
+  `.proj.specs/0005-tui-availability/reports/T-0056/test-plan.md`. **The user approved the four limits on 2026-12-23** (「核准
+  50,000」), and the departures as far as they had been named to them; the plan says which, and they are asked again with the complete table. The rest was adopted under their
+  delegation of 2026-12-22. Merging needs an approval of its own.
 - Contract items for T-0057 (ticket-rules, section 2):
   - **Every pane** draws at most 1000 rows or lines and 50,000 characters as shown; whole rows, lines or `gated_routes` after that are hidden. Its title,
     in the top border, then ends with ` · N hidden`, or with ` · long text cut` when a value was cut or argument names were left out.
@@ -90,4 +91,4 @@ text that shows that its data was drawn; `control`.
   with other work. On the baseline
   `e4d6957` the five `wide` ones that were run fail. Not verified on other terminals or systems.
 - **For T-0049 and T-0055:** with the cursor on another row than the first, one refresh asks for the trace three times and draws it three times (up to
-  0.91 s of standstill in all on an idle M1 for the slowest answer known, more on a busy one). **For T-0053:** "any answer" holds only together with its limit of 1 MiB.
+  0.69 s of standstill in all on an idle M1 for the slowest answer known, 0.91 to 1.84 s with other work running). **For T-0053:** "any answer" holds only together with its limit of 1 MiB.

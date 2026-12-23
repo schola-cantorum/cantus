@@ -117,7 +117,8 @@ async def test_a_selected_run_that_the_text_limit_hides_is_given_up() -> None:
         assert sessions.current_run_id() == "r150"
 
         for session in server.results["snapshot"]["sessions"]:
-            session["source"] = "s" * VALUE
+            if session["id"] != "r150":
+                session["source"] = "s" * VALUE
         await app.action_refresh()
         await pilot.pause()
         assert sessions.row_count < 100
