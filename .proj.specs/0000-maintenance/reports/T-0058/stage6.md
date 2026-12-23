@@ -27,7 +27,7 @@ high-severity finding; it confirmed texts A and B word for word and the lightwei
 
 | Id | Finding | Sev. | Disposition |
 |---|---|---|---|
-| ST-1 | The stage 4 `harness-challenger` gate was not run, and the rule has no exception for approved texts | med | left to the user: disclosed in the ticket and the report |
+| ST-1 | The stage 4 `harness-challenger` gate was not run, and the rule has no exception for approved texts | med | fixed: run late, after the PR was opened (ticket, Comments) |
 | ST-2 | The section uses both "new session" and "new Claude Code process" | low | left to the user: list below, 9 |
 | ST-3 | Text A comes after text B, though it is B's condition | low | order unchanged; the clause added for SP-1 now points to text A |
 | ST-4 | The test plan is only in the ticket | low | dropped: the rule is about an approved table, and T-0046, T-0047 and T-0050 did the same |
@@ -42,12 +42,33 @@ rest of both texts is unchanged.
 |---|---|---|---|
 | F-1 | The clause does not say how the change gets there; suggested: "merge it and update the main checkout first" | med | left to the user: the clause states the condition the user chose, and the next paragraph says the main checkout stays on `main` |
 | F-2 | The clause turns the conflict with `workflow.md:245-248` into an instruction | med | left to the user: list below, 1, now says so |
-| F-3 | "Until then" now also covers the wait for the merge, when a new process runs the old definition too | low | left to the user (approved wording) |
+| F-3 | "Until then" now also covers the wait for the merge, when a new process runs the old definition too | low | left to the user. The gap comes from the added clause, whose wording is the agent's (S-6); a fix is proposed to the user with the scope change |
 | F-4 | Adding and renaming were not tested | low | left to the user (approved wording); recorded here |
 | F-5 | The zh-TW section did not say the clause's wording is the agent's | low | fixed |
 | F-6 | Stage 8 ran before the amendment | low | fixed: the ticket says why it still applies |
 | F-7 | Ticket comments out of date | low | fixed |
 | F-8 | Long lines in the ticket | low | fixed |
+
+## Second Spec review (S)
+
+One fresh `harness-reviewer` on 2026-12-23, Spec axis only, on the whole diff at `4ddfa1f`, without a
+`model` argument; its transcript records `claude-opus-5-6` at `high`. It confirmed text A word for word,
+text B word for word plus the amendment, and AC 1 and AC 3 from its own reading. No high-severity finding.
+
+| Id | Finding | Sev. | Disposition |
+|---|---|---|---|
+| S-1 | The list misses `docs/agents/issue-tracker.md:104`, the same rule as `workflow.md:245-248` | med | fixed: entry 1 |
+| S-2 | The zh-TW section does not say that the next ticket editing a role will be stuck | med | fixed in the ticket; the conflict itself is outside this ticket |
+| S-3 | Run 1 did not record the main checkout's state | low | fixed: said in the ticket's limits |
+| S-4 | Two limits of the evidence missing | low | fixed |
+| S-5 | zh-TW omits the version | low | fixed |
+| S-6 | F-3 was filed as approved wording, but the added clause caused it | low | fixed above |
+| S-7 | Entry 2 of the list may be in tension only | low | fixed: said in the entry |
+| S-8 | "cannot pass stage 8" is too absolute | low | fixed: entry 1 |
+| S-9 | Check results have no output on file | low | dropped: the raw output is in the report to the user, as in earlier tickets |
+| S-10 | The coverage table counted one review | low | fixed |
+| S-11 | `stage8.txt` did not name the attached `.proj.handoffs` | low | fixed |
+| S-12 | The file and branch names still state the inference as fact | low | dropped: the branch name embeds the slug and is pushed |
 
 ## Other sentences the two texts contradict or repeat
 
@@ -57,11 +78,13 @@ separately; entries 1, 2, 7, 8, 9 and 10 were in both lists.
 Contradicted, or no longer accurate as written:
 
 1. `docs/agents/workflow.md:245-248`: "the agent sets `status: done` in the ticket branch's last commit
-   before opening the PR", and stage 8 before stage 9 (`AGENTS.md:94-95`). If text A holds, a ticket that
-   edits a role file cannot pass stage 8 from a worktree before it is merged and the main checkout updated.
-   The amended text B now asks for that order outright.
+   before opening the PR", and stage 8 before stage 9 (`AGENTS.md:94-95`). `docs/agents/issue-tracker.md:104`
+   states the same rule for `done`. Following texts A and B, a ticket that edits a role file cannot pass
+   stage 8 from a desktop worktree session before it is merged and the main checkout updated; the amended
+   text B asks for that order outright. By the official worktrees page (ticket, Context) a terminal session
+   in the worktree reads its own copy, so it could run the check before the merge; not tested here.
 2. `docs/agents/runtime.md:97`: "Keep the role's existing model and read tools." Text B asks for a `model`
-   argument until the check is done.
+   argument until the check is done. In tension only, if the model passed is the one the role names.
 3. `CLAUDE.md:9`: "Project roles in `.claude/agents/` run on assigned Claude models". It does not say
    whose copy.
 4. `docs/agents/review.md:11-12`: "Claude's role runs on the model assigned in" `claude-orchestration.md`.
@@ -74,6 +97,7 @@ Contradicted, or no longer accurate as written:
 Repeats the replaced advice:
 
 7. `docs/agents/runtime.md:68`: "Use `/skills` and `/agents` to inspect discovery after a fresh session."
+   The official sub-agents page (read 2026-12-23) says `/agents` now only prints a reminder.
 8. `docs/agents/runtime.md:208-209`: "Fresh sessions should confirm skills and native roles in their
    actual host; a long-running session may have an old catalog."
 9. `docs/agents/claude-orchestration.md:150-151`: "update Claude Code and start a new session".

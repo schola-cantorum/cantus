@@ -2,7 +2,7 @@
 id: T-0058
 title: Keep the main checkout on main for the role files, and check which model a role ran on
 epic: 0000-maintenance
-status: done
+status: review
 blocked_by: []
 lightweight_reason: Documentation of the collaboration process only, in docs/agents/claude-orchestration.md. No change to cantus/ runtime behaviour or public API, and no workflow, dependency, guard-script or test change, so stage 7 does not run either.
 ---
@@ -28,7 +28,19 @@ inference from before-and-after runs:
   move;
 - the official page says an edited role file is picked up "within a few seconds" without a restart (read
   for T-0050 on 2026-12-22, recorded in that ticket). Text B is stricter than that page;
-- every run was on Claude Code 2.1.354.
+- every run was on Claude Code 2.1.354 in the desktop app;
+- the first of T-0050's four runs did not record the main checkout's state. For runs 2 to 4, which role
+  files were new or old is as reported by the sessions that ran them. The run that isolates the main
+  checkout from the other attached directory (run 3) delegated only to the reviewer.
+
+**Found after the texts were approved.** The official worktrees page
+(<https://code.claude.com/docs/en/worktrees>, read 2026-12-23) documents the load path: "In a worktree
+session you start from the desktop app, Claude Code reads project configuration such as settings, hooks,
+skills, agents, commands, and `.mcp.json` servers from the main checkout's root." For other worktree
+sessions it says of `.claude/skills` that in a worktree with its own directory "only that copy loads", and
+that "the same read-through covers `.claude/agents`". So, by that page, texts A and B hold for desktop
+sessions only. No terminal session was tested here. `.proj.handoffs` holds no `.claude` directory, which
+makes it an unlikely source.
 
 **Decision.** On 2026-12-23 the user approved the two texts below and this ticket's id
 (「採用並開 T-0058」), as relayed by the coordinating session.
@@ -67,8 +79,9 @@ wording of the added clause is the agent's. Text B as amended:
    `docs/agents/claude-orchestration.md`, this ticket and `.proj.specs/0000-maintenance/reports/T-0058/`.
 3. Stage 8: the procedure of text B, performed once. In a Claude Code process started after the main
    checkout moved to `main`, one delegation to `harness-reviewer` without a `model` argument records
-   `claude-opus-5-6` at `high` in that subagent's own transcript. This shows that the procedure works;
-   it cannot confirm text A, because the worktree's and the main checkout's role files are the same.
+   `claude-opus-5-6` at `high` in that subagent's own transcript. This shows only that the
+   steps can be carried out: every copy of the role file was the same, so the old procedure would have
+   given the same result, and it cannot confirm text A.
 4. `reports/T-0058/stage6.md` holds the list of other sentences, each with its file and line.
 
 ## 給使用者（zh-TW）
@@ -80,7 +93,12 @@ wording of the added clause is the agent's. Text B as amended:
 - 新增、改名或修改角色之後，先讓修改進到主 checkout，再開新的 Claude Code process，不帶 `model` 委派一次，
   從那個 subagent 的紀錄檔確認模型和 effort。確認之前，委派時自己帶上 `model`。
 
-有三個限制：實測的 session 都掛了主 checkout 的 `.proj.handoffs`，分不出是不是因此才讀到主 checkout；執行中的
+**合入前要你先決定：** 核准這兩段文字之後，才查到官方 worktrees 頁已寫明載入路徑。從桌面版 app 開的 worktree session 用
+主 checkout 的角色檔；其他 worktree session 只用 worktree 自己那一份。所以這兩段文字照官方說法只適用於桌面版，現在的寫法沒有
+說出這個範圍。終端機的行為沒有實測。另外，桌面版的 session 要先合入才驗得到新角色，但流程要求 stage 8 在合入前完成，
+下一張改角色檔的票會碰到這個衝突。
+
+其他限制：實測都在 Claude Code 2.1.354 的桌面版；實測的 session 都掛了主 checkout 的 `.proj.handoffs`，分不出是不是因此才讀到主 checkout；執行中的
 process 會不會自己重新載入角色檔，還不知道；官方頁面說改過的角色檔幾秒內就會生效、不必重啟，所以這裡的做法比官方說法保守。
 
 完成的樣子：兩段文字照你 2026-12-23 核准的版本寫進文件，只重新斷行；第二段再依你同日的決定補上「先讓修改進到
@@ -92,8 +110,10 @@ process 會不會自己重新載入角色檔，還不知道；官方頁面說改
 ## Comments
 
 - Stages 1 and 4 (2026-12-23): the user's decision above, recorded instead of a new interview. One
-  ticket, no split. No `harness-challenger` run was made in this session for the stage 4 gate: the user
-  had already approved the exact texts and the ticket.
+  ticket, no split. The stage 4 `harness-challenger` gate was missed
+  and was run late, after the PR was opened (stage 4 gate 補跑於 PR 開啟之後), on 2026-12-23. It ran
+  `claude-opus-5-6` at `xhigh`. Verdict: conditional (「有條件」); it found the official page quoted above.
+  The report and its dispositions went to the user in the conversation.
 - Stage 5 (2026-12-23). No test code changes, so the table needs no approval (workflow.md, lightweight
   path; T-0046, T-0047 and T-0050 did the same); it is recorded here.
 
@@ -112,11 +132,12 @@ process 會不會自己重新載入角色檔，還不知道；官方頁面說改
   | the two texts | one-off script, whitespace collapsed | A and B present once each; the replaced sentence gone; undoing both gives `main`'s document | AC 1 | — |
   | paths | `git diff --name-only` against `main` | only the paths AC 2 lists | AC 2 | — |
   | structure | `scripts/verify-project.py` | PASS | AC 2 | it does not read this section |
-  | wording | one stage-6 review | `reports/T-0058/stage6.md` | AC 1 | the load path itself stays unobserved, as text A says |
+  | wording | three stage-6 reviews | `reports/T-0058/stage6.md` | AC 1 | the load path itself stays unobserved, as text A says |
 
 - Stage 6 (2026-12-23): one fresh `harness-reviewer` run covering both axes, as the coordinating session
   asked, instead of the two runs `/code-review` describes. No high-severity finding. Dispositions and the
-  list of other sentences: `.proj.specs/0000-maintenance/reports/T-0058/stage6.md`. The first fixes touched
+  list of other sentences: `.proj.specs/0000-maintenance/reports/T-0058/stage6.md`. A second full review, Spec axis only, ran
+  the same day after the PR was opened, so the Spec axis has its own independent run. The first fixes touched
   only `.proj.*` files. The amendment of text B changed the document, so a fresh `harness-reviewer` read
   that fix diff on the Spec axis: no high-severity finding, dispositions in the same file. The one-off
   check of the texts was rerun against the amended text B and passed. Stage 7 does not run: the diff has no workflow,
@@ -127,3 +148,5 @@ process 會不會自己重新載入角色檔，還不知道；官方頁面說改
   checkout when the process started.
 - Landing order, for the user: merge PR #103 first. Until it lands, T-0050 on `main` says its stage 8 is
   not met and the cause not confirmed, and the evidence this change cites is not on `main`.
+- 2026-12-23: status back to `review`. The scope of texts A and B is the user's decision; the approved
+  wording was not changed.

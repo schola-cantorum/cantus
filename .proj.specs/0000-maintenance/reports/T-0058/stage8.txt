@@ -13,5 +13,8 @@ File: ~/.claude/projects/<worktree's project folder>/99c4fded-11d7-46ad-83b1-b61
   jsonl, all 37 assistant records, 2026-12-23T03:31:34.766Z to 2026-12-23T03:33:35.517Z: model=claude-opus-5-6 effort=high version=2.1.354
   meta.json: launchedWithDefaults=true, modelNotNamed=true, model=claude-opus-5-6
 
+Attached to this session: the main checkout's .proj.handoffs (it holds no .claude directory) and
+recursing-ellis-ddeba6. Added 2026-12-23 after the second Spec review.
+
 What this does not show: which copy of the role file was loaded (all copies were the same), whether a process
 already running would have used an old definition, or anything about the challenger and the executor.
