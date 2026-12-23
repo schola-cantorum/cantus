@@ -17,7 +17,7 @@ For a runnable walkthrough of every provider, start with [Quickstart (Model APIs
 | `mlx` | In-process `mlx-lm` on Apple Silicon | `mlx` | none | none (runs in your process) | no |
 | `omlx` | Local omlx or mlx-omni-server (OpenAI-compatible) | `openai` | none | none: `base_url` is required | yes |
 
-Install an extra with `pip install "cantus-agent[<extra>]"`. `cantus-agent[providers]` installs the `openai`, `anthropic`, `google` and `groq` extras together. The `ollama` and `omlx` extras are aliases of `openai`. There is no `nvidia` extra; install `openai` for it. All three adapters run on the OpenAI SDK.
+Install an extra with `pip install "cantus-agent[<extra>]"`. `cantus-agent[providers]` installs the `openai`, `anthropic`, `google` and `groq` extras together. The `ollama` and `omlx` extras are aliases of `openai`. There is no `nvidia` extra: for NVIDIA NIM, install `openai`. The `nvidia`, `ollama` and `omlx` adapters all run on the OpenAI SDK.
 
 "Tool use" is the adapter's `supports_tool_use` attribute: whether `chat()` accepts a `tools=` argument. `MLXChatModel` raises `NotImplementedError` when given a non-empty `tools`. This does not limit `Agent`: the agent loop asks the model for JSON in plain text, so every provider, `mlx` included, can drive an agent.
 

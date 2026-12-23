@@ -6,7 +6,7 @@
 
 - 一個 [Discord Developer Portal](https://discord.com/developers/applications) 帳號（你的一般 Discord 帳號就可以登入）。
 - 你自己擁有管理員權限的 Discord 伺服器（測試用，新開一個也行）。
-- 已安裝 `cantus-agent[serve]` 0.7.0 以上版本（`pip install "cantus-agent[serve]>=0.7.0"`）與 `cloudflared`。
+- 已安裝 `cantus-agent[serve]` 0.7.0 以上版本（`uv pip install "cantus-agent[serve]>=0.7.0"`）與 `cloudflared`。
 - 一台筆電，OS 不重要 — `pynacl` 與 `websockets` 在 Linux x86_64 / macOS arm64+x86_64 / Windows AMD64 都有 prebuilt wheel。
 
 ## 1. 在 Discord Developer Portal 開一個 application

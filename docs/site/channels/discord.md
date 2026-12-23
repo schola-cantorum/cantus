@@ -6,7 +6,7 @@ This walkthrough takes you from an empty Discord application to a working `cantu
 
 - A [Discord Developer Portal](https://discord.com/developers/applications) account (your regular Discord account can sign in).
 - A Discord server where you have administrator rights (a fresh server for testing is fine).
-- `cantus-agent[serve]` 0.7.0 or later installed (`pip install "cantus-agent[serve]>=0.7.0"`), and `cloudflared`.
+- `cantus-agent[serve]` 0.7.0 or later (`uv pip install "cantus-agent[serve]>=0.7.0"`) and `cloudflared`, both installed.
 - A laptop on any OS. Both `pynacl` and `websockets` ship prebuilt wheels for Linux x86_64, macOS arm64 + x86_64, and Windows AMD64.
 
 ## 1. Create an application in the Discord Developer Portal

@@ -1,4 +1,5 @@
-Raw pytest output, long lines cut at 240 characters.
+Python 3.13.11, pytest 9.2.0, 2026-12-23. Lines filtered from pytest's output (`E`, `FAILED`, the summary) and cut at 240
+characters. The page edits are in 03366d9.
 
 ## Row 1 red: tests/docs/test_install_pin.py -k double_quotes, pages as on main
 E   AssertionError: assert ['docs/site/p... quotes', ...] == []
@@ -74,5 +75,6 @@ FAILED tests/docs/test_install_pin.py::test_an_extra_the_page_calls_missing_is_n
 FAILED tests/docs/test_install_pin.py::test_an_extra_the_page_calls_missing_is_not_declared[zh-tw]
 ====================== 2 failed, 105 deselected in 0.07s =======================
 
-## Row 3 green: same command after the page edits
+## Row 3 green: same command after the page edits. 50 tests of rows 4 to 7 were added in between, and the zh-tw pattern was
+## changed to match the new sentence; mutations.txt shows both locales red again with the old statement
 ====================== 2 passed, 155 deselected in 0.05s =======================

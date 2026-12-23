@@ -1,22 +1,93 @@
-control (no change): PASS - 157 passed in 0.21s
-row 5 | drop pip install | CAUGHT | 17 failed, 140 passed in 0.29s; by test_the_quote_check_rejects_a_command_outside_double_quotes
-row 5 | drop pip3 install | CAUGHT | 2 failed, 155 passed in 0.23s; by test_the_quote_check_rejects_a_command_outside_double_quotes
-row 5 | drop uv add | CAUGHT | 2 failed, 155 passed in 0.24s; by test_the_quote_check_rejects_a_command_outside_double_quotes
-row 5 | drop uv tool install | CAUGHT | 2 failed, 155 passed in 0.21s; by test_the_quote_check_rejects_a_command_outside_double_quotes
-row 5 | drop pipx install | CAUGHT | 2 failed, 155 passed in 0.22s; by test_the_quote_check_rejects_a_command_outside_double_quotes
-row 5 | drop the version rule | CAUGHT | 1 failed, 156 passed in 0.19s; by test_the_quote_check_rejects_a_bare_requirement_with_a_version
-row 5 | drop the fence rule | CAUGHT | 1 failed, 156 passed in 0.20s; by test_the_quote_check_rejects_any_bare_extra_in_a_shell_fence
-row 5 | read shell fences only | CAUGHT | 24 failed, 133 passed in 0.28s; by test_the_quote_check_rejects_a_command_outside_double_quotes
-row 6 | do not stop at a backtick | CAUGHT | 8 failed, 149 passed in 0.24s; by test_the_quote_check_accepts_quoted_commands_and_other_brackets; also test_page_writes_extras_in_double_quotes
-row 6 | do not stop at a vertical bar | CAUGHT | 1 failed, 156 passed in 0.19s; by test_the_quote_check_accepts_quoted_commands_and_other_brackets
-row 6 | ignore double quotes | CAUGHT | 28 failed, 129 passed in 0.32s; by test_the_quote_check_accepts_quoted_commands_and_other_brackets; also test_page_writes_extras_in_double_quotes
-row 7 | list only the English pages | CAUGHT | 1 failed, 127 passed in 0.21s; by test_the_quote_check_covers_every_page
-row 8 | bare command: shell fence | CAUGHT | 1 failed, 156 passed in 0.26s; by test_page_writes_extras_in_double_quotes[docs/site/quickstart-desktop.md]
-row 8 | bare command: table cell | CAUGHT | 1 failed, 156 passed in 0.24s; by test_page_writes_extras_in_double_quotes[docs/site/protocols/adapters.md]
-row 8 | bare requirement: channel page | CAUGHT | 1 failed, 156 passed in 0.26s; by test_page_writes_extras_in_double_quotes[docs/site/channels/line.md]
-row 8 | bare command: zh-tw page | CAUGHT | 1 failed, 156 passed in 0.24s; by test_page_writes_extras_in_double_quotes[docs/site/zh-tw/quickstart-desktop.md]
-row 8 | single quotes: README | CAUGHT | 1 failed, 156 passed in 0.21s; by test_page_writes_extras_in_double_quotes[README.md]
-row 4 | rename an extra, en | CAUGHT | 1 failed, 156 passed in 0.22s; by test_every_extra_in_the_provider_table_is_declared[en]
-row 4 | rename an extra, zh-tw | CAUGHT | 1 failed, 156 passed in 0.22s; by test_every_extra_in_the_provider_table_is_declared[zh-tw]
-row 3 | old statement back, en | CAUGHT | 1 failed, 156 passed in 0.17s; by test_an_extra_the_page_calls_missing_is_not_declared[en]
-row 3 | old statement back, zh-tw | CAUGHT | 1 failed, 156 passed in 0.16s; by test_an_extra_the_page_calls_missing_is_not_declared[zh-tw]
+control (no change): PASS - 165 passed in 0.21s
+row 5 | drop pip install | CAUGHT | 17 failed, 148 passed in 0.28s; expected test_the_quote_check_rejects_a_command_outside_double_quotes
+    E AssertionError: assert [] == ['p.md:4: pip...ouble quotes']
+    E Right contains one more item: 'p.md:4: pip install -e .[dev] — put the requirement in double quotes'
+    E Use -v to get more diff
+row 5 | drop pip3 install | CAUGHT | 2 failed, 163 passed in 0.24s; expected test_the_quote_check_rejects_a_command_outside_double_quotes
+    E AssertionError: assert [] == ['p.md:4: | x...ouble quotes']
+    E Right contains one more item: 'p.md:4: | x | `pip3 install cantus-agent[serve]` | — put the requirement in double quotes'
+    E Use -v to get more diff
+row 5 | drop uv add | CAUGHT | 2 failed, 163 passed in 0.22s; expected test_the_quote_check_rejects_a_command_outside_double_quotes
+    E AssertionError: assert [] == ['p.md:4: | x...ouble quotes']
+    E Right contains one more item: 'p.md:4: | x | `uv add cantus-agent[serve]` | — put the requirement in double quotes'
+    E Use -v to get more diff
+row 5 | drop uv tool install | CAUGHT | 2 failed, 163 passed in 0.22s; expected test_the_quote_check_rejects_a_command_outside_double_quotes
+    E AssertionError: assert [] == ['p.md:4: | x...ouble quotes']
+    E Right contains one more item: 'p.md:4: | x | `uv tool install cantus-agent[tui]` | — put the requirement in double quotes'
+    E Use -v to get more diff
+row 5 | drop pipx install | CAUGHT | 2 failed, 163 passed in 0.22s; expected test_the_quote_check_rejects_a_command_outside_double_quotes
+    E AssertionError: assert [] == ['p.md:4: | x...ouble quotes']
+    E Right contains one more item: 'p.md:4: | x | `pipx install cantus-agent[tui]` | — put the requirement in double quotes'
+    E Use -v to get more diff
+row 5 | drop the version rule | CAUGHT | 6 failed, 159 passed in 0.23s; expected test_the_quote_check_rejects_a_bare_requirement_with_a_version
+    E AssertionError: assert [] == ['p.md:2: - `...ouble quotes']
+    E Right contains one more item: 'p.md:2: - `cantus-agent[serve]>=0.7.0` installed. — put the requirement in double quotes'
+    E Use -v to get more diff
+row 5 | drop the fence rule | CAUGHT | 1 failed, 164 passed in 0.21s; expected test_the_quote_check_rejects_any_bare_extra_in_a_shell_fence
+    E AssertionError: assert [] == ['p.md:4: uvx...ouble quotes']
+    E Right contains one more item: 'p.md:4: uvx --from cantus-agent[tui] cantus tui — put the requirement in double quotes'
+    E Use -v to get more diff
+row 5 | read shell fences only | CAUGHT | 24 failed, 141 passed in 0.27s; expected test_the_quote_check_rejects_a_command_outside_double_quotes
+    E AssertionError: assert [] == ['p.md:4: | x...ouble quotes']
+    E Right contains one more item: 'p.md:4: | x | `pip install cantus-agent[serve]` | — put the requirement in double quotes'
+    E Use -v to get more diff
+row 6 | do not stop at a backtick | CAUGHT | 8 failed, 157 passed in 0.21s; expected test_the_quote_check_accepts_quoted_commands_and_other_brackets; also test_page_writes_extras_in_double_quotes
+    E AssertionError: assert ['p.md:1: `pi...ouble quotes'] == []
+    E Left contains one more item: 'p.md:1: `pip install cantus-agent` gives you `list[str]`. — put the requirement in double quotes'
+    E Use -v to get more diff
+row 6 | do not stop at a vertical bar | CAUGHT | 1 failed, 164 passed in 0.20s; expected test_the_quote_check_accepts_quoted_commands_and_other_brackets
+    E AssertionError: assert ['p.md:1: | p...ouble quotes'] == []
+    E Left contains one more item: 'p.md:1: | pip install cantus-agent | list[str] | — put the requirement in double quotes'
+    E Use -v to get more diff
+row 6 | do not stop at a semicolon | CAUGHT | 1 failed, 164 passed in 0.19s; expected test_the_quote_check_accepts_quoted_commands_and_other_brackets
+    E AssertionError: assert ['p.md:1: pip...ouble quotes'] == []
+    E Left contains one more item: 'p.md:1: pip install cantus-agent; echo list[str] — put the requirement in double quotes'
+    E Use -v to get more diff
+row 6 | do not stop at an ampersand | CAUGHT | 1 failed, 164 passed in 0.19s; expected test_the_quote_check_accepts_quoted_commands_and_other_brackets
+    E AssertionError: assert ['p.md:1: pip...ouble quotes'] == []
+    E Left contains one more item: 'p.md:1: pip install cantus-agent && echo list[str] — put the requirement in double quotes'
+    E Use -v to get more diff
+row 6 | ignore double quotes | CAUGHT | 29 failed, 136 passed in 0.32s; expected test_the_quote_check_accepts_quoted_commands_and_other_brackets; also test_page_writes_extras_in_double_quotes, test_the_quote_check_accepts_quoted_commands_in_a_shell_fence
+    E assert ['p.md:1: pip...ouble quotes'] == []
+    E Left contains one more item: 'p.md:1: pip install "cantus-agent[serve]" — put the requirement in double quotes'
+    E Use -v to get more diff
+row 7 | list only the English pages | CAUGHT | 1 failed, 135 passed in 0.15s; expected test_the_quote_check_covers_every_page_it_was_written_for
+    E AssertionError: assert {'docs/site/z...ters.md', ...} == set()
+    E Extra items in the left set:
+    E 'docs/site/zh-tw/channels/telegram.md'
+row 8 | bare command: shell fence | CAUGHT | 1 failed, 164 passed in 0.21s; expected test_page_writes_extras_in_double_quotes[docs/site/quickstart-desktop.md]
+    E AssertionError: assert ['docs/site/q...ouble quotes'] == []
+    E Left contains one more item: 'docs/site/quickstart-desktop.md:180: uv pip install cantus-agent[mlx] — put the requirement in double quotes'
+    E Use -v to get more diff
+row 8 | bare command: table cell | CAUGHT | 1 failed, 164 passed in 0.19s; expected test_page_writes_extras_in_double_quotes[docs/site/protocols/adapters.md]
+    E AssertionError: assert ['docs/site/p...ouble quotes'] == []
+    E Left contains one more item: 'docs/site/protocols/adapters.md:169: | `expose_as_openhands_action(tool)` | cantus → OpenHands (export only) | `pip install cantus-agent[openhands]` (Python 3.1
+    E Use -v to get more diff
+row 8 | bare requirement: channel page | CAUGHT | 1 failed, 164 passed in 0.18s; expected test_page_writes_extras_in_double_quotes[docs/site/channels/line.md]
+    E AssertionError: assert ['docs/site/c...ouble quotes'] == []
+    E Left contains one more item: 'docs/site/channels/line.md:8: - `cantus-agent[serve]` 0.7.0 or later (`uv pip install cantus-agent[serve]>=0.7.0`) and `cloudflared`, both installed. — put the 
+    E Use -v to get more diff
+row 8 | bare command: zh-tw page | CAUGHT | 1 failed, 164 passed in 0.18s; expected test_page_writes_extras_in_double_quotes[docs/site/zh-tw/quickstart-desktop.md]
+    E AssertionError: assert ['docs/site/z...ouble quotes'] == []
+    E Left contains one more item: 'docs/site/zh-tw/quickstart-desktop.md:144: uv pip install cantus-agent[tui] — put the requirement in double quotes'
+    E Use -v to get more diff
+row 8 | single quotes: README | CAUGHT | 1 failed, 164 passed in 0.19s; expected test_page_writes_extras_in_double_quotes[README.md]
+    E assert ['README.md:5...ouble quotes'] == []
+    E Left contains one more item: "README.md:59: pip install 'cantus-agent[serve]==0.7.0' — put the requirement in double quotes"
+    E Use -v to get more diff
+row 4 | rename an extra, en | CAUGHT | 1 failed, 164 passed in 0.20s; expected test_every_extra_in_the_provider_table_is_declared[en]
+    E AssertionError: assert {'openia'} == set()
+    E Extra items in the left set:
+    E 'openia'
+row 4 | rename an extra, zh-tw | CAUGHT | 1 failed, 164 passed in 0.21s; expected test_every_extra_in_the_provider_table_is_declared[zh-tw]
+    E AssertionError: assert {'openia'} == set()
+    E Extra items in the left set:
+    E 'openia'
+row 3 | old statement back, en | CAUGHT | 1 failed, 164 passed in 0.19s; expected test_an_extra_the_page_calls_missing_is_not_declared[en]
+    E AssertionError: assert {'ollama', 'omlx'} == set()
+    E Extra items in the left set:
+    E 'omlx'
+row 3 | old statement back, zh-tw | CAUGHT | 1 failed, 164 passed in 0.19s; expected test_an_extra_the_page_calls_missing_is_not_declared[zh-tw]
+    E AssertionError: assert {'ollama', 'omlx'} == set()
+    E Extra items in the left set:
+    E 'ollama'

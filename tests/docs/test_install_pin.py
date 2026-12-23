@@ -1,6 +1,7 @@
 """Install commands on documentation pages work when pasted (ADR-0003).
 
-Two rules. The first is about the name, the second (T-0048) about the quotes.
+Two rules: the first is about the name, the second (T-0048) about the quotes. The last
+section compares what ``model-providers.md`` says about extras with ``pyproject.toml``.
 
 The package is imported as ``cantus`` and installed as ``cantus-agent``. The
 two spellings are one character apart and only one of them works, so a page
@@ -23,10 +24,16 @@ passes; a message that did not would be fixed, not this test loosened.
 
 The quote rule reads every line of more pages, prose included: extras belong in
 double quotes, because zsh takes a bare ``[serve]`` for a file pattern and Windows
-``cmd.exe`` does not know single quotes. It does not see ``CHANGELOG.md``, which
-the two ``changelog.md`` pages only include, nor a command continued on a second
-line. A bare ``cantus-agent[serve]>=0.7.0`` is reported even where it would be
-right, as in a ``requirements.txt`` example; no page has one.
+``cmd.exe`` does not know single quotes. The name of an extra on its own is fine
+outside a shell fence. The rule does not see:
+
+- ``CHANGELOG.md``, which the two ``changelog.md`` pages only include;
+- outside a shell fence, a command continued on a second line, or one whose
+  installer it does not know (``uvx --from``).
+
+It reports some lines that are right; no page has one today: a comment or program
+output in a shell fence that names an extra, a ``requirements.txt`` line, and a
+sentence that says ``pip install`` without backticks and then has a Markdown link.
 """
 
 from __future__ import annotations
@@ -188,9 +195,9 @@ _UNQUOTED_COMMAND = re.compile(
 
 # The requirement alone, with a version: pasted after an installer, bash takes the
 # ``>`` as a redirection and drops the version without a message.
-_UNQUOTED_VERSIONED = re.compile(r"""(?<!")cantus-agent\[[^\]`]*\][<>=!~]""")
+_UNQUOTED_VERSIONED = re.compile(r"""(?<!")cantus-agent\[[^\]`]*\][ ]*[<>=!~]""")
 
-# In a shell fence the name of an extra is always part of a command, whichever
+# In a shell fence the name of an extra is taken for part of a command, whichever
 # program installs it (``uvx --from cantus-agent[tui]``).
 _UNQUOTED_IN_FENCE = re.compile(r"""(?<!")cantus-agent\[""")
 
@@ -203,7 +210,7 @@ _QUOTE_CHECKED_PAGES: tuple[str, ...] = (
 
 
 def install_quote_problems(text: str, *, name: str) -> list[str]:
-    """Every line of a page that shows extras outside double quotes.
+    """Every line of a page that installs extras outside double quotes.
 
     zsh reads the bare ``[serve]`` as a file pattern and stops with "no matches
     found"; Windows ``cmd.exe`` does not know single quotes.
@@ -232,7 +239,7 @@ def install_quote_problems(text: str, *, name: str) -> list[str]:
 
 @pytest.mark.parametrize("page", _QUOTE_CHECKED_PAGES)
 def test_page_writes_extras_in_double_quotes(page: str) -> None:
-    """A reader can paste the page's install commands into any shell."""
+    """The shell passes the page's extras on to the installer as they are written."""
     text = (ROOT / page).read_text(encoding="utf-8")
 
     assert install_quote_problems(text, name=page) == []
@@ -292,16 +299,21 @@ def test_the_quote_check_rejects_a_command_outside_double_quotes(line: str, shap
     assert problems == [f"p.md:4: {shown} — put the requirement in double quotes"]
 
 
-def test_the_quote_check_rejects_a_bare_requirement_with_a_version() -> None:
-    text = "- `cantus-agent[serve]>=0.7.0` installed.\n"
+@pytest.mark.parametrize("version", [">=0.7.0", " >=0.7.0", "==0.7.0", "~=0.7", "!=0.6.0", "<1"])
+def test_the_quote_check_rejects_a_bare_requirement_with_a_version(version: str) -> None:
+    line = f"- `cantus-agent[serve]{version}` installed."
 
-    assert len(install_quote_problems(text, name="p.md")) == 1
+    problems = install_quote_problems(f"Prose.\n{line}\n", name="p.md")
+
+    assert problems == [f"p.md:2: {line} — put the requirement in double quotes"]
 
 
 def test_the_quote_check_rejects_any_bare_extra_in_a_shell_fence() -> None:
-    text = _page("bash", "uvx --from cantus-agent[tui] cantus tui")
+    line = "uvx --from cantus-agent[tui] cantus tui"
 
-    assert len(install_quote_problems(text, name="p.md")) == 1
+    problems = install_quote_problems(_page("bash", line), name="p.md")
+
+    assert problems == [f"p.md:4: {line} — put the requirement in double quotes"]
 
 
 @pytest.mark.parametrize(
@@ -311,12 +323,20 @@ def test_the_quote_check_rejects_any_bare_extra_in_a_shell_fence() -> None:
         'uv pip install --upgrade "cantus-agent[serve]>=0.7.0"',
         '| `pip install "cantus-agent[mcp]"` | `list[str]` |',
         "| pip install cantus-agent | list[str] |",
+        "pip install cantus-agent; echo list[str]",
+        "pip install cantus-agent && echo list[str]",
         "`pip install cantus-agent` gives you `list[str]`.",
         "- `cantus-agent[serve]` wraps your agent.",
     ],
 )
 def test_the_quote_check_accepts_quoted_commands_and_other_brackets(line: str) -> None:
     assert install_quote_problems(f"{line}\n", name="p.md") == []
+
+
+def test_the_quote_check_accepts_quoted_commands_in_a_shell_fence() -> None:
+    body = 'uv pip install "cantus-agent[serve]>=0.7.0"\nuvx --from "cantus-agent[tui]" cantus tui'
+
+    assert install_quote_problems(_page("bash", body), name="p.md") == []
 
 
 # --- What model-providers.md says about extras (T-0048) ----------------------

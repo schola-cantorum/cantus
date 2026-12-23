@@ -33,15 +33,19 @@ test fails when a page goes back to the bare form.
 | `docs/quickstart-desktop.md` | two shell fences: `serve`, `tui`; `uv pip install` too, as its `mlx` and `openai` fences already are |
 | `docs/site/protocols/adapters.md` and its mirror | eight table cells each |
 | `README.md`, `README.zhTW.md` | seven commands each: single quotes become double (question 2) |
-| `docs/site/channels/{discord,google-chat,line,telegram}.md` and mirrors | the prerequisite `cantus-agent[serve]>=0.7.0`, a requirement with no command, becomes the full quoted command; the version stays |
+| `docs/site/channels/{discord,google-chat,line,telegram}.md` and mirrors | the prerequisite `cantus-agent[serve]>=0.7.0`, a requirement with no command, becomes the full quoted command, in the `uv pip` form because these pages follow the desktop quickstart; the version stays |
 | `docs/site/model-providers.md` and its mirror | the statement about extras |
 | `tests/docs/test_install_pin.py` | the check |
 
 Read and left alone:
 
-- Already in double quotes: `CONTRIBUTING*.md`, `docs/site/tui.md`,
+- Already in double quotes: `docs/site/tui.md`,
   `docs/site/quickstart-providers.md`, `docs/site/protocols/{memory,serve}.md`, `docs/api/`, and the 0.7.1
-  migration guide, whose one bare command (line 1082) quotes a text that no longer appears.
+  migration guide, whose one bare command (line 1082) quotes a text that no longer appears
+  (line 8 names a pin, not a command).
+- **Single quotes, open question.** `CONTRIBUTING.md:54, 63`, `CONTRIBUTING.zhTW.md:45, 54` and
+  `notebooks/README.md:23` work in zsh and bash and fail in `cmd.exe`, like the README commands did. The approved
+  plan called CONTRIBUTING double-quoted, which was wrong. Changing them, and checking them, is the user's call.
 - Notebooks: no `!pip` or `%pip` cell installs an extra. The two smoke notebooks show a single-quoted
   command in a text; it works in both shells.
 - `llms.txt`: names extras, gives no command with one and no version next to an extra.
@@ -82,7 +86,8 @@ macOS 預設的 zsh 會把 `pip install cantus-agent[serve]` 的方括號當成�
 這張票把目前文件裡帶 extras 的安裝指令都加上雙引號，並擴充既有測試，之後有人寫回沒引號的形式就會失敗。
 四個 channel 頁原本只寫 `cantus-agent[serve]>=0.7.0`，改成可以直接貼上的完整指令，版本號不動。
 `model-providers.md` 說沒有 `ollama`、`omlx` 這兩個 extra，與 `pyproject.toml` 不符，一併更正。
-桌面 quickstart 第一步用 uv 建環境，裡面沒有 `pip`，所以同一頁的指令改成 `uv pip install`（問題 1）；
+桌面 quickstart 第一步就用 `uv pip install`，而 uv 建的環境裡沒有 `pip`，所以同一頁的指令改成
+`uv pip install`（問題 1），接在它後面的 channel 頁也一樣；
 README 的單引號改成雙引號，因為 Windows 的 `cmd.exe` 不認單引號（問題 2）。
 舊版遷移指南、adapters 舊筆記與 CHANGELOG 屬於歷史紀錄，只列出位置、不改（問題 3）；要不要另開票由你決定。
 

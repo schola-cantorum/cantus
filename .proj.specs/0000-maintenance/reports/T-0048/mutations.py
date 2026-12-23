@@ -1,9 +1,9 @@
-"""Mutations for the G rows of T-0048. Run from the repository root:
+"""Mutations for the G rows of T-0048, and the old statement put back for row 3. Run from the repository root:
 
     .venv/bin/python .proj.specs/0000-maintenance/reports/T-0048/mutations.py
 
 Each mutation is made in its own temporary copy of the pages and tests; the checkout is only read.
-A mutation counts as caught when the named test, and that one, is among the failures.
+A mutation counts as caught when the named test is among the failures; the assertion printed is that test's own.
 """
 
 import re
@@ -36,8 +36,10 @@ MUTATIONS = [
     ("5", "read shell fences only", CHECK, "        if _UNQUOTED_COMMAND.search(line)\n", "        if (number in in_shell_fence and _UNQUOTED_COMMAND.search(line))\n", REJECT),
     ("6", "do not stop at a backtick", CHECK, ARGS, '(?:"[^"`]*"|[^"|;&\\[])*', ACCEPT),
     ("6", "do not stop at a vertical bar", CHECK, ARGS, '(?:"[^"`]*"|[^"`;&\\[])*', ACCEPT),
+    ("6", "do not stop at a semicolon", CHECK, ARGS, '(?:"[^"`]*"|[^"`|&\\[])*', ACCEPT),
+    ("6", "do not stop at an ampersand", CHECK, ARGS, '(?:"[^"`]*"|[^"`|;\\[])*', ACCEPT),
     ("6", "ignore double quotes", CHECK, ARGS, "(?:[^`|;&\\[])*", ACCEPT),
-    ("7", "list only the English pages", CHECK, 'for path in SITE.rglob("*.md"))', 'for path in SITE.rglob("*.md") if "zh-tw" not in path.parts)', "test_the_quote_check_covers_every_page"),
+    ("7", "list only the English pages", CHECK, 'for path in SITE.rglob("*.md"))', 'for path in SITE.rglob("*.md") if "zh-tw" not in path.parts)', "test_the_quote_check_covers_every_page_it_was_written_for"),
     ("8", "bare command: shell fence", "docs/site/quickstart-desktop.md", 'uv pip install "cantus-agent[mlx]"', "uv pip install cantus-agent[mlx]", f"{PAGE}[docs/site/quickstart-desktop.md]"),
     ("8", "bare command: table cell", "docs/site/protocols/adapters.md", '`pip install "cantus-agent[openhands]"`', "`pip install cantus-agent[openhands]`", f"{PAGE}[docs/site/protocols/adapters.md]"),
     ("8", "bare requirement: channel page", "docs/site/channels/line.md", '"cantus-agent[serve]>=0.7.0"', "cantus-agent[serve]>=0.7.0", f"{PAGE}[docs/site/channels/line.md]"),
@@ -77,7 +79,11 @@ def run(mutation: tuple[str, ...] | None) -> tuple[bool, str]:
     others = sorted({name.split("[")[0] for name in failed if not name.startswith(expected)})
     # Exit 1 means tests ran and some failed; an error in a fixture or import proves nothing.
     caught = done.returncode == 1 and " error" not in tail and any(name.startswith(expected) for name in failed)
-    return caught, f"{tail}; by {expected}" + (f"; also {', '.join(others)}" if others else "")
+    # The first assertion pytest prints under the heading of the named test.
+    section = re.search(rf"^_+ {re.escape(expected)}.*? _+$(.*?)(?=^_{{3,}}|^=)", out, flags=re.DOTALL | re.MULTILINE)
+    shown = re.findall(r"^E +(\S.*)$", section.group(1), flags=re.MULTILINE) if section else []
+    detail = f"{tail}; expected {expected}" + (f"; also {', '.join(others)}" if others else "")
+    return caught, detail + "".join(f"\n    E {line[:190]}" for line in shown[:3])
 
 
 with ThreadPoolExecutor(max_workers=4) as pool:

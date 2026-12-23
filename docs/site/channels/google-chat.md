@@ -8,7 +8,7 @@ This walkthrough takes a Google Chat app from zero to a working echo bot on `can
 
 - A [Google Cloud](https://console.cloud.google.com/) account (Google Workspace or a regular Gmail account both work).
 - A [Google Chat space](https://chat.google.com/) you can administer, to use as the test target.
-- `cantus-agent[serve]` 0.7.0 or later installed (`pip install "cantus-agent[serve]>=0.7.0"`).
+- `cantus-agent[serve]` 0.7.0 or later installed (`uv pip install "cantus-agent[serve]>=0.7.0"`).
 - A laptop on any OS. `google-cloud-pubsub` and its transitive dependency `grpcio` ship prebuilt wheels for Linux x86_64, macOS arm64 and x86_64, and Windows AMD64.
 - **No** `cloudflared`, `ngrok`, or any tunnel.
 

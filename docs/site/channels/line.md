@@ -5,7 +5,7 @@ This walkthrough takes you from zero to a LINE official account wired into `cant
 ## 0. What you'll need
 
 - A [LINE Developers Console](https://developers.line.biz/console/) account (sign in with the LINE app).
-- `cantus-agent[serve]` 0.7.0 or later installed (`pip install "cantus-agent[serve]>=0.7.0"`), and `cloudflared`.
+- `cantus-agent[serve]` 0.7.0 or later (`uv pip install "cantus-agent[serve]>=0.7.0"`) and `cloudflared`, both installed.
 - A laptop. The OS doesn't matter.
 
 ## 1. Create a Messaging API channel in the LINE Developers Console
