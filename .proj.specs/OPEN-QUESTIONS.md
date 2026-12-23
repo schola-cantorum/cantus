@@ -1074,7 +1074,7 @@ case; epic 0002 now carries C2. Recorded by T-0031 from the retrospective's cand
 - Verified: the one-off exception and its terms
   (`.proj.specs/0001-tool-rename-phase-one/review/chain-analysis.md:213-229`).
 - Added on 2026-12-23: the second case has come, and both conditions of "Revisit when" are met. Epic 0002 closes on sixteen exceptions (OQ-026, twelve; OQ-027,
-  four). The user approved fifteen of them in two answers and the last, K1's remainder, in a third and a fourth, **not case by case as "Blocks" below asks**, and nothing but a person rereads their conditions. A clause is proposal P-14 of
+  four). The user approved fifteen of them in two answers, **not case by case as "Blocks" below asks**, and of the last, K1's remainder, form (a) together with two other points in a third and forms (b) and (c) by themselves in a fourth; and nothing but a person rereads their conditions. A clause is proposal P-14 of
   `.proj.specs/0002-serve-hardening/review/retrospective.md`, which the user has not decided; so this stays open.
 
 **Blocks.** Nothing now; a second exception would need the user's approval case by case, as C2 did.
@@ -1129,7 +1129,7 @@ inferred:
 ## OQ-026 — Which chains of epic 0002 stand as accepted risks, and what reopens each one?
 
 **Deferred on:** 2026-12-23
-**Status:** resolved (2026-12-23): accepted by the user; the terms below stay in force
+**Status:** resolved (2026-12-23): accepted by the user; the terms below stay in force. One part is undecided: who can use K1's remainder besides a web page
 
 **Resolution.** Four answers of the user, all on 2026-12-23. The first two were relayed to T-0059 by the coordinating session; the last two were given to T-0059's session itself:
 
@@ -1140,18 +1140,20 @@ inferred:
 
 3. T-0059's session put three points: accept what is left of K1; confirm the reading of K8's condition; the epic can be closed. It asked 「這三點都同意，並在 PR #112 合入後關閉 epic 0002 嗎？」. The user:
    「三點都同意」. Of K1's remainder the user had then been told only the middleware that sends the request to a Tool.
-4. The session then described the other two forms, said that authentication does not stop them, gave the condition of the first row below for all three, and asked 「K1 剩下的另外兩種情形，也比照接受嗎？」. The user: 「也接受」.
+   #112 was merged without this answer; #113 carried it (the analysis, "Epic 0002 is closed").
+4. The session then described the other two forms, said that authentication does not stop them, gave the condition of the first row below for all three, and asked 「K1 剩下的另外兩種情形，也比照接受嗎？」. The user: 「也接受」. The coordinating session asked
+   the same with the condition in the question; the user: 「比照接受」.
 
-The full texts are in T-0059. In English: the user agreed to accept eleven chains on conditions, for K17, K22 and K23 on the condition that the serve page names the risk, then K1's remainder and the reading of
+The full texts are in T-0059; the coordinating session's own question under 4 is in T-0063. In English: the user agreed to accept eleven chains on conditions, for K17, K22 and K23 on the condition that the serve page names the risk, then K1's remainder and the reading of
 K8. The eleven were approved together, unlike C2 of epic 0001, which was approved by itself.
 
 **Reason.** `docs/agents/review.md` wants a ticket for every chain that crosses a trust boundary before an epic is called done.
-For these twelve the user recorded an exception instead. This entry holds the terms, so that they are not only in the
+It has no clause for exceptions; that is OQ-024. For these twelve the user decided on an exception all the same. This entry holds the terms, so that they are not only in the
 close-out's analysis. What each chain does, and its evidence: `.proj.specs/0002-serve-hardening/review/chain-analysis.md`.
 
 | Chain | Accepted risk, in one line | Reopens when |
 |---|---|---|
-| K1, what is left (T-0060's S3; low) | needs a route under `/channels/` and code of the student's own. Middleware that sends that route's path to a Tool lets a web page run the Tool, with auth `none`. **With auth on as well:** middleware that sends it to another route of the student's, or a route class whose `matches()` declines a request that a wider route of the same router then serves, lets a web page run that route unchecked | the serve page no longer says so ("Middleware you add" and the sentence there on `matches()`) |
+| K1, what is left (T-0060's S3; low) | a route under `/channels/` and code of the student's own let a request reach another route unchecked; the three forms are below the table | the serve page no longer says so ("Middleware you add"); how to check, below the table |
 | K5 (P2) | `cantus tui` sends the credential of your own server to whatever server `--url` names | the way the client gets its credential changes (OQ-027), or a page recommends watching several servers |
 | K8 (P2) | with auth on and `dashboard_requires_auth=False`, `/events` needs no credential and returns stored values as they are | `/events`, persistence or what the dashboard flag opens changes, or a page shows persistence and the flag together; how to check, below |
 | K9 (P1) | auth `none` behind a relay that adds no header: a remote client runs Tools | cantus documents another relay as supported, or a relay of this kind is measured to carry a usable mark |
@@ -1164,9 +1166,44 @@ close-out's analysis. What each chain does, and its evidence: `.proj.specs/0002-
 | K22 (P2) | with auth `none`, a student's page that repeats its input unescaped lets any web page run Tools | the serve page no longer says so ("Own origins") |
 | K23 (P2) | `include_router` with the router of the served app drops every check, once the outer application starts | the serve page no longer says so ("An application of your own") |
 
+**K1's remainder**, each form with a route declared under `/channels/` (`.proj.specs/0000-maintenance/reports/T-0063/s3.txt`):
+
+- (a) middleware that sends that path to a Tool: with auth `none` the Tool runs.
+- (b) middleware that sends it to another route of the student's, or changes the method (run) or a header (read, `security-T-0060.md` S3) so that another route answers: that route runs, with auth `none` and `bearer`.
+- (c) a route class (run), or a router class nested in the router (read, `cantus/serve/_guard.py`), whose `matches()` declines a request that a wider route of the same included router, such as `/{a}/{b}`, then serves: that
+  route runs, with auth `none` and `bearer`. On FastAPI versions that copy an included router's routes this does not happen (read).
+
+What is skipped is the guard's own checks: remote gate, `Host`, `Origin`, JSON only. The credential check that a route carries itself still runs. So with auth `bearer` a Tool, or a target that lists `require_auth`, answers 401
+to a request without the token.
+
+Who gets through that would be refused at the target's own path:
+
+| Sender | auth `none` | auth `bearer`, target without `require_auth` | auth `bearer`, a Tool or a target with `require_auth` |
+|---|---|---|---|
+| a web page without the token (cross-site or DNS rebinding) | yes | yes | no |
+| a DNS rebinding page that has the valid token | yes | yes | yes (400 at its own path) |
+| a caller through a tunnel, without the token | yes | yes (400 at its own path; close to K10) | no |
+| a caller from the LAN, without the token | yes, if the server can be reached there | no: the route answers it directly as well | no |
+
+`cantus serve` does not start on a non-loopback address with auth `none` unless the opt-out is set, and with the opt-out the remote gate is open anyway (read). So the LAN cell under `none` needs a server that the student starts
+on such an address while `Settings.host` still says loopback. Nothing stops `uvicorn.run(app, host="0.0.0.0")`, which a student who adds such middleware may well write. A plain cross-site page cannot send the token: the browser asks first, and the
+preflight gets 405 without a CORS header (run). A request with a foreign `Origin` and the token that does arrive runs the target (run); a page could send it only where the student's own CORS middleware lets it.
+
+A WebSocket route is worse off: (b) was run for one, and all four senders without the token read it, with auth `none` and `bearer`; `require_auth` cannot serve a WebSocket route. The senders were simulated in process: the LAN by the
+address, the tunnel by its headers. `api-key` was not run.
+
+**Undecided: the wider group of senders.** When accepting, the user was told of web pages, and that authentication does not stop (b) and (c). That `require_auth` does stop them makes the accepted risk narrower. The callers through a
+tunnel and from the LAN, the page with the token, and WebSocket routes make it wider. The user was told of the first two after #113 was merged, was asked to say so if it changed their decision, and answered 「做更正 PR」, which is not
+recorded as an acceptance; the last two are put to them with T-0063's pull request. The acceptance above does not cover this group until the user says so. It needs their word before the next epic enters stage 1 or stage 4 (as OQ-027),
+or a ticket. It does not reopen epic 0002: the user closed it, and the forms and what brings them back are the same.
+
+How to check the condition, which reads 「serve 頁不再寫明這些風險時，就重新檢視」 as the user saw it and governs: it is met when the page loses the sense of either of these two statements. Both are at `docs/site/protocols/serve.md:221` on `5363667`, and in the
+zh-tw mirror: "if a middleware of yours changes them afterwards, the request can end up at another route, where the checks would have refused it", and "a route or router class that overrides `matches()` can also lead to an unchecked
+route". The user has not been asked about this way of checking.
+
 The sentences in the last column for K5 to K16 are those of the analysis, which the user could read when answering. For K8 and K12 they were too loose to check, so
-two lists say what to look at at least. **The sentence governs.** The lists were written after the first answer, by T-0059 with the coordinating session; the user was told in
-T-0059's messages that such lists exist, and was not asked about them.
+two lists say what to look at at least. **The sentence governs.** The lists were written after the first answer, by T-0059 with the coordinating session; the user has
+not been asked about them.
 
 **K8.** Compare with `d89843b`, other settings at their defaults, cantus's own routes only. It has changed at least when:
 
@@ -1176,7 +1213,8 @@ T-0059's messages that such lists exist, and was not asked about them.
 
 **How "shows together" is read, confirmed by the user on 2026-12-23** (third answer): a page that *recommends doing both*. By the letter the condition was met when the user first accepted it and still
 is: the serve page tells how to turn the flag off in one section ("Whether the dashboard requires auth") and how to attach a store in another (`GET /events`), and there warns that a request then
-needs no credential to read the events; the 0.7.1 guide names both in a warning. The user was told this, and that the reading is narrower than the sentence.
+needs no credential to read the events; the 0.7.1 guide names both in a warning. The user was told that by the letter it is met now, because the serve
+page teaches both steps, and that the reading is narrower than the sentence; the rest of this paragraph is the record's.
 
 **K12.** It has happened at least when:
 
@@ -1184,7 +1222,7 @@ needs no credential to read the events; the 0.7.1 guide names both in a warning.
 2. an issue in this repository, or the user, reports a server that ran with a placeholder token.
 
 **Evidence.** On `cd95d55` (2026-12-23) no condition holds: `.proj.specs/0000-maintenance/reports/T-0059/conditions.md`, which says per chain what was run and what was
-read. Where a reader of 0.7.1 can learn of each: the analysis, decision 4. K8, K12 and K15 are on the pages but not in the CHANGELOG, K15 there only for `allowed_origins`; K1's remainder is on the serve page only.
+read, and for K1's remainder the two statements quoted above (on `5363667`). Where a reader of 0.7.1 can learn of each: the analysis, decision 4. K8, K12 and K15 are on the pages but not in the CHANGELOG, K15 there only for `allowed_origins`; K1's remainder is on the serve page only.
 
 **Blocks.** Nothing.
 

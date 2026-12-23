@@ -1,0 +1,125 @@
+fastapi 0.168.4
+== (a) the path sent to a Tool; auth none
+  page, cross-site text/plain  200 ran=['Tool'] | /tools/add itself: 403 ran=[]
+  page, DNS rebinding          200 ran=['Tool'] | /tools/add itself: 400 ran=[]
+  page, DNS rebinding, token   200 ran=['Tool'] | /tools/add itself: 400 ran=[]
+  foreign Origin, token        200 ran=['Tool'] | /tools/add itself: 403 ran=[]
+  through a tunnel             200 ran=['Tool'] | /tools/add itself: 403 ran=[]
+  from the LAN                 200 ran=['Tool'] | /tools/add itself: 403 ran=[]
+== (a) the path sent to a Tool; auth bearer
+  page, cross-site text/plain  401 ran=[] | /tools/add itself: 403 ran=[]
+  page, DNS rebinding          401 ran=[] | /tools/add itself: 400 ran=[]
+  page, DNS rebinding, token   200 ran=['Tool'] | /tools/add itself: 400 ran=[]
+  foreign Origin, token        200 ran=['Tool'] | /tools/add itself: 403 ran=[]
+  through a tunnel             401 ran=[] | /tools/add itself: 401 ran=[]
+  from the LAN                 401 ran=[] | /tools/add itself: 401 ran=[]
+== (b) the path sent to another route of the student's; auth none
+  page, cross-site text/plain  200 ran=['own route'] | /private itself: 403 ran=[]
+  page, DNS rebinding          200 ran=['own route'] | /private itself: 400 ran=[]
+  page, DNS rebinding, token   200 ran=['own route'] | /private itself: 400 ran=[]
+  foreign Origin, token        200 ran=['own route'] | /private itself: 403 ran=[]
+  through a tunnel             200 ran=['own route'] | /private itself: 403 ran=[]
+  from the LAN                 200 ran=['own route'] | /private itself: 403 ran=[]
+== (b) the path sent to another route of the student's; auth bearer
+  page, cross-site text/plain  200 ran=['own route'] | /private itself: 403 ran=[]
+  page, DNS rebinding          200 ran=['own route'] | /private itself: 400 ran=[]
+  page, DNS rebinding, token   200 ran=['own route'] | /private itself: 400 ran=[]
+  foreign Origin, token        200 ran=['own route'] | /private itself: 403 ran=[]
+  through a tunnel             200 ran=['own route'] | /private itself: 400 ran=[]
+  from the LAN                 200 ran=['own route'] | /private itself: 200 ran=['own route']
+== (b) the same, that route lists require_auth; auth none
+  page, cross-site text/plain  200 ran=['own route'] | /private itself: 403 ran=[]
+  page, DNS rebinding          200 ran=['own route'] | /private itself: 400 ran=[]
+  page, DNS rebinding, token   200 ran=['own route'] | /private itself: 400 ran=[]
+  foreign Origin, token        200 ran=['own route'] | /private itself: 403 ran=[]
+  through a tunnel             200 ran=['own route'] | /private itself: 403 ran=[]
+  from the LAN                 200 ran=['own route'] | /private itself: 403 ran=[]
+== (b) the same, that route lists require_auth; auth bearer
+  page, cross-site text/plain  401 ran=[] | /private itself: 403 ran=[]
+  page, DNS rebinding          401 ran=[] | /private itself: 400 ran=[]
+  page, DNS rebinding, token   200 ran=['own route'] | /private itself: 400 ran=[]
+  foreign Origin, token        200 ran=['own route'] | /private itself: 403 ran=[]
+  through a tunnel             401 ran=[] | /private itself: 401 ran=[]
+  from the LAN                 401 ran=[] | /private itself: 401 ran=[]
+== (b) the method changed, a wider route answers; auth none
+  page, cross-site text/plain  200 ran=['own route'] | DELETE /bot/demo itself: 403 ran=[]
+  page, DNS rebinding          200 ran=['own route'] | DELETE /bot/demo itself: 400 ran=[]
+  page, DNS rebinding, token   200 ran=['own route'] | DELETE /bot/demo itself: 400 ran=[]
+  foreign Origin, token        200 ran=['own route'] | DELETE /bot/demo itself: 403 ran=[]
+  through a tunnel             200 ran=['own route'] | DELETE /bot/demo itself: 403 ran=[]
+  from the LAN                 200 ran=['own route'] | DELETE /bot/demo itself: 403 ran=[]
+== (b) the method changed, a wider route answers; auth bearer
+  page, cross-site text/plain  200 ran=['own route'] | DELETE /bot/demo itself: 403 ran=[]
+  page, DNS rebinding          200 ran=['own route'] | DELETE /bot/demo itself: 400 ran=[]
+  page, DNS rebinding, token   200 ran=['own route'] | DELETE /bot/demo itself: 400 ran=[]
+  foreign Origin, token        200 ran=['own route'] | DELETE /bot/demo itself: 403 ran=[]
+  through a tunnel             200 ran=['own route'] | DELETE /bot/demo itself: 400 ran=[]
+  from the LAN                 200 ran=['own route'] | DELETE /bot/demo itself: 200 ran=['own route']
+== (b) the same, that route lists require_auth; auth none
+  page, cross-site text/plain  200 ran=['own route'] | DELETE /bot/demo itself: 403 ran=[]
+  page, DNS rebinding          200 ran=['own route'] | DELETE /bot/demo itself: 400 ran=[]
+  page, DNS rebinding, token   200 ran=['own route'] | DELETE /bot/demo itself: 400 ran=[]
+  foreign Origin, token        200 ran=['own route'] | DELETE /bot/demo itself: 403 ran=[]
+  through a tunnel             200 ran=['own route'] | DELETE /bot/demo itself: 403 ran=[]
+  from the LAN                 200 ran=['own route'] | DELETE /bot/demo itself: 403 ran=[]
+== (b) the same, that route lists require_auth; auth bearer
+  page, cross-site text/plain  401 ran=[] | DELETE /bot/demo itself: 403 ran=[]
+  page, DNS rebinding          401 ran=[] | DELETE /bot/demo itself: 400 ran=[]
+  page, DNS rebinding, token   200 ran=['own route'] | DELETE /bot/demo itself: 400 ran=[]
+  foreign Origin, token        200 ran=['own route'] | DELETE /bot/demo itself: 403 ran=[]
+  through a tunnel             401 ran=[] | DELETE /bot/demo itself: 401 ran=[]
+  from the LAN                 401 ran=[] | DELETE /bot/demo itself: 401 ran=[]
+== (c) a route class with its own matches(), a wider route of the router answers; auth none
+  page, cross-site text/plain  200 ran=['own route'] | /bot/demo itself: 403 ran=[]
+  page, DNS rebinding          200 ran=['own route'] | /bot/demo itself: 400 ran=[]
+  page, DNS rebinding, token   200 ran=['own route'] | /bot/demo itself: 400 ran=[]
+  foreign Origin, token        200 ran=['own route'] | /bot/demo itself: 403 ran=[]
+  through a tunnel             200 ran=['own route'] | /bot/demo itself: 403 ran=[]
+  from the LAN                 200 ran=['own route'] | /bot/demo itself: 403 ran=[]
+== (c) a route class with its own matches(), a wider route of the router answers; auth bearer
+  page, cross-site text/plain  200 ran=['own route'] | /bot/demo itself: 403 ran=[]
+  page, DNS rebinding          200 ran=['own route'] | /bot/demo itself: 400 ran=[]
+  page, DNS rebinding, token   200 ran=['own route'] | /bot/demo itself: 400 ran=[]
+  foreign Origin, token        200 ran=['own route'] | /bot/demo itself: 403 ran=[]
+  through a tunnel             200 ran=['own route'] | /bot/demo itself: 400 ran=[]
+  from the LAN                 200 ran=['own route'] | /bot/demo itself: 200 ran=['own route']
+== (c) the same, that route lists require_auth; auth none
+  page, cross-site text/plain  200 ran=['own route'] | /bot/demo itself: 403 ran=[]
+  page, DNS rebinding          200 ran=['own route'] | /bot/demo itself: 400 ran=[]
+  page, DNS rebinding, token   200 ran=['own route'] | /bot/demo itself: 400 ran=[]
+  foreign Origin, token        200 ran=['own route'] | /bot/demo itself: 403 ran=[]
+  through a tunnel             200 ran=['own route'] | /bot/demo itself: 403 ran=[]
+  from the LAN                 200 ran=['own route'] | /bot/demo itself: 403 ran=[]
+== (c) the same, that route lists require_auth; auth bearer
+  page, cross-site text/plain  401 ran=[] | /bot/demo itself: 403 ran=[]
+  page, DNS rebinding          401 ran=[] | /bot/demo itself: 400 ran=[]
+  page, DNS rebinding, token   200 ran=['own route'] | /bot/demo itself: 400 ran=[]
+  foreign Origin, token        200 ran=['own route'] | /bot/demo itself: 403 ran=[]
+  through a tunnel             401 ran=[] | /bot/demo itself: 400 ran=[]
+  from the LAN                 401 ran=[] | /bot/demo itself: 401 ran=[]
+== control: middleware as in (a), no route under /channels/; auth none
+  page, cross-site text/plain  403 ran=[] | /tools/add itself: 403 ran=[]
+  page, DNS rebinding          400 ran=[] | /tools/add itself: 400 ran=[]
+  page, DNS rebinding, token   400 ran=[] | /tools/add itself: 400 ran=[]
+  foreign Origin, token        403 ran=[] | /tools/add itself: 403 ran=[]
+  through a tunnel             403 ran=[] | /tools/add itself: 403 ran=[]
+  from the LAN                 403 ran=[] | /tools/add itself: 403 ran=[]
+== control: middleware as in (a), no route under /channels/; auth bearer
+  page, cross-site text/plain  403 ran=[] | /tools/add itself: 403 ran=[]
+  page, DNS rebinding          400 ran=[] | /tools/add itself: 400 ran=[]
+  page, DNS rebinding, token   400 ran=[] | /tools/add itself: 400 ran=[]
+  foreign Origin, token        403 ran=[] | /tools/add itself: 403 ran=[]
+  through a tunnel             400 ran=[] | /tools/add itself: 401 ran=[]
+  from the LAN                 401 ran=[] | /tools/add itself: 401 ran=[]
+== the preflight a browser sends before "foreign Origin, token", form (a)
+  auth none   405 access-control headers=[]
+  auth bearer 405 access-control headers=[]
+== (b) for a WebSocket: /channels/ws sent to the student's /ws, no token
+  auth none   page, cross-site text/plain  /channels/ws: read 'own route' | /ws: 403
+  auth none   page, DNS rebinding          /channels/ws: read 'own route' | /ws: 400
+  auth none   through a tunnel             /channels/ws: read 'own route' | /ws: 403
+  auth none   from the LAN                 /channels/ws: read 'own route' | /ws: 403
+  auth bearer page, cross-site text/plain  /channels/ws: read 'own route' | /ws: 403
+  auth bearer page, DNS rebinding          /channels/ws: read 'own route' | /ws: 400
+  auth bearer through a tunnel             /channels/ws: read 'own route' | /ws: 400
+  auth bearer from the LAN                 /channels/ws: read 'own route' | /ws: read 'own route'
