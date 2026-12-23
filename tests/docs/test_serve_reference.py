@@ -36,7 +36,10 @@ def _type_as_written(annotation: object) -> str:
 def test_the_configuration_table_has_every_settings_field_as_it_is(locale: str) -> None:
     text = (SITE / f"{locale}protocols/serve.md").read_text(encoding="utf-8")
     section = text.split("\n## Configuration\n", 1)[1].split("\n## ", 1)[0]
-    rows = [match for line in section.splitlines() if (match := _ROW.match(line))]
+    # Every table row but the header and its rule; one that is not a field row must not hide.
+    lines = [line for line in section.splitlines() if line.startswith("|")][2:]
+    rows = [match for line in lines if (match := _ROW.match(line))]
+    assert len(rows) == len(lines)
 
     table = [(row["field"], row["type"], row["default"]) for row in rows]
 

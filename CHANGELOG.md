@@ -6,7 +6,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-> **0.7.1 是含破壞性變更的 patch release。** `cantus serve` 會拒絕 0.7.0 接受的一些請求，沒開 auth 時也不再能綁定非 loopback 的位址。會停止運作的有：沒開 auth 時，區網的 client 與經過會加標頭的 tunnel 或反向代理的 client；別的 origin 上的網頁；沒帶 `Content-Type: application/json` 的 `curl -d`；不認得的 `Host` 名稱；開了 auth 之後用瀏覽器開 `/docs`；以及沒開 auth 時，用預設 base URL（`http://testserver`）的 in-process 測試。使用 `cantus.tui` Python API 的程式也可能要改。`~=0.7.0`、`>=0.7` 這類版本條件都會裝到這一版；想留在原版，請把版本釘在 `cantus-agent==0.7.0`（連同你用的 extra，例如 `pip install "cantus-agent[serve]==0.7.0"`）。0.7.0 仍有這一版修掉的弱點（C2、OQ-017、OQ-018、OQ-020，見「安全性」），所以請只綁 loopback，並用 `--auth-mode bearer` 啟動。逐項的修改前後程式碼見 [`MIGRATION_v0.7.0_to_v0.7.1.md`](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md)。
+> **0.7.1 是含破壞性變更的 patch release。** `cantus serve` 會拒絕 0.7.0 接受的一些請求，沒開 auth 時也不再能綁定非 loopback 的位址。會停止運作的有：沒開 auth 時，區網的 client 與經過會加標頭的 tunnel 或反向代理的 client；別的 origin 上的網頁；沒帶 `Content-Type: application/json` 的 `curl -d`；不認得的 `Host` 名稱；開了 auth 之後用瀏覽器開 `/docs`；以及用預設 base URL（`http://testserver`）的 in-process 測試（開了 auth 時，只有沒帶憑證、打到開放路由的會失敗）。使用 `cantus.tui` Python API 的程式也可能要改。`~=0.7.0`、`>=0.7` 這類版本條件都會裝到這一版；想留在原版，請把版本釘在 `cantus-agent==0.7.0`（連同你用的 extra，例如 `pip install "cantus-agent[serve]==0.7.0"`）。0.7.0 仍有這一版修掉的弱點（C2、OQ-017、OQ-018、OQ-020，見「安全性」），所以請只綁 loopback，並用 `--auth-mode bearer` 啟動。逐項的修改前後程式碼見 [`MIGRATION_v0.7.0_to_v0.7.1.md`](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md)。
 
 ### 💥 Breaking Changes
 
@@ -54,7 +54,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 這一版修掉 0.7.0 列為已知、尚未修正的四項：
 
-- **C2**（瀏覽器網頁可以執行 tool）：由 `Host`、`Origin` 與只收 JSON 的檢查，擋下會執行 tool 的跨站請求與 DNS rebinding。這些檢查不能取代 auth：能自訂標頭的程式與同一台機器上的其他使用者不受它們限制，所以連 loopback 也建議開 bearer。跨站的 `GET` 可以不帶 `Origin`，這時不會被擋，所以不要讓自己加的 `GET` 路由改動任何東西。抵達這台機器其他 IP 位址的請求不經過 `Host` 與 `Origin` 檢查：開了 auth 時靠 auth 擋；用 opt-out 時沒有 auth 可靠，DNS rebinding 的網頁可以執行每個 tool。([#87], [#88], [#90])
+- **C2**（瀏覽器網頁可以執行 tool）：由 `Host`、`Origin` 與只收 JSON 的檢查，擋下會執行 tool 的跨站請求與 DNS rebinding。這些檢查不能取代 auth：能自訂標頭的程式與同一台機器上的其他使用者不受它們限制，所以連 loopback 也建議開 bearer。跨站的 `GET` 可以不帶 `Origin`，這時不會被擋，所以不要讓自己加的 `GET` 路由改動任何東西。抵達這台機器其他 IP 位址的請求不經過 `Host` 與 `Origin` 檢查：開了 auth 時靠 auth 擋；用 opt-out 時沒有 auth 可以依靠，DNS rebinding 的網頁可以執行每個 tool。([#87], [#88], [#90])
 - **OQ-017**（沒開 auth 也能綁定非 loopback 的 host）：改為拒絕啟動，見上方。([#87])
 - **OQ-018**（開了 auth 之後文件路由仍然公開）：文件路由改為需要憑證。([#91])
 - **OQ-020**（`cantus tui` 把 server 的字串當成 Textual markup）：改以純文字顯示，控制字元與看不見的格式字元會跳脫。([#96])
@@ -62,7 +62,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 已知、這一版尚未修正：
 
-- **`cantus tui` 可能在當掉時把 token 印在終端機上**（0.7.0 也有）：`cantus tui` 在啟動時當掉的話，用了 `--auth-mode` 時錯誤畫面會印出 token，而且結束狀態是 0。已知會這樣的情況有：token 含有非 ASCII 字元；`ALL_PROXY`、`HTTP_PROXY` 或 `HTTPS_PROXY`（大小寫都算）指向 SOCKS proxy 而沒有安裝 `socksio`，或使用不支援的 scheme（例如 `socks4://`）；`SSL_CERT_FILE` 指向不存在的檔案。修正排在 0.7.1 之後的版本。在那之前，請使用只含 ASCII 字元的 token，並在執行 `cantus tui` 前取消設定這些變數；`socks5://` 也可以改為安裝 `socksio`，但這對 `socks4://` 沒有用。token 如果已經顯示在畫面上，請換一個，也不要分享那個畫面。
+- **`cantus tui` 可能在當掉時把 token 印在終端機上**（0.7.0 也有）：已知在下列情況，`cantus tui` 會在啟動時當掉，結束狀態是 0；用了 `--auth-mode` 時，錯誤畫面還會印出 token：token 含有非 ASCII 字元；`ALL_PROXY`、`HTTP_PROXY` 或 `HTTPS_PROXY`（大小寫都算）指向 SOCKS proxy 而沒有安裝 `socksio`，或使用不支援的 scheme（例如 `socks4://`）；`SSL_CERT_FILE` 指向不存在的檔案。修正排在 0.7.1 之後的版本。在那之前，請使用只含 ASCII 字元的 token，並在執行 `cantus tui` 前取消設定這些變數；`socks5://` 也可以改為安裝 `socksio`，但這對 `socks4://` 沒有用。token 如果已經顯示在畫面上，請換一個，也不要分享那個畫面。
 - **`orjson` 3.13.0**：`PYSEC-2026-4403`、`PYSEC-2026-4404`、`PYSEC-2026-4405`、`PYSEC-2026-4406`，上游還沒有修正版。問題包括輸出 JSON 時的 heap overflow，以及讀取 JSON 時 key 可能被換成另一個。會裝到它的是 `dspy` 與 `openhands` extra，以及和 `all` 一起安裝的 `langchain` extra。cantus 自己不匯入 `orjson`，`cantus serve` 也不使用它。已知會用到它的情況有：執行 dspy 模組、開啟 LangSmith tracing、OpenHands 開啟 observability，以及執行 LiteLLM proxy。專案沒有限制它的版本，只在 supply-chain audit 裡認列這四筆，版本一變就會重新檢查。([#89])
 - **`pillow` 13.0.0**：`CVE-2026-137940`，以 `ImageMath` 處理不可信的圖片可能讓行程當掉，上游預計在 13.1.0 修正。會裝到它的是 `runtime`、`all`、`huggingface` 與 `openhands` extra。cantus 自己不匯入 `pillow`；專案同樣在 audit 裡認列這一筆，版本一變就會重新檢查。([#95])
 

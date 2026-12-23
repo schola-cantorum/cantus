@@ -274,12 +274,13 @@ port, so the server has no origin of its own there.
 ### Open routes behind a relay check the `Host` name (R3)
 
 With authentication on, a request that a relay marked and that matches a route listing
-`require_auth` still reaches it, whatever its `Host`. Any other request the relay marked (to a route opened by
-`dashboard_requires_auth=False` or `introspection_requires_auth=False`, a path or a method that
-matches nothing, such as a browser's `OPTIONS` preflight, a WebSocket route, a route with
-`require_auth` attached another way) now gets `400 Host not allowed` unless the request carries a
-valid credential or its `Host` is allowed. A monitor that polls `/health` through a tunnel meets
-this. Send the credential, as the changed code below does.
+`require_auth` still reaches it, whatever its `Host`. Any other request the relay marked, if it
+arrived on loopback (to a route opened by `dashboard_requires_auth=False` or
+`introspection_requires_auth=False`, a path or a method that matches nothing, such as a browser's
+`OPTIONS` preflight, a WebSocket route, a route with `require_auth` attached another way) now gets
+`400 Host not allowed` unless the request carries a valid credential or its `Host` is allowed. A
+monitor that polls `/health` through a tunnel meets this. Send the credential, as the changed code
+below does.
 
 **Before (code for v0.7.0):**
 
@@ -625,8 +626,9 @@ the same origins in `allowed_origins`.
 
 `allowed_origins` does not accept `*`. If your middleware says `allow_origins=["*"]`, replace it in
 both places by the origins you use: on a server that other machines can reach, `*` lets every web
-page read the answers and, without authentication, run your tools. If the page calls the server through a tunnel or proxy, put the public name in
-`allowed_hosts` too, because a preflight carries no credential ([R3](#open-routes-behind-a-relay-check-the-host-name-r3)).
+page read the answers and, without authentication, run your tools. If the page calls the server
+through a tunnel or proxy, put the public name in `allowed_hosts` too, because a preflight carries
+no credential ([R3](#open-routes-behind-a-relay-check-the-host-name-r3)).
 
 **Before (code for v0.7.0):**
 
@@ -1083,9 +1085,10 @@ have to change; the exception types are the same.
 
 This entry and the three below concern code that imports from `cantus.tui`. The options of the
 `cantus tui` command are the same, but the server it reads follows the entries above. If you had to
-turn authentication on, add `--auth-mode` and set the token; a LAN address or a tunnel URL then works
-as before. On the server's own machine use `localhost` or `127.0.0.1` in `--url`, not `0.0.0.0`; a
-name of your own has to be in `allowed_hosts`.
+turn authentication on, add `--auth-mode` and set the token; a LAN address or a tunnel URL then
+works as before (a tunnel that keeps its public name in `Host` and does not mark its requests also
+needs that name in `allowed_hosts`). On the server's own machine use `localhost` or `127.0.0.1` in
+`--url`, not `0.0.0.0`; a name of your own has to be in `allowed_hosts`.
 
 - `FetchResult.error` is now `HTTP 401: Authentication required` where it was `HTTP 401`: the
   answer's `detail` follows the status. An answer that is not JSON gives `invalid JSON` without the
