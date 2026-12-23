@@ -185,3 +185,29 @@ It came later the same day, on `0a99ec1` (same `cantus/tui` as now). Titles, kep
 | "the first number that holds with room" | gone before; now also "on an idle M1", which was still too much |
 | `wide-text` never presses `r`, and keeps the cursor on the first row | right; a scenario for it is in T-0049, where it can pass |
 | four behaviours without a test; the number of failures on `60371a8`; 50,586 characters in a pane | the first two were done with the findings above; the table of limits now names the 600 |
+
+## The second round of the outside check
+
+2026-12-23, on `2c0a32e`: two agents of the coordinating session, each checked by another. No P0, nothing wrong in `cantus/`. Their reports are local, in `.scratch/pr102-verify2/` of the worktree `nifty-jones-d24def`.
+
+| Finding (shortened) | Severity | Disposition |
+|---|---|---|
+| the 1 s for an automatic refresh has no size, no definition of "quiet", and no terminal measurement at 80x24 | P1 | `measure/keys.py`, which defines it and prints the machine's state; the plan gives what it measured |
+| T-0049's criterion was in a comment only, without a rule for passing | P1 | in its acceptance criteria, with the rule |
+| the pull request and the ticket do not name the 600 characters more | P1 | named |
+| figures of the pull request that are in no file | P1 | `measure/capacity.py` and its output; 4.64 for 4.86 |
+| seven mutations that no test notices | P2 | tests, and six mutations |
+| a timing test by the wall clock; stale figures | P2 | processor time; corrected |
+
+## Review of the changes for that round
+
+One fresh `harness-reviewer` (`claude-opus-5-6`), reading `d7d8443` only: no P0, four P1, eleven P2.
+
+| Id | Finding (shortened) | Severity | Disposition |
+|---|---|---|---|
+| F1 | the test without a trace took another branch, so its mutation would live | P1 | fixed |
+| F2 | an `r` that does nothing would count as passed | P1 | fixed: the script looks for the refresh |
+| F3 | a run could be repeated until it passes | P1 | fixed: the rule in T-0049 counts the repeats and keeps every output |
+| F4 | the coverage report is older than the tests | P1 | corrected, and run again |
+| F5 to F13 | the script: endless waits, left processes, a time that is a little short, no build in the output, one key only, conditions not checked, wording | P2 | fixed |
+| F14, F15 | two sentences | P2 | fixed |

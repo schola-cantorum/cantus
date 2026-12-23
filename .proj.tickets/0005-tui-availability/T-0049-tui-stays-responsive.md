@@ -39,10 +39,13 @@ that is no longer selected is not drawn.
 - The TUI page and its mirror: `r` does nothing while a refresh runs; the shell prompt can wait for a name
   lookup after `q` (TR-58, TR-59).
 
-- **M4's 1 s with the slowest answer known** (moved here from T-0056 by the user on 2026-12-23): `reports/T-0056/measure/keys.py`, on the machine that
-  runs stage 8 and while it is quiet as that script defines it, with `poll` and with `r`, at 140x40 and at 80x24, 20 presses each: **no press over 1 s in
-  any of the four runs.** A run in which the machine was not quiet, before or after, counts for nothing and is run again. If a press is over, the ticket
-  is not done and the promise goes back to the user; the script, its data and this rule are not made easier.
+- **M4's 1 s with the slowest answer known** (moved here from T-0056 by the user on 2026-12-23): four runs of `reports/T-0056/measure/keys.py`, with CPython
+  3.13 on the machine that runs stage 8 and the wheel of this ticket's last commit: `poll` and `r`, each at 140x40 and at 80x24, 20 pairs of presses each.
+  **Each run has to end with status 0:** no press over 1 s, of either key, and a quiet machine.
+  - Status 1 (a press over 1 s, or one without an effect in 30 s) is a failure. It is not run again until it passes: the ticket is not done, and the promise goes back to the user.
+  - Status 2 (the machine was not quiet, or no result) is run again, three times at most for each of the four; after that the user is asked. **A press over 1 s in
+    such a run is reported to them too.** `r` without a refresh of its own is what this ticket wants while another runs; the script does not count such a press.
+  - The output of every run is kept, also of those that do not count. The script, its data and this rule are not made easier.
 
 ## Review findings carried
 

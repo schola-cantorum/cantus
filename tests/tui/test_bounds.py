@@ -19,6 +19,7 @@ from textual.app import App, ComposeResult  # noqa: E402
 from cantus.tui.app import CantusTUI  # noqa: E402
 from cantus.tui.client import FetchResult  # noqa: E402
 from cantus.tui.widgets import (  # noqa: E402
+    NO_TRACE_TEXT,
     DataflowPane,
     HealthPane,
     InspectorPane,
@@ -215,11 +216,16 @@ async def test_the_same_in_panes_of_lines() -> None:
 @pytest.mark.parametrize("traced", [True, False], ids=["steps", "no trace"])
 async def test_a_cut_in_the_header_of_the_inspector_is_told(key: str, traced: bool) -> None:
     server = client(sessions=[{"id": "r1", key: "s" * (LINE + 1)}], steps=[{}])
+
+    async def not_found(run_id: str) -> FetchResult:
+        return FetchResult(ok=True, data=None, status=404)
+
     if not traced:
-        server.results["workflow"] = None
+        server.workflow = not_found  # type: ignore[method-assign]
     app = _app(server)
     async with app.run_test(size=(140, 40)) as pilot:
         await pilot.pause()
+        assert (NO_TRACE_TEXT in _drawn_text(app.query_one(InspectorPane))) is not traced
         assert app.query_one(InspectorPane).border_title == "Inspector · long text cut"
 
 
@@ -418,7 +424,7 @@ for name, call in CASES.items():
 
 
 def test_the_worst_graphs_and_traces_take_less_than_a_second() -> None:
-    """Of the processor, so that a busy machine does not count, and in an interpreter without the suite's coverage."""
+    """Of the processor, so that a busy machine counts less, and in an interpreter without the suite's coverage."""
     root = Path(__file__).resolve().parents[2]
     done = subprocess.run([sys.executable, "-c", SPEED], cwd=root, capture_output=True, text=True, timeout=120)
 
