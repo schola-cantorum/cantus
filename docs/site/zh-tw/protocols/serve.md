@@ -203,7 +203,7 @@ export CANTUS_SERVE_DASHBOARD_REQUIRES_AUTH=false
 
 如果你設了 `CANTUS_SERVE_AUTH_MODE=bearer` 卻忘了設 `CANTUS_SERVE_BEARER_TOKEN`（或是設了 api-key 模式卻忘了 `CANTUS_SERVE_API_KEY`），`serve()` 會在建構 app 的時候就丟出 `ValueError`。訊息裡會帶著字面的 `BEARER_TOKEN` / `API_KEY`，這樣你就不會誤以為 auth 已經開了、實際上每個請求卻照樣放行。
 
-> ⚠️ **生產環境警示**：`auth_mode` 預設成 `NONE` 是為了讓升級路徑向後相容，**並不是**因為這在生產環境是個合理的預設。一旦你把 cantus serve 暴露到 loopback 之外（綁 `0.0.0.0`、接上 tunnel、部署到 cloud VM），就**必須**把 `auth_mode` 改成 `bearer` 或 `api-key`，並設一個高熵的 token（至少 32 bytes 的隨機字串）。`cantus serve` 本身就是第二道防線：`auth_mode=NONE` 時它拒絕在非 loopback 的 host 上啟動，並且對來自其他電腦、或經過會做標記的中繼的請求回 `403`；詳見[本機與遠端請求](#local-and-remote-requests)。loopback 也擋不住你自己的瀏覽器：你開著的網頁一樣能對 `127.0.0.1` 送出請求。[`Origin` 檢查](#origin-check)和[只收 JSON 的規則](#json-only)會拒絕其中會執行 tool 的請求，但它們只是第二道防線：就算 server 只綁 loopback，也請把 bearer auth 打開。
+> ⚠️ **生產環境警示**：`auth_mode` 預設成 `NONE` 是為了讓升級路徑向後相容，**並不是**因為這在生產環境是個合理的預設。一旦你把 cantus serve 暴露到 loopback 之外（綁 `0.0.0.0`、接上 tunnel、部署到 cloud VM），就**必須**把 `auth_mode` 改成 `bearer` 或 `api-key`，並設一個高熵的 token（至少 32 bytes 的隨機字串）。`cantus serve` 本身就是第二道防線：`auth_mode=NONE` 時它拒絕在非 loopback 的 host 上啟動，並且對來自其他電腦、或經過會做標記的中繼的請求回 `403`；詳見[本機與遠端請求](#local-and-remote-requests)。loopback 也擋不住你自己的瀏覽器：你開著的網頁一樣能對 `127.0.0.1` 送出請求。[`Origin` 檢查](#origin-check)和[只收 JSON 的規則](#json-only)會拒絕其中會執行 tool 的請求，但它們只是第二道防線：就算 server 只綁 loopback，也請把 bearer auth 打開。有一個已知問題是 auth 擋不住的：環境裡 `httptools` 與 `zttp` 都沒有時，uvicorn 用 `h11` 解析 HTTP，一個格式不正確的請求就能讓 `h11` 忙上好幾秒，而且發生在任何檢查之前。送出的人不需要 token，其他人的請求都要等。細節見[變更紀錄](../changelog.md)的 0.7.1 已知問題。
 
 ### 本機與遠端請求 {#local-and-remote-requests}
 

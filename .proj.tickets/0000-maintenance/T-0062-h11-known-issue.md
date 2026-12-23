@@ -4,7 +4,7 @@ title: List the h11 stall of `cantus serve` as a known issue of 0.7.1
 epic: 0000-maintenance
 status: done
 blocked_by: []
-lightweight_reason: One known-issue entry in CHANGELOG.md and the records around it. No change to cantus/ runtime behaviour or public API, and no workflow, dependency, guard-script or test change, so stage 7 does not run.
+lightweight_reason: One known-issue entry in CHANGELOG.md, a few sentences on the serve page and its mirror, and the records around them. No change to cantus/ runtime behaviour or public API, and no workflow, dependency, guard-script or test change, so stage 7 does not run.
 ---
 
 ## Context
@@ -21,14 +21,19 @@ It is not a chain of epic 0002 and does not come from its code, so it has its ow
 One entry in the known issues of `CHANGELOG.md` `[Unreleased]`, passed through `/tw-emoji-release-note`: what happens, who can cause it, how long,
 that 0.7.0 has it too, the upstream pull request, what a reader can do, and what was not measured.
 
+Added to the scope on 2026-12-23 by the coordinating session, after the delta review of the entry: the serve page and its zh-tw mirror say, where they tell the
+reader to turn auth on, that auth does not stop this, and point at the changelog.
+
 Not here: any change of dependency or parser, a limit in `cantus serve`, and the CHANGELOG's other known issues.
 
 ## Acceptance criteria
 
 1. Every statement of the entry is in `research.md` as measured or read, and the entry names what was not measured.
 2. The entry does not recommend a remedy that was not tried.
-3. Only `CHANGELOG.md`, this ticket and `reports/T-0062/` change; `tests/docs` passes and the site builds.
-4. Stage 8: the changelog page of the built site shows the entry, and its link points at the pull request.
+3. Only `CHANGELOG.md`, `docs/site/protocols/serve.md` with its mirror, this ticket and `reports/T-0062/` change; `tests/docs` passes and the site builds.
+4. Stage 8: the changelog page of the built site shows the entry, and its link points at the pull request; the serve page shows the added
+   sentences in both locales, and their link opens the changelog.
+5. The serve page says nothing that the entry does not say.
 
 ## 給使用者（zh-TW）
 
@@ -36,7 +41,7 @@ Not here: any change of dependency or parser, a limit in `cantus serve`, and the
 0.7.0 也有。修正要等上游合入並發行，所以 0.7.1 先寫進已知問題。
 
 讀者能做的是只綁 `127.0.0.1`、前面不放 tunnel 或 proxy，也不要把 port 開放給不信任的網路；同一台電腦上的其他使用者仍然送得到。在 Chromium 裡沒找到讓網頁觸發它的方法，但試的寫法
-不多。經過 Cloudflare Tunnel 時會不會發生沒有測，條目請讀者當作可能發生。`serve.md` 沒有寫這件事，這張票也沒有改它。
+不多。經過 Cloudflare Tunnel 時會不會發生沒有測，條目請讀者當作可能發生。serve 頁也在提醒讀者開 auth 的地方補了一句：auth 擋不住這種停住，細節見變更紀錄。
 
 ## Comments
 
@@ -70,5 +75,5 @@ Not here: any change of dependency or parser, a limit in `cantus serve`, and the
   not mention it. The coordinating session was asked to put it on its checklist for the 0.7.1 release; for later releases the session that prepares one looks at
   PyPI by hand, repeats the measurement of `research.md`, and then removes or corrects the entry. A lower bound on h11 or uvicorn in the `serve` extra would
   be a dependency change and the user's decision.
-- Not changed, and reported to the coordinating session: `docs/site/protocols/serve.md` advises auth for relays and shared machines and does not say that auth does not stop
-  this; a reader of the English pages alone does not learn of it.
+- Scope addition (2026-12-23): `docs/site/protocols/serve.md` did not say that auth does not stop this, which stage 6 had found (F10) and this ticket had reported. The
+  coordinating session decided to add it here; the user sees it at the merge.
