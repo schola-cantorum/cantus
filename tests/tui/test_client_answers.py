@@ -384,9 +384,10 @@ def test_a_head_has_a_limited_number_of_lines(start: bytes, piece: int) -> None:
         for at in range(0, len(answer), piece):
             framing.look_at(answer[at : at + piece])
 
-    look(4094)
+    most = 4095 if start.endswith(b"OK\r\n") else 4096  # the status line is one of them
+    look(most)
     with pytest.raises(httpcore.RemoteProtocolError):
-        look(4098)
+        look(most + 1)
 
 
 def test_the_lines_of_several_heads_do_not_add_up() -> None:
@@ -434,22 +435,50 @@ async def test_a_connection_that_nobody_looks_at_is_not_used(monkeypatch: pytest
     assert server.requests == []
 
 
-async def test_nor_one_whose_tls_nobody_looks_at(tls: ssl.SSLContext, monkeypatch: pytest.MonkeyPatch) -> None:
-    """The same for the TLS on it, here with a scheme that needs it and an event that does not come."""
+@pytest.mark.parametrize(
+    ("renames", "proxy", "seen"),
+    [
+        (["connection"], None, []),
+        (["connection", "proxy"], "https", []),
+        (["proxy"], "https", ["CONNECT"]),
+        (["proxy"], "http", ["CONNECT"]),
+    ],
+)
+async def test_nor_one_whose_tls_nobody_looks_at(
+    renames: list[str], proxy: str | None, seen: list[str], tls: ssl.SSLContext, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The same for the TLS on it, to the proxy or through it."""
     trace = httpcore._trace.Trace.atrace
 
     async def renamed(self: Any, name: str, info: dict[str, Any]) -> None:
-        await trace(self, name.replace("start_tls", "wrap_tls"), info)
+        await trace(self, name.replace("start_tls", "wrap_tls") if self.prefix in renames else name, info)
 
     monkeypatch.setattr(httpcore._trace.Trace, "atrace", renamed)
     async with serve(loopback.answers, tls) as server:
-        client = IntrospectionClient(f"https://localhost:{server.port}", timeout=T)
-        result, _ = await timed(client.snapshot())
-        await client.aclose()
-        await server.all_closed()
+        async with serve(loopback.tunnel(server.port), tls if proxy == "https" else None) as between:
+            if proxy:
+                monkeypatch.setenv("HTTPS_PROXY", f"{proxy}://localhost:{between.port}")
+            client = IntrospectionClient(f"https://localhost:{server.port}", timeout=T)
+            result, _ = await timed(client.snapshot())
+            await client.aclose()
+            await server.all_closed()
+            await between.all_closed()
 
     assert result == UNCHECKED
     assert server.requests == []
+    assert [request.split()[0] for request in between.requests] == seen
+
+
+async def test_a_proxy_that_speaks_tls_itself_works(tls: ssl.SSLContext, monkeypatch: pytest.MonkeyPatch) -> None:
+    async with serve(loopback.answers, tls) as server, serve(loopback.answers, tls) as forwards:
+        async with serve(loopback.tunnel(server.port), tls) as between:
+            monkeypatch.setenv("HTTPS_PROXY", f"https://localhost:{between.port}")
+            monkeypatch.setenv("HTTP_PROXY", f"https://localhost:{forwards.port}")
+            for url in (f"https://localhost:{server.port}", "http://example.invalid"):
+                client = IntrospectionClient(url, timeout=T)
+                result, _ = await timed(client.snapshot())
+                await client.aclose()
+                assert result.ok, (url, result.error)
 
 
 FRAMING = ["header", "folded", "after a 100", "chunk", "second chunk", "trailer"]

@@ -7,7 +7,8 @@ repair for h11 is https://github.com/python-hyper/h11/pull/233.
 
 Its patterns for the status line and for a header with spaces or tabs in it also make the process keep
 memory: 60 answers with one such line of 60 kB left more than 300 MB, lines of 16 kB a few MB. That
-repair is not about this. Once every h11 that the ``tui`` extra allows is free of both, this check can go.
+repair is not about this. So the limits on spaces in a row can go once every h11 that the ``tui``
+extra allows has it, and the others only when such answers are shown to take little memory.
 
 Only the framing is looked at: the head, the lines in front of chunks, and what follows the last
 chunk. A body may hold anything. Where the framing ends is found the way h11 finds it. An unfinished
@@ -60,7 +61,7 @@ class Framing:
     def look_at(self, data: bytes) -> None:
         """Take the next bytes; raises at spaces, a line or a number of lines over the limits.
 
-        The limits are far below what makes h11 slow, and far above what servers send.
+        The limits are far below what makes h11 slow or takes much memory, and above what servers send.
         """
         self._data += data
         while self._part != "rest" and self._data:

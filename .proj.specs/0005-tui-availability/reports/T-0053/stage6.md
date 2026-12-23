@@ -154,3 +154,16 @@ A fresh agent (`claude-opus-5-6`) sent about 80 shapes to the client of `526c0e2
 | 1 MiB of nested lists holds the loop for 0.3 to 1.1 s and keeps 42 MB for each result, also in 0.7.1 | P1 | accepted, in "Not covered". Its cause was checked again: on 3.13 the collection comes after the parsing, not in it, so turning it off there does not help. On a quieter machine 0.25 to 0.3 s |
 | chunks of one byte keep the processor busy until the deadline | P2 | accepted: the loop goes on, 0.09 s at most |
 | the spaces in front of continued lines count, where h11 makes one of them | P2 | accepted: 600 lines with 8 spaces are taken |
+
+## Review of `402fe58`
+
+One fresh `harness-reviewer` (`claude-opus-5-6`), reading only: no P0, no P1, five P2; the counters are right however the data is cut, and no kind of connection of today's httpcore is refused by mistake.
+
+| Id | Finding (shortened) | Severity | Disposition |
+|---|---|---|---|
+| P2-1 | behind an HTTPS proxy the TLS to the proxy stands for the one behind it, and `CONNECT` is excepted without need | P2 | fixed as proposed; four cases, a control with an HTTPS proxy that works, two mutations |
+| P2-2 | the limit of 4096 lines is not tested at its edge | P2 | fixed |
+| P2-3 | records older than the change | P2 | run again |
+| P2-4, P2-5 | the module names two of three reasons to keep the check; "Design" does not point at the new limits | P2 | fixed |
+
+These fixes follow the reviewer's own proposal. The parent checked them with the tests and the mutations; no further review was made.

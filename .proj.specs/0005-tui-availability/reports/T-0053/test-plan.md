@@ -56,7 +56,7 @@ Existing tests have to pass unchanged. By hand, once: the client's tests on http
   the proxy settings of the environment ourselves.
 - **The framing of an answer is looked at before h11 reads it** (`cantus/tui/_framing.py`). h11 matches a header, and the line in front of a chunk, with patterns that take time by the
   square of the spaces in a row: 90 kB held the loop for up to a minute, with `q` and the deadline without effect. Found at stage 7; 0.7.1 has it too. The trace callback, which already gets each
-  connection, puts the check in front of `read`. It follows head, chunks and trailer the way h11 does, and refuses 100 whitespace characters in a row there and a line of a chunk over 4096 bytes, never anything in a body.
+  connection, puts the check in front of `read`. It follows head, chunks and trailer the way h11 does, and refuses 100 whitespace characters in a row there and a line of a chunk over 4096 bytes, never anything in a body. The limits on the status line, on the spaces of one header and on the number of lines came later: rows 24 and 26.
   The repair for h11 is public and not merged, https://github.com/python-hyper/h11/pull/233; it covers both patterns.
   The first version only looked for a colon and 1000 spaces, anywhere. It missed the lines of chunks, and refused honest JSON: whoever calls a Tool could have hidden the steps of that run.
 - Not taken: a limit on the length of the head, which would refuse the 3000 cookies of TR-71; other limits of httpcore, which are the same for every user of the library in the process.

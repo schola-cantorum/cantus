@@ -246,12 +246,12 @@ class IntrospectionClient:
                 framing, tls = look_at_what_it_reads(info["return_value"]), True
             elif name.endswith("send_request_headers.started"):
                 request = info["request"]
-                connects = request.method == b"CONNECT"  # that one is the proxy's
-                if framing is None or (request.url.scheme == b"https" and not connects and not tls):
+                if framing is None or (request.url.scheme == b"https" and not tls):
                     # This httpcore calls the events above by other names.
                     raise httpcore.LocalProtocolError("the answer could not be checked")
                 framing.restart()
-                connected = not connects
+                tls = False  # behind a proxy there is another TLS to come
+                connected = request.method != b"CONNECT"  # that one is the proxy's
 
         try:
             http = self._http()
