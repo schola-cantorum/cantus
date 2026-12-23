@@ -97,7 +97,5 @@ def test_the_page_no_longer_says_health_shows_reachability_only(page: str, old: 
 
 @pytest.mark.parametrize("page", _PAGES)
 def test_the_page_states_the_most_that_an_answer_can_have(page: str) -> None:
-    from cantus.tui.client import _BODY_LIMIT
-
     row = next(line for line in (_ROOT / page).read_text(encoding="utf-8").splitlines() if "too large` |" in line)
-    assert "1 MiB" in row and f"{_BODY_LIMIT:,}" in row
+    assert "1 MiB" in row and "1,048,576" in row

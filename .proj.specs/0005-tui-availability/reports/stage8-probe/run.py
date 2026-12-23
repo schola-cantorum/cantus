@@ -109,6 +109,7 @@ ALONE = {
     "control": Scenario("fast", ROLL_UP, (*UP, ("1", "runs 3 ·"))),
     "chunks": Scenario("chunks", ROLL_UP, (*UP, ("1", "runs 4 ·"))),
     "informational": Scenario("informational", ROLL_UP, TIMED_OUT, read_by=READ_BY),
+    "spaces": Scenario("spaces", ROLL_UP, (("1", "/introspection unreachable"),)),
     "tiny": Scenario("tiny", ROLL_UP, (("1", "· 499000 hidden"),)),
     "product": Scenario("product", ROLL_UP, (("4", "· 1000000 hidden"),), tab="4"),
     "collide": Scenario("collide", ROLL_UP, (("4", "· 31000 hidden"),), tab="4"),
@@ -416,16 +417,10 @@ class Bench:
             landed = run.starts(ROLL_UP)
             crashed = run.terminal.everything()
             end = run.quit()
-            shown = (crashed + run.terminal.everything()).replace("\n", "").count(key)
-            run.tell(end, f"the key is {shown} times in the output", f"requests: {len(landed)}")
-            return Measured(
-                name,
-                texts=texts,
-                screens=screens,
-                unmet=[] if landed else [f"the server never got GET {ROLL_UP}"],
-                failed=[f"the key is {shown} times in the output"] if shown else [],
-                quit=end,
-            )
+            found = verdict.redirect(name, (crashed, run.terminal.everything()), key)
+            run.tell(end, *(found.failed or ["the credential is not in the output"]), f"requests: {len(landed)}")
+            unmet = [] if landed else [f"the server never got GET {ROLL_UP}"]
+            return replace(found, texts=texts, screens=screens, unmet=unmet, quit=end)
 
     def real_server(self, name: str) -> Measured:
         """A real `cantus serve`: one Tool, one run that worked and one that failed."""

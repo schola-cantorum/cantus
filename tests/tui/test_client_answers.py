@@ -10,6 +10,7 @@ import gzip
 import http.cookiejar
 import os
 import ssl
+import sys
 import time
 from typing import Any
 
@@ -20,15 +21,7 @@ import cantus.tui.client as module
 from cantus.tui.client import FetchResult, IntrospectionClient
 from tests.tui import loopback
 from tests.tui.loopback import Peer, serve
-from tests.tui.test_client_deadline import (  # noqa: F401  (fixtures)
-    CALLS,
-    LATE,
-    call,
-    no_garbage_collection,
-    no_proxy_of_the_machine,
-    timed,
-    tls,
-)
+from tests.tui.test_client_deadline import CALLS, LATE, call, timed
 
 pytestmark = [
     pytest.mark.anyio("asyncio"),
@@ -107,7 +100,7 @@ async def test_the_client_stops_reading_at_the_limit() -> None:
     assert took < 2
 
 
-async def test_a_server_cannot_send_much_more_than_the_limit(no_garbage_collection: None) -> None:  # noqa: F811
+async def test_a_server_cannot_send_much_more_than_the_limit(no_garbage_collection: None) -> None:
     sent = 0
 
     async def offers(peer: Peer) -> None:
@@ -122,9 +115,10 @@ async def test_a_server_cannot_send_much_more_than_the_limit(no_garbage_collecti
         client = IntrospectionClient(f"http://127.0.0.1:{server.port}", timeout=4)
         before = asyncio.all_tasks()
         result, _ = await timed(client.snapshot())
-        closed = await server.all_closed()
-        await asyncio.sleep(0.1)
+        for _ in range(3):  # Python closes a generator that was left early in a task of its own
+            await asyncio.sleep(0)
         left = {t for t in asyncio.all_tasks() - before if "accept" not in repr(t.get_coro())}
+        closed = await server.all_closed()
 
     assert result == failed(TOO_LARGE, 200)
     assert sent < 20_000_000
@@ -197,15 +191,27 @@ USUAL = ["", "/天", "/login"]
 
 @pytest.mark.parametrize("name", CALLS)
 @pytest.mark.parametrize("location", ODD + USUAL, ids=lambda value: value[:14] or "empty")
-@pytest.mark.parametrize("mode", ["bearer", "api-key"])
-async def test_a_redirect_is_a_failed_answer(
-    mode: str, location: str, name: str, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv("CANTUS_SERVE_BEARER_TOKEN", "PROBETOKEN")
-    monkeypatch.setenv("CANTUS_SERVE_API_KEY", "PROBETOKEN")
-    result, _ = await ask(sends(head("302 Found", f"Location: {location}")), name, auth_mode=mode)
+async def test_a_redirect_is_a_failed_answer(location: str, name: str) -> None:
+    result, _ = await ask(sends(head("302 Found", f"Location: {location}")), name)
 
     assert result == failed("HTTP 302", 302)
+
+
+@pytest.mark.parametrize("status", [301, 303, 307, 308])
+async def test_every_kind_of_redirect_is_a_failed_answer(status: int) -> None:
+    result, _ = await ask(sends(head(f"{status} Moved", "Location: //xn--a/")))
+
+    assert result == failed(f"HTTP {status}", status)
+
+
+@pytest.mark.parametrize("mode", ["bearer", "api-key"])
+async def test_a_redirect_leaves_the_credential_out_of_the_result(mode: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Before, `//xn--a/` raised through frames that hold the headers, and httpx does not mask an API key."""
+    monkeypatch.setenv("CANTUS_SERVE_BEARER_TOKEN", "PROBETOKEN")
+    monkeypatch.setenv("CANTUS_SERVE_API_KEY", "PROBETOKEN")
+    result, _ = await ask(sends(head("302 Found", "Location: //xn--a/")), auth_mode=mode)
+
+    assert isinstance(result, FetchResult) and "PROBETOKEN" not in repr(result)
 
 
 async def test_the_target_of_a_redirect_is_never_asked() -> None:
@@ -218,7 +224,7 @@ async def test_the_target_of_a_redirect_is_never_asked() -> None:
 
 
 @pytest.mark.parametrize("begun", [False, True], ids=["before the headers", "in the body"])
-async def test_a_damaged_tls_record_is_a_failed_connection(begun: bool, tls: ssl.SSLContext) -> None:  # noqa: F811
+async def test_a_damaged_tls_record_is_a_failed_connection(begun: bool, tls: ssl.SSLContext) -> None:
     async def breaks(peer: Peer) -> None:
         await peer.request()
         if begun:
@@ -274,6 +280,85 @@ async def test_continue_without_end_is_timed_out() -> None:
     assert took < T + 1
 
 
+# Rows 21 to 23: found by the reviews.
+
+
+def _spaces(where: str, number: int, end: bytes) -> bytes:
+    run = b"a:" + b" " * number + end + b"\r\n"
+    if where == "folded":
+        run = b"a:\n" + b" \n" * number + b" " + end + b"\r\n"
+    start = b"HTTP/1.1 200 OK\r\n"
+    if where == "trailer":
+        return start + b"transfer-encoding: chunked\r\n\r\n2\r\n{}\r\n0\r\n" + run + b"\r\n"
+    return start + run + b"content-length: 2\r\n\r\n{}"
+
+
+@pytest.mark.parametrize("pieces", [1, 40], ids=["at once", "in pieces"])
+@pytest.mark.parametrize("where", ["header", "folded", "trailer"])
+async def test_a_header_of_spaces_does_not_hold_the_loop(where: str, pieces: int) -> None:
+    """h11 reads it with a pattern that takes time by the square of its length: 90,000 spaces, about half a minute."""
+    answer = _spaces(where, 20_000, b"\0")
+    size = len(answer) // pieces + 1
+    start = time.thread_time()
+    result, _ = await ask(sends(*(answer[i : i + size] for i in range(0, len(answer), size))))
+
+    assert isinstance(result, FetchResult)
+    assert (result.ok, result.status) == (False, None)
+    assert str(result.error).startswith("RemoteProtocolError: ")
+    assert time.thread_time() - start < 0.5
+
+
+@pytest.mark.parametrize("where", ["header", "trailer"])
+async def test_a_header_with_some_spaces_is_a_normal_one(where: str) -> None:
+    result, _ = await ask(sends(_spaces(where, 900, b"x")))
+
+    assert result == FetchResult(ok=True, data={}, status=200)
+
+
+async def test_a_long_run_of_spaces_in_the_body_is_a_normal_one() -> None:
+    body = b'{"a": "' + b" " * 50_000 + b'", "b":\n' + b" " * 900 + b"1}"
+    result, _ = await ask(sends(head(length=len(body)) + body))
+
+    assert result.ok
+
+
+async def test_the_same_over_tls_and_behind_a_proxy(tls: ssl.SSLContext, monkeypatch: pytest.MonkeyPatch) -> None:
+    async with serve(sends(_spaces("header", 20_000, b"\0")), tls) as server:
+        async with serve(loopback.tunnel(server.port)) as proxy, serve(sends(_spaces("header", 20_000, b"\0"))) as bad:
+            for way, port in (("", 0), ("through", proxy.port), ("the proxy itself", bad.port)):
+                if port:
+                    monkeypatch.setenv("HTTPS_PROXY", f"http://127.0.0.1:{port}")
+                client = IntrospectionClient(f"https://localhost:{server.port}", timeout=T)
+                start = time.thread_time()
+                result, _ = await timed(client.snapshot())
+                await client.aclose()
+                assert str(result.error).startswith("RemoteProtocolError: "), way
+                assert time.thread_time() - start < 0.5, way
+
+
+async def test_a_server_that_picks_http_2_is_a_failed_connection(
+    tls: ssl.SSLContext, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Nobody offered it. httpcore then imports a package that the extra does not install."""
+    monkeypatch.setattr(ssl.SSLObject, "selected_alpn_protocol", lambda self: "h2")
+    monkeypatch.setitem(sys.modules, "h2", None)
+    monkeypatch.delitem(sys.modules, "httpcore._async.http2", raising=False)
+    async with serve(loopback.answers, tls) as server:
+        client = IntrospectionClient(f"https://localhost:{server.port}", timeout=T)
+        result, _ = await timed(client.snapshot())
+        await client.aclose()
+
+    assert isinstance(result, FetchResult)
+    assert (result.ok, result.status) == (False, None)
+
+
+async def test_the_reason_of_a_failed_connection_is_not_long() -> None:
+    result, _ = await ask(sends(b"HTTP/1.1 200 OK\r\nb:" + b"\x01" * 60_000 + b"\0\r\n\r\n"))
+
+    assert result.status is None
+    assert len(str(result.error)) <= 500
+
+
 # Rows 11 and 12: cookies.
 
 
@@ -322,15 +407,17 @@ async def test_no_request_carries_a_cookie() -> None:
 
 @pytest.mark.parametrize("kind", ["compressed when asked to", "slow to parse"])
 async def test_what_comes_after_the_last_byte_is_short(kind: str) -> None:
-    packed = gzip.compress(b"[" + b"[[],[]]," * 15_000_000 + b"0]", 6) if kind != "slow to parse" else b""
+    # A client that asks for gzip gets it. Ours does not, so both cases send plain JSON now.
+    unpacks = kind == "compressed when asked to"
     plain = b"[" + b"[[],[]]," * ((MIB - 3) // 8) + b"0]"
 
     async def late(peer: Peer) -> None:
         asked = (await peer.reader.readuntil(b"\r\n\r\n")).lower()
-        body = packed if packed and b"gzip" in asked else plain
-        extra = ["content-encoding: gzip"] if body is packed else []
+        packs = unpacks and b"gzip" in asked
+        body = gzip.compress(b"[" + b"[[],[]]," * 15_000_000 + b"0]", 6) if packs else plain
+        extra = ["content-encoding: gzip"] if packs else []
         await peer.send(head("200 OK", *extra, length=len(body)) + body[:-1])
-        await asyncio.sleep(0.75 * T)
+        await asyncio.sleep(0.9 * T)
         await peer.send(body[-1:])
 
     longest = 0.0
@@ -338,7 +425,7 @@ async def test_what_comes_after_the_last_byte_is_short(kind: str) -> None:
     async def beats() -> None:
         nonlocal longest
         while True:
-            start = time.thread_time()
+            start = time.thread_time()  # of the processor: a busy machine does not count
             await asyncio.sleep(0.005)
             longest = max(longest, time.thread_time() - start)
 
@@ -347,7 +434,7 @@ async def test_what_comes_after_the_last_byte_is_short(kind: str) -> None:
     beating.cancel()
 
     assert result.ok, result
-    assert longest < 0.5
+    assert 0 < longest < 0.5
     assert took < T + 1
 
 

@@ -1,0 +1,74 @@
+-         none (control)                             135 passed in 25.06s
+1         one byte less                              6 failed, 88 passed in 9.79s
+          test_a_body_has_one_mebibyte_at_most
+1         one byte more                              10 failed, 84 passed in 13.85s
+          test_a_body_has_one_mebibyte_at_most
+          test_an_error_answer_has_the_same_limit
+          test_the_client_stops_reading_at_the_limit
+2         counted after reading it all               2 failed, 92 passed in 19.09s
+          test_a_server_cannot_send_much_more_than_the_limit
+          test_the_client_stops_reading_at_the_limit
+3         the declared length is believed            1 failed, 93 passed in 7.66s
+          test_a_declared_length_is_not_believed
+4, 7      no status with the two reasons             18 failed, 76 passed in 9.43s
+          test_a_body_has_one_mebibyte_at_most
+          test_a_server_cannot_send_much_more_than_the_limit
+          test_an_encoded_answer_is_refused_before_its_body
+          test_an_encoded_answer_is_refused_whatever_its_status_is
+          test_an_error_answer_has_the_same_limit
+          test_the_client_stops_reading_at_the_limit
+4, 7      a large 404 is no trace                    7 failed, 87 passed in 10.92s
+          test_an_encoded_answer_is_refused_whatever_its_status_is
+          test_an_error_answer_has_the_same_limit
+5, 13     httpx's own Accept-Encoding                2 failed, 92 passed in 10.93s
+          test_every_request_asks_for_an_answer_that_is_not_compressed
+          test_what_comes_after_the_last_byte_is_short
+6         any Content-Encoding is refused            5 failed, 89 passed in 12.69s
+          test_an_answer_that_is_not_encoded_is_a_normal_one
+7         only gzip is refused                       4 failed, 90 passed in 11.30s
+          test_an_encoded_answer_is_refused_whatever_its_status_is
+7         only the first coding counts               1 failed, 93 passed in 10.36s
+          test_an_encoded_answer_is_refused_whatever_its_status_is
+7         refused after the body                     1 failed, 93 passed in 14.70s
+          test_an_encoded_answer_is_refused_before_its_body
+8         Location stays                             36 failed, 58 passed in 10.60s
+          test_a_redirect_is_a_failed_answer
+8         redirects are followed                     55 failed, 39 passed in 48.43s
+          test_a_redirect_is_a_failed_answer
+          test_the_target_of_a_redirect_is_never_asked
+9         a TLS error is not caught                  2 failed, 92 passed in 10.38s
+          test_a_damaged_tls_record_is_a_failed_connection
+10        only failed connections are caught         5 failed, 89 passed in 10.71s
+          test_a_proxy_that_refuses_is_a_failed_connection
+          test_an_answer_that_breaks_the_protocol_is_a_failed_connection
+10        no deadline                                2 failed, 92 passed in 26.45s
+          test_a_declared_length_is_not_believed
+          test_continue_without_end_is_timed_out
+11        the default cookie jar                     1 failed, 93 passed in 13.23s
+          test_an_old_kind_of_cookie_is_not_parsed
+12        one HTTP client for all, default jar       2 failed, 92 passed in 13.51s
+          test_an_old_kind_of_cookie_is_not_parsed
+          test_no_request_carries_a_cookie
+5, 7, 13  compressed answers are unpacked            20 failed, 74 passed in 38.68s
+          test_a_body_has_one_mebibyte_at_most
+          test_a_server_cannot_send_much_more_than_the_limit
+          test_an_encoded_answer_is_refused_before_its_body
+          test_an_encoded_answer_is_refused_whatever_its_status_is
+          test_an_error_answer_has_the_same_limit
+          test_every_request_asks_for_an_answer_that_is_not_compressed
+          test_the_client_stops_reading_at_the_limit
+          test_what_comes_after_the_last_byte_is_short
+14, 15    a large answer with 200 reads as invalid   2 failed, 39 passed in 18.14s
+          test_the_health_pane_has_a_text_for_every_pair_of_results
+          test_the_two_reasons_read_the_same_for_every_status
+14, 15    compressed reads as a status               5 failed, 36 passed in 20.91s
+          test_the_health_pane_has_a_text_for_every_pair_of_results
+          test_the_two_reasons_read_the_same_for_every_status
+16        a failed refresh empties the panes         20 failed, 21 passed in 21.04s
+          test_the_health_pane_names_what_failed
+          test_the_other_panes_keep_the_last_good_data
+17        the Inspector hides the reason             2 failed, 39 passed in 17.50s
+          test_the_two_reasons_read_the_same_for_every_status
+18        the reasons are not exported               1 failed, 93 passed in 13.19s
+          test_the_two_reasons_are_public
+24 mutations; as expected

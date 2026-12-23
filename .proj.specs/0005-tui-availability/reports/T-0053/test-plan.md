@@ -31,6 +31,9 @@ terminal (stage 8). Tests of the client are in the new `tests/tui/test_client_an
 | 17 | R | pane | The Inspector says `response too large`, `compressed response` below the run's header | AC-06; TR-21 | - |
 | 18 | R | exports | `TOO_LARGE` and `COMPRESSED` are in `__all__` | C2-13 | - |
 | 19 | R | pages | Both pages quote the two Health texts and the two Inspector texts exactly as drawn, and state 1 MiB for each answer | AC-15; TR-57, TR-58, TR-60 | extends `tests/docs/test_tui_page.py` |
+| 21 | R | client | A header of spaces does not hold the loop: it is a failed connection | stage 7, S7-1; M4 | 20,000 spaces after a colon and a zero byte: in a header, in folded lines, in a trailer; at once and in 40 pieces; over TLS; behind a proxy and from the proxy. Up to 900 spaces, and any run in a JSON string, are normal |
+| 22 | R | client | A server that picks HTTP/2, which nobody offered, is a failed connection | stage 7, S7-2 | the choice is simulated in Python's `ssl` |
+| 23 | R | client | The reason of a failed connection has 500 characters at most | stage 7, S7-3 | 60,000 control characters in a header |
 | 20 | P | pages, docstrings | What to do. Too large: a server that holds more than 1 MiB cannot be shown; fewer Tools or shorter descriptions, or its own answer. Compressed: something in between compresses; connect without it. `HTTP 302`: check whether the address needs `https`. The client's docstring no longer names answers that raise | TR-57, TR-58 | both languages |
 
 Existing tests have to pass unchanged. By hand, once: the client's tests on httpx 0.27.0 with Python 3.10.
@@ -48,6 +51,10 @@ Existing tests have to pass unchanged. By hand, once: the client's tests on http
   that no answer ends the app, needs it.
 - Not taken: a list of exceptions to catch, which cannot be shown to be complete; httpx's transport without its client, which would mean to do
   the proxy settings of the environment ourselves.
+- **What a connection reads is looked at before h11 does.** h11 reads a header that is a colon, spaces and a character it refuses with a pattern that takes time by the
+  square of the spaces: 90 kB held the loop for half a minute, with `q` and the deadline without effect. Found at stage 7; 0.7.1 has it too. The trace callback, which
+  already gets each connection, puts a check in front of `read`: a colon and 1000 whitespace characters are an error of the protocol. It keeps no state of HTTP, only the last 1000 bytes,
+  so it cannot disagree with h11 about where a header ends. Its price: JSON with 1000 whitespace characters after a colon is refused.
 - `FetchResult.error` gets two constants. They come before the status in `app.py`, so that a status of 200 does not read as an invalid response.
 
 ## Measured before the plan
@@ -59,6 +66,7 @@ On httpx 0.29.0 with Python 3.13 and httpx 0.27.0 with 3.10, with a prototype (A
 - A damaged TLS record raises `ssl.SSLError`, no `httpx.HTTPError`, before the headers and in mid-body.
 - `Set-Cookie2` of 80 kB: 0.36 s with the default jar, 0.0001 s with the refusing one.
 - `json.loads` of the slowest 1 MiB found: 0.06 s, 0.09 s on 3.10. So parsing after the deadline, 1.2 s with gzip today, is bounded by the size.
+- 19,000 answers with random status lines, headers and bodies, on both versions: nothing but `httpx.HTTPError`.
 
 ## Stage 8
 
@@ -68,11 +76,14 @@ the key has to appear.
 
 ## Not covered
 
+The pages do not say how to save a server's own answer; T-0056 adds that. A header block of 33,000 one-letter headers holds the loop for 0.1 s. On Python 3.10.0 to 3.10.6,
+which put no limit on the digits of a number, a number of 1 MiB holds it longer (0.8 s when simulated on 3.13, 10 s on 3.10). That drawing an answer within
+1 MiB can hold the loop is T-0056's.
+
 **A SOCKS proxy that closes early or answers with something else** ends the TUI: `socksio.ProtocolError`, which neither httpx nor httpcore turns into its
 own error (run with a fake proxy; the same before this ticket). It needs the package `socksio`, which no extra of cantus installs. Left to T-0054, which has to cover
 any exception. A proxy or a tunnel that is a real product; Windows. That Linux, too, lets a server get rid of less than 20 MB is shown by CI only. The size of the headers is the library's limit, not ours. A crash through anything else than an answer is
 T-0054's.
-- 19,000 answers with random status lines, headers and bodies, on both versions: nothing but `httpx.HTTPError`.
 
 ## The challenger's objections
 
@@ -90,3 +101,9 @@ T-0054's.
 | CH-10 | the harness has no auth for a scenario, and "0 times" needs a control | taken |
 | CH-11 | the page names a cause and no way out | taken: row 20 |
 | CH-12 | rows 1 and 14 mix cases that pass today | 1,048,576 bytes and 25 of the 49 pairs are green today; the others red |
+
+## Notes added during the work
+
+- Rows 21 to 23 were added after stage 7, each red first. Row 8 has 301, 303, 307 and 308 as well, and one case that looks for the credential in the result.
+- Row 13 sends its last byte at 0.9 T; its first version did at 0.75 T.
+- `framing.py` holds 25 shapes of hostile framing: 0.1 s of processor time at most (33,000 headers), where one of them took half a minute.

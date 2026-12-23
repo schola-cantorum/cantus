@@ -173,32 +173,31 @@ async def test_the_health_pane_has_a_text_for_every_pair_of_results() -> None:
 @pytest.mark.parametrize("error", ["response too large", "compressed response"])
 async def test_the_two_reasons_read_the_same_for_every_status(error: str, status: int) -> None:
     client = SwitchableClient()
-    answer = FetchResult(ok=False, error=error, status=status)
-    _set(client, dict(client.answers), health=answer)
-    client.answers["workflow"] = answer
     app = _app(client)  # type: ignore[arg-type]
     async with app.run_test(size=(160, 50)) as pilot:
+        await pilot.pause()  # one good refresh, so that a run is selected
+        client.answers = dict.fromkeys(client.answers, FetchResult(ok=False, error=error, status=status))
+        await app.action_refresh()
         await pilot.pause()
         drawn = _drawn(app)
 
     said = "a response that is too large" if "large" in error else "a compressed response"
-    assert drawn[HealthPane].splitlines()[0] == f"— /health sent {said}"
+    assert drawn[HealthPane] == f"— /health sent {said}\n/introspection sent {said}"
     header, blank, trace = drawn[InspectorPane].splitlines()
     assert header.startswith("run r1 ·") and (blank, trace) == ("", error)
 
 
 @pytest.mark.anyio("asyncio")
-@pytest.mark.parametrize("answer", [LATE, TOO_LARGE, COMPRESSED], ids=["late", "too large", "compressed"])
-async def test_the_other_panes_keep_the_last_good_data(answer: FetchResult) -> None:
+@pytest.mark.parametrize("name", ["late", "too large", "compressed"])
+async def test_the_other_panes_keep_the_last_good_data(name: str) -> None:
     client = SwitchableClient()
     app = _app(client)  # type: ignore[arg-type]
     async with app.run_test(size=(160, 50)) as pilot:
         await pilot.pause()
         before = _drawn(app)
-        client.answers["snapshot"] = answer
+        client.answers["snapshot"] = RESULTS[name][2] or client.answers["snapshot"]
         await app.action_refresh()
         await pilot.pause()
-        after = _drawn(app)
 
-    assert before == GOOD
-    assert {**after, HealthPane: ""} == {**before, HealthPane: ""}
+        assert before == GOOD
+        assert _drawn(app) == {**GOOD, HealthPane: f"{UP}\n{RESULTS[name][3]}"}
