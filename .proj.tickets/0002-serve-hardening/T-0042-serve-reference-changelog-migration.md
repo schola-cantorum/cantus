@@ -65,9 +65,13 @@ does not start either way).
 The documentation site built and the serve page and its mirror read in a real browser (the browser
 route of `docs/agents/workflow.md`); the page runner's result on the ticket build.
 
-For S-11 the surface is the CLI process: the in-process CLI test is the evidence, because no
-supported FastAPI version makes a real `cantus serve` fail the build check. The stage-8 record says
-so.
+For S-11 the surface is the CLI process. No supported FastAPI version makes a real
+`cantus serve` fail the build check, so the run uses a registry module that replaces
+`cantus.serve.app.CantusFastAPI` at import with a subclass that registers a documentation
+route elsewhere. The record says that the trigger is a patch: it shows what the CLI does when
+the check fires, not that a released FastAPI makes it fire. It runs the ticket wheel in a
+fresh environment outside every checkout, with a normal registry as the control and a wheel
+of `e4d6957` as the baseline.
 
 ## 給使用者（zh-TW）
 
@@ -85,3 +89,13 @@ so.
 - 2026-12-22: stage 5 entry. #93 (T-0036) and #96 (T-0041) are on `main` (`e4d6957`), merged into this
   branch. The user decided the open items of the earlier tickets, each as recommended; they are
   listed at the top of `reports/T-0042/test-plan.md`.
+- 2026-12-23: the user approved the test plan (third draft, 「核准並啟動」), committed as
+  `reports/T-0042/test-plan.md`, with two choices: **D43 option C** (the page runner's
+  `socket.socket` refuses to be constructed unless it is given a `fileno`) and **D49 option A**
+  (S-11 is verified at stage 8 on a real process; the second paragraph of "Stage 8" above was
+  replaced with that option's text).
+- 2026-12-22 (D45), recorded 2026-12-23: the user decided that the release is **0.7.1** and that the
+  guide is `docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md`. By that decision the release departs from
+  the practice "0.x: breaking changes bump the minor" (T-0030): 0.7.1 is a patch release with
+  breaking changes, and both the CHANGELOG entry and the guide open with a notice that says so and
+  how to stay on `cantus-agent==0.7.0`.
