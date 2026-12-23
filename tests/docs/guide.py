@@ -7,9 +7,9 @@ more *series*, five fences in this order::
 
 The before block is code for the old release and the first output is what the old release prints
 for it, which this build cannot check. ``text refused`` is what this build prints for the same
-block, and the last output what it prints for the after block. The before block prints something
-else than it did, or there was nothing to migrate. Every other fence, except plain ``text`` and
-``json``, carries ``<!-- guide:exempt: <reason> -->`` on the line above it, and an entry without any code
+block, and the last output what it prints for the after block. The first two outputs must differ:
+otherwise there was nothing to migrate. Every other fence, except plain ``text`` and ``json``,
+carries ``<!-- guide:exempt: <reason> -->`` on the line above it, and an entry without any code
 ``<!-- guide:prose: <reason> -->``.
 
 This module is a helper imported by the docs test modules; it holds no tests.
@@ -98,7 +98,8 @@ def parse_guide(text: str) -> Guide:
         elif item := _INDEX_ITEM.match(line):
             index.append((item["id"], item["anchor"]))
     linked = re.findall(r"\]\(#([^)]+)\)", without_fences(text))
-    dead = [anchor for anchor in linked if anchor not in anchors(text)]
+    known = anchors(text)
+    dead = [anchor for anchor in linked if anchor not in known]
     return Guide(entries=entries, index=index, bare_fences=bare, dead_anchors=dead)
 
 

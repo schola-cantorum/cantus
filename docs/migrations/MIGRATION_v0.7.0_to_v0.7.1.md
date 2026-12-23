@@ -4,7 +4,7 @@
 > requests from other machines or through a tunnel without authentication, web pages on another
 > origin, tool calls that are not `application/json`, and unknown `Host` names. It refuses to start
 > on a public address without authentication. With authentication on, a browser can no longer open
-> `/docs`. Tests that use `TestClient` with its default base URL fail. Pins such as `~=0.7.0`,
+> `/docs`. Tests that use `TestClient` with its default base URL can fail. Pins such as `~=0.7.0`,
 > `>=0.7` and `cantus-agent[serve]>=0.7.0` receive this release.
 >
 > To stay where you are, pin the exact version, `cantus-agent==0.7.0` (with your extras:
@@ -48,8 +48,10 @@ What each check does in full is on the
 name other than `localhost`, whatever the name resolves to. The CLI prints the message after
 `cantus serve: error:` and exits with status 1.
 
-If only this machine uses the server, bind `127.0.0.1`, the default. A tunnel such as `cloudflared`
-connects to `127.0.0.1` too. If other machines have to connect directly, turn authentication on:
+If only this machine uses the server, bind `127.0.0.1`, the default. If other machines connect to it,
+directly or through a tunnel, turn authentication on, as the changed code below does. A tunnel such as
+`cloudflared` connects to `127.0.0.1`, so with one you need authentication
+([R1](#remote-requests-need-authentication-r1)) but no public address.
 
 **Before (code for v0.7.0):**
 
@@ -115,9 +117,10 @@ To run an open server on purpose, on a network you trust, set the opt-out:
 - Everyone who can reach the server can run every tool. So can a web page that someone on that
   network has open, through DNS rebinding: a request that arrives on another IP address of this
   machine meets neither the `Host` nor the `Origin` check.
-- Through a tunnel or proxy that marks its requests, the opt-out alone gives `400 Host not allowed`.
-  The public name has to be in `allowed_hosts` as well, and then anyone who knows it can run every
-  tool. Use authentication there.
+- A tunnel or proxy on this machine that marks its requests and keeps the public `Host` name gets
+  `400 Host not allowed` until that name is in `allowed_hosts`; then anyone who knows the name can
+  run every tool. One that rewrites `Host` to a loopback name is let through at once. Use
+  authentication there.
 
 ### Documentation URLs must be fixed and outside `/channels/` (S2)
 
@@ -271,12 +274,12 @@ port, so the server has no origin of its own there.
 ### Open routes behind a relay check the `Host` name (R3)
 
 With authentication on, a request that a relay marked and that matches a route listing
-`require_auth` still reaches it, whatever its `Host`. Any other request (to a route opened by
+`require_auth` still reaches it, whatever its `Host`. Any other request the relay marked (to a route opened by
 `dashboard_requires_auth=False` or `introspection_requires_auth=False`, a path or a method that
 matches nothing, such as a browser's `OPTIONS` preflight, a WebSocket route, a route with
 `require_auth` attached another way) now gets `400 Host not allowed` unless the request carries a
 valid credential or its `Host` is allowed. A monitor that polls `/health` through a tunnel meets
-this. Send the credential:
+this. Send the credential, as the changed code below does.
 
 **Before (code for v0.7.0):**
 
@@ -335,8 +338,8 @@ What v0.7.1 prints:
 
 If the monitor cannot send a header, add the relay's public name to `allowed_hosts`. That opens every
 route that needs no credential to anyone who knows the name: with `dashboard_requires_auth=False`
-these are `/health`, `/tools` and `/events`, and `/events` returns recorded events if you attached a
-persistence layer.
+these are `/health`, `/tools` with its v0.6 alias, and `/events`, which returns recorded events if you
+attached a persistence layer. Routes of your own without `require_auth` are opened too.
 
 ## The `Host` and `Origin` checks
 
@@ -425,7 +428,7 @@ origin (`http://localhost:<port>` or `http://127.0.0.1:<port>`, with the port th
 on) or from an entry of the new setting `allowed_origins`. Anything else gets
 `403 Origin not allowed`, and a valid credential does not change that. Clients that send no `Origin`
 (`curl`, Python) are not affected. A request that arrives on another IP address of the machine, as on
-a server bound to `0.0.0.0`, skips this check and relies on authentication.
+a server bound to `0.0.0.0`, skips this check: only authentication protects the server there.
 
 These pages stop working until you list their origin: a page on another local port (a front-end dev
 server, a notebook), the server's own pages through a port forwarded to another port, over TLS, or
@@ -622,7 +625,7 @@ the same origins in `allowed_origins`.
 
 `allowed_origins` does not accept `*`. If your middleware says `allow_origins=["*"]`, replace it in
 both places by the origins you use: on a server that other machines can reach, `*` lets every web
-page read the answers. If the page calls the server through a tunnel or proxy, put the public name in
+page read the answers and, without authentication, run your tools. If the page calls the server through a tunnel or proxy, put the public name in
 `allowed_hosts` too, because a preflight carries no credential ([R3](#open-routes-behind-a-relay-check-the-host-name-r3)).
 
 **Before (code for v0.7.0):**
@@ -901,7 +904,8 @@ class DemoChannel:
         app.add_api_route("/hooks/demo", self.handle, methods=["POST"])
 
     async def handle(self, request: Request) -> dict:
-        if not hmac.compare_digest(request.headers.get("X-Demo-Secret", ""), "<secret>"):
+        sent = request.headers.get("X-Demo-Secret", "")
+        if not hmac.compare_digest(sent.encode(), b"<secret>"):
             raise HTTPException(status_code=401, detail="wrong secret")
         return {"detail": "received"}
 
@@ -947,7 +951,8 @@ class DemoChannel:
         app.add_api_route("/channels/demo", self.handle, methods=["POST"])
 
     async def handle(self, request: Request) -> dict:
-        if not hmac.compare_digest(request.headers.get("X-Demo-Secret", ""), "<secret>"):
+        sent = request.headers.get("X-Demo-Secret", "")
+        if not hmac.compare_digest(sent.encode(), b"<secret>"):
             raise HTTPException(status_code=401, detail="wrong secret")
         return {"detail": "received"}
 
@@ -1077,9 +1082,10 @@ have to change; the exception types are the same.
 <!-- guide:prose: needs a client connected to a running server -->
 
 This entry and the three below concern code that imports from `cantus.tui`. The options of the
-`cantus tui` command are the same, but the server it reads follows the entries above: for a server
-you had to turn authentication on for, add `--auth-mode` and set the token, and in `--url` use
-`localhost`, `127.0.0.1` or an allowed name.
+`cantus tui` command are the same, but the server it reads follows the entries above. If you had to
+turn authentication on, add `--auth-mode` and set the token; a LAN address or a tunnel URL then works
+as before. On the server's own machine use `localhost` or `127.0.0.1` in `--url`, not `0.0.0.0`; a
+name of your own has to be in `allowed_hosts`.
 
 - `FetchResult.error` is now `HTTP 401: Authentication required` where it was `HTTP 401`: the
   answer's `detail` follows the status. An answer that is not JSON gives `invalid JSON` without the

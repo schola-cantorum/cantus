@@ -53,9 +53,11 @@ def test_the_configuration_table_has_every_settings_field_as_it_is(locale: str) 
 
 @pytest.mark.parametrize("locale", ["", "zh-tw/"])
 def test_the_page_quotes_the_reserved_name_error_its_block_prints(locale: str) -> None:
-    printed = verify_page((SITE / "protocols/serve.md").read_text(encoding="utf-8")).run
+    outcome = verify_page((SITE / "protocols/serve.md").read_text(encoding="utf-8"))
+    assert outcome.run is not None, outcome.problems
 
-    [error] = [line for line in printed.stdout.splitlines() if line.startswith("ValueError: Tool")]
+    lines = outcome.run.stdout.splitlines()
+    [error] = [line for line in lines if line.startswith("ValueError: Tool")]
     assert f"`{error}`" in (SITE / f"{locale}protocols/serve.md").read_text(encoding="utf-8")
 
 
@@ -100,7 +102,10 @@ _ENGLISH = [SITE / page for page in _SWEPT] + [ROOT / "docs/quickstart-desktop.m
 _ZH_TW = [SITE / "zh-tw" / page for page in _SWEPT]
 # The install and `cantus tui` statements are commands, so both locales share the pattern.
 _OLD_INSTALL = re.compile(r"pip install (?:-\S+ )*['\"]?cantus\[")
-_TUI_ON_A_TUNNEL = re.compile(r"cantus tui\b(?=[^\n`]*--url[ =]https://)(?![^\n`]*--auth-mode[ =](?:bearer|api-key))")
+_TUI_ON_A_TUNNEL = re.compile(
+    r"cantus tui\b(?=[^\n`]*--url[ =]['\"]?https://)"
+    r"(?![^\n`]*--auth-mode[ =](?:bearer|api-key))"
+)
 _STATEMENTS = {
     "documentation routes are public": (
         re.compile(r"\bstays? public\b"),
@@ -128,3 +133,13 @@ def test_no_swept_page_makes_the_old_statement(pages, locale: int, statement: st
              if (m := pattern.search(text))}
 
     assert found == {}
+
+
+def test_the_sweep_sees_the_spellings_of_the_two_commands() -> None:
+    for old in ("pip install cantus[tui]", "pip install -U 'cantus[tui]'"):
+        assert _OLD_INSTALL.search(old), old
+    assert not _OLD_INSTALL.search('pip install -U "cantus-agent[tui]"')
+    for url in ("--url https://x.example", "--url=https://x.example", '--url "https://x.example"'):
+        assert _TUI_ON_A_TUNNEL.search(f"cantus tui {url}"), url
+        assert _TUI_ON_A_TUNNEL.search(f"cantus tui {url} --auth-mode none"), url
+        assert not _TUI_ON_A_TUNNEL.search(f"cantus tui {url} --auth-mode bearer"), url

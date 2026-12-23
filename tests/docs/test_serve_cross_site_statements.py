@@ -88,5 +88,6 @@ def test_the_curl_scan_finds_a_body_sent_without_the_header():
     assert needs_json_header(curl_commands("curl x/tools/add -F a=1")[0])
     assert needs_json_header("curl -sd '{}' x/tools/add")
     assert needs_json_header("curl -sSd '{}' x/tools/add")
+    assert needs_json_header("curl -sOd '{}' x/tools/add")
     assert not needs_json_header("curl -sS -H 'X-Id: d' x/tools/add")
     assert not needs_json_header('curl x/tools/add -H "Content-Type: application/json" -d "{}"')

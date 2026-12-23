@@ -56,9 +56,11 @@ def test_the_changelog_links_into_guides_that_exist_at_headings_that_exist() -> 
 
     assert links
     for target, anchor in links:
-        assert (ROOT / target).is_file(), f"{target} does not exist"
+        guide = ROOT / target
+        assert guide.is_file(), f"{target} does not exist"
         if anchor:
-            assert anchor in anchors((ROOT / target).read_text(encoding="utf-8")), f"{target} has no heading #{anchor}"
+            known = anchors(guide.read_text(encoding="utf-8"))
+            assert anchor in known, f"{target} has no heading #{anchor}"
 
 
 # TR-69 and the ticket's AC-13. A token shows that an item is named, not that it is described
