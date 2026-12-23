@@ -91,4 +91,4 @@ text that shows that its data was drawn; `control`.
   with other work. On the baseline
   `e4d6957` the five `wide` ones that were run fail. Not verified on other terminals or systems.
 - **For T-0049 and T-0055:** with the cursor on another row than the first, one refresh asks for the trace three times and draws it three times (up to
-  0.69 s of standstill in all on an idle M1 for the slowest answer known, 0.91 to 1.84 s with other work running). **For T-0053:** "any answer" holds only together with its limit of 1 MiB.
+  0.69 s of standstill in all on an idle M1 for the slowest answer in `measure.py`, 0.91 to 1.84 s with other work running). **After `r` a key can take over 1 s** (20 of 25 on a quiet M1): the plan says why, and T-0049 has it as a criterion. **For T-0053:** "any answer" holds only together with its limit of 1 MiB.

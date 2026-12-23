@@ -172,3 +172,16 @@ One fresh `harness-reviewer` (`claude-opus-5-6`) read the page section of `8793f
 | D5-10, D5-11 | wording of the note in T-0055 and of row 24 | P2 | fixed |
 
 These fixes are wording, and one line of a test. The parent checked them; no further review was made.
+
+## The freeze path of the outside check
+
+It came later the same day, on `0a99ec1` (same `cantus/tui` as now). Titles, kept rows and memory: 288 checks, none bad. Its main result, run again here and confirmed:
+
+| Finding | Disposition |
+|---|---|
+| after `r` a digit takes over 1 s, 20 of 25 | confirmed, `measure/refresh-key.txt`. Not repaired here: the plan no longer claims it, and T-0049 has it as a criterion |
+| the plan names one cause of three | all three are named |
+| the longest standstill is 0.30 to 0.45 s, not 0.25 s, with 1000 rows | right; the plan gives 0.30 to 0.43 for the slowest shape |
+| "the first number that holds with room" | gone before; now also "on an idle M1", which was still too much |
+| `wide-text` never presses `r`, and keeps the cursor on the first row | right; a scenario for it is in T-0049, where it can pass |
+| four behaviours without a test; the number of failures on `60371a8`; 50,586 characters in a pane | the first two were done with the findings above; the table of limits now names the 600 |

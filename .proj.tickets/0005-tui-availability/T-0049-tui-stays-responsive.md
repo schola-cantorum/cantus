@@ -55,3 +55,8 @@ AC-17 (TR-62): `startup`, `startup-health`, `refresh`, `highlight`, `select`. TR
 （T-0055）處理。
 
 ## Comments
+
+- 2026-12-23, from the outside check of T-0056, confirmed by T-0056's session: **`r` and a digit 20 ms later takes over 1 s** within the limits of T-0056 (median 1.04 s, 20 of 25, on a quiet M1), because
+  `action_refresh` awaits `_fetch()` in the message queue. In a worker the same answer gave no key over 1 s. T-0056 therefore does not claim M4's 1 s after `r`; **this ticket has to show it**: a stage 8
+  scenario with that answer (three tables of 1000 rows with 49 CJK characters that all differ; Permissions, Dataflow and the trace full to 50,000; the rest of each MiB `{}`; cursor on row 3; Inspector tab),
+  `r` then a digit, at least 20 times, also at 80x24. Figures: `reports/T-0056/measure/refresh-key.txt`. If it still fails, the promise goes back to the user.

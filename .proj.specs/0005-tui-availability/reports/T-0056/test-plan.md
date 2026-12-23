@@ -23,7 +23,7 @@ All count characters **as shown**, so after escaping. A cut never falls inside a
 
 | Limit | Applies to | Reason |
 |---|---|---|
-| **50,000** for one pane | every table, Dataflow, Inspector, and `gated_routes` in Permissions. Whole rows, lines or routes in order while they fit; from the first that does not fit on, they are hidden and counted | speed: this is the limit R2-4 asks for |
+| **50,000** for one pane (600 more in Permissions and the Inspector, see below) | every table, Dataflow, Inspector, and `gated_routes` in Permissions. Whole rows, lines or routes in order while they fit; from the first that does not fit on, they are hidden and counted | speed: this is the limit R2-4 asks for |
 | **500** for one value | a table cell, a field of a step, a node's label and kind, one route, `auth_mode` in Permissions; the argument names of a Tool, by whole names | speed: a step sideways in a table takes time by the square of a cell's length. One number for every value, so that there is one rule to know |
 | **80** | the two values of a dataflow edge line (the spec's own number), and `source` and `status` in the Inspector's header | a long value could be repeated on 1000 lines; the trace below the header stays in view, also when the text is wide |
 | **24** | the version, `auth_mode` and the queue depth in Health | Health has five lines of 48 columns on a terminal of 80×24. Layout, not speed |
@@ -33,8 +33,8 @@ routes, so that the Inspector and Permissions can hold up to 600 more.
 
 **How the numbers came about.** 200,000, then 100,000 were proposed, each on a worst case that was not the worst. The reviews, the second challenge and
 new measurements each found a slower one: tables with text that is not all ASCII, values that all differ (the library remembers the width of
-a text it has seen), all panes full at once, marks without a width. Of the three numbers tried, 50,000 is the only one that
-stays below 1 s against all of them on an idle Apple M1; against the slowest 0.69 s on a quiet one, and 0.91 to 1.84 s with other work running.
+a text it has seen), all panes full at once, marks without a width. Of the three numbers tried, 50,000 is the only one with which
+**an automatic refresh** stayed below 1 s against all of them on a quiet Apple M1. **After `r` it does not hold,** see "The 1 s" below.
 
 **Measured** on an Apple M1, processor time of the event loop, in seconds: the longest time without a chance for a key, and the sum of these times in
 one poll, which a key pressed at its start can wait (`measure/measure.py` and its three outputs, measured again on 2026-12-23, each once and begun at a load below 2.5; Textual 8.2.8, Rich 15.0.0).
@@ -69,7 +69,20 @@ cursor on another row, 30×10. Measured six times each (`measure/slowest.txt`), 
 
 Once more on the quiet machine, one run each: 0.7.1 1.13, limit 100,000 1.36, **50,000 0.69**.
 
-So the 1 s holds on an idle M1, and not always on a busy one. The least of the longest standstills was 0.43 on the busy machine, and 0.30 on the quiet one. A third of the sum is that a refresh asks for the trace
+**The 1 s.** The outside check of pull request 102 found a slower answer and a slower order of keys (`measure/refresh-key.txt`): `r`, and a digit 20 ms later, in a terminal of 140×40.
+
+| Key pressed | least / median / most | over 1 s |
+|---|---|---|
+| during an automatic refresh, quiet M1 (outside check) | 0.62 / 0.74 / 0.85 | 0 of 20 |
+| **after `r`**, quiet M1 (outside check) | 0.83 / **1.04** / 3.75 | **20 of 25** |
+| after `r`, run again here with other work on the machine | 1.07 / 1.25 / 1.52 | 15 of 15 |
+
+**So this ticket does not keep M4's 1 s after `r`.** Three causes, all in 0.7.1 too: a refresh asks for the trace three times when the cursor is not on the first row (T-0049, T-0055); `r` waits for
+the whole refresh inside the app's message queue, so every later key waits too, while the timer's refresh lets keys in between (T-0049); and entries that are hidden are still parsed and
+walked, about 0.2 s. With `r` in a worker, one changed line as an experiment, no key of the same answer took over 1 s, on the same busy machine (`measure/refresh-key.txt`). That is T-0049's subject, with its cancelling and
+its order of answers, so it is not done here; T-0049 gets this answer as a test. A lower limit would hide more and leave that wait in place.
+
+For an automatic refresh the 1 s holds on a quiet M1, and not always on a busy one. The least of the longest standstills was 0.43 on the busy machine, and 0.30 on the quiet one. A third of the sum is that a refresh asks for the trace
 three times when the cursor is not on the first row, as in 0.7.1; T-0049 and T-0055 end that. In a terminal of 140×40 the slowest key took 0.49 s for this
 answer, against 0.97 s in 0.7.1, and 0.50 s on the Permissions tab (stage 8). Five more runs of
 that tab (`stage8/repeated.txt`) gave 0.41, 0.43, 0.43, 0.90 and 1.02 s: **the run of 1.02 s failed**, while other work began on the machine. 0.7.1 took 0.47 to 0.78 s there, so on that
@@ -162,7 +175,7 @@ Scrolling these panes by key (out of scope in the spec). Slower machines get no 
 numbers scale. The limits count characters, not columns: in Health a version and
 an `auth_mode` of 24 wide characters push the last value out of view; Permissions shows it. A refusal's reason can do the same, as in 0.7.1. A node's label can imitate the
 line `… N more not shown`, but not the title. Terminals that draw stacked marks over the border.
-Other versions of Rich, whose code sets the speed. Arrow keys held down in a table. Slower machines: one half as fast needs up to about 1.8 s for the slowest known answer.
+Other versions of Rich, whose code sets the speed. Arrow keys held down in a table. Slower machines: one half as fast needs about 2 s for the slowest known answer, by calculation.
 An edge whose source is no node is not drawn and not counted, as in 0.7.1.
 
 ## The first challenge: objections
