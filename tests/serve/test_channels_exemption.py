@@ -627,7 +627,7 @@ SHAPES = {
         "POST",
         "/channels/demo",
     ),
-    # Declared paths that only begin like /channels/.
+    # Declared paths that resemble /channels/ but are not under it.
     "channels-without-a-slash": (None, _http("/channels{rest:path}"), "POST", "/channels/run"),
     "route-at-channels": (None, _http("/channels"), "POST", "/channels"),
     "look-alike": (None, _http("/channelsx/run"), "POST", "/channelsx/run"),
@@ -730,7 +730,11 @@ def test_a_channels_own_frontend_is_checked(kind, site):
 
 
 def test_a_preflight_for_a_channel_is_checked_when_routing_would_pick_another_route(tmp_path):
-    """A mount at the root matches `OPTIONS` before the channel does (D51)."""
+    """The channel's route matches the path but not `OPTIONS`, so another route can win (D51).
+
+    A mount at the root does, whatever its place, because it matches every method; a route that
+    does not take `OPTIONS` either wins when it was added first.
+    """
     from starlette.middleware.cors import CORSMiddleware
 
     origin = FOREIGN_ORIGIN["origin"]
