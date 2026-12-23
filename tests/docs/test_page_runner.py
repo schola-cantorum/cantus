@@ -307,12 +307,18 @@ def test_script_that_raises_fails_with_stderr_and_block_index() -> None:
     assert "block 1" in joined  # 0-based index of the second block
 
 
+# What a page that opens a socket ends in: the harness's own error, not one of the network.
+_NETWORK_DISABLED = "RuntimeError: docs harness: network access is disabled (socket patched)"
+
+
 def test_opening_a_socket_raises_inside_the_subprocess() -> None:
+    # `.invalid` never resolves, so without the patch on create_connection this ends in
+    # `gaierror` before any socket is constructed.
     page = _page(
         """
         ```python
         import socket
-        socket.create_connection(("example.com", 80))
+        socket.create_connection(("example.invalid", 80))
         ```
 
         You should see:
@@ -324,7 +330,7 @@ def test_opening_a_socket_raises_inside_the_subprocess() -> None:
     )
     outcome = verify_page(page)
     assert not outcome.ok
-    assert any("socket" in p for p in outcome.problems)
+    assert any(_NETWORK_DISABLED in p for p in outcome.problems)
 
 
 def test_reading_a_provider_key_from_the_environment_fails() -> None:
@@ -566,12 +572,17 @@ def test_tilde_text_fence_after_you_should_see_is_reported_not_ignored() -> None
     assert any("tilde" in p for p in outcome.problems)
 
 
-def test_socket_constructor_raises_inside_the_subprocess() -> None:
+@pytest.mark.parametrize(
+    "arguments",
+    ["", "socket.AF_INET, socket.SOCK_DGRAM", "socket.AF_UNIX"],
+    ids=["tcp", "udp", "unix"],
+)
+def test_socket_constructor_raises_inside_the_subprocess(arguments: str) -> None:
     page = _page(
         """
         ```python
         import socket
-        socket.socket()
+        socket.socket(ARGUMENTS)
         ```
 
         You should see:
@@ -581,9 +592,62 @@ def test_socket_constructor_raises_inside_the_subprocess() -> None:
         ```
         """
     )
-    outcome = verify_page(page)
+    outcome = verify_page(page.replace("ARGUMENTS", arguments))
     assert not outcome.ok
-    assert any("socket" in p for p in outcome.problems)
+    assert any(_NETWORK_DISABLED in p for p in outcome.problems)
+
+
+def test_ssl_event_loops_and_the_test_client_work_inside_the_subprocess() -> None:
+    # Only a new socket is refused (T-0042, D43): an event loop's own socket pair wraps
+    # descriptors the C library made, so asyncio and an in-process TestClient run.
+    page = _page(
+        """
+        ```python
+        import ssl
+        print("ssl imported")
+        ```
+
+        ```python
+        import socket
+        left, right = socket.socketpair()
+        left.sendall(b"x")
+        print("socket pair carried", right.recv(1))
+        left.close()
+        right.close()
+        ```
+
+        ```python
+        import asyncio
+
+        async def answer():
+            await asyncio.sleep(0)
+            return 42
+
+        print("asyncio returned", asyncio.run(answer()))
+        ```
+
+        ```python
+        from starlette.applications import Starlette
+        from starlette.responses import PlainTextResponse
+        from starlette.routing import Route
+        from starlette.testclient import TestClient
+
+        app = Starlette(routes=[Route("/", lambda request: PlainTextResponse("hi"))])
+        print("test client got", TestClient(app).get("/").status_code)
+        ```
+
+        You should see:
+
+        ```text
+        ssl imported
+        socket pair carried b'x'
+        asyncio returned 42
+        test client got 200
+        ```
+        """
+    )
+    outcome = verify_page(page)
+    assert outcome.ok, "\n".join(outcome.problems)
 
 
 def test_script_directory_is_not_importable_even_without_pythonsafepath() -> None:
