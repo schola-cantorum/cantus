@@ -23,7 +23,10 @@ forwarding header; otherwise it is *local*.
   is refused with 415: a page cannot send that type cross-site without a preflight.
 
 The checks run in that order and the first that fails answers; authentication runs later, in
-the route. Paths under ``/channels/`` are not guarded. The refusal record's grammar
+the route. A request is exempt from all of them when its path is under ``/channels/`` and the
+route that serves it is itself declared there: a channel verifies its own requests. Any other
+route that also answers there (``/{agent}/run``, a catch-all, a mount at the root) is checked as
+on every other path, and so is a path no route serves. The refusal record's grammar
 (:func:`log_refusal`) is shared by every check of epic 0002. Not a public symbol.
 """
 
@@ -34,9 +37,10 @@ import json
 import logging
 import re
 import unicodedata
-from collections.abc import Awaitable, Callable, MutableMapping
+from collections.abc import Awaitable, Callable, Iterable, Iterator, MutableMapping
 from typing import Any
 
+import fastapi.routing
 from starlette.datastructures import Headers
 from starlette.routing import Match
 
@@ -291,11 +295,47 @@ def app_path(scope: Scope) -> str:
     return path
 
 
-def is_guarded(scope: Scope) -> bool:
-    """True for HTTP and WebSocket requests whose path is not under ``/channels/``."""
-    return scope["type"] in ("http", "websocket") and not app_path(scope).startswith(
-        UNGUARDED_PREFIX
-    )
+def _first_match(routes: Iterable[Any], scope: Scope) -> Any:
+    """The route routing would hand the request to, or ``None``.
+
+    As Starlette and FastAPI choose it: the first full match, else the first partial one (the
+    path matches, the method does not). ``scope`` is a copy the matchers may write into.
+    """
+    partial = None
+    for route in routes:
+        match, _ = route.matches(scope)
+        if match is Match.FULL:
+            return route
+        if match is Match.PARTIAL and partial is None:
+            partial = route
+    return partial
+
+
+def _routes_of_included_router(route: Any) -> Iterator[Any]:
+    """The routes behind an entry that has no ``path`` of its own, with their full paths.
+
+    Newer FastAPI versions keep an included router as one such entry and list its routes with
+    ``iter_route_contexts``; older ones copy the routes, so nothing needs listing. FastAPI
+    0.137.0 to 0.143.0 cannot list all of them; the ones without a path end up checked.
+    """
+    listing = getattr(fastapi.routing, "iter_route_contexts", None)
+    if listing is not None:
+        yield from listing([route])
+
+
+def _declared_under_channels(routes: Iterable[Any], scope: Scope) -> bool:
+    """Whether the route that would serve the request is declared under ``/channels/``.
+
+    The top-level routes are asked through their own ``matches``, as routing asks them; an
+    included router that wins is opened to read the declared path. False when no route would
+    serve the request or its declared path is unknown.
+    """
+    route = _first_match(routes, scope)
+    if route is not None and not hasattr(route, "path"):
+        route = _first_match(_routes_of_included_router(route), scope)
+    path = getattr(route, "path", None)
+    # A mount at /channels has the path "/channels" and serves everything below it.
+    return isinstance(path, str) and f"{path}/".startswith(UNGUARDED_PREFIX)
 
 
 # --- the Host check ---------------------------------------------------------------
@@ -494,9 +534,10 @@ class RequestGuard:
         IP address (:func:`arrived_on_remote_ip`) and is not exempt. A request that did not
         arrive on a remote IP address and carries an ``Origin`` that is not allowed gets 403.
         A ``POST`` under a Tool prefix that is not ``application/json`` gets 415. The first check
-        that fails writes one record and answers; what none refuses is passed on.
+        that fails writes one record and answers; what none refuses is passed on. A request a
+        channel route serves (:meth:`_exempt`) meets none of them.
         """
-        if not is_guarded(scope):
+        if scope["type"] not in ("http", "websocket") or self._exempt(scope):
             await self._app(scope, receive, send)
             return
         if is_remote(scope):
@@ -547,6 +588,22 @@ class RequestGuard:
             await refuse(scope, receive, send, 415, MEDIA_TYPE_DETAIL)
             return
         await self._app(scope, receive, send)
+
+    def _exempt(self, scope: Scope) -> bool:
+        """Whether the request is served by a route declared under ``/channels/``.
+
+        The path alone does not say so: ``/{agent}/run`` answers at ``/channels/run`` too. When
+        a route's matcher raises, the request is checked. The lookup runs on a copy of the
+        scope, for the reason :meth:`_route_demands_credential` gives.
+        """
+        if not app_path(scope).startswith(UNGUARDED_PREFIX):
+            return False
+        try:
+            return _declared_under_channels(self._owner.router.routes, dict(scope))
+        except Exception:
+            # Not logged here: if the checks let the request pass, routing calls the same
+            # matcher and the error surfaces there.
+            return False
 
     def _built(self) -> RemoteGateAtBuild:
         """The facts ``serve()`` recorded at build; a closed gate if it recorded none."""
