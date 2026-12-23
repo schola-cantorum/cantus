@@ -29,7 +29,7 @@ _OK = textwrap.dedent(
     ```python before
     print("asked")
 
-    print("200 hi")
+    print("403 no")
     ```
 
     ```text output
@@ -39,7 +39,7 @@ _OK = textwrap.dedent(
 
     ```text refused
     asked
-    200 hi
+    403 no
     ```
 
     ```python after
@@ -87,8 +87,9 @@ def test_a_correct_guide_has_no_problem_and_is_counted() -> None:
 @pytest.mark.parametrize(
     ("old", "new", "problem"),
     [
-        ("```text refused\nasked\n200 hi\n```\n", "", "R1: its fences are"),
-        ("```text refused\nasked\n200", "```text refused\nasked\n403", "'python before' printed"),
+        ("```text refused\nasked\n403 no\n```\n", "", "R1: its fences are"),
+        ("```text refused\nasked\n403", "```text refused\nasked\n400", "'python before' printed"),
+        ("```text output\nasked\n200 hi", "```text output\nasked\n403 no", "nothing changed"),
         ("```text output\n201", "```text output\n200", "'python after' printed"),
         ('print("201 hi")', 'print("201 hi"); raise SystemExit(3)', "'python after' exits 3"),
         (
@@ -99,13 +100,16 @@ def test_a_correct_guide_has_no_problem_and_is_counted() -> None:
         ("<!-- guide:exempt: starts a server that keeps running -->", "<!-- guide:exempt: -->",
          "bash fence without an exemption"),
         ("```bash", "```python", None),
+        ("Turn authentication on.", "```powershell\ncantus serve\n```", "powershell fence without"),
+        ("Turn authentication on.", "See [there](#nowhere).", "no heading for the link #nowhere"),
+        ("(#a-socket-r2)", "(#the-answer-changed-r1)", "the index lists"),
         (
             "<!-- guide:prose: needs a server on a Unix socket -->",
             "",
             "R2: no code and no prose marker",
         ),
         ("```text output\nasked\n200 hi\n```", "```text output\n```", "'text output' is empty"),
-        ("- [R2](#a-socket-r2): the socket\n", "", "index lists ['R1'], the headings are"),
+        ("- [R2](#a-socket-r2): the socket\n", "", "the index lists"),
         ("### A socket (R2)", "### A socket", "heading without an ID"),
     ],
 )
@@ -121,8 +125,8 @@ def test_a_guide_that_breaks_a_rule_is_reported(old: str, new: str, problem: str
 
 
 def test_a_before_block_that_fails_prints_the_last_line_of_its_error() -> None:
-    text = _OK.replace('print("200 hi")', 'raise ValueError("no")').replace(
-        "```text refused\nasked\n200 hi", "```text refused\nasked\nValueError: no"
+    text = _OK.replace('print("403 no")', 'raise ValueError("no")').replace(
+        "```text refused\nasked\n403 no", "```text refused\nasked\nValueError: no"
     )
 
     assert _problems(text) == ""

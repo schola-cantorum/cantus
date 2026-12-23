@@ -7,8 +7,9 @@ more *series*, five fences in this order::
 
 The before block is code for the old release and the first output is what the old release prints
 for it, which this build cannot check. ``text refused`` is what this build prints for the same
-block, and the last output what it prints for the after block. Every other Python or shell fence
-carries ``<!-- guide:exempt: <reason> -->`` on the line above it, and an entry without any code
+block, and the last output what it prints for the after block. The before block prints something
+else than it did, or there was nothing to migrate. Every other fence, except plain ``text`` and
+``json``, carries ``<!-- guide:exempt: <reason> -->`` on the line above it, and an entry without any code
 ``<!-- guide:prose: <reason> -->``.
 
 This module is a helper imported by the docs test modules; it holds no tests.
@@ -21,12 +22,13 @@ from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
-from tests.docs.pages import SHELL_INFOS, Fence, ParsedPage, PythonBlock, parse_page
+from tests.docs.pages import Fence, ParsedPage, PythonBlock, parse_page
 from tests.docs.runner import build_page_script, run_page_script
 
 SERIES = ("python before", "text output", "text refused", "python after", "text output")
 _HEADING = re.compile(r"^### (?P<title>.*?)(?: \((?P<id>[A-Z]+\d+)\))?$")
-_INDEX_ITEM = re.compile(r"^- \[(?P<id>[A-Z]+\d+)\]\(#[^)]+\)")
+_INDEX_ITEM = re.compile(r"^- \[(?P<id>[A-Z]+\d+)\]\(#(?P<anchor>[^)]+)\)")
+_PLAIN_INFOS = {"text", "json"}
 # A reason has at least 8 characters that are not spaces, as `vv:skip` asks.
 _EXEMPT = re.compile(r"^<!-- guide:exempt: (?=(?:\s*\S){8}).+ -->$")
 _PROSE = re.compile(r"^<!-- guide:prose: (?=(?:\s*\S){8}).+ -->$")
@@ -45,11 +47,12 @@ class Entry:
 
 @dataclass
 class Guide:
-    """A parsed guide: entries in order, the index's IDs, and fences lacking an exemption."""
+    """A parsed guide: entries in order, the index, fences lacking an exemption, dead anchors."""
 
     entries: list[Entry]
-    index: list[str]
+    index: list[tuple[str, str]]
     bare_fences: list[Fence]
+    dead_anchors: list[str]
 
     @property
     def series(self) -> int:
@@ -72,7 +75,7 @@ def parse_guide(text: str) -> Guide:
     lines = text.split("\n")
     fences = {fence.open_line: fence for fence in parse_page(text).fences}
     entries: list[Entry] = []
-    index: list[str] = []
+    index: list[tuple[str, str]] = []
     bare: list[Fence] = []
     number = 0
     while number < len(lines):
@@ -85,7 +88,7 @@ def parse_guide(text: str) -> Guide:
                 entries[-1].series_fences.append(fence)
             elif exempt and entries:
                 entries[-1].exempt += 1
-            elif fence.info.split(" ")[0] in {"python", "py", *SHELL_INFOS} and not exempt:
+            elif fence.info not in _PLAIN_INFOS and not exempt:
                 bare.append(fence)
             number = fence.close_line
         elif heading := _HEADING.match(line):
@@ -93,8 +96,35 @@ def parse_guide(text: str) -> Guide:
         elif _PROSE.match(line) and entries:
             entries[-1].prose += 1
         elif item := _INDEX_ITEM.match(line):
-            index.append(item["id"])
-    return Guide(entries=entries, index=index, bare_fences=bare)
+            index.append((item["id"], item["anchor"]))
+    linked = re.findall(r"\]\(#([^)]+)\)", without_fences(text))
+    dead = [anchor for anchor in linked if anchor not in anchors(text)]
+    return Guide(entries=entries, index=index, bare_fences=bare, dead_anchors=dead)
+
+
+def without_fences(text: str) -> str:
+    """The text with every fence, markers included, left out."""
+    inside = {
+        number
+        for fence in parse_page(text).fences
+        for number in range(fence.open_line, fence.close_line + 1)
+    }
+    lines = enumerate(text.split("\n"), start=1)
+    return "\n".join(line for number, line in lines if number not in inside)
+
+
+def anchors(text: str) -> set[str]:
+    """The anchors GitHub gives a Markdown text's headings."""
+    found: set[str] = set()
+    for heading in re.findall(r"^#{1,6} (.+)$", without_fences(text), flags=re.MULTILINE):
+        slug = _slug(heading)
+        repeated = sum(1 for a in found if re.fullmatch(re.escape(slug) + r"(-\d+)?", a))
+        found.add(f"{slug}-{repeated}" if repeated else slug)
+    return found
+
+
+def _slug(heading: str) -> str:
+    return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
 
 
 def _series(entry: Entry) -> Iterator[list[Fence]]:
@@ -122,12 +152,17 @@ def check_format(guide: Guide) -> list[str]:
                 for fence in fences
                 if not _printed_lines("\n".join(fence.lines))
             ]
+            if _printed_lines("\n".join(fences[1].lines)) == _printed_lines(
+                "\n".join(fences[2].lines)
+            ):
+                problems.append(f"{entry.id}: line {fences[2].open_line}: nothing changed")
         has_code = bool(entry.series_fences or entry.exempt)
         if not has_code and not entry.prose:
             problems.append(f"{entry.id}: no code and no prose marker")
         if has_code and entry.prose:
             problems.append(f"{entry.id}: has code and a prose marker")
-    ids = [entry.id for entry in guide.entries if entry.id is not None]
+    problems += [f"no heading for the link #{anchor}" for anchor in guide.dead_anchors]
+    ids = [(e.id, _slug(f"{e.title} ({e.id})")) for e in guide.entries if e.id is not None]
     if guide.index != ids:
         problems.append(f"the index lists {guide.index}, the headings are {ids}")
     return problems

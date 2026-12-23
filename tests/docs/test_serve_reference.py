@@ -12,8 +12,9 @@ pytest.importorskip("pydantic_settings")
 from cantus.cli import _build_parser  # noqa: E402
 from cantus.config import AuthMode, Settings  # noqa: E402
 from tests.docs.pages import ROOT, SITE  # noqa: E402
+from tests.docs.runner import verify_page  # noqa: E402
 
-_ROW = re.compile(r"^\| `(?P<field>\w+)` \| (?:[^|]|\\\|)+ \| `(?P<default>[^`]*)` \| \S")
+_ROW = re.compile(r"^\| `(?P<field>\w+)` \| `(?P<type>[^`]+)` \| `(?P<default>[^`]*)` \| \S")
 
 
 def _as_written(default: object) -> str:
@@ -23,19 +24,39 @@ def _as_written(default: object) -> str:
     return json.dumps(default) if isinstance(default, str) else repr(default)
 
 
+def _type_as_written(annotation: object) -> str:
+    """A field's type the way the table writes it: no module names, `|` escaped for the table."""
+    text = annotation.__name__ if isinstance(annotation, type) else str(annotation)
+    if str(annotation).startswith("list["):
+        text = str(annotation)
+    return re.sub(r"\b(?:\w+\.)+", "", text).replace("|", r"\|")
+
+
 @pytest.mark.parametrize("locale", ["", "zh-tw/"])
-def test_the_configuration_table_has_every_settings_field_with_its_default(locale: str) -> None:
+def test_the_configuration_table_has_every_settings_field_as_it_is(locale: str) -> None:
     text = (SITE / f"{locale}protocols/serve.md").read_text(encoding="utf-8")
     section = text.split("\n## Configuration\n", 1)[1].split("\n## ", 1)[0]
     rows = [match for line in section.splitlines() if (match := _ROW.match(line))]
 
-    table = [(row["field"], row["default"]) for row in rows]
+    table = [(row["field"], row["type"], row["default"]) for row in rows]
 
     assert sorted(table) == sorted(
-        (name, _as_written(field.get_default(call_default_factory=True)))
+        (
+            name,
+            _type_as_written(field.annotation),
+            _as_written(field.get_default(call_default_factory=True)),
+        )
         for name, field in Settings.model_fields.items()
         if not name.startswith("channel_")
     )
+
+
+@pytest.mark.parametrize("locale", ["", "zh-tw/"])
+def test_the_page_quotes_the_reserved_name_error_its_block_prints(locale: str) -> None:
+    printed = verify_page((SITE / "protocols/serve.md").read_text(encoding="utf-8")).run
+
+    [error] = [line for line in printed.stdout.splitlines() if line.startswith("ValueError: Tool")]
+    assert f"`{error}`" in (SITE / f"{locale}protocols/serve.md").read_text(encoding="utf-8")
 
 
 def _serve_options() -> set[str]:
@@ -78,8 +99,8 @@ _SWEPT = [
 _ENGLISH = [SITE / page for page in _SWEPT] + [ROOT / "docs/quickstart-desktop.md"]
 _ZH_TW = [SITE / "zh-tw" / page for page in _SWEPT]
 # The install and `cantus tui` statements are commands, so both locales share the pattern.
-_OLD_INSTALL = re.compile(r"pip install ['\"]?cantus\[")
-_TUI_ON_A_TUNNEL = re.compile(r"cantus tui\b(?=[^\n`]*--url https://)(?![^\n`]*--auth-mode)")
+_OLD_INSTALL = re.compile(r"pip install (?:-\S+ )*['\"]?cantus\[")
+_TUI_ON_A_TUNNEL = re.compile(r"cantus tui\b(?=[^\n`]*--url[ =]https://)(?![^\n`]*--auth-mode[ =](?:bearer|api-key))")
 _STATEMENTS = {
     "documentation routes are public": (
         re.compile(r"\bstays? public\b"),

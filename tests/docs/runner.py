@@ -45,13 +45,14 @@ _TRACEBACK_FRAME = re.compile(r'^\s*File ".*page\.py", line (?P<line>\d+)', re.M
 # A.2.10 preamble. (a) Sockets raise, as an anti-accident measure only — a
 # page that reaches for the network fails loudly instead of depending on the
 # runner's connectivity. ``socket.socket`` stays a class (``ssl`` subclasses it)
-# whose constructor refuses unless it is given a ``fileno``: no page can make a
-# new socket, while an event loop's socket pair, which wraps existing
+# whose constructor refuses unless it is given a ``fileno``: ``socket.socket()``
+# makes no new socket, while an event loop's socket pair, which wraps existing
 # descriptors, works, and with it ``asyncio`` and an in-process ``TestClient``
-# (T-0042, D43). Subprocesses, DNS and C libraries that open their own sockets
-# are not covered: this is not an egress control. (b) The script directory leaves ``sys.path`` by value,
-# so a page cannot import a file it just wrote whether or not the interpreter
-# honours PYTHONSAFEPATH (3.11+). (c) ``cantus_docs_model`` answers every
+# (T-0042, D43). ``socket.SocketType``, subprocesses, DNS and C libraries that
+# open their own sockets (``grpc``) are not covered: this is not an egress
+# control. (b) The script directory leaves ``sys.path`` by value, so a page
+# cannot import a file it just wrote whether or not the interpreter honours
+# PYTHONSAFEPATH (3.11+). (c) ``cantus_docs_model`` answers every
 # ``generate`` call with a final answer.
 # Names in the preamble carry a ``_vv_`` prefix (verification and validation,
 # the harness's job) so they cannot collide with a page's own names; every

@@ -3,7 +3,7 @@
 The baseline file records the total across in-scope pages the last time it was
 deliberately raised, with a reason. The test fails when the current total is
 above it, so the suite cannot drift back towards "nothing runs" one skip at a
-time. Refreshing the reason when the total is raised is review policy, not
+time. A page may not go above its own entry in `pages` either. Refreshing the reason when the total is raised is review policy, not
 something this test checks.
 """
 

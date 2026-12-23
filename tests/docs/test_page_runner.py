@@ -330,7 +330,7 @@ def test_opening_a_socket_raises_inside_the_subprocess() -> None:
     )
     outcome = verify_page(page)
     assert not outcome.ok
-    assert any(_NETWORK_DISABLED in p for p in outcome.problems)
+    assert any(_NETWORK_DISABLED in p for p in outcome.problems), outcome.problems
 
 
 def test_reading_a_provider_key_from_the_environment_fails() -> None:
@@ -594,7 +594,7 @@ def test_socket_constructor_raises_inside_the_subprocess(arguments: str) -> None
     )
     outcome = verify_page(page.replace("ARGUMENTS", arguments))
     assert not outcome.ok
-    assert any(_NETWORK_DISABLED in p for p in outcome.problems)
+    assert any(_NETWORK_DISABLED in p for p in outcome.problems), outcome.problems
 
 
 def test_ssl_event_loops_and_the_test_client_work_inside_the_subprocess() -> None:

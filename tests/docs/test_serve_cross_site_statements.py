@@ -42,7 +42,7 @@ _TOOL_ROUTE = re.compile(r"/(?:tools|skills)/[A-Za-z0-9_{<$-]")
 _CURL = re.compile(r"\s*(?:[$>]\s+)?curl\s")
 # A short option may follow others that take no value in one word: `-sd`, `-sSd`.
 _SENDS_BODY = re.compile(
-    r"\s(?:-[fgiIkLnNqsSv]*[dF]|--data(?:-raw|-binary|-urlencode)?|--json|--form)(?=[\s'\"=@{])"
+    r"\s(?:-[fgGiIjJkLlMnNOqRsSvZ#0-9]*[dF]|--data(?:-raw|-binary|-urlencode)?|--json|--form)(?=[\s'\"=@{])"
 )
 _JSON_HEADER = re.compile(r"content-type:\s*application/json", re.IGNORECASE)
 

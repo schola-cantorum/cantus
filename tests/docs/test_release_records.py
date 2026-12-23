@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
 
-from tests.docs.pages import ROOT
+from tests.docs.guide import anchors, without_fences
+from tests.docs.pages import ROOT, parse_page
 
 MIGRATIONS = ROOT / "docs/migrations"
 GUIDE = MIGRATIONS / "MIGRATION_v0.7.0_to_v0.7.1.md"
@@ -51,17 +51,6 @@ def _section() -> str:
     return found[0]
 
 
-def _anchors(path: Path) -> set[str]:
-    """The anchors GitHub gives a Markdown file's headings (headings in fences left out)."""
-    text = re.sub(r"^```.*?^```$", "", path.read_text(encoding="utf-8"), flags=re.M | re.S)
-    anchors: set[str] = set()
-    for heading in re.findall(r"^#{1,6} (.+)$", text, flags=re.MULTILINE):
-        slug = re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
-        repeated = sum(1 for a in anchors if re.fullmatch(re.escape(slug) + r"(-\d+)?", a))
-        anchors.add(f"{slug}-{repeated}" if repeated else slug)
-    return anchors
-
-
 def test_the_changelog_links_into_guides_that_exist_at_headings_that_exist() -> None:
     links = re.findall(r"\]\((docs/migrations/[^)#]+)(?:#([^)]+))?\)", _section())
 
@@ -69,7 +58,7 @@ def test_the_changelog_links_into_guides_that_exist_at_headings_that_exist() -> 
     for target, anchor in links:
         assert (ROOT / target).is_file(), f"{target} does not exist"
         if anchor:
-            assert anchor in _anchors(ROOT / target), f"{target} has no heading #{anchor}"
+            assert anchor in anchors((ROOT / target).read_text(encoding="utf-8")), f"{target} has no heading #{anchor}"
 
 
 # TR-69 and the ticket's AC-13. A token shows that an item is named, not that it is described
@@ -107,10 +96,9 @@ TOKENS = [
 
 def _code(text: str) -> list[str]:
     """Every code span of a Markdown text, and every line of its fences."""
-    fences = re.findall(r"^```[^\n]*\n(.*?)^```$", text, flags=re.M | re.S)
-    prose = re.sub(r"^```.*?^```$", "", text, flags=re.M | re.S)
-    spans = [re.sub(r"\s+", " ", span) for span in re.findall(r"`([^`]+)`", prose)]
-    return spans + [line for fence in fences for line in fence.splitlines()]
+    spans = re.findall(r"`([^`]+)`", without_fences(text))
+    in_fences = [line for fence in parse_page(text).fences for line in fence.lines]
+    return [re.sub(r"\s+", " ", span) for span in spans] + in_fences
 
 
 def _names(token: str, code: list[str]) -> bool:

@@ -188,7 +188,7 @@ cantus 0.7.0 把 Skill 改名為 Tool。在別名過渡期間，多數舊名稱�
 | `GET /skills` | `GET /tools` |
 | `GET /introspection/skills` | `GET /introspection/tools` |
 
-舊路由與它對應的主要路由使用相同的 handler、認證、狀態碼與回應內容。OpenAPI 會把它標成 deprecated，回應還會多兩個 header：`Deprecation: @1794441600` 與 `Link: <https://github.com/schola-cantorum/cantus/blob/v0.7.0/docs/migrations/MIGRATION_v0.6.0_to_v0.7.0.md>; rel="deprecation"; type="text/markdown"`。同一個 `serve()` 應用程式中，每個舊路由模板（例如所有 tool 共用的 `/skills/{name}`）的第一個請求會在 `cantus.serve` logger 上記一筆 WARNING。`GET /introspection` 會把 tool 清單回傳兩次，分別在 `tools` 與 `skills` 之下；當需要認證時，權限快照裡的 `gated_routes` 會同時列出兩組路由。`tools` 與 `skills` 都是保留的 dashboard 名稱，所以沒有任何 tool 可以使用這兩個名稱。
+舊路由與它對應的主要路由使用相同的 handler、認證、狀態碼與回應內容。OpenAPI 會把它標成 deprecated，handler 的回應還會多兩個 header（被[伺服器的檢查](./serve.md#local-and-remote-requests)拒絕的請求不會有）：`Deprecation: @1794441600` 與 `Link: <https://github.com/schola-cantorum/cantus/blob/v0.7.0/docs/migrations/MIGRATION_v0.6.0_to_v0.7.0.md>; rel="deprecation"; type="text/markdown"`。同一個 `serve()` 應用程式中，每個舊路由模板（例如所有 tool 共用的 `/skills/{name}`）的第一個請求會在 `cantus.serve` logger 上記一筆 WARNING。`GET /introspection` 會把 tool 清單回傳兩次，分別在 `tools` 與 `skills` 之下；當需要認證時，權限快照裡的 `gated_routes` 會同時列出兩組路由。`tools` 與 `skills` 都是保留的 dashboard 名稱，所以沒有任何 tool 可以使用這兩個名稱。
 
 **給維運人員。** 針對 `/skills` 路徑寫的 reverse proxy、tunnel、WAF 規則或封鎖清單，不再涵蓋所有 tool 路由。請把它擴充到 `/tools`、`/tools/*` 與 `/introspection/tools`。反過來說，別名過渡期內，針對 `/tools` 路徑寫的規則也必須涵蓋上面那些仍會回應的舊路徑。
 
