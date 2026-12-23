@@ -339,7 +339,7 @@ relayed: 403 Remote access requires authentication
 
 第一個是一般的本機呼叫，後面四個是 [Authentication](#authentication) 一節說明的拒絕：[`Host` 檢查](#host-check)、[`Origin` 檢查](#origin-check)、[只收 JSON 的規則](#json-only)與[遠端請求的關卡](#local-and-remote-requests)。每次拒絕也會在 stderr 出現一行以 `refused` 開頭的 `cantus.serve` `WARNING`。沒開 auth 時，`serve()` 還會在那裡警告 `/introspection` 是可以讀取的。
 
-- **Base URL 必須是 `localhost` 或 loopback 的 IP 位址**，例如 `base_url="http://127.0.0.1:8765"`。伺服器會把 base URL 當成請求抵達的位址，所以用 `TestClient` 的預設值 `http://testserver` 時，每個請求都算遠端：`auth_mode` 是 `none` 就會拿到 `403`。`httpx.ASGITransport` 也一樣。
+- **Base URL 必須是 `localhost` 或 loopback 的 IP 位址**，例如 `base_url="http://127.0.0.1:8765"`。伺服器會把 base URL 當成請求抵達的位址，所以用 `TestClient` 的預設值 `http://testserver` 時，每個請求都算遠端：`auth_mode` 是 `none` 就會拿到 `403`。`httpx.ASGITransport` 也一樣。`client.websocket_connect("/ws")` 不看 base URL，一律連到 `testserver`：請寫完整位址 `ws://127.0.0.1:8765/ws`。
 - **要測試 `allowed_hosts` 裡的名稱**，base URL 維持 loopback，把名稱放在標頭裡：`headers={"Host": "dev.local"}`。把這個名稱當成 base URL，請求就會變成遠端。
 - **要測試伺服器自己的 origin**，`Origin` 的 port 要跟 base URL 一樣，這裡是 `http://127.0.0.1:8765`。
 

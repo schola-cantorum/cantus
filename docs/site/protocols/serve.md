@@ -339,7 +339,7 @@ relayed: 403 Remote access requires authentication
 
 The first call is an ordinary local one. The other four are the refusals described under [Authentication](#authentication): the [`Host` check](#host-check), the [`Origin` check](#origin-check), the [JSON-only rule](#json-only) and the [remote gate](#local-and-remote-requests). Each refusal also appears on stderr as a `cantus.serve` `WARNING` line that starts with `refused`. `serve()` without auth also warns there that `/introspection` is readable.
 
-- **The base URL must be `localhost` or a loopback IP address**, as in `base_url="http://127.0.0.1:8765"`. The server takes the address a request arrived on from the base URL, so with `TestClient`'s default, `http://testserver`, every request counts as remote: with `auth_mode` `none` it gets `403`. The same goes for `httpx.ASGITransport`.
+- **The base URL must be `localhost` or a loopback IP address**, as in `base_url="http://127.0.0.1:8765"`. The server takes the address a request arrived on from the base URL, so with `TestClient`'s default, `http://testserver`, every request counts as remote: with `auth_mode` `none` it gets `403`. The same goes for `httpx.ASGITransport`. `client.websocket_connect("/ws")` ignores the base URL and uses `testserver`: give it the full address, `ws://127.0.0.1:8765/ws`.
 - **To test an `allowed_hosts` name**, keep the loopback base URL and send the name as a header: `headers={"Host": "dev.local"}`. The name as the base URL makes the request remote.
 - **To test an own origin**, send an `Origin` with the port of the base URL, here `http://127.0.0.1:8765`.
 
