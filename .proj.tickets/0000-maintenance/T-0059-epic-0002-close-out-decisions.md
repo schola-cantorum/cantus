@@ -41,14 +41,15 @@ Not here: the text of T-0054 (epic 0005's session is the only writer of that epi
 
 - T-0013 的三行更正指標保留（OQ-023）。
 - K2、K3、K4、K7（`cantus tui` 的憑證被不該收到的人收到，或被 server 送回來顯示在畫面上）先記為例外，最遲由 0.7.1 之後第一個進入 stage 1 或 stage 4 的 epic 處理（OQ-027）。
-- K5、K8 到 K12、K15 到 K17、K22、K23 接受，每條都寫明什麼情況要重新檢視（OQ-026）。K8 與 K12 保留你看過的句子，另外列出最少要查什麼；十一條的條件我逐一查過，目前都沒有成立。
-- K6 剩下的部分由擴大後的 T-0054 處理，那張票由 epic 0005 的 session 改。
+- K5、K8 到 K12、K15 到 K17、K22、K23 接受，每條都寫明什麼情況要重新檢視（OQ-026）。K8 與 K12 保留你看過的句子，另外列出最少要查什麼。十一條的條件我逐一查過，目前都沒有成立；其中 K8 有一句照字面已經成立，請你確認我們的讀法。
+- K6 剩下的部分由擴大後的 T-0054 處理；epic 0005 的 session 已在它的分支上改好（`e877223`），要到 0.7.1 之後才進 `main`。
 
-這張票不會關閉 epic 0002。還差三件事：K1 剩下的一個小情形要不要接受、T-0054 擴大後的文字進到 `main`，以及你說可以關。
+這張票不會關閉 epic 0002。關閉前還需要你的三句話，寫在 `chain-analysis.md` 最後的「給使用者」。
 
 ## Comments
 
-- Stage 4 (2026-12-23): `harness-challenger` (`claude-opus-5-6`, `xhigh`, 2.1.354) examined a first draft: conditional. The user was given the report's path and a table of dispositions the same day.
+- Stage 1 (2026-12-23): the user's two answers above, recorded instead of a new interview; the coordinating session gave the id and the scope. The user approves the pull request, not the ticket by itself.
+- Stage 4 (2026-12-23): `harness-challenger` (`claude-opus-5-6`, `xhigh`, 2.1.354) examined a first draft: conditional. The user was given a link to the full report and a table of dispositions the same day.
   Its main objection was right: the draft had rewritten the conditions of K8 and K12 in a way that changed when the risks come back, and recorded K17, K22 and K23 as accepted on terms
   the user had not seen. Hence the second round of questions, and the rule in OQ-026 that the user's sentence governs. Taken as well: h11 in a ticket of its own; K6's uncovered part; K1's
   remainder (S3); OQ-024; no claim that a release review rereads the conditions; the wrong statement that the CHANGELOG covers K7; evidence for every condition, not for two.
@@ -67,5 +68,6 @@ Not here: the text of T-0054 (epic 0005's session is the only writer of that epi
   |---|---|---|---|---|
   | record form | the three checks above | pass | AC 4 | – |
   | paths | `git diff --name-only` | only `.proj.*` | AC 4 | – |
-  | conditions | `conditions.py` and reading | eleven of eleven judged, none holds | AC 3 | `conditions.md` says what was only read |
+  | conditions | `conditions.py`, `s3.py` and reading | eleven of eleven judged, none holds, K8's by a reading still to be confirmed | AC 3 | `conditions.md` says what was only read |
   | content | two stage-6 axes | `reports/T-0059/stage6.md` | AC 1, AC 2, AC 3 | the user's words are known only through the relay |
+  | the HTML report | read in Chromium | see stage 8 | AC 5 | – |

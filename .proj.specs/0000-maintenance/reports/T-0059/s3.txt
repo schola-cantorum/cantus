@@ -1,0 +1,5 @@
+a web page, /channels/demo rewritten to the Tool, the channel route exists: 200 ran=['tool']
+a web page, /channels/demo rewritten to the Tool, no such route: 400 ran=[]
+a web page, /v1/add rewritten to the Tool: 400 ran=[]
+a local program without Origin, text/plain, /v1/add rewritten to the Tool: 200 ran=['tool']
+the same to /tools/add directly (control): 415 ran=[]

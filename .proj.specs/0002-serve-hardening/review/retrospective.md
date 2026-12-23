@@ -190,7 +190,7 @@ Work without a ticket, each needing the user's word before one is opened:
 
 | Id | Work | Path |
 |---|---|---|
-| **W-1** | K1 and the other items of `chain-analysis.md`, "Decisions for the user" | decided on 2026-12-23: T-0060 landed (#109); OQ-026, OQ-027 and T-0054 hold the rest |
+| **W-1** | K1 and the other items of `chain-analysis.md`, "Decisions for the user" | decided on 2026-12-23: T-0060 landed (#109); OQ-026, OQ-027 and T-0054 hold the rest, except S3; see "What the epic still needs" there |
 | **W-2** | `docs_url` without a leading slash ends `cantus serve` in a traceback (measured); `openapi_url` and `redoc_url` are stated to do the same, not run. The fix is a new refusal at startup | an epic, contract surface |
 | **W-3** | the signal test's fixed port and wait | lightweight |
 | **W-4** | Colab's proxy was measured with an echo server, Codespaces never; no run of either against `cantus serve` | needs the user's account; keep as a documented limit until then |
