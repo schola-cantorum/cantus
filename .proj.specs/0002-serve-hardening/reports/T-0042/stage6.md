@@ -121,14 +121,21 @@ throwaway token, `cantus tui --auth-mode bearer`, macOS, Python 3.13:
 
 | Case | Token on screen | Exit |
 |---|---|---|
-| no proxy (control) | no | 0, quit with `q` |
+| no proxy, valid address (control) | no | 0, quit with `q` |
+| `--url http://192.168.1.500:8765`, `--url http://localhost:abc` | yes | 0 |
+| `--url localhost:8765`, `127.0.0.1:8765` (no scheme), `htp://localhost:8765` | no | 0, quit with `q` |
+| `--url http://127.0.0.1:99999` (an `OverflowError`), `http://localhost:99999` (no crash) | no | 0 |
 | non-ASCII token | yes | 0 |
 | `ALL_PROXY`, `HTTP_PROXY`, `HTTPS_PROXY`, `https_proxy` = `socks5://…`, no `socksio` | yes | 0 |
 | the same with `socksio` | no | 0, quit with `q` |
 | `ALL_PROXY=socks4://…`, with and without `socksio` | yes | 0 |
-| `SSL_CERT_FILE` names a missing file | yes | 0 |
+| `HTTP_PROXY=http://127.0.0.1:abc` | yes | 0 |
+| `NO_PROXY=localhost,fe80::/10` | yes | 0 |
+| `SSL_CERT_FILE` names a missing file, or a file that is no certificate | yes | 0 |
 
-On the PyPI 0.7.0 the non-ASCII, `HTTPS_PROXY`, `socks4` and `SSL_CERT_FILE` cases gave the same. `SSL_CERT_FILE` was proposed
+Every row was run with `--auth-mode bearer`, and all but the `socksio` one with `api-key` too, with the same result. On the PyPI 0.7.0
+(`bearer`) the invalid addresses, the non-ASCII token, `HTTPS_PROXY`, `HTTP_PROXY` with a bad port, `socks4`, `NO_PROXY` and
+`SSL_CERT_FILE` gave the same. `SSL_CERT_FILE` was proposed
 by the false-positive reviewer of stage 7; T-0054 does not list it yet. Not run: Windows' system proxy, which that
 reviewer expects to end the same way. The raw outputs are local (`.scratch/t0042/tui-token/`).
 
@@ -150,14 +157,14 @@ on the PyPI 0.7.0, both with Python 3.13 on macOS (httpx 0.29.0 and httpcore 1.0
 Whether the crash screen shows the credential was measured with `--auth-mode bearer` and `api-key` and a throwaway value, on both
 versions: with `api-key` and `//xn--a/` **it does, once**; in the other five cases that end the TUI, and with `bearer` in all six,
 neither the value nor a part of it was there. The cause is in httpx: that address fails later than the others, in a
-frame that holds a copy of the request's headers, whose text form hides `Authorization` only. The first wording of the entry
+frame that holds a copy of the request's headers, whose text form hides `Authorization` and `Proxy-Authorization` only. The first wording of the entry
 (`746c0f9`) said that no token was printed in the cases measured; the delta review found this one (K-1). Two `Ctrl+C` do not end
 the TUI, with an ordinary server either (wheel only), so the entry tells the reader to close the terminal. Raw outputs and the
 scripts are local: `.scratch/t0042/tui-availability/`.
 
 ## Delta reviews of the fixes
 
-Three fresh `harness-reviewer` invocations, one per fix commit, each on the fix diff alone and on the axes the findings came
+Fresh `harness-reviewer` invocations, one per fix commit unless a line below says otherwise, each on the fix diff alone and on the axes the findings came
 from; same model, effort and version as above.
 
 **First, `818014f..cf3d3eb`: 0 high, 3 medium, 17 low.** Fixed in `f99c284`.
@@ -180,8 +187,10 @@ from; same model, effort and version as above.
 R3 and T1 hold, two CHANGELOG conditions, two sentences on the serve page, wrapping, DR-19's second half. E-9 = DR-17.
 
 **Third, `f99c284..47c769b`: 0 high, 0 medium, 1 low** (F-1): the CHANGELOG said that with auth on "only" tests against open routes
-fail; a missing path and a foreign `Origin` change too. Fixed with the reviewer's wording in the commit after `47c769b`, which
-replaces those few characters and nothing else; that commit had no further review.
+fail; a missing path and a foreign `Origin` change too. Fixed with the reviewer's wording in `b95ddbb`, which
+replaces those few characters and nothing else. Its review came later: an independent agent of the coordinating session
+(`claude-opus-5-6`) read and ran the sentence while it verified PR #101 at `0df1a28` and found it right (its report, `criteria/report.md`,
+is local to that session); the seventh review below read it as well.
 
 **Fourth, `0df1a28..746c0f9` (the second known issue): 0 high, 3 medium, 1 low.** Fixed in the commit after `746c0f9`.
 
@@ -191,3 +200,39 @@ replaces those few characters and nothing else; that commit had no further revie
 | K-2 | "`Location` cannot be parsed" is too wide: several unusable values are handled | med | fixed: examples that were measured |
 | K-3 | "for a while" understates it: a slow server has no time limit, and `Ctrl+C` does not help | med | fixed; `Ctrl+C` was run |
 | K-4 | The control on `/elsewhere` had no 0.7.0 output; the output of the 60 s case was not kept | low | fixed: both run again and kept |
+
+**Fifth, `746c0f9..e39f988`: nothing on the CHANGELOG; 1 low** (L-1): the ticket and the stage-8 record still called earlier commits the
+last to change a shipped file. Fixed in the commit that adds this line.
+
+**Sixth**, on two sentences for the CHANGELOG that the coordinating session asked for (use `bearer` rather than `api-key` with a server you do
+not fully trust; the startup crash shows the credential in both modes): 0 high, 0 medium, 3 low. M-1 (say that the server still
+receives the credential), M-2 (more causes, by then measured) and M-3 (name the other issue) are fixed in `34ee4fc`.
+
+**Seventh, `e39f988..34ee4fc`: 0 high, 1 medium, 3 low.** Fixed in `9a3f57e`.
+
+| Id | Finding | Sev. | Disposition |
+|---|---|---|---|
+| R-1 | An invalid IP or port in `--url` prints the credential too; the entry named two causes | med | fixed after running it |
+| R-2 | "crashes at start" also covers the redirect, which contradicts the next entry | low | fixed: "cannot build its HTTP client" |
+| R-3 | The dashboard sentence linked a section that does not say when `Host` is checked | low | fixed, both languages |
+| R-4 | A docstring of `guide.py` did not follow the change | low | fixed |
+
+**Eighth, `34ee4fc..9a3f57e`: 1 low** (T-1): "an invalid port" is wider than measured; a port out of range does not print the credential.
+Fixed in `898fb6d` with the reviewer's wording. **Ninth, `9a3f57e..898fb6d`** (that wording, `--url` named first, and the rule that any
+crash means the credential was shown): no finding.
+
+## The independent verification of PR #101
+
+On 2026-12-23 the coordinating session verified the pull request at `0df1a28` with agents of its own: no P0 and no P1. Its P2:
+
+| Id | Finding | Disposition |
+|---|---|---|
+| A1 | More settings cause the token crash (`NO_PROXY`, a bad port, a file that is no certificate) | fixed: measured, written as a class, with a rule for every crash |
+| A2 | The TUI page said that no tab ever prints a token, without the crash screen | fixed: one clause, both languages; the coordinating session made this exception to leaving `tui.md` alone |
+| A3, A4 | Serve page: two sentences without their condition (`Host` on the open dashboard; loopback) | fixed, both languages |
+| A5 | Guide: `api-key` names, the credential in J1's `curl`, the cost of `allowed_hosts` in M2, `[::1]` | fixed |
+| B1 to B6 | Records and the PR text | fixed in the commit that adds this section |
+| B7 | `guide.py`: an exempt fence before the first entry was accepted and not counted | fixed, with a case |
+| B8 | Follow-ups without a ticket | listed in the ticket and in the final report |
+
+Mutations and stage 8 were run again on `9a3f57e` after these fixes.

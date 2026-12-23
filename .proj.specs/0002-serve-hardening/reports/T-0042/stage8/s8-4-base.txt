@@ -2,39 +2,39 @@ strays before: none
 console script shebang: #!<s8>/base/venv/bin/python
 
 ===== 1-control-normal
-$ <s8>/base/venv/bin/cantus serve --registry-import reg_normal:registry --auth-mode bearer --port 57485
-port 57485 connectable before start: False
-pid 56750 still running; lsof for that pid:
+$ <s8>/base/venv/bin/cantus serve --registry-import reg_normal:registry --auth-mode bearer --port 62601
+port 62601 connectable before start: False
+pid 70751 still running; lsof for that pid:
 COMMAND     PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
-python3.1 56750 <user>    7u  IPv4 0x71d39262bd6d5ef7      0t0  TCP 127.0.0.1:57485 (LISTEN)
-GET /health -> /openapi.json with token 200, without 401
-pid 56750 exit status -15 (after SIGTERM by pid)
-port ever connectable: True (180 polls, about every 5 ms); after exit: False
+python3.1 70751 <user>    7u  IPv4 0x3b12677db6a948b9      0t0  TCP 127.0.0.1:62601 (LISTEN)
+/openapi.json with token 200, without 401
+pid 70751 exit status -15 (after SIGTERM by pid)
+port ever connectable: True (139 polls, about every 5 ms); after exit: False
 --- stamp written by that process
-{"pid": 56750, "argv0": "<s8>/base/venv/bin/cantus", "executable": "<s8>/base/venv/bin/python", "cantus": "<s8>/base/venv/lib/python3.13/site-packages/cantus/__init__.py", "cantus.cli": "<s8>/base/venv/lib/python3.13/site-packages/cantus/cli.py", "version": "0.7.0", "python": "3.13.11", "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O", "fastapi": "0.168.4", "starlette": "1.11.2", "uvicorn": "0.58.0", "cwd": "<s8>/w-base"}
-{"socket_bind": "('127.0.0.1', 57485)"}
+{"pid": 70751, "argv0": "<s8>/base/venv/bin/cantus", "executable": "<s8>/base/venv/bin/python", "cantus": "<s8>/base/venv/lib/python3.13/site-packages/cantus/__init__.py", "cantus.cli": "<s8>/base/venv/lib/python3.13/site-packages/cantus/cli.py", "version": "0.7.0", "python": "3.13.11", "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O", "fastapi": "0.168.4", "starlette": "1.11.2", "uvicorn": "0.58.0", "cwd": "<s8>/w-base"}
+{"socket_bind": "('127.0.0.1', 62601)"}
 socket.bind audited in that process: True
 --- stdout (138 chars)
-INFO:     127.0.0.1:57643 - "GET /openapi.json HTTP/1.1" 200 OK
-INFO:     127.0.0.1:57651 - "GET /openapi.json HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:62705 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62714 - "GET /openapi.json HTTP/1.1" 401 Unauthorized
 --- stderr (350 chars)
-INFO:     Started server process [56750]
+INFO:     Started server process [70751]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
-INFO:     Uvicorn running on http://127.0.0.1:57485 (Press CTRL+C to quit)
+INFO:     Uvicorn running on http://127.0.0.1:62601 (Press CTRL+C to quit)
 INFO:     Shutting down
 INFO:     Waiting for application shutdown.
 INFO:     Application shutdown complete.
-INFO:     Finished server process [56750]
+INFO:     Finished server process [70751]
 --- checks: {"Traceback in stderr": false, "stderr lines": 8, "starts with 'cantus serve: error: '": false, "uvicorn startup text": true}
 
 ===== 2-drift-bearer
-$ <s8>/base/venv/bin/cantus serve --registry-import reg_drift:registry --auth-mode bearer --port 57670
-port 57670 connectable before start: False
-pid 56755 exit status 1 (exited by itself)
-port ever connectable: False (70 polls, about every 5 ms); after exit: False
+$ <s8>/base/venv/bin/cantus serve --registry-import reg_drift:registry --auth-mode bearer --port 62745
+port 62745 connectable before start: False
+pid 70787 exit status 1 (exited by itself)
+port ever connectable: False (85 polls, about every 5 ms); after exit: False
 --- stamp written by that process
-{"pid": 56755, "argv0": "<s8>/base/venv/bin/cantus", "executable": "<s8>/base/venv/bin/python", "cantus": "<s8>/base/venv/lib/python3.13/site-packages/cantus/__init__.py", "cantus.cli": "<s8>/base/venv/lib/python3.13/site-packages/cantus/cli.py", "version": "0.7.0", "python": "3.13.11", "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O", "fastapi": "0.168.4", "starlette": "1.11.2", "uvicorn": "0.58.0", "cwd": "<s8>/w-base"}
+{"pid": 70787, "argv0": "<s8>/base/venv/bin/cantus", "executable": "<s8>/base/venv/bin/python", "cantus": "<s8>/base/venv/lib/python3.13/site-packages/cantus/__init__.py", "cantus.cli": "<s8>/base/venv/lib/python3.13/site-packages/cantus/cli.py", "version": "0.7.0", "python": "3.13.11", "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O", "fastapi": "0.168.4", "starlette": "1.11.2", "uvicorn": "0.58.0", "cwd": "<s8>/w-base"}
 {"drifted_init_ran": true, "routes": ["/elsewhere.json", "/docs", "/docs/oauth2-redirect", "/redoc"]}
 socket.bind audited in that process: False
 --- stdout (0 chars)
@@ -59,12 +59,12 @@ RuntimeError: cantus.serve cannot put the documentation routes behind authentica
 --- checks: {"Traceback in stderr": true, "stderr lines": 17, "starts with 'cantus serve: error: '": false, "uvicorn startup text": false}
 
 ===== 3-other-runtimeerror
-$ <s8>/base/venv/bin/cantus serve --registry-import reg_mount_error:registry --auth-mode bearer --port 57743 --channels reg_mount_error:channel
-port 57743 connectable before start: False
-pid 56758 exit status 1 (exited by itself)
-port ever connectable: False (80 polls, about every 5 ms); after exit: False
+$ <s8>/base/venv/bin/cantus serve --registry-import reg_mount_error:registry --auth-mode bearer --port 62833 --channels reg_mount_error:channel
+port 62833 connectable before start: False
+pid 70797 exit status 1 (exited by itself)
+port ever connectable: False (100 polls, about every 5 ms); after exit: False
 --- stamp written by that process
-{"pid": 56758, "argv0": "<s8>/base/venv/bin/cantus", "executable": "<s8>/base/venv/bin/python", "cantus": "<s8>/base/venv/lib/python3.13/site-packages/cantus/__init__.py", "cantus.cli": "<s8>/base/venv/lib/python3.13/site-packages/cantus/cli.py", "version": "0.7.0", "python": "3.13.11", "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O", "fastapi": "0.168.4", "starlette": "1.11.2", "uvicorn": "0.58.0", "cwd": "<s8>/w-base"}
+{"pid": 70797, "argv0": "<s8>/base/venv/bin/cantus", "executable": "<s8>/base/venv/bin/python", "cantus": "<s8>/base/venv/lib/python3.13/site-packages/cantus/__init__.py", "cantus.cli": "<s8>/base/venv/lib/python3.13/site-packages/cantus/cli.py", "version": "0.7.0", "python": "3.13.11", "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O", "fastapi": "0.168.4", "starlette": "1.11.2", "uvicorn": "0.58.0", "cwd": "<s8>/w-base"}
 socket.bind audited in that process: False
 --- stdout (0 chars)
 --- stderr (942 chars)
@@ -80,7 +80,7 @@ Traceback (most recent call last):
   File "<s8>/base/venv/lib/python3.13/site-packages/cantus/serve/app.py", line 306, in serve
     channel.mount(app)
     ~~~~~~~~~~~~~^^^^^
-  File "<s8>/w-base/reg_mount_error.py", line 15, in mount
+  File "<s8>/w-base/reg_mount_error.py", line 16, in mount
     raise RuntimeError("mine")
 RuntimeError: mine
 --- checks: {"Traceback in stderr": true, "stderr lines": 15, "starts with 'cantus serve: error: '": false, "uvicorn startup text": false}

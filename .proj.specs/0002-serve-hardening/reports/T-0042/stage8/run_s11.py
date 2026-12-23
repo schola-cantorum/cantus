@@ -87,12 +87,7 @@ def run(label, module, *extra, auth="bearer"):
             text=True,
         ).stdout
         print(f"pid {p.pid} still running; lsof for that pid:\n{lsof}", end="")
-        print(
-            "GET /health ->",
-            urllib.request.urlopen(f"http://127.0.0.1:{port}/health").status
-            if auth == "none"
-            else get(port, token),
-        )
+        print(get(port, token))
         p.terminate()
         note = " (after SIGTERM by pid)"
     else:

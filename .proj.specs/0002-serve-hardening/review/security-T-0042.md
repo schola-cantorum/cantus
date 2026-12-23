@@ -1,6 +1,6 @@
 # Security review：T-0042（serve 參考頁、CHANGELOG、migration guide，以及 S-11）
 
-- 範圍：分支 `tickets/T-0042/serve-reference-changelog-migration`，base `main` `60371a8`（= merge-base），審查快照 HEAD `818014f`，工作樹乾淨，沒有 pending 或 untracked。之後的修正 `cf3d3eb`、`f99c284`、`47c769b` 各有 delta review，含 Security 軸，記在 `reports/T-0042/stage6.md`。
+- 範圍：分支 `tickets/T-0042/serve-reference-changelog-migration`，base `main` `60371a8`（= merge-base），審查快照 HEAD `818014f`，工作樹乾淨，沒有 pending 或 untracked。之後改到出貨檔的 commit 都有 delta review，記在 `reports/T-0042/stage6.md`。明確指定 Security 軸的是 `cf3d3eb`、`f99c284`、`746c0f9`、`34ee4fc`、`9a3f57e`、`898fb6d`；`47c769b` 與 `e39f988` 的複審只問敘述是否屬實、建議是否正確，沒有指名軸。`b95ddbb`（CHANGELOG 的幾個字）當時沒有複審，後來由主 session 的獨立 agent 與第七次複審讀過。
 - 方法：專案 `security-review` skill。一個 `harness-reviewer` 列出所有候選（不套門檻），共 17 個；另一個獨立的 `harness-reviewer` 逐一過濾誤報，另外提出 5 項。兩者都沒有 shell，判定是讀程式碼的推論；標「實測」的由主 session 執行。兩次都以 `model: opus` 啟動；transcript 的每筆 assistant 紀錄都是 `claude-opus-5-6`、effort `high`、Claude Code 2.1.354。
 - 信任邊界：HTTP client 與瀏覽器網頁（serve）、學生自己的程式（registry、channel、路由）、送 pull request 的人（在 CI 執行文件頁與 guide 的程式碼），以及照文件操作的學生。
 
@@ -40,7 +40,7 @@
 ## 給 epic 收尾 chain analysis 的輸入
 
 - `cantus tui` 啟動時當掉會印出 token（C1、N1）。這更正 `security-T-0041.md` 的 C8，修正排在 T-0054；`SSL_CERT_FILE` 與 Windows 系統 proxy 兩個觸發條件還沒列進那張票。
-- 之後的 delta review 又找到一個（`stage6.md` 的 K-1，已實測，0.7.0 也有）：用 `--auth-mode api-key` 時，server 回應轉到 `//xn--a/` 的轉址，會讓 `cantus tui` 當掉並把 key 印在畫面上。httpx 的標頭顯示只遮 `Authorization`，不遮 `X-API-Key`。server 本來就收得到這個 key，風險在於使用者分享畫面。
+- 之後的 delta review 又找到一個（`stage6.md` 的 K-1，已實測，0.7.0 也有）：用 `--auth-mode api-key` 時，server 回應轉到 `//xn--a/` 的轉址，會讓 `cantus tui` 當掉並把 key 印在畫面上。httpx 的標頭顯示只遮 `Authorization` 與 `Proxy-Authorization`，不遮 `X-API-Key`。server 本來就收得到這個 key，風險在於使用者分享畫面。
 - opt-out 加上非 loopback 的 host：DNS rebinding 的網頁可以執行每個 tool。這是使用者明確選擇後的已知結果，現在各份文件都寫明。
 - 開了 auth 之後，沒有 `require_auth` 的自訂路由（含 WebSocket）對連得到的人開放。文件已寫明，程式不會警告。
 
