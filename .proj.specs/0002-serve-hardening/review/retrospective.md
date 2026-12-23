@@ -190,7 +190,7 @@ Work without a ticket, each needing the user's word before one is opened:
 
 | Id | Work | Path |
 |---|---|---|
-| **W-1** | K1 and the other items of `chain-analysis.md`, "Decisions for the user" | decided on 2026-12-23: T-0060 landed (#109); OQ-026, OQ-027 and T-0054 hold the rest |
+| **W-1** | K1 and the other items of `chain-analysis.md`, "Decisions for the user" | decided on 2026-12-23: T-0060 landed (#109); OQ-026, OQ-027 and T-0054 (its wider text: `e877223` on `tickets/T-0056/bounded-lists-and-text`) hold the rest |
 | **W-2** | `docs_url` without a leading slash ends `cantus serve` in a traceback (measured); `openapi_url` and `redoc_url` are stated to do the same, not run. The fix is a new refusal at startup | an epic, contract surface |
 | **W-3** | the signal test's fixed port and wait | lightweight |
 | **W-4** | Colab's proxy was measured with an echo server, Codespaces never; no run of either against `cantus serve` | needs the user's account; keep as a documented limit until then |
@@ -203,6 +203,7 @@ Work without a ticket, each needing the user's word before one is opened:
 | **W-11** | K21: the MCP HTTP transport has no auth, `Host` or `Origin` check. The epic that repairs the adapter must carry them | an input of epic 0003's or its successor's stage 1, recorded in `OPEN-QUESTIONS.md` |
 | **W-12** | the contradictory sentences T-0058 lists (observation 12) | lightweight, with the accepted proposals |
 | **W-13** | D-8 and D-10 to D-13 of the text appendix | D-10 to D-13 done in T-0061 (#108); D-8 in the release commit of 0.7.1 |
+| **W-14** | the serve page's "Middleware you add" does not say what still protects a route that a rewrite or a `matches()` override leads to: with auth on only that route's own `require_auth`, and for a WebSocket route nothing (T-0063, `s3.txt`). The page already gives the better advice, to keep such code outside, and names `require_auth` one point above, so the gain is small; undecided | a changed shipped page: the user's word, then lightweight |
 
 OQ-023: T-0013 has the pointer, and the user confirmed it on 2026-12-23 (`OPEN-QUESTIONS.md`). OQ-024 stays open until P-14 is decided, OQ-025 until its table above is.
 
