@@ -69,3 +69,30 @@ def test_ratchet_passes_at_or_below_the_baseline() -> None:
 def test_ratchet_fails_above_the_baseline_and_names_the_page_counts() -> None:
     with pytest.raises(AssertionError, match=r"4 skipped blocks .* allows 3\. .*'a\.md': 3"):
         check_ratchet({"a.md": 3, "b.md": 1}, allowed=3)
+
+
+def check_page_entries(counts: dict[str, int], allowed: dict[str, int]) -> None:
+    """No page has more skips than its own entry; a page without an entry is allowed none.
+
+    Without this, a skip added to one page passes when another page's entry was raised or
+    its skips went down (T-0042, D43). A page below its entry passes, as the total does.
+    """
+    above = {
+        page: f"{count} skipped, its entry allows {allowed.get(page, 0)}"
+        for page, count in counts.items()
+        if count > allowed.get(page, 0)
+    }
+    assert not above, f"pages above their entry in the baseline's `pages` map: {above}"
+
+
+def test_no_page_has_more_skips_than_its_entry_in_the_baseline() -> None:
+    check_page_entries(current_skip_counts(), _baseline()["pages"])
+
+
+def test_a_page_at_or_below_its_entry_passes() -> None:
+    check_page_entries({"a.md": 1, "b.md": 0}, {"a.md": 2})
+
+
+def test_a_skip_booked_on_another_page_is_reported_with_the_page() -> None:
+    with pytest.raises(AssertionError, match=r"'b\.md': '1 skipped, its entry allows 0'"):
+        check_page_entries({"a.md": 1, "b.md": 1}, {"a.md": 2})

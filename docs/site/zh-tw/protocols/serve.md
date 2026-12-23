@@ -14,16 +14,31 @@
 pip install "cantus-agent[serve]"
 ```
 
-下面是一個最精簡的範例。把一個 tool 放進 `Registry`、呼叫 `serve(registry)`，再用 uvicorn 把 server 起起來：
+下面是一個最精簡的範例。把一個 tool 放進 `Registry`，連同設定一起交給 `serve()`：
 
 ```python
-import uvicorn
+from cantus import tool
+from cantus.config import Settings
 from cantus.core.registry import Registry
 from cantus.serve import serve
 
-registry = Registry(tools=[my_tool])  # my_tool 是任一個 Tool
-app = serve(registry)
-uvicorn.run(app, host="127.0.0.1", port=8765)
+@tool
+def my_tool(value: str) -> str:
+    """原樣回傳收到的文字。"""
+    return value
+
+registry = Registry(tools=[my_tool])
+settings = Settings()
+app = serve(registry, settings=settings)
+```
+
+`serve()` 只建好 app，不會綁定任何位址。接著用 uvicorn 把它跑起來，host 與 port 要取自同一個 `settings`：`serve()` 檢查的是這個 host（見[本機與遠端請求](#local-and-remote-requests)），你只交給 uvicorn 的位址它看不到。
+
+<!-- vv:skip: starts a server that keeps running -->
+```python
+import uvicorn
+
+uvicorn.run(app, host=settings.host, port=settings.port)
 ```
 
 跑起來之後，打 health endpoint 確認：
@@ -81,6 +96,7 @@ export CANTUS_SERVE_PORT=9999
 export CANTUS_SERVE_DASHBOARD=false
 ```
 
+<!-- vv:skip: reads the variables exported in the shell block above -->
 ```python
 from cantus.config import Settings
 
@@ -89,12 +105,14 @@ assert settings.port == 9999        # int, not "9999"
 assert settings.dashboard is False  # bool, not "false"
 ```
 
-把 `settings` 傳給 `cantus.serve`：
+也可以在程式裡設定欄位，再把這一個物件傳給 `serve()`：
 
 ```python
-app = serve(registry, settings=Settings())
-uvicorn.run(app, host=settings.host, port=settings.port)
+settings = Settings(port=9999)
+app = serve(registry, settings=settings)
 ```
+
+`serve()` 不會綁定任何位址，所以請把同一個 `settings` 物件的 `host` 與 `port` 交給 uvicorn，做法跟 [quick start](#quick-start) 一樣。如果其中一處另外建了一個 `Settings()`，兩者可能不一致，啟動檢查看的就不是伺服器實際使用的位址。
 
 > `Settings` **不**會去讀 `.env` 檔（`env_file` 是刻意沒開的）。雖然那兩個 `SecretStr` token 欄位會在啟動時載入，但載入路徑仍然只走環境變數；`.env` 檔支援不在這裡的範圍內。
 
@@ -117,15 +135,7 @@ export CANTUS_SERVE_AUTH_MODE=bearer
 export CANTUS_SERVE_BEARER_TOKEN=$(openssl rand -hex 32)
 ```
 
-```python
-import uvicorn
-from cantus.core.registry import Registry
-from cantus.serve import serve
-
-registry = Registry(tools=[my_tool])
-app = serve(registry)
-uvicorn.run(app, host="127.0.0.1", port=8765)
-```
+然後在同一個 shell 裡執行 [quick start](#quick-start) 的兩個 Python 區塊：`Settings()` 會讀到你剛才 export 的變數。
 
 呼叫它：
 
@@ -277,6 +287,44 @@ export CANTUS_SERVE_REDOC_URL=
 - **`SecretStr` 不會洩漏**：`api_key` 跟 `bearer_token` 兩個欄位的型別是 `pydantic.SecretStr`。pydantic 內建的遮蔽機制保證 `repr(settings)`、`settings.model_dump_json()`、`serve(registry).openapi()`，以及 `cantus.serve` 產生的任何 log line，都不會出現 token 明文（測試用一串四條 `assert "<token>" not in <surface>` 斷言驗證這件事）。
 - **`cantus-agent[security]` extras**：一個說明用途的 alias，它的 dependency closure 跟 `cantus-agent[serve]` 完全相同（沒有引入任何新的第三方套件，也不會破壞既有的 `[tool.uv]` `conflicts` 配對）。下游可以寫 `pip install "cantus-agent[security]"` 來表達安裝意圖。
 
+## 測試你的伺服器 {#testing-your-server}
+
+不用真的把伺服器跑起來，也可以對 app 送請求。FastAPI 的 `TestClient` 會在同一個行程裡呼叫它，這裡的 `registry` 來自 [quick start](#quick-start)：
+
+```python
+from fastapi.testclient import TestClient
+
+from cantus.config import Settings
+from cantus.serve import serve
+
+app = serve(registry, settings=Settings(auth_mode="none"))
+client = TestClient(app, base_url="http://127.0.0.1:8765")
+
+def call(label, headers=None):
+    headers = {"Content-Type": "application/json", **(headers or {})}
+    answer = client.post("/tools/my_tool", content='{"value": "hi"}', headers=headers)
+    body = answer.json()
+    print(f"{label}: {answer.status_code} {body.get('result') or body['detail']}")
+
+call("allowed")
+call("foreign Host", {"Host": "attacker.example"})
+call("foreign Origin", {"Origin": "https://attacker.example"})
+call("wrong type", {"Content-Type": "text/plain"})
+call("relayed", {"X-Forwarded-For": "203.0.113.7"})
+```
+
+你應該看到：
+
+```text
+allowed: 200 hi
+foreign Host: 400 Host not allowed
+foreign Origin: 403 Origin not allowed
+wrong type: 415 Content-Type must be application/json
+relayed: 403 Remote access requires authentication
+```
+
+第一個是一般的本機呼叫，後面四個是 [Authentication](#authentication) 一節說明的拒絕：[`Host` 檢查](#host-check)、[`Origin` 檢查](#origin-check)、[只收 JSON 的規則](#json-only)與[遠端請求的關卡](#local-and-remote-requests)。每次拒絕也會在 stderr 出現一行以 `refused` 開頭的 `cantus.serve` `WARNING`。沒開 auth 時，`serve()` 還會在那裡警告 `/introspection` 是可以讀取的。
+
 ## Dashboard endpoints
 
 當 `Settings.dashboard is True`（也就是預設值），`serve()` 會額外掛上三個唯讀 endpoint：
@@ -350,12 +398,18 @@ app = serve(registry, settings=Settings(dashboard=False))
 `tools`、`health`、`events` 這幾個名字保留給 dashboard（別名過渡期另外還保留一個名稱，列在 [Tool 頁的遷移一節](./tool.md#migrating-from-skill)）。如果 registry 裡有哪個 tool 的 `spec_for_llm()["name"]` 剛好等於這些保留名稱之一，`serve(...)` 會在建構 app 的階段丟出 `ValueError`，訊息裡帶著字面的 `"reserved dashboard path"`。另外還有兩個名字用同樣的方式保留：`channels`（`"reserved channel path"`）與 `introspection`（`"reserved introspection path"`）。
 
 ```python
-# 假設 bad_tool.spec_for_llm()["name"] == "health"
-registry = Registry(tools=[bad_tool])
+@tool
+def health() -> str:
+    """dashboard 保留的名稱。"""
+    return "fine"
 
-serve(registry)
-# ValueError: ... reserved dashboard path ...
+try:
+    serve(Registry(tools=[health]))
+except ValueError as error:
+    print("ValueError:", error)
 ```
+
+它會印出 `ValueError: Tool name 'health' collides with a reserved dashboard path (reserved dashboard path)`。
 
 這個 guard 在 `dashboard=True` 跟 `dashboard=False` 兩種情況下**都會觸發** — 保留路徑是常數，不會隨設定浮動。
 
@@ -422,8 +476,10 @@ ch.send({"a": 2})
 assert ch.receive() == {"a": 1}   # FIFO，左邊先 pop 出來
 assert ch.receive() == {"a": 2}
 
-ch.receive()
-# IndexError: LocalMockReceiver queue is empty
+try:
+    ch.receive()
+except IndexError as error:
+    print("IndexError:", error)  # LocalMockReceiver queue is empty
 ```
 
 如果丟給 `send()` 的不是 dict（包括 `None`、`str`，或一個 list），會丟出 `TypeError("LocalMockReceiver.send expects dict ...")`。

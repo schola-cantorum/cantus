@@ -14,16 +14,31 @@ Install the serve extras. FastAPI, uvicorn, and pydantic-settings sit behind a l
 pip install "cantus-agent[serve]"
 ```
 
-Here is a minimal example. Put a tool in a `Registry`, call `serve(registry)`, and start the server with uvicorn:
+Here is a minimal example. Put a tool in a `Registry` and pass it to `serve()` together with the settings:
 
 ```python
-import uvicorn
+from cantus import tool
+from cantus.config import Settings
 from cantus.core.registry import Registry
 from cantus.serve import serve
 
-registry = Registry(tools=[my_tool])  # my_tool is any Tool
-app = serve(registry)
-uvicorn.run(app, host="127.0.0.1", port=8765)
+@tool
+def my_tool(value: str) -> str:
+    """Return the text it was given."""
+    return value
+
+registry = Registry(tools=[my_tool])
+settings = Settings()
+app = serve(registry, settings=settings)
+```
+
+`serve()` builds the app and binds nothing. Start it with uvicorn, giving uvicorn the host and port of the same `settings`: `serve()` checks that host ([local and remote requests](#local-and-remote-requests)), and cannot see an address you pass to uvicorn alone.
+
+<!-- vv:skip: starts a server that keeps running -->
+```python
+import uvicorn
+
+uvicorn.run(app, host=settings.host, port=settings.port)
 ```
 
 Once it is up, hit the health endpoint:
@@ -81,6 +96,7 @@ export CANTUS_SERVE_PORT=9999
 export CANTUS_SERVE_DASHBOARD=false
 ```
 
+<!-- vv:skip: reads the variables exported in the shell block above -->
 ```python
 from cantus.config import Settings
 
@@ -89,12 +105,14 @@ assert settings.port == 9999        # int, not "9999"
 assert settings.dashboard is False  # bool, not "false"
 ```
 
-Pass `settings` to `cantus.serve`:
+Or set a field in code, and pass that one object to `serve()`:
 
 ```python
-app = serve(registry, settings=Settings())
-uvicorn.run(app, host=settings.host, port=settings.port)
+settings = Settings(port=9999)
+app = serve(registry, settings=settings)
 ```
+
+`serve()` binds nothing, so give uvicorn the `host` and `port` of the same `settings` object, as in the [quick start](#quick-start). A second `Settings()` in either place could disagree with the first, and the startup check would then have looked at an address the server does not use.
 
 > `Settings` does **not** read a `.env` file (`env_file` is deliberately left off). Although the `SecretStr` token fields are loaded at startup, the load path still goes through env variables only; `.env` file support is out of scope here.
 
@@ -117,15 +135,7 @@ export CANTUS_SERVE_AUTH_MODE=bearer
 export CANTUS_SERVE_BEARER_TOKEN=$(openssl rand -hex 32)
 ```
 
-```python
-import uvicorn
-from cantus.core.registry import Registry
-from cantus.serve import serve
-
-registry = Registry(tools=[my_tool])
-app = serve(registry)
-uvicorn.run(app, host="127.0.0.1", port=8765)
-```
+Then run the two Python blocks of the [quick start](#quick-start) in the same shell: `Settings()` reads the variables you exported.
 
 Calling it:
 
@@ -277,6 +287,44 @@ A request that passes the checks above then gets `404` from each route; with `op
 - **`SecretStr` does not leak**: the `api_key` and `bearer_token` fields are typed as `pydantic.SecretStr`. pydantic's built-in masking guarantees that `repr(settings)`, `settings.model_dump_json()`, `serve(registry).openapi()`, and any log line `cantus.serve` produces never contain the plaintext token (tests verify this with a chain of four `assert "<token>" not in <surface>` assertions).
 - **`cantus-agent[security]` extras**: a documentary alias whose dependency closure is identical to `cantus-agent[serve]` (no new third-party packages, and no break to the existing `[tool.uv]` `conflicts` pairs). Downstream can write `pip install "cantus-agent[security]"` to express install intent.
 
+## Testing your server {#testing-your-server}
+
+You can send requests to the app without starting a server. FastAPI's `TestClient` calls it in the same process, with `registry` from the [quick start](#quick-start):
+
+```python
+from fastapi.testclient import TestClient
+
+from cantus.config import Settings
+from cantus.serve import serve
+
+app = serve(registry, settings=Settings(auth_mode="none"))
+client = TestClient(app, base_url="http://127.0.0.1:8765")
+
+def call(label, headers=None):
+    headers = {"Content-Type": "application/json", **(headers or {})}
+    answer = client.post("/tools/my_tool", content='{"value": "hi"}', headers=headers)
+    body = answer.json()
+    print(f"{label}: {answer.status_code} {body.get('result') or body['detail']}")
+
+call("allowed")
+call("foreign Host", {"Host": "attacker.example"})
+call("foreign Origin", {"Origin": "https://attacker.example"})
+call("wrong type", {"Content-Type": "text/plain"})
+call("relayed", {"X-Forwarded-For": "203.0.113.7"})
+```
+
+You should see:
+
+```text
+allowed: 200 hi
+foreign Host: 400 Host not allowed
+foreign Origin: 403 Origin not allowed
+wrong type: 415 Content-Type must be application/json
+relayed: 403 Remote access requires authentication
+```
+
+The first call is an ordinary local one. The other four are the refusals described under [Authentication](#authentication): the [`Host` check](#host-check), the [`Origin` check](#origin-check), the [JSON-only rule](#json-only) and the [remote gate](#local-and-remote-requests). Each refusal also appears on stderr as a `cantus.serve` `WARNING` line that starts with `refused`. `serve()` without auth also warns there that `/introspection` is readable.
+
 ## Dashboard endpoints
 
 When `Settings.dashboard is True` (the default), `serve()` mounts three extra read-only endpoints:
@@ -350,12 +398,18 @@ app = serve(registry, settings=Settings(dashboard=False))
 The names `tools`, `health`, and `events` are reserved for the dashboard (the alias period reserves one more name, listed in the [Tool page's migration section](./tool.md#migrating-from-skill)). If any tool in the registry has a `spec_for_llm()["name"]` equal to one of these reserved names, `serve(...)` raises `ValueError` during app build, with a message containing the literal `"reserved dashboard path"`. Two more names are reserved the same way: `channels` (`"reserved channel path"`) and `introspection` (`"reserved introspection path"`).
 
 ```python
-# Suppose bad_tool.spec_for_llm()["name"] == "health"
-registry = Registry(tools=[bad_tool])
+@tool
+def health() -> str:
+    """A name the dashboard reserves."""
+    return "fine"
 
-serve(registry)
-# ValueError: ... reserved dashboard path ...
+try:
+    serve(Registry(tools=[health]))
+except ValueError as error:
+    print("ValueError:", error)
 ```
+
+It prints `ValueError: Tool name 'health' collides with a reserved dashboard path (reserved dashboard path)`.
 
 This guard **fires in both** the `dashboard=True` and `dashboard=False` cases — the reserved paths are constant and do not float with the setting.
 
@@ -422,8 +476,10 @@ ch.send({"a": 2})
 assert ch.receive() == {"a": 1}   # FIFO, the left side pops first
 assert ch.receive() == {"a": 2}
 
-ch.receive()
-# IndexError: LocalMockReceiver queue is empty
+try:
+    ch.receive()
+except IndexError as error:
+    print("IndexError:", error)  # LocalMockReceiver queue is empty
 ```
 
 Passing `send()` a non-dict (including `None`, `str`, or a list) raises `TypeError("LocalMockReceiver.send expects dict ...")`.
