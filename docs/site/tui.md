@@ -53,11 +53,11 @@ The workflow step `summary` shown in the Inspector is a **structural projection*
 
 ## When the server refuses, or sends odd data
 
-The Health pane says whether `/health` or `/introspection` failed, and how. Sessions, Tools, Permissions, Dataflow, and Queue keep the data of the last successful refresh until the next one succeeds.
+The Health pane says whether `/health` or `/introspection` failed, and how. Sessions, Tools, Permissions, Dataflow, and Queue keep the data of the last successful refresh until the next one succeeds. The limit of 5 seconds and the texts with `timed out` come with the release after 0.7.1: version 0.7.1 has no limit for a whole answer, and shows a slow server as `unreachable`.
 
 | Health shows | What it means |
 | --- | --- |
-| `— down (server unreachable)` | The TUI could not connect, or the connection broke. Check the URL, that `cantus serve` is running, and, if you use a proxy, your system's proxy settings and the environment variables `HTTP_PROXY`, `HTTPS_PROXY` and `ALL_PROXY` |
+| `— down (server unreachable)` | The TUI could not connect, or the connection broke. Check the URL, that `cantus serve` is running, and, if you use a proxy, your system's proxy settings and the environment variables `HTTP_PROXY`, `HTTPS_PROXY` and `ALL_PROXY`. With an `http://` URL, do not repair or replace a proxy that does not work: a working one can receive your token. Set `NO_PROXY` instead, as **To a proxy** in the warning about tokens below says |
 | `/introspection timed out` | The TUI was connected, but the whole answer did not arrive in time. Each request has 5 seconds in all, connecting included. The server is busy, or the network, proxy or tunnel in between is slow. The TUI asks again at the next refresh; if the line stays, look at the server's own log, or connect without the tunnel |
 | `/introspection answered HTTP 401: Authentication required` | The server answered with an error, followed by the server's own reason. For `401`, check `--auth-mode` and the token. For `400` and `403`, the reason names the check that refused the request |
 | `— /health unreachable` | No whole answer came from that endpoint, because the connection failed or broke |
