@@ -165,11 +165,11 @@ python scripts/worker.py
 
 ## 9. 常見坑
 
-- **MESSAGE_CREATE event 的 `content` 是空字串**：你自己傳了 `intents`，但裡面沒有 `MESSAGE_CONTENT`。不要傳 `intents` 就會用預設值；另外要在 Developer Portal 的 **Bot** tab 開啟 MESSAGE CONTENT INTENT。
+- **MESSAGE_CREATE event 的 `content` 是空字串**：只有附件的訊息本來就沒有文字。如果一般文字訊息也是空的，通常是你自己傳了 `intents`，但裡面沒有 `MESSAGE_CONTENT`。不要傳 `intents` 就會用預設值；另外要在 Developer Portal 的 **Bot** tab 開啟 MESSAGE CONTENT INTENT。
 - **Discord Console 顯示「validation failed」**：先檢查 public key ── `CANTUS_SERVE_CHANNEL_DISCORD_PUBLIC_KEY` 通常是少了一個字元，或根本是貼到了 client secret。如果 key 沒問題，那大概是 Cloudflare Tunnel 還沒起來。
 - **`ChannelSendError: discord send failed: HTTP 403 Missing Permissions`**：bot 在那個頻道沒有 `Send Messages` 權限，回去 OAuth 重新邀請或在頻道設定加權限。
 - **`ChannelSendError: discord send failed: HTTP 401 Unauthorized`**：bot token 失效（你 reset 了卻沒更新 env var）。
-- **bot 一直 reconnect**：看 cantus log 裡的錯誤。`4004`（`Authentication failed`）代表 bot token 錯誤；`4014`（`Disallowed intent(s)`）代表 **Bot** tab 沒有開啟 MESSAGE CONTENT INTENT。這兩種情況 cantus 都會一直重試，但重試不會自己好：請停掉 cantus，改正原因再啟動。不要放著讓它一直重試，因為 24 小時內 IDENTIFY 達到 1000 次時，Discord 會重設 bot token。另一種情況 cantus 會自己停下來：從伺服器啟動算起，log 第 10 次出現 `IDENTIFY rejected` 之後（中間連上過也不會重新計算），它會停止重連但**不**會 crash，bot 會一直離線，直到你重新啟動 cantus。
+- **bot 一直 reconnect**：看 cantus log 裡的錯誤。`4004`（`Authentication failed`）代表 bot token 錯誤；`4014`（`Disallowed intent(s)`）代表 **Bot** tab 沒有開啟 MESSAGE CONTENT INTENT。這兩種情況 cantus 都會一直重試，大約每分鐘一次，但重試解決不了問題：請停掉 cantus，改正原因再啟動。不要放著讓它一直重試：24 小時內 IDENTIFY（bot 連上 Discord 時的登入請求）達到 1000 次時，Discord 會重設 bot token；token 錯誤的連線算不算在內，Discord 的文件沒有寫。cantus 有兩個停止重連的上限，但擋不住這件事。兩個都從伺服器啟動開始累計，中間連上過也不會歸零：一個是 log 第 10 次出現 `IDENTIFY rejected`（這是另一種錯誤，不是 `4004` 或 `4014`）；另一個是斷線或連不上累計 1025 次，不論原因，上面那種重試大約 17 小時會達到，比第 1000 次 IDENTIFY 還晚。達到任何一個上限之後，伺服器會繼續執行，**不**會 crash，但 bot 會一直離線，直到你重新啟動 cantus。
 - **token 不小心 commit 出去**：立刻去 Developer Portal **Bot** tab **Reset Token**，舊的會立即失效。public key 不能單獨 reset，application 重建。
 
 ## 下一步

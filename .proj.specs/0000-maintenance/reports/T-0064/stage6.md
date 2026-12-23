@@ -108,3 +108,9 @@ Second delta review of the corrections and of answers a and b (one fresh reviewe
 
 Review of the Discord wording (one fresh reviewer): nothing above low in the change. Left for a documentation ticket after the publish: attachments also give an empty `content`; `4014` can name another intent when
 you pass your own; 「重試不會自己好」 is awkward; after a reset the reader needs a new token. Not from this change: line 76 of both pages promises an `IDENTIFY → READY` log line that cantus never prints (medium for a reader who waits for it; 0.7.0 has the same code).
+
+## The last change: Discord as a known issue (user, 2026-12-23)
+
+One fresh reviewer read the prepared text before it was applied: 2 medium, 4 low, all fixed with the reviewer's own wording: "both cases" and "two cases" meant different things on the Discord page; the 17 hours are
+computed, not waited for; whether a login with a wrong token counts is said on all three pages; a failed connection counts too (then run: nothing listening, the loop ends at the 1,025th). Also run: 1,025 accepted sessions that
+close cleanly (1000) end the same way, so nothing but a restart resets the count. The built pages of `71501f6` were read again in a browser: 22 of 22 show their changed text.
