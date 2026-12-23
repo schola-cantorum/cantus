@@ -1073,8 +1073,8 @@ case; epic 0002 now carries C2. Recorded by T-0031 from the retrospective's cand
   done" (`docs/agents/review.md:155-156`).
 - Verified: the one-off exception and its terms
   (`.proj.specs/0001-tool-rename-phase-one/review/chain-analysis.md:213-229`).
-- Added on 2026-12-23: the second case has come, and both conditions of "Revisit when" are met. Epic 0002 has fifteen exceptions so far (OQ-026, eleven; OQ-027,
-  four). The user approved them in two answers, **not case by case as "Blocks" below asks**, and nothing but a person rereads their conditions. A clause is proposal P-14 of
+- Added on 2026-12-23: the second case has come, and both conditions of "Revisit when" are met. Epic 0002 closes on sixteen exceptions (OQ-026, twelve; OQ-027,
+  four). The user approved fifteen of them in two answers and the last, K1's remainder, in a third and a fourth, **not case by case as "Blocks" below asks**, and nothing but a person rereads their conditions. A clause is proposal P-14 of
   `.proj.specs/0002-serve-hardening/review/retrospective.md`, which the user has not decided; so this stays open.
 
 **Blocks.** Nothing now; a second exception would need the user's approval case by case, as C2 did.
@@ -1131,22 +1131,27 @@ inferred:
 **Deferred on:** 2026-12-23
 **Status:** resolved (2026-12-23): accepted by the user; the terms below stay in force
 
-**Resolution.** Two answers of the user, both on 2026-12-23, both relayed to T-0059 by the coordinating session:
+**Resolution.** Four answers of the user, all on 2026-12-23. The first two were relayed to T-0059 by the coordinating session; the last two were given to T-0059's session itself:
 
 1. That session listed four points, the third being 「K5、K8–K12、K15、K16、K17、K22、K23 要不要照條件接受」, and asked 「這四項要照我的建議處理嗎（保留指標、
    K2/K3/K4/K7 記為例外、其餘照條件接受、h11 列入已知問題）？」. The user: 「照建議處理」. The analysis had conditions for the first eight only.
 2. For the last three it then asked: 「K17、K22、K23：接受，serve 頁不再寫明這些風險時重新檢視。」, one of three points under 「三項都照建議嗎？」. The user:
    「三項都照建議」.
 
-In English: the user agreed to accept all eleven on conditions, and for the last three to the condition that the serve page names the risk. One approval covered all
-eleven, not one each, as C2 of epic 0001 had.
+3. T-0059's session put three points: accept what is left of K1; confirm the reading of K8's condition; the epic can be closed. It asked 「這三點都同意，並在 PR #112 合入後關閉 epic 0002 嗎？」. The user:
+   「三點都同意」. Of K1's remainder the user had then been told only the middleware that sends the request to a Tool.
+4. The session then described the other two forms, said that authentication does not stop them, gave the condition of the first row below for all three, and asked 「K1 剩下的另外兩種情形，也比照接受嗎？」. The user: 「也接受」.
+
+The full texts are in T-0059. In English: the user agreed to accept eleven chains on conditions, for K17, K22 and K23 on the condition that the serve page names the risk, then K1's remainder and the reading of
+K8. The eleven were approved together, unlike C2 of epic 0001, which was approved by itself.
 
 **Reason.** `docs/agents/review.md` wants a ticket for every chain that crosses a trust boundary before an epic is called done.
-For these eleven the user recorded an exception instead. This entry holds the terms, so that they are not only in the
+For these twelve the user recorded an exception instead. This entry holds the terms, so that they are not only in the
 close-out's analysis. What each chain does, and its evidence: `.proj.specs/0002-serve-hardening/review/chain-analysis.md`.
 
 | Chain | Accepted risk, in one line | Reopens when |
 |---|---|---|
+| K1, what is left (T-0060's S3; low) | needs a route under `/channels/` and code of the student's own. Middleware that sends that route's path to a Tool lets a web page run the Tool, with auth `none`. **With auth on as well:** middleware that sends it to another route of the student's, or a route class whose `matches()` declines a request that a wider route of the same router then serves, lets a web page run that route unchecked | the serve page no longer says so ("Middleware you add" and the sentence there on `matches()`) |
 | K5 (P2) | `cantus tui` sends the credential of your own server to whatever server `--url` names | the way the client gets its credential changes (OQ-027), or a page recommends watching several servers |
 | K8 (P2) | with auth on and `dashboard_requires_auth=False`, `/events` needs no credential and returns stored values as they are | `/events`, persistence or what the dashboard flag opens changes, or a page shows persistence and the flag together; how to check, below |
 | K9 (P1) | auth `none` behind a relay that adds no header: a remote client runs Tools | cantus documents another relay as supported, or a relay of this kind is measured to carry a usable mark |
@@ -1160,8 +1165,8 @@ close-out's analysis. What each chain does, and its evidence: `.proj.specs/0002-
 | K23 (P2) | `include_router` with the router of the served app drops every check, once the outer application starts | the serve page no longer says so ("An application of your own") |
 
 The sentences in the last column for K5 to K16 are those of the analysis, which the user could read when answering. For K8 and K12 they were too loose to check, so
-two lists say what to look at at least. **The sentence governs.** The lists were written after the first answer, by T-0059 with the coordinating session; the user has not
-seen them.
+two lists say what to look at at least. **The sentence governs.** The lists were written after the first answer, by T-0059 with the coordinating session; the user was told in
+T-0059's messages that such lists exist, and was not asked about them.
 
 **K8.** Compare with `d89843b`, other settings at their defaults, cantus's own routes only. It has changed at least when:
 
@@ -1169,18 +1174,17 @@ seen them.
 2. cantus sets `app.state.event_persistence` itself or writes to it;
 3. `JsonLinesPersistence` stores a kind of data it did not store.
 
-**One reading is open.** Taken by the letter, "a page shows persistence and the flag together" was true when the user accepted it and still is. The serve page tells how to turn the
-flag off in one section ("Whether the dashboard requires auth") and how to attach a store in another (`GET /events`), and there warns that a request then needs no credential to read the events; the 0.7.1 guide names both
-in a warning. T-0059 and the coordinating session read the sentence as "a page that recommends doing both", under which it is not met. That is narrower than the letter, so the
-user is asked to confirm it.
+**How "shows together" is read, confirmed by the user on 2026-12-23** (third answer): a page that *recommends doing both*. By the letter the condition was met when the user first accepted it and still
+is: the serve page tells how to turn the flag off in one section ("Whether the dashboard requires auth") and how to attach a store in another (`GET /events`), and there warns that a request then
+needs no credential to read the events; the 0.7.1 guide names both in a warning. The user was told this, and that the reading is narrower than the sentence.
 
 **K12.** It has happened at least when:
 
 1. a ticket or a change makes `serve()` or `cantus serve` limit failed credentials or generate a token;
 2. an issue in this repository, or the user, reports a server that ran with a placeholder token.
 
-**Evidence.** On `cd95d55` (2026-12-23) no condition holds, K8's by the reading above: `.proj.specs/0000-maintenance/reports/T-0059/conditions.md`, which says per chain what was run and what was
-read. Where a reader of 0.7.1 can learn of each: the analysis, decision 4. K8, K12 and K15 are on the pages but not in the CHANGELOG, K15 there only for `allowed_origins`.
+**Evidence.** On `cd95d55` (2026-12-23) no condition holds: `.proj.specs/0000-maintenance/reports/T-0059/conditions.md`, which says per chain what was run and what was
+read. Where a reader of 0.7.1 can learn of each: the analysis, decision 4. K8, K12 and K15 are on the pages but not in the CHANGELOG, K15 there only for `allowed_origins`; K1's remainder is on the serve page only.
 
 **Blocks.** Nothing.
 
