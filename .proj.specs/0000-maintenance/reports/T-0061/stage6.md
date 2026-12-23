@@ -39,7 +39,7 @@ adds this file, unless another is named. The page of each finding is the one it 
 | F5 a password in `--url` goes to the proxy or `[::1]` without `--auth-mode` | measured, fixed |
 | F6 the `https://` sentence is too general | fixed: a proxy that forwards and does not decrypt |
 | F7 no advice for a server on the LAN | fixed in the CHANGELOG |
-| F8 the guides do not mention the proxy | 0.7.1 guide T1 fixed; the 0.4.1 guide is history, only its host changed |
+| F8 the guides do not mention the proxy | 0.7.1 guide T1 fixed; the 0.4.1 guide is history (its two changed hosts were restored before the PR) |
 | F9 "`localhost` works too" against AC 2 | fixed: "Do not write `localhost`" |
 | F10 `tui.md` does not say that the system proxy was simulated | dropped: the page says "can" and links the CHANGELOG, which says so |
 | F11 "`NO_PROXY` alone is not enough" depends on its value | dropped: the sentence gives the value it is about |
@@ -110,3 +110,21 @@ adds this file, unless another is named. The page of each finding is the one it 
 | Q1 `{#enabling-api-key}` does not work on GitHub | holds on the site only, like every explicit id on that page; the disposition of D2 above is limited to that |
 | Q2 hard sentences | two reworded; `html.escape` named as Python's; "lifespan" stays, it is uvicorn's option |
 | Q3 「占用」, 「框架」 in the ticket | fixed |
+
+## Delta review of d4da089 (Spec, then Standards; high 0, medium 1, low 10)
+
+"Fixed" here means in the commit that adds this section.
+
+| Finding | Disposition |
+|---|---|
+| M1 "add the host" crashes the TUI for an IPv6 address in brackets | measured (`extra4_cases.py`: with brackets it crashes, without it runs), fixed |
+| L1 "does not look for secrets, so" is the wrong reason | fixed |
+| L2 the warning about a working proxy lacks `http://` | fixed |
+| L3 a bad `NO_PROXY` with an `https://` server has no advice on the TUI page | dropped: the CHANGELOG entry the page links to has it |
+| L4 `SSL_CERT_FILE` "unset" only | fixed: correct or unset |
+| L5 the broken redirect printed the credential with `api-key` only | dropped: it is listed as a cause of the crash, and the CHANGELOG has the difference |
+| L6 the serve page does not say to add another host | fixed |
+| L7 the test result does not cover "never write the token into a page" | fixed: a sentence of its own, with the reason |
+| L8 `text/plain` was not measured with `app.state.channels` set | measured (`outer2.py`): the Tool ran |
+| L9 wording | fixed |
+| L10 the ticket: "two ways", 「聽在」, a missing section here | fixed |

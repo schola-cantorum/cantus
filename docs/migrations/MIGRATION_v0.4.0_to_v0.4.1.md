@@ -49,7 +49,7 @@ CANTUS_SERVE_BEARER_TOKEN=<openssl rand -hex 32 的輸出>
 呼叫：
 
 ```bash
-curl http://127.0.0.1:8765/skills/my_skill \
+curl http://localhost:8765/skills/my_skill \
   -H "Authorization: Bearer <token>" \
   -d '{"value":"hi"}'
 ```
@@ -64,7 +64,7 @@ CANTUS_SERVE_API_KEY=<openssl rand -hex 32 的輸出>
 呼叫：
 
 ```bash
-curl http://127.0.0.1:8765/skills/my_skill \
+curl http://localhost:8765/skills/my_skill \
   -H "X-API-Key: <key>" \
   -d '{"value":"hi"}'
 ```

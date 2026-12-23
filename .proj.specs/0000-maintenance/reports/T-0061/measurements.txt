@@ -360,3 +360,11 @@ v070 tui  token with a non-ASCII character   crashed | token to: proxy False, se
 ## outer.py: include_router on an outer application that sets app.state.channels, auth none
 main outer.state.channels set, default lifespan: started True | foreign Host and Origin: 200 tool ran 1
 v070 outer.state.channels set, default lifespan: started True | foreign Host and Origin: 200 tool ran 1
+
+## extra4_cases.py, outer2.py (after the fourth delta review)
+main tui  NO_PROXY adds [fd00::1]            crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+main tui  NO_PROXY adds fd00::1              up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  NO_PROXY adds [fd00::1]            crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+v070 tui  NO_PROXY adds fd00::1              up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+main outer.state.channels set, default lifespan: started True | text/plain from a foreign Origin: 200 tool ran 1
+v070 outer.state.channels set, default lifespan: started True | text/plain from a foreign Origin: 200 tool ran 1

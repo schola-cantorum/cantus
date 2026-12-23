@@ -2,9 +2,9 @@
 id: T-0061
 title: Correct shipped documentation that is false or leads a reader into exposing a credential
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: []
-lightweight_reason: Documentation text only (CHANGELOG, three site pages and their zh-tw mirrors, the root copy of the desktop quickstart, two migration guides). No change to cantus/ runtime behaviour or public API, and no workflow, dependency, guard-script or test change, so stage 7 does not run either.
+lightweight_reason: Documentation text only (CHANGELOG, three site pages and their zh-tw mirrors, the root copy of the desktop quickstart, the 0.7.1 migration guide). No change to cantus/ runtime behaviour or public API, and no workflow, dependency, guard-script or test change, so stage 7 does not run either.
 ---
 
 ## Context
@@ -44,14 +44,14 @@ output and the scripts: `.proj.specs/0000-maintenance/reports/T-0061/`.
   the first one, so one block names one host, and in the `/tools` and `/events` examples, to which a reader with
   auth on adds the header; a paragraph after the examples saying why; what runs over HTTP; that the dashboard
   endpoints need the credential with auth on; `127.0.0.1` for `/health` too; one sentence in the note on shared
-  machines; what the Inspector shows; the two ways a web
-  page has around the checks with auth off; a program that takes the port; no `include_router`.
-- `docs/migrations/MIGRATION_v0.4.0_to_v0.4.1.md`: `127.0.0.1` in its two examples with a token. No other
-  page has a `curl` to `localhost` that carries one.
+  machines; what the Inspector shows; how a web page can
+  still get around the checks with auth off; a program that takes the port; no `include_router`.
 - `docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md`, entry T1: the sentence on `--url`; the note for
   readers who stay on 0.7.0: which package to install.
-- Not here: the 0.5.0 guide (`MIGRATION_v0.4.7_to_v0.5.0.md:49`) and the 0.5.0 section of the CHANGELOG, which say the
-  token is never leaked. They record what was written for that release (coordinating session, 2026-12-23).
+- Not here, historical documents (coordinating session, 2026-12-23): the 0.5.0 guide (`MIGRATION_v0.4.7_to_v0.5.0.md:49`)
+  and the 0.5.0 section of the CHANGELOG, which say the token is never leaked, and the 0.4.1 guide
+  (`MIGRATION_v0.4.0_to_v0.4.1.md:52`, `:67`), whose two `curl` examples send a token to `localhost`. They record what was
+  written for those releases. The 0.4.1 lines were changed in a42a653 and restored before the PR.
 - Not here: the sentences on `/channels/` (T-0060), the channel pages, whose version floor (D-8) belongs in the release
   commit: `>=0.7.1` cannot be installed before the release (measured), and `tui.md:99`, which says like D-7 that a web page cannot run a tool: epic 0005 edits
   that page, so it is reported too.
@@ -59,7 +59,8 @@ output and the scripts: `.proj.specs/0000-maintenance/reports/T-0061/`.
 ## Acceptance criteria
 
 1. Each new sentence matches `measurements.txt`, or says it was not measured.
-2. No page has a command, or advice on one, that sends a credential to `localhost`.
+2. No current page has a command, or advice on one, that sends a credential to `localhost`; the 0.4.1 guide is
+   historical and keeps its two.
 3. English and zh-tw say the same; `tests/docs` passes; `npm run docs:build` completes.
 4. No file changes outside the ones above, this ticket and its reports directory.
 5. Stage 8: the measurements repeated on a wheel of the ticket commit, and the changed pages read in a
@@ -73,7 +74,7 @@ output and the scripts: `.proj.specs/0000-maintenance/reports/T-0061/`.
   現在改成：取消有問題的 proxy 變數，並且設好 `NO_PROXY` 與 `no_proxy`，兩件都要做；這件事也另列為已知問題。0.7.0 也有同樣的行為。
 - TUI 頁原本說任何分頁都不會印出 token。server 把 token 送回來時，畫面會顯示它。同一頁另外兩句，以及桌面版 quickstart 說觀測 tunnel 上的 server「很安全」的
   那一句，也一起改成量到的事實。
-- serve 頁帶 token 的 `curl` 範例改用 `127.0.0.1`。用 `localhost` 時，聽在 `[::1]` 的別的程式會收到 token。`cantus tui` 也一樣，
+- serve 頁帶 token 的 `curl` 範例改用 `127.0.0.1`。用 `localhost` 時，在 `[::1]` 上監聽的別的程式會收到 token。`cantus tui` 也一樣，
   所以 0.7.1 遷移指南的那一句一起改。`curl` 同樣會把 token 送給 proxy，頁面也寫明了。
 - serve 頁寫明：經由 HTTP 呼叫 tool 時，不檢查引數，也不執行 hook。
 
@@ -123,10 +124,16 @@ output and the scripts: `.proj.specs/0000-maintenance/reports/T-0061/`.
   |---|---|---|---|---|
   | `tests/docs` | 509, after merging `main` | all pass | AC 3 | — |
   | site build | `npm run docs:build` | completes | AC 3 | — |
-  | `localhost` | grep | no match | AC 2 | — |
+  | `localhost` | grep | no match outside the 0.4.1 guide | AC 2 | the 0.4.1 guide is historical |
   | paths | `git diff --name-only` | only the listed paths | AC 4 | — |
-  | wording | two stage-6 axes and four delta reviews | `reports/T-0061/stage6.md` | AC 1, AC 3 | Windows, Linux and separate user accounts were not measured |
+  | wording | two stage-6 axes and the delta reviews of every later fix | `reports/T-0061/stage6.md` | AC 1, AC 3 | Windows, Linux and separate user accounts were not measured |
 
 - Stage 6 (2026-12-23): two fresh `harness-reviewer` runs, Standards and Spec, on commit a42a653. No high-severity
   finding. Findings and dispositions: `reports/T-0061/stage6.md`. Stage 7 does not run: the diff has no workflow,
-  dependency or guard-script change.
+  dependency or guard-script change. Every later commit that changed a shipped page got a
+  delta review, in the same file; one high finding, the quickstart's missing OpenAI SDK, fixed in 7a72c42. All runs were
+  `claude-opus-5-6` at `high`.
+- Stage 8 (2026-12-23): `reports/T-0061/stage8.txt`. The measurements repeated on a wheel of the branch in a fresh
+  environment outside every checkout; the quickstart followed from an empty folder in zsh and bash, with a real install
+  and a fake OpenAI endpoint; the changed pages read from the built site in a browser. The code side of the proxy and the
+  port (`trust_env`, T-0054) is epic 0005's.
