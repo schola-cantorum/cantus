@@ -56,7 +56,7 @@ curl http://127.0.0.1:8765/health
 Expected response:
 
 ```json
-{"status":"ok","cantus_version":"0.7.0"}
+{"status":"ok","cantus_version":"0.7.1"}
 ```
 
 Every tool in the registry is automatically mounted at `POST /tools/{spec_for_llm.name}`. Arguments go in the JSON body, and the response shape is `{"result": <jsonable>}`. The Swagger UI is mounted at `/docs` by default, the OpenAPI JSON at `/openapi.json`, and ReDoc at `/redoc`. Each tool's `args_schema` is projected straight into the `requestBody.application/json.schema` of its endpoint, so a student can open the Swagger UI and see exactly how to call any tool. With `auth_mode` `bearer` or `api-key` these three routes need the credential, which a browser does not send: see [documentation routes](#documentation-routes).
@@ -199,13 +199,13 @@ export CANTUS_SERVE_DASHBOARD_REQUIRES_AUTH=false
 
 With it off, `/tools`, `/health`, and `/events` return 200 to anonymous requests, provided the request names an allowed host wherever the [`Host` check](#host-check) applies, while `POST /tools/<name>` still requires a token.
 
-### Fail-fast on a missing token
+### Fail-fast on a missing token {#fail-fast-on-a-missing-token}
 
-If you set `CANTUS_SERVE_AUTH_MODE=bearer` but forget to set `CANTUS_SERVE_BEARER_TOKEN` (or set api-key mode but forget `CANTUS_SERVE_API_KEY`), `serve()` raises `ValueError` while building the app. The message contains the literal `BEARER_TOKEN` / `API_KEY`, so you never end up thinking auth is on while every request actually passes through.
+If you set `CANTUS_SERVE_AUTH_MODE=bearer` but forget to set `CANTUS_SERVE_BEARER_TOKEN` (or set api-key mode but forget `CANTUS_SERVE_API_KEY`), `serve()` raises `ValueError` while building the app. The message contains the literal `BEARER_TOKEN` / `API_KEY`, so a forgotten token cannot leave auth off unnoticed. The check covers this direction only: a token without `CANTUS_SERVE_AUTH_MODE` or `--auth-mode` leaves auth off, and no message says that the token is not used.
 
 > ⚠️ **Production warning**: `auth_mode` defaults to `NONE` to keep the upgrade path backward compatible, **not** because that is a sensible production default. Once you expose cantus serve beyond loopback (binding `0.0.0.0`, attaching a tunnel, deploying to a cloud VM), you **must** switch `auth_mode` to `bearer` or `api-key` and set a high-entropy token (at least 32 random bytes). `cantus serve` acts as a second line of defense: it refuses to start on a non-loopback host while `auth_mode=NONE`, and it answers `403` to requests from other machines or through a relay that marks them; see [Local and remote requests](#local-and-remote-requests). Loopback is not a boundary against your own browser either: a web page you have open can send requests to `127.0.0.1`. The [`Origin` check](#origin-check) and the [JSON-only rule](#json-only) refuse the ones that would run a tool, but they are a second line: turn on bearer auth even when the server binds loopback only.
 >
-> Keep auth on, but it does not stop one known problem. When neither `httptools` nor `zttp` is installed, uvicorn parses HTTP with `h11`. The `serve` extra installs neither. One malformed request from anyone who can reach the port can then stall the whole server for a few seconds to more than ten, longer if it is repeated, before cantus checks anything. The sender needs no token, and everyone else waits. Installing one of those two was not tested as a way around it. Do not open the port to a network you do not trust, and close a tunnel when you are done with it. The known issues of 0.7.1 in the [changelog](../changelog.md) have the details, in Traditional Chinese.
+> Keep auth on, but it does not stop every known problem. When neither `httptools` nor `zttp` is installed, uvicorn parses HTTP with `h11`. The `serve` extra installs neither. One malformed request from anyone who can reach the port can then stall the whole server for a few seconds to more than ten, longer if it is repeated, before cantus checks anything. The sender needs no token, and everyone else waits. Many requests with very long headers, also without a token, can make the server hold a lot of memory: in our tests on macOS, about 600 MB with 300 requests and 2 GB or more with 2000. On Linux only the 300 were tried, in one container that ran uvicorn and `h11` but not `cantus serve` itself, and they did not do so; Windows was not tested. Installing `httptools` or `zttp` was not tested as a way around either problem. Do not open the port to a network you do not trust, and close a tunnel when you are done with it. If you mount a LINE or Discord channel, a large webhook request makes the server hold a lot of memory as well: it reads the whole request, without a size limit, before it checks the signature. A web page you have open may be able to send one too (not tested in a browser), so mount only the channels you use, and stop a server you are not using. The known issues of 0.7.1 in the [changelog](../changelog.md) have the details, in Traditional Chinese.
 
 ### Local and remote requests {#local-and-remote-requests}
 
@@ -376,7 +376,7 @@ curl http://127.0.0.1:8765/tools
 A liveness probe; the response is always a two-key dict:
 
 ```json
-{"status": "ok", "cantus_version": "0.7.0"}
+{"status": "ok", "cantus_version": "0.7.1"}
 ```
 
 `cantus_version` is the runtime-resolved `cantus.__version__`. CI and monitoring can use this string to confirm which cantus version is deployed.
@@ -450,7 +450,7 @@ When `Settings.introspection is True` (the default), `serve()` mounts an extra g
 | --- | --- |
 | `GET /introspection/tools` | The `spec_for_llm()` projection of every tool in the registry |
 | `GET /introspection/sessions` | The most recently dispatched runs (a bounded, read-only `SessionTracker`) |
-| `GET /introspection/permissions` | The effective auth configuration (`auth_mode` plus the two `*_requires_auth` flags plus the list of gated paths; **never** the token values) |
+| `GET /introspection/permissions` | The auth configuration as set (`auth_mode` plus the two `*_requires_auth` flags plus the list of gated paths; **never** the token values) |
 | `GET /introspection/queues` | The queue depth of each channel (a channel without this capability is listed with `depth=null`) |
 | `GET /introspection/workflows/{run_id}` | The Action/Observation step trace for a single run (see the redaction contract below) |
 | `GET /introspection/dataflow` | The static component topology derived from the registry plus channels (nodes plus edges) |

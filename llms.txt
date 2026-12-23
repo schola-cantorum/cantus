@@ -4,9 +4,9 @@
 
 ## Versioning
 
-- Current release: `v0.7.0` (PyPI name `cantus-agent`, import name `cantus`). Install with `pip install cantus-agent==0.7.0`; add extras as needed: `cantus-agent[runtime]` (local Gemma 4 loader), `cantus-agent[providers]` (openai + anthropic + google + groq), `cantus-agent[serve]` (FastAPI server + channels), `cantus-agent[tui]` (terminal dashboard).
-- Git install: `pip install git+https://github.com/schola-cantorum/cantus@v0.7.0`.
-- Notebooks: open `notebooks/task_template.ipynb` in Colab via `https://colab.research.google.com/github/schola-cantorum/cantus/blob/v0.7.0/notebooks/task_template.ipynb`. The companion `notebooks/admin_setup.ipynb` mirrors Gemma 4 weights to Drive once per installation.
+- Current release: `v0.7.1` (PyPI name `cantus-agent`, import name `cantus`). Install with `pip install cantus-agent==0.7.1`; add extras as needed: `cantus-agent[runtime]` (local Gemma 4 loader), `cantus-agent[providers]` (openai + anthropic + google + groq), `cantus-agent[serve]` (FastAPI server + channels), `cantus-agent[tui]` (terminal dashboard).
+- Git install: `pip install git+https://github.com/schola-cantorum/cantus@v0.7.1`.
+- Notebooks: open `notebooks/task_template.ipynb` in Colab via `https://colab.research.google.com/github/schola-cantorum/cantus/blob/v0.7.1/notebooks/task_template.ipynb`. The companion `notebooks/admin_setup.ipynb` mirrors Gemma 4 weights to Drive once per installation.
 
 ## When to use this file
 
@@ -201,7 +201,15 @@ app = serve(registry)                # each tool -> POST /tools/<name>; GET /hea
 uvicorn.run(app, host="127.0.0.1", port=8765)
 ```
 
-Or from the shell: `cantus serve --registry-import my_module:registry`, then `cantus tui` for the read-only terminal dashboard.
+This server has no authentication. For real tools, set `CANTUS_SERVE_AUTH_MODE=bearer` and `CANTUS_SERVE_BEARER_TOKEN` (a long random value) in the environment before you start it.
+
+To start it from the shell instead, let `my_module` define only the tools and `registry`, without the `serve` and `uvicorn.run` lines above: importing the module would run them first. Then, with the same two variables and `PYTHONPATH=.` set:
+
+```bash
+cantus serve --auth-mode bearer --registry-import my_module:registry
+```
+
+The read-only terminal dashboard runs in a second shell with the same token: `cantus tui --url http://127.0.0.1:8765 --auth-mode bearer`.
 
 ## Common patterns
 

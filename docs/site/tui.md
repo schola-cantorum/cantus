@@ -1,6 +1,6 @@
 # `cantus tui` — Terminal Observability Dashboard
 
-`cantus tui` is a **read-only** terminal dashboard (a Textual TUI). It connects to a running `cantus serve` instance over the server's `/introspection` and `/health` endpoints and renders its live runtime state. The dashboard never issues commands and never mutates server state, so you can leave it running against a class demo or a misbehaving server without worrying that a keystroke will change anything.
+`cantus tui` is a **read-only** terminal dashboard (a Textual TUI). It connects to a running `cantus serve` instance over the server's `/introspection` and `/health` endpoints and renders its live runtime state. The dashboard never issues commands and never mutates server state, so you can leave it running against a class demo without worrying that a keystroke will change anything.
 
 For the data contract behind each endpoint, see [`docs/protocols/serve.md`](./protocols/serve.md#introspection-endpoints).
 
@@ -35,7 +35,7 @@ On startup the screen is a `TabbedContent` with five tabs. Press number keys `1`
 | --- | --- | --- |
 | `1` | **Dashboard** | The main overview. On the left, a Sessions list (the most recently dispatched runs). On the right, Queue (the queue depth per channel) and Health (whether the server answers, its `cantus_version`, and [what went wrong](#when-the-server-refuses-or-sends-odd-data) if it does not) stacked top to bottom |
 | `2` | **Tools** | The name, description, and argument names of every tool the server holds. A tool that an in-flight run is currently using is marked |
-| `3` | **Permissions** | The effective authentication settings: `auth_mode`, the `dashboard_requires_auth` / `introspection_requires_auth` flags, and the list of paths behind the auth gate. `cantus serve` sends no token values here; if another server does, the TUI can show them |
+| `3` | **Permissions** | The authentication settings: `auth_mode`, the `dashboard_requires_auth` / `introspection_requires_auth` flags (neither has any effect while `auth_mode` is `none`), and the list of paths behind the auth gate. `cantus serve` sends no token values here; if another server does, the TUI can show them |
 | `4` | **Dataflow** | The static component topology derived from the registry and channels (nodes and edges: serve, the event stream, each tool, each channel) |
 | `5` | **Inspector** | The Action/Observation step trace for a single run (drilled in from a Sessions row; see below) |
 
@@ -66,7 +66,7 @@ A line about `/health` starts with `—` in place of `up`. If the server refuses
 
 The TUI shows everything a server sends as plain text:
 
-- `?` stands for a value that is missing or of the wrong kind, such as a list where a name belongs.
+- `?` stands for a value of the wrong kind, such as a list where a name belongs. A value that is missing shows as `?`, `—`, `0` or nothing, depending on the field.
 - A control or formatting character, which would act on your terminal or hide or reorder text, is shown as a code: `\x1b` is the escape character, `\x0a` a line break, `\u202e` a character that reverses the text after it.
 
 ## The three authentication modes
@@ -91,7 +91,7 @@ cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 > - **On the screen.** If a server sends the token back, for example in the reason for a `401`, the TUI shows it like any other text. The error screen after a crash can print it too: treat a token as leaked once the TUI has crashed. Known causes include a `--url` with an invalid IP address or port, a token with non-ASCII characters, a proxy variable or an `SSL_CERT_FILE` that does not work, and a server that answers with a broken redirect. Before you start the TUI, check `--url` and the token, unset any proxy variable the TUI cannot use, such as one that names a SOCKS proxy (both the upper-case and the lower-case name), and correct or unset an `SSL_CERT_FILE` that does not work. With an `http://` URL, do not switch to a proxy that works, because it can receive the token; set `NO_PROXY` as the next item says.
 > - **To a proxy.** With an `http://` URL, a proxy named in your environment or system settings can receive the token, even when the server is on your own computer. For such a server, first run `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1` in the same terminal (bash or zsh); in PowerShell run `$env:NO_PROXY = "localhost,127.0.0.1"`, in cmd `set NO_PROXY=localhost,127.0.0.1` (these two were not tested on Windows). This replaces an earlier value, in this terminal only; do not append the old value, because entries such as `fe80::/10` or `[::1]` make the TUI crash. For a server on another computer, add the host you write in `--url` to `NO_PROXY`, and to `no_proxy` as well on macOS and Linux; write an IPv6 address without its brackets.
 > - **To another program.** With `localhost` in `--url`, a program listening on `[::1]` at the same port can receive the token. Write `127.0.0.1` instead. A program that takes the port after your server has stopped gets it too, as long as the TUI is still running: quit the TUI before you stop the server, and set a new token when you start it again.
-> - **To the wrong server.** `cantus tui` reads the same variables as `cantus serve`, so in a shell that holds your server's token, `--auth-mode bearer` or `api-key` sends that token to whatever address `--url` names. For someone else's server, open another terminal and set that server's token there. Before you start the TUI there, follow the items **On the screen** and **To a proxy** above again in that terminal, and treat that server as one on another computer.
+> - **To the wrong server.** `cantus tui` reads the same variables as `cantus serve`, so in a shell that holds your server's token, `--auth-mode bearer` or `api-key` sends that token to whatever address `--url` names. If that has already happened, replace your token. For someone else's server, open another terminal and set that server's token there. Before you start the TUI there, follow the items **On the screen** and **To a proxy** above again in that terminal, and treat that server as one on another computer.
 >
 > The known issues of 0.7.1 in the [changelog](./changelog.md) have the details, in Traditional Chinese.
 

@@ -6,7 +6,7 @@
 
 - 一個 [Discord Developer Portal](https://discord.com/developers/applications) 帳號（你的一般 Discord 帳號就可以登入）。
 - 你自己擁有管理員權限的 Discord 伺服器（測試用，新開一個也行）。
-- 已安裝 `cantus-agent[serve]` 0.7.0 以上版本（`uv pip install "cantus-agent[serve]>=0.7.0"`）與 `cloudflared`。
+- 已安裝 `cantus-agent[serve]` 0.7.1 以上版本（`uv pip install "cantus-agent[serve]>=0.7.1"`）與 `cloudflared`。
 - 一台筆電，OS 不重要 — `pynacl` 與 `websockets` 在 Linux x86_64 / macOS arm64+x86_64 / Windows AMD64 都有 prebuilt wheel。
 
 ## 1. 在 Discord Developer Portal 開一個 application
@@ -87,7 +87,7 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 你的 interactions 公網入口是 `https://<slug>.trycloudflare.com/channels/discord/interactions`。
 
-**安全提醒：** tunnel 公開的是整個 port，不只是 webhook 路由。伺服器要維持 `--auth-mode bearer`：保護 tool 的是 bearer auth。`auth_mode=none`、又沒設 opt-out 時，伺服器確實會對經過 Cloudflare Tunnel 的請求回 `403`（見[本機與遠端請求](../protocols/serve.md#local-and-remote-requests)），但那只是多一層保險，不是可以不開 auth 的理由。channel 自己在 `/channels/` 底下的路由不論哪種情況都打得到，靠的是平台自己的簽章。`/docs`、`/openapi.json` 和 `/redoc` 會列出每一個 tool，開了 bearer auth 之後，讀它們也要帶 token：沒帶的請求會拿到 `401`，從本機或經過 tunnel 都一樣；用 `curl` 讀它們和關掉它們的方法，見 [`cantus.serve` 核心](../protocols/serve.md#documentation-routes)。
+**安全提醒：** tunnel 公開的是整個 port，不只是 webhook 路由。伺服器要維持 `--auth-mode bearer`：保護 tool 的是 bearer auth。有些已知問題 auth 擋不住：知道 URL 的人不用 token，可能也能讓伺服器停住，或佔用大量記憶體（經過 tunnel 的情況沒有實測），所以 tunnel 用完就關掉（見[說明](../protocols/serve.md#fail-fast-on-a-missing-token)）。`auth_mode=none`、又沒設 opt-out 時，伺服器確實會對經過 Cloudflare Tunnel 的請求回 `403`（見[本機與遠端請求](../protocols/serve.md#local-and-remote-requests)），但那只是多一層保險，不是可以不開 auth 的理由。channel 自己在 `/channels/` 底下的路由不論哪種情況都打得到，靠的是平台自己的簽章。`/docs`、`/openapi.json` 和 `/redoc` 會列出每一個 tool，開了 bearer auth 之後，讀它們也要帶 token：沒帶的請求會拿到 `401`，從本機或經過 tunnel 都一樣；用 `curl` 讀它們和關掉它們的方法，見 [`cantus.serve` 核心](../protocols/serve.md#documentation-routes)。
 
 ## 6. 回 Discord Developer Portal 設 Interactions Endpoint URL
 
@@ -177,4 +177,4 @@ python scripts/worker.py
 - 把 worker loop 包進你的 Agent / Workflow，讓 LLM 決定要回什麼。
 - 加更多 slash command：複製第 7 步的 curl、改 `name` / `description` / `options`。
 - 加 component（按鈕、select menu）：你 `send` 回去的 `data` payload 加 `components` array；Discord 把使用者點擊事件用 type=3 interaction 推回，跟 slash command 走同一條路徑。
-- 上線部署：把 Cloudflare Tunnel 換成有固定 hostname 的 named tunnel，或直接部到自己的 reverse proxy。bot token / public key 用平台的 secrets manager 管理。
+- 上線部署：把 Cloudflare Tunnel 換成有固定 hostname 的 named tunnel，或放在自己的 reverse proxy 後面。兩種做法都要維持 `--auth-mode bearer`：經過你自己的 proxy 的請求，伺服器不一定認得出是遠端（見[本機與遠端請求](../protocols/serve.md#local-and-remote-requests)）。長期對外開放之前，請先讀 [auth 擋不住的已知問題](../protocols/serve.md#fail-fast-on-a-missing-token)。bot token / public key 用平台的 secrets manager 管理。

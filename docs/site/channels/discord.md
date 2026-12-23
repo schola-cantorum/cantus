@@ -6,7 +6,7 @@ This walkthrough takes you from an empty Discord application to a working `cantu
 
 - A [Discord Developer Portal](https://discord.com/developers/applications) account (your regular Discord account can sign in).
 - A Discord server where you have administrator rights (a fresh server for testing is fine).
-- `cantus-agent[serve]` 0.7.0 or later (`uv pip install "cantus-agent[serve]>=0.7.0"`) and `cloudflared`, both installed.
+- `cantus-agent[serve]` 0.7.1 or later (`uv pip install "cantus-agent[serve]>=0.7.1"`) and `cloudflared`, both installed.
 - A laptop on any OS. Both `pynacl` and `websockets` ship prebuilt wheels for Linux x86_64, macOS arm64 + x86_64, and Windows AMD64.
 
 ## 1. Create an application in the Discord Developer Portal
@@ -87,7 +87,7 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 Your public interactions entry point is `https://<slug>.trycloudflare.com/channels/discord/interactions`.
 
-**Security note.** The tunnel publishes the whole port, not only the webhook route. Keep `--auth-mode bearer` on the server: bearer auth is what protects your tools. With `auth_mode=none` and no opt-out, the server does answer requests that arrive through Cloudflare Tunnel with `403` ([local and remote requests](../protocols/serve.md#local-and-remote-requests)), but that is a safety net, not a reason to leave auth off. The channel's own route under `/channels/` stays reachable either way, guarded by the platform's own signature. With bearer auth on, `/docs`, `/openapi.json` and `/redoc`, which list every tool, need the token too: a request without it gets `401`, locally or through the tunnel; [`cantus.serve` core](../protocols/serve.md#documentation-routes) shows how to read them with `curl` and how to switch them off.
+**Security note.** The tunnel publishes the whole port, not only the webhook route. Keep `--auth-mode bearer` on the server: bearer auth is what protects your tools. Auth does not stop every known problem: without the token, someone who knows the URL may still be able to stall the server or make it hold a lot of memory (not tested through a tunnel), so close the tunnel when you are done with it ([details](../protocols/serve.md#fail-fast-on-a-missing-token)). With `auth_mode=none` and no opt-out, the server does answer requests that arrive through Cloudflare Tunnel with `403` ([local and remote requests](../protocols/serve.md#local-and-remote-requests)), but that is a safety net, not a reason to leave auth off. The channel's own route under `/channels/` stays reachable either way, guarded by the platform's own signature. With bearer auth on, `/docs`, `/openapi.json` and `/redoc`, which list every tool, need the token too: a request without it gets `401`, locally or through the tunnel; [`cantus.serve` core](../protocols/serve.md#documentation-routes) shows how to read them with `curl` and how to switch them off.
 
 ## 6. Set the Interactions Endpoint URL in the Developer Portal
 
@@ -179,4 +179,4 @@ Say anything in your Discord server and you'll see `echo: <what you typed>` come
 - Fold the worker loop into your Agent or Workflow so the LLM decides what to reply.
 - Add more slash commands: copy the `curl` from step 7 and change `name` / `description` / `options`.
 - Add components (buttons, select menus): add a `components` array to the `data` payload you `send` back. Discord pushes the user's click back as a type=3 interaction, which travels the same path as a slash command.
-- Deploy for real: replace the Cloudflare Tunnel with a named tunnel that has a fixed hostname, or front cantus with your own reverse proxy. Manage the bot token and public key with your platform's secrets manager.
+- Deploy for real: replace the Cloudflare Tunnel with a named tunnel that has a fixed hostname, or front cantus with your own reverse proxy. Keep `--auth-mode bearer` on either way: the server may not recognise requests through your own proxy as remote ([local and remote requests](../protocols/serve.md#local-and-remote-requests)). Before you leave it reachable for long, read about the [known problems that auth does not stop](../protocols/serve.md#fail-fast-on-a-missing-token). Manage the bot token and public key with your platform's secrets manager.

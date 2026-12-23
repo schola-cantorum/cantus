@@ -1131,7 +1131,7 @@ inferred:
 **Deferred on:** 2026-12-23
 **Status:** resolved (2026-12-23): accepted by the user; the terms below stay in force.
 
-**Resolution.** Five answers of the user, all on 2026-12-23. The first two were relayed to T-0059 by the coordinating session; the others were given to T-0059's session itself:
+**Resolution.** Five answers of the user, all on 2026-12-23, and a sixth the same day on how K9 and K10 are read (below the table). The first two were relayed to T-0059 by the coordinating session; the others were given to T-0059's session itself:
 
 1. That session listed four points, the third being 「K5、K8–K12、K15、K16、K17、K22、K23 要不要照條件接受」, and asked 「這四項要照我的建議處理嗎（保留指標、
    K2/K3/K4/K7 記為例外、其餘照條件接受、h11 列入已知問題）？」. The user: 「照建議處理」. The analysis had conditions for the first eight only.
@@ -1157,8 +1157,8 @@ close-out's analysis. What each chain does, and its evidence: `.proj.specs/0002-
 | K1, what is left (T-0060's S3; low) | a route under `/channels/` and code of the student's own let a request reach another route unchecked; the three forms are below the table | the serve page no longer says so ("Middleware you add"); how to check, below the table |
 | K5 (P2) | `cantus tui` sends the credential of your own server to whatever server `--url` names | the way the client gets its credential changes (OQ-027), or a page recommends watching several servers |
 | K8 (P2) | with auth on and `dashboard_requires_auth=False`, `/events` needs no credential and returns stored values as they are | `/events`, persistence or what the dashboard flag opens changes, or a page shows persistence and the flag together; how to check, below |
-| K9 (P1) | auth `none` behind a relay that adds no header: a remote client runs Tools | cantus documents another relay as supported, or a relay of this kind is measured to carry a usable mark |
-| K10 (P2) | with auth on, a student's route without `require_auth` answers remote requests | cantus offers a way to run a student's agent or worker in the server (OQ-011), or a page shows a student's route behind a tunnel |
+| K9 (P1) | auth `none` behind a relay that adds no header: a remote client runs Tools | cantus documents another relay as supported (reading below), or a relay of this kind is measured to carry a usable mark |
+| K10 (P2) | with auth on, a student's route without `require_auth` answers remote requests | cantus offers a way to run a student's agent or worker in the server (OQ-011), or a page shows a student's route behind a tunnel (reading below) |
 | K11 (P1) | opt-out and a non-loopback address: a rebinding page runs every Tool | the opt-out changes, or a page tells people to run cantus in a container |
 | K12 (P2) | on a `0.0.0.0` server, a rebinding page that guesses a weak token runs Tools too, not only a client that reaches the port | rate limiting or token generation is worked on, or a placeholder token is seen in real use; how to check, below |
 | K15 (P2) | an operator who adds a stranger's name from a refusal record lets a rebinding page in | the wording of the refusal records or the allow lists change |
@@ -1226,12 +1226,23 @@ is: the serve page tells how to turn the flag off in one section ("Whether the d
 needs no credential to read the events; the 0.7.1 guide names both in a warning. The user was told that by the letter it is met now, because the serve
 page teaches both steps, and that the reading is narrower than the sentence; the rest of this paragraph is the record's.
 
+**K9 and K10, readings confirmed by the user on 2026-12-23**, when release 0.7.1 was prepared (T-0064). Gate 1 found that K9's condition was met by the letter when the user accepted it: the Discord page's last section
+suggests "front cantus with your own reverse proxy" (`docs/site/channels/discord.md:182` on `fae26b7`, zh-tw `:180`). `conditions.py` does not search for "reverse proxy", so T-0059 missed it. The coordinating session's
+check added that K10's was arguably met too, by the 0.7.1 guide's own channel (`:885-995` on `fae26b7`). It put both among twelve questions, each with a recommendation, and asked 「12 題（含以上三點，以及讓我啟動 OrbStack 並下載
+`python:3.12-slim`）都照建議嗎？」. The user: 「全都照建議」. The recommendations, as that session worded them:
+
+- K9 reopens when a page recommends another relay **without** authentication. It stays accepted. The Discord sentence now says to keep bearer on.
+- K10's condition is not met by that example, because its route checks its own secret. It stays accepted.
+
+`docs/migrations/MIGRATION_v0.4.3_to_v0.4.4.md:82` mentions deployments that "accept the unsafe default (e.g. behind a reverse-proxy that does the auth)" and says they can suppress the new warning "at the wrapper level". It is the
+closest any page comes to K9's reading. T-0064's session reads it as saying who sees a warning in 0.4.4, not as a recommendation, and left it; the user has not been asked about that page.
+
 **K12.** It has happened at least when:
 
 1. a ticket or a change makes `serve()` or `cantus serve` limit failed credentials or generate a token;
 2. an issue in this repository, or the user, reports a server that ran with a placeholder token.
 
-**Evidence.** On `cd95d55` (2026-12-23) no condition holds: `.proj.specs/0000-maintenance/reports/T-0059/conditions.md`, which says per chain what was run and what was
+**Evidence.** On `cd95d55` (2026-12-23) no condition holds; for K8, K9 and K10 that rests on the readings above, and the file did not see the Discord page: `.proj.specs/0000-maintenance/reports/T-0059/conditions.md`, which says per chain what was run and what was
 read, and for K1's remainder the two statements quoted above (on `5363667`). Where a reader of 0.7.1 can learn of each: the analysis, decision 4. K8, K12 and K15 are on the pages but not in the CHANGELOG, K15 there only for `allowed_origins`; K1's remainder is on the serve page only.
 
 **Blocks.** Nothing.
@@ -1268,7 +1279,7 @@ epic. No document reminds either stage of this entry.
 - Verified, by running it on `main` and on 0.7.0: `.proj.specs/0002-serve-hardening/reports/close-out/` and `.proj.specs/0000-maintenance/reports/T-0061/measurements.txt`. K2, K3 and K4 are the
   same in both. K7 is in both for the version field, a trace summary and the list of gated paths; through the reason of a `401` it is new in 0.7.1.
 - Verified, by reading: what a reader of 0.7.1 is told. K2, K3 and K4 are in the CHANGELOG's known issues and in the warning "Tokens are credentials" of `docs/site/tui.md`, with ways to
-  avoid them. **K7 is on the TUI page only** ("On the screen"); the CHANGELOG's known issues do not have it. The coordinating session has it on the checklist of the 0.7.1 release.
+  avoid them. K7 was on the TUI page only ("On the screen") when this entry was written; since T-0064 it is a known issue of its own in the CHANGELOG, with more places than are named above.
 - Not verified: Windows, Linux, separate user accounts, a real system proxy.
 
 **Blocks.** Nothing now.

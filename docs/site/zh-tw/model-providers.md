@@ -38,7 +38,7 @@ chat = load_chat_model("openai/gpt-4o-mini")
 - `api_key=` 會蓋過環境變數。兩者都沒有時，雲端的 adapter 會丟出 `MissingAPIKeyError`，訊息裡寫明它找的是哪個變數。`ollama` 與 `omlx` 不需要 key。
 - `base_url=` 讓 OpenAI 相容的 adapter（`openai`、`nvidia`、`ollama`、`omlx`）改連另一個端點，例如另一台主機上的 Ollama daemon。
 
-spec 沒有斜線、或前綴不認得時，會丟出 `ValueError`。每個 adapter 都是延遲匯入自己的 SDK；SDK 沒裝時，`load_chat_model` 會丟出 `ImportError`，訊息裡寫明要裝哪個 extra。
+spec 沒有斜線、或前綴不認得時，會丟出 `ValueError`。SDK 沒裝時會怎樣，要看是哪個 provider。`ollama`、`omlx` 與 `mlx`：`load_chat_model` 會丟出 `ImportError`，訊息裡寫明要裝哪個 extra。`openai`、`anthropic`、`google`、`groq` 與 `nvidia`：`load_chat_model` 會照常回傳 model，等你第一次呼叫這個 model 時才失敗，丟出的是 Python 自己的匯入錯誤，不會寫要裝哪個 extra。請裝 `cantus-agent[openai]`（`nvidia` 也是）、`cantus-agent[anthropic]`、`cantus-agent[google]` 或 `cantus-agent[groq]`，不要照錯誤訊息猜套件名稱。
 
 ## 把模型交給 Agent
 
