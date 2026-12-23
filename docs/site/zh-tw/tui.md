@@ -35,7 +35,7 @@ cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 | --- | --- | --- |
 | `1` | **Dashboard** | 主總覽。左側是 Sessions 清單（最近被 dispatch 的那幾個 run），右側由上到下堆疊著 Queue（各 channel 的 queue 深度）與 Health（server 有沒有回應、它的 `cantus_version`，以及出錯時[是哪裡出了問題](#when-the-server-refuses-or-sends-odd-data)） |
 | `2` | **Tools** | 列出伺服器上每個 tool 的名稱、說明與引數名稱；若有 run 正在進行、且當下用到某個 tool，那個 tool 會被標記出來 |
-| `3` | **Permissions** | 目前生效的認證設定：`auth_mode`、`dashboard_requires_auth` / `introspection_requires_auth` 這兩個 flag，以及被 auth gate 擋住的路徑清單。token 值**永遠不會**顯示 |
+| `3` | **Permissions** | 目前生效的認證設定：`auth_mode`、`dashboard_requires_auth` / `introspection_requires_auth` 這兩個 flag，以及被 auth gate 擋住的路徑清單。`cantus serve` 不會在這裡送出 token 值；別的 server 若送了，TUI 就會顯示出來 |
 | `4` | **Dataflow** | 由 registry 與 channels 推導出來的靜態元件拓樸（節點與邊：serve、event stream、各個 tool、各個 channel） |
 | `5` | **Inspector** | 單一 run 的 Action/Observation 步驟軌跡（從某一列 Sessions 鑽進去看，詳見下方） |
 
@@ -49,7 +49,7 @@ cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 | `p` | 暫停 / 恢復自動刷新（暫停時標題列顯示 `PAUSED`） |
 | `q` | 離開 |
 
-Inspector 裡顯示的 workflow 步驟 `summary` 是一份**結構投影**，而且 server 端早就先幫你去敏感過了。它只保留 tool 名稱、引數的**鍵名**，以及結果的**型別名稱**；引數值、結果值、原始例外訊息則**一律不收**。也因為這樣，就算你連的是一台對外曝光的 server，Inspector 也不會把 secret 或 PII 漏出來。
+Inspector 裡顯示的 workflow 步驟 `summary` 是一份**結構投影**，`cantus serve` 送出前就已經去除敏感內容。它只保留 tool 名稱、引數的**鍵名**，以及結果的**型別名稱**，不含引數值、結果值或原始例外訊息。TUI 自己不做任何過濾：對方如果不是未經修改的 `cantus serve`，就能在這裡放任何內容，包括你送給它的 token，所以請只連到自己信任的 server。
 
 ## server 拒絕請求，或送來奇怪的資料時 {#when-the-server-refuses-or-sends-odd-data}
 
@@ -86,7 +86,13 @@ export CANTUS_SERVE_BEARER_TOKEN="<your-token>"
 cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 ```
 
-> ⚠️ **token 就是憑證。** 請把 `CANTUS_SERVE_BEARER_TOKEN` 與 `CANTUS_SERVE_API_KEY` 當成密碼一樣看待：別讓它們出現在原始碼、log、截圖或版本控制裡，一旦外洩就要立刻輪替。`cantus tui` 自己不會把 token 寫進任何分頁，但 token 仍可能外洩。server 把它送回來時（例如放在 `401` 的原因裡），畫面會照一般文字顯示；當掉之後的錯誤畫面也可能印出它。網址是 `http://` 開頭時，token 還可能送到環境變數或系統設定指定的 proxy，連自己電腦上的 server 也一樣：連這種 server 時，請先設定 `NO_PROXY=localhost,127.0.0.1`，並在 `--url` 寫 `127.0.0.1`，不要寫 `localhost`。細節見[變更紀錄](./changelog.md)裡 0.7.1 的已知問題。
+> ⚠️ **token 就是憑證。** 請把 `CANTUS_SERVE_BEARER_TOKEN` 與 `CANTUS_SERVE_API_KEY` 當成密碼一樣看待：別讓它們出現在原始碼、log、截圖或版本控制裡，一旦外洩就要立刻輪替。`cantus tui` 自己不會把 token 寫進任何分頁，但 token 仍可能外洩：
+>
+> - **顯示在畫面上。** server 把 token 送回來時（例如放在 `401` 的原因裡），TUI 會照一般文字顯示。當掉之後的錯誤畫面也可能印出它。
+> - **送到 proxy。** 網址是 `http://` 開頭時，環境變數或系統設定指定的 proxy 可能收到 token，連自己電腦上的 server 也一樣。連這種 server 時，請先在同一個終端機執行 `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1`（bash 或 zsh）。
+> - **送到別的程式。** `--url` 寫 `localhost` 時，在 `[::1]` 的同一個 port 上監聽的程式可能收到 token。請改寫 `127.0.0.1`。
+>
+> 細節與 PowerShell、cmd 的指令，見[變更紀錄](./changelog.md)裡 0.7.1 的已知問題。
 
 ## 與 serve 的關係
 

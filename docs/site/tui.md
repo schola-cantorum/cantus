@@ -35,7 +35,7 @@ On startup the screen is a `TabbedContent` with five tabs. Press number keys `1`
 | --- | --- | --- |
 | `1` | **Dashboard** | The main overview. On the left, a Sessions list (the most recently dispatched runs). On the right, Queue (the queue depth per channel) and Health (whether the server answers, its `cantus_version`, and [what went wrong](#when-the-server-refuses-or-sends-odd-data) if it does not) stacked top to bottom |
 | `2` | **Tools** | The name, description, and argument names of every tool the server holds. A tool that an in-flight run is currently using is marked |
-| `3` | **Permissions** | The effective authentication settings: `auth_mode`, the `dashboard_requires_auth` / `introspection_requires_auth` flags, and the list of paths behind the auth gate. Token values are **never** shown |
+| `3` | **Permissions** | The effective authentication settings: `auth_mode`, the `dashboard_requires_auth` / `introspection_requires_auth` flags, and the list of paths behind the auth gate. `cantus serve` sends no token values here; if another server does, the TUI shows them |
 | `4` | **Dataflow** | The static component topology derived from the registry and channels (nodes and edges: serve, the event stream, each tool, each channel) |
 | `5` | **Inspector** | The Action/Observation step trace for a single run (drilled in from a Sessions row; see below) |
 
@@ -49,7 +49,7 @@ On startup the screen is a `TabbedContent` with five tabs. Press number keys `1`
 | `p` | Pause / resume auto-refresh (when paused, the subtitle shows `PAUSED`) |
 | `q` | Quit |
 
-The workflow step `summary` shown in the Inspector is a **structural projection** that the server has already sanitized. It contains only the tool name, the argument **key names**, and the result **type name**. It **never** contains argument values, result values, or raw exception messages. So even when you connect to a publicly exposed server, the Inspector will not surface secrets or PII.
+The workflow step `summary` shown in the Inspector is a **structural projection** that `cantus serve` has already sanitized. It contains only the tool name, the argument **key names**, and the result **type name**, not argument values, result values, or raw exception messages. The TUI itself filters nothing: a server that is not an unmodified `cantus serve` can put anything there, the token you sent it included, so connect only to a server you trust.
 
 ## When the server refuses, or sends odd data
 
@@ -86,7 +86,13 @@ export CANTUS_SERVE_BEARER_TOKEN="<your-token>"
 cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 ```
 
-> ⚠️ **Tokens are credentials.** Treat `CANTUS_SERVE_BEARER_TOKEN` and `CANTUS_SERVE_API_KEY` the way you would a password: keep them out of source code, logs, screenshots, and version control, and rotate them if one leaks. `cantus tui` does not write the token into any tab itself, but the token can still leak. A server that sends it back, for example in the reason for a `401`, gets it shown like any other text, and an error screen after a crash can print it. With an `http://` URL the token can also go to a proxy named in your environment or system settings, even when the server is on your own computer: for such a server, set `NO_PROXY=localhost,127.0.0.1` first, and write `127.0.0.1` rather than `localhost` in `--url`. The known issues of 0.7.1 in the [changelog](./changelog.md) have the details.
+> ⚠️ **Tokens are credentials.** Treat `CANTUS_SERVE_BEARER_TOKEN` and `CANTUS_SERVE_API_KEY` the way you would a password: keep them out of source code, logs, screenshots, and version control, and rotate them if one leaks. `cantus tui` does not write the token into any tab itself, but the token can still leak:
+>
+> - **On the screen.** If a server sends the token back, for example in the reason for a `401`, the TUI shows it like any other text. An error screen after a crash can print it too.
+> - **To a proxy.** With an `http://` URL, a proxy named in your environment or system settings can receive the token, even when the server is on your own computer. For such a server, first run `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1` in the same terminal (bash or zsh).
+> - **To another program.** With `localhost` in `--url`, a program listening on `[::1]` at the same port can receive the token. Write `127.0.0.1` instead.
+>
+> The known issues of 0.7.1 in the [changelog](./changelog.md) have the details and the commands for PowerShell and cmd.
 
 ## How it relates to serve
 

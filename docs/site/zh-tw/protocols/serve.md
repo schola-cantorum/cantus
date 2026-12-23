@@ -185,7 +185,7 @@ curl http://127.0.0.1:8765/tools/my_tool \
 
 呼叫 tool 時必須標明 body 是 JSON；只寫 `curl -d` 會送出 form 型別，拿到 `415`（見 [Tool 呼叫只收 JSON](#json-only)）。
 
-這幾個範例帶著 token，所以用 `127.0.0.1` 而不用 `localhost`。`localhost` 也可能指 IPv6 位址 `::1`，macOS 上的 `curl` 就會先試它：這時電腦上別的程式只要聽在 `[::1]:8765`，就會收到 token，還能把呼叫轉給你的伺服器，讓回應看起來一切正常。設了 `http_proxy` 或 `ALL_PROXY` 時，`curl` 會把請求連同 token 送到那個 proxy，連 `127.0.0.1` 也一樣：請先設定 `NO_PROXY=localhost,127.0.0.1`。
+帶 token 的呼叫用 `127.0.0.1`，不用 `localhost`。`localhost` 也可能指 IPv6 位址 `::1`，macOS 上的 `curl` 就會先試它：這時電腦上別的程式只要在 `[::1]:8765` 上監聽，就會收到 token，還能把呼叫轉給你的伺服器，讓回應看起來一切正常。設了 `http_proxy`（小寫）或 `ALL_PROXY` 時，`curl` 會把請求連同 token 送到那個 proxy，連 `127.0.0.1` 也一樣。要避免這種情況，請先在同一個終端機執行 `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1`；兩個名稱都要設，因為環境裡已有小寫的 `no_proxy` 時以它為準。
 
 ### dashboard 要不要套 auth
 
@@ -351,12 +351,14 @@ relayed: 403 Remote access requires authentication
 
 當 `Settings.dashboard is True`（也就是預設值），`serve()` 會額外掛上三個唯讀 endpoint：
 
+開了 auth 時，這些 endpoint 也需要憑證，除非把 `dashboard_requires_auth` 設成 false；沒帶憑證會回 `401`。請在下面的範例加上標頭：`-H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN"`，用 `api-key` 時則是 `-H "X-API-Key: $CANTUS_SERVE_API_KEY"`。
+
 ### `GET /tools`
 
 回傳 registry 裡每個 tool 的 `spec_for_llm()` 輸出，型別是 `list[dict]`。每一筆都是三鍵的形狀 `{"name", "description", "args_schema"}`：
 
 ```bash
-curl http://localhost:8765/tools
+curl http://127.0.0.1:8765/tools
 ```
 
 ```json
@@ -386,7 +388,7 @@ curl http://localhost:8765/tools
 | `offset` | `int` | `0` | — |
 
 ```bash
-curl 'http://localhost:8765/events?limit=20&offset=0'
+curl 'http://127.0.0.1:8765/events?limit=20&offset=0'
 ```
 
 如果 EventStream 還沒設定，或是還沒有任何事件被記錄下來，這個 endpoint 會回一個空 list `[]`，HTTP 狀態是 `200`（**不是** `404`）。

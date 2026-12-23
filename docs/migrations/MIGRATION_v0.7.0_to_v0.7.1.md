@@ -1094,8 +1094,10 @@ turn authentication on, add `--auth-mode bearer` and set `CANTUS_SERVE_BEARER_TO
 `--auth-mode api-key` and `CANTUS_SERVE_API_KEY`; a LAN address or a tunnel URL then works as before
 (a tunnel that keeps its public name in `Host` and does not mark its requests also needs that name
 in `allowed_hosts`). On the server's own machine use `127.0.0.1` in `--url`, not `0.0.0.0`; a name
-of your own has to be in `allowed_hosts`. `localhost` works too, but with authentication on, another
-program listening on `[::1]` at the same port can receive the credential.
+of your own has to be in `allowed_hosts`. Do not write `localhost` when you send a credential:
+another program listening on `[::1]` at the same port can receive it. A proxy set in your environment
+can receive it as well; the known issues of 0.7.1 in the [changelog](../../CHANGELOG.md) say how to
+prevent that.
 
 - `FetchResult.error` is now `HTTP 401: Authentication required` where it was `HTTP 401`: the
   answer's `detail` follows the status. An answer that is not JSON gives `invalid JSON` without the

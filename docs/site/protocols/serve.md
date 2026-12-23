@@ -185,7 +185,7 @@ curl http://127.0.0.1:8765/tools/my_tool \
 
 A tool call must say its body is JSON; `curl -d` alone sends a form type and gets `415` (see [Tool calls take JSON only](#json-only)).
 
-These examples use `127.0.0.1` rather than `localhost` because they carry a token. `localhost` can also mean the IPv6 address `::1`, and `curl` on macOS tries that first: another program on the computer that listens on `[::1]:8765` then receives the token, and can pass the call on to your server so that the answer looks normal. If `http_proxy` or `ALL_PROXY` is set, `curl` sends the request to that proxy, token included, even for `127.0.0.1`: set `NO_PROXY=localhost,127.0.0.1` first.
+The calls that carry a token use `127.0.0.1` rather than `localhost`. `localhost` can also mean the IPv6 address `::1`, and `curl` on macOS tries that first: another program on the computer that listens on `[::1]:8765` then receives the token, and can pass the call on to your server so that the answer looks normal. If `http_proxy` (lowercase) or `ALL_PROXY` is set, `curl` sends the request to that proxy, token included, even for `127.0.0.1`. To prevent that, first run `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1` in the same terminal; it sets both names because an existing lowercase `no_proxy` wins.
 
 ### Whether the dashboard requires auth
 
@@ -351,12 +351,14 @@ The first call is an ordinary local one. The other four are the refusals describ
 
 When `Settings.dashboard is True` (the default), `serve()` mounts three extra read-only endpoints:
 
+With auth on, they need the credential too, unless you set `dashboard_requires_auth` to false; without it they answer `401`. Add the header to the examples below: `-H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN"`, or with `api-key` `-H "X-API-Key: $CANTUS_SERVE_API_KEY"`.
+
 ### `GET /tools`
 
 Returns the `spec_for_llm()` output for every tool in the registry, typed as `list[dict]`. Each entry has the three-key shape `{"name", "description", "args_schema"}`:
 
 ```bash
-curl http://localhost:8765/tools
+curl http://127.0.0.1:8765/tools
 ```
 
 ```json
@@ -386,7 +388,7 @@ Returns the most recent events from the EventStream persistence layer, oldest-fi
 | `offset` | `int` | `0` | — |
 
 ```bash
-curl 'http://localhost:8765/events?limit=20&offset=0'
+curl 'http://127.0.0.1:8765/events?limit=20&offset=0'
 ```
 
 If the EventStream is not configured or no events have been recorded yet, the endpoint returns an empty list `[]` with HTTP `200` (**not** `404`).

@@ -2,6 +2,9 @@
 # main = wheel built from 970c999; v070 = cantus-agent 0.7.0 from PyPI; socksio = main plus httpx[socks].
 # macOS 27.2.1, one user account, curl 8.7.1. Scripts: tui_cases.py (pty), http_cases.py, floor.py, extra_cases.py,
 # all beside this file with .txt added. http_cases.py calls curl with --noproxy '*'; extra_cases.py does not.
+# To rerun: a harness venv with pyte, a cantus venv passed as the first argument (tabs_cases.py and http_cases.py run
+# with that venv's own python), an ev/ folder beside the scripts, and for extra_cases.py a self-signed ev/t.crt, ev/t.key.
+# floor.py measures the version floor of the channel pages, reported to the coordinating session, not used by this ticket's text.
 # extra_cases.py ran in venvs holding sitecustomize.py, which stands in for a macOS system HTTP proxy.
 
 main 0.7.0 site-packages/cantus/__init__.py 0.29.0 8.2.8 3.13.11
@@ -173,3 +176,87 @@ v070 curl all_proxy                          200 | token to: proxy True, server 
 v070 curl http_proxy, NO_PROXY=127.0.0.1     200 | token to: proxy False, server True
 v070 curl http_proxy, NO_PROXY=localhost     200 | token to: proxy True, server False
 v070 curl http_proxy, both hosts in NO_PROXY 200 | token to: proxy False, server True
+
+## extra2_cases.py (after the stage-6 reviews): the export command as typed, a password in --url
+main /bin/bash NO_PROXY=... without export                          | token to: proxy True, server False
+main /bin/bash export NO_PROXY only                                 | token to: proxy False, server True
+main /bin/bash export NO_PROXY only, no_proxy=localhost inherited   | token to: proxy True, server False
+main /bin/bash export both, no_proxy=localhost inherited            | token to: proxy False, server True
+main /bin/zsh export both, no_proxy=localhost inherited            | token to: proxy False, server True
+main tui  both names set                     up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+main tui  both names set, bad proxy port     crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+main tui  no_proxy=fe80 value, NO_PROXY good crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+main tui  both names set over fe80 value     up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+main tui  password in --url, no auth mode, proxy up | token to: proxy True, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+main tui  password in --url, no auth mode, [::1] up | token to: proxy False, server False, [::1] listener True | proxy saw CONNECT False | on screen: token False, password False
+v070 /bin/bash NO_PROXY=... without export                          | token to: proxy True, server False
+v070 /bin/bash export NO_PROXY only                                 | token to: proxy False, server True
+v070 /bin/bash export NO_PROXY only, no_proxy=localhost inherited   | token to: proxy True, server False
+v070 /bin/bash export both, no_proxy=localhost inherited            | token to: proxy False, server True
+v070 /bin/zsh export both, no_proxy=localhost inherited            | token to: proxy False, server True
+v070 tui  both names set                     up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  both names set, bad proxy port     crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+v070 tui  no_proxy=fe80 value, NO_PROXY good crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+v070 tui  both names set over fe80 value     up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  password in --url, no auth mode, proxy up | token to: proxy True, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  password in --url, no auth mode, [::1] up | token to: proxy False, server False, [::1] listener True | proxy saw CONNECT False | on screen: token False, password False
+
+## tabs_cases.py: every tab against a real `cantus serve` (real) and servers that put the credential in an answer (echo-*)
+main real GET /tools no credential (401, '{"detail":"Authentication required"}') | with token 200
+main real GET /events?limit=20&offset=0 no credential (401, '{"detail":"Authentication required"}') | with token 200
+main real GET /health no credential (401, '{"detail":"Authentication required"}') | with token 200
+main real trace {"run_id":"2e031eab8e3a41ae883bb9b47ed01509","steps":[{"index":0,"kind":"action","type":"CallToolAction","summary":"CallToolAction tool='lookup' arg_keys=['q']"},{"index":1,"kind":"observation","type":"ToolObservation","summary":"ToolObservation tool='lookup' result_type=str"}]}
+main real trace {"run_id":"e909ddd9f4534c68b9ac2ce05f9dda06","steps":[{"index":0,"kind":"action","type":"CallToolAction","summary":"CallToolAction tool='lookup' arg_keys=['q']"},{"index":1,"kind":"observation","type":"ToolErrorObservation","summary":"ToolErrorObservation tool='lookup'"}]}
+main real 1 Dashboard            shows: ['tool_name']
+main real 2 Tools                shows: ['tool_name']
+main real 3 Permissions          shows: ['tool_name']
+main real 4 Dataflow             shows: ['tool_name']
+main real 5 Inspector            shows: ['tool_name']
+main real 5 Inspector, next run  shows: ['tool_name']
+main echo-summary 1 Dashboard            shows: ['tool_name']
+main echo-summary 2 Tools                shows: ['tool_name']
+main echo-summary 3 Permissions          shows: ['tool_name']
+main echo-summary 4 Dataflow             shows: ['tool_name']
+main echo-summary 5 Inspector            shows: ['token', 'tool_name']
+main echo-summary 5 Inspector, next run  shows: ['token', 'tool_name']
+main echo-detail 1 Dashboard            shows: ['tool_name']
+main echo-detail 2 Tools                shows: ['tool_name']
+main echo-detail 3 Permissions          shows: ['tool_name']
+main echo-detail 4 Dataflow             shows: ['tool_name']
+main echo-detail 5 Inspector            shows: ['token', 'tool_name']
+main echo-detail 5 Inspector, next run  shows: ['token', 'tool_name']
+main echo-permissions 1 Dashboard            shows: ['tool_name']
+main echo-permissions 2 Tools                shows: ['tool_name']
+main echo-permissions 3 Permissions          shows: ['token']
+main echo-permissions 4 Dataflow             shows: ['tool_name']
+main echo-permissions 5 Inspector            shows: ['tool_name']
+main echo-permissions 5 Inspector, next run  shows: ['tool_name']
+v070 real GET /tools no credential (401, '{"detail":"Authentication required"}') | with token 200
+v070 real GET /events?limit=20&offset=0 no credential (401, '{"detail":"Authentication required"}') | with token 200
+v070 real GET /health no credential (401, '{"detail":"Authentication required"}') | with token 200
+v070 real trace {"run_id":"55df4f96c8ff4aed8b00a25a26566299","steps":[{"index":0,"kind":"action","type":"CallToolAction","summary":"CallToolAction tool='lookup' arg_keys=['q']"},{"index":1,"kind":"observation","type":"ToolObservation","summary":"ToolObservation tool='lookup' result_type=str"}]}
+v070 real trace {"run_id":"32d7ea7840bf477dae9cbd8c4d510431","steps":[{"index":0,"kind":"action","type":"CallToolAction","summary":"CallToolAction tool='lookup' arg_keys=['q']"},{"index":1,"kind":"observation","type":"ToolErrorObservation","summary":"ToolErrorObservation tool='lookup'"}]}
+v070 real 1 Dashboard            shows: ['tool_name']
+v070 real 2 Tools                shows: ['tool_name']
+v070 real 3 Permissions          shows: ['tool_name']
+v070 real 4 Dataflow             shows: ['tool_name']
+v070 real 5 Inspector            shows: ['tool_name']
+v070 real 5 Inspector, next run  shows: ['tool_name']
+v070 echo-summary 1 Dashboard            shows: ['tool_name']
+v070 echo-summary 2 Tools                shows: ['tool_name']
+v070 echo-summary 3 Permissions          shows: ['tool_name']
+v070 echo-summary 4 Dataflow             shows: ['tool_name']
+v070 echo-summary 5 Inspector            shows: ['token', 'tool_name']
+v070 echo-summary 5 Inspector, next run  shows: ['token', 'tool_name']
+v070 echo-detail 1 Dashboard            shows: ['tool_name']
+v070 echo-detail 2 Tools                shows: ['tool_name']
+v070 echo-detail 3 Permissions          shows: ['tool_name']
+v070 echo-detail 4 Dataflow             shows: ['tool_name']
+v070 echo-detail 5 Inspector            shows: ['tool_name']
+v070 echo-detail 5 Inspector, next run  shows: ['tool_name']
+v070 echo-permissions 1 Dashboard            shows: ['tool_name']
+v070 echo-permissions 2 Tools                shows: ['tool_name']
+v070 echo-permissions 3 Permissions          shows: ['token']
+v070 echo-permissions 4 Dataflow             shows: ['tool_name']
+v070 echo-permissions 5 Inspector            shows: ['tool_name']
+v070 echo-permissions 5 Inspector, next run  shows: ['tool_name']

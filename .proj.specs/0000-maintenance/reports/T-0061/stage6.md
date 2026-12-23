@@ -1,0 +1,49 @@
+# T-0061 stage 6
+
+Two fresh `harness-reviewer` runs on commit a42a653 (base 970c999), 2026-12-23. High 0. "Fixed" means in the commit that
+adds this file, unless another is named. The page of each finding is the one it was reported on.
+
+## Standards (medium 6, low 15)
+
+| Finding | Disposition |
+|---|---|
+| M1 CHANGELOG "the previous known issue" now points at the new entry | fixed: named by its content, and the proxy case added |
+| M2 `NO_PROXY=…` typed as written sets no exported variable | measured (`extra2_cases.py`), fixed: the full `export` command; PowerShell and cmd forms in the CHANGELOG, marked as not run on Windows |
+| M3 the ticket's zh-TW section says "or" where the CHANGELOG asks for both | fixed |
+| M4 `tui.md:89` contradicts `:38` and `:52` | fixed, after the coordinating session added both lines to the scope; measured with `tabs_cases.py` |
+| M5 no stage-5 and coverage tables | fixed |
+| M6 the TUI warning packs in too much and does not say why `localhost` | fixed: a list, with the reason |
+| L1 the new known issue names no release for a fix | dropped: no release has been decided; the code side went to epic 0005 |
+| L2 "see the next item" is unclear in a nested list | fixed |
+| L3 two entry titles do not cover their content | fixed |
+| L4, L5 lowercase `no_proxy` only in the CHANGELOG; mixed case of names unexplained | fixed |
+| L6 the note comes after the commands | dropped: the examples are safe as written without a proxy, and the note names the calls it covers |
+| L7 `localhost` in `/tools`, `/events`, `/health` examples | `/tools` and `/events` fixed; `/health` in the quick start runs with auth off |
+| L8 「聽在」 | fixed: 「監聽」 |
+| L9 clumsy English sentence | fixed |
+| L10 advice repeated on several pages | dropped: each page is read alone |
+| L11 the 0.7.1 guide mentions only `[::1]` | fixed |
+| L12 whether the user has seen the challenger's report | the coordinating session shows it to the user |
+| L13 `floor.py` belongs to another ticket | kept, its purpose now stated in `measurements.txt` |
+| L14 the scripts are hard to rerun | how to rerun them is now stated; the style is left |
+| L15 order of the comments, "one sentence" | fixed |
+
+## Spec (medium 3, low 12)
+
+| Finding | Disposition |
+|---|---|
+| F1 `export` missing | as M2 |
+| F2 the crash entry does not mention lowercase `no_proxy` | measured (a bad `no_proxy` with a good `NO_PROXY` crashes and prints the token), fixed |
+| F3 lowercase `no_proxy` wins, not said on the pages | measured for `curl` too, fixed |
+| F4 "the previous known issue" | as M1 |
+| F5 a password in `--url` goes to the proxy or `[::1]` without `--auth-mode` | measured, fixed |
+| F6 the `https://` sentence is too general | fixed: a proxy that forwards and does not decrypt |
+| F7 no advice for a server on the LAN | fixed in the CHANGELOG |
+| F8 the guides do not mention the proxy | 0.7.1 guide T1 fixed; the 0.4.1 guide is history, only its host changed |
+| F9 "`localhost` works too" against AC 2 | fixed: "Do not write `localhost`" |
+| F10 `tui.md` does not say that the system proxy was simulated | dropped: the page says "can" and links the CHANGELOG, which says so |
+| F11 "`NO_PROXY` alone is not enough" depends on its value | dropped: the sentence gives the value it is about |
+| F12 the ticket claims more than was measured for a password in `--url` | fixed in the ticket |
+| F13 AC 5 has no record yet | stage 8 follows |
+| F14 `serve.md` does not ask readers of the old examples to change the token | dropped: the page describes the current commands; reported to the coordinating session |
+| F15 the details are in Chinese only | the English pages now carry the command and the reasons; the changelog stays Chinese |
