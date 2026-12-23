@@ -35,7 +35,7 @@ terminal (stage 8). Tests of the client are in the new `tests/tui/test_client_an
 | 22 | R | client | A server that picks HTTP/2, which nobody offered, is a failed connection | stage 7, S7-2 | whether the package `h2` is installed or not; the choice is simulated in Python's `ssl` |
 | 23 | R | client | The reason of a failed connection has 500 characters at most | stage 7, S7-3 | 60,000 control characters in a header |
 | 24 | R | client, framing | A status line of more than 16,384 bytes, or a header or trailer with more than 8192 spaces and tabs, is a failed connection | outside check of pull request 110, F-1; the deliverable | the limits at their edge, also after a `103`; a header with the lines that continue it, in one piece and cut inside the lines. 15 headers of 6000 characters, and one of 80,000 without spaces, are normal (row 11, and R2-1's `Location` in row 8) |
-| 25 | R | client | When the check could not be put on the connection, the request is not sent | the same check, P2-1 | as with an httpcore that names its events otherwise |
+| 25 | R | client | When the check could not be put on the connection, the request is not sent | the same check, P2-1 | as with an httpcore that names its events otherwise; also when only the events of TLS have other names |
 | 20 | P | pages, docstrings | What to do. Too large: a server that holds more than 1 MiB cannot be shown; fewer Tools or shorter descriptions, or its own answer. Compressed: something in between compresses; connect without it. `HTTP 302`: check whether the address needs `https`. The client's docstring no longer names answers that raise | TR-57, TR-58 | both languages |
 
 Existing tests have to pass unchanged. By hand, once: the client's tests on httpx 0.27.0 with Python 3.10.

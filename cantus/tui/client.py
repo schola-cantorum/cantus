@@ -234,20 +234,24 @@ class IntrospectionClient:
         connected = False
         stream: Any = None
         framing: Framing | None = None
+        tls = False
 
         async def trace(name: str, info: dict[str, Any]) -> None:
-            nonlocal connected, stream, framing
+            nonlocal connected, stream, framing, tls
             if name.endswith("connect_tcp.complete"):
                 stream = info["return_value"]
                 framing = look_at_what_it_reads(stream)
             elif name.endswith("start_tls.complete"):
                 refuse_http_2(info["return_value"])
-                framing = look_at_what_it_reads(info["return_value"])
+                framing, tls = look_at_what_it_reads(info["return_value"]), True
             elif name.endswith("send_request_headers.started"):
-                if framing is None:  # an httpcore that calls the events above by other names
+                request = info["request"]
+                connects = request.method == b"CONNECT"  # that one is the proxy's
+                if framing is None or (request.url.scheme == b"https" and not connects and not tls):
+                    # This httpcore calls the events above by other names.
                     raise httpcore.LocalProtocolError("the answer could not be checked")
                 framing.restart()
-                connected = info["request"].method != b"CONNECT"  # that one is the proxy's
+                connected = not connects
 
         try:
             http = self._http()

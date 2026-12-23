@@ -132,3 +132,14 @@ framing was not passed in 850,000 random streams; sizes, compression, redirects,
 | differences from the plan that are not noted; tests of row 21 that are guards; three details without a test | P2 | noted; tests and mutations for a head that ends with line feeds and for the end of a chunk's line |
 | a comment on T-0057 and the harness are in this pull request | P2 | true; the epic's tickets and harness travel with its pull requests |
 | the departure on `ssl.SSLError` is on the ticket only | P2 | it is also under "Design" in the plan, and in the pull request |
+
+## Review of the changes for that check
+
+One fresh `harness-reviewer` (`claude-opus-5-6`), reading `526c0e2` only: no P0, no P1, seven P2. It found no costly line that passes and no normal one that is refused, however the data is cut.
+
+| Id | Finding (shortened) | Severity | Disposition |
+|---|---|---|---|
+| P2-1 | when only the events of TLS have other names, an `https` request goes out unchecked | P2 | fixed, with a test and a mutation |
+| P2-2 to P2-4 | a detail of the cuts without a test; a wrong name of a case; weak proof that nothing was sent | P2 | fixed, with mutations |
+| P2-5, P2-6 | words in two comments; the contract item could be read as a limit for every header | P2 | fixed |
+| P2-7 | records older than the change | P2 | run again |

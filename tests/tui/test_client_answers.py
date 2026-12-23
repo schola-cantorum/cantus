@@ -290,6 +290,7 @@ async def test_continue_without_end_is_timed_out() -> None:
 
 SLOW = "RemoteProtocolError: an answer that would cost too much to read"
 CHUNKED = b"HTTP/1.1 200 OK\r\ntransfer-encoding: chunked\r\n\r\n"
+UNCHECKED = FetchResult(ok=False, error="LocalProtocolError: the answer could not be checked")
 RUN = 20_000
 
 
@@ -353,7 +354,7 @@ async def test_a_long_status_line_is_refused(piece: int) -> None:
     assert result == FetchResult(ok=False, error=SLOW)
 
 
-@pytest.mark.parametrize("piece", [70_000, 6], ids=["at once", "each line in two pieces"])
+@pytest.mark.parametrize("piece", [70_000, 5], ids=["at once", "in pieces"])
 @pytest.mark.parametrize("line", [b"\ty", b" y", b"\ty\r\n", b" y\n"], ids=["tabs", "spaces", "continued", "with line feeds"])
 @pytest.mark.parametrize("start", [b"HTTP/1.1 200 OK\r\nb: 1\r\nabc:x", CHUNKED + b"0\r\nabc:x"], ids=["header", "trailer"])
 def test_a_header_has_a_limited_number_of_spaces(start: bytes, line: bytes, piece: int) -> None:
@@ -365,6 +366,12 @@ def test_a_header_has_a_limited_number_of_spaces(start: bytes, line: bytes, piec
     look(8192)
     with pytest.raises(httpcore.RemoteProtocolError):
         look(8193)
+
+
+def test_a_header_that_comes_alone_is_not_part_of_the_status_line() -> None:
+    framing = Framing()
+    framing.look_at(b"HTTP/1.1 302 Found\r\n")
+    framing.look_at(b"location: /" + b"x" * 65_530)
 
 
 async def test_many_headers_are_normal() -> None:
@@ -396,16 +403,33 @@ def test_a_line_feed_does_not_make_the_line_of_a_chunk_shorter() -> None:
 
 async def test_a_connection_that_nobody_looks_at_is_not_used(monkeypatch: pytest.MonkeyPatch) -> None:
     """As with an httpcore that reports a new connection under another name."""
-    asked = []
-
-    async def script(peer: Peer) -> None:
-        asked.append(await peer.request())
-
     monkeypatch.setattr(module, "look_at_what_it_reads", lambda stream: None)
-    result, _ = await ask(script)
+    async with serve(loopback.answers) as server:
+        client = IntrospectionClient(f"http://127.0.0.1:{server.port}", timeout=T)
+        result, _ = await timed(client.snapshot())
+        await client.aclose()
+        await server.all_closed()
 
-    assert result == FetchResult(ok=False, error="LocalProtocolError: the answer could not be checked")
-    assert asked == []
+    assert result == UNCHECKED
+    assert server.requests == []
+
+
+async def test_nor_one_whose_tls_nobody_looks_at(tls: ssl.SSLContext, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The same for the TLS on it, here with a scheme that needs it and an event that does not come."""
+    trace = httpcore._trace.Trace.atrace
+
+    async def renamed(self: Any, name: str, info: dict[str, Any]) -> None:
+        await trace(self, name.replace("start_tls", "wrap_tls"), info)
+
+    monkeypatch.setattr(httpcore._trace.Trace, "atrace", renamed)
+    async with serve(loopback.answers, tls) as server:
+        client = IntrospectionClient(f"https://localhost:{server.port}", timeout=T)
+        result, _ = await timed(client.snapshot())
+        await client.aclose()
+        await server.all_closed()
+
+    assert result == UNCHECKED
+    assert server.requests == []
 
 
 FRAMING = ["header", "folded", "after a 100", "chunk", "second chunk", "trailer"]

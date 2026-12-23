@@ -17,3 +17,11 @@ status  80000 characters in 2 piece(s): after 1 answer   58 MB, after 60   59 MB
 tabs    16000 characters in 1 piece(s): after 1 answer   59 MB, after 60   61 MB; taken
 tabs    60000 characters in 1 piece(s): after 1 answer   58 MB, after 60   62 MB; RemoteProtocolError: an answer that would cost too much to read
 plain   60000 characters in 1 piece(s): after 1 answer   58 MB, after 60   59 MB; taken
+
+# memory_tui.py: the installed `cantus tui` in tmux for 20 s, `--poll-interval 0.2`, six at a time on the same machine
+before (d8f930d)        plain   188 answers in 20 s: peak   75 MB; up · cantus ?
+before                   status  188 answers in 20 s: peak  672 MB; up · cantus ?
+before                   tabs    190 answers in 20 s: peak  344 MB; up · cantus ?
+with the limits          plain   184 answers in 20 s: peak   74 MB; up · cantus ?
+with the limits          status  184 answers in 20 s: peak   71 MB; — down (server unreachable)
+with the limits          tabs    188 answers in 20 s: peak   75 MB; — down (server unreachable)
