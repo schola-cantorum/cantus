@@ -347,6 +347,14 @@ def _documentation_paths(app: FastAPI) -> set[str]:
     return paths
 
 
+class _DocumentationRoutesError(RuntimeError):
+    """The documentation routes found are not the ones the settings call for.
+
+    Private: callers of :func:`serve` see a ``RuntimeError``. The CLI catches this class alone, so
+    that any other ``RuntimeError`` raised while the application is built keeps its traceback.
+    """
+
+
 def _gate_documentation_routes(app: FastAPI) -> None:
     """Put the documentation routes FastAPI registered behind :func:`require_auth`.
 
@@ -369,7 +377,7 @@ def _gate_documentation_routes(app: FastAPI) -> None:
         for route in registered
     )
     if found != expected or not complete:
-        raise RuntimeError(
+        raise _DocumentationRoutesError(
             _DOCUMENTATION_ROUTES_NOT_AS_EXPECTED.format(
                 expected=sorted(expected), found=sorted(str(path) for path in found)
             )
