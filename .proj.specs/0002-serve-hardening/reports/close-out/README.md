@@ -14,6 +14,7 @@ Every process listened on loopback on a free port and was stopped by its pid. Al
 | `attacker_page.html`, `browser-k1.txt` | K1 from a page in Chromium |
 | `followup_in_process.py`, `followup-main.txt`, `followup-v0.7.0.txt` | added after the check of #106: more shapes of K1, the CORS case, and K23 (F1, F2, F4) |
 | `own_page.py`, `own-page-main.txt`, `own-page-v0.7.0.txt` | K22 in Google Chrome 159, headless (F3) |
+| `outer_app.py`, `outer-app-main.txt`, `outer-app-v0.7.0.txt` | K23 on a real uvicorn: when an outer application with the copied routes starts, and what it then lets through |
 | `os_proxy.py`, `os-proxy-main.txt`, `os-proxy-v0.7.0.txt` | K2 with no proxy variable (F5); the macOS lookup is replaced in the process, the computer's settings are not touched |
 
 Rerun, from the repository root (the four groups can run at the same time). For a baseline, put the folder that holds another version's
@@ -24,6 +25,7 @@ Rerun, from the repository root (the four groups can run at the same time). For 
     zsh <this folder>/channels_bypass.zsh .venv/bin/python [folder holding a baseline cantus/]
     .venv/bin/python <this folder>/followup_in_process.py
     .venv/bin/python <this folder>/os_proxy.py
+    .venv/bin/python <this folder>/outer_app.py
     .venv/bin/python <this folder>/own_page.py "<path of the Chrome binary>"
 
 Limits: "another user" is another process of the same user; "another machine" is a scope or a forwarding header; no

@@ -19,7 +19,8 @@ PR #106; what that check added is marked (check).
 - **Five more chains cross a boundary and concern the credential of `cantus tui`** (K2, K3, K4, K6, K7). All but part of
   K7 are in 0.7.0. T-0054 covers part of K6; the rest has no ticket.
 - **Two chains were missed and are added: K22 and K23 (check).** A student's own page that repeats its input gives any web page
-  the Tools of a default server (run in Chrome); moving the app's routes into another application drops the guard. Both are in 0.7.0.
+  the Tools of a default server (run in Chrome); copying the app's routes into another application with `include_router` drops the guard, once that
+  application starts. Both are in 0.7.0.
 - **K5, K8 to K12 and K15 to K17 cross a boundary too.** They are residual risks whose single findings the tickets accepted, documented or put out of
   scope; K17 is stated on no page of `main`. Under `review.md` they, K22 and K23 need a ticket each or the user's exception (decision 4, OQ-024).
 - K13, K14 and K18 to K21 cross none by themselves, or are outside the epic.
@@ -155,9 +156,12 @@ Boundary crossed: T1. Run in Chrome 159 from a page on another local port (`own-
 `{"result":42}`; `bearer`, 401 and nothing ran. The control on v0.7.0 is the same. `serve.md:242` says that a script on an own origin is fully trusted, but a student's own page is not among the
 three things it names. Preconditions: the default auth mode and a student's cross-site-scripting mistake. First filed here under K21 as "not a chain"; that was wrong.
 
-**K23 (P2, in 0.7.0 too) — moving the app's routes into another application drops the guard.** `outer.include_router(app.router)` copies the routes, not the
-guard: with auth `none` any web page runs a Tool, rebound or with a plain cross-site `text/plain` `POST`; with auth `bearer` a Tool call ends in a 500, with or without the token. `outer.mount(path, app)` keeps the guard. Run in process
-(`followup-main.txt`). Boundary crossed: T1, and T2 on a LAN bind (inferred). `serve.md:215` states the principle ("The checks belong to
+**K23 (P2, in 0.7.0 too) — copying the app's routes into another application drops the guard.** `outer.include_router(app.router)` copies the routes, not the
+guard. On a real uvicorn (`outer-app-main.txt`) a plain outer application **does not start**: the lifespan that comes with the routes reads
+`app.state.channels`, which the outer application lacks. It starts when the outer application sets `app.state.channels`, which the introspection routes need anyway,
+or when the lifespan is off. Then nothing is checked: with auth `none` a request with a foreign `Host` and `Origin` runs a Tool, and in process so does a plain
+cross-site `text/plain` `POST`; with auth `bearer` a Tool call ends in a 500, with or without the token. `outer.mount(path, app)` starts and keeps the guard. The coordinating
+session corrected this entry on 2026-12-23 from T-0061's measurements; the first version rested on calls without a lifespan (`followup-main.txt`) and missed the failed start. Boundary crossed: T1, and T2 on a LAN bind (inferred). `serve.md:215` states the principle ("The checks belong to
 the application `serve()` returns") and that a mounted app keeps them; no page names `include_router(app.router)`.
 
 ## Outside the epic, or not a chain
@@ -254,7 +258,7 @@ K1's sentences (`serve.md:206`, `:212`, `:213`, the guide's `:614-615`) belong t
 | D-10 | `CHANGELOG.md` known issues and `docs/site/tui.md` | nothing | `cantus tui` keeps sending the credential after the server stops, to whoever takes the port. One sentence: close the TUI when the server stops, and use a new token if something else answered on that port | K4, `processes-main.txt`: "fake server on the freed port saw token= True" |
 | D-11 | `docs/site/tui.md:93` | "a web page on another site cannot read `/introspection` or run a tool" | The same over-statement as D-7 | K17 |
 | D-12 | `docs/site/protocols/serve.md:242` | "so three things share that trust" | A page of the student's own is a fourth: if it repeats input unescaped, any web page can run Tools through it. Escape input, and turn auth on | K22, `own-page-main.txt` |
-| D-13 | `docs/site/protocols/serve.md:215` (an application of your own) | "The checks belong to the application `serve()` returns" | `outer.include_router(app.router)` drops every check; use `outer.mount(path, app)` | K23, `followup-main.txt` |
+| D-13 | `docs/site/protocols/serve.md:215` (an application of your own) | "The checks belong to the application `serve()` returns" | `outer.include_router(app.router)` drops every check once the outer application starts, that is when it sets `app.state.channels` or runs without a lifespan; use `outer.mount(path, app)` | K23, `outer-app-main.txt` |
 
 Not in the list because they become true or false only at the release: the sample version in `docs/site/protocols/serve.md:59` and `:370`.
 
@@ -266,7 +270,8 @@ Not in the list because they become true or false only at the release: the sampl
   路由不受影響。0.7.0 本來就沒有任何檢查，所以不是變糟；文件有寫 `/channels/` 不檢查，但沒說這種路由也會落在那裡。
 - **其餘跨邊界的**：多半是 `cantus tui` 的憑證跑到不該去的地方（proxy、同一台電腦的別人、當機畫面、別人的 server）。0.7.0 幾乎都一樣。
 - **驗證後補上的兩條**：K22，學生自己的網頁若把輸入原樣輸出，任何網頁都能經由它執行 Tool（沒開 auth 時，Chrome 實測）；K23，用
-  `include_router` 把 cantus 的路由搬進別的應用程式，檢查會整個消失。0.7.0 都一樣，但文件還沒寫。
+  `include_router` 把 cantus 的路由搬進別的應用程式時，外層程式預設起不來；設了 `app.state.channels` 或關掉 lifespan 就會啟動，
+  而且完全沒有檢查。0.7.0 都一樣；文件寫了原則，沒寫這兩種情況。
 - **還要你決定**：憑證那幾條的程式修正放哪裡（第 2 項，三個選項）、T-0054 要不要擴大範圍、K5、K8 到 K12、K15、K16 要不要照表列的條件接受。
   K17、K22、K23 現在不建議接受：先寫進文件再決定，或開票修程式。文字修正中，D-1 到 D-7 與 D-9 由 T-0061 處理；
   D-8 與 D-10 到 D-13 還沒有負責的票，其中 D-8（channel 頁的版本下限）要在 0.7.1 之前決定。

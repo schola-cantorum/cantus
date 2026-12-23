@@ -130,7 +130,15 @@ their last review, each saying so; T-0042 went on for nine rounds until one foun
   `claude-orchestration.md:150-151`; in tension, `runtime.md:174-175`, `workflow.md:111` and `review.md:36-37`. Line numbers as listed there. It also names `docs/guide.md:19`, `:50` and `scripts/verify-project.py:127`, outside the
   files it was asked about. None has a ticket (W-12).
 
-### 13. What worked and should be kept
+### 13. No test does what a page tells a reader to type
+
+The desktop quickstart failed in two places for someone who followed it from an empty folder with 0.7.0: it never creates a virtual environment, so the first
+`uv pip install` stops with "No virtual environment found"; and the first install brings no provider SDK, so step 5 stops with
+`ModuleNotFoundError: No module named 'openai'`. The page is in the page runner's scope (`tests/docs/pages.py:29`) and passed, because the runner executes the
+Python blocks in the test environment, where the extras are already installed, and no shell command. The first was found by a reviewer of T-0048 (its stage 6, S-4), both were measured by
+T-0061, which types the page's commands literally (`qs.sh`, `qs5.py`, in `reports/T-0061/` of `0000-maintenance`; on its branch when this was written). Proposal P-17.
+
+### 14. What worked and should be kept
 
 - The challenger before each test plan: it changed designs before code (T-0040's build check, T-0042 twice).
 - Guard rows proven by a mutation with a control; delta reviews in a fresh context.
@@ -176,6 +184,7 @@ Each names the document it would change. "Suggested" is this session's recommend
 | **P-14** | An exception clause for chains: the user approves it, the record states what holds, where it is disclosed and what brings it back | `docs/agents/review.md` (OQ-024) | chain analysis, decision 4 | adopt: this epic is the second case |
 | **P-15** | P2 findings travel by id into a ticket, and a ticket that receives a moved item lists it | `docs/agents/workflow.md`, stage 4 | OQ-025, 1 and 7 | adopt |
 | **P-16** | T-0031's leftovers. ST-31 and ST-32 were written once and **reverted**, because each went beyond what the user had approved (`.proj.specs/0000-maintenance/reports/T-0031/stage6.md:46-47`), so they need that approval now. ST-31, new obligation: "A lightweight ticket whose stage-8 surface has never been run does the feasibility probe before its stage-5 table goes to the user." ST-32, wider scope: "A rule added to `AGENTS.md`, `CLAUDE.md` or any file in `docs/agents/` applies to the stages an epic or ticket has not yet started." Hard rule 1: add "what else a ticket branch may carry: `workflow.md`, stage 9, 'One branch, one ticket'" | `workflow.md:63-67` and `:10-11`; `AGENTS.md`, hard rule 1 | T-0031 stage 6 | the link: adopt. ST-31 and ST-32: the user's choice; both are cheap |
+| **P-17** | Before a release, the commands of each quickstart are typed as written, from an empty folder and a clean shell, against the wheel to be released, in the order of the page. What is not run is named | `docs/DOCS_RELEASE_SIGNOFF.md` (the manual checklist of ADR-0013), or a script later | 13 | adopt as a manual item; a script only when it has been done twice |
 
 Work without a ticket, each needing the user's word before one is opened:
 
