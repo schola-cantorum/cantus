@@ -72,6 +72,28 @@ def escapes(number):
     return WIDE[number] + "\x7f" * 119
 
 
+def many_cells(size):
+    """The slowest known: tables of many short cells, and the other panes in words of three wide characters."""
+    count, number = min(1000, size // 80 + 2), iter(range(10**9))
+
+    def values(rows, columns, text):
+        return [{c: text(next(number)) for c in columns} for _ in range(rows)]
+
+    def short(n):
+        return distinct(40 * n, 40)
+
+    def text(n):
+        return words(n, 88)
+
+    return {
+        "sessions": [{"id": f"r{i}", **row} for i, row in enumerate(values(count, ("source", "status", "started_at"), short))],
+        "tools": values(count, ("name", "description"), short),
+        "queues": values(count, ("channel", "kind"), short),
+        "permissions": {"gated_routes": [text(next(number)) for _ in range(300)]},
+        "dataflow": {"nodes": values(150, ("id", "kind"), text)},
+    }
+
+
 def trace(characters):
     """1000 steps that fill the limit of a pane with characters that all differ."""
     return [{"index": i, "summary": distinct(i * characters, characters)} for i in range(1000)]
@@ -94,6 +116,9 @@ SHAPES = {
     "the cursor on row 3, 80x24": lambda: (full(ROOM, wide), trace(max(20, ROOM // 1000 - 14)), SMALL, "5", False, 3),
     "the same in words, 30x10": lambda: (
         full(ROOM, words), [{"index": i, "summary": words(i, max(20, ROOM // 1000 - 14))} for i in range(1000)], TINY, "5", False, 3
+    ),
+    "many cells and words, 30x10": lambda: (
+        many_cells(ROOM), [{"index": i, "summary": words(i, 88)} for i in range(1000)], TINY, "5", False, 3
     ),
     "all panes full of escapes": lambda: (full(200_000, escapes, room=10**7), [{"summary": escapes(i)} for i in range(1000)], SIZE, "5", False),
     "a trace of 270,000": lambda: (FEW, trace(270), SIZE, "5", False),

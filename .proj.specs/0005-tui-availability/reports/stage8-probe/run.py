@@ -118,6 +118,9 @@ ALONE = {
     "wide-cell-del": Scenario("wide-cell-del", ROLL_UP, (("1", "runs 1000 ·"), ("1", "· long text cut"))),
     "wide-text": Scenario("wide-text", TRACE + "r0", (("5", "[1] k :: t ::"), ("5", "Inspector · 572 hidden")), tab="5"),
     "wide-permissions": Scenario("wide-text", ROLL_UP, (("3", "Permissions · "), ("4", "Dataflow · ")), tab="3"),
+    "many-cells": Scenario(  # the cursor is on another row than the first, so one poll asks for the trace three times
+        "many-cells", ROLL_UP, (("1", "runs 627 ·"), ("5", "run r1 ·"), ("5", " hidden")), ("Tab", "Down"), tab="5"
+    ),
     "label": Scenario("label", ROLL_UP, (("4", "LLLLLLLL"),), tab="4"),
 }
 

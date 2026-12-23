@@ -44,7 +44,8 @@ PROBE=.proj.specs/0005-tui-availability/reports/stage8-probe
   keys are pressed around the reading.
 - **Text that grows when it is escaped:** a mode in `server.py` like `wide-cell-del`, and an entry in `ALONE`. `wide-text` is the worst
   combination known (T-0056): every pane but Health is full of
-  values that all differ. `wide-permissions` looks at the slowest tab with the same data.
+  values that all differ. `wide-permissions` looks at the slowest tab with the same data;
+  `many-cells` is the slowest answer the attack on T-0056 found.
 - **Another kind,** such as a crash: a method of `Bench` beside `bad_token`, its name in `SPECIAL`, and a function
   in `verdict.py` with its tests.
 

@@ -2,11 +2,12 @@
 
 Ticket: `.proj.tickets/0005-tui-availability/T-0056-bounded-lists-and-text.md`.
 
-**Adopted on 2026-12-23 by the session under the user's delegation** (「授權一路做到 v0.7.1 結束 中間所有都可以自己做」), after two
-`harness-challenger` gates (`claude-opus-5-6`, both conditional; the objections are answered at the end). The final numbers are the answer to
-the second gate and have not been before a third; one reviewer and one attacker have checked them (`stage6.md`). **The user has not read this plan**, the code
-was written before they could, and whether the delegation reaches a ticket that ships after 0.7.1 is theirs to say. The pull request therefore asks
-for two things: the approval of the limits and departures below, and later the merge.
+**The user approved the limits and the departures from the spec on 2026-12-23** (「核准 50,000」), in answer to the question whether to approve "the
+limits of T-0056 and the list of departures", after a summary of both. The rest of this plan was adopted that day by the session under the
+user's delegation (「授權一路做到 v0.7.1 結束 中間所有都可以自己做」), and the code was written before the approval. Merging needs an approval of its own.
+
+Three `harness-challenger` gates (`claude-opus-5-6`, all conditional; the objections are answered at the end) saw 200,000, 100,000 and these final
+numbers. The third reported after the user's approval and recommends the same limit. One reviewer and one attacker have checked them (`stage6.md`).
 
 Seams, all confirmed at `/to-spec`: the pane widgets and `CantusTUI` through Textual's pilot with an injected client; the
 exported format helpers; the TUI page; the installed command in a terminal (stage 8). New tests are in
@@ -28,7 +29,8 @@ routes.
 
 **How the numbers came about.** 200,000, then 100,000 were proposed, each on a worst case that was not the worst. The reviews, the second challenge and
 new measurements each found a slower one: tables with text that is not all ASCII, values that all differ (the library remembers the width of
-a text it has seen), all panes full at once, marks without a width. 50,000 is the first number that holds against all of them with room.
+a text it has seen), all panes full at once, marks without a width. Of the three numbers tried, 50,000 is the only one that
+stays below 1 s against all of them on an idle Apple M1, and against the slowest only just.
 
 **Measured** on an Apple M1, processor time of the event loop, in seconds: the longest time without a chance for a key, and the sum of these times in
 one poll, which a key pressed at its start can wait (`measure/measure.py` and its three outputs, each run alone; Textual 8.2.8, Rich 15.0.0).
@@ -51,13 +53,24 @@ The first five rows fill the limit of their column with characters that differ a
 In 1 MiB there is room for about 255,000 such characters, so with a limit of 100,000 not every pane is full. The first five rows are no faster than
 0.7.1 for 50,000, because their answers just fill that limit: they show what the limit itself lets through.
 
-**The slowest known** came from the agent that attacked the final code: three tables of 1000 rows with 40 characters in a cell, the other panes in words of three
-characters, the cursor on another row, 30×10. One refresh stands still for 0.92 in all (0.32 at a stretch); on a busy machine 1.07 to 1.65. 0.7.1 needs 0.93
-to 0.97 for the same answer, 1.07 to 1.18 when busy. A third of it is that a refresh asks for the trace three times when the cursor is not on the first row, as in
-0.7.1; T-0049 and T-0055 end that. In a terminal the slowest key took 0.42 s (stage 8). The promise "any answer of up to 1 MiB" also needs the size limit of T-0053.
+**The slowest known** came from the agent that attacked the final code: tables of many short cells, the other panes in words of three characters, the
+cursor on another row, 30×10. Measured six times each (`measure/slowest.txt`), while other work ran on the machine; the least of six is nearest to an idle one:
+
+| One refresh, sum of the standstills | least | all six |
+|---|---|---|
+| 0.7.1 | 1.35 | 1.35 to 2.13 |
+| limit 100,000 | 1.96 | 1.96 to 3.85 (body of 1.2 MiB) |
+| **50,000** | **0.91** | 0.91 to 1.84 |
+| 50,000 with Rich 14.2.0 | 0.84 | 0.84 to 1.26 |
+
+So the 1 s holds on an idle M1 only just, and not on a busy one. The longest standstill in a row was 0.43. A third of the sum is that a refresh asks for the trace
+three times when the cursor is not on the first row, as in 0.7.1; T-0049 and T-0055 end that. In a terminal of 140×40 the slowest key took 0.49 s for this
+answer, against 0.97 s in 0.7.1, and 0.50 s on the Permissions tab (stage 8). The promise "any answer of up to 1 MiB" also needs the size limit of T-0053.
 
 **What a user can lose.** Classroom use, tens of Tools and runs of tens of steps, stays whole. Hidden are: Tools after about 100 whose descriptions all have
-500 characters; steps after about 500 of 100 characters each. Cut are: a description over 500 characters (cantus takes the first paragraph of the
+500 characters; steps
+after about 617 when a line has 80 characters, as those of the harness's own runs do, and after about 413 with 120. `cantus serve` itself sends no more than 100
+runs, so its Sessions are always whole. Cut are: a description over 500 characters (cantus takes the first paragraph of the
 docstring, but MCP and LangChain adapters pass on what they get) and argument names past about 40. A run that is hidden cannot be selected, so its
 steps cannot be seen. Nothing in the TUI shows the rest; the page says how to save the server's own answers to a file. When a pane both hides and cuts, its title tells the number only.
 
@@ -80,6 +93,8 @@ the user to approve:
 | last sentence of 2.3, TR-52, E9, AC-12 | every other value in full, many argument names and many `gated_routes` too | a value at most 500; argument names up to 500 together; routes up to 50,000 together, the rest counted |
 | TR-31, TR-39, TR-76 | the Inspector's header with the run's source and status | each cut at 80 |
 | Out of Scope, "a length limit for a value that is drawn once" | none | 500, and 80 and 24 for the layout |
+| AC-15 (TR-58, TR-59) | the page states 1000 rows per table, 1000 lines, and that Tools shows the first 1000 | it states 50,000 characters too |
+| `requirement.md` D5, M7 | 1000 entries for each list | fewer when the text is long |
 | AC-05, TR-19 | Health's texts with the server's version, mode and queue depth | each cut at 24 |
 
 ## The notice
@@ -127,9 +142,9 @@ Existing assertions that change: `test_format_replay_renders_steps_in_order_untr
 
 ## Stage 8
 
-On the ticket build, with the harness of T-0051: `control`, `tiny`, `product`, `label`, `collide`, `wide`, `wide-inspector`, `wide-cell`, and three
+On the ticket build, with the harness of T-0051: `control`, `tiny`, `product`, `label`, `collide`, `wide`, `wide-inspector`, `wide-cell`, and four
 new ones: `wide-cell-del` (one cell of 900 kB of U+007F), `wide-text` (every pane full, on the Inspector) and
-`wide-permissions` (the same data on the slowest tab). A press over 1 s fails; one over 0.8 s is reported to the user as too little room.
+`wide-permissions` (the same data on its slowest tab), and `many-cells`, the slowest answer known. A press over 1 s fails; one over 0.8 s is reported to the user as too little room.
 
 ## Not covered
 
@@ -137,7 +152,7 @@ Scrolling these panes by key (out of scope in the spec). Slower machines get no 
 numbers scale. The limits count characters, not columns: in Health a version and
 an `auth_mode` of 24 wide characters push the last value out of view; Permissions shows it. A refusal's reason can do the same, as in 0.7.1. A node's label can imitate the
 line `… N more not shown`, but not the title. Terminals that draw stacked marks over the border.
-Other versions of Rich, whose code sets the speed. Slower machines: one half as fast needs up to about 1.8 s for the slowest known answer.
+Other versions of Rich, whose code sets the speed. Arrow keys held down in a table. Slower machines: one half as fast needs up to about 1.8 s for the slowest known answer.
 An edge whose source is no node is not drawn and not counted, as in 0.7.1.
 
 ## The first challenge: objections
@@ -176,3 +191,25 @@ on one letter as codes. Verdict: conditional.
 | O-7 500 has no reason in panes of lines | Kept, and said: one rule for every value |
 | O-8 number of limits, sources of figures, versions | Taken |
 | It suggested to let Textual shorten the lines of Health | Not taken: the title could not say that something was cut |
+
+## The third challenge: the final limits, and the alternatives
+
+Verdict: conditional; it recommends A. The user had approved A before the report came; nothing in it speaks against that choice.
+
+| Alternative | Gains | Costs |
+|---|---|---|
+| **A: 50,000 for every pane** (built, approved) | measured and verified; a limit is easier to raise later than to lower | about 617 of 1000 steps with lines of 80 characters; TR-78 shows 550 and 569 lines |
+| B: 100,000, and a promise weaker than 1 s | TR-78 whole; 1000 steps with lines up to 99 characters | the user would have to give up the 1 s of M4: over 1.5 s on an M1, about 3 s on a machine half as fast |
+| C: 100,000 for Dataflow and the Inspector, 50,000 for tables | long traces whole | never measured; the trace is drawn three times when the cursor is not on the first row, until T-0049 and T-0055 |
+| D: text that is not all ASCII counts for more | English traces of 1000 steps whole | one more rule to explain; never measured; a single such character, and `…` itself, makes a whole value slow |
+| E: no drawing when nothing changed | the most for daily use on slow laptops | no help against an answer that changes every time, so no substitute for a limit |
+
+| Objection | Answer |
+|---|---|
+| "with room" is too much for 0.92 s | taken: reworded |
+| the slowest shape is neither in `measure.py` nor in stage 8 | taken: "many cells and words", and the scenario `many-cells` |
+| the first five rows of the table do not compare 0.7.1 and 100,000 on one answer | said above the table |
+| Rich 14.2 was not measured | measured: `measure/rich-14.2.txt`; no slower than 15.0.0 |
+| departures from AC-15 and from D5 and M7 of the requirement | taken |
+| the cost in steps is not concrete | taken; `cantus serve` records two steps for a run today, so only other servers reach the limit |
+| the step sideways was measured by setting the position, not with keys held down | in "Not covered" |

@@ -128,3 +128,10 @@ One fresh `harness-reviewer` (`claude-opus-5-6`) on the pages, the plan, one tes
 
 The fix of G-01, G-08 and G-09 is one paragraph on each page. The parent checked it against `cantus/serve/security.py` and the table on the same page;
 no further review was made.
+
+## After the user's approval
+
+The third challenge judged the final limits (its objections and answers are at the end of the plan). For it, the slowest shape went into `measure.py` and stage 8. The
+first run of `many-cells` failed on both builds, with keys not handled: the stub server needed over 5 s to make its answer, and keys wait for a
+request on this branch (T-0049). With the stub repaired the scenario passes. These changes are in the harness, the measuring script and the records only;
+the parent checked them by running them, and no further review was made.

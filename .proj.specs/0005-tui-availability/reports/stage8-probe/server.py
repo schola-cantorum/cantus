@@ -15,6 +15,7 @@ wide-cell       one session with a source of 900 kB, then 999 small ones
 wide-cell-del   the same with U+007F, which takes one byte and is shown as four characters
 wide-text       every pane over its limit, with values that all differ, of characters two columns wide: the width of
                 other text is known faster or remembered; and a trace of 1000 steps of 100 such characters
+many-cells      tables of 627 rows with 40 such characters in a cell, the other panes in words of three
 wide            1000 sessions and 1000 Tools with long values, 1000 steps; just under 1 MiB
 
 Each request has a line in the log when it starts, `start <time> <number> <mode> <path>`, and one when it
@@ -77,6 +78,24 @@ def full():
     }
 
 
+def cells():
+    """The slowest answer known (T-0056): tables of many short cells, the other panes in words of three characters."""
+    number = itertools.count()
+
+    def text(*sizes):
+        start = 100 * next(number)
+        return " ".join("".join(DISTINCT[(start + 4 * i + n) % len(DISTINCT)] for n in range(size)) for i, size in enumerate(sizes))
+
+    words = (3,) * 22
+    return {
+        "sessions": [{"id": f"r{i}", "source": text(40), "status": text(40), "started_at": text(40)} for i in range(627)],
+        "tools": [{"name": text(40), "description": text(40)} for _ in range(627)],
+        "queues": [{"channel": text(40), "kind": text(40)} for _ in range(627)],
+        "permissions": {"gated_routes": [text(*words) for _ in range(300)]},
+        "dataflow": {"nodes": [{"id": text(*words), "kind": text(*words)} for _ in range(150)]},
+    }
+
+
 def body(mode, what):
     if what == "health":
         return b'{"cantus_version": "stub"}'
@@ -85,6 +104,8 @@ def body(mode, what):
         steps = [{"index": i, "kind": "k", "type": "t", "summary": text} for i in range(n)]
         if mode == "wide-text":
             steps = [{**steps[0], "index": i, "summary": "".join(DISTINCT[100 * i : 100 * i + 100])} for i in range(1000)]
+        if mode == "many-cells":
+            steps = [{**steps[0], "index": i, "summary": " ".join("".join(DISTINCT[88 * i + 4 * k : 88 * i + 4 * k + 3]) for k in range(22))} for i in range(1000)]
         return small({"steps": steps})
     if mode == "toolarge":
         return small(BASE).ljust(MIB + 1)
@@ -99,6 +120,8 @@ def body(mode, what):
         return small({**BASE, "sessions": [first] + [session(i) for i in range(1, 1000)]})
     if mode == "wide-text":
         return small(full())
+    if mode == "many-cells":
+        return small(cells())
     if mode in GRAPHS:
         return small({**BASE, "dataflow": GRAPHS[mode]})
     return small(WIDE if mode == "wide" else BASE)

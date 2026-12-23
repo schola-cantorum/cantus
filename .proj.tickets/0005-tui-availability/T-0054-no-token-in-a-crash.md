@@ -52,3 +52,16 @@ proxy 但少裝套件。做完後，無法使用的 token 會顯示一行清楚�
 T-0042 先完成，因為兩張票會改同一個檔案。
 
 ## Comments
+
+- 2026-12-23, from the coordinating session, which ran it for T-0042 in a pty with a throwaway token (wheel of `818014f`, part of it also on 0.7.0 from
+  PyPI; the raw output is local, in `.scratch/t0042/tui-token/` of the worktree `recursing-ellis-ddeba6`). `cantus tui` crashes at its start, shows the token and
+  exits with status 0 when:
+  - the token holds a character that is not ASCII;
+  - `ALL_PROXY`, `HTTP_PROXY`, `HTTPS_PROXY` or `https_proxy` is `socks5://…` without the package `socksio`;
+  - `ALL_PROXY` is `socks4://…`, also with `socksio`;
+  - **`SSL_CERT_FILE` names a file that does not exist** (not in this ticket before).
+
+  All are exceptions while the HTTP client is built. So the fix and its tests cover **any exception from building the client**, not a list of causes, and
+  stage 8 gets two more scenarios: `ALL_PROXY=socks4://…` and a missing `SSL_CERT_FILE`. The CHANGELOG of 0.7.1 lists them as known issues.
+  T-0052 moves the loading of the certificates before the headers are made (read, not run), so the last one may no longer show the token there: run it again
+  on that base before a control is written for it.
