@@ -203,9 +203,10 @@ def test_a_custom_channels_websocket_stays_exempt(
     assert _handshake(app, path, FOREIGN[kind], root_path) == text
 
 
+@pytest.mark.parametrize("student", [None, _http("/{a}/{b}", ["PUT"])], ids=["alone", "beside-wider"])
 @pytest.mark.parametrize("kind", FOREIGN)
-def test_the_wrong_method_on_a_channel_path_gets_the_channels_405(kind):
-    app = _app(channel=_http("/channels/demo"))
+def test_the_wrong_method_on_a_channel_path_gets_the_channels_405(kind, student):
+    app = _app(channel=_http("/channels/demo"), student=student)
 
     assert _send(app, "GET", "/channels/demo", FOREIGN[kind]).status_code == 405
 
@@ -213,6 +214,8 @@ def test_the_wrong_method_on_a_channel_path_gets_the_channels_405(kind):
 @pytest.mark.parametrize("kind", FOREIGN)
 def test_a_channel_route_added_after_serve_stays_exempt(kind):
     app = _app()
+    # The first request fixes the application's middleware; a route may still follow it.
+    assert _send(app, "POST", "/channels/late", JSON).status_code == 404
     _Channel(_http("/channels/late")).mount(app)
 
     assert _send(app, "POST", "/channels/late", FOREIGN[kind]).status_code == 200
@@ -407,7 +410,7 @@ class _RaisingMatcher(BaseRoute):
     path = "/channels/broken"
 
     def matches(self, scope):
-        raise RuntimeError("matcher failed")
+        raise LookupError("matcher failed")
 
 
 class _NoPath(BaseRoute):
@@ -430,7 +433,7 @@ def test_a_route_that_cannot_be_placed_is_checked(route, auth, kind, caplog):
     assert _answer(_send(app, "POST", "/channels/x", FOREIGN[kind])) == REFUSED[auth, kind]
     # The refusal would hide the matcher's error, so its type is logged, without its message.
     debug = [r.getMessage() for r in caplog.records if r.levelno == logging.DEBUG]
-    failed = "route lookup for a /channels/ path failed: RuntimeError"
+    failed = "route lookup for a /channels/ path failed: LookupError"
     assert debug == ([failed] if route is _RaisingMatcher else [])
 
 
@@ -570,6 +573,16 @@ def _authed(path):
     return _http(path, dependencies=[Depends(require_auth)])
 
 
+def _in_order(*parts):
+    """Adds several routes, the first one first."""
+
+    def add(app):
+        for part in parts:
+            part(app)
+
+    return add
+
+
 STATIC = "static files at /"  # a student's part that needs the folder of the test
 
 # shape: (what the channel mounts, what the student adds, method, path)
@@ -607,6 +620,22 @@ SHAPES = {
         _http("/{a}/{b}", ["GET"]),
         "GET",
         "/channels/demo",
+    ),
+    "student-before-the-channel": (
+        None,
+        _in_order(_http("/{a}/{b}"), _http("/channels/demo")),
+        "POST",
+        "/channels/demo",
+    ),
+    # Declared paths that only begin like /channels/.
+    "channels-without-a-slash": (None, _http("/channels{rest:path}"), "POST", "/channels/run"),
+    "route-at-channels": (None, _http("/channels"), "POST", "/channels"),
+    "look-alike": (None, _http("/channelsx/run"), "POST", "/channelsx/run"),
+    "look-alike-mount": (
+        None,
+        lambda app: _mounted_with_declared(app, "/channelsx", "/run"),
+        "POST",
+        "/channelsx/run",
     ),
     "below-a-channel": (
         _http("/channels/demo"),
@@ -700,8 +729,8 @@ def test_a_channels_own_frontend_is_checked(kind, site):
     assert _answer(refused) == REFUSED["auth-none", kind]
 
 
-def test_a_preflight_for_a_channel_needs_its_origin_allowed_when_a_root_mount_takes_options(tmp_path):
-    """The mount, not the channel, is what routing would pick for `OPTIONS` (D51)."""
+def test_a_preflight_for_a_channel_is_checked_when_routing_would_pick_another_route(tmp_path):
+    """A mount at the root matches `OPTIONS` before the channel does (D51)."""
     from starlette.middleware.cors import CORSMiddleware
 
     origin = FOREIGN_ORIGIN["origin"]
@@ -717,6 +746,15 @@ def test_a_preflight_for_a_channel_needs_its_origin_allowed_when_a_root_mount_ta
     def status(student, settings=None):
         app = _app(channel=_http("/channels/chat"), student=student, settings=settings)
         return _send(app, "OPTIONS", "/channels/chat", preflight).status_code
+
+    def preflight_when(*parts):
+        app = _app(channel=_in_order(*parts), student=cors)
+        return _send(app, "OPTIONS", "/channels/chat", preflight).status_code
+
+    # Neither route takes OPTIONS, so the first one that matches the path decides.
+    chat, wider = _http("/channels/chat"), _http("/{a}/{b}", ["GET"])
+    assert preflight_when(chat, wider) == 200
+    assert preflight_when(wider, chat) == 403
 
     assert status(cors) == 200
     assert status(cors_and_mount) == 403
