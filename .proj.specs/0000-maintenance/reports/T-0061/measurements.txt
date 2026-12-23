@@ -378,3 +378,12 @@ v070 tui  http://[::1], NO_PROXY without it  up | token to: proxy True, server F
 v070 tui  http://[::1], NO_PROXY adds ::1    up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
 v070 curl http://[::1], NO_PROXY adds ::1    200 | token to: proxy False, server True
 v070 curl http://[::1], NO_PROXY adds [::1]  200 | token to: proxy True, server False
+
+## events.py: GET /events after storing an agent's run
+main after one tool call over HTTP: []
+main after storing an agent run, auth none: 200 [{"type":"CallToolAction","thought":"t","tool_name":"lookup","args":{"name":"ARGVALUE-1"}},{"type":"ToolObservation","tool_name":"lookup","result":"RESULTVALUE-1"},{"type":"FinalAnswerAction","thought":"t","answer":"done"}]
+main bearer, no credential: 401 | bearer, dashboard_requires_auth=False, no credential: True True
+v070 after one tool call over HTTP: []
+v070 after storing an agent run, auth none: 200 [{"type":"CallToolAction","thought":"t","tool_name":"lookup","args":{"name":"ARGVALUE-1"}},{"type":"ToolObservation","tool_name":"lookup","result":"RESULTVALUE-1"},{"type":"FinalAnswerAction","thought":"t","answer":"done"}]
+v070 bearer, no credential: 401 | bearer, dashboard_requires_auth=False, no credential: True True
+# The variable cantus tui reads is the server's own: cantus/tui/client.py BEARER_TOKEN_ENV and API_KEY_ENV; tui_cases.py sent it to an unrelated server.

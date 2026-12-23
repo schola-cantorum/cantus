@@ -71,7 +71,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - `--url` 寫 `localhost` 時，會先試 IPv6 位址 `::1`（在 macOS 上實測）；電腦上別的程式在 `[::1]` 的同一個 port 上監聽時，收到憑證的是它。
   - server 停止之後，還開著的 `cantus tui` 會繼續定時送出帶憑證的請求；這時別的程式佔用同一個 port，就會收到憑證。請先結束 `cantus tui` 再停止 server；跟別人共用電腦時，重新啟動 server 請換一個 token。
   - 連自己電腦上的 server 時，請在 `--url` 寫 `http://127.0.0.1:8765`，並先在同一個終端機執行 `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1`（bash 或 zsh）；PowerShell 用 `$env:NO_PROXY = "localhost,127.0.0.1"`，cmd 用 `set NO_PROXY=localhost,127.0.0.1`，這兩種沒有在 Windows 上實測。bash 與 zsh 要設兩個名稱，因為環境裡已有小寫的 `no_proxy` 時以它為準。這會取代原本的值，但只影響這個終端機；不要把原本的值接在後面，因為像 `fe80::/10` 或 `[::1]` 這樣的項目會讓 `cantus tui` 當掉。
-  - 只取消 proxy 變數不夠，因為系統的 proxy 設定可能接著生效。`NO_PROXY` 要列出 `--url` 裡寫的那個主機：只寫 `localhost` 擋不住 `http://127.0.0.1`，連別台電腦的 server 時`NO_PROXY` 與 `no_proxy` 也都要加上那個主機（IPv6 位址不加方括號）。
+  - 只取消 proxy 變數不夠，因為系統的 proxy 設定可能接著生效。`NO_PROXY` 要列出 `--url` 裡寫的那個主機：只寫 `localhost` 擋不住 `http://127.0.0.1`，連別台電腦的 server 時，`NO_PROXY` 與 `no_proxy` 也都要加上那個主機（IPv6 位址不加方括號）。
   - 如果曾在這樣的環境裡執行過 `cantus tui`，請換一個 token；`--url` 裡寫了密碼的話，也要換掉。
 - **連到故障或不可信的 server 時，`cantus tui` 可能結束或沒有反應**（0.7.0 也有）：
   - 直接結束，結束狀態是 0：server（或中間的 proxy）回應轉址，而 `Location` 是某些無效的值，例如 `about:blank` 或 `http://xn--a/`；或 TLS 連線建立後收到損毀的資料。用 `--auth-mode api-key` 時，其中有的轉址（例如 `//xn--a/`）會讓錯誤畫面印出 API key：請換一個 key，也不要分享那個畫面。實測的這些情況裡，`bearer` 的 token 沒有被印出來。

@@ -33,10 +33,15 @@ output and the scripts: `.proj.specs/0000-maintenance/reports/T-0061/`.
 | 11 | `serve.md`, own origins: a page of the student's own is not named (F3) | A page that echoes its input ran a Tool for a page on another port, auth `none`; escaped, or with `bearer`, it did not. Same on 0.7.0 |
 | 12 | `serve.md` does not warn about `include_router` (F4) | With a plain outer application uvicorn did not start. With `app.state.channels` set there, or with lifespan off, it did, and the checks were gone: with lifespan off and auth `none`, a foreign `Host`, a foreign `Origin` and `text/plain` each ran the Tool; with `bearer`, `500`. `mount` kept the checks |
 
+| 13 | `serve.md` does not say what `/events` returns (K8) | The events as stored: argument value `ARGVALUE-1` and result `RESULTVALUE-1` of an agent's run, without a credential when auth is `none` or `dashboard_requires_auth=false`. A Tool call over HTTP stored nothing. Same on 0.7.0 |
+| 14 | Nothing says that `cantus tui` and `cantus serve` read the same variable (K5) | `CANTUS_SERVE_BEARER_TOKEN` went to a server that had nothing to do with it (`tui_cases.py`); `cantus/tui/client.py` names both variables |
+| 15 | `tui.md:99`: a web page "cannot read `/introspection` or run a tool" (D-11) | as row 7 and row 11 |
+
 ## Deliverable
 
 - `CHANGELOG.md` `[Unreleased]`: the crash entry corrected; a new known issue for the proxy and `[::1]`.
-- `docs/site/tui.md` and mirror: the warning at line 89 (now with a short list), and the claims at lines 38 and 52.
+- `docs/site/tui.md` and mirror: the warning at line 89 (now with a short list), the claims at lines 38 and 52, and the one
+  about web pages in the last paragraph.
 - `docs/site/quickstart-desktop.md`, its mirror and `docs/quickstart-desktop.md`: the "safe to inspect"
   sentence, creating and activating a virtual environment before the first install, "from a clean `pip`", and what
   `serve()` offers; the `openai` extra in the first install, without which step 5 fails.
@@ -53,8 +58,7 @@ output and the scripts: `.proj.specs/0000-maintenance/reports/T-0061/`.
   (`MIGRATION_v0.4.0_to_v0.4.1.md:52`, `:67`), whose two `curl` examples send a token to `localhost`. They record what was
   written for those releases. The 0.4.1 lines were changed in a42a653 and restored before the PR.
 - Not here: the sentences on `/channels/` (T-0060), the channel pages, whose version floor (D-8) belongs in the release
-  commit: `>=0.7.1` cannot be installed before the release (measured), and `tui.md:99`, which says like D-7 that a web page cannot run a tool: epic 0005 edits
-  that page, so it is reported too.
+  commit: `>=0.7.1` cannot be installed before the release (measured).
 
 ## Acceptance criteria
 
@@ -97,10 +101,11 @@ output and the scripts: `.proj.specs/0000-maintenance/reports/T-0061/`.
   session.
 - Scope (2026-12-23): after the challenger's report the coordinating session added `tui.md:38` and `:52`, the three
   quickstart sentences and the two dashboard examples to this ticket, agreed to the change in the 0.7.1 guide, and
-  handed the code side of the proxy (`trust_env`, T-0054) to epic 0005.
+  asked epic 0005 to note the code side of the proxy (`trust_env`) in T-0054. Where that work goes is the user's
+  decision, still open (close-out PR #107, decision 2).
 - Scope (2026-12-23), second addition by the coordinating session: the virtual environment step, the note on shared
   machines, and the close-out list D-1 to D-9, of which D-6, D-7 and D-9 were still open.
-- Scope (2026-12-23), third addition by the coordinating session: rows 10 to 12. Row 9 came from the second delta review.
+- Scope (2026-12-23), third addition by the coordinating session: rows 10 to 12, and later rows 13 to 15. Row 9 came from the second delta review.
 - D-8, for the release commit of 0.7.1 (agreed by the coordinating session, 2026-12-23): `line.md:8`, `telegram.md:8` and
   `discord.md:9` under `docs/site/channels/` and `docs/site/zh-tw/channels/`, both the words "0.7.0 or later" and the
   command's `>=0.7.0`, become 0.7.1; `google-chat.md:11` for consistency. Not before: `uv pip install --dry-run
@@ -135,5 +140,5 @@ output and the scripts: `.proj.specs/0000-maintenance/reports/T-0061/`.
   `claude-opus-5-6` at `high`.
 - Stage 8 (2026-12-23): `reports/T-0061/stage8.txt`. The measurements repeated on a wheel of the branch in a fresh
   environment outside every checkout; the quickstart followed from an empty folder in zsh and bash, with a real install
-  and a fake OpenAI endpoint; the changed pages read from the built site in a browser. The code side of the proxy and the
-  port (`trust_env`, T-0054) is epic 0005's.
+  and a fake OpenAI endpoint; the changed pages read from the built site in a browser. The code side of the proxy and
+  the port is not decided: see the first scope entry.

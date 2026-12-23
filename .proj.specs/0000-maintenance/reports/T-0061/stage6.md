@@ -13,7 +13,7 @@ adds this file, unless another is named. The page of each finding is the one it 
 | M4 `tui.md:89` contradicts `:38` and `:52` | fixed, after the coordinating session added both lines to the scope; measured with `tabs_cases.py` |
 | M5 no stage-5 and coverage tables | fixed |
 | M6 the TUI warning packs in too much and does not say why `localhost` | fixed: a list, with the reason |
-| L1 the new known issue names no release for a fix | dropped: no release has been decided; the code side went to epic 0005 |
+| L1 the new known issue names no release for a fix | dropped: no release has been decided for the code side |
 | L2 "see the next item" is unclear in a nested list | fixed |
 | L3 two entry titles do not cover their content | fixed |
 | L4, L5 lowercase `no_proxy` only in the CHANGELOG; mixed case of names unexplained | fixed |
