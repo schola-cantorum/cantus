@@ -197,3 +197,9 @@ the ticket and `stage8.txt` made after it.
 | M1 「前兩項」 can mean the two items just above | fixed: both items are named by their titles, in both languages |
 | L1 "every value" is unclear | fixed: the rule of `tui.md:92` for a server on another computer applies, which names both variables |
 | L2 the host is needed for `http://` only | fixed the same way: that rule is about `http://` URLs |
+
+## Delta review of 737c4c9 (low 1)
+
+| Finding | Disposition |
+|---|---|
+| L-1 (low confidence) a reader could take the command of `tui.md:92` as meant for their own computer only, and add the host to an inherited value | dropped: `:94` asks for the whole item again, and `:92` says not to append to the old value |

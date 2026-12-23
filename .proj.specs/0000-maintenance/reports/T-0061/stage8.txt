@@ -157,3 +157,5 @@ The two passes above ended at 0041de8; seven later commits changed the pages (7a
 again: /tui, /protocols/serve, /quickstart-desktop, their /zh-tw pages and /changelog. The sentences those commits and e2e2bcd added were
 found on each page (4 to 8 phrases a page, none missing), no code block has a curl to localhost, every in-page link has its target, and the
 warning on both TUI pages renders as one quote with four items (seen on screen).
+After e2e2bcd one sentence of /tui and /zh-tw/tui (the end of the fourth item) was reworded, in 56e6325 and 737c4c9. It was checked in the built
+HTML, not reopened in the browser.
