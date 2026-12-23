@@ -147,8 +147,8 @@ of `e4d6957` as the baseline.
   0.7.1 (T-0054, epic 0005). The CHANGELOG lists it as a known issue. The cause a student meets most easily is a mistyped
   `--url` (an invalid IP address, or a port that is no number): measured in both auth modes and on 0.7.0, `stage6.md`.
 - 2026-12-23, what this ticket changed beyond the approved plan, and who agreed:
-  - the token issue is worded wider than D46: the coordinating session, on 2026-12-23. The user's own confirmation is asked for with
-    the merge and is added here then;
+  - the token issue is worded wider than D46: the coordinating session, on 2026-12-23, and the user, who accepted the
+    wording of `3715bc9` the same day ("Accept wording");
   - one sentence on `client.websocket_connect("/ws")` on the serve page: the coordinating session, in its check of slice 5;
   - `docs/site/protocols/tool.md`, its mirror and `docs/api/protocols/tool.md`, and "Backward compatibility" on the serve page: moved to this
     ticket by T-0039's P-15 (`reports/T-0039/stage6.md:70`) and T-0037's DP-15 (`reports/T-0037/stage6.md:97`); the coordinating
