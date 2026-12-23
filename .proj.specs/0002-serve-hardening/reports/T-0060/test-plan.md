@@ -3,7 +3,7 @@
 Ticket: `.proj.tickets/0002-serve-hardening/T-0060-channels-exemption-only-for-channel-routes.md`.
 Finding K1 (close-out, P1, new). Spec AC-01 to AC-04, rows TR-14, TR-25, TR-38. Shared rules in
 `ticket-rules.md`. Contract decisions D1–D50 are in `reports/T-0036` to `reports/T-0042`; this
-ticket continues with D51–D54.
+ticket continues with D51–D55.
 
 **Approved by the user on 2026-12-23** (「核准，照建議做」): draft 3, this text, with **D51 A'**, **D52
 checked**, **D54 keep**, the rows as written for those options, and stage 3 not run again (the ticket

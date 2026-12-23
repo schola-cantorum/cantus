@@ -277,7 +277,7 @@ def test_per_route_flags_apply_to_remote_requests_as_today():
     assert client.get("/introspection/tools").status_code == 200
 
 
-# --- /channels/ is not guarded ------------------------------------------------
+# --- routes declared under /channels/ are not guarded ------------------------------------------------
 
 LINE_SECRET = "line-secret"
 TELEGRAM_SECRET = "tg-secret"

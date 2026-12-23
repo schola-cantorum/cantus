@@ -2,7 +2,8 @@
 
 A request whose path starts with `/channels/` is exempt when the route that serves it is itself
 declared there. A parameterised first segment, a catch-all or a mount at the root answers there
-too, and meets the same checks as on any other path. In-process, on a loopback base URL.
+too, and meets the same checks as on any other path. In-process, on a loopback base URL unless a
+test says otherwise.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ import pytest
 
 pytest.importorskip("fastapi")
 
+import fastapi  # noqa: E402
 from fastapi import APIRouter, Depends, FastAPI, Request  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from starlette.routing import BaseRoute, Match  # noqa: E402
@@ -57,21 +59,24 @@ class _Channel:
         self._mount(app)
 
 
-def _http(path, methods=("POST",), ran=None, **kwargs):
-    """Adds one HTTP route at `path`; its answer names that path, and each run is added to `ran`."""
+def _http(path, methods=("POST",), ran=None, declared=None, **kwargs):
+    """Adds one HTTP route at `path`; each run is added to `ran`.
+
+    Its answer names the path it is declared with: `declared`, when a prefix goes in front.
+    """
 
     async def endpoint(request: Request):
         if ran is not None:
             ran.append(request.url.path)
-        return {"declared": path}
+        return {"declared": declared or path}
 
     return lambda app: app.add_api_route(path, endpoint, methods=list(methods), **kwargs)
 
 
-def _websocket(path):
+def _websocket(path, declared=None):
     async def endpoint(websocket: WebSocket):
         await websocket.accept()
-        await websocket.send_text(path)
+        await websocket.send_text(declared or path)
         await websocket.close()
 
     return lambda app: app.add_api_websocket_route(path, endpoint)
@@ -116,7 +121,7 @@ def _app(channel=None, student=None, settings=None):
 def _send(app, method, path, headers, root_path=""):
     client = TestClient(app, base_url=LOOPBACK, root_path=root_path, follow_redirects=False)
     body = {"content": b"{}"} if method == "POST" else {}
-    # A full URL: a path that starts with "//" would otherwise be read as a host.
+    # A full URL, so that the client keeps the path as it is written.
     return client.request(method, f"{LOOPBACK}{root_path}{path}", headers=headers, **body)
 
 
@@ -132,6 +137,14 @@ def _handshake(app, path, headers, root_path=""):
         return refusal.status_code
 
 
+# FastAPI 0.137.0 to 0.143.0 cannot list every route of an included router with its full path, so
+# those routes are checked under /channels/ too (D51 accepts it; the fix came with 0.143.1).
+_FASTAPI = tuple(int(part) for part in fastapi.__version__.split(".")[:3])
+needs_listing = pytest.mark.skipif(
+    (0, 137, 0) <= _FASTAPI < (0, 143, 1), reason="this FastAPI does not list included routes"
+)
+
+
 # --- channel routes stay exempt ----------------------------------------------------------
 
 
@@ -141,14 +154,18 @@ def _handshake(app, path, headers, root_path=""):
 @pytest.mark.parametrize(
     ("mount", "path"),
     [
-        (_http("/channels/demo"), "/channels/demo"),
-        (_http("/channels/{tenant}"), "/channels/abc"),
-        (_included("/channels/demo", _http("/hook")), "/channels/demo/hook"),
-        (_nested, "/channels/nested/hook"),
-        (_sub_application("/channels/demo", "/x"), "/channels/demo/x"),
-        (_sub_application("/channels", "/x"), "/channels/x"),
+        pytest.param(_http("/channels/demo"), "/channels/demo", id="route"),
+        pytest.param(_http("/channels/{tenant}"), "/channels/abc", id="parameter"),
+        pytest.param(
+            _included("/channels/demo", _http("/hook")),
+            "/channels/demo/hook",
+            id="included-router",
+            marks=needs_listing,
+        ),
+        pytest.param(_nested, "/channels/nested/hook", id="nested-router", marks=needs_listing),
+        pytest.param(_sub_application("/channels/demo", "/x"), "/channels/demo/x", id="sub-app"),
+        pytest.param(_sub_application("/channels", "/x"), "/channels/x", id="sub-app-at-channels"),
     ],
-    ids=["route", "parameter", "included-router", "nested-router", "sub-app", "sub-app-at-channels"],
 )
 def test_a_custom_channels_http_route_stays_exempt(mount, path, kind, root_path, settings):
     app = _app(channel=mount, settings=settings())
@@ -162,10 +179,15 @@ def test_a_custom_channels_http_route_stays_exempt(mount, path, kind, root_path,
 @pytest.mark.parametrize(
     ("mount", "path", "text"),
     [
-        (_websocket("/channels/live"), "/channels/live", "/channels/live"),
-        (_included("/channels/demo", _websocket("/live")), "/channels/demo/live", "/live"),
+        pytest.param(_websocket("/channels/live"), "/channels/live", "/channels/live", id="route"),
+        pytest.param(
+            _included("/channels/demo", _websocket("/live")),
+            "/channels/demo/live",
+            "/live",
+            id="included-router",
+            marks=needs_listing,
+        ),
     ],
-    ids=["route", "included-router"],
 )
 def test_a_custom_channels_websocket_stays_exempt(
     mount, path, text, kind, root_path, settings
@@ -225,18 +247,6 @@ def test_the_shipped_channels_still_answer_beside_a_students_wider_route(kind, b
     assert bad == [401, 401, 401]
 
 
-def test_a_students_route_that_needs_a_credential_answers_401_on_both_paths():
-    app = _app(
-        student=_http("/{agent}/run", dependencies=[Depends(require_auth)]), settings=_bearer()
-    )
-
-    statuses = [
-        _send(app, "POST", path, RELAYED).status_code for path in ("/bot/run", "/channels/run")
-    ]
-
-    assert statuses == [401, 401]
-
-
 # --- other routes that answer under /channels/ are checked -------------------------------
 
 REFUSED = {
@@ -279,17 +289,35 @@ def test_a_parameterised_first_segment_is_refused_as_on_any_other_path(
     assert second.replace("/channels/run", "/bot/run") == first
 
 
+def test_a_students_route_that_needs_a_credential_answers_401_on_both_paths():
+    app = _app(
+        student=_http("/{agent}/run", dependencies=[Depends(require_auth)]), settings=_bearer()
+    )
+
+    statuses = [
+        _send(app, "POST", path, RELAYED).status_code for path in ("/bot/run", "/channels/run")
+    ]
+
+    assert statuses == [401, 401]
+
+
 def test_a_plain_local_request_still_reaches_the_students_route():
     app = _app(student=_http("/{agent}/run"))
 
     assert _send(app, "POST", "/channels/run", JSON).status_code == 200
 
 
-def _static(tmp_path):
+@pytest.fixture
+def site(tmp_path):
+    """A folder of files to serve."""
     (tmp_path / "index.html").write_text("page at the root")
     (tmp_path / "channels").mkdir()
     (tmp_path / "channels" / "page.txt").write_text("page under channels")
-    return lambda app: app.mount("/", StaticFiles(directory=tmp_path, html=True))
+    return tmp_path
+
+
+def _static(directory):
+    return lambda app: app.mount("/", StaticFiles(directory=directory, html=True))
 
 
 def _frontend(path, directory):
@@ -304,13 +332,20 @@ def _frontend(path, directory):
 @CASES
 @pytest.mark.parametrize(
     "path",
-    ["/channels/..%2Findex.html", "/channels/%2e%2e%2findex.html", "/channels/page.txt"],
+    [
+        "/channels/..%2Findex.html",
+        "/channels/%2e%2e%2findex.html",
+        "/channels//page.txt",
+        "/channels/page.txt",
+    ],
 )
-def test_a_static_mount_at_the_root_is_checked_under_channels(path, auth, kind, tmp_path):
-    app = _app(student=_static(tmp_path), settings=SETTINGS[auth]())
+def test_a_static_mount_at_the_root_is_checked_under_channels(path, auth, kind, site, caplog):
+    caplog.set_level(logging.WARNING, logger="cantus.serve")
+    app = _app(student=_static(site), settings=SETTINGS[auth]())
 
     assert _send(app, "GET", path, JSON).status_code == 200  # the path does reach a file
     assert _answer(_send(app, "GET", path, FOREIGN[kind])) == REFUSED[auth, kind]
+    assert len(_records(caplog)) == 1
 
 
 @CASES
@@ -325,11 +360,14 @@ def test_a_static_mount_at_the_root_is_checked_under_channels(path, auth, kind, 
     ],
     ids=["catch-all", "double-slash", "root-sub-app", "root-sub-app-own-channels", "included"],
 )
-def test_other_routes_that_answer_under_channels_are_checked(student, path, auth, kind):
+def test_other_routes_that_answer_under_channels_are_checked(student, path, auth, kind, caplog):
+    caplog.set_level(logging.WARNING, logger="cantus.serve")
     app = _app(student=student, settings=SETTINGS[auth]())
 
     assert _send(app, "POST", path, JSON).status_code == 200  # the path does reach the route
     assert _answer(_send(app, "POST", path, FOREIGN[kind])) == REFUSED[auth, kind]
+    (record,) = _records(caplog)
+    assert f'POST "{path}"' in record
 
 
 @pytest.mark.parametrize("kind", FOREIGN)
@@ -347,12 +385,12 @@ def test_the_app_mounted_in_another_application_checks_the_same_paths(kind):
 
 
 @CASES
-def test_a_students_route_on_a_channel_path_with_another_method_is_checked(auth, kind, tmp_path):
+def test_a_students_route_on_a_channel_path_with_another_method_is_checked(auth, kind, site):
     wider = _app(
         channel=_http("/channels/demo"), student=_http("/{a}/{b}", ["GET"]), settings=SETTINGS[auth]()
     )
     mounted = _app(
-        channel=_http("/channels/demo"), student=_static(tmp_path), settings=SETTINGS[auth]()
+        channel=_http("/channels/demo"), student=_static(site), settings=SETTINGS[auth]()
     )
 
     assert _answer(_send(wider, "GET", "/channels/demo", FOREIGN[kind])) == REFUSED[auth, kind]
@@ -379,10 +417,15 @@ class _NoPath(BaseRoute):
 
 @pytest.mark.parametrize("route", [_RaisingMatcher, _NoPath])
 @CASES
-def test_a_route_that_cannot_be_placed_is_checked(route, auth, kind):
+def test_a_route_that_cannot_be_placed_is_checked(route, auth, kind, caplog):
+    caplog.set_level(logging.DEBUG, logger="cantus.serve")
     app = _app(student=lambda app: app.router.routes.append(route()), settings=SETTINGS[auth]())
 
     assert _answer(_send(app, "POST", "/channels/x", FOREIGN[kind])) == REFUSED[auth, kind]
+    # The refusal would hide the matcher's error, so its type is logged, without its message.
+    debug = [r.getMessage() for r in caplog.records if r.levelno == logging.DEBUG]
+    failed = "route lookup for a /channels/ path failed: RuntimeError"
+    assert debug == ([failed] if route is _RaisingMatcher else [])
 
 
 @ROOTS
@@ -402,11 +445,12 @@ def test_a_websocket_behind_a_parameter_is_refused_as_on_any_other_path(
     assert second.replace("/channels/ws", "/bot/ws") == first
 
 
-def test_a_websocket_on_an_included_router_behind_a_parameter_is_checked():
-    app = _app(student=_included("/{room}", _websocket("/ws")))
+@CASES
+def test_a_websocket_on_an_included_router_behind_a_parameter_is_checked(auth, kind):
+    app = _app(student=_included("/{room}", _websocket("/ws")), settings=SETTINGS[auth]())
 
     assert _handshake(app, "/channels/ws", JSON) == "/ws"
-    assert _handshake(app, "/channels/ws", FOREIGN_ORIGIN) == 403
+    assert _handshake(app, "/channels/ws", FOREIGN[kind]) == REFUSED[auth, kind][0]
 
 
 def test_without_the_denial_extension_the_websocket_under_channels_is_closed_with_1008():
@@ -459,10 +503,9 @@ def test_a_path_under_channels_that_no_route_serves_is_checked(
 
 
 @CASES
-def test_a_frontend_at_the_root_is_checked_under_channels(auth, kind, tmp_path):
-    _static(tmp_path)
+def test_a_frontend_at_the_root_is_checked_under_channels(auth, kind, site):
     app = _app(
-        student=_frontend("/", tmp_path), settings=SETTINGS[auth]()
+        student=_frontend("/", site), settings=SETTINGS[auth]()
     )
 
     assert _send(app, "GET", "/channels/page.txt", JSON).text == "page under channels"
@@ -517,56 +560,129 @@ def _picky(app):
     app.include_router(router, prefix="/channels/demo")
 
 
-# D51 accepts that this shape is checked although a channel put it under /channels/.
-_ACCEPTED_REFUSALS = {"root-sub-app-own-channels"}
+def _authed(path):
+    return _http(path, dependencies=[Depends(require_auth)])
+
+
+STATIC = "static files at /"  # a student's part that needs the folder of the test
+
+# shape: (what the channel mounts, what the student adds, method, path)
+SHAPES = {
+    "parameter": (None, _http("/{agent}/run"), "POST", "/channels/run"),
+    "parameter-get": (None, _http("/{agent}/run", ["GET"]), "GET", "/channels/run"),
+    "parameter-require-auth": (None, _authed("/{agent}/run"), "POST", "/channels/run"),
+    "catch-all": (None, _http("/{path:path}"), "POST", "/channels/a/b"),
+    "catch-all-double-slash": (None, _http("/{path:path}"), "POST", "/channels//run"),
+    "websocket": (None, _websocket("/{room}/ws"), "WS", "/channels/ws"),
+    "included": (
+        None,
+        _included("/{agent}", _http("/run", declared="/{agent}/run")),
+        "POST",
+        "/channels/run",
+    ),
+    "included-websocket": (
+        None,
+        _included("/{room}", _websocket("/ws", declared="/{room}/ws")),
+        "WS",
+        "/channels/ws",
+    ),
+    "static-traversal": (None, STATIC, "GET", "/channels/..%2Findex.html"),
+    "static-encoded-dots": (None, STATIC, "GET", "/channels/%2e%2e%2findex.html"),
+    "static-own-folder": (None, STATIC, "GET", "/channels/page.txt"),
+    "root-sub-app": (None, _sub_application("/", "/{a}/x"), "POST", "/channels/x"),
+    "root-sub-app-own-channels": (
+        _sub_application("/", "/channels/x"),
+        None,
+        "POST",
+        "/channels/x",
+    ),
+    "other-method": (
+        _http("/channels/demo"),
+        _http("/{a}/{b}", ["GET"]),
+        "GET",
+        "/channels/demo",
+    ),
+    "below-a-channel": (
+        _http("/channels/demo"),
+        _http("/{a}/{b}/run"),
+        "POST",
+        "/channels/demo/run",
+    ),
+    "router-with-its-own-matcher": (
+        _picky,
+        _http("/{a}/{b}/{c}"),
+        "POST",
+        "/channels/demo/hook",
+    ),
+    "channel": (_http("/channels/demo"), None, "POST", "/channels/demo"),
+    "channel-parameter": (_http("/channels/{t}"), None, "POST", "/channels/abc"),
+    "channel-beside-wider": (
+        _http("/channels/demo"),
+        _http("/{a}/{b}"),
+        "POST",
+        "/channels/demo",
+    ),
+    "channel-websocket": (_websocket("/channels/live"), None, "WS", "/channels/live"),
+    "channel-included": (
+        _included("/channels/demo", _http("/hook", declared="/channels/demo/hook")),
+        None,
+        "POST",
+        "/channels/demo/hook",
+    ),
+    "channel-included-websocket": (
+        _included("/channels/demo", _websocket("/live", declared="/channels/demo/live")),
+        None,
+        "WS",
+        "/channels/demo/live",
+    ),
+    "channel-sub-app": (
+        lambda app: _mounted_with_declared(app, "/channels/demo", "/x"),
+        None,
+        "POST",
+        "/channels/demo/x",
+    ),
+    "added-after-serve": (None, _http("/channels/late"), "POST", "/channels/late"),
+}
+# D51 accepts that these are checked although a channel put them under /channels/.
+ACCEPTED_REFUSALS = {"root-sub-app-own-channels"}
+LISTED = {"channel-included", "channel-included-websocket"}
+
+
+def _mounted_with_declared(app, at, path):
+    sub = FastAPI()
+    _http(path, declared=at + path)(sub)
+    app.mount(at, sub)
 
 
 @pytest.mark.parametrize(
-    ("shape", "channel", "student", "method", "path"),
-    [
-        ("parameter", None, _http("/{agent}/run"), "POST", "/channels/run"),
-        ("catch-all", None, _http("/{path:path}"), "POST", "/channels/a/b"),
-        ("included", None, _included("/{a}", _http("/run")), "POST", "/channels/run"),
-        ("channel", _http("/channels/demo"), None, "POST", "/channels/demo"),
-        ("channel-parameter", _http("/channels/{t}"), None, "POST", "/channels/abc"),
-        ("wider-later", _http("/channels/demo"), _http("/{a}/{b}"), "POST", "/channels/demo"),
-        (
-            "other-method",
-            _http("/channels/demo"),
-            _http("/{a}/{b}", ["GET"]),
-            "GET",
-            "/channels/demo",
-        ),
-        ("below", _http("/channels/demo"), _http("/{a}/{b}/run"), "POST", "/channels/demo/run"),
-        ("picky-router", _picky, _http("/{a}/{b}/{c}"), "POST", "/channels/demo/hook"),
-        (
-            "root-sub-app-own-channels",
-            _sub_application("/", "/channels/x"),
-            None,
-            "POST",
-            "/channels/x",
-        ),
-    ],
+    "shape",
+    [pytest.param(s, marks=needs_listing) if s in LISTED else s for s in SHAPES],
 )
-def test_the_guard_agrees_with_the_route_that_really_runs(shape, channel, student, method, path):
-    """The route that answers a permitted request decides whether a foreign one is exempt."""
-    app = _app(channel=channel, student=student)
+def test_the_guard_agrees_with_the_route_that_really_runs(shape, site):
+    """The route that answers a permitted request decides whether a foreign one is exempt.
 
-    declared = _send(app, method, path, JSON).json()["declared"]
-    exempt = _send(app, method, path, FOREIGN_ORIGIN).status_code != 403
+    `declared` comes from the handler that ran, so a FastAPI version that chooses its routes in
+    another way than the guard's lookup makes this fail.
+    """
+    channel, student, method, path = SHAPES[shape]
+    app = _app(channel=channel, student=_static(site) if student is STATIC else student)
 
-    if shape in _ACCEPTED_REFUSALS:
-        assert declared.startswith("/channels/") and not exempt
-    elif shape == "picky-router" and declared == "/hook":
-        assert exempt  # FastAPI versions that copy routes never ask the router's own matcher
+    if method == "WS":
+        declared = _handshake(app, path, JSON)
+        exempt = _handshake(app, path, FOREIGN_ORIGIN) != 403
     else:
-        assert exempt is declared.startswith("/channels/")
+        permitted = _send(app, method, path, JSON)
+        assert permitted.status_code == 200
+        declared = "/" if student is STATIC else permitted.json()["declared"]
+        exempt = _send(app, method, path, FOREIGN_ORIGIN).status_code != 403
+
+    expected = declared.startswith("/channels/") and shape not in ACCEPTED_REFUSALS
+    assert exempt is expected, f"the route that ran is declared at {declared}"
 
 
 @pytest.mark.parametrize("kind", FOREIGN)
-def test_a_channels_own_frontend_is_checked(kind, tmp_path):
-    _static(tmp_path)
-    app = _app(channel=_frontend("/channels/demo", tmp_path))
+def test_a_channels_own_frontend_is_checked(kind, site):
+    app = _app(channel=_frontend("/channels/demo", site))
 
     assert _send(app, "GET", "/channels/demo/index.html", JSON).text == "page at the root"
     refused = _send(app, "GET", "/channels/demo/index.html", FOREIGN[kind])

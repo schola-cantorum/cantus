@@ -25,6 +25,7 @@ STALE = [
     (SERVE_ZH, "`/channels/` 底下的路徑完全不做這些檢查"),
     (SERVE_ZH, "**`/channels/` 底下的路徑**不做這些檢查"),
     (SERVE_ZH, "除了 `/channels/` 底下的路徑"),
+    (SERVE_ZH, "`/channels/` 底下，那裡沒有任何檢查"),
     (SERVE_ZH, "送到 `/channels/` 底下路徑的請求不經過遠端閘門"),
     (GUIDE, "Paths under `/channels/` skip the checks"),
     (GUIDE, "Under `/channels/` no check runs"),

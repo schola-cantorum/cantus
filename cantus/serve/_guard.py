@@ -26,7 +26,8 @@ The checks run in that order and the first that fails answers; authentication ru
 the route. A request is exempt from all of them when its path is under ``/channels/`` and the
 route that serves it is itself declared there: a channel verifies its own requests. Any other
 route that also answers there (``/{agent}/run``, a catch-all, a mount at the root) is checked as
-on every other path, and so is a path no route serves. The refusal record's grammar
+on every other path, and so is a path no route serves. Files of ``app.frontend`` count as the
+latter: FastAPI keeps them outside the application's routes. The refusal record's grammar
 (:func:`log_refusal`) is shared by every check of epic 0002. Not a public symbol.
 """
 
@@ -296,10 +297,11 @@ def app_path(scope: Scope) -> str:
 
 
 def _first_match(routes: Iterable[Any], scope: Scope) -> Any:
-    """The route routing would hand the request to, or ``None``.
+    """The route of ``routes`` that routing would pick, or ``None``.
 
     As Starlette and FastAPI choose it: the first full match, else the first partial one (the
-    path matches, the method does not). ``scope`` is a copy the matchers may write into.
+    path matches, the method does not). Routing asks the same matchers again afterwards, so a
+    matcher must not have side effects. ``scope`` is a shallow copy they may write into.
     """
     partial = None
     for route in routes:
@@ -327,8 +329,13 @@ def _declared_under_channels(routes: Iterable[Any], scope: Scope) -> bool:
     """Whether the route that would serve the request is declared under ``/channels/``.
 
     The top-level routes are asked through their own ``matches``, as routing asks them; an
-    included router that wins is opened to read the declared path. False when no route would
-    serve the request or its declared path is unknown.
+    included router that wins is opened to read the declared path. False when that path is
+    unknown or no route matches. "No route" must stay False: files of ``app.frontend`` are
+    served exactly then, whatever their path.
+
+    What this cannot see: inside an included router the listing does not ask a ``matches`` that a
+    route class, or a router nested in it, overrides. If such a matcher declines the request, it
+    can be exempt although a wider route of the same router serves it.
     """
     route = _first_match(routes, scope)
     if route is not None and not hasattr(route, "path"):
@@ -520,7 +527,8 @@ class RequestGuard:
         """Wrap ``app``, the middleware stack of ``owner`` (the application ``serve()`` returns).
 
         ``owner.state`` holds the settings and the build facts; ``owner.router`` and
-        ``owner.dependency_overrides`` say which routes demand a credential.
+        ``owner.dependency_overrides`` say which route serves a request and whether it demands a
+        credential.
         """
         self._app = app
         self._owner = owner
@@ -534,8 +542,8 @@ class RequestGuard:
         IP address (:func:`arrived_on_remote_ip`) and is not exempt. A request that did not
         arrive on a remote IP address and carries an ``Origin`` that is not allowed gets 403.
         A ``POST`` under a Tool prefix that is not ``application/json`` gets 415. The first check
-        that fails writes one record and answers; what none refuses is passed on. A request a
-        channel route serves (:meth:`_exempt`) meets none of them.
+        that fails writes one record and answers; what none refuses is passed on. A request
+        that a route declared under ``/channels/`` serves (:meth:`_exempt`) meets none of them.
         """
         if scope["type"] not in ("http", "websocket") or self._exempt(scope):
             await self._app(scope, receive, send)
@@ -600,9 +608,10 @@ class RequestGuard:
             return False
         try:
             return _declared_under_channels(self._owner.router.routes, dict(scope))
-        except Exception:
-            # Not logged here: if the checks let the request pass, routing calls the same
-            # matcher and the error surfaces there.
+        except Exception as error:
+            # The checks may now refuse the request before routing would show this error. Only
+            # the type is logged: the message can hold text from the request.
+            _logger.debug("route lookup for a /channels/ path failed: %s", type(error).__name__)
             return False
 
     def _built(self) -> RemoteGateAtBuild:
