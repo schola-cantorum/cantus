@@ -88,7 +88,7 @@ server 也無法顯示，頁面會寫清楚。
 
   | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
   |---|---|---|---|---|
-  | `IntrospectionClient` against loopback servers, rows 1 to 13 and 21 to 26 | 153 cases in `tests/tui/test_client_answers.py`; R rows red first | `client.py` 99 %, `_framing.py` 100 % of lines and branches in `tests/tui`. 71 mutations, `reports/T-0053/mutations.txt`, each caught | AC-03, AC-04, TR-09 to TR-18, TR-71, R2-1, R2-5, C2-7 | a real proxy product; Windows; the case behind a SOCKS proxy needs `socksio`, which CI does not install: run by hand, passed |
+  | `IntrospectionClient` against loopback servers, rows 1 to 13 and 21 to 26 | 153 cases in `tests/tui/test_client_answers.py`; R rows red first | `client.py` 99 %, `_framing.py` 100 % of lines and branches in `tests/tui`. 71 mutations, `reports/T-0053/mutations.txt`, each caught | AC-03, AC-04, TR-09 to TR-18, TR-71, R2-1, R2-5, C2-7 | a real proxy product; Windows; the case behind a SOCKS proxy needs `socksio`, which CI does not install: run by hand, passed. **Row 24's memory: the evidence is from one Mac (Python 3.10 and 3.13); CI, on Linux, skips it** |
   | the same on Python 3.10 with httpx 0.27.0 | by hand, with `test_failed_answers.py`: 193 passed, 1 skipped | - | C2-17 | - |
   | panes through the pilot, rows 14 to 17 | 49 pairs, every status, the last good data: `tests/tui/test_failed_answers.py` | `app.py` 95 %, `widgets.py` 98 % | AC-05, AC-06, TR-19 to TR-21, TR-72 | TR-20's notices are T-0056's |
   | exports, row 18; pages, rows 19 and 20 | `test_client_answers.py`, `tests/docs/test_tui_page.py`, red first; the prose was judged at stage 6 | - | C2-13, AC-15 | - |

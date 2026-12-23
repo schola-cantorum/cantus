@@ -446,10 +446,6 @@ def taken(answer):
         return False
     return True
 def most():
-    "In MB. On Linux the figure of `resource` begins with the parent's, the one of /proc does not."
-    if sys.platform == "linux":
-        with open("/proc/self/status") as status:
-            return next(int(line.split()[1]) for line in status if line.startswith("VmHWM")) / 2**10
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20
 low, high = (size, size) if size else (1, 24_000)  # the most that is taken; httpcore gives up at 100 KiB
 while low < high:
@@ -476,17 +472,18 @@ def _kept(shape: str, size: int = 0) -> int:
     return int(done.stdout.split()[1])
 
 
-posix = pytest.mark.skipif(sys.platform == "win32", reason="Windows has no resource module")
+# On Linux the control below keeps little too, so there these tests would pass and show nothing.
+macos = pytest.mark.skipif(sys.platform != "darwin", reason="the effect was found on macOS only")
 
 
-@posix
+@macos
 @pytest.mark.parametrize("shape", ["status line", "tabs", "words", "headers of words", "lines", "chunk line"])
 def test_what_the_limits_let_through_keeps_little_memory(shape: str) -> None:
-    """On macOS, where it jumps depends on Python: at 15,500 characters of a status line on 3.10, at 17,300 on 3.13."""
+    """Has to be run on a Mac, on Python 3.10 as well, when a limit changes: CI runs on Linux and skips it."""
     assert _kept(shape) < 40
 
 
-@pytest.mark.skipif(sys.platform != "darwin", reason="elsewhere h11 does not keep it: 10 to 12 MB on Linux")
+@macos
 @pytest.mark.parametrize("shape", ["status line", "tabs"])
 def test_that_memory_can_be_measured(shape: str) -> None:
     """The control: what is refused does keep much. When this fails, the test above shows nothing."""

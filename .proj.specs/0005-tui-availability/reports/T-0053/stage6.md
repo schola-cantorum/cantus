@@ -196,4 +196,4 @@ One fresh `harness-reviewer` (`claude-opus-5-6`), reading only: no P0, one P1, f
 These fixes are in tests, words and one clause; checked by running, no further review.
 
 **Found by CI on `487ed03`:** the control failed on Linux, on all three versions of Python. h11 keeps no memory there. The findings on memory above, the P1 on `76979c6` and the P0 on `f076210` among them, are true for macOS, where all of them
-were measured. The limits stay: many students use a Mac. The control is for macOS only, and the plan says what CI cannot see.
+were measured. The limits stay: many students use a Mac. The test and its control are for macOS only, and the plan says what CI cannot see.
