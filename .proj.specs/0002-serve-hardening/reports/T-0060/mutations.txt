@@ -1,10 +1,11 @@
-Mutations of cantus/serve/_guard.py at 78a9b8f, one throwaway clone each, running
+Mutations of cantus/serve/_guard.py at d0c2b7d, one throwaway clone each, running
 tests/serve/test_channels_exemption.py. 2026-12-23, Python 3.13.11, fastapi 0.168.4. Per entry: the changed lines, the
-failing cases (the first twelve), and the failing lines with their number of cases.
+failing cases (the first twelve), and the failing lines with their number of cases. M21 to M27 were added after the
+independent verification of PR 109, which had found mutants that survived.
 
-== M0 control: 266 passed in 8.74s
+== M0 control: 274 passed in 7.35s
 
-== M1 exempt by prefix: 145 failed, 121 passed in 8.98s
+== M1 exempt by prefix: 147 failed, 127 passed in 7.43s
    -             return _declared_under_channels(self._owner.router.routes, dict(scope))
    +             return True
   failed: test_a_parameterised_first_segment_is_refused_as_on_any_other_path[auth-none-origin-no-root-path]
@@ -19,13 +20,13 @@ failing cases (the first twelve), and the failing lines with their number of cas
   failed: test_a_parameterised_first_segment_is_refused_as_on_any_other_path[auth-bearer-host-root-path]
   failed: test_a_parameterised_first_segment_is_refused_as_on_any_other_path[auth-bearer-relayed-no-root-path]
   failed: test_a_parameterised_first_segment_is_refused_as_on_any_other_path[auth-bearer-relayed-root-path]
-  failed: and 133 more, in test_a_channels_own_frontend_is_checked, test_a_frontend_at_the_root_is_checked_under_channels, test_a_parameterised_first_segment_is_refused_as_on_any_other_path, test_a_path_under_channels_that_no_route_serves_is_checked, test_a_preflight_for_a_channel_needs_its_origin_allowed_when_a_root_mount_takes_options, test_a_route_that_cannot_be_placed_is_checked, test_a_static_mount_at_the_root_is_checked_under_channels, test_a_students_route_on_a_channel_path_with_another_method_is_checked, test_a_websocket_behind_a_parameter_is_refused_as_on_any_other_path, test_a_websocket_on_an_included_router_behind_a_parameter_is_checked, test_other_routes_that_answer_under_channels_are_checked, test_the_app_mounted_in_another_application_checks_the_same_paths, test_the_guard_agrees_with_the_route_that_really_runs, test_the_lookup_runs_on_a_copy_and_only_for_paths_under_channels, test_without_the_denial_extension_the_websocket_under_channels_is_closed_with_1008
-  at: tests/serve/test_channels_exemption.py:290: AssertionError: assert (200, {'decla...{agent}/run'}) == (400, {'detai...not allowed'})  (x6)
-  at: tests/serve/test_channels_exemption.py:352: AssertionError: assert (200, 'page at the root') == (400, {'detai...not allowed'})  (x6)
-  at: tests/serve/test_channels_exemption.py:352: AssertionError: assert (200, 'page under channels') == (400, {'detai...not allowed'})  (x6)
-  at: tests/serve/test_channels_exemption.py:373: AssertionError: assert (200, {'decla...{path:path}'}) == (400, {'detai...not allowed'})  (x6)
+  failed: and 135 more, in test_a_channels_own_frontend_is_checked, test_a_frontend_at_the_root_is_checked_under_channels, test_a_parameterised_first_segment_is_refused_as_on_any_other_path, test_a_path_under_channels_that_no_route_serves_is_checked, test_a_preflight_for_a_channel_is_checked_when_routing_would_pick_another_route, test_a_route_that_cannot_be_placed_is_checked, test_a_static_mount_at_the_root_is_checked_under_channels, test_a_students_route_on_a_channel_path_with_another_method_is_checked, test_a_websocket_behind_a_parameter_is_refused_as_on_any_other_path, test_a_websocket_on_an_included_router_behind_a_parameter_is_checked, test_other_routes_that_answer_under_channels_are_checked, test_the_app_mounted_in_another_application_checks_the_same_paths, test_the_guard_agrees_with_the_route_that_really_runs, test_the_lookup_runs_on_a_copy_and_only_for_paths_under_channels, test_without_the_denial_extension_the_websocket_under_channels_is_closed_with_1008
+  at: tests/serve/test_channels_exemption.py:294: AssertionError: assert (200, {'decla...{agent}/run'}) == (400, {'detai...not allowed'})  (x6)
+  at: tests/serve/test_channels_exemption.py:356: AssertionError: assert (200, 'page at the root') == (400, {'detai...not allowed'})  (x6)
+  at: tests/serve/test_channels_exemption.py:356: AssertionError: assert (200, 'page under channels') == (400, {'detai...not allowed'})  (x6)
+  at: tests/serve/test_channels_exemption.py:377: AssertionError: assert (200, {'decla...{path:path}'}) == (400, {'detai...not allowed'})  (x6)
 
-== M2 nothing exempt: 130 failed, 136 passed in 8.85s
+== M2 nothing exempt: 133 failed, 141 passed in 7.68s
    -             return _declared_under_channels(self._owner.router.routes, dict(scope))
    +             return False
   failed: test_a_custom_channels_http_route_stays_exempt[route-origin-no-root-path-auth-none]
@@ -40,13 +41,13 @@ failing cases (the first twelve), and the failing lines with their number of cas
   failed: test_a_custom_channels_http_route_stays_exempt[route-relayed-no-root-path-auth-bearer]
   failed: test_a_custom_channels_http_route_stays_exempt[route-relayed-root-path-auth-none]
   failed: test_a_custom_channels_http_route_stays_exempt[route-relayed-root-path-auth-bearer]
-  failed: and 118 more, in test_a_channel_route_added_after_serve_stays_exempt, test_a_channel_route_stays_exempt_beside_a_students_wider_route, test_a_custom_channels_http_route_stays_exempt, test_a_custom_channels_websocket_stays_exempt, test_a_preflight_for_a_channel_needs_its_origin_allowed_when_a_root_mount_takes_options, test_a_route_that_cannot_be_placed_is_checked, test_the_app_mounted_in_another_application_checks_the_same_paths, test_the_guard_agrees_with_the_route_that_really_runs, test_the_lookup_runs_on_a_copy_and_only_for_paths_under_channels, test_the_shipped_channels_still_answer_beside_a_students_wider_route, test_the_wrong_method_on_a_channel_path_gets_the_channels_405
-  at: tests/serve/test_channels_exemption.py:178: AssertionError: assert 403 == 200  (x36)
-  at: tests/serve/test_channels_exemption.py:178: AssertionError: assert 400 == 200  (x36)
-  at: tests/serve/test_channels_exemption.py:202: AssertionError: assert 403 == '/channels/live'  (x6)
-  at: tests/serve/test_channels_exemption.py:202: AssertionError: assert 400 == '/channels/live'  (x6)
+  failed: and 121 more, in test_a_channel_route_added_after_serve_stays_exempt, test_a_channel_route_stays_exempt_beside_a_students_wider_route, test_a_custom_channels_http_route_stays_exempt, test_a_custom_channels_websocket_stays_exempt, test_a_preflight_for_a_channel_is_checked_when_routing_would_pick_another_route, test_a_route_that_cannot_be_placed_is_checked, test_the_app_mounted_in_another_application_checks_the_same_paths, test_the_guard_agrees_with_the_route_that_really_runs, test_the_lookup_runs_on_a_copy_and_only_for_paths_under_channels, test_the_shipped_channels_still_answer_beside_a_students_wider_route, test_the_wrong_method_on_a_channel_path_gets_the_channels_405
+  at: tests/serve/test_channels_exemption.py:179: AssertionError: assert 403 == 200  (x36)
+  at: tests/serve/test_channels_exemption.py:179: AssertionError: assert 400 == 200  (x36)
+  at: tests/serve/test_channels_exemption.py:203: AssertionError: assert 403 == '/channels/live'  (x6)
+  at: tests/serve/test_channels_exemption.py:203: AssertionError: assert 400 == '/channels/live'  (x6)
 
-== M3 included routers not opened: 38 failed, 228 passed in 8.54s
+== M3 included routers not opened: 38 failed, 236 passed in 7.48s
    -     if listing is not None:
    -         yield from
    +     if False:
@@ -64,12 +65,12 @@ failing cases (the first twelve), and the failing lines with their number of cas
   failed: test_a_custom_channels_http_route_stays_exempt[included-router-relayed-root-path-auth-none]
   failed: test_a_custom_channels_http_route_stays_exempt[included-router-relayed-root-path-auth-bearer]
   failed: and 26 more, in test_a_custom_channels_http_route_stays_exempt, test_a_custom_channels_websocket_stays_exempt, test_the_guard_agrees_with_the_route_that_really_runs
-  at: tests/serve/test_channels_exemption.py:178: AssertionError: assert 403 == 200  (x12)
-  at: tests/serve/test_channels_exemption.py:178: AssertionError: assert 400 == 200  (x12)
-  at: tests/serve/test_channels_exemption.py:202: AssertionError: assert 403 == '/live'  (x6)
-  at: tests/serve/test_channels_exemption.py:202: AssertionError: assert 400 == '/live'  (x6)
+  at: tests/serve/test_channels_exemption.py:179: AssertionError: assert 403 == 200  (x12)
+  at: tests/serve/test_channels_exemption.py:179: AssertionError: assert 400 == 200  (x12)
+  at: tests/serve/test_channels_exemption.py:203: AssertionError: assert 403 == '/live'  (x6)
+  at: tests/serve/test_channels_exemption.py:203: AssertionError: assert 400 == '/live'  (x6)
 
-== M4 mount path without boundary slash: 12 failed, 254 passed in 8.78s
+== M4 mount path without boundary slash: 12 failed, 262 passed in 7.44s
    - f"{path}/".startswith(UNGUARDED_PREFIX)
    + path.startswith(UNGUARDED_PREFIX)
   failed: test_a_custom_channels_http_route_stays_exempt[sub-app-at-channels-origin-no-root-path-auth-none]
@@ -84,10 +85,10 @@ failing cases (the first twelve), and the failing lines with their number of cas
   failed: test_a_custom_channels_http_route_stays_exempt[sub-app-at-channels-relayed-no-root-path-auth-bearer]
   failed: test_a_custom_channels_http_route_stays_exempt[sub-app-at-channels-relayed-root-path-auth-none]
   failed: test_a_custom_channels_http_route_stays_exempt[sub-app-at-channels-relayed-root-path-auth-bearer]
-  at: tests/serve/test_channels_exemption.py:178: AssertionError: assert 403 == 200  (x6)
-  at: tests/serve/test_channels_exemption.py:178: AssertionError: assert 400 == 200  (x6)
+  at: tests/serve/test_channels_exemption.py:179: AssertionError: assert 403 == 200  (x6)
+  at: tests/serve/test_channels_exemption.py:179: AssertionError: assert 400 == 200  (x6)
 
-== M5 paths with a parameter never exempt: 13 failed, 253 passed in 5.26s
+== M5 paths with a parameter never exempt: 13 failed, 261 passed in 5.97s
    - return isinstance(path, str) and 
    + return isinstance(path, str) and "{" not in path and 
   failed: test_a_custom_channels_http_route_stays_exempt[parameter-origin-no-root-path-auth-none]
@@ -103,11 +104,11 @@ failing cases (the first twelve), and the failing lines with their number of cas
   failed: test_a_custom_channels_http_route_stays_exempt[parameter-relayed-root-path-auth-none]
   failed: test_a_custom_channels_http_route_stays_exempt[parameter-relayed-root-path-auth-bearer]
   failed: and 1 more, in test_a_custom_channels_http_route_stays_exempt, test_the_guard_agrees_with_the_route_that_really_runs
-  at: tests/serve/test_channels_exemption.py:178: AssertionError: assert 403 == 200  (x6)
-  at: tests/serve/test_channels_exemption.py:178: AssertionError: assert 400 == 200  (x6)
-  at: tests/serve/test_channels_exemption.py:690: AssertionError: the route that ran is declared at /channels/{t}  (x1)
+  at: tests/serve/test_channels_exemption.py:179: AssertionError: assert 403 == 200  (x6)
+  at: tests/serve/test_channels_exemption.py:179: AssertionError: assert 400 == 200  (x6)
+  at: tests/serve/test_channels_exemption.py:720: AssertionError: the route that ran is declared at /channels/{t}  (x1)
 
-== M6 mounts never exempt: 25 failed, 241 passed in 4.93s
+== M6 mounts never exempt: 25 failed, 249 passed in 5.59s
    - return isinstance(path, str) and 
    + return isinstance(path, str) and type(route).__name__ != "Mount" and 
   failed: test_a_custom_channels_http_route_stays_exempt[sub-app-origin-no-root-path-auth-none]
@@ -123,11 +124,11 @@ failing cases (the first twelve), and the failing lines with their number of cas
   failed: test_a_custom_channels_http_route_stays_exempt[sub-app-relayed-root-path-auth-none]
   failed: test_a_custom_channels_http_route_stays_exempt[sub-app-relayed-root-path-auth-bearer]
   failed: and 13 more, in test_a_custom_channels_http_route_stays_exempt, test_the_guard_agrees_with_the_route_that_really_runs
-  at: tests/serve/test_channels_exemption.py:178: AssertionError: assert 403 == 200  (x12)
-  at: tests/serve/test_channels_exemption.py:178: AssertionError: assert 400 == 200  (x12)
-  at: tests/serve/test_channels_exemption.py:690: AssertionError: the route that ran is declared at /channels/demo/x  (x1)
+  at: tests/serve/test_channels_exemption.py:179: AssertionError: assert 403 == 200  (x12)
+  at: tests/serve/test_channels_exemption.py:179: AssertionError: assert 400 == 200  (x12)
+  at: tests/serve/test_channels_exemption.py:720: AssertionError: the route that ran is declared at /channels/demo/x  (x1)
 
-== M7 no exemption for websocket: 26 failed, 240 passed in 5.01s
+== M7 no exemption for websocket: 26 failed, 248 passed in 5.73s
    -         if not app_path(scope).startswith(UNGUARDED_PREFIX):
    +         if scope["type"] == "websocket" or not app_path(scope).startswith(UNGUARDED_PREFIX):
   failed: test_a_custom_channels_websocket_stays_exempt[route-origin-no-root-path-auth-none]
@@ -143,12 +144,12 @@ failing cases (the first twelve), and the failing lines with their number of cas
   failed: test_a_custom_channels_websocket_stays_exempt[route-relayed-root-path-auth-none]
   failed: test_a_custom_channels_websocket_stays_exempt[route-relayed-root-path-auth-bearer]
   failed: and 14 more, in test_a_custom_channels_websocket_stays_exempt, test_the_guard_agrees_with_the_route_that_really_runs
-  at: tests/serve/test_channels_exemption.py:202: AssertionError: assert 403 == '/channels/live'  (x6)
-  at: tests/serve/test_channels_exemption.py:202: AssertionError: assert 400 == '/channels/live'  (x6)
-  at: tests/serve/test_channels_exemption.py:202: AssertionError: assert 403 == '/live'  (x6)
-  at: tests/serve/test_channels_exemption.py:202: AssertionError: assert 400 == '/live'  (x6)
+  at: tests/serve/test_channels_exemption.py:203: AssertionError: assert 403 == '/channels/live'  (x6)
+  at: tests/serve/test_channels_exemption.py:203: AssertionError: assert 400 == '/channels/live'  (x6)
+  at: tests/serve/test_channels_exemption.py:203: AssertionError: assert 403 == '/live'  (x6)
+  at: tests/serve/test_channels_exemption.py:203: AssertionError: assert 400 == '/live'  (x6)
 
-== M8 prefix read with root_path on it: 51 failed, 215 passed in 5.02s
+== M8 prefix read with root_path on it: 51 failed, 223 passed in 5.59s
    -         if not app_path(scope).startswith(UNGUARDED_PREFIX):
    -             return False
    +         if not str(scope["path"]).startswith(UNGUARDED_PREFIX):
@@ -166,38 +167,44 @@ failing cases (the first twelve), and the failing lines with their number of cas
   failed: test_a_custom_channels_http_route_stays_exempt[parameter-relayed-root-path-auth-none]
   failed: test_a_custom_channels_http_route_stays_exempt[parameter-relayed-root-path-auth-bearer]
   failed: and 39 more, in test_a_custom_channels_http_route_stays_exempt, test_a_custom_channels_websocket_stays_exempt, test_the_app_mounted_in_another_application_checks_the_same_paths
-  at: tests/serve/test_channels_exemption.py:178: AssertionError: assert 403 == 200  (x18)
-  at: tests/serve/test_channels_exemption.py:178: AssertionError: assert 400 == 200  (x18)
-  at: tests/serve/test_channels_exemption.py:202: AssertionError: assert 403 == '/channels/live'  (x3)
-  at: tests/serve/test_channels_exemption.py:202: AssertionError: assert 400 == '/channels/live'  (x3)
+  at: tests/serve/test_channels_exemption.py:179: AssertionError: assert 403 == 200  (x18)
+  at: tests/serve/test_channels_exemption.py:179: AssertionError: assert 400 == 200  (x18)
+  at: tests/serve/test_channels_exemption.py:203: AssertionError: assert 403 == '/channels/live'  (x3)
+  at: tests/serve/test_channels_exemption.py:203: AssertionError: assert 400 == '/channels/live'  (x3)
 
-== M9 partial matches ignored: 4 failed, 262 passed in 4.96s
+== M9 partial matches ignored: 7 failed, 267 passed in 5.66s
    -         if match is Match.PARTIAL and partial is None:
    +         if False:
-  failed: test_the_wrong_method_on_a_channel_path_gets_the_channels_405[origin]
-  failed: test_the_wrong_method_on_a_channel_path_gets_the_channels_405[host]
-  failed: test_the_wrong_method_on_a_channel_path_gets_the_channels_405[relayed]
-  failed: test_a_preflight_for_a_channel_needs_its_origin_allowed_when_a_root_mount_takes_options
-  at: tests/serve/test_channels_exemption.py:209: AssertionError: assert 403 == 405  (x2)
-  at: tests/serve/test_channels_exemption.py:209: AssertionError: assert 400 == 405  (x1)
-  at: tests/serve/test_channels_exemption.py:720: assert 403 == 200  (x1)
+  failed: test_the_wrong_method_on_a_channel_path_gets_the_channels_405[origin-alone]
+  failed: test_the_wrong_method_on_a_channel_path_gets_the_channels_405[origin-beside-wider]
+  failed: test_the_wrong_method_on_a_channel_path_gets_the_channels_405[host-alone]
+  failed: test_the_wrong_method_on_a_channel_path_gets_the_channels_405[host-beside-wider]
+  failed: test_the_wrong_method_on_a_channel_path_gets_the_channels_405[relayed-alone]
+  failed: test_the_wrong_method_on_a_channel_path_gets_the_channels_405[relayed-beside-wider]
+  failed: test_a_preflight_for_a_channel_is_checked_when_routing_would_pick_another_route
+  at: tests/serve/test_channels_exemption.py:211: AssertionError: assert 403 == 405  (x4)
+  at: tests/serve/test_channels_exemption.py:211: AssertionError: assert 400 == 405  (x2)
+  at: tests/serve/test_channels_exemption.py:756: assert 403 == 200  (x1)
 
-== M10 only routes present at build: 4 failed, 262 passed in 7.65s
+== M10 only routes present at build: 4 failed, 270 passed in 7.01s
    -     route = _first_match(routes, scope)
    +     route = _first_match([r for r in routes if getattr(r, 'path', '') != '/channels/late'], scope)
   failed: test_a_channel_route_added_after_serve_stays_exempt[origin]
   failed: test_a_channel_route_added_after_serve_stays_exempt[host]
   failed: test_a_channel_route_added_after_serve_stays_exempt[relayed]
   failed: test_the_guard_agrees_with_the_route_that_really_runs[added-after-serve]
-  at: tests/serve/test_channels_exemption.py:217: AssertionError: assert 403 == 200  (x2)
-  at: tests/serve/test_channels_exemption.py:217: AssertionError: assert 400 == 200  (x1)
-  at: tests/serve/test_channels_exemption.py:690: AssertionError: the route that ran is declared at /channels/late  (x1)
+  at: tests/serve/test_channels_exemption.py:221: AssertionError: assert 403 == 200  (x2)
+  at: tests/serve/test_channels_exemption.py:221: AssertionError: assert 400 == 200  (x1)
+  at: tests/serve/test_channels_exemption.py:720: AssertionError: the route that ran is declared at /channels/late  (x1)
 
-== M11 last full match wins: 10 failed, 256 passed in 6.24s
+== M11 last full match wins: 15 failed, 259 passed in 6.82s
    -         if match is Match.FULL:
    -             return route
    -         if match is Match.PARTIAL and partial is None:
    +         if match is not Match.NONE:
+  failed: test_the_wrong_method_on_a_channel_path_gets_the_channels_405[origin-beside-wider]
+  failed: test_the_wrong_method_on_a_channel_path_gets_the_channels_405[host-beside-wider]
+  failed: test_the_wrong_method_on_a_channel_path_gets_the_channels_405[relayed-beside-wider]
   failed: test_a_channel_route_stays_exempt_beside_a_students_wider_route[origin]
   failed: test_a_channel_route_stays_exempt_beside_a_students_wider_route[host]
   failed: test_a_channel_route_stays_exempt_beside_a_students_wider_route[relayed]
@@ -207,13 +214,13 @@ failing cases (the first twelve), and the failing lines with their number of cas
   failed: test_the_shipped_channels_still_answer_beside_a_students_wider_route[host-lan]
   failed: test_the_shipped_channels_still_answer_beside_a_students_wider_route[relayed-loopback]
   failed: test_the_shipped_channels_still_answer_beside_a_students_wider_route[relayed-lan]
-  failed: test_the_guard_agrees_with_the_route_that_really_runs[channel-beside-wider]
-  at: tests/serve/test_channels_exemption.py:248: assert [403, 403, 403] == [200, 200, 200]  (x5)
-  at: tests/serve/test_channels_exemption.py:224: AssertionError: assert {'detail': 'O... not allowed'} == {'declared': '/channels/demo'}  (x1)
-  at: tests/serve/test_channels_exemption.py:224: AssertionError: assert {'detail': 'Host not allowed'} == {'declared': '/channels/demo'}  (x1)
-  at: tests/serve/test_channels_exemption.py:224: AssertionError: assert {'detail': 'R...thentication'} == {'declared': '/channels/demo'}  (x1)
+  failed: and 3 more, in test_a_channel_route_stays_exempt_beside_a_students_wider_route, test_a_preflight_for_a_channel_is_checked_when_routing_would_pick_another_route, test_the_guard_agrees_with_the_route_that_really_runs, test_the_shipped_channels_still_answer_beside_a_students_wider_route, test_the_wrong_method_on_a_channel_path_gets_the_channels_405
+  at: tests/serve/test_channels_exemption.py:252: assert [403, 403, 403] == [200, 200, 200]  (x5)
+  at: tests/serve/test_channels_exemption.py:211: AssertionError: assert 403 == 405  (x2)
+  at: tests/serve/test_channels_exemption.py:211: AssertionError: assert 400 == 405  (x1)
+  at: tests/serve/test_channels_exemption.py:228: AssertionError: assert {'detail': 'O... not allowed'} == {'declared': '/channels/demo'}  (x1)
 
-== M12 first partial beats a later full: 8 failed, 258 passed in 6.16s
+== M12 first partial beats a later full: 8 failed, 266 passed in 6.76s
    -         if match is Match.FULL:
    -             return route
    +         if match is not Match.NONE:
@@ -225,13 +232,13 @@ failing cases (the first twelve), and the failing lines with their number of cas
   failed: test_a_students_route_on_a_channel_path_with_another_method_is_checked[auth-bearer-host]
   failed: test_a_students_route_on_a_channel_path_with_another_method_is_checked[auth-bearer-relayed]
   failed: test_the_guard_agrees_with_the_route_that_really_runs[other-method]
-  failed: test_a_preflight_for_a_channel_needs_its_origin_allowed_when_a_root_mount_takes_options
-  at: tests/serve/test_channels_exemption.py:401: AssertionError: assert (200, {'decla...: '/{a}/{b}'}) == (400, {'detai...not allowed'})  (x3)
-  at: tests/serve/test_channels_exemption.py:401: AssertionError: assert (200, {'decla...: '/{a}/{b}'}) == (403, {'detai...not allowed'})  (x2)
-  at: tests/serve/test_channels_exemption.py:401: AssertionError: assert (200, {'decla...: '/{a}/{b}'}) == (403, {'detai...hentication'})  (x1)
-  at: tests/serve/test_channels_exemption.py:690: AssertionError: the route that ran is declared at /{a}/{b}  (x1)
+  failed: test_a_preflight_for_a_channel_is_checked_when_routing_would_pick_another_route
+  at: tests/serve/test_channels_exemption.py:405: AssertionError: assert (200, {'decla...: '/{a}/{b}'}) == (400, {'detai...not allowed'})  (x3)
+  at: tests/serve/test_channels_exemption.py:405: AssertionError: assert (200, {'decla...: '/{a}/{b}'}) == (403, {'detai...not allowed'})  (x2)
+  at: tests/serve/test_channels_exemption.py:405: AssertionError: assert (200, {'decla...: '/{a}/{b}'}) == (403, {'detai...hentication'})  (x1)
+  at: tests/serve/test_channels_exemption.py:720: AssertionError: the route that ran is declared at /{a}/{b}  (x1)
 
-== M13 raising matcher exempts: 6 failed, 260 passed in 6.00s
+== M13 raising matcher exempts: 6 failed, 268 passed in 6.45s
    - type(error).__name__)
    -             return False
    + type(error).__name__)
@@ -242,33 +249,35 @@ failing cases (the first twelve), and the failing lines with their number of cas
   failed: test_a_route_that_cannot_be_placed_is_checked[auth-bearer-origin-_RaisingMatcher]
   failed: test_a_route_that_cannot_be_placed_is_checked[auth-bearer-host-_RaisingMatcher]
   failed: test_a_route_that_cannot_be_placed_is_checked[auth-bearer-relayed-_RaisingMatcher]
-  at: tests/serve/test_channels_exemption.py:409: RuntimeError: matcher failed  (x6)
+  at: tests/serve/test_channels_exemption.py:413: LookupError: matcher failed  (x6)
 
-== M14 scope not copied: 1 failed, 265 passed in 5.94s
+== M14 scope not copied: 1 failed, 273 passed in 6.76s
    - self._owner.router.routes, dict(scope))
    -         except
    + self._owner.router.routes, scope)
    +         except
   failed: test_the_lookup_runs_on_a_copy_and_only_for_paths_under_channels
-  at: tests/serve/test_channels_exemption.py:546: AssertionError: assert [(False, '/ch...annels/demo')] == [(False, '/ch...annels/demo')]  (x1)
+  at: tests/serve/test_channels_exemption.py:550: AssertionError: assert [(False, '/ch...annels/demo')] == [(False, '/ch...annels/demo')]  (x1)
 
-== M15 lookup for every path: 1 failed, 265 passed in 6.20s
+== M15 lookup for every path: 2 failed, 272 passed in 4.82s
    -         if not app_path(scope).startswith(UNGUARDED_PREFIX):
    -             return False
    -         try:
    +         try:
   failed: test_the_lookup_runs_on_a_copy_and_only_for_paths_under_channels
-  at: tests/serve/test_channels_exemption.py:550: AssertionError: assert [(False, '/bo..., '/bot/run')] == [(False, '/bot/run')]  (x1)
+  failed: test_the_guard_agrees_with_the_route_that_really_runs[route-at-channels]
+  at: tests/serve/test_channels_exemption.py:554: AssertionError: assert [(False, '/bo..., '/bot/run')] == [(False, '/bot/run')]  (x1)
+  at: tests/serve/test_channels_exemption.py:720: AssertionError: the route that ran is declared at /channels  (x1)
 
-== M16 flat lookup (design A): 1 failed, 265 passed in 6.26s
+== M16 flat lookup (design A): 1 failed, 273 passed in 4.68s
    -     route = _first_match(routes, scope)
    -     if route is not None
    +     route = _first_match([x for r in routes for x in ([r] if hasattr(r, 'path') else _routes_of_included_router(r))], scope)
    +     if route is not None
   failed: test_the_guard_agrees_with_the_route_that_really_runs[router-with-its-own-matcher]
-  at: tests/serve/test_channels_exemption.py:690: AssertionError: the route that ran is declared at /{a}/{b}/{c}  (x1)
+  at: tests/serve/test_channels_exemption.py:720: AssertionError: the route that ran is declared at /{a}/{b}/{c}  (x1)
 
-== M17 no route exempts: 21 failed, 245 passed in 6.43s
+== M17 no route exempts: 21 failed, 253 passed in 4.69s
    -     path = getattr(route, "path", None)
    +     if route is None:
    +         return True
@@ -286,12 +295,12 @@ failing cases (the first twelve), and the failing lines with their number of cas
   failed: test_a_path_under_channels_that_no_route_serves_is_checked[/channels/demo/-307-auth-bearer-host]
   failed: test_a_path_under_channels_that_no_route_serves_is_checked[/channels/demo/-307-auth-bearer-relayed]
   failed: and 9 more, in test_a_channels_own_frontend_is_checked, test_a_frontend_at_the_root_is_checked_under_channels, test_a_path_under_channels_that_no_route_serves_is_checked
-  at: tests/serve/test_channels_exemption.py:505: AssertionError: assert (404, {'detail': 'Not Found'}) == (400, {'detai...not allowed'})  (x3)
-  at: tests/serve/test_channels_exemption.py:505: AssertionError: assert (307, '') == (400, {'detai...not allowed'})  (x3)
-  at: tests/serve/test_channels_exemption.py:517: AssertionError: assert (200, 'page under channels') == (400, {'detai...not allowed'})  (x3)
-  at: tests/serve/test_channels_exemption.py:505: AssertionError: assert (404, {'detail': 'Not Found'}) == (403, {'detai...not allowed'})  (x2)
+  at: tests/serve/test_channels_exemption.py:509: AssertionError: assert (404, {'detail': 'Not Found'}) == (400, {'detai...not allowed'})  (x3)
+  at: tests/serve/test_channels_exemption.py:509: AssertionError: assert (307, '') == (400, {'detai...not allowed'})  (x3)
+  at: tests/serve/test_channels_exemption.py:521: AssertionError: assert (200, 'page under channels') == (400, {'detai...not allowed'})  (x3)
+  at: tests/serve/test_channels_exemption.py:509: AssertionError: assert (404, {'detail': 'Not Found'}) == (403, {'detai...not allowed'})  (x2)
 
-== M18 unknown path exempts: 27 failed, 239 passed in 6.41s
+== M18 unknown path exempts: 27 failed, 247 passed in 4.65s
    - return isinstance(path, str) and 
    + return not isinstance(path, str) or 
   failed: test_a_route_that_cannot_be_placed_is_checked[auth-none-origin-_NoPath]
@@ -307,12 +316,12 @@ failing cases (the first twelve), and the failing lines with their number of cas
   failed: test_a_path_under_channels_that_no_route_serves_is_checked[/channels/nope-404-auth-bearer-host]
   failed: test_a_path_under_channels_that_no_route_serves_is_checked[/channels/nope-404-auth-bearer-relayed]
   failed: and 15 more, in test_a_channels_own_frontend_is_checked, test_a_frontend_at_the_root_is_checked_under_channels, test_a_path_under_channels_that_no_route_serves_is_checked, test_a_route_that_cannot_be_placed_is_checked
-  at: tests/serve/test_channels_exemption.py:429: AssertionError: assert (200, '{}') == (400, {'detai...not allowed'})  (x3)
-  at: tests/serve/test_channels_exemption.py:505: AssertionError: assert (404, {'detail': 'Not Found'}) == (400, {'detai...not allowed'})  (x3)
-  at: tests/serve/test_channels_exemption.py:505: AssertionError: assert (307, '') == (400, {'detai...not allowed'})  (x3)
-  at: tests/serve/test_channels_exemption.py:517: AssertionError: assert (200, 'page under channels') == (400, {'detai...not allowed'})  (x3)
+  at: tests/serve/test_channels_exemption.py:433: AssertionError: assert (200, '{}') == (400, {'detai...not allowed'})  (x3)
+  at: tests/serve/test_channels_exemption.py:509: AssertionError: assert (404, {'detail': 'Not Found'}) == (400, {'detai...not allowed'})  (x3)
+  at: tests/serve/test_channels_exemption.py:509: AssertionError: assert (307, '') == (400, {'detai...not allowed'})  (x3)
+  at: tests/serve/test_channels_exemption.py:521: AssertionError: assert (200, 'page under channels') == (400, {'detai...not allowed'})  (x3)
 
-== M19 root mount counts as channels: 48 failed, 218 passed in 6.44s
+== M19 root mount counts as channels: 48 failed, 226 passed in 4.63s
    - return isinstance(path, str) and f"
    + return isinstance(path, str) and path == "" or f"
   failed: test_a_static_mount_at_the_root_is_checked_under_channels[/channels/..%2Findex.html-auth-none-origin]
@@ -327,30 +336,97 @@ failing cases (the first twelve), and the failing lines with their number of cas
   failed: test_a_static_mount_at_the_root_is_checked_under_channels[/channels/%2e%2e%2findex.html-auth-bearer-origin]
   failed: test_a_static_mount_at_the_root_is_checked_under_channels[/channels/%2e%2e%2findex.html-auth-bearer-host]
   failed: test_a_static_mount_at_the_root_is_checked_under_channels[/channels/%2e%2e%2findex.html-auth-bearer-relayed]
-  failed: and 36 more, in test_a_preflight_for_a_channel_needs_its_origin_allowed_when_a_root_mount_takes_options, test_a_static_mount_at_the_root_is_checked_under_channels, test_a_students_route_on_a_channel_path_with_another_method_is_checked, test_other_routes_that_answer_under_channels_are_checked, test_the_guard_agrees_with_the_route_that_really_runs
-  at: tests/serve/test_channels_exemption.py:352: AssertionError: assert (200, 'page at the root') == (400, {'detai...not allowed'})  (x6)
-  at: tests/serve/test_channels_exemption.py:352: AssertionError: assert (200, 'page under channels') == (400, {'detai...not allowed'})  (x6)
-  at: tests/serve/test_channels_exemption.py:352: AssertionError: assert (200, 'page at the root') == (403, {'detai...not allowed'})  (x4)
-  at: tests/serve/test_channels_exemption.py:352: AssertionError: assert (200, 'page under channels') == (403, {'detai...not allowed'})  (x4)
+  failed: and 36 more, in test_a_preflight_for_a_channel_is_checked_when_routing_would_pick_another_route, test_a_static_mount_at_the_root_is_checked_under_channels, test_a_students_route_on_a_channel_path_with_another_method_is_checked, test_other_routes_that_answer_under_channels_are_checked, test_the_guard_agrees_with_the_route_that_really_runs
+  at: tests/serve/test_channels_exemption.py:356: AssertionError: assert (200, 'page at the root') == (400, {'detai...not allowed'})  (x6)
+  at: tests/serve/test_channels_exemption.py:356: AssertionError: assert (200, 'page under channels') == (400, {'detai...not allowed'})  (x6)
+  at: tests/serve/test_channels_exemption.py:356: AssertionError: assert (200, 'page at the root') == (403, {'detai...not allowed'})  (x4)
+  at: tests/serve/test_channels_exemption.py:356: AssertionError: assert (200, 'page under channels') == (403, {'detai...not allowed'})  (x4)
 
-== M20 credential lookup skipped under channels: 1 failed, 265 passed in 5.69s
+== M21 any matching /channels route exempts: 1 failed, 273 passed in 4.64s
+   -     return isinstance(path, str) and f"{path}/".startswith(UNGUARDED_PREFIX)
+   +     if any(
+   +         f"{getattr(r, 'path', '')}/".startswith(UNGUARDED_PREFIX) and r.matches(scope)[0] is Match.FULL
+   +         for r in routes
+   +     ):
+   +         return True
+   +     return isinstance(path, str) and f"{path}/".startswith(UNGUARDED_PREFIX)
+  failed: test_the_guard_agrees_with_the_route_that_really_runs[student-before-the-channel]
+  at: tests/serve/test_channels_exemption.py:720: AssertionError: the route that ran is declared at /{a}/{b}  (x1)
+
+== M22 declared path compared without its slash: 1 failed, 273 passed in 4.52s
+   -     return isinstance(path, str) and f"{path}/".startswith(UNGUARDED_PREFIX)
+   +     return isinstance(path, str) and path.startswith("/channels")
+  failed: test_the_guard_agrees_with_the_route_that_really_runs[channels-without-a-slash]
+  at: tests/serve/test_channels_exemption.py:720: AssertionError: the route that ran is declared at /channels{rest:path}  (x1)
+
+== M23 request path compared without its slash: 1 failed, 273 passed in 4.46s
+   -         if not app_path(scope).startswith(UNGUARDED_PREFIX):
+   -             return False
+   -         try:
+   +         if not app_path(scope).startswith("/channels"):
+   +             return False
+   +         try:
+  failed: test_the_guard_agrees_with_the_route_that_really_runs[route-at-channels]
+  at: tests/serve/test_channels_exemption.py:720: AssertionError: the route that ran is declared at /channels  (x1)
+
+== M24 the prefix is /channels: 4 failed, 270 passed in 4.42s
+   - UNGUARDED_PREFIX = "/channels/"
+   + UNGUARDED_PREFIX = "/channels"
+  failed: test_the_guard_agrees_with_the_route_that_really_runs[channels-without-a-slash]
+  failed: test_the_guard_agrees_with_the_route_that_really_runs[route-at-channels]
+  failed: test_the_guard_agrees_with_the_route_that_really_runs[look-alike]
+  failed: test_the_guard_agrees_with_the_route_that_really_runs[look-alike-mount]
+  at: tests/serve/test_channels_exemption.py:720: AssertionError: the route that ran is declared at /channelsx/run  (x2)
+  at: tests/serve/test_channels_exemption.py:720: AssertionError: the route that ran is declared at /channels{rest:path}  (x1)
+  at: tests/serve/test_channels_exemption.py:720: AssertionError: the route that ran is declared at /channels  (x1)
+
+== M25 last partial match wins: 4 failed, 270 passed in 4.42s
+   -         if match is Match.PARTIAL and partial is None:
+   +         if match is Match.PARTIAL:
+  failed: test_the_wrong_method_on_a_channel_path_gets_the_channels_405[origin-beside-wider]
+  failed: test_the_wrong_method_on_a_channel_path_gets_the_channels_405[host-beside-wider]
+  failed: test_the_wrong_method_on_a_channel_path_gets_the_channels_405[relayed-beside-wider]
+  failed: test_a_preflight_for_a_channel_is_checked_when_routing_would_pick_another_route
+  at: tests/serve/test_channels_exemption.py:211: AssertionError: assert 403 == 405  (x2)
+  at: tests/serve/test_channels_exemption.py:211: AssertionError: assert 400 == 405  (x1)
+  at: tests/serve/test_channels_exemption.py:756: assert 403 == 200  (x1)
+
+== M26 only RuntimeError is caught: 6 failed, 268 passed in 3.58s
+   -         except Exception as error:
+   +         except RuntimeError as error:
+  failed: test_a_route_that_cannot_be_placed_is_checked[auth-none-origin-_RaisingMatcher]
+  failed: test_a_route_that_cannot_be_placed_is_checked[auth-none-host-_RaisingMatcher]
+  failed: test_a_route_that_cannot_be_placed_is_checked[auth-none-relayed-_RaisingMatcher]
+  failed: test_a_route_that_cannot_be_placed_is_checked[auth-bearer-origin-_RaisingMatcher]
+  failed: test_a_route_that_cannot_be_placed_is_checked[auth-bearer-host-_RaisingMatcher]
+  failed: test_a_route_that_cannot_be_placed_is_checked[auth-bearer-relayed-_RaisingMatcher]
+  at: tests/serve/test_channels_exemption.py:413: LookupError: matcher failed  (x6)
+
+== M27 routes frozen at the first request: 3 failed, 271 passed in 3.49s
+   - _declared_under_channels(self._owner.router.routes, dict(scope))
+   + _declared_under_channels(self.__dict__.setdefault('_frozen', list(self._owner.router.routes)), dict(scope))
+  failed: test_a_channel_route_added_after_serve_stays_exempt[origin]
+  failed: test_a_channel_route_added_after_serve_stays_exempt[host]
+  failed: test_a_channel_route_added_after_serve_stays_exempt[relayed]
+  at: tests/serve/test_channels_exemption.py:221: AssertionError: assert 403 == 200  (x2)
+  at: tests/serve/test_channels_exemption.py:221: AssertionError: assert 400 == 200  (x1)
+
+== M20 credential lookup skipped under channels: 1 failed, 273 passed in 3.54s
    -         if scope["type"] != "http" or require_auth in
    +         if app_path(scope).startswith(UNGUARDED_PREFIX) or scope["type"] != "http" or require_auth in
   failed: test_a_students_route_that_needs_a_credential_answers_401_on_both_paths
-  at: tests/serve/test_channels_exemption.py:306: assert [401, 400] == [401, 401]  (x1)
+  at: tests/serve/test_channels_exemption.py:310: assert [401, 400] == [401, 401]  (x1)
 
 == Other FastAPI versions, unmutated (Python 3.12)
-At 78a9b8f, with the version skips:
-  0.115.0:  257 passed, 9 skipped in 3.17s 
-  0.128.0:  257 passed, 9 skipped in 3.50s 
-  0.137.1:  219 passed, 47 skipped in 3.61s 
-  0.143.0:  253 passed, 13 skipped in 3.93s 
-  0.162.5:  266 passed in 3.98s 
-The boundaries, with the version skips switched off:
+At d0c2b7d, with the version skips:
+  0.115.0:  265 passed, 9 skipped in 6.46s 
+  0.128.0:  265 passed, 9 skipped in 7.11s 
+  0.137.1:  227 passed, 47 skipped in 7.15s 
+  0.137.2:  252 passed, 22 skipped in 7.71s 
+  0.143.0:  261 passed, 13 skipped in 7.60s 
+  0.143.1:  274 passed in 7.99s 
+  0.162.5:  274 passed in 7.87s 
+The boundaries at 78a9b8f plus the comment of 2845563, with the version skips switched off:
   0.137.2:  13 failed, 244 passed, 9 skipped in 5.08s 
-  12 test_a_custom_channels_websocket_stays_exempt[included-router ...]
-   1 test_the_guard_agrees_with_the_route_that_really_runs[channel-included-websocket]
   0.143.0:  13 failed, 253 passed in 5.70s 
-  12 test_a_custom_channels_websocket_stays_exempt[included-router ...]
-   1 test_the_guard_agrees_with_the_route_that_really_runs[channel-included-websocket]
   0.143.1:  266 passed in 5.18s 

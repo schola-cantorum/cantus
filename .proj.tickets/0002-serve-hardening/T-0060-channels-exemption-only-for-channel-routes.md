@@ -103,3 +103,10 @@ Baselines: the released 0.7.0 and `main`. A real browser: a page on another port
   router class with its own matcher, can still lead an exempt request to another route.
 - For the coordinating session: two cases of `tests/providers/test_nvidia_adapter.py` fail when the top-level
   tests run before them in the same process, on `main` too. Not touched here.
+- Departures from the approved plan (also in `coverage-report.md`): rows 1, 2, 3, 8b, 9, 10 and 11 were written
+  and seen red together, not one slice at a time; one `DEBUG` record with the error's type was added after
+  review, for when a route's matcher raises; the serve page gained the bullet "A channel of your own",
+  because the shapes D51 accepts as checked concern students, who do not read the plan, and a sentence each on
+  middleware that rewrites a request and on classes with their own `matches()`.
+- 2026-12-23: the coordinating session verified PR 109 independently (no P0, no P1) and asked for two missing
+  tests and corrections to the serve page and the records: `d0c2b7d` and `stage6.md`.

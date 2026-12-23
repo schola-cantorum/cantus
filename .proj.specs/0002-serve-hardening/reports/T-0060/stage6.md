@@ -59,14 +59,43 @@ Each by a new `harness-reviewer` (same model, effort and version) on the shipped
 
 | Round | Diff | Result | Disposition |
 |---|---|---|---|
-| 1 | `7014c7c..1574426` | 0 high, 1 medium, 13 low; which requests are exempt did not change. Medium: the agreement test failed on FastAPI before 0.137, where the student's router class is never asked. Low: sentences that claimed too much, among them the preflight and tunnel conditions, "three things", and the version range | fixed in `78a9b8f`, the test rerun on five older versions; not taken: the serve page does not name matchers of a route class (docstring and plan do) |
+| 1 | `7014c7c..1574426` | 0 high, 1 medium, 13 low; which requests are exempt did not change. Medium: the agreement test failed on FastAPI before 0.137, where the student's router class is never asked. Low: sentences that claimed too much, among them the preflight and tunnel conditions, "three things", and the version range | fixed in `78a9b8f`, the test rerun on five older versions; the serve page's silence on matchers of a route class was not taken then (docstring and plan name them); done in `d0c2b7d` |
 | 2 | `1574426..78a9b8f` | 0 high, 1 medium, 6 low. Medium: the preflight sentence implied that a mount at `/` matters only if it accepts `OPTIONS` | fixed in `2845563`, with the reviewer's wording; the version boundaries 0.137.2 and 0.143.1 run |
 | 3 | `78a9b8f..2845563` | no false sentence; 3 low and 3 remarks on style | dropped, listed below |
 
-Round 3, dropped, because each point is made elsewhere on the same page or cannot happen through `serve(channels=[...])`,
-and another change of a shipped page would need another review:
+Round 3. F1 and F2 were dropped, because each point is made elsewhere on the same page:
 
 - F1: with the opt-out, a public name in `allowed_hosts` opens every Tool too, not only "every route without
   `require_auth`" (the `allowed_hosts` bullet warns of it).
 - F2: "another IP address of the machine" does not repeat "not loopback" in the `Origin` section (the `Host` section says it).
 - F3: a preflight is also checked when a route registered before the channel matches the path without accepting `OPTIONS`.
+  **Corrected:** first dropped as something that cannot happen through `serve(channels=[...])`. It can: a channel whose own
+  `mount()` adds `GET /{a}/{b}` before `POST /channels/chat` gets 403, in the other order 200. More is checked, nothing
+  opens. Fixed in `d0c2b7d`: the serve page names the case, and the preflight test covers both orders.
+
+## Independent verification of PR 109 (coordinating session, on `420abd0`)
+
+No P0, no P1. What it asked for before the merge, fixed in `d0c2b7d` (nothing under `cantus/` changed):
+
+| Finding | Disposition |
+|---|---|
+| No test registers a student's wider route before the channel's; a guard that exempts when any matching route is declared under `/channels/` passed every test and reopened K1 | fixed: shape `student-before-the-channel`; mutation M21 fails that case alone |
+| The boundary test had lost its force since "no route" is checked: comparisons without the slash passed | fixed: four shapes whose declared path only begins like `/channels/`; M22, M23, M24 |
+| The serve page did not name a route or router class with its own `matches()` | fixed, both locales |
+| F3's disposition was wrong | corrected above, page and test |
+| Smaller survivors: last partial match, `except` narrowed to `RuntimeError`, routes frozen at the first request | fixed: M25, M26, M27 |
+| Smaller survivor: the `isinstance(path, str)` test removed | dropped: the same behaviour, since `f"{None}/"` does not begin with `/channels/` either |
+| `app.router` replaced after the first request: the guard reads the new router, the application serves the old one | dropped: contrived, as the verification says; recorded here |
+
+## Delta review of those fixes
+
+| Round | Diff | Result | Disposition |
+|---|---|---|---|
+| 4 | `d0c2b7d` | 0 high, 0 medium, 4 low: the test's docstring gave the wrong reason; "outside `/channels/`" missing from the preflight sentence; the advice on classes with their own `matches()` covered one direction only, and not where it applies | fixed in `a5d480e` |
+| 5 | `a5d480e` | 0 high, 0 medium, 2 P2, 2 low: the advice did not say that a channel's own route must not be such a class, nor that nested routers count; "do not call that method" is not literally true | both P2 fixed in the commit that adds this table, in the reviewer's own words. The low points were left: one is an addition to a sentence that says "can", one is style |
+
+The two sentences of the last fix (serve page, `matches()`, both locales) had no further `harness-reviewer` run. The coordinating
+session, which reads this difference before the merge, was asked to review them. What they say was run: a class that takes or
+declines more than FastAPI would opens a route when it shares a router with the channel's route, nested routers included, and is
+refused with 403 when it sits in a router of its own.
+
