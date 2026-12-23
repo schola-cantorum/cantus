@@ -7,8 +7,8 @@
 | Function | Direction | Dependency |
 | --- | --- | --- |
 | `expose_as_anthropic_memory_tool(memory)` | cantus → Anthropic API | core install (no external SDK) |
-| `export_as_mcp_server(tools, *, name, version)` | cantus → MCP server | `pip install cantus-agent[mcp]` |
-| `import_mcp_server(*, transport, command_or_url)` | MCP server → cantus | `pip install cantus-agent[mcp]` |
+| `export_as_mcp_server(tools, *, name, version)` | cantus → MCP server | `pip install "cantus-agent[mcp]"` |
+| `import_mcp_server(*, transport, command_or_url)` | MCP server → cantus | `pip install "cantus-agent[mcp]"` |
 
 Design principles:
 
@@ -161,12 +161,12 @@ On top of the three v0.3.2 MVP pieces (MCP server, MCP client, Anthropic Memory)
 
 | Function | Direction | Dependency |
 | --- | --- | --- |
-| `expose_as_langchain_tool(tool)` | cantus → LangChain | `pip install cantus-agent[langchain]` |
-| `import_langchain_tool(tool)` | LangChain → cantus | `pip install cantus-agent[langchain]` |
-| `expose_as_dspy_tool(tool)` | cantus → DSPy | `pip install cantus-agent[dspy]` |
-| `import_dspy_tool(tool)` | DSPy → cantus | `pip install cantus-agent[dspy]` |
-| `expose_as_hf_tool(tool)` | cantus → HuggingFace `smolagents.Tool` (export only in v0.3.3; import added in v0.3.4) | `pip install cantus-agent[huggingface]` |
-| `expose_as_openhands_action(tool)` | cantus → OpenHands (export only) | `pip install cantus-agent[openhands]` (Python 3.12 only) |
+| `expose_as_langchain_tool(tool)` | cantus → LangChain | `pip install "cantus-agent[langchain]"` |
+| `import_langchain_tool(tool)` | LangChain → cantus | `pip install "cantus-agent[langchain]"` |
+| `expose_as_dspy_tool(tool)` | cantus → DSPy | `pip install "cantus-agent[dspy]"` |
+| `import_dspy_tool(tool)` | DSPy → cantus | `pip install "cantus-agent[dspy]"` |
+| `expose_as_hf_tool(tool)` | cantus → HuggingFace `smolagents.Tool` (export only in v0.3.3; import added in v0.3.4) | `pip install "cantus-agent[huggingface]"` |
+| `expose_as_openhands_action(tool)` | cantus → OpenHands (export only) | `pip install "cantus-agent[openhands]"` (Python 3.12 only) |
 
 The design principles carry over from the v0.3.2 `adapters.md`: pure wrapper layer, `Tool.spec_for_llm()` shape unchanged, `Registry.KINDS` unchanged, and no `Adapter` ABC. Error naming reuses the `<framework>_handshake_failed` / `<framework>_remote_error` convention.
 

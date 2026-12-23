@@ -1,0 +1,78 @@
+Raw pytest output, long lines cut at 240 characters.
+
+## Row 1 red: tests/docs/test_install_pin.py -k double_quotes, pages as on main
+E   AssertionError: assert ['docs/site/p... quotes', ...] == []
+E     Left contains 8 more items, first extra item: 'docs/site/protocols/adapters.md:10: | `export_as_mcp_server(tools, *, name, version)` | cantus → MCP server | `pip install cantus-agent[mcp]` | — put the requirement in double quotes'
+E   AssertionError: assert ['docs/site/q...ouble quotes'] == []
+E     Left contains 4 more items, first extra item: 'docs/site/quickstart-desktop.md:77: pip install cantus-agent[serve] — put the requirement in double quotes'
+E   AssertionError: assert ['docs/site/z... quotes', ...] == []
+E     Left contains 8 more items, first extra item: 'docs/site/zh-tw/protocols/adapters.md:10: | `export_as_mcp_server(tools, *, name, version)` | cantus → MCP server | `pip install cantus-agent[mcp]` | — put the requirement in double q
+E   AssertionError: assert ['docs/site/z...ouble quotes'] == []
+E     Left contains 4 more items, first extra item: 'docs/site/zh-tw/quickstart-desktop.md:77: pip install cantus-agent[serve] — put the requirement in double quotes'
+E   AssertionError: assert ['docs/quicks...ouble quotes'] == []
+E     Left contains 2 more items, first extra item: 'docs/quickstart-desktop.md:71: pip install cantus-agent[serve] — put the requirement in double quotes'
+E   assert ['README.md:5... quotes', ...] == []
+E     Left contains 7 more items, first extra item: "README.md:53: pip install 'cantus-agent[runtime]==0.7.0' — put the requirement in double quotes"
+E   assert ['README.zhTW... quotes', ...] == []
+E     Left contains 7 more items, first extra item: "README.zhTW.md:53: pip install 'cantus-agent[runtime]==0.7.0' — put the requirement in double quotes"
+FAILED tests/docs/test_install_pin.py::test_page_writes_extras_in_double_quotes[docs/site/protocols/adapters.md]
+FAILED tests/docs/test_install_pin.py::test_page_writes_extras_in_double_quotes[docs/site/quickstart-desktop.md]
+FAILED tests/docs/test_install_pin.py::test_page_writes_extras_in_double_quotes[docs/site/zh-tw/protocols/adapters.md]
+FAILED tests/docs/test_install_pin.py::test_page_writes_extras_in_double_quotes[docs/site/zh-tw/quickstart-desktop.md]
+FAILED tests/docs/test_install_pin.py::test_page_writes_extras_in_double_quotes[docs/quickstart-desktop.md]
+FAILED tests/docs/test_install_pin.py::test_page_writes_extras_in_double_quotes[README.md]
+FAILED tests/docs/test_install_pin.py::test_page_writes_extras_in_double_quotes[README.zhTW.md]
+================= 7 failed, 54 passed, 44 deselected in 0.12s ==================
+
+## Row 1 green: same command after the page edits
+====================== 61 passed, 44 deselected in 0.10s =======================
+
+## Row 2 red: requirement rule added, channel pages as on main
+E   AssertionError: assert ['docs/site/c...ouble quotes'] == []
+E     Left contains one more item: 'docs/site/channels/discord.md:9: - `cantus-agent[serve]>=0.7.0` and `cloudflared` installed. — put the requirement in double quotes'
+E   AssertionError: assert ['docs/site/c...ouble quotes'] == []
+E     Left contains one more item: 'docs/site/channels/google-chat.md:11: - `cantus-agent[serve]>=0.7.0` installed. — put the requirement in double quotes'
+E   AssertionError: assert ['docs/site/c...ouble quotes'] == []
+E     Left contains one more item: 'docs/site/channels/line.md:8: - `cantus-agent[serve]>=0.7.0` and `cloudflared` installed. — put the requirement in double quotes'
+E   AssertionError: assert ['docs/site/c...ouble quotes'] == []
+E     Left contains one more item: 'docs/site/channels/telegram.md:8: - `cantus-agent[serve]>=0.7.0` and `cloudflared` installed. — put the requirement in double quotes'
+E   AssertionError: assert ['docs/site/z...ouble quotes'] == []
+E     Left contains one more item: 'docs/site/zh-tw/channels/discord.md:9: - 已安裝 `cantus-agent[serve]>=0.7.0` 與 `cloudflared`。 — put the requirement in double quotes'
+E   AssertionError: assert ['docs/site/z...ouble quotes'] == []
+E     Left contains one more item: 'docs/site/zh-tw/channels/google-chat.md:11: - 已安裝 `cantus-agent[serve]>=0.7.0`。 — put the requirement in double quotes'
+E   AssertionError: assert ['docs/site/z...ouble quotes'] == []
+E     Left contains one more item: 'docs/site/zh-tw/channels/line.md:8: - 裝好 `cantus-agent[serve]>=0.7.0` 和 `cloudflared`。 — put the requirement in double quotes'
+E   AssertionError: assert ['docs/site/z...ouble quotes'] == []
+E     Left contains one more item: 'docs/site/zh-tw/channels/telegram.md:8: - 已經裝好 `cantus-agent[serve]>=0.7.0` 與 `cloudflared`。 — put the requirement in double quotes'
+FAILED tests/docs/test_install_pin.py::test_page_writes_extras_in_double_quotes[docs/site/channels/discord.md]
+FAILED tests/docs/test_install_pin.py::test_page_writes_extras_in_double_quotes[docs/site/channels/google-chat.md]
+FAILED tests/docs/test_install_pin.py::test_page_writes_extras_in_double_quotes[docs/site/channels/line.md]
+FAILED tests/docs/test_install_pin.py::test_page_writes_extras_in_double_quotes[docs/site/channels/telegram.md]
+FAILED tests/docs/test_install_pin.py::test_page_writes_extras_in_double_quotes[docs/site/zh-tw/channels/discord.md]
+FAILED tests/docs/test_install_pin.py::test_page_writes_extras_in_double_quotes[docs/site/zh-tw/channels/google-chat.md]
+FAILED tests/docs/test_install_pin.py::test_page_writes_extras_in_double_quotes[docs/site/zh-tw/channels/line.md]
+FAILED tests/docs/test_install_pin.py::test_page_writes_extras_in_double_quotes[docs/site/zh-tw/channels/telegram.md]
+================= 8 failed, 53 passed, 44 deselected in 0.11s ==================
+
+## Row 2 green: same command after the page edits
+====================== 61 passed, 44 deselected in 0.10s =======================
+
+## Row 3 red: -k calls_missing, model-providers.md as on main
+E   AssertionError: assert {'ollama', 'omlx'} == set()
+E     
+E     Extra items in the left set:
+E     'omlx'
+E     'ollama'
+E     Use -v to get more diff
+E   AssertionError: assert {'ollama', 'omlx'} == set()
+E     
+E     Extra items in the left set:
+E     'omlx'
+E     'ollama'
+E     Use -v to get more diff
+FAILED tests/docs/test_install_pin.py::test_an_extra_the_page_calls_missing_is_not_declared[en]
+FAILED tests/docs/test_install_pin.py::test_an_extra_the_page_calls_missing_is_not_declared[zh-tw]
+====================== 2 failed, 105 deselected in 0.07s =======================
+
+## Row 3 green: same command after the page edits
+====================== 2 passed, 155 deselected in 0.05s =======================

@@ -2,7 +2,7 @@
 id: T-0048
 title: Install commands with extras in the documentation work in zsh
 epic: 0000-maintenance
-status: processing
+status: review
 blocked_by: [T-0042]
 lightweight_reason: Changes documentation pages and adds documentation tests. No file under cantus/ changes, so neither runtime behaviour nor public API does; no workflow, dependency or guard-script change, so stage 7 does not run.
 ---

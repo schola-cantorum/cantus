@@ -1,0 +1,22 @@
+control (no change): PASS - 157 passed in 0.21s
+row 5 | drop pip install | CAUGHT | 17 failed, 140 passed in 0.29s; by test_the_quote_check_rejects_a_command_outside_double_quotes
+row 5 | drop pip3 install | CAUGHT | 2 failed, 155 passed in 0.23s; by test_the_quote_check_rejects_a_command_outside_double_quotes
+row 5 | drop uv add | CAUGHT | 2 failed, 155 passed in 0.24s; by test_the_quote_check_rejects_a_command_outside_double_quotes
+row 5 | drop uv tool install | CAUGHT | 2 failed, 155 passed in 0.21s; by test_the_quote_check_rejects_a_command_outside_double_quotes
+row 5 | drop pipx install | CAUGHT | 2 failed, 155 passed in 0.22s; by test_the_quote_check_rejects_a_command_outside_double_quotes
+row 5 | drop the version rule | CAUGHT | 1 failed, 156 passed in 0.19s; by test_the_quote_check_rejects_a_bare_requirement_with_a_version
+row 5 | drop the fence rule | CAUGHT | 1 failed, 156 passed in 0.20s; by test_the_quote_check_rejects_any_bare_extra_in_a_shell_fence
+row 5 | read shell fences only | CAUGHT | 24 failed, 133 passed in 0.28s; by test_the_quote_check_rejects_a_command_outside_double_quotes
+row 6 | do not stop at a backtick | CAUGHT | 8 failed, 149 passed in 0.24s; by test_the_quote_check_accepts_quoted_commands_and_other_brackets; also test_page_writes_extras_in_double_quotes
+row 6 | do not stop at a vertical bar | CAUGHT | 1 failed, 156 passed in 0.19s; by test_the_quote_check_accepts_quoted_commands_and_other_brackets
+row 6 | ignore double quotes | CAUGHT | 28 failed, 129 passed in 0.32s; by test_the_quote_check_accepts_quoted_commands_and_other_brackets; also test_page_writes_extras_in_double_quotes
+row 7 | list only the English pages | CAUGHT | 1 failed, 127 passed in 0.21s; by test_the_quote_check_covers_every_page
+row 8 | bare command: shell fence | CAUGHT | 1 failed, 156 passed in 0.26s; by test_page_writes_extras_in_double_quotes[docs/site/quickstart-desktop.md]
+row 8 | bare command: table cell | CAUGHT | 1 failed, 156 passed in 0.24s; by test_page_writes_extras_in_double_quotes[docs/site/protocols/adapters.md]
+row 8 | bare requirement: channel page | CAUGHT | 1 failed, 156 passed in 0.26s; by test_page_writes_extras_in_double_quotes[docs/site/channels/line.md]
+row 8 | bare command: zh-tw page | CAUGHT | 1 failed, 156 passed in 0.24s; by test_page_writes_extras_in_double_quotes[docs/site/zh-tw/quickstart-desktop.md]
+row 8 | single quotes: README | CAUGHT | 1 failed, 156 passed in 0.21s; by test_page_writes_extras_in_double_quotes[README.md]
+row 4 | rename an extra, en | CAUGHT | 1 failed, 156 passed in 0.22s; by test_every_extra_in_the_provider_table_is_declared[en]
+row 4 | rename an extra, zh-tw | CAUGHT | 1 failed, 156 passed in 0.22s; by test_every_extra_in_the_provider_table_is_declared[zh-tw]
+row 3 | old statement back, en | CAUGHT | 1 failed, 156 passed in 0.17s; by test_an_extra_the_page_calls_missing_is_not_declared[en]
+row 3 | old statement back, zh-tw | CAUGHT | 1 failed, 156 passed in 0.16s; by test_an_extra_the_page_calls_missing_is_not_declared[zh-tw]
