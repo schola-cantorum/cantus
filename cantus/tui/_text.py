@@ -13,33 +13,44 @@ text through a :class:`Bounded`, which cuts and leaves out, and remembers that i
 from __future__ import annotations
 
 import unicodedata
-from collections.abc import Iterable
+from collections.abc import Callable, Collection, Iterable
 from itertools import islice
-from typing import Any
+from typing import Any, TypeVar
 
 # Shown in place of a value whose shape is not the expected one.
 MALFORMED = "?"
 
+# More marks than this on one letter are shown as codes. They take no width of their own, so a
+# short value could hold thousands, and a table with such cells takes seconds to scroll sideways.
+_MARKS_LIMIT = 4
+
 # Follows a value that was cut, and a list on one line that goes on.
 CUT = "…"
 
-# What one pane draws at most; the sizes count characters as shown. A pane of lines above
-# PANE_LIMIT holds the keys for more than a second, if its characters are distinct and wide.
+# What one pane draws at most; the sizes count characters as shown. Without PANE_LIMIT an answer
+# within the size limit can hold the keys for more than a second: measuring the width of text that
+# is not all ASCII is slow.
 ROW_LIMIT = 1000  # rows of a table, or lines
-PANE_LIMIT = 100_000  # a pane of lines
-VALUE_LIMIT = 2000  # one value
+PANE_LIMIT = 100_000  # the rows or lines of one pane together
+VALUE_LIMIT = 500  # one value; scrolling a table sideways takes time by the square of its cells' length
 LINE_LIMIT = 80  # a value that other lines repeat, or that has lines to keep in view below it
-HEALTH_LIMIT = 32  # the same in Health, which has five lines of 48 columns on a small terminal
+HEALTH_LIMIT = 24  # the same in Health, which has five lines of 48 columns on a small terminal
+
+Part = TypeVar("Part")
 
 # Unicode categories with no visible glyph of their own: controls (C0, DEL, C1), format
 # characters (bidi overrides, zero-width), lone surrogates, line and paragraph separators.
 _INVISIBLE = frozenset({"Cc", "Cf", "Cs", "Zl", "Zp"})
 
+# Marks that are drawn on the letter before them. The vowels and finals of old Hangul, which are
+# letters to Unicode, are drawn that way too.
+_MARKS = frozenset({"Mn", "Me"})
+
 
 def escape(text: str, limit: int | None = None) -> str:
     r"""Show each invisible character of ``text`` as ``\xNN``, ``\uNNNN`` or ``\UNNNNNNNN``.
 
-    A newline is escaped too: a pane draws one value per line, and a value that could start a
+    So are the marks after the fourth on one letter. A newline is escaped too: a pane draws one value per line, and a value that could start a
     line of its own could pass for another. A backslash stays as it is. The result is cut to
     ``limit`` characters, never inside an escape.
     """
@@ -49,9 +60,12 @@ def escape(text: str, limit: int | None = None) -> str:
 def _escape(text: str, limit: int | None) -> tuple[str, bool]:
     """The escaped text, and whether it was cut."""
     shown: list[str] = []
-    length = 0
+    length = marks = 0
     for character in text:
-        part = _shown(character)
+        category = unicodedata.category(character)
+        marks = marks + 1 if category in _MARKS or "\u1160" <= character <= "\u11ff" else 0
+        coded = category in _INVISIBLE or marks > _MARKS_LIMIT
+        part = _code(character, category) if coded else character
         length += len(part)
         if limit is not None and length > limit:
             return "".join(shown), True
@@ -59,10 +73,7 @@ def _escape(text: str, limit: int | None) -> tuple[str, bool]:
     return "".join(shown), False
 
 
-def _shown(character: str) -> str:
-    category = unicodedata.category(character)
-    if category not in _INVISIBLE:
-        return character
+def _code(character: str, category: str) -> str:
     point = ord(character)
     if category == "Cc":
         return f"\\x{point:02x}"
@@ -85,7 +96,7 @@ class Bounded:
         self.cut = False
 
     def text(self, value: Any, limit: int | None = VALUE_LIMIT) -> str:
-        """:func:`as_text`, cut to ``limit`` characters."""
+        """:func:`as_text`, cut to ``limit`` characters and then marked with ``…``."""
         if value is None:
             return ""
         if isinstance(value, bool) or not isinstance(value, (str, int, float)):
@@ -96,37 +107,45 @@ class Bounded:
             shown += CUT
         return shown
 
-    def rows(self, items: list[Any]) -> list[Any]:
-        """The items that become rows of a table."""
-        self.hidden = max(0, len(items) - ROW_LIMIT)
-        return items[:ROW_LIMIT]
+    def count(self, value: Any, limit: int = VALUE_LIMIT) -> str:
+        """:func:`as_count`, cut like a text: a number can have thousands of digits."""
+        return self.text(value, limit) if is_count(value) else MALFORMED
+
+    def rows(self, rows: Iterable[tuple[str, ...]], total: int) -> list[tuple[str, ...]]:
+        """The first of ``total`` rows, each the texts of its cells."""
+        fitting = _fitting(islice(rows, ROW_LIMIT), lambda row: sum(map(len, row)), PANE_LIMIT)
+        self.hidden = total - len(fitting)
+        return fitting
 
     def lines(self, lines: Iterable[str], total: int) -> str:
         """The first of ``total`` lines, and how many more there are.
 
         Takes no more from ``lines`` than it needs to know that the next one does not fit.
         """
-        fitting = _fitting(islice(lines, ROW_LIMIT), PANE_LIMIT, separator=1)
+        fitting = _fitting(islice(lines, ROW_LIMIT), len, PANE_LIMIT, separator=1)
         self.hidden = total - len(fitting)
         if self.hidden:
             fitting.append(f"{CUT} {self.hidden} more not shown")
         return "\n".join(fitting)
 
-    def listed(self, values: Iterable[Any], limit: int) -> tuple[str, int]:
-        """Whole values in one line, separated by commas, and how many of them there are."""
-        fitting = _fitting((self.text(value) for value in values), limit, separator=2)
-        return ", ".join(fitting), len(fitting)
+    def listed(self, values: Collection[Any], limit: int) -> tuple[str, int]:
+        """Whole values in one line, ending in ``, …`` when some are left out, and how many are."""
+        fitting = _fitting((self.text(value) for value in values), len, limit, separator=2)
+        left_out = len(values) - len(fitting)
+        return ", ".join([*fitting, CUT] if left_out else fitting), left_out
 
 
-def _fitting(parts: Iterable[str], limit: int, separator: int) -> list[str]:
+def _fitting(
+    parts: Iterable[Part], size_of: Callable[[Part], int], limit: int, separator: int = 0
+) -> list[Part]:
     """The parts, from the first on, that have ``limit`` characters with their separators.
 
-    The first one always fits: a value is cut to less than every limit, but for its ``…``.
+    The first one is always taken: alone it is over a limit by the ``…`` of its values at most.
     """
-    fitting: list[str] = []
+    fitting: list[Part] = []
     size = -separator
     for part in parts:
-        size += separator + len(part)
+        size += separator + size_of(part)
         if fitting and size > limit:
             break
         fitting.append(part)

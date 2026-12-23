@@ -180,7 +180,7 @@ def test_format_dataflow_isolated_node_prints_header_and_label_falls_back_to_id(
     assert "lonely [tool]" in format_dataflow(graph)
 
 
-def test_format_replay_renders_steps_in_order_untruncated() -> None:
+def test_format_replay_renders_steps_in_order_with_an_ordinary_summary_in_full() -> None:
     from cantus.tui.widgets import format_replay
 
     long_summary = "hi there " * 12
@@ -191,7 +191,7 @@ def test_format_replay_renders_steps_in_order_untruncated() -> None:
     lines = format_replay(steps).splitlines()
     assert "CallToolAction" in lines[0]
     assert "ToolObservation" in lines[1]
-    # Untruncated: the full long summary survives intact.
+    # 108 characters are far below the limit of one value.
     assert long_summary in format_replay(steps)
 
 

@@ -67,18 +67,22 @@ A line about `/health` starts with `—` in place of `up`. If the server refuses
 The TUI shows everything a server sends as plain text:
 
 - `?` stands for a value that is missing or of the wrong kind, such as a list where a name belongs.
-- A control or formatting character, which would act on your terminal or hide or reorder text, is shown as a code: `\x1b` is the escape character, `\x0a` a line break, `\u202e` a character that reverses the text after it.
+- A control or formatting character, which would act on your terminal or hide or reorder text, is shown as a code: `\x1b` is the escape character, `\x0a` a line break, `\u202e` a character that reverses the text after it. More than four accents or other marks on one letter are shown as codes too, such as `\u0301`.
 
 ## When a server sends a lot
 
 So that the keys keep working, each pane draws a limited amount, and the title in its top border says when something is missing:
 
+The number is only an example.
+
 | Title ends with | What it means |
 | --- | --- |
-| `· 1 hidden` | Rows, lines, or gated routes are left out, and this is how many. A table shows its first 1000 rows; Dataflow and the Inspector show their first 1000 lines, or fewer if those have more than 100,000 characters together, and their last line repeats the number: `… 1 more not shown`. Permissions shows paths up to 100,000 characters |
-| `· long text cut` | Nothing is left out, but a long value is shortened. `…` stands where it was cut |
+| `· 1 hidden` | Rows, lines, or gated routes are left out, and this is how many. A pane shows its first 1000 rows or lines, or fewer if those have more than 100,000 characters together; for the paths in Permissions only the 100,000 characters count. In Dataflow and the Inspector the last line repeats the number: `… 1 more not shown` |
+| `· long text cut` | No row or line is left out, but a long value is shortened |
 
-A value is cut after 2,000 characters. Where a long one would push other lines out of view, or be repeated on many lines, it is shorter: 80 characters in the arrows of Dataflow, the first line of the Inspector, and `auth_mode` in Permissions, and 32 in Health. The number of runs in Health and the mark on a tool in use still count the whole list.
+`…` stands where a value was cut, also in a pane whose title gives a number. When a tool has too many arguments, or Permissions too many paths, the list ends with `, …` and the names after it are not shown.
+
+A value is cut after 500 characters. Where a long one would push other lines out of view, or be repeated on many lines, each value has less room: 80 characters in the arrows of Dataflow, the first line of the Inspector, and `auth_mode` in Permissions, and 24 in Health. A code such as `\x1b` counts as the four characters you see. The number of runs in Health and the mark on a tool in use still count the whole list.
 
 To read a long list, press `p` first: each refresh rebuilds the list, and it could jump back to the top.
 

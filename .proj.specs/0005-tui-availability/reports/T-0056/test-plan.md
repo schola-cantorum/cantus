@@ -17,34 +17,39 @@ All count characters **as shown**, so after escaping. A cut never falls inside a
 
 | Limit | Applies to | Chosen for |
 |---|---|---|
-| **100,000** for one text pane | Dataflow, Inspector, and `gated_routes` in Permissions. Whole lines (or routes) in order while they fit; from the first that does not fit on, they are hidden and counted | speed, measured |
-| **2,000** for one value | a table cell, a field of a step, a node's label and kind, one route; the argument names of a Tool, by whole names | readability; it also ends the cost of one very wide cell |
+| **100,000** for one pane | every table, Dataflow, Inspector, and `gated_routes` in Permissions. Whole rows, lines or routes in order while they fit; from the first that does not fit on, they are hidden and counted | speed, measured |
+| **500** for one value | a table cell, a field of a step, a node's label and kind, one route; the argument names of a Tool, by whole names | speed: a step sideways in a table takes time by the square of a cell's length |
 | **80** for a value in a fixed line | `source` and `status` in the Inspector's header, `auth_mode` in Permissions; the spec already has 80 for the two values of an edge line | the lines below stay in view |
-| **32** for a value in Health | `cantus_version`, `auth_mode`, the queue depth | Health has five lines of 48 columns on a terminal of 80×24 |
+| **24** for a value in Health | `cantus_version`, `auth_mode`, the queue depth | Health has five lines of 48 columns on a terminal of 80×24 |
+| **4** marks on one letter | everywhere; the marks after them are shown as codes, `\u0301` | speed: they take no width of their own, so they pass every other limit cheaply |
 
-What counts to the 100,000: the lines and the breaks between them; not the line `… N more not shown`, nor the
+What counts to the 100,000: the cells; the lines and the breaks between them; not the line `… N more not shown`, nor the
 Inspector's header. 100,000 is also the least round number that keeps the spec's own worst case TR-78 whole (1000 lines,
 about 91,000 characters).
 
-**Measured** on the baseline, Apple M1, longest time the event loop stood still in one poll (`measure/baseline.txt`; the scripts are
-beside it):
+**These are not the numbers of the plan as adopted.** That had 2,000 for a value, 32 in Health, no limit for the sum of a table and none
+for marks, and said that a table could not be slow. The reviews of stages 6 and 7 and a repeated measurement showed that wrong
+(`stage6.md`): text that is not all ASCII is slow to measure, and the `…` after a cut makes it so. The first build stood still for 1.4 to
+1.7 s, and 2.5 to 5.5 s for one step sideways in a table of accents.
 
-| What one poll drew | 140×40 | 80×24 |
+**Measured** on an Apple M1, longest time the event loop stood still in one poll, 0.7.1 and the ticket's code (`measure/*.txt`; every line of
+`run.sh` and `shapes.py` is there):
+
+| What one poll drew | 0.7.1 | Ticket |
 |---|---|---|
-| trace of 200,000 distinct Chinese characters; with both tables full of U+007F | 0.77 s; **1.06 s** | |
-| trace of 100,000 distinct Chinese characters; with both tables full of U+007F | 0.45 s; 0.73 s | 0.73 s with tables |
-| trace of 50,000 distinct Chinese characters, with both tables full of U+007F | 0.43 s | |
-| trace of 100,000: `x`; U+007F; joined emoji | 0.08; 0.08; 0.21 s | 0.49 s emoji with tables |
-| both tables full of U+007F, 4,000,000 characters as shown | 0.36 s | |
-| a table with one cell of 200,000 characters: `x`; Chinese | 0.25 s; 0.53 s | |
-| a text pane of 4,000,000 characters (U+007F) | 1.15 s; `auth_mode` 1.67 s | |
+| **the worst known:** a trace of 100,000 distinct characters and two full tables with one Chinese character in every value; 140×40, 80×24 | 1.24 s, 1.24 s | **0.43 s, 0.44 s** |
+| the same with a trace of 200,000 | 1.56 s | 0.40 s |
+| the two tables alone | 0.86 s | 0.13 s |
+| one cell of 900,000 × U+007F | 2.34 s | 0.10 s |
+| `auth_mode` of 1,000,000 × U+007F | 1.95 s | 0.02 s |
+| a trace of 100,000 distinct characters while the cursor is on another row (processor time) | 0.39 s | 0.44 s |
+| one step sideways past marks: U+FE0F; U+0301 (processor time) | 5.53 s; 2.55 s | 0.01 s |
 
-200,000, the first proposal, breaks the 1 s of M4 on this machine. 50,000 would leave more room, but would break TR-78.
-Tables get no limit for their sum: 1 MiB cannot make them slower than the row above. This departs from the ticket's
-words "for every pane … and for table cells", which are met here by the limit for each cell.
+With 200,000 for a pane the worst case would take about twice as long, too close to the 1 s of M4 on this machine and over it on a slower one.
+50,000 takes half (0.20 s), but breaks TR-78.
 
-**What a user can lose.** The end of a description or a step's summary over 2,000 characters, argument names past about 150,
-and the end of a trace whose lines average more than 100 characters over 1000 steps. The trace of the harness itself has lines of
+**What a user can lose.** The end of a description or a step's summary over 500 characters, argument names past about 40, the end
+of a trace whose lines average more than 100 characters over 1000 steps, and Tools after about 200 whose descriptions all have 500. The trace of the harness itself has lines of
 about 80 characters.
 
 ## How the spec is read
@@ -55,7 +60,7 @@ the line `… N more not shown` counts everything hidden, whichever limit hid it
 
 ## The notice
 
-`{title} · N hidden` when rows, lines or routes are left out; else `{title} · long text cut` when a value of this pane was cut (`…` shows where); else
+`{title} · N hidden` when rows, lines or routes are left out; else `{title} · long text cut` when a value of this pane was cut (`…` shows where) or argument names were left out; else
 `{title}`. `{title}` is the pane's class attribute `BORDER_TITLE`. Not reported as cut: the short run id, which is a prefix by design, and
 a refusal's reason, which the client has cut at 120 since 0.7.1. Both notices fit the 26 columns of Sessions on 80×24.
 
@@ -76,18 +81,19 @@ a refusal's reason, which the client has cut at 120 since 0.7.1. Both notices fi
 | 13 | R | Ids that collide do not slow it down | AC-12; TR-80, C2-2 | 32,000 nodes; 30,000 edges by `source`; 30,000 edges by `target`, with nodes of those ids; under 1 s; speed row |
 | 14 | G | The ids `1` and `"1"` stay apart | AC-12; TR-80 | Mutation: key by the text alone |
 | 15 | G | Nothing of a hidden entry is built | AC-12; TR-81 | entries after the last drawn one that raise when their text is read. Mutation: build all, then cut. And 500,000 zeros as steps, nodes, edges under 1 s |
-| 16 | R | Every value is cut at 2,000 characters as shown | R2-4; TR-52 as read here | 2000, 2001; `x` followed by U+007F, so that the limit falls inside an escape; every column of the tables; a step's fields; a node's label and kind; a route |
-| 17 | R | Argument names are cut by whole names | R2-4 | names that fill 2,000 exactly, and one more |
-| 18 | R | A text pane stops at 100,000 characters; helper and title give the same N | R2-4 | lines that fill it exactly, and one more; a long line that does not fit followed by short ones, which are hidden too; routes |
-| 19 | R | Long values in Health, Permissions and the Inspector's header push nothing out of view | R2-4 | each of 5,000 characters, the depth of 4,000 digits; on 80×24 the last line is drawn |
-| 20 | R | One poll hands Textual a bounded amount of text | M4 | one body per pane of 1 MiB of U+007F: at most 100,200 characters in a text pane and 2,001 in a cell. Counts, so it does not depend on the machine |
-| 21 | R | Both pages quote the two notices and state the limits | AC-15; TR-58, TR-59 | 1000 rows or lines, 2,000 and 100,000 characters, what `…` means, `p` to read a long list, Tools shows the first 1000 |
+| 16 | R | Every value is cut at 500 characters as shown | R2-4; TR-52 as read here | 500, 501; `x` followed by U+007F, so that the limit falls inside an escape; every column of the tables, numbers included; a step's fields; a node's label and kind; a route |
+| 17 | R | Argument names are cut by whole names | R2-4 | names that fill 500 exactly, and one more |
+| 18 | R | A pane stops at 100,000 characters; helper and title give the same N | R2-4 | lines that fill it exactly, and one more; a long line that does not fit followed by short ones, which are hidden too; the three tables, Dataflow, Inspector, routes |
+| 19 | R | Long values in Health, Permissions and the Inspector's header push nothing out of view | R2-4 | each of 5,000 characters, the depth of 4,000 digits; with 100,000 runs on 80×24 the last line is drawn |
+| 20 | R | One poll hands Textual a bounded amount of text | M4 | one body per pane of 1 MiB of U+007F: at most 100,000 characters in a pane, 300 more for the fixed lines around them, and 501 in a cell, 504 with `, …`. Counts, so it does not depend on the machine |
+| 21 | R | Both pages quote the two notices and state the limits | AC-15; TR-58, TR-59 | 1000 rows or lines, 100,000, 500, 80 and 24 characters, what `…` means, `p` to read a long list, Tools shows the first 1000 |
+| 23 | R | Marks after the fourth on one letter are codes; ordinary Thai, Hindi, Hangul and emoji stay as they are; a table of marks can be scrolled sideways | R2-4, M4; security review S-02 | 4, 6, a new letter after them; accents, variation selectors, old Hangul, enclosing marks |
 | 22 | P | Prose of the pages, docstrings, contract list | AC-15 | the promise of "full, untruncated summaries" is gone everywhere |
 
 **Speed rows** (10, 13, 15): the best of three runs in a separate interpreter, because the suite always measures coverage.
 
-Existing assertions that change: none; `test_format_replay_renders_steps_in_order_untruncated` keeps its 108 characters, and its name says
-what it now shows.
+Existing assertions that change: `test_format_replay_renders_steps_in_order_untruncated` keeps its 108 characters under a new name; the text that
+`test_clicking_a_pane_does_not_run_an_action_a_server_wrote` clicks on is three characters shorter, so that Health shows it whole.
 
 ## Design
 
@@ -99,13 +105,14 @@ what it now shows.
 ## Stage 8
 
 On the ticket build, with the harness of T-0051: `control`, `tiny`, `product`, `label`, `collide`, `wide`, `wide-inspector`, `wide-cell`, and two
-new ones: `wide-cell-del` (one cell of 1 MB of U+007F) and `wide-text` (a trace of distinct Chinese characters together with both tables full of
-U+007F, the worst combination above). A press over 1 s fails; one over 0.8 s is reported to the user as too little room.
+new ones: `wide-cell-del` (one cell of 900 kB of U+007F) and `wide-text` (the worst known combination above). A press over 1 s fails; one over 0.8 s is reported to the user as too little room.
 
 ## Not covered
 
 Scrolling these panes by key (out of scope in the spec). Slower machines get no promise; the table above says how the
-numbers scale. The two 32 and 80 limits count characters, not columns: in Health a version of 32 wide characters takes two lines.
+numbers scale. The limits count characters, not columns: in Health a version and
+an `auth_mode` of 24 wide characters push the last value out of view; Permissions shows it. A refusal's reason can do the same, as in 0.7.1. A node's label can imitate the
+line `… N more not shown`, but not the title. Terminals that draw stacked marks over the border.
 
 ## The challenger's objections
 
@@ -113,11 +120,11 @@ numbers scale. The two 32 and 80 limits count characters, not columns: in Health
 |---|---|---|
 | O-1 | 2,000 for `gated_routes` would hide routes an honest server has | Taken: whole routes up to 100,000, and the hidden ones are counted |
 | O-2 | `auth_mode` and `gated_routes` not measured; scripts not kept | Taken: `auth_mode` measured; both are in rows 18 to 20; `measure/` |
-| O-3 | 120 is a third number for the user | Taken: replaced by the spec's 80 and by 32, all four in the table and the pull request |
-| O-4 | Tables have no limit for their sum | Said openly above |
-| O-5, O-6, O-7 | Combinations, distinct characters, other shapes | Measured; they lowered the limit to 100,000 |
-| O-8 | Reasons against the other numbers | Rewritten; 2,000 is said to be a judgement |
-| O-9 | 120 does not keep Health's lines in view; the depth is unbounded | Taken: 32, the depth included; row 19 |
+| O-3 | 120 is a third number for the user | Taken: replaced by the spec's 80 and by 24, all numbers in the table and the pull request |
+| O-4 | Tables have no limit for their sum | First only said openly; the measurements after the reviews proved the objection right, and tables have the limit now |
+| O-5, O-6, O-7 | Combinations, distinct characters, other shapes | Measured; they lowered the limit to 100,000, though the first worst case was not the worst |
+| O-8 | Reasons against the other numbers | Rewritten from the measurements |
+| O-9 | 120 does not keep Health's lines in view; the depth is unbounded | Taken: 24, the depth included; row 19 |
 | O-10, O-11 | When "cut" shows; what `…` means | Taken: defined above; row 21 |
 | O-12, O-13, O-16, O-17 | Rows for seven panes, killer boundaries, collisions by target, smaller data | Taken in rows 5, 6, 13, 16, 18 |
 | O-14 | A 3 s guard passes on the baseline | Taken: row 20 counts characters |

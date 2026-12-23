@@ -102,9 +102,19 @@ async def test_the_page_quotes_the_notices_of_a_pane_that_leaves_something_out()
 
 @pytest.mark.parametrize("page", _PAGES)
 def test_the_page_states_the_limits_the_panes_have(page: str) -> None:
-    from cantus.tui import _text
+    from cantus.tui._text import HEALTH_LIMIT, LINE_LIMIT, PANE_LIMIT, ROW_LIMIT, VALUE_LIMIT
 
     text = (_ROOT / page).read_text(encoding="utf-8")
-    for limit in ("ROW_LIMIT", "PANE_LIMIT", "VALUE_LIMIT", "LINE_LIMIT", "HEALTH_LIMIT"):
-        number = getattr(_text, limit)
-        assert f" {number if number <= 1000 else f'{number:,}'} " in text, limit
+    if page == _PAGES[0]:
+        said = [
+            f"its first {ROW_LIMIT} rows or lines", f"more than {PANE_LIMIT:,} characters together",
+            f"up to the first {ROW_LIMIT}", f"cut after {VALUE_LIMIT:,} characters",
+            f"{LINE_LIMIT} characters in the arrows of Dataflow", f"{HEALTH_LIMIT} in Health",
+        ]
+    else:
+        said = [
+            f"前 {ROW_LIMIT} 列或前 {ROW_LIMIT} 行", f"加起來超過 {PANE_LIMIT:,} 個字元",
+            f"最多前 {ROW_LIMIT} 個", f"一個值最多顯示 {VALUE_LIMIT:,} 個字元",
+            f"是 {LINE_LIMIT} 個字元", f"Health 是 {HEALTH_LIMIT} 個",
+        ]
+    assert [phrase for phrase in said if phrase not in text] == []

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -36,7 +37,7 @@ from tests.tui.test_server_values import StubClient, _app, _drawn_rows, _drawn_t
 pytestmark = pytest.mark.filterwarnings("error::cantus.CantusDeprecationWarning")
 asynchronous = pytest.mark.anyio("asyncio")
 
-ROWS, VALUE, PANE, LINE, HEALTH = 1000, 2000, 100_000, 80, 32
+ROWS, VALUE, PANE, LINE, HEALTH = 1000, 500, 100_000, 80, 24
 TABS = {
     SessionsPane: "1", QueuePane: "1", HealthPane: "1", ToolsPane: "2", PermissionsPane: "3",
     DataflowPane: "4", InspectorPane: "5",
@@ -45,10 +46,10 @@ TITLES = {pane: pane.__name__.removesuffix("Pane") for pane in TABS}
 SIZES = pytest.mark.parametrize("size", [(140, 40), (80, 24)], ids=["140x40", "80x24"])
 
 
-def client(*, steps: Any = (), version: str = "0", **snapshot: Any) -> StubClient:
+def client(*, steps: Any = None, version: str = "0", **snapshot: Any) -> StubClient:
     """A healthy server with one session, of which the arguments replace a part."""
     base: dict[str, Any] = {"sessions": [{"id": "r1"}], "tools": [], "queues": [], "permissions": {}, "dataflow": {}}
-    return StubClient({**base, **snapshot}, {"cantus_version": version}, {"steps": list(steps)})
+    return StubClient({**base, **snapshot}, {"cantus_version": version}, {"steps": steps})
 
 
 def nodes(count: int) -> dict[str, Any]:
@@ -149,19 +150,23 @@ async def test_the_plain_title_comes_back_when_the_reason_is_gone() -> None:
         for after in (
             {},
             {"dataflow": {"nodes": [], "edges": []}, "sessions": [], "tools": [], "queues": []},
-            {"dataflow": 0, "sessions": 0, "tools": 0, "queues": 0, "permissions": 0, "steps": None},
+            {"dataflow": 0, "sessions": 0, "tools": 0, "queues": 0, "permissions": 0, "steps": 0},
         ):
             app = _app(full)
             full.results = client(**reasons).results
             async with app.run_test(size=(140, 40)) as pilot:
                 await pilot.pause()
                 assert {**plain, **noticed} == titles(app)
-                if after.get("steps", 0) is None:
-                    after = {k: v for k, v in after.items() if k != "steps"}
                 full.results = client(**after).results
                 await app.action_refresh()
                 await pilot.pause()
                 assert titles(app) == plain, after
+
+
+def _fails_with_a_reason(pane: Any, bounded: Any = None) -> None:
+    if bounded is not None:
+        raise RuntimeError
+    pane.border_title = pane.BORDER_TITLE
 
 
 @asynchronous
@@ -169,8 +174,12 @@ async def test_a_failing_update_leaves_the_plain_title(monkeypatch: pytest.Monke
     app = _app(client(**{k: v for case in HIDING.values() for k, v in case.items()}))
     async with app.run_test(size=(140, 40)) as pilot:
         await pilot.pause()
-        for pane in TABS:
-            app.query_one(pane).mark_malformed()
+        assert titles(app) != TITLES
+
+        # The last thing an update does before it sets the title.
+        monkeypatch.setattr("cantus.tui.widgets._set_title", _fails_with_a_reason)
+        await app.action_refresh()
+        await pilot.pause()
         assert titles(app) == TITLES
 
 
@@ -191,8 +200,16 @@ async def test_the_notice_is_on_the_screen_without_scrolling(why: str, size: tup
 @asynchronous
 @SIZES
 async def test_a_large_count_fits_into_the_title(size: tuple[int, int]) -> None:
-    app = _app(client(sessions=[0] * 500_000))
+    many = [0] * 500_000
+    app = _app(client(tools=many, queues=many, dataflow={"nodes": many}, steps=many))
     async with app.run_test(size=size) as pilot:
+        await pilot.pause()
+        for pane in (QueuePane, ToolsPane, DataflowPane, InspectorPane):
+            await pilot.press(TABS[pane])
+            await pilot.pause()
+            assert f" {TITLES[pane]} · 499000 hidden " in screen(app)
+        app.query_one(SessionsPane).update_sessions(many)
+        await pilot.press("1")
         await pilot.pause()
         assert " Sessions · 499000 hidden " in screen(app)
 
@@ -204,10 +221,10 @@ async def test_a_pane_in_another_app_draws_its_border_and_keeps_its_own_title() 
 
     class Other(App[None]):
         def compose(self) -> ComposeResult:
-            yield from (Mine(), DataflowPane(), PermissionsPane())
+            yield from (Mine(), *(pane() for pane in TABS if pane is not ToolsPane))
 
     app = Other()
-    async with app.run_test(size=(80, 24)) as pilot:
+    async with app.run_test(size=(80, 60)) as pilot:
         app.query_one(Mine).update_tools([{"name": f"t{i}"} for i in range(3)], set())
         app.query_one(DataflowPane).update_dataflow({"nodes": [{"id": LONG}]})
         await pilot.pause()
@@ -215,8 +232,7 @@ async def test_a_pane_in_another_app_draws_its_border_and_keeps_its_own_title() 
         assert app.query_one(DataflowPane).border_title == "Dataflow · long text cut"
         app.query_one(Mine).update_tools([{}] * 1001, set())
         assert app.query_one(Mine).border_title == "My tools · 1 hidden"
-        for pane in TABS:
-            assert "border" in pane.DEFAULT_CSS
+        assert [t for t in TITLES.values() if f"╭─ {t} " not in screen(app)] == ["Tools"]
 
 
 @asynchronous
@@ -295,9 +311,8 @@ def test_the_two_values_of_an_edge_line_are_cut(raw: str, shown: str) -> None:
         graph = {"nodes": [{"id": "a"}, *([target] if target else [])], "edges": [{"source": "a", "target": to, "label": raw}]}
         lines = format_dataflow(graph).splitlines()
         assert lines[1] == f"  --{shown}--> {shown}", what
-        if what != "no node":
-            full = shown if len(raw) < 80 and raw.isalpha() else None
-            assert lines[2].endswith(" []") and (full is None or lines[2] == f"{full} []")
+        whole = raw.replace("\x7f", r"\x7f")  # a node's own line shows its label in full
+        assert lines[2:] == ([] if what == "no node" else [f"{whole} []"])
 
 
 def test_an_integer_id_and_its_text_stay_apart() -> None:
@@ -377,15 +392,47 @@ async def test_nothing_is_made_of_a_hidden_row() -> None:
 
 # Rows 16 to 20: text.
 
+
+@pytest.mark.parametrize(
+    ("raw", "shown"),
+    [
+        ("e" + "\u0301" * 4, "e" + "\u0301" * 4),
+        ("e" + "\u0301" * 6 + "e\u0301", "e" + "\u0301" * 4 + r"\u0301" * 2 + "e\u0301"),
+        ("\u2764" + "\ufe0f" * 5, "\u2764" + "\ufe0f" * 4 + r"\ufe0f"),
+        ("\u1100" + "\u1161" * 5, "\u1100" + "\u1161" * 4 + r"\u1161"),
+        ("a" + "\u20dd" * 5, "a" + "\u20dd" * 4 + r"\u20dd"),
+        ("ที่นี่ हिन्दी 각 ❤️", "ที่นี่ हिन्दी 각 ❤️"),
+    ],
+    ids=["four", "six, then a new letter", "variation selectors", "old Hangul", "enclosing", "ordinary text"],
+)
+def test_marks_without_a_width_do_not_pile_up(raw: str, shown: str) -> None:
+    assert format_step({"index": 0, "summary": raw}) == f"[0]  ::  :: {shown}"
+
+
+@asynchronous
+async def test_a_table_can_be_scrolled_sideways_past_marks() -> None:
+    """Marks up to the limit of a value held each step for seconds (security review, S-02)."""
+    rows = [{"id": f"r{i}", "source": "yy" + "\u0301" * 1900 + "y" * 98} for i in range(40)]
+    app = _app(client(sessions=rows))
+    async with app.run_test(size=(140, 40)) as pilot:
+        await pilot.pause()
+        sessions = app.query_one(SessionsPane)
+        start = time.thread_time()
+        for _ in range(5):
+            sessions.scroll_to(x=sessions.scroll_x + 20, animate=False)
+            await pilot.pause()
+        assert sessions.scroll_x > 80
+        assert time.thread_time() - start < 5  # it took over 100 s; coverage is on
+
 CUTS = pytest.mark.parametrize(
     ("raw", "shown"),
     [
         ("x" * VALUE, "x" * VALUE),
         ("x" * VALUE + "y", "x" * VALUE + "…"),
-        ("\x7f" * 500, r"\x7f" * 500),
-        ("x" + "\x7f" * 500, "x" + r"\x7f" * 499 + "…"),
+        ("\x7f" * 125, r"\x7f" * 125),
+        ("x" + "\x7f" * 125, "x" + r"\x7f" * 124 + "…"),
     ],
-    ids=["2000", "2001", "500 escapes", "limit inside an escape"],
+    ids=["500", "501", "125 escapes", "limit inside an escape"],
 )
 
 
@@ -406,7 +453,7 @@ async def test_the_values_of_a_cell_and_a_route_are_cut(raw: str, shown: str) ->
         client(
             sessions=[{"id": "r1", "source": raw, "status": raw, "started_at": raw}],
             tools=[{"name": raw, "description": raw, "args_schema": {"properties": {raw: {}}}}],
-            queues=[{"channel": raw, "kind": raw}],
+            queues=[{"channel": raw, "kind": raw}, {"depth": 10**499}, {"depth": 10**500}],
             permissions={"gated_routes": [raw, raw]},
         )
     )
@@ -414,15 +461,20 @@ async def test_the_values_of_a_cell_and_a_route_are_cut(raw: str, shown: str) ->
         await pilot.pause()
         assert _drawn_rows(app.query_one(SessionsPane)) == [["r1", shown, shown, shown, "0"]]
         assert _drawn_rows(app.query_one(ToolsPane)) == [[shown, shown, shown, ""]]
-        assert _drawn_rows(app.query_one(QueuePane)) == [[shown, shown, "—"]]
+        ten = "1" + "0" * 499
+        assert _drawn_rows(app.query_one(QueuePane)) == [[shown, shown, "—"], ["", "", ten], ["", "", ten + "…"]]
+        app.query_one(SessionsPane).update_sessions([{"event_count": 10**500}])
+        assert _drawn_rows(app.query_one(SessionsPane))[0][-1] == ten + "…"
+        app.query_one(SessionsPane).update_sessions(app._client.results["snapshot"]["sessions"])  # type: ignore[union-attr]
         assert _drawn_text(app.query_one(PermissionsPane)).endswith(f"gated_routes: {shown}, {shown}")
-        for pane in (SessionsPane, ToolsPane, QueuePane, PermissionsPane):
+        for pane in (SessionsPane, ToolsPane, PermissionsPane):
             assert app.query_one(pane).border_title == TITLES[pane] + notice
+        assert app.query_one(QueuePane).border_title == "Queue · long text cut"  # the last depth
 
 
 @asynchronous
 async def test_argument_names_are_cut_by_whole_names() -> None:
-    fits = [f"{i:08}" for i in range(200)]  # with ", " between them 1998 characters
+    fits = [f"{i:08}" for i in range(50)]  # with ", " between them 498 characters
     names = {"fits": fits, "one more": [*fits, "a"], "exactly": [*fits[:-1], "x" * 10]}
     schemas = [{"name": n, "args_schema": {"properties": dict.fromkeys(keys)}} for n, keys in names.items()]
     app = _app(client(tools=schemas))
@@ -471,6 +523,44 @@ async def test_a_pane_of_lines_stops_at_its_limit(lengths: list[int], drawn: int
 
 
 @asynchronous
+async def test_the_graph_stops_at_the_same_limit() -> None:
+    graph = {"nodes": [{"id": "x" * 500, "kind": "k" * 496}] * 101}  # with " []" and a break 1000 characters each
+    assert format_dataflow(graph).splitlines()[99:] == ["x" * 500 + f" [{'k' * 496}]", "… 1 more not shown"]
+
+    app = _app(client(dataflow=graph))
+    async with app.run_test(size=(140, 40)) as pilot:
+        await pilot.pause()
+        assert app.query_one(DataflowPane).border_title == "Dataflow · 1 hidden"
+
+
+@asynchronous
+@pytest.mark.parametrize(("last", "hidden"), [(2, 0), (3, 1)], ids=["exactly", "one over"])
+async def test_a_table_stops_at_the_same_limit(last: int, hidden: int) -> None:
+    # 99 rows of 1000 characters, one of 998 and ``last``, and a short one when there is no room for that.
+    texts = ["x" * 1000] * 99 + ["x" * 998 + "y" * last]
+    more = [{}] if hidden else []
+    app = _app(
+        client(
+            sessions=[{"id": "r1", "source": t[:500], "status": t[500:-3], "event_count": 1} for t in texts] + more,
+            tools=[{"name": t[:500], "description": t[500:-1]} for t in texts] + more,
+            queues=[{"channel": t[:500], "kind": t[500:-1]} for t in texts] + more,
+        )
+    )
+    async with app.run_test(size=(140, 40)) as pilot:
+        await pilot.pause()
+        for pane in (SessionsPane, ToolsPane, QueuePane):
+            table = app.query_one(pane)
+            size = sum(len(cell) for row in _drawn_rows(table) for cell in row)
+            assert table.row_count == (100 if not hidden else 99), pane
+            assert size == (PANE if not hidden else 99_000), pane
+            assert table.border_title == TITLES[pane] + (" · 2 hidden" if hidden else "")
+        sessions = app.query_one(SessionsPane)
+        sessions.move_cursor(row=500)
+        await pilot.pause()
+        assert sessions.cursor_row == table.row_count - 1 and sessions.current_session() is not None
+
+
+@asynchronous
 async def test_routes_are_left_out_whole_and_counted() -> None:
     routes = [f"/{i:097}" for i in range(1000)]  # 98 characters and ", ": 99,998 in all
     app = _app(client(permissions={"gated_routes": routes}))
@@ -496,7 +586,7 @@ async def test_long_values_leave_the_lines_below_in_view() -> None:
     app = _app(
         client(
             version=LONG,
-            sessions=[{"id": "r1", "source": LONG, "status": LONG}] * 1000,
+            sessions=[{"id": "r1", "source": LONG, "status": LONG}] + [{"status": "completed"}] * 99_999,
             queues=[{"depth": int("9" * 4000)}],
             permissions={"auth_mode": LONG, "gated_routes": ["/last"]},
             steps=[{"index": "first step"}],
@@ -506,10 +596,10 @@ async def test_long_values_leave_the_lines_below_in_view() -> None:
         await pilot.pause()
         x, nine = "x" * HEALTH + "…", "9" * HEALTH + "…"
         assert _drawn_text(app.query_one(HealthPane)) == (
-            f"up · cantus {x}\nruns 1000 · running 0 · completed 0 · error 0\nmax queue depth {nine} · auth {x}"
+            f"up · cantus {x}\nruns 100000 · running 0 · completed 99999 · error 0\nmax queue depth {nine} · auth {x}"
         )
         assert app.query_one(HealthPane).border_title == "Health · long text cut"
-        assert f"· auth {x}" in screen(app) or f"{x} " in screen(app).split("max queue depth")[1]
+        assert f"{x} " in screen(app).split("max queue depth")[1]
         await pilot.press("3")
         await pilot.pause()
         assert "gated_routes: /last" in screen(app)
@@ -520,7 +610,7 @@ async def test_long_values_leave_the_lines_below_in_view() -> None:
 
 @asynchronous
 @pytest.mark.parametrize("key", ["one value", "many values"])
-async def test_a_body_of_one_mebibyte_gives_textual_a_bounded_amount(key: str) -> None:
+async def test_a_million_characters_give_textual_a_bounded_amount(key: str) -> None:
     """Counts characters, so that it does not depend on the machine."""
     body = "\x7f" * 1_000_000
     values = [body] if key == "one value" else [body[:900]] * 1100
@@ -529,7 +619,7 @@ async def test_a_body_of_one_mebibyte_gives_textual_a_bounded_amount(key: str) -
         client(
             version=body,
             sessions=session,
-            tools=[{"name": v, "args_schema": {"properties": {v: {}}}} for v in values],
+            tools=[{"name": v, "args_schema": {"properties": {v: {}, "b": {}}}} for v in values],
             queues=[{"channel": v} for v in values],
             permissions={"auth_mode": body, "gated_routes": values},
             dataflow={"nodes": [{"id": v, "kind": v} for v in values]},
@@ -540,6 +630,9 @@ async def test_a_body_of_one_mebibyte_gives_textual_a_bounded_amount(key: str) -
         await pilot.pause()
         for pane in (SessionsPane, ToolsPane, QueuePane):
             table = app.query_one(pane)
-            assert max(len(str(cell)) for i in range(table.row_count) for cell in table.get_row_at(i)) == VALUE + 1
-        for text in (HealthPane, PermissionsPane, DataflowPane, InspectorPane):
-            assert len(app.query_one(text).visual.plain) <= PANE + 300, text
+            cells = [len(str(cell)) for i in range(table.row_count) for cell in table.get_row_at(i)]
+            assert max(cells) in (VALUE + 1, VALUE + 4)  # "…" and, after an argument name, ", …"
+            assert sum(cells) <= PANE
+        for text in (PermissionsPane, DataflowPane, InspectorPane):
+            assert len(app.query_one(text).visual.plain) <= PANE + 300, text  # and the lines around it
+        assert len(app.query_one(HealthPane).visual.plain) < 48 * 5

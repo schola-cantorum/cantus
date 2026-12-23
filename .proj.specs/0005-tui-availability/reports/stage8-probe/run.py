@@ -112,11 +112,11 @@ ALONE = {
     "product": Scenario("product", ROLL_UP, (("4", "· 1000000 hidden"),), tab="4"),
     "collide": Scenario("collide", ROLL_UP, (("4", "· 31000 hidden"),), tab="4"),
     "label-small": Scenario("label-small", ROLL_UP, (("4", "LLLLLLLL"),), tab="4"),
-    "wide": Scenario("wide", ROLL_UP, (("1", "runs 1000 ·"),)),
+    "wide": Scenario("wide", ROLL_UP, (("1", "runs 1000 ·"), ("1", "Sessions · "), ("2", "Tools · "), ("2", "dddddddd"))),
     "wide-inspector": Scenario("wide", TRACE + "r0", (("5", "[1] k :: t ::"),), tab="5"),
-    "wide-cell": Scenario("wide-cell", ROLL_UP, (("1", "runs 1000 ·"),)),
+    "wide-cell": Scenario("wide-cell", ROLL_UP, (("1", "runs 1000 ·"), ("1", "· long text cut"))),
     "wide-cell-del": Scenario("wide-cell-del", ROLL_UP, (("1", "runs 1000 ·"), ("1", "· long text cut"))),
-    "wide-text": Scenario("wide-text", TRACE + "r0", (("5", "[1] k :: t ::"), ("5", " hidden")), tab="5"),
+    "wide-text": Scenario("wide-text", TRACE + "r0", (("5", "[1] k :: t ::"), ("5", "Inspector · 145 hidden")), tab="5"),
     "label": Scenario("label", ROLL_UP, (("4", "LLLLLLLL"),), tab="4"),
 }
 

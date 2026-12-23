@@ -13,7 +13,8 @@ chunks          /introspection is a 256 kB body with four sessions, in chunks of
 informational   /introspection is an endless run of `100 Continue` answers
 wide-cell       one session with a source of 900 kB, then 999 small ones
 wide-cell-del   the same with U+007F, which takes one byte and is shown as four characters
-wide-text       two tables full of U+007F, and a trace of 100,000 Chinese characters that are all distinct
+wide-text       two tables of 1000 rows with a long value of U+007F and one Chinese character in each, because
+                text that is not all ASCII is slow to measure, and a trace of 100,000 distinct characters
 wide            1000 sessions and 1000 Tools with long values, 1000 steps; just under 1 MiB
 
 Each request has a line in the log when it starts, `start <time> <number> <mode> <path>`, and one when it
@@ -62,13 +63,13 @@ WIDE = {
 }
 DEL = {
     **BASE,
-    "sessions": [{**session(i), "source": "\x7f" * 250} for i in range(1000)],
-    "tools": [{"name": f"t{i}", "description": "\x7f" * 500} for i in range(1000)],
+    "sessions": [{**session(i), "source": "天" + "\x7f" * 250} for i in range(1000)],
+    "tools": [{"name": f"t{i}", "description": "天" + "\x7f" * 490} for i in range(1000)],
 }
 
 
-def wide_text(i):
-    return "".join(chr(0x4E00 + (100 * i + n) % 20_000) for n in range(100))
+# Two columns wide each: extension A, the unified ideographs, Hangul, and the supplementary ideographs.
+DISTINCT = [chr(c) for r in ((0x3400, 0x4DC0), (0x4E00, 0xA000), (0xAC00, 0xD7A4), (0x20000, 0x2FFFE)) for c in range(*r)]
 
 
 def body(mode, what):
@@ -78,8 +79,8 @@ def body(mode, what):
         n, text = (1000, "x" * 900) if mode == "wide" else (1, f"trace-of-{what}")
         steps = [{"index": i, "kind": "k", "type": "t", "summary": text} for i in range(n)]
         if mode == "wide-text":
-            steps = [{**steps[0], "index": i, "summary": wide_text(i)} for i in range(1000)]
-        return json.dumps({"steps": steps}).encode()
+            steps = [{**steps[0], "index": i, "summary": "".join(DISTINCT[100 * i : 100 * i + 100])} for i in range(1000)]
+        return small({"steps": steps})
     if mode == "toolarge":
         return small(BASE).ljust(MIB + 1)
     if mode == "chunks":  # a quarter of the limit, so that it ends well before the deadline

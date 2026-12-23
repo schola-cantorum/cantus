@@ -14,8 +14,8 @@ data→display mapping can be unit-tested without driving the full app:
 Values come from a server that may be broken or hostile. They are drawn as plain text, and one
 whose shape is not the expected one is drawn as ``?`` (``cantus.tui._text``).
 
-They may also be very long. A table draws its first 1000 rows, a pane of lines its first 1000 lines
-or 100,000 characters, and a value ends with ``…`` where it was cut. The pane's title, in its top
+They may also be very long. A pane draws its first 1000 rows or lines, or fewer when those have more
+than 100,000 characters together, and a value ends with ``…`` where it was cut. The pane's title, in its top
 border, then says ``· N hidden`` or ``· long text cut``: each pane sets its ``border_title`` itself,
 from its class's ``BORDER_TITLE``.
 """
@@ -32,15 +32,12 @@ from textual.widgets import DataTable, Static
 
 from cantus._deprecation import warn_legacy
 from cantus.tui._text import (
-    CUT,
     HEALTH_LIMIT,
     LINE_LIMIT,
     MALFORMED,
     PANE_LIMIT,
-    ROW_LIMIT,
     VALUE_LIMIT,
     Bounded,
-    as_count,
     as_flag,
     as_object,
     as_text,
@@ -251,19 +248,23 @@ def _set_title(pane: Widget, bounded: Bounded | None = None) -> None:
 class _Table(DataTable[Text]):
     """A pane of rows."""
 
-    def _fill(self, items: Any, cells: Callable[[dict[str, Any], Bounded], tuple[str, ...]]) -> None:
-        """Draw the first items; an item, or a list, of the wrong shape is a row of ``?``."""
+    DEFAULT_CSS = "_Table { border: round $accent; }"
+
+    def _fill(
+        self, items: Any, cells: Callable[[dict[str, Any], Bounded], tuple[str, ...]]
+    ) -> list[Any]:
+        """Draw the first items, and return those; one of the wrong shape is a row of ``?``."""
         if not isinstance(items, list):
             self.mark_malformed()
-            return
+            return []
         self.clear()
         bounded = Bounded()
-        for item in bounded.rows(items):
-            if isinstance(item, dict):
-                _add_cells(self, *cells(item, bounded))
-            else:
-                _malformed_row(self)
+        malformed = (MALFORMED,) * len(self.columns)
+        rows = (cells(i, bounded) if isinstance(i, dict) else malformed for i in items)
+        for row in bounded.rows(rows, len(items)):
+            _add_cells(self, *row)
         _set_title(self, bounded)
+        return items[: self.row_count]
 
     def mark_malformed(self) -> None:
         """Show one row of ``?`` in place of the pane's rows."""
@@ -274,6 +275,8 @@ class _Table(DataTable[Text]):
 
 class _TextPane(Static):
     """A pane of plain lines; ``body`` is the text on screen."""
+
+    DEFAULT_CSS = "_TextPane { border: round $accent; }"
 
     body: str
 
@@ -291,7 +294,6 @@ class SessionsPane(_Table):
     """Master list of recent runs; the row cursor drives the Inspector pane."""
 
     BORDER_TITLE = "Sessions"
-    DEFAULT_CSS = "SessionsPane { border: round $accent; }"
 
     def on_mount(self) -> None:
         self.cursor_type = "row"
@@ -305,8 +307,7 @@ class SessionsPane(_Table):
         Rows have no key of their own from the server: its ids may repeat or be empty.
         """
         previous = self.current_run_id()
-        self._rows = sessions[:ROW_LIMIT] if isinstance(sessions, list) else []
-        self._fill(sessions, self._cells)
+        self._rows = self._fill(sessions, self._cells)
         if previous is not None:
             ids = [_run_id(session) for session in self._rows]
             if previous in ids:
@@ -324,7 +325,7 @@ class SessionsPane(_Table):
             bounded.text(session.get("source")),
             bounded.text(session.get("status")),
             bounded.text(session.get("started_at")),
-            as_count(session.get("event_count", 0)),
+            bounded.count(session.get("event_count", 0)),
         )
 
     def has_selection(self) -> bool:
@@ -351,7 +352,6 @@ class ToolsPane(_Table):
     """Registered tools with an argument summary and an active-run marker."""
 
     BORDER_TITLE = "Tools"
-    DEFAULT_CSS = "ToolsPane { border: round $accent; }"
 
     def on_mount(self) -> None:
         self.cursor_type = "none"
@@ -384,10 +384,8 @@ def _args_summary(schema: Any, bounded: Bounded) -> str:
         return PLACEHOLDER
     if not isinstance(properties, dict):
         return MALFORMED
-    names, count = bounded.listed(properties, VALUE_LIMIT)
-    if count < len(properties):
-        bounded.cut = True
-        names += f", {CUT}"
+    names, left_out = bounded.listed(properties, VALUE_LIMIT)
+    bounded.cut = bounded.cut or left_out > 0
     return names or PLACEHOLDER
 
 
@@ -395,7 +393,6 @@ class QueuePane(_Table):
     """Per-channel queue depth; display-only (no row cursor)."""
 
     BORDER_TITLE = "Queue"
-    DEFAULT_CSS = "QueuePane { border: round $accent; }"
 
     def on_mount(self) -> None:
         self.cursor_type = "none"
@@ -411,7 +408,7 @@ class QueuePane(_Table):
         return (
             bounded.text(queue.get("channel")),
             bounded.text(queue.get("kind")),
-            PLACEHOLDER if depth is None else as_count(depth),
+            PLACEHOLDER if depth is None else bounded.count(depth),
         )
 
 
@@ -419,7 +416,6 @@ class InspectorPane(_TextPane):
     """The selected run's workflow trace, headed by a one-line run header."""
 
     BORDER_TITLE = "Inspector"
-    DEFAULT_CSS = "InspectorPane { border: round $accent; }"
 
     def on_mount(self) -> None:
         self._show(NO_SELECTION_TEXT)
@@ -461,7 +457,6 @@ class PermissionsPane(_TextPane):
     """Effective auth posture; renders only known keys, never a token/secret."""
 
     BORDER_TITLE = "Permissions"
-    DEFAULT_CSS = "PermissionsPane { border: round $accent; }"
 
     def on_mount(self) -> None:
         self._show("(connecting…)")
@@ -481,10 +476,7 @@ class PermissionsPane(_TextPane):
         if isinstance(permissions, dict) and not routes and isinstance(routes, (list, type(None))):
             routes_text = PLACEHOLDER
         elif isinstance(routes, list):
-            routes_text, count = bounded.listed(routes, PANE_LIMIT)
-            bounded.hidden = len(routes) - count
-            if bounded.hidden:
-                routes_text += f", {CUT}"
+            routes_text, bounded.hidden = bounded.listed(routes, PANE_LIMIT)
         else:
             routes_text = MALFORMED
         self._show(
@@ -500,7 +492,6 @@ class DataflowPane(_TextPane):
     """Component topology rendered as a textual adjacency listing."""
 
     BORDER_TITLE = "Dataflow"
-    DEFAULT_CSS = "DataflowPane { border: round $accent; }"
 
     def on_mount(self) -> None:
         self._show(NO_DATAFLOW_TEXT)
@@ -514,7 +505,6 @@ class HealthPane(_TextPane):
     """Synthesized server-status summary; never contains a token or secret."""
 
     BORDER_TITLE = "Health"
-    DEFAULT_CSS = "HealthPane { border: round $accent; }"
 
     def on_mount(self) -> None:
         self._show("(connecting…)")
@@ -560,7 +550,7 @@ def _activity(snapshot: dict[str, Any] | None, bounded: Bounded) -> str:
         f"running {counts['running']} · "
         f"completed {counts['completed']} · "
         f"error {counts['error']}\n"
-        f"max queue depth {PLACEHOLDER if depth is None else bounded.text(depth, HEALTH_LIMIT)} · "
+        f"max queue depth {PLACEHOLDER if depth is None else bounded.count(depth, HEALTH_LIMIT)} · "
         f"auth {auth_mode}"
     )
 

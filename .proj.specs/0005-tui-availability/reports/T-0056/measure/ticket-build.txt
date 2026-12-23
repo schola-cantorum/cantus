@@ -1,0 +1,18 @@
+# macOS-27.2.1-arm64-arm-64bit-Mach-O Python 3.13.11 textual 8.2.8
+cell     200000 x     tables none  140x40   longest 0.10 s, in all 0.10 s, +6 MB
+cell     200000 cjk   tables none  140x40   longest 0.09 s, in all 0.10 s, +6 MB
+cell     900000 del   tables none  140x40   longest 0.10 s, in all 0.10 s, +6 MB
+rows     900000 del   tables none  140x40   longest 0.09 s, in all 0.09 s, +5 MB
+auth    1000000 del   tables none  140x40   longest 0.02 s, in all 0.00 s, +0 MB
+trace      1000 x     tables mixed 140x40   longest 0.13 s, in all 0.15 s, +9 MB
+trace     50000 han   tables mixed 140x40   longest 0.20 s, in all 0.22 s, +11 MB
+trace    100000 han   tables mixed 140x40   longest 0.43 s, in all 0.78 s, +19 MB
+trace    100000 han   tables mixed 80x24   longest 0.44 s, in all 0.81 s, +22 MB
+trace    200000 han   tables mixed 140x40   longest 0.40 s, in all 0.74 s, +16 MB
+trace    100000 x     tables none  140x40   longest 0.08 s, in all 0.14 s, +7 MB
+trace    100000 emoji tables none  140x40   longest 0.12 s, in all 0.23 s, +9 MB
+trace    100000 han   tables none  140x40   longest 0.38 s, in all 0.73 s, +16 MB
+trace    100000 han   tables full  140x40   longest 0.43 s, in all 0.78 s, +19 MB
+trace    200000 han   tables none  140x40   longest 0.35 s, in all 0.69 s, +13 MB
+trace      1000 x     tables full  140x40   longest 0.11 s, in all 0.13 s, +9 MB
+trace   1000000 del   tables none  140x40   longest 0.11 s, in all 0.17 s, +6 MB
