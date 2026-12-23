@@ -16,8 +16,8 @@ changes. Shared rules: `.proj.specs/0005-tui-availability/ticket-rules.md`.
 
 ## Deliverable
 
-Whatever makes `cantus tui` fail, the token is not on the screen and the exit status is 1; a token that
-cannot be sent gets one clear line instead of a traceback.
+Whatever makes `cantus tui` fail, neither the token nor the password in a proxy's address is on the screen, and
+the exit status is 1; a token that cannot be sent gets one clear line instead of a traceback.
 
 ## Acceptance criteria
 
@@ -32,6 +32,10 @@ cannot be sent gets one clear line instead of a traceback.
 - `main()` returns 1 for `tui` as its docstring says, instead of letting `SystemExit` out (K2-2). `run_tui`
   behaves as in traceability 2.4.
 - A user name and password in `--url` are masked wherever the client shows its URL (R2-6).
+- **The user name and password in a proxy's address are never shown** (added by the user on 2026-12-23, see Comments):
+  not in a crash, not in a message, for a proxy from any of the environment's variables, with auth `none`, `bearer`
+  and `api-key`. The search covers the password as written, percent-decoded, and inside the base64 of a
+  `Proxy-Authorization` header. A control on the code before the change does show it.
 - The TUI page and its mirror show the new message and the exit status (C2-14).
 - If T-0049 landed first, TR-56 and TR-83 cover crashes from its background work too; if not, T-0049 runs them
   again as guards.
@@ -45,10 +49,14 @@ C2-1, R2-2 (P1); C2-11, C2-14 (part), V2-13, V2-14, K2-2, K2-9, R2-6 (P2).
 `bad-token` (TR-85), and a new scenario: a real crash through `ALL_PROXY=socks5://…` with a valid token shows no
 token and ends with status 1. `control`.
 
+`proxy-password` (added on 2026-12-23): `HTTP_PROXY=http://student:<dummy password>@127.0.0.1:abc`, once with auth `none` and once
+with `bearer`: the password is 0 times in the whole output, and the status is 1. The password is made for the run.
+
 ## 給使用者（zh-TW）
 
 現在 `cantus tui` 當掉時可能把你的 token 印在畫面上，結束狀態還是 0（代表成功）。例如 token 誤貼了中文，或設了 SOCKS
-proxy 但少裝套件。做完後，無法使用的 token 會顯示一行清楚的說明；不論怎麼當掉都不會印出 token，結束狀態是 1。要等
+proxy 但少裝套件。proxy 網址裡的密碼也可能被印出來，沒有用 token 也一樣。做完後，無法使用的 token 會顯示一行清楚的
+說明；不論怎麼當掉都不會印出 token 或 proxy 的密碼，結束狀態是 1。要等
 T-0042 先完成，因為兩張票會改同一個檔案。
 
 ## Comments
@@ -98,3 +106,9 @@ T-0042 先完成，因為兩張票會改同一個檔案。
   - **A decision for the user, when this ticket is designed,** because it is contract surface: does the TUI use the environment's proxy for a loopback address at all; does it
     use one for any address (`trust_env`); is `localhost` asked as `127.0.0.1`. Put the choices and what each breaks (a classroom behind a proxy) in front of them.
 - T-0061 changes three sentences about credentials on the TUI page and its mirror. It comes before the clean-up of that page noted above: read the page again then.
+- 2026-12-23, **the scope is wider by a decision of the user: the password in a proxy's address.** They made it in the coordinating session, which reports it (chain K6 of epic 0002's close-out). Asked:
+  「3. K6 剩下的部分（當掉畫面印出 proxy 網址裡的密碼）：擴大 T-0054 處理。三項都照建議嗎？」 Answer: 「三項都照建議」. T-0059 records the decision too.
+  - Run again here, on 0.7.1's TUI code (`e4d6957`) and on T-0053's (`d8f930d`), auth `none`, a dummy password: with a proxy address whose port is no number the password is ten times in the output, and the status is 0.
+    `socks5://` without `socksio`, `socks4://`, and a good proxy with a mistyped `--url` crash as well, with the password 0 times. So those are no controls for this criterion.
+  - The frozen spec stays as it is: AC-14 speaks of the token only, and this goes further without contradicting it. There is no approved test plan yet; the plan of this ticket gets the rows.
+  - It is apart from the open question above, whether the TUI uses the environment's proxy at all. Schedule and order do not change.
