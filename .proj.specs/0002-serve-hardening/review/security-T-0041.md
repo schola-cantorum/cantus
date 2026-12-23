@@ -8,7 +8,7 @@
 
 達到報告門檻（HIGH，或 MEDIUM 且信心 ≥ 0.8）的 finding：**0**。沒有找到任何路徑能讓 server 的值被當成 markup、觸發動作、以控制序列到達終端機、把 token 送到別處，或讓 run id 離開它的路徑區段。
 
-> **更正（2026-12-23，epic 0002 close-out）**：下表 C8 的「誤報」判定是錯的。實測有多種情況會讓 `cantus tui` 當掉並把憑證印在畫面上，結束狀態是 0：`--url` 無效、token 含非 ASCII 字元、環境裡的 proxy 或 TLS 設定，以及 `api-key` 模式下 server 回應轉到 `//xn--a/` 的轉址（`security-T-0042.md`；`reports/close-out/processes-main.txt` 的 K6）。0.7.0 也有。修正在 T-0054。原表保留當時的判定。
+> **更正（2026-12-23，epic 0002 close-out）**：下表 C8 的「誤報」判定是錯的。實測有多種情況會讓 `cantus tui` 當掉並把憑證印在畫面上，結束狀態是 0：`--url` 無效、token 含非 ASCII 字元、環境裡的 proxy 或 TLS 設定，以及 `api-key` 模式下 server 回應轉到 `//xn--a/` 的轉址（`security-T-0042.md`；`reports/close-out/processes-main.txt` 的 K6）。0.7.0 也有。0.7.1 的 CHANGELOG 列為已知問題（`CHANGELOG.md:65-72`）。修正在 T-0054：狀態是 `todo`，屬於 epic 0005，依使用者決定在 0.7.1 之後；該票還沒有寫到 `SSL_CERT_FILE` 與 `api-key` 的轉址。原表保留當時的判定。
 
 | id | 類別 | 過濾結果 | 處置 |
 |---|---|---|---|

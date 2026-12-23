@@ -12,6 +12,9 @@ Every process listened on loopback on a free port and was stopped by its pid. Al
 | `chains_processes.py`, `processes-main.txt`, `processes-v0.7.0.txt` | real `cantus serve` and `cantus tui` (in a pty), fake servers and proxies on loopback |
 | `student_app.py`, `channels_bypass.zsh`, `channels-main.txt`, `channels-v0.7.0.txt` | K1 on a real uvicorn, with `curl` and a WebSocket client |
 | `attacker_page.html`, `browser-k1.txt` | K1 from a page in Chromium |
+| `followup_in_process.py`, `followup-main.txt`, `followup-v0.7.0.txt` | added after the check of #106: more shapes of K1, the CORS case, and K23 (F1, F2, F4) |
+| `own_page.py`, `own-page-main.txt`, `own-page-v0.7.0.txt` | K22 in Google Chrome 159, headless (F3) |
+| `os_proxy.py`, `os-proxy-main.txt`, `os-proxy-v0.7.0.txt` | K2 with no proxy variable (F5); the macOS lookup is replaced in the process, the computer's settings are not touched |
 
 Rerun, from the repository root (the four groups can run at the same time):
 
@@ -21,5 +24,6 @@ Rerun, from the repository root (the four groups can run at the same time):
 
 Limits: "another user" is another process of the same user; "another machine" is a scope or a forwarding header; no
 DNS name was rebound, a `Host` header was sent; the browser page was on another local port, not on a public origin.
+The follow-up ran on `main` at `2e59aac`, whose `cantus/` is that of `76aec0f`. T-0060 changes what K1's scripts print.
 A first version of the K13 experiment set the hook on the wrong attribute and proved nothing; the committed one attaches
 it through `@tool(pre_hook=...)`, checks that it is attached and counts the calls.

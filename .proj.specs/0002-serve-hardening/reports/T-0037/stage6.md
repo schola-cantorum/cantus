@@ -118,3 +118,5 @@ are remote or get 403 remains; the two languages agree.
 One round by rule; these three wording fixes were not sent to a further round. No file under
 `cantus/` changed after `bb6b402`, so the stage-8 runs stand.
 
+> **Note (2026-12-23, epic 0002 close-out):** `mutations.log` was not committed with this ticket (`.gitignore` excludes `*.log`). The same file
+> is `mutations.txt` in this folder since #106.
