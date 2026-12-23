@@ -6,6 +6,65 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+> **0.7.1 是含破壞性變更的 patch release。** `cantus serve` 會拒絕 0.7.0 接受的一些請求，沒開 auth 時也不再能綁定非 loopback 的位址。會停止運作的有：沒開 auth 的區網、tunnel 與反向代理 client，別的 origin 上的網頁，沒帶 `Content-Type: application/json` 的 `curl -d`，開了 auth 之後用瀏覽器開 `/docs`，以及用預設 base URL（`http://testserver`）的 in-process 測試。`~=0.7.0`、`>=0.7` 這類版本條件都會裝到這一版；想留在原版，請釘 `pip install "cantus-agent==0.7.0"`，但 0.7.0 仍有這一版修掉的弱點（C2、OQ-017、OQ-018、OQ-020，見「安全性」）。逐項的修改前後程式碼見 [`MIGRATION_v0.7.0_to_v0.7.1.md`](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md)。
+
+### 💥 Breaking Changes
+
+照 quickstart 啟動（綁 loopback、`--auth-mode bearer`、`curl` 帶 JSON 標頭）的使用者不必改任何指令。
+
+- **非 loopback 的 host 必須開 auth**：`host` 不是 loopback 位址而 `auth_mode` 是 `none` 時，`serve()` 丟出 `ValueError`（`host '0.0.0.0' is not a loopback address and auth_mode is none, …`），`cantus serve` 印出錯誤並以狀態 1 結束。空字串與 `localhost` 以外的任何名稱也算。遷移方式：開 `bearer` 或 `api-key`；刻意要跑開放的伺服器時，用 `--allow-unauthenticated-remote`（[S1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#a-public-address-needs-authentication-s1)）。([#87])
+- **遠端請求必須有 auth**：從非 loopback 位址進來的請求，或帶有 `Forwarded`、`X-Forwarded-For`、`X-Real-IP`、`CF-Connecting-IP`、`Via`、`X-Forwarded-Host`、`X-Forwarded-Proto` 任一標頭的請求，都算遠端；`auth_mode` 是 `none` 時一律回 `403 Remote access requires authentication`。受影響的有區網的 client、會加上這些標頭的 tunnel 與反向代理、container 對外開的 port，以及 Unix socket。Colab、Codespaces 等代管 notebook 的 port proxy 也請開 auth；伺服器會不會拒絕它們的請求，還沒有驗證過（[R1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#remote-requests-need-authentication-r1)、[R2](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#unix-sockets-count-as-remote-r2)）。([#87])
+- **`Host` 檢查**：本機請求的 `Host` 必須是 `localhost`、loopback IP 或 `allowed_hosts` 裡的名稱，否則回 `400 Host not allowed`；`0.0.0.0`、`foo.localhost`、`localhost.`、`127.1` 與沒加中括號的 IPv6 都會被拒絕。經過中繼打到不需要憑證的路由時，`Host` 也要是允許的名稱，或帶上憑證（[H1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#a-local-request-must-name-the-server-by-an-allowed-host-h1)、[R3](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#open-routes-behind-a-relay-check-the-host-name-r3)）。([#88])
+- **`Origin` 檢查**：帶 `Origin` 的請求必須來自伺服器自己的 origin 或 `allowed_origins`，否則回 `403 Origin not allowed`，帶了正確的憑證也一樣。前端 dev server、其他 port 上的網頁、經 tunnel 或 port forwarding 開啟的頁面都要列進 `allowed_origins`（[H2](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#a-web-page-must-come-from-an-allowed-origin-h2)）。([#90])
+- **Tool 呼叫只收 JSON**：`/tools/` 與 v0.6 別名底下的 `POST` 必須帶 `Content-Type: application/json`，否則回 `415 Content-Type must be application/json`。你自己註冊在這些路徑下的 `POST` 路由也一樣；沒有參數的 tool 請送 `{}`；檢查在認證之前，所以沒帶憑證又不是 JSON 的請求拿到的是 `415`，不是 `401`（[J1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#tool-calls-must-be-applicationjson-j1)）。([#90])
+- **檢查在你的 middleware 之前執行**：自己加的 middleware 看不到被拒絕的請求，`serve()` 回傳之後才加的路由也受檢查。用 `CORSMiddleware` 放行的 origin 也要放進 `allowed_origins`，否則會拿到 403（[M1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#the-checks-run-before-your-middleware-and-cover-routes-added-later-m1)、[M2](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#corsmiddleware-origins-go-in-allowed_origins-too-m2)）。([#87], [#90])
+- **WebSocket 握手也受檢查**：被拒絕時回 403 或 400；ASGI server 不支援 denial response 時，改以 `1008` 關閉連線（[W1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#websocket-handshakes-are-checked-w1)）。([#87])
+- **開了 auth 時，文件路由需要憑證**：`/docs`、`/openapi.json`、`/redoc` 與 `/docs/oauth2-redirect` 沒帶憑證一律回 401。瀏覽器不會送憑證，所以打不開 `/docs`；請用 `curl` 帶憑證讀 `/openapi.json`（[D1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#the-documentation-routes-need-the-credential-d1)）。`docs_url`、`openapi_url`、`redoc_url` 以 `/channels/` 開頭或含有 `{` 時，`serve()` 丟出 `ValueError`（[S2](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#documentation-urls-must-be-fixed-and-outside-channels-s2)）。([#91])
+- **自訂 `WebhookChannel` 要掛在 `/channels/` 底下**：掛在別處的會跟一般路由一樣受檢查；`/channels/` 底下不檢查，channel 必須自己驗證每個請求（[C1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#custom-webhook-channels-belong-under-channels-c1)）。([#87])
+- **測試用 client 的 base URL**：`TestClient` 的預設值 `testserver` 與 `httpx.ASGITransport` 上的其他名稱都算遠端，會拿到 403。請用 `http://127.0.0.1:8765` 或 `localhost`，不要用 `allowed_hosts` 裡的名稱；要測那些名稱，請改送 `Host` 標頭（[X1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#test-clients-need-a-loopback-base-url-x1)）。([#87], [#88])
+- **安裝提示的文字**：缺少 extra 時的訊息一律改成 `pip install "cantus-agent[serve]" (in a uv environment: uv pip install "cantus-agent[serve]")` 的形式，不再出現 `cantus[`；比對舊文字的程式要更新（[I1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#install-hints-read-differently-i1)）。([#93])
+- **`cantus.tui` 的 Python API**：`FetchResult.error` 改為 `HTTP <status>: <detail>`、`invalid JSON` 或 `invalid run id` 等文字，並新增會參與相等比較的 `status` 欄位；`format_*`、`short_id` 與文字 pane 的 `.body` 改為跳脫過的純文字；`SessionsPane`、`ToolsPane`、`QueuePane` 改為 `DataTable[Text]`，列不再有 server 給的 key；`update_health(reachable=...)` 的意思改為「至少一個 endpoint 有回應」（[T1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#fetchresult-has-a-status-and-error-says-more-t1)–[T4](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#update_healthreachable-means-something-answered-t4)）。([#96])
+
+### ✨ 新增 (Added)
+
+- **三個 `Settings` 欄位**，各有對應的 `CANTUS_SERVE_*` 環境變數（兩個清單以 JSON 表示）：`allow_unauthenticated_remote`、`allowed_hosts`、`allowed_origins`。格式不對的值在建立 `Settings` 時就會被拒絕；建立之後才指派的錯誤值由 `serve()` 丟出 `ValueError`。([#87], [#88], [#90])
+- **`cantus serve --allow-unauthenticated-remote`**：刻意在信任的網路上跑開放伺服器時的 opt-out。啟用時每次啟動都會警告：`serve()` 發出 `UserWarning` 與一筆 log，CLI 則在 stderr 印一次；開了 auth 就沒有作用。([#87])
+- **拒絕紀錄**：每次拒絕在 `cantus.serve` logger 寫一筆 `WARNING`，以 `refused remote:`、`refused host:`、`refused origin:` 或 `refused media-type:` 開頭，後三種附上處理建議；來自請求的值會跳脫並截短。沒有限制筆數（[L1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#refused-requests-are-logged-l1)）。([#87], [#88], [#90])
+- `cantus serve --host 0.0.0.0`（或 `::`）會在 stderr 印出這台機器上該開的網址，例如 `http://127.0.0.1:8765`。([#88])
+- `/introspection/permissions` 的 `gated_routes` 會列出需要憑證的文件路由。([#91])
+- `cantus.tui`：`mark_malformed()`、`SessionsPane.has_selection()`、常數 `INVALID_RUN_ID`，以及 `HealthPane.update_health` 與 `InspectorPane.show_run` 的選用參數。([#96])
+- serve 頁納入可執行文件的 CI 檢查，並新增「測試你的伺服器」一節與三個設定的說明。([#101])
+
+### 🔄 變更 (Changed)
+
+- `allowed_hosts`、`allowed_origins` 與 opt-out 在 `serve()` 建立 app 時就定下來；之後修改 `app.state.settings` 只能讓檢查更嚴。([#87], [#88], [#90])
+- tool 名稱不存在而 body 又不是 JSON 時回 415（原本是 404）；沒有 body 也沒有 `Content-Type` 的 `POST` 回 415（原本是 500）。([#90])
+- 被拒絕的 v0.6 別名請求不帶 `Deprecation` 與 `Link` 標頭，也不記別名提示。([#87])
+- `IntrospectionClient.workflow()` 會把 run id 做 percent-encoding；不能放進 URL 的 id 不會送出請求。([#96])
+
+### 🐛 修復 (Fixed)
+
+- `cantus serve` 遇到不合法的設定時印一行 `cantus serve: error: invalid settings: …` 並以狀態 1 結束，不再印 traceback；registry 或 channel 模組在 import 時建立 `Settings()` 的情況也一樣。([#87], [#88])
+- 開了 auth 而 FastAPI 註冊的文件路由跟設定不符時，`serve()` 丟出 `RuntimeError`，不會留下沒有保護的路由；`cantus serve` 把它印成一行 `cantus serve: error: …` 並以狀態 1 結束。([#91], [#101])
+- `cantus tui` 與所有 `--help` 不需要安裝 `serve` extra；`cantus serve` 缺少 `fastapi` 或 `pydantic-settings` 時會提示安裝。`textual`、`uvicorn`、`fastapi` 或 `pydantic-settings` 已安裝但損壞時，會顯示它自己的錯誤，不再誤報為沒有安裝（registry 或 channel 模組自己匯入 `cantus.serve` 時除外）。([#93])
+- `cantus tui`：server 傳來形狀不對的值時顯示 `?`，不再結束；重複的 session id 各佔一列；Health 分頁會指出是哪個 endpoint 失敗與原因，兩個 endpoint 都沒回應時才顯示 `server unreachable`；Inspector 會顯示被拒絕的原因；`session_counts`、`max_queue_depth`、`active_tool_names` 遇到不合格式的項目會略過，不再丟出例外。([#96])
+
+### 🔒 安全性 (Security)
+
+這一版修掉 0.7.0 列為已知、尚未修正的四項：
+
+- **C2**（瀏覽器網頁可以執行 tool）：由 `Host`、`Origin` 與只收 JSON 的檢查擋下跨站請求與 DNS rebinding。`Origin` 與 `Host` 檢查不能取代 auth：能自訂標頭的程式與同一台機器上的其他使用者不受它們限制，所以連 loopback 也建議開 bearer。綁在非 loopback 位址或用了 opt-out 時，從其他 IP 位址進來的請求不經過這兩項檢查，只靠 auth。([#87], [#88], [#90])
+- **OQ-017**（沒開 auth 也能綁定非 loopback 的 host）：改為拒絕啟動，見上方。([#87])
+- **OQ-018**（開了 auth 之後文件路由仍然公開）：文件路由改為需要憑證。([#91])
+- **OQ-020**（`cantus tui` 把 server 的字串當成 Textual markup）：改以純文字顯示，控制字元與看不見的格式字元會跳脫。([#96])
+- 如果在建立 app 之後把 token 清成空值，伺服器不再接受空的憑證。([#88])
+
+已知、這一版尚未修正：
+
+- **`cantus tui` 可能在當掉時把 token 印在終端機上**（0.7.0 也有）：token 含有非 ASCII 字元，或 `ALL_PROXY` 指向 SOCKS proxy 而沒有安裝 `socksio` 時，`cantus tui` 會在啟動時當掉，錯誤畫面可能包含憑證，而且結束狀態是 0。修正排在 0.7.1 之後的版本。在那之前，請使用只含 ASCII 字元的 token，並安裝 `socksio` 或取消設定 `ALL_PROXY`。
+- **`orjson` 3.13.0**：`PYSEC-2026-4403`、`PYSEC-2026-4404`、`PYSEC-2026-4405`、`PYSEC-2026-4406`，上游還沒有修正版。會裝到它的是 `dspy` 與 `openhands` extra，以及和 `all` 一起安裝的 `langchain` extra。cantus 自己不匯入 `orjson`，`cantus serve` 也不使用它；自己執行 dspy 模組或開啟 LangSmith tracing 的程式才會用到。([#89])
+- **`pillow` 13.0.0**：`CVE-2026-137940`，以 `ImageMath` 處理不可信的圖片可能讓行程當掉，上游預計在 13.1.0 修正。會裝到它的是 `runtime`、`all`、`huggingface` 與 `openhands` extra。cantus 自己不匯入 `pillow`。([#95])
+
 ## ✨ [0.7.0] - 2026-11-29
 
 > Skill 改名為 Tool：`@skill` 改為 `@tool`、`Skill` 改為 `Tool`，建議以 `Agent(model, tools=[...])` 明確把工具交給 agent。舊名稱在別名過渡期（alias period）內仍可用：Python 的舊名稱會發出 `CantusDeprecationWarning`，舊的 HTTP 路由則以 `Deprecation`／`Link` header 與 server log 提示，之後的版本移除。沒給 `tools=` 的 agent 在過渡期內仍會退回全域 registry。另有一批沒有 alias 的變更，完整清單與修改前後的程式碼見 [`MIGRATION_v0.6.0_to_v0.7.0.md`](docs/migrations/MIGRATION_v0.6.0_to_v0.7.0.md)。
@@ -1258,3 +1317,12 @@ without calling any skill. v0.1.2 closes that loophole from four angles
 [#76]: https://github.com/schola-cantorum/cantus/pull/76
 [#77]: https://github.com/schola-cantorum/cantus/pull/77
 [#78]: https://github.com/schola-cantorum/cantus/pull/78
+[#87]: https://github.com/schola-cantorum/cantus/pull/87
+[#88]: https://github.com/schola-cantorum/cantus/pull/88
+[#89]: https://github.com/schola-cantorum/cantus/pull/89
+[#90]: https://github.com/schola-cantorum/cantus/pull/90
+[#91]: https://github.com/schola-cantorum/cantus/pull/91
+[#93]: https://github.com/schola-cantorum/cantus/pull/93
+[#95]: https://github.com/schola-cantorum/cantus/pull/95
+[#96]: https://github.com/schola-cantorum/cantus/pull/96
+[#101]: https://github.com/schola-cantorum/cantus/pull/101

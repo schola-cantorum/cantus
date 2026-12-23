@@ -99,3 +99,10 @@ of `e4d6957` as the baseline.
   the practice "0.x: breaking changes bump the minor" (T-0030): 0.7.1 is a patch release with
   breaking changes, and both the CHANGELOG entry and the guide open with a notice that says so and
   how to stay on `cantus-agent==0.7.0`.
+- 2026-12-23 (V2-F18): the CHANGELOG entry was drafted with the project's `/tw-emoji-release-note`
+  (`.claude/skills/tw-emoji-release-note/SKILL.md`): last tag `v0.7.0`, commits and diff since it read,
+  draft passed through `sanitize_release_note.py`, which changed nothing. The version was stated to
+  the skill as **0.7.1**; the skill's own rule (a breaking change bumps MAJOR) was overridden by the
+  user's decision of 2026-12-22 (D45). The heading stays `[Unreleased]`: the release commit renames
+  it and adds the date, so the skill's title and version badge were not used. Order and wording
+  follow the 0.7.0 entry. Where each contract item went: `reports/T-0042/contract-items.md`.
