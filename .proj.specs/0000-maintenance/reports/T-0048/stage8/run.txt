@@ -1,0 +1,192 @@
+zsh zsh 5.9 (arm64-apple-darwin26.0)
+bash GNU bash, version 3.2.57(1)-release (arm64-apple-darwin26)
+uv 0.11.21 (5aa65dd7a 2026-06-11 aarch64-apple-darwin)
+pip 25.3 from <work>/pip-env/lib/python3.13/site-packages/pip (python 3.13)
+
+Commands and the pages they come from:
+  pip install "cantus-agent[runtime]==0.7.0"
+      2x: README.md, README.zhTW.md
+  pip install "cantus-agent[serve]==0.7.0"
+      2x: README.md, README.zhTW.md
+  pip install "cantus-agent[openai]"
+      4x: README.md, README.zhTW.md
+  pip install "cantus-agent[anthropic]"
+      2x: README.md, README.zhTW.md
+  pip install "cantus-agent[google]"
+      2x: README.md, README.zhTW.md
+  pip install "cantus-agent[groq]"
+      2x: README.md, README.zhTW.md
+  uv pip install "cantus-agent[anthropic,google,groq]"
+      3x: docs/quickstart-desktop.md, docs/site/quickstart-desktop.md, docs/site/zh-tw/quickstart-desktop.md
+  uv pip install "cantus-agent[serve]"
+      3x: docs/quickstart-desktop.md, docs/site/quickstart-desktop.md, docs/site/zh-tw/quickstart-desktop.md
+  uv pip install "cantus-agent[tui]"
+      3x: docs/quickstart-desktop.md, docs/site/quickstart-desktop.md, docs/site/zh-tw/quickstart-desktop.md
+  uv pip install "cantus-agent[mlx]"
+      3x: docs/quickstart-desktop.md, docs/site/quickstart-desktop.md, docs/site/zh-tw/quickstart-desktop.md
+  uv pip install "cantus-agent[openai]"
+      3x: docs/quickstart-desktop.md, docs/site/quickstart-desktop.md, docs/site/zh-tw/quickstart-desktop.md
+  pip install "cantus-agent[mcp]"
+      4x: docs/site/protocols/adapters.md, docs/site/zh-tw/protocols/adapters.md
+  pip install "cantus-agent[langchain]"
+      4x: docs/site/protocols/adapters.md, docs/site/zh-tw/protocols/adapters.md
+  pip install "cantus-agent[dspy]"
+      4x: docs/site/protocols/adapters.md, docs/site/zh-tw/protocols/adapters.md
+  pip install "cantus-agent[huggingface]"
+      4x: docs/site/protocols/adapters.md, docs/site/zh-tw/protocols/adapters.md
+  pip install "cantus-agent[openhands]"
+      2x: docs/site/protocols/adapters.md, docs/site/zh-tw/protocols/adapters.md
+  uv pip install "cantus-agent[huggingface]"
+      2x: docs/site/protocols/adapters.md, docs/site/zh-tw/protocols/adapters.md
+  uv pip install "cantus-agent[serve]>=0.7.0"
+      8x: docs/site/channels/discord.md, docs/site/channels/google-chat.md, docs/site/channels/line.md, docs/site/channels/telegram.md, docs/site/zh-tw/channels/discord.md, docs/site/zh-tw/channels/google-chat.md, docs/site/zh-tw/channels/line.md, docs/site/zh-tw/channels/telegram.md
+  pip install "cantus-agent[serve]>=0.7.0"
+      2x: docs/site/channels/google-chat.md, docs/site/zh-tw/channels/google-chat.md
+
+PASS [zsh, pip-env] pip install "cantus-agent[runtime]==0.7.0" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, transformers 5.27.1
+
+PASS [bash, pip-env] pip install "cantus-agent[runtime]==0.7.0" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, transformers 5.27.1
+
+PASS [zsh, pip-env] pip install "cantus-agent[serve]==0.7.0" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, fastapi 0.168.4
+
+PASS [bash, pip-env] pip install "cantus-agent[serve]==0.7.0" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, fastapi 0.168.4
+
+PASS [zsh, pip-env] pip install "cantus-agent[openai]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, openai 1.109.1
+
+PASS [bash, pip-env] pip install "cantus-agent[openai]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, openai 1.109.1
+
+PASS [zsh, pip-env] pip install "cantus-agent[anthropic]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, anthropic 0.125.0
+
+PASS [bash, pip-env] pip install "cantus-agent[anthropic]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, anthropic 0.125.0
+
+PASS [zsh, pip-env] pip install "cantus-agent[google]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, google-genai 0.8.0
+
+PASS [bash, pip-env] pip install "cantus-agent[google]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, google-genai 0.8.0
+
+PASS [zsh, pip-env] pip install "cantus-agent[groq]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, groq 0.37.1
+
+PASS [bash, pip-env] pip install "cantus-agent[groq]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, groq 0.37.1
+
+PASS [zsh, uv-env] uv pip install "cantus-agent[anthropic,google,groq]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, anthropic 0.125.0, google-genai 0.8.0, groq 0.37.1
+
+PASS [bash, uv-env] uv pip install "cantus-agent[anthropic,google,groq]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, anthropic 0.125.0, google-genai 0.8.0, groq 0.37.1
+
+PASS [zsh, uv-env] uv pip install "cantus-agent[serve]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, fastapi 0.168.4
+
+PASS [bash, uv-env] uv pip install "cantus-agent[serve]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, fastapi 0.168.4
+
+PASS [zsh, uv-env] uv pip install "cantus-agent[tui]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, textual 8.2.8
+
+PASS [bash, uv-env] uv pip install "cantus-agent[tui]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, textual 8.2.8
+
+PASS [zsh, uv-env] uv pip install "cantus-agent[mlx]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, mlx-lm 0.32.2
+
+PASS [bash, uv-env] uv pip install "cantus-agent[mlx]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, mlx-lm 0.32.2
+
+PASS [zsh, uv-env] uv pip install "cantus-agent[openai]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, openai 1.109.1
+
+PASS [bash, uv-env] uv pip install "cantus-agent[openai]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, openai 1.109.1
+
+PASS [zsh, pip-env] pip install "cantus-agent[mcp]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, mcp 1.30.0
+
+PASS [bash, pip-env] pip install "cantus-agent[mcp]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, mcp 1.30.0
+
+PASS [zsh, pip-env] pip install "cantus-agent[langchain]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, langchain-core 0.3.86
+
+PASS [bash, pip-env] pip install "cantus-agent[langchain]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, langchain-core 0.3.86
+
+PASS [zsh, pip-env] pip install "cantus-agent[dspy]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, dspy 3.5.1
+
+PASS [bash, pip-env] pip install "cantus-agent[dspy]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, dspy 3.5.1
+
+PASS [zsh, pip-env] pip install "cantus-agent[huggingface]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, smolagents 1.26.1
+
+PASS [bash, pip-env] pip install "cantus-agent[huggingface]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, smolagents 1.26.1
+
+PASS [zsh, pip-env] pip install "cantus-agent[openhands]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0
+
+PASS [bash, pip-env] pip install "cantus-agent[openhands]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0
+
+PASS [zsh, uv-env] uv pip install "cantus-agent[huggingface]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, smolagents 1.26.1
+
+PASS [bash, uv-env] uv pip install "cantus-agent[huggingface]" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, smolagents 1.26.1
+
+PASS [zsh, uv-env] uv pip install "cantus-agent[serve]>=0.7.0" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, fastapi 0.168.4
+
+PASS [bash, uv-env] uv pip install "cantus-agent[serve]>=0.7.0" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, fastapi 0.168.4
+
+PASS [zsh, pip-env] pip install "cantus-agent[serve]>=0.7.0" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, fastapi 0.168.4
+
+PASS [bash, pip-env] pip install "cantus-agent[serve]>=0.7.0" --dry-run
+    exit 0; would install: cantus-agent 0.7.0, fastapi 0.168.4
+
+CONTROL [zsh, pip-env] pip install cantus-agent[serve] --dry-run
+    exit 1; files left behind: none
+    zsh: no matches found: cantus-agent[serve]
+
+CONTROL [zsh, pip-env] pip install --dry-run cantus-agent[serve]>=0.7.0
+    exit 1; files left behind: none
+    zsh: no matches found: cantus-agent[serve]
+
+CONTROL [zsh, uv-env] uv pip install cantus-agent[serve] --dry-run
+    exit 1; files left behind: none
+    zsh: no matches found: cantus-agent[serve]
+
+CONTROL [zsh, uv-env] pip install "cantus-agent[serve]" --dry-run
+    exit 127; files left behind: none
+    zsh: command not found: pip
+
+CONTROL [bash, pip-env] pip install cantus-agent[serve] --dry-run
+    exit 0; files left behind: none
+    Would install PyNaCl-1.6.2 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 cantus-agent-0.7.0 certifi-2026.11.20 cffi-2.1.1 charset-normalizer-3.5.3 click-8.5.1 cryptography-51.0.1 fastapi-0.16
+
+CONTROL [bash, pip-env] pip install --dry-run cantus-agent[serve]>=0.7.0
+    exit 0; files left behind: ['=0.7.0']
+    
+
+CONTROL [bash, uv-env] uv pip install cantus-agent[serve] --dry-run
+    exit 0; files left behind: none
+    Would install 41 packages
+
+CONTROL [bash, uv-env] pip install "cantus-agent[serve]" --dry-run
+    exit 127; files left behind: none
+    bash: pip: command not found
+
+19 distinct commands, 38 runs, 0 failed

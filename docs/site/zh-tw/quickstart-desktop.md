@@ -74,7 +74,7 @@ print(getattr(final, "answer", final))
 只要你的 `Registry` 在某個 module 裡以頂層名稱（top-level binding）曝露出來，就能直接從 shell 啟動 FastAPI 伺服器——不必自己寫 `import uvicorn`。先裝 `serve` 這個 extra：
 
 ```bash
-pip install cantus-agent[serve]
+uv pip install "cantus-agent[serve]"
 ```
 
 第一次啟動就把 bearer auth 打開。用下面這行三個作業系統都能跑的指令產生一組隨機 token，這個值別讓別人知道：
@@ -141,7 +141,7 @@ set CANTUS_SERVE_BEARER_TOKEN=<token>
 接著裝好 extra，啟動儀表板：
 
 ```bash
-pip install cantus-agent[tui]
+uv pip install "cantus-agent[tui]"
 cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 ```
 
@@ -177,7 +177,7 @@ print(response.message.content)
 > **只限 Apple Silicon：** 這個供應商只支援 Apple Silicon（macOS arm64）。在其他平台上，`mlx` 這個 extras 群組會解析成空的，import 這個 adapter 時就會丟出 `ImportError`，明白告訴你 MLX 需要 Apple Silicon。安裝方式：
 
 ```bash
-pip install cantus-agent[mlx]
+uv pip install "cantus-agent[mlx]"
 ```
 
 接著把 `load_chat_model` 指向任何一個 Hugging Face / MLX 的 model id（這得你自己提供；cantus 不會幫你下載權重）：
@@ -198,7 +198,7 @@ print(response.message.content)
 `load_chat_model("omlx/...")` 會跟一台**本機、OpenAI 相容的 MLX 伺服器**對話，這台伺服器在 Apple Silicon 上以獨立 process 執行——可以是 [`omlx`](https://omlx.ai)（預設 `http://localhost:8000/v1`），也可以是 [`mlx-omni-server`](https://github.com/madroidmaq/mlx-omni-server)（預設 `http://localhost:10240/v1`）。和上面那條 in-process 的 MLX 路徑不同，`OmlxChatModel` 只是 `OpenAIChatModel` 的一層薄薄子類別，所以它直接跑在 openai SDK 上，**不需要任何新的相依套件**——裝（或沿用）openai 的 extras 就好：
 
 ```bash
-pip install cantus-agent[openai]
+uv pip install "cantus-agent[openai]"
 ```
 
 啟動你選的那台伺服器，再把 `load_chat_model` 指向它的 `/v1` 端點。**`base_url` 是必填的**——omlx 和 mlx-omni-server 監聽的 port 不一樣，沒有哪個單一預設值說得通，所以你得明講是哪一台：

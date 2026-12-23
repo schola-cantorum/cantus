@@ -5,7 +5,7 @@
 ## 0. 你會用到的東西
 
 - 一個 Telegram 帳號（用 App 登入即可）。
-- 已經裝好 `cantus-agent[serve]>=0.7.0` 與 `cloudflared`。
+- 已安裝 `cantus-agent[serve]` 0.7.0 以上版本（`uv pip install "cantus-agent[serve]>=0.7.0"`）與 `cloudflared`。
 
 ## 1. 跟 `@BotFather` 申請一個 bot
 

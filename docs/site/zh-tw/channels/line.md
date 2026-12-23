@@ -5,7 +5,7 @@
 ## 0. 你會用到的東西
 
 - 一個 [LINE Developers Console](https://developers.line.biz/console/) 帳號（直接用 LINE App 登入就行）。
-- 裝好 `cantus-agent[serve]>=0.7.0` 和 `cloudflared`。
+- 已安裝 `cantus-agent[serve]` 0.7.0 以上版本（`uv pip install "cantus-agent[serve]>=0.7.0"`）與 `cloudflared`。
 - 一台筆電。是 macOS、Windows 還是 Linux 都沒差。
 
 ## 1. 在 LINE Developers Console 開一個 Messaging API channel
