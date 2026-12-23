@@ -151,15 +151,19 @@ model" ([error reference](https://code.claude.com/docs/en/errors)), so update Cl
 Code and start a new session, or fall back to `inherit`. For Opus 5.6
 and Sonnet 5.6, Claude Code's [model page](https://code.claude.com/docs/en/model-config)
 asks for v2.1.354 or later (both read 2026-12-22). After adding, renaming or editing
-a role, get the change into the main checkout first (see the next paragraph), start a
-new Claude Code process, then delegate once without a `model` argument and read
-`model` and `effort` in that subagent's transcript. Until then, pass `model` when
-delegating: a process that was already running may still use the old definition. If
-an account lacks a pinned model, or the model is retired, set that role to `inherit`
-or a current model and update the table above. A role's `effort:` frontmatter
-overrides the session effort; roles without it inherit the session's.
+a role, start a new Claude Code process, delegate once without a `model` argument,
+and read `model` and `effort` in that subagent's transcript. This confirms those two
+fields only, not a changed prompt or tool list. For desktop worktree sessions, merge
+the change and update the main checkout first (see the next paragraph). Until the
+check is done, pass `model` when delegating: the session may still use the old
+definition. If an account lacks a pinned model, or the model is retired, set that
+role to `inherit` or a current model and update the table above. A role's `effort:`
+frontmatter overrides the session effort; roles without it inherit the session's.
 
-Keep the main checkout on an up-to-date `main`. In T-0050's stage 8, sessions in
-worktrees ran the role definitions of the main checkout, not their own copy, so a
-main checkout left on an old branch kept the old models in use. This is inferred
-from before-and-after runs; the load path was not observed.
+Keep the main checkout on an up-to-date `main`. In a worktree session started from
+the desktop app, Claude Code reads agents, skills, hooks and settings from the main
+checkout's root, not from the worktree ([worktrees
+page](https://code.claude.com/docs/en/worktrees#what-worktrees-share-with-the-main-checkout),
+read 2026-12-23), so a main checkout left on an old branch keeps the old models in
+use. T-0050's stage 8 runs agree with this. By the same page, any other worktree
+session loads the worktree's own copy when it has one; this has not been tested here.

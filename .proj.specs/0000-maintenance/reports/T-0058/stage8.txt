@@ -1,5 +1,5 @@
 T-0058 stage 8, 2026-12-23. Surface: Claude Code 2.1.354 in the desktop app, worktree cranky-goldstine-0ebdad, HEAD ce739e3.
-Procedure: text B of the ticket, performed once. One delegation to harness-reviewer, no model or effort argument.
+Procedure: text B of the ticket as first approved, performed once. One delegation to harness-reviewer, no model or effort argument.
 RESULT: met.
 
 Main checkout moved to main (60371a8): 2026-12-23T03:22:54Z (git reflog).

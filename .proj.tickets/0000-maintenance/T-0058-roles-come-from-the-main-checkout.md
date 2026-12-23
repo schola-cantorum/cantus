@@ -2,7 +2,7 @@
 id: T-0058
 title: Keep the main checkout on main for the role files, and check which model a role ran on
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: []
 lightweight_reason: Documentation of the collaboration process only, in docs/agents/claude-orchestration.md. No change to cantus/ runtime behaviour or public API, and no workflow, dependency, guard-script or test change, so stage 7 does not run either.
 ---
@@ -38,9 +38,9 @@ inference from before-and-after runs:
 session you start from the desktop app, Claude Code reads project configuration such as settings, hooks,
 skills, agents, commands, and `.mcp.json` servers from the main checkout's root." For other worktree
 sessions it says of `.claude/skills` that in a worktree with its own directory "only that copy loads", and
-that "the same read-through covers `.claude/agents`". So, by that page, texts A and B hold for desktop
-sessions only. No terminal session was tested here. `.proj.handoffs` holds no `.claude` directory, which
-makes it an unlikely source.
+that "the same read-through covers `.claude/agents`". So, by that page, texts A and B as first
+approved and amended hold for desktop sessions only. No terminal session was tested here. `.proj.handoffs` holds no `.claude` directory, which
+makes it an unlikely source. The user then chose the revision below, which states this scope.
 
 **Decision.** On 2026-12-23 the user approved the two texts below and this ticket's id
 (「採用並開 T-0058」), as relayed by the coordinating session.
@@ -60,9 +60,20 @@ wording of the added clause is the agent's. Text B as amended:
 
 > After adding, renaming or editing a role, get the change into the main checkout first (see the next paragraph), start a new Claude Code process, then delegate once without a `model` argument and read `model` and `effort` in that subagent's transcript. Until then, pass `model` when delegating: a process that was already running may still use the old definition.
 
+**Revision, 2026-12-23.** With the official worktrees page and the challenger's report in front of them,
+the user was shown both texts below in full and answered 「採用修訂版」. They replace all earlier versions.
+
+Text A, revised:
+
+> Keep the main checkout on an up-to-date `main`. In a worktree session started from the desktop app, Claude Code reads agents, skills, hooks and settings from the main checkout's root, not from the worktree ([worktrees page](https://code.claude.com/docs/en/worktrees#what-worktrees-share-with-the-main-checkout), read 2026-12-23), so a main checkout left on an old branch keeps the old models in use. T-0050's stage 8 runs agree with this. By the same page, any other worktree session loads the worktree's own copy when it has one; this has not been tested here.
+
+Text B, revised:
+
+> After adding, renaming or editing a role, start a new Claude Code process, delegate once without a `model` argument, and read `model` and `effort` in that subagent's transcript. This confirms those two fields only, not a changed prompt or tool list. For desktop worktree sessions, merge the change and update the main checkout first (see the next paragraph). Until the check is done, pass `model` when delegating: the session may still use the old definition.
+
 ## Deliverable
 
-- `docs/agents/claude-orchestration.md`, section "Changing the assignment": text A and the amended text B,
+- `docs/agents/claude-orchestration.md`, section "Changing the assignment": the revised texts A and B,
   re-wrapped to the file's width and not reworded.
 - A list, for the user, of the other sentences in `docs/agents/`, `AGENTS.md` and `CLAUDE.md` that the
   two texts contradict or repeat, in `reports/T-0058/stage6.md`. None of them is changed here: each is
@@ -73,11 +84,12 @@ wording of the added clause is the agent's. Text B as amended:
 
 ## Acceptance criteria
 
-1. With line breaks collapsed, the section contains text A and the amended text B exactly, the replaced
+1. With line breaks collapsed, the section contains the revised texts A and B exactly, the replaced
    sentence is gone, and nothing else in the document changes except line wrapping.
 2. `python3 scripts/verify-project.py` passes, and no file changes outside
    `docs/agents/claude-orchestration.md`, this ticket and `.proj.specs/0000-maintenance/reports/T-0058/`.
-3. Stage 8: the procedure of text B, performed once. In a Claude Code process started after the main
+3. Stage 8: the procedure of text B (as first approved), performed once. The revised
+   text adds, for desktop sessions, that the main checkout is updated first; that was already so. In a Claude Code process started after the main
    checkout moved to `main`, one delegation to `harness-reviewer` without a `model` argument records
    `claude-opus-5-6` at `high` in that subagent's own transcript. This shows only that the
    steps can be carried out: every copy of the role file was the same, so the old procedure would have
@@ -88,24 +100,21 @@ wording of the added clause is the agent's. Text B as amended:
 
 這張票把 T-0050 實測之後的兩項做法寫進 `docs/agents/claude-orchestration.md`：
 
-- 主 checkout 要停在最新的 `main`。在 worktree 開的 session，實測時用的是主 checkout 的角色檔，不是
-  worktree 自己那一份；主 checkout 留在舊 branch，就會繼續用舊模型。這是從前後幾次執行推論的，沒有直接看到載入路徑。
-- 新增、改名或修改角色之後，先讓修改進到主 checkout，再開新的 Claude Code process，不帶 `model` 委派一次，
-  從那個 subagent 的紀錄檔確認模型和 effort。確認之前，委派時自己帶上 `model`。
+- 主 checkout 要停在最新的 `main`。從桌面版 app 開的 worktree session，用的是主 checkout 的角色檔、skills、hooks 和設定，
+  不是 worktree 自己那一份（官方 worktrees 頁，2026-12-23 讀取）；主 checkout 留在舊 branch，就會繼續用舊模型。
+  照同一頁，其他 worktree session 在 worktree 有自己那一份時就用那一份，這點沒有實測。
+- 新增、改名或修改角色之後，開新的 Claude Code process，不帶 `model` 委派一次，從那個 subagent 的紀錄檔確認模型和
+  effort。這只能確認這兩個欄位。桌面版的 worktree session 要先合入修改並更新主 checkout。確認之前，委派時自己帶上 `model`。
 
-**合入前要你先決定：** 核准這兩段文字之後，才查到官方 worktrees 頁已寫明載入路徑。從桌面版 app 開的 worktree session 用
-主 checkout 的角色檔；其他 worktree session 只用 worktree 自己那一份。所以這兩段文字照官方說法只適用於桌面版，現在的寫法沒有
-說出這個範圍。終端機的行為沒有實測。另外，桌面版的 session 要先合入才驗得到新角色，但流程要求 stage 8 在合入前完成，
-下一張改角色檔的票會碰到這個衝突。
+桌面版的 session 要先合入才驗得到新角色，但流程要求 stage 8 在合入前完成。這個衝突不在這張票處理。
 
-其他限制：實測都在 Claude Code 2.1.354 的桌面版；實測的 session 都掛了主 checkout 的 `.proj.handoffs`，分不出是不是因此才讀到主 checkout；執行中的
-process 會不會自己重新載入角色檔，還不知道；官方頁面說改過的角色檔幾秒內就會生效、不必重啟，所以這裡的做法比官方說法保守。
+其他限制：實測都在 Claude Code 2.1.354 的桌面版；實測的 session 都掛了主 checkout 的 `.proj.handoffs`
+（裡面沒有 `.claude`，不太可能是來源）；執行中的 process 會不會自己重新載入角色檔，還不知道；官方頁面說改過的角色檔幾秒內就會生效、不必重啟，所以這裡的做法比官方說法保守。
 
-完成的樣子：兩段文字照你 2026-12-23 核准的版本寫進文件，只重新斷行；第二段再依你同日的決定補上「先讓修改進到
-主 checkout」，這一句的英文措辭是 agent 寫的。照新步驟實際委派一次 reviewer（在補這一句之前跑的，當時角色檔的修改已經在
-主 checkout，所以條件也符合），紀錄檔顯示 Opus 5.6、effort `high`；其他文件裡和這兩段重複或衝突的句子列在 `reports/T-0058/stage6.md` 給你決定，這張票不改。
+完成的樣子：文件寫的是你 2026-12-23 採用的修訂版，只重新斷行。照新步驟實際委派一次 reviewer（在修訂之前跑的，當時角色檔的
+修改已經在主 checkout，條件也符合），紀錄檔顯示 Opus 5.6、effort `high`。其他文件裡和這兩段重複或衝突的句子列在 `reports/T-0058/stage6.md` 給你決定，這張票不改。
 
-建議先合入 PR #103：文件引用的 T-0050 實測紀錄在那個 PR 裡，`main` 上的 T-0050 票目前還寫著實測沒通過。
+文件引用的 T-0050 實測紀錄已隨 PR #103 在 2026-12-23 合入 `main`。
 
 ## Comments
 
@@ -132,7 +141,7 @@ process 會不會自己重新載入角色檔，還不知道；官方頁面說改
   | the two texts | one-off script, whitespace collapsed | A and B present once each; the replaced sentence gone; undoing both gives `main`'s document | AC 1 | — |
   | paths | `git diff --name-only` against `main` | only the paths AC 2 lists | AC 2 | — |
   | structure | `scripts/verify-project.py` | PASS | AC 2 | it does not read this section |
-  | wording | three stage-6 reviews | `reports/T-0058/stage6.md` | AC 1 | the load path itself stays unobserved, as text A says |
+  | wording | three stage-6 reviews | `reports/T-0058/stage6.md` | AC 1 | the load path was not observed here; text A cites the official page |
 
 - Stage 6 (2026-12-23): one fresh `harness-reviewer` run covering both axes, as the coordinating session
   asked, instead of the two runs `/code-review` describes. No high-severity finding. Dispositions and the
@@ -140,13 +149,14 @@ process 會不會自己重新載入角色檔，還不知道；官方頁面說改
   the same day after the PR was opened, so the Spec axis has its own independent run. The first fixes touched
   only `.proj.*` files. The amendment of text B changed the document, so a fresh `harness-reviewer` read
   that fix diff on the Spec axis: no high-severity finding, dispositions in the same file. The one-off
-  check of the texts was rerun against the amended text B and passed. Stage 7 does not run: the diff has no workflow,
+  check of the texts was rerun against the amended text B and passed, and again
+  against the revised texts A and B. A fresh `harness-reviewer` read the diff of that revision too: no
+  high-severity finding, dispositions in the same file. Stage 7 does not run: the diff has no workflow,
   dependency or guard-script change.
 - Stage 8 (2026-12-23): AC 3 met. The stage 6 delegation, without a `model` argument, ran
   `claude-opus-5-6` at `high` on Claude Code 2.1.354. Record: `reports/T-0058/stage8.txt`. It ran before
-  text B was amended and still satisfies the added condition: T-0050's role files were already in the main
+  text B was amended and revised and still satisfies the added condition: T-0050's role files were already in the main
   checkout when the process started.
-- Landing order, for the user: merge PR #103 first. Until it lands, T-0050 on `main` says its stage 8 is
-  not met and the cause not confirmed, and the evidence this change cites is not on `main`.
-- 2026-12-23: status back to `review`. The scope of texts A and B is the user's decision; the approved
-  wording was not changed.
+- Landing order: PR #103, which holds the evidence this change cites, landed on `main` on 2026-12-23.
+- 2026-12-23: status went back to `review` while the scope of the texts was open, and to `done` after the
+  user chose the revision. Findings about the revised wording are listed in `stage6.md` for the user.
