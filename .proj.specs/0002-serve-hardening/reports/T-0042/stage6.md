@@ -14,7 +14,7 @@ In parallel the coordinating session checked slices 3 to 5 independently (F = sl
 CHANGELOG, K = checker and `contract-items.md`). Its findings are in the third table; most repeat a reviewer's.
 
 No finding was graded high; nothing was found wrong in `cantus/`. The fixes are in `cf3d3eb`, `f99c284` and
-`47c769b`, the records in the commit that adds this file. Dispositions: **fixed**, **dropped** (with the reason), **user** (waits for the user).
+`47c769b`, the records in the commit that adds this file. Dispositions: **fixed**, **dropped** (with the reason).
 
 Verdicts: row 12, row 16 and row 19 "met after fixes".
 
@@ -82,7 +82,7 @@ Verdicts: row 12, row 16 and row 19 "met after fixes".
 | Q-2 | The opt-out behind a marked relay gives 400 on every route (= G-P1-2) | med | fixed in S1, X1 and the CHANGELOG; run |
 | Q-3 | M2 fails with `*` and, through a tunnel, for the preflight (= G-P1-1) | med | fixed in M2 and R3; run |
 | Q-4 | The known issue names `ALL_PROXY` only (= C1, C-P1) | med | fixed: see "The known issue" |
-| Q-5 | A server can still end or stall `cantus tui`; the CHANGELOG does not say so | med | **user**: the coordinating session asks; nothing written |
+| Q-5 | A server can still end or stall `cantus tui`; the CHANGELOG does not say so | med | fixed after the user's decision of 2026-12-23 to list it: see "The second known issue" |
 | Q-6 | S1 lacks the simplest way out and binds a literal `<token>` to `0.0.0.0` (= C4) | med | fixed: bind `127.0.0.1`; the example generates a token; the introduction explains `<token>` |
 | Q-7 | = S-1 | med | fixed |
 | Q-8 | = S-7; M1 lacks the `GET` rule | low | fixed |
@@ -131,6 +131,25 @@ throwaway token, `cantus tui --auth-mode bearer`, macOS, Python 3.13:
 On the PyPI 0.7.0 the non-ASCII, `HTTPS_PROXY`, `socks4` and `SSL_CERT_FILE` cases gave the same. `SSL_CERT_FILE` was proposed
 by the false-positive reviewer of stage 7; T-0054 does not list it yet. Not run: Windows' system proxy, which that
 reviewer expects to end the same way. The raw outputs are local (`.scratch/t0042/tui-token/`).
+
+## The second known issue (Q-5)
+
+On 2026-12-23 the user decided to list it. Each case was reproduced first, in a pty, on the wheel of `b95ddbb` with `[serve,tui]` and
+on the PyPI 0.7.0, both with Python 3.13 on macOS (httpx 0.29.0 and httpcore 1.0.9 beside the wheel); the two gave the same:
+
+| The server's answer | `cantus tui` |
+|---|---|
+| ordinary answer over HTTP and over TLS, and a redirect to `/elsewhere` (controls) | runs; `q` ends it in 0.3 to 0.4 s |
+| redirect to `about:blank`, `mailto:x`, a relative path of 65,531 characters, `http://xn--a/` | ends by itself with a traceback, exit 0 |
+| redirect to an absolute address or a relative path of about 70,000 characters, or to a host of 71 `é` | runs: these are handled (wheel only) |
+| a corrupt record after the TLS handshake and the request | ends by itself, `SSLError`, exit 0 |
+| 357 KB of gzip, 105 MB of JSON when unpacked, in a field the TUI ignores | `q` takes 1.9 s (0.7.0: 1.5 s) |
+| the same amount as sessions to display | still running 60 s after the start, `q` without effect (wheel only) |
+| one byte a second for 15 s on each of two requests | `q` takes 30 s |
+
+With `--auth-mode bearer` and `api-key` and a throwaway credential, neither the credential nor a part of it was on the crash
+screens of the five cases that end the TUI. The CHANGELOG says so for the cases measured, not in general. Raw outputs and the
+scripts are local: `.scratch/t0042/tui-availability/`.
 
 ## Delta reviews of the fixes
 

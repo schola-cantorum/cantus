@@ -63,6 +63,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 已知、這一版尚未修正：
 
 - **`cantus tui` 可能在當掉時把 token 印在終端機上**（0.7.0 也有）：已知在下列情況，`cantus tui` 會在啟動時當掉，結束狀態是 0；用了 `--auth-mode` 時，錯誤畫面還會印出 token：token 含有非 ASCII 字元；`ALL_PROXY`、`HTTP_PROXY` 或 `HTTPS_PROXY`（大小寫都算）指向 SOCKS proxy 而沒有安裝 `socksio`，或使用不支援的 scheme（例如 `socks4://`）；`SSL_CERT_FILE` 指向不存在的檔案。修正排在 0.7.1 之後的版本。在那之前，請使用只含 ASCII 字元的 token，並在執行 `cantus tui` 前取消設定這些變數；`socks5://` 也可以改為安裝 `socksio`，但這對 `socks4://` 沒有用。token 如果已經顯示在畫面上，請換一個，也不要分享那個畫面。
+- **連到故障或不可信的 server 時，`cantus tui` 可能結束或沒有反應**（0.7.0 也有）：server（或中間的 proxy）回應下列內容時，`cantus tui` 會直接結束，結束狀態是 0：轉址的 `Location` 無法解析，例如 `about:blank`、過長的相對路徑或無效的國際化網域名稱；TLS 連線建立後收到損毀的資料。在實測的這些情況裡，錯誤畫面沒有印出 token。另外，收到解壓縮後很大的回應，或回應傳得很慢時，`cantus tui` 會有一段時間對按鍵沒有反應，連 `q` 也一樣。修正排在 0.7.1 之後的版本；在那之前，請只連到自己信任的 server。
 - **`orjson` 3.13.0**：`PYSEC-2026-4403`、`PYSEC-2026-4404`、`PYSEC-2026-4405`、`PYSEC-2026-4406`，上游還沒有修正版。問題包括輸出 JSON 時的 heap overflow，以及讀取 JSON 時 key 可能被換成另一個。會裝到它的是 `dspy` 與 `openhands` extra，以及和 `all` 一起安裝的 `langchain` extra。cantus 自己不匯入 `orjson`，`cantus serve` 也不使用它。已知會用到它的情況有：執行 dspy 模組、開啟 LangSmith tracing、OpenHands 開啟 observability，以及執行 LiteLLM proxy。專案沒有限制它的版本，只在 supply-chain audit 裡認列這四筆，版本一變就會重新檢查。([#89])
 - **`pillow` 13.0.0**：`CVE-2026-137940`，以 `ImageMath` 處理不可信的圖片可能讓行程當掉，上游預計在 13.1.0 修正。會裝到它的是 `runtime`、`all`、`huggingface` 與 `openhands` extra。cantus 自己不匯入 `pillow`；專案同樣在 audit 裡認列這一筆，版本一變就會重新檢查。([#95])
 

@@ -112,5 +112,6 @@ a custom route class can do that.
 | `orjson` 3.13.0: four advisories without a fix, acknowledged in the audit | T-0045, #89 | CHANGELOG Security |
 | `pillow` 13.0.0: one advisory without a fix, acknowledged in the audit | T-0047, #95 | CHANGELOG Security |
 | `cantus tui` can print the token when it crashes at startup (present in 0.7.0); the causes named are the measured ones, wider than D46's text (`stage6.md`, "The known issue") | T-0054, epic 0005 | CHANGELOG Security, known issue; not in the guide: 0.7.1 does not change it |
+| A server can still end `cantus tui` (a redirect whose `Location` cannot be parsed, corrupt data after the TLS handshake) or leave it deaf to keys (a very large compressed answer, a slow one). Present in 0.7.0, so it is a known issue and none of the 55 items; no guide entry, there is no step to take | the user's decision of 2026-12-23 (Q-5); epic 0005 | CHANGELOG Security, known issue |
 | `_as_dict` type fix for mypy 2.5.0 | T-0046, #94 | none: no change in behaviour |
 | tests, CI and process documents | #80 to #86, #92, #97, #98, T-0050, T-0051, epic 0005's specification | none: nothing a user of the package sees |

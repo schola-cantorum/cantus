@@ -127,8 +127,7 @@ of `e4d6957` as the baseline.
 - 2026-12-23, records: `reports/T-0042/coverage-report.md`, `mutations.txt` (30 of 30 killed), `sweep.md`,
   `contract-items.md`; stage 6 and the three delta reviews in `stage6.md` (no high finding); stage 7 in
   `review/security-T-0042.md` (0 findings at the report threshold).
-- 2026-12-23, left for the user or a later ticket: whether 0.7.1's known issues also say that a server can still end or
-  stall `cantus tui` (Q-5; epic 0005 fixes it); `CANTUS_SERVE_DOCS_URL` without a leading slash ends in a traceback
+- 2026-12-23, left for the user or a later ticket: `CANTUS_SERVE_DOCS_URL` without a leading slash ends in a traceback
   (plan, measurement 8); the unquoted `pip install cantus-agent[...]` of the quickstarts (T-0036's plan);
   `tests/cli/test_signal_handling.py` waits a fixed 1.5 s and fails on a loaded machine, on `main` too
   (`coverage-report.md`).
@@ -139,3 +138,7 @@ of `e4d6957` as the baseline.
 - 2026-12-23, CI on `d903891` (PR #101; every shipped file as in the final commit): all ten checks pass. `test` run
   51231070436, Ubuntu, Python 3.10, 3.11 and 3.12: the Linux run of the serve page under the page runner (rows 7 to 9). The
   commit that sets this ticket to `done` changes files under `.proj.*` only. Merging waits for the user's approval of this PR.
+- 2026-12-23, the user decided that 0.7.1's CHANGELOG also lists that a faulty or untrusted server can end or stall
+  `cantus tui` (Q-5). It is present in 0.7.0 and epic 0005 fixes it after 0.7.1; no guide entry. Every case named was
+  reproduced on this build and on 0.7.0 first: `reports/T-0042/stage6.md`, "The second known issue"; raw outputs, local only:
+  `.scratch/t0042/tui-availability/`.
