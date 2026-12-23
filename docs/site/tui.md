@@ -35,7 +35,7 @@ On startup the screen is a `TabbedContent` with five tabs. Press number keys `1`
 | --- | --- | --- |
 | `1` | **Dashboard** | The main overview. On the left, a Sessions list (the most recently dispatched runs). On the right, Queue (the queue depth per channel) and Health (whether the server answers, its `cantus_version`, and [what went wrong](#when-the-server-refuses-or-sends-odd-data) if it does not) stacked top to bottom |
 | `2` | **Tools** | The name, description, and argument names of every tool the server holds. A tool that an in-flight run is currently using is marked |
-| `3` | **Permissions** | The effective authentication settings: `auth_mode`, the `dashboard_requires_auth` / `introspection_requires_auth` flags, and the list of paths behind the auth gate. `cantus serve` sends no token values here; if another server does, the TUI shows them |
+| `3` | **Permissions** | The effective authentication settings: `auth_mode`, the `dashboard_requires_auth` / `introspection_requires_auth` flags, and the list of paths behind the auth gate. `cantus serve` sends no token values here; if another server does, the TUI can show them |
 | `4` | **Dataflow** | The static component topology derived from the registry and channels (nodes and edges: serve, the event stream, each tool, each channel) |
 | `5` | **Inspector** | The Action/Observation step trace for a single run (drilled in from a Sessions row; see below) |
 
@@ -49,7 +49,7 @@ On startup the screen is a `TabbedContent` with five tabs. Press number keys `1`
 | `p` | Pause / resume auto-refresh (when paused, the subtitle shows `PAUSED`) |
 | `q` | Quit |
 
-The workflow step `summary` shown in the Inspector is a **structural projection** that `cantus serve` has already sanitized. It contains only the tool name, the argument **key names**, and the result **type name**, not argument values, result values, or raw exception messages. The TUI itself filters nothing: a server that is not an unmodified `cantus serve` can put anything there, the token you sent it included, so connect only to a server you trust.
+The workflow step `summary` shown in the Inspector is a **structural projection** that `cantus serve` has already sanitized. It contains only the tool name, the argument **key names**, and the result **type name**, not argument values, result values, or raw exception messages. The TUI does not look for secrets or hide them: a server that is not an unmodified `cantus serve` can put anything there, the token you sent it included, so connect only to a server you trust.
 
 ## When the server refuses, or sends odd data
 
@@ -89,10 +89,10 @@ cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 > ⚠️ **Tokens are credentials.** Treat `CANTUS_SERVE_BEARER_TOKEN` and `CANTUS_SERVE_API_KEY` the way you would a password: keep them out of source code, logs, screenshots, and version control, and rotate them if one leaks. `cantus tui` does not write the token into any tab itself, but the token can still leak:
 >
 > - **On the screen.** If a server sends the token back, for example in the reason for a `401`, the TUI shows it like any other text. An error screen after a crash can print it too.
-> - **To a proxy.** With an `http://` URL, a proxy named in your environment or system settings can receive the token, even when the server is on your own computer. For such a server, first run `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1` in the same terminal (bash or zsh).
+> - **To a proxy.** With an `http://` URL, a proxy named in your environment or system settings can receive the token, even when the server is on your own computer. For such a server, first run `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1` in the same terminal (bash or zsh); in PowerShell run `$env:NO_PROXY = "localhost,127.0.0.1"`, in cmd `set NO_PROXY=localhost,127.0.0.1` (these two were not tested on Windows). If the variable already has a value, add the two names to it. For a server on another computer, add the host you write in `--url`.
 > - **To another program.** With `localhost` in `--url`, a program listening on `[::1]` at the same port can receive the token. Write `127.0.0.1` instead.
 >
-> The known issues of 0.7.1 in the [changelog](./changelog.md) have the details and the commands for PowerShell and cmd.
+> The known issues of 0.7.1 in the [changelog](./changelog.md) have the details, in Traditional Chinese.
 
 ## How it relates to serve
 

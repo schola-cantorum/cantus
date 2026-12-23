@@ -260,3 +260,42 @@ v070 echo-permissions 3 Permissions          shows: ['token']
 v070 echo-permissions 4 Dataflow             shows: ['tool_name']
 v070 echo-permissions 5 Inspector            shows: ['tool_name']
 v070 echo-permissions 5 Inspector, next run  shows: ['tool_name']
+
+## qs.sh: the first steps of the desktop quickstart, empty folder, clean shell, macOS, cantus-agent 0.7.0 from PyPI
+[page before: install only] zsh exit 2
+    error: No virtual environment found; run `uv venv` to create an environment, or pass `--system` to install into a non-virtual environment
+[uv venv, install, no activation] zsh exit 0
+     + pydantic-core==2.50.5
+     + typing-extensions==4.16.0
+     + typing-inspection==0.4.5
+    cantus and python: not found
+[uv venv, activate, install] zsh exit 0
+     + pydantic==2.14.4
+     + pydantic-core==2.50.5
+     + typing-extensions==4.16.0
+     + typing-inspection==0.4.5
+    …/.venv/bin/cantus
+    0.7.0
+    43
+[page before: install only] bash exit 2
+    error: No virtual environment found; run `uv venv` to create an environment, or pass `--system` to install into a non-virtual environment
+[uv venv, install, no activation] bash exit 0
+     + pydantic-core==2.50.5
+     + typing-extensions==4.16.0
+     + typing-inspection==0.4.5
+    cantus and python: not found
+[uv venv, activate, install] bash exit 0
+     + pydantic==2.14.4
+     + pydantic-core==2.50.5
+     + typing-extensions==4.16.0
+     + typing-inspection==0.4.5
+    …/.venv/bin/cantus
+    0.7.0
+    43
+
+## frame.py: headers of /docs on main
+auth none GET /docs 200 {'content-length': '1005', 'content-type': 'text/html; charset=utf-8'} | has Swagger UI: True
+auth bearer GET /docs 401 {'content-length': '36', 'content-type': 'application/json'} | has Swagger UI: False
+
+## read, not run: 0.7.0's own messages, for example cantus/adapters/mcp.py:21 "Run: pip install cantus[mcp]"; `cantus` on PyPI
+# lists another author (https://pypi.org/pypi/cantus/json, 2026-12-23)

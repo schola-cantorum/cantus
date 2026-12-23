@@ -50,7 +50,7 @@ uvicorn.run(app, host=settings.host, port=settings.port)
 跑起來之後，打 health endpoint 確認：
 
 ```bash
-curl http://localhost:8765/health
+curl http://127.0.0.1:8765/health
 ```
 
 預期會回：
@@ -185,7 +185,7 @@ curl http://127.0.0.1:8765/tools/my_tool \
 
 呼叫 tool 時必須標明 body 是 JSON；只寫 `curl -d` 會送出 form 型別，拿到 `415`（見 [Tool 呼叫只收 JSON](#json-only)）。
 
-帶 token 的呼叫用 `127.0.0.1`，不用 `localhost`。`localhost` 也可能指 IPv6 位址 `::1`，macOS 上的 `curl` 就會先試它：這時電腦上別的程式只要在 `[::1]:8765` 上監聽，就會收到 token，還能把呼叫轉給你的伺服器，讓回應看起來一切正常。設了 `http_proxy`（小寫）或 `ALL_PROXY` 時，`curl` 會把請求連同 token 送到那個 proxy，連 `127.0.0.1` 也一樣。要避免這種情況，請先在同一個終端機執行 `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1`；兩個名稱都要設，因為環境裡已有小寫的 `no_proxy` 時以它為準。
+帶 token 的呼叫用 `127.0.0.1`，不用 `localhost`。`localhost` 也可能指 IPv6 位址 `::1`，macOS 上的 `curl` 就會先試它：這時電腦上別的程式只要在 `[::1]:8765` 上監聽，就會收到 token，還能把呼叫轉給你的伺服器，讓回應看起來一切正常。設了 `http_proxy`（只有小寫有效）、`ALL_PROXY` 或 `all_proxy` 時，`curl` 會把請求連同 token 送到那個 proxy，連 `127.0.0.1` 也一樣。要避免這種情況，請先在同一個終端機執行 `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1`（bash 或 zsh）；兩個名稱都要設，因為環境裡已有小寫的 `no_proxy` 時以它為準。原本已有值時，請把這兩個主機加進去。
 
 ### dashboard 要不要套 auth
 
@@ -210,7 +210,7 @@ export CANTUS_SERVE_DASHBOARD_REQUIRES_AUTH=false
 伺服器在 routing 之前，會先把每個請求分成**本機**或**遠端**。請求如果是從非 loopback 的位址進來（例如其他電腦連到綁 `0.0.0.0` 的伺服器），或帶有中繼會加的標頭（`Forwarded`、`X-Forwarded-For`、`X-Real-IP`、`CF-Connecting-IP`、`Via`、`X-Forwarded-Host`、`X-Forwarded-Proto` 其中之一），就算遠端；其餘都算本機。`auth_mode=none` 時，遠端請求會拿到 `403 {"detail":"Remote access requires authentication"}`，任何 tool 都不會執行；開了 `bearer` 或 `api-key` 時，跟以前一樣，路由需要憑證就要帶。個別路由的旗標照樣有效：`dashboard_requires_auth=false` 時，`/tools`、`/health`、`/events` 不需要憑證；經過中繼打到這些路由的請求，`Host` 則必須是允許的名稱（見 [`Host` 檢查](#host-check)）。
 
 - **中繼。** 伺服器前面只要有任何中繼，就要開 auth。Cloudflare Tunnel 會加 `CF-Connecting-IP` 和 `X-Forwarded-For`（2026-12 實測過），所以經過它的請求算遠端。經過其他中繼（包含 Colab 和 Codespaces 的 port proxy）的請求會不會被拒絕，還沒有對著 cantus 伺服器驗證過：不要指望它們會被擋下。nginx 預設的 `proxy_pass` 一個都不加，`ssh -R`、`socat`、`kubectl port-forward` 也一樣，它們轉來的請求看起來就是本機請求，改由 [`Host` 檢查](#host-check)把關：請開 auth，不要指望這兩道檢查替你擋。跑在 Unix socket 上的伺服器也是：它的請求算不算遠端，要看 ASGI server 回報什麼，所以請開 auth。回報的位址既不是 loopback、也不是遠端連線的 IP（例如 socket 路徑、名稱、`0.0.0.0` 或格式異常的值）時，請求算遠端，但照樣檢查 `Host`，規則和經過中繼的請求相同：只有在 app 建立時有開 auth，而且請求帶了憑證或它要去的路由要求憑證時才豁免。
-- **共用的電腦。** 伺服器分不出自己這台機器上的使用者：送到 `127.0.0.1` 的請求，不管是誰送的都算本機。在實驗室伺服器、代管的 notebook 或任何跟別人共用的機器上，登入的人都能呼叫你的 tool：即使伺服器只綁 loopback，也要開 auth。別人也可能看得到執行中的 `curl` 的命令列，包括裡面的 token；請把標頭寫進只有你能讀的檔案，再用 `-H @file` 帶入。
+- **共用的電腦。** 伺服器分不出自己這台機器上的使用者：送到 `127.0.0.1` 的請求，不管是誰送的都算本機。在實驗室伺服器、代管的 notebook 或任何跟別人共用的機器上，登入的人都能呼叫你的 tool：即使伺服器只綁 loopback，也要開 auth。別人也可能看得到執行中的 `curl` 的命令列，包括裡面的 token；請把標頭寫進只有你能讀的檔案，再用 `-H @file` 帶入。這種指令請寫 `127.0.0.1`，不要寫 `localhost`，否則[別的程式可能收到 token](#quick-start-—-啟用-api-key)。
 - **拒絕啟動。** `host` 不是 loopback 位址、而 `auth_mode` 是 `none` 時，`serve()`（以及 `cantus serve`）會丟出 `ValueError`，訊息會先請你開 auth，再說明 opt-out。
 - **Opt-out。** 如果你是刻意要在信任的網路（例如教室網路）上跑一個開放的伺服器，可以設定 `allow_unauthenticated_remote`：`cantus serve --allow-unauthenticated-remote`，或 `CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE=true`。這時伺服器可以綁任何 host，遠端請求也不需要 auth 就能通過；經過會標記請求的中繼進來的請求，`Host` 仍然必須是允許的名稱（見 [`Host` 檢查](#host-check)），帶了 `Origin` 的話還必須是允許的 origin（見 [`Origin` 檢查](#origin-check)）。`serve()` 會發出一個 `UserWarning`，並在 `cantus.serve` logger 寫一筆 `WARNING`；`cantus serve` 則改成把同樣的文字在 stderr 印一次（走 CLI 時不會寫進 log）：其他電腦，以及透過 DNS rebinding 的網頁，都能執行每一個 tool。`serve()` 建立 app 時如果有開 auth，opt-out 就不起作用。這個旗標只能把 opt-out 打開；如果 shell 繼承了這個變數、你想關掉它，請執行 `unset CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE`。`serve()` 回傳之後才在 `app.state.settings` 關掉 auth 或設定 opt-out，都不會讓遠端請求通過。
 - **`/channels/` 底下的路徑**不做這些檢查，WebSocket 也一樣：每個 channel 自己驗證平台的簽章或 secret。不要把你自己的路由放在 `/channels/` 底下。你自己寫的 channel 如果掛在別的路徑（例如 `/hooks/x`），就跟其他路由一樣要受檢查。
@@ -349,7 +349,7 @@ relayed: 403 Remote access requires authentication
 
 ## Dashboard endpoints
 
-當 `Settings.dashboard is True`（也就是預設值），`serve()` 會額外掛上三個唯讀 endpoint：
+當 `Settings.dashboard is True`（也就是預設值），`serve()` 會額外掛上下面三個唯讀 endpoint。
 
 開了 auth 時，這些 endpoint 也需要憑證，除非把 `dashboard_requires_auth` 設成 false；沒帶憑證會回 `401`。請在下面的範例加上標頭：`-H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN"`，用 `api-key` 時則是 `-H "X-API-Key: $CANTUS_SERVE_API_KEY"`。
 
@@ -458,7 +458,7 @@ except ValueError as error:
 - `introspection`（預設 `True`）：要不要掛載整組 endpoint。設成 `Settings(introspection=False)` 後它們全部回 `404`，而 dashboard 跟 tool invoke endpoint 不受影響。
 - `introspection_requires_auth`（預設 `True`）：當 `auth_mode != NONE` 時，整組 `/introspection/*`（**包含** `/introspection/workflows/{run_id}`）是否用 `require_auth` 包起來。設成 `False` 可以開放匿名讀取，行為跟 `dashboard_requires_auth` 一致。
 
-> ⚠️ **`auth_mode=none` 的 config cliff**：當 `auth_mode` 是 `none`（預設）時，根本沒有認證可套，所以 `introspection_requires_auth`（以及 `dashboard_requires_auth`）**會被忽略**，`/introspection` 對每一個本機請求都是可讀的（設了 opt-out 的話，遠端請求也讀得到，但經過中繼的請求仍要通過 [`Host` 檢查](#host-check)；否則遠端請求會拿到 `403`）。在這個情況下（`auth_mode=none` 且 `introspection` 有啟用），`serve()` 會在建構 app 時 emit 一則 `UserWarning`，明說 `/introspection` 目前不用認證就能存取（這則訊息**不含**任何 token）。一旦你把 server 暴露到 loopback 之外（綁 `0.0.0.0`、接上 tunnel），就把 `auth_mode` 改成 `bearer` 或 `api-key`，introspection 會跟其他東西一起被保護起來。只綁 loopback 也一樣：你瀏覽器裡開著的網頁，也能對 `127.0.0.1` 上的 server 送出請求。它讀不到 `/introspection`（瀏覽器不會把其他網站的回應交給網頁，而 [`Host` 檢查](#host-check)堵住了用 DNS rebinding 繞過這一點的路），也執行不了 tool（[`Origin` 檢查](#origin-check)與[只收 JSON 的規則](#json-only)），但這台機器上的其他程式兩件事都做得到。
+> ⚠️ **`auth_mode=none` 的 config cliff**：當 `auth_mode` 是 `none`（預設）時，根本沒有認證可套，所以 `introspection_requires_auth`（以及 `dashboard_requires_auth`）**會被忽略**，`/introspection` 對每一個本機請求都是可讀的（設了 opt-out 的話，遠端請求也讀得到，但經過中繼的請求仍要通過 [`Host` 檢查](#host-check)；否則遠端請求會拿到 `403`）。在這個情況下（`auth_mode=none` 且 `introspection` 有啟用），`serve()` 會在建構 app 時 emit 一則 `UserWarning`，明說 `/introspection` 目前不用認證就能存取（這則訊息**不含**任何 token）。一旦你把 server 暴露到 loopback 之外（綁 `0.0.0.0`、接上 tunnel），就把 `auth_mode` 改成 `bearer` 或 `api-key`，introspection 會跟其他東西一起被保護起來。只綁 loopback 也一樣：你瀏覽器裡開著的網頁，也能對 `127.0.0.1` 上的 server 送出請求。它讀不到 `/introspection`（瀏覽器不會把其他網站的回應交給網頁，而 [`Host` 檢查](#host-check)堵住了用 DNS rebinding 繞過這一點的路），它送出的請求也執行不了 tool（[`Origin` 檢查](#origin-check)與[只收 JSON 的規則](#json-only)），但這台機器上的其他程式兩件事都做得到。網頁還可以把 `/docs` 嵌進自己的框架，誘導你在裡面點擊，因為伺服器沒有送出防止嵌入的標頭；開了 auth 之後 `/docs` 會回 `401`，就沒有東西可點。
 
 ### workflow-trace summary 的去敏感契約
 
@@ -469,7 +469,7 @@ except ValueError as error:
 - `ToolErrorObservation` → 只有 tool 名稱（不含例外型別，也不含例外訊息）
 - 其他型別 → event 的型別名稱（不含欄位值）
 
-引數值、結果值、原始例外訊息都可能夾帶 secret 或 PII，所以一個都不投影；步驟的 `kind`、`type` 跟順序則維持原樣。未知的 `run_id` 回 `404`。TUI Inspector（`cantus tui`，見 [`../tui.md`](../tui.md)）是這份 server 資料的純 render 端，所以它同樣只顯示去敏感後的 summary。
+引數值、結果值、原始例外訊息都可能夾帶 secret 或 PII，所以一個都不投影；步驟的 `kind`、`type` 跟順序則維持原樣。未知的 `run_id` 回 `404`。TUI Inspector（`cantus tui`，見 [`../tui.md`](../tui.md)）會照原樣顯示這份 server 資料，所以對方是 `cantus serve` 時，只會看到去敏感後的 summary。
 
 ## Channel Protocol
 

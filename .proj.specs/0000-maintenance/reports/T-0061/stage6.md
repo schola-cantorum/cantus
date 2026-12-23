@@ -47,3 +47,23 @@ adds this file, unless another is named. The page of each finding is the one it 
 | F13 AC 5 has no record yet | stage 8 follows |
 | F14 `serve.md` does not ask readers of the old examples to change the token | dropped: the page describes the current commands; reported to the coordinating session |
 | F15 the details are in Chinese only | the English pages now carry the command and the reasons; the changelog stays Chinese |
+
+## Delta review of ac04b9d (Spec first, then Standards; medium 3, low 11)
+
+"Fixed" here means in the commit that adds this section.
+
+| Finding | Disposition |
+|---|---|
+| M1 the crash advice can drop a LAN host from `NO_PROXY` | fixed: keep existing hosts, add the host of `--url` |
+| M2 `/health` still uses `localhost`, and the reader is told to add the header | fixed |
+| M3 the quickstarts leave out the proxy, and "so" does not follow | fixed |
+| L1, L2 "filters nothing", "shows whatever a server sends" are too strong | fixed |
+| L3 the guide's proxy sentence lacks `http://` and system settings | fixed |
+| L4 the English pages send Windows readers to a Chinese changelog | fixed: the commands are on the TUI page; the guide and the quickstarts link there |
+| L5 a LAN server was not measured | fixed: the sentence now gives only the rule that was measured, the host must be listed |
+| L6 the TUI page has no advice for a server on another computer | fixed |
+| L7 `all_proxy` and the shell are not named | fixed |
+| L8 `export` replaces an existing list | fixed |
+| L9 a colon left hanging | fixed |
+| L10 `serve.md:472` says the Inspector shows only the redacted summary; `tui.md:3` sounds carefree | the first fixed; the second is about keystrokes and is outside the lines agreed for that page, reported |
+| L11 the cross-reference names half an entry; the known issues have no anchor | the first fixed; the second dropped, the heading changes at the release |

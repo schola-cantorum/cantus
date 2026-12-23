@@ -12,7 +12,8 @@
 > its [changelog entry](../../CHANGELOG.md) lists as C2, OQ-017, OQ-018 and OQ-020: a web page open
 > in your browser can run your tools, a public address starts without authentication, the
 > documentation routes stay open, and a client can disturb `cantus tui`. If you stay, keep the
-> server on loopback and start it with `--auth-mode bearer`.
+> server on loopback and start it with `--auth-mode bearer`. When 0.7.0 tells you to install
+> `cantus[...]`, install `cantus-agent[...]` instead: `cantus` on PyPI is another project.
 
 If you only use `Agent`, tools, memory or the model providers, only [I1](#install-hints-read-differently-i1)
 can affect you. If you start `cantus serve` as the quickstart shows, on loopback with
@@ -1095,9 +1096,9 @@ turn authentication on, add `--auth-mode bearer` and set `CANTUS_SERVE_BEARER_TO
 (a tunnel that keeps its public name in `Host` and does not mark its requests also needs that name
 in `allowed_hosts`). On the server's own machine use `127.0.0.1` in `--url`, not `0.0.0.0`; a name
 of your own has to be in `allowed_hosts`. Do not write `localhost` when you send a credential:
-another program listening on `[::1]` at the same port can receive it. A proxy set in your environment
-can receive it as well; the known issues of 0.7.1 in the [changelog](../../CHANGELOG.md) say how to
-prevent that.
+another program listening on `[::1]` at the same port can receive it. With an `http://` URL, a proxy
+set in your environment or system settings can receive it as well; the
+[TUI page](../site/tui.md#the-three-authentication-modes) says how to prevent that.
 
 - `FetchResult.error` is now `HTTP 401: Authentication required` where it was `HTTP 401`: the
   answer's `detail` follows the status. An answer that is not JSON gives `invalid JSON` without the
