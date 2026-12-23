@@ -24,6 +24,7 @@ request guard present: True
   ALL_PROXY=socks5 api-key: exit 0 (ended by itself) | key-REAL-1=yes, demo.example=yes
   bad port bearer: exit 0 (ended by itself) | tok-REAL-1=yes
   HTTP_PROXY=user:pw@host:badport, auth none: exit 0 (ended by itself) | PW123=yes
+  HTTP_PROXY=user:pw@host:badport, auth bearer: exit 0 (ended by itself) | PW123=yes
   HTTP_PROXY=socks4 user:pw, auth none: exit 0 (ended by itself) | PW123=no
   redirect //xn--a/ api-key: exit 0 (ended by itself) | key-REAL-1=yes
   redirect //xn--a/ bearer: exit 0 (ended by itself) | tok-REAL-1=no
@@ -36,5 +37,5 @@ request guard present: True
   other server saw my token= True | used on my server: ('HTTP/1.1 200 OK', '{"result":3}')
 == K18 bad JSON leaves a run 'running'; 100 calls evict history
   bad JSON: b'HTTP/1.1 500 Internal Server Error'
-  session states: [('380e9afe', 'completed'), ('620f41eb', 'running')]
+  session states: [('36930503', 'completed'), ('bc900920', 'running')]
   after 100 more calls: sessions 100 earlier runs still listed: 0

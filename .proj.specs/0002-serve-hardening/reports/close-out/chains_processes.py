@@ -338,6 +338,13 @@ def crash():
         ["PW123"],
     )
     crash(
+        "HTTP_PROXY=user:pw@host:badport, auth bearer",
+        "http://127.0.0.1:1",
+        "bearer",
+        {**T, "HTTP_PROXY": "http://stu:PW123@127.0.0.1:abc"},
+        ["PW123"],
+    )
+    crash(
         "HTTP_PROXY=socks4 user:pw, auth none",
         "http://127.0.0.1:1",
         "none",

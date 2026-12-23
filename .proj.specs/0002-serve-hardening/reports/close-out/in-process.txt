@@ -99,3 +99,8 @@ K15   200 ran=[] | rebind GET, no Origin /events | []
    {'auth_mode': 'bearer', 'dashboard_requires_auth': True, 'introspection_requires_auth': True, 'gated_routes': ['/mine-auth']}
 == N2 auth on, 0.0.0.0, cross-site simple POST to own route on the LAN address
 N2    200 ran=['mine-post'] | no Host/Origin match, no cred | {"ran":true}
+== K1 a parameterised route that takes a JSON body
+K1    422 ran=[] | none cross-site text/plain | {"detail":[{"type":"model_attributes_type","loc":["body"],"msg":"Input should be a valid d
+K1    200 ran=[('question', 'channels')] | none rebound page, JSON | {"agent":"channels"}
+K1    422 ran=[] | bearer cross-site text/plain | {"detail":[{"type":"model_attributes_type","loc":["body"],"msg":"Input should be a valid d
+K1    200 ran=[('question', 'channels')] | bearer rebound page, JSON | {"agent":"channels"}

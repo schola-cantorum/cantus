@@ -15,7 +15,7 @@ import tempfile
 import warnings
 
 from fastapi import Depends
-from pydantic import SecretStr
+from pydantic import BaseModel, SecretStr
 from starlette.staticfiles import StaticFiles
 from starlette.testclient import TestClient
 
@@ -439,3 +439,22 @@ show(
     [("Host", "192.168.1.20:8765"), EO],
     server=LAN,
 )
+print("== K1 a parameterised route that takes a JSON body")
+
+
+class Question(BaseModel):
+    text: str
+
+
+for name, kw in (("none", {}), ("bearer", dict(auth_mode="bearer", bearer_token=TOK))):
+    a = app(**kw)
+
+    @a.post("/{agent}/question")
+    def question(agent: str, q: Question):
+        RAN.append(("question", agent))
+        return {"agent": agent}
+
+    body = b'{"text":"hi"}'
+    plain = ("Content-Type", "text/plain")
+    show("K1", name + " cross-site text/plain", a, "POST", "/channels/question", [LH, EO, plain], body)
+    show("K1", name + " rebound page, JSON", a, "POST", "/channels/question", [EVIL, EO, J], body)
