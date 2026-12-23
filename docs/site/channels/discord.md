@@ -17,7 +17,7 @@ This walkthrough takes you from an empty Discord application to a working `cantu
    - **Public Key** (a little further down the same page). A 64-character hex string. This becomes `CANTUS_SERVE_CHANNEL_DISCORD_PUBLIC_KEY`; cantus uses it to verify the Ed25519 signature that Discord attaches to requests sent to `/channels/discord/interactions`.
 3. Switch to the **Bot** tab:
    - Click **Reset Token** to obtain the bot token (shown only once; it disappears on refresh). This becomes `CANTUS_SERVE_CHANNEL_DISCORD_BOT_TOKEN`. It is the **real secret** — leaking it lets someone else act as your bot.
-   - Under **Privileged Gateway Intents**, enable **MESSAGE CONTENT INTENT**. Without it, the `content` field arrives empty on every `MESSAGE_CREATE` event cantus receives. `GUILDS` and `GUILD_MESSAGES` are non-privileged and enabled by default.
+   - Under **Privileged Gateway Intents**, enable **MESSAGE CONTENT INTENT**. cantus asks for this intent by default; without it, Discord refuses the connection (`4014`) and the bot never comes online. `GUILDS` and `GUILD_MESSAGES` are non-privileged and enabled by default.
 4. Switch to **OAuth2** → **URL Generator**:
    - Under **Scopes**, check `bot` and `applications.commands`.
    - Under **Bot Permissions**, check `Send Messages`, `Read Message History`, and `Use Slash Commands`.
@@ -167,11 +167,11 @@ Say anything in your Discord server and you'll see `echo: <what you typed>` come
 
 ## 9. Common pitfalls
 
-- **The `content` of a MESSAGE_CREATE event is an empty string**: you forgot to enable MESSAGE CONTENT INTENT on the **Bot** tab of the Developer Portal.
+- **The `content` of a MESSAGE_CREATE event is an empty string**: this happens when you pass your own `intents` without `MESSAGE_CONTENT`. Leave `intents` out to use the default, and enable MESSAGE CONTENT INTENT on the **Bot** tab of the Developer Portal.
 - **The Discord Console shows "validation failed"**: check the public key first — `CANTUS_SERVE_CHANNEL_DISCORD_PUBLIC_KEY` is usually short a character or is actually the client secret. If the key is right, the Cloudflare Tunnel probably isn't up yet.
 - **`ChannelSendError: discord send failed: HTTP 403 Missing Permissions`**: the bot lacks `Send Messages` in that channel. Re-invite via OAuth, or add the permission in the channel settings.
 - **`ChannelSendError: discord send failed: HTTP 401 Unauthorized`**: the bot token is invalid (you reset it but didn't update the env var).
-- **The bot keeps reconnecting**: check the `last_error` that cantus logs. Discord enforces a 1000/24h rate limit on IDENTIFY; after 10 consecutive failures cantus stops reconnecting **without** crashing, but the bot stays offline. Confirm the token is correct before restarting cantus.
+- **The bot keeps reconnecting**: read the errors in the cantus log. `4004` (`Authentication failed`) means that the bot token is wrong. `4014` (`Disallowed intent(s)`) means that MESSAGE CONTENT INTENT is not enabled on the **Bot** tab. cantus keeps retrying in both cases, and that does not help: stop cantus, fix the cause and start it again. Do not leave it running like this, because Discord resets the bot token after 1000 IDENTIFY calls in 24 hours. In another case cantus stops by itself: after the 10th `IDENTIFY rejected` line since the server started (a successful connection does not reset the count) it stops reconnecting **without** crashing, and the bot stays offline until you restart cantus.
 - **You accidentally committed the token**: go to the **Bot** tab of the Developer Portal and **Reset Token** right away; the old one is invalidated immediately. The public key can't be reset on its own — you'd have to recreate the application.
 
 ## Next steps

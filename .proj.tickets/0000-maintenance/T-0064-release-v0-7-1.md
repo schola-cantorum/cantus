@@ -30,8 +30,8 @@ CHANGELOG's history, `.proj.*`, ADRs, the LLM wiki, older migration guides and t
 ## Terms
 
 - **Release commit**: the squash merge of this ticket. Until it exists the gates are judged on the **reviewed commit**, the last commit of this branch that changes a file outside `.proj.*`.
-  Later commits only add records, and gate 1's report names them. What can be known only after the merge (gate 4's run on `main`, the tag, the publish) goes into a close-out pull request, as #80 did for 0.7.0.
-- **Publishing the GitHub release is the PyPI publish**: `release.yml` starts on `release: published`, and the `pypi` environment has no protection rule (read through the API on 2026-12-23). There is no step between the two.
+  Later commits only add records, and gate 1's report says so. What can be known only after the merge (gate 4's run on `main`, the tag, the publish) goes into a close-out pull request, as #80 did for 0.7.0.
+- **Publishing the GitHub release is the PyPI publish**: `release.yml` starts on `release: published`, and the upload then waits for the user's click: since 2026-12-23 the `pypi` environment requires a review by the user's account (「設定好了」; read back through the API: `required_reviewers`, one reviewer, `prevent_self_review` false, no branch policy, admins can bypass). The session's `gh` runs under that account too, so the click separates the steps but does not enforce it: **the session never approves the deployment.**
 
 ## Decisions (user, 2026-12-23)
 
@@ -50,7 +50,16 @@ The user: 「全都照建議」. As that session relayed it, this means:
 8. The readings of K9 and K10, recorded in OQ-026.
 9. The scope, with the version value in `/health`, the Status line of `AGENTS.md`, the guide's links to the tag and the docstring.
 10. Gate 3: the knowledge graph is an exception; the user signs the other five items once the evidence is ready.
-11. The user adds a reviewer to the `pypi` environment. Before the publish the session reads whether it is there.
+11. The user adds a reviewer to the `pypi` environment. Done and read back on 2026-12-23 (Terms).
+
+Four more answers the same day. The coordinating session showed a table with recommendations and asked 「a 到 d 都照建議嗎？」; the user: 「都照建議」.
+
+- a: the install pages and both READMEs also recommend Python 3.11 or newer; 3.10 stays supported.
+- b: `SECURITY.md` says that only the newest release is supported (now 0.7.1), because 0.7.0 receives no more fixes.
+- c: the sentence in the 0.4.4 guide is no reason to look at K9 again; recorded in OQ-026, the guide unchanged.
+- d: gate 1's confirmed findings without a ticket are not handled in this release and are ticketed after the publish.
+
+This is neither gate 3's sign-off nor an approval of the merge, the tag or the publish.
 
 ## Deliverable
 
@@ -67,7 +76,7 @@ The user: 「全都照建議」. As that session relayed it, this means:
 8. **Records**: OQ-026 with the user's readings of K9 and K10, what this ticket makes out of date in OQ-026 and OQ-027, and the ticket file of T-0065.
 9. **Gate reports** on this branch: `.proj.specs/_reports/release-v0.7.1-security.md` and `release-v0.7.1.html`.
 
-Left alone, with the reason: `SECURITY.md:17` ("currently 0.7.x") is true to the letter (gate 1's chain-13 asks for more; with the user); `cantus/_deprecation.py`, `cantus/core/agent.py`, `cantus/serve/_aliases.py`, the Tool page and
+Left alone, with the reason: `cantus/_deprecation.py`, `cantus/core/agent.py`, `cantus/serve/_aliases.py`, the Tool page and
 `task_template.ipynb:69` name 0.7.0 as the release where something began, or link the guide in that tag; the examples in `scripts/smoke_install.sh` are examples; the `blob/main` links to
 "Common errors, section 8" and `config.ts` follow the current state on purpose; the epic 0001 guide links are about 0.6 to 0.7.
 
@@ -95,8 +104,8 @@ Out of scope: the tag, the GitHub release and the publish, which need the user's
 - **會改的**：版本號；CHANGELOG 的 `[Unreleased]` 改成 `[0.7.1]`，補上你同意的已知問題（TUI 會顯示 server 送回的憑證、`h11` 的記憶體用量、LINE／Discord webhook 沒有大小上限、`langchain-core` 與 `langsmith`、Python 3.10）與「已知行為」一節，並改正幾處寫錯的敘述；README、`llms.txt`、notebook、serve 頁範例與 `AGENTS.md` 的版本字樣；四個 channel 頁的最低版本改成 0.7.1（LINE、Telegram、Discord 寫的行為 0.7.0 沒有；Google Chat 是為了一致）。
 - **也會改的**：網站上的安全提醒與錯誤敘述（中英文）、`load_chat_model` 的 docstring；OQ-026 記下你確認的 K9、K10 讀法；新開 T-0065 處理 webhook 的大小上限。
 - **不會改的**：程式行為、測試、workflow、相依套件。`/health` 回報的版本值會變成 0.7.1。
-- **還要你決定的**：gate 3 的五項簽核；合入、打 tag、發佈的核准。你也會自己替 `pypi` environment 加上 reviewer。
-- **還有三個小問題，不影響發版**：安裝頁寫 Python 3.10 以上，要不要也建議 3.11 以上；`SECURITY.md` 的「0.7.x」要不要改成只有最新的 0.7.1；0.4.4 遷移指南提到由反向代理負責認證、並可隱藏 cantus 的警告，是否同意它不算 K9 的重開條件。
+- **還要你決定的**：gate 3 的五項簽核；合入、打 tag、發佈的核准。`pypi` environment 的 reviewer 你已經加好了，發佈時要由你按下核准。
+- **你後來回答的（2026-12-23）**：安裝頁與 README 也建議 Python 3.11 以上；`SECURITY.md` 改成只支援最新版；0.4.4 指南那句不算 K9 的重開條件；gate 1 裡屬實但沒有票的項目，發佈後再整理開票。
 
 ## Comments
 
@@ -111,7 +120,7 @@ Out of scope: the tag, the GitHub release and the publish, which need the user's
   stage 6, `twine check` and the checks before the merge are criteria; "resolved"; which quickstart; corrections from the gates may change the CHANGELOG; the reason for the Google Chat page. The errors page
   is not left alone any more: it says that 0.7.0 ships with OQ-015 and is silent on 0.7.1. The rest goes to the user with the decisions.
 - h11 memory on the source of v0.7.0 was run again by this session (uvicorn 0.58.0), with the same result. On Linux the coordinating session measured one Debian container (uvicorn 0.56.0 with h11, not
-  `cantus serve` itself): the same 300 requests did not raise the memory noticeably. It also measured the stall there with h11 alone: the same order of magnitude as on macOS. No text says that Linux is safe.
+  `cantus serve` itself): the smaller of the two sets of requests did not raise the memory noticeably; the larger was not tried. It also measured the stall there with h11 alone: the same order of magnitude as on macOS. No text says that Linux is safe.
 - Independent check of the decision list (2026-12-23, three agents of the coordinating session): nothing refuted, corrections to questions 1, 3, 4, 5, 7, 8 and 10. They go to the user with the questions.
   To do whatever the answers are: before the publish the user has seen the final release notes; tag, `pyproject.toml` and `__version__` agree; the tag is on this pull request's merge commit with nothing merged
   after it; the three-OS smoke is green on that commit; the audit has run; h11, orjson, pillow, filelock and langchain-core are read again; an approval that is not used the same day lapses.
@@ -124,9 +133,13 @@ Out of scope: the tag, the GitHub release and the publish, which need the user's
   README with bearer; the built site in Chromium, the changed text on 20 pages in both locales. `cantus --version`, which the brief asked for, does not exist (exit 2, the CLI has `serve` and `tui` only), so the version is
   asserted through the metadata, `/health`, the OpenAPI info and the TUI.
 - Gate 4 (2026-12-23): pull request #115 at `403e11d`, `cross-platform-install` run 51295740039: passed on Ubuntu, macOS and Windows, each log shows `0.7.1 (distribution), 0.7.1 (module)`.
-- Gate 3: open. The evidence per item is in gate 2's report. The docs site's address in the repository's settings, `cantus.rtfm.diy`, did not resolve from this machine on 2026-12-23.
-- Follow-ups without a ticket, for the user: the missing hint of five providers with `factory.py`'s module docstring and `OllamaChatModel(api_key="")` falling back to `OPENAI_API_KEY`; the caps on `langchain-core` and
-  `google-genai`; splitting the publish job; the ignore for diskcache in `supply-chain.yml`, which looks stale; the three low points of the second delta review.
+- Gate 3: open. The evidence per item is in gate 2's report. The docs site, `cantus.rtfm.diy`, is up: the coordinating session reached `/`, `/zh-tw/` and `/interactive/` (200) through a public resolver on 2026-12-23; only this network's DNS fails. It shows the text of `main`, so between the merge and the publish its channel pages ask for a version that does not exist yet (that it follows `main` by itself is inferred). To the coordinating session's line 「到 Cloudflare 看這個網站最近一次部署是否成功。」 the user answered 「有，production 有成功」: evidence for item 1. The box itself and items 3 to 6 are still the user's to sign.
+- Follow-ups without a ticket, to be opened after the publish (answer d; the full table is in gate 1's report): the missing hint of five providers with `factory.py`'s module docstring and `OllamaChatModel(api_key="")` falling back to `OPENAI_API_KEY`; the caps on `langchain-core` and
+  `google-genai`; splitting the publish job; the ignore for diskcache in `supply-chain.yml`, which looks stale; and, found only after the user's answer d and
+  not put to them separately, the Discord gateway's reconnect loop (run with a fake gateway): a wrong token (close code 4004) or a missing intent (4014) is retried once a minute instead of ending, though Discord's
+  documentation says not to reconnect, and Discord resets a bot's token after 1,000 IDENTIFY calls in 24 hours; no counter is ever reset; at the 1,025th disconnect the backoff overflows (`OverflowError`) and the bot's task
+  ends. `_realtime.py:85` and `:168` say "consecutive", and `MIGRATION_v0.4.5_to_v0.4.6.md:92` says that a wrong token stops after 10 tries, which is false. The install pages recommend 3.11 without saying how to
+  choose it (`uv venv --python 3.12`). The Discord page's line 76 promises a log line that cantus never prints, and four small wording points there are in `stage6.md`.
 
 ## Coverage report
 
@@ -138,15 +151,15 @@ No test code changed, so there are no R or G rows; the criteria are met by exist
 | 2 | stage 8 above, asserted | met |
 | 3 | diff of the two sections; the differences are listed under stage 5, plus the corrections in `stage6.md`; no undefined `[#NN]` | met |
 | 4 | `nbformat` validates both; the diff holds version text only | met |
-| 5 | 3451 passed, 3 skipped; ruff, mypy, `check_no_dev_paths.sh`, `verify-project.py`, `docs:build`; `docs/api/` without difference; CI at `403e11d`, runs 51295740045, 51295740044, 51295740255 | met; later commits change `.proj.*` only |
+| 5 | 3451 passed, 3 skipped; ruff, mypy, `check_no_dev_paths.sh`, `verify-project.py`, `docs:build`; `docs/api/` without difference; CI at `403e11d`, runs 51295740045, 51295740044, 51295740255 | met; the corrections after the check of #115 change documentation too, so the local checks ran again on them, and the pull request's head must be green before the merge |
 | 6 | stage 8 above | met; the provider call and the public tunnel were not run |
 | 7 | gates above | gates 1, 2 and 4 met; gate 3 waits for the user |
 | 8 | nothing is merged | holds |
 | 9 | `stage6.md` | met |
-| 10 | `twine check --strict` on the sdist and wheel of `28b9143` | met |
+| 10 | `twine check --strict` on the sdist and wheel of `28b9143`, and again on the last commit that changes a file outside `.proj.*` | met |
 | 11 | – | to do right before the merge |
 
-What still names 0.7.0 or an unreleased state, with the reason: the migration lists of both READMEs and `docs/README.md` (history); `SECURITY.md:17` (true to the letter; with the user); `cantus/__init__.py:98`, `_deprecation.py`,
+What still names 0.7.0 or an unreleased state, with the reason: the migration lists of both READMEs and `docs/README.md` (history); `cantus/__init__.py:98`, `_deprecation.py`,
 `core/agent.py`, `core/registry.py`, `serve/_aliases.py`, the Tool and Skill pages (where the rename began, or the guide in that tag); the common-errors page (measurements on older builds); `task_template.ipynb:69` (a true
 compatibility statement); `scripts/smoke_install.sh` (examples, and the first version with `tool`); `supply-chain.yml:70` (pillow's own release). Not covered: Colab, a second LAN machine, Windows by hand, the two smoke notebooks,
 PyPI mode of the smoke script (after the publish, by the session that publishes, recorded in the close-out).

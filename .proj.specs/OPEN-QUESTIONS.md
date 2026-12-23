@@ -1231,11 +1231,12 @@ suggests "front cantus with your own reverse proxy" (`docs/site/channels/discord
 check added that K10's was arguably met too, by the 0.7.1 guide's own channel (`:885-995` on `fae26b7`). It put both among twelve questions, each with a recommendation, and asked 「12 題（含以上三點，以及讓我啟動 OrbStack 並下載
 `python:3.12-slim`）都照建議嗎？」. The user: 「全都照建議」. The recommendations, as that session worded them:
 
-- K9 reopens when a page recommends another relay **without** authentication. It stays accepted. The Discord sentence now says to keep bearer on.
+- K9 reopens when a page recommends another relay **without** authentication. It stays accepted. The Discord sentence now says to keep bearer on. `docs/site/protocols/serve.md:13` leaves HTTPS to "an upstream reverse proxy or tunnel" without naming authentication there; `:141` and `:214` of the page require it.
 - K10's condition is not met by that example, because its route checks its own secret. It stays accepted.
 
 `docs/migrations/MIGRATION_v0.4.3_to_v0.4.4.md:82` mentions deployments that "accept the unsafe default (e.g. behind a reverse-proxy that does the auth)" and says they can suppress the new warning "at the wrapper level". It is the
-closest any page comes to K9's reading. T-0064's session reads it as saying who sees a warning in 0.4.4, not as a recommendation, and left it; the user has not been asked about that page.
+closest any page comes to K9's reading. T-0064's session reads it as saying who sees a warning in 0.4.4, not as a recommendation, and left it. The user agreed on 2026-12-23: the coordinating
+session's table said 「不算 K9 要重新檢視的情況：它說的是由代理負責驗證，也沒有建議這樣部署」 and it asked 「a 到 d 都照建議嗎？」; the answer: 「都照建議」.
 
 **K12.** It has happened at least when:
 

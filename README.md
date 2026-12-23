@@ -37,6 +37,8 @@ See [`notebooks/README.md`](./notebooks/README.md) for the recommended order and
 
 ## Install
 
+Python 3.10 or newer works; 3.11 or newer is recommended, because some dependencies no longer publish security fixes for 3.10.
+
 ```bash
 # PyPI (recommended — reproducible, no Git clone). Distribution name is `cantus-agent`; import name remains `cantus`.
 pip install cantus-agent==0.7.1
@@ -71,7 +73,7 @@ app = serve(Registry())
 uvicorn.run(app, host="127.0.0.1", port=8765)
 ```
 
-This server has no authentication. Once it has tools, turn bearer auth on, even on loopback: before you start it, set the environment variables `CANTUS_SERVE_AUTH_MODE=bearer` and `CANTUS_SERVE_BEARER_TOKEN` (a long random value). Details: [`cantus.serve`](./docs/site/protocols/serve.md).
+This server has no authentication. Once it has tools, turn bearer auth on, even on loopback: before you start it, set the environment variables `CANTUS_SERVE_AUTH_MODE=bearer` and `CANTUS_SERVE_BEARER_TOKEN` (a long random value). Details: [`cantus.serve`](https://github.com/schola-cantorum/cantus/blob/v0.7.1/docs/site/protocols/serve.md).
 
 Hit the health endpoint to confirm the server is up:
 
@@ -80,7 +82,7 @@ curl http://localhost:8765/health
 # {"status":"ok","cantus_version":"0.7.1"}
 ```
 
-With bearer auth on, send the token as well: `curl -H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN" http://127.0.0.1:8765/health`.
+With bearer auth on, send the token as well. In the terminal where you run `curl`, set `CANTUS_SERVE_BEARER_TOKEN` to the same value first (bash or zsh): `curl -H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN" http://127.0.0.1:8765/health`.
 
 ## Desktop (Win / macOS / Linux)
 

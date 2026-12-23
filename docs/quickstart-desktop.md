@@ -6,7 +6,7 @@ If you are running in Colab and want to load 4-bit Gemma from Google Drive, see 
 
 ## Requirements
 
-- Python 3.10 or newer
+- Python 3.10 or newer; 3.11 or newer is recommended, because some dependencies no longer publish security fixes for 3.10
 - [`uv`](https://docs.astral.sh/uv/) installed — `brew install uv` on macOS, `pipx install uv` on most systems, or the [official installer](https://docs.astral.sh/uv/getting-started/installation/)
 - An API key from a Chat Completions provider. This walkthrough uses OpenAI; Anthropic, Google, and Groq work the same way through `load_chat_model("<provider>/<model>")`.
 

@@ -17,7 +17,7 @@
    - **Public Key**（同一頁稍下） ── 64 字元的 hex 字串。這是 `CANTUS_SERVE_CHANNEL_DISCORD_PUBLIC_KEY`；cantus 會用它驗證 Discord 送進 `/channels/discord/interactions` 的 Ed25519 簽章。
 3. 切到 **Bot** tab：
    - 點 **Reset Token** 拿到 bot token（只會顯示一次，重整就消失） ── 這是 `CANTUS_SERVE_CHANNEL_DISCORD_BOT_TOKEN`。**真正的 secret，外洩等於別人可以用你的 bot 身分。**
-   - 在 **Privileged Gateway Intents** 區開啟 **MESSAGE CONTENT INTENT**。沒開的話 cantus 收到的 `MESSAGE_CREATE` 事件 `content` 欄位會是空字串。`GUILDS` 與 `GUILD_MESSAGES` 是非 privileged，預設就開。
+   - 在 **Privileged Gateway Intents** 區開啟 **MESSAGE CONTENT INTENT**。cantus 預設會要求這個 intent；沒開的話，Discord 會拒絕連線（`4014`），bot 不會上線。`GUILDS` 與 `GUILD_MESSAGES` 是非 privileged，預設就開。
 4. 切到 **OAuth2** → **URL Generator**：
    - **Scopes** 勾 `bot` 與 `applications.commands`。
    - **Bot Permissions** 勾 `Send Messages`、`Read Message History`、`Use Slash Commands`。
@@ -165,11 +165,11 @@ python scripts/worker.py
 
 ## 9. 常見坑
 
-- **MESSAGE_CREATE event 的 `content` 是空字串**：你忘了在 Developer Portal **Bot** tab 開 MESSAGE CONTENT INTENT。
+- **MESSAGE_CREATE event 的 `content` 是空字串**：你自己傳了 `intents`，但裡面沒有 `MESSAGE_CONTENT`。不要傳 `intents` 就會用預設值；另外要在 Developer Portal 的 **Bot** tab 開啟 MESSAGE CONTENT INTENT。
 - **Discord Console 顯示「validation failed」**：先檢查 public key ── `CANTUS_SERVE_CHANNEL_DISCORD_PUBLIC_KEY` 通常是少了一個字元，或根本是貼到了 client secret。如果 key 沒問題，那大概是 Cloudflare Tunnel 還沒起來。
 - **`ChannelSendError: discord send failed: HTTP 403 Missing Permissions`**：bot 在那個頻道沒有 `Send Messages` 權限，回去 OAuth 重新邀請或在頻道設定加權限。
 - **`ChannelSendError: discord send failed: HTTP 401 Unauthorized`**：bot token 失效（你 reset 了卻沒更新 env var）。
-- **bot 一直 reconnect**：看 cantus log 印的 `last_error`。Discord 對 IDENTIFY 有 1000/24h rate limit，連續 10 次失敗 cantus 會 stop reconnect 而**不**會 crash，但 bot 會掛在 offline。重啟 cantus 前先確認 token 正確。
+- **bot 一直 reconnect**：看 cantus log 裡的錯誤。`4004`（`Authentication failed`）代表 bot token 錯誤；`4014`（`Disallowed intent(s)`）代表 **Bot** tab 沒有開啟 MESSAGE CONTENT INTENT。這兩種情況 cantus 都會一直重試，但重試不會自己好：請停掉 cantus，改正原因再啟動。不要放著讓它一直重試，因為 24 小時內 IDENTIFY 達到 1000 次時，Discord 會重設 bot token。另一種情況 cantus 會自己停下來：從伺服器啟動算起，log 第 10 次出現 `IDENTIFY rejected` 之後（中間連上過也不會重新計算），它會停止重連但**不**會 crash，bot 會一直離線，直到你重新啟動 cantus。
 - **token 不小心 commit 出去**：立刻去 Developer Portal **Bot** tab **Reset Token**，舊的會立即失效。public key 不能單獨 reset，application 重建。
 
 ## 下一步

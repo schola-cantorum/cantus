@@ -37,6 +37,8 @@ Cantus（拉丁文：*song*、*chant*）是一個以教學為核心的 LLM agent
 
 ## Install
 
+需要 Python 3.10 以上；建議 3.11 以上，因為有些相依套件的安全修正不再支援 3.10。
+
 ```bash
 # PyPI（推薦 —— reproducible，不必 clone Git）。Distribution 名稱是 `cantus-agent`；Python import 名稱仍然是 `cantus`。
 pip install cantus-agent==0.7.1
@@ -71,7 +73,7 @@ app = serve(Registry())
 uvicorn.run(app, host="127.0.0.1", port=8765)
 ```
 
-這個 server 沒有開認證。加入 tool 之後，就算只綁 loopback 也請開 bearer auth：啟動之前，先設好環境變數 `CANTUS_SERVE_AUTH_MODE=bearer` 與 `CANTUS_SERVE_BEARER_TOKEN`（一個夠長的隨機值）。細節見 [`cantus.serve`](./docs/site/zh-tw/protocols/serve.md)。
+這個 server 沒有開認證。加入 tool 之後，就算只綁 loopback 也請開 bearer auth：啟動之前，先設好環境變數 `CANTUS_SERVE_AUTH_MODE=bearer` 與 `CANTUS_SERVE_BEARER_TOKEN`（一個夠長的隨機值）。細節見 [`cantus.serve`](https://github.com/schola-cantorum/cantus/blob/v0.7.1/docs/site/zh-tw/protocols/serve.md)。
 
 打 health endpoint 確認 server 已就緒：
 
@@ -80,7 +82,7 @@ curl http://localhost:8765/health
 # {"status":"ok","cantus_version":"0.7.1"}
 ```
 
-開了 bearer auth 之後，要一起送出 token：`curl -H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN" http://127.0.0.1:8765/health`。
+開了 bearer auth 之後，要一起送出 token。請先在執行 `curl` 的那個終端機，把 `CANTUS_SERVE_BEARER_TOKEN` 設成同一個值。下面的寫法適用於 bash 與 zsh：`curl -H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN" http://127.0.0.1:8765/health`。
 
 ## 桌面（Win / macOS / Linux）
 

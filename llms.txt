@@ -209,7 +209,7 @@ To start it from the shell instead, let `my_module` define only the tools and `r
 cantus serve --auth-mode bearer --registry-import my_module:registry
 ```
 
-The read-only terminal dashboard runs in a second shell with the same token: `cantus tui --url http://127.0.0.1:8765 --auth-mode bearer`.
+The read-only terminal dashboard (requires cantus-agent[tui]) runs in a second shell with the same token: `cantus tui --url http://127.0.0.1:8765 --auth-mode bearer`.
 
 ## Common patterns
 
