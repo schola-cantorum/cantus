@@ -309,10 +309,10 @@ def _spaces(where: str, number: int, end: bytes) -> bytes:
 
 def _runs(where: str) -> bytes:
     """Many runs, each too short to be refused for itself."""
-    runs = (b" " * 99 + b"x") * 1500
+    run = b" " * 99 + b"x"
     if where == "chunk":
-        return CHUNKED + b"5;" + runs + b"\n\r\n"
-    return b"HTTP/1.1 200 OK\r\na:" + runs + b"\0\r\n\r\n"
+        return CHUNKED + b"5;" + run * 1500 + b"\n\r\n"
+    return b"HTTP/1.1 200 OK\r\na:" + run * 1000 + b"\0\r\n\r\n"  # h11 takes no head over 100 KiB
 
 
 @pytest.mark.parametrize("where", ["header", "chunk"])
@@ -323,6 +323,8 @@ async def test_many_short_runs_do_not_hold_the_loop(where: str) -> None:
     assert (result.ok, result.status) == (False, None)
     if where == "chunk":  # each run costs again there, so the length of the line decides
         assert result.error == SLOW
+    else:  # h11 has matched the line, and says so
+        assert "illegal header line" in str(result.error)
     assert time.thread_time() - start < 0.5
 
 

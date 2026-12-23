@@ -89,8 +89,8 @@ class FetchResult:
 
     ``status`` is the HTTP status of the answer, also when its body was not taken; None when there
     was no answer, and when the answer was not received whole after a status: the time ran out, the
-    connection failed, the rest was not proper HTTP, or the client was closed. Text from the server
-    in ``error`` has its control and format characters escaped.
+    connection failed, the rest was not proper HTTP or refused for its framing, or the client was
+    closed. Text from the server in ``error`` has its control and format characters escaped.
     """
 
     ok: bool
