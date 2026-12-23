@@ -1,0 +1,244 @@
+# T-0061 stage 8, 2026-12-23. Wheel built from commit ac04b9d (git archive), fresh venv outside every checkout, macOS.
+# Its cantus package is byte-identical to the wheel of main 970c999. No socksio in this venv, so the two socks cases crash,
+# as the CHANGELOG says; the socksio result is in measurements.txt. The venv holds sitecustomize.py for the simulated system proxy.
+
+## tui
+stage8 no_proxy-lower-wins exit 0  up | proxy cred True | socks cred False | server req 0 | set()
+stage8 no_proxy-lower-only exit 0  up | proxy cred False | socks cred False | server req 14 | set()
+stage8 tabs-bearer exit 0  up | proxy cred False | socks cred False | server req 16 | set()
+stage8 tabs-apikey exit 0  up | proxy cred False | socks cred False | server req 16 | set()
+stage8 badport-bearer exit 0  crashed | proxy cred False | socks cred False | server req 0 | {'token', 'server_addr', 'server_port', 'proxy_password'}
+stage8 badhost-none exit 0  crashed | proxy cred False | socks cred False | server req 0 | {'server_addr', 'server_port', 'proxy_password'}
+stage8 socks exit 0  crashed | proxy cred False | socks cred False | server req 0 | {'token', 'server_addr', 'server_port'}
+stage8 socks-no_proxy exit 0  crashed | proxy cred False | socks cred False | server req 0 | {'token', 'server_addr', 'server_port'}
+stage8 noproxy-env exit 0  up | proxy cred False | socks cred False | server req 16 | set()
+stage8 http_proxy exit 0  up | proxy cred True | socks cred False | server req 0 | set()
+stage8 http_proxy-lower exit 0  up | proxy cred True | socks cred False | server req 0 | set()
+stage8 all_proxy exit 0  up | proxy cred True | socks cred False | server req 0 | set()
+stage8 https_proxy-only exit 0  up | proxy cred False | socks cred False | server req 16 | set()
+stage8 http_proxy-apikey exit 0  up | proxy cred True | socks cred False | server req 0 | set()
+stage8 http_proxy-localhost exit 0  up | proxy cred True | socks cred False | server req 0 | set()
+stage8 no_proxy-localhost exit 0  up | proxy cred True | socks cred False | server req 0 | set()
+stage8 no_proxy-127 exit 0  up | proxy cred False | socks cred False | server req 16 | set()
+stage8 no_proxy-both exit 0  up | proxy cred False | socks cred False | server req 16 | set()
+stage8 no_proxy-127-url-localhost exit 0  up | proxy cred True | socks cred False | server req 0 | set()
+stage8 no_proxy-localhost-url-localhost exit 0  up | proxy cred False | socks cred False | server req 14 | set()
+stage8 crash-socks-bearer exit 0  crashed | proxy cred False | socks cred False | server req 0 | {'token', 'server_addr', 'server_port'}
+stage8 crash-socks-apikey exit 0  crashed | proxy cred False | socks cred False | server req 0 | {'server_addr', 'api_key', 'server_port'}
+stage8 crash-socks-none exit 0  crashed | proxy cred False | socks cred False | server req 0 | {'server_addr', 'server_port'}
+stage8 crash-socks4-none exit 0  crashed | proxy cred False | socks cred False | server req 0 | {'server_addr', 'server_port'}
+stage8 crash-badport-none exit 0  crashed | proxy cred False | socks cred False | server req 0 | {'server_addr', 'server_port', 'proxy_password'}
+stage8 crash-noproxyval-none exit 0  crashed | proxy cred False | socks cred False | server req 0 | {'server_addr', 'server_port'}
+stage8 crash-cert-none exit 0  crashed | proxy cred False | socks cred False | server req 0 | {'server_addr', 'server_port'}
+stage8 echo401-bearer exit 0  up | proxy cred False | socks cred False | server req 14 | {'token'}
+stage8 echo401-apikey exit 0  up | proxy cred False | socks cred False | server req 14 | {'api_key'}
+stage8 echoversion-bearer exit 0  up | proxy cred False | socks cred False | server req 14 | {'token'}
+stage8 echoversion-apikey exit 0  up | proxy cred False | socks cred False | server req 14 | {'api_key'}
+
+## extra
+stage8 tui  system proxy, no variables         up | token to: proxy True, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+stage8 tui  system proxy, NO_PROXY set         up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+stage8 tui  socks5, no socksio, NO_PROXY set   crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+stage8 tui  all_proxy lowercase                up | token to: proxy True, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+stage8 tui  localhost, [::1] listener          up | token to: proxy False, server False, [::1] listener True | proxy saw CONNECT False | on screen: token False, password False
+stage8 tui  127.0.0.1, [::1] listener          up | token to: proxy False, server True, [::1] listener False | proxy saw CONNECT False | on screen: token False, password False
+stage8 tui  https, HTTPS_PROXY                 up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT True | on screen: token False, password False
+stage8 tui  https, ALL_PROXY                   up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT True | on screen: token False, password False
+stage8 tui  password in --url, bad proxy port  crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password True
+stage8 curl http_proxy                         200 | token to: proxy True, server False
+stage8 curl HTTP_PROXY uppercase               200 | token to: proxy False, server True
+stage8 curl ALL_PROXY                          200 | token to: proxy True, server False
+stage8 curl all_proxy                          200 | token to: proxy True, server False
+stage8 curl http_proxy, NO_PROXY=127.0.0.1     200 | token to: proxy False, server True
+stage8 curl http_proxy, NO_PROXY=localhost     200 | token to: proxy True, server False
+stage8 curl http_proxy, both hosts in NO_PROXY 200 | token to: proxy False, server True
+
+## extra2
+stage8 /bin/bash NO_PROXY=... without export                          | token to: proxy True, server False
+stage8 /bin/bash export NO_PROXY only                                 | token to: proxy False, server True
+stage8 /bin/bash export NO_PROXY only, no_proxy=localhost inherited   | token to: proxy True, server False
+stage8 /bin/bash export both, no_proxy=localhost inherited            | token to: proxy False, server True
+stage8 /bin/zsh export both, no_proxy=localhost inherited            | token to: proxy False, server True
+stage8 tui  both names set                     up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+stage8 tui  both names set, bad proxy port     crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+stage8 tui  no_proxy=fe80 value, NO_PROXY good crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+stage8 tui  both names set over fe80 value     up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+stage8 tui  password in --url, no auth mode, proxy up | token to: proxy True, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+stage8 tui  password in --url, no auth mode, [::1] up | token to: proxy False, server False, [::1] listener True | proxy saw CONNECT False | on screen: token False, password False
+
+## tabs
+stage8 real GET /tools no credential (401, '{"detail":"Authentication required"}') | with token 200
+stage8 real GET /events?limit=20&offset=0 no credential (401, '{"detail":"Authentication required"}') | with token 200
+stage8 real GET /health no credential (401, '{"detail":"Authentication required"}') | with token 200
+stage8 real trace {"run_id":"05fe7dc346f34a54b984ea5f625494ed","steps":[{"index":0,"kind":"action","type":"CallToolAction","summary":"CallToolAction tool='lookup' arg_keys=['q']"},{"index":1,"kind":"observation","type":"ToolObservation","summary":"ToolObservation tool='lookup' result_type=str"}]}
+stage8 real trace {"run_id":"46552d2e860943288f2be92955c2ff6e","steps":[{"index":0,"kind":"action","type":"CallToolAction","summary":"CallToolAction tool='lookup' arg_keys=['q']"},{"index":1,"kind":"observation","type":"ToolErrorObservation","summary":"ToolErrorObservation tool='lookup'"}]}
+stage8 real 1 Dashboard            shows: ['tool_name']
+stage8 real 2 Tools                shows: ['tool_name']
+stage8 real 3 Permissions          shows: ['tool_name']
+stage8 real 4 Dataflow             shows: ['tool_name']
+stage8 real 5 Inspector            shows: ['tool_name']
+stage8 real 5 Inspector, next run  shows: ['tool_name']
+stage8 echo-summary 1 Dashboard            shows: ['tool_name']
+stage8 echo-summary 2 Tools                shows: ['tool_name']
+stage8 echo-summary 3 Permissions          shows: ['tool_name']
+stage8 echo-summary 4 Dataflow             shows: ['tool_name']
+stage8 echo-summary 5 Inspector            shows: ['token', 'tool_name']
+stage8 echo-summary 5 Inspector, next run  shows: ['token', 'tool_name']
+stage8 echo-detail 1 Dashboard            shows: ['tool_name']
+stage8 echo-detail 2 Tools                shows: ['tool_name']
+stage8 echo-detail 3 Permissions          shows: ['tool_name']
+stage8 echo-detail 4 Dataflow             shows: ['tool_name']
+stage8 echo-detail 5 Inspector            shows: ['token', 'tool_name']
+stage8 echo-detail 5 Inspector, next run  shows: ['token', 'tool_name']
+stage8 echo-permissions 1 Dashboard            shows: ['tool_name']
+stage8 echo-permissions 2 Tools                shows: ['tool_name']
+stage8 echo-permissions 3 Permissions          shows: ['token']
+stage8 echo-permissions 4 Dataflow             shows: ['tool_name']
+stage8 echo-permissions 5 Inspector            shows: ['tool_name']
+stage8 echo-permissions 5 Inspector, next run  shows: ['tool_name']
+
+## dash
+dashboard_requires_auth True {'/tools': (401, 200), '/health': (401, 200), '/events': (401, 200)}
+dashboard_requires_auth False {'/tools': (200, 200), '/health': (200, 200), '/events': (200, 200)}
+
+## http_cases
+== item 4: HTTP
+body {'n': 5} -> {"result":"10"} [200 via 127.0.0.1] | ran: ['body n=5']
+body {'n': 'ab'} -> {"result":"'abab'"} [200 via 127.0.0.1] | ran: ["body n='ab'"]
+body {'n': 5, 'extra': 1} -> Internal Server Error [500 via 127.0.0.1] | ran: []
+body {} -> Internal Server Error [500 via 127.0.0.1] | ran: []
+== item 4: Agent dispatch, same tool
+args {'n': 5} -> ToolObservation(tool_name='twice', result='POST:2010') | ran: ['validate_args', 'pre_hook', 'body n=1005', 'post_hook']
+args {'n': 'ab'} -> ToolErrorObservation(tool_name='twice', message="args validation failed: ValidationError: 1 validation error for TwiceArgs\nn\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='ab', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing") | ran: ['validate_args']
+== item 3: listener on [::1], real server on 127.0.0.1, same port
+curl localhost -> {"result":"10"} [200 via ::1] | listener got token: True | requests: 1
+curl 127.0.0.1 -> {"result":"10"} [200 via 127.0.0.1] | listener got token: False | requests: 0
+
+## Browser: the built site (vitepress preview) in the desktop app's browser pane, http://localhost:4173
+/tui, /protocols/serve, /quickstart-desktop, their /zh-tw pages and /changelog were opened from the built site and the changed text
+was found on each. No code block with a credential names localhost; the one left is curl http://localhost:8765/health (auth off).
+The warning on /tui and /zh-tw/tui was also looked at on screen: the list renders inside the quote, and its link goes to /changelog.
+Not opened: docs/quickstart-desktop.md and the two migration guides, which are not pages of the site.
+
+# Second pass, commit 0041de8 (main merged in). Its cantus package is identical to the wheel measured above, so those runs hold.
+
+## paste.py: the corrected quickstarts pasted from the top to the first install, empty folder, clean shell, macOS
+docs/site/quickstart-desktop.md /bin/zsh exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install cantus-agent --dry-run'] | ['ENV=.venv', 'Would install 6 packages', ' + cantus-agent==0.7.0']
+docs/site/quickstart-desktop.md /bin/bash exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install cantus-agent --dry-run'] | ['ENV=.venv', 'Would install 6 packages', ' + cantus-agent==0.7.0']
+docs/site/zh-tw/quickstart-desktop.md /bin/zsh exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install cantus-agent --dry-run'] | ['ENV=.venv', 'Would install 6 packages', ' + cantus-agent==0.7.0']
+docs/site/zh-tw/quickstart-desktop.md /bin/bash exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install cantus-agent --dry-run'] | ['ENV=.venv', 'Would install 6 packages', ' + cantus-agent==0.7.0']
+docs/quickstart-desktop.md /bin/zsh exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install cantus-agent --dry-run'] | ['ENV=.venv', 'Would install 6 packages', ' + cantus-agent==0.7.0']
+docs/quickstart-desktop.md /bin/bash exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install cantus-agent --dry-run'] | ['ENV=.venv', 'Would install 6 packages', ' + cantus-agent==0.7.0']
+
+## Browser, rebuilt site: /quickstart-desktop, /tui, /protocols/serve and their /zh-tw pages
+The new text is there; no code block on them has a curl to localhost any more (0 on each). The links to the api-key section resolve on both serve
+pages; the link from /quickstart-desktop to the TUI page was clicked and landed on 'The three authentication modes'.
+
+# Third pass: the install step now names the openai extra; paste.py again on the final pages
+docs/site/quickstart-desktop.md /bin/zsh exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install "cantus-agent[openai]" --dry-run'] | ['ENV=.venv', 'Would install 17 packages', ' + cantus-agent==0.7.0']
+docs/site/quickstart-desktop.md /bin/bash exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install "cantus-agent[openai]" --dry-run'] | ['ENV=.venv', 'Would install 17 packages', ' + cantus-agent==0.7.0']
+docs/site/zh-tw/quickstart-desktop.md /bin/zsh exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install "cantus-agent[openai]" --dry-run'] | ['ENV=.venv', 'Would install 17 packages', ' + cantus-agent==0.7.0']
+docs/site/zh-tw/quickstart-desktop.md /bin/bash exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install "cantus-agent[openai]" --dry-run'] | ['ENV=.venv', 'Would install 17 packages', ' + cantus-agent==0.7.0']
+docs/quickstart-desktop.md /bin/zsh exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install "cantus-agent[openai]" --dry-run'] | ['ENV=.venv', 'Would install 17 packages', ' + cantus-agent==0.7.0']
+docs/quickstart-desktop.md /bin/bash exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install "cantus-agent[openai]" --dry-run'] | ['ENV=.venv', 'Would install 17 packages', ' + cantus-agent==0.7.0']
+more_cases.py ran as 'main' in measurements.txt with this stage's wheel (built from ac04b9d; same cantus package), so it is stage-8 evidence too.
+
+## full.py: empty folder, pasted from each page, a real install, then steps 3 to 5 against a fake endpoint
+# (docs/quickstart-desktop.md does not print in step 3)
+docs/site/quickstart-desktop.md /bin/zsh | ['uv pip install "cantus-agent[openai]"'] | ['INSTALL=0', 'step 3', '42', 'step 4', 'step 5', '42', 'STEPS=0']
+docs/site/quickstart-desktop.md /bin/bash | ['uv pip install "cantus-agent[openai]"'] | ['INSTALL=0', 'step 3', '42', 'step 4', 'step 5', '42', 'STEPS=0']
+docs/site/zh-tw/quickstart-desktop.md /bin/zsh | ['uv pip install "cantus-agent[openai]"'] | ['INSTALL=0', 'step 3', '42', 'step 4', 'step 5', '42', 'STEPS=0']
+docs/site/zh-tw/quickstart-desktop.md /bin/bash | ['uv pip install "cantus-agent[openai]"'] | ['INSTALL=0', 'step 3', '42', 'step 4', 'step 5', '42', 'STEPS=0']
+docs/quickstart-desktop.md /bin/zsh | ['uv pip install "cantus-agent[openai]"'] | ['INSTALL=0', 'step 3', 'step 4', 'step 5', '42', 'STEPS=0']
+docs/quickstart-desktop.md /bin/bash | ['uv pip install "cantus-agent[openai]"'] | ['INSTALL=0', 'step 3', 'step 4', 'step 5', '42', 'STEPS=0']
+
+## Browser, third time: the site built from e2e2bcd
+The two passes above ended at 0041de8; seven later commits changed the pages (7a72c42 to aeef7be), so all seven changed pages were opened
+again: /tui, /protocols/serve, /quickstart-desktop, their /zh-tw pages and /changelog. The sentences those commits and e2e2bcd added were
+found on each page (4 to 8 phrases a page, none missing), no code block has a curl to localhost, every in-page link has its target, and the
+warning on both TUI pages renders as one quote with four items (seen on screen).
+After e2e2bcd one sentence of /tui and /zh-tw/tui (the end of the fourth item) was reworded, in 56e6325 and 737c4c9. It was checked in the built
+HTML, not reopened in the browser.
+
+# After merging main 493a7c2 (T-0060 changed cantus/serve/_guard.py and app.py; cantus/tui is unchanged): commit 99cf4c0
+Wheel built from the merged tree, fresh venv. Rerun: http_cases, more_cases, tabs_cases, outer, outer2, events, frame, dash, floor. Same results as before the merge,
+except that with include_router, lifespan off and bearer, the plain call ended in a dropped connection where it was 500; the Tool ran in neither.
+
+## more_cases
+merged F4 none include_router lifespan auto -> uvicorn did not start
+merged F4 none include_router lifespan off {'foreign Host': (200, 'tool ran'), 'foreign Origin': (200, 'tool ran'), 'text/plain': (200, 'tool ran'), 'plain call': (200, 'tool ran')}
+merged F4 none mount lifespan auto {'foreign Host': (400, 'did not run'), 'foreign Origin': (403, 'did not run'), 'text/plain': (415, 'did not run'), 'plain call': (200, 'tool ran')}
+merged F4 bearer include_router lifespan auto -> uvicorn did not start
+merged F4 bearer include_router lifespan off {'foreign Host': (500, 'did not run'), 'foreign Origin': ('ReadError', 'did not run'), 'text/plain': (500, 'did not run'), 'plain call': ('ReadError', 'did not run')}
+merged F4 bearer mount lifespan auto {'foreign Host': (400, 'did not run'), 'foreign Origin': (403, 'did not run'), 'text/plain': (415, 'did not run'), 'plain call': (401, 'did not run')}
+merged F3 none input as it is | page on another port navigated there | tool calls: [(20, 22)]
+merged F3 none input escaped | page on another port navigated there | tool calls: []
+merged F3 bearer input as it is | page on another port navigated there | tool calls: []
+merged F3 bearer input escaped | page on another port navigated there | tool calls: []
+merged K4 server stopped, another program took the port | requests: 9 | from cantus tui with the token: 8 | from curl with the token: True
+
+## http_cases
+== item 4: HTTP
+body {'n': 5} -> {"result":"10"} [200 via 127.0.0.1] | ran: ['body n=5']
+body {'n': 'ab'} -> {"result":"'abab'"} [200 via 127.0.0.1] | ran: ["body n='ab'"]
+body {'n': 5, 'extra': 1} -> Internal Server Error [500 via 127.0.0.1] | ran: []
+body {} -> Internal Server Error [500 via 127.0.0.1] | ran: []
+== item 4: Agent dispatch, same tool
+args {'n': 5} -> ToolObservation(tool_name='twice', result='POST:2010') | ran: ['validate_args', 'pre_hook', 'body n=1005', 'post_hook']
+args {'n': 'ab'} -> ToolErrorObservation(tool_name='twice', message="args validation failed: ValidationError: 1 validation error for TwiceArgs\nn\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='ab', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing") | ran: ['validate_args']
+== item 3: listener on [::1], real server on 127.0.0.1, same port
+curl localhost -> {"result":"10"} [200 via ::1] | listener got token: True | requests: 1
+curl 127.0.0.1 -> {"result":"10"} [200 via 127.0.0.1] | listener got token: False | requests: 0
+
+## outer, outer2, events, frame, dash, floor
+merged outer.state.channels set, default lifespan: started True | foreign Host and Origin: 200 tool ran 1
+merged outer.state.channels set, default lifespan: started True | text/plain from a foreign Origin: 200 tool ran 1
+merged after one tool call over HTTP: []
+merged after storing an agent run, auth none: 200 [{"type":"CallToolAction","thought":"t","tool_name":"lookup","args":{"name":"ARGVALUE-1"}},{"type":"ToolObservation","tool_name":"lookup","result":"RESULTVALUE-1"},{"type":"FinalAnswerAction","thought":"t","answer":"done"}]
+merged bearer, no credential: 401 | bearer, dashboard_requires_auth=False, no credential: True True
+# frame
+auth none GET /docs 200 {'content-length': '1005', 'content-type': 'text/html; charset=utf-8'} | has Swagger UI: True
+auth bearer GET /docs 401 {'content-length': '36', 'content-type': 'application/json'} | has Swagger UI: False
+# dash
+dashboard_requires_auth True {'/tools': (401, 200), '/health': (401, 200), '/events': (401, 200)}
+dashboard_requires_auth False {'/tools': (200, 200), '/health': (200, 200), '/events': (200, 200)}
+# floor
+none relayed tool call 403
+none /docs no credential 200
+none /openapi.json no credential 200
+none /redoc no credential 200
+bearer relayed tool call 401
+bearer /docs no credential 401
+bearer /openapi.json no credential 401
+bearer /redoc no credential 401
+
+## tabs_cases
+merged real GET /tools no credential (401, '{"detail":"Authentication required"}') | with token 200
+merged real GET /events?limit=20&offset=0 no credential (401, '{"detail":"Authentication required"}') | with token 200
+merged real GET /health no credential (401, '{"detail":"Authentication required"}') | with token 200
+merged real trace {"run_id":"0348be92bd8342dba4d88c9c8b10978e","steps":[{"index":0,"kind":"action","type":"CallToolAction","summary":"CallToolAction tool='lookup' arg_keys=['q']"},{"index":1,"kind":"observation","type":"ToolObservation","summary":"ToolObservation tool='lookup' result_type=str"}]}
+merged real trace {"run_id":"918c5058ae644442a49edce0a8b06ef9","steps":[{"index":0,"kind":"action","type":"CallToolAction","summary":"CallToolAction tool='lookup' arg_keys=['q']"},{"index":1,"kind":"observation","type":"ToolErrorObservation","summary":"ToolErrorObservation tool='lookup'"}]}
+merged real 1 Dashboard            shows: ['tool_name']
+merged real 2 Tools                shows: ['tool_name']
+merged real 3 Permissions          shows: ['tool_name']
+merged real 4 Dataflow             shows: ['tool_name']
+merged real 5 Inspector            shows: ['tool_name']
+merged real 5 Inspector, next run  shows: ['tool_name']
+merged echo-summary 1 Dashboard            shows: ['tool_name']
+merged echo-summary 2 Tools                shows: ['tool_name']
+merged echo-summary 3 Permissions          shows: ['tool_name']
+merged echo-summary 4 Dataflow             shows: ['tool_name']
+merged echo-summary 5 Inspector            shows: ['token', 'tool_name']
+merged echo-summary 5 Inspector, next run  shows: ['token', 'tool_name']
+merged echo-detail 1 Dashboard            shows: ['tool_name']
+merged echo-detail 2 Tools                shows: ['tool_name']
+merged echo-detail 3 Permissions          shows: ['tool_name']
+merged echo-detail 4 Dataflow             shows: ['tool_name']
+merged echo-detail 5 Inspector            shows: ['token', 'tool_name']
+merged echo-detail 5 Inspector, next run  shows: ['token', 'tool_name']
+merged echo-permissions 1 Dashboard            shows: ['tool_name']
+merged echo-permissions 2 Tools                shows: ['tool_name']
+merged echo-permissions 3 Permissions          shows: ['token']
+merged echo-permissions 4 Dataflow             shows: ['tool_name']
+merged echo-permissions 5 Inspector            shows: ['tool_name']
+merged echo-permissions 5 Inspector, next run  shows: ['tool_name']

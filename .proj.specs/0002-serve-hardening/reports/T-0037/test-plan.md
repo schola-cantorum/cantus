@@ -196,3 +196,5 @@ Stage 6 and 7, 2026-12-10; the user approved these the same day.
   requests skip `Origin`: neither check exists until T-0038 and T-0039, which document them. K2-F4/R2-F4's reading "a browser cannot use a forwarding
   header to bypass" is not adopted: a DNS-rebinding page can add one (H2).
 
+> **Note (2026-12-23, epic 0002 close-out):** `mutations.log` was not committed with this ticket (`.gitignore` excludes `*.log`). The same file
+> is `mutations.txt` in this folder since #106.

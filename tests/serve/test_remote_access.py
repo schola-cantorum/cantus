@@ -277,7 +277,7 @@ def test_per_route_flags_apply_to_remote_requests_as_today():
     assert client.get("/introspection/tools").status_code == 200
 
 
-# --- /channels/ is not guarded ------------------------------------------------
+# --- routes declared under /channels/ are not guarded ------------------------------------------------
 
 LINE_SECRET = "line-secret"
 TELEGRAM_SECRET = "tg-secret"
@@ -408,7 +408,7 @@ def test_paths_under_a_root_path_are_matched_without_it():
     ],
 )
 def test_the_channels_exemption_is_matched_at_path_boundaries(root_path, path, guarded):
-    app, _ = _recording_app()
+    app, *_ = _app_with_channels()  # only a path that a channel route serves is exempt (T-0060)
 
     status, _, _ = _asgi_request(
         app,

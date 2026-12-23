@@ -1,0 +1,41 @@
+###### v0.7.0
+request guard present: False
+== K2 proxy
+  NO_PROXY=None: proxy saw token=True server saw token=False | exit 0
+  NO_PROXY=localhost: proxy saw token=True server saw token=False | exit 0
+  NO_PROXY=127.0.0.0/8: proxy saw token=True server saw token=False | exit 0
+  NO_PROXY=127.0.0.1: proxy saw token=False server saw token=True | exit 0
+###### v0.7.0
+request guard present: False
+== K3 [::1] squatter while the server listens on 127.0.0.1
+  tui localhost: squatter saw token= True | Health pane says up: True | exit 0
+  tui 127.0.0.1: squatter requests= 0
+  curl localhost: 200 via ::1 squatter saw token= True
+  token taken from the captured request, used on the real server: ('HTTP/1.1 200 OK', '{"result":3}')
+== K6 leaked token + rebinding page: relayed GET vs POST
+  GET /introspection b'HTTP/1.1 200 OK' | /openapi.json b'HTTP/1.1 200 OK'
+  POST with page Origin b'HTTP/1.1 200 OK'
+== K4 port takeover
+  fake server on the freed port saw token= True | restarted server accepts it: ('HTTP/1.1 200 OK', '{"result":3}') | tui exit 0
+###### v0.7.0
+request guard present: False
+== K6 crash screen: token and address together, exit status; proxy password with auth none
+  ALL_PROXY=socks5 bearer: exit 0 (ended by itself) | tok-REAL-1=yes, demo.example=yes
+  ALL_PROXY=socks5 api-key: exit 0 (ended by itself) | key-REAL-1=yes, demo.example=yes
+  bad port bearer: exit 0 (ended by itself) | tok-REAL-1=yes
+  HTTP_PROXY=user:pw@host:badport, auth none: exit 0 (ended by itself) | PW123=yes
+  HTTP_PROXY=user:pw@host:badport, auth bearer: exit 0 (ended by itself) | PW123=yes
+  HTTP_PROXY=socks4 user:pw, auth none: exit 0 (ended by itself) | PW123=no
+  redirect //xn--a/ api-key: exit 0 (ended by itself) | key-REAL-1=yes
+  redirect //xn--a/ bearer: exit 0 (ended by itself) | tok-REAL-1=no
+###### v0.7.0
+request guard present: False
+== K7 server echoes the credential
+  401 detail echo: token drawn= False | exit 0
+  200 version echo: token drawn= True | exit 0
+== K5 same env var, another person's server
+  other server saw my token= True | used on my server: ('HTTP/1.1 200 OK', '{"result":3}')
+== K18 bad JSON leaves a run 'running'; 100 calls evict history
+  bad JSON: b'HTTP/1.1 500 Internal Server Error'
+  session states: [('ce044afc', 'completed'), ('f30714fd', 'running')]
+  after 100 more calls: sessions 100 earlier runs still listed: 0

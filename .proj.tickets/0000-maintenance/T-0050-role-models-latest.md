@@ -2,7 +2,7 @@
 id: T-0050
 title: Move the reviewer, challenger and executor roles to Opus 5.6 and Sonnet 5.6
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: []
 lightweight_reason: Changes the model frontmatter value in three .claude/agents/ role files and the matching role table, reasons and prompting notes in docs/agents/claude-orchestration.md. No change to cantus/ runtime behaviour or public API, and no workflow, dependency, guard-script or test change, so stage 7 does not run either.
 ---
@@ -35,7 +35,8 @@ Official pages read on 2026-12-22:
   model" (<https://code.claude.com/docs/en/errors>), not the "unrecognized model error" that
   `claude-orchestration.md` names today.
 - <https://code.claude.com/docs/en/sub-agents>: an edited role file is picked up "within a few
-  seconds" without a restart. Stage 8 below did not see that in this session. A `model` argument on
+  seconds" without a restart. Stage 8's run 1 did not see that, but the edited copy may not
+  have been the one in use (runs 2 to 4). A `model` argument on
   the delegation overrides the role file.
 - <https://code.claude.com/docs/en/model-config>, "Subagents switch or fail without asking": a request
   the safety classifiers flag re-runs on another model or fails. For cybersecurity the fallback of
@@ -95,8 +96,10 @@ Official pages read on 2026-12-22:
   確認版本到了 2.1.354 並重開 session，否則從終端機委派這三個角色可能會失敗（沒有實測）。
 - Opus 5.6 要求保留資料 30 天（符合零保留資格的組織除外），Opus 5.5 沒有這項要求。
 
-**最後的實測還沒通過。** 改完角色檔後，在同一個 session 各委派一次，三個角色跑的都還是舊模型，原因
-還沒確認。要在新開、而且沒有附加其他舊 checkout 的 session 再各委派一次，從紀錄檔確認模型和 effort，這張票才算完成。
+**最後的實測在 2026-12-23 通過。** 前三輪委派跑的都還是舊模型，把主 checkout 切到新的 `main` 之後，新開的
+session 三個角色都跑在新模型上。前後對照強烈支持這個推論：這幾個在 worktree 裡開的 session，用的是主 checkout 的
+角色檔，不是 worktree 自己的那份。測試的 session 都附加了主 checkout 裡的 `.proj.handoffs`，所以還分不出是哪條路徑載入的。
+在這種設定下，主 checkout 停在舊 branch 時，角色可能也會是舊的。
 
 ## Comments
 
@@ -136,16 +139,28 @@ Official pages read on 2026-12-22:
   `.proj.specs/0000-maintenance/reports/T-0050/stage6.md`. Stage 7 does not run (lightweight path: no
   workflow, dependency or guard-script change).
 
-- Stage 8 (2026-12-22): **AC 4 is not met.** In the session that made the edit (desktop app, Claude
-  Code 2.1.354), about five minutes after it, one delegation to each role without a `model` or
-  `effort` argument ran `claude-opus-5-5` at `high`, `claude-opus-5-5` at `xhigh` and
-  `claude-sonnet-5-5` at `medium`: the efforts are right, the models are the old ones. It was not
-  retried. Field values: `reports/T-0050/stage8.txt`. The cause is not confirmed; two candidates:
-  1. The session did not reload the edited files, although the official page says it should.
-  2. The session had another checkout of this repository attached as an additional directory, whose
-     role files name the old models. The official page says Claude Code loads `.claude/agents/` from
-     such directories too and does not watch them; it does not say which copy wins.
+- Stage 8, run 1 (2026-12-22): **not met.** In the session that made the edit (desktop app, Claude Code
+  2.1.354), about five minutes after it, one delegation to each role without a `model` or `effort`
+  argument ran `claude-opus-5-5` at `high`, `claude-opus-5-5` at `xhigh` and `claude-sonnet-5-5` at
+  `medium`. Two causes were considered then: the session had not reloaded the files (still not settled),
+  or an attached checkout supplied old copies (not enough: in run 3 that checkout was new and the old
+  model still ran). PR #97 merged on 2026-12-22 on the user's instruction, with the ticket at `review`.
 
-  What remains: the same three delegations in a newly started session of version 2.1.354 or later, on
-  a checkout that holds this change, with no other checkout of this repository attached. The ticket
-  stays `review` until then.
+- Stage 8, runs 2 to 4 (2026-12-23): **AC 4 is met by run 4.** Runs 2 and 3, in new sessions on
+  worktrees that held the change, still ran the old models; the main checkout was on an old branch.
+  The user had it switched to `main`. Run 4, in a session started after that, on `60371a8` with version
+  2.1.354 and no `model` or `effort` argument: reviewer `claude-opus-5-6` at `high`, challenger
+  `claude-opus-5-6` at `xhigh`, executor `claude-sonnet-5-6` at `medium`. Agent ids and field values:
+  `reports/T-0050/stage8.txt`.
+  - Inference, not observed directly: these worktree sessions took their role definitions from the main
+    checkout's `.claude/agents/`, ahead of the worktree's own copy. All of them also had the main
+    checkout's `.proj.handoffs` attached, so the route is not known. If it is the project root, this
+    differs from the official page (the definition closest to the working directory is used); if it is
+    the attached directory, the page does not say which copy wins.
+  - Not settled: whether a running Claude Code process picks up a change. Until a process has started
+    after the main checkout was updated, pass a `model` argument when delegating.
+
+- Open for the user, not changed here because they are process rules: `claude-orchestration.md` does not
+  say that the main checkout must stay on an up-to-date `main` for the pinned models to apply, and its
+  "After adding or renaming a role, start a new session" does not cover editing an existing role.
+  Where to state the interim `model` argument advice above belongs to the same decision.

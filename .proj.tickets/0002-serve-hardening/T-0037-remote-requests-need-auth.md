@@ -190,4 +190,6 @@ stage 8 跑了真的 CLI、用本機 LAN IP 打 `0.0.0.0` 的 server、cloudflar
   `PYTHONPATH` set to the run directory, and the table above is from that rerun. The quick-tunnel
   service answered on the first attempt this time; the new host was resolved over DNS-over-HTTPS for
   `curl`, and the TUI ran once the system resolver knew the host.
-
+- 2026-12-23 (epic 0002 close-out): the raw files cited above as `mutations.log`, `local.log`, `tunnel.log`, `tunnel-access.log` and
+  `local.vacuous-1.log` were excluded by `.gitignore` (`*.log`) and never committed with this ticket. They were added, byte for byte, under
+  the same names with the extension `.txt` (#106). `local.vacuous-1.txt` is not evidence: it is the vacuous first run described above.

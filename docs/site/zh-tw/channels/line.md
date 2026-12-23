@@ -5,7 +5,7 @@
 ## 0. 你會用到的東西
 
 - 一個 [LINE Developers Console](https://developers.line.biz/console/) 帳號（直接用 LINE App 登入就行）。
-- 裝好 `cantus-agent[serve]>=0.7.0` 和 `cloudflared`。
+- 已安裝 `cantus-agent[serve]` 0.7.0 以上版本（`uv pip install "cantus-agent[serve]>=0.7.0"`）與 `cloudflared`。
 - 一台筆電。是 macOS、Windows 還是 Linux 都沒差。
 
 ## 1. 在 LINE Developers Console 開一個 Messaging API channel
@@ -84,7 +84,7 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 `cloudflared` 會印出一個像 `https://<slug>.trycloudflare.com` 的臨時網址，把它複製起來。你對外的 webhook 入口就是 `https://<slug>.trycloudflare.com/channels/line`。
 
-**安全提醒：** tunnel 公開的是整個 port，不只是 webhook 路由。伺服器要維持 `--auth-mode bearer`：保護 tool 的是 bearer auth。`auth_mode=none`、又沒設 opt-out 時，伺服器確實會對經過 Cloudflare Tunnel 的請求回 `403`（見[本機與遠端請求](../protocols/serve.md#local-and-remote-requests)），但那只是多一層保險，不是可以不開 auth 的理由。`/channels/` 不論哪種情況都打得到，靠的是平台自己的簽章。`/docs`、`/openapi.json` 和 `/redoc` 會列出每一個 tool，開了 bearer auth 之後，讀它們也要帶 token：沒帶的請求會拿到 `401`，從本機或經過 tunnel 都一樣；用 `curl` 讀它們和關掉它們的方法，見 [`cantus.serve` 核心](../protocols/serve.md#documentation-routes)。
+**安全提醒：** tunnel 公開的是整個 port，不只是 webhook 路由。伺服器要維持 `--auth-mode bearer`：保護 tool 的是 bearer auth。`auth_mode=none`、又沒設 opt-out 時，伺服器確實會對經過 Cloudflare Tunnel 的請求回 `403`（見[本機與遠端請求](../protocols/serve.md#local-and-remote-requests)），但那只是多一層保險，不是可以不開 auth 的理由。channel 自己在 `/channels/` 底下的路由不論哪種情況都打得到，靠的是平台自己的簽章。`/docs`、`/openapi.json` 和 `/redoc` 會列出每一個 tool，開了 bearer auth 之後，讀它們也要帶 token：沒帶的請求會拿到 `401`，從本機或經過 tunnel 都一樣；用 `curl` 讀它們和關掉它們的方法，見 [`cantus.serve` 核心](../protocols/serve.md#documentation-routes)。
 
 ## 6. 回 LINE Developers Console 設定 webhook URL
 

@@ -75,3 +75,20 @@ Reviews on 2026-12-22 of the uncommitted change on `tickets/T-0050/role-models-l
 
 The fixes for E1 to E4 follow the reviewer's own suggestions or remove text; the parent checked them
 against the sources and no further review was run.
+
+## Review of the stage 8 retest records (F), 2026-12-23
+
+Records only, on `tickets/T-0050/stage8-retest-record` (base `60371a8`). One `harness-reviewer`, both
+axes, `model: "opus"`; its transcript records `claude-opus-5-6` at `high`. It checked the recorded
+fields against the transcripts and found AC 4 met by run 4.
+
+| Id | Finding | Sev. | Disposition |
+|---|---|---|---|
+| F1 | The ticket generalized the inference and left out that every tested session had `.proj.handoffs` attached | med | fixed, zh-TW section too |
+| F2 | "Differs from the official page" holds only for one of the two routes | low–med | fixed |
+| F3 | Context read run 1 as evidence about reloading | low | fixed |
+| F4 | The two causes considered after run 1 were dropped without their outcome | low | fixed |
+| F5 | Run 4 did not state the attached checkout's role files | low | fixed |
+| F6 | "15 seconds" was the first answer, not the start | low | fixed |
+| F7 | This review had no record | low | fixed: this section |
+| F8 | The `model` argument advice sits only in a closed ticket | low | added to the open item for the user |

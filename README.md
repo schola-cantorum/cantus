@@ -50,13 +50,13 @@ pip install git+https://github.com/schola-cantorum/cantus@<commit-sha>
 The runtime extras (Gemma 4 + transformers + bitsandbytes) require:
 
 ```bash
-pip install 'cantus-agent[runtime]==0.7.0'
+pip install "cantus-agent[runtime]==0.7.0"
 ```
 
 The serve extras (v0.4.0 — FastAPI app factory; pulls `fastapi`, `uvicorn`, `pydantic-settings`, plus `httpx`, `pynacl`, `websockets` and `google-cloud-pubsub` for the channel gateways):
 
 ```bash
-pip install 'cantus-agent[serve]==0.7.0'
+pip install "cantus-agent[serve]==0.7.0"
 ```
 
 ## Serve Quickstart (v0.4.0)
@@ -106,7 +106,7 @@ print(getattr(final, "answer", final))
 
 Tier 2 ChatModel adapters let you point the same Agent at OpenAI, Anthropic, Google Gemini, Groq, or NVIDIA NIM instead of local Gemma; three local backends (Ollama, in-process MLX, and an omlx / mlx-omni-server endpoint) load through the same `load_chat_model` call. [`docs/site/quickstart-providers.md`](./docs/site/quickstart-providers.md) walks through all eight, and [`docs/site/quickstart-agent.md`](./docs/site/quickstart-agent.md) builds an agent piece by piece with no API key. **You MUST wrap a `ChatModel` with `ChatModelAsHandle` before passing it to `Agent`** — the Agent only speaks the Tier 1 `.generate(prompt) -> str` protocol.
 
-OpenAI (install `pip install 'cantus-agent[openai]'`, set `OPENAI_API_KEY`):
+OpenAI (install `pip install "cantus-agent[openai]"`, set `OPENAI_API_KEY`):
 
 ```python
 from cantus import Agent, ChatModelAsHandle, load_chat_model
@@ -118,7 +118,7 @@ final = result.stream[-1]  # FinalAnswerAction when the loop converged
 print(getattr(final, "answer", final))
 ```
 
-Anthropic (install `pip install 'cantus-agent[anthropic]'`, set `ANTHROPIC_API_KEY`):
+Anthropic (install `pip install "cantus-agent[anthropic]"`, set `ANTHROPIC_API_KEY`):
 
 ```python
 from cantus import Agent, ChatModelAsHandle, load_chat_model
@@ -130,7 +130,7 @@ final = result.stream[-1]  # FinalAnswerAction when the loop converged
 print(getattr(final, "answer", final))
 ```
 
-Google Gemini (install `pip install 'cantus-agent[google]'`, set `GOOGLE_API_KEY`; uses `google-genai`, **not** the legacy `google-generativeai`):
+Google Gemini (install `pip install "cantus-agent[google]"`, set `GOOGLE_API_KEY`; uses `google-genai`, **not** the legacy `google-generativeai`):
 
 ```python
 from cantus import Agent, ChatModelAsHandle, load_chat_model
@@ -142,7 +142,7 @@ final = result.stream[-1]  # FinalAnswerAction when the loop converged
 print(getattr(final, "answer", final))
 ```
 
-Groq (install `pip install 'cantus-agent[groq]'`, set `GROQ_API_KEY`):
+Groq (install `pip install "cantus-agent[groq]"`, set `GROQ_API_KEY`):
 
 ```python
 from cantus import Agent, ChatModelAsHandle, load_chat_model
@@ -154,7 +154,7 @@ final = result.stream[-1]  # FinalAnswerAction when the loop converged
 print(getattr(final, "answer", final))
 ```
 
-NVIDIA NIM (install `pip install 'cantus-agent[openai]'` — NIM runs on the OpenAI SDK, so there is **no** `cantus-agent[nvidia]` extras; set `NVIDIA_API_KEY`):
+NVIDIA NIM (install `pip install "cantus-agent[openai]"` — NIM runs on the OpenAI SDK, so there is **no** `cantus-agent[nvidia]` extras; set `NVIDIA_API_KEY`):
 
 ```python
 from cantus import Agent, ChatModelAsHandle, load_chat_model
@@ -219,6 +219,7 @@ Per-version migration guides for breaking changes between adjacent releases:
 - [v0.4.7 → v0.5.0](./docs/migrations/MIGRATION_v0.4.7_to_v0.5.0.md)
 - [v0.5.0 → v0.6.0](./docs/migrations/MIGRATION_v0.5.0_to_v0.6.0.md)
 - [v0.6.0 → v0.7.0](./docs/migrations/MIGRATION_v0.6.0_to_v0.7.0.md)
+- [v0.7.0 → v0.7.1](./docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md)
 
 The [`CHANGELOG.md`](./CHANGELOG.md) lists everything else (additive features, internal changes, security notes).
 

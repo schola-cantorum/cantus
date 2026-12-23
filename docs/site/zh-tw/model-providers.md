@@ -17,7 +17,7 @@ Cantus 用一個 `provider/model` 字串，透過 `load_chat_model` 載入聊天
 | `mlx` | Apple Silicon 上 in-process 的 `mlx-lm` | `mlx` | 不需要 | 無（跑在你的程序裡） | 不支援 |
 | `omlx` | 本機 omlx 或 mlx-omni-server（OpenAI 相容） | `openai` | 不需要 | 無：`base_url` 必填 | 支援 |
 
-用 `pip install "cantus-agent[<extra>]"` 安裝 extra。`cantus-agent[providers]` 會一次裝好 `openai`、`anthropic`、`google`、`groq` 四個 extra。沒有 `nvidia`、`ollama`、`omlx` 這三個 extra：這三個 adapter 都跑在 OpenAI SDK 上。
+用 `pip install "cantus-agent[<extra>]"` 安裝 extra。`cantus-agent[providers]` 會一次裝好 `openai`、`anthropic`、`google`、`groq` 四個 extra。`ollama` 與 `omlx` 這兩個 extra 是 `openai` 的別名。沒有 `nvidia` 這個 extra：要用 NVIDIA NIM，請裝 `openai`。`nvidia`、`ollama`、`omlx` 這三個 adapter 都跑在 OpenAI SDK 上。
 
 「Tool use」指的是 adapter 的 `supports_tool_use` 屬性，也就是 `chat()` 收不收 `tools=` 引數。`MLXChatModel` 收到非空的 `tools` 會丟出 `NotImplementedError`。這不影響 `Agent`：agent loop 是用純文字向模型要 JSON，所以每一家（包含 `mlx`）都能驅動 agent。
 
