@@ -6,7 +6,7 @@ Two fresh `harness-reviewer` runs, Spec (SP) and Standards (M, L), on commit `b5
 
 | Id | Finding | Sev. | Disposition |
 |---|---|---|---|
-| SP-1, M2 | K8's "shows together" was given a meaning narrower than the sentence the user read; by the letter the serve page meets it | med | OQ-026 says so, and the user is asked to confirm the reading |
+| SP-1, M2 | K8's "shows together" was given a meaning narrower than the sentence the user read; by the letter the serve page meets it | med | OQ-026 says so, and the user was asked and confirmed the reading (third answer) |
 | SP-2, L17a | `/skills` missing from K8's list, so it held at the baseline | med | added |
 | SP-3 | K12's list added two triggers, against its own "add no condition" | med | removed |
 | SP-4, M1 | "Questions 1 to 5 answered", "every decision taken": question 3 was never put to the user, question 2 in part | med | corrected in the report and the analysis, with who decided what |

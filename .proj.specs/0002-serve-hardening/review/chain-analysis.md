@@ -2,7 +2,8 @@
 
 Close-out step 1 for epic 0002 (serve hardening), run on 2026-12-23 against `main` at `76aec0f` (tickets T-0036 to
 T-0042). The rule is in `docs/agents/review.md`, "Epic close-out: chain analysis". **Status on 2026-12-23: decisions 1 to 4 are taken by the user, and
-decision 5 in part by the user and in part by the coordinating session; each has its outcome under it (T-0059). What is still in the way of closing the epic is under "What the epic still needs".** Corrected on the same day after the coordinating session's independent check of
+decision 5 in part by the user and in part by the coordinating session; each has its outcome under it (T-0059). The user agreed on
+2026-12-23 to close the epic; it is closed when the pull request of T-0059 (#112) is merged ("What the epic needed").** Corrected on the same day after the coordinating session's independent check of
 PR #106; what that check added is marked (check).
 
 ## Result
@@ -190,7 +191,7 @@ here; ids come from the coordinating session.
    until it lands. When it does, that ticket adds its result here. **Result (T-0060):** closed. The exemption holds only when the
    route that serves the request is declared under `/channels/`; a path no route serves is checked. Run on a real `cantus serve`
    and in Chromium against `main` and 0.7.0 (`reports/T-0060/stage8/README.md`). What is left needs a student's middleware that
-   rewrites the request, or a matcher of the student's own (`review/security-T-0060.md`, S3).
+   rewrites the request, or a matcher of the student's own (`review/security-T-0060.md`, S3); the user accepted it (OQ-026).
 2. **K2, K3, K4, K7: where does the client-side work go?** It is new behaviour: no proxy for loopback, hiding the known credential in server text, saying
    when a server that was up has changed. The first version said "one ticket in epic 0005" and left out an obstacle: that epic's spec is
    frozen (`.proj.specs/0005-tui-availability/ticket-rules.md`, section 1) and its trust boundary (`.proj.specs/0005-tui-availability/spec.en.md:309-314`) names "the token in the environment" among what is protected
@@ -234,13 +235,13 @@ here; ids come from the coordinating session.
    **Outcome:** T-0061 took D-10 to D-13 as well and landed (#108), and D-8 belongs in the release commit of 0.7.1. Both were added by the coordinating session, which says it reported
    them to the user; the user was not asked about these rows by themselves.
 
-### What the epic still needs
+### What the epic needed
 
 `review.md` wants a ticket open for each crossing chain, or an exception recorded:
 
 | Chains | Covered by |
 |---|---|
-| K1 | T-0060, done (#109). **What is left of it (T-0060's S3)** has a security report's disposition, "accepted residual, low", and a sentence on the serve page ("Middleware you add"), but neither a ticket nor an exception by the user; the ticket's "left open, by decision" is the session's |
+| K1 | T-0060, done (#109). **What is left of it (T-0060's S3)** has a security report's disposition, "accepted residual, low", and a sentence on the serve page ("Middleware you add"), and since the user's third answer an exception, OQ-026. (T-0060's own "left open, by decision" was the session's) |
 | K2, K3, K4, K7 | exception, OQ-027 |
 | K5, K8 to K12, K15 to K17, K22, K23 | exception, OQ-026 |
 | K6 | T-0054, open on `main`; its wider text for the proxy password is on a pushed branch (`e877223`) |
@@ -252,18 +253,20 @@ declared under `/channels/`, and middleware that sends that path to the Tool. Wi
 and the serve page names it.
 
 T-0060's thirteen items were read for this record, not put through new passes. S5 leads to K10 (it adds a name to `allowed_hosts`), S2 is on the serve page, and S3 is the only one that feeds a
-crossing chain and has no owner.
+crossing chain and had no owner; OQ-026 has it now.
 
 **Does the epic have to wait for T-0054's wider text on `main`?** `review.md` says that such a chain "opens a ticket before the epic is called done". It does not say that the ticket's text must be on
 `main`, and epic 0001 was "not called done until T-0027's ticket file is committed on its
 ticket branch" (its `chain-analysis.md:248-249`), not until it was on `main`. T-0054 is open on `main` and its wider text is committed and pushed. So by the letter the epic need
-not wait. That is this session's reading; the smallest thing that settles it is the user saying so with the closing word.
+not wait. That was this session's reading; the user confirmed it with the closing word.
 
-So these are left, each for the user:
+**Closed by the user.** T-0059's session put these three points to the user on 2026-12-23 and asked 「這三點都同意，並在 PR #112 合入後關閉 epic 0002 嗎？」. The user answered 「三點都同意」, in that session:
 
-1. **S3:** accept it on K23's terms (reopened when the serve page stops naming it), or a ticket. Recommended: accept.
-2. **K8's sentence:** confirm the reading in OQ-026 ("a page that recommends doing both"). By the letter the condition is met already, and K8 would need a ticket.
-3. **The word that closes the epic**, with T-0054's text on its branch taken as sufficient, and AC-15's second LAN machine left unrun, as decided on 2026-12-10.
+1. **S3** is accepted on K23's terms: reopened when the serve page stops naming it.
+2. **K8's sentence** is read as "a page that recommends doing both".
+3. **The epic can be closed**, with T-0054's text on its branch taken as sufficient, and AC-15's second LAN machine left unrun, as decided on 2026-12-10.
+
+So epic 0002 is closed with the merge of #112. If that pull request is closed unmerged, `main` does not say so and the epic is not closed.
 
 Not in the way by any rule, but without an owner until the user says what happens to them: the 17 proposals, the OQ-025 table and the work items of `retrospective.md`. Epic 0001 closed with such
 items deferred to a named stage 1 and indexed in one open question (OQ-016).
@@ -319,7 +322,6 @@ Not in the list because they become true or false only at the release: the sampl
   而且完全沒有檢查。0.7.0 都一樣；T-0061 已把這兩種情況寫進 serve 頁。
 - **你已經決定的（2026-12-23）**：K1 修好了（T-0060）。K2、K3、K4、K7 先記為例外，最遲由 0.7.1 之後第一個進入 stage 1 或 stage 4 的 epic 處理（OQ-027）。
   K5、K8 到 K12、K15 到 K17、K22、K23 接受，條件在 OQ-026。K6 剩下的部分由擴大後的 T-0054 處理。
-- **關 epic 之前還差三句話**：
-  1. K1 剩下的情形要不要接受。你自己的 middleware 若把 `/channels/` 底下某條路由的請求改寫到 Tool，網頁就能執行 Tool；要兩者同時存在才會發生，serve 頁已寫明。建議接受。
-  2. K8 的條件「某頁把 persistence 與旗標放在一起」，照字面現在就成立了，因為 serve 頁分別教了這兩個步驟。我們讀成「某頁建議兩件一起做」，請你確認。
-  3. 可以關。T-0054 擴大後的文字目前在它的分支上，要到 0.7.1 之後才進 `main`；依規則的字面不必等，也請你一併確認。
+- **你同意關閉（2026-12-23）**：你接受 K1 剩下的情形（你自己的 middleware 把 `/channels/` 底下某條路由的請求改寫到 Tool 時，網頁就能執行 Tool；serve 頁已寫明），確認 K8 的條件讀成「某頁建議兩件一起做」，
+  並同意 T-0054 擴大後的文字留在分支上、AC-15 的第二台機器維持不跑。PR #112 合入時，epic 0002 就關閉。
+- **關閉後還要記得的**：0.7.1 發版前手動看一次 OQ-026 的表；0.7.1 之後第一個進入 stage 1 或 stage 4 的 epic 要處理 OQ-027；17 項流程提案、OQ-025 與回顧裡的待辦還沒有決定。
