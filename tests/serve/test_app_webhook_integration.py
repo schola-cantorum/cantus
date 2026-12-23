@@ -20,6 +20,7 @@ from cantus.serve import serve
 from cantus.serve.channel import LocalMockReceiver
 from cantus.serve.channels._signing import compute_line_signature
 from cantus.serve.channels.line import LineWebhookChannel
+from tests.serve_helpers import LOOPBACK_BASE_URL
 
 
 # --- 6.2 mount loop dispatch -----------------------------------------------
@@ -65,7 +66,7 @@ def test_httpx_lifespan_creates_and_closes_client() -> None:
     # Before lifespan runs (TestClient context not yet entered), state.http_client
     # may or may not exist depending on FastAPI internals — but inside the
     # context it MUST exist and be open.
-    with TestClient(app) as client:
+    with TestClient(app, base_url=LOOPBACK_BASE_URL) as client:
         # Trigger any cold-start; ensure lifespan ran.
         client.get("/openapi.json")
         assert hasattr(app.state, "http_client")
@@ -103,7 +104,7 @@ def test_coexistence_with_existing_routes(
     registry = _make_registry_with_echo()
     app = serve(registry, channels=[plain, line_ch])
 
-    with TestClient(app) as client:
+    with TestClient(app, base_url=LOOPBACK_BASE_URL) as client:
         # 1. Tool route
         resp = client.post("/tools/echo", json={"value": "hi"})
         assert resp.status_code == 200
@@ -135,6 +136,6 @@ def test_local_mock_receiver_alone_does_not_mount_channels_route(
     """When channels=[LocalMockReceiver()] only, /channels/line MUST be 404
     because no WebhookChannel registered it."""
     app = serve(Registry(), channels=[LocalMockReceiver()])
-    with TestClient(app) as client:
+    with TestClient(app, base_url=LOOPBACK_BASE_URL) as client:
         resp = client.post("/channels/line", json={})
         assert resp.status_code == 404

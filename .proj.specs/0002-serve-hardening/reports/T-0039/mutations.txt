@@ -1,0 +1,853 @@
+T-0039 mutations (57 in all). Tree: commit bf84303, nothing uncommitted under cantus/ or tests/. Each mutation is applied alone and reverted.
+
+OK  N1 the origin validator rejects every bracketed host (V2-F13)
+  file: cantus/config.py
+    -         if "%" in host:
+    -             return None
+    +         if True:
+    +             return None
+  select: pytest tests/serve/test_origin_check.py -k valid_allowed_origins_entries
+  control: 9 passed, 144 deselected in 0.34s
+  mutated: 1 failed, 8 passed, 144 deselected in 0.34s
+    FAILED tests/serve/test_origin_check.py::test_origins_with_http_or_https_are_valid_allowed_origins_entries[http://[fd00::1]:8765]
+    E   pydantic_core._pydantic_core.ValidationError: 1 validation error for Settings
+    E   allowed_origins
+
+OK  N2 the port limit of an entry is 65534 (D13)
+  file: cantus/config.py
+    - if not 1 <= number <= 65535:
+    + if not 1 <= number <= 65534:
+  select: pytest tests/serve/test_origin_check.py -k valid_allowed_origins_entries
+  control: 9 passed, 144 deselected in 0.31s
+  mutated: 1 failed, 8 passed, 144 deselected in 0.34s
+    FAILED tests/serve/test_origin_check.py::test_origins_with_http_or_https_are_valid_allowed_origins_entries[http://a:65535]
+    E   pydantic_core._pydantic_core.ValidationError: 1 validation error for Settings
+    E   allowed_origins
+
+OK  N3 :80 and :443 are removed whatever the scheme (D13)
+  file: cantus/config.py
+    - default_port = origin.port == _DEFAULT_PORTS[origin.scheme]
+    + default_port = origin.port in (80, 443)
+  select: pytest tests/serve/test_origin_check.py -k valid_allowed_origins_entries
+  control: 9 passed, 144 deselected in 0.31s
+  mutated: 2 failed, 7 passed, 144 deselected in 0.34s
+    FAILED tests/serve/test_origin_check.py::test_origins_with_http_or_https_are_valid_allowed_origins_entries[http://a:443]
+    FAILED tests/serve/test_origin_check.py::test_origins_with_http_or_https_are_valid_allowed_origins_entries[https://b:80]
+    E   AssertionError: assert ['http://a'] == ['http://a:443']
+    E     
+
+OK  N4 the entry check accepts a trailing slash (C2-14; the CLI row)
+  file: cantus/config.py
+    -     origin = _parse_origin(entry)
+    -     if origin is None:
+    -         raise ValueError(
+    -             f"allowed_origins entry
+    +     origin = _parse_origin(entry.rstrip("/") if isinstance(entry, str) else entry)
+    +     if origin is None:
+    +         raise ValueError(
+    +             f"allowed_origins entry
+  select: pytest tests/cli/test_serve_allowed_origins.py tests/serve/test_origin_check.py -k invalid_allowed_origins_variable or invalid_allowed_origins_entry
+  control: 33 passed, 123 deselected in 0.44s
+  mutated: 2 failed, 31 passed, 123 deselected, 1 warning in 0.50s
+    FAILED tests/cli/test_serve_allowed_origins.py::test_an_invalid_allowed_origins_variable_is_reported_as_a_cli_error[invalid-entry]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://a:1/]
+    E   assert 0 == 1
+    E   Failed: DID NOT RAISE ValidationError
+
+OK  N5 serve() takes allowed_origins without checking it again (D13)
+  file: cantus/serve/app.py
+    - tuple(_checked_allowed_origins(effective_settings.allowed_origins))
+    + tuple(effective_settings.allowed_origins)
+  select: pytest tests/serve/test_origin_check.py -k assigned_after_construction_is_checked
+  control: 3 passed, 150 deselected in 0.38s
+  mutated: 3 failed, 150 deselected in 0.46s
+    FAILED tests/serve/test_origin_check.py::test_allowed_origins_assigned_after_construction_is_checked_when_the_app_is_built[bad-entry]
+    FAILED tests/serve/test_origin_check.py::test_allowed_origins_assigned_after_construction_is_checked_when_the_app_is_built[not-a-list]
+    FAILED tests/serve/test_origin_check.py::test_allowed_origins_assigned_after_construction_is_checked_when_the_app_is_built[long-s-in-the-scheme]
+    E   Failed: DID NOT RAISE ValueError
+    E   Failed: DID NOT RAISE ValueError
+
+OK  N6 allowed_origins is checked after the opt-out warning (D13)
+  file: cantus/serve/app.py
+    -     allowed_origins = tuple(_checked_allowed_origins(effective_settings.allowed_origins))
+  file: cantus/serve/app.py
+    -         allowed_origins=allowed_origins,
+    +         allowed_origins=tuple(_checked_allowed_origins(effective_settings.allowed_origins)),
+  select: pytest tests/serve/test_origin_check.py -k assigned_after_construction_is_checked
+  control: 3 passed, 150 deselected in 0.37s
+  mutated: 3 failed, 150 deselected in 0.41s
+    FAILED tests/serve/test_origin_check.py::test_allowed_origins_assigned_after_construction_is_checked_when_the_app_is_built[bad-entry]
+    FAILED tests/serve/test_origin_check.py::test_allowed_origins_assigned_after_construction_is_checked_when_the_app_is_built[not-a-list]
+    FAILED tests/serve/test_origin_check.py::test_allowed_origins_assigned_after_construction_is_checked_when_the_app_is_built[long-s-in-the-scheme]
+    E   assert [<warnings.Wa... 0x10820a510>] == []
+    E     
+
+OK  N7 a missing Origin is refused (TR-16)
+  file: cantus/serve/_guard.py
+    -         values = _header_values(scope, b"origin")
+    -         if not values:
+    -             return True
+    +         values = _header_values(scope, b"origin")
+    +         if not values:
+    +             return False
+  select: pytest tests/serve/test_origin_check.py -k without_an_origin_runs
+  control: 1 passed, 152 deselected, 1 warning in 0.48s
+  mutated: 1 failed, 152 deselected, 1 warning in 0.49s
+    FAILED tests/serve/test_origin_check.py::test_a_request_without_an_origin_runs
+    E   assert 403 == 200
+    E    +  where 403 = <Response [403 Forbidden]>.status_code
+
+OK  N8 own origins use the default port, not the connection's (TR-17, C2-13)
+  file: cantus/serve/_guard.py
+    - if origin.scheme != "http" or origin.port != address[1]:
+    + if origin.scheme != "http" or origin.port != 8765:
+  select: pytest tests/serve/test_origin_check.py -k follow_the_port
+  control: 1 passed, 152 deselected, 1 warning in 0.42s
+  mutated: 1 failed, 152 deselected, 1 warning in 0.45s
+    FAILED tests/serve/test_origin_check.py::test_own_origins_follow_the_port_of_the_connection_not_the_settings
+    E   assert 403 == 200
+
+OK  N9 origins are read case-sensitively (TR-17)
+  file: cantus/config.py
+    - (?::([0-9]{1,5}))?", re.IGNORECASE | re.ASCII
+    + (?::([0-9]{1,5}))?", re.ASCII
+  select: pytest tests/serve/test_origin_check.py -k own_origins_are_allowed
+  control: 8 passed, 145 deselected, 8 warnings in 0.47s
+  mutated: 1 failed, 7 passed, 145 deselected, 8 warnings in 0.48s
+    FAILED tests/serve/test_origin_check.py::test_own_origins_are_allowed[HTTP://LOCALHOST:8765]
+    E   assert 403 == 200
+
+OK  N10 only names and IPv4 literals can be own origins (TR-17)
+  file: cantus/serve/_guard.py
+    -     return is_loopback_host(str(origin.host))
+    +     return isinstance(origin.host, str) and is_loopback_host(origin.host)
+  select: pytest tests/serve/test_origin_check.py -k own_origins_are_allowed
+  control: 8 passed, 145 deselected, 8 warnings in 0.45s
+  mutated: 4 failed, 4 passed, 145 deselected, 8 warnings in 0.49s
+    FAILED tests/serve/test_origin_check.py::test_own_origins_are_allowed[http://[::1]:8765]
+    FAILED tests/serve/test_origin_check.py::test_own_origins_are_allowed[http://[::ffff:127.0.0.1]:8765]
+    FAILED tests/serve/test_origin_check.py::test_own_origins_are_allowed[http://[::ffff:7f00:1]:8765]
+    FAILED tests/serve/test_origin_check.py::test_own_origins_are_allowed[http://[0:0:0:0:0:0:0:1]:8765]
+    E   assert 403 == 200
+    E   assert 403 == 200
+
+OK  N11 no default-port rule (D12)
+  file: cantus/config.py
+    - int(port) if port is not None else _DEFAULT_PORTS[scheme]
+    + int(port) if port is not None else 1
+  select: pytest tests/serve/test_origin_check.py -k port_80
+  control: 2 passed, 151 deselected, 2 warnings in 0.43s
+  mutated: 1 failed, 1 passed, 151 deselected, 2 warnings in 0.46s
+    FAILED tests/serve/test_origin_check.py::test_on_port_80_the_own_origin_may_leave_the_port_out[http://localhost]
+    E   assert 403 == 200
+
+OK  N12 the Origin value is matched by prefix (TR-19, C2-13)
+  file: cantus/config.py
+    -     match = _ORIGIN.fullmatch(text)
+    +     match = _ORIGIN.match(text)
+  select: pytest tests/serve/test_origin_check.py -k origins_that_are_not_allowed or invalid_allowed_origins_entry
+  control: 65 passed, 88 deselected, 34 warnings in 0.63s
+  mutated: 12 failed, 53 passed, 88 deselected, 34 warnings in 0.71s
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://a:1/]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://a:1/x]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://a:1#f]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://a:1?q]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://a:abc]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://a:]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://localhost:8765/',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://localhost:8765/x',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://localhost:8765#f',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://localhost:8765?q',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://localhost:8765 ',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://localhost:8765, http://localhost:8765',)]
+    E   Failed: DID NOT RAISE ValidationError
+    E   Failed: DID NOT RAISE ValidationError
+
+OK  N13 Origin check only for POST (TR-20)
+  file: cantus/serve/_guard.py
+    -         if origin_checked and not self._origin_allowed(scope):
+    +         if origin_checked and scope.get("method") == "POST" and not self._origin_allowed(scope):
+  select: pytest tests/serve/test_origin_check.py -k every_kind_of_path_refuses_a_foreign_origin or preflight
+  control: 11 passed, 142 deselected, 11 warnings in 0.55s
+  mutated: 11 failed, 142 deselected, 11 warnings in 0.64s
+    FAILED tests/serve/test_origin_check.py::test_every_kind_of_path_refuses_a_foreign_origin[/openapi.json]
+    FAILED tests/serve/test_origin_check.py::test_every_kind_of_path_refuses_a_foreign_origin[/docs]
+    FAILED tests/serve/test_origin_check.py::test_every_kind_of_path_refuses_a_foreign_origin[/redoc]
+    FAILED tests/serve/test_origin_check.py::test_every_kind_of_path_refuses_a_foreign_origin[/tools]
+    FAILED tests/serve/test_origin_check.py::test_every_kind_of_path_refuses_a_foreign_origin[/health]
+    FAILED tests/serve/test_origin_check.py::test_every_kind_of_path_refuses_a_foreign_origin[/events]
+    FAILED tests/serve/test_origin_check.py::test_every_kind_of_path_refuses_a_foreign_origin[/introspection]
+    FAILED tests/serve/test_origin_check.py::test_every_kind_of_path_refuses_a_foreign_origin[/introspection/sessions]
+    FAILED tests/serve/test_origin_check.py::test_every_kind_of_path_refuses_a_foreign_origin[/introspection/tools]
+    FAILED tests/serve/test_origin_check.py::test_every_kind_of_path_refuses_a_foreign_origin[/nope]
+    FAILED tests/serve/test_origin_check.py::test_a_preflight_from_a_foreign_origin_is_refused_and_one_from_an_own_origin_gets_405
+    E   assert (200, b'{"ope...ne run."}}}}') == (403, b'{"det...ot allowed"}')
+    E     
+
+OK  N14 Origin check only for paths registered when serve() built the app (TR-15)
+  file: cantus/serve/app.py
+    -     return app
+    +     app.state.paths_at_build = {getattr(r, 'path', None) for r in app.router.routes}
+    +     return app
+  file: cantus/serve/_guard.py
+    -         if origin_checked and not self._origin_allowed(scope):
+    +         if origin_checked and app_path(scope) in self._state.paths_at_build and not self._origin_allowed(scope):
+  select: pytest tests/serve/test_origin_check.py -k routes_added_after_serve
+  control: 1 passed, 152 deselected, 1 warning in 0.46s
+  mutated: 1 failed, 152 deselected, 1 warning in 0.50s
+    FAILED tests/serve/test_origin_check.py::test_routes_added_after_serve_and_channels_outside_channels_are_origin_checked
+    E   AssertionError: assert 200 == 403
+    E    +  where 200 = <Response [200 OK]>.status_code
+
+OK  N15 any OPTIONS that carries an Origin is refused (TR-21)
+  file: cantus/serve/_guard.py
+    -         if len(values) != 1:
+    -             return False
+    -         origin = _parse_origin(values[0])
+    +         if len(values) != 1 or scope.get("method") == "OPTIONS":
+    +             return False
+    +         origin = _parse_origin(values[0])
+  select: pytest tests/serve/test_origin_check.py -k preflight
+  control: 1 passed, 152 deselected, 1 warning in 0.46s
+  mutated: 1 failed, 152 deselected, 1 warning in 0.49s
+    FAILED tests/serve/test_origin_check.py::test_a_preflight_from_a_foreign_origin_is_refused_and_one_from_an_own_origin_gets_405
+    E   assert 403 == 405
+    E    +  where 403 = <Response [403 Forbidden]>.status_code
+
+OK  N16 no /channels/ exemption (TR-25)
+  file: cantus/serve/_guard.py
+    - return scope["type"] in ("http", "websocket") and not app_path(scope).startswith(
+    -         UNGUARDED_PREFIX
+    -     )
+    + return scope["type"] in ("http", "websocket")
+  select: pytest tests/serve/test_origin_check.py tests/serve/test_json_only.py -k paths_under_channels_are_not_origin_checked or channels_are_not_media_type_checked
+  control: 2 passed, 191 deselected, 2 warnings in 0.52s
+  mutated: 1 failed, 1 passed, 191 deselected, 2 warnings in 0.55s
+    FAILED tests/serve/test_origin_check.py::test_paths_under_channels_are_not_origin_checked_and_a_root_path_is_followed
+    E   AssertionError: assert (403, {'detai...not allowed'}) == (401, {'detai...on required'})
+    E     
+
+OK  N17 own origins are also built from the request's Host (TR-23)
+  file: cantus/serve/_guard.py
+    -         if is_own_origin(origin, scope):
+    +         if is_own_origin(origin, scope) or [f"{origin.host}:{origin.port}"] == _header_values(scope, b"host"):
+  select: pytest tests/serve/test_origin_check.py -k allowed_host_name_does_not_make
+  control: 2 passed, 151 deselected, 4 warnings in 0.48s
+  mutated: 2 failed, 151 deselected, 4 warnings in 0.51s
+    FAILED tests/serve/test_origin_check.py::test_an_allowed_host_name_does_not_make_its_origin_an_own_origin[dev.local-dev.local:8765-http://dev.local:8765]
+    FAILED tests/serve/test_origin_check.py::test_an_allowed_host_name_does_not_make_its_origin_an_own_origin[0.0.0.0-0.0.0.0:8765-http://0.0.0.0:8765]
+    E   AssertionError: assert 200 == 403
+    E    +  where 200 = <Response [200 OK]>.status_code
+
+OK  N18 without a connection address own origins fall back to port 8765 (TR-24)
+  file: cantus/serve/_guard.py
+    -     if address is None or not isinstance(address[1], int):
+    -         return False
+    -     if origin.scheme
+    +     if address is None or not isinstance(address[1], int):
+    +         address = ("127.0.0.1", 8765)
+    +     if origin.scheme
+  select: pytest tests/serve/test_origin_check.py -k without_a_connection_address
+  control: 1 passed, 152 deselected, 2 warnings in 0.43s
+  mutated: 1 failed, 152 deselected, 2 warnings in 0.45s
+    FAILED tests/serve/test_origin_check.py::test_without_a_connection_address_or_port_there_is_no_own_origin
+    E   assert 200 == 403
+
+OK  N19 own origins take the scheme of the connection (C2-13, TLS)
+  file: cantus/serve/_guard.py
+    - if origin.scheme != "http" or origin.port
+    + if origin.scheme != scope.get("scheme", "http") or origin.port
+  select: pytest tests/serve/test_origin_check.py -k tls_connection
+  control: 1 passed, 152 deselected, 2 warnings in 0.46s
+  mutated: 1 failed, 152 deselected, 2 warnings in 0.49s
+    FAILED tests/serve/test_origin_check.py::test_on_a_tls_connection_the_https_origin_is_not_an_own_origin
+    E   AssertionError: assert 200 == 403
+    E    +  where 200 = <Response [200 OK]>.status_code
+
+OK  N20 the guard reads the current allowed_origins only (D18)
+  file: cantus/serve/_guard.py
+    - return origin in built and origin in {
+    + return origin in {
+  select: pytest tests/serve/test_origin_check.py -k after_build_can_only_tighten
+  control: 1 passed, 152 deselected, 1 warning in 0.47s
+  mutated: 1 failed, 152 deselected, 1 warning in 0.49s
+    FAILED tests/serve/test_origin_check.py::test_changes_to_allowed_origins_after_build_can_only_tighten_the_check
+    E   AssertionError: assert 200 == 403
+    E    +  where 200 = <Response [200 OK]>.status_code
+
+OK  N21 'still in' compares the stored text, not the origin (D18)
+  file: cantus/serve/_guard.py
+    - return origin in built and origin in {_parse_origin(entry) for entry in current}
+    + return origin in built and values[0] in current
+  select: pytest tests/serve/test_origin_check.py -k compared_as_an_origin
+  control: 1 passed, 152 deselected, 1 warning in 0.46s
+  mutated: 1 failed, 152 deselected, 1 warning in 0.49s
+    FAILED tests/serve/test_origin_check.py::test_an_origin_assigned_after_construction_is_compared_as_an_origin_not_as_text
+    E   AssertionError: assert 403 == 200
+    E    +  where 403 = <Response [403 Forbidden]>.status_code
+
+OK  N22 current entries are read without guarding against non-strings (D18)
+  file: cantus/serve/_guard.py
+    - origin in {_parse_origin(entry) for entry in current}
+    + origin in {_parse_origin(entry.strip()) for entry in current}
+  select: pytest tests/serve/test_origin_check.py -k invalid_entries_appended
+  control: 1 passed, 152 deselected, 1 warning in 0.46s
+  mutated: 1 failed, 152 deselected, 1 warning in 0.57s
+    FAILED tests/serve/test_origin_check.py::test_invalid_entries_appended_after_build_are_ignored_and_raise_nothing
+    E   AttributeError: 'int' object has no attribute 'strip'
+
+OK  N23 the opt-out skips the local Origin check (C2-11)
+  file: cantus/serve/_guard.py
+    -             host_checked = origin_checked = True
+    +             host_checked = True
+    +             origin_checked = not self._state.settings.allow_unauthenticated_remote
+  select: pytest tests/serve/test_origin_check.py -k opt_out_keeps_the_origin_check
+  control: 1 passed, 152 deselected, 2 warnings in 0.46s
+  mutated: 1 failed, 152 deselected, 2 warnings in 0.49s
+    FAILED tests/serve/test_origin_check.py::test_the_opt_out_keeps_the_origin_check_for_local_requests
+    E   AssertionError: assert 200 == 403
+    E    +  where 200 = <Response [200 OK]>.status_code
+
+OK  N24 a local request with a valid credential skips the Origin check (D14)
+  file: cantus/serve/_guard.py
+    -             host_checked = origin_checked = True
+    +             host_checked = True
+    +             origin_checked = not _credential_accepted(self._state.settings, Headers(scope=scope))
+  select: pytest tests/serve/test_origin_check.py -k valid_credential_does_not_exempt
+  control: 1 passed, 152 deselected in 0.46s
+  mutated: 1 failed, 152 deselected in 0.51s
+    FAILED tests/serve/test_origin_check.py::test_a_valid_credential_does_not_exempt_a_local_request_from_the_origin_check
+    E   AssertionError: assert 200 == 403
+    E    +  where 200 = <Response [200 OK]>.status_code
+
+OK  N25 Origin check for every guarded request, on a remote IP too (TR-05)
+  file: cantus/serve/_guard.py
+    -             origin_checked = not on_remote_ip
+    +             origin_checked = True
+  select: pytest tests/serve/test_origin_check.py -k arrived_on_a_remote_ip_skips or websockets_are_not_refused
+  control: 6 passed, 147 deselected, 3 warnings in 0.51s
+  mutated: 3 failed, 3 passed, 147 deselected, 3 warnings in 0.57s
+    FAILED tests/serve/test_origin_check.py::test_a_request_that_arrived_on_a_remote_ip_skips_the_origin_check[by-address]
+    FAILED tests/serve/test_origin_check.py::test_a_request_that_arrived_on_a_remote_ip_skips_the_origin_check[by-address-and-header]
+    FAILED tests/serve/test_origin_check.py::test_these_websockets_are_not_refused_by_the_origin_check[on-a-remote-ip]
+    E   assert (403, 403) == (200, 200)
+    E     
+
+OK  N26 Origin check for local requests only (D14 option A)
+  file: cantus/serve/_guard.py
+    -             origin_checked = not on_remote_ip
+    +             origin_checked = False
+  select: pytest tests/serve/test_origin_check.py tests/serve/test_json_only.py -k not_on_a_remote_ip_meets or rebinding_page or relayed_websocket_from or order_for_requests_through_a_relay
+  control: 6 passed, 187 deselected, 8 warnings in 0.54s
+  mutated: 6 failed, 187 deselected, 8 warnings in 0.59s
+    FAILED tests/serve/test_origin_check.py::test_a_remote_request_not_on_a_remote_ip_meets_the_origin_check[by-header-bearer]
+    FAILED tests/serve/test_origin_check.py::test_a_remote_request_not_on_a_remote_ip_meets_the_origin_check[by-header-opt-out]
+    FAILED tests/serve/test_origin_check.py::test_a_remote_request_not_on_a_remote_ip_meets_the_origin_check[odd-address]
+    FAILED tests/serve/test_origin_check.py::test_a_rebinding_page_that_marks_its_request_and_holds_the_token_runs_no_tool
+    FAILED tests/serve/test_origin_check.py::test_a_relayed_websocket_from_a_foreign_origin_is_refused
+    FAILED tests/serve/test_json_only.py::test_the_order_for_requests_through_a_relay
+    E   assert (200, b'{"result":3}') == (403, b'{"det...ot allowed"}')
+    E     
+
+OK  N27 guard installed as the innermost user middleware (C2-17, K2-F8)
+  file: cantus/serve/_aliases.py
+    -         guarded = RequestGuard(super().build_middleware_stack(), self)
+    -         return AliasNotice(guarded, self.state.alias_state)
+    +         from starlette.middleware import Middleware
+    + 
+    +         self.user_middleware.append(Middleware(RequestGuard, owner=self))
+    +         return AliasNotice(super().build_middleware_stack(), self.state.alias_state)
+  select: pytest tests/serve/test_json_only.py -k student_middleware
+  control: 1 passed, 39 deselected, 1 warning in 0.47s
+  mutated: 1 failed, 39 deselected, 1 warning in 0.50s
+    FAILED tests/serve/test_json_only.py::test_student_middleware_added_after_serve_never_sees_an_origin_or_media_type_refusal
+    E   AssertionError: assert ['application...ication/json'] == ['application/json']
+    E     
+
+OK  N28 Origin check only for http scopes (TR-26, C2-10-c)
+  file: cantus/serve/_guard.py
+    -         if origin_checked and not self._origin_allowed(scope):
+    +         if origin_checked and scope["type"] == "http" and not self._origin_allowed(scope):
+  select: pytest tests/serve/test_origin_check.py -k websocket_handshake_from_a_foreign_origin or denial_extension or relayed_websocket_from
+  control: 3 passed, 150 deselected, 4 warnings in 0.48s
+  mutated: 3 failed, 150 deselected, 4 warnings in 0.52s
+    FAILED tests/serve/test_origin_check.py::test_a_local_websocket_handshake_from_a_foreign_origin_gets_the_http_refusal
+    FAILED tests/serve/test_origin_check.py::test_without_the_denial_extension_the_websocket_is_closed_with_1008
+    FAILED tests/serve/test_origin_check.py::test_a_relayed_websocket_from_a_foreign_origin_is_refused
+    E   Failed: DID NOT RAISE WebSocketDenialResponse
+    E   AssertionError: assert [{'type': 'we...'reason': ''}] == [{'type': 'we...'reason': ''}]
+
+OK  N29 every WebSocket that carries an Origin is refused (C2-10-c)
+  file: cantus/serve/_guard.py
+    -         if origin_checked and not self._origin_allowed(scope):
+    +         if origin_checked and (
+    +             (scope["type"] == "websocket" and _header_values(scope, b"origin"))
+    +             or not self._origin_allowed(scope)
+    +         ):
+  select: pytest tests/serve/test_origin_check.py -k these_websockets_are_not_refused
+  control: 4 passed, 149 deselected, 3 warnings in 0.48s
+  mutated: 1 failed, 3 passed, 149 deselected, 3 warnings in 0.52s
+    FAILED tests/serve/test_origin_check.py::test_these_websockets_are_not_refused_by_the_origin_check[own-origin]
+    E   starlette.testclient.WebSocketDenialResponse
+
+OK  N30 the media type is compared as an exact string (TR-35)
+  file: cantus/serve/_guard.py
+    - return values[0].partition(";")[0].strip(" \t").lower() == "application/json"
+    + return values[0] == "application/json"
+  select: pytest tests/serve/test_json_only.py -k json_with_parameters
+  control: 5 passed, 35 deselected, 5 warnings in 0.46s
+  mutated: 5 failed, 35 deselected, 5 warnings in 0.49s
+    FAILED tests/serve/test_json_only.py::test_json_with_parameters_in_any_case_or_padded_is_accepted[application/json; charset=utf-8]
+    FAILED tests/serve/test_json_only.py::test_json_with_parameters_in_any_case_or_padded_is_accepted[Application/JSON]
+    FAILED tests/serve/test_json_only.py::test_json_with_parameters_in_any_case_or_padded_is_accepted[application/json;charset=utf-8]
+    FAILED tests/serve/test_json_only.py::test_json_with_parameters_in_any_case_or_padded_is_accepted[application/json ;charset=utf-8]
+    FAILED tests/serve/test_json_only.py::test_json_with_parameters_in_any_case_or_padded_is_accepted[ \tapplication/json\t ]
+    E   assert 415 == 200
+    E   assert 415 == 200
+
+OK  N31 the media type is compared case-sensitively (TR-35)
+  file: cantus/serve/_guard.py
+    - .strip(" \t").lower() == "application/json"
+    + .strip(" \t") == "application/json"
+  select: pytest tests/serve/test_json_only.py -k json_with_parameters
+  control: 5 passed, 35 deselected, 5 warnings in 0.45s
+  mutated: 1 failed, 4 passed, 35 deselected, 5 warnings in 0.48s
+    FAILED tests/serve/test_json_only.py::test_json_with_parameters_in_any_case_or_padded_is_accepted[Application/JSON]
+    E   assert 415 == 200
+
+OK  N32 the media type is not trimmed (V2-F21)
+  file: cantus/serve/_guard.py
+    - .partition(";")[0].strip(" \t").lower()
+    + .partition(";")[0].lower()
+  select: pytest tests/serve/test_json_only.py -k json_with_parameters
+  control: 5 passed, 35 deselected, 5 warnings in 0.45s
+  mutated: 2 failed, 3 passed, 35 deselected, 5 warnings in 0.48s
+    FAILED tests/serve/test_json_only.py::test_json_with_parameters_in_any_case_or_padded_is_accepted[application/json ;charset=utf-8]
+    FAILED tests/serve/test_json_only.py::test_json_with_parameters_in_any_case_or_padded_is_accepted[ \tapplication/json\t ]
+    E   assert 415 == 200
+    E   assert 415 == 200
+
+OK  N33 the media-type check applies only where a route matches, as after routing (TR-36)
+  file: cantus/serve/_guard.py
+    -         if is_tool_call(scope) and not sends_json(scope):
+    +         if (
+    +             is_tool_call(scope)
+    +             and not sends_json(scope)
+    +             and any(r.matches(dict(scope))[0] is Match.FULL for r in self._owner.router.routes)
+    +         ):
+  select: pytest tests/serve/test_json_only.py -k unknown_tool_name
+  control: 1 passed, 39 deselected, 1 warning in 0.47s
+  mutated: 1 failed, 39 deselected, 1 warning in 0.50s
+    FAILED tests/serve/test_json_only.py::test_an_unknown_tool_name_with_a_non_json_body_is_refused_before_routing
+    E   assert (404, b'{"det..."Not Found"}') == (415, b'{"det...ation/json"}')
+    E     
+
+OK  N34 the media-type check applies to every guarded POST (D15)
+  file: cantus/serve/_guard.py
+    -         and app_path(scope).startswith(JSON_ONLY_PREFIXES)
+  select: pytest tests/serve/test_json_only.py -k not_tool_calls
+  control: 1 passed, 39 deselected, 1 warning in 0.48s
+  mutated: 1 failed, 39 deselected, 1 warning in 0.50s
+    FAILED tests/serve/test_json_only.py::test_requests_that_are_not_tool_calls_are_not_media_type_checked
+    E   AssertionError: assert 415 == 405
+    E    +  where 415 = <Response [415 Unsupported Media Type]>.status_code
+
+OK  N35 the Tool prefix is matched on the raw path (R2-F2)
+  file: cantus/serve/_guard.py
+    -         and app_path(scope).startswith(JSON_ONLY_PREFIXES)
+    +         and str(scope.get("path", "")).startswith(JSON_ONLY_PREFIXES)
+  select: pytest tests/serve/test_json_only.py -k root_path_is_followed
+  control: 1 passed, 39 deselected, 1 warning in 0.48s
+  mutated: 1 failed, 39 deselected, 1 warning in 0.51s
+    FAILED tests/serve/test_json_only.py::test_channels_are_not_media_type_checked_and_a_root_path_is_followed
+    E   assert (200, b'{"result":3}') == (415, b'{"det...ation/json"}')
+    E     
+
+OK  N36 the media-type check only for local requests (TR-37, C2-11)
+  file: cantus/serve/_guard.py
+    -         if is_tool_call(scope) and not sends_json(scope):
+    +         if not is_remote(scope) and is_tool_call(scope) and not sends_json(scope):
+  select: pytest tests/serve/test_json_only.py -k remote_tool_call_that_is_not_json
+  control: 3 passed, 37 deselected, 2 warnings in 0.50s
+  mutated: 3 failed, 37 deselected, 2 warnings in 0.54s
+    FAILED tests/serve/test_json_only.py::test_a_remote_tool_call_that_is_not_json_is_refused[by-address-bearer]
+    FAILED tests/serve/test_json_only.py::test_a_remote_tool_call_that_is_not_json_is_refused[by-header-bearer]
+    FAILED tests/serve/test_json_only.py::test_a_remote_tool_call_that_is_not_json_is_refused[by-address-opt-out]
+    E   assert (200, b'{"result":3}') == (415, b'{"det...ation/json"}')
+    E     
+
+OK  N37 Origin check before the Host check (TR-27)
+  file: cantus/serve/_guard.py
+    -         if host_checked and not self._host_allowed(scope):
+    +         if not self._origin_allowed(scope):
+    +             await refuse(scope, receive, send, 403, ORIGIN_DETAIL)
+    +             return
+    +         if host_checked and not self._host_allowed(scope):
+  select: pytest tests/serve/test_json_only.py tests/serve/test_host_check.py -k host_check_answers_before_the_origin or local_foreign_host_is_refused_before_anything_else
+  control: 4 passed, 205 deselected in 0.52s
+  mutated: 2 failed, 2 passed, 205 deselected in 0.55s
+    FAILED tests/serve/test_json_only.py::test_the_host_check_answers_before_the_origin_and_media_type_checks
+    FAILED tests/serve/test_host_check.py::test_with_auth_on_a_local_foreign_host_is_refused_before_anything_else[every-check-fails]
+    E   assert (403, b'{"det...llowed"}', []) == (400, b'{"det...efused host'])
+    E     
+
+OK  N38 media-type check before the Host check (TR-27, D17)
+  file: cantus/serve/_guard.py
+    -         if host_checked and not self._host_allowed(scope):
+    +         if is_tool_call(scope) and not sends_json(scope):
+    +             await refuse(scope, receive, send, 415, MEDIA_TYPE_DETAIL)
+    +             return
+    +         if host_checked and not self._host_allowed(scope):
+  select: pytest tests/serve/test_json_only.py tests/serve/test_host_check.py -k host_check_answers_before_the_origin or local_foreign_host_is_refused_before_anything_else or order_for_requests_through_a_relay
+  control: 5 passed, 204 deselected, 2 warnings in 0.54s
+  mutated: 3 failed, 2 passed, 204 deselected, 2 warnings in 0.57s
+    FAILED tests/serve/test_json_only.py::test_the_host_check_answers_before_the_origin_and_media_type_checks
+    FAILED tests/serve/test_json_only.py::test_the_order_for_requests_through_a_relay
+    FAILED tests/serve/test_host_check.py::test_with_auth_on_a_local_foreign_host_is_refused_before_anything_else[every-check-fails]
+    E   assert (415, b'{"det...n/json"}', []) == (400, b'{"det...efused host'])
+    E     
+
+OK  N39 media-type check before the Origin check (TR-28, D17)
+  file: cantus/serve/_guard.py
+    -         if origin_checked and not self._origin_allowed(scope):
+    +         if is_tool_call(scope) and not sends_json(scope):
+    +             await refuse(scope, receive, send, 415, MEDIA_TYPE_DETAIL)
+    +             return
+    +         if origin_checked and not self._origin_allowed(scope):
+  select: pytest tests/serve/test_json_only.py -k origin_check_answers_before_the_media or order_for_requests_through_a_relay
+  control: 2 passed, 38 deselected, 2 warnings in 0.49s
+  mutated: 2 failed, 38 deselected, 2 warnings in 0.54s
+    FAILED tests/serve/test_json_only.py::test_the_origin_check_answers_before_the_media_type_check
+    FAILED tests/serve/test_json_only.py::test_the_order_for_requests_through_a_relay
+    E   assert (415, b'{"det...n/json"}', []) == (403, b'{"det...used origin'])
+    E     
+
+OK  N40 the media-type check waits for a valid credential, as a dependency after require_auth would (TR-29, K2-F6)
+  file: cantus/serve/_guard.py
+    -         if is_tool_call(scope) and not sends_json(scope):
+    +         if (
+    +             is_tool_call(scope)
+    +             and not sends_json(scope)
+    +             and (
+    +                 not self._built().auth_attached
+    +                 or _credential_accepted(self._state.settings, Headers(scope=scope))
+    +             )
+    +         ):
+  select: pytest tests/serve/test_json_only.py -k media_type_check_answers_before_authentication
+  control: 1 passed, 39 deselected in 0.47s
+  mutated: 1 failed, 39 deselected in 0.50s
+    FAILED tests/serve/test_json_only.py::test_the_media_type_check_answers_before_authentication
+    E   assert (401, b'{"det...quired"}', []) == (415, b'{"det... media-type'])
+    E     
+
+OK  N41 media-type check before the remote gate (TR-30)
+  file: cantus/serve/_guard.py
+    -         if is_remote(scope):
+    -             if not self._remote_allowed():
+    +         if is_tool_call(scope) and not sends_json(scope):
+    +             await refuse(scope, receive, send, 415, MEDIA_TYPE_DETAIL)
+    +             return
+    +         if is_remote(scope):
+    +             if not self._remote_allowed():
+  select: pytest tests/serve/test_json_only.py tests/serve/test_remote_access.py -k remote_gate_answers_before
+  control: 3 passed, 168 deselected, 3 warnings in 0.51s
+  mutated: 3 failed, 168 deselected, 3 warnings in 0.55s
+    FAILED tests/serve/test_json_only.py::test_the_remote_gate_answers_before_the_media_type_check[by-address]
+    FAILED tests/serve/test_json_only.py::test_the_remote_gate_answers_before_the_media_type_check[by-header]
+    FAILED tests/serve/test_remote_access.py::test_the_remote_gate_answers_before_any_media_type_check
+    E   assert (415, b'{"det...n/json"}', []) == (403, b'{"det...used remote'])
+    E     
+
+OK  N42 the Origin and media-type refusals are sent after routing has run (TR-32, K2-F5)
+  file: cantus/serve/_guard.py
+    -             await refuse(scope, receive, send, 403, ORIGIN_DETAIL)
+    +             async def _drop(message: Message) -> None:
+    +                 return None
+    + 
+    +             await self._app(scope, receive, _drop)
+    +             await refuse(scope, receive, send, 403, ORIGIN_DETAIL)
+  file: cantus/serve/_guard.py
+    -             await refuse(scope, receive, send, 415, MEDIA_TYPE_DETAIL)
+    +             async def _drop(message: Message) -> None:
+    +                 return None
+    + 
+    +             await self._app(scope, receive, _drop)
+    +             await refuse(scope, receive, send, 415, MEDIA_TYPE_DETAIL)
+  select: pytest tests/legacy/test_cross_site_aliases.py
+  control: 4 passed, 4 warnings in 0.40s
+  mutated: 4 failed, 4 warnings in 0.43s
+    FAILED tests/legacy/test_cross_site_aliases.py::test_a_refused_request_to_an_alias_route_is_not_marked[origin-list]
+    FAILED tests/legacy/test_cross_site_aliases.py::test_a_refused_request_to_an_alias_route_is_not_marked[origin-introspection]
+    FAILED tests/legacy/test_cross_site_aliases.py::test_a_refused_request_to_an_alias_route_is_not_marked[origin-call]
+    FAILED tests/legacy/test_cross_site_aliases.py::test_a_refused_request_to_an_alias_route_is_not_marked[media-type-call]
+    E   assert 'deprecation' not in Headers({'content-type': 'application/json', 'content-length': '31', 'deprecation': '@1794441600', 'link': '<https://g...-cantorum/cantus/
+    E    +  where Headers({'content-type': 'application/json', 'content-length': '31', 'deprecation': '@1794441600', 'link': '<https://g...-cantorum/cantus/blob/v0.7.0/docs/m
+
+OK  N43 the Tool prefix list lacks the v0.6 alias (TR-36)
+  file: cantus/serve/_guard.py
+    - JSON_ONLY_PREFIXES = ("/tools/", "/skills/")  # legacy-alias
+    + JSON_ONLY_PREFIXES = ("/tools/",)
+  select: pytest tests/legacy/test_cross_site_aliases.py -k media-type-call
+  control: 1 passed, 3 deselected, 1 warning in 0.38s
+  mutated: 1 failed, 3 deselected, 1 warning in 0.41s
+    FAILED tests/legacy/test_cross_site_aliases.py::test_a_refused_request_to_an_alias_route_is_not_marked[media-type-call]
+    E   assert (200, b'{"result":3}') == (415, b'{"det...ation/json"}')
+    E     
+
+OK  N44 a zone identifier in a bracketed host is accepted (D12, D13)
+  file: cantus/config.py
+    -         if "%" in host:
+    -             return None
+    +         if False:
+    +             return None
+  select: pytest tests/serve/test_origin_check.py -k origins_that_are_not_allowed or invalid_allowed_origins_entry
+  control: 65 passed, 88 deselected, 34 warnings in 0.63s
+  mutated: 2 failed, 63 passed, 88 deselected, 34 warnings in 0.67s
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://[::1%eth0]]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://[::1%eth0]:8765',)]
+    E   Failed: DID NOT RAISE ValidationError
+    E   assert (200, b'{"result":3}') == (403, b'{"det...ot allowed"}')
+
+OK  N45 the origin pattern is not ASCII-only: U+017F passes as the s of https (stage 6, P-1)
+  file: cantus/config.py
+    - re.IGNORECASE | re.ASCII
+    + re.IGNORECASE
+  select: pytest tests/serve/test_origin_check.py -k invalid_allowed_origins_entry or invalid_entries_appended
+  control: 32 passed, 121 deselected, 1 warning in 0.50s
+  mutated: 3 failed, 29 passed, 121 deselected, 1 warning in 0.63s
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http\u017f://a]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http\u017f://a:1]
+    FAILED tests/serve/test_origin_check.py::test_invalid_entries_appended_after_build_are_ignored_and_raise_nothing
+    E   KeyError: 'httpſ'
+    E   KeyError: 'httpſ'
+
+OK  N46 the host of an origin is not checked against the host-name pattern (C2-14, V2-F13)
+  file: cantus/config.py
+    -     elif _HOST_NAME.fullmatch(host):
+    -         key = host.lower()
+    -     else:
+    -         return None
+    -     number
+    +     else:
+    +         key = host.lower()
+    +     number
+  select: pytest tests/serve/test_origin_check.py -k origins_that_are_not_allowed or invalid_allowed_origins_entry
+  control: 65 passed, 88 deselected, 34 warnings in 0.64s
+  mutated: 4 failed, 61 passed, 88 deselected, 34 warnings in 0.68s
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://u@a:1]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://a b]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://*.example]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://b\xfccher.example]
+    E   Failed: DID NOT RAISE ValidationError
+    E   Failed: DID NOT RAISE ValidationError
+
+OK  N47 port 0 is accepted (D13; the advice for a port no entry can name, stage 6 P-2)
+  file: cantus/config.py
+    - if not 1 <= number <= 65535:
+    + if not 0 <= number <= 65535:
+  select: pytest tests/serve/test_origin_check.py -k invalid_allowed_origins_entry or advice_for_its_kind
+  control: 43 passed, 110 deselected, 12 warnings in 0.54s
+  mutated: 2 failed, 41 passed, 110 deselected, 12 warnings in 0.57s
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://a:0]
+    FAILED tests/serve/test_origin_check.py::test_the_origin_record_names_the_value_and_gives_the_advice_for_its_kind[('http://localhost:0',)-'http://localhost:0'-'this is no
+    E   Failed: DID NOT RAISE ValidationError
+    E   assert ['refused ori...ds changing"'] == ['refused ori...d send none"']
+
+OK  N48 several Origin headers: the first one decides (TR-19)
+  file: cantus/serve/_guard.py
+    -         if len(values) != 1:
+    -             return False
+    -         origin = _parse_origin(values[0])
+    +         origin = _parse_origin(values[0])
+  select: pytest tests/serve/test_origin_check.py -k origins_that_are_not_allowed
+  control: 34 passed, 119 deselected, 34 warnings in 0.60s
+  mutated: 1 failed, 33 passed, 119 deselected, 34 warnings in 0.62s
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://localhost:8765', 'http://localhost:8765')]
+    E   assert (200, b'{"result":3}') == (403, b'{"det...ot allowed"}')
+    E     
+
+OK  N49 an own origin may have any scheme (TR-19)
+  file: cantus/serve/_guard.py
+    - if origin.scheme != "http" or origin.port != address[1]:
+    + if origin.port != address[1]:
+  select: pytest tests/serve/test_origin_check.py -k origins_that_are_not_allowed or tls_connection
+  control: 35 passed, 118 deselected, 36 warnings in 0.67s
+  mutated: 2 failed, 33 passed, 118 deselected, 36 warnings in 0.68s
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('https://127.0.0.1:8765',)]
+    FAILED tests/serve/test_origin_check.py::test_on_a_tls_connection_the_https_origin_is_not_an_own_origin
+    E   assert (200, b'{"result":3}') == (403, b'{"det...ot allowed"}')
+    E     
+
+OK  N50 any host on the connection's port is an own origin (TR-19, C2-13)
+  file: cantus/serve/_guard.py
+    -     return is_loopback_host(str(origin.host))
+    +     return True
+  select: pytest tests/serve/test_origin_check.py -k origins_that_are_not_allowed
+  control: 34 passed, 119 deselected, 34 warnings in 0.60s
+  mutated: 4 failed, 30 passed, 119 deselected, 34 warnings in 0.65s
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://foo.localhost:8765',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://127.1:8765',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://0.0.0.0:8765',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://192.168.1.5:8765',)]
+    E   assert (200, b'{"result":3}') == (403, b'{"det...ot allowed"}')
+    E     
+
+OK  N51 an Origin that cannot be read counts as absent (TR-19)
+  file: cantus/serve/_guard.py
+    -         if origin is None:
+    -             return False
+    -         if is_own_origin
+    +         if origin is None:
+    +             return True
+    +         if is_own_origin
+  select: pytest tests/serve/test_origin_check.py -k origins_that_are_not_allowed
+  control: 34 passed, 119 deselected, 34 warnings in 0.60s
+  mutated: 25 failed, 9 passed, 119 deselected, 34 warnings in 0.76s
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('null',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('NULL',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://localhost:8765/',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://localhost:8765/x',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://user@localhost:8765',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://localhost:8765#f',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://localhost:8765?q',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[(' http://localhost:8765',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://localhost:8765 ',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://localhost:abc',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://localhost:',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://localhost:123456',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://localhost.:8765',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://[::1%eth0]:8765',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://::1:8765',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://[::1',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://[::g]:8765',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://[127.0.0.1]:8765',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('localhost:8765',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('//localhost:8765',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('ftp://localhost:8765',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('chrome-extension://abcdef',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('file://',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://localhost:8765, http://localhost:8765',)]
+    E   assert (200, b'{"result":3}') == (403, b'{"det...ot allowed"}')
+    E     
+
+OK  N52 the page advice for every refused Origin (D16)
+  file: cantus/serve/_guard.py
+    -         if _parse_origin(values[0]) is not None:
+    -             return PAGE_ADVICE
+    +         return PAGE_ADVICE
+  select: pytest tests/serve/test_origin_check.py -k advice_for_its_kind
+  control: 12 passed, 141 deselected, 12 warnings in 0.49s
+  mutated: 10 failed, 2 passed, 141 deselected, 12 warnings in 0.58s
+    FAILED tests/serve/test_origin_check.py::test_the_origin_record_names_the_value_and_gives_the_advice_for_its_kind[('null',)-'null'-'the page has no origin that allowed_or
+    FAILED tests/serve/test_origin_check.py::test_the_origin_record_names_the_value_and_gives_the_advice_for_its_kind[('NULL',)-'NULL'-'the page has no origin that allowed_or
+    FAILED tests/serve/test_origin_check.py::test_the_origin_record_names_the_value_and_gives_the_advice_for_its_kind[('chrome-extension://abc',)-'chrome-extension://abc'-'th
+    FAILED tests/serve/test_origin_check.py::test_the_origin_record_names_the_value_and_gives_the_advice_for_its_kind[('file://',)-'file://'-'the page has no origin that allo
+    FAILED tests/serve/test_origin_check.py::test_the_origin_record_names_the_value_and_gives_the_advice_for_its_kind[('',)-''-'this is not an Origin a browser sends; a clien
+    FAILED tests/serve/test_origin_check.py::test_the_origin_record_names_the_value_and_gives_the_advice_for_its_kind[('http://localhost:8765/x',)-'http://localhost:8765/x'-'
+    FAILED tests/serve/test_origin_check.py::test_the_origin_record_names_the_value_and_gives_the_advice_for_its_kind[('localhost:8765',)-'localhost:8765'-'this is not an Ori
+    FAILED tests/serve/test_origin_check.py::test_the_origin_record_names_the_value_and_gives_the_advice_for_its_kind[('http://localhost:0',)-'http://localhost:0'-'this is no
+    FAILED tests/serve/test_origin_check.py::test_the_origin_record_names_the_value_and_gives_the_advice_for_its_kind[('http://a.example:70000',)-'http://a.example:70000'-'th
+    FAILED tests/serve/test_origin_check.py::test_the_origin_record_names_the_value_and_gives_the_advice_for_its_kind[('<missing>',)-'\\\\x3cmissing>'-'this is not an Origin 
+    E   assert ['refused ori...ds changing"'] == ['refused ori...ds changing"']
+    E     
+
+OK  N53 format characters are not escaped in a record (D2; the origin record)
+  file: cantus/serve/_guard.py
+    - _ESCAPED_CATEGORIES = frozenset({"Zl", "Zp", "Cf"})
+    + _ESCAPED_CATEGORIES = frozenset({"Zl", "Zp"})
+  select: pytest tests/serve/test_origin_check.py -k escapes_quotes_controls
+  control: 1 passed, 152 deselected, 1 warning in 0.42s
+  mutated: 1 failed, 152 deselected, 1 warning in 0.45s
+    FAILED tests/serve/test_origin_check.py::test_the_origin_record_escapes_quotes_controls_and_odd_white_space
+    E   assert 'origin="http://a\\"b\\x0d\\x0aâ\\x80®\\u00a0\\u00ad"' in 'refused origin: POST "/tools/add" origin="http://a\\"b\\x0d\\x0aâ\\x80®\\u00a0\xad" advice="this is 
+
+OK  N55 Settings does not validate allowed_origins entries (TR-42)
+  file: cantus/config.py
+    -         return _checked_allowed_origins(entries)
+    +         return entries
+  select: pytest tests/serve/test_origin_check.py -k invalid_allowed_origins_entry
+  control: 31 passed, 122 deselected in 0.35s
+  mutated: 30 failed, 1 passed, 122 deselected in 0.53s
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[null]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[*]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://a:1/]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://a:1/x]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[ftp://a]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[a:1]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://:80]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://u@a:1]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://a:1#f]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://a:1?q]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://a:0]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://a:65536]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://a:abc]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://a:]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://a b]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[ http://a]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://*.example]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://[::1]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://::1]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://[::1%eth0]]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://[::g]]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://[127.0.0.1]:8765]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http://b\xfccher.example]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[chrome-extension://abc]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[//a:1]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[NULL]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http\u017f://a]
+    FAILED tests/serve/test_origin_check.py::test_an_invalid_allowed_origins_entry_raises_naming_the_field[http\u017f://a:1]
+    E   Failed: DID NOT RAISE ValidationError
+    E   Failed: DID NOT RAISE ValidationError
+
+OK  N56 any origin that can be read is allowed (TR-18, TR-19)
+  file: cantus/serve/_guard.py
+    - return origin in built and origin in {_parse_origin(entry) for entry in current}
+    + return True
+  select: pytest tests/serve/test_origin_check.py -k origins_that_are_not_allowed or another_local_port
+  control: 35 passed, 118 deselected, 35 warnings in 0.65s
+  mutated: 8 failed, 27 passed, 118 deselected, 35 warnings in 0.72s
+    FAILED tests/serve/test_origin_check.py::test_a_local_request_from_another_local_port_is_refused_and_runs_no_tool
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('https://evil.example',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('https://127.0.0.1:8765',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://localhost',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://foo.localhost:8765',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://127.1:8765',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://0.0.0.0:8765',)]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://192.168.1.5:8765',)]
+    E   assert 200 == 403
+    E    +  where 200 = <Response [200 OK]>.status_code
+
+OK  N57 several Origin headers: the last one decides (TR-19)
+  file: cantus/serve/_guard.py
+    -         if len(values) != 1:
+    -             return False
+    -         origin = _parse_origin(values[0])
+    +         origin = _parse_origin(values[-1])
+  select: pytest tests/serve/test_origin_check.py -k origins_that_are_not_allowed
+  control: 34 passed, 119 deselected, 34 warnings in 0.60s
+  mutated: 2 failed, 32 passed, 119 deselected, 34 warnings in 0.63s
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('https://evil.example', 'http://localhost:8765')]
+    FAILED tests/serve/test_origin_check.py::test_origins_that_are_not_allowed_are_refused[('http://localhost:8765', 'http://localhost:8765')]
+    E   assert (200, b'{"result":3}') == (403, b'{"det...ot allowed"}')
+    E     
+
+OK  N54 relayed requests: an own origin is refused (D14 option B)
+  file: cantus/serve/_guard.py
+    -     if address is None or not isinstance(address[1], int):
+    -         return False
+    -     if origin.scheme
+    +     if address is None or not isinstance(address[1], int) or remote_by_header(scope) or not is_loopback_host(address[0]):
+    +         return False
+    +     if origin.scheme
+  select: pytest tests/serve/test_origin_check.py -k relayed_request_runs_without_an_origin
+  control: 3 passed, 150 deselected, 8 warnings in 0.50s
+  mutated: 3 failed, 150 deselected, 8 warnings in 0.55s
+    FAILED tests/serve/test_origin_check.py::test_a_relayed_request_runs_without_an_origin_or_from_an_own_or_listed_origin[by-header-bearer]
+    FAILED tests/serve/test_origin_check.py::test_a_relayed_request_runs_without_an_origin_or_from_an_own_or_listed_origin[by-header-opt-out]
+    FAILED tests/serve/test_origin_check.py::test_a_relayed_request_runs_without_an_origin_or_from_an_own_or_listed_origin[odd-address]
+    E   AssertionError: assert 403 == 200
+    E    +  where 403 = <Response [403 Forbidden]>.status_code
+

@@ -5,8 +5,8 @@ NVIDIA NIM exposes an OpenAI-compatible Chat Completions wire at
 `OpenAIChatModel` subclass that (1) defaults `base_url` to the NIM endpoint
 and (2) reads `NVIDIA_API_KEY` instead of `OPENAI_API_KEY`. All chat /
 stream / translator behavior is inherited unchanged. Because the runtime
-SDK is `openai`, there is intentionally NO `cantus[nvidia]` extras group;
-install via `pip install cantus[openai]`.
+SDK is `openai`, there is intentionally NO `cantus-agent[nvidia]` extras group;
+install via `pip install "cantus-agent[openai]"`.
 """
 
 from __future__ import annotations

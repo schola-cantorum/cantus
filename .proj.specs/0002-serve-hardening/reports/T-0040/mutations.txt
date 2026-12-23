@@ -1,0 +1,499 @@
+T-0040 mutations (33 in all). Tree: commit 1bcca8e, nothing uncommitted under cantus/, tests/ or docs/; sha256 of the files mutated: {'cantus/serve/app.py': '5881ff9fac1b', 'cantus/serve/_guard.py': '698179c10ab9', 'docs/site/protocols/serve.md': 'd9d84f0f9b76', 'docs/site/zh-tw/protocols/serve.md': 'a82e05526c2b', 'docs/site/zh-tw/channels/line.md': 'b0f4e7c3cc42'}. Each mutation is applied alone and reverted.
+
+OK  M1 the routes' dependency accepts any request that carries an Authorization or X-API-Key header (TR-52)
+  file: cantus/serve/app.py
+    - dependencies=[Depends(require_auth)],
+    + dependencies=[Depends(_lenient)],
+    + def _lenient(request: Request) -> None:
+    + if 'authorization' in request.headers or 'x-api-key' in request.headers:
+    + return
+    + require_auth(request)
+    + 
+    + 
+  select: pytest tests/serve/test_documentation_routes.py -k 'wrong_credential or missing_or_wrong_key'
+  control: 6 passed, 40 deselected in 1.46s
+  mutated: 5 failed, 1 passed, 40 deselected in 1.44s
+    FAILED tests/serve/test_documentation_routes.py::test_with_bearer_auth_a_wrong_credential_is_refused_like_a_missing_one[wrong-token]
+    FAILED tests/serve/test_documentation_routes.py::test_with_bearer_auth_a_wrong_credential_is_refused_like_a_missing_one[api-key-header]
+    FAILED tests/serve/test_documentation_routes.py::test_with_bearer_auth_a_wrong_credential_is_refused_like_a_missing_one[basic]
+    FAILED tests/serve/test_documentation_routes.py::test_with_api_key_auth_the_documentation_routes_refuse_a_missing_or_wrong_key[wrong-key]
+    FAILED tests/serve/test_documentation_routes.py::test_with_api_key_auth_the_documentation_routes_refuse_a_missing_or_wrong_key[bearer-header]
+  failing lines:
+    tests/serve/test_documentation_routes.py:212: assert False
+    tests/serve/test_documentation_routes.py:212: assert False
+    tests/serve/test_documentation_routes.py:212: assert False
+    tests/serve/test_documentation_routes.py:223: assert False
+    tests/serve/test_documentation_routes.py:223: assert False
+
+OK  M2 the gate registers a handler that returns {} (TR-53)
+  file: cantus/serve/app.py
+    - route.endpoint,  # type: ignore[attr-defined]
+    + (lambda: {}),
+  select: pytest tests/serve/test_documentation_routes.py -k valid_credential_each_route
+  control: 2 passed, 44 deselected, 2 warnings in 1.38s
+  mutated: 2 failed, 44 deselected, 2 warnings in 1.33s
+    FAILED tests/serve/test_documentation_routes.py::test_with_a_valid_credential_each_route_answers_what_an_open_app_answers[bearer]
+    FAILED tests/serve/test_documentation_routes.py::test_with_a_valid_credential_each_route_answers_what_an_open_app_answers[api-key]
+  failing lines:
+    tests/serve/test_documentation_routes.py:236: assert (200, b'{}', ...cation/json'}) == (200, b'{"ope...cation/json'})
+    tests/serve/test_documentation_routes.py:236: assert (200, b'{}', ...cation/json'}) == (200, b'{"ope...cation/json'})
+
+OK  M3 the gate registers pages built from fastapi.openapi.docs with openapi_url=app.openapi_url, ignoring root_path (D20)
+  file: cantus/serve/app.py
+    - route.endpoint,  # type: ignore[attr-defined]
+    + _flat(app, route),
+    + def _flat(app: FastAPI, route: Any) -> Any:
+    + from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html
+    + if route.name == 'swagger_ui_html':
+    + return lambda: get_swagger_ui_html(openapi_url=app.openapi_url, title='cantus - Swagger UI', oauth2_redirect_url=app.swagger_ui_oauth2_redirect_url)
+    + if route.name == 'redoc_html':
+    + return lambda: get_redoc_html(openapi_url=app.openapi_url, title='cantus - ReDoc')
+    + return route.endpoint
+    + 
+  select: pytest tests/serve/test_documentation_routes.py -k root_path
+  control: 1 passed, 45 deselected, 1 warning in 1.31s
+  mutated: 1 failed, 45 deselected, 1 warning in 1.30s
+    FAILED tests/serve/test_documentation_routes.py::test_under_a_root_path_the_gated_pages_name_the_prefixed_schema_url
+  failing lines:
+    tests/serve/test_documentation_routes.py:246: assert '/api/openapi.json' in '\n    <!DOCTYPE html>\n    <html>\n    <head>\n    <meta name="viewport" content="width=device-width, initial-scale=1...\n        SwaggerUIBundle.SwaggerUIStandalonePreset\n        ],
+
+OK  M4 the gate is applied only when dashboard_requires_auth is true (TR-54)
+  file: cantus/serve/app.py
+    - if apply_auth:
+    + if apply_auth and effective_settings.dashboard_requires_auth:
+  select: pytest tests/serve/test_documentation_routes.py -k requires_auth_flags
+  control: 1 passed, 45 deselected in 1.29s
+  mutated: 1 failed, 45 deselected in 1.30s
+    FAILED tests/serve/test_documentation_routes.py::test_the_two_requires_auth_flags_do_not_open_the_documentation_routes
+  failing lines:
+    tests/serve/test_documentation_routes.py:258: assert False
+
+OK  M5 the gate is applied whatever auth_mode is (TR-55)
+  file: cantus/serve/app.py
+    - if apply_auth:
+    + if True:
+  select: pytest tests/serve/test_documentation_routes.py -k auth_off_the_documentation
+  control: 1 passed, 45 deselected, 1 warning in 1.32s
+  mutated: 1 failed, 45 deselected, 1 warning in 1.32s
+    FAILED tests/serve/test_documentation_routes.py::test_with_auth_off_the_documentation_routes_answer_as_before
+  failing lines:
+    tests/serve/test_documentation_routes.py:268: AssertionError: assert ['/docs', '/d...on', '/redoc'] == []
+
+OK  M6 with auth on the gate registers all four default routes whatever the settings (TR-56)
+  file: cantus/serve/app.py
+    + for path in ('/openapi.json', '/docs', '/redoc', '/docs/oauth2-redirect'):
+    + if path not in found:
+    + app.add_api_route(path, lambda: {}, include_in_schema=False, dependencies=[Depends(require_auth)])
+  select: pytest tests/serve/test_documentation_routes.py -k switched_off
+  control: 6 passed, 40 deselected, 6 warnings in 1.60s
+  mutated: 6 failed, 40 deselected, 6 warnings in 1.49s
+    FAILED tests/serve/test_documentation_routes.py::test_a_switched_off_route_stays_off_with_auth_on_and_off[None-docs_url]
+    FAILED tests/serve/test_documentation_routes.py::test_a_switched_off_route_stays_off_with_auth_on_and_off[None-redoc_url]
+    FAILED tests/serve/test_documentation_routes.py::test_a_switched_off_route_stays_off_with_auth_on_and_off[None-openapi_url]
+    FAILED tests/serve/test_documentation_routes.py::test_a_switched_off_route_stays_off_with_auth_on_and_off[empty-docs_url]
+    FAILED tests/serve/test_documentation_routes.py::test_a_switched_off_route_stays_off_with_auth_on_and_off[empty-redoc_url]
+    FAILED tests/serve/test_documentation_routes.py::test_a_switched_off_route_stays_off_with_auth_on_and_off[empty-openapi_url]
+  failing lines:
+    tests/serve/test_documentation_routes.py:291: assert [401, 401] == [404, 404]
+    tests/serve/test_documentation_routes.py:291: assert [401] == [404]
+    tests/serve/test_documentation_routes.py:291: assert [401, 401, 401, 401] == [404, 404, 404, 404]
+    tests/serve/test_documentation_routes.py:291: assert [401, 401] == [404, 404]
+    tests/serve/test_documentation_routes.py:291: assert [401] == [404]
+    tests/serve/test_documentation_routes.py:291: assert [401, 401, 401, 401] == [404, 404, 404, 404]
+
+OK  M7 the redirect route is registered whenever docs_url is set, also without openapi_url (TR-56, K2-F3)
+  file: cantus/serve/app.py
+    + if app.docs_url and not app.openapi_url:
+    + app.add_api_route('/docs/oauth2-redirect', lambda: {}, include_in_schema=False, dependencies=[Depends(require_auth)])
+  select: pytest tests/serve/test_documentation_routes.py -k switched_off
+  control: 6 passed, 40 deselected, 6 warnings in 1.58s
+  mutated: 2 failed, 4 passed, 40 deselected, 6 warnings in 1.57s
+    FAILED tests/serve/test_documentation_routes.py::test_a_switched_off_route_stays_off_with_auth_on_and_off[None-openapi_url]
+    FAILED tests/serve/test_documentation_routes.py::test_a_switched_off_route_stays_off_with_auth_on_and_off[empty-openapi_url]
+  failing lines:
+    tests/serve/test_documentation_routes.py:291: assert [404, 401, 404, 404] == [404, 404, 404, 404]
+    tests/serve/test_documentation_routes.py:291: assert [404, 401, 404, 404] == [404, 404, 404, 404]
+
+OK  M8 include_in_schema=False dropped (TR-57)
+  file: cantus/serve/app.py
+    - include_in_schema=False,
+  select: pytest tests/serve/test_documentation_routes.py -k stay_out_of_the_schema
+  control: 2 passed, 44 deselected in 1.32s
+  mutated: 2 failed, 44 deselected, 8 warnings in 1.32s
+    FAILED tests/serve/test_documentation_routes.py::test_the_gated_routes_stay_out_of_the_schema_and_the_app_keeps_its_urls[default-urls]
+    FAILED tests/serve/test_documentation_routes.py::test_the_gated_routes_stay_out_of_the_schema_and_the_app_keeps_its_urls[custom-urls]
+  failing lines:
+    tests/serve/test_documentation_routes.py:309: AssertionError: assert {'/docs', '/d...on', '/redoc'} == set()
+    tests/serve/test_documentation_routes.py:309: AssertionError: assert {'/api-docs',... '/spec.json'} == set()
+
+OK  M9 the app's docs_url is left as None, as passing None to FastAPI (rejected alternative 1) would leave it (D20)
+  file: cantus/serve/app.py
+    + app.docs_url = None
+  select: pytest tests/serve/test_documentation_routes.py -k stay_out_of_the_schema
+  control: 2 passed, 44 deselected in 1.33s
+  mutated: 2 failed, 44 deselected in 1.34s
+    FAILED tests/serve/test_documentation_routes.py::test_the_gated_routes_stay_out_of_the_schema_and_the_app_keeps_its_urls[default-urls]
+    FAILED tests/serve/test_documentation_routes.py::test_the_gated_routes_stay_out_of_the_schema_and_the_app_keeps_its_urls[custom-urls]
+  failing lines:
+    tests/serve/test_documentation_routes.py:310: AssertionError: assert (None, '/open...on', '/redoc') == ('/docs', '/o...on', '/redoc')
+    tests/serve/test_documentation_routes.py:310: AssertionError: assert (None, '/spec... '/api-redoc') == ('/api-docs',... '/api-redoc')
+
+OK  M10 the gate registers GET only (D21)
+  file: cantus/serve/app.py
+    - methods=sorted(route.methods),  # type: ignore[attr-defined]
+    + methods=['GET'],
+  select: pytest tests/serve/test_documentation_routes.py -k head_is_gated
+  control: 1 passed, 45 deselected in 1.36s
+  mutated: 1 failed, 45 deselected in 1.29s
+    FAILED tests/serve/test_documentation_routes.py::test_head_is_gated_like_get_and_other_methods_are_not_allowed
+  failing lines:
+    tests/serve/test_documentation_routes.py:323: assert [405, 405, 405, 405] == [401, 401, 401, 401]
+
+OK  M11 the gate also registers POST (D21)
+  file: cantus/serve/app.py
+    - methods=sorted(route.methods),  # type: ignore[attr-defined]
+    + methods=[*sorted(route.methods), 'POST'],
+  select: pytest tests/serve/test_documentation_routes.py -k head_is_gated
+  control: 1 passed, 45 deselected in 1.34s
+  mutated: 1 failed, 45 deselected in 1.31s
+    FAILED tests/serve/test_documentation_routes.py::test_head_is_gated_like_get_and_other_methods_are_not_allowed
+  failing lines:
+    tests/serve/test_documentation_routes.py:328: assert [401, 401, 401, 401] == [405, 405, 405, 405]
+
+OK  M12 the redirect path is derived as <docs_url>/oauth2-redirect (K2-F3, D22)
+  file: cantus/serve/app.py
+    + swagger_ui_oauth2_redirect_url=f'{effective_settings.docs_url}/oauth2-redirect',
+  select: pytest tests/serve/test_documentation_routes.py -k custom
+  control: 3 passed, 43 deselected in 1.36s
+  mutated: 2 failed, 1 passed, 43 deselected in 1.35s
+    FAILED tests/serve/test_documentation_routes.py::test_with_bearer_auth_the_documentation_routes_refuse_a_request_without_a_credential[custom-urls]
+    FAILED tests/serve/test_documentation_routes.py::test_custom_urls_are_served_with_the_token_and_the_redirect_route_does_not_move
+  failing lines:
+    tests/serve/test_documentation_routes.py:77: assert {'/spec.json'...ation/json'})} == {'/spec.json'...ation/json'})}
+    tests/serve/test_documentation_routes.py:334: assert [200, 200, 200, 404] == [200, 200, 200, 200]
+
+OK  M13 the /channels/ refusal removed from serve() (D23)
+  file: cantus/serve/app.py
+    - _refuse_unguardable_documentation_url(effective_settings)
+    + pass
+  select: pytest tests/cli/test_serve_documentation_urls.py
+  control: 2 passed, 1 warning in 1.12s
+  mutated: 1 failed, 1 passed, 2 warnings in 1.12s
+    FAILED tests/cli/test_serve_documentation_urls.py::test_a_documentation_url_under_channels_is_reported_as_a_cli_error
+  failing lines:
+    tests/cli/test_serve_documentation_urls.py:41: assert 0 == 1
+
+OK  M14 the credential is checked inside a wrapper handler, not through the route's dependencies (D20, D24)
+  file: cantus/serve/app.py
+    - route.endpoint,  # type: ignore[attr-defined]
+    + _wrapped(route.endpoint),  # type: ignore[attr-defined]
+    - dependencies=[Depends(require_auth)],
+    + dependencies=[],
+    + def _wrapped(endpoint: Any) -> Any:
+    + async def wrapped(request: Request) -> Any:
+    + require_auth(request)
+    + return await endpoint(request)
+    + return wrapped
+    + 
+    + 
+  select: pytest tests/serve/test_documentation_routes.py -k 'relayed_or_remote or refuse_a_request_without'
+  control: 6 passed, 40 deselected in 1.40s
+  mutated: 6 failed, 40 deselected in 1.36s
+    FAILED tests/serve/test_documentation_routes.py::test_with_bearer_auth_the_documentation_routes_refuse_a_request_without_a_credential[default-urls]
+    FAILED tests/serve/test_documentation_routes.py::test_with_bearer_auth_the_documentation_routes_refuse_a_request_without_a_credential[custom-urls]
+    FAILED tests/serve/test_documentation_routes.py::test_a_relayed_or_remote_request_gets_the_routes_401_or_with_the_token_the_page[/openapi.json]
+    FAILED tests/serve/test_documentation_routes.py::test_a_relayed_or_remote_request_gets_the_routes_401_or_with_the_token_the_page[/docs]
+    FAILED tests/serve/test_documentation_routes.py::test_a_relayed_or_remote_request_gets_the_routes_401_or_with_the_token_the_page[/redoc]
+    FAILED tests/serve/test_documentation_routes.py::test_a_relayed_or_remote_request_gets_the_routes_401_or_with_the_token_the_page[/docs/oauth2-redirect]
+  failing lines:
+    tests/serve/test_documentation_routes.py:78: AssertionError: assert {'/docs', '/d...on', '/redoc'} <= {'/events', '.../queues', ...}
+    tests/serve/test_documentation_routes.py:78: AssertionError: assert {'/api-docs',... '/spec.json'} <= {'/events', '.../queues', ...}
+    tests/serve/test_documentation_routes.py:349: assert (400, b'{"det...ot allowed"}') == (401, b'{"det...n required"}')
+    tests/serve/test_documentation_routes.py:349: assert (400, b'{"det...ot allowed"}') == (401, b'{"det...n required"}')
+    tests/serve/test_documentation_routes.py:349: assert (400, b'{"det...ot allowed"}') == (401, b'{"det...n required"}')
+    tests/serve/test_documentation_routes.py:349: assert (400, b'{"det...ot allowed"}') == (401, b'{"det...n required"}')
+
+OK  M15 the guard skips the Host and Origin checks for local requests to routes that list require_auth (D24)
+  file: cantus/serve/_guard.py
+    - host_checked = origin_checked = True
+    + host_checked = origin_checked = not self._route_demands_credential(scope)
+  select: pytest tests/serve/test_documentation_routes.py -k foreign_host_or_origin
+  control: 1 passed, 45 deselected in 1.28s
+  mutated: 1 failed, 45 deselected in 1.29s
+    FAILED tests/serve/test_documentation_routes.py::test_a_local_request_with_a_foreign_host_or_origin_is_refused_before_the_route
+  failing lines:
+    tests/serve/test_documentation_routes.py:361: AssertionError: assert (200, {'opena...ror'}, ...}}}) == (400, {'detai...not allowed'})
+
+OK  M16 the gate's dependency is a closure over the token read at build (K2-F15)
+  file: cantus/serve/app.py
+    - dependencies=[Depends(require_auth)],
+    + dependencies=[Depends(_frozen(app.state.settings.bearer_token.get_secret_value()))],
+    + def _frozen(token: str) -> Any:
+    + from fastapi import HTTPException
+    + def dependency(request: Request) -> None:
+    + if request.headers.get('authorization') != f'Bearer {token}':
+    + raise HTTPException(status_code=401, detail='Authentication required')
+    + return dependency
+    + 
+    + 
+  select: pytest tests/serve/test_documentation_routes.py -k after_build
+  control: 1 passed, 45 deselected, 1 warning in 1.35s
+  mutated: 1 failed, 45 deselected in 1.30s
+    FAILED tests/serve/test_documentation_routes.py::test_after_build_the_documentation_routes_follow_the_settings_like_the_tool_routes
+  failing lines:
+    tests/serve/test_documentation_routes.py:377: assert [401, 401, 401, 401] == [200, 200, 200, 200]
+
+OK  M17 the gate uses a private copy of require_auth (D20)
+  file: cantus/serve/app.py
+    - dependencies=[Depends(require_auth)],
+    + dependencies=[Depends(_private_require_auth)],
+    + def _private_require_auth(request: Request) -> None:
+    + require_auth(request)
+    + 
+    + 
+  select: pytest tests/serve/test_documentation_routes.py -k 'after_build or refuse_a_request_without'
+  control: 3 passed, 43 deselected, 1 warning in 1.40s
+  mutated: 3 failed, 43 deselected in 1.37s
+    FAILED tests/serve/test_documentation_routes.py::test_with_bearer_auth_the_documentation_routes_refuse_a_request_without_a_credential[default-urls]
+    FAILED tests/serve/test_documentation_routes.py::test_with_bearer_auth_the_documentation_routes_refuse_a_request_without_a_credential[custom-urls]
+    FAILED tests/serve/test_documentation_routes.py::test_after_build_the_documentation_routes_follow_the_settings_like_the_tool_routes
+  failing lines:
+    tests/serve/test_documentation_routes.py:78: AssertionError: assert {'/docs', '/d...on', '/redoc'} <= {'/events', '.../queues', ...}
+    tests/serve/test_documentation_routes.py:78: AssertionError: assert {'/api-docs',... '/spec.json'} <= {'/events', '.../queues', ...}
+    tests/serve/test_documentation_routes.py:381: assert [401, 401, 401, 401] == [200, 200, 200, 200]
+
+OK  M18 the anchor of the serve page's documentation-routes section is renamed (other pages link to it)
+  file: docs/site/protocols/serve.md
+    - {#documentation-routes}
+    + {#documentation-routes-auth}
+  select: pytest tests/docs/test_serve_documentation_statements.py -k anchor
+  control: 12 passed, 22 deselected in 0.76s
+  mutated: 1 failed, 11 passed, 22 deselected in 0.72s
+    FAILED tests/docs/test_serve_documentation_statements.py::test_the_documentation_routes_section_keeps_its_anchor[docs/site/protocols/serve.md]
+  failing lines:
+    tests/docs/test_serve_documentation_statements.py:89: assert 0 == 1
+
+OK  M19 test_security's schema scan would go vacuous: the schema route answers 401 to a valid token
+  file: cantus/serve/app.py
+    - route.endpoint,  # type: ignore[attr-defined]
+    + _deny,
+    + def _deny() -> None:
+    + from fastapi import HTTPException
+    + raise HTTPException(status_code=401, detail='Authentication required')
+    + 
+    + 
+  select: pytest tests/serve/test_security.py -k secretstr_does_not_leak
+  control: 1 passed, 23 deselected in 1.22s
+  mutated: 1 failed, 23 deselected in 1.20s
+    FAILED tests/serve/test_security.py::test_secretstr_does_not_leak_in_repr_json_openapi_or_log
+  failing lines:
+    tests/serve/test_security.py:310: assert 401 == 200
+
+OK  M20 the gated schema handler ignores root_path: no servers entry (D20; stage-6 F4)
+  file: cantus/serve/app.py
+    - route.endpoint,  # type: ignore[attr-defined]
+    + _plain_schema(app, route),
+    + def _plain_schema(app: FastAPI, route: Any) -> Any:
+    + return (lambda: app.openapi()) if route.name == 'openapi' else route.endpoint
+    + 
+    + 
+  select: pytest tests/serve/test_documentation_routes.py -k root_path
+  control: 1 passed, 45 deselected, 1 warning in 1.34s
+  mutated: 1 failed, 45 deselected, 1 warning in 1.33s
+    FAILED tests/serve/test_documentation_routes.py::test_under_a_root_path_the_gated_pages_name_the_prefixed_schema_url
+  failing lines:
+    tests/serve/test_documentation_routes.py:249: KeyError: 'servers'
+
+OK  M21 the gate also registers PUT and DELETE (D21; F4)
+  file: cantus/serve/app.py
+    - methods=sorted(route.methods),  # type: ignore[attr-defined]
+    + methods=[*sorted(route.methods), 'PUT', 'DELETE'],
+  select: pytest tests/serve/test_documentation_routes.py -k head_is_gated
+  control: 1 passed, 45 deselected in 1.36s
+  mutated: 1 failed, 45 deselected in 1.33s
+    FAILED tests/serve/test_documentation_routes.py::test_head_is_gated_like_get_and_other_methods_are_not_allowed
+  failing lines:
+    tests/serve/test_documentation_routes.py:328: assert [401, 401, 401, 401] == [405, 405, 405, 405]
+
+OK  M22 with custom URLs the default paths answer too, gated (D22; F4)
+  file: cantus/serve/app.py
+    + for path in ('/openapi.json', '/docs', '/redoc'):
+    + if path not in found:
+    + app.add_api_route(path, lambda: {}, include_in_schema=False, dependencies=[Depends(require_auth)])
+  select: pytest tests/serve/test_documentation_routes.py -k custom_urls_are_served
+  control: 1 passed, 45 deselected in 1.31s
+  mutated: 1 failed, 45 deselected in 1.31s
+    FAILED tests/serve/test_documentation_routes.py::test_custom_urls_are_served_with_the_token_and_the_redirect_route_does_not_move
+  failing lines:
+    tests/serve/test_documentation_routes.py:336: assert [200, 200, 200, 404] == [404, 404, 404, 404]
+
+OK  M23 the Swagger page names the default schema URL whatever openapi_url is (D22; F4)
+  file: cantus/serve/app.py
+    - route.endpoint,  # type: ignore[attr-defined]
+    + _default_schema_page(app, route),
+    + def _default_schema_page(app: FastAPI, route: Any) -> Any:
+    + from fastapi.openapi.docs import get_swagger_ui_html
+    + if route.name == 'swagger_ui_html':
+    + return lambda: get_swagger_ui_html(openapi_url='/openapi.json', title='cantus - Swagger UI')
+    + return route.endpoint
+    + 
+    + 
+  select: pytest tests/serve/test_documentation_routes.py -k custom_urls_are_served
+  control: 1 passed, 45 deselected in 1.31s
+  mutated: 1 failed, 45 deselected in 1.31s
+    FAILED tests/serve/test_documentation_routes.py::test_custom_urls_are_served_with_the_token_and_the_redirect_route_does_not_move
+  failing lines:
+    tests/serve/test_documentation_routes.py:337: assert '/spec.json' in '\n    <!DOCTYPE html>\n    <html>\n    <head>\n    <meta name="viewport" content="width=device-width, initial-scale=1...\n        SwaggerUIBundle.SwaggerUIStandalonePreset\n        ],\n    }
+
+OK  M24 the gate's dependency lets a request through when it did not arrive on loopback (D24, by address; F4)
+  file: cantus/serve/app.py
+    - dependencies=[Depends(require_auth)],
+    + dependencies=[Depends(_loopback_only)],
+    + def _loopback_only(request: Request) -> None:
+    + server = request.scope.get('server')
+    + if server and not is_loopback_host(server[0]):
+    + return
+    + require_auth(request)
+    + 
+    + 
+  select: pytest tests/serve/test_documentation_routes.py -k relayed_or_remote
+  control: 4 passed, 42 deselected in 1.34s
+  mutated: 4 failed, 42 deselected in 1.27s
+    FAILED tests/serve/test_documentation_routes.py::test_a_relayed_or_remote_request_gets_the_routes_401_or_with_the_token_the_page[/openapi.json]
+    FAILED tests/serve/test_documentation_routes.py::test_a_relayed_or_remote_request_gets_the_routes_401_or_with_the_token_the_page[/docs]
+    FAILED tests/serve/test_documentation_routes.py::test_a_relayed_or_remote_request_gets_the_routes_401_or_with_the_token_the_page[/redoc]
+    FAILED tests/serve/test_documentation_routes.py::test_a_relayed_or_remote_request_gets_the_routes_401_or_with_the_token_the_page[/docs/oauth2-redirect]
+  failing lines:
+    tests/serve/test_documentation_routes.py:349: assert (400, b'{"det...ot allowed"}') == (401, b'{"det...n required"}')
+    tests/serve/test_documentation_routes.py:349: assert (400, b'{"det...ot allowed"}') == (401, b'{"det...n required"}')
+    tests/serve/test_documentation_routes.py:349: assert (400, b'{"det...ot allowed"}') == (401, b'{"det...n required"}')
+    tests/serve/test_documentation_routes.py:349: assert (400, b'{"det...ot allowed"}') == (401, b'{"det...n required"}')
+
+OK  M25 the guard skips only the Origin check for local requests to routes that list require_auth (D24; F4)
+  file: cantus/serve/_guard.py
+    - host_checked = origin_checked = True
+    + host_checked = True
+    + origin_checked = not self._route_demands_credential(scope)
+  select: pytest tests/serve/test_documentation_routes.py -k foreign_host_or_origin
+  control: 1 passed, 45 deselected in 1.32s
+  mutated: 1 failed, 45 deselected in 1.32s
+    FAILED tests/serve/test_documentation_routes.py::test_a_local_request_with_a_foreign_host_or_origin_is_refused_before_the_route
+  failing lines:
+    tests/serve/test_documentation_routes.py:365: AssertionError: assert (200, {'opena...ror'}, ...}}}) == (403, {'detai...not allowed'})
+
+OK  M26 the gate is applied whatever auth_mode is: an app built with none and switched to bearer starts refusing (K2-F15; F4)
+  file: cantus/serve/app.py
+    - if apply_auth:
+    + if True:
+  select: pytest tests/serve/test_documentation_routes.py -k after_build
+  control: 1 passed, 45 deselected, 1 warning in 1.37s
+  mutated: 1 failed, 45 deselected, 1 warning in 1.37s
+    FAILED tests/serve/test_documentation_routes.py::test_after_build_the_documentation_routes_follow_the_settings_like_the_tool_routes
+  failing lines:
+    tests/serve/test_documentation_routes.py:388: assert [401, 401, 401, 401] == [200, 200, 200, 200]
+
+OK  M27 the gate drops the routes it found and registers nothing (the Tool routes must still answer; F4)
+  file: cantus/serve/app.py
+    - for route in registered:
+    + for route in ():
+  select: pytest tests/serve/test_documentation_routes.py -k 'stay_out_of_the_schema or valid_credential'
+  control: 4 passed, 42 deselected, 2 warnings in 1.44s
+  mutated: 4 failed, 42 deselected, 2 warnings in 1.38s
+    FAILED tests/serve/test_documentation_routes.py::test_with_a_valid_credential_each_route_answers_what_an_open_app_answers[bearer]
+    FAILED tests/serve/test_documentation_routes.py::test_with_a_valid_credential_each_route_answers_what_an_open_app_answers[api-key]
+    FAILED tests/serve/test_documentation_routes.py::test_the_gated_routes_stay_out_of_the_schema_and_the_app_keeps_its_urls[default-urls]
+    FAILED tests/serve/test_documentation_routes.py::test_the_gated_routes_stay_out_of_the_schema_and_the_app_keeps_its_urls[custom-urls]
+  failing lines:
+    tests/serve/test_documentation_routes.py:235: assert 404 == 200
+    tests/serve/test_documentation_routes.py:235: assert 404 == 200
+    tests/serve/test_documentation_routes.py:308: KeyError: 'paths'
+    tests/serve/test_documentation_routes.py:308: KeyError: 'paths'
+
+OK  M28 the gate's dependency enforces bearer mode only (TR-52, api-key; F4)
+  file: cantus/serve/app.py
+    - dependencies=[Depends(require_auth)],
+    + dependencies=[Depends(_bearer_only)],
+    + def _bearer_only(request: Request) -> None:
+    + if request.app.state.settings.auth_mode == AuthMode.BEARER:
+    + require_auth(request)
+    + 
+    + 
+  select: pytest tests/serve/test_documentation_routes.py -k missing_or_wrong_key
+  control: 3 passed, 43 deselected in 1.34s
+  mutated: 3 failed, 43 deselected in 1.40s
+    FAILED tests/serve/test_documentation_routes.py::test_with_api_key_auth_the_documentation_routes_refuse_a_missing_or_wrong_key[no-key]
+    FAILED tests/serve/test_documentation_routes.py::test_with_api_key_auth_the_documentation_routes_refuse_a_missing_or_wrong_key[wrong-key]
+    FAILED tests/serve/test_documentation_routes.py::test_with_api_key_auth_the_documentation_routes_refuse_a_missing_or_wrong_key[bearer-header]
+  failing lines:
+    tests/serve/test_documentation_routes.py:223: assert False
+    tests/serve/test_documentation_routes.py:223: assert False
+    tests/serve/test_documentation_routes.py:223: assert False
+
+OK  M29 the path-parameter refusal removed: only the /channels/ prefix is refused (D23 as extended at stage 6, F2)
+  file: cantus/serve/app.py
+    - if "{" in value:
+    + if False:
+  select: pytest tests/serve/test_documentation_routes.py -k path_parameter
+  control: 6 passed, 40 deselected in 1.19s
+  mutated: 6 failed, 40 deselected in 1.28s
+    FAILED tests/serve/test_documentation_routes.py::test_serve_refuses_a_documentation_url_with_a_path_parameter[auth-none-docs_url-/{p}/docs]
+    FAILED tests/serve/test_documentation_routes.py::test_serve_refuses_a_documentation_url_with_a_path_parameter[auth-none-openapi_url-/{p:path}/openapi.json]
+    FAILED tests/serve/test_documentation_routes.py::test_serve_refuses_a_documentation_url_with_a_path_parameter[auth-none-redoc_url-/redoc/{anything}]
+    FAILED tests/serve/test_documentation_routes.py::test_serve_refuses_a_documentation_url_with_a_path_parameter[auth-bearer-docs_url-/{p}/docs]
+    FAILED tests/serve/test_documentation_routes.py::test_serve_refuses_a_documentation_url_with_a_path_parameter[auth-bearer-openapi_url-/{p:path}/openapi.json]
+    FAILED tests/serve/test_documentation_routes.py::test_serve_refuses_a_documentation_url_with_a_path_parameter[auth-bearer-redoc_url-/redoc/{anything}]
+  failing lines:
+    tests/serve/test_documentation_routes.py:173: Failed: DID NOT RAISE ValueError
+    tests/serve/test_documentation_routes.py:173: Failed: DID NOT RAISE ValueError
+    tests/serve/test_documentation_routes.py:173: Failed: DID NOT RAISE ValueError
+    tests/serve/test_documentation_routes.py:173: Failed: DID NOT RAISE ValueError
+    tests/serve/test_documentation_routes.py:173: Failed: DID NOT RAISE ValueError
+    tests/serve/test_documentation_routes.py:173: Failed: DID NOT RAISE ValueError
+
+OK  M30 the build check's message names only the expected paths (D20; F3)
+  file: cantus/serve/app.py
+    - expected=sorted(expected), found=sorted(str(path) for path in found)
+    + expected=sorted(expected), found='(not shown)'
+  select: pytest tests/serve/test_documentation_routes.py -k refuses_to_build
+  control: 3 passed, 43 deselected, 3 warnings in 1.26s
+  mutated: 2 failed, 1 passed, 43 deselected, 1 warning in 1.26s
+    FAILED tests/serve/test_documentation_routes.py::test_serve_refuses_to_build_with_auth_on_when_fastapi_registers_other_documentation_routes[_moved-['/docs', '/docs/oauth2-redirect', '/elsewhere.json', '/redoc']]
+    FAILED tests/serve/test_documentation_routes.py::test_serve_refuses_to_build_with_auth_on_when_fastapi_registers_other_documentation_routes[_none_registered-are []]
+  failing lines:
+    tests/serve/test_documentation_routes.py:132: assert "['/docs', '/docs/oauth2-redirect', '/elsewhere.json', '/redoc']" in "cantus.serve cannot put the documentation routes behind authentication: the settings call for ['/docs', '/docs/oauth2...penapi_url and re
+    tests/serve/test_documentation_routes.py:132: assert 'are []' in "cantus.serve cannot put the documentation routes behind authentication: the settings call for ['/docs', '/docs/oauth2...penapi_url and redoc_url to None to switch the documentation routes off, o
+
+OK  M31 the anchor of the zh-tw serve page's section is renamed (stage-6 Standards 3)
+  file: docs/site/zh-tw/protocols/serve.md
+    - {#documentation-routes}
+    + {#documentation-routes-auth}
+  select: pytest tests/docs/test_serve_documentation_statements.py -k 'anchor or section'
+  control: 13 passed, 21 deselected in 0.95s
+  mutated: 1 failed, 12 passed, 21 deselected in 0.72s
+    FAILED tests/docs/test_serve_documentation_statements.py::test_the_documentation_routes_section_keeps_its_anchor[docs/site/zh-tw/protocols/serve.md]
+  failing lines:
+    tests/docs/test_serve_documentation_statements.py:89: assert 0 == 1
+
+OK  M32 the section's title changes while docs/quickstart-desktop.md still quotes the old one (Standards 3)
+  file: docs/site/protocols/serve.md
+    - ### Documentation routes need the credential {#documentation-routes}
+    + ### Documentation routes and auth {#documentation-routes}
+  select: pytest tests/docs/test_serve_documentation_statements.py -k 'anchor or section'
+  control: 13 passed, 21 deselected in 0.73s
+  mutated: 1 failed, 12 passed, 21 deselected in 0.72s
+    FAILED tests/docs/test_serve_documentation_statements.py::test_the_plain_quickstart_names_the_section_by_its_current_title
+  failing lines:
+    tests/docs/test_serve_documentation_statements.py:104: assert 'The "Documentation routes and auth" section of' in '# Cantus Desktop Quickstart (Windows / macOS / Linux)\n\nFive minutes from a clean `pip` to your first `Agent.run(......kthrough picks `cloudflar
+
+OK  M33 a zh-tw channel page loses its link to the section (Standards 3)
+  file: docs/site/zh-tw/channels/line.md
+    - ../protocols/serve.md#documentation-routes
+    + ../protocols/serve.md
+  select: pytest tests/docs/test_serve_documentation_statements.py -k 'anchor or section'
+  control: 13 passed, 21 deselected in 0.73s
+  mutated: 1 failed, 12 passed, 21 deselected in 0.72s
+    FAILED tests/docs/test_serve_documentation_statements.py::test_the_pages_that_point_at_the_section_link_to_its_anchor[docs/site/zh-tw/channels/line.md]
+  failing lines:
+    tests/docs/test_serve_documentation_statements.py:94: AssertionError: assert '../protocols/serve.md#documentation-routes' in '# Cookbook：把 cantus 接上 LINE Messaging API（echo bot）\n\n這份教學帶你從零開始，把一個 LINE 官方帳號接到 `cantus serve`，跑出一個 echo bot：學生丟一句話...op 包進一個 Agent 
+
+after the run: {'cantus/serve/app.py': '5881ff9fac1b', 'cantus/serve/_guard.py': '698179c10ab9', 'docs/site/protocols/serve.md': 'd9d84f0f9b76', 'docs/site/zh-tw/protocols/serve.md': 'a82e05526c2b', 'docs/site/zh-tw/channels/line.md': 'b0f4e7c3cc42'}; 0 mutation(s) not caught

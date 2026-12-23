@@ -1,0 +1,39 @@
+## build (baseline-v0.7.0)
+<s8>/venv070/lib/python3.13/site-packages/cantus/__init__.py
+cantus 0.7.0 python 3.13.11 uvicorn 0.56.0 httptools False macOS-27.2.1-arm64-arm-64bit-Mach-O
+## strays before
+none
+
+## 1. cantus serve on defaults
+pid 90219 bound 18766
+forged Host attacker.example:18766: 200 {"result":3}
+calls.txt after the forged request: add 1 2
+default Host: 200 {"result":3}
+calls.txt after the default request: add 1 2
+add 1 2
+Host 0.0.0.0:18766: 200 {"result":3}
+Host localhost:1: 200 {"result":3}
+-- raw socket (no curl): missing and repeated Host
+none: HTTP/1.1 400 Bad Request | server header: [] | body: 'Invalid HTTP request received.'
+two: HTTP/1.1 400 Bad Request | server header: [] | body: 'Invalid HTTP request received.'
+two-same: HTTP/1.1 400 Bad Request | server header: [] | body: 'Invalid HTTP request received.'
+calls.txt at the end: add 1 2;add 1 2;add 1 2;add 1 2;
+server stderr:
+<s8>/venv070/lib/python3.13/site-packages/cantus/cli.py:302: UserWarning: cantus.serve: the /introspection endpoints are enabled and reachable without authentication (auth_mode=none). Anyone who can reach this server can read its introspection data. Set auth_mode to bearer or api-key to require credentials.
+  app = _build_app(registry, channels=channels, settings=settings)
+cantus serve: WARNING: auth-mode=none AND dashboard=on — server is unauthenticated and exposes dashboard endpoints. Set --auth-mode (bearer|api-key) or CANTUS_SERVE_DASHBOARD=false for production deployment.
+INFO:     Started server process [90219]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18766 (Press CTRL+C to quit)
+WARNING:  Invalid HTTP request received.
+WARNING:  Invalid HTTP request received.
+WARNING:  Invalid HTTP request received.
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [90219]
+
+## strays after
+none
+port 18766 free

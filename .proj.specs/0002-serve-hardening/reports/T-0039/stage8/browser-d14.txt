@@ -1,0 +1,12 @@
+## D14's preflight argument, ticket build (wheel from 6b9b541), <s8>/venv-ticket
+run directory (new, outside the checkout): <s8>/run-xff, holding attacker_xff.html and probe_tools.py only before the run
+command: cantus serve --registry-import probe_tools:registry --allow-unauthenticated-remote   (pid 30958 bound 127.0.0.1:8765; page server pid 31107 on 127.0.0.1:8899)
+browser: the Claude desktop app's built-in pane, Chrome/156.0.8078.129; opened http://localhost:8899/attacker_xff.html
+the page calls fetch("http://127.0.0.1:8765/tools/add", {method: "POST", mode: "cors", headers: {"Content-Type": "text/plain", "X-Forwarded-For": "1.2.3.4"}, body: ...})
+page text: marked request: fetch rejected: TypeError: Failed to fetch / done
+marker.txt: absent
+server access log (whole run):
+INFO:     127.0.0.1:61214 - "OPTIONS /tools/add HTTP/1.1" 403 Forbidden
+server stderr, refusal records (whole run):
+refused origin: OPTIONS "/tools/add" origin="http://localhost:8899" advice="a web page at this origin sent the request; if the page is yours, add its origin to allowed_origins (a page on another origin also needs CORS middleware of your own); otherwise nothing needs changing"
+POST lines in either stream: 0

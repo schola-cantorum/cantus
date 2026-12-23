@@ -219,6 +219,7 @@ Per-version migration guides for breaking changes between adjacent releases:
 - [v0.4.7 → v0.5.0](./docs/migrations/MIGRATION_v0.4.7_to_v0.5.0.md)
 - [v0.5.0 → v0.6.0](./docs/migrations/MIGRATION_v0.5.0_to_v0.6.0.md)
 - [v0.6.0 → v0.7.0](./docs/migrations/MIGRATION_v0.6.0_to_v0.7.0.md)
+- [v0.7.0 → v0.7.1](./docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md)
 
 The [`CHANGELOG.md`](./CHANGELOG.md) lists everything else (additive features, internal changes, security notes).
 

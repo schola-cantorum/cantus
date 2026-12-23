@@ -37,6 +37,7 @@ IN_SCOPE_PAGES: tuple[str, ...] = (
     "protocols/analyzer.md",
     "protocols/validator.md",
     "protocols/workflows.md",
+    "protocols/serve.md",
     "cookbook/patterns.md",
     "cookbook/errors.md",
     "cookbook/tips.md",

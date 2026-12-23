@@ -101,9 +101,9 @@ cantus serve --host 127.0.0.1 --port 8765 --auth-mode bearer --registry-import m
 
 If `CANTUS_SERVE_BEARER_TOKEN` is not set, `--auth-mode bearer` exits with status 1 instead of starting. Callers send the token as `Authorization: Bearer <token>`.
 
-**Security note.** Binding `127.0.0.1` keeps other machines out, but not web pages: a page open in your own browser can send requests to a server on loopback. With bearer auth on, such a request gets `401` before any tool runs. This walkthrough never needs `--host 0.0.0.0`, because the tunnel below connects to `127.0.0.1`. Bearer auth does not cover `/docs`, `/openapi.json` and `/redoc`: they stay public and list every tool's name, description and arguments. The "Documentation routes stay public" section of [`cantus.serve` core](./site/protocols/serve.md) shows how to switch them off.
+**Security note.** Binding `127.0.0.1` keeps other machines out. A web page open in your own browser can still send requests to a server on loopback; the server refuses a tool call that a page on another site or another port sends (`403 Origin not allowed`), and any tool call that is not `application/json` (`415`), and bearer auth stands behind those checks as well as in front of every other program on the machine. This walkthrough never needs `--host 0.0.0.0`, because the tunnel below connects to `127.0.0.1`. With bearer auth on, `/docs`, `/openapi.json` and `/redoc`, which list every tool's name, description and arguments, need the token too, so a browser cannot open them. The "Documentation routes need the credential" section of [`cantus.serve` core](./site/protocols/serve.md) shows how to read the schema with `curl` and how to switch the routes off.
 
-The CLI accepts overrides for `--host`, `--port`, `--auth-mode {none,bearer,api-key}`, `--dashboard` / `--no-dashboard`, and one or more `--channels DOTTED_PATH`. Unset flags fall through to `CANTUS_SERVE_*` env vars and finally to `Settings` defaults; press `Ctrl-C` for a graceful uvicorn shutdown.
+The CLI accepts overrides for `--host`, `--port`, `--auth-mode {none,bearer,api-key}`, `--dashboard` / `--no-dashboard`, and one or more `--channels DOTTED_PATH`. `--allow-unauthenticated-remote` lets an open server start on any host and accept calls from other machines without a credential; "Local and remote requests" in [`cantus.serve` core](./site/protocols/serve.md) says what that opens. Unset flags fall through to `CANTUS_SERVE_*` env vars and finally to `Settings` defaults; press `Ctrl-C` for a graceful uvicorn shutdown.
 
 ## Expose via Cloudflare Tunnel
 
@@ -115,7 +115,7 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 `cloudflared` prints a randomly-assigned `https://<slug>.trycloudflare.com` URL. Press `Ctrl-C` to tear the tunnel down — the URL stops resolving immediately.
 
-**Security note.** The quick tunnel itself is unauthenticated: anyone who learns the URL can reach your FastAPI app, so keep the server on `--auth-mode bearer` as started above, and rotate the token between sessions. Even then, `/docs`, `/openapi.json` and `/redoc` answer over the tunnel without a token. The `/channels/*` webhook routes are not behind bearer auth either; each checks its platform's own signature or secret instead. The read-only `/introspection` endpoints are enabled by default and are equally reachable over the tunnel — `--auth-mode bearer` protects them alongside the `/tools` routes (with `auth_mode=none`, the server prints a startup warning that `/introspection` is open). The quick-tunnel mode persists no token to disk; if you upgrade to a named tunnel later, the resulting `cert.pem` MUST NOT be committed to version control (it is the long-lived credential for your tunnel namespace).
+**Security note.** The quick tunnel itself is unauthenticated: anyone who learns the URL can reach your FastAPI app, so keep the server on `--auth-mode bearer` as started above, and rotate the token between sessions. Bearer auth covers `/docs`, `/openapi.json` and `/redoc` as well: a request without the token gets `401`, locally or through the tunnel. The `/channels/*` webhook routes are not behind bearer auth; each checks its platform's own signature or secret instead. The read-only `/introspection` endpoints are enabled by default. Over the tunnel, `--auth-mode bearer` protects them alongside the `/tools` routes; with `auth_mode=none` and no opt-out, the server answers every request through the tunnel with `403` except those under `/channels/*` (see "Local and remote requests" in [`cantus.serve` core](./site/protocols/serve.md)). The quick-tunnel mode persists no token to disk; if you upgrade to a named tunnel later, the resulting `cert.pem` MUST NOT be committed to version control (it is the long-lived credential for your tunnel namespace).
 
 ## Inspect with `cantus tui`
 
@@ -170,7 +170,7 @@ Tool-use availability is model-dependent: `OllamaChatModel.supports_tool_use` is
 > **Apple Silicon only.** This provider is supported **only on Apple Silicon (macOS arm64)**. On any other platform the `mlx` extras group resolves to empty and importing the adapter raises an `ImportError` telling you MLX needs Apple Silicon. Install it with:
 
 ```bash
-pip install cantus[mlx]
+uv pip install "cantus-agent[mlx]"
 ```
 
 Then point `load_chat_model` at any Hugging Face / MLX model id (you supply your own; cantus does not download weights for you):
@@ -190,7 +190,7 @@ print(response.message.content)
 `load_chat_model("omlx/...")` talks to a **local OpenAI-compatible MLX server** that runs as a separate process on Apple Silicon — either [`omlx`](https://omlx.ai) (default `http://localhost:8000/v1`) or [`mlx-omni-server`](https://github.com/madroidmaq/mlx-omni-server) (default `http://localhost:10240/v1`). Unlike the in-process MLX path above, `OmlxChatModel` is a thin `OpenAIChatModel` subclass, so it runs on the openai SDK with **no new dependency** — install (or reuse) the openai extras:
 
 ```bash
-pip install cantus[openai]
+uv pip install "cantus-agent[openai]"
 ```
 
 Start your server of choice, then point `load_chat_model` at its `/v1` endpoint. **`base_url` is required** — omlx and mlx-omni-server listen on different ports, so there is no single sensible default and you must say which one you mean:

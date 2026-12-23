@@ -1,0 +1,24 @@
+## ticket build: wheel from commit 6b9b541 (sha256 71e5345db9795c3cd313ab300a22d8b006113b072515444764704f896521a20a), <s8>/venv-ticket
+run directory (new, outside the checkout): <s8>/run-ticket, holding attacker.html and probe_tools.py only before the run
+command: cantus serve --registry-import probe_tools:registry   (pid 29254 bound 127.0.0.1:8765; page server python3 -m http.server 8899 --bind 127.0.0.1, pid 29348)
+browser: the Claude desktop app's built-in pane, Chrome/156.0.8078.129, macOS 27.2.1
+
+### TR-70: opened http://localhost:8899/attacker.html (origin http://localhost:8899)
+page text: simple request: fetch rejected: TypeError: Failed to fetch / json request: fetch rejected: TypeError: Failed to fetch / done
+marker.txt after the probe (checked before the Swagger row below ran): absent
+server access log after the probe:
+INFO:     127.0.0.1:61134 - "POST /tools/add HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:61134 - "OPTIONS /tools/add HTTP/1.1" 403 Forbidden
+server stderr, refusal records:
+refused origin: POST "/tools/add" origin="http://localhost:8899" advice="a web page at this origin sent the request; if the page is yours, add its origin to allowed_origins (a page on another origin also needs CORS middleware of your own); otherwise nothing needs changing"
+refused origin: OPTIONS "/tools/add" origin="http://localhost:8899" advice="a web page at this origin sent the request; if the page is yours, add its origin to allowed_origins (a page on another origin also needs CORS middleware of your own); otherwise nothing needs changing"
+
+### own origin (TR-17 on the real surface): opened http://127.0.0.1:8765/docs, POST /tools/add, Try it out, Execute with the example body {"a": 0, "b": 0}
+Swagger UI shows: Code 200, body {"result": 0}
+marker.txt now: add(0, 0) ran
+server access log, whole run:
+INFO:     127.0.0.1:61134 - "POST /tools/add HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:61134 - "OPTIONS /tools/add HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:61150 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61150 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61169 - "POST /tools/add HTTP/1.1" 200 OK

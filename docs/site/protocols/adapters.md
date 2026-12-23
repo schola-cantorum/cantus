@@ -368,7 +368,7 @@ action = expose_as_openhands_action(my_cantus_tool)
 
 ## SDK gate
 
-`import_hf_tool` uses the existing `cantus-agent[huggingface]` extras (now `smolagents>=1.26,<2`; transformers is no longer a dependency of this group) and introduces **no new dependency** beyond that group. Without smolagents installed, importing `cantus.adapters.huggingface` raises `ImportError("pip install cantus[huggingface]")`; the `cantus.adapters` package itself (no extras) still imports fine, and the lazy stub only resolves on the first call.
+`import_hf_tool` uses the existing `cantus-agent[huggingface]` extras (now `smolagents>=1.26,<2`; transformers is no longer a dependency of this group) and introduces **no new dependency** beyond that group. Without smolagents installed, importing `cantus.adapters.huggingface` raises an `ImportError` telling you to run `pip install "cantus-agent[huggingface]"` (in a uv environment, `uv pip install "cantus-agent[huggingface]"`); the `cantus.adapters` package itself (no extras) still imports fine, and the lazy stub only resolves on the first call.
 
 ## Relationship to the batch2 section
 

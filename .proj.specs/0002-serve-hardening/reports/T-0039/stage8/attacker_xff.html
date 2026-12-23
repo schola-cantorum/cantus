@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>D14 probe: a cross-site page that marks its request as relayed</title>
+<h1>D14 probe</h1>
+<pre id="log">running…</pre>
+<script>
+const log = (s) => (document.getElementById("log").textContent += "\n" + s);
+(async () => {
+  // X-Forwarded-For is not a CORS-safelisted header, so a browser must preflight this request.
+  try {
+    const r = await fetch("http://127.0.0.1:8765/tools/add", {
+      method: "POST",
+      mode: "cors",
+      headers: { "Content-Type": "text/plain", "X-Forwarded-For": "1.2.3.4" },
+      body: JSON.stringify({ a: 1, b: 2 }),
+    });
+    log("marked request: status " + r.status);
+  } catch (e) {
+    log("marked request: fetch rejected: " + e);
+  }
+  log("done");
+})();
+</script>

@@ -17,19 +17,55 @@ from __future__ import annotations
 
 import argparse
 import importlib
+import importlib.util
+import ipaddress
+import logging
+import re
 import sys
+import textwrap
+import warnings
 from types import ModuleType
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from cantus.config import AuthMode, Settings
+from pydantic import ValidationError
+
+from cantus._install_hint import install_command
 from cantus.core.registry import Registry
 
+if TYPE_CHECKING:
+    from pydantic_settings import SettingsError
 
-_AUTH_MODE_BY_CLI_VALUE: dict[str, AuthMode] = {
-    "none": AuthMode.NONE,
-    "bearer": AuthMode.BEARER,
-    "api-key": AuthMode.API_KEY,
-}
+    from cantus.config import Settings
+
+# `cantus.cli` imports nothing from the serve extra (pydantic-settings, FastAPI, uvicorn), so
+# `cantus tui` and every `--help` work in an install without it; the serve path imports them
+# inside the functions that need them, after `_cmd_serve` has checked they are there.
+
+# The `--auth-mode` values; each is the value of a `cantus.config.AuthMode` member.
+_AUTH_MODE_CLI_VALUES: tuple[str, ...] = ("none", "bearer", "api-key")
+
+# The modules `cantus serve` needs; `_cmd_serve` checks them before anything else.
+_SERVE_EXTRA_MODULES: tuple[str, ...] = ("uvicorn", "fastapi", "pydantic_settings")
+
+
+class _KeepCommandsWhole(argparse.HelpFormatter):
+    """Help formatter that wraps the description at spaces only, never inside a word.
+
+    argparse's default also wraps at hyphens, which splits ``cantus-agent`` across two lines
+    of a narrow terminal. Words stay whole; a narrow terminal can still put ``pip install``
+    and the requirement on separate lines.
+    """
+
+    def _fill_text(self, text: str, width: int, indent: str) -> str:
+        text = " ".join(text.split())
+        return textwrap.fill(
+            text,
+            width,
+            initial_indent=indent,
+            subsequent_indent=indent,
+            break_on_hyphens=False,
+            break_long_words=False,
+        )
 
 
 class RegistryImportError(Exception):
@@ -76,7 +112,7 @@ def _build_parser() -> argparse.ArgumentParser:
     serve_parser.add_argument(
         "--auth-mode",
         type=str,
-        choices=list(_AUTH_MODE_BY_CLI_VALUE.keys()),
+        choices=list(_AUTH_MODE_CLI_VALUES),
         default=None,
         help=(
             "Authentication mode (default: CANTUS_SERVE_AUTH_MODE env or none). "
@@ -101,6 +137,18 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Force dashboard endpoints off (overrides CANTUS_SERVE_DASHBOARD).",
     )
     serve_parser.add_argument(
+        "--allow-unauthenticated-remote",
+        dest="allow_unauthenticated_remote",
+        action="store_const",
+        const=True,
+        default=None,
+        help=(
+            "Let requests from other machines, tunnels and proxies run Tools without "
+            "authentication when auth-mode is none (same as "
+            "CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE=true). Prefer --auth-mode."
+        ),
+    )
+    serve_parser.add_argument(
         "--channels",
         nargs="+",
         default=None,
@@ -115,10 +163,12 @@ def _build_parser() -> argparse.ArgumentParser:
     tui_parser = subparsers.add_parser(
         "tui",
         help="Launch the terminal dashboard client for a running cantus serve.",
+        formatter_class=_KeepCommandsWhole,
         description=(
             "Launch a standalone terminal dashboard that connects over HTTP to "
             "a running `cantus serve` instance and polls its read-only "
-            "/introspection + /health endpoints. Requires cantus[tui]."
+            "/introspection + /health endpoints. "
+            f"Requires the tui extra: {install_command('tui')}."
         ),
     )
     tui_parser.add_argument(
@@ -131,7 +181,7 @@ def _build_parser() -> argparse.ArgumentParser:
     tui_parser.add_argument(
         "--auth-mode",
         type=str,
-        choices=list(_AUTH_MODE_BY_CLI_VALUE.keys()),
+        choices=list(_AUTH_MODE_CLI_VALUES),
         default="none",
         help=(
             "Authentication mode (default: none). `bearer` reads "
@@ -180,10 +230,14 @@ def _resolve_registry_import(spec: str) -> Registry:
             f"attr_name {attr_name!r} is not a valid Python identifier "
             f"(spec {spec!r})"
         )
+    from pydantic_settings import SettingsError
+
     try:
         module = importlib.import_module(module_name)
     except ImportError as exc:
         raise RegistryImportError(str(exc)) from exc
+    except (ValidationError, SettingsError) as exc:  # Settings() built while the module imports
+        raise RegistryImportError(_settings_error_text(exc)) from exc
     try:
         obj = getattr(module, attr_name)
     except AttributeError as exc:
@@ -206,6 +260,8 @@ def _resolve_channels_import(specs: list[str]) -> list[Any]:
     is imported lazily so that `import cantus.cli` does not transitively
     pull `cantus.serve.channel` into sys.modules.
     """
+    from pydantic_settings import SettingsError
+
     from cantus.serve.channel import Channel
 
     channels = []
@@ -225,6 +281,10 @@ def _resolve_channels_import(specs: list[str]) -> list[Any]:
         except ImportError as exc:
             raise RegistryImportError(
                 f"cannot import channel from {spec!r}: {exc}"
+            ) from exc
+        except (ValidationError, SettingsError) as exc:  # Settings() built while the module imports
+            raise RegistryImportError(
+                f"cannot import channel from {spec!r}: {_settings_error_text(exc)}"
             ) from exc
         try:
             obj = getattr(module, attr_name)
@@ -259,16 +319,85 @@ def _apply_override(
         setattr(settings, settings_attr, value)
 
 
-def _cmd_serve(args: argparse.Namespace) -> int:
+def _unspecified_bind_hint(host: str, port: int, allowed_hosts: list[str]) -> str | None:
+    """The line telling the operator which URL to open when ``host`` is the unspecified address.
+
+    That is ``0.0.0.0`` or ``::`` in any spelling ``ipaddress`` reads. uvicorn prints the bind
+    address, and the Host check refuses it (T-0038, R2-F16). None for any other host (a name,
+    ``0``, an IPv4-mapped literal), and when the operator listed the address in
+    ``allowed_hosts``.
+    """
     try:
-        import uvicorn
-    except ImportError:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return None
+    if not address.is_unspecified or getattr(address, "ipv4_mapped", None) is not None:
+        return None
+    if any(_same_address(entry, address) for entry in allowed_hosts):
+        return None
+    loopback, printed = ("127.0.0.1", host) if address.version == 4 else ("[::1]", f"[{host}]")
+    return (
+        f"cantus serve: on this machine, open http://{loopback}:{port} "
+        f"(http://{printed}:{port} is refused: Host not allowed)\n"
+    )
+
+
+def _same_address(entry: str, address: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    """Whether an ``allowed_hosts`` entry is the IP literal ``address``, brackets allowed."""
+    try:
+        return ipaddress.ip_address(entry.removeprefix("[").removesuffix("]")) == address
+    except ValueError:
+        return False
+
+
+_JSON_LIST_HINT = (
+    "A list variable takes a JSON list, for example "
+    "CANTUS_SERVE_ALLOWED_HOSTS='[\"dev.local\"]'."
+)
+
+
+def _settings_error_text(exc: ValidationError | SettingsError) -> str:
+    """``invalid settings: ...`` for an error ``Settings()`` raised.
+
+    A ``SettingsError`` is what pydantic-settings raises when a variable for a list or other
+    structured field is not JSON; its message names the field but not the cure, so one
+    sentence is added to every such error.
+    """
+    from pydantic_settings import SettingsError
+
+    if isinstance(exc, SettingsError):
+        return f"invalid settings: {exc}. {_JSON_LIST_HINT}"
+    return f"invalid settings: {exc}"
+
+
+class _DropMessage(logging.Filter):
+    """Logging filter that drops the records whose message is exactly ``text``."""
+
+    def __init__(self, text: str) -> None:
+        """Remember the message to drop."""
+        super().__init__()
+        self._text = text
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        """Keep every record except the one carrying the remembered message."""
+        return record.getMessage() != self._text
+
+
+def _cmd_serve(args: argparse.Namespace) -> int:
+    # Look for the modules without importing them: FastAPI's own imports can fail or warn, and
+    # an error in the registry module should show first.
+    if any(importlib.util.find_spec(name) is None for name in _SERVE_EXTRA_MODULES):
         print(
-            "cantus serve: error: cantus[serve] not installed. "
-            "Run: pip install cantus-agent[serve]",
+            "cantus serve: error: the serve extra is not installed. "
+            f"Run: {install_command('serve')}",
             file=sys.stderr,
         )
         return 1
+
+    import uvicorn
+    from pydantic_settings import SettingsError
+
+    from cantus.config import AuthMode, Settings
 
     try:
         registry = _resolve_registry_import(args.registry_import)
@@ -289,20 +418,44 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     else:
         channels = None
 
-    settings = Settings()
+    try:
+        settings = Settings()
+    except (ValidationError, SettingsError) as exc:
+        print(f"cantus serve: error: {_settings_error_text(exc)}", file=sys.stderr)
+        return 1
     _apply_override(settings, args, "host", "host")
+    _apply_override(settings, args, "allow_unauthenticated_remote", "allow_unauthenticated_remote")
     _apply_override(settings, args, "port", "port")
     _apply_override(settings, args, "dashboard", "dashboard")
     if args.auth_mode is not None:
-        settings.auth_mode = _AUTH_MODE_BY_CLI_VALUE[args.auth_mode]
+        settings.auth_mode = AuthMode(args.auth_mode)
+
+    # An installed FastAPI that cannot be imported shows its own error here; the import gate of
+    # `cantus.serve` would call it missing.
+    import fastapi  # noqa: F401
 
     from cantus.serve import serve as _build_app
 
+    from cantus.serve.app import OPT_OUT_WARNING, _DocumentationRoutesError
+
+    # serve() warns and logs the opt-out. Both are silenced here and the CLI prints the text
+    # itself below, once, so it reaches stderr whatever the registry module did to logging.
+    serve_logger = logging.getLogger("cantus.serve")
+    drop_opt_out = _DropMessage(OPT_OUT_WARNING)
+    serve_logger.addFilter(drop_opt_out)
     try:
-        app = _build_app(registry, channels=channels, settings=settings)
-    except ValueError as exc:
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", message=re.escape(OPT_OUT_WARNING))
+            app = _build_app(registry, channels=channels, settings=settings)
+    except (ValueError, _DocumentationRoutesError) as exc:
         print(f"cantus serve: error: {exc}", file=sys.stderr)
         return 1
+    finally:
+        serve_logger.removeFilter(drop_opt_out)
+
+    if settings.auth_mode == AuthMode.NONE and settings.allow_unauthenticated_remote:
+        text = OPT_OUT_WARNING.removeprefix("cantus.serve: ")
+        sys.stderr.write(f"cantus serve: WARNING: {text}\n")
 
     if settings.auth_mode == AuthMode.NONE and settings.dashboard is True:
         sys.stderr.write(
@@ -312,17 +465,23 @@ def _cmd_serve(args: argparse.Namespace) -> int:
             "CANTUS_SERVE_DASHBOARD=false for production deployment.\n"
         )
 
+    hint = _unspecified_bind_hint(settings.host, settings.port, settings.allowed_hosts)
+    if hint is not None:
+        sys.stderr.write(hint)
+
     uvicorn.run(app, host=settings.host, port=settings.port)
     return 0
 
 
 def _cmd_tui(args: argparse.Namespace) -> int:
     try:
-        import textual  # noqa: F401  -- probe the cantus[tui] extra
-    except ImportError:
+        import textual  # noqa: F401  -- probe the cantus-agent[tui] extra
+    except ModuleNotFoundError as exc:
+        if exc.name != "textual":  # installed but broken: show its own error
+            raise
         print(
-            "cantus tui: error: cantus[tui] not installed. "
-            "Run: pip install cantus-agent[tui]",
+            "cantus tui: error: the tui extra is not installed. "
+            f"Run: {install_command('tui')}",
             file=sys.stderr,
         )
         return 1

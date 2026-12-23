@@ -1,0 +1,21 @@
+T-0040 stage 8, browser rows. Ticket build: the wheel of commit 4d37c8d in <s8>/venv; servers started from <s8>/run-browser with a cleared environment; port 8792 checked free before each start; each server stopped by its process id; no cantus serve process left afterwards. Browser: the Claude desktop app's built-in pane (Chromium), driven by the main session. 2026-12-11.
+
+## 1. cantus serve --registry-import probe_tools:registry --port 8792 (auth off)
+http://127.0.0.1:8792/docs -> title 'cantus - Swagger UI'; the page lists POST /tools/add 'Invoke Tool: add', GET /tools, /health, /events and the introspection routes; no console error from this load.
+http://127.0.0.1:8792/redoc -> title 'cantus - ReDoc'; the page lists 'Invoke Tool: add' and the other operations.
+server access log:
+INFO:     127.0.0.1:52859 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52859 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52859 - "GET /redoc HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52859 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52859 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+
+## 2. cantus serve --registry-import probe_tools:registry --auth-mode bearer --port 8792
+http://127.0.0.1:8792/docs, /redoc, /openapi.json -> each served with HTTP status 401; the page shows {"detail":"Authentication required"}
+server access log:
+INFO:     127.0.0.1:52889 - "GET /docs HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52889 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52889 - "GET /redoc HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52889 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52889 - "GET /openapi.json HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52889 - "GET /favicon.ico HTTP/1.1" 404 Not Found

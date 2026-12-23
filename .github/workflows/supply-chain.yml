@@ -43,6 +43,55 @@ jobs:
             extras: "all,serve,tui,mcp,langchain,dspy,huggingface"
             os: ubuntu-latest
             python: "3.12"
+            # orjson 3.13.0, four advisories with no fixed release (T-0045,
+            # 2026-12-11): PYSEC-2026-4403 (loads: one object key substituted
+            # for another on a hash match, also across requests in a process),
+            # -4404 and -4406 (dumps: heap overflows in the compact writer),
+            # -4405 (loads: released memoryview). 3.13.0 is the newest release
+            # on PyPI. No orjson version the
+            # parents allow clears the audit: dspy 3.5.0 requires >=3.9.0 and
+            # langsmith 0.8.5 (held there by google-genai through `all`)
+            # >=3.9.14, inside PYSEC-2026-4403's range (2.0.10 to 3.13.0).
+            # As of 2026-12-11 no cantus/ code imports orjson and `cantus
+            # serve` does not use it; the known paths for users of this group
+            # are running dspy modules and switching LangSmith tracing on.
+            # The version check fails the job once the orjson installed in this
+            # group is no longer 3.13.0. Then delete the four orjson entries, or,
+            # if the new version is still inside some of the advisories, rewrite
+            # them for it (version, IDs and this comment); either way correct the
+            # "As of T-0047" sentence in the rules below. `openhands` resolves
+            # orjson on its own and fails separately: its comment refers to
+            # this one, so move the description there if this entry goes
+            # first. A fix the resolver does not pick (a pre-release, another
+            # release line, a fork) leaves this green: see the ticket's
+            # "Revisit when". Research:
+            # .proj.specs/0000-maintenance/reports/T-0045/research.md
+            #
+            # pillow 13.0.0, one advisory whose fix is not released yet
+            # (T-0047, 2026-12-22): CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9), a
+            # process crash when ImageMath divides or takes the modulo of
+            # INT32_MIN by -1 (availability only, as the advisory rates it).
+            # Every pillow release up to 13.0.0 is affected, so no version
+            # bound clears the audit; upstream names 13.1.0 as the fixed
+            # version and plans it for 2027-01-02. pillow comes in through
+            # outlines (extra `runtime`, part of `all`) and smolagents (extra
+            # `huggingface`). As of 2026-12-22 no cantus/ code imports pillow,
+            # and in the Python sources scanned in this group only pillow
+            # itself mentions ImageMath, so the known path is a user's own
+            # code that runs ImageMath on an untrusted image. When pillow is
+            # no longer 13.0.0 here the job fails: delete the pillow entry and
+            # this comment (or rewrite both), and correct the "As of T-0047"
+            # sentence below. `openhands` fails separately and its comment
+            # refers to this one, so move the description there if this goes
+            # first. A parent that caps pillow below the fix would leave this
+            # green. Research:
+            # .proj.specs/0000-maintenance/reports/T-0047/research.md
+            acknowledged: >-
+              orjson==3.13.0:PYSEC-2026-4403
+              orjson==3.13.0:PYSEC-2026-4404
+              orjson==3.13.0:PYSEC-2026-4405
+              orjson==3.13.0:PYSEC-2026-4406
+              pillow==13.0.0:CVE-2026-137940
           # Pinned to 3.12 by its own environment marker. This is the group
           # that carries litellm — the dependency the ARCH-2 item was written
           # about — so an audit that skipped it would miss its own motivating
@@ -51,9 +100,41 @@ jobs:
             extras: "openhands"
             os: ubuntu-latest
             python: "3.12"
-            # No group-scoped acknowledgement: the 42 pillow 12.3.0 IDs that
-            # T-0021 acknowledged here were removed once this extra resolved
-            # pillow 13.0.0, which fixes them (T-0020, 2026-11-20).
+            # The 42 pillow 12.3.0 IDs that T-0021 acknowledged here were
+            # removed once this extra resolved pillow 13.0.0, which fixes them
+            # (T-0020, 2026-11-20).
+            # orjson 3.13.0: the four advisories with no fixed release that
+            # T-0045 acknowledged on 2026-12-11 (described on the `main` entry
+            # above and in that ticket's research file), acknowledged here on
+            # their own because this group resolves orjson separately, through
+            # lmnr 0.9.6 (>=3.0.0,<4), which openhands-sdk pulls. As of
+            # 2026-12-11 the known paths for users of this extra are running
+            # OpenHands with observability on (lmnr) and, for someone who also
+            # installs and runs the LiteLLM proxy, that proxy. When the orjson
+            # installed in this group is no longer 3.13.0 the job fails: then
+            # delete the four orjson entries, or rewrite them for the new
+            # version (version, IDs and this comment) if that is still inside
+            # some of the advisories; either way correct the "As of T-0047"
+            # sentence in the rules below. `main` fails separately. lmnr's
+            # `<4` means a fix released as 4.x leaves this group green, as
+            # does one the resolver does not pick: see the ticket's "Revisit
+            # when".
+            #
+            # pillow 13.0.0: CVE-2026-137940, acknowledged by T-0047 on
+            # 2026-12-22 and described on the `main` entry above and in
+            # .proj.specs/0000-maintenance/reports/T-0047/research.md. This
+            # group resolves pillow separately, through openhands-sdk,
+            # browser-use and reportlab (reportlab requires >=13.0.0); here
+            # too only pillow itself mentions ImageMath, so the known path is
+            # a user's own code. When pillow is no longer 13.0.0 here the job
+            # fails: delete the pillow entry and this comment (or rewrite
+            # both), and correct the "As of T-0047" sentence below.
+            acknowledged: >-
+              orjson==3.13.0:PYSEC-2026-4403
+              orjson==3.13.0:PYSEC-2026-4404
+              orjson==3.13.0:PYSEC-2026-4405
+              orjson==3.13.0:PYSEC-2026-4406
+              pillow==13.0.0:CVE-2026-137940
           # Its environment marker restricts it to darwin/arm64, so on a Linux
           # runner this group would install nothing and audit nothing.
           - group: mlx
@@ -100,9 +181,11 @@ jobs:
       #
       # A finding fails this job by design. To acknowledge an advisory that
       # cannot be acted on, add its ID WITH a comment naming the advisory and
-      # why it is unactionable: on the matrix entry (`acknowledged`, see below)
-      # when only one group installs the package, otherwise as
-      # `--ignore-vuln <ID>` in the shared list below. Do not reach for
+      # why it is unactionable: preferably on the matrix entry (`acknowledged`,
+      # see below) of each group that installs the package, where a version
+      # check makes the job fail once the acknowledgement is out of date; or
+      # as `--ignore-vuln <ID>` in the shared list below, which has no such
+      # check and applies to every group. Do not reach for
       # `continue-on-error`: a warning nobody reads is not a guardrail, which is
       # the failure this whole workflow exists to correct.
       #
@@ -117,40 +200,58 @@ jobs:
       # (2026-11-10), all through `dspy` / `langchain`; the backlog ticket's
       # log records each removal.
       #
-      # An advisory that only one group installs is acknowledged on that
-      # group's matrix entry instead (`acknowledged`, space-separated IDs, with
-      # its own comment), so it cannot hide the same finding in another group.
-      # It must name the exact version it was written for in
-      # `acknowledged_for` (`<package>==<version>`); the step fails when a
-      # different version is installed, so a lifted pin cannot leave stale
-      # IDs behind. As of 2026-11-20 no group has one: `openhands` carried 42
-      # pillow 12.3.0 IDs from T-0021 until the extra resolved pillow 13.0.0.
+      # An advisory acknowledged on a group's matrix entry (`acknowledged`,
+      # with its own comment) applies to that group only, so it cannot hide
+      # the same finding in a group that was not meant to carry it. Each entry
+      # is `<package>==<version>:<ID>`, with a version that starts with a
+      # digit, one per line in a `>-` block at one indentation and without
+      # blank lines (the step reads only the first line of the folded value,
+      # so later entries would not count): the step fails when that package is
+      # installed in another version or not at all, or when an entry has
+      # another form, so a lifted pin or a new release cannot leave a stale ID
+      # behind. `--ignore-vuln` is not scoped to a package (T-0021's review
+      # found it matching IDs and aliases across the group; not tested again
+      # since), and the step checks the package's version, not that the ID
+      # belongs to that package. As of T-0047 (2026-12-22) `main` and
+      # `openhands` each carry the four orjson 3.13.0 IDs, which have no fixed
+      # release, and one pillow 13.0.0 ID, whose fix is due in 13.1.0;
+      # `openhands` carried 42 pillow 12.3.0 IDs from T-0021 until the extra
+      # resolved pillow 13.0.0.
       #
       # Nothing outside these lists is acknowledged. A newly published advisory,
       # against any package in any of the three groups, still fails the job.
-      # Remove an entry the moment its package is bumped past the fix version.
+      # Remove a shared-list entry the moment its package is bumped past the
+      # fix version. A matrix entry makes the job fail when its package's version
+      # changes, which is the cue to delete or rewrite that package's entries by
+      # hand; when none is left, delete the `acknowledged` field.
       - name: Audit installed dependencies
         env:
           # Passed through the environment, not interpolated into the script.
           GROUP_ACKNOWLEDGED: ${{ matrix.acknowledged }}
-          GROUP_ACKNOWLEDGED_FOR: ${{ matrix.acknowledged_for }}
         run: |
           read -r -a acked <<< "$GROUP_ACKNOWLEDGED"
           group_ignores=()
-          for id in "${acked[@]}"; do
-            group_ignores+=(--ignore-vuln "$id")
-          done
           # A stale acknowledgement fails the job, but only after the audit
           # runs, so new findings in this group stay visible meanwhile.
           stale=""
-          if [ ${#group_ignores[@]} -gt 0 ]; then
-            pkg="${GROUP_ACKNOWLEDGED_FOR%%==*}"
-            want="${GROUP_ACKNOWLEDGED_FOR#*==}"
-            have="$(python -c 'import sys, importlib.metadata as m; print(m.version(sys.argv[1]))' "$pkg" || echo none)"
-            if [ -z "$GROUP_ACKNOWLEDGED_FOR" ] || [ "$have" != "$want" ]; then
-              stale="Group-scoped acknowledgements are for '${GROUP_ACKNOWLEDGED_FOR}' but ${pkg:-?} ${have} is installed. Delete 'acknowledged' and 'acknowledged_for' from this group's matrix entry (see its comment)."
+          checked=" "
+          form='^[A-Za-z0-9._-]+==[0-9][^:=]*:[A-Za-z0-9-]+$'
+          for entry in "${acked[@]}"; do
+            if ! [[ "$entry" =~ $form ]]; then
+              stale+=" '${entry}' is not '<package>==<version>:<ID>'."
+              continue
             fi
-          fi
+            group_ignores+=(--ignore-vuln "${entry##*:}")
+            pin="${entry%%:*}"
+            if [[ "$checked" == *" $pin "* ]]; then
+              continue
+            fi
+            checked+="$pin "
+            have="$(python -c 'import sys, importlib.metadata as m; print(m.version(sys.argv[1]))' "${pin%%==*}" || echo none)"
+            if [ "$have" != "${pin#*==}" ]; then
+              stale+=" Written for ${pin}, installed: ${have}."
+            fi
+          done
           echo "Group-scoped acknowledgements: $(( ${#group_ignores[@]} / 2 ))"
           audit_rc=0
           pip-audit --progress-spinner=off "${group_ignores[@]}" \
@@ -163,7 +264,7 @@ jobs:
             --ignore-vuln GHSA-f4xh-w4cj-qxq8 \
             || audit_rc=$?
           if [ -n "$stale" ]; then
-            echo "::error::$stale"
+            echo "::error::Acknowledgements to correct on this group's matrix entry:${stale} Delete those entries from 'acknowledged', or rewrite them if the installed version is still affected (see its comment)."
             exit 1
           fi
           exit "$audit_rc"

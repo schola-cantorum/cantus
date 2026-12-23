@@ -1,0 +1,42 @@
+5 0.01 s, 1 not handled
+the screen after the slowest, 1 not handled:
+ ⭘                                                         cantus tui — PAUSED
+ Dashboard  Tools  Permissions  Dataflow  Inspector
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸━━━━━━━━━╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+run r0 · ssss · completed
+
+[0] k :: t :: trace-of-r0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 1 Dashboard  2 Tools  3 Permissions  4 Dataflow  5 Inspector  r Refresh  p Pause/Resume  q Quit                                ▏^p palette

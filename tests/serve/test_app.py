@@ -11,6 +11,8 @@ from typing import Any
 
 import pytest
 
+from tests.serve_helpers import LOOPBACK_BASE_URL
+
 
 def _make_registry_with_search_book() -> Any:
     """Build a Registry containing one `search_book` Tool returning a fixed JSON shape."""
@@ -67,7 +69,7 @@ def test_serve_empty_registry_returns_usable_app() -> None:
     from cantus.serve import serve
 
     app = serve(Registry())
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     # The app must serve OpenAPI even with zero Tools. (Dashboard endpoints
     # like /health are covered by tests/serve/test_dashboard.py.)
     openapi = client.get("/openapi.json").json()
@@ -82,7 +84,7 @@ def test_serve_registry_with_a_tool_has_exactly_one_invoke_path() -> None:
     from cantus.serve import serve
 
     registry, _instance = _make_registry_with_search_book()
-    openapi = TestClient(serve(registry)).get("/openapi.json").json()
+    openapi = TestClient(serve(registry), base_url=LOOPBACK_BASE_URL).get("/openapi.json").json()
 
     invoke_paths = [p for p in openapi["paths"] if p.startswith("/tools/")]
     assert invoke_paths == ["/tools/search_book"]
@@ -98,7 +100,7 @@ def test_registered_tool_becomes_post_endpoint() -> None:
 
     registry, _instance = _make_registry_with_search_book()
     app = serve(registry)
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
 
     resp = client.post("/tools/search_book", json={"title": "Brave New World"})
     assert resp.status_code == 200
@@ -116,7 +118,7 @@ def test_tool_result_matches_direct_run_call() -> None:
     direct = instance.run(title="Dune")
 
     app = serve(registry)
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     resp = client.post("/tools/search_book", json={"title": "Dune"})
     assert resp.status_code == 200
     assert resp.json()["result"] == direct
@@ -132,7 +134,7 @@ def test_openapi_request_body_schema_matches_spec_for_llm_args_schema() -> None:
 
     registry, s1, s2 = _make_registry_with_two_tools()
     app = serve(registry)
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     openapi = client.get("/openapi.json").json()
 
     for the_tool in (s1, s2):
@@ -207,7 +209,9 @@ def _add_app(**kwargs: Any) -> Any:
 def test_post_tools_add_returns_the_sum() -> None:
     from fastapi.testclient import TestClient
 
-    resp = TestClient(_add_app()).post("/tools/add", json={"a": 3, "b": 4})
+    resp = TestClient(_add_app(), base_url=LOOPBACK_BASE_URL).post(
+        "/tools/add", json={"a": 3, "b": 4}
+    )
 
     assert resp.status_code == 200
     assert resp.json() == {"result": 7}
@@ -216,7 +220,11 @@ def test_post_tools_add_returns_the_sum() -> None:
 def test_tools_add_openapi_operation_is_not_deprecated_and_has_the_tool_texts() -> None:
     from fastapi.testclient import TestClient
 
-    operation = TestClient(_add_app()).get("/openapi.json").json()["paths"]["/tools/add"]["post"]
+    operation = (
+        TestClient(_add_app(), base_url=LOOPBACK_BASE_URL)
+        .get("/openapi.json")
+        .json()["paths"]["/tools/add"]["post"]
+    )
 
     assert operation["requestBody"]["content"]["application/json"]["schema"] == _ADD_SCHEMA
     assert operation["summary"] == "Invoke Tool: add"
@@ -228,7 +236,7 @@ def test_tools_add_openapi_operation_is_not_deprecated_and_has_the_tool_texts() 
 def test_tool_without_arguments_answers_200() -> None:
     from fastapi.testclient import TestClient
 
-    resp = TestClient(_add_app()).post("/tools/ping", json={})
+    resp = TestClient(_add_app(), base_url=LOOPBACK_BASE_URL).post("/tools/ping", json={})
 
     assert resp.status_code == 200
     assert resp.json() == {"result": "pong"}
@@ -237,7 +245,11 @@ def test_tool_without_arguments_answers_200() -> None:
 def test_tool_without_docstring_gets_the_fallback_description() -> None:
     from fastapi.testclient import TestClient
 
-    operation = TestClient(_add_app()).get("/openapi.json").json()["paths"]["/tools/nodoc"]["post"]
+    operation = (
+        TestClient(_add_app(), base_url=LOOPBACK_BASE_URL)
+        .get("/openapi.json")
+        .json()["paths"]["/tools/nodoc"]["post"]
+    )
 
     assert operation["description"] == "Invoke cantus Tool 'nodoc'"
 
@@ -255,7 +267,11 @@ def test_tool_that_raises_answers_500() -> None:
         """Always raises."""
         raise ValueError("kaboom")
 
-    client = TestClient(serve(Registry(tools=[tool(boom)])), raise_server_exceptions=False)
+    client = TestClient(
+        serve(Registry(tools=[tool(boom)])),
+        raise_server_exceptions=False,
+        base_url=LOOPBACK_BASE_URL,
+    )
 
     assert client.post("/tools/boom", json={"value": "x"}).status_code == 500
 
@@ -263,7 +279,7 @@ def test_tool_that_raises_answers_500() -> None:
 def test_missing_argument_answers_500() -> None:
     from fastapi.testclient import TestClient
 
-    client = TestClient(_add_app(), raise_server_exceptions=False)
+    client = TestClient(_add_app(), raise_server_exceptions=False, base_url=LOOPBACK_BASE_URL)
 
     assert client.post("/tools/add", json={"a": 1}).status_code == 500
 
@@ -271,7 +287,7 @@ def test_missing_argument_answers_500() -> None:
 def test_non_object_json_body_is_treated_as_an_empty_object() -> None:
     from fastapi.testclient import TestClient
 
-    resp = TestClient(_add_app()).post("/tools/ping", json=[1, 2])
+    resp = TestClient(_add_app(), base_url=LOOPBACK_BASE_URL).post("/tools/ping", json=[1, 2])
 
     assert resp.status_code == 200
     assert resp.json() == {"result": "pong"}
@@ -280,7 +296,7 @@ def test_non_object_json_body_is_treated_as_an_empty_object() -> None:
 def test_malformed_json_body_answers_500() -> None:
     from fastapi.testclient import TestClient
 
-    client = TestClient(_add_app(), raise_server_exceptions=False)
+    client = TestClient(_add_app(), raise_server_exceptions=False, base_url=LOOPBACK_BASE_URL)
     resp = client.post(
         "/tools/add", content=b"{not json", headers={"content-type": "application/json"}
     )
@@ -310,7 +326,9 @@ def test_pre_and_post_hooks_do_not_run_over_http() -> None:
         return value
 
     registry = Registry(tools=[tool(echo, pre_hook=pre, post_hook=post)])
-    resp = TestClient(serve(registry)).post("/tools/echo", json={"value": "own"})
+    resp = TestClient(serve(registry), base_url=LOOPBACK_BASE_URL).post(
+        "/tools/echo", json={"value": "own"}
+    )
 
     assert resp.status_code == 200
     assert resp.json() == {"result": "own"}
@@ -373,7 +391,9 @@ def test_registry_built_from_a_tool_list_serves_every_tool() -> None:
         """Negate."""
         return -n
 
-    client = TestClient(serve(Registry(tools=[tool(double), tool(negate)])))
+    client = TestClient(
+        serve(Registry(tools=[tool(double), tool(negate)])), base_url=LOOPBACK_BASE_URL
+    )
 
     assert client.post("/tools/double", json={"n": 4}).json() == {"result": 8}
     assert client.post("/tools/negate", json={"n": 4}).json() == {"result": -4}
@@ -396,7 +416,7 @@ def test_registry_filled_by_register_tool_serves_every_tool() -> None:
     registry = Registry()
     register_tool(double, registry=registry)
     register_tool(negate, registry=registry)
-    client = TestClient(serve(registry))
+    client = TestClient(serve(registry), base_url=LOOPBACK_BASE_URL)
 
     assert client.post("/tools/double", json={"n": 4}).json() == {"result": 8}
     assert client.post("/tools/negate", json={"n": 4}).json() == {"result": -4}

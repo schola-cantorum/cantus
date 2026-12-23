@@ -21,6 +21,7 @@ Two public callables:
 from __future__ import annotations
 
 import hmac
+from collections.abc import Mapping
 from typing import Any
 
 from fastapi import HTTPException, Request, status
@@ -90,6 +91,29 @@ def validate_auth_config(settings: Settings) -> None:
         )
 
 
+def _credential_accepted(settings: Settings, headers: Mapping[str, str]) -> bool:
+    """Whether ``headers`` carry the credential the current ``auth_mode`` expects.
+
+    ``headers`` is looked up by lower-case name. False when ``auth_mode`` is ``none`` or
+    unknown, and when the expected secret is unset or empty: an empty secret accepts
+    nothing. Shared by :func:`require_auth` and the request guard.
+    """
+    provided: str | None
+    if settings.auth_mode == AuthMode.BEARER:
+        secret = settings.bearer_token
+        header = headers.get("authorization")
+        provided = None
+        if header is not None and header.lower().startswith(_BEARER_PREFIX):
+            provided = header[len(_BEARER_PREFIX):].strip()
+    elif settings.auth_mode == AuthMode.API_KEY:
+        secret = settings.api_key
+        provided = headers.get("x-api-key")
+    else:
+        return False
+    expected = secret.get_secret_value() if secret is not None else ""
+    return bool(expected) and _check_token(provided, expected)
+
+
 def require_auth(request: Request) -> None:
     """FastAPI dependency that enforces the configured auth gate.
 
@@ -104,37 +128,11 @@ def require_auth(request: Request) -> None:
     would be a no-op but consumes a request slot unnecessarily.
     """
     settings: Settings = request.app.state.settings
-    mode = settings.auth_mode
-
-    if mode == AuthMode.NONE:
+    if settings.auth_mode == AuthMode.NONE:
         return
-
-    if mode == AuthMode.BEARER:
-        expected_secret = settings.bearer_token
-        expected = expected_secret.get_secret_value() if expected_secret is not None else ""
-        header = request.headers.get("authorization")
-        provided: str | None = None
-        if header is not None and header.lower().startswith(_BEARER_PREFIX):
-            provided = header[len(_BEARER_PREFIX):].strip()
-        if not _check_token(provided, expected):
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail=_AUTH_REQUIRED_DETAIL,
-            )
+    if _credential_accepted(settings, request.headers):
         return
-
-    if mode == AuthMode.API_KEY:
-        expected_secret = settings.api_key
-        expected = expected_secret.get_secret_value() if expected_secret is not None else ""
-        provided = request.headers.get("x-api-key")
-        if not _check_token(provided, expected):
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail=_AUTH_REQUIRED_DETAIL,
-            )
-        return
-
-    # Unknown mode — fail-closed.
+    # Missing or wrong credential, an unset secret, or an unknown mode: fail-closed.
     raise HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail=_AUTH_REQUIRED_DETAIL,

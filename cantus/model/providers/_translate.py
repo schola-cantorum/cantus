@@ -334,6 +334,6 @@ def _as_dict(obj: Any) -> dict[str, Any]:
         dumped: dict[str, Any] = obj.model_dump()
         return dumped
     if hasattr(obj, "to_dict"):
-        dumped = obj.to_dict()
-        return dumped
+        converted: dict[str, Any] = obj.to_dict()
+        return converted
     raise TypeError(f"cannot normalise object of type {type(obj).__name__} to dict")

@@ -1,12 +1,13 @@
 {
-  "total": 13,
-  "reason": "2026-09-06 retrofit of the twelve existing pages (ticket docs-tutorial-and-vv/03): signature sketches and excerpts that are not runnable Python (8) and blocks that need a provider, daemon, server, Colab or an extra CI does not install (5).",
+  "total": 15,
+  "reason": "2026-09-06 retrofit of the twelve existing pages (ticket docs-tutorial-and-vv/03): signature sketches and excerpts that are not runnable Python (8) and blocks that need a provider, daemon, server, Colab or an extra CI does not install (5). 2026-12-23, 13 to 15 (T-0042): protocols/serve.md joins the page runner with two skipped blocks: the one that starts uvicorn starts a server that keeps running, and the one after the shell exports reads variables that only the reader's shell sets.",
   "pages": {
     "quickstart-desktop.md": 3,
     "core/agent.md": 1,
     "core/event-stream.md": 1,
     "core/inspector.md": 1,
     "protocols/workflows.md": 5,
+    "protocols/serve.md": 2,
     "cookbook/patterns.md": 1,
     "cookbook/errors.md": 1
   }

@@ -12,6 +12,8 @@ from typing import Any
 
 import pytest
 
+from tests.serve_helpers import LOOPBACK_BASE_URL
+
 
 # --- Read-models (task 3.1) ----------------------------------------------
 
@@ -201,7 +203,7 @@ def test_tool_invoke_records_one_session_entry() -> None:
     from cantus.serve import serve
 
     app = serve(_registry_with_echo())
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     resp = client.post("/tools/echo", json={"value": "hi"})
     assert resp.status_code == 200
     assert resp.json() == {"result": "hi"}
@@ -235,7 +237,7 @@ def test_tool_invoke_records_two_step_event_stream() -> None:
     from cantus.serve import serve
 
     app = serve(_registry_with_echo())
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     resp = client.post("/tools/echo", json={"value": "hi"})
     assert resp.status_code == 200
 
@@ -263,7 +265,7 @@ def test_tool_invoke_error_records_tool_error_observation() -> None:
     from cantus.serve import serve
 
     app = serve(_registry_with_boom())
-    client = TestClient(app, raise_server_exceptions=False)
+    client = TestClient(app, raise_server_exceptions=False, base_url=LOOPBACK_BASE_URL)
     resp = client.post("/tools/boom", json={"value": "x"})
     assert resp.status_code == 500
 
@@ -445,7 +447,7 @@ def test_per_concept_endpoints_return_200_and_shape() -> None:
     from fastapi.testclient import TestClient
 
     app, _ = _app_with_routes()
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
 
     assert isinstance(client.get("/introspection/tools").json(), list)
     assert isinstance(client.get("/introspection/sessions").json(), list)
@@ -462,7 +464,7 @@ def test_rollup_combines_slices_and_matches_per_concept() -> None:
     from fastapi.testclient import TestClient
 
     app, _ = _app_with_routes()
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
 
     rollup = client.get("/introspection")
     assert rollup.status_code == 200
@@ -476,7 +478,7 @@ def test_rollup_rejects_post_with_405() -> None:
     from fastapi.testclient import TestClient
 
     app, _ = _app_with_routes()
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     assert client.post("/introspection").status_code == 405
 
 
@@ -492,7 +494,7 @@ def test_workflow_endpoint_returns_trace_and_404() -> None:
     run_id = app.state.session_tracker.start("tool:echo")
     app.state.session_tracker.finish(run_id, stream=stream)
 
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     known = client.get(f"/introspection/workflows/{run_id}")
     assert known.status_code == 200
     assert known.json()["run_id"] == run_id
@@ -510,7 +512,7 @@ def test_introspection_enabled_returns_200_through_serve() -> None:
     from cantus.serve import serve
 
     app = serve(_registry_with_echo())  # introspection defaults to True
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     assert client.get("/introspection").status_code == 200
     for slice_path in ("tools", "sessions", "permissions", "queues", "dataflow"):
         assert client.get(f"/introspection/{slice_path}").status_code == 200
@@ -523,7 +525,7 @@ def test_introspection_disabled_404s_but_dashboard_and_tool_unaffected() -> None
     from cantus.serve import serve
 
     app = serve(_registry_with_echo(), settings=Settings(introspection=False))
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     assert client.get("/introspection").status_code == 404
     assert client.get("/introspection/tools").status_code == 404
     # Dashboard + tool-invoke endpoints continue to behave as before.
@@ -548,7 +550,7 @@ def test_introspection_auth_required_rejects_then_accepts(
     importlib.reload(config_mod)
 
     app = serve(_registry_with_echo(), settings=config_mod.Settings())
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     assert client.get("/introspection").status_code == 401
     ok = client.get("/introspection", headers={"Authorization": "Bearer correct-secret"})
     assert ok.status_code == 200
@@ -570,7 +572,7 @@ def test_introspection_requires_auth_false_opens_endpoints(
     importlib.reload(config_mod)
 
     app = serve(_registry_with_echo(), settings=config_mod.Settings())
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     assert client.get("/introspection").status_code == 200
 
 
@@ -635,7 +637,7 @@ def _run_secret_tool() -> tuple[Any, str]:
     from cantus.serve import serve
 
     app = serve(_registry_with_secret_tool())
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     resp = client.post("/tools/issue", json={"api_key": "sk-secret-value"})
     assert resp.status_code == 200
     run_id: str = client.get("/introspection/sessions").json()[0]["id"]
@@ -672,7 +674,7 @@ def test_workflow_error_summary_omits_message() -> None:
     from cantus.serve import serve
 
     app = serve(_registry_with_secret_boom())
-    client = TestClient(app, raise_server_exceptions=False)
+    client = TestClient(app, raise_server_exceptions=False, base_url=LOOPBACK_BASE_URL)
     resp = client.post("/tools/leaky", json={"value": "x"})
     assert resp.status_code == 500
 
@@ -752,7 +754,7 @@ def test_introspection_workflows_endpoint_gated_by_auth(monkeypatch: Any) -> Non
     importlib.reload(config_mod)
 
     app = serve(_registry_with_echo(), settings=config_mod.Settings())
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
 
     # No credentials → the workflow path is gated like every other endpoint.
     assert client.get("/introspection/workflows/anything").status_code == 401
@@ -775,7 +777,11 @@ def test_rollup_tools_list_holds_the_literal_entries_for_two_tools() -> None:
 
     from cantus.serve import serve
 
-    body = TestClient(serve(_registry_with_two_named_tools())).get("/introspection").json()
+    body = (
+        TestClient(serve(_registry_with_two_named_tools()), base_url=LOOPBACK_BASE_URL)
+        .get("/introspection")
+        .json()
+    )
 
     assert body["tools"] == [
         {
@@ -807,7 +813,7 @@ def test_rollup_tools_list_is_empty_for_an_empty_registry() -> None:
     from cantus import Registry
     from cantus.serve import serve
 
-    body = TestClient(serve(Registry())).get("/introspection").json()
+    body = TestClient(serve(Registry()), base_url=LOOPBACK_BASE_URL).get("/introspection").json()
 
     assert body["tools"] == []
 
@@ -884,9 +890,11 @@ def test_openapi_snapshot_schema_requires_tools() -> None:
 
     from cantus.serve import serve
 
-    schema = TestClient(serve(_registry_with_echo())).get("/openapi.json").json()[
-        "components"
-    ]["schemas"]["IntrospectionSnapshot"]
+    schema = (
+        TestClient(serve(_registry_with_echo()), base_url=LOOPBACK_BASE_URL)
+        .get("/openapi.json")
+        .json()["components"]["schemas"]["IntrospectionSnapshot"]
+    )
 
     assert "tools" in schema["properties"]
     assert "tools" in schema["required"]
@@ -910,7 +918,11 @@ def test_dataflow_has_a_tool_node_and_a_dispatch_edge_without_a_channel() -> Non
 
     from cantus.serve import serve
 
-    body = TestClient(serve(_add_registry())).get("/introspection/dataflow").json()
+    body = (
+        TestClient(serve(_add_registry()), base_url=LOOPBACK_BASE_URL)
+        .get("/introspection/dataflow")
+        .json()
+    )
 
     assert {"id": "tool:add", "kind": "tool", "label": "add"} in body["nodes"]
     assert {"source": "serve", "target": "tool:add", "label": "dispatch"} in body["edges"]
@@ -923,7 +935,7 @@ def test_dataflow_has_a_tool_node_and_a_dispatch_edge_with_a_channel() -> None:
     from cantus.serve.channel import LocalMockReceiver
 
     app = serve(_add_registry(), channels=[LocalMockReceiver()])
-    body = TestClient(app).get("/introspection/dataflow").json()
+    body = TestClient(app, base_url=LOOPBACK_BASE_URL).get("/introspection/dataflow").json()
 
     assert {"id": "tool:add", "kind": "tool", "label": "add"} in body["nodes"]
     assert {"source": "serve", "target": "tool:add", "label": "dispatch"} in body["edges"]
@@ -938,7 +950,7 @@ def test_session_source_is_tool_colon_name_after_a_call() -> None:
 
     from cantus.serve import serve
 
-    client = TestClient(serve(_add_registry()))
+    client = TestClient(serve(_add_registry()), base_url=LOOPBACK_BASE_URL)
     assert client.post("/tools/add", json={"a": 3, "b": 4}).status_code == 200
 
     assert client.get("/introspection/sessions").json()[-1]["source"] == "tool:add"
@@ -949,7 +961,9 @@ def test_session_source_is_tool_colon_name_after_a_failing_call() -> None:
 
     from cantus.serve import serve
 
-    client = TestClient(serve(_registry_with_boom()), raise_server_exceptions=False)
+    client = TestClient(
+        serve(_registry_with_boom()), raise_server_exceptions=False, base_url=LOOPBACK_BASE_URL
+    )
     assert client.post("/tools/boom", json={"value": "x"}).status_code == 500
 
     assert client.get("/introspection/sessions").json()[-1]["source"] == "tool:boom"
@@ -973,7 +987,7 @@ def test_trace_summaries_are_structural_literals_without_values() -> None:
         raise ValueError("EXC-MSG-7788")
 
     app = serve(Registry(tools=[tool(add), tool(boom)]))
-    client = TestClient(app, raise_server_exceptions=False)
+    client = TestClient(app, raise_server_exceptions=False, base_url=LOOPBACK_BASE_URL)
     assert client.post("/tools/add", json={"a": 11111, "b": 22222}).json() == {"result": 33333}
     assert client.post("/tools/boom", json={"value": "ARG-VALUE-9911"}).status_code == 500
 
@@ -1012,7 +1026,7 @@ def test_tools_route_works_on_a_plain_fastapi_app() -> None:
 
     app, _ = _app_with_routes()
 
-    response = TestClient(app).get("/introspection/tools")
+    response = TestClient(app, base_url=LOOPBACK_BASE_URL).get("/introspection/tools")
 
     assert response.status_code == 200
     assert response.json() == [
@@ -1037,7 +1051,11 @@ def test_openapi_describes_the_tool_list_route_and_the_tool_entry_component() ->
 
     from cantus.serve import serve
 
-    document = TestClient(serve(_registry_with_echo())).get("/openapi.json").json()
+    document = (
+        TestClient(serve(_registry_with_echo()), base_url=LOOPBACK_BASE_URL)
+        .get("/openapi.json")
+        .json()
+    )
     operation = document["paths"]["/introspection/tools"]["get"]
     component = document["components"]["schemas"]["ToolEntry"]
 

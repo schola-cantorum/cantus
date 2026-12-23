@@ -13,7 +13,11 @@ FastAPI application that:
 * mounts dashboard read-only endpoints (``/tools``, ``/health``, ``/events``,
   plus the v0.6 alias list route)
   via :func:`cantus.serve.dashboard.register_dashboard_routes` when
-  ``Settings.dashboard`` is True.
+  ``Settings.dashboard`` is True;
+* with ``auth_mode`` ``bearer`` or ``api-key``, puts FastAPI's documentation routes
+  (the schema, the Swagger UI and its OAuth2 redirect page, ReDoc) behind the same
+  authentication as the Tool routes, and in every auth mode refuses a documentation
+  URL that would answer under ``/channels/``.
 
 The Tool-invoke endpoint uses :class:`fastapi.Request` (rather than a
 declared Pydantic body) so FastAPI does not auto-generate a request schema
@@ -24,6 +28,7 @@ is then injected through ``openapi_extra``.
 from __future__ import annotations
 
 import asyncio
+import logging
 import warnings
 from contextlib import asynccontextmanager
 from typing import Any
@@ -32,12 +37,13 @@ import httpx
 from fastapi import Depends, FastAPI, Request
 from fastapi.params import Depends as DependsType
 
-from cantus.config import AuthMode, Settings
+from cantus.config import AuthMode, Settings, _checked_allowed_hosts, _checked_allowed_origins
 from cantus.core.action import CallToolAction
 from cantus.core.event_stream import EventStream
 from cantus.core.observation import ToolErrorObservation, ToolObservation
 from cantus.core.registry import Registry
 from cantus.serve._aliases import CantusFastAPI, add_alias_route
+from cantus.serve._guard import UNGUARDED_PREFIX, RemoteGateAtBuild, is_loopback_host
 from cantus.serve.channel import Channel, RealtimeChannel, WebhookChannel
 from cantus.serve.dashboard import (
     RESERVED_DASHBOARD_NAMES,
@@ -59,6 +65,8 @@ RESERVED_TOP_LEVEL_NAMES: frozenset[str] = (
     RESERVED_DASHBOARD_NAMES | RESERVED_CHANNEL_NAMES | RESERVED_INTROSPECTION_NAMES
 )
 
+_logger = logging.getLogger("cantus.serve")
+
 _TYPE_ERROR = "cantus.serve expects a Registry instance"
 _RESERVED_DASHBOARD_VALUE_ERROR = (
     "Tool name {name!r} collides with a reserved dashboard path "
@@ -71,6 +79,41 @@ _RESERVED_CHANNEL_VALUE_ERROR = (
 _RESERVED_INTROSPECTION_VALUE_ERROR = (
     "Tool name {name!r} collides with a reserved introspection path "
     "(reserved introspection path)"
+)
+
+_NON_LOOPBACK_WITHOUT_AUTH = (
+    "host {host!r} is not a loopback address and auth_mode is none, so other "
+    "machines could run every Tool without authentication. Turn authentication on: "
+    "--auth-mode bearer with CANTUS_SERVE_BEARER_TOKEN, or --auth-mode api-key with "
+    "CANTUS_SERVE_API_KEY. To run an open server on purpose, set the opt-out: the setting "
+    "allow_unauthenticated_remote, the variable CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE=true, "
+    "or the flag --allow-unauthenticated-remote."
+)
+
+_DOCUMENTATION_URL_UNDER_CHANNELS = (
+    "{field}={value!r} (CANTUS_SERVE_{env}) puts a documentation route under /channels/. "
+    "Requests to paths under /channels/ skip the remote gate and the Host and Origin "
+    "checks, because those paths are for channel webhooks. Choose a path outside /channels/."
+)
+_DOCUMENTATION_URL_WITH_PARAMETER = (
+    "{field}={value!r} (CANTUS_SERVE_{env}) contains a brace. A documentation route must "
+    "have a fixed path: a path parameter can make it answer under /channels/, where "
+    "requests skip the remote gate and the Host and Origin checks. Remove the braces."
+)
+_DOCUMENTATION_ROUTES_NOT_AS_EXPECTED = (
+    "cantus.serve cannot put the documentation routes behind authentication: the "
+    "settings call for {expected}, but the routes found on the new application are "
+    "{found}, or one of them cannot be registered again as it is. The installed FastAPI "
+    "may register its documentation routes in a way this cantus version does not know. "
+    "Set docs_url, openapi_url and redoc_url to None to switch the documentation routes "
+    "off, or install a FastAPI version cantus supports."
+)
+
+OPT_OUT_WARNING = (
+    "cantus.serve: allow_unauthenticated_remote is set and auth_mode is none: other machines, "
+    "and web pages through DNS rebinding, can run every Tool without authentication. Turn "
+    "authentication on (--auth-mode bearer or api-key) unless this server runs on a network "
+    "you trust."
 )
 
 
@@ -98,6 +141,21 @@ def serve(
             with a reserved dashboard path (the names of the dashboard routes,
             including the v0.6 alias list route). The message contains the literal
             substring ``"reserved dashboard path"``.
+        ValueError: if ``settings.host`` is not a loopback address (``localhost`` or a
+            loopback IP literal), ``auth_mode`` is ``none`` and
+            ``allow_unauthenticated_remote`` is false. The message says to turn
+            authentication on and names the opt-out.
+        ValueError: if ``settings.allowed_hosts`` is not a list of valid entries (a value
+            assigned after the ``Settings`` object was built is checked here). The message
+            contains ``allowed_hosts``.
+        ValueError: if ``settings.allowed_origins`` is not a list of valid entries, checked
+            the same way. The message contains ``allowed_origins``.
+        ValueError: if ``docs_url``, ``openapi_url`` or ``redoc_url`` starts with
+            ``/channels/`` or contains a ``{`` (the mark of a path parameter). The message names the
+            field and its environment variable.
+        RuntimeError: with ``auth_mode`` ``bearer`` or ``api-key``, if the installed FastAPI
+            registers its documentation routes in a way this version cannot put behind
+            authentication.
     """
     if not isinstance(registry, Registry):
         raise TypeError(_TYPE_ERROR)
@@ -105,6 +163,19 @@ def serve(
     effective_settings = settings if settings is not None else Settings()
     # Fail-fast: auth_mode != NONE without its corresponding token raises here.
     validate_auth_config(effective_settings)
+    # pydantic does not validate a value assigned to the field after construction.
+    allowed_hosts = tuple(_checked_allowed_hosts(effective_settings.allowed_hosts))
+    allowed_origins = tuple(_checked_allowed_origins(effective_settings.allowed_origins))
+    _refuse_unguardable_documentation_url(effective_settings)
+    # Epic 0002: an early, readable refusal for a non-loopback bind without auth. The
+    # per-request remote gate is the protection that does not depend on Settings.host.
+    if effective_settings.auth_mode == AuthMode.NONE:
+        if effective_settings.allow_unauthenticated_remote:
+            # Also logged, so the warning survives warnings.filterwarnings("ignore").
+            warnings.warn(OPT_OUT_WARNING, UserWarning, stacklevel=2)
+            _logger.warning(OPT_OUT_WARNING)
+        elif not is_loopback_host(effective_settings.host):
+            raise ValueError(_NON_LOOPBACK_WITHOUT_AUTH.format(host=effective_settings.host))
 
     import cantus
 
@@ -151,9 +222,19 @@ def serve(
     app.state.session_tracker = SessionTracker()
 
     apply_auth = effective_settings.auth_mode != AuthMode.NONE
+    # Epic 0002: the request guard opens the remote gate only for what was decided here,
+    # because the routes' auth dependencies are attached once, at build time.
+    app.state.remote_gate_at_build = RemoteGateAtBuild(
+        auth_attached=apply_auth,
+        opt_out=effective_settings.allow_unauthenticated_remote,
+        allowed_hosts=allowed_hosts,
+        allowed_origins=allowed_origins,
+    )
     tool_dependencies: list[DependsType] = (
         [Depends(require_auth)] if apply_auth else []
     )
+    if apply_auth:
+        _gate_documentation_routes(app)
 
     tool_names: list[str] = registry.names_for("tool")
     for name in tool_names:
@@ -192,9 +273,10 @@ def serve(
         # Config-cliff guard: when auth_mode is NONE, introspection_requires_auth
         # has no effect (there is no auth to apply), so the read-only
         # /introspection surface is reachable by anyone who can reach the
-        # server. Surface that at build time — loudly but without blocking, so
-        # the legitimate local-teaching use of an open server still works. The
-        # message names the surface but never any token value.
+        # server: local requests, and remote ones too once the operator opts out
+        # (allow_unauthenticated_remote); otherwise the request guard refuses
+        # remote requests. Surface that at build time — loudly but without
+        # blocking. The message names the surface but never any token value.
         if not apply_auth:
             warnings.warn(
                 "cantus.serve: the /introspection endpoints are enabled and "
@@ -224,6 +306,92 @@ def serve(
             channel.mount(app)
 
     return app
+
+
+def _refuse_unguardable_documentation_url(settings: Settings) -> None:
+    """Raise ``ValueError`` for a documentation URL that would answer under ``/channels/``.
+
+    Requests to paths under ``/channels/`` skip the remote gate and the ``Host`` and
+    ``Origin`` checks, so a documentation route must never match one: neither by its
+    prefix nor through a path parameter (``/{p}/docs`` matches ``/channels/docs``). Every
+    value with a ``{`` is refused, whether or not it is a parameter that could match there.
+    """
+    for field in ("docs_url", "openapi_url", "redoc_url"):
+        value = getattr(settings, field)
+        if not isinstance(value, str):
+            continue
+        if "{" in value:
+            template = _DOCUMENTATION_URL_WITH_PARAMETER
+        elif value.startswith(UNGUARDED_PREFIX):
+            template = _DOCUMENTATION_URL_UNDER_CHANNELS
+        else:
+            continue
+        raise ValueError(template.format(field=field, value=value, env=field.upper()))
+
+
+def _documentation_paths(app: FastAPI) -> set[str]:
+    """The documentation paths the settings call for, by FastAPI's own rule.
+
+    The schema route exists when ``openapi_url`` is set; the Swagger UI, its OAuth2 redirect
+    page and ReDoc exist only when the schema route does.
+    """
+    if not app.openapi_url:
+        return set()
+    paths = {app.openapi_url}
+    if app.docs_url:
+        paths.add(app.docs_url)
+        if app.swagger_ui_oauth2_redirect_url:
+            paths.add(app.swagger_ui_oauth2_redirect_url)
+    if app.redoc_url:
+        paths.add(app.redoc_url)
+    return paths
+
+
+class _DocumentationRoutesError(RuntimeError):
+    """The documentation routes found are not the ones the settings call for.
+
+    Private: callers of :func:`serve` see a ``RuntimeError``. The CLI catches this class alone, so
+    that any other ``RuntimeError`` raised while the application is built keeps its traceback.
+    """
+
+
+def _gate_documentation_routes(app: FastAPI) -> None:
+    """Put the documentation routes FastAPI registered behind :func:`require_auth`.
+
+    Called right after the application is built, while FastAPI's own documentation routes
+    (the schema, the Swagger UI, its OAuth2 redirect page, ReDoc) are the only routes it
+    holds. Each is registered again with the same path, handler, methods and name, as a
+    route that lists ``require_auth`` in its ``dependencies``: ``gated_routes`` then lists it
+    and the request guard treats it as a route that demands a credential.
+
+    Raises:
+        RuntimeError: if the routes found are not exactly the ones the settings call for, so
+            that a FastAPI version which registers its documentation routes another way
+            cannot leave one of them open.
+    """
+    registered = list(app.router.routes)
+    expected = _documentation_paths(app)
+    found = {getattr(route, "path", None) for route in registered}
+    complete = all(
+        callable(getattr(route, "endpoint", None)) and getattr(route, "methods", None)
+        for route in registered
+    )
+    if found != expected or not complete:
+        raise _DocumentationRoutesError(
+            _DOCUMENTATION_ROUTES_NOT_AS_EXPECTED.format(
+                expected=sorted(expected), found=sorted(str(path) for path in found)
+            )
+        )
+    app.router.routes.clear()
+    for route in registered:
+        app.add_api_route(
+            route.path,  # type: ignore[attr-defined]
+            route.endpoint,  # type: ignore[attr-defined]
+            methods=sorted(route.methods),  # type: ignore[attr-defined]
+            name=route.name,  # type: ignore[attr-defined]
+            include_in_schema=False,
+            dependencies=[Depends(require_auth)],
+        )
 
 
 def _register_tool_endpoint(
