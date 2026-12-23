@@ -1,0 +1,53 @@
+---
+id: T-0055
+title: The Inspector says when it is loading and always names the row under the cursor
+epic: 0005-tui-availability
+status: todo
+blocked_by: [T-0049, T-0056]
+---
+
+## Context
+
+User story 5 and AC-09, AC-10: after a new selection the Inspector still shows the previous run's steps
+until the answer arrives, and a refresh can move the cursor when ids repeat. T-0056 comes first because "shown
+row" and the title notice are defined there. Shared rules:
+`.proj.specs/0005-tui-availability/ticket-rules.md`.
+
+## Deliverable
+
+What the Inspector shows always belongs to the row under the cursor: its header at once, `(loading…)` until
+its trace arrives, and never another run's steps.
+
+## Acceptance criteria
+
+- AC-09 (TR-30 to TR-32, TR-35 to TR-37, TR-75, TR-76) and AC-10 (TR-38 to TR-43). `LOADING_TEXT` is exported.
+- While another text stands in for a trace, the Inspector's title carries no notice of the run before
+  (C2-3).
+- `(loading…)` does not stay for ever: after a subclass cancelled the request, the next refresh, `r` or
+  Enter replaces it (C2-4).
+- The header also follows a row without a usable id whose values change (C2-8). When the old row had no
+  usable id and its index is gone, the cursor goes to the first row as in TR-38 (C2-9).
+- An update that raises leaves the Inspector as for "nothing selected"; Enter on a row of `?`, and on a row
+  without a usable id, opens the tab and sends nothing (C2-10).
+- A highlight event that was queued before a rebuild asks for the run under the cursor at the time it is
+  handled, once (C2-16).
+- A selection is a change of row: `move_cursor` to another column of the same row is none (K2-6), and to
+  another row is one (C2-13). AC-09's "no `(loading…)`" holds for a run that stays under the cursor (K2-7).
+- The TUI page and its mirror quote `(loading…)` (TR-57).
+
+## Review findings carried
+
+C2-3 (part), C2-4 (part), C2-8, C2-9, C2-10, C2-13 (part), C2-16, K2-6, K2-7 (P2).
+
+## Stage 8
+
+A new scenario: with the trace of r1 slow, the header of r1 and `(loading…)` are on the screen within 3 s of
+the selection, without a line of r0's trace. `late-answer`, `real-server` and `control` again.
+
+## 給使用者（zh-TW）
+
+選取新的 run 之後，Inspector 會立刻換成那個 run 的標題並顯示「(loading…)」，不再留著上一個 run 的步驟讓人誤會。
+自動更新時游標會留在原本那一列；如果那個 run 已經從清單消失，會移到第一列並重新載入。標題永遠顯示游標所在那一列的
+最新狀態。
+
+## Comments

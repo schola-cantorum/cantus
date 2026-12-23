@@ -2,7 +2,7 @@
 name: harness-executor
 description: Apply an approved, fully specified change to the checkout exactly as specified, then report what changed and what was checked.
 tools: Read, Edit, Write, Glob, Grep, Bash
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 effort: medium
 ---
 
