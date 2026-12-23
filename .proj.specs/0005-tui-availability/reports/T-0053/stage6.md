@@ -56,3 +56,33 @@ throughout. The dispositions are the session's, under the user's delegation. No 
 | SPEC-11 | 19,000 個隨機回應的量測結果放錯位置：它列在「Not covered」底下，應該屬於「Measured before the plan」。 | low, confirmed | fixed in `36eaada` |
 
 Named by the checker as missed: a number of 1 MiB holds an old Python 3.10 without a limit on digits; see S7-6.
+
+## Delta review and attack of `36eaada`
+
+Two fresh agents (`claude-opus-5-6`), one reading, one running code. The review's verdict: not passed.
+
+| Id | Finding (shortened) | Severity | Disposition (in `8b1a87a`) |
+|---|---|---|---|
+| D-1, D2-1 | the lines of chunks have the same weakness, and the check does not see them: 7 to 10 s for 90 kB | high | fixed: `_framing.py` follows the framing |
+| D-2, D-5, D2-3 | honest JSON with a colon and 1000 spaces is refused; whoever calls a Tool can hide the steps of that run | medium | fixed: a body may hold anything |
+| D-3 | the test "in pieces" sends no pieces; so one mutation survived | medium | fixed |
+| D-4 | three changes are missing in the contract list | medium | fixed |
+| D-6, D-7, D-11 | `ImportError` is caught around everything; HTTP/2 with `h2` installed | low | fixed: the protocol that the server picked is looked at |
+| D-8 to D-10, D-12, D-15 | a docstring, two tests that could be flaky, imports of a fixture, a message | low | fixed |
+| D-13, D-14 | the check depends on names of httpcore's events; a reference cycle | low | accepted: the tests notice other names; the collector ends the cycle |
+| D2-2 | a trusted TLS server with a Diffie-Hellman group of 10,000 bits: 0.8 s | medium | accepted, in "Not covered": as in 0.7.1, and the certificate has to be trusted |
+| D2-4 | a task that closes a generator for some turns | low | accepted, see S-18 |
+
+## Delta review and attack of `8b1a87a`
+
+Two more fresh agents (`claude-opus-5-6`): passed with conditions; nothing over medium. The attack raised no exception in 38,000 calls and compared the framing with h11 on over a million answers.
+
+| Id | Finding (shortened) | Severity | Disposition (in the commit of this record) |
+|---|---|---|---|
+| F1 | behind a SOCKS proxy the check begins with the proxy's greeting, and can be passed | medium | fixed: it begins anew with each request; run against a fake proxy with `socksio` |
+| F2, A-2 | many runs of 999 spaces still take 0.3 s | low | fixed: 100 in a row, and 4096 bytes for the line of a chunk |
+| F3, A-1 | a header whose name only begins with `transfer-encoding` | low | fixed |
+| F4 to F7 | a docstring, the row `unreachable` on the pages, a tight test, figures | low | fixed |
+| A-3 | 48 MB for a moment | low | accepted, in "Not covered" |
+
+LAST

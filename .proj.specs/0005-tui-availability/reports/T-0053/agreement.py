@@ -1,4 +1,5 @@
-"""Does `cantus.tui._framing` see the same framing as h11? Random answers, cut at random places, through both.
+"""Does the check of `cantus.tui._framing` refuse a legal answer, or let one pass that keeps h11 busy? Random answers, cut
+at random places, through both.
 
 usage, from the repository root: .venv/bin/python <this file> <seed> [seconds]
 
@@ -17,7 +18,7 @@ sys.path.insert(0, os.getcwd())
 import h11  # noqa: E402
 import httpcore  # noqa: E402
 
-from cantus.tui._framing import _Framing  # noqa: E402
+from cantus.tui._framing import Framing  # noqa: E402
 
 ODD = [b"\0", b"\n", b"\r", b"\x0b", b"x", b":", b";", b"\r\n", b"\n\n", b"0\r\n", b"5;", b"a:", b"\xff"]
 LOOKS = [b"\r\n\r\n", b"0\r\n\r\n", b"a:", b"5;", b"transfer-encoding: chunked\r\n\r\n", b"HTTP/1.1 100 C\r\n\r\n", b"\n \n"]
@@ -30,13 +31,14 @@ def run(random_, most):
 def good(r):
     body = b"".join(r.choice([run(r, 3000), r.choice(LOOKS), b"x" * r.randint(0, 50)]) for _ in range(r.randint(0, 8)))
     head = b"HTTP/1.1 100 C\r\nq: 1\r\n\r\n" * r.randint(0, 2) + r.choice([b"HTTP/1.1 200 OK", b"HTTP/1.1 404 N", b"HTTP/1.1 302"]) + b"\r\n"
-    head += b"".join(b"h%d:%b%b\r\n" % (i, b" " * r.randint(0, 900), b"v") for i in range(r.randint(0, 3)))
+    head += r.choice([b"", b"transfer-encoding-x: chunked\r\n", b"x-transfer-encoding: chunked\r\n"])
+    head += b"".join(b"h%d:%b%b\r\n" % (i, b" " * r.randint(0, 90), b"v") for i in range(r.randint(0, 3)))
     if r.random() < 0.3:
         return head + b"content-length: %d\r\n\r\n" % len(body) + body, body
     out, rest = head + r.choice([b"Transfer-Encoding: chunked\r\n\r\n", b"transfer-encoding:chunked\n\n"]), body
     while rest:
         size = r.randint(1, len(rest))
-        out += b"%x%b\r\n%b\r\n" % (size, r.choice([b"", b";a=b", b" " * r.randint(0, 900)]), rest[:size])
+        out += b"%x%b\r\n%b\r\n" % (size, r.choice([b"", b";a=b", b" " * r.randint(0, 90)]), rest[:size])
         rest = rest[size:]
     return out + b"0\r\n" + b"t: 1\r\n" * r.randint(0, 2) + b"\r\n", body
 
@@ -44,12 +46,12 @@ def good(r):
 def bad(r):
     parts = [b"HTTP/1.1 200 OK\r\n", b"HTTP/1.1 100 C\r\n", b"transfer-encoding: chunked\r\n", b"content-length: 9\r\n", b"\r\n", b"5\r\nxxxxx\r\n", b"5;a", b"0\r\n", b"a:", b"\r\n\r\n"]
     start = r.choice([b"HTTP/1.1 200 OK\r\ntransfer-encoding: chunked\r\n\r\n", b"HTTP/1.1 200 OK\r\n", b""])
-    return start + b"".join(r.choice([run(r, 60_000), r.choice(parts), r.choice(ODD), b"x " * r.randint(0, 9000)]) for _ in range(r.randint(1, 7)))
+    return start + b"".join(r.choice([run(r, 60_000), r.choice(parts), r.choice(ODD), b"x " * r.randint(0, 9000), (b" " * r.randint(60, 99) + b"x") * r.randint(1, 900)]) for _ in range(r.randint(1, 7)))
 
 
 def through(r, data):
     """The body h11 gave, why it ended, and the longest call."""
-    client, check, got, longest = h11.Connection(h11.CLIENT, max_incomplete_event_size=100 * 1024), _Framing(), b"", 0.0
+    client, check, got, longest = h11.Connection(h11.CLIENT, max_incomplete_event_size=100 * 1024), Framing(), b"", 0.0
     client.send(h11.Request(method="GET", target="/", headers=[("host", "a")]))
     client.send(h11.EndOfMessage())
     while data:

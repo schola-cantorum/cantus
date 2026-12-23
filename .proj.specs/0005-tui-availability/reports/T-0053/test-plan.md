@@ -31,7 +31,7 @@ terminal (stage 8). Tests of the client are in the new `tests/tui/test_client_an
 | 17 | R | pane | The Inspector says `response too large`, `compressed response` below the run's header | AC-06; TR-21 | - |
 | 18 | R | exports | `TOO_LARGE` and `COMPRESSED` are in `__all__` | C2-13 | - |
 | 19 | R | pages | Both pages quote the two Health texts and the two Inspector texts exactly as drawn, and state 1 MiB for each answer | AC-15; TR-57, TR-58, TR-60 | extends `tests/docs/test_tui_page.py` |
-| 21 | R | client | Spaces in the framing do not hold the loop: a failed connection. In a body they are normal, however many | stage 7, S7-1; its delta review, D-1 and D-2; M4 | 20,000 spaces with a character that h11 refuses after them: in a header, in folded lines, after a `100`, in the line of the first and of a later chunk (with a lone line feed), in a trailer; at once, in pieces of 700 and of 7 bytes; over TLS; behind a proxy and from the proxy. 900 are normal. 50,000 in a JSON string after a colon are normal, with a length, in large and small chunks, and until the connection closes |
+| 21 | R | client | Spaces in the framing do not hold the loop: a failed connection. In a body they are normal, however many | stage 7, S7-1; its delta review, D-1 and D-2; M4 | 20,000 spaces with a character that h11 refuses after them: in a header, in folded lines, after a `100`, in the line of the first and of a later chunk (with a lone line feed), in a trailer; at once, in pieces of 700 and of 7 bytes; over TLS; behind a proxy and from the proxy; after the greeting of a SOCKS proxy. 1500 runs of 99, in a header and in the line of a chunk. 90 are normal, and so is a header with a similar name. 50,000 in a JSON string after a colon are normal, with a length, in large and small chunks, and until the connection closes |
 | 22 | R | client | A server that picks HTTP/2, which nobody offered, is a failed connection | stage 7, S7-2 | whether the package `h2` is installed or not; the choice is simulated in Python's `ssl` |
 | 23 | R | client | The reason of a failed connection has 500 characters at most | stage 7, S7-3 | 60,000 control characters in a header |
 | 20 | P | pages, docstrings | What to do. Too large: a server that holds more than 1 MiB cannot be shown; fewer Tools or shorter descriptions, or its own answer. Compressed: something in between compresses; connect without it. `HTTP 302`: check whether the address needs `https`. The client's docstring no longer names answers that raise | TR-57, TR-58 | both languages |
@@ -53,7 +53,8 @@ Existing tests have to pass unchanged. By hand, once: the client's tests on http
   the proxy settings of the environment ourselves.
 - **The framing of an answer is looked at before h11 reads it** (`cantus/tui/_framing.py`). h11 matches a header, and the line in front of a chunk, with patterns that take time by the
   square of the spaces in a row: 90 kB held the loop for up to a minute, with `q` and the deadline without effect. Found at stage 7; 0.7.1 has it too. The trace callback, which already gets each
-  connection, puts the check in front of `read`. It follows head, chunks and trailer the way h11 does, and refuses 1000 whitespace characters in a row there, never in a body.
+  connection, puts the check in front of `read`. It follows head, chunks and trailer the way h11 does, and refuses 100 whitespace characters in a row there and a line of a chunk over 4096 bytes, never anything in a body.
+  The repair for h11 is public and not merged, https://github.com/python-hyper/h11/pull/233; it covers both patterns.
   The first version only looked for a colon and 1000 spaces, anywhere. It missed the lines of chunks, and refused honest JSON: whoever calls a Tool could have hidden the steps of that run.
 - Not taken: a limit on the length of the head, which would refuse the 3000 cookies of TR-71; other limits of httpcore, which are the same for every user of the library in the process.
 - `FetchResult.error` gets two constants. They come before the status in `app.py`, so that a status of 200 does not read as an invalid response.
@@ -81,6 +82,7 @@ The pages do not say how to save a server's own answer; T-0056 adds that. A head
 which put no limit on the digits of a number, a number of 1 MiB holds it longer (0.8 s when simulated on 3.13, 10 s on 3.10). That drawing an answer within
 1 MiB can hold the loop is T-0056's.
 
+An answer whose head is one line of 168 kB takes about 48 MB for a moment while h11 matches it; the objects of 1 MiB of JSON take up to 46 MB.
 A TLS server with a trusted certificate that asks for a Diffie-Hellman group of 10,000 bits costs 0.8 s of the loop for each connection, as in 0.7.1; an untrusted one cannot do it.
 
 **A SOCKS proxy that closes early or answers with something else** ends the TUI: `socksio.ProtocolError`, which neither httpx nor httpcore turns into its
@@ -109,5 +111,6 @@ T-0054's.
 
 - Rows 21 to 23 were added after stage 7, each red first. Row 8 has 301, 303, 307 and 308 as well, and one case that looks for the credential in the result.
 - Row 13 sends its last byte at 0.9 T; its first version did at 0.75 T.
-- `framing.py` holds 28 shapes of hostile framing: 0.13 s of processor time at most (33,000 headers), where three of them took up to a minute.
-- `agreement.py` sends random answers through the check and h11 at once: over 100,000 legal ones, none refused; as many hostile ones, no call over 0.01 s, against seconds without the check.
+- `framing.py` holds 29 shapes of hostile framing: 0.07 s of processor time at most (30,000 headers), where three of them took up to a minute.
+- `agreement.py` sends random answers through the check and h11 at once: over 40,000 legal ones, none refused; as many hostile ones, no call over 0.05 s, against seconds without the check. A limit of 1000 let
+  many runs of 999 take 0.36 s.

@@ -13,10 +13,12 @@ import ssl
 import time
 from typing import Any
 
+import httpcore
 import httpx
 import pytest
 
 import cantus.tui.client as module
+from cantus.tui._framing import Framing
 from cantus.tui.client import FetchResult, IntrospectionClient
 from tests.tui import loopback
 from tests.tui.loopback import Peer, serve
@@ -285,6 +287,7 @@ async def test_continue_without_end_is_timed_out() -> None:
 # Rows 21 to 23: found by the reviews.
 
 
+SLOW = "RemoteProtocolError: an answer that would take too long to read"
 CHUNKED = b"HTTP/1.1 200 OK\r\ntransfer-encoding: chunked\r\n\r\n"
 RUN = 20_000
 
@@ -302,6 +305,23 @@ def _spaces(where: str, number: int, end: bytes) -> bytes:
         return CHUNKED + b"1\r\n{\r\n1; x" + b"\t" * number + end + b"\r\n}\r\n0\r\n\r\n"
     start = b"HTTP/1.1 100 Continue\r\n\r\n" if where == "after a 100" else b""
     return start + b"HTTP/1.1 200 OK\r\n" + run + b"content-length: 2\r\n\r\n{}"
+
+
+def _runs(where: str) -> bytes:
+    """Many runs, each too short to be refused for itself."""
+    runs = (b" " * 99 + b"x") * 1500  # as much as h11 takes at once
+    if where == "chunk":
+        return CHUNKED + b"5;" + runs + b"\n\r\n"
+    return b"HTTP/1.1 200 OK\r\na:" + runs + b"\0\r\n\r\n"
+
+
+@pytest.mark.parametrize("where", ["header", "chunk"])
+async def test_many_short_runs_do_not_hold_the_loop(where: str) -> None:
+    start = time.thread_time()
+    result, _ = await ask(sends(_runs(where)))
+
+    assert (result.ok, result.status) == (False, None)
+    assert time.thread_time() - start < 0.2
 
 
 FRAMING = ["header", "folded", "after a 100", "chunk", "second chunk", "trailer"]
@@ -323,13 +343,13 @@ async def test_spaces_in_the_framing_do_not_hold_the_loop(where: str, piece: int
     start = time.thread_time()
     result, _ = await ask(slowly)
 
-    assert result == FetchResult(ok=False, error="RemoteProtocolError: too many spaces around the answer")
+    assert result == FetchResult(ok=False, error=SLOW)
     assert time.thread_time() - start < (0.5 if piece != 7 else 1)
 
 
 @pytest.mark.parametrize("where", [w for w in FRAMING if w != "folded"])
 async def test_some_spaces_in_the_framing_are_normal(where: str) -> None:
-    result, _ = await ask(sends(_spaces(where, 900, b"x")))
+    result, _ = await ask(sends(_spaces(where, 90, b"x")))
 
     assert result == FetchResult(ok=True, data={}, status=200)
 
@@ -351,6 +371,46 @@ async def test_no_number_of_spaces_in_a_body_matters(framing: str) -> None:
     assert result.ok and result.data["c"] == 1 and len(result.data["a"]) == 50_004
 
 
+@pytest.mark.parametrize("name", ["Transfer-Encoding-Original", "X-Transfer-Encoding"])
+async def test_a_header_with_a_similar_name_does_not_announce_chunks(name: str) -> None:
+    body = b"[" + b" " * 50_000 + b"1]"
+    result, _ = await ask(sends(head("200 OK", f"{name}: chunked", length=len(body)) + body))
+
+    assert result == FetchResult(ok=True, data=[1], status=200)
+
+
+async def test_what_a_socks_proxy_says_first_is_no_part_of_the_answer(monkeypatch: pytest.MonkeyPatch) -> None:
+    """It goes over the same connection, and ends in two line feeds here."""
+    pytest.importorskip("socksio")
+
+    async def socks(peer: Peer) -> None:
+        await peer.reader.readexactly(3)
+        await peer.send(b"\x05\x00")
+        await peer.reader.readexactly(10)
+        await peer.send(b"\x05\x00\x00\x01\x7f\x00\x00\x01\x0a\x0a")
+        await peer.request()
+        await peer.send(_spaces("after a 100", RUN, b"\0"))
+
+    async with serve(socks) as proxy:
+        monkeypatch.setenv("ALL_PROXY", f"socks5://127.0.0.1:{proxy.port}")
+        client = IntrospectionClient("http://10.0.0.1:1", timeout=T)
+        start = time.thread_time()
+        result, _ = await timed(client.snapshot())
+        await client.aclose()
+
+    assert result.error == SLOW
+    assert time.thread_time() - start < 0.5
+
+
+def test_the_framing_begins_with_the_request() -> None:
+    """The part of the test above that needs no package for SOCKS."""
+    framing = Framing()
+    framing.look_at(b"\x05\x00\x05\x00\x00\x01\x7f\x00\x00\x01\x0a\x0a")
+    framing.restart()
+    with pytest.raises(httpcore.RemoteProtocolError):
+        framing.look_at(_spaces("after a 100", RUN, b"\0"))
+
+
 async def test_the_same_over_tls_and_behind_a_proxy(tls: ssl.SSLContext, monkeypatch: pytest.MonkeyPatch) -> None:
     bad = sends(_spaces("chunk", RUN, b"\n"))
     async with serve(bad, tls) as server, serve(sends(_spaces("header", RUN, b"\0"))) as answers_itself:
@@ -362,7 +422,7 @@ async def test_the_same_over_tls_and_behind_a_proxy(tls: ssl.SSLContext, monkeyp
                 start = time.thread_time()
                 result, _ = await timed(client.snapshot())
                 await client.aclose()
-                assert result.error == "RemoteProtocolError: too many spaces around the answer", way
+                assert result.error == SLOW, way
                 assert time.thread_time() - start < 0.5, way
 
 
@@ -443,8 +503,9 @@ async def test_what_comes_after_the_last_byte_is_short(kind: str) -> None:
         packs = unpacks and b"gzip" in asked
         body = gzip.compress(b"[" + b"[[],[]]," * 15_000_000 + b"0]", 6) if packs else plain
         extra = ["content-encoding: gzip"] if packs else []
+        begun = asyncio.get_running_loop().time()
         await peer.send(head("200 OK", *extra, length=len(body)) + body[:-1])
-        await asyncio.sleep(0.9 * 4)
+        await asyncio.sleep(begun + 0.85 * 4 - asyncio.get_running_loop().time())
         await peer.send(body[-1:])
 
     longest = 0.0

@@ -1,4 +1,4 @@
-"""28 shapes of hostile framing through the real client: processor time for each, and what the client says.
+"""29 shapes of hostile framing through the real client: processor time for each, and what the client says.
 
 usage, from the repository root: .venv/bin/python <this file>
 """
@@ -20,8 +20,8 @@ SHAPES = {
     "spaces nul": H+b"a:"+b" "*N+b"\0\r\n\r\n",
     "tabs vt": H+b"a:"+b"\t"*N+b"\x0b\r\n\r\n",
     "x sp": H+b"a: "+b"x "*(N//2)+b"\0\r\n\r\n",
-    "998 sp x repeated": H+b"".join(b"a%d:"%i+b" "*998+b"\0\r\n" for i in range(90))+b"\r\n",
-    "998 sp ok repeated": H+b"".join(b"a%d:"%i+b" "*998+b"x\r\n" for i in range(90))+b"\r\n",
+    "98 sp x repeated": H+b"".join(b"a%d:"%i+b" " * 98+b"\0\r\n" for i in range(900))+b"\r\n",
+    "98 sp ok repeated": H+b"".join(b"a%d:"%i+b" " * 98+b"x\r\n" for i in range(900))+b"\r\n",
     "value then sp": H+b"a: b"+b" "*N+b"\0\r\n\r\n",
     "name": H+b"a"*N+b"\0:\r\n\r\n",
     "no colon sp": H+b" "*N+b"\0\r\n\r\n",
@@ -37,6 +37,7 @@ SHAPES = {
     "chunk ext": C+b"5;"+b" "*N+b"\0\r\n",
     "chunk ext, lone LF": C + b"5;" + b" " * N + b"\nx\r\n",
     "chunk ext x, lone LF": C + b"5;a" + b"\t" * N + b"\nx\r\n",
+    "98 sp x in a chunk line": C + b"5;" + (b" " * 98 + b"x") * 900 + b"\n\r\n",
     "spaces in the body": H + b"content-length: 90003\r\n\r\n[1" + b" " * N + b"]",
     "trailer": C+b"0\r\na:"+b" "*N+b"\0\r\n\r\n",
     "set-cookie eq": H+b"set-cookie: "+b"a=b;"*(N//4)+b"\r\n\r\n",

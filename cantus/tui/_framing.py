@@ -1,8 +1,10 @@
 """cantus.tui._framing — look at an HTTP/1.1 answer before h11 reads it.
 
-h11 matches a header line, and the line in front of a chunk, with patterns that take time by the
-square of the spaces in a row: one line of 90 kB can hold the event loop for up to a minute, with
-every key and the deadline of the request. Nobody writes such a line except to do that.
+h11 0.16 matches a header line, and the line in front of a chunk, with patterns that take time by
+the square of the spaces in a row: one line of 90 kB can hold the event loop for up to a minute,
+with every key and the deadline of the request. Nobody writes such a line except to do that. The
+repair for h11 is https://github.com/python-hyper/h11/pull/233; once every h11 that the ``tui``
+extra allows has it, this check can go.
 
 Only the framing is looked at: the head, the lines in front of chunks, and what follows the last
 chunk. A body may hold anything. Where the framing ends is found the way h11 finds it.
@@ -15,28 +17,34 @@ from typing import Any
 
 import httpcore
 
-# With fewer in a row the patterns stay fast, however many such runs there are.
-_TOO_MANY = 1000
+# In a head or a trailer the patterns stay fast with fewer in a row, however many such runs there
+# are. In the line of a chunk each run costs again, so that line has a length as well.
+_TOO_MANY = 100
+_LONGEST_CHUNK_LINE = 4096
 _SPACES = re.compile(rb"\s{%d}" % _TOO_MANY)
 
 _BLANK_LINE = re.compile(rb"\n\r?\n")
 _NO_LINES = re.compile(rb"\r?\n")
 _INTERIM = re.compile(rb"HTTP/\d\.\d 1(?!01)\d\d")  # a 101 is the last answer of a connection
-_CHUNKED = re.compile(rb"^transfer-encoding", re.IGNORECASE | re.MULTILINE)
+_CHUNKED = re.compile(rb"^transfer-encoding:", re.IGNORECASE | re.MULTILINE)
 _CHUNK_SIZE = re.compile(rb"[0-9A-Fa-f]{1,20}")
 
 
-class _Framing:
+class Framing:
     """Follows the answer on one connection."""
 
     def __init__(self) -> None:
+        self.restart()
+
+    def restart(self) -> None:
+        """Begin with a new answer; what was read before, such as a SOCKS proxy's greeting, is none."""
         self._part = "head"  # then "chunk line" and "trailer", or "rest": nothing more to look at
         self._data = bytearray()  # of the part so far
         self._looked = 0  # how much of it was looked at before
         self._chunk = 0  # what is still to come of a chunk
 
     def look_at(self, data: bytes) -> None:
-        """Take the next bytes; raises when the framing in them has too many spaces."""
+        """Take the next bytes; raises when h11 would take too long over the framing in them."""
         self._data += data
         while self._part != "rest" and self._data:
             if self._chunk:
@@ -46,8 +54,9 @@ class _Framing:
                 continue
             end = self._end()
             framing = bytes(self._data if end is None else self._data[:end])
-            if _SPACES.search(framing, max(0, self._looked - _TOO_MANY)):
-                raise httpcore.RemoteProtocolError("too many spaces around the answer")
+            long = self._part == "chunk line" and len(framing) > _LONGEST_CHUNK_LINE
+            if long or _SPACES.search(framing, max(0, self._looked - _TOO_MANY)):
+                raise httpcore.RemoteProtocolError("an answer that would take too long to read")
             if end is None:
                 self._looked = len(self._data)
                 return
@@ -82,9 +91,9 @@ class _Framing:
             self._part = "rest"
 
 
-def look_at_what_it_reads(stream: Any) -> None:
+def look_at_what_it_reads(stream: Any) -> Framing:
     """Have ``stream``, a new connection of httpcore, refuse such an answer when it reads one."""
-    read, framing = stream.read, _Framing()
+    read, framing = stream.read, Framing()
 
     async def checked(max_bytes: int, timeout: float | None = None) -> bytes:
         data: bytes = await read(max_bytes, timeout)
@@ -92,6 +101,7 @@ def look_at_what_it_reads(stream: Any) -> None:
         return data
 
     stream.read = checked
+    return framing
 
 
 def refuse_http_2(stream: Any) -> None:

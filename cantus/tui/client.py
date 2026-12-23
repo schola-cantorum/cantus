@@ -36,7 +36,7 @@ from urllib.parse import quote
 import anyio
 import httpx
 
-from cantus.tui._framing import look_at_what_it_reads, refuse_http_2
+from cantus.tui._framing import Framing, look_at_what_it_reads, refuse_http_2
 from cantus.tui._text import escape
 
 BEARER_TOKEN_ENV = "CANTUS_SERVE_BEARER_TOKEN"
@@ -88,7 +88,7 @@ class FetchResult:
       - ``invalid JSON``, :data:`INVALID_RUN_ID`, or ``client closed`` after ``aclose()``.
 
     ``status`` is the HTTP status of the answer, also when its body was not taken; None when there
-    was no answer, and for :data:`TIMED_OUT` even when a status had arrived. Text from the
+    was no answer, and when the time ran out or the connection failed after a status. Text from the
     server in ``error`` has its control and format characters escaped.
     """
 
@@ -231,16 +231,19 @@ class IntrospectionClient:
     async def _fetch(self, path: str, scope: anyio.CancelScope) -> FetchResult:
         connected = False
         stream: Any = None
+        framing: Framing | None = None
 
         async def trace(name: str, info: dict[str, Any]) -> None:
-            nonlocal connected, stream
+            nonlocal connected, stream, framing
             if name.endswith("connect_tcp.complete"):
                 stream = info["return_value"]
-                look_at_what_it_reads(stream)
+                framing = look_at_what_it_reads(stream)
             elif name.endswith("start_tls.complete"):
                 refuse_http_2(info["return_value"])
-                look_at_what_it_reads(info["return_value"])
+                framing = look_at_what_it_reads(info["return_value"])
             elif name.endswith("send_request_headers.started"):
+                if framing is not None:
+                    framing.restart()
                 connected = info["request"].method != b"CONNECT"  # that one is the proxy's
 
         try:
