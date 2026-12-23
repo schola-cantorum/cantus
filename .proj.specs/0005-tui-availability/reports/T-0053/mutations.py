@@ -92,7 +92,7 @@ MUTATIONS = [
     ("4097 lines", "26", [(F, "_MOST_LINES = 4096", "_MOST_LINES = 4097")], [CLIENT]),
     ("an answer that nobody looked at is taken", "25", [(C, 'if "network_stream" in resp.extensions and not (framing and framing.seen):', "if False:")], [CLIENT]),
     ("a check that saw nothing will do", "25", [(C, "not (framing and framing.seen)", "not framing")], [CLIENT]),
-    ("a stream that cannot be looked at ends the app", "25", [(C, "except (AttributeError, TypeError):", "except ZeroDivisionError:")], [CLIENT]),
+    ("a stream that cannot be looked at ends the app", "25", [(C, "except (AttributeError, TypeError) as exc:", "except ZeroDivisionError as exc:")], [CLIENT]),
     ("a new answer keeps the count of lines", "24", [(F, "        self._lines = 0  # how many", "        self._lines = getattr(self, \"_lines\", 0)  # how many")], [CLIENT]),
     ("a new answer keeps the line", "24", [(F, "        self._line = 0  # where its", "        self._line = getattr(self, \"_line\", 0)  # where its")], [CLIENT]),
     ("a new answer keeps what was looked at", "24", [(F, "        self._looked = 0  # how much", "        self._looked = getattr(self, \"_looked\", 0)  # how much")], [CLIENT]),

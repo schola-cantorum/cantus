@@ -5,8 +5,8 @@ the square of the spaces in a row: one line of 90 kB can hold the event loop for
 with every key and the deadline of the request. Nobody writes such a line except to do that. The
 repair for h11 is https://github.com/python-hyper/h11/pull/233.
 
-Its patterns for the status line and for a header with spaces or tabs in it also make the process keep
-memory: 60 answers with one such line of 60 kB left more than 300 MB. The jump is somewhere above
+On macOS its patterns for the status line and for a header with spaces or tabs in it also make the
+process keep memory (on Linux they do not; Windows was not measured): 60 answers with one such line of 60 kB left more than 300 MB. The jump is somewhere above
 14,000 characters or gaps, for status lines lower on Python 3.10 than on later ones, and below it is
 a few MB. That
 repair is not about this. So the limits on spaces in a row can go once every h11 that the ``tui``

@@ -482,11 +482,11 @@ posix = pytest.mark.skipif(sys.platform == "win32", reason="Windows has no resou
 @posix
 @pytest.mark.parametrize("shape", ["status line", "tabs", "words", "headers of words", "lines", "chunk line"])
 def test_what_the_limits_let_through_keeps_little_memory(shape: str) -> None:
-    """Where memory jumps depends on Python: at 15,500 characters of a status line on 3.10, at 17,300 on 3.13."""
+    """On macOS, where it jumps depends on Python: at 15,500 characters of a status line on 3.10, at 17,300 on 3.13."""
     assert _kept(shape) < 40
 
 
-@posix
+@pytest.mark.skipif(sys.platform != "darwin", reason="elsewhere h11 does not keep it: 10 to 12 MB on Linux")
 @pytest.mark.parametrize("shape", ["status line", "tabs"])
 def test_that_memory_can_be_measured(shape: str) -> None:
     """The control: what is refused does keep much. When this fails, the test above shows nothing."""

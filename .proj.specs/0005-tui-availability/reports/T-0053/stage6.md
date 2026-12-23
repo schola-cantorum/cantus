@@ -174,7 +174,7 @@ Three agents of the coordinating session, each checked by another. Everything ho
 
 | Finding (shortened) | Severity | Disposition |
 |---|---|---|
-| on Python 3.10 a status line of 16,384 bytes still keeps over 300 MB | P0 | confirmed and fixed: limits of 4096, less than a third of the lowest jump on 3.10 to 3.14, and a test that fails on 3.10 with the old limit (264 MB) |
+| on Python 3.10 a status line of 16,384 bytes still keeps over 300 MB | P0 | confirmed and fixed: limits of 4096, less than a third of the lowest jump on 3.10 to 3.14, and a test that fails on 3.10 with the old limit (264 MB; on macOS only) |
 | the module says that lines of 16 kB take little | P1 | fixed |
 | the promise not to send is wider than the code: an httpcore without events, or one that is read in another way | P1, not reachable with 1.0.9 | such an answer is not taken now; the plan says what is and is not promised |
 | a stream that cannot be changed ends the app | P1, not reachable with 1.0.9 | fixed: a failed connection. Other exceptions still end it, as AC-14 wants |
@@ -194,3 +194,6 @@ One fresh `harness-reviewer` (`claude-opus-5-6`), reading only: no P0, one P1, f
 | F-6 | an answer without `network_stream` is not checked | P2 | said in the plan |
 
 These fixes are in tests, words and one clause; checked by running, no further review.
+
+**Found by CI on `487ed03`:** the control failed on Linux, on all three versions of Python. h11 keeps no memory there. The findings on memory above, the P1 on `76979c6` and the P0 on `f076210` among them, are true for macOS, where all of them
+were measured. The limits stay: many students use a Mac. The control is for macOS only, and the plan says what CI cannot see.
