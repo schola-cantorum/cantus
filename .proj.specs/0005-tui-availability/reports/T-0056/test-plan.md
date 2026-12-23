@@ -5,10 +5,13 @@ Ticket: `.proj.tickets/0005-tui-availability/T-0056-bounded-lists-and-text.md`.
 **On 2026-12-23 the user approved the four limits, and the departures from the spec as far as they had been named to them** (「核准 50,000」, as the answer to 「T-0056 的顯示上限與偏離
 spec 的清單，要核准嗎？」). Named were: the four numbers; that the 1 s holds with little room, with 0.92 s and the figures for a busy machine; and three groups of departures: tables that stop
 before 1000 rows, 550 and 569 lines, a hidden run that cannot be selected; with a link to this plan. **Every other row of the table of departures was not named to them,** and
-some came later: AC-15, D5 and M7 with the third challenge, TR-36 and the rows on the header with the outside check of pull request 102. **They are asked once more, with the complete table.**
+some came later: AC-15, D5 and M7 with the third challenge, TR-36 and the rows on the header with the outside check of pull request 102. They were asked once more, see below.
 
-**Later that day the user confirmed the number and moved the 1 s after `r` to T-0049**, knowing the figures of "The 1 s" below. Asked: 「上限維持 50,000，「1 秒」改由 T-0049 達成，可以嗎？」 Answer: 「可以，維持 50,000」. This answer does not speak of the
-other departures, which are still open.
+**Later that day the user confirmed the number and moved the 1 s after `r` to T-0049**, knowing the figures of "The 1 s" below. Asked: 「上限維持 50,000，「1 秒」改由 T-0049 達成，可以嗎？」 Answer: 「可以，維持 50,000」. 
+
+**Then they approved the other departures too,** 「核准其餘偏離」, as the answer to 「T-0056 其餘與 spec 不同的地方，也核准嗎？」. Named to them this time, in a table: values cut at 500, 80 and 24 characters; argument names up to 500
+and paths up to 50,000 together; the first 1000 lines or 50,000 characters, whichever comes first; the cursor that goes to the first row; `· long text cut`; the border and notice of
+Permissions; the 50,000 on the page. **With the three groups named before, every row of the table of departures is approved.**
 
 The rest of this plan was adopted that day by the session under the user's delegation (「授權一路做到 v0.7.1 結束 中間所有都可以自己做」). The epic ships after 0.7.1, so whether the delegation
 reaches this ticket is an open question to the user as well. The code was written before the approval. Merging needs an approval of its own.

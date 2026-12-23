@@ -54,7 +54,7 @@ text that shows that its data was drawn; `control`.
 - 2026-12-23: test plan with the measured limits of R2-4, **every departure from the frozen spec** (AC-11, AC-12, TR-44 to TR-46, TR-49 to
   TR-52, TR-78 among them) and both challenges:
   `.proj.specs/0005-tui-availability/reports/T-0056/test-plan.md`. **The user approved the four limits on 2026-12-23** (「核准
-  50,000」), and the departures as far as they had been named to them; the plan says which, and they are asked again with the complete table. The rest was adopted under their
+  50,000」), and later that day the departures that had not been named to them before (「核准其餘偏離」), so all of them are approved. The rest was adopted under their
   delegation of 2026-12-22. Merging needs an approval of its own.
 - Contract items for T-0057 (ticket-rules, section 2):
   - **Every pane** draws at most 1000 rows or lines and 50,000 characters as shown; whole rows, lines or `gated_routes` after that are hidden. Its title,
