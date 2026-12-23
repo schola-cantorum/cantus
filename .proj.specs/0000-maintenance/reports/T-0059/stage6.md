@@ -26,3 +26,13 @@ Two fresh `harness-reviewer` runs, Spec (SP) and Standards (M, L), on commit `b5
 | L9, L10 | The report's update was not in its evidence table and contradicted its opening | low | fixed |
 | L17b to L17d | No stage-1 line; how the user got the challenger's report; no stage-8 row | low | fixed |
 | L17e, L17f | Long lines; few English glosses for Chinese quotations | low | one gloss added where the acceptance itself is quoted; lines not rewrapped, since the neighbouring records of this epic have the same width |
+
+## The record of the third answer (`e34c9c4`)
+
+One fresh `harness-reviewer` (`claude-opus-5-6`, `high`, 2.1.354): 1 high, 3 medium, 9 low, all fixed in the commit that adds this section, which was not reviewed again.
+
+- **High:** S3's `matches()` form was recorded as accepted although the user had been told of the middleware only, and as leading to a Tool, which it does not. Run (`s3.py`): it leads to the student's own wider route,
+  with auth on too, and so does middleware with such a target. The user was told, and accepted them in a fourth answer.
+- **Medium:** eleven conditions for twelve in the Chinese summary; the reopening condition of S3 had not been put to the user (it was, in the fourth question); no source for "the user was told that the lists exist" (the messages of
+  T-0059's session on 2026-12-23).
+- **Low:** the user's question quoted in full, the auth mode of S3, two sentences on the relay, the report's list of what changed, and wording.

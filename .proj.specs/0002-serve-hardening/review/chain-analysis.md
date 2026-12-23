@@ -19,7 +19,7 @@ Except where a later date is given, this file describes `76aec0f`, before T-0060
   say that `/channels/` is not checked, but not that such a route answers there. **Decided by the user on 2026-12-23: fix code and
   text before 0.7.1, in T-0060 (epic 0002).** It landed on 2026-12-23 (#109).
 - **Five more chains cross a boundary and concern the credential of `cantus tui`** (K2, K3, K4, K6, K7). All but part of
-  K7 are in 0.7.0. T-0054 covers part of K6 and is to be widened for the rest; K2, K3, K4 and K7 are an
+  K7 are in 0.7.0. T-0054 covers part of K6 and is widened for the rest on its branch; K2, K3, K4 and K7 are an
   exception (OQ-027).
 - **Two chains were missed and are added: K22 and K23 (check).** A student's own page that repeats its input gives any web page
   the Tools of a default server (run in Chrome); copying the app's routes into another application with `include_router` drops the guard, once that
@@ -241,15 +241,17 @@ here; ids come from the coordinating session.
 
 | Chains | Covered by |
 |---|---|
-| K1 | T-0060, done (#109). **What is left of it (T-0060's S3)** has a security report's disposition, "accepted residual, low", and a sentence on the serve page ("Middleware you add"), and since the user's third answer an exception, OQ-026. (T-0060's own "left open, by decision" was the session's) |
+| K1 | T-0060, done (#109). **What is left of it (T-0060's S3)** has a security report's disposition, "accepted residual, low", and a sentence on the serve page ("Middleware you add"), and since the user's third and fourth answers an exception, OQ-026. (T-0060's own "left open, by decision" was the session's) |
 | K2, K3, K4, K7 | exception, OQ-027 |
 | K5, K8 to K12, K15 to K17, K22, K23 | exception, OQ-026 |
 | K6 | T-0054, open on `main`; its wider text for the proxy password is on a pushed branch (`e877223`) |
 | K13, K14, K18 to K21 | none needed: no boundary of their own, or outside the epic |
 
-**S3** (run, `.proj.specs/0000-maintenance/reports/T-0059/s3.txt`): a student's middleware that rewrites the path after the checks. A web page gets a Tool to run through it when two things meet: a route
+**S3** (run, `.proj.specs/0000-maintenance/reports/T-0059/s3.txt`), three forms, each with a route declared under `/channels/`. (a) A student's middleware that rewrites the path after the checks. A web page gets a Tool to run through it, with auth `none`, when two things meet: a route
 declared under `/channels/`, and middleware that sends that path to the Tool. With the middleware alone the page is still refused; only the JSON rule is lost, and only to a program that sends no
-`Origin`, which can send JSON anyway. A route matcher of the student's own can do the same as the pair (read, `security-T-0060.md`). In 0.7.0 nothing was checked at all. It is of K23's kind, a student's own construction,
+`Origin`, which can send JSON anyway. (b) The same middleware with another route of the student's as its target: that route runs unchecked,
+with auth `bearer` too. (c) A route class of the student's own whose `matches()` declines the request: a wider route of the same router, such as `/{a}/{b}`, then serves it unchecked, with auth `bearer` too. No form reaches a Tool with
+auth on. In 0.7.0 nothing was checked at all. It is of K23's kind, a student's own construction,
 and the serve page names it.
 
 T-0060's thirteen items were read for this record, not put through new passes. S5 leads to K10 (it adds a name to `allowed_hosts`), S2 is on the serve page, and S3 is the only one that feeds a
@@ -260,9 +262,10 @@ crossing chain and had no owner; OQ-026 has it now.
 ticket branch" (its `chain-analysis.md:248-249`), not until it was on `main`. T-0054 is open on `main` and its wider text is committed and pushed. So by the letter the epic need
 not wait. That was this session's reading; the user confirmed it with the closing word.
 
-**Closed by the user.** T-0059's session put these three points to the user on 2026-12-23 and asked 「這三點都同意，並在 PR #112 合入後關閉 epic 0002 嗎？」. The user answered 「三點都同意」, in that session:
+**Agreed by the user.** T-0059's session put these three points to the user on 2026-12-23 and asked 「這三點都同意，並在 PR #112 合入後關閉 epic 0002 嗎？」. The user answered 「三點都同意」, in that session:
 
-1. **S3** is accepted on K23's terms: reopened when the serve page stops naming it.
+1. **S3** is accepted, reopened when the serve page stops naming it. The user had been told form (a) only, and not the condition. The session said so, described (b) and (c) and the condition, and asked
+   「K1 剩下的另外兩種情形，也比照接受嗎？」; the user answered 「也接受」 the same day.
 2. **K8's sentence** is read as "a page that recommends doing both".
 3. **The epic can be closed**, with T-0054's text on its branch taken as sufficient, and AC-15's second LAN machine left unrun, as decided on 2026-12-10.
 
@@ -322,6 +325,6 @@ Not in the list because they become true or false only at the release: the sampl
   而且完全沒有檢查。0.7.0 都一樣；T-0061 已把這兩種情況寫進 serve 頁。
 - **你已經決定的（2026-12-23）**：K1 修好了（T-0060）。K2、K3、K4、K7 先記為例外，最遲由 0.7.1 之後第一個進入 stage 1 或 stage 4 的 epic 處理（OQ-027）。
   K5、K8 到 K12、K15 到 K17、K22、K23 接受，條件在 OQ-026。K6 剩下的部分由擴大後的 T-0054 處理。
-- **你同意關閉（2026-12-23）**：你接受 K1 剩下的情形（你自己的 middleware 把 `/channels/` 底下某條路由的請求改寫到 Tool 時，網頁就能執行 Tool；serve 頁已寫明），確認 K8 的條件讀成「某頁建議兩件一起做」，
+- **你同意關閉（2026-12-23）**：你接受 K1 剩下的情形（三種寫法都要有 `/channels/` 底下的路由：你自己的 middleware 把請求改寫到 Tool，或改寫到你的另一條路由；或自訂 `matches()` 的路由類別拒絕請求後，由較寬的路由接手。後兩種開了 auth 也擋不住。serve 頁已寫明），確認 K8 的條件讀成「某頁建議兩件一起做」，
   並同意 T-0054 擴大後的文字留在分支上、AC-15 的第二台機器維持不跑。PR #112 合入時，epic 0002 就關閉。
 - **關閉後還要記得的**：0.7.1 發版前手動看一次 OQ-026 的表；0.7.1 之後第一個進入 stage 1 或 stage 4 的 epic 要處理 OQ-027；17 項流程提案、OQ-025 與回顧裡的待辦還沒有決定。

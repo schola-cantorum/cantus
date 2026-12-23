@@ -5,7 +5,7 @@ The judgements below are this session's, from that output and from reading each 
 
 | Chain | Judged | Why |
 |---|---|---|
-| K1's remainder (S3) | no | `serve.md:221`: "if a middleware of yours changes them afterwards, the request can end up at another route, where the checks would have refused it", and, for `/channels/`, "a route or router class that overrides `matches()` can also lead to an unchecked route" |
+| K1's remainder (S3) | no | Read, not in `conditions.txt`. `serve.md:221`: "if a middleware of yours changes them afterwards, the request can end up at another route, where the checks would have refused it", and, for `/channels/`, "a route or router class that overrides `matches()` can also lead to an unchecked route" |
 | K5 | no | `cantus/` is unchanged since `d89843b`, so the client reads its credential as before. `docs/site/tui.md:94` is the only place that speaks of someone else's server: it says how to avoid the leak and does not recommend watching several |
 | K8 | no, by the reading in OQ-026 | (1) With the flag off only `/tools`, `/skills`, `/health` and `/events` answer without a credential. (2) `serve()` sets no event store, and a Tool call over HTTP (200) writes nothing to one that is attached. (3) `cantus/` is unchanged. **By the letter the last part is met:** `serve.md` tells how to turn the flag off (`:196-202`) and how to attach a store (`:401-407`), in two sections, and warns at `:409`; the 0.7.1 guide warns of the pair at `:343-346` |
 | K9 | no | Beside Cloudflare Tunnel, relays are named to say that they are not verified or look local (`serve.md:141`, `:214`, `:232`; the 0.7.1 guide `:187`; `CHANGELOG.md:16`), as not used (`google-chat.md:13`), to explain why not `ngrok` (both desktop quickstarts), or in entries of old releases. None was measured anew |
@@ -20,4 +20,4 @@ The judgements below are this session's, from that output and from reading each 
 
 The zh-tw mirror holds the serve-page sentences of the first and the last three on the same lines. It was not searched for the others; `tests/docs` keeps its structure equal to the English page's.
 
-`s3.py` and `s3.txt`: what is left of K1 (T-0060's S3), run with a small middleware that rewrites the path.
+`s3.py` and `s3.txt`: what is left of K1 (T-0060's S3), run in three forms, with controls: middleware that sends the path to a Tool, the same to another route, and a route class that overrides `matches()`.
