@@ -187,3 +187,13 @@ the ticket and `stage8.txt` made after it.
 | F1 the new sentence names `NO_PROXY` only, while a lower-case `no_proxy` wins | fixed: the host goes into every value of the command |
 | F2 a new terminal can bring back a SOCKS variable or a bad `SSL_CERT_FILE` | fixed: repeat the steps of the first two items |
 | F3 "does not apply there" is too absolute, a terminal can inherit values | fixed: the statement is gone |
+
+## Delta review of 56e6325 (medium 1, conditional; low 2)
+
+"Fixed" here means in the commit that adds this section.
+
+| Finding | Disposition |
+|---|---|
+| M1 「前兩項」 can mean the two items just above | fixed: both items are named by their titles, in both languages |
+| L1 "every value" is unclear | fixed: the rule of `tui.md:92` for a server on another computer applies, which names both variables |
+| L2 the host is needed for `http://` only | fixed the same way: that rule is about `http://` URLs |
