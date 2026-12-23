@@ -159,3 +159,86 @@ found on each page (4 to 8 phrases a page, none missing), no code block has a cu
 warning on both TUI pages renders as one quote with four items (seen on screen).
 After e2e2bcd one sentence of /tui and /zh-tw/tui (the end of the fourth item) was reworded, in 56e6325 and 737c4c9. It was checked in the built
 HTML, not reopened in the browser.
+
+# After merging main 493a7c2 (T-0060 changed cantus/serve/_guard.py and app.py; cantus/tui is unchanged): commit 99cf4c0
+Wheel built from the merged tree, fresh venv. Rerun: http_cases, more_cases, tabs_cases, outer, outer2, events, frame, dash, floor. Same results as before the merge,
+except that with include_router, lifespan off and bearer, the plain call ended in a dropped connection where it was 500; the Tool ran in neither.
+
+## more_cases
+merged F4 none include_router lifespan auto -> uvicorn did not start
+merged F4 none include_router lifespan off {'foreign Host': (200, 'tool ran'), 'foreign Origin': (200, 'tool ran'), 'text/plain': (200, 'tool ran'), 'plain call': (200, 'tool ran')}
+merged F4 none mount lifespan auto {'foreign Host': (400, 'did not run'), 'foreign Origin': (403, 'did not run'), 'text/plain': (415, 'did not run'), 'plain call': (200, 'tool ran')}
+merged F4 bearer include_router lifespan auto -> uvicorn did not start
+merged F4 bearer include_router lifespan off {'foreign Host': (500, 'did not run'), 'foreign Origin': ('ReadError', 'did not run'), 'text/plain': (500, 'did not run'), 'plain call': ('ReadError', 'did not run')}
+merged F4 bearer mount lifespan auto {'foreign Host': (400, 'did not run'), 'foreign Origin': (403, 'did not run'), 'text/plain': (415, 'did not run'), 'plain call': (401, 'did not run')}
+merged F3 none input as it is | page on another port navigated there | tool calls: [(20, 22)]
+merged F3 none input escaped | page on another port navigated there | tool calls: []
+merged F3 bearer input as it is | page on another port navigated there | tool calls: []
+merged F3 bearer input escaped | page on another port navigated there | tool calls: []
+merged K4 server stopped, another program took the port | requests: 9 | from cantus tui with the token: 8 | from curl with the token: True
+
+## http_cases
+== item 4: HTTP
+body {'n': 5} -> {"result":"10"} [200 via 127.0.0.1] | ran: ['body n=5']
+body {'n': 'ab'} -> {"result":"'abab'"} [200 via 127.0.0.1] | ran: ["body n='ab'"]
+body {'n': 5, 'extra': 1} -> Internal Server Error [500 via 127.0.0.1] | ran: []
+body {} -> Internal Server Error [500 via 127.0.0.1] | ran: []
+== item 4: Agent dispatch, same tool
+args {'n': 5} -> ToolObservation(tool_name='twice', result='POST:2010') | ran: ['validate_args', 'pre_hook', 'body n=1005', 'post_hook']
+args {'n': 'ab'} -> ToolErrorObservation(tool_name='twice', message="args validation failed: ValidationError: 1 validation error for TwiceArgs\nn\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='ab', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing") | ran: ['validate_args']
+== item 3: listener on [::1], real server on 127.0.0.1, same port
+curl localhost -> {"result":"10"} [200 via ::1] | listener got token: True | requests: 1
+curl 127.0.0.1 -> {"result":"10"} [200 via 127.0.0.1] | listener got token: False | requests: 0
+
+## outer, outer2, events, frame, dash, floor
+merged outer.state.channels set, default lifespan: started True | foreign Host and Origin: 200 tool ran 1
+merged outer.state.channels set, default lifespan: started True | text/plain from a foreign Origin: 200 tool ran 1
+merged after one tool call over HTTP: []
+merged after storing an agent run, auth none: 200 [{"type":"CallToolAction","thought":"t","tool_name":"lookup","args":{"name":"ARGVALUE-1"}},{"type":"ToolObservation","tool_name":"lookup","result":"RESULTVALUE-1"},{"type":"FinalAnswerAction","thought":"t","answer":"done"}]
+merged bearer, no credential: 401 | bearer, dashboard_requires_auth=False, no credential: True True
+# frame
+auth none GET /docs 200 {'content-length': '1005', 'content-type': 'text/html; charset=utf-8'} | has Swagger UI: True
+auth bearer GET /docs 401 {'content-length': '36', 'content-type': 'application/json'} | has Swagger UI: False
+# dash
+dashboard_requires_auth True {'/tools': (401, 200), '/health': (401, 200), '/events': (401, 200)}
+dashboard_requires_auth False {'/tools': (200, 200), '/health': (200, 200), '/events': (200, 200)}
+# floor
+none relayed tool call 403
+none /docs no credential 200
+none /openapi.json no credential 200
+none /redoc no credential 200
+bearer relayed tool call 401
+bearer /docs no credential 401
+bearer /openapi.json no credential 401
+bearer /redoc no credential 401
+
+## tabs_cases
+merged real GET /tools no credential (401, '{"detail":"Authentication required"}') | with token 200
+merged real GET /events?limit=20&offset=0 no credential (401, '{"detail":"Authentication required"}') | with token 200
+merged real GET /health no credential (401, '{"detail":"Authentication required"}') | with token 200
+merged real trace {"run_id":"0348be92bd8342dba4d88c9c8b10978e","steps":[{"index":0,"kind":"action","type":"CallToolAction","summary":"CallToolAction tool='lookup' arg_keys=['q']"},{"index":1,"kind":"observation","type":"ToolObservation","summary":"ToolObservation tool='lookup' result_type=str"}]}
+merged real trace {"run_id":"918c5058ae644442a49edce0a8b06ef9","steps":[{"index":0,"kind":"action","type":"CallToolAction","summary":"CallToolAction tool='lookup' arg_keys=['q']"},{"index":1,"kind":"observation","type":"ToolErrorObservation","summary":"ToolErrorObservation tool='lookup'"}]}
+merged real 1 Dashboard            shows: ['tool_name']
+merged real 2 Tools                shows: ['tool_name']
+merged real 3 Permissions          shows: ['tool_name']
+merged real 4 Dataflow             shows: ['tool_name']
+merged real 5 Inspector            shows: ['tool_name']
+merged real 5 Inspector, next run  shows: ['tool_name']
+merged echo-summary 1 Dashboard            shows: ['tool_name']
+merged echo-summary 2 Tools                shows: ['tool_name']
+merged echo-summary 3 Permissions          shows: ['tool_name']
+merged echo-summary 4 Dataflow             shows: ['tool_name']
+merged echo-summary 5 Inspector            shows: ['token', 'tool_name']
+merged echo-summary 5 Inspector, next run  shows: ['token', 'tool_name']
+merged echo-detail 1 Dashboard            shows: ['tool_name']
+merged echo-detail 2 Tools                shows: ['tool_name']
+merged echo-detail 3 Permissions          shows: ['tool_name']
+merged echo-detail 4 Dataflow             shows: ['tool_name']
+merged echo-detail 5 Inspector            shows: ['token', 'tool_name']
+merged echo-detail 5 Inspector, next run  shows: ['token', 'tool_name']
+merged echo-permissions 1 Dashboard            shows: ['tool_name']
+merged echo-permissions 2 Tools                shows: ['tool_name']
+merged echo-permissions 3 Permissions          shows: ['token']
+merged echo-permissions 4 Dataflow             shows: ['tool_name']
+merged echo-permissions 5 Inspector            shows: ['tool_name']
+merged echo-permissions 5 Inspector, next run  shows: ['tool_name']

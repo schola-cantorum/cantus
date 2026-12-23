@@ -159,3 +159,7 @@ output and the scripts: `.proj.specs/0000-maintenance/reports/T-0061/`.
   and a fake OpenAI endpoint; the changed pages read from the built site in a browser, at 0041de8 and,
   because later commits changed them, again at e2e2bcd. The code side of the proxy and
   the port is not decided: see the first scope entry.
+- Merge of `main` 493a7c2 (T-0060, PR 109) on 2026-12-23: one conflict, in `serve.md` and its mirror, two neighbouring bullets. The
+  middleware bullet is `main`'s and "An application of your own" is this branch's, both word for word, so no page text is new and
+  no delta review ran. None of this ticket's statements is about the `/channels/` exemption. The measurements that touch the
+  server were repeated on the merged code: `stage8.txt`, last part.
