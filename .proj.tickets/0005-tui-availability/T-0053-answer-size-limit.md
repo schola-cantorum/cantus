@@ -50,3 +50,11 @@ TR-64 (`gzip`, `toolarge`) and TR-63's `chunks` and `informational`, with the te
 server 也無法顯示，頁面會寫清楚。
 
 ## Comments
+
+- 2026-12-23, from T-0042's runs in a pty (`b95ddbb` and 0.7.0; raw output local, in `.scratch/t0042/tui-availability/` of the worktree `recursing-ellis-ddeba6`). More
+  notes for this ticket are on the branch of T-0052.
+  - These redirects end the TUI: `about:blank`, `mailto:x`, a relative path of 65,531 characters, `http://xn--a/`, and `//xn--a/`. The last two raise
+    `idna.IDNAError` (or its subclass), a `UnicodeError` and no `httpx.InvalidURL`: catch that kind too. `//xn--a/` also shows the API key, see T-0054.
+  - A damaged TLS record after the handshake ends the TUI.
+  - 357 kB of gzip that unpack to 105 MB of JSON: `q` takes 1.5 to 1.9 s.
+  - For T-0049: with a slow answer `q` took 30 s, without an upper limit, and pressing Ctrl+C twice does not end the TUI either.

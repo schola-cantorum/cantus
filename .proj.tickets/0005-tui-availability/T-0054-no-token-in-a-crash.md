@@ -65,3 +65,15 @@ T-0042 先完成，因為兩張票會改同一個檔案。
   stage 8 gets two more scenarios: `ALL_PROXY=socks4://…` and a missing `SSL_CERT_FILE`. The CHANGELOG of 0.7.1 lists them as known issues.
   T-0052 moves the loading of the certificates before the headers are made (read, not run), so the last one may no longer show the token there: run it again
   on that base before a control is written for it.
+- 2026-12-23, **a server can make the credential appear**, found by the coordinating session for T-0042 (wheel of `b95ddbb` and 0.7.0 from PyPI) and run
+  again here on the builds of T-0052 (`fab80ee`) and T-0056 (`bda3e0e`): with `--auth-mode api-key`, an answer that redirects to `//xn--a/` ends `cantus tui` with status 0
+  and the API key is once in the crash output. With `bearer` it is not, and neither mode shows it for `about:blank`. Checked: the text of `httpx.Headers`
+  masks `Authorization`, but prints `X-API-Key`; a frame that holds the request's headers does the rest. So:
+  - every row and stage-8 scenario about "no token" runs with **`bearer` and `api-key`**, and counts the real value in the whole output, 0 times;
+    a run with `bearer` alone proves nothing for `api-key`;
+  - the fix covers **any exception during a request**, not only while the client is built: what leaves `cantus/tui/client.py` holds no frame with headers. The
+    comment above on building the client is one part of it;
+  - stage 8 gets `//xn--a/` with `api-key` as a scenario as well.
+- Checked in T-0052's records: `review/security-T-0052.md` does not conclude that a crash never shows the token; it leaves that to this ticket. Its test that the
+  client keeps no token covers both modes. The outside check of pull request 100 that found no token while connecting, sending, reading and decoding used
+  `Authorization: Bearer` in the output it quotes, so it does not speak for `api-key`.
