@@ -155,7 +155,7 @@ def test_serve_refuses_a_documentation_url_under_channels(field, value, auth, re
     assert field in message
     assert f"CANTUS_SERVE_{field.upper()}" in message
     assert value in message
-    assert "/channels/" in message
+    assert "Routes declared under /channels/ skip the remote gate" in message
     assert [str(w.message) for w in recwarn.list] == []
 
 
@@ -169,7 +169,7 @@ def test_serve_refuses_a_documentation_url_under_channels(field, value, auth, re
 )
 @pytest.mark.parametrize("auth", [Settings, _bearer], ids=["auth-none", "auth-bearer"])
 def test_serve_refuses_a_documentation_url_with_a_path_parameter(field, value, auth, recwarn):
-    """A parameter can make the route answer under /channels/, which no check looks at."""
+    """A documentation route has a fixed path (D23); since T-0060 the checks are not the reason."""
     with pytest.raises(ValueError) as raised:
         _app(auth(allow_unauthenticated_remote=True, **{field: value}))
 
@@ -178,6 +178,7 @@ def test_serve_refuses_a_documentation_url_with_a_path_parameter(field, value, a
     assert f"CANTUS_SERVE_{field.upper()}" in message
     assert value in message
     assert "path parameter" in message
+    assert "/channels/" not in message
     assert [str(w.message) for w in recwarn.list] == []
 
 

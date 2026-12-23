@@ -1,0 +1,689 @@
+Rows 1, 2, 3, 8b, 9, 10 and 11 on the unchanged cantus/serve/_guard.py of 970c999, 2026-12-23.
+Rows 4 to 7, 8a and 19 (green when written) are in the same file and pass.
+
+============================= test session starts ==============================
+platform darwin -- Python 3.13.11, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/dev/schola-cantorum/cantus/.claude/worktrees/xenodochial-gauss-2bc774
+configfile: pyproject.toml
+plugins: platformdirs-4.16.0, cov-7.1.0, recording-0.15.0, anyio-4.16.0, huggingface_hub-2.8.0, respx-0.23.1
+collected 226 items
+
+tests/serve/test_channels_exemption.py ................................. [ 14%]
+........................................................................ [ 46%]
+.......FFFFFFFFFFFF.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 78%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                        [100%]
+
+=================================== FAILURES ===================================
+E   AssertionError: assert (200, {'decla...{agent}/run'}) == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused origin: POST "/bot/run" origin="http://evil.example:9" advice="a web page at this origin sent the request; if the page is yours, add its origin to allowed_origins (a page on another origin also needs CORS middleware of your own); otherwise nothing needs changing"
+tests/serve/test_channels_exemption.py:273: AssertionError: assert (200, {'decla...{agent}/run'}) == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...{agent}/run'}) == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused origin: POST "/api/bot/run" origin="http://evil.example:9" advice="a web page at this origin sent the request; if the page is yours, add its origin to allowed_origins (a page on another origin also needs CORS middleware of your own); otherwise nothing needs changing"
+tests/serve/test_channels_exemption.py:273: AssertionError: assert (200, {'decla...{agent}/run'}) == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...{agent}/run'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused host: POST "/bot/run" host="evil.example" forwarding="none" advice="open http://localhost:8765 or http://127.0.0.1:8765; a name of your own for this machine can go in allowed_hosts"
+tests/serve/test_channels_exemption.py:273: AssertionError: assert (200, {'decla...{agent}/run'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...{agent}/run'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused host: POST "/api/bot/run" host="evil.example" forwarding="none" advice="open http://localhost:8765 or http://127.0.0.1:8765; a name of your own for this machine can go in allowed_hosts"
+tests/serve/test_channels_exemption.py:273: AssertionError: assert (200, {'decla...{agent}/run'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...{agent}/run'}) == (403, {'detai...hentication'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused remote: POST "/bot/run" address="127.0.0.1:8765" forwarding="x-forwarded-for"
+tests/serve/test_channels_exemption.py:273: AssertionError: assert (200, {'decla...{agent}/run'}) == (403, {'detai...hentication'})
+E   AssertionError: assert (200, {'decla...{agent}/run'}) == (403, {'detai...hentication'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused remote: POST "/api/bot/run" address="127.0.0.1:8765" forwarding="x-forwarded-for"
+tests/serve/test_channels_exemption.py:273: AssertionError: assert (200, {'decla...{agent}/run'}) == (403, {'detai...hentication'})
+E   AssertionError: assert (200, {'decla...{agent}/run'}) == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused origin: POST "/bot/run" origin="http://evil.example:9" advice="a web page at this origin sent the request; if the page is yours, add its origin to allowed_origins (a page on another origin also needs CORS middleware of your own); otherwise nothing needs changing"
+tests/serve/test_channels_exemption.py:273: AssertionError: assert (200, {'decla...{agent}/run'}) == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...{agent}/run'}) == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused origin: POST "/api/bot/run" origin="http://evil.example:9" advice="a web page at this origin sent the request; if the page is yours, add its origin to allowed_origins (a page on another origin also needs CORS middleware of your own); otherwise nothing needs changing"
+tests/serve/test_channels_exemption.py:273: AssertionError: assert (200, {'decla...{agent}/run'}) == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...{agent}/run'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused host: POST "/bot/run" host="evil.example" forwarding="none" advice="open http://localhost:8765 or http://127.0.0.1:8765; a name of your own for this machine can go in allowed_hosts"
+tests/serve/test_channels_exemption.py:273: AssertionError: assert (200, {'decla...{agent}/run'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...{agent}/run'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused host: POST "/api/bot/run" host="evil.example" forwarding="none" advice="open http://localhost:8765 or http://127.0.0.1:8765; a name of your own for this machine can go in allowed_hosts"
+tests/serve/test_channels_exemption.py:273: AssertionError: assert (200, {'decla...{agent}/run'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...{agent}/run'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused host: POST "/bot/run" host="evil.example" forwarding="x-forwarded-for" advice="this request came through a relay: send a credential, turning authentication on first if it is off; add the relay's host name to allowed_hosts only with authentication on"
+tests/serve/test_channels_exemption.py:273: AssertionError: assert (200, {'decla...{agent}/run'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...{agent}/run'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused host: POST "/api/bot/run" host="evil.example" forwarding="x-forwarded-for" advice="this request came through a relay: send a credential, turning authentication on first if it is off; add the relay's host name to allowed_hosts only with authentication on"
+tests/serve/test_channels_exemption.py:273: AssertionError: assert (200, {'decla...{agent}/run'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, 'page at the root') == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:302: AssertionError: assert (200, 'page at the root') == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, 'page at the root') == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:302: AssertionError: assert (200, 'page at the root') == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, 'page at the root') == (403, {'detai...hentication'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:302: AssertionError: assert (200, 'page at the root') == (403, {'detai...hentication'})
+E   AssertionError: assert (200, 'page at the root') == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:302: AssertionError: assert (200, 'page at the root') == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, 'page at the root') == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:302: AssertionError: assert (200, 'page at the root') == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, 'page at the root') == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:302: AssertionError: assert (200, 'page at the root') == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, 'page at the root') == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:302: AssertionError: assert (200, 'page at the root') == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, 'page at the root') == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:302: AssertionError: assert (200, 'page at the root') == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, 'page at the root') == (403, {'detai...hentication'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:302: AssertionError: assert (200, 'page at the root') == (403, {'detai...hentication'})
+E   AssertionError: assert (200, 'page at the root') == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:302: AssertionError: assert (200, 'page at the root') == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, 'page at the root') == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:302: AssertionError: assert (200, 'page at the root') == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, 'page at the root') == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:302: AssertionError: assert (200, 'page at the root') == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, 'page under channels') == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:302: AssertionError: assert (200, 'page under channels') == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, 'page under channels') == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:302: AssertionError: assert (200, 'page under channels') == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, 'page under channels') == (403, {'detai...hentication'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:302: AssertionError: assert (200, 'page under channels') == (403, {'detai...hentication'})
+E   AssertionError: assert (200, 'page under channels') == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:302: AssertionError: assert (200, 'page under channels') == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, 'page under channels') == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:302: AssertionError: assert (200, 'page under channels') == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, 'page under channels') == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:302: AssertionError: assert (200, 'page under channels') == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...{path:path}'}) == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'decla...{path:path}'}) == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...{path:path}'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'decla...{path:path}'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...{path:path}'}) == (403, {'detai...hentication'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'decla...{path:path}'}) == (403, {'detai...hentication'})
+E   AssertionError: assert (200, {'decla...{path:path}'}) == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'decla...{path:path}'}) == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...{path:path}'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'decla...{path:path}'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...{path:path}'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'decla...{path:path}'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...{path:path}'}) == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'decla...{path:path}'}) == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...{path:path}'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'decla...{path:path}'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...{path:path}'}) == (403, {'detai...hentication'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'decla...{path:path}'}) == (403, {'detai...hentication'})
+E   AssertionError: assert (200, {'decla...{path:path}'}) == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'decla...{path:path}'}) == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...{path:path}'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'decla...{path:path}'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...{path:path}'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'decla...{path:path}'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'declared': '/{a}/x'}) == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'declared': '/{a}/x'}) == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, {'declared': '/{a}/x'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'declared': '/{a}/x'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'declared': '/{a}/x'}) == (403, {'detai...hentication'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'declared': '/{a}/x'}) == (403, {'detai...hentication'})
+E   AssertionError: assert (200, {'declared': '/{a}/x'}) == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'declared': '/{a}/x'}) == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, {'declared': '/{a}/x'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'declared': '/{a}/x'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'declared': '/{a}/x'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'declared': '/{a}/x'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla.../channels/x'}) == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'decla.../channels/x'}) == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla.../channels/x'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'decla.../channels/x'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla.../channels/x'}) == (403, {'detai...hentication'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'decla.../channels/x'}) == (403, {'detai...hentication'})
+E   AssertionError: assert (200, {'decla.../channels/x'}) == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'decla.../channels/x'}) == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla.../channels/x'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'decla.../channels/x'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla.../channels/x'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'decla.../channels/x'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'declared': '/run'}) == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'declared': '/run'}) == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, {'declared': '/run'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'declared': '/run'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'declared': '/run'}) == (403, {'detai...hentication'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'declared': '/run'}) == (403, {'detai...hentication'})
+E   AssertionError: assert (200, {'declared': '/run'}) == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'declared': '/run'}) == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, {'declared': '/run'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'declared': '/run'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'declared': '/run'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:321: AssertionError: assert (200, {'declared': '/run'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...{agent}/run'}) == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:334: AssertionError: assert (200, {'decla...{agent}/run'}) == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...{agent}/run'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:334: AssertionError: assert (200, {'decla...{agent}/run'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...{agent}/run'}) == (403, {'detai...hentication'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:334: AssertionError: assert (200, {'decla...{agent}/run'}) == (403, {'detai...hentication'})
+E   AssertionError: assert (200, {'decla...: '/{a}/{b}'}) == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:347: AssertionError: assert (200, {'decla...: '/{a}/{b}'}) == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...: '/{a}/{b}'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:347: AssertionError: assert (200, {'decla...: '/{a}/{b}'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...: '/{a}/{b}'}) == (403, {'detai...hentication'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:347: AssertionError: assert (200, {'decla...: '/{a}/{b}'}) == (403, {'detai...hentication'})
+E   AssertionError: assert (200, {'decla...: '/{a}/{b}'}) == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:347: AssertionError: assert (200, {'decla...: '/{a}/{b}'}) == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...: '/{a}/{b}'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:347: AssertionError: assert (200, {'decla...: '/{a}/{b}'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, {'decla...: '/{a}/{b}'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:347: AssertionError: assert (200, {'decla...: '/{a}/{b}'}) == (400, {'detai...not allowed'})
+E   RuntimeError: matcher failed
+tests/serve/test_channels_exemption.py:355: RuntimeError: matcher failed
+E   AssertionError: assert (200, '{}') == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:374: AssertionError: assert (200, '{}') == (403, {'detai...not allowed'})
+E   RuntimeError: matcher failed
+tests/serve/test_channels_exemption.py:355: RuntimeError: matcher failed
+E   AssertionError: assert (200, '{}') == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:374: AssertionError: assert (200, '{}') == (400, {'detai...not allowed'})
+E   RuntimeError: matcher failed
+tests/serve/test_channels_exemption.py:355: RuntimeError: matcher failed
+E   AssertionError: assert (200, '{}') == (403, {'detai...hentication'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:374: AssertionError: assert (200, '{}') == (403, {'detai...hentication'})
+E   RuntimeError: matcher failed
+tests/serve/test_channels_exemption.py:355: RuntimeError: matcher failed
+E   AssertionError: assert (200, '{}') == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:374: AssertionError: assert (200, '{}') == (403, {'detai...not allowed'})
+E   RuntimeError: matcher failed
+tests/serve/test_channels_exemption.py:355: RuntimeError: matcher failed
+E   AssertionError: assert (200, '{}') == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:374: AssertionError: assert (200, '{}') == (400, {'detai...not allowed'})
+E   RuntimeError: matcher failed
+tests/serve/test_channels_exemption.py:355: RuntimeError: matcher failed
+E   AssertionError: assert (200, '{}') == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:374: AssertionError: assert (200, '{}') == (400, {'detai...not allowed'})
+E   AssertionError: assert '/{room}/ws' == 403
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused origin: WEBSOCKET "/bot/ws" origin="http://evil.example:9" advice="a web page at this origin sent the request; if the page is yours, add its origin to allowed_origins (a page on another origin also needs CORS middleware of your own); otherwise nothing needs changing"
+tests/serve/test_channels_exemption.py:388: AssertionError: assert '/{room}/ws' == 403
+E   AssertionError: assert '/{room}/ws' == 403
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused origin: WEBSOCKET "/api/bot/ws" origin="http://evil.example:9" advice="a web page at this origin sent the request; if the page is yours, add its origin to allowed_origins (a page on another origin also needs CORS middleware of your own); otherwise nothing needs changing"
+tests/serve/test_channels_exemption.py:388: AssertionError: assert '/{room}/ws' == 403
+E   AssertionError: assert '/{room}/ws' == 400
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused host: WEBSOCKET "/bot/ws" host="evil.example" forwarding="none" advice="open http://localhost:8765 or http://127.0.0.1:8765; a name of your own for this machine can go in allowed_hosts"
+tests/serve/test_channels_exemption.py:388: AssertionError: assert '/{room}/ws' == 400
+E   AssertionError: assert '/{room}/ws' == 400
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused host: WEBSOCKET "/api/bot/ws" host="evil.example" forwarding="none" advice="open http://localhost:8765 or http://127.0.0.1:8765; a name of your own for this machine can go in allowed_hosts"
+tests/serve/test_channels_exemption.py:388: AssertionError: assert '/{room}/ws' == 400
+E   AssertionError: assert '/{room}/ws' == 403
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused remote: WEBSOCKET "/bot/ws" address="127.0.0.1:8765" forwarding="x-forwarded-for"
+tests/serve/test_channels_exemption.py:388: AssertionError: assert '/{room}/ws' == 403
+E   AssertionError: assert '/{room}/ws' == 403
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused remote: WEBSOCKET "/api/bot/ws" address="127.0.0.1:8765" forwarding="x-forwarded-for"
+tests/serve/test_channels_exemption.py:388: AssertionError: assert '/{room}/ws' == 403
+E   AssertionError: assert '/{room}/ws' == 403
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused origin: WEBSOCKET "/bot/ws" origin="http://evil.example:9" advice="a web page at this origin sent the request; if the page is yours, add its origin to allowed_origins (a page on another origin also needs CORS middleware of your own); otherwise nothing needs changing"
+tests/serve/test_channels_exemption.py:388: AssertionError: assert '/{room}/ws' == 403
+E   AssertionError: assert '/{room}/ws' == 403
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused origin: WEBSOCKET "/api/bot/ws" origin="http://evil.example:9" advice="a web page at this origin sent the request; if the page is yours, add its origin to allowed_origins (a page on another origin also needs CORS middleware of your own); otherwise nothing needs changing"
+tests/serve/test_channels_exemption.py:388: AssertionError: assert '/{room}/ws' == 403
+E   AssertionError: assert '/{room}/ws' == 400
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused host: WEBSOCKET "/bot/ws" host="evil.example" forwarding="none" advice="open http://localhost:8765 or http://127.0.0.1:8765; a name of your own for this machine can go in allowed_hosts"
+tests/serve/test_channels_exemption.py:388: AssertionError: assert '/{room}/ws' == 400
+E   AssertionError: assert '/{room}/ws' == 400
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused host: WEBSOCKET "/api/bot/ws" host="evil.example" forwarding="none" advice="open http://localhost:8765 or http://127.0.0.1:8765; a name of your own for this machine can go in allowed_hosts"
+tests/serve/test_channels_exemption.py:388: AssertionError: assert '/{room}/ws' == 400
+E   AssertionError: assert '/{room}/ws' == 400
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused host: WEBSOCKET "/bot/ws" host="evil.example" forwarding="x-forwarded-for" advice="this request came through a relay: send a credential, turning authentication on first if it is off; add the relay's host name to allowed_hosts only with authentication on"
+tests/serve/test_channels_exemption.py:388: AssertionError: assert '/{room}/ws' == 400
+E   AssertionError: assert '/{room}/ws' == 400
+------------------------------ Captured log call -------------------------------
+WARNING  cantus.serve:_guard.py:173 refused host: WEBSOCKET "/api/bot/ws" host="evil.example" forwarding="x-forwarded-for" advice="this request came through a relay: send a credential, turning authentication on first if it is off; add the relay's host name to allowed_hosts only with authentication on"
+tests/serve/test_channels_exemption.py:388: AssertionError: assert '/{room}/ws' == 400
+E   AssertionError: assert '/ws' == 403
+     +  where '/ws' = _handshake(<cantus.serve._aliases.CantusFastAPI object at 0x1106e0e10>, '/channels/ws', {'content-type': 'application/json', 'origin': 'http://evil.example:9', 'connection': 'upgrade', 'sec-websocket-key': 'testserver==', ...})
+tests/serve/test_channels_exemption.py:398: AssertionError: assert '/ws' == 403
+E   AssertionError: assert [{'type': 'we...'reason': ''}] == [{'type': 'we...'reason': ''}]
+      
+      At index 0 diff: {'type': 'websocket.accept', 'subprotocol': None, 'headers': []} != {'type': 'websocket.close', 'code': 1008, 'reason': ''}
+      Left contains 2 more items, first extra item: {'type': 'websocket.send', 'text': '/{room}/ws'}
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:428: AssertionError: assert [{'type': 'we...'reason': ''}] == [{'type': 'we...'reason': ''}]
+E   AssertionError: assert (404, {'detail': 'Not Found'}) == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 404 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:445: AssertionError: assert (404, {'detail': 'Not Found'}) == (403, {'detai...not allowed'})
+E   AssertionError: assert (404, {'detail': 'Not Found'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 404 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:445: AssertionError: assert (404, {'detail': 'Not Found'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (404, {'detail': 'Not Found'}) == (403, {'detai...hentication'})
+      
+      At index 0 diff: 404 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:445: AssertionError: assert (404, {'detail': 'Not Found'}) == (403, {'detai...hentication'})
+E   AssertionError: assert (404, {'detail': 'Not Found'}) == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 404 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:445: AssertionError: assert (404, {'detail': 'Not Found'}) == (403, {'detai...not allowed'})
+E   AssertionError: assert (404, {'detail': 'Not Found'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 404 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:445: AssertionError: assert (404, {'detail': 'Not Found'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (404, {'detail': 'Not Found'}) == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 404 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:445: AssertionError: assert (404, {'detail': 'Not Found'}) == (400, {'detai...not allowed'})
+E   AssertionError: assert (307, '') == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 307 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:445: AssertionError: assert (307, '') == (403, {'detai...not allowed'})
+E   AssertionError: assert (307, '') == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 307 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:445: AssertionError: assert (307, '') == (400, {'detai...not allowed'})
+E   AssertionError: assert (307, '') == (403, {'detai...hentication'})
+      
+      At index 0 diff: 307 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:445: AssertionError: assert (307, '') == (403, {'detai...hentication'})
+E   AssertionError: assert (307, '') == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 307 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:445: AssertionError: assert (307, '') == (403, {'detai...not allowed'})
+E   AssertionError: assert (307, '') == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 307 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:445: AssertionError: assert (307, '') == (400, {'detai...not allowed'})
+E   AssertionError: assert (307, '') == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 307 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:445: AssertionError: assert (307, '') == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, 'page under channels') == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:459: AssertionError: assert (200, 'page under channels') == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, 'page under channels') == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:459: AssertionError: assert (200, 'page under channels') == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, 'page under channels') == (403, {'detai...hentication'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:459: AssertionError: assert (200, 'page under channels') == (403, {'detai...hentication'})
+E   AssertionError: assert (200, 'page under channels') == (403, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:459: AssertionError: assert (200, 'page under channels') == (403, {'detai...not allowed'})
+E   AssertionError: assert (200, 'page under channels') == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:459: AssertionError: assert (200, 'page under channels') == (400, {'detai...not allowed'})
+E   AssertionError: assert (200, 'page under channels') == (400, {'detai...not allowed'})
+      
+      At index 0 diff: 200 != 400
+      Use -v to get more diff
+tests/serve/test_channels_exemption.py:459: AssertionError: assert (200, 'page under channels') == (400, {'detai...not allowed'})
+=========================== short test summary info ============================
+FAILED tests/serve/test_channels_exemption.py::test_a_parameterised_first_segment_is_refused_as_on_any_other_path[auth-none-origin-no-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_parameterised_first_segment_is_refused_as_on_any_other_path[auth-none-origin-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_parameterised_first_segment_is_refused_as_on_any_other_path[auth-none-host-no-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_parameterised_first_segment_is_refused_as_on_any_other_path[auth-none-host-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_parameterised_first_segment_is_refused_as_on_any_other_path[auth-none-relayed-no-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_parameterised_first_segment_is_refused_as_on_any_other_path[auth-none-relayed-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_parameterised_first_segment_is_refused_as_on_any_other_path[auth-bearer-origin-no-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_parameterised_first_segment_is_refused_as_on_any_other_path[auth-bearer-origin-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_parameterised_first_segment_is_refused_as_on_any_other_path[auth-bearer-host-no-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_parameterised_first_segment_is_refused_as_on_any_other_path[auth-bearer-host-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_parameterised_first_segment_is_refused_as_on_any_other_path[auth-bearer-relayed-no-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_parameterised_first_segment_is_refused_as_on_any_other_path[auth-bearer-relayed-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_static_mount_at_the_root_is_checked_under_channels[/channels/..%2Findex.html-auth-none-origin]
+FAILED tests/serve/test_channels_exemption.py::test_a_static_mount_at_the_root_is_checked_under_channels[/channels/..%2Findex.html-auth-none-host]
+FAILED tests/serve/test_channels_exemption.py::test_a_static_mount_at_the_root_is_checked_under_channels[/channels/..%2Findex.html-auth-none-relayed]
+FAILED tests/serve/test_channels_exemption.py::test_a_static_mount_at_the_root_is_checked_under_channels[/channels/..%2Findex.html-auth-bearer-origin]
+FAILED tests/serve/test_channels_exemption.py::test_a_static_mount_at_the_root_is_checked_under_channels[/channels/..%2Findex.html-auth-bearer-host]
+FAILED tests/serve/test_channels_exemption.py::test_a_static_mount_at_the_root_is_checked_under_channels[/channels/..%2Findex.html-auth-bearer-relayed]
+FAILED tests/serve/test_channels_exemption.py::test_a_static_mount_at_the_root_is_checked_under_channels[/channels/%2e%2e%2findex.html-auth-none-origin]
+FAILED tests/serve/test_channels_exemption.py::test_a_static_mount_at_the_root_is_checked_under_channels[/channels/%2e%2e%2findex.html-auth-none-host]
+FAILED tests/serve/test_channels_exemption.py::test_a_static_mount_at_the_root_is_checked_under_channels[/channels/%2e%2e%2findex.html-auth-none-relayed]
+FAILED tests/serve/test_channels_exemption.py::test_a_static_mount_at_the_root_is_checked_under_channels[/channels/%2e%2e%2findex.html-auth-bearer-origin]
+FAILED tests/serve/test_channels_exemption.py::test_a_static_mount_at_the_root_is_checked_under_channels[/channels/%2e%2e%2findex.html-auth-bearer-host]
+FAILED tests/serve/test_channels_exemption.py::test_a_static_mount_at_the_root_is_checked_under_channels[/channels/%2e%2e%2findex.html-auth-bearer-relayed]
+FAILED tests/serve/test_channels_exemption.py::test_a_static_mount_at_the_root_is_checked_under_channels[/channels/page.txt-auth-none-origin]
+FAILED tests/serve/test_channels_exemption.py::test_a_static_mount_at_the_root_is_checked_under_channels[/channels/page.txt-auth-none-host]
+FAILED tests/serve/test_channels_exemption.py::test_a_static_mount_at_the_root_is_checked_under_channels[/channels/page.txt-auth-none-relayed]
+FAILED tests/serve/test_channels_exemption.py::test_a_static_mount_at_the_root_is_checked_under_channels[/channels/page.txt-auth-bearer-origin]
+FAILED tests/serve/test_channels_exemption.py::test_a_static_mount_at_the_root_is_checked_under_channels[/channels/page.txt-auth-bearer-host]
+FAILED tests/serve/test_channels_exemption.py::test_a_static_mount_at_the_root_is_checked_under_channels[/channels/page.txt-auth-bearer-relayed]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[catch-all-auth-none-origin]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[catch-all-auth-none-host]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[catch-all-auth-none-relayed]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[catch-all-auth-bearer-origin]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[catch-all-auth-bearer-host]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[catch-all-auth-bearer-relayed]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[double-slash-auth-none-origin]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[double-slash-auth-none-host]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[double-slash-auth-none-relayed]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[double-slash-auth-bearer-origin]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[double-slash-auth-bearer-host]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[double-slash-auth-bearer-relayed]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[root-sub-app-auth-none-origin]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[root-sub-app-auth-none-host]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[root-sub-app-auth-none-relayed]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[root-sub-app-auth-bearer-origin]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[root-sub-app-auth-bearer-host]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[root-sub-app-auth-bearer-relayed]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[root-sub-app-own-channels-auth-none-origin]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[root-sub-app-own-channels-auth-none-host]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[root-sub-app-own-channels-auth-none-relayed]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[root-sub-app-own-channels-auth-bearer-origin]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[root-sub-app-own-channels-auth-bearer-host]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[root-sub-app-own-channels-auth-bearer-relayed]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[included-auth-none-origin]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[included-auth-none-host]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[included-auth-none-relayed]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[included-auth-bearer-origin]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[included-auth-bearer-host]
+FAILED tests/serve/test_channels_exemption.py::test_other_routes_that_answer_under_channels_are_checked[included-auth-bearer-relayed]
+FAILED tests/serve/test_channels_exemption.py::test_the_app_mounted_in_another_application_checks_the_same_paths[origin]
+FAILED tests/serve/test_channels_exemption.py::test_the_app_mounted_in_another_application_checks_the_same_paths[host]
+FAILED tests/serve/test_channels_exemption.py::test_the_app_mounted_in_another_application_checks_the_same_paths[relayed]
+FAILED tests/serve/test_channels_exemption.py::test_a_students_route_on_a_channel_path_with_another_method_is_checked[auth-none-origin]
+FAILED tests/serve/test_channels_exemption.py::test_a_students_route_on_a_channel_path_with_another_method_is_checked[auth-none-host]
+FAILED tests/serve/test_channels_exemption.py::test_a_students_route_on_a_channel_path_with_another_method_is_checked[auth-none-relayed]
+FAILED tests/serve/test_channels_exemption.py::test_a_students_route_on_a_channel_path_with_another_method_is_checked[auth-bearer-origin]
+FAILED tests/serve/test_channels_exemption.py::test_a_students_route_on_a_channel_path_with_another_method_is_checked[auth-bearer-host]
+FAILED tests/serve/test_channels_exemption.py::test_a_students_route_on_a_channel_path_with_another_method_is_checked[auth-bearer-relayed]
+FAILED tests/serve/test_channels_exemption.py::test_a_route_that_cannot_be_placed_is_checked[auth-none-origin-_RaisingMatcher]
+FAILED tests/serve/test_channels_exemption.py::test_a_route_that_cannot_be_placed_is_checked[auth-none-origin-_NoPath]
+FAILED tests/serve/test_channels_exemption.py::test_a_route_that_cannot_be_placed_is_checked[auth-none-host-_RaisingMatcher]
+FAILED tests/serve/test_channels_exemption.py::test_a_route_that_cannot_be_placed_is_checked[auth-none-host-_NoPath]
+FAILED tests/serve/test_channels_exemption.py::test_a_route_that_cannot_be_placed_is_checked[auth-none-relayed-_RaisingMatcher]
+FAILED tests/serve/test_channels_exemption.py::test_a_route_that_cannot_be_placed_is_checked[auth-none-relayed-_NoPath]
+FAILED tests/serve/test_channels_exemption.py::test_a_route_that_cannot_be_placed_is_checked[auth-bearer-origin-_RaisingMatcher]
+FAILED tests/serve/test_channels_exemption.py::test_a_route_that_cannot_be_placed_is_checked[auth-bearer-origin-_NoPath]
+FAILED tests/serve/test_channels_exemption.py::test_a_route_that_cannot_be_placed_is_checked[auth-bearer-host-_RaisingMatcher]
+FAILED tests/serve/test_channels_exemption.py::test_a_route_that_cannot_be_placed_is_checked[auth-bearer-host-_NoPath]
+FAILED tests/serve/test_channels_exemption.py::test_a_route_that_cannot_be_placed_is_checked[auth-bearer-relayed-_RaisingMatcher]
+FAILED tests/serve/test_channels_exemption.py::test_a_route_that_cannot_be_placed_is_checked[auth-bearer-relayed-_NoPath]
+FAILED tests/serve/test_channels_exemption.py::test_a_websocket_behind_a_parameter_is_refused_as_on_any_other_path[auth-none-origin-no-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_websocket_behind_a_parameter_is_refused_as_on_any_other_path[auth-none-origin-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_websocket_behind_a_parameter_is_refused_as_on_any_other_path[auth-none-host-no-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_websocket_behind_a_parameter_is_refused_as_on_any_other_path[auth-none-host-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_websocket_behind_a_parameter_is_refused_as_on_any_other_path[auth-none-relayed-no-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_websocket_behind_a_parameter_is_refused_as_on_any_other_path[auth-none-relayed-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_websocket_behind_a_parameter_is_refused_as_on_any_other_path[auth-bearer-origin-no-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_websocket_behind_a_parameter_is_refused_as_on_any_other_path[auth-bearer-origin-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_websocket_behind_a_parameter_is_refused_as_on_any_other_path[auth-bearer-host-no-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_websocket_behind_a_parameter_is_refused_as_on_any_other_path[auth-bearer-host-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_websocket_behind_a_parameter_is_refused_as_on_any_other_path[auth-bearer-relayed-no-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_websocket_behind_a_parameter_is_refused_as_on_any_other_path[auth-bearer-relayed-root-path]
+FAILED tests/serve/test_channels_exemption.py::test_a_websocket_on_an_included_router_behind_a_parameter_is_checked
+FAILED tests/serve/test_channels_exemption.py::test_without_the_denial_extension_the_websocket_under_channels_is_closed_with_1008
+FAILED tests/serve/test_channels_exemption.py::test_a_path_under_channels_that_no_route_serves_is_checked[/channels/nope-404-auth-none-origin]
+FAILED tests/serve/test_channels_exemption.py::test_a_path_under_channels_that_no_route_serves_is_checked[/channels/nope-404-auth-none-host]
+FAILED tests/serve/test_channels_exemption.py::test_a_path_under_channels_that_no_route_serves_is_checked[/channels/nope-404-auth-none-relayed]
+FAILED tests/serve/test_channels_exemption.py::test_a_path_under_channels_that_no_route_serves_is_checked[/channels/nope-404-auth-bearer-origin]
+FAILED tests/serve/test_channels_exemption.py::test_a_path_under_channels_that_no_route_serves_is_checked[/channels/nope-404-auth-bearer-host]
+FAILED tests/serve/test_channels_exemption.py::test_a_path_under_channels_that_no_route_serves_is_checked[/channels/nope-404-auth-bearer-relayed]
+FAILED tests/serve/test_channels_exemption.py::test_a_path_under_channels_that_no_route_serves_is_checked[/channels/demo/-307-auth-none-origin]
+FAILED tests/serve/test_channels_exemption.py::test_a_path_under_channels_that_no_route_serves_is_checked[/channels/demo/-307-auth-none-host]
+FAILED tests/serve/test_channels_exemption.py::test_a_path_under_channels_that_no_route_serves_is_checked[/channels/demo/-307-auth-none-relayed]
+FAILED tests/serve/test_channels_exemption.py::test_a_path_under_channels_that_no_route_serves_is_checked[/channels/demo/-307-auth-bearer-origin]
+FAILED tests/serve/test_channels_exemption.py::test_a_path_under_channels_that_no_route_serves_is_checked[/channels/demo/-307-auth-bearer-host]
+FAILED tests/serve/test_channels_exemption.py::test_a_path_under_channels_that_no_route_serves_is_checked[/channels/demo/-307-auth-bearer-relayed]
+FAILED tests/serve/test_channels_exemption.py::test_a_frontend_at_the_root_is_checked_under_channels[auth-none-origin]
+FAILED tests/serve/test_channels_exemption.py::test_a_frontend_at_the_root_is_checked_under_channels[auth-none-host]
+FAILED tests/serve/test_channels_exemption.py::test_a_frontend_at_the_root_is_checked_under_channels[auth-none-relayed]
+FAILED tests/serve/test_channels_exemption.py::test_a_frontend_at_the_root_is_checked_under_channels[auth-bearer-origin]
+FAILED tests/serve/test_channels_exemption.py::test_a_frontend_at_the_root_is_checked_under_channels[auth-bearer-host]
+FAILED tests/serve/test_channels_exemption.py::test_a_frontend_at_the_root_is_checked_under_channels[auth-bearer-relayed]
+======================= 113 failed, 113 passed in 2.98s ========================

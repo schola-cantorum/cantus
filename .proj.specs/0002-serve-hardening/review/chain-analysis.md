@@ -185,7 +185,10 @@ records hold no credential; run ids cannot leave their path segment. A documenta
 here; ids come from the coordinating session.
 
 1. **K1, before 0.7.1: decided, fix code and text** (user, 2026-12-23). T-0060, epic 0002, full pipeline. The epic is not done
-   until it lands. When it does, that ticket adds its result here.
+   until it lands. When it does, that ticket adds its result here. **Result (T-0060):** closed. The exemption holds only when the
+   route that serves the request is declared under `/channels/`; a path no route serves is checked. Run on a real `cantus serve`
+   and in Chromium against `main` and 0.7.0 (`reports/T-0060/stage8/README.md`). What is left needs a student's middleware that
+   rewrites the request, or a matcher of the student's own (`review/security-T-0060.md`, S3).
 2. **K2, K3, K4, K7: where does the client-side work go?** It is new behaviour: no proxy for loopback, hiding the known credential in server text, saying
    when a server that was up has changed. The first version said "one ticket in epic 0005" and left out an obstacle: that epic's spec is
    frozen (`.proj.specs/0005-tui-availability/ticket-rules.md`, section 1) and its trust boundary (`.proj.specs/0005-tui-availability/spec.en.md:309-314`) names "the token in the environment" among what is protected
