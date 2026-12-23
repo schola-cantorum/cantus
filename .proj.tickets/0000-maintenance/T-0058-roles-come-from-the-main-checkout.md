@@ -1,8 +1,8 @@
 ---
 id: T-0058
-title: Say that worktree sessions run the main checkout's role files, and how to check which model ran
+title: Keep the main checkout on main for the role files, and check which model a role ran on
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: []
 lightweight_reason: Documentation of the collaboration process only, in docs/agents/claude-orchestration.md. No change to cantus/ runtime behaviour or public API, and no workflow, dependency, guard-script or test change, so stage 7 does not run either.
 ---
@@ -12,8 +12,8 @@ lightweight_reason: Documentation of the collaboration process only, in docs/age
 T-0050 moved three Claude roles to new models. Its stage 8 needed four runs: sessions in worktrees that
 held the new role files still ran the old models while the main checkout sat on an old branch, and ran
 the new ones after the main checkout moved to `main`. The advice in
-`docs/agents/claude-orchestration.md` ("start a new session and confirm it in `/agents`") neither
-covered an edited role nor would have shown this.
+`docs/agents/claude-orchestration.md` ("start a new session and confirm it in `/agents`") did not
+cover an edited role and did not ask for the model that ran.
 
 The evidence is `.proj.specs/0000-maintenance/reports/T-0050/stage8.txt` on the branch of
 <https://github.com/schola-cantorum/cantus/pull/103>, not merged when this ticket was written. It is an
@@ -22,8 +22,13 @@ inference from before-and-after runs:
 - the load path was never observed;
 - every tested session had the main checkout's `.proj.handoffs` attached, so whether the main checkout
   is reached as the project root or through that directory is not told apart;
-- whether a running process reloads role files is unknown. One process that restarted after the main
-  checkout was updated did read the new files.
+- whether a running process reloads role files is unknown. A session already running when the main
+  checkout moved still ran the old model about 13 seconds later, but its own role files were old too.
+  One conversation ran the old models, then the new one after its process had restarted following the
+  move;
+- the official page says an edited role file is picked up "within a few seconds" without a restart (read
+  for T-0050 on 2026-12-22, recorded in that ticket). Text B is stricter than that page;
+- every run was on Claude Code 2.1.354.
 
 **Decision.** On 2026-12-23 the user approved the two texts below and this ticket's id
 (「採用並開 T-0058」), as relayed by the coordinating session.
@@ -42,7 +47,8 @@ Text B, replacing the sentence that begins "After adding or renaming a role, sta
 - `docs/agents/claude-orchestration.md`, section "Changing the assignment": texts A and B, re-wrapped to
   the file's width and not reworded.
 - A list, for the user, of the other sentences in `docs/agents/`, `AGENTS.md` and `CLAUDE.md` that the
-  two texts contradict or repeat. None of them is changed here: each is a further process-rule change.
+  two texts contradict or repeat, in `reports/T-0058/stage6.md`. None of them is changed here: each is
+  a further process-rule change.
 - Unchanged: `docs/agents/template-source.json`. It records the hash of the template's original file,
   not of the edited one, and T-0025, T-0043 and T-0050 left it too; `scripts/verify-project.py` does
   not compare it with this document.
@@ -55,18 +61,26 @@ Text B, replacing the sentence that begins "After adding or renaming a role, sta
    `docs/agents/claude-orchestration.md`, this ticket and `.proj.specs/0000-maintenance/reports/T-0058/`.
 3. Stage 8: the procedure of text B, performed once. In a Claude Code process started after the main
    checkout moved to `main`, one delegation to `harness-reviewer` without a `model` argument records
-   `claude-opus-5-6` at `high` in that subagent's own transcript.
+   `claude-opus-5-6` at `high` in that subagent's own transcript. This shows that the procedure works;
+   it cannot confirm text A, because the worktree's and the main checkout's role files are the same.
+4. `reports/T-0058/stage6.md` holds the list of other sentences, each with its file and line.
 
 ## 給使用者（zh-TW）
 
-這張票把 T-0050 實測學到的兩件事寫進 `docs/agents/claude-orchestration.md`：
+這張票把 T-0050 實測之後的兩項做法寫進 `docs/agents/claude-orchestration.md`：
 
 - 主 checkout 要停在最新的 `main`。在 worktree 開的 session，實測時用的是主 checkout 的角色檔，不是
   worktree 自己那一份；主 checkout 留在舊 branch，就會繼續用舊模型。這是從前後幾次執行推論的，沒有直接看到載入路徑。
 - 新增、改名或修改角色之後，要開新的 Claude Code process，不帶 `model` 委派一次，再從那個 subagent 的紀錄檔
   確認模型和 effort。確認之前，委派時自己帶上 `model`。
 
-兩段文字照你 2026-12-23 核准的版本，只重新斷行。其他文件裡和這兩段重複或衝突的句子只列出來給你決定，這張票不改。
+有三個限制：實測的 session 都掛了主 checkout 的 `.proj.handoffs`，分不出是不是因此才讀到主 checkout；執行中的
+process 會不會自己重新載入角色檔，還不知道；官方頁面說改過的角色檔幾秒內就會生效、不必重啟，所以這裡的做法比官方說法保守。
+
+完成的樣子：兩段文字照你 2026-12-23 核准的版本寫進文件，只重新斷行；照新步驟實際委派一次 reviewer，紀錄檔顯示
+Opus 5.6、effort `high`；其他文件裡和這兩段重複或衝突的句子列在 `reports/T-0058/stage6.md` 給你決定，這張票不改。
+
+建議先合入 PR #103：文件引用的 T-0050 實測紀錄在那個 PR 裡，`main` 上的 T-0050 票目前還寫著實測沒通過。
 
 ## Comments
 
@@ -92,3 +106,13 @@ Text B, replacing the sentence that begins "After adding or renaming a role, sta
   | paths | `git diff --name-only` against `main` | only the paths AC 2 lists | AC 2 | — |
   | structure | `scripts/verify-project.py` | PASS | AC 2 | it does not read this section |
   | wording | one stage-6 review | `reports/T-0058/stage6.md` | AC 1 | the load path itself stays unobserved, as text A says |
+
+- Stage 6 (2026-12-23): one fresh `harness-reviewer` run covering both axes, as the coordinating session
+  asked, instead of the two runs `/code-review` describes. No high-severity finding. Dispositions and the
+  list of other sentences: `.proj.specs/0000-maintenance/reports/T-0058/stage6.md`. The fixes touch only
+  `.proj.*` files, so no further review is needed. Stage 7 does not run: the diff has no workflow,
+  dependency or guard-script change.
+- Stage 8 (2026-12-23): AC 3 met. The stage 6 delegation, without a `model` argument, ran
+  `claude-opus-5-6` at `high` on Claude Code 2.1.354. Record: `reports/T-0058/stage8.txt`.
+- Landing order, for the user: merge PR #103 first. Until it lands, T-0050 on `main` says its stage 8 is
+  not met and the cause not confirmed, and the evidence this change cites is not on `main`.
