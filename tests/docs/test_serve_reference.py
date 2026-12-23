@@ -63,3 +63,47 @@ def test_the_quickstart_names_every_option_of_cantus_serve(page) -> None:
 
     assert len(options) >= 8
     assert options - named == set()
+
+
+# --- the final sweep: TR-66's statements, in the wordings the pages used ------------------
+
+_SWEPT = [
+    "protocols/serve.md",
+    "tui.md",
+    "quickstart-desktop.md",
+    "channels/line.md",
+    "channels/telegram.md",
+    "channels/discord.md",
+]
+_ENGLISH = [SITE / page for page in _SWEPT] + [ROOT / "docs/quickstart-desktop.md"]
+_ZH_TW = [SITE / "zh-tw" / page for page in _SWEPT]
+# The install and `cantus tui` statements are commands, so both locales share the pattern.
+_OLD_INSTALL = re.compile(r"pip install ['\"]?cantus\[")
+_TUI_ON_A_TUNNEL = re.compile(r"cantus tui\b(?=[^\n`]*--url https://)(?![^\n`]*--auth-mode)")
+_STATEMENTS = {
+    "documentation routes are public": (
+        re.compile(r"\bstays? public\b"),
+        re.compile("仍然公開"),
+    ),
+    "Host is not checked": (
+        re.compile(r"does not check (?:this for you|[^.\n]*\bHost\b)"),
+        re.compile("不會替你檢查"),
+    ),
+    "the old install command": (_OLD_INSTALL, _OLD_INSTALL),
+    "cantus tui on a tunnel without auth": (_TUI_ON_A_TUNNEL, _TUI_ON_A_TUNNEL),
+}
+
+
+@pytest.mark.parametrize("statement", list(_STATEMENTS))
+@pytest.mark.parametrize(
+    ("pages", "locale"), [(_ENGLISH, 0), (_ZH_TW, 1)], ids=["en", "zh-tw"]
+)
+def test_no_swept_page_makes_the_old_statement(pages, locale: int, statement: str) -> None:
+    pattern = _STATEMENTS[statement][locale]
+
+    # A shell command continued with `\` is read as one line.
+    texts = {page: re.sub(r"\\\n\s*", "", page.read_text(encoding="utf-8")) for page in pages}
+    found = {page.relative_to(ROOT).as_posix(): m[0] for page, text in texts.items()
+             if (m := pattern.search(text))}
+
+    assert found == {}
