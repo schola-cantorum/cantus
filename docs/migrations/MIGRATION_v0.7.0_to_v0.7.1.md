@@ -127,7 +127,8 @@ To run an open server on purpose, on a network you trust, set the opt-out:
 ### Documentation URLs must be fixed and outside `/channels/` (S2)
 
 `serve()` raises `ValueError`, in every auth mode, when `docs_url`, `openapi_url` or `redoc_url`
-starts with `/channels/` or contains `{`. Paths under `/channels/` skip the checks of this release.
+starts with `/channels/` or contains `{`. Routes declared under `/channels/` skip the checks of this
+release, and a documentation route has a fixed path.
 
 **Before (code for v0.7.0):**
 
@@ -614,7 +615,8 @@ curl http://127.0.0.1:8765/tools/echo \
 The checks run before any middleware you add with `app.add_middleware`, so your middleware (a
 request log, a counter, a rate limit) never sees a refused request; the refusals are in the server
 log ([L1](#refused-requests-are-logged-l1)). They also cover the routes you add after `serve()`
-returns. Under `/channels/` no check runs.
+returns, and a route such as `/{agent}/run` when it answers under `/channels/`. Only routes declared
+under `/channels/` are not checked.
 
 The checks do not ask for the credential; the routes do. With authentication on, a route of your own
 without `require_auth` can be called by anyone who can reach the server: add
@@ -884,11 +886,16 @@ authentication on again afterwards.
 
 ### Custom webhook channels belong under `/channels/` (C1)
 
-The checks skip every path under `/channels/`, where the channels cantus ships mount, because each
-verifies its platform's signature or secret. A `WebhookChannel` you wrote that mounts somewhere else
-is now checked like any other route, so a platform's request through a tunnel is refused. Mount it
-under `/channels/`, change the webhook URL you registered at the platform to the new path, and verify
-every request in the channel, as `handle` does here: nothing else does there.
+The checks skip the routes declared under `/channels/`, where the channels cantus ships mount,
+because each verifies its platform's signature or secret. A `WebhookChannel` you wrote that mounts
+somewhere else is now checked like any other route, so a platform's request through a tunnel is
+refused. Mount it under `/channels/`, change the webhook URL you registered at the platform to the
+exact URL that the new route answers (one that needs a redirect to get there, because a trailing
+slash is missing or extra, can be refused), and verify every request in the channel, as `handle`
+does here: nothing else does there. Declare the route as below; "A channel of your own",
+under "Local and remote requests" on the
+[`cantus.serve` page](https://github.com/schola-cantorum/cantus/blob/main/docs/site/protocols/serve.md)
+names routes that are checked even under `/channels/`.
 
 **Before (code for v0.7.0):**
 

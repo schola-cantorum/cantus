@@ -1,0 +1,15 @@
+== ticket
+commit 78a9b8f5f3dfcf13dd6d97c20f01768a0ba23f6e
+wheel cantus_agent-0.7.0-py3-none-any.whl sha256 4bd9ebba19ce81b76413370b757711860453964bc5588eb9a761f70086f25f26
+python 3.13.11 macOS-27.2.1-arm64-arm-64bit-Mach-O
+cantus 0.7.0 <scratch>/ticket/venv/lib/python3.13/site-packages/cantus/__init__.py
+fastapi 0.168.4 starlette 1.11.2 uvicorn 0.58.0
+== main
+commit 2e59aac4bdc87fa92760888fa1c78079ac8c7fa6
+wheel cantus_agent-0.7.0-py3-none-any.whl sha256 b8924d316918d46fd03dbabee6d2a0ce1691272d2d283198ed499964d6191c05
+python 3.13.11 macOS-27.2.1-arm64-arm-64bit-Mach-O
+cantus 0.7.0 <scratch>/main/venv/lib/python3.13/site-packages/cantus/__init__.py
+fastapi 0.168.4 starlette 1.11.2 uvicorn 0.58.0
+== v0.7.0 (PyPI)
+wheel cantus_agent-0.7.0-py3-none-any.whl sha256 a458a9a1b58014b98d941f683291b563d7b55a58024c7c623c74116f6e5deccc
+cantus 0.7.0 fastapi 0.168.4 starlette 1.11.2 uvicorn 0.58.0
