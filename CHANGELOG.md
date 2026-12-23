@@ -77,9 +77,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - 直接結束，結束狀態是 0：server（或中間的 proxy）回應轉址，而 `Location` 是某些無效的值，例如 `about:blank` 或 `http://xn--a/`；或 TLS 連線建立後收到損毀的資料。用 `--auth-mode api-key` 時，其中有的轉址（例如 `//xn--a/`）會讓錯誤畫面印出 API key：請換一個 key，也不要分享那個畫面。實測的這些情況裡，`bearer` 的 token 沒有被印出來。
   - 對按鍵沒有反應，連 `q` 也一樣：收到解壓縮後很大的回應，或 server 把回應傳得很慢時，可能持續很久，沒有時間上限。這時請關掉那個終端機視窗，或從別處結束該行程。
   - 修正排在 0.7.1 之後的版本；在那之前，請只連到自己信任的 server。如果一定要連到不完全信任、又需要認證的 server，請用 `bearer`（server 的 `auth_mode` 也要是 `bearer`），不要用 `api-key`：上面那種轉址在 `bearer` 下沒有印出憑證。那個 server 仍然會收到憑證，所以不要用別處也在用的 token。改用 `bearer` 只避開這一種情況；因為建不起 HTTP client 而當掉時，兩種模式都會印出憑證；把 token 送給 proxy 或別的程式的情況，兩種模式也都有。
-- **`h11` 0.16.0**：不需要 token，一個格式不正確的請求就能讓 `cantus serve` 停住幾秒到十幾秒，標頭更長時可能更久（0.7.0 也有）。`h11` 是 uvicorn 用來解析 HTTP 的套件；環境裡沒有 `httptools` 或 `zttp` 時用的就是它，`serve` extra 不會安裝那兩個套件。某種很長的無效標頭會讓它解析很久，而且發生在 cantus 檢查來源與憑證之前，所以開 auth 擋不住，也不會留下 `refused` 紀錄，只有 uvicorn 的 `Invalid HTTP request received.`（其他無效的請求也會印出這一行）。這段時間所有人的請求都要等，重複送就會停得更久；停止送之後，server 會自己恢復。
+- **`h11` 0.16.0**：不需要 token，一個格式不正確的請求就能讓 `cantus serve` 停住幾秒到十幾秒，標頭更長時可能更久（0.7.0 也有）。`h11` 是 uvicorn 用來解析 HTTP 的套件；環境裡 `httptools` 與 `zttp` 都沒有時，用的就是它，`serve` extra 不會安裝那兩個套件。某種很長的無效標頭會讓它解析很久，而且發生在 cantus 檢查來源與憑證之前，所以開 auth 擋不住，也不會留下 `refused` 紀錄，只有 uvicorn 的 `Invalid HTTP request received.`（其他無效的請求也會印出這一行）。這段時間所有人的請求都要等，重複送就會停得更久；停止送之後，server 會自己恢復。
   - 在同一台 Mac 上以 uvicorn 0.58.0 實測：3 萬個字元的標頭約停 3 秒，6 萬個約停 14 秒。
-  - 只綁 `127.0.0.1` 而且前面沒有 tunnel 或 proxy 時，其他電腦送不到這種請求，同一台電腦上的其他使用者仍然送得到。不要把 port 開放給不信任的網路。沒有找到 cantus 或 uvicorn 的設定可以限制它；經過 Cloudflare Tunnel 或其他 proxy 時會不會發生沒有實測，所以開 tunnel 時請當作可能發生，用完就關掉。
+  - 只綁 `127.0.0.1` 而且前面沒有 tunnel 或 proxy 時，其他電腦送不到這種請求，同一台電腦上的其他使用者仍然送得到。不要把 port 開放給不信任的網路。`cantus serve` 沒有可以限制它的設定；經過 Cloudflare Tunnel 或其他 proxy 時會不會發生沒有實測，所以開 tunnel 時請當作可能發生，用完就關掉。
   - 在 Chromium 裡沒有找到讓網頁觸發它的方法，但試的寫法不多，不能當成保證。
   - 沒有實測的還有：從別台電腦送、超過 6 萬個字元、Windows 與 Linux、其他瀏覽器、其他版本的 uvicorn 與 `h11`（不要假設降版能避開），以及換用別的 HTTP 解析套件。
   - 已經有人向上游提出修正，但還沒有合入（[python-hyper/h11#233](https://github.com/python-hyper/h11/pull/233)），也還沒有修正版。

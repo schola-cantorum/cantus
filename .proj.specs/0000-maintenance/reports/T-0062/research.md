@@ -19,7 +19,7 @@ separately; uvicorn asks for httptools only in its `standard` extra, which cantu
 its output is not in the repository.
 
 Colab is likely not affected in the environments on record: they hold `httptools==0.9.0` and `uvicorn==0.54.0`
-(`.proj.specs/0001-tool-rename-phase-one/reports/T-0010-colab/pip-freeze-ticket.txt:221`, `:690`), and by the order above uvicorn would pick httptools (inferred, not measured).
+(`.proj.specs/0001-tool-rename-phase-one/reports/T-0010-colab/pip-freeze-ticket.txt:221`, `:690`), and by the order above uvicorn would pick httptools (inferred, not measured; the order of 0.54.0 itself was not read).
 
 ## Measured
 
@@ -36,17 +36,17 @@ form of the input is in the pull request.
 | 60,000 | 400 after 14.25 s | 200 after 14.16 s |
 | 60,000 ordinary characters (control) | 401 after 0.003 s | – |
 
-Raw output: `timings.txt`. A first run the same day gave 0.88, 3.04, 6.93 and 14.37 s. 60,000 is where the measurement stopped, not a limit: h11's own
+Raw output: `timings.txt`. A first run the same day, whose output was not kept, gave 0.88, 3.04, 6.93 and 14.37 s. 60,000 is where the measurement stopped, not a limit: h11's own
 limit of 16 KiB applies to an event that has not arrived in full (`h11/_connection.py`), and a header that arrives in one read is not one (read).
 
-- Five requests of 30,000 characters at once: the other client waited 20.8 s (11.5 s in the first run); afterwards 0.004 s. So requests add up, and the server recovers.
+- Five requests of 30,000 characters at once: the other client waited 20.8 s (11.5 s in the first run; why the two differ so much was not examined); afterwards 0.004 s. So requests add up, and the server recovers.
 - `cantus serve` wrote no `refused` record: the parser answers before the application sees a request. uvicorn logs `Invalid HTTP request received.`, as for any other
   invalid request.
 - 0.7.0 (the source of the tag, same dependencies), 30,000 characters: 400 after 3.71 s, the other client 200 after 3.61 s (2.42 s and 2.31 s in the first run).
 - A web page: from a page on the server's own origin in Chromium 156, `fetch` with a header value of 30,000 spaces and a control character. **Only two of the
   forms tried say anything**, those with the spaces at the start: with NUL at the end the browser refused to send it, with VT it was answered 400 in 2 ms, while the
   same value given to the parser untrimmed takes it 3.59 s. So the browser must have removed the spaces (inferred; the Fetch standard asks for that). The other two
-  forms, with a character before the spaces, are fast for the parser whoever sends them (0.00 s) and prove nothing about the browser. No way was found for a page to
+  forms, with a character before the spaces, are fast for the parser whoever sends them (0.00 s) and prove nothing about the browser. The fifth line of `timings.txt`, spaces then `x`, is a legal value, as a control. No way was found for a page to
   do this; few were tried.
 
 To repeat it: start `cantus serve --auth-mode bearer` on a free port, send `GET /health` with a valid `Host` and one more header in the form the pull
@@ -56,10 +56,11 @@ repository does not carry a ready tool against an unfixed release; the pull requ
 ## Not measured
 
 A tunnel or a reverse proxy in front (whether it passes such a header on); another parser (`httptools`, `zttp`); the chunk header; more than
-60,000 characters; a sender on another machine, where a header can arrive in pieces; other uvicorn and h11 versions, older ones included; Linux and Windows; browsers
+60,000 characters; a sender on another machine, where a header can arrive in pieces; other uvicorn versions (apart from the 0.56.0 above, without output) and other h11 versions, older ones included; Linux and Windows; browsers
 other than Chromium.
 
 ## What a reader can do
 
-Bound to loopback without a relay, the server is not reachable from other machines; other users of the same machine still reach it. No
-setting of cantus or uvicorn was found that limits this, and none is recommended in the entry.
+Bound to loopback without a relay, the server is not reachable from other machines; other users of the same machine still reach it. `Settings` and
+the flags of `cantus serve` have nothing that limits this. uvicorn has three settings that come near, all read and none tried: `h11_max_incomplete_event_size` applies only to an event that
+has not arrived in full; `limit_concurrency` is checked after the parsing; `http` chooses another parser, and `cantus serve` does not pass it on. None is recommended in the entry.

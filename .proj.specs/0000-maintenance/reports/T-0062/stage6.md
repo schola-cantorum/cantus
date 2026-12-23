@@ -7,7 +7,7 @@ checkout did not change while they read. No high-severity finding.
 |---|---|---|---|
 | F1 | "Four forms tried in Chromium" overstates: two of them are fast for the parser whoever sends them | med | fixed: measured (`timings.txt`), the entry says few forms were tried and gives no guarantee |
 | F2 | It does not say the timing is on one machine, nor that 60,000 is not a limit | med | fixed, entry and research |
-| F3, S-7 | Unmeasured items missing from the entry | med | fixed: one line lists them |
+| F3, S-7 | Unmeasured items missing from the entry | med | fixed: one line lists them, except the tunnel, which the entry names above, and the chunk header, left out for the reason in the ticket |
 | F4 | "A fix is public" is not in the research, and sounds more settled than an unreviewed pull request | low | fixed, both |
 | F5, S-5 | Which parser is used: say it by what is installed; Colab's recorded environment has httptools | low | fixed, both; Colab is in the research as an inference |
 | F6, S-6 | The title suggests that an older h11 is safe | low | fixed |
@@ -24,4 +24,10 @@ checkout did not change while they read. No high-severity finding.
 | S-12, S-13 | 「畸形」, 「伺服器」 against the neighbours' words | low | fixed |
 | S-15 | No pull request link; the skill's use not recorded | low | the skill is recorded; no link, like the three entries on `cantus tui` above it |
 
-Both transcripts: `claude-opus-5-6`, effort `high`, Claude Code 2.1.354.
+Fixed in `60ee2dd`. Both transcripts: `claude-opus-5-6`, effort `high`, Claude Code 2.1.354.
+
+## Delta review of `60ee2dd`
+
+One fresh `harness-reviewer`, Spec axis, on the fix alone (`claude-opus-5-6`, `high`, 2.1.354): 0 high, 0 medium, 9 low, all fixed in the commit that adds this section. Two change the
+shipped entry, one phrase each: which parsers must both be absent (D3), and that it is `cantus serve` that has no setting (D1). D2 and D4 to D9 are in these records. By the
+one-review rule the two phrases were not sent to another round.
