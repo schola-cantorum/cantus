@@ -160,17 +160,19 @@ def test_a_custom_channels_http_route_stays_exempt(mount, path, kind, root_path,
 @ROOTS
 @pytest.mark.parametrize("kind", FOREIGN)
 @pytest.mark.parametrize(
-    ("mount", "path"),
+    ("mount", "path", "text"),
     [
-        (_websocket("/channels/live"), "/channels/live"),
-        (_included("/channels/demo", _websocket("/live")), "/channels/demo/live"),
+        (_websocket("/channels/live"), "/channels/live", "/channels/live"),
+        (_included("/channels/demo", _websocket("/live")), "/channels/demo/live", "/live"),
     ],
     ids=["route", "included-router"],
 )
-def test_a_custom_channels_websocket_stays_exempt(mount, path, kind, root_path, settings):
+def test_a_custom_channels_websocket_stays_exempt(
+    mount, path, text, kind, root_path, settings
+):
     app = _app(channel=mount, settings=settings())
 
-    assert path.endswith(_handshake(app, path, FOREIGN[kind], root_path))
+    assert _handshake(app, path, FOREIGN[kind], root_path) == text
 
 
 @pytest.mark.parametrize("kind", FOREIGN)

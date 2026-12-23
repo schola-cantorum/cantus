@@ -1,0 +1,151 @@
+Mutations of cantus/serve/_guard.py, one throwaway clone each, running tests/serve/test_channels_exemption.py.
+2026-12-23, fastapi 0.168.4. Each entry: the result, the tests that failed, up to two failing assertions.
+
+M0 control: 241 passed in 4.48s
+
+M1 exempt by prefix: 125 failed, 116 passed in 4.54s
+    test_a_channels_own_frontend_is_checked
+    test_a_frontend_at_the_root_is_checked_under_channels
+    test_a_parameterised_first_segment_is_refused_as_on_any_other_path
+    test_a_path_under_channels_that_no_route_serves_is_checked
+    test_a_preflight_for_a_channel_needs_its_origin_allowed_when_a_root_mount_takes_options
+    test_a_route_that_cannot_be_placed_is_checked
+    test_a_static_mount_at_the_root_is_checked_under_channels
+    test_a_students_route_on_a_channel_path_with_another_method_is_checked
+    test_a_websocket_behind_a_parameter_is_refused_as_on_any_other_path
+    test_a_websocket_on_an_included_router_behind_a_parameter_is_checked
+    test_other_routes_that_answer_under_channels_are_checked
+    test_the_app_mounted_in_another_application_checks_the_same_paths
+    test_the_guard_agrees_with_the_route_that_really_runs
+    test_the_lookup_runs_on_a_copy_and_only_for_paths_under_channels
+    test_without_the_denial_extension_the_websocket_under_channels_is_closed_with_1008
+       E   AssertionError: assert '/ws' == 403
+       E   AssertionError: assert '/{room}/ws' == 400
+
+M2 nothing exempt: 119 failed, 122 passed in 4.43s
+    test_a_channel_route_added_after_serve_stays_exempt
+    test_a_channel_route_stays_exempt_beside_a_students_wider_route
+    test_a_custom_channels_http_route_stays_exempt
+    test_a_custom_channels_websocket_stays_exempt
+    test_a_preflight_for_a_channel_needs_its_origin_allowed_when_a_root_mount_takes_options
+    test_the_app_mounted_in_another_application_checks_the_same_paths
+    test_the_guard_agrees_with_the_route_that_really_runs
+    test_the_lookup_runs_on_a_copy_and_only_for_paths_under_channels
+    test_the_shipped_channels_still_answer_beside_a_students_wider_route
+    test_the_wrong_method_on_a_channel_path_gets_the_channels_405
+       E   AssertionError: assert 400 == '/channels/live'
+       E   AssertionError: assert 400 == '/live'
+
+M3 included routers not opened: 36 failed, 205 passed in 4.58s
+    test_a_custom_channels_http_route_stays_exempt
+    test_a_custom_channels_websocket_stays_exempt
+       E   AssertionError: assert 400 == '/live'
+       E   AssertionError: assert 400 == 200
+
+M4 mount path without boundary slash: 12 failed, 229 passed in 4.48s
+    test_a_custom_channels_http_route_stays_exempt
+       E   AssertionError: assert 400 == 200
+       E   AssertionError: assert 403 == 200
+
+M5 paths with a parameter never exempt: 13 failed, 228 passed in 6.02s
+    test_a_custom_channels_http_route_stays_exempt
+    test_the_guard_agrees_with_the_route_that_really_runs
+       E   AssertionError: assert 400 == 200
+       E   AssertionError: assert 403 == 200
+
+M6 mounts never exempt: 24 failed, 217 passed in 5.89s
+    test_a_custom_channels_http_route_stays_exempt
+       E   AssertionError: assert 400 == 200
+       E   AssertionError: assert 403 == 200
+
+M7 no exemption for websocket: 24 failed, 217 passed in 5.91s
+    test_a_custom_channels_websocket_stays_exempt
+       E   AssertionError: assert 400 == '/channels/live'
+       E   AssertionError: assert 400 == '/live'
+
+M8 prefix read with root_path on it: 51 failed, 190 passed in 5.99s
+    test_a_custom_channels_http_route_stays_exempt
+    test_a_custom_channels_websocket_stays_exempt
+    test_the_app_mounted_in_another_application_checks_the_same_paths
+       E   AssertionError: assert 400 == '/channels/live'
+       E   AssertionError: assert 400 == '/live'
+
+M9 partial matches ignored: 4 failed, 237 passed in 5.94s
+    test_a_preflight_for_a_channel_needs_its_origin_allowed_when_a_root_mount_takes_options
+    test_the_wrong_method_on_a_channel_path_gets_the_channels_405
+       E   AssertionError: assert 400 == 405
+       E   AssertionError: assert 403 == 405
+
+M10 only routes present at build: 3 failed, 238 passed in 5.54s
+    test_a_channel_route_added_after_serve_stays_exempt
+       E   AssertionError: assert 400 == 200
+       E   AssertionError: assert 403 == 200
+
+M11 last full match wins: 10 failed, 231 passed in 5.80s
+    test_a_channel_route_stays_exempt_beside_a_students_wider_route
+    test_the_guard_agrees_with_the_route_that_really_runs
+    test_the_shipped_channels_still_answer_beside_a_students_wider_route
+       E   AssertionError: assert False is True
+       E   AssertionError: assert {'detail': 'Host not allowed'} == {'declared': '/channels/demo'}
+
+M12 first partial beats a later full: 8 failed, 233 passed in 5.42s
+    test_a_preflight_for_a_channel_needs_its_origin_allowed_when_a_root_mount_takes_options
+    test_a_students_route_on_a_channel_path_with_another_method_is_checked
+    test_the_guard_agrees_with_the_route_that_really_runs
+       E   AssertionError: assert (200, {'decla...: '/{a}/{b}'}) == (400, {'detai...not allowed'})
+       E   AssertionError: assert (200, {'decla...: '/{a}/{b}'}) == (403, {'detai...hentication'})
+
+M13 raising matcher exempts: 6 failed, 235 passed in 5.56s
+    test_a_route_that_cannot_be_placed_is_checked
+       E   RuntimeError: matcher failed
+
+M14 scope not copied: 1 failed, 240 passed in 5.48s
+    test_the_lookup_runs_on_a_copy_and_only_for_paths_under_channels
+       E   AssertionError: assert [(False, '/ch...annels/demo')] == [(False, '/ch...annels/demo')]
+
+M15 lookup for every path: 1 failed, 240 passed in 7.05s
+    test_the_lookup_runs_on_a_copy_and_only_for_paths_under_channels
+       E   AssertionError: assert [(False, '/bo..., '/bot/run')] == [(False, '/bot/run')]
+
+M16 flat lookup (design A): 1 failed, 240 passed in 7.05s
+    test_the_guard_agrees_with_the_route_that_really_runs
+       E   AssertionError: assert True is False
+
+M17 no route exempts: 21 failed, 220 passed in 6.97s
+    test_a_channels_own_frontend_is_checked
+    test_a_frontend_at_the_root_is_checked_under_channels
+    test_a_path_under_channels_that_no_route_serves_is_checked
+       E   AssertionError: assert (200, 'page at the root') == (400, {'detai...not allowed'})
+       E   AssertionError: assert (200, 'page at the root') == (403, {'detai...hentication'})
+
+M18 unknown path exempts: 27 failed, 214 passed in 7.14s
+    test_a_channels_own_frontend_is_checked
+    test_a_frontend_at_the_root_is_checked_under_channels
+    test_a_path_under_channels_that_no_route_serves_is_checked
+    test_a_route_that_cannot_be_placed_is_checked
+       E   AssertionError: assert (200, 'page at the root') == (400, {'detai...not allowed'})
+       E   AssertionError: assert (200, 'page at the root') == (403, {'detai...hentication'})
+
+M19 root mount counts as channels: 38 failed, 203 passed in 7.03s
+    test_a_preflight_for_a_channel_needs_its_origin_allowed_when_a_root_mount_takes_options
+    test_a_static_mount_at_the_root_is_checked_under_channels
+    test_a_students_route_on_a_channel_path_with_another_method_is_checked
+    test_other_routes_that_answer_under_channels_are_checked
+    test_the_guard_agrees_with_the_route_that_really_runs
+       E   AssertionError: assert (200, 'page at the root') == (400, {'detai...not allowed'})
+       E   AssertionError: assert (200, 'page at the root') == (403, {'detai...hentication'})
+
+M20 credential lookup skipped under channels: 1 failed, 240 passed in 3.93s
+    test_a_students_route_that_needs_a_credential_answers_401_on_both_paths
+       E   assert [401, 400] == [401, 401]
+
+== Older FastAPI versions, unmutated (Python 3.12). The failures are the ones D51 accepts.
+fastapi 0.115.0:  232 passed, 9 skipped in 7.84s 
+fastapi 0.128.0:  232 passed, 9 skipped in 8.79s 
+fastapi 0.137.1:  36 failed, 196 passed, 9 skipped in 9.58s 
+  12 test_a_custom_channels_http_route_stays_exempt[included-router ...]
+  12 test_a_custom_channels_http_route_stays_exempt[nested-router ...]
+  12 test_a_custom_channels_websocket_stays_exempt[included-router ...]
+fastapi 0.143.0:  12 failed, 229 passed in 9.87s 
+  12 test_a_custom_channels_websocket_stays_exempt[included-router ...]
+fastapi 0.162.5:  241 passed in 9.62s 
