@@ -492,14 +492,17 @@ def test_that_memory_can_be_measured(shape: str) -> None:
 
 @pytest.mark.parametrize("before", [b"HTTP/1.1 200 OK\r\n" + b"a:\n" * 4000, b"HTTP/1.1 200 " + b"x" * 4000, CHUNKED + b"64\r\nxx"])
 def test_a_new_answer_begins_with_nothing_of_the_old(before: bytes) -> None:
-    framing = Framing()
-    framing.look_at(before)
-    framing.restart()
-    assert not framing.seen
-    framing.look_at(b"HTTP/1.1 200 OK\r\n" + b"a:\n" * 4000 + b"b:" + b" x" * 4096 + b"\n\n")
-    framing.restart()
-    with pytest.raises(httpcore.RemoteProtocolError):
-        framing.look_at(b"HTTP/1.1 200 ".ljust(4097, b"x"))
+    def after(answer: bytes) -> None:
+        framing = Framing()
+        framing.look_at(before)
+        framing.restart()
+        assert not framing.seen
+        framing.look_at(answer)
+
+    after(b"HTTP/1.1 200 OK\r\n" + b"a:\n" * 4000 + b"b:" + b" x" * 4096 + b"\n\n")
+    for refused in (b"HTTP/1.1 200 ".ljust(4097, b"x"), b"HTTP/1.1 200 OK\r\na:" + b" " * 100):
+        with pytest.raises(httpcore.RemoteProtocolError):
+            after(refused)
 
 
 async def _nothing(self: Any, name: str, info: dict[str, Any]) -> None:
