@@ -38,3 +38,11 @@ One fresh `harness-reviewer`, Spec axis: 0 high, 3 medium, 9 low. The two phrase
 `httptools` or `zttp` was not tested (E1), what a reader can do (E2), that auth stays on (E6), who can send the request, in a paragraph of its own (E7), "before cantus checks anything" (E8),
 a duration like the entry's (E9), the sentence of the TUI page for the link (E10) and two words (E11). In the records: AC 5 in both tables and the stage-8 record of the page (E3), the
 page in "Revisit when" (E4), this file (E5), the Chinese summary (E12).
+
+## Delta review of `63f00e0`: the final wording
+
+One fresh `harness-reviewer`, Spec axis: 0 high, 1 medium, 6 low. The medium: the ticket had no stage-8 record of the serve page although the section above said so; added. The low ones on the
+page (which install meets the problem, that repeating makes it longer, "stall the whole server", one Chinese verb) are fixed with the sentences the reviewer proposed, so no further round was
+run. The other two are in the ticket and in this section.
+
+The transcripts of both stage-6 axes and of all three delta reviews say `claude-opus-5-6`, effort `high`, Claude Code 2.1.354.

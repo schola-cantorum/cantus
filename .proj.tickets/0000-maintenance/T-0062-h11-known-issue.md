@@ -9,7 +9,7 @@ lightweight_reason: One known-issue entry in CHANGELOG.md, a few sentences on th
 
 ## Context
 
-h11 0.16.0, the HTTP parser uvicorn uses with the `serve` extra, takes quadratic time on some malformed header lines. One request without a
+h11 0.16.0, the HTTP parser uvicorn uses when neither `httptools` nor `zttp` is installed, takes quadratic time on some malformed header lines. One request without a
 credential stops `cantus serve` for seconds, before any check of cantus runs. The coordinating session found it; the user decided on 2026-12-23
 to list it as a known issue of 0.7.1 (「照建議處理」, to a question that named 「h11 列入已知問題」, relayed by that session). A fix is proposed upstream (pull request 233),
 not reviewed and not merged. Findings: `.proj.specs/0000-maintenance/reports/T-0062/research.md`.
@@ -71,7 +71,9 @@ Not here: any change of dependency or parser, a limit in `cantus serve`, and the
   | wording | two stage-6 axes and three delta reviews | `reports/T-0062/stage6.md` | AC 1, AC 2, AC 5 | what `research.md` lists as not measured |
 
 - Stage 8 (2026-12-23), the built site in Chromium 156: the changelog page in both locales shows the entry with its five sub-items between the `cantus tui` entries and `orjson`,
-  and its link points at python-hyper/h11 pull request 233. The build was that of `60ee2dd`; two phrases changed after it (`reports/T-0062/stage6.md`).
+  and its link points at python-hyper/h11 pull request 233. The build was that of `60ee2dd`; two phrases of the entry changed after it. The build of `24aadfb`
+  was read again in both locales, and the entry has not changed since. The serve page was read in both locales on the build of `63f00e0`: the paragraph is there and its link opens the changelog at a page that
+  holds the entry. Its last wording was checked in the HTML of the final build, not on screen.
 - **Revisit when h11 releases a version above 0.16.0.** Nothing signals that: there is no advisory, and the audit pins nothing. ADR-0013 and the sign-off list do
   not mention it. The coordinating session was asked to put it on its checklist for the 0.7.1 release; for later releases the session that prepares one looks at
   PyPI by hand, repeats the measurement of `research.md`, and then removes or corrects the entry and the paragraph on the serve page and its mirror. A lower bound on h11 or uvicorn in the `serve` extra would

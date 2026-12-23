@@ -205,7 +205,7 @@ export CANTUS_SERVE_DASHBOARD_REQUIRES_AUTH=false
 
 > ⚠️ **生產環境警示**：`auth_mode` 預設成 `NONE` 是為了讓升級路徑向後相容，**並不是**因為這在生產環境是個合理的預設。一旦你把 cantus serve 暴露到 loopback 之外（綁 `0.0.0.0`、接上 tunnel、部署到 cloud VM），就**必須**把 `auth_mode` 改成 `bearer` 或 `api-key`，並設一個高熵的 token（至少 32 bytes 的隨機字串）。`cantus serve` 本身就是第二道防線：`auth_mode=NONE` 時它拒絕在非 loopback 的 host 上啟動，並且對來自其他電腦、或經過會做標記的中繼的請求回 `403`；詳見[本機與遠端請求](#local-and-remote-requests)。loopback 也擋不住你自己的瀏覽器：你開著的網頁一樣能對 `127.0.0.1` 送出請求。[`Origin` 檢查](#origin-check)和[只收 JSON 的規則](#json-only)會拒絕其中會執行 tool 的請求，但它們只是第二道防線：就算 server 只綁 loopback，也請把 bearer auth 打開。
 >
-> auth 仍然要開，但有一個已知問題它擋不住。環境裡 `httptools` 與 `zttp` 都沒有時，uvicorn 用 `h11` 解析 HTTP；連得到這個 port 的人只要送一個格式不正確的請求，就能讓 `h11` 忙上幾秒到十幾秒，而且發生在 cantus 做任何檢查之前。送出請求的人不需要 token，其他人的請求都要等。改裝那兩個套件能不能避開，沒有實測。不要把 port 開放給不信任的網路，tunnel 用完就關掉。細節見[變更紀錄](../changelog.md)裡 0.7.1 的已知問題。
+> auth 仍然要開，但有一個已知問題它擋不住。環境裡 `httptools` 與 `zttp` 都沒有時，uvicorn 用 `h11` 解析 HTTP；`serve` extra 不會安裝這兩個套件。連得到這個 port 的人只要送一個格式不正確的請求，就能讓整個 server 停住幾秒到十幾秒，重複送就會更久，而且發生在 cantus 做任何檢查之前。送出請求的人不需要 token，其他人的請求都要等。安裝其中一個能不能避開這個問題，沒有實測。不要把 port 開放給不信任的網路，tunnel 用完就關掉。細節見[變更紀錄](../changelog.md)裡 0.7.1 的已知問題。
 
 ### 本機與遠端請求 {#local-and-remote-requests}
 
