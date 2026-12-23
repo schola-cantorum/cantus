@@ -30,6 +30,8 @@ _LONGEST_CHUNK_LINE = 4096
 # much. A long header without gaps takes nothing.
 _LONGEST_STATUS_LINE = 16 * 1024
 _MOST_SPACES = 8192
+# Many short headers take memory as well, until the garbage of the requests is collected.
+_MOST_LINES = 4096
 _SPACES = re.compile(rb"\s{%d}" % _TOO_MANY)
 
 _NEXT_LINE = re.compile(rb"\n(?=[^ \t])")  # one that begins with a space continues the line before
@@ -52,10 +54,11 @@ class Framing:
         self._data = bytearray()  # of the part so far
         self._looked = 0  # how much of it was looked at before
         self._line = 0  # where its last line begins, which can go on
+        self._lines = 0  # how many it has, without its last one
         self._chunk = 0  # what is still to come of a chunk
 
     def look_at(self, data: bytes) -> None:
-        """Take the next bytes; raises at spaces or a line over the limits.
+        """Take the next bytes; raises at spaces, a line or a number of lines over the limits.
 
         The limits are far below what makes h11 slow, and far above what servers send.
         """
@@ -74,16 +77,19 @@ class Framing:
                 self._looked = len(self._data)
                 return
             del self._data[:end]
-            self._looked = self._line = 0
+            self._looked = self._line = self._lines = 0
             self._next(framing)
         if self._part == "rest":
             self._data.clear()
 
     def _costly(self, framing: bytes) -> bool:
-        """Whether a line of this part is too long, or has too many spaces."""
+        """Whether this part has too many lines, or a line that is too long or has too many spaces."""
         if self._part == "chunk line":
             return len(framing) > _LONGEST_CHUNK_LINE
         ends = [end.end() for end in _NEXT_LINE.finditer(framing, max(0, self._looked - 1))]
+        self._lines += len(ends)
+        if self._lines >= _MOST_LINES:
+            return True
         for begin, end in zip([self._line, *ends], [*ends, len(framing)]):
             self._line = begin
             if begin == 0 and self._part == "head":

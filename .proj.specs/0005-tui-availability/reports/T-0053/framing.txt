@@ -1,29 +1,29 @@
-spaces nul              0.04 s  RemoteProtocolError: an answer that would take too long to read
-tabs vt                 0.00 s  RemoteProtocolError: an answer that would take too long to read
-x sp                    0.01 s  RemoteProtocolError: illegal header line: bytearray(b'a: x x x x x x x
-98 sp x repeated        0.01 s  RemoteProtocolError: illegal header line: bytearray(b'a0:             
+spaces nul              0.05 s  RemoteProtocolError: an answer that would cost too much to read
+tabs vt                 0.00 s  RemoteProtocolError: an answer that would cost too much to read
+x sp                    0.00 s  RemoteProtocolError: an answer that would cost too much to read
+98 sp x repeated        0.02 s  RemoteProtocolError: illegal header line: bytearray(b'a0:             
 98 sp ok repeated       0.02 s  timed out
-value then sp           0.00 s  RemoteProtocolError: an answer that would take too long to read
+value then sp           0.00 s  RemoteProtocolError: an answer that would cost too much to read
 name                    0.00 s  RemoteProtocolError: illegal header line: bytearray(b'aaaaaaaaaaaaaaaa
-no colon sp             0.00 s  RemoteProtocolError: an answer that would take too long to read
-reason                  0.00 s  RemoteProtocolError: an answer that would take too long to read
-status sp               0.00 s  RemoteProtocolError: an answer that would take too long to read
-folds                   0.00 s  RemoteProtocolError: an answer that would take too long to read
-folds x                 0.01 s  timed out
-many                    0.07 s  timed out
+no colon sp             0.00 s  RemoteProtocolError: an answer that would cost too much to read
+reason                  0.00 s  RemoteProtocolError: an answer that would cost too much to read
+status sp               0.00 s  RemoteProtocolError: an answer that would cost too much to read
+folds                   0.00 s  RemoteProtocolError: an answer that would cost too much to read
+folds x                 0.00 s  RemoteProtocolError: an answer that would cost too much to read
+many                    0.10 s  timed out
 many cl                 0.01 s  ok
 cl commas               0.00 s  ok
 te                      0.00 s  RemoteProtocolError: Only Transfer-Encoding: chunked is supported
-chunk sp                0.00 s  RemoteProtocolError: an answer that would take too long to read
-chunk ext               0.00 s  RemoteProtocolError: an answer that would take too long to read
-chunk ext, lone LF      0.00 s  RemoteProtocolError: an answer that would take too long to read
-chunk ext x, lone LF    0.00 s  RemoteProtocolError: an answer that would take too long to read
-98 sp x in a chunk line  0.00 s  RemoteProtocolError: an answer that would take too long to read
+chunk sp                0.00 s  RemoteProtocolError: an answer that would cost too much to read
+chunk ext               0.00 s  RemoteProtocolError: an answer that would cost too much to read
+chunk ext, lone LF      0.00 s  RemoteProtocolError: an answer that would cost too much to read
+chunk ext x, lone LF    0.00 s  RemoteProtocolError: an answer that would cost too much to read
+98 sp x in a chunk line  0.00 s  RemoteProtocolError: an answer that would cost too much to read
 spaces in the body      0.00 s  ok
-trailer                 0.00 s  RemoteProtocolError: an answer that would take too long to read
+trailer                 0.00 s  RemoteProtocolError: an answer that would cost too much to read
 set-cookie eq           0.00 s  timed out
 ctype                   0.00 s  ok
-enc commas              0.01 s  ok
-link                    0.00 s  ok
+enc commas              0.02 s  ok
+link                    0.01 s  ok
 one byte crlf           0.00 s  RemoteProtocolError: no response line received
 lf                      0.00 s  RemoteProtocolError: no response line received

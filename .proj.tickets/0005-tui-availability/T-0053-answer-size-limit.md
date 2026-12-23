@@ -73,7 +73,7 @@ server 也無法顯示，頁面會寫清楚。
   - Every redirect gives `HTTP 3xx` with its status. Before, an odd `Location` raised `httpx.InvalidURL` or `idna.IDNAError` out of the client, gave
     `invalid run id` for a trace, or `RemoteProtocolError: …` without a status.
   - A TLS error after the handshake gives `SSLError: …` without a status, and Health says `unreachable`; before, it raised `ssl.SSLError`.
-  - An answer with 100 or more whitespace characters in a row in its headers, in the line in front of a chunk or in a trailer, or with a line in front of a chunk of more than 4096 bytes, gives `RemoteProtocolError: …` without a status. In a body they are normal. The same for a status line of more than 16,384 bytes, and for a header or trailer with more than 8192 spaces and tabs: h11's patterns make the process keep hundreds of MB for them. With an httpcore whose connections the check cannot follow, every request gives `LocalProtocolError: the answer could not be checked` and is not sent.
+  - An answer with 100 or more whitespace characters in a row in its headers, in the line in front of a chunk or in a trailer, or with a line in front of a chunk of more than 4096 bytes, gives `RemoteProtocolError: …` without a status. In a body they are normal. The same for a status line of more than 16,384 bytes, for a header with more than 8192 spaces and tabs, and for more than 4096 lines of headers: such answers make the process keep hundreds of MB. With an httpcore whose connections the check cannot follow, every request gives `LocalProtocolError: the answer could not be checked` and is not sent.
   - A TLS server that picks another protocol than HTTP/1.1 gives `RemoteProtocolError: …`; before, it raised `ModuleNotFoundError`, or spoke HTTP/2 when `h2` was installed.
   - The message of a library in `error` has 500 characters at most.
   - Health: `{path} sent a response that is too large`, `{path} sent a compressed response`; the Inspector: `response too large`, `compressed response`.
@@ -88,13 +88,13 @@ server 也無法顯示，頁面會寫清楚。
 
   | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
   |---|---|---|---|---|
-  | `IntrospectionClient` against loopback servers, rows 1 to 13 and 21 to 23 | 114 cases in `tests/tui/test_client_answers.py`; R rows red first | `client.py` 99 %, `_framing.py` 100 % of lines and branches in `tests/tui`. 45 mutations, `reports/T-0053/mutations.txt`, each caught | AC-03, AC-04, TR-09 to TR-18, TR-71, R2-1, R2-5, C2-7 | a real proxy product; Windows; the case behind a SOCKS proxy needs `socksio`, which CI does not install: run by hand, passed |
-  | the same on Python 3.10 with httpx 0.27.0 | by hand, with `test_failed_answers.py`: 154 passed, 1 skipped | - | C2-17 | - |
+  | `IntrospectionClient` against loopback servers, rows 1 to 13 and 21 to 25 | 144 cases in `tests/tui/test_client_answers.py`; R rows red first | `client.py` 99 %, `_framing.py` 100 % of lines and branches in `tests/tui`. 63 mutations, `reports/T-0053/mutations.txt`, each caught | AC-03, AC-04, TR-09 to TR-18, TR-71, R2-1, R2-5, C2-7 | a real proxy product; Windows; the case behind a SOCKS proxy needs `socksio`, which CI does not install: run by hand, passed |
+  | the same on Python 3.10 with httpx 0.27.0 | by hand, with `test_failed_answers.py`: 184 passed, 1 skipped | - | C2-17 | - |
   | panes through the pilot, rows 14 to 17 | 49 pairs, every status, the last good data: `tests/tui/test_failed_answers.py` | `app.py` 95 %, `widgets.py` 98 % | AC-05, AC-06, TR-19 to TR-21, TR-72 | TR-20's notices are T-0056's |
   | exports, row 18; pages, rows 19 and 20 | `test_client_answers.py`, `tests/docs/test_tui_page.py`, red first; the prose was judged at stage 6 | - | C2-13, AC-15 | - |
-  | full suite | 3178 passed, 4 skipped (Python 3.13), on `d8f930d`; after it one test and words in comments and docstrings changed. The first CI run failed in row 13 on 3.10 and 3.11: a garbage collection of the suite's own objects, repaired in the test | - | - | - |
+  | full suite | 3208 passed, 4 skipped (Python 3.13), on `51095b2`. The first CI run failed in row 13 on 3.10 and 3.11: a garbage collection of the suite's own objects, repaired in the test | - | - | - |
 
-- Stage 6: `reports/T-0053/stage6.md`, with five delta reviews. Stage 7: `review/security-T-0053.md`; its finding S7-1, the freeze through h11, is fixed here.
-- **Stage 8**, on a wheel built from `d8f930d` (`reports/T-0053/stage8/`): `control`, `gzip`, `toolarge`, `chunks`, `informational`, `real-server`, `poll-slow`, `quit-poll`,
-  `redirect`, `spaces` and `chunk-spaces` pass; the slowest key took 0.52 s, in `chunks`. On the baseline `e4d6957` seven of them fail: `redirect` ends the TUI and shows the
+- Stage 6: `reports/T-0053/stage6.md`, with the outside check of the pull request and the reviews of each repair. Stage 7: `review/security-T-0053.md`; its finding S7-1, the freeze through h11, is fixed here.
+- **Stage 8**, on a wheel built from `51095b2` (`reports/T-0053/stage8/`): `control`, `gzip`, `toolarge`, `chunks`, `informational`, `real-server`, `poll-slow`, `quit-poll`,
+  `redirect`, `spaces` and `chunk-spaces` pass; the slowest key took 0.67 s, in `chunks`. On the baseline `e4d6957` seven of them fail: `redirect` ends the TUI and shows the
   key, and `spaces` leaves it deaf to `q`. Not verified on other terminals or systems.

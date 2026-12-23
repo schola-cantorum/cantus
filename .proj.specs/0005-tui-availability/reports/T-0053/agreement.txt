@@ -1,4 +1,4 @@
-seed 1: 11201 good answers, none refused, all read whole; 11201 bad ones {'h11': 3307, 'refused': 4960, 'more': 2907, 'end': 27}; longest call 0.037 s
-seed 2: 10983 good answers, none refused, all read whole; 10983 bad ones {'refused': 4789, 'more': 2952, 'h11': 3214, 'end': 28}; longest call 0.031 s
-seed 3: 11034 good answers, none refused, all read whole; 11034 bad ones {'refused': 4871, 'more': 2956, 'h11': 3181, 'end': 26}; longest call 0.032 s
-seed 4: 11278 good answers, none refused, all read whole; 11278 bad ones {'more': 2980, 'refused': 5031, 'h11': 3240, 'end': 27}; longest call 0.045 s
+seed 1: 38194 good answers, none refused, all read whole; 38194 bad ones {'h11': 9008, 'refused': 22280, 'more': 6800, 'end': 106}; longest call 0.005 s
+seed 2: 38385 good answers, none refused, all read whole; 38385 bad ones {'refused': 22285, 'more': 6842, 'h11': 9133, 'end': 125}; longest call 0.007 s
+seed 3: 38318 good answers, none refused, all read whole; 38318 bad ones {'refused': 22095, 'more': 6921, 'h11': 9209, 'end': 93}; longest call 0.005 s
+seed 4: 38393 good answers, none refused, all read whole; 38393 bad ones {'refused': 22495, 'more': 6719, 'h11': 9073, 'end': 106}; longest call 0.006 s

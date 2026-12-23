@@ -36,6 +36,7 @@ terminal (stage 8). Tests of the client are in the new `tests/tui/test_client_an
 | 23 | R | client | The reason of a failed connection has 500 characters at most | stage 7, S7-3 | 60,000 control characters in a header |
 | 24 | R | client, framing | A status line of more than 16,384 bytes, or a header or trailer with more than 8192 spaces and tabs, is a failed connection | outside check of pull request 110, F-1; the deliverable | the limits at their edge, also after a `103`; a header with the lines that continue it, in one piece and cut inside the lines. 15 headers of 6000 characters, and one of 80,000 without spaces, are normal (row 11, and R2-1's `Location` in row 8) |
 | 25 | R | client | When the check could not be put on the connection, the request is not sent | the same check, P2-1 | as with an httpcore that names its events otherwise; also when only the events of TLS have other names |
+| 26 | R | framing | A head or a trailer with more than 4096 lines is a failed connection | attack of `526c0e2`, P1-1 | at once and in pieces; 3000 lines are normal (row 12), also in each of three heads |
 | 20 | P | pages, docstrings | What to do. Too large: a server that holds more than 1 MiB cannot be shown; fewer Tools or shorter descriptions, or its own answer. Compressed: something in between compresses; connect without it. `HTTP 302`: check whether the address needs `https`. The client's docstring no longer names answers that raise | TR-57, TR-58 | both languages |
 
 Existing tests have to pass unchanged. By hand, once: the client's tests on httpx 0.27.0 with Python 3.10.
@@ -80,11 +81,15 @@ the key has to appear.
 
 ## Not covered
 
+**Reading 1 MiB of JSON can take longer than "Measured before the plan" says.** That gave the parsing alone, 0.06 s. Half a million small lists are garbage-collected as well, on 3.13 once after the
+parsing: 0.05 s mostly, and 0.25 to 0.3 s when it is a full collection; 0.45 to 1.1 s on a busy machine and with three such results kept, each of 42 MB. It is so in 0.7.1. Turning the collection off meanwhile only
+moves it. A limit on the number of lists would need to read the strings apart, because a Tool's arguments may hold any brackets. So it stays, bounded by 1 MiB; the stage 8 answer that T-0049 has to pass is full of small objects.
+
 **Only the body is limited to 1 MiB.** A head can have the 100 KiB of httpcore, and an endless run of chunk framing or `1xx` answers ends with the deadline; reading 8 MB of the dearest legal framing
 took 0.85 s in all, in small parts (outside check). The check keeps an unfinished head as h11 does, and relies on that limit of 100 KiB. If a later httpcore reads by another method than `read`, the check would
 not see it; the tests would.
 
-The pages do not say how to save a server's own answer; T-0056 adds that. A header block of 33,000 one-letter headers holds the loop for 0.1 s. On Python 3.10.0 to 3.10.6,
+The pages do not say how to save a server's own answer; T-0056 adds that. On Python 3.10.0 to 3.10.6,
 which put no limit on the digits of a number, a number of 1 MiB holds it longer (0.8 s when simulated on 3.13, 10 s on 3.10). That drawing an answer within
 1 MiB can hold the loop is T-0056's.
 

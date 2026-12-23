@@ -143,3 +143,14 @@ One fresh `harness-reviewer` (`claude-opus-5-6`), reading `526c0e2` only: no P0,
 | P2-2 to P2-4 | a detail of the cuts without a test; a wrong name of a case; weak proof that nothing was sent | P2 | fixed, with mutations |
 | P2-5, P2-6 | words in two comments; the contract item could be read as a limit for every header | P2 | fixed |
 | P2-7 | records older than the change | P2 | run again |
+
+## Attack of the changes for that check
+
+A fresh agent (`claude-opus-5-6`) sent about 80 shapes to the client of `526c0e2`, from another process. The limits held, nothing raised an exception, and long realistic headers were taken.
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| 33,000 one-letter headers keep 150 to 175 MB, also in 0.7.1 | P1 | fixed: 4096 lines, row 26. 200 answers: 233 MB before, 62 MB now, 58 MB for a plain one |
+| 1 MiB of nested lists holds the loop for 0.3 to 1.1 s and keeps 42 MB for each result, also in 0.7.1 | P1 | accepted, in "Not covered". Its cause was checked again: on 3.13 the collection comes after the parsing, not in it, so turning it off there does not help. On a quieter machine 0.25 to 0.3 s |
+| chunks of one byte keep the processor busy until the deadline | P2 | accepted: the loop goes on, 0.09 s at most |
+| the spaces in front of continued lines count, where h11 makes one of them | P2 | accepted: 600 lines with 8 spaces are taken |

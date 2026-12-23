@@ -41,7 +41,7 @@
 │   122 │   │   """GET ``/health`` — liveness plus the reported cantus version."""                                                         │
 │                                                                                                                                          │
 │ ╭─────────────────────────────────── locals ────────────────────────────────────╮                                                        │
-│ │ self = IntrospectionClient(url='http://127.0.0.1:54237', auth_mode='api-key') │                                                        │
+│ │ self = IntrospectionClient(url='http://127.0.0.1:59789', auth_mode='api-key') │                                                        │
 │ ╰───────────────────────────────────────────────────────────────────────────────╯                                                        │
 │                                                                                                                                          │
 │ <env, cut by the terminal> │
@@ -57,7 +57,7 @@
 │                                                                                                                                          │
 │ ╭─────────────────────────────────── locals ────────────────────────────────────╮                                                        │
 │ │ path = '/introspection'                                                       │                                                        │
-│ │ self = IntrospectionClient(url='http://127.0.0.1:54237', auth_mode='api-key') │                                                        │
+│ │ self = IntrospectionClient(url='http://127.0.0.1:59789', auth_mode='api-key') │                                                        │
 │ ╰───────────────────────────────────────────────────────────────────────────────╯                                                        │
 │                                                                                                                                          │
 │ <env, cut by the terminal> │
@@ -72,14 +72,14 @@
 │   1771 │   │   │   params=params,                                                                                                        │
 │                                                                                                                                          │
 │ ╭───────────────────────────────── locals ──────────────────────────────────╮                                                            │
-│ │             auth = <httpx._client.UseClientDefault object at 0x1099bcc20> │                                                            │
+│ │             auth = <httpx._client.UseClientDefault object at 0x107c68c20> │                                                            │
 │ │          cookies = None                                                   │                                                            │
 │ │       extensions = None                                                   │                                                            │
-│ │ follow_redirects = <httpx._client.UseClientDefault object at 0x1099bcc20> │                                                            │
+│ │ follow_redirects = <httpx._client.UseClientDefault object at 0x107c68c20> │                                                            │
 │ │          headers = None                                                   │                                                            │
 │ │           params = None                                                   │                                                            │
-│ │             self = <httpx.AsyncClient object at 0x109cf0ad0>              │                                                            │
-│ │          timeout = <httpx._client.UseClientDefault object at 0x1099bcc20> │                                                            │
+│ │             self = <httpx.AsyncClient object at 0x107f98ad0>              │                                                            │
+│ │          timeout = <httpx._client.UseClientDefault object at 0x107c68c20> │                                                            │
 │ │              url = '/introspection'                                       │                                                            │
 │ ╰───────────────────────────────────────────────────────────────────────────╯                                                            │
 │                                                                                                                                          │
@@ -95,20 +95,20 @@
 │   1543 │   async def stream(                                                                                                             │
 │                                                                                                                                          │
 │ ╭────────────────────────────────── locals ───────────────────────────────────╮                                                          │
-│ │             auth = <httpx._client.UseClientDefault object at 0x1099bcc20>   │                                                          │
+│ │             auth = <httpx._client.UseClientDefault object at 0x107c68c20>   │                                                          │
 │ │          content = None                                                     │                                                          │
 │ │          cookies = None                                                     │                                                          │
 │ │             data = None                                                     │                                                          │
 │ │       extensions = None                                                     │                                                          │
 │ │            files = None                                                     │                                                          │
-│ │ follow_redirects = <httpx._client.UseClientDefault object at 0x1099bcc20>   │                                                          │
+│ │ follow_redirects = <httpx._client.UseClientDefault object at 0x107c68c20>   │                                                          │
 │ │          headers = None                                                     │                                                          │
 │ │             json = None                                                     │                                                          │
 │ │           method = 'GET'                                                    │                                                          │
 │ │           params = None                                                     │                                                          │
-│ │          request = <Request('GET', 'http://127.0.0.1:54237/introspection')> │                                                          │
-│ │             self = <httpx.AsyncClient object at 0x109cf0ad0>                │                                                          │
-│ │          timeout = <httpx._client.UseClientDefault object at 0x1099bcc20>   │                                                          │
+│ │          request = <Request('GET', 'http://127.0.0.1:59789/introspection')> │                                                          │
+│ │             self = <httpx.AsyncClient object at 0x107f98ad0>                │                                                          │
+│ │          timeout = <httpx._client.UseClientDefault object at 0x107c68c20>   │                                                          │
 │ │              url = '/introspection'                                         │                                                          │
 │ ╰─────────────────────────────────────────────────────────────────────────────╯                                                          │
 │                                                                                                                                          │
@@ -124,10 +124,10 @@
 │   1632 │   │   │   follow_redirects=follow_redirects,                                                                                    │
 │                                                                                                                                          │
 │ ╭────────────────────────────────── locals ───────────────────────────────────╮                                                          │
-│ │             auth = <httpx.Auth object at 0x109f182f0>                       │                                                          │
+│ │             auth = <httpx.Auth object at 0x1081c42f0>                       │                                                          │
 │ │ follow_redirects = False                                                    │                                                          │
-│ │          request = <Request('GET', 'http://127.0.0.1:54237/introspection')> │                                                          │
-│ │             self = <httpx.AsyncClient object at 0x109cf0ad0>                │                                                          │
+│ │          request = <Request('GET', 'http://127.0.0.1:59789/introspection')> │                                                          │
+│ │             self = <httpx.AsyncClient object at 0x107f98ad0>                │                                                          │
 │ │           stream = False                                                    │                                                          │
 │ ╰─────────────────────────────────────────────────────────────────────────────╯                                                          │
 │                                                                                                                                          │
@@ -143,12 +143,12 @@
 │   1660 │   │   │   │   │   history=history,                                                                                              │
 │                                                                                                                                          │
 │ ╭──────────────────────────────────── locals ─────────────────────────────────────╮                                                      │
-│ │             auth = <httpx.Auth object at 0x109f182f0>                           │                                                      │
-│ │        auth_flow = <async_generator object Auth.async_auth_flow at 0x109f1d540> │                                                      │
+│ │             auth = <httpx.Auth object at 0x1081c42f0>                           │                                                      │
+│ │        auth_flow = <async_generator object Auth.async_auth_flow at 0x1081c9620> │                                                      │
 │ │ follow_redirects = False                                                        │                                                      │
 │ │          history = []                                                           │                                                      │
-│ │          request = <Request('GET', 'http://127.0.0.1:54237/introspection')>     │                                                      │
-│ │             self = <httpx.AsyncClient object at 0x109cf0ad0>                    │                                                      │
+│ │          request = <Request('GET', 'http://127.0.0.1:59789/introspection')>     │                                                      │
+│ │             self = <httpx.AsyncClient object at 0x107f98ad0>                    │                                                      │
 │ ╰─────────────────────────────────────────────────────────────────────────────────╯                                                      │
 │                                                                                                                                          │
 │ <env, cut by the terminal> │
@@ -165,9 +165,9 @@
 │ ╭────────────────────────────────── locals ───────────────────────────────────╮                                                          │
 │ │ follow_redirects = False                                                    │                                                          │
 │ │          history = []                                                       │                                                          │
-│ │          request = <Request('GET', 'http://127.0.0.1:54237/introspection')> │                                                          │
+│ │          request = <Request('GET', 'http://127.0.0.1:59789/introspection')> │                                                          │
 │ │         response = <Response [302 Found]>                                   │                                                          │
-│ │             self = <httpx.AsyncClient object at 0x109cf0ad0>                │                                                          │
+│ │             self = <httpx.AsyncClient object at 0x107f98ad0>                │                                                          │
 │ ╰─────────────────────────────────────────────────────────────────────────────╯                                                          │
 │                                                                                                                                          │
 │ <env, cut by the terminal> │
@@ -184,9 +184,9 @@
 │ ╭────────────────────────────────── locals ───────────────────────────────────╮                                                          │
 │ │ follow_redirects = False                                                    │                                                          │
 │ │          history = []                                                       │                                                          │
-│ │          request = <Request('GET', 'http://127.0.0.1:54237/introspection')> │                                                          │
+│ │          request = <Request('GET', 'http://127.0.0.1:59789/introspection')> │                                                          │
 │ │         response = <Response [302 Found]>                                   │                                                          │
-│ │             self = <httpx.AsyncClient object at 0x109cf0ad0>                │                                                          │
+│ │             self = <httpx.AsyncClient object at 0x107f98ad0>                │                                                          │
 │ ╰─────────────────────────────────────────────────────────────────────────────╯                                                          │
 │                                                                                                                                          │
 │ <env, cut by the terminal> │
@@ -202,9 +202,9 @@
 │                                                                                                                                          │
 │ ╭────────────────────────────── locals ───────────────────────────────╮                                                                  │
 │ │   method = 'GET'                                                    │                                                                  │
-│ │  request = <Request('GET', 'http://127.0.0.1:54237/introspection')> │                                                                  │
+│ │  request = <Request('GET', 'http://127.0.0.1:59789/introspection')> │                                                                  │
 │ │ response = <Response [302 Found]>                                   │                                                                  │
-│ │     self = <httpx.AsyncClient object at 0x109cf0ad0>                │                                                                  │
+│ │     self = <httpx.AsyncClient object at 0x107f98ad0>                │                                                                  │
 │ │      url = URL('http://xn--a/')                                     │                                                                  │
 │ ╰─────────────────────────────────────────────────────────────────────╯                                                                  │
 │                                                                                                                                          │
@@ -220,11 +220,11 @@
 │    555 │   │   │   │   # away from the origin. (Except for direct HTTP to HTTPS redirects.)                                              │
 │                                                                                                                                          │
 │ ╭─────────────────────────────────────────────────────────────── locals ───────────────────────────────────────────────────────────────╮ │
-│ │ headers = Headers({'host': '127.0.0.1:54237', 'accept': '*/*', 'accept-encoding': 'gzip, deflate', 'connection': 'keep-alive',       │ │
+│ │ headers = Headers({'host': '127.0.0.1:59789', 'accept': '*/*', 'accept-encoding': 'gzip, deflate', 'connection': 'keep-alive',       │ │
 │ │           'user-agent': 'python-httpx/0.29.0', 'x-api-key': '<the probe's own key>'})                                                │ │
 │ │  method = 'GET'                                                                                                                      │ │
-│ │ request = <Request('GET', 'http://127.0.0.1:54237/introspection')>                                                                   │ │
-│ │    self = <httpx.AsyncClient object at 0x109cf0ad0>                                                                                  │ │
+│ │ request = <Request('GET', 'http://127.0.0.1:59789/introspection')>                                                                   │ │
+│ │    self = <httpx.AsyncClient object at 0x107f98ad0>                                                                                  │ │
 │ │     url = URL('http://xn--a/')                                                                                                       │ │
 │ ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │
 │                                                                                                                                          │
@@ -240,7 +240,7 @@
 │     92                                                                                                                                   │
 │                                                                                                                                          │
 │ ╭────────────────────── locals ───────────────────────╮                                                                                  │
-│ │ other = URL('http://127.0.0.1:54237/introspection') │                                                                                  │
+│ │ other = URL('http://127.0.0.1:59789/introspection') │                                                                                  │
 │ │   url = URL('http://xn--a/')                        │                                                                                  │
 │ ╰─────────────────────────────────────────────────────╯                                                                                  │
 │                                                                                                                                          │
@@ -293,4 +293,4 @@
 │   518 │   │   │   │   text=label,                                                                                                        │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 InvalidCodepoint: Codepoint U+0080 at position 1 of '\x80' not allowed
-Pane is dead (status 0, Wed Dec 23 14:00:27 2026)
+Pane is dead (status 0, Wed Dec 23 15:13:08 2026)

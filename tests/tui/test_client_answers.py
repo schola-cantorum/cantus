@@ -374,6 +374,26 @@ def test_a_header_that_comes_alone_is_not_part_of_the_status_line() -> None:
     framing.look_at(b"location: /" + b"x" * 65_530)
 
 
+@pytest.mark.parametrize("piece", [70_000, 5], ids=["at once", "in pieces"])
+@pytest.mark.parametrize("start", [b"HTTP/1.1 200 OK\r\n", CHUNKED + b"0\r\n"], ids=["head", "trailer"])
+def test_a_head_has_a_limited_number_of_lines(start: bytes, piece: int) -> None:
+    """33,000 headers of one letter make the process keep 150 MB."""
+
+    def look(lines: int) -> None:
+        framing, answer = Framing(), start + b"a:\n" * lines
+        for at in range(0, len(answer), piece):
+            framing.look_at(answer[at : at + piece])
+
+    look(4094)
+    with pytest.raises(httpcore.RemoteProtocolError):
+        look(4098)
+
+
+def test_the_lines_of_several_heads_do_not_add_up() -> None:
+    lines = b"a:\r\n" * 3000 + b"\r\n"
+    Framing().look_at((b"HTTP/1.1 103 Early Hints\r\n" + lines) * 2 + b"HTTP/1.1 200 OK\r\n" + lines)
+
+
 async def test_many_headers_are_normal() -> None:
     result, _ = await ask(sends(head("200 OK", *["x: " + "y z" * 2000] * 15, length=2) + b"{}"))
 

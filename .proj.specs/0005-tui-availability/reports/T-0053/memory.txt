@@ -25,3 +25,5 @@ before                   tabs    190 answers in 20 s: peak  344 MB; up · cantus
 with the limits          plain   184 answers in 20 s: peak   74 MB; up · cantus ?
 with the limits          status  184 answers in 20 s: peak   71 MB; — down (server unreachable)
 with the limits          tabs    188 answers in 20 s: peak   75 MB; — down (server unreachable)
+
+# 200 answers with 33,000 headers of one letter: 233 MB before, 62 MB with the limit of 4096 lines (58 MB for a plain answer)
