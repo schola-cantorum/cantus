@@ -281,7 +281,9 @@ async def test_unfinished_requests_do_not_use_up_the_client(
             _switching(loopback.takes_a_request if unanswered else loopback.tunnel(broken.port), good, count)
         ) as proxy:
             monkeypatch.setenv("HTTPS_PROXY", f"http://127.0.0.1:{proxy.port}")
-            client = IntrospectionClient(f"https://localhost:{good.port}", timeout=T)
+            # Those that are to be cancelled must not meet their deadline first on a slow machine.
+            limit = 10 if way.startswith("cancelled") else T
+            client = IntrospectionClient(f"https://localhost:{good.port}", timeout=limit)
             requests = [asyncio.ensure_future(client.snapshot()) for _ in range(count)]
             if way.startswith("cancelled"):
                 with suppress(asyncio.TimeoutError):  # one pool would let only 100 through
@@ -558,7 +560,7 @@ async def test_a_request_that_ended_by_itself_leaves_nothing_behind(
         "body": loopback.drips(head(), b" ", 0.05),
     }[stage]
     async with serve(script) as server:
-        client = IntrospectionClient(f"http://127.0.0.1:{server.port}", timeout=0.3)
+        client = IntrospectionClient(f"http://127.0.0.1:{server.port}", timeout=T)
         result, _ = await timed(client.snapshot())
         closed = await server.all_closed()
         kept = repr(vars(client))
