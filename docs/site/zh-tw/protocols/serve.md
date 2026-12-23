@@ -2,7 +2,13 @@
 
 `cantus.serve` 是 cantus 的 HTTP 入口。它接手你先前已經組好的 tool registry，把它原封不動地用 HTTP/JSON expose 出去。你只要呼叫 `serve(registry)`，就會拿回一個設定好的 FastAPI app，可以直接交給 uvicorn（或任何 ASGI server）跑起來。
 
-本頁涵蓋四個對外的面向：Quick start、`cantus.config.Settings` 這套 12-factor 設定、唯讀的 dashboard endpoint，以及 Channel Protocol 抽象層搭配 `LocalMockReceiver`。
+本頁依序說明：
+
+- [quick start](#quick-start) 與[設定](#configuration)；
+- [Authentication](#authentication)，以及每個請求在抵達路由之前要通過的檢查：[本機或遠端](#local-and-remote-requests)、[`Host`](#host-check)、[`Origin`](#origin-check)、[只收 JSON](#json-only)；
+- 不必啟動伺服器就能[測試你的伺服器](#testing-your-server)；
+- 唯讀的 [dashboard](#dashboard-endpoints) 與 [introspection](#introspection-endpoints) endpoint；
+- [Channel Protocol](#channel-protocol) 與它的 in-process stub `LocalMockReceiver`。
 
 > 一個 opt-in 的 auth gate，以及 `SecretStr` token 載入機制，都寫在下方的 [Authentication](#authentication) 段落。真正的 channel 實作（LINE / Telegram / Discord / Google Chat）屬於 channel-gateway 的一部分，接線細節請看各自的 cookbook（[`../channels/line.md`](../channels/line.md)、[`../channels/telegram.md`](../channels/telegram.md)、[`../channels/discord.md`](../channels/discord.md)、[`../channels/google-chat.md`](../channels/google-chat.md)）。唯讀的執行期觀測層寫在 [Introspection endpoints](#introspection-endpoints)。HTTPS 終結這件事，仍然交給上游的 reverse proxy 或 tunnel 處理。
 
@@ -75,6 +81,11 @@ registry 裡的每個 tool 都會自動掛在 `POST /tools/{spec_for_llm.name}`�
 | `introspection` | `bool` | `True` | 是否掛上唯讀的 `/introspection/*` endpoint |
 | `introspection_requires_auth` | `bool` | `True` | 當 `auth_mode != NONE` 時，`/introspection/*` 是否也要套 auth |
 | `dashboard_requires_auth` | `bool` | `True` | 當 `auth_mode != NONE` 時，`/tools`、`/health`、`/events` 三個 dashboard endpoint 是否也要套 auth。設成 `False` 可以讓 monitoring 系統匿名 poll 它們 |
+| `allow_unauthenticated_remote` | `bool` | `False` | Opt-out：`auth_mode` 是 `none` 時，讓 `serve()` 可以為非 loopback 的 `host` 建立 app，也讓其他電腦送來的請求執行 tool。開了 auth 就沒有作用。見 [opt-out](#local-and-remote-requests) |
+| `allowed_hosts` | `list[str]` | `[]` | 請求的 `Host` 還可以使用的名稱：主機名稱或 IP 位址，不帶 port，也不能用 `*`。見 [`Host` 檢查](#host-check) |
+| `allowed_origins` | `list[str]` | `[]` | 瀏覽器網頁還可以從哪些 origin 送請求：`http://host[:port]` 或 `https://host[:port]`，不帶路徑，也不能用 `*` 或 `null`。見 [`Origin` 檢查](#origin-check) |
+
+用環境變數設定時，這兩個清單要寫成 JSON：`CANTUS_SERVE_ALLOWED_HOSTS='["dev.local"]'`。欄位不接受的值（`allowed_hosts` 的項目帶了 port、清單不是 JSON、`bool` 欄位寫成 `maybe`）會讓 `Settings()` 丟出 `ValueError`；`cantus serve` 會印出 `cantus serve: error: invalid settings: …`，並以結束代碼 1 結束。
 
 `Settings` 另外還有每個平台憑證各一個的 `channel_*` 欄位（LINE、Telegram、Discord、Google Chat）；各 channel 頁面會列出它讀哪幾個。
 
@@ -195,10 +206,13 @@ export CANTUS_SERVE_DASHBOARD_REQUIRES_AUTH=false
 伺服器在 routing 之前，會先把每個請求分成**本機**或**遠端**。請求如果是從非 loopback 的位址進來（例如其他電腦連到綁 `0.0.0.0` 的伺服器），或帶有中繼會加的標頭（`Forwarded`、`X-Forwarded-For`、`X-Real-IP`、`CF-Connecting-IP`、`Via`、`X-Forwarded-Host`、`X-Forwarded-Proto` 其中之一），就算遠端；其餘都算本機。`auth_mode=none` 時，遠端請求會拿到 `403 {"detail":"Remote access requires authentication"}`，任何 tool 都不會執行；開了 `bearer` 或 `api-key` 時，跟以前一樣，路由需要憑證就要帶。個別路由的旗標照樣有效：`dashboard_requires_auth=false` 時，`/tools`、`/health`、`/events` 不需要憑證；經過中繼打到這些路由的請求，`Host` 則必須是允許的名稱（見 [`Host` 檢查](#host-check)）。
 
 - **中繼。** 伺服器前面只要有任何中繼，就要開 auth。Cloudflare Tunnel 會加 `CF-Connecting-IP` 和 `X-Forwarded-For`（2026-12 實測過），所以經過它的請求算遠端。經過其他中繼（包含 Colab 和 Codespaces 的 port proxy）的請求會不會被拒絕，還沒有對著 cantus 伺服器驗證過：不要指望它們會被擋下。nginx 預設的 `proxy_pass` 一個都不加，`ssh -R`、`socat`、`kubectl port-forward` 也一樣，它們轉來的請求看起來就是本機請求，改由 [`Host` 檢查](#host-check)把關：請開 auth，不要指望這兩道檢查替你擋。跑在 Unix socket 上的伺服器也是：它的請求算不算遠端，要看 ASGI server 回報什麼，所以請開 auth。回報的位址既不是 loopback、也不是遠端連線的 IP（例如 socket 路徑、名稱、`0.0.0.0` 或格式異常的值）時，請求算遠端，但照樣檢查 `Host`，規則和經過中繼的請求相同：只有在 app 建立時有開 auth，而且請求帶了憑證或它要去的路由要求憑證時才豁免。
+- **共用的電腦。** 在跑伺服器的那台機器上，每個使用者、每個程式都算本機。在實驗室伺服器、代管的 notebook 或任何跟別人共用的機器上，登入的人都能對 `127.0.0.1` 呼叫你的 tool：即使伺服器只綁 loopback，也要開 auth。
 - **拒絕啟動。** `host` 不是 loopback 位址、而 `auth_mode` 是 `none` 時，`serve()`（以及 `cantus serve`）會丟出 `ValueError`，訊息會先請你開 auth，再說明 opt-out。
 - **Opt-out。** 如果你是刻意要在信任的網路（例如教室網路）上跑一個開放的伺服器，可以設定 `allow_unauthenticated_remote`：`cantus serve --allow-unauthenticated-remote`，或 `CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE=true`。這時伺服器可以綁任何 host，遠端請求也不需要 auth 就能通過；經過會標記請求的中繼進來的請求，`Host` 仍然必須是允許的名稱（見 [`Host` 檢查](#host-check)），帶了 `Origin` 的話還必須是允許的 origin（見 [`Origin` 檢查](#origin-check)）。`serve()` 會發出一個 `UserWarning`，並在 `cantus.serve` logger 寫一筆 `WARNING`；`cantus serve` 則改成把同樣的文字在 stderr 印一次（走 CLI 時不會寫進 log）：其他電腦，以及透過 DNS rebinding 的網頁，都能執行每一個 tool。`serve()` 建立 app 時如果有開 auth，opt-out 就不起作用。這個旗標只能把 opt-out 打開；如果 shell 繼承了這個變數、你想關掉它，請執行 `unset CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE`。`serve()` 回傳之後才在 `app.state.settings` 關掉 auth 或設定 opt-out，都不會讓遠端請求通過。
 - **`/channels/` 底下的路徑**不做這些檢查，WebSocket 也一樣：每個 channel 自己驗證平台的簽章或 secret。不要把你自己的路由放在 `/channels/` 底下。你自己寫的 channel 如果掛在別的路徑（例如 `/hooks/x`），就跟其他路由一樣要受檢查。
 - **你自己加的路由。** 有開 auth 時，遠端請求由各路由自己的 auth dependency 擋下；經過中繼、打到沒有這個 dependency 的路由的請求，`Host` 還必須是允許的名稱。`serve()` 回傳之後才加的路由，或掛在 `/channels/` 之外的 channel，都沒有 auth dependency：請在路由上加 `dependencies=[Depends(require_auth)]`（`require_auth` 從 `cantus.serve` 匯入），或自行驗證請求。在 HTTP 路由上這樣寫的話，經過中繼而沒帶憑證的請求也會拿到 `401`（`require_auth` 不能用在 WebSocket 路由上）；用其他方式掛（寫成參數，或在目前的 FastAPI 版本上掛在 `include_router`）的路由一樣會檢查憑證，但經過中繼又沒帶憑證的請求可能會先拿到 `400 Host not allowed`。
+- **你自己加的 middleware** 在這些檢查之後才執行，所以看不到被拒絕的請求。因此，`CORSMiddleware` 沒辦法替伺服器拒絕的 origin 回應，preflight 也一樣：在那裡允許的每個 origin，也要放進 [`allowed_origins`](#origin-check)。
+- **你自己的 app。** 這些檢查屬於 `serve()` 回傳的 app。如果在你自己建的 FastAPI app 上呼叫 `register_dashboard_routes` 或 `register_introspection_routes`，加進去的路由完全沒有這些檢查；除非你用 `dependencies` 傳入，否則也沒有認證。如果把 `serve()` 回傳的 app 掛載（mount）到另一個 app 底下，它自己的路由仍然受檢查，外層 app 的路由則不受檢查。
 - **Log。** 每次拒絕都會在 `cantus.serve` logger 寫一筆 `WARNING`，例如 `refused remote: POST "/tools/add" address="192.168.1.5:8765" forwarding="none"`。被拒絕的 WebSocket 握手拿到的回應跟 HTTP 請求一樣（`403`，或 `Host` 檢查的 `400`）；ASGI server 如果不支援 WebSocket denial response 擴充，則改用 1008 關閉連線。各項檢查的順序固定，只有第一個沒過的檢查會回應並寫紀錄：遠端閘門（`403`）、[`Host` 檢查](#host-check)（`400`）、[`Origin` 檢查](#origin-check)（`403`）、[只收 JSON 的規則](#json-only)（`415`），之後才是路由自己的認證（`401`）。
 
 ### `Host` 檢查 {#host-check}
@@ -324,6 +338,10 @@ relayed: 403 Remote access requires authentication
 ```
 
 第一個是一般的本機呼叫，後面四個是 [Authentication](#authentication) 一節說明的拒絕：[`Host` 檢查](#host-check)、[`Origin` 檢查](#origin-check)、[只收 JSON 的規則](#json-only)與[遠端請求的關卡](#local-and-remote-requests)。每次拒絕也會在 stderr 出現一行以 `refused` 開頭的 `cantus.serve` `WARNING`。沒開 auth 時，`serve()` 還會在那裡警告 `/introspection` 是可以讀取的。
+
+- **Base URL 必須是 `localhost` 或 loopback 的 IP 位址**，例如 `base_url="http://127.0.0.1:8765"`。伺服器會把 base URL 當成請求抵達的位址，所以用 `TestClient` 的預設值 `http://testserver` 時，每個請求都算遠端：`auth_mode` 是 `none` 就會拿到 `403`。`httpx.ASGITransport` 也一樣。
+- **要測試 `allowed_hosts` 裡的名稱**，base URL 維持 loopback，把名稱放在標頭裡：`headers={"Host": "dev.local"}`。把這個名稱當成 base URL，請求就會變成遠端。
+- **要測試伺服器自己的 origin**，`Origin` 的 port 要跟 base URL 一樣，這裡是 `http://127.0.0.1:8765`。
 
 ## Dashboard endpoints
 

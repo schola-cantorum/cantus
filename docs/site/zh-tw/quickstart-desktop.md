@@ -109,7 +109,7 @@ cantus serve --host 127.0.0.1 --port 8765 --auth-mode bearer --registry-import m
 
 **安全提醒：** 綁 `127.0.0.1` 擋得住其他電腦。你自己瀏覽器裡開著的網頁仍然能對 loopback 上的伺服器送出請求；其他網站或別的 port 上的網頁送來的 tool 呼叫，伺服器會拒絕（`403 Origin not allowed`）；不是 `application/json` 的 tool 呼叫一律拒絕（`415`），bearer auth 則是這些檢查後面的另一道防線，也擋在這台機器上其他程式的前面。這份教學從頭到尾都不需要 `--host 0.0.0.0`，因為下面的 tunnel 連的就是 `127.0.0.1`。`/docs`、`/openapi.json` 和 `/redoc` 會列出每個 tool 的名稱、說明與參數，開了 bearer auth 之後，讀它們也要帶 token，所以用瀏覽器打不開。用 `curl` 讀 schema 和關掉這些路由的方法，見 [`cantus.serve` 核心](./protocols/serve.md#documentation-routes)。
 
-這個 CLI 接受幾種覆寫參數：`--host`、`--port`、`--auth-mode {none,bearer,api-key}`、`--dashboard` / `--no-dashboard`，以及一個或多個 `--channels DOTTED_PATH`。沒設定的旗標會往下退到 `CANTUS_SERVE_*` 環境變數，最後再退到 `Settings` 預設值；按 `Ctrl-C` 就能讓 uvicorn 優雅關機。
+這個 CLI 接受幾種覆寫參數：`--host`、`--port`、`--auth-mode {none,bearer,api-key}`、`--dashboard` / `--no-dashboard`，以及一個或多個 `--channels DOTTED_PATH`。`--allow-unauthenticated-remote` 會讓沒開 auth 的伺服器可以綁任何 host，並接受其他電腦不帶憑證的呼叫；這會開放哪些東西，見 [opt-out](./protocols/serve.md#local-and-remote-requests)。沒設定的旗標會往下退到 `CANTUS_SERVE_*` 環境變數，最後再退到 `Settings` 預設值；按 `Ctrl-C` 就能讓 uvicorn 優雅關機。
 
 ## 透過 Cloudflare Tunnel 對外曝露
 
