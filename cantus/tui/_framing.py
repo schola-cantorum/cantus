@@ -44,7 +44,10 @@ class Framing:
         self._chunk = 0  # what is still to come of a chunk
 
     def look_at(self, data: bytes) -> None:
-        """Take the next bytes; raises when h11 would take too long over the framing in them."""
+        """Take the next bytes; raises at a run of spaces or a line in front of a chunk over the limits.
+
+        The limits are far below what makes h11 slow, and far above what servers send.
+        """
         self._data += data
         while self._part != "rest" and self._data:
             if self._chunk:

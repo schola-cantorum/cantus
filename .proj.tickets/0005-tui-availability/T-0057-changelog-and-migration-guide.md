@@ -41,3 +41,7 @@ AC-17, AC-18 and AC-19 together on one build, `quit-` scenarios on Python 3.13 a
 終端機情境完整跑過一次。開始時會請你決定版本號。
 
 ## Comments
+
+- 2026-12-23, from T-0061 by way of the coordinating session: three sentences of `docs/site/tui.md` and its mirror that T-0061 leaves alone, to put right here (line numbers of `main` at that
+  time): line 99 also says that a web page cannot run a Tool, like the sentence that T-0061 corrects on the serve page; line 3 is too hopeful about a "misbehaving server"; the
+  `pip install` block at line 12 does not work in an environment that `uv venv` made, which has no pip. T-0061 changes lines 38 and 52, and 89 to 95.

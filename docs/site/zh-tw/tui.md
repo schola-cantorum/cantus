@@ -57,7 +57,7 @@ Health pane 會說明 `/health` 或 `/introspection` 哪一個失敗、怎麼失
 
 | Health 顯示 | 代表什麼 |
 | --- | --- |
-| `— down (server unreachable)` | TUI 連不上 server，或連線中斷了。請檢查 URL，確認 `cantus serve` 有在執行；如果你有用 proxy，也請檢查系統的 proxy 設定，以及 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY` 這幾個環境變數 |
+| `— down (server unreachable)` | TUI 連不上 server、連線中斷了，或送來的不是正常的 HTTP。請檢查 URL，確認 `cantus serve` 有在執行；如果你有用 proxy，也請檢查系統的 proxy 設定，以及 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY` 這幾個環境變數 |
 | `/introspection timed out` | TUI 已經連上，但完整的回應沒有及時送到。每個請求總共有 5 秒，包含連線的時間。可能是 server 正忙，或中間的網路、proxy、tunnel 太慢。下一次刷新時 TUI 會再問一次；如果一直出現這一行，請查看 server 自己的 log，或不經過 tunnel 直接連線試試 |
 | `/introspection answered HTTP 401: Authentication required` | server 回了錯誤，後面接的是它自己給的原因。看到 `401`，請檢查 `--auth-mode` 和 token；看到 `400` 或 `403`，原因會寫出是哪一項檢查擋下請求 |
 | `/introspection sent a response that is too large` | 回應超過 1 MiB（1,048,576 個位元組），這是 TUI 對每個回應願意收的上限，所以無法顯示這個 server。會這麼大，通常是 tool 非常多，或說明非常長；請少註冊一些，或縮短說明 |
@@ -66,7 +66,7 @@ Health pane 會說明 `/health` 或 `/introspection` 哪一個失敗、怎麼失
 | `— /health unreachable` | 連線失敗或中斷，或送來的不是正常的 HTTP，所以沒有拿到這個端點的完整回應 |
 | `/introspection sent an invalid response` | 回來的內容不是 TUI 看得懂的 JSON，URL 可能指到 `cantus serve` 以外的服務 |
 
-講到 `/health` 的那一行，開頭是 `—` 而不是 `up`。如果 server 不肯給某個 run 的步驟，Inspector 會顯示狀態碼和原因，例如 `HTTP 401: Authentication required`。如果步驟沒有及時送到，就會顯示 `timed out`；太大或被壓縮時，則顯示 `response too large` 或 `compressed response`。太大的步驟無法顯示；被壓縮時，處理方式和上表相同。`(no recorded steps for this run)` 通常就是字面上的意思，但 TUI 去要步驟時連不上，或連線中斷，也會顯示這句話，即使 Health 看起來正常。如果你覺得應該有步驟，請按 `r`。
+講到 `/health` 的那一行，開頭是 `—` 而不是 `up`。如果 server 不肯給某個 run 的步驟，Inspector 會顯示狀態碼和原因，例如 `HTTP 401: Authentication required`。如果步驟沒有及時送到，就會顯示 `timed out`；太大或被壓縮時，則顯示 `response too large` 或 `compressed response`。太大的步驟無法顯示；被壓縮時，處理方式和上表相同。`(no recorded steps for this run)` 通常就是字面上的意思，但 TUI 去要步驟時連不上、連線中斷，或送來的不是正常的 HTTP，也會顯示這句話，即使 Health 看起來正常。如果你覺得應該有步驟，請按 `r`。
 
 server 送來的所有內容，TUI 一律當成純文字顯示：
 

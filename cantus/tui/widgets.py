@@ -449,7 +449,7 @@ class HealthPane(_TextPane):
         """Summarise the last poll.
 
         ``reachable=False`` means that both requests were unreachable: the connection was not
-        made, or it broke. Otherwise ``health_problem`` or ``snapshot_problem`` says what went
+        made, it broke, or what came was not proper HTTP. Otherwise ``health_problem`` or ``snapshot_problem`` says what went
         wrong with an endpoint, in place of the lines that endpoint feeds.
         """
         if not reachable:

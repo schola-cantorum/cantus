@@ -88,8 +88,9 @@ class FetchResult:
       - ``invalid JSON``, :data:`INVALID_RUN_ID`, or ``client closed`` after ``aclose()``.
 
     ``status`` is the HTTP status of the answer, also when its body was not taken; None when there
-    was no answer, and when the time ran out or the connection failed after a status. Text from the
-    server in ``error`` has its control and format characters escaped.
+    was no answer, and when the answer was not received whole after a status: the time ran out, the
+    connection failed, the rest was not proper HTTP, or the client was closed. Text from the server
+    in ``error`` has its control and format characters escaped.
     """
 
     ok: bool

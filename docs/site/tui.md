@@ -57,7 +57,7 @@ The Health pane says whether `/health` or `/introspection` failed, and how. Sess
 
 | Health shows | What it means |
 | --- | --- |
-| `— down (server unreachable)` | The TUI could not connect, or the connection broke. Check the URL, that `cantus serve` is running, and, if you use a proxy, your system's proxy settings and the environment variables `HTTP_PROXY`, `HTTPS_PROXY` and `ALL_PROXY` |
+| `— down (server unreachable)` | The TUI could not connect, the connection broke, or the answers were not proper HTTP. Check the URL, that `cantus serve` is running, and, if you use a proxy, your system's proxy settings and the environment variables `HTTP_PROXY`, `HTTPS_PROXY` and `ALL_PROXY` |
 | `/introspection timed out` | The TUI was connected, but the whole answer did not arrive in time. Each request has 5 seconds in all, connecting included. The server is busy, or the network, proxy or tunnel in between is slow. The TUI asks again at the next refresh; if the line stays, look at the server's own log, or connect without the tunnel |
 | `/introspection answered HTTP 401: Authentication required` | The server answered with an error, followed by the server's own reason. For `401`, check `--auth-mode` and the token. For `400` and `403`, the reason names the check that refused the request |
 | `/introspection sent a response that is too large` | The answer has more than 1 MiB (1,048,576 bytes), the most that the TUI takes for each answer. It cannot show such a server. An answer of this size usually comes from very many tools or very long descriptions: register fewer, or shorten them |
@@ -66,7 +66,7 @@ The Health pane says whether `/health` or `/introspection` failed, and how. Sess
 | `— /health unreachable` | No whole answer came from that endpoint, because the connection failed or broke, or because the answer was not proper HTTP |
 | `/introspection sent an invalid response` | The answer was not the JSON the TUI expects. The URL may point at something other than `cantus serve` |
 
-A line about `/health` starts with `—` in place of `up`. If the server refuses to give the steps of a run, the Inspector shows the status and the reason, such as `HTTP 401: Authentication required`. If the steps do not arrive in time, it shows `timed out`; if they are too large or compressed, `response too large` or `compressed response`. Steps that are too large cannot be shown; for compressed ones, do as in the table. `(no recorded steps for this run)` usually means just that, but the TUI also shows it when it could not connect to ask for the steps, or when the connection broke, even if Health looks normal. If you expected steps, press `r`.
+A line about `/health` starts with `—` in place of `up`. If the server refuses to give the steps of a run, the Inspector shows the status and the reason, such as `HTTP 401: Authentication required`. If the steps do not arrive in time, it shows `timed out`; if they are too large or compressed, `response too large` or `compressed response`. Steps that are too large cannot be shown; for compressed ones, do as in the table. `(no recorded steps for this run)` usually means just that, but the TUI also shows it when it could not connect to ask for the steps, when the connection broke, or when the answer was not proper HTTP, even if Health looks normal. If you expected steps, press `r`.
 
 The TUI shows everything a server sends as plain text:
 

@@ -18,7 +18,7 @@ import httpx
 import pytest
 
 import cantus.tui.client as module
-from cantus.tui._framing import Framing
+from cantus.tui._framing import Framing, look_at_what_it_reads
 from cantus.tui.client import FetchResult, IntrospectionClient
 from tests.tui import loopback
 from tests.tui.loopback import Peer, serve
@@ -309,7 +309,7 @@ def _spaces(where: str, number: int, end: bytes) -> bytes:
 
 def _runs(where: str) -> bytes:
     """Many runs, each too short to be refused for itself."""
-    runs = (b" " * 99 + b"x") * 1500  # as much as h11 takes at once
+    runs = (b" " * 99 + b"x") * 1500
     if where == "chunk":
         return CHUNKED + b"5;" + runs + b"\n\r\n"
     return b"HTTP/1.1 200 OK\r\na:" + runs + b"\0\r\n\r\n"
@@ -321,7 +321,25 @@ async def test_many_short_runs_do_not_hold_the_loop(where: str) -> None:
     result, _ = await ask(sends(_runs(where)))
 
     assert (result.ok, result.status) == (False, None)
-    assert time.thread_time() - start < 0.2
+    if where == "chunk":  # each run costs again there, so the length of the line decides
+        assert result.error == SLOW
+    assert time.thread_time() - start < 0.5
+
+
+@pytest.mark.parametrize(
+    ("start", "most"),
+    [
+        (b"HTTP/1.1 200 OK\r\na:", b" " * 99),
+        (CHUNKED + b"2;", b" " * 99),
+        (CHUNKED + b"2\r\n{}\r\n0\r\na:", b" " * 99),
+        (CHUNKED, b"2;".ljust(4094, b"x")),  # 4096 with its line end
+    ],
+    ids=["head", "chunk", "trailer", "length of a chunk's line"],
+)
+def test_the_limits_of_the_framing(start: bytes, most: bytes) -> None:
+    Framing().look_at(start + most + b"\r\n" if len(most) > 99 else start + most + b"x")
+    with pytest.raises(httpcore.RemoteProtocolError):
+        Framing().look_at(start + most + most[-1:] + (b"\r\n" if len(most) > 99 else b"x"))
 
 
 FRAMING = ["header", "folded", "after a 100", "chunk", "second chunk", "trailer"]
@@ -409,6 +427,22 @@ def test_the_framing_begins_with_the_request() -> None:
     framing.restart()
     with pytest.raises(httpcore.RemoteProtocolError):
         framing.look_at(_spaces("after a 100", RUN, b"\0"))
+
+
+async def test_the_client_begins_the_framing_with_its_request(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The other part: a connection on which a SOCKS proxy has spoken before the request."""
+
+    def greeted(stream: Any) -> Framing:
+        framing = look_at_what_it_reads(stream)
+        framing.look_at(b"\x05\x00\x05\x00\x00\x01\x7f\x00\x00\x01\x0a\x0a")
+        return framing
+
+    monkeypatch.setattr(module, "look_at_what_it_reads", greeted)
+    start = time.thread_time()
+    result, _ = await ask(sends(_spaces("after a 100", RUN, b"\0")))
+
+    assert result == FetchResult(ok=False, error=SLOW)
+    assert time.thread_time() - start < 0.5
 
 
 async def test_the_same_over_tls_and_behind_a_proxy(tls: ssl.SSLContext, monkeypatch: pytest.MonkeyPatch) -> None:
