@@ -140,7 +140,8 @@ def _handshake(app, path, headers, root_path=""):
 
 # FastAPI 0.137.0 to 0.143.0 cannot list every route of an included router with its full path, so
 # those are checked under /channels/ too (D51 accepts it): all of them before 0.137.2, which
-# brought `iter_route_contexts`, and WebSocket routes before 0.143.1, which fixed their path.
+# brought `iter_route_contexts`; before 0.143.1, which fixed the path it gives, every kind but
+# FastAPI's own HTTP routes (WebSocket routes here).
 _FASTAPI = tuple(int(part) for part in re.findall(r"\d+", fastapi.__version__)[:3])
 needs_listing = pytest.mark.skipif(
     (0, 137, 0) <= _FASTAPI < (0, 137, 2), reason="this FastAPI cannot list included routes"

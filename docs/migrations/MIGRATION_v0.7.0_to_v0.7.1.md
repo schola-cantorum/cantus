@@ -890,7 +890,8 @@ somewhere else is now checked like any other route, so a platform's request thro
 refused. Mount it under `/channels/`, change the webhook URL you registered at the platform to the
 exact URL that the new route answers (one that needs a redirect to get there, because a trailing
 slash is missing or extra, can be refused), and verify every request in the channel, as `handle`
-does here: nothing else does there. Declare the route as below; "A channel of your own" on the
+does here: nothing else does there. Declare the route as below; "A channel of your own",
+under "Local and remote requests" on the
 [`cantus.serve` page](https://github.com/schola-cantorum/cantus/blob/main/docs/site/protocols/serve.md)
 names routes that are checked even under `/channels/`.
 
