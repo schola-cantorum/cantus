@@ -134,21 +134,25 @@ reviewer expects to end the same way. The raw outputs are local (`.scratch/t0042
 
 ## The second known issue (Q-5)
 
-On 2026-12-23 the user decided to list it. Each case was reproduced first, in a pty, on the wheel of `b95ddbb` with `[serve,tui]` and
+On 2026-12-23 the user decided to list it. Each case not marked "wheel only" was reproduced, in a pty, on the wheel of `b95ddbb` with `[serve,tui]` and
 on the PyPI 0.7.0, both with Python 3.13 on macOS (httpx 0.29.0 and httpcore 1.0.9 beside the wheel); the two gave the same:
 
 | The server's answer | `cantus tui` |
 |---|---|
 | ordinary answer over HTTP and over TLS, and a redirect to `/elsewhere` (controls) | runs; `q` ends it in 0.3 to 0.4 s |
-| redirect to `about:blank`, `mailto:x`, a relative path of 65,531 characters, `http://xn--a/` | ends by itself with a traceback, exit 0 |
+| redirect to `about:blank`, `mailto:x`, a relative path of 65,531 characters, `http://xn--a/`, `//xn--a/` | ends by itself with a traceback, exit 0 |
 | redirect to an absolute address or a relative path of about 70,000 characters, or to a host of 71 `é` | runs: these are handled (wheel only) |
 | a corrupt record after the TLS handshake and the request | ends by itself, `SSLError`, exit 0 |
 | 357 KB of gzip, 105 MB of JSON when unpacked, in a field the TUI ignores | `q` takes 1.9 s (0.7.0: 1.5 s) |
 | the same amount as sessions to display | still running 60 s after the start, `q` without effect (wheel only) |
 | one byte a second for 15 s on each of two requests | `q` takes 30 s |
 
-With `--auth-mode bearer` and `api-key` and a throwaway credential, neither the credential nor a part of it was on the crash
-screens of the five cases that end the TUI. The CHANGELOG says so for the cases measured, not in general. Raw outputs and the
+Whether the crash screen shows the credential was measured with `--auth-mode bearer` and `api-key` and a throwaway value, on both
+versions: with `api-key` and `//xn--a/` **it does, once**; in the other five cases that end the TUI, and with `bearer` in all six,
+neither the value nor a part of it was there. The cause is in httpx: that address fails later than the others, in a
+frame that holds a copy of the request's headers, whose text form hides `Authorization` only. The first wording of the entry
+(`746c0f9`) said that no token was printed in the cases measured; the delta review found this one (K-1). Two `Ctrl+C` do not end
+the TUI, with an ordinary server either (wheel only), so the entry tells the reader to close the terminal. Raw outputs and the
 scripts are local: `.scratch/t0042/tui-availability/`.
 
 ## Delta reviews of the fixes
@@ -178,3 +182,12 @@ R3 and T1 hold, two CHANGELOG conditions, two sentences on the serve page, wrapp
 **Third, `f99c284..47c769b`: 0 high, 0 medium, 1 low** (F-1): the CHANGELOG said that with auth on "only" tests against open routes
 fail; a missing path and a foreign `Origin` change too. Fixed with the reviewer's wording in the commit after `47c769b`, which
 replaces those few characters and nothing else; that commit had no further review.
+
+**Fourth, `0df1a28..746c0f9` (the second known issue): 0 high, 3 medium, 1 low.** Fixed in the commit after `746c0f9`.
+
+| Id | Finding | Sev. | Disposition |
+|---|---|---|---|
+| K-1 | A redirect to `//xn--a/` puts the API key on the crash screen; the entry read as if these crashes were safe to share | med | fixed after running it: confirmed for `api-key` on both versions, not for `bearer` |
+| K-2 | "`Location` cannot be parsed" is too wide: several unusable values are handled | med | fixed: examples that were measured |
+| K-3 | "for a while" understates it: a slow server has no time limit, and `Ctrl+C` does not help | med | fixed; `Ctrl+C` was run |
+| K-4 | The control on `/elsewhere` had no 0.7.0 output; the output of the 60 s case was not kept | low | fixed: both run again and kept |

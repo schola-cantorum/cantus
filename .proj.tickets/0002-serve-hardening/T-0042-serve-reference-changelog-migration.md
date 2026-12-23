@@ -141,4 +141,5 @@ of `e4d6957` as the baseline.
 - 2026-12-23, the user decided that 0.7.1's CHANGELOG also lists that a faulty or untrusted server can end or stall
   `cantus tui` (Q-5). It is present in 0.7.0 and epic 0005 fixes it after 0.7.1; no guide entry. Every case named was
   reproduced on this build and on 0.7.0 first: `reports/T-0042/stage6.md`, "The second known issue"; raw outputs, local only:
-  `.scratch/t0042/tui-availability/`.
+  `.scratch/t0042/tui-availability/`. Found on the way, for epic 0005 (T-0054): with `--auth-mode api-key` a redirect to
+  `//xn--a/` puts the key on the crash screen, in 0.7.0 as well.

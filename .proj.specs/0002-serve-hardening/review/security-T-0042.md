@@ -40,6 +40,7 @@
 ## 給 epic 收尾 chain analysis 的輸入
 
 - `cantus tui` 啟動時當掉會印出 token（C1、N1）。這更正 `security-T-0041.md` 的 C8，修正排在 T-0054；`SSL_CERT_FILE` 與 Windows 系統 proxy 兩個觸發條件還沒列進那張票。
+- 之後的 delta review 又找到一個（`stage6.md` 的 K-1，已實測，0.7.0 也有）：用 `--auth-mode api-key` 時，server 回應轉到 `//xn--a/` 的轉址，會讓 `cantus tui` 當掉並把 key 印在畫面上。httpx 的標頭顯示只遮 `Authorization`，不遮 `X-API-Key`。server 本來就收得到這個 key，風險在於使用者分享畫面。
 - opt-out 加上非 loopback 的 host：DNS rebinding 的網頁可以執行每個 tool。這是使用者明確選擇後的已知結果，現在各份文件都寫明。
 - 開了 auth 之後，沒有 `require_auth` 的自訂路由（含 WebSocket）對連得到的人開放。文件已寫明，程式不會警告。
 
