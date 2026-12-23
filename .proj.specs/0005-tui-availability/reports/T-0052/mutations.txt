@@ -1,0 +1,78 @@
+-   3.13 none (control)                             109 passed in 43.43s
+3   3.13 the late answer keeps a status             8 failed, 50 passed in 43.06s
+         test_a_connected_server_that_is_too_slow_is_timed_out
+         test_a_late_answer_is_timed_out_whatever_its_status_is
+         test_a_request_that_ended_by_itself_leaves_nothing_behind
+         test_a_server_that_goes_silent_later_is_timed_out
+         test_the_deadline_is_five_seconds_unless_it_is_given
+         test_the_time_to_connect_counts
+         test_two_requests_at_once_each_get_their_own_result
+4   3.13 half the deadline                          1 failed, 57 deselected in 1.19s
+         test_an_answer_that_is_whole_in_time_is_a_result_although_it_was_slow
+5   3.13 default of 10 s                            1 failed, 57 deselected in 8.18s
+         test_the_deadline_is_five_seconds_unless_it_is_given
+5   3.13 httpx's own 5 s left on                    1 failed, 57 deselected in 5.21s
+         test_the_deadline_is_five_seconds_unless_it_is_given
+7   3.13 CONNECT counts as connected                2 failed, 56 passed in 43.08s
+         test_a_handshake_that_is_never_answered_is_not_a_slow_server
+         test_a_proxy_that_never_answers_is_not_a_slow_server
+8   3.13 always timed out                           4 failed, 54 passed in 41.25s
+         test_a_handshake_that_is_never_answered_is_not_a_slow_server
+         test_a_name_lookup_that_hangs_is_not_a_slow_server
+         test_a_proxy_that_never_answers_is_not_a_slow_server
+         test_two_requests_at_once_each_get_their_own_result
+8   3.13 proxy variables ignored                    1 failed, 57 deselected in 4.18s
+         test_a_handshake_that_is_never_answered_is_not_a_slow_server
+9   3.13 every library error is a timeout           3 failed, 55 passed in 42.90s
+         test_a_server_that_is_not_there_or_breaks_off_is_no_timeout
+         test_a_server_whose_certificate_is_not_trusted_gets_no_request
+         test_the_connect_timeout_of_the_library_reads_the_same
+9   3.13 a library error carries a status           3 failed, 55 passed in 42.78s
+         test_a_server_that_is_not_there_or_breaks_off_is_no_timeout
+         test_a_server_whose_certificate_is_not_trusted_gets_no_request
+         test_the_connect_timeout_of_the_library_reads_the_same
+10  3.13 never timed out                            1 failed, 57 deselected in 2.15s
+         test_a_server_that_goes_silent_later_is_timed_out
+11  3.13 one HTTP client for all requests           5 failed, 53 deselected in 34.88s
+         test_unfinished_requests_do_not_use_up_the_client
+12  3.13 "connected" kept on the client             1 failed, 57 deselected in 2.36s
+         test_two_requests_at_once_each_get_their_own_result
+13  3.13 the cancellation is caught                 4 failed, 54 deselected in 0.91s
+         test_cancelling_closes_the_connection
+13  3.13 the stream is not closed                   1 failed, 3 passed, 54 deselected in 1.89s
+         test_cancelling_closes_the_connection
+14  3.13 no task of its own                         4 passed, 54 deselected in 4.73s
+15  3.13 aclose cancels nothing                     5 failed, 53 passed in 50.13s
+         test_closing_the_client_ends_a_request_and_sends_nothing_more
+         test_closing_the_client_ends_every_request_under_way
+15  3.13 requests allowed after aclose              4 failed, 2 passed, 52 deselected in 17.00s
+         test_closing_the_client_ends_a_request_and_sends_nothing_more
+v1  3.13 certificates are not checked               1 failed, 57 passed in 42.68s
+         test_a_server_whose_certificate_is_not_trusted_gets_no_request
+v2  3.13 a sent request goes on after its deadline  2 failed, 1 passed, 55 deselected in 6.18s
+         test_a_request_that_ended_by_itself_leaves_nothing_behind
+v3  3.13 aclose ends one request only               1 failed, 57 passed in 44.41s
+         test_closing_the_client_ends_every_request_under_way
+v4  3.13 the app passes 50 s                        1 failed, 36 passed in 6.61s
+         test_the_app_leaves_the_deadline_of_its_client_at_the_default
+v5  3.13 another text than "client closed"          1 failed, 57 passed in 42.79s
+         test_closing_the_client_ends_every_request_under_way
+v5  3.13 aclose reports a timeout                   1 failed, 57 passed in 42.99s
+         test_closing_the_client_ends_every_request_under_way
+v5  3.13 aclose does not wait                       2 failed, 56 passed in 42.41s
+         test_closing_the_client_ends_every_request_under_way
+         test_closing_the_client_waits_half_a_second_at_most
+v5  3.13 aclose waits up to 5 s                     1 failed, 57 passed in 45.42s
+         test_closing_the_client_waits_half_a_second_at_most
+v5  3.13 the connection of an answer is kept        1 failed, 57 passed in 44.10s
+         test_a_request_that_ended_by_itself_leaves_nothing_behind
+v5  3.13 ended requests are remembered              3 failed, 55 passed in 43.46s
+         test_a_request_that_ended_by_itself_leaves_nothing_behind
+v5  3.13 httpcore not declared                      1 failed, 1 passed in 0.04s
+         test_the_extra_asks_for_the_versions_the_client_was_measured_with
+v5  3.13 anyio from 4.0                             1 failed, 1 passed in 0.04s
+         test_the_extra_asks_for_the_versions_the_client_was_measured_with
+-   3.10 none (control)                             109 passed in 43.39s
+14  3.10 no task of its own                         2 failed, 2 passed, 54 deselected in 2.91s
+         test_a_cancellation_at_the_deadline_is_still_one
+29 mutations; as expected

@@ -50,3 +50,10 @@ TR-64 (`gzip`, `toolarge`) and TR-63's `chunks` and `informational`, with the te
 server 也無法顯示，頁面會寫清楚。
 
 ## Comments
+
+- 2026-12-23, from the independent verification of T-0052 and its fourth delta review; each was run, and 0.7.1 does the same:
+  - `Location: http://xn--a/` raises `idna.core.InvalidCodepoint`, which is no `httpx.InvalidURL`, out of all three calls;
+    `Location: mailto:x` makes `workflow()` report a valid id as `invalid run id`.
+  - A damaged TLS record after the handshake raises a bare `ssl.SSLError`, which is no `httpx.HTTPError`, and ends the TUI.
+  - Decompressing and parsing run after the last byte, outside the deadline: 175 kB of gzip sent at 4.8 s gave a call of 6 s and a loop that
+    stood still for 1.2 s, during which a cancellation was lost. The tests need a row for the time that parsing takes.

@@ -89,8 +89,21 @@ the same.
 
 - T was 1 s at first; the stage-6 review pointed at the spec's 2 s.
 - Row 10 named a mutation that cannot fail it; row 12 is the row that fails for it.
-- Rows added by the reviews, each red first: a proxy setting that becomes unusable is a failed request; the client keeps no token; a
-  defect or an unusable token while a request is set up is not taken for a proxy; a second cancellation still waits for the connection
+- Rows added by the reviews, red first except where noted: a proxy setting that becomes unusable is a failed request; the client keeps no token (green on `60371a8` too, because httpx masks the header; it was red against an
+  earlier draft of this ticket, which kept the token itself); a
+  defect or an unusable token while a request is set up is not taken for a proxy (its `MemoryError` case was green before); a second cancellation still waits for the connection
   to close. Row 11 also cancels and times out in `CONNECT`.
 - `anyio` below 4.16 left more sockets open in this design than in 0.7.1 when a cancellation met a connection being made, so the floor
   was set after all.
+
+## Rows added after the independent verification of pull request 100 (2026-12-23)
+
+All G: the shipped code was right, and no test would have noticed a change. `mutations.txt` has the mutation of each.
+
+| # | Test intent |
+|---|---|
+| v1 | A server whose certificate is not trusted is refused, and gets no request |
+| v2 | A request that timed out after it had been sent closes its connection |
+| v3 | `aclose` ends every request under way, not only one |
+| v4 | `cantus tui` leaves the deadline at the default of the client |
+| v5 | `client closed` is the text; `aclose` returns after the requests have ended, and after half a second at most; an answered request leaves no connection and nothing in the client; the extra keeps its floors of anyio and httpcore |

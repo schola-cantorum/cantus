@@ -10,7 +10,7 @@ dispositions are the main session's.
 | Id | Finding (shortened) | Severity, after the check | Disposition |
 |---|---|---|---|
 | S-1 | `_get()` 的 `except asyncio.CancelledError as exc:` handler 內沒有任何 `raise`（只有 `cancelled = exc` 與 `scope.cancel()`），re-raise 放在迴圈外的 163 行。ADR-0002 的 guard 只看 handler body，所… | high, confirmed | fixed: the wait and the `raise` are inside the handler |
-| S-2 | 進入 stage 6 時沒有 coverage report table，也沒有任何 G row 的 mutation 紀錄；red-green.txt 還是較早版本測試檔的輸出。 | medium, confirmed | fixed: the ticket's Comments have the coverage report; the mutations had been run, not recorded |
+| S-2 | 進入 stage 6 時沒有 coverage report table，也沒有任何 G row 的 mutation 紀錄；red-green.txt 還是較早版本測試檔的輸出。 | medium, confirmed | fixed: the ticket's Comments have the coverage report; the mutations were recorded only later, see the fourth delta review |
 | S-3 | 數個測試沒有自己的外層時限：260 行直接 `await client.snapshot()` 兩次；279-280 行的 `while sum(...) < min(count, 100)` 沒有上限；320 行 `front.reached(1)` 與 339 行 `server.reached(2)` 沒包 wait_for；123… | medium, confirmed | fixed |
 | S-4 | T 設為 1 s，數個測試只剩約 0.25 s 餘裕：row 2 要在 0.75 s 的 proxy 延遲後於 0.25 s 內完成 TLS handshake 才會得到 TIMED_OUT；row 4 有 0.75 s 的 sleep，必須在 1 s 內收完；row 5 要求 `took_five < 5.9`；row 11「timed… | low, confirmed | fixed: T is the spec's 2 s |
 | S-5 | row 13 與 row 15 用固定 sleep（0.15 s、0.2 s）假設 request 已走到「headers」「body」或「handshake behind a proxy」階段，但從未驗證；`server.reached()` 只代表 TCP 已 accept。 | low, confirmed | fixed |
@@ -30,8 +30,8 @@ dispositions are the main session's.
 | S-19 | 數個名稱看不出意圖：`test_whole_and_broken_seconds_are_accepted` 的「broken seconds」指小數秒；helper `one`、`timed`、`call` 過於籠統；`stage_reached: float` 看似布林值但其實是等待秒數；`_switching` 用 `iter(ra… | low, confirmed | the two misleading names fixed, the rest dropped (taste) |
 | S-20 | `_fetch` 連續三次以 `resp is None and ...` 判斷結束原因；app.py 則在 `_reached`、`_problem`、`_trace_problem` 三處各自以 `result.error == TIMED_OUT` 比對字串。 | low, refuted | dropped (refuted) |
 | S-21 | 新測試檔幾乎全靠真實等待，時間成本還沒有量測紀錄。單是預設 deadline 的測試就固定 6 秒。 | low, confirmed | fixed: measured in the coverage report |
-| S-22 | 已進入 stage 6，但票的 frontmatter 仍是 `status: processing`。 | low, confirmed | fixed |
-| S-23 | 證據文件有被截斷的殘句，並引用已不存在也未解釋的東西。 | low, confirmed | fixed: the cut sentence is completed and the header says what the names were |
+| S-22 | 已進入 stage 6，但票的 frontmatter 仍是 `status: processing`。 | low, confirmed | not fixed: no commit of this branch has the status `review`; it went from `processing` to `done` |
+| S-23 | 證據文件有被截斷的殘句，並引用已不存在也未解釋的東西。 | low, confirmed | fixed in two steps: the sentence and the header in `82f05dc`; three headings of `design-probes.md` were still cut and one was wrong until the fourth delta review |
 | S-24 | baseline 表格宣稱 `poll-slow` 在 `e4d6957` 上為「FAIL, text missing」，但 repository 中沒有這次執行的紀錄。 | low, confirmed | fixed: `stage8/baseline.txt` |
 
 Named by the checker as missed:
@@ -86,7 +86,7 @@ One fresh reviewer, then an agent that checked each finding and attacked the cli
 | D-11 | [standards] `IntrospectionClient` 的 `Raises` 只列 timeout 的 `ValueError`，沒有列出 URL、proxy 或 token 不能用時建構子也會丟例外。 | low | fixed |
 | D-12 | [standards] 新增的 `# noqa: E402` 看來沒有作用；另外 `TIMED_OUT` 的公開名稱測試放在這個檔案，會在 Python 3.10 整個略過。 | low | fixed |
 | D-13 | [standards] `anyio>=4.16` 的下限就是目前 lock 檔解析到的版本，2026-11-01 才發佈，對使用者的環境限制較緊。 | low | recorded in the contract list |
-| D-14 | [standards] 新增的 `cryptography>=42` 沒有說明用途，也會經由 `all` extra 帶給一般使用者。 | low | fixed |
+| D-14 | [standards] 新增的 `cryptography>=42` 沒有說明用途，也會經由 `all` extra 帶給一般使用者。 | low | the purpose in `82f05dc`; the floor lowered to google-auth's in `ccfb114` |
 | D-15 | [standards] 有幾項判定為 confirmed 的測試可讀性 finding 沒有修或只修一部分：S-17、S-18、S-19。 | low | dropped, see S-17 to S-19 |
 
 ## Second delta review (`348be36c` to `82f05dc`)
@@ -109,3 +109,24 @@ One fresh reviewer, reading only. No high finding, one medium.
 One fresh reviewer: no blocking finding, three low ones, all fixed in `8e19ffc` (a docstring, one word of the English page, one more
 assertion in a test; no behaviour). It also points out that `workflow()` still calls a redirect with an odd `Location` an invalid run id: known
 as R2-1, which T-0053 takes.
+
+## Where the fixes are
+
+Those of the two axes and of the first delta review: `82f05dc`. Of the second: `d6c8b8d`. Of the third: `8e19ffc`. The trees `14c43fef` and
+`348be36c` were index states that were reviewed before the first commit; they are not on the branch.
+
+## Independent verification of pull request 100, and the fourth delta review (`d6c8b8d` to `ccfb114`)
+
+2026-12-23. The coordinating session had the pull request checked by four agents of its own (checks, 57 mutations, review, hostile
+servers): no P0. Its points became the rows v1 to v5 of the test plan, `mutations.txt`, the corrected dispositions above, the screens in `stage8/`,
+a docstring, a contract item and the lower floor of `cryptography`, all in `ccfb114` and the commit of this record. One fresh
+`harness-reviewer` (`claude-opus-5-6`) then read everything outside `.proj.*` that no review had seen: no P0, no P1.
+
+| Id | Finding (shortened) | Severity | Disposition |
+|---|---|---|---|
+| G-1 | the module docstring promised a `FetchResult` "whatever the server or the network does" | P2 | fixed. Checked by running: a damaged TLS record after the handshake raises `ssl.SSLError` out of the client, in 0.7.1 too; handed to T-0053. A server that asks for a client certificate gives `ReadError`, not an exception |
+| G-2 | on a slow machine a request that is to be cancelled can meet its 2 s deadline first | P2 | fixed: 10 s |
+| G-3 | 0.3 s is too short for three new cases | P2 | fixed: T |
+
+The fixes of G-1 to G-3 (`fab80ee`) are a docstring and two time limits in tests; the parent checked them by reading the diff and running
+the tests, and no further review was made.

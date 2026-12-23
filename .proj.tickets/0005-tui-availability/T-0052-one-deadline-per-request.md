@@ -72,6 +72,8 @@ keys while a key's own request waits are T-0049's.
     becomes unusable gives `ConnectError: the proxy settings cannot be used`.
   - After `aclose()` a request gives `FetchResult(ok=False, error="client closed")` instead of raising `RuntimeError`; one that is
     under way ends the same way.
+  - `snapshot()`, `health()` and `workflow()` raise `UnicodeEncodeError` when the token in the environment has become one that is not
+    ASCII since the client was made. `cantus tui` cannot get there, because its environment does not change.
   - Health: `{path} timed out`; `— down (server unreachable)` only when both requests were unreachable: not connected,
     or the connection broke. `update_health(reachable=False)` means that now. The Inspector shows `timed out`.
   - The `tui` extra declares `rich>=14.2`, `anyio>=4.16,<5` and `httpcore>=1.0.9,<2`. All three were installed before; the bounds
@@ -80,16 +82,16 @@ keys while a key's own request waits are T-0049's.
 
   | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
   |---|---|---|---|---|
-  | `IntrospectionClient` against loopback servers, rows 1 to 15 | 52 tests in `tests/tui/test_client_deadline.py`, about 37 s; R rows red first on the code before their step | `client.py` 99 % of lines and branches in the full suite. 18 mutations, each caught by the row it names; "no task of its own" is caught on Python 3.10 only, as expected | AC-01, AC-02, AC-13 (TR-54), R2-3, C2-5, C2-6, C2-15, K2-11 | a real proxy product; Windows |
-  | the same on Python 3.10 with httpx 0.27.0 | by hand, with `test_client.py`: 103 passed | - | C2-17 | - |
+  | `IntrospectionClient` against loopback servers, rows 1 to 15 | 58 tests in `tests/tui/test_client_deadline.py`, about 40 s, and one in `test_app.py`; R rows red first on the code before their step | `client.py` 99 % of lines and branches in the full suite of `8e19ffc`. 29 mutations, named with their result in `reports/T-0052/mutations.txt`, each caught by its row; "no task of its own" is caught on Python 3.10 only, as expected | AC-01, AC-02, AC-13 (TR-54), R2-3, C2-5, C2-6, C2-15, K2-11 | a real proxy product; Windows |
+  | the same on Python 3.10 with httpx 0.27.0 | by hand, with `test_client.py`: 109 passed (last lines of `mutations.txt`) | - | C2-17 | - |
   | panes through the pilot, rows 16 and 17 | 10 cases in `tests/tui/test_failed_answers.py`, red first | `app.py` 93 %, `widgets.py` 100 % | AC-05, AC-06 (timed out) | the uncovered lines of `app.py` are Protocol stubs and pause paths, not touched here |
-  | `tui` extra and exports, row 18 | `tests/tui/test_tui_extra.py` (red: `rich`), one test in `test_client.py` | - | TR-84, C2-13 | the extra's test needs Python 3.11 (`tomllib`) |
+  | `tui` extra and exports, row 18 | two tests in `tests/tui/test_tui_extra.py` (red: `rich`), one test in `test_client.py` | - | TR-84, C2-13 | the extra's test needs Python 3.11 (`tomllib`) |
   | pages, rows 19 and 20 | 2 cases in `tests/docs/test_tui_page.py`, red first; the prose was judged at stage 6 | - | TR-57 to TR-60 | - |
-  | full suite | 3038 passed, 3 skipped (Python 3.13), on `8e19ffc` | - | - | - |
+  | full suite | 3046 passed, 3 skipped (Python 3.13), on `fab80ee` | - | - | - |
 
-- Stage 6: `reports/T-0052/stage6.md`, with three delta reviews of the fixes. Stage 7: `review/security-T-0052.md`; one finding, C-1,
+- Stage 6: `reports/T-0052/stage6.md`, with four delta reviews of the fixes. Stage 7: `review/security-T-0052.md`; one finding, C-1,
   introduced here and fixed here.
-- **Stage 8**, on a wheel built from `8e19ffc`, with the harness of T-0051 (`reports/T-0052/stage8/`): `control`, `real-server`
+- **Stage 8**, on a wheel built from `fab80ee`, with the harness of T-0051 (`reports/T-0052/stage8/`): `control`, `real-server`
   (TR-67), `quit-poll` and the new `poll-slow` pass. On the baseline `e4d6957` `poll-slow` fails, because `/introspection timed out` is
   not there. Not verified on other terminals or systems.
 - **For T-0054:** building the HTTP client now happens at every request, not only at start, so a crash there has frames with the
