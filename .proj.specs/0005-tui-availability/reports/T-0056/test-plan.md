@@ -2,61 +2,71 @@
 
 Ticket: `.proj.tickets/0005-tui-availability/T-0056-bounded-lists-and-text.md`.
 
-**Adopted on 2026-12-23 by the session under the user's delegation** (「授權一路做到 v0.7.1 結束 中間所有都可以自己做」), after the
-`harness-challenger` gate (`claude-opus-5-6`, verdict: conditional; its objections are answered at the end).
-**The user has not read this plan.** The ticket sends the number of R2-4 to the user: the pull request puts the four
-numbers below in front of them, and merging it is their decision.
+**Adopted on 2026-12-23 by the session under the user's delegation** (「授權一路做到 v0.7.1 結束 中間所有都可以自己做」), after two
+`harness-challenger` gates (`claude-opus-5-6`, both conditional; the objections are answered at the end). **The user has not read this plan**, the code
+was written before they could, and whether the delegation reaches a ticket that ships after 0.7.1 is theirs to say. The pull request therefore asks
+for two things: the approval of the limits and departures below, and later the merge.
 
 Seams, all confirmed at `/to-spec`: the pane widgets and `CantusTUI` through Textual's pilot with an injected client; the
 exported format helpers; the TUI page; the installed command in a terminal (stage 8). New tests are in
 `tests/tui/test_bounds.py`.
 
-## The numbers of R2-4
+## The limits (R2-4)
 
 All count characters **as shown**, so after escaping. A cut never falls inside an escape, and `…` follows it.
 
-| Limit | Applies to | Chosen for |
+| Limit | Applies to | Reason |
 |---|---|---|
-| **100,000** for one pane | every table, Dataflow, Inspector, and `gated_routes` in Permissions. Whole rows, lines or routes in order while they fit; from the first that does not fit on, they are hidden and counted | speed, measured |
-| **500** for one value | a table cell, a field of a step, a node's label and kind, one route; the argument names of a Tool, by whole names | speed: a step sideways in a table takes time by the square of a cell's length |
-| **80** for a value in a fixed line | `source` and `status` in the Inspector's header, `auth_mode` in Permissions; the spec already has 80 for the two values of an edge line | the lines below stay in view |
-| **24** for a value in Health | `cantus_version`, `auth_mode`, the queue depth | Health has five lines of 48 columns on a terminal of 80×24 |
-| **4** marks on one letter | everywhere; the marks after them are shown as codes, `\u0301` | speed: they take no width of their own, so they pass every other limit cheaply |
+| **50,000** for one pane | every table, Dataflow, Inspector, and `gated_routes` in Permissions. Whole rows, lines or routes in order while they fit; from the first that does not fit on, they are hidden and counted | speed: this is the limit R2-4 asks for |
+| **500** for one value | a table cell, a field of a step, a node's label and kind, one route, `auth_mode` in Permissions; the argument names of a Tool, by whole names | speed: a step sideways in a table takes time by the square of a cell's length. One number for every value, so that there is one rule to know |
+| **80** | the two values of a dataflow edge line (the spec's own number), and `source` and `status` in the Inspector's header | a long value could be repeated on 1000 lines; the trace below the header stays in view, also when the text is wide |
+| **24** | the version, `auth_mode` and the queue depth in Health | Health has five lines of 48 columns on a terminal of 80×24. Layout, not speed |
 
-What counts to the 100,000: the cells; the lines and the breaks between them; not the line `… N more not shown`, nor the
-Inspector's header. 100,000 is also the least round number that keeps the spec's own worst case TR-78 whole (1000 lines,
-about 91,000 characters).
+What counts to the 50,000: the cells; the lines and the breaks between them; not the line `… N more not shown`, nor the lines above a trace or the
+routes.
 
-**These are not the numbers of the plan as adopted.** That had 2,000 for a value, 32 in Health, no limit for the sum of a table and none
-for marks, and said that a table could not be slow. The reviews of stages 6 and 7 and a repeated measurement showed that wrong
-(`stage6.md`): text that is not all ASCII is slow to measure, and the `…` after a cut makes it so. The first build stood still for 1.4 to
-1.7 s, and 2.5 to 5.5 s for one step sideways in a table of accents.
+**How the numbers came about.** 200,000, then 100,000 were proposed, each on a worst case that was not the worst. The reviews, the second challenge and
+new measurements each found a slower one: tables with text that is not all ASCII, values that all differ (the library remembers the width of
+a text it has seen), all panes full at once, marks without a width. 50,000 is the first number that holds against all of them with room.
 
-**Measured** on an Apple M1, longest time the event loop stood still in one poll, 0.7.1 and the ticket's code (`measure/*.txt`; every line of
-`run.sh` and `shapes.py` is there):
+**Measured** on an Apple M1, processor time of the event loop, in seconds: the longest time without a chance for a key, and the sum of these times in
+one poll, which a key pressed at its start can wait (`measure/measure.py` and its three outputs, Textual 8.2.8, Rich 15.0.0):
 
-| What one poll drew | 0.7.1 | Ticket |
+| Answer, at most 1 MiB unless noted | 0.7.1 | limit 100,000 | **50,000** |
+|---|---|---|---|
+| every pane full of distinct wide characters, on the Permissions tab (the worst known) | 0.46, sum 0.69 | 0.89, sum 1.33 (*) | **0.45, sum 0.67** |
+| the same on the Inspector, 80×24 | 0.42, sum 0.57 | 0.86, sum 1.25 (*) | **0.38, sum 0.55** |
+| every pane full of U+007F | 0.62, sum 1.05 | 0.19, sum 0.27 | **0.10, sum 0.14** |
+| a trace of 270,000 distinct characters | 1.05, sum 2.18 | 0.37, sum 0.72 | **0.19, sum 0.35** |
+| one cell of 900,000 × U+007F | 0.99, sum 1.51 | 0.01 | **0.01** |
+| `auth_mode` of 1,000,000 × U+007F | 1.89, sum 2.69 | 0.01 | **0.01** |
+| one step sideways in a table past marks without a width | 5.04 | 0.33 | **0.31** |
+
+(*) To fill every pane to 100,000 takes 1.8 MiB, which T-0053 will refuse, so the true worst case is lower; by how much was not measured.
+The first two rows are no faster than 0.7.1, because the answers were made to just fill 50,000: they show what the limit itself lets through. The
+promise "any answer of up to 1 MiB" also needs the size limit of T-0053.
+
+**What a user can lose.** Classroom use, tens of Tools and runs of tens of steps, stays whole. Hidden are: Tools after about 100 whose descriptions all have
+500 characters; steps after about 500 of 100 characters each. Cut are: a description over 500 characters (cantus takes the first paragraph of the
+docstring, but MCP and LangChain adapters pass on what they get) and argument names past about 40. Nothing in the TUI shows the rest;
+the page says that `/introspection` has it. When a pane both hides and cuts, its title tells the number only.
+
+## Where this departs from the frozen spec
+
+R2-4 is the user's exception to AC-12's "no other value is shortened" and to E9. The limits go further than that sentence, so every place is listed for
+the user to approve:
+
+| Spec | It says | Now |
 |---|---|---|
-| **the worst known:** a trace of 100,000 distinct characters and two full tables with one Chinese character in every value; 140×40, 80×24 | 1.24 s, 1.24 s | **0.43 s, 0.44 s** |
-| the same with a trace of 200,000 | 1.56 s | 0.40 s |
-| the two tables alone | 0.86 s | 0.13 s |
-| one cell of 900,000 × U+007F | 2.34 s | 0.10 s |
-| `auth_mode` of 1,000,000 × U+007F | 1.95 s | 0.02 s |
-| a trace of 100,000 distinct characters while the cursor is on another row (processor time) | 0.39 s | 0.44 s |
-| one step sideways past marks: U+FE0F; U+0301 (processor time) | 5.53 s; 2.55 s | 0.01 s |
-
-With 200,000 for a pane the worst case would take about twice as long, too close to the 1 s of M4 on this machine and over it on a slower one.
-50,000 takes half (0.20 s), but breaks TR-78.
-
-**What a user can lose.** The end of a description or a step's summary over 500 characters, argument names past about 40, the end
-of a trace whose lines average more than 100 characters over 1000 steps, and Tools after about 200 whose descriptions all have 500. The trace of the harness itself has lines of
-about 80 characters.
-
-## How the spec is read
-
-R2-4 is the user's exception to AC-12's "no other value is shortened" and to E9. So: TR-49 "each in full", TR-50 "the first 1000 lines
-of the 0.7.1 output", TR-52 and the last sentence of traceability 2.3 hold up to the limits above. The `N` in the pane's title and in
-the line `… N more not shown` counts everything hidden, whichever limit hid it.
+| **AC-11, TR-44**, table of 2.3, user story 4 | the first min(n, 1000) items; N = n − 1000 | fewer when the rows have more than 50 characters on average; N counts every item not drawn. The spec's own `wide` data (1000 rows of 400) shows 120 Sessions |
+| **TR-46** | the cursor stops at the 1000th session | at the last one drawn |
+| TR-45 | the plain title within the row limit | also within 50,000 characters, and no value cut |
+| TR-49, TR-50, table of 2.3 | the first 1000 lines, each in full | the first 1000 or 50,000 characters; each value at most 500 |
+| **TR-78** | 1000 lines, less than 1.1 million characters | case one (a label of 900,000 and 999 edges to it): 550 lines, the node's own line cut at 500; case two (500 nodes with one id): 569 lines. Far below 1.1 million |
+| TR-51 | 1001 lines, `1000000 more` | the same for its data; fewer lines with long labels |
+| last sentence of 2.3, TR-52, E9, AC-12 | every other value in full | at most 500 |
+| Out of Scope, "a length limit for a value that is drawn once" | none | 500, and 80 and 24 for the layout |
+| AC-05, TR-19 | Health's texts with the server's version and mode | cut at 24 |
 
 ## The notice
 
@@ -66,7 +76,7 @@ a refusal's reason, which the client has cut at 120 since 0.7.1. Both notices fi
 
 | # | Kind | Test intent | Acceptance criterion | Boundary conditions |
 |---|---|---|---|---|
-| 1 | R | Sessions, Tools and Queue draw the first min(n, 1000) items in order; the title says how many are hidden | AC-11; TR-44 | 999, 1000, 1001, 500,000 items |
+| 1 | R | Sessions, Tools and Queue draw the first min(n, 1000) items in order while the text fits (row 18); the title says how many are hidden | AC-11; TR-44 | 999, 1000, 1001, 500,000 items |
 | 2 | G | The cursor of Sessions stops at the 1000th row; the selected run is looked for among the drawn rows only | AC-11; TR-46 | last row; selected run at 1001 after a refresh. Mutation: keep the whole list as the rows |
 | 3 | G | Items that are no objects count as items | AC-11; TR-47 | among the first 1000, and after. Mutation: count the objects only |
 | 4 | G | Health's counts and the `active` mark use the whole list | AC-11; TR-48 | a running session at 1001. Mutation: count the drawn rows |
@@ -76,18 +86,17 @@ a refusal's reason, which the client has cut at 120 since 0.7.1. Both notices fi
 | 8 | R | `format_replay` gives at most 1000 lines and then `… N more not shown` | AC-12; TR-49 | 0, 1000, 1001 steps |
 | 9 | R | `format_dataflow` counts node and edge lines together | AC-12; TR-50 | 1000, 1001, a node whose edges cross the limit |
 | 10 | R | 1000 nodes with one id and 1000 edges: 1001 lines, `… 1000000 more not shown`, under 1 s | AC-12; TR-51 | speed row |
-| 11 | R | Repeated values stay small: 1000 lines, under 100,100 characters | AC-12; TR-78 | a label of 900,000 with 999 edges; 500 nodes sharing an id, one edge whose label and unknown target have 900,000 |
+| 11 | R | Repeated values stay small: under 50,000 characters, and the notice counts the rest of the 1000 lines | AC-12; TR-78 | a label of 900,000 with 999 edges; 500 nodes sharing an id, one edge whose label and unknown target have 900,000 |
 | 12 | R | The two values of an edge line are cut at 80 characters | AC-12; TR-79 | 79, 80, 81; an escape at the cut; a target without a label, one that is no node |
 | 13 | R | Ids that collide do not slow it down | AC-12; TR-80, C2-2 | 32,000 nodes; 30,000 edges by `source`; 30,000 edges by `target`, with nodes of those ids; under 1 s; speed row |
 | 14 | G | The ids `1` and `"1"` stay apart | AC-12; TR-80 | Mutation: key by the text alone |
 | 15 | G | Nothing of a hidden entry is built | AC-12; TR-81 | entries after the last drawn one that raise when their text is read. Mutation: build all, then cut. And 500,000 zeros as steps, nodes, edges under 1 s |
-| 16 | R | Every value is cut at 500 characters as shown | R2-4; TR-52 as read here | 500, 501; `x` followed by U+007F, so that the limit falls inside an escape; every column of the tables, numbers included; a step's fields; a node's label and kind; a route |
+| 16 | R | Every value is cut at 500 characters as shown | R2-4; TR-52 as read above | 500, 501; `x` followed by U+007F, so that the limit falls inside an escape; every column of the tables, numbers included; a step's fields; a node's label and kind; a route |
 | 17 | R | Argument names are cut by whole names | R2-4 | names that fill 500 exactly, and one more |
-| 18 | R | A pane stops at 100,000 characters; helper and title give the same N | R2-4 | lines that fill it exactly, and one more; a long line that does not fit followed by short ones, which are hidden too; the three tables, Dataflow, Inspector, routes |
+| 18 | R | A pane stops at 50,000 characters; helper and title give the same N | R2-4 | lines that fill it exactly, and one more; a long line that does not fit followed by short ones, which are hidden too; the three tables, Dataflow, Inspector, routes |
 | 19 | R | Long values in Health, Permissions and the Inspector's header push nothing out of view | R2-4 | each of 5,000 characters, the depth of 4,000 digits; with 100,000 runs on 80×24 the last line is drawn |
-| 20 | R | One poll hands Textual a bounded amount of text | M4 | one body per pane of 1 MiB of U+007F: at most 100,000 characters in a pane, 300 more for the fixed lines around them, and 501 in a cell, 504 with `, …`. Counts, so it does not depend on the machine |
-| 21 | R | Both pages quote the two notices and state the limits | AC-15; TR-58, TR-59 | 1000 rows or lines, 100,000, 500, 80 and 24 characters, what `…` means, `p` to read a long list, Tools shows the first 1000 |
-| 23 | R | Marks after the fourth on one letter are codes; ordinary Thai, Hindi, Hangul and emoji stay as they are; a table of marks can be scrolled sideways | R2-4, M4; security review S-02 | 4, 6, a new letter after them; accents, variation selectors, old Hangul, enclosing marks |
+| 20 | R | One poll hands Textual a bounded amount of text | M4 | one body per pane of 1 MiB of U+007F: at most 50,000 characters in a pane, 600 more for the lines above them, and 501 in a cell, 504 with `, …`. Counts, so it does not depend on the machine |
+| 21 | R | Both pages quote the two notices and state the limits | AC-15; TR-58, TR-59 | 1000 rows or lines, 50,000, 500, 80 and 24 characters, what `…` means, `p` to read a long list, Tools shows the first 1000 |
 | 22 | P | Prose of the pages, docstrings, contract list | AC-15 | the promise of "full, untruncated summaries" is gone everywhere |
 
 **Speed rows** (10, 13, 15): the best of three runs in a separate interpreter, because the suite always measures coverage.
@@ -113,16 +122,17 @@ Scrolling these panes by key (out of scope in the spec). Slower machines get no 
 numbers scale. The limits count characters, not columns: in Health a version and
 an `auth_mode` of 24 wide characters push the last value out of view; Permissions shows it. A refusal's reason can do the same, as in 0.7.1. A node's label can imitate the
 line `… N more not shown`, but not the title. Terminals that draw stacked marks over the border.
+Other versions of Rich, whose code sets the speed. Faster or slower machines: a machine half as fast needs up to 1.3 s for the worst answer.
 
-## The challenger's objections
+## The first challenge: objections
 
 | # | Objection | Answer |
 |---|---|---|
 | O-1 | 2,000 for `gated_routes` would hide routes an honest server has | Taken: whole routes up to 100,000, and the hidden ones are counted |
 | O-2 | `auth_mode` and `gated_routes` not measured; scripts not kept | Taken: `auth_mode` measured; both are in rows 18 to 20; `measure/` |
 | O-3 | 120 is a third number for the user | Taken: replaced by the spec's 80 and by 24, all numbers in the table and the pull request |
-| O-4 | Tables have no limit for their sum | First only said openly; the measurements after the reviews proved the objection right, and tables have the limit now |
-| O-5, O-6, O-7 | Combinations, distinct characters, other shapes | Measured; they lowered the limit to 100,000, though the first worst case was not the worst |
+| O-4 | Tables have no limit for their sum | First only said openly; measurements proved the objection right, and tables have the limit now |
+| O-5, O-6, O-7 | Combinations, distinct characters, other shapes | Measured; they lowered the limit to 100,000, though that worst case was not the worst |
 | O-8 | Reasons against the other numbers | Rewritten from the measurements |
 | O-9 | 120 does not keep Health's lines in view; the depth is unbounded | Taken: 24, the depth included; row 19 |
 | O-10, O-11 | When "cut" shows; what `…` means | Taken: defined above; row 21 |
@@ -133,3 +143,20 @@ line `… N more not shown`, but not the title. Terminals that draw stacked mark
 | O-19 | How TR-49, 50, 52 and 2.3 are read | Taken: its own section |
 | O-20 | A stage-8 scenario for the text panes | Taken: `wide-text` |
 | O-21 | Items for the contract list | Taken; the list is in the ticket's Comments |
+
+## The second challenge: objections
+
+On `014d1f4`, whose limits were 100,000 for a pane, 500, 80 (also `auth_mode` in Permissions), 24, and a rule that showed the marks after the fourth
+on one letter as codes. Verdict: conditional.
+
+| Objection | Answer |
+|---|---|
+| O-1 the "worst known" repeated one text, whose width the library remembers | **Right.** Measured with values that all differ, in every pane: 0.89, sum 1.33. The limit is 50,000 now, and stage 8 uses that data |
+| O-2 only the longest standstill was shown, not the sum | Taken: both are in the table |
+| O-3 AC-11, TR-44, TR-46 and the table of 2.3 changed without being named | Taken: the table of departures |
+| O-4 "50,000 breaks TR-78" is no reason, as the other rows gave way too | Taken: TR-78 is a departure now |
+| O-5 the rule for marks was not shown to be needed | **Right.** With 500 a value, a step sideways takes at most 0.31 s without it. The rule is gone, and with it a gap that the delta review found and the risk of spoiling honest text |
+| O-6 80 for `auth_mode` in Permissions is not needed | **Right**, gone |
+| O-7 500 has no reason in panes of lines | Kept, and said: one rule for every value |
+| O-8 number of limits, sources of figures, versions | Taken |
+| It suggested to let Textual shorten the lines of Health | Not taken: the title could not say that something was cut |

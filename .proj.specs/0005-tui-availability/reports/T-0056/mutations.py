@@ -48,15 +48,12 @@ MUTATIONS = [
     ("Health cuts at 500", "19", T, "HEALTH_LIMIT = 24", "HEALTH_LIMIT = 500"),
     ("the depth is not cut", "19", W, "bounded.count(depth, HEALTH_LIMIT)", "depth"),
     ("the header is not cut at 80", "19", W, 'session.get("status"), LINE_LIMIT)', 'session.get("status"))'),
-    ("Permissions cuts its mode at 500", "19", W, "bounded, LINE_LIMIT)", "bounded)"),
+    ("Permissions does not cut its mode", "19", W, "posture.get(\"auth_mode\"), bounded)", "posture.get(\"auth_mode\"), bounded, None)"),
     ("a table has no limit for its text", "18, 20", T, "lambda row: sum(map(len, row))", "lambda row: 0"),
     ("the events column is not cut", "16", W, "bounded.count(session.get(\"event_count\", 0))", "str(session.get(\"event_count\", 0))"),
     ("the depth column is not cut", "16", W, "else bounded.count(depth)", "else str(depth)"),
-    ("five marks on a letter", "23", T, "_MARKS_LIMIT = 4", "_MARKS_LIMIT = 5"),
-    ("marks are never coded", "23", T, " or marks > _MARKS_LIMIT", ""),
-    ("old Hangul does not count", "23", T, ' or "\\u1160" <= character <= "\\u11ff"', ""),
-    ("the title is set before an update fails", "5", A, "            pane.mark_malformed()", "            pass"),
-    ("a pane of 200,000", "18, 20", T, "PANE_LIMIT = 100_000", "PANE_LIMIT = 200_000"),
+    ("a failing update does not reset the pane", "5", A, "            pane.mark_malformed()", "            pass"),
+    ("a pane of 100,000", "18, 20", T, "PANE_LIMIT = 50_000", "PANE_LIMIT = 100_000"),
 ]
 
 

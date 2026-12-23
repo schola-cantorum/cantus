@@ -1,8 +1,0 @@
-marks in a table                 poll 0.04 s, in all 0.04 s; a step sideways 0.01 s
-accents in a table               poll 0.03 s, in all 0.03 s; a step sideways 0.01 s
-distinct characters in a table   poll 0.06 s, in all 0.06 s; a step sideways 0.03 s
-wide, then narrow, in a table    poll 0.04 s, in all 0.04 s; a step sideways 0.01 s
-words that wrap badly            poll 0.38 s, in all 0.75 s
-single characters and spaces     poll 0.14 s, in all 0.27 s
-accents in a trace               poll 0.09 s, in all 0.16 s
-cursor on another row            poll 0.44 s, in all 0.81 s

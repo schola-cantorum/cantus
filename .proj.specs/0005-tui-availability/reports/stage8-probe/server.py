@@ -13,8 +13,8 @@ chunks          /introspection is a 256 kB body with four sessions, in chunks of
 informational   /introspection is an endless run of `100 Continue` answers
 wide-cell       one session with a source of 900 kB, then 999 small ones
 wide-cell-del   the same with U+007F, which takes one byte and is shown as four characters
-wide-text       two tables of 1000 rows with a long value of U+007F and one Chinese character in each, because
-                text that is not all ASCII is slow to measure, and a trace of 100,000 distinct characters
+wide-text       every pane over its limit, with characters that are all distinct and two columns wide: the width of
+                other text is known faster or remembered; and a trace of 1000 steps of 100 such characters
 wide            1000 sessions and 1000 Tools with long values, 1000 steps; just under 1 MiB
 
 Each request has a line in the log when it starts, `start <time> <number> <mode> <path>`, and one when it
@@ -61,15 +61,20 @@ WIDE = {
     "sessions": [session(i, 400) for i in range(1000)],
     "tools": [{"name": f"t{i}", "description": "d" * 400, "args_schema": {}} for i in range(1000)],
 }
-DEL = {
-    **BASE,
-    "sessions": [{**session(i), "source": "天" + "\x7f" * 250} for i in range(1000)],
-    "tools": [{"name": f"t{i}", "description": "天" + "\x7f" * 490} for i in range(1000)],
-}
-
-
 # Two columns wide each: extension A, the unified ideographs, Hangul, and the supplementary ideographs.
 DISTINCT = [chr(c) for r in ((0x3400, 0x4DC0), (0x4E00, 0xA000), (0xAC00, 0xD7A4), (0x20000, 0x2FFFE)) for c in range(*r)]
+
+
+def full():
+    """Every pane over its limit of 50,000 characters, in values of 480 that all differ and are not all ASCII."""
+    value = ("".join(DISTINCT[480 * i % 90_000 :][:480]) for i in itertools.count())
+    return {
+        "sessions": [{"id": f"r{i}", "source": next(value), "status": next(value), "started_at": next(value)} for i in range(37)],
+        "tools": [{"name": next(value), "description": next(value)} for _ in range(54)],
+        "queues": [{"channel": next(value), "kind": next(value)} for _ in range(54)],
+        "permissions": {"gated_routes": [next(value) for _ in range(106)]},
+        "dataflow": {"nodes": [{"id": next(value), "kind": next(value)} for _ in range(54)]},
+    }
 
 
 def body(mode, what):
@@ -93,7 +98,7 @@ def body(mode, what):
         first = {**session(0), "source": "\x7f" * 900_000}
         return small({**BASE, "sessions": [first] + [session(i) for i in range(1, 1000)]})
     if mode == "wide-text":
-        return small(DEL)
+        return small(full())
     if mode in GRAPHS:
         return small({**BASE, "dataflow": GRAPHS[mode]})
     return small(WIDE if mode == "wide" else BASE)

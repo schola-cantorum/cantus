@@ -15,7 +15,7 @@ Values come from a server that may be broken or hostile. They are drawn as plain
 whose shape is not the expected one is drawn as ``?`` (``cantus.tui._text``).
 
 They may also be very long. A pane draws its first 1000 rows or lines, or fewer when those have more
-than 100,000 characters together, and a value ends with ``…`` where it was cut. The pane's title, in its top
+than 50,000 characters together, and a value ends with ``…`` where it was cut. The pane's title, in its top
 border, then says ``· N hidden`` or ``· long text cut``: each pane sets its ``border_title`` itself,
 from its class's ``BORDER_TITLE``.
 """
@@ -129,7 +129,7 @@ def format_dataflow(graph: dict[str, Any]) -> str:
     stable; an isolated node still prints its header. A graph without
     nodes returns :data:`NO_DATAFLOW_TEXT`; one that is not a graph returns ``?``.
 
-    The first 1000 lines are shown, as far as 100,000 characters reach, and a last line
+    The first 1000 lines are shown, as far as 50,000 characters reach, and a last line
     ``… N more not shown`` counts the rest. The two values of an edge are cut to 80 characters,
     because a long label could be repeated on every line.
     """
@@ -188,7 +188,7 @@ def _node_label(node: dict[str, Any]) -> Any:
 def format_replay(steps: list[dict[str, Any]]) -> str:
     """Render workflow steps in execution order, one line each.
 
-    The first 1000 are shown, as far as 100,000 characters reach, and a last line
+    The first 1000 are shown, as far as 50,000 characters reach, and a last line
     ``… N more not shown`` counts the rest.
     """
     return _replay(steps, Bounded())
@@ -469,7 +469,7 @@ class PermissionsPane(_TextPane):
         """
         bounded = Bounded()
         posture = as_object(permissions)
-        auth_mode = _or_unknown(posture.get("auth_mode"), bounded, LINE_LIMIT)
+        auth_mode = _or_unknown(posture.get("auth_mode"), bounded)
         dashboard = as_flag(posture.get("dashboard_requires_auth"))
         introspection = as_flag(posture.get("introspection_requires_auth"))
         routes = posture.get("gated_routes")

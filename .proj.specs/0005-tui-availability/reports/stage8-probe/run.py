@@ -116,7 +116,7 @@ ALONE = {
     "wide-inspector": Scenario("wide", TRACE + "r0", (("5", "[1] k :: t ::"),), tab="5"),
     "wide-cell": Scenario("wide-cell", ROLL_UP, (("1", "runs 1000 ·"), ("1", "· long text cut"))),
     "wide-cell-del": Scenario("wide-cell-del", ROLL_UP, (("1", "runs 1000 ·"), ("1", "· long text cut"))),
-    "wide-text": Scenario("wide-text", TRACE + "r0", (("5", "[1] k :: t ::"), ("5", "Inspector · 145 hidden")), tab="5"),
+    "wide-text": Scenario("wide-text", TRACE + "r0", (("5", "[1] k :: t ::"), ("5", "Inspector · 572 hidden")), tab="5"),
     "label": Scenario("label", ROLL_UP, (("4", "LLLLLLLL"),), tab="4"),
 }
 

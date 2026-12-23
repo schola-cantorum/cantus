@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import subprocess
 import sys
-import time
 from pathlib import Path
 from typing import Any
 
@@ -37,7 +36,7 @@ from tests.tui.test_server_values import StubClient, _app, _drawn_rows, _drawn_t
 pytestmark = pytest.mark.filterwarnings("error::cantus.CantusDeprecationWarning")
 asynchronous = pytest.mark.anyio("asyncio")
 
-ROWS, VALUE, PANE, LINE, HEALTH = 1000, 500, 100_000, 80, 24
+ROWS, VALUE, PANE, LINE, HEALTH = 1000, 500, 50_000, 80, 24
 TABS = {
     SessionsPane: "1", QueuePane: "1", HealthPane: "1", ToolsPane: "2", PermissionsPane: "3",
     DataflowPane: "4", InspectorPane: "5",
@@ -125,7 +124,7 @@ HIDING: dict[type, dict[str, Any]] = {
     SessionsPane: {"sessions": [{"id": "r1"}] * 1001},
     ToolsPane: {"tools": [{}] * 1001},
     QueuePane: {"queues": [{}] * 1001},
-    PermissionsPane: {"permissions": {"gated_routes": ["r" * 98] * 1001}},
+    PermissionsPane: {"permissions": {"gated_routes": ["r" * 98] * 501}},
     DataflowPane: {"dataflow": nodes(1001)},
     InspectorPane: {"steps": [{}] * 1001},
 }
@@ -150,7 +149,7 @@ async def test_the_plain_title_comes_back_when_the_reason_is_gone() -> None:
         for after in (
             {},
             {"dataflow": {"nodes": [], "edges": []}, "sessions": [], "tools": [], "queues": []},
-            {"dataflow": 0, "sessions": 0, "tools": 0, "queues": 0, "permissions": 0, "steps": 0},
+            {"dataflow": 0, "sessions": 0, "tools": 0, "queues": 0, "permissions": 0},
         ):
             app = _app(full)
             full.results = client(**reasons).results
@@ -167,6 +166,20 @@ def _fails_with_a_reason(pane: Any, bounded: Any = None) -> None:
     if bounded is not None:
         raise RuntimeError
     pane.border_title = pane.BORDER_TITLE
+
+
+@asynchronous
+async def test_steps_that_are_no_list_leave_the_plain_title() -> None:
+    server = client(steps=[{}] * 1001)
+    app = _app(server)
+    async with app.run_test(size=(140, 40)) as pilot:
+        await pilot.pause()
+        assert app.query_one(InspectorPane).border_title == "Inspector · 1 hidden"
+        server.results["workflow"] = {"steps": 0}
+        await app.action_refresh()
+        await pilot.pause()
+        assert _drawn_text(app.query_one(InspectorPane)).endswith("\n?")
+        assert app.query_one(InspectorPane).border_title == "Inspector"
 
 
 @asynchronous
@@ -288,9 +301,9 @@ def test_repeated_values_do_not_multiply() -> None:
     one_edge = {"nodes": [{"id": "a"}] * 500, "edges": [{"source": "a", "target": long, "label": long}]}
 
     for graph in (one_target, one_edge):
-        text = format_dataflow(graph)
-        assert len(text.splitlines()) == ROWS
-        assert len(text) < PANE + 100
+        *shown, last = format_dataflow(graph).splitlines()
+        assert PANE - 200 < len("\n".join(shown)) <= PANE
+        assert last == f"… {ROWS - len(shown)} more not shown"
 
 
 @pytest.mark.parametrize(
@@ -393,37 +406,6 @@ async def test_nothing_is_made_of_a_hidden_row() -> None:
 # Rows 16 to 20: text.
 
 
-@pytest.mark.parametrize(
-    ("raw", "shown"),
-    [
-        ("e" + "\u0301" * 4, "e" + "\u0301" * 4),
-        ("e" + "\u0301" * 6 + "e\u0301", "e" + "\u0301" * 4 + r"\u0301" * 2 + "e\u0301"),
-        ("\u2764" + "\ufe0f" * 5, "\u2764" + "\ufe0f" * 4 + r"\ufe0f"),
-        ("\u1100" + "\u1161" * 5, "\u1100" + "\u1161" * 4 + r"\u1161"),
-        ("a" + "\u20dd" * 5, "a" + "\u20dd" * 4 + r"\u20dd"),
-        ("ที่นี่ हिन्दी 각 ❤️", "ที่นี่ हिन्दी 각 ❤️"),
-    ],
-    ids=["four", "six, then a new letter", "variation selectors", "old Hangul", "enclosing", "ordinary text"],
-)
-def test_marks_without_a_width_do_not_pile_up(raw: str, shown: str) -> None:
-    assert format_step({"index": 0, "summary": raw}) == f"[0]  ::  :: {shown}"
-
-
-@asynchronous
-async def test_a_table_can_be_scrolled_sideways_past_marks() -> None:
-    """Marks up to the limit of a value held each step for seconds (security review, S-02)."""
-    rows = [{"id": f"r{i}", "source": "yy" + "\u0301" * 1900 + "y" * 98} for i in range(40)]
-    app = _app(client(sessions=rows))
-    async with app.run_test(size=(140, 40)) as pilot:
-        await pilot.pause()
-        sessions = app.query_one(SessionsPane)
-        start = time.thread_time()
-        for _ in range(5):
-            sessions.scroll_to(x=sessions.scroll_x + 20, animate=False)
-            await pilot.pause()
-        assert sessions.scroll_x > 80
-        assert time.thread_time() - start < 5  # it took over 100 s; coverage is on
-
 CUTS = pytest.mark.parametrize(
     ("raw", "shown"),
     [
@@ -500,10 +482,10 @@ def step_of(length: int) -> dict[str, Any]:
 @pytest.mark.parametrize(
     ("lengths", "drawn"),
     [
-        ([999] * 100, 100),  # with the 99 breaks 99,999
-        ([999] * 99 + [1000], 100),  # exactly 100,000
-        ([999] * 99 + [1001], 99),
-        ([999] * 99 + [5000, 12, 12], 99),  # the short ones after it stay hidden
+        ([999] * 50, 50),  # with the 49 breaks 49,999
+        ([999] * 49 + [1000], 50),  # exactly 50,000
+        ([999] * 49 + [1001], 49),
+        ([999] * 49 + [1500, 12, 12], 49),  # the short ones after it stay hidden
     ],
     ids=["below", "exactly", "one over", "a long line and then short ones"],
 )
@@ -524,8 +506,8 @@ async def test_a_pane_of_lines_stops_at_its_limit(lengths: list[int], drawn: int
 
 @asynchronous
 async def test_the_graph_stops_at_the_same_limit() -> None:
-    graph = {"nodes": [{"id": "x" * 500, "kind": "k" * 496}] * 101}  # with " []" and a break 1000 characters each
-    assert format_dataflow(graph).splitlines()[99:] == ["x" * 500 + f" [{'k' * 496}]", "… 1 more not shown"]
+    graph = {"nodes": [{"id": "x" * 500, "kind": "k" * 496}] * 51}  # with " []" and a break 1000 characters each
+    assert format_dataflow(graph).splitlines()[49:] == ["x" * 500 + f" [{'k' * 496}]", "… 1 more not shown"]
 
     app = _app(client(dataflow=graph))
     async with app.run_test(size=(140, 40)) as pilot:
@@ -536,8 +518,8 @@ async def test_the_graph_stops_at_the_same_limit() -> None:
 @asynchronous
 @pytest.mark.parametrize(("last", "hidden"), [(2, 0), (3, 1)], ids=["exactly", "one over"])
 async def test_a_table_stops_at_the_same_limit(last: int, hidden: int) -> None:
-    # 99 rows of 1000 characters, one of 998 and ``last``, and a short one when there is no room for that.
-    texts = ["x" * 1000] * 99 + ["x" * 998 + "y" * last]
+    # 49 rows of 1000 characters, one of 998 and ``last``, and a short one when there is no room for that.
+    texts = ["x" * 1000] * 49 + ["x" * 998 + "y" * last]
     more = [{}] if hidden else []
     app = _app(
         client(
@@ -551,8 +533,8 @@ async def test_a_table_stops_at_the_same_limit(last: int, hidden: int) -> None:
         for pane in (SessionsPane, ToolsPane, QueuePane):
             table = app.query_one(pane)
             size = sum(len(cell) for row in _drawn_rows(table) for cell in row)
-            assert table.row_count == (100 if not hidden else 99), pane
-            assert size == (PANE if not hidden else 99_000), pane
+            assert table.row_count == (50 if not hidden else 49), pane
+            assert size == (PANE if not hidden else 49_000), pane
             assert table.border_title == TITLES[pane] + (" · 2 hidden" if hidden else "")
         sessions = app.query_one(SessionsPane)
         sessions.move_cursor(row=500)
@@ -562,7 +544,7 @@ async def test_a_table_stops_at_the_same_limit(last: int, hidden: int) -> None:
 
 @asynchronous
 async def test_routes_are_left_out_whole_and_counted() -> None:
-    routes = [f"/{i:097}" for i in range(1000)]  # 98 characters and ", ": 99,998 in all
+    routes = [f"/{i:097}" for i in range(500)]  # 98 characters and ", ": 49,998 in all
     app = _app(client(permissions={"gated_routes": routes}))
     async with app.run_test(size=(140, 40)) as pilot:
         await pilot.pause()
@@ -602,6 +584,7 @@ async def test_long_values_leave_the_lines_below_in_view() -> None:
         assert f"{x} " in screen(app).split("max queue depth")[1]
         await pilot.press("3")
         await pilot.pause()
+        assert _drawn_text(app.query_one(PermissionsPane)).startswith(f"auth_mode: {'x' * VALUE}…\n")
         assert "gated_routes: /last" in screen(app)
         await pilot.press("5")
         await pilot.pause()
@@ -634,5 +617,5 @@ async def test_a_million_characters_give_textual_a_bounded_amount(key: str) -> N
             assert max(cells) in (VALUE + 1, VALUE + 4)  # "…" and, after an argument name, ", …"
             assert sum(cells) <= PANE
         for text in (PermissionsPane, DataflowPane, InspectorPane):
-            assert len(app.query_one(text).visual.plain) <= PANE + 300, text  # and the lines around it
+            assert len(app.query_one(text).visual.plain) <= PANE + 600, text  # and the lines above it
         assert len(app.query_one(HealthPane).visual.plain) < 48 * 5
