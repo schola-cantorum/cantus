@@ -59,6 +59,8 @@ Four more answers the same day. The coordinating session showed a table with rec
 - c: the sentence in the 0.4.4 guide is no reason to look at K9 again; recorded in OQ-026, the guide unchanged.
 - d: gate 1's confirmed findings without a ticket are not handled in this release and are ticketed after the publish.
 
+Later the same day the Discord reconnect loop was put to the user as a known issue: 「Discord 的問題要列進 CHANGELOG，再推最後一次嗎？」; the answer: 「列入並再推一次」. The explanation given with the question said that a clean close resets the count; a run showed that it does not, and the coordinating session corrects that with the user.
+
 This is neither gate 3's sign-off nor an approval of the merge, the tag or the publish.
 
 ## Deliverable
@@ -127,7 +129,7 @@ Out of scope: the tag, the GitHub release and the publish, which need the user's
 - Stage 5 (2026-12-23). No test code changes, so no table needed approval. What changed in `[0.7.1]` against the `[Unreleased]` text of `fae26b7`: the heading; the entry on the three settings (wrong for the opt-out);
   the entry on install hints; the new section "Known behaviour"; in the known issues K7, h11 and memory, the sentence on the upstream fix, the webhook size, orjson, langchain-core with langsmith, and Python 3.10. The text
   went through the sanitizer of `/tw-emoji-release-note`, which changed nothing.
-- Stage 6 (2026-12-23): `/code-review`, two axes, then two delta reviews of the fixes: `.proj.specs/0000-maintenance/reports/T-0064/stage6.md`. No high finding; nothing above low is open.
+- Stage 6 (2026-12-23): `/code-review`, two axes, then delta reviews of every later change: `.proj.specs/0000-maintenance/reports/T-0064/stage6.md`. No high finding; nothing above low is open.
 - Gate 1 (2026-12-23): `.proj.specs/_reports/release-v0.7.1-security.md`. Gate 2: `.proj.specs/_reports/release-v0.7.1.html`, with the OQ-026 evaluation, the h11 check, the audit's result and what was not run.
 - Stage 8 (2026-12-23, `28b9143`, macOS, Python 3.13): the wheel built from the committed tree, in a clean environment; the commands of `docs/site/quickstart-desktop.md` in zsh; the instructions of `llms.txt` and the
   README with bearer; the built site in Chromium, the changed text on 20 pages in both locales. `cantus --version`, which the brief asked for, does not exist (exit 2, the CLI has `serve` and `tui` only), so the version is
@@ -135,8 +137,7 @@ Out of scope: the tag, the GitHub release and the publish, which need the user's
 - Gate 4 (2026-12-23): pull request #115 at `403e11d`, `cross-platform-install` run 51295740039: passed on Ubuntu, macOS and Windows, each log shows `0.7.1 (distribution), 0.7.1 (module)`.
 - Gate 3: open. The evidence per item is in gate 2's report. The docs site, `cantus.rtfm.diy`, is up: the coordinating session reached `/`, `/zh-tw/` and `/interactive/` (200) through a public resolver on 2026-12-23; only this network's DNS fails. It shows the text of `main`, so between the merge and the publish its channel pages ask for a version that does not exist yet (that it follows `main` by itself is inferred). To the coordinating session's line 「到 Cloudflare 看這個網站最近一次部署是否成功。」 the user answered 「有，production 有成功」: evidence for item 1. The box itself and items 3 to 6 are still the user's to sign.
 - Follow-ups without a ticket, to be opened after the publish (answer d; the full table is in gate 1's report): the missing hint of five providers with `factory.py`'s module docstring and `OllamaChatModel(api_key="")` falling back to `OPENAI_API_KEY`; the caps on `langchain-core` and
-  `google-genai`; splitting the publish job; the ignore for diskcache in `supply-chain.yml`, which looks stale; and, found only after the user's answer d and
-  not put to them separately, the Discord gateway's reconnect loop (run with a fake gateway): a wrong token (close code 4004) or a missing intent (4014) is retried once a minute instead of ending, though Discord's
+  `google-genai`; splitting the publish job; the ignore for diskcache in `supply-chain.yml`, which looks stale; and, found only after the user's answer d, the Discord gateway's reconnect loop (run with a fake gateway): a wrong token (close code 4004) or a missing intent (4014) is retried once a minute instead of ending, though Discord's
   documentation says not to reconnect, and Discord resets a bot's token after 1,000 IDENTIFY calls in 24 hours; no counter is ever reset; at the 1,025th disconnect the backoff overflows (`OverflowError`) and the bot's task
   ends. `_realtime.py:85` and `:168` say "consecutive", and `MIGRATION_v0.4.5_to_v0.4.6.md:92` says that a wrong token stops after 10 tries, which is false. The install pages recommend 3.11 without saying how to
   choose it (`uv venv --python 3.12`). The Discord page's line 76 promises a log line that cantus never prints, and four small wording points there are in `stage6.md`.

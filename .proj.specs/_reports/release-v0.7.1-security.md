@@ -4,7 +4,7 @@
 - 範圍：`v0.7.0`（`1950448`）到發版 commit，分兩段，合起來涵蓋完整的 diff：
   - **第一部分** `v0.7.0..fae26b7`：所有要發佈的程式碼（32 個 commit，513 個檔案）。
   - **第二部分** 發版 commit 本身（T-0064）：版本字樣、CHANGELOG、文件更正、紀錄。審的是 `28b9143` 在本機的第一版；`28b9143` 與 `b5848a3` 的修正由另外的 reviewer 做 delta review。
-  - 改到 `.proj.*` 以外檔案的 commit 只有 `28b9143` 與 `b5848a3`；`403e11d`、`da4fb88` 與 `b5848a3` 之後的 commit 只加紀錄。
+  - 改到 `.proj.*` 以外檔案的 commit 只有 `28b9143`、`b5848a3` 與 `a19091f`；其他 commit 只加紀錄。
 - Branch：`tickets/T-0064/release-v0-7-1`（PR #115）；merge-base 是 `fae26b7`。
 - 方法：`.claude/skills/security-review/SKILL.md`。候選與過濾由不同的 `harness-reviewer` 執行，每位都是新的 context，沒有 shell；標「實測」的由主 session 或協調 session 執行。
 - 完成狀態：每一段的 reviewer 都跑完，沒有失敗或中斷。第一部分過濾的四位經讀 transcript 確認是 `claude-opus-5-6`；其餘以同樣的設定啟動，沒有逐一確認。
@@ -104,7 +104,7 @@ ci-07 對 reviewer 角色的部分也不成立：`tests/test_collaboration_workf
 | rc-20 | 零星措辭 | info 到 low | 大多已改 |
 
 **修正之後的複審**（兩輪，各一位新的 reviewer）：第一輪找到 2 個 medium。一是 serve 頁暗示較大的測試也在 Linux 上做過；二是照 `llms.txt` 的寫法，匯入模組時會先啟動一個沒有認證的 server。兩個都已修正，後者另外在真的 server 上照著做過（沒帶 token 得到 `401`）。
-第二輪沒有 low 以上的 finding。PR 開啟後，協調 session 另外派四位 agent 檢查 `da4fb88`，沒有找到阻擋發版的問題；文字更正在 `b5848a3`，再經過一次 delta review。逐項紀錄在 `.proj.specs/0000-maintenance/reports/T-0064/stage6.md`。
+第二輪沒有 low 以上的 finding。PR 開啟後，協調 session 另外派四位 agent 檢查 `da4fb88`，沒有找到阻擋發版的問題；文字更正在 `b5848a3`，再經過兩次 delta review，Discord 的文字另外複審一次。`a19091f` 補上 Discord 重連的已知問題，同樣經過複審。逐項紀錄在 `.proj.specs/0000-maintenance/reports/T-0064/stage6.md`。
 
 ## 沒有涵蓋的範圍
 
