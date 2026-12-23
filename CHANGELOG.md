@@ -77,6 +77,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - 直接結束，結束狀態是 0：server（或中間的 proxy）回應轉址，而 `Location` 是某些無效的值，例如 `about:blank` 或 `http://xn--a/`；或 TLS 連線建立後收到損毀的資料。用 `--auth-mode api-key` 時，其中有的轉址（例如 `//xn--a/`）會讓錯誤畫面印出 API key：請換一個 key，也不要分享那個畫面。實測的這些情況裡，`bearer` 的 token 沒有被印出來。
   - 對按鍵沒有反應，連 `q` 也一樣：收到解壓縮後很大的回應，或 server 把回應傳得很慢時，可能持續很久，沒有時間上限。這時請關掉那個終端機視窗，或從別處結束該行程。
   - 修正排在 0.7.1 之後的版本；在那之前，請只連到自己信任的 server。如果一定要連到不完全信任、又需要認證的 server，請用 `bearer`（server 的 `auth_mode` 也要是 `bearer`），不要用 `api-key`：上面那種轉址在 `bearer` 下沒有印出憑證。那個 server 仍然會收到憑證，所以不要用別處也在用的 token。改用 `bearer` 只避開這一種情況；因為建不起 HTTP client 而當掉時，兩種模式都會印出憑證；把 token 送給 proxy 或別的程式的情況，兩種模式也都有。
+- **`h11` 0.16.0**：不需要 token，一個畸形的請求就能讓 `cantus serve` 停住（0.7.0 也有）。`h11` 是 uvicorn 用來解析 HTTP 的套件，只安裝 `serve` extra 時用的就是它。某種很長的無效標頭會讓它解析很久，而且發生在 cantus 檢查來源與憑證之前，所以開 auth 擋不住，也不會留下 `refused` 紀錄。這段時間所有人的請求都要等，重複送就會停得更久；停止送之後，伺服器會自己恢復。
+  - 在 macOS 上以 uvicorn 0.58.0 實測：3 萬個字元的標頭約停 3 秒，6 萬個約停 14 秒。
+  - 只綁 `127.0.0.1` 而且前面沒有 tunnel 或 proxy 時，其他電腦送不到這種請求，同一台電腦上的其他使用者仍然送得到。不要把 port 開放給不信任的網路。
+  - 在 Chromium 裡試過四種寫法，網頁都沒辦法觸發。經過 Cloudflare Tunnel 或其他 proxy 時會不會發生、換用別的 HTTP 解析套件能不能避開，都沒有實測。
+  - 上游的修正已經公開，但還沒有合入（[python-hyper/h11#233](https://github.com/python-hyper/h11/pull/233)），也還沒有修正版。
 - **`orjson` 3.13.0**：`PYSEC-2026-4403`、`PYSEC-2026-4404`、`PYSEC-2026-4405`、`PYSEC-2026-4406`，上游還沒有修正版。問題包括輸出 JSON 時的 heap overflow，以及讀取 JSON 時 key 可能被換成另一個。會裝到它的是 `dspy` 與 `openhands` extra，以及和 `all` 一起安裝的 `langchain` extra。cantus 自己不匯入 `orjson`，`cantus serve` 也不使用它。已知會用到它的情況有：執行 dspy 模組、開啟 LangSmith tracing、OpenHands 開啟 observability，以及執行 LiteLLM proxy。專案沒有限制它的版本，只在 supply-chain audit 裡認列這四筆，版本一變就會重新檢查。([#89])
 - **`pillow` 13.0.0**：`CVE-2026-137940`，以 `ImageMath` 處理不可信的圖片可能讓行程當掉，上游預計在 13.1.0 修正。會裝到它的是 `runtime`、`all`、`huggingface` 與 `openhands` extra。cantus 自己不匯入 `pillow`；專案同樣在 audit 裡認列這一筆，版本一變就會重新檢查。([#95])
 
