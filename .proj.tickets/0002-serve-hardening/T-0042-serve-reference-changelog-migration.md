@@ -79,6 +79,12 @@ of `e4d6957` as the baseline.
 
 另外補上 T-0040 留下的一件事（2026-12-11 由使用者決定併入本票）：開了 auth 而文件路由的建置檢查失敗時，`cantus serve` 要印一行 `cantus serve: error: …` 並以結束代碼 1 結束，不印 traceback。做法是讓建置檢查丟 `RuntimeError` 的私有子類別，CLI 只攔這個子類別；其他 `RuntimeError` 照舊顯示 traceback。這一條會改 `cantus/` 的執行期行為，所以要有自己的測試列，也在 stage 7 的範圍內。
 
+使用者在這張票做的三個決定（2026-12-22、12-23）：
+
+- **版本是 0.7.1**：它是含破壞性變更的 patch release，CHANGELOG 與 guide 一開頭就說明這件事，以及怎麼留在 0.7.0。
+- **page runner 只擋新建的 socket**（D43 選 C）：頁面因此可以用 `TestClient` 直接示範四種拒絕；所有納入 CI 的頁面都套用同一個改動。
+- **S-11 用真實的 `cantus serve` 行程驗證**（D49 選 A），觸發方式是 patch，紀錄裡會寫明。
+
 ## Comments
 
 - 2026-12-11: acceptance criterion for T-0040's S-11 added by the user's decision, after T-0040
@@ -106,3 +112,23 @@ of `e4d6957` as the baseline.
   user's decision of 2026-12-22 (D45). The heading stays `[Unreleased]`: the release commit renames
   it and adds the date, so the skill's title and version badge were not used. Order and wording
   follow the 0.7.0 entry. Where each contract item went: `reports/T-0042/contract-items.md`.
+- 2026-12-23, contract surface changed by this ticket: `cantus serve` prints one `cantus serve: error: …` line and exits
+  with status 1 when the documentation-route build check fails (D42; item 11 of `contract-items.md`). `serve()`
+  still raises `RuntimeError`. Nothing else under `cantus/` changes.
+- 2026-12-23, which blocks of `docs/site/protocols/serve.md` run (AC-12): the page has 12 Python blocks. Ten run
+  in CI: the quick start's definition of `my_tool` and the app, the `Settings()` defaults, `Settings(port=9999)`, "Testing your
+  server", event persistence, dashboard off, the reserved name, the `Channel` sketch, `LocalMockReceiver` and `app.state.channels`.
+  Two are skipped: the one that starts uvicorn (a server that keeps running) and the `Settings()` after the shell
+  exports (it reads variables that only the reader's shell has). Baseline 13 → 15, reasons in `vv_skip_baseline.json`.
+- 2026-12-23, D46's text for the known issue names only `ALL_PROXY`. Two stage-6 reviewers and measurements showed that other
+  variables cause the same crash; the coordinating session agreed on 2026-12-23 to widen the text and to tell the user.
+  Causes measured and results: `reports/T-0042/stage6.md`, "The known issue"; raw outputs, local only:
+  `.scratch/t0042/tui-token/`.
+- 2026-12-23, records: `reports/T-0042/coverage-report.md`, `mutations.txt` (30 of 30 killed), `sweep.md`,
+  `contract-items.md`; stage 6 and the three delta reviews in `stage6.md` (no high finding); stage 7 in
+  `review/security-T-0042.md` (0 findings at the report threshold).
+- 2026-12-23, left for the user or a later ticket: whether 0.7.1's known issues also say that a server can still end or
+  stall `cantus tui` (Q-5; epic 0005 fixes it); `CANTUS_SERVE_DOCS_URL` without a leading slash ends in a traceback
+  (plan, measurement 8); the unquoted `pip install cantus-agent[...]` of the quickstarts (T-0036's plan);
+  `tests/cli/test_signal_handling.py` waits a fixed 1.5 s and fails on a loaded machine, on `main` too
+  (`coverage-report.md`).

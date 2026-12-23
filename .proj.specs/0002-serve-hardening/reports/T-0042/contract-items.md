@@ -13,15 +13,15 @@ or the reason an item needs none. Item 11 was completed by this ticket (`9dfd024
 |---|---|---|---|---|---|
 | 1 | `serve()` raises `ValueError` `host '<h>' is not a loopback address and auth_mode is none, ...` for a non-loopback `host` with auth `none` and no opt-out; `cantus serve` exits 1. Includes `host=""` and any name but `localhost` (`my-laptop.local`; no DNS lookup) | T37:125 | B | Breaking: 非 loopback 的 host 必須開 auth | S1 |
 | 2 | `Settings.allow_unauthenticated_remote`, `CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE`, `cantus serve --allow-unauthenticated-remote` | T37:123 | A | Added: 三個 `Settings` 欄位; `--allow-unauthenticated-remote` | S1 |
-| 3 | Opt-out warning: `UserWarning` + `cantus.serve` WARNING record, on loopback too; the CLI prints `cantus serve: WARNING: ...` instead; no effect with auth on | T37:126,143 | A | Added: `--allow-unauthenticated-remote` | S1, L1 |
+| 3 | Opt-out warning: `UserWarning` + `cantus.serve` WARNING record, on loopback too; the CLI prints `cantus serve: WARNING: ...` instead; no effect with auth on | T37:126,143 | A | Added: `--allow-unauthenticated-remote` (loopback named) | S1, L1 |
 | 4 | `Settings.allowed_hosts`, `CANTUS_SERVE_ALLOWED_HOSTS` (JSON list); bad entry = `ValidationError`; zone identifier refused; names lower-cased | T38:76,128 | A | Added: 三個 `Settings` 欄位 | H1 |
 | 5 | `Settings.allowed_origins`, `CANTUS_SERVE_ALLOWED_ORIGINS`; bad entry = `ValidationError`; stored normalised | T39:82 | A | Added: 三個 `Settings` 欄位 | H2 |
 | 6 | `serve()` raises `ValueError` naming the field when either list was assigned after construction and is invalid | T38:129; T39:87 | A | Added: 三個 `Settings` 欄位 | none: additive, nothing to upgrade |
 | 7 | Settings are fixed at build: later changes can only tighten the gate, `Host` and `Origin` checks | T37:100; T38:97; T39:108 | A | Changed: 在 `serve()` 建立 app 時就定下來 | none: the settings are new; the serve page says it |
-| 8 | `cantus serve` prints `cantus serve: error: invalid settings: ...`, exit 1 (was a traceback), also when `Settings()` runs while the registry or a channel module imports; a non-JSON list adds one sentence with the JSON form | T37:142; T38:98 | C | Fixed: 不合法的設定 | none: nothing to upgrade |
+| 8 | `cantus serve` prints `cantus serve: error: invalid settings: ...`, exit 1 (was a traceback), also when `Settings()` runs while the registry or a channel module imports; a non-JSON list adds one sentence with the JSON form | T37:142; T38:98 | C | Fixed: 不合法的設定; the extra sentence with the JSON form is left out | none: nothing to upgrade; S1 to H2 show the JSON form of the lists |
 | 9 | `cantus serve --host 0.0.0.0` / `::` prints `cantus serve: on this machine, open http://127.0.0.1:<port> (...)`, not when that address is in `allowed_hosts` | T38:85,131 | A | Added: `--host 0.0.0.0` | H1 names the address to open |
-| 10 | `serve()` raises `ValueError` (CLI exit 1), any auth mode, when `docs_url`/`openapi_url`/`redoc_url` starts with `/channels/` or contains `{` | T40:75-78 | B | Breaking: 開了 auth 時，文件路由需要憑證 | S2 |
-| 11 | `serve()` raises `RuntimeError` with auth on when FastAPI registers unexpected documentation routes; this ticket (S-11) makes the CLI print one line, exit 1 | T40:79,126 | C | Fixed: 文件路由跟設定不符 | none: no supported FastAPI triggers it |
+| 10 | `serve()` raises `ValueError` (CLI exit 1), any auth mode, when `docs_url`/`openapi_url`/`redoc_url` starts with `/channels/` or contains `{` | T40:75-78 | B | Breaking: 文件路由的 URL 有限制 | S2 |
+| 11 | `serve()` raises `RuntimeError` with auth on when FastAPI registers unexpected documentation routes; this ticket (S-11) makes the CLI print one line, exit 1 | T40:79,126 | C | Changed: 文件路由跟設定不符 | none: no supported FastAPI triggers it |
 
 ## Remote gate and guard
 
@@ -30,8 +30,8 @@ or the reason an item needs none. Item 11 was completed by this ticket (`9dfd024
 | 12 | Local/remote classification by connection address or seven headers (`Forwarded`, `X-Forwarded-For`, `X-Real-IP`, `CF-Connecting-IP`, `Via`, `X-Forwarded-Host`, `X-Forwarded-Proto`) | T37:128 | B | Breaking: 遠端請求必須有 auth (seven headers) | R1 |
 | 13 | Remote request, auth `none`: 403 `Remote access requires authentication` (LAN, marked tunnel or proxy) | T37:132 | B | Breaking: 遠端請求必須有 auth | R1 |
 | 14 | Unix socket is remote: auth `none` -> 403 whatever `Host` | T37:105,129 | B | Breaking: 遠端請求必須有 auth (Unix socket) | R2 |
-| 15 | Unix socket or other odd address (name, `0.0.0.0`, malformed), disallowed `Host`: 400 only on credential-free routes without a credential (auth on), or on every route under the opt-out | T38:134-141 | B | Breaking: `Host` 檢查 (routes that need no credential) | R2, R3 |
-| 16 | Relay-marked request on loopback, disallowed `Host`, no valid credential, route not listing `require_auth` (flag-opened, unmatched, WebSocket, auth attached another way): 400 | T38:87-91 | B | Breaking: `Host` 檢查 (經過中繼) | R3 |
+| 15 | Unix socket or other odd address (name, `0.0.0.0`, malformed), disallowed `Host`: 400 only on credential-free routes without a credential (auth on), or on every route under the opt-out | T38:134-141 | B | Breaking: `Host` 檢查 (relay, opt-out, `testserver`); 遠端請求必須有 auth (Unix socket) | S1 (opt-out through a relay), R2, R3, X1 (opt-out) |
+| 16 | Relay-marked request on loopback, disallowed `Host`, no valid credential, route not listing `require_auth` (flag-opened, unmatched, WebSocket, auth attached another way): 400 | T38:87-91 | B | Breaking: `Host` 檢查 (經過中繼) | R3, M2 (preflight) |
 | 17 | Guard runs before user middleware, which never sees a refused request | T37:136 | B | Breaking: 檢查在你的 middleware 之前執行 | M1 |
 | 18 | Consequence of 17: a student's `CORSMiddleware` no longer answers a preflight or call from its allowed origin; 403 `Origin not allowed` unless the origin is also in `allowed_origins` | not in any ticket list; T39's plan D18 implies it | B | Breaking: 檢查在你的 middleware 之前執行 (`CORSMiddleware`) | M2 |
 | 19 | Routes added after `serve()` returns are guarded | T37:137 | B | Breaking: 檢查在你的 middleware 之前執行 | M1 |
@@ -47,8 +47,8 @@ or the reason an item needs none. Item 11 was completed by this ticket (`9dfd024
 | 24 | Local request needs exactly one `Host` naming `localhost`, a loopback literal or an `allowed_hosts` entry; else 400 `Host not allowed` | T38:80 | B | Breaking: `Host` 檢查 | H1 |
 | 25 | Refused unless configured: `0.0.0.0`, `foo.localhost`, `localhost.`, `127.1`, unbracketed IPv6. See note a on configuring them | T38:83 | B | Breaking: `Host` 檢查 | H1 |
 | 26 | Unregistered path with a foreign `Host`: 400, was 404 | T38:89 (relays) | C | none: follows from 24 | none: follows from 24 |
-| 27 | `Origin`, when sent, must be `http://` + loopback + the connection's port, or an `allowed_origins` entry; else 403. Credential and opt-out do not exempt; only arrival on a remote IP does | T39:89-96 | B | Breaking: `Origin` 檢查 | H2 |
-| 28 | No CORS headers are added | T39:109 | C | none: not a change, 0.7.0 adds none either | H2 (last paragraph), M2 |
+| 27 | `Origin`, when sent, must be `http://` + loopback + the connection's port, or an `allowed_origins` entry; else 403. Credential and opt-out do not exempt; only arrival on a remote IP does | T39:89-96 | B | Breaking: `Origin` 檢查 | H2, S1 (what skips the check) |
+| 28 | No CORS headers are added | T39:109 | C | none: not a change, 0.7.0 adds none either | H2 (last paragraph) |
 | 29 | `POST` under `/tools/` or the v0.6 alias needs one `Content-Type: application/json`; else 415 `Content-Type must be application/json` (`curl -d`, forms) | T39:97-101 | B | Breaking: Tool 呼叫只收 JSON | J1 |
 | 30 | Unknown Tool + non-JSON: 404 -> 415 (JSON still 404) | T39:102-104 | C | Changed: tool 名稱不存在 | none: both answers are refusals |
 | 31 | `POST` with no body and no `Content-Type`: 500 -> 415. No body WITH the JSON type is still 500; send `{}` | T39:101,111 | C | Breaking: Tool 呼叫只收 JSON; Changed: 沒有 body | J1 |
@@ -69,7 +69,7 @@ or the reason an item needs none. Item 11 was completed by this ticket (`9dfd024
 | # | Item | Source | Kind | CHANGELOG | Guide |
 |---|---|---|---|---|---|
 | 38 | Every hint reads `pip install "cantus-agent[<extra>]" (in a uv environment: uv pip install "cantus-agent[<extra>]")`; no message contains `cantus[` | T36:49-55 | B for string matching | Breaking: 安裝提示的文字 | I1 |
-| 39 | `cantus serve: error: the serve extra is not installed. Run: ...`, `cantus tui: error: the tui extra is not installed. Run: ...`; `cantus tui --help` names the command | T36:52-55 | B for string matching | Breaking: 安裝提示的文字 | I1; that `cantus tui --help` names the command is left out, it is help text |
+| 39 | `cantus serve: error: the serve extra is not installed. Run: ...`, `cantus tui: error: the tui extra is not installed. Run: ...`; `cantus tui --help` names the command | T36:52-55 | B for string matching | Breaking: 安裝提示的文字 (both forms) | I1; that `cantus tui --help` names the command is left out, it is help text |
 | 40 | `cantus tui` and every `--help` work without the `serve` extra; `cantus serve` reports missing `fastapi`/`pydantic-settings` like `uvicorn` | T36:56 | C (fix) | Fixed: 不需要安裝 `serve` extra | none: a fix |
 | 41 | Installed but broken `textual`, `uvicorn`, `fastapi` or `pydantic-settings` shows its own error, unless the registry/channel module imports `cantus.serve` | T36:63-67 | C | Fixed: 已安裝但損壞 | none: a fix |
 
@@ -95,10 +95,15 @@ or the reason an item needs none. Item 11 was completed by this ticket (`9dfd024
 |---|---|---|---|---|---|
 | 53 | Default `TestClient` (`testserver`), auth `none`: 403. Auth on: tool route with credential 200, without 401; open route without credential 400 | T37:132; T38:138 | B | Breaking: 測試用 client 的 base URL | X1 |
 | 54 | `httpx.ASGITransport` is classified by its base URL, like `TestClient` | derived from 12 | B | Breaking: 測試用 client 的 base URL | X1 |
-| 55 | To test an `allowed_hosts` name, keep the loopback base URL and set `Host`; an `Origin` in a test uses the base URL's port | T38:100; T39:112 | step | Breaking: 測試用 client 的 base URL | X1 |
+| 55 | To test an `allowed_hosts` name, keep the loopback base URL and set `Host`; an `Origin` in a test uses the base URL's port | T38:100; T39:112 | step | Breaking: 測試用 client 的 base URL (`Host`, port of `Origin`) | X1 |
 
 Note a. An `allowed_hosts` entry cannot end in a dot, so `localhost.` can never be configured; `0.0.0.0`,
 `foo.localhost` and `127.1` can.
+
+Note b. Two details approved after T-0038's stage 6 have no row of their own. The exemption from the `Host` check
+holds only for an app built with auth on: that is why the opt-out needs `allowed_hosts` behind a relay (row 15).
+A route whose matcher raises during the lookup counts as demanding no credential: in neither record, because only
+a custom route class can do that.
 
 ## Changes since v0.7.0 that no serve ticket lists
 
@@ -106,6 +111,6 @@ Note a. An `allowed_hosts` entry cannot end in a dot, so `localhost.` can never 
 |---|---|---|
 | `orjson` 3.13.0: four advisories without a fix, acknowledged in the audit | T-0045, #89 | CHANGELOG Security |
 | `pillow` 13.0.0: one advisory without a fix, acknowledged in the audit | T-0047, #95 | CHANGELOG Security |
-| `cantus tui` can print the token when it crashes at startup (present in 0.7.0) | T-0054, epic 0005 | CHANGELOG Security, known issue |
+| `cantus tui` can print the token when it crashes at startup (present in 0.7.0); the causes named are the measured ones, wider than D46's text (`stage6.md`, "The known issue") | T-0054, epic 0005 | CHANGELOG Security, known issue; not in the guide: 0.7.1 does not change it |
 | `_as_dict` type fix for mypy 2.5.0 | T-0046, #94 | none: no change in behaviour |
-| tests, CI and process documents | #80 to #86, #97, T-0051 | none: nothing a user of the package sees |
+| tests, CI and process documents | #80 to #86, #92, #97, #98, T-0050, T-0051, epic 0005's specification | none: nothing a user of the package sees |
