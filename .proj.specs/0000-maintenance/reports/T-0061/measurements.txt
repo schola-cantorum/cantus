@@ -368,3 +368,13 @@ v070 tui  NO_PROXY adds [fd00::1]            crashed | token to: proxy False, se
 v070 tui  NO_PROXY adds fd00::1              up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
 main outer.state.channels set, default lifespan: started True | text/plain from a foreign Origin: 200 tool ran 1
 v070 outer.state.channels set, default lifespan: started True | text/plain from a foreign Origin: 200 tool ran 1
+
+## extra5_cases.py (after the fifth delta review): a server on an IPv6 address
+main tui  http://[::1], NO_PROXY without it  up | token to: proxy True, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+main tui  http://[::1], NO_PROXY adds ::1    up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+main curl http://[::1], NO_PROXY adds ::1    200 | token to: proxy False, server True
+main curl http://[::1], NO_PROXY adds [::1]  200 | token to: proxy True, server False
+v070 tui  http://[::1], NO_PROXY without it  up | token to: proxy True, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  http://[::1], NO_PROXY adds ::1    up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+v070 curl http://[::1], NO_PROXY adds ::1    200 | token to: proxy False, server True
+v070 curl http://[::1], NO_PROXY adds [::1]  200 | token to: proxy True, server False

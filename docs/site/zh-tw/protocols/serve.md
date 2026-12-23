@@ -185,7 +185,7 @@ curl http://127.0.0.1:8765/tools/my_tool \
 
 呼叫 tool 時必須標明 body 是 JSON；只寫 `curl -d` 會送出 form 型別，拿到 `415`（見 [Tool 呼叫只收 JSON](#json-only)）。
 
-帶 token 的呼叫用 `127.0.0.1`，不用 `localhost`。`localhost` 也可能指 IPv6 位址 `::1`，macOS 上的 `curl` 就會先試它：這時電腦上別的程式只要在 `[::1]:8765` 上監聽，就會收到 token，還能把呼叫轉給你的伺服器，讓回應看起來一切正常。設了 `http_proxy`（只有小寫有效）、`ALL_PROXY` 或 `all_proxy` 時，`curl` 會把請求連同 token 送到那個 proxy，連 `127.0.0.1` 也一樣。要避免這種情況，請先在同一個終端機執行 `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1`（bash 或 zsh）；兩個名稱都要設，因為環境裡已有小寫的 `no_proxy` 時以它為準。這會取代原本的值，但只影響這個終端機；連別台電腦的 server 時，再加上它的主機。
+帶 token 的呼叫用 `127.0.0.1`，不用 `localhost`。`localhost` 也可能指 IPv6 位址 `::1`，macOS 上的 `curl` 就會先試它：這時電腦上別的程式只要在 `[::1]:8765` 上監聽，就會收到 token，還能把呼叫轉給你的伺服器，讓回應看起來一切正常。設了 `http_proxy`（只有小寫有效）、`ALL_PROXY` 或 `all_proxy` 時，`curl` 會把請求連同 token 送到那個 proxy，連 `127.0.0.1` 也一樣。要避免這種情況，請先在同一個終端機執行 `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1`（bash 或 zsh）；兩個名稱都要設，因為環境裡已有小寫的 `no_proxy` 時以它為準。這會取代原本的值，但只影響這個終端機；連別台電腦的伺服器時，兩個值都要再加上它的主機，IPv6 位址不加方括號。
 
 ### dashboard 要不要套 auth
 

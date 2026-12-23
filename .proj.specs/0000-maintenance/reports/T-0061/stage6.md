@@ -128,3 +128,15 @@ adds this file, unless another is named. The page of each finding is the one it 
 | L8 `text/plain` was not measured with `app.state.channels` set | measured (`outer2.py`): the Tool ran |
 | L9 wording | fixed |
 | L10 the ticket: "two ways", 「聽在」, a missing section here | fixed |
+
+## Delta review of 526fa3f (Spec and Standards; high 0, medium 0, low 5)
+
+"Fixed" here means in the commit that adds this section.
+
+| Finding | Disposition |
+|---|---|
+| L1 "add its host" does not say to both variables | fixed on the serve page, the TUI page and in the CHANGELOG |
+| L2 the serve page lacks "without its brackets" | measured (`extra5_cases.py`: with brackets `curl` sends the token to the proxy, without them it does not), fixed |
+| L3 which variables to unset became unclear | fixed: those that do not work |
+| L4 an unbracketed IPv6 host was measured only for the crash | measured with a server on `[::1]`: the proxy is skipped |
+| L5 「伺服器」 and 「方括號」 | fixed in the new sentences |
