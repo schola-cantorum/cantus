@@ -11,7 +11,10 @@ import gzip
 import http.cookiejar
 import os
 import ssl
+import subprocess
+import sys
 import time
+from pathlib import Path
 from typing import Any
 
 import httpcore
@@ -334,8 +337,8 @@ async def test_many_short_runs_do_not_hold_the_loop(where: str) -> None:
         (CHUNKED + b"2;", b" " * 99),
         (CHUNKED + b"2\r\n{}\r\n0\r\na:", b" " * 99),
         (CHUNKED, b"2;".ljust(4094, b"x")),  # 4096 with its line end
-        (b"", b"HTTP/1.1 200 ".ljust(16382, b"x")),
-        (b"HTTP/1.1 103 Early Hints\r\n\r\n", b"HTTP/1.1 200 ".ljust(16382, b"x")),
+        (b"", b"HTTP/1.1 200 ".ljust(4094, b"x")),
+        (b"HTTP/1.1 103 Early Hints\r\n\r\n", b"HTTP/1.1 200 ".ljust(4094, b"x")),
     ],
     ids=["head", "chunk", "trailer", "length of a chunk's line", "of the status line", "of a second one"],
 )
@@ -363,9 +366,9 @@ def test_a_header_has_a_limited_number_of_spaces(start: bytes, line: bytes, piec
         for at in range(0, len(answer), piece):
             framing.look_at(answer[at : at + piece])
 
-    look(8192)
+    look(4096)
     with pytest.raises(httpcore.RemoteProtocolError):
-        look(8193)
+        look(4097)
 
 
 def test_a_header_that_comes_alone_is_not_part_of_the_status_line() -> None:
@@ -420,6 +423,99 @@ def test_the_line_of_a_chunk_ends_only_with_both_characters() -> None:
 def test_a_line_feed_does_not_make_the_line_of_a_chunk_shorter() -> None:
     with pytest.raises(httpcore.RemoteProtocolError):
         Framing().look_at(CHUNKED + b"2;x\n" + b"y" * 4096)
+
+
+MEMORY = """
+import resource, sys, h11, httpcore
+from cantus.tui._framing import Framing
+UNIT = 2**20 if sys.platform == "darwin" else 2**10
+OK, REST = b"HTTP/1.1 200 OK\\r\\n", b"\\r\\ncontent-length: 2\\r\\n\\r\\n{}"
+CHUNKED = OK + b"transfer-encoding: chunked\\r\\n\\r\\n"
+SHAPES = {
+    "status line": lambda n: b"HTTP/1.1 200 " + b"R" * n + REST,
+    "tabs": lambda n: OK + b"a:x" + b"\\ty" * n + REST,
+    "words": lambda n: OK + b"a:x" + b" yyy" * n + REST,
+    "headers of words": lambda n: OK + (b"a:x" + b" y" * n + b"\\r\\n") * min(11, 90_000 // (2 * n + 5)) + REST[2:],
+    "lines": lambda n: OK + b"a:\\n" * n + REST[2:],
+    "chunk line": lambda n: CHUNKED + b"2;" + b"x" * n + b"\\r\\n{}\\r\\n0\\r\\n\\r\\n",
+}
+def taken(answer):
+    try:
+        Framing().look_at(answer)
+    except httpcore.RemoteProtocolError:
+        return False
+    return True
+def kept():
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / UNIT
+for name, shape in SHAPES.items():
+    low, high = 1, 24_000  # the most that is taken; httpcore gives up at 100 KiB
+    while low < high:
+        middle = (low + high + 1) // 2
+        low, high = (middle, high) if taken(shape(middle)) else (low, middle - 1)
+    answer, before = shape(low), kept()
+    for _ in range(100):
+        connection = h11.Connection(h11.CLIENT)
+        connection.send(h11.Request(method="GET", target="/", headers=[("host", "x")]))
+        connection.send(h11.EndOfMessage())
+        connection.receive_data(answer)
+        while not isinstance(connection.next_event(), h11.EndOfMessage):
+            pass
+    grown = kept() - before
+    print(name, "little" if grown < 40 else f"{grown:.0f} MB with {low}", sep=": ")
+"""
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no resource module")
+def test_what_the_limits_let_through_keeps_little_memory() -> None:
+    """The most of each shape that is taken. Where memory jumps depends on Python: 15,500 characters on 3.10, 17,300 on 3.13."""
+    root = Path(__file__).resolve().parents[2]
+    done = subprocess.run([sys.executable, "-c", MEMORY], cwd=root, capture_output=True, text=True, timeout=60)
+
+    assert done.stdout.splitlines() == [
+        "status line: little",
+        "tabs: little",
+        "words: little",
+        "headers of words: little",
+        "lines: little",
+        "chunk line: little",
+    ], done.stderr
+
+
+@pytest.mark.parametrize("before", [b"HTTP/1.1 200 OK\r\n" + b"a:\n" * 4000, b"HTTP/1.1 200 " + b"x" * 4000, CHUNKED + b"64\r\nxx"])
+def test_a_new_answer_begins_with_nothing_of_the_old(before: bytes) -> None:
+    framing = Framing()
+    framing.look_at(before)
+    framing.restart()
+    assert not framing.seen
+    framing.look_at(b"HTTP/1.1 200 OK\r\n" + b"a:\n" * 4000 + b"b:" + b" x" * 4096 + b"\n\n")
+    framing.restart()
+    with pytest.raises(httpcore.RemoteProtocolError):
+        framing.look_at(b"HTTP/1.1 200 ".ljust(4097, b"x"))
+
+
+async def _nothing(self: Any, name: str, info: dict[str, Any]) -> None:
+    """An httpcore that reports nothing."""
+
+
+async def test_an_answer_that_nobody_looked_at_is_not_taken(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(httpcore._trace.Trace, "atrace", _nothing)
+    result, _ = await ask(sends(head(length=2) + b"{}"))
+    assert result == UNCHECKED
+
+
+async def test_nor_one_that_is_read_in_another_way(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(module, "look_at_what_it_reads", lambda stream: Framing())
+    result, _ = await ask(sends(head(length=2) + b"{}"))
+    assert result == UNCHECKED
+
+
+async def test_a_connection_that_cannot_be_looked_at_does_not_end_the_app(monkeypatch: pytest.MonkeyPatch) -> None:
+    def cannot(stream: Any) -> Framing:
+        raise AttributeError("'Stream' object attribute 'read' is read-only")
+
+    monkeypatch.setattr(module, "look_at_what_it_reads", cannot)
+    result, _ = await ask(sends(head(length=2) + b"{}"))
+    assert result == UNCHECKED
 
 
 async def test_a_connection_that_nobody_looks_at_is_not_used(monkeypatch: pytest.MonkeyPatch) -> None:

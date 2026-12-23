@@ -167,3 +167,16 @@ One fresh `harness-reviewer` (`claude-opus-5-6`), reading only: no P0, no P1, fi
 | P2-4, P2-5 | the module names two of three reasons to keep the check; "Design" does not point at the new limits | P2 | fixed |
 
 These fixes follow the reviewer's own proposal. The parent checked them with the tests and the mutations; no further review was made.
+
+## The outside check of `f076210`
+
+Three agents of the coordinating session, each checked by another. Everything holds on Python 3.13; reports in `.scratch/pr110-delta/` of the worktree `nifty-jones-d24def`.
+
+| Finding (shortened) | Severity | Disposition |
+|---|---|---|
+| on Python 3.10 a status line of 16,384 bytes still keeps over 300 MB | P0 | confirmed and fixed: limits of 4096, less than a third of the lowest jump on 3.10 to 3.14, and a test that fails on 3.10 with the old limit (264 MB) |
+| the module says that lines of 16 kB take little | P1 | fixed |
+| the promise not to send is wider than the code: an httpcore without events, or one that is read in another way | P1, not reachable with 1.0.9 | such an answer is not taken now; the plan says what is and is not promised |
+| a stream that cannot be changed ends the app | P1, not reachable with 1.0.9 | fixed: a failed connection. Other exceptions still end it, as AC-14 wants |
+| nothing tests that a new answer begins without the old one's counters | P1 | a test, six mutations |
+| 3000 `Set-Cookie` can be refused by h11's own limit of 100 KiB; many `1xx` heads cost time until the deadline | P2 | true and as before; accepted |

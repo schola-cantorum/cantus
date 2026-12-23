@@ -6,7 +6,8 @@ with every key and the deadline of the request. Nobody writes such a line except
 repair for h11 is https://github.com/python-hyper/h11/pull/233.
 
 Its patterns for the status line and for a header with spaces or tabs in it also make the process keep
-memory: 60 answers with one such line of 60 kB left more than 300 MB, lines of 16 kB a few MB. That
+memory: 60 answers with one such line of 60 kB left more than 300 MB. The jump is somewhere above
+15,000 characters or gaps, lower on Python 3.10 than on later ones, and below it is a few MB. That
 repair is not about this. So the limits on spaces in a row can go once every h11 that the ``tui``
 extra allows has it, and the others only when such answers are shown to take little memory.
 
@@ -27,10 +28,9 @@ import httpcore
 _TOO_MANY = 100
 _LONGEST_CHUNK_LINE = 4096
 # What takes memory is each character of the status line, and each gap in a header, counted with the
-# lines that continue it: a few MB for 16,000 characters or 8000 gaps, hundreds for four times as
-# much. A long header without gaps takes nothing.
-_LONGEST_STATUS_LINE = 16 * 1024
-_MOST_SPACES = 8192
+# lines that continue it. The limits stay far below the jump. A long header without gaps takes nothing.
+_LONGEST_STATUS_LINE = 4096
+_MOST_SPACES = 4096
 # Many short headers take memory as well, until the garbage of the requests is collected.
 _MOST_LINES = 4096
 _SPACES = re.compile(rb"\s{%d}" % _TOO_MANY)
@@ -57,12 +57,14 @@ class Framing:
         self._line = 0  # where its last line begins, which can go on
         self._lines = 0  # how many it has, without its last one
         self._chunk = 0  # what is still to come of a chunk
+        self.seen = False  # whether any of it was looked at
 
     def look_at(self, data: bytes) -> None:
         """Take the next bytes; raises at spaces, a line or a number of lines over the limits.
 
         The limits are far below what makes h11 slow or takes much memory, and above what servers send.
         """
+        self.seen = self.seen or bool(data)
         self._data += data
         while self._part != "rest" and self._data:
             if self._chunk:

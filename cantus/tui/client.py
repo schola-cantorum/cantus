@@ -60,6 +60,7 @@ _BODY_LIMIT = 1024 * 1024
 
 # The ``error`` of a request that was under way, or asked for, when the client was closed.
 _CLOSED = "client closed"
+_UNCHECKED = "the answer could not be checked"
 
 # How long ``aclose`` waits for requests to end; ending one takes milliseconds.
 _CLOSING_LIMIT = 0.5
@@ -135,6 +136,14 @@ async def _drop_location(resp: httpx.Response) -> None:
     end to what an odd ``Location`` raises there.
     """
     resp.headers.pop("Location", None)
+
+
+def _looked_at(stream: Any) -> Framing:
+    """:func:`look_at_what_it_reads`; a stream that cannot be looked at is a failed connection."""
+    try:
+        return look_at_what_it_reads(stream)
+    except (AttributeError, TypeError):  # another httpcore, whose streams have no `read` to replace
+        raise httpcore.LocalProtocolError(_UNCHECKED) from None
 
 
 async def _body(resp: httpx.Response) -> bytes | str:
@@ -240,15 +249,15 @@ class IntrospectionClient:
             nonlocal connected, stream, framing, tls
             if name.endswith("connect_tcp.complete"):
                 stream = info["return_value"]
-                framing = look_at_what_it_reads(stream)
+                framing = _looked_at(stream)
             elif name.endswith("start_tls.complete"):
                 refuse_http_2(info["return_value"])
-                framing, tls = look_at_what_it_reads(info["return_value"]), True
+                framing, tls = _looked_at(info["return_value"]), True
             elif name.endswith("send_request_headers.started"):
                 request = info["request"]
                 if framing is None or (request.url.scheme == b"https" and not tls):
                     # This httpcore calls the events above by other names.
-                    raise httpcore.LocalProtocolError("the answer could not be checked")
+                    raise httpcore.LocalProtocolError(_UNCHECKED)
                 framing.restart()
                 tls = False  # behind a proxy there is another TLS to come
                 connected = request.method != b"CONNECT"  # that one is the proxy's
@@ -268,6 +277,10 @@ class IntrospectionClient:
         try:
             with scope:
                 async with http, http.stream("GET", path, extensions={"trace": trace}) as resp:
+                    # Only what httpcore read has a stream; a mocked transport's answer has none. The
+                    # request is out by now, but an answer past the check is not taken.
+                    if "network_stream" in resp.extensions and not (framing and framing.seen):
+                        raise httpx.LocalProtocolError(_UNCHECKED)
                     status, body = resp.status_code, await _body(resp)
         except (httpx.HTTPError, ssl.SSLError) as exc:
             # httpx has an error of its own for TLS that fails in the handshake, but not later.
