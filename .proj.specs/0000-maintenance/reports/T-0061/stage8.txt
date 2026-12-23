@@ -141,3 +141,13 @@ docs/site/zh-tw/quickstart-desktop.md /bin/zsh exit 0 | pasted: ['uv venv', '# m
 docs/site/zh-tw/quickstart-desktop.md /bin/bash exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install "cantus-agent[openai]" --dry-run'] | ['ENV=.venv', 'Would install 17 packages', ' + cantus-agent==0.7.0']
 docs/quickstart-desktop.md /bin/zsh exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install "cantus-agent[openai]" --dry-run'] | ['ENV=.venv', 'Would install 17 packages', ' + cantus-agent==0.7.0']
 docs/quickstart-desktop.md /bin/bash exit 0 | pasted: ['uv venv', '# macOS / Linux', 'source .venv/bin/activate', 'uv pip install "cantus-agent[openai]" --dry-run'] | ['ENV=.venv', 'Would install 17 packages', ' + cantus-agent==0.7.0']
+more_cases.py ran as 'main' in measurements.txt with this stage's wheel (built from ac04b9d; same cantus package), so it is stage-8 evidence too.
+
+## full.py: empty folder, pasted from each page, a real install, then steps 3 to 5 against a fake endpoint
+# (docs/quickstart-desktop.md does not print in step 3)
+docs/site/quickstart-desktop.md /bin/zsh | ['uv pip install "cantus-agent[openai]"'] | ['INSTALL=0', 'step 3', '42', 'step 4', 'step 5', '42', 'STEPS=0']
+docs/site/quickstart-desktop.md /bin/bash | ['uv pip install "cantus-agent[openai]"'] | ['INSTALL=0', 'step 3', '42', 'step 4', 'step 5', '42', 'STEPS=0']
+docs/site/zh-tw/quickstart-desktop.md /bin/zsh | ['uv pip install "cantus-agent[openai]"'] | ['INSTALL=0', 'step 3', '42', 'step 4', 'step 5', '42', 'STEPS=0']
+docs/site/zh-tw/quickstart-desktop.md /bin/bash | ['uv pip install "cantus-agent[openai]"'] | ['INSTALL=0', 'step 3', '42', 'step 4', 'step 5', '42', 'STEPS=0']
+docs/quickstart-desktop.md /bin/zsh | ['uv pip install "cantus-agent[openai]"'] | ['INSTALL=0', 'step 3', 'step 4', 'step 5', '42', 'STEPS=0']
+docs/quickstart-desktop.md /bin/bash | ['uv pip install "cantus-agent[openai]"'] | ['INSTALL=0', 'step 3', 'step 4', 'step 5', '42', 'STEPS=0']

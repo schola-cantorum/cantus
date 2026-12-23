@@ -90,3 +90,23 @@ adds this file, unless another is named. The page of each finding is the one it 
 | D2 the anchor with a dash breaks on GitHub | fixed: explicit id on both pages |
 | D3 「框架」 | fixed: `iframe` |
 | D4 "publish" | fixed: "offer" |
+
+## Delta review of 7a72c42 (Spec and Standards; high 0, medium 3, low 10)
+
+"Fixed" here means in the commit that adds this section.
+
+| Finding | Disposition |
+|---|---|
+| P1 a kept `[::1]` in `NO_PROXY` crashes the TUI as well | measured (`extra3_cases.py`), fixed: the advice is now to replace the value in this terminal, the form that was measured |
+| P2 the English list of crash causes reads as complete | fixed: "include", and the broken redirect added |
+| P3 "two ways" contradicts the own-origins paragraph | fixed |
+| P4 no warning beside "unset or correct" | fixed |
+| P5 `include_router` can start with the default lifespan | measured (`outer.py`): with `app.state.channels` set it starts and runs the Tool; fixed |
+| P6 a token written into the student's page | fixed: never write it into a page (advice, not measured) |
+| P7 "hides nothing" | fixed |
+| P8 the CHANGELOG gives the command before the advice on an existing value | fixed by P1's change |
+| P9 two crash causes are not in `measurements.txt` | measured and added |
+| P10 the TUI page does not say to change the token | fixed |
+| Q1 `{#enabling-api-key}` does not work on GitHub | holds on the site only, like every explicit id on that page; the disposition of D2 above is limited to that |
+| Q2 hard sentences | two reworded; `html.escape` named as Python's; "lifespan" stays, it is uvicorn's option |
+| Q3 「占用」, 「框架」 in the ticket | fixed |

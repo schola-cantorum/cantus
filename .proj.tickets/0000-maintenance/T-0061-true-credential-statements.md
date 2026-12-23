@@ -31,7 +31,7 @@ output and the scripts: `.proj.specs/0000-maintenance/reports/T-0061/`.
 | 9 | Desktop quickstart, "to your first `Agent.run(...)` reply" with only `cantus-agent` installed | Step 5 stops with `ModuleNotFoundError: No module named 'openai'`. With `cantus-agent[openai]` it prints the answer (fake endpoint) |
 | 10 | Nothing says that a program taking the port of a stopped server gets the credential (K4) | `cantus tui` kept polling and sent it 8 times in about 4 s; `curl` sent it too. Same on 0.7.0 |
 | 11 | `serve.md`, own origins: a page of the student's own is not named (F3) | A page that echoes its input ran a Tool for a page on another port, auth `none`; escaped, or with `bearer`, it did not. Same on 0.7.0 |
-| 12 | `serve.md` does not warn about `include_router` (F4) | Uvicorn did not start. With lifespan off and auth `none`, a foreign `Host`, a foreign `Origin` and `text/plain` all ran the Tool; with `bearer`, `500`. `mount` kept the checks |
+| 12 | `serve.md` does not warn about `include_router` (F4) | With a plain outer application uvicorn did not start. With `app.state.channels` set there, or with lifespan off, it did, and the checks were gone: with lifespan off and auth `none`, a foreign `Host`, a foreign `Origin` and `text/plain` each ran the Tool; with `bearer`, `500`. `mount` kept the checks |
 
 ## Deliverable
 
@@ -78,10 +78,10 @@ output and the scripts: `.proj.specs/0000-maintenance/reports/T-0061/`.
 - serve 頁寫明：經由 HTTP 呼叫 tool 時，不檢查引數，也不執行 hook。
 
 - 桌面版 quickstart 補上建立與啟用虛擬環境的步驟。原本照頁面從頭做，第一個安裝指令就會失敗。
-- 收尾清單的另外三項：`serve()` 提供的是 tool，不是 agent；沒開 auth 時，網頁可以把 `/docs` 嵌進框架誘導點擊；留在 0.7.0 的人
+- 收尾清單的另外三項：`serve()` 提供的是 tool，不是 agent；沒開 auth 時，網頁可以把 `/docs` 嵌進 iframe 誘導點擊；留在 0.7.0 的人
   看到安裝 `cantus[...]` 的提示時，要裝的是 `cantus-agent[...]`。
 - quickstart 第一步改裝 `cantus-agent[openai]`，否則第 5 步會因為沒有 OpenAI SDK 而失敗。
-- serve 頁另外寫明三件事：server 停止後占用 port 的程式會收到 token；你自己的頁面若把輸入原樣輸出，別的網站就能執行你的 tool；
+- serve 頁另外寫明三件事：server 停止後佔用 port 的程式會收到 token；你自己的頁面若把輸入原樣輸出，別的網站就能執行你的 tool；
   不要用 `include_router` 取 `serve()` 的 router，檢查不會跟著過去。
 
 沒有實測的：Windows、Linux，以及不同使用者帳號之間的情形。macOS 的系統 proxy 是模擬的，沒有真的改電腦的設定。
@@ -100,6 +100,12 @@ output and the scripts: `.proj.specs/0000-maintenance/reports/T-0061/`.
 - Scope (2026-12-23), second addition by the coordinating session: the virtual environment step, the note on shared
   machines, and the close-out list D-1 to D-9, of which D-6, D-7 and D-9 were still open.
 - Scope (2026-12-23), third addition by the coordinating session: rows 10 to 12. Row 9 came from the second delta review.
+- D-8, for the release commit of 0.7.1 (agreed by the coordinating session, 2026-12-23): `line.md:8`, `telegram.md:8` and
+  `discord.md:9` under `docs/site/channels/` and `docs/site/zh-tw/channels/`, both the words "0.7.0 or later" and the
+  command's `>=0.7.0`, become 0.7.1; `google-chat.md:11` for consistency. Not before: `uv pip install --dry-run
+  "cantus-agent[serve]>=0.7.1"` answers "only cantus-agent[serve]<=0.7.0 is available" today.
+- The first install command of the quickstart is `"cantus-agent[openai]"`, because the walkthrough uses
+  `openai/gpt-4o-mini` and `OPENAI_API_KEY`. This goes beyond what the coordinating session asked for; it agreed.
 - Stage 5 (2026-12-23). No test code changes, so the table needs no approval (workflow.md, lightweight path); it is
   recorded here.
 
@@ -119,7 +125,7 @@ output and the scripts: `.proj.specs/0000-maintenance/reports/T-0061/`.
   | site build | `npm run docs:build` | completes | AC 3 | — |
   | `localhost` | grep | no match | AC 2 | — |
   | paths | `git diff --name-only` | only the listed paths | AC 4 | — |
-  | wording | two stage-6 axes and three delta reviews | `reports/T-0061/stage6.md` | AC 1, AC 3 | Windows, Linux and separate user accounts were not measured |
+  | wording | two stage-6 axes and four delta reviews | `reports/T-0061/stage6.md` | AC 1, AC 3 | Windows, Linux and separate user accounts were not measured |
 
 - Stage 6 (2026-12-23): two fresh `harness-reviewer` runs, Standards and Spec, on commit a42a653. No high-severity
   finding. Findings and dispositions: `reports/T-0061/stage6.md`. Stage 7 does not run: the diff has no workflow,

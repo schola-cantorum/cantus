@@ -64,13 +64,13 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **`cantus tui` 可能在當掉時把 token 與密碼印在終端機上**（0.7.0 也有）：`cantus tui` 建不起 HTTP client 時，會在啟動時當掉，結束狀態是 0，錯誤畫面會印出 `--url` 的內容，包括寫在裡面的密碼；用了 `--auth-mode` 時（`bearer` 與 `api-key` 都一樣），還會印出 token。proxy 網址裡有密碼、而網址本身無效時（實測過的是 port 不是數字與 IP 位址無效），那個密碼也會印出來，沒用 `--auth-mode` 也一樣。
   - 已知的原因有三類：`--url` 的 IP 位址無效或 port 不是數字，例如 `http://192.168.1.500:8765` 或 `http://localhost:abc`；token 含有非 ASCII 字元；環境裡的 proxy 或 TLS 設定有問題。最後一類實測過的例子有：`ALL_PROXY`、`HTTP_PROXY` 或 `HTTPS_PROXY`（小寫的變數名稱也算）指向 SOCKS proxy 而沒有安裝 `socksio`、使用不支援的 scheme（例如 `socks4://`）或無效的 port；`NO_PROXY` 是 `localhost,fe80::/10` 這樣的值；`SSL_CERT_FILE` 指向不存在或不是憑證的檔案。Windows 的系統 proxy 設定可能有同樣的效果，沒有實測。
-  - 修正排在 0.7.1 之後的版本。在那之前，請確認 `--url` 正確，使用只含 ASCII 字元的 token，並在執行 `cantus tui` 前做三件事：取消有問題的 proxy 變數（大小寫兩種名稱都要取消），把 `NO_PROXY` 與 `no_proxy` 都設成 `localhost,127.0.0.1`（指令見「可能把 token 送給 proxy」那一項；原本已有的主機要保留，但要拿掉 `fe80::/10` 這類 IPv6 網段；連別台電腦時也要列出 `--url` 裡的主機），改正或取消有問題的 `SSL_CERT_FILE`。只設 `NO_PROXY` 不夠，有問題的 proxy 變數還在時仍會當掉。把 proxy 換成能用的，或為 `socks5://` 安裝 `socksio`，都能避免當掉，但 token 可能因此送給那個 proxy。
+  - 修正排在 0.7.1 之後的版本。在那之前，請確認 `--url` 正確，使用只含 ASCII 字元的 token，並在執行 `cantus tui` 前做三件事：取消有問題的 proxy 變數（大小寫兩種名稱都要取消），把 `NO_PROXY` 與 `no_proxy` 都設成 `localhost,127.0.0.1`（指令見「可能把 token 送給 proxy」那一項；連別台電腦時再加上 `--url` 裡的主機），改正或取消有問題的 `SSL_CERT_FILE`。只設 `NO_PROXY` 不夠，有問題的 proxy 變數還在時仍會當掉。把 proxy 換成能用的，或為 `socks5://` 安裝 `socksio`，都能避免當掉，但 token 可能因此送給那個 proxy。
   - 只要 `cantus tui` 當掉，不論在啟動時還是執行中，都當作 token、`--url` 裡的密碼與 proxy 網址裡的密碼已經顯示過：請換掉，也不要分享那個畫面。
 - **`cantus tui` 可能把 token 送給 proxy，或電腦上別的程式**（0.7.0 也有）：`--url` 是 `http://` 開頭、而請求帶著憑證時（用了 `--auth-mode`，或 `--url` 裡寫了帳號與密碼），有三種情況：
   - 有設定 proxy 時，請求會連同憑證送到那個 proxy，連自己電腦上的 server 也一樣。`HTTP_PROXY` 與 `ALL_PROXY`（小寫的名稱也算）都會這樣；環境裡沒有任何 proxy 變數、連 `NO_PROXY` 也沒有時，改用 macOS 的系統 proxy 設定，結果相同（以模擬的系統設定測得；Windows 沒有實測）。連 `https://` 的 server 時，實測中只轉送連線、不解密的 proxy 沒有收到 token。
   - `--url` 寫 `localhost` 時，會先試 IPv6 位址 `::1`（在 macOS 上實測）；電腦上別的程式在 `[::1]` 的同一個 port 上監聽時，收到憑證的是它。
-  - server 停止之後，還開著的 `cantus tui` 會繼續定時送出帶憑證的請求；這時別的程式占用同一個 port，就會收到憑證。請先結束 `cantus tui` 再停止 server；跟別人共用電腦時，重新啟動 server 請換一個 token。
-  - 連自己電腦上的 server 時，請在 `--url` 寫 `http://127.0.0.1:8765`，並先在同一個終端機執行 `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1`（bash 或 zsh）；PowerShell 用 `$env:NO_PROXY = "localhost,127.0.0.1"`，cmd 用 `set NO_PROXY=localhost,127.0.0.1`，這兩種沒有在 Windows 上實測。bash 與 zsh 要設兩個名稱，因為環境裡已有小寫的 `no_proxy` 時以它為準。原本已有值時，請把這兩個主機加進去，並拿掉 `fe80::/10` 這類 IPv6 網段，因為它會讓 `cantus tui` 當掉。
+  - server 停止之後，還開著的 `cantus tui` 會繼續定時送出帶憑證的請求；這時別的程式佔用同一個 port，就會收到憑證。請先結束 `cantus tui` 再停止 server；跟別人共用電腦時，重新啟動 server 請換一個 token。
+  - 連自己電腦上的 server 時，請在 `--url` 寫 `http://127.0.0.1:8765`，並先在同一個終端機執行 `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1`（bash 或 zsh）；PowerShell 用 `$env:NO_PROXY = "localhost,127.0.0.1"`，cmd 用 `set NO_PROXY=localhost,127.0.0.1`，這兩種沒有在 Windows 上實測。bash 與 zsh 要設兩個名稱，因為環境裡已有小寫的 `no_proxy` 時以它為準。這會取代原本的值，但只影響這個終端機；不要把原本的值接在後面，裡面的 `fe80::/10` 或 `[::1]` 會讓 `cantus tui` 當掉。
   - 只取消 proxy 變數不夠，因為系統的 proxy 設定可能接著生效。`NO_PROXY` 要列出 `--url` 裡寫的那個主機：只寫 `localhost` 擋不住 `http://127.0.0.1`，連別台電腦的 server 時也要加上那個主機。
   - 如果曾在這樣的環境裡執行過 `cantus tui`，請換一個 token；`--url` 裡寫了密碼的話，也要換掉。
 - **連到故障或不可信的 server 時，`cantus tui` 可能結束或沒有反應**（0.7.0 也有）：

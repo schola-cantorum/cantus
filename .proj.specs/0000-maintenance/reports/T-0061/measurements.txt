@@ -343,3 +343,20 @@ v070 K4 server stopped, another program took the port | requests: 9 | from cantu
   ╰─▶ Because only cantus-agent[serve]<=0.7.0 is available and you require
       cantus-agent[serve]>=0.7.1, we can conclude that your requirements are
       unsatisfiable.
+
+## extra3_cases.py (after the third delta review): more values that crash the TUI, --auth-mode bearer
+main tui  NO_PROXY holds [::1]               crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+main tui  NO_PROXY holds ::1                 up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+main tui  --url, invalid IP address          crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+main tui  --url, port not a number           crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+main tui  token with a non-ASCII character   crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+v070 tui  NO_PROXY holds [::1]               crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+v070 tui  NO_PROXY holds ::1                 up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  --url, invalid IP address          crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+v070 tui  --url, port not a number           crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+v070 tui  token with a non-ASCII character   crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+# The crash on a broken redirect: .proj.specs/0002-serve-hardening/review/security-T-0041.md and T-0042's stage6.md, not rerun here.
+
+## outer.py: include_router on an outer application that sets app.state.channels, auth none
+main outer.state.channels set, default lifespan: started True | foreign Host and Origin: 200 tool ran 1
+v070 outer.state.channels set, default lifespan: started True | foreign Host and Origin: 200 tool ran 1

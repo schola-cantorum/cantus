@@ -88,9 +88,9 @@ cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 
 > ⚠️ **token 就是憑證。** 請把 `CANTUS_SERVE_BEARER_TOKEN` 與 `CANTUS_SERVE_API_KEY` 當成密碼一樣看待：別讓它們出現在原始碼、log、截圖或版本控制裡，一旦外洩就要立刻輪替。`cantus tui` 自己不會把 token 寫進任何分頁，但 token 仍可能外洩：
 >
-> - **顯示在畫面上。** server 把 token 送回來時（例如放在 `401` 的原因裡），TUI 會照一般文字顯示。當掉之後的錯誤畫面也可能印出它：TUI 只要當掉過，就當作 token 已經外洩。已知的原因有 `--url` 的 IP 位址或 port 無效、token 含有非 ASCII 字元，以及不能用的 proxy 變數或 `SSL_CERT_FILE`；啟動 TUI 之前請先取消或改正。
-> - **送到 proxy。** 網址是 `http://` 開頭時，環境變數或系統設定指定的 proxy 可能收到 token，連自己電腦上的 server 也一樣。連這種 server 時，請先讓 `NO_PROXY` 與 `no_proxy` 都包含 `localhost` 和 `127.0.0.1`。兩個都還沒設定時，在同一個終端機執行 `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1`（bash 或 zsh）；PowerShell 執行 `$env:NO_PROXY = "localhost,127.0.0.1"`，cmd 執行 `set NO_PROXY=localhost,127.0.0.1`（這兩種沒有在 Windows 上實測）。原本已有值時，保留裡面的主機，但要拿掉 `fe80::/10` 這類 IPv6 網段，因為它會讓 TUI 當掉。連別台電腦的 server 時，再加上 `--url` 裡寫的主機。
-> - **送到別的程式。** `--url` 寫 `localhost` 時，在 `[::1]` 的同一個 port 上監聽的程式可能收到 token。請改寫 `127.0.0.1`。server 停止之後，只要 TUI 還開著，占用那個 port 的程式也會收到 token：請先結束 TUI 再停止 server。
+> - **顯示在畫面上。** server 把 token 送回來時（例如放在 `401` 的原因裡），TUI 會照一般文字顯示。當掉之後的錯誤畫面也可能印出它：TUI 只要當掉過，就當作 token 已經外洩。已知的原因包括 `--url` 的 IP 位址或 port 無效、token 含有非 ASCII 字元、不能用的 proxy 變數或 `SSL_CERT_FILE`，以及 server 回應了無效的轉址。啟動 TUI 之前，請先檢查 `--url` 與 token，並取消這類變數（大小寫兩種名稱都要取消）。不要改用能用的 proxy：它可能收到 token。
+> - **送到 proxy。** 網址是 `http://` 開頭時，環境變數或系統設定指定的 proxy 可能收到 token，連自己電腦上的 server 也一樣。連這種 server 時，請先在同一個終端機執行 `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1`（bash 或 zsh）；PowerShell 執行 `$env:NO_PROXY = "localhost,127.0.0.1"`，cmd 執行 `set NO_PROXY=localhost,127.0.0.1`（這兩種沒有在 Windows 上實測）。這會取代原本的值，但只影響這個終端機；不要把原本的值接在後面，裡面的 `fe80::/10` 或 `[::1]` 會讓 TUI 當掉。連別台電腦的 server 時，再加上 `--url` 裡寫的主機。
+> - **送到別的程式。** `--url` 寫 `localhost` 時，在 `[::1]` 的同一個 port 上監聽的程式可能收到 token。請改寫 `127.0.0.1`。server 停止之後，只要 TUI 還開著，佔用那個 port 的程式也會收到 token：請先結束 TUI 再停止 server，重新啟動時換一個 token。
 >
 > 細節見[變更紀錄](./changelog.md)裡 0.7.1 的已知問題。
 
