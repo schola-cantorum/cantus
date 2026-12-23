@@ -5,6 +5,7 @@ drip-<what>     introspection, health, or the trace of one run (r0, r1) comes on
 late-r0         the first request for the trace of run r0 takes 3 s, every other answer is immediate
 gzip            /introspection is gzip-encoded whatever the client asked for
 toolarge        /introspection is valid JSON of 1 MiB + 1 byte
+redirect        /introspection answers 302 to //xn--a/, a URL that httpx reads but cannot use
 tiny            /introspection holds about 1 MB of two-byte sessions
 product         1000 nodes with one id and 1000 edges
 label           one node with a label of 900 kB and 999 edges to it (label-small: 20 kB)
@@ -103,6 +104,12 @@ class Handler(BaseHTTPRequestHandler):
         if mode == "late-r0" and what == "r0" and not LATE:
             LATE.append(True)
             time.sleep(3)
+        if mode == "redirect" and what == "introspection":
+            self.send_response(302)
+            self.send_header("Location", "//xn--a/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         while mode == "informational" and what == "introspection":
             self.wfile.write(b"HTTP/1.1 100 \r\n\r\n" * 4096)
         zipped = mode == "gzip" and what == "introspection"

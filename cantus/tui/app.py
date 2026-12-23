@@ -23,7 +23,14 @@ from textual.containers import Horizontal, Vertical
 from textual.widgets import DataTable, Footer, Header, TabbedContent, TabPane
 
 from cantus.tui._text import MALFORMED
-from cantus.tui.client import INVALID_RUN_ID, TIMED_OUT, FetchResult, IntrospectionClient
+from cantus.tui.client import (
+    COMPRESSED,
+    INVALID_RUN_ID,
+    TIMED_OUT,
+    TOO_LARGE,
+    FetchResult,
+    IntrospectionClient,
+)
 from cantus.tui.widgets import (
     DataflowPane,
     HealthPane,
@@ -57,10 +64,14 @@ def _problem(path: str, result: FetchResult) -> str | None:
     """What to say about a fetch that gave no JSON object, or None when it gave one."""
     if result.ok and isinstance(result.data, dict):
         return None
-    if result.ok or result.status == 200:
-        return f"{path} sent an invalid response"
     if result.error == TIMED_OUT:
         return f"{path} {TIMED_OUT}"
+    if result.error == TOO_LARGE:
+        return f"{path} sent a response that is too large"
+    if result.error == COMPRESSED:
+        return f"{path} sent a compressed response"
+    if result.ok or result.status == 200:
+        return f"{path} sent an invalid response"
     return f"{path} unreachable" if result.status is None else f"{path} answered {result.error}"
 
 
@@ -72,8 +83,8 @@ def _trace_problem(result: FetchResult) -> str | None:
     """
     if result.ok and result.status == 200 and result.data is None:
         return MALFORMED  # a body of ``null``; without a trace the server answers 404
-    if result.error == TIMED_OUT:
-        return TIMED_OUT
+    if result.error in (TIMED_OUT, TOO_LARGE, COMPRESSED):
+        return result.error
     if result.ok or (result.status is None and result.error != INVALID_RUN_ID):
         return None
     return MALFORMED if result.status in (None, 200) else result.error

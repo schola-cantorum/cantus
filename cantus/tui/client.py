@@ -6,11 +6,11 @@ per-run ``/introspection/workflows/{run_id}`` endpoints. Connection failures and
 timeouts become a :class:`FetchResult` with an error rather than a raised
 exception, so the TUI can degrade gracefully when the server is unreachable. An
 answer other than 200 is an error too, with its status and the reason the server
-gave. Two kinds of answer still raise: a TLS error after the handshake, such as a
-damaged record (``ssl.SSLError``), and a redirect to a URL that can be parsed but
-not used, such as ``about:blank`` (``httpx.InvalidURL``, which ``workflow()`` takes
-for an invalid run id) or ``http://xn--a/`` (``idna.IDNAError``). A call raises
+gave; a redirect is one of those, and is never followed. A call raises
 ``UnicodeEncodeError`` when the token has become one that is not ASCII.
+
+An answer has 1 MiB at most, and none that is compressed is taken, because a small one
+can unpack to hundreds of megabytes.
 
 One deadline covers a whole request, from the call to the last byte. Every request has a
 connection of its own, which is closed when the request ends, early or not.
@@ -22,10 +22,13 @@ sent as a header, and never stored on the client.
 from __future__ import annotations
 
 import asyncio
+import json
 import os
+import ssl
 import sys
 from contextlib import suppress
 from dataclasses import dataclass
+from http.cookiejar import CookieJar, DefaultCookiePolicy
 from typing import Any
 from urllib.parse import quote
 
@@ -42,6 +45,15 @@ INVALID_RUN_ID = "invalid run id"
 
 # The ``error`` of a request that had been sent and had no whole answer at its deadline.
 TIMED_OUT = "timed out"
+
+# The ``error`` of an answer whose body has more than ``_BODY_LIMIT`` bytes.
+TOO_LARGE = "response too large"
+
+# The ``error`` of an answer with a ``Content-Encoding`` other than ``identity``.
+COMPRESSED = "compressed response"
+
+# The most bytes of a body that are taken.
+_BODY_LIMIT = 1024 * 1024
 
 # The ``error`` of a request that was under way, or asked for, when the client was closed.
 _CLOSED = "client closed"
@@ -66,6 +78,7 @@ class FetchResult:
       - ``<exception>: <message>``: mostly that no connection was made, by the deadline
         (``ConnectTimeout``) or at all (such as ``ConnectError``), or that it broke;
       - :data:`TIMED_OUT`: the request was sent, and the whole answer had not come by the deadline;
+      - :data:`TOO_LARGE` and :data:`COMPRESSED`, whatever the status is;
       - ``HTTP <status>``, with the answer's ``detail`` when it has one;
       - ``invalid JSON``, :data:`INVALID_RUN_ID`, or ``client closed`` after ``aclose()``.
 
@@ -98,14 +111,36 @@ def _auth_headers(auth_mode: str) -> dict[str, str]:
     return {}
 
 
-def _detail(resp: httpx.Response) -> str:
+def _detail(body: bytes) -> str:
     """``": <detail>"`` from a refusal's JSON body, or nothing when it has no text detail."""
     try:
-        body = resp.json()
+        data = json.loads(body)
     except (ValueError, RecursionError):
         return ""
-    detail = body.get("detail") if isinstance(body, dict) else None
+    detail = data.get("detail") if isinstance(data, dict) else None
     return f": {escape(detail, _DETAIL_LIMIT)}" if isinstance(detail, str) else ""
+
+
+async def _drop_location(resp: httpx.Response) -> None:
+    """Make a redirect an answer like any other.
+
+    httpx builds the next request of a redirect even when it is not to follow it, and there is no
+    end to what an odd ``Location`` raises there.
+    """
+    resp.headers.pop("Location", None)
+
+
+async def _body(resp: httpx.Response) -> bytes | str:
+    """The body, or the reason why it is not taken; what the server declares is not believed."""
+    codings = resp.headers.get_list("Content-Encoding", split_commas=True)
+    if any(coding.strip().lower() not in ("", "identity") for coding in codings):
+        return COMPRESSED
+    body = bytearray()
+    async for piece in resp.aiter_raw():
+        body += piece
+        if len(body) > _BODY_LIMIT:
+            return TOO_LARGE
+    return bytes(body)
 
 
 class IntrospectionClient:
@@ -156,7 +191,10 @@ class IntrospectionClient:
         """
         return httpx.AsyncClient(
             base_url=self._base_url,
-            headers=_auth_headers(self._auth_mode),
+            headers={"Accept-Encoding": "identity", **_auth_headers(self._auth_mode)},
+            # Refuses every cookie; without both protocols none is even parsed, which can be slow.
+            cookies=CookieJar(DefaultCookiePolicy(netscape=False, rfc2965=False)),
+            event_hooks={"response": [_drop_location]},
             timeout=None,
             verify=self._ssl,
         )
@@ -206,28 +244,31 @@ class IntrospectionClient:
             # because it can hold a proxy's password.
             return FetchResult(ok=False, error="ConnectError: the proxy settings cannot be used")
 
-        resp: httpx.Response | None = None
+        status: int | None = None
+        body: bytes | str | None = None
         try:
             with scope:
-                async with http as client:
-                    resp = await client.get(path, extensions={"trace": trace})
-        except httpx.HTTPError as exc:
+                async with http, http.stream("GET", path, extensions={"trace": trace}) as resp:
+                    status, body = resp.status_code, await _body(resp)
+        except (httpx.HTTPError, ssl.SSLError) as exc:
+            # httpx has an error of its own for TLS that fails in the handshake, but not later.
             return FetchResult(ok=False, error=escape(f"{type(exc).__name__}: {exc}"))
         finally:
             if stream is not None:  # httpcore forgets the one of a cancelled TLS handshake
                 await stream.aclose()
-        if resp is None and self._closed:
+        if body is None and self._closed:
             return FetchResult(ok=False, error=_CLOSED)
-        if resp is None and connected:
+        if body is None and connected:
             return FetchResult(ok=False, error=TIMED_OUT)
-        if resp is None:
+        if body is None:
             late = f"ConnectTimeout: not connected within {self._timeout:g} s"
             return FetchResult(ok=False, error=late)
-        status = resp.status_code
+        if isinstance(body, str):
+            return FetchResult(ok=False, error=body, status=status)
         if status != 200:
-            return FetchResult(ok=False, error=f"HTTP {status}{_detail(resp)}", status=status)
+            return FetchResult(ok=False, error=f"HTTP {status}{_detail(body)}", status=status)
         try:
-            return FetchResult(ok=True, data=resp.json(), status=status)
+            return FetchResult(ok=True, data=json.loads(body), status=status)
         except (ValueError, RecursionError):  # not JSON, or nested too deeply to read
             return FetchResult(ok=False, error="invalid JSON", status=status)
 
@@ -257,7 +298,7 @@ class IntrospectionClient:
             result = await self._get(f"/introspection/workflows/{segment}")
         except httpx.InvalidURL:  # far too long
             return FetchResult(ok=False, error=INVALID_RUN_ID)
-        if result.status == 404:
+        if result.status == 404 and result.error not in (TOO_LARGE, COMPRESSED):
             return FetchResult(ok=True, data=None, status=404)
         return result
 
@@ -287,4 +328,6 @@ __all__ = [
     "API_KEY_ENV",
     "INVALID_RUN_ID",
     "TIMED_OUT",
+    "TOO_LARGE",
+    "COMPRESSED",
 ]

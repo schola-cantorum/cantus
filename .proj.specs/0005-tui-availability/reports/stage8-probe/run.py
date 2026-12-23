@@ -103,7 +103,7 @@ TOGETHER = {
     "quit-trace": Scenario("drip-r1", TRACE + "r1", UP, IN_SESSIONS, "Down", digits=False),
 }
 # Name of a scenario of its own kind -> the method of Bench that runs it. They run with TOGETHER.
-SPECIAL = {"late-answer": "late_answer", "bad-token": "bad_token", "real-server": "real_server"}
+SPECIAL = {"late-answer": "late_answer", "bad-token": "bad_token", "real-server": "real_server", "redirect": "redirect"}
 # `label` can use a gigabyte on a build without a fix, so it runs only when it is named.
 ALONE = {
     "control": Scenario("fast", ROLL_UP, (*UP, ("1", "runs 3 ·"))),
@@ -406,6 +406,26 @@ class Bench:
             message = f"cantus tui: error: {variable} holds a character that cannot be sent in an HTTP header"
             took = replace(end, seconds=0.0) if ended else end  # it is not about q
             return verdict.bad_token(name, output, took, secret="PROBETOKEN", message=message)
+
+    def redirect(self, name: str) -> Measured:
+        """A redirect to an address that httpx cannot use, with `api-key`, whose header httpx prints in the open."""
+        key, texts = "PROBE" + secrets.token_hex(8), (("1", "/introspection answered HTTP 302"),)
+        with Run(self, name, "redirect", "api-key", {"CANTUS_SERVE_API_KEY": key}) as run:
+            run.start()
+            screens = {"1": run.look("1", [texts[0][1]], time.time() + 4)}
+            landed = run.starts(ROLL_UP)
+            crashed = run.terminal.everything()
+            end = run.quit()
+            shown = (crashed + run.terminal.everything()).replace("\n", "").count(key)
+            run.tell(end, f"the key is {shown} times in the output", f"requests: {len(landed)}")
+            return Measured(
+                name,
+                texts=texts,
+                screens=screens,
+                unmet=[] if landed else [f"the server never got GET {ROLL_UP}"],
+                failed=[f"the key is {shown} times in the output"] if shown else [],
+                quit=end,
+            )
 
     def real_server(self, name: str) -> Measured:
         """A real `cantus serve`: one Tool, one run that worked and one that failed."""

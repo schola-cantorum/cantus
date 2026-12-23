@@ -1,0 +1,359 @@
+"""What the client takes from a server: no more than 1 MiB, nothing compressed, and no answer that ends the app (T-0053).
+
+The rows are those of ``reports/T-0053/test-plan.md`` in the epic's folder.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import gzip
+import http.cookiejar
+import os
+import ssl
+import time
+from typing import Any
+
+import httpx
+import pytest
+
+import cantus.tui.client as module
+from cantus.tui.client import FetchResult, IntrospectionClient
+from tests.tui import loopback
+from tests.tui.loopback import Peer, serve
+from tests.tui.test_client_deadline import (  # noqa: F401  (fixtures)
+    CALLS,
+    LATE,
+    call,
+    no_garbage_collection,
+    no_proxy_of_the_machine,
+    timed,
+    tls,
+)
+
+pytestmark = [
+    pytest.mark.anyio("asyncio"),
+    pytest.mark.filterwarnings("error::cantus.CantusDeprecationWarning"),
+]
+
+T = 2.0
+MIB = 1024 * 1024
+TOO_LARGE, COMPRESSED = "response too large", "compressed response"
+
+
+def failed(error: str, status: int | None) -> FetchResult:
+    return FetchResult(ok=False, error=error, status=status)
+
+
+def head(status: str = "200 OK", *headers: str, length: int | None = 0) -> bytes:
+    lines = [f"HTTP/1.1 {status}", *headers, *([] if length is None else [f"content-length: {length}"])]
+    return ("\r\n".join(lines) + "\r\n\r\n").encode()
+
+
+def json_of(size: int) -> bytes:
+    return b"{}".ljust(size)
+
+
+def sends(*pieces: bytes, close: bool = False) -> loopback.Script:
+    """Takes one request, sends the pieces, and stays silent or closes."""
+
+    async def script(peer: Peer) -> None:
+        await peer.request()
+        for piece in pieces:
+            await peer.send(piece)
+        if close:
+            peer.writer.close()
+
+    return script
+
+
+async def ask(script: loopback.Script, name: str = "snapshot", timeout: float = T, **options: Any) -> tuple[Any, float]:
+    """The result of one request and the seconds it took; an exception instead of a result when it raised."""
+    async with serve(script) as server:
+        client = IntrospectionClient(f"http://127.0.0.1:{server.port}", timeout=timeout, **options)
+        try:
+            return await timed(call(client, name), 9)
+        except Exception as error:
+            return error, 0.0
+        finally:
+            await client.aclose()
+
+
+# Rows 1 to 4: the size.
+
+
+def chunked(body: bytes) -> bytes:
+    pieces = [body[i : i + 50_000] for i in range(0, len(body), 50_000)]
+    framed = b"".join(b"%x\r\n%b\r\n" % (len(piece), piece) for piece in pieces)
+    return head("200 OK", "transfer-encoding: chunked", length=None) + framed + b"0\r\n\r\n"
+
+
+@pytest.mark.parametrize("name", CALLS)
+@pytest.mark.parametrize("framing", ["length", "chunks"])
+async def test_a_body_has_one_mebibyte_at_most(name: str, framing: str) -> None:
+    def answer(size: int) -> bytes:
+        return chunked(json_of(size)) if framing == "chunks" else head(length=size) + json_of(size)
+
+    fits, _ = await ask(sends(answer(MIB)), name)
+    over, _ = await ask(sends(answer(MIB + 1)), name)
+
+    assert fits == FetchResult(ok=True, data={}, status=200)
+    assert over == failed(TOO_LARGE, 200)
+
+
+async def test_the_client_stops_reading_at_the_limit() -> None:
+    result, took = await ask(sends(head(length=10 * MIB) + json_of(MIB + 1)), timeout=4)
+
+    assert result == failed(TOO_LARGE, 200)
+    assert took < 2
+
+
+async def test_a_server_cannot_send_much_more_than_the_limit(no_garbage_collection: None) -> None:  # noqa: F811
+    sent = 0
+
+    async def offers(peer: Peer) -> None:
+        nonlocal sent
+        await peer.request()
+        await peer.send(head(length=100_000_000))
+        for _ in range(100_000_000 // 65536):
+            await peer.send(b" " * 65536)
+            sent += 65536
+
+    async with serve(offers) as server:
+        client = IntrospectionClient(f"http://127.0.0.1:{server.port}", timeout=4)
+        before = asyncio.all_tasks()
+        result, _ = await timed(client.snapshot())
+        closed = await server.all_closed()
+        await asyncio.sleep(0.1)
+        left = {t for t in asyncio.all_tasks() - before if "accept" not in repr(t.get_coro())}
+
+    assert result == failed(TOO_LARGE, 200)
+    assert sent < 20_000_000
+    assert closed, "the connection was still open a second later"
+    assert left == set()
+
+
+async def test_a_declared_length_is_not_believed() -> None:
+    result, _ = await ask(loopback.drips(head(length=10 * MIB), b" ", T / 4))
+
+    assert result == LATE
+
+
+@pytest.mark.parametrize(("status", "code"), [("401 U", 401), ("404 N", 404), ("500 E", 500)])
+async def test_an_error_answer_has_the_same_limit(status: str, code: int) -> None:
+    result, _ = await ask(sends(head(status, length=MIB + 1) + json_of(MIB + 1)), "workflow")
+
+    assert result == failed(TOO_LARGE, code)
+
+
+# Rows 5 to 7: compression.
+
+
+async def test_every_request_asks_for_an_answer_that_is_not_compressed() -> None:
+    asked: list[list[bytes]] = []
+
+    async def reads(peer: Peer) -> None:
+        lines = (await peer.reader.readuntil(b"\r\n\r\n")).lower().splitlines()
+        asked.append([line for line in lines if line.startswith(b"accept-encoding")])
+        await peer.send(loopback.OK)
+
+    for name in CALLS:
+        assert (await ask(reads, name))[0].ok
+    assert asked == [[b"accept-encoding: identity"]] * len(CALLS)
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [[], [""], ["identity"], ["Identity"], ["identity, identity"], ["identity", "identity"]],
+    ids=["none", "empty", "identity", "capital", "list", "twice"],
+)
+async def test_an_answer_that_is_not_encoded_is_a_normal_one(headers: list[str]) -> None:
+    lines = [f"Content-Encoding: {value}" for value in headers]
+    result, _ = await ask(sends(head("200 OK", *lines, length=2) + b"{}"))
+
+    assert result == FetchResult(ok=True, data={}, status=200)
+
+
+@pytest.mark.parametrize("coding", ["gzip", "br", "deflate", "zstd", "nonsense", "identity, gzip"])
+async def test_an_encoded_answer_is_refused_whatever_its_status_is(coding: str) -> None:
+    for status, code in (("200 OK", 200), ("401 U", 401), ("404 N", 404), ("500 E", 500)):
+        body = gzip.compress(b"{}")
+        answer = head(status, f"Content-Encoding: {coding}", length=len(body)) + body
+        for name in CALLS:
+            assert (await ask(sends(answer), name))[0] == failed(COMPRESSED, code)
+
+
+async def test_an_encoded_answer_is_refused_before_its_body() -> None:
+    result, took = await ask(loopback.drips(head("200 OK", "content-encoding: gzip", length=999), b" ", 0.2), timeout=4)
+
+    assert result == failed(COMPRESSED, 200)
+    assert took < 2
+
+
+# Rows 8 to 10: answers that are no good.
+
+ODD = ["about:blank", "mailto:x", "http://xn--a/", "//xn--a/", "/" + "x" * 65_530, "http://h:abc/"]
+USUAL = ["", "/天", "/login"]
+
+
+@pytest.mark.parametrize("name", CALLS)
+@pytest.mark.parametrize("location", ODD + USUAL, ids=lambda value: value[:14] or "empty")
+@pytest.mark.parametrize("mode", ["bearer", "api-key"])
+async def test_a_redirect_is_a_failed_answer(
+    mode: str, location: str, name: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("CANTUS_SERVE_BEARER_TOKEN", "PROBETOKEN")
+    monkeypatch.setenv("CANTUS_SERVE_API_KEY", "PROBETOKEN")
+    result, _ = await ask(sends(head("302 Found", f"Location: {location}")), name, auth_mode=mode)
+
+    assert result == failed("HTTP 302", 302)
+
+
+async def test_the_target_of_a_redirect_is_never_asked() -> None:
+    async with serve(loopback.answers) as target:
+        there = f"Location: http://127.0.0.1:{target.port}/"
+        result, _ = await ask(sends(head("302 Found", there)))
+        assert target.peers == []
+
+    assert result == failed("HTTP 302", 302)
+
+
+@pytest.mark.parametrize("begun", [False, True], ids=["before the headers", "in the body"])
+async def test_a_damaged_tls_record_is_a_failed_connection(begun: bool, tls: ssl.SSLContext) -> None:  # noqa: F811
+    async def breaks(peer: Peer) -> None:
+        await peer.request()
+        if begun:
+            await peer.send(head(length=100) + b"{")
+            await asyncio.sleep(0.1)
+        raw = peer.writer.get_extra_info("socket")
+        os.write(raw.fileno(), b"\x17\x03\x03\x00\x20" + b"A" * 32)
+
+    async with serve(breaks, tls) as server:
+        client = IntrospectionClient(f"https://localhost:{server.port}", timeout=T)
+        result, _ = await timed(client.snapshot())
+        await client.aclose()
+
+    assert isinstance(result, FetchResult)
+    assert (result.ok, result.data, result.status) == (False, None, None)
+    assert str(result.error).startswith("SSLError: ")
+
+
+@pytest.mark.parametrize(
+    "pieces",
+    [[b"hello\r\n\r\n"], [b"HTTP/1.1 200 OK\r\nx: " + b"y" * 300_000], []],
+    ids=["no HTTP", "headers without end", "closed"],
+)
+async def test_an_answer_that_breaks_the_protocol_is_a_failed_connection(pieces: list[bytes]) -> None:
+    result, _ = await ask(sends(*pieces, close=True))
+
+    assert isinstance(result, FetchResult)
+    assert (result.ok, result.status) == (False, None)
+    assert result.error != LATE.error
+
+
+@pytest.mark.parametrize("status", ["407 Proxy Authentication Required", "502 Bad Gateway"])
+async def test_a_proxy_that_refuses_is_a_failed_connection(status: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    async with serve(sends(head(status))) as proxy:
+        monkeypatch.setenv("HTTPS_PROXY", f"http://127.0.0.1:{proxy.port}")
+        client = IntrospectionClient("https://localhost:9", timeout=T)
+        result, _ = await timed(client.snapshot())
+        await client.aclose()
+
+    assert (result.ok, result.status) == (False, None)
+    assert str(result.error).startswith("ProxyError: ")
+
+
+async def test_continue_without_end_is_timed_out() -> None:
+    async def goes_on(peer: Peer) -> None:
+        await peer.request()
+        while True:
+            await peer.send(b"HTTP/1.1 100 \r\n\r\n" * 4096)
+
+    result, took = await ask(goes_on)
+
+    assert result == LATE
+    assert took < T + 1
+
+
+# Rows 11 and 12: cookies.
+
+
+async def test_an_old_kind_of_cookie_is_not_parsed() -> None:
+    async def best(name: str) -> float:
+        answer = head("200 OK", "set-cookie: a=b", f"{name}: " + "a," * 40_000, length=2) + b"{}"
+        times = []
+        for _ in range(3):
+            result, took = await ask(sends(answer))
+            assert result.ok
+            times.append(took)
+        return min(times)
+
+    assert await best("set-cookie2") < await best("set-cookiex") + 0.02
+
+
+async def test_no_request_carries_a_cookie() -> None:
+    seen: list[bool] = []
+
+    async def gives(peer: Peer) -> None:
+        while True:
+            asked = await peer.reader.readuntil(b"\r\n\r\n")
+            seen.append(b"\r\ncookie:" in asked.lower())
+            new = [f"set-cookie: c{len(seen)}x{i}=1" for i in range(3000)]
+            await peer.send(head("200 OK", *new, length=2) + b"{}")
+
+    async with serve(gives) as server:
+        url = f"http://127.0.0.1:{server.port}"
+        client = IntrospectionClient(url, timeout=T)
+        for _ in range(4):
+            for name in CALLS:
+                result, _ = await timed(call(client, name))
+                assert result.ok
+        await client.aclose()
+        ours, seen = seen, []
+        async with httpx.AsyncClient(cookies=http.cookiejar.CookieJar()) as usual:
+            for _ in range(2):
+                await usual.get(url)
+
+    assert ours == [False] * 12
+    assert seen == [False, True], "the control has to send one"
+
+
+# Row 13: after the last byte.
+
+
+@pytest.mark.parametrize("kind", ["compressed when asked to", "slow to parse"])
+async def test_what_comes_after_the_last_byte_is_short(kind: str) -> None:
+    packed = gzip.compress(b"[" + b"[[],[]]," * 15_000_000 + b"0]", 6) if kind != "slow to parse" else b""
+    plain = b"[" + b"[[],[]]," * ((MIB - 3) // 8) + b"0]"
+
+    async def late(peer: Peer) -> None:
+        asked = (await peer.reader.readuntil(b"\r\n\r\n")).lower()
+        body = packed if packed and b"gzip" in asked else plain
+        extra = ["content-encoding: gzip"] if body is packed else []
+        await peer.send(head("200 OK", *extra, length=len(body)) + body[:-1])
+        await asyncio.sleep(0.75 * T)
+        await peer.send(body[-1:])
+
+    longest = 0.0
+
+    async def beats() -> None:
+        nonlocal longest
+        while True:
+            start = time.thread_time()
+            await asyncio.sleep(0.005)
+            longest = max(longest, time.thread_time() - start)
+
+    beating = asyncio.ensure_future(beats())
+    result, took = await ask(late)
+    beating.cancel()
+
+    assert result.ok, result
+    assert longest < 0.5
+    assert took < T + 1
+
+
+# Row 18.
+
+
+def test_the_two_reasons_are_public() -> None:
+    assert (module.TOO_LARGE, module.COMPRESSED) == (TOO_LARGE, COMPRESSED)
+    assert {"TOO_LARGE", "COMPRESSED"} <= set(module.__all__)
