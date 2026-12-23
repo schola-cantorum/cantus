@@ -153,7 +153,7 @@ A fresh agent (`claude-opus-5-6`) sent about 80 shapes to the client of `526c0e2
 | 33,000 one-letter headers keep 150 to 175 MB, also in 0.7.1 | P1 | fixed: 4096 lines, row 26. 200 answers: 233 MB before, 62 MB now, 58 MB for a plain one |
 | 1 MiB of nested lists holds the loop for 0.3 to 1.1 s and keeps 42 MB for each result, also in 0.7.1 | P1 | accepted, in "Not covered". Its cause was checked again: on 3.13 the collection comes after the parsing, not in it, so turning it off there does not help. On a quieter machine 0.25 to 0.3 s |
 | chunks of one byte keep the processor busy until the deadline | P2 | accepted: the loop goes on, 0.09 s at most |
-| the spaces in front of continued lines count, where h11 makes one of them | P2 | accepted: 600 lines with 8 spaces are taken |
+| the spaces in front of continued lines count, where h11 makes one of them | P2 | accepted: with the later limit of 4096, 512 lines with 8 spaces are taken |
 
 ## Review of `402fe58`
 
@@ -180,3 +180,17 @@ Three agents of the coordinating session, each checked by another. Everything ho
 | a stream that cannot be changed ends the app | P1, not reachable with 1.0.9 | fixed: a failed connection. Other exceptions still end it, as AC-14 wants |
 | nothing tests that a new answer begins without the old one's counters | P1 | a test, six mutations |
 | 3000 `Set-Cookie` can be refused by h11's own limit of 100 KiB; many `1xx` heads cost time until the deadline | P2 | true and as before; accepted |
+
+## Review of `0c29ea4`
+
+One fresh `harness-reviewer` (`claude-opus-5-6`), reading only: no P0, one P1, five P2. It found no normal answer that is refused by mistake.
+
+| Id | Finding (shortened) | Severity | Disposition |
+|---|---|---|---|
+| F-1 | on Linux the peak of a child process begins with its parent's, so the memory test may see nothing in the full suite on CI | P1 | fixed: `VmHWM` there, and a control that has to keep over 100 MB |
+| F-2 | one process for all shapes, so a peak can hide the next one | P2 | fixed: a process for each |
+| F-3, F-4 | a figure in the module; an acceptance that is older than the limit | P2 | fixed |
+| F-5 | `from None` hides an error of our own | P2 | fixed |
+| F-6 | an answer without `network_stream` is not checked | P2 | said in the plan |
+
+These fixes are in tests, words and one clause; checked by running, no further review.

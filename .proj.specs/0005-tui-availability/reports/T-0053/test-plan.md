@@ -133,6 +133,6 @@ T-0054's.
   of the process. `json.loads` of this 1 MiB on an M1: 0.03 s; with five million other objects up to 0.23 s on 3.10 and 0.19 s on 3.11, 0.04 s on 3.12. With six million the test measured 1.3 s, and under 0.1 s since it
   sets aside (`gc.freeze`) what the suite holds. The TUI's own process holds few objects; the limit is unchanged.
 - The limits of row 24 were 16,384 and 8192 at first, measured on Python 3.13 only. Where h11's patterns begin to keep memory depends on Python: from 15,500 characters of a status line on 3.10 and from 17,300 on 3.11 to
-  3.14; from 14,000 to 24,000 gaps of a header (`memory_h11.py`, last part of `memory.txt`). So 16,384 bytes let 3.10 keep over 300 MB. The limits are 4096 now, and a test measures the most that the check takes, on the Python that runs it.
+  3.14; from 14,000 to 24,000 gaps of a header (`memory_h11.py`, last part of `memory.txt`). So 16,384 bytes let 3.10 keep over 300 MB. The limits are 4096 now, and a test measures the most that the check takes, on the Python that runs it, with a control that does keep over 100 MB.
 - **What row 25 can promise.** With the httpcore of today the check is on every connection before the request goes out. With another one inside `<2` that reports no events at all, the request, with its credential, has gone
-  out before that shows, and h11 has read the answer: only then is it refused.
+  out before that shows, and h11 has read the answer: only then is it refused. If it also left out the `network_stream` of its answers, by which they are told from those of a mocked transport, it would not be refused at all.

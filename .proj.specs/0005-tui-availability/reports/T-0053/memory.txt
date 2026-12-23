@@ -9,7 +9,7 @@ tabs    16000 characters in 1 piece(s): after 1 answer   61 MB, after 60   63 MB
 tabs    60000 characters in 1 piece(s): after 1 answer   68 MB, after 60  478 MB; taken
 plain   60000 characters in 1 piece(s): after 1 answer   59 MB, after 60   59 MB; taken
 
-== with the limits: 16,384 bytes for the status line, 8192 spaces and tabs for a header
+== with the limits: 16,384 bytes for the status line, 8192 spaces and tabs for a header (4096 of each since; the figures for what is refused are the same)
 status    100 characters in 1 piece(s): after 1 answer   58 MB, after 60   58 MB; taken
 status  16000 characters in 1 piece(s): after 1 answer   63 MB, after 60   65 MB; taken
 status  60000 characters in 1 piece(s): after 1 answer   58 MB, after 60   60 MB; RemoteProtocolError: an answer that would cost too much to read
@@ -27,3 +27,65 @@ with the limits          status  184 answers in 20 s: peak   71 MB; — down (se
 with the limits          tabs    188 answers in 20 s: peak   75 MB; — down (server unreachable)
 
 # 200 answers with 33,000 headers of one letter: 233 MB before, 62 MB with the limit of 4096 lines (58 MB for a plain answer)
+
+# h11 alone (no check), 300 answers, how much more the process keeps, by version of Python (macOS). status: characters of the line; tabs: gaps in one header; ext: bytes of a chunk's line
+3.10 status   4096 +   1 MB
+3.10 status   8192 +   4 MB
+3.10 status  15000 +   6 MB
+3.10 status  15500 + 272 MB
+3.10 status  17000 + 298 MB
+3.10 status  17300 + 303 MB
+3.10 tabs     4096 +   1 MB
+3.10 tabs     8192 +   4 MB
+3.10 tabs    14000 +   5 MB
+3.10 tabs    16000 +   6 MB
+3.10 tabs    24000 + 395 MB
+3.10 ext      4096 +   0 MB
+3.11 status   4096 +   1 MB
+3.11 status   8192 +   4 MB
+3.11 status  15000 +   5 MB
+3.11 status  15500 +   5 MB
+3.11 status  17000 +   6 MB
+3.11 status  17300 + 269 MB
+3.11 tabs     4096 +   1 MB
+3.11 tabs     8192 +   4 MB
+3.11 tabs    14000 +   6 MB
+3.11 tabs    16000 + 297 MB
+3.11 tabs    24000 + 443 MB
+3.11 ext      4096 +   0 MB
+3.12 status   4096 +   1 MB
+3.12 status   8192 +   4 MB
+3.12 status  15000 +   5 MB
+3.12 status  15500 +   5 MB
+3.12 status  17000 +   5 MB
+3.12 status  17300 + 269 MB
+3.12 tabs     4096 +   1 MB
+3.12 tabs     8192 +   4 MB
+3.12 tabs    14000 +   6 MB
+3.12 tabs    16000 + 297 MB
+3.12 tabs    24000 + 443 MB
+3.12 ext      4096 +   0 MB
+3.13 status   4096 +   1 MB
+3.13 status   8192 +   4 MB
+3.13 status  15000 +   5 MB
+3.13 status  15500 +   5 MB
+3.13 status  17000 +   5 MB
+3.13 status  17300 + 268 MB
+3.13 tabs     4096 +   1 MB
+3.13 tabs     8192 +   6 MB
+3.13 tabs    14000 +   7 MB
+3.13 tabs    16000 + 299 MB
+3.13 tabs    24000 + 441 MB
+3.13 ext      4096 +   0 MB
+3.14 status   4096 +   2 MB
+3.14 status   8192 +   5 MB
+3.14 status  15000 +   5 MB
+3.14 status  15500 +   5 MB
+3.14 status  17000 +   6 MB
+3.14 status  17300 + 269 MB
+3.14 tabs     4096 +   1 MB
+3.14 tabs     8192 +   6 MB
+3.14 tabs    14000 +   6 MB
+3.14 tabs    16000 + 297 MB
+3.14 tabs    24000 + 443 MB
+3.14 ext      4096 +   0 MB

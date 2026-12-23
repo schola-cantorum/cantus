@@ -66,6 +66,7 @@ MUTATIONS = [
     ("a status line may have any length", "24", [(F, "costly = end > _LONGEST_STATUS_LINE", "costly = False")], [CLIENT]),
     ("a header may have any number of spaces", "24", [(F, " > _MOST_SPACES", " > 10**9")], [CLIENT]),
     ("one space more in a header", "24", [(F, "_MOST_SPACES = 4096", "_MOST_SPACES = 4097")], [CLIENT]),
+    ("a status line of 24,000", "24", [(F, "_LONGEST_STATUS_LINE = 4096", "_LONGEST_STATUS_LINE = 24_000")], [CLIENT]),
     ("one character more in a status line", "24", [(F, "_LONGEST_STATUS_LINE = 4096", "_LONGEST_STATUS_LINE = 4097")], [CLIENT]),
     ("tabs do not count", "24", [(F, ' + framing.count(b"\\t", begin, end)', "")], [CLIENT]),
     ("spaces do not count", "24", [(F, 'framing.count(b" ", begin, end) + ', "")], [CLIENT]),

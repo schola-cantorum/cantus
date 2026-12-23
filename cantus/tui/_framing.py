@@ -7,7 +7,8 @@ repair for h11 is https://github.com/python-hyper/h11/pull/233.
 
 Its patterns for the status line and for a header with spaces or tabs in it also make the process keep
 memory: 60 answers with one such line of 60 kB left more than 300 MB. The jump is somewhere above
-15,000 characters or gaps, lower on Python 3.10 than on later ones, and below it is a few MB. That
+14,000 characters or gaps, for status lines lower on Python 3.10 than on later ones, and below it is
+a few MB. That
 repair is not about this. So the limits on spaces in a row can go once every h11 that the ``tui``
 extra allows has it, and the others only when such answers are shown to take little memory.
 

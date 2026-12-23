@@ -428,7 +428,6 @@ def test_a_line_feed_does_not_make_the_line_of_a_chunk_shorter() -> None:
 MEMORY = """
 import resource, sys, h11, httpcore
 from cantus.tui._framing import Framing
-UNIT = 2**20 if sys.platform == "darwin" else 2**10
 OK, REST = b"HTTP/1.1 200 OK\\r\\n", b"\\r\\ncontent-length: 2\\r\\n\\r\\n{}"
 CHUNKED = OK + b"transfer-encoding: chunked\\r\\n\\r\\n"
 SHAPES = {
@@ -439,46 +438,59 @@ SHAPES = {
     "lines": lambda n: OK + b"a:\\n" * n + REST[2:],
     "chunk line": lambda n: CHUNKED + b"2;" + b"x" * n + b"\\r\\n{}\\r\\n0\\r\\n\\r\\n",
 }
+shape, size = SHAPES[sys.argv[1]], int(sys.argv[2])
 def taken(answer):
     try:
         Framing().look_at(answer)
     except httpcore.RemoteProtocolError:
         return False
     return True
-def kept():
-    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / UNIT
-for name, shape in SHAPES.items():
-    low, high = 1, 24_000  # the most that is taken; httpcore gives up at 100 KiB
-    while low < high:
-        middle = (low + high + 1) // 2
-        low, high = (middle, high) if taken(shape(middle)) else (low, middle - 1)
-    answer, before = shape(low), kept()
-    for _ in range(100):
-        connection = h11.Connection(h11.CLIENT)
-        connection.send(h11.Request(method="GET", target="/", headers=[("host", "x")]))
-        connection.send(h11.EndOfMessage())
-        connection.receive_data(answer)
-        while not isinstance(connection.next_event(), h11.EndOfMessage):
-            pass
-    grown = kept() - before
-    print(name, "little" if grown < 40 else f"{grown:.0f} MB with {low}", sep=": ")
+def most():
+    "In MB. On Linux the figure of `resource` begins with the parent's, the one of /proc does not."
+    if sys.platform == "linux":
+        with open("/proc/self/status") as status:
+            return next(int(line.split()[1]) for line in status if line.startswith("VmHWM")) / 2**10
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20
+low, high = (size, size) if size else (1, 24_000)  # the most that is taken; httpcore gives up at 100 KiB
+while low < high:
+    middle = (low + high + 1) // 2
+    low, high = (middle, high) if taken(shape(middle)) else (low, middle - 1)
+answer, before = shape(low), most()
+for _ in range(100):
+    connection = h11.Connection(h11.CLIENT)
+    connection.send(h11.Request(method="GET", target="/", headers=[("host", "x")]))
+    connection.send(h11.EndOfMessage())
+    connection.receive_data(answer)
+    while not isinstance(connection.next_event(), h11.EndOfMessage):
+        pass
+print(low, round(most() - before))
 """
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no resource module")
-def test_what_the_limits_let_through_keeps_little_memory() -> None:
-    """The most of each shape that is taken. Where memory jumps depends on Python: 15,500 characters on 3.10, 17,300 on 3.13."""
+def _kept(shape: str, size: int = 0) -> int:
+    """What h11 keeps in a process of its own, in MB; without a size for the most of the shape that is taken."""
     root = Path(__file__).resolve().parents[2]
-    done = subprocess.run([sys.executable, "-c", MEMORY], cwd=root, capture_output=True, text=True, timeout=60)
+    line = [sys.executable, "-c", MEMORY, shape, str(size)]
+    done = subprocess.run(line, cwd=root, capture_output=True, text=True, timeout=60)
+    assert done.returncode == 0, done.stderr
+    return int(done.stdout.split()[1])
 
-    assert done.stdout.splitlines() == [
-        "status line: little",
-        "tabs: little",
-        "words: little",
-        "headers of words: little",
-        "lines: little",
-        "chunk line: little",
-    ], done.stderr
+
+posix = pytest.mark.skipif(sys.platform == "win32", reason="Windows has no resource module")
+
+
+@posix
+@pytest.mark.parametrize("shape", ["status line", "tabs", "words", "headers of words", "lines", "chunk line"])
+def test_what_the_limits_let_through_keeps_little_memory(shape: str) -> None:
+    """Where memory jumps depends on Python: at 15,500 characters of a status line on 3.10, at 17,300 on 3.13."""
+    assert _kept(shape) < 40
+
+
+@posix
+@pytest.mark.parametrize("shape", ["status line", "tabs"])
+def test_that_memory_can_be_measured(shape: str) -> None:
+    """The control: what is refused does keep much. When this fails, the test above shows nothing."""
+    assert _kept(shape, 40_000) > 100
 
 
 @pytest.mark.parametrize("before", [b"HTTP/1.1 200 OK\r\n" + b"a:\n" * 4000, b"HTTP/1.1 200 " + b"x" * 4000, CHUNKED + b"64\r\nxx"])

@@ -142,8 +142,8 @@ def _looked_at(stream: Any) -> Framing:
     """:func:`look_at_what_it_reads`; a stream that cannot be looked at is a failed connection."""
     try:
         return look_at_what_it_reads(stream)
-    except (AttributeError, TypeError):  # another httpcore, whose streams have no `read` to replace
-        raise httpcore.LocalProtocolError(_UNCHECKED) from None
+    except (AttributeError, TypeError) as exc:  # another httpcore, whose streams have no `read` to replace
+        raise httpcore.LocalProtocolError(_UNCHECKED) from exc
 
 
 async def _body(resp: httpx.Response) -> bytes | str:
