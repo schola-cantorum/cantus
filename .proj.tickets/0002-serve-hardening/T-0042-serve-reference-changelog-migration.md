@@ -2,7 +2,7 @@
 id: T-0042
 title: Serve reference page under the page runner, CHANGELOG entry and migration guide
 epic: 0002-serve-hardening
-status: review
+status: done
 blocked_by: [T-0031, T-0036, T-0037, T-0038, T-0039, T-0040, T-0041]
 ---
 
@@ -132,3 +132,10 @@ of `e4d6957` as the baseline.
   (plan, measurement 8); the unquoted `pip install cantus-agent[...]` of the quickstarts (T-0036's plan);
   `tests/cli/test_signal_handling.py` waits a fixed 1.5 s and fails on a loaded machine, on `main` too
   (`coverage-report.md`).
+- 2026-12-23, stage 8 on the wheel of `b95ddbb` (sha256 `6dbf4b12…3a1b01`), rows S8-1 to S8-4 verified:
+  `reports/T-0042/stage8/README.md`. The trigger of the S-11 run is a patch, as the record says. Not verified there:
+  Windows and Linux on these rows, browsers other than Chromium, the guide's steps for tunnels, nginx, containers and
+  hosted notebooks. The CHANGELOG page's `blob/main` links to the guide answer 404 until this PR is merged.
+- 2026-12-23, CI on `d903891` (PR #101; every shipped file as in the final commit): all ten checks pass. `test` run
+  51231070436, Ubuntu, Python 3.10, 3.11 and 3.12: the Linux run of the serve page under the page runner (rows 7 to 9). The
+  commit that sets this ticket to `done` changes files under `.proj.*` only. Merging waits for the user's approval of this PR.

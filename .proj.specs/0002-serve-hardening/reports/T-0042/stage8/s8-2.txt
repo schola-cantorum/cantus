@@ -1,0 +1,32 @@
+cwd <s8>
+cantus 0.7.0 <s8>/ticket/venv/lib/python3.13/site-packages/cantus/__init__.py
+ok True executed True skipped 2 problems []
+--- stdout
+allowed: 200 hi
+foreign Host: 400 Host not allowed
+foreign Origin: 403 Origin not allowed
+wrong type: 415 Content-Type must be application/json
+relayed: 403 Remote access requires authentication
+ValueError: Tool name 'health' collides with a reserved dashboard path (reserved dashboard path)
+IndexError: LocalMockReceiver queue is empty
+--- stderr
+<tmp>/cantus-docs-xl54ricn/page.py:43: UserWarning: cantus.serve: the /introspection endpoints are enabled and reachable without authentication (auth_mode=none). Anyone who can reach this server can read its introspection data. Set auth_mode to bearer or api-key to require credentials.
+  app = serve(registry, settings=settings)
+<tmp>/cantus-docs-xl54ricn/page.py:53: UserWarning: cantus.serve: the /introspection endpoints are enabled and reachable without authentication (auth_mode=none). Anyone who can reach this server can read its introspection data. Set auth_mode to bearer or api-key to require credentials.
+  app = serve(registry, settings=settings)
+<s8>/ticket/venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+<tmp>/cantus-docs-xl54ricn/page.py:60: UserWarning: cantus.serve: the /introspection endpoints are enabled and reachable without authentication (auth_mode=none). Anyone who can reach this server can read its introspection data. Set auth_mode to bearer or api-key to require credentials.
+  test_app = serve(registry, settings=Settings(auth_mode="none"))
+refused host: POST "/tools/my_tool" host="attacker.example" forwarding="none" advice="open http://localhost:8765 or http://127.0.0.1:8765; a name of your own for this machine can go in allowed_hosts"
+refused origin: POST "/tools/my_tool" origin="https://attacker.example" advice="a web page at this origin sent the request; if the page is yours, add its origin to allowed_origins (a page on another origin also needs CORS middleware of your own); otherwise nothing needs changing"
+refused media-type: POST "/tools/my_tool" content-type="text/plain" advice="send the header Content-Type: application/json; with curl, add it with -H"
+refused remote: POST "/tools/my_tool" address="127.0.0.1:8765" forwarding="x-forwarded-for"
+<tmp>/cantus-docs-xl54ricn/page.py:78: UserWarning: cantus.serve: the /introspection endpoints are enabled and reachable without authentication (auth_mode=none). Anyone who can reach this server can read its introspection data. Set auth_mode to bearer or api-key to require credentials.
+  app = serve(registry)
+<tmp>/cantus-docs-xl54ricn/page.py:83: UserWarning: cantus.serve: the /introspection endpoints are enabled and reachable without authentication (auth_mode=none). Anyone who can reach this server can read its introspection data. Set auth_mode to bearer or api-key to require credentials.
+  app = serve(registry, settings=Settings(dashboard=False))
+<tmp>/cantus-docs-xl54ricn/page.py:123: UserWarning: cantus.serve: the /introspection endpoints are enabled and reachable without authentication (auth_mode=none). Anyone who can reach this server can read its introspection data. Set auth_mode to bearer or api-key to require credentials.
+  app = serve(registry, channels=[ch])
+page subprocess cantus <s8>/ticket/venv/lib/python3.13/site-packages/cantus/__init__.py
+control (expected line changed) ok: False <page>:332: expected-output line not found in stdout (in order): 'foreign Host: 200 Host not allowed'

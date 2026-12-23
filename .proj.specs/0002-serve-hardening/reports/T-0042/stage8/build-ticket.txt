@@ -1,0 +1,5 @@
+commit b95ddbb120333dbb7a80de334fdce1539c4f131c
+wheel cantus_agent-0.7.0-py3-none-any.whl sha256 6dbf4b12c0e4ea3049595173c55d80fa541590a045d090179abcc0233e1a3b01
+python 3.13.11 macOS-27.2.1-arm64-arm-64bit-Mach-O
+cantus 0.7.0 <s8>/ticket/venv/lib/python3.13/site-packages/cantus/__init__.py
+fastapi 0.168.4 starlette 1.11.2 uvicorn 0.58.0
