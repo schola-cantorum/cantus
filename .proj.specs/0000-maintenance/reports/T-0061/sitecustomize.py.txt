@@ -1,0 +1,4 @@
+# T-0061: stands in for a macOS system HTTP proxy, without changing the computer's settings.
+import os, urllib.request
+if os.environ.get("T0061_SYSPROXY"):
+    urllib.request.getproxies_macosx_sysconf = lambda: {"http": os.environ["T0061_SYSPROXY"]}

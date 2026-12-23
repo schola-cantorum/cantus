@@ -1,0 +1,4 @@
+request guard present: False
+Google Chrome 159.0.8154.113
+auth none: tool calls [(20, 22)]; the page shows ['answer: {"result":42}']
+auth bearer: tool calls []; the page shows ['answer: {"detail":"Authentication required"}']

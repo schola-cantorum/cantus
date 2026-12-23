@@ -5,7 +5,7 @@ This walkthrough takes you from zero to a Telegram bot wired into `cantus serve`
 ## 0. What you'll need
 
 - A Telegram account (signed in through the app).
-- `cantus-agent[serve]>=0.7.0` and `cloudflared` installed.
+- `cantus-agent[serve]` 0.7.1 or later (`uv pip install "cantus-agent[serve]>=0.7.1"`) and `cloudflared`, both installed.
 
 ## 1. Register a bot with `@BotFather`
 
@@ -76,7 +76,7 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 You'll get a `https://<slug>.trycloudflare.com` URL.
 
-**Security note.** The tunnel publishes the whole port, not only the webhook route. Keep `--auth-mode bearer` on the server: bearer auth is what protects your tools. With `auth_mode=none` and no opt-out, the server does answer requests that arrive through Cloudflare Tunnel with `403` ([local and remote requests](../protocols/serve.md#local-and-remote-requests)), but that is a safety net, not a reason to leave auth off. `/channels/` stays reachable either way, guarded by the platform's own signature. With bearer auth on, `/docs`, `/openapi.json` and `/redoc`, which list every tool, need the token too: a request without it gets `401`, locally or through the tunnel; [`cantus.serve` core](../protocols/serve.md#documentation-routes) shows how to read them with `curl` and how to switch them off.
+**Security note.** The tunnel publishes the whole port, not only the webhook route. Keep `--auth-mode bearer` on the server: bearer auth is what protects your tools. Auth does not stop every known problem: without the token, someone who knows the URL may still be able to stall the server or make it hold a lot of memory (not tested through a tunnel), so close the tunnel when you are done with it ([details](../protocols/serve.md#fail-fast-on-a-missing-token)). With `auth_mode=none` and no opt-out, the server does answer requests that arrive through Cloudflare Tunnel with `403` ([local and remote requests](../protocols/serve.md#local-and-remote-requests)), but that is a safety net, not a reason to leave auth off. The channel's own route under `/channels/` stays reachable either way, guarded by the platform's own signature. With bearer auth on, `/docs`, `/openapi.json` and `/redoc`, which list every tool, need the token too: a request without it gets `401`, locally or through the tunnel; [`cantus.serve` core](../protocols/serve.md#documentation-routes) shows how to read them with `curl` and how to switch them off.
 
 ## 6. Register the webhook URL with Telegram
 

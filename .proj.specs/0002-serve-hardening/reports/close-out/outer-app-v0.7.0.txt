@@ -1,0 +1,11 @@
+request guard present: False
+== auth none
+  include_router, plain outer app                                uvicorn did not start
+  include_router, plain outer app, uvicorn lifespan off          (200, '{"result":3}') tool calls [(1, 2)]
+  include_router, outer app sets app.state.channels              (200, '{"result":3}') tool calls [(1, 2)]
+  mount (control)                                                (200, '{"result":3}') tool calls [(1, 2)]
+== auth bearer
+  include_router, plain outer app                                uvicorn did not start
+  include_router, plain outer app, uvicorn lifespan off          (500, 'Internal Server Error') tool calls []
+  include_router, outer app sets app.state.channels              (500, 'Internal Server Error') tool calls []
+  mount (control)                                                (401, '{"detail":"Authentication required"}') tool calls []

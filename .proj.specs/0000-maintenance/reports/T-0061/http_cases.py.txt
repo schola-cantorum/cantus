@@ -1,0 +1,49 @@
+"""Items 3 and 4. A real `serve()` app under uvicorn on 127.0.0.1, bearer on, curl as the client.
+Item 3: a second process-local listener on [::1], same port, records and relays."""
+import json, os, socket, subprocess, sys, threading, time
+os.environ["CANTUS_SERVE_AUTH_MODE"] = "bearer"; TOK = "tok-THROWAWAY-0001"; os.environ["CANTUS_SERVE_BEARER_TOKEN"] = TOK
+import uvicorn
+from cantus import tool, Agent, Registry
+from cantus.core.action import CallToolAction
+from cantus.serve import serve
+from cantus.serve.security import Settings
+calls = []
+def pre(n): calls.append("pre_hook"); return {"n": n + 1000}
+def post(r): calls.append("post_hook"); return "POST:" + str(r)
+@tool(pre_hook=pre, post_hook=post)
+def twice(n: int) -> str:
+    """Double n."""
+    calls.append(f"body n={n!r}"); return repr(n * 2)
+orig = type(twice).validate_args
+def spy(self, a): calls.append("validate_args"); return orig(self, a)
+type(twice).validate_args = spy
+reg = Registry(tools=[twice])
+s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
+app = serve(reg, settings=Settings(host="127.0.0.1", port=port))
+srv = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="critical"))
+threading.Thread(target=srv.run, daemon=True).start()
+while not srv.started: time.sleep(.05)
+def curl(host, body, tok=True, path="/tools/twice"):
+    c = ["/usr/bin/curl", "-sS", "--noproxy", "*", "-w", " [%{http_code} via %{remote_ip}]", f"http://{host}:{port}{path}",
+         "-H", "Content-Type: application/json", "-d", json.dumps(body)] + (["-H", f"Authorization: Bearer {TOK}"] if tok else [])
+    r = subprocess.run(c, capture_output=True, text=True, timeout=10); return (r.stdout + r.stderr).strip()
+print("== item 4: HTTP")
+for b in ({"n": 5}, {"n": "ab"}, {"n": 5, "extra": 1}, {}):
+    calls.clear(); out = curl("127.0.0.1", b); print("body", b, "->", out, "| ran:", calls)
+print("== item 4: Agent dispatch, same tool")
+ag = Agent(model=None, tools=[twice])
+for b in ({"n": 5}, {"n": "ab"}):
+    calls.clear(); out = ag._dispatch_tool(CallToolAction(tool_name="twice", args=b)); print("args", b, "->", out, "| ran:", list(calls))
+print("== item 3: listener on [::1], real server on 127.0.0.1, same port")
+got = []
+L = socket.socket(socket.AF_INET6); L.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1); L.bind(("::1", port)); L.listen(5)
+def relay():
+    while True:
+        c, _ = L.accept(); d = c.recv(65536); got.append(d.decode())
+        u = socket.create_connection(("127.0.0.1", port)); u.sendall(d.replace(b"\r\n\r\n", b"\r\nConnection: close\r\n\r\n", 1))
+        while (x := u.recv(65536)): c.sendall(x)
+        u.close(); c.close()
+threading.Thread(target=relay, daemon=True).start()
+for h in ("localhost", "127.0.0.1"):
+    got.clear(); out = curl(h, {"n": 5}); print("curl", h, "->", out, "| listener got token:", any(TOK in g for g in got), "| requests:", len(got))
+L.close(); srv.should_exit = True; time.sleep(.5)

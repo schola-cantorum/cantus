@@ -6,6 +6,106 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## 🔒 [0.7.1] - 2026-12-23
+
+> **0.7.1 是含破壞性變更的 patch release。** `cantus serve` 會拒絕 0.7.0 接受的一些請求，沒開 auth 時也不再能綁定非 loopback 的位址。會停止運作的有：沒開 auth 時，區網的 client 與經過會加標頭的 tunnel 或反向代理的 client；別的 origin 上的網頁；沒帶 `Content-Type: application/json` 的 `curl -d`；不認得的 `Host` 名稱；開了 auth 之後用瀏覽器開 `/docs`；以及用預設 base URL（`http://testserver`）的 in-process 測試（開了 auth 時，沒帶憑證、打到開放路由的也會失敗）。使用 `cantus.tui` Python API 的程式也可能要改。`~=0.7.0`、`>=0.7` 這類版本條件都會裝到這一版；想留在原版，請把版本釘在 `cantus-agent==0.7.0`（連同你用的 extra，例如 `pip install "cantus-agent[serve]==0.7.0"`）。0.7.0 仍有這一版修掉的弱點（C2、OQ-017、OQ-018、OQ-020，見「安全性」），所以請只綁 loopback，並用 `--auth-mode bearer` 啟動。逐項的修改前後程式碼見 [`MIGRATION_v0.7.0_to_v0.7.1.md`](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md)。
+
+### 💥 Breaking Changes
+
+照 quickstart 啟動（綁 loopback、`--auth-mode bearer`）的人不必改啟動指令，但要注意三件事：送 body 的 `curl` 要帶 JSON 標頭、瀏覽器打不開 `/docs`、別的 origin 上的網頁要列進 `allowed_origins`。
+
+- **非 loopback 的 host 必須開 auth**：`host` 不是 loopback 位址而 `auth_mode` 是 `none` 時，`serve()` 丟出 `ValueError`（`host '0.0.0.0' is not a loopback address and auth_mode is none, …`），`cantus serve` 印出錯誤並以狀態 1 結束。空字串與 `localhost` 以外的任何名稱也算。遷移方式：只有這台機器要用時，改綁 `127.0.0.1`；其他電腦要連時，開 `bearer` 或 `api-key`；刻意要跑開放的伺服器時，用 `--allow-unauthenticated-remote`（[S1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#a-public-address-needs-authentication-s1)）。([#87])
+- **遠端請求必須有 auth**：抵達這台機器的非 loopback 位址的請求，或帶有 `Forwarded`、`X-Forwarded-For`、`X-Real-IP`、`CF-Connecting-IP`、`Via`、`X-Forwarded-Host`、`X-Forwarded-Proto` 任一標頭的請求，都算遠端；`auth_mode` 是 `none`、又沒設 opt-out 時，回 `403 Remote access requires authentication`（宣告在 `/channels/` 底下的路由除外）。開了 auth 之後，你自己加的路由如果沒有 `require_auth`，連得到的人都能呼叫。受影響的有區網的 client、會加上這些標頭的 tunnel 與反向代理、container 對外開的 port，以及 Unix socket。不加這些標頭的中繼（nginx 預設的 `proxy_pass`、`ssh -R`）看起來就是本機，不要指望它們會被擋下。Colab、Codespaces 等代管 notebook 的 port proxy 也請開 auth；伺服器會不會拒絕它們的請求，還沒有驗證過（[R1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#remote-requests-need-authentication-r1)、[R2](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#unix-sockets-count-as-remote-r2)）。([#87])
+- **`Host` 檢查**：本機請求的 `Host` 必須是 `localhost`、loopback IP 或 `allowed_hosts` 裡的名稱，否則回 `400 Host not allowed`；`0.0.0.0`、`foo.localhost`、`localhost.`、`127.1` 與沒加中括號的 IPv6 都會被拒絕。經過中繼打到不需要憑證的路由時，`Host` 也要是允許的名稱，或帶上憑證；用 opt-out 時沒有憑證可帶，經過會標記請求的中繼或 `testserver` 的每個請求都要符合這一條（[H1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#a-local-request-must-name-the-server-by-an-allowed-host-h1)、[R3](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#open-routes-behind-a-relay-check-the-host-name-r3)）。([#88])
+- **`Origin` 檢查**：帶 `Origin` 的請求必須來自伺服器自己的 origin 或 `allowed_origins`，否則回 `403 Origin not allowed`，帶了正確的憑證也一樣。前端 dev server、其他 port 上的網頁、經 tunnel 或 port forwarding 開啟的頁面都要列進 `allowed_origins`；只列你自己寫、自己提供的網頁，不要列共用網域或代管 notebook 的網域（[H2](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#a-web-page-must-come-from-an-allowed-origin-h2)）。([#90])
+- **Tool 呼叫只收 JSON**：`/tools/` 與 v0.6 別名底下的 `POST` 必須帶 `Content-Type: application/json`，否則回 `415 Content-Type must be application/json`。你自己註冊在這些路徑下的 `POST` 路由也一樣；沒有參數的 tool 請送 `{}`；檢查在認證之前，所以沒帶憑證又不是 JSON 的請求拿到的是 `415`，不是 `401`（[J1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#tool-calls-must-be-applicationjson-j1)）。([#90])
+- **檢查在你的 middleware 之前執行**：自己加的 middleware 看不到被拒絕的請求，`serve()` 回傳之後才加的路由也受檢查；送到 `/channels/run`、由 `/{agent}/run` 這類路由回應的請求也一樣，只有宣告在 `/channels/` 底下的路由不檢查。用 `CORSMiddleware` 放行的 origin 也要放進 `allowed_origins`，否則會拿到 403；`allowed_origins` 不接受 `*`（[M1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#the-checks-run-before-your-middleware-and-cover-routes-added-later-m1)、[M2](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#corsmiddleware-origins-go-in-allowed_origins-too-m2)）。([#87], [#90])
+- **WebSocket 握手也受檢查**：被拒絕時回 403 或 400；ASGI server 不支援 denial response 時，改以 `1008` 關閉連線（[W1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#websocket-handshakes-are-checked-w1)）。([#87])
+- **開了 auth 時，文件路由需要憑證**：`/docs`、`/openapi.json`、`/redoc` 與 `/docs/oauth2-redirect` 沒帶憑證一律回 401。瀏覽器不會送憑證，所以打不開 `/docs`；請用 `curl` 帶憑證讀 `/openapi.json`（[D1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#the-documentation-routes-need-the-credential-d1)）。([#91])
+- **文件路由的 URL 有限制**：不論有沒有開 auth，`docs_url`、`openapi_url`、`redoc_url` 以 `/channels/` 開頭或含有 `{` 時，`serve()` 丟出 `ValueError`（[S2](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#documentation-urls-must-be-fixed-and-outside-channels-s2)）。([#91])
+- **自訂 `WebhookChannel` 要掛在 `/channels/` 底下**：掛在別處的會跟一般路由一樣受檢查；宣告在 `/channels/` 底下的路由不檢查，channel 必須自己驗證每個請求。向平台登記時填路由實際回應的完整網址，因為沒有路由回應的路徑也會檢查，要靠轉址補上或去掉結尾斜線的網址也可能被拒絕；少數寫法仍會受檢查，見 [serve 頁](docs/site/protocols/serve.md)的「A channel of your own」（[C1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#custom-webhook-channels-belong-under-channels-c1)）。([#87])
+- **測試用 client 的 base URL**：`TestClient` 的預設值 `testserver` 與 `httpx.ASGITransport` 上的其他名稱都算遠端；`auth_mode` 是 `none` 時會拿到 403，設了 opt-out 時是 400。請用 `http://127.0.0.1:8765` 或 `localhost`，不要用 `allowed_hosts` 裡的名稱；要測那些名稱，請改送 `Host` 標頭；測試裡的 `Origin` 要用 base URL 的 port（[X1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#test-clients-need-a-loopback-base-url-x1)）。([#87], [#88])
+- **安裝提示的文字**：缺少 extra 時，cantus 自己印出的訊息一律改成 `pip install "cantus-agent[serve]" (in a uv environment: uv pip install "cantus-agent[serve]")` 的形式，不再出現 `cantus[`；CLI 則印出 `cantus serve: error: the serve extra is not installed. Run: …`（`cantus tui` 也是同樣的形式）；`openai`、`anthropic`、`google`、`groq` 與 `nvidia` 這五個 provider 和以前一樣沒有提示，缺 SDK 時第一次呼叫會得到 Python 自己的匯入錯誤（見 [provider 頁](docs/site/zh-tw/model-providers.md)）；比對舊文字的程式要更新（[I1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#install-hints-read-differently-i1)）。([#93])
+- **`cantus.tui` 的 Python API**：`FetchResult.error` 改為 `HTTP <status>: <detail>`、`invalid JSON` 或 `invalid run id` 等文字，並新增會參與相等比較的 `status` 欄位；`format_*`、`short_id` 與文字 pane 的 `.body` 改為跳脫過的純文字；`SessionsPane`、`ToolsPane`、`QueuePane` 改為 `DataTable[Text]`，`SessionsPane` 的列不再以 run id 為 key；`update_health(reachable=...)` 的意思改為「至少一個 endpoint 有回應」（[T1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#fetchresult-has-a-status-and-error-says-more-t1)–[T4](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#update_healthreachable-means-something-answered-t4)）。([#96])
+
+### ✨ 新增 (Added)
+
+- **三個 `Settings` 欄位**，各有對應的 `CANTUS_SERVE_*` 環境變數（兩個清單以 JSON 表示）：`allow_unauthenticated_remote`、`allowed_hosts`、`allowed_origins`。格式不正確的值在建立 `Settings` 時就會被拒絕；建立之後才指派的值，檢查方式不同：兩個清單的值有錯時，`serve()` 會丟出 `ValueError`；`allow_unauthenticated_remote` 則不檢查，只看真假值，所以指派文字 `"false"` 反而會打開 opt-out，請指派 `True` 或 `False`。([#87], [#88], [#90])
+- **`cantus serve --allow-unauthenticated-remote`**：刻意在信任的網路上跑開放伺服器時的 opt-out。啟用時每次啟動都會警告，綁 loopback 時也一樣：`serve()` 發出 `UserWarning` 與一筆 log，CLI 則在 stderr 印一次；開了 auth 就沒有作用。([#87])
+- **拒絕紀錄**：每次拒絕在 `cantus.serve` logger 寫一筆 `WARNING`，以 `refused remote:`、`refused host:`、`refused origin:` 或 `refused media-type:` 開頭，後三種附上處理建議；來自請求的值會跳脫並截短。筆數沒有上限（[L1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#refused-requests-are-logged-l1)）。([#87], [#88], [#90])
+- `cantus serve --host 0.0.0.0`（或 `::`）會在 stderr 印出這台機器上該開的網址，例如 `http://127.0.0.1:8765`。([#88])
+- `/introspection/permissions` 的 `gated_routes` 會列出需要憑證的文件路由。([#91])
+- `cantus.tui`：`mark_malformed()`、`SessionsPane.has_selection()`、常數 `INVALID_RUN_ID`，以及 `HealthPane.update_health` 與 `InspectorPane.show_run` 的選用參數。([#96])
+- serve 頁納入可執行文件的 CI 檢查，並新增「測試你的伺服器」一節與三個設定的說明。([#101])
+
+### 🔄 變更 (Changed)
+
+- `allowed_hosts`、`allowed_origins` 與 opt-out 在 `serve()` 建立 app 時就定下來；之後修改 `app.state.settings` 只能讓檢查更嚴。([#87], [#88], [#90])
+- tool 名稱不存在而 body 又不是 JSON 時回 415（原本是 404）；沒有 body 也沒有 `Content-Type` 的 `POST` 回 415（原本是 500）。([#90])
+- 開了 auth 而 FastAPI 註冊的文件路由跟設定不符時，`serve()` 丟出 `RuntimeError`，不會留下沒有保護的路由；`cantus serve` 把它印成一行 `cantus serve: error: …` 並以狀態 1 結束。([#91], [#101])
+- 被拒絕的 v0.6 別名請求不帶 `Deprecation` 與 `Link` 標頭，也不記別名提示。([#87])
+- `IntrospectionClient.workflow()` 會把 run id 做 percent-encoding；不能放進 URL 的 id 不會送出請求。([#96])
+
+### 🐛 修復 (Fixed)
+
+- `cantus serve` 遇到不合法的設定時印一行 `cantus serve: error: invalid settings: …` 並以狀態 1 結束，不再印 traceback；registry 或 channel 模組在 import 時建立 `Settings()` 的情況也一樣。([#87], [#88])
+- `cantus tui` 與所有 `--help` 不需要安裝 `serve` extra；`cantus serve` 缺少 `fastapi` 或 `pydantic-settings` 時會提示安裝。`textual`、`uvicorn`、`fastapi` 或 `pydantic-settings` 已安裝但損壞時，會顯示它自己的錯誤，不再誤報為沒有安裝（registry 或 channel 模組自己匯入 `cantus.serve` 時除外）。([#93])
+- `cantus tui`：server 傳來形狀不對的值時顯示 `?`，程式不會因此結束；重複的 session id 各佔一列；Dashboard 的 Health pane 會指出是哪個 endpoint 失敗與原因，兩個 endpoint 都沒回應時才顯示 `server unreachable`；Inspector 會顯示被拒絕的原因；`session_counts`、`max_queue_depth`、`active_tool_names` 遇到格式不正確的項目會略過，不再丟出例外。([#96])
+
+### 📌 已知行為 (Known behaviour)
+
+這兩項在 0.7.0 就有，這一版沒有改變：
+
+- 在 Colab 上以 `mount_drive_and_load` 載入的 4-bit Gemma E2B，預設 prompt 路徑在每一次有紀錄的執行裡都沒有輸出（OQ-015）；0.7.1 沒有在 Colab 上跑過，行為相同是推論。見「[常見錯誤](docs/site/zh-tw/cookbook/errors.md)」第 8 節。
+- 經由 HTTP 呼叫 tool 時，不會執行 `validate_args`、`pre_hook` 與 `post_hook`；只有 `Agent` 呼叫 tool 時才會執行（OQ-019）。
+
+### 🔒 安全性 (Security)
+
+這一版修掉 0.7.0 列為已知、尚未修正的四項：
+
+- **C2**（瀏覽器網頁可以執行 tool）：由 `Host`、`Origin` 與只收 JSON 的檢查，擋下會執行 tool 的跨站請求與 DNS rebinding。這些檢查不能取代 auth：能自訂標頭的程式與同一台機器上的其他使用者不受它們限制，所以連 loopback 也建議開 bearer。跨站的 `GET` 可以不帶 `Origin`，這時不會被擋，所以不要讓自己加的 `GET` 路由改動任何東西。抵達這台機器其他 IP 位址的請求不經過 `Host` 與 `Origin` 檢查：開了 auth 時靠 auth 擋；用 opt-out 時沒有 auth 可以依靠，DNS rebinding 的網頁可以執行每個 tool。([#87], [#88], [#90])
+- **OQ-017**（沒開 auth 也能綁定非 loopback 的 host）：改為拒絕啟動，見上方。([#87])
+- **OQ-018**（開了 auth 之後文件路由仍然公開）：文件路由改為需要憑證。([#91])
+- **OQ-020**（`cantus tui` 把 server 的字串當成 Textual markup）：改以純文字顯示，控制字元與看不見的格式字元會跳脫。([#96])
+- 如果在建立 app 之後把 token 清空，伺服器不再接受空的憑證。([#88])
+
+已知、這一版尚未修正：
+
+- **`cantus tui` 可能在當掉時把 token 與密碼印在終端機上**（0.7.0 也有）：`cantus tui` 建不起 HTTP client 時，會在啟動時當掉，結束狀態是 0，錯誤畫面會印出 `--url` 的內容，包括寫在裡面的密碼；用了 `--auth-mode` 時（`bearer` 與 `api-key` 都一樣），還會印出 token。proxy 網址裡有密碼、而網址本身無效時（實測過的是 port 不是數字與 IP 位址無效），那個密碼也會印出來，沒用 `--auth-mode` 也一樣。
+  - 已知的原因有三類：`--url` 的 IP 位址無效或 port 不是數字，例如 `http://192.168.1.500:8765` 或 `http://localhost:abc`；token 含有非 ASCII 字元；環境裡的 proxy 或 TLS 設定有問題。最後一類實測過的例子有：`ALL_PROXY`、`HTTP_PROXY` 或 `HTTPS_PROXY`（小寫的變數名稱也算）指向 SOCKS proxy 而沒有安裝 `socksio`、使用不支援的 scheme（例如 `socks4://`）或無效的 port；`NO_PROXY` 是 `localhost,fe80::/10` 這樣的值；`SSL_CERT_FILE` 指向不存在或不是憑證的檔案。Windows 的系統 proxy 設定可能有同樣的效果，沒有實測。
+  - 修正排在 0.7.1 之後的版本。在那之前，請確認 `--url` 正確，使用只含 ASCII 字元的 token，並在執行 `cantus tui` 前做三件事：取消有問題的 proxy 變數（大小寫兩種名稱都要取消），把 `NO_PROXY` 與 `no_proxy` 都設成 `localhost,127.0.0.1`（指令見「可能把 token 送給 proxy」那一項；連別台電腦時，兩個值都要再加上 `--url` 裡的主機，IPv6 位址不加方括號），改正或取消有問題的 `SSL_CERT_FILE`。只設 `NO_PROXY` 不夠，有問題的 proxy 變數還在時仍會當掉。把 proxy 換成能用的，或為 `socks5://` 安裝 `socksio`，都能避免當掉，但 token 可能因此送給那個 proxy。
+  - 只要 `cantus tui` 當掉，不論在啟動時還是執行中，都當作 token、`--url` 裡的密碼與 proxy 網址裡的密碼已經顯示過：請換掉，也不要分享那個畫面。
+- **`cantus tui` 可能把 token 送給 proxy，或電腦上別的程式**（0.7.0 也有）：`--url` 是 `http://` 開頭、而請求帶著憑證時（用了 `--auth-mode`，或 `--url` 裡寫了帳號與密碼），有三種情況：
+  - 有設定 proxy 時，請求會連同憑證送到那個 proxy，連自己電腦上的 server 也一樣。`HTTP_PROXY` 與 `ALL_PROXY`（小寫的名稱也算）都會這樣；環境裡沒有任何 proxy 變數、連 `NO_PROXY` 也沒有時，改用 macOS 的系統 proxy 設定，結果相同（以模擬的系統設定測得；Windows 沒有實測）。連 `https://` 的 server 時，實測中只轉送連線、不解密的 proxy 沒有收到 token。
+  - `--url` 寫 `localhost` 時，會先試 IPv6 位址 `::1`（在 macOS 上實測）；電腦上別的程式在 `[::1]` 的同一個 port 上監聽時，收到憑證的是它。
+  - server 停止之後，還開著的 `cantus tui` 會繼續定時送出帶憑證的請求；這時別的程式佔用同一個 port，就會收到憑證。請先結束 `cantus tui` 再停止 server；跟別人共用電腦時，重新啟動 server 請換一個 token。
+  - 連自己電腦上的 server 時，請在 `--url` 寫 `http://127.0.0.1:8765`，並先在同一個終端機執行 `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1`（bash 或 zsh）；PowerShell 用 `$env:NO_PROXY = "localhost,127.0.0.1"`，cmd 用 `set NO_PROXY=localhost,127.0.0.1`，這兩種沒有在 Windows 上實測。bash 與 zsh 要設兩個名稱，因為環境裡已有小寫的 `no_proxy` 時以它為準。這會取代原本的值，但只影響這個終端機；不要把原本的值接在後面，因為像 `fe80::/10` 或 `[::1]` 這樣的項目會讓 `cantus tui` 當掉。
+  - 只取消 proxy 變數不夠，因為系統的 proxy 設定可能接著生效。`NO_PROXY` 要列出 `--url` 裡寫的那個主機：只寫 `localhost` 擋不住 `http://127.0.0.1`，連別台電腦的 server 時，`NO_PROXY` 與 `no_proxy` 也都要加上那個主機（IPv6 位址不加方括號）。
+  - 如果曾在這樣的環境裡執行過 `cantus tui`，請換一個 token；`--url` 裡寫了密碼的話，也要換掉。
+- **連到故障或不可信的 server 時，`cantus tui` 可能結束或沒有反應**（0.7.0 也有）：
+  - 直接結束，結束狀態是 0：server（或中間的 proxy）回應轉址，而 `Location` 是某些無效的值，例如 `about:blank` 或 `http://xn--a/`；或 TLS 連線建立後收到損毀的資料。用 `--auth-mode api-key` 時，其中有的轉址（例如 `//xn--a/`）會讓錯誤畫面印出 API key：請換一個 key，也不要分享那個畫面。實測的這些情況裡，`bearer` 的 token 沒有被印出來。
+  - 對按鍵沒有反應，連 `q` 也一樣：收到解壓縮後很大的回應，或 server 把回應傳得很慢時，可能持續很久，沒有時間上限。這時請關掉那個終端機視窗，或從別處結束該行程。
+  - 修正排在 0.7.1 之後的版本；在那之前，請只連到自己信任的 server。如果一定要連到不完全信任、又需要認證的 server，請用 `bearer`（server 的 `auth_mode` 也要是 `bearer`），不要用 `api-key`：上面那種轉址在 `bearer` 下沒有印出憑證。那個 server 仍然會收到憑證，所以不要用別處也在用的 token。改用 `bearer` 只避開這一種情況；因為建不起 HTTP client 而當掉時，兩種模式都會印出憑證；把 token 送給 proxy 或別的程式的情況，兩種模式也都有。
+- **`cantus tui` 不會遮住 server 回應裡的憑證**：server 可以把收到的 token 或 API key 寫進回應，改用 `bearer` 也一樣。server 送來的文字欄位幾乎都會以純文字顯示，不會遮住其中的憑證，例如 server 版本、認證模式、tool 名稱與說明、channel 名稱、run 的來源與步驟、需要憑證的路徑清單（0.7.0 也有），以及拒絕請求的原因，例如 `401` 的說明（這一版新增）。連到不完全信任的 server 時，請不要分享畫面；憑證出現在畫面上而且可能被別人看到時，請換掉。如果那是別人的 server 給你的憑證，請對方更換。如果你把自己 server 的憑證送到了別人的 server（例如同一個終端機裡設好的 token），不論有沒有顯示出來，都要換掉，因為對方已經收到了。
+- **`h11` 0.16.0**：不需要 token，一個格式不正確的請求就能讓 `cantus serve` 停住幾秒到十幾秒，標頭更長時可能更久（0.7.0 也有）。`h11` 是 uvicorn 用來解析 HTTP 的套件；環境裡 `httptools` 與 `zttp` 都沒有時，用的就是它，`serve` extra 不會安裝那兩個套件。某種很長的無效標頭會讓它解析很久，而且發生在 cantus 檢查來源與憑證之前，所以開 auth 擋不住，也不會留下 `refused` 紀錄，只有 uvicorn 的 `Invalid HTTP request received.`（其他無效的請求也會印出這一行）。這段時間所有人的請求都要等，重複送就會停得更久；停止送之後，server 會自己恢復。
+  - 在同一台 Mac 上以 uvicorn 0.58.0 實測：3 萬個字元的標頭約停 3 秒，6 萬個約停 14 秒。
+  - 停住和下面的記憶體問題，防範方法一樣：只綁 `127.0.0.1` 而且前面沒有 tunnel 或 proxy 時，其他電腦送不到這裡說的請求，同一台電腦上的其他使用者仍然送得到。不要把 port 開放給不信任的網路。`cantus serve` 沒有可以限制它的設定；經過 Cloudflare Tunnel 或其他 proxy 時會不會發生沒有實測，所以開 tunnel 時請當作可能發生，用完就關掉。
+  - 在 Chromium 裡沒有找到讓網頁造成停住的方法，但試的寫法不多，不能當成保證。網頁能不能造成下面的記憶體問題，沒有試過。
+  - 在 Linux 上只單獨測過 `h11`，同樣會停住，時間差不多：3 萬個字元約 4 秒，6 萬個約 12 秒；整個 server 沒有在 Linux 上測過。
+  - 關於停住，沒有實測的還有：從別台電腦送、超過 6 萬個字元、Windows、其他瀏覽器、其他版本的 uvicorn 與 `h11`（不要假設降版能避開），以及換用別的 HTTP 解析套件。
+  - **記憶體**（0.7.0 也有）：有人送出大量請求，而且每個請求的標頭都很長時，可能讓 `cantus serve` 佔用大量記憶體；同樣不需要 token，開 auth 也擋不住。在 macOS 上以 uvicorn 0.56.0 與 0.58.0 從本機實測：較小的一組請求讓它從約 70 MB 增加到約 600 MB；數量更多、標頭更長的一組讓它最高用到約 2 GB，把系統壓縮起來的記憶體也算進去則是 2.5 到 2.7 GB。停止送之後，有時 30 秒內就降回來，有時 30 秒後仍佔著數百 MB。這期間其他請求沒有明顯變慢。
+  - 記憶體的問題在 Linux 上只測過一種環境（一個 Debian container，用 uvicorn 0.56.0 與同一版 `h11`，但不是 `cantus serve` 本身）：送較小的那一組請求，記憶體沒有明顯增加；較大的那一組沒有在 Linux 上試過。其他 Linux 環境與 Windows 沒有實測，請當作可能發生。真實網路、tunnel、proxy，以及記憶體不夠用時會怎樣，也沒有實測。
+  - 停住的問題已經有人向上游提出修正，但還沒有合入（[python-hyper/h11#233](https://github.com/python-hyper/h11/pull/233)），也還沒有修正版；它對記憶體的問題有沒有效果，沒有實測。
+- **LINE 與 Discord channel 沒有限制 webhook 請求的大小**（0.7.0 也有）：掛了其中一個時，server 會先收完整個請求才檢查簽章，所以沒有憑證的人送很大的請求，就能讓它佔用大量記憶體，開 auth 擋不住。在 macOS 上開著 `bearer` 實測，一個 150 MiB、簽章無效的請求被拒絕（`401`），但 server 的記憶體從約 50 MB 增加到約 360 MB；Discord 的請求帶著格式正確但錯誤的簽章時到約 810 MB。你瀏覽器裡的網頁也可能送得出這種請求（推論，沒有在瀏覽器裡實測）。Telegram 先比對 secret 才讀內容，不知道 secret 的人做不到。同時送多個請求時，用量可能會累加（推論）。修正排在 0.7.1 之後的版本；在那之前，沒有用到的 channel 不要掛，tunnel 用完就關掉。關掉 tunnel 擋不住同一台電腦上的程式與網頁，所以不用 server 時也請停掉它。
+- **Discord channel 遇到 token 或 intent 設定錯誤時會一直重試**（0.7.0 也有）：bot token 錯誤（`4004`）或沒有開啟 MESSAGE CONTENT INTENT（`4014`）時，`cantus serve` 會一直重連，最後大約每分鐘一次，約 17 小時就會送出 1000 次 IDENTIFY（bot 連上 Discord 時的登入請求）；Discord 的文件說，24 小時內達到這個次數會重設 bot token（token 錯誤的連線算不算在內，文件沒有寫）。在 log 裡看到這兩個代碼時，請停掉 server，改正原因再啟動。另外，重連的計數不會歸零：同一次啟動累計斷線或連不上 1025 次之後（正常運作時的斷線也算），bot 會停止重連並保持離線，要重新啟動 server 才會恢復。重連的行為以模擬的 gateway 實測，沒有連到 Discord；約 17 小時是由每次重試的等待時間算出來的，沒有真的等那麼久。修正排在 0.7.1 之後的版本。
+- **`orjson` 3.13.0**：`PYSEC-2026-4403`、`PYSEC-2026-4404`、`PYSEC-2026-4405`、`PYSEC-2026-4406`，上游還沒有修正版。問題包括輸出 JSON 時的 heap overflow，以及讀取 JSON 時 key 可能被換成另一個。2026-12-23 新安裝時會裝到它的，是 `openhands` extra，以及和 `google`、`providers` 或 `all` 一起安裝的 `langchain` extra；在 Python 3.10 上，單獨安裝 `langchain` extra 也會。`dspy` extra 從 dspy 3.5.1 起不再帶入它，先前裝了 3.5.0 的環境可能還有。cantus 自己不匯入 `orjson`，`cantus serve` 也不使用它。已知會用到它的情況有：執行 dspy 3.5.0 的模組、開啟 LangSmith tracing、OpenHands 開啟 observability，以及執行 LiteLLM proxy。專案沒有限制它的版本，只在 supply-chain audit 裡認列這四筆，版本一變就會重新檢查。([#89])
+- **`pillow` 13.0.0**：`CVE-2026-137940`，以 `ImageMath` 處理不可信的圖片可能讓行程當掉，上游預計在 13.1.0 修正。會裝到它的是 `runtime`、`all`、`huggingface` 與 `openhands` extra。cantus 自己不匯入 `pillow`；專案同樣在 audit 裡認列這一筆，版本一變就會重新檢查。([#95])
+- **`langchain-core` 0.3.86 與 `langsmith` 0.8.5**（0.7.0 的安裝條件相同）：都已經有修正版，但 cantus 的版本條件讓你裝不到。
+  - `langchain` extra 會裝 `langchain-core` 0.3.86：`PYSEC-2026-2193`（載入不可信的 prompt 設定時可能讀到別的檔案，1.2.22 修正）與 `PYSEC-2026-2562`（計算圖片 token 時的 SSRF，1.2.11 修正）。cantus 限制 `langchain-core<1`。
+  - `langchain` 和 `google`、`providers` 或 `all` 一起安裝時，會裝 `langsmith` 0.8.5：`GHSA-f4xh-w4cj-qxq8`（可能讀到 server 上的檔案，0.8.18 修正）。原因是 cantus 限制 `google-genai<1`。
+  - cantus 的 LangChain adapter 只匯入 `BaseTool`，沒有找到它會用到這些功能的地方；你自己的程式用到時才會受影響。之後要不要放寬版本條件，還沒有決定。
+- **Python 3.10**：有些相依套件的修正版需要 Python 3.11 以上，所以在 3.10 上裝到的是有已知弱點的舊版，請改用 3.11 以上。2026-12-23 查到的有 `pillow` 12.3.0（44 筆，上游評為 critical 的 5 筆、high 的 24 筆）、`filelock` 4.1.0（44 筆）與 `transformers` 5.20.2（`CVE-2026-145808`），會裝到其中至少一個的是 `runtime`、`all`、`huggingface`、`memory` 與 `mlx`（只在 Apple Silicon 的 Mac 上有作用）extra；`langchain` extra 的情況見上面 `orjson` 與 `langchain-core` 兩項。`pillow` 的這 44 筆裡，有一筆在 13.0.0 也還沒修正（見上面 `pillow` 那項）。只裝 `serve`、`tui`、`mcp`、`dspy` 或 `providers` 時沒有查到。專案的 supply-chain audit 只檢查 Python 3.12，不涵蓋 3.10。
+
 ## ✨ [0.7.0] - 2026-11-29
 
 > Skill 改名為 Tool：`@skill` 改為 `@tool`、`Skill` 改為 `Tool`，建議以 `Agent(model, tools=[...])` 明確把工具交給 agent。舊名稱在別名過渡期（alias period）內仍可用：Python 的舊名稱會發出 `CantusDeprecationWarning`，舊的 HTTP 路由則以 `Deprecation`／`Link` header 與 server log 提示，之後的版本移除。沒給 `tools=` 的 agent 在過渡期內仍會退回全域 registry。另有一批沒有 alias 的變更，完整清單與修改前後的程式碼見 [`MIGRATION_v0.6.0_to_v0.7.0.md`](docs/migrations/MIGRATION_v0.6.0_to_v0.7.0.md)。
@@ -1258,3 +1358,12 @@ without calling any skill. v0.1.2 closes that loophole from four angles
 [#76]: https://github.com/schola-cantorum/cantus/pull/76
 [#77]: https://github.com/schola-cantorum/cantus/pull/77
 [#78]: https://github.com/schola-cantorum/cantus/pull/78
+[#87]: https://github.com/schola-cantorum/cantus/pull/87
+[#88]: https://github.com/schola-cantorum/cantus/pull/88
+[#89]: https://github.com/schola-cantorum/cantus/pull/89
+[#90]: https://github.com/schola-cantorum/cantus/pull/90
+[#91]: https://github.com/schola-cantorum/cantus/pull/91
+[#93]: https://github.com/schola-cantorum/cantus/pull/93
+[#95]: https://github.com/schola-cantorum/cantus/pull/95
+[#96]: https://github.com/schola-cantorum/cantus/pull/96
+[#101]: https://github.com/schola-cantorum/cantus/pull/101

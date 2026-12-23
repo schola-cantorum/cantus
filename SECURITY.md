@@ -8,13 +8,13 @@ maintained by volunteers.
 
 ## Supported versions
 
-Security fixes land on the latest released minor version. Older versions do not
+Security fixes land in the newest release only. Older versions do not
 receive backports — upgrade to the newest `cantus-agent` release to stay
 covered.
 
 | Version | Supported |
 | ------- | --------- |
-| latest released minor (currently 0.7.x) | ✅ |
+| newest release (currently 0.7.1) | ✅ |
 | any earlier version | ❌ — upgrade to the latest release |
 
 Because cantus versions are immutable Git tags, a fix always ships as a new tag,

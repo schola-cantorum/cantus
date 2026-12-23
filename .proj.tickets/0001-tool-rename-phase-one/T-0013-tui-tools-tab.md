@@ -215,4 +215,7 @@ snapshot 有 `tools`（空清單也算）就用它，沒有才用舊清單；針
     called while the app runs; in the control the W14 text does appear when the legacy name is
     reached before the app starts.
   AC-42 is met on the ticket build; T-0020 repeats rounds A and B on the branch build.
+  **Correction (2026-12-23, epic 0002's close-out, OQ-023):** these rounds talked to servers left over from an
+  earlier run, so the "no Legacy route line" check was vacuous. T-0020's clean re-run is the evidence for AC-42
+  (`T-0020-root-docs-notebooks-and-sweep.md`, D18 and D19).
 

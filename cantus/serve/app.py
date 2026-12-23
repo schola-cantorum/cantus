@@ -17,7 +17,7 @@ FastAPI application that:
 * with ``auth_mode`` ``bearer`` or ``api-key``, puts FastAPI's documentation routes
   (the schema, the Swagger UI and its OAuth2 redirect page, ReDoc) behind the same
   authentication as the Tool routes, and in every auth mode refuses a documentation
-  URL that would answer under ``/channels/``.
+  URL under ``/channels/`` or with a path parameter.
 
 The Tool-invoke endpoint uses :class:`fastapi.Request` (rather than a
 declared Pydantic body) so FastAPI does not auto-generate a request schema
@@ -92,13 +92,12 @@ _NON_LOOPBACK_WITHOUT_AUTH = (
 
 _DOCUMENTATION_URL_UNDER_CHANNELS = (
     "{field}={value!r} (CANTUS_SERVE_{env}) puts a documentation route under /channels/. "
-    "Requests to paths under /channels/ skip the remote gate and the Host and Origin "
-    "checks, because those paths are for channel webhooks. Choose a path outside /channels/."
+    "Routes declared under /channels/ skip the remote gate and the Host and Origin "
+    "checks, because they are for channel webhooks. Choose a path outside /channels/."
 )
 _DOCUMENTATION_URL_WITH_PARAMETER = (
     "{field}={value!r} (CANTUS_SERVE_{env}) contains a brace. A documentation route must "
-    "have a fixed path: a path parameter can make it answer under /channels/, where "
-    "requests skip the remote gate and the Host and Origin checks. Remove the braces."
+    "have a fixed path, so a path parameter is not accepted. Remove the braces."
 )
 _DOCUMENTATION_ROUTES_NOT_AS_EXPECTED = (
     "cantus.serve cannot put the documentation routes behind authentication: the "
@@ -309,12 +308,11 @@ def serve(
 
 
 def _refuse_unguardable_documentation_url(settings: Settings) -> None:
-    """Raise ``ValueError`` for a documentation URL that would answer under ``/channels/``.
+    """Raise ``ValueError`` for a documentation URL under ``/channels/`` or with a parameter.
 
-    Requests to paths under ``/channels/`` skip the remote gate and the ``Host`` and
-    ``Origin`` checks, so a documentation route must never match one: neither by its
-    prefix nor through a path parameter (``/{p}/docs`` matches ``/channels/docs``). Every
-    value with a ``{`` is refused, whether or not it is a parameter that could match there.
+    Routes declared under ``/channels/`` skip the remote gate and the ``Host`` and ``Origin``
+    checks, so a documentation route must not be one. Every value with a ``{`` is refused too:
+    a documentation route has a fixed path.
     """
     for field in ("docs_url", "openapi_url", "redoc_url"):
         value = getattr(settings, field)
@@ -347,6 +345,14 @@ def _documentation_paths(app: FastAPI) -> set[str]:
     return paths
 
 
+class _DocumentationRoutesError(RuntimeError):
+    """The documentation routes found are not the ones the settings call for.
+
+    Private: callers of :func:`serve` see a ``RuntimeError``. The CLI catches this class alone, so
+    that any other ``RuntimeError`` raised while the application is built keeps its traceback.
+    """
+
+
 def _gate_documentation_routes(app: FastAPI) -> None:
     """Put the documentation routes FastAPI registered behind :func:`require_auth`.
 
@@ -369,7 +375,7 @@ def _gate_documentation_routes(app: FastAPI) -> None:
         for route in registered
     )
     if found != expected or not complete:
-        raise RuntimeError(
+        raise _DocumentationRoutesError(
             _DOCUMENTATION_ROUTES_NOT_AS_EXPECTED.format(
                 expected=sorted(expected), found=sorted(str(path) for path in found)
             )
