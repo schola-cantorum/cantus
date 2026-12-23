@@ -128,5 +128,26 @@ a docstring, a contract item and the lower floor of `cryptography`, all in `ccfb
 | G-2 | on a slow machine a request that is to be cancelled can meet its 2 s deadline first | P2 | fixed: 10 s |
 | G-3 | 0.3 s is too short for three new cases | P2 | fixed: T |
 
-The fixes of G-1 to G-3 (`fab80ee`) are a docstring and two time limits in tests; the parent checked them by reading the diff and running
-the tests, and no further review was made.
+The fixes of G-1 to G-3 (`fab80ee`) are a docstring and two time limits in tests.
+
+## Second independent verification, and the review of `fab80ee`
+
+2026-12-23. The coordinating session's agents (`claude-opus-5-6`) checked `a8657a8..6d2355d` in clones of their own; their reports are
+`.scratch/t0052-verify/delta2/report.md` and `.scratch/t0052-verify/mutants2/report.md` in the worktree `nifty-jones-d24def`, local and not committed. **That check is the
+fresh review of `fab80ee`**, which had none: it read the whole diff and found it correct, with no assertion weakened. The two limits are the
+timeout of the client in the test, not the bound of an assertion; old and new limits passed ten of ten runs, also under load. 13 of the 14 mutants
+that had survived are caught now.
+
+| Id | Finding (shortened) | Severity | Disposition |
+|---|---|---|---|
+| H-1 | `fab80ee` changed files outside `.proj.*` without a fresh review | P2 | closed by that check |
+| H-2 | C-6 is not in the ticket's contract list | P2 | added |
+| H-3 | the comment on `cryptography` is not exact for Python 3.14, and nobody had run the tests with 38.0.3 | P2 | comment corrected; the 58 tests of `test_client_deadline.py` pass with 38.0.3 on Python 3.10 |
+| H-4 | the mutant "50 seconds" on the English page survives | small | accepted, see the end of `mutations.txt` |
+| H-5 | `assert closed` says nothing when it fails | small | messages added |
+| H-6 | the docstring of `client.py` contradicts the known `ssl.SSLError` | small | the docstring names the exceptions that T-0053 removes |
+
+The changes for H-3, H-5 and H-6 were read by one more fresh `harness-reviewer` (`claude-opus-5-6`) before their commit: no P0. It found the first wording
+for H-6 wrong (P1): a `Location` that cannot be parsed gives an error result; it is one that can be parsed but not used that raises. Also that
+`workflow()` differs, and that the TLS case is not only damaged records (P2). All three are corrected, and the redirects were run again to check the
+sentence. The assertions and the comment in `pyproject.toml` had no finding.

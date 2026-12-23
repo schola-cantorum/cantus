@@ -226,8 +226,8 @@ dev = [
     "pytest-recording>=0.13",
     "respx>=0.21",
     # Makes the certificate of the TLS servers in tests/tui/loopback.py. The
-    # floor is the one google-auth sets, because `all` includes this extra: it
-    # asks nothing new of a user's environment.
+    # floor is the lowest that google-auth sets (it asks for more on Python 3.14),
+    # because `all` includes this extra and should not ask for more than that.
     "cryptography>=38.0.3",
     "mypy>=1.10",
     "ruff>=0.5",

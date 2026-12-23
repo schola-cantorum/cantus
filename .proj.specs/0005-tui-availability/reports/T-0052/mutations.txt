@@ -76,3 +76,6 @@ v5  3.13 anyio from 4.0                             1 failed, 1 passed in 0.04s
 14  3.10 no task of its own                         2 failed, 2 passed, 54 deselected in 2.91s
          test_a_cancellation_at_the_deadline_is_still_one
 29 mutations; as expected
+
+Survives, accepted (not part of the script): the English page says "50 seconds" for "5 seconds". The sentence belongs to row 20, a P row:
+prose is judged by a reader, not by a test (ticket-rules, section 2). Found by the independent verification of pull request 100.

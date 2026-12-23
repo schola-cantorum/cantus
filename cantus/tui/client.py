@@ -6,8 +6,11 @@ per-run ``/introspection/workflows/{run_id}`` endpoints. Connection failures and
 timeouts become a :class:`FetchResult` with an error rather than a raised
 exception, so the TUI can degrade gracefully when the server is unreachable. An
 answer other than 200 is an error too, with its status and the reason the server
-gave. A call raises ``UnicodeEncodeError`` when the token has become one that is
-not ASCII.
+gave. Two kinds of answer still raise: a TLS error after the handshake, such as a
+damaged record (``ssl.SSLError``), and a redirect to a URL that can be parsed but
+not used, such as ``about:blank`` (``httpx.InvalidURL``, which ``workflow()`` takes
+for an invalid run id) or ``http://xn--a/`` (``idna.IDNAError``). A call raises
+``UnicodeEncodeError`` when the token has become one that is not ASCII.
 
 One deadline covers a whole request, from the call to the last byte. Every request has a
 connection of its own, which is closed when the request ends, early or not.

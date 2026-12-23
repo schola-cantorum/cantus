@@ -302,7 +302,7 @@ async def test_unfinished_requests_do_not_use_up_the_client(
     assert in_the_way > 100, "no more than one pool holds got through"
     assert ended_early == (count if way.startswith("cancelled") else 0)
     assert result == FetchResult(ok=True, data={}, status=200)
-    assert closed
+    assert closed, "a connection was still open a second later"
 
 
 def _switching(first: loopback.Script, good: Server, count: int) -> loopback.Script:
@@ -452,7 +452,7 @@ async def test_closing_the_client_ends_a_request_and_sends_nothing_more(
 
             assert took < 1
             assert isinstance(outcome, FetchResult) and not outcome.ok, outcome
-            assert closed
+            assert closed, "a connection was still open a second later"
             assert isinstance(later, FetchResult) and not later.ok, later
             assert len(server.requests) == before
             assert len(front.peers) == 1
@@ -567,7 +567,7 @@ async def test_a_request_that_ended_by_itself_leaves_nothing_behind(
         await client.aclose()
 
     assert result == (FetchResult(ok=True, data={}, status=200) if stage == "answered" else LATE)
-    assert closed
+    assert closed, "a connection was still open a second later"
     assert "Task" not in kept
 
 
@@ -586,7 +586,7 @@ async def test_closing_the_client_ends_every_request_under_way(no_garbage_collec
     ended = FetchResult(ok=False, error="client closed")
     assert [request.result() for request in requests] == [ended] * len(CALLS)
     assert later == ended
-    assert closed
+    assert closed, "a connection was still open a second later"
 
 
 async def test_closing_the_client_waits_half_a_second_at_most(monkeypatch: pytest.MonkeyPatch) -> None:

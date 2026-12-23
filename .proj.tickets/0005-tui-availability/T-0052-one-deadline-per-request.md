@@ -67,7 +67,9 @@ keys while a key's own request waits are T-0049's.
     but a finite int or float above 0 raises `ValueError`; `None` and `httpx.Timeout` worked before.
   - A request that was not connected by the deadline has an `error` that starts with `ConnectTimeout: `, also when a proxy does not
     answer `CONNECT` (that was `ReadTimeout: …`). A refused connection or an unknown name stays `ConnectError: …`.
-  - Every request has a connection of its own; none is kept alive, and cookies are not kept. The token and the proxy
+  - Every request has a connection of its own; none is kept alive, and cookies are not kept. So each request looks the name up again: when
+    name lookup fails or hangs while the TUI runs, a healthy server shows as `unreachable`, where 0.7.1 went on over its open connection
+    (C-6 of the security review, accepted). The token and the proxy
     settings (variables, and on Windows and macOS the system's) are read at every request, no longer once. A proxy setting that
     becomes unusable gives `ConnectError: the proxy settings cannot be used`.
   - After `aclose()` a request gives `FetchResult(ok=False, error="client closed")` instead of raising `RuntimeError`; one that is
@@ -89,7 +91,7 @@ keys while a key's own request waits are T-0049's.
   | pages, rows 19 and 20 | 2 cases in `tests/docs/test_tui_page.py`, red first; the prose was judged at stage 6 | - | TR-57 to TR-60 | - |
   | full suite | 3046 passed, 3 skipped (Python 3.13), on `fab80ee` | - | - | - |
 
-- Stage 6: `reports/T-0052/stage6.md`, with four delta reviews of the fixes. Stage 7: `review/security-T-0052.md`; one finding, C-1,
+- Stage 6: `reports/T-0052/stage6.md`, with the delta reviews of the fixes. Stage 7: `review/security-T-0052.md`; one finding, C-1,
   introduced here and fixed here.
 - **Stage 8**, on a wheel built from `fab80ee`, with the harness of T-0051 (`reports/T-0052/stage8/`): `control`, `real-server`
   (TR-67), `quit-poll` and the new `poll-slow` pass. On the baseline `e4d6957` `poll-slow` fails, because `/introspection timed out` is
