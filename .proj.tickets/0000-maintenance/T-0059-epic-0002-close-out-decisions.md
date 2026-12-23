@@ -2,7 +2,7 @@
 id: T-0059
 title: Record the user's close-out decisions of epic 0002
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: []
 lightweight_reason: Records under .proj.* only. No change to cantus/, to a shipped page, to the CHANGELOG, or to a workflow, dependency, guard script or test, so stage 7 does not run.
 ---
@@ -71,3 +71,6 @@ Not here: the text of T-0054 (epic 0005's session is the only writer of that epi
   | conditions | `conditions.py`, `s3.py` and reading | eleven of eleven judged, none holds, K8's by a reading still to be confirmed | AC 3 | `conditions.md` says what was only read |
   | content | two stage-6 axes | `reports/T-0059/stage6.md` | AC 1, AC 2, AC 3 | the user's words are known only through the relay |
   | the HTML report | read in Chromium | see stage 8 | AC 5 | – |
+- Stage 6 (2026-12-23): two axes, 0 high; findings and dispositions in `reports/T-0059/stage6.md`. Only `.proj.*` changed after it, so no delta review was run.
+- Stage 8 (2026-12-23), in Chromium 156 on the file of `2ccc3f6`: the HTML report shows the new opening, the section on the decisions and the note above the questions; no sideways scroll, no
+  external request.
