@@ -3,7 +3,7 @@
 Close-out step 3 for epic 0002 (serve hardening), prepared on 2026-12-23 after the last ticket landed (`main` at
 `76aec0f`). Agile principle 12: what to change about how the next epic runs. This file records what happened and what is
 proposed; it changes no rule. **Status: every proposal below is open; the user decides. The epic is
-not closed: T-0060 (K1) and decisions 2 to 4 of `chain-analysis.md` are outstanding.** Corrected on the same day after the coordinating session's check of
+not closed: `chain-analysis.md`, "What the epic still needs", lists what is left.** Corrected on the same day after the coordinating session's check of
 PR #106. Epic 0001's retrospective
 became ticket T-0031, and the accepted proposals here can take the same route.
 
@@ -190,7 +190,7 @@ Work without a ticket, each needing the user's word before one is opened:
 
 | Id | Work | Path |
 |---|---|---|
-| **W-1** | K1 and the other items of `chain-analysis.md`, "Decisions for the user" | see there; K1 is T-0060, before 0.7.1; the text list is that file's appendix |
+| **W-1** | K1 and the other items of `chain-analysis.md`, "Decisions for the user" | decided on 2026-12-23: T-0060 landed (#109); OQ-026, OQ-027 and T-0054 hold the rest |
 | **W-2** | `docs_url` without a leading slash ends `cantus serve` in a traceback (measured); `openapi_url` and `redoc_url` are stated to do the same, not run. The fix is a new refusal at startup | an epic, contract surface |
 | **W-3** | the signal test's fixed port and wait | lightweight |
 | **W-4** | Colab's proxy was measured with an echo server, Codespaces never; no run of either against `cantus serve` | needs the user's account; keep as a documented limit until then |
@@ -202,10 +202,9 @@ Work without a ticket, each needing the user's word before one is opened:
 | **W-10** | K19: webhook replay, Discord's timestamp, whole bodies read before the signature check | an open question for the channel work, next to OQ-011 |
 | **W-11** | K21: the MCP HTTP transport has no auth, `Host` or `Origin` check. The epic that repairs the adapter must carry them | an input of epic 0003's or its successor's stage 1, recorded in `OPEN-QUESTIONS.md` |
 | **W-12** | the contradictory sentences T-0058 lists (observation 12) | lightweight, with the accepted proposals |
-| **W-13** | D-8 and D-10 to D-13 of the text appendix | the user's word, then T-0061 or a second documentation ticket; D-8 before 0.7.1; D-11 may go to epic 0005 |
+| **W-13** | D-8 and D-10 to D-13 of the text appendix | D-10 to D-13 done in T-0061 (#108); D-8 in the release commit of 0.7.1 |
 
-OQ-023: T-0013 has the pointer. The user sent the question to this close-out; that they approved the pointer itself is not on record, and the coordinating
-session asks them (`OPEN-QUESTIONS.md`). OQ-024 and OQ-025 stay open until P-14 and the table above are decided.
+OQ-023: T-0013 has the pointer, and the user confirmed it on 2026-12-23 (`OPEN-QUESTIONS.md`). OQ-024 stays open until P-14 is decided, OQ-025 until its table above is.
 
 ## 給使用者（zh-TW）
 

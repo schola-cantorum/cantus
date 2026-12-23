@@ -1,8 +1,8 @@
 # Epic 0002 — vulnerability chain analysis
 
 Close-out step 1 for epic 0002 (serve hardening), run on 2026-12-23 against `main` at `76aec0f` (tickets T-0036 to
-T-0042). The rule is in `docs/agents/review.md`, "Epic close-out: chain analysis". **Status on 2026-12-23: decided by the user are K1 (T-0060) and the text that
-T-0061 carries (D-1 to D-7, D-9); decisions 2, 3 and 4 and the text rows D-8 and D-10 to D-13 are open.** Corrected on the same day after the coordinating session's independent check of
+T-0042). The rule is in `docs/agents/review.md`, "Epic close-out: chain analysis". **Status on 2026-12-23: every decision below is taken; each has its
+outcome under it (T-0059). What is still in the way of closing the epic is under "What the epic still needs".** Corrected on the same day after the coordinating session's independent check of
 PR #106; what that check added is marked (check).
 
 ## Result
@@ -14,15 +14,15 @@ PR #106; what that check added is marked (check).
   `/channels/`. A student's own route whose first segment is a parameter answers there too, so a web page can run it, and
   over a WebSocket read it, with authentication on. Reproduced in Chromium. The shipped pages
   say that `/channels/` is not checked, but not that such a route answers there. **Decided by the user on 2026-12-23: fix code and
-  text before 0.7.1, in T-0060 (epic 0002).** That ticket's file is on its own branch, not on `main`: until it lands, every
-  ticket of this epic on `main` reads `done`, and the epic is still **not** done.
+  text before 0.7.1, in T-0060 (epic 0002).** It landed on 2026-12-23 (#109).
 - **Five more chains cross a boundary and concern the credential of `cantus tui`** (K2, K3, K4, K6, K7). All but part of
-  K7 are in 0.7.0. T-0054 covers part of K6; the rest has no ticket.
+  K7 are in 0.7.0. T-0054 covers part of K6 and is to be widened for the rest; K2, K3, K4 and K7 are an
+  exception (OQ-027).
 - **Two chains were missed and are added: K22 and K23 (check).** A student's own page that repeats its input gives any web page
   the Tools of a default server (run in Chrome); copying the app's routes into another application with `include_router` drops the guard, once that
   application starts. Both are in 0.7.0.
 - **K5, K8 to K12 and K15 to K17 cross a boundary too.** They are residual risks whose single findings the tickets accepted, documented or put out of
-  scope; K17 is stated on no page of `main`. Under `review.md` they, K22 and K23 need a ticket each or the user's exception (decision 4, OQ-024).
+  scope; Under `review.md` they, K22 and K23 need a ticket each or the user's exception: the user accepted them (OQ-026).
 - K13, K14 and K18 to K21 cross none by themselves, or are outside the epic.
 - Epic 0001's three crossing chains are closed for what they described: C2 (a web page running a Tool on the default
   server, AC-14, run in Chromium), C5 (documentation routes under auth, AC-09) and the unguarded bind of C1 (AC-01, AC-07).
@@ -199,9 +199,13 @@ here; ids come from the coordinating session.
    - (b) a new epic with its own spec, for who receives the credential. Clean, it can take K5, and it would be the first use of P-3; slower.
    - (c) an exception recorded here, with terms as in decision 4, resting on T-0061's text until the work has a home.
 
-   Not decided. Whichever it is, the code ships after 0.7.1.
+   **Outcome:** (c), decided by the user on 2026-12-23, with an end: the first epic that enters stage 1 or stage 4 after 0.7.1 opens the ticket or decides where
+   the work goes. The user's words, and the text each answered, are in OQ-027. The code ships after 0.7.1.
 3. **K6.** Recommended: keep the decision to ship T-0054 after 0.7.1, and widen the ticket to a proxy URL's password,
    `SSL_CERT_FILE` and the `api-key` redirect.
+   **Outcome:** the coordinating session asked 「K6 剩下的部分（當掉畫面印出 proxy 網址裡的密碼）：擴大 T-0054 處理。」 and the user answered 「三項都照建議」 (2026-12-23, relayed to T-0059). The question
+   named the proxy password only; T-0054's deliverable ("Whatever makes `cantus tui` fail, the token is not on the screen") already takes in the other two by its
+   words, without naming them. K6 then rests on T-0054 as widened. **When this was written the widened text was not in the ticket on `main`**: until it is, this is a pointer to a decision, not to ticket text.
 4. **Accept K5, K8 to K12, K15 and K16 as residual risks?** The table below proposes the terms, one line each; nothing is accepted until the user
    says so. For every line: it is read again at the next release's security review (ADR-0013, item 1). A second case for OQ-024.
    **K17 is not proposed for acceptance yet:** `serve.md:455` says the opposite, and D-7 is not on `main`. **K22 and K23 are not proposed either:** the serve page
@@ -218,12 +222,38 @@ here; ids come from the coordinating session.
    | K15 | the wording of the refusal records or the allow lists change | no, it warns about `allowed_origins` only / yes (`serve.md:222`, `:246`) |
    | K16 | cantus adds a `GET` route that changes state, or a page shows a student's `GET` route that does | yes / yes (`serve.md:240`, `:267`) |
 
-   The disclosure column is the check's finding for the CHANGELOG, and the pages cited in the tables above.
-5. **Text before 0.7.1.** Decided for D-1 to D-7 and D-9 (user, 2026-12-23, 「開 T-0061」, as that ticket records). **Open: D-8 and D-10 to D-13.** Recommended: D-8 before
+   The disclosure column is the check's finding for the CHANGELOG, and the pages cited in the tables above. Since then T-0061 put K5 and K8 on the pages, and K17, K22 and
+   K23 on the serve page.
+   **Outcome:** accepted by the user on 2026-12-23, K17, K22 and K23 with them. **OQ-026 holds the terms and replaces the table above**: K8 and K12 say there how to check them, and the
+   last three reopen when the serve page stops naming them.
+5. **Text before 0.7.1.** Decided for D-1 to D-7 and D-9 (user, 2026-12-23, 「開 T-0061」, as that ticket records). D-8 and D-10 to D-13 were open. Recommended: D-8 before
    0.7.1, because three channel pages promise a `403` that 0.7.0 does not give; D-10, D-12 and D-13 in the same ticket, one sentence each. The list is in the appendix.
+   **Outcome:** T-0061 took D-10 to D-13 as well and landed (#108). D-8 belongs in the release commit of 0.7.1, as that ticket records.
 
-Answers alone do not close the epic: `review.md` wants a ticket **open** for each crossing chain, or an exception recorded. Until T-0060 has landed and that
-holds for K2 to K12, K15 to K17, K22 and K23, it is not done.
+### What the epic still needs
+
+`review.md` wants a ticket open for each crossing chain, or an exception recorded:
+
+| Chains | Covered by |
+|---|---|
+| K1 | T-0060, done (#109). **What is left of it (T-0060's S3)** has a security report's disposition, "accepted residual, low", and a sentence on the serve page ("Middleware you add"), but neither a ticket nor the user's exception |
+| K2, K3, K4, K7 | exception, OQ-027 |
+| K5, K8 to K12, K15 to K17, K22, K23 | exception, OQ-026 |
+| K6 | T-0054, open; the part on the proxy password by a decision that is not in the ticket yet |
+| K13, K14, K18 to K21 | none needed: no boundary of their own, or outside the epic |
+
+S3: a student's middleware that rewrites the request after the checks, or a route matcher of the student's own, can still bring a request to a route that the checks would have
+refused. It needs a route declared under `/channels/` as well. It is of K23's kind, a student's own construction, in 0.7.0 too. T-0060's thirteen items were read for this record, not put through new passes: S3 is the
+only one that feeds a crossing chain.
+
+So these are left, all for the user:
+
+1. **S3:** accept it on K23's terms (reopened when the serve page stops saying it), or a ticket. Recommended: accept.
+2. **T-0054's wider text on `main`** (epic 0005's session writes it).
+3. **The word that closes the epic**, with AC-15's second LAN machine left unrun, as decided on 2026-12-10.
+
+Not in the way by any rule, but without an owner until the user says what happens to them: the 17 proposals, the OQ-025 table and the work items of `retrospective.md`. Epic 0001 closed with such
+items deferred to a named stage 1 and indexed in one open question (OQ-016).
 
 ## Finding inventory
 
@@ -241,9 +271,8 @@ Listed candidates 83, added by the filters 14, T-0037's delta review 6: 103 item
 
 ## Appendix: text to correct before 0.7.1
 
-Owner, as T-0061's ticket stood on its branch on 2026-12-23 (`0041de8`): D-1 to D-7 and D-9 are in T-0061. **D-8, D-10, D-12 and D-13 have no
-owner yet, and the user has not decided on them**; the coordinating session hands them on. D-8 has to be settled before 0.7.1. D-11 is left to epic 0005, which edits that
-page after 0.7.1, unless the user wants it earlier. T-0061 measured again, and its wording replaces this list's where they differ. Lines are those of `main` at `76aec0f`. Each page under
+**All but D-8 are done:** T-0061 landed them on 2026-12-23 (#108). D-8 is for the release commit of 0.7.1, as T-0061 records. The rows below are kept as written before that, with the
+line numbers of then. T-0061 measured again, and its wording replaces this list's where they differ. Lines are those of `main` at `76aec0f`. Each page under
 `docs/site/` has a mirror under `docs/site/zh-tw/`; the same line number holds the same text there for every row below.
 K1's sentences (`serve.md:206`, `:212`, `:213`, the guide's `:614-615`) belong to T-0060, not to this list.
 
@@ -275,6 +304,6 @@ Not in the list because they become true or false only at the release: the sampl
 - **驗證後補上的兩條**：K22，學生自己的網頁若把輸入原樣輸出，任何網頁都能經由它執行 Tool（沒開 auth 時，Chrome 實測）；K23，用
   `include_router` 把 cantus 的路由搬進別的應用程式時，外層程式預設起不來；設了 `app.state.channels` 或關掉 lifespan 就會啟動，
   而且完全沒有檢查。0.7.0 都一樣；文件寫了原則，沒寫這兩種情況。
-- **還要你決定**：憑證那幾條的程式修正放哪裡（第 2 項，三個選項）、T-0054 要不要擴大範圍、K5、K8 到 K12、K15、K16 要不要照表列的條件接受。
-  K17、K22、K23 現在不建議接受：先寫進文件再決定，或開票修程式。文字修正中，D-1 到 D-7 與 D-9 由 T-0061 處理；
-  D-8 與 D-10 到 D-13 還沒有負責的票，其中 D-8（channel 頁的版本下限）要在 0.7.1 之前決定。
+- **你已經決定的（2026-12-23）**：K1 修好了（T-0060）。K2、K3、K4、K7 先記為例外，最遲由 0.7.1 之後第一個進入 stage 1 或 stage 4 的 epic 處理（OQ-027）。
+  K5、K8 到 K12、K15 到 K17、K22、K23 接受，條件在 OQ-026。K6 剩下的部分由擴大後的 T-0054 處理。
+- **關 epic 之前還差**：K1 剩下的一個小情形要不要接受（建議接受）、T-0054 擴大後的文字進到 `main`，以及你說可以關。
