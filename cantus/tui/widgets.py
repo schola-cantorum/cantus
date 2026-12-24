@@ -520,9 +520,9 @@ class HealthPane(_TextPane):
     ) -> None:
         """Summarise the last poll.
 
-        ``reachable=False`` means the server answered nothing at all. When it answered one
-        endpoint and not the other, or refused one, ``health_problem`` or
-        ``snapshot_problem`` says so in place of the lines that endpoint feeds.
+        ``reachable=False`` means that both requests were unreachable: the connection was not
+        made, or it broke. Otherwise ``health_problem`` or ``snapshot_problem`` says what went
+        wrong with an endpoint, in place of the lines that endpoint feeds.
         """
         if not reachable:
             self._show(f"{PLACEHOLDER} down (server unreachable)")

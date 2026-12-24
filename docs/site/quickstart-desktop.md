@@ -6,7 +6,7 @@ If you are running in Colab and want to load 4-bit Gemma from Google Drive, see 
 
 ## Requirements
 
-- Python 3.10 or newer
+- Python 3.10 or newer; 3.11 or newer is recommended, because some dependencies no longer publish security fixes for 3.10
 - [`uv`](https://docs.astral.sh/uv/) installed — `brew install uv` on macOS, `pipx install uv` on most systems, or the [official installer](https://docs.astral.sh/uv/getting-started/installation/)
 - An API key from a model provider. This walkthrough uses OpenAI; [Quickstart (Model APIs)](./quickstart-providers.md) shows the same steps for every other provider, hosted and local.
 
@@ -134,7 +134,7 @@ The CLI accepts overrides for `--host`, `--port`, `--auth-mode {none,bearer,api-
 
 ## Expose via Cloudflare Tunnel
 
-With `cantus serve` running on `127.0.0.1` as started above, a single `cloudflared` invocation gives you a public HTTPS URL you can hand to a webhook (LINE, Discord, Telegram, Google Chat) without opening any inbound firewall port. Install `cloudflared` from the [official Cloudflare downloads page](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), then in a second shell:
+With `cantus serve` running on `127.0.0.1` as started above, a single `cloudflared` invocation gives you a public HTTPS URL you can hand to a webhook (LINE, Discord, Telegram) without opening any inbound firewall port. Install `cloudflared` from the [official Cloudflare downloads page](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), then in a second shell:
 
 ```bash
 cloudflared tunnel --url http://127.0.0.1:8765
@@ -142,7 +142,7 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 `cloudflared` prints a randomly-assigned `https://<slug>.trycloudflare.com` URL. Press `Ctrl-C` to tear the tunnel down — the URL stops resolving immediately.
 
-**Security note.** The quick tunnel itself is unauthenticated: anyone who learns the URL can reach your FastAPI app, so keep the server on `--auth-mode bearer` as started above, and rotate the token between sessions. Bearer auth covers `/docs`, `/openapi.json` and `/redoc` as well: a request without the token gets `401`, locally or through the tunnel. The `/channels/*` webhook routes are not behind bearer auth; each checks its platform's own signature or secret instead. The read-only `/introspection` endpoints are enabled by default. Over the tunnel, `--auth-mode bearer` protects them alongside the `/tools` routes; with `auth_mode=none` and no opt-out, the server answers every request through the tunnel with `403`, except those that a channel's own route under `/channels/` serves ([local and remote requests](./protocols/serve.md#local-and-remote-requests)). The quick-tunnel mode writes no token to disk. If you later upgrade to a named tunnel, do not commit the resulting `cert.pem` to version control — it is the long-lived credential for your tunnel namespace.
+**Security note.** The quick tunnel itself is unauthenticated: anyone who learns the URL can reach your FastAPI app, so keep the server on `--auth-mode bearer` as started above, and rotate the token between sessions. Auth does not stop every known problem: without the token, someone who knows the URL may still be able to stall the server or make it hold a lot of memory (not tested through a tunnel), so close the tunnel when you are done with it ([details](./protocols/serve.md#fail-fast-on-a-missing-token)). Bearer auth covers `/docs`, `/openapi.json` and `/redoc` as well: a request without the token gets `401`, locally or through the tunnel. The `/channels/*` webhook routes are not behind bearer auth; each checks its platform's own signature or secret instead. The read-only `/introspection` endpoints are enabled by default. Over the tunnel, `--auth-mode bearer` protects them alongside the `/tools` routes; with `auth_mode=none` and no opt-out, the server answers every request through the tunnel with `403`, except those that a channel's own route under `/channels/` serves ([local and remote requests](./protocols/serve.md#local-and-remote-requests)). The quick-tunnel mode writes no token to disk. If you later upgrade to a named tunnel, do not commit the resulting `cert.pem` to version control — it is the long-lived credential for your tunnel namespace.
 
 ## Inspect with `cantus tui`
 

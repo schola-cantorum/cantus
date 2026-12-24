@@ -8,7 +8,7 @@ import pytest
 
 pytest.importorskip("textual")
 
-from cantus.tui.client import FetchResult  # noqa: E402
+from cantus.tui.client import TIMED_OUT, FetchResult  # noqa: E402
 from cantus.tui.widgets import HealthPane, InspectorPane  # noqa: E402
 from tests.tui.test_malformed_data import GOOD, HEALTH, SNAPSHOT, WORKFLOW, _drawn  # noqa: E402
 from tests.tui.test_server_values import _app  # noqa: E402
@@ -42,6 +42,7 @@ class SwitchableClient:
 
 OK = None
 DOWN = FetchResult(ok=False, error="ConnectError: refused")
+LATE = FetchResult(ok=False, error=TIMED_OUT)
 REFUSED = FetchResult(ok=False, error="HTTP 403: Origin not allowed", status=403)
 NOT_JSON = FetchResult(ok=False, error="invalid JSON", status=200)
 NOT_OBJECT = FetchResult(ok=True, data=[1], status=200)
@@ -64,6 +65,15 @@ HEALTH_LINES: dict[str, tuple[FetchResult | None, FetchResult | None, str]] = {
     "health-down-snapshot-refused": (DOWN, REFUSED, "— /health unreachable\n/introspection answered HTTP 403: Origin not allowed"),
     "health-not-json-snapshot-ok": (NOT_JSON, OK, "— /health sent an invalid response" + RUNS),
     "health-not-object-snapshot-down": (NOT_OBJECT, DOWN, "— /health sent an invalid response\n/introspection unreachable"),
+    "health-late-snapshot-ok": (LATE, OK, "— /health timed out" + RUNS),
+    "health-ok-snapshot-late": (OK, LATE, UP + "\n/introspection timed out"),
+    "both-late": (LATE, LATE, "— /health timed out\n/introspection timed out"),
+    "health-late-snapshot-down": (LATE, DOWN, "— /health timed out\n/introspection unreachable"),
+    "health-down-snapshot-late": (DOWN, LATE, "— /health unreachable\n/introspection timed out"),
+    "health-late-snapshot-refused": (LATE, REFUSED, "— /health timed out\n/introspection answered HTTP 403: Origin not allowed"),
+    "health-refused-snapshot-late": (REFUSED, LATE, "— /health answered HTTP 403: Origin not allowed\n/introspection timed out"),
+    "health-late-snapshot-not-json": (LATE, NOT_JSON, "— /health timed out\n/introspection sent an invalid response"),
+    "health-not-json-snapshot-late": (NOT_JSON, LATE, "— /health sent an invalid response\n/introspection timed out"),
     "markup-in-detail": (MARKUP, OK, "— /health answered HTTP 400: ][@click=app.quit]x[/]" + RUNS),
 }
 
@@ -92,11 +102,12 @@ async def test_the_health_pane_names_what_failed(
     [
         (FetchResult(ok=True, data=None, status=404), "(no recorded steps for this run)"),
         (DOWN, "(no recorded steps for this run)"),
+        (LATE, "timed out"),
         (NOT_JSON, "?"),
         (FetchResult(ok=False, error="invalid run id"), "?"),
         (REFUSED, "HTTP 403: Origin not allowed"),
     ],
-    ids=["no-trace", "down", "not-json", "invalid-id", "refused"],
+    ids=["no-trace", "down", "late", "not-json", "invalid-id", "refused"],
 )
 async def test_the_inspector_says_why_there_is_no_trace(answer: FetchResult, trace: str) -> None:
     client = SwitchableClient()

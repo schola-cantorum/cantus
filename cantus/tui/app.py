@@ -23,7 +23,7 @@ from textual.containers import Horizontal, Vertical
 from textual.widgets import DataTable, Footer, Header, TabbedContent, TabPane
 
 from cantus.tui._text import MALFORMED
-from cantus.tui.client import INVALID_RUN_ID, FetchResult, IntrospectionClient
+from cantus.tui.client import INVALID_RUN_ID, TIMED_OUT, FetchResult, IntrospectionClient
 from cantus.tui.widgets import (
     DataflowPane,
     HealthPane,
@@ -48,8 +48,9 @@ class _IntrospectionClient(Protocol):
     async def aclose(self) -> None: ...
 
 
-def _answered(result: FetchResult) -> bool:
-    return result.ok or result.status is not None
+def _reached(result: FetchResult) -> bool:
+    """Whether the request got an answer, or was sent and waited for one until its deadline."""
+    return result.ok or result.status is not None or result.error == TIMED_OUT
 
 
 def _problem(path: str, result: FetchResult) -> str | None:
@@ -58,6 +59,8 @@ def _problem(path: str, result: FetchResult) -> str | None:
         return None
     if result.ok or result.status == 200:
         return f"{path} sent an invalid response"
+    if result.error == TIMED_OUT:
+        return f"{path} {TIMED_OUT}"
     return f"{path} unreachable" if result.status is None else f"{path} answered {result.error}"
 
 
@@ -69,6 +72,8 @@ def _trace_problem(result: FetchResult) -> str | None:
     """
     if result.ok and result.status == 200 and result.data is None:
         return MALFORMED  # a body of ``null``; without a trace the server answers 404
+    if result.error == TIMED_OUT:
+        return TIMED_OUT
     if result.ok or (result.status is None and result.error != INVALID_RUN_ID):
         return None
     return MALFORMED if result.status in (None, 200) else result.error
@@ -196,7 +201,7 @@ class CantusTUI(App[None]):
         self._draw(
             self._health,
             lambda: self._health.update_health(
-                reachable=_answered(snap) or _answered(health),
+                reachable=_reached(snap) or _reached(health),
                 snapshot=snapshot,
                 health=health.data if health.ok else None,
                 snapshot_problem=_problem("/introspection", snap),

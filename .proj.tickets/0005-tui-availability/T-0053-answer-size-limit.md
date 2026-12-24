@@ -51,8 +51,13 @@ server 也無法顯示，頁面會寫清楚。
 
 ## Comments
 
-- 2026-12-23, from T-0042's runs in a pty (`b95ddbb` and 0.7.0; raw output local, in `.scratch/t0042/tui-availability/` of the worktree `recursing-ellis-ddeba6`). More
-  notes for this ticket are on the branch of T-0052.
+- 2026-12-23, from the independent verification of T-0052 and its fourth delta review; each was run, and 0.7.1 does the same:
+  - `Location: http://xn--a/` raises `idna.core.InvalidCodepoint`, which is no `httpx.InvalidURL`, out of all three calls;
+    `Location: mailto:x` makes `workflow()` report a valid id as `invalid run id`.
+  - A damaged TLS record after the handshake raises a bare `ssl.SSLError`, which is no `httpx.HTTPError`, and ends the TUI.
+  - Decompressing and parsing run after the last byte, outside the deadline: 175 kB of gzip sent at 4.8 s gave a call of 6 s and a loop that
+    stood still for 1.2 s, during which a cancellation was lost. The tests need a row for the time that parsing takes.
+- 2026-12-23, from T-0042's runs in a pty (`b95ddbb` and 0.7.0; raw output local, in `.scratch/t0042/tui-availability/` of the worktree `recursing-ellis-ddeba6`).
   - These redirects end the TUI: `about:blank`, `mailto:x`, a relative path of 65,531 characters, `http://xn--a/`, and `//xn--a/`. The last two raise
     `idna.IDNAError` (or its subclass), a `UnicodeError` and no `httpx.InvalidURL`: catch that kind too. `//xn--a/` also shows the API key, see T-0054.
   - A damaged TLS record after the handshake ends the TUI.

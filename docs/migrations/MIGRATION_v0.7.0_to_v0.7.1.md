@@ -39,7 +39,7 @@ so no server has to run. `<token>` and `<secret>` stand for a long random value 
 server started with the literal text would accept what anyone can read on this page. The shell
 commands are for bash (macOS, Linux, or Git Bash on Windows).
 What each check does in full is on the
-[`cantus.serve` page](https://github.com/schola-cantorum/cantus/blob/main/docs/site/protocols/serve.md).
+[`cantus.serve` page](https://github.com/schola-cantorum/cantus/blob/v0.7.1/docs/site/protocols/serve.md).
 
 ## Starting the server
 
@@ -110,7 +110,11 @@ cantus serve --host 0.0.0.0 --auth-mode bearer --registry-import mytools.app:reg
 ```
 
 The token travels in plain text over HTTP. On a network you do not trust, put a tunnel or a proxy
-with TLS in front.
+with TLS in front. Authentication does not stop every known problem: someone who can reach the port
+can stall the server or make it hold a lot of memory without the token, perhaps through a tunnel too
+(not tested), so close a tunnel when you are done with it. The
+[`cantus.serve` page](https://github.com/schola-cantorum/cantus/blob/v0.7.1/docs/site/protocols/serve.md)
+says more, under "Fail-fast on a missing token".
 
 To run an open server on purpose, on a network you trust, set the opt-out:
 `allow_unauthenticated_remote=True`, `CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE=true` or
@@ -894,7 +898,7 @@ exact URL that the new route answers (one that needs a redirect to get there, be
 slash is missing or extra, can be refused), and verify every request in the channel, as `handle`
 does here: nothing else does there. Declare the route as below; "A channel of your own",
 under "Local and remote requests" on the
-[`cantus.serve` page](https://github.com/schola-cantorum/cantus/blob/main/docs/site/protocols/serve.md)
+[`cantus.serve` page](https://github.com/schola-cantorum/cantus/blob/v0.7.1/docs/site/protocols/serve.md)
 names routes that are checked even under `/channels/`.
 
 **Before (code for v0.7.0):**
@@ -1081,8 +1085,10 @@ What v0.7.1 prints:
 
 <!-- guide:prose: the texts appear only when an extra is missing -->
 
-Every message about a missing extra now names the package you install and quotes it, with the
-command for a uv environment:
+Every message that cantus itself prints about a missing extra now names the package you install and
+quotes it, with the command for a uv environment. The `openai`, `anthropic`, `google`, `groq` and
+`nvidia` providers have no such message, as before: without the SDK, the first call fails with
+Python's own import error.
 
 ```text
 pip install "cantus-agent[serve]" (in a uv environment: uv pip install "cantus-agent[serve]")

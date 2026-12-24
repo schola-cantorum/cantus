@@ -758,3 +758,28 @@ async def test_a_poll_raises_no_deprecation_warning() -> None:
             await pilot.pause()
             await pilot.press("r")
             await pilot.pause()
+
+
+@pytest.mark.anyio("asyncio")
+async def test_the_app_leaves_the_deadline_of_its_client_at_the_default(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import inspect
+
+    from cantus.tui import app as app_module
+    from cantus.tui.client import IntrospectionClient
+
+    made = []
+
+    def build(*args: Any, **kwargs: Any) -> Any:
+        call = inspect.signature(IntrospectionClient).bind(*args, **kwargs)
+        call.apply_defaults()
+        made.append(call.arguments)
+        return FakeClient()
+
+    monkeypatch.setattr(app_module, "IntrospectionClient", build)
+    app = app_module.CantusTUI(url="http://127.0.0.1:9", auth_mode="bearer")
+    async with app.run_test():
+        pass
+
+    assert made == [{"url": "http://127.0.0.1:9", "auth_mode": "bearer", "timeout": 5.0}]

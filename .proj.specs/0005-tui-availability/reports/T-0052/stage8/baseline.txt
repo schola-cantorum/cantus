@@ -1,0 +1,25 @@
+commit: e4d69570c4692f008152eb2ccd756e87ba4d1dc0
+cantus.__file__: <env>/lib/python3.13/site-packages/cantus/__init__.py
+wheel: cantus_agent-0.7.0-py3-none-any.whl sha256 021c0c0b9a518877b3d8b67dd3fcd0d4aa48d92fdf2719c318619b7b45fe9bc4
+versions: Python 3.13.11, textual 8.2.8, httpx 0.29.0
+machine: macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40
+stray processes of earlier runs: []
+
+poll-slow       29 digit presses, slowest 0.06 s
+                request: start 1797945397.790 5 drip-introspection /introspection; texts read 6.5 s after it
+                ended 0.30 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:61631; auth none
+                server: python server.py 61631 poll-slow.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 4 1 q
+                screens: poll-slow.1.txt to poll-slow.2.txt, poll-slow.presses.txt
+control         27 digit presses, slowest 0.06 s
+                request: start 1797945405.426 1 fast /introspection
+                ended 0.28 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:61638; auth none
+                server: python server.py 61638 control.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 q
+                screens: control.1.txt to control.2.txt, control.presses.txt
+
+Verdicts
+poll-slow       FAIL: tab 1 does not show '/introspection timed out'
+control         PASS

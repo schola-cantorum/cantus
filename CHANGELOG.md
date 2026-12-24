@@ -6,6 +6,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## 🔒 [0.7.1] - 2026-12-23
+
 > **0.7.1 是含破壞性變更的 patch release。** `cantus serve` 會拒絕 0.7.0 接受的一些請求，沒開 auth 時也不再能綁定非 loopback 的位址。會停止運作的有：沒開 auth 時，區網的 client 與經過會加標頭的 tunnel 或反向代理的 client；別的 origin 上的網頁；沒帶 `Content-Type: application/json` 的 `curl -d`；不認得的 `Host` 名稱；開了 auth 之後用瀏覽器開 `/docs`；以及用預設 base URL（`http://testserver`）的 in-process 測試（開了 auth 時，沒帶憑證、打到開放路由的也會失敗）。使用 `cantus.tui` Python API 的程式也可能要改。`~=0.7.0`、`>=0.7` 這類版本條件都會裝到這一版；想留在原版，請把版本釘在 `cantus-agent==0.7.0`（連同你用的 extra，例如 `pip install "cantus-agent[serve]==0.7.0"`）。0.7.0 仍有這一版修掉的弱點（C2、OQ-017、OQ-018、OQ-020，見「安全性」），所以請只綁 loopback，並用 `--auth-mode bearer` 啟動。逐項的修改前後程式碼見 [`MIGRATION_v0.7.0_to_v0.7.1.md`](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md)。
 
 ### 💥 Breaking Changes
@@ -23,12 +25,12 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **文件路由的 URL 有限制**：不論有沒有開 auth，`docs_url`、`openapi_url`、`redoc_url` 以 `/channels/` 開頭或含有 `{` 時，`serve()` 丟出 `ValueError`（[S2](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#documentation-urls-must-be-fixed-and-outside-channels-s2)）。([#91])
 - **自訂 `WebhookChannel` 要掛在 `/channels/` 底下**：掛在別處的會跟一般路由一樣受檢查；宣告在 `/channels/` 底下的路由不檢查，channel 必須自己驗證每個請求。向平台登記時填路由實際回應的完整網址，因為沒有路由回應的路徑也會檢查，要靠轉址補上或去掉結尾斜線的網址也可能被拒絕；少數寫法仍會受檢查，見 [serve 頁](docs/site/protocols/serve.md)的「A channel of your own」（[C1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#custom-webhook-channels-belong-under-channels-c1)）。([#87])
 - **測試用 client 的 base URL**：`TestClient` 的預設值 `testserver` 與 `httpx.ASGITransport` 上的其他名稱都算遠端；`auth_mode` 是 `none` 時會拿到 403，設了 opt-out 時是 400。請用 `http://127.0.0.1:8765` 或 `localhost`，不要用 `allowed_hosts` 裡的名稱；要測那些名稱，請改送 `Host` 標頭；測試裡的 `Origin` 要用 base URL 的 port（[X1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#test-clients-need-a-loopback-base-url-x1)）。([#87], [#88])
-- **安裝提示的文字**：缺少 extra 時的訊息一律改成 `pip install "cantus-agent[serve]" (in a uv environment: uv pip install "cantus-agent[serve]")` 的形式，不再出現 `cantus[`；CLI 則印出 `cantus serve: error: the serve extra is not installed. Run: …`（`cantus tui` 也是同樣的形式）；比對舊文字的程式要更新（[I1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#install-hints-read-differently-i1)）。([#93])
+- **安裝提示的文字**：缺少 extra 時，cantus 自己印出的訊息一律改成 `pip install "cantus-agent[serve]" (in a uv environment: uv pip install "cantus-agent[serve]")` 的形式，不再出現 `cantus[`；CLI 則印出 `cantus serve: error: the serve extra is not installed. Run: …`（`cantus tui` 也是同樣的形式）；`openai`、`anthropic`、`google`、`groq` 與 `nvidia` 這五個 provider 和以前一樣沒有提示，缺 SDK 時第一次呼叫會得到 Python 自己的匯入錯誤（見 [provider 頁](docs/site/zh-tw/model-providers.md)）；比對舊文字的程式要更新（[I1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#install-hints-read-differently-i1)）。([#93])
 - **`cantus.tui` 的 Python API**：`FetchResult.error` 改為 `HTTP <status>: <detail>`、`invalid JSON` 或 `invalid run id` 等文字，並新增會參與相等比較的 `status` 欄位；`format_*`、`short_id` 與文字 pane 的 `.body` 改為跳脫過的純文字；`SessionsPane`、`ToolsPane`、`QueuePane` 改為 `DataTable[Text]`，`SessionsPane` 的列不再以 run id 為 key；`update_health(reachable=...)` 的意思改為「至少一個 endpoint 有回應」（[T1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#fetchresult-has-a-status-and-error-says-more-t1)–[T4](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#update_healthreachable-means-something-answered-t4)）。([#96])
 
 ### ✨ 新增 (Added)
 
-- **三個 `Settings` 欄位**，各有對應的 `CANTUS_SERVE_*` 環境變數（兩個清單以 JSON 表示）：`allow_unauthenticated_remote`、`allowed_hosts`、`allowed_origins`。格式不正確的值在建立 `Settings` 時就會被拒絕；建立之後才指派的錯誤值由 `serve()` 丟出 `ValueError`。([#87], [#88], [#90])
+- **三個 `Settings` 欄位**，各有對應的 `CANTUS_SERVE_*` 環境變數（兩個清單以 JSON 表示）：`allow_unauthenticated_remote`、`allowed_hosts`、`allowed_origins`。格式不正確的值在建立 `Settings` 時就會被拒絕；建立之後才指派的值，檢查方式不同：兩個清單的值有錯時，`serve()` 會丟出 `ValueError`；`allow_unauthenticated_remote` 則不檢查，只看真假值，所以指派文字 `"false"` 反而會打開 opt-out，請指派 `True` 或 `False`。([#87], [#88], [#90])
 - **`cantus serve --allow-unauthenticated-remote`**：刻意在信任的網路上跑開放伺服器時的 opt-out。啟用時每次啟動都會警告，綁 loopback 時也一樣：`serve()` 發出 `UserWarning` 與一筆 log，CLI 則在 stderr 印一次；開了 auth 就沒有作用。([#87])
 - **拒絕紀錄**：每次拒絕在 `cantus.serve` logger 寫一筆 `WARNING`，以 `refused remote:`、`refused host:`、`refused origin:` 或 `refused media-type:` 開頭，後三種附上處理建議；來自請求的值會跳脫並截短。筆數沒有上限（[L1](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#refused-requests-are-logged-l1)）。([#87], [#88], [#90])
 - `cantus serve --host 0.0.0.0`（或 `::`）會在 stderr 印出這台機器上該開的網址，例如 `http://127.0.0.1:8765`。([#88])
@@ -49,6 +51,13 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `cantus serve` 遇到不合法的設定時印一行 `cantus serve: error: invalid settings: …` 並以狀態 1 結束，不再印 traceback；registry 或 channel 模組在 import 時建立 `Settings()` 的情況也一樣。([#87], [#88])
 - `cantus tui` 與所有 `--help` 不需要安裝 `serve` extra；`cantus serve` 缺少 `fastapi` 或 `pydantic-settings` 時會提示安裝。`textual`、`uvicorn`、`fastapi` 或 `pydantic-settings` 已安裝但損壞時，會顯示它自己的錯誤，不再誤報為沒有安裝（registry 或 channel 模組自己匯入 `cantus.serve` 時除外）。([#93])
 - `cantus tui`：server 傳來形狀不對的值時顯示 `?`，程式不會因此結束；重複的 session id 各佔一列；Dashboard 的 Health pane 會指出是哪個 endpoint 失敗與原因，兩個 endpoint 都沒回應時才顯示 `server unreachable`；Inspector 會顯示被拒絕的原因；`session_counts`、`max_queue_depth`、`active_tool_names` 遇到格式不正確的項目會略過，不再丟出例外。([#96])
+
+### 📌 已知行為 (Known behaviour)
+
+這兩項在 0.7.0 就有，這一版沒有改變：
+
+- 在 Colab 上以 `mount_drive_and_load` 載入的 4-bit Gemma E2B，預設 prompt 路徑在每一次有紀錄的執行裡都沒有輸出（OQ-015）；0.7.1 沒有在 Colab 上跑過，行為相同是推論。見「[常見錯誤](docs/site/zh-tw/cookbook/errors.md)」第 8 節。
+- 經由 HTTP 呼叫 tool 時，不會執行 `validate_args`、`pre_hook` 與 `post_hook`；只有 `Agent` 呼叫 tool 時才會執行（OQ-019）。
 
 ### 🔒 安全性 (Security)
 
@@ -77,8 +86,25 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - 直接結束，結束狀態是 0：server（或中間的 proxy）回應轉址，而 `Location` 是某些無效的值，例如 `about:blank` 或 `http://xn--a/`；或 TLS 連線建立後收到損毀的資料。用 `--auth-mode api-key` 時，其中有的轉址（例如 `//xn--a/`）會讓錯誤畫面印出 API key：請換一個 key，也不要分享那個畫面。實測的這些情況裡，`bearer` 的 token 沒有被印出來。
   - 對按鍵沒有反應，連 `q` 也一樣：收到解壓縮後很大的回應，或 server 把回應傳得很慢時，可能持續很久，沒有時間上限。這時請關掉那個終端機視窗，或從別處結束該行程。
   - 修正排在 0.7.1 之後的版本；在那之前，請只連到自己信任的 server。如果一定要連到不完全信任、又需要認證的 server，請用 `bearer`（server 的 `auth_mode` 也要是 `bearer`），不要用 `api-key`：上面那種轉址在 `bearer` 下沒有印出憑證。那個 server 仍然會收到憑證，所以不要用別處也在用的 token。改用 `bearer` 只避開這一種情況；因為建不起 HTTP client 而當掉時，兩種模式都會印出憑證；把 token 送給 proxy 或別的程式的情況，兩種模式也都有。
-- **`orjson` 3.13.0**：`PYSEC-2026-4403`、`PYSEC-2026-4404`、`PYSEC-2026-4405`、`PYSEC-2026-4406`，上游還沒有修正版。問題包括輸出 JSON 時的 heap overflow，以及讀取 JSON 時 key 可能被換成另一個。會裝到它的是 `dspy` 與 `openhands` extra，以及和 `all` 一起安裝的 `langchain` extra。cantus 自己不匯入 `orjson`，`cantus serve` 也不使用它。已知會用到它的情況有：執行 dspy 模組、開啟 LangSmith tracing、OpenHands 開啟 observability，以及執行 LiteLLM proxy。專案沒有限制它的版本，只在 supply-chain audit 裡認列這四筆，版本一變就會重新檢查。([#89])
+- **`cantus tui` 不會遮住 server 回應裡的憑證**：server 可以把收到的 token 或 API key 寫進回應，改用 `bearer` 也一樣。server 送來的文字欄位幾乎都會以純文字顯示，不會遮住其中的憑證，例如 server 版本、認證模式、tool 名稱與說明、channel 名稱、run 的來源與步驟、需要憑證的路徑清單（0.7.0 也有），以及拒絕請求的原因，例如 `401` 的說明（這一版新增）。連到不完全信任的 server 時，請不要分享畫面；憑證出現在畫面上而且可能被別人看到時，請換掉。如果那是別人的 server 給你的憑證，請對方更換。如果你把自己 server 的憑證送到了別人的 server（例如同一個終端機裡設好的 token），不論有沒有顯示出來，都要換掉，因為對方已經收到了。
+- **`h11` 0.16.0**：不需要 token，一個格式不正確的請求就能讓 `cantus serve` 停住幾秒到十幾秒，標頭更長時可能更久（0.7.0 也有）。`h11` 是 uvicorn 用來解析 HTTP 的套件；環境裡 `httptools` 與 `zttp` 都沒有時，用的就是它，`serve` extra 不會安裝那兩個套件。某種很長的無效標頭會讓它解析很久，而且發生在 cantus 檢查來源與憑證之前，所以開 auth 擋不住，也不會留下 `refused` 紀錄，只有 uvicorn 的 `Invalid HTTP request received.`（其他無效的請求也會印出這一行）。這段時間所有人的請求都要等，重複送就會停得更久；停止送之後，server 會自己恢復。
+  - 在同一台 Mac 上以 uvicorn 0.58.0 實測：3 萬個字元的標頭約停 3 秒，6 萬個約停 14 秒。
+  - 停住和下面的記憶體問題，防範方法一樣：只綁 `127.0.0.1` 而且前面沒有 tunnel 或 proxy 時，其他電腦送不到這裡說的請求，同一台電腦上的其他使用者仍然送得到。不要把 port 開放給不信任的網路。`cantus serve` 沒有可以限制它的設定；經過 Cloudflare Tunnel 或其他 proxy 時會不會發生沒有實測，所以開 tunnel 時請當作可能發生，用完就關掉。
+  - 在 Chromium 裡沒有找到讓網頁造成停住的方法，但試的寫法不多，不能當成保證。網頁能不能造成下面的記憶體問題，沒有試過。
+  - 在 Linux 上只單獨測過 `h11`，同樣會停住，時間差不多：3 萬個字元約 4 秒，6 萬個約 12 秒；整個 server 沒有在 Linux 上測過。
+  - 關於停住，沒有實測的還有：從別台電腦送、超過 6 萬個字元、Windows、其他瀏覽器、其他版本的 uvicorn 與 `h11`（不要假設降版能避開），以及換用別的 HTTP 解析套件。
+  - **記憶體**（0.7.0 也有）：有人送出大量請求，而且每個請求的標頭都很長時，可能讓 `cantus serve` 佔用大量記憶體；同樣不需要 token，開 auth 也擋不住。在 macOS 上以 uvicorn 0.56.0 與 0.58.0 從本機實測：較小的一組請求讓它從約 70 MB 增加到約 600 MB；數量更多、標頭更長的一組讓它最高用到約 2 GB，把系統壓縮起來的記憶體也算進去則是 2.5 到 2.7 GB。停止送之後，有時 30 秒內就降回來，有時 30 秒後仍佔著數百 MB。這期間其他請求沒有明顯變慢。
+  - 記憶體的問題在 Linux 上只測過一種環境（一個 Debian container，用 uvicorn 0.56.0 與同一版 `h11`，但不是 `cantus serve` 本身）：送較小的那一組請求，記憶體沒有明顯增加；較大的那一組沒有在 Linux 上試過。其他 Linux 環境與 Windows 沒有實測，請當作可能發生。真實網路、tunnel、proxy，以及記憶體不夠用時會怎樣，也沒有實測。
+  - 停住的問題已經有人向上游提出修正，但還沒有合入（[python-hyper/h11#233](https://github.com/python-hyper/h11/pull/233)），也還沒有修正版；它對記憶體的問題有沒有效果，沒有實測。
+- **LINE 與 Discord channel 沒有限制 webhook 請求的大小**（0.7.0 也有）：掛了其中一個時，server 會先收完整個請求才檢查簽章，所以沒有憑證的人送很大的請求，就能讓它佔用大量記憶體，開 auth 擋不住。在 macOS 上開著 `bearer` 實測，一個 150 MiB、簽章無效的請求被拒絕（`401`），但 server 的記憶體從約 50 MB 增加到約 360 MB；Discord 的請求帶著格式正確但錯誤的簽章時到約 810 MB。你瀏覽器裡的網頁也可能送得出這種請求（推論，沒有在瀏覽器裡實測）。Telegram 先比對 secret 才讀內容，不知道 secret 的人做不到。同時送多個請求時，用量可能會累加（推論）。修正排在 0.7.1 之後的版本；在那之前，沒有用到的 channel 不要掛，tunnel 用完就關掉。關掉 tunnel 擋不住同一台電腦上的程式與網頁，所以不用 server 時也請停掉它。
+- **Discord channel 遇到 token 或 intent 設定錯誤時會一直重試**（0.7.0 也有）：bot token 錯誤（`4004`）或沒有開啟 MESSAGE CONTENT INTENT（`4014`）時，`cantus serve` 會一直重連，最後大約每分鐘一次，約 17 小時就會送出 1000 次 IDENTIFY（bot 連上 Discord 時的登入請求）；Discord 的文件說，24 小時內達到這個次數會重設 bot token（token 錯誤的連線算不算在內，文件沒有寫）。在 log 裡看到這兩個代碼時，請停掉 server，改正原因再啟動。另外，重連的計數不會歸零：同一次啟動累計斷線或連不上 1025 次之後（正常運作時的斷線也算），bot 會停止重連並保持離線，要重新啟動 server 才會恢復。重連的行為以模擬的 gateway 實測，沒有連到 Discord；約 17 小時是由每次重試的等待時間算出來的，沒有真的等那麼久。修正排在 0.7.1 之後的版本。
+- **`orjson` 3.13.0**：`PYSEC-2026-4403`、`PYSEC-2026-4404`、`PYSEC-2026-4405`、`PYSEC-2026-4406`，上游還沒有修正版。問題包括輸出 JSON 時的 heap overflow，以及讀取 JSON 時 key 可能被換成另一個。2026-12-23 新安裝時會裝到它的，是 `openhands` extra，以及和 `google`、`providers` 或 `all` 一起安裝的 `langchain` extra；在 Python 3.10 上，單獨安裝 `langchain` extra 也會。`dspy` extra 從 dspy 3.5.1 起不再帶入它，先前裝了 3.5.0 的環境可能還有。cantus 自己不匯入 `orjson`，`cantus serve` 也不使用它。已知會用到它的情況有：執行 dspy 3.5.0 的模組、開啟 LangSmith tracing、OpenHands 開啟 observability，以及執行 LiteLLM proxy。專案沒有限制它的版本，只在 supply-chain audit 裡認列這四筆，版本一變就會重新檢查。([#89])
 - **`pillow` 13.0.0**：`CVE-2026-137940`，以 `ImageMath` 處理不可信的圖片可能讓行程當掉，上游預計在 13.1.0 修正。會裝到它的是 `runtime`、`all`、`huggingface` 與 `openhands` extra。cantus 自己不匯入 `pillow`；專案同樣在 audit 裡認列這一筆，版本一變就會重新檢查。([#95])
+- **`langchain-core` 0.3.86 與 `langsmith` 0.8.5**（0.7.0 的安裝條件相同）：都已經有修正版，但 cantus 的版本條件讓你裝不到。
+  - `langchain` extra 會裝 `langchain-core` 0.3.86：`PYSEC-2026-2193`（載入不可信的 prompt 設定時可能讀到別的檔案，1.2.22 修正）與 `PYSEC-2026-2562`（計算圖片 token 時的 SSRF，1.2.11 修正）。cantus 限制 `langchain-core<1`。
+  - `langchain` 和 `google`、`providers` 或 `all` 一起安裝時，會裝 `langsmith` 0.8.5：`GHSA-f4xh-w4cj-qxq8`（可能讀到 server 上的檔案，0.8.18 修正）。原因是 cantus 限制 `google-genai<1`。
+  - cantus 的 LangChain adapter 只匯入 `BaseTool`，沒有找到它會用到這些功能的地方；你自己的程式用到時才會受影響。之後要不要放寬版本條件，還沒有決定。
+- **Python 3.10**：有些相依套件的修正版需要 Python 3.11 以上，所以在 3.10 上裝到的是有已知弱點的舊版，請改用 3.11 以上。2026-12-23 查到的有 `pillow` 12.3.0（44 筆，上游評為 critical 的 5 筆、high 的 24 筆）、`filelock` 4.1.0（44 筆）與 `transformers` 5.20.2（`CVE-2026-145808`），會裝到其中至少一個的是 `runtime`、`all`、`huggingface`、`memory` 與 `mlx`（只在 Apple Silicon 的 Mac 上有作用）extra；`langchain` extra 的情況見上面 `orjson` 與 `langchain-core` 兩項。`pillow` 的這 44 筆裡，有一筆在 13.0.0 也還沒修正（見上面 `pillow` 那項）。只裝 `serve`、`tui`、`mcp`、`dspy` 或 `providers` 時沒有查到。專案的 supply-chain audit 只檢查 Python 3.12，不涵蓋 3.10。
 
 ## ✨ [0.7.0] - 2026-11-29
 

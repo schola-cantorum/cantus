@@ -56,7 +56,7 @@ curl http://127.0.0.1:8765/health
 預期會回：
 
 ```json
-{"status":"ok","cantus_version":"0.7.0"}
+{"status":"ok","cantus_version":"0.7.1"}
 ```
 
 registry 裡的每個 tool 都會自動掛在 `POST /tools/{spec_for_llm.name}`。引數放在 JSON body 裡，回傳的形狀是 `{"result": <jsonable>}`。Swagger UI 預設掛在 `/docs`、OpenAPI JSON 在 `/openapi.json`、ReDoc 在 `/redoc`。每個 tool 的 `args_schema` 會直接投影到該 endpoint 的 `requestBody.application/json.schema`，所以學生只要打開 Swagger UI，就能一眼看出每個 tool 該怎麼呼叫。`auth_mode` 是 `bearer` 或 `api-key` 時，這三個路由需要憑證，而瀏覽器不會送憑證：見[文件路由](#documentation-routes)。
@@ -199,11 +199,13 @@ export CANTUS_SERVE_DASHBOARD_REQUIRES_AUTH=false
 
 關掉之後，`/tools`、`/health`、`/events` 對匿名請求會回 200，條件是請求的 `Host` 是允許的名稱（什麼時候會檢查，見 [`Host` 檢查](#host-check)）；但 `POST /tools/<name>` 仍然需要 token。
 
-### token 漏設時 fail-fast
+### token 漏設時 fail-fast {#fail-fast-on-a-missing-token}
 
-如果你設了 `CANTUS_SERVE_AUTH_MODE=bearer` 卻忘了設 `CANTUS_SERVE_BEARER_TOKEN`（或是設了 api-key 模式卻忘了 `CANTUS_SERVE_API_KEY`），`serve()` 會在建構 app 的時候就丟出 `ValueError`。訊息裡會帶著字面的 `BEARER_TOKEN` / `API_KEY`，這樣你就不會誤以為 auth 已經開了、實際上每個請求卻照樣放行。
+如果你設了 `CANTUS_SERVE_AUTH_MODE=bearer` 卻忘了設 `CANTUS_SERVE_BEARER_TOKEN`（或是設了 api-key 模式卻忘了 `CANTUS_SERVE_API_KEY`），`serve()` 會在建構 app 的時候就丟出 `ValueError`。訊息裡會帶著字面的 `BEARER_TOKEN` / `API_KEY`，所以忘了設 token 時，你會看到錯誤，不會誤以為 auth 已經開了。這項檢查只管這個方向：只設了 token、沒設 `CANTUS_SERVE_AUTH_MODE` 或 `--auth-mode` 時，auth 是關著的，也沒有訊息會說這個 token 沒有用到。
 
 > ⚠️ **生產環境警示**：`auth_mode` 預設成 `NONE` 是為了讓升級路徑向後相容，**並不是**因為這在生產環境是個合理的預設。一旦你把 cantus serve 暴露到 loopback 之外（綁 `0.0.0.0`、接上 tunnel、部署到 cloud VM），就**必須**把 `auth_mode` 改成 `bearer` 或 `api-key`，並設一個高熵的 token（至少 32 bytes 的隨機字串）。`cantus serve` 本身就是第二道防線：`auth_mode=NONE` 時它拒絕在非 loopback 的 host 上啟動，並且對來自其他電腦、或經過會做標記的中繼的請求回 `403`；詳見[本機與遠端請求](#local-and-remote-requests)。loopback 也擋不住你自己的瀏覽器：你開著的網頁一樣能對 `127.0.0.1` 送出請求。[`Origin` 檢查](#origin-check)和[只收 JSON 的規則](#json-only)會拒絕其中會執行 tool 的請求，但它們只是第二道防線：就算 server 只綁 loopback，也請把 bearer auth 打開。
+>
+> auth 仍然要開，但有些已知問題它擋不住。環境裡 `httptools` 與 `zttp` 都沒有時，uvicorn 用 `h11` 解析 HTTP；`serve` extra 不會安裝這兩個套件。連得到這個 port 的人只要送一個格式不正確的請求，就能讓整個 server 停住幾秒到十幾秒，重複送就會更久，而且發生在 cantus 做任何檢查之前。送出請求的人不需要 token，其他人的請求都要等。有人送出大量請求，而且每個請求的標頭都很長時，也可能讓 server 佔用大量記憶體，同樣不需要 token：在 macOS 上做過兩組實測，第一組約 600 MB，第二組的請求更多、標頭更長，達到 2 GB 以上。在 Linux 上只試過第一組，而且是在一個只跑 uvicorn 與 `h11`、沒有跑 `cantus serve` 本身的 container 裡，記憶體沒有明顯增加；Windows 沒有實測。安裝 `httptools` 或 `zttp` 能不能避開這兩個問題，沒有實測。不要把 port 開放給不信任的網路，tunnel 用完就關掉。掛了 LINE 或 Discord channel 時，很大的 webhook 請求也會讓 server 佔用大量記憶體，因為它會先收完整個請求（沒有大小上限）才檢查簽章。你開著的網頁也可能送得出這種請求（沒有在瀏覽器裡實測），所以只掛你用得到的 channel，不用 server 時就停掉它。細節見[變更紀錄](../changelog.md)裡 0.7.1 的已知問題。
 
 ### 本機與遠端請求 {#local-and-remote-requests}
 
@@ -374,7 +376,7 @@ curl http://127.0.0.1:8765/tools
 一個 liveness probe；回傳永遠是固定的兩鍵 dict：
 
 ```json
-{"status": "ok", "cantus_version": "0.7.0"}
+{"status": "ok", "cantus_version": "0.7.1"}
 ```
 
 `cantus_version` 是執行期解析出來的 `cantus.__version__`。CI 跟 monitoring 可以用這個字串確認部署的是哪個 cantus 版本。
@@ -448,7 +450,7 @@ except ValueError as error:
 | --- | --- |
 | `GET /introspection/tools` | registry 裡每個 tool 的 `spec_for_llm()` 投影 |
 | `GET /introspection/sessions` | 最近被 dispatch 的那些 run（一個有界、唯讀的 `SessionTracker`） |
-| `GET /introspection/permissions` | 生效中的 auth 設定（`auth_mode`，加上兩個 `*_requires_auth` flag，加上被 gate 的路徑清單；**絕不**包含 token 值） |
+| `GET /introspection/permissions` | auth 設定（`auth_mode` 與兩個 `*_requires_auth` flag；`auth_mode` 是 `none` 時，兩個 flag 都沒有作用），以及目前需要憑證的路徑清單；**絕不**包含 token 值 |
 | `GET /introspection/queues` | 每個 channel 的 queue 深度（沒有這個能力的 channel 會以 `depth=null` 列出） |
 | `GET /introspection/workflows/{run_id}` | 單一 run 的 Action/Observation 步驟軌跡（見下方的去敏感契約） |
 | `GET /introspection/dataflow` | 由 registry 加上 channels 推導出來的靜態元件拓樸（nodes 加 edges） |

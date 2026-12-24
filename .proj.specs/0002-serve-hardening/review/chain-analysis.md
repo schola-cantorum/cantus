@@ -1,11 +1,14 @@
 # Epic 0002 — vulnerability chain analysis
 
 Close-out step 1 for epic 0002 (serve hardening), run on 2026-12-23 against `main` at `76aec0f` (tickets T-0036 to
-T-0042). The rule is in `docs/agents/review.md`, "Epic close-out: chain analysis". **Status on 2026-12-23: decided by the user are K1 (T-0060) and the text that
-T-0061 carries (D-1 to D-7, D-9); decisions 2, 3 and 4 and the text rows D-8 and D-10 to D-13 are open.** Corrected on the same day after the coordinating session's independent check of
+T-0042). The rule is in `docs/agents/review.md`, "Epic close-out: chain analysis". **Status on 2026-12-23: decisions 1 to 4 are taken by the user, and
+decision 5 in part by the user and in part by the coordinating session; each has its outcome under it (T-0059, T-0063). The user agreed on
+2026-12-23 to close the epic, and it is closed ("What the epic needed").** Corrected on the same day after the coordinating session's independent check of
 PR #106; what that check added is marked (check).
 
 ## Result
+
+Except where a later date is given, this file describes `76aec0f`, before T-0060 and T-0061: the lines it cites and what it says the pages do not say are of then.
 
 - **Nothing found makes 0.7.1 worse for a user than 0.7.0**, with two small exceptions: K7 (one more place where a hostile
   server can make the TUI draw the credential it was sent), and refusal records, which any page can trigger without limit
@@ -14,15 +17,15 @@ PR #106; what that check added is marked (check).
   `/channels/`. A student's own route whose first segment is a parameter answers there too, so a web page can run it, and
   over a WebSocket read it, with authentication on. Reproduced in Chromium. The shipped pages
   say that `/channels/` is not checked, but not that such a route answers there. **Decided by the user on 2026-12-23: fix code and
-  text before 0.7.1, in T-0060 (epic 0002).** That ticket's file is on its own branch, not on `main`: until it lands, every
-  ticket of this epic on `main` reads `done`, and the epic is still **not** done.
+  text before 0.7.1, in T-0060 (epic 0002).** It landed on 2026-12-23 (#109).
 - **Five more chains cross a boundary and concern the credential of `cantus tui`** (K2, K3, K4, K6, K7). All but part of
-  K7 are in 0.7.0. T-0054 covers part of K6; the rest has no ticket.
+  K7 are in 0.7.0. T-0054 covers part of K6 and is widened for the rest in `e877223` on `tickets/T-0056/bounded-lists-and-text`; K2, K3, K4 and K7 are an
+  exception (OQ-027).
 - **Two chains were missed and are added: K22 and K23 (check).** A student's own page that repeats its input gives any web page
   the Tools of a default server (run in Chrome); copying the app's routes into another application with `include_router` drops the guard, once that
   application starts. Both are in 0.7.0.
 - **K5, K8 to K12 and K15 to K17 cross a boundary too.** They are residual risks whose single findings the tickets accepted, documented or put out of
-  scope; K17 is stated on no page of `main`. Under `review.md` they, K22 and K23 need a ticket each or the user's exception (decision 4, OQ-024).
+  scope. Under `review.md` they, K22 and K23 need a ticket each; the user accepted them instead, as exceptions (OQ-026).
 - K13, K14 and K18 to K21 cross none by themselves, or are outside the epic.
 - Epic 0001's three crossing chains are closed for what they described: C2 (a web page running a Tool on the default
   server, AC-14, run in Chromium), C5 (documentation routes under auth, AC-09) and the unguarded bind of C1 (AC-01, AC-07).
@@ -128,7 +131,7 @@ httpx drops `Authorization` across origins but not `X-API-Key` (read); epic 0005
 
 ## Residual risks that hold
 
-The last column says how the tickets disposed of the single findings. As chains none is accepted yet: decision 4.
+The last column says how the tickets disposed of the single findings. As chains the user accepted them on 2026-12-23: OQ-026.
 
 | Id | What holds | Evidence | Disclosed | In the tickets |
 |---|---|---|---|---|
@@ -188,7 +191,7 @@ here; ids come from the coordinating session.
    until it lands. When it does, that ticket adds its result here. **Result (T-0060):** closed. The exemption holds only when the
    route that serves the request is declared under `/channels/`; a path no route serves is checked. Run on a real `cantus serve`
    and in Chromium against `main` and 0.7.0 (`reports/T-0060/stage8/README.md`). What is left needs a student's middleware that
-   rewrites the request, or a matcher of the student's own (`review/security-T-0060.md`, S3).
+   rewrites the request, or a matcher of the student's own (`review/security-T-0060.md`, S3); the user accepted it (OQ-026).
 2. **K2, K3, K4, K7: where does the client-side work go?** It is new behaviour: no proxy for loopback, hiding the known credential in server text, saying
    when a server that was up has changed. The first version said "one ticket in epic 0005" and left out an obstacle: that epic's spec is
    frozen (`.proj.specs/0005-tui-availability/ticket-rules.md`, section 1) and its trust boundary (`.proj.specs/0005-tui-availability/spec.en.md:309-314`) names "the token in the environment" among what is protected
@@ -199,11 +202,16 @@ here; ids come from the coordinating session.
    - (b) a new epic with its own spec, for who receives the credential. Clean, it can take K5, and it would be the first use of P-3; slower.
    - (c) an exception recorded here, with terms as in decision 4, resting on T-0061's text until the work has a home.
 
-   Not decided. Whichever it is, the code ships after 0.7.1.
+   **Outcome:** (c), decided by the user on 2026-12-23, with an end: the first epic that enters stage 1 or stage 4 after 0.7.1 opens the ticket or decides where
+   the work goes. The user's words, and the text each answered, are in OQ-027. The code ships after 0.7.1.
 3. **K6.** Recommended: keep the decision to ship T-0054 after 0.7.1, and widen the ticket to a proxy URL's password,
    `SSL_CERT_FILE` and the `api-key` redirect.
+   **Outcome:** the coordinating session asked 「K6 剩下的部分（當掉畫面印出 proxy 網址裡的密碼）：擴大 T-0054 處理。」 and the user answered 「三項都照建議」 (2026-12-23, relayed to T-0059). The question
+   named the proxy password only; T-0054's deliverable ("Whatever makes `cantus tui` fail, the token is not on the screen") already takes in the other two by its
+   words, without naming them. K6 then rests on T-0054 as widened. The widened text is in commit `e877223` on the branch `tickets/T-0056/bounded-lists-and-text` (#102), pushed; it reaches `main` only with that
+   pull request, after the v0.7.1 tag.
 4. **Accept K5, K8 to K12, K15 and K16 as residual risks?** The table below proposes the terms, one line each; nothing is accepted until the user
-   says so. For every line: it is read again at the next release's security review (ADR-0013, item 1). A second case for OQ-024.
+   says so. For every line: it is read again at the next release's security review (ADR-0013, item 1; **wrong, see OQ-026: that review does not read them**). A second case for OQ-024.
    **K17 is not proposed for acceptance yet:** `serve.md:455` says the opposite, and D-7 is not on `main`. **K22 and K23 are not proposed either:** the serve page
    states the principle behind each (`:242`, `:215`) but not the case (D-12, D-13); the options are a sentence now and acceptance after, or a ticket.
 
@@ -218,12 +226,96 @@ here; ids come from the coordinating session.
    | K15 | the wording of the refusal records or the allow lists change | no, it warns about `allowed_origins` only / yes (`serve.md:222`, `:246`) |
    | K16 | cantus adds a `GET` route that changes state, or a page shows a student's `GET` route that does | yes / yes (`serve.md:240`, `:267`) |
 
-   The disclosure column is the check's finding for the CHANGELOG, and the pages cited in the tables above.
-5. **Text before 0.7.1.** Decided for D-1 to D-7 and D-9 (user, 2026-12-23, 「開 T-0061」, as that ticket records). **Open: D-8 and D-10 to D-13.** Recommended: D-8 before
+   The disclosure column is the check's finding for the CHANGELOG, and the pages cited in the tables above. Since then T-0061 put K5 and K8 on the pages, and K17, K22 and
+   K23 on the serve page.
+   **Outcome:** accepted by the user on 2026-12-23, K17, K22 and K23 with them. **OQ-026 holds the terms and replaces the table above**: K8 and K12 say there how to check them, and the
+   last three reopen when the serve page stops naming them.
+5. **Text before 0.7.1.** Decided for D-1 to D-7 and D-9 (user, 2026-12-23, 「開 T-0061」, as that ticket records). D-8 and D-10 to D-13 were open. Recommended: D-8 before
    0.7.1, because three channel pages promise a `403` that 0.7.0 does not give; D-10, D-12 and D-13 in the same ticket, one sentence each. The list is in the appendix.
+   **Outcome:** T-0061 took D-10 to D-13 as well and landed (#108), and D-8 belongs in the release commit of 0.7.1. Both were added by the coordinating session, which says it reported
+   them to the user; the user was not asked about these rows by themselves.
 
-Answers alone do not close the epic: `review.md` wants a ticket **open** for each crossing chain, or an exception recorded. Until T-0060 has landed and that
-holds for K2 to K12, K15 to K17, K22 and K23, it is not done.
+### What the epic needed
+
+`review.md` wants a ticket open for each crossing chain and has no clause for an exception. The exceptions below are what OQ-024 records: the user's decisions, not something the rule allows:
+
+| Chains | Covered by |
+|---|---|
+| K1 | T-0060, done (#109). **What is left of it (T-0060's S3)** has a security report's disposition, "accepted residual, low", and a sentence on the serve page ("Middleware you add"), and since the user's third, fourth and fifth answers (numbered in OQ-026) an exception, OQ-026. (T-0060's own "left open, by decision" was the session's) |
+| K2, K3, K4, K7 | exception, OQ-027 |
+| K5, K8 to K12, K15 to K17, K22, K23 | exception, OQ-026 |
+| K6 | T-0054, open on `main`; its wider text for the proxy password is `e877223` on the pushed branch `tickets/T-0056/bounded-lists-and-text` (#102) |
+| K13, K14, K18 to K21 | none needed: no boundary of their own, or outside the epic |
+
+**S3** (`.proj.specs/0000-maintenance/reports/T-0063/s3.txt`), three forms, each with a route declared under `/channels/` and code of the student's own:
+
+- (a) middleware that sends that path to a Tool: with auth `none` the Tool runs.
+- (b) middleware that sends it to another route of the student's, or changes the method (run) or a header (read, `security-T-0060.md` S3) so that another route answers: that route runs, with auth `none` and `bearer`.
+- (c) a route class (run), or a router class nested in the router (read, `cantus/serve/_guard.py`), whose `matches()` declines a request that a wider route of the same included router, such as `/{a}/{b}`, then serves: that
+  route runs, with auth `none` and `bearer`. On FastAPI versions that copy an included router's routes this does not happen (read).
+
+What is skipped is the guard's own checks: remote gate, `Host`, `Origin`, JSON only. The credential check that a route carries itself still runs. So with auth `bearer` a Tool, or a target that lists `require_auth`, answers 401
+to a request without the token.
+
+Who gets through that would be refused at the target's own path:
+
+| Sender | auth `none` | auth `bearer`, target without `require_auth` | auth `bearer`, a Tool or a target with `require_auth` |
+|---|---|---|---|
+| a web page without the token (cross-site or DNS rebinding) | yes | yes | no |
+| a DNS rebinding page that has the valid token | yes | yes | yes (at its own path 400, or 403 if the page adds `X-Forwarded-For`) |
+| a caller through a tunnel, without the token | yes | yes, unless `allowed_hosts` names the tunnel (then the route answers directly as well: K10) | no |
+| a caller from the LAN, without the token | yes, if the server can be reached there | no: the route answers it directly as well | no |
+
+`cantus serve` does not start on a non-loopback address with auth `none` unless the opt-out is set, and with the opt-out the remote gate is open anyway (read). So the LAN cell under `none` needs a server that the student starts
+on such an address while `Settings.host` still says loopback. Nothing stops `uvicorn.run(app, host="0.0.0.0")`, which a student who adds such middleware may well write.
+
+A plain cross-site page cannot send the token as long as its preflight is refused: 405 without a CORS header in the one shape of (a) that was run for this. It can where the student's code answers the
+preflight: their CORS middleware (K1's analysis), or a channel route that answers `OPTIONS` with CORS headers while the middleware rewrites `POST` only (run: the `POST` with the token then runs the Tool). And where the target of
+(b) accepts `OPTIONS`, the preflight itself runs it, with auth `none` and `bearer` (run).
+
+WebSocket: (b) was run, (c) was not. The page and the tunnel read the student's socket, with auth `none` and `bearer`; under `bearer` a LAN caller reads it directly as well. `require_auth` is no way out there:
+`Depends(require_auth)` on a WebSocket route ends every handshake in a `TypeError` (run). `api-key` behaves as `bearer` where it was run: (a), and (b) with and without `require_auth`, for a cross-site page and a tunnel.
+
+Every row was run in process with a test client, on the FastAPI version in the first line of `s3.txt`. None was run in a browser, over a socket, through a real tunnel or from a real LAN: the LAN is an address and the tunnel is
+headers.
+
+With the middleware of (a) alone, and no route under `/channels/`, all six requests of the probe are refused; only the JSON rule is lost, and only to a program that sends no `Origin`, which can send JSON anyway
+(`reports/T-0059/s3.txt`). In 0.7.0 nothing was checked at all. It is of K23's kind, a student's own construction, and the serve page warns of it.
+
+Against what the user was told when accepting (「開了 bearer 也擋不住」, and a web page as the sender), the effect of `require_auth` makes the risk **narrower**; the tunnel, the LAN, the page with the token and WebSocket routes make it **wider**
+("After the closing", below).
+
+T-0060's thirteen items were read for this record, not put through new passes. S5 leads to K10 (it adds a name to `allowed_hosts`), S2 is on the serve page, and S3 is the only one that feeds a
+crossing chain and had no owner; OQ-026 has it now.
+
+**Does the epic have to wait for T-0054's wider text on `main`?** `review.md` says that such a chain "opens a ticket before the epic is called done". It does not say that the ticket's text must be on
+`main`, and epic 0001 was "not called done until T-0027's ticket file is committed on its
+ticket branch" (its `chain-analysis.md:248-249`), not until it was on `main`. T-0054 is open on `main` and its wider text is committed and pushed. So by the letter the epic need
+not wait. That was this session's reading; the user confirmed it with the closing word.
+
+**Agreed by the user.** T-0059's session put these three points to the user on 2026-12-23 and asked 「這三點都同意，並在 PR #112 合入後關閉 epic 0002 嗎？」. The user answered 「三點都同意」, in that session:
+
+1. **S3** is accepted, reopened when the serve page stops naming it. The user had been told form (a) only, and not the condition. The session said so, described (b) and (c) and the condition, and asked
+   「K1 剩下的另外兩種情形，也比照接受嗎？」; the user answered 「也接受」 the same day, and 「比照接受」 to the coordinating session, which had put the condition in its question.
+2. **K8's sentence** is read as "a page that recommends doing both".
+3. **The epic can be closed**, with T-0054's wider text (`e877223`, on `tickets/T-0056/bounded-lists-and-text`) taken as sufficient, and AC-15's second LAN machine left unrun, as decided on 2026-12-10.
+
+**Epic 0002 is closed.** #112, which the closing question named, was merged without the last two answers: its head `98ecc62` became `f260be5` on `main`, and that text says that the epic is not
+closed. #113 carried them (head `5317c0a`, on `main` as `5363667`), merged on 2026-12-23 on the user's own word to T-0059's session, 「merge #113」. The user's closing word came before (b) and (c) were known. That it still
+stands after them is an inference, from three things: the message on (b) and (c) said 「不接受的話，就要開票修，epic 0002 會等那張票開出來才能關。」 (quoted in T-0063); they were accepted, twice; and #113, whose text says that the epic is closed and
+describes all three forms, was then merged on the user's word. The inference covers the three forms; for the wider group of senders the user said it themselves (below).
+
+**After the closing.** The message that reported the merge told the user what #113 did not say: that callers from the LAN and through a tunnel can use S3 as well, and that `require_auth` on the target stops those without the
+token when auth is on. It added 「如果這會改變你『也接受』的決定，請告訴我。」 and proposed a corrections-only pull request. The user answered 「做更正 PR」. That is an order for T-0063; it is not recorded as an
+acceptance of the wider group of senders. It was not unknown: the boundary table above lists K1 under other computers and tunnels. The questions left it out, and for these
+three forms it was measured only afterwards. The page with the token and the WebSocket route are new to the user with T-0063's pull request.
+
+**Accepted by the user on 2026-12-23, in a fifth answer.** T-0059's session described the four kinds of sender with their limits (quoted in T-0063), offered a ticket as the other way, and asked 「K1 漏講的四種來源要比照接受，並讓 epic 0002 維持關閉嗎？」. The user:
+「比照接受」. The condition is the same: the serve page no longer says so. So the epic stays closed on the user's word, given with all of this known. Still not measured, as the user was told: (c) for a WebSocket, and anything
+in a real browser, tunnel or LAN.
+
+Not in the way by any rule, but without an owner until the user says what happens to them: the 17 proposals, the OQ-025 table and the work items of `retrospective.md`. Epic 0001 closed with such
+items deferred to a named stage 1 and indexed in one open question (OQ-016).
 
 ## Finding inventory
 
@@ -241,9 +333,8 @@ Listed candidates 83, added by the filters 14, T-0037's delta review 6: 103 item
 
 ## Appendix: text to correct before 0.7.1
 
-Owner, as T-0061's ticket stood on its branch on 2026-12-23 (`0041de8`): D-1 to D-7 and D-9 are in T-0061. **D-8, D-10, D-12 and D-13 have no
-owner yet, and the user has not decided on them**; the coordinating session hands them on. D-8 has to be settled before 0.7.1. D-11 is left to epic 0005, which edits that
-page after 0.7.1, unless the user wants it earlier. T-0061 measured again, and its wording replaces this list's where they differ. Lines are those of `main` at `76aec0f`. Each page under
+**All but D-8 are done:** T-0061 landed them on 2026-12-23 (#108). D-8 is for the release commit of 0.7.1, as T-0061 records. The rows below are kept as written before that, with the
+line numbers of then. T-0061 measured again, and its wording replaces this list's where they differ. Lines are those of `main` at `76aec0f`. Each page under
 `docs/site/` has a mirror under `docs/site/zh-tw/`; the same line number holds the same text there for every row below.
 K1's sentences (`serve.md:206`, `:212`, `:213`, the guide's `:614-615`) belong to T-0060, not to this list.
 
@@ -269,12 +360,22 @@ Not in the list because they become true or false only at the release: the sampl
 
 - **結論**：沒有任何一項讓 0.7.1 比 0.7.0 更危險，但找到一個新防線的缺口（K1）。你已決定發版前修，票是 T-0060。
 - **K1 是什麼**：所有以 `/channels/` 開頭的路徑都不檢查。學生若自己寫了 `/{agent}/run` 或 `/{room}/ws` 這種「第一段是參數」的路由，
-  網頁就能從 `/channels/run` 進去執行它；WebSocket 版本連回應都讀得到，開了 bearer 也一樣。已在 Chromium 實測。cantus 自己的 Tool
-  路由不受影響。0.7.0 本來就沒有任何檢查，所以不是變糟；文件有寫 `/channels/` 不檢查，但沒說這種路由也會落在那裡。
+  網頁就能從 `/channels/run` 進去執行它（收尾當時的情形，T-0060 已修好）；WebSocket 版本連回應都讀得到，開了 bearer 也一樣。已在 Chromium 實測。cantus 自己的 Tool
+  路由不受影響。0.7.0 本來就沒有任何檢查，所以不是變糟；文件當時有寫 `/channels/` 不檢查，但沒說這種路由也會落在那裡（T-0060 已補上）。
 - **其餘跨邊界的**：多半是 `cantus tui` 的憑證跑到不該去的地方（proxy、同一台電腦的別人、當機畫面、別人的 server）。0.7.0 幾乎都一樣。
 - **驗證後補上的兩條**：K22，學生自己的網頁若把輸入原樣輸出，任何網頁都能經由它執行 Tool（沒開 auth 時，Chrome 實測）；K23，用
   `include_router` 把 cantus 的路由搬進別的應用程式時，外層程式預設起不來；設了 `app.state.channels` 或關掉 lifespan 就會啟動，
-  而且完全沒有檢查。0.7.0 都一樣；文件寫了原則，沒寫這兩種情況。
-- **還要你決定**：憑證那幾條的程式修正放哪裡（第 2 項，三個選項）、T-0054 要不要擴大範圍、K5、K8 到 K12、K15、K16 要不要照表列的條件接受。
-  K17、K22、K23 現在不建議接受：先寫進文件再決定，或開票修程式。文字修正中，D-1 到 D-7 與 D-9 由 T-0061 處理；
-  D-8 與 D-10 到 D-13 還沒有負責的票，其中 D-8（channel 頁的版本下限）要在 0.7.1 之前決定。
+  而且完全沒有檢查。0.7.0 都一樣；T-0061 已把這兩種情況寫進 serve 頁。
+- **你已經決定的（2026-12-23）**：K1 修好了（T-0060）。K2、K3、K4、K7 先記為例外，最遲由 0.7.1 之後第一個進入 stage 1 或 stage 4 的 epic 處理（OQ-027）。
+  K5、K8 到 K12、K15 到 K17、K22、K23 接受，條件在 OQ-026。K6 剩下的部分由擴大後的 T-0054 處理。
+- **你同意關閉（2026-12-23）**：你確認 K8 的條件讀成「某頁建議兩件一起做」，並同意 T-0054 擴大後的文字先留在分支 `tickets/T-0056/bounded-lists-and-text`（`e877223`）、AC-15 的第二台機器維持不跑。
+  Epic 0002 已關閉：你說可以關的時候還不知道 K1 剩下的後兩種寫法，後來你接受了它們，並直接要求合入寫明關閉的 #113。所以「關閉的決定在你知道三種寫法之後仍然成立」當時是推論；第五次回答時，你在知道全部情形後同意維持關閉。
+- **你接受的 K1 剩下的情形**，都要有 `/channels/` 底下的路由，再加上你自己寫的程式；serve 頁已提醒這些寫法：
+  - 你的 middleware 把請求改寫到 Tool，或改寫到你的另一條路由；或自訂 `matches()` 的路由類別拒絕請求後，由較寬的路由接手。
+  - 你接受之後才補充的說明（範圍變窄）：被跳過的是 server 自己的檢查（遠端、`Host`、`Origin`、只收 JSON）。路由自己的 `require_auth` 仍然有效：開了 bearer 時，Tool 與加了 `require_auth` 的路由會擋下沒有 token 的人。
+- **提問時漏講的來源，你在 2026-12-23 第五次回答時接受了**（「比照接受」，條件相同，epic 0002 維持關閉，OQ-026）：
+  - 不只網頁，從 tunnel 進來的人也做得到；開了 bearer 時，目標路由沒加 `require_auth` 就也一樣（若 `allowed_hosts` 已列出 tunnel 的名稱，本來就能直接呼叫，那是你已接受的 K10）。
+  - 沒開 auth 時，從 LAN 進來的人也做得到，前提是你自己用 uvicorn 把 server 開在對外位址。`cantus serve` 不會這樣啟動，但自己用 uvicorn 時沒有東西會擋。
+  - DNS rebinding 的網頁若拿到有效 token，連 Tool 和加了 `require_auth` 的路由都能執行。一般的外站網頁通常不行，因為瀏覽器的 preflight 會被拒絕；但你自己的程式若回應 preflight（CORS middleware，或 channel 路由自己處理 `OPTIONS`），就可以。
+  - middleware 把 WebSocket 連線改寫到你的另一條 WebSocket 路由時，網頁和 tunnel 來的人開了 bearer 也讀得到；`require_auth` 不能用在 WebSocket。自訂 `matches()` 的寫法沒有對 WebSocket 量過。
+- **關閉後還要記得的**：0.7.1 發版前手動看一次 OQ-026 的表；0.7.1 之後第一個進入 stage 1 或 stage 4 的 epic 要處理 OQ-027；17 項流程提案、OQ-025 與回顧裡的待辦還沒有決定。

@@ -68,9 +68,11 @@ def load_chat_model(spec: str, **kwargs: Any) -> ChatModel:
     Raises:
         ValueError: if `spec` is malformed or the provider prefix is
             unsupported.
-        ImportError: if the adapter module's optional dependency is not
-            installed; the message contains the exact installation hint
-            ``pip install "cantus-agent[<extras-group>]"``.
+        ImportError: for ``ollama``, ``omlx`` and ``mlx``, if the optional
+            dependency is not installed; the message contains the exact
+            installation hint ``pip install "cantus-agent[<extras-group>]"``.
+            The other providers import their SDK on the first call, which
+            then raises Python's own import error, without that hint.
     """
     provider, model_id = _parse_spec(spec)
 
