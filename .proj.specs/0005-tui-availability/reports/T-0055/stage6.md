@@ -61,4 +61,24 @@ One `harness-reviewer` (`claude-opus-5-6`, fresh context) on `74f11bf..8a731e4`,
 | F12 | The Chinese page has one word for two things | low | Fixed: the header is the first line there, as elsewhere on that page |
 | F13 | A row without an id shows `?`, not `(loading…)` | low | Not added: the section on odd data explains `?` |
 
-The security review (`review/security-T-0055.md`) brought two more changes of `widgets.py`: copying a selection that is gone, and the kept lines with a selection.
+The security review (`review/security-T-0055.md`) brought two more changes of `widgets.py`: a selection whose text is gone, and the kept lines with a selection.
+
+## The second delta review
+
+One `harness-reviewer` (`claude-opus-5-6`, fresh context) on `8a731e4..a75ad0b`, security and availability first. It ran nothing. No finding of high impact.
+
+| Id | Finding | Impact | Disposition |
+|---|---|---|---|
+| D1 | "Copies nothing" is not true: `Ctrl+C` then puts an empty text on the clipboard. The coordinating session had asked the same | medium | **Fixed,** red first (`copied: ('',)`). The pane now forgets a selection when its new text has nothing there, with Textual's public `Screen.selections`; the override of `get_selection` is gone |
+| D2 | The outputs of mutations and of red and green are older than the code | medium | They are made again on the last code, and committed with it |
+| D3 | A selection that is partly there still copies less than it marks | low | Not changed: Textual's own behaviour, as before |
+| D4 | The security report says too much about the quick drawing: dragging still lays out every line | low | Corrected there |
+| D5 | Kinds of selections, and its style, are not tested | low | Fixed: seven selections and another theme, with a mutation |
+| D6 | Only the Inspector's selection is tested | low | Fixed: Health too |
+| D7 | The new case of the empty list cannot fail without the bound | low | True: the result is the same there. It stays as a guard of the result; the other case has the mutation |
+| D8 | The page's sentence on 0.7.1 covers too much | low | Fixed on both pages |
+| D9 | The plan does not know the two changes | low | "Changes since" in the plan |
+| D10 | `suppress` covers more than it needs | low | Gone with the override |
+| D11 | `update_sessions` before the pane is mounted fails | low | Not changed: as before this ticket |
+| D12 | The page's list of known crashes of 0.7.1 lacks the one of `Ctrl+C` | low | Noted for T-0057 in the ticket |
+

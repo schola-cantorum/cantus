@@ -55,7 +55,11 @@ MUTATIONS = [
     ("kept lines for another padding", "6d", [(W, RULES, '("text_align", "text_overflow", "text_wrap")')], "plain_text"),
     ("kept lines for another style", "6d", [(W, "(width, style, options.post_style, selected)", "(width, options.post_style, selected)")], "plain_text"),
     ("kept lines for another selection by mouse", "6d", [(W, "        selected = options.selection, options.selection_style\n", "        selected = None\n")], "plain_text"),
-    ("copying a selection that is gone ends the app", "17", [(W, "        with suppress(IndexError):\n            return super().get_selection(selection)\n        return None\n", "        return super().get_selection(selection)\n")], "copying_what"),
+    ("a selection whose text is gone stays", "stage 7", [(W, "        self._drop_lost_selection()\n", "")], "mouse_selects or another_pane_stays or forget_as_well"),
+    ("only a selection that would raise is forgotten", "stage 7", [(W, "            if selection.extract(self.body):\n                return\n", "            selection.extract(self.body)\n            return\n")], "mouse_selects"),
+    ("every selection is forgotten", "stage 7", [(W, "            if selection.extract(self.body):\n                return\n", "            pass\n")], "mouse_selects"),
+    ("the selections of all panes are forgotten", "stage 7", [(W, "        self.screen.selections = others\n", "        self.screen.selections = {}\n")], "another_pane_stays"),
+    ("kept lines for another style of a selection", "6d", [(W, "selected = options.selection, options.selection_style", "selected = options.selection")], "plain_text"),
     ("the empty first line is drawn", "6d", [(W, "options)[1:])[:height]", "options))[:height]")], "plain_text"),
     ("the empty first line counts", "6d", [(W, "self._below.get_height(rules, width) - 1", "self._below.get_height(rules, width)")], "plain_text"),
     ("another column is a selection", "7", [(W, "        if old.row != new.row and not", "        if old != new and not")], "another_column"),
@@ -89,7 +93,7 @@ MUTATIONS = [
     ("nothing is asked for when a refresh failed", "16", [(A, "        self._start_trace(rebuilt=True)\n", "        if snapshot is not None:\n            self._start_trace(rebuilt=True)\n")], "all_the_same"),
     ("the run is kept only when it could be drawn", "17", [(A, SAME, "        same = selection == self._shown\n"), (A, "        self._inspector.show_run(run_id, session, *self._below)\n", "        self._inspector.show_run(run_id, session, *self._below)\n        self._shown = self._selection()\n")], "drawing_fails"),
     ("an answer of another kind ends the app", "17", [(A, "        def update() -> None:\n" + KEPT, "        self._below = result.data, _trace_problem(result)\n\n        def update() -> None:\n")], "no_result"),
-    ("the page does not say (loading…)", "19", [(D, "下面顯示 `(loading…)`", "下面顯示 `(loading)`"), (D, "`(loading…)` 就可能", "它就可能")], PAGE),
+    ("the page does not say (loading…)", "19", [(D, "下面顯示 `(loading…)`", "下面顯示 `(loading)`"), (D, "`(loading…)` 就可能", "它就可能"), (D, "`(loading…)`、第一行", "它、第一行")], PAGE),
 ]
 
 # Those of T-0049 that no longer find their text, in their new form.

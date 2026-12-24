@@ -51,7 +51,6 @@ from cantus.tui._text import (
 if TYPE_CHECKING:
     from textual.coordinate import Coordinate
     from textual.css.styles import RulesMap
-    from textual.selection import Selection
     from textual.strip import Strip
     from textual.style import Style
     from textual.visual import RenderOptions
@@ -300,15 +299,22 @@ class _TextPane(Static):
         content = Content(text) if isinstance(text, str) else text
         self.body = content.plain
         self.update(content)
+        self._drop_lost_selection()
         _set_title(self, bounded)
 
-    def get_selection(self, selection: Selection) -> tuple[str, str] | None:
-        """What Ctrl+C copies. Nothing when the text has become too short for what the mouse had
-        selected before: Textual would raise, and end the app.
+    def _drop_lost_selection(self) -> None:
+        """Forget what the mouse had selected when the new text has nothing there.
+
+        Otherwise Ctrl+C would empty the clipboard, or raise in Textual and end the app.
         """
-        with suppress(IndexError):
-            return super().get_selection(selection)
-        return None
+        selection = self.text_selection if self.is_attached else None
+        if selection is None:
+            return
+        with suppress(IndexError):  # raised when the selection begins just below the text
+            if selection.extract(self.body):
+                return
+        others = {pane: kept for pane, kept in self.screen.selections.items() if pane is not self}
+        self.screen.selections = others
 
     def mark_malformed(self) -> None:
         """Show ``?`` in place of the pane's lines."""

@@ -20,8 +20,8 @@ from textual.widgets import DataTable, TabbedContent  # noqa: E402
 
 from cantus.tui import widgets  # noqa: E402
 from cantus.tui.client import FetchResult  # noqa: E402
-from cantus.tui.widgets import InspectorPane, SessionsPane  # noqa: E402
-from tests.tui.held import HeldClient, answer, limited, roll_up, sessions, shown, trace, tui, use_tasks  # noqa: E402
+from cantus.tui.widgets import HealthPane, InspectorPane, SessionsPane  # noqa: E402
+from tests.tui.held import ByHand, HeldClient, answer, limited, roll_up, sessions, shown, trace, tui, use_tasks  # noqa: E402
 from tests.tui.test_background import EAGER, NOBODY, CancelsAtOnce, Counting  # noqa: E402
 
 pytestmark = pytest.mark.filterwarnings("error::cantus.CantusDeprecationWarning")
@@ -273,12 +273,16 @@ def _wide(app: App[None], pane: InspectorPane) -> None:
     pane.styles.width = "1fr"
 
 
-def _selected(app: App[None], pane: InspectorPane) -> None:
-    app.screen.selections = {pane: Selection(Offset(1, 0), Offset(4, 3))}
+def _selection(begin: tuple[int, int] | None, end: tuple[int, int] | None) -> Any:
+    def change(app: App[None], pane: InspectorPane) -> None:
+        app.screen.selections = {pane: Selection(begin and Offset(*begin), end and Offset(*end))}
+
+    change.__name__ = f"selected from {begin} to {end}"
+    return change
 
 
-def _more_selected(app: App[None], pane: InspectorPane) -> None:
-    app.screen.selections = {pane: Selection(Offset(3, 0), None)}
+def _other_theme(app: App[None], pane: InspectorPane) -> None:
+    app.theme = "textual-light"
 
 
 def _rule(name: str, value: Any) -> Any:
@@ -290,8 +294,12 @@ def _rule(name: str, value: Any) -> Any:
 
 
 LONG = {"steps": [{"index": i, "kind": "天地", "summary": "word\t" * i} for i in range(20)]}
+SELECTIONS = [
+    _selection(*ends)
+    for ends in [((1, 0), (4, 0)), ((1, 0), (4, 3)), ((0, 1), (3, 2)), ((2, 3), None), (None, (3, 2)), (None, None), ((1, 2), (90, 99))]
+]
 CHANGES = [_new_header, _shorter_header, _new_lines, _narrow, _wide, _rule("color", "red"), _rule("background", "blue")]
-CHANGES += [_rule("text_align", "right"), _rule("line_pad", 3), _rule("text_wrap", "nowrap"), _rule("text_overflow", "ellipsis"), _selected, _more_selected, _new_header]
+CHANGES += [_rule("text_align", "right"), _rule("line_pad", 3), _rule("text_wrap", "nowrap"), _rule("text_overflow", "ellipsis"), *SELECTIONS, _other_theme, _new_header]
 
 
 @limited
@@ -957,31 +965,83 @@ async def test_a_key_in_an_empty_list_changes_nothing(key: str, empty_again: boo
         assert (sessions(app).cursor_row, shown(app)) == (0, run("r0", steps("steps of r0")))
 
 
+class Copies(ByHand):
+    """Notes what reaches the clipboard."""
+
+    copied: tuple[str, ...] = ()
+
+    def copy_to_clipboard(self, text: str) -> None:
+        self.copied += (text,)
+
+
 @limited
 @pytest.mark.parametrize("by", ["another run", "a refresh"])
-async def test_copying_what_was_selected_before_the_text_got_shorter(by: str) -> None:
+@pytest.mark.parametrize(
+    ("begin", "end", "copied"),
+    [
+        ((1, 3), (15, 6), ()),
+        ((1, 7), (15, 9), ()),
+        ((15, 2), (19, 2), ()),
+        ((0, 0), (3, 0), ("run",)),
+        ((0, 0), (15, 6), (run("r1"),)),
+    ],
+    ids=["just below the new text", "further below", "right of it", "in the header", "all"],
+)
+async def test_the_mouse_selects_nothing_that_is_gone(
+    by: str, begin: tuple[int, int], end: tuple[int, int], copied: tuple[str, ...]
+) -> None:
+    """Else Ctrl+C would empty the clipboard, or end the app."""
     client = HeldClient()
-    app = tui(client)
+    app = tui(client, Copies)
     async with app.run_test(size=(140, 40)) as pilot:
         await pilot.pause()
-        sessions(app).focus()
         client.hold = {"trace"}
-        await pilot.press("enter")
-        client.last("trace").let(answer({"steps": [{"index": i, "summary": f"step {i}"} for i in range(9)]}))
+        await pilot.press("5", "r")
+        client.last("trace").let(answer({"steps": [{"index": i, "summary": f"a longer step {i}"} for i in range(9)]}))
         await pilot.pause()
-        pane = app.query_one(InspectorPane)
-        await pilot.mouse_down(pane, offset=(2, 4))
-        await pilot.hover(pane, offset=(12, 7))
-        await pilot.mouse_up(pane, offset=(12, 7))
-        app.screen.action_copy_text()
-        assert "step 2" in app.clipboard and "step 0" not in app.clipboard
+        app.screen.selections = {app.query_one(InspectorPane): Selection(Offset(*begin), Offset(*end))}
+        await pilot.press("ctrl+c")
+        assert any(app.copied), "it was there before"
+        app.copied = ()
         if by == "another run":
             sessions(app).move_cursor(row=1)
         else:
-            client.roll_up = roll_up("n0")
-            app.simulate_key("r")
+            client.roll_up = roll_up("r1")
+            await pilot.press("r")
         await pilot.pause()
-        assert shown(app).endswith(LOADING)
+        assert shown(app) == run("r1")
+        await pilot.press("ctrl+c", "p")
+        assert (app.copied, app.paused) == (copied, True), "and the app still runs"
+
+
+@limited
+async def test_what_is_selected_in_another_pane_stays() -> None:
+    client = HeldClient()
+    app = tui(client, Copies)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        client.hold = {"trace"}
+        health = app.query_one(HealthPane)
+        below = Selection(Offset(1, 3), None)
+        app.screen.selections = {app.query_one(InspectorPane): below, health: Selection(Offset(0, 0), Offset(2, 0))}
+        sessions(app).move_cursor(row=1)
+        await pilot.pause()
         await pilot.press("ctrl+c")
-        await pilot.press("p")
-        assert app.paused, "the app still runs"
+        assert app.copied == ("up",)
+
+
+@limited
+async def test_the_other_panes_of_text_forget_as_well() -> None:
+    client = HeldClient()
+    app = tui(client, Copies)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        app.screen.selections = {app.query_one(HealthPane): Selection(Offset(0, 1), None)}
+        await pilot.press("ctrl+c")
+        assert any(app.copied)
+        app.copied, client.roll_up = (), FetchResult(ok=False, error="ConnectError: x")
+        client.health = client.snapshot  # type: ignore[method-assign]
+        await pilot.press("r")
+        assert "down (server unreachable)" in str(app.query_one(HealthPane).visual)
+        await pilot.press("ctrl+c")
+        assert app.copied == ()

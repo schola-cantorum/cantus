@@ -55,7 +55,7 @@ When you move to another run, the Inspector shows that run's header at once, the
 
 After a refresh, the highlight stays on the same run, also when the list has shifted. If the list no longer shows that run, the highlight goes to the first row, and the Inspector follows. When several runs have the same id, or a run has none, the TUI cannot tell them apart: the highlight stays on its row as long as the id there is the same, and otherwise goes to the first run with that id, or to the first row.
 
-This is how the release after 0.7.1 works. In 0.7.1 the Inspector goes on showing the run from before, with its steps, until the new steps have come.
+`(loading…)`, a header that is new before the steps come, and a highlight that stays on its row when ids repeat or are missing come with the release after 0.7.1. In 0.7.1 the Inspector goes on showing the run from before, with its steps, until the server has answered or the request has failed.
 
 The workflow step `summary` shown in the Inspector is a **structural projection** that `cantus serve` has already sanitized. It contains only the tool name, the argument **key names**, and the result **type name**, not argument values, result values, or raw exception messages. The TUI does not look for secrets or hide them: a server that is not an unmodified `cantus serve` can put anything there, the token you sent it included, so connect only to a server you trust.
 

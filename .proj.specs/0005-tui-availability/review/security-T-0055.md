@@ -7,8 +7,8 @@
 
 | 編號 | 內容 | 嚴重度，信心 | 處置 |
 |---|---|---|---|
-| C1 | 在 Inspector 用滑鼠選取文字，內容變短之後按 `Ctrl+C`，TUI 會當掉（`IndexError`，根因在 Textual 的 `Selection.extract`）。舊版就有，但 `(loading…)` 讓「內容剛好 3 行」變成每次換 run 都會出現，誠實的 server 也會遇到 | LOW，高（已重現） | **已修正**：文字 pane 的 `get_selection` 這時回傳 `None`，什麼都不複製。測試先紅後綠：`test_copying_what_was_selected_before_the_text_got_shorter`，另有 mutation |
-| C2 | 有滑鼠選取時不用保留的排版，每次 refresh 完整排版兩次，可能超過 1 秒 | LOW，中 | **已修正**：選取範圍也是保留排版的條件之一，不再退回慢的畫法。測試與 mutation 在第 6d 列 |
+| C1 | 在 Inspector 用滑鼠選取文字，內容變短之後按 `Ctrl+C`，TUI 會當掉（`IndexError`，根因在 Textual 的 `Selection.extract`）。舊版就有，但 `(loading…)` 讓「內容剛好 3 行」變成每次換 run 都會出現，誠實的 server 也會遇到 | LOW，高（已重現） | **已修正**：新內容在選取的位置沒有文字時，pane 會丟掉那個選取，`Ctrl+C` 就和沒有選取時一樣，不會動到剪貼簿。第一個修法會把剪貼簿清空，由統籌 session 與 delta review 發現。測試先紅後綠：`test_the_mouse_selects_nothing_that_is_gone`，另有 4 個 mutation |
+| C2 | 有滑鼠選取時不用保留的排版，每次 refresh 完整排版兩次，可能超過 1 秒 | LOW，中 | **已修正**：選取範圍也是保留排版的條件之一，所以選取沒變時，refresh 不必重排步驟。拖曳選取或取消選取時仍會整份重排，那由使用者自己觸發。測試與 mutation 在第 6d 列；有選取時的按鍵速度沒有量測 |
 | C3 | 1 秒上限還沒有在最終的程式上量過 | LOW，高（驗證缺口） | stage 8 以最後的 wheel 量測，見票的 Comments |
 | C4 | app 會留著一份解析後的回應，最多 1 MiB，估計佔 25 到 30 MB | INFO，高 | 接受：有上限，不會累積；計畫的「Not covered」已寫明 |
 | C5 | 沒有選取 run 時，pane 仍留著上一個 run 的排版 | INFO，高 | 接受：不會畫出來，下一次會先比對文字 |

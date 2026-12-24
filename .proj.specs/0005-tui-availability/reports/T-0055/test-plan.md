@@ -161,6 +161,13 @@ The first column after a refresh stays as it is. Way (a), under the conditions a
 - Several moves of the cursor that the app hears of together send one request.
 - An answer is drawn only when the cursor has not moved since it was asked for. After a move under `prevent`, outside `update_sessions`, the Inspector follows at the next refresh, `r` or Enter.
 
+## Changes since
+
+- **A selection by mouse** (stage 7, agreed by the coordinating session): what the pane keeps of its lines depends on the selection too, so a refresh does not lay them out again while text is selected; row 6d tests it. And a pane of text forgets a selection when its new text has nothing there: `Ctrl+C` ended the app or emptied the clipboard. Tests and mutations are marked "stage 7".
+- **An empty list and `Up`** (stage 6): Textual then has the cursor on row -1. `test_a_key_in_an_empty_list_changes_nothing`, with row 8.
+- An answer that is no `FetchResult` shows `?`, as before this ticket: `test_an_answer_that_is_no_result_stays_in_the_inspector`.
+- The first run of `keys.py`, after row 6d, was left out: the coordinating session settled that M4 is judged on the last wheel.
+
 ## The challenger's objections
 
 `harness-challenger` (`claude-opus-5-6`, fresh context) on the first draft: **conditional**; it would block on O1, O2, O4, O5 and, as advice, O8. It ran nothing.
