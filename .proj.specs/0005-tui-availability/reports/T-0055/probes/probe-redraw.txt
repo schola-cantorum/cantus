@@ -1,0 +1,10 @@
+== 140x40
+making the text of a trace                           median 0.007 s, most 0.007 s, n=10
+the answer                                           median 0.174 s, most 0.318 s, n=10
+the header, then the answer, in turns of their own   median 0.349 s, most 0.384 s, n=10
+load 4.4
+== 80x24
+making the text of a trace                           median 0.007 s, most 0.007 s, n=10
+the answer                                           median 0.183 s, most 0.337 s, n=10
+the header, then the answer, in turns of their own   median 0.365 s, most 0.397 s, n=10
+load 4.4
