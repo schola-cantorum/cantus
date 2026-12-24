@@ -1,0 +1,313 @@
+row 1: 4004 taken out
+    - if code in _CLOSE_CODES_THAT_STOP:
+    + if code in _CLOSE_CODES_THAT_STOP and code != 4004:
+    KILLED   by 1: test_a_code_that_forbids_reconnecting_ends_the_client[asyncio-4004]
+               AssertionError: assert 2 == 1
+row 1: 4010 taken out
+    - if code in _CLOSE_CODES_THAT_STOP:
+    + if code in _CLOSE_CODES_THAT_STOP and code != 4010:
+    KILLED   by 1: test_a_code_that_forbids_reconnecting_ends_the_client[asyncio-4010]
+               AssertionError: assert 2 == 1
+row 1: 4011 taken out
+    - if code in _CLOSE_CODES_THAT_STOP:
+    + if code in _CLOSE_CODES_THAT_STOP and code != 4011:
+    KILLED   by 1: test_a_code_that_forbids_reconnecting_ends_the_client[asyncio-4011]
+               AssertionError: assert 2 == 1
+row 1: 4012 taken out
+    - if code in _CLOSE_CODES_THAT_STOP:
+    + if code in _CLOSE_CODES_THAT_STOP and code != 4012:
+    KILLED   by 1: test_a_code_that_forbids_reconnecting_ends_the_client[asyncio-4012]
+               AssertionError: assert 2 == 1
+row 1: 4013 taken out
+    - if code in _CLOSE_CODES_THAT_STOP:
+    + if code in _CLOSE_CODES_THAT_STOP and code != 4013:
+    KILLED   by 1: test_a_code_that_forbids_reconnecting_ends_the_client[asyncio-4013]
+               AssertionError: assert 2 == 1
+row 1: 4014 taken out
+    - if code in _CLOSE_CODES_THAT_STOP:
+    + if code in _CLOSE_CODES_THAT_STOP and code != 4014:
+    KILLED   by 1: test_a_code_that_forbids_reconnecting_ends_the_client[asyncio-4014]
+               AssertionError: assert 2 == 1
+row 2: codes count only before the first READY
+    - if code in _CLOSE_CODES_THAT_STOP:
+    + if code in _CLOSE_CODES_THAT_STOP and not self._can_resume():
+    KILLED   by 2: test_a_refused_token_ends_the_client_at_any_point[asyncio-in answer to RESUME] test_a_refused_token_ends_the_client_at_any_point[asyncio-after READY]
+               AssertionError: assert not True
+row 3: every code from 4000 on stops
+    - 
+    + if (code or 0) >= 4000: / _log_stopped('x', 'y') / return
+    KILLED   by 18: test_every_other_end_reconnects[asyncio-4000] test_every_other_end_reconnects[asyncio-4001] test_every_other_end_reconnects[asyncio-4002] test_every_other_end_reconnects[asyncio-4003] test_every_other_end_reconnects[asyncio-4005] test_every_other_end_reconnect
+               AssertionError: assert False
+row 3: 4006 stops
+    - 
+    + if code == 4006: / _log_stopped('x', 'y') / return
+    KILLED   by 2: test_every_other_end_reconnects[asyncio-4006] test_every_other_end_keeps_the_session[asyncio-4006]
+               AssertionError: assert False
+row 3: a missing close frame stops
+    - 
+    + if code is None: / _log_stopped('x', 'y') / return
+    KILLED   by 2: test_every_other_end_reconnects[asyncio-lost] test_every_other_end_keeps_the_session[asyncio-lost]
+               assert False
+row 3b: the sent code is read
+    - exc.rcvd is not None: / return exc.rcvd.code
+    + exc.sent is not None: / return exc.sent.code
+    KILLED   by 3: test_only_the_received_close_code_counts[asyncio-4004 crosses the close after a missed heartbeat] test_only_the_received_close_code_counts[asyncio-4004 was only sent] test_only_the_received_close_code_counts[asyncio-nothing was received]
+               assert True is False
+row 4: 4004 and 4014 exchanged
+    - _log_stopped(*_CLOSE_CODES_THAT_STOP[code])
+    + _log_stopped(*_CLOSE_CODES_THAT_STOP[{4004: 4014, 4014: 4004}.get(code, code)])
+    KILLED   by 2: test_a_stop_prints_one_line_with_the_cause_and_the_remedy[asyncio-4004-remedy0] test_a_stop_prints_one_line_with_the_cause_and_the_remedy[asyncio-4014-remedy5]
+               AssertionError: assert '4004' in 'Discord bot stopped: the bot asks for an intent that is not enabled for it (close code
+row 4: the old line printed as well
+    - 
+    + logger.warning('Discord Gateway unexpected error: %s', exc)
+    KILLED   by 6: test_a_stop_prints_one_line_with_the_cause_and_the_remedy[asyncio-4004-remedy0] test_a_stop_prints_one_line_with_the_cause_and_the_remedy[asyncio-4010-remedy1] test_a_stop_prints_one_line_with_the_cause_and_the_remedy[asyncio-4011-remedy2] test_a_stop_prints_o
+               AssertionError: [('ERROR', 'Discord bot stopped: Discord refused the bot token (close code 4004). The rest of cantus kee
+row 5: exponent not bounded
+    - 2 ** min(attempts - 1, _MAX_BACKOFF_EXPONENT)
+    + 2 ** (attempts - 1)
+    KILLED   by 1: test_no_number_of_disconnects_ends_the_client[asyncio]
+               OverflowError: int too large to convert to float
+row 5: the wait reset at RESUMED
+    - await self._backoff_sleep(self._reconnect_delay(attempts))
+    + attempts = 1 if self._resumed else attempts / await self._backoff_sleep(self._reconnect_delay(attempts))
+    KILLED   by 1: test_no_number_of_disconnects_ends_the_client[asyncio]
+               assert [1.0, 1.0, 1....1.0, 1.0, ...] == [1, 2, 4, 8, 16, 32, ...]
+    KILLED   by 1: test_no_gateway_brings_the_logins_over_the_limit[asyncio-ended after RESUMED]
+               assert 1001 <= 726
+row 5: a wrap to 1 s at the 1024th
+    - min(attempts - 1, _MAX_BACKOFF_EXPONENT)
+    + min((attempts - 1) % 1023, _MAX_BACKOFF_EXPONENT)
+    KILLED   by 1: test_no_number_of_disconnects_ends_the_client[asyncio]
+               assert [1.0, 2.0, 4.....0, 32.0, ...] == [1, 2, 4, 8, 16, 32, ...]
+row 6: no reset at READY
+    - self._identify_failures = 0
+    + 
+    KILLED   by 2: test_only_refusals_in_a_row_end_the_client[asyncio-a session that Discord ends] test_only_refusals_in_a_row_end_the_client[asyncio-a session that is lost and cannot be resumed]
+               AssertionError: assert False
+row 6: reset only where op 9 follows READY
+    see the runner
+    KILLED   by 1: test_only_refusals_in_a_row_end_the_client[asyncio-a session that is lost and cannot be resumed]
+               AssertionError: assert False
+row 6: a refused RESUME counts
+    - raise _ResumableError(
+    + raise _IdentifyRejectedError(
+    KILLED   by 1: test_only_refusals_in_a_row_end_the_client[asyncio-a session that is lost and cannot be resumed]
+               AssertionError: assert False
+row 6: stop at 9
+    - _DEFAULT_MAX_IDENTIFY_FAILURES: Final[int] = 10
+    + _DEFAULT_MAX_IDENTIFY_FAILURES: Final[int] = 9
+    KILLED   by 2: test_only_refusals_in_a_row_end_the_client[asyncio-a session that Discord ends] test_only_refusals_in_a_row_end_the_client[asyncio-a session that is lost and cannot be resumed]
+               AssertionError: assert False
+row 6: stop at 11
+    - _DEFAULT_MAX_IDENTIFY_FAILURES: Final[int] = 10
+    + _DEFAULT_MAX_IDENTIFY_FAILURES: Final[int] = 11
+    KILLED   by 2: test_only_refusals_in_a_row_end_the_client[asyncio-a session that Discord ends] test_only_refusals_in_a_row_end_the_client[asyncio-a session that is lost and cannot be resumed]
+               AssertionError: assert 21 == (19 + 1)
+row 7: op 9 true counts
+    - raise _ResumableError("invalid session (retryable)")
+    + raise _IdentifyRejectedError("invalid session (retryable)")
+    KILLED   by 1: test_other_ends_between_refusals_neither_count_nor_reset[asyncio-op 9 true]
+               AssertionError: assert False
+row 7: a resumable end resets
+    - 
+    + self._identify_failures = 0
+    KILLED   by 3: test_other_ends_between_refusals_neither_count_nor_reset[asyncio-1000] test_other_ends_between_refusals_neither_count_nor_reset[asyncio-op 7] test_other_ends_between_refusals_neither_count_nor_reset[asyncio-op 9 true]
+               AssertionError: assert not True
+row 7: another code or a lost connection resets
+    - 
+    + self._identify_failures = 0
+    KILLED   by 2: test_other_ends_between_refusals_neither_count_nor_reset[asyncio-connection lost] test_other_ends_between_refusals_neither_count_nor_reset[asyncio-4000]
+               AssertionError: assert not True
+row 7: a lost connection counts
+    - 
+    + self._identify_failures += code is None
+    KILLED   by 1: test_other_ends_between_refusals_neither_count_nor_reset[asyncio-connection lost]
+               AssertionError: assert False
+row 8: the id is kept
+    - self._forget_session()
+    + 
+    KILLED   by 1: test_a_session_that_discord_ends_is_neither_a_refusal_nor_resumed[asyncio]
+               assert [2, 6] == [2, 2]
+row 8: it counts as a refusal
+    - 
+    + self._identify_failures += 1
+    KILLED   by 1: test_a_session_that_discord_ends_is_neither_a_refusal_nor_resumed[asyncio]
+               AssertionError: assert False
+row 8: INFO instead of WARNING
+    - logger.warning(
+    + logger.info(
+    KILLED   by 6: test_a_login_that_starts_over_is_visible[asyncio-op 9 true to IDENTIFY] test_a_login_that_starts_over_is_visible[asyncio-op 9 false after READY] test_a_login_that_starts_over_is_visible[asyncio-op 9 false to RESUME] test_a_login_that_starts_over_is_visible[asy
+               AssertionError: []
+row 8: the warning also at a stop
+    - if not self._can_resume() and not self._stop_event.is_set():
+    + if not self._can_resume():
+    KILLED   by 1: test_a_normal_stop_prints_nothing[asyncio-before READY]
+               AssertionError: assert [('WARNING', ... bot token.')] == []
+row 9: the id dropped only after a RESUME
+    - if code in _CLOSE_CODES_FOR_A_NEW_SESSION:
+    + if code in _CLOSE_CODES_FOR_A_NEW_SESSION and not self._ready:
+    KILLED   by 2: test_a_code_that_asks_for_a_new_session_starts_one[asyncio-right after READY-4007] test_a_code_that_asks_for_a_new_session_starts_one[asyncio-right after READY-4009]
+               assert [2, 6] == [2, 2]
+row 10: interval 60
+    - SECONDS: Final[float] = 120.0
+    + SECONDS: Final[float] = 60.0
+    KILLED   by 3: test_logins_stay_below_the_limit_of_a_day[asyncio-4000 before READY] test_logins_stay_below_the_limit_of_a_day[asyncio-ended right after READY] test_logins_stay_below_the_limit_of_a_day[asyncio-ended 30 s after READY]
+               AssertionError: assert 1001 <= 726
+    KILLED   by 1: test_the_interval_runs_from_the_last_login[asyncio]
+               assert 60.0 == 90
+row 10: interval 80
+    - SECONDS: Final[float] = 120.0
+    + SECONDS: Final[float] = 80.0
+    KILLED   by 3: test_logins_stay_below_the_limit_of_a_day[asyncio-4000 before READY] test_logins_stay_below_the_limit_of_a_day[asyncio-ended right after READY] test_logins_stay_below_the_limit_of_a_day[asyncio-ended 30 s after READY]
+               AssertionError: assert 1001 <= 726
+row 10: 120 s from the fourth attempt on
+    - interval = min(_MAX_IDENTIFY_INTERVAL_SECONDS, growth)
+    + interval = _MAX_IDENTIFY_INTERVAL_SECONDS if attempts >= 4 else growth
+    KILLED   by 1: test_logins_stay_below_the_limit_of_a_day[asyncio-4000 before READY]
+               assert [1.0, 2.0, 4....0, 120.0, ...] == [1, 2, 4, 8, 16, 32, ...]
+row 10: the wait reset at READY
+    - await self._backoff_sleep(self._reconnect_delay(attempts))
+    + attempts = 1 if self._ready else attempts / await self._backoff_sleep(self._reconnect_delay(attempts))
+    KILLED   by 2: test_logins_stay_below_the_limit_of_a_day[asyncio-ended right after READY] test_logins_stay_below_the_limit_of_a_day[asyncio-ended 30 s after READY]
+               AssertionError: assert 1001 <= 726
+    KILLED   by 2: test_no_gateway_brings_the_logins_over_the_limit[asyncio-op 7 and a refused RESUME] test_no_gateway_brings_the_logins_over_the_limit[asyncio-ended after RESUMED]
+               AssertionError: assert 1001 <= 726
+row 11b: a plain cap of 120
+    - interval - (monotonic() - self._last_identify_at)
+    + interval
+    KILLED   by 2: test_a_bot_that_was_online_waits_a_minute_at_most[asyncio-the last login is 10 h ago] test_a_bot_that_was_online_waits_a_minute_at_most[asyncio-only a RESUME was just refused]
+               assert 120.0 == 60
+row 11b: a RESUME recorded as a login
+    - 
+    + self._last_identify_at = monotonic()
+    KILLED   by 1: test_a_bot_that_was_online_waits_a_minute_at_most[asyncio-only a RESUME was just refused]
+               assert 120.0 == 60
+row 12: a message with the token
+    - logger.warning("Discord Gateway unexpected error: %s", exc)
+    + logger.warning("Discord Gateway unexpected error: %s %s", exc, bot_token)
+    KILLED   by 18: test_the_token_is_in_no_log_line_and_no_error[asyncio-4000] test_the_token_is_in_no_log_line_and_no_error[asyncio-4001] test_the_token_is_in_no_log_line_and_no_error[asyncio-4002] test_the_token_is_in_no_log_line_and_no_error[asyncio-4003] test_the_token_is_in
+               AssertionError: assert 'a-token-no-one-else-uses' not in 'Discord Gat...ne-else-uses'
+row 13: the wait swallows the cancel
+    - await self._backoff_sleep(self._reconnect_delay(attempts))
+    + with contextlib.suppress(asyncio.CancelledError): / await self._backoff_sleep(self._reconnect_delay(attempts))
+    KILLED   by 1: test_a_cancel_comes_out_of_the_client[asyncio-in a wait]
+               assert False
+row 14: the stop raises
+    - return
+    + raise
+    KILLED   by 1: test_a_refused_token_leaves_the_server_running[asyncio]
+               AssertionError: assert [ConnectionCl...led.'), True)] == [None]
+row 15: the start of the stop message changed
+    - "Discord bot stopped: %s
+    + "The Discord bot has stopped: %s
+    KILLED   by 6: test_the_page_quotes_what_the_client_prints[asyncio-4004-docs/site/channels/discord.md] test_the_page_quotes_what_the_client_prints[asyncio-4004-docs/site/zh-tw/channels/discord.md] test_the_page_quotes_what_the_client_prints[asyncio-4014-docs/site/channels/di
+               AssertionError: assert 'Discord bot stopped' in 'The Discord bot has stopped: Discord refused the bot token (close code 
+row 15: the start of the warning changed
+    - there is no session to continue, so the bot logs in
+    + the session is gone, so the bot logs in
+    KILLED   by 2: test_the_page_quotes_what_the_client_prints[asyncio-a login that starts over-docs/site/channels/discord.md] test_the_page_quotes_what_the_client_prints[asyncio-a login that starts over-docs/site/zh-tw/channels/discord.md]
+               AssertionError: assert 'there is no session to continue, so the bot logs in again' in 'Discord Gateway: the session is g
+row 7: a refusal is lost when the connection ends after it
+    - raise _IdentifyRejectedError( / "IDENTIFY rejected by Discord (op 9 d=false)" / )
+    + continue
+    KILLED   by 4: test_a_refusal_counts_when_the_connection_ends_right_after_it[asyncio-1000] test_a_refusal_counts_when_the_connection_ends_right_after_it[asyncio-4000] test_a_refusal_counts_when_the_connection_ends_right_after_it[asyncio-4009] test_a_refusal_counts_when_the_c
+               AssertionError: assert not True
+row 8c: the new warning beside the old one
+    - 
+    + logger.warning("there is no session to continue")
+    KILLED   by 3: test_an_end_with_a_warning_of_its_own_gets_no_second_one[asyncio-4000] test_an_end_with_a_warning_of_its_own_gets_no_second_one[asyncio-4007] test_an_end_with_a_warning_of_its_own_gets_no_second_one[asyncio-4009]
+               AssertionError: assert ['WARNING', 'WARNING'] == ['WARNING']
+row 8d: the warning although the session can be resumed
+    - if not self._can_resume() and not self._stop_event.is_set():
+    + if not self._stop_event.is_set():
+    KILLED   by 1: test_a_session_that_can_be_resumed_is_no_warning[asyncio]
+               AssertionError: assert [('WARNING', ... bot token.')] == []
+row 11b: the interval also before a RESUME
+    - self._last_identify_at is not None and not self._can_resume()
+    + self._last_identify_at is not None
+    KILLED   by 1: test_a_bot_that_was_online_waits_a_minute_at_most[asyncio-there is a session to resume]
+               assert 120.0 == 60
+row 13: a cancel in a session is swallowed
+    - raise
+    + return
+    KILLED   by 1: test_a_cancel_comes_out_of_the_client[asyncio-in a session]
+               assert False
+row 13: stop() leaves the connection open
+    - await ws.close(code=1000, reason="cantus shutdown")
+    + pass
+    KILLED   by 1: test_a_stop_ends_the_client_without_an_exception[asyncio-in a session]
+               assert False
+row 13: a stop during a wait still connects once more
+    - if self._stop_event.is_set(): / return / 
+    + 
+    KILLED   by 1: test_a_stop_ends_the_client_without_an_exception[asyncio-in a wait]
+               assert 2 == 1
+verification: 4000 drops the session
+    - if code in _CLOSE_CODES_FOR_A_NEW_SESSION:
+    + if code in _CLOSE_CODES_FOR_A_NEW_SESSION or code == 4000:
+    KILLED   by 1: test_every_other_end_keeps_the_session[asyncio-4000]
+               assert [2, 2] == [2, 6]
+verification: 4003 drops the session
+    - if code in _CLOSE_CODES_FOR_A_NEW_SESSION:
+    + if code in _CLOSE_CODES_FOR_A_NEW_SESSION or code == 4003:
+    KILLED   by 1: test_every_other_end_keeps_the_session[asyncio-4003]
+               assert [2, 2] == [2, 6]
+verification: 4008 drops the session
+    - if code in _CLOSE_CODES_FOR_A_NEW_SESSION:
+    + if code in _CLOSE_CODES_FOR_A_NEW_SESSION or code == 4008:
+    KILLED   by 1: test_every_other_end_keeps_the_session[asyncio-4008]
+               assert [2, 2] == [2, 6]
+verification: every close code drops the session
+    - if code in _CLOSE_CODES_FOR_A_NEW_SESSION:
+    + if code is not None:
+    KILLED   by 8: test_every_other_end_keeps_the_session[asyncio-4000] test_every_other_end_keeps_the_session[asyncio-4001] test_every_other_end_keeps_the_session[asyncio-4002] test_every_other_end_keeps_the_session[asyncio-4003] test_every_other_end_keeps_the_session[asyncio-4
+               assert [2, 2] == [2, 6]
+verification: a code stops only in the first sessions
+    - if code in _CLOSE_CODES_THAT_STOP:
+    + if code in _CLOSE_CODES_THAT_STOP and attempts < 5:
+    KILLED   by 1: test_a_refused_token_ends_a_client_that_has_run_for_long[asyncio]
+               AssertionError: assert not True
+verification: a code does not stop after a refusal
+    - if code in _CLOSE_CODES_THAT_STOP:
+    + if code in _CLOSE_CODES_THAT_STOP and not self._identify_failures:
+    KILLED   by 1: test_a_refused_token_ends_a_client_that_has_run_for_long[asyncio]
+               AssertionError: assert not True
+verification: 4007 and 4009 print a second line
+    - 
+    + if code in _CLOSE_CODES_FOR_A_NEW_SESSION: / logger.warning('the bot logs in again')
+    KILLED   by 2: test_an_end_with_a_warning_of_its_own_gets_no_second_one[asyncio-4007] test_an_end_with_a_warning_of_its_own_gets_no_second_one[asyncio-4009]
+               AssertionError: assert ['WARNING', 'WARNING'] == ['WARNING']
+verification: 4007 and 4009 print nothing
+    - logger.warning("Discord Gateway unexpected error: %s", exc)
+    + if code not in _CLOSE_CODES_FOR_A_NEW_SESSION: / logger.warning('Discord Gateway unexpected error: %s', exc)
+    KILLED   by 2: test_an_end_with_a_warning_of_its_own_gets_no_second_one[asyncio-4007] test_an_end_with_a_warning_of_its_own_gets_no_second_one[asyncio-4009]
+               AssertionError: assert [] == ['WARNING']
+verification: the refusal line is missing
+    - logger.warning(
+    + logger.info(
+    KILLED   by 1: test_every_refusal_is_shown_with_its_number[asyncio]
+               AssertionError: assert [] == ['(1/10)', '(2/10)', '(1/10)']
+verification: the refusal line counts wrongly
+    - self._identify_failures,
+    + attempts + 1,
+    KILLED   by 1: test_every_refusal_is_shown_with_its_number[asyncio]
+               AssertionError: assert ['(1/10)', '(2/10)', '(5/10)'] == ['(1/10)', '(2/10)', '(1/10)']
+verification: the login warning comes in the first two sessions only
+    - if not self._can_resume() and not self._stop_event.is_set():
+    + if not self._can_resume() and not self._stop_event.is_set() and attempts < 2:
+    KILLED   by 1: test_the_warning_comes_with_every_login_that_starts_over[asyncio]
+               assert [True, True] == [True, True, ...ue, True, ...]
+verification: the wall clock
+    - from time import monotonic
+    + from time import time as monotonic
+    KILLED   by 1: test_the_interval_does_not_follow_the_wall_clock
+               assert <built-in function time> is <built-in function monotonic>
+control, unmutated
+    see the runner
+    140 passed in 9.65s
+60 mutations; mutation and test: 63 killed, 0 survived
+macOS-27.2.1-arm64-arm-64bit-Mach-O, Python 3.13.11, websockets 14.2
+cantus/serve/channels/_realtime.py sha256 87b7ff4b4a73d22d
+tests/serve/channels/test_realtime_reconnect.py sha256 4f4876e0a1c5df7f
+tests/docs/test_discord_page.py sha256 d1e23dbb0ee88374

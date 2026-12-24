@@ -6,6 +6,17 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### 🔄 變更 (Changed)
+
+- **Discord 每次都在登入成功後馬上作廢 session（`op 9`）時，bot 會一直重試**：以前同一次啟動累計 10 次就停止，現在會繼續，並在每次重新登入前印一行警告，提醒你檢查是不是有別的程式在用同一個 bot token。這行警告偶爾出現是正常的。斷線幾次之後，一次重連可能需要一到兩分鐘。([#117])
+
+### 🐛 修復 (Fixed)
+
+- **Discord channel 遇到重試也沒用的錯誤會停止連線，並印出原因與處理方式**：bot token 錯誤（`4004`）、bot 要求的 intent 沒有開啟（`4014`，預設是 MESSAGE CONTENT INTENT），以及 Discord 表示不要重連的 `4010`、`4011`、`4012`、`4013`，都會印一行 `Discord bot stopped: …` 然後停止，不再每分鐘重試一次。server 的其他功能照常運作；改正原因後請重新啟動 cantus。([#117])
+- **Discord bot 不再因為斷線次數累計太多而停止**：以前同一次啟動累計斷線或連不上 1025 次之後，bot 會停止重連，而且沒有任何訊息。「拒絕登入 10 次就停止」改成真的連續 10 次才算，中間登入成功過就重新計算。([#117])
+- **每個 Discord channel 在同一次啟動內登入的次數，24 小時內不會達到 1000 次**：Discord 會在達到這個次數時重設 bot token，所以兩次登入（IDENTIFY）至少要隔多久，會逐步拉長到 2 分鐘。重新啟動之前的登入，以及別的程式或另一個 channel 用同一個 token 的登入，不在這個計算之內。([#117])
+- **已經作廢的 Discord session 不再拿來續接**：session 被 `op 9` 作廢，或 Discord 以 `4007`、`4009` 關閉連線時，bot 會改為重新登入。([#117])
+
 ## 🔒 [0.7.1] - 2026-12-23
 
 > **0.7.1 是含破壞性變更的 patch release。** `cantus serve` 會拒絕 0.7.0 接受的一些請求，沒開 auth 時也不再能綁定非 loopback 的位址。會停止運作的有：沒開 auth 時，區網的 client 與經過會加標頭的 tunnel 或反向代理的 client；別的 origin 上的網頁；沒帶 `Content-Type: application/json` 的 `curl -d`；不認得的 `Host` 名稱；開了 auth 之後用瀏覽器開 `/docs`；以及用預設 base URL（`http://testserver`）的 in-process 測試（開了 auth 時，沒帶憑證、打到開放路由的也會失敗）。使用 `cantus.tui` Python API 的程式也可能要改。`~=0.7.0`、`>=0.7` 這類版本條件都會裝到這一版；想留在原版，請把版本釘在 `cantus-agent==0.7.0`（連同你用的 extra，例如 `pip install "cantus-agent[serve]==0.7.0"`）。0.7.0 仍有這一版修掉的弱點（C2、OQ-017、OQ-018、OQ-020，見「安全性」），所以請只綁 loopback，並用 `--auth-mode bearer` 啟動。逐項的修改前後程式碼見 [`MIGRATION_v0.7.0_to_v0.7.1.md`](docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md)。
@@ -1367,3 +1378,4 @@ without calling any skill. v0.1.2 closes that loophole from four angles
 [#95]: https://github.com/schola-cantorum/cantus/pull/95
 [#96]: https://github.com/schola-cantorum/cantus/pull/96
 [#101]: https://github.com/schola-cantorum/cantus/pull/101
+[#117]: https://github.com/schola-cantorum/cantus/pull/117

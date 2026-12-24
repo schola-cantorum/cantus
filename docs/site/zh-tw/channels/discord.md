@@ -73,7 +73,7 @@ cantus serve \
   --channels mytools.app:discord_channel
 ```
 
-啟動後會看到 cantus 印 Discord Gateway 連線狀態（IDENTIFY → READY），bot 在 Discord client 上的「online/offline」會切到 online。FastAPI lifespan 把 `discord_channel.connect()` 包成 `asyncio.create_task` 在背景跑；`Ctrl-C` 觸發 lifespan shutdown，cantus 呼叫 `discord_channel.disconnect()` 乾淨斷線（close code 1000），bot 切回 offline。
+啟動後，bot 在 Discord client 上會從 offline 變成 online。連線成功時 cantus 不會印任何訊息；bot token 或 intent 設定錯誤時，會印出關閉代碼（見[常見坑](#_9-常見坑)）。FastAPI lifespan 把 `discord_channel.connect()` 包成 `asyncio.create_task` 在背景跑；`Ctrl-C` 觸發 lifespan shutdown，cantus 呼叫 `discord_channel.disconnect()` 乾淨斷線（close code 1000），bot 切回 offline。
 
 bearer auth 管不到 `POST /channels/discord/interactions`：這個路由掛載時沒有套用 auth dependency，而是自己檢查 Discord 的 Ed25519 簽章。`/tools`、`/introspection` 和 dashboard 路由則會受到保護。
 
@@ -169,7 +169,9 @@ python scripts/worker.py
 - **Discord Console 顯示「validation failed」**：先檢查 public key ── `CANTUS_SERVE_CHANNEL_DISCORD_PUBLIC_KEY` 通常是少了一個字元，或根本是貼到了 client secret。如果 key 沒問題，那大概是 Cloudflare Tunnel 還沒起來。
 - **`ChannelSendError: discord send failed: HTTP 403 Missing Permissions`**：bot 在那個頻道沒有 `Send Messages` 權限，回去 OAuth 重新邀請或在頻道設定加權限。
 - **`ChannelSendError: discord send failed: HTTP 401 Unauthorized`**：bot token 失效（你 reset 了卻沒更新 env var）。
-- **bot 一直 reconnect**：看 cantus log 裡的錯誤。`4004`（`Authentication failed`）代表 bot token 錯誤；`4014`（`Disallowed intent(s)`）代表 **Bot** tab 沒有開啟 MESSAGE CONTENT INTENT。這兩種情況 cantus 都會一直重試，大約每分鐘一次，但重試解決不了問題：請停掉 cantus，改正原因再啟動。不要放著讓它一直重試：24 小時內 IDENTIFY（bot 連上 Discord 時的登入請求）達到 1000 次時，Discord 會重設 bot token；token 錯誤的連線算不算在內，Discord 的文件沒有寫。cantus 有兩個停止重連的上限，但擋不住這件事。兩個都從伺服器啟動開始累計，中間連上過也不會歸零：一個是 log 第 10 次出現 `IDENTIFY rejected`（這是另一種錯誤，不是 `4004` 或 `4014`）；另一個是斷線或連不上累計 1025 次，不論原因，上面那種重試大約 17 小時會達到，比第 1000 次 IDENTIFY 還晚。達到任何一個上限之後，伺服器會繼續執行，**不**會 crash，但 bot 會一直離線，直到你重新啟動 cantus。
+- **bot 一直 offline，log 出現 `Discord bot stopped`**：cantus 已停止連線，其他功能照常運作。`4004` 代表 bot token 錯誤：Discord 只會顯示 token 一次，所以請到 **Bot** tab 按 **Reset Token**，改用新的 token；其他用到舊 token 的程式也要一起換。`4014` 代表 bot 要求的 intent 沒有在 **Bot** tab 開啟；用預設值時，就是 MESSAGE CONTENT INTENT 沒開。改正原因之後，重新啟動 cantus。如果這一行說 Discord 連續 10 次拒絕登入，請先確認沒有別的程式在用這個 bot token，等大約十分鐘，再重新啟動一次。不要反覆重新啟動：24 小時內 IDENTIFY（bot 連上 Discord 時的登入請求）達到 1000 次時，Discord 會重設 bot token，而 cantus 不知道先前幾次啟動時登入過幾次。
+- **log 一直出現 `there is no session to continue, so the bot logs in again`**：偶爾出現是正常的，bot 可能會 offline 一到兩分鐘。如果一直出現，請檢查是不是有別的程式在用同一個 bot token，有的話停掉其中一個，因為兩邊的登入次數會一起算進那 1000 次。如果找不到這樣的程式，請當作 token 已經外洩：按 **Reset Token**，換上新的 token，再重新啟動 cantus。
+- **你用的是 0.7.1（含）以前的版本，log 重複出現 `Discord Gateway unexpected error: received 4004` 或 `received 4014`**：原因和上面相同，但這些版本不會停下來。這兩種情況大約每分鐘重試一次，請自己停掉 cantus；token 錯誤的登入算不算在 1000 次之內，Discord 的文件沒有寫。這些版本的計數也從啟動開始累計，中間連上過也不會歸零：第 10 次 `IDENTIFY rejected` 之後，或是斷線加上連不上累計 1025 次之後（這時不會印任何訊息），bot 會一直 offline，直到你重新啟動 cantus。遇到 `4004` 與 `4014` 就停止，以及上面兩點引用的 log 文字，都是 0.7.1 之後的版本才有的。
 - **token 不小心 commit 出去**：立刻去 Developer Portal **Bot** tab **Reset Token**，舊的會立即失效。public key 不能單獨 reset，application 重建。
 
 ## 下一步
