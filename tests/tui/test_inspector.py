@@ -21,11 +21,10 @@ from textual.widgets import DataTable, TabbedContent  # noqa: E402
 from cantus.tui import widgets  # noqa: E402
 from cantus.tui.client import FetchResult  # noqa: E402
 from cantus.tui.widgets import InspectorPane, SessionsPane  # noqa: E402
-from tests.tui.held import ByHand, HeldClient, answer, limited, roll_up, sessions, shown, trace, tui, use_tasks  # noqa: E402
+from tests.tui.held import HeldClient, answer, limited, roll_up, sessions, shown, trace, tui, use_tasks  # noqa: E402
+from tests.tui.test_background import EAGER, NOBODY, CancelsAtOnce, Counting  # noqa: E402
 
 pytestmark = pytest.mark.filterwarnings("error::cantus.CantusDeprecationWarning")
-EAGER = pytest.mark.parametrize("tasks", ["plain", "eager"])
-NOBODY = {"id": None, "source": "bad", "status": "done"}  # a row without a usable id
 LOADING = "(loading…)"
 
 
@@ -149,7 +148,11 @@ async def test_an_id_that_is_refused_shows_a_question_mark_that_stays() -> None:
 @limited
 @pytest.mark.parametrize("lines", ["trace", "loading", "timed out", "no steps"])
 @pytest.mark.parametrize("asked", ["again", "still"])
-@pytest.mark.parametrize("to", [{"status": "completed"}, {"source": "other"}, {"status": None}], ids=["status", "source", "gone"])
+@pytest.mark.parametrize(
+    "to",
+    [{"status": "completed"}, {"source": "other"}, {"source": "other", "status": "completed"}, {"status": None}],
+    ids=["status", "source", "both", "gone"],
+)
 async def test_the_header_follows_its_row_before_the_answer(lines: str, asked: str, to: dict[str, Any]) -> None:
     client = HeldClient(hold="trace")
     app = tui(client)
@@ -159,8 +162,10 @@ async def test_the_header_follows_its_row_before_the_answer(lines: str, asked: s
         got = {"trace": trace("mine"), "timed out": FetchResult(ok=False, error="timed out"), "no steps": FetchResult(ok=True, data=None, status=404)}
         if lines in got:
             client.last("trace").let(got[lines])
-            await pilot.pause()
-        if asked == "still":  # a refresh has sent the request before
+        elif asked == "again":
+            app.workers.cancel_all()
+        await pilot.pause()
+        if asked == "still":  # a refresh has sent the request before, or the first one is on its way
             await pilot.press("r")
         assert shown(app) == run("r0", below)
         sent = len(client.traces())
@@ -169,7 +174,7 @@ async def test_the_header_follows_its_row_before_the_answer(lines: str, asked: s
         await pilot.press("r")
         header = " · ".join(["run r0", *(new[key] for key in ("source", "status") if new[key])])
         assert shown(app) == f"{header}\n\n{below}"
-        assert len(client.traces()) - sent == (asked == "again" and lines != "loading")
+        assert len(client.traces()) - sent == (asked == "again")
         client.last("trace").let(trace("newer"))
         await pilot.pause()
         assert shown(app) == f"{header}\n\n{steps('newer')}"
@@ -260,6 +265,10 @@ def _new_lines(app: App[None], pane: InspectorPane) -> None:
     pane.show_run("r0", {"source": "s"}, {"steps": [{"summary": "other " * 30}] * 3})
 
 
+def _narrow(app: App[None], pane: InspectorPane) -> None:
+    pane.styles.width = 30
+
+
 def _selected(app: App[None], pane: InspectorPane) -> None:
     app.screen.selections = {pane: Selection(Offset(1, 0), Offset(4, 3))}
 
@@ -273,7 +282,7 @@ def _rule(name: str, value: Any) -> Any:
 
 
 LONG = {"steps": [{"index": i, "kind": "天地", "summary": "word\t" * i} for i in range(20)]}
-CHANGES = [_new_header, _shorter_header, _new_lines]
+CHANGES = [_new_header, _shorter_header, _new_lines, _narrow, _rule("color", "red"), _rule("background", "blue")]
 CHANGES += [_rule("text_align", "right"), _rule("line_pad", 3), _rule("text_wrap", "nowrap"), _rule("text_overflow", "ellipsis"), _selected]
 
 
@@ -310,12 +319,12 @@ async def test_the_pane_draws_what_one_plain_text_would(size: tuple[int, int]) -
 class Drawn(InspectorPane):
     """Notes every drawing, and fails when told."""
 
-    drawn: list[tuple[str | None, str | None]]
-    fails: list[bool]
+    drawn: tuple[tuple[str, str], ...] = ()  # the run, and the summary of its first step or what is in place of it
+    fails = False
 
     def show_run(self, run_id: Any, session: Any, data: Any, problem: str | None = None) -> None:
-        self.drawn = [*getattr(self, "drawn", []), (run_id, problem or (data and data["steps"][0]["summary"]))]
-        if getattr(self, "fails", False):
+        self.drawn += ((run_id, problem or data["steps"][0]["summary"]),)
+        if self.fails:
             raise RuntimeError("a drawing that fails")
         super().show_run(run_id, session, data, problem)
 
@@ -332,14 +341,14 @@ async def test_a_subclass_sees_every_drawing_and_none_without_need(drawn: None) 
     async with app.run_test() as pilot:
         await pilot.pause()
         pane = app.query_one(Drawn)
-        assert pane.drawn == [("r0", LOADING), ("r0", "steps of r0")]
-        pane.drawn = []
+        assert pane.drawn == (("r0", LOADING), ("r0", "steps of r0"))
+        pane.drawn = ()
         await pilot.press("r")
-        assert pane.drawn == [("r0", "steps of r0")], "the answer only"
+        assert pane.drawn == (("r0", "steps of r0"),), "the answer only"
         client.hold, client.roll_up = {"trace"}, roll_up(row("r0", "completed"))
         await pilot.press("r")
         await pilot.press("r")
-        assert pane.drawn == [("r0", "steps of r0")] * 2, "the new header, once"
+        assert pane.drawn == (("r0", "steps of r0"),) * 2, "the new header, once"
 
 
 @limited
@@ -453,15 +462,15 @@ BAD = [NOBODY, {**NOBODY, "source": "worse"}]
 
 @limited
 @pytest.mark.parametrize(
-    ("before", "at", "after"),
+    ("before", "at", "after", "header"),
     [
-        (["a", "b", {"id": "b", "source": "second"}], 2, ["a", "b", {"id": "b", "source": "second"}]),
-        (["a", "x", "b"], 2, ["b", "x", {"id": "b", "source": "second"}]),
-        (["a", *BAD], 2, ["a", *BAD]),
+        (["a", "b", {"id": "b", "source": "second"}], 2, ["a", "b", {"id": "b", "source": "second"}], "run b · second"),
+        (["a", "x", "b"], 2, ["b", "x", {"id": "b", "source": "second"}], "run b · second"),
+        (["a", *BAD], 2, ["a", *BAD], "run ? · worse · done"),
     ],
     ids=["repeated", "an earlier one appears", "no id"],
 )
-async def test_the_cursor_stays_on_its_row(before: list[Any], at: int, after: list[Any]) -> None:
+async def test_the_cursor_stays_on_its_row(before: list[Any], at: int, after: list[Any], header: str) -> None:
     client = HeldClient(*before)
     app = tui(client)
     async with app.run_test() as pilot:
@@ -471,17 +480,22 @@ async def test_the_cursor_stays_on_its_row(before: list[Any], at: int, after: li
         client.roll_up = roll_up(*after)
         await pilot.press("r")
         assert sessions(app).cursor_row == at
-        assert shown(app).startswith(("run b · second", "run ? · worse"))
+        assert shown(app).splitlines()[0] == header
 
 
 @limited
 @pytest.mark.parametrize(
-    "after",
-    [["new", "r0", {**row("r1"), "status": "completed"}], ["r1", NOBODY], [{**row("r1"), "status": "completed"}], ["r1", "x", "r1"]],
+    ("after", "at", "status"),
+    [
+        (["new", "r0", row("r1", "completed")], 2, "completed"),
+        (["r1", NOBODY], 0, "running"),
+        ([row("r1", "completed")], 0, "completed"),
+        (["r1", "x", "r1"], 0, "running"),
+    ],
     ids=["another id", "no id", "a shorter list", "twice"],
 )
 @pytest.mark.parametrize("held", [True, False])
-async def test_the_cursor_follows_the_run(after: list[Any], held: bool) -> None:
+async def test_the_cursor_follows_the_run(after: list[Any], at: int, status: str, held: bool) -> None:
     """Also while its trace is on the way: a full server drops its oldest run, and every row moves up."""
     client = HeldClient()
     app = tui(client)
@@ -493,8 +507,6 @@ async def test_the_cursor_follows_the_run(after: list[Any], held: bool) -> None:
         client.hold = {"trace"}
         client.roll_up = roll_up(*after)
         await pilot.press("r")
-        at = next(i for i, one in enumerate(after) if one == "r1" or one["id"] == "r1") if after[0] != "new" else 2
-        status = after[at]["status"] if isinstance(after[at], dict) else "running"
         assert sessions(app).cursor_row == at
         assert shown(app) == run("r1", LOADING if held else steps("steps of r1"), status)
         assert client.traces() == ["r0", "r1"] + ["r1"] * (not held)
@@ -505,7 +517,7 @@ async def test_the_cursor_follows_the_run(after: list[Any], held: bool) -> None:
 
 @limited
 @pytest.mark.parametrize("gone", [False, True])
-async def test_a_subclass_that_changes_the_rows_itself(gone: bool) -> None:
+async def test_rows_that_change_without_a_refresh(gone: bool) -> None:
     client = HeldClient(hold="trace")
     app = tui(client)
     async with app.run_test() as pilot:
@@ -522,18 +534,20 @@ MANY = [{"id": f"r{i}", "source": "s" * 40} for i in range(200)]
 
 @limited
 @pytest.mark.parametrize(
-    ("before", "at", "after", "text"),
+    ("before", "at", "after", "text", "asked"),
     [
-        (["a", "b"], 1, ["n0", "n1"], run("n0")),
-        ([f"r{i}" for i in range(1000)], 999, ["n0", *(f"r{i}" for i in range(1000))], run("n0")),
-        (MANY, 150, [{**one, "source": "s" * (40 if i == 150 else 500)} for i, one in enumerate(MANY)], f"run r0 · {'s' * 80}…\n\n{LOADING}"),
-        (["a", *BAD], 2, ["n0", NOBODY, "n2"], run("n0")),
-        (["a", *BAD], 2, ["n0", NOBODY], run("n0")),
-        (["a", "b"], 1, [NOBODY, "n1"], "run ? · bad · done\n\n?"),
+        (["a", "b"], 1, ["n0", "n1"], run("n0"), ["n0"]),
+        ([f"r{i}" for i in range(1000)], 999, ["n0", *(f"r{i}" for i in range(1000))], run("n0"), ["n0"]),
+        (MANY, 150, [{**one, "source": "s" * (40 if i == 150 else 500)} for i, one in enumerate(MANY)], f"run r0 · {'s' * 80}…\n\n{LOADING}", ["r0"]),
+        (["a", *BAD], 2, ["n0", NOBODY, "n2"], run("n0"), ["n0"]),
+        (["a", *BAD], 2, ["n0", NOBODY], run("n0"), ["n0"]),
+        (["a", "b"], 1, [NOBODY, "n1"], "run ? · bad · done\n\n?", []),
     ],
     ids=["gone", "past the thousandth", "hidden by the limit of text", "an id in place of none", "none and a shorter list", "a first row without an id"],
 )
-async def test_the_first_row_takes_the_place_of_a_run_that_is_gone(before: list[Any], at: int, after: list[Any], text: str) -> None:
+async def test_the_first_row_takes_the_place_of_a_run_that_is_gone(
+    before: list[Any], at: int, after: list[Any], text: str, asked: list[str]
+) -> None:
     client = HeldClient(*before)
     app = tui(client)
     async with app.run_test() as pilot:
@@ -546,8 +560,8 @@ async def test_the_first_row_takes_the_place_of_a_run_that_is_gone(before: list[
         await pilot.press("r")
         assert sessions(app).cursor_row == 0
         assert shown(app) == text
-        assert client.traces()[sent:] == ([] if "?" in text else [text.split()[1]])
-        assert before[at] == BAD[1] or old.cancelled == 1
+        assert client.traces()[sent:] == asked
+        assert not old.open, "cancelled, or answered when there was no id to ask for"
 
 
 @limited
@@ -592,15 +606,6 @@ async def test_a_server_with_new_runs_every_time_that_answers_no_trace(answered:
 
 
 # Rows 7, 14, 14b and 9e: what is a selection.
-
-
-class Counting(ByHand):
-    """Counts the highlight events of the Sessions table."""
-
-    events = 0
-
-    def on_data_table_row_highlighted(self, event: DataTable.RowHighlighted) -> None:
-        self.events += event.data_table is sessions(self)
 
 
 @limited
@@ -704,9 +709,9 @@ async def test_a_refresh_between_a_move_and_its_event(at: int, after: list[str],
 
 @limited
 @EAGER
-@pytest.mark.parametrize("answered", [False, True])
+@pytest.mark.parametrize("answered", [None, 0, 1], ids=["not answered", "answered after the first", "answered after both"])
 @pytest.mark.parametrize("rows", [(1, 0), (1, 2)], ids=["away and back", "two rows down"])
-async def test_several_moves_before_the_first_event(rows: tuple[int, ...], answered: bool, tasks: str) -> None:
+async def test_several_moves_before_the_first_event(rows: tuple[int, ...], answered: int | None, tasks: str) -> None:
     use_tasks(tasks)
     client = HeldClient(hold="trace")
     app = tui(client, Busy)
@@ -715,7 +720,7 @@ async def test_several_moves_before_the_first_event(rows: tuple[int, ...], answe
         old = client.last("trace")
 
         async def ended() -> None:
-            if answered:
+            if answered is not None and sessions(app).cursor_row == rows[answered]:
                 old.let(trace("of r0"))
                 for _ in range(20):
                     await asyncio.sleep(0)
@@ -755,11 +760,8 @@ async def test_an_answer_between_a_move_to_the_same_id_and_its_event_is_not_draw
         assert (shown(app), client.traces()) == (f"run x · two\n\n{LOADING}", ["x", "x"])
 
 
-class Sorts(SessionsPane):
-    """Rebuilds once more after the base class, moves the cursor without an event, and has a watcher of its own."""
-
-    def watch_cursor_coordinate(self, old: Any, new: Any) -> None:
-        super().watch_cursor_coordinate(old, new)
+class DrawsTwice(SessionsPane):
+    """Rebuilds once more after the base class, and moves the cursor without an event."""
 
     def update_sessions(self, rows: Any) -> None:
         super().update_sessions(rows)
@@ -776,7 +778,7 @@ class Sorts(SessionsPane):
 @EAGER
 async def test_a_subclass_that_moves_the_cursor_in_every_refresh(tasks: str, monkeypatch: pytest.MonkeyPatch) -> None:
     use_tasks(tasks)
-    monkeypatch.setattr("cantus.tui.app.SessionsPane", Sorts)
+    monkeypatch.setattr("cantus.tui.app.SessionsPane", DrawsTwice)
     client = HeldClient("r0", "r1", {"id": "r1", "source": "second"})
     app = tui(client, Busy)
     async with app.run_test() as pilot:
@@ -869,22 +871,29 @@ async def test_from_one_row_without_an_id_to_another() -> None:
 
 
 @limited
+@pytest.mark.parametrize("when", ["on its way", "before it began"])
 @pytest.mark.parametrize("then", ["r", "tick", "enter"])
-async def test_a_cancelled_trace_does_not_stay_loading(then: str) -> None:
+async def test_a_cancelled_trace_does_not_stay_loading(then: str, when: str) -> None:
     client = HeldClient(hold="trace")
-    app = tui(client)
+    app = tui(client, CancelsAtOnce)
     async with app.run_test() as pilot:
         await pilot.pause()
         sessions(app).focus()
-        app.workers.cancel_all()
+        if when == "before it began":
+            app.armed = True
+            await pilot.press("down")
+            app.armed = False
+        else:
+            app.workers.cancel_all()
         await pilot.pause()
-        assert (shown(app), client.last("trace").open) == (run("r0"), False)
+        name, sent = "r0" if when == "on its way" else "r1", client.traces()
+        assert (shown(app), client.last("trace").open) == (run(name), False)
         app.tick() if then == "tick" else await pilot.press(then)
         await pilot.pause()
-        assert (shown(app), client.traces()) == (run("r0"), ["r0", "r0"])
+        assert (shown(app), client.traces()) == (run(name), [*sent, name])
         client.last("trace").let(trace("mine"))
         await pilot.pause()
-        assert shown(app) == run("r0", steps("mine"))
+        assert shown(app) == run(name, steps("mine"))
 
 
 @limited
@@ -904,25 +913,32 @@ async def test_a_refresh_that_fails_asks_for_the_trace_all_the_same(held: bool) 
 
 
 @limited
-@pytest.mark.parametrize("what", ["an answer of another kind", "a header"])
-async def test_what_nobody_foresaw_stays_in_the_inspector(what: str, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_an_answer_that_is_no_result_stays_in_the_inspector() -> None:
     client = HeldClient(hold="trace")
     app = tui(client)
     async with app.run_test() as pilot:
         await pilot.pause()
-        if what == "a header":
-
-            def fails(*_: Any) -> None:
-                raise RuntimeError("a header that fails")
-
-            monkeypatch.setattr("cantus.tui.app._header_and_cut", fails)
-            await pilot.press("r")
-        else:
-            client.last("trace").let(None)  # type: ignore[arg-type]
+        client.last("trace").let(None)  # type: ignore[arg-type]
         await pilot.pause()
         assert shown(app) == "?"
-        monkeypatch.undo()
         await pilot.press("r")
         client.last("trace").let(trace("mine"))
         await pilot.pause()
         assert shown(app) == run("r0", steps("mine"))
+
+
+@limited
+@pytest.mark.parametrize("key", ["up", "pagedown", "ctrl+end"])
+async def test_a_key_in_an_empty_list_leaves_it_empty(key: str) -> None:
+    """Textual then says that the cursor is on row -1."""
+    client = HeldClient()
+    client.roll_up = roll_up()
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        sessions(app).focus()
+        await pilot.press(key, "r")
+        assert (sessions(app).row_count, shown(app)) == (0, "(no session selected)")
+        client.roll_up = roll_up("r0", NOBODY)
+        await pilot.press("r")
+        assert (sessions(app).cursor_row, shown(app)) == (0, run("r0", steps("steps of r0")))

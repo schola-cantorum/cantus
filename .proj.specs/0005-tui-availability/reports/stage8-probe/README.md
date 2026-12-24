@@ -46,6 +46,8 @@ PROBE=.proj.specs/0005-tui-availability/reports/stage8-probe
   combination known (T-0056): every pane but Health is full of
   values that all differ. `wide-permissions` looks at the slowest tab with the same data;
   `many-cells` is the slowest answer the attack on T-0056 found.
+- **A text that must be gone,** as in `loading`: a method of `Bench` and a function in `verdict.py`. It first has to see that text on the screen; without that
+  the verdict is `NOT VERIFIED`.
 - **Another kind,** such as a crash: a method of `Bench` beside `bad_token`, its name in `SPECIAL`, and a function
   in `verdict.py` with its tests.
 

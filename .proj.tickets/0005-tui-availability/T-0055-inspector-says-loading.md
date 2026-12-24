@@ -61,3 +61,11 @@ the selection, without a line of r0's trace. `late-answer`, `real-server` and `c
 - 2026-12-24, **a departure from the spec, approved by the user** (reported by the coordinating session). The spec says that beside the cursor assertions for repeated ids no existing assertion changes. Question: 「要核准把 `test_an_answer_between_the_cursor_and_its_event_is_not_drawn` 的最後一行改成符合 AC-10 嗎？」 Answer: 「核准修改」.
   Only that last line changes, to r1's header and `(loading…)`; the other assertions of the test stay. It covers nothing else.
 - 2026-12-24: a refresh puts the cursor of the Sessions table back in its first column, as before this ticket, so a second click on the same cell right after a refresh does not open the Inspector; Enter does. Left as it is.
+- 2026-12-24: the test plan, `reports/T-0055/test-plan.md`, was settled by the coordinating session under the user's delegation (「可以，之後也照表」, extended on 2026-12-24 by 「三項都照建議」). The user has not read it.
+- Contract items for T-0057 (ticket-rules, section 2):
+  - `LOADING_TEXT` in `cantus.tui.widgets` (additive).
+  - `InspectorPane.show_run` is called more often: with `LOADING_TEXT` as `problem` when another run comes under the cursor, and with the same trace when a refresh changes the header. The same `data` object can come more than once: an override must not change it in place.
+  - A `RowHighlighted` of the Sessions table that names no new selection sends no request any more: another column by click or `move_cursor(column=)`, or a cursor that is switched on again. It still reaches a subclass. Several moves that the app hears of together send one request.
+  - After a refresh the cursor stays on its row when ids repeat, and on a row without a usable id. Before, it went to the first row with that id, or to the first row.
+  - The Inspector's header changes at the refresh, before the answer.
+  - An answer is drawn only when the cursor has not moved since it was asked for. After a move under `prevent`, the Inspector follows at the next refresh, `r` or Enter. That holds inside `update_sessions` too, when a subclass moves the cursor there after `super()` **and calls the method itself**; in the app's own refresh it is no move.

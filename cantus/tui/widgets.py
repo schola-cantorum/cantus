@@ -28,8 +28,6 @@ from typing import TYPE_CHECKING, Any
 
 from rich.text import Text
 from textual.content import Content
-from textual.coordinate import Coordinate
-from textual.strip import Strip
 from textual.widget import Widget
 from textual.widgets import DataTable, Static
 
@@ -51,7 +49,9 @@ from cantus.tui._text import (
 )
 
 if TYPE_CHECKING:
+    from textual.coordinate import Coordinate
     from textual.css.styles import RulesMap
+    from textual.strip import Strip
     from textual.style import Style
     from textual.visual import RenderOptions
 
@@ -328,24 +328,27 @@ class SessionsPane(_Table):
     @contextmanager
     def _rebuild(self) -> Iterator[None]:
         """New rows are not a selection, wherever they leave the cursor."""
-        self._rebuilding = True
+        outer, self._rebuilding = self._rebuilding, True
         try:
             with self.prevent(DataTable.RowHighlighted):
                 yield
         finally:
-            self._rebuilding = False
+            self._rebuilding = outer
 
     def update_sessions(self, sessions: list[dict[str, Any]]) -> None:
-        """Rebuild the rows. The cursor stays on its row while that has the same id, also when it has
-        no usable one; otherwise it follows the id, or goes to the first row when that is gone.
+        """Rebuild the rows, and keep the cursor on its run.
+
+        - The row at the same place has the same id, or neither has a usable one: it stays there.
+        - Otherwise it goes to the first row with that id.
+        - No row that is drawn has it: it goes to the first row.
 
         Rows have no key of their own from the server: its ids may repeat or be empty.
         """
-        row, previous = self.cursor_row, self.current_run_id()
+        row, previous = self.cursor_row, self.current_run_id()  # row -1: a key in an empty table
         with self._rebuild():
             self._rows = self._fill(sessions, self._cells)
             ids = [_run_id(session) for session in self._rows]
-            if row < len(ids) and ids[row] == previous:
+            if 0 <= row < len(ids) and ids[row] == previous:
                 self.move_cursor(row=row)
             elif previous is not None and previous in ids:
                 self.move_cursor(row=ids.index(previous))
@@ -451,10 +454,10 @@ class QueuePane(_Table):
 
 
 class _Below(Content):
-    """The lines below a header, which keep how they were last laid out.
+    """The lines below a header, which remember how they were last laid out.
 
-    The text begins with the end of the header's line, so its first line is empty: a selection by
-    mouse finds its place by the number of a line.
+    Line 0 is empty and stands for the header. So the other lines have the numbers that they have in
+    the whole text; Textual writes these into what it draws, to find what the mouse selects.
     """
 
     _kept: tuple[object, list[Strip]] | None = None
@@ -462,6 +465,7 @@ class _Below(Content):
     def render_strips(
         self, width: int, height: int | None, style: Style, options: RenderOptions
     ) -> list[Strip]:
+        # All that ``Content.render_strips`` of Textual 8 reads, but the height: these are all lines.
         rules = ("text_align", "text_overflow", "text_wrap", "line_pad")
         depends_on = width, style, options.post_style, [options.rules.get(rule) for rule in rules]
         if self._kept is None or self._kept[0] != depends_on:
@@ -470,7 +474,7 @@ class _Below(Content):
 
 
 class _Headed(Content):
-    """One text: a header, and lines that need no new layout when only the header is another.
+    """One text made of a header and the lines below it. A new header alone is quick to draw.
 
     Laying out the longest trace takes about 0.2 s, in which no key works.
     """
@@ -485,6 +489,7 @@ class _Headed(Content):
     def render_strips(
         self, width: int, height: int | None, style: Style, options: RenderOptions
     ) -> list[Strip]:
+        # No width: the tab is hidden, and the lines should remember the layout from before.
         if not width or options.selection is not None:
             return super().render_strips(width, height, style, options)
         above = self._above.render_strips(width, None, style, options)
@@ -515,7 +520,10 @@ class InspectorPane(_TextPane):
         unreachable workflow fetch) — the header is still shown above the
         placeholder. Otherwise the steps are rendered in execution order, as
         :func:`format_replay` does, or ``?`` when ``data`` is not a trace.
-        ``problem`` stands in place of the trace when the server gave none.
+        ``problem`` stands in place of the trace when there is none: what went wrong, or
+        :data:`LOADING_TEXT` while the answer is on its way.
+
+        Called again with the same ``data`` when only ``session`` has changed: do not modify it.
         """
         if run_id is None:
             self._show(NO_SELECTION_TEXT)

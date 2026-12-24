@@ -255,3 +255,25 @@ E    +    where read_text = (PosixPath('<repo>') / 'docs/site/tui.md').read_text
 ======================= 1 failed, 21 deselected in 0.50s =======================
 ### 19 green
 ====================== 24 passed, 233 deselected in 3.04s ======================
+### stage 6, S1 red: -k 'key_in_an_empty'
+E   AssertionError: assert (1, '(no session selected)') == (0, '(no session selected)')
+E     
+E     At index 0 diff: 1 != 0
+E     Use -v to get more diff
+E   AssertionError: assert (1, '(no session selected)') == (0, '(no session selected)')
+E     
+E     At index 0 diff: 1 != 0
+E     Use -v to get more diff
+E   AssertionError: assert (1, '(no session selected)') == (0, '(no session selected)')
+E     
+E     At index 0 diff: 1 != 0
+E     Use -v to get more diff
+FAILED tests/tui/test_inspector.py::test_a_key_in_an_empty_list_leaves_it_empty[asyncio-up]
+FAILED tests/tui/test_inspector.py::test_a_key_in_an_empty_list_leaves_it_empty[asyncio-pagedown]
+### stage 6, S1 green: -k 'key_in_an_empty'
+====================== 3 passed, 135 deselected in 3.51s =======================
+### after stage 6
+======================================================================================================== 38 passed in 17.95s =========================================================================================================
+======================================================================================================== 38 passed in 16.38s =========================================================================================================
+======================================================================================================== 38 passed in 17.59s =========================================================================================================
+======================================================================================================== 38 passed in 19.04s =========================================================================================================

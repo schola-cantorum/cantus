@@ -14,7 +14,7 @@ from dataclasses import replace
 import pytest
 
 import run
-from verdict import Measured, Press, Quit, bad_token, judge, judge_run, late_answer, real_server, redirect
+from verdict import Measured, Press, Quit, bad_token, judge, judge_run, late_answer, loading, real_server, redirect
 
 DASHBOARD = """\
 ╭─ Sessions · 499000 hidden ─────╮╭─ Queue ───────────────────╮
@@ -195,6 +195,27 @@ def test_without_the_late_request_the_sequence_shows_nothing():
     verdict = judge(late_answer("late-answer", [R1], CLEAN_END, late_request_logged=False))
 
     assert verdict == "NOT VERIFIED: no trace of r0 was on its way when r1 was selected"
+
+
+# T-0055: the Inspector while the trace of r1 is on its way.
+
+
+@pytest.mark.parametrize(
+    ("before", "screen", "seconds", "verdict"),
+    [
+        (R0, R1_HEADER, 0.4, "PASS"),
+        (R0, R0, 3.0, "FAIL: the Inspector does not name r1; (loading…) is not there; the trace of r0 is still there"),
+        (R0, R0.replace("run r0", "run r1"), 3.0, "FAIL: (loading…) is not there; the trace of r0 is still there"),
+        (R0, R1_HEADER + "trace-of-r0", 0.4, "FAIL: the trace of r0 is still there"),
+        (R0, R1, 0.4, "FAIL: (loading…) is not there"),
+        (R0, R1_HEADER, 3.3, "FAIL: it took 3.3 s, not 3.2 s"),
+        (DASHBOARD, R1_HEADER, 0.4, "NOT VERIFIED: the trace of r0 was not on the screen before the key"),
+        (R1_HEADER.replace("r1", "r0"), R1_HEADER, 0.4, "NOT VERIFIED: the trace of r0 was not on the screen before the key"),
+    ],
+    ids=["loading", "nothing changed", "only the name", "both", "already there", "late", "no inspector", "r0 not there yet"],
+)
+def test_the_inspector_says_that_r1_is_loading(before, screen, seconds, verdict):
+    assert judge(loading("loading", before, screen, CLEAN_END, seconds=seconds, limit=3.2)) == verdict
 
 
 # Row 7: the two scenarios that are about no single request.
