@@ -254,4 +254,5 @@ No spec stands behind these; they come from the user's decision and the design.
 - 2026-12-24: the coordinating session confirmed draft 3 ("CONFIRMED: start with the tests"). Stage 5: `reports/T-0066/coverage-report.md`, `red.txt`, `mutations.txt`. Stage 6: `reports/T-0066/stage6.md`. Stage 7: `review/security-T-0066.md`, nothing above the threshold.
   Stage 8: `reports/T-0066/stage8/README.md`, the real `cantus serve` from the wheel of `ccd0398` with 0.7.1 from PyPI as the control.
 - Left for a ticket of its own, whose id the coordinating session gives: the "Left out" list of the test plan as a note to OQ-011, with C-3 and P-2 of the security review and the comment at `cantus/serve/channels/googlechat.py:65`, which says that its backoff matches Discord's "exactly".
+- Pull request #117, opened on 2026-12-24.
 - The CHANGELOG text went through the sanitizer of `/tw-emoji-release-note` after every edit; it changed nothing.

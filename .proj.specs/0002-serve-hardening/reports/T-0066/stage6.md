@@ -78,3 +78,5 @@ Each by a new `harness-reviewer`, on both axes, before the push.
 | F3, F4, F5 | The page test does not pin the heading's version, half of the sentence on the release, or the two corrected statements | dropped: prose, judged at stage 6 (row 16) |
 | F6 | CHANGELOG: 4014 in the narrow wording | fixed together with the pull request's number |
 | F7 | `coverage-report.md` is missing | written |
+
+**The CHANGELOG commit after the pull request was opened** (`[#117]` and the wording of 4014). Nothing blocks. One optional point, dropped: 「預設是 MESSAGE CONTENT INTENT」 could be read as the only intent asked for by default; the reader does the same either way.
