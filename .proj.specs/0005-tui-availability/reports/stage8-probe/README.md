@@ -55,7 +55,7 @@ Texts that wait for a decision are added by the ticket that decides them.
 | PASS | `control` and `real-server` (the controls), `quit-poll`, `chunks`, `wide`, `wide-inspector`, `wide-cell` (by luck, see below) |
 | FAIL, keys not handled | `startup`, `startup-health`, `refresh`, `highlight`, `select`, `quit-startup`, `quit-refresh`, `quit-trace`, `tiny`, `product`, `collide` |
 | FAIL, too slow | `label-small` |
-| FAIL, text missing | `gzip`, `toolarge`, `informational` |
+| FAIL, text missing | `gzip`, `toolarge`, `informational`, `poll-slow` (added by T-0052) |
 | FAIL, another reason | `late-answer` (r0 after r1), `bad-token` (token printed, traceback, status 0) |
 
 `label` was not run on this build.

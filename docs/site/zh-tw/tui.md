@@ -53,16 +53,17 @@ Inspector 裡顯示的 workflow 步驟 `summary` 是一份**結構投影**，`ca
 
 ## server 拒絕請求，或送來奇怪的資料時 {#when-the-server-refuses-or-sends-odd-data}
 
-Health pane 會說明 `/health` 或 `/introspection` 哪一個失敗、怎麼失敗。Sessions、Tools、Permissions、Dataflow 與 Queue 會留著上一次成功刷新的內容，直到下一次刷新成功。
+Health pane 會說明 `/health` 或 `/introspection` 哪一個失敗、怎麼失敗。Sessions、Tools、Permissions、Dataflow 與 Queue 會留著上一次成功刷新的內容，直到下一次刷新成功。5 秒的時間上限和 `timed out` 的訊息，要到 0.7.1 的下一版才有：0.7.1 對整個回應沒有時間上限，server 太慢時會顯示成 `unreachable`。
 
 | Health 顯示 | 代表什麼 |
 | --- | --- |
-| `— down (server unreachable)` | 完全沒有回應。請檢查 URL，並確認 `cantus serve` 有在執行 |
+| `— down (server unreachable)` | TUI 連不上 server，或連線中斷了。請檢查 URL，確認 `cantus serve` 有在執行；如果你有用 proxy，也請檢查系統的 proxy 設定，以及 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY` 這幾個環境變數。網址是 `http://` 開頭時，如果 proxy 不能用，不要把它修好，也不要換一個能用的，因為能用的 proxy 可能收到你的 token；請改照下面 token 警告裡的「送到 proxy」設定 `NO_PROXY` |
+| `/introspection timed out` | TUI 已經連上，但完整的回應沒有及時送到。每個請求總共有 5 秒，包含連線的時間。可能是 server 正忙，或中間的網路、proxy、tunnel 太慢。下一次刷新時 TUI 會再問一次；如果一直出現這一行，請查看 server 自己的 log，或不經過 tunnel 直接連線試試 |
 | `/introspection answered HTTP 401: Authentication required` | server 回了錯誤，後面接的是它自己給的原因。看到 `401`，請檢查 `--auth-mode` 和 token；看到 `400` 或 `403`，原因會寫出是哪一項檢查擋下請求 |
-| `— /health unreachable` | 這個端點沒有回應，但另一個端點有 |
+| `— /health unreachable` | 連線失敗或中斷，所以這個端點沒有送來完整的回應 |
 | `/introspection sent an invalid response` | 回來的內容不是 TUI 看得懂的 JSON，URL 可能指到 `cantus serve` 以外的服務 |
 
-講到 `/health` 的那一行，開頭是 `—` 而不是 `up`。如果 server 不肯給某個 run 的步驟，Inspector 會顯示狀態碼和原因，例如 `HTTP 401: Authentication required`。
+講到 `/health` 的那一行，開頭是 `—` 而不是 `up`。如果 server 不肯給某個 run 的步驟，Inspector 會顯示狀態碼和原因，例如 `HTTP 401: Authentication required`。如果步驟沒有及時送到，就會顯示 `timed out`。`(no recorded steps for this run)` 通常就是字面上的意思，但 TUI 去要步驟時連不上，或連線中斷，也會顯示這句話，即使 Health 看起來正常。如果你覺得應該有步驟，請按 `r`。
 
 server 送來的所有內容，TUI 一律當成純文字顯示：
 

@@ -10,7 +10,7 @@ import pytest
 pytest.importorskip("textual")
 
 from cantus.tui._text import escape  # noqa: E402
-from cantus.tui.client import FetchResult  # noqa: E402
+from cantus.tui.client import TIMED_OUT, FetchResult  # noqa: E402
 from cantus.tui.widgets import HealthPane, InspectorPane  # noqa: E402
 from tests.tui.test_failed_answers import OK, SwitchableClient  # noqa: E402
 from tests.tui.test_server_values import _app  # noqa: E402
@@ -19,6 +19,7 @@ _ROOT = Path(__file__).resolve().parents[2]
 _PAGES = ("docs/site/tui.md", "docs/site/zh-tw/tui.md")
 
 _DOWN = FetchResult(ok=False, error="ConnectError: x")
+_LATE = FetchResult(ok=False, error=TIMED_OUT)
 _NOT_JSON = FetchResult(ok=False, error="invalid JSON", status=200)
 _REFUSED = FetchResult(ok=False, error="HTTP 401: Authentication required", status=401)
 
@@ -28,6 +29,7 @@ _QUOTED = {
     "/introspection answered HTTP 401: Authentication required": (OK, _REFUSED),
     "/introspection sent an invalid response": (OK, _NOT_JSON),
     "— /health unreachable": (_DOWN, OK),
+    "/introspection timed out": (OK, _LATE),
 }
 
 
@@ -48,15 +50,20 @@ async def test_the_page_quotes_a_line_the_health_pane_draws(line: str) -> None:
 
 
 @pytest.mark.anyio("asyncio")
-async def test_the_page_quotes_what_the_inspector_shows_for_a_refused_trace() -> None:
+@pytest.mark.parametrize(
+    ("answer", "shown"), [(_REFUSED, "HTTP 401: Authentication required"), (_LATE, "timed out")]
+)
+async def test_the_page_quotes_what_the_inspector_shows_in_place_of_a_trace(
+    answer: FetchResult, shown: str
+) -> None:
     client = SwitchableClient()
-    client.answers["workflow"] = _REFUSED
+    client.answers["workflow"] = answer
     app: Any = _app(client)  # type: ignore[arg-type]
     async with app.run_test(size=(160, 50)) as pilot:
         await pilot.pause()
         line = app.query_one(InspectorPane).visual.plain.splitlines()[-1]
 
-    assert line == "HTTP 401: Authentication required"
+    assert line == shown
     for page in _PAGES:
         assert f"`{line}`" in (_ROOT / page).read_text(encoding="utf-8"), page
 
