@@ -1,4 +1,7 @@
-"""T-0066, stage 8: real `cantus serve` processes, one per mode, all at once. Usage: <this file> <venv> <out folder>"""
+"""T-0066 and T-0067, stage 8: real `cantus serve` processes, one per mode, all at once.
+
+Usage: <this file> <venv> <output file> [<mode> ...]; without a mode, all of them.
+"""
 
 import json
 import os
@@ -19,9 +22,12 @@ MODES = [
     "op9-after-READY",
     "op9-true",
     "1100-sessions",
+    "large-event",
+    "too-large-event",
 ]
 HERE = os.path.dirname(os.path.abspath(__file__))
 venv, out = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
+MODES = sys.argv[3:] or MODES
 work = tempfile.mkdtemp()
 
 
@@ -107,6 +113,18 @@ with open(out, "w") as result:
             ),
             file=result,
         )
+        arrived = [n for n in notes if "event" in n]
+        if "event" in mode:
+            print(
+                "events that arrived at (s): "
+                + (
+                    ", ".join(
+                        f"{n['at'] - start:.1f} ({n['size']} bytes)" for n in arrived
+                    )
+                    or "none"
+                ),
+                file=result,
+            )
         print(
             "connect(): "
             + (

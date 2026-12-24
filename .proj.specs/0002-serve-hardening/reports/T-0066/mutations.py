@@ -1,6 +1,7 @@
-"""T-0066, stage 5: the mutations of the test plan. Each runs in a copy, against the tests it names.
+"""T-0066 and T-0067, stage 5: the mutations of the test plans. Each runs in a copy, against the tests it names.
 
-Run from the repository root: `.venv/bin/python <this file> <scratch folder>`.
+Run from the repository root: `.venv/bin/python <this file> <scratch folder> [<start of the names to run>]`.
+A folder on PYTHONPATH, for example with another version of websockets, reaches the tests too.
 """
 
 import concurrent.futures as cf
@@ -27,6 +28,148 @@ def codes_out(c):
         NOT_STOP,
         f"                if code in _CLOSE_CODES_THAT_STOP and code != {c}:\n",
     )
+
+
+LIMIT = "_MAX_EVENT_BYTES: Final[int] = 16 * 2**20\n"
+CONNECT = "connect(self._gateway_url, max_size=_MAX_EVENT_BYTES)"
+LARGE = "                if _event_was_too_large(exc):\n"
+GO_ON = "                    attempts += 1\n                    continue\n"
+LINE_ENDS = (
+    'the bot misses events.",\n                        _MAX_EVENT_BYTES // 2**20,\n'
+)
+MORE = 'the bot misses events. %s",\n                        _MAX_EVENT_BYTES // 2**20,\n                        '
+LAST_ERROR = "                self.last_error = exc\n                code ="
+NOT_RECEIVED = "        and exc.rcvd is None\n"
+SENT = "        and exc.sent is not None\n        and exc.sent.code == 1009\n"
+TEST_REFUSED, TEST_NAMED = "is_refused_and_the_client", "named_as_the_cause"
+T_0067 = [
+    (
+        "rows 1, 5: no max_size",
+        "16_mib_arrives|ready_that_is_too_large",
+        CONNECT,
+        "connect(self._gateway_url)",
+    ),
+    (
+        "rows 2, 3: max_size=None",
+        f"{TEST_REFUSED}|{TEST_NAMED}",
+        CONNECT,
+        "connect(self._gateway_url, max_size=None)",
+    ),
+    (
+        "rows 1 to 3: no compression",
+        f"16_mib_arrives|{TEST_REFUSED}|{TEST_NAMED}",
+        CONNECT,
+        "connect(self._gateway_url, max_size=_MAX_EVENT_BYTES, compression=None)",
+    ),
+    (
+        "row 1: a limit just below 2 MiB",
+        "16_mib_arrives and 2 and MiB",
+        LIMIT,
+        LIMIT.replace("16 * 2**20", "2 * 2**20 - 1"),
+    ),
+    (
+        "row 1: the limit one byte lower",
+        "16_mib_arrives",
+        LIMIT,
+        LIMIT.replace("2**20", "2**20 - 1"),
+    ),
+    (
+        "rows 2, 3: the limit one byte higher",
+        f"{TEST_REFUSED}|{TEST_NAMED}",
+        LIMIT,
+        LIMIT.replace("2**20", "2**20 + 1"),
+    ),
+    (
+        "row 2: the client stops",
+        TEST_REFUSED,
+        LARGE,
+        LARGE + "                    return\n",
+    ),
+    (
+        "row 2: the session is dropped",
+        TEST_REFUSED,
+        LARGE,
+        LARGE + "                    self._forget_session()\n",
+    ),
+    (
+        "row 2: the wait does not grow",
+        TEST_REFUSED,
+        GO_ON,
+        "                    continue\n",
+    ),
+    (
+        "row 2: the sequence number moves on",
+        TEST_REFUSED,
+        LARGE,
+        LARGE + "                    self._seq = (self._seq or 0) + 1\n",
+    ),
+    ("row 3: the old line instead", TEST_NAMED, LARGE, "                if False:\n"),
+    ("row 3: both lines", TEST_NAMED, GO_ON, ""),
+    (
+        "row 3: INFO",
+        TEST_NAMED,
+        LARGE + "                    logger.warning(",
+        LARGE + "                    logger.info(",
+    ),
+    (
+        "row 3: the token in the line",
+        TEST_NAMED,
+        LINE_ENDS,
+        MORE + "bot_token,\n",
+    ),
+    (
+        "row 3: the text of the library in the line",
+        TEST_NAMED,
+        LINE_ENDS,
+        MORE + "exc,\n",
+    ),
+    (
+        "row 3: last_error is not set",
+        TEST_NAMED,
+        LAST_ERROR,
+        "                if not _event_was_too_large(exc):\n                    self.last_error = exc\n                code =",
+    ),
+    (
+        "row 4: only the sent code is looked at",
+        "another_end_is_not",
+        NOT_RECEIVED,
+        "",
+    ),
+    (
+        "row 4: any code that was sent",
+        "missed_heartbeat_is_not",
+        SENT,
+        "        and exc.sent is not None\n",
+    ),
+    (
+        "row 4: only that nothing was received",
+        "another_end_is_not|missed_heartbeat_is_not",
+        SENT,
+        "",
+    ),
+    (
+        "row 5: it counts as a refused login",
+        "ready_that_is_too_large",
+        LARGE,
+        LARGE
+        + "                    self._identify_failures += 1\n                    if self._identify_failures == 10:\n                        return\n",
+    ),
+    *[
+        (
+            f"row 5: at most {seconds} s between two logins",
+            "ready_that_is_too_large",
+            "_MAX_IDENTIFY_INTERVAL_SECONDS: Final[float] = 120.0",
+            f"_MAX_IDENTIFY_INTERVAL_SECONDS: Final[float] = {seconds}.0",
+        )
+        for seconds in (60, 110)
+    ],
+    (
+        "row 7: the start of the line changed",
+        "DOCS",
+        "Discord sent an event larger than",
+        "Discord sent an event bigger than",
+    ),
+]
 
 
 M = [
@@ -348,8 +491,11 @@ M = [
         "from time import monotonic\n",
         "from time import time as monotonic\n",
     ),
+    *[(f"T-0067 {name}", *mutation) for name, *mutation in T_0067],
     ("control, unmutated", "", "", ""),
 ]
+if len(sys.argv) > 2:
+    M = [m for m in M if m[0].startswith(sys.argv[2])] + M[-1:]
 
 
 def one(i):
@@ -409,7 +555,10 @@ def one(i):
             ]
             + ["-W", "ignore", "--tb=line", *select, *files],
             cwd=d,
-            env={**os.environ, "PYTHONPATH": d},
+            env={
+                **os.environ,
+                "PYTHONPATH": os.pathsep.join([d, os.environ.get("PYTHONPATH", d)]),
+            },
             capture_output=True,
             text=True,
         ).stdout

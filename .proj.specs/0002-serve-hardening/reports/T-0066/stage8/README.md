@@ -4,6 +4,8 @@ Run on 2026-12-24, macOS 27.2.1 arm64, Python 3.13.11. Surface: the real `cantus
 (`builds.txt`: commit, sha256, versions, `cantus.__file__`): the wheel of `ccd0398` and the released `cantus-agent==0.7.1` from PyPI, each with websockets 14.2 and 17.4. The wheel still reports 0.7.1, so the
 sha256 of the installed `_realtime.py` tells the builds apart. The commits after `ccd0398` change nothing under `cantus/`.
 
+(T-0067 added two modes to both scripts, and optional mode names as arguments to `stage8_drive.py`. This record belongs to the scripts as of `9e476b2`.)
+
 `stage8_drive.py <venv> <output>` starts eight servers at once, one per fake gateway, each on a free port, and stops them by their process with Ctrl-C (SIGINT). `stage8_bot.py` is the registry they load.
 **Changed for the run:** the address of the Discord client, to a gateway on loopback (any other host fails), and in `ten-refusals` and `1100-sessions` the waits are skipped. Everything else is the installed code, with real waits.
 

@@ -1,4 +1,4 @@
-"""T-0066, stage 8: the registry and channel that `cantus serve` loads. MODE chooses the fake gateway.
+"""T-0066 and T-0067, stage 8: the registry and channel that `cantus serve` loads. MODE chooses the fake gateway.
 
 The Discord client is the installed one; only its address is changed, to a gateway on loopback. In the modes of
 `SKIPPED_WAITS` the reconnect waits are skipped as well. A connection to any other host fails.
@@ -25,6 +25,15 @@ NO, YES = {"op": 9, "d": False}, {"op": 9, "d": True}
 logins = []
 
 
+def event_of(size):
+    empty = {"op": 0, "t": "TEST_EVENT", "s": 2, "d": ""}
+    return {**empty, "d": "z" * (size - len(json.dumps(empty)))}
+
+
+# Sent after READY and again after every RESUME.
+LARGE = {"large-event": 2 * 2**20, "too-large-event": 16 * 2**20 + 1024}
+
+
 def note(**what):
     with open(REPORT, "a") as report:
         report.write(json.dumps({"at": round(time.monotonic(), 2), **what}) + "\n")
@@ -40,6 +49,11 @@ def answer(login):
         "four-refusals-real-waits": [NO] if count <= 4 else [READY],
         "op9-after-READY": [READY, NO],
         "op9-true": [YES],
+        **{
+            mode: [*([READY] if login == 2 else []), event_of(size)]
+            for mode, size in LARGE.items()
+            if mode == MODE
+        },
         "1100-sessions": [
             READY if login == 2 else RESUMED,
             *([] if count > 1100 else [1001]),
@@ -95,7 +109,13 @@ class Client(realtime.GatewayClient):
     def __init__(self):
         super().__init__(gateway_url=f"ws://127.0.0.1:{port[0]}")
 
-    async def start(self, **kwargs):
+    async def start(self, *, on_event, **kwargs):
+        def noted(event):
+            if event["t"] == "TEST_EVENT":
+                note(event=event["t"], size=len(json.dumps(event)))
+            on_event(event)
+
+        kwargs["on_event"] = noted
         try:
             await super().start(**kwargs)
             note(connect="returned", last_error=repr(self.last_error)[:90])

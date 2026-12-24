@@ -1,0 +1,129 @@
+websockets 14.2, Python 3.13.11, macOS-27.2.1-arm64-arm-64bit-Mach-O
+  limit - 1                       plain    delivered
+  limit - 1                       deflate  delivered
+  limit                           plain    delivered
+  limit                           deflate  delivered
+  limit + 1                       plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1                       deflate  JSONDecodeError -> own limit: False
+  limit + 1 KiB                   plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1 KiB                   deflate  received None, sent 1009, __cause__ NoneType -> own limit: True
+  2 x limit                       plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  2 x limit                       deflate  received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit, in pieces of 1 MiB       plain    delivered
+  limit, in pieces of 1 MiB       deflate  received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1, in pieces of 1 MiB   plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1, in pieces of 1 MiB   deflate  received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1, then close 4004      plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1, then close 4004      deflate  JSONDecodeError -> own limit: False
+  limit + 1 instead of HELLO      plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1 instead of HELLO      deflate  JSONDecodeError -> own limit: False
+  the gateway closes with 1009    plain    received 1009, sent 1009, __cause__ NoneType -> own limit: False
+  the gateway closes with 1009    deflate  received 1009, sent 1009, __cause__ NoneType -> own limit: False
+  the gateway closes with 4000    plain    received 4000, sent 4000, __cause__ NoneType -> own limit: False
+  the gateway closes with 4000    deflate  received 4000, sent 4000, __cause__ NoneType -> own limit: False
+  connection lost                 plain    received None, sent None, __cause__ NoneType -> own limit: False
+  connection lost                 deflate  received None, sent None, __cause__ NoneType -> own limit: False
+
+websockets 17.4, Python 3.13.11, macOS-27.2.1-arm64-arm-64bit-Mach-O
+  limit - 1                       plain    delivered
+  limit - 1                       deflate  delivered
+  limit                           plain    delivered
+  limit                           deflate  delivered
+  limit + 1                       plain    received None, sent 1009, __cause__ PayloadTooBig -> own limit: True
+  limit + 1                       deflate  received None, sent 1009, __cause__ PayloadTooBig -> own limit: True
+  limit + 1 KiB                   plain    received None, sent 1009, __cause__ PayloadTooBig -> own limit: True
+  limit + 1 KiB                   deflate  received None, sent 1009, __cause__ PayloadTooBig -> own limit: True
+  2 x limit                       plain    received None, sent 1009, __cause__ PayloadTooBig -> own limit: True
+  2 x limit                       deflate  received None, sent 1009, __cause__ PayloadTooBig -> own limit: True
+  limit, in pieces of 1 MiB       plain    delivered
+  limit, in pieces of 1 MiB       deflate  received None, sent 1009, __cause__ PayloadTooBig -> own limit: True
+  limit + 1, in pieces of 1 MiB   plain    received None, sent 1009, __cause__ PayloadTooBig -> own limit: True
+  limit + 1, in pieces of 1 MiB   deflate  received None, sent 1009, __cause__ PayloadTooBig -> own limit: True
+  limit + 1, then close 4004      plain    received None, sent 1009, __cause__ PayloadTooBig -> own limit: True
+  limit + 1, then close 4004      deflate  received None, sent 1009, __cause__ PayloadTooBig -> own limit: True
+  limit + 1 instead of HELLO      plain    received None, sent 1009, __cause__ PayloadTooBig -> own limit: True
+  limit + 1 instead of HELLO      deflate  received None, sent 1009, __cause__ PayloadTooBig -> own limit: True
+  the gateway closes with 1009    plain    received 1009, sent 1009, __cause__ NoneType -> own limit: False
+  the gateway closes with 1009    deflate  received 1009, sent 1009, __cause__ NoneType -> own limit: False
+  the gateway closes with 4000    plain    received 4000, sent 4000, __cause__ NoneType -> own limit: False
+  the gateway closes with 4000    deflate  received 4000, sent 4000, __cause__ NoneType -> own limit: False
+  connection lost                 plain    received None, sent None, __cause__ EOFError -> own limit: False
+  connection lost                 deflate  received None, sent None, __cause__ EOFError -> own limit: False
+
+websockets 13.1, Python 3.13.11, macOS-27.2.1-arm64-arm-64bit-Mach-O
+  limit - 1                       plain    delivered
+  limit - 1                       deflate  delivered
+  limit                           plain    delivered
+  limit                           deflate  delivered
+  limit + 1                       plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1                       deflate  received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1 KiB                   plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1 KiB                   deflate  received None, sent 1009, __cause__ NoneType -> own limit: True
+  2 x limit                       plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  2 x limit                       deflate  received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit, in pieces of 1 MiB       plain    delivered
+  limit, in pieces of 1 MiB       deflate  received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1, in pieces of 1 MiB   plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1, in pieces of 1 MiB   deflate  received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1, then close 4004      plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1, then close 4004      deflate  received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1 instead of HELLO      plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1 instead of HELLO      deflate  received None, sent 1009, __cause__ NoneType -> own limit: True
+  the gateway closes with 1009    plain    received 1009, sent 1009, __cause__ NoneType -> own limit: False
+  the gateway closes with 1009    deflate  received 1009, sent 1009, __cause__ NoneType -> own limit: False
+  the gateway closes with 4000    plain    received 4000, sent 4000, __cause__ NoneType -> own limit: False
+  the gateway closes with 4000    deflate  received 4000, sent 4000, __cause__ NoneType -> own limit: False
+  connection lost                 plain    received None, sent None, __cause__ NoneType -> own limit: False
+  connection lost                 deflate  received None, sent None, __cause__ NoneType -> own limit: False
+
+websockets 15.0.1, Python 3.13.11, macOS-27.2.1-arm64-arm-64bit-Mach-O
+  limit - 1                       plain    delivered
+  limit - 1                       deflate  delivered
+  limit                           plain    delivered
+  limit                           deflate  delivered
+  limit + 1                       plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1                       deflate  JSONDecodeError -> own limit: False
+  limit + 1 KiB                   plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1 KiB                   deflate  received None, sent 1009, __cause__ NoneType -> own limit: True
+  2 x limit                       plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  2 x limit                       deflate  received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit, in pieces of 1 MiB       plain    delivered
+  limit, in pieces of 1 MiB       deflate  received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1, in pieces of 1 MiB   plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1, in pieces of 1 MiB   deflate  received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1, then close 4004      plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1, then close 4004      deflate  JSONDecodeError -> own limit: False
+  limit + 1 instead of HELLO      plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1 instead of HELLO      deflate  JSONDecodeError -> own limit: False
+  the gateway closes with 1009    plain    received 1009, sent 1009, __cause__ NoneType -> own limit: False
+  the gateway closes with 1009    deflate  received 1009, sent 1009, __cause__ NoneType -> own limit: False
+  the gateway closes with 4000    plain    received 4000, sent 4000, __cause__ NoneType -> own limit: False
+  the gateway closes with 4000    deflate  received 4000, sent 4000, __cause__ NoneType -> own limit: False
+  connection lost                 plain    received None, sent None, __cause__ NoneType -> own limit: False
+  connection lost                 deflate  received None, sent None, __cause__ NoneType -> own limit: False
+
+websockets 16.0, Python 3.13.11, macOS-27.2.1-arm64-arm-64bit-Mach-O
+  limit - 1                       plain    delivered
+  limit - 1                       deflate  delivered
+  limit                           plain    delivered
+  limit                           deflate  delivered
+  limit + 1                       plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1                       deflate  JSONDecodeError -> own limit: False
+  limit + 1 KiB                   plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1 KiB                   deflate  received None, sent 1009, __cause__ NoneType -> own limit: True
+  2 x limit                       plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  2 x limit                       deflate  received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit, in pieces of 1 MiB       plain    delivered
+  limit, in pieces of 1 MiB       deflate  received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1, in pieces of 1 MiB   plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1, in pieces of 1 MiB   deflate  received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1, then close 4004      plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1, then close 4004      deflate  JSONDecodeError -> own limit: False
+  limit + 1 instead of HELLO      plain    received None, sent 1009, __cause__ NoneType -> own limit: True
+  limit + 1 instead of HELLO      deflate  JSONDecodeError -> own limit: False
+  the gateway closes with 1009    plain    received 1009, sent 1009, __cause__ NoneType -> own limit: False
+  the gateway closes with 1009    deflate  received 1009, sent 1009, __cause__ NoneType -> own limit: False
+  the gateway closes with 4000    plain    received 4000, sent 4000, __cause__ NoneType -> own limit: False
+  the gateway closes with 4000    deflate  received 4000, sent 4000, __cause__ NoneType -> own limit: False
+  connection lost                 plain    received None, sent None, __cause__ NoneType -> own limit: False
+  connection lost                 deflate  received None, sent None, __cause__ NoneType -> own limit: False

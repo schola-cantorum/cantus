@@ -60,6 +60,9 @@ _MAX_BACKOFF_EXPONENT: Final[int] = 7
 # Discord resets a bot's token at 1000 IDENTIFYs in 24 hours, which is one per 86.4 s.
 _MAX_IDENTIFY_INTERVAL_SECONDS: Final[float] = 120.0
 _DEFAULT_MAX_IDENTIFY_FAILURES: Final[int] = 10
+# The largest message that the client accepts, after decompression. The library's default is
+# 1 MiB. Finite, so that one message cannot fill the memory.
+_MAX_EVENT_BYTES: Final[int] = 16 * 2**20
 # Discord publishes ~41250ms in practice. The 100..120000 ms window guards
 # against (a) malicious / corrupted HELLO frames driving CPU thrashing at
 # heartbeat=0 and (b) silently-broken connections sitting on multi-minute
@@ -239,6 +242,15 @@ class GatewayClient:
                     return
                 if code in _CLOSE_CODES_FOR_A_NEW_SESSION:
                     self._forget_session()
+                if _event_was_too_large(exc):
+                    logger.warning(
+                        "Discord Gateway: Discord sent an event larger than %d MiB, the most that "
+                        "cantus accepts, so the bot cannot receive it. The bot reconnects and tries "
+                        "again. While this line keeps coming back, the bot misses events.",
+                        _MAX_EVENT_BYTES // 2**20,
+                    )
+                    attempts += 1
+                    continue
                 logger.warning("Discord Gateway unexpected error: %s", exc)
                 attempts += 1
 
@@ -298,7 +310,7 @@ class GatewayClient:
         heartbeat_task: asyncio.Task[None] | None = None
         self._ready = False
 
-        async with connect(self._gateway_url) as ws:
+        async with connect(self._gateway_url, max_size=_MAX_EVENT_BYTES) as ws:
             self._ws = ws
             try:
                 # First frame must be op 10 HELLO.
@@ -510,6 +522,22 @@ def _received_close_code(exc: BaseException) -> int | None:
     if isinstance(exc, websockets.exceptions.ConnectionClosed) and exc.rcvd is not None:
         return exc.rcvd.code
     return None
+
+
+def _event_was_too_large(exc: BaseException) -> bool:
+    """Whether the client closed because a message was larger than ``_MAX_EVENT_BYTES``.
+
+    The client then sent 1009 and received no code. A 1009 from the gateway is received first,
+    a lost connection has neither, and a missed heartbeat or ping sends 1011. websockets
+    17.4 also sends 1009 for a message in more than 4096 pieces; that is not told apart.
+    """
+
+    return (
+        isinstance(exc, websockets.exceptions.ConnectionClosed)
+        and exc.rcvd is None
+        and exc.sent is not None
+        and exc.sent.code == 1009
+    )
 
 
 def _decode_frame(raw: str | bytes) -> dict[str, Any]:

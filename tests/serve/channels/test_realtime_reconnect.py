@@ -1,4 +1,4 @@
-"""When the Discord gateway client stops, when it goes on, and how long it waits (T-0066).
+"""When the Discord gateway client stops, when it goes on, and how long it waits (T-0066, T-0067).
 
 Every test drives a real :class:`GatewayClient` against a fake gateway on loopback. A session
 is written as the list of what the gateway does once the client has logged in: frames to send,
@@ -10,6 +10,7 @@ https://docs.discord.com/developers/topics/opcodes-and-status-codes
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import logging
 import random
@@ -17,6 +18,7 @@ import time
 from collections.abc import AsyncIterator, Callable, Iterable, Sequence
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
+from functools import partial
 from itertools import repeat
 from typing import Any
 from urllib.parse import urlsplit
@@ -100,6 +102,11 @@ class Outcome:
     waits: list[float] = field(default_factory=list)
     still_running: bool = False
     last_error: BaseException | None = None
+    events: list[dict[str, Any]] = field(default_factory=list)
+    # Session id and sequence number of every RESUME.
+    resumed_from: list[tuple[str, int]] = field(default_factory=list)
+    # Whether each connection negotiated compression.
+    compressed: list[bool] = field(default_factory=list)
 
 
 async def play(
@@ -126,14 +133,19 @@ async def play(
 
     async def gateway(ws: ServerConnection) -> None:
         outcome.connections += 1
+        names = [extension.name for extension in ws.protocol.extensions]
+        outcome.compressed.append("permessage-deflate" in names)
         answer = next(script)
         try:
             if callable(answer) or INSTEAD_OF_HELLO not in answer:
                 await _send_hello(ws)
-                login = json.loads(await ws.recv())["op"]
+                frame = json.loads(await ws.recv())
+                login = frame["op"]
                 outcome.logins.append(login)
                 if login == IDENTIFY:
                     outcome.identified_at.append(clock.now)
+                else:
+                    outcome.resumed_from.append((frame["d"]["session_id"], frame["d"]["seq"]))
                 answer = answer(login) if callable(answer) else answer
             for step in answer:
                 if step == INSTEAD_OF_HELLO:
@@ -162,7 +174,7 @@ async def play(
 
         client._backoff_sleep = record_the_wait  # type: ignore[method-assign]
         await asyncio.wait_for(
-            client.start(bot_token=token, intents=0, on_event=lambda event: None), _TIMEOUT
+            client.start(bot_token=token, intents=0, on_event=outcome.events.append), _TIMEOUT
         )
     outcome.last_error = client.last_error
     return outcome
@@ -628,6 +640,152 @@ async def test_a_bot_that_was_online_waits_a_minute_at_most(
     outcome = await play([[4000]] * 9 + last_sessions, clock=clock)
 
     assert outcome.waits[-1] == 60
+
+
+# --- large events ------------------------------------------------------------
+
+_MIB = 2**20
+_LIMIT = 16 * _MIB
+
+
+def _event_of(size: int, kind: str = "TEST_EVENT") -> dict[str, Any]:
+    """An event whose JSON text, as the fake gateway sends it, has exactly ``size`` bytes."""
+    event = {"op": 0, "t": kind, "s": 2, "d": {"session_id": "S", "text": ""}}
+    event["d"] = {"session_id": "S", "text": "z" * (size - len(json.dumps(event)))}
+    assert len(json.dumps(event)) == size
+    return event
+
+
+def _brief(events: Iterable[dict[str, Any]]) -> list[tuple[str, int, str]]:
+    """Type, size and hash: a failing test must not print megabytes."""
+    texts = [(event["t"], json.dumps(event).encode()) for event in events]
+    return [(kind, len(text), hashlib.sha256(text).hexdigest()) for kind, text in texts]
+
+
+@pytest.fixture(params=[True, False], ids=["compressed", "plain"])
+def compressed(
+    request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch, _never_discord: None
+) -> bool:
+    """Whether the connection compresses; the limit is for the size after decompression."""
+    if not request.param:
+        monkeypatch.setattr(_realtime, "connect", partial(_realtime.connect, compression=None))
+    return request.param
+
+
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize("size", [2 * _MIB, _LIMIT], ids=["2 MiB", "16 MiB"])
+async def test_an_event_of_up_to_16_mib_arrives(
+    caplog: pytest.LogCaptureFixture, compressed: bool, size: int
+) -> None:
+    event = _event_of(size)
+
+    outcome = await play([[READY, event, RECONNECT]])
+
+    assert outcome.compressed == [compressed]
+    assert _brief(outcome.events) == _brief([READY, event])
+    assert outcome.logins == [IDENTIFY]
+    assert _visible(caplog) == []
+
+
+def _too_large(compressed: bool) -> dict[str, Any]:
+    """Just above the limit. Compressed, some versions of the library cut one byte off instead."""
+    return _event_of(_LIMIT + (1024 if compressed else 1))
+
+
+@pytest.mark.anyio("asyncio")
+async def test_a_larger_event_is_refused_and_the_client_goes_on(compressed: bool) -> None:
+    """Every session ends by itself, so that a client that accepts the event fails at once."""
+    large, small = _too_large(compressed), _event_of(200)
+
+    outcome = await play([[READY, large, LOST], [large, LOST], [REFUSED], [READY, small, LOST]])
+
+    assert outcome.connections == 4
+    assert outcome.compressed == [compressed] * 4
+    assert outcome.logins == [IDENTIFY, RESUME, RESUME, IDENTIFY]
+    assert outcome.resumed_from == [("S", 1), ("S", 1)]
+    assert outcome.waits == [1, 2, 4, 8]
+    assert _brief(outcome.events) == _brief([READY, READY, small])
+
+
+@pytest.mark.anyio("asyncio")
+async def test_a_larger_event_is_named_as_the_cause(
+    caplog: pytest.LogCaptureFixture, compressed: bool
+) -> None:
+    caplog.set_level(logging.DEBUG, logger="cantus")
+    large, token = _too_large(compressed), "a-token-no-one-else-uses"
+
+    outcome = await play([[READY, large, LOST], [large, LOST]], token=token)
+
+    assert outcome.compressed == [compressed] * 2
+    shown = _visible(caplog)
+    assert [level for level, _ in shown] == ["WARNING", "WARNING"]
+    for _, line in shown:
+        for words in ("larger than 16 MiB", "cannot receive it", "tries again"):
+            assert words in line
+        assert "1009" not in line, "the text of the library"
+
+    error = outcome.last_error
+    assert isinstance(error, websockets.exceptions.ConnectionClosedError)
+    assert error.rcvd is None
+    assert error.sent is not None and error.sent.code == 1009
+
+    records = [record for record in caplog.records if record.name.startswith("cantus")]
+    texts = [str(error), repr(error)]
+    texts += [text for record in records for text in (record.getMessage(), repr(record.args))]
+    for secret in (token, "z" * 10):
+        assert not any(secret in text for text in texts), secret
+
+
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize("end", [1009, LOST])
+async def test_another_end_is_not_called_a_large_event(
+    caplog: pytest.LogCaptureFixture, end: int | str
+) -> None:
+    await play([[READY, end]])
+
+    _shows_only_the_old_line(caplog, "received 1009" if end == 1009 else "no close frame")
+
+
+@pytest.mark.anyio("asyncio")
+async def test_a_missed_heartbeat_is_not_called_a_large_event(
+    caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The client closes with 1011 and receives nothing. Built, because the end is slow to come."""
+    client = GatewayClient(gateway_url="ws://127.0.0.1:1")
+
+    async def missed(**_: Any) -> None:
+        raise _closed(received=None, sent=1011)
+
+    async def stop_instead_of_waiting(delay: float) -> None:
+        await client.stop()
+
+    monkeypatch.setattr(client, "_run_one_session", missed)
+    monkeypatch.setattr(client, "_backoff_sleep", stop_instead_of_waiting)
+    await asyncio.wait_for(
+        client.start(bot_token="fake", intents=0, on_event=lambda event: None), _TIMEOUT
+    )
+
+    _shows_only_the_old_line(caplog, "sent 1011")
+
+
+def _shows_only_the_old_line(caplog: pytest.LogCaptureFixture, words: str) -> None:
+    shown = _visible(caplog)
+    assert len(shown) == 1, shown
+    assert shown[0][1].startswith("Discord Gateway unexpected error: ")
+    assert words in shown[0][1]
+
+
+@pytest.mark.anyio("asyncio")
+async def test_a_ready_that_is_too_large_does_not_raise_the_number_of_logins(
+    clock: Clock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """READY itself is too large, so every try is an IDENTIFY. A small limit spares gigabytes."""
+    monkeypatch.setattr(_realtime, "_MAX_EVENT_BYTES", 1000)
+
+    outcome = await _a_day_and_two_hours(repeat([_event_of(2000, "READY"), LOST]), clock)
+
+    assert _brief(outcome.events) == []
+    assert _most_logins_in_a_day(outcome) == _MOST_LOGINS_IN_A_DAY
 
 
 # --- the token, cancelling and stopping --------------------------------------
