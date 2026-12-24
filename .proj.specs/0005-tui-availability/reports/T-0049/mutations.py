@@ -57,6 +57,8 @@ MUTATIONS = [
     ('leaving is noticed only at the unmount', '16', [(A, '        self._leaving = True  # before Textual cancels the workers\n', '')], TESTS),
     ('leaving without exit() is not noticed', '16', [(A, '        self._leaving = True  # without', '        # without')], TESTS),
     ('dropped without a word in the log', '16', [(A, '            self.log.error(f"while leaving: {exc!r}")\n', '')], TESTS),
+    ('leaving after a crash gives 0', '16', [(A, '        if not self._crashed:\n', '        if True:\n')], TESTS),
+    ('the id of the run in the description', '18', [(A, 'group=group, description=group)', 'group=group)')], TESTS),
 ]
 
 

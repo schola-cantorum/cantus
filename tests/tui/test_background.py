@@ -17,7 +17,7 @@ import pytest
 pytest.importorskip("textual")
 
 from textual.widgets import DataTable, TabbedContent  # noqa: E402
-from textual.worker import Worker, WorkerFailed  # noqa: E402
+from textual.worker import Worker, WorkerFailed, WorkerState  # noqa: E402
 
 from cantus.tui.client import FetchResult  # noqa: E402
 from cantus.tui.widgets import (  # noqa: E402
@@ -730,8 +730,11 @@ async def test_nothing_is_sent_after_leaving(how: str, held: str, after: float) 
         asyncio.get_running_loop().call_later(after, late.let, client.roll_up if held == "snapshot" else HEALTH)
         if how == "q":
             await pilot.press("q")
+            app.tick()
     while not late.ended:
+        app.tick()
         await asyncio.sleep(0.02)
+    app.tick()
     await asyncio.sleep(0.1)
     assert [(call.kind, call.run_id) for call in client.calls[sent:]] == []
     assert client.log.count("aclose") == 1
@@ -798,7 +801,7 @@ async def test_a_client_that_fails_when_another_run_is_selected_ends_the_app() -
 
 
 @limited
-async def test_leaving_does_not_hide_an_exception_from_before() -> None:
+async def test_what_a_crash_cancels_does_not_replace_the_crash() -> None:
     """The crash cancels the refresh, whose own exception neither replaces the first nor makes it harmless."""
     client = HeldClient()
     raised = MemoryError("the first")
@@ -810,6 +813,29 @@ async def test_leaving_does_not_hide_an_exception_from_before() -> None:
             await _hold(app, pilot, client, "snapshot")
             client.raises = {"trace": raised}
             await pilot.press("down")
+    assert failed.value.error is raised
+    assert app.return_code == 1
+
+
+class LeavesAfterACrash(ByHand):
+    """Asks to leave between a crash and the end of the app, like a ``q`` that was already waiting."""
+
+    def on_worker_state_changed(self, event: Worker.StateChanged) -> None:
+        if event.state is WorkerState.ERROR:
+            self.exit()
+
+
+@limited
+@pytest.mark.parametrize("kind", ["snapshot", "health", "trace"])
+async def test_leaving_after_a_crash_is_still_a_crash(kind: str) -> None:
+    client = HeldClient()
+    raised = MemoryError("broken client")
+    app = tui(client, LeavesAfterACrash)
+    with pytest.raises(WorkerFailed) as failed:
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            client.raises = {kind: raised}
+            await pilot.press("r")
     assert failed.value.error is raised
     assert app.return_code == 1
 
@@ -894,9 +920,11 @@ class Watching(ByHand):
     def __init__(self, **options: Any) -> None:
         super().__init__(**options)
         self.heard: set[tuple[str, str]] = set()
+        self.said: set[str] = set()
 
     def on_worker_state_changed(self, event: Worker.StateChanged) -> None:
         self.heard.add((event.worker.group, event.state.name))
+        self.said.add(event.worker.description)
 
 
 @limited
@@ -906,5 +934,6 @@ async def test_a_subclass_hears_of_the_two_workers() -> None:
         await pilot.pause()
         groups = {group for group, state in app.heard if state == "SUCCESS"}
     assert len(groups - {"default"}) == 2, app.heard
+    assert not any("r0" in text for text in app.said), "Textual logs it, and the server chose the id"
 
 

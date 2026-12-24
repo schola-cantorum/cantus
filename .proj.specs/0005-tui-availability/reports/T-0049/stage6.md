@@ -30,3 +30,20 @@ fixes are in the commit after `b164a83` that names them.
 
 The first run (`b164a83`): 33 mutations, two of which lived. "The id is set after the worker" changes nothing that could be seen (S-2). **"Not cancelled by the app" showed that the app need not cancel at all:** Textual cancels the workers in both ways of leaving, before `on_unmount` or while it waits. The app only waits
 now, which is less code and spares an injected client a second cancellation. This departs from the plan's design ("`on_unmount` cancels a worker only when nobody has"); the results that the plan asks for in row 16 are the same, and its tests hold them.
+
+## The review of what changed after stages 6 and 7
+
+One fresh `harness-reviewer` (`claude-opus-5-6`) on `b164a83..e9dbbb6`, both axes and security; it read and ran nothing. No P0, one P1, nine P2, no new security finding. The fixes are in the commit after `e9dbbb6`.
+
+| Id | Finding (shortened) | Severity | Disposition |
+|---|---|---|---|
+| F1 | a `q` that is handled between a crash and the end of the app sets the return code back to 0 | P1 | fixed, red first in three cases, with a mutation |
+| F2 | the test with "leaving" in its name never leaves | P2 | renamed for what it shows; F1's test does leave |
+| F3 | a client that raises a `BaseException` which is no `Exception` stops the refreshes without a word | P2 | in the contract list; Textual's workers do not handle one either, and the shipped client has no such path |
+| F4 | an exception of `aclose` still comes out | P2 | as before this ticket, and not what the user was asked: named in the contract list |
+| F5 | the shipped client drops an exception that meets a cancellation | P2 | in the contract list |
+| F6 | "This" on the pages can be read as the delay | P2 | fixed in both languages |
+| F7 | two boundaries of the plan were dropped without a word | P2 | ticks by hand while leaving; the rest is explained in the plan |
+| F8 | two sentences of the contract list are not complete | P2 | fixed |
+| F9 | no test keeps the id of a run out of the worker's description | P2 | a check and a mutation |
+| F10 | the docstring says that only the client's exceptions are dropped | P2 | fixed |

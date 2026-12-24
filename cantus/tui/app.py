@@ -159,6 +159,7 @@ class CantusTUI(App[None]):
         self._tracing: Worker[None] | None = None
         self._traced_id: str | None = None  # the run that ``_tracing`` asks about
         self._leaving = False
+        self._crashed = False
 
     def compose(self) -> ComposeResult:
         yield Header()
@@ -209,13 +210,14 @@ class CantusTUI(App[None]):
         return self.run_worker(partial(self._run, work), group=group, description=group)
 
     async def _run(self, work: Callable[[], Awaitable[None]]) -> None:
-        """What the client raises ends the app, but not once the user leaves: that cancels its calls,
-        and a client that answers this with an exception of its own must not make leaving a crash.
+        """An exception, in practice one of the client, ends the app, but not once the user leaves:
+        that cancels the calls, and a client that raises then must not turn leaving into a crash.
         """
         try:
             await work()
         except Exception as exc:
             if not self._leaving:
+                self._crashed = True
                 raise
             self.log.error(f"while leaving: {exc!r}")
 
@@ -347,8 +349,10 @@ class CantusTUI(App[None]):
         self._set_status()
 
     def exit(self, *args: Any, **kwargs: Any) -> None:
-        self._leaving = True  # before Textual cancels the workers
-        super().exit(*args, **kwargs)
+        """As Textual's, but after a crash, which ends the app anyway, the return code stays 1."""
+        if not self._crashed:
+            self._leaving = True  # before Textual cancels the workers
+            super().exit(*args, **kwargs)
 
     async def on_unmount(self) -> None:
         """Close the client when the requests have ended.

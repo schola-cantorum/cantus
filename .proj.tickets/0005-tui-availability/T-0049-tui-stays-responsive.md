@@ -78,8 +78,12 @@ The four runs of `measure/keys.py` (above), with their output in this ticket's r
 - Contract items for T-0057 (ticket-rules, section 2):
   - While the TUI waits for the server, every key works: at startup, after `r`, after a cursor move and after Enter. `r` does nothing while a refresh runs. The poll timer runs from the start.
   - `await app.action_refresh()` returns before the refresh is done, and so do the handlers of the Sessions table. An exception of the client no longer comes out of them: it ends the app with return code 1, and `run_test()` raises Textual's `WorkerFailed` with the original in `error` (K2-3).
-  - The calls of an injected client are cancelled when another run is selected, when the selected run is gone, and when the app is left (K2-4). Two calls can be under way at once: one of a refresh, one for a trace.
+  - The calls of an injected client are cancelled (K2-4): that for a trace when a run is selected, also the same run again with Enter, and when the selected run is gone or its row has no usable id; all of them when the app is left or crashes. Two calls can be under way at once, one of a refresh and one for a trace,
+    beside calls that were cancelled and have not ended yet.
   - A call that has been cancelled may still answer: nothing is drawn or sent then. The app waits for it 0.5 s at most when it is left, and `aclose` can be called while it still runs. **A client that swallows every cancellation still holds `app.run()`.**
   - An answer for a trace is drawn only for the run under the cursor, with the values that its row has at that moment.
   - A rebuild of the Sessions table posts no `RowHighlighted` (C2-13). `on_worker_state_changed` of a subclass sees two more workers, and `app.workers.wait_for_complete()` waits for them; the names of their groups are not promised.
-  - **What a call raises after the user has begun to leave is written to Textual's log and dropped: return code 0.** Everywhere else it ends the app with return code 1, also when a cursor move cancelled the call.
+  - **What a call raises after the user has begun to leave is written to Textual's log and dropped: return code 0.** Everywhere else it ends the app with return code 1, also when a cursor move cancelled the call, and also when `q` or `exit()` comes after the crash.
+    `aclose` is not a call in this sense: an exception from it comes out of `app.run()`, as before.
+  - An injected client has to raise an `Exception`. With another `BaseException`, such as that of `pytest.fail`, the worker is gone without a word, and with it the refreshes.
+  - The shipped client: an exception that httpx raises in the moment when a cursor move cancels the call is not shown or logged; the next request meets its cause again.
