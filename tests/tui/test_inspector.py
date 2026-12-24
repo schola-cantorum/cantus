@@ -269,8 +269,16 @@ def _narrow(app: App[None], pane: InspectorPane) -> None:
     pane.styles.width = 30
 
 
+def _wide(app: App[None], pane: InspectorPane) -> None:
+    pane.styles.width = "1fr"
+
+
 def _selected(app: App[None], pane: InspectorPane) -> None:
     app.screen.selections = {pane: Selection(Offset(1, 0), Offset(4, 3))}
+
+
+def _more_selected(app: App[None], pane: InspectorPane) -> None:
+    app.screen.selections = {pane: Selection(Offset(3, 0), None)}
 
 
 def _rule(name: str, value: Any) -> Any:
@@ -282,8 +290,8 @@ def _rule(name: str, value: Any) -> Any:
 
 
 LONG = {"steps": [{"index": i, "kind": "天地", "summary": "word\t" * i} for i in range(20)]}
-CHANGES = [_new_header, _shorter_header, _new_lines, _narrow, _rule("color", "red"), _rule("background", "blue")]
-CHANGES += [_rule("text_align", "right"), _rule("line_pad", 3), _rule("text_wrap", "nowrap"), _rule("text_overflow", "ellipsis"), _selected]
+CHANGES = [_new_header, _shorter_header, _new_lines, _narrow, _wide, _rule("color", "red"), _rule("background", "blue")]
+CHANGES += [_rule("text_align", "right"), _rule("line_pad", 3), _rule("text_wrap", "nowrap"), _rule("text_overflow", "ellipsis"), _selected, _more_selected, _new_header]
 
 
 @limited
@@ -561,7 +569,7 @@ async def test_the_first_row_takes_the_place_of_a_run_that_is_gone(
         assert sessions(app).cursor_row == 0
         assert shown(app) == text
         assert client.traces()[sent:] == asked
-        assert not old.open, "cancelled, or answered when there was no id to ask for"
+        assert old.cancelled == (0 if before[at] in BAD else 1), "a row without an id has asked for nothing"
 
 
 @limited
@@ -871,9 +879,11 @@ async def test_from_one_row_without_an_id_to_another() -> None:
 
 
 @limited
+@EAGER
 @pytest.mark.parametrize("when", ["on its way", "before it began"])
 @pytest.mark.parametrize("then", ["r", "tick", "enter"])
-async def test_a_cancelled_trace_does_not_stay_loading(then: str, when: str) -> None:
+async def test_a_cancelled_trace_does_not_stay_loading(then: str, when: str, tasks: str) -> None:
+    use_tasks(tasks)
     client = HeldClient(hold="trace")
     app = tui(client, CancelsAtOnce)
     async with app.run_test() as pilot:
@@ -929,7 +939,8 @@ async def test_an_answer_that_is_no_result_stays_in_the_inspector() -> None:
 
 @limited
 @pytest.mark.parametrize("key", ["up", "pagedown", "ctrl+end"])
-async def test_a_key_in_an_empty_list_leaves_it_empty(key: str) -> None:
+@pytest.mark.parametrize("empty_again", [True, False])
+async def test_a_key_in_an_empty_list_changes_nothing(key: str, empty_again: bool) -> None:
     """Textual then says that the cursor is on row -1."""
     client = HeldClient()
     client.roll_up = roll_up()
@@ -937,8 +948,40 @@ async def test_a_key_in_an_empty_list_leaves_it_empty(key: str) -> None:
     async with app.run_test() as pilot:
         await pilot.pause()
         sessions(app).focus()
-        await pilot.press(key, "r")
+        await pilot.press(key)
+        if empty_again:
+            await pilot.press("r")
         assert (sessions(app).row_count, shown(app)) == (0, "(no session selected)")
         client.roll_up = roll_up("r0", NOBODY)
         await pilot.press("r")
         assert (sessions(app).cursor_row, shown(app)) == (0, run("r0", steps("steps of r0")))
+
+
+@limited
+@pytest.mark.parametrize("by", ["another run", "a refresh"])
+async def test_copying_what_was_selected_before_the_text_got_shorter(by: str) -> None:
+    client = HeldClient()
+    app = tui(client)
+    async with app.run_test(size=(140, 40)) as pilot:
+        await pilot.pause()
+        sessions(app).focus()
+        client.hold = {"trace"}
+        await pilot.press("enter")
+        client.last("trace").let(answer({"steps": [{"index": i, "summary": f"step {i}"} for i in range(9)]}))
+        await pilot.pause()
+        pane = app.query_one(InspectorPane)
+        await pilot.mouse_down(pane, offset=(2, 4))
+        await pilot.hover(pane, offset=(12, 7))
+        await pilot.mouse_up(pane, offset=(12, 7))
+        app.screen.action_copy_text()
+        assert "step 2" in app.clipboard and "step 0" not in app.clipboard
+        if by == "another run":
+            sessions(app).move_cursor(row=1)
+        else:
+            client.roll_up = roll_up("n0")
+            app.simulate_key("r")
+        await pilot.pause()
+        assert shown(app).endswith(LOADING)
+        await pilot.press("ctrl+c")
+        await pilot.press("p")
+        assert app.paused, "the app still runs"

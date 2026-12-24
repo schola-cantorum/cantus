@@ -23,7 +23,7 @@ from its class's ``BORDER_TITLE``.
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from typing import TYPE_CHECKING, Any
 
 from rich.text import Text
@@ -51,6 +51,7 @@ from cantus.tui._text import (
 if TYPE_CHECKING:
     from textual.coordinate import Coordinate
     from textual.css.styles import RulesMap
+    from textual.selection import Selection
     from textual.strip import Strip
     from textual.style import Style
     from textual.visual import RenderOptions
@@ -301,6 +302,14 @@ class _TextPane(Static):
         self.update(content)
         _set_title(self, bounded)
 
+    def get_selection(self, selection: Selection) -> tuple[str, str] | None:
+        """What Ctrl+C copies. Nothing when the text has become too short for what the mouse had
+        selected before: Textual would raise, and end the app.
+        """
+        with suppress(IndexError):
+            return super().get_selection(selection)
+        return None
+
     def mark_malformed(self) -> None:
         """Show ``?`` in place of the pane's lines."""
         self._show(MALFORMED)
@@ -311,13 +320,14 @@ class SessionsPane(_Table):
 
     BORDER_TITLE = "Sessions"
 
+    _selections = 0  # moves of the cursor to another row, other than by a rebuild
+    _rebuilding = False
+
     def on_mount(self) -> None:
         self.cursor_type = "row"
         self.zebra_stripes = True
         self.add_columns("run", "source", "status", "started", "events")
         self._rows: list[Any] = []
-        self._selections = 0  # moves of the cursor to another row, other than by a rebuild
-        self._rebuilding = False
         # A watcher of its own: a subclass may replace the method ``watch_cursor_coordinate``.
         self.watch(self, "cursor_coordinate", self._count_selection, init=False)
 
@@ -339,8 +349,8 @@ class SessionsPane(_Table):
         """Rebuild the rows, and keep the cursor on its run.
 
         - The row at the same place has the same id, or neither has a usable one: it stays there.
-        - Otherwise it goes to the first row with that id.
-        - No row that is drawn has it: it goes to the first row.
+        - Otherwise it goes to the first row with the id that it was on.
+        - No row that is drawn has that id, or it was on a row without one: it goes to the first row.
 
         Rows have no key of their own from the server: its ids may repeat or be empty.
         """
@@ -465,9 +475,14 @@ class _Below(Content):
     def render_strips(
         self, width: int, height: int | None, style: Style, options: RenderOptions
     ) -> list[Strip]:
-        # All that ``Content.render_strips`` of Textual 8 reads, but the height: these are all lines.
+        # What the result of ``Content.render_strips`` of Textual 8 depends on, for a text without
+        # styles of its own. Not the height: these are all the lines.
         rules = ("text_align", "text_overflow", "text_wrap", "line_pad")
-        depends_on = width, style, options.post_style, [options.rules.get(rule) for rule in rules]
+        selected = options.selection, options.selection_style
+        depends_on = (
+            *(width, style, options.post_style, selected),
+            *(options.rules.get(rule) for rule in rules),
+        )
         if self._kept is None or self._kept[0] != depends_on:
             self._kept = depends_on, super().render_strips(width, None, style, options)
         return self._kept[1]
@@ -489,9 +504,8 @@ class _Headed(Content):
     def render_strips(
         self, width: int, height: int | None, style: Style, options: RenderOptions
     ) -> list[Strip]:
-        # No width: the tab is hidden, and the lines should remember the layout from before.
-        if not width or options.selection is not None:
-            return super().render_strips(width, height, style, options)
+        if not width:  # the tab is hidden: the lines should remember the layout from before
+            return []
         above = self._above.render_strips(width, None, style, options)
         return (above + self._below.render_strips(width, None, style, options)[1:])[:height]
 

@@ -47,14 +47,15 @@ MUTATIONS = [
     ("the header is drawn at every refresh", "6c", [(A, "        if unless_same_header and header == self._header:", "        if False:")], "subclass_sees"),
     ("only the text of the header is compared", "6c", [(A, "header == self._header:", "header[0] == self._header[0]:")], "only_the_cut"),
     ("the header is drawn past show_run", "17b", [(A, "        self._inspector.show_run(run_id, session, *self._below)\n", "        if unless_same_header:\n            from cantus.tui.widgets import InspectorPane\n\n            InspectorPane.show_run(self._inspector, run_id, session, *self._below)\n            return\n        self._inspector.show_run(run_id, session, *self._below)\n")], "subclass_sees"),
-    ("kept lines for another width", "6d", [(W, "depends_on = width, style,", "depends_on = style,")], "plain_text"),
+    ("kept lines for another width", "6d", [(W, "(width, style, options.post_style, selected)", "(style, options.post_style, selected)")], "plain_text"),
     ("kept lines for another trace", "6d", [(W, "        if below != self._below.plain:\n", "        if not self._below.plain:\n")], "plain_text or header_follows_its_row"),
     ("kept lines for another alignment", "6d", [(W, RULES, '("text_overflow", "text_wrap", "line_pad")')], "plain_text"),
     ("kept lines for another wrapping", "6d", [(W, RULES, '("text_align", "text_overflow", "line_pad")')], "plain_text"),
     ("kept lines for another overflow", "6d", [(W, RULES, '("text_align", "text_wrap", "line_pad")')], "plain_text"),
     ("kept lines for another padding", "6d", [(W, RULES, '("text_align", "text_overflow", "text_wrap")')], "plain_text"),
-    ("kept lines for another style", "6d", [(W, "depends_on = width, style,", "depends_on = width,")], "plain_text"),
-    ("a selection by mouse is not drawn", "6d", [(W, "        if not width or options.selection is not None:\n", "        if not width:\n")], "plain_text"),
+    ("kept lines for another style", "6d", [(W, "(width, style, options.post_style, selected)", "(width, options.post_style, selected)")], "plain_text"),
+    ("kept lines for another selection by mouse", "6d", [(W, "        selected = options.selection, options.selection_style\n", "        selected = None\n")], "plain_text"),
+    ("copying a selection that is gone ends the app", "17", [(W, "        with suppress(IndexError):\n            return super().get_selection(selection)\n        return None\n", "        return super().get_selection(selection)\n")], "copying_what"),
     ("the empty first line is drawn", "6d", [(W, "options)[1:])[:height]", "options))[:height]")], "plain_text"),
     ("the empty first line counts", "6d", [(W, "self._below.get_height(rules, width) - 1", "self._below.get_height(rules, width)")], "plain_text"),
     ("another column is a selection", "7", [(W, "        if old.row != new.row and not", "        if old != new and not")], "another_column"),
@@ -88,7 +89,7 @@ MUTATIONS = [
     ("nothing is asked for when a refresh failed", "16", [(A, "        self._start_trace(rebuilt=True)\n", "        if snapshot is not None:\n            self._start_trace(rebuilt=True)\n")], "all_the_same"),
     ("the run is kept only when it could be drawn", "17", [(A, SAME, "        same = selection == self._shown\n"), (A, "        self._inspector.show_run(run_id, session, *self._below)\n", "        self._inspector.show_run(run_id, session, *self._below)\n        self._shown = self._selection()\n")], "drawing_fails"),
     ("an answer of another kind ends the app", "17", [(A, "        def update() -> None:\n" + KEPT, "        self._below = result.data, _trace_problem(result)\n\n        def update() -> None:\n")], "no_result"),
-    ("the page does not say (loading…)", "19", [(D, "下面顯示 `(loading…)`", "下面顯示 `(loading)`"), (D, "`(loading…)` 就可能", "它就可能"), (D, "`(loading…)`、標題", "它、標題")], PAGE),
+    ("the page does not say (loading…)", "19", [(D, "下面顯示 `(loading…)`", "下面顯示 `(loading)`"), (D, "`(loading…)` 就可能", "它就可能")], PAGE),
 ]
 
 # Those of T-0049 that no longer find their text, in their new form.

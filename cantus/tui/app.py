@@ -116,10 +116,10 @@ async def _wait_until_ended(worker: Worker[Any]) -> None:
 
 
 class _Selection(NamedTuple):
-    """The row that the user selected last, and the run that is there.
+    """What is under the cursor of the Sessions table, in a form that tells one selection from the next.
 
-    Two are equal while the cursor has not been moved to another row, and its row has the same id.
-    A refresh that puts the run on another row is no move.
+    Two are equal when nobody, and no code, has moved the cursor to another row in between, and its
+    row has the same id. A refresh that puts the run on another row is no move.
     """
 
     moves: int
@@ -171,11 +171,11 @@ class CantusTUI(App[None]):
         self.paused = False
         self._refreshing: Worker[None] | None = None
         self._tracing: Worker[None] | None = None
-        # The run that the Inspector was last told to show; None before the first rows.
+        # What the Inspector was last told to show; None before that.
         self._shown: _Selection | None = None
         # What it has below the header of that run: ``data`` and ``problem`` of ``show_run``.
         self._below: tuple[Any, str | None] = (None, LOADING_TEXT)
-        # The header it has drawn, and whether a value in it was cut.
+        # The header it was last given, and whether a value in it was cut.
         self._header = ("", False)
         self._leaving = False
 
@@ -304,10 +304,10 @@ class CantusTUI(App[None]):
         But the user can have moved it just before, and the app has not handled that event yet: then
         ``_shown`` stays behind, and the run under the cursor still counts as another one.
         """
-        before = self._selection().moves
+        before = self._sessions._selections
         self._draw(self._sessions, lambda: self._sessions.update_sessions(sessions))
         if self._shown is not None and self._shown.moves == before:
-            self._shown = self._shown._replace(moves=self._selection().moves)
+            self._shown = self._shown._replace(moves=self._sessions._selections)
 
     def _draw(self, pane: _Pane, update: Callable[[], None]) -> None:
         """Run one pane's update; whatever it raises stays in that pane.
