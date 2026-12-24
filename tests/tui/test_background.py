@@ -776,7 +776,9 @@ async def test_a_client_that_fails_when_the_user_leaves_changes_nothing(
     await asyncio.sleep(0.05)
     assert app.return_code == (None if how == "leave" else 0)
     assert client.log.count("aclose") == 1
-    assert log.read_text(encoding="utf-8").count("while leaving: NoRepr") == (2 if "both" in held else 1)
+    logged = log.read_text(encoding="utf-8")
+    assert logged.count("while leaving: NoRepr") == (2 if "both" in held else 1)
+    assert "broken client" not in logged
     said = capsys.readouterr()
     assert "broken client" not in said.out + said.err
 
@@ -829,7 +831,9 @@ class LeavesAfterACrash(ByHand):
     ("kind", "how", "code"),
     [("snapshot", (), 1), ("health", (), 1), ("trace", (), 1), ("trace", ("a result", 3, "a message"), 3)],
 )
-async def test_leaving_after_a_crash_is_still_a_crash(kind: str, how: tuple[Any, ...], code: int) -> None:
+async def test_leaving_after_a_crash_is_still_a_crash(
+    kind: str, how: tuple[Any, ...], code: int, capsys: pytest.CaptureFixture[str]
+) -> None:
     client = HeldClient()
     raised = MemoryError("broken client")
     app = tui(client, LeavesAfterACrash)
@@ -842,6 +846,7 @@ async def test_leaving_after_a_crash_is_still_a_crash(kind: str, how: tuple[Any,
     assert failed.value.error is raised
     assert app.return_code == code
     assert app.return_value == (how[0] if how else None)
+    assert ("1 of 2 errors shown" in capsys.readouterr().err) is bool(how), "Textual counts the message"
 
 
 REAL = """

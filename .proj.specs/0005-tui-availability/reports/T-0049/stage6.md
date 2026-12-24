@@ -68,3 +68,5 @@ A third fresh `harness-reviewer` (`claude-opus-5-6`) read `c231b2a..58940e9`: no
 | E1 | an exception without a `repr` that comes while leaving still gives return code 1, because the line for the log asks for it | P2 | fixed, red first in 20 cases: the log gets the name of the class only, which also keeps a credential in the text out of this line |
 | E2, E4, E5 | the contract list: a message after a crash is not shown; an exception without a `repr`; `CancelledError` | P2 | fixed |
 | E3 | no test gives `exit()` a result, a code or a message after a crash | P2 | a case and a mutation |
+
+A fourth one read `e6a5dd8`, the change of that one line: the line is right; no P0, no P1, three P2, all in tests and words, all fixed: the log is checked for the text of the exception, the message given to `exit()` is checked, and the contract list says where a message goes. No product file changed after it.
