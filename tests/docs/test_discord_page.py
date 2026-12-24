@@ -65,7 +65,7 @@ async def test_the_page_quotes_what_the_client_prints(
 
     last = [record.getMessage() for record in caplog.records if record.levelno >= logging.WARNING][-1]
     assert quoted in last
-    assert _point_that_quotes(page, quoted)
+    _point_that_quotes(page, quoted)  # fails unless exactly one point does
 
 
 @pages
@@ -82,9 +82,14 @@ def test_the_page_says_how_to_cure_a_stop(page: str) -> None:
 def test_the_old_behaviour_stands_only_in_the_point_about_old_versions(page: str) -> None:
     old = _point_that_quotes(page, _OLD_LINE)
 
-    for words in ("0.7.1", "4014", "1025", "IDENTIFY rejected"):
+    for words in ("4014", "1025", "IDENTIFY rejected"):
         assert words in old
-    assert re.search(r"the release after 0\.7\.1|0\.7\.1 之後的版本", old), "which release stops"
+    assert re.search(r"once a minute|每分鐘", old)
+    assert re.search(
+        r"both lines quoted in the two points above, come with the release after 0\.7\.1"
+        r"|上面兩點引用的 log 文字，都是 0\.7\.1 之後的版本才有的",
+        old,
+    ), "which release brings the new behaviour"
     rest = _read(page).replace(old, "")
     assert not re.search(r"1025|once a minute|每分鐘|10th `IDENTIFY|第 10 次 `IDENTIFY", rest)
     assert not re.search(r"0\.7\.1 or earlier|0\.7\.1（含）以前", rest)

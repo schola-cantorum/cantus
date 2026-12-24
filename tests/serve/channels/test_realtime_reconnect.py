@@ -601,6 +601,9 @@ async def test_a_bot_that_was_online_waits_a_minute_at_most(
         *(pytest.param([[READY, LOST], [code]], id=f"{code} to RESUME") for code in (4007, 4009)),
         pytest.param([[READY, LOST], [REFUSED]], id="RESUME refused"),
         pytest.param([[REFUSED]] * 11, id="ten refusals"),
+        pytest.param([[REFUSED, 4000]], id="a refusal, then 4000"),
+        pytest.param([[READY, LOST], [RESUMED, LOST]], id="lost after RESUMED"),
+        pytest.param([[READY, RECONNECT], [RESUMED, RECONNECT]], id="op 7 after RESUMED"),
         pytest.param([[READY, REFUSED]], id="ended after READY"),
         pytest.param([[RETRY]], id="op 9 true"),
         pytest.param([[RECONNECT]], id="op 7"),
@@ -623,7 +626,9 @@ async def test_the_token_is_in_no_log_line_and_no_error(
     assert token not in str(outcome.last_error) + repr(outcome.last_error)
 
 
-async def _start_and_reach(where: str, uri: str) -> tuple[GatewayClient, Any, asyncio.Event]:
+async def _start_and_reach(
+    where: str, uri: str
+) -> tuple[GatewayClient, asyncio.Task[None], asyncio.Event]:
     """A running client that is in a session or in a reconnect wait, and the end of that wait."""
     there, wait_over = asyncio.Event(), asyncio.Event()
     client = GatewayClient(gateway_url=uri)
@@ -670,7 +675,7 @@ async def test_a_cancel_comes_out_of_the_client(where: str) -> None:
         task.cancel()
         # Not wait_for(): it would wait for ever on a client that swallows the cancel.
         await asyncio.wait({task}, timeout=5)
-        cancelled = task.done() and task.cancelled()
+        cancelled = task.cancelled()
         wait_over.set()
         await client.stop()
         await asyncio.wait({task}, timeout=5)

@@ -103,16 +103,17 @@ _CLOSE_CODES_FOR_A_NEW_SESSION: Final[frozenset[int]] = frozenset({4007, 4009})
 
 
 class _IdentifyRejectedError(Exception):
-    """Discord refused our IDENTIFY: op 9 with d == False, and no READY before it."""
+    """Discord refused our IDENTIFY: op 9 with d == False, no READY since it was sent."""
 
 
 class _ResumableError(Exception):
     """Session ended in a way that can be retried with backoff.
 
     Covers op 7 RECONNECT requests, op 9 unless it refuses an IDENTIFY, a
-    close with 1000 or 1001 after login, and a HELLO or frame that makes no
-    sense. Other close codes, a lost connection and heartbeat ACK misses
-    arrive as ``ConnectionClosed`` instead.
+    normal close after login (1000, 1001 or no code), a first frame that is
+    no HELLO or has an interval out of bounds, and a frame that is no JSON
+    object. Every other end arrives as the exception it is, mostly
+    ``ConnectionClosed``.
     """
 
 
