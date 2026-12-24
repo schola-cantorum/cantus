@@ -195,7 +195,7 @@ def _shown_per_character(raw: str, shown: str) -> list[str]:
 )
 async def test_clicking_a_pane_does_not_run_an_action_a_server_wrote(key: str, pane: Any) -> None:
     """Text panes only: Textual never ran an action written in a table cell."""
-    quits = "][@click=app.quit]xxxxxxxx"
+    quits = "][@click=app.quit]xxxxxx"  # as long as a value in Health can be
     client = _everywhere("plain")
     data = client.results["snapshot"]
     client.results["health"]["cantus_version"] = quits
@@ -208,8 +208,8 @@ async def test_clicking_a_pane_does_not_run_an_action_a_server_wrote(key: str, p
         await pilot.pause()
 
         lines = str(app.query_one(pane).visual.plain).splitlines()
-        row = next(n for n, line in enumerate(lines) if "xxxxxxxx" in line)
-        column = lines[row].index("xxxxxxxx") + 4
+        row = next(n for n, line in enumerate(lines) if "xxxxxx" in line)
+        column = lines[row].index("xxxxxx") + 3
         region = app.query_one(pane).content_region
         await pilot.click(offset=(region.x + column, region.y + row))
         await pilot.pause()

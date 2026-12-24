@@ -1,0 +1,42 @@
+5 0.08 s, 1 0.06 s, 5 0.06 s, 1 0.06 s, 2 0.06 s, 1 0.06 s, 5 0.08 s, 1 0.06 s, 5 0.06 s, 1 0.06 s, 3 0.01 s, 1 0.04 s, 5 0.06 s, 1 0.06 s, 5 0.06 s, 1 0.04 s, 4 0.04 s, 1 0.04 s, 5 0.06 s, 1 0.08 s, 5 0.08 s, 1 0.10 s, 2 0.05 s, 1 0.08 s, 5 0.06 s, 1 0.06 s
+the screen after the slowest, 1 0.10 s:
+ ⭘                                                   cantus tui — polling every 2s
+ Dashboard  Tools  Permissions  Dataflow  Inspector
+━━━━━━━━━━━━━━━━━━━━━━━━━━━╸━━━━━━━━━╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+╭─ Sessions · 880 hidden ──────────────────────────╮╭─ Queue ────────────────────────────────────────────────────────────────────────────╮▅▅
+│ run   source                                     ││ channel  kind  depth                                                               │
+│ r0    sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r1    sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r2    sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r3    sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r4    sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r5    sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r6    sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r7    sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r8    sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r9    sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r10   sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r11   sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r12   sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r13   sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r14   sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r15   sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r16   sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r17   sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r18   sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r19   sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r20   sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r21   sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r22   sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r23   sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r24   sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r25   sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│ r26   sssssssssssssssssssssssssssssssssssssssss  │╰────────────────────────────────────────────────────────────────────────────────────╯
+│ r27   sssssssssssssssssssssssssssssssssssssssss  │╭─ Health ───────────────────────────────────────────────────────────────────────────╮
+│ r28   sssssssssssssssssssssssssssssssssssssssss  ││up · cantus stub                                                                    │
+│ r29   sssssssssssssssssssssssssssssssssssssssss  ││runs 1000 · running 0 · completed 1000 · error 0                                    │
+│ r30   sssssssssssssssssssssssssssssssssssssssss  ││max queue depth — · auth ?                                                          │
+│ r31   sssssssssssssssssssssssssssssssssssssssss  ││                                                                                    │
+│     ▍                                            ││                                                                                    │
+╰──────────────────────────────────────────────────╯╰────────────────────────────────────────────────────────────────────────────────────╯
+ 1 Dashboard  2 Tools  3 Permissions  4 Dataflow  5 Inspector  r Refresh  p Pause/Resume  q Quit                              ▏^p palette

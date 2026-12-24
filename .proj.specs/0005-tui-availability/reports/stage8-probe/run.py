@@ -3,7 +3,7 @@
 usage: run.py <python of the build's environment> <workdir outside the checkout> --wheel W --commit C [names]
 
 Without names every scenario runs but `label`; `control` always runs. `--list` prints what would run.
-It takes about two and a half minutes. The verdicts are those of `verdict.py`; the exit status is 0 when
+It takes about three minutes. The verdicts are those of `verdict.py`; the exit status is 0 when
 every scenario passed.
 
 Scenarios in ALONE measure drawing and run one at a time; those in TOGETHER mostly wait, and run at the
@@ -113,9 +113,15 @@ ALONE = {
     "product": Scenario("product", ROLL_UP, (("4", "· 1000000 hidden"),), tab="4"),
     "collide": Scenario("collide", ROLL_UP, (("4", "· 31000 hidden"),), tab="4"),
     "label-small": Scenario("label-small", ROLL_UP, (("4", "LLLLLLLL"),), tab="4"),
-    "wide": Scenario("wide", ROLL_UP, (("1", "runs 1000 ·"),)),
+    "wide": Scenario("wide", ROLL_UP, (("1", "runs 1000 ·"), ("1", "Sessions · "), ("2", "Tools · "), ("2", "dddddddd"))),
     "wide-inspector": Scenario("wide", TRACE + "r0", (("5", "[1] k :: t ::"),), tab="5"),
-    "wide-cell": Scenario("wide-cell", ROLL_UP, (("1", "runs 1000 ·"),)),
+    "wide-cell": Scenario("wide-cell", ROLL_UP, (("1", "runs 1000 ·"), ("1", "· long text cut"))),
+    "wide-cell-del": Scenario("wide-cell-del", ROLL_UP, (("1", "runs 1000 ·"), ("1", "· long text cut"))),
+    "wide-text": Scenario("wide-text", TRACE + "r0", (("5", "[1] k :: t ::"), ("5", "Inspector · 572 hidden")), tab="5"),
+    "wide-permissions": Scenario("wide-text", ROLL_UP, (("3", "Permissions · "), ("4", "Dataflow · ")), tab="3"),
+    "many-cells": Scenario(  # the cursor is on another row than the first, so one poll asks for the trace three times
+        "many-cells", ROLL_UP, (("1", "runs 627 ·"), ("5", "run r1 ·"), ("5", " hidden")), ("Tab", "Down"), tab="5"
+    ),
     "label": Scenario("label", ROLL_UP, (("4", "LLLLLLLL"),), tab="4"),
 }
 

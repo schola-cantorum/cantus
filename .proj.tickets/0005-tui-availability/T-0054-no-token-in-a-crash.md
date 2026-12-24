@@ -16,8 +16,8 @@ changes. Shared rules: `.proj.specs/0005-tui-availability/ticket-rules.md`.
 
 ## Deliverable
 
-Whatever makes `cantus tui` fail, the token is not on the screen and the exit status is 1; a token that
-cannot be sent gets one clear line instead of a traceback.
+Whatever makes `cantus tui` fail, neither the token nor the password in a proxy's address is on the screen, and
+the exit status is 1; a token that cannot be sent gets one clear line instead of a traceback.
 
 ## Acceptance criteria
 
@@ -32,6 +32,10 @@ cannot be sent gets one clear line instead of a traceback.
 - `main()` returns 1 for `tui` as its docstring says, instead of letting `SystemExit` out (K2-2). `run_tui`
   behaves as in traceability 2.4.
 - A user name and password in `--url` are masked wherever the client shows its URL (R2-6).
+- **The user name and password in a proxy's address are never shown** (added by the user on 2026-12-23, see Comments):
+  not in a crash, not in a message, for a proxy from any of the environment's variables, with auth `none`, `bearer`
+  and `api-key`. The search covers the password as written, percent-decoded, and inside the base64 of a
+  `Proxy-Authorization` header. A control on the code before the change does show it.
 - The TUI page and its mirror show the new message and the exit status (C2-14).
 - If T-0049 landed first, TR-56 and TR-83 cover crashes from its background work too; if not, T-0049 runs them
   again as guards.
@@ -45,10 +49,66 @@ C2-1, R2-2 (P1); C2-11, C2-14 (part), V2-13, V2-14, K2-2, K2-9, R2-6 (P2).
 `bad-token` (TR-85), and a new scenario: a real crash through `ALL_PROXY=socks5://…` with a valid token shows no
 token and ends with status 1. `control`.
 
+`proxy-password` (added on 2026-12-23): `HTTP_PROXY=http://student:<dummy password>@127.0.0.1:abc`, once with auth `none` and once
+with `bearer`: the password is 0 times in the whole output, and the status is 1. The password is made for the run.
+
 ## 給使用者（zh-TW）
 
 現在 `cantus tui` 當掉時可能把你的 token 印在畫面上，結束狀態還是 0（代表成功）。例如 token 誤貼了中文，或設了 SOCKS
-proxy 但少裝套件。做完後，無法使用的 token 會顯示一行清楚的說明；不論怎麼當掉都不會印出 token，結束狀態是 1。要等
+proxy 但少裝套件。proxy 網址裡的密碼也可能被印出來，沒有用 token 也一樣。做完後，無法使用的 token 會顯示一行清楚的
+說明；不論怎麼當掉都不會印出 token 或 proxy 的密碼，結束狀態是 1。要等
 T-0042 先完成，因為兩張票會改同一個檔案。
 
 ## Comments
+
+- 2026-12-23, from the coordinating session, which ran it for T-0042 in a pty with a throwaway token (wheel of `818014f`, part of it also on 0.7.0 from
+  PyPI; the raw output is local, in `.scratch/t0042/tui-token/` of the worktree `recursing-ellis-ddeba6`). `cantus tui` crashes at its start, shows the token and
+  exits with status 0 when:
+  - the token holds a character that is not ASCII;
+  - `ALL_PROXY`, `HTTP_PROXY`, `HTTPS_PROXY` or `https_proxy` is `socks5://…` without the package `socksio`;
+  - `ALL_PROXY` is `socks4://…`, also with `socksio`;
+  - **`SSL_CERT_FILE` names a file that does not exist** (not in this ticket before).
+
+  All are exceptions while the HTTP client is built. So the fix and its tests cover **any exception from building the client**, not a list of causes, and
+  stage 8 gets two more scenarios: `ALL_PROXY=socks4://…` and a missing `SSL_CERT_FILE`. The CHANGELOG of 0.7.1 lists them as known issues.
+  T-0052 moves the loading of the certificates before the headers are made (read, not run), so the last one may no longer show the token there: run it again
+  on that base before a control is written for it.
+- 2026-12-23, **a server can make the credential appear**, found by the coordinating session for T-0042 (wheel of `b95ddbb` and 0.7.0 from PyPI) and run
+  again here on the builds of T-0052 (`fab80ee`) and T-0056 (`bda3e0e`): with `--auth-mode api-key`, an answer that redirects to `//xn--a/` ends `cantus tui` with status 0
+  and the API key is once in the crash output. With `bearer` it is not, and neither mode shows it for `about:blank`. Checked: the text of `httpx.Headers`
+  masks `Authorization`, but prints `X-API-Key`; a frame that holds the request's headers does the rest. So:
+  - every row and stage-8 scenario about "no token" runs with **`bearer` and `api-key`**, and counts the real value in the whole output, 0 times;
+    a run with `bearer` alone proves nothing for `api-key`;
+  - the fix covers **any exception during a request**, not only while the client is built: what leaves `cantus/tui/client.py` holds no frame with headers. The
+    comment above on building the client is one part of it;
+  - stage 8 gets `//xn--a/` with `api-key` as a scenario as well.
+- Checked in T-0052's records: `review/security-T-0052.md` does not conclude that a crash never shows the token; it leaves that to this ticket. Its test that the
+  client keeps no token covers both modes. The outside check of pull request 100 that found no token while connecting, sending, reading and decoding used
+  `Authorization: Bearer` in the output it quotes, so it does not speak for `api-key`.
+- 2026-12-23, from T-0042's last check in a pty; each showed the token and ended with status 0: `NO_PROXY=localhost,fe80::/10`;
+  `HTTP_PROXY=http://127.0.0.1:abc`; `SSL_CERT_FILE` that names a file which exists but holds no certificate. Read, not run: on Windows a SOCKS proxy of the
+  system reaches httpx from the registry as `socks4://`.
+- **The TUI page, to undo here:** T-0042 adds a clause to the sentence "`cantus tui` masks tokens internally, so no tab ever prints their plaintext value" on both
+  pages, which points at the known issue in the CHANGELOG of 0.7.1 (a crash can show the credential). When this ticket has fixed it, take the clause out and make the
+  sentence one that is true, for both auth modes and for a crash as well.
+- 2026-12-23, **a mistyped address shows the credential**, the way a student meets most easily (T-0042, in a pty): `--url http://192.168.1.500:8765`, no valid IP address, and
+  `--url http://localhost:abc`, a port that is no number, show it twice and end with status 0, with `bearer` and with `api-key`; with `bearer` on 0.7.0 from PyPI too. The
+  exception is `httpx.InvalidURL` while the client is built. Controls: `http://127.0.0.1:9`, `localhost:8765` and `htp://localhost:8765` do not crash, 0 times;
+  `http://127.0.0.1:99999` ends with `OverflowError`, 0 times.
+  - **Stage 8 runs these two addresses first**, each with both modes. The user should get one clear line that names `--url`, not a traceback, as for an unusable token.
+- Schedule, as the coordinating session reports the user's decision of 2026-12-23: the fix for credentials in a crash, the redirect with `api-key` included, stays after 0.7.1.
+- 2026-12-23, **the credential goes to a proxy, for a server on this machine too.** Measured for epic 0002's close-out and T-0061 (its evidence: `close-out/processes-main.txt` and
+  `processes-v0.7.0.txt` in that epic's reports), and the first point run again here on the code of T-0053:
+  - with `HTTP_PROXY` set, a request to `--url http://127.0.0.1:…` goes to the proxy with the token, for `bearer` and `api-key`; `NO_PROXY=localhost` does not stop it,
+    `NO_PROXY=127.0.0.1` does;
+  - not run again here: with `--url http://localhost:…` another process that holds the same port on `[::1]` receives the token (a shared computer); a crash also
+    shows the password in the address of a proxy, with auth `none` too.
+  - **A decision for the user, when this ticket is designed,** because it is contract surface: does the TUI use the environment's proxy for a loopback address at all; does it
+    use one for any address (`trust_env`); is `localhost` asked as `127.0.0.1`. Put the choices and what each breaks (a classroom behind a proxy) in front of them.
+- T-0061 changes three sentences about credentials on the TUI page and its mirror. It comes before the clean-up of that page noted above: read the page again then.
+- 2026-12-23, **the scope is wider by a decision of the user: the password in a proxy's address.** They made it in the coordinating session, which reports it (chain K6 of epic 0002's close-out). Asked:
+  「3. K6 剩下的部分（當掉畫面印出 proxy 網址裡的密碼）：擴大 T-0054 處理。三項都照建議嗎？」 Answer: 「三項都照建議」. T-0059 records the decision too.
+  - Run again here, on 0.7.1's TUI code (`e4d6957`) and on T-0053's (`d8f930d`), auth `none`, a dummy password: with a proxy address whose port is no number the password is ten times in the output, and the status is 0.
+    `socks5://` without `socksio`, `socks4://`, and a good proxy with a mistyped `--url` crash as well, with the password 0 times. So those are no controls for this criterion.
+  - The frozen spec stays as it is: AC-14 speaks of the token only, and this goes further without contradicting it. There is no approved test plan yet; the plan of this ticket gets the rows.
+  - It is apart from the open question above, whether the TUI uses the environment's proxy at all. Schedule and order do not change.

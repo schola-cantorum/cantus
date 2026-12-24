@@ -1,0 +1,40 @@
+ ⭘                                                    cantus tui — polling every 2s
+ Dashboard  Tools  Permissions  Dataflow  Inspector
+╸━━━━━━━━━╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+╭─ Permissions ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│auth_mode: bearer                                                                                                                         │
+│dashboard_requires_auth: True                                                                                                             │
+│introspection_requires_auth: True                                                                                                         │
+│gated_routes: /docs, /docs/oauth2-redirect, /events, /health, /introspection, /introspection/dataflow, /introspection/permissions,        │
+│/introspection/queues, /introspection/sessions, /introspection/skills, /introspection/tools, /introspection/workflows/{run_id},           │
+│/openapi.json, /redoc, /skills, /skills/add, /tools, /tools/add                                                                           │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 1 Dashboard  2 Tools  3 Permissions  4 Dataflow  5 Inspector  r Refresh  p Pause/Resume  q Quit                                ▏^p palette

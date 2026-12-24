@@ -34,7 +34,7 @@ On startup the screen is a `TabbedContent` with five tabs. Press number keys `1`
 | Key | Tab | What it shows |
 | --- | --- | --- |
 | `1` | **Dashboard** | The main overview. On the left, a Sessions list (the most recently dispatched runs). On the right, Queue (the queue depth per channel) and Health (whether the server answers, its `cantus_version`, and [what went wrong](#when-the-server-refuses-or-sends-odd-data) if it does not) stacked top to bottom |
-| `2` | **Tools** | The name, description, and argument names of every tool the server holds. A tool that an in-flight run is currently using is marked |
+| `2` | **Tools** | The name, description, and argument names of the tools the server holds, up to the first 1000. A tool that an in-flight run is currently using is marked |
 | `3` | **Permissions** | The authentication settings: `auth_mode`, the `dashboard_requires_auth` / `introspection_requires_auth` flags (neither has any effect while `auth_mode` is `none`), and the list of paths behind the auth gate. `cantus serve` sends no token values here; if another server does, the TUI can show them |
 | `4` | **Dataflow** | The static component topology derived from the registry and channels (nodes and edges: serve, the event stream, each tool, each channel) |
 | `5` | **Inspector** | The Action/Observation step trace for a single run (drilled in from a Sessions row; see below) |
@@ -58,7 +58,7 @@ The Health pane says whether `/health` or `/introspection` failed, and how. Sess
 | Health shows | What it means |
 | --- | --- |
 | `— down (server unreachable)` | The TUI could not connect, or the connection broke. Check the URL, that `cantus serve` is running, and, if you use a proxy, your system's proxy settings and the environment variables `HTTP_PROXY`, `HTTPS_PROXY` and `ALL_PROXY`. With an `http://` URL, do not repair or replace a proxy that does not work: a working one can receive your token. Set `NO_PROXY` instead, as **To a proxy** in the warning about tokens below says |
-| `/introspection timed out` | The TUI was connected, but the whole answer did not arrive in time. Each request has 5 seconds in all, connecting included. The server is busy, or the network, proxy or tunnel in between is slow. The TUI asks again at the next refresh; if the line stays, look at the server's own log, or connect without the tunnel |
+| `/introspection timed out` | The TUI was connected, but the whole answer did not arrive in time. Each request has 5 seconds in all, connecting included. The server is busy, its answer is very large, or the network, proxy or tunnel in between is slow. The TUI asks again at the next refresh; if the line stays, look at the server's own log, or connect without the tunnel |
 | `/introspection answered HTTP 401: Authentication required` | The server answered with an error, followed by the server's own reason. For `401`, check `--auth-mode` and the token. For `400` and `403`, the reason names the check that refused the request |
 | `— /health unreachable` | No whole answer came from that endpoint, because the connection failed or broke |
 | `/introspection sent an invalid response` | The answer was not the JSON the TUI expects. The URL may point at something other than `cantus serve` |
@@ -69,6 +69,27 @@ The TUI shows everything a server sends as plain text:
 
 - `?` stands for a value of the wrong kind, such as a list where a name belongs. A value that is missing shows as `?`, `—`, `0` or nothing, depending on the field.
 - A control or formatting character, which would act on your terminal or hide or reorder text, is shown as a code: `\x1b` is the escape character, `\x0a` a line break, `\u202e` a character that reverses the text after it.
+
+## When a server sends a lot
+
+So that the keys keep working, each pane draws a limited amount, and the title in its top border says when something is missing. These limits and titles come with the release after 0.7.1:
+
+| Title ends with, for example | What it means |
+| --- | --- |
+| `· 1 hidden` | Rows, lines, or gated routes are left out, and this is how many. A pane shows its first 1000 rows or lines, or fewer if those have more than 50,000 characters together; for the paths in Permissions only the 50,000 characters count. In Dataflow and the Inspector the last line repeats the number: `… 1 more not shown` |
+| `· long text cut` | No row or line is left out, but a long value is shortened |
+
+`…` stands where a value was cut, also in a pane whose title gives a number. When a tool has too many arguments, or Permissions too many paths, the list ends with `, …` and the names after it are not shown.
+
+A value is cut after 500 characters. Where a long one would push other lines out of view, or be repeated on many lines, each value has less room: 80 characters in the arrows of Dataflow and the first line of the Inspector, and 24 in Health. The reason that a server gives for refusing is different: it ends after 120 characters, without a mark. A code such as `\x1b` counts as the four characters you see. The limits keep the TUI usable; they do not make a server honest: it decides the order, and so what is left out. The number of runs in Health and the mark on a tool in use still count the whole list.
+
+The TUI cannot show what it left out, but the server can. The command below saves its whole answer to a file. Replace the part before `/introspection` with the address that you give to `--url`. Open the file in an editor and do not print it in the terminal, because the answer may hold characters that act on it. If the server uses authentication, add the header and token of its mode, as listed [below](#the-three-authentication-modes): `-H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN"` for `bearer`, or `-H "X-API-Key: $CANTUS_SERVE_API_KEY"` for `api-key`. `curl` uses a proxy from your environment as well, so with an `http://` URL set `NO_PROXY` first, as **To a proxy** below says. On a computer that you share, others can see the token while the command runs. A file with nothing but a `detail` means that the server refused the request. The steps of one run are at `/introspection/workflows/<run id>`, and `/introspection` has the full run ids. The version that Health shows comes from `/health`.
+
+```text
+curl -o introspection.json http://127.0.0.1:8765/introspection
+```
+
+To read a long list here, press `p` first: each refresh rebuilds the list, and it could jump back to the top.
 
 ## The three authentication modes
 

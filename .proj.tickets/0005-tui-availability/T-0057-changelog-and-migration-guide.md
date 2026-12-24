@@ -43,4 +43,4 @@ AC-17, AC-18 and AC-19 together on one build, `quit-` scenarios on Python 3.13 a
 ## Comments
 
 - 2026-12-23, from the review of `main` (0.7.1) merged into T-0052's branch: both TUI pages say above the table of Health texts that the 5 seconds and `timed out` come with the release after 0.7.1. **Take that
-  sentence out, or give it the version, when that release is made.** The next guide also has to correct T4 of the guide for 0.7.1: `reachable` is true for an endpoint that timed out, too.
+  sentence out, or give it the version, when that release is made;** the same for the one at the start of "When a server sends a lot" (T-0056). The next guide also has to correct T4 of the guide for 0.7.1: `reachable` is true for an endpoint that timed out, too.

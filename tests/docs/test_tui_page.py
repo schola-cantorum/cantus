@@ -11,7 +11,7 @@ pytest.importorskip("textual")
 
 from cantus.tui._text import escape  # noqa: E402
 from cantus.tui.client import TIMED_OUT, FetchResult  # noqa: E402
-from cantus.tui.widgets import HealthPane, InspectorPane  # noqa: E402
+from cantus.tui.widgets import HealthPane, InspectorPane, ToolsPane, format_replay  # noqa: E402
 from tests.tui.test_failed_answers import OK, SwitchableClient  # noqa: E402
 from tests.tui.test_server_values import _app  # noqa: E402
 
@@ -87,3 +87,41 @@ def test_the_page_explains_the_question_mark_and_the_escapes(page: str) -> None:
 )
 def test_the_page_no_longer_says_health_shows_reachability_only(page: str, old: str) -> None:
     assert old not in (_ROOT / page).read_text(encoding="utf-8")
+
+
+@pytest.mark.anyio("asyncio")
+async def test_the_page_quotes_the_notices_of_a_pane_that_leaves_something_out() -> None:
+    app: Any = _app(SwitchableClient())  # type: ignore[arg-type]
+    async with app.run_test(size=(160, 50)) as pilot:
+        await pilot.pause()
+        tools = app.query_one(ToolsPane)
+        tools.update_tools([{}] * 1001, set())
+        hidden = str(tools.border_title).removeprefix("Tools ")
+        tools.update_tools([{"name": "x" * 2001}], set())
+        cut = str(tools.border_title).removeprefix("Tools ")
+
+    assert (hidden, cut) == ("· 1 hidden", "· long text cut")
+    for page in _PAGES:
+        text = (_ROOT / page).read_text(encoding="utf-8")
+        assert f"| `{hidden}` |" in text and f"| `{cut}` |" in text, page
+        assert f"`{format_replay([{}] * 1001).splitlines()[-1]}`" in text, page
+
+
+@pytest.mark.parametrize("page", _PAGES)
+def test_the_page_states_the_limits_the_panes_have(page: str) -> None:
+    from cantus.tui._text import HEALTH_LIMIT, LINE_LIMIT, PANE_LIMIT, ROW_LIMIT, VALUE_LIMIT
+
+    text = (_ROOT / page).read_text(encoding="utf-8")
+    if page == _PAGES[0]:
+        said = [
+            f"its first {ROW_LIMIT} rows or lines", f"more than {PANE_LIMIT:,} characters together",
+            f"up to the first {ROW_LIMIT}", f"cut after {VALUE_LIMIT:,} characters",
+            f"{LINE_LIMIT} characters in the arrows of Dataflow", f"{HEALTH_LIMIT} in Health",
+        ]
+    else:
+        said = [
+            f"前 {ROW_LIMIT} 列或前 {ROW_LIMIT} 行", f"加起來超過 {PANE_LIMIT:,} 個字元",
+            f"最多前 {ROW_LIMIT} 個", f"一個值最多顯示 {VALUE_LIMIT:,} 個字元",
+            f"是 {LINE_LIMIT} 個字元", f"Health 是 {HEALTH_LIMIT} 個",
+        ]
+    assert [phrase for phrase in said if phrase not in text] == []

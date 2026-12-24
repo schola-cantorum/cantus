@@ -1,0 +1,20 @@
+# 2026-12-23 13:57, load 2.3 2.7 7.3; env-t56/.../cantus, tui/*.py sha256 8ee600c3de3281ca
+# macOS-27.2.1-arm64-arm-64bit-Mach-O arm, Python 3.13.11, textual 8.2.8 rich 15.0.0; limit 100000
+all panes full, Inspector        longest 0.37  in all 1.09
+the same, 80x24                  longest 0.37  in all 1.11
+all panes full, Dashboard        longest 0.35  in all 0.41
+all panes full, Permissions      longest 0.44  in all 1.09
+all panes full, Dataflow         longest 0.33  in all 0.91
+the cursor on row 3, Inspector   longest 0.35  in all 1.06
+the cursor on row 3, 80x24       longest 0.69  in all 1.09
+the same in words, 30x10         longest 0.58  in all 1.44
+many cells and words, 30x10      longest 0.87  in all 1.36  (body of 1.2 MiB)
+all panes full of escapes        longest 0.14  in all 0.28
+a trace of 270,000               longest 0.34  in all 0.69
+one cell of 900,000 escapes      longest 0.02  in all 0.02
+auth_mode of 1,000,000 escapes   longest 0.01  in all 0.00
+gated_routes, 200,000 escapes    longest 0.09  in all 0.13
+sideways: letters, selectors     longest 0.05  in all 0.08; a step sideways 0.29
+sideways: accents                longest 0.05  in all 0.08; a step sideways 0.23
+sideways: wide, then accents     longest 0.05  in all 0.08; a step sideways 0.28
+sideways: old Hangul             longest 0.05  in all 0.08; a step sideways 0.26

@@ -5,15 +5,34 @@ key in a recorded run, a refusal's ``detail``. Nothing in it may act on the term
 TUI, so characters that move the cursor, write the clipboard, reorder or hide text are
 replaced by a visible escape. Markup is the panes' part: they draw rich ``Text`` and Textual
 ``Content`` objects, which are not parsed.
+
+An answer can also be so long that drawing it would stop the keys. A pane therefore makes its
+text through a :class:`Bounded`, which cuts and leaves out, and remembers that it did.
 """
 
 from __future__ import annotations
 
 import unicodedata
-from typing import Any
+from collections.abc import Callable, Collection, Iterable
+from itertools import islice
+from typing import Any, TypeVar
 
 # Shown in place of a value whose shape is not the expected one.
 MALFORMED = "?"
+
+# Follows a value that was cut, and a list on one line that goes on.
+CUT = "…"
+
+# What one pane draws at most; the sizes count characters as shown. Without PANE_LIMIT an answer
+# within the size limit can hold the keys for more than a second: measuring the width of text that
+# is not all ASCII is slow.
+ROW_LIMIT = 1000  # rows of a table, or lines
+PANE_LIMIT = 50_000  # the rows or lines of one pane together
+VALUE_LIMIT = 500  # one value; scrolling a table sideways takes time by the square of its cells' length
+LINE_LIMIT = 80  # a value that many lines can repeat, or that stands above a trace
+HEALTH_LIMIT = 24  # a value in Health, which has five lines of 48 columns on a small terminal
+
+Part = TypeVar("Part")
 
 # Unicode categories with no visible glyph of their own: controls (C0, DEL, C1), format
 # characters (bidi overrides, zero-width), lone surrogates, line and paragraph separators.
@@ -27,14 +46,20 @@ def escape(text: str, limit: int | None = None) -> str:
     line of its own could pass for another. A backslash stays as it is. The result is cut to
     ``limit`` characters, never inside an escape.
     """
-    shown, length = [], 0
+    return _escape(text, limit)[0]
+
+
+def _escape(text: str, limit: int | None) -> tuple[str, bool]:
+    """The escaped text, and whether it was cut."""
+    shown: list[str] = []
+    length = 0
     for character in text:
         part = _shown(character)
         length += len(part)
         if limit is not None and length > limit:
-            break
+            return "".join(shown), True
         shown.append(part)
-    return "".join(shown)
+    return "".join(shown), False
 
 
 def _shown(character: str) -> str:
@@ -49,21 +74,82 @@ def _shown(character: str) -> str:
 
 def as_text(value: Any) -> str:
     """A text field: a string, or a number as written; null or missing as nothing."""
-    if value is None:
-        return ""
-    if isinstance(value, bool) or not isinstance(value, (str, int, float)):
-        return MALFORMED
-    return escape(str(value))
+    return Bounded().text(value, None)
+
+
+class Bounded:
+    """Makes the text of one pane, and keeps what it left out.
+
+    ``hidden`` counts whole rows, lines or routes; ``cut`` says that a value ended early.
+    """
+
+    def __init__(self) -> None:
+        self.hidden = 0
+        self.cut = False
+
+    def text(self, value: Any, limit: int | None = VALUE_LIMIT) -> str:
+        """:func:`as_text`, cut to ``limit`` characters and then marked with ``…``."""
+        if value is None:
+            return ""
+        if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+            return MALFORMED
+        shown, cut = _escape(str(value), limit)
+        if cut:
+            self.cut = True
+            shown += CUT
+        return shown
+
+    def count(self, value: Any, limit: int = VALUE_LIMIT) -> str:
+        """A whole number, cut like a text: it can have thousands of digits.
+
+        JSON ``true`` and ``3.0`` are not whole numbers.
+        """
+        return self.text(value, limit) if is_count(value) else MALFORMED
+
+    def rows(self, rows: Iterable[tuple[str, ...]], total: int) -> list[tuple[str, ...]]:
+        """The first of ``total`` rows, each the texts of its cells."""
+        fitting = _fitting(islice(rows, ROW_LIMIT), lambda row: sum(map(len, row)), PANE_LIMIT)
+        self.hidden = total - len(fitting)
+        return fitting
+
+    def lines(self, lines: Iterable[str], total: int) -> str:
+        """The first of ``total`` lines, and how many more there are.
+
+        Takes no more from ``lines`` than it needs to know that the next one does not fit.
+        """
+        fitting = _fitting(islice(lines, ROW_LIMIT), len, PANE_LIMIT, separator=1)
+        self.hidden = total - len(fitting)
+        if self.hidden:
+            fitting.append(f"{CUT} {self.hidden} more not shown")
+        return "\n".join(fitting)
+
+    def listed(self, values: Collection[Any], limit: int) -> tuple[str, int]:
+        """Whole values in one line, ending in ``, …`` when some are left out, and how many are."""
+        fitting = _fitting((self.text(value) for value in values), len, limit, separator=2)
+        left_out = len(values) - len(fitting)
+        return ", ".join([*fitting, CUT] if left_out else fitting), left_out
+
+
+def _fitting(
+    parts: Iterable[Part], size_of: Callable[[Part], int], limit: int, separator: int = 0
+) -> list[Part]:
+    """The parts, from the first on, that have ``limit`` characters with their separators.
+
+    The first one is always taken: alone it is over a limit by the ``…`` of its values at most.
+    """
+    fitting: list[Part] = []
+    size = -separator
+    for part in parts:
+        size += separator + size_of(part)
+        if fitting and size > limit:
+            break
+        fitting.append(part)
+    return fitting
 
 
 def as_flag(value: Any) -> str:
     """A true-or-false field."""
     return str(value) if isinstance(value, bool) else MALFORMED
-
-
-def as_count(value: Any) -> str:
-    """A whole number. JSON ``true`` and ``3.0`` are not whole numbers."""
-    return str(value) if is_count(value) else MALFORMED
 
 
 def is_count(value: Any) -> bool:
