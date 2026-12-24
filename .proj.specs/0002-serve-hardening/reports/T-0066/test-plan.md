@@ -131,7 +131,13 @@ Discord shows a token only once, so 4004 cannot say "copy it again". "Restart ca
 
 A single 4004 stops the bot even if Discord sent it by mistake (what the documentation asks for, and the user's choice). The backoff never goes back to 1 s: from the 7th disconnect on a reconnect takes 60 s, and about 2 minutes when a RESUME is refused first; the close code of op 7 (D2); op 9 `true` drops the session (D3); 4003 keeps the id (D5; the RESUME then gets op 9 `false`, inferred); first waits below 5 s (D6);
 `resume_gateway_url` and Get Gateway (D7); heartbeat jitter and `$` names (D8); frames above 1 MiB (D9); no timeout for HELLO, so a gateway that never sends it still hangs the bot in silence;
-`stop()` during the opening handshake is lost, and the client then logs in and runs on (exists today; run by the reviewer; `cantus serve` hides it by cancelling the task); Google Chat's loop. They go as a note to OQ-011 on a ticket of its own (`workflow.md`, "One branch, one ticket").
+`stop()` during the opening handshake is lost, and the client then logs in and runs on (exists today; run by the reviewer; `cantus serve` hides it by cancelling the task); Google Chat's loop. All of it goes as a note to OQ-011 on a ticket of its own (`workflow.md`, "One branch, one ticket").
+
+**Added on 2026-12-24 after the verification of the pull request; not part of the approved text.** Three more limits, for the same note:
+
+- A RESUME that never succeeds because the gateway ends it with op 7, 1000 or 1001 each time is tried again once a minute, and nothing is printed. It was silent before too, but ended at the 1025th disconnect; now it never ends.
+- A gateway that sends the bot token back, for example in its close reason, can get it into the "unexpected error" WARNING or into `last_error`. As before.
+- A cancel that arrives while a session's end awaits its cancelled heartbeat is absorbed. As before.
 
 ## Test plan
 

@@ -276,6 +276,78 @@ M = [
         "                if self._stop_event.is_set():\n                    return\n\n",
         "",
     ),
+    (
+        "verification: 4000 drops the session",
+        "keeps_the_session",
+        "                if code in _CLOSE_CODES_FOR_A_NEW_SESSION:\n",
+        "                if code in _CLOSE_CODES_FOR_A_NEW_SESSION or code == 4000:\n",
+    ),
+    (
+        "verification: 4003 drops the session",
+        "keeps_the_session",
+        "                if code in _CLOSE_CODES_FOR_A_NEW_SESSION:\n",
+        "                if code in _CLOSE_CODES_FOR_A_NEW_SESSION or code == 4003:\n",
+    ),
+    (
+        "verification: 4008 drops the session",
+        "keeps_the_session",
+        "                if code in _CLOSE_CODES_FOR_A_NEW_SESSION:\n",
+        "                if code in _CLOSE_CODES_FOR_A_NEW_SESSION or code == 4008:\n",
+    ),
+    (
+        "verification: every close code drops the session",
+        "keeps_the_session",
+        "                if code in _CLOSE_CODES_FOR_A_NEW_SESSION:\n",
+        "                if code is not None:\n",
+    ),
+    (
+        "verification: a code stops only in the first sessions",
+        "has_run_for_long",
+        "                if code in _CLOSE_CODES_THAT_STOP:\n",
+        "                if code in _CLOSE_CODES_THAT_STOP and attempts < 5:\n",
+    ),
+    (
+        "verification: a code does not stop after a refusal",
+        "has_run_for_long",
+        "                if code in _CLOSE_CODES_THAT_STOP:\n",
+        "                if code in _CLOSE_CODES_THAT_STOP and not self._identify_failures:\n",
+    ),
+    (
+        "verification: 4007 and 4009 print a second line",
+        "no_second_one",
+        '                logger.warning("Discord Gateway unexpected error: %s", exc)\n',
+        "                logger.warning(\"Discord Gateway unexpected error: %s\", exc)\n                if code in _CLOSE_CODES_FOR_A_NEW_SESSION:\n                    logger.warning('the bot logs in again')\n",
+    ),
+    (
+        "verification: 4007 and 4009 print nothing",
+        "no_second_one",
+        '                logger.warning("Discord Gateway unexpected error: %s", exc)\n',
+        "                if code not in _CLOSE_CODES_FOR_A_NEW_SESSION:\n                    logger.warning('Discord Gateway unexpected error: %s', exc)\n",
+    ),
+    (
+        "verification: the refusal line is missing",
+        "with_its_number",
+        '                logger.warning(\n                    "Discord Gateway IDENTIFY rejected',
+        '                logger.info(\n                    "Discord Gateway IDENTIFY rejected',
+    ),
+    (
+        "verification: the refusal line counts wrongly",
+        "with_its_number",
+        '                    "Discord Gateway IDENTIFY rejected (%d/%d)",\n                    self._identify_failures,\n',
+        '                    "Discord Gateway IDENTIFY rejected (%d/%d)",\n                    attempts + 1,\n',
+    ),
+    (
+        "verification: the login warning comes in the first two sessions only",
+        "every_login_that",
+        "if not self._can_resume() and not self._stop_event.is_set():",
+        "if not self._can_resume() and not self._stop_event.is_set() and attempts < 2:",
+    ),
+    (
+        "verification: the wall clock",
+        "wall_clock",
+        "from time import monotonic\n",
+        "from time import time as monotonic\n",
+    ),
     ("control, unmutated", "", "", ""),
 ]
 

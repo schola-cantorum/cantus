@@ -13,6 +13,7 @@ import asyncio
 import json
 import logging
 import random
+import time
 from collections.abc import AsyncIterator, Callable, Iterable, Sequence
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
@@ -199,6 +200,15 @@ async def test_a_refused_token_ends_the_client_at_any_point(sessions: list[Sessi
     assert outcome.connections == len(sessions)
 
 
+@pytest.mark.anyio("asyncio")
+async def test_a_refused_token_ends_a_client_that_has_run_for_long() -> None:
+    """A token that is reset while the bot runs: after a refusal and many sessions."""
+    outcome = await play([[REFUSED], *[[4000]] * 8, [4004], [1000]])
+
+    assert not outcome.still_running
+    assert outcome.connections == 10
+
+
 def _closed(received: int | None, sent: int | None) -> websockets.exceptions.ConnectionClosed:
     def frame(code: int | None) -> websockets.frames.Close | None:
         return None if code is None else websockets.frames.Close(code, "")
@@ -249,6 +259,14 @@ async def test_every_other_end_reconnects(end: int | str) -> None:
 
     assert outcome.still_running
     assert outcome.connections == 2
+
+
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize("end", [end for end in OTHER_ENDS if end not in (4007, 4009)])
+async def test_every_other_end_keeps_the_session(end: int | str) -> None:
+    outcome = await play([[READY, end], [RESUMED, 4000]])
+
+    assert outcome.logins == [IDENTIFY, RESUME]
 
 
 # --- what the terminal shows when the client stops ---------------------------
@@ -414,13 +432,34 @@ async def test_a_login_that_starts_over_is_visible(
 
 
 @pytest.mark.anyio("asyncio")
-async def test_an_end_with_a_warning_of_its_own_gets_no_second_one(
+async def test_the_warning_comes_with_every_login_that_starts_over(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    await play([[4000]])
+    await play([[READY, REFUSED], [RETRY]] * 6)
 
-    assert [level for level, _ in _visible(caplog)] == ["WARNING"]
-    assert _LOGS_IN_AGAIN not in caplog.text
+    assert [line.startswith(_LOGS_IN_AGAIN) for _, line in _visible(caplog)] == [True] * 12
+
+
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize(
+    "session", [[4000], [READY, 4007], [READY, 4009]], ids=["4000", "4007", "4009"]
+)
+async def test_an_end_with_a_warning_of_its_own_gets_no_second_one(
+    caplog: pytest.LogCaptureFixture, session: Session
+) -> None:
+    await play([session])
+
+    shown = _visible(caplog)
+    assert [level for level, _ in shown] == ["WARNING"]
+    assert f"received {session[-1]}" in shown[0][1]
+
+
+@pytest.mark.anyio("asyncio")
+async def test_every_refusal_is_shown_with_its_number(caplog: pytest.LogCaptureFixture) -> None:
+    await play([[REFUSED], [REFUSED], [READY, 4000], [4009], [REFUSED]])
+
+    rejected = [line for _, line in _visible(caplog) if "IDENTIFY rejected" in line]
+    assert [line.rpartition(" ")[2] for line in rejected] == ["(1/10)", "(2/10)", "(1/10)"]
 
 
 @pytest.mark.anyio("asyncio")
@@ -518,6 +557,11 @@ async def test_logins_stay_below_the_limit_of_a_day(
     assert all(gap >= least for gap, least in zip(gaps, _GAPS)), gaps
     if exactly:
         assert gaps == _GAPS
+
+
+def test_the_interval_does_not_follow_the_wall_clock() -> None:
+    """The other tests replace the clock, so they cannot tell which one it is."""
+    assert _realtime.monotonic is time.monotonic
 
 
 @pytest.mark.anyio("asyncio")

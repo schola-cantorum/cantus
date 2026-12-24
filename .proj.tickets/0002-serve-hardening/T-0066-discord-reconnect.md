@@ -160,8 +160,8 @@ No spec stands behind these; they come from the user's decision and the design.
 - **AC-2** No number of disconnects ends the client by itself or raises.
 - **AC-3** The client stops after ten refused IDENTIFYs with no READY in between, with a message, and not for any other count. A session that was ready and is then invalidated is no refusal, and its id is not used again.
 - **AC-4** One start sends fewer than 1000 IDENTIFYs in any 24 hours, whatever the gateway does.
-- **AC-5** No message, exception text or `last_error` contains the bot token.
-- **AC-6** Cancelling `connect()` propagates (ADR-0002), and `stop()` during a session or a wait still ends it, in a wait after that wait. A `stop()` during the opening handshake is lost today and is left out.
+- **AC-5** cantus itself puts the bot token in no message, exception text or `last_error`. Limit, as before: a gateway that sends the token back, for example in its close reason, can get it into the "unexpected error" WARNING or into `last_error`.
+- **AC-6** Cancelling `connect()` propagates (ADR-0002). Exception, as before: a cancel that arrives while the end of a session awaits its cancelled heartbeat is absorbed. Besides, and `stop()` during a session or a wait still ends it, in a wait after that wait. A `stop()` during the opening handshake is lost today and is left out.
 - **AC-7** The Discord page and its mirror say what now happens, and promise no log line that does not exist. The CHANGELOG has an `[Unreleased]` entry.
 
 ## 給使用者（zh-TW）
@@ -175,8 +175,9 @@ No spec stands behind these; they come from the user's decision and the design.
 - **你同意的行為改變**：Discord 每次都在登入成功後馬上作廢連線時，bot 不再於第 10 次停止，會一直重試（最長每 2 分鐘登入一次），每次印一行警告。
 - 偶爾看到一次「there is no session to continue, so the bot logs in again」是正常的。斷線幾次之後，重連可能要一到兩分鐘。
 - Discord 頁面（中英文）與 CHANGELOG 都已更新，0.7.1（含）以前的行為另外列出。
+- **在你核准測試計畫之後才改的文字**，主要有兩處：頁面多了一個建議，找不到另一個使用 token 的程式時，就當作 token 已外洩並重設；`4014` 的訊息與頁面改成開啟「bot 所要求的 intent（預設是 MESSAGE CONTENT INTENT）」，原本一律叫人開啟 MESSAGE CONTENT INTENT。另外，頁面也寫明兩行新的 log 文字從哪個版本開始有。
 
-**沒有改變的**：照教學頁做的 bot 仍然不會回話（OQ-011）；Discord 連上之後什麼都不說時，bot 仍會無聲等待；真的 Discord 沒有測過，都是用本機的模擬 gateway。
+**沒有改變的**：照教學頁做的 bot 仍然不會回話（OQ-011）；Discord 連上之後什麼都不說，或每次都在 bot 續接連線後要求重連時，bot 仍會無聲離線；真的 Discord 沒有測過，都是用本機的模擬 gateway。
 
 ### 決定之前的說明（保留作紀錄）
 
@@ -254,5 +255,6 @@ No spec stands behind these; they come from the user's decision and the design.
 - 2026-12-24: the coordinating session confirmed draft 3 ("CONFIRMED: start with the tests"). Stage 5: `reports/T-0066/coverage-report.md`, `red.txt`, `mutations.txt`. Stage 6: `reports/T-0066/stage6.md`. Stage 7: `review/security-T-0066.md`, nothing above the threshold.
   Stage 8: `reports/T-0066/stage8/README.md`, the real `cantus serve` from the wheel of `ccd0398` with 0.7.1 from PyPI as the control.
 - Left for a ticket of its own, whose id the coordinating session gives: the "Left out" list of the test plan as a note to OQ-011, with C-3 and P-2 of the security review and the comment at `cantus/serve/channels/googlechat.py:65`, which says that its backoff matches Discord's "exactly".
-- Pull request #117, opened on 2026-12-24.
+- Pull request #117, opened on 2026-12-24. The coordinating session's verification of `763dc55` found no P0; its P1 (a missing test) and the limits of AC-5 and AC-6 are taken in.
+  The "Left out" list now also names the endless RESUME without a line, the echoed token and the absorbed cancel.
 - The CHANGELOG text went through the sanitizer of `/tw-emoji-release-note` after every edit; it changed nothing.

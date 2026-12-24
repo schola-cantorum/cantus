@@ -80,3 +80,6 @@ Each by a new `harness-reviewer`, on both axes, before the push.
 | F7 | `coverage-report.md` is missing | written |
 
 **The CHANGELOG commit after the pull request was opened** (`[#117]` and the wording of 4014). Nothing blocks. One optional point, dropped: 「預設是 MESSAGE CONTENT INTENT」 could be read as the only intent asked for by default; the reader does the same either way.
+
+**The tests and texts after the verification of the pull request.** Nothing blocks; eight low findings. Fixed in the records: a mutation that an older test already caught (its warning now comes in the first two sessions only), "as before" for the endless RESUME, the token limit, the list of late texts, two cells of the coverage
+report, and the additions to the approved plan are marked as such. Left: the name of the test for a long-running client, and 4003 among the codes that keep the session; both are explained in `coverage-report.md`.
