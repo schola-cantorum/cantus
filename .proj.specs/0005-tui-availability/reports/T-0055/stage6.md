@@ -97,7 +97,7 @@ One `harness-reviewer` (`claude-opus-5-6`, fresh context) on `a75ad0b..716ba25`.
 
 ## The fourth delta review
 
-One `harness-reviewer` (`claude-opus-5-6`, fresh context) on `716ba25..46527aa`. It ran nothing; this session ran G1 to G3 with a mouse in the pilot. That `Ctrl+C` never raises holds.
+One `harness-reviewer` (`claude-opus-5-6`, fresh context) on `716ba25..46527aa`. It ran nothing; this session ran G1 to G3 with a mouse in the pilot. That `Ctrl+C` never raises holds for the text panes.
 
 | Id | Finding | Impact | Disposition |
 |---|---|---|---|
@@ -107,3 +107,16 @@ One `harness-reviewer` (`claude-opus-5-6`, fresh context) on `716ba25..46527aa`.
 | G4 | The test of the drag does not say what is copied | low | Fixed |
 
 After it only a docstring, two tests and these records changed.
+
+## The last check, of that docstring and those tests
+
+One `harness-reviewer` (`claude-opus-5-6`, fresh context) on `46527aa..85bf1ed`. It ran nothing. All of low impact; no shipped file changed after it.
+
+| Id | Finding | Disposition |
+|---|---|---|
+| H1 | The icon in Textual's own header, once that has been made tall by a click, has the same crash (from reading) | Not of this ticket; the records speak of the text panes now |
+| H2, H3 | The contract list and the security report were not exact on what is "as before", and on the border | Corrected |
+| H4 | The test of the border does not assert that Health has three lines | Dropped: without the guard it fails, a mutation shows it |
+| H5 | Two tests depend on how Textual 8.2.8 finds an offset and copies an empty text | Kept: if another version changes that, the guard has to be looked at again |
+| H6 | The outputs of the mutations are not there yet | Committed with the last records |
+

@@ -1,194 +1,227 @@
--         none (control)                             135 passed in 113.26s (0:01:53)
-18        the text is not exported                   1 failed, 134 deselected in 1.26s
+-         none (control)                             177 passed in 114.14s (0:01:54)
+18        the text is not exported                   1 failed, 176 deselected in 1.18s
           test_the_text_is_exported
             AssertionError: assert ('LOADING_TEXT' in ['SessionsPane', 'ToolsPane', 'PermissionsPane', 'DataflowPane', 'QueuePane', 'InspectorPane', ...])
-1, 2      (loading…) is not drawn                    3 failed, 131 deselected in 3.33s
+1, 2      (loading…) is not drawn                    3 failed, 173 deselected in 2.54s
           test_another_row_shows_its_run_at_once
           test_the_first_rows_show_a_run_that_is_loading
             AssertionError: assert '(no session selected)' == 'run r0 · fro...n\n(loading…)'
             AssertionError: assert 'run r0 · fro...: steps of r0' == 'run r1 · fro...n\n(loading…)'
-1, 2      the request starts before the lines are cleared 1 failed, 3 passed, 131 deselected in 3.88s
+1, 2      the request starts before the lines are cleared 1 failed, 3 passed, 173 deselected in 2.93s
           test_another_row_shows_its_run_at_once
             AssertionError: assert 'run r0 · fro...n\n(loading…)' == 'run r0 · fro...: steps of r0'
-3         the title keeps the notice of the run before 1 failed, 134 deselected in 2.32s
+3         the title keeps the notice of the run before 1 failed, 176 deselected in 1.85s
           test_the_title_says_nothing_of_the_run_before
             AssertionError: assert ('run r1 · fr...r · 1 hidden') == ('run r1 · fr..., 'Inspector')
-6b        the title loses the notice of the lines    1 failed, 134 deselected in 2.27s
+6b        the title loses the notice of the lines    1 failed, 176 deselected in 2.10s
           test_the_title_follows_the_header_and_keeps_what_the_lines_say
             AssertionError: assert ['Inspector',..., 'Inspector'] == ['Inspector ·..., 'Inspector']
-4         Enter draws (loading…)                     3 failed, 123 deselected in 4.66s
+4         Enter draws (loading…)                     3 failed, 165 deselected in 3.81s
           test_the_same_run_again_keeps_the_text
             AssertionError: assert ('run r0 · fr...loading…)', 2) == ('run r0 · fr...  :: mine', 2)
             AssertionError: assert ('run r0 · fr...loading…)', 3) == ('run r0 · fr...  :: mine', 3)
-4b        Enter clears the kept lines                1 failed, 134 deselected in 2.65s
+4b        Enter clears the kept lines                1 failed, 176 deselected in 2.03s
           test_enter_keeps_the_answer_for_a_header_that_changes_later
             AssertionError: assert 'run r0 · fro...n\n(loading…)' == 'run r0 · fro...: steps of r0'
-5         every rebuild is another run               3 failed, 132 deselected in 3.24s
+5         every rebuild is another run               3 failed, 174 deselected in 2.44s
           test_a_refresh_keeps_the_text_of_its_run
             AssertionError: assert 'run r0 · fro...n\n(loading…)' == 'run r0 · fro...: steps of r0'
             AssertionError: assert 'run r3 · fro...n\n(loading…)' == 'run r3 · fro...: steps of r3'
-5b        a late answer is kept before the look at the cancellation 2 failed, 133 deselected in 3.87s
+5b        a late answer is kept before the look at the cancellation 2 failed, 175 deselected in 3.30s
           test_a_late_answer_to_another_run_is_not_kept
             AssertionError: assert 'run r1 · fro...  ::  :: late' == 'run r1 · fro...  ::  :: mine'
             AssertionError: assert 'run r1 · fro...  ::  :: late' == 'run r1 · fro...n\n(loading…)'
-6         the header is not drawn again              3 failed, 111 deselected in 3.19s
+6         the header is not drawn again              3 failed, 145 deselected in 2.41s
           test_the_header_follows_its_row_before_the_answer
             AssertionError: assert 'run r0 · fro...  ::  :: mine' == 'run r0 · fro...  ::  :: mine'
             AssertionError: assert 'run r0 · fro...\n\ntimed out' == 'run r0 · fro...\n\ntimed out'
-6         the header has the values of the time of the answer 3 failed, 111 deselected in 3.46s
+6         the header has the values of the time of the answer 3 failed, 145 deselected in 2.47s
           test_the_header_follows_its_row_before_the_answer
             AssertionError: assert 'run r0 · fro...  ::  :: mine' == 'run r0 · fro...  ::  :: mine'
             AssertionError: assert 'run r0 · fro...\n\ntimed out' == 'run r0 · fro...\n\ntimed out'
-6         a new header brings (loading…)             3 failed, 1 passed, 111 deselected in 4.33s
+6         a new header brings (loading…)             3 failed, 1 passed, 145 deselected in 3.15s
           test_the_header_follows_its_row_before_the_answer
             AssertionError: assert 'run r0 · fro...n\n(loading…)' == 'run r0 · fro...  ::  :: mine'
             AssertionError: assert 'run r0 · fro...n\n(loading…)' == 'run r0 · fro...\n\ntimed out'
-6         the kept lines are not cleared for another run 2 failed, 133 deselected in 3.12s
+6         the kept lines are not cleared for another run 2 failed, 175 deselected in 2.16s
           test_a_run_that_is_loading_keeps_no_lines_of_another
             AssertionError: assert 'run r1 · fro...: steps of r0' == 'run r1 · fro...n\n(loading…)'
-6         the answer is not kept                     3 failed, 1 passed, 111 deselected in 4.43s
+6         the answer is not kept                     3 failed, 1 passed, 145 deselected in 2.98s
           test_the_header_follows_its_row_before_the_answer
             AssertionError: assert 'run r0 · fro...n\n(loading…)' == 'run r0 · fro...  ::  :: mine'
             AssertionError: assert 'run r0 · fro...n\n(loading…)' == 'run r0 · fro...\n\ntimed out'
-6c        the header is drawn at every refresh       1 failed, 134 deselected in 2.21s
+6c        the header is drawn at every refresh       1 failed, 176 deselected in 1.21s
           test_a_subclass_sees_every_drawing_and_none_without_need
             AssertionError: the answer only
-6c        only the text of the header is compared    1 failed, 134 deselected in 2.10s
+6c        only the text of the header is compared    1 failed, 176 deselected in 1.35s
           test_the_title_follows_when_only_the_cut_has_changed
             AssertionError: assert ('run r0 · ss..., 'Inspector') == ('run r0 · ss...ong text cut')
-17b       the header is drawn past show_run          1 failed, 134 deselected in 2.04s
+17b       the header is drawn past show_run          1 failed, 176 deselected in 1.54s
           test_a_subclass_sees_every_drawing_and_none_without_need
             AssertionError: the new header, once
-6d        kept lines for another width               2 failed, 133 deselected in 3.44s
+6d        kept lines for another width               2 failed, 175 deselected in 1.86s
           test_the_pane_draws_what_one_plain_text_would
-            AssertionError: 60 columns
-6d        kept lines for another trace               3 failed, 109 deselected in 3.10s
+            AssertionError: _narrow
+6d        kept lines for another trace               3 failed, 143 deselected in 2.11s
           test_the_header_follows_its_row_before_the_answer
             AssertionError: assert 'run r0 · fro...n\n(loading…)' == 'run r0 · fro...  ::  :: mine'
             AssertionError: assert 'run r0 · fro...n\n(loading…)' == 'run r0 · fro... ::  :: newer'
-6d        kept lines for another alignment           2 failed, 133 deselected in 2.36s
+6d        kept lines for another alignment           2 failed, 175 deselected in 2.79s
           test_the_pane_draws_what_one_plain_text_would
             AssertionError: text_align
-6d        kept lines for another wrapping            2 failed, 133 deselected in 3.50s
+6d        kept lines for another wrapping            2 failed, 175 deselected in 3.72s
           test_the_pane_draws_what_one_plain_text_would
             AssertionError: text_wrap
-6d        kept lines for another overflow            2 failed, 133 deselected in 3.08s
+6d        kept lines for another overflow            2 failed, 175 deselected in 4.00s
           test_the_pane_draws_what_one_plain_text_would
             AssertionError: text_overflow
-6d        kept lines for another padding             2 failed, 133 deselected in 2.70s
+6d        kept lines for another padding             2 failed, 175 deselected in 3.46s
           test_the_pane_draws_what_one_plain_text_would
             AssertionError: line_pad
-6d        a selection by mouse is not drawn          2 failed, 133 deselected in 3.24s
+6d        kept lines for another style               2 failed, 175 deselected in 2.67s
           test_the_pane_draws_what_one_plain_text_would
-            AssertionError: _selected
-6d        the empty first line is drawn              2 failed, 133 deselected in 1.72s
+            AssertionError: color
+6d        kept lines for another selection by mouse  2 failed, 175 deselected in 3.80s
+          test_the_pane_draws_what_one_plain_text_would
+            AssertionError: selected from (1, 0) to (4, 3)
+stage 7   a selection whose text is gone stays       3 failed, 162 deselected in 4.56s
+          test_the_mouse_selects_nothing_that_is_gone
+            AssertionError: and the app still runs
+stage 7   only a selection that would raise is forgotten 3 failed, 2 passed, 164 deselected in 6.83s
+          test_the_mouse_selects_nothing_that_is_gone
+            AssertionError: and the app still runs
+stage 7   the end of a line counts as text           2 failed, 11 passed, 164 deselected in 16.12s
+          test_the_mouse_selects_nothing_that_is_gone
+            AssertionError: and the app still runs
+stage 7   no guard while the mouse selects           2 failed, 175 deselected in 4.09s
+          test_a_drag_from_the_border_below_the_text_does_not_end_the_app
+          test_the_text_gets_shorter_while_the_mouse_selects
+            AssertionError: assert ((), False) == (('',), True)
+            AssertionError: the app still runs; Textual copies an empty text
+stage 7   every selection is forgotten               3 failed, 8 passed, 164 deselected in 14.07s
+          test_the_mouse_selects_nothing_that_is_gone
+            AssertionError: and the app still runs
+stage 7   the selections of all panes are forgotten  1 failed, 176 deselected in 1.29s
+          test_what_is_selected_in_another_pane_stays
+            AssertionError: assert () == ('up',)
+6d        kept lines for another style of a selection 2 failed, 175 deselected in 4.92s
+          test_the_pane_draws_what_one_plain_text_would
+            AssertionError: _other_theme
+6d        the empty first line is drawn              2 failed, 175 deselected in 0.99s
           test_the_pane_draws_what_one_plain_text_would
             AssertionError: the first
-6d        the empty first line counts                2 failed, 133 deselected in 1.83s
+6d        the empty first line counts                2 failed, 175 deselected in 0.97s
           test_the_pane_draws_what_one_plain_text_would
             AssertionError: the first
-7         another column is a selection              3 failed, 127 deselected in 3.85s
+7         another column is a selection              3 failed, 169 deselected in 2.48s
           test_another_column_is_no_selection
             AssertionError: assert ('run r1 · fr... False, True]) == ('run r1 · fr... False, True])
             AssertionError: assert ('run r1 · fr...False, False]) == ('run r1 · fr...False, False])
-7, 14     every event asks                           3 failed, 115 deselected in 4.11s
+7, 14     every event asks                           3 failed, 157 deselected in 2.56s
           test_another_column_is_no_selection
             AssertionError: assert ('run r1 · fr... False, True]) == ('run r1 · fr... False, True])
             AssertionError: assert ('run r1 · fr...False, False]) == ('run r1 · fr...False, False])
-7b        a move by code is no selection             3 failed, 132 deselected in 3.63s
+14b       every event asks, several moves            3 failed, 1 passed, 165 deselected in 2.57s
+          test_several_moves_before_the_first_event
+            AssertionError: assert ('run r0 · fr..., 'r0', 'r0']) == ('run r0 · fr... ['r0', 'r0'])
+7b        a move by code is no selection             3 failed, 174 deselected in 2.09s
           test_another_row_is_one_selection
-            AssertionError: assert (['r0'], 'run...\n(loading…)') == (['r0', 'r2']...\n(loading…)')
-8         the cursor does not stay on its row        3 failed, 132 deselected in 4.05s
+            AssertionError: assert ([], 'run ? ·...running\n\n?') == (['r0', 'r2']...\n(loading…)')
+8         the cursor does not stay on its row        3 failed, 174 deselected in 2.31s
           test_the_cursor_stays_on_its_row
             AssertionError: assert 0 == 2
             AssertionError: assert 1 == 2
-8         rows without a usable id are not compared  2 failed, 4 passed, 129 deselected in 6.04s
+8         rows without a usable id are not compared  2 failed, 4 passed, 171 deselected in 3.95s
           test_the_cursor_stays_on_its_row
           test_the_header_follows_a_row_without_an_id
             AssertionError: assert ('run ? · bad · done\n\n?', 0) == ('run ? · wor...done\n\n?', 0)
             AssertionError: assert 0 == 2
-8         the first row with the id goes first       3 failed, 132 deselected in 3.73s
+8         the first row with the id goes first       3 failed, 174 deselected in 2.25s
           test_the_cursor_stays_on_its_row
             AssertionError: assert 0 == 2
             AssertionError: assert 1 == 2
-9         the cursor does not follow                 2 failed, 6 passed, 127 deselected in 7.81s
+8         row -1 is a row                            3 failed, 171 deselected in 2.48s
+          test_a_key_in_an_empty_list_changes_nothing
+            AssertionError: assert (1, '(no session selected)') == (0, '(no session selected)')
+9         the cursor does not follow                 2 failed, 6 passed, 169 deselected in 5.37s
           test_the_cursor_follows_the_run
             AssertionError: assert 0 == 2
-9         the last row with the id                   2 failed, 6 passed, 127 deselected in 7.69s
+9         the last row with the id                   2 failed, 6 passed, 169 deselected in 5.27s
           test_the_cursor_follows_the_run
             AssertionError: assert 2 == 0
-9, 10     the cursor stays on its index whatever is there 3 failed, 1 passed, 121 deselected in 4.43s
+9, 10     the cursor stays on its index whatever is there 3 failed, 1 passed, 163 deselected in 2.86s
           test_the_cursor_follows_the_run
             AssertionError: assert 1 == 0
             AssertionError: assert 1 == 2
-9c        the row's index in place of the count      3 failed, 125 deselected in 3.87s
+9c        the row's index in place of the count      3 failed, 167 deselected in 2.20s
           test_the_cursor_follows_the_run
             AssertionError: assert ['r0', 'r1', 'r1'] == ['r0', 'r1']
-9c        a rebuild counts as a selection            3 failed, 125 deselected in 3.97s
+9c        a rebuild counts as a selection            3 failed, 167 deselected in 2.40s
           test_the_cursor_follows_the_run
             AssertionError: assert ['r0', 'r1', 'r1'] == ['r0', 'r1']
-9c        counting stops after a rebuild             3 failed, 2 passed, 130 deselected in 6.90s
+9c        counting stops after a rebuild             3 failed, 2 passed, 172 deselected in 5.13s
           test_a_refresh_notices_a_move_without_an_event
           test_a_subclass_that_moves_the_cursor_in_every_refresh
             AssertionError: a move that the app has not heard of
             AssertionError: assert 'run x · two\...:: steps of x' == 'run x · two\n\n(loading…)'
-9d        only the count is compared when an answer is drawn 1 failed, 1 passed, 133 deselected in 3.15s
-          test_a_subclass_that_changes_the_rows_itself
+9d        only the count is compared when an answer is drawn 1 failed, 1 passed, 175 deselected in 1.71s
+          test_rows_that_change_without_a_refresh
             AssertionError: assert 'run r0 · fro...  ::  :: mine' == 'run r0 · fro...n\n(loading…)'
-10, 12    only the count is compared when a request starts 3 failed, 127 deselected in 4.87s
+10, 12    only the count is compared when a request starts 3 failed, 169 deselected in 2.70s
           test_the_first_row_takes_the_place_of_a_run_that_is_gone
             AssertionError: assert [] == ['n0']
             AssertionError: assert [] == ['r0']
-2, 14     only the id is compared when a request starts 1 failed, 2 passed, 132 deselected in 3.79s
+2, 14     only the id is compared when a request starts 1 failed, 2 passed, 174 deselected in 2.20s
           test_a_second_row_with_the_same_id_is_another_run
             AssertionError: assert 'run x · two\...:: steps of x' == 'run x · two\n\n(loading…)'
-9e        the count is not taken over after a rebuild 2 failed, 133 deselected in 3.67s
+9e        the count is not taken over after a rebuild 2 failed, 175 deselected in 2.40s
           test_a_subclass_that_moves_the_cursor_in_every_refresh
             AssertionError: assert (['r0', 'r1',...\n(loading…)') == (['r0', 'r1']...\n(loading…)')
-9e        the count is always taken over             2 failed, 133 deselected in 4.77s
+9e        the count is always taken over             2 failed, 175 deselected in 3.49s
           test_a_subclass_that_moves_the_cursor_in_every_refresh
             AssertionError: a move that the app has not heard of
-9e        a watcher that a subclass can replace      1 failed, 134 deselected in 2.17s
+9e        a watcher that a subclass can replace      1 failed, 176 deselected in 1.38s
           test_a_refresh_notices_a_move_without_an_event
             AssertionError: assert 'run x · two\...:: steps of x' == 'run x · two\n\n(loading…)'
-11        the header of a row without an id is drawn once 2 failed, 1 passed, 132 deselected in 3.88s
+11        the header of a row without an id is drawn once 2 failed, 1 passed, 174 deselected in 2.33s
           test_the_header_follows_a_row_without_an_id
             AssertionError: assert 'run ? · bad · done\n\n?' == 'run ? · worse · done\n\n?'
-13b       an empty list leaves the run               2 failed, 2 passed, 131 deselected in 4.62s
+13b       an empty list leaves the run               2 failed, 2 passed, 173 deselected in 3.15s
           test_a_run_that_comes_back_is_loading_again
             AssertionError: assert '(no session selected)' == 'run r0 · fro...n\n(loading…)'
-13b       a row without an id leaves the run         2 failed, 2 passed, 131 deselected in 5.04s
+13b       a row without an id leaves the run         2 failed, 2 passed, 173 deselected in 3.23s
           test_a_run_that_comes_back_is_loading_again
             AssertionError: assert 'run ? · bad · done\n\n?' == 'run r0 · fro...n\n(loading…)'
             AssertionError: assert 'run ?\n\n?' == 'run r0 · fro...n\n(loading…)'
-13c       no (loading…) for an id that is refused    1 failed, 134 deselected in 2.54s
+13c       no (loading…) for an id that is refused    1 failed, 176 deselected in 1.29s
           test_an_id_that_is_refused_shows_a_question_mark_that_stays
             AssertionError: assert 'run r0 · fro...for this run)' == 'run r0 · fro... running\n\n?'
-13        (loading…) for a row without an id         3 failed, 3 passed, 129 deselected in 7.58s
+13        (loading…) for a row without an id         3 failed, 3 passed, 171 deselected in 5.21s
           test_nothing_to_ask_for_ends_the_loading
             AssertionError: assert ('run ? · bad...loading…)', 1) == ('run ? · bad · done\n\n?', 1)
             AssertionError: assert ('run ?\n\n(loading…)', 1) == ('run ?\n\n?', 1)
-13, 4     Enter does not open the tab                3 failed, 117 deselected in 4.59s
+13, 4     Enter does not open the tab                3 failed, 159 deselected in 2.86s
           test_the_same_run_again_keeps_the_text
             AssertionError: assert 'dashboard' == 'inspector'
-14b       an answer between a move and its event is drawn 2 failed, 133 deselected in 5.01s
+14b       an answer between a move and its event is drawn 2 failed, 175 deselected in 2.43s
           test_an_answer_between_a_move_to_the_same_id_and_its_event_is_not_drawn
             AssertionError: assert 'first' not in 'run x · two...::  :: first'
             AssertionError: assert 0 < 0
-15        the slot is free only when finished        2 failed, 1 passed, 132 deselected in 5.18s
+15        the slot is never free                     3 failed, 165 deselected in 2.67s
           test_a_cancelled_trace_does_not_stay_loading
             AssertionError: assert ('run r0 · fr...ng…)', ['r0']) == ('run r0 · fr... ['r0', 'r0'])
-16        nothing is asked for when a refresh failed 1 failed, 1 passed, 133 deselected in 3.63s
+            AssertionError: assert ('run r1 · fr...ng…)', ['r0']) == ('run r1 · fr... ['r0', 'r1'])
+16        nothing is asked for when a refresh failed 1 failed, 1 passed, 175 deselected in 1.82s
           test_a_refresh_that_fails_asks_for_the_trace_all_the_same
             AssertionError: assert ('run r0 · fr...f r0', ['r0']) == ('run r0 · fr... ['r0', 'r0'])
-17        the run is kept only when it could be drawn 2 failed, 133 deselected in 3.12s
+17        the run is kept only when it could be drawn 2 failed, 175 deselected in 1.92s
           test_a_run_whose_drawing_fails_is_still_the_one_that_is_shown
             AssertionError: assert '?' == 'run r1 · fro...  ::  :: mine'
             AssertionError: assert ['r0', 'r1', 'r1'] == ['r0', 'r1']
-17        an answer of another kind ends the app     1 failed, 1 passed, 133 deselected in 3.03s
-          test_what_nobody_foresaw_stays_in_the_inspector
+17        an answer of another kind ends the app     1 failed, 176 deselected in 1.23s
+          test_an_answer_that_is_no_result_stays_in_the_inspector
             AssertionError: assert 'run r0 · fro...n\n(loading…)' == '?'
-19        the page does not say (loading…)           1 failed, 21 deselected in 1.52s
+19        the page does not say (loading…)           1 failed, 21 deselected in 0.80s
           test_the_page_quotes_what_the_inspector_shows_until_the_steps_come
             AssertionError: docs/site/zh-tw/tui.md
-56 mutations; as expected
+66 mutations; as expected

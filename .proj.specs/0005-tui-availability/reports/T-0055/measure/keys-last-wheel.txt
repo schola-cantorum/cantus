@@ -1,0 +1,34 @@
+# keys.py (T-0056/measure) on the wheel of 85bf1ed, the last commit with a product file; each run counted at once, in this order. keys-lines.py: see prototypes.txt.
+# 2026-12-24 18:15, macOS-27.2.1-arm64-arm-64bit-Mach-O, Python 3.13.11; cantus/tui sha256 dac9b37b5257f0e2, textual 8.2.8, rich 15.0.0
+r    140x40  `3`: 0.32 / 0.66 / 0.74, over 1 s 0 of 20;  `5`: 0.47 / 0.83 / 0.93, over 1 s 0 of 20;  quiet: yes (load 2.0 -> 1.7, additions 0.089 -> 0.088 s); 0 `r` without a refresh
+     `3` 0.73 0.65 0.66 0.74 0.65 0.66 0.73 0.66 0.66 0.73 0.66 0.65 0.73 0.32 0.66 0.74 0.66 0.66 0.73 0.66
+     `5` 0.75 0.90 0.92 0.74 0.92 0.93 0.75 0.83 0.93 0.75 0.83 0.93 0.75 0.47 0.93 0.74 0.91 0.93 0.74 0.83
+keys.py r 140x40 status 0
+# 2026-12-24 18:16, macOS-27.2.1-arm64-arm-64bit-Mach-O, Python 3.13.11; cantus/tui sha256 dac9b37b5257f0e2, textual 8.2.8, rich 15.0.0
+r    80x24   `3`: 0.66 / 0.73 / 0.78, over 1 s 0 of 20;  `5`: 0.70 / 0.83 / 0.91, over 1 s 0 of 20;  quiet: yes (load 1.7 -> 2.5, additions 0.078 -> 0.081 s); 0 `r` without a refresh
+     `3` 0.72 0.72 0.66 0.72 0.73 0.68 0.72 0.73 0.66 0.73 0.73 0.67 0.73 0.73 0.67 0.73 0.78 0.67 0.74 0.73
+     `5` 0.84 0.76 0.91 0.82 0.76 0.91 0.83 0.78 0.90 0.83 0.77 0.90 0.84 0.77 0.91 0.83 0.70 0.91 0.82 0.78
+keys.py r 80x24 status 0
+# 2026-12-24 18:18, macOS-27.2.1-arm64-arm-64bit-Mach-O, Python 3.13.11; cantus/tui sha256 dac9b37b5257f0e2, textual 8.2.8, rich 15.0.0
+poll 140x40  `3`: 0.66 / 0.67 / 0.74, over 1 s 0 of 20;  `5`: 0.22 / 0.23 / 0.31, over 1 s 0 of 20;  quiet: yes (load 2.5 -> 3.6, additions 0.089 -> 0.089 s)
+     `3` 0.67 0.72 0.67 0.67 0.74 0.67 0.72 0.68 0.72 0.66 0.67 0.73 0.66 0.74 0.67 0.73 0.67 0.67 0.74 0.67
+     `5` 0.23 0.23 0.31 0.23 0.22 0.23 0.22 0.23 0.22 0.29 0.23 0.23 0.23 0.22 0.23 0.23 0.29 0.23 0.23 0.23
+keys.py poll 140x40 status 0
+# 2026-12-24 18:19, macOS-27.2.1-arm64-arm-64bit-Mach-O, Python 3.13.11; cantus/tui sha256 dac9b37b5257f0e2, textual 8.2.8, rich 15.0.0
+poll 80x24   NO RESULT: the machine was not quiet for five minutes; load 1.6, additions 0.118 s
+keys.py poll 80x24 status 2
+# 2026-12-24 18:24, macOS-27.2.1-arm64-arm-64bit-Mach-O, Python 3.13.11; cantus/tui sha256 dac9b37b5257f0e2, textual 8.2.8, rich 15.0.0
+poll 80x24   `3`: 0.65 / 0.70 / 0.76, over 1 s 0 of 20;  `5`: 0.22 / 0.24 / 0.29, over 1 s 0 of 20;  quiet: yes (load 1.6 -> 2.0, additions 0.087 -> 0.087 s)
+     `3` 0.65 0.66 0.73 0.73 0.67 0.68 0.74 0.73 0.67 0.68 0.74 0.73 0.67 0.72 0.76 0.67 0.68 0.73 0.73 0.68
+     `5` 0.29 0.24 0.23 0.24 0.28 0.24 0.24 0.23 0.29 0.23 0.24 0.23 0.23 0.24 0.22 0.29 0.23 0.24 0.24 0.29
+keys.py poll 80x24 status 0
+# 2026-12-24 18:25, macOS-27.2.1-arm64-arm-64bit-Mach-O, Python 3.13.11; cantus/tui sha256 dac9b37b5257f0e2, textual 8.2.8, rich 15.0.0
+r    140x40  `3`: 0.65 / 0.72 / 0.75, over 1 s 0 of 20;  `5`: 0.73 / 0.76 / 0.93, over 1 s 0 of 20;  quiet: yes (load 2.0 -> 1.8, additions 0.089 -> 0.087 s); 0 `r` without a refresh
+     `3` 0.72 0.65 0.73 0.74 0.67 0.73 0.67 0.66 0.75 0.66 0.73 0.74 0.66 0.73 0.66 0.65 0.74 0.66 0.73 0.74
+     `5` 0.76 0.91 0.74 0.74 0.91 0.74 0.89 0.91 0.73 0.90 0.76 0.74 0.91 0.74 0.89 0.93 0.74 0.91 0.75 0.74
+keys-lines.py r 140x40 status 0
+# 2026-12-24 18:26, macOS-27.2.1-arm64-arm-64bit-Mach-O, Python 3.13.11; cantus/tui sha256 dac9b37b5257f0e2, textual 8.2.8, rich 15.0.0
+r    80x24   `3`: 0.66 / 0.72 / 0.74, over 1 s 0 of 20;  `5`: 0.75 / 0.83 / 0.91, over 1 s 0 of 20;  quiet: yes (load 1.8 -> 2.1, additions 0.079 -> 0.089 s); 0 `r` without a refresh
+     `3` 0.71 0.73 0.67 0.66 0.73 0.72 0.67 0.73 0.74 0.66 0.67 0.73 0.66 0.66 0.74 0.74 0.67 0.74 0.73 0.67
+     `5` 0.83 0.77 0.89 0.91 0.76 0.78 0.90 0.82 0.76 0.90 0.91 0.78 0.90 0.91 0.82 0.76 0.90 0.82 0.75 0.90
+keys-lines.py r 80x24 status 0
