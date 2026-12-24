@@ -1,0 +1,8 @@
+quiet False [('hl', 0), ('hl', 0), ('hl', 3), ('hl', 0), ('hl', 3)]
+quiet True []
+down [('hl', 4)]
+state WorkerState.RUNNING False
+RUNNING
+after cancel_all CANCELLED True [('cancelled', 'mine'), ('cancelled', 'refresh')]
+exit [('unmount', ['RUNNING']), ('cancelled', 'trace')] None
+raised WorkerFailed MemoryError('x') rc 1

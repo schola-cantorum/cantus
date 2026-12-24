@@ -2,7 +2,7 @@
 id: T-0049
 title: Keys keep working while requests run
 epic: 0005-tui-availability
-status: todo
+status: processing
 blocked_by: [T-0052]
 ---
 
@@ -69,3 +69,8 @@ The four runs of `measure/keys.py` (above), with their output in this ticket's r
 - 2026-12-23, from the outside check of T-0056, confirmed by T-0056's session: **`r` and a digit 20 ms later takes over 1 s** within the limits of T-0056 (median 1.04 s, 20 of 25, on a quiet M1), because
   `action_refresh` awaits `_fetch()` in the message queue. In a worker the same answer gave no key over 1 s. T-0056 therefore does not claim M4's 1 s after `r`; **this ticket has to show it**, see the acceptance criteria, which have the rule. Figures: `reports/T-0056/measure/refresh-key.txt`.
   **The user agreed to this on 2026-12-23.** Asked: 「上限維持 50,000，「1 秒」改由 T-0049 達成，可以嗎？」 Answer: 「可以，維持 50,000」.
+- 2026-12-24: test plan, third draft, `reports/T-0049/test-plan.md`, with the challenger's report and two probes. Settled by this session under the user's delegation (below) and agreed to by the coordinating session after two agents had built the second draft; the user has not read it.
+  One question in it is the user's: an exception that an injected client raises while it is being cancelled, when the user leaves.
+- **The delegation.** The coordinating session put a table to the user, who answered 「按照建議」, and to this session 「可以，之後也照表」 (2026-12-24). Until epic 0005 is complete this session pushes branches, opens pull requests, and settles the test plans of T-0049, T-0054, T-0055 and T-0057, each reviewed first by the
+  coordinating session. The user keeps design choices such as the environment's proxy or a promise that users see, every departure from the spec, every merge, and releases. The user approved the merges of #100 (「核准合入 #100，…」) and #102 (「核准合入 #102」), which name the merges, not the test plans.
+- TR-30, TR-31 and the request count of TR-32 are met here, although `ticket-rules.md` gives them to T-0055: the Deliverable and `late-answer` need them.
