@@ -1053,15 +1053,25 @@ class Unmounts(ByHand):
 
 
 @limited
-async def test_the_client_is_closed_when_the_wait_is_cancelled() -> None:
-    """As by Ctrl+C at the shell right after ``q``: ``asyncio.run`` then cancels every task that is left."""
-    client = HeldClient(hold="snapshot", stubborn=True)
+@pytest.mark.parametrize("crash", [False, True])
+async def test_the_client_is_closed_when_the_wait_is_cancelled(crash: bool, capsys: pytest.CaptureFixture[str]) -> None:
+    """As by Ctrl+C at the shell right after ``q``: ``asyncio.run`` then cancels every task that is left.
+    After a crash the traceback still has to come."""
+    client = HeldClient(stubborn=True)
     others = asyncio.all_tasks()
     app = tui(client, Unmounts)
     running = asyncio.ensure_future(app.run_async(headless=True))
-    while not client.calls:
+    while not client.of("trace"):
         await asyncio.sleep(0.01)
-    app.exit()
+    client.hold = {"snapshot"}
+    app.tick()
+    while len(client.of("snapshot")) < 2:
+        await asyncio.sleep(0.01)
+    if crash:
+        client.raises = {"trace": RuntimeError("broken client")}
+        app.call_later(sessions(app).move_cursor, row=1)
+    else:
+        app.exit()
     while not app.unmounting:
         await asyncio.sleep(0.01)
     await asyncio.sleep(0.05)
@@ -1071,6 +1081,7 @@ async def test_the_client_is_closed_when_the_wait_is_cancelled() -> None:
     await asyncio.wait(left, timeout=1)  # the client's call does not end
     assert running.done()
     assert client.log.count("aclose") == 1
+    assert ("RuntimeError: broken client" in capsys.readouterr().err) is crash
 
 
 # Rows 17 and 18.

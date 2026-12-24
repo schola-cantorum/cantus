@@ -374,14 +374,14 @@ class CantusTUI(App[None]):
             for worker in self.workers
             if worker.group in (_REFRESH, _TRACE)
         ]
-        try:
-            if ends:
-                # Unlike ``wait_for`` this cancels nothing when the time is over, which would reach
-                # the client's call a second time.
+        if ends:
+            # Unlike ``wait_for`` this cancels nothing when the time is over, which would reach the
+            # client's call a second time. When the wait itself is cancelled, as by Ctrl+C at the
+            # shell, the client is still closed, and Textual still prints the traceback of a crash.
+            with suppress(asyncio.CancelledError):
                 await asyncio.wait(ends, timeout=0.5)
-        finally:  # also when the wait is cancelled, as by Ctrl+C at the shell
-            if self._client is not None:
-                await self._client.aclose()
+        if self._client is not None:
+            await self._client.aclose()
 
 
 __all__ = ["CantusTUI"]

@@ -83,4 +83,13 @@ The coordinating session had PR #118 checked at `a20cd4c` by two agents, who ran
 | contract list: a held key at a slow server, private methods; most red tests only hang | P2 | written into the ticket |
 | leaving by cancelling `run_async()` | P2 | as before this ticket; in the contract list |
 
-The fix is the reviewer's simpler design, not another patch: `_crashed` is gone, `exit()` keeps the public `return_code`. One detail differs: `try`/`finally` around the wait, where the reviewer swallowed the cancellation. D1's and F1's cases stay in the tests; with E2 and E4 the sentences about an exception without a `repr` are out of date.
+The fix is the reviewer's simpler design, not another patch: `_crashed` is gone, `exit()` keeps the public `return_code`. D1's and F1's cases stay in the tests; with E2 and E4 the sentences about an exception without a `repr` are out of date.
+
+A fresh `harness-reviewer` (`claude-opus-5-6`) read that change (`ddd1f33..e9bb5e3`): no P0, one P1 about the records, four P2, no security finding.
+
+| Id | Finding (shortened) | Severity | Disposition |
+|---|---|---|---|
+| F1, F4 | the wheel that was measured, the scenarios, the mutations and the counts are those of an older commit | P1, P2 | all run again on the last wheel, see the ticket |
+| F2 | with `try`/`finally` around the wait, Ctrl+C right after a crash loses the traceback; the outside reviewer's design keeps it | P2 | right: their form is taken as it was; red first, with a mutation |
+| F3 | a handler that asks for a refresh after `exit()`, or `q` and `r` in one instant, can still begin one request | P2 | stays, as C6 of the security review: it is cancelled at once and nothing is drawn |
+| F5 | the test for 0.5 s passes up to 2.5 s | P2 | stays: tighter would fail on a slow CI |
