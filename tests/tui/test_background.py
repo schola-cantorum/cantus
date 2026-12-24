@@ -469,7 +469,7 @@ async def test_an_answer_between_the_cursor_and_its_event_is_not_drawn() -> None
             assert "of r0" not in shown(app)
         await pilot.pause()
         assert client.traces() == ["r0", "r1"]
-        assert shown(app) == before
+        assert before != shown(app) == "run r1 · from-r1 · running\n\n(loading…)"
 
 
 @limited

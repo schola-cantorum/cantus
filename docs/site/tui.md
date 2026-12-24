@@ -51,6 +51,10 @@ On startup the screen is a `TabbedContent` with five tabs. Press number keys `1`
 
 The keys keep working while the TUI waits for the server. With a server that sends very much, a key can still take a moment right after a refresh. Keys that work during a request, and what `r` and `q` do then, come with the release after 0.7.1.
 
+When you move to another run, the Inspector shows that run's first line at once, and `(loading…)` below it while the steps are on their way. After 5 seconds at most, the steps come, or a text that says why not, such as `timed out`. `(loading…)` stays longer only when every refresh brings new runs, or while you keep moving. If you press `Enter` on the run that is already shown, its old steps stay until the new ones come. The first line follows each refresh, so for a moment it can be newer than the steps below it.
+
+After a refresh the highlighted row is still the same run, also when the list has shifted. If that run is no longer in the list, the first row is highlighted and the Inspector shows that one. `(loading…)` and these rules come with the release after 0.7.1.
+
 The workflow step `summary` shown in the Inspector is a **structural projection** that `cantus serve` has already sanitized. It contains only the tool name, the argument **key names**, and the result **type name**, not argument values, result values, or raw exception messages. The TUI does not look for secrets or hide them: a server that is not an unmodified `cantus serve` can put anything there, the token you sent it included, so connect only to a server you trust.
 
 ## When the server refuses, or sends odd data

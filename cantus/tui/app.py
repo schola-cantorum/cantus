@@ -37,6 +37,7 @@ from cantus.tui.client import (
     IntrospectionClient,
 )
 from cantus.tui.widgets import (
+    LOADING_TEXT,
     DataflowPane,
     HealthPane,
     InspectorPane,
@@ -44,6 +45,7 @@ from cantus.tui.widgets import (
     QueuePane,
     SessionsPane,
     ToolsPane,
+    _header_and_cut,
     active_tool_names,
 )
 
@@ -158,7 +160,10 @@ class CantusTUI(App[None]):
         self.paused = False
         self._refreshing: Worker[None] | None = None
         self._tracing: Worker[None] | None = None
-        self._traced_id: str | None = None  # the run that ``_tracing`` asks about
+        # What the Inspector shows: the count of selections and the run id when it was last decided.
+        self._shown: tuple[int, str | None] | None = None
+        self._lines: tuple[Any, str | None] = (None, LOADING_TEXT)  # its trace, and what is wrong
+        self._header = ("", False)  # that was drawn above them, and whether it was cut
         self._leaving = False
 
     def compose(self) -> ComposeResult:
@@ -251,7 +256,7 @@ class CantusTUI(App[None]):
             tools: Any = snapshot.get("tools")
             if tools is None:
                 tools = snapshot.get("skills", snapshot.get("tools", []))  # legacy-alias
-            self._draw(self._sessions, lambda: self._sessions.update_sessions(sessions))
+            self._rebuild_sessions(sessions)
             self._draw(
                 self._tools, lambda: self._tools.update_tools(tools, active_tool_names(sessions))
             )
@@ -280,6 +285,16 @@ class CantusTUI(App[None]):
         )
         self._start_trace(rebuilt=True)
 
+    def _rebuild_sessions(self, sessions: Any) -> None:
+        """Whatever a subclass does to the cursor in ``update_sessions`` is no selection either.
+
+        A move from before, whose event is still to come, stays one.
+        """
+        selections = self._sessions._selections
+        self._draw(self._sessions, lambda: self._sessions.update_sessions(sessions))
+        if self._shown is not None and self._shown[0] == selections:
+            self._shown = self._sessions._selections, self._shown[1]
+
     def _draw(self, pane: _Pane, update: Callable[[], None]) -> None:
         """Run one pane's update; whatever it raises stays in that pane.
 
@@ -292,6 +307,10 @@ class CantusTUI(App[None]):
             self.log.error(f"{type(pane).__name__}: {exc!r}")
             pane.mark_malformed()
 
+    def _under_cursor(self) -> tuple[int, str | None]:
+        """Equal as long as nobody selected another row and the row under the cursor has the same id."""
+        return self._sessions._selections, self._sessions.current_run_id()
+
     def _start_trace(self, *, rebuilt: bool = False) -> None:
         """Show the run under the cursor: ask for its trace, in place of any other request for one.
 
@@ -299,8 +318,14 @@ class CantusTUI(App[None]):
         same run goes on. Without a run, or a usable id, there is nothing to ask for.
         """
         run_id = self._sessions.current_run_id()
+        now = self._under_cursor()
+        same, self._shown = now == self._shown, now
+        if not same:
+            self._lines = None, LOADING_TEXT
+        if run_id is not None:  # before the request: a worker can have its answer in this same step
+            self._draw(self._inspector, lambda: self._show_run(run_id, only_new_header=same))
         if self._tracing is not None and not _over(self._tracing):
-            if rebuilt and run_id == self._traced_id:
+            if rebuilt and same:
                 return
             self._tracing.cancel()
         if not self._sessions.has_selection():
@@ -312,24 +337,34 @@ class CantusTUI(App[None]):
                 lambda: self._inspector.show_run(MALFORMED, session, None, MALFORMED),
             )
         else:
-            self._traced_id = run_id
             self._tracing = self._in_background(partial(self._fetch_trace, run_id), _TRACE)
+
+    def _show_run(self, run_id: str, *, only_new_header: bool = False) -> None:
+        """Draw the row under the cursor as it is now, above the last lines for its run."""
+        session = self._sessions.current_session()
+        header = _header_and_cut(run_id, session)
+        if only_new_header and header == self._header:
+            return
+        self._header = header
+        self._inspector.show_run(run_id, session, *self._lines)
 
     async def _fetch_trace(self, run_id: str) -> None:
         assert self._client is not None  # set in on_mount before any fetch
         result = await self._client.workflow(run_id)
         # The table moves its cursor some messages before the app hears of it, and refreshes may have
         # changed the row meanwhile: what is drawn is the run under the cursor as it is now.
-        if self._unwanted() or run_id != self._sessions.current_run_id():
+        if self._unwanted() or self._under_cursor() != self._shown:
             return
-        session = self._sessions.current_session()
-        self._draw(
-            self._inspector,
-            lambda: self._inspector.show_run(run_id, session, result.data, _trace_problem(result)),
-        )
+
+        def update() -> None:
+            self._lines = result.data, _trace_problem(result)
+            self._show_run(run_id)
+
+        self._draw(self._inspector, update)
 
     async def on_data_table_row_highlighted(self, event: DataTable.RowHighlighted) -> None:
-        if event.data_table is self._sessions:
+        # Textual also posts this for another column, and for a cursor that a refresh has moved since.
+        if event.data_table is self._sessions and self._under_cursor() != self._shown:
             self._start_trace()
 
     async def on_data_table_row_selected(self, event: DataTable.RowSelected) -> None:

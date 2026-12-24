@@ -12,6 +12,7 @@ pytest.importorskip("textual")
 from cantus.tui._text import escape  # noqa: E402
 from cantus.tui.client import COMPRESSED, TIMED_OUT, TOO_LARGE, FetchResult  # noqa: E402
 from cantus.tui.widgets import HealthPane, InspectorPane, ToolsPane, format_replay  # noqa: E402
+from tests.tui.held import HeldClient, tui  # noqa: E402
 from tests.tui.test_failed_answers import OK, SwitchableClient  # noqa: E402
 from tests.tui.test_server_values import _app  # noqa: E402
 
@@ -70,6 +71,20 @@ async def test_the_page_quotes_what_the_inspector_shows_in_place_of_a_trace(
         line = app.query_one(InspectorPane).visual.plain.splitlines()[-1]
 
     assert line == shown
+    for page in _PAGES:
+        assert f"`{line}`" in (_ROOT / page).read_text(encoding="utf-8"), page
+
+
+@pytest.mark.anyio("asyncio")
+async def test_the_page_quotes_what_the_inspector_shows_until_the_steps_come() -> None:
+    client = HeldClient(hold="trace")
+    app = tui(client)
+    async with app.run_test(size=(160, 50)) as pilot:
+        await pilot.pause()
+        line = app.query_one(InspectorPane).visual.plain.splitlines()[-1]
+        client.release()
+
+    assert line == "(loading…)"
     for page in _PAGES:
         assert f"`{line}`" in (_ROOT / page).read_text(encoding="utf-8"), page
 
