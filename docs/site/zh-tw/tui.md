@@ -58,7 +58,7 @@ Health pane 會說明 `/health` 或 `/introspection` 哪一個失敗、怎麼失
 | Health 顯示 | 代表什麼 |
 | --- | --- |
 | `— down (server unreachable)` | TUI 連不上 server，或連線中斷了。請檢查 URL，確認 `cantus serve` 有在執行；如果你有用 proxy，也請檢查系統的 proxy 設定，以及 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY` 這幾個環境變數。網址是 `http://` 開頭時，如果 proxy 不能用，不要把它修好，也不要換一個能用的，因為能用的 proxy 可能收到你的 token；請改照下面 token 警告裡的「送到 proxy」設定 `NO_PROXY` |
-| `/introspection timed out` | TUI 已經連上，但完整的回應沒有及時送到。每個請求總共有 5 秒，包含連線的時間。可能是 server 正忙，或中間的網路、proxy、tunnel 太慢。下一次刷新時 TUI 會再問一次；如果一直出現這一行，請查看 server 自己的 log，或不經過 tunnel 直接連線試試 |
+| `/introspection timed out` | TUI 已經連上，但完整的回應沒有及時送到。每個請求總共有 5 秒，包含連線的時間。可能是 server 正忙、回應非常大，或中間的網路、proxy、tunnel 太慢。下一次刷新時 TUI 會再問一次；如果一直出現這一行，請查看 server 自己的 log，或不經過 tunnel 直接連線試試 |
 | `/introspection answered HTTP 401: Authentication required` | server 回了錯誤，後面接的是它自己給的原因。看到 `401`，請檢查 `--auth-mode` 和 token；看到 `400` 或 `403`，原因會寫出是哪一項檢查擋下請求 |
 | `— /health unreachable` | 連線失敗或中斷，所以這個端點沒有送來完整的回應 |
 | `/introspection sent an invalid response` | 回來的內容不是 TUI 看得懂的 JSON，URL 可能指到 `cantus serve` 以外的服務 |
@@ -72,7 +72,7 @@ server 送來的所有內容，TUI 一律當成純文字顯示：
 
 ## server 送來很多資料時 {#when-a-server-sends-a-lot}
 
-為了讓按鍵一直有反應，每個 pane 能畫的內容有上限。有東西沒顯示時，上框線的標題會說明：
+為了讓按鍵一直有反應，每個 pane 能畫的內容有上限。有東西沒顯示時，上框線的標題會說明。這些上限和標題要到 0.7.1 的下一版才有：
 
 | 標題結尾（舉例） | 代表什麼 |
 | --- | --- |
@@ -81,7 +81,7 @@ server 送來的所有內容，TUI 一律當成純文字顯示：
 
 值被截斷的地方會有 `…`，標題寫的是數量時也一樣。如果一個 tool 的引數太多，或 Permissions 的路徑太多，清單會以 `, …` 結尾，後面的名稱不會顯示。
 
-一個值最多顯示 500 個字元。如果太長會把其他行擠出畫面，或會在很多行重複出現，每個值的上限就更短：Dataflow 的箭頭和 Inspector 的第一行是 80 個字元，Health 是 24 個。`\x1b` 這類代碼以你看到的四個字元計算。這些上限只是讓 TUI 保持能用，不代表 server 誠實：順序由 server 決定，所以哪些內容不顯示也由它決定。Health 的 run 數量，以及使用中 tool 的標示，仍然以整份清單計算。
+一個值最多顯示 500 個字元。如果太長會把其他行擠出畫面，或會在很多行重複出現，每個值的上限就更短：Dataflow 的箭頭和 Inspector 的第一行是 80 個字元，Health 是 24 個。server 拒絕請求時給的原因不一樣：只顯示前 120 個字元，而且沒有標記。`\x1b` 這類代碼以你看到的四個字元計算。這些上限只是讓 TUI 保持能用，不代表 server 誠實：順序由 server 決定，所以哪些內容不顯示也由它決定。Health 的 run 數量，以及使用中 tool 的標示，仍然以整份清單計算。
 
 TUI 沒辦法顯示被省略的部分，但可以直接向 server 要。下面的指令會把完整的回應存成檔案。請把 `/introspection` 前面的部分換成你給 `--url` 的網址。存好後用編輯器打開，不要在終端機裡印出來，因為回應裡可能有會影響終端機的字元。如果 server 有開認證，請依它的模式加上 header 和 token（見下一節的表格）：`bearer` 用 `-H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN"`，`api-key` 用 `-H "X-API-Key: $CANTUS_SERVE_API_KEY"`。`curl` 也會使用環境變數指定的 proxy，所以網址是 `http://` 開頭時，請先照下面的「送到 proxy」設定 `NO_PROXY`。在共用的電腦上，指令執行期間別人看得到這個 token。如果檔案裡只有 `detail`，代表 server 拒絕了請求。某個 run 的步驟在 `/introspection/workflows/<run id>`，完整的 run id 可以在 `/introspection` 裡找到。Health 顯示的版本則來自 `/health`。
 

@@ -211,3 +211,15 @@ One fresh `harness-reviewer` (`claude-opus-5-6`), reading `d7d8443` only: no P0,
 | F4 | the coverage report is older than the tests | P1 | corrected, and run again |
 | F5 to F13 | the script: endless waits, left processes, a time that is a little short, no build in the output, one key only, conditions not checked, wording | P2 | fixed |
 | F14, F15 | two sentences | P2 | fixed |
+
+## `main` with 0.7.1 and T-0052 merged in
+
+2026-12-24, merge `7b1af9e`. Conflicts: two rows of the TUI pages, imports of a test, the Comments of T-0053. 3596 passed, 3 skipped; 15 scenarios of stage 8 pass on its wheel. One fresh `harness-reviewer` (`claude-opus-5-6`), reading only: no
+P0, one P1, four P2; the code behaves rightly together.
+
+| Finding (shortened) | Severity | Disposition |
+|---|---|---|
+| the page does not say that the limits come after 0.7.1 | P1 | fixed on both pages; T-0057 has the note |
+| a refusal's reason is cut at 120 without a mark; a large answer can be the cause of `timed out` | P2 | said on both pages |
+| `_text.py` speaks of the size limit, which T-0053 brings | P2 | left: true with T-0053, the next to merge |
+| two combinations with `timed out` have no test | P2 | left: read as right by the reviewer; T-0053 tests all 49 pairs |
