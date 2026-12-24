@@ -160,7 +160,7 @@ No spec stands behind these; they come from the user's decision and the design.
 - **AC-3** The client stops after ten refused IDENTIFYs with no READY in between, with a message, and not for any other count. A session that was ready and is then invalidated is no refusal, and its id is not used again.
 - **AC-4** One start sends fewer than 1000 IDENTIFYs in any 24 hours, whatever the gateway does.
 - **AC-5** No message, exception text or `last_error` contains the bot token.
-- **AC-6** Cancelling `connect()` propagates, and `stop()` still ends it (ADR-0002).
+- **AC-6** Cancelling `connect()` propagates (ADR-0002), and `stop()` during a session or a wait still ends it, in a wait after that wait. A `stop()` during the opening handshake is lost today and is left out.
 - **AC-7** The Discord page and its mirror say what now happens, and promise no log line that does not exist. The CHANGELOG has an `[Unreleased]` entry.
 
 ## 給使用者（zh-TW）
@@ -233,5 +233,6 @@ No spec stands behind these; they come from the user's decision and the design.
 
 - 2026-12-23: opened. The status is `processing` because the preparation is claimed and waits at a user gate; `todo` would put it on the frontier, and `pending` records a decision to pause that the user has not made.
 - 2026-12-23: run by this session: the scripts in `reports/T-0066/` (`close_codes_and_google_chat.py` also with websockets 15.0.1, 16.0 and 17.4, `session_ends.py` also with 17.4, same result); `tests/serve/channels/test_realtime_gateway.py`, `test_realtime_lifecycle.py` and `test_googlechat_pubsub_loop.py` (30 passed). Read only: Discord's pages, the Google library, everything marked "read". Not run: Linux, Windows, the real Discord, an installed wheel.
+- 2026-12-24: draft 3 takes the coordinating session's review of draft 2 (two agents that built and ran it). A new guard row and stricter boundaries; one WARNING for every disconnect that leaves nothing to resume.
 - 2026-12-24: design and test plan, draft 2, after a second `harness-challenger` run (有條件). Waiting for the user's approval; open with it: N2, and that a bot whose sessions Discord keeps ending no longer stops at the tenth time.
 - 2026-12-23, `harness-challenger` (verdict "conditional"): it corrected statements in the first draft and changed the recommendation from A to D. Each objection and its disposition went to the coordinating session with the full report.

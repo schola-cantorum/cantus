@@ -1,10 +1,11 @@
 """T-0066, design check: three simulated days. Sessions run against a loopback gateway, waits advance a fake clock.
 
-Needs `design_prototype.patch` applied to a copy of `cantus/`; put that copy first on PYTHONPATH.
+Needs `design_prototype.patch` applied to a copy of `cantus/`; put that copy first on PYTHONPATH. Arguments, if any, select scenarios by a word of their name.
 """
 
 import asyncio
 import random
+import sys
 import json
 import logging
 import websockets
@@ -23,6 +24,8 @@ r.monotonic = lambda: clock.t
 
 
 async def day(name, behave, live=0.0):
+    if sys.argv[1:] and not any(word in name for word in sys.argv[1:]):
+        return
     clock.t = 0.0
     idents = []
 
@@ -101,6 +104,15 @@ async def c4009(ws, op):
 
 
 
+async def resumed(ws, op):
+    if op == 2:
+        await ws.send(R("READY"))
+        await ws.close(4000, "x")
+    else:
+        await ws.send(R("RESUMED"))
+        await ws.send(I9)
+
+
 def mixed(seed):
     """A random gateway: every session ends in a way drawn from `ENDS`."""
     rng = random.Random(seed)
@@ -122,6 +134,7 @@ async def main():
     await day("4000 before READY, every time", c4000)
     await day("op 7 after READY, RESUME refused", op7)
     await day("READY then 4009, every time", c4009)
+    await day("READY, lost, RESUMED, op 9 false", resumed)
     await day("every IDENTIFY refused", refuse)
 
 
@@ -129,5 +142,5 @@ async def main():
         await day(f"random ends, seed {seed}", mixed(seed))
 
 
-ENDS = [inval, c4000, op7, c4009, op9true]
+ENDS = [inval, c4000, op7, c4009, op9true, resumed]
 asyncio.run(main())
