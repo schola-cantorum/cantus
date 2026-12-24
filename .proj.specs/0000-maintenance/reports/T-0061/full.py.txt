@@ -1,0 +1,15 @@
+"""Stage 8: each corrected quickstart from an empty folder: paste the macOS lines up to the first install (a real install),
+then run steps 3 to 5 with the activated `python` against qs5.py's fake OpenAI endpoint."""
+import concurrent.futures as cf, os, re, shutil, subprocess, tempfile
+QS5 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "qs5.py")
+def go(page, sh):
+    lines = []
+    for b in re.findall(r"```bash\n(.*?)```", open(page, encoding="utf8").read(), re.S):
+        lines += b.split("\n# Windows")[0].splitlines()
+        if "uv pip install" in b: break
+    env = {"HOME": os.environ["HOME"], "PATH": os.path.dirname(shutil.which("uv")) + ":/usr/bin:/bin", "TERM": "xterm"}
+    r = subprocess.run(sh, input="setopt interactivecomments 2>/dev/null\n" * ("zsh" in sh[0]) + "\n".join(lines) + f"\necho INSTALL=$?\npython -I '{QS5}' '{os.path.abspath(page)}'\necho STEPS=$?\n", cwd=tempfile.mkdtemp(), env=env, capture_output=True, text=True)
+    return f"{page} {sh[0]} | {[l for l in lines if l.startswith('uv pip')]} | {[l for l in (r.stdout + r.stderr).splitlines() if re.match('step|42|INSTALL|STEPS|.*Error', l)]}"
+P = ("docs/site/quickstart-desktop.md", "docs/site/zh-tw/quickstart-desktop.md", "docs/quickstart-desktop.md")
+with cf.ThreadPoolExecutor(3) as ex:
+    for x in ex.map(lambda a: go(*a), [(p, s) for p in P for s in (["/bin/zsh", "-f"], ["/bin/bash", "--norc"])]): print(x)

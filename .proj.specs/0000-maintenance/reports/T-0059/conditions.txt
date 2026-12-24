@@ -1,0 +1,83 @@
+== code
+K8 (1) GET without a credential, defaults: every route 401
+K8 (1) GET without a credential, {'dashboard_requires_auth': False}: {'/tools': (200, [['args_schema', 'description', 'name']]), '/skills': (200, [['args_schema', 'description', 'name']]), '/health': (200, ['cantus_version', 'status']), '/events': (200, 'list')}
+K8 (2) app.state.event_persistence set by serve(): False
+K8 (2) a Tool call over HTTP: 200 {'result': 3} | written to an attached store: []
+K8 (1) /events returns the stored event as it is: [{'type': 'Example', 'args': {'q': 'value'}}]
+K8 (3) JsonLinesPersistence methods: ['append', 'load']
+K12 (1) token 'x': accepted
+K12 (1) token '<token>': accepted
+K12 (1) token ' ': refused
+K12 (1) 200 wrong tokens in a row: {401}
+K11 opt-out fields: ['allow_unauthenticated_remote']
+K15 list fields: ['allowed_hosts', 'allowed_origins']
+K15 PAGE_ADVICE: a web page at this origin sent the request; if the page is yours, add its origin to allowed_origins (a page on another origin also needs CORS middleware of your own); otherwise nothing needs changing
+K15 NO_ORIGIN_ADVICE: the page has no origin that allowed_origins can name; if it is yours, serve it over http and add that origin; otherwise nothing needs changing
+K15 NOT_A_BROWSER_ADVICE: this is not an Origin a browser sends; a client of your own should send none
+K15 MEDIA_TYPE_ADVICE: send the header Content-Type: application/json; with curl, add it with -H
+K15 RELAY_ADVICE: this request came through a relay: send a credential, turning authentication on first if it is off; add the relay's host name to allowed_hosts only with authentication on
+K15 local advice: ['a name of your own for this machine can go in allowed_hosts']
+K16 GET routes: ['/docs', '/docs/oauth2-redirect', '/events', '/health', '/introspection', '/introspection/dataflow', '/introspection/permissions', '/introspection/queues', '/introspection/sessions', '/introspection/skills', '/introspection/tools', '/introspection/workflows/{run_id}', '/openapi.json', '/redoc', '/skills', '/tools']
+== pages: docs/**/*.md without zh-tw, api, adr, agents and llm_wiki; README*.md; CHANGELOG.md; notebooks
+pages searched: 83
+K5 several servers
+   docs/site/tui.md [94] 
+K8 flag off and an event store on one page
+   docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md
+   docs/site/protocols/serve.md
+K9 relays named
+   CHANGELOG.md [16, 408, 444, 1089] 
+   docs/migrations/MIGRATION_v0.4.0_to_v0.4.1.md [7, 123] 
+   docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md [187] 
+   docs/quickstart-desktop.md [235] 
+   docs/site/channels/google-chat.md [13] 
+   docs/site/protocols/serve.md [141, 214, 232] 
+   docs/site/quickstart-desktop.md [246] 
+K10 a student's route
+   CHANGELOG.md [386] 
+   docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md [743, 785, 920, 967] 
+   docs/site/protocols/serve.md [219] 
+K11 containers
+   CHANGELOG.md [16, 304] 
+   docs/migrations/MIGRATION_v0.4.3_to_v0.4.4.md [51] 
+   docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md [186] 
+   docs/site/protocols/memory.md [149] 
+   docs/site/protocols/serve.md [141, 232, 252] 
+K12 fixed tokens for a server
+   docs/migrations/MIGRATION_v0.4.0_to_v0.4.1.md [46, 61] 
+   docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md [247, 298, 328, 831, 867] 
+   docs/quickstart-desktop.md [105, 113, 147, 153] 
+   docs/site/channels/discord.md [60] 
+   docs/site/channels/line.md [57] 
+   docs/site/channels/telegram.md [51] 
+   docs/site/quickstart-desktop.md [111, 119, 153, 159] 
+   docs/site/tui.md [85] 
+K16 a student's GET route
+   CHANGELOG.md [386] 
+control: must find pages
+   CHANGELOG.md [9, 15, 26, 32, 34, 43, 49, 50, 80, 82, 86, 99] ...
+   docs/migrations/MIGRATION_v0.4.0_to_v0.4.1.md [96, 124] 
+   docs/migrations/MIGRATION_v0.4.3_to_v0.4.4.md [66, 68, 73, 99, 113] 
+   docs/migrations/MIGRATION_v0.4.4_to_v0.4.5.md [11] 
+   docs/migrations/MIGRATION_v0.4.5_to_v0.4.6.md [11] 
+   docs/migrations/MIGRATION_v0.4.6_to_v0.4.7.md [13] 
+   docs/migrations/MIGRATION_v0.4.7_to_v0.5.0.md [12, 21, 47] 
+   docs/migrations/MIGRATION_v0.6.0_to_v0.7.0.md [873, 912, 1014, 1478, 1985, 1987, 2177] 
+   docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md [3, 20, 48, 51, 109, 998, 1091, 1092] 
+   docs/quickstart-desktop.md [120, 131, 163] 
+   docs/site/channels/discord.md [3, 55, 68] 
+   docs/site/channels/google-chat.md [3, 102, 105, 127, 131, 147] 
+   docs/site/channels/line.md [3, 52, 65, 142] 
+   docs/site/channels/telegram.md [3, 46, 59] 
+   docs/site/index.md [33] 
+   docs/site/overview.md [62] 
+   docs/site/protocols/serve.md [90, 206, 214, 216, 217, 230, 290, 292, 294, 477] 
+   docs/site/protocols/tool.md [7, 183] 
+   docs/site/quickstart-desktop.md [126, 137, 169] 
+   docs/site/quickstart-providers.md [5] 
+   docs/site/tui.md [3, 26, 38, 52, 60, 63, 94, 100] 
+== other commands
+$ git diff --stat d89843b cd95d55 -- cantus
+(end of output)
+$ gh issue list -R schola-cantorum/cantus --state all
+(end of output)

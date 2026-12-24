@@ -1030,7 +1030,14 @@ or the alias-removal epic removes `skill_name`.
 ## OQ-023 — Does T-0013 get a pointer to the correction of its AC-42 record?
 
 **Deferred on:** 2026-12-06
-**Status:** open
+**Status:** resolved (2026-12-23), confirmed by the user the same day
+
+**Resolution.** The user sent this question to epic 0002's close-out on 2026-12-22
+(`.proj.specs/0002-serve-hardening/reports/T-0042/test-plan.md:20-26`), and the close-out added the pointer to T-0013's Comments (#106).
+The user confirmed it on 2026-12-23: the coordinating session asked 「OQ-023 的三行更正指標要不要保留。」 among four points, with keeping it as its suggestion, and the user
+answered 「照建議處理」 (relayed to T-0059). At the time of #106 that approval was not on record; the pointer had been added on the coordinating
+session's word. It went on the epic's `specs/` branch, although `docs/agents/workflow.md` (stage 9, "One branch, one ticket") puts another ticket's
+note on a lightweight ticket of its own. The text below is as deferred.
 
 **Reason.** The rule that a correction is written into the ticket holding the vacuous record is new
 (`docs/agents/workflow.md`, stage 8, harness procedure) and applies to work not yet past stage 8, so
@@ -1066,12 +1073,15 @@ case; epic 0002 now carries C2. Recorded by T-0031 from the retrospective's cand
   done" (`docs/agents/review.md:155-156`).
 - Verified: the one-off exception and its terms
   (`.proj.specs/0001-tool-rename-phase-one/review/chain-analysis.md:213-229`).
+- Added on 2026-12-23: the second case has come, and both conditions of "Revisit when" are met. Epic 0002 closes on sixteen exceptions (OQ-026, twelve; OQ-027,
+  four). The user approved fifteen of them in two answers, **not case by case as "Blocks" below asks**, and of the last, K1's remainder, form (a) together with two other points in a third, forms (b) and (c) by themselves in a fourth, and the senders that had been left out by themselves in a fifth; and nothing but a person rereads their conditions. A clause is proposal P-14 of
+  `.proj.specs/0002-serve-hardening/review/retrospective.md`, which the user has not decided; so this stays open.
 
 **Blocks.** Nothing now; a second exception would need the user's approval case by case, as C2 did.
 
 **Not blocked.** Epic 0002's handling of C2.
 
-**Revisit when.** A second chain-analysis exception is proposed, or epic 0002's close-out.
+**Revisit when.** A second chain-analysis exception is proposed, or epic 0002's close-out. (Both happened on 2026-12-23; now: when the user decides P-14.)
 
 ---
 
@@ -1113,3 +1123,168 @@ inferred:
 **Not blocked.** Epics 0002 and 0003; each proposal can still be taken up by a ticket that needs it.
 
 **Revisit when.** The close-out retrospective of epic 0002 or 0003, whichever comes first.
+
+---
+
+## OQ-026 — Which chains of epic 0002 stand as accepted risks, and what reopens each one?
+
+**Deferred on:** 2026-12-23
+**Status:** resolved (2026-12-23): accepted by the user; the terms below stay in force.
+
+**Resolution.** Five answers of the user, all on 2026-12-23, and a sixth the same day on how K9 and K10 are read (below the table). The first two were relayed to T-0059 by the coordinating session; the others were given to T-0059's session itself:
+
+1. That session listed four points, the third being 「K5、K8–K12、K15、K16、K17、K22、K23 要不要照條件接受」, and asked 「這四項要照我的建議處理嗎（保留指標、
+   K2/K3/K4/K7 記為例外、其餘照條件接受、h11 列入已知問題）？」. The user: 「照建議處理」. The analysis had conditions for the first eight only.
+2. For the last three it then asked: 「K17、K22、K23：接受，serve 頁不再寫明這些風險時重新檢視。」, one of three points under 「三項都照建議嗎？」. The user:
+   「三項都照建議」.
+
+3. T-0059's session put three points: accept what is left of K1; confirm the reading of K8's condition; the epic can be closed. It asked 「這三點都同意，並在 PR #112 合入後關閉 epic 0002 嗎？」. The user:
+   「三點都同意」. Of K1's remainder the user had then been told only the middleware that sends the request to a Tool.
+   #112 was merged without this answer; #113 carried it (the analysis, "Epic 0002 is closed").
+4. The session then described the other two forms, said that authentication does not stop them, gave the condition of the first row below for all three, and asked 「K1 剩下的另外兩種情形，也比照接受嗎？」. The user: 「也接受」. The coordinating session asked
+   the same with the condition in the question; the user: 「比照接受」.
+5. The senders that the third and fourth questions had left out: 「比照接受」 (below the table, "The wider group of senders").
+
+The full texts of 1 to 4 are in T-0059; 5 and the coordinating session's own question under 4 are in T-0063. In English: the user agreed to accept eleven chains on conditions, for K17, K22 and K23 on the condition that the serve page names the risk, then K1's remainder and the reading of
+K8. The eleven were approved together, unlike C2 of epic 0001, which was approved by itself.
+
+**Reason.** `docs/agents/review.md` wants a ticket for every chain that crosses a trust boundary before an epic is called done.
+It has no clause for exceptions; that is OQ-024. For these twelve the user decided on an exception all the same. This entry holds the terms, so that they are not only in the
+close-out's analysis. What each chain does, and its evidence: `.proj.specs/0002-serve-hardening/review/chain-analysis.md`.
+
+| Chain | Accepted risk, in one line | Reopens when |
+|---|---|---|
+| K1, what is left (T-0060's S3; low) | a route under `/channels/` and code of the student's own let a request reach another route unchecked; the three forms are below the table | the serve page no longer says so ("Middleware you add"); how to check, below the table |
+| K5 (P2) | `cantus tui` sends the credential of your own server to whatever server `--url` names | the way the client gets its credential changes (OQ-027), or a page recommends watching several servers |
+| K8 (P2) | with auth on and `dashboard_requires_auth=False`, `/events` needs no credential and returns stored values as they are | `/events`, persistence or what the dashboard flag opens changes, or a page shows persistence and the flag together; how to check, below |
+| K9 (P1) | auth `none` behind a relay that adds no header: a remote client runs Tools | cantus documents another relay as supported (reading below), or a relay of this kind is measured to carry a usable mark |
+| K10 (P2) | with auth on, a student's route without `require_auth` answers remote requests | cantus offers a way to run a student's agent or worker in the server (OQ-011), or a page shows a student's route behind a tunnel (reading below) |
+| K11 (P1) | opt-out and a non-loopback address: a rebinding page runs every Tool | the opt-out changes, or a page tells people to run cantus in a container |
+| K12 (P2) | on a `0.0.0.0` server, a rebinding page that guesses a weak token runs Tools too, not only a client that reaches the port | rate limiting or token generation is worked on, or a placeholder token is seen in real use; how to check, below |
+| K15 (P2) | an operator who adds a stranger's name from a refusal record lets a rebinding page in | the wording of the refusal records or the allow lists change |
+| K16 (P2) | a cross-site `GET` runs a student's `GET` route | cantus adds a `GET` route that changes state, or a page shows a student's `GET` route that does |
+| K17 (P2) | with auth `none`, a page can frame `/docs` and trick a click that runs a Tool | the serve page no longer says so (the note "The `auth_mode=none` config cliff") |
+| K22 (P2) | with auth `none`, a student's page that repeats its input unescaped lets any web page run Tools | the serve page no longer says so ("Own origins") |
+| K23 (P2) | `include_router` with the router of the served app drops every check, once the outer application starts | the serve page no longer says so ("An application of your own") |
+
+**K1's remainder**, each form with a route declared under `/channels/` (`.proj.specs/0000-maintenance/reports/T-0063/s3.txt`):
+
+- (a) middleware that sends that path to a Tool: with auth `none` the Tool runs.
+- (b) middleware that sends it to another route of the student's, or changes the method (run) or a header (read, `security-T-0060.md` S3) so that another route answers: that route runs, with auth `none` and `bearer`.
+- (c) a route class (run), or a router class nested in the router (read, `cantus/serve/_guard.py`), whose `matches()` declines a request that a wider route of the same included router, such as `/{a}/{b}`, then serves: that
+  route runs, with auth `none` and `bearer`. On FastAPI versions that copy an included router's routes this does not happen (read).
+
+What is skipped is the guard's own checks: remote gate, `Host`, `Origin`, JSON only. The credential check that a route carries itself still runs. So with auth `bearer` a Tool, or a target that lists `require_auth`, answers 401
+to a request without the token.
+
+Who gets through that would be refused at the target's own path:
+
+| Sender | auth `none` | auth `bearer`, target without `require_auth` | auth `bearer`, a Tool or a target with `require_auth` |
+|---|---|---|---|
+| a web page without the token (cross-site or DNS rebinding) | yes | yes | no |
+| a DNS rebinding page that has the valid token | yes | yes | yes (at its own path 400, or 403 if the page adds `X-Forwarded-For`) |
+| a caller through a tunnel, without the token | yes | yes, unless `allowed_hosts` names the tunnel (then the route answers directly as well: K10) | no |
+| a caller from the LAN, without the token | yes, if the server can be reached there | no: the route answers it directly as well | no |
+
+`cantus serve` does not start on a non-loopback address with auth `none` unless the opt-out is set, and with the opt-out the remote gate is open anyway (read). So the LAN cell under `none` needs a server that the student starts
+on such an address while `Settings.host` still says loopback. Nothing stops `uvicorn.run(app, host="0.0.0.0")`, which a student who adds such middleware may well write.
+
+A plain cross-site page cannot send the token as long as its preflight is refused: 405 without a CORS header in the one shape of (a) that was run for this. It can where the student's code answers the
+preflight: their CORS middleware (K1's analysis), or a channel route that answers `OPTIONS` with CORS headers while the middleware rewrites `POST` only (run: the `POST` with the token then runs the Tool). And where the target of
+(b) accepts `OPTIONS`, the preflight itself runs it, with auth `none` and `bearer` (run).
+
+WebSocket: (b) was run, (c) was not. The page and the tunnel read the student's socket, with auth `none` and `bearer`; under `bearer` a LAN caller reads it directly as well. `require_auth` is no way out there:
+`Depends(require_auth)` on a WebSocket route ends every handshake in a `TypeError` (run). `api-key` behaves as `bearer` where it was run: (a), and (b) with and without `require_auth`, for a cross-site page and a tunnel.
+
+Every row was run in process with a test client, on the FastAPI version in the first line of `s3.txt`. None was run in a browser, over a socket, through a real tunnel or from a real LAN: the LAN is an address and the tunnel is
+headers.
+
+**The wider group of senders.** When accepting the forms, the user was told of web pages, and that authentication does not stop (b) and (c). That `require_auth` does stop them makes the accepted risk narrower. The callers through a
+tunnel and from the LAN, the page with the token, and WebSocket routes make it wider. The user was told of the first two after #113 was merged, was asked to say so if it changed their decision, and answered 「做更正 PR」, which is not
+recorded as an acceptance. The last two were new to them with T-0063's pull request.
+
+**Accepted by the user on 2026-12-23, in a fifth answer.** T-0059's session described the four kinds of sender with their limits (quoted in T-0063), offered a ticket as the other way, and asked 「K1 漏講的四種來源要比照接受，並讓 epic 0002 維持關閉嗎？」. The user:
+「比照接受」. The condition is the same: the serve page no longer says so. So the epic stays closed on the user's word, given with all of this known. Still not measured, as the user was told: (c) for a WebSocket, and anything
+in a real browser, tunnel or LAN.
+
+How to check the condition, which reads 「serve 頁不再寫明這些風險時，就重新檢視」 as the user saw it and governs: it is met when the page loses the sense of either of these two statements. Both are at `docs/site/protocols/serve.md:221` on `5363667`, and in the
+zh-tw mirror: "if a middleware of yours changes them afterwards, the request can end up at another route, where the checks would have refused it", and "a route or router class that overrides `matches()` can also lead to an unchecked
+route". The user has not been asked about this way of checking.
+
+The sentences in the last column for K5 to K16 are those of the analysis, which the user could read when answering. For K8 and K12 they were too loose to check, so
+two lists say what to look at at least. **The sentence governs.** The lists were written after the first answer, by T-0059 with the coordinating session; the user has
+not been asked about them.
+
+**K8.** Compare with `d89843b`, other settings at their defaults, cantus's own routes only. It has changed at least when:
+
+1. with `dashboard_requires_auth=False`, `/tools` with its v0.6 alias `/skills`, `/health` or `/events` returns a kind of data it did not return, or another route answers without a credential;
+2. cantus sets `app.state.event_persistence` itself or writes to it;
+3. `JsonLinesPersistence` stores a kind of data it did not store.
+
+**How "shows together" is read, confirmed by the user on 2026-12-23** (third answer): a page that *recommends doing both*. By the letter the condition was met when the user first accepted it and still
+is: the serve page tells how to turn the flag off in one section ("Whether the dashboard requires auth") and how to attach a store in another (`GET /events`), and there warns that a request then
+needs no credential to read the events; the 0.7.1 guide names both in a warning. The user was told that by the letter it is met now, because the serve
+page teaches both steps, and that the reading is narrower than the sentence; the rest of this paragraph is the record's.
+
+**K9 and K10, readings confirmed by the user on 2026-12-23**, when release 0.7.1 was prepared (T-0064). Gate 1 found that K9's condition was met by the letter when the user accepted it: the Discord page's last section
+suggests "front cantus with your own reverse proxy" (`docs/site/channels/discord.md:182` on `fae26b7`, zh-tw `:180`). `conditions.py` does not search for "reverse proxy", so T-0059 missed it. The coordinating session's
+check added that K10's was arguably met too, by the 0.7.1 guide's own channel (`:885-995` on `fae26b7`). It put both among twelve questions, each with a recommendation, and asked 「12 題（含以上三點，以及讓我啟動 OrbStack 並下載
+`python:3.12-slim`）都照建議嗎？」. The user: 「全都照建議」. The recommendations, as that session worded them:
+
+- K9 reopens when a page recommends another relay **without** authentication. It stays accepted. The Discord sentence now says to keep bearer on. `docs/site/protocols/serve.md:13` leaves HTTPS to "an upstream reverse proxy or tunnel" without naming authentication there; `:141` and `:214` of the page require it.
+- K10's condition is not met by that example, because its route checks its own secret. It stays accepted.
+
+`docs/migrations/MIGRATION_v0.4.3_to_v0.4.4.md:82` mentions deployments that "accept the unsafe default (e.g. behind a reverse-proxy that does the auth)" and says they can suppress the new warning "at the wrapper level". It is the
+closest any page comes to K9's reading. T-0064's session reads it as saying who sees a warning in 0.4.4, not as a recommendation, and left it. The user agreed on 2026-12-23: the coordinating
+session's table said 「不算 K9 要重新檢視的情況：它說的是由代理負責驗證，也沒有建議這樣部署」 and it asked 「a 到 d 都照建議嗎？」; the answer: 「都照建議」.
+
+**K12.** It has happened at least when:
+
+1. a ticket or a change makes `serve()` or `cantus serve` limit failed credentials or generate a token;
+2. an issue in this repository, or the user, reports a server that ran with a placeholder token.
+
+**Evidence.** On `cd95d55` (2026-12-23) no condition holds; for K8, K9 and K10 that rests on the readings above, and the file did not see the Discord page: `.proj.specs/0000-maintenance/reports/T-0059/conditions.md`, which says per chain what was run and what was
+read, and for K1's remainder the two statements quoted above (on `5363667`). Where a reader of 0.7.1 can learn of each: the analysis, decision 4. K8, K12 and K15 are on the pages but not in the CHANGELOG, K15 there only for `allowed_origins`; K1's remainder is on the serve page only.
+
+**Blocks.** Nothing.
+
+**Not blocked.** Closing epic 0002, as far as these chains go.
+
+**Revisit when.** A condition above is true; the chain then needs a ticket or the user's word again. The session that prepares a release reads this table by hand,
+from 0.7.1 on. No document reminds it. The analysis the user read said that every line "is read again at the next release's security review (ADR-0013, item 1)"; that was wrong, because that
+review covers the diff since the last tag and does not mention open questions.
+
+---
+
+## OQ-027 — Where does the work on who receives the credential of `cantus tui` go (K2, K3, K4, K7)?
+
+**Deferred on:** 2026-12-23
+**Status:** open; an exception recorded by the user stands until then
+
+**Reason.** The four chains need new behaviour in the client: no proxy for a loopback server (K2); no credential to another listener behind `localhost` (K3)
+or to a program that takes the port of a stopped server (K4); hiding the known credential in text that a server sends back (K7). Epic 0005's frozen spec
+protects the token but does not cover where the client sends it (`.proj.specs/0005-tui-availability/spec.en.md:309-314`), so it cannot take them in as it stands. K6, the crash
+screen, is not part of this: it is T-0054's.
+
+**The exception.** Both answers of the user are from 2026-12-23 and were relayed to T-0059 by the coordinating session.
+
+- It asked 「K2、K3、K4、K7 的程式修正放哪裡（建議現在記為例外，之後另開 epic）」 among four points; the user answered 「照建議處理」.
+- It asked for the end of the exception: 「K2、K3、K4、K7 的例外：最遲由 0.7.1 之後第一個進入 stage 1 或 stage 4 的 epic 開票或決定歸屬。」; the user answered 「三項都照建議」.
+
+So the work is to get an epic of its own later, and **the first epic that enters stage 1 or stage 4 after 0.7.1 opens the ticket, or decides where the work goes**, at the latest. That is
+most likely `0003-async-core` at its stage 4 (inferred: its stage 1 is over by ADR-0017, and epic 0005 is past its stage 4). If 0003 reaches stage 4 before 0.7.1 is out, the duty moves to the next
+epic. No document reminds either stage of this entry.
+
+**Evidence.**
+
+- Verified, by running it on `main` and on 0.7.0: `.proj.specs/0002-serve-hardening/reports/close-out/` and `.proj.specs/0000-maintenance/reports/T-0061/measurements.txt`. K2, K3 and K4 are the
+  same in both. K7 is in both for the version field, a trace summary and the list of gated paths; through the reason of a `401` it is new in 0.7.1.
+- Verified, by reading: what a reader of 0.7.1 is told. K2, K3 and K4 are in the CHANGELOG's known issues and in the warning "Tokens are credentials" of `docs/site/tui.md`, with ways to
+  avoid them. K7 was on the TUI page only ("On the screen") when this entry was written; since T-0064 it is a known issue of its own in the CHANGELOG, with more places than are named above.
+- Not verified: Windows, Linux, separate user accounts, a real system proxy.
+
+**Blocks.** Nothing now.
+
+**Not blocked.** 0.7.1; closing epic 0002, as far as these chains go; epic 0005, whose scope this does not change. K5 (OQ-026) can join the same work.
+
+**Revisit when.** The first epic after 0.7.1 enters stage 1 or stage 4.

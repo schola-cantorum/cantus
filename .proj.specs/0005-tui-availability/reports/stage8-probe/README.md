@@ -28,7 +28,7 @@ PROBE=.proj.specs/0005-tui-availability/reports/stage8-probe
   are not the installed ones.
 - Without names every scenario runs but `label`, which can use a gigabyte on a build without a fix.
   `control` always runs, and without a good `control` nothing counts.
-- A full run takes about two and a half minutes. The exit status is 0 when every scenario passed.
+- A full run takes about three minutes. The exit status is 0 when every scenario passed.
 - AC-19 wants the four `quit-` scenarios on Python 3.13 **and** 3.10: run them again, by name, with a 3.10
   environment.
 - `NOT VERIFIED` is what the spec calls "not verified"; its `VACUOUS` is the reason "the server never got GET …".
@@ -42,7 +42,10 @@ PROBE=.proj.specs/0005-tui-availability/reports/stage8-probe
   answers do not show; `test_harness.py` checks that. Add a mode to `server.py` if it needs one.
 - **A text that has to be there early,** such as `(loading…)` within 3 s: the same with `read_by=3.0`. The digit
   keys are pressed around the reading.
-- **Text that grows when it is escaped:** a mode in `server.py` like `wide-cell`, and an entry in `ALONE`.
+- **Text that grows when it is escaped:** a mode in `server.py` like `wide-cell-del`, and an entry in `ALONE`. `wide-text` is the worst
+  combination known (T-0056): every pane but Health is full of
+  values that all differ. `wide-permissions` looks at the slowest tab with the same data;
+  `many-cells` is the slowest answer the attack on T-0056 found.
 - **Another kind,** such as a crash: a method of `Bench` beside `bad_token`, its name in `SPECIAL`, and a function
   in `verdict.py` with its tests.
 
@@ -60,6 +63,9 @@ Texts that wait for a decision are added by the ticket that decides them.
 | FAIL, another reason | `late-answer` (r0 after r1), `bad-token` (token printed, traceback, status 0) |
 
 `label` was not run on this build.
+
+Added by T-0056 (`reports/T-0056/stage8/baseline.txt`): `wide-cell-del` FAIL (a key took 3.5 s, and no notice), `wide-text` and `wide-permissions` FAIL, text
+missing. `wide` and `wide-cell` ask for the notices of T-0056 since then, so they fail on the baseline too.
 
 **`wide-cell` is at the edge.** Each poll freezes the screen for about 0.8 s, and `q` is pressed once, so the verdict
 depends on when it falls: 0.33 s in the committed run, 1.01 s and 1.26 s (FAIL) in two runs before it. T-0056 has

@@ -1,6 +1,6 @@
 # `cantus tui` — 終端機觀測儀表板
 
-`cantus tui` 是一個**唯讀**的終端機儀表板（Textual TUI）。它透過 server 的 `/introspection` 與 `/health` endpoint，連到一個正在執行的 `cantus serve` 實例，把它當下的執行期狀態即時 render 出來。這個儀表板不會下任何指令，也不會更動 server 的任何狀態——所以你大可把它一直開著對著課堂上的 demo、或是一台行為怪怪的 server，完全不用擔心手一滑按到鍵就改壞了什麼。
+`cantus tui` 是一個**唯讀**的終端機儀表板（Textual TUI）。它透過 server 的 `/introspection` 與 `/health` endpoint，連到一個正在執行的 `cantus serve` 實例，把它當下的執行期狀態即時 render 出來。這個儀表板不會下任何指令，也不會更動 server 的任何狀態——所以你大可把它一直開著對著課堂上的 demo，完全不用擔心手一滑按到鍵就改壞了什麼。
 
 想了解每個 endpoint 背後的資料契約，請看 [`docs/protocols/serve.md`](./protocols/serve.md#introspection-endpoints)。
 
@@ -34,8 +34,8 @@ cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 | 鍵 | 分頁 | 顯示內容 |
 | --- | --- | --- |
 | `1` | **Dashboard** | 主總覽。左側是 Sessions 清單（最近被 dispatch 的那幾個 run），右側由上到下堆疊著 Queue（各 channel 的 queue 深度）與 Health（server 有沒有回應、它的 `cantus_version`，以及出錯時[是哪裡出了問題](#when-the-server-refuses-or-sends-odd-data)） |
-| `2` | **Tools** | 列出伺服器上每個 tool 的名稱、說明與引數名稱；若有 run 正在進行、且當下用到某個 tool，那個 tool 會被標記出來 |
-| `3` | **Permissions** | 目前生效的認證設定：`auth_mode`、`dashboard_requires_auth` / `introspection_requires_auth` 這兩個 flag，以及被 auth gate 擋住的路徑清單。token 值**永遠不會**顯示 |
+| `2` | **Tools** | 列出伺服器上 tool 的名稱、說明與引數名稱，最多前 1000 個；若有 run 正在進行、且當下用到某個 tool，那個 tool 會被標記出來 |
+| `3` | **Permissions** | 認證設定：`auth_mode`、`dashboard_requires_auth` / `introspection_requires_auth` 這兩個 flag（`auth_mode` 是 `none` 時，兩個都沒有作用），以及被 auth gate 擋住的路徑清單。`cantus serve` 不會在這裡送出 token 值；別的 server 若送了，TUI 可能會顯示出來 |
 | `4` | **Dataflow** | 由 registry 與 channels 推導出來的靜態元件拓樸（節點與邊：serve、event stream、各個 tool、各個 channel） |
 | `5` | **Inspector** | 單一 run 的 Action/Observation 步驟軌跡（從某一列 Sessions 鑽進去看，詳見下方） |
 
@@ -49,18 +49,18 @@ cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 | `p` | 暫停 / 恢復自動刷新（暫停時標題列顯示 `PAUSED`） |
 | `q` | 離開 |
 
-Inspector 裡顯示的 workflow 步驟 `summary` 是一份**結構投影**，而且 server 端早就先幫你去敏感過了。它只保留 tool 名稱、引數的**鍵名**，以及結果的**型別名稱**；引數值、結果值、原始例外訊息則**一律不收**。也因為這樣，就算你連的是一台對外曝光的 server，Inspector 也不會把 secret 或 PII 漏出來。
+Inspector 裡顯示的 workflow 步驟 `summary` 是一份**結構投影**，`cantus serve` 送出前就已經去除敏感內容。它只保留 tool 名稱、引數的**鍵名**，以及結果的**型別名稱**，不含引數值、結果值或原始例外訊息。TUI 不會幫你找出或遮住憑證：對方如果不是未經修改的 `cantus serve`，就能在這裡放任何內容，包括你送給它的 token，所以請只連到自己信任的 server。
 
 ## server 拒絕請求，或送來奇怪的資料時 {#when-the-server-refuses-or-sends-odd-data}
 
-Health pane 會說明 `/health` 或 `/introspection` 哪一個失敗、怎麼失敗。Sessions、Tools、Permissions、Dataflow 與 Queue 會留著上一次成功刷新的內容，直到下一次刷新成功。
+Health pane 會說明 `/health` 或 `/introspection` 哪一個失敗、怎麼失敗。Sessions、Tools、Permissions、Dataflow 與 Queue 會留著上一次成功刷新的內容，直到下一次刷新成功。5 秒與 1 MiB 的上限、拒絕壓縮過的回應，以及 `timed out`、`too large`、`compressed` 這些訊息，要到 0.7.1 的下一版才有。0.7.1 對整個回應沒有上限，server 太慢時會顯示成 `unreachable`；server 要它改連無效的網址時，還可能當掉。
 
 | Health 顯示 | 代表什麼 |
 | --- | --- |
-| `— down (server unreachable)` | TUI 連不上 server、連線中斷了，或送來的不是正常的 HTTP。請檢查 URL，確認 `cantus serve` 有在執行；如果你有用 proxy，也請檢查系統的 proxy 設定，以及 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY` 這幾個環境變數 |
-| `/introspection timed out` | TUI 已經連上，但完整的回應沒有及時送到。每個請求總共有 5 秒，包含連線的時間。可能是 server 正忙，或中間的網路、proxy、tunnel 太慢。下一次刷新時 TUI 會再問一次；如果一直出現這一行，請查看 server 自己的 log，或不經過 tunnel 直接連線試試 |
+| `— down (server unreachable)` | TUI 連不上 server、連線中斷了，或送來的不是正常的 HTTP。請檢查 URL，確認 `cantus serve` 有在執行；如果你有用 proxy，也請檢查系統的 proxy 設定，以及 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY` 這幾個環境變數。網址是 `http://` 開頭時，如果 proxy 不能用，不要把它修好，也不要換一個能用的，因為能用的 proxy 可能收到你的 token；請改照下面 token 警告裡的「送到 proxy」設定 `NO_PROXY` |
+| `/introspection timed out` | TUI 已經連上，但完整的回應沒有及時送到。每個請求總共有 5 秒，包含連線的時間。可能是 server 正忙、回應非常大，或中間的網路、proxy、tunnel 太慢。下一次刷新時 TUI 會再問一次；如果一直出現這一行，請查看 server 自己的 log，或不經過 tunnel 直接連線試試 |
 | `/introspection answered HTTP 401: Authentication required` | server 回了錯誤，後面接的是它自己給的原因。看到 `401`，請檢查 `--auth-mode` 和 token；看到 `400` 或 `403`，原因會寫出是哪一項檢查擋下請求 |
-| `/introspection sent a response that is too large` | 回應超過 1 MiB（1,048,576 個位元組），這是 TUI 對每個回應願意收的上限，所以無法顯示這個 server。會這麼大，通常是 tool 非常多，或說明非常長；請少註冊一些，或縮短說明 |
+| `/introspection sent a response that is too large` | 回應超過 1 MiB（1,048,576 個位元組），這是 TUI 對每個回應願意收的上限，所以無法顯示這個 server。會這麼大，通常是 tool 非常多，或說明非常長；請少註冊一些，或縮短說明。[下一節](#when-a-server-sends-a-lot)說明如何把完整的回應存成檔案 |
 | `/introspection sent a compressed response` | 你和 server 中間的某個東西（例如 proxy 或 tunnel）壓縮了回應。壓縮過的回應就算很小，解開後也可能膨脹成好幾百 MB，所以 TUI 不收。請不經過它直接連線，或關掉它的壓縮功能 |
 | `/introspection answered HTTP 302` | server 要你改連另一個網址，但 TUI 不會自動跟過去。`301`、`303`、`307`、`308` 也是同樣的意思。常見的原因是網址該用 `https://`，卻寫成 `http://`；這時如果你有用 token，它已經在沒有加密的情況下送出去了，請換一個新的 |
 | `— /health unreachable` | 連線失敗或中斷，或送來的不是正常的 HTTP，所以沒有拿到這個端點的完整回應 |
@@ -70,8 +70,29 @@ Health pane 會說明 `/health` 或 `/introspection` 哪一個失敗、怎麼失
 
 server 送來的所有內容，TUI 一律當成純文字顯示：
 
-- `?` 代表這個值缺了，或種類不對，例如該是名稱的地方送來一份清單。
+- `?` 代表值的種類不對，例如該是名稱的地方送來一份清單。缺少的值則依欄位顯示成 `?`、`—`、`0` 或空白。
 - 控制字元和格式字元會影響終端機，或藏起、打亂文字，所以會顯示成代碼：`\x1b` 是 escape 字元，`\x0a` 是換行，`\u202e` 會讓後面的文字反向排列。
+
+## server 送來很多資料時 {#when-a-server-sends-a-lot}
+
+為了讓按鍵一直有反應，每個 pane 能畫的內容有上限。有東西沒顯示時，上框線的標題會說明。這些上限和標題要到 0.7.1 的下一版才有：
+
+| 標題結尾（舉例） | 代表什麼 |
+| --- | --- |
+| `· 1 hidden` | 有幾列、幾行或幾條受保護的路徑沒顯示，數字就是數量。每個 pane 顯示前 1000 列或前 1000 行，如果加起來超過 50,000 個字元，就會更少；Permissions 的路徑只看 50,000 個字元這個上限。Dataflow 和 Inspector 的最後一行會再寫一次數量：`… 1 more not shown` |
+| `· long text cut` | 沒有整列或整行被省略，但有太長的值被截短 |
+
+值被截斷的地方會有 `…`，標題寫的是數量時也一樣。如果一個 tool 的引數太多，或 Permissions 的路徑太多，清單會以 `, …` 結尾，後面的名稱不會顯示。
+
+一個值最多顯示 500 個字元。如果太長會把其他行擠出畫面，或會在很多行重複出現，每個值的上限就更短：Dataflow 的箭頭和 Inspector 的第一行是 80 個字元，Health 是 24 個。server 拒絕請求時給的原因不一樣：只顯示前 120 個字元，而且沒有標記。`\x1b` 這類代碼以你看到的四個字元計算。這些上限只是讓 TUI 保持能用，不代表 server 誠實：順序由 server 決定，所以哪些內容不顯示也由它決定。Health 的 run 數量，以及使用中 tool 的標示，仍然以整份清單計算。
+
+TUI 沒辦法顯示被省略的部分，但可以直接向 server 要。下面的指令會把完整的回應存成檔案。請把 `/introspection` 前面的部分換成你給 `--url` 的網址。存好後用編輯器打開，不要在終端機裡印出來，因為回應裡可能有會影響終端機的字元。如果 server 有開認證，請依它的模式加上 header 和 token（見下一節的表格）：`bearer` 用 `-H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN"`，`api-key` 用 `-H "X-API-Key: $CANTUS_SERVE_API_KEY"`。`curl` 也會使用環境變數指定的 proxy，所以網址是 `http://` 開頭時，請先照下面的「送到 proxy」設定 `NO_PROXY`。在共用的電腦上，指令執行期間別人看得到這個 token。如果檔案裡只有 `detail`，代表 server 拒絕了請求。某個 run 的步驟在 `/introspection/workflows/<run id>`，完整的 run id 可以在 `/introspection` 裡找到。Health 顯示的版本則來自 `/health`。
+
+```text
+curl -o introspection.json http://127.0.0.1:8765/introspection
+```
+
+要在這裡讀很長的清單，請先按 `p`：每次刷新都會重建清單，畫面可能會跳回最上面。
 
 ## 三種認證模式
 
@@ -90,8 +111,15 @@ export CANTUS_SERVE_BEARER_TOKEN="<your-token>"
 cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 ```
 
-> ⚠️ **token 就是憑證。** 請把 `CANTUS_SERVE_BEARER_TOKEN` 與 `CANTUS_SERVE_API_KEY` 當成密碼一樣看待：別讓它們出現在原始碼、log、截圖或版本控制裡，一旦外洩就要立刻輪替。`cantus tui` 在內部會把 token 遮罩掉，所以任何一個分頁都不會印出它們的明文值。
+> ⚠️ **token 就是憑證。** 請把 `CANTUS_SERVE_BEARER_TOKEN` 與 `CANTUS_SERVE_API_KEY` 當成密碼一樣看待：別讓它們出現在原始碼、log、截圖或版本控制裡，一旦外洩就要立刻輪替。`cantus tui` 自己不會把 token 寫進任何分頁，但 token 仍可能外洩：
+>
+> - **顯示在畫面上。** server 把 token 送回來時（例如放在 `401` 的原因裡），TUI 會照一般文字顯示。當掉之後的錯誤畫面也可能印出它：TUI 只要當掉過，就當作 token 已經外洩。已知的原因包括 `--url` 的 IP 位址或 port 無效、token 含有非 ASCII 字元、不能用的 proxy 變數或 `SSL_CERT_FILE`，以及 server 回應了無效的轉址。啟動 TUI 之前，請先檢查 `--url` 與 token，取消 TUI 不能用的 proxy 變數，例如指向 SOCKS proxy 的（大小寫兩種名稱都要取消），並改正或取消有問題的 `SSL_CERT_FILE`。網址是 `http://` 開頭時，不要換成可以正常連線的 proxy，因為它可能收到 token；請照下一項設定 `NO_PROXY`。
+> - **送到 proxy。** 網址是 `http://` 開頭時，環境變數或系統設定指定的 proxy 可能收到 token，連自己電腦上的 server 也一樣。連這種 server 時，請先在同一個終端機執行 `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1`（bash 或 zsh）；PowerShell 執行 `$env:NO_PROXY = "localhost,127.0.0.1"`，cmd 執行 `set NO_PROXY=localhost,127.0.0.1`（這兩種沒有在 Windows 上實測）。這會取代原本的值，但只影響這個終端機；不要把原本的值接在後面，因為像 `fe80::/10` 或 `[::1]` 這樣的項目會讓 TUI 當掉。連別台電腦的 server 時，`NO_PROXY` 要再加上 `--url` 裡寫的主機，在 macOS 與 Linux 上 `no_proxy` 也要加；IPv6 位址不加方括號。
+> - **送到別的程式。** `--url` 寫 `localhost` 時，在 `[::1]` 的同一個 port 上監聽的程式可能收到 token。請改寫 `127.0.0.1`。server 停止之後，只要 TUI 還開著，佔用那個 port 的程式也會收到 token：請先結束 TUI 再停止 server，重新啟動時換一個 token。
+> - **送到不該送的 server。** `cantus tui` 讀的環境變數和 `cantus serve` 是同一個，所以在存有你的 server token 的 shell 裡，用了 `--auth-mode bearer` 或 `api-key` 就會把那個 token 送到 `--url` 指定的任何位址。已經送錯的話，請換掉你的 token。要連別人的 server 時，請另開一個終端機，在那裡設定那台 server 的 token。在那裡啟動 TUI 之前，請在同一個終端機照上面「顯示在畫面上」與「送到 proxy」兩項再做一次，並把那台 server 當成別台電腦的 server 處理。
+>
+> 細節見[變更紀錄](./changelog.md)裡 0.7.1 的已知問題。
 
 ## 與 serve 的關係
 
-`cantus tui` 自己不會起任何 server，它純粹只是 `/introspection` 的 render 端。所以你得先在另一個 shell 把 `cantus serve` 跑起來（做法見 [`docs/quickstart-desktop.md`](./quickstart-desktop.md)），再把這個工具指過去連它。如果 server 是用 `auth_mode=none` 啟用 introspection 的，它會在啟動時印一則警告，提醒你 `/introspection` 目前不需要認證就能存取。就算只在 loopback，也請讓 server 用 `bearer` 或 `api-key` 啟動：其他網站的網頁讀不到 `/introspection`、也執行不了 tool，但這台機器上的其他程式不用憑證兩件事都做得到。要對外曝光時更是一定要改。
+`cantus tui` 自己不會起任何 server，它純粹只是 `/introspection` 的 render 端。所以你得先在另一個 shell 把 `cantus serve` 跑起來（做法見 [`docs/quickstart-desktop.md`](./quickstart-desktop.md)），再把這個工具指過去連它。如果 server 是用 `auth_mode=none` 啟用 introspection 的，它會在啟動時印一則警告，提醒你 `/introspection` 目前不需要認證就能存取。就算只在 loopback，也請讓 server 用 `bearer` 或 `api-key` 啟動：沒開 auth 時，這台機器上的其他程式讀得到 `/introspection`，也能執行 tool；其他網站的網頁不能直接做到這兩件事，但仍可能[繞過檢查](./protocols/serve.md#introspection-endpoints)。對外曝光之前，更是一定要先開 auth。

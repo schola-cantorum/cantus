@@ -1,6 +1,6 @@
 # `cantus tui` — Terminal Observability Dashboard
 
-`cantus tui` is a **read-only** terminal dashboard (a Textual TUI). It connects to a running `cantus serve` instance over the server's `/introspection` and `/health` endpoints and renders its live runtime state. The dashboard never issues commands and never mutates server state, so you can leave it running against a class demo or a misbehaving server without worrying that a keystroke will change anything.
+`cantus tui` is a **read-only** terminal dashboard (a Textual TUI). It connects to a running `cantus serve` instance over the server's `/introspection` and `/health` endpoints and renders its live runtime state. The dashboard never issues commands and never mutates server state, so you can leave it running against a class demo without worrying that a keystroke will change anything.
 
 For the data contract behind each endpoint, see [`docs/protocols/serve.md`](./protocols/serve.md#introspection-endpoints).
 
@@ -34,8 +34,8 @@ On startup the screen is a `TabbedContent` with five tabs. Press number keys `1`
 | Key | Tab | What it shows |
 | --- | --- | --- |
 | `1` | **Dashboard** | The main overview. On the left, a Sessions list (the most recently dispatched runs). On the right, Queue (the queue depth per channel) and Health (whether the server answers, its `cantus_version`, and [what went wrong](#when-the-server-refuses-or-sends-odd-data) if it does not) stacked top to bottom |
-| `2` | **Tools** | The name, description, and argument names of every tool the server holds. A tool that an in-flight run is currently using is marked |
-| `3` | **Permissions** | The effective authentication settings: `auth_mode`, the `dashboard_requires_auth` / `introspection_requires_auth` flags, and the list of paths behind the auth gate. Token values are **never** shown |
+| `2` | **Tools** | The name, description, and argument names of the tools the server holds, up to the first 1000. A tool that an in-flight run is currently using is marked |
+| `3` | **Permissions** | The authentication settings: `auth_mode`, the `dashboard_requires_auth` / `introspection_requires_auth` flags (neither has any effect while `auth_mode` is `none`), and the list of paths behind the auth gate. `cantus serve` sends no token values here; if another server does, the TUI can show them |
 | `4` | **Dataflow** | The static component topology derived from the registry and channels (nodes and edges: serve, the event stream, each tool, each channel) |
 | `5` | **Inspector** | The Action/Observation step trace for a single run (drilled in from a Sessions row; see below) |
 
@@ -49,18 +49,18 @@ On startup the screen is a `TabbedContent` with five tabs. Press number keys `1`
 | `p` | Pause / resume auto-refresh (when paused, the subtitle shows `PAUSED`) |
 | `q` | Quit |
 
-The workflow step `summary` shown in the Inspector is a **structural projection** that the server has already sanitized. It contains only the tool name, the argument **key names**, and the result **type name**. It **never** contains argument values, result values, or raw exception messages. So even when you connect to a publicly exposed server, the Inspector will not surface secrets or PII.
+The workflow step `summary` shown in the Inspector is a **structural projection** that `cantus serve` has already sanitized. It contains only the tool name, the argument **key names**, and the result **type name**, not argument values, result values, or raw exception messages. The TUI does not look for secrets or hide them: a server that is not an unmodified `cantus serve` can put anything there, the token you sent it included, so connect only to a server you trust.
 
 ## When the server refuses, or sends odd data
 
-The Health pane says whether `/health` or `/introspection` failed, and how. Sessions, Tools, Permissions, Dataflow, and Queue keep the data of the last successful refresh until the next one succeeds.
+The Health pane says whether `/health` or `/introspection` failed, and how. Sessions, Tools, Permissions, Dataflow, and Queue keep the data of the last successful refresh until the next one succeeds. The limits of 5 seconds and 1 MiB, the refusal of compressed answers, and the texts with `timed out`, `too large` and `compressed` come with the release after 0.7.1. Version 0.7.1 has no limit for a whole answer, shows a slow server as `unreachable`, and can crash when a server sends it to an address that is not valid.
 
 | Health shows | What it means |
 | --- | --- |
-| `— down (server unreachable)` | The TUI could not connect, the connection broke, or the answers were not proper HTTP. Check the URL, that `cantus serve` is running, and, if you use a proxy, your system's proxy settings and the environment variables `HTTP_PROXY`, `HTTPS_PROXY` and `ALL_PROXY` |
-| `/introspection timed out` | The TUI was connected, but the whole answer did not arrive in time. Each request has 5 seconds in all, connecting included. The server is busy, or the network, proxy or tunnel in between is slow. The TUI asks again at the next refresh; if the line stays, look at the server's own log, or connect without the tunnel |
+| `— down (server unreachable)` | The TUI could not connect, the connection broke, or the answers were not proper HTTP. Check the URL, that `cantus serve` is running, and, if you use a proxy, your system's proxy settings and the environment variables `HTTP_PROXY`, `HTTPS_PROXY` and `ALL_PROXY`. With an `http://` URL, do not repair or replace a proxy that does not work: a working one can receive your token. Set `NO_PROXY` instead, as **To a proxy** in the warning about tokens below says |
+| `/introspection timed out` | The TUI was connected, but the whole answer did not arrive in time. Each request has 5 seconds in all, connecting included. The server is busy, its answer is very large, or the network, proxy or tunnel in between is slow. The TUI asks again at the next refresh; if the line stays, look at the server's own log, or connect without the tunnel |
 | `/introspection answered HTTP 401: Authentication required` | The server answered with an error, followed by the server's own reason. For `401`, check `--auth-mode` and the token. For `400` and `403`, the reason names the check that refused the request |
-| `/introspection sent a response that is too large` | The answer has more than 1 MiB (1,048,576 bytes), the most that the TUI takes for each answer. It cannot show such a server. An answer of this size usually comes from very many tools or very long descriptions: register fewer, or shorten them |
+| `/introspection sent a response that is too large` | The answer has more than 1 MiB (1,048,576 bytes), the most that the TUI takes for each answer. It cannot show such a server. An answer of this size usually comes from very many tools or very long descriptions: register fewer, or shorten them. [The next section](#when-a-server-sends-a-lot) says how to save the whole answer to a file |
 | `/introspection sent a compressed response` | Something between you and the server, such as a proxy or a tunnel, compresses the answers. The TUI refuses them, because a small compressed answer can unpack to hundreds of megabytes. Connect without it, or turn its compression off |
 | `/introspection answered HTTP 302` | The server sends you to another address, and the TUI does not go there by itself. `301`, `303`, `307` and `308` mean the same. Often the address needs `https://` in place of `http://`. If you use a token, it has already been sent without encryption then: replace it |
 | `— /health unreachable` | No whole answer came from that endpoint, because the connection failed or broke, or because the answer was not proper HTTP |
@@ -70,8 +70,29 @@ A line about `/health` starts with `—` in place of `up`. If the server refuses
 
 The TUI shows everything a server sends as plain text:
 
-- `?` stands for a value that is missing or of the wrong kind, such as a list where a name belongs.
+- `?` stands for a value of the wrong kind, such as a list where a name belongs. A value that is missing shows as `?`, `—`, `0` or nothing, depending on the field.
 - A control or formatting character, which would act on your terminal or hide or reorder text, is shown as a code: `\x1b` is the escape character, `\x0a` a line break, `\u202e` a character that reverses the text after it.
+
+## When a server sends a lot
+
+So that the keys keep working, each pane draws a limited amount, and the title in its top border says when something is missing. These limits and titles come with the release after 0.7.1:
+
+| Title ends with, for example | What it means |
+| --- | --- |
+| `· 1 hidden` | Rows, lines, or gated routes are left out, and this is how many. A pane shows its first 1000 rows or lines, or fewer if those have more than 50,000 characters together; for the paths in Permissions only the 50,000 characters count. In Dataflow and the Inspector the last line repeats the number: `… 1 more not shown` |
+| `· long text cut` | No row or line is left out, but a long value is shortened |
+
+`…` stands where a value was cut, also in a pane whose title gives a number. When a tool has too many arguments, or Permissions too many paths, the list ends with `, …` and the names after it are not shown.
+
+A value is cut after 500 characters. Where a long one would push other lines out of view, or be repeated on many lines, each value has less room: 80 characters in the arrows of Dataflow and the first line of the Inspector, and 24 in Health. The reason that a server gives for refusing is different: it ends after 120 characters, without a mark. A code such as `\x1b` counts as the four characters you see. The limits keep the TUI usable; they do not make a server honest: it decides the order, and so what is left out. The number of runs in Health and the mark on a tool in use still count the whole list.
+
+The TUI cannot show what it left out, but the server can. The command below saves its whole answer to a file. Replace the part before `/introspection` with the address that you give to `--url`. Open the file in an editor and do not print it in the terminal, because the answer may hold characters that act on it. If the server uses authentication, add the header and token of its mode, as listed [below](#the-three-authentication-modes): `-H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN"` for `bearer`, or `-H "X-API-Key: $CANTUS_SERVE_API_KEY"` for `api-key`. `curl` uses a proxy from your environment as well, so with an `http://` URL set `NO_PROXY` first, as **To a proxy** below says. On a computer that you share, others can see the token while the command runs. A file with nothing but a `detail` means that the server refused the request. The steps of one run are at `/introspection/workflows/<run id>`, and `/introspection` has the full run ids. The version that Health shows comes from `/health`.
+
+```text
+curl -o introspection.json http://127.0.0.1:8765/introspection
+```
+
+To read a long list here, press `p` first: each refresh rebuilds the list, and it could jump back to the top.
 
 ## The three authentication modes
 
@@ -90,8 +111,15 @@ export CANTUS_SERVE_BEARER_TOKEN="<your-token>"
 cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 ```
 
-> ⚠️ **Tokens are credentials.** Treat `CANTUS_SERVE_BEARER_TOKEN` and `CANTUS_SERVE_API_KEY` the way you would a password: keep them out of source code, logs, screenshots, and version control, and rotate them if one leaks. `cantus tui` masks tokens internally, so no tab ever prints their plaintext value.
+> ⚠️ **Tokens are credentials.** Treat `CANTUS_SERVE_BEARER_TOKEN` and `CANTUS_SERVE_API_KEY` the way you would a password: keep them out of source code, logs, screenshots, and version control, and rotate them if one leaks. `cantus tui` does not write the token into any tab itself, but the token can still leak:
+>
+> - **On the screen.** If a server sends the token back, for example in the reason for a `401`, the TUI shows it like any other text. The error screen after a crash can print it too: treat a token as leaked once the TUI has crashed. Known causes include a `--url` with an invalid IP address or port, a token with non-ASCII characters, a proxy variable or an `SSL_CERT_FILE` that does not work, and a server that answers with a broken redirect. Before you start the TUI, check `--url` and the token, unset any proxy variable the TUI cannot use, such as one that names a SOCKS proxy (both the upper-case and the lower-case name), and correct or unset an `SSL_CERT_FILE` that does not work. With an `http://` URL, do not switch to a proxy that works, because it can receive the token; set `NO_PROXY` as the next item says.
+> - **To a proxy.** With an `http://` URL, a proxy named in your environment or system settings can receive the token, even when the server is on your own computer. For such a server, first run `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1` in the same terminal (bash or zsh); in PowerShell run `$env:NO_PROXY = "localhost,127.0.0.1"`, in cmd `set NO_PROXY=localhost,127.0.0.1` (these two were not tested on Windows). This replaces an earlier value, in this terminal only; do not append the old value, because entries such as `fe80::/10` or `[::1]` make the TUI crash. For a server on another computer, add the host you write in `--url` to `NO_PROXY`, and to `no_proxy` as well on macOS and Linux; write an IPv6 address without its brackets.
+> - **To another program.** With `localhost` in `--url`, a program listening on `[::1]` at the same port can receive the token. Write `127.0.0.1` instead. A program that takes the port after your server has stopped gets it too, as long as the TUI is still running: quit the TUI before you stop the server, and set a new token when you start it again.
+> - **To the wrong server.** `cantus tui` reads the same variables as `cantus serve`, so in a shell that holds your server's token, `--auth-mode bearer` or `api-key` sends that token to whatever address `--url` names. If that has already happened, replace your token. For someone else's server, open another terminal and set that server's token there. Before you start the TUI there, follow the items **On the screen** and **To a proxy** above again in that terminal, and treat that server as one on another computer.
+>
+> The known issues of 0.7.1 in the [changelog](./changelog.md) have the details, in Traditional Chinese.
 
 ## How it relates to serve
 
-`cantus tui` does not start a server of its own. It is only the render side of `/introspection`. Start `cantus serve` in another shell first (see [`docs/quickstart-desktop.md`](./quickstart-desktop.md)), then point this tool at it. If the server enables introspection with `auth_mode=none`, it prints a warning at startup noting that `/introspection` is currently reachable without authentication. Run the server with `bearer` or `api-key` even on loopback: a web page on another site cannot read `/introspection` or run a tool, but any other program on the machine can do both without a credential. Always do so once it is exposed publicly.
+`cantus tui` does not start a server of its own. It is only the render side of `/introspection`. Start `cantus serve` in another shell first (see [`docs/quickstart-desktop.md`](./quickstart-desktop.md)), then point this tool at it. If the server enables introspection with `auth_mode=none`, it prints a warning at startup noting that `/introspection` is currently reachable without authentication. Run the server with `bearer` or `api-key` even on loopback: without auth, any other program on the machine can read `/introspection` and run a tool, and a web page on another site cannot do either directly but may still [get around the checks](./protocols/serve.md#introspection-endpoints). Always turn auth on before you expose the server publicly.

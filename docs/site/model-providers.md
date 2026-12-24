@@ -17,7 +17,7 @@ For a runnable walkthrough of every provider, start with [Quickstart (Model APIs
 | `mlx` | In-process `mlx-lm` on Apple Silicon | `mlx` | none | none (runs in your process) | no |
 | `omlx` | Local omlx or mlx-omni-server (OpenAI-compatible) | `openai` | none | none: `base_url` is required | yes |
 
-Install an extra with `pip install "cantus-agent[<extra>]"`. `cantus-agent[providers]` installs the `openai`, `anthropic`, `google` and `groq` extras together. There is no `nvidia`, `ollama` or `omlx` extra: those three adapters run on the OpenAI SDK.
+Install an extra with `pip install "cantus-agent[<extra>]"`. `cantus-agent[providers]` installs the `openai`, `anthropic`, `google` and `groq` extras together. The `ollama` and `omlx` extras are aliases of `openai`. There is no `nvidia` extra: for NVIDIA NIM, install `openai`. The `nvidia`, `ollama` and `omlx` adapters all run on the OpenAI SDK.
 
 "Tool use" is the adapter's `supports_tool_use` attribute: whether `chat()` accepts a `tools=` argument. `MLXChatModel` raises `NotImplementedError` when given a non-empty `tools`. This does not limit `Agent`: the agent loop asks the model for JSON in plain text, so every provider, `mlx` included, can drive an agent.
 
@@ -38,7 +38,7 @@ Keyword arguments go to the adapter's constructor:
 - `api_key=` overrides the environment variable. Without either, the hosted adapters raise `MissingAPIKeyError` naming the variable they looked for. `ollama` and `omlx` need no key.
 - `base_url=` points an OpenAI-compatible adapter (`openai`, `nvidia`, `ollama`, `omlx`) at another endpoint, for example an Ollama daemon on another host.
 
-A spec without a slash, or with an unknown prefix, raises `ValueError`. Each adapter imports its SDK lazily; when the SDK is missing, `load_chat_model` raises an `ImportError` that names the extra to install.
+A spec without a slash, or with an unknown prefix, raises `ValueError`. What happens when an SDK is missing depends on the provider. For `ollama`, `omlx` and `mlx`, `load_chat_model` raises an `ImportError` that names the extra to install. For `openai`, `anthropic`, `google`, `groq` and `nvidia` it returns a model once the API key is set, and the first call then fails with Python's own import error, which does not name the extra: install `cantus-agent[openai]` (for `nvidia` too), `cantus-agent[anthropic]`, `cantus-agent[google]` or `cantus-agent[groq]`, not a package guessed from the error message.
 
 ## Using a model with an Agent
 

@@ -1,0 +1,17 @@
+"""include_router on an outer application that has app.state.channels of its own, as introspection routes need."""
+import socket, sys, threading, time, uvicorn, httpx
+from fastapi import FastAPI
+from cantus import tool, Registry
+from cantus.config import Settings
+from cantus.serve import serve
+ran = []
+@tool
+def add(a: int, b: int) -> int:
+    """Add."""
+    ran.append(1); return a + b
+s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
+outer = FastAPI(); outer.state.channels = []; outer.include_router(serve(Registry(tools=[add]), settings=Settings(port=port)).router)
+u = uvicorn.Server(uvicorn.Config(outer, host="127.0.0.1", port=port, log_level="error")); t = threading.Thread(target=u.run, daemon=True); t.start()
+while not u.started and t.is_alive(): time.sleep(.05)
+print(sys.argv[1], "outer.state.channels set, default lifespan: started", u.started, end=" ")
+if u.started: print("| text/plain from a foreign Origin:", httpx.Client(trust_env=False).post(f"http://127.0.0.1:{port}/tools/add", content=chr(123)+"\"a\":1,\"b\":2"+chr(125), headers={"Content-Type": "text/plain", "Origin": "http://attacker.example"}).status_code, "tool ran", len(ran))

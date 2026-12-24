@@ -436,7 +436,7 @@ def _cmd_serve(args: argparse.Namespace) -> int:
 
     from cantus.serve import serve as _build_app
 
-    from cantus.serve.app import OPT_OUT_WARNING
+    from cantus.serve.app import OPT_OUT_WARNING, _DocumentationRoutesError
 
     # serve() warns and logs the opt-out. Both are silenced here and the CLI prints the text
     # itself below, once, so it reaches stderr whatever the registry module did to logging.
@@ -447,7 +447,7 @@ def _cmd_serve(args: argparse.Namespace) -> int:
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", message=re.escape(OPT_OUT_WARNING))
             app = _build_app(registry, channels=channels, settings=settings)
-    except ValueError as exc:
+    except (ValueError, _DocumentationRoutesError) as exc:
         print(f"cantus serve: error: {exc}", file=sys.stderr)
         return 1
     finally:

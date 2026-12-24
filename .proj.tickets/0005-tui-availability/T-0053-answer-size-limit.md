@@ -57,8 +57,13 @@ server 也無法顯示，頁面會寫清楚。
   - A damaged TLS record after the handshake raises a bare `ssl.SSLError`, which is no `httpx.HTTPError`, and ends the TUI.
   - Decompressing and parsing run after the last byte, outside the deadline: 175 kB of gzip sent at 4.8 s gave a call of 6 s and a loop that
     stood still for 1.2 s, during which a cancellation was lost. The tests need a row for the time that parsing takes.
-- 2026-12-23, from T-0042's runs in a pty (`b95ddbb` and 0.7.0): these redirects end the TUI: `about:blank`, `mailto:x`, a relative path of 65,531 characters, `http://xn--a/`,
-  and `//xn--a/`, which with `api-key` shows the key as well. All are rows of the test plan now.
+- 2026-12-23, from T-0042's runs in a pty (`b95ddbb` and 0.7.0; raw output local, in `.scratch/t0042/tui-availability/` of the worktree `recursing-ellis-ddeba6`).
+  - These redirects end the TUI: `about:blank`, `mailto:x`, a relative path of 65,531 characters, `http://xn--a/`, and `//xn--a/`. The last two raise
+    `idna.IDNAError` (or its subclass), a `UnicodeError` and no `httpx.InvalidURL`: catch that kind too. `//xn--a/` also shows the API key, see T-0054.
+  - A damaged TLS record after the handshake ends the TUI.
+  - 357 kB of gzip that unpack to 105 MB of JSON: `q` takes 1.5 to 1.9 s.
+  - For T-0049: with a slow answer `q` took 30 s, without an upper limit, and pressing Ctrl+C twice does not end the TUI either.
+- All of these are rows of the test plan now.
 - 2026-12-23: test plan with the challenger's objections and the measurements behind the design: `.proj.specs/0005-tui-availability/reports/T-0053/test-plan.md`. The
   session adopted it under the user's delegation; the user has not read it.
 - **Readings.** The spec says that errors are "not caught more widely than in 0.7.1". This ticket catches `ssl.SSLError` too, because its deliverable is that no answer ends

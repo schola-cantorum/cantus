@@ -1,0 +1,14 @@
+python 3.11.14 macOS-27.2.1-arm64-arm-64bit | cantus 0.7.0 <scratch>/v070/3.11/lib/python3.11/site-packages/cantus/__init__.py
+ok   S1 ['built'] 
+ok   S2 ['built'] 
+ok   R1 ['200 hi'] 
+ok   R3 ['200 ok'] 
+ok   H1 ['200 hi'] 
+ok   H2 ['200 hi'] 
+ok   J1 ['200 hi'] 
+ok   M2 ['200 hi'] 
+ok   W1 ['hello'] 
+ok   D1 ['200 /tools/echo'] 
+ok   C1 ['200 received'] 
+ok   X1 ['200 hi'] 
+12/12 blocks print the guide's 0.7.0 output

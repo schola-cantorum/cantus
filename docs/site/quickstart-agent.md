@@ -6,7 +6,7 @@ The running example is a canteen helper that quotes prices from a menu.
 
 ## Requirements
 
-- Python 3.10 or newer
+- Python 3.10 or newer; 3.11 or newer is recommended, because some dependencies no longer publish security fixes for 3.10
 - `cantus-agent` installed. No extras and no API key are needed for this page.
 
 ```bash

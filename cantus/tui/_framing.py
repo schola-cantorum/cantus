@@ -6,11 +6,11 @@ with every key and the deadline of the request. Nobody writes such a line except
 repair for h11 is https://github.com/python-hyper/h11/pull/233.
 
 On macOS its patterns for the status line and for a header with spaces or tabs in it also make the
-process keep memory (on Linux they were not seen to; Windows was not measured): 60 answers with one such line of 60 kB left more than 300 MB. The jump is somewhere above
-14,000 characters or gaps, for status lines lower on Python 3.10 than on later ones, and below it is
-a few MB. That
-repair is not about this. So the limits on spaces in a row can go once every h11 that the ``tui``
-extra allows has it, and the others only when such answers are shown to take little memory.
+process keep memory (on Linux they were not seen to; Windows was not measured): 60 answers with one
+such line of 60 kB left more than 300 MB. The jump is somewhere above 14,000 characters or gaps, for
+status lines lower on Python 3.10 than on later ones, and below it is a few MB. That repair is not
+about this. So the limits on spaces in a row can go once every h11 that the ``tui`` extra allows has
+it, and the others only when such answers are shown to take little memory.
 
 Only the framing is looked at: the head, the lines in front of chunks, and what follows the last
 chunk. A body may hold anything. Where the framing ends is found the way h11 finds it. An unfinished

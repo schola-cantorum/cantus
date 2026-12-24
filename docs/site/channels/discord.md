@@ -6,7 +6,7 @@ This walkthrough takes you from an empty Discord application to a working `cantu
 
 - A [Discord Developer Portal](https://discord.com/developers/applications) account (your regular Discord account can sign in).
 - A Discord server where you have administrator rights (a fresh server for testing is fine).
-- `cantus-agent[serve]>=0.7.0` and `cloudflared` installed.
+- `cantus-agent[serve]` 0.7.1 or later (`uv pip install "cantus-agent[serve]>=0.7.1"`) and `cloudflared`, both installed.
 - A laptop on any OS. Both `pynacl` and `websockets` ship prebuilt wheels for Linux x86_64, macOS arm64 + x86_64, and Windows AMD64.
 
 ## 1. Create an application in the Discord Developer Portal
@@ -17,7 +17,7 @@ This walkthrough takes you from an empty Discord application to a working `cantu
    - **Public Key** (a little further down the same page). A 64-character hex string. This becomes `CANTUS_SERVE_CHANNEL_DISCORD_PUBLIC_KEY`; cantus uses it to verify the Ed25519 signature that Discord attaches to requests sent to `/channels/discord/interactions`.
 3. Switch to the **Bot** tab:
    - Click **Reset Token** to obtain the bot token (shown only once; it disappears on refresh). This becomes `CANTUS_SERVE_CHANNEL_DISCORD_BOT_TOKEN`. It is the **real secret** — leaking it lets someone else act as your bot.
-   - Under **Privileged Gateway Intents**, enable **MESSAGE CONTENT INTENT**. Without it, the `content` field arrives empty on every `MESSAGE_CREATE` event cantus receives. `GUILDS` and `GUILD_MESSAGES` are non-privileged and enabled by default.
+   - Under **Privileged Gateway Intents**, enable **MESSAGE CONTENT INTENT**. cantus asks for this intent by default; without it, Discord refuses the connection (`4014`) and the bot never comes online. `GUILDS` and `GUILD_MESSAGES` are non-privileged and enabled by default.
 4. Switch to **OAuth2** → **URL Generator**:
    - Under **Scopes**, check `bot` and `applications.commands`.
    - Under **Bot Permissions**, check `Send Messages`, `Read Message History`, and `Use Slash Commands`.
@@ -87,7 +87,7 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 Your public interactions entry point is `https://<slug>.trycloudflare.com/channels/discord/interactions`.
 
-**Security note.** The tunnel publishes the whole port, not only the webhook route. Keep `--auth-mode bearer` on the server: bearer auth is what protects your tools. With `auth_mode=none` and no opt-out, the server does answer requests that arrive through Cloudflare Tunnel with `403` ([local and remote requests](../protocols/serve.md#local-and-remote-requests)), but that is a safety net, not a reason to leave auth off. `/channels/` stays reachable either way, guarded by the platform's own signature. With bearer auth on, `/docs`, `/openapi.json` and `/redoc`, which list every tool, need the token too: a request without it gets `401`, locally or through the tunnel; [`cantus.serve` core](../protocols/serve.md#documentation-routes) shows how to read them with `curl` and how to switch them off.
+**Security note.** The tunnel publishes the whole port, not only the webhook route. Keep `--auth-mode bearer` on the server: bearer auth is what protects your tools. Auth does not stop every known problem: without the token, someone who knows the URL may still be able to stall the server or make it hold a lot of memory (not tested through a tunnel), so close the tunnel when you are done with it ([details](../protocols/serve.md#fail-fast-on-a-missing-token)). With `auth_mode=none` and no opt-out, the server does answer requests that arrive through Cloudflare Tunnel with `403` ([local and remote requests](../protocols/serve.md#local-and-remote-requests)), but that is a safety net, not a reason to leave auth off. The channel's own route under `/channels/` stays reachable either way, guarded by the platform's own signature. With bearer auth on, `/docs`, `/openapi.json` and `/redoc`, which list every tool, need the token too: a request without it gets `401`, locally or through the tunnel; [`cantus.serve` core](../protocols/serve.md#documentation-routes) shows how to read them with `curl` and how to switch them off.
 
 ## 6. Set the Interactions Endpoint URL in the Developer Portal
 
@@ -167,11 +167,11 @@ Say anything in your Discord server and you'll see `echo: <what you typed>` come
 
 ## 9. Common pitfalls
 
-- **The `content` of a MESSAGE_CREATE event is an empty string**: you forgot to enable MESSAGE CONTENT INTENT on the **Bot** tab of the Developer Portal.
+- **The `content` of a MESSAGE_CREATE event is an empty string**: a message with only an attachment has no text. If ordinary text messages are empty too, you probably pass your own `intents` without `MESSAGE_CONTENT`. Leave `intents` out to use the default, and enable MESSAGE CONTENT INTENT on the **Bot** tab of the Developer Portal.
 - **The Discord Console shows "validation failed"**: check the public key first — `CANTUS_SERVE_CHANNEL_DISCORD_PUBLIC_KEY` is usually short a character or is actually the client secret. If the key is right, the Cloudflare Tunnel probably isn't up yet.
 - **`ChannelSendError: discord send failed: HTTP 403 Missing Permissions`**: the bot lacks `Send Messages` in that channel. Re-invite via OAuth, or add the permission in the channel settings.
 - **`ChannelSendError: discord send failed: HTTP 401 Unauthorized`**: the bot token is invalid (you reset it but didn't update the env var).
-- **The bot keeps reconnecting**: check the `last_error` that cantus logs. Discord enforces a 1000/24h rate limit on IDENTIFY; after 10 consecutive failures cantus stops reconnecting **without** crashing, but the bot stays offline. Confirm the token is correct before restarting cantus.
+- **The bot keeps reconnecting**: read the errors in the cantus log. `4004` (`Authentication failed`) means that the bot token is wrong. `4014` (`Disallowed intent(s)`) means that MESSAGE CONTENT INTENT is not enabled on the **Bot** tab. cantus keeps retrying in both cases, about once a minute, and that does not help: stop cantus, fix the cause and start it again. Do not leave it running like this: Discord resets the bot token after 1000 IDENTIFY calls (the bot's login request) in 24 hours, and its documentation does not say whether calls with a wrong token count. cantus has two limits after which it stops reconnecting, but they do not prevent this. Both count from the server start, and a successful connection does not reset them. One is the 10th `IDENTIFY rejected` line in the log, which is a different error from `4004` and `4014`. The other is the 1025th lost or failed connection for any reason; the retries above reach it after about 17 hours, later than the 1000th IDENTIFY. After either limit the server keeps running **without** crashing, but the bot stays offline until you restart cantus.
 - **You accidentally committed the token**: go to the **Bot** tab of the Developer Portal and **Reset Token** right away; the old one is invalidated immediately. The public key can't be reset on its own — you'd have to recreate the application.
 
 ## Next steps
@@ -179,4 +179,4 @@ Say anything in your Discord server and you'll see `echo: <what you typed>` come
 - Fold the worker loop into your Agent or Workflow so the LLM decides what to reply.
 - Add more slash commands: copy the `curl` from step 7 and change `name` / `description` / `options`.
 - Add components (buttons, select menus): add a `components` array to the `data` payload you `send` back. Discord pushes the user's click back as a type=3 interaction, which travels the same path as a slash command.
-- Deploy for real: replace the Cloudflare Tunnel with a named tunnel that has a fixed hostname, or front cantus with your own reverse proxy. Manage the bot token and public key with your platform's secrets manager.
+- Deploy for real: replace the Cloudflare Tunnel with a named tunnel that has a fixed hostname, or front cantus with your own reverse proxy. Keep `--auth-mode bearer` on either way: the server may not recognise requests through your own proxy as remote ([local and remote requests](../protocols/serve.md#local-and-remote-requests)). Before you leave it reachable for long, read about the [known problems that auth does not stop](../protocols/serve.md#fail-fast-on-a-missing-token). Manage the bot token and public key with your platform's secrets manager.

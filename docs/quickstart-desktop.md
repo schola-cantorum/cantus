@@ -1,12 +1,12 @@
 # Cantus Desktop Quickstart (Windows / macOS / Linux)
 
-Five minutes from a clean `pip` to your first `Agent.run(...)` reply, using an API-key-backed chat model. This is the recommended entry point for first-time cantus users running on a desktop or laptop (i.e. anywhere outside Google Colab).
+Five minutes from an empty folder to your first `Agent.run(...)` reply, using an API-key-backed chat model. This is the recommended entry point for first-time cantus users running on a desktop or laptop (i.e. anywhere outside Google Colab).
 
 If you are running in Colab and want to load 4-bit Gemma from Google Drive, see [`quickstart.md`](./quickstart.md) instead.
 
 ## Requirements
 
-- Python 3.10 or newer
+- Python 3.10 or newer; 3.11 or newer is recommended, because some dependencies no longer publish security fixes for 3.10
 - [`uv`](https://docs.astral.sh/uv/) installed — `brew install uv` on macOS, `pipx install uv` on most systems, or the [official installer](https://docs.astral.sh/uv/getting-started/installation/)
 - An API key from a Chat Completions provider. This walkthrough uses OpenAI; Anthropic, Google, and Groq work the same way through `load_chat_model("<provider>/<model>")`.
 
@@ -14,11 +14,32 @@ If you are running in Colab and want to load 4-bit Gemma from Google Drive, see 
 
 ### 1. Install cantus
 
+Create an empty folder for your project and open a terminal in it. Create a virtual environment there; without one, `uv pip install` stops with `No virtual environment found`:
+
 ```bash
-uv pip install cantus-agent
+uv venv
 ```
 
-`cantus-agent` publishes wheels for Linux, macOS, and Windows. The default install pulls a single runtime dependency (`pydantic`). It does not pull `bitsandbytes` — that package is gated behind `sys_platform == 'linux'` because its 4-bit quantization kernels target CUDA and are non-functional outside Linux + CUDA.
+Activate it, so that `python` and `cantus` in this terminal are the ones inside it. Do this again in every new terminal you open for this walkthrough (the Windows lines were not tested; if PowerShell refuses to run the script, use cmd):
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+
+# Windows PowerShell
+.venv\Scripts\activate
+
+# Windows cmd
+.venv\Scripts\activate.bat
+```
+
+Then install the package. The `openai` extra adds the OpenAI SDK, which step 5 needs:
+
+```bash
+uv pip install "cantus-agent[openai]"
+```
+
+`cantus-agent` publishes wheels for Linux, macOS, and Windows. Without an extra, it pulls a single runtime dependency (`pydantic`). It does not pull `bitsandbytes` — that package is gated behind `sys_platform == 'linux'` because its 4-bit quantization kernels target CUDA and are non-functional outside Linux + CUDA.
 
 ### 2. Provide an API key
 
@@ -68,7 +89,7 @@ You should see the agent's reply. With a capable model it invokes the `add` tool
 Once your `Registry` is exposed as a top-level binding in a module, you can start the FastAPI server from the shell — no need to write `import uvicorn` yourself. Install the `serve` extra:
 
 ```bash
-pip install cantus-agent[serve]
+uv pip install "cantus-agent[serve]"
 ```
 
 Turn on bearer auth from the first start. Generate a random token with a command that works on all three operating systems, and keep the value to yourself:
@@ -103,11 +124,11 @@ If `CANTUS_SERVE_BEARER_TOKEN` is not set, `--auth-mode bearer` exits with statu
 
 **Security note.** Binding `127.0.0.1` keeps other machines out. A web page open in your own browser can still send requests to a server on loopback; the server refuses a tool call that a page on another site or another port sends (`403 Origin not allowed`), and any tool call that is not `application/json` (`415`), and bearer auth stands behind those checks as well as in front of every other program on the machine. This walkthrough never needs `--host 0.0.0.0`, because the tunnel below connects to `127.0.0.1`. With bearer auth on, `/docs`, `/openapi.json` and `/redoc`, which list every tool's name, description and arguments, need the token too, so a browser cannot open them. The "Documentation routes need the credential" section of [`cantus.serve` core](./site/protocols/serve.md) shows how to read the schema with `curl` and how to switch the routes off.
 
-The CLI accepts overrides for `--host`, `--port`, `--auth-mode {none,bearer,api-key}`, `--dashboard` / `--no-dashboard`, and one or more `--channels DOTTED_PATH`. Unset flags fall through to `CANTUS_SERVE_*` env vars and finally to `Settings` defaults; press `Ctrl-C` for a graceful uvicorn shutdown.
+The CLI accepts overrides for `--host`, `--port`, `--auth-mode {none,bearer,api-key}`, `--dashboard` / `--no-dashboard`, and one or more `--channels DOTTED_PATH`. `--allow-unauthenticated-remote` lets an open server start on any host and accept calls from other machines without a credential; "Local and remote requests" in [`cantus.serve` core](./site/protocols/serve.md) says what that opens. Unset flags fall through to `CANTUS_SERVE_*` env vars and finally to `Settings` defaults; press `Ctrl-C` for a graceful uvicorn shutdown.
 
 ## Expose via Cloudflare Tunnel
 
-With `cantus serve` running on `127.0.0.1` as started above, a single `cloudflared` invocation gives you a public HTTPS URL you can hand to a webhook (LINE, Discord, Telegram, Google Chat) without opening any inbound firewall port. Install `cloudflared` from the [official Cloudflare downloads page](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), then in a second shell:
+With `cantus serve` running on `127.0.0.1` as started above, a single `cloudflared` invocation gives you a public HTTPS URL you can hand to a webhook (LINE, Discord, Telegram) without opening any inbound firewall port. Install `cloudflared` from the [official Cloudflare downloads page](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), then in a second shell:
 
 ```bash
 cloudflared tunnel --url http://127.0.0.1:8765
@@ -115,7 +136,7 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 `cloudflared` prints a randomly-assigned `https://<slug>.trycloudflare.com` URL. Press `Ctrl-C` to tear the tunnel down — the URL stops resolving immediately.
 
-**Security note.** The quick tunnel itself is unauthenticated: anyone who learns the URL can reach your FastAPI app, so keep the server on `--auth-mode bearer` as started above, and rotate the token between sessions. Bearer auth covers `/docs`, `/openapi.json` and `/redoc` as well: a request without the token gets `401`, locally or through the tunnel. The `/channels/*` webhook routes are not behind bearer auth; each checks its platform's own signature or secret instead. The read-only `/introspection` endpoints are enabled by default. Over the tunnel, `--auth-mode bearer` protects them alongside the `/tools` routes; with `auth_mode=none`, the server answers every request through the tunnel with `403` except those under `/channels/*` (see "Local and remote requests" in [`cantus.serve` core](./site/protocols/serve.md)). The quick-tunnel mode persists no token to disk; if you upgrade to a named tunnel later, the resulting `cert.pem` MUST NOT be committed to version control (it is the long-lived credential for your tunnel namespace).
+**Security note.** The quick tunnel itself is unauthenticated: anyone who learns the URL can reach your FastAPI app, so keep the server on `--auth-mode bearer` as started above, and rotate the token between sessions. Auth does not stop every known problem: without the token, someone who knows the URL may still be able to stall the server or make it hold a lot of memory (not tested through a tunnel), so close the tunnel when you are done with it (see "Fail-fast on a missing token" in [`cantus.serve` core](./site/protocols/serve.md)). Bearer auth covers `/docs`, `/openapi.json` and `/redoc` as well: a request without the token gets `401`, locally or through the tunnel. The `/channels/*` webhook routes are not behind bearer auth; each checks its platform's own signature or secret instead. The read-only `/introspection` endpoints are enabled by default. Over the tunnel, `--auth-mode bearer` protects them alongside the `/tools` routes; with `auth_mode=none` and no opt-out, the server answers every request through the tunnel with `403`, except those that a channel's own route under `/channels/` serves (see "Local and remote requests" in [`cantus.serve` core](./site/protocols/serve.md)). The quick-tunnel mode persists no token to disk; if you upgrade to a named tunnel later, the resulting `cert.pem` MUST NOT be committed to version control (it is the long-lived credential for your tunnel namespace).
 
 ## Inspect with `cantus tui`
 
@@ -135,11 +156,11 @@ set CANTUS_SERVE_BEARER_TOKEN=<token>
 Then install the extra and start the dashboard:
 
 ```bash
-pip install cantus-agent[tui]
+uv pip install "cantus-agent[tui]"
 cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 ```
 
-It opens five tabs — **Dashboard**, **Tools**, **Permissions**, **Dataflow**, and **Inspector** — switchable with keys `1`–`5`; press `Enter` on a row in the Sessions list to jump to that run's step trace in the Inspector. Match `--auth-mode` to the server: with `--auth-mode bearer` it reads `CANTUS_SERVE_BEARER_TOKEN` from the environment, and with `--auth-mode api-key` it reads `CANTUS_SERVE_API_KEY` — treat both as secrets and never log or share them. The workflow step trace shows only de-sensitized summaries (tool names, argument key names, and result/exception type names, never their values), so it is safe to inspect even on a tunnelled server. See [`docs/tui.md`](./tui.md) for the full pane reference.
+It opens five tabs — **Dashboard**, **Tools**, **Permissions**, **Dataflow**, and **Inspector** — switchable with keys `1`–`5`; press `Enter` on a row in the Sessions list to jump to that run's step trace in the Inspector. Match `--auth-mode` to the server: with `--auth-mode bearer` it reads `CANTUS_SERVE_BEARER_TOKEN` from the environment, and with `--auth-mode api-key` it reads `CANTUS_SERVE_API_KEY` — treat both as secrets and never log or share them. The workflow step trace shows only de-sensitized summaries (tool names, argument key names, and result type names, never their values) when the server is `cantus serve`. Another server can send your token back and the TUI can then show it, so connect only to a server you trust. The token can also appear on the error screen after a crash, or go to a proxy set on your computer: [Terminal UI](./site/tui.md#the-three-authentication-modes) says how to prevent that. See [`docs/tui.md`](./tui.md) for the full pane reference.
 
 ## Local LLMs via Ollama
 
@@ -210,5 +231,5 @@ print(response.message.content)
 
 - [`quickstart.md`](./quickstart.md) — Colab-first quickstart that loads 4-bit Gemma via Google Drive caching.
 - [`cookbook/`](./cookbook/) — runnable recipes covering workflows, multi-provider routing, retrieval, and the `cantus.serve` FastAPI app.
-- `cantus-agent[serve]` — wrap your agent behind a FastAPI HTTP endpoint (`from cantus.serve import serve`).
+- `cantus-agent[serve]` — offer your tools over HTTP; `serve()` runs no agent (`from cantus.serve import serve`).
 - [`docs/llm_wiki/research/cloudflare_tunnel_vs_ngrok.md`](./llm_wiki/research/cloudflare_tunnel_vs_ngrok.md) — why this walkthrough picks `cloudflared` over `ngrok` (free random subdomain, no auth token persisted, clean `Ctrl-C` teardown).

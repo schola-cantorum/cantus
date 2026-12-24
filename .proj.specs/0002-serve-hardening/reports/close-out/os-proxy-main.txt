@@ -1,0 +1,5 @@
+request guard present: True
+no variable, no system proxy (control): (receiver, saw the credential) [('server', True)]
+no variable, a system proxy: (receiver, saw the credential) [('proxy', True)]
+NO_PROXY=localhost, a system proxy: (receiver, saw the credential) [('server', True)]
+NO_PROXY=127.0.0.1, a system proxy: (receiver, saw the credential) [('server', True)]

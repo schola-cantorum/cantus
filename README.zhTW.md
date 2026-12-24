@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://pypi.org/project/cantus-agent/"><img alt="PyPI version" src="https://img.shields.io/pypi/v/cantus-agent.svg"></a>
   <a href="LICENSE"><img alt="license ECL-2.0" src="https://img.shields.io/badge/license-ECL--2.0-green"></a>
-  <a href="https://colab.research.google.com/github/schola-cantorum/cantus/blob/v0.7.0/notebooks/task_template.ipynb"><img alt="Open In Colab" src="https://colab.research.google.com/assets/colab-badge.svg"></a>
+  <a href="https://colab.research.google.com/github/schola-cantorum/cantus/blob/v0.7.1/notebooks/task_template.ipynb"><img alt="Open In Colab" src="https://colab.research.google.com/assets/colab-badge.svg"></a>
 </p>
 
 <div align="center">
@@ -30,19 +30,21 @@ Cantus（拉丁文：*song*、*chant*）是一個以教學為核心的 LLM agent
 
 | Notebook | 對象 | 一鍵啟動 |
 | --- | --- | --- |
-| `notebooks/task_template.ipynb` | 一般使用者 —— 建立你的第一個 agent | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/schola-cantorum/cantus/blob/v0.7.0/notebooks/task_template.ipynb) |
-| `notebooks/admin_setup.ipynb` | 管理者 —— 把 Gemma 4 權重鏡像到 Drive（在下游使用者執行前先跑一次） | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/schola-cantorum/cantus/blob/v0.7.0/notebooks/admin_setup.ipynb) |
+| `notebooks/task_template.ipynb` | 一般使用者 —— 建立你的第一個 agent | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/schola-cantorum/cantus/blob/v0.7.1/notebooks/task_template.ipynb) |
+| `notebooks/admin_setup.ipynb` | 管理者 —— 把 Gemma 4 權重鏡像到 Drive（在下游使用者執行前先跑一次） | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/schola-cantorum/cantus/blob/v0.7.1/notebooks/admin_setup.ipynb) |
 
 建議的執行順序與 tag pinning 慣例詳見 [`notebooks/README.md`](./notebooks/README.md)。
 
 ## Install
 
+需要 Python 3.10 以上；建議 3.11 以上，因為有些相依套件的安全修正不再支援 3.10。
+
 ```bash
 # PyPI（推薦 —— reproducible，不必 clone Git）。Distribution 名稱是 `cantus-agent`；Python import 名稱仍然是 `cantus`。
-pip install cantus-agent==0.7.0
+pip install cantus-agent==0.7.1
 
 # Git 安裝路徑 —— 用於追蹤 main / feature branch / 特定 commit 的 escape hatch
-pip install git+https://github.com/schola-cantorum/cantus@v0.7.0
+pip install git+https://github.com/schola-cantorum/cantus@v0.7.1
 pip install git+https://github.com/schola-cantorum/cantus@main
 pip install git+https://github.com/schola-cantorum/cantus@<commit-sha>
 ```
@@ -50,13 +52,13 @@ pip install git+https://github.com/schola-cantorum/cantus@<commit-sha>
 Runtime extras（Gemma 4 + transformers + bitsandbytes）需要：
 
 ```bash
-pip install 'cantus-agent[runtime]==0.7.0'
+pip install "cantus-agent[runtime]==0.7.1"
 ```
 
 Serve extras（v0.4.0 —— FastAPI app factory；會一併安裝 `fastapi`、`uvicorn`、`pydantic-settings`，以及 channel gateway 用的 `httpx`、`pynacl`、`websockets`、`google-cloud-pubsub`）：
 
 ```bash
-pip install 'cantus-agent[serve]==0.7.0'
+pip install "cantus-agent[serve]==0.7.1"
 ```
 
 ## Serve Quickstart（v0.4.0）
@@ -71,12 +73,16 @@ app = serve(Registry())
 uvicorn.run(app, host="127.0.0.1", port=8765)
 ```
 
+這個 server 沒有開認證。加入 tool 之後，就算只綁 loopback 也請開 bearer auth：啟動之前，先設好環境變數 `CANTUS_SERVE_AUTH_MODE=bearer` 與 `CANTUS_SERVE_BEARER_TOKEN`（一個夠長的隨機值）。細節見 [`cantus.serve`](https://github.com/schola-cantorum/cantus/blob/v0.7.1/docs/site/zh-tw/protocols/serve.md)。
+
 打 health endpoint 確認 server 已就緒：
 
 ```bash
 curl http://localhost:8765/health
-# {"status":"ok","cantus_version":"0.7.0"}
+# {"status":"ok","cantus_version":"0.7.1"}
 ```
+
+開了 bearer auth 之後，要一起送出 token。請先在執行 `curl` 的那個終端機，把 `CANTUS_SERVE_BEARER_TOKEN` 設成同一個值。下面的寫法適用於 bash 與 zsh：`curl -H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN" http://127.0.0.1:8765/health`。
 
 ## 桌面（Win / macOS / Linux）
 
@@ -106,7 +112,7 @@ print(getattr(final, "answer", final))
 
 Tier 2 ChatModel adapter 讓同一個 Agent 改接 OpenAI、Anthropic、Google Gemini、Groq 或 NVIDIA NIM，不再侷限於本地 Gemma；另有三個本機後端（Ollama、in-process MLX，以及 omlx / mlx-omni-server 端點）也走同一個 `load_chat_model`。八家的完整步驟見 [`docs/site/zh-tw/quickstart-providers.md`](./docs/site/zh-tw/quickstart-providers.md)；不需要 API key、一塊一塊把 agent 組起來的版本見 [`docs/site/zh-tw/quickstart-agent.md`](./docs/site/zh-tw/quickstart-agent.md)。**把 `ChatModel` 餵給 `Agent` 之前一定要先用 `ChatModelAsHandle` 包一層**——Agent 只認得 Tier 1 `.generate(prompt) -> str` 介面。
 
-OpenAI（`pip install 'cantus-agent[openai]'`，並設定 `OPENAI_API_KEY`）：
+OpenAI（`pip install "cantus-agent[openai]"`，並設定 `OPENAI_API_KEY`）：
 
 ```python
 from cantus import Agent, ChatModelAsHandle, load_chat_model
@@ -118,7 +124,7 @@ final = result.stream[-1]  # FinalAnswerAction when the loop converged
 print(getattr(final, "answer", final))
 ```
 
-Anthropic（`pip install 'cantus-agent[anthropic]'`，並設定 `ANTHROPIC_API_KEY`）：
+Anthropic（`pip install "cantus-agent[anthropic]"`，並設定 `ANTHROPIC_API_KEY`）：
 
 ```python
 from cantus import Agent, ChatModelAsHandle, load_chat_model
@@ -130,7 +136,7 @@ final = result.stream[-1]  # FinalAnswerAction when the loop converged
 print(getattr(final, "answer", final))
 ```
 
-Google Gemini（`pip install 'cantus-agent[google]'`，並設定 `GOOGLE_API_KEY`；使用 `google-genai`，**非**舊版 `google-generativeai`）：
+Google Gemini（`pip install "cantus-agent[google]"`，並設定 `GOOGLE_API_KEY`；使用 `google-genai`，**非**舊版 `google-generativeai`）：
 
 ```python
 from cantus import Agent, ChatModelAsHandle, load_chat_model
@@ -142,7 +148,7 @@ final = result.stream[-1]  # FinalAnswerAction when the loop converged
 print(getattr(final, "answer", final))
 ```
 
-Groq（`pip install 'cantus-agent[groq]'`，並設定 `GROQ_API_KEY`）：
+Groq（`pip install "cantus-agent[groq]"`，並設定 `GROQ_API_KEY`）：
 
 ```python
 from cantus import Agent, ChatModelAsHandle, load_chat_model
@@ -154,7 +160,7 @@ final = result.stream[-1]  # FinalAnswerAction when the loop converged
 print(getattr(final, "answer", final))
 ```
 
-NVIDIA NIM（`pip install 'cantus-agent[openai]'` — NIM 走 OpenAI SDK，因此**不**另開 `cantus-agent[nvidia]` extras；設定 `NVIDIA_API_KEY`）：
+NVIDIA NIM（`pip install "cantus-agent[openai]"` — NIM 走 OpenAI SDK，因此**不**另開 `cantus-agent[nvidia]` extras；設定 `NVIDIA_API_KEY`）：
 
 ```python
 from cantus import Agent, ChatModelAsHandle, load_chat_model
@@ -219,6 +225,7 @@ Workflows building block：
 - [v0.4.7 → v0.5.0](./docs/migrations/MIGRATION_v0.4.7_to_v0.5.0.md)
 - [v0.5.0 → v0.6.0](./docs/migrations/MIGRATION_v0.5.0_to_v0.6.0.md)
 - [v0.6.0 → v0.7.0](./docs/migrations/MIGRATION_v0.6.0_to_v0.7.0.md)
+- [v0.7.0 → v0.7.1](./docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md)
 
 非 breaking 的所有變動（新增功能、內部變動、安全性 note）都記錄於 [`CHANGELOG.md`](./CHANGELOG.md)。
 

@@ -1,0 +1,16 @@
+import sys
+from cantus import tool, Registry
+from cantus.config import Settings
+from cantus.serve import serve
+from starlette.testclient import TestClient
+@tool
+def echo(value: str) -> str:
+    """Echo."""
+    return value
+R = Registry(tools=[echo])
+for mode in ("none", "bearer"):
+    kw = {"bearer_token": "tok-THROWAWAY-0001"} if mode == "bearer" else {}
+    c = TestClient(serve(R, settings=Settings(auth_mode=mode, **kw)), base_url="http://127.0.0.1:8765")
+    r = c.post("/tools/echo", json={"value": "x"}, headers={"CF-Connecting-IP": "203.0.113.7", "X-Forwarded-For": "203.0.113.7", "Host": "x.trycloudflare.com"})
+    print(mode, "relayed tool call", r.status_code)
+    for p in ("/docs", "/openapi.json", "/redoc"): print(mode, p, "no credential", c.get(p).status_code)
