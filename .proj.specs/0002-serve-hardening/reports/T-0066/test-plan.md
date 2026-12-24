@@ -1,9 +1,21 @@
 # T-0066 design and test plan
 
-Ticket: `.proj.tickets/0002-serve-hardening/T-0066-discord-reconnect.md` (path D, the user's exception of 2026-12-24; AC-1 to AC-7). **Draft 3, not approved.** No test and no change to `cantus/` exists yet.
+Ticket: `.proj.tickets/0002-serve-hardening/T-0066-discord-reconnect.md` (path D, the user's exception of 2026-12-24; AC-1 to AC-7). **Approved by the user on 2026-12-24** (「三題都照建議」), on the condition below. No test and no change to `cantus/` exists yet.
 Draft 1 went to `harness-challenger` on 2026-12-24 (有條件); draft 2 took its objections. Two independent agents of the coordinating session then built and ran
 draft 2 and found the design right and the rows too weak in places; draft 3 takes that session's list of 2026-12-24.
 Code: `cantus/serve/channels/_realtime.py`, class `GatewayClient`, at `8ac8e1a`. Nothing else in `cantus/` changes.
+
+### The approval
+
+The coordinating session put three questions to the user in a table, each with a recommendation, and asked 「三題都照建議嗎？」; the user: 「三題都照建議」 (relayed by that session on 2026-12-24).
+
+1. The test plan, 「含上述補強」 (draft 2 with that session's list of changes: three holes in the rows and the text fixes), recommendation 「核准」. It said 「核准第 1 題也表示同意一個行為改變」: ten sessions that Discord ends right after a successful login no longer stop the bot; it goes on, with a warning
+   that asks to check for another program with the token. It also said that a connection on which Discord says nothing still waits in silence.
+2. 4007 and 4009 (N2), outside the four points, recommendation 「一起修」. **So N2 is included.**
+3. How the 2 minutes count (N1), recommendation 「從上一次登入算起」. **So N1 is the interval between logins.**
+
+**Condition.** The user has not seen draft 3 itself. The coordinating session compares it with its list, and tests start only when it confirms. Anything beyond the list goes back to the user.
+In draft 3 and not literally on the list: the RESUMED gateway is in row 10b instead of row 10, because it is green before slice 10; the guards (c) and (d) of row 8 (no second WARNING, none at a normal stop); on the page, the split into three points and the clause that other programs need the new token too (the design reviewer's note N-h).
 
 ## Design
 
@@ -27,7 +39,7 @@ Code: `cantus/serve/channels/_realtime.py`, class `GatewayClient`, at `8ac8e1a`.
 | op 9 `false` after IDENTIFY, no READY | none | **yes** | wait and IDENTIFY; at the tenth **stop**, message below |
 | op 9 `false` after READY in the same connection | **dropped** (kept today) | **no** (yes today) | wait and IDENTIFY |
 | op 9 `false` after RESUME | dropped (as today) | no | wait and IDENTIFY |
-| 4007, 4009 | **N2**, below | no | wait |
+| 4007, 4009 | **dropped** (kept today; N2) | no | wait |
 | everything else (1000, 1001, other codes, no code, op 7, op 9 `true`, missed heartbeat, bad frames, connection refused) | as today | no | wait |
 
 A stop code that crosses the client's own close after op 7 or op 9 is not seen; the client logs in again and meets it there. Whenever the next login will be an IDENTIFY, one WARNING says so ("Messages").
@@ -42,7 +54,7 @@ The code is read from the close frame **received** (`exc.rcvd`), never from the 
 - If the next login will be an IDENTIFY and one was sent before: at least so long that `min(120, growth)` seconds lie **between the two IDENTIFYs**.
 
 **N1: the interval between two logins, not a longer wait.** The user was told that the interval between logins grows to 2 minutes, and this is that, literally. After hours online a bot's next IDENTIFY waits 60 s as today.
-A plain cap of 120 s on the wait is just as safe and needs one attribute and one clock less, but makes every such bot wait 120 s instead of 60; with websockets 14.2 an op 7 can lead there. Recommended: the interval.
+A plain cap of 120 s on the wait is just as safe and needs one attribute and one clock less, but makes every such bot wait 120 s instead of 60; with websockets 14.2 an op 7 can lead there. The user chose the interval.
 
 ### Fewer than 1000 IDENTIFYs in 24 hours
 
@@ -74,9 +86,9 @@ A reviewer's own simulator, 2500 random gateways and a greedy one, found nothing
 
 Needed for the four changes, and in: op 9 `false` after READY drops the id. Without it the next connection wastes a RESUME.
 
-**N2 (needs the user's word): 4007 and 4009 drop the id too.** This is part of D5, which path D listed as left for later. Discord's table says of 4007 "Reconnect and start a new session" and of 4009 "Reconnect and start a new one"; the client sends RESUME with the same id instead.
+**N2 (approved): 4007 and 4009 drop the id too.** This is part of D5, which path D listed as left for later. Discord's table says of 4007 "Reconnect and start a new session" and of 4009 "Reconnect and start a new one"; the client sends RESUME with the same id instead.
 After 4009 the documented answer is op 9 `false`, which drops the id. For 4007 the documentation names no such way out, so the bot could stay offline while the client goes on trying. That is inferred: nobody has seen it. One condition in the code, one test row.
-Recommended: include, because this ticket is about not staying offline for good. If not, row 9 falls away and it stays with D5. 4003 stays with D5 either way: its row does not ask for a new session.
+4003 stays with D5, left out: its row does not ask for a new session.
 
 ### Messages
 
@@ -136,11 +148,11 @@ Slices run in the order of the rows, each seen red first. The coordinating sessi
 | 3 | G | gw | 4000 to 4003, 4005, 4006, 4007 to 4009, 4015, 1000, 1001 and a connection lost without a code reconnect | change 1 | AC-1, AC-2 | 4006 and 4015 are not in Discord's table. Mutations: every code from 4000 on stops; 4006 stops (not run by me); a missing close frame stops |
 | 3b | R | gw | closes that cross, built as exceptions because the timing cannot be forced: received 4004 with sent 1011 stops; received 1011 with sent 4004, and nothing received, do not | change 1 | AC-1 | red (first case). Mutation: `exc.sent` read instead |
 | 4 | R | gw | one ERROR record per stop, with cause and remedy: 4004 "Reset Token", 4014 "MESSAGE CONTENT INTENT", 4013 `intents=`, 4011 "Remove the bot", 4010 and 4012 "Upgrade"; **no other record of cantus at WARNING or above**; a reason text sent by the gateway is in none of them | change 1 | AC-1 | red. Key words, not whole sentences. Mutations: 4004 and 4014 exchanged; the old "unexpected error" line printed as well (not run by me) |
-| 5 | R | gw | 1100 sessions that reach READY or RESUMED and then end: still running, and the waits are **exactly** 1, 2, 4, 8, 16, 32, then 60 every time | change 2 | AC-2 | red: `OverflowError` at the 1025th. Mutations: exponent not bounded; the wait reset at RESUMED †; a wrap to 1 s at the 1024th |
+| 5 | R | gw | 1100 sessions that reach READY or RESUMED and then end: still running, and the waits are **exactly** 1, 2, 4, 8, 16, 32, then 60 every time | change 2 | AC-2 | red: `OverflowError` at the 1025th. Mutations: exponent not bounded; the wait reset at RESUMED †; a wrap to 1 s at the 1024th (not run by me) |
 | 6 | R | gw | (a) nine refusals, one READY whose session then ends with op 9 `false`, nine refusals: still running; the next refusal stops with one ERROR record that says "Wait" and "no other program". (b) nine refusals, READY, connection lost, **RESUME refused**, nine refusals: still running; the next stops | change 3 | AC-3 | red: stops at the tenth in all. Mutations: no reset at READY; the reset only where op 9 follows READY †; a refused RESUME counts †; stop at 9; stop at 11 |
 | 7 | G | gw | after each of nine refusals one of: connection lost, 1000, 4000, op 7, op 9 `true`: still running; the tenth stops. And Discord closing right after op 9 (1000, 4000, 4009, connection lost): still a refusal, the tenth stops | change 3 | AC-3 | green today, except that waits differ. Mutations: op 9 `true` counts †; a resumable end resets †; another close code or a lost connection resets; a lost connection counts |
-| 8 | R | gw | (a) op 9 `false` after READY: the next login is IDENTIFY, no RESUME, no `IDENTIFY rejected`; then nine refusals go on and the tenth stops. (b) exactly one WARNING, with the key words "logs in again" and "no other program", for each of: op 9 `true` after IDENTIFY, op 9 `false` after READY, op 9 `false` after RESUME, 1000 and op 7 before READY. (c) one WARNING, the old one, for 4000 before READY. (d) none for op 7 after READY, and none when `stop()` ends a session | change 3 | AC-3 | red: (a) RESUME and `IDENTIFY rejected (1/10)`; (b) none or the wrong one. (c) and (d) are green, guards. Mutations: the id is kept; it counts as a refusal (then the ninth stops); INFO instead of WARNING; the WARNING also at a stop |
-| 9 | R | gw | N2: 4007 and 4009, each **right after READY** and each **in answer to RESUME**: the next login is IDENTIFY | N2 | AC-3 | red: RESUME. Mutation: the id dropped only after a RESUME †. Only if the user approves N2 |
+| 8 | R | gw | (a) op 9 `false` after READY: the next login is IDENTIFY, no RESUME, no `IDENTIFY rejected`; then nine refusals go on and the tenth stops. (b) exactly one WARNING, with the key words "logs in again" and "no other program", for each of: op 9 `true` after IDENTIFY, op 9 `false` after READY, op 9 `false` after RESUME, 1000 and op 7 before READY. (c) one WARNING, the old one, for 4000 before READY. (d) none for op 7 after READY, and none when `stop()` ends a session | change 3 | AC-3 | red: (a) RESUME and `IDENTIFY rejected (1/10)`; (b) none or the wrong one. (c) and (d) are green, guards. Mutations: the id is kept; it counts as a refusal (then the ninth stops); INFO instead of WARNING; the WARNING also at a stop (not run by me) |
+| 9 | R | gw | N2: 4007 and 4009, each **right after READY** and each **in answer to RESUME**: the next login is IDENTIFY | N2 | AC-3 | red: RESUME. Mutation: the id dropped only after a RESUME † |
 | 10 | R | gw | replaced clock, 26 simulated hours, the client still runs and no 24 hours hold more than 726 IDENTIFYs. 4000 before READY: gaps **exactly** 1, 2, 4, 8, 16, 32, 64, 120, 120. READY then op 9 `false`, and the same with sessions of 30 s: gaps at least these | change 4 | AC-4 | red when its turn comes, after slices 1 to 9: about 1445, 964, 1445 a day. Mutations: spacing 60; spacing 80 (above 1000); 120 s from the fourth attempt on (not run by me); the wait reset at READY. The test ends as soon as a day holds more than 1000 |
 | 10b | G | gw | the same clock, **counts only**: READY, op 7, a refused RESUME; **READY, connection lost, RESUMED, then op 9 `false`**; random ends with four fixed seeds: still running, at most 726 | change 4 | AC-4 | green when its turn comes: 723 and 723, with the design as with spacing 60. Mutations: the wait reset at READY (1001 within 0.8 h, first gateway); at RESUMED † (1001 within 0.8 h, second gateway) |
 | 11a | R | gw | N1: many attempts, session gone, last IDENTIFY 30 s ago: the wait is 90 s | N1 | AC-4 | red: 60. Mutation: spacing 60 |

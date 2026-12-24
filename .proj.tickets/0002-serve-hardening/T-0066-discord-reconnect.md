@@ -104,11 +104,12 @@ which left out words before "T-0066").
 **This is an exception to the pipeline.** What it covers, and nothing else:
 
 - **Skipped:** stage 2 (spec) and stage 3 (four-axis review). **Not skipped:** the test plan's approval, stage 6, stage 7, stage 8, the approval of the merge. The coordinating session reviews design and test plan independently to make up for the gap.
-- **Changed:** the four changes of path D below. Anything beyond them needs the user's word again.
+- **Changed:** the four changes of path D below, and, by the user's answer of 2026-12-24 to the test plan, one more: 4007 and 4009 drop the session id. Anything beyond them needs the user's word again.
 - **Question 3, A:** on a wrong token or intent the bot stops reconnecting at once and prints the reason and the remedy; the rest of the server goes on.
 - **Question 4, A:** a stopped bot shows in the log only; `/health` and `/introspection` do not change.
 - **As question 5, A:** only behaviour is promised, no log text and no setting. The coordinating session names this as part of what it put to the user; its question spoke of the 2nd to 4th.
 - **The price the user was told:** no spec, no four-axis review, a larger exception than T-0060's, and about 6 minutes of refused logins in a row still stop the bot, with a message.
+- **Test plan approved** on 2026-12-24: 「三題都照建議」. The questions, the behaviour change that goes with it and the condition are in the test plan, "The approval".
 - **Not answered:** question 1, whether students run Discord bots now. Questions 6 to 8 belong to paths A and B and stay open for OQ-011's epic.
 
 Design and test plan: `.proj.specs/0002-serve-hardening/reports/T-0066/test-plan.md`.
@@ -234,5 +235,5 @@ No spec stands behind these; they come from the user's decision and the design.
 - 2026-12-23: opened. The status is `processing` because the preparation is claimed and waits at a user gate; `todo` would put it on the frontier, and `pending` records a decision to pause that the user has not made.
 - 2026-12-23: run by this session: the scripts in `reports/T-0066/` (`close_codes_and_google_chat.py` also with websockets 15.0.1, 16.0 and 17.4, `session_ends.py` also with 17.4, same result); `tests/serve/channels/test_realtime_gateway.py`, `test_realtime_lifecycle.py` and `test_googlechat_pubsub_loop.py` (30 passed). Read only: Discord's pages, the Google library, everything marked "read". Not run: Linux, Windows, the real Discord, an installed wheel.
 - 2026-12-24: draft 3 takes the coordinating session's review of draft 2 (two agents that built and ran it). A new guard row and stricter boundaries; one WARNING for every disconnect that leaves nothing to resume.
-- 2026-12-24: design and test plan, draft 2, after a second `harness-challenger` run (有條件). Waiting for the user's approval; open with it: N2, and that a bot whose sessions Discord keeps ending no longer stops at the tenth time.
+- 2026-12-24: design and test plan, draft 2, after a second `harness-challenger` run (有條件). Put to the user by the coordinating session and approved the same day with its list of changes.
 - 2026-12-23, `harness-challenger` (verdict "conditional"): it corrected statements in the first draft and changed the recommendation from A to D. Each objection and its disposition went to the coordinating session with the full report.
