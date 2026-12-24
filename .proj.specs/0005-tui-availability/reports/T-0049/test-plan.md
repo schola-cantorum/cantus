@@ -1,4 +1,4 @@
-# T-0049 test plan (third draft, before any test is written)
+# T-0049 test plan (third draft, written before any test; what changed since is under "Changes since")
 
 Ticket: `.proj.tickets/0005-tui-availability/T-0049-tui-stays-responsive.md`. Spec: AC-07, AC-08, AC-13, AC-17, parts of AC-09, AC-10 and AC-19.
 
@@ -48,7 +48,7 @@ shipped client never does this. A departure from the spec either way.
 - **A (proposed by the coordinating session and this session; one reviewer would go further and drop it after every cancellation, also after a cursor move):** what a call raises after the user has begun to leave is written to Textual's log and dropped: return code 0. Everywhere else AC-14 holds, also when a cursor move cancelled the call.
 - **B:** every such exception counts: `q` gives return code 1 and a traceback.
 
-Answer: *open.* Row 16's last case and its mutation follow it.
+**Answer: A.** Asked in this session on 2026-12-24: 「離開時，自製連線程式在取消中出錯，要照樣正常結束嗎？」 The user: 「照樣正常結束」. Row 16's last cases and their mutations follow it.
 
 ## Rows
 
@@ -77,7 +77,7 @@ Answer: *open.* Row 16's last case and its mutation follow it.
 | 13 | R | A refresh that ends while that run's trace is in flight sends none, and the answer is drawn | AC-09; TR-34, TR-76 | three refreshes during one trace, **in which `status` changes: the header has the new one.** The selected run is gone while its trace is held: cancelled, one request for the run now under the cursor, the late answer not drawn |
 | 14 | R | Nothing to ask for: the trace is cancelled, its answer is not drawn, and the screen says so at once | AC-10; TR-42, TR-43 without `(loading…)` | the list becomes empty, or is no list, or the Sessions pane raises: `(no session selected)`; a row without a usable id, by a refresh and by a selection: the header and `?`; also with a client that answers after its cancellation |
 | 15 | R | A trace cancelled by a subclass frees its slot, and does nothing more | C2-4, R2-9 | the next refresh, `r`, Enter; cancelled while held; the late answer without a new request: not drawn. Before it began: as in 6b |
-| 16 | R | Leaving with work in flight | AC-13; TR-53 | `q` and `ctrl+q`: return code 0; leaving `run_test()`: `None`. Refresh, trace, both held. **In this order: cancelled, ended, `aclose`, once,** also for a call that takes 0.3 s to end. A client that answers 0.1 s and 0.8 s after the key: no request after the key, watched for 1 s, with ticks. One that never ends: the app is over within 5 s, each call cancelled once by the app. Through `app.run(headless=True)` too: nothing on stderr. On 3.10 by hand as well. The exception while cancelled: as the user decides |
+| 16 | R | Leaving with work in flight | AC-13; TR-53 | `q` and `ctrl+q`: return code 0; leaving `run_test()`: `None`. Refresh, trace, both held. **In this order: cancelled, ended, `aclose`, once,** also for a call that takes 0.3 s to end. A client that answers 0.1 s and 0.8 s after the key: no request after the key, watched for 1 s, with ticks. One that never ends: the app is over within 5 s, each call cancelled once by the app. Through `app.run(headless=True)` too: nothing on stderr. On 3.10 by hand as well. The exception while cancelled, as the user decided: return code 0, nothing printed, one line in Textual's log, also when it comes after the 0.5 s; after a cursor move it still ends the app, and one from before leaving is not hidden (both green before the change: G) |
 | 17a | G | An exception in the client ends the app with return code 1, its traceback is printed, `aclose` is called once | AC-14; TR-55 | `MemoryError` and `RuntimeError`, in a refresh and in a trace; a trace that crashes while a refresh is held. Mutation: `exit_on_error=False` |
 | 17b | R | `run_test()` raises `WorkerFailed` with the original in `error` | K2-3 | the same |
 | 18 | R | `on_worker_state_changed` of a subclass sees the two workers | C2-13 | refresh, trace |
@@ -104,10 +104,17 @@ Textual within `>=8,<9`. Whether the token shows in the traceback of a worker is
 
 ## Departures from the spec
 
-1. The user's decision above: AC-13 or AC-14, for a client that raises when it is cancelled.
+1. AC-14 has an exception, by the user's decision above: what a client raises after the user has begun to leave does not end the app with return code 1.
 2. Row 10 adds two steps to TR-29's sequence of keys, without which its last key does nothing.
 
 Not a departure, but the user gets one sentence about it with the pull request: TR-30, TR-31 and the request count of TR-32, which `ticket-rules.md` gives to T-0055, are met here, because the ticket's Deliverable and `late-answer` need them. Both tickets get a note; in T-0055 those become G rows.
+
+## Changes since
+
+- **The app cancels no worker when it is left.** The design above said that it does when nobody has. A mutation showed that Textual cancels them in both ways of leaving; the app only waits (`stage6.md`). Row 16 is unchanged.
+- **It waits for every worker of the two groups,** also for a request that another one has replaced (stage 6).
+- The user's answer above, with its cases in row 16.
+- Known and not solved here, from the security review (C5): a name lookup runs in a thread that nothing can cancel. When the resolver does not answer, moving the cursor again and again fills the threads for lookups, a limited number, and the shell prompt waits for them after `q`; the page says the latter. An address with an IP has neither.
 
 ## The challenger's objections
 

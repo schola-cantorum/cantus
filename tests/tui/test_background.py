@@ -752,10 +752,74 @@ async def test_a_client_that_does_not_stop_cannot_hold_the_app(how: str) -> None
     assert client.log == ["cancelled", "cancelled", "aclose"], "each call is cancelled once"
 
 
+@limited
+@pytest.mark.parametrize("how", ["q", "leave"])
+@pytest.mark.parametrize("held", ["snapshot", "health", "trace", "both", "both, eager"])
+@pytest.mark.parametrize("slow", [0.0, 0.8])
+async def test_a_client_that_fails_when_the_user_leaves_changes_nothing(
+    how: str, held: str, slow: float, capsys: pytest.CaptureFixture[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """It is written to Textual's log. After 0.8 s the app no longer waits for the call."""
+    log = tmp_path / "log"
+    monkeypatch.setattr("textual.constants.LOG_FILE", str(log))
+    use_tasks("eager" if "eager" in held else "plain")
+    client = HeldClient(slow=slow)
+    client.breaks = dict.fromkeys(["snapshot", "health", "trace"], RuntimeError("broken client"))
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        await _hold(app, pilot, client, held.split(",")[0])
+        if how != "leave":
+            await pilot.press(how)
+    while not all(call.ended for call in client.calls):
+        await asyncio.sleep(0.02)
+    await asyncio.sleep(0.05)
+    assert app.return_code == (None if how == "leave" else 0)
+    assert client.log.count("aclose") == 1
+    assert log.read_text(encoding="utf-8").count("broken client") == (2 if "both" in held else 1)
+    said = capsys.readouterr()
+    assert "broken client" not in said.out + said.err
+
+
+@limited
+async def test_a_client_that_fails_when_another_run_is_selected_ends_the_app() -> None:
+    """Everywhere else the exception counts, also when the app itself has cancelled the call."""
+    client = HeldClient()
+    raised = RuntimeError("broken client")
+    client.breaks = {"trace": raised}
+    app = tui(client)
+    with pytest.raises(WorkerFailed) as failed:
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            await _hold(app, pilot, client, "trace")
+            await pilot.press("down")
+    assert failed.value.error is raised
+    assert app.return_code == 1
+
+
+@limited
+async def test_leaving_does_not_hide_an_exception_from_before() -> None:
+    """The crash cancels the refresh, whose own exception neither replaces the first nor makes it harmless."""
+    client = HeldClient()
+    raised = MemoryError("the first")
+    client.breaks = {"snapshot": RuntimeError("the second")}
+    app = tui(client)
+    with pytest.raises(WorkerFailed) as failed:
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            await _hold(app, pilot, client, "snapshot")
+            client.raises = {"trace": raised}
+            await pilot.press("down")
+    assert failed.value.error is raised
+    assert app.return_code == 1
+
+
 REAL = """
 import sys
 from tests.tui.held import HeldClient, tui
 client = HeldClient(slow=float(sys.argv[1]))
+if sys.argv[2] == "breaks":
+    client.breaks = dict.fromkeys(["snapshot", "trace"], RuntimeError("broken client"))
 app = tui(client)
 async def leave(pilot):
     await pilot.pause()
@@ -769,11 +833,12 @@ print(app.return_code, *client.log)
 """
 
 
+@pytest.mark.parametrize("ends", ["cancelled", "breaks"])
 @pytest.mark.parametrize("slow", ["0", "0.3"])
-def test_leaving_prints_nothing(slow: str) -> None:
+def test_leaving_prints_nothing(slow: str, ends: str) -> None:
     """Through ``app.run()``, in a process of its own: with eager tasks where Python has them."""
     root = Path(__file__).resolve().parents[2]
-    done = subprocess.run([sys.executable, "-c", REAL, slow], cwd=root, capture_output=True, text=True, timeout=60)
+    done = subprocess.run([sys.executable, "-c", REAL, slow, ends], cwd=root, capture_output=True, text=True, timeout=60)
 
     said = done.stdout.split()
     assert (said[:1], said[-1:], sorted(said[1:-1])) == (["0"], ["aclose"], ["cancelled"] * 2 + ["ended"] * 2), done.stderr

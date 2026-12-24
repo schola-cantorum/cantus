@@ -16,7 +16,7 @@ Whatever goes wrong while one pane is updated stays in that pane.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from contextlib import suppress
 from functools import partial
 from typing import Any, Protocol
@@ -158,6 +158,7 @@ class CantusTUI(App[None]):
         self._refreshing: Worker[None] | None = None
         self._tracing: Worker[None] | None = None
         self._traced_id: str | None = None  # the run that ``_tracing`` asks about
+        self._leaving = False
 
     def compose(self) -> ComposeResult:
         yield Header()
@@ -203,10 +204,25 @@ class CantusTUI(App[None]):
         if not self.paused:
             self._start_refresh()
 
+    def _in_background(self, work: Callable[[], Awaitable[None]], group: str) -> Worker[None]:
+        # The description would be the ``repr`` of the call, with an id that the server chose.
+        return self.run_worker(partial(self._run, work), group=group, description=group)
+
+    async def _run(self, work: Callable[[], Awaitable[None]]) -> None:
+        """What the client raises ends the app, but not once the user leaves: that cancels its calls,
+        and a client that answers this with an exception of its own must not make leaving a crash.
+        """
+        try:
+            await work()
+        except Exception as exc:
+            if not self._leaving:
+                raise
+            self.log.error(f"while leaving: {exc!r}")
+
     def _start_refresh(self) -> None:
         """Refresh in the background, unless a refresh is on its way."""
         if _over(self._refreshing):
-            self._refreshing = self.run_worker(self._fetch, group=_REFRESH)
+            self._refreshing = self._in_background(self._fetch, _REFRESH)
 
     async def _fetch(self) -> None:
         """Fetch the roll-up + health and update the panes (no pause check)."""
@@ -288,10 +304,7 @@ class CantusTUI(App[None]):
             )
         else:
             self._traced_id = run_id
-            # The description would be the ``repr`` of the call, with an id that the server chose.
-            self._tracing = self.run_worker(
-                partial(self._fetch_trace, run_id), group=_TRACE, description="trace"
-            )
+            self._tracing = self._in_background(partial(self._fetch_trace, run_id), _TRACE)
 
     async def _fetch_trace(self, run_id: str) -> None:
         assert self._client is not None  # set in on_mount before any fetch
@@ -333,12 +346,17 @@ class CantusTUI(App[None]):
         self.paused = not self.paused
         self._set_status()
 
+    def exit(self, *args: Any, **kwargs: Any) -> None:
+        self._leaving = True  # before Textual cancels the workers
+        super().exit(*args, **kwargs)
+
     async def on_unmount(self) -> None:
         """Close the client when the requests have ended.
 
         Textual cancels the workers, before this or meanwhile. Requests that were replaced and have
         not ended yet are among them. One that does not stop is waited for half a second at most.
         """
+        self._leaving = True  # without ``exit()``, when a test leaves ``run_test()``
         ends = [
             asyncio.ensure_future(_wait_until_ended(worker))
             for worker in self.workers

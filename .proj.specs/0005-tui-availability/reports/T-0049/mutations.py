@@ -18,13 +18,13 @@ TESTS = ["tests/tui/test_background.py"]
 # name, row, [(file, old, new)], tests
 MUTATIONS = [
     ('none (control)', '-', [], TESTS),
-    ('the refresh in the default group', '7', [(A, 'self.run_worker(self._fetch, group=_REFRESH)', 'self.run_worker(self._fetch)')], TESTS),
-    ('the trace in the default group', '7', [(A, 'group=_TRACE, description', 'description')], TESTS),
+    ('the refresh in the default group', '7', [(A, '(self._fetch, _REFRESH)', '(self._fetch, "default")')], TESTS),
+    ('the trace in the default group', '7', [(A, 'run_id), _TRACE)', 'run_id), "default")')], TESTS),
     ('no slot for the refresh', '5b', [(A, '        if _over(self._refreshing):\n            self', '        if True:\n            self')], TESTS),
     ('the slot is never free', '6a', [(A, '        if _over(self._refreshing):\n            self', '        if self._refreshing is None:\n            self')], TESTS),
     ('the slot of the trace is free only when finished', '15', [(A, 'if self._tracing is not None and not _over(self._tracing):', 'if self._tracing is not None and not self._tracing.is_finished:')], TESTS),
     ('free only when the worker has finished', '6b, 15', [(A, 'return worker is None or worker.is_cancelled or worker.is_finished', 'return worker is None or worker.is_finished')], TESTS),
-    ('a second refresh is queued', '5a', [(A, '            self._refreshing = self.run_worker(self._fetch, group=_REFRESH)\n', '            self._refreshing = self.run_worker(self._fetch, group=_REFRESH)\n        else:\n            self.call_later(self._wait_and_start)\n\n    async def _wait_and_start(self) -> None:\n        await _wait_until_ended(self._refreshing)\n        self._start_refresh()\n')], TESTS),
+    ('a second refresh is queued', '5a', [(A, '            self._refreshing = self._in_background(self._fetch, _REFRESH)\n', '            self._refreshing = self._in_background(self._fetch, _REFRESH)\n        else:\n            self.call_later(self._wait_and_start)\n\n    async def _wait_and_start(self) -> None:\n        await _wait_until_ended(self._refreshing)\n        self._start_refresh()\n')], TESTS),
     ('goes on after a cancelled snapshot', '6b, 16', [(A, '        snap = await self._client.snapshot()\n        if get_current_worker().is_cancelled:', '        snap = await self._client.snapshot()\n        if False:')], TESTS),
     ('goes on after a cancelled health', '6b, 16', [(A, '        health = await self._client.health()\n        if get_current_worker().is_cancelled:', '        health = await self._client.health()\n        if False:')], TESTS),
     ('a cancelled trace is drawn', '11, 15', [(A, 'if get_current_worker().is_cancelled or run_id != ', 'if run_id != ')], TESTS),
@@ -49,8 +49,14 @@ MUTATIONS = [
     ('only the newest are waited for', '16', [(A, '            if worker.group in (_REFRESH, _TRACE)\n', '            if worker in (self._refreshing, self._tracing)\n')], TESTS),
     ('cancelled by the app as well', '16', [(A, '        ends = [\n', '        for worker in self.workers:\n            worker.cancel()\n        ends = [\n')], TESTS),
     ('the errors of the wait come out', '16', [(A, '    with suppress(WorkerError):\n        await worker.wait()', '    await worker.wait()')], TESTS),
-    ('a failure does not end the app', '17a', [(A, 'self.run_worker(self._fetch, group=_REFRESH)', 'self.run_worker(self._fetch, group=_REFRESH, exit_on_error=False)')], TESTS),
-    ('a failure of a trace does not end the app', '17a', [(A, 'group=_TRACE, description', 'group=_TRACE, exit_on_error=False, description')], TESTS),
+    ('a failure does not end the app', '17a', [(A, 'self._in_background(self._fetch, _REFRESH)', 'self.run_worker(self._fetch, group=_REFRESH, exit_on_error=False)')], TESTS),
+    ('a failure of a trace does not end the app', '17a', [(A, 'self._in_background(partial(self._fetch_trace, run_id), _TRACE)', 'self.run_worker(partial(self._fetch_trace, run_id), group=_TRACE, exit_on_error=False)')], TESTS),
+    ('a failure while the user leaves ends the app', '16', [(A, '            if not self._leaving:\n', '            if True:\n')], TESTS),
+    ('a failure after any cancellation is dropped', '16', [(A, '            if not self._leaving:\n', '            if not get_current_worker().is_cancelled:\n')], TESTS),
+    ('every failure is dropped', '17a', [(A, '            if not self._leaving:\n', '            if False:\n')], TESTS),
+    ('leaving is noticed only at the unmount', '16', [(A, '        self._leaving = True  # before Textual cancels the workers\n', '')], TESTS),
+    ('leaving without exit() is not noticed', '16', [(A, '        self._leaving = True  # without', '        # without')], TESTS),
+    ('dropped without a word in the log', '16', [(A, '            self.log.error(f"while leaving: {exc!r}")\n', '')], TESTS),
 ]
 
 

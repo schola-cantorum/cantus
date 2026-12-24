@@ -58,7 +58,8 @@ class HeldClient:
     """Holds the calls whose kind is in ``hold``; the others are answered at once.
 
     ``stubborn``: a held call goes on after its cancellation, until it is answered. ``slow``: seconds that it
-    takes to end after its cancellation. ``raises``: what a kind of call raises.
+    takes to end after its cancellation. ``raises``: what a kind of call raises. ``breaks``: a kind of call raises
+    this in place of ``CancelledError`` when it is cancelled.
     """
 
     def __init__(self, *runs: Any, hold: str = "", stubborn: bool = False, slow: float = 0.0) -> None:
@@ -66,6 +67,7 @@ class HeldClient:
         self.hold = set(hold.split())
         self.stubborn, self.slow = stubborn, slow
         self.raises: dict[str, BaseException] = {}
+        self.breaks: dict[str, BaseException] = {}
         self.released = False
         self.calls: list[Call] = []
         self.log: list[str] = []
@@ -87,6 +89,8 @@ class HeldClient:
                     self.log.append("cancelled")
                     if not self.stubborn:
                         await asyncio.sleep(self.slow)
+                        if kind in self.breaks:
+                            raise self.breaks[kind] from None
                         raise
         finally:
             call.ended = True

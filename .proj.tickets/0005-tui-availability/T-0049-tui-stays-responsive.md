@@ -70,7 +70,8 @@ The four runs of `measure/keys.py` (above), with their output in this ticket's r
   `action_refresh` awaits `_fetch()` in the message queue. In a worker the same answer gave no key over 1 s. T-0056 therefore does not claim M4's 1 s after `r`; **this ticket has to show it**, see the acceptance criteria, which have the rule. Figures: `reports/T-0056/measure/refresh-key.txt`.
   **The user agreed to this on 2026-12-23.** Asked: 「上限維持 50,000，「1 秒」改由 T-0049 達成，可以嗎？」 Answer: 「可以，維持 50,000」.
 - 2026-12-24: test plan, third draft, `reports/T-0049/test-plan.md`, with the challenger's report and two probes. Settled by this session under the user's delegation (below) and agreed to by the coordinating session after two agents had built the second draft; the user has not read it.
-  One question in it is the user's: an exception that an injected client raises while it is being cancelled, when the user leaves.
+  One question in it was the user's: an exception that an injected client raises while it is being cancelled, when the user leaves.
+  **Decided by the user on 2026-12-24.** Asked: 「離開時，自製連線程式在取消中出錯，要照樣正常結束嗎？」 Answer: 「照樣正常結束」. It departs from AC-14 of the frozen spec, which stays as it is.
 - **The delegation.** The coordinating session put a table to the user, who answered 「按照建議」, and to this session 「可以，之後也照表」 (2026-12-24). Until epic 0005 is complete this session pushes branches, opens pull requests, and settles the test plans of T-0049, T-0054, T-0055 and T-0057, each reviewed first by the
   coordinating session. The user keeps design choices such as the environment's proxy or a promise that users see, every departure from the spec, every merge, and releases. The user approved the merges of #100 (「核准合入 #100，…」) and #102 (「核准合入 #102」), which name the merges, not the test plans.
 - TR-30, TR-31 and the request count of TR-32 are met here, although `ticket-rules.md` gives them to T-0055: the Deliverable and `late-answer` need them.
@@ -81,4 +82,4 @@ The four runs of `measure/keys.py` (above), with their output in this ticket's r
   - A call that has been cancelled may still answer: nothing is drawn or sent then. The app waits for it 0.5 s at most when it is left, and `aclose` can be called while it still runs. **A client that swallows every cancellation still holds `app.run()`.**
   - An answer for a trace is drawn only for the run under the cursor, with the values that its row has at that moment.
   - A rebuild of the Sessions table posts no `RowHighlighted` (C2-13). `on_worker_state_changed` of a subclass sees two more workers, and `app.workers.wait_for_complete()` waits for them; the names of their groups are not promised.
-  - What a call raises while it is cancelled because the user leaves: *the user's decision is open*.
+  - **What a call raises after the user has begun to leave is written to Textual's log and dropped: return code 0.** Everywhere else it ends the app with return code 1, also when a cursor move cancelled the call.
