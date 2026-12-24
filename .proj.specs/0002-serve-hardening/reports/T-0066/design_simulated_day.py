@@ -72,6 +72,8 @@ async def day(name, behave, live=0.0):
 
 def R(t):
     return json.dumps({"op": 0, "t": t, "s": 1, "d": {"session_id": "S"}})
+
+
 I9 = json.dumps({"op": 9, "d": False})
 
 
@@ -101,7 +103,6 @@ async def c4009(ws, op):
     if op == 2:
         await ws.send(R("READY"))
     await ws.close(4009, "x")
-
 
 
 async def resumed(ws, op):
@@ -136,7 +137,6 @@ async def main():
     await day("READY then 4009, every time", c4009)
     await day("READY, lost, RESUMED, op 9 false", resumed)
     await day("every IDENTIFY refused", refuse)
-
 
     for seed in range(4):
         await day(f"random ends, seed {seed}", mixed(seed))

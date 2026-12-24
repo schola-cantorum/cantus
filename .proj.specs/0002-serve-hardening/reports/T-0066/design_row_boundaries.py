@@ -63,7 +63,9 @@ async def run(script, last=None):
                 client._stop_event.set()
 
         client._backoff_sleep = wait
-        await asyncio.wait_for(client.start(bot_token="fake", intents=0, on_event=lambda e: None), 50)
+        await asyncio.wait_for(
+            client.start(bot_token="fake", intents=0, on_event=lambda e: None), 50
+        )
     warned = sum(1 for x in records if x.levelno == logging.WARNING)
     return ops, waits, len(waits) >= len(script), warned
 
@@ -86,7 +88,13 @@ async def main():
     _, _, runs, _ = await run(script + [refusal, refusal])
     check("row 6, the next stops", not runs)
 
-    for name, end in {"lost": ["abort"], "1000": [1000], "4000": [4000], "op 7": [{"op": 7, "d": None}], "op 9 true": [YES]}.items():
+    for name, end in {
+        "lost": ["abort"],
+        "1000": [1000],
+        "4000": [4000],
+        "op 7": [{"op": 7, "d": None}],
+        "op 9 true": [YES],
+    }.items():
         nine = [x for _ in range(9) for x in (refusal, end)]
         _, _, runs, _ = await run(nine)
         check(f"row 7, {name} after each of nine", runs)
@@ -102,7 +110,9 @@ async def main():
         ops, *_ = await run([[READY, "abort"], [code], [NO]])
         check(f"row 9, {code} in answer to RESUME", ops == [2, 6, 2])
 
-    _, waits, _, _ = await run([[READY, "abort"]] + [[RESUMED, "abort"]] * 9 + [[NO], [NO]], last=3600.0)
+    _, waits, _, _ = await run(
+        [[READY, "abort"]] + [[RESUMED, "abort"]] * 9 + [[NO], [NO]], last=3600.0
+    )
     check("row 11b, RESUME refused just now, last IDENTIFY 10 h ago", waits[10] == 60)
 
     for name, script in {
@@ -116,7 +126,10 @@ async def main():
         _, _, _, warned = await run(script[:1])
         check(f"row 8, one WARNING: {name} (got {warned})", warned == 1)
     _, _, _, warned = await run([[READY, "abort"], [NO]])
-    check(f"row 8, one WARNING each: lost, then RESUME refused (got {warned})", warned == 2)
+    check(
+        f"row 8, one WARNING each: lost, then RESUME refused (got {warned})",
+        warned == 2,
+    )
     print("caught by: " + "; ".join(bad) if bad else "passes every boundary")
 
 

@@ -2,7 +2,7 @@
 id: T-0066
 title: The Discord gateway client stops retrying what cannot succeed, and never goes offline for good by counting
 epic: 0002-serve-hardening
-status: review
+status: done
 blocked_by: []
 ---
 
@@ -166,6 +166,20 @@ No spec stands behind these; they come from the user's decision and the design.
 
 ## 給使用者（zh-TW）
 
+**做完之後的樣子。**
+
+- bot token 填錯，或沒有開啟 bot 要求的 intent 時，cantus 會立刻停止連線，在終端機印一行原因與處理方式，不再一直重試。server 的其他功能照常運作。
+- bot 不會再因為斷線次數累計太多而無聲離線。「拒絕登入 10 次就停止」改成真的連續 10 次才算，停止時會說明要先等一下，並確認沒有別的程式在用同一個 token。
+- 同一次啟動在 24 小時內最多登入 726 次，低於 Discord 會重設 token 的 1000 次。
+- Discord 作廢的連線，或以 `4007`、`4009` 要求重新開始的連線，會重新登入，不再嘗試續接。
+- **你同意的行為改變**：Discord 每次都在登入成功後馬上作廢連線時，bot 不再於第 10 次停止，會一直重試（最長每 2 分鐘登入一次），每次印一行警告。
+- 偶爾看到一次「there is no session to continue, so the bot logs in again」是正常的。斷線幾次之後，重連可能要一到兩分鐘。
+- Discord 頁面（中英文）與 CHANGELOG 都已更新，0.7.1（含）以前的行為另外列出。
+
+**沒有改變的**：照教學頁做的 bot 仍然不會回話（OQ-011）；Discord 連上之後什麼都不說時，bot 仍會無聲等待；真的 Discord 沒有測過，都是用本機的模擬 gateway。
+
+### 決定之前的說明（保留作紀錄）
+
 **現況。** Discord bot 的連線程式有兩個毛病，發版前的安全審查評為低風險：
 
 1. bot token 填錯，或沒在 Discord 後台開啟 MESSAGE CONTENT INTENT 時，它會一直重試，大約 17 小時後才無聲停止。Discord 的文件說這兩種情況不該重連，也說 24 小時內登入滿 1000 次會重設 token；token 填錯的登入算不算在內，文件沒寫。
@@ -173,11 +187,11 @@ No spec stands behind these; they come from the user's decision and the design.
 
 連線行為是用模擬的 gateway 在本機實測（略過等待時間），沒有連到 Discord；1000 次的規則來自 Discord 的文件。
 
-**你在 2026-12-24 選了問題 2 的 D，以及問題 3、4 的建議；只承諾行為、不加設定（問題 5 的建議）。** 問題 1 還沒有回答，問題 6 到 8 留給之後的 epic。以下保留當時的說明。
+**你在 2026-12-24 選了問題 2 的 D，以及問題 3、4 的建議；只承諾行為、不加設定（問題 5 的建議）。** 問題 1 還沒有回答，問題 6 到 8 留給之後的 epic。以下是當時的說明。
 
 還有一件事會影響急不急：**照目前教學頁做出來的 Discord bot 會上線，但不會回話**，因為教學裡的 worker 跑在另一個程式，收不到訊息。這是已知的另一個問題（OQ-011），排在後面的 epic。只修重連，不會讓它開始回話。
 
-### 先決定這三題
+#### 先決定這三題
 
 **問題 1：現在或下學期，有學生或老師用 cantus 跑 Discord bot 嗎？**
 有的話，問題 2 建議選 D，盡快修。沒有的話，D 和 C 都合理。
@@ -197,7 +211,7 @@ No spec stands behind these; they come from the user's decision and the design.
 - B：連同整個 server 一起結束。最顯眼，但其他 channel 和工具也會跟著停。
 - C：先重試幾次再停。Discord 的文件說不該重試，而且重試可能會用掉登入次數。
 
-### 選 D 時，這兩題照建議就能動工
+#### 選 D 時，這兩題照建議就能動工
 
 **問題 4：bot 停止之後，要在哪裡看得到？**
 - A（建議）：只寫在終端機的 log。寫在 server 同一個程式裡的程式碼，也能從 `discord_channel.last_error` 讀到最後的錯誤。`/health` 不變，它只表示 server 還活著。
@@ -210,7 +224,7 @@ No spec stands behind these; they come from the user's decision and the design.
 - A（建議）：只承諾行為：哪些代碼會停止、停止後 server 照常運作、停止時 log 會說明原因。log 的確切文字不承諾，也不新增設定。CHANGELOG 會寫清楚行為改變。
 - B：再加一個設定，讓使用者調整重試方式。目前沒有人需要，而且調錯可能害 token 被重設。
 
-### 只有選 A 或 B 才需要，可以等 epic 開始時再答
+#### 只有選 A 或 B 才需要，可以等 epic 開始時再答
 
 **問題 6：斷線之後的等待時間，什麼時候恢復成從 1 秒開始？**
 - A（建議）：連線維持一段時間之後（discord.py 約 34 分鐘；確切數字在 spec 決定）。
@@ -237,3 +251,7 @@ No spec stands behind these; they come from the user's decision and the design.
 - 2026-12-24: draft 3 takes the coordinating session's review of draft 2 (two agents that built and ran it). A new guard row and stricter boundaries; one WARNING for every disconnect that leaves nothing to resume.
 - 2026-12-24: design and test plan, draft 2, after a second `harness-challenger` run (有條件). Put to the user by the coordinating session and approved the same day with its list of changes.
 - 2026-12-23, `harness-challenger` (verdict "conditional"): it corrected statements in the first draft and changed the recommendation from A to D. Each objection and its disposition went to the coordinating session with the full report.
+- 2026-12-24: the coordinating session confirmed draft 3 ("CONFIRMED: start with the tests"). Stage 5: `reports/T-0066/coverage-report.md`, `red.txt`, `mutations.txt`. Stage 6: `reports/T-0066/stage6.md`. Stage 7: `review/security-T-0066.md`, nothing above the threshold.
+  Stage 8: `reports/T-0066/stage8/README.md`, the real `cantus serve` from the wheel of `ccd0398` with 0.7.1 from PyPI as the control.
+- Left for a ticket of its own, whose id the coordinating session gives: the "Left out" list of the test plan as a note to OQ-011, with C-3 and P-2 of the security review and the comment at `cantus/serve/channels/googlechat.py:65`, which says that its backoff matches Discord's "exactly".
+- The CHANGELOG text went through the sanitizer of `/tw-emoji-release-note` after every edit; it changed nothing.

@@ -4,7 +4,9 @@ Run from the repository root: `.venv/bin/python <this file> <scratch folder>`.
 """
 
 import concurrent.futures as cf
+import hashlib
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -16,7 +18,6 @@ D = sys.argv[1]
 F = "cantus/serve/channels/_realtime.py"
 NOT_STOP = "                if code in _CLOSE_CODES_THAT_STOP:\n"
 REFUSE = "            self._identify_failures = 0\n            data ="
-ATT = "                attempts += 1\n            except _ResumableError"
 
 
 def codes_out(c):
@@ -83,7 +84,7 @@ M = [
     ),
     (
         "row 5: the wait reset at RESUMED",
-        "no_number|a_minute|over_the_limit",
+        "no_number|over_the_limit",
         "            await self._backoff_sleep(self._reconnect_delay(attempts))",
         "            attempts = 1 if self._resumed else attempts\n                await self._backoff_sleep(self._reconnect_delay(attempts))",
     ),
@@ -211,7 +212,7 @@ M = [
     ),
     (
         "row 13: the wait swallows the cancel",
-        "cancelling",
+        "a_cancel_comes",
         "                await self._backoff_sleep(self._reconnect_delay(attempts))\n",
         "                with contextlib.suppress(asyncio.CancelledError):\n                    await self._backoff_sleep(self._reconnect_delay(attempts))\n",
     ),
@@ -232,6 +233,48 @@ M = [
         "DOCS",
         "there is no session to continue, so the bot logs in ",
         "the session is gone, so the bot logs in ",
+    ),
+    (
+        "row 7: a refusal is lost when the connection ends after it",
+        "right_after_it",
+        'raise _IdentifyRejectedError(\n                                "IDENTIFY rejected by Discord (op 9 d=false)"\n                            )',
+        "continue",
+    ),
+    (
+        "row 8c: the new warning beside the old one",
+        "no_second_one",
+        '                logger.warning("Discord Gateway unexpected error: %s", exc)\n',
+        '                logger.warning("Discord Gateway unexpected error: %s", exc)\n                logger.warning("there is no session to continue")\n',
+    ),
+    (
+        "row 8d: the warning although the session can be resumed",
+        "is_no_warning",
+        "if not self._can_resume() and not self._stop_event.is_set():",
+        "if not self._stop_event.is_set():",
+    ),
+    (
+        "row 11b: the interval also before a RESUME",
+        "a_minute",
+        "self._last_identify_at is not None and not self._can_resume()",
+        "self._last_identify_at is not None",
+    ),
+    (
+        "row 13: a cancel in a session is swallowed",
+        "a_cancel_comes",
+        "            except asyncio.CancelledError:\n                raise\n",
+        "            except asyncio.CancelledError:\n                return\n",
+    ),
+    (
+        "row 13: stop() leaves the connection open",
+        "a_stop_ends",
+        '                await ws.close(code=1000, reason="cantus shutdown")\n',
+        "                pass\n",
+    ),
+    (
+        "row 13: a stop during a wait still connects once more",
+        "a_stop_ends",
+        "                if self._stop_event.is_set():\n                    return\n\n",
+        "",
     ),
     ("control, unmutated", "", "", ""),
 ]
@@ -278,45 +321,44 @@ def one(i):
         else ["tests/serve/channels/test_realtime_reconnect.py"]
         + (["tests/docs/test_discord_page.py"] if not k else [])
     )
-    out = subprocess.run(
-        [
-            f"{root}/.venv/bin/python",
-            "-m",
-            "pytest",
-            "-q",
-            "--no-cov",
-            "-p",
-            "no:cacheprovider",
-            "-W",
-            "ignore",
-            "--tb=line",
-            "-x",
-            *(["-k", k.replace("|", " or ")] if k not in ("", "DOCS") else []),
-            *files,
-        ],
-        cwd=d,
-        env={**os.environ, "PYTHONPATH": d + os.environ.get("EXTRA", "")},
-        capture_output=True,
-        text=True,
-    ).stdout
-    names = re.findall(r"^FAILED \S+?::(.+)$", out, re.M)
-    shutil.rmtree(d)
-    line = (re.findall(r"^E  +(.+)$", out, re.M) or ["?"])[0][:110]
-    if not k:
-        return f"{name}: {out.strip().splitlines()[-1].strip('= ')}"
-    new = (
-        next(
-            (
-                x.strip()
-                for x in b.splitlines()
-                if x.strip() and x not in a.splitlines()
-            ),
-            "",
+    results = []
+    # Every named test must catch the mutation by itself.
+    for tests in k.split("|"):
+        select = ["-k", tests] if tests not in ("", "DOCS") else []
+        out = subprocess.run(
+            [
+                f"{root}/.venv/bin/python",
+                "-m",
+                "pytest",
+                "-q",
+                "--no-cov",
+                "-p",
+                "no:cacheprovider",
+            ]
+            + ["-W", "ignore", "--tb=line", *select, *files],
+            cwd=d,
+            env={**os.environ, "PYTHONPATH": d},
+            capture_output=True,
+            text=True,
+        ).stdout
+        if not k:
+            results.append(out.strip().splitlines()[-1].strip("= "))
+            continue
+        failed = re.findall(r"^FAILED \S+?::(.+?)(?: - .*)?$", out, re.M)
+        line = (re.findall(r"^E  +(.+)$", out, re.M) or ["?"])[0][:120]
+        results.append(
+            f"{'KILLED  ' if failed else 'SURVIVED'} by {len(failed)}: {' '.join(failed)[:260]}\n               {line}"
         )
+    shutil.rmtree(d)
+    old, new = a.splitlines() if a else [], b.splitlines() if b else []
+    removed = [x.strip() for x in old if x not in new]
+    added = [x.strip() for x in new if x not in old]
+    change = (
+        f"- {' / '.join(removed)[:150]}\n    + {' / '.join(added)[:150]}"
         if a
         else "see the runner"
     )
-    return f"{'KILLED  ' if names else 'SURVIVED'} {name}\n           changed: {new[:110]}\n           by: {' '.join(names)[:150]}\n           {line}"
+    return f"{name}\n    {change}\n    " + "\n    ".join(results)
 
 
 def timed(i):
@@ -329,6 +371,19 @@ def timed(i):
 with cf.ThreadPoolExecutor(8) as p:
     res = list(p.map(timed, range(len(M))))
 print("\n".join(res))
-killed = sum(x.startswith("KILLED") for x in res)
-survived = sum(x.startswith("SURV") for x in res)
-print(f"{killed} killed, {survived} survived, of {len(M) - 1}")
+killed = sum(x.count("KILLED") for x in res)
+survived = sum(x.count("SURVIVED") for x in res)
+print(
+    f"{len(M) - 1} mutations; mutation and test: {killed} killed, {survived} survived"
+)
+import websockets  # noqa: E402
+
+print(
+    f"{platform.platform()}, Python {platform.python_version()}, websockets {websockets.__version__}"
+)
+for path in (
+    F,
+    "tests/serve/channels/test_realtime_reconnect.py",
+    "tests/docs/test_discord_page.py",
+):
+    print(path, "sha256", hashlib.sha256(open(path, "rb").read()).hexdigest()[:16])
