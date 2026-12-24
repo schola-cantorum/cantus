@@ -54,6 +54,11 @@ class Call:
             self.answer.set_result(result)
 
 
+class NoRepr(RuntimeError):
+    def __repr__(self) -> str:
+        raise ValueError("no repr")
+
+
 class HeldClient:
     """Holds the calls whose kind is in ``hold``; the others are answered at once.
 

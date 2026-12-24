@@ -220,7 +220,7 @@ class CantusTUI(App[None]):
             if not self._leaving:
                 self._crashed = True
                 raise
-            self.log.error(f"while leaving: {exc!r}")
+            self.log.error(f"while leaving: {type(exc).__name__}")  # its ``repr`` may raise
 
     def _start_refresh(self) -> None:
         """Refresh in the background, unless a refresh is on its way."""

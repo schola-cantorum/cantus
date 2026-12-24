@@ -29,7 +29,7 @@ from cantus.tui.widgets import (  # noqa: E402
     SessionsPane,
     ToolsPane,
 )
-from tests.tui.held import HEALTH, ByHand, HeldClient, answer, limited, roll_up, sessions, shown, trace, tui, use_tasks  # noqa: E402
+from tests.tui.held import HEALTH, ByHand, HeldClient, NoRepr, answer, limited, roll_up, sessions, shown, trace, tui, use_tasks  # noqa: E402
 
 pytestmark = pytest.mark.filterwarnings("error::cantus.CantusDeprecationWarning")
 EAGER = pytest.mark.parametrize("tasks", ["plain", "eager"])
@@ -764,7 +764,7 @@ async def test_a_client_that_fails_when_the_user_leaves_changes_nothing(
     monkeypatch.setattr("textual.constants.LOG_FILE", str(log))
     use_tasks("eager" if "eager" in held else "plain")
     client = HeldClient(slow=slow)
-    client.breaks = dict.fromkeys(["snapshot", "health", "trace"], RuntimeError("broken client"))
+    client.breaks = dict.fromkeys(["snapshot", "health", "trace"], NoRepr("broken client"))
     app = tui(client)
     async with app.run_test() as pilot:
         await pilot.pause()
@@ -776,7 +776,7 @@ async def test_a_client_that_fails_when_the_user_leaves_changes_nothing(
     await asyncio.sleep(0.05)
     assert app.return_code == (None if how == "leave" else 0)
     assert client.log.count("aclose") == 1
-    assert log.read_text(encoding="utf-8").count("broken client") == (2 if "both" in held else 1)
+    assert log.read_text(encoding="utf-8").count("while leaving: NoRepr") == (2 if "both" in held else 1)
     said = capsys.readouterr()
     assert "broken client" not in said.out + said.err
 
@@ -817,24 +817,31 @@ async def test_what_a_crash_cancels_does_not_replace_the_crash() -> None:
 class LeavesAfterACrash(ByHand):
     """Asks to leave between a crash and the end of the app, like a ``q`` that was already waiting."""
 
+    how: tuple[Any, ...] = ()
+
     def on_worker_state_changed(self, event: Worker.StateChanged) -> None:
         if event.state is WorkerState.ERROR:
-            self.exit()
+            self.exit(*self.how)
 
 
 @limited
-@pytest.mark.parametrize("kind", ["snapshot", "health", "trace"])
-async def test_leaving_after_a_crash_is_still_a_crash(kind: str) -> None:
+@pytest.mark.parametrize(
+    ("kind", "how", "code"),
+    [("snapshot", (), 1), ("health", (), 1), ("trace", (), 1), ("trace", ("a result", 3, "a message"), 3)],
+)
+async def test_leaving_after_a_crash_is_still_a_crash(kind: str, how: tuple[Any, ...], code: int) -> None:
     client = HeldClient()
     raised = MemoryError("broken client")
     app = tui(client, LeavesAfterACrash)
+    app.how = how
     with pytest.raises(WorkerFailed) as failed:
         async with app.run_test() as pilot:
             await pilot.pause()
             client.raises = {kind: raised}
             await pilot.press("r")
     assert failed.value.error is raised
-    assert app.return_code == 1
+    assert app.return_code == code
+    assert app.return_value == (how[0] if how else None)
 
 
 REAL = """
@@ -870,10 +877,7 @@ def test_leaving_prints_nothing(slow: str, ends: str) -> None:
 
 CRASH = """
 import sys
-from tests.tui.held import HeldClient, tui
-class NoRepr(RuntimeError):
-    def __repr__(self):
-        raise ValueError("no repr")
+from tests.tui.held import HeldClient, NoRepr, tui
 client = HeldClient()
 app = tui(client)
 async def crash(pilot):

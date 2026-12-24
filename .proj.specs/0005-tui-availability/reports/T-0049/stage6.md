@@ -60,3 +60,11 @@ Another fresh `harness-reviewer` (`claude-opus-5-6`) on `e9dbbb6..c231b2a`, both
 | D4 | no test shows that the program ends by itself after a crash | P2 | a test through `app.run()` in a process of its own, with the traceback |
 | D5 | the ticks sent while leaving are dropped by Textual and show nothing | P2 | taken out; the plan says so |
 | D6, D7 | two sentences of the contract list are not exact | P2 | fixed |
+
+A third fresh `harness-reviewer` (`claude-opus-5-6`) read `c231b2a..58940e9`: no P0, no P1, five P2, no security finding; the user can always leave, and the signature fits every caller in Textual.
+
+| Id | Finding (shortened) | Severity | Disposition |
+|---|---|---|---|
+| E1 | an exception without a `repr` that comes while leaving still gives return code 1, because the line for the log asks for it | P2 | fixed, red first in 20 cases: the log gets the name of the class only, which also keeps a credential in the text out of this line |
+| E2, E4, E5 | the contract list: a message after a crash is not shown; an exception without a `repr`; `CancelledError` | P2 | fixed |
+| E3 | no test gives `exit()` a result, a code or a message after a crash | P2 | a case and a mutation |
