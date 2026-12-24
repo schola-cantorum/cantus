@@ -20,12 +20,36 @@ from textual.widgets import DataTable, TabbedContent  # noqa: E402
 from textual.worker import Worker, WorkerFailed  # noqa: E402
 
 from cantus.tui.client import FetchResult  # noqa: E402
-from cantus.tui.widgets import HealthPane, SessionsPane, ToolsPane  # noqa: E402
+from cantus.tui.widgets import (  # noqa: E402
+    DataflowPane,
+    HealthPane,
+    InspectorPane,
+    PermissionsPane,
+    QueuePane,
+    SessionsPane,
+    ToolsPane,
+)
 from tests.tui.held import HEALTH, ByHand, HeldClient, answer, limited, roll_up, sessions, shown, trace, tui, use_tasks  # noqa: E402
 
 pytestmark = pytest.mark.filterwarnings("error::cantus.CantusDeprecationWarning")
 EAGER = pytest.mark.parametrize("tasks", ["plain", "eager"])
 NOBODY = {"id": None, "source": "bad", "status": "done"}  # a row without a usable id
+
+
+BEFORE = {  # what each pane has before the first answer: rows, or text
+    SessionsPane: 0,
+    ToolsPane: 0,
+    QueuePane: 0,
+    HealthPane: "(connecting…)",
+    PermissionsPane: "(connecting…)",
+    DataflowPane: "(no components to display)",
+    InspectorPane: "(no session selected)",
+}
+
+
+def _screen(app: Any) -> dict[Any, Any]:
+    panes = {pane: app.query_one(pane) for pane in BEFORE}
+    return {kind: pane.row_count if isinstance(pane, DataTable) else str(pane.visual.plain) for kind, pane in panes.items()}
 
 
 async def _keys_work(app: Any, pilot: Any) -> None:
@@ -54,8 +78,7 @@ async def test_the_keys_work_during_the_first_refresh(held: str) -> None:
     app = tui(HeldClient(hold=held))
     async with app.run_test() as pilot:
         await pilot.pause()
-        assert str(app.query_one(HealthPane).visual.plain) == "(connecting…)"
-        assert (sessions(app).row_count, app.query_one(ToolsPane).row_count) == (0, 0)
+        assert _screen(app) == BEFORE
         await _keys_work(app, pilot)
         await pilot.press("q")
     assert app.return_code == 0
@@ -107,11 +130,12 @@ async def test_without_a_first_answer_no_trace_is_asked_for() -> None:
     app = tui(client)
     async with app.run_test() as pilot:
         await pilot.pause()
-        assert str(app.query_one(HealthPane).visual.plain).endswith("/introspection unreachable")
-        assert (shown(app), client.traces()) == ("(no session selected)", [])
+        assert _screen(app) == {**BEFORE, HealthPane: "up · cantus 9.9\n/introspection unreachable"}
+        assert client.traces() == []
         client.roll_up = good
         await pilot.press("r")
-        assert sessions(app).row_count == 4
+        filled = _screen(app)
+        assert [pane for pane in BEFORE if filled[pane] == BEFORE[pane]] == [ToolsPane, QueuePane, DataflowPane], "are empty"
         assert "steps of r0" in shown(app)
 
 
@@ -158,8 +182,9 @@ async def test_after_a_refresh_the_next_one_asks(ok: bool) -> None:
     app = tui(client)
     async with app.run_test() as pilot:
         await pilot.pause()
-        for number in (2, 3):
-            await pilot.press("r")
+        for number, by in enumerate(("r", "tick", "r"), start=2):
+            app.tick() if by == "tick" else await pilot.press("r")
+            await pilot.pause()
             assert len(client.of("snapshot")) == len(client.of("health")) == number
 
 
@@ -246,16 +271,24 @@ async def test_a_cancelled_refresh_that_is_answered_does_nothing_more(replaced: 
 
 
 @limited
-async def test_a_cancelled_refresh_whose_health_is_answered_draws_nothing() -> None:
-    client = HeldClient(hold="health", stubborn=True)
+@EAGER
+@pytest.mark.parametrize("replaced", [False, True])
+async def test_a_cancelled_refresh_whose_health_is_answered_draws_nothing(replaced: bool, tasks: str) -> None:
+    use_tasks(tasks)
+    client = HeldClient("old", hold="health", stubborn=True)
     app = tui(client)
     async with app.run_test() as pilot:
         await pilot.pause()
         app.workers.cancel_all()
         await pilot.pause()
-        client.last("health").let(HEALTH)
+        old = client.last("health")
+        client.hold, client.roll_up = set(), roll_up("new")
+        if replaced:
+            await pilot.press("r")
+        old.let(HEALTH)
         await pilot.pause()
-        assert (sessions(app).row_count, client.traces()) == (0, [])
+        assert client.traces() == (["new"] if replaced else [])
+        assert sessions(app).current_run_id() == ("new" if replaced else None)
 
 
 # Rows 7 to 10: the two beside each other, the timer, the pause.
@@ -333,7 +366,6 @@ async def test_a_pause_during_a_refresh() -> None:
         app.tick()
         await pilot.pause()
         await pilot.pause()
-        await asyncio.sleep(0.5)
         assert len(client.of("snapshot")) == 1
         await pilot.press("r")
         assert len(client.of("snapshot")) == 2
@@ -536,7 +568,7 @@ async def test_the_selected_run_goes_while_its_trace_is_on_its_way() -> None:
 
 @limited
 @pytest.mark.parametrize("stubborn", [False, True])
-@pytest.mark.parametrize("case", ["empty", "no list", "a pane that fails", "no id", "no id, selected"])
+@pytest.mark.parametrize("case", ["empty", "no list", "a pane that fails", "no id", "no object", "no id, selected"])
 async def test_nothing_to_ask_for(case: str, stubborn: bool, monkeypatch: pytest.MonkeyPatch) -> None:
     client = HeldClient("r0", NOBODY, stubborn=stubborn)
     app = tui(client)
@@ -553,9 +585,9 @@ async def test_nothing_to_ask_for(case: str, stubborn: bool, monkeypatch: pytest
         else:
             if case == "a pane that fails":
                 monkeypatch.setattr(SessionsPane, "update_sessions", _fails)
-            client.roll_up = {"empty": roll_up(), "no list": answer({"sessions": 5}), "no id": roll_up(NOBODY)}.get(case, client.roll_up)
+            client.roll_up = {"empty": roll_up(), "no list": answer({"sessions": 5}), "no id": roll_up(NOBODY), "no object": answer({"sessions": [5]})}.get(case, client.roll_up)
             await pilot.press("r")
-        expected = "run ? · bad · done\n\n?" if case.startswith("no id") else "(no session selected)"
+        expected = {"no id": "run ? · bad · done\n\n?", "no object": "run ?\n\n?"}.get(case.split(",")[0], "(no session selected)")
         assert shown(app) == expected
         assert held.cancelled == 1
         held.let(trace("late"))
@@ -582,6 +614,36 @@ async def test_after_a_cancelled_trace_the_next_one_asks(then: str) -> None:
         client.last("trace").let(trace("mine"))
         await pilot.pause()
         assert "mine" in shown(app)
+
+
+class CancelsAtOnce(ByHand):
+    """Cancels a worker in the step that starts it, once ``armed``."""
+
+    armed = False
+
+    def run_worker(self, *args: Any, **options: Any) -> Any:
+        worker = super().run_worker(*args, **options)
+        if self.armed:
+            worker.cancel()
+        return worker
+
+
+@limited
+@EAGER
+async def test_a_trace_that_is_cancelled_before_it_begins_blocks_nothing(tasks: str) -> None:
+    use_tasks(tasks)
+    client = HeldClient()
+    app = tui(client, CancelsAtOnce)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        client.hold, app.armed = {"trace"}, True
+        sessions(app).move_cursor(row=1)
+        await pilot.pause()
+        app.armed = False
+        assert client.traces() == ["r0"] + ["r1"] * (tasks == "eager")
+        client.hold = set()
+        await pilot.press("r")
+        assert client.traces()[-1] == "r1" and "steps of r1" in shown(app)
 
 
 @limited
@@ -634,26 +696,43 @@ async def test_leaving_with_work_on_its_way(how: str, held: str, slow: float) ->
 
 @limited
 @pytest.mark.parametrize("how", ["q", "leave"])
-@pytest.mark.parametrize("held", ["snapshot", "health", "trace"])
-@pytest.mark.parametrize("after", [0.1, 0.8])
-async def test_nothing_is_sent_after_leaving(how: str, held: str, after: float) -> None:
-    client = HeldClient(stubborn=True)
-    app = tui(client, every=0.1)
+async def test_a_replaced_request_is_waited_for_as_well(how: str) -> None:
+    client = HeldClient(slow=0.3)
+    app = tui(client)
     async with app.run_test() as pilot:
         await pilot.pause()
         sessions(app).focus()
-        client.hold = {held}
-        await pilot.press("down" if held == "trace" else "r")
-        while not (client.of(held) and client.last(held).open):
-            await asyncio.sleep(0.02)
-        result = {"snapshot": client.roll_up, "health": HEALTH}.get(held) or trace("late")
-        asyncio.get_running_loop().call_later(after, client.last(held).let, result)
+        client.hold = {"trace"}
+        await pilot.press("down")
+        client.hold = set()
+        sessions(app).move_cursor(row=2)
+        while not client.last("trace").ended or client.traces()[-1] != "r2":
+            await asyncio.sleep(0)
+        assert client.log == ["cancelled"], "the one before has not ended yet"
         if how == "q":
             await pilot.press("q")
-            sent = len(client.calls)
-    if how == "leave":
-        sent = len(client.calls)
-    await asyncio.sleep(1)
+    assert client.log == ["cancelled", "ended", "aclose"]
+
+
+@limited
+@pytest.mark.parametrize("how", ["q", "leave"])
+@pytest.mark.parametrize("held", ["snapshot", "health"])
+@pytest.mark.parametrize("after", [0.1, 0.8])
+async def test_nothing_is_sent_after_leaving(how: str, held: str, after: float) -> None:
+    client = HeldClient(stubborn=True)
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        client.hold = {held}
+        await pilot.press("r")
+        late, sent = client.last(held), len(client.calls)
+        assert late.open
+        asyncio.get_running_loop().call_later(after, late.let, client.roll_up if held == "snapshot" else HEALTH)
+        if how == "q":
+            await pilot.press("q")
+    while not late.ended:
+        await asyncio.sleep(0.02)
+    await asyncio.sleep(0.1)
     assert [(call.kind, call.run_id) for call in client.calls[sent:]] == []
     assert client.log.count("aclose") == 1
 
@@ -674,7 +753,7 @@ async def test_a_client_that_does_not_stop_cannot_hold_the_app(how: str) -> None
 
 
 REAL = """
-import asyncio, sys
+import sys
 from tests.tui.held import HeldClient, tui
 client = HeldClient(slow=float(sys.argv[1]))
 app = tui(client)
@@ -715,27 +794,17 @@ async def test_an_exception_in_the_client_ends_the_app(
 ) -> None:
     client = HeldClient()
     app = tui(client)
-    with pytest.raises(Exception):  # noqa: B017  (which one: the next test)
-        async with app.run_test() as pilot:
-            await pilot.pause()
-            client.raises = {kind: error("broken client")}
-            await pilot.press("r")
-    assert app.return_code == 1
-    assert client.log == ["aclose"]
-    assert "broken client" in capsys.readouterr().err
-
-
-@limited
-@FAILURES
-async def test_a_test_sees_the_exception_in_a_worker_failed(kind: str, error: type[Exception]) -> None:
-    client = HeldClient()
-    app = tui(client)
+    raised = error("broken client")
     with pytest.raises(WorkerFailed) as failed:
         async with app.run_test() as pilot:
             await pilot.pause()
-            client.raises = {kind: error("broken client")}
+            client.raises = {kind: raised}
             await pilot.press("r")
-    assert type(failed.value.error) is error
+    assert failed.value.error is raised
+    assert app.return_code == 1
+    assert client.log == ["aclose"]
+    said = capsys.readouterr().err
+    assert "Traceback" in said and f"{error.__name__}: broken client" in said
 
 
 @limited

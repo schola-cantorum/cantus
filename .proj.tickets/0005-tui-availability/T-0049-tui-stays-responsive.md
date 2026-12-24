@@ -74,3 +74,11 @@ The four runs of `measure/keys.py` (above), with their output in this ticket's r
 - **The delegation.** The coordinating session put a table to the user, who answered 「按照建議」, and to this session 「可以，之後也照表」 (2026-12-24). Until epic 0005 is complete this session pushes branches, opens pull requests, and settles the test plans of T-0049, T-0054, T-0055 and T-0057, each reviewed first by the
   coordinating session. The user keeps design choices such as the environment's proxy or a promise that users see, every departure from the spec, every merge, and releases. The user approved the merges of #100 (「核准合入 #100，…」) and #102 (「核准合入 #102」), which name the merges, not the test plans.
 - TR-30, TR-31 and the request count of TR-32 are met here, although `ticket-rules.md` gives them to T-0055: the Deliverable and `late-answer` need them.
+- Contract items for T-0057 (ticket-rules, section 2):
+  - While the TUI waits for the server, every key works: at startup, after `r`, after a cursor move and after Enter. `r` does nothing while a refresh runs. The poll timer runs from the start.
+  - `await app.action_refresh()` returns before the refresh is done, and so do the handlers of the Sessions table. An exception of the client no longer comes out of them: it ends the app with return code 1, and `run_test()` raises Textual's `WorkerFailed` with the original in `error` (K2-3).
+  - The calls of an injected client are cancelled when another run is selected, when the selected run is gone, and when the app is left (K2-4). Two calls can be under way at once: one of a refresh, one for a trace.
+  - A call that has been cancelled may still answer: nothing is drawn or sent then. The app waits for it 0.5 s at most when it is left, and `aclose` can be called while it still runs. **A client that swallows every cancellation still holds `app.run()`.**
+  - An answer for a trace is drawn only for the run under the cursor, with the values that its row has at that moment.
+  - A rebuild of the Sessions table posts no `RowHighlighted` (C2-13). `on_worker_state_changed` of a subclass sees two more workers, and `app.workers.wait_for_complete()` waits for them; the names of their groups are not promised.
+  - What a call raises while it is cancelled because the user leaves: *the user's decision is open*.

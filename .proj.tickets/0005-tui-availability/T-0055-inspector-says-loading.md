@@ -56,3 +56,5 @@ the selection, without a line of r0's trace. `late-answer`, `real-server` and `c
   id and place did not change, only because other rows got longer. Then the cursor goes to the first row, as for a run past the 1000th (`test_a_selected_run_that_the_text_limit_hides_is_given_up`).
   "On no shown row" in TR-38 means: past the last row drawn, which can come before the 1000th. See the table of departures in `reports/T-0056/test-plan.md`.
 - 2026-12-24, from T-0049: TR-30, TR-31 and the request count of TR-32 are met there. Here they are G rows; only the header and `(loading…)` are R. An answer is drawn there with the values that the row under the cursor has at that moment (TR-76).
+- 2026-12-24, from T-0049's security review (C1): a server that gives every refresh new run ids and never answers a trace keeps the Inspector on the run of long ago, because each refresh cancels the request before its deadline. The header of the run now under the cursor and `(loading…)` end that. **Give it a row in
+  the test plan:** new ids in every refresh, no trace ever answered.

@@ -6,7 +6,6 @@ import asyncio
 import functools
 import sys
 from collections.abc import Awaitable, Callable
-from contextlib import suppress
 from typing import Any
 
 import pytest
@@ -16,7 +15,7 @@ from cantus.tui.client import FetchResult
 from cantus.tui.widgets import InspectorPane, SessionsPane
 
 EVERY = 60  # seconds between two ticks: none comes by itself during a test
-_calls: list[Call] = []  # of the running test
+_clients: list[HeldClient] = []  # of the running test
 
 
 def answer(data: Any) -> FetchResult:
@@ -44,7 +43,6 @@ class Call:
         self.cancelled = 0
         self.ended = False
         self.answer: asyncio.Future[FetchResult] = asyncio.get_running_loop().create_future()
-        _calls.append(self)
 
     @property
     def open(self) -> bool:
@@ -71,6 +69,7 @@ class HeldClient:
         self.released = False
         self.calls: list[Call] = []
         self.log: list[str] = []
+        _clients.append(self)
 
     async def _ask(self, kind: str, run_id: str | None = None) -> FetchResult:
         call = Call(kind, run_id)
@@ -119,7 +118,7 @@ class HeldClient:
     def release(self) -> None:
         """Answers everything and holds nothing any more."""
         self.released = True
-        for call in _calls:
+        for call in self.calls:
             call.let(FetchResult(ok=False, error="released"))
 
 
@@ -154,18 +153,14 @@ def limited(test: Callable[..., Awaitable[None]], seconds: float = 20) -> Any:
 
     @functools.wraps(test)
     async def run(*args: Any, **kwargs: Any) -> None:
-        _calls.clear()
+        _clients.clear()
         task = asyncio.ensure_future(test(*args, **kwargs))
         done, _ = await asyncio.wait({task}, timeout=seconds)
-        for call in list(_calls):
-            call.let(FetchResult(ok=False, error="released"))
+        for client in _clients:
+            client.release()
         if not done:
             task.cancel()
-            for _ in range(20):  # a call that comes now is answered too
-                for call in list(_calls):
-                    call.let(FetchResult(ok=False, error="released"))
-                with suppress(asyncio.CancelledError):
-                    await asyncio.sleep(0.05)
+            await asyncio.wait({task}, timeout=2)
             pytest.fail(f"not over within {seconds} s", pytrace=False)
         task.result()
 

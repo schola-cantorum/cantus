@@ -236,6 +236,8 @@ class IntrospectionClient:
             while not task.done():
                 with suppress(asyncio.CancelledError):
                     await asyncio.wait({task})
+            if not task.cancelled():
+                task.exception()  # nobody will ask for it, and asyncio would print that
             raise
         return task.result()
 

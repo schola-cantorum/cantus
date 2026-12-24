@@ -6,6 +6,7 @@ The rows are those of ``reports/T-0052/test-plan.md`` in the epic's folder.
 from __future__ import annotations
 
 import asyncio
+import gc
 import itertools
 import socket
 import ssl
@@ -583,3 +584,27 @@ async def test_closing_the_client_waits_half_a_second_at_most(monkeypatch: pytes
     await asyncio.wait({request}, timeout=3)
 
     assert 0.4 < took < 1
+
+
+@pytest.mark.anyio("asyncio")
+async def test_a_failure_during_the_cancellation_is_not_reported_by_asyncio(monkeypatch: pytest.MonkeyPatch) -> None:
+    """As when a broken proxy answers in the moment in which the caller gives up."""
+
+    async def fails(self: Any, path: str, scope: Any) -> Any:
+        with scope:
+            await asyncio.sleep(60)
+        raise RuntimeError("while it is cancelled")
+
+    monkeypatch.setattr(IntrospectionClient, "_fetch", fails)
+    reported: list[dict[str, Any]] = []
+    asyncio.get_running_loop().set_exception_handler(lambda _, context: reported.append(context))
+    call_ = asyncio.ensure_future(IntrospectionClient("http://127.0.0.1:9").health())
+    await asyncio.sleep(0)
+    await asyncio.sleep(0)
+    call_.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await call_
+    del call_
+    gc.collect()
+    await asyncio.sleep(0)
+    assert reported == []

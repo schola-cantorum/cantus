@@ -94,6 +94,10 @@ def _trace_problem(result: FetchResult) -> str | None:
     return MALFORMED if result.status in (None, 200) else result.error
 
 
+# Groups of their own, so that an exclusive worker of a subclass leaves these two alone.
+_REFRESH, _TRACE = "cantus-refresh", "cantus-trace"
+
+
 def _over(worker: Worker[None] | None) -> bool:
     """Whether nothing is to be expected of ``worker``.
 
@@ -102,8 +106,8 @@ def _over(worker: Worker[None] | None) -> bool:
     return worker is None or worker.is_cancelled or worker.is_finished
 
 
-async def _end(worker: Worker[None]) -> None:
-    """Wait until ``worker`` has ended, in whatever way."""
+async def _wait_until_ended(worker: Worker[Any]) -> None:
+    """Whether it ended well, failed or was cancelled: Textual has dealt with that."""
     with suppress(WorkerError):
         await worker.wait()
 
@@ -202,7 +206,7 @@ class CantusTUI(App[None]):
     def _start_refresh(self) -> None:
         """Refresh in the background, unless a refresh is on its way."""
         if _over(self._refreshing):
-            self._refreshing = self.run_worker(self._fetch, group="cantus-refresh")
+            self._refreshing = self.run_worker(self._fetch, group=_REFRESH)
 
     async def _fetch(self) -> None:
         """Fetch the roll-up + health and update the panes (no pause check)."""
@@ -271,7 +275,7 @@ class CantusTUI(App[None]):
         """
         run_id = self._sessions.current_run_id()
         if self._tracing is not None and not _over(self._tracing):
-            if rebuilt and run_id is not None and run_id == self._traced_id:
+            if rebuilt and run_id == self._traced_id:
                 return
             self._tracing.cancel()
         if not self._sessions.has_selection():
@@ -283,8 +287,11 @@ class CantusTUI(App[None]):
                 lambda: self._inspector.show_run(MALFORMED, session, None, MALFORMED),
             )
         else:
-            self._traced_id = run_id  # before the worker, which may be done when run_worker() returns
-            self._tracing = self.run_worker(partial(self._fetch_trace, run_id), group="cantus-trace")
+            self._traced_id = run_id
+            # The description would be the ``repr`` of the call, with an id that the server chose.
+            self._tracing = self.run_worker(
+                partial(self._fetch_trace, run_id), group=_TRACE, description="trace"
+            )
 
     async def _fetch_trace(self, run_id: str) -> None:
         assert self._client is not None  # set in on_mount before any fetch
@@ -299,11 +306,11 @@ class CantusTUI(App[None]):
             lambda: self._inspector.show_run(run_id, session, result.data, _trace_problem(result)),
         )
 
-    def on_data_table_row_highlighted(self, event: DataTable.RowHighlighted) -> None:
+    async def on_data_table_row_highlighted(self, event: DataTable.RowHighlighted) -> None:
         if event.data_table is self._sessions:
             self._start_trace()
 
-    def on_data_table_row_selected(self, event: DataTable.RowSelected) -> None:
+    async def on_data_table_row_selected(self, event: DataTable.RowSelected) -> None:
         # Selecting a Sessions row (Enter) jumps to the Inspector tab so the
         # "select → inspect" path is one keystroke; Sessions stays the single
         # source of the currently selected run.
@@ -316,7 +323,10 @@ class CantusTUI(App[None]):
         self.query_one(TabbedContent).active = tab
 
     async def action_refresh(self) -> None:
-        """Manual refresh, also while paused. Returns before it is done; none while one runs."""
+        """Refresh now, also while paused; does nothing while a refresh is running.
+
+        Returns before the refresh is done. A coroutine all the same, because subclasses await it.
+        """
         self._start_refresh()
 
     def action_toggle_pause(self) -> None:
@@ -324,19 +334,20 @@ class CantusTUI(App[None]):
         self._set_status()
 
     async def on_unmount(self) -> None:
-        """Stop the requests, then close the client.
+        """Close the client when the requests have ended.
 
-        With ``q`` Textual has cancelled the workers by now, without it not yet. A client that does
-        not stop when it is cancelled is waited for no longer than half a second.
+        Textual cancels the workers, before this or meanwhile. Requests that were replaced and have
+        not ended yet are among them. One that does not stop is waited for half a second at most.
         """
-        workers = [worker for worker in (self._refreshing, self._tracing) if worker is not None]
-        for worker in workers:
-            if not _over(worker):
-                worker.cancel()
-        if workers:
-            # The tasks are left alone when the time is over: to cancel one would cancel the client's
-            # call once more on Python 3.10, and print an error on every version.
-            await asyncio.wait([asyncio.ensure_future(_end(worker)) for worker in workers], timeout=0.5)
+        ends = [
+            asyncio.ensure_future(_wait_until_ended(worker))
+            for worker in self.workers
+            if worker.group in (_REFRESH, _TRACE)
+        ]
+        if ends:
+            # Unlike ``wait_for`` this cancels nothing when the time is over, which would reach the
+            # client's call a second time.
+            await asyncio.wait(ends, timeout=0.5)
         if self._client is not None:
             await self._client.aclose()
 

@@ -49,7 +49,7 @@ On startup the screen is a `TabbedContent` with five tabs. Press number keys `1`
 | `p` | Pause / resume auto-refresh (when paused, the subtitle shows `PAUSED`) |
 | `q` | Quit. Requests that are still running are stopped. If your computer is just looking up the name of the server, the shell prompt may take until that has ended |
 
-The keys keep working while the TUI waits for the server. With a server that sends very much, a key can take about a second right after a refresh.
+The keys keep working while the TUI waits for the server. With a server that sends very much, a key can still take a moment right after a refresh. This, and what `r` and `q` do while requests are running, comes with the release after 0.7.1.
 
 The workflow step `summary` shown in the Inspector is a **structural projection** that `cantus serve` has already sanitized. It contains only the tool name, the argument **key names**, and the result **type name**, not argument values, result values, or raw exception messages. The TUI does not look for secrets or hide them: a server that is not an unmodified `cantus serve` can put anything there, the token you sent it included, so connect only to a server you trust.
 
