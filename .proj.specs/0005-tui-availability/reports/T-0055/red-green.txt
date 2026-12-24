@@ -277,3 +277,49 @@ FAILED tests/tui/test_inspector.py::test_a_key_in_an_empty_list_leaves_it_empty[
 ======================================================================================================== 38 passed in 16.38s =========================================================================================================
 ======================================================================================================== 38 passed in 17.59s =========================================================================================================
 ======================================================================================================== 38 passed in 19.04s =========================================================================================================
+### stage 7, C1 red: -k 'copying_what'
+E   AssertionError: the app still runs
+E   assert False
+E    +  where False = ByHand(title='cantus tui', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}).paused
+E   IndexError: list index out of range
+IndexError: list index out of range
+E   AssertionError: the app still runs
+E   assert False
+E    +  where False = ByHand(title='cantus tui', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}).paused
+E   IndexError: list index out of range
+IndexError: list index out of range
+FAILED tests/tui/test_inspector.py::test_copying_what_was_selected_before_the_text_got_shorter[asyncio-another run]
+FAILED tests/tui/test_inspector.py::test_copying_what_was_selected_before_the_text_got_shorter[asyncio-a refresh]
+====================== 2 failed, 152 deselected in 9.49s =======================
+### after stage 7
+======================================================================================================== 40 passed in 41.58s =========================================================================================================
+======================================================================================================== 41 passed in 40.12s =========================================================================================================
+======================================================================================================== 41 passed in 41.96s =========================================================================================================
+======================================================================================================== 41 passed in 44.44s =========================================================================================================
+### after the second delta review
+======================================================================================================== 43 passed in 25.03s =========================================================================================================
+======================================================================================================== 44 passed in 23.17s =========================================================================================================
+======================================================================================================== 43 passed in 25.24s =========================================================================================================
+======================================================================================================== 43 passed in 28.27s =========================================================================================================
+### third delta review, red: -k 'mouse_selects or text_gets_shorter'
+E   AssertionError: and the app still runs
+E   assert (('',), True) == ((), True)
+E     
+E     At index 0 diff: ('',) != ()
+E     Use -v to get more diff
+E   AssertionError: and the app still runs
+E   assert (('',), True) == ((), True)
+E     
+E     At index 0 diff: ('',) != ()
+E     Use -v to get more diff
+E   AssertionError: the app still runs
+E   assert False
+E    +  where False = Copies(title='cantus tui', classes={'-dark-mode'}, pseudo_classes={'dark', 'focus'}).paused
+E   IndexError: list index out of range
+IndexError: list index out of range
+FAILED tests/tui/test_inspector.py::test_the_mouse_selects_nothing_that_is_gone[asyncio-right of its header-another run]
+FAILED tests/tui/test_inspector.py::test_the_mouse_selects_nothing_that_is_gone[asyncio-right of its header-a refresh]
+FAILED tests/tui/test_inspector.py::test_the_text_gets_shorter_while_the_mouse_selects[asyncio]
+================ 3 failed, 10 passed, 163 deselected in 14.12s =================
+### third delta review, green: -k 'mouse_selects or text_gets_shorter or another_pane or forget_as'
+===================== 15 passed, 161 deselected in 14.46s ======================

@@ -982,16 +982,17 @@ class Copies(ByHand):
         ((1, 3), (15, 6), ()),
         ((1, 7), (15, 9), ()),
         ((15, 2), (19, 2), ()),
+        ((28, 0), (1, 1), ()),
         ((0, 0), (3, 0), ("run",)),
         ((0, 0), (15, 6), (run("r1"),)),
     ],
-    ids=["just below the new text", "further below", "right of it", "in the header", "all"],
+    ids=["just below the new text", "further below", "right of it", "right of its header", "in the header", "all"],
 )
 async def test_the_mouse_selects_nothing_that_is_gone(
     by: str, begin: tuple[int, int], end: tuple[int, int], copied: tuple[str, ...]
 ) -> None:
     """Else Ctrl+C would empty the clipboard, or end the app."""
-    client = HeldClient()
+    client = HeldClient(row("r0", "running for long"), "r1")
     app = tui(client, Copies)
     async with app.run_test(size=(140, 40)) as pilot:
         await pilot.pause()
@@ -1045,3 +1046,28 @@ async def test_the_other_panes_of_text_forget_as_well() -> None:
         assert "down (server unreachable)" in str(app.query_one(HealthPane).visual)
         await pilot.press("ctrl+c")
         assert app.copied == ()
+
+
+@limited
+async def test_the_text_gets_shorter_while_the_mouse_selects() -> None:
+    """The next move of the mouse selects again from where it began, and there is no text any more."""
+    client = HeldClient()
+    app = tui(client, Copies)
+    async with app.run_test(size=(140, 40)) as pilot:
+        await pilot.pause()
+        client.hold = {"trace"}
+        await pilot.press("5", "r")
+        client.last("trace").let(answer({"steps": [{"index": i, "summary": f"step {i}"} for i in range(9)]}))
+        await pilot.pause()
+        pane = app.query_one(InspectorPane)
+        await pilot.mouse_down(pane, offset=(3, 4))
+        await pilot.hover(pane, offset=(9, 6))
+        assert app.screen.selections, "the mouse selects"
+        sessions(app).move_cursor(row=1)
+        await pilot.pause()
+        assert (shown(app), app.screen.selections) == (run("r1"), {})
+        await pilot.hover(pane, offset=(9, 7))
+        await pilot.mouse_up(pane, offset=(9, 7))
+        assert app.screen.selections, "and selects again"
+        await pilot.press("ctrl+c", "p")
+        assert app.paused, "the app still runs"

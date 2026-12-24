@@ -69,7 +69,7 @@ One `harness-reviewer` (`claude-opus-5-6`, fresh context) on `8a731e4..a75ad0b`,
 
 | Id | Finding | Impact | Disposition |
 |---|---|---|---|
-| D1 | "Copies nothing" is not true: `Ctrl+C` then puts an empty text on the clipboard. The coordinating session had asked the same | medium | **Fixed,** red first (`copied: ('',)`). The pane now forgets a selection when its new text has nothing there, with Textual's public `Screen.selections`; the override of `get_selection` is gone |
+| D1 | "Copies nothing" is not true: `Ctrl+C` then puts an empty text on the clipboard. The coordinating session had asked the same | medium | **Fixed,** red first (`copied: ('',)`). The pane now forgets a selection when its new text has nothing there, with Textual's public `Screen.selections`. The override of `get_selection` went, and came back with E1 |
 | D2 | The outputs of mutations and of red and green are older than the code | medium | They are made again on the last code, and committed with it |
 | D3 | A selection that is partly there still copies less than it marks | low | Not changed: Textual's own behaviour, as before |
 | D4 | The security report says too much about the quick drawing: dragging still lays out every line | low | Corrected there |
@@ -78,7 +78,20 @@ One `harness-reviewer` (`claude-opus-5-6`, fresh context) on `8a731e4..a75ad0b`,
 | D7 | The new case of the empty list cannot fail without the bound | low | True: the result is the same there. It stays as a guard of the result; the other case has the mutation |
 | D8 | The page's sentence on 0.7.1 covers too much | low | Fixed on both pages |
 | D9 | The plan does not know the two changes | low | "Changes since" in the plan |
-| D10 | `suppress` covers more than it needs | low | Gone with the override |
+| D10 | `suppress` covers more than it needs | low | Kept, see E1: a pane of this package has no `render()` that raises it |
 | D11 | `update_sessions` before the pane is mounted fails | low | Not changed: as before this ticket |
 | D12 | The page's list of known crashes of 0.7.1 lacks the one of `Ctrl+C` | low | Noted for T-0057 in the ticket |
+
+## The third delta review
+
+One `harness-reviewer` (`claude-opus-5-6`, fresh context) on `a75ad0b..716ba25`. It ran nothing.
+
+| Id | Finding | Impact | Disposition |
+|---|---|---|---|
+| E1 (F1) | The text gets shorter **while the mouse still selects**: the next move selects again from the old place, and `Ctrl+C` ends the app. `a75ad0b` had a guard against that | medium | **Fixed,** red first, with a real drag: `get_selection` has its guard again. In this case, and only while or after such a drag until the next new text, `Ctrl+C` empties the clipboard |
+| E2 (F2) | A selection that has only the end of a line left stays, and `Ctrl+C` empties the clipboard | low to medium | **Fixed,** red first |
+| E3 (F3) | A double click on a row of a table selects "all" of it for Textual, and `Ctrl+C` then empties the clipboard | low | Not changed: Textual's own behaviour, as before; noted in the ticket |
+| E4 (F4) | No test uses the mouse any more | medium | Fixed: the test of E1 does |
+| E5 (F5) | `is_attached` has no test | low | Dropped: a pane that is not in an app shows nothing |
+| E6 (F6) | A pane can be drawn once more when a selection goes | low | Accepted: once, and only then |
 

@@ -51,6 +51,7 @@ from cantus.tui._text import (
 if TYPE_CHECKING:
     from textual.coordinate import Coordinate
     from textual.css.styles import RulesMap
+    from textual.selection import Selection
     from textual.strip import Strip
     from textual.style import Style
     from textual.visual import RenderOptions
@@ -302,6 +303,12 @@ class _TextPane(Static):
         self._drop_lost_selection()
         _set_title(self, bounded)
 
+    def get_selection(self, selection: Selection) -> tuple[str, str] | None:
+        """For Ctrl+C. While the mouse is still selecting, it can begin where there is no text any more."""
+        with suppress(IndexError):
+            return super().get_selection(selection)
+        return None
+
     def _drop_lost_selection(self) -> None:
         """Forget what the mouse had selected when the new text has nothing there.
 
@@ -311,7 +318,7 @@ class _TextPane(Static):
         if selection is None:
             return
         with suppress(IndexError):  # raised when the selection begins just below the text
-            if selection.extract(self.body):
+            if selection.extract(self.body).strip("\n"):
                 return
         others = {pane: kept for pane, kept in self.screen.selections.items() if pane is not self}
         self.screen.selections = others
