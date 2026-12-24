@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+pytest.importorskip("fastapi")
 pytest.importorskip("websockets")
 
 from tests.serve.channels.test_realtime_reconnect import (  # noqa: E402
@@ -71,9 +72,10 @@ async def test_the_page_quotes_what_the_client_prints(
 def test_the_page_says_how_to_cure_a_stop(page: str) -> None:
     point = _point_that_quotes(page, "Discord bot stopped")
 
-    for words in ("4004", "Reset Token", "4014", "MESSAGE CONTENT INTENT", "10", "1000"):
+    for words in ("4004", "Reset Token", "4014", "MESSAGE CONTENT INTENT", "1000 "):
         assert words in point
     assert re.search(r"restart cantus|重新啟動 cantus", point)
+    assert re.search(r"10 times in a row|連續 10 次", point)
 
 
 @pages
@@ -82,6 +84,7 @@ def test_the_old_behaviour_stands_only_in_the_point_about_old_versions(page: str
 
     for words in ("0.7.1", "4014", "1025", "IDENTIFY rejected"):
         assert words in old
-    for point in _points(page):
-        if point != old:
-            assert not re.search(r"1025|0\.7\.1 or earlier|once a minute|每分鐘", point)
+    assert re.search(r"the release after 0\.7\.1|0\.7\.1 之後的版本", old), "which release stops"
+    rest = _read(page).replace(old, "")
+    assert not re.search(r"1025|once a minute|每分鐘|10th `IDENTIFY|第 10 次 `IDENTIFY", rest)
+    assert not re.search(r"0\.7\.1 or earlier|0\.7\.1（含）以前", rest)

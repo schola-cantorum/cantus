@@ -94,8 +94,8 @@ _CLOSE_CODES_THAT_STOP: Final[dict[int, tuple[str, str]]] = {
     ),
     4014: (
         "the bot asks for an intent that is not enabled for it (close code 4014).",
-        "On the Bot tab of the Discord Developer Portal, turn on MESSAGE CONTENT INTENT, and any "
-        "other privileged intent you ask for, then restart cantus.",
+        "On the Bot tab of the Discord Developer Portal, turn on every privileged intent that you "
+        "ask for (by default MESSAGE CONTENT INTENT), then restart cantus.",
     ),
 }
 # Close codes that ask for a new session: the old one must not be resumed.
@@ -103,14 +103,16 @@ _CLOSE_CODES_FOR_A_NEW_SESSION: Final[frozenset[int]] = frozenset({4007, 4009})
 
 
 class _IdentifyRejectedError(Exception):
-    """Discord rejected our IDENTIFY (op 9 with d == False after op 2)."""
+    """Discord refused our IDENTIFY: op 9 with d == False, and no READY before it."""
 
 
 class _ResumableError(Exception):
-    """Session dropped in a way that can be retried with backoff.
+    """Session ended in a way that can be retried with backoff.
 
-    Covers heartbeat ACK misses, ConnectionClosed mid-session, op 7
-    RECONNECT requests, and op 9 d==True (Discord requesting we retry).
+    Covers op 7 RECONNECT requests, op 9 unless it refuses an IDENTIFY, a
+    close with 1000 or 1001 after login, and a HELLO or frame that makes no
+    sense. Other close codes, a lost connection and heartbeat ACK misses
+    arrive as ``ConnectionClosed`` instead.
     """
 
 
@@ -128,12 +130,13 @@ class GatewayClient:
        heartbeat coroutine sending op 1 every ``heartbeat_interval`` ms →
        send op 6 RESUME (if session_id is known) or op 2 IDENTIFY → loop on
        received frames → dispatch op 0 events to ``on_event``.
-    3. On disconnect: wait 1, 2, 4 … up to 60 seconds and reconnect. The
-       wait never goes back to 1, and no number of disconnects ends the loop.
+    3. On disconnect: wait 1, 2, 4 … 60 seconds and reconnect. The wait never
+       goes back to 1, and no number of disconnects ends the loop.
        ``_session_id`` is preserved across reconnects so we attempt RESUME
-       first; once Discord has ended the session we discard it and send a
-       fresh IDENTIFY on the *next* connect. Two IDENTIFYs are up to 120
-       seconds apart, so that one client stays below Discord's 1000 a day.
+       first; after op 9, 4007 or 4009 we discard it and send a fresh IDENTIFY
+       on the *next* connect. Between two IDENTIFYs lie at least 1, 2, 4 … 120
+       seconds, even if that makes the wait longer than 60, so that one client
+       stays below Discord's 1000 a day.
 
     The class is intentionally single-use (``start`` may not be called twice
     on the same instance) to mirror cantus' channel-instance-per-lifespan
@@ -176,7 +179,8 @@ class GatewayClient:
         Does NOT raise out of the coroutine — if reconnect stops, ``last_error``
         is set and the coroutine returns cleanly. This is essential because
         the caller wraps ``start`` in ``asyncio.create_task`` from the FastAPI
-        lifespan; a raised exception there would tear down the whole app.
+        lifespan and nothing looks at that task: a raised exception would leave
+        the bot offline without a word.
         """
 
         if self._started:
@@ -419,7 +423,7 @@ class GatewayClient:
         """Process a Discord op 0 (DISPATCH) frame.
 
         Reifies the invariant that ``self._seq`` advances only from DISPATCH
-        frames — the only call site that mutates ``self._seq``. Non-DISPATCH
+        frames — only ``_forget_session`` touches it besides. Non-DISPATCH
         frames carrying an integer ``s`` field SHALL NOT reach this helper.
         """
 

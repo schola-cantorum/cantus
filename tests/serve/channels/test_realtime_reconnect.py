@@ -13,7 +13,8 @@ import asyncio
 import json
 import logging
 import random
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import AsyncIterator, Callable, Iterable, Sequence
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from itertools import repeat
 from typing import Any
@@ -29,7 +30,7 @@ from cantus.core.registry import Registry
 from cantus.serve import serve
 from cantus.serve.channels import _realtime, discord
 from cantus.serve.channels._realtime import GatewayClient
-from tests.serve.channels.test_realtime_gateway import fake_gateway
+from tests.serve.channels.test_realtime_gateway import _send_hello, fake_gateway
 from tests.serve.channels.test_realtime_lifecycle import _enter_app
 
 # Generous: some tests open thousands of connections, and test runs may share the machine.
@@ -45,6 +46,8 @@ LOST = "lost"
 INSTEAD_OF_HELLO = "instead of HELLO"
 
 STOP_CODES = (4004, 4010, 4011, 4012, 4013, 4014)
+# 4006 and 4015 are not in Discord's table.
+OTHER_ENDS = (4000, 4001, 4002, 4003, 4005, 4006, 4007, 4008, 4009, 4015, 1000, 1001, LOST)
 
 Session = Sequence[Any]
 # A session, or the function that chooses one by the login it answers (IDENTIFY or RESUME).
@@ -125,7 +128,7 @@ async def play(
         answer = next(script)
         try:
             if callable(answer) or INSTEAD_OF_HELLO not in answer:
-                await ws.send(json.dumps({"op": 10, "d": {"heartbeat_interval": 45000}}))
+                await _send_hello(ws)
                 login = json.loads(await ws.recv())["op"]
                 outcome.logins.append(login)
                 if login == IDENTIFY:
@@ -239,12 +242,9 @@ async def test_only_the_received_close_code_counts(
 
 
 @pytest.mark.anyio("asyncio")
-@pytest.mark.parametrize(
-    "end",
-    [4000, 4001, 4002, 4003, 4005, 4006, 4007, 4008, 4009, 4015, 1000, 1001, LOST],
-)
+@pytest.mark.parametrize("end", OTHER_ENDS)
 async def test_every_other_end_reconnects(end: int | str) -> None:
-    """4006 and 4015 are not in Discord's table; an unknown code is no reason to give up."""
+    """An unknown code is no reason to give up."""
     outcome = await play([[end], [end]])
 
     assert outcome.still_running
@@ -441,7 +441,7 @@ async def test_a_normal_stop_prints_nothing(
     logged_in = asyncio.Event()
 
     async def gateway(ws: ServerConnection) -> None:
-        await ws.send(json.dumps({"op": 10, "d": {"heartbeat_interval": 45000}}))
+        await _send_hello(ws)
         await ws.recv()
         for frame in frames:
             await ws.send(json.dumps(frame))
@@ -593,9 +593,12 @@ async def test_a_bot_that_was_online_waits_a_minute_at_most(
 @pytest.mark.parametrize(
     "sessions",
     [
-        *(pytest.param([[code]], id=str(code)) for code in (*STOP_CODES, 4000, 4007, 4009, 1000)),
+        *(pytest.param([[end]], id=f"{end}") for end in (*STOP_CODES, *OTHER_ENDS)),
         pytest.param([[INSTEAD_OF_HELLO, 4004]], id="4004 instead of HELLO"),
         pytest.param([[READY, LOST], [4004]], id="4004 to RESUME"),
+        pytest.param([[READY, 4004]], id="4004 after READY"),
+        *(pytest.param([[READY, code]], id=f"{code} after READY") for code in (4007, 4009)),
+        *(pytest.param([[READY, LOST], [code]], id=f"{code} to RESUME") for code in (4007, 4009)),
         pytest.param([[READY, LOST], [REFUSED]], id="RESUME refused"),
         pytest.param([[REFUSED]] * 11, id="ten refusals"),
         pytest.param([[READY, REFUSED]], id="ended after READY"),
@@ -620,11 +623,32 @@ async def test_the_token_is_in_no_log_line_and_no_error(
     assert token not in str(outcome.last_error) + repr(outcome.last_error)
 
 
-@pytest.mark.anyio("asyncio")
-@pytest.mark.parametrize("where", ["in a session", "in a wait"])
-async def test_cancelling_and_stopping_the_client(where: str) -> None:
+async def _start_and_reach(where: str, uri: str) -> tuple[GatewayClient, Any, asyncio.Event]:
+    """A running client that is in a session or in a reconnect wait, and the end of that wait."""
+    there, wait_over = asyncio.Event(), asyncio.Event()
+    client = GatewayClient(gateway_url=uri)
+
+    async def long_wait(delay: float) -> None:
+        there.set()
+        await wait_over.wait()
+
+    def on_event(event: dict[str, Any]) -> None:
+        if where == "in a session":
+            there.set()
+
+    client._backoff_sleep = long_wait  # type: ignore[method-assign]
+    task = asyncio.create_task(client.start(bot_token="fake", intents=0, on_event=on_event))
+    await asyncio.wait_for(there.wait(), _TIMEOUT)
+    return client, task, wait_over
+
+
+@asynccontextmanager
+async def _gateway_for(where: str) -> AsyncIterator[tuple[str, list[ServerConnection]]]:
+    connections: list[ServerConnection] = []
+
     async def gateway(ws: ServerConnection) -> None:
-        await ws.send(json.dumps({"op": 10, "d": {"heartbeat_interval": 45000}}))
+        connections.append(ws)
+        await _send_hello(ws)
         await ws.recv()
         await ws.send(json.dumps(READY))
         if where == "in a wait":
@@ -632,39 +656,43 @@ async def test_cancelling_and_stopping_the_client(where: str) -> None:
         await ws.wait_closed()
 
     async with fake_gateway(gateway) as uri:
-        for how in ("cancel", "stop"):
-            there, wait_over = asyncio.Event(), asyncio.Event()
-            client = GatewayClient(gateway_url=uri)
+        yield uri, connections
 
-            async def long_wait(delay: float) -> None:
-                there.set()
-                await wait_over.wait()
 
-            def on_event(event: dict[str, Any]) -> None:
-                if where == "in a session":
-                    there.set()
+in_both_places = pytest.mark.parametrize("where", ["in a session", "in a wait"])
 
-            client._backoff_sleep = long_wait  # type: ignore[method-assign]
-            task = asyncio.create_task(
-                client.start(bot_token="fake", intents=0, on_event=on_event)
-            )
-            await asyncio.wait_for(there.wait(), _TIMEOUT)
-            if how == "cancel":
-                task.cancel()
-                # Not wait_for(): it would wait for ever on a client that swallows the cancel.
-                await asyncio.wait({task}, timeout=5)
-                cancelled = task.cancelled()
-                wait_over.set()
-                await client.stop()
-                await asyncio.wait({task}, timeout=5)
-                assert cancelled
-                continue
-            await client.stop()
-            if where == "in a wait":
-                await asyncio.sleep(0.05)
-                assert not task.done(), "a stop is noticed after the wait"
-                wait_over.set()
-            assert await asyncio.wait_for(task, _TIMEOUT) is None
+
+@pytest.mark.anyio("asyncio")
+@in_both_places
+async def test_a_cancel_comes_out_of_the_client(where: str) -> None:
+    async with _gateway_for(where) as (uri, _):
+        client, task, wait_over = await _start_and_reach(where, uri)
+        task.cancel()
+        # Not wait_for(): it would wait for ever on a client that swallows the cancel.
+        await asyncio.wait({task}, timeout=5)
+        cancelled = task.done() and task.cancelled()
+        wait_over.set()
+        await client.stop()
+        await asyncio.wait({task}, timeout=5)
+        assert cancelled
+
+
+@pytest.mark.anyio("asyncio")
+@in_both_places
+async def test_a_stop_ends_the_client_without_an_exception(where: str) -> None:
+    async with _gateway_for(where) as (uri, connections):
+        client, task, wait_over = await _start_and_reach(where, uri)
+        await client.stop()
+        if where == "in a wait":
+            await asyncio.sleep(0.05)
+            assert not task.done(), "a stop is noticed after the wait"
+            wait_over.set()
+        await asyncio.wait({task}, timeout=5)
+        ended = task.done()
+        task.cancel()
+        assert ended
+        assert task.result() is None
+        assert len(connections) == 1
 
 
 # --- under serve() -----------------------------------------------------------
@@ -681,7 +709,7 @@ async def test_a_refused_token_leaves_the_server_running(monkeypatch: pytest.Mon
             connections.append(ws)
             if len(connections) > 1:
                 settled.set()
-            await ws.send(json.dumps({"op": 10, "d": {"heartbeat_interval": 45000}}))
+            await _send_hello(ws)
             await ws.recv()
             if refused:
                 await ws.close(4004, "Authentication failed.")
