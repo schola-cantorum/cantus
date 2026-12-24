@@ -6,12 +6,11 @@ The rows are those of ``reports/T-0052/test-plan.md`` in the epic's folder.
 from __future__ import annotations
 
 import asyncio
-import gc
 import itertools
 import socket
 import ssl
 import time
-from collections.abc import Awaitable, Iterator
+from collections.abc import Awaitable
 from contextlib import suppress
 from pathlib import Path
 from typing import Any
@@ -32,30 +31,6 @@ pytestmark = [
 T = 2.0
 LATE = FetchResult(ok=False, error="timed out")
 CALLS = ["snapshot", "health", "workflow"]
-
-
-@pytest.fixture(autouse=True)
-def no_proxy_of_the_machine(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY"):
-        monkeypatch.delenv(name, raising=False)
-        monkeypatch.delenv(name.lower(), raising=False)
-
-
-@pytest.fixture
-def tls(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> ssl.SSLContext:
-    """A server context whose certificate the client trusts."""
-    public, context = loopback.certificate(tmp_path)
-    monkeypatch.setenv("SSL_CERT_FILE", str(public))
-    return context
-
-
-@pytest.fixture
-def no_garbage_collection() -> Iterator[None]:
-    """A collection would close a forgotten socket and hide that it was forgotten."""
-    gc.collect()
-    gc.disable()
-    yield
-    gc.enable()
 
 
 def call(client: IntrospectionClient, name: str = "snapshot") -> Awaitable[FetchResult]:

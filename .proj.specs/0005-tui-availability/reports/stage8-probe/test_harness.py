@@ -14,7 +14,7 @@ from dataclasses import replace
 import pytest
 
 import run
-from verdict import Measured, Press, Quit, bad_token, judge, judge_run, late_answer, real_server
+from verdict import Measured, Press, Quit, bad_token, judge, judge_run, late_answer, real_server, redirect
 
 DASHBOARD = """\
 ╭─ Sessions · 499000 hidden ─────╮╭─ Queue ───────────────────╮
@@ -229,6 +229,15 @@ def test_a_command_that_could_not_be_started_shows_nothing(status):
     verdict = judge(bad_token("bad-token", "not found", end, secret="PROBE", message="cannot be sent"))
 
     assert verdict == "NOT VERIFIED: the command could not be started"
+
+
+@pytest.mark.parametrize("output", ["x PROBE12 y", "│ key PRO   │\n│ BE12      │", "| PROBE\n12"])
+def test_a_credential_in_the_output_of_a_redirect_fails_also_when_a_frame_breaks_it(output):
+    assert judge(redirect("redirect", ["", output], "PROBE12")) == "FAIL: the credential is 1 times in the output"
+
+
+def test_a_redirect_without_the_credential_is_judged_by_the_rest():
+    assert redirect("redirect", ["HTTP 302", ""], "PROBE12").failed == []
 
 
 STEPS = ["run a1 · tool:add · completed\n[0] keys=['a', 'b']", "run b2 · tool:add · error\n[0] keys=['wrong']"]

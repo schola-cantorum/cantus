@@ -53,17 +53,20 @@ Inspector 裡顯示的 workflow 步驟 `summary` 是一份**結構投影**，`ca
 
 ## server 拒絕請求，或送來奇怪的資料時 {#when-the-server-refuses-or-sends-odd-data}
 
-Health pane 會說明 `/health` 或 `/introspection` 哪一個失敗、怎麼失敗。Sessions、Tools、Permissions、Dataflow 與 Queue 會留著上一次成功刷新的內容，直到下一次刷新成功。5 秒的時間上限和 `timed out` 的訊息，要到 0.7.1 的下一版才有：0.7.1 對整個回應沒有時間上限，server 太慢時會顯示成 `unreachable`。
+Health pane 會說明 `/health` 或 `/introspection` 哪一個失敗、怎麼失敗。Sessions、Tools、Permissions、Dataflow 與 Queue 會留著上一次成功刷新的內容，直到下一次刷新成功。5 秒與 1 MiB 的上限、拒絕壓縮過的回應，以及 `timed out`、`too large`、`compressed` 這些訊息，要到 0.7.1 的下一版才有。0.7.1 對整個回應沒有上限，server 太慢時會顯示成 `unreachable`；server 送得很慢或送來很多資料時，按鍵可能沒有反應；server 要它改連無效的網址時，還可能當掉。
 
 | Health 顯示 | 代表什麼 |
 | --- | --- |
-| `— down (server unreachable)` | TUI 連不上 server，或連線中斷了。請檢查 URL，確認 `cantus serve` 有在執行；如果你有用 proxy，也請檢查系統的 proxy 設定，以及 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY` 這幾個環境變數。網址是 `http://` 開頭時，如果 proxy 不能用，不要把它修好，也不要換一個能用的，因為能用的 proxy 可能收到你的 token；請改照下面 token 警告裡的「送到 proxy」設定 `NO_PROXY` |
+| `— down (server unreachable)` | TUI 連不上 server、連線中斷了，或送來的不是正常的 HTTP。請檢查 URL，確認 `cantus serve` 有在執行；如果你有用 proxy，也請檢查系統的 proxy 設定，以及 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY` 這幾個環境變數。網址是 `http://` 開頭時，如果 proxy 不能用，不要把它修好，也不要換一個能用的，因為能用的 proxy 可能收到你的 token；請改照下面 token 警告裡的「送到 proxy」設定 `NO_PROXY` |
 | `/introspection timed out` | TUI 已經連上，但完整的回應沒有及時送到。每個請求總共有 5 秒，包含連線的時間。可能是 server 正忙、回應非常大，或中間的網路、proxy、tunnel 太慢。下一次刷新時 TUI 會再問一次；如果一直出現這一行，請查看 server 自己的 log，或不經過 tunnel 直接連線試試 |
 | `/introspection answered HTTP 401: Authentication required` | server 回了錯誤，後面接的是它自己給的原因。看到 `401`，請檢查 `--auth-mode` 和 token；看到 `400` 或 `403`，原因會寫出是哪一項檢查擋下請求 |
-| `— /health unreachable` | 連線失敗或中斷，所以這個端點沒有送來完整的回應 |
+| `/introspection sent a response that is too large` | 回應超過 1 MiB（1,048,576 個位元組），這是 TUI 對每個回應願意收的上限，所以無法顯示這個 server。會這麼大，通常是 tool 非常多，或說明非常長；請少註冊一些，或縮短說明。[下一節](#when-a-server-sends-a-lot)說明如何把完整的回應存成檔案 |
+| `/introspection sent a compressed response` | 你和 server 中間的某個東西（例如 proxy 或 tunnel）壓縮了回應。壓縮過的回應就算很小，解開後也可能膨脹成好幾百 MB，所以 TUI 不收。請不經過它直接連線，或關掉它的壓縮功能 |
+| `/introspection answered HTTP 302` | server 要你改連另一個網址，但 TUI 不會自動跟過去。`301`、`303`、`307`、`308` 也是同樣的意思。常見的原因是網址該用 `https://`，卻寫成 `http://`；這時如果你有用 token，它已經在沒有加密的情況下送出去了，請換一個新的 |
+| `— /health unreachable` | 連線失敗或中斷，或送來的不是正常的 HTTP，所以沒有拿到這個端點的完整回應 |
 | `/introspection sent an invalid response` | 回來的內容不是 TUI 看得懂的 JSON，URL 可能指到 `cantus serve` 以外的服務 |
 
-講到 `/health` 的那一行，開頭是 `—` 而不是 `up`。如果 server 不肯給某個 run 的步驟，Inspector 會顯示狀態碼和原因，例如 `HTTP 401: Authentication required`。如果步驟沒有及時送到，就會顯示 `timed out`。`(no recorded steps for this run)` 通常就是字面上的意思，但 TUI 去要步驟時連不上，或連線中斷，也會顯示這句話，即使 Health 看起來正常。如果你覺得應該有步驟，請按 `r`。
+講到 `/health` 的那一行，開頭是 `—` 而不是 `up`。如果 server 不肯給某個 run 的步驟，Inspector 會顯示狀態碼和原因，例如 `HTTP 401: Authentication required`。如果步驟沒有及時送到，就會顯示 `timed out`；太大或被壓縮時，則顯示 `response too large` 或 `compressed response`。太大的步驟無法顯示；被壓縮時，處理方式和上表相同。`(no recorded steps for this run)` 通常就是字面上的意思，但 TUI 去要步驟時連不上、連線中斷，或送來的不是正常的 HTTP，也會顯示這句話，即使 Health 看起來正常。如果你覺得應該有步驟，請按 `r`。
 
 server 送來的所有內容，TUI 一律當成純文字顯示：
 
@@ -110,7 +113,7 @@ cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 
 > ⚠️ **token 就是憑證。** 請把 `CANTUS_SERVE_BEARER_TOKEN` 與 `CANTUS_SERVE_API_KEY` 當成密碼一樣看待：別讓它們出現在原始碼、log、截圖或版本控制裡，一旦外洩就要立刻輪替。`cantus tui` 自己不會把 token 寫進任何分頁，但 token 仍可能外洩：
 >
-> - **顯示在畫面上。** server 把 token 送回來時（例如放在 `401` 的原因裡），TUI 會照一般文字顯示。當掉之後的錯誤畫面也可能印出它：TUI 只要當掉過，就當作 token 已經外洩。已知的原因包括 `--url` 的 IP 位址或 port 無效、token 含有非 ASCII 字元、不能用的 proxy 變數或 `SSL_CERT_FILE`，以及 server 回應了無效的轉址。啟動 TUI 之前，請先檢查 `--url` 與 token，取消 TUI 不能用的 proxy 變數，例如指向 SOCKS proxy 的（大小寫兩種名稱都要取消），並改正或取消有問題的 `SSL_CERT_FILE`。網址是 `http://` 開頭時，不要換成可以正常連線的 proxy，因為它可能收到 token；請照下一項設定 `NO_PROXY`。
+> - **顯示在畫面上。** server 把 token 送回來時（例如放在 `401` 的原因裡），TUI 會照一般文字顯示。當掉之後的錯誤畫面也可能印出它：TUI 只要當掉過，就當作 token 已經外洩。已知的原因包括 `--url` 的 IP 位址或 port 無效、token 含有非 ASCII 字元、不能用的 proxy 變數或 `SSL_CERT_FILE`，以及 0.7.1 遇到 server 回應無效的轉址。啟動 TUI 之前，請先檢查 `--url` 與 token，取消 TUI 不能用的 proxy 變數，例如指向 SOCKS proxy 的（大小寫兩種名稱都要取消），並改正或取消有問題的 `SSL_CERT_FILE`。網址是 `http://` 開頭時，不要換成可以正常連線的 proxy，因為它可能收到 token；請照下一項設定 `NO_PROXY`。
 > - **送到 proxy。** 網址是 `http://` 開頭時，環境變數或系統設定指定的 proxy 可能收到 token，連自己電腦上的 server 也一樣。連這種 server 時，請先在同一個終端機執行 `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1`（bash 或 zsh）；PowerShell 執行 `$env:NO_PROXY = "localhost,127.0.0.1"`，cmd 執行 `set NO_PROXY=localhost,127.0.0.1`（這兩種沒有在 Windows 上實測）。這會取代原本的值，但只影響這個終端機；不要把原本的值接在後面，因為像 `fe80::/10` 或 `[::1]` 這樣的項目會讓 TUI 當掉。連別台電腦的 server 時，`NO_PROXY` 要再加上 `--url` 裡寫的主機，在 macOS 與 Linux 上 `no_proxy` 也要加；IPv6 位址不加方括號。
 > - **送到別的程式。** `--url` 寫 `localhost` 時，在 `[::1]` 的同一個 port 上監聽的程式可能收到 token。請改寫 `127.0.0.1`。server 停止之後，只要 TUI 還開著，佔用那個 port 的程式也會收到 token：請先結束 TUI 再停止 server，重新啟動時換一個 token。
 > - **送到不該送的 server。** `cantus tui` 讀的環境變數和 `cantus serve` 是同一個，所以在存有你的 server token 的 shell 裡，用了 `--auth-mode bearer` 或 `api-key` 就會把那個 token 送到 `--url` 指定的任何位址。已經送錯的話，請換掉你的 token。要連別人的 server 時，請另開一個終端機，在那裡設定那台 server 的 token。在那裡啟動 TUI 之前，請在同一個終端機照上面「顯示在畫面上」與「送到 proxy」兩項再做一次，並把那台 server 當成別台電腦的 server 處理。

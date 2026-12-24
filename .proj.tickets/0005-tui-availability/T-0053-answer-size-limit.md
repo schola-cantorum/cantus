@@ -2,7 +2,7 @@
 id: T-0053
 title: Answers have a size limit, and oversized or compressed ones say so
 epic: 0005-tui-availability
-status: todo
+status: done
 blocked_by: [T-0052]
 ---
 
@@ -63,3 +63,48 @@ server 也無法顯示，頁面會寫清楚。
   - A damaged TLS record after the handshake ends the TUI.
   - 357 kB of gzip that unpack to 105 MB of JSON: `q` takes 1.5 to 1.9 s.
   - For T-0049: with a slow answer `q` took 30 s, without an upper limit, and pressing Ctrl+C twice does not end the TUI either.
+- All of these are rows of the test plan now.
+- 2026-12-23: test plan with the challenger's objections and the measurements behind the design: `.proj.specs/0005-tui-availability/reports/T-0053/test-plan.md`. The
+  session adopted it under the user's delegation; the user has not read it.
+- **Readings.** The spec says that errors are "not caught more widely than in 0.7.1". This ticket catches `ssl.SSLError` too, because its deliverable is that no answer ends
+  the app. (A server that picks HTTP/2 is refused by this client itself.) TR-20 is done here without its notices, which are T-0056's.
+- Contract items for T-0057 (ticket-rules, section 2):
+  - `TOO_LARGE` (`"response too large"`) and `COMPRESSED` (`"compressed response"`) are exported from `cantus.tui.client`: the `error` of an answer with more than
+    1,048,576 bytes of body, and of one with a `Content-Encoding` other than `identity`; `status` is the answer's. They come before the status: a 404 for a trace
+    is then an error, not "no trace", and **a 400, 401 or 403 no longer shows its status and `detail`** (narrows AC-10 of epic 0002).
+  - The limit counts bytes of the body. Chunk framing and `1xx` answers are bounded by the deadline only.
+  - A server whose roll-up has more than 1 MiB can no longer be shown.
+  - Every request asks for `Accept-Encoding: identity`. A server or tunnel that compresses all the same is refused, where 0.7.1 unpacked the answer.
+  - Every redirect gives `HTTP 3xx` with its status. Before, an odd `Location` raised `httpx.InvalidURL` or `idna.IDNAError` out of the client, gave
+    `invalid run id` for a trace, or `RemoteProtocolError: …` without a status.
+  - A TLS error after the handshake gives `SSLError: …` without a status, and Health says `unreachable`; before, it raised `ssl.SSLError`.
+  - An answer with 100 or more whitespace characters in a row in its headers, in the line in front of a chunk or in a trailer, or with a line in front of a chunk of more than 4096 bytes, gives `RemoteProtocolError: …` without a status. In a body they are normal. The same for a status line of more than 4096 bytes, for a header with more than 4096 spaces and tabs, and for more than 4096 lines of headers: on macOS such answers make the process keep hundreds of MB. With an httpcore whose connections the check cannot follow, every request gives `LocalProtocolError: the answer could not be checked`.
+  - A TLS server that picks another protocol than HTTP/1.1 gives `RemoteProtocolError: …`; before, it raised `ModuleNotFoundError`, or spoke HTTP/2 when `h2` was installed.
+  - The message of a library in `error` has 500 characters at most.
+  - Health: `{path} sent a response that is too large`, `{path} sent a compressed response`; the Inspector: `response too large`, `compressed response`.
+- **The h11 freeze.** h11 0.16.0, the newest release, reads such lines in quadratic time. The repair is public but not merged: https://github.com/python-hyper/h11/pull/233 (opened
+  2026-12-20; read on 2026-12-23). Its change of `header_field` covers headers and trailers, its change of `chunk_header` the lines of chunks: both shapes found here. The client's check runs before
+  h11 reads. When a release has the repair and the `tui` extra can ask for it, the limits on spaces in a row can go; **not the whole of `cantus/tui/_framing.py`:** the memory that long lines take is another matter, which that
+  repair does not touch (read, not run). `cantus serve` reads requests with h11 as well; the coordinating session
+  measured it, and it is not in this epic.
+- **For T-0054:** a SOCKS proxy that closes early, or answers with something else, still ends the TUI with `socksio.ProtocolError`. It needs the package `socksio`, which no extra of
+  cantus installs.
+- 2026-12-23, stage 5 coverage report, on the final files.
+
+  | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
+  |---|---|---|---|---|
+  | `IntrospectionClient` against loopback servers, rows 1 to 13 and 21 to 26 | 167 cases in `tests/tui/test_client_answers.py`; R rows red first | `client.py` 99 %, `_framing.py` 100 % of lines and branches in `tests/tui`. 82 mutations, `reports/T-0053/mutations.txt`, each caught | AC-03, AC-04, TR-09 to TR-18, TR-71, R2-1, R2-5, C2-7 | a real proxy product; Windows; the case behind a SOCKS proxy needs `socksio`, which CI does not install: run by hand, passed. **Row 24's memory: the evidence is from one Mac (Python 3.10 and 3.13); CI, on Linux, skips it** |
+  | the same on Python 3.10 with httpx 0.27.0 | by hand, with `test_failed_answers.py`: 207 passed, 1 skipped | - | C2-17 | - |
+  | panes through the pilot, rows 14 to 17 | 49 pairs, every status, the last good data: `tests/tui/test_failed_answers.py` | `app.py` 95 %, `widgets.py` 98 % | AC-05, AC-06, TR-19 to TR-21, TR-72 | TR-20's notices are T-0056's |
+  | exports, row 18; pages, rows 19 and 20 | `test_client_answers.py`, `tests/docs/test_tui_page.py`, red first; the prose was judged at stage 6 | - | C2-13, AC-15 | - |
+  | full suite | 3231 passed, 4 skipped (Python 3.13, macOS), on `e5b73a0`; after it one test changed. The first CI run failed in row 13 on 3.10 and 3.11: a garbage collection of the suite's own objects, repaired in the test | - | - | - |
+
+- Stage 6: `reports/T-0053/stage6.md`, with the outside check of the pull request and the reviews of each repair. Stage 7: `review/security-T-0053.md`; its finding S7-1, the freeze through h11, is fixed here.
+- **Stage 8**, on a wheel built from `e5b73a0` (`reports/T-0053/stage8/`): `control`, `gzip`, `toolarge`, `chunks`, `informational`, `real-server`, `poll-slow`, `quit-poll`,
+  `redirect`, `spaces` and `chunk-spaces` pass; the slowest key took 0.51 s, in `chunks`. On the baseline `e4d6957` seven of them fail: `redirect` ends the TUI and shows the
+  key, and `spaces` leaves it deaf to `q`. Not verified on other terminals or systems.
+- 2026-12-24, **`main` with T-0052 and T-0056 merged in** (`52111d1`, by hand against T-0052's tip, because `main` has it squashed). 3783 passed, 4 skipped; 82 of 82 mutations of this ticket and 48 of 48 of T-0056; Python 3.10 and `socksio` runs pass.
+  - Stage 8 on its wheel (`stage8/merged-build.txt`): 21 of 22 scenarios pass. **`wide-permissions` failed: one press took 1.41 s,** while other programs of this session ran. Compared in turns, on a machine without them, five runs each: 0.41 to 0.46 s with this
+    ticket, 0.41 to 0.63 s without. With a busy machine both go over 1 s, up to 1.7 s (`stage8/wide-permissions-compared.txt`). So it is T-0056's known dependence on load, not this ticket; T-0049 has to show the 1 s on a quiet machine.
+  - The three limits together, against the installed TUI: an answer of exactly 1 MiB, sent at once or over 4.3 s, is drawn with `2089 hidden`; over 6 s Health says `timed out`.
+  - One fresh `harness-reviewer` (`claude-opus-5-6`) on the merge: no P0, no P1, six P2: sentences of the pages about 0.7.1, a missing case, a blank line, this record; fixed, but one repeated case that does no harm.

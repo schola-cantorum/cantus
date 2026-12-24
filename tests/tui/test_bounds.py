@@ -17,7 +17,7 @@ pytest.importorskip("textual")
 from textual.app import App, ComposeResult  # noqa: E402
 
 from cantus.tui.app import CantusTUI  # noqa: E402
-from cantus.tui.client import FetchResult  # noqa: E402
+from cantus.tui.client import COMPRESSED, TIMED_OUT, TOO_LARGE, FetchResult  # noqa: E402
 from cantus.tui.widgets import (  # noqa: E402
     NO_TRACE_TEXT,
     DataflowPane,
@@ -310,7 +310,11 @@ async def test_a_pane_in_another_app_draws_its_border_and_keeps_its_own_title() 
 
 
 @asynchronous
-async def test_a_failed_refresh_leaves_the_notices() -> None:
+@pytest.mark.parametrize(
+    ("error", "status", "health"),
+    [("ConnectError: x", None, "unreachable"), (TIMED_OUT, None, "timed out"), (TOO_LARGE, 200, "sent a response that is too large"), (COMPRESSED, 200, "sent a compressed response")],
+)
+async def test_a_failed_refresh_leaves_the_notices(error: str, status: int | None, health: str) -> None:
     server = client(**{k: v for case in HIDING.values() for k, v in case.items()})
     app = _app(server)
     async with app.run_test(size=(140, 40)) as pilot:
@@ -318,12 +322,13 @@ async def test_a_failed_refresh_leaves_the_notices() -> None:
         before = titles(app)
 
         async def fails() -> FetchResult:
-            return FetchResult(ok=False, error="ConnectError: x")
+            return FetchResult(ok=False, error=error, status=status)
 
         server.snapshot = fails  # type: ignore[method-assign]
         await app.action_refresh()
         await pilot.pause()
         assert titles(app) == before == {**{p: f"{t} · 1 hidden" for p, t in TITLES.items()}, HealthPane: "Health"}
+        assert _drawn_text(app.query_one(HealthPane)).endswith(f"/introspection {health}")
 
 
 # Rows 8 to 14: the two helpers that make lines.

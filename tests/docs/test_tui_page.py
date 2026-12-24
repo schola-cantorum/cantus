@@ -10,7 +10,7 @@ import pytest
 pytest.importorskip("textual")
 
 from cantus.tui._text import escape  # noqa: E402
-from cantus.tui.client import TIMED_OUT, FetchResult  # noqa: E402
+from cantus.tui.client import COMPRESSED, TIMED_OUT, TOO_LARGE, FetchResult  # noqa: E402
 from cantus.tui.widgets import HealthPane, InspectorPane, ToolsPane, format_replay  # noqa: E402
 from tests.tui.test_failed_answers import OK, SwitchableClient  # noqa: E402
 from tests.tui.test_server_values import _app  # noqa: E402
@@ -22,6 +22,9 @@ _DOWN = FetchResult(ok=False, error="ConnectError: x")
 _LATE = FetchResult(ok=False, error=TIMED_OUT)
 _NOT_JSON = FetchResult(ok=False, error="invalid JSON", status=200)
 _REFUSED = FetchResult(ok=False, error="HTTP 401: Authentication required", status=401)
+_TOO_LARGE = FetchResult(ok=False, error=TOO_LARGE, status=200)
+_COMPRESSED = FetchResult(ok=False, error=COMPRESSED, status=200)
+_REDIRECT = FetchResult(ok=False, error="HTTP 302", status=302)
 
 # A line the page quotes, and the answers of /health and /introspection that produce it.
 _QUOTED = {
@@ -30,6 +33,9 @@ _QUOTED = {
     "/introspection sent an invalid response": (OK, _NOT_JSON),
     "— /health unreachable": (_DOWN, OK),
     "/introspection timed out": (OK, _LATE),
+    "/introspection sent a response that is too large": (OK, _TOO_LARGE),
+    "/introspection sent a compressed response": (OK, _COMPRESSED),
+    "/introspection answered HTTP 302": (OK, _REDIRECT),
 }
 
 
@@ -51,7 +57,7 @@ async def test_the_page_quotes_a_line_the_health_pane_draws(line: str) -> None:
 
 @pytest.mark.anyio("asyncio")
 @pytest.mark.parametrize(
-    ("answer", "shown"), [(_REFUSED, "HTTP 401: Authentication required"), (_LATE, "timed out")]
+    ("answer", "shown"), [(_REFUSED, "HTTP 401: Authentication required"), (_LATE, "timed out"), (_TOO_LARGE, TOO_LARGE), (_COMPRESSED, COMPRESSED)]
 )
 async def test_the_page_quotes_what_the_inspector_shows_in_place_of_a_trace(
     answer: FetchResult, shown: str
@@ -87,6 +93,13 @@ def test_the_page_explains_the_question_mark_and_the_escapes(page: str) -> None:
 )
 def test_the_page_no_longer_says_health_shows_reachability_only(page: str, old: str) -> None:
     assert old not in (_ROOT / page).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("page", _PAGES)
+def test_the_page_states_the_most_that_an_answer_can_have(page: str) -> None:
+    row = next(line for line in (_ROOT / page).read_text(encoding="utf-8").splitlines() if "too large` |" in line)
+    assert "1 MiB" in row and "1,048,576" in row
+    assert "for each answer" in row or "每個回應" in row
 
 
 @pytest.mark.anyio("asyncio")

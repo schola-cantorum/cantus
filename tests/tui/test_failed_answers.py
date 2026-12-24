@@ -117,3 +117,87 @@ async def test_the_inspector_says_why_there_is_no_trace(answer: FetchResult, tra
         await pilot.pause()
 
         assert _drawn(app)[InspectorPane] == f"run r1 · tool:add · running\n\n{trace}"
+
+
+# T-0053: every pair of results, and the two reasons with every status.
+
+TOO_LARGE = FetchResult(ok=False, error="response too large", status=200)
+COMPRESSED = FetchResult(ok=False, error="compressed response", status=200)
+UNAUTHORIZED = FetchResult(ok=False, error="HTTP 401: Authentication required", status=401)
+
+# result: (what /health gives, its line; what /introspection gives, its lines)
+RESULTS: dict[str, tuple[FetchResult | None, str, FetchResult | None, str]] = {
+    "ok": (OK, UP, OK, RUNS.removeprefix("\n")),
+    "down": (DOWN, "— /health unreachable", DOWN, "/introspection unreachable"),
+    "refused": (
+        UNAUTHORIZED, "— /health answered HTTP 401: Authentication required",
+        UNAUTHORIZED, "/introspection answered HTTP 401: Authentication required",
+    ),
+    "not json": (NOT_JSON, "— /health sent an invalid response", NOT_JSON, "/introspection sent an invalid response"),
+    "late": (LATE, "— /health timed out", LATE, "/introspection timed out"),
+    "too large": (
+        TOO_LARGE, "— /health sent a response that is too large",
+        TOO_LARGE, "/introspection sent a response that is too large",
+    ),
+    "compressed": (
+        COMPRESSED, "— /health sent a compressed response", COMPRESSED, "/introspection sent a compressed response",
+    ),
+}
+
+
+def _set(client: SwitchableClient, good: dict[str, FetchResult], **answers: FetchResult | None) -> None:
+    client.answers = {**good, **{name: answer for name, answer in answers.items() if answer is not None}}
+
+
+@pytest.mark.anyio("asyncio")
+async def test_the_health_pane_has_a_text_for_every_pair_of_results() -> None:
+    client = SwitchableClient()
+    good, app = dict(client.answers), _app(client)  # type: ignore[arg-type]
+    seen, expected = {}, {}
+    async with app.run_test(size=(160, 50)) as pilot:
+        for one, (health, first, _, _) in RESULTS.items():
+            for other, (_, _, snapshot, rest) in RESULTS.items():
+                _set(client, good, health=health, snapshot=snapshot)
+                await app.action_refresh()
+                await pilot.pause()
+                seen[one, other] = _drawn(app)[HealthPane]
+                expected[one, other] = f"{first}\n{rest}"
+    expected["down", "down"] = "— down (server unreachable)"
+
+    assert len(seen) == 49
+    assert seen == expected
+
+
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize("status", [200, 401, 404, 500])
+@pytest.mark.parametrize("error", ["response too large", "compressed response"])
+async def test_the_two_reasons_read_the_same_for_every_status(error: str, status: int) -> None:
+    client = SwitchableClient()
+    app = _app(client)  # type: ignore[arg-type]
+    async with app.run_test(size=(160, 50)) as pilot:
+        await pilot.pause()  # one good refresh, so that a run is selected
+        client.answers = dict.fromkeys(client.answers, FetchResult(ok=False, error=error, status=status))
+        await app.action_refresh()
+        await pilot.pause()
+        drawn = _drawn(app)
+
+    said = "a response that is too large" if "large" in error else "a compressed response"
+    assert drawn[HealthPane] == f"— /health sent {said}\n/introspection sent {said}"
+    header, blank, trace = drawn[InspectorPane].splitlines()
+    assert header.startswith("run r1 ·") and (blank, trace) == ("", error)
+
+
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize("name", ["late", "too large", "compressed"])
+async def test_the_other_panes_keep_the_last_good_data(name: str) -> None:
+    client = SwitchableClient()
+    app = _app(client)  # type: ignore[arg-type]
+    async with app.run_test(size=(160, 50)) as pilot:
+        await pilot.pause()
+        before = _drawn(app)
+        client.answers["snapshot"] = RESULTS[name][2] or client.answers["snapshot"]
+        await app.action_refresh()
+        await pilot.pause()
+
+        assert before == GOOD
+        assert _drawn(app) == {**GOOD, HealthPane: f"{UP}\n{RESULTS[name][3]}"}

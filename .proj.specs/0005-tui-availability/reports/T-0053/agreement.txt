@@ -1,0 +1,3 @@
+seed 1: 78634 good answers, none refused, all read whole; 78634 bad ones {'refused': 51734, 'h11': 15525, 'more': 11163, 'end': 212}; longest call 0.004 s
+seed 2: 78684 good answers, none refused, all read whole; 78684 bad ones {'refused': 51469, 'more': 10994, 'h11': 16014, 'end': 207}; longest call 0.003 s
+seed 3: 78562 good answers, none refused, all read whole; 78562 bad ones {'refused': 51298, 'more': 11133, 'h11': 15905, 'end': 226}; longest call 0.003 s

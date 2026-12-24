@@ -173,6 +173,15 @@ def bad_token(name: str, output: str, end: Quit, *, secret: str, message: str) -
     return Measured(name, failed=failed, quit=end, status="1")
 
 
+def redirect(name: str, outputs: Sequence[str], secret: str) -> Measured:
+    """`cantus tui` met a redirect that httpx cannot use; ``outputs`` are all that the terminal held, at two moments.
+
+    A crash is drawn in boxes, which can break the secret over two lines, so frames and spaces do not count.
+    """
+    times = max(re.sub(r"[\s\u2500-\u257f|]", "", text).count(secret) for text in outputs)
+    return Measured(name, failed=[f"the credential is {times} times in the output"] if times else [])
+
+
 def real_server(calls: Sequence[int | None], traces: Sequence[str], own: Sequence[Sequence[str]]) -> Measured:
     """``calls`` are the HTTP statuses of the Tool calls; ``own`` is what each run's Inspector must hold.
 
