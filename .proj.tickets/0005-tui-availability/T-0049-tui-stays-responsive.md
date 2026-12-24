@@ -2,7 +2,7 @@
 id: T-0049
 title: Keys keep working while requests run
 epic: 0005-tui-availability
-status: processing
+status: done
 blocked_by: [T-0052]
 ---
 
@@ -87,3 +87,19 @@ The four runs of `measure/keys.py` (above), with their output in this ticket's r
     `aclose` is not a call in this sense: an exception from it comes out of `app.run()`, as before, and then takes the place of the traceback of a crash.
   - An injected client has to raise an `Exception`. With another `BaseException`, such as that of `pytest.fail` (not `SystemExit` or `KeyboardInterrupt`, which end the program, nor `CancelledError`, after which the next refresh asks again), the worker is gone without a word, and with it the refreshes.
   - The shipped client: an exception that it does not turn into a `FetchResult`, such as those of `socksio`, is not shown or logged when it meets the cancellation of its call.
+- 2026-12-24, **stage 5 coverage report**, on the final files.
+
+  | Seam | Tests | Measured | Acceptance criterion | Uncovered, and why |
+  |---|---|---|---|---|
+  | `CantusTUI` through the pilot with a client that the test holds, rows 1 to 16 | `tests/tui/test_background.py`, 142 cases; the rebuild's events in the same file | with three older files of `tests/tui`: every line of `app.py`, 97 % with branches. 44 mutations, `reports/T-0049/mutations.txt`, each caught | AC-07, AC-08, AC-13, TR-22 to TR-31, TR-33, TR-34, TR-42, TR-43, TR-53, TR-55, TR-73, TR-74, TR-76, C2-4, R2-9, C2-13 | a name lookup that hangs after `q`; Windows |
+  | `app.run()` in a process of its own: leaving, leaving with a client that fails, a crash | in the same file, 6 cases | - | AC-13, AC-14 | - |
+  | exceptions and subclasses, rows 17 and 18 | in the same file | - | AC-14, K2-3, K2-4 | - |
+  | pages, row 19 | `tests/docs/test_tui_page.py`; the prose was judged in the reviews | - | AC-15, TR-58, TR-59 | - |
+  | full suite | 3927 passed, 4 skipped (Python 3.13, macOS), on `e6a5dd8`; after it two tests got more assertions, and pass | - | - | - |
+  | the same on Python 3.10 with httpx 0.27.0 | `test_background.py`, `test_client_deadline.py`: 178 passed, 23 skipped (eager tasks need 3.12) | - | - | - |
+
+  Red and green, counted before the reviews: on the code before this ticket 104 of 113 cases failed. The cases for a client that fails while leaving were red before their change, 47 of them, then 3, 1 and 20 for the three repairs that the reviews asked for.
+- Stage 6: `reports/T-0049/stage6.md`, with the four reviews of what changed after it. Stage 7: `review/security-T-0049.md`; no finding is open here, C2 is T-0054's.
+- **Stage 8**, on the wheel of `00a5872` (`reports/T-0049/stage8/`), in tmux on one Mac: all 31 scenarios pass on Python 3.13, the slowest key took 0.50 s; `control` and the four `quit-` scenarios pass on Python 3.10. On the wheel of #110 (`5340198`) nine of the ten scenarios of this ticket fail:
+  keys and `q` take 3.6 to 5.2 s, and `late-answer` shows r0 after r1; `quit-poll` passes there too. Not verified on other terminals or systems.
+- **M4's 1 s is met** (`reports/T-0049/measure/keys-last-wheel.txt`, same wheel): `poll` and `r`, at 140x40 and 80x24, each status 0: **0 of 160 presses over 1 s, the slowest 0.93 s.** `r` at 80x24 had status 2 once (no quiet machine, no result) and passed on its second run. On a busy machine a key can take longer (T-0056, T-0053).

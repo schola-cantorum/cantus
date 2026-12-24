@@ -1,0 +1,26 @@
+# The runs of the acceptance criterion (M4): keys.py (T-0056/measure), CPython 3.13.11, the wheel of 00a5872; later commits change records only.
+# In order, each output kept. `r` at 80x24 found no quiet machine the first time (status 2, no press counted) and was run again once.
+# Left out: tracebacks of the test server when the TUI quits.
+# 2026-12-24 12:04, macOS-27.2.1-arm64-arm-64bit-Mach-O, Python 3.13.11; cantus/tui sha256 70348ed31fc333c1, textual 8.2.8, rich 15.0.0
+r    140x40  `3`: 0.62 / 0.63 / 0.73, over 1 s 0 of 20;  `5`: 0.23 / 0.66 / 0.76, over 1 s 0 of 20;  quiet: yes (load 1.8 -> 2.6, additions 0.088 -> 0.090 s); 0 `r` without a refresh
+     `3` 0.70 0.71 0.63 0.63 0.63 0.71 0.62 0.63 0.63 0.71 0.71 0.63 0.63 0.64 0.72 0.63 0.63 0.64 0.73 0.71
+     `5` 0.76 0.75 0.57 0.67 0.64 0.75 0.58 0.65 0.65 0.75 0.75 0.23 0.67 0.62 0.75 0.23 0.65 0.30 0.73 0.75
+status 0
+# 2026-12-24 12:05, macOS-27.2.1-arm64-arm-64bit-Mach-O, Python 3.13.11; cantus/tui sha256 70348ed31fc333c1, textual 8.2.8, rich 15.0.0
+r    80x24   NO RESULT: the machine was not quiet for five minutes; load 1.9, additions 0.127 s
+status 2
+# 2026-12-24 12:10, macOS-27.2.1-arm64-arm-64bit-Mach-O, Python 3.13.11; cantus/tui sha256 70348ed31fc333c1, textual 8.2.8, rich 15.0.0
+poll 140x40  `3`: 0.63 / 0.65 / 0.72, over 1 s 0 of 20;  `5`: 0.22 / 0.23 / 0.30, over 1 s 0 of 20;  quiet: yes (load 1.9 -> 2.2, additions 0.077 -> 0.079 s)
+     `3` 0.63 0.71 0.64 0.69 0.64 0.70 0.65 0.71 0.64 0.65 0.63 0.65 0.65 0.65 0.65 0.63 0.65 0.65 0.72 0.64
+     `5` 0.23 0.23 0.22 0.23 0.22 0.23 0.23 0.23 0.29 0.24 0.30 0.23 0.29 0.23 0.30 0.22 0.30 0.23 0.23 0.22
+status 0
+# 2026-12-24 12:11, macOS-27.2.1-arm64-arm-64bit-Mach-O, Python 3.13.11; cantus/tui sha256 70348ed31fc333c1, textual 8.2.8, rich 15.0.0
+poll 80x24   `3`: 0.06 / 0.69 / 0.72, over 1 s 0 of 20;  `5`: 0.22 / 0.24 / 0.47, over 1 s 0 of 20;  quiet: yes (load 2.1 -> 2.2, additions 0.088 -> 0.090 s)
+     `3` 0.63 0.64 0.70 0.65 0.06 0.72 0.64 0.69 0.72 0.65 0.70 0.71 0.65 0.70 0.71 0.65 0.70 0.72 0.65 0.69
+     `5` 0.29 0.24 0.24 0.24 0.47 0.23 0.24 0.23 0.23 0.23 0.23 0.23 0.24 0.24 0.24 0.24 0.22 0.24 0.24 0.23
+status 0
+# 2026-12-24 12:12, macOS-27.2.1-arm64-arm-64bit-Mach-O, Python 3.13.11; cantus/tui sha256 70348ed31fc333c1, textual 8.2.8, rich 15.0.0
+r    80x24   `3`: 0.64 / 0.68 / 0.72, over 1 s 0 of 20;  `5`: 0.57 / 0.78 / 0.93, over 1 s 0 of 20;  quiet: yes (load 2.4 -> 2.2, additions 0.088 -> 0.088 s); 0 `r` without a refresh
+     `3` 0.71 0.66 0.71 0.64 0.71 0.64 0.70 0.64 0.70 0.66 0.71 0.65 0.70 0.64 0.70 0.64 0.64 0.72 0.64 0.72
+     `5` 0.78 0.90 0.78 0.92 0.77 0.66 0.78 0.66 0.78 0.93 0.84 0.92 0.87 0.65 0.85 0.65 0.57 0.76 0.57 0.78
+status 0
