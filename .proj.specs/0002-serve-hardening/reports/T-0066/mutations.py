@@ -1,0 +1,334 @@
+"""T-0066, stage 5: the mutations of the test plan. Each runs in a copy, against the tests it names.
+
+Run from the repository root: `.venv/bin/python <this file> <scratch folder>`.
+"""
+
+import concurrent.futures as cf
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+root = os.getcwd()
+D = sys.argv[1]
+F = "cantus/serve/channels/_realtime.py"
+NOT_STOP = "                if code in _CLOSE_CODES_THAT_STOP:\n"
+REFUSE = "            self._identify_failures = 0\n            data ="
+ATT = "                attempts += 1\n            except _ResumableError"
+
+
+def codes_out(c):
+    return (
+        f"row 1: {c} taken out",
+        "forbids_reconnecting",
+        NOT_STOP,
+        f"                if code in _CLOSE_CODES_THAT_STOP and code != {c}:\n",
+    )
+
+
+M = [
+    *[codes_out(c) for c in (4004, 4010, 4011, 4012, 4013, 4014)],
+    (
+        "row 2: codes count only before the first READY",
+        "at_any_point",
+        NOT_STOP,
+        "                if code in _CLOSE_CODES_THAT_STOP and not self._can_resume():\n",
+    ),
+    (
+        "row 3: every code from 4000 on stops",
+        "every_other_end",
+        NOT_STOP,
+        "                if (code or 0) >= 4000:\n                    _log_stopped('x', 'y')\n                    return\n"
+        + NOT_STOP,
+    ),
+    (
+        "row 3: 4006 stops",
+        "every_other_end",
+        NOT_STOP,
+        "                if code == 4006:\n                    _log_stopped('x', 'y')\n                    return\n"
+        + NOT_STOP,
+    ),
+    (
+        "row 3: a missing close frame stops",
+        "every_other_end",
+        NOT_STOP,
+        "                if code is None:\n                    _log_stopped('x', 'y')\n                    return\n"
+        + NOT_STOP,
+    ),
+    (
+        "row 3b: the sent code is read",
+        "received_close_code",
+        "exc.rcvd is not None:\n        return exc.rcvd.code",
+        "exc.sent is not None:\n        return exc.sent.code",
+    ),
+    (
+        "row 4: 4004 and 4014 exchanged",
+        "cause_and_the_remedy",
+        "                    _log_stopped(*_CLOSE_CODES_THAT_STOP[code])\n",
+        "                    _log_stopped(*_CLOSE_CODES_THAT_STOP[{4004: 4014, 4014: 4004}.get(code, code)])\n",
+    ),
+    (
+        "row 4: the old line printed as well",
+        "cause_and_the_remedy",
+        "                    _log_stopped(*_CLOSE_CODES_THAT_STOP[code])\n",
+        "                    _log_stopped(*_CLOSE_CODES_THAT_STOP[code])\n                    logger.warning('Discord Gateway unexpected error: %s', exc)\n",
+    ),
+    (
+        "row 5: exponent not bounded",
+        "no_number",
+        "2 ** min(attempts - 1, _MAX_BACKOFF_EXPONENT)",
+        "2 ** (attempts - 1)",
+    ),
+    (
+        "row 5: the wait reset at RESUMED",
+        "no_number|a_minute|over_the_limit",
+        "            await self._backoff_sleep(self._reconnect_delay(attempts))",
+        "            attempts = 1 if self._resumed else attempts\n                await self._backoff_sleep(self._reconnect_delay(attempts))",
+    ),
+    (
+        "row 5: a wrap to 1 s at the 1024th",
+        "no_number",
+        "min(attempts - 1, _MAX_BACKOFF_EXPONENT)",
+        "min((attempts - 1) % 1023, _MAX_BACKOFF_EXPONENT)",
+    ),
+    ("row 6: no reset at READY", "in_a_row", REFUSE, "            data ="),
+    ("row 6: reset only where op 9 follows READY", "in_a_row", None, None),
+    (
+        "row 6: a refused RESUME counts",
+        "in_a_row",
+        'raise _ResumableError(\n                                    "RESUME rejected',
+        'raise _IdentifyRejectedError(\n                                    "RESUME rejected',
+    ),
+    (
+        "row 6: stop at 9",
+        "in_a_row",
+        "_DEFAULT_MAX_IDENTIFY_FAILURES: Final[int] = 10",
+        "_DEFAULT_MAX_IDENTIFY_FAILURES: Final[int] = 9",
+    ),
+    (
+        "row 6: stop at 11",
+        "in_a_row",
+        "_DEFAULT_MAX_IDENTIFY_FAILURES: Final[int] = 10",
+        "_DEFAULT_MAX_IDENTIFY_FAILURES: Final[int] = 11",
+    ),
+    (
+        "row 7: op 9 true counts",
+        "between_refusals",
+        'raise _ResumableError("invalid session (retryable)")',
+        'raise _IdentifyRejectedError("invalid session (retryable)")',
+    ),
+    (
+        "row 7: a resumable end resets",
+        "between_refusals",
+        '                logger.info("Discord Gateway resumable error: %s", exc)\n',
+        '                self._identify_failures = 0\n                logger.info("Discord Gateway resumable error: %s", exc)\n',
+    ),
+    (
+        "row 7: another code or a lost connection resets",
+        "between_refusals",
+        '                logger.warning("Discord Gateway unexpected error: %s", exc)\n',
+        '                self._identify_failures = 0\n                logger.warning("Discord Gateway unexpected error: %s", exc)\n',
+    ),
+    (
+        "row 7: a lost connection counts",
+        "between_refusals",
+        '                logger.warning("Discord Gateway unexpected error: %s", exc)\n',
+        '                self._identify_failures += code is None\n                logger.warning("Discord Gateway unexpected error: %s", exc)\n',
+    ),
+    (
+        "row 8: the id is kept",
+        "neither_a_refusal",
+        "                            if self._ready:\n                                self._forget_session()\n",
+        "                            if self._ready:\n",
+    ),
+    (
+        "row 8: it counts as a refusal",
+        "neither_a_refusal",
+        '                                raise _ResumableError("session ended by Discord (op 9)")',
+        '                                self._identify_failures += 1\n                                raise _ResumableError("session ended by Discord (op 9)")',
+    ),
+    (
+        "row 8: INFO instead of WARNING",
+        "starts_over",
+        '                    logger.warning(\n                        "Discord Gateway: there',
+        '                    logger.info(\n                        "Discord Gateway: there',
+    ),
+    (
+        "row 8: the warning also at a stop",
+        "normal_stop",
+        "if not self._can_resume() and not self._stop_event.is_set():",
+        "if not self._can_resume():",
+    ),
+    (
+        "row 9: the id dropped only after a RESUME",
+        "asks_for_a_new",
+        "if code in _CLOSE_CODES_FOR_A_NEW_SESSION:",
+        "if code in _CLOSE_CODES_FOR_A_NEW_SESSION and not self._ready:",
+    ),
+    (
+        "row 10: interval 60",
+        "limit_of_a_day|runs_from",
+        "SECONDS: Final[float] = 120.0",
+        "SECONDS: Final[float] = 60.0",
+    ),
+    (
+        "row 10: interval 80",
+        "limit_of_a_day",
+        "SECONDS: Final[float] = 120.0",
+        "SECONDS: Final[float] = 80.0",
+    ),
+    (
+        "row 10: 120 s from the fourth attempt on",
+        "limit_of_a_day",
+        "            interval = min(_MAX_IDENTIFY_INTERVAL_SECONDS, growth)",
+        "            interval = _MAX_IDENTIFY_INTERVAL_SECONDS if attempts >= 4 else growth",
+    ),
+    (
+        "row 10: the wait reset at READY",
+        "limit_of_a_day|over_the_limit",
+        "            await self._backoff_sleep(self._reconnect_delay(attempts))",
+        "            attempts = 1 if self._ready else attempts\n                await self._backoff_sleep(self._reconnect_delay(attempts))",
+    ),
+    (
+        "row 11b: a plain cap of 120",
+        "a_minute",
+        "interval - (monotonic() - self._last_identify_at)",
+        "interval",
+    ),
+    (
+        "row 11b: a RESUME recorded as a login",
+        "a_minute",
+        "                resuming = self._can_resume()\n",
+        "                resuming = self._can_resume()\n                self._last_identify_at = monotonic()\n",
+    ),
+    (
+        "row 12: a message with the token",
+        "the_token",
+        '                logger.warning("Discord Gateway unexpected error: %s", exc)\n',
+        '                logger.warning("Discord Gateway unexpected error: %s %s", exc, bot_token)\n',
+    ),
+    (
+        "row 13: the wait swallows the cancel",
+        "cancelling",
+        "                await self._backoff_sleep(self._reconnect_delay(attempts))\n",
+        "                with contextlib.suppress(asyncio.CancelledError):\n                    await self._backoff_sleep(self._reconnect_delay(attempts))\n",
+    ),
+    (
+        "row 14: the stop raises",
+        "leaves_the_server",
+        "                    _log_stopped(*_CLOSE_CODES_THAT_STOP[code])\n                    return\n",
+        "                    _log_stopped(*_CLOSE_CODES_THAT_STOP[code])\n                    raise\n",
+    ),
+    (
+        "row 15: the start of the stop message changed",
+        "DOCS",
+        '"Discord bot stopped: %s',
+        '"The Discord bot has stopped: %s',
+    ),
+    (
+        "row 15: the start of the warning changed",
+        "DOCS",
+        "there is no session to continue, so the bot logs in ",
+        "the session is gone, so the bot logs in ",
+    ),
+    ("control, unmutated", "", "", ""),
+]
+
+
+def one(i):
+    name, k, a, b = M[i]
+    d = f"{D}/mut/{i}"
+    shutil.rmtree(d, ignore_errors=True)
+    for x in ("cantus", "tests"):
+        shutil.copytree(x, f"{d}/{x}", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copy("pyproject.toml", d)
+    os.symlink(f"{root}/docs", f"{d}/docs")
+    subprocess.run(["git", "init", "-q"], cwd=d, check=True)  # tests/docs asks Git
+    s = open(f"{d}/{F}").read()
+
+    def r(a, b):
+        nonlocal s
+        assert s.count(a) == 1, (name, s.count(a))
+        s = s.replace(a, b)
+
+    if "only where op 9 follows" in name:
+        r(REFUSE, "            data =")
+        r(
+            "                            if self._ready:\n",
+            "                            if self._ready:\n                                self._identify_failures = 0\n",
+        )
+    elif "reset at RESUMED" in name:
+        r(a, b)
+        r(
+            "        self._ready = False\n\n        async",
+            "        self._ready = False\n        self._resumed = False\n\n        async",
+        )
+        r(
+            '        if frame.get("t") == "READY":',
+            '        self._resumed = frame.get("t") == "RESUMED" or getattr(self, "_resumed", False)\n        if frame.get("t") == "READY":',
+        )
+    elif a:
+        r(a, b)
+    open(f"{d}/{F}", "w").write(s)
+    files = (
+        ["tests/docs/test_discord_page.py"]
+        if k == "DOCS"
+        else ["tests/serve/channels/test_realtime_reconnect.py"]
+        + (["tests/docs/test_discord_page.py"] if not k else [])
+    )
+    out = subprocess.run(
+        [
+            f"{root}/.venv/bin/python",
+            "-m",
+            "pytest",
+            "-q",
+            "--no-cov",
+            "-p",
+            "no:cacheprovider",
+            "-W",
+            "ignore",
+            "--tb=line",
+            "-x",
+            *(["-k", k.replace("|", " or ")] if k not in ("", "DOCS") else []),
+            *files,
+        ],
+        cwd=d,
+        env={**os.environ, "PYTHONPATH": d + os.environ.get("EXTRA", "")},
+        capture_output=True,
+        text=True,
+    ).stdout
+    names = re.findall(r"^FAILED \S+?::(.+)$", out, re.M)
+    shutil.rmtree(d)
+    line = (re.findall(r"^E  +(.+)$", out, re.M) or ["?"])[0][:110]
+    if not k:
+        return f"{name}: {out.strip().splitlines()[-1].strip('= ')}"
+    new = (
+        next(
+            (
+                x.strip()
+                for x in b.splitlines()
+                if x.strip() and x not in a.splitlines()
+            ),
+            "",
+        )
+        if a
+        else "see the runner"
+    )
+    return f"{'KILLED  ' if names else 'SURVIVED'} {name}\n           changed: {new[:110]}\n           by: {' '.join(names)[:150]}\n           {line}"
+
+
+def timed(i):
+    start = time.monotonic()
+    text = one(i)
+    print(f"{time.monotonic() - start:4.0f} s  {M[i][0]}", file=sys.stderr, flush=True)
+    return text
+
+
+with cf.ThreadPoolExecutor(8) as p:
+    res = list(p.map(timed, range(len(M))))
+print("\n".join(res))
+killed = sum(x.startswith("KILLED") for x in res)
+survived = sum(x.startswith("SURV") for x in res)
+print(f"{killed} killed, {survived} survived, of {len(M) - 1}")

@@ -2,7 +2,7 @@
 id: T-0066
 title: The Discord gateway client stops retrying what cannot succeed, and never goes offline for good by counting
 epic: 0002-serve-hardening
-status: processing
+status: review
 blocked_by: []
 ---
 
