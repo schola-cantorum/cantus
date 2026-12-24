@@ -1,0 +1,20 @@
+websockets 13.1
+4004 at recv: ConnectionClosedError rcvd 4004 sent 4004
+4004 at send: ConnectionClosedError rcvd 4004 sent 4004
+4004 at iter: ConnectionClosedError rcvd 4004 sent 4004
+1000 at iter: iterator ended
+websockets 14.2
+4004 at recv: ConnectionClosedError rcvd 4004 sent 4004
+4004 at send: ConnectionClosedError rcvd 4004 sent 4004
+4004 at iter: ConnectionClosedError rcvd 4004 sent 4004
+1000 at iter: iterator ended
+websockets 16.0
+4004 at recv: ConnectionClosedError rcvd 4004 sent 4004
+4004 at send: ConnectionClosedError rcvd 4004 sent 4004
+4004 at iter: ConnectionClosedError rcvd 4004 sent 4004
+1000 at iter: iterator ended
+websockets 17.4
+4004 at recv: ConnectionClosedError rcvd 4004 sent 4004
+4004 at send: ConnectionClosedError rcvd 4004 sent 4004
+4004 at iter: ConnectionClosedError rcvd 4004 sent 4004
+1000 at iter: iterator ended

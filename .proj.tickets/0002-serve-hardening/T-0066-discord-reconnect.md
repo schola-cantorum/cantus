@@ -8,8 +8,8 @@ blocked_by: []
 
 ## Context
 
-The user agreed on 2026-12-23 (「按照建議」, to a question that included 「開 T-0066（修 Discord 重連）」; relayed by the coordinating session) that this ticket is opened now. **Scope, design and path are not
-decided.** Nobody implements it before the user has answered the questions in the last section. It is a known issue in the 0.7.1 CHANGELOG (`:100`) and chain-05 of `.proj.specs/_reports/release-v0.7.1-security.md`, rated **low**. (T-0065 is chain-01, medium.)
+The user agreed on 2026-12-23 (「按照建議」, to a question that included 「開 T-0066（修 Discord 重連）」; relayed by the coordinating session) that this ticket is opened now. On 2026-12-24 the user chose
+path D; see "The decision". It is a known issue in the 0.7.1 CHANGELOG (`:100`) and chain-05 of `.proj.specs/_reports/release-v0.7.1-security.md`, rated **low**. (T-0065 is chain-01, medium.)
 
 It sits in the closed epic 0002 for the reason T-0065 does: `0000-maintenance` cannot hold a runtime change, and any other epic directory needs a spec first. It moves to the epic that takes it up.
 
@@ -96,7 +96,26 @@ The channel cannot send at all under `cantus serve` (OQ-011). LINE and Telegram 
   price of one more HTTP call and failure path.
 - **For comparison, discord.py** (`master`, read through a summarising tool on 2026-12-23): no maximum number of reconnects; 4014 raises an exception of its own, and other close codes that reach that handler, except 1000, are raised too; the backoff resets when 2048 s have passed since the last wait.
 
+## The decision
+
+The coordinating session put questions 1 to 4 of the last section to the user with all options and the recommendations, and asked: 「T-0066 要照建議走 D，並採用第 2 到第 4 題的建議嗎？」 The user, on 2026-12-24: 「…T-0066 照建議先做小修正」 (relayed by that session,
+which left out words before "T-0066").
+
+**This is an exception to the pipeline.** What it covers, and nothing else:
+
+- **Skipped:** stage 2 (spec) and stage 3 (four-axis review). **Not skipped:** the test plan's approval, stage 6, stage 7, stage 8, the approval of the merge. The coordinating session reviews design and test plan independently to make up for the gap.
+- **Changed:** the four changes of path D below. Anything beyond them needs the user's word again.
+- **Question 3, A:** on a wrong token or intent the bot stops reconnecting at once and prints the reason and the remedy; the rest of the server goes on.
+- **Question 4, A:** a stopped bot shows in the log only; `/health` and `/introspection` do not change.
+- **As question 5, A:** only behaviour is promised, no log text and no setting. The coordinating session names this as part of what it put to the user; its question spoke of the 2nd to 4th.
+- **The price the user was told:** no spec, no four-axis review, a larger exception than T-0060's, and about 6 minutes of refused logins in a row still stop the bot, with a message.
+- **Not answered:** question 1, whether students run Discord bots now. Questions 6 to 8 belong to paths A and B and stay open for OQ-011's epic.
+
+Design and test plan: `.proj.specs/0002-serve-hardening/reports/T-0066/test-plan.md`.
+
 ## Paths
+
+As they were put to the user; D was chosen.
 
 | | A: small epic of its own, with T-0065 | B: epic for T-0066 only | C: under a later epic (0003, or OQ-011's worker epic) | D: small fix now, the rest later; an exception by the user |
 |---|---|---|---|---|
@@ -109,7 +128,7 @@ The channel cannot send at all under `cantus serve` (OQ-011). LINE and Telegram 
 | Release | one after 0.7.1; it may not be ready with epic 0005, and then either waits | the same | 0003 is expected as 0.8.0, which waits for Colab | can go with epic 0005's |
 | Against it | most work before the first fix; its place before 0003 in ADR-0017's order needs the user's word | nearly A's cost for less | known defect stays for months | no independent review of the approach; the rest still needs a home |
 
-**D in full**, small because it adds one number and no mechanism:
+**D in full**, small because it adds one number (and, in the design, one timestamp):
 
 1. the six codes end the loop, with a message that names the cause and the remedy;
 2. the exponent is bounded, so nothing overflows. The backoff is **not** reset, so no faster IDENTIFYs than today;
@@ -129,14 +148,20 @@ A is better if the user wants the channels settled before 0003 or wants T-0065 s
 
 ## Deliverable
 
-Open until the user has chosen. In any path: the client ends its loop on the codes that say stop, with a message that names the cause; no count that adds up over the whole run takes a bot offline (whether refusals in a row still may is question 7); and what the pages say is true again
-(`docs/site/channels/discord.md:76` and `:174`, the zh-tw mirror `:76` and `:172`, the known issue in the CHANGELOG, `docs/migrations/MIGRATION_v0.4.5_to_v0.4.6.md:92`, the docstrings at `_realtime.py:85` and `:127`, and, if the limit of ten changes, the comment at `googlechat.py:65`).
+Path D. The client ends its loop on the codes that say stop, with a message that names the cause; no count that adds up over the whole run takes a bot offline (ten refusals in a row still do); and what the pages say is true again
+(`docs/site/channels/discord.md:76` and `:174`, the zh-tw mirror `:76` and `:172`, the docstrings at `_realtime.py:85` and `:127`), with a CHANGELOG `[Unreleased]` entry. The published 0.7.1 entry and the 0.4.6 guide stay as they are.
 
 ## Acceptance criteria
 
-To be written with the spec (A to C) or with the test plan (D). The spec of epic 0002 does not cover this behaviour. Expected to change: `test_exponential_backoff` and `test_ten_failures_stop_without_raise` in
-`tests/serve/channels/test_realtime_gateway.py`. Stage 8 can use a real `cantus serve` against a fake gateway, as `real_serve.sh` does; against the real Discord it stays unverified (OQ-001). If D7 is taken up, a URL
-received from the gateway decides where the bot token is sent, so it needs a check of scheme and host.
+No spec stands behind these; they come from the user's decision and the design.
+
+- **AC-1** After a close with 4004, 4010, 4011, 4012, 4013 or 4014, at any point of a session, the client connects no more, prints one message with the cause and the remedy, and `connect()` returns without an exception. The server keeps answering.
+- **AC-2** No number of disconnects ends the client by itself or raises.
+- **AC-3** The client stops after ten refused IDENTIFYs with no READY in between, with a message, and not for any other count. A session that was ready and is then invalidated is no refusal, and its id is not used again.
+- **AC-4** One start sends fewer than 1000 IDENTIFYs in any 24 hours, whatever the gateway does.
+- **AC-5** No message, exception text or `last_error` contains the bot token.
+- **AC-6** Cancelling `connect()` propagates, and `stop()` still ends it (ADR-0002).
+- **AC-7** The Discord page and its mirror say what now happens, and promise no log line that does not exist. The CHANGELOG has an `[Unreleased]` entry.
 
 ## 給使用者（zh-TW）
 
@@ -145,7 +170,9 @@ received from the gateway decides where the bot token is sent, so it needs a che
 1. bot token 填錯，或沒在 Discord 後台開啟 MESSAGE CONTENT INTENT 時，它會一直重試，大約 17 小時後才無聲停止。Discord 的文件說這兩種情況不該重連，也說 24 小時內登入滿 1000 次會重設 token；token 填錯的登入算不算在內，文件沒寫。
 2. 斷線次數從啟動後一路累加，連線成功也不歸零，所以正常的 bot 也可能離線，直到重新啟動 server：累計第 1025 次斷線，或累計第 10 次被 Discord 拒絕登入或作廢連線。前者發生時 log 完全沒有訊息，`/health` 仍回報 `ok`。另外，第 7 次斷線之後，每次重連都要等 60 秒。
 
-連線行為是用模擬的 gateway 在本機實測（略過等待時間），沒有連到 Discord；1000 次的規則來自 Discord 的文件。程式還沒有改。
+連線行為是用模擬的 gateway 在本機實測（略過等待時間），沒有連到 Discord；1000 次的規則來自 Discord 的文件。
+
+**你在 2026-12-24 選了問題 2 的 D，以及問題 3、4 的建議；只承諾行為、不加設定（問題 5 的建議）。** 問題 1 還沒有回答，問題 6 到 8 留給之後的 epic。以下保留當時的說明。
 
 還有一件事會影響急不急：**照目前教學頁做出來的 Discord bot 會上線，但不會回話**，因為教學裡的 worker 跑在另一個程式，收不到訊息。這是已知的另一個問題（OQ-011），排在後面的 epic。只修重連，不會讓它開始回話。
 
@@ -206,4 +233,5 @@ received from the gateway decides where the bot token is sent, so it needs a che
 
 - 2026-12-23: opened. The status is `processing` because the preparation is claimed and waits at a user gate; `todo` would put it on the frontier, and `pending` records a decision to pause that the user has not made.
 - 2026-12-23: run by this session: the scripts in `reports/T-0066/` (`close_codes_and_google_chat.py` also with websockets 15.0.1, 16.0 and 17.4, `session_ends.py` also with 17.4, same result); `tests/serve/channels/test_realtime_gateway.py`, `test_realtime_lifecycle.py` and `test_googlechat_pubsub_loop.py` (30 passed). Read only: Discord's pages, the Google library, everything marked "read". Not run: Linux, Windows, the real Discord, an installed wheel.
+- 2026-12-24: design and test plan, draft 2, after a second `harness-challenger` run (有條件). Waiting for the user's approval; open with it: N2, and that a bot whose sessions Discord keeps ending no longer stops at the tenth time.
 - 2026-12-23, `harness-challenger` (verdict "conditional"): it corrected statements in the first draft and changed the recommendation from A to D. Each objection and its disposition went to the coordinating session with the full report.
