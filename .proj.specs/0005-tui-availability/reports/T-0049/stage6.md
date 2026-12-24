@@ -70,3 +70,17 @@ A third fresh `harness-reviewer` (`claude-opus-5-6`) read `c231b2a..58940e9`: no
 | E3 | no test gives `exit()` a result, a code or a message after a crash | P2 | a case and a mutation |
 
 A fourth one read `e6a5dd8`, the change of that one line: the line is right; no P0, no P1, three P2, all in tests and words, all fixed: the log is checked for the text of the exception, the message given to `exit()` is checked, and the contract list says where a message goes. No product file changed after it.
+
+## The check from outside
+
+The coordinating session had PR #118 checked at `a20cd4c` by two agents, who ran it: 2,415 combinations of leaving and crashing, none hung for good; the Inspector never showed another run in 19 attack runs. No P0, one P1. Their reports are local (`.scratch/pr118/` of the worktree `nifty-jones-d24def`).
+
+| Finding (shortened) | Severity | Disposition |
+|---|---|---|
+| an exception whose `repr` raises no longer ends the app (AC-14); #110 did end it | P1 | fixed, red first |
+| after `exit()` a handler that goes on lets a worker send again; `aclose` skipped when the wait is cancelled; return code 0 after a crash that is not a request's | P2 | fixed, red first in five cases |
+| four rules without a test: no `await` between the panes and the trace request, the timer apart from the action, the 0.5 s, other tables | P2 | tests and mutations |
+| contract list: a held key at a slow server, private methods; most red tests only hang | P2 | written into the ticket |
+| leaving by cancelling `run_async()` | P2 | as before this ticket; in the contract list |
+
+The fix is the reviewer's simpler design, not another patch: `_crashed` is gone, `exit()` keeps the public `return_code`. One detail differs: `try`/`finally` around the wait, where the reviewer swallowed the cancellation. D1's and F1's cases stay in the tests; with E2 and E4 the sentences about an exception without a `repr` are out of date.

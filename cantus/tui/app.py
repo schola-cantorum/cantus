@@ -160,7 +160,6 @@ class CantusTUI(App[None]):
         self._tracing: Worker[None] | None = None
         self._traced_id: str | None = None  # the run that ``_tracing`` asks about
         self._leaving = False
-        self._crashed = False
 
     def compose(self) -> ComposeResult:
         yield Header()
@@ -218,9 +217,16 @@ class CantusTUI(App[None]):
             await work()
         except Exception as exc:
             if not self._leaving:
-                self._crashed = True
+                try:
+                    repr(exc)  # Textual asks for it, and would drop the crash if that raised
+                except Exception:
+                    raise RuntimeError(type(exc).__name__) from exc
                 raise
             self.log.error(f"while leaving: {type(exc).__name__}")  # its ``repr`` may raise
+
+    def _unwanted(self) -> bool:
+        """Whether the worker that asks was cancelled, or is about to be because the user leaves."""
+        return self._leaving or get_current_worker().is_cancelled
 
     def _start_refresh(self) -> None:
         """Refresh in the background, unless a refresh is on its way."""
@@ -231,10 +237,10 @@ class CantusTUI(App[None]):
         """Fetch the roll-up + health and update the panes (no pause check)."""
         assert self._client is not None  # set in on_mount before any fetch
         snap = await self._client.snapshot()
-        if get_current_worker().is_cancelled:
+        if self._unwanted():
             return
         health = await self._client.health()
-        if get_current_worker().is_cancelled:
+        if self._unwanted():
             return
         # No ``await`` from here to the end: neither a key nor a selection may see half a refresh.
         # Only repaint from a snapshot that arrived whole, so an outage, or a body that is not
@@ -314,7 +320,7 @@ class CantusTUI(App[None]):
         result = await self._client.workflow(run_id)
         # The table moves its cursor some messages before the app hears of it, and refreshes may have
         # changed the row meanwhile: what is drawn is the run under the cursor as it is now.
-        if get_current_worker().is_cancelled or run_id != self._sessions.current_run_id():
+        if self._unwanted() or run_id != self._sessions.current_run_id():
             return
         session = self._sessions.current_session()
         self._draw(
@@ -352,9 +358,9 @@ class CantusTUI(App[None]):
     def exit(
         self, result: None = None, return_code: int = 0, message: RenderableType | None = None
     ) -> None:
-        """As Textual's, but never with return code 0 after a request has ended the app."""
+        """As Textual's, but 0 does not replace another return code, such as that of a crash."""
         self._leaving = True  # before Textual cancels the workers
-        super().exit(result, return_code or int(self._crashed), message)
+        super().exit(result, return_code or self.return_code or 0, message)
 
     async def on_unmount(self) -> None:
         """Close the client when the requests have ended.
@@ -368,12 +374,14 @@ class CantusTUI(App[None]):
             for worker in self.workers
             if worker.group in (_REFRESH, _TRACE)
         ]
-        if ends:
-            # Unlike ``wait_for`` this cancels nothing when the time is over, which would reach the
-            # client's call a second time.
-            await asyncio.wait(ends, timeout=0.5)
-        if self._client is not None:
-            await self._client.aclose()
+        try:
+            if ends:
+                # Unlike ``wait_for`` this cancels nothing when the time is over, which would reach
+                # the client's call a second time.
+                await asyncio.wait(ends, timeout=0.5)
+        finally:  # also when the wait is cancelled, as by Ctrl+C at the shell
+            if self._client is not None:
+                await self._client.aclose()
 
 
 __all__ = ["CantusTUI"]

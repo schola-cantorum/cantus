@@ -338,6 +338,22 @@ async def test_a_slow_trace_does_not_stop_the_refreshes() -> None:
         assert client.traces() == ["r0"]
 
 
+class RefreshesItsOwnWay(ByHand):
+    async def action_refresh(self) -> None:
+        raise AssertionError("the timer has nothing to do with the key")
+
+
+@limited
+async def test_the_timer_does_not_call_the_action_of_the_key() -> None:
+    client = HeldClient()
+    app = tui(client, RefreshesItsOwnWay)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        app.tick()
+        await pilot.pause()
+    assert len(client.of("snapshot")) == 2
+
+
 @limited
 async def test_the_timer_does_not_wait_for_the_first_refresh() -> None:
     client = HeldClient(hold="snapshot")
@@ -513,6 +529,64 @@ async def test_a_refresh_asks_once_for_the_run_under_the_cursor(
         assert shown(app).startswith(f"run {asked} · from-{asked}")
         await pilot.press("down" if sessions(app).cursor_row == 0 else "up")
         assert app.events == 1, "a key still is a selection"
+
+
+class Turns(ByHand):
+    """Notes when a refresh has its last answer, when it asks for the trace, and when others get a turn."""
+
+    def __init__(self, **options: Any) -> None:
+        super().__init__(**options)
+        self.order: list[str] = []
+
+    def run_worker(self, *args: Any, **options: Any) -> Any:
+        self.order.append("worker")
+        return super().run_worker(*args, **options)
+
+
+class Noting(HeldClient):
+    app: Turns
+
+    async def health(self) -> FetchResult:
+        result = await super().health()
+        self.app.order.append("health")
+        asyncio.get_running_loop().call_soon(self.app.order.append, "others")
+        return result
+
+
+@limited
+async def test_nobody_sees_half_a_refresh() -> None:
+    """From the last answer to the request for the trace nothing else gets a turn: no key and no selection."""
+    client = Noting()
+    client.app = app = tui(client, Turns)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        app.order.clear()
+        await pilot.press("r")
+    assert app.order == ["worker", "health", "worker", "others"]
+
+
+@limited
+@pytest.mark.parametrize(("tab", "table"), [("2", ToolsPane), ("1", QueuePane)])
+async def test_only_the_sessions_table_selects_a_run(tab: str, table: Any) -> None:
+    """The other tables have no cursor, until a subclass gives them one."""
+    client = HeldClient()
+    client.roll_up = answer(
+        {
+            "sessions": [{"id": "r0"}, {"id": "r1"}],
+            "tools": [{"name": "a"}, {"name": "b"}],
+            "queues": [{"channel": "a", "kind": "q", "depth": 1}, {"channel": "b", "kind": "q", "depth": 1}],
+        }
+    )
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        await pilot.press(tab)
+        app.query_one(table).cursor_type = "row"
+        app.query_one(table).focus()
+        await pilot.pause()
+        await pilot.press("down", "enter")
+        assert app.query_one(table).cursor_row == 1
+        assert client.traces() == ["r0"], "from the refresh"
 
 
 @limited
@@ -748,7 +822,7 @@ async def test_a_client_that_does_not_stop_cannot_hold_the_app(how: str) -> None
         begun = time.monotonic()
         if how == "q":
             await pilot.press("q")
-    assert time.monotonic() - begun < 5
+    assert time.monotonic() - begun < 2.5, "it waits for half a second"
     assert client.log == ["cancelled", "cancelled", "aclose"], "each call is cancelled once"
 
 
@@ -890,8 +964,6 @@ async def crash(pilot):
     client.raises = {"snapshot": {"plain": RuntimeError, "no repr": NoRepr}[sys.argv[1]]("broken client")}
     await app.action_refresh()
     await pilot.pause()
-    if sys.argv[1] == "no repr":
-        await pilot.press("q")
 app.run(headless=True, auto_pilot=crash)
 print(app.return_code, *client.log)
 """
@@ -899,12 +971,106 @@ print(app.return_code, *client.log)
 
 @pytest.mark.parametrize("error", ["plain", "no repr"])
 def test_the_program_ends_after_a_crash(error: str) -> None:
-    """Without a repr Textual cannot deal with the crash, and goes on: then ``q`` still has to leave."""
+    """By itself, also when the exception has no ``repr``: Textual asks for it, and would drop the crash."""
     root = Path(__file__).resolve().parents[2]
     done = subprocess.run([sys.executable, "-c", CRASH, error], cwd=root, capture_output=True, text=True, timeout=30)
 
     assert done.stdout.split() == ["1", "aclose"], done.stderr
-    assert error == "no repr" or "RuntimeError: broken client" in done.stderr
+    assert "RuntimeError: broken client" in done.stderr or error == "no repr"
+    assert "Traceback" in done.stderr and "NoRepr" in done.stderr or error == "plain"
+
+
+@limited
+@pytest.mark.parametrize("kind", ["snapshot", "health", "trace"])
+async def test_an_exception_without_a_repr_ends_the_app_as_well(kind: str) -> None:
+    client = HeldClient()
+    raised = NoRepr("broken client")
+    app = tui(client)
+    with pytest.raises(WorkerFailed) as failed:
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            client.raises = {kind: raised}
+            await pilot.press("r")
+    assert failed.value.error.__cause__ is raised
+    assert app.return_code == 1
+
+
+class WorksOn(ByHand):
+    """A subclass whose own worker fails, and whose handler goes on after ``exit()``."""
+
+    BINDINGS = [("f", "fail", ""), ("e", "leave", "")]
+    client: HeldClient
+
+    def action_fail(self) -> None:
+        async def fail() -> None:
+            raise RuntimeError("not a request")
+
+        self.run_worker(fail())
+
+    def on_worker_state_changed(self, event: Worker.StateChanged) -> None:
+        if event.state is WorkerState.ERROR:
+            self.exit()
+
+    async def action_leave(self) -> None:
+        self.exit()
+        for call in self.client.calls:
+            call.let(self.client.roll_up if call.kind == "snapshot" else HEALTH if call.kind == "health" else trace("late"))
+        await asyncio.sleep(0.1)
+        self.seen = shown(self)
+
+
+@limited
+async def test_leaving_after_any_crash_is_still_a_crash() -> None:
+    app = tui(HeldClient(), WorksOn)
+    with pytest.raises(WorkerFailed):
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            await pilot.press("f")
+    assert app.return_code == 1
+
+
+@limited
+@pytest.mark.parametrize("held", ["snapshot", "health", "trace"])
+async def test_an_answer_after_exit_does_nothing_more(held: str) -> None:
+    """Textual cancels the workers only when it comes to the end of the handler that called ``exit()``."""
+    client = HeldClient()
+    app = tui(client, WorksOn)
+    app.client = client
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        sent = await _hold(app, pilot, client, held)
+        before = shown(app)
+        await pilot.press("e")
+    assert [(call.kind, call.run_id) for call in client.calls[sent:]] == []
+    assert app.seen == before
+
+
+class Unmounts(ByHand):
+    unmounting = False
+
+    def on_unmount(self) -> None:
+        self.unmounting = True  # Textual calls the handler of the base class next
+
+
+@limited
+async def test_the_client_is_closed_when_the_wait_is_cancelled() -> None:
+    """As by Ctrl+C at the shell right after ``q``: ``asyncio.run`` then cancels every task that is left."""
+    client = HeldClient(hold="snapshot", stubborn=True)
+    others = asyncio.all_tasks()
+    app = tui(client, Unmounts)
+    running = asyncio.ensure_future(app.run_async(headless=True))
+    while not client.calls:
+        await asyncio.sleep(0.01)
+    app.exit()
+    while not app.unmounting:
+        await asyncio.sleep(0.01)
+    await asyncio.sleep(0.05)
+    left = asyncio.all_tasks() - others
+    for task in left:
+        task.cancel()
+    await asyncio.wait(left, timeout=1)  # the client's call does not end
+    assert running.done()
+    assert client.log.count("aclose") == 1
 
 
 # Rows 17 and 18.

@@ -113,7 +113,7 @@ Not a departure, but the user gets one sentence about it with the pull request: 
 
 - **The app cancels no worker when it is left.** The design above said that it does when nobody has. A mutation showed that Textual cancels them in both ways of leaving; the app only waits (`stage6.md`). Row 16's results are unchanged.
 - Rows 9 and 16: the timer never fires in these tests, so watching the clock for longer shows nothing. Row 9 sends two ticks by hand while paused. Row 16 sends none: once the app has closed its queue Textual drops them. In the few milliseconds between the key and the cancelling a request can still go out, accepted as C6 of the security review.
-- A `q` that is handled after a crash leaves return code 1 (F1 in `stage6.md`), and still leaves when Textual cannot deal with the crash (D1).
+- A `q` that is handled after a crash leaves return code 1 (F1 in `stage6.md`). A crash whose exception has no `repr` ends the app as any other (the outside check).
 - **It waits for every worker of the two groups,** also for a request that another one has replaced (stage 6).
 - The user's answer above, with its cases in row 16.
 - Known and not solved here, from the security review (C5): a name lookup runs in a thread that nothing can cancel. When the resolver does not answer, moving the cursor again and again fills the threads for lookups, a limited number, and the shell prompt waits for them after `q`; the page says the latter. An address with an IP has neither.
