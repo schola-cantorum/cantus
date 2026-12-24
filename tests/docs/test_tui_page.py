@@ -100,6 +100,8 @@ def test_the_page_states_the_most_that_an_answer_can_have(page: str) -> None:
     row = next(line for line in (_ROOT / page).read_text(encoding="utf-8").splitlines() if "too large` |" in line)
     assert "1 MiB" in row and "1,048,576" in row
     assert "for each answer" in row or "每個回應" in row
+
+
 @pytest.mark.anyio("asyncio")
 async def test_the_page_quotes_the_notices_of_a_pane_that_leaves_something_out() -> None:
     app: Any = _app(SwitchableClient())  # type: ignore[arg-type]

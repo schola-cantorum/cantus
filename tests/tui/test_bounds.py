@@ -17,7 +17,7 @@ pytest.importorskip("textual")
 from textual.app import App, ComposeResult  # noqa: E402
 
 from cantus.tui.app import CantusTUI  # noqa: E402
-from cantus.tui.client import TIMED_OUT, TOO_LARGE, FetchResult  # noqa: E402
+from cantus.tui.client import COMPRESSED, TIMED_OUT, TOO_LARGE, FetchResult  # noqa: E402
 from cantus.tui.widgets import (  # noqa: E402
     NO_TRACE_TEXT,
     DataflowPane,
@@ -312,7 +312,7 @@ async def test_a_pane_in_another_app_draws_its_border_and_keeps_its_own_title() 
 @asynchronous
 @pytest.mark.parametrize(
     ("error", "status", "health"),
-    [("ConnectError: x", None, "unreachable"), (TIMED_OUT, None, "timed out"), (TOO_LARGE, 200, "sent a response that is too large")],
+    [("ConnectError: x", None, "unreachable"), (TIMED_OUT, None, "timed out"), (TOO_LARGE, 200, "sent a response that is too large"), (COMPRESSED, 200, "sent a compressed response")],
 )
 async def test_a_failed_refresh_leaves_the_notices(error: str, status: int | None, health: str) -> None:
     server = client(**{k: v for case in HIDING.values() for k, v in case.items()})
