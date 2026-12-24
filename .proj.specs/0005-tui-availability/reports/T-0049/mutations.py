@@ -1,7 +1,7 @@
 """The mutations of T-0049: each breaks one behaviour in a copy of the checkout and runs the tests that should notice.
 
 usage, from the repository root: .venv/bin/python <this file> <empty folder>
-The numbers are the rows of test-plan.md. Exit status 0 when every mutation was caught.
+The numbers are the rows of test-plan.md. A run stops at its third failed test. Exit status 0 when every mutation was caught.
 """
 
 import concurrent.futures as cf
@@ -57,7 +57,8 @@ MUTATIONS = [
     ('leaving is noticed only at the unmount', '16', [(A, '        self._leaving = True  # before Textual cancels the workers\n', '')], TESTS),
     ('leaving without exit() is not noticed', '16', [(A, '        self._leaving = True  # without', '        # without')], TESTS),
     ('dropped without a word in the log', '16', [(A, '            self.log.error(f"while leaving: {exc!r}")\n', '')], TESTS),
-    ('leaving after a crash gives 0', '16', [(A, '        if not self._crashed:\n', '        if True:\n')], TESTS),
+    ('leaving after a crash gives 0', '16', [(A, 'return_code or int(self._crashed)', 'return_code')], TESTS),
+    ('no leaving after a crash', '16', [(A, '        self._leaving = True  # before Textual cancels the workers\n', '        if self._crashed:\n            return\n        self._leaving = True\n')], TESTS),
     ('the id of the run in the description', '18', [(A, 'group=group, description=group)', 'group=group)')], TESTS),
 ]
 
@@ -74,7 +75,7 @@ def run(number):
         text = (copy / file).read_text(encoding="utf-8")
         assert text.count(old) == 1, f"{name}: {text.count(old)} times {old!r}"
         (copy / file).write_text(text.replace(old, new), encoding="utf-8")
-    line = [str(ROOT / ".venv/bin/python"), "-m", "pytest", "-q", "--no-cov", "-p", "no:cacheprovider", *tests]
+    line = [str(ROOT / ".venv/bin/python"), "-m", "pytest", "-q", "--no-cov", "-p", "no:cacheprovider", "--maxfail=3", *tests]
     done = subprocess.run(line, cwd=copy, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=900)
     failed = sorted({re.sub(r"\[.*", "", t) for t in re.findall(r"^(?:FAILED|ERROR) \S+::(\S+)", done.stdout, re.M)})
     end = done.stdout.strip().splitlines()[-1].strip("= ") if done.stdout.strip() else done.stderr[-300:]

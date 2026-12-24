@@ -730,11 +730,8 @@ async def test_nothing_is_sent_after_leaving(how: str, held: str, after: float) 
         asyncio.get_running_loop().call_later(after, late.let, client.roll_up if held == "snapshot" else HEALTH)
         if how == "q":
             await pilot.press("q")
-            app.tick()
     while not late.ended:
-        app.tick()
         await asyncio.sleep(0.02)
-    app.tick()
     await asyncio.sleep(0.1)
     assert [(call.kind, call.run_id) for call in client.calls[sent:]] == []
     assert client.log.count("aclose") == 1
@@ -869,6 +866,36 @@ def test_leaving_prints_nothing(slow: str, ends: str) -> None:
     said = done.stdout.split()
     assert (said[:1], said[-1:], sorted(said[1:-1])) == (["0"], ["aclose"], ["cancelled"] * 2 + ["ended"] * 2), done.stderr
     assert done.stderr == ""
+
+
+CRASH = """
+import sys
+from tests.tui.held import HeldClient, tui
+class NoRepr(RuntimeError):
+    def __repr__(self):
+        raise ValueError("no repr")
+client = HeldClient()
+app = tui(client)
+async def crash(pilot):
+    await pilot.pause()
+    client.raises = {"snapshot": {"plain": RuntimeError, "no repr": NoRepr}[sys.argv[1]]("broken client")}
+    await app.action_refresh()
+    await pilot.pause()
+    if sys.argv[1] == "no repr":
+        await pilot.press("q")
+app.run(headless=True, auto_pilot=crash)
+print(app.return_code, *client.log)
+"""
+
+
+@pytest.mark.parametrize("error", ["plain", "no repr"])
+def test_the_program_ends_after_a_crash(error: str) -> None:
+    """Without a repr Textual cannot deal with the crash, and goes on: then ``q`` still has to leave."""
+    root = Path(__file__).resolve().parents[2]
+    done = subprocess.run([sys.executable, "-c", CRASH, error], cwd=root, capture_output=True, text=True, timeout=30)
+
+    assert done.stdout.split() == ["1", "aclose"], done.stderr
+    assert error == "no repr" or "RuntimeError: broken client" in done.stderr
 
 
 # Rows 17 and 18.

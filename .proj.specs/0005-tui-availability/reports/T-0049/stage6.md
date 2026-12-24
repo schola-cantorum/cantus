@@ -33,7 +33,7 @@ now, which is less code and spares an injected client a second cancellation. Thi
 
 ## The review of what changed after stages 6 and 7
 
-One fresh `harness-reviewer` (`claude-opus-5-6`) on `b164a83..e9dbbb6`, both axes and security; it read and ran nothing. No P0, one P1, nine P2, no new security finding. The fixes are in the commit after `e9dbbb6`.
+One fresh `harness-reviewer` (`claude-opus-5-6`) on `b164a83..e9dbbb6`, both axes and security; it read and ran nothing. No P0, one P1, nine P2, no new security finding. The fixes are in `c231b2a`.
 
 | Id | Finding (shortened) | Severity | Disposition |
 |---|---|---|---|
@@ -43,7 +43,20 @@ One fresh `harness-reviewer` (`claude-opus-5-6`) on `b164a83..e9dbbb6`, both axe
 | F4 | an exception of `aclose` still comes out | P2 | as before this ticket, and not what the user was asked: named in the contract list |
 | F5 | the shipped client drops an exception that meets a cancellation | P2 | in the contract list |
 | F6 | "This" on the pages can be read as the delay | P2 | fixed in both languages |
-| F7 | two boundaries of the plan were dropped without a word | P2 | ticks by hand while leaving; the rest is explained in the plan |
+| F7 | two boundaries of the plan were dropped without a word | P2 | explained in the plan (see D5) |
 | F8 | two sentences of the contract list are not complete | P2 | fixed |
 | F9 | no test keeps the id of a run out of the worker's description | P2 | a check and a mutation |
 | F10 | the docstring says that only the client's exceptions are dropped | P2 | fixed |
+
+## The review of those fixes
+
+Another fresh `harness-reviewer` (`claude-opus-5-6`) on `e9dbbb6..c231b2a`, both axes and security; it read and ran nothing. No P0, one P1, six P2, no new security finding.
+
+| Id | Finding (shortened) | Severity | Disposition |
+|---|---|---|---|
+| D1 | F1's first fix ignored `q` after a crash: when Textual itself fails while it deals with the crash, the app goes on and can no longer be left | P1 | confirmed by a red test through `app.run()` (an exception without a `repr`; the program never ended); `exit()` always leaves now, and only the return code is kept; a mutation |
+| D2 | result, code and message of an `exit()` after a crash were dropped | P2 | kept |
+| D3 | the docstring speaks of every crash, the mark is set for requests only | P2 | fixed |
+| D4 | no test shows that the program ends by itself after a crash | P2 | a test through `app.run()` in a process of its own, with the traceback |
+| D5 | the ticks sent while leaving are dropped by Textual and show nothing | P2 | taken out; the plan says so |
+| D6, D7 | two sentences of the contract list are not exact | P2 | fixed |

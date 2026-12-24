@@ -21,6 +21,7 @@ from contextlib import suppress
 from functools import partial
 from typing import Any, Protocol
 
+from rich.console import RenderableType
 from textual.app import App, ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.widgets import DataTable, Footer, Header, TabbedContent, TabPane
@@ -348,11 +349,12 @@ class CantusTUI(App[None]):
         self.paused = not self.paused
         self._set_status()
 
-    def exit(self, *args: Any, **kwargs: Any) -> None:
-        """As Textual's, but after a crash, which ends the app anyway, the return code stays 1."""
-        if not self._crashed:
-            self._leaving = True  # before Textual cancels the workers
-            super().exit(*args, **kwargs)
+    def exit(
+        self, result: None = None, return_code: int = 0, message: RenderableType | None = None
+    ) -> None:
+        """As Textual's, but never with return code 0 after a request has ended the app."""
+        self._leaving = True  # before Textual cancels the workers
+        super().exit(result, return_code or int(self._crashed), message)
 
     async def on_unmount(self) -> None:
         """Close the client when the requests have ended.

@@ -83,7 +83,7 @@ The four runs of `measure/keys.py` (above), with their output in this ticket's r
   - A call that has been cancelled may still answer: nothing is drawn or sent then. The app waits for it 0.5 s at most when it is left, and `aclose` can be called while it still runs. **A client that swallows every cancellation still holds `app.run()`.**
   - An answer for a trace is drawn only for the run under the cursor, with the values that its row has at that moment.
   - A rebuild of the Sessions table posts no `RowHighlighted` (C2-13). `on_worker_state_changed` of a subclass sees two more workers, and `app.workers.wait_for_complete()` waits for them; the names of their groups are not promised.
-  - **What a call raises after the user has begun to leave is written to Textual's log and dropped: return code 0.** Everywhere else it ends the app with return code 1, also when a cursor move cancelled the call, and also when `q` or `exit()` comes after the crash.
-    `aclose` is not a call in this sense: an exception from it comes out of `app.run()`, as before.
-  - An injected client has to raise an `Exception`. With another `BaseException`, such as that of `pytest.fail`, the worker is gone without a word, and with it the refreshes.
-  - The shipped client: an exception that httpx raises in the moment when a cursor move cancels the call is not shown or logged; the next request meets its cause again.
+  - **What a call raises after the user has begun to leave is written to Textual's log and dropped: return code 0.** Everywhere else it ends the app with return code 1, also when a cursor move cancelled the call, and also when `q` or `exit()` comes after the crash (another return code than 0, a result and a message given to `exit()` are kept).
+    `aclose` is not a call in this sense: an exception from it comes out of `app.run()`, as before, and then takes the place of the traceback of a crash.
+  - An injected client has to raise an `Exception`. With another `BaseException`, such as that of `pytest.fail` (not `SystemExit` or `KeyboardInterrupt`, which end the program), the worker is gone without a word, and with it the refreshes.
+  - The shipped client: an exception that it does not turn into a `FetchResult`, such as those of `socksio`, is not shown or logged when it meets the cancellation of its call.
