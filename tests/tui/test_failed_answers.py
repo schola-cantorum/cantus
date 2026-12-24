@@ -26,8 +26,10 @@ class SwitchableClient:
             "health": FetchResult(ok=True, data=HEALTH, status=200),
             "workflow": FetchResult(ok=True, data=WORKFLOW, status=200),
         }
+        self.refreshes = 0
 
     async def snapshot(self) -> FetchResult:
+        self.refreshes += 1
         return self.answers["snapshot"]
 
     async def health(self) -> FetchResult:
@@ -94,6 +96,7 @@ async def test_the_health_pane_names_what_failed(
 
         # Every pane but Health keeps the last good data: one endpoint's failure blanks nothing.
         assert _drawn(app) == {**GOOD, HealthPane: lines}
+        assert client.refreshes == 2
 
 
 @pytest.mark.anyio("asyncio")

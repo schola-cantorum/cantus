@@ -45,9 +45,11 @@ On startup the screen is a `TabbedContent` with five tabs. Press number keys `1`
 | --- | --- |
 | `1`–`5` | Switch to the matching tab |
 | `Enter` | On a Sessions row in the Dashboard, press `Enter` to jump to the **Inspector** tab and show that run's step trace (moving the highlighted row also updates the Inspector content) |
-| `r` | Refresh immediately (without waiting for the next auto-poll) |
+| `r` | Refresh immediately (without waiting for the next auto-poll); it does nothing while a refresh is already running |
 | `p` | Pause / resume auto-refresh (when paused, the subtitle shows `PAUSED`) |
-| `q` | Quit |
+| `q` | Quit. Requests that are still running are stopped. If your computer is just looking up the name of the server, the shell prompt may take until that has ended |
+
+The keys keep working while the TUI waits for the server. With a server that sends very much, a key can take about a second right after a refresh.
 
 The workflow step `summary` shown in the Inspector is a **structural projection** that `cantus serve` has already sanitized. It contains only the tool name, the argument **key names**, and the result **type name**, not argument values, result values, or raw exception messages. The TUI does not look for secrets or hide them: a server that is not an unmodified `cantus serve` can put anything there, the token you sent it included, so connect only to a server you trust.
 

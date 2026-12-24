@@ -307,15 +307,17 @@ class SessionsPane(_Table):
         Rows have no key of their own from the server: its ids may repeat or be empty.
         """
         previous = self.current_run_id()
-        self._rows = self._fill(sessions, self._cells)
-        if previous is not None:
-            ids = [_run_id(session) for session in self._rows]
-            if previous in ids:
-                self.move_cursor(row=ids.index(previous))
+        with self.prevent(DataTable.RowHighlighted):  # new rows are not a selection
+            self._rows = self._fill(sessions, self._cells)
+            if previous is not None:
+                ids = [_run_id(session) for session in self._rows]
+                if previous in ids:
+                    self.move_cursor(row=ids.index(previous))
 
     def mark_malformed(self) -> None:
         """Show one row of ``?`` in place of the sessions."""
-        super().mark_malformed()
+        with self.prevent(DataTable.RowHighlighted):
+            super().mark_malformed()
         self._rows = []
 
     @staticmethod

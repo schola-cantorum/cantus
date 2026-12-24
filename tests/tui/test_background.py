@@ -1,0 +1,776 @@
+"""Keys work while requests run, and an answer that is no longer wanted is not drawn (T-0049).
+
+The rows are those of ``reports/T-0049/test-plan.md`` in the epic's folder.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+pytest.importorskip("textual")
+
+from textual.widgets import DataTable, TabbedContent  # noqa: E402
+from textual.worker import Worker, WorkerFailed  # noqa: E402
+
+from cantus.tui.client import FetchResult  # noqa: E402
+from cantus.tui.widgets import HealthPane, SessionsPane, ToolsPane  # noqa: E402
+from tests.tui.held import HEALTH, ByHand, HeldClient, answer, limited, roll_up, sessions, shown, trace, tui, use_tasks  # noqa: E402
+
+pytestmark = pytest.mark.filterwarnings("error::cantus.CantusDeprecationWarning")
+EAGER = pytest.mark.parametrize("tasks", ["plain", "eager"])
+NOBODY = {"id": None, "source": "bad", "status": "done"}  # a row without a usable id
+
+
+async def _keys_work(app: Any, pilot: Any) -> None:
+    for key, tab in zip("23451", ("tools", "permissions", "dataflow", "inspector", "dashboard"), strict=True):
+        await pilot.press(key)
+        assert app.query_one(TabbedContent).active == tab
+    paused = app.paused
+    await pilot.press("p")
+    assert app.paused is not paused
+    await pilot.press("p")
+
+
+async def _down_works(app: Any, pilot: Any) -> None:
+    sessions(app).focus()
+    row = sessions(app).cursor_row
+    await pilot.press("down")
+    assert sessions(app).cursor_row == row + 1
+
+
+# Rows 1 to 3: the keys.
+
+
+@limited
+@pytest.mark.parametrize("held", ["snapshot", "health"])
+async def test_the_keys_work_during_the_first_refresh(held: str) -> None:
+    app = tui(HeldClient(hold=held))
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        assert str(app.query_one(HealthPane).visual.plain) == "(connecting…)"
+        assert (sessions(app).row_count, app.query_one(ToolsPane).row_count) == (0, 0)
+        await _keys_work(app, pilot)
+        await pilot.press("q")
+    assert app.return_code == 0
+
+
+@limited
+@pytest.mark.parametrize("held", ["snapshot", "health"])
+async def test_the_keys_work_during_a_refresh(held: str) -> None:
+    client = HeldClient()
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        client.hold = {held}
+        await pilot.press("r")
+        assert client.last(held).open
+        await _keys_work(app, pilot)
+        await _down_works(app, pilot)
+        assert client.last(held).open
+        await pilot.press("q")
+    assert app.return_code == 0
+
+
+@limited
+@pytest.mark.parametrize("key", ["down", "enter"])
+async def test_the_keys_work_while_a_trace_is_on_its_way(key: str) -> None:
+    client = HeldClient()
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        sessions(app).focus()
+        client.hold = {"trace"}
+        await pilot.press(key)
+        assert client.last("trace").open
+        if key == "down":
+            await _down_works(app, pilot)
+        await _keys_work(app, pilot)
+        assert client.last("trace").open
+        await pilot.press("q")
+    assert app.return_code == 0
+
+
+# Row 4.
+
+
+@limited
+async def test_without_a_first_answer_no_trace_is_asked_for() -> None:
+    client = HeldClient()
+    good, client.roll_up = client.roll_up, FetchResult(ok=False, error="ConnectError: x")
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        assert str(app.query_one(HealthPane).visual.plain).endswith("/introspection unreachable")
+        assert (shown(app), client.traces()) == ("(no session selected)", [])
+        client.roll_up = good
+        await pilot.press("r")
+        assert sessions(app).row_count == 4
+        assert "steps of r0" in shown(app)
+
+
+# Rows 5 and 6: one refresh at a time.
+
+
+@limited
+@EAGER
+@pytest.mark.parametrize("by", ["startup", "r", "tick"])
+async def test_what_comes_during_a_refresh_is_dropped(by: str, tasks: str) -> None:
+    use_tasks(tasks)
+    client = HeldClient(hold="snapshot" if by == "startup" else "")
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        if by != "startup":
+            client.hold = {"snapshot"}
+            app.tick() if by == "tick" else app.simulate_key("r")
+            await pilot.pause()
+        held, asked = client.last("snapshot"), len(client.of("snapshot"))
+        assert held.open
+        app.tick()
+        app.tick()
+        app.simulate_key("r")
+        await pilot.pause()
+        assert len(client.of("snapshot")) == asked, "a second one beside it"
+        client.hold = set()
+        held.let(client.roll_up)
+        await pilot.pause()
+        await pilot.pause()
+        assert sessions(app).row_count == 4
+        assert len(client.of("snapshot")) == asked, "made up for afterwards"
+        app.tick()
+        await pilot.pause()
+        assert len(client.of("snapshot")) == asked + 1
+
+
+@limited
+@pytest.mark.parametrize("ok", [True, False])
+async def test_after_a_refresh_the_next_one_asks(ok: bool) -> None:
+    client = HeldClient()
+    if not ok:
+        client.roll_up = FetchResult(ok=False, error="timed out")
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        for number in (2, 3):
+            await pilot.press("r")
+            assert len(client.of("snapshot")) == len(client.of("health")) == number
+
+
+class Again(ByHand):
+    """Cancels what runs and refreshes, in one handler."""
+
+    BINDINGS = [("x", "again", "")]
+
+    async def action_again(self) -> None:
+        self.workers.cancel_all()
+        await self.action_refresh()
+
+
+@limited
+@EAGER
+@pytest.mark.parametrize("held", ["snapshot", "health"])
+async def test_after_a_cancelled_refresh_the_next_one_asks(held: str, tasks: str) -> None:
+    use_tasks(tasks)
+    client = HeldClient(hold=held)
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        app.workers.cancel_all()
+        await pilot.pause()
+        assert client.last(held).cancelled == 1
+        await pilot.press("r")
+        assert len(client.of("snapshot")) == 2
+        client.last(held).let(client.roll_up if held == "snapshot" else HEALTH)
+        await pilot.pause()
+        assert sessions(app).row_count == 4
+
+
+@limited
+@EAGER
+async def test_a_refresh_in_the_handler_that_cancels(tasks: str) -> None:
+    use_tasks(tasks)
+    client = HeldClient(hold="snapshot", slow=0.3)
+    app = tui(client, Again)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        await pilot.press("x")
+        assert [call.open for call in client.of("snapshot")] == [False, True]
+
+
+@limited
+@EAGER
+async def test_a_refresh_that_is_cancelled_before_it_begins_blocks_nothing(tasks: str) -> None:
+    use_tasks(tasks)
+    client = HeldClient()
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        client.hold = {"snapshot"}
+        await app.action_refresh()
+        app.workers.cancel_all()
+        sent = len(client.of("snapshot"))
+        assert sent == (2 if tasks == "eager" else 1), "an eager task has begun by then"
+        await pilot.pause()
+        await pilot.press("r")
+        assert len(client.of("snapshot")) == sent + 1
+
+
+@limited
+@EAGER
+@pytest.mark.parametrize("replaced", [False, True])
+async def test_a_cancelled_refresh_that_is_answered_does_nothing_more(replaced: bool, tasks: str) -> None:
+    use_tasks(tasks)
+    client = HeldClient(hold="snapshot", stubborn=True)
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        app.workers.cancel_all()
+        await pilot.pause()
+        old = client.last("snapshot")
+        if replaced:
+            await pilot.press("r")
+            client.last("snapshot").let(roll_up("new"))
+            await pilot.pause()
+        sent = len(client.calls)
+        old.let(roll_up("old", "older"))
+        await pilot.pause()
+        assert sessions(app).current_run_id() == ("new" if replaced else None)
+        assert len(client.calls) == sent
+
+
+@limited
+async def test_a_cancelled_refresh_whose_health_is_answered_draws_nothing() -> None:
+    client = HeldClient(hold="health", stubborn=True)
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        app.workers.cancel_all()
+        await pilot.pause()
+        client.last("health").let(HEALTH)
+        await pilot.pause()
+        assert (sessions(app).row_count, client.traces()) == (0, [])
+
+
+# Rows 7 to 10: the two beside each other, the timer, the pause.
+
+
+class WithWork(ByHand):
+    """Has work of its own that wants to be alone in the default group."""
+
+    async def _work(self) -> None:
+        await asyncio.sleep(0)
+
+    def work(self) -> None:
+        self.run_worker(self._work, exclusive=True)
+
+
+@limited
+async def test_the_work_of_a_subclass_disturbs_neither() -> None:
+    client = HeldClient()
+    app = tui(client, WithWork)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        sessions(app).focus()
+        client.hold = {"snapshot", "trace"}
+        await pilot.press("down", "r")
+        app.work()
+        await pilot.pause()
+        held = client.last("trace"), client.last("snapshot")
+        assert [call.open for call in held] == [True, True]
+        held[0].let(trace("mine"))
+        await pilot.pause()
+        assert "mine" in shown(app)
+        client.hold = set()
+        held[1].let(roll_up("r1", "new"))
+        await pilot.pause()
+        assert sessions(app).row_count == 2
+
+
+@limited
+async def test_a_slow_trace_does_not_stop_the_refreshes() -> None:
+    client = HeldClient(hold="trace")
+    app = tui(client, every=0.1)
+    async with app.run_test():
+        until = time.monotonic() + 15
+        while len(client.of("snapshot")) < 3 and time.monotonic() < until:
+            await asyncio.sleep(0.02)
+        assert len(client.of("snapshot")) >= 3
+        assert client.traces() == ["r0"]
+
+
+@limited
+async def test_the_timer_does_not_wait_for_the_first_refresh() -> None:
+    client = HeldClient(hold="snapshot")
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        app.workers.cancel_all()
+        await pilot.pause()
+        app.tick()
+        await pilot.pause()
+        assert len(client.of("snapshot")) == 2
+
+
+@limited
+async def test_a_pause_during_a_refresh() -> None:
+    client = HeldClient(hold="snapshot")
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        await pilot.press("p")
+        client.hold = set()
+        client.last("snapshot").let(client.roll_up)
+        await pilot.pause()
+        assert sessions(app).row_count == 4, "the refresh in flight still draws"
+        app.tick()
+        app.tick()
+        await pilot.pause()
+        await pilot.pause()
+        await asyncio.sleep(0.5)
+        assert len(client.of("snapshot")) == 1
+        await pilot.press("r")
+        assert len(client.of("snapshot")) == 2
+        sessions(app).focus()
+        await pilot.press("down")
+        assert client.traces()[-1] == "r1"
+
+
+@limited
+@EAGER
+async def test_never_more_than_one_of_each(tasks: str) -> None:
+    use_tasks(tasks)
+    client = HeldClient()
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        sessions(app).focus()
+        client.hold = {"snapshot", "trace"}
+        refreshes, traces = len(client.of("snapshot")), len(client.traces())
+        for step in ("down", "r", "tick", "down", "enter", "r", "tick", "1", "focus", "up"):
+            if step == "tick":
+                app.tick()
+            elif step == "focus":
+                sessions(app).focus()
+            else:
+                await pilot.press(step)
+            await pilot.pause()
+            for kind in ("snapshot", "trace"):
+                assert sum(call.open for call in client.of(kind)) <= 1, (step, kind)
+        assert len(client.of("snapshot")) == refreshes + 1
+        assert client.traces()[traces:] == ["r1", "r2", "r2", "r1"]
+
+
+# Row 11: selections.
+
+
+@limited
+async def test_the_answer_to_an_earlier_selection_is_not_drawn() -> None:
+    client = HeldClient(hold="trace", stubborn=True)
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        sessions(app).focus()
+        first = client.last("trace")
+        await pilot.press("down")
+        second = client.last("trace")
+        assert (first.run_id, first.cancelled, second.run_id, second.open) == ("r0", 1, "r1", True)
+        second.let(trace("second"))
+        await pilot.pause()
+        assert shown(app).startswith("run r1 · from-r1") and "second" in shown(app)
+        first.let(trace("first"))
+        await pilot.pause()
+        assert "second" in shown(app)
+
+
+@limited
+async def test_two_rows_with_one_id_are_two_selections() -> None:
+    client = HeldClient({"id": "x", "source": "one"}, {"id": "x", "source": "two"}, hold="trace", stubborn=True)
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        sessions(app).focus()
+        first = client.last("trace")
+        await pilot.press("down")
+        assert client.traces() == ["x", "x"]
+        first.let(trace("first"))
+        await pilot.pause()
+        assert "first" not in shown(app)
+        client.last("trace").let(trace("second"))
+        await pilot.pause()
+        assert shown(app).startswith("run x · two") and "second" in shown(app)
+
+
+@limited
+async def test_an_answer_between_the_cursor_and_its_event_is_not_drawn() -> None:
+    client = HeldClient(hold="trace")
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        before = shown(app)
+        sessions(app).move_cursor(row=1)
+        client.last("trace").let(trace("of r0"))
+        for _ in range(20):
+            await asyncio.sleep(0)
+            assert "of r0" not in shown(app)
+        await pilot.pause()
+        assert client.traces() == ["r0", "r1"]
+        assert shown(app) == before
+
+
+@limited
+async def test_enter_on_the_row_that_is_shown_asks_again() -> None:
+    client = HeldClient(hold="trace")
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        sessions(app).focus()
+        await pilot.press("enter")
+        assert app.query_one(TabbedContent).active == "inspector"
+        assert [(call.run_id, call.open) for call in client.of("trace")] == [("r0", False), ("r0", True)]
+
+
+# Rows 12 and 13: after a refresh.
+
+
+class Counting(ByHand):
+    """Counts the highlight events of the Sessions table."""
+
+    events = 0
+
+    def on_data_table_row_highlighted(self, event: DataTable.RowHighlighted) -> None:
+        self.events += isinstance(event.data_table, SessionsPane)
+
+
+def _fails(*_: Any) -> None:
+    raise RuntimeError("a pane that fails")
+
+
+@limited
+@pytest.mark.parametrize(
+    ("runs", "row", "after", "asked"),
+    [
+        (("r0", "r1"), 0, ("r0", "r1"), "r0"),
+        (("r0", "r1", "r2", "r3"), 3, ("r0", "r1", "r2", "r3"), "r3"),
+        (("a", "b", "b"), 2, ("a", "b", "b"), "b"),
+        (("r0", "r1"), 1, ("new", "r0", "r1"), "r1"),
+    ],
+    ids=["first row", "fourth row", "repeated id", "a new run above"],
+)
+async def test_a_refresh_asks_once_for_the_run_under_the_cursor(
+    runs: tuple[str, ...], row: int, after: tuple[str, ...], asked: str
+) -> None:
+    client = HeldClient(*runs)
+    app = tui(client, Counting)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        sessions(app).focus()
+        for _ in range(row):
+            await pilot.press("down")
+        app.events, before = 0, len(client.traces())
+        client.roll_up = roll_up(*after)
+        await pilot.press("r")
+        assert client.traces()[before:] == [asked]
+        assert app.events == 0
+        assert shown(app).startswith(f"run {asked} · from-{asked}")
+        await pilot.press("down" if sessions(app).cursor_row == 0 else "up")
+        assert app.events == 1, "a key still is a selection"
+
+
+@limited
+async def test_a_sessions_pane_that_fails_posts_no_event(monkeypatch: pytest.MonkeyPatch) -> None:
+    client = HeldClient()
+    app = tui(client, Counting)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        sessions(app).focus()
+        await pilot.press("down")
+        app.events, before = 0, len(client.traces())
+        monkeypatch.setattr(SessionsPane, "update_sessions", _fails)
+        await pilot.press("r")
+        assert (app.events, len(client.traces())) == (0, before)
+        assert shown(app) == "(no session selected)"
+
+
+@limited
+async def test_refreshes_leave_the_trace_on_its_way_alone() -> None:
+    client = HeldClient(hold="trace")
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        for status in ("running", "running", "completed"):
+            client.roll_up = roll_up({"id": "r0", "source": "s", "status": status})
+            await pilot.press("r")
+        assert (len(client.of("snapshot")), client.traces()) == (4, ["r0"])
+        client.last("trace").let(trace("mine"))
+        await pilot.pause()
+        assert shown(app).startswith("run r0 · s · completed") and "mine" in shown(app)
+
+
+@limited
+async def test_the_selected_run_goes_while_its_trace_is_on_its_way() -> None:
+    client = HeldClient(hold="trace", stubborn=True)
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        gone = client.last("trace")
+        client.roll_up = roll_up("n0", "n1")
+        await pilot.press("r")
+        assert (gone.cancelled, client.traces()) == (1, ["r0", "n0"])
+        gone.let(trace("gone"))
+        await pilot.pause()
+        assert "gone" not in shown(app)
+        client.last("trace").let(trace("new"))
+        await pilot.pause()
+        assert shown(app).startswith("run n0 · from-n0") and "new" in shown(app)
+
+
+# Row 14: nothing to ask for.
+
+
+@limited
+@pytest.mark.parametrize("stubborn", [False, True])
+@pytest.mark.parametrize("case", ["empty", "no list", "a pane that fails", "no id", "no id, selected"])
+async def test_nothing_to_ask_for(case: str, stubborn: bool, monkeypatch: pytest.MonkeyPatch) -> None:
+    client = HeldClient("r0", NOBODY, stubborn=stubborn)
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        sessions(app).focus()
+        assert "steps of r0" in shown(app)
+        client.hold = {"trace"}
+        await pilot.press("r")
+        held, sent = client.last("trace"), len(client.traces())
+        assert held.open
+        if case == "no id, selected":
+            await pilot.press("down")
+        else:
+            if case == "a pane that fails":
+                monkeypatch.setattr(SessionsPane, "update_sessions", _fails)
+            client.roll_up = {"empty": roll_up(), "no list": answer({"sessions": 5}), "no id": roll_up(NOBODY)}.get(case, client.roll_up)
+            await pilot.press("r")
+        expected = "run ? · bad · done\n\n?" if case.startswith("no id") else "(no session selected)"
+        assert shown(app) == expected
+        assert held.cancelled == 1
+        held.let(trace("late"))
+        await pilot.pause()
+        assert (shown(app), len(client.traces())) == (expected, sent)
+
+
+# Row 15: a trace that a subclass cancelled.
+
+
+@limited
+@pytest.mark.parametrize("then", ["r", "tick", "enter"])
+async def test_after_a_cancelled_trace_the_next_one_asks(then: str) -> None:
+    client = HeldClient(hold="trace")
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        sessions(app).focus()
+        app.workers.cancel_all()
+        await pilot.pause()
+        app.tick() if then == "tick" else await pilot.press(then)
+        await pilot.pause()
+        assert client.traces() == ["r0", "r0"]
+        client.last("trace").let(trace("mine"))
+        await pilot.pause()
+        assert "mine" in shown(app)
+
+
+@limited
+async def test_a_cancelled_trace_that_is_answered_is_not_drawn() -> None:
+    client = HeldClient(hold="trace", stubborn=True)
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        app.workers.cancel_all()
+        await pilot.pause()
+        client.last("trace").let(trace("late"))
+        await pilot.pause()
+        assert "late" not in shown(app)
+
+
+# Row 16: leaving.
+
+
+async def _hold(app: Any, pilot: Any, client: HeldClient, what: str) -> int:
+    """Has a refresh, a trace or both on their way, and says how many calls there have been."""
+    sessions(app).focus()
+    client.hold = {"snapshot", "trace"} if what == "both" else {what}
+    if what != "snapshot":
+        await pilot.press("down")
+    if what != "trace":
+        await pilot.press("r")
+    client.log.clear()
+    return len(client.calls)
+
+
+@limited
+@pytest.mark.parametrize("how", ["q", "ctrl+q", "leave"])
+@pytest.mark.parametrize("held", ["snapshot", "trace", "both", "both, eager"])
+@pytest.mark.parametrize("slow", [0.0, 0.3])
+async def test_leaving_with_work_on_its_way(how: str, held: str, slow: float) -> None:
+    use_tasks("eager" if "eager" in held else "plain")
+    client = HeldClient(slow=slow)
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        sent = await _hold(app, pilot, client, held.split(",")[0])
+        if how != "leave":
+            await pilot.press(how)
+    calls = 2 if "both" in held else 1
+    assert app.return_code == (None if how == "leave" else 0)
+    assert sorted(client.log[:-1]) == ["cancelled"] * calls + ["ended"] * calls
+    assert client.log[-1] == "aclose"
+    assert len(client.calls) == sent
+
+
+@limited
+@pytest.mark.parametrize("how", ["q", "leave"])
+@pytest.mark.parametrize("held", ["snapshot", "health", "trace"])
+@pytest.mark.parametrize("after", [0.1, 0.8])
+async def test_nothing_is_sent_after_leaving(how: str, held: str, after: float) -> None:
+    client = HeldClient(stubborn=True)
+    app = tui(client, every=0.1)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        sessions(app).focus()
+        client.hold = {held}
+        await pilot.press("down" if held == "trace" else "r")
+        while not (client.of(held) and client.last(held).open):
+            await asyncio.sleep(0.02)
+        result = {"snapshot": client.roll_up, "health": HEALTH}.get(held) or trace("late")
+        asyncio.get_running_loop().call_later(after, client.last(held).let, result)
+        if how == "q":
+            await pilot.press("q")
+            sent = len(client.calls)
+    if how == "leave":
+        sent = len(client.calls)
+    await asyncio.sleep(1)
+    assert [(call.kind, call.run_id) for call in client.calls[sent:]] == []
+    assert client.log.count("aclose") == 1
+
+
+@limited
+@pytest.mark.parametrize("how", ["q", "leave"])
+async def test_a_client_that_does_not_stop_cannot_hold_the_app(how: str) -> None:
+    client = HeldClient(stubborn=True)
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        await _hold(app, pilot, client, "both")
+        begun = time.monotonic()
+        if how == "q":
+            await pilot.press("q")
+    assert time.monotonic() - begun < 5
+    assert client.log == ["cancelled", "cancelled", "aclose"], "each call is cancelled once"
+
+
+REAL = """
+import asyncio, sys
+from tests.tui.held import HeldClient, tui
+client = HeldClient(slow=float(sys.argv[1]))
+app = tui(client)
+async def leave(pilot):
+    await pilot.pause()
+    client.hold = {"snapshot", "trace"}
+    await app.action_refresh()
+    app.query_one("#sessions").move_cursor(row=1)
+    await pilot.pause()
+    await pilot.press("q")
+app.run(headless=True, auto_pilot=leave)
+print(app.return_code, *client.log)
+"""
+
+
+@pytest.mark.parametrize("slow", ["0", "0.3"])
+def test_leaving_prints_nothing(slow: str) -> None:
+    """Through ``app.run()``, in a process of its own: with eager tasks where Python has them."""
+    root = Path(__file__).resolve().parents[2]
+    done = subprocess.run([sys.executable, "-c", REAL, slow], cwd=root, capture_output=True, text=True, timeout=60)
+
+    said = done.stdout.split()
+    assert (said[:1], said[-1:], sorted(said[1:-1])) == (["0"], ["aclose"], ["cancelled"] * 2 + ["ended"] * 2), done.stderr
+    assert done.stderr == ""
+
+
+# Rows 17 and 18.
+
+FAILURES = pytest.mark.parametrize(
+    ("kind", "error"), [(kind, error) for kind in ("snapshot", "health", "trace") for error in (MemoryError, RuntimeError)]
+)
+
+
+@limited
+@FAILURES
+async def test_an_exception_in_the_client_ends_the_app(
+    kind: str, error: type[Exception], capsys: pytest.CaptureFixture[str]
+) -> None:
+    client = HeldClient()
+    app = tui(client)
+    with pytest.raises(Exception):  # noqa: B017  (which one: the next test)
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            client.raises = {kind: error("broken client")}
+            await pilot.press("r")
+    assert app.return_code == 1
+    assert client.log == ["aclose"]
+    assert "broken client" in capsys.readouterr().err
+
+
+@limited
+@FAILURES
+async def test_a_test_sees_the_exception_in_a_worker_failed(kind: str, error: type[Exception]) -> None:
+    client = HeldClient()
+    app = tui(client)
+    with pytest.raises(WorkerFailed) as failed:
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            client.raises = {kind: error("broken client")}
+            await pilot.press("r")
+    assert type(failed.value.error) is error
+
+
+@limited
+async def test_a_trace_that_fails_during_a_refresh_ends_the_app_as_well() -> None:
+    client = HeldClient()
+    app = tui(client)
+    with pytest.raises(WorkerFailed):
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            sessions(app).focus()
+            client.hold = {"snapshot"}
+            await pilot.press("r")
+            client.raises = {"trace": RuntimeError("broken client")}
+            await pilot.press("down")
+    assert app.return_code == 1
+    assert client.log == ["cancelled", "ended", "aclose"]
+
+
+class Watching(ByHand):
+    """Hears of every worker."""
+
+    def __init__(self, **options: Any) -> None:
+        super().__init__(**options)
+        self.heard: set[tuple[str, str]] = set()
+
+    def on_worker_state_changed(self, event: Worker.StateChanged) -> None:
+        self.heard.add((event.worker.group, event.state.name))
+
+
+@limited
+async def test_a_subclass_hears_of_the_two_workers() -> None:
+    app = tui(HeldClient(), Watching)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        groups = {group for group, state in app.heard if state == "SUCCESS"}
+    assert len(groups - {"default"}) == 2, app.heard
+
+

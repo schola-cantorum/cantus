@@ -75,11 +75,11 @@ def _snapshot(
 
 
 def _app(client: FakeClient) -> Any:
-    from cantus.tui.app import CantusTUI
+    from tests.tui.held import EVERY, ByHand
 
     # Large poll interval so the auto-timer never fires mid-test; refreshes are
-    # driven explicitly for deterministic call counts.
-    return CantusTUI(url="http://x", client=client, poll_interval=999)
+    # driven explicitly for deterministic call counts, and a tick comes from ``app.tick()``.
+    return ByHand(url="http://x", client=client, poll_interval=EVERY)
 
 
 def _cells(table: Any, row: int) -> tuple[str, ...]:
@@ -591,13 +591,22 @@ async def test_pause_halts_polling_and_manual_refresh_fetches() -> None:
         assert app.paused is True
 
         # An automatic tick while paused does not fetch.
-        await app._tick()
+        app.tick()
+        await pilot.pause()
+        await pilot.pause()
         assert client.snapshot_calls == baseline
 
         # Manual refresh fetches once regardless of pause/timer.
         await pilot.press("r")
         await pilot.pause()
         assert client.snapshot_calls == baseline + 1
+
+        # Without the pause the same tick does fetch.
+        await pilot.press("p")
+        app.tick()
+        await pilot.pause()
+        await pilot.pause()
+        assert client.snapshot_calls == baseline + 2
 
 
 @pytest.mark.anyio("asyncio")
@@ -620,7 +629,8 @@ async def test_unreachable_server_degrades_then_recovers() -> None:
         # Server goes unreachable.
         client.snapshot_result = FetchResult(ok=False, error="ConnectError: refused")
         client.health_result = FetchResult(ok=False, error="ConnectError: refused")
-        await app._fetch()
+        await pilot.press("r")
+        await pilot.pause()
         assert "down" in health.body
         # Prior rows are retained, not blanked.
         assert sessions.row_count == 1
@@ -633,7 +643,8 @@ async def test_unreachable_server_degrades_then_recovers() -> None:
             ]
         )
         client.health_result = FetchResult(ok=True, data={"status": "ok", "cantus_version": "0.4.8"})
-        await app._fetch()
+        await pilot.press("r")
+        await pilot.pause()
         assert "up" in health.body
         assert sessions.row_count == 2
 
@@ -671,9 +682,11 @@ async def test_new_tabs_retain_last_good_data_on_outage() -> None:
         # Server goes unreachable on a later poll.
         client.snapshot_result = FetchResult(ok=False, error="ConnectError: refused")
         client.health_result = FetchResult(ok=False, error="ConnectError: refused")
-        await app._fetch()
+        await pilot.press("r")
+        await pilot.pause()
 
         # The new tabs retain their last-good content: no blanking, no crash.
+        assert client.snapshot_calls == client.health_calls == 2
         assert tools.row_count == 1
         assert "bearer" in permissions.body
         assert "serve [app]" in dataflow.body
@@ -697,13 +710,22 @@ async def test_pause_works_on_non_dashboard_tab() -> None:
         await pilot.press("p")
         await pilot.pause()
         assert app.paused is True
-        await app._tick()
+        app.tick()
+        await pilot.pause()
+        await pilot.pause()
         assert client.snapshot_calls == baseline
 
         # And a manual refresh still fetches regardless of the active tab.
         await pilot.press("r")
         await pilot.pause()
         assert client.snapshot_calls == baseline + 1
+
+        # Without the pause the same tick does fetch.
+        await pilot.press("p")
+        app.tick()
+        await pilot.pause()
+        await pilot.pause()
+        assert client.snapshot_calls == baseline + 2
 
 
 def test_tools_names_are_in_all() -> None:
@@ -758,6 +780,7 @@ async def test_a_poll_raises_no_deprecation_warning() -> None:
             await pilot.pause()
             await pilot.press("r")
             await pilot.pause()
+            assert client.snapshot_calls == client.health_calls == 2
 
 
 @pytest.mark.anyio("asyncio")
