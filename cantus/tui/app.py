@@ -321,8 +321,9 @@ class CantusTUI(App[None]):
         now = self._under_cursor()
         same, self._shown = now == self._shown, now
         if not same:
+            # Before the request starts: a worker can have its answer in that same step.
             self._lines = None, LOADING_TEXT
-        if run_id is not None:  # before the request: a worker can have its answer in this same step
+        if run_id is not None:
             self._draw(self._inspector, lambda: self._show_run(run_id, only_new_header=same))
         if self._tracing is not None and not _over(self._tracing):
             if rebuilt and same:

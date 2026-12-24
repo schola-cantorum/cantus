@@ -2,7 +2,7 @@
 id: T-0055
 title: The Inspector says when it is loading and always names the row under the cursor
 epic: 0005-tui-availability
-status: todo
+status: review
 blocked_by: [T-0049, T-0056]
 ---
 

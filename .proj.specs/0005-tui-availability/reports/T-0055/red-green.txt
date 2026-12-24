@@ -1,0 +1,257 @@
+### 18, 1 red: -k ''
+E   AssertionError: assert ('LOADING_TEXT' in ['SessionsPane', 'ToolsPane', 'PermissionsPane', 'DataflowPane', 'QueuePane', 'InspectorPane', ...])
+E    +  where ['SessionsPane', 'ToolsPane', 'PermissionsPane', 'DataflowPane', 'QueuePane', 'InspectorPane', ...] = widgets.__all__
+E   AssertionError: assert '(no session selected)' == 'run r0 · fro...n\n(loading…)'
+E     
+E     + (no session selected)
+E     - run r0 · from-r0 · running
+E     - 
+E     - (loading…)
+E   AssertionError: assert '(no session selected)' == 'run r0 · fro...n\n(loading…)'
+E     
+E     + (no session selected)
+E     - run r0 · from-r0 · running
+E     - 
+E     - (loading…)
+### 1 green: -k ''
+============================== 3 passed in 0.69s ===============================
+### 2, 3, 13b, 13c: -k 'not first_rows and not exported'
+E   AssertionError: assert 'run x · one\...:: steps of x' == 'run x · two\n\n(loading…)'
+E     
+E     - run x · two
+E     ?         --
+E     + run x · one
+E     ?          ++
+E       
+E     - (loading…)
+E     + [0]  ::  :: steps of x
+FAILED tests/tui/test_inspector.py::test_a_second_row_with_the_same_id_is_another_run[asyncio]
+================== 1 failed, 8 passed, 3 deselected in 3.34s ===================
+### 2 green: -k ''
+============================== 12 passed in 3.70s ==============================
+### 6: -k 'header_follows'
+E   AssertionError: assert 'run r0 · fro...  ::  :: mine' == 'run r0 · fro...  ::  :: mine'
+E     
+E     - run r0 · from-r0 · completed
+E     + run r0 · from-r0 · running
+E       
+E       [0]  ::  :: mine
+E   AssertionError: assert 'run r0 · fro...n\n(loading…)' == 'run r0 · fro...n\n(loading…)'
+E     
+E     - run r0 · from-r0 · completed
+E     + run r0 · from-r0 · running
+E       
+E       (loading…)
+E   AssertionError: assert 'run r0 · fro...\n\ntimed out' == 'run r0 · fro...\n\ntimed out'
+E     
+E     - run r0 · from-r0 · completed
+E     + run r0 · from-r0 · running
+E       
+E       timed out
+E   AssertionError: assert 'run r0 · fro...for this run)' == 'run r0 · fro...for this run)'
+E     
+E     - run r0 · from-r0 · completed
+E     + run r0 · from-r0 · running
+E       
+E       (no recorded steps for this run)
+E   AssertionError: assert 'run r0 · fro...  ::  :: mine' == 'run r0 · fro...  ::  :: mine'
+E     
+E     - run r0 · from-r0 · completed
+E     + run r0 · from-r0 · running
+E       
+E       [0]  ::  :: mine
+### 6 green: -k ''
+============================= 36 passed in 17.76s ==============================
+### 4b, 6, 6b, 6c: -k 'enter_keeps or keeps_no or title_follows'
+E   AssertionError: assert ('run r0 · ss..., 'Inspector') == ('run r0 · ss...ong text cut')
+E     
+E     At index 1 diff: 'Inspector' != 'Inspector · long text cut'
+E     Use -v to get more diff
+FAILED tests/tui/test_inspector.py::test_the_title_follows_when_only_the_cut_has_changed[asyncio]
+================== 1 failed, 4 passed, 36 deselected in 3.76s ==================
+### 6c green, 6d in place: -k ''
+============================= 41 passed in 20.22s ==============================
+### 4, 5, 5b, 6c, 6d, 17, 17b (green expected): -k 'plain_text or subclass_sees or fails or cannot_be or same_run_again or keeps_the_text or late_answer'
+E   AssertionError: text_overflow
+E   assert (8, [Strip([S...], 138), ...]) == (5, [Strip([S...4)}))], 138)])
+E     
+E     At index 0 diff: 8 != 5
+E     Use -v to get more diff
+E   AssertionError: text_overflow
+E   assert (20, [Strip([...)], 38), ...]) == (5, [Strip([S... 4)}))], 38)])
+E     
+E     At index 0 diff: 20 != 5
+E     Use -v to get more diff
+FAILED tests/tui/test_inspector.py::test_the_pane_draws_what_one_plain_text_would[asyncio-size0]
+FAILED tests/tui/test_inspector.py::test_the_pane_draws_what_one_plain_text_would[asyncio-size1]
+================= 2 failed, 21 passed, 41 deselected in 12.89s =================
+### 6d, 5: -k 'plain_text or keeps_the_text'
+====================== 17 passed, 47 deselected in 9.89s =======================
+### 8 red: -k 'stays_on_its_row'
+E   AssertionError: assert 1 == 2
+E    +  where 1 = SessionsPane(id='sessions').cursor_row
+E    +    where SessionsPane(id='sessions') = sessions(ByHand(title='cantus tui', classes={'-dark-mode'}, pseudo_classes={'dark', 'focus'}))
+E   AssertionError: assert 0 == 2
+E    +  where 0 = SessionsPane(id='sessions').cursor_row
+E    +    where SessionsPane(id='sessions') = sessions(ByHand(title='cantus tui', classes={'-dark-mode'}, pseudo_classes={'dark', 'focus'}))
+E   AssertionError: assert 0 == 2
+E    +  where 0 = SessionsPane(id='sessions').cursor_row
+E    +    where SessionsPane(id='sessions') = sessions(ByHand(title='cantus tui', classes={'-dark-mode'}, pseudo_classes={'dark', 'focus'}))
+FAILED tests/tui/test_inspector.py::test_the_cursor_stays_on_its_row[asyncio-repeated]
+FAILED tests/tui/test_inspector.py::test_the_cursor_stays_on_its_row[asyncio-an earlier one appears]
+FAILED tests/tui/test_inspector.py::test_the_cursor_stays_on_its_row[asyncio-no id]
+======================= 3 failed, 64 deselected in 1.13s =======================
+### 8 green: -k 'stays_on_its_row'
+======================= 3 passed, 64 deselected in 1.07s =======================
+### 9, 9b, 9c, 9d, 10, 11, 12: -k 'follows_the_run or changes_the_rows or takes_the_place or without_an_id or every_time'
+====================== 20 passed, 67 deselected in 7.51s =======================
+### 7, 7b: -k 'another_column or another_row_is'
+E   AssertionError: assert ('run r1 · fr...False, False]) == ('run r1 · fr...False, False])
+E     
+E     At index 1 diff: ['r0', 'r1', 'r1'] != ['r0', 'r1']
+E     Use -v to get more diff
+E   AssertionError: assert ('run r1 · fr... False, True]) == ('run r1 · fr... False, True])
+E     
+E     At index 1 diff: ['r0', 'r1', 'r1'] != ['r0', 'r1']
+E     Use -v to get more diff
+E   AssertionError: assert ('run r1 · fr...False, False]) == ('run r1 · fr...False, False])
+E     
+E     At index 1 diff: ['r0', 'r1', 'r1'] != ['r0', 'r1']
+E     Use -v to get more diff
+E   AssertionError: assert ('run r1 · fr... False, True]) == ('run r1 · fr... False, True])
+E     
+E     At index 1 diff: ['r0', 'r1', 'r1'] != ['r0', 'r1']
+E     Use -v to get more diff
+E   AssertionError: assert ('run r1 · fr...False, False]) == ('run r1 · fr...False, False])
+E     
+E     At index 1 diff: ['r0', 'r1', 'r1'] != ['r0', 'r1']
+E     Use -v to get more diff
+E   AssertionError: assert ('run r1 · fr... False, True]) == ('run r1 · fr... False, True])
+E     
+E     At index 1 diff: ['r0', 'r1', 'r1'] != ['r0', 'r1']
+E     Use -v to get more diff
+FAILED tests/tui/test_inspector.py::test_another_column_is_no_selection[asyncio-click-False]
+FAILED tests/tui/test_inspector.py::test_another_column_is_no_selection[asyncio-click-True]
+FAILED tests/tui/test_inspector.py::test_another_column_is_no_selection[asyncio-move_cursor-False]
+FAILED tests/tui/test_inspector.py::test_another_column_is_no_selection[asyncio-move_cursor-True]
+FAILED tests/tui/test_inspector.py::test_another_column_is_no_selection[asyncio-cursor off and on-False]
+FAILED tests/tui/test_inspector.py::test_another_column_is_no_selection[asyncio-cursor off and on-True]
+================== 6 failed, 5 passed, 87 deselected in 3.49s ==================
+### 7 green: -k 'another_column or another_row_is'
+====================== 11 passed, 87 deselected in 3.33s =======================
+### 14, 14b: -k 'between_a_move or several_moves'
+E   AssertionError: assert (0, ['r1']) == (1, ['r1'])
+E     
+E     At index 0 diff: 0 != 1
+E     Use -v to get more diff
+E   AssertionError: assert (0, ['r1']) == (1, ['r1'])
+E     
+E     At index 0 diff: 0 != 1
+E     Use -v to get more diff
+E   AssertionError: assert (0, ['r1']) == (1, ['r1'])
+E     
+E     At index 0 diff: 0 != 1
+E     Use -v to get more diff
+E   AssertionError: assert (0, ['r1']) == (1, ['r1'])
+E     
+E     At index 0 diff: 0 != 1
+E     Use -v to get more diff
+E   AssertionError: assert (0, ['n0']) == (1, ['n0'])
+E     
+E     At index 0 diff: 0 != 1
+E     Use -v to get more diff
+E   AssertionError: assert (0, ['n0']) == (1, ['n0'])
+E     
+E     At index 0 diff: 0 != 1
+E     Use -v to get more diff
+E   AssertionError: assert (0, ['r0']) == (1, ['r0'])
+E     
+E     At index 0 diff: 0 != 1
+E     Use -v to get more diff
+E   AssertionError: assert (0, ['r0']) == (1, ['r0'])
+E     
+E     At index 0 diff: 0 != 1
+E     Use -v to get more diff
+E   AssertionError: assert (0, ['r0']) == (1, ['r0'])
+E     
+E     At index 0 diff: 0 != 1
+E     Use -v to get more diff
+E   AssertionError: assert (0, ['r0']) == (1, ['r0'])
+E     
+E     At index 0 diff: 0 != 1
+E     Use -v to get more diff
+FAILED tests/tui/test_inspector.py::test_a_refresh_between_a_move_and_its_event[asyncio-it stays-plain]
+FAILED tests/tui/test_inspector.py::test_a_refresh_between_a_move_and_its_event[asyncio-it stays-eager]
+FAILED tests/tui/test_inspector.py::test_a_refresh_between_a_move_and_its_event[asyncio-it is on another row-plain]
+FAILED tests/tui/test_inspector.py::test_a_refresh_between_a_move_and_its_event[asyncio-it is on another row-eager]
+FAILED tests/tui/test_inspector.py::test_a_refresh_between_a_move_and_its_event[asyncio-it is gone-plain]
+FAILED tests/tui/test_inspector.py::test_a_refresh_between_a_move_and_its_event[asyncio-it is gone-eager]
+FAILED tests/tui/test_inspector.py::test_a_refresh_between_a_move_and_its_event[asyncio-it is gone, and the one before is first-plain]
+FAILED tests/tui/test_inspector.py::test_a_refresh_between_a_move_and_its_event[asyncio-it is gone, and the one before is first-eager]
+FAILED tests/tui/test_inspector.py::test_a_refresh_between_a_move_and_its_event[asyncio-the same id-plain]
+FAILED tests/tui/test_inspector.py::test_a_refresh_between_a_move_and_its_event[asyncio-the same id-eager]
+================= 10 failed, 8 passed, 98 deselected in 6.25s ==================
+### 14, 14b again: -k 'between_a or several_moves'
+E   AttributeError: 'Busy' object has no attribute 'heard'
+E   AssertionError: assert 'first' not in 'run x · two...::  :: first'
+E     
+E     'first' is contained here:
+E       run x · two
+E       
+E       [0]  ::  :: first
+E     ?             +++++
+AssertionError: assert 'first' not in 'run x · two...::  :: first'
+E   AttributeError: 'Busy' object has no attribute 'heard'
+E   AssertionError: assert 'first' not in 'run x · two...::  :: first'
+E     
+E     'first' is contained here:
+E       run x · two
+E       
+E       [0]  ::  :: first
+E     ?             +++++
+AssertionError: assert 'first' not in 'run x · two...::  :: first'
+FAILED tests/tui/test_inspector.py::test_an_answer_between_a_move_to_the_same_id_and_its_event_is_not_drawn[asyncio-plain]
+FAILED tests/tui/test_inspector.py::test_an_answer_between_a_move_to_the_same_id_and_its_event_is_not_drawn[asyncio-eager]
+================= 2 failed, 18 passed, 98 deselected in 10.65s =================
+### 14b green, 9e red: -k 'between_a or several_moves or every_refresh'
+E   AssertionError: assert (['r0', 'r1',...\n(loading…)') == (['r0', 'r1']...\n(loading…)')
+E     
+E     At index 0 diff: ['r0', 'r1', 'r1', 'r1', 'r1', 'r1'] != ['r0', 'r1']
+E     Use -v to get more diff
+E   AssertionError: assert (['r0', 'r1',...\n(loading…)') == (['r0', 'r1']...\n(loading…)')
+E     
+E     At index 0 diff: ['r0', 'r1', 'r1', 'r1', 'r1', 'r1'] != ['r0', 'r1']
+E     Use -v to get more diff
+FAILED tests/tui/test_inspector.py::test_a_subclass_that_moves_the_cursor_in_every_refresh[asyncio-plain]
+FAILED tests/tui/test_inspector.py::test_a_subclass_that_moves_the_cursor_in_every_refresh[asyncio-eager]
+================= 2 failed, 20 passed, 98 deselected in 12.37s =================
+### 9e green, 13, 15, 16: -k 'every_refresh or without_an_event or nothing_to_ask or one_row_without or stay_loading or all_the_same'
+====================== 15 passed, 118 deselected in 8.45s ======================
+### unforeseen red: -k 'nobody_foresaw'
+E   AssertionError: assert 'run r0 · fro...n\n(loading…)' == '?'
+E     
+E     - ?
+E     + run r0 · from-r0 · running
+E     + 
+E     + (loading…)
+E   AssertionError: assert 'run r0 · fro...n\n(loading…)' == '?'
+E     
+E     - ?
+E     + run r0 · from-r0 · running
+E     + 
+E     + (loading…)
+### unforeseen green: -k 'nobody_foresaw'
+E   AssertionError: assert 'run r0 · fro...n\n(loading…)' == '?'
+E     
+E     - ?
+E     + run r0 · from-r0 · running
+E     + 
+E     + (loading…)
+FAILED tests/tui/test_inspector.py::test_what_nobody_foresaw_stays_in_the_inspector[asyncio-an answer of another kind]
+================= 1 failed, 1 passed, 133 deselected in 0.91s ==================
+### 19 red
+E    +  where '# `cantus tui` — Terminal Observability Dashboard\n\n`cantus tui` is a **read-only** terminal dashboard (a Textual TU...he checks](./protocols/
+E    +    where read_text = (PosixPath('<repo>') / 'docs/site/tui.md').read_text
+======================= 1 failed, 21 deselected in 0.50s =======================
+### 19 green
+====================== 24 passed, 233 deselected in 3.04s ======================

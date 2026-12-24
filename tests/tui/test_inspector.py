@@ -273,8 +273,8 @@ def _rule(name: str, value: Any) -> Any:
 
 
 LONG = {"steps": [{"index": i, "kind": "天地", "summary": "word\t" * i} for i in range(20)]}
-CHANGES = [_new_header, _shorter_header, _new_lines, _selected]
-CHANGES += [_rule("text_align", "right"), _rule("text_wrap", "nowrap"), _rule("text_overflow", "ellipsis"), _rule("line_pad", 3)]
+CHANGES = [_new_header, _shorter_header, _new_lines]
+CHANGES += [_rule("text_align", "right"), _rule("line_pad", 3), _rule("text_wrap", "nowrap"), _rule("text_overflow", "ellipsis"), _selected]
 
 
 @limited
@@ -777,7 +777,7 @@ class Sorts(SessionsPane):
 async def test_a_subclass_that_moves_the_cursor_in_every_refresh(tasks: str, monkeypatch: pytest.MonkeyPatch) -> None:
     use_tasks(tasks)
     monkeypatch.setattr("cantus.tui.app.SessionsPane", Sorts)
-    client = HeldClient("r0", "r1", "r2")
+    client = HeldClient("r0", "r1", {"id": "r1", "source": "second"})
     app = tui(client, Busy)
     async with app.run_test() as pilot:
         await pilot.pause()
@@ -794,6 +794,7 @@ async def test_a_subclass_that_moves_the_cursor_in_every_refresh(tasks: str, mon
             assert shown(app) == run("r1", steps("mine"))
 
         client.hold = {"snapshot", "trace"}
+        client.last("trace").let(trace("mine"))
         await pilot.press("r")
         sent = len(client.traces())
 
@@ -805,7 +806,8 @@ async def test_a_subclass_that_moves_the_cursor_in_every_refresh(tasks: str, mon
         app.rows, app.until = (2,), refreshed
         await pilot.press("x")
         assert app.heard == 0 < app.events
-        assert (shown(app), client.traces()[sent:]) == (run("r2"), ["r2"]), "a move that the app has not heard of"
+        text = f"run r1 · second\n\n{LOADING}"
+        assert (shown(app), client.traces()[sent:]) == (text, ["r1"]), "a move that the app has not heard of"
 
 
 class Deaf(SessionsPane):
