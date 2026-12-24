@@ -88,10 +88,22 @@ One `harness-reviewer` (`claude-opus-5-6`, fresh context) on `a75ad0b..716ba25`.
 
 | Id | Finding | Impact | Disposition |
 |---|---|---|---|
-| E1 (F1) | The text gets shorter **while the mouse still selects**: the next move selects again from the old place, and `Ctrl+C` ends the app. `a75ad0b` had a guard against that | medium | **Fixed,** red first, with a real drag: `get_selection` has its guard again. In this case, and only while or after such a drag until the next new text, `Ctrl+C` empties the clipboard |
+| E1 (F1) | The text gets shorter **while the mouse still selects**: the next move selects again from the old place, and `Ctrl+C` ends the app. `a75ad0b` had a guard against that | medium | **Fixed,** red first, with a real drag: `get_selection` has its guard again. `Ctrl+C` empties the clipboard then; see G1 and G2 |
 | E2 (F2) | A selection that has only the end of a line left stays, and `Ctrl+C` empties the clipboard | low to medium | **Fixed,** red first |
-| E3 (F3) | A double click on a row of a table selects "all" of it for Textual, and `Ctrl+C` then empties the clipboard | low | Not changed: Textual's own behaviour, as before; noted in the ticket |
+| E3 (F3) | A double click on a row of a table selects "all" of it for Textual, and `Ctrl+C` then empties the clipboard | low | **Not so,** see G3: a double click selects nothing |
 | E4 (F4) | No test uses the mouse any more | medium | Fixed: the test of E1 does |
 | E5 (F5) | `is_attached` has no test | low | Dropped: a pane that is not in an app shows nothing |
 | E6 (F6) | A pane can be drawn once more when a selection goes | low | Accepted: once, and only then |
 
+## The fourth delta review
+
+One `harness-reviewer` (`claude-opus-5-6`, fresh context) on `716ba25..46527aa`. It ran nothing; this session ran G1 to G3 with a mouse in the pilot. That `Ctrl+C` never raises holds.
+
+| Id | Finding | Impact | Disposition |
+|---|---|---|---|
+| G1 | A drag from a pane's border below its text raises too without the guard, though no text has changed | low | True, run. The docstring says so now, and a test does it |
+| G2 | A drag over the empty space right of a line selects nothing, and `Ctrl+C` empties the clipboard | low | True, run. Textual's own behaviour, as before; the records name it now |
+| G3 | A double click on a table does not do what the third review and the ticket said | low | True, run: it selects nothing. Corrected |
+| G4 | The test of the drag does not say what is copied | low | Fixed |
+
+After it only a docstring, two tests and these records changed.

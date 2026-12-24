@@ -323,3 +323,5 @@ FAILED tests/tui/test_inspector.py::test_the_text_gets_shorter_while_the_mouse_s
 ================ 3 failed, 10 passed, 163 deselected in 14.12s =================
 ### third delta review, green: -k 'mouse_selects or text_gets_shorter or another_pane or forget_as'
 ===================== 15 passed, 161 deselected in 14.46s ======================
+### after the fourth delta review: -k 'mouse_selects or text_gets_shorter or another_pane or forget_as or from_the_border'
+===================== 16 passed, 161 deselected in 14.34s ======================

@@ -304,7 +304,9 @@ class _TextPane(Static):
         _set_title(self, bounded)
 
     def get_selection(self, selection: Selection) -> tuple[str, str] | None:
-        """For Ctrl+C. While the mouse is still selecting, it can begin where there is no text any more."""
+        """For Ctrl+C. Textual raises when a selection begins just below the text, as after a drag from
+        the border, or when the text got shorter during a drag. That would end the app.
+        """
         with suppress(IndexError):
             return super().get_selection(selection)
         return None

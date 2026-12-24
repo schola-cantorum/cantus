@@ -58,7 +58,7 @@ MUTATIONS = [
     ("a selection whose text is gone stays", "stage 7", [(W, "        self._drop_lost_selection()\n", "")], "mouse_selects or another_pane_stays or forget_as_well"),
     ("only a selection that would raise is forgotten", "stage 7", [(W, "            if selection.extract(self.body).strip(\"\\n\"):\n                return\n", "            selection.extract(self.body)\n            return\n")], "mouse_selects"),
     ("the end of a line counts as text", "stage 7", [(W, ".strip(\"\\n\"):\n                return\n", ":\n                return\n")], "mouse_selects"),
-    ("no guard while the mouse selects", "stage 7", [(W, "        with suppress(IndexError):\n            return super().get_selection(selection)\n        return None\n", "        return super().get_selection(selection)\n")], "text_gets_shorter"),
+    ("no guard while the mouse selects", "stage 7", [(W, "        with suppress(IndexError):\n            return super().get_selection(selection)\n        return None\n", "        return super().get_selection(selection)\n")], "text_gets_shorter or from_the_border"),
     ("every selection is forgotten", "stage 7", [(W, "            if selection.extract(self.body).strip(\"\\n\"):\n                return\n", "            pass\n")], "mouse_selects"),
     ("the selections of all panes are forgotten", "stage 7", [(W, "        self.screen.selections = others\n", "        self.screen.selections = {}\n")], "another_pane_stays"),
     ("kept lines for another style of a selection", "6d", [(W, "selected = options.selection, options.selection_style", "selected = options.selection")], "plain_text"),

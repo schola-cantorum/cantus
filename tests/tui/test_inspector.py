@@ -1070,4 +1070,18 @@ async def test_the_text_gets_shorter_while_the_mouse_selects() -> None:
         await pilot.mouse_up(pane, offset=(9, 7))
         assert app.screen.selections, "and selects again"
         await pilot.press("ctrl+c", "p")
-        assert app.paused, "the app still runs"
+        assert (app.copied, app.paused) == (("",), True), "the app still runs; Textual copies an empty text"
+
+
+@limited
+async def test_a_drag_from_the_border_below_the_text_does_not_end_the_app() -> None:
+    app = tui(HeldClient(), Copies)
+    async with app.run_test(size=(140, 40)) as pilot:
+        await pilot.pause()
+        health = app.query_one(HealthPane)
+        await pilot.mouse_down(health, offset=(0, 4))
+        await pilot.hover(health, offset=(9, 5))
+        await pilot.mouse_up(health, offset=(9, 5))
+        assert app.screen.selections[health].start == Offset(0, 3), "below its three lines"
+        await pilot.press("ctrl+c", "p")
+        assert (app.copied, app.paused) == (("",), True)
