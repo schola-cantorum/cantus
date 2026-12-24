@@ -15,12 +15,17 @@ Whatever goes wrong while one pane is updated stays in that pane.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+import asyncio
+from collections.abc import Awaitable, Callable
+from contextlib import suppress
+from functools import partial
 from typing import Any, Protocol
 
+from rich.console import RenderableType
 from textual.app import App, ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.widgets import DataTable, Footer, Header, TabbedContent, TabPane
+from textual.worker import Worker, WorkerError, get_current_worker
 
 from cantus.tui._text import MALFORMED
 from cantus.tui.client import (
@@ -90,6 +95,24 @@ def _trace_problem(result: FetchResult) -> str | None:
     return MALFORMED if result.status in (None, 200) else result.error
 
 
+# Groups of their own, so that an exclusive worker of a subclass leaves these two alone.
+_REFRESH, _TRACE = "cantus-refresh", "cantus-trace"
+
+
+def _over(worker: Worker[None] | None) -> bool:
+    """Whether nothing is to be expected of ``worker``.
+
+    ``is_finished`` alone stays false for ever when a worker was cancelled before it began.
+    """
+    return worker is None or worker.is_cancelled or worker.is_finished
+
+
+async def _wait_until_ended(worker: Worker[Any]) -> None:
+    """Whether it ended well, failed or was cancelled: Textual has dealt with that."""
+    with suppress(WorkerError):
+        await worker.wait()
+
+
 class _Pane(Protocol):
     """What every pane offers besides its own update method."""
 
@@ -133,6 +156,10 @@ class CantusTUI(App[None]):
         self._poll_interval = poll_interval
         self._client: _IntrospectionClient | None = client
         self.paused = False
+        self._refreshing: Worker[None] | None = None
+        self._tracing: Worker[None] | None = None
+        self._traced_id: str | None = None  # the run that ``_tracing`` asks about
+        self._leaving = False
 
     def compose(self) -> ComposeResult:
         yield Header()
@@ -167,23 +194,55 @@ class CantusTUI(App[None]):
         self._queue = self.query_one(QueuePane)
         self._health = self.query_one(HealthPane)
         self._set_status()
-        await self._fetch()
+        self._start_refresh()
         self.set_interval(self._poll_interval, self._tick)
 
     def _set_status(self) -> None:
         self.sub_title = "PAUSED" if self.paused else f"polling every {self._poll_interval:g}s"
 
-    async def _tick(self) -> None:
+    def _tick(self) -> None:
         """Automatic refresh; skipped while paused."""
-        if self.paused:
-            return
-        await self._fetch()
+        if not self.paused:
+            self._start_refresh()
+
+    def _in_background(self, work: Callable[[], Awaitable[None]], group: str) -> Worker[None]:
+        # The description would be the ``repr`` of the call, with an id that the server chose.
+        return self.run_worker(partial(self._run, work), group=group, description=group)
+
+    async def _run(self, work: Callable[[], Awaitable[None]]) -> None:
+        """An exception, in practice one of the client, ends the app, but not once the user leaves:
+        that cancels the calls, and a client that raises then must not turn leaving into a crash.
+        """
+        try:
+            await work()
+        except Exception as exc:
+            if not self._leaving:
+                try:
+                    repr(exc)  # Textual asks for it, and would drop the crash if that raised
+                except Exception:
+                    raise RuntimeError(type(exc).__name__) from exc
+                raise
+            self.log.error(f"while leaving: {type(exc).__name__}")  # its ``repr`` may raise
+
+    def _unwanted(self) -> bool:
+        """Whether the worker that asks was cancelled, or is about to be because the user leaves."""
+        return self._leaving or get_current_worker().is_cancelled
+
+    def _start_refresh(self) -> None:
+        """Refresh in the background, unless a refresh is on its way."""
+        if _over(self._refreshing):
+            self._refreshing = self._in_background(self._fetch, _REFRESH)
 
     async def _fetch(self) -> None:
         """Fetch the roll-up + health and update the panes (no pause check)."""
         assert self._client is not None  # set in on_mount before any fetch
         snap = await self._client.snapshot()
+        if self._unwanted():
+            return
         health = await self._client.health()
+        if self._unwanted():
+            return
+        # No ``await`` from here to the end: neither a key nor a selection may see half a refresh.
         # Only repaint from a snapshot that arrived whole, so an outage, or a body that is not
         # an object at all, retains the most recently fetched rows instead of blanking them.
         snapshot = snap.data if snap.ok and isinstance(snap.data, dict) else None
@@ -219,7 +278,7 @@ class CantusTUI(App[None]):
                 health_problem=_problem("/health", health),
             ),
         )
-        await self._refresh_inspector()
+        self._start_trace(rebuilt=True)
 
     def _draw(self, pane: _Pane, update: Callable[[], None]) -> None:
         """Run one pane's update; whatever it raises stays in that pane.
@@ -233,53 +292,94 @@ class CantusTUI(App[None]):
             self.log.error(f"{type(pane).__name__}: {exc!r}")
             pane.mark_malformed()
 
-    async def _refresh_inspector(self) -> None:
-        assert self._client is not None  # set in on_mount before any fetch
+    def _start_trace(self, *, rebuilt: bool = False) -> None:
+        """Show the run under the cursor: ask for its trace, in place of any other request for one.
+
+        ``rebuilt``: the rows are new but nobody selected anything, so a request on its way for the
+        same run goes on. Without a run, or a usable id, there is nothing to ask for.
+        """
+        run_id = self._sessions.current_run_id()
+        if self._tracing is not None and not _over(self._tracing):
+            if rebuilt and run_id == self._traced_id:
+                return
+            self._tracing.cancel()
         if not self._sessions.has_selection():
             self._draw(self._inspector, lambda: self._inspector.show_run(None, None, None))
+        elif run_id is None:
+            session = self._sessions.current_session()
+            self._draw(
+                self._inspector,
+                lambda: self._inspector.show_run(MALFORMED, session, None, MALFORMED),
+            )
+        else:
+            self._traced_id = run_id
+            self._tracing = self._in_background(partial(self._fetch_trace, run_id), _TRACE)
+
+    async def _fetch_trace(self, run_id: str) -> None:
+        assert self._client is not None  # set in on_mount before any fetch
+        result = await self._client.workflow(run_id)
+        # The table moves its cursor some messages before the app hears of it, and refreshes may have
+        # changed the row meanwhile: what is drawn is the run under the cursor as it is now.
+        if self._unwanted() or run_id != self._sessions.current_run_id():
             return
-        run_id = self._sessions.current_run_id()
         session = self._sessions.current_session()
-        trace: Any = None
-        problem: str | None = MALFORMED  # an id that cannot be asked about
-        if run_id is not None:
-            result = await self._client.workflow(run_id)
-            trace, problem = result.data, _trace_problem(result)
-        shown_id = MALFORMED if run_id is None else run_id
         self._draw(
             self._inspector,
-            lambda: self._inspector.show_run(shown_id, session, trace, problem),
+            lambda: self._inspector.show_run(run_id, session, result.data, _trace_problem(result)),
         )
 
-    async def on_data_table_row_highlighted(
-        self, event: DataTable.RowHighlighted
-    ) -> None:
+    async def on_data_table_row_highlighted(self, event: DataTable.RowHighlighted) -> None:
         if event.data_table is self._sessions:
-            await self._refresh_inspector()
+            self._start_trace()
 
-    async def on_data_table_row_selected(
-        self, event: DataTable.RowSelected
-    ) -> None:
+    async def on_data_table_row_selected(self, event: DataTable.RowSelected) -> None:
         # Selecting a Sessions row (Enter) jumps to the Inspector tab so the
         # "select → inspect" path is one keystroke; Sessions stays the single
         # source of the currently selected run.
         if event.data_table is self._sessions:
             self.query_one(TabbedContent).active = "inspector"
-            await self._refresh_inspector()
+            self._start_trace()
 
     def action_show_tab(self, tab: str) -> None:
         """Switch the active dashboard tab (driven by the number-key bindings)."""
         self.query_one(TabbedContent).active = tab
 
     async def action_refresh(self) -> None:
-        """Manual refresh — fetches once regardless of the poll timer or pause."""
-        await self._fetch()
+        """Refresh now, also while paused; does nothing while a refresh is running.
+
+        Returns before the refresh is done. A coroutine all the same, because subclasses await it.
+        """
+        self._start_refresh()
 
     def action_toggle_pause(self) -> None:
         self.paused = not self.paused
         self._set_status()
 
+    def exit(
+        self, result: None = None, return_code: int = 0, message: RenderableType | None = None
+    ) -> None:
+        """As Textual's, but 0 does not replace another return code, such as that of a crash."""
+        self._leaving = True  # before Textual cancels the workers
+        super().exit(result, return_code or self.return_code or 0, message)
+
     async def on_unmount(self) -> None:
+        """Close the client when the requests have ended.
+
+        Textual cancels the workers, before this or meanwhile. Requests that were replaced and have
+        not ended yet are among them. One that does not stop is waited for half a second at most.
+        """
+        self._leaving = True  # without ``exit()``, when a test leaves ``run_test()``
+        ends = [
+            asyncio.ensure_future(_wait_until_ended(worker))
+            for worker in self.workers
+            if worker.group in (_REFRESH, _TRACE)
+        ]
+        if ends:
+            # Unlike ``wait_for`` this cancels nothing when the time is over, which would reach the
+            # client's call a second time. When the wait itself is cancelled, as by Ctrl+C at the
+            # shell, the client is still closed, and Textual still prints the traceback of a crash.
+            with suppress(asyncio.CancelledError):
+                await asyncio.wait(ends, timeout=0.5)
         if self._client is not None:
             await self._client.aclose()
 

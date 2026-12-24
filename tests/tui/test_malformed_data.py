@@ -210,7 +210,7 @@ async def test_a_malformed_part_changes_only_what_shows_it(
         await pilot.pause()
         drawn = _drawn(app)
         if path == "snapshot":  # how the Health pane names it: tests/tui/test_failed_answers.py
-            del drawn[HealthPane]
+            assert drawn.pop(HealthPane) != GOOD[HealthPane]
         assert drawn == {p: changed.get(p, GOOD[p]) for p in drawn}
 
         client.results = _answers("health.status", "ok")
@@ -262,6 +262,7 @@ async def test_a_poll_keeps_the_cursor_on_the_selected_run() -> None:
         await app.action_refresh()
         await pilot.pause()
 
+        assert app.query_one(SessionsPane).row_count == 3
         assert app.query_one(SessionsPane).current_run_id() == "b"
 
 

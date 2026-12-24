@@ -112,3 +112,5 @@ T-0042 先完成，因為兩張票會改同一個檔案。
     `socks5://` without `socksio`, `socks4://`, and a good proxy with a mistyped `--url` crash as well, with the password 0 times. So those are no controls for this criterion.
   - The frozen spec stays as it is: AC-14 speaks of the token only, and this goes further without contradicting it. There is no approved test plan yet; the plan of this ticket gets the rows.
   - It is apart from the open question above, whether the TUI uses the environment's proxy at all. Schedule and order do not change.
+- 2026-12-24, from T-0049's security review (C2): requests run in Textual workers now, so a crash prints other frames than before: `Worker._run` with its local variables, among them the exception itself with its full `repr`. The `repr` of a `UnicodeEncodeError` holds the whole header value. So clearing the frames of
+  httpx is not enough: **no exception that carries the credential may leave `client.py`.** Read, not run; no way for a server to cause it was found.

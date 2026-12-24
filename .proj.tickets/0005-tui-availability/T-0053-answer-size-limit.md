@@ -105,6 +105,6 @@ server 也無法顯示，頁面會寫清楚。
   key, and `spaces` leaves it deaf to `q`. Not verified on other terminals or systems.
 - 2026-12-24, **`main` with T-0052 and T-0056 merged in** (`52111d1`, by hand against T-0052's tip, because `main` has it squashed). 3783 passed, 4 skipped; 82 of 82 mutations of this ticket and 48 of 48 of T-0056; Python 3.10 and `socksio` runs pass.
   - Stage 8 on its wheel (`stage8/merged-build.txt`): 21 of 22 scenarios pass. **`wide-permissions` failed: one press took 1.41 s,** while other programs of this session ran. Compared in turns, on a machine without them, five runs each: 0.41 to 0.46 s with this
-    ticket, 0.41 to 0.63 s without. With a busy machine both go over 1 s, up to 1.7 s (`stage8/wide-permissions-compared.txt`). So it is T-0056's known dependence on load, not this ticket; T-0049 has to show the 1 s on a quiet machine.
+    ticket, 0.41 to 0.63 s without. With a busy machine both go over 1 s, up to 1.72 s with this ticket and 1.78 s without (`stage8/wide-permissions-compared.txt`). So it is T-0056's known dependence on load, not this ticket; T-0049 has to show the 1 s on a quiet machine.
   - The three limits together, against the installed TUI: an answer of exactly 1 MiB, sent at once or over 4.3 s, is drawn with `2089 hidden`; over 6 s Health says `timed out`.
   - One fresh `harness-reviewer` (`claude-opus-5-6`) on the merge: no P0, no P1, six P2: sentences of the pages about 0.7.1, a missing case, a blank line, this record; fixed, but one repeated case that does no harm.
