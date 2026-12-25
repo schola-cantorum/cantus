@@ -1,12 +1,13 @@
 --- cantus/tui/client.py	2026-12-25 13:32:08
-+++ prototype/cantus/tui/client.py	2026-12-25 14:26:51
-@@ -25,11 +25,13 @@
++++ prototype/cantus/tui/client.py	2026-12-25 14:52:29
+@@ -25,11 +25,14 @@
  import asyncio
  import json
  import os
 +import re
  import ssl
  import sys
++from collections.abc import Callable
  from contextlib import suppress
  from dataclasses import dataclass
  from http.cookiejar import CookieJar, DefaultCookiePolicy
@@ -14,7 +15,7 @@
  from typing import Any
  from urllib.parse import quote
  
-@@ -62,6 +64,19 @@
+@@ -62,6 +65,23 @@
  _CLOSED = "client closed"
  _UNCHECKED = "the answer could not be checked"
  
@@ -25,96 +26,114 @@
 +    "also in lower case, and the proxy settings of the system"
 +)
 +_NO_CERTIFICATES = "the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR"
++_TOKENS = {"bearer": BEARER_TOKEN_ENV, "api-key": API_KEY_ENV}
 +_NO_TOKEN = {
-+    name: f"{name} holds a character that cannot be sent in an HTTP header"
-+    for name in (BEARER_TOKEN_ENV, API_KEY_ENV)
++    mode: f"{variable} holds a character that cannot be sent in an HTTP header"
++    for mode, variable in _TOKENS.items()
 +}
++
++# How much of an exception group is told: levels of groups, and members of each.
++_DEPTH, _MEMBERS = 3, 5
 +_REASONS = frozenset({_NO_URL, _NO_PROXY, _NO_CERTIFICATES, *_NO_TOKEN.values()})
 +
  # How long ``aclose`` waits for requests to end; ending one takes milliseconds.
  _CLOSING_LIMIT = 0.5
  
-@@ -101,6 +116,56 @@
+@@ -99,6 +119,73 @@
+     data: Any | None = None
+     error: str | None = None
      status: int | None = None
- 
- 
++
++
 +def _masked(url: str) -> str:
 +    """``url`` with ``***`` for a user name and password; it need not be a URL that can be used."""
 +    return re.sub(r"^([a-zA-Z][a-zA-Z0-9+.-]*://)?.*@", r"\1***@", url, flags=re.DOTALL)
 +
 +
-+def _of_type(cls: type[BaseException], text: str) -> Exception:
-+    """A new exception of this type that holds nothing but ``text``; of the nearest base type when
-+    this one cannot be made without its own arguments or does not show the text.
++def _of_type(cls: type[BaseException], text: str, members: list[Exception]) -> Exception:
++    """A new exception of this type that holds nothing but ``text``, and ``members`` if it is a group;
++    of the nearest base type when this one cannot be made that way or does not show the text.
 +    """
 +    for base in cls.__mro__:
 +        if base is BaseException or not issubclass(base, Exception):
 +            continue
-+        try:
-+            exc = base.__new__(base)
-+            exc.args = (text,)
-+            if text in str(exc):
-+                return exc
-+        except Exception:
-+            continue
++        with suppress(Exception):
++            exc = base.__new__(base, text, members) if members else base.__new__(base)
++            if not members:
++                exc.args = (text,)
++                if isinstance(exc, ssl.SSLError):
++                    exc.strerror = text  # its ``str`` would be a tuple
++                if str(exc) not in (text, repr(text)):
++                    continue
++            return exc
 +    return RuntimeError(text)
 +
 +
-+def _reason(exc: Exception) -> str | None:
-+    """Why the client cannot be made, when ``exc`` is one of those that say it."""
-+    text = exc.args[0] if len(exc.args) == 1 else None
-+    return text if isinstance(text, str) and text in _REASONS else None
++def _described(exc: BaseException, depth: int) -> tuple[str, list[Exception]]:
++    """The type of ``exc`` and where it was raised, and for a group the same of its first members."""
++    number = getattr(exc, "errno", None) if isinstance(exc, OSError) else None
++    places = [f"{frame.f_globals.get('__name__')}:{line}" for frame, line in walk_tb(exc.__traceback__)]
++    text = type(exc).__name__ + (f" {number}" if type(number) is int else "")
++    text += f" at {' > '.join(places)}" if places else ""
++    inside = getattr(exc, "exceptions", None)
++    if not isinstance(inside, tuple) or not inside or depth == 0:
++        return text, []
++    found = [(type(one), *_described(one, depth - 1)) for one in inside[:_MEMBERS]]
++    more = f"; {len(inside) - _MEMBERS} more" if len(inside) > _MEMBERS else ""
++    return f"{text} [{'; '.join(told for _, told, _ in found)}{more}]", [_of_type(*one) for one in found]
 +
 +
-+def _without_values(exc: Exception) -> Exception:
-+    """What may leave this module in place of ``exc``: the same type, and where it was raised.
++def _without_values(exc: Exception, reason: str | None = None) -> Exception:
++    """What may leave this module in place of ``exc``: the same type, with ``reason`` or where it was raised.
 +
 +    Its message, its attributes, the exceptions chained to it and the variables of its frames can hold
-+    the token or the password of a proxy, and Textual prints them all when the app crashes.
++    the token or the password of a proxy, and Textual prints them all when the app crashes. Call this
++    outside of ``except``: what is raised inside is chained to ``exc``.
 +    """
-+    reason = _reason(exc)
-+    if reason is not None:
-+        return _of_type(type(exc), reason)
 +    try:
-+        places = [f"{frame.f_globals.get('__name__')}:{line}" for frame, line in walk_tb(exc.__traceback__)]
-+        number = f" {exc.errno}" if isinstance(exc, OSError) and isinstance(exc.errno, int) else ""
-+        return _of_type(type(exc), f"{type(exc).__name__}{number} at {' > '.join(places)}")
-+    except Exception:  # raised from here, it would be chained to ``exc``
++        return _of_type(type(exc), *((reason, []) if reason else _described(exc, _DEPTH)))
++    except Exception:
 +        return RuntimeError("a failure that could not be described")
 +
 +
-+def _sendable(value: str) -> bool:
-+    """Whether this can be the value of a header: printable ASCII, no space at its ends."""
-+    return value.isascii() and value.isprintable() and value == value.strip()
++def _token(auth_mode: str) -> str:
++    """The token of the mode; empty when there is none."""
++    return os.environ.get(_TOKENS[auth_mode], "") if auth_mode in _TOKENS else ""
 +
 +
++def _try_token(auth_mode: str) -> None:
++    """Raise when the token cannot be sent: it has to be printable ASCII without a space at an end.
++
++    With ``bearer`` a space at its start is not at an end of the header.
++    """
++    token = _token(auth_mode)
++    ends = token.rstrip() if auth_mode == "bearer" else token.strip()
++    if not (token.isascii() and token.isprintable() and token == ends):
++        raise ValueError
+ 
+ 
  def _auth_headers(auth_mode: str) -> dict[str, str]:
-     """Build the auth header from the environment for the given mode.
- 
-@@ -111,14 +176,20 @@
-     if auth_mode == "bearer":
-         token = os.environ.get(BEARER_TOKEN_ENV)
-         if token:
+@@ -108,15 +195,10 @@
+     environment variable is unset, so a missing credential surfaces as a
+     server-side 401 rather than a malformed ``Bearer None`` header.
+     """
+-    if auth_mode == "bearer":
+-        token = os.environ.get(BEARER_TOKEN_ENV)
+-        if token:
 -            return {"Authorization": f"Bearer {token}"}
-+            return _header("Authorization", f"Bearer {token}", BEARER_TOKEN_ENV)
-     elif auth_mode == "api-key":
-         token = os.environ.get(API_KEY_ENV)
-         if token:
+-    elif auth_mode == "api-key":
+-        token = os.environ.get(API_KEY_ENV)
+-        if token:
 -            return {"X-API-Key": token}
-+            return _header("X-API-Key", token, API_KEY_ENV)
-     return {}
+-    return {}
++    token = _token(auth_mode)
++    if not token:
++        return {}
++    return {"Authorization": f"Bearer {token}"} if auth_mode == "bearer" else {"X-API-Key": token}
  
  
-+def _header(name: str, value: str, variable: str) -> dict[str, str]:
-+    if not _sendable(value):
-+        raise ValueError(_NO_TOKEN[variable])
-+    return {name: value}
-+
-+
  def _detail(body: bytes) -> str:
-     """``": <detail>"`` from a refusal's JSON body, or nothing when it has no text detail."""
-     try:
-@@ -184,6 +255,12 @@
+@@ -184,6 +266,12 @@
          auth_mode: str = "none",
          timeout: float = 5.0,
      ) -> None:
@@ -127,7 +146,7 @@
          # The upper bound refuses infinity and an int too large for a clock; nan fails both.
          if (
              isinstance(timeout, bool)
-@@ -191,15 +268,36 @@
+@@ -191,15 +279,36 @@
              or not 0 < timeout <= sys.float_info.max
          ):
              raise ValueError("timeout has to be a finite number of seconds above 0")
@@ -138,41 +157,41 @@
 -        self._running: dict[asyncio.Task[FetchResult], anyio.CancelScope] = {}
 -        self._closed = False
 -        self._http()  # a URL or a proxy that cannot be used fails here, not at the first request
-+        problem: Exception | None = None
-+        try:
-+            self._prepare()  # what cannot be used fails here, not at the first request
-+        except Exception as exc:
-+            problem = _without_values(exc)
-+        if problem is not None:
-+            raise problem  # here, and not in ``except``, which would chain the first one to it
++        # What cannot be used fails here, not at the first request. The step that fails says what is
++        # wrong; the text of the exception could hold a secret, and its type is not enough.
++        steps: tuple[tuple[Callable[[], object], tuple[type[Exception], ...], str | None], ...] = (
++            (lambda: _try_token(auth_mode), (ValueError,), _NO_TOKEN.get(auth_mode)),
++            (self._load_certificates, (OSError,), _NO_CERTIFICATES),
++            (self._try_url, (httpx.InvalidURL, ValueError), _NO_URL),
++            (self._http, (httpx.InvalidURL, ValueError, ImportError), _NO_PROXY),  # the URL was good
++        )
++        for step, expected, reason in steps:
++            failed: Exception | None = None
++            try:
++                step()
++            except Exception as exc:
++                failed = exc
++            if failed is not None:
++                clean = _without_values(failed, reason if isinstance(failed, expected) else None)
++                del failed, step  # this frame is shown with its variables
++                raise clean
  
 -    def _http(self) -> httpx.AsyncClient:
-+    def _prepare(self) -> None:
-+        """Load the certificates and try everything that a request needs, one after the other.
++    def _load_certificates(self) -> None:
++        self._ssl = httpx.create_ssl_context()  # shared, because it is slow
 +
-+        So the step that fails says what is wrong; the text of the exception could hold a secret.
-+        """
-+        _auth_headers(self._auth_mode)
-+        try:
-+            self._ssl = httpx.create_ssl_context()  # shared, because loading them is slow
-+        except OSError as exc:
-+            raise _of_type(type(exc), _NO_CERTIFICATES)
-+        try:
-+            url = self._http(trust_env=False).base_url
-+            if not 0 <= (url.port or 0) <= 65535:
-+                raise httpx.InvalidURL("port")
-+        except httpx.InvalidURL as exc:
-+            raise _of_type(type(exc), _NO_URL)
-+        try:
-+            self._http()
-+        except (ImportError, ValueError, httpx.InvalidURL) as exc:  # the address alone was good
-+            raise _of_type(type(exc), _NO_PROXY)
++    def _try_url(self) -> None:
++        """Raise when the URL cannot be used, whatever the environment says. Nothing is sent."""
++        url = self._http(trust_env=False).build_request("GET", "/health").url
++        url.host  # noqa: B018  -- decodes an ``xn--`` name, as a request does
++        if not 0 <= (url.port or 0) <= 65535:
++            raise httpx.InvalidURL("")
 +
 +    def _http(self, *, trust_env: bool = True) -> httpx.AsyncClient:
          """An HTTP client for one request.
  
          httpcore keeps a place in its pool for a request that ended between a proxy's ``CONNECT``
-@@ -213,6 +311,7 @@
+@@ -213,6 +322,7 @@
              event_hooks={"response": [_drop_location]},
              timeout=None,
              verify=self._ssl,
@@ -180,26 +199,28 @@
          )
  
      async def _get(self, path: str) -> FetchResult:
-@@ -242,6 +341,14 @@
+@@ -242,6 +352,19 @@
          return task.result()
  
      async def _fetch(self, path: str, scope: anyio.CancelScope) -> FetchResult:
 +        """:meth:`_exchange`; what it raises leaves without its values."""
++        refused = _NO_TOKEN.get(self._auth_mode)  # while the token is looked at
 +        try:
++            _try_token(self._auth_mode)  # the environment may have changed
++            refused = None
 +            return await self._exchange(path, scope)
 +        except Exception as exc:
-+            problem = _without_values(exc)
-+        raise problem  # here, and not in ``except``, which would chain the first one to it
++            failed = exc
++        clean = _without_values(failed, refused if isinstance(failed, ValueError) else None)
++        del failed  # this frame is shown with its variables
++        raise clean
 +
 +    async def _exchange(self, path: str, scope: anyio.CancelScope) -> FetchResult:
          connected = False
          stream: Any = None
          framing: Framing | None = None
-@@ -264,10 +371,9 @@
-                 tls = False  # behind a proxy there is another TLS to come
-                 connected = request.method != b"CONNECT"  # that one is the proxy's
+@@ -266,8 +389,6 @@
  
-+        _auth_headers(self._auth_mode)  # raises ValueError, which below means the proxy settings
          try:
              http = self._http()
 -        except UnicodeEncodeError:  # a ValueError too, but as a rule about the token
@@ -207,7 +228,7 @@
          except (ImportError, ValueError, httpx.InvalidURL):
              # It worked when this object was made, so the proxy settings have changed: on Windows
              # and macOS they can while the TUI runs. The message of the exception is left out,
-@@ -284,6 +390,9 @@
+@@ -284,6 +405,9 @@
                      if "network_stream" in resp.extensions and not (framing and framing.seen):
                          raise httpx.LocalProtocolError(_UNCHECKED)
                      status, body = resp.status_code, await _body(resp)
@@ -217,7 +238,7 @@
          except (httpx.HTTPError, ssl.SSLError) as exc:
              # httpx has an error of its own for TLS that fails in the handshake, but not later.
              return FetchResult(ok=False, error=escape(f"{type(exc).__name__}: {exc}", _MESSAGE_LIMIT))
-@@ -352,7 +461,7 @@
+@@ -352,7 +476,7 @@
      def __repr__(self) -> str:
          # Deliberately omits headers/token so credentials never leak via repr.
          return (
@@ -227,7 +248,7 @@
          )
  
 --- cantus/tui/__init__.py	2026-12-25 13:32:08
-+++ prototype/cantus/tui/__init__.py	2026-12-25 14:26:51
++++ prototype/cantus/tui/__init__.py	2026-12-25 14:52:29
 @@ -15,7 +15,9 @@
  
  from __future__ import annotations
@@ -250,8 +271,8 @@
 +    try:
 +        client = _client.IntrospectionClient(url, auth_mode=auth_mode)
 +    except Exception as exc:
-+        reason = _client._reason(exc)
-+        if reason is not None:
++        reason = exc.args[0]  # it has been made by the client and holds one text
++        if reason in _client._REASONS:
 +            flag = "--" if reason == _client._NO_URL else ""
 +            print(f"cantus tui: error: {flag}{reason}", file=sys.stderr)
 +            raise SystemExit(1) from None
@@ -263,3 +284,25 @@
  
  
  __all__ = ["run_tui"]
+--- cantus/cli.py	2026-12-25 13:32:08
++++ prototype/cantus/cli.py	2026-12-25 14:52:29
+@@ -490,11 +490,14 @@
+ 
+     # run_tui blocks in the Textual event loop until the user quits; it leaves
+     # KeyboardInterrupt uncaught so Textual can drive its own clean teardown.
+-    run_tui(
+-        args.url,
+-        auth_mode=args.auth_mode,
+-        poll_interval=args.poll_interval,
+-    )
++    try:
++        run_tui(
++            args.url,
++            auth_mode=args.auth_mode,
++            poll_interval=args.poll_interval,
++        )
++    except SystemExit as exc:
++        return exc.code if isinstance(exc.code, int) else 1
+     return 0
+ 
+ 

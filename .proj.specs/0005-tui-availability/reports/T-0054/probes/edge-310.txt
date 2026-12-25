@@ -1,0 +1,68 @@
+python 3.10.19 httpx 0.27.0
+constructor | args raises -> LookupError | Args at cantus.tui.client:293 > cantus.tui.client:306 > cantus.tui.client:317 > httpx._client:1431 > __main__:26 | clean 1 True
+constructor | hash of the text raises -> ValueError | url is not an address that can be used; check the host and the port | clean 1 True
+constructor | errno raises -> RuntimeError | a failure that could not be described | clean 1 True
+constructor | errno of a subclass of int -> OSError | OSError at cantus.tui.client:293 > cantus.tui.client:306 > cantus.tui.client:317 > httpx._client:1431 > __main__:26 | clean 1 True
+constructor | own __new__ -> ValueError | url is not an address that can be used; check the host and the port | clean 1 True
+constructor | str raises -> OSError | NoStr 5 at cantus.tui.client:293 > cantus.tui.client:306 > cantus.tui.client:317 > httpx._client:1431 > __main__:26 | clean 1 True
+constructor | UnicodeEncodeError -> UnicodeError | url is not an address that can be used; check the host and the port | clean 1 True
+constructor | SSLError -> SSLError | SSLError 1 at cantus.tui.client:293 > cantus.tui.client:306 > cantus.tui.client:317 > httpx._client:1431 > __main__:26 | clean 1 True
+constructor | KeyError -> KeyError | 'KeyError at cantus.tui.client:293 > cantus.tui.client:306 > cantus.tui.client:317 > httpx._client:1431 > __main__:26' | clean 1 True
+constructor | group -> ExceptionGroup | ExceptionGroup at cantus.tui.client:293 > cantus.tui.client:306 > cantus.tui.client:317 > httpx._client:1431 > __main__:26 [OverflowError; ExceptionGroup [OSError 5]; KeyError; KeyError; KeyError; 6 more] (5 sub-exceptions) | clean 7 True
+constructor | broken: _of_type -> RuntimeError('a failure that could not be described') clean 1 True
+constructor | broken: _described -> RuntimeError('a failure that could not be described') clean 1 True
+constructor | broken: walk_tb -> RuntimeError('a failure that could not be described') clean 1 True
+request | args raises -> LookupError | Args at cantus.tui.client:360 > cantus.tui.client:402 > cont … ttpx._client:1763 > httpx._transports.default:373 > httpcore._async.connection_pool:256 > httpcore._async.connection_pool:236 > httpcore._async.connection:103 > httpcore._async.http11:136 > httpcore._async.http11:106 > __main__:27 | clean 1 True
+request | hash of the text raises -> ValueError | ValueError at cantus.tui.client:360 > cantus.tui.client:402  … ttpx._client:1763 > httpx._transports.default:373 > httpcore._async.connection_pool:256 > httpcore._async.connection_pool:236 > httpcore._async.connection:103 > httpcore._async.http11:136 > httpcore._async.http11:106 > __main__:27 | clean 1 True
+request | errno raises -> RuntimeError | a failure that could not be described | clean 1 True
+request | errno of a subclass of int -> OSError | OSError at cantus.tui.client:360 > cantus.tui.client:402 > c … ttpx._client:1763 > httpx._transports.default:373 > httpcore._async.connection_pool:256 > httpcore._async.connection_pool:236 > httpcore._async.connection:103 > httpcore._async.http11:136 > httpcore._async.http11:106 > __main__:27 | clean 1 True
+request | own __new__ -> ValueError | New at cantus.tui.client:360 > cantus.tui.client:402 > conte … ttpx._client:1763 > httpx._transports.default:373 > httpcore._async.connection_pool:256 > httpcore._async.connection_pool:236 > httpcore._async.connection:103 > httpcore._async.http11:136 > httpcore._async.http11:106 > __main__:27 | clean 1 True
+request | str raises -> OSError | NoStr 5 at cantus.tui.client:360 > cantus.tui.client:402 > c … ttpx._client:1763 > httpx._transports.default:373 > httpcore._async.connection_pool:256 > httpcore._async.connection_pool:236 > httpcore._async.connection:103 > httpcore._async.http11:136 > httpcore._async.http11:106 > __main__:27 | clean 1 True
+request | UnicodeEncodeError -> UnicodeError | UnicodeEncodeError at cantus.tui.client:360 > cantus.tui.cli … ttpx._client:1763 > httpx._transports.default:373 > httpcore._async.connection_pool:256 > httpcore._async.connection_pool:236 > httpcore._async.connection:103 > httpcore._async.http11:136 > httpcore._async.http11:106 > __main__:27 | clean 1 True
+request | SSLError -> NoneType | None | a result, no exception 0 False
+request | KeyError -> KeyError | 'KeyError at cantus.tui.client:360 > cantus.tui.client:402 > … tpx._client:1763 > httpx._transports.default:373 > httpcore._async.connection_pool:256 > httpcore._async.connection_pool:236 > httpcore._async.connection:103 > httpcore._async.http11:136 > httpcore._async.http11:106 > __main__:27' | clean 1 True
+request | group -> ExceptionGroup | ExceptionGroup at cantus.tui.client:360 > cantus.tui.client: … tp11:106 > __main__:27 > cantus.tui.client:293 > cantus.tui.client:306 > cantus.tui.client:317 > httpx._client:1431 > __main__:26 [OverflowError; ExceptionGroup [OSError 5]; KeyError; KeyError; KeyError; 6 more] (5 sub-exceptions) | clean 7 True
+request | broken: _of_type -> RuntimeError('a failure that could not be described') clean 1 True
+request | broken: _described -> RuntimeError('a failure that could not be described') clean 1 True
+request | broken: walk_tb -> RuntimeError('a failure that could not be described') clean 1 True
+a reason, broken: _of_type -> RuntimeError('a failure that could not be described') clean 1 True
+inside the caller's except: None KeyError("the caller's own")
+control, constructor LEAK 1 True | carrying: LEAK 1 True
+control, request LEAK 1 True | carrying: LEAK 1 True
+== addresses
+'http://SECRETUSER:SECRETPW@xn--a:1' -> InvalidCodepoint: url is not an address that can be used; check the host and the port clean
+'http://xn--fiqs8s.example:1' -> made
+'http://h/\udce5' -> UnicodeError: url is not an address that can be used; check the host and the port clean
+'http://a:\udce5@h' -> UnicodeError: url is not an address that can be used; check the host and the port clean
+'http://\udce5' -> InvalidURL: url is not an address that can be used; check the host and the port clean
+'http://h?\udce5' -> UnicodeError: url is not an address that can be used; check the host and the port clean
+'http://ex ample' -> made
+'http://h:99999' -> InvalidURL: url is not an address that can be used; check the host and the port clean
+'http://h:-1' -> InvalidURL: url is not an address that can be used; check the host and the port clean
+'http://h:0' -> made
+'http://h:65535' -> made
+'http://h' -> made
+'http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' -> made
+'127.0.0.1:8765' -> made
+== certificates
+missing -> made
+no certificate -> SSLError str is the line: True
+a directory -> made
+unreadable -> PermissionError str is the line: True
+== a type that another step claims
+a OSError -> OSError at cantus.tui.client:293 > cantus.tui.cl
+a ValueError -> CANTUS_SERVE_API_KEY holds a character that cann
+a ImportError -> ImportError at cantus.tui.client:293 > cantus.tu
+a InvalidURL -> InvalidURL at cantus.tui.client:293 > cantus.tui
+b OSError -> the certificates cannot be loaded; check SSL_CER
+b ValueError -> ValueError at cantus.tui.client:293 > cantus.tui
+b ImportError -> ImportError at cantus.tui.client:293 > cantus.tu
+b InvalidURL -> InvalidURL at cantus.tui.client:293 > cantus.tui
+c OSError -> OSError at cantus.tui.client:293 > cantus.tui.cl
+c ValueError -> url is not an address that can be used; check th
+c ImportError -> ImportError at cantus.tui.client:293 > cantus.tu
+c InvalidURL -> url is not an address that can be used; check th
+d OSError -> OSError at cantus.tui.client:293 > __main__:98 >
+d ValueError -> the proxy settings cannot be used; check HTTP_PR
+d ImportError -> the proxy settings cannot be used; check HTTP_PR
+d InvalidURL -> the proxy settings cannot be used; check HTTP_PR

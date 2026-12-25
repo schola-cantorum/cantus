@@ -9,7 +9,7 @@ if os.environ.get("CARRY"):
 import httpx, httpcore, cantus.tui.client as C
 import httpcore._async.http11 as H, httpcore._backends.auto as B, httpcore._async.http_proxy as X
 from cantus.tui.app import CantusTUI
-if variant == "control": C._without_values = lambda exc: exc
+if variant == "control": C._without_values = lambda exc, *a: exc
 def boom(*a, **k): raise ERR
 async def aboom(*a, **k): raise ERR
 def encode(*a, **k): raise UnicodeEncodeError("ascii", str(a), 0, 1, "made")

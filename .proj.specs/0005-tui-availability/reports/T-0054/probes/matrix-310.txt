@@ -94,6 +94,12 @@ old     app     none    proxy name only, bad port        exit 0 said 1        fr
 old     app     none    url raw slash                    exit 0 said 1        frame True  tok  0 usr 14 pw 27 b64  0 | InvalidURL: Invalid port: 'pwa29e50154'
 old     app     none    keylog                           exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | FileNotFoundError: [Errno 2] No such file or directory: '/nonexistent/x'
 old     app     none    url port 99999                   exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+old     app     bearer  url host xn--a                   exit 0 said 1        frame True  tok  0 usr  8 pw 10 b64  0 | InvalidCodepoint: Codepoint U+0080 at position 1 of '\x80' not allowed
+old     app     bearer  cert directory                   exit 0 said 0        frame False tok  0 usr  0 pw  0 b64  0 | 
+old     app     api-key url host xn--a                   exit 0 said 1        frame True  tok  1 usr  8 pw 10 b64  0 | InvalidCodepoint: Codepoint U+0080 at position 1 of '\x80' not allowed
+old     app     api-key cert directory                   exit 0 said 0        frame False tok  0 usr  0 pw  0 b64  0 | 
+old     app     none    url host xn--a                   exit 0 said 1        frame True  tok  0 usr  8 pw 10 b64  0 | InvalidCodepoint: Codepoint U+0080 at position 1 of '\x80' not allowed
+old     app     none    cert directory                   exit 0 said 0        frame False tok  0 usr  0 pw  0 b64  0 | 
 control app     bearer  building                         exit 0 said 1        frame True  tok  1 usr  0 pw  0 b64  0 | MemoryError: made
 control app     bearer  connecting                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: made
 control app     bearer  sending                          exit 0 said 1        frame True  tok  2 usr  0 pw  0 b64  0 | MemoryError: made
@@ -113,19 +119,21 @@ control app     bearer  connecting, https proxy password exit 0 said 1        fr
 control app     bearer  tunnel, https proxy password     exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: made
 control app     bearer  sending, https proxy password    exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  6 | MemoryError: made
 control app     bearer  socks5                           exit 0 said 0        frame False tok  0 usr  0 pw  0 b64  0 | 
-control app     bearer  socks4                           exit 0 said 1        frame True  tok  1 usr  3 pw  2 b64  0 | ValueError: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
-control app     bearer  proxy port abc                   exit 0 said 1        frame True  tok  1 usr 11 pw 22 b64  0 | InvalidURL: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
-control app     bearer  no_proxy fe80                    exit 0 said 1        frame True  tok  1 usr  0 pw  0 b64  0 | InvalidURL: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
+control app     bearer  socks4                           exit 0 said 1        frame True  tok  1 usr  5 pw  2 b64  0 | ValueError: Unknown scheme for proxy URL URL('socks4://usr28c44855:[secure]@127.0.0.1:9')
+control app     bearer  proxy port abc                   exit 0 said 1        frame True  tok  1 usr 11 pw 22 b64  0 | InvalidURL: Invalid port: 'abc'
+control app     bearer  no_proxy fe80                    exit 0 said 1        frame True  tok  1 usr  0 pw  0 b64  0 | InvalidURL: Invalid port: ':'
 control app     bearer  cert missing                     exit 0 said 0        frame False tok  0 usr  0 pw  0 b64  0 | 
-control app     bearer  cert empty                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | SSLError: ('the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR',)
-control app     bearer  url ip 500                       exit 0 said 1        frame True  tok  2 usr  0 pw  0 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port
-control app     bearer  url port abc                     exit 0 said 1        frame True  tok  2 usr 11 pw 22 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port
+control app     bearer  cert empty                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | SSLError: [X509: NO_CERTIFICATE_OR_CRL_FOUND] no certificate or crl found (_ssl.c:4159)
+control app     bearer  url ip 500                       exit 0 said 1        frame True  tok  2 usr  0 pw  0 b64  0 | InvalidURL: Invalid IPv4 address: '192.168.1.500'
+control app     bearer  url port abc                     exit 0 said 1        frame True  tok  2 usr 11 pw 22 b64  0 | InvalidURL: Invalid port: 'abc'
 control app     bearer  proxy port 99999                 exit 0 said 1        frame True  tok  1 usr  0 pw  0 b64  2 | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
-control app     bearer  proxy raw slash                  exit 0 said 1        frame True  tok  1 usr 11 pw 21 b64  0 | InvalidURL: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
-control app     bearer  proxy name only, bad port        exit 0 said 1        frame True  tok  1 usr 11 pw  0 b64  0 | InvalidURL: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
-control app     bearer  url raw slash                    exit 0 said 1        frame True  tok  2 usr 11 pw 21 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port
-control app     bearer  keylog                           exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | FileNotFoundError: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR
-control app     bearer  url port 99999                   exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port
+control app     bearer  proxy raw slash                  exit 0 said 1        frame True  tok  1 usr 11 pw 23 b64  0 | InvalidURL: Invalid port: 'pwa243e9895'
+control app     bearer  proxy name only, bad port        exit 0 said 1        frame True  tok  1 usr 11 pw  0 b64  0 | InvalidURL: Invalid port: 'abc'
+control app     bearer  url raw slash                    exit 0 said 1        frame True  tok  2 usr 11 pw 23 b64  0 | InvalidURL: Invalid port: 'pwa5ed99429'
+control app     bearer  url host xn--a                   exit 0 said 1        frame True  tok  0 usr  5 pw  4 b64  0 | InvalidCodepoint: Codepoint U+0080 at position 1 of '\x80' not allowed
+control app     bearer  cert directory                   exit 0 said 0        frame False tok  0 usr  0 pw  0 b64  0 | 
+control app     bearer  keylog                           exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | FileNotFoundError: [Errno 2] No such file or directory: '/nonexistent/x'
+control app     bearer  url port 99999                   exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL
 control app     api-key building                         exit 0 said 1        frame True  tok  1 usr  0 pw  0 b64  0 | MemoryError: made
 control app     api-key connecting                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: made
 control app     api-key sending                          exit 0 said 1        frame True  tok  2 usr  0 pw  0 b64  0 | MemoryError: made
@@ -145,19 +153,21 @@ control app     api-key connecting, https proxy password exit 0 said 1        fr
 control app     api-key tunnel, https proxy password     exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: made
 control app     api-key sending, https proxy password    exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  6 | MemoryError: made
 control app     api-key socks5                           exit 0 said 0        frame False tok  0 usr  0 pw  0 b64  0 | 
-control app     api-key socks4                           exit 0 said 1        frame True  tok  1 usr  3 pw  2 b64  0 | ValueError: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
-control app     api-key proxy port abc                   exit 0 said 1        frame True  tok  1 usr 11 pw 22 b64  0 | InvalidURL: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
-control app     api-key no_proxy fe80                    exit 0 said 1        frame True  tok  1 usr  0 pw  0 b64  0 | InvalidURL: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
+control app     api-key socks4                           exit 0 said 1        frame True  tok  1 usr  5 pw  2 b64  0 | ValueError: Unknown scheme for proxy URL URL('socks4://usr8027727a:[secure]@127.0.0.1:9')
+control app     api-key proxy port abc                   exit 0 said 1        frame True  tok  1 usr 11 pw 22 b64  0 | InvalidURL: Invalid port: 'abc'
+control app     api-key no_proxy fe80                    exit 0 said 1        frame True  tok  1 usr  0 pw  0 b64  0 | InvalidURL: Invalid port: ':'
 control app     api-key cert missing                     exit 0 said 0        frame False tok  0 usr  0 pw  0 b64  0 | 
-control app     api-key cert empty                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | SSLError: ('the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR',)
-control app     api-key url ip 500                       exit 0 said 1        frame True  tok  2 usr  0 pw  0 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port
-control app     api-key url port abc                     exit 0 said 1        frame True  tok  2 usr 11 pw 22 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port
+control app     api-key cert empty                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | SSLError: [X509: NO_CERTIFICATE_OR_CRL_FOUND] no certificate or crl found (_ssl.c:4159)
+control app     api-key url ip 500                       exit 0 said 1        frame True  tok  2 usr  0 pw  0 b64  0 | InvalidURL: Invalid IPv4 address: '192.168.1.500'
+control app     api-key url port abc                     exit 0 said 1        frame True  tok  2 usr 11 pw 22 b64  0 | InvalidURL: Invalid port: 'abc'
 control app     api-key proxy port 99999                 exit 0 said 1        frame True  tok  1 usr  0 pw  0 b64  2 | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
-control app     api-key proxy raw slash                  exit 0 said 1        frame True  tok  1 usr 11 pw 21 b64  0 | InvalidURL: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
-control app     api-key proxy name only, bad port        exit 0 said 1        frame True  tok  1 usr 11 pw  0 b64  0 | InvalidURL: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
-control app     api-key url raw slash                    exit 0 said 1        frame True  tok  2 usr 11 pw 21 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port
-control app     api-key keylog                           exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | FileNotFoundError: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR
-control app     api-key url port 99999                   exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port
+control app     api-key proxy raw slash                  exit 0 said 1        frame True  tok  1 usr 11 pw 23 b64  0 | InvalidURL: Invalid port: 'pwa80598a82'
+control app     api-key proxy name only, bad port        exit 0 said 1        frame True  tok  1 usr 11 pw  0 b64  0 | InvalidURL: Invalid port: 'abc'
+control app     api-key url raw slash                    exit 0 said 1        frame True  tok  2 usr 11 pw 23 b64  0 | InvalidURL: Invalid port: 'pwaac5eee91'
+control app     api-key url host xn--a                   exit 0 said 1        frame True  tok  1 usr  5 pw  4 b64  0 | InvalidCodepoint: Codepoint U+0080 at position 1 of '\x80' not allowed
+control app     api-key cert directory                   exit 0 said 0        frame False tok  0 usr  0 pw  0 b64  0 | 
+control app     api-key keylog                           exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | FileNotFoundError: [Errno 2] No such file or directory: '/nonexistent/x'
+control app     api-key url port 99999                   exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL
 control app     none    building                         exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: made
 control app     none    connecting                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: made
 control app     none    sending                          exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: made
@@ -177,37 +187,39 @@ control app     none    connecting, https proxy password exit 0 said 1        fr
 control app     none    tunnel, https proxy password     exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: made
 control app     none    sending, https proxy password    exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  6 | MemoryError: made
 control app     none    socks5                           exit 0 said 0        frame False tok  0 usr  0 pw  0 b64  0 | 
-control app     none    socks4                           exit 0 said 1        frame True  tok  0 usr  3 pw  2 b64  0 | ValueError: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
-control app     none    proxy port abc                   exit 0 said 1        frame True  tok  0 usr 11 pw 22 b64  0 | InvalidURL: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
-control app     none    no_proxy fe80                    exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
+control app     none    socks4                           exit 0 said 1        frame True  tok  0 usr  5 pw  2 b64  0 | ValueError: Unknown scheme for proxy URL URL('socks4://usref7e1f61:[secure]@127.0.0.1:9')
+control app     none    proxy port abc                   exit 0 said 1        frame True  tok  0 usr 11 pw 22 b64  0 | InvalidURL: Invalid port: 'abc'
+control app     none    no_proxy fe80                    exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: Invalid port: ':'
 control app     none    cert missing                     exit 0 said 0        frame False tok  0 usr  0 pw  0 b64  0 | 
-control app     none    cert empty                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | SSLError: ('the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR',)
-control app     none    url ip 500                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port
-control app     none    url port abc                     exit 0 said 1        frame True  tok  0 usr 11 pw 22 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port
+control app     none    cert empty                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | SSLError: [X509: NO_CERTIFICATE_OR_CRL_FOUND] no certificate or crl found (_ssl.c:4159)
+control app     none    url ip 500                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: Invalid IPv4 address: '192.168.1.500'
+control app     none    url port abc                     exit 0 said 1        frame True  tok  0 usr 11 pw 22 b64  0 | InvalidURL: Invalid port: 'abc'
 control app     none    proxy port 99999                 exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  2 | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
-control app     none    proxy raw slash                  exit 0 said 1        frame True  tok  0 usr 11 pw 21 b64  0 | InvalidURL: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
-control app     none    proxy name only, bad port        exit 0 said 1        frame True  tok  0 usr 11 pw  0 b64  0 | InvalidURL: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
-control app     none    url raw slash                    exit 0 said 1        frame True  tok  0 usr 11 pw 21 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port
-control app     none    keylog                           exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | FileNotFoundError: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR
-control app     none    url port 99999                   exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port
-new     app     bearer  building                         exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:273 > cantus.tui.client:290 > cantus.tui.client:306 > httpx._cli
-new     app     bearer  connecting                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     bearer  sending                          exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     bearer  head                             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     bearer  body                             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:392 > cantus.tui.client:226 > httpx._mod
-new     app     bearer  json                             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:414 > __main__:13
-new     app     bearer  building, url password           exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:273 > cantus.tui.client:290 > cantus.tui.client:306 > httpx._cli
-new     app     bearer  sending, url password            exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     bearer  json, url password               exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:414 > __main__:13
-new     app     bearer  building, proxy password         exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:273 > cantus.tui.client:290 > cantus.tui.client:306 > httpx._cli
-new     app     bearer  connecting, proxy password       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     bearer  sending, proxy password          exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     bearer  head, proxy password             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     bearer  body, proxy password             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:392 > cantus.tui.client:226 > httpx._mod
-new     app     bearer  json, proxy password             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:414 > __main__:13
-new     app     bearer  connecting, https proxy password exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     bearer  tunnel, https proxy password     exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     bearer  sending, https proxy password    exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
+control app     none    proxy raw slash                  exit 0 said 1        frame True  tok  0 usr 11 pw 23 b64  0 | InvalidURL: Invalid port: 'pwa047fd273'
+control app     none    proxy name only, bad port        exit 0 said 1        frame True  tok  0 usr 11 pw  0 b64  0 | InvalidURL: Invalid port: 'abc'
+control app     none    url raw slash                    exit 0 said 1        frame True  tok  0 usr 11 pw 23 b64  0 | InvalidURL: Invalid port: 'pwa5d380a44'
+control app     none    url host xn--a                   exit 0 said 1        frame True  tok  0 usr  5 pw  4 b64  0 | InvalidCodepoint: Codepoint U+0080 at position 1 of '\x80' not allowed
+control app     none    cert directory                   exit 0 said 0        frame False tok  0 usr  0 pw  0 b64  0 | 
+control app     none    keylog                           exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | FileNotFoundError: [Errno 2] No such file or directory: '/nonexistent/x'
+control app     none    url port 99999                   exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL
+new     app     bearer  building                         exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:293 > cantus.tui.client:306 > cantus.tui.client:317 > httpx._cli
+new     app     bearer  connecting                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     bearer  sending                          exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     bearer  head                             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     bearer  body                             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:407 > cantus.tui.client:237 > httpx._mod
+new     app     bearer  json                             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:429 > __main__:13
+new     app     bearer  building, url password           exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:293 > cantus.tui.client:306 > cantus.tui.client:317 > httpx._cli
+new     app     bearer  sending, url password            exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     bearer  json, url password               exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:429 > __main__:13
+new     app     bearer  building, proxy password         exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:293 > cantus.tui.client:306 > cantus.tui.client:317 > httpx._cli
+new     app     bearer  connecting, proxy password       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     bearer  sending, proxy password          exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     bearer  head, proxy password             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     bearer  body, proxy password             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:407 > cantus.tui.client:237 > httpx._mod
+new     app     bearer  json, proxy password             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:429 > __main__:13
+new     app     bearer  connecting, https proxy password exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     bearer  tunnel, https proxy password     exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     bearer  sending, https proxy password    exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
 new     app     bearer  socks5                           exit 0 said 0        frame False tok  0 usr  0 pw  0 b64  0 | 
 new     run_tui bearer  socks5                           exit 0 said returned frame False tok  0 usr  0 pw  0 b64  0 | 
 new     app     bearer  socks4                           exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | ValueError: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
@@ -218,42 +230,46 @@ new     app     bearer  no_proxy fe80                    exit 0 said 1        fr
 new     run_tui bearer  no_proxy fe80                    exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, a
 new     app     bearer  cert missing                     exit 0 said 0        frame False tok  0 usr  0 pw  0 b64  0 | 
 new     run_tui bearer  cert missing                     exit 0 said returned frame False tok  0 usr  0 pw  0 b64  0 | 
-new     app     bearer  cert empty                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | SSLError: ('the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR',)
+new     app     bearer  cert empty                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | SSLError: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR
 new     run_tui bearer  cert empty                       exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR
 new     app     bearer  url ip 500                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port
 new     run_tui bearer  url ip 500                       exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: --url is not an address that can be used; check the host and the port
 new     app     bearer  url port abc                     exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port
 new     run_tui bearer  url port abc                     exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: --url is not an address that can be used; check the host and the port
-new     app     bearer  proxy port 99999                 exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | Exception: ExceptionGroup at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:16
-new     run_tui bearer  proxy port 99999                 exit 1 said -        frame True  tok  0 usr  0 pw  0 b64  0 | Exception: ExceptionGroup at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:16
+new     app     bearer  proxy port 99999                 exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | sub-exception)
+new     run_tui bearer  proxy port 99999                 exit 1 said -        frame True  tok  0 usr  0 pw  0 b64  0 | sub-exception)
 new     app     bearer  proxy raw slash                  exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
 new     run_tui bearer  proxy raw slash                  exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, a
 new     app     bearer  proxy name only, bad port        exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
 new     run_tui bearer  proxy name only, bad port        exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, a
 new     app     bearer  url raw slash                    exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port
 new     run_tui bearer  url raw slash                    exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: --url is not an address that can be used; check the host and the port
+new     app     bearer  url host xn--a                   exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidCodepoint: url is not an address that can be used; check the host and the port
+new     run_tui bearer  url host xn--a                   exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: --url is not an address that can be used; check the host and the port
+new     app     bearer  cert directory                   exit 0 said 0        frame False tok  0 usr  0 pw  0 b64  0 | 
+new     run_tui bearer  cert directory                   exit 0 said returned frame False tok  0 usr  0 pw  0 b64  0 | 
 new     app     bearer  keylog                           exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | FileNotFoundError: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR
 new     run_tui bearer  keylog                           exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR
 new     app     bearer  url port 99999                   exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port
 new     run_tui bearer  url port 99999                   exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: --url is not an address that can be used; check the host and the port
-new     app     api-key building                         exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:273 > cantus.tui.client:290 > cantus.tui.client:306 > httpx._cli
-new     app     api-key connecting                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     api-key sending                          exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     api-key head                             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     api-key body                             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:392 > cantus.tui.client:226 > httpx._mod
-new     app     api-key json                             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:414 > __main__:13
-new     app     api-key building, url password           exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:273 > cantus.tui.client:290 > cantus.tui.client:306 > httpx._cli
-new     app     api-key sending, url password            exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     api-key json, url password               exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:414 > __main__:13
-new     app     api-key building, proxy password         exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:273 > cantus.tui.client:290 > cantus.tui.client:306 > httpx._cli
-new     app     api-key connecting, proxy password       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     api-key sending, proxy password          exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     api-key head, proxy password             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     api-key body, proxy password             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:392 > cantus.tui.client:226 > httpx._mod
-new     app     api-key json, proxy password             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:414 > __main__:13
-new     app     api-key connecting, https proxy password exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     api-key tunnel, https proxy password     exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     api-key sending, https proxy password    exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
+new     app     api-key building                         exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:293 > cantus.tui.client:306 > cantus.tui.client:317 > httpx._cli
+new     app     api-key connecting                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     api-key sending                          exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     api-key head                             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     api-key body                             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:407 > cantus.tui.client:237 > httpx._mod
+new     app     api-key json                             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:429 > __main__:13
+new     app     api-key building, url password           exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:293 > cantus.tui.client:306 > cantus.tui.client:317 > httpx._cli
+new     app     api-key sending, url password            exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     api-key json, url password               exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:429 > __main__:13
+new     app     api-key building, proxy password         exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:293 > cantus.tui.client:306 > cantus.tui.client:317 > httpx._cli
+new     app     api-key connecting, proxy password       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     api-key sending, proxy password          exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     api-key head, proxy password             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     api-key body, proxy password             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:407 > cantus.tui.client:237 > httpx._mod
+new     app     api-key json, proxy password             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:429 > __main__:13
+new     app     api-key connecting, https proxy password exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     api-key tunnel, https proxy password     exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     api-key sending, https proxy password    exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
 new     app     api-key socks5                           exit 0 said 0        frame False tok  0 usr  0 pw  0 b64  0 | 
 new     run_tui api-key socks5                           exit 0 said returned frame False tok  0 usr  0 pw  0 b64  0 | 
 new     app     api-key socks4                           exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | ValueError: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
@@ -264,42 +280,46 @@ new     app     api-key no_proxy fe80                    exit 0 said 1        fr
 new     run_tui api-key no_proxy fe80                    exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, a
 new     app     api-key cert missing                     exit 0 said 0        frame False tok  0 usr  0 pw  0 b64  0 | 
 new     run_tui api-key cert missing                     exit 0 said returned frame False tok  0 usr  0 pw  0 b64  0 | 
-new     app     api-key cert empty                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | SSLError: ('the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR',)
+new     app     api-key cert empty                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | SSLError: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR
 new     run_tui api-key cert empty                       exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR
 new     app     api-key url ip 500                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port
 new     run_tui api-key url ip 500                       exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: --url is not an address that can be used; check the host and the port
 new     app     api-key url port abc                     exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port
 new     run_tui api-key url port abc                     exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: --url is not an address that can be used; check the host and the port
-new     app     api-key proxy port 99999                 exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | Exception: ExceptionGroup at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:16
-new     run_tui api-key proxy port 99999                 exit 1 said -        frame True  tok  0 usr  0 pw  0 b64  0 | Exception: ExceptionGroup at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:16
+new     app     api-key proxy port 99999                 exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | sub-exception)
+new     run_tui api-key proxy port 99999                 exit 1 said -        frame True  tok  0 usr  0 pw  0 b64  0 | sub-exception)
 new     app     api-key proxy raw slash                  exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
 new     run_tui api-key proxy raw slash                  exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, a
 new     app     api-key proxy name only, bad port        exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
 new     run_tui api-key proxy name only, bad port        exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, a
 new     app     api-key url raw slash                    exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port
 new     run_tui api-key url raw slash                    exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: --url is not an address that can be used; check the host and the port
+new     app     api-key url host xn--a                   exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidCodepoint: url is not an address that can be used; check the host and the port
+new     run_tui api-key url host xn--a                   exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: --url is not an address that can be used; check the host and the port
+new     app     api-key cert directory                   exit 0 said 0        frame False tok  0 usr  0 pw  0 b64  0 | 
+new     run_tui api-key cert directory                   exit 0 said returned frame False tok  0 usr  0 pw  0 b64  0 | 
 new     app     api-key keylog                           exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | FileNotFoundError: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR
 new     run_tui api-key keylog                           exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR
 new     app     api-key url port 99999                   exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port
 new     run_tui api-key url port 99999                   exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: --url is not an address that can be used; check the host and the port
-new     app     none    building                         exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:273 > cantus.tui.client:290 > cantus.tui.client:306 > httpx._cli
-new     app     none    connecting                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     none    sending                          exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     none    head                             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     none    body                             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:392 > cantus.tui.client:226 > httpx._mod
-new     app     none    json                             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:414 > __main__:13
-new     app     none    building, url password           exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:273 > cantus.tui.client:290 > cantus.tui.client:306 > httpx._cli
-new     app     none    sending, url password            exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     none    json, url password               exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:414 > __main__:13
-new     app     none    building, proxy password         exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:273 > cantus.tui.client:290 > cantus.tui.client:306 > httpx._cli
-new     app     none    connecting, proxy password       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     none    sending, proxy password          exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     none    head, proxy password             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     none    body, proxy password             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:392 > cantus.tui.client:226 > httpx._mod
-new     app     none    json, proxy password             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:414 > __main__:13
-new     app     none    connecting, https proxy password exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     none    tunnel, https proxy password     exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
-new     app     none    sending, https proxy password    exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:161
+new     app     none    building                         exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:293 > cantus.tui.client:306 > cantus.tui.client:317 > httpx._cli
+new     app     none    connecting                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     none    sending                          exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     none    head                             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     none    body                             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:407 > cantus.tui.client:237 > httpx._mod
+new     app     none    json                             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:429 > __main__:13
+new     app     none    building, url password           exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:293 > cantus.tui.client:306 > cantus.tui.client:317 > httpx._cli
+new     app     none    sending, url password            exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     none    json, url password               exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:429 > __main__:13
+new     app     none    building, proxy password         exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:293 > cantus.tui.client:306 > cantus.tui.client:317 > httpx._cli
+new     app     none    connecting, proxy password       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     none    sending, proxy password          exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     none    head, proxy password             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     none    body, proxy password             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:407 > cantus.tui.client:237 > httpx._mod
+new     app     none    json, proxy password             exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:429 > __main__:13
+new     app     none    connecting, https proxy password exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     none    tunnel, https proxy password     exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
+new     app     none    sending, https proxy password    exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | MemoryError: MemoryError at cantus.tui.client:360 > cantus.tui.client:402 > contextlib:199 > httpx._client:161
 new     app     none    socks5                           exit 0 said 0        frame False tok  0 usr  0 pw  0 b64  0 | 
 new     run_tui none    socks5                           exit 0 said returned frame False tok  0 usr  0 pw  0 b64  0 | 
 new     app     none    socks4                           exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | ValueError: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
@@ -310,20 +330,24 @@ new     app     none    no_proxy fe80                    exit 0 said 1        fr
 new     run_tui none    no_proxy fe80                    exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, a
 new     app     none    cert missing                     exit 0 said 0        frame False tok  0 usr  0 pw  0 b64  0 | 
 new     run_tui none    cert missing                     exit 0 said returned frame False tok  0 usr  0 pw  0 b64  0 | 
-new     app     none    cert empty                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | SSLError: ('the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR',)
+new     app     none    cert empty                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | SSLError: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR
 new     run_tui none    cert empty                       exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR
 new     app     none    url ip 500                       exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port
 new     run_tui none    url ip 500                       exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: --url is not an address that can be used; check the host and the port
 new     app     none    url port abc                     exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port
 new     run_tui none    url port abc                     exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: --url is not an address that can be used; check the host and the port
-new     app     none    proxy port 99999                 exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | Exception: ExceptionGroup at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:16
-new     run_tui none    proxy port 99999                 exit 1 said -        frame True  tok  0 usr  0 pw  0 b64  0 | Exception: ExceptionGroup at cantus.tui.client:346 > cantus.tui.client:387 > contextlib:199 > httpx._client:16
+new     app     none    proxy port 99999                 exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | sub-exception)
+new     run_tui none    proxy port 99999                 exit 1 said -        frame True  tok  0 usr  0 pw  0 b64  0 | sub-exception)
 new     app     none    proxy raw slash                  exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
 new     run_tui none    proxy raw slash                  exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, a
 new     app     none    proxy name only, bad port        exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in 
 new     run_tui none    proxy name only, bad port        exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, a
 new     app     none    url raw slash                    exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port
 new     run_tui none    url raw slash                    exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: --url is not an address that can be used; check the host and the port
+new     app     none    url host xn--a                   exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidCodepoint: url is not an address that can be used; check the host and the port
+new     run_tui none    url host xn--a                   exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: --url is not an address that can be used; check the host and the port
+new     app     none    cert directory                   exit 0 said 0        frame False tok  0 usr  0 pw  0 b64  0 | 
+new     run_tui none    cert directory                   exit 0 said returned frame False tok  0 usr  0 pw  0 b64  0 | 
 new     app     none    keylog                           exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | FileNotFoundError: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR
 new     run_tui none    keylog                           exit 1 said -        frame False tok  0 usr  0 pw  0 b64  0 | cantus tui: error: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR
 new     app     none    url port 99999                   exit 0 said 1        frame True  tok  0 usr  0 pw  0 b64  0 | InvalidURL: url is not an address that can be used; check the host and the port

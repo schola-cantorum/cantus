@@ -1,0 +1,18 @@
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+╰──────────────────────────────────────────────────────────────────────────────╯
+ExceptionGroup: ExceptionGroup at cantus.tui.client:360 > cantus.tui.client:402
+> contextlib:214 > httpx._client:1583 > httpx._client:1629 > httpx._client:1657
+> httpx._client:1694 > httpx._client:1730 > httpx._transports.default:394 >
+httpcore._async.connection_pool:256 > httpcore._async.connection_pool:236 >
+httpcore._async.http_proxy:206 > httpcore._async.connection:101 >
+httpcore._async.connection:78 > httpcore._async.connection:124 >
+httpcore._backends.auto:31 > httpcore._backends.anyio:115 >
+anyio._core._sockets:252 > anyio._backends._asyncio:871 [OverflowError at
+anyio._core._tasks:327 > anyio._core._sockets:199 >
+anyio._backends._asyncio:2939 > asyncio.base_events:1146 >
+asyncio.base_events:1045 > asyncio.selector_events:641 >
+asyncio.selector_events:649] (1 sub-exception)
+
+╭────────────────────────────── Sub-exception #1 ──────────────────────────────╮
+╰──────────────────────────────────────────────────────────────────────────────╯
+main returned 1
