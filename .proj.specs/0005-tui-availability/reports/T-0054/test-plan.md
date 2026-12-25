@@ -1,16 +1,20 @@
-# T-0054 test plan (draft 3 with the corrections of its check, not settled)
+# T-0054 test plan (settled; the third draft)
 
 Ticket: `.proj.tickets/0005-tui-availability/T-0054-no-token-in-a-crash.md`, with its Comments. Spec: AC-14, AC-19 (TR-85), TR-55, TR-56, TR-82, TR-83, traceability 2.4. Base: `945850b`.
 
-**Not settled until the user's answers to the three questions below have come.** No test and no product code before that.
+**Settled on 2026-12-25 by the coordinating session,** at `0ac0362`, before any test and any product code, under the user's delegation below. **The user has not read this plan.**
 
-**Who decides.** The user's delegation 「可以，之後也照表」, extended on 2026-12-24 by 「三項都照建議」, lets the coordinating session settle this plan with the challenger's report. Design choices that users see, departures from the spec, merges and releases stay with the user. **The user has not read this plan.**
+**Who decides.** The user's delegation 「可以，之後也照表」, extended on 2026-12-24 by 「三項都照建議」, lets the coordinating session settle this plan with the challenger's report. Design choices that users see, departures from the spec, merges and releases stay with the user.
 
 **The user's design choices, 2026-12-25,** reported by the coordinating session. Question: 「兩項都照建議嗎？也就是 T-0054 不改 proxy 與 `localhost`，只記下方向留給之後的 epic，並採用上面的訊息和遮蔽方式。」 Answer: 「兩項都照建議」. The texts are in the ticket's Comments. Nothing here changes who receives the credential.
 
 The first draft, which the challenger read (`challenger.md`), is `test-plan-draft-1.md`. Three reviewers of the coordinating session ran the prototype of the second, `test-plan-draft-2.md`. The objections and the points of that review with their answers are at the end.
 
-## With the user, asked by the coordinating session
+## The user's answers to three questions
+
+Reported by the coordinating session. Question (2026-12-25): 「1. 沒料到的當掉，只顯示錯誤類型和程式位置，不顯示原文。2. 其他不能用的網址，也顯示 `--url` 那一行說明。3. 修改那一個和 spec 衝突的既有測試。都同意的話，回「都照建議」就可以」. Answer: 「都照建議」.
+
+Shown with it: for 1, that causes are harder to find, with a proxy's port 99999 as the example (`OverflowError` stays, "port must be 0-65535" goes); for 2, a port out of range and the host `xn--a`; for 3, `test_a_token_that_becomes_unusable_is_not_taken_for_something_else`, its expected type and text only. It covers nothing else. What the plan says on each:
 
 1. **What a crash still says.** The traceback stays, but its last line has no message of the library any more, only types, a number of the system if there is one, and places in the code. The real one of scenario 6 (`probes/natural-crash.txt`), shortened: `ExceptionGroup: ExceptionGroup at cantus.tui.client:360 > … > anyio._backends._asyncio:871 [OverflowError at anyio._core._tasks:327 > … > asyncio.selector_events:649]`. The library's "port must be 0-65535" is gone.
 2. **Addresses that get the approved line of `--url`** although no document asks for it: a port out of range, a host such as `xn--a`, and a byte that is no text.
@@ -186,10 +190,10 @@ No other one was found: by this session in `tests/tui`, `tests/cli` and `tests/d
 
 ## Readings and departures
 
-1. **Departure: the message of an unforeseen exception goes, and a type that cannot be made again becomes its nearest base type.** The spec says "same type, no cause or context" (`spec.en.md:204`). With the user.
-2. **Departure: an existing assertion changes that the spec did not foresee.** `spec.en.md:255`: "no other existing assertion should need to". The test, from T-0052, expects `UnicodeEncodeError`; TR-82 asks for a `ValueError` that names the variable, and a `UnicodeEncodeError` cannot carry that text, because it makes its own from the value. With the user.
+1. **Departure: the message of an unforeseen exception goes, and a type that cannot be made again becomes its nearest base type.** The spec says "same type, no cause or context" (`spec.en.md:204`). Approved, see above.
+2. **Departure: an existing assertion changes that the spec did not foresee.** `spec.en.md:255`: "no other existing assertion should need to". The test, from T-0052, expects `UnicodeEncodeError`; TR-82 asks for a `ValueError` that names the variable, and a `UnicodeEncodeError` cannot carry that text, because it makes its own from the value. Approved, see above.
    Row 21 changes an assertion too, of a test that T-0055 wrote after the spec, for Textual 8.0.0; the brief of the coordinating session asks for it.
-3. **Addresses that get a line** although no document asks for it (design 6). With the user.
+3. **Addresses that get a line** although no document asks for it (design 6). Approved, see above.
 4. Traceability 2.4 names a line for the token only. The lines for URL, proxy and certificates are the user's choice of 2026-12-25; "after a crash: Textual's traceback" holds for everything else.
 5. TR-56's "cantus/tui/client.py frame with local variables" is a frame of the request's task or of the call. The library's frames are gone, as the spec says.
 6. The ticket's stage-8 "real crash through `ALL_PROXY=socks5://…`" gets a line now; scenario 6 is the real crash.
@@ -225,8 +229,8 @@ No other one was found: by this session in `tests/tui`, `tests/cli` and `tests/d
 | Id | Objection | Accepted | Answer and reason |
 |---|---|---|---|
 | O1 | the token's rule is not the spec's | yes | **right.** The spec's definition is taken; design 7, reading 7 |
-| O2 | "no departure" is false: the message goes, some types change | yes | with the user, departure 1 |
-| O3 | the line for a port out of range is the user's to decide | yes | with the user, reading 3 |
+| O2 | "no departure" is false: the message goes, some types change | yes | approved by the user, departure 1 |
+| O3 | the line for a port out of range is the user's to decide | yes | approved by the user, reading 3 |
 | O4 | rows 21 and 22 have no source | in part | the source is this ticket's brief, now named (rows 20, 21; reading 9). They stay, as the brief says |
 | O5 | a sentence of the page on `fe80::/10` gets wrong | yes | row 18 |
 | O6 | no row for the docstrings | yes | row 19 |
@@ -262,7 +266,7 @@ Three reviewers of the coordinating session ran the prototype, each finding chec
 |---|---|---|
 | 1, the replacement can still leak | yes | **right.** Design 2; the reason is not read from a foreign exception any more, it comes from the step. Row 3b; `probes/edge.txt`, both versions |
 | 2, the natural crash loses `OverflowError` | yes | design 4, row 4c, scenario 6; `probes/natural-crash.txt`. On 3.10 the text of the group has it, Rich does not draw the members |
-| 3, `xn--a` and a surrogate in `--url` | yes | step (c), row 8, scenario 5; with the user. A surrogate in the host was refused by httpx already |
+| 3, `xn--a` and a surrogate in `--url` | yes | step (c), row 8, scenario 5; approved by the user. A surrogate in the host was refused by httpx already |
 | 4, `str()` of an `SSLError` | yes | design 3, row 10 |
 | 5, `errno` only when exactly `int` | yes | design 1, row 4; the sentence on such classes in "Where the promise ends" |
 | 6, other `BaseException`s | yes | "Where the promise ends"; what happens then is from the review, not run again here |
@@ -277,7 +281,7 @@ Three reviewers of the coordinating session ran the prototype, each finding chec
 | 15, a mutation that does not bite | yes | row 14 |
 | 16, the advice on a proxy that works | yes | row 18, with the review's own finding that `NO_PROXY` does not take the line away |
 | 17, causes beside each line | yes | row 18 |
-| the test whose expected type changes | yes | departure 2; with the user |
+| the test whose expected type changes | yes | departure 2; approved by the user |
 
 None is set aside.
 

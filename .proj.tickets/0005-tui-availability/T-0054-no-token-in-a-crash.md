@@ -124,3 +124,6 @@ T-0042 先完成，因為兩張票會改同一個檔案。
   - A user name and password in `--url` are shown as `***`, as in `http://***@127.0.0.1:8765`. Any other crash keeps Textual's traceback, without the token and the password of a proxy, with status 1.
   - So `ALL_PROXY=socks5://…` without its package, which the stage-8 section calls a real crash, ends with a line and no traceback.
 - 2026-12-25, measured for the test plan: `trust_env` of httpx's client has no effect on `SSL_CERT_FILE` here, because the TUI loads the certificates itself; and httpx 0.27.0 and 0.29.0 do not read `.netrc` for it.
+- 2026-12-25, **the test plan is settled** (`reports/T-0054/test-plan.md`, at `0ac0362`) by the coordinating session under the user's delegation (「可以，之後也照表」, extended by 「三項都照建議」). The user has not read it.
+- 2026-12-25, **two departures from the spec and one addition, approved by the user,** reported by the coordinating session. Question: 「1. 沒料到的當掉，只顯示錯誤類型和程式位置，不顯示原文。2. 其他不能用的網址，也顯示 `--url` 那一行說明。3. 修改那一個和 spec 衝突的既有測試。都同意的話，回「都照建議」就可以」 Answer: 「都照建議」.
+  Shown with it: for 1, that causes are harder to find, with a proxy's port 99999 as the example (`OverflowError` stays, "port must be 0-65535" goes); for 2, a port out of range and the host `xn--a`; for 3, `test_a_token_that_becomes_unusable_is_not_taken_for_something_else`, its expected type and text only. Nothing else is covered.
