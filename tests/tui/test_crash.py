@@ -274,3 +274,38 @@ def test_leaving_ends_with_status_0(what: str, how: str, commands: Commands) -> 
     ended = commands[what, how].result()
     assert (ended.status, ended.err) == (0, "")
     assert ended.out == f"the app began\nreturned {None if how == 'run_tui' else 0}\n"
+
+
+ELSEWHERE = """
+import sys
+from cantus.tui.app import CantusTUI
+url, where = sys.argv[1:]
+class Breaks(CantusTUI):
+    async def on_mount(self):
+        await super().on_mount()
+        if where == "on_mount":
+            raise MemoryError
+    def action_toggle_pause(self):
+        raise MemoryError
+    def _unwanted(self):
+        if where == "between two answers":
+            raise MemoryError
+        return super()._unwanted()
+async def use(pilot):
+    await pilot.pause(0.5)
+    await pilot.press("p")
+    await pilot.pause(1)
+app = Breaks(url=url)
+app.run(headless=True, auto_pilot=use)
+print(app.return_code)
+"""
+
+
+@pytest.mark.parametrize("where", ["on_mount", "a key", "between two answers"])
+def test_a_crash_of_the_app_does_not_show_the_login_of_the_url(where: str) -> None:
+    """Row 6c. Without `http://` the user name stands where httpx looks for the scheme."""
+    secrets = Secrets()
+    ended = run(ELSEWHERE, f"{secrets.login}@127.0.0.1:9", where, secrets=secrets)
+    assert ended.found == set()
+    assert ended.out.split() == ["1"] and "MemoryError" in ended.err
+    assert "snap = FetchResult(" in ended.err or where != "between two answers"

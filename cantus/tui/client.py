@@ -329,8 +329,8 @@ class IntrospectionClient:
 
     def _try_url(self) -> None:
         """Raise when the URL cannot be used, whatever the environment says. Nothing is sent."""
+        # Building a request also decodes a host that begins with ``xn--``, which the client alone does not.
         url = self._http(trust_env=False).build_request("GET", "/health").url
-        url.host  # noqa: B018  -- decodes a name that begins with ``xn--``, as a request does
         if not 0 <= (url.port or 0) <= 65535:
             raise httpx.InvalidURL("")
 

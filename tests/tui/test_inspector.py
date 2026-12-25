@@ -471,6 +471,21 @@ async def test_a_late_answer_to_another_run_is_not_kept(answered: bool) -> None:
         assert shown(app) == run("r1", steps("mine") if answered else LOADING, "completed")
 
 
+@limited
+async def test_up_between_two_rows_with_one_id_is_a_selection() -> None:
+    client = HeldClient({"id": "same", "source": "first"}, {"id": "same", "source": "second"})
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        sessions(app).focus()
+        await pilot.press("down")
+        await pilot.pause()
+        client.hold, sent = {"trace"}, len(client.traces())
+        await pilot.press("up")
+        assert shown(app) == f"run same · first\n\n{LOADING}"
+        assert client.traces()[sent:] == ["same"]
+
+
 # Rows 8 to 12: where a refresh leaves the cursor.
 
 BAD = [NOBODY, {**NOBODY, "source": "worse"}]
@@ -1082,6 +1097,7 @@ async def test_a_drag_from_the_border_below_the_text_does_not_end_the_app() -> N
         await pilot.mouse_down(health, offset=(0, 4))
         await pilot.hover(health, offset=(9, 5))
         await pilot.mouse_up(health, offset=(9, 5))
-        assert app.screen.selections[health].start == Offset(0, 3), "below its three lines"
+        selected = app.screen.selections.get(health)  # Textual 8.0 selects nothing from a border
+        assert selected is None or selected.start == Offset(0, 3), "below its three lines"
         await pilot.press("ctrl+c", "p")
-        assert (app.copied, app.paused) == (("",), True)
+        assert (app.copied, app.paused) == (() if selected is None else ("",), True)

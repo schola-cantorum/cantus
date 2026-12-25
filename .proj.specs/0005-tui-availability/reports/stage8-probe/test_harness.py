@@ -14,7 +14,9 @@ from dataclasses import replace
 import pytest
 
 import run
-from verdict import Measured, Press, Quit, bad_token, judge, judge_run, late_answer, loading, real_server, redirect
+from verdict import (
+    Measured, Press, Quit, bad_token, failure, judge, judge_run, late_answer, loading, real_server, redirect,
+)  # fmt: skip
 
 DASHBOARD = """\
 ╭─ Sessions · 499000 hidden ─────╮╭─ Queue ───────────────────╮
@@ -401,3 +403,55 @@ def test_the_text_search_works_on_a_captured_screen(tmp_path):
     assert judge(Measured("x", texts=found, screens=screens)) == "PASS"
     missing = Measured("x", texts=[("1", "/health timed out")], screens=screens)
     assert judge(missing) == "FAIL: tab 1 does not show '/health timed out'"
+
+
+# T-0054: a start or a run that fails, in several modes.
+SECRETS = {"token": "tok12", "password": "pwa/pwb"}
+LINE = "cantus tui: error: the line"
+CRASH = "Traceback\n│ cantus/tui/client.py:1 in _fetch │\nExceptionGroup: at x [OverflowError at y]"
+
+
+def failed_with(output: str, end: Quit = Quit(1.0, "1"), secrets=SECRETS, **expected):
+    expected = expected or {"line": LINE}
+    return judge(failure("url", {"bearer": ("nothing", Quit(1.0, "1")), "none": (output, end)}, secrets, **expected))
+
+
+def test_a_failure_with_its_line_passes_in_every_mode():
+    outputs = {mode: (f"{LINE}\n", Quit(1.0, "1")) for mode in ("bearer", "none")}
+    assert judge(failure("url", outputs, SECRETS, line=LINE)) == "PASS"
+
+
+@pytest.mark.parametrize(
+    ("output", "told"),
+    [
+        ("tok\n│12", "none: token 1 times"),
+        ("tok12 pwb", "none: token 1 times; none: password 1 times"),
+        ("pwa%2Fpwb", "none: password 1 times"),
+        ("dXNlcjpwd2EvcHdi", "none: password 1 times"),  # user:pwa/pwb in base64
+    ],
+)
+def test_a_secret_in_any_form_fails(output, told):
+    outputs = {"none": (f"{LINE}\n{output}", Quit(1.0, "1"))}
+    assert judge(failure("url", outputs, {**SECRETS, "user": "user"}, line=LINE)) in (f"FAIL: {told}", f"FAIL: none: user 1 times; {told}")
+
+
+def test_a_failure_is_judged_by_line_traceback_and_status():
+    assert "bearer: the line is missing" in failed_with(LINE)
+    assert "none: a traceback" in failed_with(f"{LINE} Traceback")
+    assert "none: exit status 0, not 1" in failed_with(LINE, Quit(1.0, "0"))
+    assert "none: the program did not end" in failed_with(LINE, Quit(None, ""))
+
+
+def test_a_crash_needs_its_traceback_with_a_frame_of_the_client():
+    outputs = {"none": (CRASH, Quit(1.0, "1"))}
+    assert judge(failure("proxy-port", outputs, SECRETS, words=("OverflowError",))) == "PASS"
+    assert "OverflowError is missing" in judge(failure("proxy-port", {"none": (CRASH[:60], Quit(1.0, "1"))}, SECRETS, words=("OverflowError",)))
+
+
+@pytest.mark.parametrize(
+    ("end", "secrets", "why"),
+    [(Quit(0.1, "127"), SECRETS, "could not be started"), (Quit(1.0, "1"), {"token": ""}, "token is empty")],
+)
+def test_a_failure_that_shows_nothing_is_not_verified(end, secrets, why):
+    verdict = failed_with(LINE, end, secrets)
+    assert verdict.startswith("NOT VERIFIED: ") and why in verdict

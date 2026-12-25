@@ -22,8 +22,10 @@ from httpcore._backends.anyio import AnyIOStream
 from httpcore._backends.auto import AutoBackend
 
 from cantus.tui import client as module
+from cantus.tui.app import CantusTUI
 from cantus.tui.client import IntrospectionClient
 from tests.tui import loopback
+from tests.tui.held import EVERY, HeldClient
 from tests.tui.leaks import ALL_MODES, MODES, VARIABLES, Secrets, linked, shown
 
 NOT_DESCRIBED = "a failure that could not be described"
@@ -671,3 +673,74 @@ async def test_a_url_without_a_scheme_that_can_be_used_is_not_repeated(url: str)
     assert result == module.FetchResult(
         ok=False, error="UnsupportedProtocol: the URL has to begin with http:// or https://"
     )
+
+
+# Rows 7b, 7c, 9c and 11b: guards.
+
+
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize("mode", MODES)
+async def test_every_printable_character_can_be_in_a_token(mode: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """And a space at its start with ``bearer``, where it is inside of the header."""
+    token = "a" + "".join(map(chr, range(0x20, 0x7F))) + "z"
+    received: list[str] = []
+
+    async def keeps(peer: loopback.Peer) -> None:
+        received.append((await peer.reader.readuntil(b"\r\n\r\n")).decode("latin-1"))
+        await peer.send(loopback.OK)
+
+    async with loopback.serve(keeps) as server:
+        for value in [token, f" {token}"][: 2 if mode == "bearer" else 1]:
+            monkeypatch.setenv(VARIABLES[mode], value)
+            assert (await IntrospectionClient(f"http://127.0.0.1:{server.port}", auth_mode=mode).health()).ok
+            header = {"bearer": "Authorization: Bearer ", "api-key": "X-API-Key: "}[mode]
+            assert f"{header}{value}\r\n" in received.pop()
+
+
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize(("mode", "bad"), [("none", MODES), ("bearer", ["api-key"]), ("api-key", ["bearer"])])
+@pytest.mark.parametrize("own", [None, ""])
+async def test_only_the_token_of_the_mode_counts(
+    mode: str, bad: list[str], own: str | None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for variable in VARIABLES.values():
+        monkeypatch.delenv(variable, raising=False)
+    if own is not None and mode in VARIABLES:
+        monkeypatch.setenv(VARIABLES[mode], own)
+    for other in bad:
+        monkeypatch.setenv(VARIABLES[other], "\u5929")
+    async with loopback.serve(loopback.answers) as server:
+        assert (await IntrospectionClient(f"http://127.0.0.1:{server.port}", auth_mode=mode).health()).ok
+
+
+@pytest.mark.anyio("asyncio")
+async def test_the_app_does_not_look_at_the_token_when_it_is_given_a_client(monkeypatch: pytest.MonkeyPatch) -> None:
+    for variable in VARIABLES.values():
+        monkeypatch.setenv(variable, "\u5929")
+    app = CantusTUI(auth_mode="bearer", client=HeldClient(), poll_interval=EVERY)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+    assert not app.return_code
+
+
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize("mode", MODES)
+async def test_no_result_shows_a_secret(mode: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    secrets = Secrets().set(monkeypatch)
+
+    async def redirects(peer: loopback.Peer) -> None:
+        await peer.request()
+        await peer.send(b"HTTP/1.1 302 Found\r\nLocation: //xn--a/\r\nContent-Length: 0\r\n\r\n")
+
+    results = []
+    for script in (redirects, loopback.takes_a_request):
+        async with loopback.serve(script) as server:
+            url = f"http://{secrets.login}@127.0.0.1:{server.port}"
+            results.append(await IntrospectionClient(url, auth_mode=mode, timeout=0.3).snapshot())
+    results.append(await IntrospectionClient(url, auth_mode=mode).snapshot())  # nobody listens any more
+    client = IntrospectionClient("http://server.invalid", auth_mode=mode)
+    monkeypatch.setenv("HTTP_PROXY", f"http://{secrets.login}@127.0.0.1:abc")
+    results.append(await client.snapshot())
+
+    assert [str(r.error).split(":")[0] for r in results] == ["HTTP 302", module.TIMED_OUT, "ConnectError", "ConnectError"]
+    assert secrets.found(repr(results)) == set()
