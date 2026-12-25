@@ -2,6 +2,13 @@
 import os
 for k in list(os.environ):
     if k.lower().endswith("_proxy") or k.startswith(("SSL_CERT", "SSLKEY")): del os.environ[k]
+def broken_call(*a):
+    # Rich prints the lines around this one, so none of them has the word that is searched for.
+    return 1 / 0
+#
+#
+#
+#
 import asyncio, builtins, io, ssl, sys, tempfile, httpx, httpcore._async.http11 as H, cantus.tui.client as C
 from rich.console import Console
 from rich.traceback import Traceback
@@ -62,6 +69,27 @@ for where in ("constructor", "request"):
     for broken in ("_of_type", "_described", "walk_tb"):
         old = getattr(C, broken); setattr(C, broken, lambda *a, **k: 1 / 0)
         x = leaves(where, MemoryError("SECRET"), 0); setattr(C, broken, old); print(where, "| broken:", broken, "->", repr(x), *seen(x))
+def interrupt(*a, **k): raise KeyboardInterrupt
+def chain(e):
+    out = []
+    while e is not None: out.append(type(e).__name__); e = e.__cause__ or e.__context__
+    return out
+for where in ("constructor", "request"):
+    old = C._without_values; C._without_values = lambda *a: 1 / 0
+    x = leaves(where, MemoryError("SECRET"), 0); C._without_values = old; print(where, "| broken: the replacement as a whole ->", repr(x), *seen(x))
+    old = C._of_type; C._of_type = lambda *a: 1 / 0; C.RuntimeError = broken_call
+    x = leaves(where, MemoryError("SECRET"), 0); C._of_type = old; del C.RuntimeError; print(where, "| broken: _of_type and the fixed RuntimeError ->", repr(x), *seen(x))
+    for step in ("_of_type", "_described", "walk_tb"):
+        old = getattr(C, step); setattr(C, step, interrupt)
+        try: leaves(where, MemoryError("SECRET"), 0)
+        except KeyboardInterrupt as x: print(where, "| Ctrl+C in", step, "-> chain", chain(x))
+        setattr(C, step, old)
+four = G("SECRET", [G("SECRET", [G("SECRET", [G("SECRET", [OverflowError("SECRET"), KeyError("SECRET")])])])])
+x = leaves("constructor", four, 0); y = x
+while getattr(y, "exceptions", None): y = y.exceptions[0]
+print("four groups deep ->", str(x)[-120:], "| innermost", repr(y), *seen(x))
+try: C.IntrospectionClient(b"http://SECRETUSER:SECRETPW@h")
+except TypeError as x: print("bytes ->", repr(x), *seen(x))
 old = C._of_type; C._of_type = lambda *a: 1 / 0
 try: C.IntrospectionClient("http://SECRETUSER:SECRETPW@h:abc")
 except Exception as x: print("a reason, broken: _of_type ->", repr(x), *seen(x))
@@ -79,6 +107,15 @@ for u in ("http://SECRETUSER:SECRETPW@xn--a:1", "http://xn--fiqs8s.example:1", "
     try: C.IntrospectionClient(u); r = "made"
     except Exception as x: r = f"{type(x).__name__}: {x} {seen(x)[0]}"
     print(ascii(u), "->", r)
+for v in ("[::1]", "localhost,[::1]", "fe80::/10"):
+    os.environ["NO_PROXY"] = v
+    try: C.IntrospectionClient("http://h"); r = "made"
+    except Exception as x: r = str(x)[:40]
+    print("NO_PROXY", v, "->", r)
+del os.environ["NO_PROXY"]; old = os.environ["CANTUS_SERVE_API_KEY"]; os.environ["CANTUS_SERVE_API_KEY"] = "\ufeff" + old
+try: C.IntrospectionClient("http://h", auth_mode="api-key"); r = "made"
+except Exception as x: r = str(x)[:40]
+print("a BOM before the token ->", r); os.environ["CANTUS_SERVE_API_KEY"] = old
 print("== certificates")
 d = tempfile.mkdtemp(); f = d + "/f"; open(f, "w").write("x"); g = d + "/g"; open(g, "w").write("x"); os.chmod(g, 0)
 for n, v in (("missing", d + "/none"), ("no certificate", f), ("a directory", d), ("unreadable", g)):

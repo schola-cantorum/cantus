@@ -1,5 +1,5 @@
 --- cantus/tui/client.py	2026-12-25 13:32:08
-+++ prototype/cantus/tui/client.py	2026-12-25 14:52:29
++++ prototype/cantus/tui/client.py	2026-12-25 15:19:22
 @@ -25,11 +25,14 @@
  import asyncio
  import json
@@ -15,7 +15,7 @@
  from typing import Any
  from urllib.parse import quote
  
-@@ -62,6 +65,23 @@
+@@ -62,6 +65,24 @@
  _CLOSED = "client closed"
  _UNCHECKED = "the answer could not be checked"
  
@@ -34,17 +34,16 @@
 +
 +# How much of an exception group is told: levels of groups, and members of each.
 +_DEPTH, _MEMBERS = 3, 5
++_NOT_DESCRIBED = "a failure that could not be described"
 +_REASONS = frozenset({_NO_URL, _NO_PROXY, _NO_CERTIFICATES, *_NO_TOKEN.values()})
 +
  # How long ``aclose`` waits for requests to end; ending one takes milliseconds.
  _CLOSING_LIMIT = 0.5
  
-@@ -99,6 +119,73 @@
-     data: Any | None = None
-     error: str | None = None
+@@ -101,6 +122,74 @@
      status: int | None = None
-+
-+
+ 
+ 
 +def _masked(url: str) -> str:
 +    """``url`` with ``***`` for a user name and password; it need not be a URL that can be used."""
 +    return re.sub(r"^([a-zA-Z][a-zA-Z0-9+.-]*://)?.*@", r"\1***@", url, flags=re.DOTALL)
@@ -76,10 +75,12 @@
 +    text = type(exc).__name__ + (f" {number}" if type(number) is int else "")
 +    text += f" at {' > '.join(places)}" if places else ""
 +    inside = getattr(exc, "exceptions", None)
-+    if not isinstance(inside, tuple) or not inside or depth == 0:
++    if not isinstance(inside, tuple) or not inside:
 +        return text, []
++    if depth == 0:  # no group any more, because none can be without members
++        return f"{text} [{len(inside)} not shown]", []
 +    found = [(type(one), *_described(one, depth - 1)) for one in inside[:_MEMBERS]]
-+    more = f"; {len(inside) - _MEMBERS} more" if len(inside) > _MEMBERS else ""
++    more = f"; {len(inside) - _MEMBERS} not shown" if len(inside) > _MEMBERS else ""
 +    return f"{text} [{'; '.join(told for _, told, _ in found)}{more}]", [_of_type(*one) for one in found]
 +
 +
@@ -87,13 +88,12 @@
 +    """What may leave this module in place of ``exc``: the same type, with ``reason`` or where it was raised.
 +
 +    Its message, its attributes, the exceptions chained to it and the variables of its frames can hold
-+    the token or the password of a proxy, and Textual prints them all when the app crashes. Call this
-+    outside of ``except``: what is raised inside is chained to ``exc``.
++    the token or the password of a proxy, and Textual prints them all when the app crashes.
++
++    The caller calls this outside of ``except``, because what is raised there is chained to ``exc``, and
++    guarded, and then deletes its own ``exc``: a traceback shows that variable too.
 +    """
-+    try:
-+        return _of_type(type(exc), *((reason, []) if reason else _described(exc, _DEPTH)))
-+    except Exception:
-+        return RuntimeError("a failure that could not be described")
++    return _of_type(type(exc), *((reason, []) if reason else _described(exc, _DEPTH)))
 +
 +
 +def _token(auth_mode: str) -> str:
@@ -110,10 +110,12 @@
 +    ends = token.rstrip() if auth_mode == "bearer" else token.strip()
 +    if not (token.isascii() and token.isprintable() and token == ends):
 +        raise ValueError
- 
- 
++
++
  def _auth_headers(auth_mode: str) -> dict[str, str]:
-@@ -108,15 +195,10 @@
+     """Build the auth header from the environment for the given mode.
+ 
+@@ -108,15 +197,10 @@
      environment variable is unset, so a missing credential surfaces as a
      server-side 401 rather than a malformed ``Bearer None`` header.
      """
@@ -133,12 +135,13 @@
  
  
  def _detail(body: bytes) -> str:
-@@ -184,6 +266,12 @@
+@@ -184,6 +268,13 @@
          auth_mode: str = "none",
          timeout: float = 5.0,
      ) -> None:
-+        self._base_url = url.rstrip("/")
++        self._base_url = url
 +        del url  # a traceback with the variables of this frame would show its password
++        self._base_url = self._base_url.rstrip("/")
 +        self._auth_mode = auth_mode
 +        self._timeout = timeout
 +        self._running: dict[asyncio.Task[FetchResult], anyio.CancelScope] = {}
@@ -146,7 +149,7 @@
          # The upper bound refuses infinity and an int too large for a clock; nan fails both.
          if (
              isinstance(timeout, bool)
-@@ -191,15 +279,36 @@
+@@ -191,15 +282,38 @@
              or not 0 < timeout <= sys.float_info.max
          ):
              raise ValueError("timeout has to be a finite number of seconds above 0")
@@ -172,9 +175,11 @@
 +            except Exception as exc:
 +                failed = exc
 +            if failed is not None:
-+                clean = _without_values(failed, reason if isinstance(failed, expected) else None)
-+                del failed, step  # this frame is shown with its variables
-+                raise clean
++                clean: Exception | None = None
++                with suppress(Exception):
++                    clean = _without_values(failed, reason if isinstance(failed, expected) else None)
++                del failed
++                raise RuntimeError(_NOT_DESCRIBED) if clean is None else clean
  
 -    def _http(self) -> httpx.AsyncClient:
 +    def _load_certificates(self) -> None:
@@ -191,7 +196,7 @@
          """An HTTP client for one request.
  
          httpcore keeps a place in its pool for a request that ended between a proxy's ``CONNECT``
-@@ -213,6 +322,7 @@
+@@ -213,6 +327,7 @@
              event_hooks={"response": [_drop_location]},
              timeout=None,
              verify=self._ssl,
@@ -199,7 +204,7 @@
          )
  
      async def _get(self, path: str) -> FetchResult:
-@@ -242,6 +352,19 @@
+@@ -242,6 +357,21 @@
          return task.result()
  
      async def _fetch(self, path: str, scope: anyio.CancelScope) -> FetchResult:
@@ -211,15 +216,17 @@
 +            return await self._exchange(path, scope)
 +        except Exception as exc:
 +            failed = exc
-+        clean = _without_values(failed, refused if isinstance(failed, ValueError) else None)
-+        del failed  # this frame is shown with its variables
-+        raise clean
++        clean: Exception | None = None
++        with suppress(Exception):
++            clean = _without_values(failed, refused if isinstance(failed, ValueError) else None)
++        del failed
++        raise RuntimeError(_NOT_DESCRIBED) if clean is None else clean
 +
 +    async def _exchange(self, path: str, scope: anyio.CancelScope) -> FetchResult:
          connected = False
          stream: Any = None
          framing: Framing | None = None
-@@ -266,8 +389,6 @@
+@@ -266,8 +396,6 @@
  
          try:
              http = self._http()
@@ -228,7 +235,7 @@
          except (ImportError, ValueError, httpx.InvalidURL):
              # It worked when this object was made, so the proxy settings have changed: on Windows
              # and macOS they can while the TUI runs. The message of the exception is left out,
-@@ -284,6 +405,9 @@
+@@ -284,6 +412,9 @@
                      if "network_stream" in resp.extensions and not (framing and framing.seen):
                          raise httpx.LocalProtocolError(_UNCHECKED)
                      status, body = resp.status_code, await _body(resp)
@@ -238,7 +245,7 @@
          except (httpx.HTTPError, ssl.SSLError) as exc:
              # httpx has an error of its own for TLS that fails in the handshake, but not later.
              return FetchResult(ok=False, error=escape(f"{type(exc).__name__}: {exc}", _MESSAGE_LIMIT))
-@@ -352,7 +476,7 @@
+@@ -352,7 +483,7 @@
      def __repr__(self) -> str:
          # Deliberately omits headers/token so credentials never leak via repr.
          return (
@@ -248,7 +255,7 @@
          )
  
 --- cantus/tui/__init__.py	2026-12-25 13:32:08
-+++ prototype/cantus/tui/__init__.py	2026-12-25 14:52:29
++++ prototype/cantus/tui/__init__.py	2026-12-25 15:19:21
 @@ -15,7 +15,9 @@
  
  from __future__ import annotations
@@ -285,7 +292,7 @@
  
  __all__ = ["run_tui"]
 --- cantus/cli.py	2026-12-25 13:32:08
-+++ prototype/cantus/cli.py	2026-12-25 14:52:29
++++ prototype/cantus/cli.py	2026-12-25 15:19:21
 @@ -490,11 +490,14 @@
  
      # run_tui blocks in the Textual event loop until the user quits; it leaves

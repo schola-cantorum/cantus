@@ -1,6 +1,8 @@
-# T-0054 test plan (draft 3, not settled)
+# T-0054 test plan (draft 3 with the corrections of its check, not settled)
 
 Ticket: `.proj.tickets/0005-tui-availability/T-0054-no-token-in-a-crash.md`, with its Comments. Spec: AC-14, AC-19 (TR-85), TR-55, TR-56, TR-82, TR-83, traceability 2.4. Base: `945850b`.
+
+**Not settled until the user's answers to the three questions below have come.** No test and no product code before that.
 
 **Who decides.** The user's delegation 「可以，之後也照表」, extended on 2026-12-24 by 「三項都照建議」, lets the coordinating session settle this plan with the challenger's report. Design choices that users see, departures from the spec, merges and releases stay with the user. **The user has not read this plan.**
 
@@ -27,9 +29,9 @@ Prototype: `probes/prototype.diff`. It is evidence that this can work, not the c
 1. **One way out of `cantus/tui/client.py` for an exception.** `IntrospectionClient.__init__` and the task of each request catch every `Exception` and raise a *new* one in its place.
    The new one has the same type, no cause, no context, no notes, no attributes of the old one, and one of two texts: a reason; or the name of the type, `errno` when its type is exactly `int`, and `module:line` of every frame. Nothing is copied from the message.
 2. **Inside `except` nothing is done but to keep the exception in a variable.** The new one is made and raised after the block has ended, so whatever goes wrong on the way is not chained to the old one, a `KeyboardInterrupt` neither. Before the new one is raised the variable is deleted, because Textual shows the variables of that frame.
-   The whole making is guarded: when any step of it fails, a fixed `RuntimeError` leaves.
-3. **The same type** is made with `cls.__new__(cls)` and `args`; for an `SSLError` also `strerror`, or its `str` would be a tuple. When that fails, or `str` of it is not the text, the nearest base type for which it works is taken, so `except ValueError` still catches what was a `UnicodeEncodeError`.
-4. **An exception group is made again as a group.** Its members are treated in the same way, three levels deep, the first five of each group, and the number of the others is told. Their types and places also stand in the group's own text, because Rich draws members only for Python's own groups: on Python 3.10 anyio raises those of the package `exceptiongroup`, the type is kept there too, and the text is the only place where a reader sees `OverflowError`. That package is not imported.
+   **The callers are safe whatever the making does:** each calls it guarded, deletes the old exception, and then raises the new one, or a fixed `RuntimeError` when there is none. The making has no guard or fallback of its own.
+3. **The same type** is made with `cls.__new__(cls)` and `args`; for an `SSLError` also `strerror`, or its `str` would be a tuple. When that fails, or `str` of it is neither the text nor its `repr`, as for `KeyError`, the nearest base type for which it works is taken, so `except ValueError` still catches what was a `UnicodeEncodeError`.
+4. **An exception group is made again as a group.** Its members are treated in the same way, three levels deep, the first five of each group, and the text tells how many were left out, as in `[2 not shown]`. The group whose members are left out at the depth limit becomes an `Exception`, its nearest base type, because a group cannot be without members. Their types and places also stand in the group's own text, because Rich draws members only for Python's own groups: on Python 3.10 anyio raises those of the package `exceptiongroup`, the type is kept there too, and the text is the only place where a reader sees `OverflowError`. That package is not imported.
 5. **Which message: by the step that failed.** The constructor goes through four steps, each with the types that mean "this setting cannot be used" and its reason:
 
    | Step | Does | Types | Reason |
@@ -44,7 +46,7 @@ Prototype: `probes/prototype.diff`. It is evidence that this can work, not the c
 7. **What a token may hold** is what the spec says (`traceability.md:26`, "Unusable token"): printable ASCII, no space at its ends; with K2-9's exception, a leading space with `bearer`, because there it is not the end of the header's value. The check runs at every request, so also when the environment has changed since.
 8. **`run_tui` makes the client before the app.** For a reason it prints one line and raises `SystemExit(1)`. For anything unforeseen it lets the app make the client itself, so that Textual prints its traceback. After `app.run()` it raises `SystemExit` with the app's return code when that is not 0. `_cmd_tui` turns that `SystemExit` into the value that `main()` returns.
 9. **The wrong scheme** gets a fixed text in `FetchResult.error`, because httpx names what stands before the first colon, which in `student:…@host` is the user name. The TUI does not draw it: it shows `down (server unreachable)`, as the spec says.
-10. **`url` is no local variable of the constructor's frame** when it raises, and `repr` of the client masks everything from the scheme to the last `@`, also in a text that is no URL.
+10. **`url` is no local variable of the constructor's frame** when it raises: the first line only stores it, the second deletes it, and everything that can fail comes after, and `repr` of the client masks everything from the scheme to the last `@`, also in a text that is no URL.
 11. `_run`, `exit` and `on_unmount` of the app are not touched. Nor is `cantus/serve/`.
 
 **Where the promise ends.** It holds for `IntrospectionClient` as cantus makes it, and for `cantus tui`.
@@ -62,10 +64,10 @@ Not chosen: removing the frames of httpx from the traceback (the ticket's Commen
 ## Measured on the prototype
 
 The real app through `app.run()`: `probes/matrix.txt` (Python 3.13, httpx 0.29.0) and `probes/matrix-310.txt` (3.10, 0.27.0), 354 runs each: 18 places where the library fails with a `MemoryError`, 16 settings that cannot be used, all modes. "Old" is the base, "control" the new code with the replacement switched off.
-`probes/matrix-carrying.txt` is the first of them again with an exception that has the secrets in its arguments, its cause and its notes. The "old" lines but those of the two new settings are from the runs for the second draft; the code is the same.
+`probes/matrix-carrying.txt` is the first of them again with an exception that has the secrets in its arguments, its cause and its notes. The "old" lines but those of the two new settings are from the runs for the second draft; the code is the same. After the last corrections only "new" was run again: 3.13 as it is, and 3.10 with the carrying exception, 150 runs each, no secret; the last is not kept as a file.
 
 - New: no secret in any of the 3 x 150 runs. Return code 1, and status 1 from `run_tui`, wherever something failed. On 3.10 a missing certificate file and a directory are no errors, and `socksio` was installed, so `socks5://` was none either.
-- `probes/edge.txt` and `edge-310.txt`: ten odd exceptions and each step of the replacement broken, at the constructor and at a request; every variable of `client.py`'s frames without a limit on length, and every chained exception and member: nothing. The same with the replacement switched off finds the secret. Also the types that another step claims, the certificates, and the addresses.
+- `probes/edge.txt` and `edge-310.txt`: ten odd exceptions, each step of the replacement broken, the whole of it, two at once, and `Ctrl+C` in each, at the constructor and at a request; every variable of `client.py`'s frames without a limit on length, and every chained exception and member: nothing. The same with the replacement switched off finds the secret. Also the types that another step claims, the certificates, and the addresses.
 - **Natural crashes, without changing the program:** `HTTP_PROXY=http://student:…@127.0.0.1:99999`: old, the token once and the password in base64 twice, both versions; new, nothing, and `OverflowError` in the output on both versions. `--url http://student:…@xn--a:1`: old, user name and password, and the token with `api-key`; new, the line.
 - `probes/badtoken.txt`: `CantusTUI` itself with an unusable token, at the start and after the first refresh, both modes: new, the reason in the traceback, the token 0 times. Old, `天` prints it; a space or a line break at the end ends nothing there.
 - `probes/socks.txt`, from the second draft's prototype: a SOCKS proxy that breaks off or answers nonsense, by hand with `socksio`: old, the password three times, the token not; new, nothing.
@@ -110,20 +112,22 @@ The real app through `app.run()`: `probes/matrix.txt` (Python 3.13, httpx 0.29.0
 | 1 | R | S1 | **Anything while the client is built** | AC-14; first Comment | `MemoryError` and a carrying exception, in each of the steps (a) to (d); all modes; secrets in URL and proxy. Same type; in its text only type and places. **In every step also a type that only another step claims** (G): `OSError`, `ImportError`, `InvalidURL` in (a); `ValueError`, `ImportError`, `InvalidURL` in (b); `OSError`, `ImportError` in (c); `OSError` in (d): type and places, never a reason. Mutation: one `try` around all steps, the reason chosen by type |
 | 2 | R | S1 | **Anything during a request** | AC-14; TR-56, V2-14 | both kinds of exception while: the HTTP client is made, connecting, the `CONNECT` of a proxy, sending, the head, the body, the JSON, closing the connection; direct, through an `http` proxy, `https` through a proxy; all modes |
 | 3 | R | S1 | Nothing hangs on the new exception | the coordinating session's point 3 | `__cause__`, `__notes__`, `vars`, `request`, `object`; its frames are of `client.py` only. `__context__` is None, or the caller's own exception when the caller is inside an `except`, never the one that was replaced. Mutations: raised inside `except`; `from None` there; the old object raised again |
-| 3b | R | S1 | A step of the replacement fails | design 2 | **each one broken by itself, at the constructor and at a request:** reading `args`, the comparison with the reasons, `errno`, walking the traceback, the members of a group, making the new exception with a reason and without one. No secret, nothing chained; a fixed `RuntimeError` where a step of the client's own raised. Mutations: the replacement made inside `except`; its first step outside the guard; the kept exception not deleted |
+| 3b | R | S1 | A step of the replacement fails | design 2 | at the constructor and at a request: **each step that exists broken by itself,** `errno`, walking the traceback, the members of a group, making the new exception with a reason and without one; **the replacement as a whole;** and making the new one together with the fixed `RuntimeError`. No secret, nothing chained; the fixed `RuntimeError`, but for the last, where what the second one raises leaves. Mutations: a caller without its guard; the old exception not deleted |
+| 3c | R | S1 | `Ctrl+C` in a step of the replacement | design 2 | `KeyboardInterrupt` in each step, at the constructor and at a request: the replaced exception is not in its chain. Only the chain is judged: Python's traceback shows no variables, and at that moment they still hold the old one. Mutation: the replacement made inside `except` and raised after it, which only this row notices |
+| 3d | G | S1 | Odd exceptions leave clean | design 3 | one whose `args` raises: `LookupError`, its base type; one whose text cannot be hashed: `ValueError`, with the URL's reason in step (c); a subclass of `int` as `errno`. Mutation: the reason looked for in the old exception's `args` |
 | 4 | G | S1 | The types stay | contract | `MemoryError`, `RecursionError`, `NotImplementedError`, `KeyError`, `OSError` and a subclass with its number, `SSLError`, `InvalidURL`; a subclass of `int` as `errno` is left out; `workflow()` still gives `invalid run id` for an id that is far too long. Mutation: always `RuntimeError`; `isinstance` for the number |
 | 4b | R | S1 | Types that cannot be made again | design 3 | own arguments in `__new__`, `UnicodeEncodeError`, a `str` that raises: the nearest base type, with the name of the first in the text. Mutation: `RuntimeError` at once |
-| 4c | R | S1 | An exception group stays one | design 4 | the group of a proxy's port 99999: `OverflowError` and its places in the group's text, and as its member; members that carry a secret; a group in a group; more than three levels, more than five members: cut, with the number; an empty list of members cannot come. On 3.10 the type of the package `exceptiongroup`. Mutations: the members left out; the old members handed on |
+| 4c | R | S1 | An exception group stays one | design 4 | the group of a proxy's port 99999: `OverflowError` and its places in the group's text, and as its member; members that carry a secret; a group in a group; more than five members: the text has the number left out; four groups in one another: the text ends in `[2 not shown]` for the innermost one's two members, and that one is an `Exception`; an empty list of members cannot come. On 3.10 the type of the package `exceptiongroup`. Mutations: the members left out; the old members handed on |
 | 5 | R | S2 | **A crash prints no secret, and Textual's traceback is still there** | AC-14; TR-56, TR-82, the user's addition | one place of each kind of row 1 and 2, the port 99999 of a proxy with `OverflowError` in the output, all modes. **An unusable token given to `CantusTUI` itself,** `天` inside, a line break and a space at the end, both modes, from the start and after the first refresh: the reason in the traceback. In the output: a frame of `cantus/tui/client.py` with its variables, `Traceback`, return code 1. Also with eager tasks, on Python 3.12 and later |
 | 6 | R | S1 | `repr` masks the URL | R2-6 | with and without scheme, without password, `@` and `/` in the password, IPv6, upper case, a line break: `***`; a URL without `@` as it is. **An `@` in the path or query is taken for the end of a password,** so `http://h/~a@b/c` reads `http://***@b/c` and names another host: that is on purpose, because a password with a raw `/` cannot be told from it |
-| 6b | R | S1 | The constructor's own `ValueError` for `timeout` | R2-6 | a password in `url`: not in the variables of its frame. Natural control |
+| 6b | R | S1 | The constructor's own `ValueError` for `timeout` | R2-6 | a password in `url`: not in the variables of its frame; the same for a `url` of `bytes`, which ends in a `TypeError`. Natural control |
 | 6c | G | S2 | A crash in the app's own code, with a password in `--url` | R2-6, the coordinating session's point 1 | in `on_mount` after the client is made; in a key's action; in `_fetch` between the two answers. Mutation for each: that frame keeps the URL in a variable; for the last: row 11's fixed text goes |
 | 7 | R | S1 | A token that cannot be sent is refused | AC-14; TR-82, V2-13 | `天` inside, a newline inside and at the end, a tab and another control character inside, DEL, a space at the end, a space alone; for `api-key` also a space at the start; modes. `ValueError`, exactly the reason with the variable of the mode, no request at a loopback server |
 | 7b | G | S1 | What can be sent is not refused | K2-9 | a leading space with `bearer` arrives at the server as today; every character from U+0020 to U+007E inside a token. Mutations: the token itself has to be without a space at the start; one character left out |
 | 7c | G | S1, S2 | Only the token of the mode in use counts | C2-11 | bad values in both variables with `none`; in the other variable; unset and empty; an injected client. Mutations: both variables checked; checked in the app |
 | 7d | R | S1 | A token that becomes unusable later | AC-14; TR-82 | all three calls: `ValueError` with the reason, not the proxy's result |
-| 8 | R | S1 | A URL that cannot be used | AC-14, R2-6; Comment on the mistyped address | `192.168.1.500`, port `abc`, `-1`, `65536`, `99999`; the host `xn--a`; a surrogate in the host, the password, the path and the query; each with user name and password too; a password with a raw `/`; all modes. The URL's reason, and `httpx.InvalidURL`, but for the host `xn--a` and a surrogate, which are kinds of `ValueError` as today. No connection to a loopback server. Ports 0 and 65535, none, and a good `xn--` name are accepted (G, mutation: each bound moved by one) |
-| 9 | R | S1 | Proxy settings that cannot be used | AC-14, C2-1, R2-2, the user's addition | `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, each in both cases, with port `abc`, `socks4://`, `socks5://` with `socksio` made unimportable, each with user name and password, with a user name alone, and with a raw `/` in the password; `NO_PROXY=fe80::/10`; all modes. The types of today, the proxy's reason |
+| 8 | R | S1 | A URL that cannot be used | AC-14, R2-6; Comment on the mistyped address | `192.168.1.500`, port `abc`, `-1`, `65536`, `99999`; the host `xn--a`; a surrogate in the host, the password, the path and the query; each with user name and password too; a password with a raw `/`; all modes. The URL's reason, and `httpx.InvalidURL`, also for a surrogate in the host; for the host `xn--a` and a surrogate in password, path or query a kind of `ValueError`, as today. No connection to a loopback server. Ports 0 and 65535, none, and a good `xn--` name are accepted (G, mutation: each bound moved by one) |
+| 9 | R | S1 | Proxy settings that cannot be used | AC-14, C2-1, R2-2, the user's addition | `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, each in both cases, with port `abc`, `socks4://`, `socks5://` with `socksio` made unimportable, each with user name and password, with a user name alone, and with a raw `/` in the password; `NO_PROXY` with `fe80::/10`, and with `[::1]`; all modes. The types of today, the proxy's reason |
 | 9b | R | S1 | The steps are told apart | the coordinating session's point 2 | both the URL and a proxy bad: the URL's reason; only the proxy: the proxy's, also when both would raise `InvalidURL`. Mutation: step (c) with the environment |
 | 9c | G | S1 | Settings that change under the TUI stay a failed request | T-0052 | the existing test, with a password: not in `error`. Mutation: the exception's text put into `error` |
 | 10 | R | S1 | Certificates that cannot be loaded | Comment on `SSL_CERT_FILE` | a missing file, a file without a certificate, **a directory, and a file that may not be read** (left out where the user may read all, and on Windows). Where httpx itself raises: the same type and **`str(exc)` is exactly the reason**; where it does not (0.27.0: missing file, directory): a client. The test asks httpx first, so it holds in both. Mutations: only `FileNotFoundError` and `SSLError` caught; `strerror` not set |
@@ -136,7 +140,7 @@ The real app through `app.run()`: `probes/matrix.txt` (Python 3.13, httpx 0.29.0
 | 15 | R | S3 | `main()` returns 1 for `tui` | K2-2 | after a reason and after a crash: returned, not raised; `q`: 0; the missing extra: 1 (G); `--help` and a wrong flag still raise `SystemExit` (G). Mutation: every `SystemExit` turned into a value |
 | 16 | G | S2 | TR-55 | AC-14 | T-0049's tests hold it; run with their mutations |
 | 17 | R | pages | Both pages quote the four lines and the status | C2-14 | taken from what row 12 prints |
-| 18 | P | pages | What the pages say about a crash | Comments on the TUI page; T-0061 | In both languages. **On the screen** no longer says that a crash prints the token for the new release, and says that 0.7.1 does; true for both modes, a proxy's password, and `--url`; what a server sends back can still be shown. **The advice in that item not to switch to a proxy that works, for an `http://` server, stays, and stands beside the quoted line for the proxy settings:** unset the variable; `NO_PROXY` alone does not take the line away, because httpx reads every setting (run in the review with `socks5://`). **Each quoted line has its common causes:** proxy: a SOCKS proxy without the package `socksio`, and how to install it, `socks4://`, a port that is no number, `fe80::/10` in `NO_PROXY`; token: an invisible line break or space at its end; URL: host, port; certificates: a path that is wrong. In **To a proxy**, "make the TUI crash" becomes the line; the rest of the items on a proxy and another program stays. The sentence "does not write the token into any tab itself" is read again. No new executable block, nothing on the form of headers |
+| 18 | P | pages | What the pages say about a crash | Comments on the TUI page; T-0061 | In both languages. **On the screen** no longer says that a crash prints the token for the new release, and says that 0.7.1 does; true for both modes, a proxy's password, and `--url`; what a server sends back can still be shown. **The advice in that item not to switch to a proxy that works, for an `http://` server, stays, and stands beside the quoted line for the proxy settings:** unset the variable; `NO_PROXY` alone does not take the line away, because httpx reads every setting (run in the review with `socks5://`). **Each quoted line has its common causes:** proxy: a SOCKS proxy without the package `socksio`, and how to install it, `socks4://`, a port that is no number, `fe80::/10` or `[::1]` in `NO_PROXY`; token: an invisible line break or space at its end, an invisible character at its start, such as a BOM; URL: host, port; certificates: a path that is wrong. In **To a proxy**, "make the TUI crash" becomes the line; the rest of the items on a proxy and another program stays. The sentence "does not write the token into any tab itself" is read again. No new executable block, nothing on the form of headers |
 | 19 | P | docstrings | What `client.py`, `run_tui` and `main()` say they raise | contract | the module's `UnicodeEncodeError`, the class's "Raises", the status |
 | 20 | G | `CantusTUI` | `Up` between two rows with the same id | brief of the coordinating session, 2026-12-25 | from the second of two rows with one id to the first: the first one's `source`, `(loading…)`, one request. Mutation: only downward moves are counted (passes every test today, says the brief; run before the test is written) |
 | 21 | test repair | `CantusTUI` | the drag from the border on Textual 8.0.0 | the same brief | there a drag that begins on the border selects nothing, and the test fails with `KeyError` (run on 8.0.0). It will accept both, nothing selected or below the text, and ask in both that the app goes on. Run on 8.0.0 and 8.2.8, T-0055's mutation of the guard again on 8.2.8 |
@@ -145,8 +149,18 @@ The real app through `app.run()`: `probes/matrix.txt` (Python 3.13, httpx 0.29.0
 
 **Each R row fails first on the code before its slice, by its own assertion.** One that is green there becomes G with a mutation, and the record says so.
 
-**Slices, the mechanism first,** so that the rows on it are red by themselves: 1 for the points that the base has, which are the token's header, the certificates and the HTTP client, with 3, 3b, 4b, 4c; 2; 6, 6b; 5 is run at the start against the old code, where it is red, and again here; 7, 7d; 10; 8 with step (c) of row 1; 9, 9b with step (d) of row 1; 11; 13, 15; 12, 13b; 17; then the G rows and mutations; 20, 21; 22.
-After 1 and 2, the "no secret" half of rows 7 to 10 is green; their red assertion is type and text. A case of row 1 whose step does not exist yet is not written yet.
+**Slices, the mechanism first,** so that the rows on it are red by themselves:
+
+1. The constructor's half of 1, 3, 3b, 3c and 4c, and 4b. Of row 1 the points that the base has: the token's header, the certificates, the HTTP client. Row 5 is run once before it, against the old code, where it is red.
+2. 2, with the request's half of 3, 3b, 3c and 4c, and the proxy's port 99999.
+3. 6, 6b. Then 5 without its token cases.
+4. 7, 7d. Then the token cases of 5, and the case of 3b with a reason.
+5. 10. Then 8 with step (c) of row 1; 9, 9b with step (d) of row 1. Then 11.
+6. 13, 15; 12, 13b.
+7. 17, with the pages of 18; 19.
+8. The G rows and the mutations; 20, 21; 22.
+
+**A case whose code comes in a later slice is not written before that slice; that holds for every row.** After 1 and 2, the "no secret" half of rows 7 to 10 is green; their red assertion is type and text.
 
 **Mutations beside those named:** each of the two places that replace, switched off; the message copied into the new text, with a raw `/` in the password; the old exception's `args` kept; a reason for an unforeseen exception; the check of the token at a request left out; `_cmd_tui` returns 0; `run_tui` prints and returns.
 
@@ -180,7 +194,8 @@ No other one was found: by this session in `tests/tui`, `tests/cli` and `tests/d
 5. TR-56's "cantus/tui/client.py frame with local variables" is a frame of the request's task or of the call. The library's frames are gone, as the spec says.
 6. The ticket's stage-8 "real crash through `ALL_PROXY=socks5://…`" gets a line now; scenario 6 is the real crash.
 7. "Unusable token" is the spec's definition with K2-9's exception. A tab or another control character inside is refused although the libraries would send some of them; the message says "cannot be sent" then as well.
-8. Rows 20 and 21 are about T-0055's tests. They are here because the coordinating session put them into this ticket's brief.
+8. **"Whatever makes it fail"** in the ticket is read as any `Exception`. For the other kinds of `BaseException` see "Where the promise ends": message and status are then Python's.
+9. Rows 20 and 21 are about T-0055's tests. They are here because the coordinating session put them into this ticket's brief.
 
 ## Contract list, for T-0057
 
@@ -212,12 +227,12 @@ No other one was found: by this session in `tests/tui`, `tests/cli` and `tests/d
 | O1 | the token's rule is not the spec's | yes | **right.** The spec's definition is taken; design 7, reading 7 |
 | O2 | "no departure" is false: the message goes, some types change | yes | with the user, departure 1 |
 | O3 | the line for a port out of range is the user's to decide | yes | with the user, reading 3 |
-| O4 | rows 21 and 22 have no source | in part | the source is this ticket's brief, now named (rows 20, 21; reading 8). They stay, as the brief says |
+| O4 | rows 21 and 22 have no source | in part | the source is this ticket's brief, now named (rows 20, 21; reading 9). They stay, as the brief says |
 | O5 | a sentence of the page on `fe80::/10` gets wrong | yes | row 18 |
 | O6 | no row for the docstrings | yes | row 19 |
 | O7 | `SSLKEYLOGFILE` is blamed on the certificates | yes, not changed | **run, right.** "Not covered": the text is the user's, the case is rare |
 | O8 | a proxy's port out of range has no design | yes, not changed | run: a traceback without secrets, status 1. A check would have to read the environment as httpx does. It is stage 8's real crash now |
-| O9 | a failure of the replacement would leak | yes | **right, and the second draft's answer was wrong:** its prototype guarded only a part, and a failure in the step before still printed token and password. Now nothing is done inside `except`, and all of it is guarded; row 3b names every step |
+| O9 | a failure of the replacement would leak | yes | **right, and the second draft's answer was wrong:** its prototype guarded only a part, and a failure in the step before still printed token and password. Now nothing is done inside `except`, and the callers are safe whatever the making does; rows 3b and 3c |
 | O10 | `__context__` is the caller's when it is inside an `except` | yes | run, right; row 3 has the expected value |
 | O11 | `RuntimeError` breaks `except ValueError`; walk the base types | yes | done; row 4b |
 | O12 | the user name was not counted | yes | random and counted; all runs repeated. The old code prints it for `socks4://` |
@@ -265,3 +280,22 @@ Three reviewers of the coordinating session ran the prototype, each finding chec
 | the test whose expected type changes | yes | departure 2; with the user |
 
 None is set aside.
+
+## The check of the third draft
+
+The coordinating session had this draft attacked and checked again: no P0, no P1. Its ten corrections, in its numbers:
+
+| Point | Where | Run |
+|---|---|---|
+| 1, the callers safe whatever the replacement does | design 2, row 3b | yes, both versions: clean; the prototype before it printed the secrets in the same cases |
+| 2, `KeyboardInterrupt` in a step | row 3c, with the mutation | yes: only `KeyboardInterrupt` in the chain. The mutation was run by the check, not here |
+| 3, a group cut at the depth limit | design 4, row 4c | yes: `[2 not shown]`, an `Exception` |
+| 4, `url` in the constructor's frame | design 10, row 6b: the line cannot fail any more | yes, with `bytes` |
+| 5, the slices | "Slices" | - |
+| 6, a surrogate in the host | row 8 | yes: `edge.txt` |
+| 7, the `repr` of the text | design 3 | yes: `KeyError` stays |
+| 8, "whatever makes it fail" | reading 8 | - |
+| 9, `[::1]` and a BOM | rows 9 and 18 | yes: both give their line |
+| 10, only steps that exist are broken | row 3b; the others in row 3d | yes |
+
+For the test helper of S1: Rich prints lines of the source around each frame, so a test whose own lines hold the secret finds it there. The secrets are made at random, not written in the test.
