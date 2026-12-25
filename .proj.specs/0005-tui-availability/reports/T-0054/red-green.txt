@@ -120,3 +120,9 @@ T-0054, red and green. Each block: the tests of a slice on the code before it, t
      5 failed, 22 passed
 == row 17, after
      27 passed
+== stage 7, S1, and the control of TR-56, before the fix of S1
+     1 failed, 9 passed, 54 deselected
+== stage 7, S1, before the fix
+     1 failed, 63 deselected
+== stage 7, S1, after the fix
+     4 passed, 60 deselected

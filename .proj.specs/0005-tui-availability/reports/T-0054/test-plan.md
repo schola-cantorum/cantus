@@ -125,7 +125,7 @@ The real app through `app.run()`: `probes/matrix.txt` (Python 3.13, httpx 0.29.0
 | 5 | R | S2 | **A crash prints no secret, and Textual's traceback is still there** | AC-14; TR-56, TR-82, the user's addition | one place of each kind of row 1 and 2, the port 99999 of a proxy with `OverflowError` in the output, all modes. **An unusable token given to `CantusTUI` itself,** `天` inside, a line break and a space at the end, both modes, from the start and after the first refresh: the reason in the traceback. In the output: a frame of `cantus/tui/client.py` with its variables, `Traceback`, return code 1. Also with eager tasks, on Python 3.12 and later |
 | 6 | R | S1 | `repr` masks the URL | R2-6 | with and without scheme, without password, `@` and `/` in the password, IPv6, upper case, a line break: `***`; a URL without `@` as it is. **An `@` in the path or query is taken for the end of a password,** so `http://h/~a@b/c` reads `http://***@b/c` and names another host: that is on purpose, because a password with a raw `/` cannot be told from it |
 | 6b | R | S1 | The constructor's own `ValueError` for `timeout` | R2-6 | a password in `url`: not in the variables of its frame; the same for a `url` of `bytes`, which ends in a `TypeError`. Natural control |
-| 6c | G | S2 | A crash in the app's own code, with a password in `--url` | R2-6, the coordinating session's point 1 | in `on_mount` after the client is made; in a key's action; in `_fetch` between the two answers. Mutation for each: that frame keeps the URL in a variable; for the last: row 11's fixed text goes |
+| 6c | G | S2 | A crash in the app's own code, with a password in `--url` | R2-6, the coordinating session's point 1 | in `on_mount` after the client is made; in a key's action; in `_fetch` between the two answers. Mutation for each: that frame keeps the URL in a variable; for the last: row 11's fixed text goes, and the first answer is a plain variable again (stage 7, S1) |
 | 7 | R | S1 | A token that cannot be sent is refused | AC-14; TR-82, V2-13 | `天` inside, a newline inside and at the end, a tab and another control character inside, DEL, a space at the end, a space alone; for `api-key` also a space at the start; modes. `ValueError`, exactly the reason with the variable of the mode, no request at a loopback server |
 | 7b | G | S1 | What can be sent is not refused | K2-9 | a leading space with `bearer` arrives at the server as today; every character from U+0020 to U+007E inside a token. Mutations: the token itself has to be without a space at the start; one character left out |
 | 7c | G | S1, S2 | Only the token of the mode in use counts | C2-11 | bad values in both variables with `none`; in the other variable; unset and empty; an injected client. Mutations: both variables checked; checked in the app |
@@ -204,6 +204,12 @@ Before the implementation no other one was found: by this session in `tests/tui`
 9. **"Whatever makes it fail"** in the ticket is read as any `Exception`. For the other kinds of `BaseException` see "Where the promise ends": message and status are then Python's.
 10. Rows 20 and 21 are about T-0055's tests. They are here because the coordinating session put them into this ticket's brief.
 
+## Changes since the plan was settled
+
+- Departure 3: the exit status comes from an internal function.
+- Stage 7, S1: while the TUI waits for the second answer, the first one is held in an object that does not show it. A server could nest its answer so deeply that Rich fails to draw it; then a crash did not end the app, on Python 3.12 and later. The same on the base. It is one more small class in `app.py`; `_run`, `exit` and `on_unmount` are as they were.
+- One mutation showed that reading the host again after building the request does nothing (design 5, step c), so that line is not there.
+
 ## Contract list, for T-0057
 
 - `IntrospectionClient(...)` and its calls: an exception has the type it had, or the nearest base type that can be made again, and a fixed text or its type and places; no message of the library, no `__cause__`, and no attributes such as `errno`, `filename`, `name` or `request`. A group stays a group, with members treated the same. `UnicodeEncodeError` for the token is `ValueError` now.
@@ -221,10 +227,10 @@ Before the implementation no other one was found: by this session in `tests/tui`
 - **Textual's own header** (handover of T-0055, from reading only): six drags over the tall header, then `Ctrl+C`, did not end the app on Textual 8.2.8 (`probes/header.txt`). The title is one line high there, so a selection cannot begin below its text. Not reproduced, no row.
 - **A log file for TLS keys that cannot be written** (`SSLKEYLOGFILE`) fails in the same step as the certificates, so the line names the wrong setting (`probes/matrix.txt`, "keylog"). It is a tool for developers; the text is the user's.
 - **A program that turns on logging at INFO** gets httpx's line for each request with the whole URL, a password in it too. The same before this ticket; `cantus tui` never turns logging on.
-- **A URL typed without `--url`** is repeated by argparse, `unrecognized arguments: …`, status 2, as anything typed there is.
+- **A URL typed without `--url`** is repeated by argparse, `unrecognized arguments: …`, status 2, as anything typed there is, a token after `--auth-mode` as well.
 - The port of a proxy out of range: a traceback that names `OverflowError`, not the line for proxy settings.
 - An address without `http://`: `down (server unreachable)`, as the spec decides.
-- A login without `@` in `--url`, such as `http://student:secret`, is a host and a port for httpx and is not masked in the client's `repr` (stage 6, F11). `cantus tui` prints only its line then.
+- **A password that httpx takes for a port.** `http://student:secret`, without `@host`, gets the URL's line. When the password is a number up to 65535, the address is a good one, the TUI starts, and the client's `repr` shows it, for example in a later crash. A password that begins with a number and has a raw `/`, `?` or `#` makes the user name the host. Neither can be told from an address that is meant so (stage 6, F11; stage 7, S3).
 - An `OSError` while the certificates are loaded that has another cause, such as too many open files, gets the certificates' line (stage 6, F14).
 - Windows; terminals other than tmux; the proxy settings of a system.
 

@@ -6,6 +6,7 @@ Every case runs in a process of its own, with a width of 200 columns. The number
 
 from __future__ import annotations
 
+import asyncio
 import os
 import subprocess
 import sys
@@ -18,6 +19,9 @@ from threading import Thread
 
 import pytest
 
+pytest.importorskip("textual")
+
+from tests.tui import loopback
 from tests.tui.leaks import ALL_MODES, MODES, VARIABLES, Secrets
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -74,14 +78,14 @@ async def crashed(app):
 """
 
 
-def run(program: str, *arguments: str, secrets: Secrets, **environment: str) -> Ended:
+def run(program: str, *arguments: str, secrets: Secrets, timeout: float = 60, **environment: str) -> Ended:
     """Run a program; it finds the secrets in the environment, and none in its own source."""
     clean = {k: v for k, v in os.environ.items() if not k.lower().endswith("_proxy") and not k.startswith("CANTUS_")}
     told = {f"PROBE_{k.upper()}": "/".join(v) if k == "halves" else v for k, v in asdict(secrets).items()}
     tokens = dict.fromkeys(VARIABLES.values(), secrets.token)
     done = subprocess.run(
         [sys.executable, "-c", CRASHED + program, *arguments],
-        cwd=ROOT, capture_output=True, text=True, timeout=60,
+        cwd=ROOT, capture_output=True, text=True, timeout=timeout,
         env={**clean, **told, **tokens, "COLUMNS": "200", **environment},
     )  # fmt: skip
     return Ended(done.returncode, done.stdout, done.stderr, secrets)
@@ -92,10 +96,12 @@ import os, sys
 import pytest
 from cantus.tui.app import CantusTUI
 from tests.tui.leaks import Secrets
-from tests.tui.test_no_secret import BUILDING, break_point, plain
+from tests.tui.test_no_secret import BUILDING, break_point, plain, switched_off
 url, mode, point = sys.argv[1:]
 secrets = Secrets(os.environ["PROBE_TOKEN"], os.environ["PROBE_USER"], tuple(os.environ["PROBE_HALVES"].split("/")))
 patch = pytest.MonkeyPatch()
+if "PROBE_CONTROL" in os.environ:
+    switched_off(patch)
 if point in BUILDING:
     BUILDING[point](patch, plain(secrets))
 async def crash(pilot):
@@ -112,19 +118,32 @@ print(app.return_code)
 
 # The places are those of rows 1 and 2; "-" is a crash that nobody has to make.
 CRASHES = [(point, mode) for point in ("connecting", "sending", "the body", "the JSON", "-") for mode in ALL_MODES]
-CRASHES += [(point, "api-key") for point in ("token", "certificates", "http", "proxy", "the head", "closing")]
+CRASHES += [(point, "api-key") for point in ("token", "certificates", "http", "proxy", "CONNECT", "the head", "closing")]
 
 
 @pytest.fixture(scope="module")
 def crashes(pool: ThreadPoolExecutor, port: int) -> dict[tuple[str, str], Future[Ended]]:
-    def crash(point: str, mode: str) -> Ended:
+    def crash(point: str, mode: str, **more: str) -> Ended:
         secrets = Secrets()
         proxy = f"http://{secrets.login}@127.0.0.1:{99999 if point == '-' else port}"
         url = "http://server.invalid" if point != "the JSON" else f"http://{secrets.login}@127.0.0.1:{port}"
-        settings = {} if point == "the JSON" else {"HTTP_PROXY": proxy}
-        return run(CRASH, url, mode, point, secrets=secrets, **settings)
+        if point == "CONNECT":
+            url = "https://server.invalid"
+        settings = {} if point == "the JSON" else {"HTTP_PROXY": proxy, "HTTPS_PROXY": proxy}
+        return run(CRASH, url, mode, point, secrets=secrets, **settings, **more)
 
-    return {case: pool.submit(crash, *case) for case in CRASHES}
+    controls = {("control", mode): pool.submit(crash, "sending", mode, PROBE_CONTROL="1") for mode in MODES}
+    return controls | {case: pool.submit(crash, *case) for case in CRASHES}
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_without_the_replacement_the_same_crash_prints_the_secrets(
+    mode: str, crashes: dict[tuple[str, str], Future[Ended]]
+) -> None:
+    """The control of TR-56: only with it do the tests below count."""
+    ended = crashes["control", mode].result()
+    assert ended.found >= {"token", "login"}
+    assert ended.out.split() == ["1"] and "MemoryError" in ended.err
 
 
 @pytest.mark.parametrize(("point", "mode"), CRASHES)
@@ -293,12 +312,13 @@ import sys
 from cantus.tui.app import CantusTUI
 url, where = sys.argv[1:]
 class Breaks(CantusTUI):
+    armed = False  # Textual calls the ``on_mount`` of every class, so "the first refresh" is no good mark
     async def on_mount(self):
         await super().on_mount()
         if where == "on_mount":
             raise MemoryError
     def _start_refresh(self):
-        if where == "a key" and self._refreshing is not None:
+        if self.armed:
             raise MemoryError
         super()._start_refresh()
     def _unwanted(self):
@@ -307,6 +327,7 @@ class Breaks(CantusTUI):
         return super()._unwanted()
 async def use(pilot):
     await pilot.pause(0.5)
+    pilot.app.armed = where == "a key"
     await pilot.press("r")
     await crashed(pilot.app)  # as above
 app = Breaks(url=url)
@@ -322,4 +343,40 @@ def test_a_crash_of_the_app_does_not_show_the_login_of_the_url(where: str) -> No
     ended = run(ELSEWHERE, f"{secrets.login}@127.0.0.1:9", where, secrets=secrets)
     assert ended.found == set()
     assert ended.out.split() == ["1"] and "MemoryError" in ended.err
-    assert "snap = FetchResult(" in ended.err or where != "between two answers"
+    frame = {"on_mount": "on_mount", "a key": "action_refresh", "between two answers": "_unwanted"}
+    assert frame[where] in ended.err
+
+
+ODD_ANSWER = """
+import sys
+import httpx
+from cantus.tui.app import CantusTUI
+real = httpx.AsyncHTTPTransport.handle_async_request
+async def handle(self, request):
+    if "health" in request.url.path:
+        raise MemoryError
+    return await real(self, request)
+httpx.AsyncHTTPTransport.handle_async_request = handle
+app = CantusTUI(url=sys.argv[1])
+app.run(headless=True)
+print(app.return_code)
+"""
+
+
+@pytest.mark.anyio("asyncio")
+async def test_an_answer_that_cannot_be_printed_does_not_keep_a_crash_from_ending_the_app() -> None:
+    """Stage 7, S1. Python 3.12 and later read JSON of this depth, and Rich cannot draw it."""
+
+    async def nests(peer: loopback.Peer) -> None:
+        body = b'{"sessions": ' + b"[" * 3000 + b"]" * 3000 + b"}"
+        await peer.request()
+        await peer.send(b"HTTP/1.1 200 OK\r\nContent-Length: %d\r\n\r\n" % len(body) + body)
+
+    async with loopback.serve(nests) as server:
+        url = f"http://127.0.0.1:{server.port}"
+        try:
+            ended = await asyncio.to_thread(run, ODD_ANSWER, url, secrets=Secrets(), timeout=20)
+        except subprocess.TimeoutExpired:
+            pytest.fail("the app did not end", pytrace=False)
+    assert ended.out.split() == ["1"]
+    assert "Traceback" in ended.err and "MemoryError at " in ended.err and "RecursionError" not in ended.err

@@ -193,9 +193,9 @@ def _without_values(exc: Exception, reason: str | None) -> Exception:
     the token or the password of a proxy, and Textual prints them all when the app crashes.
 
     Both callers have to do the same around it: call it outside of ``except``, because what is raised
-    there is chained to ``exc``; guarded; and delete their own ``exc`` before they raise, because a
-    traceback shows that variable too. The guard is not in here, and the four lines are not a function:
-    were anything raised in one, its frame would show ``exc``.
+    there is chained to ``exc``; guarded, so that they are safe whatever goes wrong in here; and delete
+    their own ``exc`` before they raise, because a traceback shows that variable too. Those lines are
+    written twice on purpose: the frame of a function that raised for them would show ``exc`` again.
     """
     text, members = (reason, []) if reason else _described(exc, _DEPTH)
     return _of_type(type(exc), text, members)
@@ -289,6 +289,7 @@ class IntrospectionClient:
             proxy cannot be parsed.
         ImportError: A SOCKS proxy is set, and the package httpx needs for it is missing.
         OSError: The certificates that ``SSL_CERT_FILE`` or ``SSL_CERT_DIR`` names cannot be loaded.
+        RuntimeError: Something else failed, and what it was could not be told.
     """
 
     def __init__(

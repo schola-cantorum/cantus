@@ -194,7 +194,7 @@ def test_a_caller_that_handles_an_exception_finds_only_its_own(fail: Place, monk
         raise own
     except KeyError:
         raised = fail(monkeypatch, MemoryError("made by the test"))
-    assert linked(raised) in ([raised, own], [raised]), "a task of asyncio has no caller"
+    assert linked(raised) == [raised, own]
 
 
 class OwnArguments(ValueError):
@@ -823,9 +823,14 @@ async def test_no_result_shows_a_secret(mode: str, monkeypatch: pytest.MonkeyPat
             url = f"http://{secrets.login}@127.0.0.1:{server.port}"
             results.append(await IntrospectionClient(url, auth_mode=mode, timeout=0.3).snapshot())
     results.append(await IntrospectionClient(url, auth_mode=mode).snapshot())  # nobody listens any more
+    async with loopback.serve(loopback.takes_a_request) as proxy:  # and never lets anybody through
+        monkeypatch.setenv("HTTPS_PROXY", f"http://{secrets.login}@127.0.0.1:{proxy.port}")
+        url = f"https://{secrets.login}@server.invalid"
+        results.append(await IntrospectionClient(url, auth_mode=mode, timeout=0.3).snapshot())
     client = IntrospectionClient("http://server.invalid", auth_mode=mode)
     monkeypatch.setenv("HTTP_PROXY", f"http://{secrets.login}@127.0.0.1:abc")
     results.append(await client.snapshot())
 
-    assert [str(r.error).split(":")[0] for r in results] == ["HTTP 302", module.TIMED_OUT, "ConnectError", "ConnectError"]
+    kinds = ["HTTP 302", module.TIMED_OUT, "ConnectError", "ConnectTimeout", "ConnectError"]
+    assert [str(r.error).split(":")[0] for r in results] == kinds
     assert secrets.found(repr(results)) == set()
