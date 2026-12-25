@@ -21,8 +21,9 @@ KEPT = "            failed = exc\n        clean: Exception | None = None\n"
 SENDABLE = "    if not (token.isascii() and token.isprintable() and token == stripped):"
 CERTIFICATES = "(self._load_certificates, (OSError,), _NO_CERTIFICATES)"
 PORTS = "if not 0 <= (url.port or 0) <= 65535:"
-ENDS = "    if app.return_code:\n        raise _Failed(app.return_code)\n"
-STATUS = "    except _Failed:  # it has been printed; main() returns the status in place of raising it\n        return 1\n"
+REFUSED = '            print(f"cantus tui: error: {flag}{reason}", file=sys.stderr)\n            return 1\n'
+STATUS = "    if status:\n        raise SystemExit(status)\n"
+RUNS = "    return _run_to_the_end(args.url, auth_mode=args.auth_mode, poll_interval=args.poll_interval)\n"
 
 # name, row, [(file, old, new)], the files, the tests: -k
 MUTATIONS = [
@@ -58,7 +59,7 @@ MUTATIONS = [
     ("the URL stays in the constructor's variables", "6b", [(C, "        del url\n", "")], S1, "refused_timeout or no_text"),
     ("the URL is changed before it is deleted", "6b", [(C, "        self._base_url = url\n        del url\n        self._base_url = self._base_url.rstrip(\"/\")\n", "        self._base_url = url.rstrip(\"/\")\n        del url\n")], S1, "refused_timeout or no_text"),
     ("on_mount keeps the URL in a variable", "6c", [(A, "        self._set_status()\n        self._start_refresh()\n", "        url = self._url\n        self._set_status()\n        self._start_refresh()\n"), (A, "        self.set_interval(self._poll_interval, self._tick)\n", "        self.set_interval(self._poll_interval, self._tick)\n        assert not url\n")], S2, "crash_of_the_app"),
-    ("the action of a key keeps the URL in a variable", "6c", [(A, "        self._start_refresh()\n\n    def action_toggle_pause", "        url = self._url\n        assert not url\n\n    def action_toggle_pause")], S2, "crash_of_the_app"),
+    ("the action of a key keeps the URL in a variable", "6c", [(A, "        self._start_refresh()\n\n    def action_toggle_pause", "        url = self._url\n        self._start_refresh()\n        assert url\n\n    def action_toggle_pause")], S2, "crash_of_the_app"),
     ("the wrong scheme is repeated", "6c, 11", [(C, "        except httpx.UnsupportedProtocol:\n", "        except ZeroDivisionError:\n")], f"{S1} {S2}", "crash_of_the_app or scheme"),
     ("a token that is not ASCII", "7", [(C, SENDABLE, SENDABLE.replace("token.isascii() and ", ""))], S1, "token"),
     ("a token with a control character", "7", [(C, SENDABLE, SENDABLE.replace("token.isprintable() and ", ""))], S1, "token"),
@@ -81,15 +82,15 @@ MUTATIONS = [
     ("the URL is in the result of a failure", "11b", [(C, "            return FetchResult(ok=False, error=escape(f\"{type(exc).__name__}: {exc}\"", "            return FetchResult(ok=False, error=escape(f\"{type(exc).__name__}: {self._base_url}\"")], S1, "no_result"),
     ("the URL is in the result of a timeout", "11b", [(C, "            return FetchResult(ok=False, error=TIMED_OUT)\n", "            return FetchResult(ok=False, error=f\"{TIMED_OUT} {self._base_url}\")\n")], S1, "no_result"),
     ("the Location is kept", "11b", [(C, '    resp.headers.pop("Location", None)\n', "    pass\n")], S1, "no_result"),
-    ("the app begins all the same", "12", [(R, "            raise _Failed(1) from None\n", "")], S2, "one_line"),
-    ("run_tui returns after its line", "12", [(R, "            raise _Failed(1) from None\n", "            return\n")], S2, "one_line"),
+    ("the app begins all the same", "12", [(R, REFUSED, REFUSED.replace("            return 1\n", ""))], S2, "one_line"),
+    ("a setting that cannot be used is no failure", "12", [(R, REFUSED, REFUSED.replace("return 1", "return 0"))], S2, "one_line"),
     ("run_tui lets the first failure out", "13b", [(R, "        # Nobody foresaw it.", "        raise\n        # Nobody foresaw it.")], S2, "failing_status or status_0"),
     ("the output of a crash is dropped", "13", [(R, "    app.run()\n", "    app._print_error_renderables = lambda: None\n    app.run()\n")], S2, "failing_status"),
-    ("a crash is no failure", "13", [(R, ENDS, "")], S2, "failing_status"),
-    ("leaving is a SystemExit", "14", [(R, ENDS, "    raise SystemExit(app.return_code)\n")], S2, "status_0"),
-    ("leaving is a failure", "14", [(R, ENDS, "    raise _Failed(1)\n")], S2, "status_0"),
-    ("main raises", "15", [(M, STATUS, "    except ZeroDivisionError:\n        return 1\n")], S2, "one_line or failing_status"),
-    ("main returns 0", "15", [(M, STATUS, "    except _Failed:\n        return 0\n")], S2, "one_line or failing_status"),
+    ("a crash is no failure", "13", [(R, "    return app.return_code or 0\n", "    return 0\n")], S2, "failing_status"),
+    ("leaving is a SystemExit", "14", [(R, STATUS, "    raise SystemExit(status)\n")], S2, "status_0"),
+    ("leaving is a failure", "14", [(R, "    return app.return_code or 0\n", "    return 1\n")], S2, "status_0"),
+    ("main raises", "15", [(M, RUNS, "    from cantus.tui import run_tui\n\n    run_tui(args.url, auth_mode=args.auth_mode, poll_interval=args.poll_interval)\n    return 0\n")], S2, "one_line or failing_status"),
+    ("main returns 0", "15", [(M, RUNS, RUNS.replace("return ", "") + "    return 0\n")], S2, "one_line or failing_status"),
     ("every SystemExit is a value", "15", [(M, "    args = parser.parse_args(argv)\n", "    try:\n        args = parser.parse_args(argv)\n    except SystemExit as exc:\n        return int(exc.code or 0)\n")], "tests/tui/test_cli_tui.py", "help or wrong"),
     ("a page quotes another line", "17", [(G, "| `cantus tui: error: --url is not an address", "| `cantus tui: error: --url is no address")], "tests/docs/test_tui_page.py", "does_not_start"),
     ("only downward moves are counted", "20", [(W, "        if old.row != new.row and not", "        if old.row < new.row and not")], "tests/tui/test_inspector.py", "up_between"),

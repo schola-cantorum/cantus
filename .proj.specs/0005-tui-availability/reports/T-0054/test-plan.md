@@ -48,7 +48,7 @@ Prototype: `probes/prototype.diff`. It is evidence that this can work, not the c
    Any other type in a step is unforeseen. So the type never says *which* setting it was. In httpx 0.27.0 step (b) ignores a path that is no file: then there is no error and no message.
 6. **Addresses that cannot be used** (step c): what httpx refuses, a port below 0 or above 65535, a host such as `xn--a` that cannot be decoded, a surrogate anywhere. Today the last ones end the app, some at the first request. The port of a proxy is not looked at: such a setting ends the app with a traceback, without secrets, status 1.
 7. **What a token may hold** is what the spec says (`traceability.md:26`, "Unusable token"): printable ASCII, no space at its ends; with K2-9's exception, a leading space with `bearer`, because there it is not the end of the header's value. The check runs at every request, so also when the environment has changed since.
-8. **`run_tui` makes the client before the app.** For a reason it prints one line and raises `SystemExit(1)`. For anything unforeseen it lets the app make the client itself, so that Textual prints its traceback. After `app.run()` it raises `SystemExit` with the app's return code when that is not 0. `_cmd_tui` turns that `SystemExit` into the value that `main()` returns.
+8. **`run_tui` makes the client before the app.** For a reason it prints one line and raises `SystemExit(1)`. For anything unforeseen it lets the app make the client itself, so that Textual prints its traceback. After `app.run()` it raises `SystemExit` with the app's return code when that is not 0. **As built** (departure 3): an internal function does all of this and returns the status; `run_tui` raises `SystemExit` with it, and `_cmd_tui` returns it, so that `main()` does. Nothing is caught.
 9. **The wrong scheme** gets a fixed text in `FetchResult.error`, because httpx names what stands before the first colon, which in `student:…@host` is the user name. The TUI does not draw it: it shows `down (server unreachable)`, as the spec says.
 10. **`url` is no local variable of the constructor's frame** when it raises: the first line only stores it, the second deletes it, and everything that can fail comes after, and `repr` of the client masks everything from the scheme to the last `@`, also in a text that is no URL.
 11. `_run`, `exit` and `on_unmount` of the app are not touched. Nor is `cantus/serve/`.
@@ -185,21 +185,24 @@ Wheel of the last product commit, in tmux, Python 3.13; the scenarios with `*` o
 
 - `test_a_token_that_becomes_unusable_is_not_taken_for_something_else` in `test_client_deadline.py`: `ValueError` with the reason in place of `UnicodeEncodeError`. A departure, see 2 below.
 - `test_a_drag_from_the_border_below_the_text_does_not_end_the_app` in `test_inspector.py`: row 21.
+- `test_cantus_tui_runs_with_only_the_tui_extra` in `tests/test_install_hints.py`: it replaces `_run_to_the_end` in place of `run_tui`; its assertions stay. Departure 3.
 
-No other one was found: by this session in `tests/tui`, `tests/cli` and `tests/docs/test_tui_page.py`, by the review in `tests/legacy` and others. If more show up, this session lists them here and reports.
+Before the implementation no other one was found: by this session in `tests/tui`, `tests/cli` and `tests/docs/test_tui_page.py`, by the review in `tests/legacy` and others. If more show up, this session lists them here and reports.
 
 ## Readings and departures
 
 1. **Departure: the message of an unforeseen exception goes, and a type that cannot be made again becomes its nearest base type.** The spec says "same type, no cause or context" (`spec.en.md:204`). Approved, see above.
 2. **Departure: an existing assertion changes that the spec did not foresee.** `spec.en.md:255`: "no other existing assertion should need to". The test, from T-0052, expects `UnicodeEncodeError`; TR-82 asks for a `ValueError` that names the variable, and a `UnicodeEncodeError` cannot carry that text, because it makes its own from the value. Approved, see above.
    Row 21 changes an assertion too, of a test that T-0055 wrote after the spec, for Textual 8.0.0; the brief of the coordinating session asks for it.
-3. **Addresses that get a line** although no document asks for it (design 6). Approved, see above.
-4. Traceability 2.4 names a line for the token only. The lines for URL, proxy and certificates are the user's choice of 2026-12-25; "after a crash: Textual's traceback" holds for everything else.
-5. TR-56's "cantus/tui/client.py frame with local variables" is a frame of the request's task or of the call. The library's frames are gone, as the spec says.
-6. The ticket's stage-8 "real crash through `ALL_PROXY=socks5://…`" gets a line now; scenario 6 is the real crash.
-7. "Unusable token" is the spec's definition with K2-9's exception. A tab or another control character inside is refused although the libraries would send some of them; the message says "cannot be sent" then as well.
-8. **"Whatever makes it fail"** in the ticket is read as any `Exception`. For the other kinds of `BaseException` see "Where the promise ends": message and status are then Python's.
-9. Rows 20 and 21 are about T-0055's tests. They are here because the coordinating session put them into this ticket's brief.
+3. **An existing test changes that was not on the list.** The settled design had `_cmd_tui` catch the `SystemExit` of `run_tui`. ADR-0002 forbids that, which the full suite showed. The way without a handler makes the CLI call another function than `run_tui`, and `test_cantus_tui_runs_with_only_the_tui_extra` replaces the function that the CLI calls. Approved by the user, reported by the coordinating session.
+   Question (2026-12-25): 「要照 A，核准改 `tests/test_install_hints.py` 的 `test_cantus_tui_runs_with_only_the_tui_extra` 嗎？」 Answer (2026-12-26): 「核准改測試」. Shown with it: an internal function returns the status, no signal is caught; in the test only the replaced function changes, and its stand-in returns a status; the two assertions stay: the command succeeds, and the URL arrives. It covers nothing else.
+4. **Addresses that get a line** although no document asks for it (design 6). Approved, see above.
+5. Traceability 2.4 names a line for the token only. The lines for URL, proxy and certificates are the user's choice of 2026-12-25; "after a crash: Textual's traceback" holds for everything else.
+6. TR-56's "cantus/tui/client.py frame with local variables" is a frame of the request's task or of the call. The library's frames are gone, as the spec says.
+7. The ticket's stage-8 "real crash through `ALL_PROXY=socks5://…`" gets a line now; scenario 6 is the real crash.
+8. "Unusable token" is the spec's definition with K2-9's exception. A tab or another control character inside is refused although the libraries would send some of them; the message says "cannot be sent" then as well.
+9. **"Whatever makes it fail"** in the ticket is read as any `Exception`. For the other kinds of `BaseException` see "Where the promise ends": message and status are then Python's.
+10. Rows 20 and 21 are about T-0055's tests. They are here because the coordinating session put them into this ticket's brief.
 
 ## Contract list, for T-0057
 
@@ -208,8 +211,9 @@ No other one was found: by this session in `tests/tui`, `tests/cli` and `tests/d
 - `FetchResult.error` for a wrong scheme has a fixed text. It is for callers of the client; the TUI does not show it.
 - Refused by the constructor, where the first request failed or ended the app: a port out of range (`httpx.InvalidURL`), a host such as `xn--a` (a `ValueError`).
 - `repr` of the client masks user name and password. An `@` in a path or query is masked as well, and the host it then shows can be wrong.
-- `run_tui` raises `SystemExit(1)` after a crash or a reason; `cantus tui` has status 1 and `main()` returns 1. Before, 0.
-- `run_tui` makes the client itself and hands it to `CantusTUI`.
+- **`cantus tui` and `run_tui` print one line on stderr and do not start** when the token, the URL, the proxy settings or the certificates cannot be used. The four texts are in the ticket's Comments.
+- `run_tui` raises `SystemExit(1)` after such a line and after a crash; `cantus tui` has status 1 and `main()` returns 1. Before, 0. It still returns `None` when the user leaves.
+- `run_tui` makes the client itself and hands it to `CantusTUI`. The CLI no longer calls `cantus.tui.run_tui`, but an internal function that does the same.
 - A socks proxy that breaks off still ends the TUI with a traceback, now with status 1.
 
 ## Not covered
@@ -220,6 +224,8 @@ No other one was found: by this session in `tests/tui`, `tests/cli` and `tests/d
 - **A URL typed without `--url`** is repeated by argparse, `unrecognized arguments: …`, status 2, as anything typed there is.
 - The port of a proxy out of range: a traceback that names `OverflowError`, not the line for proxy settings.
 - An address without `http://`: `down (server unreachable)`, as the spec decides.
+- A login without `@` in `--url`, such as `http://student:secret`, is a host and a port for httpx and is not masked in the client's `repr` (stage 6, F11). `cantus tui` prints only its line then.
+- An `OSError` while the certificates are loaded that has another cause, such as too many open files, gets the certificates' line (stage 6, F14).
 - Windows; terminals other than tmux; the proxy settings of a system.
 
 ## The challenger's objections
@@ -228,10 +234,10 @@ No other one was found: by this session in `tests/tui`, `tests/cli` and `tests/d
 
 | Id | Objection | Accepted | Answer and reason |
 |---|---|---|---|
-| O1 | the token's rule is not the spec's | yes | **right.** The spec's definition is taken; design 7, reading 7 |
+| O1 | the token's rule is not the spec's | yes | **right.** The spec's definition is taken; design 7, reading 8 |
 | O2 | "no departure" is false: the message goes, some types change | yes | approved by the user, departure 1 |
-| O3 | the line for a port out of range is the user's to decide | yes | approved by the user, reading 3 |
-| O4 | rows 21 and 22 have no source | in part | the source is this ticket's brief, now named (rows 20, 21; reading 9). They stay, as the brief says |
+| O3 | the line for a port out of range is the user's to decide | yes | approved by the user, reading 4 |
+| O4 | rows 21 and 22 have no source | in part | the source is this ticket's brief, now named (rows 20, 21; reading 10). They stay, as the brief says |
 | O5 | a sentence of the page on `fe80::/10` gets wrong | yes | row 18 |
 | O6 | no row for the docstrings | yes | row 19 |
 | O7 | `SSLKEYLOGFILE` is blamed on the certificates | yes, not changed | **run, right.** "Not covered": the text is the user's, the case is rare |
@@ -298,7 +304,7 @@ The coordinating session had this draft attacked and checked again: no P0, no P1
 | 5, the slices | "Slices" | - |
 | 6, a surrogate in the host | row 8 | yes: `edge.txt` |
 | 7, the `repr` of the text | design 3 | yes: `KeyError` stays |
-| 8, "whatever makes it fail" | reading 8 | - |
+| 8, "whatever makes it fail" | reading 9 | - |
 | 9, `[::1]` and a BOM | rows 9 and 18 | yes: both give their line |
 | 10, only steps that exist are broken | row 3b; the others in row 3d | yes |
 

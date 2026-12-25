@@ -2,7 +2,7 @@
 id: T-0054
 title: No crash prints the token, and a failure exits with a failing status
 epic: 0005-tui-availability
-status: todo
+status: review
 blocked_by: [T-0052, T-0042]
 ---
 
@@ -127,3 +127,5 @@ T-0042 先完成，因為兩張票會改同一個檔案。
 - 2026-12-25, **the test plan is settled** (`reports/T-0054/test-plan.md`, at `0ac0362`) by the coordinating session under the user's delegation (「可以，之後也照表」, extended by 「三項都照建議」). The user has not read it.
 - 2026-12-25, **two departures from the spec and one addition, approved by the user,** reported by the coordinating session. Question: 「1. 沒料到的當掉，只顯示錯誤類型和程式位置，不顯示原文。2. 其他不能用的網址，也顯示 `--url` 那一行說明。3. 修改那一個和 spec 衝突的既有測試。都同意的話，回「都照建議」就可以」 Answer: 「都照建議」.
   Shown with it: for 1, that causes are harder to find, with a proxy's port 99999 as the example (`OverflowError` stays, "port must be 0-65535" goes); for 2, a port out of range and the host `xn--a`; for 3, `test_a_token_that_becomes_unusable_is_not_taken_for_something_else`, its expected type and text only. Nothing else is covered.
+- 2026-12-26, **one more existing test changes, approved by the user,** reported by the coordinating session. Question (2026-12-25): 「要照 A，核准改 `tests/test_install_hints.py` 的 `test_cantus_tui_runs_with_only_the_tui_extra` 嗎？」 Answer (2026-12-26): 「核准改測試」.
+  Shown with it: an internal function returns the status, no signal is caught; in the test only the replaced function changes, and its stand-in returns a status; the two assertions stay: the command succeeds, and the URL arrives. Nothing else is covered. Why: ADR-0002, see the plan's departure 3.

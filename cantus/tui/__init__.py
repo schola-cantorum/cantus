@@ -6,8 +6,8 @@ The TUI is a *client*: it connects over HTTP to an already-running
 Tools / Permissions / Dataflow / Inspector). It never shares a process with
 the server and issues only GET requests.
 
-``run_tui`` is the package entry point invoked by the ``cantus tui`` CLI
-subcommand. Textual is imported lazily inside the function body so that
+``run_tui`` is the package entry point; the ``cantus tui`` CLI subcommand
+does the same. Textual is imported lazily inside a function body so that
 ``import cantus.tui`` does not require the ``cantus-agent[tui]`` optional
 dependencies to be installed — the CLI surfaces an actionable install hint
 when they are missing.
@@ -16,10 +16,6 @@ when they are missing.
 from __future__ import annotations
 
 import sys
-
-
-class _Failed(SystemExit):
-    """What :func:`run_tui` raises, so that the CLI can tell it from any other ``SystemExit``."""
 
 
 def run_tui(
@@ -43,6 +39,16 @@ def run_tui(
             be used, which one line on stderr says before anything is drawn; or the app crashed, and
             Textual has printed the traceback. Nothing is raised when the user leaves.
     """
+    status = _run_to_the_end(url, auth_mode=auth_mode, poll_interval=poll_interval)
+    if status:
+        raise SystemExit(status)
+
+
+def _run_to_the_end(url: str, *, auth_mode: str = "none", poll_interval: float = 2.0) -> int:
+    """Run the dashboard until it ends; its exit status, 0 when the user left.
+
+    The CLI returns it from ``main()``, so that nobody has to catch a ``SystemExit`` (ADR-0002).
+    """
     from cantus.tui.app import CantusTUI
     from cantus.tui.client import _NO_URL, _REASONS, IntrospectionClient
 
@@ -54,12 +60,11 @@ def run_tui(
         if reason in _REASONS:
             flag = "--" if reason == _NO_URL else ""
             print(f"cantus tui: error: {flag}{reason}", file=sys.stderr)
-            raise _Failed(1) from None
+            return 1
         # Nobody foresaw it. The app makes the client again; if that fails too, Textual prints the traceback.
     app = CantusTUI(url=url, auth_mode=auth_mode, poll_interval=poll_interval, client=client)
     app.run()
-    if app.return_code:
-        raise _Failed(app.return_code)
+    return app.return_code or 0
 
 
 __all__ = ["run_tui"]
