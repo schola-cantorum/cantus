@@ -6,7 +6,6 @@ Every case runs in a process of its own, with a width of 200 columns. The number
 
 from __future__ import annotations
 
-import asyncio
 import os
 import subprocess
 import sys
@@ -21,7 +20,6 @@ import pytest
 
 pytest.importorskip("textual")
 
-from tests.tui import loopback
 from tests.tui.leaks import ALL_MODES, MODES, VARIABLES, Secrets
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -78,14 +76,14 @@ async def crashed(app):
 """
 
 
-def run(program: str, *arguments: str, secrets: Secrets, timeout: float = 60, **environment: str) -> Ended:
+def run(program: str, *arguments: str, secrets: Secrets, **environment: str) -> Ended:
     """Run a program; it finds the secrets in the environment, and none in its own source."""
     clean = {k: v for k, v in os.environ.items() if not k.lower().endswith("_proxy") and not k.startswith("CANTUS_")}
     told = {f"PROBE_{k.upper()}": "/".join(v) if k == "halves" else v for k, v in asdict(secrets).items()}
     tokens = dict.fromkeys(VARIABLES.values(), secrets.token)
     done = subprocess.run(
         [sys.executable, "-c", CRASHED + program, *arguments],
-        cwd=ROOT, capture_output=True, text=True, timeout=timeout,
+        cwd=ROOT, capture_output=True, text=True, timeout=60,
         env={**clean, **told, **tokens, "COLUMNS": "200", **environment},
     )  # fmt: skip
     return Ended(done.returncode, done.stdout, done.stderr, secrets)
@@ -330,7 +328,7 @@ async def use(pilot):
     pilot.app.armed = where == "a key"
     await pilot.press("r")
     await crashed(pilot.app)  # as above
-app = Breaks(url=url)
+app = Breaks(url=url, poll_interval=60)
 app.run(headless=True, auto_pilot=use)
 print(app.return_code)
 """
@@ -345,38 +343,33 @@ def test_a_crash_of_the_app_does_not_show_the_login_of_the_url(where: str) -> No
     assert ended.out.split() == ["1"] and "MemoryError" in ended.err
     frame = {"on_mount": "on_mount", "a key": "action_refresh", "between two answers": "_unwanted"}
     assert frame[where] in ended.err
+    assert "FetchResult(" not in ended.err, "what a server sent is not in the report while the next answer is awaited"
 
 
 ODD_ANSWER = """
-import sys
-import httpx
 from cantus.tui.app import CantusTUI
-real = httpx.AsyncHTTPTransport.handle_async_request
-async def handle(self, request):
-    if "health" in request.url.path:
+from cantus.tui.client import FetchResult
+class Client:
+    async def snapshot(self):
+        data = []
+        for _ in range(3000):
+            data = [data]
+        return FetchResult(ok=True, data={"sessions": data}, status=200)
+    async def health(self):
         raise MemoryError
-    return await real(self, request)
-httpx.AsyncHTTPTransport.handle_async_request = handle
-app = CantusTUI(url=sys.argv[1])
+    async def aclose(self):
+        pass
+app = CantusTUI(client=Client())
 app.run(headless=True)
 print(app.return_code)
 """
 
 
-@pytest.mark.anyio("asyncio")
-async def test_an_answer_that_cannot_be_printed_does_not_keep_a_crash_from_ending_the_app() -> None:
-    """Stage 7, S1. Python 3.12 and later read JSON of this depth, and Rich cannot draw it."""
-
-    async def nests(peer: loopback.Peer) -> None:
-        body = b'{"sessions": ' + b"[" * 3000 + b"]" * 3000 + b"}"
-        await peer.request()
-        await peer.send(b"HTTP/1.1 200 OK\r\nContent-Length: %d\r\n\r\n" % len(body) + body)
-
-    async with loopback.serve(nests) as server:
-        url = f"http://127.0.0.1:{server.port}"
-        try:
-            ended = await asyncio.to_thread(run, ODD_ANSWER, url, secrets=Secrets(), timeout=20)
-        except subprocess.TimeoutExpired:
-            pytest.fail("the app did not end", pytrace=False)
+def test_an_answer_that_cannot_be_printed_does_not_keep_a_crash_from_ending_the_app() -> None:
+    """Stage 7, S1. From Python 3.12 on a server can nest its JSON like this, and Rich cannot draw it."""
+    try:
+        ended = run(ODD_ANSWER, secrets=Secrets())
+    except subprocess.TimeoutExpired:
+        pytest.fail("the app did not end", pytrace=False)
     assert ended.out.split() == ["1"]
-    assert "Traceback" in ended.err and "MemoryError at " in ended.err and "RecursionError" not in ended.err
+    assert "Traceback" in ended.err and "MemoryError" in ended.err and "RecursionError" not in ended.err

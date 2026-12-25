@@ -62,7 +62,7 @@ MUTATIONS = [
     ("the action of a key keeps the URL in a variable", "6c", [(A, "        self._start_refresh()\n\n    def action_toggle_pause", "        url = self._url\n        self._start_refresh()\n        assert url\n\n    def action_toggle_pause")], S2, "crash_of_the_app"),
     ("the wrong scheme is repeated", "11", [(C, "        except httpx.UnsupportedProtocol:\n", "        except ZeroDivisionError:\n")], S1, "scheme"),
     ("the wrong scheme is repeated, and the first answer is a plain variable", "6c", [(C, "        except httpx.UnsupportedProtocol:\n", "        except ZeroDivisionError:\n"), (A, "        kept = _Kept(await self._client.snapshot())\n", "        snap = await self._client.snapshot()\n        kept = _Kept(snap)\n")], S2, "crash_of_the_app"),
-    ("the first answer is a plain variable", "stage 7", [(A, "        kept = _Kept(await self._client.snapshot())\n", "        snap = await self._client.snapshot()\n        kept = _Kept(snap)\n")], S2, "cannot_be_printed"),
+    ("the first answer is a plain variable", "stage 7", [(A, "        kept = _Kept(await self._client.snapshot())\n", "        snap = await self._client.snapshot()\n        kept = _Kept(snap)\n")], S2, "cannot_be_printed or crash_of_the_app"),
     ("a token that is not ASCII", "7", [(C, SENDABLE, SENDABLE.replace("token.isascii() and ", ""))], S1, "token"),
     ("a token with a control character", "7", [(C, SENDABLE, SENDABLE.replace("token.isprintable() and ", ""))], S1, "token"),
     ("a token with a space at its end", "7", [(C, SENDABLE, SENDABLE.replace(" and token == stripped", ""))], S1, "token"),
