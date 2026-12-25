@@ -1,0 +1,43 @@
+"""One crash of the TUI in this process: python one.py <variant> <entry> <mode> <point> <port>"""
+import sys, threading, socket, os
+variant, entry, mode, point, url = sys.argv[1:6]
+import json as J0
+T = os.environ["CANTUS_SERVE_BEARER_TOKEN"]; PW = os.environ.get("PROBE_PW", "")
+ERR = MemoryError("made")
+if os.environ.get("CARRY"):
+    ERR = LookupError(T, PW); ERR.__cause__ = RuntimeError(T, PW); ERR.__notes__ = [T, PW]
+import httpx, httpcore, cantus.tui.client as C
+import httpcore._async.http11 as H, httpcore._backends.auto as B, httpcore._async.http_proxy as X
+from cantus.tui.app import CantusTUI
+if variant == "control": C._without_values = lambda exc: exc
+def boom(*a, **k): raise ERR
+async def aboom(*a, **k): raise ERR
+def encode(*a, **k): raise UnicodeEncodeError("ascii", str(a), 0, 1, "made")
+def wrap(owner, name, new):
+    old = getattr(owner, name)
+    if new is None:
+        async def f(self, *a, **k): raise ERR
+        setattr(owner, name, f)
+{"building": lambda: setattr(httpx.AsyncClient, "_init_transport", boom),
+ "connecting": lambda: wrap(B.AutoBackend, "connect_tcp", None),
+ "sending": lambda: wrap(H.AsyncHTTP11Connection, "_send_event", None),
+ "head": lambda: wrap(H.AsyncHTTP11Connection, "_receive_response_headers", None),
+ "body": lambda: setattr(H.AsyncHTTP11Connection, "_receive_response_body", boom),
+ "json": lambda: setattr(C, "json", type("J", (), {"loads": staticmethod(boom)})),
+ "tunnel": lambda: wrap(X.AsyncTunnelHTTPConnection, "handle_async_request", None),
+ "-": lambda: None}[point]()
+s = socket.create_server(("127.0.0.1", 0))
+def answer():
+    while True:
+        c, _ = s.accept(); c.recv(65536); c.sendall(b"HTTP/1.1 200 OK\r\ncontent-length: 2\r\n\r\n{}"); c.close()
+threading.Thread(target=answer, daemon=True).start()
+port = str(s.getsockname()[1]); url = url.replace("PORT", port)
+for k in list(os.environ):
+    if "PORT" in os.environ[k] and k.lower().endswith("_proxy"): os.environ[k] = os.environ[k].replace("PORT", port)
+async def later(pilot): await pilot.pause(1.5); pilot.app.exit()
+if entry == "app":
+    app = CantusTUI(url=url, auth_mode=mode); app.run(headless=True, auto_pilot=later); print("RC", app.return_code)
+else:
+    from cantus.tui import run_tui
+    old = CantusTUI.run; CantusTUI.run = lambda self: old(self, headless=True, auto_pilot=later)
+    run_tui(url, auth_mode=mode); print("RC returned")

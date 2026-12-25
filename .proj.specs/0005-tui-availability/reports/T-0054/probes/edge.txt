@@ -1,0 +1,14 @@
+inside the caller's except: cause None context KeyError("the caller's own")
+outside: context None
+UnicodeEncodeError -> UnicodeError('UnicodeEncodeError at ') | str: UnicodeEncodeError at  | secret: False
+Own -> ValueError('Own at ') | str: Own at  | secret: False
+NoStr -> OSError('NoStr 5 at ') | str: NoStr 5 at  | secret: False
+MemoryError -> MemoryError('MemoryError at ') | str: MemoryError at  | secret: False
+RecursionError -> RecursionError('RecursionError at ') | str: RecursionError at  | secret: False
+NotImplementedError -> NotImplementedError('NotImplementedError at ') | str: NotImplementedError at  | secret: False
+FileNotFoundError -> FileNotFoundError('FileNotFoundError 2 at ') | str: FileNotFoundError 2 at  | secret: False
+SSLError -> SSLError('SSLError 1 at ') | str: ('SSLError 1 at ',) | secret: False
+InvalidURL -> InvalidURL('InvalidURL at ') | str: InvalidURL at  | secret: False
+ConnectError -> ConnectError('ConnectError at ') | str: ConnectError at  | secret: False
+ImportError -> ImportError('ImportError at ') | str: ImportError at  | secret: False
+replacement fails -> RuntimeError('a failure that could not be described')

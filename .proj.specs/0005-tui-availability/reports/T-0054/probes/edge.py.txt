@@ -1,0 +1,19 @@
+"""What the new exceptions look like at the edges. Nothing is sent."""
+import os
+for k in list(os.environ):
+    if k.lower().endswith("_proxy"): del os.environ[k]
+import ssl, httpx, cantus.tui.client as C
+try: raise KeyError("the caller's own")
+except KeyError:
+    try: C.IntrospectionClient("http://h:abc")
+    except Exception as e: print("inside the caller's except: cause", repr(e.__cause__), "context", repr(e.__context__))
+try: C.IntrospectionClient("http://h:abc")
+except Exception as e: print("outside: context", repr(e.__context__))
+class Own(ValueError):
+    def __new__(cls, a, b): return super().__new__(cls)
+class NoStr(OSError):
+    def __str__(self): raise ZeroDivisionError
+for e in (UnicodeEncodeError("ascii", "SECRET", 0, 1, "x"), Own(1, 2), NoStr(5, "SECRET"), MemoryError("SECRET"), RecursionError(), NotImplementedError(), FileNotFoundError(2, "SECRET", "SECRET"), ssl.SSLError(1, "SECRET"), httpx.InvalidURL("SECRET"), httpx.ConnectError("SECRET"), ImportError("SECRET", name="SECRET")):
+    n = C._without_values(e); print(type(e).__name__, "->", repr(n), "| str:", n, "| secret:", "SECRET" in repr((n.args, vars(n))))
+C._of_type = lambda *a: 1 / 0
+print("replacement fails ->", repr(C._without_values(ValueError("SECRET"))))

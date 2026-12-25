@@ -1,0 +1,8 @@
+[test_client_answers.py] ======================= 166 passed, 1 skipped
+[test_client.py test_client_deadline.py] FAILED tests/tui/test_client_deadline.py::test_a_token_that_becomes_unusable_is_not_taken_for_something_else[asyncio-snapshot]
+[test_client.py test_client_deadline.py] FAILED tests/tui/test_client_deadline.py::test_a_token_that_becomes_unusable_is_not_taken_for_something_else[asyncio-health]
+[test_client.py test_client_deadline.py] FAILED tests/tui/test_client_deadline.py::test_a_token_that_becomes_unusable_is_not_taken_for_something_else[asyncio-workflow]
+[test_client.py test_client_deadline.py] ======================== 3 failed, 107 passed
+[test_malformed_data.py test_server_values.py test_inspector.py] ======================= 307 passed
+[test_background.py test_app.py test_cli_tui.py test_failed_answers.py] tests/tui/test_failed_answers.py ....................................... [ 99%]
+[test_background.py test_app.py test_cli_tui.py test_failed_answers.py] ======================= 235 passed

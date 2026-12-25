@@ -1,0 +1,135 @@
+"""Who receives the credential of the TUI's client, today and with each choice. Loopback only."""
+import asyncio, contextlib, ipaddress, os, pathlib, secrets, socket, ssl, sys, tempfile
+sys.path.insert(0, os.getcwd())
+for k in list(os.environ):
+    if k.lower().endswith("_proxy") or k in ("SSL_CERT_FILE", "SSL_CERT_DIR", "NETRC"): del os.environ[k]
+import httpx
+from cantus.tui import client as C
+from tests.tui import loopback
+
+real_lookup, LOOKUPS = socket.getaddrinfo, []
+def lookup(host, *a, **k):  # no name but localhost ever reaches the resolver of the machine
+    name = host.decode() if isinstance(host, bytes) else host
+    try: ok = name is None or ipaddress.ip_address(name).is_loopback
+    except ValueError: ok = name == "localhost" or name.endswith(".localhost")
+    if not ok:
+        LOOKUPS.append(name); raise socket.gaierror(8, "blocked by the measurement")
+    return real_lookup(host, *a, **k)
+socket.getaddrinfo = lookup
+
+REAL, REAL_SSL = httpx.AsyncClient, httpx.create_ssl_context
+def loop(host):
+    if host == "localhost": return True
+    try: return ipaddress.ip_address(host).is_loopback
+    except ValueError: return False
+def variant(name):
+    C.httpx.AsyncClient, C.httpx.create_ssl_context = REAL, REAL_SSL
+    if name == "loopback-direct":
+        C.httpx.AsyncClient = lambda **k: REAL(**k, trust_env=not loop(httpx.URL(k["base_url"]).host))
+    if name in ("never", "never+ssl"): C.httpx.AsyncClient = lambda **k: REAL(**k, trust_env=False)
+    if name == "never+ssl": C.httpx.create_ssl_context = lambda: REAL_SSL(trust_env=False)
+    if name == "rewrite":
+        C.httpx.AsyncClient = lambda **k: REAL(**{**k, "base_url": k["base_url"].replace("//localhost", "//127.0.0.1")})
+
+TOKEN = secrets.token_hex(8)
+@contextlib.asynccontextmanager
+async def listen(host="127.0.0.1", port=0, tls=None, lead=None):
+    """Records the head of each request. Answers {} ; `lead` = where a CONNECT leads."""
+    heads, tasks = [], set()
+    async def on(r, w):
+        tasks.add(asyncio.current_task())
+        with contextlib.suppress(Exception):
+            head = (await r.readuntil(b"\r\n\r\n")).decode("latin-1"); heads.append(head)
+            if head.startswith("CONNECT") and lead:
+                w.write(b"HTTP/1.1 200 ok\r\n\r\n"); r2, w2 = await asyncio.open_connection("127.0.0.1", lead)
+                async def pump(a, b):
+                    with contextlib.suppress(Exception):
+                        while d := await a.read(65536): b.write(d); await b.drain()
+                    b.close()
+                await asyncio.gather(pump(r, w2), pump(r2, w))
+            else: w.write(loopback.OK); await w.drain()
+        w.close()
+    s = await asyncio.start_server(on, host, port, ssl=tls)
+    try: yield s.sockets[0].getsockname()[1], heads
+    finally:
+        s.close()
+        for t in tasks: t.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+@contextlib.contextmanager
+def env(**kv):
+    old = {k: os.environ.get(k) for k in kv}; os.environ.update(kv)
+    try: yield
+    finally:
+        for k, v in old.items(): os.environ.pop(k) if v is None else os.environ.__setitem__(k, v)
+async def ask(url, auth):
+    os.environ[C.BEARER_TOKEN_ENV] = os.environ[C.API_KEY_ENV] = TOKEN
+    try: r = await C.IntrospectionClient(url, auth_mode=auth, timeout=2).snapshot()
+    except Exception as e: return f"raises {type(e).__name__}"
+    return "200" if r.ok else r.error.replace(TOKEN, "<TOKEN>")[:75]
+def got(heads): return "TOKEN" if any(TOKEN in h for h in heads) else "request, no token" if heads else "-"
+def show(*c): print("  " + " | ".join(str(x) for x in c), flush=True)
+
+async def main():
+    print("== 1 proxy and an address on this machine: variant | auth | setting | target | result | proxy got | server got")
+    for v in ("today", "loopback-direct", "never"):
+        variant(v)
+        async with listen() as (sp, sh), listen() as (pp, ph):
+            P = f"http://127.0.0.1:{pp}"
+            cases = [("bearer", {"HTTP_PROXY": P}, "127.0.0.1"), ("api-key", {"HTTP_PROXY": P}, "127.0.0.1"), ("bearer", {"ALL_PROXY": P}, "127.0.0.1"),
+                     ("bearer", {"HTTP_PROXY": P}, "localhost"), ("bearer", {"HTTP_PROXY": P, "NO_PROXY": "localhost"}, "127.0.0.1"),
+                     ("bearer", {"HTTP_PROXY": P, "NO_PROXY": "localhost"}, "localhost"), ("bearer", {"HTTP_PROXY": P, "NO_PROXY": "127.0.0.1"}, "127.0.0.1"),
+                     ("bearer", {"HTTP_PROXY": P, "NO_PROXY": "127.0.0.1"}, "localhost"), ("bearer", {"HTTP_PROXY": P, "NO_PROXY": "127.0.0.0/8"}, "127.0.0.1"),
+                     ("bearer", {"HTTP_PROXY": P, "NO_PROXY": "localhost,fe80::/10"}, "127.0.0.1"), ("bearer", {"HTTP_PROXY": P, "NO_PROXY": "*"}, "127.0.0.1"),
+                     ("bearer", {"ALL_PROXY": "socks5://127.0.0.1:9"}, "127.0.0.1"), ("bearer", {"HTTP_PROXY": "http://127.0.0.1:abc"}, "127.0.0.1")]
+            for auth, e, host in cases:
+                sh.clear(); ph.clear()
+                with env(**e): res = await ask(f"http://{host}:{sp}", auth)
+                show(v, auth, " ".join(f"{k}={x.replace(P,'<proxy>')}" for k, x in e.items()), host, res, got(ph), got(sh))
+    print("== 2 another address (names that cannot exist; no lookup leaves the process)")
+    with tempfile.TemporaryDirectory() as d:
+        d = pathlib.Path(d); pub, ctx = loopback.certificate(d)  # signed by itself, stands for a CA of a school
+        (d / "netrc").write_text(f"machine 127.0.0.1 login u password {TOKEN}\n"); (d / ".netrc").write_text((d / "netrc").read_text())
+        (d / "netrc").chmod(0o600); (d / ".netrc").chmod(0o600)
+        for v in ("today", "loopback-direct", "never", "never+ssl"):
+            variant(v)
+            async with listen(tls=ctx) as (tp, th), listen(lead=tp) as (pp, ph), listen() as (sp, sh):
+                P = f"http://127.0.0.1:{pp}"
+                for what, url, e in [("http, HTTP_PROXY", "http://server.invalid", {"HTTP_PROXY": P}),
+                                     ("https, HTTPS_PROXY + SSL_CERT_FILE (proxy leads to a certificate for localhost)", "https://server.invalid", {"HTTPS_PROXY": P, "SSL_CERT_FILE": str(pub)}),
+                                     ("https://localhost, no proxy, SSL_CERT_FILE", f"https://localhost:{tp}", {"SSL_CERT_FILE": str(pub)}),
+                                     ("https://localhost, no proxy, without SSL_CERT_FILE", f"https://localhost:{tp}", {}),
+                                     ("https://localhost, HTTPS_PROXY + SSL_CERT_FILE", f"https://localhost:{tp}", {"HTTPS_PROXY": P, "SSL_CERT_FILE": str(pub)}),
+                                     ("missing SSL_CERT_FILE, http", f"http://127.0.0.1:{sp}", {"SSL_CERT_FILE": str(d / "none")})]:
+                    ph.clear(); th.clear(); sh.clear(); LOOKUPS.clear()
+                    with env(**e): res = await ask(url, "bearer")
+                    show(v, what, res, "proxy got " + got(ph), "server got " + got(th + sh), f"names looked up {LOOKUPS}")
+                sh.clear()
+                with env(NETRC=str(d / "netrc"), HOME=str(d)): res = await ask(f"http://127.0.0.1:{sp}", "none")
+                show(v, ".netrc for this host, auth none", res, "Authorization sent:", any("authorization:" in h.lower() for h in sh))
+    print("== 3 localhost: variant | listeners | result | 127.0.0.1 got | [::1] got | Host header")
+    for v in ("today", "rewrite"):
+        variant(v)
+        for auth in ("bearer", "api-key"):
+            for where in ("both", "v4 only", "v6 only"):
+                async with contextlib.AsyncExitStack() as st:
+                    h4, h6 = [], []
+                    if where != "v6 only": port, h4 = await st.enter_async_context(listen())
+                    else: port = 0
+                    if where != "v4 only": port, h6 = await st.enter_async_context(listen("::1", port))
+                    res = await ask(f"http://localhost:{port}", auth)
+                    host = [l for h in h4 + h6 for l in h.split("\r\n") if l.lower().startswith("host:")]
+                    show(v, auth, where, res, got(h4), got(h6), [h.replace(str(port), "<port>") for h in host])
+    variant("rewrite")
+    with tempfile.TemporaryDirectory() as d:
+        from cryptography import x509
+        pub, ctx = loopback.certificate(pathlib.Path(d))
+        async with listen(tls=ctx) as (tp, th):
+            with env(SSL_CERT_FILE=str(pub)): show("rewrite", "https, certificate names localhost and 127.0.0.1", await ask(f"https://localhost:{tp}", "bearer"))
+        loopback.ipaddress = type("X", (), {"ip_address": staticmethod(lambda _: ipaddress.ip_address("192.0.2.1"))})
+        pub, ctx = loopback.certificate(pathlib.Path(d))
+        for v in ("today", "rewrite"):
+            variant(v)
+            async with listen(tls=ctx) as (tp, th):
+                with env(SSL_CERT_FILE=str(pub)): show(v, "https, certificate names localhost only", await ask(f"https://localhost:{tp}", "bearer"))
+print("httpx", httpx.__version__, "python", sys.version.split()[0], sys.platform)
+asyncio.run(main())

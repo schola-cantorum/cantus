@@ -1,0 +1,35 @@
+import base64, concurrent.futures as cf, os, re, secrets, subprocess, sys, urllib.parse
+S = os.path.dirname(os.path.abspath(__file__)); py = sys.argv[1]; new, old = sys.argv[2], sys.argv[3]; only = sys.argv[4:] 
+clean = {k: v for k, v in os.environ.items() if not k.lower().endswith("_proxy") and not k.startswith(("CANTUS_", "SSL_CERT"))}
+U = "http://127.0.0.1:PORT"
+def case(variant, entry, mode, name, point, url, env):
+    tok, usr, one, two = ("tok" + secrets.token_hex(5), *(x + secrets.token_hex(4) for x in ("usr", "pwa", "pwb"))); pw = one + "/" + two
+    quoted = urllib.parse.quote(pw, safe="")
+    fill = lambda t: t.replace("<PW>", quoted).replace("<RAW>", pw).replace("student", usr)
+    e = {**clean, "PYTHONPATH": old if variant == "old" else new, "COLUMNS": "200", "LINES": "50", "PROBE_PW": pw, **({"CARRY": "1"} if os.environ.get("CARRY") else {}), "CANTUS_SERVE_BEARER_TOKEN": tok, "CANTUS_SERVE_API_KEY": tok, **{k: fill(v) for k, v in env.items()}}
+    d = subprocess.run([py, S + "/one.py", variant, entry, mode, point, fill(url)], env=e, capture_output=True, text=True, timeout=60, cwd=S)
+    out = re.sub(r"[\s\u2500-\u257f|]", "", d.stdout + d.stderr)
+    forms = {"tok": out.count(tok), "usr": out.count(usr), "pw": out.count(one) + out.count(two), "pw64": sum(out.count(base64.b64encode(f"{usr}:{x}".encode()).decode()) for x in (pw, ""))}
+    err = d.stderr.strip().splitlines()
+    end = next((l for l in reversed(err) if re.match(r"\w*(Error|Exception|URL)\b|cantus tui", l.strip())), err[-1] if err else "")
+    return variant, entry, mode, name, d.returncode, (d.stdout.split() or ["-"])[-1], "client.py" in out and "locals" in out, forms, end.strip()[:110]
+bad = {"socks5": ("-", U, {"ALL_PROXY": "socks5://student:<PW>@127.0.0.1:9"}), "socks4": ("-", U, {"ALL_PROXY": "socks4://student:<PW>@127.0.0.1:9"}),
+ "proxy port abc": ("-", U, {"HTTP_PROXY": "http://student:<PW>@127.0.0.1:abc"}), "no_proxy fe80": ("-", U, {"NO_PROXY": "fe80::/10"}), "cert missing": ("-", U, {"SSL_CERT_FILE": "/nonexistent"}),
+ "cert empty": ("-", U, {"SSL_CERT_FILE": "/etc/hosts"}), "url ip 500": ("-", "http://192.168.1.500:8765", {}), "url port abc": ("-", "http://student:<PW>@localhost:abc", {}), "proxy port 99999": ("-", "http://server.invalid", {"HTTP_PROXY": "http://student:<PW>@127.0.0.1:99999"}), "proxy raw slash": ("-", U, {"HTTP_PROXY": "http://student:<RAW>@127.0.0.1:9"}), "proxy name only, bad port": ("-", U, {"HTTP_PROXY": "http://student@127.0.0.1:abc"}), "url raw slash": ("-", "http://student:<RAW>@127.0.0.1:9", {}), "keylog": ("-", U, {"SSLKEYLOGFILE": "/nonexistent/x"}), "url port 99999": ("-", "http://127.0.0.1:99999", {}), "token \u5929": ("-", U, {})}
+points = {p: (p, "http://student:<PW>@127.0.0.1:PORT" if p == "url-pw" else U, {}) for p in ("building", "connecting", "sending", "head", "body", "json")}
+points |= {f"{p}, url password": (p, "http://student:<PW>@127.0.0.1:PORT", {}) for p in ("building", "sending", "json")}
+points |= {f"{p}, proxy password": (p, "http://server.invalid", {"HTTP_PROXY": "http://student:<PW>@127.0.0.1:PORT"}) for p in ("building", "connecting", "sending", "head", "body", "json")}
+points |= {f"{p}, https proxy password": (p, "https://server.invalid", {"HTTPS_PROXY": "http://student:<PW>@127.0.0.1:PORT"}) for p in ("connecting", "tunnel", "sending")}
+jobs = []
+for v in ("old", "control", "new"):
+    for mode in ("bearer", "api-key", "none"):
+        for n, (p, u, e) in points.items(): jobs.append((v, "app", mode, n, p, u, e))
+        for n, (p, u, e) in bad.items():
+            for entry in (("app",) if v != "new" else ("app", "run_tui")):
+                e2 = e if not n.startswith("token") else {"CANTUS_SERVE_BEARER_TOKEN": "", "CANTUS_SERVE_API_KEY": ""}
+                if not n.startswith("token"): jobs.append((v, entry, mode, n, p, u, e2))
+if only: jobs = [j for j in jobs if any(o in j[3] or o == j[0] for o in only)]
+with cf.ThreadPoolExecutor(int(os.environ.get("JOBS","8"))) as pool:
+    for r in pool.map(lambda j: case(*j), jobs):
+        v, en, m, n, rc, said, frame, f, end = r
+        print(f"{v:7} {en:7} {m:7} {n:32} exit {rc} said {said:8} frame {str(frame):5} tok {f['tok']:2} usr {f['usr']:2} pw {f['pw']:2} b64 {f['pw64']:2} | {end}", flush=True)

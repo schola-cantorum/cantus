@@ -114,3 +114,13 @@ T-0042 先完成，因為兩張票會改同一個檔案。
   - It is apart from the open question above, whether the TUI uses the environment's proxy at all. Schedule and order do not change.
 - 2026-12-24, from T-0049's security review (C2): requests run in Textual workers now, so a crash prints other frames than before: `Worker._run` with its local variables, among them the exception itself with its full `repr`. The `repr` of a `UnicodeEncodeError` holds the whole header value. So clearing the frames of
   httpx is not enough: **no exception that carries the credential may leave `client.py`.** Read, not run; no way for a server to cause it was found.
+- 2026-12-25, **the user's decision on the design choices**, reported by the coordinating session. Question: 「兩項都照建議嗎？也就是 T-0054 不改 proxy 與 `localhost`，只記下方向留給之後的 epic，並採用上面的訊息和遮蔽方式。」 Answer: 「兩項都照建議」. This answers the comment of 2026-12-23 above that asks for a decision when the ticket is designed.
+  - **Nothing changes about where the credential goes.** Directions for the later epic (OQ-027): an address on this machine is always asked directly; other addresses stay as they are; `localhost` tries `127.0.0.1` first and then `[::1]`. The cost was named: the next release still sends the token to a proxy, and the TUI page says so and how to avoid it.
+  - **Four messages,** each one line on stderr after `cantus tui: error: `, status 1, without repeating what was typed:
+    `CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header` (the spec's; the variable of the mode in use);
+    `--url is not an address that can be used; check the host and the port`;
+    `the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system`;
+    `the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR`.
+  - A user name and password in `--url` are shown as `***`, as in `http://***@127.0.0.1:8765`. Any other crash keeps Textual's traceback, without the token and the password of a proxy, with status 1.
+  - So `ALL_PROXY=socks5://…` without its package, which the stage-8 section calls a real crash, ends with a line and no traceback.
+- 2026-12-25, measured for the test plan: `trust_env` of httpx's client has no effect on `SSL_CERT_FILE` here, because the TUI loads the certificates itself; and httpx 0.27.0 and 0.29.0 do not read `.netrc` for it.

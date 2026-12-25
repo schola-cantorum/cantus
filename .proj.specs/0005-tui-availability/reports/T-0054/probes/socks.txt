@@ -1,0 +1,4 @@
+old ['socks.py', 'close'] rc 1 token 0 pw 3 ProtocolError: Malformed reply
+old ['socks.py', 'odd'] rc 1 token 0 pw 3 ProtocolError: Malformed reply
+new ['socks.py', 'odd'] rc 1 token 0 pw 0 ProtocolError: ProtocolError at cantus.tui.client:346 > cantus.tui.client:387 > 
+new ['socks.py', 'close'] rc 1 token 0 pw 0 ProtocolError: ProtocolError at cantus.tui.client:346 > cantus.tui.client:387 > 

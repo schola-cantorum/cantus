@@ -1,0 +1,16 @@
+import asyncio, sys, textual
+from textual.widgets import Header
+from textual.widgets._header import HeaderTitle
+from tests.tui.held import *
+async def main():
+    for y0, y1 in ((0,0),(1,1),(2,2),(1,2),(2,1),(0,2)):
+        app = tui(HeldClient())
+        try:
+            async with app.run_test(size=(140,40)) as pilot:
+                await pilot.pause(); await pilot.click(Header, offset=(60,0)); await pilot.pause()
+                h = app.query_one(HeaderTitle)
+                await pilot.mouse_down(h, offset=(50,y0)); await pilot.hover(h, offset=(75,y1)); await pilot.mouse_up(h, offset=(75,y1))
+                sel = dict(app.screen.selections); await pilot.press("ctrl+c")
+                print(y0,y1,"size",h.size,"ok", [str(v) for v in sel.values()], repr(app.clipboard))
+        except Exception as e: print(y0,y1,"CRASH",repr(e), [str(v) for v in sel.values()])
+print(textual.__version__); asyncio.run(main())

@@ -1,0 +1,265 @@
+--- cantus/tui/client.py	2026-12-25 13:32:08
++++ prototype/cantus/tui/client.py	2026-12-25 14:26:51
+@@ -25,11 +25,13 @@
+ import asyncio
+ import json
+ import os
++import re
+ import ssl
+ import sys
+ from contextlib import suppress
+ from dataclasses import dataclass
+ from http.cookiejar import CookieJar, DefaultCookiePolicy
++from traceback import walk_tb
+ from typing import Any
+ from urllib.parse import quote
+ 
+@@ -62,6 +64,19 @@
+ _CLOSED = "client closed"
+ _UNCHECKED = "the answer could not be checked"
+ 
++# Why a client cannot be made. These lines are all that such an exception says.
++_NO_URL = "url is not an address that can be used; check the host and the port"
++_NO_PROXY = (
++    "the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, "
++    "also in lower case, and the proxy settings of the system"
++)
++_NO_CERTIFICATES = "the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR"
++_NO_TOKEN = {
++    name: f"{name} holds a character that cannot be sent in an HTTP header"
++    for name in (BEARER_TOKEN_ENV, API_KEY_ENV)
++}
++_REASONS = frozenset({_NO_URL, _NO_PROXY, _NO_CERTIFICATES, *_NO_TOKEN.values()})
++
+ # How long ``aclose`` waits for requests to end; ending one takes milliseconds.
+ _CLOSING_LIMIT = 0.5
+ 
+@@ -101,6 +116,56 @@
+     status: int | None = None
+ 
+ 
++def _masked(url: str) -> str:
++    """``url`` with ``***`` for a user name and password; it need not be a URL that can be used."""
++    return re.sub(r"^([a-zA-Z][a-zA-Z0-9+.-]*://)?.*@", r"\1***@", url, flags=re.DOTALL)
++
++
++def _of_type(cls: type[BaseException], text: str) -> Exception:
++    """A new exception of this type that holds nothing but ``text``; of the nearest base type when
++    this one cannot be made without its own arguments or does not show the text.
++    """
++    for base in cls.__mro__:
++        if base is BaseException or not issubclass(base, Exception):
++            continue
++        try:
++            exc = base.__new__(base)
++            exc.args = (text,)
++            if text in str(exc):
++                return exc
++        except Exception:
++            continue
++    return RuntimeError(text)
++
++
++def _reason(exc: Exception) -> str | None:
++    """Why the client cannot be made, when ``exc`` is one of those that say it."""
++    text = exc.args[0] if len(exc.args) == 1 else None
++    return text if isinstance(text, str) and text in _REASONS else None
++
++
++def _without_values(exc: Exception) -> Exception:
++    """What may leave this module in place of ``exc``: the same type, and where it was raised.
++
++    Its message, its attributes, the exceptions chained to it and the variables of its frames can hold
++    the token or the password of a proxy, and Textual prints them all when the app crashes.
++    """
++    reason = _reason(exc)
++    if reason is not None:
++        return _of_type(type(exc), reason)
++    try:
++        places = [f"{frame.f_globals.get('__name__')}:{line}" for frame, line in walk_tb(exc.__traceback__)]
++        number = f" {exc.errno}" if isinstance(exc, OSError) and isinstance(exc.errno, int) else ""
++        return _of_type(type(exc), f"{type(exc).__name__}{number} at {' > '.join(places)}")
++    except Exception:  # raised from here, it would be chained to ``exc``
++        return RuntimeError("a failure that could not be described")
++
++
++def _sendable(value: str) -> bool:
++    """Whether this can be the value of a header: printable ASCII, no space at its ends."""
++    return value.isascii() and value.isprintable() and value == value.strip()
++
++
+ def _auth_headers(auth_mode: str) -> dict[str, str]:
+     """Build the auth header from the environment for the given mode.
+ 
+@@ -111,14 +176,20 @@
+     if auth_mode == "bearer":
+         token = os.environ.get(BEARER_TOKEN_ENV)
+         if token:
+-            return {"Authorization": f"Bearer {token}"}
++            return _header("Authorization", f"Bearer {token}", BEARER_TOKEN_ENV)
+     elif auth_mode == "api-key":
+         token = os.environ.get(API_KEY_ENV)
+         if token:
+-            return {"X-API-Key": token}
++            return _header("X-API-Key", token, API_KEY_ENV)
+     return {}
+ 
+ 
++def _header(name: str, value: str, variable: str) -> dict[str, str]:
++    if not _sendable(value):
++        raise ValueError(_NO_TOKEN[variable])
++    return {name: value}
++
++
+ def _detail(body: bytes) -> str:
+     """``": <detail>"`` from a refusal's JSON body, or nothing when it has no text detail."""
+     try:
+@@ -184,6 +255,12 @@
+         auth_mode: str = "none",
+         timeout: float = 5.0,
+     ) -> None:
++        self._base_url = url.rstrip("/")
++        del url  # a traceback with the variables of this frame would show its password
++        self._auth_mode = auth_mode
++        self._timeout = timeout
++        self._running: dict[asyncio.Task[FetchResult], anyio.CancelScope] = {}
++        self._closed = False
+         # The upper bound refuses infinity and an int too large for a clock; nan fails both.
+         if (
+             isinstance(timeout, bool)
+@@ -191,15 +268,36 @@
+             or not 0 < timeout <= sys.float_info.max
+         ):
+             raise ValueError("timeout has to be a finite number of seconds above 0")
+-        self._base_url = url.rstrip("/")
+-        self._auth_mode = auth_mode
+-        self._timeout = timeout
+-        self._ssl = httpx.create_ssl_context()  # shared, because loading the certificates is slow
+-        self._running: dict[asyncio.Task[FetchResult], anyio.CancelScope] = {}
+-        self._closed = False
+-        self._http()  # a URL or a proxy that cannot be used fails here, not at the first request
++        problem: Exception | None = None
++        try:
++            self._prepare()  # what cannot be used fails here, not at the first request
++        except Exception as exc:
++            problem = _without_values(exc)
++        if problem is not None:
++            raise problem  # here, and not in ``except``, which would chain the first one to it
+ 
+-    def _http(self) -> httpx.AsyncClient:
++    def _prepare(self) -> None:
++        """Load the certificates and try everything that a request needs, one after the other.
++
++        So the step that fails says what is wrong; the text of the exception could hold a secret.
++        """
++        _auth_headers(self._auth_mode)
++        try:
++            self._ssl = httpx.create_ssl_context()  # shared, because loading them is slow
++        except OSError as exc:
++            raise _of_type(type(exc), _NO_CERTIFICATES)
++        try:
++            url = self._http(trust_env=False).base_url
++            if not 0 <= (url.port or 0) <= 65535:
++                raise httpx.InvalidURL("port")
++        except httpx.InvalidURL as exc:
++            raise _of_type(type(exc), _NO_URL)
++        try:
++            self._http()
++        except (ImportError, ValueError, httpx.InvalidURL) as exc:  # the address alone was good
++            raise _of_type(type(exc), _NO_PROXY)
++
++    def _http(self, *, trust_env: bool = True) -> httpx.AsyncClient:
+         """An HTTP client for one request.
+ 
+         httpcore keeps a place in its pool for a request that ended between a proxy's ``CONNECT``
+@@ -213,6 +311,7 @@
+             event_hooks={"response": [_drop_location]},
+             timeout=None,
+             verify=self._ssl,
++            trust_env=trust_env,
+         )
+ 
+     async def _get(self, path: str) -> FetchResult:
+@@ -242,6 +341,14 @@
+         return task.result()
+ 
+     async def _fetch(self, path: str, scope: anyio.CancelScope) -> FetchResult:
++        """:meth:`_exchange`; what it raises leaves without its values."""
++        try:
++            return await self._exchange(path, scope)
++        except Exception as exc:
++            problem = _without_values(exc)
++        raise problem  # here, and not in ``except``, which would chain the first one to it
++
++    async def _exchange(self, path: str, scope: anyio.CancelScope) -> FetchResult:
+         connected = False
+         stream: Any = None
+         framing: Framing | None = None
+@@ -264,10 +371,9 @@
+                 tls = False  # behind a proxy there is another TLS to come
+                 connected = request.method != b"CONNECT"  # that one is the proxy's
+ 
++        _auth_headers(self._auth_mode)  # raises ValueError, which below means the proxy settings
+         try:
+             http = self._http()
+-        except UnicodeEncodeError:  # a ValueError too, but as a rule about the token
+-            raise
+         except (ImportError, ValueError, httpx.InvalidURL):
+             # It worked when this object was made, so the proxy settings have changed: on Windows
+             # and macOS they can while the TUI runs. The message of the exception is left out,
+@@ -284,6 +390,9 @@
+                     if "network_stream" in resp.extensions and not (framing and framing.seen):
+                         raise httpx.LocalProtocolError(_UNCHECKED)
+                     status, body = resp.status_code, await _body(resp)
++        except httpx.UnsupportedProtocol:
++            # Its message has what stands before the first colon, which can be a user name.
++            return FetchResult(ok=False, error="UnsupportedProtocol: the URL has to begin with http:// or https://")
+         except (httpx.HTTPError, ssl.SSLError) as exc:
+             # httpx has an error of its own for TLS that fails in the handshake, but not later.
+             return FetchResult(ok=False, error=escape(f"{type(exc).__name__}: {exc}", _MESSAGE_LIMIT))
+@@ -352,7 +461,7 @@
+     def __repr__(self) -> str:
+         # Deliberately omits headers/token so credentials never leak via repr.
+         return (
+-            f"IntrospectionClient(url={self._base_url!r}, "
++            f"IntrospectionClient(url={_masked(self._base_url)!r}, "
+             f"auth_mode={self._auth_mode!r})"
+         )
+ 
+--- cantus/tui/__init__.py	2026-12-25 13:32:08
++++ prototype/cantus/tui/__init__.py	2026-12-25 14:26:51
+@@ -15,7 +15,9 @@
+ 
+ from __future__ import annotations
+ 
++import sys
+ 
++
+ def run_tui(
+     url: str,
+     *,
+@@ -32,10 +34,23 @@
+             ``CANTUS_SERVE_*`` environment variable and sends it as a header.
+         poll_interval: Seconds between automatic refresh ticks.
+     """
++    from cantus.tui import client as _client
+     from cantus.tui.app import CantusTUI
+ 
+-    app = CantusTUI(url=url, auth_mode=auth_mode, poll_interval=poll_interval)
++    client: _client.IntrospectionClient | None = None
++    try:
++        client = _client.IntrospectionClient(url, auth_mode=auth_mode)
++    except Exception as exc:
++        reason = _client._reason(exc)
++        if reason is not None:
++            flag = "--" if reason == _client._NO_URL else ""
++            print(f"cantus tui: error: {flag}{reason}", file=sys.stderr)
++            raise SystemExit(1) from None
++        # Nobody foresaw it: the app meets it again, and Textual prints the traceback.
++    app = CantusTUI(url=url, auth_mode=auth_mode, poll_interval=poll_interval, client=client)
+     app.run()
++    if app.return_code:
++        raise SystemExit(app.return_code)
+ 
+ 
+ __all__ = ["run_tui"]

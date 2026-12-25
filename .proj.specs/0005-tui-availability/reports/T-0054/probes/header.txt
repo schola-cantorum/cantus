@@ -1,0 +1,7 @@
+8.2.8
+0 0 size Size(width=122, height=1) ok ['Selection(start=Offset(x=4, y=0), end=Offset(x=30, y=0))'] 'us tui — polling every 60s'
+1 1 size Size(width=122, height=1) ok [] ''
+2 2 size Size(width=122, height=1) ok [] ''
+1 2 size Size(width=122, height=1) ok ['Selection(start=None, end=None)', 'Selection(start=None, end=None)'] '⭘'
+2 1 size Size(width=122, height=1) ok ['Selection(start=None, end=None)', 'Selection(start=None, end=None)'] '⭘'
+0 2 size Size(width=122, height=1) ok ['Selection(start=None, end=None)', 'Selection(start=Offset(x=4, y=0), end=None)', 'Selection(start=None, end=None)'] '⭘\nus tui — polling every 60s'
