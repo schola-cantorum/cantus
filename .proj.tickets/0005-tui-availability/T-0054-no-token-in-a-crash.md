@@ -135,7 +135,7 @@ T-0042 先完成，因為兩張票會改同一個檔案。
   - `FetchResult.error` for a wrong scheme has a fixed text. It is for callers of the client; the TUI does not show it.
   - Refused by the constructor, where the first request failed or ended the app: a port out of range (`httpx.InvalidURL`), a host such as `xn--a` (a `ValueError`).
   - `repr` of the client masks user name and password. An `@` in a path or query is masked as well, and the host it then shows can be wrong.
-  - **`cantus tui` and `run_tui` print one line on stderr and do not start** when the token, the URL, the proxy settings or the certificates cannot be used. The four texts are in the ticket's Comments.
+  - **`cantus tui` and `run_tui` print one line on stderr and do not start** when the token, the URL, the proxy settings or the certificates cannot be used. The four texts are in the ticket's Comments. For the certificates that is `SSL_CERT_FILE` only: a mistake in `SSL_CERT_DIR` gets no line, although the text names it.
   - `run_tui` raises `SystemExit(1)` after such a line and after a crash; `cantus tui` has status 1 and `main()` returns 1. Before, 0. It still returns `None` when the user leaves.
   - `run_tui` makes the client itself and hands it to `CantusTUI`. The CLI no longer calls `cantus.tui.run_tui`, but an internal function that does the same.
   - A SOCKS proxy that breaks off still ends the TUI with a traceback, now with status 1. The CHANGELOG's known issue says that installing `socksio` avoids the crash; that is true of the start only.

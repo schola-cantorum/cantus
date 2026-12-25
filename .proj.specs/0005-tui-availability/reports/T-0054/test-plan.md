@@ -217,7 +217,7 @@ Before the implementation no other one was found: by this session in `tests/tui`
 - `FetchResult.error` for a wrong scheme has a fixed text. It is for callers of the client; the TUI does not show it.
 - Refused by the constructor, where the first request failed or ended the app: a port out of range (`httpx.InvalidURL`), a host such as `xn--a` (a `ValueError`).
 - `repr` of the client masks user name and password. An `@` in a path or query is masked as well, and the host it then shows can be wrong.
-- **`cantus tui` and `run_tui` print one line on stderr and do not start** when the token, the URL, the proxy settings or the certificates cannot be used. The four texts are in the ticket's Comments.
+- **`cantus tui` and `run_tui` print one line on stderr and do not start** when the token, the URL, the proxy settings or the certificates cannot be used. The four texts are in the ticket's Comments. For the certificates that is `SSL_CERT_FILE` only: a mistake in `SSL_CERT_DIR` gets no line, although the text names it.
 - `run_tui` raises `SystemExit(1)` after such a line and after a crash; `cantus tui` has status 1 and `main()` returns 1. Before, 0. It still returns `None` when the user leaves.
 - `run_tui` makes the client itself and hands it to `CantusTUI`. The CLI no longer calls `cantus.tui.run_tui`, but an internal function that does the same.
 - A SOCKS proxy that breaks off still ends the TUI with a traceback, now with status 1. The CHANGELOG's known issue says that installing `socksio` avoids the crash; that is true of the start only.
@@ -227,6 +227,7 @@ Before the implementation no other one was found: by this session in `tests/tui`
 ## Not covered
 
 - **Textual's own header** (handover of T-0055, from reading only): six drags over the tall header, then `Ctrl+C`, did not end the app on Textual 8.2.8 (`probes/header.txt`). The title is one line high there, so a selection cannot begin below its text. Not reproduced, no row.
+- **`SSL_CERT_DIR`** that is missing, empty or a file is accepted by Python; the TUI starts, and an `https` server fails with a certificate error, `down (server unreachable)` on the screen. Run with httpx 0.29.0 and 0.27.0 after the coordinating session had found it.
 - **A log file for TLS keys that cannot be written** (`SSLKEYLOGFILE`) fails in the same step as the certificates, so the line names the wrong setting (`probes/matrix.txt`, "keylog"). It is a tool for developers; the text is the user's.
 - **A program that turns on logging at INFO** gets httpx's line for each request with the whole URL, a password in it too. The same before this ticket; `cantus tui` never turns logging on.
 - **A URL typed without `--url`** is repeated by argparse, `unrecognized arguments: …`, status 2, as anything typed there is, a token after `--auth-mode` as well.

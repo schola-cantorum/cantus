@@ -1,5 +1,4 @@
 ╭─────────────────────────────────────────────────── Traceback (most recent call last) ────────────────────────────────────────────────────╮
-│ /private/tmp/claude-501/-Users-phoenix-dev-schola-cantorum-cantus--claude-worktrees-priceless-chatterjee-a51a29/ba879b16-d74b-4fca-850c- │
 │ <scratch>/env-lastsocks/lib/python3.13/site-packages/textual/worker.py:370 in _run                                      │
 │                                                                                                                                          │
 │   367 │   │   │   self.state = WorkerState.RUNNING                                                                                       │
@@ -24,7 +23,6 @@
 │ │                 httpcore._async.socks_proxy:63 > socksio.socks5:366 > socksio.socks5:108')")                                         │ │
 │ ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │
 │                                                                                                                                          │
-│ /private/tmp/claude-501/-Users-phoenix-dev-schola-cantorum-cantus--claude-worktrees-priceless-chatterjee-a51a29/ba879b16-d74b-4fca-850c- │
 │ <scratch>/env-lastsocks/lib/python3.13/site-packages/textual/worker.py:354 in run                                       │
 │                                                                                                                                          │
 │   351 │   │   Returns:                                                                                                                   │
@@ -39,7 +37,6 @@
 │ │ self = <Worker ERROR group='cantus-refresh' description='cantus-refresh'> │                                                            │
 │ ╰───────────────────────────────────────────────────────────────────────────╯                                                            │
 │                                                                                                                                          │
-│ /private/tmp/claude-501/-Users-phoenix-dev-schola-cantorum-cantus--claude-worktrees-priceless-chatterjee-a51a29/ba879b16-d74b-4fca-850c- │
 │ <scratch>/env-lastsocks/lib/python3.13/site-packages/textual/worker.py:339 in _run_async                                │
 │                                                                                                                                          │
 │   336 │   │   │   or hasattr(self._work, "func")                                                                                         │
@@ -54,7 +51,6 @@
 │ │ self = <Worker ERROR group='cantus-refresh' description='cantus-refresh'> │                                                            │
 │ ╰───────────────────────────────────────────────────────────────────────────╯                                                            │
 │                                                                                                                                          │
-│ /private/tmp/claude-501/-Users-phoenix-dev-schola-cantorum-cantus--claude-worktrees-priceless-chatterjee-a51a29/ba879b16-d74b-4fca-850c- │
 │ <scratch>/env-lastsocks/lib/python3.13/site-packages/cantus/tui/app.py:246 in _run                                      │
 │                                                                                                                                          │
 │   243 │   │   that cancels the calls, and a client that raises then must not turn leaving into                                           │
@@ -70,7 +66,6 @@
 │ │ work = <bound method CantusTUI._fetch of CantusTUI(title='cantus tui', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'})> │    │
 │ ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │
 │                                                                                                                                          │
-│ /private/tmp/claude-501/-Users-phoenix-dev-schola-cantorum-cantus--claude-worktrees-priceless-chatterjee-a51a29/ba879b16-d74b-4fca-850c- │
 │ <scratch>/env-lastsocks/lib/python3.13/site-packages/cantus/tui/app.py:268 in _fetch                                    │
 │                                                                                                                                          │
 │   265 │   async def _fetch(self) -> None:                                                                                                │
@@ -85,7 +80,6 @@
 │ │ self = CantusTUI(title='cantus tui', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}) │                                       │
 │ ╰────────────────────────────────────────────────────────────────────────────────────────────────╯                                       │
 │                                                                                                                                          │
-│ /private/tmp/claude-501/-Users-phoenix-dev-schola-cantorum-cantus--claude-worktrees-priceless-chatterjee-a51a29/ba879b16-d74b-4fca-850c- │
 │ <scratch>/env-lastsocks/lib/python3.13/site-packages/cantus/tui/client.py:475 in snapshot                               │
 │                                                                                                                                          │
 │   472 │                                                                                                                                  │
@@ -100,7 +94,6 @@
 │ │ self = IntrospectionClient(url='http://server.invalid', auth_mode='none') │                                                            │
 │ ╰───────────────────────────────────────────────────────────────────────────╯                                                            │
 │                                                                                                                                          │
-│ /private/tmp/claude-501/-Users-phoenix-dev-schola-cantorum-cantus--claude-worktrees-priceless-chatterjee-a51a29/ba879b16-d74b-4fca-850c- │
 │ <scratch>/env-lastsocks/lib/python3.13/site-packages/cantus/tui/client.py:389 in _get                                   │
 │                                                                                                                                          │
 │   386 │   │   │   if not task.cancelled():                                                                                               │
@@ -116,7 +109,7 @@
 │ │ scope = <anyio._backends._asyncio.CancelScope object at 0x107f5aad0>                                                                 │ │
 │ │  self = IntrospectionClient(url='http://server.invalid', auth_mode='none')                                                           │ │
 │ │  task = <Task finished name='None' coro=<IntrospectionClient._fetch() done, defined at                                               │ │
-│ │         /private/tmp/claude-501/-Users-phoenix-dev-schola-cantorum-cantus--claude-worktrees-priceless-chatterjee-a51a29/ba879b16-d7… │ │
+│ │         <scratch>… │ │
 │ │         exception=ProtocolError('ProtocolError at cantus.tui.client:397 > cantus.tui.client:441 > contextlib:214 >                   │ │
 │ │         httpx._client:1583 > httpx._client:1629 > httpx._client:1657 > httpx._client:1694 > httpx._client:1730 >                     │ │
 │ │         httpx._transports.default:394 > httpcore._async.connection_pool:256 > httpcore._async.connection_pool:236 >                  │ │
@@ -124,7 +117,6 @@
 │ │         socksio.socks5:108')>                                                                                                        │ │
 │ ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │
 │                                                                                                                                          │
-│ /private/tmp/claude-501/-Users-phoenix-dev-schola-cantorum-cantus--claude-worktrees-priceless-chatterjee-a51a29/ba879b16-d74b-4fca-850c- │
 │ <scratch>/env-lastsocks/lib/python3.13/site-packages/cantus/tui/client.py:404 in _fetch                                 │
 │                                                                                                                                          │
 │   401 │   │   with suppress(Exception):                                                                                                  │

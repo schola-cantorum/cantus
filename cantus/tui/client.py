@@ -288,7 +288,8 @@ class IntrospectionClient:
         httpx.InvalidURL: ``url`` cannot be parsed or its port is out of range, or the URL of a
             proxy cannot be parsed.
         ImportError: A SOCKS proxy is set, and the package httpx needs for it is missing.
-        OSError: The certificates that ``SSL_CERT_FILE`` or ``SSL_CERT_DIR`` names cannot be loaded.
+        OSError: The certificates that ``SSL_CERT_FILE`` names cannot be loaded. A mistake in
+            ``SSL_CERT_DIR`` shows only when a request to an ``https`` server fails.
         RuntimeError: Something else failed, and what it was could not be told.
     """
 
