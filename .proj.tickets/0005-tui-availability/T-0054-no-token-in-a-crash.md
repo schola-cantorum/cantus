@@ -141,20 +141,21 @@ T-0042 先完成，因為兩張票會改同一個檔案。
   - A SOCKS proxy that breaks off still ends the TUI with a traceback, now with status 1. The CHANGELOG's known issue says that installing `socksio` avoids the crash; that is true of the start only.
   - When not even the type of a failure can be told, a `RuntimeError` with a fixed text leaves the client.
   - The report of a crash no longer has the message of the library, nor the first answer of a refresh while the second one is awaited.
-- **Stage 5 coverage report**, on `c78ca26`; the last commit with a file of `cantus/` or `docs/` is `c1b6cd8`. It should have been there before stage 6 (`stage6.md`, S-5).
+- **Stage 5 coverage report**, on `283b78b`, the last commit with a shipped file. It should have been there before stage 6 (`stage6.md`, S-5).
 
   | Seam | Tests | Measured | Acceptance criterion | Uncovered, and why |
   |---|---|---|---|---|
-  | the exception that leaves the client, rows 1 to 4c, 6 to 11b | `tests/tui/test_no_secret.py`, 497 cases | with the three other files of the client: 99 % of `client.py` with branches. 70 mutations and a clean control, `reports/T-0054/mutations.txt`, each caught | AC-14; TR-56, TR-82; C2-1, R2-2, C2-11, V2-13, V2-14, K2-9, R2-6 | the fixed `RuntimeError` inside the replacement: no type was found that gets there |
+  | the exception that leaves the client, rows 1 to 4c, 6 to 11b | `tests/tui/test_no_secret.py`, 497 cases | with the three other files of the client: 99 % of `client.py` with branches. 73 mutations and a clean control, `reports/T-0054/mutations.txt`, each caught | AC-14; TR-56, TR-82; C2-1, R2-2, C2-11, V2-13, V2-14, K2-9, R2-6 | the fixed `RuntimeError` inside the replacement: no type was found that gets there |
   | the app, `run_tui` and `main()` in processes of their own, rows 5, 6c, 12 to 15 | `tests/tui/test_crash.py`, 66 cases, with the control of TR-56 | not measured, other processes; their mutations are in the same list | AC-14; TR-55, TR-56, TR-83; K2-2 | Windows |
+  | the CLI's arguments, after the check of the pull request | `test_the_interval_and_the_client_reach_the_app` | three mutations | - | that `on_mount` uses the client it was given is held by the other tests |
   | pages, rows 17 to 19 | `tests/docs/test_tui_page.py`; the prose was judged in the reviews | one mutation | C2-14 | - |
   | T-0055's two gaps, rows 20 and 21 | `tests/tui/test_inspector.py` | one mutation each; the drag also on Textual 8.0.0 | - | Textual 8.2.5 to 8.2.7 |
-  | full suite | 4829 passed, 4 skipped, Python 3.13, macOS | - | - | - |
+  | full suite | 4830 passed, 4 skipped, Python 3.13, macOS | - | - | - |
   | Python 3.10 with httpx 0.27.0 | the files of the client, `test_crash.py`, `test_background.py`, `test_inspector.py`, `test_cli_tui.py`, `test_install_hints.py`: 1198 passed, 44 skipped (eager tasks need 3.12) | - | - | - |
 
   Red before green: `reports/T-0054/red-green.txt`. Rows 6 and 6b were taken before the end of slice 1. Rows 3d, 4, 6c, 7b, 7c, 9c, 11b, 14, 16 and 20 are guards. Row 16: T-0049's tests are part of the full suite; its own mutations were not run again.
-- Stage 6: `reports/T-0054/stage6.md`, with four reviews of what changed after it. Stage 7: `review/security-T-0054.md`. No finding is open.
-- **Stage 8,** on the wheel of `c1b6cd8` (`reports/T-0054/stage8/`), in tmux on one Mac; no file of the package changed after it.
+- Stage 6: `reports/T-0054/stage6.md`, with six reviews of what changed after it. Stage 7: `review/security-T-0054.md`. No finding is open.
+- **Stage 8,** on the wheel of `c1b6cd8` (`reports/T-0054/stage8/`), in tmux on one Mac. **`cantus/` on this branch differs from that wheel in two docstrings and one comment only** (`git diff c1b6cd8 -- cantus`), so stage 8 was not run again. The coordinating session ran its own wheel of `3daa0be`: 47 of 47.
   - Python 3.13, httpx 0.29.0: all 47 scenarios pass, `bad-token`, the thirteen new ones and `control` among them. The slowest digit key took 0.54 s. `label` was not run.
   - The new ones: each start that cannot succeed says its line; a proxy's port 99999 ends in a crash that nobody made, with `OverflowError`. Token, user name and password: 0 times, in `bearer`, `api-key` and `none`; status 1.
   - Python 3.10, httpx 0.27.0: 20 scenarios pass. With `socksio`: `socks-crash` passes.

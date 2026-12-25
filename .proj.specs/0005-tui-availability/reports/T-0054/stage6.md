@@ -102,6 +102,18 @@ One fresh `harness-reviewer` each. No product file or page changed after `c1b6cd
 | 4-F3 | "before 3.12" was run on 3.10, not on 3.11 | right |
 | 4-F4 | row 13 of the plan does not name `health` | noted here |
 
+## After the pull request, `3daa0be..4152d82` and `4152d82..283b78b`
+
+The coordinating session checked the pull request at `3daa0be` and found no defect in the product. Three corrections: the pages and a docstring said that a mistake in `SSL_CERT_DIR` gives the certificates' line, which only `SSL_CERT_FILE` does; two stage-8 records had pieces of a local path, now `<scratch>`; no test noticed when `--poll-interval`, or the client that was made first, did not reach the app. Test: `test_the_interval_and_the_client_reach_the_app`, with three mutations.
+
+A fresh `harness-reviewer` read the first commit: no high or medium finding.
+
+| Id | Finding | Disposition |
+|---|---|---|
+| 5-F1, F2, F3 | a docstring, a comment and the docstring of `run_tui` still say more about `SSL_CERT_DIR` than is so | fixed in `283b78b`, read by another fresh reviewer: no finding above low. Its three remarks are not taken up: that row could name `SSL_CERT_FILE` as well, which matters with an old httpx only; the line names `SSL_CERT_DIR`, but its text is the user's; a colon in a comment |
+| 5-F4 | the row on `down` does not name `SSL_CERT_DIR` | fixed on both pages |
+| 5-F5 | an `OSError` can come from `SSLKEYLOGFILE` too | in "Not covered" of the plan |
+
 **A test that depends on the order.** `tests/cli/test_auth_mode_mapping.py::test_bearer_kebab_maps_to_bearer_enum` fails when `tests/serve` runs before `tests/cli`. The same on `945850b`: 1 failed and 1389 passed in that order, 1390 passed in the usual one. Not of this ticket.
 
 ## The reports, as returned
@@ -898,3 +910,63 @@ docstring 說一定是 1，程式丟 `app.return_code`，CLI 又固定回傳 1�
 - **ELSEWHERE：正確。**
   - 刪掉 "as above" 是對的，它指的是「下一次更新會補上」，而這裡 `poll_interval=60`。
   - `pilot.app.exit()` 不會蓋掉當機的 1（`app.py:428`）。沒有當機時，現在約 30 秒後印出 0 並明確失敗，不會拖到 60 秒逾時。
+
+T-0054 delta review（3daa0be..HEAD，`after-pr.diff`）
+
+**結論：沒有 P0／P1，有 5 項 P2（都是低嚴重度）。** 新句子與程式碼及實測相符，中英文意思一致，台灣用語自然。我只讀不跑，沒有執行測試，也沒有重做量測。
+
+以下路徑都在 `<repo>/` 之下。
+
+#### Findings
+
+**F1（P2，信心高）httpx 0.27.0 的量測分不出原因，docstring 因此說得略寬**
+- 位置：`cantus/tui/client.py:291-292`；同一說法在 `.proj.specs/0005-tui-availability/reports/T-0054/test-plan.md:230`。
+- 證據：0.27.0 的 `httpx/_utils.py:99-102` 只在 `SSL_CERT_DIR` 是目錄時才採用。變數指向不存在的路徑或檔案時會被忽略，改用 certifi。loopback server 的憑證如果不是 certifi 信任的，沒設這個變數也一樣會 `certificate verify failed`。
+- 影響：在 0.27.0，這兩種錯誤碰上公開 CA 的 `https` server，照程式碼會正常連線，錯誤不會顯現。
+  - docstring 的「shows only when a request … fails」可以讀成必要條件，不算錯，但容易讀成「一定會失敗」。
+  - test-plan 的「an `https` server fails」對 0.27.0 說得太滿。
+  - 兩個頁面寫「can show／可能顯示」，是正確的。
+- 建議：docstring 改成「gives no exception here; a request to an `https` server can fail」之類的說法；test-plan 補一句 0.27.0 會忽略。
+
+**F2（P2，信心高）建構子的註解對 `SSL_CERT_DIR` 不成立**
+- 位置：`cantus/tui/client.py:318`，「What cannot be used fails here, not at the first request」。
+- 證據：與新 docstring（291-292 行）直接相反。`SSL_CERT_DIR` 設錯正是到第一個請求才失敗。
+- 影響：只會誤導維護者。
+
+**F3（P2，信心中）`run_tui` 的 docstring 仍是無條件的說法**
+- 位置：`cantus/tui/__init__.py:38-39`，「The token, the URL, the proxy settings or the certificates cannot be used, which one line on stderr says」。
+- 證據：`SSL_CERT_DIR` 設錯時憑證不能用，卻沒有這一行，也沒有 `SystemExit`。頁面的引言寫「When it finds at the start」，所以沒有這個問題。
+- 建議：加上「found at the start」之類的限定。
+
+**F4（P2，信心高）Health 表格沒有接上新句子**
+- 位置：`docs/site/tui.md:83`、`docs/site/zh-tw/tui.md:83`。
+- 證據：新句子說 `SSL_CERT_DIR` 設錯會顯示 `down (server unreachable)`，但解釋這個訊息的那一列只列 URL、`cantus serve` 與 proxy，沒提 `https://` 的憑證。第 39 列也沒寫 `SSL_CERT_DIR` 設錯時怎麼辦，因為「Correct the variable or unset it／請改正或取消這個變數」在新句子之前，指的是 `SSL_CERT_FILE`。
+- 影響：從 Health 畫面查起的人找不到這個原因。這列不是錯的，只是不完整。
+- 建議：第 83 列加一句「`https://` 時也檢查 `SSL_CERT_DIR`」。
+
+**F5（P2，信心高，既有且已記錄）`OSError` 的原因不只 `SSL_CERT_FILE`**
+- 位置：`cantus/tui/client.py:291`。
+- 證據：不能寫入的 `SSLKEYLOGFILE` 會在同一步驟失敗，得到同一行訊息（test-plan.md:231；該行另引 `probes/matrix.txt`，我沒有打開）。舊 docstring 也漏了。test-plan 已列為 Not covered，這裡只是提醒，不必因此擋下。
+
+#### 逐項檢查
+
+- **表格新句子（兩頁第 39 行）：** 屬實。
+  - `SSL_CERT_FILE` 部分與 0.29.0 的 `_config.py:34-37`、0.27.0 的 `_utils.py:95-98` 相符。
+  - 0.29.0 在兩個變數都有設時只看 `SSL_CERT_FILE`，「can／可能」也涵蓋這種情況。
+- **表格上方引言（第 32 行）：** 不衝突，因為它限定「啟動時如果發現」。
+- **句型：** 與 `--url` 那一列的「gets no line／不會有這一行」一致。
+- **0.7.1 的安全警告（第 139 行）與 `CHANGELOG.md:86-87`：** 只提 `SSL_CERT_FILE`，仍然正確，因為 `SSL_CERT_DIR` 設錯不會讓建立 client 失敗。
+
+#### 新測試（`tests/tui/test_cli_tui.py:55-73`）
+
+- **測到該測的：** 走真正的 `main()` → `_cmd_tui` → `_run_to_the_end` → `CantusTUI.__init__`，只替換 `run`。漏傳 `poll_interval` 會得到 2.0，漏傳 `client` 會得到 `None`，兩者都會失敗。
+- **不會空過：** `run` 沒被呼叫時是 `[]` 對一個元素；沒有建立 client 時 `made[0]` 會丟 `IndexError`；多建一個會被 `len(made) == 1` 抓到。沒有 `textual` 時會跳過，不算通過。
+- **不會隨機失敗：** 沒有網路、計時或事件迴圈，port 9 不會真的被連線。唯一的外部依賴是執行環境：機器上有壞的 `SSL_CERT_FILE` 或系統 proxy 設定時會失敗，因為 `tests/tui/conftest.py:13-17` 只清 proxy 變數。這不是這個測試獨有的問題，不列為 finding。
+- **範圍：** 它不證明 `on_mount` 會沿用傳入的 client，也不檢查 `--url` 的值。測試名稱沒有這樣宣稱。
+
+#### 實際讀取的內容
+
+- **完整讀：** `after-pr.diff`、`cantus/tui/client.py`、`cantus/tui/__init__.py`、兩個 `tui.md`、`tests/tui/test_cli_tui.py`、`tests/tui/conftest.py`、`docs/agents/review.md`。
+- **部分讀：** `cantus/tui/app.py`、`cantus/cli.py`、`CHANGELOG.md`、`workflow.md` 的該節、T-0054 的 ticket 與 test-plan、`.venv` 的 httpx `_config.py`、scratchpad `m/h27` 的 httpx `_config.py` 與 `_utils.py`。
+- **沒讀：** `docs/agents/runtime.md`（依「只讀需要的」）。
+- **沒驗證：** diff 與 Git 的對應；我沒有 Git 工具，只確認了 checkout 裡的檔案含有這些變更。
