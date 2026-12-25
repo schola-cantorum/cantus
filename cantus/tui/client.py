@@ -25,11 +25,13 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 import ssl
 import sys
 from contextlib import suppress
 from dataclasses import dataclass
 from http.cookiejar import CookieJar, DefaultCookiePolicy
+from traceback import walk_tb
 from typing import Any
 from urllib.parse import quote
 
@@ -61,6 +63,12 @@ _BODY_LIMIT = 1024 * 1024
 # The ``error`` of a request that was under way, or asked for, when the client was closed.
 _CLOSED = "client closed"
 _UNCHECKED = "the answer could not be checked"
+
+# What an exception says when its replacement could not be made.
+_NOT_DESCRIBED = "a failure that could not be described"
+
+# How much of an exception group is told: levels of groups, and members of each.
+_DEPTH, _MEMBERS = 3, 5
 
 # How long ``aclose`` waits for requests to end; ending one takes milliseconds.
 _CLOSING_LIMIT = 0.5
@@ -99,6 +107,67 @@ class FetchResult:
     data: Any | None = None
     error: str | None = None
     status: int | None = None
+
+
+def _masked(url: str) -> str:
+    """``url`` with ``***`` for its user name and password. It need not be a URL that can be used.
+
+    A password can have a ``/``, so everything up to the last ``@`` counts as the login.
+    """
+    return re.sub(r"^([a-zA-Z][a-zA-Z0-9+.-]*://)?.*@", r"\1***@", url, flags=re.DOTALL)
+
+
+def _of_type(cls: type[BaseException], text: str, members: list[Exception]) -> Exception:
+    """A new exception of this type that holds nothing but ``text``, and ``members`` if it is a group.
+
+    Its type is the nearest base type when this one cannot be made that way or does not show the text.
+    """
+    for base in cls.__mro__:
+        if base is BaseException or not issubclass(base, Exception):
+            continue
+        with suppress(Exception):
+            if members:
+                return base.__new__(base, text, members)
+            exc = base.__new__(base)
+            exc.args = (text,)
+            if isinstance(exc, ssl.SSLError):
+                exc.strerror = text  # without it ``str`` shows a tuple
+            if str(exc) in (text, repr(text)):  # a KeyError shows the ``repr``
+                return exc
+    return RuntimeError(text)
+
+
+def _described(exc: BaseException, depth: int) -> tuple[str, list[Exception]]:
+    """The type of ``exc`` and where it was raised; for a group the same of its members, made again."""
+    number = exc.errno if isinstance(exc, OSError) else None
+    places = [f"{frame.f_globals.get('__name__')}:{line}" for frame, line in walk_tb(exc.__traceback__)]
+    text = type(exc).__name__ + (f" {number}" if type(number) is int else "")
+    text += f" at {' > '.join(places)}" if places else ""
+    inside = getattr(exc, "exceptions", None)
+    if not isinstance(inside, tuple) or not inside:
+        return text, []
+    if depth == 0:  # no group any more, because none can be without members
+        return f"{text} [{len(inside)} not shown]", []
+    told, members = [], []
+    for one in inside[:_MEMBERS]:
+        said, its_members = _described(one, depth - 1)
+        told.append(said)
+        members.append(_of_type(type(one), said, its_members))
+    if len(inside) > _MEMBERS:
+        told.append(f"{len(inside) - _MEMBERS} not shown")
+    return f"{text} [{'; '.join(told)}]", members
+
+
+def _without_values(exc: Exception) -> Exception:
+    """What leaves this module in place of ``exc``: the same type, and where it was raised.
+
+    Its message, its attributes, the exceptions chained to it and the variables of its frames can hold
+    the token or the password of a proxy, and Textual prints them all when the app crashes.
+
+    The caller calls this outside of ``except``, because what is raised there is chained to ``exc``, and
+    guarded, and then deletes its own ``exc``: a traceback shows that variable too.
+    """
+    return _of_type(type(exc), *_described(exc, _DEPTH))
 
 
 def _auth_headers(auth_mode: str) -> dict[str, str]:
@@ -184,6 +253,11 @@ class IntrospectionClient:
         auth_mode: str = "none",
         timeout: float = 5.0,
     ) -> None:
+        # First of all, because a traceback shows the variables of this frame.
+        self._base_url = url
+        del url
+        self._base_url = self._base_url.rstrip("/")
+        self._auth_mode = auth_mode
         # The upper bound refuses infinity and an int too large for a clock; nan fails both.
         if (
             isinstance(timeout, bool)
@@ -191,13 +265,21 @@ class IntrospectionClient:
             or not 0 < timeout <= sys.float_info.max
         ):
             raise ValueError("timeout has to be a finite number of seconds above 0")
-        self._base_url = url.rstrip("/")
-        self._auth_mode = auth_mode
         self._timeout = timeout
-        self._ssl = httpx.create_ssl_context()  # shared, because loading the certificates is slow
         self._running: dict[asyncio.Task[FetchResult], anyio.CancelScope] = {}
         self._closed = False
-        self._http()  # a URL or a proxy that cannot be used fails here, not at the first request
+        failed: Exception | None = None
+        try:
+            self._ssl = httpx.create_ssl_context()  # shared, because loading the certificates is slow
+            self._http()  # a URL or a proxy that cannot be used fails here, not at the first request
+        except Exception as exc:
+            failed = exc
+        if failed is not None:
+            clean: Exception | None = None
+            with suppress(Exception):
+                clean = _without_values(failed)
+            del failed
+            raise RuntimeError(_NOT_DESCRIBED) if clean is None else clean
 
     def _http(self) -> httpx.AsyncClient:
         """An HTTP client for one request.
@@ -350,9 +432,9 @@ class IntrospectionClient:
             await asyncio.wait(set(self._running), timeout=_CLOSING_LIMIT)
 
     def __repr__(self) -> str:
-        # Deliberately omits headers/token so credentials never leak via repr.
+        # Without the token and the login of the URL: a traceback shows this text.
         return (
-            f"IntrospectionClient(url={self._base_url!r}, "
+            f"IntrospectionClient(url={_masked(self._base_url)!r}, "
             f"auth_mode={self._auth_mode!r})"
         )
 

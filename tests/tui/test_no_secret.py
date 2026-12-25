@@ -1,0 +1,313 @@
+"""No exception that leaves the client shows the token, or the login of the URL or of a proxy (T-0054).
+
+The numbers are the rows of ``reports/T-0054/test-plan.md``.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Callable
+from types import SimpleNamespace
+from typing import Any
+
+import httpx
+import pytest
+
+from cantus.tui import client as module
+from cantus.tui.client import IntrospectionClient
+from tests.tui.leaks import ALL_MODES, Secrets, linked, shown
+
+NOT_DESCRIBED = "a failure that could not be described"
+
+
+def raises(error: BaseException) -> Callable[..., Any]:
+    def fails(*args: Any, **kwargs: Any) -> None:
+        raise error
+
+    return fails
+
+
+def plain(secrets: Secrets) -> Exception:
+    return MemoryError("made by the test")
+
+
+def carrying(secrets: Secrets) -> Exception:
+    return secrets.carried_by(LookupError(secrets.token, secrets.user, secrets.password))
+
+
+def left(make: Callable[[], Any]) -> BaseException:
+    """The exception that leaves ``make``."""
+    with pytest.raises(BaseException) as caught:
+        make()
+    return caught.value
+
+
+# Rows 1, 3 to 4c: what fails while the client is built.
+
+
+def break_token(monkeypatch: pytest.MonkeyPatch, error: BaseException) -> None:
+    monkeypatch.setattr(module, "os", SimpleNamespace(environ=SimpleNamespace(get=raises(error))))
+
+
+def break_certificates(monkeypatch: pytest.MonkeyPatch, error: BaseException) -> None:
+    monkeypatch.setattr(httpx, "create_ssl_context", raises(error))
+
+
+def break_http(monkeypatch: pytest.MonkeyPatch, error: BaseException) -> None:
+    monkeypatch.setattr(httpx.AsyncClient, "_init_transport", raises(error))
+
+
+BUILDING = {"token": break_token, "certificates": break_certificates, "http": break_http}
+
+
+def built(secrets: Secrets, mode: str = "api-key") -> IntrospectionClient:
+    return IntrospectionClient(f"http://{secrets.login}@127.0.0.1:9", auth_mode=mode)
+
+
+@pytest.mark.parametrize("mode", ALL_MODES)
+@pytest.mark.parametrize("make", [plain, carrying])
+@pytest.mark.parametrize("step", list(BUILDING))
+def test_nothing_that_fails_while_the_client_is_built_shows_a_secret(
+    step: str, make: Callable[[Secrets], Exception], mode: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    if (step, mode) == ("token", "none"):
+        pytest.skip("no token is looked at")
+    secrets = Secrets().set(monkeypatch)
+    monkeypatch.setenv("HTTP_PROXY", f"http://{secrets.login}@127.0.0.1:9")
+    error = make(secrets)
+    BUILDING[step](monkeypatch, error)
+
+    raised = left(lambda: built(secrets, mode))
+    assert secrets.found(shown(raised)) == set()
+    assert type(raised) is type(error)
+    assert str(raised).startswith(f"{type(error).__name__} at cantus.tui.client:")
+    assert str(raised).split(" > ")[-1].startswith(f"{__name__}:"), "where it was raised"
+
+
+def at_the_constructor(monkeypatch: pytest.MonkeyPatch, error: BaseException) -> BaseException:
+    """What leaves when the library raises ``error``."""
+    secrets = Secrets()
+    break_http(monkeypatch, error)
+    return left(lambda: built(secrets))
+
+
+PLACES = {"constructor": at_the_constructor}
+everywhere = pytest.mark.parametrize("fail", list(PLACES.values()), ids=list(PLACES))
+Place = Callable[[pytest.MonkeyPatch, BaseException], BaseException]
+
+
+@everywhere
+def test_nothing_hangs_on_the_new_exception(fail: Place, monkeypatch: pytest.MonkeyPatch) -> None:
+    secrets = Secrets()
+    error = secrets.carried_by(httpx.InvalidURL(secrets.token))
+    error.request = secrets.token  # type: ignore[attr-defined]
+    raised = fail(monkeypatch, error)
+
+    assert raised is not error and type(raised) is httpx.InvalidURL
+    assert (raised.__cause__, raised.__context__, vars(raised)) == (None, None, {})
+    assert len(raised.args) == 1 and secrets.found(shown(raised)) == set()
+    files, trace = [], raised.__traceback__
+    while trace is not None:
+        files.append(trace.tb_frame.f_globals["__name__"])
+        trace = trace.tb_next
+    assert set(files[files.index(module.__name__) :]) == {module.__name__}, "no frame of a library"
+
+
+def test_a_caller_that_handles_an_exception_finds_only_its_own(monkeypatch: pytest.MonkeyPatch) -> None:
+    own = KeyError("the caller's")
+    try:
+        raise own
+    except KeyError:
+        raised = at_the_constructor(monkeypatch, MemoryError("made by the test"))
+    assert linked(raised) == [raised, own]
+
+
+class OwnArguments(ValueError):
+    def __new__(cls, first: str, second: str) -> OwnArguments:
+        return super().__new__(cls)
+
+    def __init__(self, first: str, second: str) -> None:
+        super().__init__(first, second)
+
+
+class NoText(OSError):
+    def __str__(self) -> str:
+        raise ZeroDivisionError
+
+
+class NoArguments(LookupError):
+    @property
+    def args(self) -> Any:  # type: ignore[override]
+        raise ZeroDivisionError
+
+
+class NoHash(str):
+    def __hash__(self) -> int:
+        raise ZeroDivisionError
+
+
+class NoNumber(OSError):
+    @property
+    def errno(self) -> Any:  # type: ignore[override]
+        raise ZeroDivisionError
+
+
+@everywhere
+@pytest.mark.parametrize(
+    ("make", "base", "name"),
+    [
+        (lambda s: OwnArguments(s.token, s.user), Exception, "OwnArguments"),
+        (lambda s: UnicodeEncodeError("ascii", s.token, 0, 1, s.user), Exception, "UnicodeEncodeError"),
+        (lambda s: NoText(5, s.token), OSError, "NoText 5"),
+        (lambda s: NoArguments(s.token), LookupError, "NoArguments"),
+    ],
+    ids=["own arguments", "UnicodeEncodeError", "str raises", "args raises"],
+)
+def test_a_type_that_cannot_be_made_again_becomes_its_nearest_base(
+    make: Callable[[Secrets], Exception], base: type[Exception], name: str, fail: Place, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    secrets = Secrets()
+    raised = fail(monkeypatch, make(secrets))
+    nearest = {"OwnArguments": ValueError, "UnicodeEncodeError": UnicodeError}.get(name, base)
+    assert type(raised) is nearest
+    assert str(raised).startswith(f"{name} at cantus.tui.client:")
+    assert secrets.found(shown(raised)) == set()
+
+
+# Row 3b and 3c: the replacement fails.
+
+
+@everywhere
+@pytest.mark.parametrize("step", ["_without_values", "_of_type", "_described", "walk_tb", "errno", "members"])
+def test_a_replacement_that_fails_shows_nothing(step: str, fail: Place, monkeypatch: pytest.MonkeyPatch) -> None:
+    secrets = Secrets()
+    error = plain(secrets)
+    if step == "errno":
+        error = NoNumber(secrets.token)
+    elif step == "members":
+        error = group(secrets.token, [NoNumber(secrets.token)])
+    else:
+        monkeypatch.setattr(module, step, raises(ZeroDivisionError()))
+    raised = fail(monkeypatch, secrets.carried_by(error))
+
+    assert type(raised) is RuntimeError and str(raised) == NOT_DESCRIBED
+    assert linked(raised) == [raised]
+    assert secrets.found(shown(raised)) == set()
+
+
+@everywhere
+def test_a_replacement_that_fails_twice_shows_nothing(fail: Place, monkeypatch: pytest.MonkeyPatch) -> None:
+    secrets, second = Secrets(), MemoryError("the second one")
+    monkeypatch.setattr(module, "_of_type", raises(ZeroDivisionError()))
+    monkeypatch.setattr(module, "RuntimeError", raises(second), raising=False)
+    raised = fail(monkeypatch, secrets.carried_by(MemoryError(secrets.token)))
+
+    assert linked(raised) == [second]
+    assert secrets.found(shown(raised)) == set()
+
+
+@everywhere
+@pytest.mark.parametrize("step", ["_without_values", "_of_type", "_described", "walk_tb"])
+def test_an_interrupted_replacement_is_not_chained_to_the_first_one(
+    step: str, fail: Place, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Python prints the messages of a chain; its own traceback shows no variables."""
+    interrupt = KeyboardInterrupt()
+    monkeypatch.setattr(module, step, raises(interrupt))
+    raised = fail(monkeypatch, MemoryError("made by the test"))
+    assert linked(raised) == [interrupt]
+
+
+# Row 4c: groups.
+
+
+def group(text: str, members: list[Exception]) -> Exception:
+    try:
+        cls = ExceptionGroup
+    except NameError:  # Python 3.10
+        from exceptiongroup import ExceptionGroup as cls
+    made: Exception = cls(text, members)
+    return made
+
+
+def the_places_left_out(error: BaseException) -> str:
+    return re.sub(r" at [\w.]+:\d+(?: > [\w.]+:\d+)*", "", str(error))
+
+
+@everywhere
+def test_a_group_stays_a_group(fail: Place, monkeypatch: pytest.MonkeyPatch) -> None:
+    secrets = Secrets()
+    try:
+        raise OverflowError(secrets.token)
+    except OverflowError as exc:
+        member = exc
+    inner = group(secrets.user, [OSError(5, secrets.token)])
+    raised: Any = fail(monkeypatch, group(secrets.token, [secrets.carried_by(member), inner]))
+
+    assert type(raised) is type(inner)
+    assert the_places_left_out(raised).startswith("ExceptionGroup [OverflowError; ExceptionGroup [OSError 5]]")
+    assert f"[OverflowError at {__name__}:" in str(raised)
+    assert [type(one) for one in raised.exceptions] == [OverflowError, type(inner)]
+    assert type(raised.exceptions[1].exceptions[0]) is OSError
+    assert secrets.found(shown(raised)) == set()
+
+
+@everywhere
+def test_the_text_of_a_group_tells_how_many_members_are_left_out(fail: Place, monkeypatch: pytest.MonkeyPatch) -> None:
+    raised: Any = fail(monkeypatch, group("", [KeyError(n) for n in range(12)]))
+    assert the_places_left_out(raised).startswith("ExceptionGroup [" + "KeyError; " * 5 + "7 not shown]")
+    assert len(raised.exceptions) == 5
+
+
+@everywhere
+def test_a_group_at_the_depth_limit_says_that_it_had_members(fail: Place, monkeypatch: pytest.MonkeyPatch) -> None:
+    error = group("", [OverflowError(), KeyError()])
+    for _ in range(3):
+        error = group("", [error])
+    raised: Any = fail(monkeypatch, error)
+
+    nested = "ExceptionGroup [ExceptionGroup [ExceptionGroup [ExceptionGroup [2 not shown]]]]"
+    assert the_places_left_out(raised).startswith(nested)
+    innermost = raised.exceptions[0].exceptions[0].exceptions[0]
+    assert (type(innermost), str(innermost)) == (Exception, "ExceptionGroup [2 not shown]")
+
+
+# Rows 6 and 6b: the login in the URL.
+
+
+@pytest.mark.parametrize(
+    ("url", "masked"),
+    [
+        ("http://{user}:{first}@127.0.0.1:1/x", "http://***@127.0.0.1:1/x"),
+        ("http://{user}@127.0.0.1", "http://***@127.0.0.1"),
+        ("http://{user}:{first}@{second}@h", "http://***@h"),
+        ("http://{user}:{first}/{second}@h:1", "http://***@h:1"),
+        ("HTTPS://{user}:{first}@[::1]:1", "HTTPS://***@[::1]:1"),
+        ("{user}:{first}@127.0.0.1:1", "***@127.0.0.1:1"),
+        ("//{user}:{first}@h", "***@h"),
+        ("http:/{user}:{first}@h", "***@h"),
+        ("http://{user}:\n{first}@h", "http://***@h"),
+        ("http://h/~a@b/c", "http://***@b/c"),  # a password with a "/" cannot be told from it
+        ("http://127.0.0.1:1/x", "http://127.0.0.1:1/x"),
+        ("127.0.0.1:1", "127.0.0.1:1"),
+    ],
+)
+def test_the_client_shows_its_url_without_the_login(url: str, masked: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    secrets = Secrets()
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **options: None)  # some of these cannot be used
+    client = IntrospectionClient(url.format(user=secrets.user, first=secrets.halves[0], second=secrets.halves[1]))
+    assert repr(client) == f"IntrospectionClient(url={masked!r}, auth_mode='none')"
+
+
+def test_a_refused_timeout_does_not_show_the_login_of_the_url() -> None:
+    secrets = Secrets()
+    raised = left(lambda: IntrospectionClient(f"http://{secrets.login}@h", timeout=0))
+    assert str(raised) == "timeout has to be a finite number of seconds above 0"
+    assert secrets.found(shown(raised)) == set()
+
+
+def test_a_url_that_is_no_text_is_not_shown() -> None:
+    secrets = Secrets()
+    raised = left(lambda: IntrospectionClient(f"http://{secrets.login}@h".encode()))  # type: ignore[arg-type]
+    assert type(raised) is TypeError
+    assert secrets.found(shown(raised)) == set()
