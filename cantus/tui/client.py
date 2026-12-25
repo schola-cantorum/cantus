@@ -289,7 +289,7 @@ class IntrospectionClient:
             proxy cannot be parsed.
         ImportError: A SOCKS proxy is set, and the package httpx needs for it is missing.
         OSError: The certificates that ``SSL_CERT_FILE`` names cannot be loaded. A mistake in
-            ``SSL_CERT_DIR`` shows only when a request to an ``https`` server fails.
+            ``SSL_CERT_DIR`` raises nothing here; a request to an ``https`` server can fail later.
         RuntimeError: Something else failed, and what it was could not be told.
     """
 
@@ -315,7 +315,7 @@ class IntrospectionClient:
         self._timeout = timeout
         self._running: dict[asyncio.Task[FetchResult], anyio.CancelScope] = {}
         self._closed = False
-        # What cannot be used fails here, not at the first request. The step that fails tells the reason:
+        # What is found to be unusable fails here, not at the first request. The step that fails tells why:
         # the text of an exception can hold a secret, and its type does not say what setting it was.
         steps: tuple[tuple[Callable[[], object], tuple[type[Exception], ...], str | None], ...] = (
             (lambda: _try_token(auth_mode), (ValueError,), _NO_TOKEN.get(auth_mode)),

@@ -35,8 +35,8 @@ def run_tui(
         poll_interval: Seconds between automatic refresh ticks.
 
     Raises:
-        SystemExit: With status 1. The token, the URL, the proxy settings or the certificates cannot
-            be used, which one line on stderr says before anything is drawn; or the app crashed, and
+        SystemExit: With status 1. The token, the URL, the proxy settings or the certificates were
+            found unusable, which one line on stderr says before anything is drawn; or the app crashed, and
             Textual has printed the traceback. Nothing is raised when the user leaves.
     """
     status = _run_to_the_end(url, auth_mode=auth_mode, poll_interval=poll_interval)

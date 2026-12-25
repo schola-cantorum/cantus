@@ -227,7 +227,7 @@ Before the implementation no other one was found: by this session in `tests/tui`
 ## Not covered
 
 - **Textual's own header** (handover of T-0055, from reading only): six drags over the tall header, then `Ctrl+C`, did not end the app on Textual 8.2.8 (`probes/header.txt`). The title is one line high there, so a selection cannot begin below its text. Not reproduced, no row.
-- **`SSL_CERT_DIR`** that is missing, empty or a file is accepted by Python; the TUI starts, and an `https` server fails with a certificate error, `down (server unreachable)` on the screen. Run with httpx 0.29.0 and 0.27.0 after the coordinating session had found it.
+- **`SSL_CERT_DIR`** that is missing, empty or a file is no error when the client is made; the TUI starts, and an `https` server can fail with a certificate error, `down (server unreachable)` on the screen. httpx 0.27.0 ignores a path that is no folder (read) and uses its own certificates. Run with 0.29.0 and 0.27.0 against a server on loopback, after the coordinating session had found it.
 - **A log file for TLS keys that cannot be written** (`SSLKEYLOGFILE`) fails in the same step as the certificates, so the line names the wrong setting (`probes/matrix.txt`, "keylog"). It is a tool for developers; the text is the user's.
 - **A program that turns on logging at INFO** gets httpx's line for each request with the whole URL, a password in it too. The same before this ticket; `cantus tui` never turns logging on.
 - **A URL typed without `--url`** is repeated by argparse, `unrecognized arguments: …`, status 2, as anything typed there is, a token after `--auth-mode` as well.
