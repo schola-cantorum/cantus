@@ -10,7 +10,7 @@ Base `945850b`, reviewed at `9b6a8bd`. Two fresh `harness-reviewer` runs (`claud
 | S-2 | the doubled replacement: reason incomplete and not written down | fixed: written down in `_without_values`. The guard stays with the callers: the settled design asks for callers that are safe whatever the replacement does |
 | S-3 | "0.7.1 prints a report in all these cases" is untrue | fixed on both pages |
 | S-4 | "`NO_PROXY` alone does not help" is untrue for a bad `NO_PROXY` | fixed: only when the proxy itself cannot be used; the settings of the system are named |
-| S-5 | no coverage report before stage 6, status `todo` | right; the same as in T-0055. Both are in the ticket now, too late |
+| S-5 | no coverage report before stage 6, status `todo` | right; the same as in T-0055. The status was set after stage 6, the report written with the last measurements |
 | S-6 | records and tests of other tickets on this branch | stays: the brief of the coordinating session asks for all three (T-0055's merge note, the note in OQ-027, the two tests); named in the pull request |
 | S-7 | one word for certificate and credential on the zh-tw page | fixed: 「TLS 憑證」 |
 | S-8 | "not the original message" is said of every crash | fixed: only for errors of the connection |
@@ -26,7 +26,7 @@ Base `945850b`, reviewed at `9b6a8bd`. Two fresh `harness-reviewer` runs (`claud
 | S-20, S-21 | repeated texts, names, a page test run twice, no `importorskip`, skipped cases | fixed, but for the texts: each file states what it expects by itself |
 | S-22 | docstring and a weak assertion of the harness | fixed |
 | S-23 | special cases for `socks-crash` | fixed. `bad-token` stays: TR-85 names it |
-| S-24 | a mutation's needless call; the contract list is not in the ticket | fixed |
+| S-24 | a mutation's needless call; the contract list is not in the ticket | the call is gone; the list was copied into the ticket before the pull request |
 
 ## Dispositions: Spec
 
@@ -74,6 +74,33 @@ One fresh `harness-reviewer`, both axes. No high finding, no new error in the pr
 | D-13 | a sentence of the zh-tw page | fixed |
 | D-14 | no `noqa` | dropped: the locked ruff does not ask for it |
 | D-15 | two statements without evidence | the real 0.7.1 was run against a loopback server: with a line break and with a space at the end of the token it shows `down (server unreachable)`, with the same token alone `up`. The time of a full harness run is measured in stage 8 |
+
+## Second review, `6b09ef3..c1b6cd8`, with the false-positive pass of stage 7
+
+One fresh `harness-reviewer`. No high or medium finding, no error in the product. Fixed in `21c086b`, tests only.
+
+| Id | Finding | Disposition |
+|---|---|---|
+| DR-1 | the test of S1 decides nothing on Python 3.10 and 3.11, because these refuse JSON of that depth | fixed: an injected client gives the data; see the third review |
+| DR-2 | "3.10 does not" holds for 3000 levels only | the security report says what was run |
+| DR-3 | after the second answer the data is in plain variables again | not changed: no way was found that something fails there; "Changes" of the plan says "while it waits" |
+| DR-4 | a crash of a trace request prints the server's run id in full, up to 64 KB, or 1 MiB when the token has just become unusable | not changed: escaped, not nested, the app ends; as before this ticket. The security report no longer says that a report has no megabytes of the server |
+| DR-5, DR-6, DR-8 | the timer can come before the key; 20 s are short; a weak mark | fixed |
+| DR-7 | records | done; the fixed `RuntimeError` is in the contract list |
+| DR-9 | S3 is not exact: whatever httpx can take for a port, an empty one too; the same for the address of a proxy | "Not covered" corrected |
+
+## Third and fourth review, `c1b6cd8..21c086b` and `21c086b..c78ca26`, tests only
+
+One fresh `harness-reviewer` each. No product file or page changed after `c1b6cd8`.
+
+| Id | Finding | Disposition |
+|---|---|---|
+| 3-F1, F2, F7 (P1, P2) | on 3.10 the test still decides nothing: Rich gives up on such data by itself | fixed in `c78ca26`: the text of the answer must not be in the report. Run with the fix of S1 bypassed: both tests fail on 3.13 and on 3.10 |
+| 3-F3, F4, F5 | an assertion where it says nothing, its message, a comment | fixed |
+| 3-F6 | the way through the real client is no longer tested | fixed: the case `health` |
+| 4-F1, F2 | `health` is not told from `refresh` by an assertion; a message | not changed: that the first answer is not shown has two tests of its own |
+| 4-F3 | "before 3.12" was run on 3.10, not on 3.11 | right |
+| 4-F4 | row 13 of the plan does not name `health` | noted here |
 
 **A test that depends on the order.** `tests/cli/test_auth_mode_mapping.py::test_bearer_kebab_maps_to_bearer_enum` fails when `tests/serve` runs before `tests/cli`. The same on `945850b`: 1 failed and 1389 passed in that order, 1390 passed in the usual one. Not of this ticket.
 
@@ -565,3 +592,309 @@ docstring 說一定是 1，程式丟 `app.return_code`，CLI 又固定回傳 1�
 - **完整讀過：** 修正的 diff、`manifest.txt`、`stage6.md`、`test-plan.md`、T-0054 的票、`ticket-rules.md`、`mutations.py`、`verdict.py`、`run.py`、`client.py`、`tui/__init__.py`、`tui/app.py`、`cli.py`、兩個 TUI 頁、`leaks.py`、`test_no_secret.py`、`test_crash.py`、`test_cli_tui.py`、`test_install_hints.py`、`test_tui_page.py`、`tests/tui/conftest.py`、`test_exception_policy.py`、ADR-0002、`review.md`、`runtime.md`、`badtoken.txt`、`edge.txt`。AGENTS.md 由系統載入。
 - **讀了部分：** `test_inspector.py`（開頭與結尾）、`test_internal_paths_silent.py:375-407`、`workflow.md` 的「Fixes after stage 6 or 7」附近、`spec.en.md` 與 `traceability.md` 的 AC-14／TR-55、56、82、83、本機 `.venv` 的 httpx（`_urlparse`、`_utils`、`_client` 片段）與 Textual 8.2.8（`pilot.py`、`app.py` 片段）。`red-green.txt`、`challenger.md`、`test_harness.py`、probe README、CHANGELOG 只看搜尋結果。
 - **沒讀：** httpx 0.27.0 與 0.7.1 的原始碼、`loopback.py`、`held.py`、commit message 內文、其餘 probes。沒有看到 mutation 或完整測試在 `6b09ef3` 上的執行紀錄。
+
+### T-0054：stage 7 修正的 delta review（A）＋ S1 到 S6 誤報過濾（B）
+
+我只有讀檔工具，沒有執行測試、mutation 或 git。「實測」都引自紀錄，其餘是讀程式碼推得的。
+路徑前綴 `<repo>` = `<repo>`。
+
+#### 結論
+
+- **A：high 0、medium 0、low 5、info 4。** 產品程式碼沒有找到新的錯誤，`_Kept` 做到了它說的事。
+- **最值得處理的是 DR-1**：S1 的新測試不檢查「第一個回應真的被接受」，所以在 CI 三個 Python 版本中的兩個（3.10、3.11）必定空過。
+- **B：S1 到 S6 都是真的，嚴重度都同意。** 處置有五項合理；S5 的「留給 T-0057」還沒有寫進 T-0057。
+
+---
+
+#### A. Delta review
+
+##### 指定問題的答案
+
+**1. 第二個請求進行或失敗時，第一個回應還會被畫出來嗎？不會。**
+- Textual 用 `Traceback(show_locals=True, locals_max_length=5)`，從 `Worker._run` 的 frame 往下畫（`textual/app.py:3285-3296`、`worker.py:369-384`）。
+- `_fetch` 這時的區域變數只有 `self` 和 `kept`。`snap`、`snapshot`、`health`、`sessions` 還沒有賦值，不會出現在 `f_locals`。
+- `_Kept` 沒有 `__rich_repr__`，也不是 dataclass、attrs、namedtuple 或容器，所以 Rich 走 `to_repr`，只印 `<cantus.tui.app._Kept object at 0x…>`（`rich/pretty.py:601-615, 868-869`）。
+- `App` 與 `Worker` 的 `__rich_repr__` 都不含資料。
+
+**2. 順序和以前一樣嗎？一樣。**
+- 順序仍是 snapshot → `_unwanted()` → health → `_unwanted()` → 開始畫。
+- `snap = kept.result` 只是取屬性。從第 274 行到 `_start_trace` 沒有 `await`（`app.py:268-311`）。
+
+**3. 其他跨 `await` 持有回應的 frame：沒有會造成同樣失敗的。**
+
+| Frame | 結果 |
+|---|---|
+| `app._fetch_trace` | 只有一個 `await`，等待時 `result` 還不存在；`run_id` 是字串，見 DR-4 |
+| `client._get` | 健康檢查那次呼叫只有自己的 `task`，它的 `repr` 是已清理的例外 |
+| `client._fetch` | 不持有回應 |
+| `client._exchange` | 持有 `body`，`finally` 裡也有 `await`，但它的 frame 不會離開：新例外在 `_fetch` 才 raise |
+| `client.workflow` | `run_id`、`segment` 是字串，Rich 截到 80 字元 |
+| eager task 下的 trace | traceback 從內層的 `Worker._run` 開始，不含外層 `_fetch` 的 frame |
+
+**4. 註解與 docstring**
+- `_Kept`、`_without_values`、`Raises: RuntimeError`、「Textual calls the `on_mount` of every class」都屬實。
+- 測試的「Python 3.12 and later」需要加但書，見 DR-1、DR-2。
+
+**5. 其他修正**
+- D-2、D-4、D-5、D-6、D-7、D-8、D-9、D-12、D-13 讀起來都成立。
+- D-3 成立，附註見 DR-5、DR-8。D-1 尚待，見 DR-7。
+
+##### 發現
+
+**DR-1（low，信心 high）S1 的測試可以空過**
+- 位置：`<repo>/tests/tui/test_crash.py:350-382`
+- 證據：斷言只看狀態 1、`Traceback`、`MemoryError at `、沒有 `RecursionError`。健康檢查一定會丟 `MemoryError`，所以第一個回應就算被拒絕，四項照樣成立。會空過的情況：
+  - Python 3.10、3.11：3000 層會變成 `invalid JSON`。CI 的矩陣是 3.10、3.11、3.12（`<repo>/.github/workflows/test.yml:52`），只有 3.12 真的測到。
+  - Windows：3.12 與 3.13 的 C 遞迴上限是 3000（本機 `pystate.h`：3.12 第 265-266 行、3.13 第 211-214 行，ARM64 是 1000），而這份 JSON 有 3001 層。
+  - 機器很慢，第一個請求超過 5 秒：snapshot 變成 `timed out`，測試仍會通過。
+- 影響：在這些環境把 `_Kept` 拿掉，測試還是綠的。
+- 建議：
+  - 讓子程式印出 `snapshot` 的 `ok`。3.12 以上斷言它為真，其他版本明確 skip。
+  - 在 `ELSEWHERE` 的「between two answers」加 `"FetchResult(" not in ended.err`。它不依賴 JSON 深度，每個版本都能守住 `_Kept`。這次剛好把該處原本的 `snap = FetchResult(` 斷言拿掉，沒有補上反向的斷言。
+
+**DR-2（info，信心 medium）「3.10 不會」只對 3000 層成立**
+- 位置：`<repo>/.proj.specs/0005-tui-availability/review/security-T-0054.md:10`、`reports/T-0054/test-plan.md:210`、`test_crash.py:368`
+- 證據：3.11 以前，JSON 解析與 Rich 的 `_traverse` 共用約 1000 的遞迴上限。`_traverse` 從較深的堆疊開始，每層還要再呼叫輔助函式。所以可能有很窄的一段深度（推估 950 到 986 層），JSON 收得下而 Rich 畫不出。這是推論，沒有執行。
+- 另外，紀錄只寫了 3.13 與 3.10 的實跑；3.12 沒有看到紀錄。
+- 影響：修法不分版本，產品沒有問題，只是敘述太滿。
+
+**DR-3（info，信心 high；沒有找到觸發方式）第二個回應到了之後，資料仍在 frame 裡**
+- 位置：`<repo>/cantus/tui/app.py:274-311`、`:319-322`、`:334`、`:340-368`
+- 證據：這一段的 `snap`、`snapshot`、`sessions`、`health` 都是普通變數。`_draw` 只保護各 pane 的更新；`_start_trace` 自己的部分、`_rebuild_sessions` 的頭尾，以及 `pane.mark_malformed()` 不在保護內。
+- 影響：這裡若有沒料到的例外，會得到和 S1 相同的結果。我讀了 `current_run_id`、`has_selection`、`current_session`、`mark_malformed`，沒有找到 server 能觸發的路徑。
+- 建議：不必改程式。在計畫寫明 `_Kept` 只涵蓋等待的那一段。
+
+**DR-4（low，信心：機制 high、實際發生 low）trace 請求當掉時，server 取的 run id 會整個印出**
+- 位置：`<repo>/cantus/tui/app.py:237-246, 368`
+- 證據：`_run` 的區域變數 `work` 是 `functools.partial(self._fetch_trace, run_id)`。Rich 只截短 `str` 與 `bytes`，`partial` 的 `repr` 不會截。
+- 上限：httpx 拒絕超過 65,536 字元的 URL，所以 id 最多約 64 KB。若例外在建 URL 之前就丟出，例如執行中 token 變壞，id 可以接近 1 MiB。
+- 影響：
+  - 報告變長，但不會遞迴，控制字元也有跳脫，程式會正常結束。
+  - `security-T-0054.md:10` 的「報告也因此不再有數 MB 的 server 資料」只對 refresh 成立。
+  - `_in_background` 的註解已經為 `description` 避開同一個問題，這裡漏了。
+- 是否新引入：不是這次的 diff。
+
+**DR-5（low，信心 low-medium）「a key」可能偶發失敗**
+- 位置：`<repo>/tests/tui/test_crash.py:320-332, 346-347`
+- 證據：`armed` 設為真之後，如果 2 秒一次的 `_tick` 比 `r` 先到，當掉的 frame 是 `_tick`，不是 `action_refresh`，新斷言就會失敗。`Breaks` 還會啟動兩個計時器，因為基底的 `on_mount` 會跑兩次。
+- 影響：只會誤紅，不會誤綠，時間窗也很短。
+- 建議：`Breaks(url=url, poll_interval=60)`。
+
+**DR-6（low，信心 low）20 秒的上限會把慢機器說成產品錯誤**
+- 位置：`<repo>/tests/tui/test_crash.py:378-380`
+- 證據：其他子行程的上限是 60 秒，這個是 20 秒，包含啟動 Python、匯入 Textual、載入憑證。`mutations.py` 會同時跑 6 份。逾時訊息固定是「the app did not end」。
+- 建議：改用 60 秒。只有真的失敗時才會多等。
+
+**DR-7（low，信心 high）紀錄尚未補齊**
+- `<repo>/.proj.specs/0005-tui-availability/reports/T-0054/stage6.md:13, 29`：S-5 仍寫「Both are in the ticket now」，S-24 仍寫「fixed」。同檔 D-1 已承認不是如此，原來兩列沒有改正。
+- 票的 Comments 目前仍沒有 coverage report、契約清單，也沒有連到 `security-T-0054.md`；`SKILL.md` 第 3 節要求後者。D-1 說會在 PR 之前補，請把安全報告的連結一起列入。
+- `test-plan.md:215` 的契約清單沒有提固定文字的 `RuntimeError`，但這次把它寫進了 class 的 `Raises`。T-0057 照清單寫會漏掉。
+
+**DR-8（info，信心 high）「between two answers」的標記偏弱**
+- 位置：`<repo>/tests/tui/test_crash.py:346`
+- 證據：Rich 會印 frame 前後各 3 行原始碼。`app.py:269` 本來就有 `self._unwanted()`，所以即使當在第 271 行，`_unwanted` 也會出現。
+- 影響：實際上不會空過，因為 `MemoryError` 只來自那個覆寫。DR-1 建議的反向斷言可以一併補強。
+
+**DR-9（info，信心 high）S3 的敘述不精確**
+- 位置：`test-plan.md:233`、`security-T-0054.md:12`
+- 證據：真正的條件不是「密碼以數字開頭」，而是第一個 `/`、`?`、`#` 之前整段可以當 port，**或是空的**。
+  - `http://u:/ab@host` 的 port 是空字串，httpx 視為沒有 port（`httpx/_urlparse.py:405`），一樣會連到主機 `u`。
+  - `http://u:12ab/x@host` 反而會被拒絕並印出說明行。
+- 同樣的誤判也適用於 proxy 變數：`HTTP_PROXY=http://u:12/ab@proxy` 會把 `u` 當成 proxy 主機，帶 token 的請求會往那裡送。紀錄沒有提到這一點。
+
+---
+
+#### B. S1 到 S6 的獨立判定
+
+| 編號 | 是真的嗎 | 嚴重度 | 處置 |
+|---|---|---|---|
+| S1 | 是 | LOW，同意 | 合理，修法有效 |
+| S2 | 是 | LOW，同意；信心應為高 | 可接受，建議讓使用者知道 |
+| S3 | 是 | LOW，同意 | 合理，敘述要修（DR-9） |
+| S4 | 是，屬於文件敘述 | INFO，同意 | 合理 |
+| S5 | 是 | INFO，同意 | 方向對，但沒有落實 |
+| S6 | 是 | INFO，同意 | 合理 |
+
+**S1**
+- `_fatal_error` 先建 `Traceback`，之後才呼叫 `_close_messages_no_wait()`。前者丟出 `RecursionError` 時，後者不會執行，程式就不結束。這與你實跑的結果相符。
+- LOW 正確：server 單獨做不到，因為還需要一個沒料到的例外，而且沒有祕密外洩。
+- 修法直接移除原因，沒有改到公開的 `FetchResult`，比原報告建議的 `field(repr=False)` 影響小。第二種形式（很寬的 JSON）也一併解決。
+- 剩餘範圍見 DR-3、DR-4，測試的強度見 DR-1。
+
+**S2**
+- `client.py:447-453` 只接 `httpx.HTTPError` 與 `ssl.SSLError`；`socks_proxy.py:61-64, 81-83, 97-99` 會丟 socksio 的例外或 `AssertionError`。
+- `reports/T-0054/probes/socks.txt` 有實測：`close` 與 `odd` 兩種都是 `ProtocolError`，狀態 1，祕密 0 次。所以信心可以從「中」改成「高」。
+- 不改有依據：AC-14 規定沒料到的例外會結束程式，契約清單也寫了。
+- 兩點請告知使用者：
+  - 計畫自己寫著使用者沒有讀過它。
+  - 說明頁把 `pip install socksio` 列為修法，會讓更多學生走到這裡。
+
+**S3**
+- 三種情形讀 `_urlparse.py:106-134, 395-419` 與 `_masked` 都成立。
+- 「無法可靠分辨」成立：`http://名稱:12345` 是完全合法的網址。在主機之後拒絕 `@` 會擋掉合法路徑，這個取捨合理。
+- 「隨 S1 的修正消失」對等待第二個回應時的當掉成立，那是目前唯一找得到的路徑；DR-3 的那一段不在內。
+- 可選的低成本改善：在頁面說明密碼裡的 `/`、`?`、`#`、`@` 要做 percent-encoding。
+
+**S4**
+- `tui.md:137` 說的是「the report of a crash」，`Ctrl+C` 不是當掉。Python 自己的 traceback 也沒有變數。
+- 我也沒有找到會印出 token 的實際路徑。計畫的「Where the promise ends」已記錄。
+
+**S5**
+- CHANGELOG 第 88 行確實概括說了「只要當掉就當作已外洩」，第 86 行也提到「無效的 port」，所以多揭露的內容很少。
+- 第 87 行說安裝 `socksio`「能避免當掉」，和 S2 的實測不完全相符，這點也是真的。
+- **問題：** 處置寫「那一句留給 T-0057」，但 `<repo>/.proj.tickets/0005-tui-availability/T-0057-changelog-and-migration-guide.md` 全文沒有這件事，也沒有提到 `socksio`。T-0057 只依各票的契約清單工作，會漏掉。請在 T-0057 加一則 Comment，或寫進 T-0054 的契約清單。
+
+**S6**
+- `cli.py:181-190` 的 `choices` 會讓 argparse 重複輸入的值。那是使用者自己剛輸入的內容，也是舊有行為。`test-plan.md:230` 已補上例子。
+
+---
+
+#### 讀了什麼、沒讀什麼
+
+**完整讀過**
+- 修正的 diff
+- `cantus/tui/` 的 `app.py`、`client.py`、`__init__.py`
+- `tests/tui/` 的 `test_crash.py`、`test_no_secret.py`、`leaks.py`、`loopback.py`
+- `stage6.md`、`security-T-0054.md`、`test-plan.md`、`mutations.py`
+- T-0054 與 T-0057 的票、`docs/site/tui.md`
+- `review.md`、`runtime.md`、`security-review/SKILL.md`（AGENTS.md 由系統載入）
+
+**讀了部分**
+- `test_inspector.py`（開頭與最後約 75 行）
+- `widgets.py`（`SessionsPane` 到 `_Headed`、各 `mark_malformed`）、`cli.py:165-209`、`_text.py` 的 `is_id`
+- `workflow.md`（Fixes after stage 6 or 7 到 stage 9 開頭、輕量路徑與發版）
+- `spec.en.md:15-229`、`CHANGELOG.md:1-130`、`red-green.txt` 第 95 行以後、`socks.txt`（搜尋結果）、T-0053 的票第 86-93 行
+- `.venv` 的 Textual 8.2.8（`app.py`、`worker.py`）、Rich（`traceback.py`、`pretty.py`）、httpx `_urlparse.py`、httpcore `socks_proxy.py`
+- 本機 Python 3.12、3.13 的 `pystate.h`（搜尋結果）
+
+**沒讀或沒有驗證**
+- 上游的 `references/upstream-security-review.md`、`challenger.md`、其餘 `probes/`、`held.py`、`traceability.md`、`ticket-rules.md`
+- `docs/site/zh-tw/tui.md` 只看 diff 裡的那一句
+- httpx 0.27.0、Textual 8.0.0、Python 3.10 與 3.12 的實際行為
+- diff 的範圍是否真的等於 `6b09ef3..HEAD`：我沒有 git，依你的說明
+- 沒有看到 mutation 或完整測試在目前 HEAD 上的執行紀錄；`red-green.txt` 只記到 S1 修正後的 4 passed
+
+#### T-0054 delta review（`c1b6cd8` → HEAD，只有 `tests/tui/test_crash.py`）
+
+**結論：** 沒有 P0。P1 一項（F1），P2 六項（F2～F7）。上次的四項中，(3)、(4) 已修好；(2) 有效，但三個案例裡只有一個真的測到；(1) 在 Python 3.10 仍未解決。
+
+我只有讀檔工具，沒有跑測試。3.10 的行為來自你給的實跑結果，加上讀 rich 原始碼的推論。
+
+##### F1（P1，信心高；3.11 為推論，信心中）3.10 上「app 沒有結束」的測試仍然抓不到退化
+- **位置：** `tests/tui/test_crash.py:349-375`
+- **證據：** 你的實跑顯示，繞過 `_Kept` 後 3.10 只有另一個測試失敗，這個測試照樣通過。所以 finding (1) 說的「在 3.10 沒有測到東西」還在，只是原因換了。
+- **推論的原因：** 問題不只在 JSON 深度。
+  - rich 的 `_safe_isinstance`（`rich/pretty.py:161-168`）會吞掉 `RecursionError` 並回傳 `False`，接著 `to_repr`（`:611-614`）也吞掉，印成 `<repr-error …>`。
+  - 3.10、3.11 的 C 與 Python 遞迴共用同一個上限，所以會這樣降級，app 正常結束。3.12 起兩者分開，`RecursionError` 才會傳出去。
+- **影響：** 產品在 3.10 沒有這個缺陷，不是漏洞。但「注入 client 後各版本都測得到」不成立。
+- **建議：** 在 375 行後加 `assert "FetchResult(" not in ended.err`。3.10 上繞過 `_Kept` 時，`snap` 或 `kept` 應該會印出 `FetchResult(`，測試就會變紅。我查過 `app.py:268-274` 附近會印出的原始碼行，沒有這個字串；`-c` 程式的原始碼 rich 也不印（`rich/traceback.py:805-807`），所以不會誤判。請用 mutation 在 3.10 確認。若不加，就在 docstring 寫明這個測試只在 3.12 以上有鑑別力。
+
+##### F2（P2，信心高）docstring 與安全紀錄的原因不完整
+- **位置：** `tests/tui/test_crash.py:369`；`.proj.specs/0005-tui-availability/review/security-T-0054.md:10`
+- **證據：** 安全紀錄寫「3.10 不會，因為它不接受這麼深的 JSON」。現在直接注入深層資料，3.10 的 app 仍會結束，所以 JSON 解析不是唯一原因。docstring 也只把版本差異歸給 server 的 JSON，讀者會以為注入資料後各版本都有鑑別力。
+- **建議：** 兩處補上「3.12 之前 Rich 自己會降級」，與 F1 一起改。
+
+##### F3（P2，信心高）`FetchResult(` 斷言在三個案例中有兩個是空的
+- **位置：** `tests/tui/test_crash.py:346`
+- **證據：** `on_mount` 與 `a key` 當掉時，traceback 的 frame 不含 `_fetch`，本來就不會有 `FetchResult`。只有 `between two answers` 測得到，你的 mutation 結果也證明它有效。
+- **影響：** 沒有錯，但看起來像三個案例都有保護。
+- **建議：** 只在該案例斷言，或加一句註解。
+
+##### F4（P2，信心高）斷言訊息與實際時間點不符
+- **位置：** `tests/tui/test_crash.py:346`
+- **證據：** 訊息說「while the next answer is awaited」。實際上是在 `app.py:269` 的 `_unwanted()` 當掉，這時 `health()` 還沒呼叫（`:271`）。真正在等第二個回應時當掉的是 `ODD_ANSWER`，而它沒有這個斷言。
+- **建議：** F1 的建議會補上這個缺口。訊息可改成「after the first answer」。
+
+##### F5（P2，信心高）`# as above` 註解因這次修改變成不正確
+- **位置：** `tests/tui/test_crash.py:330`，指向 `:110`
+- **證據：** `:110` 說「when `r` came too early, the next refresh brings it」。這裡的 `poll_interval` 改成 60 秒，`crashed()` 最多等 30 秒（`:69-75`），下一次輪詢不會來。
+- **影響：** `r` 若遺失，pilot 會直接返回而沒有 `exit()`，app 繼續跑到 60 秒，最後是未處理的 `TimeoutExpired`，不是可讀的斷言失敗。測試不會誤過，機率也低。
+- **建議：** 改掉註解，並在後面加 `pilot.app.exit()`，與另外兩個程式（`:111`、`:173`）一致。
+
+##### F6（P2，信心中）少了「真正的 client、第二個請求當掉」的端到端路徑
+- **位置：** 舊版 `ODD_ANSWER` 與 `loopback` 的部分已刪除
+- **證據：** 舊測試是第一個回應經由真正的 `IntrospectionClient` 成功，`/health` 才在 transport 層丟 `MemoryError`。
+  - `CRASHES` 與 `COMMAND` 的 `refresh` 讓所有請求失敗，所以停在第一個請求。
+  - `trace` 讓 workflow 請求失敗。
+  - 我沒有找到其他「snapshot 成功、`/health` 當掉、再看整份報告」的測試。沒有逐一讀完 `test_no_secret.py`；其中 `:561` 有以 `health` 為參數的案例，但不在這個檔的 `app.run()` 報告測試裡。
+- 「真正的 client 在 3.12 以上會接受 3000 層 JSON」這個前提，現在也沒有測試。`test_client.py:199,220` 只測解析失敗的情況。
+- **影響：** 小。祕密替換與 `_Kept` 各自有測試，缺的是兩者合起來的路徑。
+- **建議：** 可接受不補，但在紀錄寫一句。若要補，在 `COMMAND` 的 `what` 加一個只讓 `health` 失敗的值最省。
+
+##### F7（P2，信心高）`"RecursionError" not in ended.err` 幾乎沒有鑑別力
+- **位置：** `tests/tui/test_crash.py:375`
+- **證據：** 3.13 退化時會先逾時，走不到這行。3.10 退化時 rich 印的是 `str(error)`，即 "maximum recursion depth exceeded…"，不含類別名稱。
+- **建議：** 以 F1 的斷言取代或並列。
+
+##### 查過沒有問題的地方
+- **"a key"：** `armed` 在按鍵前才設定，`poll_interval=60` 排除計時器先到。`action_refresh` 一定呼叫被覆寫的 `_start_refresh`，即使另一個 refresh 還在跑也會丟例外。
+- **`ODD_ANSWER` 沒有時間依賴：** 不靠 pilot、按鍵或 server，第一次 refresh 就當掉。假 client 沒有 `workflow` 也無妨，因為在 `_start_trace` 之前就結束。
+- **60 秒上限：** 足以涵蓋 `crashed()` 的 30 秒與啟動時間；退化時 3.13 的失敗會多等到 60 秒，可接受。
+- **`"MemoryError at "` 放寬成 `"MemoryError"`：** 合理。「at」是真正的 client 加上的，注入的 client 不會有；`CRASHES` 仍斷言嚴格版本（`:157`）。
+- **`mutations.py:65`：** 篩選字串仍對得上兩個測試名稱。只在 3.10 跑時，這個 mutation 只靠 `crash_of_the_app` 抓到。
+- **移除的 import 與 `timeout` 參數：** 檔內沒有殘留使用。
+
+##### 讀過的檔案
+- **完整讀過：** diff、`tests/tui/test_crash.py`、`cantus/tui/app.py`、`docs/agents/runtime.md`、`docs/agents/review.md`。`AGENTS.md` 由系統載入。
+- **讀了相關段落：** `docs/agents/workflow.md`、`.venv` 的 `rich/pretty.py`、`rich/traceback.py`、`textual/app.py`、`textual/worker.py`。
+- **只看搜尋結果：** `mutations.py`、`security-T-0054.md`、`test-plan.md`、`stage6.md`、其他 TUI 測試。
+- **沒有的證據：** 3.10 環境的 rich 與 textual 原始碼不在這個 checkout，F1 的原因假設它們與 3.13 的 `.venv` 行為相同。
+
+### T-0054 差異審查（tests-3.diff，21c086b..HEAD，只有 tests/tui/test_crash.py）
+
+**結論：沒有 P0／P1，五項改動都正確。有 1 項 P2 建議修，另有 3 項可改可不改的小事。**
+
+我只讀檔，沒有執行測試；3.13／3.10 與繞過 `_Kept` 的結果引用你的說明。
+
+已讀：
+- diff、`tests/tui/test_crash.py`、`cantus/tui/app.py`、`cantus/tui/client.py`
+- `docs/agents/review.md`、`docs/agents/runtime.md`、workflow.md 的「Fixes after stage 6 or 7」
+- `.venv`（3.13）裡 Rich 與 Textual 的相關段落，以及 test-plan 與 security-T-0054.md 的相關行（只用搜尋）
+
+以下 `test_crash.py` 指 `<repo>/tests/tui/test_crash.py`。
+
+#### Findings
+
+**F1（P2，信心高）"health" 案例的斷言分不出它和 "refresh"**
+- 位置：`test_crash.py:216`、`:255`、`:289-296`
+- 證據：
+  - `test_a_crash_ends_with_a_failing_status` 對兩者做相同檢查：狀態 1、`Traceback`、`MemoryError`、`client.py`、沒有祕密。
+  - 沒有斷言確認失敗的是 `/health`，也沒有確認第一個回應不在報告裡。
+  - 若 `:216` 的 "health" 誤寫成 `"/"`，案例照樣綠。
+  - `_Kept` 被繞過時它也會綠：`Answers` 的回應很淺，Rich 畫得出來，內容也沒有祕密。這符合你說的只有兩個測試會紅。
+- 影響：它要表達的「第一個回應已到、只有 `/health` 失敗」目前靠實作正確，沒有被測試守住。它仍證明真實 client 在這條路徑上以狀態 1 結束，所以不是完全空過。
+- 建議：`what == "health"` 時加 `assert "in health" in ended.err and "FetchResult(" not in ended.err`。第一個字串請先對照實際輸出，我沒有看到輸出。
+
+**F2（P2，文字，信心高）`:348` 的失敗訊息與案例不符**
+- 訊息說 "what a server sent is not in the report"，但這個案例的 URL 沒有 `http://`，沒有 server 送過任何東西。
+- 那個 `FetchResult` 是 `client.py:447-450` 的固定文字（`UnsupportedProtocol`）。
+- 斷言本身有效。訊息可改為 "the first answer is not in the report"。
+
+**F3（P2，文字，信心中）`:373` 的 "Before 3.12" 包含沒有實跑的 3.11**
+- 機制與原始碼相符：
+  - Rich 的 `_safe_isinstance`（`pretty.py:161-168`）會吞掉例外並回傳 False，之後走 `to_repr`，它也會接住 `RecursionError`。
+  - 3.12 以前，C 呼叫與 Python 呼叫共用遞迴額度，所以 Rich 會在這裡自己停下。這點是我的推論。
+- 3.10 有你的實跑支持，3.11 只有推論。CI 若跑 3.11，綠燈也只證明有 `_Kept` 時會過，不能證明這句話。
+- 可以不改。
+
+**F4（P2，紀錄，信心高）測試計畫第 13 列沒有列出 "health"**
+- 位置：`.proj.specs/0005-tui-availability/reports/T-0054/test-plan.md:141`，只寫 "in a refresh, in a trace, in the app's own code"。
+- 補一句即可。只動 `.proj.*`，不需要再審一次。
+
+#### 你問的各點
+
+- **路徑子字串比對：正確。**
+  - client 只送 `/introspection`、`/health`、`/introspection/workflows/{id}`。
+  - `"/"` 符合全部，`"/health"` 只符合 health，`"/workflows/"` 只符合 trace。URL 裡的登入資訊不在 `url.path`，`r0` 也不會誤中。
+  - `fails` 只在這三個案例掛上，所以不會有 `KeyError`。就算發生，`MemoryError` 的斷言也會紅。
+- **偶然失敗：沒有找到新的來源。**
+  - "health" 在第一輪更新還沒結束時就掛上也沒關係：該輪的 `/health` 會失敗，或由 2 秒後的下一輪失敗。
+  - 失敗發生在 `_start_trace` 之前，不會有第二個當機。
+- **`"FetchResult("` 不會因原始碼片段而誤紅。**
+  - Rich 對 `<string>` 的 frame 不印原始碼。
+  - `app.py:268-274` 與 `client.py` 相關 frame 前後 3 行內都沒有這個字串；`client.py:406` 是 `FetchResult:`，沒有左括號。
+- **ODD_ANSWER 拿掉 `RecursionError` 斷言：沒有損失。** 3.12 起由「app 沒有結束」判定，之前的版本由最後一個斷言判定，docstring 說的 "the last assertion" 正是 `:382`。
+- **斷言只留給 "between two answers"：正確。** 另外兩個案例的當機 frame 沒有第一個回應，原本的斷言在那裡是空過。
+- **ELSEWHERE：正確。**
+  - 刪掉 "as above" 是對的，它指的是「下一次更新會補上」，而這裡 `poll_interval=60`。
+  - `pilot.app.exit()` 不會蓋掉當機的 1（`app.py:428`）。沒有當機時，現在約 30 秒後印出 0 並明確失敗，不會拖到 60 秒逾時。

@@ -7,12 +7,16 @@
 
 | 編號 | 內容 | 嚴重度，信心 | 處置 |
 |---|---|---|---|
-| S1 | server 送出很深的巢狀 JSON，之後又發生一個沒料到的失敗時，Rich 畫不出變數，Textual 沒有結束程式 | LOW，高（已實跑） | **已修正。** 實跑：Python 3.13、3000 層時程式 25 秒後仍在執行，`945850b` 也一樣；3.10 不會，因為它不接受這麼深的 JSON。第一個回應在等待第二個時改放在不顯示內容的物件裡。測試先紅後綠：`test_an_answer_that_cannot_be_printed_does_not_keep_a_crash_from_ending_the_app`，另有 mutation。報告也因此不再有數 MB 的 server 資料 |
-| S2 | 裝了 `socksio` 時，中斷或亂回的 SOCKS proxy 仍會讓 TUI 當掉（狀態 1，沒有祕密） | LOW，中 | 不改：舊有行為，在定案計畫的契約清單裡 |
-| S3 | `--url` 漏了 `@主機` 而密碼全是數字，或密碼以數字開頭並含未編碼的 `/`、`?`、`#` 時，httpx 把密碼當成 port：前者不遮蔽，後者連到名為使用者名稱的主機 | LOW，行為高、發生機率低 | 不改：這是合法的網址寫法，無法可靠分辨；在主機之後拒絕 `@` 會擋掉合法的路徑。計畫的「Not covered」已改正並補上。帳號經由憑證錯誤訊息出現在當機報告的情形，隨 S1 的修正消失 |
+| S1 | server 送出很深的巢狀 JSON，之後又發生一個沒料到的失敗時，Rich 畫不出變數，Textual 沒有結束程式 | LOW，高（已實跑） | **已修正。** 實跑：Python 3.13、3000 層時程式 25 秒後仍在執行，`945850b` 也一樣；3.10 不會：它不接受這麼深的 JSON，Rich 在 3.10 遇到這樣的資料也會自己放棄。第一個回應在等待第二個時改放在不顯示內容的物件裡。測試先紅後綠：`test_an_answer_that_cannot_be_printed_does_not_keep_a_crash_from_ending_the_app`，另有 mutation。等待第二個回應時當掉的報告，也因此不再有數 MB 的 server 資料 |
+| S2 | 裝了 `socksio` 時，中斷或亂回的 SOCKS proxy 仍會讓 TUI 當掉（狀態 1，沒有祕密） | LOW，高（`reports/T-0054/probes/socks.txt`） | 不改：舊有行為，在定案計畫的契約清單裡 |
+| S3 | `--url` 漏了 `@主機` 而密碼全是數字，或密碼含未編碼的 `/`、`?`、`#`，而它前面的部分可以當成 port（空的也算）時，httpx 把密碼當成 port：前者不遮蔽，後者連到名為使用者名稱的主機。proxy 的網址也一樣 | LOW，行為高、發生機率低 | 不改：這是合法的網址寫法，無法可靠分辨；在主機之後拒絕 `@` 會擋掉合法的路徑。計畫的「Not covered」已改正並補上。帳號經由憑證錯誤訊息出現在當機報告的情形，隨 S1 的修正消失 |
 | S4 | 頁面說 token 不會寫進當掉的報告，沒有提到 `Ctrl+C` 打斷啟動的瞬間 | INFO，中 | 不改：那不是當掉；沒有找到會印出 token 的實際情形，計畫的「Where the promise ends」有寫 |
-| S5 | 計畫比 CHANGELOG 多寫了兩種會當掉的設定；CHANGELOG 說安裝 `socksio` 能避免當掉，但 proxy 中斷時仍會 | INFO，中 | CHANGELOG 已概括說明「當掉過就當作已外洩」。那一句留給 T-0057 |
+| S5 | 計畫比 CHANGELOG 多寫了兩種會當掉的設定；CHANGELOG 說安裝 `socksio` 能避免當掉，但 proxy 中斷時仍會 | INFO，中 | CHANGELOG 已概括說明「當掉過就當作已外洩」。那一句已寫進 T-0054 票裡給 T-0057 的契約清單 |
 | S6 | 參數打錯時，argparse 會重複輸入的內容 | INFO，中 | 不改：使用者自己剛輸入的；計畫的「Not covered」補上 `--auth-mode` 的例子 |
+
+## 誤報過濾
+
+另一位獨立的 `harness-reviewer`（`claude-opus-5-6`）對照程式逐項判斷：S1 到 S6 都是真的，嚴重度都同意，S1 的修正有效且沒有改到公開介面。它補充的條件已寫進上表；完整報告在 `reports/T-0054/stage6.md`。修正之後的每個改動都經過新的複查。
 
 ## 查過、認為正確的部分
 

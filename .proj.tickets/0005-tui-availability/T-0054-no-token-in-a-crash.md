@@ -2,7 +2,7 @@
 id: T-0054
 title: No crash prints the token, and a failure exits with a failing status
 epic: 0005-tui-availability
-status: review
+status: done
 blocked_by: [T-0052, T-0042]
 ---
 
@@ -129,3 +129,35 @@ T-0042 先完成，因為兩張票會改同一個檔案。
   Shown with it: for 1, that causes are harder to find, with a proxy's port 99999 as the example (`OverflowError` stays, "port must be 0-65535" goes); for 2, a port out of range and the host `xn--a`; for 3, `test_a_token_that_becomes_unusable_is_not_taken_for_something_else`, its expected type and text only. Nothing else is covered.
 - 2026-12-26, **one more existing test changes, approved by the user,** reported by the coordinating session. Question (2026-12-25): 「要照 A，核准改 `tests/test_install_hints.py` 的 `test_cantus_tui_runs_with_only_the_tui_extra` 嗎？」 Answer (2026-12-26): 「核准改測試」.
   Shown with it: an internal function returns the status, no signal is caught; in the test only the replaced function changes, and its stand-in returns a status; the two assertions stay: the command succeeds, and the URL arrives. Nothing else is covered. Why: ADR-0002, see the plan's departure 3.
+- **Contract items for T-0057** (ticket-rules, section 2):
+  - `IntrospectionClient(...)` and its calls: an exception has the type it had, or the nearest base type that can be made again, and a fixed text or its type and places; no message of the library, no `__cause__`, and no attributes such as `errno`, `filename`, `name` or `request`. A group stays a group, with members treated the same. `UnicodeEncodeError` for the token is `ValueError` now.
+  - Tokens refused at once. Most could not be sent before either: with a space at the end the TUI used to say `unreachable`. New is the refusal of a tab or another control character inside.
+  - `FetchResult.error` for a wrong scheme has a fixed text. It is for callers of the client; the TUI does not show it.
+  - Refused by the constructor, where the first request failed or ended the app: a port out of range (`httpx.InvalidURL`), a host such as `xn--a` (a `ValueError`).
+  - `repr` of the client masks user name and password. An `@` in a path or query is masked as well, and the host it then shows can be wrong.
+  - **`cantus tui` and `run_tui` print one line on stderr and do not start** when the token, the URL, the proxy settings or the certificates cannot be used. The four texts are in the ticket's Comments.
+  - `run_tui` raises `SystemExit(1)` after such a line and after a crash; `cantus tui` has status 1 and `main()` returns 1. Before, 0. It still returns `None` when the user leaves.
+  - `run_tui` makes the client itself and hands it to `CantusTUI`. The CLI no longer calls `cantus.tui.run_tui`, but an internal function that does the same.
+  - A SOCKS proxy that breaks off still ends the TUI with a traceback, now with status 1. The CHANGELOG's known issue says that installing `socksio` avoids the crash; that is true of the start only.
+  - When not even the type of a failure can be told, a `RuntimeError` with a fixed text leaves the client.
+  - The report of a crash no longer has the message of the library, nor the first answer of a refresh while the second one is awaited.
+- **Stage 5 coverage report**, on `c78ca26`; the last commit with a file of `cantus/` or `docs/` is `c1b6cd8`. It should have been there before stage 6 (`stage6.md`, S-5).
+
+  | Seam | Tests | Measured | Acceptance criterion | Uncovered, and why |
+  |---|---|---|---|---|
+  | the exception that leaves the client, rows 1 to 4c, 6 to 11b | `tests/tui/test_no_secret.py`, 497 cases | with the three other files of the client: 99 % of `client.py` with branches. 70 mutations and a clean control, `reports/T-0054/mutations.txt`, each caught | AC-14; TR-56, TR-82; C2-1, R2-2, C2-11, V2-13, V2-14, K2-9, R2-6 | the fixed `RuntimeError` inside the replacement: no type was found that gets there |
+  | the app, `run_tui` and `main()` in processes of their own, rows 5, 6c, 12 to 15 | `tests/tui/test_crash.py`, 66 cases, with the control of TR-56 | not measured, other processes; their mutations are in the same list | AC-14; TR-55, TR-56, TR-83; K2-2 | Windows |
+  | pages, rows 17 to 19 | `tests/docs/test_tui_page.py`; the prose was judged in the reviews | one mutation | C2-14 | - |
+  | T-0055's two gaps, rows 20 and 21 | `tests/tui/test_inspector.py` | one mutation each; the drag also on Textual 8.0.0 | - | Textual 8.2.5 to 8.2.7 |
+  | full suite | 4829 passed, 4 skipped, Python 3.13, macOS | - | - | - |
+  | Python 3.10 with httpx 0.27.0 | the files of the client, `test_crash.py`, `test_background.py`, `test_inspector.py`, `test_cli_tui.py`, `test_install_hints.py`: 1198 passed, 44 skipped (eager tasks need 3.12) | - | - | - |
+
+  Red before green: `reports/T-0054/red-green.txt`. Rows 6 and 6b were taken before the end of slice 1. Rows 3d, 4, 6c, 7b, 7c, 9c, 11b, 14, 16 and 20 are guards. Row 16: T-0049's tests are part of the full suite; its own mutations were not run again.
+- Stage 6: `reports/T-0054/stage6.md`, with four reviews of what changed after it. Stage 7: `review/security-T-0054.md`. No finding is open.
+- **Stage 8,** on the wheel of `c1b6cd8` (`reports/T-0054/stage8/`), in tmux on one Mac; no file of the package changed after it.
+  - Python 3.13, httpx 0.29.0: all 47 scenarios pass, `bad-token`, the thirteen new ones and `control` among them. The slowest digit key took 0.54 s. `label` was not run.
+  - The new ones: each start that cannot succeed says its line; a proxy's port 99999 ends in a crash that nobody made, with `OverflowError`. Token, user name and password: 0 times, in `bearer`, `api-key` and `none`; status 1.
+  - Python 3.10, httpx 0.27.0: 20 scenarios pass. With `socksio`: `socks-crash` passes.
+  - The same on the wheel of `945850b`: `bad-token`, the thirteen and `socks-crash` fail; they print the secrets where the plan's table of controls says so, and the status is 0. `redirect` passes there too, T-0053 repaired it.
+  - `keys.py` was not run: this ticket does not touch how panes are drawn.
+- **Seen, not of this ticket:** `tests/cli/test_auth_mode_mapping.py::test_bearer_kebab_maps_to_bearer_enum` fails when `tests/serve` runs before `tests/cli`, on `945850b` as well. A comment in `tests/test_internal_paths_silent.py:388` names `run_tui`, which the CLI no longer calls.
