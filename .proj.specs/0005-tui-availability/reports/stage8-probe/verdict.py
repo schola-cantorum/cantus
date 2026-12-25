@@ -199,15 +199,18 @@ def redirect(name: str, outputs: Sequence[str], secret: str) -> Measured:
 
 
 def times(output: str, secrets: Mapping[str, str]) -> dict[str, int]:
-    """How often each secret is in the output: as it is, a password in its parts and in base64 with its user.
+    """How often each secret is in the output: as it is, a password in its parts, and the login in base64.
 
     A crash is drawn in boxes, which can break a secret over two lines, so frames and spaces do not count.
     """
     text = re.sub(r"[\s\u2500-\u257f|]", "", output)
     found = {name: max(text.count(part) for part in secret.split("/")) for name, secret in secrets.items()}
     if "password" in secrets:
-        login = f"{secrets.get('user', 'user')}:{secrets['password']}"
-        found["password"] += text.count(base64.b64encode(login.encode()).decode())
+        for end in (secrets["password"], ""):
+            login = f"{secrets.get('user', 'user')}:{end}"
+            found["password" if end else "user"] = found.get("password" if end else "user", 0) + text.count(
+                base64.b64encode(login.encode()).decode()
+            )
     return found
 
 
@@ -216,7 +219,7 @@ def failure(
 ) -> Measured:
     """`cantus tui` ended by itself in every mode; ``ends`` has all that each terminal showed.
 
-    With ``line`` it has to say that, with the mode's variable for ``VARIABLE``, and nothing else.
+    With ``line`` it has to say that, with the mode's variable for ``VARIABLE``, without a traceback.
     Without one it has to be a crash: a traceback with a frame of the client, and ``words``.
     """
     unmet = [f"the {secret} is empty" for secret, value in secrets.items() if not value]

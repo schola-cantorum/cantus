@@ -427,12 +427,13 @@ def test_a_failure_with_its_line_passes_in_every_mode():
         ("tok\n│12", "none: token 1 times"),
         ("tok12 pwb", "none: token 1 times; none: password 1 times"),
         ("pwa%2Fpwb", "none: password 1 times"),
-        ("dXNlcjpwd2EvcHdi", "none: password 1 times"),  # user:pwa/pwb in base64
+        ("bmFtZTpwd2EvcHdi", "none: password 1 times"),  # name:pwa/pwb in base64
+        ("bmFtZTo=", "none: user 1 times"),  # name:
     ],
 )
 def test_a_secret_in_any_form_fails(output, told):
     outputs = {"none": (f"{LINE}\n{output}", Quit(1.0, "1"))}
-    assert judge(failure("url", outputs, {**SECRETS, "user": "user"}, line=LINE)) in (f"FAIL: {told}", f"FAIL: none: user 1 times; {told}")
+    assert judge(failure("url", outputs, {**SECRETS, "user": "name"}, line=LINE)) == f"FAIL: {told}"
 
 
 def test_a_failure_is_judged_by_line_traceback_and_status():

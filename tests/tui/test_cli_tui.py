@@ -40,3 +40,13 @@ def test_tui_missing_extra_exits_nonzero_with_hint(
     assert "cantus-agent[tui]" in err
     # No traceback leaked to stderr.
     assert "Traceback" not in err
+
+
+@pytest.mark.parametrize("wrong", [["--colour"], ["--auth-mode", "basic"], ["http://127.0.0.1:8765"]])
+def test_a_wrong_argument_ends_with_status_2(wrong: list[str], capsys: Any) -> None:
+    from cantus.cli import main
+
+    with pytest.raises(SystemExit) as exc_info:
+        main(["tui", *wrong])
+    assert exc_info.value.code == 2
+    assert "Traceback" not in capsys.readouterr().err

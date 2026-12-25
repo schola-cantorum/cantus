@@ -55,7 +55,7 @@ def run_tui(
             flag = "--" if reason == _NO_URL else ""
             print(f"cantus tui: error: {flag}{reason}", file=sys.stderr)
             raise _Failed(1) from None
-        # Nobody foresaw it. The app makes the client again, and Textual prints the traceback.
+        # Nobody foresaw it. The app makes the client again; if that fails too, Textual prints the traceback.
     app = CantusTUI(url=url, auth_mode=auth_mode, poll_interval=poll_interval, client=client)
     app.run()
     if app.return_code:

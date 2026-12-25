@@ -12,8 +12,10 @@ such as what the package ``socksio`` raises when a SOCKS proxy breaks off or ans
 
 An ``Exception`` leaves this module without the token, the login of the URL and that of a proxy:
 it is a new one of the same type, or of the nearest base type that can be made again, and says why
-a setting cannot be used, or only the type and the places in the code. The message, the attributes
-and the chain of the first one are gone. Any other ``BaseException`` leaves as it is.
+a setting cannot be used, or only the type, the number of the system if there is one, and the places
+in the code. The message, the attributes and the chain of the first one are gone. When even that
+cannot be made, a ``RuntimeError`` with a fixed text leaves. Any other ``BaseException`` leaves as
+it is.
 
 No more than 1 MiB of an answer's body is taken, and no compressed answer, because a small
 one can unpack to hundreds of megabytes.
@@ -144,11 +146,13 @@ def _of_type(cls: type[BaseException], text: str, members: list[Exception]) -> E
     Its type is the nearest base type when this one cannot be made that way or does not show the text.
     """
     for base in cls.__mro__:
-        if base is BaseException or not issubclass(base, Exception):
+        if not issubclass(base, Exception):
             continue
         with suppress(Exception):
             if members:
-                return base.__new__(base, text, members)
+                group = base.__new__(base, text, members)
+                if str(group).startswith(text):  # any other type takes both as arguments
+                    return group
             exc = base.__new__(base)
             exc.args = (text,)
             if isinstance(exc, ssl.SSLError):
@@ -159,7 +163,10 @@ def _of_type(cls: type[BaseException], text: str, members: list[Exception]) -> E
 
 
 def _described(exc: BaseException, depth: int) -> tuple[str, list[Exception]]:
-    """The type of ``exc`` and where it was raised; for a group the same of its members, made again."""
+    """The type of ``exc``, its number if the system gave one, and the places it was raised through.
+
+    For a group also the same of its members, and the members made again.
+    """
     number = exc.errno if isinstance(exc, OSError) else None
     places = [f"{frame.f_globals.get('__name__')}:{line}" for frame, line in walk_tb(exc.__traceback__)]
     text = type(exc).__name__ + (f" {number}" if type(number) is int else "")
@@ -185,10 +192,13 @@ def _without_values(exc: Exception, reason: str | None) -> Exception:
     Its message, its attributes, the exceptions chained to it and the variables of its frames can hold
     the token or the password of a proxy, and Textual prints them all when the app crashes.
 
-    The caller calls this outside of ``except``, because what is raised there is chained to ``exc``, and
-    guarded, and then deletes its own ``exc``: a traceback shows that variable too.
+    Both callers have to do the same around it: call it outside of ``except``, because what is raised
+    there is chained to ``exc``; guarded; and delete their own ``exc`` before they raise, because a
+    traceback shows that variable too. The guard is not in here, and the four lines are not a function:
+    were anything raised in one, its frame would show ``exc``.
     """
-    return _of_type(type(exc), *((reason, []) if reason else _described(exc, _DEPTH)))
+    text, members = (reason, []) if reason else _described(exc, _DEPTH)
+    return _of_type(type(exc), text, members)
 
 
 def _token(auth_mode: str) -> str:
@@ -272,9 +282,9 @@ class IntrospectionClient:
 
     Raises:
         ValueError: ``timeout`` is not a finite int or float above 0; the token of the mode cannot
-            be sent; ``url`` has a host or a character that cannot be encoded; or a proxy setting
-            cannot be used. The second can also come from a request, when the environment has
-            changed since.
+            be sent, which a request can raise as well when the environment has changed since;
+            ``url`` has a host or a character that cannot be encoded; or a proxy setting cannot be
+            used.
         httpx.InvalidURL: ``url`` cannot be parsed or its port is out of range, or the URL of a
             proxy cannot be parsed.
         ImportError: A SOCKS proxy is set, and the package httpx needs for it is missing.

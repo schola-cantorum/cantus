@@ -6,7 +6,7 @@ Without names every scenario runs but `label` and `socks-crash`; `control` alway
 It takes about three minutes. The verdicts are those of `verdict.py`; the exit status is 0 when
 every scenario passed.
 
-Those in FAILURES (T-0054) end by themselves, once in each auth mode. Scenarios in ALONE measure drawing and run one at a time; those in TOGETHER mostly wait, and run at the
+Those in FAILURES (T-0054) end by themselves, once in each auth mode that they are about. Scenarios in ALONE measure drawing and run one at a time; those in TOGETHER mostly wait, and run at the
 same time. A digit key "takes effect" when the screen shows it: `2` to `5` hide the Dashboard's Queue
 pane and `1` brings it back; `q` ends the program. The time includes tmux and one screen capture (about
 10 ms). Where a scenario is about the request of one key, the TUI is paused first, so that no poll can
@@ -118,7 +118,7 @@ class Failure:
     ``url`` and the values of ``env`` can have {token}, {login}, {port} of the stub and {deaf}, a port whose listener
     closes every connection. All of them reach the program through its environment. ``line`` is what it has to say;
     without one it has to crash, and ``words`` have to be in the output. ``socksio`` says whether the package has to
-    be there; None when it does not matter.
+    be there; None when it does not matter. One that needs it runs only when it is named, like `label`.
     """
 
     url: str = "http://127.0.0.1:{port}"
@@ -154,11 +154,10 @@ FAILURES = {
     "proxy-port": Failure(  # nobody has to break the program for this crash
         "http://server.invalid", {"HTTP_PROXY": "http://{login}@127.0.0.1:99999"}, words=("OverflowError",)
     ),
+    "socks-crash": Failure(
+        "http://server.invalid", {"ALL_PROXY": "socks5://{login}@127.0.0.1:{deaf}"}, words=("ProtocolError",), socksio=True
+    ),
 }
-# Like `label`, only when it is named: it needs an environment with the package `socksio`.
-SOCKS_CRASH = Failure(
-    "http://server.invalid", {"ALL_PROXY": "socks5://{login}@127.0.0.1:{deaf}"}, words=("ProtocolError",), socksio=True
-)
 # `label` can use a gigabyte on a build without a fix, so it runs only when it is named.
 ALONE = {
     "control": Scenario("fast", ROLL_UP, (*UP, ("1", "runs 3 ·"))),
@@ -378,8 +377,8 @@ class Bench:
         self.folder, self.cantus = folder, python.parent / "cantus"
 
     def measure(self, name: str) -> Measured:
-        if name in FAILURES or name == "socks-crash":
-            return self.failure(name, FAILURES.get(name, SOCKS_CRASH))
+        if name in FAILURES:
+            return self.failure(name, FAILURES[name])
         if name in SPECIAL:
             return getattr(self, SPECIAL[name])(name)
         return self.scenario(name, {**TOGETHER, **ALONE}[name])
@@ -659,11 +658,11 @@ def main() -> int:
     parser.add_argument("--list", action="store_true", help="print what would run")
     args = parser.parse_args()
 
-    known = [*TOGETHER, *SPECIAL, *FAILURES, "socks-crash", *ALONE]
+    known = [*TOGETHER, *SPECIAL, *FAILURES, *ALONE]
     unknown = [n for n in args.names if n not in known]
     if unknown:
         parser.error(f"unknown scenario: {', '.join(unknown)}; there are: {', '.join(known)}")
-    wanted = {"control", *args.names} if args.names else set(known) - {"label", "socks-crash"}
+    wanted = {"control", *args.names} if args.names else set(known) - {"label", *(n for n, f in FAILURES.items() if f.socksio)}
     if args.list:
         print("\n".join(n for n in known if n in wanted))
         return 0
@@ -679,7 +678,7 @@ def main() -> int:
 
     bench = Bench(python, workdir)
     with cf.ThreadPoolExecutor(8) as pool:
-        measured = list(pool.map(bench.measure, [n for n in (*TOGETHER, *SPECIAL, *FAILURES, "socks-crash") if n in wanted]))
+        measured = list(pool.map(bench.measure, [n for n in (*TOGETHER, *SPECIAL, *FAILURES) if n in wanted]))
     measured += [bench.measure(n) for n in ALONE if n in wanted]
 
     verdicts = verdict.judge_run(measured)

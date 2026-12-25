@@ -63,13 +63,24 @@ def pool() -> Iterator[ThreadPoolExecutor]:
         yield threads
 
 
+# In front of every program: it goes on as soon as the app has crashed, or after 30 seconds.
+CRASHED = """
+import asyncio
+async def crashed(app):
+    for _ in range(600):
+        if app.return_code:
+            return
+        await asyncio.sleep(0.05)
+"""
+
+
 def run(program: str, *arguments: str, secrets: Secrets, **environment: str) -> Ended:
     """Run a program; it finds the secrets in the environment, and none in its own source."""
     clean = {k: v for k, v in os.environ.items() if not k.lower().endswith("_proxy") and not k.startswith("CANTUS_")}
     told = {f"PROBE_{k.upper()}": "/".join(v) if k == "halves" else v for k, v in asdict(secrets).items()}
-    tokens = dict.fromkeys(["CANTUS_SERVE_BEARER_TOKEN", "CANTUS_SERVE_API_KEY"], secrets.token)
+    tokens = dict.fromkeys(VARIABLES.values(), secrets.token)
     done = subprocess.run(
-        [sys.executable, "-c", program, *arguments],
+        [sys.executable, "-c", CRASHED + program, *arguments],
         cwd=ROOT, capture_output=True, text=True, timeout=60,
         env={**clean, **told, **tokens, "COLUMNS": "200", **environment},
     )  # fmt: skip
@@ -92,7 +103,7 @@ async def crash(pilot):
     if point not in BUILDING and point != "-":
         break_point(patch, point, plain(secrets))
         await pilot.press("r")
-    await pilot.pause(2)
+    await crashed(pilot.app)  # when `r` came too early, the next refresh brings it
     pilot.app.exit()
 app = CantusTUI(url=url, auth_mode=mode)
 app.run(headless=True, auto_pilot=crash)
@@ -100,8 +111,8 @@ print(app.return_code)
 """
 
 # The places are those of rows 1 and 2; "-" is a crash that nobody has to make.
-CRASHES = [(point, mode) for point in ("sending", "-") for mode in ALL_MODES]
-CRASHES += [(point, "api-key") for point in ("token", "certificates", "http", "the head", "the JSON")]
+CRASHES = [(point, mode) for point in ("connecting", "sending", "the body", "the JSON", "-") for mode in ALL_MODES]
+CRASHES += [(point, "api-key") for point in ("token", "certificates", "http", "proxy", "the head", "closing")]
 
 
 @pytest.fixture(scope="module")
@@ -141,7 +152,7 @@ async def refresh(pilot):
     await pilot.pause(0.3)
     os.environ[variable] = bad
     await pilot.press("r")
-    await pilot.pause(1)
+    await crashed(pilot.app)  # as above
     pilot.app.exit()
 app = CantusTUI(url=url, auth_mode=mode)
 app.run(headless=True, auto_pilot=refresh)
@@ -198,7 +209,8 @@ async def use(pilot):
     if what in ("refresh", "trace"):
         patch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", fails)
         await pilot.press("r")
-        await pilot.pause(2)
+    if what not in ("q", "once"):
+        await crashed(pilot.app)  # as above
     await pilot.press("q")
 def crash(self):
     raise MemoryError
@@ -285,16 +297,18 @@ class Breaks(CantusTUI):
         await super().on_mount()
         if where == "on_mount":
             raise MemoryError
-    def action_toggle_pause(self):
-        raise MemoryError
+    def _start_refresh(self):
+        if where == "a key" and self._refreshing is not None:
+            raise MemoryError
+        super()._start_refresh()
     def _unwanted(self):
         if where == "between two answers":
             raise MemoryError
         return super()._unwanted()
 async def use(pilot):
     await pilot.pause(0.5)
-    await pilot.press("p")
-    await pilot.pause(1)
+    await pilot.press("r")
+    await crashed(pilot.app)  # as above
 app = Breaks(url=url)
 app.run(headless=True, auto_pilot=use)
 print(app.return_code)

@@ -29,18 +29,18 @@ Common flags:
 
 ## When `cantus tui` does not start
 
-When the token, the URL, the proxy settings or the certificates cannot be used, `cantus tui` prints one line before it draws anything and exits with status 1. The line does not repeat what you typed or set, because that can hold a password.
+When it finds at the start that the token, the URL, the proxy settings or the TLS certificates cannot be used, `cantus tui` prints one line before it draws anything and exits with status 1. The line does not repeat what you typed or set, because that can hold a password.
 
 | Line | Common causes |
 | --- | --- |
 | `cantus tui: error: CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header` | An invisible line break or space at the end of the token, an invisible character at its start that was copied along (a BOM), or a letter that is not ASCII. With `--auth-mode api-key` the line names `CANTUS_SERVE_API_KEY`. Set the variable again |
-| `cantus tui: error: --url is not an address that can be used; check the host and the port` | A number too large in the IP address, such as `192.168.1.500`; a port that is not a number or is above 65535; a misspelled host that begins with `xn--` |
-| `cantus tui: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system` | A SOCKS proxy (`socks5://`) without the Python package it needs, which `pip install socksio` adds; `socks4://`, which the TUI cannot use; a port that is not a number; `fe80::/10` or `[::1]` in `NO_PROXY`. **If your server has an `http://` address, do not look for a proxy that works, because it can receive your token.** Unset the variable that names the proxy, in upper and lower case, and set `NO_PROXY` as **To a proxy** in the [warning about tokens](#the-three-authentication-modes) says. Setting `NO_PROXY` alone does not help here: a proxy variable that cannot be used stops the TUI even when no request would use it |
-| `cantus tui: error: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR` | The path in the variable is wrong, or the file holds no certificate or may not be read. Correct the variable or unset it |
+| `cantus tui: error: --url is not an address that can be used; check the host and the port` | A number too large in the IP address, such as `192.168.1.500`; a port that is not a number or is above 65535; a misspelled host that begins with `xn--`. An address without `http://` gets no line: the TUI starts and shows `down (server unreachable)` |
+| `cantus tui: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system` | A SOCKS proxy (`socks5://`) without the Python package it needs, which `pip install socksio` adds; `socks4://`, which the TUI cannot use; a port that is not a number; `fe80::/10` or `[::1]` in `NO_PROXY`. **If your server has an `http://` address, do not look for a proxy that works, because it can receive your token.** Unset the variable that names the proxy, in upper and lower case, or turn that proxy off in the settings of the system, and set `NO_PROXY` as **To a proxy** in the [warning about tokens](#the-three-authentication-modes) says. If the proxy itself cannot be used, naming your server in `NO_PROXY` is not enough: such a setting stops the TUI even when no request would use it |
+| `cantus tui: error: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR` | The path in the variable is wrong (with old versions of the package `httpx` the TUI ignores that and starts), or the file holds no certificate or may not be read. Correct the variable or unset it |
 
-If the TUI crashes for another reason, it prints a long error report (a traceback) and also exits with status 1. The report tells the kind of error and the places in the code, but not the original message of the library, because that can hold a password. Quitting with `q` gives status 0.
+If the TUI crashes for another reason, it prints a long error report (a traceback) and also exits with status 1. If the error came up while the TUI set up or used its connection, the report tells its kind and the places in the code, but not the original message, because that can hold a password. Any crash report can show what the server has sent, so read it before you share it. Quitting with `q` gives status 0.
 
-These lines, the report without the message, and status 1 come with the release after 0.7.1. Version 0.7.1 prints a report in all these cases, which can hold your token, and exits with status 0.
+These lines, the report without the message, and status 1 come with the release after 0.7.1. Version 0.7.1 prints a report in most of these cases, which can hold your token, and exits with status 0. With a line break or a space at the end of the token it starts and shows `down (server unreachable)`.
 
 ## The five tabs
 

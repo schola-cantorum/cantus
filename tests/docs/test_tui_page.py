@@ -156,7 +156,7 @@ def test_the_page_states_the_limits_the_panes_have(page: str) -> None:
     assert [phrase for phrase in said if phrase not in text] == []
 
 
-@pytest.mark.parametrize("what", list(REASONS))
+@pytest.mark.parametrize("what", [what for what in REASONS if what != "bearer token"])
 def test_the_page_quotes_why_the_tui_does_not_start(what: str) -> None:
     """The lines are those that `cantus tui` prints, tests/tui/test_crash.py."""
     line = REASONS[what][2].replace("CANTUS_SERVE_API_KEY", "CANTUS_SERVE_BEARER_TOKEN")

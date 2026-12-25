@@ -9,6 +9,7 @@ import asyncio
 from typing import Any
 
 import pytest
+import textual
 
 pytest.importorskip("textual")
 
@@ -1097,7 +1098,8 @@ async def test_a_drag_from_the_border_below_the_text_does_not_end_the_app() -> N
         await pilot.mouse_down(health, offset=(0, 4))
         await pilot.hover(health, offset=(9, 5))
         await pilot.mouse_up(health, offset=(9, 5))
-        selected = app.screen.selections.get(health)  # Textual 8.0 selects nothing from a border
-        assert selected is None or selected.start == Offset(0, 3), "below its three lines"
+        selected = app.screen.selections.get(health)
+        if tuple(map(int, textual.__version__.split(".")[:3])) >= (8, 2, 8):  # 8.2.4 selects nothing from a border
+            assert selected is not None and selected.start == Offset(0, 3), "below its three lines"
         await pilot.press("ctrl+c", "p")
         assert (app.copied, app.paused) == (() if selected is None else ("",), True)

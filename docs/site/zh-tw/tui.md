@@ -29,18 +29,18 @@ cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 
 ## `cantus tui` 無法啟動時 {#when-cantus-tui-does-not-start}
 
-token、URL、proxy 設定或憑證不能用時，`cantus tui` 會在畫出任何畫面之前印出一行說明，然後以結束代碼 1 退出。這一行不會重複你輸入或設定的內容，因為裡面可能有密碼。
+啟動時如果發現 token、URL、proxy 設定或 TLS 憑證不能用，`cantus tui` 會在畫出任何畫面之前印出一行說明，然後以結束代碼 1 退出。這一行不會重複你輸入或設定的內容，因為裡面可能有密碼。
 
 | 訊息 | 常見原因 |
 | --- | --- |
 | `cantus tui: error: CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header` | token 結尾有看不見的換行或空白、開頭有一起複製到的隱藏字元（BOM），或含有非 ASCII 的文字。用 `--auth-mode api-key` 時，訊息裡是 `CANTUS_SERVE_API_KEY`。請重新設定這個變數 |
-| `cantus tui: error: --url is not an address that can be used; check the host and the port` | IP 位址的數字太大，例如 `192.168.1.500`；port 不是數字，或大於 65535；`xn--` 開頭的主機名稱打錯 |
-| `cantus tui: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system` | SOCKS proxy（`socks5://`）少了需要的 Python 套件，用 `pip install socksio` 安裝；用了 TUI 不支援的 `socks4://`；port 不是數字；`NO_PROXY` 裡有 `fe80::/10` 或 `[::1]`。**如果 server 的網址是 `http://` 開頭，不要改找能用的 proxy，因為它可能收到你的 token。** 請取消指定 proxy 的變數（大小寫兩種名稱都要），再照 [token 警告](#三種認證模式)裡的「送到 proxy」設定 `NO_PROXY`。只設 `NO_PROXY` 在這裡沒有用：只要有一個 proxy 變數不能用，即使沒有請求會用到它，TUI 也無法啟動 |
-| `cantus tui: error: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR` | 變數裡的路徑不對，或那個檔案沒有憑證、沒有讀取權限。請改正或取消這個變數 |
+| `cantus tui: error: --url is not an address that can be used; check the host and the port` | IP 位址的數字太大，例如 `192.168.1.500`；port 不是數字，或大於 65535；`xn--` 開頭的主機名稱打錯。網址少了 `http://` 時不會有這一行：TUI 會啟動，並顯示 `down (server unreachable)` |
+| `cantus tui: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system` | SOCKS proxy（`socks5://`）少了需要的 Python 套件，用 `pip install socksio` 安裝；用了 TUI 不支援的 `socks4://`；port 不是數字；`NO_PROXY` 裡有 `fe80::/10` 或 `[::1]`。**如果 server 的網址是 `http://` 開頭，不要改找能用的 proxy，因為它可能收到你的 token。** 請取消指定 proxy 的變數（大小寫兩種名稱都要），或在系統設定裡關掉那個 proxy，再照 [token 警告](#三種認證模式)裡的「送到 proxy」設定 `NO_PROXY`。如果是 proxy 本身不能用，只把 server 寫進 `NO_PROXY` 還不夠：即使沒有請求會用到它，這樣的設定也會讓 TUI 無法啟動 |
+| `cantus tui: error: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR` | 變數裡的路徑不對（`httpx` 套件的版本較舊時，TUI 會忽略這個問題照常啟動），或那個檔案沒有憑證、沒有讀取權限。請改正或取消這個變數 |
 
-如果 TUI 因為別的原因當掉，會印出一長串錯誤報告（traceback），同樣以結束代碼 1 退出。報告會寫出錯誤的種類與程式裡的位置，但不含函式庫原本的訊息，因為裡面可能有密碼。按 `q` 離開時，結束代碼是 0。
+如果 TUI 因為別的原因當掉，會印出一長串錯誤報告（traceback），同樣以結束代碼 1 退出。如果錯誤發生在 TUI 建立或使用連線的時候，報告會寫出錯誤的種類與程式裡的位置，但不含原本的訊息，因為裡面可能有密碼。任何當掉的報告都可能出現 server 送來的內容，分享之前請先看過。按 `q` 離開時，結束代碼是 0。
 
-這些說明、不含原本訊息的報告，以及結束代碼 1，要到 0.7.1 的下一版才有。0.7.1 遇到這些情況都會印出錯誤報告，裡面可能有你的 token，而且結束代碼是 0。
+這些說明、不含原本訊息的報告，以及結束代碼 1，要到 0.7.1 的下一版才有。0.7.1 遇到這些情況，多半會印出錯誤報告，裡面可能有你的 token，而且結束代碼是 0；token 結尾有換行或空白時，它會照常啟動，並顯示 `down (server unreachable)`。
 
 ## 五個分頁
 

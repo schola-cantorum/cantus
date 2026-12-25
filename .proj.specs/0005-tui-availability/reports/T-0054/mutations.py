@@ -14,7 +14,7 @@ import sys
 WORK, ROOT = pathlib.Path(sys.argv[1]), pathlib.Path.cwd()
 C, A, R, M, W, G = "cantus/tui/client.py", "cantus/tui/app.py", "cantus/tui/__init__.py", "cantus/cli.py", "cantus/tui/widgets.py", "docs/site/zh-tw/tui.md"
 S1, S2 = "tests/tui/test_no_secret.py", "tests/tui/test_crash.py"
-MADE = "return _of_type(type(exc), *((reason, []) if reason else _described(exc, _DEPTH)))"
+MADE = "    text, members = (reason, []) if reason else _described(exc, _DEPTH)\n    return _of_type(type(exc), text, members)\n"
 AT_BUILD = "                with suppress(Exception):\n                    clean = _without_values(failed, reason if isinstance(failed, expected) else None)\n                del failed\n"
 AT_REQUEST = "        with suppress(Exception):\n            clean = _without_values(failed, reason if isinstance(failed, ValueError) else None)\n        del failed\n"
 KEPT = "            failed = exc\n        clean: Exception | None = None\n"
@@ -30,24 +30,25 @@ MUTATIONS = [
     ("the constructor lets the first one out", "1", [(C, AT_BUILD, "                raise failed\n")], S1, "while_the_client_is_built"),
     ("a request lets the first one out", "2", [(C, AT_REQUEST, "        raise failed\n")], S1, "during_a_request"),
     ("a request lets the first one out, in the app", "5, 13", [(C, AT_REQUEST, "        raise failed\n")], S2, "without_a_secret or failing_status"),
-    ("the message is copied into the text", "1, 8, 9", [(C, MADE, "return _of_type(type(exc), *((reason or str(exc), [])))")], S1, "while_the_client_is_built or step_gives or type_stays"),
-    ("the message is put behind the reason, a raw slash in the password", "8, 9", [(C, MADE, "return _of_type(type(exc), f'{reason or _described(exc, 0)[0]} ({exc})', [])")], S1, "login_that_makes or proxy_that"),
-    ("the arguments are kept", "3", [(C, "    " + MADE, "    made = " + MADE.removeprefix("return ") + "\n    made.args += exc.args\n    return made")], S1, "hangs_on or type_stays"),
+    ("the message is copied into the text", "1, 8, 9", [(C, MADE, "    return _of_type(type(exc), reason or str(exc), [])\n")], S1, "while_the_client_is_built or step_gives or type_stays"),
+    ("the message is put behind the reason, a raw slash in the password", "8, 9", [(C, MADE, "    return _of_type(type(exc), f'{reason or _described(exc, 0)[0]} ({exc})', [])\n")], S1, "login_that_makes or proxy_that"),
+    ("the arguments are kept", "3", [(C, "    return _of_type(type(exc), text, members)\n", "    made = _of_type(type(exc), text, members)\n    made.args += exc.args\n    return made\n")], S1, "hangs_on or type_stays"),
     ("raised inside of except", "3", [(C, KEPT + AT_REQUEST, "            raise _without_values(exc, None)\n        clean: Exception | None = None\n        failed = None\n        del failed\n")], S1, "hangs_on or during_a_request"),
     ("raised from None inside of except", "3", [(C, KEPT + AT_REQUEST, "            raise _without_values(exc, None) from None\n        clean: Exception | None = None\n        failed = None\n        del failed\n")], S1, "hangs_on or during_a_request"),
     ("the constructor calls the replacement without a guard", "3b", [(C, AT_BUILD, AT_BUILD.replace("suppress(Exception)", "suppress()"))], S1, "replacement_that_fails"),
     ("a request calls the replacement without a guard", "3b", [(C, AT_REQUEST, AT_REQUEST.replace("suppress(Exception)", "suppress()"))], S1, "replacement_that_fails"),
     ("the constructor keeps the first one in a variable", "3b", [(C, AT_BUILD, AT_BUILD.replace("                del failed\n", ""))], S1, "while_the_client_is_built or replacement_that_fails"),
     ("a request keeps the first one in a variable", "3b", [(C, AT_REQUEST, AT_REQUEST.replace("        del failed\n", ""))], S1, "during_a_request or replacement_that_fails"),
-    ("the constructor makes the replacement inside of except", "3c", [(C, "                failed = exc\n            if failed is not None:\n                clean: Exception | None = None\n" + AT_BUILD, "                failed = exc\n                clean: Exception | None = None\n" + AT_BUILD.replace("                del failed\n", "").replace("suppress(Exception)", "suppress(Exception)") + "            if failed is not None:\n                del failed\n")], S1, "interrupted or replacement_that_fails"),
+    ("the constructor makes the replacement inside of except", "3c", [(C, "                failed = exc\n            if failed is not None:\n                clean: Exception | None = None\n" + AT_BUILD, "                failed = exc\n                clean: Exception | None = None\n" + AT_BUILD.replace("                del failed\n", "")+ "            if failed is not None:\n                del failed\n")], S1, "interrupted or replacement_that_fails"),
     ("a request makes the replacement inside of except", "3c", [(C, KEPT + AT_REQUEST, "            failed = exc\n            clean: Exception | None = None\n            with suppress(Exception):\n                clean = _without_values(failed, reason if isinstance(failed, ValueError) else None)\n        del failed\n")], S1, "interrupted or replacement_that_fails"),
-    ("the reason is looked for in the first one", "3d", [(C, "    " + MADE, "    if exc.args[0] in _REASONS:\n        reason = exc.args[0]\n    " + MADE)], S1, "type_stays"),
+    ("the reason is looked for in the first one", "3d", [(C, MADE, "    if exc.args[0] in _REASONS:\n        reason = exc.args[0]\n" + MADE)], S1, "type_stays"),
     ("always RuntimeError", "4", [(C, "    for base in cls.__mro__:\n", "    for base in ():\n")], S1, "type_stays or while_the_client"),
     ("any int is a number", "4", [(C, "if type(number) is int else", "if isinstance(number, int) else")], S1, "type_stays"),
     ("RuntimeError when the type cannot be made again", "4b", [(C, "    for base in cls.__mro__:\n", "    for base in cls.__mro__[:1]:\n")], S1, "type_stays"),
     ("a type is taken that does not show the text", "4b", [(C, "            if str(exc) in (text, repr(text)):  # a KeyError shows the ``repr``\n                return exc\n", "            return exc\n")], S1, "type_stays"),
     ("KeyError is not taken", "4", [(C, "in (text, repr(text)):", "== text:")], S1, "type_stays"),
     ("an SSLError reads as a tuple", "4, 10", [(C, "            if isinstance(exc, ssl.SSLError):\n                exc.strerror = text  # without it ``str`` shows a tuple\n", "")], S1, "tls or certificates_that"),
+    ("the group is taken for any type with members", "4c", [(C, "                if str(group).startswith(text):  # any other type takes both as arguments\n                    return group\n", "                return group\n")], S1, "looks_like_a_group"),
     ("a group loses its members", "4c", [(C, "        return text, []\n    if depth == 0:", "        return text, []\n    if depth <= 3:")], S1, "group or port_that"),
     ("a group keeps the first members", "4c", [(C, "        members.append(_of_type(type(one), said, its_members))\n", "        members.append(one)\n")], S1, "group or port_that"),
     ("the text does not tell of members left out", "4c", [(C, "    if len(inside) > _MEMBERS:\n", "    if False:\n")], S1, "group"),
@@ -56,7 +57,8 @@ MUTATIONS = [
     ("the mask ends at the first @", "6", [(C, "?.*@\"", "?.*?@\"")], S1, "without_the_login"),
     ("the URL stays in the constructor's variables", "6b", [(C, "        del url\n", "")], S1, "refused_timeout or no_text"),
     ("the URL is changed before it is deleted", "6b", [(C, "        self._base_url = url\n        del url\n        self._base_url = self._base_url.rstrip(\"/\")\n", "        self._base_url = url.rstrip(\"/\")\n        del url\n")], S1, "refused_timeout or no_text"),
-    ("on_mount keeps the URL in a variable", "6c", [(A, "        if self._client is None:\n            self._client = IntrospectionClient(self._url", "        url = self._url\n        if self._client is None:\n            self._client = IntrospectionClient(url"), (A, "        self.set_interval(self._poll_interval, self._tick)\n", "        self.set_interval(self._poll_interval, self._tick)\n        self._unwanted()\n")], S2, "crash_of_the_app"),
+    ("on_mount keeps the URL in a variable", "6c", [(A, "        self._set_status()\n        self._start_refresh()\n", "        url = self._url\n        self._set_status()\n        self._start_refresh()\n"), (A, "        self.set_interval(self._poll_interval, self._tick)\n", "        self.set_interval(self._poll_interval, self._tick)\n        assert not url\n")], S2, "crash_of_the_app"),
+    ("the action of a key keeps the URL in a variable", "6c", [(A, "        self._start_refresh()\n\n    def action_toggle_pause", "        url = self._url\n        assert not url\n\n    def action_toggle_pause")], S2, "crash_of_the_app"),
     ("the wrong scheme is repeated", "6c, 11", [(C, "        except httpx.UnsupportedProtocol:\n", "        except ZeroDivisionError:\n")], f"{S1} {S2}", "crash_of_the_app or scheme"),
     ("a token that is not ASCII", "7", [(C, SENDABLE, SENDABLE.replace("token.isascii() and ", ""))], S1, "token"),
     ("a token with a control character", "7", [(C, SENDABLE, SENDABLE.replace("token.isprintable() and ", ""))], S1, "token"),
@@ -76,7 +78,8 @@ MUTATIONS = [
     ("a reason for anything", "1", [(C, "reason if isinstance(failed, expected) else None", "reason")], S1, "step_gives"),
     ("the text of the exception is in the result", "9c", [(C, "            return FetchResult(ok=False, error=\"ConnectError: the proxy settings cannot be used\")", "            return FetchResult(ok=False, error=f\"ConnectError: {os.environ.get('HTTP_PROXY')}\")")], S1, "no_result"),
     ("only two types mean the certificates", "10", [(C, CERTIFICATES, CERTIFICATES.replace("(OSError,)", "(FileNotFoundError, ssl.SSLError)"))], S1, "certificates_that"),
-    ("the URL is in every result", "11b", [(C, "            return FetchResult(ok=False, error=escape(f\"{type(exc).__name__}: {exc}\"", "            return FetchResult(ok=False, error=escape(f\"{type(exc).__name__}: {self._base_url}\"")], S1, "no_result"),
+    ("the URL is in the result of a failure", "11b", [(C, "            return FetchResult(ok=False, error=escape(f\"{type(exc).__name__}: {exc}\"", "            return FetchResult(ok=False, error=escape(f\"{type(exc).__name__}: {self._base_url}\"")], S1, "no_result"),
+    ("the URL is in the result of a timeout", "11b", [(C, "            return FetchResult(ok=False, error=TIMED_OUT)\n", "            return FetchResult(ok=False, error=f\"{TIMED_OUT} {self._base_url}\")\n")], S1, "no_result"),
     ("the Location is kept", "11b", [(C, '    resp.headers.pop("Location", None)\n', "    pass\n")], S1, "no_result"),
     ("the app begins all the same", "12", [(R, "            raise _Failed(1) from None\n", "")], S2, "one_line"),
     ("run_tui returns after its line", "12", [(R, "            raise _Failed(1) from None\n", "            return\n")], S2, "one_line"),
@@ -87,7 +90,7 @@ MUTATIONS = [
     ("leaving is a failure", "14", [(R, ENDS, "    raise _Failed(1)\n")], S2, "status_0"),
     ("main raises", "15", [(M, STATUS, "    except ZeroDivisionError:\n        return 1\n")], S2, "one_line or failing_status"),
     ("main returns 0", "15", [(M, STATUS, "    except _Failed:\n        return 0\n")], S2, "one_line or failing_status"),
-    ("every SystemExit is a value", "15", [(M, "    args = parser.parse_args(argv)\n", "    try:\n        args = parser.parse_args(argv)\n    except SystemExit as exc:\n        return int(exc.code or 0)\n")], "tests/tui/test_cli_tui.py tests/cli/test_serve_args.py", "help or wrong or invalid"),
+    ("every SystemExit is a value", "15", [(M, "    args = parser.parse_args(argv)\n", "    try:\n        args = parser.parse_args(argv)\n    except SystemExit as exc:\n        return int(exc.code or 0)\n")], "tests/tui/test_cli_tui.py", "help or wrong"),
     ("a page quotes another line", "17", [(G, "| `cantus tui: error: --url is not an address", "| `cantus tui: error: --url is no address")], "tests/docs/test_tui_page.py", "does_not_start"),
     ("only downward moves are counted", "20", [(W, "        if old.row != new.row and not", "        if old.row < new.row and not")], "tests/tui/test_inspector.py", "up_between"),
     ("no guard while the mouse selects", "21", [(W, "        with suppress(IndexError):\n            return super().get_selection(selection)\n        return None\n", "        return super().get_selection(selection)\n")], "tests/tui/test_inspector.py", "from_the_border"),

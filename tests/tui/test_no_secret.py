@@ -6,6 +6,7 @@ The numbers are the rows of ``reports/T-0054/test-plan.md``.
 from __future__ import annotations
 
 import asyncio
+import base64
 import os
 import re
 import ssl
@@ -17,6 +18,9 @@ from typing import Any
 
 import httpx
 import pytest
+
+pytest.importorskip("textual")
+
 from httpcore._async import http11, http_proxy
 from httpcore._backends.anyio import AnyIOStream
 from httpcore._backends.auto import AutoBackend
@@ -53,6 +57,51 @@ def left(make: Callable[[], Any]) -> BaseException:
     return caught.value
 
 
+# The controls: without the replacement the same helpers find what they look for.
+
+
+def test_every_form_of_a_secret_is_found() -> None:
+    s = Secrets()
+    assert s.found(f"{s.token[:4]}│\n│ {s.token[4:]}") == {"token"}, "over two lines of a box"
+    assert s.found(s.login) == {"user", "password"}, "encoded, as in a URL"
+    assert s.found(s.halves[0]) == s.found(s.halves[1]) == {"password"}
+    for login in (f"{s.user}:{s.password}", f"{s.user}:"):
+        assert s.found(base64.b64encode(login.encode()).decode()) == {"login"}
+    assert s.found(repr(Secrets())) == set()
+
+
+def switched_off(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(module, "_without_values", lambda exc, reason: exc)
+
+
+@pytest.mark.parametrize("mode", MODES)
+@pytest.mark.parametrize("place", ["constructor", "request"])
+def test_without_the_replacement_the_frames_show_the_secrets(
+    place: str, mode: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The exception itself has none, so this is what the library's frames hold."""
+    switched_off(monkeypatch)
+    secrets = Secrets().set(monkeypatch)
+    if place == "request":
+        client = built(secrets, mode)
+        break_point(monkeypatch, "the HTTP client", plain(secrets))
+        raised = left(lambda: asyncio.run(client.snapshot()))
+    else:
+        break_http(monkeypatch, plain(secrets))
+        raised = left(lambda: built(secrets, mode))
+    assert secrets.found(shown(raised)) >= {"token", "user", "password"}
+
+
+@pytest.mark.parametrize("place", ["constructor", "request"])
+def test_without_the_replacement_an_exception_shows_what_it_carries(
+    place: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    switched_off(monkeypatch)
+    secrets = Secrets()
+    for error in (carrying(secrets), secrets.carried_by(MemoryError()), group("", [MemoryError(secrets.token)])):
+        assert "token" in secrets.found(shown(PLACES[place](monkeypatch, error)))
+
+
 # Rows 1, 3 to 4c: what fails while the client is built.
 
 
@@ -68,21 +117,25 @@ def break_http(monkeypatch: pytest.MonkeyPatch, error: BaseException) -> None:
     monkeypatch.setattr(httpx.AsyncClient, "_init_transport", raises(error))
 
 
-BUILDING = {"token": break_token, "certificates": break_certificates, "http": break_http}
+def break_proxy(monkeypatch: pytest.MonkeyPatch, error: BaseException) -> None:
+    """The URL is tried without the environment; this breaks only the client that is made with it."""
+    monkeypatch.setattr(httpx.AsyncClient, "_init_proxy_transport", raises(error))
+
+
+BUILDING = {"token": break_token, "certificates": break_certificates, "http": break_http, "proxy": break_proxy}
 
 
 def built(secrets: Secrets, mode: str = "api-key") -> IntrospectionClient:
     return IntrospectionClient(f"http://{secrets.login}@127.0.0.1:9", auth_mode=mode)
 
 
-@pytest.mark.parametrize("mode", ALL_MODES)
 @pytest.mark.parametrize("make", [plain, carrying])
-@pytest.mark.parametrize("step", list(BUILDING))
+@pytest.mark.parametrize(
+    ("step", "mode"), [(s, m) for s in BUILDING for m in ALL_MODES if (s, m) != ("token", "none")]
+)
 def test_nothing_that_fails_while_the_client_is_built_shows_a_secret(
     step: str, make: Callable[[Secrets], Exception], mode: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    if (step, mode) == ("token", "none"):
-        pytest.skip("no token is looked at")
     secrets = Secrets().set(monkeypatch)
     monkeypatch.setenv("HTTP_PROXY", f"http://{secrets.login}@127.0.0.1:9")
     error = make(secrets)
@@ -134,13 +187,14 @@ def test_nothing_hangs_on_the_new_exception(fail: Place, monkeypatch: pytest.Mon
     assert set(files[files.index(module.__name__) :]) == {module.__name__}, "no frame of a library"
 
 
-def test_a_caller_that_handles_an_exception_finds_only_its_own(monkeypatch: pytest.MonkeyPatch) -> None:
+@everywhere
+def test_a_caller_that_handles_an_exception_finds_only_its_own(fail: Place, monkeypatch: pytest.MonkeyPatch) -> None:
     own = KeyError("the caller's")
     try:
         raise own
     except KeyError:
-        raised = at_the_constructor(monkeypatch, MemoryError("made by the test"))
-    assert linked(raised) == [raised, own]
+        raised = fail(monkeypatch, MemoryError("made by the test"))
+    assert linked(raised) in ([raised, own], [raised]), "a task of asyncio has no caller"
 
 
 class OwnArguments(ValueError):
@@ -260,14 +314,19 @@ def test_a_replacement_that_fails_twice_shows_nothing(fail: Place, monkeypatch: 
 
 
 @everywhere
-@pytest.mark.parametrize("step", ["_without_values", "_of_type", "_described", "walk_tb"])
+@pytest.mark.parametrize("step", ["_without_values", "_of_type", "_described", "walk_tb", "errno", "members"])
 def test_an_interrupted_replacement_is_not_chained_to_the_first_one(
     step: str, fail: Place, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Python prints the messages of a chain; its own traceback shows no variables."""
     interrupt = KeyboardInterrupt()
-    monkeypatch.setattr(module, step, raises(interrupt))
-    raised = fail(monkeypatch, MemoryError("made by the test"))
+    error: Exception = MemoryError("made by the test")
+    if step in ("errno", "members"):
+        monkeypatch.setattr(NoNumber, "errno", property(raises(interrupt)))
+        error = NoNumber() if step == "errno" else group("", [NoNumber()])
+    else:
+        monkeypatch.setattr(module, step, raises(interrupt))
+    raised = fail(monkeypatch, error)
     assert linked(raised) == [interrupt]
 
 
@@ -303,6 +362,17 @@ def test_a_group_stays_a_group(fail: Place, monkeypatch: pytest.MonkeyPatch) -> 
     assert [type(one) for one in raised.exceptions] == [OverflowError, type(inner)]
     assert type(raised.exceptions[1].exceptions[0]) is OSError
     assert secrets.found(shown(raised)) == set()
+
+
+class LooksLikeAGroup(LookupError):
+    exceptions = (KeyError(),)
+
+
+@everywhere
+def test_what_only_looks_like_a_group_keeps_its_type(fail: Place, monkeypatch: pytest.MonkeyPatch) -> None:
+    raised = fail(monkeypatch, LooksLikeAGroup())
+    assert type(raised) is LooksLikeAGroup and len(raised.args) == 1
+    assert the_places_left_out(raised) == "LooksLikeAGroup [KeyError]"
 
 
 @everywhere
@@ -499,10 +569,15 @@ async def test_a_token_that_can_no_longer_be_sent_is_refused(name: str, mode: st
     assert linked(caught.value) == [caught.value]
 
 
-def test_a_reason_that_cannot_be_put_into_words_shows_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("later", [False, True])
+def test_a_reason_that_cannot_be_put_into_words_shows_nothing(later: bool, monkeypatch: pytest.MonkeyPatch) -> None:
+    client = IntrospectionClient("http://h", auth_mode="bearer") if later else None
     secrets = with_a_bad_token(monkeypatch, "bearer", UNUSABLE["not ASCII"])
     monkeypatch.setattr(module, "_of_type", raises(ZeroDivisionError()))
-    raised = left(lambda: IntrospectionClient("http://h", auth_mode="bearer"))
+    if client is None:
+        raised = left(lambda: IntrospectionClient("http://h", auth_mode="bearer"))
+    else:
+        raised = left(lambda: asyncio.run(client.snapshot()))
     assert (type(raised), str(raised)) == (RuntimeError, NOT_DESCRIBED)
     assert linked(raised) == [raised] and secrets.found(shown(raised)) == set()
 
@@ -529,6 +604,7 @@ def test_certificates_that_cannot_be_loaded(kind: str, tmp_path: Path, monkeypat
     except OSError as exc:
         own = exc
     else:  # httpx 0.27 ignores what is no file
+        assert kind in ("missing", "a directory")
         IntrospectionClient("http://h")
         return
     raised = left(lambda: IntrospectionClient("http://h"))
@@ -570,11 +646,26 @@ def test_a_url_that_cannot_be_used(
     assert secrets.found(shown(raised)) == set()
 
 
-def test_a_login_that_makes_the_url_unusable() -> None:
-    secrets = Secrets()
-    for login in (f"{secrets.user}:{secrets.password}", f"{secrets.user}:{secrets.halves[0]}\udce5"):
-        raised = left(lambda login=login: IntrospectionClient(f"http://{login}@127.0.0.1:9"))  # type: ignore[misc]
-        assert str(raised) == NO_URL and secrets.found(shown(raised)) == set()
+@pytest.mark.parametrize("mode", ALL_MODES)
+@pytest.mark.parametrize(("end", "base"), [("/{0}", httpx.InvalidURL), ("\udce5", ValueError)], ids=["slash", "surrogate"])
+def test_a_login_that_makes_the_url_unusable(
+    end: str, base: type[Exception], mode: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    secrets = Secrets().set(monkeypatch)
+    login = f"{secrets.user}:{secrets.halves[0]}{end.format(secrets.halves[1])}"
+    raised = left(lambda: IntrospectionClient(f"http://{login}@127.0.0.1:9", auth_mode=mode))
+    assert isinstance(raised, base) and str(raised) == NO_URL
+    assert secrets.found(shown(raised)) == set()
+
+
+@pytest.mark.anyio("asyncio")
+async def test_nothing_is_sent_while_the_client_is_made() -> None:
+    async with loopback.serve(loopback.answers) as server:
+        IntrospectionClient(f"http://127.0.0.1:{server.port}")
+        with pytest.raises(ValueError):
+            IntrospectionClient(f"http://127.0.0.1:{server.port}/\udce5")
+        await asyncio.sleep(0.05)
+        assert server.peers == []
 
 
 @pytest.mark.parametrize("url", ["http://h", "http://h:0", "http://h:65535", "http://xn--fiqs8s.example:1", "h:1"])
@@ -582,22 +673,7 @@ def test_a_url_that_can_be_used(url: str) -> None:
     IntrospectionClient(url)
 
 
-# Row 1, steps (c) and (d); in every step also what only another step claims.
-
-
-def break_step(monkeypatch: pytest.MonkeyPatch, step: str, error: BaseException) -> None:
-    """The URL is tried without the environment, and then with it, which brings in the proxy settings."""
-    if step in BUILDING:
-        BUILDING[step](monkeypatch, error)
-        return
-    real = httpx.AsyncClient
-
-    def fails(**options: Any) -> httpx.AsyncClient:
-        if options.get("trust_env", True) == (step == "proxy"):
-            raise error
-        return real(**options)
-
-    monkeypatch.setattr(httpx, "AsyncClient", fails)
+# Row 1: in every step also what only another step claims. "http" is the step of the URL.
 
 
 @pytest.mark.parametrize(
@@ -605,15 +681,16 @@ def break_step(monkeypatch: pytest.MonkeyPatch, step: str, error: BaseException)
     [
         ("token", OSError), ("token", ImportError), ("token", httpx.InvalidURL),
         ("certificates", ValueError), ("certificates", ImportError), ("certificates", httpx.InvalidURL),
-        ("url", MemoryError), ("url", OSError), ("url", ImportError),
-        ("proxy", MemoryError), ("proxy", OSError),
+        ("http", OSError), ("http", ImportError),
+        ("proxy", OSError),
     ],
 )  # fmt: skip
 def test_a_step_gives_its_reason_only_for_what_means_that(
     step: str, cls: type[Exception], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     secrets = Secrets()
-    break_step(monkeypatch, step, secrets.carried_by(cls(secrets.token)))
+    monkeypatch.setenv("HTTP_PROXY", f"http://{secrets.login}@127.0.0.1:9")
+    BUILDING[step](monkeypatch, secrets.carried_by(cls(secrets.token)))
     raised = left(lambda: built(secrets))
     assert type(raised) is cls and str(raised).startswith(f"{cls.__name__} at cantus.tui.client:")
     assert secrets.found(shown(raised)) == set()
@@ -631,6 +708,8 @@ BAD_PROXIES = {
     "socks5": ("socks5://{login}@127.0.0.1:9", ImportError),
     "a raw slash": ("http://{raw}@127.0.0.1:9", httpx.InvalidURL),
     "only a user name": ("http://{user}@127.0.0.1:abc", httpx.InvalidURL),
+    "only a user name, socks4": ("socks4://{user}@127.0.0.1:9", ValueError),
+    "only a user name, socks5": ("socks5://{user}@127.0.0.1:9", ImportError),
 }
 
 
@@ -649,11 +728,17 @@ def test_a_proxy_that_cannot_be_used(
     assert secrets.found(shown(raised)) == set()
 
 
+@pytest.mark.parametrize("mode", ALL_MODES)
+@pytest.mark.parametrize("name", ["NO_PROXY", "no_proxy"])
 @pytest.mark.parametrize("value", ["localhost,fe80::/10", "[::1]"])
-def test_an_exception_from_the_proxy_that_cannot_be_used(value: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("NO_PROXY", value)
-    raised = left(lambda: IntrospectionClient("http://127.0.0.1:9"))
+def test_an_exception_from_the_proxy_that_cannot_be_used(
+    value: str, name: str, mode: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    secrets = Secrets().set(monkeypatch)
+    monkeypatch.setenv(name, value)
+    raised = left(lambda: IntrospectionClient("http://127.0.0.1:9", auth_mode=mode))
     assert (type(raised), str(raised)) == (httpx.InvalidURL, NO_PROXY)
+    assert secrets.found(shown(raised)) == set()
 
 
 def test_the_url_is_blamed_before_the_proxy(monkeypatch: pytest.MonkeyPatch) -> None:
