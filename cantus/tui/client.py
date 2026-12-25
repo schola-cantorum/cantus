@@ -72,6 +72,12 @@ _TOKENS = {"bearer": BEARER_TOKEN_ENV, "api-key": API_KEY_ENV}
 _NO_TOKEN = {
     mode: f"{variable} holds a character that cannot be sent in an HTTP header" for mode, variable in _TOKENS.items()
 }
+_NO_URL = "url is not an address that can be used; check the host and the port"
+_NO_PROXY = (
+    "the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, "
+    "also in lower case, and the proxy settings of the system"
+)
+_NO_CERTIFICATES = "the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR"
 
 # What an exception says when its replacement could not be made.
 _NOT_DESCRIBED = "a failure that could not be described"
@@ -291,11 +297,12 @@ class IntrospectionClient:
         self._closed = False
         # What cannot be used fails here, not at the first request. The step that fails tells the reason:
         # the text of an exception can hold a secret, and its type does not say what setting it was.
-        steps: list[tuple[Callable[[], object], tuple[type[Exception], ...], str | None]] = [
+        steps: tuple[tuple[Callable[[], object], tuple[type[Exception], ...], str | None], ...] = (
             (lambda: _try_token(auth_mode), (ValueError,), _NO_TOKEN.get(auth_mode)),
-            (self._load_certificates, (), None),
-            (self._http, (), None),
-        ]
+            (self._load_certificates, (OSError,), _NO_CERTIFICATES),
+            (self._try_url, (httpx.InvalidURL, ValueError), _NO_URL),
+            (self._http, (httpx.InvalidURL, ValueError, ImportError), _NO_PROXY),  # the URL was good
+        )
         for step, expected, reason in steps:
             failed: Exception | None = None
             try:
@@ -312,7 +319,14 @@ class IntrospectionClient:
     def _load_certificates(self) -> None:
         self._ssl = httpx.create_ssl_context()  # shared, because it is slow
 
-    def _http(self) -> httpx.AsyncClient:
+    def _try_url(self) -> None:
+        """Raise when the URL cannot be used, whatever the environment says. Nothing is sent."""
+        url = self._http(trust_env=False).build_request("GET", "/health").url
+        url.host  # noqa: B018  -- decodes a name that begins with ``xn--``, as a request does
+        if not 0 <= (url.port or 0) <= 65535:
+            raise httpx.InvalidURL("")
+
+    def _http(self, *, trust_env: bool = True) -> httpx.AsyncClient:
         """An HTTP client for one request.
 
         httpcore keeps a place in its pool for a request that ended between a proxy's ``CONNECT``
@@ -326,6 +340,7 @@ class IntrospectionClient:
             event_hooks={"response": [_drop_location]},
             timeout=None,
             verify=self._ssl,
+            trust_env=trust_env,
         )
 
     async def _get(self, path: str) -> FetchResult:
@@ -410,6 +425,10 @@ class IntrospectionClient:
                     if "network_stream" in resp.extensions and not (framing and framing.seen):
                         raise httpx.LocalProtocolError(_UNCHECKED)
                     status, body = resp.status_code, await _body(resp)
+        except httpx.UnsupportedProtocol:
+            # Its message has what stands before the first colon, which can be a user name.
+            wrong = "UnsupportedProtocol: the URL has to begin with http:// or https://"
+            return FetchResult(ok=False, error=wrong)
         except (httpx.HTTPError, ssl.SSLError) as exc:
             # httpx has an error of its own for TLS that fails in the handshake, but not later.
             return FetchResult(ok=False, error=escape(f"{type(exc).__name__}: {exc}", _MESSAGE_LIMIT))

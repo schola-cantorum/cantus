@@ -6,9 +6,12 @@ The numbers are the rows of ``reports/T-0054/test-plan.md``.
 from __future__ import annotations
 
 import asyncio
+import os
 import re
 import ssl
+import sys
 from collections.abc import Callable
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -168,26 +171,58 @@ class NoNumber(OSError):
         raise ZeroDivisionError
 
 
-@everywhere
-@pytest.mark.parametrize(
-    ("make", "base", "name"),
-    [
-        (lambda s: OwnArguments(s.token, s.user), Exception, "OwnArguments"),
-        (lambda s: UnicodeEncodeError("ascii", s.token, 0, 1, s.user), Exception, "UnicodeEncodeError"),
-        (lambda s: NoText(5, s.token), OSError, "NoText 5"),
-        (lambda s: NoArguments(s.token), LookupError, "NoArguments"),
-    ],
-    ids=["own arguments", "UnicodeEncodeError", "str raises", "args raises"],
-)
-def test_a_type_that_cannot_be_made_again_becomes_its_nearest_base(
-    make: Callable[[Secrets], Exception], base: type[Exception], name: str, fail: Place, monkeypatch: pytest.MonkeyPatch
+class Number(int):
+    pass
+
+
+def numbered(number: int) -> OSError:
+    error = OSError()
+    error.errno = number
+    return error
+
+
+# Row 4: the type that leaves; None is the type itself. Row 4b: the nearest base type, when it cannot be
+# made again. Row 3d: exceptions with odd parts.
+TYPES: dict[str, tuple[Callable[[Secrets], Exception], type[Exception] | None, str]] = {
+    "memory": (lambda s: MemoryError(s.token), None, "MemoryError"),
+    "recursion": (lambda s: RecursionError(s.token), None, "RecursionError"),
+    "not implemented": (lambda s: NotImplementedError(s.token), None, "NotImplementedError"),
+    "key": (lambda s: KeyError(s.token), None, "KeyError"),
+    "file": (lambda s: FileNotFoundError(2, s.token, s.token), None, "FileNotFoundError 2"),
+    "own arguments": (lambda s: OwnArguments(s.token, s.user), ValueError, "OwnArguments"),
+    "UnicodeEncodeError": (lambda s: UnicodeEncodeError("ascii", s.token, 0, 1, s.user), UnicodeError, "UnicodeEncodeError"),
+    "str raises": (lambda s: NoText(5, s.token), OSError, "NoText 5"),
+    "args raises": (lambda s: NoArguments(s.token), LookupError, "NoArguments"),
+    "text without a hash": (lambda s: ValueError(NoHash(s.token)), None, "ValueError"),
+    "number of a type of its own": (lambda s: numbered(Number(5)), None, "OSError"),
+}
+
+
+@pytest.mark.parametrize("place", list(PLACES))
+@pytest.mark.parametrize(("make", "cls", "name"), list(TYPES.values()), ids=list(TYPES))
+def test_the_type_stays_or_becomes_its_nearest_base(
+    make: Callable[[Secrets], Exception], cls: type[Exception] | None, name: str, place: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     secrets = Secrets()
-    raised = fail(monkeypatch, make(secrets))
-    nearest = {"OwnArguments": ValueError, "UnicodeEncodeError": UnicodeError}.get(name, base)
-    assert type(raised) is nearest
-    assert str(raised).startswith(f"{name} at cantus.tui.client:")
+    error = make(secrets)
+    raised = PLACES[place](monkeypatch, error)
+    assert type(raised) is (cls or type(error))
+    if place == "constructor" and isinstance(error, ValueError):
+        assert str(raised) == NO_URL, "in the step that tries the URL"
+    else:
+        assert raised.args[0].startswith(f"{name} at cantus.tui.client:")
     assert secrets.found(shown(raised)) == set()
+
+
+def test_an_error_of_tls_reads_as_its_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    """``str`` of an ``SSLError`` is a tuple when it is made from its arguments alone."""
+    raised = at_the_constructor(monkeypatch, ssl.SSLError(1, "made by the test"))
+    assert type(raised) is ssl.SSLError and str(raised).startswith("SSLError 1 at cantus.tui.client:")
+
+
+def test_an_id_that_is_far_too_long_is_still_an_invalid_one() -> None:
+    result = asyncio.run(IntrospectionClient("http://127.0.0.1:9").workflow("r" * 70_000))
+    assert result.error == module.INVALID_RUN_ID
 
 
 # Row 3b and 3c: the replacement fails.
@@ -310,7 +345,8 @@ def test_a_group_at_the_depth_limit_says_that_it_had_members(fail: Place, monkey
 )
 def test_the_client_shows_its_url_without_the_login(url: str, masked: str, monkeypatch: pytest.MonkeyPatch) -> None:
     secrets = Secrets()
-    monkeypatch.setattr(httpx, "AsyncClient", lambda **options: None)  # some of these cannot be used
+    usable = SimpleNamespace(build_request=lambda *request: SimpleNamespace(url=httpx.URL("http://h")))
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **options: usable)  # some of these cannot be used
     client = IntrospectionClient(url.format(user=secrets.user, first=secrets.halves[0], second=secrets.halves[1]))
     assert repr(client) == f"IntrospectionClient(url={masked!r}, auth_mode='none')"
 
@@ -467,3 +503,171 @@ def test_a_reason_that_cannot_be_put_into_words_shows_nothing(monkeypatch: pytes
     raised = left(lambda: IntrospectionClient("http://h", auth_mode="bearer"))
     assert (type(raised), str(raised)) == (RuntimeError, NOT_DESCRIBED)
     assert linked(raised) == [raised] and secrets.found(shown(raised)) == set()
+
+
+# Row 10: certificates that cannot be loaded.
+
+NO_CERTIFICATES = "the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR"
+
+
+@pytest.mark.parametrize("kind", ["missing", "no certificate", "a directory", "unreadable"])
+def test_certificates_that_cannot_be_loaded(kind: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    path = tmp_path / "certificates"
+    if kind == "a directory":
+        path.mkdir()
+    elif kind != "missing":
+        path.write_text("no certificate")
+    if kind == "unreadable":
+        path.chmod(0)
+        if os.access(path, os.R_OK):
+            pytest.skip("this user may read it all the same")
+    monkeypatch.setenv("SSL_CERT_FILE", str(path))
+    try:
+        httpx.create_ssl_context()
+    except OSError as exc:
+        own = exc
+    else:  # httpx 0.27 ignores what is no file
+        IntrospectionClient("http://h")
+        return
+    raised = left(lambda: IntrospectionClient("http://h"))
+    assert (type(raised), str(raised)) == (type(own), NO_CERTIFICATES)
+
+
+# Row 8: a URL that cannot be used.
+
+NO_URL = "url is not an address that can be used; check the host and the port"
+
+
+def with_login(url: str, secrets: Secrets) -> str:
+    return url.replace("://", f"://{secrets.login}@")
+
+
+@pytest.mark.parametrize("mode", ALL_MODES)
+@pytest.mark.parametrize("login", [False, True])
+@pytest.mark.parametrize(
+    ("url", "base"),
+    [
+        ("http://192.168.1.500:8765", httpx.InvalidURL),
+        ("http://localhost:abc", httpx.InvalidURL),
+        ("http://127.0.0.1:-1", httpx.InvalidURL),
+        ("http://127.0.0.1:65536", httpx.InvalidURL),
+        ("http://127.0.0.1:99999", httpx.InvalidURL),
+        ("http://\udce5", httpx.InvalidURL),
+        ("http://xn--a:1", ValueError),
+        ("http://h/\udce5", ValueError),
+        ("http://h?\udce5", ValueError),
+    ],
+    ids=["address", "abc", "-1", "65536", "99999", "surrogate host", "xn--a", "surrogate path", "surrogate query"],
+)
+def test_a_url_that_cannot_be_used(
+    url: str, base: type[Exception], login: bool, mode: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    secrets = Secrets().set(monkeypatch)
+    raised = left(lambda: IntrospectionClient(with_login(url, secrets) if login else url, auth_mode=mode))
+    assert isinstance(raised, base) and str(raised) == NO_URL
+    assert secrets.found(shown(raised)) == set()
+
+
+def test_a_login_that_makes_the_url_unusable() -> None:
+    secrets = Secrets()
+    for login in (f"{secrets.user}:{secrets.password}", f"{secrets.user}:{secrets.halves[0]}\udce5"):
+        raised = left(lambda login=login: IntrospectionClient(f"http://{login}@127.0.0.1:9"))  # type: ignore[misc]
+        assert str(raised) == NO_URL and secrets.found(shown(raised)) == set()
+
+
+@pytest.mark.parametrize("url", ["http://h", "http://h:0", "http://h:65535", "http://xn--fiqs8s.example:1", "h:1"])
+def test_a_url_that_can_be_used(url: str) -> None:
+    IntrospectionClient(url)
+
+
+# Row 1, steps (c) and (d); in every step also what only another step claims.
+
+
+def break_step(monkeypatch: pytest.MonkeyPatch, step: str, error: BaseException) -> None:
+    """The URL is tried without the environment, and then with it, which brings in the proxy settings."""
+    if step in BUILDING:
+        BUILDING[step](monkeypatch, error)
+        return
+    real = httpx.AsyncClient
+
+    def fails(**options: Any) -> httpx.AsyncClient:
+        if options.get("trust_env", True) == (step == "proxy"):
+            raise error
+        return real(**options)
+
+    monkeypatch.setattr(httpx, "AsyncClient", fails)
+
+
+@pytest.mark.parametrize(
+    ("step", "cls"),
+    [
+        ("token", OSError), ("token", ImportError), ("token", httpx.InvalidURL),
+        ("certificates", ValueError), ("certificates", ImportError), ("certificates", httpx.InvalidURL),
+        ("url", MemoryError), ("url", OSError), ("url", ImportError),
+        ("proxy", MemoryError), ("proxy", OSError),
+    ],
+)  # fmt: skip
+def test_a_step_gives_its_reason_only_for_what_means_that(
+    step: str, cls: type[Exception], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    secrets = Secrets()
+    break_step(monkeypatch, step, secrets.carried_by(cls(secrets.token)))
+    raised = left(lambda: built(secrets))
+    assert type(raised) is cls and str(raised).startswith(f"{cls.__name__} at cantus.tui.client:")
+    assert secrets.found(shown(raised)) == set()
+
+
+# Rows 9 and 9b: proxy settings that cannot be used.
+
+NO_PROXY = (
+    "the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, "
+    "also in lower case, and the proxy settings of the system"
+)
+BAD_PROXIES = {
+    "port abc": ("http://{login}@127.0.0.1:abc", httpx.InvalidURL),
+    "socks4": ("socks4://{login}@127.0.0.1:9", ValueError),
+    "socks5": ("socks5://{login}@127.0.0.1:9", ImportError),
+    "a raw slash": ("http://{raw}@127.0.0.1:9", httpx.InvalidURL),
+    "only a user name": ("http://{user}@127.0.0.1:abc", httpx.InvalidURL),
+}
+
+
+@pytest.mark.parametrize("mode", ALL_MODES)
+@pytest.mark.parametrize(("proxy", "cls"), list(BAD_PROXIES.values()), ids=list(BAD_PROXIES))
+@pytest.mark.parametrize("name", ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"])
+def test_a_proxy_that_cannot_be_used(
+    name: str, proxy: str, cls: type[Exception], mode: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    secrets = Secrets().set(monkeypatch)
+    monkeypatch.setitem(sys.modules, "socksio", None)  # as if it was not installed
+    raw = f"{secrets.user}:{secrets.password}"
+    monkeypatch.setenv(name, proxy.format(login=secrets.login, raw=raw, user=secrets.user))
+    raised = left(lambda: IntrospectionClient("http://127.0.0.1:9", auth_mode=mode))
+    assert (type(raised), str(raised)) == (cls, NO_PROXY)
+    assert secrets.found(shown(raised)) == set()
+
+
+@pytest.mark.parametrize("value", ["localhost,fe80::/10", "[::1]"])
+def test_an_exception_from_the_proxy_that_cannot_be_used(value: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("NO_PROXY", value)
+    raised = left(lambda: IntrospectionClient("http://127.0.0.1:9"))
+    assert (type(raised), str(raised)) == (httpx.InvalidURL, NO_PROXY)
+
+
+def test_the_url_is_blamed_before_the_proxy(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("HTTP_PROXY", "http://127.0.0.1:abc")
+    assert str(left(lambda: IntrospectionClient("http://h:abc"))) == NO_URL
+    assert str(left(lambda: IntrospectionClient("http://h"))) == NO_PROXY
+
+
+# Row 11: a scheme that is none.
+
+
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize("url", ["{login}@127.0.0.1:9", "//{login}@127.0.0.1:9", "htp://{login}@127.0.0.1:9"])
+async def test_a_url_without_a_scheme_that_can_be_used_is_not_repeated(url: str) -> None:
+    secrets = Secrets()
+    result = await IntrospectionClient(url.format(login=secrets.login)).snapshot()
+    assert result == module.FetchResult(
+        ok=False, error="UnsupportedProtocol: the URL has to begin with http:// or https://"
+    )

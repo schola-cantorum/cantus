@@ -64,3 +64,35 @@ T-0054, red and green. Each block: the tests of a slice on the code before it, t
      40 failed, 8 passed, 2 skipped, 262 deselected
 == slice 4, after
      251 passed, 2 skipped, 3 warnings
+== row 10, before
+   1 AssertionError: assert (<class 'File...35 > ssl:717') == (<class 'File...SSL_CERT_DIR')
+   1 AssertionError: assert (<class 'ssl....35 > ssl:717') == (<class 'ssl....SSL_CERT_DIR')
+   1 AssertionError: assert (<class 'IsAD...35 > ssl:717') == (<class 'IsAD...SSL_CERT_DIR')
+   1 AssertionError: assert (<class 'Perm...35 > ssl:717') == (<class 'Perm...SSL_CERT_DIR')
+     4 failed, 230 deselected
+== row 10, after
+     10 passed, 224 deselected
+== row 8 with step (c) of row 1, before
+  27 Failed: DID NOT RAISE BaseException
+  12 AssertionError: assert (True and 'UnicodeEncod..._urlparse:479' == 'url is not a... and the port'
+   6 AssertionError: assert (True and 'InvalidURL a..._urlparse:361' == 'url is not a... and the port'
+   6 AssertionError: assert (True and 'InvalidURL a..._urlparse:411' == 'url is not a... and the port'
+   6 AssertionError: assert (True and 'InvalidURL a..._urlparse:392' == 'url is not a... and the port'
+   1 AssertionError: assert ('InvalidURL a..._urlparse:411' == 'url is not a... and the port'
+     58 failed, 27 passed, 220 deselected
+== row 8 with step (c) of row 1, after
+  12 AttributeError: AttributeError at cantus.tui.client:305 > cantus.tui.client:320
+   2 AssertionError: assert False
+     14 failed, 289 passed, 2 skipped, 4 warnings
+== rows 9, 9b and 11, before
+  56 AssertionError: assert (<class 'http...urlparse:411') == (<class 'http...f the system')
+  18 AssertionError: assert (<class 'Valu...._config:214') == (<class 'Valu...f the system')
+  18 AssertionError: assert (<class 'Impo....default:335') == (<class 'Impo...f the system')
+   1 AssertionError: assert 'InvalidURL a..._urlparse:411' == 'the proxy se...of the system'
+     96 failed, 305 deselected
+== rows 9, 9b and 11, after
+  12 AttributeError: AttributeError at cantus.tui.client:309 > cantus.tui.client:324
+   2 AssertionError: assert False
+     14 failed, 385 passed, 2 skipped, 6 warnings
+== rows 3d, 4 (guards), 4b after row 8
+     415 passed, 2 skipped, 5 warnings
