@@ -5,17 +5,23 @@ The numbers are the rows of ``reports/T-0054/test-plan.md``.
 
 from __future__ import annotations
 
+import asyncio
 import re
+import ssl
 from collections.abc import Callable
 from types import SimpleNamespace
 from typing import Any
 
 import httpx
 import pytest
+from httpcore._async import http11, http_proxy
+from httpcore._backends.anyio import AnyIOStream
+from httpcore._backends.auto import AutoBackend
 
 from cantus.tui import client as module
 from cantus.tui.client import IntrospectionClient
-from tests.tui.leaks import ALL_MODES, Secrets, linked, shown
+from tests.tui import loopback
+from tests.tui.leaks import ALL_MODES, MODES, VARIABLES, Secrets, linked, shown
 
 NOT_DESCRIBED = "a failure that could not be described"
 
@@ -91,7 +97,17 @@ def at_the_constructor(monkeypatch: pytest.MonkeyPatch, error: BaseException) ->
     return left(lambda: built(secrets))
 
 
-PLACES = {"constructor": at_the_constructor}
+def at_a_request(monkeypatch: pytest.MonkeyPatch, error: BaseException) -> BaseException:
+    client = built(Secrets())
+
+    async def fails(*args: Any) -> None:
+        raise error
+
+    monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", fails)
+    return left(lambda: asyncio.run(client.snapshot()))
+
+
+PLACES = {"constructor": at_the_constructor, "request": at_a_request}
 everywhere = pytest.mark.parametrize("fail", list(PLACES.values()), ids=list(PLACES))
 Place = Callable[[pytest.MonkeyPatch, BaseException], BaseException]
 
@@ -311,3 +327,143 @@ def test_a_url_that_is_no_text_is_not_shown() -> None:
     raised = left(lambda: IntrospectionClient(f"http://{secrets.login}@h".encode()))  # type: ignore[arg-type]
     assert type(raised) is TypeError
     assert secrets.found(shown(raised)) == set()
+
+
+# Row 2: what fails during a request, and where.
+
+POINTS: dict[str, tuple[Any, str]] = {
+    "the HTTP client": (httpx.AsyncClient, "_init_transport"),
+    "connecting": (AutoBackend, "connect_tcp"),
+    "CONNECT": (http_proxy.AsyncTunnelHTTPConnection, "handle_async_request"),
+    "sending": (http11.AsyncHTTP11Connection, "_send_event"),
+    "the head": (http11.AsyncHTTP11Connection, "_receive_response_headers"),
+    "the body": (http11.AsyncHTTP11Connection, "_receive_response_body"),
+    "the JSON": (module, "json"),
+    "closing": (AnyIOStream, "aclose"),
+}
+ROUTES = ["direct", "through a proxy", "https through a proxy"]
+
+
+def break_point(monkeypatch: pytest.MonkeyPatch, point: str, error: Exception) -> None:
+    owner, name = POINTS[point]
+
+    async def fails(*args: Any, **kwargs: Any) -> None:
+        raise error
+
+    new: Any = fails
+    if point == "the JSON":
+        new = SimpleNamespace(loads=raises(error))
+    elif point in ("the HTTP client", "the body"):  # these are called, not awaited
+        new = raises(error)
+    monkeypatch.setattr(owner, name, new)
+
+
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize("mode", ALL_MODES)
+@pytest.mark.parametrize("make", [plain, carrying])
+@pytest.mark.parametrize(
+    ("point", "route"), [(p, r) for r in ROUTES for p in POINTS if p != "CONNECT" or r == "https through a proxy"]
+)
+async def test_nothing_that_fails_during_a_request_shows_a_secret(
+    point: str, route: str, make: Callable[[Secrets], Exception], mode: str, tls: ssl.SSLContext, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    secrets = Secrets().set(monkeypatch)
+    error = make(secrets)
+    encrypted = route.startswith("https")
+    async with loopback.serve(loopback.answers, tls if encrypted else None) as server:
+        async with loopback.serve(loopback.tunnel(server.port) if encrypted else loopback.answers) as proxy:
+            url = f"http://{secrets.login}@127.0.0.1:{server.port}"
+            if route != "direct":
+                monkeypatch.setenv("HTTPS_PROXY", f"http://{secrets.login}@127.0.0.1:{proxy.port}")
+                monkeypatch.setenv("HTTP_PROXY", f"http://{secrets.login}@127.0.0.1:{proxy.port}")
+                url = f"https://localhost:{server.port}" if encrypted else "http://server.invalid"
+            client = IntrospectionClient(url, auth_mode=mode)
+            assert (await client.health()).ok, "it works until the library is broken"
+            break_point(monkeypatch, point, error)
+            with pytest.raises(type(error)) as caught:
+                await client.health()
+            monkeypatch.undo()  # the servers use some of it to close
+
+    raised = caught.value
+    assert secrets.found(shown(raised)) == set()
+    assert str(raised).startswith(f"{type(error).__name__} at cantus.tui.client:")
+    assert linked(raised) == [raised]
+
+
+@pytest.mark.anyio("asyncio")
+async def test_a_port_that_no_proxy_can_have_is_named_by_its_type(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Row 4c: a crash that nobody has to make. The proxy settings are read, but the port is not looked at."""
+    secrets = Secrets().set(monkeypatch)
+    monkeypatch.setenv("HTTP_PROXY", f"http://{secrets.login}@127.0.0.1:99999")
+    client = IntrospectionClient("http://server.invalid", auth_mode="api-key")
+    with pytest.raises(Exception, match=r"^ExceptionGroup at [^\[]*\[OverflowError at ") as caught:
+        await client.snapshot()
+    assert secrets.found(shown(caught.value)) == set()
+    assert [type(one) for one in caught.value.exceptions] == [OverflowError]  # type: ignore[attr-defined]
+
+
+# Rows 7 and 7d, and row 3b with a reason: a token that cannot be sent.
+
+
+def no_token(mode: str) -> str:
+    return f"{VARIABLES[mode]} holds a character that cannot be sent in an HTTP header"
+
+
+UNUSABLE = {
+    "not ASCII": "{0}\u5929{1}",
+    "a line break inside": "{0}\n{1}",
+    "a line break at the end": "{0}{1}\n",
+    "a tab": "{0}\t{1}",
+    "a control character": "{0}\x01{1}",
+    "DEL": "{0}\x7f{1}",
+    "a BOM": "\ufeff{0}{1}",
+    "a space at the end": "{0}{1} ",
+    "only a space": " ",
+}
+
+
+def with_a_bad_token(monkeypatch: pytest.MonkeyPatch, mode: str, form: str) -> Secrets:
+    """The halves of the password stand in for the parts of the token that can be read."""
+    secrets = Secrets()
+    monkeypatch.setenv(VARIABLES[mode], form.format(*secrets.halves))
+    return secrets
+
+
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize("mode", MODES)
+@pytest.mark.parametrize("form", list(UNUSABLE.values()), ids=list(UNUSABLE))
+async def test_a_token_that_cannot_be_sent_is_refused(form: str, mode: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    secrets = with_a_bad_token(monkeypatch, mode, form)
+    async with loopback.serve(loopback.answers) as server:
+        with pytest.raises(ValueError) as caught:
+            await IntrospectionClient(f"http://127.0.0.1:{server.port}", auth_mode=mode).snapshot()
+        assert (type(caught.value), str(caught.value)) == (ValueError, no_token(mode))
+        assert secrets.found(shown(caught.value)) == set()
+        assert server.peers == []
+
+
+def test_a_space_before_the_token_is_at_the_end_of_the_header_with_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    with_a_bad_token(monkeypatch, "api-key", " {0}")
+    raised = left(lambda: IntrospectionClient("http://h", auth_mode="api-key"))
+    assert (type(raised), str(raised)) == (ValueError, no_token("api-key"))
+
+
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize("mode", MODES)
+@pytest.mark.parametrize("name", ["snapshot", "health", "workflow"])
+async def test_a_token_that_can_no_longer_be_sent_is_refused(name: str, mode: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    client = IntrospectionClient("http://127.0.0.1:9", auth_mode=mode)
+    secrets = with_a_bad_token(monkeypatch, mode, UNUSABLE["a line break at the end"])
+    with pytest.raises(ValueError) as caught:
+        await getattr(client, name)(*["r0"][: name == "workflow"])
+    assert (type(caught.value), str(caught.value)) == (ValueError, no_token(mode))
+    assert secrets.found(shown(caught.value)) == set()
+    assert linked(caught.value) == [caught.value]
+
+
+def test_a_reason_that_cannot_be_put_into_words_shows_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
+    secrets = with_a_bad_token(monkeypatch, "bearer", UNUSABLE["not ASCII"])
+    monkeypatch.setattr(module, "_of_type", raises(ZeroDivisionError()))
+    raised = left(lambda: IntrospectionClient("http://h", auth_mode="bearer"))
+    assert (type(raised), str(raised)) == (RuntimeError, NOT_DESCRIBED)
+    assert linked(raised) == [raised] and secrets.found(shown(raised)) == set()

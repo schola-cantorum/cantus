@@ -28,6 +28,7 @@ import os
 import re
 import ssl
 import sys
+from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import dataclass
 from http.cookiejar import CookieJar, DefaultCookiePolicy
@@ -63,6 +64,14 @@ _BODY_LIMIT = 1024 * 1024
 # The ``error`` of a request that was under way, or asked for, when the client was closed.
 _CLOSED = "client closed"
 _UNCHECKED = "the answer could not be checked"
+
+# The variable with the token of each mode that has one.
+_TOKENS = {"bearer": BEARER_TOKEN_ENV, "api-key": API_KEY_ENV}
+
+# Why a client cannot be made or used. Such an exception says one of these lines and nothing else.
+_NO_TOKEN = {
+    mode: f"{variable} holds a character that cannot be sent in an HTTP header" for mode, variable in _TOKENS.items()
+}
 
 # What an exception says when its replacement could not be made.
 _NOT_DESCRIBED = "a failure that could not be described"
@@ -158,8 +167,8 @@ def _described(exc: BaseException, depth: int) -> tuple[str, list[Exception]]:
     return f"{text} [{'; '.join(told)}]", members
 
 
-def _without_values(exc: Exception) -> Exception:
-    """What leaves this module in place of ``exc``: the same type, and where it was raised.
+def _without_values(exc: Exception, reason: str | None) -> Exception:
+    """What leaves this module in place of ``exc``: the same type, with ``reason`` or where it was raised.
 
     Its message, its attributes, the exceptions chained to it and the variables of its frames can hold
     the token or the password of a proxy, and Textual prints them all when the app crashes.
@@ -167,7 +176,24 @@ def _without_values(exc: Exception) -> Exception:
     The caller calls this outside of ``except``, because what is raised there is chained to ``exc``, and
     guarded, and then deletes its own ``exc``: a traceback shows that variable too.
     """
-    return _of_type(type(exc), *_described(exc, _DEPTH))
+    return _of_type(type(exc), *((reason, []) if reason else _described(exc, _DEPTH)))
+
+
+def _token(auth_mode: str) -> str:
+    """The token of the mode; empty when there is none."""
+    return os.environ.get(_TOKENS[auth_mode], "") if auth_mode in _TOKENS else ""
+
+
+def _try_token(auth_mode: str) -> None:
+    """Raise ``ValueError`` when the token of the mode cannot be sent.
+
+    It has to be printable ASCII without a space at an end. With ``bearer`` a space at its start is
+    accepted, because there it is not at an end of the header.
+    """
+    token = _token(auth_mode)
+    stripped = token.rstrip() if auth_mode == "bearer" else token.strip()
+    if not (token.isascii() and token.isprintable() and token == stripped):
+        raise ValueError
 
 
 def _auth_headers(auth_mode: str) -> dict[str, str]:
@@ -177,15 +203,10 @@ def _auth_headers(auth_mode: str) -> dict[str, str]:
     environment variable is unset, so a missing credential surfaces as a
     server-side 401 rather than a malformed ``Bearer None`` header.
     """
-    if auth_mode == "bearer":
-        token = os.environ.get(BEARER_TOKEN_ENV)
-        if token:
-            return {"Authorization": f"Bearer {token}"}
-    elif auth_mode == "api-key":
-        token = os.environ.get(API_KEY_ENV)
-        if token:
-            return {"X-API-Key": token}
-    return {}
+    token = _token(auth_mode)
+    if not token:
+        return {}
+    return {"Authorization": f"Bearer {token}"} if auth_mode == "bearer" else {"X-API-Key": token}
 
 
 def _detail(body: bytes) -> str:
@@ -268,18 +289,28 @@ class IntrospectionClient:
         self._timeout = timeout
         self._running: dict[asyncio.Task[FetchResult], anyio.CancelScope] = {}
         self._closed = False
-        failed: Exception | None = None
-        try:
-            self._ssl = httpx.create_ssl_context()  # shared, because loading the certificates is slow
-            self._http()  # a URL or a proxy that cannot be used fails here, not at the first request
-        except Exception as exc:
-            failed = exc
-        if failed is not None:
-            clean: Exception | None = None
-            with suppress(Exception):
-                clean = _without_values(failed)
-            del failed
-            raise RuntimeError(_NOT_DESCRIBED) if clean is None else clean
+        # What cannot be used fails here, not at the first request. The step that fails tells the reason:
+        # the text of an exception can hold a secret, and its type does not say what setting it was.
+        steps: list[tuple[Callable[[], object], tuple[type[Exception], ...], str | None]] = [
+            (lambda: _try_token(auth_mode), (ValueError,), _NO_TOKEN.get(auth_mode)),
+            (self._load_certificates, (), None),
+            (self._http, (), None),
+        ]
+        for step, expected, reason in steps:
+            failed: Exception | None = None
+            try:
+                step()
+            except Exception as exc:
+                failed = exc
+            if failed is not None:
+                clean: Exception | None = None
+                with suppress(Exception):
+                    clean = _without_values(failed, reason if isinstance(failed, expected) else None)
+                del failed
+                raise RuntimeError(_NOT_DESCRIBED) if clean is None else clean
+
+    def _load_certificates(self) -> None:
+        self._ssl = httpx.create_ssl_context()  # shared, because it is slow
 
     def _http(self) -> httpx.AsyncClient:
         """An HTTP client for one request.
@@ -324,6 +355,21 @@ class IntrospectionClient:
         return task.result()
 
     async def _fetch(self, path: str, scope: anyio.CancelScope) -> FetchResult:
+        """:meth:`_exchange`, whose exceptions leave here without their values."""
+        reason = _NO_TOKEN.get(self._auth_mode)
+        try:
+            _try_token(self._auth_mode)  # the environment may have changed
+            reason = None
+            return await self._exchange(path, scope)
+        except Exception as exc:
+            failed = exc
+        clean: Exception | None = None
+        with suppress(Exception):
+            clean = _without_values(failed, reason if isinstance(failed, ValueError) else None)
+        del failed
+        raise RuntimeError(_NOT_DESCRIBED) if clean is None else clean
+
+    async def _exchange(self, path: str, scope: anyio.CancelScope) -> FetchResult:
         connected = False
         stream: Any = None
         framing: Framing | None = None
@@ -348,8 +394,6 @@ class IntrospectionClient:
 
         try:
             http = self._http()
-        except UnicodeEncodeError:  # a ValueError too, but as a rule about the token
-            raise
         except (ImportError, ValueError, httpx.InvalidURL):
             # It worked when this object was made, so the proxy settings have changed: on Windows
             # and macOS they can while the TUI runs. The message of the exception is left out,

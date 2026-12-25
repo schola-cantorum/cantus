@@ -29,3 +29,38 @@ T-0054, red and green. Each block: the tests of a slice on the code before it, t
      11 failed, 39 passed, 2 skipped
 == slice 1, after
      50 passed, 2 skipped
+== slice 2 before (row 2; rows 3, 3b, 3c, 4b, 4c at a request)
+  47 AssertionError: assert {'password', 'token', 'user'} == set()
+  33 AssertionError: assert False
+  22 AssertionError: assert {'login', 'pa...oken', 'user'} == set()
+  12 AssertionError: assert {'login'} == set()
+   7 AssertionError: assert {'password', 'user'} == set()
+   6 AssertionError: assert {'login', 'token'} == set()
+   4 AssertionError: assert (<class 'MemoryError'> is RuntimeError)
+   4 AssertionError: assert [MemoryError(...by the test')] == [KeyboardInterrupt()]
+   4 AssertionError: assert {'token', 'user'} == set()
+   2 AssertionError: assert {'login', 'password', 'user'} == set()
+   2 AssertionError: assert {'user'} == set()
+   1 AssertionError: assert (InvalidURL('tok…') is not InvalidURL('tok…'))
+     151 failed, 53 deselected, 6 warnings
+== slice 2, after
+     202 passed, 2 skipped, 6 warnings
+== row 5 without its token cases, on the code of 945850b
+   5 AssertionError: assert {'login', 'token'} == set()
+   2 AssertionError: assert {'login'} == set()
+   1 AssertionError: assert {'password', 'user'} == set()
+   1 AssertionError: assert {'token', 'user'} == set()
+   2 AssertionError: assert 'MemoryError at ' in '… MemoryError: made by the test '
+     11 failed
+== row 5 without its token cases, after slices 1 and 2
+     11 passed
+== slice 4 before (rows 7, 7d, 3b with a reason, the token cases of 5, the test that changes)
+  20 Failed: DID NOT RAISE ValueError
+  11 AssertionError:
+   4 AssertionError: assert (<class 'Unic...x._models:82') == (<class 'Valu... HTTP header')
+   2 AssertionError: assert 'ValueError: CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header' in '╭──────────────────────────────────────────────
+   2 AssertionError: assert 'ValueError: CANTUS_SERVE_API_KEY holds a character that cannot be sent in an HTTP header' in '╭───────────────────────────────────────────────────
+   1 Failed: DID NOT RAISE BaseException
+     40 failed, 8 passed, 2 skipped, 262 deselected
+== slice 4, after
+     251 passed, 2 skipped, 3 warnings

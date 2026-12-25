@@ -21,6 +21,7 @@ from rich.traceback import Traceback
 
 MODES = ["bearer", "api-key"]
 ALL_MODES = [*MODES, "none"]
+VARIABLES = {"bearer": "CANTUS_SERVE_BEARER_TOKEN", "api-key": "CANTUS_SERVE_API_KEY"}
 
 
 def _word(start: str) -> str:
@@ -46,8 +47,8 @@ class Secrets:
 
     def set(self, monkeypatch: pytest.MonkeyPatch) -> Secrets:
         """Put the token into the environment, for both modes."""
-        monkeypatch.setenv("CANTUS_SERVE_BEARER_TOKEN", self.token)
-        monkeypatch.setenv("CANTUS_SERVE_API_KEY", self.token)
+        for variable in VARIABLES.values():
+            monkeypatch.setenv(variable, self.token)
         return self
 
     def found(self, output: str) -> set[str]:
