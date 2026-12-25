@@ -42,6 +42,7 @@ from verdict import Measured, Press, Quit
 HERE = pathlib.Path(__file__).resolve().parent
 DEAD_AFTER = 6.0  # seconds after which a key counts as not handled
 READ_BY = 6.5  # seconds after a slow request began at which its text must be on the screen
+LOADING_BY = 3.0  # seconds after the key at which the Inspector must say that it is loading
 LATE_ANSWER = 4.5  # seconds to watch the Inspector; the late answer comes 3 s after its request
 ROLL_UP, HEALTH, TRACE = "/introspection", "/health", "/introspection/workflows/"
 CLEAN = {k: v for k, v in os.environ.items() if k != "PYTHONPATH" and not k.startswith("CANTUS_")}
@@ -103,7 +104,7 @@ TOGETHER = {
     "quit-trace": Scenario("drip-r1", TRACE + "r1", UP, IN_SESSIONS, "Down", digits=False),
 }
 # Name of a scenario of its own kind -> the method of Bench that runs it. They run with TOGETHER.
-SPECIAL = {"late-answer": "late_answer", "bad-token": "bad_token", "real-server": "real_server", "redirect": "redirect"}
+SPECIAL = {"late-answer": "late_answer", "loading": "loading", "bad-token": "bad_token", "real-server": "real_server", "redirect": "redirect"}
 # `label` can use a gigabyte on a build without a fix, so it runs only when it is named.
 ALONE = {
     "control": Scenario("fast", ROLL_UP, (*UP, ("1", "runs 3 ·"))),
@@ -404,6 +405,25 @@ class Bench:
             row = " ".join(run.starts(TRACE + "r0")[0]) if logged else "none"
             run.tell(end, f"late request: {row}; Down pressed at {pressed:.3f}", f"Inspector showed {shown}")
             return verdict.late_answer(name, screens, end, late_request_logged=logged)
+
+    def loading(self, name: str) -> Measured:
+        """Run r1, whose trace is slow, is selected while the trace of r0 is on the screen."""
+        with Run(self, name) as run:
+            run.start()
+            run.press(*IN_SESSIONS)
+            before = run.look("5", ["trace-of-r0"], time.time() + 4)
+            run.press("1", "Tab", "Tab")
+            run.set_mode("drip-r1")
+            pressed = time.time()
+            run.send("Down")
+            screen = run.look("5", ["run r1 ·", "(loading…)"], pressed + LOADING_BY)
+            seconds = time.time() - pressed
+            landed = wait(lambda: run.starts(TRACE + "r1"), 1)
+            end = run.quit()
+            row = " ".join(run.starts(TRACE + "r1")[0]) if landed else "none"
+            run.tell(end, f"request: {row}; Down pressed at {pressed:.3f}, the Inspector read {seconds:.2f} s later")
+            found = verdict.loading(name, before, screen, end, seconds=seconds, limit=LOADING_BY + verdict.LATE_READING)
+            return found if landed else replace(found, unmet=[*found.unmet, f"the server never got GET {TRACE}r1"])
 
     def bad_token(self, name: str) -> Measured:
         """A token that cannot be an HTTP header."""

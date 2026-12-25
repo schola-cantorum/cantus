@@ -1,0 +1,23 @@
+$ PYTHONPATH=. .venv/bin/python <probes>/probe-moves.py plain|eager   (commit ec8de4c, Python 3.13.11, Textual 8.2.8)
+== plain
+down                               row 1 moves +1 (+0 at once), at each event +[1]
+move_cursor(row=2)                 row 2 moves +1 (+1 at once), at each event +[1]
+another column                     row 2 moves +0 (+0 at once), at each event +[0]
+click another row                  row 3 moves +1 (+0 at once), at each event +[1]
+past the last row                  row 3 moves +0 (+0 at once), at each event +[]
+a refresh                          row 3 moves +0 (+0 at once), at each event +[]
+rows shifted by one                row 4 moves +0 (+0 at once), at each event +[]
+the run is gone                    row 0 moves +0 (+0 at once), at each event +[]
+away and back                      row 0 moves +2 (+2 at once), at each event +[2, 2]
+move, then a rebuild               row 0 moves +1 (+1 at once), at each event +[1]
+== eager
+down                               row 1 moves +1 (+0 at once), at each event +[1]
+move_cursor(row=2)                 row 2 moves +1 (+1 at once), at each event +[1]
+another column                     row 2 moves +0 (+0 at once), at each event +[0]
+click another row                  row 3 moves +1 (+0 at once), at each event +[1]
+past the last row                  row 3 moves +0 (+0 at once), at each event +[]
+a refresh                          row 3 moves +0 (+0 at once), at each event +[]
+rows shifted by one                row 4 moves +0 (+0 at once), at each event +[]
+the run is gone                    row 0 moves +0 (+0 at once), at each event +[]
+away and back                      row 0 moves +2 (+2 at once), at each event +[2, 2]
+move, then a rebuild               row 0 moves +1 (+1 at once), at each event +[1]

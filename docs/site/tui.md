@@ -51,6 +51,12 @@ On startup the screen is a `TabbedContent` with five tabs. Press number keys `1`
 
 The keys keep working while the TUI waits for the server. With a server that sends very much, a key can still take a moment right after a refresh. Keys that work during a request, and what `r` and `q` do then, come with the release after 0.7.1.
 
+When you move to another run, the Inspector shows that run's header at once, the line that begins with `run`, and `(loading…)` below it while the steps are on their way. Within 5 seconds the steps come, or a text in their place, such as `timed out`; [the next section](#when-the-server-refuses-or-sends-odd-data) explains these. `(loading…)` can stay longer when every refresh brings new runs, or when you keep moving or pressing `Enter`. If you press `Enter` on the run that is already shown, its old steps stay until the new ones come. The header follows each refresh, so for a moment it can be newer than the steps below it.
+
+After a refresh, the highlight stays on the same run, also when the list has shifted. If the list no longer shows that run, the highlight goes to the first row, and the Inspector follows. When several runs have the same id, or a run has none, the TUI cannot tell them apart: the highlight stays on its row as long as the id there is the same, and otherwise goes to the first run with that id, or to the first row.
+
+`(loading…)`, a header that is new before the steps come, and a highlight that stays on its row when ids repeat or are missing come with the release after 0.7.1. In 0.7.1 the Inspector goes on showing the run from before, with its steps, until the server has answered or the request has failed.
+
 The workflow step `summary` shown in the Inspector is a **structural projection** that `cantus serve` has already sanitized. It contains only the tool name, the argument **key names**, and the result **type name**, not argument values, result values, or raw exception messages. The TUI does not look for secrets or hide them: a server that is not an unmodified `cantus serve` can put anything there, the token you sent it included, so connect only to a server you trust.
 
 ## When the server refuses, or sends odd data

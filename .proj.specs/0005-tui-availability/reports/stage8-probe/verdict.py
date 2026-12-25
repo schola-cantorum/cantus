@@ -161,6 +161,20 @@ def late_answer(name: str, screens: Sequence[str], end: Quit, *, late_request_lo
     return Measured(name, unmet=unmet, failed=list(dict.fromkeys(failed)), quit=end)
 
 
+def loading(name: str, before: str, screen: str, end: Quit, *, seconds: float, limit: float) -> Measured:
+    """r1 was selected after the trace of r0 was on the screen; ``screen`` is the Inspector ``seconds`` later."""
+    if run_shown(before) != "r0" or "trace-of-r0" not in before:
+        return Measured(name, unmet=["the trace of r0 was not on the screen before the key"], quit=end)
+    failed = [] if run_shown(screen) == "r1" else ["the Inspector does not name r1"]
+    if "(loading…)" not in screen:
+        failed.append("(loading…) is not there")
+    if "trace-of-r0" in screen:
+        failed.append("the trace of r0 is still there")
+    if not failed and seconds > limit:
+        failed.append(f"it took {seconds:.1f} s, not {limit:.1f} s")
+    return Measured(name, failed=failed, quit=end)
+
+
 def bad_token(name: str, output: str, end: Quit, *, secret: str, message: str) -> Measured:
     """`cantus tui` was given a token that cannot be sent; ``output`` is all the terminal showed."""
     if end.status in ("126", "127"):  # the shell's own: not executable, not found
