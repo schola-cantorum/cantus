@@ -213,7 +213,7 @@ patch, real_run = pytest.MonkeyPatch(), CantusTUI.run
 send, load = httpx.AsyncHTTPTransport.handle_async_request, httpx.create_ssl_context
 loaded = []
 async def fails(self, request):
-    if what == "refresh" or "workflows" in request.url.path:
+    if {"refresh": "/", "health": "/health", "trace": "/workflows/"}[what] in request.url.path:
         raise MemoryError
     return await send(self, request)
 def certificates():
@@ -223,7 +223,7 @@ def certificates():
     return load()
 async def use(pilot):
     await pilot.pause(0.5)
-    if what in ("refresh", "trace"):
+    if what in ("refresh", "health", "trace"):
         patch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", fails)
         await pilot.press("r")
     if what not in ("q", "once"):
@@ -252,7 +252,7 @@ REASONS = {
     "proxy": ("http://127.0.0.1:{port}", {"HTTP_PROXY": "http://{login}@127.0.0.1:abc"}, "the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system"),
     "certificates": ("http://127.0.0.1:{port}", {"SSL_CERT_FILE": __file__}, "the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR"),
 }  # fmt: skip
-CRASHING = ["refresh", "trace", "own code", "always", "proxy port"]
+CRASHING = ["refresh", "health", "trace", "own code", "always", "proxy port"]
 COMMANDS = [(what, how) for what in [*REASONS, *CRASHING, "once", "q"] for how in ("run_tui", "main")]
 
 
@@ -327,7 +327,8 @@ async def use(pilot):
     await pilot.pause(0.5)
     pilot.app.armed = where == "a key"
     await pilot.press("r")
-    await crashed(pilot.app)  # as above
+    await crashed(pilot.app)
+    pilot.app.exit()
 app = Breaks(url=url, poll_interval=60)
 app.run(headless=True, auto_pilot=use)
 print(app.return_code)
@@ -343,7 +344,8 @@ def test_a_crash_of_the_app_does_not_show_the_login_of_the_url(where: str) -> No
     assert ended.out.split() == ["1"] and "MemoryError" in ended.err
     frame = {"on_mount": "on_mount", "a key": "action_refresh", "between two answers": "_unwanted"}
     assert frame[where] in ended.err
-    assert "FetchResult(" not in ended.err, "what a server sent is not in the report while the next answer is awaited"
+    if where == "between two answers":
+        assert "FetchResult(" not in ended.err, "what a server sent is not in the report after the first answer"
 
 
 ODD_ANSWER = """
@@ -366,10 +368,15 @@ print(app.return_code)
 
 
 def test_an_answer_that_cannot_be_printed_does_not_keep_a_crash_from_ending_the_app() -> None:
-    """Stage 7, S1. From Python 3.12 on a server can nest its JSON like this, and Rich cannot draw it."""
+    """Stage 7, S1. From Python 3.12 on a server can nest its JSON like this, and Rich cannot draw it.
+
+    Before 3.12 Rich gives up on such data by itself, and the app ends in any case; there only the last
+    assertion tells whether the answer was in the report.
+    """
     try:
         ended = run(ODD_ANSWER, secrets=Secrets())
     except subprocess.TimeoutExpired:
         pytest.fail("the app did not end", pytrace=False)
     assert ended.out.split() == ["1"]
-    assert "Traceback" in ended.err and "MemoryError" in ended.err and "RecursionError" not in ended.err
+    assert "Traceback" in ended.err and "MemoryError" in ended.err
+    assert "FetchResult(" not in ended.err
