@@ -486,7 +486,7 @@ def _cmd_tui(args: argparse.Namespace) -> int:
         )
         return 1
 
-    from cantus.tui import run_tui
+    from cantus.tui import _Failed, run_tui
 
     # run_tui blocks in the Textual event loop until the user quits; it leaves
     # KeyboardInterrupt uncaught so Textual can drive its own clean teardown.
@@ -496,8 +496,8 @@ def _cmd_tui(args: argparse.Namespace) -> int:
             auth_mode=args.auth_mode,
             poll_interval=args.poll_interval,
         )
-    except SystemExit as exc:  # a failure, which has been printed; main() returns its status
-        return exc.code if isinstance(exc.code, int) else 1
+    except _Failed:  # it has been printed; main() returns the status in place of raising it
+        return 1
     return 0
 
 

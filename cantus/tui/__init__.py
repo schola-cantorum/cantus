@@ -18,6 +18,10 @@ from __future__ import annotations
 import sys
 
 
+class _Failed(SystemExit):
+    """What :func:`run_tui` raises, so that the CLI can tell it from any other ``SystemExit``."""
+
+
 def run_tui(
     url: str,
     *,
@@ -50,12 +54,12 @@ def run_tui(
         if reason in _REASONS:
             flag = "--" if reason == _NO_URL else ""
             print(f"cantus tui: error: {flag}{reason}", file=sys.stderr)
-            raise SystemExit(1) from None
+            raise _Failed(1) from None
         # Nobody foresaw it. The app makes the client again, and Textual prints the traceback.
     app = CantusTUI(url=url, auth_mode=auth_mode, poll_interval=poll_interval, client=client)
     app.run()
     if app.return_code:
-        raise SystemExit(app.return_code)
+        raise _Failed(app.return_code)
 
 
 __all__ = ["run_tui"]

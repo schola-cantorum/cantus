@@ -21,8 +21,8 @@ KEPT = "            failed = exc\n        clean: Exception | None = None\n"
 SENDABLE = "    if not (token.isascii() and token.isprintable() and token == stripped):"
 CERTIFICATES = "(self._load_certificates, (OSError,), _NO_CERTIFICATES)"
 PORTS = "if not 0 <= (url.port or 0) <= 65535:"
-ENDS = "    if app.return_code:\n        raise SystemExit(app.return_code)\n"
-STATUS = "    except SystemExit as exc:  # a failure, which has been printed; main() returns its status\n        return exc.code if isinstance(exc.code, int) else 1\n"
+ENDS = "    if app.return_code:\n        raise _Failed(app.return_code)\n"
+STATUS = "    except _Failed:  # it has been printed; main() returns the status in place of raising it\n        return 1\n"
 
 # name, row, [(file, old, new)], the files, the tests: -k
 MUTATIONS = [
@@ -78,15 +78,15 @@ MUTATIONS = [
     ("only two types mean the certificates", "10", [(C, CERTIFICATES, CERTIFICATES.replace("(OSError,)", "(FileNotFoundError, ssl.SSLError)"))], S1, "certificates_that"),
     ("the URL is in every result", "11b", [(C, "            return FetchResult(ok=False, error=escape(f\"{type(exc).__name__}: {exc}\"", "            return FetchResult(ok=False, error=escape(f\"{type(exc).__name__}: {self._base_url}\"")], S1, "no_result"),
     ("the Location is kept", "11b", [(C, '    resp.headers.pop("Location", None)\n', "    pass\n")], S1, "no_result"),
-    ("the app begins all the same", "12", [(R, "            raise SystemExit(1) from None\n", "")], S2, "one_line"),
-    ("run_tui returns after its line", "12", [(R, "            raise SystemExit(1) from None\n", "            return\n")], S2, "one_line"),
+    ("the app begins all the same", "12", [(R, "            raise _Failed(1) from None\n", "")], S2, "one_line"),
+    ("run_tui returns after its line", "12", [(R, "            raise _Failed(1) from None\n", "            return\n")], S2, "one_line"),
     ("run_tui lets the first failure out", "13b", [(R, "        # Nobody foresaw it.", "        raise\n        # Nobody foresaw it.")], S2, "failing_status or status_0"),
     ("the output of a crash is dropped", "13", [(R, "    app.run()\n", "    app._print_error_renderables = lambda: None\n    app.run()\n")], S2, "failing_status"),
     ("a crash is no failure", "13", [(R, ENDS, "")], S2, "failing_status"),
     ("leaving is a SystemExit", "14", [(R, ENDS, "    raise SystemExit(app.return_code)\n")], S2, "status_0"),
-    ("leaving is a failure", "14", [(R, ENDS, "    raise SystemExit(1)\n")], S2, "status_0"),
+    ("leaving is a failure", "14", [(R, ENDS, "    raise _Failed(1)\n")], S2, "status_0"),
     ("main raises", "15", [(M, STATUS, "    except ZeroDivisionError:\n        return 1\n")], S2, "one_line or failing_status"),
-    ("main returns 0", "15", [(M, STATUS, "    except SystemExit:\n        return 0\n")], S2, "one_line or failing_status"),
+    ("main returns 0", "15", [(M, STATUS, "    except _Failed:\n        return 0\n")], S2, "one_line or failing_status"),
     ("every SystemExit is a value", "15", [(M, "    args = parser.parse_args(argv)\n", "    try:\n        args = parser.parse_args(argv)\n    except SystemExit as exc:\n        return int(exc.code or 0)\n")], "tests/tui/test_cli_tui.py tests/cli/test_serve_args.py", "help or wrong or invalid"),
     ("a page quotes another line", "17", [(G, "| `cantus tui: error: --url is not an address", "| `cantus tui: error: --url is no address")], "tests/docs/test_tui_page.py", "does_not_start"),
     ("only downward moves are counted", "20", [(W, "        if old.row != new.row and not", "        if old.row < new.row and not")], "tests/tui/test_inspector.py", "up_between"),
