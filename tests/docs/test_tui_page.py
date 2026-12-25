@@ -13,6 +13,7 @@ from cantus.tui._text import escape  # noqa: E402
 from cantus.tui.client import COMPRESSED, TIMED_OUT, TOO_LARGE, FetchResult  # noqa: E402
 from cantus.tui.widgets import HealthPane, InspectorPane, ToolsPane, format_replay  # noqa: E402
 from tests.tui.held import HeldClient, tui  # noqa: E402
+from tests.tui.test_crash import REASONS  # noqa: E402
 from tests.tui.test_failed_answers import OK, SwitchableClient  # noqa: E402
 from tests.tui.test_server_values import _app  # noqa: E402
 
@@ -153,3 +154,13 @@ def test_the_page_states_the_limits_the_panes_have(page: str) -> None:
             f"是 {LINE_LIMIT} 個字元", f"Health 是 {HEALTH_LIMIT} 個",
         ]
     assert [phrase for phrase in said if phrase not in text] == []
+
+
+@pytest.mark.parametrize("what", list(REASONS))
+def test_the_page_quotes_why_the_tui_does_not_start(what: str) -> None:
+    """The lines are those that `cantus tui` prints, tests/tui/test_crash.py."""
+    line = REASONS[what][2].replace("CANTUS_SERVE_API_KEY", "CANTUS_SERVE_BEARER_TOKEN")
+    for page, status in zip(_PAGES, ("status 1", "結束代碼 1"), strict=True):
+        text = (_ROOT / page).read_text(encoding="utf-8")
+        assert f"| `cantus tui: error: {line}` |" in text, page
+        assert status in text.split(line)[0].rsplit("\n## ", 1)[1], "stated above the table"

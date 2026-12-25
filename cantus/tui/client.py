@@ -7,8 +7,13 @@ timeouts become a :class:`FetchResult` with an error rather than a raised
 exception, so the TUI can degrade gracefully when the server is unreachable. An
 answer other than 200 is an error too, with its status and the reason the server
 gave; a redirect is one of those, and is never followed. A call raises
-``UnicodeEncodeError`` when the token has become one that is not ASCII, and what the
-package ``socksio`` raises when a SOCKS proxy breaks off or answers nonsense.
+``ValueError`` when the token has become one that cannot be sent, and what nobody foresaw,
+such as what the package ``socksio`` raises when a SOCKS proxy breaks off or answers nonsense.
+
+An ``Exception`` leaves this module without the token, the login of the URL and that of a proxy:
+it is a new one of the same type, or of the nearest base type that can be made again, and says why
+a setting cannot be used, or only the type and the places in the code. The message, the attributes
+and the chain of the first one are gone. Any other ``BaseException`` leaves as it is.
 
 No more than 1 MiB of an answer's body is taken, and no compressed answer, because a small
 one can unpack to hundreds of megabytes.
@@ -78,6 +83,7 @@ _NO_PROXY = (
     "also in lower case, and the proxy settings of the system"
 )
 _NO_CERTIFICATES = "the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR"
+_REASONS = frozenset({*_NO_TOKEN.values(), _NO_URL, _NO_PROXY, _NO_CERTIFICATES})
 
 # What an exception says when its replacement could not be made.
 _NOT_DESCRIBED = "a failure that could not be described"
@@ -265,12 +271,14 @@ class IntrospectionClient:
         timeout: Seconds that each request has in all, connecting included.
 
     Raises:
-        ValueError: ``timeout`` is not a finite int or float above 0, a proxy setting cannot be
-            used, or the token has a character that is not ASCII. The last can also come from a
-            request, when the environment has changed since.
-        httpx.InvalidURL: ``url`` or the URL of a proxy cannot be parsed.
+        ValueError: ``timeout`` is not a finite int or float above 0; the token of the mode cannot
+            be sent; ``url`` has a host or a character that cannot be encoded; or a proxy setting
+            cannot be used. The second can also come from a request, when the environment has
+            changed since.
+        httpx.InvalidURL: ``url`` cannot be parsed or its port is out of range, or the URL of a
+            proxy cannot be parsed.
         ImportError: A SOCKS proxy is set, and the package httpx needs for it is missing.
-        OSError: ``SSL_CERT_FILE`` names something that cannot be read.
+        OSError: The certificates that ``SSL_CERT_FILE`` or ``SSL_CERT_DIR`` names cannot be loaded.
     """
 
     def __init__(

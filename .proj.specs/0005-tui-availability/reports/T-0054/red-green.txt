@@ -96,3 +96,27 @@ T-0054, red and green. Each block: the tests of a slice on the code before it, t
      14 failed, 385 passed, 2 skipped, 6 warnings
 == rows 3d, 4 (guards), 4b after row 8
      415 passed, 2 skipped, 5 warnings
+== rows 12 to 15, before
+   6 AssertionError: assert 0 == 1
+   4 AssertionError: assert '╭───────────...HTTP header\n' == 'cantus tui: ...HTTP header\n'
+   2 AssertionError: assert '╭───────────...nd the port\n' == 'cantus tui: ...nd the port\n'
+   2 AssertionError: assert '╭───────────... the system\n' == 'cantus tui: ... the system\n'
+   2 AssertionError: assert '╭───────────...SL_CERT_DIR\n' == 'cantus tui: ...SL_CERT_DIR\n'
+     22 failed, 2 passed, 23 deselected
+== rows 12 to 14, after; row 15 before
+   5 AssertionError: assert '' == 'returned 1\n'
+   2 AssertionError: ──────────────────────────────────────────────────────────────────────────── locals ──────────────────────────────────────────────────────────────────────
+   2 MemoryError: MemoryError at cantus.tui.client:379 > cantus.tui.client:423 > contextlib:214 > httpx._client:1583 > httpx._client:1629 > httpx._client:1657 > httpx._client:
+   1 AssertionError: health = self.query_one(HealthPane)                                        ╰──────────────────────────────────────────────────────────────────────────────
+   1 MemoryError
+   1 AssertionError:                                                            │                                         │
+   1 MemoryError: MemoryError at cantus.tui.client:310 > cantus.tui.client:321 > __main__:19
+   1 AssertionError: ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+     10 failed, 14 passed, 23 deselected
+== row 15, after
+     47 passed
+== row 17, before
+   5 AssertionError: docs/site/tui.md
+     5 failed, 22 passed
+== row 17, after
+     27 passed

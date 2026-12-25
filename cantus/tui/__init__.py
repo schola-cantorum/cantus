@@ -15,6 +15,8 @@ when they are missing.
 
 from __future__ import annotations
 
+import sys
+
 
 def run_tui(
     url: str,
@@ -31,11 +33,29 @@ def run_tui(
             ``"none"`` the client reads the token from the matching
             ``CANTUS_SERVE_*`` environment variable and sends it as a header.
         poll_interval: Seconds between automatic refresh ticks.
+
+    Raises:
+        SystemExit: With status 1. The token, the URL, the proxy settings or the certificates cannot
+            be used, which one line on stderr says before anything is drawn; or the app crashed, and
+            Textual has printed the traceback. Nothing is raised when the user leaves.
     """
     from cantus.tui.app import CantusTUI
+    from cantus.tui.client import _NO_URL, _REASONS, IntrospectionClient
 
-    app = CantusTUI(url=url, auth_mode=auth_mode, poll_interval=poll_interval)
+    client: IntrospectionClient | None = None
+    try:
+        client = IntrospectionClient(url, auth_mode=auth_mode)
+    except Exception as exc:
+        reason = str(exc)
+        if reason in _REASONS:
+            flag = "--" if reason == _NO_URL else ""
+            print(f"cantus tui: error: {flag}{reason}", file=sys.stderr)
+            raise SystemExit(1) from None
+        # Nobody foresaw it. The app makes the client again, and Textual prints the traceback.
+    app = CantusTUI(url=url, auth_mode=auth_mode, poll_interval=poll_interval, client=client)
     app.run()
+    if app.return_code:
+        raise SystemExit(app.return_code)
 
 
 __all__ = ["run_tui"]
