@@ -1,0 +1,40 @@
+T-0068, red and green. Each block: the tests of a slice on the code before it, then after it; the messages are the distinct first lines.
+== row 1, before
+  11 E   Failed: DID NOT RAISE SystemExit
+   1 FAILED tests/tui/test_cli_tui.py::test_a_wrong_interval_is_told_before_the_missing_extra
+  12 FAILED tests/tui/test_cli_tui.py::test_an_interval_that_cannot_work_is_refused_like_any_wrong_argument
+======================== 13 failed, 10 passed in 1.38s =========================
+== row 1, after (rows 2 and 6 are guards)
+============================== 23 passed in 1.17s ==============================
+== rows 3 and 4, before
+  18 E   Failed: DID NOT RAISE ValueError
+   3 FAILED tests/tui/test_cli_tui.py::test_run_tui_refuses_it_before_anything_is_drawn
+  15 FAILED tests/tui/test_cli_tui.py::test_the_app_refuses_an_interval_that_cannot_work
+======================== 18 failed, 23 passed in 1.47s =========================
+== rows 3 and 4, after
+============================== 41 passed in 1.33s ==============================
+== row 7, before
+   1 E   AssertionError: assert 'refresh ticks, at least 0.01 (default: 2.0).' in 'usage: cantus tui [-h] [--url URL] [--auth-mode {none,bearer,api-key}] [--poll-interval POLL
+   1 FAILED tests/tui/test_cli_tui.py::test_the_help_says_which_intervals_work
+========================= 1 failed, 41 passed in 1.36s =========================
+== row 7, after
+============================== 42 passed in 1.31s ==============================
+== row 8, before
+   1 E   AssertionError: assert ('最小是 `0.01`' in '| `--poll-interval` | `2.0` | 自動刷新間隔，單位是秒 |')
+   1 E   AssertionError: assert ('at least `0.01`' in '| `--poll-interval` | `2.0` | Auto-refresh interval, in seconds |')
+   2 FAILED tests/docs/test_tui_page.py::test_the_page_says_which_intervals_work
+======================= 2 failed, 26 deselected in 2.34s =======================
+== rows 11 and 12, before
+   2 FAILED tests/tui/test_no_secret.py::test_the_client_shows_its_url_without_the_login
+================ 2 failed, 19 passed, 547 deselected in 13.11s =================
+== row 13, a guard
+======================= 4 passed, 55 deselected in 1.88s =======================
+== rows 8, 11 and 12, after
+===================== 23 passed, 573 deselected in 10.89s ======================
+== row 10, before
+ERROR .proj.specs/0005-tui-availability/reports/stage8-probe/test_harness.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.13s
+== row 10, after
+119 passed in 2.44s
+== row 12: green on the old code, and the old pattern does not make it fail, so the case was taken out again

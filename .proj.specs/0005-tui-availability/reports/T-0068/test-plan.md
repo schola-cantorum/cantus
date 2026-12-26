@@ -1,8 +1,8 @@
-# T-0068 test plan (proposed, second draft)
+# T-0068 test plan (approved, second draft)
 
-Ticket: `.proj.tickets/0005-tui-availability/T-0068-poll-interval-that-cannot-work.md`. Base: `1d5e8e4`. No test and no product code before it is settled.
+Ticket: `.proj.tickets/0005-tui-availability/T-0068-poll-interval-that-cannot-work.md`. Base: `1d5e8e4`.
 
-**Who settles it.** The coordinating session, under the user's words of 2026-12-26: 「後面都按照你的建議處理 但我希望你能夠增加讓 codex gpt 6.3 high 來協助審查」. **The user has not read this plan.** The merge stays with the user.
+**Approved by the user on 2026-12-26,** in this ticket's session, at `eab4108`, before any test and any product code. Question: 「要照這份計畫開始實作 T-0068 嗎？」, with a summary that named the bound of 0.01 without a maximum, the `ValueError` for Python callers, the wider scope, and the two additions, each with its cost. Answer: 「照計畫開始」. The merge stays with the user.
 
 `challenger.md` holds the challenger's report on the first draft and the answer to each objection. The first draft proposed 0.1 to 86400; this one proposes a lower minimum and no maximum.
 
@@ -29,7 +29,7 @@ With the harness's largest answers (`wide-text`, `main`) the interval makes no v
 
 **Where the hang ends.** Read in Textual's `timer.py` and `_time.py`: a tick that is already due is skipped without waiting, the next one is due one to two intervals from now, and a wait of less than 0.5 ms does not wait at all (1.5 ms on Windows). So an interval clearly above that always gives the keys a turn, on a slow machine too; below it, the hang depends on what a tick costs. Measured with ticks made slower (`probes/slow_tick.py`): with 10 ms more per tick, `0.01`, `0.002` and `0.001` draw, keys take at most 0.09 s, `q` works; with 1 ms more, `1e-4` hangs.
 
-## Decisions for the coordinating session
+## Decisions, approved with the plan
 
 1. **The bound.** Decided was "finite and above 0", and that still hangs. Proposal: **finite and at least 0.01 s; no maximum.** It is the smallest change to the decision with a margin (seven times the longest wait that does not wait, the one on Windows). It refuses values that run today, from about 2e-6 to 0.01; at those the TUI takes most of a CPU.
    - `0.001` would do on macOS and Linux, but not by the reading on Windows.
@@ -92,6 +92,13 @@ New scenario `interval` in `stage8-probe/run.py`, on the wheel of the last commi
 | `1e300` | draws, keys and `q` as above; no refresh by itself is expected | the same |
 
 On 0.7.1 every value of the first four lines has to fail, each for the reason in its cell. Together with `control` and `real-server`, on Python 3.13 and 3.10. Also a script: `run_tui(poll_interval=-1)` ends with the `ValueError`.
+
+## Changes since the approval
+
+- **Row 12 is gone.** The case was green on the old code, and the old pattern did not make it fail: no crash that the test causes shows the client. The plan had it as "if cheap". Row 11 holds the behaviour.
+- The test of row 3 is in `test_cli_tui.py` beside row 4, not in `test_app.py`, because both use the same values.
+- Row 8 looks for `status 2` and `結束代碼 2` without code marks, as both pages write a status elsewhere.
+- Row 13: with its mutation the helper as it was passes, so the old one could not notice.
 
 ## Not covered
 
