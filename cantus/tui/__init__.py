@@ -18,14 +18,15 @@ from __future__ import annotations
 import sys
 
 _SHORTEST_INTERVAL = 0.01
-_INTERVAL = f"has to be a finite number of seconds, at least {_SHORTEST_INTERVAL}"
+_INTERVAL_RULE = f"has to be a finite number of seconds, at least {_SHORTEST_INTERVAL}"
 
 
 def _check_interval(seconds: object) -> None:
-    """Raise ``ValueError`` for an interval that Textual's timer cannot keep.
+    """Raise ``ValueError`` for an interval that is not safe with Textual's timer.
 
-    With a negative number, nan or a tiny one the timer never waits, so no key is ever handled;
-    with 0 or infinity it never fires.
+    With a negative number or nan the timer never waits, so no key is ever handled; with 0 or infinity it
+    never fires. A tiny number can do either. The timer does not wait for less than about a millisecond,
+    and 0.01 s leaves a margin.
     """
     # The upper bound refuses infinity and an int too large for a clock; nan fails both.
     if (
@@ -33,7 +34,7 @@ def _check_interval(seconds: object) -> None:
         or not isinstance(seconds, (int, float))
         or not _SHORTEST_INTERVAL <= seconds <= sys.float_info.max
     ):
-        raise ValueError(f"poll_interval {_INTERVAL}")
+        raise ValueError(f"poll_interval {_INTERVAL_RULE}")
 
 
 def run_tui(
@@ -50,10 +51,11 @@ def run_tui(
         auth_mode: One of ``"none"``, ``"bearer"``, or ``"api-key"``. When not
             ``"none"`` the client reads the token from the matching
             ``CANTUS_SERVE_*`` environment variable and sends it as a header.
-        poll_interval: Seconds between automatic refresh ticks, a finite number, at least 0.01.
+        poll_interval: Seconds between automatic refresh ticks: a finite ``int`` or ``float``, at least 0.01.
 
     Raises:
-        ValueError: ``poll_interval`` is anything else. Nothing has been drawn.
+        ValueError: ``poll_interval`` is anything else. Nothing has been drawn. An unusable token, URL,
+            proxy setting or certificate is told first.
         SystemExit: With status 1. The token, the URL, the proxy settings or the certificates were
             found unusable, which one line on stderr says before anything is drawn; or the app crashed, and
             Textual has printed the traceback. Nothing is raised when the user leaves.

@@ -25,7 +25,7 @@ cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 | --- | --- | --- |
 | `--url` | `http://127.0.0.1:8765` | 目標 `cantus serve` 的 base URL（本機位址、或經由 tunnel 對外曝光的位址都行；前面只要有 tunnel 或 proxy，就請用 `--auth-mode bearer` 或 `api-key` 啟動 server；沒開 auth（也沒設 opt-out）時，Cloudflare Tunnel 後面的 server 會對 TUI 回 `403`） |
 | `--auth-mode` | `none` | 認證模式，三選一：`none` / `bearer` / `api-key`，必須跟 server 的 `auth_mode` 一致 |
-| `--poll-interval` | `2.0` | 自動刷新間隔，單位是秒，最小是 `0.01`。如果設得更小，或設成無限大、`nan` 或文字，TUI 不會啟動，而是印出一行說明，並以結束代碼 2 退出。這項檢查要到 0.7.1 的下一版才有；0.7.1 遇到負數會卡住，按什麼鍵都沒有作用。想停止自動刷新，請按 `p` |
+| `--poll-interval` | `2.0` | 自動刷新間隔，單位是秒，最小是 `0.01`。如果設成更小的數字，或不是有限數字的值（例如 `inf` 或文字），TUI 不會啟動，而是印出用法，在最後一行說明原因，並以結束代碼 2 退出。這項檢查要到 0.7.1 的下一版才有；0.7.1 遇到負數會卡住，按什麼鍵都沒有作用。想停止自動刷新，請按 `p` |
 
 ## `cantus tui` 無法啟動時 {#when-cantus-tui-does-not-start}
 

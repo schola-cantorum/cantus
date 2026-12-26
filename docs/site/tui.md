@@ -25,7 +25,7 @@ Common flags:
 | --- | --- | --- |
 | `--url` | `http://127.0.0.1:8765` | Base URL of the target `cantus serve` (either a local address or one exposed through a tunnel; whenever a tunnel or proxy is in front, run the server with `--auth-mode bearer` or `api-key`; without auth (and without the opt-out), a server behind Cloudflare Tunnel answers the TUI with `403`) |
 | `--auth-mode` | `none` | Authentication mode; one of `none` / `bearer` / `api-key`. Must match the server's `auth_mode` |
-| `--poll-interval` | `2.0` | Auto-refresh interval in seconds, at least `0.01`. With a smaller number, or a value that is not a finite number, the TUI does not start: it prints a line that says so and exits with status 2. This check comes with the release after 0.7.1; in 0.7.1 a negative number makes the TUI hang, and no key works. To stop automatic refresh, press `p` |
+| `--poll-interval` | `2.0` | Auto-refresh interval in seconds, at least `0.01`. With a smaller number, or a value that is not a finite number, such as `inf` or a word, the TUI does not start: it prints its usage and, in the last line, the reason, and exits with status 2. This check comes with the release after 0.7.1; in 0.7.1 a negative number makes the TUI hang, and no key works. To stop automatic refresh, press `p` |
 
 ## When `cantus tui` does not start
 

@@ -138,7 +138,7 @@ def _masked(url: str) -> str:
     A password can have a ``/``, so everything up to the last ``@`` counts as the login. What stands before
     ``://`` can be the user name, so only the two schemes that can be used are kept.
     """
-    return re.sub(r"^(https?://)?.*@", r"\1***@", url, flags=re.DOTALL | re.IGNORECASE)
+    return re.sub(r"^(https?://)?.*@", r"\1***@", url, flags=re.DOTALL | re.IGNORECASE | re.ASCII)
 
 
 def _of_type(cls: type[BaseException], text: str, members: list[Exception]) -> Exception:

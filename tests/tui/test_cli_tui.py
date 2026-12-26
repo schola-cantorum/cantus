@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import builtins
+import subprocess
 import sys
 from decimal import Decimal
 from typing import Any
@@ -121,17 +122,13 @@ def test_an_interval_that_works_reaches_the_app_as_it_is(given: list[str], secon
     assert [app._poll_interval for app in ran] == [seconds]
 
 
-def test_a_wrong_interval_is_told_before_the_missing_extra(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
-    """Row 6: the check needs no Textual."""
-    from cantus.cli import main
-
-    monkeypatch.setitem(sys.modules, "textual", None)
-    with pytest.raises(SystemExit) as exc_info:
-        main(["tui", "--poll-interval=-1"])
-    err = capsys.readouterr().err
-    assert exc_info.value.code == 2
-    assert err.splitlines()[-1].endswith(INTERVAL)
-    assert "extra" not in err
+def test_a_wrong_interval_is_told_before_the_missing_extra() -> None:
+    """Row 6: the check needs no Textual. In a process of its own, where nothing is imported yet."""
+    code = "import sys; sys.modules['textual'] = None; from cantus.cli import main; main(['tui', '--poll-interval=-1'])"
+    ended = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert ended.returncode == 2
+    assert ended.stderr.splitlines()[-1].endswith(INTERVAL)
+    assert "extra" not in ended.stderr and "Traceback" not in ended.stderr
 
 
 @pytest.mark.parametrize(
