@@ -2,8 +2,9 @@
 
 > **This patch release changes how `cantus tui` behaves, and breaks some code that imports from
 > `cantus.tui`.** The keys work while the dashboard waits for a server. A request has 5 seconds to connect
-> and receive the whole answer, and an answer of more than 1 MiB is refused. When a setting cannot be used,
-> or after a crash, the command exits with status 1; it was 0. Pins such as `~=0.7.0`, `>=0.7` and
+> and receive the whole answer, and an answer of more than 1 MiB is refused. When the token,
+> the URL, the proxy settings or the certificates cannot be used, or after a crash, the command exits with
+> status 1; it was 0. Pins such as `~=0.7.0`, `>=0.7` and
 > `cantus-agent[tui]>=0.7.1` allow this release.
 >
 > To stay where you are, pin the exact version: `pip install "cantus-agent[tui]==0.7.1"`, or in a uv
@@ -22,16 +23,22 @@ If you never start `cantus tui` and never import from `cantus.tui`, at most
 If you only use the command, read the entries that begin with C. The others are for code that uses the
 client, the app or the panes, tests included.
 
-These risks have **not** changed. The [TUI page](../site/tui.md#the-three-authentication-modes) says how to
-avoid the first three.
+These risks **remain**. The [TUI page](../site/tui.md#the-three-authentication-modes) says how to avoid the first
+two. What is said of the token is also true of a user name and password in `--url`.
 
-- With an `http://` URL, a proxy that your environment or system settings name can receive your token.
-- Another program can receive the token when you write `localhost`, or when it takes the port after your
-  server has stopped.
-- What a server sends back is shown on the screen, your token included.
+- With an `http://` URL, a proxy that your environment or system settings name can receive your token. 0.7.2
+  reads these settings at every request, so on Windows and macOS a system proxy that is turned on while the
+  dashboard runs can receive it too; 0.7.1 read them once, at the start.
+- Another program can receive the token when you write `localhost`, also one that starts to listen on `[::1]`
+  while the dashboard runs, or when it takes the port after your server has stopped.
+- What a server sends back is shown on the screen, your token included. Connect only to a server you trust,
+  and look at the screen before you share it.
 - With a SOCKS proxy, the dashboard can still crash when the connection breaks, also with `socksio`
   installed. Unset the variable that names the proxy, in upper and lower case, or turn that proxy off in the
   system settings, and set `NO_PROXY` as the page says.
+
+If 0.7.1 has ever crashed, or a proxy or another program may have received your token, replace the token, and a
+password in `--url` or in the address of a proxy as well.
 
 ## How to read this guide
 
@@ -39,11 +46,12 @@ Each entry is a heading ending in an ID in parentheses; the [index](#index) list
 about the command, N about `IntrospectionClient`, A about `CantusTUI` and a client of your own, P about
 the panes and the text helpers, and I about the installation.
 
-An entry with code shows five blocks: code that worked on 0.7.1, what 0.7.1 printed for it, what 0.7.2
+An entry with a "Before" and an "After" shows five blocks: code that worked on 0.7.1, what 0.7.1 printed for it, what 0.7.2
 prints for the same code, the changed code, and what 0.7.2 prints for that. When this guide was written, the
 first block was run on both versions and the changed code on 0.7.2; a test checks the 0.7.2 outputs again.
-Where an example ends with an error, only the last line of the error is shown. The examples need
-`pip install "cantus-agent[tui]==0.7.2"` (in a uv environment `uv pip install …`) and no server.
+Where an example ends with an error, only the last line of the error is shown. These examples need
+`pip install "cantus-agent[tui]==0.7.2"` (in a uv environment `uv pip install …`) and no server. A single block of
+code, as in C3, N2 and A3, shows a use that no test runs.
 
 ## The command
 
@@ -52,7 +60,7 @@ Where an example ends with an error, only the last line of the error is shown. T
 When `cantus tui` finds at the start that the token, the URL, the proxy settings or the TLS certificates
 cannot be used, it prints one line to stderr, `cantus tui: error: …`, and draws nothing. The TUI page
 [lists the four lines](../site/tui.md#when-cantus-tui-does-not-start) and their causes. A mistake that shows
-up later still ends in a crash with a long report, for example a proxy with a port above 65535. In both
+up later can still end in a crash with a long report, for example a proxy with a port above 65535. In both
 cases the exit status is 1, and 0.7.1 had 0:
 
 | You call | 0.7.1 | 0.7.2 |
@@ -112,14 +120,16 @@ on, do not catch it, or add `raise` as the last line of the `except` block.
 
 The report of a crash says less than before. When the error came from the built-in client, it names the kind
 of error and the places in the code, but not the library's message, because that could hold your token or a
-password. It can still hold what the server has sent, and whatever a client or subclass of your own puts
-into an error. Read a report before you share it.
+password. It can still hold what the server has sent. With a client or subclass of your own it also shows the
+variables of the functions that the error came through, those of your HTTP library included, so a token can be
+in it. Read a report before you share it.
 
 ### The poll interval has to be at least 0.01 seconds (C2)
 
 `--poll-interval` takes a finite number of seconds, at least 0.01. With anything else `cantus tui` prints its
 usage and one line with the reason to stderr, draws nothing, and exits with status 2. In 0.7.1 a negative number
-hung the dashboard, and `0` and `inf` started it but it never refreshed by itself. To switch automatic refresh
+hung the dashboard, `nan` refreshed without a pause, and with `0` and `inf` it never refreshed by itself. Values
+below 0.01 that did work are refused as well. To switch automatic refresh
 off, press `p`, or give a very long interval such as `1e9`.
 
 `run_tui(poll_interval=...)` and `CantusTUI(poll_interval=...)` raise `ValueError` for the same values, and for
@@ -168,17 +178,18 @@ built
   phase, such as connecting or one read, so an answer that came slowly could take without end.
 - **Size.** The body of an answer may have 1 MiB (1,048,576 bytes). That number cannot be changed.
 - **Compression.** The client sends `Accept-Encoding: identity` and refuses an answer with any other
-  `Content-Encoding`. If a tunnel or proxy compresses, connect without it or turn its compression off.
+  `Content-Encoding`. If a tunnel or proxy compresses, turn its compression off, or, when the server is on
+  your own computer, connect without it.
 
-What you see depends on the answer that failed. Without `/introspection`, the lists keep what they showed
+What you see depends on the answer that is missing. Without `/introspection`, the lists keep what they showed
 last, or stay empty after a start; without `/health`, only the version is missing; without the steps of one
-run, only the Inspector says so. Health names the endpoint and the reason, for example `/introspection timed
+run, only the Inspector differs. Health names the endpoint and the reason, for example `/introspection timed
 out`; the [TUI page](../site/tui.md#when-the-server-refuses-or-sends-odd-data) explains every text. A server
 whose `/introspection` is larger than 1 MiB can no longer be shown: register fewer tools, or shorten their
 descriptions.
 
 `down (server unreachable)` now means that for both requests no connection was made, the connection broke, or
-what came was no answer that the client accepts.
+what came was not proper HTTP. A compressed answer, or one that is too large or late, has a text of its own.
 
 If your server needs more time, start the dashboard from Python. Give the client the same `auth_mode` as
 before, if you use a token:
@@ -203,9 +214,9 @@ connection.
 
 | Pane | Draws at most | One value |
 |---|---|---|
-| Sessions, Tools, Queue | 1000 rows, and 50,000 characters together | 500 characters; the argument names of a tool are left out whole after that |
+| Sessions, Tools, Queue | 1000 rows, and 50,000 characters together | 500 characters; the argument names of a tool are left out whole after that, and the list ends with `, …` |
 | Dataflow, Inspector | 1000 lines, and 50,000 characters together | 500; 80 on the arrows of Dataflow and in the first line of the Inspector |
-| Permissions | 50,000 characters of paths | 500 |
+| Permissions | 50,000 characters of paths; the list ends with `, …` | 500 |
 | Health | everything | 24 for the version, the auth mode and the queue depth |
 
 A value that was cut ends with `…`, which is not counted. A code such as `\x1b` counts as the four characters
@@ -218,11 +229,13 @@ itself: the [TUI page](../site/tui.md#when-a-server-sends-a-lot) has the command
 <!-- guide:prose: nothing stops working, so there is no code to change -->
 
 - In 0.7.1 the keys waited for the answer at the start, after `r` and after you selected a run. Now they
-  work, `q` included. `r` does nothing while a refresh is running.
+  work, `q` included. With a server that sends very much, a key can still take a moment right after a refresh.
+  `r` does nothing while a refresh is running.
 - The time between two refreshes is counted from the start of the dashboard, not from the end of the first
   refresh. A refresh that is due while another one runs is left out.
 - When you move to another run, the Inspector shows its header and `(loading…)` until the steps come. If you
-  press Enter on the run that is already shown, its old steps stay until the new ones come.
+  press Enter on the run that is already shown, its old steps stay until the new ones come. The header follows
+  each refresh, so for a moment it can be newer than the steps.
 - After a refresh the highlight stays on its row while that row has the same id, also when several runs share
   it; otherwise it follows the run. When the run is no longer shown, the highlight goes to the first row, and
   the Inspector follows. Without any run the Inspector shows `(no session selected)`.
@@ -305,8 +318,11 @@ def is_slow(result: FetchResult) -> bool:
   still `ConnectError: …`.
 - Redirects are not followed, as before. One with an odd target no longer raises an exception and no longer
   gives `invalid run id`: it is an error with its status, such as `HTTP 302`.
-- A connection that breaks, TLS included, or an answer that the client does not accept is an error without a
-  `status`. Some of these raised an exception in 0.7.1. The client does not accept HTTP/2.
+- A connection that breaks, TLS included, or an answer that is not proper HTTP is an error without a `status`.
+  Some of these raised an exception in 0.7.1. With a SOCKS proxy they still can. The client does not accept
+  HTTP/2.
+- A library's message in `error` is cut after 500 characters, and a URL that begins with neither `http://` nor
+  `https://` gets a fixed text.
 
 ### An unusable setting raises when the client is made, and the types differ (N3)
 
@@ -449,8 +465,9 @@ What v0.7.2 prints:
 client closed
 ```
 
-No connection is kept for the next request, and no cookie either. The token and the proxy settings are read
-from the environment at every request, no longer once.
+No connection is kept for the next request, and no cookie either. The token and the proxy settings are read at
+every request, no longer once: from the environment, and on Windows and macOS the proxy from the system settings
+too.
 
 For tests that reached inside: the private `_client` is gone, and setting it does nothing, so such a test now
 opens a real connection. Give `CantusTUI(client=...)` a client of your own, or use a server on loopback.
@@ -561,7 +578,8 @@ runs: 1
 `wait_for_complete()` waits for the workers that run at that moment. The steps of a run are asked for at the
 end of a refresh, so it can return while the Inspector still shows `(loading…)`. A test of the Inspector looks
 for the text it expects, with `await pilot.pause(0.05)` between two looks, and fails after a number of looks
-that you choose.
+that you choose. Do the same after you move the cursor: `wait_for_complete()` raises `WorkerCancelled` when a
+request that the move cancelled has not ended yet.
 
 - `action_refresh()` does nothing while a refresh is running. The handlers of the Sessions table return at
   once, too.
@@ -668,23 +686,26 @@ the client failed: no canned answer
   word. `KeyboardInterrupt` and `SystemExit` end the program. After a `CancelledError` of its own, the next
   refresh asks again.
 - Once the user has begun to leave, an exception of a call no longer ends the app: only the name of its class
-  goes to Textual's log. An exception from `aclose()` still comes out of `app.run()`.
+  goes to Textual's log. An exception from `aclose()` still comes out of `app.run()`, in place of
+  the report of a crash if there was one.
 - The return code of a crash, or one that you gave to `exit()`, is no longer replaced by 0.
 
 ### Calls of your client are cancelled, and need a time limit of their own (A3)
 
 The app cancels a call for a run's steps when another run is selected, when the same one is opened again with
-Enter, and when a refresh no longer has the run. None of these cancels a refresh. When the user leaves, the
-app cancels every call.
+Enter, and when a refresh no longer has the run. None of these cancels a refresh. When the user leaves, or the
+app crashes, it cancels every call.
 
 - Let `asyncio.CancelledError` pass. A client that raises something else when it is cancelled ends the app,
   unless the user is leaving. When the user leaves, the app waits half a second in all for calls that go on;
   a client that swallows every cancellation still holds `app.run()`.
-- At most two calls are wanted at once, one of a refresh and one for steps. Cancelled ones that have not ended
+- The app needs at most two calls at a time, one of a refresh and one for steps. Cancelled ones that have not ended
   yet come on top, and `aclose()` can be called while they run. What a cancelled call still answers is dropped.
 - The app sets no time limit for your calls, and starts no other refresh before the last one has ended. Give
   each call a limit, catch the timeout, and return a result: an exception would end the app
-  ([A2](#an-exception-of-your-client-arrives-as-workerfailed-a2)). With `TIMED_OUT` the panes say `timed out`.
+  ([A2](#an-exception-of-your-client-arrives-as-workerfailed-a2)). With `TIMED_OUT` the panes say `timed out`. Do
+  the same for the errors of your HTTP library, such as a refused connection, with a text of your own in `error`:
+  the report of a crash can show your token.
 
 <!-- guide:exempt: a part of a class, there is no old call to replace -->
 ```python
@@ -700,7 +721,7 @@ async def snapshot(self) -> FetchResult:
 A refresh rebuilds the Sessions table without posting `RowHighlighted`. So a subclass no longer gets the event
 for the first run after the start, nor when the selected run is gone and the highlight goes to the first row.
 To follow the selected run, use `InspectorPane.show_run()`: the app calls it for each new selection, and more
-than once for the same one.
+than once for the same one. `run_id` is `None` without any run, and `"?"` for a run without a usable id.
 
 **Before (code for v0.7.1):**
 
@@ -817,8 +838,7 @@ followed: ['run-1']
 - A refresh asks for the steps of the selected run once at most, and not at all while a request for them is on
   its way. In 0.7.1 it asked up to three times.
 - The steps are drawn only while the cursor is still on their run. If your code moves the cursor inside
-  `prevent()`, or calls `update_sessions()` itself and moves the cursor there, the Inspector follows at the next
-  refresh, `r` or Enter.
+  `prevent(DataTable.RowHighlighted)`, the Inspector follows at the next refresh, `r` or Enter.
 
 ## The panes and the text helpers
 
@@ -956,8 +976,8 @@ My tools
 - `row_count` and `get_row_at()` know the drawn rows only, and `.body` of a text pane is the text as drawn.
   `current_run_id()` and `current_session()` find a run among the drawn rows, but still return its whole id and
   its whole `dict`. To find any other run, search the list that you gave to `update_sessions()`.
-- When `update_sessions()` no longer draws the selected run, the cursor goes to the first row. While the row has
-  the same id, or still has none, the cursor stays on it.
+- When `update_sessions()` no longer draws the selected run, the cursor goes to the first row, and it cannot go
+  past the last row drawn. While the row has the same id, or still has none, the cursor stays on it.
 - All seven panes bring a round border of their own. In `cantus tui`, Tools, Permissions, Dataflow and
   Inspector had none, and in another app no pane had one. Such a pane is two rows and two columns smaller
   inside, so a style such as `max-height: 5` now shows three lines. Write `border: none` to get the old size;
@@ -971,7 +991,7 @@ My tools
 <!-- guide:prose: matters only to code that drives or overrides these panes -->
 
 - `HealthPane.update_health(reachable=False)` now means that for both requests no connection was made, the
-  connection broke, or what came was no answer that the client accepts. `reachable` is true when an endpoint
+  connection broke, or what came was not proper HTTP. `reachable` is true when an endpoint
   answered, and also when a request was sent and timed out. This corrects T4 of the guide for 0.7.1.
 - The app calls `InspectorPane.show_run()` more often: with `LOADING_TEXT`, a new constant of
   `cantus.tui.widgets`, as `problem` while the steps are on their way, and again with the same `data` when only
@@ -985,8 +1005,7 @@ My tools
 
 `cantus-agent[tui]` now asks for `rich>=14.2`, `anyio>=4.16,<5` and `httpcore>=1.0.9,<2`. All three came with
 Textual and httpx before. An installer upgrades an older one, or reports a conflict when another package of
-yours holds it back: loosen that pin. Keep httpcore inside this range, because the client looks into its
-connections and refuses every answer when it cannot.
+yours holds it back: loosen that pin. The client works only with an httpcore inside this range.
 
 The `all` extra also installs `cryptography`, which only the tests of cantus use.
 

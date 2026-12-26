@@ -137,52 +137,57 @@ def test_the_record_names_every_item_of_tr_69(record: str) -> None:
     assert [token for token in TOKENS if not _names(token, code)] == []
 
 
-# TR-61: the twelve items of epic 0005's spec, "Contract surface", and what came to them later. Each
-# item has a token for every part that could be left out alone. As above, a token shows naming only.
-ITEMS_0_7_2 = {
-    "S1 new values of error": ["timed out", "TIMED_OUT", "TOO_LARGE", "COMPRESSED"],
+# TR-61: the twelve items of epic 0005's spec, "Contract surface", and what came to them later. The tokens of
+# an item are chosen so that no other sentence of the record has them: with the item's own sentences gone,
+# the test fails (reports/T-0057/mutations.py takes each of them out). Naming only, as above.
+_BOTH = {
+    "S1 new values of error": ["`timed out`", "`TIMED_OUT`", "`TOO_LARGE`", "`COMPRESSED`"],
     "S2 timeout": ["IntrospectionClient(timeout=", "httpx.Timeout"],
-    "S3 what the client asks for and refuses": ["Accept-Encoding: identity", "1 MiB", "cookie", "ValueError"],
-    "S4 the refresh runs in the background": ["action_refresh()", "wait_for_complete()"],
     "S5 no event for a rebuild": ["RowHighlighted"],
     "S7 workers of the app": ["on_worker_state_changed", "cancel_all()"],
-    "S8 texts": ["(loading…)", "LOADING_TEXT", "reachable=False"],
-    "S9 limits of the panes and helpers": ["1000", "50,000", "500", "format_replay()", "format_dataflow()", "80"],
-    "S10 border and title": ["BORDER_TITLE", "hidden"],
-    "S11 exit status": ["SystemExit(1)", "run_tui("],
     "S12 the extra": ["rich>=14.2", "anyio>=4.16,<5", "httpcore>=1.0.9,<2"],
     "asyncio": ["asyncio", "Trio"],
-    "poll interval": ["--poll-interval", "0.01", "1e9"],
 }
-ONLY_IN = {
-    "CHANGELOG.md": {"S6 the selected run is gone": ["第一列"], "exit status": ["結束代碼是 1", "結束代碼是 2"],
+ITEMS_0_7_2 = {
+    "CHANGELOG.md": {
+        **_BOTH,
+        "S3 what the client asks for and refuses": [
+            "Accept-Encoding: identity", "每個回應最多 1 MiB", "不收壓縮過的回應", "不保留 cookie", "token 一律丟出 `ValueError`",
+        ],
+        "S4 the refresh runs in the background": ["action_refresh()", "wait_for_complete()"],
+        "S6 the selected run": ["`(loading…)`", "移到第一列", "留在原本那一列"],
+        "S8 texts": ["LOADING_TEXT", "reachable=False", "show_run()"],
+        "S9 limits": ["最多顯示 1000 列或行、50,000 個字元", "最多回傳 1000 行、50,000 個字元", "format_replay()", "format_dataflow()", "有些地方是 80 個"],
+        "S10 border and title": ["BORDER_TITLE", "圓角外框", "· 12 hidden"],
+        "S11 exit status": ["結束代碼是 1", "SystemExit(1)"],
+        "poll interval": ["--poll-interval", "0.01 秒", "1e9", "結束代碼是 2"],
         "Python in v0.8.0": ["v0.8.0 預計需要 Python 3.12 以上"],
     },
     GUIDE_0_7_2.name: {
+        **_BOTH,
         "S1 no status": ["`status` is `None`"],
-        "S3 exceptions": ["`__cause__`"],
-        "S5 move_cursor": ["`move_cursor()`"],
-        "S6 the selected run is gone": ["no longer shown, the highlight goes to the first row"],
-        "exit status": ["exit status is 1", "exits with status 2"],
+        "S5 no event for a rebuild": ["without posting `RowHighlighted`"],  # the index has the bare name
+        "S3 what the client asks for and refuses": [
+            "Accept-Encoding: identity", "1 MiB (1,048,576 bytes)", "no cookie", "| token | `ValueError`", "`__cause__` and attributes",
+        ],
+        "S4 the refresh runs in the background": ["app.action_refresh()", "wait_for_complete()"],
+        "S5 move_cursor": ["`move_cursor()` still posts the event"],
+        "S6 the selected run": ["`(loading…)` until", "no longer shown, the highlight goes to the first row"],
+        "S8 texts": ["LOADING_TEXT", "reachable=False"],
+        "S9 limits": ["1000 rows, and 50,000 characters", "at most 1000 lines and 50,000 characters", "after 500 characters", "edge line after 80"],
+        "S10 border and title": ["BORDER_TITLE", "bring a round border", "· 12 hidden"],
+        "S11 exit status": ["exit status is 1", "raises `SystemExit(1)`"],
+        "poll interval": ["`--poll-interval` takes", "at least 0.01", "1e9", "exits with status 2"],
         "Python in v0.8.0": ["v0.8.0 is expected to need Python 3.12 or later"],
     },
 }
 
 
-def _record_0_7_2(record: str) -> str:
-    return _section(GUIDE_0_7_2) if record == "CHANGELOG.md" else GUIDE_0_7_2.read_text(encoding="utf-8")
-
-
 @pytest.mark.parametrize(
-    ("record", "item"), [(record, item) for record in ONLY_IN for item in {**ITEMS_0_7_2, **ONLY_IN[record]}]
+    ("record", "item"), [(record, item) for record, items in ITEMS_0_7_2.items() for item in items]
 )
 def test_the_record_names_every_item_of_tr_61(record: str, item: str) -> None:
-    text = re.sub(r"<!--.*?-->", "", _record_0_7_2(record), flags=re.DOTALL)
-    shown = re.sub(r"\s+", " ", text)
+    whole = _section(GUIDE_0_7_2) if record == "CHANGELOG.md" else GUIDE_0_7_2.read_text(encoding="utf-8")
+    shown = re.sub(r"\s+", " ", re.sub(r"<!--.*?-->|^> ", "", whole, flags=re.DOTALL | re.MULTILINE))
 
-    assert [token for token in {**ITEMS_0_7_2, **ONLY_IN[record]}[item] if token not in shown] == []
-
-
-@pytest.mark.parametrize("record", ONLY_IN)
-def test_no_place_of_the_record_was_left_open(record: str) -> None:
-    assert "T-0068" not in _record_0_7_2(record)
+    assert [token for token in ITEMS_0_7_2[record][item] if token not in shown] == []

@@ -13,6 +13,7 @@ import pytest
 
 import cantus
 from tests.docs.guide import SERIES, Entry, anchors, check_format, parse_guide
+from tests.docs.guide import _printed_lines as lines
 from tests.docs.pages import ROOT, Fence, ParsedPage, PythonBlock
 from tests.docs.runner import RunResult, build_page_script, run_page_script
 
@@ -36,7 +37,7 @@ EXEMPT = ["C3", "N2", "A3"]
 PROSE = ["C4", "C5", "N4", "N6", "P3", "P4", "I1"]
 
 
-def _entries() -> dict[str | None, Entry]:
+def entries() -> dict[str | None, Entry]:
     return {entry.id: entry for entry in parse_guide(GUIDE.read_text(encoding="utf-8")).entries}
 
 
@@ -46,12 +47,9 @@ def script(block: Fence) -> str:
     return build_page_script(page).source
 
 
-def lines(text: str) -> list[str]:
-    return [line.rstrip() for line in text.splitlines() if line.strip()]
-
-
 def problems(run: RunResult, said: Fence, status: int, stream: str) -> list[str]:
-    """What differs between a run and the guide. All of stdout counts; of stderr only its last line."""
+    """What differs between a run and the guide. All of stdout counts; of stderr the last line, where
+    the guide shows an error."""
     expected = lines("\n".join(said.lines))
     found = [] if run.returncode == status else [f"exit status {run.returncode}, not {status}"]
     if stream == "stderr":
@@ -69,11 +67,11 @@ def test_the_guide_follows_the_format() -> None:
 
 def test_every_entry_is_of_the_kind_it_was_planned_as() -> None:
     """An exempt or prose entry is one that no test runs, so a change here is made on purpose only."""
-    entries = _entries()
+    found = entries()
 
-    assert [i for i, e in entries.items() if [f.info for f in e.series_fences] == list(SERIES)] == list(ENDS)
-    assert [i for i, e in entries.items() if e.exempt] == EXEMPT
-    assert [i for i, e in entries.items() if e.prose] == PROSE
+    assert [i for i, e in found.items() if [f.info for f in e.series_fences] == list(SERIES)] == list(ENDS)
+    assert [i for i, e in found.items() if e.exempt] == EXEMPT
+    assert [i for i, e in found.items() if e.prose] == PROSE
 
 
 def test_links_to_other_pages_go_to_headings_that_exist() -> None:
@@ -93,7 +91,10 @@ def test_links_to_other_pages_go_to_headings_that_exist() -> None:
 @pytest.mark.parametrize("entry", ENDS)
 def test_the_blocks_of_an_entry_end_and_print_as_the_guide_says(entry: str) -> None:
     pytest.importorskip("textual")
-    before, _, refused, after, output = _entries()[entry].series_fences
+    before, _, refused, after, output = entries()[entry].series_fences
 
     assert problems(run_page_script(script(before)), refused, *ENDS[entry]) == []
-    assert problems(run_page_script(script(after)), output, 0, "stdout") == []
+    changed = run_page_script(script(after))
+    assert problems(changed, output, 0, "stdout") == []
+    if entry == "C1":  # "after the same line on stderr"
+        assert lines(changed.stderr)[-1:] == lines("\n".join(refused.lines))

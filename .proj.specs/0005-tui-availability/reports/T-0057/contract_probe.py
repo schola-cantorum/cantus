@@ -2,7 +2,7 @@
 
     <env>/bin/python contract_probe.py        (from an empty folder; loopback only, no real token)
 
-Prints one line for each item. It judges nothing: the table in test-plan.md compares the two outputs.
+Prints one line for each item. It judges nothing: the table in contract-items.md compares the two outputs.
 """
 
 from __future__ import annotations
@@ -296,6 +296,7 @@ def main() -> None:
     server = ThreadingHTTPServer(("127.0.0.1", 0), Server)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     constructor_items()
+    os.environ["NO_PROXY"] = "127.0.0.1"  # without any variable httpx would ask the system for a proxy
     asyncio.run(client_items(f"http://127.0.0.1:{server.server_port}"))
     asyncio.run(app_items())
     asyncio.run(pane_items())

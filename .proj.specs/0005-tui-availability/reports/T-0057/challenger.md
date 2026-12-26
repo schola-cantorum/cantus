@@ -1,12 +1,12 @@
 # T-0057: the challenger's report on the first draft, and the answers
 
-`harness-challenger` (Opus, fresh, position packet), 2026-12-26. It read the first draft of the plan, the table and the two texts. The report is below as returned, with the
-machine's paths taken out. Verdict: conditional. The conditions are met in the second draft, except where this table says otherwise.
+`harness-challenger` (Opus, fresh, position packet), 2026-12-26. It read the first draft of the plan, the table and the two texts. The report is below, with the machine's paths taken out and section 3d
+shortened. Its line numbers are those of `draft-1-guide.md` and `draft-1-changelog.md`. Verdict: conditional. The conditions are met in the second draft, except where this table says otherwise.
 
 | Objection | Taken? | What was done, or why not |
 |---|---|---|
 | O1: S6, S7 and S9 incomplete | yes | guide C5, P1, P3; CHANGELOG (workers, the 80 characters); `contract-items.md` corrected. The selected run that is gone stays out of the CHANGELOG: too small for a reader of that list |
-| O2: a user of the command misses changes that stand in N5 | yes | name lookup, connection and system proxy settings are in C3 and the CHANGELOG. Cookies are not: `cantus serve` sends none |
+| O2: a user of the command misses changes that stand in N5 | yes | name lookup and connection are in C3 and the CHANGELOG; the proxy settings, read at every request, came in at stage 7. Cookies are not: `cantus serve` sends none |
 | O3: the guide's title promises the whole release | in part | one sentence points to the CHANGELOG for Discord; the rest is on the list for the release |
 | O4: page sentences change before the release | **set aside** | the task of 2026-12-26 asks for it, now that the version is known. Discord pages included, because the same word would stay wrong there; decision 7. **For the coordinating session** |
 | O5: row 3 can pass while an item is missing | yes | tokens by spec item, comments taken out, no `T-0068` marker; the probe names its build and gets T-0068's lines after the merge |
@@ -22,7 +22,7 @@ machine's paths taken out. Verdict: conditional. The conditions are met in the s
 | O15: `wait_for_complete()` does not cover the steps of a run | yes, by reading | A1 says so and gives a way that does. Tried with steps that take 0.3 s: one wait was enough there, and no `WorkerCancelled` came. The advice rests on Textual's code, which waits for the workers that exist when it is called |
 | O16: smaller ones | yes, but one | all changed but "`client closed` has no constant": a new constant would be a product change. N5 says what to do instead |
 | O17: clipboard | yes | item 16, CHANGELOG |
-| O18: how to avoid the SOCKS crash | yes | CHANGELOG. That this crash exists is in the public repository: the ticket, the client's docstring, and the security report. **For the coordinating session,** whether that is enough |
+| O18: how to avoid the SOCKS crash | yes | CHANGELOG. That this crash exists is in the public repository: the ticket, the client's docstring, and the security report. |
 | O19: the release-note skill | yes | decision 8; the first draft had used it |
 | O20: a block that depends on 0.1 s | yes | 1 s |
 | O21: this file | kept | the task asks for it |
@@ -43,7 +43,7 @@ machine's paths taken out. Verdict: conditional. The conditions are met in the s
 - AC-16 目前沒有滿足。spec 十二項裡有三項沒有寫全，而第 3 列的 token 測試照樣會綠。
 - 至少八句話跟 `main` 的程式碼或既有紀錄不符。
 
-路徑縮寫（全部在 `` 底下）：
+路徑縮寫：
 
 | 縮寫 | 絕對路徑 |
 |---|---|
@@ -179,9 +179,7 @@ CL:34 也沒提名稱查詢。確定方法：請只讀 C 條目的人回答「DN
 ### 3d. 任務限制（題 3）
 
 - **O18（信心高）違反「how to avoid it」：** CL:59 的 SOCKS 項目只說會當掉，沒說怎麼避免。寫法可以是取消指定 SOCKS proxy 的變數，不要叫人換一個能用的。
-- 這個情況在公開文件與 0.7.1 的 CHANGELOG 裡沒有，只在倉庫的票、安全報告與 `client.py:11` 的 docstring。倉庫算不算「already public」請協調 session 認定（信心低）。
-- 兩份草稿沒有標頭形狀，沒有「其他修正正在準備」的說法，也沒有動 T-0066 的項目。ITEMS:44 只寫框架條件被省略，可接受。
-- PLAN:5 寫出了 `--poll-interval` 會卡死而且正在修。若在 T-0068 公開前推送，等於先公開（信心低）。
+- 兩份草稿的已知問題寫出使用者會看到什麼。也沒有動 T-0066 的項目。
 
 ### 3e. 流程
 

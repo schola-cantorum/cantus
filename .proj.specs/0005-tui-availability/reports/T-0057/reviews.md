@@ -1,7 +1,7 @@
 # T-0057: the two reviews of the drafts, and the answers
 
 Both were made on `e55af2d`, 2026-12-26. The coordinating session's review ran the guide's blocks and the client on both builds, and a second agent checked its findings; Codex read only.
-"Yes" means that the finding is right and the texts were changed. The texts are `CHANGELOG.md` and `docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md` now; the drafts are in the history.
+"Yes" means that the finding is right and the texts were changed. The texts are `CHANGELOG.md` and `docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md` now; the drafts of that commit are kept beside this file as `draft-1-guide.md` and `draft-1-changelog.md`. They are superseded, and some of their sentences were found false.
 
 ## The coordinating session
 
@@ -30,7 +30,7 @@ Both were made on `e55af2d`, 2026-12-26. The coordinating session's review ran t
 | 5 | yes. The header and what is refused are in both records |
 | 6 | yes. N2: these errors come before the status, a redirect included |
 | 7 | yes. N2 has both cases of a proxy; item 22 corrected |
-| 8 | yes, as far as the task allows: "an answer that the client does not accept", and that HTTP/2 is not accepted. In 0.7.1 the client did not offer HTTP/2 either, so an installed `h2` alone made no difference |
+| 8 | yes: "not proper HTTP", and that HTTP/2 is not accepted. In 0.7.1 the client did not offer HTTP/2 either, so an installed `h2` alone made no difference |
 | 9 | yes. N3 has a table and what only the first request finds |
 | 10 | yes. C1 has the three ways to call it, stderr, and the missing extra |
 | 11 | yes. N4 |
@@ -61,10 +61,10 @@ Both were made on `e55af2d`, 2026-12-26. The coordinating session's review ran t
 
 | Wording | Answer |
 |---|---|
-| Taiwan Chinese | taken in the whole CHANGELOG. 「刷新」 stays in place of 「更新」, because the TUI page uses it for this throughout, and 「更新」 also means an upgrade; 「高亮」 became 「游標」 |
+| Taiwan Chinese | taken in the whole CHANGELOG. 「刷新」 stays in place of 「更新」, because the TUI page uses it for this throughout, and 「更新」 also means an upgrade; 「高亮」 became 「反白」, on the TUI page too |
 | the guide's English | the four places are rewritten |
 
 ## Found while this was done
 
 The first run of `mutations.py` said that 0 of 21 were caught **and** that its control passed, although two tests were known to fail: its copy was no git repository, so every test ended with an error that the script did not count.
-It stops at an error now, and its control shows the tests that wait for T-0068.
+It stops at an error now. The record is from after the merge of T-0068: both controls pass.

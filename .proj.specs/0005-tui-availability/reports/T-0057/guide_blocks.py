@@ -23,7 +23,7 @@ sys.path.insert(0, str(HERE.parents[3]))
 
 from tests.docs.pages import Fence  # noqa: E402
 from tests.docs.runner import RunResult  # noqa: E402
-from tests.docs.test_migration_guide_0_7_2 import ENDS, _entries, lines, problems, script  # noqa: E402
+from tests.docs.test_migration_guide_0_7_2 import ENDS, entries, lines, problems, script  # noqa: E402
 
 
 def run(python: str, *what: str, cwd: str) -> RunResult:
@@ -50,10 +50,9 @@ def check(job: tuple[str, str, Fence, Fence, int, str]) -> bool:
 def main(old: str, new: str) -> int:
     for side, python in (("old", old), ("new", new)):
         print(f"{side}:", run(python, str(HERE / "identity.py"), cwd="/").stdout.strip())
-    entries = _entries()
     jobs = []
     for entry, ends in ENDS.items():
-        before, was, refused, after, output = entries[entry].series_fences
+        before, was, refused, after, output = entries()[entry].series_fences
         jobs += [
             (f"{entry} before on old", old, before, was, 0, "stdout"),
             (f"{entry} before on new", new, before, refused, *ends),

@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[4]
 CL, GUIDE = "CHANGELOG.md", "docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md"
 RECORDS, BLOCKS = "tests/docs/test_release_records.py", "tests/docs/test_migration_guide_0_7_2.py"
+PAGES = "tests/docs/test_version_sentences.py"
 
 # file, text, its replacement, the test file, and a piece of the name of the test that has to fail
 MUTATIONS = [
@@ -28,22 +29,50 @@ MUTATIONS = [
     (CL, "#the-client-needs-asyncio-n6", "#the-client-needs-asyncio-n9", RECORDS, "headings_that_exist[0.7.2]"),
     (CL, "[N6](docs", "[N5](docs", RECORDS, "headings_that_exist[0.7.2]"),
     (CL, "## 🔒 [0.7.1]", "## 🔒 [0.7.1]\n\n[x](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md)", RECORDS, "headings_that_exist[0.7.2]"),
-    (CL, "`TOO_LARGE`、", "", RECORDS, "tr_61[CHANGELOG"),
-    (CL, "`TOO_LARGE`、", "<!-- `TOO_LARGE` -->", RECORDS, "tr_61[CHANGELOG"),
-    (CL, "，並送出 `Accept-Encoding: identity`", "", RECORDS, "tr_61[CHANGELOG"),
-    (CL, "，`workers.cancel_all()` 也會停掉它們", "", RECORDS, "tr_61[CHANGELOG"),
-    (CL, "，游標會移到第一列", "，游標會移走", RECORDS, "tr_61[CHANGELOG"),
-    (GUIDE, "Accept-Encoding: identity", "a header", RECORDS, "tr_61[MIGRATION"),
-    (GUIDE, "`status` is\n  `None`", "`status` is\n  missing", RECORDS, "tr_61[MIGRATION"),
-    (GUIDE, "the highlight goes to the first row", "the highlight moves", RECORDS, "tr_61[MIGRATION"),
+    (CL, "`TOO_LARGE`、", "<!-- `TOO_LARGE` -->", RECORDS, "CHANGELOG.md-S1"),
     (GUIDE, "the dashboard failed with status 1", "the dashboard failed with status 2", BLOCKS, "guide_says[C1]"),
     (GUIDE, "```text refused\nruns: 0", "```text refused\nruns: 1", BLOCKS, "guide_says[A1]"),
     (GUIDE, "    print(\"the dashboard failed with status\", stop.code)", "    print(\"the dashboard failed with status\", stop.code)\n    raise", BLOCKS, "guide_says[C1]"),
     (GUIDE, "from cantus.tui import run_tui\n\nrun_tui(", "from cantus.tui import run_tui\n\nprint(\"hello\")\nrun_tui(", BLOCKS, "guide_says[C1]"),
+    (GUIDE, "try:\n    run_tui(\"http://localhost:abc\")", "try:\n    raise SystemExit(1)", BLOCKS, "guide_says[C1]"),
     (GUIDE, "](#the-client-needs-asyncio-n6)", "](#the-client-needs-asyncio-n9)", BLOCKS, "follows_the_format"),
     (GUIDE, "### The client needs asyncio (N6)", "### The client needs asyncio (N7)", BLOCKS, "planned_as"),
     (GUIDE, "tui.md#when-a-server-sends-a-lot", "tui.md#when-a-server-sends-much", BLOCKS, "links_to_other_pages"),
+    ("docs/site/tui.md", "This check comes with version 0.7.2", "This check comes with the release after 0.7.1", PAGES, "release_after"),
+    ("docs/site/zh-tw/channels/discord.md", "都是從 0.7.2 起才有的", "都是新的", PAGES, "discord.md-"),
 ]
+
+# Each item of the CHANGELOG, and the lines that state it: without such a line its test has to fail.
+LINES = {
+    "S1": ["多了 `timed out`"], "S2": ["`IntrospectionClient(timeout=…)` 現在"], "S5": ["不再送出 `RowHighlighted`"],
+    "S7": ["app 自己的 worker"], "S12": ["`tui` extra 多了"], "asyncio": ["必須在 asyncio"],
+    "S3": ["不保留 cookie", "命令列：每個請求有 5 秒", "不能送出的 token 一律"], "S4": ["不等第一次刷新"],
+    "S6": ["`(loading…)`", "只要那一列的 id"], "S8": ["LOADING_TEXT", "reachable=False"],
+    "S9": ["每個 pane 最多顯示 1000", "最多回傳 1000 行"], "S10": ["圓角外框", "`· 12 hidden`"],
+    "S11": ["**命令列：token、", "`run_tui()` 在設定有誤"], "poll interval": ["只接受至少 0.01"], "Python": ["**預告："],
+}
+# The same for the guide: the entries that state it.
+ENTRIES = {
+    "S1 new": ["N2"], "S1 no": ["N2"], "S2": ["N1"], "S3": ["C3", "N3", "N4", "N5"], "S4": ["A1"], "S5 no": ["A4"],
+    "S5 move": ["A4"], "S6": ["C5"], "S7": ["A1"], "S8": ["P4"], "S9": ["C4", "P1"], "S10": ["P2", "P3"],
+    "S11": ["C1"], "S12": ["I1"], "asyncio": ["N6"], "poll interval": ["C2"],
+}
+
+
+def without_an_item() -> list[tuple[str, str, str, str, str]]:
+    changelog, guide = (ROOT / CL).read_text(encoding="utf-8"), (ROOT / GUIDE).read_text(encoding="utf-8")
+    found = []
+    for item, starts in LINES.items():
+        for start in starts:
+            [line] = [li for li in changelog.split("## 🔒 [0.7.1]")[0].splitlines() if start in li]
+            found.append((CL, line + "\n", "", RECORDS, f"CHANGELOG.md-{item}"))
+    for item, ids in ENTRIES.items():
+        for entry in ids:
+            [body] = [e for e in re.split(r"^(?=##)", guide, flags=re.MULTILINE) if re.match(rf"### .*\({entry}\)\n", e)]
+            found.append((GUIDE, body, "", RECORDS, f"v0.7.2.md-{item}"))
+    notice = re.search(r"^> \*\*Coming up:.*?\n\n", guide, re.MULTILINE | re.DOTALL)
+    assert notice is not None
+    return [*found, (GUIDE, notice[0], "", RECORDS, "v0.7.2.md-Python")]
 
 
 def failures(copy: Path, *tests: str) -> list[str]:
@@ -79,26 +108,28 @@ def mutate(copy: Path, before: list[str], mutation: tuple[str, str, str, str, st
     where = [test, "-k", expected.split("[")[1].rstrip("]")] if "guide_says" in expected else [test]
     found = [f for f in failures(copy, *where) if f not in before and expected in f]
     path.write_text(text, encoding="utf-8")
-    return bool(found), f"{'caught' if found else 'MISSED'} {name}: {old[:50]!r} -> {new[:50]!r}: {found}"
+    shown = old.lstrip("- *")[:46]
+    return bool(found), f"{'caught' if found else 'MISSED'} {name}: {shown!r} -> {new[:46]!r}: {found}"
 
 
 def main(folder: str) -> int:
+    mutations = [*MUTATIONS, *without_an_item()]
     copies = [copied(Path(folder) / f"copy-{n}") for n in range(4)]
-    before = failures(copies[0], RECORDS, BLOCKS)
+    before = failures(copies[0], RECORDS, BLOCKS, PAGES)
     print("control:", before or "all pass")
 
     def some(n: int) -> list[tuple[bool, str]]:
-        return [mutate(copies[n], before, mutation) for mutation in MUTATIONS[n::4]]
+        return [mutate(copies[n], before, mutation) for mutation in mutations[n::4]]
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         results = [result for part in pool.map(some, range(4)) for result in part]
     for _, said in results:
         print(said)
-    after = failures(copies[0], RECORDS, BLOCKS)
+    after = failures(copies[0], RECORDS, BLOCKS, PAGES)
     print("control:", after or "all pass")
     caught = sum(good for good, _ in results)
-    print(f"{caught} of {len(MUTATIONS)} caught")
-    return 1 if caught < len(MUTATIONS) or before or after else 0
+    print(f"{caught} of {len(mutations)} caught")
+    return 1 if caught < len(mutations) or before or after else 0
 
 
 if __name__ == "__main__":

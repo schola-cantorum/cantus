@@ -23,6 +23,7 @@ from cantus.tui.widgets import HealthPane, InspectorPane, SessionsPane
 for name in list(os.environ):
     if name.lower().endswith("_proxy"):
         del os.environ[name]
+os.environ["NO_PROXY"] = "127.0.0.1"  # without any variable httpx would ask the system for a proxy
 
 
 class Slow(BaseHTTPRequestHandler):
@@ -79,6 +80,24 @@ class Limited(Canned):
     async def never(self) -> FetchResult:
         await asyncio.sleep(30)
         raise AssertionError
+
+
+class SlowToEnd(Canned):
+    """A call for steps takes a second, and a cancelled one still 0.2 s to end."""
+
+    def __init__(self, *runs: str) -> None:
+        super().__init__(*runs)
+        self.asked: list[str] = []
+        self.wait = 0.0
+
+    async def workflow(self, run_id: str) -> FetchResult:
+        self.asked.append(run_id)
+        try:
+            await asyncio.sleep(self.wait)
+        except asyncio.CancelledError:
+            await asyncio.sleep(0.2)
+            raise
+        return await super().workflow(run_id)
 
 
 class Events(CantusTUI):
@@ -139,6 +158,35 @@ async def main() -> None:
         await events.action_refresh()
         await settle(events, pilot)
         print("A4: the run is gone: event", events.by_event, "show_run", events.by_pane)
+
+    slow = SlowToEnd("a", "b", "c")
+    app = CantusTUI(client=slow, poll_interval=60)
+    async with app.run_test() as pilot:
+        await settle(app, pilot)
+        table = app.query_one(SessionsPane)
+        rows: list[dict[str, Any]] = [{"id": run} for run in slow.runs]
+        slow.asked.clear()
+        table.update_sessions(rows)
+        table.move_cursor(row=2)
+        await settle(app, pilot)
+        print("A4: own update_sessions() and a move: asked for", slow.asked)
+        slow.asked.clear()
+        with table.prevent(DataTable.RowHighlighted):
+            table.move_cursor(row=1)
+        await settle(app, pilot)
+        print("A4: a move inside prevent(): asked for", slow.asked)
+        await app.action_refresh()
+        await settle(app, pilot)
+        print("A4: after the next refresh: asked for", slow.asked)
+        slow.wait = 1
+        for row in (0, 2):
+            table.move_cursor(row=row)
+            await pilot.pause(0.05)
+        try:
+            await app.workers.wait_for_complete()
+            print("A1: wait_for_complete() after a move: returns")
+        except Exception as exc:
+            print("A1: wait_for_complete() after a move:", type(exc).__name__)
 
 
 print(identity.build())

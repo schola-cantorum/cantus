@@ -17,6 +17,7 @@ from cantus.tui.client import IntrospectionClient
 for name in list(os.environ):
     if name.lower().endswith("_proxy"):
         del os.environ[name]
+os.environ["NO_PROXY"] = "127.0.0.1"  # without any variable httpx would ask the system for a proxy
 
 
 class Server(BaseHTTPRequestHandler):

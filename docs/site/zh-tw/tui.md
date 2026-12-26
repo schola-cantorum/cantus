@@ -27,7 +27,7 @@ cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 | --- | --- | --- |
 | `--url` | `http://127.0.0.1:8765` | 目標 `cantus serve` 的 base URL（本機位址、或經由 tunnel 對外曝光的位址都行；前面只要有 tunnel 或 proxy，就請用 `--auth-mode bearer` 或 `api-key` 啟動 server；沒開 auth（也沒設 opt-out）時，Cloudflare Tunnel 後面的 server 會對 TUI 回 `403`） |
 | `--auth-mode` | `none` | 認證模式，三選一：`none` / `bearer` / `api-key`，必須跟 server 的 `auth_mode` 一致 |
-| `--poll-interval` | `2.0` | 自動刷新間隔，單位是秒，最小是 `0.01`。如果設成更小的數字，或設成 `inf`（無限大）、`nan`（不是數字）或文字這類不是有限數字的值，TUI 不會啟動，而是印出用法說明，在最後一行寫出原因，並以結束代碼 2 退出。這項檢查從 0.7.2 起才有；0.7.1 遇到負數會卡住，按什麼鍵都沒有作用。想停止自動刷新，請按 `p` |
+| `--poll-interval` | `2.0` | 自動刷新間隔，單位是秒，最小是 `0.01`。如果設成更小的數字，或設成不是有限數字的值，例如 `inf`（無限大）、`nan`（不是數字）或文字，TUI 不會啟動，而是印出用法說明，在最後一行寫出原因，並以結束代碼 2 退出。這項檢查從 0.7.2 起才有；0.7.1 遇到負數會卡住，按什麼鍵都沒有作用。想停止自動刷新，請按 `p` |
 
 ## `cantus tui` 無法啟動時 {#when-cantus-tui-does-not-start}
 
@@ -37,7 +37,7 @@ cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 | --- | --- |
 | `cantus tui: error: CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header` | token 結尾有看不見的換行或空白、開頭有一起複製到的隱藏字元（BOM），或含有非 ASCII 的文字。用 `--auth-mode api-key` 時，訊息裡是 `CANTUS_SERVE_API_KEY`。請重新設定這個變數 |
 | `cantus tui: error: --url is not an address that can be used; check the host and the port` | IP 位址的數字太大，例如 `192.168.1.500`；port 不是數字，或大於 65535；`xn--` 開頭的主機名稱打錯。網址少了 `http://` 或 `https://` 時，TUI 通常會啟動，並顯示 `down (server unreachable)` |
-| `cantus tui: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system` | SOCKS proxy（`socks5://`）少了需要的 Python 套件，用 `pip install socksio` 安裝；用了 TUI 不支援的 `socks4://`；port 不是數字；`NO_PROXY` 裡有 `fe80::/10` 或 `[::1]`。**如果 server 的網址是 `http://` 開頭，不要改找能用的 proxy，因為它可能收到你的 token。** 請取消指定 proxy 的變數（大小寫兩種名稱都要），或在系統設定裡關掉那個 proxy，再照 [token 警告](#三種認證模式)裡的「送到 proxy」設定 `NO_PROXY`。如果是 proxy 本身不能用，只把 server 寫進 `NO_PROXY` 還不夠：即使沒有請求會用到它，這樣的設定也會讓 TUI 無法啟動 |
+| `cantus tui: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system` | SOCKS proxy（`socks5://`）少了需要的 Python 套件，用 `pip install socksio` 安裝（裝了之後，連線中途出錯時 TUI 仍可能當掉）；用了 TUI 不支援的 `socks4://`；port 不是數字；`NO_PROXY` 裡有 `fe80::/10` 或 `[::1]`。**如果 server 的網址是 `http://` 開頭，不要改找能用的 proxy，因為它可能收到你的 token。** 請取消指定 proxy 的變數（大小寫兩種名稱都要），或在系統設定裡關掉那個 proxy，再照 [token 警告](#三種認證模式)裡的「送到 proxy」設定 `NO_PROXY`。如果是 proxy 本身不能用，只把 server 寫進 `NO_PROXY` 還不夠：即使沒有請求會用到它，這樣的設定也會讓 TUI 無法啟動 |
 | `cantus tui: error: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR` | `SSL_CERT_FILE` 的路徑不對（`httpx` 套件的版本較舊時，TUI 會忽略這個問題照常啟動），或那個檔案沒有憑證、沒有讀取權限。請改正或取消這個變數。`SSL_CERT_DIR` 設錯時不會有這一行：TUI 會啟動，但 `https://` 的 server 可能顯示 `down (server unreachable)` |
 
 如果 TUI 因為別的原因當掉，會印出一長串錯誤報告（traceback），同樣以結束代碼 1 退出。如果錯誤發生在 TUI 建立或使用連線的時候，報告會寫出錯誤的種類與程式裡的位置，但不含原本的訊息，因為裡面可能有密碼。不論是哪一種當掉，報告裡都可能有 server 送來的內容，分享之前請先看過。按 `q` 離開時，結束代碼是 0。
@@ -61,7 +61,7 @@ cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 | 鍵 | 動作 |
 | --- | --- |
 | `1`–`5` | 切換到對應分頁 |
-| `Enter` | 在 Dashboard 的某一列 Sessions 上按 `Enter`，會跳到 **Inspector** 分頁、顯示那個 run 的步驟軌跡（移動高亮的那一列，Inspector 的內容也會跟著更新） |
+| `Enter` | 在 Dashboard 的某一列 Sessions 上按 `Enter`，會跳到 **Inspector** 分頁、顯示那個 run 的步驟軌跡（移動反白的那一列，Inspector 的內容也會跟著更新） |
 | `r` | 立即刷新（不等自動 poll）；如果正在刷新，按了不會有作用 |
 | `p` | 暫停 / 恢復自動刷新（暫停時標題列顯示 `PAUSED`） |
 | `q` | 離開。還在進行的請求會停止。如果你的電腦正好在查詢 server 的主機名稱，要等查詢結束，shell 的提示符號才會出現 |
@@ -70,9 +70,9 @@ TUI 等待 server 回應時，按鍵照常有作用。server 送來非常多資�
 
 移到另一個 run 時，Inspector 的第一行會立刻換成那個 run（開頭是 `run` 的那一行）；步驟還沒送到之前，下面顯示 `(loading…)`。5 秒之內，步驟就會出現，或改為顯示一段說明，例如 `timed out`；[下一節](#when-the-server-refuses-or-sends-odd-data)有解釋。如果每次刷新都換了一批新的 run，或你一直移動、一直按 `Enter`，`(loading…)` 就可能停留更久。在已經顯示的 run 上按 `Enter`，舊的步驟會留著，直到新的送到。第一行每次刷新都會更新，所以有一小段時間，它可能比下面的步驟新。
 
-刷新之後，高亮會留在同一個 run，清單位移了也一樣。如果清單不再顯示那個 run，就會改為高亮第一列，Inspector 也跟著換。如果有好幾個 run 的 id 相同，或某個 run 沒有 id，TUI 就分不出它們：只要那一列的 id 沒變，高亮就留在原本那一列；否則會移到第一個有同樣 id 的 run，或移到第一列。
+刷新之後，反白會留在同一個 run，清單位移了也一樣。如果清單不再顯示那個 run，就會改為反白第一列，Inspector 也跟著換。如果有好幾個 run 的 id 相同，或某個 run 沒有 id，TUI 就分不出它們：只要那一列的 id 沒變，反白就留在原本那一列；否則會移到第一個有同樣 id 的 run，或移到第一列。
 
-`(loading…)`、第一行在步驟送到之前就更新，以及 id 重複或缺少時高亮留在原本那一列，從 0.7.2 起才有。在 0.7.1，Inspector 會一直顯示上一個 run 和它的步驟，直到 server 回答或請求失敗。
+`(loading…)`、第一行在步驟送到之前就更新，以及 id 重複或缺少時反白留在原本那一列，從 0.7.2 起才有。在 0.7.1，Inspector 會一直顯示上一個 run 和它的步驟，直到 server 回答或請求失敗。
 
 Inspector 裡顯示的 workflow 步驟 `summary` 是一份**結構投影**，`cantus serve` 送出前就已經去除敏感內容。它只保留 tool 名稱、引數的**鍵名**，以及結果的**型別名稱**，不含引數值、結果值或原始例外訊息。TUI 不會幫你找出或遮住憑證：對方如果不是未經修改的 `cantus serve`，就能在這裡放任何內容，包括你送給它的 token，所以請只連到自己信任的 server。
 
@@ -143,7 +143,7 @@ cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 > - **送到別的程式。** `--url` 寫 `localhost` 時，在 `[::1]` 的同一個 port 上監聽的程式可能收到 token。請改寫 `127.0.0.1`。server 停止之後，只要 TUI 還開著，佔用那個 port 的程式也會收到 token：請先結束 TUI 再停止 server，重新啟動時換一個 token。
 > - **送到不該送的 server。** `cantus tui` 讀的環境變數和 `cantus serve` 是同一個，所以在存有你的 server token 的 shell 裡，用了 `--auth-mode bearer` 或 `api-key` 就會把那個 token 送到 `--url` 指定的任何位址。已經送錯的話，請換掉你的 token。要連別人的 server 時，請另開一個終端機，在那裡設定那台 server 的 token。在那裡啟動 TUI 之前，請在同一個終端機照上面「顯示在畫面上」與「送到 proxy」兩項再做一次，並把那台 server 當成別台電腦的 server 處理。
 >
-> [變更紀錄](./changelog.md)列出 0.7.2 仍存在的已知問題；0.7.1 的已知問題寫得更詳細。
+> [變更紀錄](./changelog.md)列出 `cantus tui` 在 0.7.2 仍存在的已知問題；0.7.1 的已知問題寫得更詳細。
 
 ## 與 serve 的關係
 

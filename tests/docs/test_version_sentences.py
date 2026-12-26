@@ -34,6 +34,7 @@ def test_no_page_speaks_of_the_release_after_0_7_1() -> None:
 
 @pytest.mark.parametrize(("page", "place"), [(page, place) for page in _PLACES for place in _PLACES[page]])
 def test_the_place_says_that_it_came_with_0_7_2(page: str, place: str) -> None:
-    [line] = [li for li in (SITE / page).read_text(encoding="utf-8").splitlines() if li.startswith(place)]
+    lines = [line for line in (SITE / page).read_text(encoding="utf-8").splitlines() if line.startswith(place)]
 
-    assert re.search(r"version 0\.7\.2|0\.7\.2 (才有|起)", line)
+    assert len(lines) == 1, f"{page} has {len(lines)} lines that begin so"
+    assert re.search(r"0\.7\.2 起" if page.startswith("zh-tw/") else r"version 0\.7\.2", lines[0])
