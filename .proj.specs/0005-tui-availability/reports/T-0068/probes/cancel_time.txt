@@ -1,0 +1,5 @@
+main (1d5e8e4), source tree, Python 3.13, macOS, Apple M1, 2026-12-26; the first of two runs had 0.0198 s at most outside of body
+handshake: slowest of 10: request ended 0.0015 s, connection closed 0.0017 s
+behind a proxy: slowest of 10: request ended 0.0014 s, connection closed 0.0017 s
+headers: slowest of 10: request ended 0.0013 s, connection closed 0.0016 s
+body: slowest of 10: request ended 0.0018 s, connection closed 0.1036 s

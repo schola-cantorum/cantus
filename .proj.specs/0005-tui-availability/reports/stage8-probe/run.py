@@ -39,6 +39,7 @@ import urllib.request
 import zipfile
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
+from typing import Any
 
 import verdict
 from verdict import Measured, Press, Quit
@@ -108,7 +109,7 @@ TOGETHER = {
     "quit-trace": Scenario("drip-r1", TRACE + "r1", UP, IN_SESSIONS, "Down", digits=False),
 }
 # Name of a scenario of its own kind -> the method of Bench that runs it. They run with TOGETHER.
-SPECIAL = {"late-answer": "late_answer", "loading": "loading", "bad-token": "bad_token", "real-server": "real_server", "redirect": "redirect", "redirect-bearer": "redirect"}
+SPECIAL = {"late-answer": "late_answer", "loading": "loading", "bad-token": "bad_token", "real-server": "real_server", "redirect": "redirect", "redirect-bearer": "redirect", "interval": "interval"}
 
 
 @dataclass(frozen=True)
@@ -158,6 +159,12 @@ FAILURES = {
         "http://server.invalid", {"ALL_PROXY": "socks5://{login}@127.0.0.1:{deaf}"}, words=("ProtocolError",), socksio=True
     ),
 }
+INTERVAL_LINE = SAYS + "argument --poll-interval: has to be a finite number of seconds, at least 0.01"
+REFUSED_INTERVALS = ("-1", "-inf", "1e-9", "nan", "0", "inf", "abc", "")
+RUNNING_INTERVALS = {"0.01": (20, None), "1e300": (1, 1)}  # fewest and most refreshes, with the one at the start
+# The program is watched for about a second after it has drawn. An Apple M1 made 60 to 95 refreshes; an interval
+# of 0.1 s would give about ten. A slow machine may need a lower number than 20.
+INTERVAL_LIMIT = 25  # seconds until the kernel ends the program; one that hangs is watched for 17
 # `label` can use a gigabyte on a build without a fix, so it runs only when it is named.
 ALONE = {
     "control": Scenario("fast", ROLL_UP, (*UP, ("1", "runs 3 ·"))),
@@ -521,6 +528,36 @@ class Bench:
         if f.socksio is not None and f.socksio != has:
             return replace(found, unmet=[*found.unmet, f"the package socksio is {'there' if has else 'missing'}"])
         return found
+
+    def interval(self, name: str) -> Measured:
+        """One start for each interval. `alarm` survives `exec`, and Python has no handler for it."""
+        ends: dict[str, dict[str, Any]] = {}
+        for number, value in enumerate([*REFUSED_INTERVALS, *RUNNING_INTERVALS]):
+            with Run(self, f"{name}-{number}") as run:
+                run.tui = f"exec perl -e 'alarm {INTERVAL_LIMIT}; exec @ARGV or exit 127' {run.tui} '--poll-interval={value}'"
+                began, notes = time.time(), []
+                run.start()
+                if value in RUNNING_INTERVALS:
+                    wait(lambda: "up · cantus stub" in run.screen(), 4)
+                    presses = list(itertools.islice(run.digits("3"), 6))
+                    screen, asked = run.look("1", ["up · cantus stub"], time.time() + 1), len(run.starts(ROLL_UP))
+                    notes = [pace(presses), f"interval {value!r}: {asked} refreshes in {time.time() - began:.1f} s"]
+                    was = {"screen": screen, "presses": presses, "requests": asked, "end": run.quit()}
+                else:
+                    ended = wait(run.dead, 2)
+                    asked = run.log.read_text().count("start ")
+                    end = run.ending(time.time() - began if ended else None)
+                    was = {"output": run.terminal.everything(), "requests": asked, "end": end}
+                    notes = [f"interval {value!r}: {asked} requests of any kind"]
+                    if not ended:  # what a user would try next
+                        drew = "─ Queue" in run.screen()
+                        key = next((key for key in ("q", "C-c") if run.effect(key, run.dead) is not None), "neither q nor Ctrl+C")
+                        notes.append(f"drew {drew}; {key} ended it")
+                ends[value] = was
+                run.tell(was["end"], *notes)
+        refused = {value or "nothing": ends[value] for value in REFUSED_INTERVALS}
+        runs = {value: (ends[value], *bounds) for value, bounds in RUNNING_INTERVALS.items()}
+        return verdict.interval(name, refused, runs, line=INTERVAL_LINE)
 
     def redirect(self, name: str) -> Measured:
         """A redirect to an address that httpx cannot use. With `api-key` httpx prints the header in the open."""

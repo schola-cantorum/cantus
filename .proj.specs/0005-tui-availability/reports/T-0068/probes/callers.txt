@@ -1,0 +1,12 @@
+wheel of main (1d5e8e4), Python 3.13.11, Textual 8.2.8, macOS, 2026-12-26; tracebacks left out
+                 2  runs, polling every 2s
+              True  runs, polling every 1s
+    Fraction(1, 2)  runs, polling every 0.5s
+    Decimal('0.5')  runs, polling every 0.5s
+           10**400  the app ends with OverflowError('int too large to convert to float')
+               '2'  the app ends with ValueError("Unknown format code 'g' for object of type 'str'")
+              None  the app ends with TypeError('unsupported format string passed to NoneType.__format__')
+['--poll-interval=abc'] status 2 | usage: cantus tui [-h] [--url URL] [--auth-mode {none,bearer,api-key}] //                   [--poll-interval POLL_INTERVAL] // cantus tui: error: argument --poll-interval: invalid float value: 'abc'
+['--poll-interval', '-inf'] status 2 | usage: cantus tui [-h] [--url URL] [--auth-mode {none,bearer,api-key}] //                   [--poll-interval POLL_INTERVAL] // cantus tui: error: argument --poll-interval: expected one argument
+['--poll-interval'] status 2 | usage: cantus tui [-h] [--url URL] [--auth-mode {none,bearer,api-key}] //                   [--poll-interval POLL_INTERVAL] // cantus tui: error: argument --poll-interval: expected one argument
+['--auth-mode=basic'] status 2 | usage: cantus tui [-h] [--url URL] [--auth-mode {none,bearer,api-key}] //                   [--poll-interval POLL_INTERVAL] // cantus tui: error: argument --auth-mode: invalid choice: 'basic' (choose from none, bearer, api-key)

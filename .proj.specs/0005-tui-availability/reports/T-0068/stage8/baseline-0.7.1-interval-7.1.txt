@@ -1,0 +1,40 @@
+usage: cantus tui [-h] [--url URL] [--auth-mode {none,bearer,api-key}] [--poll-interval POLL_INTERVAL]
+cantus tui: error: argument --poll-interval: invalid float value: ''
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Pane is dead (status 2, Sat Dec 26 12:33:48 2026)

@@ -164,3 +164,12 @@ def test_the_page_quotes_why_the_tui_does_not_start(what: str) -> None:
         text = (_ROOT / page).read_text(encoding="utf-8")
         assert f"| `cantus tui: error: {line}` |" in text, page
         assert status in text.split(line)[0].rsplit("\n## ", 1)[1], "stated above the table"
+
+
+@pytest.mark.parametrize(
+    ("page", "least", "status"),
+    [(_PAGES[0], "at least `0.01`", "status 2"), (_PAGES[1], "最小是 `0.01`", "結束代碼 2")],
+)
+def test_the_page_says_which_intervals_work(page: str, least: str, status: str) -> None:
+    row = next(line for line in (_ROOT / page).read_text(encoding="utf-8").splitlines() if line.startswith("| `--poll-interval`"))
+    assert least in row and status in row
