@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import builtins
+import sys
+from decimal import Decimal
 from typing import Any
 
 import pytest
@@ -71,3 +73,97 @@ def test_the_interval_and_the_client_reach_the_app(monkeypatch: pytest.MonkeyPat
     assert main(["tui", "--url", "http://127.0.0.1:9", "--poll-interval", "7"]) == 0
     assert [(app._poll_interval, app._client) for app in apps] == [(7.0, made[0])]
     assert len(made) == 1
+
+
+# The values of `--poll-interval` and `poll_interval` (T-0068). The rows are those of `reports/T-0068/test-plan.md`.
+
+INTERVAL = "has to be a finite number of seconds, at least 0.01"
+UNUSABLE = ["-1", "0", "-0.0", "nan", "inf", "-inf", "1e999", "5e-324", "1e-9", "0.00999"]
+
+
+@pytest.fixture
+def ran(monkeypatch: pytest.MonkeyPatch) -> list[Any]:
+    """The apps that were run; none of them really runs, so no timer starts."""
+    pytest.importorskip("textual")
+    from cantus.tui.app import CantusTUI
+
+    apps: list[Any] = []
+    monkeypatch.setattr(CantusTUI, "run", lambda app: apps.append(app))
+    return apps
+
+
+@pytest.mark.parametrize("value", [*UNUSABLE, "abc", ""])
+def test_an_interval_that_cannot_work_is_refused_like_any_wrong_argument(
+    value: str, ran: list[Any], capsys: Any
+) -> None:
+    """Row 1."""
+    from cantus.cli import main
+
+    with pytest.raises(SystemExit) as exc_info:
+        main(["tui", f"--poll-interval={value}"])
+    out, err = capsys.readouterr()
+    assert exc_info.value.code == 2
+    assert err.startswith("usage: cantus tui ")
+    assert err.splitlines()[-1] == f"cantus tui: error: argument --poll-interval: {INTERVAL}"
+    assert "Traceback" not in err
+    assert (out, ran) == ("", [])
+
+
+@pytest.mark.parametrize(
+    ("given", "seconds"),
+    [([], 2.0), (["--poll-interval=0.01"], 0.01), (["--poll-interval=1e1"], 10.0), (["--poll-interval=1e300"], 1e300)],
+)
+def test_an_interval_that_works_reaches_the_app_as_it_is(given: list[str], seconds: float, ran: list[Any]) -> None:
+    """Row 2."""
+    from cantus.cli import main
+
+    assert main(["tui", *given]) == 0
+    assert [app._poll_interval for app in ran] == [seconds]
+
+
+def test_a_wrong_interval_is_told_before_the_missing_extra(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
+    """Row 6: the check needs no Textual."""
+    from cantus.cli import main
+
+    monkeypatch.setitem(sys.modules, "textual", None)
+    with pytest.raises(SystemExit) as exc_info:
+        main(["tui", "--poll-interval=-1"])
+    err = capsys.readouterr().err
+    assert exc_info.value.code == 2
+    assert err.splitlines()[-1].endswith(INTERVAL)
+    assert "extra" not in err
+
+
+@pytest.mark.parametrize(
+    "value",
+    [*map(float, UNUSABLE), "2", None, True, Decimal("0.5"), pytest.param(10**400, id="10**400")],
+    ids=str,
+)
+def test_the_app_refuses_an_interval_that_cannot_work(value: Any) -> None:
+    """Row 3."""
+    pytest.importorskip("textual")
+    from cantus.tui.app import CantusTUI
+
+    with pytest.raises(ValueError) as exc_info:
+        CantusTUI(poll_interval=value)
+    assert str(exc_info.value) == f"poll_interval {INTERVAL}"
+
+
+@pytest.mark.parametrize("value", [-1, float("nan"), 1e-9])
+def test_run_tui_refuses_it_before_anything_is_drawn(value: float, ran: list[Any], capsys: Any) -> None:
+    """Row 4."""
+    from cantus.tui import run_tui
+
+    with pytest.raises(ValueError) as exc_info:
+        run_tui("http://127.0.0.1:9", poll_interval=value)
+    assert str(exc_info.value) == f"poll_interval {INTERVAL}"
+    assert (ran, capsys.readouterr()) == ([], ("", ""))
+
+
+def test_the_help_says_which_intervals_work(capsys: Any) -> None:
+    """Row 7."""
+    from cantus.cli import main
+
+    with pytest.raises(SystemExit):
+        main(["tui", "--help"])
+    assert "refresh ticks, at least 0.01 (default: 2.0)." in " ".join(capsys.readouterr().out.split())

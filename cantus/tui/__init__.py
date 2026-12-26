@@ -17,6 +17,24 @@ from __future__ import annotations
 
 import sys
 
+_SHORTEST_INTERVAL = 0.01
+_INTERVAL = f"has to be a finite number of seconds, at least {_SHORTEST_INTERVAL}"
+
+
+def _check_interval(seconds: object) -> None:
+    """Raise ``ValueError`` for an interval that Textual's timer cannot keep.
+
+    With a negative number, nan or a tiny one the timer never waits, so no key is ever handled;
+    with 0 or infinity it never fires.
+    """
+    # The upper bound refuses infinity and an int too large for a clock; nan fails both.
+    if (
+        isinstance(seconds, bool)
+        or not isinstance(seconds, (int, float))
+        or not _SHORTEST_INTERVAL <= seconds <= sys.float_info.max
+    ):
+        raise ValueError(f"poll_interval {_INTERVAL}")
+
 
 def run_tui(
     url: str,
@@ -32,9 +50,10 @@ def run_tui(
         auth_mode: One of ``"none"``, ``"bearer"``, or ``"api-key"``. When not
             ``"none"`` the client reads the token from the matching
             ``CANTUS_SERVE_*`` environment variable and sends it as a header.
-        poll_interval: Seconds between automatic refresh ticks.
+        poll_interval: Seconds between automatic refresh ticks, a finite number, at least 0.01.
 
     Raises:
+        ValueError: ``poll_interval`` is anything else. Nothing has been drawn.
         SystemExit: With status 1. The token, the URL, the proxy settings or the certificates were
             found unusable, which one line on stderr says before anything is drawn; or the app crashed, and
             Textual has printed the traceback. Nothing is raised when the user leaves.

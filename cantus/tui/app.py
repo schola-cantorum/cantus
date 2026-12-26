@@ -27,6 +27,7 @@ from textual.containers import Horizontal, Vertical
 from textual.widgets import DataTable, Footer, Header, TabbedContent, TabPane
 from textual.worker import Worker, WorkerError, get_current_worker
 
+from cantus.tui import _check_interval
 from cantus.tui._text import MALFORMED
 from cantus.tui.client import (
     COMPRESSED,
@@ -174,6 +175,8 @@ class CantusTUI(App[None]):
         poll_interval: float = 2.0,
         client: _IntrospectionClient | None = None,
     ) -> None:
+        """``ValueError`` when ``poll_interval`` is not a finite number of seconds, at least 0.01."""
+        _check_interval(poll_interval)
         super().__init__()
         self._url = url
         self._auth_mode = auth_mode
