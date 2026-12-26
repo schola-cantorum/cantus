@@ -2,7 +2,7 @@
 id: T-0057
 title: Changelog, migration guide and one full harness run for the epic
 epic: 0005-tui-availability
-status: review
+status: done
 blocked_by: [T-0052, T-0053, T-0054, T-0049, T-0055, T-0056, T-0042, T-0068]
 ---
 
@@ -54,3 +54,23 @@ AC-17, AC-18 and AC-19 together on one build, `quit-` scenarios on Python 3.13 a
 - 2026-12-26: the test plan, `reports/T-0057/test-plan.md`, was settled by the coordinating session under the user's delegation, after a review of its own and one by Codex (`reports/T-0057/reviews.md`). The user has not read it.
 - 2026-12-26, **0.7.2 announces the next minimum of Python, decided by the user,** reported by the coordinating session. Question: 「核准合入 T-0068（121 號，版本 `fce114e`），而且 Python 六項都照建議嗎？」 Answer: 「核准合入，六項照建議」. Shown with it, as far as it concerns this ticket: in v0.8.0 the minimum rises to 3.12; 0.7.2 stays as it is, and its CHANGELOG announces it.
   It stands once in the CHANGELOG and once in the guide. `requires-python` and the install pages do not change here.
+- 2026-12-26, **stage 5 coverage report,** on `092fe53`, the last commit with a shipped file. It should have been there before stage 6 (`stage6.md`, B4). No code under `cantus/` changes, so there is no coverage of lines; the measure is the mutations.
+
+  | Seam | Tests | Measured | Acceptance criterion | Uncovered, and why |
+  |---|---|---|---|---|
+  | the lists of guides, rows 1 and 7 | `tests/docs/test_release_records.py` | 3 mutations | AC-16 | - |
+  | CHANGELOG and guide name every item, rows 2, 3 and 7 | the same file: 32 cases for the items | 48 mutations, one for each sentence or entry of an item among them | AC-16 (TR-61) | that a sentence is true: read by the reviewers of stages 6 and 7, row 12 |
+  | the guide's format and blocks, rows 4 to 6 | `tests/docs/test_migration_guide_0_7_2.py` | 8 mutations | AC-16, "after" | the blocks of C3, N2 and A3: by hand, below |
+  | the guide's blocks on 0.7.1, row 10 | `guide_blocks.py`, by hand | 30 of 30 runs on Python 3.13 and on 3.10, 0.7.1 from PyPI and the wheel | AC-16, "before" | other systems than macOS |
+  | what no block shows, rows 10 and 11 | `guide_by_hand.py`, `c3_in_a_terminal.py`, `trio_probe.py`, `contract_probe.py`, by hand | both builds; the last three on the wheel give what the table says | AC-16 | read, not run: `contract-items.md`, letter C |
+  | sentences on the pages, row 9 | `tests/docs/test_version_sentences.py`, `test_discord_page.py` | 2 mutations | the ticket's Comments | - |
+
+  61 mutations, all caught, two clean controls: `reports/T-0057/mutations.txt`. Red before green: `red-green.txt`.
+- **Full suite:** 4937 passed, 4 skipped, Python 3.13, macOS, in four parts at the same time, on `ecca433`; after its last change of texts `tests/docs` and the rename sweep again: 747 passed. Python 3.10: the changed tests, and the files of the CLI, the crash, the client's answers, the background work and the Inspector: 677 passed, 45 skipped.
+- Stage 6: `reports/T-0057/stage6.md`, with the review of the fixes. Stage 7: `review/security-T-0057.md`. No finding is open.
+- **Stage 8,** AC-17, AC-18 and AC-19 together on one wheel, that of `092fe53` (`reports/T-0057/stage8/`), in tmux on one Mac; surface: the installed `cantus tui` in a terminal.
+  - Python 3.13, httpx 0.29.0: all 48 scenarios that run without a name pass, `control`, `real-server` and the new `interval` among them. The slowest digit key took 0.50 s, the slowest `q` 0.54 s.
+  - `label` with its `control`, and `socks-crash` with `socksio` and its `control`, pass. So every scenario of the harness has passed on this wheel, each run once.
+  - Python 3.10, httpx 0.29.0: the four `quit-` scenarios and `control` pass.
+  - Not verified: Windows, Linux, other terminals, a real proxy, a system proxy that is turned on while the TUI runs.
+- The plan has not been read by the user; the coordinating session reads the finished texts, with Codex, before it asks about the merge.

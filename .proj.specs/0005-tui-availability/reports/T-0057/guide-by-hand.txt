@@ -8,9 +8,13 @@ A3: the timeout gets out True: the app ends with TimeoutError return code 1
 A4: after the start: event ['a'] show_run ['a']
 A4: after a move:    event ['a', 'b'] show_run ['a', 'b']
 A4: the run is gone: event ['a', 'b', 'x'] show_run ['a', 'b', 'x']
+A4: own update_sessions() and a move: asked for ['c', 'c']
+A4: a move inside prevent(): asked for []
+A4: after the next refresh: asked for ['b', 'b', 'b']
+A1: wait_for_complete() after a move: returns
 
-main
-Python 3.13.11, cantus-agent 0.7.1, textual 8.2.8, httpx 0.29.0, httpcore 1.0.9, anyio 4.16.0, sha256 of cli.py and tui/*.py 62dfcaaa576520a5
+the wheel of this branch
+Python 3.13.11, cantus-agent 0.7.1, textual 8.2.8, httpx 0.29.0, httpcore 1.0.9, anyio 4.16.0, sha256 of cli.py and tui/*.py 0ae8fb7131adee72
 N2, C3: timeout=0.3, a server that takes 1 s: is_slow True, ok False, error 'timed out'
 N2, C3: timeout=30, a server that takes 1 s: is_slow False, ok True, error None
 A3: the timeout gets out False; Health: up · cantus ? / /introspection timed out
@@ -19,3 +23,7 @@ A3: the timeout gets out True: the app ends with WorkerFailed return code 1
 A4: after the start: event [] show_run ['a']
 A4: after a move:    event ['b'] show_run ['a', 'b']
 A4: the run is gone: event ['b'] show_run ['a', 'b', 'x']
+A4: own update_sessions() and a move: asked for ['c']
+A4: a move inside prevent(): asked for []
+A4: after the next refresh: asked for ['b']
+A1: wait_for_complete() after a move: WorkerCancelled
