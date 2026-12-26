@@ -86,8 +86,8 @@ def test_the_old_behaviour_stands_only_in_the_point_about_old_versions(page: str
         assert words in old
     assert re.search(r"once a minute|每分鐘", old)
     assert re.search(
-        r"both lines quoted in the two points above, come with the release after 0\.7\.1"
-        r"|上面兩點引用的 log 文字，都是 0\.7\.1 之後的版本才有的",
+        r"both lines quoted in the two points above, come with version 0\.7\.2"
+        r"|上面兩點引用的 log 文字，都是從 0\.7\.2 起才有的",
         old,
     ), "which release brings the new behaviour"
     rest = _read(page).replace(old, "")
