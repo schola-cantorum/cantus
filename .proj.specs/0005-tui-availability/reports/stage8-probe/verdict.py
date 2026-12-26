@@ -10,6 +10,7 @@ import base64
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from typing import Any
 
 PASS = "PASS"
 SLOWEST = 1.0  # seconds a key press may take
@@ -240,6 +241,37 @@ def failure(
         elif end.status != "1":
             found.append(f"exit status {end.status}, not 1")
         failed += [f"{mode}: {what}" for what in found]
+    return Measured(name, unmet=unmet, failed=failed)
+
+
+def interval(
+    name: str, refused: Mapping[str, Mapping[str, Any]], runs: Mapping[str, tuple[Mapping[str, Any], int]], *, line: str
+) -> Measured:
+    """`cantus tui` was started with one interval after another (T-0068).
+
+    One in ``refused`` has to end by itself with ``line`` and status 2, before any request. One in ``runs`` has to
+    draw, handle every key, ask the server at least the given number of times, and end with status 0 on `q`.
+    """
+    unmet: list[str] = []
+    failed: list[str] = []
+    for value, was in refused.items():
+        end = was["end"]
+        if end.status in ("126", "127"):
+            unmet.append(f"{value}: the command could not be started")
+            continue
+        found = [] if line in was["output"].splitlines() else ["the line is missing"]
+        found += ["a traceback"] if "Traceback" in was["output"] else []
+        found += [f"{was['requests']} requests reached the server"] if was["requests"] else []
+        if end.seconds is None:
+            found.append("the program did not end")
+        elif end.status != "2":
+            found.append(f"exit status {end.status}, not 2")
+        failed += [f"{value}: {what}" for what in found]
+    for value, (was, least) in runs.items():
+        found = [] if "up · cantus stub" in was["screen"] else ["the dashboard is not there"]
+        found += _slow_presses(was["presses"], SLOWEST) if was["presses"] else ["no key was pressed"]
+        found += [] if was["requests"] >= least else [f"{was['requests']} refreshes, not {least}"]
+        failed += [f"{value}: {what}" for what in [*found, *_unclean(was["end"], "0")]]
     return Measured(name, unmet=unmet, failed=failed)
 
 

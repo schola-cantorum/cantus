@@ -15,7 +15,7 @@ import pytest
 
 import run
 from verdict import (
-    Measured, Press, Quit, bad_token, failure, judge, judge_run, late_answer, loading, real_server, redirect,
+    Measured, Press, Quit, bad_token, failure, interval, judge, judge_run, late_answer, loading, real_server, redirect,
 )  # fmt: skip
 
 DASHBOARD = """\
@@ -456,3 +456,50 @@ def test_a_crash_needs_its_traceback_with_a_frame_of_the_client():
 def test_a_failure_that_shows_nothing_is_not_verified(end, secrets, why):
     verdict = failed_with(LINE, end, secrets)
     assert verdict.startswith("NOT VERIFIED: ") and why in verdict
+
+
+# T-0068: an interval that cannot work is refused, one that can draws and refreshes.
+
+REFUSED = {"output": f"usage: cantus tui\n{LINE}\n", "end": Quit(0.4, "2"), "requests": 0}
+RUNS = {"screen": DASHBOARD, "presses": [Press("3", 0.1)], "requests": 3, "end": Quit(0.3, "0")}
+
+
+def intervals(refused=REFUSED, runs=RUNS, line=LINE):
+    return judge(interval("interval", {"-1": refused}, {"0.01": (runs, 2)}, line=line))
+
+
+def test_an_interval_refused_and_one_that_runs_pass():
+    assert intervals() == "PASS"
+
+
+@pytest.mark.parametrize(
+    ("changed", "told"),
+    [
+        ({"end": Quit(None, "")}, "-1: the program did not end"),
+        ({"end": Quit(0.4, "0")}, "-1: exit status 0, not 2"),
+        ({"output": "usage: cantus tui\n"}, "-1: the line is missing"),
+        ({"output": f"usage: \n{LINE}\nTraceback"}, "-1: a traceback"),
+        ({"requests": 1}, "-1: 1 requests reached the server"),
+    ],
+)
+def test_an_interval_that_is_not_refused_as_it_should_fails(changed, told):
+    assert intervals(refused={**REFUSED, **changed}) == f"FAIL: {told}"
+
+
+@pytest.mark.parametrize(
+    ("changed", "told"),
+    [
+        ({"screen": ""}, "0.01: the dashboard is not there"),
+        ({"presses": [Press("3", None)]}, "0.01: key 3 was not handled"),
+        ({"presses": [Press("3", 1.2)]}, "0.01: key 3 took 1.20 s"),
+        ({"presses": []}, "0.01: no key was pressed"),
+        ({"requests": 1}, "0.01: 1 refreshes, not 2"),
+        ({"end": Quit(None, "")}, "0.01: q was not handled"),
+    ],
+)
+def test_an_interval_that_should_work_and_does_not_fails(changed, told):
+    assert intervals(runs={**RUNS, **changed}) == f"FAIL: {told}"
+
+
+def test_an_interval_whose_command_could_not_be_started_shows_nothing():
+    assert intervals(refused={**REFUSED, "end": Quit(0.1, "127")}).startswith("NOT VERIFIED: -1: ")

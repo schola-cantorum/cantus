@@ -51,6 +51,8 @@ PROBE=.proj.specs/0005-tui-availability/reports/stage8-probe
   the verdict is `NOT VERIFIED`.
 - **A failure:** a `Failure` in `FAILURES` of `run.py`: what the program is given, and the line that it has to say, or
   the words of a crash. It counts the secrets, which are made for the run.
+- **An interval** (T-0068): a value in `REFUSED_INTERVALS` or `RUNNING_INTERVALS` of `run.py`. `interval` starts the program once per value, and
+  the kernel ends one that hangs after 25 s.
 - **Another kind,** such as `redirect`: a method of `Bench` beside `bad_token`, its name in `SPECIAL`, and a function
   in `verdict.py` with its tests.
 
