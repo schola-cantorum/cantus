@@ -64,6 +64,34 @@ Both were made on `e55af2d`, 2026-12-26. The coordinating session's review ran t
 | Taiwan Chinese | taken in the whole CHANGELOG. 「刷新」 stays in place of 「更新」, because the TUI page uses it for this throughout, and 「更新」 also means an upgrade; 「高亮」 became 「反白」, on the TUI page too |
 | the guide's English | the four places are rewritten |
 
+## The check of the pull request, at `2d5a5ca`
+
+The coordinating session ran the guide's blocks and the command line on 0.7.1 from PyPI and on a wheel, and found them true. Its findings and those of Codex:
+
+| Finding | Answer |
+|---|---|
+| Codex 1: `NO_PROXY` stands after the first command with a token | yes. Both TUI pages, before that command and in the two rows that advise to connect directly; C3; CHANGELOG |
+| Codex 2: A2 prints the exception, and Textual's report is not mentioned | yes. The type is printed, the report is described, and the last line of stderr is compared for every block, on both builds |
+| Codex 3, reader2 to reader4: the opening of the CHANGELOG | yes. Three short paragraphs; what a student notices comes first; the notice on Python says what to do. 「結束代碼」 stays, as on the page |
+| Codex 4: the judged screens | yes, those of `loading`, `late-answer`, `real-server` and every start failure; `stage8/README.md` says what was kept |
+| Codex 5, 6: links and `0.7.20` | yes, with mutations |
+| Codex 7: clients of one process share the token's variable | yes. N5 and one item of the CHANGELOG |
+| Codex 8: which failure keeps the list | yes |
+| Codex 9: `run_tui(url, poll_interval=…)`, and what is checked first | yes. C2 |
+| Codex 10: what AC-16 names and the CHANGELOG lacked | yes, four clauses with a token and a mutation each |
+| Codex 11: an answer that is refused for its form | no: "not proper HTTP" stays, as on the TUI page, which the reader is sent to |
+| Codex 12: `asyncio.wait_for()` on Python 3.10 and 3.11 | yes. A3. It was dropped at stage 6 (L13), because the app is not harmed; a client's own code can be |
+| Codex 13: two runs with the same id | yes. A4 says that the example does not notice such a move; seen in `guide-by-hand.txt` |
+| Codex 14: a token that the server refuses | yes. C1 and CHANGELOG |
+| Codex 15: exceptions of C4 | yes, in the guide. The CHANGELOG speaks of lists and steps now |
+| Codex 16: an empty `Content-Encoding`, upper case | yes. N2 |
+| truth0: `cryptography` in `all` | yes: the sentence is gone |
+| truth1: "without a word" | yes: the app shows nothing, asyncio may log it later |
+| reader1: a handler that waits for the workers | yes. A1, with the way that works, run on both builds |
+| reader5: a block for the Inspector | yes. A1, run on both builds |
+| records0: known issues, the pin, the table, the addresses | yes: tokens, a test for the addresses, mutations. T-0066's entries are compared by hand (row 8) |
+| records1: the words of the asyncio decision | yes: the ticket's Comments |
+
 ## Found while this was done
 
 The first run of `mutations.py` said that 0 of 21 were caught **and** that its control passed, although two tests were known to fail: its copy was no git repository, so every test ended with an error that the script did not count.

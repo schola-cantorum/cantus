@@ -2,8 +2,9 @@
 
 > **This patch release changes how `cantus tui` behaves, and breaks some code that imports from
 > `cantus.tui`.** The keys work while the dashboard waits for a server. A request has 5 seconds to connect
-> and receive the whole answer, and an answer of more than 1 MiB is refused. When the token,
-> the URL, the proxy settings or the certificates cannot be used, or after a crash, the command exits with
+> and receive the whole answer, and an answer of more than 1 MiB is refused. A `--poll-interval` below 0.01 is
+> refused with status 2. When the token cannot be sent, or the URL, the proxy settings or the certificates cannot
+> be used, or after a crash, the command exits with
 > status 1; it was 0. Pins such as `~=0.7.0`, `>=0.7` and
 > `cantus-agent[tui]>=0.7.1` allow this release.
 >
@@ -13,8 +14,9 @@
 > [warning about tokens](../site/tui.md#the-three-authentication-modes) and connect only to a server you
 > trust.
 
-> **Coming up:** v0.8.0 is expected to need Python 3.12 or later. 0.7.2 still supports 3.10 and 3.11, but support for
-> Python 3.10 itself ended in October 2026. Please plan the upgrade.
+> **Coming up:** v0.8.0 is expected to need Python 3.12 or later. 0.7.2 still supports 3.10 and 3.11. Python 3.10
+> itself reached the end of its support in October 2026. If you use 3.10 or 3.11, plan the move to Python 3.12 or
+> later.
 
 If you never start `cantus tui` and never import from `cantus.tui`, at most
 [I1](#the-tui-extra-names-three-more-packages-i1) concerns you. This guide is about the dashboard only; the
@@ -52,17 +54,19 @@ prints for the same code, the changed code, and what 0.7.2 prints for that. When
 first block was run on both versions and the changed code on 0.7.2; a test checks the 0.7.2 outputs again.
 Where an example ends with an error, only the last line of the error is shown. These examples need
 `pip install "cantus-agent[tui]==0.7.2"` (in a uv environment `uv pip install …`) and no server. A single block of
-code, as in C3, N2 and A3, shows a use that no test runs.
+code, as in C3, N2, A1 and A3, shows a use that no test runs.
 
 ## The command
 
 ### A failed start or a crash ends with status 1 (C1)
 
-When `cantus tui` finds at the start that the token, the URL, the proxy settings or the TLS certificates
-cannot be used, it prints one line to stderr, `cantus tui: error: …`, and draws nothing. The TUI page
+When `cantus tui` finds at the start that the token cannot be sent, or that the URL, the proxy settings or the
+TLS certificates cannot be used, it prints one line to stderr, `cantus tui: error: …`, and draws nothing. The TUI page
 [lists the four lines](../site/tui.md#when-cantus-tui-does-not-start) and their causes. A mistake that shows
 up later can still end in a crash with a long report, for example a proxy with a port above 65535. In both
-cases the exit status is 1, and 0.7.1 had 0:
+cases the exit status is 1, and 0.7.1 had 0. A token that can be sent but that the server refuses is no such case: the
+dashboard starts and shows `401`.
+
 
 | You call | 0.7.1 | 0.7.2 |
 |---|---|---|
@@ -110,7 +114,8 @@ except SystemExit as stop:
     print("the dashboard failed with status", stop.code)
 ```
 
-What v0.7.2 prints, after the same line on stderr:
+What v0.7.2 prints; the line `cantus tui: error: --url is not an address that can be used; check the host and the port`
+stands on stderr as before:
 
 ```text output
 the dashboard failed with status 1
@@ -133,8 +138,9 @@ hung the dashboard, `nan` refreshed without a pause and could hang it too, and w
 below 0.01 that did work are refused as well. To switch automatic refresh
 off, press `p`, or give a very long interval such as `1e9`.
 
-`run_tui(poll_interval=...)` and `CantusTUI(poll_interval=...)` raise `ValueError` for the same values, and for
-a `bool` or anything else that is no `int` or `float`.
+`CantusTUI(poll_interval=...)` and `run_tui(url, poll_interval=...)` raise `ValueError` for the same values, and
+for a `bool` or anything else that is no `int` or `float`. `run_tui()` looks at the token, the URL, the proxy
+settings and the certificates first: when one of these cannot be used either, it raises `SystemExit(1)`.
 
 **Before (code for v0.7.1):**
 
@@ -178,9 +184,10 @@ built
   requests, one after the other, and the steps of a run are a third. In 0.7.1 the 5 seconds were for each
   phase, such as connecting or one read, so an answer that came slowly could take without end.
 - **Size.** The body of an answer may have 1 MiB (1,048,576 bytes). That number cannot be changed.
-- **Compression.** The client sends `Accept-Encoding: identity` and refuses an answer with any other
-  `Content-Encoding`. If a tunnel or proxy compresses, turn its compression off, or, when the server is on
-  your own computer, connect without it.
+- **Compression.** The client sends `Accept-Encoding: identity` and refuses an answer whose `Content-Encoding` names
+  anything else. If a tunnel or proxy compresses, turn its compression off, or, when the server is on
+  your own computer, connect without it. On a computer with a proxy set, set `NO_PROXY` before that, as the
+  [warning about tokens](../site/tui.md#the-three-authentication-modes) says.
 
 What you see depends on the answer that is missing. Without `/introspection`, the lists keep what they showed
 last, or stay empty after a start; without `/health`, only the version is missing; without the steps of one
@@ -193,7 +200,7 @@ descriptions.
 what came was not proper HTTP. A compressed answer, or one that is too large or late, has a text of its own.
 
 If your server needs more time, start the dashboard from Python. Give the client the same `auth_mode` as
-before, if you use a token:
+before, if you use a token. With an `http://` URL set `NO_PROXY` first here as well:
 
 <!-- guide:exempt: draws the dashboard on your terminal until you leave -->
 ```python
@@ -220,7 +227,9 @@ connection.
 | Permissions | 50,000 characters of paths; a list that was cut ends with `, …` | 500 |
 | Health | everything | 24 for the version, the auth mode and the queue depth |
 
-A value that was cut ends with `…`, which is not counted. A code such as `\x1b` counts as the four characters
+A value that was cut ends with `…`, which is not counted. The reason that a server gives for refusing is different:
+it ends after 120 characters, without a mark. The first lines of Permissions and of the Inspector do not count to
+the 50,000. A code such as `\x1b` counts as the four characters
 you see. The title in the pane's border says what is missing: `· 12 hidden` counts rows, lines or paths, and
 `· long text cut` means that nothing is hidden but a value was shortened. To read everything, ask the server
 itself: the [TUI page](../site/tui.md#when-a-server-sends-a-lot) has the command.
@@ -298,8 +307,8 @@ any other `error`, which may change.
   `None`, also when the status had come and the body had not. In 0.7.1 this was `ReadTimeout: …`, or no error
   at all while the answer kept coming.
 - **`TOO_LARGE`**, `response too large`: the body has more than 1 MiB. `status` is that of the answer.
-- **`COMPRESSED`**, `compressed response`: the answer has a `Content-Encoding` other than `identity`. `status` is
-  that of the answer. 0.7.1 unpacked the encodings that httpx knows.
+- **`COMPRESSED`**, `compressed response`: the answer has a `Content-Encoding` other than `identity`, in upper or lower
+  case; an empty one counts as none. `status` is that of the answer. 0.7.1 unpacked the encodings that httpx knows.
 
 <!-- guide:exempt: needs a server that answers too slowly, and a page test may open no connection -->
 ```python
@@ -470,6 +479,11 @@ No connection is kept for the next request, and no cookie either. The token and 
 every request, no longer once: from the environment, and on Windows and macOS the proxy from the system settings
 too.
 
+**All clients of one process share the environment.** If you change `CANTUS_SERVE_BEARER_TOKEN` for a second
+server while the first client is still in use, for example in a notebook, the first server receives the second
+token at the next request. Close the first client before you change the variable, or use a process of its own for
+each server.
+
 For tests that reached inside: the private `_client` is gone, and setting it does nothing, so such a test now
 opens a real connection. Give `CantusTUI(client=...)` a client of your own, or use a server on loopback.
 
@@ -577,10 +591,23 @@ runs: 1
 ```
 
 `wait_for_complete()` waits for the workers that run at that moment. The steps of a run are asked for at the
-end of a refresh, so it can return while the Inspector still shows `(loading…)`. A test of the Inspector looks
-for the text it expects, with `await pilot.pause(0.05)` between two looks, and fails after a number of looks
-that you choose. Do the same after you move the cursor: `wait_for_complete()` raises `WorkerCancelled` when a
-request that the move cancelled has not ended yet.
+end of a refresh, so it can return while the Inspector still shows `(loading…)`. After you move the cursor it can
+raise `WorkerCancelled`, when a request that the move cancelled has not ended yet. In both cases, look for the text
+that you expect, with `pilot` from `async with app.run_test() as pilot:`:
+
+<!-- guide:exempt: a part of a test, there is no old call to replace -->
+```python
+for _ in range(100):
+    if "[0]" in app.query_one(InspectorPane).body:  # the first step
+        break
+    await pilot.pause(0.05)
+else:
+    raise AssertionError("the steps did not come")
+```
+
+In the app itself, do not wait for the workers inside a handler such as `action_refresh()`: no key works meanwhile.
+To act on new data, wrap the pane's update method, for example `update_sessions()`, in `on_mount()`, as
+[A4](#a-refresh-posts-no-rowhighlighted-a4) does with `show_run()`.
 
 - `action_refresh()` does nothing while a refresh is running. The handlers of the Sessions table return at
   once, too.
@@ -623,7 +650,7 @@ async def main() -> None:
         async with CantusTUI(client=Broken()).run_test() as pilot:
             await pilot.pause()
     except LookupError as error:
-        print("the client failed:", error)
+        print("the client failed:", type(error).__name__)
 
 
 asyncio.run(main())
@@ -632,7 +659,7 @@ asyncio.run(main())
 What v0.7.1 prints:
 
 ```text output
-the client failed: no canned answer
+the client failed: LookupError
 ```
 
 What v0.7.2 prints for the same code:
@@ -671,7 +698,7 @@ async def main() -> None:
         async with CantusTUI(client=Broken()).run_test() as pilot:
             await pilot.pause()
     except WorkerFailed as failed:
-        print("the client failed:", failed.error)
+        print("the client failed:", type(failed.error).__name__)
 
 
 asyncio.run(main())
@@ -680,11 +707,15 @@ asyncio.run(main())
 What v0.7.2 prints:
 
 ```text output
-the client failed: no canned answer
+the client failed: LookupError
 ```
 
-- Raise an `Exception`. The exception behind `pytest.fail()` is not one: after it the refreshes stop without a
-  word. `KeyboardInterrupt` and `SystemExit` end the program. After a `CancelledError` of its own, the next
+In both versions Textual also prints its report to stderr, although you caught the exception. Here it ends with
+`LookupError: no canned answer`. Such a report shows variables and messages, and `failed.error` has the message
+too, so do not write either to a log that others read: a token can be in it.
+
+- Raise an `Exception`. The exception behind `pytest.fail()` is not one: after it the refreshes stop and the app
+  shows nothing. asyncio may log the traceback once the app has ended. `KeyboardInterrupt` and `SystemExit` end the program. After a `CancelledError` of its own, the next
   refresh asks again.
 - Once the user has begun to leave, an exception of a call no longer ends the app: only the name of its class
   goes to Textual's log. An exception from `aclose()` still comes out of `app.run()`, in place of
@@ -717,12 +748,16 @@ async def snapshot(self) -> FetchResult:
         return FetchResult(ok=False, error=TIMED_OUT)
 ```
 
+On Python 3.10 and 3.11 `asyncio.wait_for()` can lose a cancellation that comes at the same moment as the answer. The
+app drops what a cancelled call answers; code of your own that goes on after the call has to allow for that.
+
 ### A refresh posts no `RowHighlighted` (A4)
 
 A refresh rebuilds the Sessions table without posting `RowHighlighted`. So a subclass no longer gets the event
 for the first run after the start, nor when the selected run is gone and the highlight goes to the first row.
 To follow the selected run, use `InspectorPane.show_run()`: the app calls it for each new selection, and more
-than once for the same one. `run_id` is `None` without any run, and `"?"` for a run without a usable id.
+than once for the same one. `run_id` is `None` without any run, and `"?"` for a run without a usable id. The example follows different
+ids only: it does not notice a move between two runs with the same id.
 
 **Before (code for v0.7.1):**
 
@@ -1008,8 +1043,6 @@ My tools
 Textual and httpx before. An installer upgrades an older one, or reports a conflict when another package of
 yours holds it back: loosen that pin. Do not force an httpcore outside this range: the client was not tested with
 one, and 1.0.9 is the first that asks for an h11 without CVE-2025-43859.
-
-The `all` extra also installs `cryptography`, which only the tests of cantus use.
 
 ## Index
 

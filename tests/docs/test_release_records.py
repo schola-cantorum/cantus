@@ -38,10 +38,10 @@ def test_every_migration_guide_is_linked_from_the_readme(readme: str) -> None:
 @pytest.mark.parametrize("page", ["README.md", "README.zhTW.md", "docs/README.md"])
 def test_a_link_to_a_guide_shows_the_versions_of_that_guide(page: str) -> None:
     text = (ROOT / page).read_text(encoding="utf-8")
-    links = re.findall(r"\[v([\d.]+) → v([\d.]+)\]\([^)]*MIGRATION_v([\d.]+)_to_v([\d.]+)\.md\)", text)
+    links = re.findall(r"\[([^\]]*)\]\([^)]*MIGRATION_v([\d.]+)_to_v([\d.]+)\.md[^)]*\)", text)
 
     assert links
-    assert [link for link in links if link[:2] != link[2:]] == []
+    assert [link for link in links if link[0] != f"v{link[1]} → v{link[2]}"] == []
 
 
 def test_the_docs_index_names_the_newest_guide_as_most_recent() -> None:
@@ -76,10 +76,21 @@ def test_the_changelog_links_into_guides_that_exist_at_headings_that_exist(guide
     for text, target, anchor in links:
         path = ROOT / target
         assert path.is_file(), f"{target} does not exist"
+        assert anchor or not re.fullmatch(r"[A-Z]+\d+", text), f"[{text}] goes to no heading"
         if anchor:
             known = anchors(path.read_text(encoding="utf-8"))
             assert anchor in known, f"{target} has no heading #{anchor}"
             assert anchor.endswith(f"-{text.lower()}"), f"[{text}] goes to #{anchor}"
+
+
+def test_every_pull_request_the_changelog_names_has_its_address() -> None:
+    """In the sections since 0.7.0. Those of 0.5.0 and 0.6.0 were released without the addresses."""
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    recent = text.split("[0.6.0] - ")[0]
+    defined = re.findall(r"^\[#(\d+)\]: https://github\.com/schola-cantorum/cantus/pull/(\d+)$", text, re.MULTILINE)
+
+    assert [pair for pair in defined if pair[0] != pair[1]] == []
+    assert set(re.findall(r"\[#(\d+)\](?!:)", recent)) - {number for number, _ in defined} == set()
 
 
 # TR-69 and the ticket's AC-13. A token shows that an item is named, not that it is described
@@ -154,31 +165,49 @@ ITEMS_0_7_2 = {
         "S3 what the client asks for and refuses": [
             "Accept-Encoding: identity", "每個回應最多 1 MiB", "不收壓縮過的回應", "不保留 cookie", "token 一律丟出 `ValueError`",
         ],
+        "S1 no status": ["`status` 仍是 `None`"],
+        "S1 a 404 that is an error": ["`404`"],
         "S4 the refresh runs in the background": ["action_refresh()", "wait_for_complete()"],
+        "S5 move_cursor": ["`move_cursor()` 仍會"],
+        "S5 one request": ["最多只要求一次步驟"],
         "S6 the selected run": ["`(loading…)`", "移到第一列", "留在原本那一列"],
         "S8 texts": ["LOADING_TEXT", "reachable=False", "show_run()"],
         "S9 limits": ["最多顯示 1000 列或行、50,000 個字元", "最多回傳 1000 行、50,000 個字元", "format_replay()", "format_dataflow()", "有些地方是 80 個"],
         "S10 border and title": ["BORDER_TITLE", "圓角外框", "· 12 hidden"],
         "S11 exit status": ["結束代碼是 1", "SystemExit(1)"],
         "poll interval": ["--poll-interval", "0.01 秒", "1e9", "結束代碼是 2"],
-        "Python in v0.8.0": ["v0.8.0 預計需要 Python 3.12 以上"],
+        "Python in v0.8.0": ["v0.8.0 預計需要 Python 3.12 以上", "升級到 Python 3.12 以上"],
+        "how to stay on 0.7.1": ['`pip install "cantus-agent[tui]==0.7.1"`', '`uv pip install "cantus-agent[tui]==0.7.1"`', "0.7.1 當掉時可能印出 token"],
+        "clients in one process": ["共用同一個環境變數"],
+        "known issue: a proxy": ["**proxy 可能收到 token**", "`NO_PROXY`"],
+        "known issue: another program": ["**別的程式可能收到 token**", "`[::1]`"],
+        "known issue: what a server sends": ["**server 送回來的內容會直接顯示**"],
+        "known issue: SOCKS": ["**使用 SOCKS proxy 時"],
     },
     GUIDE_0_7_2.name: {
         **_BOTH,
         "S1 no status": ["`status` is `None`"],
+        "S1 a 404 that is an error": ["an error for a `404` that is late"],
         "S5 no event for a rebuild": ["without posting `RowHighlighted`"],  # the index has the bare name
         "S3 what the client asks for and refuses": [
             "Accept-Encoding: identity", "1 MiB (1,048,576 bytes)", "no cookie", "| token | `ValueError`", "`__cause__` and attributes",
         ],
         "S4 the refresh runs in the background": ["app.action_refresh()", "wait_for_complete()"],
         "S5 move_cursor": ["`move_cursor()` still posts the event"],
+        "S5 one request": ["asks for the steps of the selected run once at most"],
         "S6 the selected run": ["`(loading…)` until", "no longer shown, the highlight goes to the first row"],
         "S8 texts": ["LOADING_TEXT", "reachable=False"],
         "S9 limits": ["1000 rows, and 50,000 characters", "at most 1000 lines and 50,000 characters", "cuts each value after 500 characters", "edge line after 80"],
         "S10 border and title": ["BORDER_TITLE", "bring a round border", "· 12 hidden"],
-        "S11 exit status": ["exit status is 1", "raises `SystemExit(1)`"],
+        "S11 exit status": ["exit status is 1", "| `cantus tui` in a shell | status 0 | status 1 |", "| returns `None` | raises `SystemExit(1)` |"],
         "poll interval": ["`--poll-interval` takes", "at least 0.01", "1e9", "exits with status 2"],
-        "Python in v0.8.0": ["v0.8.0 is expected to need Python 3.12 or later"],
+        "Python in v0.8.0": ["v0.8.0 is expected to need Python 3.12 or later", "the move to Python 3.12 or later"],
+        "how to stay on 0.7.1": ['`pip install "cantus-agent[tui]==0.7.1"`', '`uv pip install "cantus-agent[tui]==0.7.1"`', "0.7.1 can print your token"],
+        "clients in one process": ["share the environment"],
+        "known issue: a proxy": ["system settings name can receive your token", "set `NO_PROXY`"],
+        "known issue: another program": ["Another program can receive the token"],
+        "known issue: what a server sends": ["What a server sends back is shown"],
+        "known issue: SOCKS": ["With a SOCKS proxy, the dashboard can still crash"],
     },
 }
 

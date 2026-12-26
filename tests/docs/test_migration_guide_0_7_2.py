@@ -33,7 +33,13 @@ ENDS = {
     "P1": (0, "stdout"),
     "P2": (0, "stdout"),
 }
-EXEMPT = ["C3", "N2", "A3"]
+EXEMPT = ["C3", "N2", "A1", "A3"]
+# What a block that ends with status 0 still prints to stderr, by its last line; the guide says so. The others
+# print nothing there.
+ALSO_ON_STDERR = {
+    ("C1", "after"): "cantus tui: error: --url is not an address that can be used; check the host and the port",
+    ("A2", "after"): "LookupError: no canned answer",
+}
 PROSE = ["C4", "C5", "N4", "N6", "P3", "P4", "I1"]
 
 
@@ -47,15 +53,19 @@ def script(block: Fence) -> str:
     return build_page_script(page).source
 
 
-def problems(run: RunResult, said: Fence, status: int, stream: str) -> list[str]:
-    """What differs between a run and the guide. All of stdout counts; of stderr the last line, where
-    the guide shows an error."""
+def problems(run: RunResult, said: Fence, status: int, stream: str, also: str | None = None) -> list[str]:
+    """What differs between a run and the guide: the exit status, all of stdout, and the last line of stderr.
+
+    ``also``: what stands there beside the output that the guide shows.
+    """
     expected = lines("\n".join(said.lines))
     found = [] if run.returncode == status else [f"exit status {run.returncode}, not {status}"]
     if stream == "stderr":
         if lines(run.stderr)[-1:] != expected:
             found.append(f"stderr ends with {lines(run.stderr)[-1:]}, the guide says {expected}")
         expected = []
+    elif lines(run.stderr)[-1:] != ([also] if also else []):
+        found.append(f"stderr ends with {lines(run.stderr)[-1:]}, not {also}")
     if lines(run.stdout) != expected:
         found.append(f"stdout is {lines(run.stdout)}, the guide says {expected}")
     return found
@@ -94,7 +104,8 @@ def test_the_blocks_of_an_entry_end_and_print_as_the_guide_says(entry: str) -> N
     before, _, refused, after, output = entries()[entry].series_fences
 
     assert problems(run_page_script(script(before)), refused, *ENDS[entry]) == []
-    changed = run_page_script(script(after))
-    assert problems(changed, output, 0, "stdout") == []
-    if entry == "C1":  # "after the same line on stderr"
-        assert lines(changed.stderr)[-1:] == lines("\n".join(refused.lines))
+    also = ALSO_ON_STDERR.get((entry, "after"))
+    assert problems(run_page_script(script(after)), output, 0, "stdout", also) == []
+    if also:
+        [text] = [e for e in GUIDE.read_text(encoding="utf-8").split("\n### ") if f" ({entry})\n" in e]
+        assert "stderr" in text and also in text

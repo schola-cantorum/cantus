@@ -37,4 +37,4 @@ def test_the_place_says_that_it_came_with_0_7_2(page: str, place: str) -> None:
     lines = [line for line in (SITE / page).read_text(encoding="utf-8").splitlines() if line.startswith(place)]
 
     assert len(lines) == 1, f"{page} has {len(lines)} lines that begin so"
-    assert re.search(r"0\.7\.2 起" if page.startswith("zh-tw/") else r"version 0\.7\.2", lines[0])
+    assert re.search(r"0\.7\.2 起" if page.startswith("zh-tw/") else r"version 0\.7\.2(?!\.?\d)", lines[0])

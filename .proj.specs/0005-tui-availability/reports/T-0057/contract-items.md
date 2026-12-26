@@ -47,7 +47,7 @@ has what `main` does, not what the first list said.
 | 25 | An httpcore that the check cannot follow: `LocalProtocolError: the answer could not be checked` | T-0053 | C `_looked_at` | C | neither: outside the declared range | I1 |
 | 26 | A library's message has 500 characters at most; fixed text for a wrong scheme | T-0053, T-0054 | P (scheme), C `_MESSAGE_LIMIT` | C | neither: the text is no promise | N2 |
 | 27 | One connection for each request, no cookies, name lookup every time | T-0052; S3 | P (3 connections) | C | Changed | N5 |
-| 28 | Token and proxy settings read at every request; a proxy setting that turns bad gives `ConnectError: the proxy settings cannot be used` | T-0052 | P (token), C `_exchange` | C | Changed | N5; the text: neither, it needs a system setting that changes meanwhile |
+| 28 | Token and proxy settings read at every request; a proxy setting that turns bad gives `ConnectError: the proxy settings cannot be used` | T-0052 | P (token), C `_exchange` | C | Changed | N5, with what it means for two clients of one process; the text: neither, it needs a system setting that changes meanwhile |
 | 29 | After `aclose()`: `client closed`, no `RuntimeError` | T-0052 | P, G | B | Breaking | N5 |
 | 30 | Token errors are `ValueError`, from the constructor and from each call. **T-0052's `UnicodeEncodeError` was replaced by T-0054** | T-0052, T-0054; S3 | P, G | B | Breaking | N3 |
 | 31 | Refused by the constructor: port out of range, host such as `xn--a` | T-0054 | P | C | Breaking (one line for `--url`) | N3 |
@@ -93,7 +93,7 @@ has what `main` does, not what the first list said.
 | # | Item | Source | Shipped | Kind | CHANGELOG | Guide |
 |---|---|---|---|---|---|---|
 | 56 | `tui` declares rich, anyio, httpcore with bounds | T-0052; S12 | C `pyproject.toml` | C | Changed | I1 |
-| 57 | `dev` declares `cryptography` | T-0052 | C `pyproject.toml` | I | neither: only `all` and `dev` install it | I1: `all` includes `dev` |
+| 57 | `dev` declares `cryptography` | T-0052 | C `pyproject.toml` | I | neither: `all` had it before, through google-genai | neither: for contributors |
 
 The twelve items of the spec: S1 20, 21; S2 6, 19; S3 4, 7, 8, 18, 27, 30, 32; S4 12, 34; S5 41; S6 14, 15; S7 44; S8 9, 54, 55; S9 10, 47; S10 11, 49; S11 1 to 3; S12 56.
 Each is in the guide and in the CHANGELOG; S6 with the first row in both. S5 as built is narrower than 41 with 42; S9 as built also has the character limit (user, 2026-12-23).

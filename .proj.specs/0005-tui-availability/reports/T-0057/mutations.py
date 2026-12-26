@@ -38,6 +38,22 @@ MUTATIONS = [
     (GUIDE, "](#the-client-needs-asyncio-n6)", "](#the-client-needs-asyncio-n9)", BLOCKS, "follows_the_format"),
     (GUIDE, "### The client needs asyncio (N6)", "### The client needs asyncio (N7)", BLOCKS, "planned_as"),
     (GUIDE, "tui.md#when-a-server-sends-a-lot", "tui.md#when-a-server-sends-much", BLOCKS, "links_to_other_pages"),
+    ("README.md", "[v0.7.1 → v0.7.2]", "[v0.7.1]", RECORDS, "shows_the_versions"),
+    (CL, "(docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#the-client-needs-asyncio-n6)", "(docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md)", RECORDS, "headings_that_exist[0.7.2]"),
+    (CL, "[#121]: https://github.com/schola-cantorum/cantus/pull/121\n", "", RECORDS, "has_its_address"),
+    (CL, "cantus/pull/121", "cantus/pull/112", RECORDS, "has_its_address"),
+    (CL, "號：`pip install \"cantus-agent[tui]==0.7.1\"`", "號：`pip install \"cantus-agent[tui]==0.7.2\"`", RECORDS, "CHANGELOG.md-how to stay"),
+    (GUIDE, "`pip install \"cantus-agent[tui]==0.7.1\"`", "`pip install \"cantus-agent[tui]==0.7.2\"`", RECORDS, "v0.7.2.md-how to stay"),
+    (GUIDE, "in a shell | status 0 | status 1 |", "in a shell | status 1 | status 0 |", RECORDS, "v0.7.2.md-S11"),
+    (CL, "逾時的 `status` 仍是 `None`；", "", RECORDS, "CHANGELOG.md-S1 no"),
+    (CL, "；取步驟時，太大或被壓縮的 `404` 是錯誤，不是沒有步驟", "", RECORDS, "CHANGELOG.md-S1 a 404"),
+    (CL, "；`move_cursor()` 仍會選取", "", RECORDS, "CHANGELOG.md-S5 move"),
+    (CL, "。每次刷新最多只要求一次步驟", "", RECORDS, "CHANGELOG.md-S5 one"),
+    (GUIDE, "a `404` that is late,\n  too large or compressed", "some answers", RECORDS, "v0.7.2.md-S1 a 404"),
+    (GUIDE, "- A refresh asks for the steps of the selected run once at most", "- A refresh asks for the steps", RECORDS, "v0.7.2.md-S5 one"),
+    (GUIDE, "    except WorkerFailed as failed:\n", "    except WorkerFailed as failed:\n        import sys; sys.stderr.write(\"more\\n\")\n", BLOCKS, "guide_says[A2]"),
+    (GUIDE, "Here it ends with\n`LookupError: no canned answer`.", "", BLOCKS, "guide_says[A2]"),
+    ("docs/site/tui.md", "(loading…)`, a header that is new before the steps come, and a highlight that stays on its row when ids repeat or are missing come with version 0.7.2", "(loading…)`, a header that is new before the steps come, and a highlight that stays on its row when ids repeat or are missing come with version 0.7.20", PAGES, "tui.md-`(loading"),
     ("docs/site/tui.md", "This check comes with version 0.7.2", "This check comes with the release after 0.7.1", PAGES, "release_after"),
     ("docs/site/zh-tw/channels/discord.md", "都是從 0.7.2 起才有的", "都是新的", PAGES, "discord.md-"),
 ]
@@ -49,12 +65,16 @@ LINES = {
     "S3": ["不保留 cookie", "命令列：每個請求有 5 秒", "不能送出的 token 一律"], "S4": ["不等第一次刷新"],
     "S6": ["`(loading…)`", "只要那一列的 id"], "S8": ["LOADING_TEXT", "reachable=False"],
     "S9": ["每個 pane 最多顯示 1000", "最多回傳 1000 行"], "S10": ["圓角外框", "`· 12 hidden`"],
-    "S11": ["**命令列：token、", "`run_tui()` 在 token、網址"], "poll interval": ["只接受至少 0.01"], "Python": ["**預告："],
+    "S11": ["**命令列：token 含有", "`run_tui()` 在 token、網址"], "poll interval": ["只接受至少 0.01"], "Python": ["**預告："],
+    "clients in": ["共用同一個環境變數"], "known issue: a proxy": ["**proxy 可能收到 token**"],
+    "known issue: another": ["**別的程式可能收到 token**"], "known issue: what": ["**server 送回來的內容會直接顯示**"],
+    "known issue: SOCKS": ["**使用 SOCKS proxy 時"], "how to stay": ["但 0.7.1 當掉時可能印出 token"],
 }
 # The same for the guide: the entries that state it.
 ENTRIES = {
     "S1 new": ["N2"], "S1 no": ["N2"], "S2": ["N1"], "S3": ["C3", "N3", "N4", "N5"], "S4": ["A1"], "S5 no": ["A4"],
     "S5 move": ["A4"], "S6": ["C5"], "S7": ["A1"], "S8": ["P4"], "S9": ["C4", "P1"], "S10": ["P2", "P3"],
+    "clients in": ["N5"],
     "S11": ["C1"], "S12": ["I1"], "asyncio": ["N6"], "poll interval": ["C2"],
 }
 
@@ -72,7 +92,12 @@ def without_an_item() -> list[tuple[str, str, str, str, str]]:
             found.append((GUIDE, body, "", RECORDS, f"v0.7.2.md-{item}"))
     notice = re.search(r"^> \*\*Coming up:.*?\n\n", guide, re.MULTILINE | re.DOTALL)
     assert notice is not None
-    return [*found, (GUIDE, notice[0], "", RECORDS, "v0.7.2.md-Python")]
+    found.append((GUIDE, notice[0], "", RECORDS, "v0.7.2.md-Python"))
+    risks = {"With an `http://` URL, a proxy": "a proxy", "Another program can": "another", "What a server sends": "what", "With a SOCKS proxy, the": "SOCKS"}
+    for start, issue in risks.items():
+        [body] = [p for p in re.split(r"^(?=- |\n)", guide.split("## How to read")[0], flags=re.MULTILINE) if p.startswith(f"- {start}")]
+        found.append((GUIDE, body, "", RECORDS, f"v0.7.2.md-known issue: {issue}"))
+    return found
 
 
 def failures(copy: Path, *tests: str) -> list[str]:

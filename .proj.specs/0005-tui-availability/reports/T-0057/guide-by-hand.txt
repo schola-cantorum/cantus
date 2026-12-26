@@ -12,6 +12,9 @@ A4: own update_sessions() and a move: asked for ['c', 'c']
 A4: a move inside prevent(): asked for []
 A4: after the next refresh: asked for ['b', 'b', 'b']
 A1: wait_for_complete() after a move: returns
+A1: the loop finds the steps: [0]  ::  :: steps of a
+A1: a wrapped update_sessions() after a refresh saw [2] rows
+A4: a move between two runs with the same id: show_run, as in the example, ['x']
 
 the wheel of this branch
 Python 3.13.11, cantus-agent 0.7.1, textual 8.2.8, httpx 0.29.0, httpcore 1.0.9, anyio 4.16.0, sha256 of cli.py and tui/*.py 0ae8fb7131adee72
@@ -27,3 +30,6 @@ A4: own update_sessions() and a move: asked for ['c']
 A4: a move inside prevent(): asked for []
 A4: after the next refresh: asked for ['b']
 A1: wait_for_complete() after a move: WorkerCancelled
+A1: the loop finds the steps: [0]  ::  :: steps of a
+A1: a wrapped update_sessions() after a refresh saw [2] rows
+A4: a move between two runs with the same id: show_run, as in the example, ['x']

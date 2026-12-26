@@ -18,3 +18,9 @@ T-0057: the R rows, red before green. Copied from the runs; the checkout was tha
    - 2 of test_migration_guide_0_7_2.py: C2
    After the texts: 119 passed, with test_tui_page.py.
 3. Stage 6 tightened the tokens of row 3. The texts were there, so no red: each token is proven by a mutation (mutations.txt).
+4. After the check of the pull request, tests first:
+   test_version_sentences.py test_release_records.py test_migration_guide_0_7_2.py: 11 failed, 79 passed
+   - 8 of the items: status None, 404, move_cursor(), one request, Python 3.12, clients in one process
+   - the addresses of the pull requests (it also found old sections without them; the test reads those since 0.7.0)
+   - 2 of the guide: A1's new block, and A2, whose stderr nobody had looked at
+   After the texts: 119 passed, with test_tui_page.py.

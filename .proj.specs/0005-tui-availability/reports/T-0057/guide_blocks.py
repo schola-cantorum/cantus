@@ -23,7 +23,11 @@ sys.path.insert(0, str(HERE.parents[3]))
 
 from tests.docs.pages import Fence  # noqa: E402
 from tests.docs.runner import RunResult  # noqa: E402
-from tests.docs.test_migration_guide_0_7_2 import ENDS, entries, lines, problems, script  # noqa: E402
+from tests.docs.test_migration_guide_0_7_2 import ALSO_ON_STDERR, ENDS, entries, lines, problems, script  # noqa: E402
+
+
+# The same for the before blocks on 0.7.1: its crash report, and the report of an exception that was caught.
+OLD_STDERR = {"C1": "InvalidURL: Invalid port: 'abc'", "A2": "LookupError: no canned answer"}
 
 
 def run(python: str, *what: str, cwd: str) -> RunResult:
@@ -35,13 +39,13 @@ def run(python: str, *what: str, cwd: str) -> RunResult:
     return RunResult(done.returncode, done.stdout, done.stderr)
 
 
-def check(job: tuple[str, str, Fence, Fence, int, str]) -> bool:
-    name, python, block, said, status, stream = job
+def check(job: tuple[str, str, Fence, Fence, int, str, str | None]) -> bool:
+    name, python, block, said, status, stream, also = job
     with tempfile.TemporaryDirectory() as folder:
         page = Path(folder) / "page.py"
         page.write_text(script(block), encoding="utf-8")
         result = run(python, str(page), cwd=folder)
-    found = problems(result, said, status, stream)
+    found = problems(result, said, status, stream, also)
     print("FAIL" if found else "ok  ", f"{name}: status {result.returncode};",
           f"stdout {lines(result.stdout)}; stderr ends with {lines(result.stderr)[-1:]}", *found)
     return not found
@@ -54,9 +58,9 @@ def main(old: str, new: str) -> int:
     for entry, ends in ENDS.items():
         before, was, refused, after, output = entries()[entry].series_fences
         jobs += [
-            (f"{entry} before on old", old, before, was, 0, "stdout"),
-            (f"{entry} before on new", new, before, refused, *ends),
-            (f"{entry} after on new", new, after, output, 0, "stdout"),
+            (f"{entry} before on old", old, before, was, 0, "stdout", OLD_STDERR.get(entry)),
+            (f"{entry} before on new", new, before, refused, *ends, None),
+            (f"{entry} after on new", new, after, output, 0, "stdout", ALSO_ON_STDERR.get((entry, "after"))),
         ]
     with ThreadPoolExecutor(max_workers=4) as pool:
         good = list(pool.map(check, jobs))

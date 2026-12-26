@@ -58,7 +58,7 @@ class Canned:
         return FetchResult(ok=True, data={}, status=200)
 
     async def workflow(self, run_id: str) -> FetchResult:
-        return FetchResult(ok=True, data={"steps": []}, status=200)
+        return FetchResult(ok=True, data={"steps": [{"index": 0, "summary": f"steps of {run_id}"}]}, status=200)
 
     async def aclose(self) -> None:
         pass
@@ -118,6 +118,21 @@ class Events(CantusTUI):
 
     def on_data_table_row_highlighted(self, event: DataTable.RowHighlighted) -> None:
         self.by_event.append(self.query_one(SessionsPane).current_run_id())
+
+
+class Counting(CantusTUI):
+    """A1: act on new data without waiting for a worker."""
+
+    def on_mount(self) -> None:
+        self.counted: list[int] = []
+        pane = self.query_one(SessionsPane)
+        update = pane.update_sessions
+
+        def noticed(sessions: list[dict[str, Any]]) -> None:
+            update(sessions)
+            self.counted.append(pane.row_count)
+
+        pane.update_sessions = noticed  # type: ignore[method-assign]
 
 
 async def settle(app: CantusTUI, pilot: Any) -> None:
@@ -187,6 +202,29 @@ async def main() -> None:
             print("A1: wait_for_complete() after a move: returns")
         except Exception as exc:
             print("A1: wait_for_complete() after a move:", type(exc).__name__)
+
+    waiting = SlowToEnd("a", "b")
+    waiting.wait = 0.3
+    app = Counting(client=waiting, poll_interval=60)
+    async with app.run_test() as pilot:
+        for look in range(100):  # the block of A1
+            if "[0]" in app.query_one(InspectorPane).body:
+                break
+            await pilot.pause(0.05)
+        else:
+            raise AssertionError("the steps did not come")
+        print("A1: the loop finds the steps:", app.query_one(InspectorPane).body.splitlines()[-1])
+        app.counted.clear()
+        await app.action_refresh()
+        await settle(app, pilot)
+        print("A1: a wrapped update_sessions() after a refresh saw", app.counted, "rows")
+
+    same = Events(client=Canned("x", "x"), poll_interval=60)
+    async with same.run_test() as pilot:
+        await settle(same, pilot)
+        same.query_one(SessionsPane).move_cursor(row=1)
+        await settle(same, pilot)
+        print("A4: a move between two runs with the same id: show_run, as in the example,", same.by_pane)
 
 
 print(identity.build())
