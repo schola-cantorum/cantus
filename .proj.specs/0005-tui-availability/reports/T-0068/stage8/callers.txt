@@ -1,0 +1,17 @@
+Exit 14: ended by `alarm` (SIGALRM) after 10 s, as `script` reports it.
+== ticket build, Python 3.13, run_tui: exit 1, alternate screen opened 0 times
+<env>/lib/python3.13/site-packages/cantus/__init__.py 3.13.11
+ValueError: poll_interval has to be a finite number of seconds, at least 0.01
+== ticket build, Python 3.13, CantusTUI: exit 1, alternate screen opened 0 times
+<env>/lib/python3.13/site-packages/cantus/__init__.py 3.13.11
+ValueError: poll_interval has to be a finite number of seconds, at least 0.01
+== ticket build, Python 3.10, run_tui: exit 1, alternate screen opened 0 times
+<env>/lib/python3.10/site-packages/cantus/__init__.py 3.10.19
+ValueError: poll_interval has to be a finite number of seconds, at least 0.01
+== ticket build, Python 3.10, CantusTUI: exit 1, alternate screen opened 0 times
+<env>/lib/python3.10/site-packages/cantus/__init__.py 3.10.19
+ValueError: poll_interval has to be a finite number of seconds, at least 0.01
+== 0.7.1, Python 3.13, run_tui: exit 14, alternate screen opened 1 times
+<env>/lib/python3.13/site-packages/cantus/__init__.py 3.13.11
+== 0.7.1, Python 3.13, CantusTUI: exit 14, alternate screen opened 1 times
+<env>/lib/python3.13/site-packages/cantus/__init__.py 3.13.11

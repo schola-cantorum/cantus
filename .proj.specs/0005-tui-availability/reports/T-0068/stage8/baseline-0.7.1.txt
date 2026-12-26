@@ -1,0 +1,93 @@
+commit: a9a4173211d8e63446d2adcae20de8b5a91c5f43
+cantus.__file__: <env>/lib/python3.13/site-packages/cantus/__init__.py
+wheel: cantus_agent-0.7.1-py3-none-any.whl sha256 0b1211c31d7b4babbfe54e14c01e0dfebb678ee6a859f4db0575eca28cd89518
+versions: Python 3.13.11, textual 8.2.8, httpx 0.29.0
+machine: macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40
+stray processes of earlier runs: []
+
+real-server     Tool calls answered [200, 500]
+                ended 0.36 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:60383 --auth-mode bearer; auth bearer
+                server: cantus serve --registry-import probe_registry:registry --port 60383 --auth-mode bearer
+                keys: 2 3 4 1 Tab 5 1 Tab Tab Down 5 q
+                screens: real-server.1.txt to real-server.7.txt
+interval-0      interval '-1': 3 requests of any kind
+                drew False; neither q nor Ctrl+C ended it
+                did not end; exit status -, traceback False
+                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:60382 '--poll-interval=-1'; auth none
+                server: <repo>/.venv/bin/python server.py 60382 interval-0.mode
+                keys: q C-c
+                screens: interval-0.1.txt to interval-0.1.txt
+interval-1      interval '-inf': 3 requests of any kind
+                drew False; neither q nor Ctrl+C ended it
+                did not end; exit status -, traceback False
+                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:60928 '--poll-interval=-inf'; auth none
+                server: <repo>/.venv/bin/python server.py 60928 interval-1.mode
+                keys: q C-c
+                screens: interval-1.1.txt to interval-1.1.txt
+interval-2      interval '1e-9': 3 requests of any kind
+                drew False; neither q nor Ctrl+C ended it
+                did not end; exit status -, traceback False
+                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:61228 '--poll-interval=1e-9'; auth none
+                server: <repo>/.venv/bin/python server.py 61228 interval-2.mode
+                keys: q C-c
+                screens: interval-2.1.txt to interval-2.1.txt
+interval-3      interval 'nan': 1200 requests of any kind
+                drew True; q ended it
+                did not end; exit status -, traceback False
+                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:61250 '--poll-interval=nan'; auth none
+                server: <repo>/.venv/bin/python server.py 61250 interval-3.mode
+                keys: q
+                screens: interval-3.1.txt to interval-3.1.txt
+interval-4      interval '0': 4 requests of any kind
+                drew True; q ended it
+                did not end; exit status -, traceback False
+                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:61261 '--poll-interval=0'; auth none
+                server: <repo>/.venv/bin/python server.py 61261 interval-4.mode
+                keys: q
+                screens: interval-4.1.txt to interval-4.1.txt
+interval-5      interval 'inf': 4 requests of any kind
+                drew True; q ended it
+                did not end; exit status -, traceback False
+                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:61269 '--poll-interval=inf'; auth none
+                server: <repo>/.venv/bin/python server.py 61269 interval-5.mode
+                keys: q
+                screens: interval-5.1.txt to interval-5.1.txt
+interval-6      interval 'abc': 0 requests of any kind
+                ended 0.22 s after its start; exit status 2, traceback False
+                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:61317 '--poll-interval=abc'; auth none
+                server: <repo>/.venv/bin/python server.py 61317 interval-6.mode
+                keys: -
+                screens: interval-6.1.txt to interval-6.1.txt
+interval-7      interval '': 0 requests of any kind
+                ended 0.23 s after its start; exit status 2, traceback False
+                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:61323 '--poll-interval='; auth none
+                server: <repo>/.venv/bin/python server.py 61323 interval-7.mode
+                keys: -
+                screens: interval-7.1.txt to interval-7.1.txt
+interval-8      6 digit presses, slowest 0.03 s
+                interval '0.01': 95 refreshes in 1.8 s
+                ended 0.30 s after q; exit status 0, traceback False
+                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:61331 '--poll-interval=0.01'; auth none
+                server: <repo>/.venv/bin/python server.py 61331 interval-8.mode
+                keys: 3 1 3 1 2 1 q
+                screens: interval-8.1.txt to interval-8.2.txt, interval-8.presses.txt
+interval-9      6 digit presses, slowest 0.05 s
+                interval '1e300': 1 refreshes in 1.9 s
+                ended 0.29 s after q; exit status 0, traceback False
+                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:61341 '--poll-interval=1e300'; auth none
+                server: <repo>/.venv/bin/python server.py 61341 interval-9.mode
+                keys: 3 1 3 1 2 1 q
+                screens: interval-9.1.txt to interval-9.2.txt, interval-9.presses.txt
+control         31 digit presses, slowest 0.05 s
+                request: start 1798259634.296 1 fast /introspection
+                ended 0.30 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:61860; auth none
+                server: <repo>/.venv/bin/python server.py 61860 control.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 4 1 3 1 q
+                screens: control.1.txt to control.2.txt, control.presses.txt
+
+Verdicts
+real-server     PASS
+interval        FAIL: -1: the line is missing; -1: the usage is missing; -1: 3 requests reached the server; -1: the program did not end; -inf: the line is missing; -inf: the usage is missing; -inf: 3 requests reached the server; -inf: the program did not end; 1e-9: the line is missing; 1e-9: the usage is missing; 1e-9: 3 requests reached the server; 1e-9: the program did not end; nan: the line is missing; nan: the usage is missing; nan: 1200 requests reached the server; nan: the program did not end; 0: the line is missing; 0: the usage is missing; 0: 4 requests reached the server; 0: the program did not end; inf: the line is missing; inf: the usage is missing; inf: 4 requests reached the server; inf: the program did not end; abc: the line is missing; nothing: the line is missing
+control         PASS

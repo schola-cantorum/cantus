@@ -95,13 +95,19 @@ On 0.7.1 every value of the first four lines has to fail, each for the reason in
 
 ## Changes since the approval
 
-- **Row 12 is gone.** The case was green on the old code, and the old pattern did not make it fail: no crash that the test causes shows the client. The plan had it as "if cheap". Row 11 holds the behaviour.
+- **Row 12 is gone.** The case was green on the old code, and the old pattern did not make it fail: no crash that the test causes shows the client. The plan had it on the condition "if one more parameter does it". Row 11 holds the behaviour.
 - The test of row 3 is in `test_cli_tui.py` beside row 4, not in `test_app.py`, because both use the same values.
 - Row 8 looks for `status 2` and `結束代碼 2` without code marks, as both pages write a status elsewhere.
+- **Two statements about Windows above are wrong** (found at stages 6 and 7; read, not run). A wait under 1.5 ms does not wait there either, but it still gives the event loop one turn, so 0.001 would perhaps not hang; 0.01 stays because nobody has tried it. And `1e300` does not fire without a pause: see "Not covered".
+- The page cells say that the usage comes first and the reason is in the last line, and both name `inf` and a word as examples.
+- The harness: `1e300` may refresh once only, `0.01` has to do so at least 20 times, the usage is checked, and any request counts for a refused value.
+- CPU shares under "Measured today" are approximate for a second reason: up to four values ran at the same time.
 - Row 13: with its mutation the helper as it was passes, so the old one could not notice.
 
 ## Not covered
 
-Windows, Linux and other terminals, and so the calculated case of a huge interval on Windows. That an interval of hours really refreshes after hours.
+- Linux and other terminals. That an interval of hours really refreshes after hours.
+- **Windows, calculated, not run:** from about 1e28 s on, the wait becomes 0 in 64 bits and the timer fires at once. Once the waits add up to more than about 1.8e301 s (for `1e300` after some 17 times) the timer ends with an `OverflowError`: no refresh comes by itself any more, and leaving may print a traceback and end with status 1. 0.7.1 is the same. `1e9` is safe everywhere.
+- **The URL in the frames of the `ValueError`.** A tool that prints the variables of every frame (`pytest -l`, some error trackers) shows the `url` that was given to `run_tui` or `CantusTUI`, with its login. Python's own traceback does not, the message does not, and `cantus tui` never gets there. The `SystemExit` of `run_tui` has been the same since T-0054, whose promise covers the client and `cantus tui`.
 
 The contract lines for T-0057 are in the ticket's Comments.

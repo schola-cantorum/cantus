@@ -1,13 +1,13 @@
 # T-0068: the challenger's report on the first draft, and the answers
 
-`harness-challenger` (Opus 5.6, fresh context), 2026-12-26. It read the first draft of the plan, which proposed 0.1 to 86400 seconds; line numbers of `probes/intervals.txt` in it are those of that time. The path of the checkout is written as `<repo>`; nothing else in the report was changed.
+`harness-challenger` (Opus 5.6, fresh context), 2026-12-26. It read the first draft of the plan, which proposed 0.1 to 86400 seconds; line numbers of `probes/intervals.txt` in it are those of that time. The path of the checkout is written as `<repo>`; nothing else in the report was changed. The first draft itself was not kept; the report quotes what it objects to.
 
 ## Answers
 
 | Objection | Accepted | What came of it |
 |---|---|---|
 | O1 the bounds refuse values that work | yes | the minimum is 0.01 now, the maximum is gone; A2 says what the bound is for |
-| O2 the user gave up spec and stage 3 for less | yes | decision 3 of the plan; the coordinating session settles it, and the PR says that the user has not read the plan |
+| O2 the user gave up spec and stage 3 for less | yes | decision 3 of the plan; overtaken: the user approved the plan on 2026-12-26 (test-plan.md) |
 | O3 larger than needed | yes | no maximum, no `Decimal`; row 5 uses the test that exists |
 | O4 the hang ends near 0.5 ms, whatever the machine | yes, measured | `slow_tick.py` in a real terminal; `1e-4` with 1 ms more per tick hangs, `0.001` with 10 ms more does not |
 | O5 the figures with large answers were picked | yes | all five are in the plan |

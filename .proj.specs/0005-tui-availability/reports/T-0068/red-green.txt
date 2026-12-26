@@ -43,3 +43,4 @@ ERROR .proj.specs/0005-tui-availability/reports/stage8-probe/test_harness.py
 ================= 1 failed, 14 passed, 485 deselected in 1.23s =================
 == after the reviews, after
 ===================== 126 passed, 444 deselected in 5.01s ======================
+== not one row at a time: rows 8, 11 and 12 were red together and made green together; for row 10 the red is the missing function

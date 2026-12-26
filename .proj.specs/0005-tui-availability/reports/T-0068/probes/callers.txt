@@ -1,3 +1,4 @@
+wheel of main (1d5e8e4), Python 3.13.11, Textual 8.2.8, macOS, 2026-12-26; tracebacks left out
                  2  runs, polling every 2s
               True  runs, polling every 1s
     Fraction(1, 2)  runs, polling every 0.5s

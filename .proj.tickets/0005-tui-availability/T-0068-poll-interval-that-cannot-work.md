@@ -2,7 +2,7 @@
 id: T-0068
 title: A poll interval that cannot work is refused before anything is drawn
 epic: 0005-tui-availability
-status: review
+status: done
 blocked_by: [T-0054]
 ---
 
@@ -35,8 +35,16 @@ Scenario `interval` in the harness, on an installed wheel, with 0.7.1 as the con
 
 ## 給使用者（zh-TW）
 
-現在 `cantus tui --poll-interval=-1` 會讓畫面空白、CPU 滿載，按什麼鍵都沒用，只能從別的地方強制結束。做完後，不能用的間隔會在
-啟動前就被拒絕：印出一行說明，結束代碼是 2，和其他打錯的參數一樣。
+現在 `cantus tui --poll-interval=-1` 會讓畫面空白、CPU 滿載，按什麼鍵都沒用，只能從另一個終端機強制結束它。
+
+做完後：
+
+- `--poll-interval` 只接受至少 0.01 秒的有限數字。設成其他值時不會啟動，會印出用法，在最後一行說明原因，結束代碼是 2，和其他
+  打錯的參數一樣。
+- 今天能啟動的 `0`、`inf`，以及大於 0 但小於 0.01 的值，之後會被拒絕。`0` 和 `inf` 本來就不會自動刷新。
+- 在 Python 裡呼叫 `run_tui` 或 `CantusTUI` 時，同樣的值會丟出 `ValueError`。
+- 另外有兩個和間隔無關的小修正，來自 Codex 的審查：網址少了 `http://` 時，client 的 `repr` 不再露出使用者名稱；取消請求的測試改用
+  同一個 1 秒期限。
 
 ## Comments
 
@@ -48,22 +56,30 @@ Scenario `interval` in the harness, on an installed wheel, with 0.7.1 as the con
 - 2026-12-26, **A6 and A7 were added by the coordinating session.** Codex found both while it reviewed the merged code of this epic, and that session checked them. They have nothing to do with the interval; they are here because they are small. T-0054 (R2-6) and T-0052 (TR-54) are the tickets they correct.
 - **Contract items for T-0057** (ticket-rules, section 2), against 0.7.1:
   - `--poll-interval` takes a finite number of seconds, at least 0.01. For anything else `cantus tui` prints the usage and one line, and exits with status 2 before it draws. In 0.7.1 a negative number or `1e-9` hung the TUI until it was killed; `nan` refreshed without a pause, and `q` did not always work; `0` and `inf` started but never refreshed by themselves.
-  - Refused now although they ran in 0.7.1: numbers above 0 and below 0.01.
-  - The words for a value that is no number are new; they were `invalid float value: 'abc'`.
-  - `run_tui(poll_interval=…)` and `CantusTUI(poll_interval=…)` raise `ValueError` for the same values, and for anything that is not an `int` or `float`. `0` and `float("inf")`, used to switch automatic refresh off, raise; a large number does the same.
+  - Refused now although they ran in 0.7.1: numbers from about 1e-7 up to 0.01. Smaller ones hung, or never refreshed by themselves.
+  - The words for a value that is no number are new; they were `invalid float value: 'abc'`. A negative special value needs the `=`: `--poll-interval -inf` with a space says `expected one argument`, as before.
+  - `run_tui(poll_interval=…)` and `CantusTUI(poll_interval=…)` raise `ValueError` for the same values, for anything that is not an `int` or `float`, and for a `bool`. Whoever passed `0` or `float("inf")` to switch automatic refresh off can pass `1e9` instead.
   - `repr` of the client masks the whole login of a URL without `http://` or `https://`, also when the password begins with `//`. New with T-0054, so 0.7.1 did not mask at all.
-- **Stage 5 coverage report**, at `6565443`; the product code is that of `9f77cda`.
+  - **At the release:** the cell of `--poll-interval` on both TUI pages has a sentence with "the release after 0.7.1" (「0.7.1 的下一版」). It needs the version, or goes.
+- **Stage 5 coverage report**, before the reviews at `6565443`, and brought up to date after them; the product code is that of `98c1f91`.
 
   | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
   |---|---|---|---|---|
-  | `main(["tui", …])`, rows 1, 2, 6, 7 | `tests/tui/test_cli_tui.py` | every line and branch of `_poll_interval` and `_check_interval`; 12 mutations caught | A1, A2, A3, A5 | - |
-  | `CantusTUI(…)`, `run_tui(…)`, rows 3 and 4 | the same file | 2 of those mutations | A4 | - |
-  | the app refreshes by itself, row 5 | `test_background.py`, there before | one mutation caught | A3 | an interval of hours |
-  | both pages, row 8 | `tests/docs/test_tui_page.py` | one mutation caught | A5 | the prose, row 9, is judged at stage 6 |
-  | the harness's verdict, row 10 | `stage8-probe/test_harness.py`, by name: 119 passed | - | A1 to A3 | - |
-  | `repr` of the client, row 11 | `test_no_secret.py` | two mutations caught | A6 | - |
+  | `main(["tui", …])`, rows 1, 2, 6, 7 | `tests/tui/test_cli_tui.py`, with `--cov=cantus.cli --cov=cantus.tui --cov-branch` | every line and branch of `_poll_interval` and `_check_interval`; 11 mutations caught | A1, A2, A3, A5 | - |
+  | `CantusTUI(…)`, `run_tui(…)`, rows 3 and 4 | the same file | 3 mutations caught | A4 | - |
+  | the app refreshes by itself, row 5 | `test_background.py`, there before | one mutation caught | A3 | an interval of hours; the rate is in the record of stage 8 |
+  | both pages, row 8 | `tests/docs/test_tui_page.py` | one mutation caught | A5 | the prose, row 9, was judged in the reviews |
+  | the harness's verdict, row 10 | `stage8-probe/test_harness.py`, by name: 121 passed | - | A1 to A3 | - |
+  | `repr` of the client, row 11 | `test_no_secret.py` | 3 mutations caught | A6 | - |
   | a cancelled request, row 13 | `test_client_deadline.py` | one mutation caught; the old helper lets it pass | A7 | - |
-  | full suite | 4870 passed, 4 skipped, Python 3.13, macOS, in four parts | - | - | - |
-  | Python 3.10 with httpx 0.27.0 | the changed files, `test_background.py`, `test_crash.py`, `test_install_hints.py`: 890 passed, 23 skipped (eager tasks need 3.12) | - | - | - |
+  | full suite | 4871 passed, 4 skipped, Python 3.13, macOS, in seven parts at the same time, on `98c1f91` | - | - | - |
+  | Python 3.10 with httpx 0.27.0 | `test_no_secret.py`, `test_client_deadline.py`, `test_cli_tui.py`, `test_crash.py`, `test_background.py`, `test_tui_page.py`, `test_install_hints.py`: 891 passed, 23 skipped (eager tasks need 3.12) | - | - | - |
 
-  17 mutations, three controls: `reports/T-0068/mutations.txt`. Red before green: `reports/T-0068/red-green.txt`. Row 12 was taken out, see the plan.
+  20 mutations, three controls: `reports/T-0068/mutations.txt`. Red before green: `reports/T-0068/red-green.txt`. Row 12 was taken out, see the plan.
+- Stage 6: `reports/T-0068/stage6.md`, with two reviews of what changed after it. Stage 7: `review/security-T-0068.md`. No finding is open.
+- **Stage 8,** on the wheel of `98c1f91`, the last commit with a shipped file (`reports/T-0068/stage8/`), in tmux on one Mac; surface: the installed `cantus tui` in a terminal.
+  - Python 3.13 with httpx 0.29.0, and 3.10 with httpx 0.27.0: `interval`, `real-server` and `control` pass. `-1`, `-inf`, `1e-9`, `nan`, `0`, `inf`, `abc` and nothing each end with the line and status 2, and no request reaches the server. `0.01` draws, refreshes 64 to 77 times in two seconds, keys take at most 0.06 s, `q` ends with status 0; `1e300` draws and `q` works.
+  - 0.7.1, built from its tag, as the control: `interval` fails for each refused value: `-1`, `-inf` and `1e-9` draw nothing, and neither `q` nor Ctrl+C ends them; `nan` refreshes without a pause; `0` and `inf` start and never refresh by themselves; for text only the words differ. `control` and `real-server` pass.
+  - A script that calls `run_tui(poll_interval=-1)` or `CantusTUI(poll_interval=-1)` ends with the `ValueError`, and the terminal never changes to the full screen. On 0.7.1 it hangs until `alarm` ends it.
+  - Only these three scenarios were run; T-0057 runs all of them. Not verified: Windows, Linux, other terminals.
+- **Records of other tickets on this branch,** as the brief of the coordinating session asks: the merge note of T-0054, and pieces of a local path taken out of `reports/T-0053/stage8/baseline-redirect.1.txt` and `.2.txt` and `0002-serve-hardening/reports/T-0036/stage8/run.txt`.

@@ -1,6 +1,6 @@
-20 mutations and three controls, after the reviews of stages 6 and 7.
-passed | row - | none (control) | 70 passed in 4.80s
-passed | row - | none (control) | 20 passed, 694 deselected in 2.74s
+20 mutations and three controls, on 98c1f91.
+passed | row - | none (control) | 70 passed in 14.18s
+passed | row - | none (control) | 20 passed, 694 deselected in 5.94s
 caught | row 1 | a value below the bound is let through | test_an_interval_that_cannot_work_is_refused_like_any_wrong_argument: Failed: DID NOT RAISE SystemExit
 caught | row 1 | infinity is let through | test_an_interval_that_cannot_work_is_refused_like_any_wrong_argument: Failed: DID NOT RAISE SystemExit
 caught | row 1 | the comparison is turned round, so nan passes | test_an_interval_that_cannot_work_is_refused_like_any_wrong_argument: Failed: DID NOT RAISE SystemExit
@@ -16,9 +16,9 @@ caught | row 5 | the timer gets another number | test_a_slow_trace_does_not_stop
 caught | row 6 | the check comes after the import of Textual | test_a_wrong_interval_is_told_before_the_missing_extra: assert 0 == 2
 caught | row 6 | the package needs Textual when it is imported | test_a_wrong_interval_is_told_before_the_missing_extra: assert 1 == 2
 caught | row 7 | the help does not name the bound | test_the_help_says_which_intervals_work: AssertionError: assert 'refresh ticks, at least 0.01 (default: 2.0).' in 'usage: cantus tui [-h] [--url URL] [--auth-mode {none,bearer,api-key}] [--po
-caught | row 8 | the page names another bound | test_the_page_says_which_intervals_work: AssertionError: assert ('最小是 `0.01`' in '| `--poll-interval` | `2.0` | 自動刷新間隔，單位是秒，最小是 `0.1`。如果設成更小的數字，或不是有限數字的值（例如 `inf` 或文字），TUI 不會啟動，而是印出用法，在最後一行說明
+caught | row 8 | the page names another bound | test_the_page_says_which_intervals_work: AssertionError: assert ('最小是 `0.01`' in '| `--poll-interval` | `2.0` | 自動刷新間隔，單位是秒，最小是 `0.1`。如果設成更小的數字，或設成 `inf`（無限大）、文字等不是一般數字的值，TUI 不會啟動，而是印出用法說明，在最
 caught | row 11 | whatever looks like a scheme is kept | test_the_client_shows_its_url_without_the_login: assert "Introspectio..._mode='none')" == "Introspectio..._mode='none')"
 caught | row 11 | HTTPS:// in capitals is masked | test_the_client_shows_its_url_without_the_login: assert "Introspectio..._mode='none')" == "Introspectio..._mode='none')"
 caught | row 11 | another letter counts as an s | test_the_client_shows_its_url_without_the_login: assert "Introspectio..._mode='none')" == "Introspectio..._mode='none')"
 caught | row 13 | the connection closes 1.2 s after the cancellation | test_cancelling_closes_the_connection: AssertionError: (raised CancelledError, connection closed)
-passed | row 13 | none (control: the same with the helper as it was, a second for each half) | 1 passed, 58 deselected in 2.31s
+passed | row 13 | none (control: the same with the helper as it was, a second for each half) | 1 passed, 58 deselected in 3.15s
