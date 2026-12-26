@@ -486,16 +486,11 @@ def _cmd_tui(args: argparse.Namespace) -> int:
         )
         return 1
 
-    from cantus.tui import run_tui
+    from cantus.tui import _run_to_the_end
 
-    # run_tui blocks in the Textual event loop until the user quits; it leaves
+    # This blocks in the Textual event loop until the user quits; it leaves
     # KeyboardInterrupt uncaught so Textual can drive its own clean teardown.
-    run_tui(
-        args.url,
-        auth_mode=args.auth_mode,
-        poll_interval=args.poll_interval,
-    )
-    return 0
+    return _run_to_the_end(args.url, auth_mode=args.auth_mode, poll_interval=args.poll_interval)
 
 
 def main(argv: list[str] | None = None) -> int:

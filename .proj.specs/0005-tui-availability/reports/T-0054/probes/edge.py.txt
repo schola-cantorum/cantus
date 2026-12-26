@@ -1,0 +1,139 @@
+"""Every step of the replacement broken, and what the new exceptions look like. Loopback only; secrets are fixed dummies."""
+import os
+for k in list(os.environ):
+    if k.lower().endswith("_proxy") or k.startswith(("SSL_CERT", "SSLKEY")): del os.environ[k]
+def broken_call(*a):
+    # Rich prints the lines around this one, so none of them has the word that is searched for.
+    return 1 / 0
+#
+#
+#
+#
+import asyncio, builtins, io, ssl, sys, tempfile, httpx, httpcore._async.http11 as H, cantus.tui.client as C
+from rich.console import Console
+from rich.traceback import Traceback
+os.environ["CANTUS_SERVE_API_KEY"] = "SECRETTOKEN"
+U = "http://SECRETUSER:SECRETPW@127.0.0.1:%s"
+def seen(e):
+    """Rendered with all variables, uncut, and every chained exception walked."""
+    if e is None: return "a result, no exception", 0, False
+    def ours(tb):  # the probe's own frames hold the secret: begin at the first one of the client
+        while tb is not None and tb.tb_frame.f_globals.get("__name__") != "cantus.tui.client": tb = tb.tb_next
+        return tb
+    c = Console(file=io.StringIO(), width=4000); c.print(Traceback.from_exception(type(e), e, ours(e.__traceback__), show_locals=True, locals_max_length=10**6, locals_max_string=10**6, max_frames=1000))
+    out, todo, done = c.file.getvalue(), [e], set()
+    while todo:
+        x = todo.pop()
+        if x is None or id(x) in done: continue
+        done.add(id(x)); out += repr((x.args, vars(x), getattr(x, "__notes__", None))) if type(x).__name__ != "Args" else ""
+        todo += [x.__cause__, x.__context__, *getattr(x, "exceptions", ())]
+    return "LEAK" if "SECRET" in out else "clean", len(done), "client.py" in out
+async def answer(r, w): await r.readuntil(b"\r\n\r\n"); w.write(b"HTTP/1.1 200 OK\r\ncontent-length: 2\r\n\r\n{}"); await w.drain(); w.close()
+def leaves(where, raised, port):
+    def boom(*a, **k): raise raised
+    async def aboom(*a, **k): raise raised
+    owner, name, new = (httpx.AsyncClient, "_init_transport", boom) if where == "constructor" else (H.AsyncHTTP11Connection, "_receive_response_headers", aboom)
+    async def go():
+        nonlocal port
+        s = await asyncio.start_server(answer, "127.0.0.1", 0); port = s.sockets[0].getsockname()[1]
+        old = getattr(owner, name)
+        try:
+            if where == "constructor": setattr(owner, name, new)
+            c = C.IntrospectionClient(U % port, auth_mode="api-key"); setattr(owner, name, new); await c.health()
+        finally: setattr(owner, name, old); s.close()
+    try: asyncio.run(go())
+    except Exception as e: return e
+class Args(LookupError):
+    @property
+    def args(self): raise ZeroDivisionError
+class Hash(str):
+    def __hash__(self): raise ZeroDivisionError
+class Errno(OSError):
+    @property
+    def errno(self): raise ZeroDivisionError
+class IntE(int):
+    def __format__(self, s): return "SECRET"
+class New(ValueError):
+    def __new__(cls, a, b): return super().__new__(cls)
+class NoStr(OSError):
+    def __str__(self): raise ZeroDivisionError
+def intsub():
+    e = OSError(5, "SECRET"); e.errno = IntE(5); return e
+G = getattr(builtins, "ExceptionGroup", None)
+if G is None: from exceptiongroup import ExceptionGroup as G
+nested = G("SECRET", [OverflowError("SECRET"), G("SECRET", [OSError(5, "SECRET")])] + [KeyError("SECRET")] * 9)
+print("python", sys.version.split()[0], "httpx", httpx.__version__)
+for where in ("constructor", "request"):
+    for name, e in {"args raises": Args("SECRET"), "hash of the text raises": ValueError(Hash("SECRET")), "errno raises": Errno("SECRET"), "errno of a subclass of int": intsub(), "own __new__": New(1, 2), "str raises": NoStr(5, "SECRET"), "UnicodeEncodeError": UnicodeEncodeError("ascii", "SECRET", 0, 1, "x"), "SSLError": ssl.SSLError(1, "SECRET"), "KeyError": KeyError("SECRET"), "group": nested}.items():
+        x = leaves(where, e, 0); print(where, "|", name, "->", type(x).__name__, "|", (str(x)[:60] + " … " + str(x)[-230:]) if len(str(x)) > 300 else str(x), "|", *seen(x))
+    for broken in ("_of_type", "_described", "walk_tb"):
+        old = getattr(C, broken); setattr(C, broken, lambda *a, **k: 1 / 0)
+        x = leaves(where, MemoryError("SECRET"), 0); setattr(C, broken, old); print(where, "| broken:", broken, "->", repr(x), *seen(x))
+def interrupt(*a, **k): raise KeyboardInterrupt
+def chain(e):
+    out = []
+    while e is not None: out.append(type(e).__name__); e = e.__cause__ or e.__context__
+    return out
+for where in ("constructor", "request"):
+    old = C._without_values; C._without_values = lambda *a: 1 / 0
+    x = leaves(where, MemoryError("SECRET"), 0); C._without_values = old; print(where, "| broken: the replacement as a whole ->", repr(x), *seen(x))
+    old = C._of_type; C._of_type = lambda *a: 1 / 0; C.RuntimeError = broken_call
+    x = leaves(where, MemoryError("SECRET"), 0); C._of_type = old; del C.RuntimeError; print(where, "| broken: _of_type and the fixed RuntimeError ->", repr(x), *seen(x))
+    for step in ("_of_type", "_described", "walk_tb"):
+        old = getattr(C, step); setattr(C, step, interrupt)
+        try: leaves(where, MemoryError("SECRET"), 0)
+        except KeyboardInterrupt as x: print(where, "| Ctrl+C in", step, "-> chain", chain(x))
+        setattr(C, step, old)
+four = G("SECRET", [G("SECRET", [G("SECRET", [G("SECRET", [OverflowError("SECRET"), KeyError("SECRET")])])])])
+x = leaves("constructor", four, 0); y = x
+while getattr(y, "exceptions", None): y = y.exceptions[0]
+print("four groups deep ->", str(x)[-120:], "| innermost", repr(y), *seen(x))
+try: C.IntrospectionClient(b"http://SECRETUSER:SECRETPW@h")
+except TypeError as x: print("bytes ->", repr(x), *seen(x))
+old = C._of_type; C._of_type = lambda *a: 1 / 0
+try: C.IntrospectionClient("http://SECRETUSER:SECRETPW@h:abc")
+except Exception as x: print("a reason, broken: _of_type ->", repr(x), *seen(x))
+C._of_type = old
+try: raise KeyError("the caller's own")
+except KeyError:
+    try: C.IntrospectionClient("http://h:abc")
+    except Exception as x: print("inside the caller's except:", repr(x.__cause__), repr(x.__context__))
+old = C._without_values; C._without_values = lambda e, *a: e
+for where in ("constructor", "request"):
+    print("control,", where, *seen(leaves(where, MemoryError("x"), 0)), "| carrying:", *seen(leaves(where, MemoryError("SECRET"), 0)))
+C._without_values = old
+print("== addresses")
+for u in ("http://SECRETUSER:SECRETPW@xn--a:1", "http://xn--fiqs8s.example:1", "http://h/\udce5", "http://a:\udce5@h", "http://\udce5", "http://h?\udce5", "http://ex ample", "http://h:99999", "http://h:-1", "http://h:0", "http://h:65535", "http://h", "http://" + "a" * 64, "127.0.0.1:8765"):
+    try: C.IntrospectionClient(u); r = "made"
+    except Exception as x: r = f"{type(x).__name__}: {x} {seen(x)[0]}"
+    print(ascii(u), "->", r)
+for v in ("[::1]", "localhost,[::1]", "fe80::/10"):
+    os.environ["NO_PROXY"] = v
+    try: C.IntrospectionClient("http://h"); r = "made"
+    except Exception as x: r = str(x)[:40]
+    print("NO_PROXY", v, "->", r)
+del os.environ["NO_PROXY"]; old = os.environ["CANTUS_SERVE_API_KEY"]; os.environ["CANTUS_SERVE_API_KEY"] = "\ufeff" + old
+try: C.IntrospectionClient("http://h", auth_mode="api-key"); r = "made"
+except Exception as x: r = str(x)[:40]
+print("a BOM before the token ->", r); os.environ["CANTUS_SERVE_API_KEY"] = old
+print("== certificates")
+d = tempfile.mkdtemp(); f = d + "/f"; open(f, "w").write("x"); g = d + "/g"; open(g, "w").write("x"); os.chmod(g, 0)
+for n, v in (("missing", d + "/none"), ("no certificate", f), ("a directory", d), ("unreadable", g)):
+    os.environ["SSL_CERT_FILE"] = v
+    try: C.IntrospectionClient("http://h"); r = "made"
+    except Exception as x: r = f"{type(x).__name__} str is the line: {str(x) == C._NO_CERTIFICATES}"
+    print(n, "->", r)
+del os.environ["SSL_CERT_FILE"]
+print("== a type that another step claims")
+class Ctx: pass
+for step, target in (("a", "_try_token"), ("b", "ssl"), ("c", "url"), ("d", "proxy")):
+    for t in (OSError, ValueError, ImportError, httpx.InvalidURL):
+        def boom(*a, **k): raise t("SECRET")
+        olds = C._try_token, httpx.create_ssl_context, C.IntrospectionClient._http; real = olds[2]
+        if step == "a": C._try_token = boom
+        if step == "b": httpx.create_ssl_context = boom
+        if step in "cd": C.IntrospectionClient._http = lambda self, *, trust_env=True: boom() if trust_env == (step == "d") else real(self, trust_env=trust_env)
+        try: C.IntrospectionClient("http://h", auth_mode="api-key"); r = "made"
+        except Exception as x: r = str(x)[:48]
+        C._try_token, httpx.create_ssl_context, C.IntrospectionClient._http = olds
+        print(step, t.__name__, "->", r)

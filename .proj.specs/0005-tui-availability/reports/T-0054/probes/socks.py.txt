@@ -1,0 +1,17 @@
+import os, sys, socket, threading, secrets, time
+T = "tok" + secrets.token_hex(5); PW = "pw" + secrets.token_hex(5)
+s = socket.create_server(("127.0.0.1", 0))
+def run():
+    while True:
+        c, _ = s.accept(); c.recv(99); c.sendall({"close": b"", "odd": b"\x09\x09\x09"}[sys.argv[1]]); c.close()
+threading.Thread(target=run, daemon=True).start()
+for k in list(os.environ):
+    if k.lower().endswith("_proxy"): del os.environ[k]
+os.environ |= {"CANTUS_SERVE_API_KEY": T, "ALL_PROXY": f"socks5://student:{PW}@127.0.0.1:{s.getsockname()[1]}"}
+from cantus.tui.app import CantusTUI
+import io, contextlib
+async def later(p): await p.pause(1.5); p.app.exit()
+app = CantusTUI(url="http://server.invalid", auth_mode="api-key"); e = io.StringIO()
+with contextlib.redirect_stderr(e): app.run(headless=True, auto_pilot=later)
+out = "".join(ch for ch in e.getvalue() if not ch.isspace() and not "\u2500" <= ch <= "\u257f")
+print(sys.argv, "rc", app.return_code, "token", out.count(T), "pw", out.count(PW), [l for l in e.getvalue().splitlines() if "Error" in l][-1:][0][:90])

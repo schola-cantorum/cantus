@@ -1,0 +1,10 @@
+[tests/tui/test_app.py tests/tui/test_failed_answers.py tests/docs/test_tui_page.py] tests/tui/test_failed_answers.py ....................................... [ 76%]
+[tests/tui/test_app.py tests/tui/test_failed_answers.py tests/docs/test_tui_page.py] ======================== 78 passed
+[tests/tui/test_client_answers.py tests/tui/test_tui_extra.py tests/tui/test_server_values.py tests/tui/test_malformed_data.py] ======================= 298 passed, 1 skipped
+[tests/tui/test_client.py tests/tui/test_client_deadline.py tests/tui/test_cli_tui.py] FAILED tests/tui/test_client_deadline.py::test_a_token_that_becomes_unusable_is_not_taken_for_something_else[asyncio-snapshot]
+[tests/tui/test_client.py tests/tui/test_client_deadline.py tests/tui/test_cli_tui.py] FAILED tests/tui/test_client_deadline.py::test_a_token_that_becomes_unusable_is_not_taken_for_something_else[asyncio-health]
+[tests/tui/test_client.py tests/tui/test_client_deadline.py tests/tui/test_cli_tui.py] FAILED tests/tui/test_client_deadline.py::test_a_token_that_becomes_unusable_is_not_taken_for_something_else[asyncio-workflow]
+[tests/tui/test_client.py tests/tui/test_client_deadline.py tests/tui/test_cli_tui.py] ======================== 3 failed, 109 passed
+[tests/tui/test_inspector.py] ======================== 177 passed
+[tests/tui/test_background.py] ======================== 155 passed
+[tests/docs/test_tui_page.py tests/tui/test_bounds.py tests/cli, in a Git repository] 172 passed

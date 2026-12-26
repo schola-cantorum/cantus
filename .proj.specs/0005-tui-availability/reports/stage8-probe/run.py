@@ -2,11 +2,11 @@
 
 usage: run.py <python of the build's environment> <workdir outside the checkout> --wheel W --commit C [names]
 
-Without names every scenario runs but `label`; `control` always runs. `--list` prints what would run.
+Without names every scenario runs but `label` and `socks-crash`; `control` always runs. `--list` prints what would run.
 It takes about three minutes. The verdicts are those of `verdict.py`; the exit status is 0 when
 every scenario passed.
 
-Scenarios in ALONE measure drawing and run one at a time; those in TOGETHER mostly wait, and run at the
+Those in FAILURES (T-0054) end by themselves, once in each auth mode that they are about. Scenarios in ALONE measure drawing and run one at a time; those in TOGETHER mostly wait, and run at the
 same time. A digit key "takes effect" when the screen shows it: `2` to `5` hide the Dashboard's Queue
 pane and `1` brings it back; `q` ends the program. The time includes tmux and one screen capture (about
 10 ms). Where a scenario is about the request of one key, the TUI is paused first, so that no poll can
@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures as cf
+import contextlib
+import dataclasses
 import hashlib
 import itertools
 import json
@@ -29,8 +31,10 @@ import secrets
 import socket
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 from collections.abc import Callable, Iterator, Mapping, Sequence
@@ -104,7 +108,56 @@ TOGETHER = {
     "quit-trace": Scenario("drip-r1", TRACE + "r1", UP, IN_SESSIONS, "Down", digits=False),
 }
 # Name of a scenario of its own kind -> the method of Bench that runs it. They run with TOGETHER.
-SPECIAL = {"late-answer": "late_answer", "loading": "loading", "bad-token": "bad_token", "real-server": "real_server", "redirect": "redirect"}
+SPECIAL = {"late-answer": "late_answer", "loading": "loading", "bad-token": "bad_token", "real-server": "real_server", "redirect": "redirect", "redirect-bearer": "redirect"}
+
+
+@dataclass(frozen=True)
+class Failure:
+    """A start or a run that fails (T-0054), once in each of ``modes``. A token and a login are made for the run.
+
+    ``url`` and the values of ``env`` can have {token}, {login}, {port} of the stub and {deaf}, a port whose listener
+    closes every connection. All of them reach the program through its environment. ``line`` is what it has to say;
+    without one it has to crash, and ``words`` have to be in the output. ``socksio`` says whether the package has to
+    be there; None when it does not matter. One that needs it runs only when it is named, like `label`.
+    """
+
+    url: str = "http://127.0.0.1:{port}"
+    env: Mapping[str, str] = dataclasses.field(default_factory=dict)
+    line: str = ""
+    words: tuple[str, ...] = ()
+    modes: tuple[str, ...] = ("bearer", "api-key", "none")
+    socksio: bool | None = None
+
+
+SAYS = "cantus tui: error: "
+URL_LINE = SAYS + "--url is not an address that can be used; check the host and the port"
+TOKEN_LINE = SAYS + "VARIABLE holds a character that cannot be sent in an HTTP header"
+CERTIFICATES_LINE = SAYS + "the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR"
+PROXY_LINE = SAYS + (
+    "the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, "
+    "also in lower case, and the proxy settings of the system"
+)
+TOKENS = ("CANTUS_SERVE_BEARER_TOKEN", "CANTUS_SERVE_API_KEY")
+FAILURES = {
+    "url-address": Failure("http://192.168.1.500:8765", line=URL_LINE),
+    "url-port": Failure("http://localhost:abc", line=URL_LINE),
+    "url-login": Failure("http://{login}@localhost:abc", line=URL_LINE),
+    "url-xn": Failure("http://{login}@xn--a:1", line=URL_LINE),
+    "token-wide": Failure(env=dict.fromkeys(TOKENS, "{token}\u5929"), line=TOKEN_LINE, modes=("bearer", "api-key")),
+    "token-space": Failure(env=dict.fromkeys(TOKENS, "{token} "), line=TOKEN_LINE, modes=("bearer", "api-key")),
+    "proxy-socks5": Failure(env={"ALL_PROXY": "socks5://{login}@127.0.0.1:9"}, line=PROXY_LINE, socksio=False),
+    "proxy-socks4": Failure(env={"ALL_PROXY": "socks4://{login}@127.0.0.1:9"}, line=PROXY_LINE),
+    "proxy-exception": Failure(env={"NO_PROXY": "localhost,fe80::/10"}, line=PROXY_LINE),
+    "proxy-password": Failure(env={"HTTP_PROXY": "http://{login}@127.0.0.1:abc"}, line=PROXY_LINE),
+    "cert-missing": Failure(env={"SSL_CERT_FILE": "/nonexistent/certificates"}, line=CERTIFICATES_LINE),
+    "cert-empty": Failure(env={"SSL_CERT_FILE": str(HERE / "run.py")}, line=CERTIFICATES_LINE),
+    "proxy-port": Failure(  # nobody has to break the program for this crash
+        "http://server.invalid", {"HTTP_PROXY": "http://{login}@127.0.0.1:99999"}, words=("OverflowError",)
+    ),
+    "socks-crash": Failure(
+        "http://server.invalid", {"ALL_PROXY": "socks5://{login}@127.0.0.1:{deaf}"}, words=("ProtocolError",), socksio=True
+    ),
+}
 # `label` can use a gigabyte on a build without a fix, so it runs only when it is named.
 ALONE = {
     "control": Scenario("fast", ROLL_UP, (*UP, ("1", "runs 3 ·"))),
@@ -324,6 +377,8 @@ class Bench:
         self.folder, self.cantus = folder, python.parent / "cantus"
 
     def measure(self, name: str) -> Measured:
+        if name in FAILURES:
+            return self.failure(name, FAILURES[name])
         if name in SPECIAL:
             return getattr(self, SPECIAL[name])(name)
         return self.scenario(name, {**TOGETHER, **ALONE}[name])
@@ -439,10 +494,39 @@ class Bench:
             took = replace(end, seconds=0.0) if ended else end  # it is not about q
             return verdict.bad_token(name, output, took, secret="PROBETOKEN", message=message)
 
+    def failure(self, name: str, f: Failure) -> Measured:
+        """The program is given what it cannot use, or crashes, and has to end by itself."""
+        made = {"token": "tok" + secrets.token_hex(8), "user": "usr" + secrets.token_hex(4)}
+        made["password"] = f"pwa{secrets.token_hex(4)}/pwb{secrets.token_hex(4)}"
+        login = f"{made['user']}:{urllib.parse.quote(made['password'], safe='')}"
+        has = subprocess.run([self.cantus.parent / "python", "-c", "import socksio"], capture_output=True).returncode == 0
+        ends: dict[str, tuple[str, Quit]] = {}
+        with socket.create_server(("127.0.0.1", 0)) as deaf:
+            threading.Thread(target=refuse, args=[deaf], daemon=True).start()
+            for mode in f.modes:
+                with Run(self, f"{name}-{mode}", auth=mode) as run:
+                    fill = {**made, "login": login, "port": run.port, "deaf": deaf.getsockname()[1]}
+                    run.env = {k: v.format(**fill) for k, v in {**dict.fromkeys(TOKENS, "{token}"), **f.env}.items()}
+                    run.env["PROBE_URL"] = f.url.format(**fill)
+                    run.tui = run.tui.replace(run.url, '"$PROBE_URL"')
+                    began = time.time()
+                    run.start()
+                    ended = wait(run.dead, 8)
+                    end = run.ending(time.time() - began if ended else None)
+                    output = run.terminal.everything()
+                    counts = ", ".join(f"{k} {n}" for k, n in verdict.times(output, made).items())
+                    run.tell(end, f"environment: {', '.join(f.env) or '-'}", f"times in the output: {counts}")
+                    ends[mode] = output, end
+        found = verdict.failure(name, ends, made, line=f.line, words=f.words)
+        if f.socksio is not None and f.socksio != has:
+            return replace(found, unmet=[*found.unmet, f"the package socksio is {'there' if has else 'missing'}"])
+        return found
+
     def redirect(self, name: str) -> Measured:
-        """A redirect to an address that httpx cannot use, with `api-key`, whose header httpx prints in the open."""
+        """A redirect to an address that httpx cannot use. With `api-key` httpx prints the header in the open."""
+        mode = "bearer" if name.endswith("bearer") else "api-key"
         key, texts = "PROBE" + secrets.token_hex(8), (("1", "/introspection answered HTTP 302"),)
-        with Run(self, name, "redirect", "api-key", {"CANTUS_SERVE_API_KEY": key}) as run:
+        with Run(self, name, "redirect", mode, dict.fromkeys(TOKENS, key)) as run:
             run.start()
             screens = {"1": run.look("1", [texts[0][1]], time.time() + 4)}
             landed = run.starts(ROLL_UP)
@@ -476,6 +560,15 @@ class Bench:
             run.tell(end, f"Tool calls answered {calls}")
             found = verdict.real_server(calls, traces, own)
             return replace(found, texts=texts, screens=screens, quit=end)
+
+
+def refuse(listener: socket.socket) -> None:
+    """Close every connection after its first bytes, as a proxy that breaks off."""
+    with contextlib.suppress(OSError):
+        while True:
+            peer, _ = listener.accept()
+            with peer:
+                peer.recv(4096)
 
 
 def pace(presses: Sequence[Press]) -> str:
@@ -565,11 +658,11 @@ def main() -> int:
     parser.add_argument("--list", action="store_true", help="print what would run")
     args = parser.parse_args()
 
-    known = [*TOGETHER, *SPECIAL, *ALONE]
+    known = [*TOGETHER, *SPECIAL, *FAILURES, *ALONE]
     unknown = [n for n in args.names if n not in known]
     if unknown:
         parser.error(f"unknown scenario: {', '.join(unknown)}; there are: {', '.join(known)}")
-    wanted = {"control", *args.names} if args.names else set(known) - {"label"}
+    wanted = {"control", *args.names} if args.names else set(known) - {"label", *(n for n, f in FAILURES.items() if f.socksio)}
     if args.list:
         print("\n".join(n for n in known if n in wanted))
         return 0
@@ -585,7 +678,7 @@ def main() -> int:
 
     bench = Bench(python, workdir)
     with cf.ThreadPoolExecutor(8) as pool:
-        measured = list(pool.map(bench.measure, [n for n in (*TOGETHER, *SPECIAL) if n in wanted]))
+        measured = list(pool.map(bench.measure, [n for n in (*TOGETHER, *SPECIAL, *FAILURES) if n in wanted]))
     measured += [bench.measure(n) for n in ALONE if n in wanted]
 
     verdicts = verdict.judge_run(measured)

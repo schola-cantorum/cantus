@@ -27,6 +27,21 @@ cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 | `--auth-mode` | `none` | 認證模式，三選一：`none` / `bearer` / `api-key`，必須跟 server 的 `auth_mode` 一致 |
 | `--poll-interval` | `2.0` | 自動刷新間隔，單位是秒 |
 
+## `cantus tui` 無法啟動時 {#when-cantus-tui-does-not-start}
+
+啟動時如果發現 token、URL、proxy 設定或 TLS 憑證不能用，`cantus tui` 會在畫出任何畫面之前印出一行說明，然後以結束代碼 1 退出。這一行不會重複你輸入或設定的內容，因為裡面可能有密碼。
+
+| 訊息 | 常見原因 |
+| --- | --- |
+| `cantus tui: error: CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header` | token 結尾有看不見的換行或空白、開頭有一起複製到的隱藏字元（BOM），或含有非 ASCII 的文字。用 `--auth-mode api-key` 時，訊息裡是 `CANTUS_SERVE_API_KEY`。請重新設定這個變數 |
+| `cantus tui: error: --url is not an address that can be used; check the host and the port` | IP 位址的數字太大，例如 `192.168.1.500`；port 不是數字，或大於 65535；`xn--` 開頭的主機名稱打錯。網址少了 `http://` 時不會有這一行：TUI 會啟動，並顯示 `down (server unreachable)` |
+| `cantus tui: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system` | SOCKS proxy（`socks5://`）少了需要的 Python 套件，用 `pip install socksio` 安裝；用了 TUI 不支援的 `socks4://`；port 不是數字；`NO_PROXY` 裡有 `fe80::/10` 或 `[::1]`。**如果 server 的網址是 `http://` 開頭，不要改找能用的 proxy，因為它可能收到你的 token。** 請取消指定 proxy 的變數（大小寫兩種名稱都要），或在系統設定裡關掉那個 proxy，再照 [token 警告](#三種認證模式)裡的「送到 proxy」設定 `NO_PROXY`。如果是 proxy 本身不能用，只把 server 寫進 `NO_PROXY` 還不夠：即使沒有請求會用到它，這樣的設定也會讓 TUI 無法啟動 |
+| `cantus tui: error: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR` | `SSL_CERT_FILE` 的路徑不對（`httpx` 套件的版本較舊時，TUI 會忽略這個問題照常啟動），或那個檔案沒有憑證、沒有讀取權限。請改正或取消這個變數。`SSL_CERT_DIR` 設錯時不會有這一行：TUI 會啟動，但 `https://` 的 server 可能顯示 `down (server unreachable)` |
+
+如果 TUI 因為別的原因當掉，會印出一長串錯誤報告（traceback），同樣以結束代碼 1 退出。如果錯誤發生在 TUI 建立或使用連線的時候，報告會寫出錯誤的種類與程式裡的位置，但不含原本的訊息，因為裡面可能有密碼。不論是哪一種當掉，報告裡都可能有 server 送來的內容，分享之前請先看過。按 `q` 離開時，結束代碼是 0。
+
+這些說明、不含原本訊息的報告，以及結束代碼 1，要到 0.7.1 的下一版才有。0.7.1 遇到這些情況，多半會印出錯誤報告，裡面可能有你的 token，而且結束代碼是 0；token 結尾有換行或空白時，它會照常啟動，並顯示 `down (server unreachable)`。
+
 ## 五個分頁
 
 一啟動，畫面就是一個帶五個分頁的 `TabbedContent`。按數字鍵 `1`–`5` 就能在它們之間切換：
@@ -65,7 +80,7 @@ Health pane 會說明 `/health` 或 `/introspection` 哪一個失敗、怎麼失
 
 | Health 顯示 | 代表什麼 |
 | --- | --- |
-| `— down (server unreachable)` | TUI 連不上 server、連線中斷了，或送來的不是正常的 HTTP。請檢查 URL，確認 `cantus serve` 有在執行；如果你有用 proxy，也請檢查系統的 proxy 設定，以及 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY` 這幾個環境變數。網址是 `http://` 開頭時，如果 proxy 不能用，不要把它修好，也不要換一個能用的，因為能用的 proxy 可能收到你的 token；請改照下面 token 警告裡的「送到 proxy」設定 `NO_PROXY` |
+| `— down (server unreachable)` | TUI 連不上 server、連線中斷了，或送來的不是正常的 HTTP。請檢查 URL，確認 `cantus serve` 有在執行；如果你有用 proxy，也請檢查系統的 proxy 設定，以及 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY` 這幾個環境變數。網址是 `http://` 開頭時，如果 proxy 不能用，不要把它修好，也不要換一個能用的，因為能用的 proxy 可能收到你的 token；請改照下面 token 警告裡的「送到 proxy」設定 `NO_PROXY`。網址是 `https://` 開頭時，如果你設了 `SSL_CERT_DIR`，也請檢查它 |
 | `/introspection timed out` | TUI 已經連上，但完整的回應沒有及時送到。每個請求總共有 5 秒，包含連線的時間。可能是 server 正忙、回應非常大，或中間的網路、proxy、tunnel 太慢。下一次刷新時 TUI 會再問一次；如果一直出現這一行，請查看 server 自己的 log，或不經過 tunnel 直接連線試試 |
 | `/introspection answered HTTP 401: Authentication required` | server 回了錯誤，後面接的是它自己給的原因。看到 `401`，請檢查 `--auth-mode` 和 token；看到 `400` 或 `403`，原因會寫出是哪一項檢查擋下請求 |
 | `/introspection sent a response that is too large` | 回應超過 1 MiB（1,048,576 個位元組），這是 TUI 對每個回應願意收的上限，所以無法顯示這個 server。會這麼大，通常是 tool 非常多，或說明非常長；請少註冊一些，或縮短說明。[下一節](#when-a-server-sends-a-lot)說明如何把完整的回應存成檔案 |
@@ -119,10 +134,10 @@ export CANTUS_SERVE_BEARER_TOKEN="<your-token>"
 cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 ```
 
-> ⚠️ **token 就是憑證。** 請把 `CANTUS_SERVE_BEARER_TOKEN` 與 `CANTUS_SERVE_API_KEY` 當成密碼一樣看待：別讓它們出現在原始碼、log、截圖或版本控制裡，一旦外洩就要立刻輪替。`cantus tui` 自己不會把 token 寫進任何分頁，但 token 仍可能外洩：
+> ⚠️ **token 就是憑證。** 請把 `CANTUS_SERVE_BEARER_TOKEN` 與 `CANTUS_SERVE_API_KEY` 當成密碼一樣看待：別讓它們出現在原始碼、log、截圖或版本控制裡，一旦外洩就要立刻輪替。`cantus tui` 自己不會把 token 寫進任何分頁；從 0.7.1 的下一版起，也不會寫進當掉時的錯誤報告，`bearer` 與 `api-key` 都一樣。但 token 仍可能外洩：
 >
-> - **顯示在畫面上。** server 把 token 送回來時（例如放在 `401` 的原因裡），TUI 會照一般文字顯示。當掉之後的錯誤畫面也可能印出它：TUI 只要當掉過，就當作 token 已經外洩。已知的原因包括 `--url` 的 IP 位址或 port 無效、token 含有非 ASCII 字元、不能用的 proxy 變數或 `SSL_CERT_FILE`，以及 0.7.1 遇到 server 回應無效的轉址。啟動 TUI 之前，請先檢查 `--url` 與 token，取消 TUI 不能用的 proxy 變數，例如指向 SOCKS proxy 的（大小寫兩種名稱都要取消），並改正或取消有問題的 `SSL_CERT_FILE`。網址是 `http://` 開頭時，不要換成可以正常連線的 proxy，因為它可能收到 token；請照下一項設定 `NO_PROXY`。
-> - **送到 proxy。** 網址是 `http://` 開頭時，環境變數或系統設定指定的 proxy 可能收到 token，連自己電腦上的 server 也一樣。連這種 server 時，請先在同一個終端機執行 `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1`（bash 或 zsh）；PowerShell 執行 `$env:NO_PROXY = "localhost,127.0.0.1"`，cmd 執行 `set NO_PROXY=localhost,127.0.0.1`（這兩種沒有在 Windows 上實測）。這會取代原本的值，但只影響這個終端機；不要把原本的值接在後面，因為像 `fe80::/10` 或 `[::1]` 這樣的項目會讓 TUI 當掉。連別台電腦的 server 時，`NO_PROXY` 要再加上 `--url` 裡寫的主機，在 macOS 與 Linux 上 `no_proxy` 也要加；IPv6 位址不加方括號。
+> - **顯示在畫面上。** server 把 token 送回來時（例如放在 `401` 的原因裡），TUI 會照一般文字顯示。在 0.7.1，當掉之後的錯誤畫面也可能印出它，proxy 網址或 `--url` 裡的密碼也一樣：這一版只要當掉過，就當作它們已經外洩。這一版已知的原因包括 `--url` 的 IP 位址或 port 無效、token 含有非 ASCII 字元、不能用的 proxy 變數或 `SSL_CERT_FILE`，以及 server 回應無效的轉址。啟動 0.7.1 之前，請先檢查 `--url` 與 token，取消 TUI 不能用的 proxy 變數，例如指向 SOCKS proxy 的（大小寫兩種名稱都要取消），並改正或取消有問題的 `SSL_CERT_FILE`。不管哪一版，網址是 `http://` 開頭時，都不要換成可以正常連線的 proxy，因為它可能收到 token；請照下一項設定 `NO_PROXY`。
+> - **送到 proxy。** 網址是 `http://` 開頭時，環境變數或系統設定指定的 proxy 可能收到 token，連自己電腦上的 server 也一樣。連這種 server 時，請先在同一個終端機執行 `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1`（bash 或 zsh）；PowerShell 執行 `$env:NO_PROXY = "localhost,127.0.0.1"`，cmd 執行 `set NO_PROXY=localhost,127.0.0.1`（這兩種沒有在 Windows 上實測）。這會取代原本的值，但只影響這個終端機；不要把原本的值接在後面，因為像 `fe80::/10` 或 `[::1]` 這樣的項目會讓 TUI [無法啟動](#when-cantus-tui-does-not-start)；0.7.1 則會當掉。連別台電腦的 server 時，`NO_PROXY` 要再加上 `--url` 裡寫的主機，在 macOS 與 Linux 上 `no_proxy` 也要加；IPv6 位址不加方括號。
 > - **送到別的程式。** `--url` 寫 `localhost` 時，在 `[::1]` 的同一個 port 上監聽的程式可能收到 token。請改寫 `127.0.0.1`。server 停止之後，只要 TUI 還開著，佔用那個 port 的程式也會收到 token：請先結束 TUI 再停止 server，重新啟動時換一個 token。
 > - **送到不該送的 server。** `cantus tui` 讀的環境變數和 `cantus serve` 是同一個，所以在存有你的 server token 的 shell 裡，用了 `--auth-mode bearer` 或 `api-key` 就會把那個 token 送到 `--url` 指定的任何位址。已經送錯的話，請換掉你的 token。要連別人的 server 時，請另開一個終端機，在那裡設定那台 server 的 token。在那裡啟動 TUI 之前，請在同一個終端機照上面「顯示在畫面上」與「送到 proxy」兩項再做一次，並把那台 server 當成別台電腦的 server 處理。
 >

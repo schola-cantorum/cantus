@@ -144,12 +144,13 @@ def test_cantus_tui_runs_with_only_the_tui_extra(fresh_imports: pytest.MonkeyPat
     _block(fresh_imports, *_SERVE_MODULES)
     calls: list[tuple[str, str, float]] = []
 
-    def fake_run_tui(url: str, *, auth_mode: str = "none", poll_interval: float = 2.0) -> None:
+    def fake_run(url: str, *, auth_mode: str = "none", poll_interval: float = 2.0) -> int:
         calls.append((url, auth_mode, poll_interval))
+        return 0
 
     import cantus.tui
 
-    fresh_imports.setattr(cantus.tui, "run_tui", fake_run_tui)
+    fresh_imports.setattr(cantus.tui, "_run_to_the_end", fake_run)
 
     code, _, err = _run_cli(["tui", "--url", "http://127.0.0.1:8765"])
 

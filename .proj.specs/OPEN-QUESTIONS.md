@@ -1283,6 +1283,16 @@ epic. No document reminds either stage of this entry.
   avoid them. K7 was on the TUI page only ("On the screen") when this entry was written; since T-0064 it is a known issue of its own in the CHANGELOG, with more places than are named above.
 - Not verified: Windows, Linux, separate user accounts, a real system proxy.
 
+**Directions chosen by the user on 2026-12-25; the question stays open.** T-0054 of epic 0005 put the choices with measurements to the user, through the coordinating session. Question: 「兩項都照建議嗎？也就是 T-0054 不改 proxy 與 `localhost`，只記下方向留給之後的 epic，並採用上面的訊息和遮蔽方式。」
+Answer: 「兩項都照建議」. The second of the two is about T-0054's messages. For the epic that takes this work:
+
+- K2: an address on this machine is always asked directly, without a proxy. Any other address goes on using the proxy of the environment.
+- K3: `localhost` tries `127.0.0.1` first and then `[::1]`.
+- K4 and K7 were not asked about.
+
+What was measured (`.proj.specs/0005-tui-availability/reports/T-0054/probes/receivers.txt`): today a proxy gets the token for an `http://` address on this machine, and `NO_PROXY` helps only when it names the host as `--url` does; with no proxy at all, a server behind one cannot be reached;
+writing `127.0.0.1` for `localhost` would lose a server that listens on `[::1]` only, and trying both does not. Not measured: Windows, Linux, separate user accounts, the proxy settings of a system, a real proxy or tunnel, and the order of K3 with `https`.
+
 **Blocks.** Nothing now.
 
 **Not blocked.** 0.7.1; closing epic 0002, as far as these chains go; epic 0005, whose scope this does not change. K5 (OQ-026) can join the same work.

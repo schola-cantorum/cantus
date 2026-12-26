@@ -1,0 +1,382 @@
+"""What a crash of the TUI prints, and the status that `cantus tui` ends with (T-0054).
+
+Every case runs in a process of its own, with a width of 200 columns. The numbers are the rows of
+``reports/T-0054/test-plan.md``.
+"""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+from collections.abc import Iterator
+from concurrent.futures import Future, ThreadPoolExecutor
+from dataclasses import asdict, dataclass, field
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+
+import pytest
+
+pytest.importorskip("textual")
+
+from tests.tui.leaks import ALL_MODES, MODES, VARIABLES, Secrets
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class Answers(BaseHTTPRequestHandler):
+    """A server with one run, and a proxy that answers by itself."""
+
+    def do_GET(self) -> None:
+        body = b'{"sessions": [{"id": "r0"}]}'
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args: object) -> None:
+        pass
+
+
+@pytest.fixture(scope="module")
+def port() -> Iterator[int]:
+    with ThreadingHTTPServer(("127.0.0.1", 0), Answers) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        yield server.server_address[1]
+        server.shutdown()
+
+
+@dataclass
+class Ended:
+    status: int
+    out: str
+    err: str
+    secrets: Secrets = field(repr=False)
+
+    @property
+    def found(self) -> set[str]:
+        return self.secrets.found(self.out + self.err)
+
+
+@pytest.fixture(scope="module")
+def pool() -> Iterator[ThreadPoolExecutor]:
+    with ThreadPoolExecutor(4) as threads:
+        yield threads
+
+
+# In front of every program: it goes on as soon as the app has crashed, or after 30 seconds.
+CRASHED = """
+import asyncio
+async def crashed(app):
+    for _ in range(600):
+        if app.return_code:
+            return
+        await asyncio.sleep(0.05)
+"""
+
+
+def run(program: str, *arguments: str, secrets: Secrets, **environment: str) -> Ended:
+    """Run a program; it finds the secrets in the environment, and none in its own source."""
+    clean = {k: v for k, v in os.environ.items() if not k.lower().endswith("_proxy") and not k.startswith("CANTUS_")}
+    told = {f"PROBE_{k.upper()}": "/".join(v) if k == "halves" else v for k, v in asdict(secrets).items()}
+    tokens = dict.fromkeys(VARIABLES.values(), secrets.token)
+    done = subprocess.run(
+        [sys.executable, "-c", CRASHED + program, *arguments],
+        cwd=ROOT, capture_output=True, text=True, timeout=60,
+        env={**clean, **told, **tokens, "COLUMNS": "200", **environment},
+    )  # fmt: skip
+    return Ended(done.returncode, done.stdout, done.stderr, secrets)
+
+
+CRASH = """
+import os, sys
+import pytest
+from cantus.tui.app import CantusTUI
+from tests.tui.leaks import Secrets
+from tests.tui.test_no_secret import BUILDING, break_point, plain, switched_off
+url, mode, point = sys.argv[1:]
+secrets = Secrets(os.environ["PROBE_TOKEN"], os.environ["PROBE_USER"], tuple(os.environ["PROBE_HALVES"].split("/")))
+patch = pytest.MonkeyPatch()
+if "PROBE_CONTROL" in os.environ:
+    switched_off(patch)
+if point in BUILDING:
+    BUILDING[point](patch, plain(secrets))
+async def crash(pilot):
+    await pilot.pause(0.3)
+    if point not in BUILDING and point != "-":
+        break_point(patch, point, plain(secrets))
+        await pilot.press("r")
+    await crashed(pilot.app)  # when `r` came too early, the next refresh brings it
+    pilot.app.exit()
+app = CantusTUI(url=url, auth_mode=mode)
+app.run(headless=True, auto_pilot=crash)
+print(app.return_code)
+"""
+
+# The places are those of rows 1 and 2; "-" is a crash that nobody has to make.
+CRASHES = [(point, mode) for point in ("connecting", "sending", "the body", "the JSON", "-") for mode in ALL_MODES]
+CRASHES += [(point, "api-key") for point in ("token", "certificates", "http", "proxy", "CONNECT", "the head", "closing")]
+
+
+@pytest.fixture(scope="module")
+def crashes(pool: ThreadPoolExecutor, port: int) -> dict[tuple[str, str], Future[Ended]]:
+    def crash(point: str, mode: str, **more: str) -> Ended:
+        secrets = Secrets()
+        proxy = f"http://{secrets.login}@127.0.0.1:{99999 if point == '-' else port}"
+        url = "http://server.invalid" if point != "the JSON" else f"http://{secrets.login}@127.0.0.1:{port}"
+        if point == "CONNECT":
+            url = "https://server.invalid"
+        settings = {} if point == "the JSON" else {"HTTP_PROXY": proxy, "HTTPS_PROXY": proxy}
+        return run(CRASH, url, mode, point, secrets=secrets, **settings, **more)
+
+    controls = {("control", mode): pool.submit(crash, "sending", mode, PROBE_CONTROL="1") for mode in MODES}
+    return controls | {case: pool.submit(crash, *case) for case in CRASHES}
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_without_the_replacement_the_same_crash_prints_the_secrets(
+    mode: str, crashes: dict[tuple[str, str], Future[Ended]]
+) -> None:
+    """The control of TR-56: only with it do the tests below count."""
+    ended = crashes["control", mode].result()
+    assert ended.found >= {"token", "login"}
+    assert ended.out.split() == ["1"] and "MemoryError" in ended.err
+
+
+@pytest.mark.parametrize(("point", "mode"), CRASHES)
+def test_a_crash_prints_its_traceback_without_a_secret(
+    point: str, mode: str, crashes: dict[tuple[str, str], Future[Ended]]
+) -> None:
+    """Row 5. ``app.run()`` has eager tasks where Python has them, as in a terminal."""
+    ended = crashes[point, mode].result()
+    assert ended.found == set()
+    assert ended.out.split() == ["1"], ended.err[-2000:]
+    assert "Traceback" in ended.err
+    assert "cantus/tui/client.py" in ended.err and "self = IntrospectionClient(url=" in ended.err, "with its variables"
+    assert ("OverflowError at " if point == "-" else "MemoryError at ") in ended.err.replace("\n", " ")
+
+
+BAD_TOKEN = """
+import os, sys
+from cantus.tui.app import CantusTUI
+url, mode, variable, when = sys.argv[1:]
+good = os.environ[variable]
+first, second = os.environ["PROBE_HALVES"].split("/")
+bad = os.environ["PROBE_FORM"].encode().decode("unicode_escape").format(first, second)
+os.environ[variable] = bad if when == "at the start" else good
+async def refresh(pilot):
+    await pilot.pause(0.3)
+    os.environ[variable] = bad
+    await pilot.press("r")
+    await crashed(pilot.app)  # as above
+    pilot.app.exit()
+app = CantusTUI(url=url, auth_mode=mode)
+app.run(headless=True, auto_pilot=refresh)
+print(app.return_code)
+"""
+FORMS = {"not ASCII": r"{0}\u5929{1}", "a line break at the end": r"{0}{1}\n", "a space at the end": "{0}{1} "}
+BAD_TOKENS = [(form, when, mode) for form in FORMS for when in ("at the start", "later") for mode in MODES]
+
+
+@pytest.fixture(scope="module")
+def bad_tokens(pool: ThreadPoolExecutor, port: int) -> dict[tuple[str, str, str], Future[Ended]]:
+    def crash(form: str, when: str, mode: str) -> Ended:
+        url = f"http://127.0.0.1:{port}"
+        return run(BAD_TOKEN, url, mode, VARIABLES[mode], when, secrets=Secrets(), PROBE_FORM=FORMS[form])
+
+    return {case: pool.submit(crash, *case) for case in BAD_TOKENS}
+
+
+@pytest.mark.parametrize(("form", "when", "mode"), BAD_TOKENS)
+def test_the_app_ends_with_the_reason_when_the_token_cannot_be_sent(
+    form: str, when: str, mode: str, bad_tokens: dict[tuple[str, str, str], Future[Ended]]
+) -> None:
+    """Row 5, for `CantusTUI` itself: the command says it in one line, before the app begins."""
+    ended = bad_tokens[form, when, mode].result()
+    assert ended.found == set()
+    assert ended.out.split() == ["1"], ended.err[-2000:]
+    assert "Traceback" in ended.err and "cantus/tui/client.py" in ended.err
+    said = f"ValueError: {VARIABLES[mode]} holds a character that cannot be sent in an HTTP header"
+    assert said in " ".join(ended.err.split())
+
+
+COMMAND = """
+import sys
+import httpx
+import pytest
+from cantus.cli import main
+from cantus.tui import run_tui
+from cantus.tui.app import CantusTUI
+how, what, url, mode = sys.argv[1:]
+patch, real_run = pytest.MonkeyPatch(), CantusTUI.run
+send, load = httpx.AsyncHTTPTransport.handle_async_request, httpx.create_ssl_context
+loaded = []
+async def fails(self, request):
+    if {"refresh": "/", "health": "/health", "trace": "/workflows/"}[what] in request.url.path:
+        raise MemoryError
+    return await send(self, request)
+def certificates():
+    loaded.append(1)
+    if what == "always" or len(loaded) == 1:
+        raise MemoryError
+    return load()
+async def use(pilot):
+    await pilot.pause(0.5)
+    if what in ("refresh", "health", "trace"):
+        patch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", fails)
+        await pilot.press("r")
+    if what not in ("q", "once"):
+        await crashed(pilot.app)  # as above
+    await pilot.press("q")
+def crash(self):
+    raise MemoryError
+def run(self):
+    print("the app began")
+    real_run(self, headless=True, auto_pilot=use)
+CantusTUI.run = run
+if what in ("always", "once"):
+    httpx.create_ssl_context = certificates
+if what == "own code":
+    CantusTUI._set_status = crash
+returned = run_tui(url, auth_mode=mode) if how == "run_tui" else main(["tui", "--url", url, "--auth-mode", mode])
+print("returned", returned)
+sys.exit(returned)
+"""
+
+# what fails: (url, settings), with {login} and {port}.
+REASONS = {
+    "token": ("http://127.0.0.1:{port}", {"CANTUS_SERVE_API_KEY": "tok\u5929"}, "CANTUS_SERVE_API_KEY holds a character that cannot be sent in an HTTP header"),
+    "bearer token": ("http://127.0.0.1:{port}", {"CANTUS_SERVE_BEARER_TOKEN": "tok\n"}, "CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header"),
+    "url": ("http://{login}@localhost:abc", {}, "--url is not an address that can be used; check the host and the port"),
+    "proxy": ("http://127.0.0.1:{port}", {"HTTP_PROXY": "http://{login}@127.0.0.1:abc"}, "the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system"),
+    "certificates": ("http://127.0.0.1:{port}", {"SSL_CERT_FILE": __file__}, "the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR"),
+}  # fmt: skip
+CRASHING = ["refresh", "health", "trace", "own code", "always", "proxy port"]
+COMMANDS = [(what, how) for what in [*REASONS, *CRASHING, "once", "q"] for how in ("run_tui", "main")]
+
+
+@pytest.fixture(scope="module")
+def commands(pool: ThreadPoolExecutor, port: int) -> dict[tuple[str, str], Future[Ended]]:
+    def command(what: str, how: str) -> Ended:
+        secrets = Secrets()
+        url, settings, _ = REASONS.get(what, ("http://{login}@127.0.0.1:{port}", {}, ""))
+        if what == "proxy port":
+            url, settings = "http://server.invalid", {"HTTP_PROXY": "http://{login}@127.0.0.1:99999"}
+        fill = {"login": secrets.login, "port": port}
+        filled = {name: value.format(**fill) for name, value in settings.items()}
+        mode = "bearer" if what == "bearer token" else "api-key"
+        return run(COMMAND, how, what, url.format(**fill), mode, secrets=secrets, **filled)
+
+    return {case: pool.submit(command, *case) for case in COMMANDS}
+
+
+Commands = dict[tuple[str, str], "Future[Ended]"]
+
+
+@pytest.mark.parametrize("how", ["run_tui", "main"])
+@pytest.mark.parametrize("what", list(REASONS))
+def test_a_setting_that_cannot_be_used_is_one_line(what: str, how: str, commands: Commands) -> None:
+    """Rows 12 and 15: before anything is drawn. ``main()`` returns its status, ``run_tui`` ends the program."""
+    ended = commands[what, how].result()
+    assert ended.err == f"cantus tui: error: {REASONS[what][2]}\n"
+    assert ended.out == ("returned 1\n" if how == "main" else "")
+    assert ended.status == 1
+
+
+@pytest.mark.parametrize("how", ["run_tui", "main"])
+@pytest.mark.parametrize("what", CRASHING)
+def test_a_crash_ends_with_a_failing_status(what: str, how: str, commands: Commands) -> None:
+    """Rows 13, 13b and 15. "always": the certificates cannot be loaded, for a reason nobody foresaw."""
+    ended = commands[what, how].result()
+    assert ended.found == set()
+    assert ended.status == 1
+    assert ended.out == "the app began\n" + ("returned 1\n" if how == "main" else ""), ended.err[-2000:]
+    assert "Traceback" in ended.err and ("OverflowError" if what == "proxy port" else "MemoryError") in ended.err
+    assert "cantus/tui/client.py" in ended.err or what == "own code"
+
+
+@pytest.mark.parametrize("how", ["run_tui", "main"])
+@pytest.mark.parametrize("what", ["q", "once"])
+def test_leaving_ends_with_status_0(what: str, how: str, commands: Commands) -> None:
+    """Rows 14 and 13b. "once": what fails when the client is made does not fail again."""
+    ended = commands[what, how].result()
+    assert (ended.status, ended.err) == (0, "")
+    assert ended.out == f"the app began\nreturned {None if how == 'run_tui' else 0}\n"
+
+
+ELSEWHERE = """
+import sys
+from cantus.tui.app import CantusTUI
+url, where = sys.argv[1:]
+class Breaks(CantusTUI):
+    armed = False  # Textual calls the ``on_mount`` of every class, so "the first refresh" is no good mark
+    async def on_mount(self):
+        await super().on_mount()
+        if where == "on_mount":
+            raise MemoryError
+    def _start_refresh(self):
+        if self.armed:
+            raise MemoryError
+        super()._start_refresh()
+    def _unwanted(self):
+        if where == "between two answers":
+            raise MemoryError
+        return super()._unwanted()
+async def use(pilot):
+    await pilot.pause(0.5)
+    pilot.app.armed = where == "a key"
+    await pilot.press("r")
+    await crashed(pilot.app)
+    pilot.app.exit()
+app = Breaks(url=url, poll_interval=60)
+app.run(headless=True, auto_pilot=use)
+print(app.return_code)
+"""
+
+
+@pytest.mark.parametrize("where", ["on_mount", "a key", "between two answers"])
+def test_a_crash_of_the_app_does_not_show_the_login_of_the_url(where: str) -> None:
+    """Row 6c. Without `http://` the user name stands where httpx looks for the scheme."""
+    secrets = Secrets()
+    ended = run(ELSEWHERE, f"{secrets.login}@127.0.0.1:9", where, secrets=secrets)
+    assert ended.found == set()
+    assert ended.out.split() == ["1"] and "MemoryError" in ended.err
+    frame = {"on_mount": "on_mount", "a key": "action_refresh", "between two answers": "_unwanted"}
+    assert frame[where] in ended.err
+    if where == "between two answers":
+        assert "FetchResult(" not in ended.err, "what a server sent is not in the report after the first answer"
+
+
+ODD_ANSWER = """
+from cantus.tui.app import CantusTUI
+from cantus.tui.client import FetchResult
+class Client:
+    async def snapshot(self):
+        data = []
+        for _ in range(3000):
+            data = [data]
+        return FetchResult(ok=True, data={"sessions": data}, status=200)
+    async def health(self):
+        raise MemoryError
+    async def aclose(self):
+        pass
+app = CantusTUI(client=Client())
+app.run(headless=True)
+print(app.return_code)
+"""
+
+
+def test_an_answer_that_cannot_be_printed_does_not_keep_a_crash_from_ending_the_app() -> None:
+    """Stage 7, S1. From Python 3.12 on a server can nest its JSON like this, and Rich cannot draw it.
+
+    Before 3.12 Rich gives up on such data by itself, and the app ends in any case; there only the last
+    assertion tells whether the answer was in the report.
+    """
+    try:
+        ended = run(ODD_ANSWER, secrets=Secrets())
+    except subprocess.TimeoutExpired:
+        pytest.fail("the app did not end", pytrace=False)
+    assert ended.out.split() == ["1"]
+    assert "Traceback" in ended.err and "MemoryError" in ended.err
+    assert "FetchResult(" not in ended.err

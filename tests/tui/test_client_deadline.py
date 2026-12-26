@@ -484,7 +484,7 @@ async def test_a_token_that_becomes_unusable_is_not_taken_for_something_else(
     client = IntrospectionClient("http://127.0.0.1:9", auth_mode="bearer", timeout=T)
     monkeypatch.setenv("CANTUS_SERVE_BEARER_TOKEN", "天")
 
-    with pytest.raises(UnicodeEncodeError):
+    with pytest.raises(ValueError, match="^CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header$"):
         await call(client, name)
 
 

@@ -6,6 +6,7 @@ section 3; the number of presses is the spec's (AC-17 to AC-19).
 
 from __future__ import annotations
 
+import base64
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
@@ -16,6 +17,7 @@ SLOWEST_CONTROL = 0.3  # the same for `control`, whose server answers at once
 FEWEST = 20  # digit presses that make a measurement
 LATE_READING = 0.2  # seconds a screen may be read after the time a scenario names
 DIGITS = "12345"
+VARIABLES = {"bearer": "CANTUS_SERVE_BEARER_TOKEN", "api-key": "CANTUS_SERVE_API_KEY"}
 
 
 @dataclass(frozen=True)
@@ -194,6 +196,51 @@ def redirect(name: str, outputs: Sequence[str], secret: str) -> Measured:
     """
     times = max(re.sub(r"[\s\u2500-\u257f|]", "", text).count(secret) for text in outputs)
     return Measured(name, failed=[f"the credential is {times} times in the output"] if times else [])
+
+
+def times(output: str, secrets: Mapping[str, str]) -> dict[str, int]:
+    """How often each secret is in the output: as it is, a password in its parts, and the login in base64.
+
+    A crash is drawn in boxes, which can break a secret over two lines, so frames and spaces do not count.
+    """
+    text = re.sub(r"[\s\u2500-\u257f|]", "", output)
+    found = {name: max(text.count(part) for part in secret.split("/")) for name, secret in secrets.items()}
+    if "password" in secrets:
+        for end in (secrets["password"], ""):
+            login = f"{secrets.get('user', 'user')}:{end}"
+            found["password" if end else "user"] = found.get("password" if end else "user", 0) + text.count(
+                base64.b64encode(login.encode()).decode()
+            )
+    return found
+
+
+def failure(
+    name: str, ends: Mapping[str, tuple[str, Quit]], secrets: Mapping[str, str], *, line: str = "", words: Sequence[str] = ()
+) -> Measured:
+    """`cantus tui` ended by itself in every mode; ``ends`` has all that each terminal showed.
+
+    With ``line`` it has to say that, with the mode's variable for ``VARIABLE``, without a traceback.
+    Without one it has to be a crash: a traceback with a frame of the client, and ``words``.
+    """
+    unmet = [f"the {secret} is empty" for secret, value in secrets.items() if not value]
+    failed: list[str] = []
+    for mode, (output, end) in ends.items():
+        if end.status in ("126", "127"):
+            unmet.append(f"{mode}: the command could not be started")
+            continue
+        found = [f"{secret} {n} times" for secret, n in times(output, secrets).items() if n and secrets[secret]]
+        said = " ".join(re.sub(r"[\u2500-\u257f]", " ", output).split())
+        if line:
+            found += [] if line.replace("VARIABLE", VARIABLES.get(mode, "")) in said else ["the line is missing"]
+            found += ["a traceback"] if "Traceback" in output else []
+        else:
+            found += [f"{word} is missing" for word in ("Traceback", "cantus/tui/client.py", *words) if word not in said]
+        if end.seconds is None:
+            found.append("the program did not end")
+        elif end.status != "1":
+            found.append(f"exit status {end.status}, not 1")
+        failed += [f"{mode}: {what}" for what in found]
+    return Measured(name, unmet=unmet, failed=failed)
 
 
 def real_server(calls: Sequence[int | None], traces: Sequence[str], own: Sequence[Sequence[str]]) -> Measured:

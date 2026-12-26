@@ -26,7 +26,8 @@ PROBE=.proj.specs/0005-tui-availability/reports/stage8-probe
 
 - It refuses an editable install, a wheel that is not the installed one, and a commit whose `cantus/*.py`
   are not the installed ones.
-- Without names every scenario runs but `label`, which can use a gigabyte on a build without a fix.
+- Without names every scenario runs but `label`, which can use a gigabyte on a build without a fix, and `socks-crash`,
+  which needs an environment with the package `socksio`; `proxy-socks5` needs one without it.
   `control` always runs, and without a good `control` nothing counts.
 - A full run takes about three minutes. The exit status is 0 when every scenario passed.
 - AC-19 wants the four `quit-` scenarios on Python 3.13 **and** 3.10: run them again, by name, with a 3.10
@@ -48,7 +49,9 @@ PROBE=.proj.specs/0005-tui-availability/reports/stage8-probe
   `many-cells` is the slowest answer the attack on T-0056 found.
 - **A text that must be gone,** as in `loading`: a method of `Bench` and a function in `verdict.py`. It first has to see that text on the screen; without that
   the verdict is `NOT VERIFIED`.
-- **Another kind,** such as a crash: a method of `Bench` beside `bad_token`, its name in `SPECIAL`, and a function
+- **A failure:** a `Failure` in `FAILURES` of `run.py`: what the program is given, and the line that it has to say, or
+  the words of a crash. It counts the secrets, which are made for the run.
+- **Another kind,** such as `redirect`: a method of `Bench` beside `bad_token`, its name in `SPECIAL`, and a function
   in `verdict.py` with its tests.
 
 Texts that wait for a decision are added by the ticket that decides them.

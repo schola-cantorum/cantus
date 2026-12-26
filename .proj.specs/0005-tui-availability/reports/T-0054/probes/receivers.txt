@@ -1,0 +1,86 @@
+httpx 0.29.0 python 3.13.11 darwin
+== 1 proxy and an address on this machine: variant | auth | setting | target | result | proxy got | server got
+  today | bearer | HTTP_PROXY=<proxy> | 127.0.0.1 | 200 | TOKEN | -
+  today | api-key | HTTP_PROXY=<proxy> | 127.0.0.1 | 200 | TOKEN | -
+  today | bearer | ALL_PROXY=<proxy> | 127.0.0.1 | 200 | TOKEN | -
+  today | bearer | HTTP_PROXY=<proxy> | localhost | 200 | TOKEN | -
+  today | bearer | HTTP_PROXY=<proxy> NO_PROXY=localhost | 127.0.0.1 | 200 | TOKEN | -
+  today | bearer | HTTP_PROXY=<proxy> NO_PROXY=localhost | localhost | 200 | - | TOKEN
+  today | bearer | HTTP_PROXY=<proxy> NO_PROXY=127.0.0.1 | 127.0.0.1 | 200 | - | TOKEN
+  today | bearer | HTTP_PROXY=<proxy> NO_PROXY=127.0.0.1 | localhost | 200 | TOKEN | -
+  today | bearer | HTTP_PROXY=<proxy> NO_PROXY=127.0.0.0/8 | 127.0.0.1 | 200 | TOKEN | -
+  today | bearer | HTTP_PROXY=<proxy> NO_PROXY=localhost,fe80::/10 | 127.0.0.1 | raises InvalidURL | - | -
+  today | bearer | HTTP_PROXY=<proxy> NO_PROXY=* | 127.0.0.1 | 200 | - | TOKEN
+  today | bearer | ALL_PROXY=socks5://127.0.0.1:9 | 127.0.0.1 | raises ImportError | - | -
+  today | bearer | HTTP_PROXY=http://127.0.0.1:abc | 127.0.0.1 | raises InvalidURL | - | -
+  loopback-direct | bearer | HTTP_PROXY=<proxy> | 127.0.0.1 | 200 | - | TOKEN
+  loopback-direct | api-key | HTTP_PROXY=<proxy> | 127.0.0.1 | 200 | - | TOKEN
+  loopback-direct | bearer | ALL_PROXY=<proxy> | 127.0.0.1 | 200 | - | TOKEN
+  loopback-direct | bearer | HTTP_PROXY=<proxy> | localhost | 200 | - | TOKEN
+  loopback-direct | bearer | HTTP_PROXY=<proxy> NO_PROXY=localhost | 127.0.0.1 | 200 | - | TOKEN
+  loopback-direct | bearer | HTTP_PROXY=<proxy> NO_PROXY=localhost | localhost | 200 | - | TOKEN
+  loopback-direct | bearer | HTTP_PROXY=<proxy> NO_PROXY=127.0.0.1 | 127.0.0.1 | 200 | - | TOKEN
+  loopback-direct | bearer | HTTP_PROXY=<proxy> NO_PROXY=127.0.0.1 | localhost | 200 | - | TOKEN
+  loopback-direct | bearer | HTTP_PROXY=<proxy> NO_PROXY=127.0.0.0/8 | 127.0.0.1 | 200 | - | TOKEN
+  loopback-direct | bearer | HTTP_PROXY=<proxy> NO_PROXY=localhost,fe80::/10 | 127.0.0.1 | 200 | - | TOKEN
+  loopback-direct | bearer | HTTP_PROXY=<proxy> NO_PROXY=* | 127.0.0.1 | 200 | - | TOKEN
+  loopback-direct | bearer | ALL_PROXY=socks5://127.0.0.1:9 | 127.0.0.1 | 200 | - | TOKEN
+  loopback-direct | bearer | HTTP_PROXY=http://127.0.0.1:abc | 127.0.0.1 | 200 | - | TOKEN
+  never | bearer | HTTP_PROXY=<proxy> | 127.0.0.1 | 200 | - | TOKEN
+  never | api-key | HTTP_PROXY=<proxy> | 127.0.0.1 | 200 | - | TOKEN
+  never | bearer | ALL_PROXY=<proxy> | 127.0.0.1 | 200 | - | TOKEN
+  never | bearer | HTTP_PROXY=<proxy> | localhost | 200 | - | TOKEN
+  never | bearer | HTTP_PROXY=<proxy> NO_PROXY=localhost | 127.0.0.1 | 200 | - | TOKEN
+  never | bearer | HTTP_PROXY=<proxy> NO_PROXY=localhost | localhost | 200 | - | TOKEN
+  never | bearer | HTTP_PROXY=<proxy> NO_PROXY=127.0.0.1 | 127.0.0.1 | 200 | - | TOKEN
+  never | bearer | HTTP_PROXY=<proxy> NO_PROXY=127.0.0.1 | localhost | 200 | - | TOKEN
+  never | bearer | HTTP_PROXY=<proxy> NO_PROXY=127.0.0.0/8 | 127.0.0.1 | 200 | - | TOKEN
+  never | bearer | HTTP_PROXY=<proxy> NO_PROXY=localhost,fe80::/10 | 127.0.0.1 | 200 | - | TOKEN
+  never | bearer | HTTP_PROXY=<proxy> NO_PROXY=* | 127.0.0.1 | 200 | - | TOKEN
+  never | bearer | ALL_PROXY=socks5://127.0.0.1:9 | 127.0.0.1 | 200 | - | TOKEN
+  never | bearer | HTTP_PROXY=http://127.0.0.1:abc | 127.0.0.1 | 200 | - | TOKEN
+== 2 another address (names that cannot exist; no lookup leaves the process)
+  today | http, HTTP_PROXY | 200 | proxy got TOKEN | server got - | names looked up []
+  today | https, HTTPS_PROXY + SSL_CERT_FILE (proxy leads to a certificate for localhost) | ConnectError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: H | proxy got request, no token | server got - | names looked up []
+  today | https://localhost, no proxy, SSL_CERT_FILE | 200 | proxy got - | server got TOKEN | names looked up []
+  today | https://localhost, no proxy, without SSL_CERT_FILE | ConnectError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: s | proxy got - | server got - | names looked up []
+  today | https://localhost, HTTPS_PROXY + SSL_CERT_FILE | 200 | proxy got request, no token | server got TOKEN | names looked up []
+  today | missing SSL_CERT_FILE, http | raises FileNotFoundError | proxy got - | server got - | names looked up []
+  today | .netrc for this host, auth none | 200 | Authorization sent: | False
+  loopback-direct | http, HTTP_PROXY | 200 | proxy got TOKEN | server got - | names looked up []
+  loopback-direct | https, HTTPS_PROXY + SSL_CERT_FILE (proxy leads to a certificate for localhost) | ConnectError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: H | proxy got request, no token | server got - | names looked up []
+  loopback-direct | https://localhost, no proxy, SSL_CERT_FILE | 200 | proxy got - | server got TOKEN | names looked up []
+  loopback-direct | https://localhost, no proxy, without SSL_CERT_FILE | ConnectError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: s | proxy got - | server got - | names looked up []
+  loopback-direct | https://localhost, HTTPS_PROXY + SSL_CERT_FILE | 200 | proxy got - | server got TOKEN | names looked up []
+  loopback-direct | missing SSL_CERT_FILE, http | raises FileNotFoundError | proxy got - | server got - | names looked up []
+  loopback-direct | .netrc for this host, auth none | 200 | Authorization sent: | False
+  never | http, HTTP_PROXY | ConnectError: [Errno 8] blocked by the measurement | proxy got - | server got - | names looked up ['server.invalid']
+  never | https, HTTPS_PROXY + SSL_CERT_FILE (proxy leads to a certificate for localhost) | ConnectError: [Errno 8] blocked by the measurement | proxy got - | server got - | names looked up ['server.invalid']
+  never | https://localhost, no proxy, SSL_CERT_FILE | 200 | proxy got - | server got TOKEN | names looked up []
+  never | https://localhost, no proxy, without SSL_CERT_FILE | ConnectError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: s | proxy got - | server got - | names looked up []
+  never | https://localhost, HTTPS_PROXY + SSL_CERT_FILE | 200 | proxy got - | server got TOKEN | names looked up []
+  never | missing SSL_CERT_FILE, http | raises FileNotFoundError | proxy got - | server got - | names looked up []
+  never | .netrc for this host, auth none | 200 | Authorization sent: | False
+  never+ssl | http, HTTP_PROXY | ConnectError: [Errno 8] blocked by the measurement | proxy got - | server got - | names looked up ['server.invalid']
+  never+ssl | https, HTTPS_PROXY + SSL_CERT_FILE (proxy leads to a certificate for localhost) | ConnectError: [Errno 8] blocked by the measurement | proxy got - | server got - | names looked up ['server.invalid']
+  never+ssl | https://localhost, no proxy, SSL_CERT_FILE | ConnectError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: s | proxy got - | server got - | names looked up []
+  never+ssl | https://localhost, no proxy, without SSL_CERT_FILE | ConnectError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: s | proxy got - | server got - | names looked up []
+  never+ssl | https://localhost, HTTPS_PROXY + SSL_CERT_FILE | ConnectError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: s | proxy got - | server got - | names looked up []
+  never+ssl | missing SSL_CERT_FILE, http | 200 | proxy got - | server got TOKEN | names looked up []
+  never+ssl | .netrc for this host, auth none | 200 | Authorization sent: | False
+== 3 localhost: variant | listeners | result | 127.0.0.1 got | [::1] got | Host header
+  today | bearer | both | 200 | - | TOKEN | ['Host: localhost:<port>']
+  today | bearer | v4 only | 200 | TOKEN | - | ['Host: localhost:<port>']
+  today | bearer | v6 only | 200 | - | TOKEN | ['Host: localhost:<port>']
+  today | api-key | both | 200 | - | TOKEN | ['Host: localhost:<port>']
+  today | api-key | v4 only | 200 | TOKEN | - | ['Host: localhost:<port>']
+  today | api-key | v6 only | 200 | - | TOKEN | ['Host: localhost:<port>']
+  rewrite | bearer | both | 200 | TOKEN | - | ['Host: 127.0.0.1:<port>']
+  rewrite | bearer | v4 only | 200 | TOKEN | - | ['Host: 127.0.0.1:<port>']
+  rewrite | bearer | v6 only | ConnectError: All connection attempts failed | - | - | []
+  rewrite | api-key | both | 200 | TOKEN | - | ['Host: 127.0.0.1:<port>']
+  rewrite | api-key | v4 only | 200 | TOKEN | - | ['Host: 127.0.0.1:<port>']
+  rewrite | api-key | v6 only | ConnectError: All connection attempts failed | - | - | []
+  rewrite | https, certificate names localhost and 127.0.0.1 | 200
+  today | https, certificate names localhost only | 200
+  rewrite | https, certificate names localhost only | ConnectError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: I

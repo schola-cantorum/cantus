@@ -115,6 +115,17 @@ async def _wait_until_ended(worker: Worker[Any]) -> None:
         await worker.wait()
 
 
+class _Kept:
+    """An answer that has to wait for the next one, without a ``repr`` that shows it.
+
+    When a request ends in a crash, Textual prints the variables of every frame. A server can nest its
+    answer so deeply that this fails, and then the app would go on.
+    """
+
+    def __init__(self, result: FetchResult) -> None:
+        self.result = result
+
+
 class _Selection(NamedTuple):
     """What is under the cursor of the Sessions table, in a form that tells one selection from the next.
 
@@ -254,12 +265,13 @@ class CantusTUI(App[None]):
     async def _fetch(self) -> None:
         """Fetch the roll-up + health and update the panes (no pause check)."""
         assert self._client is not None  # set in on_mount before any fetch
-        snap = await self._client.snapshot()
+        kept = _Kept(await self._client.snapshot())
         if self._unwanted():
             return
         health = await self._client.health()
         if self._unwanted():
             return
+        snap = kept.result
         # No ``await`` from here to the end: neither a key nor a selection may see half a refresh.
         # Only repaint from a snapshot that arrived whole, so an outage, or a body that is not
         # an object at all, retains the most recently fetched rows instead of blanking them.
