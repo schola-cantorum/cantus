@@ -1,4 +1,4 @@
-build: Python 3.13.11 cantus-agent 0.7.1 textual 8.2.8 httpx 0.29.0 httpcore 1.0.9 anyio 4.16.0 sha256 of cantus/tui/*.py 4414f4bd33a4aae6
+build: Python 3.13.11, cantus-agent 0.7.1, textual 8.2.8, httpx 0.29.0, httpcore 1.0.9, anyio 4.16.0, sha256 of cli.py and tui/*.py 325faaa14822b709
 exports: [] None
 timeout=None: built IntrospectionClient(url='http://127.0.0.1:9', auth_mode='none')
 timeout=inf: built IntrospectionClient(url='http://127.0.0.1:9', auth_mode='none')

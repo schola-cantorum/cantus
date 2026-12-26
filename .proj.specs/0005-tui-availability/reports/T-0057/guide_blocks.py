@@ -1,11 +1,12 @@
-"""Run every code block of a migration guide on the old release and on a build of the new one.
+"""Run every code block of the 0.7.2 migration guide on the old release and on a build of the new one.
 
-    .venv/bin/python guide_blocks.py <guide> <old python> <new python>
+    .venv/bin/python guide_blocks.py <old python> <new python>
 
-The repository's own test (tests/docs/guide.py) can run the new build only, so the first output of a
-series, what the old release prints, is checked here. Each block runs alone, in a subprocess in an empty
-folder, under the page runner's preamble (no sockets), without the checkout on its path.
-Exit status 0 when every output is the one the guide gives.
+The repository's own test runs the new side only (tests/docs/test_migration_guide_0_7_2.py); this one uses
+its comparison, and adds what the old release prints. Three runs for each series: the before block on
+both, the after block on the new one. Each block runs alone, in an empty folder, under the page runner's
+preamble (no sockets), without the checkout on its path. Exit status 0 when every run ends and prints as the
+guide says.
 """
 
 from __future__ import annotations
@@ -17,63 +18,52 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[3]))
 
-from tests.docs.guide import SERIES, _printed_lines, _series, check_format, parse_guide  # noqa: E402
-from tests.docs.pages import Fence, ParsedPage, PythonBlock  # noqa: E402
-from tests.docs.runner import build_page_script  # noqa: E402
+from tests.docs.pages import Fence  # noqa: E402
+from tests.docs.runner import RunResult  # noqa: E402
+from tests.docs.test_migration_guide_0_7_2 import ENDS, _entries, lines, problems, script  # noqa: E402
 
 
-def run(python: str, block: Fence) -> list[str]:
-    page = ParsedPage(fences=[block], python_blocks=[PythonBlock(0, block, None, [])], malformed=[])
+def run(python: str, *what: str, cwd: str) -> RunResult:
+    env = {"PATH": os.environ["PATH"], "HOME": cwd}
+    done = subprocess.run(
+        [python, "-B", "-s", "-X", "utf8", *what],
+        cwd=cwd, env=env, capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL,
+    )
+    return RunResult(done.returncode, done.stdout, done.stderr)
+
+
+def check(job: tuple[str, str, Fence, Fence, int, str]) -> bool:
+    name, python, block, said, status, stream = job
     with tempfile.TemporaryDirectory() as folder:
-        script = Path(folder) / "page.py"
-        script.write_text(build_page_script(page).source, encoding="utf-8")
-        env = {"PATH": os.environ["PATH"], "HOME": folder}
-        done = subprocess.run(
-            [python, "-B", "-s", "-X", "utf8", str(script)],
-            cwd=folder, env=env, capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL,
-        )
-    lines = _printed_lines(done.stdout)
-    if done.returncode:
-        lines.append(done.stderr.strip().split("\n")[-1])
-    return lines
+        page = Path(folder) / "page.py"
+        page.write_text(script(block), encoding="utf-8")
+        result = run(python, str(page), cwd=folder)
+    found = problems(result, said, status, stream)
+    print("FAIL" if found else "ok  ", f"{name}: status {result.returncode};",
+          f"stdout {lines(result.stdout)}; stderr ends with {lines(result.stderr)[-1:]}", *found)
+    return not found
 
 
-def version(python: str) -> str:
-    code = "import cantus, sys; from importlib.metadata import version as v; print(cantus.__version__, 'Python', sys.version.split()[0], 'textual', v('textual'), 'httpx', v('httpx'))"
-    return subprocess.run([python, "-I", "-c", code], capture_output=True, text=True, cwd="/").stdout.strip()
-
-
-def main(path: str, old: str, new: str) -> int:
-    guide = parse_guide(Path(path).read_text(encoding="utf-8"))
-    print("old:", version(old))
-    print("new:", version(new))
-    problems = check_format(guide)
+def main(old: str, new: str) -> int:
+    for side, python in (("old", old), ("new", new)):
+        print(f"{side}:", run(python, str(HERE / "identity.py"), cwd="/").stdout.strip())
+    entries = _entries()
     jobs = []
-    for entry in guide.entries:
-        for number, fences in enumerate(_series(entry), start=1):
-            if tuple(fence.info for fence in fences) != SERIES:
-                continue
-            before, was, refused, after, output = fences
-            name = f"{entry.id}.{number}"
-            jobs += [
-                (f"{name} before on old", old, before, was),
-                (f"{name} before on new", new, before, refused),
-                (f"{name} after  on new", new, after, output),
-            ]
+    for entry, ends in ENDS.items():
+        before, was, refused, after, output = entries[entry].series_fences
+        jobs += [
+            (f"{entry} before on old", old, before, was, 0, "stdout"),
+            (f"{entry} before on new", new, before, refused, *ends),
+            (f"{entry} after on new", new, after, output, 0, "stdout"),
+        ]
     with ThreadPoolExecutor(max_workers=4) as pool:
-        found = list(pool.map(lambda job: run(job[1], job[2]), jobs))
-    for (name, _, _, said), printed in zip(jobs, found):
-        good = printed == _printed_lines("\n".join(said.lines))
-        print("ok  " if good else "FAIL", name, "->", " | ".join(printed))
-        if not good:
-            problems.append(name)
-    for problem in problems:
-        print("problem:", problem)
-    print(f"{guide.series} series, {guide.exempt} exempt, {guide.prose} prose; {len(problems)} problems")
-    return 1 if problems else 0
+        good = list(pool.map(check, jobs))
+    print(f"{sum(good)} of {len(good)} runs as the guide says")
+    return 0 if all(good) else 1
 
 
 if __name__ == "__main__":
-    sys.exit(main(*sys.argv[1:4]))
+    sys.exit(main(*sys.argv[1:3]))

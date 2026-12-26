@@ -1,54 +1,60 @@
-old: 0.7.1 Python 3.13.11 textual 8.2.8 httpx 0.29.0
-new: 0.7.1 Python 3.13.11 textual 8.2.8 httpx 0.29.0
-ok   C1.1 before on old -> the dashboard was closed
-ok   C1.1 before on new -> cantus tui: error: --url is not an address that can be used; check the host and the port
-ok   C1.1 after  on new -> the dashboard failed with status 1
-ok   N1.1 before on old -> built
-ok   N1.1 before on new -> ValueError: timeout has to be a finite number of seconds above 0
-ok   N1.1 after  on new -> built
-ok   N3.1 before on old -> set the token again
-ok   N3.1 before on new -> ValueError: CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header
-ok   N3.1 after  on new -> set the token again
-ok   N5.1 before on old -> already closed
-ok   N5.1 before on new -> asked the server
-ok   N5.1 after  on new -> client closed
-ok   A1.1 before on old -> runs: 1
-ok   A1.1 before on new -> runs: 0
-ok   A1.1 after  on new -> runs: 1
-ok   A2.1 before on old -> the client failed: no canned answer
-ok   A2.1 before on new -> textual.worker.WorkerFailed: Worker raised exception: LookupError('no canned answer')
-ok   A2.1 after  on new -> the client failed: no canned answer
-ok   P1.1 before on old -> [1499] action :: demo :: ok
-ok   P1.1 before on new -> … 500 more not shown
-ok   P1.1 after  on new -> [1499] action :: demo :: ok
-ok   P2.1 before on old -> My tools
-ok   P2.1 before on new -> Tools
-ok   P2.1 after  on new -> My tools
-8 series, 1 exempt, 10 prose; 0 problems
-old: 0.7.1 Python 3.10.19 textual 8.2.8 httpx 0.29.0
-new: 0.7.1 Python 3.10.19 textual 8.2.8 httpx 0.29.0
-ok   C1.1 before on old -> the dashboard was closed
-ok   C1.1 before on new -> cantus tui: error: --url is not an address that can be used; check the host and the port
-ok   C1.1 after  on new -> the dashboard failed with status 1
-ok   N1.1 before on old -> built
-ok   N1.1 before on new -> ValueError: timeout has to be a finite number of seconds above 0
-ok   N1.1 after  on new -> built
-ok   N3.1 before on old -> set the token again
-ok   N3.1 before on new -> ValueError: CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header
-ok   N3.1 after  on new -> set the token again
-ok   N5.1 before on old -> already closed
-ok   N5.1 before on new -> asked the server
-ok   N5.1 after  on new -> client closed
-ok   A1.1 before on old -> runs: 1
-ok   A1.1 before on new -> runs: 0
-ok   A1.1 after  on new -> runs: 1
-ok   A2.1 before on old -> the client failed: no canned answer
-ok   A2.1 before on new -> textual.worker.WorkerFailed: Worker raised exception: LookupError('no canned answer')
-ok   A2.1 after  on new -> the client failed: no canned answer
-ok   P1.1 before on old -> [1499] action :: demo :: ok
-ok   P1.1 before on new -> … 500 more not shown
-ok   P1.1 after  on new -> [1499] action :: demo :: ok
-ok   P2.1 before on old -> My tools
-ok   P2.1 before on new -> Tools
-ok   P2.1 after  on new -> My tools
-8 series, 1 exempt, 10 prose; 0 problems
+old: Python 3.13.11, cantus-agent 0.7.1, textual 8.2.8, httpx 0.29.0, httpcore 1.0.9, anyio 4.16.0, sha256 of cli.py and tui/*.py 325faaa14822b709
+new: Python 3.13.11, cantus-agent 0.7.1, textual 8.2.8, httpx 0.29.0, httpcore 1.0.9, anyio 4.16.0, sha256 of cli.py and tui/*.py 62dfcaaa576520a5
+ok   N1 before on old: status 0; stdout ['built']; stderr ends with []
+ok   N1 before on new: status 1; stdout []; stderr ends with ['ValueError: timeout has to be a finite number of seconds above 0']
+ok   C1 after on new: status 0; stdout ['the dashboard failed with status 1']; stderr ends with ['cantus tui: error: --url is not an address that can be used; check the host and the port']
+ok   C1 before on new: status 1; stdout []; stderr ends with ['cantus tui: error: --url is not an address that can be used; check the host and the port']
+ok   N3 before on old: status 0; stdout ['set the token again']; stderr ends with []
+ok   N1 after on new: status 0; stdout ['built']; stderr ends with []
+ok   N3 before on new: status 1; stdout []; stderr ends with ['ValueError: CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header']
+ok   C1 before on old: status 0; stdout ['the dashboard was closed']; stderr ends with ["InvalidURL: Invalid port: 'abc'"]
+ok   N3 after on new: status 0; stdout ['set the token again']; stderr ends with []
+ok   N5 before on new: status 0; stdout ['asked the server']; stderr ends with []
+ok   N5 before on old: status 0; stdout ['already closed']; stderr ends with []
+ok   N5 after on new: status 0; stdout ['client closed']; stderr ends with []
+ok   A1 before on new: status 0; stdout ['runs: 0']; stderr ends with []
+ok   A2 before on old: status 0; stdout ['the client failed: no canned answer']; stderr ends with ['LookupError: no canned answer']
+ok   A2 before on new: status 1; stdout []; stderr ends with ["textual.worker.WorkerFailed: Worker raised exception: LookupError('no canned answer')"]
+ok   A1 before on old: status 0; stdout ['runs: 1']; stderr ends with []
+ok   A1 after on new: status 0; stdout ['runs: 1']; stderr ends with []
+ok   A2 after on new: status 0; stdout ['the client failed: no canned answer']; stderr ends with ['LookupError: no canned answer']
+ok   P1 before on old: status 0; stdout ['[1499] action :: demo :: ok']; stderr ends with []
+ok   A4 before on old: status 0; stdout ["followed: ['run-1']"]; stderr ends with []
+ok   A4 before on new: status 0; stdout ['followed: []']; stderr ends with []
+ok   A4 after on new: status 0; stdout ["followed: ['run-1']"]; stderr ends with []
+ok   P1 before on new: status 0; stdout ['… 500 more not shown']; stderr ends with []
+ok   P1 after on new: status 0; stdout ['[1499] action :: demo :: ok']; stderr ends with []
+ok   P2 before on old: status 0; stdout ['My tools']; stderr ends with []
+ok   P2 before on new: status 0; stdout ['Tools']; stderr ends with []
+ok   P2 after on new: status 0; stdout ['My tools']; stderr ends with []
+27 of 27 runs as the guide says
+old: Python 3.10.19, cantus-agent 0.7.1, textual 8.2.8, httpx 0.29.0, httpcore 1.0.9, anyio 4.16.0, sha256 of cli.py and tui/*.py 325faaa14822b709
+new: Python 3.10.19, cantus-agent 0.7.1, textual 8.2.8, httpx 0.29.0, httpcore 1.0.9, anyio 4.16.0, sha256 of cli.py and tui/*.py 62dfcaaa576520a5
+ok   N1 before on old: status 0; stdout ['built']; stderr ends with []
+ok   N1 before on new: status 1; stdout []; stderr ends with ['ValueError: timeout has to be a finite number of seconds above 0']
+ok   C1 after on new: status 0; stdout ['the dashboard failed with status 1']; stderr ends with ['cantus tui: error: --url is not an address that can be used; check the host and the port']
+ok   C1 before on new: status 1; stdout []; stderr ends with ['cantus tui: error: --url is not an address that can be used; check the host and the port']
+ok   N1 after on new: status 0; stdout ['built']; stderr ends with []
+ok   N3 before on old: status 0; stdout ['set the token again']; stderr ends with []
+ok   N3 before on new: status 1; stdout []; stderr ends with ['ValueError: CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header']
+ok   N3 after on new: status 0; stdout ['set the token again']; stderr ends with []
+ok   N5 before on old: status 0; stdout ['already closed']; stderr ends with []
+ok   N5 before on new: status 0; stdout ['asked the server']; stderr ends with []
+ok   C1 before on old: status 0; stdout ['the dashboard was closed']; stderr ends with ["InvalidURL: Invalid port: 'abc'"]
+ok   N5 after on new: status 0; stdout ['client closed']; stderr ends with []
+ok   A1 before on new: status 0; stdout ['runs: 0']; stderr ends with []
+ok   A2 before on old: status 0; stdout ['the client failed: no canned answer']; stderr ends with ['LookupError: no canned answer']
+ok   A2 before on new: status 1; stdout []; stderr ends with ["textual.worker.WorkerFailed: Worker raised exception: LookupError('no canned answer')"]
+ok   A1 before on old: status 0; stdout ['runs: 1']; stderr ends with []
+ok   A1 after on new: status 0; stdout ['runs: 1']; stderr ends with []
+ok   A2 after on new: status 0; stdout ['the client failed: no canned answer']; stderr ends with ['LookupError: no canned answer']
+ok   P1 before on old: status 0; stdout ['[1499] action :: demo :: ok']; stderr ends with []
+ok   A4 before on old: status 0; stdout ["followed: ['run-1']"]; stderr ends with []
+ok   P1 before on new: status 0; stdout ['… 500 more not shown']; stderr ends with []
+ok   A4 before on new: status 0; stdout ['followed: []']; stderr ends with []
+ok   A4 after on new: status 0; stdout ["followed: ['run-1']"]; stderr ends with []
+ok   P1 after on new: status 0; stdout ['[1499] action :: demo :: ok']; stderr ends with []
+ok   P2 before on new: status 0; stdout ['Tools']; stderr ends with []
+ok   P2 before on old: status 0; stdout ['My tools']; stderr ends with []
+ok   P2 after on new: status 0; stdout ['My tools']; stderr ends with []
+27 of 27 runs as the guide says

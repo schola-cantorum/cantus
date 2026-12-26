@@ -3,7 +3,7 @@ id: T-0057
 title: Changelog, migration guide and one full harness run for the epic
 epic: 0005-tui-availability
 status: processing
-blocked_by: [T-0052, T-0053, T-0054, T-0049, T-0055, T-0056, T-0042]
+blocked_by: [T-0052, T-0053, T-0054, T-0049, T-0055, T-0056, T-0042, T-0068]
 ---
 
 ## Context
@@ -51,4 +51,4 @@ AC-17, AC-18 and AC-19 together on one build, `quit-` scenarios on Python 3.13 a
 - 2026-12-26: every contract item of the epic, its place, and the reason where it has none: `.proj.specs/0005-tui-availability/reports/T-0057/contract-items.md`. That file is the list that the acceptance criterion asks for "here".
 - 2026-12-26, **T-0052's contract list missed an item:** `IntrospectionClient` is tied to asyncio now. In 0.7.1 it also worked under Trio, which was never documented; a request there now raises `RuntimeError: no running event loop` (`reports/T-0057/trio_probe.py`, both builds). Found by Codex in a review of the merged epic.
   **The user keeps it so,** reported by the coordinating session. The proposal put to them: `IntrospectionClient` stays tied to asyncio, and the guide says that it needs asyncio. Answer: 「照建議維持 asyncio，繼續做 epic」. T-0052's ticket is not changed.
-- 2026-12-26, merge note for T-0054: **merged** as `1d5e8e4` (pull request 120, squash), same tree as its head `799cbdc`. Question: 「要核准把 T-0054 的 PR（120 號，版本 `799cbdc`）合入 main 嗎？」 Answer: 「核准合入」. It covers that merge only.
+- 2026-12-26: the test plan, `reports/T-0057/test-plan.md`, was settled by the coordinating session under the user's delegation, after a review of its own and one by Codex (`reports/T-0057/reviews.md`). The user has not read it.

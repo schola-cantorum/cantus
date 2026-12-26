@@ -1,4 +1,4 @@
-build: Python 3.13.11 cantus-agent 0.7.1 textual 8.2.8 httpx 0.29.0 httpcore 1.0.9 anyio 4.16.0 sha256 of cantus/tui/*.py b5e26184c8f45d5f
+build: Python 3.13.11, cantus-agent 0.7.1, textual 8.2.8, httpx 0.29.0, httpcore 1.0.9, anyio 4.16.0, sha256 of cli.py and tui/*.py 62dfcaaa576520a5
 exports: ['TIMED_OUT', 'TOO_LARGE', 'COMPRESSED'] LOADING_TEXT
 timeout=None: ValueError 'timeout has to be a finite number of seconds above 0'
 timeout=inf: ValueError 'timeout has to be a finite number of seconds above 0'

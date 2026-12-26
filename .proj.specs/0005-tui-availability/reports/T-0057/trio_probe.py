@@ -10,6 +10,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import anyio
+import identity
 
 from cantus.tui.client import IntrospectionClient
 
@@ -40,6 +41,7 @@ async def ask(url: str) -> str:
         await client.aclose()
 
 
+print(identity.build())
 server = HTTPServer(("127.0.0.1", 0), Server)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 for backend in ("asyncio", "trio"):

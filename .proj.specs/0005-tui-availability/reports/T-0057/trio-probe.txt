@@ -1,4 +1,9 @@
-0.7.1 asyncio: FetchResult(ok=True, data={}, error=None, status=200)
-0.7.1 trio: FetchResult(ok=True, data={}, error=None, status=200)
-main  asyncio: FetchResult(ok=True, data={}, error=None, status=200)
-main  trio: raises RuntimeError: no running event loop
+0.7.1
+Python 3.13.11, cantus-agent 0.7.1, textual 8.2.8, httpx 0.29.0, httpcore 1.0.9, anyio 4.16.0, sha256 of cli.py and tui/*.py 325faaa14822b709
+asyncio: FetchResult(ok=True, data={}, error=None, status=200)
+trio: FetchResult(ok=True, data={}, error=None, status=200)
+
+main
+Python 3.13.11, cantus-agent 0.7.1, textual 8.2.8, httpx 0.29.0, httpcore 1.0.9, anyio 4.16.0, sha256 of cli.py and tui/*.py 62dfcaaa576520a5
+asyncio: FetchResult(ok=True, data={}, error=None, status=200)
+trio: raises RuntimeError: no running event loop

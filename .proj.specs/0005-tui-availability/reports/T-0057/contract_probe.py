@@ -9,16 +9,14 @@ from __future__ import annotations
 
 import asyncio
 import gzip
-import hashlib
 import json
 import os
 import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from importlib.metadata import version
-from pathlib import Path
 
+import identity
 from textual.app import App
 from textual.widgets import DataTable
 
@@ -292,17 +290,8 @@ async def broken_client() -> None:
         say("a client that raises", type(exc).__name__, "error", repr(getattr(exc, "error", None)), "return code", app.return_code)
 
 
-def build() -> None:
-    """Which code this is: `cantus.__version__` is 0.7.1 on both."""
-    code = hashlib.sha256()
-    for path in sorted(Path(c.__file__).parent.glob("*.py")):
-        code.update(path.read_bytes())
-    libraries = [f"{name} {version(name)}" for name in ("cantus-agent", "textual", "httpx", "httpcore", "anyio")]
-    say("build", "Python", sys.version.split()[0], *libraries, "sha256 of cantus/tui/*.py", code.hexdigest()[:16])
-
-
 def main() -> None:
-    build()
+    say("build", identity.build())
     say("exports", [name for name in ("TIMED_OUT", "TOO_LARGE", "COMPRESSED") if hasattr(c, name)], getattr(w, "LOADING_TEXT", None) and "LOADING_TEXT")
     server = ThreadingHTTPServer(("127.0.0.1", 0), Server)
     threading.Thread(target=server.serve_forever, daemon=True).start()
