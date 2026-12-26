@@ -49,7 +49,7 @@ LINES = {
     "S3": ["不保留 cookie", "命令列：每個請求有 5 秒", "不能送出的 token 一律"], "S4": ["不等第一次刷新"],
     "S6": ["`(loading…)`", "只要那一列的 id"], "S8": ["LOADING_TEXT", "reachable=False"],
     "S9": ["每個 pane 最多顯示 1000", "最多回傳 1000 行"], "S10": ["圓角外框", "`· 12 hidden`"],
-    "S11": ["**命令列：token、", "`run_tui()` 在設定有誤"], "poll interval": ["只接受至少 0.01"], "Python": ["**預告："],
+    "S11": ["**命令列：token、", "`run_tui()` 在 token、網址"], "poll interval": ["只接受至少 0.01"], "Python": ["**預告："],
 }
 # The same for the guide: the entries that state it.
 ENTRIES = {

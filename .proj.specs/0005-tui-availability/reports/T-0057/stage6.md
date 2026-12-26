@@ -52,3 +52,25 @@
 | L17 | counts; two sentences missing in the plan's list; "known issues of `cantus tui`" | fixed |
 
 Row 12: the reviewer went through the seven lists entry by entry; the gaps were those of M3 and L10. Row 13: nothing found. Row 14: true and the same in both languages. Row 15: Standards, B15 and J6.
+
+## Review of the fixes
+
+One fresh `harness-reviewer` (`claude-opus-5-6`) on the diff of the shipped files, `734e830`..`ecca433`. Nothing high.
+
+| # | Finding | Disposition |
+|---|---|---|
+| D1 | CHANGELOG: `run_tui()` raises `SystemExit(1)` for "a wrong setting"; a wrong interval is a `ValueError` | fixed: the settings are named |
+| D2 | the TUI page still said "connect without the tunnel" first (F7) | fixed, both languages |
+| D3 | a wrong token starts and shows 401 | fixed: "cannot be used" |
+| D4 | that `[::1]` got wider was not said as a change | fixed in both records |
+| D5 | "works only with an httpcore inside this range" is not shown | fixed: not tested outside, and why 1.0.9 |
+| D6 | a sentence read as if 0.7.1 refused small values | fixed |
+| D7 | `nan` could hang 0.7.1 as well | fixed |
+| D8 | a URL such as `//host` never gets that far | fixed |
+| D9 | the comment on tokens said more than is true | fixed; one token made longer |
+| D10, D11 | records from before the merge of T-0068 | fixed: made again on the final wheel |
+| D12 | the coverage table | fixed: the ticket's Comments |
+| D13 | the system's proxy was read, not tried | said here and in the security report; the mechanism was found in T-0052 (C-2) |
+| D14, D15 | two sentences of the guide | fixed |
+
+These fixes are wording that the reviewer proposed, but for D4, D5 and D15; the coordinating session reads the finished texts.

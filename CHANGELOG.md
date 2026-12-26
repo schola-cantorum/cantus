@@ -6,7 +6,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-> `cantus tui` 在 0.7.2 有破壞性變更。單次回應超過 1 MiB，或 5 秒內沒有收完，TUI 會顯示錯誤；token、`--url`、proxy 或憑證檔有誤，或是當掉時，結束代碼從 0 改成 1；使用 `cantus.tui` Python API 的程式也可能要改。`~=0.7.0`、`>=0.7` 這類版本條件允許升級到這一版。想繼續使用 0.7.1，請指定完整版本號：`pip install "cantus-agent[tui]==0.7.1"`（uv 環境用 `uv pip install "cantus-agent[tui]==0.7.1"`）。但 0.7.1 當掉時可能印出 token，也可能對按鍵沒有反應，請先看 [TUI 頁](docs/site/zh-tw/tui.md)的 token 警告，並只連到自己信任的 server。修改前後的程式碼見 [`MIGRATION_v0.7.1_to_v0.7.2.md`](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md)。
+> `cantus tui` 在 0.7.2 有破壞性變更。單次回應超過 1 MiB，或 5 秒內沒有收完，TUI 會顯示錯誤；token、`--url`、proxy 設定或憑證檔不能用，或是當掉時，結束代碼從 0 改成 1；使用 `cantus.tui` Python API 的程式也可能要改。`~=0.7.0`、`>=0.7` 這類版本條件允許升級到這一版。想繼續使用 0.7.1，請指定完整版本號：`pip install "cantus-agent[tui]==0.7.1"`（uv 環境用 `uv pip install "cantus-agent[tui]==0.7.1"`）。但 0.7.1 當掉時可能印出 token，也可能對按鍵沒有反應，請先看 [TUI 頁](docs/site/zh-tw/tui.md)的 token 警告，並只連到自己信任的 server。修改前後的程式碼見 [`MIGRATION_v0.7.1_to_v0.7.2.md`](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md)。
 
 > **預告：v0.8.0 預計需要 Python 3.12 以上。** 0.7.2 仍支援 3.10 與 3.11，但 Python 3.10 已在 2026 年 10 月終止支援，請先準備升級。
 
@@ -14,8 +14,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 如果你只使用命令列，請先看本節標有「命令列」的項目。
 
-- **命令列：token、`--url`、proxy 設定或憑證檔有誤，或是當掉時，`cantus tui` 的結束代碼是 1**，以前是 0。啟動時就發現有誤的話，會在 stderr 印出一行 `cantus tui: error: …`，不會畫出畫面。token 結尾有空白或換行，也會在這時被拒絕（[C1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#a-failed-start-or-a-crash-ends-with-status-1-c1)）。([#120])
-- **命令列：`--poll-interval` 只接受至少 0.01 秒的有限數字**。設成其他值時，會印出用法和原因，結束代碼是 2。0.7.1 遇到負數會卡住；`0` 和 `inf` 能啟動，但不會自動刷新；比 0.01 小、以前能用的值也會被拒絕。想停止自動刷新，請按 `p`，或設成很大的數字，例如 `1e9`。`run_tui()` 與 `CantusTUI` 收到同樣的值會丟出 `ValueError`（[C2](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#the-poll-interval-has-to-be-at-least-001-seconds-c2)）。([#121])
+- **命令列：token、`--url`、proxy 設定或憑證檔不能用，或是當掉時，`cantus tui` 的結束代碼是 1**，以前是 0。啟動時就發現的話，會在 stderr 印出一行 `cantus tui: error: …`，不會畫出畫面。token 結尾有空白或換行，也會在這時被拒絕（[C1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#a-failed-start-or-a-crash-ends-with-status-1-c1)）。([#120])
+- **命令列：`--poll-interval` 只接受至少 0.01 秒的有限數字**。設成其他值時，會印出用法和原因，結束代碼是 2。比 0.01 小、以前能用的值也會被拒絕。在 0.7.1，負數會讓 TUI 卡住，`0` 和 `inf` 則不會自動刷新。想停止自動刷新，請按 `p`，或設成很大的數字，例如 `1e9`。`run_tui()` 與 `CantusTUI` 收到同樣的值會丟出 `ValueError`（[C2](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#the-poll-interval-has-to-be-at-least-001-seconds-c2)）。([#121])
 - **命令列：每個請求有 5 秒可以連線並收完回應，每個回應最多 1 MiB，而且不收壓縮過的回應**。超過時 TUI 會顯示錯誤，清單保留上一次的內容。如果 server 的 `/introspection` 超過 1 MiB，請少註冊一些 tool，或縮短說明；如果中間的 tunnel 或 proxy 會壓縮回應，請關掉壓縮；server 就在自己電腦上時，也可以不經過它連線（[C3](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#a-request-has-5-seconds-and-an-answer-1-mib-c3)）。([#100], [#110])
 - **Python：`IntrospectionClient`**
   - `IntrospectionClient(timeout=…)` 現在是連線加上收完回應的總時間，只接受大於 0 的有限數字，不再接受 `None` 或 `httpx.Timeout`（[N1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#timeout-is-for-the-whole-request-and-has-to-be-a-number-n1)）。([#100])
@@ -25,7 +25,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - 必須在 asyncio 底下執行。0.7.1 在 Trio 底下剛好也能用，但文件從來沒有這樣寫；`cantus tui` 不受影響（[N6](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#the-client-needs-asyncio-n6)）。([#100])
 - **Python：`CantusTUI`**
   - 不等第一次刷新完成就會啟動，`await app.action_refresh()` 也不會等到刷新完成。讀取 pane 的測試要先 `await app.workers.wait_for_complete()`；要讀 Inspector 的話，做法見 [A1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#the-app-starts-before-its-first-refresh-is-done-a1)。([#118])
-  - `run_tui()` 在設定有誤或當掉時丟出 `SystemExit(1)`，以前會直接返回（[C1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#a-failed-start-or-a-crash-ends-with-status-1-c1)）。([#120])
+  - `run_tui()` 在 token、網址、proxy 設定或憑證檔不能用，或是當掉時，會丟出 `SystemExit(1)`，以前會直接返回（[C1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#a-failed-start-or-a-crash-ends-with-status-1-c1)）。([#120])
   - 請求在 app 自己的 worker 裡執行，子類別的 `on_worker_state_changed` 會看到它們，`workers.cancel_all()` 也會停掉它們（[A1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#the-app-starts-before-its-first-refresh-is-done-a1)）。([#118])
   - 自製 client 丟出的例外，在 `run_test()` 裡會變成 `WorkerFailed`。它的呼叫也可能被取消，請讓 `CancelledError` 繼續往外傳遞，並自行設定逾時時間（[A2](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#an-exception-of-your-client-arrives-as-workerfailed-a2)、[A3](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#calls-of-your-client-are-cancelled-and-need-a-time-limit-of-their-own-a3)）。([#118])
   - 刷新清單時不再送出 `RowHighlighted`，所以啟動後的第一個 run 也不會有這個事件（[A4](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#a-refresh-posts-no-rowhighlighted-a4)）。([#118], [#119])
@@ -69,7 +69,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 這些 `cantus tui` 的已知問題仍然存在，0.7.1 也有。前三項說的 token，也包括寫在 `--url` 裡的帳號與密碼。如果曾經這樣送出或顯示過，請換掉：
 
 - **proxy 可能收到 token**：`--url` 是 `http://` 開頭，而請求經由 proxy 傳送時，proxy 會收到 token，連自己電腦上的 server 也一樣。proxy 可能來自環境變數，也可能來自系統設定。0.7.2 每次請求都重新讀取設定，所以在 Windows 與 macOS 上，執行中才開啟的系統 proxy 也會收到；0.7.1 只在啟動時讀一次。請先照 [TUI 頁](docs/site/zh-tw/tui.md)的「送到 proxy」設定 `NO_PROXY`。
-- **別的程式可能收到 token**：`--url` 寫 `localhost` 時，在 `[::1]` 的同一個 port 上監聽的程式可能收到，執行中才開始監聽的也算，請改寫 `127.0.0.1`。server 停止之後，佔用同一個 port 的程式也會收到，所以請先結束 `cantus tui`，再停止 server。
+- **別的程式可能收到 token**：`--url` 寫 `localhost` 時，在 `[::1]` 的同一個 port 上監聽的程式可能收到，請改寫 `127.0.0.1`。server 停止之後，佔用同一個 port 的程式也會收到，所以請先結束 `cantus tui`，再停止 server。0.7.2 每次請求都重新連線，所以執行中才開始監聽 `[::1]` 的程式，比 0.7.1 更容易收到。
 - **server 送回來的內容會直接顯示**：server 如果把 token 寫進回應，畫面上就看得到。請只連到自己信任的 server，分享畫面之前先看過。
 - **使用 SOCKS proxy 時，連線中途出錯仍可能讓 `cantus tui` 當掉**，裝了 `socksio` 也一樣。請取消指定 SOCKS proxy 的變數（大小寫兩種名稱都要），或在系統設定裡關掉它，再照上面第一項設定 `NO_PROXY`。
 

@@ -137,9 +137,9 @@ def test_the_record_names_every_item_of_tr_69(record: str) -> None:
     assert [token for token in TOKENS if not _names(token, code)] == []
 
 
-# TR-61: the twelve items of epic 0005's spec, "Contract surface", and what came to them later. The tokens of
-# an item are chosen so that no other sentence of the record has them: with the item's own sentences gone,
-# the test fails (reports/T-0057/mutations.py takes each of them out). Naming only, as above.
+# TR-61: the twelve items of epic 0005's spec, "Contract surface", and what came to them later. With one of an
+# item's own sentences (CHANGELOG) or entries (guide) gone, at least one of its tokens is gone too:
+# reports/T-0057/mutations.py takes out each of them. Naming only, as above.
 _BOTH = {
     "S1 new values of error": ["`timed out`", "`TIMED_OUT`", "`TOO_LARGE`", "`COMPRESSED`"],
     "S2 timeout": ["IntrospectionClient(timeout=", "httpx.Timeout"],
@@ -174,7 +174,7 @@ ITEMS_0_7_2 = {
         "S5 move_cursor": ["`move_cursor()` still posts the event"],
         "S6 the selected run": ["`(loading…)` until", "no longer shown, the highlight goes to the first row"],
         "S8 texts": ["LOADING_TEXT", "reachable=False"],
-        "S9 limits": ["1000 rows, and 50,000 characters", "at most 1000 lines and 50,000 characters", "after 500 characters", "edge line after 80"],
+        "S9 limits": ["1000 rows, and 50,000 characters", "at most 1000 lines and 50,000 characters", "cuts each value after 500 characters", "edge line after 80"],
         "S10 border and title": ["BORDER_TITLE", "bring a round border", "· 12 hidden"],
         "S11 exit status": ["exit status is 1", "raises `SystemExit(1)`"],
         "poll interval": ["`--poll-interval` takes", "at least 0.01", "1e9", "exits with status 2"],

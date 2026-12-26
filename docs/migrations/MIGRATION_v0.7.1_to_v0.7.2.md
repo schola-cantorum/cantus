@@ -29,8 +29,9 @@ two. What is said of the token is also true of a user name and password in `--ur
 - With an `http://` URL, a proxy that your environment or system settings name can receive your token. 0.7.2
   reads these settings at every request, so on Windows and macOS a system proxy that is turned on while the
   dashboard runs can receive it too; 0.7.1 read them once, at the start.
-- Another program can receive the token when you write `localhost`, also one that starts to listen on `[::1]`
-  while the dashboard runs, or when it takes the port after your server has stopped.
+- Another program can receive the token when you write `localhost`, or when it takes the port after your server
+  has stopped. 0.7.2 connects again for every request, so a program that starts to listen on `[::1]` while the
+  dashboard runs receives it more easily than with 0.7.1.
 - What a server sends back is shown on the screen, your token included. Connect only to a server you trust,
   and look at the screen before you share it.
 - With a SOCKS proxy, the dashboard can still crash when the connection breaks, also with `socksio`
@@ -120,15 +121,15 @@ on, do not catch it, or add `raise` as the last line of the `except` block.
 
 The report of a crash says less than before. When the error came from the built-in client, it names the kind
 of error and the places in the code, but not the library's message, because that could hold your token or a
-password. It can still hold what the server has sent. With a client or subclass of your own it also shows the
-variables of the functions that the error came through, those of your HTTP library included, so a token can be
-in it. Read a report before you share it.
+password. It can still hold what the server has sent. A report also shows the variables of the functions that the
+error came through. The built-in client removes the token from them; a client of your own and its HTTP library do
+not. Read a report before you share it.
 
 ### The poll interval has to be at least 0.01 seconds (C2)
 
 `--poll-interval` takes a finite number of seconds, at least 0.01. With anything else `cantus tui` prints its
 usage and one line with the reason to stderr, draws nothing, and exits with status 2. In 0.7.1 a negative number
-hung the dashboard, `nan` refreshed without a pause, and with `0` and `inf` it never refreshed by itself. Values
+hung the dashboard, `nan` refreshed without a pause and could hang it too, and with `0` and `inf` it never refreshed by itself. Values
 below 0.01 that did work are refused as well. To switch automatic refresh
 off, press `p`, or give a very long interval such as `1e9`.
 
@@ -216,7 +217,7 @@ connection.
 |---|---|---|
 | Sessions, Tools, Queue | 1000 rows, and 50,000 characters together | 500 characters; the argument names of a tool are left out whole after that, and the list ends with `, …` |
 | Dataflow, Inspector | 1000 lines, and 50,000 characters together | 500; 80 on the arrows of Dataflow and in the first line of the Inspector |
-| Permissions | 50,000 characters of paths; the list ends with `, …` | 500 |
+| Permissions | 50,000 characters of paths; a list that was cut ends with `, …` | 500 |
 | Health | everything | 24 for the version, the auth mode and the queue depth |
 
 A value that was cut ends with `…`, which is not counted. A code such as `\x1b` counts as the four characters
@@ -321,8 +322,8 @@ def is_slow(result: FetchResult) -> bool:
 - A connection that breaks, TLS included, or an answer that is not proper HTTP is an error without a `status`.
   Some of these raised an exception in 0.7.1. With a SOCKS proxy they still can. The client does not accept
   HTTP/2.
-- A library's message in `error` is cut after 500 characters, and a URL that begins with neither `http://` nor
-  `https://` gets a fixed text.
+- A library's message in `error` is cut after 500 characters, and a URL with a wrong or missing scheme, if the
+  constructor accepts it, gets a fixed text.
 
 ### An unusable setting raises when the client is made, and the types differ (N3)
 
@@ -1005,7 +1006,8 @@ My tools
 
 `cantus-agent[tui]` now asks for `rich>=14.2`, `anyio>=4.16,<5` and `httpcore>=1.0.9,<2`. All three came with
 Textual and httpx before. An installer upgrades an older one, or reports a conflict when another package of
-yours holds it back: loosen that pin. The client works only with an httpcore inside this range.
+yours holds it back: loosen that pin. Do not force an httpcore outside this range: the client was not tested with
+one, and 1.0.9 is the first that asks for an h11 without CVE-2025-43859.
 
 The `all` extra also installs `cryptography`, which only the tests of cantus use.
 
