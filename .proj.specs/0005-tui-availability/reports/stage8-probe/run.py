@@ -161,7 +161,7 @@ FAILURES = {
 }
 INTERVAL_LINE = SAYS + "argument --poll-interval: has to be a finite number of seconds, at least 0.01"
 REFUSED_INTERVALS = ("-1", "-inf", "1e-9", "nan", "0", "inf", "abc", "")
-RUNNING_INTERVALS = {"0.01": 5, "1e300": 1}  # the refreshes to see, the one at the start among them
+RUNNING_INTERVALS = {"0.01": (20, None), "1e300": (1, 1)}  # fewest and most refreshes, with the one at the start
 INTERVAL_LIMIT = 25  # seconds until the kernel ends the program; one that hangs is watched for 17
 # `label` can use a gigabyte on a build without a fix, so it runs only when it is named.
 ALONE = {
@@ -532,30 +532,29 @@ class Bench:
         ends: dict[str, dict[str, Any]] = {}
         for number, value in enumerate([*REFUSED_INTERVALS, *RUNNING_INTERVALS]):
             with Run(self, f"{name}-{number}") as run:
-                command, run.tui = run.tui, f"{run.tui} '--poll-interval={value}'"
-                shown = run.tui
-                run.tui = f"exec perl -e 'alarm {INTERVAL_LIMIT}; exec @ARGV' {command} '--poll-interval={value}'"
-                began = time.time()
+                run.tui = f"exec perl -e 'alarm {INTERVAL_LIMIT}; exec @ARGV or exit 127' {run.tui} '--poll-interval={value}'"
+                began, notes = time.time(), []
                 run.start()
                 if value in RUNNING_INTERVALS:
                     wait(lambda: "up · cantus stub" in run.screen(), 4)
                     presses = list(itertools.islice(run.digits("3"), 6))
-                    screen, requests = run.look("1", ["up · cantus stub"], time.time() + 1), len(run.starts(ROLL_UP))
-                    end = run.quit()
-                    ends[value] = {"screen": screen, "presses": presses, "requests": requests, "end": end}
+                    screen, asked = run.look("1", ["up · cantus stub"], time.time() + 1), len(run.starts(ROLL_UP))
+                    notes = [pace(presses), f"interval {value!r}: {asked} refreshes in {time.time() - began:.1f} s"]
+                    was = {"screen": screen, "presses": presses, "requests": asked, "end": run.quit()}
                 else:
                     ended = wait(run.dead, 2)
-                    drew, requests = "─ Queue" in run.screen(), len(run.starts(ROLL_UP))
+                    drew = "─ Queue" in run.screen()
+                    asked = run.log.read_text().count("start ")
                     end = run.ending(time.time() - began if ended else None)
-                    presses = []
-                    ends[value] = {"output": run.terminal.everything(), "requests": requests, "end": end}
+                    was = {"output": run.terminal.everything(), "requests": asked, "end": end}
+                    notes = [f"interval {value!r}: {asked} requests of any kind"]
                     if not ended:  # what a user would try next
-                        keys = [key for key in ("q", "C-c") if run.effect(key, run.dead) is not None]
-                        print(f"{run.name:15} drew {drew}; of q and Ctrl+C {' '.join(keys) or 'none'} ended it", flush=True)
-                run.tui = shown
-                run.tell(end, *([pace(presses)] if presses else []), f"interval {value!r}: {requests} refreshes")
+                        key = next((key for key in ("q", "C-c") if run.effect(key, run.dead) is not None), "neither q nor Ctrl+C")
+                        notes.append(f"drew {drew}; {key} ended it")
+                ends[value] = was
+                run.tell(was["end"], *notes)
         refused = {value or "nothing": ends[value] for value in REFUSED_INTERVALS}
-        runs = {value: (ends[value], least) for value, least in RUNNING_INTERVALS.items()}
+        runs = {value: (ends[value], *bounds) for value, bounds in RUNNING_INTERVALS.items()}
         return verdict.interval(name, refused, runs, line=INTERVAL_LINE)
 
     def redirect(self, name: str) -> Measured:

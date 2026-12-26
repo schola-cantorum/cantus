@@ -62,7 +62,7 @@ def measure(bench: run.Bench, number: int, value: str, mode: str, seconds: float
         if end.seconds is None:
             others = [k for k in ("C-c", "C-q") if r.effect(k, r.dead) is not None]
             return f"drew {drew}; {keys} digit keys worked; CPU {share:.0%}; {rate:.1f} refreshes/s; q no effect; of Ctrl+C and Ctrl+Q {others or 'none'} worked"
-        q = "no effect" if end.seconds is None else f"{end.seconds:.2f} s, status {end.status}"
+        q = f"{end.seconds:.2f} s, status {end.status}"
         pressed = "not handled" if slowest == float("inf") else f"slowest of {keys}: {slowest:.2f} s"
         shown = title[title.find("polling") :] if title else "-"
         return f"drew {drew}; keys {pressed}; CPU {share:.0%}; {rate:.1f} refreshes/s; q {q}; title: {shown}"

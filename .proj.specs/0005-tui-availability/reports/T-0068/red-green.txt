@@ -38,3 +38,8 @@ ERROR .proj.specs/0005-tui-availability/reports/stage8-probe/test_harness.py
 == row 10, after
 119 passed in 2.44s
 == row 12: green on the old code, and the old pattern does not make it fail, so the case was taken out again
+== after the reviews, C4, before
+   1 FAILED tests/tui/test_no_secret.py::test_the_client_shows_its_url_without_the_login
+================= 1 failed, 14 passed, 485 deselected in 1.23s =================
+== after the reviews, after
+===================== 126 passed, 444 deselected in 5.01s ======================

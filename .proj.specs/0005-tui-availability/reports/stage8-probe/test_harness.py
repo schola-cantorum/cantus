@@ -465,7 +465,7 @@ RUNS = {"screen": DASHBOARD, "presses": [Press("3", 0.1)], "requests": 3, "end":
 
 
 def intervals(refused=REFUSED, runs=RUNS, line=LINE):
-    return judge(interval("interval", {"-1": refused}, {"0.01": (runs, 2)}, line=line))
+    return judge(interval("interval", {"-1": refused}, {"0.01": (runs, 2, 4)}, line=line))
 
 
 def test_an_interval_refused_and_one_that_runs_pass():
@@ -478,7 +478,8 @@ def test_an_interval_refused_and_one_that_runs_pass():
         ({"end": Quit(None, "")}, "-1: the program did not end"),
         ({"end": Quit(0.4, "0")}, "-1: exit status 0, not 2"),
         ({"output": "usage: cantus tui\n"}, "-1: the line is missing"),
-        ({"output": f"usage: \n{LINE}\nTraceback"}, "-1: a traceback"),
+        ({"output": f"{LINE}\n"}, "-1: the usage is missing"),
+        ({"output": f"usage: cantus tui\n{LINE}\nTraceback"}, "-1: a traceback"),
         ({"requests": 1}, "-1: 1 requests reached the server"),
     ],
 )
@@ -494,6 +495,7 @@ def test_an_interval_that_is_not_refused_as_it_should_fails(changed, told):
         ({"presses": [Press("3", 1.2)]}, "0.01: key 3 took 1.20 s"),
         ({"presses": []}, "0.01: no key was pressed"),
         ({"requests": 1}, "0.01: 1 refreshes, not 2"),
+        ({"requests": 9}, "0.01: 9 refreshes, not 4"),
         ({"end": Quit(None, "")}, "0.01: q was not handled"),
     ],
 )

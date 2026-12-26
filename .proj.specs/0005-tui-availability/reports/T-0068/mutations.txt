@@ -1,21 +1,24 @@
-17 mutations and three controls, on the working tree of the commit that adds this file.
-passed | row - | none (control) | 70 passed in 8.31s
-passed | row - | none (control) | 19 passed, 694 deselected in 3.76s
-caught | row 1, 3 | a value below the bound is let through | test_an_interval_that_cannot_work_is_refused_like_any_wrong_argument: Failed: DID NOT RAISE SystemExit
-caught | row 1, 3 | infinity is let through | test_an_interval_that_cannot_work_is_refused_like_any_wrong_argument: Failed: DID NOT RAISE SystemExit
-caught | row 1, 3 | the comparison is turned round, so nan passes | test_an_interval_that_cannot_work_is_refused_like_any_wrong_argument: Failed: DID NOT RAISE SystemExit
+20 mutations and three controls, after the reviews of stages 6 and 7.
+passed | row - | none (control) | 70 passed in 4.80s
+passed | row - | none (control) | 20 passed, 694 deselected in 2.74s
+caught | row 1 | a value below the bound is let through | test_an_interval_that_cannot_work_is_refused_like_any_wrong_argument: Failed: DID NOT RAISE SystemExit
+caught | row 1 | infinity is let through | test_an_interval_that_cannot_work_is_refused_like_any_wrong_argument: Failed: DID NOT RAISE SystemExit
+caught | row 1 | the comparison is turned round, so nan passes | test_an_interval_that_cannot_work_is_refused_like_any_wrong_argument: Failed: DID NOT RAISE SystemExit
 caught | row 1 | argparse's own words for a text | test_an_interval_that_cannot_work_is_refused_like_any_wrong_argument: assert "cantus tui: ... value: 'abc'" == 'cantus tui: ...at least 0.01'
 caught | row 1 | the line without the usage | test_an_interval_that_cannot_work_is_refused_like_any_wrong_argument: AssertionError: assert False
 caught | row 2 | the bound itself is refused | test_an_interval_that_works_reaches_the_app_as_it_is: argparse.ArgumentTypeError: has to be a finite number of seconds, at least 0.01
 caught | row 2 | the bound is higher | test_an_interval_that_works_reaches_the_app_as_it_is: argparse.ArgumentTypeError: has to be a finite number of seconds, at least 0.02
 caught | row 2 | a large number is refused | test_an_interval_that_works_reaches_the_app_as_it_is: argparse.ArgumentTypeError: has to be a finite number of seconds, at least 0.01
 caught | row 3 | True is a number | test_the_app_refuses_an_interval_that_cannot_work: Failed: DID NOT RAISE ValueError
-caught | row 3, 4 | the constructor does not check | test_run_tui_refuses_it_before_anything_is_drawn: Failed: DID NOT RAISE ValueError
+caught | row 4 | the constructor does not check | test_run_tui_refuses_it_before_anything_is_drawn: Failed: DID NOT RAISE ValueError
+caught | row 3 | the constructor does not check | test_the_app_refuses_an_interval_that_cannot_work: Failed: DID NOT RAISE ValueError
 caught | row 5 | the timer gets another number | test_a_slow_trace_does_not_stop_the_refreshes: AssertionError: assert 1 >= 3
-caught | row 6 | the check comes after the import of Textual | test_a_wrong_interval_is_told_before_the_missing_extra: Failed: DID NOT RAISE SystemExit
+caught | row 6 | the check comes after the import of Textual | test_a_wrong_interval_is_told_before_the_missing_extra: assert 0 == 2
+caught | row 6 | the package needs Textual when it is imported | test_a_wrong_interval_is_told_before_the_missing_extra: assert 1 == 2
 caught | row 7 | the help does not name the bound | test_the_help_says_which_intervals_work: AssertionError: assert 'refresh ticks, at least 0.01 (default: 2.0).' in 'usage: cantus tui [-h] [--url URL] [--auth-mode {none,bearer,api-key}] [--po
-caught | row 8 | the page names another bound | test_the_page_says_which_intervals_work: AssertionError: assert ('最小是 `0.01`' in '| `--poll-interval` | `2.0` | 自動刷新間隔，單位是秒，最小是 `0.1`。如果設得更小，或設成無限大、`nan` 或文字，TUI 不會啟動，而是印出一行說明，並以結束代碼 2 退出。這項檢
+caught | row 8 | the page names another bound | test_the_page_says_which_intervals_work: AssertionError: assert ('最小是 `0.01`' in '| `--poll-interval` | `2.0` | 自動刷新間隔，單位是秒，最小是 `0.1`。如果設成更小的數字，或不是有限數字的值（例如 `inf` 或文字），TUI 不會啟動，而是印出用法，在最後一行說明
 caught | row 11 | whatever looks like a scheme is kept | test_the_client_shows_its_url_without_the_login: assert "Introspectio..._mode='none')" == "Introspectio..._mode='none')"
 caught | row 11 | HTTPS:// in capitals is masked | test_the_client_shows_its_url_without_the_login: assert "Introspectio..._mode='none')" == "Introspectio..._mode='none')"
+caught | row 11 | another letter counts as an s | test_the_client_shows_its_url_without_the_login: assert "Introspectio..._mode='none')" == "Introspectio..._mode='none')"
 caught | row 13 | the connection closes 1.2 s after the cancellation | test_cancelling_closes_the_connection: AssertionError: (raised CancelledError, connection closed)
-passed | row 13 | none (control: the same with the helper as it was, a second for each half) | 1 passed, 58 deselected in 2.80s
+passed | row 13 | none (control: the same with the helper as it was, a second for each half) | 1 passed, 58 deselected in 2.31s

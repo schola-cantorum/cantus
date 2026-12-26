@@ -245,12 +245,13 @@ def failure(
 
 
 def interval(
-    name: str, refused: Mapping[str, Mapping[str, Any]], runs: Mapping[str, tuple[Mapping[str, Any], int]], *, line: str
+    name: str, refused: Mapping[str, Mapping[str, Any]], runs: Mapping[str, tuple[Mapping[str, Any], int, int | None]], *, line: str
 ) -> Measured:
     """`cantus tui` was started with one interval after another (T-0068).
 
-    One in ``refused`` has to end by itself with ``line`` and status 2, before any request. One in ``runs`` has to
-    draw, handle every key, ask the server at least the given number of times, and end with status 0 on `q`.
+    One in ``refused`` has to end by itself with the usage, ``line`` and status 2, before any request; that it drew
+    nothing is concluded from the last. One in ``runs`` has to draw, handle every key, refresh as often as the
+    two numbers say, and end with status 0 on `q`.
     """
     unmet: list[str] = []
     failed: list[str] = []
@@ -260,6 +261,7 @@ def interval(
             unmet.append(f"{value}: the command could not be started")
             continue
         found = [] if line in was["output"].splitlines() else ["the line is missing"]
+        found += [] if "usage: cantus tui" in was["output"] else ["the usage is missing"]
         found += ["a traceback"] if "Traceback" in was["output"] else []
         found += [f"{was['requests']} requests reached the server"] if was["requests"] else []
         if end.seconds is None:
@@ -267,10 +269,11 @@ def interval(
         elif end.status != "2":
             found.append(f"exit status {end.status}, not 2")
         failed += [f"{value}: {what}" for what in found]
-    for value, (was, least) in runs.items():
+    for value, (was, least, most) in runs.items():
         found = [] if "up · cantus stub" in was["screen"] else ["the dashboard is not there"]
         found += _slow_presses(was["presses"], SLOWEST) if was["presses"] else ["no key was pressed"]
-        found += [] if was["requests"] >= least else [f"{was['requests']} refreshes, not {least}"]
+        found += [f"{was['requests']} refreshes, not {least}"] if was["requests"] < least else []
+        found += [f"{was['requests']} refreshes, not {most}"] if most is not None and was["requests"] > most else []
         failed += [f"{value}: {what}" for what in [*found, *_unclean(was["end"], "0")]]
     return Measured(name, unmet=unmet, failed=failed)
 
