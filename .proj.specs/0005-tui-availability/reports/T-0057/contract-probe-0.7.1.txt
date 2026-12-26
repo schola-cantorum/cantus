@@ -1,0 +1,68 @@
+build: Python 3.13.11 cantus-agent 0.7.1 textual 8.2.8 httpx 0.29.0 httpcore 1.0.9 anyio 4.16.0 sha256 of cantus/tui/*.py 4414f4bd33a4aae6
+exports: [] None
+timeout=None: built IntrospectionClient(url='http://127.0.0.1:9', auth_mode='none')
+timeout=inf: built IntrospectionClient(url='http://127.0.0.1:9', auth_mode='none')
+timeout=0: built IntrospectionClient(url='http://127.0.0.1:9', auth_mode='none')
+timeout=True: built IntrospectionClient(url='http://127.0.0.1:9', auth_mode='none')
+token '\u5929' bearer: UnicodeEncodeError "'ascii' codec can't encode character '\\u5929' in position 7: ordinal not in range(128)"
+token '\u5929' api-key: UnicodeEncodeError "'ascii' codec can't encode character '\\u5929' in position 0: ordinal not in range(128)"
+token 'good ' bearer: built IntrospectionClient(url='http://127.0.0.1:9', auth_mode='bearer')
+token 'good ' api-key: built IntrospectionClient(url='http://127.0.0.1:9', auth_mode='api-key')
+token ' good' bearer: built IntrospectionClient(url='http://127.0.0.1:9', auth_mode='bearer')
+token ' good' api-key: built IntrospectionClient(url='http://127.0.0.1:9', auth_mode='api-key')
+token 'a\tb' bearer: built IntrospectionClient(url='http://127.0.0.1:9', auth_mode='bearer')
+token 'a\tb' api-key: built IntrospectionClient(url='http://127.0.0.1:9', auth_mode='api-key')
+token 'good\n' bearer: built IntrospectionClient(url='http://127.0.0.1:9', auth_mode='bearer')
+token 'good\n' api-key: built IntrospectionClient(url='http://127.0.0.1:9', auth_mode='api-key')
+url http://localhost:abc: InvalidURL "Invalid port: 'abc'" __context__
+url http://127.0.0.1:99999: built IntrospectionClient(url='http://127.0.0.1:99999', auth_mode='none')
+url http://xn--a/: built IntrospectionClient(url='http://xn--a', auth_mode='none')
+url http://me:pw@127.0.0.1:9: built IntrospectionClient(url='http://me:pw@127.0.0.1:9', auth_mode='none')
+HTTP_PROXY=socks4://127.0.0.1:9: ValueError "Unknown scheme for proxy URL URL('socks4://127.0.0.1:9')"
+HTTP_PROXY=socks5://127.0.0.1:9: ImportError "Using SOCKS proxy, but the 'socksio' package is not installed. Make sure to install httpx using `pip install httpx[socks]`." __context__
+HTTP_PROXY=http://127.0.0.1:abc: InvalidURL "Invalid port: 'abc'" __context__
+NO_PROXY=fe80::/10: InvalidURL "Invalid port: ':'" __context__
+SSL_CERT_FILE=/nowhere: FileNotFoundError '[Errno 2] No such file or directory'
+SSL_CERT_DIR=/nowhere: built IntrospectionClient(url='http://127.0.0.1:9', auth_mode='none')
+answer ok: FetchResult(ok=True, data={'ok': 1}, error=None, status=200)
+answer slow: FetchResult(ok=False, data=None, error='ReadTimeout: ', status=None)
+answer drip: FetchResult(ok=True, data={'ok': 1}, error=None, status=200)
+answer gzip: FetchResult(ok=True, data={'ok': 1}, error=None, status=200)
+answer limit: FetchResult(ok=True, data='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx... (1048627)
+answer large: FetchResult(ok=True, data='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx... (1048628)
+answer moved: FetchResult(ok=False, data=None, error='HTTP 302', status=302)
+answer odd: raises InvalidURL: For absolute URLs, path must be empty or begin with '/'
+trace large404: FetchResult(ok=True, data=None, error=None, status=404)
+trace odd: FetchResult(ok=False, data=None, error='invalid run id', status=None)
+trace slow: FetchResult(ok=False, data=None, error='ReadTimeout: ', status=None)
+refused port: FetchResult(ok=False, data=None, error='ConnectError: All connection attempts failed', status=None)
+wrong scheme: FetchResult(ok=False, data=None, error="UnsupportedProtocol: Request URL has an unsupported protocol 'me://'.", status=None)
+connections for 3 requests: 1
+cookie sent back: True
+Accept-Encoding: {'gzip, deflate'}
+after aclose: RuntimeError
+token is read: once
+one refresh, cursor on row 2: events: [0, 2] requests ['snapshot', 'trace c', 'trace c', 'trace c']
+another column: events: 1 requests ['trace c']
+workers a subclass sees: []
+repeated ids, cursor from row 2 to: 0
+three moves handled in less than 0.6 s: False
+Inspector now: 'run c\n\n[0]  ::  :: steps of c'
+calls: ['snapshot', 'trace a', 'trace a', 'trace b', 'trace c', 'trace d']
+SessionsPane alone: border: '' title 'Sessions'
+ToolsPane alone: border: '' title 'Tools'
+PermissionsPane alone: border: '' title 'Permissions'
+DataflowPane alone: border: '' title 'Dataflow'
+InspectorPane alone: border: '' title 'Inspector'
+HealthPane alone: border: '' title 'Health'
+title after an update: 'Mine' cell 600
+1500 tools: rows: 1500 title 'Mine'
+cursor to row 1400 of 1500 sessions: 1400 1400
+Permissions of 1000 long routes: characters: 102083
+Health with long values: 'up \xb7 cantus vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv\nruns 0 \xb7 running 0 \xb7 completed 0 \xb7 error 0\nmax queue depth \u2014 \xb7 auth mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm'
+format_replay of 1500 steps: lines: 1500
+format_step of a long summary: characters: 912
+format_inspector_header of a long source: characters: 908
+format_dataflow of 1500 nodes: lines: 1501 edge line 408
+a client that raises: KeyError error None return code 1
+run_tui with a bad port returns: None

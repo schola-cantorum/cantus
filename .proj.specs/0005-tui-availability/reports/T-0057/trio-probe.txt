@@ -1,0 +1,4 @@
+0.7.1 asyncio: FetchResult(ok=True, data={}, error=None, status=200)
+0.7.1 trio: FetchResult(ok=True, data={}, error=None, status=200)
+main  asyncio: FetchResult(ok=True, data={}, error=None, status=200)
+main  trio: raises RuntimeError: no running event loop

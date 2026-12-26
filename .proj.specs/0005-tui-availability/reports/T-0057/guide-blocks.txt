@@ -1,0 +1,54 @@
+old: 0.7.1 Python 3.13.11 textual 8.2.8 httpx 0.29.0
+new: 0.7.1 Python 3.13.11 textual 8.2.8 httpx 0.29.0
+ok   C1.1 before on old -> the dashboard was closed
+ok   C1.1 before on new -> cantus tui: error: --url is not an address that can be used; check the host and the port
+ok   C1.1 after  on new -> the dashboard failed with status 1
+ok   N1.1 before on old -> built
+ok   N1.1 before on new -> ValueError: timeout has to be a finite number of seconds above 0
+ok   N1.1 after  on new -> built
+ok   N3.1 before on old -> set the token again
+ok   N3.1 before on new -> ValueError: CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header
+ok   N3.1 after  on new -> set the token again
+ok   N5.1 before on old -> already closed
+ok   N5.1 before on new -> asked the server
+ok   N5.1 after  on new -> client closed
+ok   A1.1 before on old -> runs: 1
+ok   A1.1 before on new -> runs: 0
+ok   A1.1 after  on new -> runs: 1
+ok   A2.1 before on old -> the client failed: no canned answer
+ok   A2.1 before on new -> textual.worker.WorkerFailed: Worker raised exception: LookupError('no canned answer')
+ok   A2.1 after  on new -> the client failed: no canned answer
+ok   P1.1 before on old -> [1499] action :: demo :: ok
+ok   P1.1 before on new -> … 500 more not shown
+ok   P1.1 after  on new -> [1499] action :: demo :: ok
+ok   P2.1 before on old -> My tools
+ok   P2.1 before on new -> Tools
+ok   P2.1 after  on new -> My tools
+8 series, 1 exempt, 10 prose; 0 problems
+old: 0.7.1 Python 3.10.19 textual 8.2.8 httpx 0.29.0
+new: 0.7.1 Python 3.10.19 textual 8.2.8 httpx 0.29.0
+ok   C1.1 before on old -> the dashboard was closed
+ok   C1.1 before on new -> cantus tui: error: --url is not an address that can be used; check the host and the port
+ok   C1.1 after  on new -> the dashboard failed with status 1
+ok   N1.1 before on old -> built
+ok   N1.1 before on new -> ValueError: timeout has to be a finite number of seconds above 0
+ok   N1.1 after  on new -> built
+ok   N3.1 before on old -> set the token again
+ok   N3.1 before on new -> ValueError: CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header
+ok   N3.1 after  on new -> set the token again
+ok   N5.1 before on old -> already closed
+ok   N5.1 before on new -> asked the server
+ok   N5.1 after  on new -> client closed
+ok   A1.1 before on old -> runs: 1
+ok   A1.1 before on new -> runs: 0
+ok   A1.1 after  on new -> runs: 1
+ok   A2.1 before on old -> the client failed: no canned answer
+ok   A2.1 before on new -> textual.worker.WorkerFailed: Worker raised exception: LookupError('no canned answer')
+ok   A2.1 after  on new -> the client failed: no canned answer
+ok   P1.1 before on old -> [1499] action :: demo :: ok
+ok   P1.1 before on new -> … 500 more not shown
+ok   P1.1 after  on new -> [1499] action :: demo :: ok
+ok   P2.1 before on old -> My tools
+ok   P2.1 before on new -> Tools
+ok   P2.1 after  on new -> My tools
+8 series, 1 exempt, 10 prose; 0 problems
