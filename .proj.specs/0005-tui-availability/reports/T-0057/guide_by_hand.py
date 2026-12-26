@@ -207,13 +207,16 @@ async def main() -> None:
     waiting.wait = 0.3
     app = Counting(client=waiting, poll_interval=60)
     async with app.run_test() as pilot:
-        for look in range(100):  # the block of A1
-            if "[0]" in app.query_one(InspectorPane).body:
-                break
-            await pilot.pause(0.05)
-        else:
-            raise AssertionError("the steps did not come")
-        print("A1: the loop finds the steps:", app.query_one(InspectorPane).body.splitlines()[-1])
+        for row, wanted in enumerate(("steps of a", "steps of b")):
+            app.query_one(SessionsPane).move_cursor(row=row)
+            early = "[0]" in app.query_one(InspectorPane).body
+            for _ in range(100):  # the block of A1
+                if wanted in app.query_one(InspectorPane).body:
+                    break
+                await pilot.pause(0.05)
+            else:
+                raise AssertionError("the steps did not come")
+            print(f"A1: row {row}: [0] is there at once: {early}; the loop finds:", app.query_one(InspectorPane).body.splitlines()[-1])
         app.counted.clear()
         await app.action_refresh()
         await settle(app, pilot)

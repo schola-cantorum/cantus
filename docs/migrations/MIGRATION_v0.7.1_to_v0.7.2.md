@@ -67,7 +67,6 @@ up later can still end in a crash with a long report, for example a proxy with a
 cases the exit status is 1, and 0.7.1 had 0. A token that can be sent but that the server refuses is no such case: the
 dashboard starts and shows `401`.
 
-
 | You call | 0.7.1 | 0.7.2 |
 |---|---|---|
 | `cantus tui` in a shell | status 0 | status 1 |
@@ -115,7 +114,7 @@ except SystemExit as stop:
 ```
 
 What v0.7.2 prints; the line `cantus tui: error: --url is not an address that can be used; check the host and the port`
-stands on stderr as before:
+still goes to stderr, as with the old code:
 
 ```text output
 the dashboard failed with status 1
@@ -140,7 +139,8 @@ off, press `p`, or give a very long interval such as `1e9`.
 
 `CantusTUI(poll_interval=...)` and `run_tui(url, poll_interval=...)` raise `ValueError` for the same values, and
 for a `bool` or anything else that is no `int` or `float`. `run_tui()` looks at the token, the URL, the proxy
-settings and the certificates first: when one of these cannot be used either, it raises `SystemExit(1)`.
+settings and the certificates first: when the token cannot be sent, or one of the others cannot be used, it raises
+`SystemExit(1)`.
 
 **Before (code for v0.7.1):**
 
@@ -228,7 +228,7 @@ connection.
 | Health | everything | 24 for the version, the auth mode and the queue depth |
 
 A value that was cut ends with `…`, which is not counted. The reason that a server gives for refusing is different:
-it ends after 120 characters, without a mark. The first lines of Permissions and of the Inspector do not count to
+it ends after 120 characters, without a mark. The first lines of Permissions and of the Inspector do not count towards
 the 50,000. A code such as `\x1b` counts as the four characters
 you see. The title in the pane's border says what is missing: `· 12 hidden` counts rows, lines or paths, and
 `· long text cut` means that nothing is hidden but a value was shortened. To read everything, ask the server
@@ -480,7 +480,7 @@ every request, no longer once: from the environment, and on Windows and macOS th
 too.
 
 **All clients of one process share the environment.** If you change `CANTUS_SERVE_BEARER_TOKEN` for a second
-server while the first client is still in use, for example in a notebook, the first server receives the second
+server while a first client with the same `auth_mode` is still in use, for example in a notebook, the first server receives the second
 token at the next request. Close the first client before you change the variable, or use a process of its own for
 each server.
 
@@ -592,13 +592,14 @@ runs: 1
 
 `wait_for_complete()` waits for the workers that run at that moment. The steps of a run are asked for at the
 end of a refresh, so it can return while the Inspector still shows `(loading…)`. After you move the cursor it can
-raise `WorkerCancelled`, when a request that the move cancelled has not ended yet. In both cases, look for the text
-that you expect, with `pilot` from `async with app.run_test() as pilot:`:
+raise `WorkerCancelled`, when a request that the move cancelled has not ended yet. In both cases, look for a text
+that only the run you want has. `[0]`, the start of a first step, is not enough after a move: it can still be that
+of the run before. `pilot` is from `async with app.run_test() as pilot:`:
 
 <!-- guide:exempt: a part of a test, there is no old call to replace -->
 ```python
 for _ in range(100):
-    if "[0]" in app.query_one(InspectorPane).body:  # the first step
+    if "summary of run-2" in app.query_one(InspectorPane).body:  # what your client answers for that run
         break
     await pilot.pause(0.05)
 else:
@@ -715,7 +716,7 @@ In both versions Textual also prints its report to stderr, although you caught t
 too, so do not write either to a log that others read: a token can be in it.
 
 - Raise an `Exception`. The exception behind `pytest.fail()` is not one: after it the refreshes stop and the app
-  shows nothing. asyncio may log the traceback once the app has ended. `KeyboardInterrupt` and `SystemExit` end the program. After a `CancelledError` of its own, the next
+  gives no sign of it. asyncio may log the traceback once the app has ended. `KeyboardInterrupt` and `SystemExit` end the program. After a `CancelledError` of its own, the next
   refresh asks again.
 - Once the user has begun to leave, an exception of a call no longer ends the app: only the name of its class
   goes to Textual's log. An exception from `aclose()` still comes out of `app.run()`, in place of

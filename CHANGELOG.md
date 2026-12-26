@@ -6,7 +6,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-> 在 0.7.2，`cantus tui` 等待 server 時，按鍵都有作用，也能按 `q` 離開。升級前請注意：每個請求有 5 秒，每個回應最多 1 MiB，超過時會顯示錯誤；`--poll-interval` 至少要 0.01；使用 `cantus.tui` Python API 的程式可能要改。要改什麼，請看 [`MIGRATION_v0.7.1_to_v0.7.2.md`](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md)；token 的注意事項在下面的「安全性」。
+> 在 0.7.2，`cantus tui` 等待 server 時不會再卡住，可以切換分頁，也能按 `q` 離開。升級前請注意：每個請求有 5 秒，每個回應最多 1 MiB，超過時會顯示錯誤；`--poll-interval` 至少要 0.01；使用 `cantus.tui` Python API 的程式可能要改。要改什麼，請看 [`MIGRATION_v0.7.1_to_v0.7.2.md`](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md)；token 的注意事項在下面的「安全性」。
 >
 > `~=0.7.0`、`>=0.7` 這類版本條件允許升級到這一版。想繼續使用 0.7.1，請指定完整版本號：`pip install "cantus-agent[tui]==0.7.1"`（uv 環境用 `uv pip install "cantus-agent[tui]==0.7.1"`）。但 0.7.1 當掉時可能印出 token，也可能對按鍵沒有反應，請先看 TUI 頁的 [token 警告](docs/site/zh-tw/tui.md#三種認證模式)，並只連到自己信任的 server。
 >
@@ -24,14 +24,14 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - `FetchResult.error` 多了 `timed out`、`response too large` 與 `compressed response`，請用常數 `TIMED_OUT`、`TOO_LARGE`、`COMPRESSED` 比對。逾時的 `status` 仍是 `None`；取步驟時，太大或被壓縮的 `404` 是錯誤，不是沒有步驟（[N2](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#fetchresulterror-has-new-values-n2)）。([#100], [#110])
   - 不能送出的 token 一律丟出 `ValueError`；例外不再帶有套件原本的訊息，請只看型別（[N3](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#an-unusable-setting-raises-when-the-client-is-made-and-the-types-differ-n3)、[N4](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#an-exception-from-the-client-says-less-n4)）。([#120])
   - `aclose()` 之後的請求會回傳錯誤，不再丟出 `RuntimeError`（[N5](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#each-request-has-a-connection-of-its-own-and-a-closed-client-answers-n5)）。([#100])
-  - 每次請求都重新讀取 token，而同一個程式裡的 client 共用同一個環境變數。要換 token 連另一台 server 時，請先關閉原本的 client，或分成兩個程式執行，否則原本的 server 會收到新的 token（[N5](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#each-request-has-a-connection-of-its-own-and-a-closed-client-answers-n5)）。([#100])
+  - 每次請求都重新讀取 token，而同一個程式裡 `auth_mode` 相同的 client 共用同一個環境變數。要換 token 連另一台 server 時，請先關閉原本的 client，或分成兩個程式執行，否則原本的 server 會收到新的 token（[N5](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#each-request-has-a-connection-of-its-own-and-a-closed-client-answers-n5)）。([#100])
   - 必須在 asyncio 底下執行。0.7.1 在 Trio 底下剛好也能用，但文件從來沒有這樣寫；`cantus tui` 不受影響（[N6](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#the-client-needs-asyncio-n6)）。([#100])
 - **Python：`CantusTUI`**
   - 不等第一次刷新完成就會啟動，`await app.action_refresh()` 也不會等到刷新完成。讀取 pane 的測試要先 `await app.workers.wait_for_complete()`；要讀 Inspector 的話，做法見 [A1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#the-app-starts-before-its-first-refresh-is-done-a1)。([#118])
-  - `run_tui()` 在 token、網址、proxy 設定或憑證檔不能用，或是當掉時，會丟出 `SystemExit(1)`，以前會直接返回（[C1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#a-failed-start-or-a-crash-ends-with-status-1-c1)）。([#120])
+  - `run_tui()` 在 token 含有不能送出的字元，網址、proxy 設定或憑證檔不能用，或是當掉時，會丟出 `SystemExit(1)`，以前會直接返回（[C1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#a-failed-start-or-a-crash-ends-with-status-1-c1)）。([#120])
   - 請求在 app 自己的 worker 裡執行，子類別的 `on_worker_state_changed` 會看到它們，`workers.cancel_all()` 也會停掉它們（[A1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#the-app-starts-before-its-first-refresh-is-done-a1)）。([#118])
   - 自製 client 丟出的例外，在 `run_test()` 裡會變成 `WorkerFailed`。它的呼叫也可能被取消，請讓 `CancelledError` 繼續往外傳遞，並自行設定逾時時間（[A2](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#an-exception-of-your-client-arrives-as-workerfailed-a2)、[A3](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#calls-of-your-client-are-cancelled-and-need-a-time-limit-of-their-own-a3)）。([#118])
-  - 刷新清單時不再送出 `RowHighlighted`，所以啟動後的第一個 run 也不會有這個事件；`move_cursor()` 仍會選取。每次刷新最多只要求一次步驟（[A4](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#a-refresh-posts-no-rowhighlighted-a4)）。([#118], [#119])
+  - 刷新清單時不再送出 `RowHighlighted`，所以啟動後的第一個 run 也不會有這個事件；`move_cursor()` 仍會選取 run，也會送出這個事件。每次刷新最多只向 server 要一次步驟（[A4](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#a-refresh-posts-no-rowhighlighted-a4)）。([#118], [#119])
 - **Python：pane 與文字函式**
   - `format_replay()` 與 `format_dataflow()` 最多回傳 1000 行、50,000 個字元，再加一行說明還有幾行沒顯示；每個值最多 500 個字元，有些地方是 80 個。pane 的方法只能讀到畫出來的列（[P1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#the-text-helpers-return-a-limited-text-p1)、[P3](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#panes-know-the-drawn-rows-only-and-all-have-a-border-p3)）。([#102])
   - pane 每次更新都會重設標題，自訂標題請改用 `BORDER_TITLE`。七個 pane 現在都有圓角外框（[P2](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#a-pane-sets-its-own-title-at-every-update-p2)、[P3](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#panes-know-the-drawn-rows-only-and-all-have-a-border-p3)）。([#102])
@@ -46,7 +46,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### 🔄 變更 (Changed)
 
 - **Discord 每次都在登入成功後馬上作廢 session（`op 9`）時，bot 會一直重試**：以前同一次啟動累計 10 次就停止，現在會繼續，並在每次重新登入前印一行警告，提醒你檢查是不是有別的程式在用同一個 bot token。這行警告偶爾出現是正常的。斷線幾次之後，一次重連可能需要一到兩分鐘。([#117])
-- `cantus tui` 的清單與步驟，每個 pane 最多顯示 1000 列或行、50,000 個字元，每個值最多 500 個字元。要看完整內容，請直接向 server 要，指令見 [TUI 頁](docs/site/zh-tw/tui.md)。([#102])
+- `cantus tui` 的清單、Dataflow 與步驟，每個 pane 最多顯示 1000 列或行、50,000 個字元，每個值最多 500 個字元。要看完整內容，請直接向 server 要，指令見 [TUI 頁](docs/site/zh-tw/tui.md)。([#102])
 - `cantus tui` 的每個請求都使用新的連線，不保留 cookie，並送出 `Accept-Encoding: identity`。token 與 proxy 設定也在每次請求時重新讀取。執行中如果查不到 server 的主機名稱，會顯示連不上；0.7.1 會沿用原本的連線。([#100], [#110])
 - 在 Sessions 清單按住 `Down` 時，經過的每個 run 都可能送出一個請求。server 很慢時，請一次按一下。([#118])
 - `tui` extra 多了三個套件的版本條件：`rich>=14.2`、`anyio>=4.16,<5` 與 `httpcore>=1.0.9,<2`。它們原本就會跟著 Textual 與 httpx 安裝；如果你的環境限制了更舊的版本，安裝時會出現版本衝突（[I1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#the-tui-extra-names-three-more-packages-i1)）。([#100])

@@ -15,7 +15,7 @@ cantus tui --url http://127.0.0.1:8765
 
 An environment that `uv venv` made has no `pip`. There, install the extra with `uv pip install "cantus-agent[tui]"`.
 
-A server started with `--auth-mode bearer`, as the [desktop quickstart](./quickstart-desktop.md#serve-via-cli) does, answers `401` on `/introspection` until the TUI sends the same token. If your computer uses a proxy, set `NO_PROXY` first, as **To a proxy** in the [warning about tokens](#the-three-authentication-modes) says: the proxy can receive the token, even when the server is on your own computer. Then run the TUI in a shell where `CANTUS_SERVE_BEARER_TOKEN` holds the server's token:
+A server started with `--auth-mode bearer`, as the [desktop quickstart](./quickstart-desktop.md#serve-via-cli) does, answers `401` on `/introspection` until the TUI sends the same token. If your computer uses a proxy, set `NO_PROXY` first, as **To a proxy** in the [warning about tokens](#the-three-authentication-modes) says: the proxy can receive the token, even when the server is on your own computer. Then, in the same shell, with `CANTUS_SERVE_BEARER_TOKEN` holding the server's token, run the TUI:
 
 ```bash
 cantus tui --url http://127.0.0.1:8765 --auth-mode bearer

@@ -92,6 +92,9 @@ The coordinating session ran the guide's blocks and the command line on 0.7.1 fr
 | records0: known issues, the pin, the table, the addresses | yes: tokens, a test for the addresses, mutations. T-0066's entries are compared by hand (row 8) |
 | records1: the words of the asyncio decision | yes: the ticket's Comments |
 
+One fresh `harness-reviewer` (`claude-opus-5-6`) read the diff of these answers, `2d5a5ca`..`80ab214`: one P1, nine P2, all fixed. The P1: after a move, the loop of A1 could stop at the step of the run
+before, because every run has a `[0]`. It looks for a text of the run now, and `guide-by-hand.txt` shows both. The others are wordings: the same shell for `NO_PROXY`, "as before", `auth_mode`, and the like.
+
 ## Found while this was done
 
 The first run of `mutations.py` said that 0 of 21 were caught **and** that its control passed, although two tests were known to fail: its copy was no git repository, so every test ended with an error that the script did not count.

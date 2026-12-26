@@ -15,7 +15,7 @@ cantus tui --url http://127.0.0.1:8765
 
 用 `uv venv` 建立的環境裡沒有 `pip`，請改用 `uv pip install "cantus-agent[tui]"` 安裝。
 
-如果 server 像[桌面版 quickstart](./quickstart-desktop.md#serve-via-cli) 那樣用 `--auth-mode bearer` 啟動，TUI 要帶上同一組 token，`/introspection` 才不會回 `401`。如果你的電腦有用 proxy，請先照 [token 警告](#三種認證模式)裡的「送到 proxy」設定 `NO_PROXY`，因為 proxy 可能收到 token，連自己電腦上的 server 也一樣。接著在 `CANTUS_SERVE_BEARER_TOKEN` 存著跟 server 同一組 token 的 shell 裡執行：
+如果 server 像[桌面版 quickstart](./quickstart-desktop.md#serve-via-cli) 那樣用 `--auth-mode bearer` 啟動，TUI 要帶上同一組 token，`/introspection` 才不會回 `401`。如果你的電腦有用 proxy，請先照 [token 警告](#三種認證模式)裡的「送到 proxy」設定 `NO_PROXY`，因為 proxy 可能收到 token，連自己電腦上的 server 也一樣。接著在同一個 shell 裡執行下面的指令，`CANTUS_SERVE_BEARER_TOKEN` 要存著跟 server 同一組 token：
 
 ```bash
 cantus tui --url http://127.0.0.1:8765 --auth-mode bearer

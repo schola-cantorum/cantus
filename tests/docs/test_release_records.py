@@ -169,7 +169,7 @@ ITEMS_0_7_2 = {
         "S1 a 404 that is an error": ["`404`"],
         "S4 the refresh runs in the background": ["action_refresh()", "wait_for_complete()"],
         "S5 move_cursor": ["`move_cursor()` 仍會"],
-        "S5 one request": ["最多只要求一次步驟"],
+        "S5 one request": ["最多只向 server 要一次步驟"],
         "S6 the selected run": ["`(loading…)`", "移到第一列", "留在原本那一列"],
         "S8 texts": ["LOADING_TEXT", "reachable=False", "show_run()"],
         "S9 limits": ["最多顯示 1000 列或行、50,000 個字元", "最多回傳 1000 行、50,000 個字元", "format_replay()", "format_dataflow()", "有些地方是 80 個"],

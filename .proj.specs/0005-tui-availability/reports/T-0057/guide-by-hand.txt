@@ -12,7 +12,8 @@ A4: own update_sessions() and a move: asked for ['c', 'c']
 A4: a move inside prevent(): asked for []
 A4: after the next refresh: asked for ['b', 'b', 'b']
 A1: wait_for_complete() after a move: returns
-A1: the loop finds the steps: [0]  ::  :: steps of a
+A1: row 0: [0] is there at once: True; the loop finds: [0]  ::  :: steps of a
+A1: row 1: [0] is there at once: True; the loop finds: [0]  ::  :: steps of b
 A1: a wrapped update_sessions() after a refresh saw [2] rows
 A4: a move between two runs with the same id: show_run, as in the example, ['x']
 
@@ -30,6 +31,7 @@ A4: own update_sessions() and a move: asked for ['c']
 A4: a move inside prevent(): asked for []
 A4: after the next refresh: asked for ['b']
 A1: wait_for_complete() after a move: WorkerCancelled
-A1: the loop finds the steps: [0]  ::  :: steps of a
+A1: row 0: [0] is there at once: False; the loop finds: [0]  ::  :: steps of a
+A1: row 1: [0] is there at once: True; the loop finds: [0]  ::  :: steps of b
 A1: a wrapped update_sessions() after a refresh saw [2] rows
 A4: a move between two runs with the same id: show_run, as in the example, ['x']
