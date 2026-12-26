@@ -250,8 +250,8 @@ def interval(
     """`cantus tui` was started with one interval after another (T-0068).
 
     One in ``refused`` has to end by itself with the usage, ``line`` and status 2, before any request. That there is
-    none stands for "nothing was drawn", which row 1 of the test plan of T-0068 checks directly. One in ``runs`` has to draw, handle every key, refresh as often as the
-    two numbers say, and end with status 0 on `q`.
+    none stands for "nothing was drawn", which row 1 of the test plan of T-0068 checks directly. One in ``runs`` has
+    to draw, handle every key, refresh as often as the two numbers say, and end with status 0 on `q`.
     """
     unmet: list[str] = []
     failed: list[str] = []
