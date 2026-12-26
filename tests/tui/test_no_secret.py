@@ -409,6 +409,9 @@ def test_a_group_at_the_depth_limit_says_that_it_had_members(fail: Place, monkey
         ("{user}:{first}@127.0.0.1:1", "***@127.0.0.1:1"),
         ("//{user}:{first}@h", "***@h"),
         ("http:/{user}:{first}@h", "***@h"),
+        ("{user}://{first}@h", "***@h"),  # a password that begins with "//" (T-0068)
+        ("htp://{user}:{first}@h", "***@h"),
+        ("http\u017f://{first}@h", "***@h"),  # this letter is an "s" to a search that ignores the case
         ("http://{user}:\n{first}@h", "http://***@h"),
         ("http://h/~a@b/c", "http://***@b/c"),  # a password with a "/" cannot be told from it
         ("http://127.0.0.1:1/x", "http://127.0.0.1:1/x"),

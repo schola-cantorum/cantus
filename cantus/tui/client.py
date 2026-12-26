@@ -135,9 +135,10 @@ class FetchResult:
 def _masked(url: str) -> str:
     """``url`` with ``***`` for its user name and password. It need not be a URL that can be used.
 
-    A password can have a ``/``, so everything up to the last ``@`` counts as the login.
+    A password can have a ``/``, so everything up to the last ``@`` counts as the login. What stands before
+    ``://`` can be the user name, so only the two schemes that can be used are kept.
     """
-    return re.sub(r"^([a-zA-Z][a-zA-Z0-9+.-]*://)?.*@", r"\1***@", url, flags=re.DOTALL)
+    return re.sub(r"^(https?://)?.*@", r"\1***@", url, flags=re.DOTALL | re.IGNORECASE | re.ASCII)
 
 
 def _of_type(cls: type[BaseException], text: str, members: list[Exception]) -> Exception:

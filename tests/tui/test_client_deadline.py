@@ -341,9 +341,10 @@ async def _cancelled(client: IntrospectionClient, server: Server, requests: int)
     request = asyncio.ensure_future(client.snapshot())
     await server.reached(requests=requests)
     await asyncio.sleep(0.15)  # into the handshake, or the wait for more bytes
+    until = time.monotonic() + 1  # for both
     request.cancel()
     done, _ = await asyncio.wait({request}, timeout=1)
-    return bool(done) and request.cancelled(), await server.all_closed()
+    return bool(done) and request.cancelled(), await server.all_closed(max(0, until - time.monotonic()))
 
 
 @pytest.mark.parametrize("stage", ["handshake", "handshake behind a proxy", "headers", "body"])

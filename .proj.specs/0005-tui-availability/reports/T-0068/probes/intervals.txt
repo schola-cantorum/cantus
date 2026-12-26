@@ -1,0 +1,123 @@
+main = 1d5e8e4 (wheel built from it, still named 0.7.1); 0.7.1 = from PyPI. 2026-12-26. Up to four values ran at the same time, so CPU shares are approximate.
+
+== main
+cantus 0.7.1 <env>/lib/python3.13/site-packages/cantus/__init__.py Python 3.13.11 textual 8.2.8 | macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40 | server mode fast
+         '2'  drew True; keys slowest of 13: 0.03 s; CPU 11%; 0.5 refreshes/s; q 0.30 s, status 0; title: polling every 2s
+        '-1'  drew False; keys not handled; CPU 100%; 0.0 refreshes/s; q no effect; title: -
+       'nan'  drew False; keys not handled; CPU 100%; 0.0 refreshes/s; q no effect; title: -
+      '1e-9'  drew False; keys not handled; CPU 100%; 0.0 refreshes/s; q no effect; title: -
+
+== main
+cantus 0.7.1 <env>/lib/python3.13/site-packages/cantus/__init__.py Python 3.13.11 textual 8.2.8 | macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40 | server mode fast
+      '1e-5'  drew True; keys slowest of 13: 0.03 s; CPU 93%; 118.1 refreshes/s; q 0.31 s, status 0; title: polling every 1e-05s
+      '1e-4'  drew True; keys slowest of 11: 0.14 s; CPU 81%; 45.3 refreshes/s; q 0.32 s, status 0; title: polling every 0.0001s
+      '1e-3'  drew True; keys slowest of 13: 0.03 s; CPU 91%; 125.6 refreshes/s; q 0.28 s, status 0; title: polling every 0.001s
+      '0.01'  drew True; keys slowest of 13: 0.05 s; CPU 76%; 89.6 refreshes/s; q 0.28 s, status 0; title: polling every 0.01s
+      '0.05'  drew True; keys slowest of 12: 0.05 s; CPU 29%; 19.9 refreshes/s; q 0.33 s, status 0; title: polling every 0.05s
+       '0.1'  drew True; keys slowest of 12: 0.05 s; CPU 19%; 10.0 refreshes/s; q 0.29 s, status 0; title: polling every 0.1s
+       '0.5'  drew True; keys slowest of 13: 0.05 s; CPU 11%; 1.9 refreshes/s; q 0.28 s, status 0; title: polling every 0.5s
+
+== main
+cantus 0.7.1 <env>/lib/python3.13/site-packages/cantus/__init__.py Python 3.13.11 textual 8.2.8 | macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40 | server mode fast
+         '0'  drew True; keys slowest of 12: 0.04 s; CPU 13%; 0.0 refreshes/s; q 0.36 s, status 0; title: polling every 0s
+      '-0.0'  drew True; keys slowest of 12: 0.06 s; CPU 13%; 0.0 refreshes/s; q 0.30 s, status 0; title: polling every -0s
+       'inf'  drew True; keys slowest of 12: 0.04 s; CPU 11%; 0.0 refreshes/s; q 0.30 s, status 0; title: polling every infs
+      '-inf'  drew False; keys not handled; CPU 97%; 0.0 refreshes/s; q no effect; title: -
+
+== main
+cantus 0.7.1 <env>/lib/python3.13/site-packages/cantus/__init__.py Python 3.13.11 textual 8.2.8 | macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40 | server mode fast
+     '1e999'  drew True; keys slowest of 12: 0.05 s; CPU 12%; 0.0 refreshes/s; q 0.36 s, status 0; title: polling every infs
+       'abc'  ended by itself, status 2: cantus tui: error: argument --poll-interval: invalid float value: 'abc'
+          ''  ended by itself, status 2: cantus tui: error: argument --poll-interval: invalid float value: ''
+     '1e300'  drew True; keys slowest of 13: 0.04 s; CPU 12%; 0.0 refreshes/s; q 0.35 s, status 0; title: polling every 1e+300s
+      '1e-6'  drew False; keys not handled; CPU 100%; 0.0 refreshes/s; q no effect; title: -
+      '5e-6'  drew True; keys slowest of 12: 0.09 s; CPU 94%; 77.3 refreshes/s; q 0.29 s, status 0; title: polling every 5e-06s
+
+== main, answers of server mode wide-text (large)
+cantus 0.7.1 <env>/lib/python3.13/site-packages/cantus/__init__.py Python 3.13.11 textual 8.2.8 | macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40 | server mode wide-text
+         '2'  drew True; keys slowest of 13: 0.47 s; CPU 85%; 0.5 refreshes/s; q 0.35 s, status 0; title: polling every 2s
+         '1'  drew True; keys slowest of 13: 0.29 s; CPU 88%; 0.9 refreshes/s; q 0.35 s, status 0; title: polling every 1s
+       '0.5'  drew True; keys slowest of 12: 0.30 s; CPU 92%; 2.0 refreshes/s; q 0.36 s, status 0; title: polling every 0.5s
+       '0.1'  drew True; keys slowest of 12: 0.31 s; CPU 97%; 3.3 refreshes/s; q 0.33 s, status 0; title: polling every 0.1s
+      '0.01'  drew True; keys slowest of 13: 0.26 s; CPU 98%; 2.8 refreshes/s; q 0.32 s, status 0; title: polling every 0.01s
+
+== 0.7.1
+cantus 0.7.1 <env>/lib/python3.13/site-packages/cantus/__init__.py Python 3.13.11 textual 8.2.8 | macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40 | server mode fast
+      '1e-6'  drew True; keys slowest of 13: 0.03 s; CPU 92%; 173.1 refreshes/s; q 0.28 s, status 0; title: polling every 1e-06s
+      '1e-5'  drew True; keys slowest of 12: 0.05 s; CPU 92%; 161.4 refreshes/s; q 0.30 s, status 0; title: polling every 1e-05s
+      '1e-4'  drew True; keys slowest of 12: 0.04 s; CPU 92%; 160.5 refreshes/s; q 0.30 s, status 0; title: polling every 0.0001s
+      '1e-3'  drew True; keys slowest of 12: 0.05 s; CPU 85%; 125.6 refreshes/s; q 0.30 s, status 0; title: polling every 0.001s
+      '0.01'  drew True; keys slowest of 12: 0.05 s; CPU 59%; 76.9 refreshes/s; q 0.33 s, status 0; title: polling every 0.01s
+       '0.1'  drew True; keys slowest of 13: 0.03 s; CPU 18%; 9.9 refreshes/s; q 0.28 s, status 0; title: polling every 0.1s
+
+== 0.7.1
+cantus 0.7.1 <env>/lib/python3.13/site-packages/cantus/__init__.py Python 3.13.11 textual 8.2.8 | macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40 | server mode fast
+         '0'  drew True; keys slowest of 13: 0.04 s; CPU 12%; 0.0 refreshes/s; q 0.30 s, status 0; title: polling every 0s
+      '-0.0'  drew True; keys slowest of 12: 0.04 s; CPU 12%; 0.0 refreshes/s; q 0.30 s, status 0; title: polling every -0s
+       'inf'  drew True; keys slowest of 13: 0.03 s; CPU 11%; 0.0 refreshes/s; q 0.30 s, status 0; title: polling every infs
+      '-inf'  drew False; keys not handled; CPU 93%; 0.0 refreshes/s; q no effect; title: -
+
+== 0.7.1
+cantus 0.7.1 <env>/lib/python3.13/site-packages/cantus/__init__.py Python 3.13.11 textual 8.2.8 | macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40 | server mode fast
+     '1e999'  drew True; keys slowest of 12: 0.04 s; CPU 12%; 0.0 refreshes/s; q 0.36 s, status 0; title: polling every infs
+          ''  ended by itself, status 2: cantus tui: error: argument --poll-interval: invalid float value: ''
+     '1e300'  drew True; keys slowest of 13: 0.04 s; CPU 12%; 0.0 refreshes/s; q 0.34 s, status 0; title: polling every 1e+300s
+    '5e-324'  drew True; keys slowest of 13: 0.04 s; CPU 12%; 0.0 refreshes/s; q 0.34 s, status 0; title: polling every 4.94066e-324s
+      '1e-7'  drew True; keys slowest of 12: 0.06 s; CPU 94%; 73.1 refreshes/s; q 0.32 s, status 0; title: polling every 1e-07s
+
+
+== main, Python 3.10
+cantus 0.7.1 <env>/lib/python3.10/site-packages/cantus/__init__.py Python 3.10.19 textual 8.2.8 | macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40 | server mode fast
+         '2'  drew True; keys slowest of 12: 0.06 s; CPU 23%; 0.5 refreshes/s; q 0.31 s, status 0; title: polling every 2s
+        '-1'  drew False; keys not handled; CPU 99%; 0.0 refreshes/s; q no effect; title: -
+       'nan'  drew False; keys not handled; CPU 99%; 0.0 refreshes/s; q no effect; title: -
+      '1e-9'  drew False; keys not handled; CPU 100%; 0.0 refreshes/s; q no effect; title: -
+
+== main, the edge again, and the proposed bounds
+cantus 0.7.1 <env>/lib/python3.13/site-packages/cantus/__init__.py Python 3.13.11 textual 8.2.8 | macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40 | server mode fast
+      '1e-6'  drew False; keys not handled; CPU 100%; 0.0 refreshes/s; q no effect; title: -
+      '2e-6'  drew True; keys slowest of 12: 0.06 s; CPU 98%; 41.1 refreshes/s; q 0.30 s, status 0; title: polling every 2e-06s
+      '5e-6'  drew True; keys slowest of 12: 0.04 s; CPU 96%; 69.1 refreshes/s; q 0.32 s, status 0; title: polling every 5e-06s
+       '0.1'  drew True; keys slowest of 12: 0.05 s; CPU 23%; 10.4 refreshes/s; q 0.33 s, status 0; title: polling every 0.1s
+     '86400'  drew True; keys slowest of 12: 0.05 s; CPU 13%; 0.0 refreshes/s; q 0.30 s, status 0; title: polling every 86400s
+
+== 0.7.1: `nan` twice; Ctrl+C and Ctrl+Q as well when `q` did nothing
+cantus 0.7.1 <env>/lib/python3.13/site-packages/cantus/__init__.py Python 3.13.11 textual 8.2.8 | macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40 | server mode fast
+         '2'  drew True; keys slowest of 13: 0.04 s; CPU 13%; 0.5 refreshes/s; q 0.31 s, status 0; title: polling every 2s
+       'abc'  ended by itself, status 2: cantus tui: error: argument --poll-interval: invalid float value: 'abc'
+       'nan'  drew True; 12 digit keys worked; CPU 90%; 101.6 refreshes/s; q no effect; of Ctrl+C and Ctrl+Q none worked
+
+== 0.7.1: `nan` twice; Ctrl+C and Ctrl+Q as well when `q` did nothing
+cantus 0.7.1 <env>/lib/python3.13/site-packages/cantus/__init__.py Python 3.13.11 textual 8.2.8 | macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40 | server mode fast
+       'nan'  drew True; keys slowest of 12: 0.05 s; CPU 93%; 141.6 refreshes/s; q 0.32 s, status 0; title: polling every nans
+        '-1'  drew False; 0 digit keys worked; CPU 99%; 0.0 refreshes/s; q no effect; of Ctrl+C and Ctrl+Q none worked
+
+== main, the same
+cantus 0.7.1 <env>/lib/python3.13/site-packages/cantus/__init__.py Python 3.13.11 textual 8.2.8 | macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40 | server mode fast
+        '-1'  drew False; 0 digit keys worked; CPU 97%; 0.0 refreshes/s; q no effect; of Ctrl+C and Ctrl+Q none worked
+       'nan'  drew False; 0 digit keys worked; CPU 100%; 0.0 refreshes/s; q no effect; of Ctrl+C and Ctrl+Q none worked
+
+== main, with ticks that cost more (slow_tick.py)
+cantus 0.7.1 <env>/lib/python3.13/site-packages/cantus/__init__.py Python 3.13.11 textual 8.2.8 | macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40 | server mode fast | a tick costs 10 ms more
+         '2'  drew True; keys slowest of 13: 0.04 s; CPU 12%; 0.5 refreshes/s; q 0.32 s, status 0; title: polling every 2s
+       '0.1'  drew True; keys slowest of 12: 0.05 s; CPU 24%; 9.9 refreshes/s; q 0.31 s, status 0; title: polling every 0.1s
+      '0.05'  drew True; keys slowest of 12: 0.06 s; CPU 31%; 20.1 refreshes/s; q 0.29 s, status 0; title: polling every 0.05s
+      '0.01'  drew True; keys slowest of 12: 0.09 s; CPU 41%; 31.7 refreshes/s; q 0.30 s, status 0; title: polling every 0.01s
+
+== main, with ticks that cost more (slow_tick.py)
+cantus 0.7.1 <env>/lib/python3.13/site-packages/cantus/__init__.py Python 3.13.11 textual 8.2.8 | macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40 | server mode fast | a tick costs 10 ms more
+     '0.005'  drew True; keys slowest of 12: 0.09 s; CPU 39%; 28.7 refreshes/s; q 0.34 s, status 0; title: polling every 0.005s
+     '0.002'  drew True; keys slowest of 12: 0.06 s; CPU 28%; 16.0 refreshes/s; q 0.34 s, status 0; title: polling every 0.002s
+     '0.001'  drew True; keys slowest of 11: 0.07 s; CPU 20%; 9.2 refreshes/s; q 0.30 s, status 0; title: polling every 0.001s
+
+== main, with ticks that cost more (slow_tick.py)
+cantus 0.7.1 <env>/lib/python3.13/site-packages/cantus/__init__.py Python 3.13.11 textual 8.2.8 | macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40 | server mode fast | a tick costs 1 ms more
+      '0.01'  drew True; keys slowest of 12: 0.05 s; CPU 73%; 74.4 refreshes/s; q 0.33 s, status 0; title: polling every 0.01s
+     '0.001'  drew True; keys slowest of 12: 0.06 s; CPU 59%; 53.0 refreshes/s; q 0.30 s, status 0; title: polling every 0.001s
+      '1e-4'  drew False; 0 digit keys worked; CPU 1%; 0.0 refreshes/s; q no effect; of Ctrl+C and Ctrl+Q none worked
+
+== 0.7.1: `1e-9` and `-1`
+cantus 0.7.1 <env>/lib/python3.13/site-packages/cantus/__init__.py Python 3.13.11 textual 8.2.8 | macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40 | server mode fast 
+      '1e-9'  drew False; 0 digit keys worked; CPU 100%; 0.0 refreshes/s; q no effect; of Ctrl+C and Ctrl+Q none worked
+        '-1'  drew False; 0 digit keys worked; CPU 89%; 0.0 refreshes/s; q no effect; of Ctrl+C and Ctrl+Q none worked
+

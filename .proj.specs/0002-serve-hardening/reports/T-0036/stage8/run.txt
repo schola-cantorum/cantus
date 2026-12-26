@@ -39,7 +39,7 @@ pydantic_settings present: False
                                       │                                                            │
                                       │                                                            │
                                       │                                                            │
-pane process: zsh -c /private/tmp/claude-501/-Users-phoenix-dev-schola-can
+pane process: zsh -c <scratch>…
 stopped tmux session s8t0036 (pane pid 4337)
 
 ## C. python -m venv (has pip), no extras

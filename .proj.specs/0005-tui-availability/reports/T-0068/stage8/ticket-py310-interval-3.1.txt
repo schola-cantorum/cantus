@@ -1,0 +1,40 @@
+usage: cantus tui [-h] [--url URL] [--auth-mode {none,bearer,api-key}] [--poll-interval POLL_INTERVAL]
+cantus tui: error: argument --poll-interval: has to be a finite number of seconds, at least 0.01
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Pane is dead (status 2, Sat Dec 26 12:33:04 2026)

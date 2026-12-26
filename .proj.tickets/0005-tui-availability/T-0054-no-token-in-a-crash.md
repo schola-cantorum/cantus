@@ -162,3 +162,5 @@ T-0042 先完成，因為兩張票會改同一個檔案。
   - The same on the wheel of `945850b`: `bad-token`, the thirteen and `socks-crash` fail; they print the secrets where the plan's table of controls says so, and the status is 0. `redirect` passes there too, T-0053 repaired it.
   - `keys.py` was not run: this ticket does not touch how panes are drawn.
 - **Seen, not of this ticket:** `tests/cli/test_auth_mode_mapping.py::test_bearer_kebab_maps_to_bearer_enum` fails when `tests/serve` runs before `tests/cli`, on `945850b` as well. A comment in `tests/test_internal_paths_silent.py:388` names `run_tui`, which the CLI no longer calls.
+
+- **Merged on 2026-12-26** as `1d5e8e4`, by squash, https://github.com/schola-cantorum/cantus/pull/120; same tree as its head `799cbdc`, 10 of 10 checks green before the merge. The user approved that merge in the coordinating session. Question: 「要核准把 T-0054 的 PR（120 號，版本 `799cbdc`）合入 main 嗎？」 Answer: 「核准合入」. It covers that merge only.
