@@ -22,6 +22,7 @@ GUIDE = ROOT / "docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md"
 # after blocks all end with status 0 and print to stdout.
 ENDS = {
     "C1": (1, "stderr"),
+    "C2": (1, "stderr"),
     "N1": (1, "stderr"),
     "N3": (1, "stderr"),
     "N5": (0, "stdout"),

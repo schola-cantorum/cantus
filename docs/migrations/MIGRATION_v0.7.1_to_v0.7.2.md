@@ -12,6 +12,9 @@
 > [warning about tokens](../site/tui.md#the-three-authentication-modes) and connect only to a server you
 > trust.
 
+> **Coming up:** v0.8.0 is expected to need Python 3.12 or later. 0.7.2 still supports 3.10 and 3.11, but support for
+> Python 3.10 itself ended in October 2026. Please plan the upgrade.
+
 If you never start `cantus tui` and never import from `cantus.tui`, at most
 [I1](#the-tui-extra-names-three-more-packages-i1) concerns you. This guide is about the dashboard only; the
 [changelog](../../CHANGELOG.md) also has what changed for the Discord channel.
@@ -112,7 +115,51 @@ of error and the places in the code, but not the library's message, because that
 password. It can still hold what the server has sent, and whatever a client or subclass of your own puts
 into an error. Read a report before you share it.
 
-<!-- T-0068: entry C2 -->
+### The poll interval has to be at least 0.01 seconds (C2)
+
+`--poll-interval` takes a finite number of seconds, at least 0.01. With anything else `cantus tui` prints its
+usage and one line with the reason to stderr, draws nothing, and exits with status 2. In 0.7.1 a negative number
+hung the dashboard, and `0` and `inf` started it but it never refreshed by itself. To switch automatic refresh
+off, press `p`, or give a very long interval such as `1e9`.
+
+`run_tui(poll_interval=...)` and `CantusTUI(poll_interval=...)` raise `ValueError` for the same values, and for
+a `bool` or anything else that is no `int` or `float`.
+
+**Before (code for v0.7.1):**
+
+```python before
+from cantus.tui.app import CantusTUI
+
+CantusTUI(poll_interval=0)
+print("built")
+```
+
+What v0.7.1 prints:
+
+```text output
+built
+```
+
+What v0.7.2 prints for the same code:
+
+```text refused
+ValueError: poll_interval has to be a finite number of seconds, at least 0.01
+```
+
+**After (v0.7.2):**
+
+```python after
+from cantus.tui.app import CantusTUI
+
+CantusTUI(poll_interval=1e9)
+print("built")
+```
+
+What v0.7.2 prints:
+
+```text output
+built
+```
 
 ### A request has 5 seconds and an answer 1 MiB (C3)
 
@@ -946,6 +993,7 @@ The `all` extra also installs `cryptography`, which only the tests of cantus use
 ## Index
 
 - [C1](#a-failed-start-or-a-crash-ends-with-status-1-c1): A failed start or a crash ends with status 1
+- [C2](#the-poll-interval-has-to-be-at-least-001-seconds-c2): The poll interval has to be at least 0.01 seconds
 - [C3](#a-request-has-5-seconds-and-an-answer-1-mib-c3): A request has 5 seconds and an answer 1 MiB
 - [C4](#long-lists-and-texts-are-cut-on-the-screen-c4): Long lists and texts are cut on the screen
 - [C5](#every-key-works-while-a-request-is-running-c5): Every key works while a request is running

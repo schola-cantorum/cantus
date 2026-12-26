@@ -18,8 +18,8 @@ has what `main` does, not what the first list said.
 | 2 | Status 1 after any crash (was 0); `main()` returns 1 | T-0054; S11 | C `_run_to_the_end`, `cli._cmd_tui` | B | Breaking | C1 |
 | 3 | `run_tui` raises `SystemExit(1)` for 1 and 2; returns `None` when the user leaves | T-0054; S11 | P, G | B | Breaking | C1 |
 | 4 | Tokens refused at once: space or line break at the end, control character, not ASCII; a space at the start with `api-key` only | T-0054; S3 | P | B | Breaking | C1, N3 |
-| 5 | **T-0068**, not merged yet: `--poll-interval` takes a finite number, at least 0.01; anything else gives the usage and one line, status 2 | T-0068/1, 2 | open | B | marked place | C2, marked place |
-| 59 | T-0068: `run_tui(poll_interval=)` and `CantusTUI(poll_interval=)` raise `ValueError` for the same values, a `bool` and what is no number; `1e9` in place of 0 or `inf` | T-0068/4 | open | B | marked place | C2, marked place |
+| 5 | T-0068: `--poll-interval` takes a finite number, at least 0.01; anything else gives the usage and one line, status 2 | T-0068/1, 2 | scenario `interval` of stage 8 on 0.7.1 and on the new build | B | Breaking | C2; that values from about 1e-7 up to 0.01 ran before: neither, nobody needs a refresh that often |
+| 59 | T-0068: `run_tui(poll_interval=)` and `CantusTUI(poll_interval=)` raise `ValueError` for the same values, a `bool` and what is no number; `1e9` in place of 0 or `inf` | T-0068/4 | G | B | Breaking | C2 |
 | 6 | 5 seconds for each whole request; a slow server says `timed out` | T-0052; S1, S2 | P | B | Breaking | C3 |
 | 7 | At most 1,048,576 bytes of body; a larger roll-up cannot be shown | T-0053; S3 | P (`limit`, `large`) | B | Breaking | C3 |
 | 8 | `Accept-Encoding: identity`; an encoded answer is refused | T-0053; S3 | P | B | Breaking | C3 |
@@ -96,7 +96,7 @@ has what `main` does, not what the first list said.
 | 57 | `dev` declares `cryptography` | T-0052 | C `pyproject.toml` | I | neither: only `all` and `dev` install it | I1: `all` includes `dev` |
 
 The twelve items of the spec: S1 20, 21; S2 6, 19; S3 4, 7, 8, 18, 27, 30, 32; S4 12, 34; S5 41; S6 14, 15; S7 44; S8 9, 54, 55; S9 10, 47; S10 11, 49; S11 1 to 3; S12 56.
-Each is in the guide and in the CHANGELOG; S6 with the first row in both. Two items are open until T-0068 is merged, 5 and 59. S5 as built is narrower than 41 with 42; S9 as built also has the character limit (user, 2026-12-23).
+Each is in the guide and in the CHANGELOG; S6 with the first row in both. S5 as built is narrower than 41 with 42; S9 as built also has the character limit (user, 2026-12-23).
 
 ## Known issues of 0.7.1 about `cantus tui`
 
@@ -140,7 +140,7 @@ Counted in the order of each ticket's Comments; the numbers are those of the tab
 | T-0054/6 | 1 | T-0054/7 | 2, 3 | T-0054/8 | 46 |
 | T-0054/9 | known issues, last row | T-0054/10 | 32 | T-0054/11 | 18 |
 
-T-0068's list has six entries, the last one about the page. Their places, to be checked after the merge:
+T-0068's list has six entries, the last one about the page:
 
 | Entry | Items |
 |---|---|

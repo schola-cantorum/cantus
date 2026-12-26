@@ -2,7 +2,7 @@
 id: T-0057
 title: Changelog, migration guide and one full harness run for the epic
 epic: 0005-tui-availability
-status: processing
+status: review
 blocked_by: [T-0052, T-0053, T-0054, T-0049, T-0055, T-0056, T-0042, T-0068]
 ---
 
@@ -52,3 +52,5 @@ AC-17, AC-18 and AC-19 together on one build, `quit-` scenarios on Python 3.13 a
 - 2026-12-26, **T-0052's contract list missed an item:** `IntrospectionClient` is tied to asyncio now. In 0.7.1 it also worked under Trio, which was never documented; a request there now raises `RuntimeError: no running event loop` (`reports/T-0057/trio_probe.py`, both builds). Found by Codex in a review of the merged epic.
   **The user keeps it so,** reported by the coordinating session. The proposal put to them: `IntrospectionClient` stays tied to asyncio, and the guide says that it needs asyncio. Answer: 「照建議維持 asyncio，繼續做 epic」. T-0052's ticket is not changed.
 - 2026-12-26: the test plan, `reports/T-0057/test-plan.md`, was settled by the coordinating session under the user's delegation, after a review of its own and one by Codex (`reports/T-0057/reviews.md`). The user has not read it.
+- 2026-12-26, **0.7.2 announces the next minimum of Python, decided by the user,** reported by the coordinating session. Question: 「核准合入 T-0068（121 號，版本 `fce114e`），而且 Python 六項都照建議嗎？」 Answer: 「核准合入，六項照建議」. Shown with it, as far as it concerns this ticket: in v0.8.0 the minimum rises to 3.12; 0.7.2 stays as it is, and its CHANGELOG announces it.
+  It stands once in the CHANGELOG and once in the guide. `requires-python` and the install pages do not change here.

@@ -155,13 +155,16 @@ ITEMS_0_7_2 = {
     "poll interval": ["--poll-interval", "0.01", "1e9"],
 }
 ONLY_IN = {
-    "CHANGELOG.md": {"S6 the selected run is gone": ["第一列"], "exit status": ["結束代碼是 1"]},
+    "CHANGELOG.md": {"S6 the selected run is gone": ["第一列"], "exit status": ["結束代碼是 1", "結束代碼是 2"],
+        "Python in v0.8.0": ["v0.8.0 預計需要 Python 3.12 以上"],
+    },
     GUIDE_0_7_2.name: {
         "S1 no status": ["`status` is `None`"],
         "S3 exceptions": ["`__cause__`"],
         "S5 move_cursor": ["`move_cursor()`"],
         "S6 the selected run is gone": ["no longer shown, the highlight goes to the first row"],
-        "exit status": ["exit status is 1"],
+        "exit status": ["exit status is 1", "exits with status 2"],
+        "Python in v0.8.0": ["v0.8.0 is expected to need Python 3.12 or later"],
     },
 }
 

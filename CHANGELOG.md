@@ -8,12 +8,14 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 > `cantus tui` 在 0.7.2 有破壞性變更。單次回應超過 1 MiB，或 5 秒內沒有收完，TUI 會顯示錯誤；設定有誤或當掉時，結束代碼從 0 改成 1；使用 `cantus.tui` Python API 的程式也可能要改。`~=0.7.0`、`>=0.7` 這類版本條件允許升級到這一版。想繼續使用 0.7.1，請指定完整版本號：`pip install "cantus-agent[tui]==0.7.1"`（uv 環境用 `uv pip install "cantus-agent[tui]==0.7.1"`）。但 0.7.1 當掉時可能印出 token，也可能對按鍵沒有反應，請先看 [TUI 頁](docs/site/zh-tw/tui.md)的 token 警告，並只連到自己信任的 server。修改前後的程式碼見 [`MIGRATION_v0.7.1_to_v0.7.2.md`](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md)。
 
+> **預告：v0.8.0 預計需要 Python 3.12 以上。** 0.7.2 仍支援 3.10 與 3.11，但 Python 3.10 已在 2026 年 10 月終止支援，請先準備升級。
+
 ### 💥 Breaking Changes
 
 如果你只使用命令列，請先看本節標有「命令列」的項目。
 
 - **命令列：設定有誤或當掉時，`cantus tui` 的結束代碼是 1**，以前是 0。啟動時就發現 token、`--url`、proxy 設定或憑證檔有誤的話，會在 stderr 印出一行 `cantus tui: error: …`，不會畫出畫面。token 結尾有空白或換行，也會在這時被拒絕（[C1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#a-failed-start-or-a-crash-ends-with-status-1-c1)）。([#120])
-<!-- T-0068 -->
+- **命令列：`--poll-interval` 只接受至少 0.01 秒的有限數字**。設成其他值時，會印出用法和原因，結束代碼是 2。0.7.1 遇到負數會卡住；`0` 和 `inf` 能啟動，但不會自動刷新。想停止自動刷新，請按 `p`，或設成很大的數字，例如 `1e9`。`run_tui()` 與 `CantusTUI` 收到同樣的值會丟出 `ValueError`（[C2](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#the-poll-interval-has-to-be-at-least-001-seconds-c2)）。([#121])
 - **命令列：每個請求有 5 秒可以連線並收完回應，每個回應最多 1 MiB，而且不收壓縮過的回應**。超過時 TUI 會顯示錯誤，清單保留上一次的內容。如果 server 的 `/introspection` 超過 1 MiB，請少註冊一些 tool，或縮短說明；如果中間的 tunnel 或 proxy 會壓縮回應，請不經過它連線，或關掉壓縮（[C3](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#a-request-has-5-seconds-and-an-answer-1-mib-c3)）。([#100], [#110])
 - **Python：`IntrospectionClient`**
   - `IntrospectionClient(timeout=…)` 現在是連線加上收完回應的總時間，只接受大於 0 的有限數字，不再接受 `None` 或 `httpx.Timeout`（[N1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#timeout-is-for-the-whole-request-and-has-to-be-a-number-n1)）。([#100])
@@ -1439,3 +1441,4 @@ without calling any skill. v0.1.2 closes that loophole from four angles
 [#118]: https://github.com/schola-cantorum/cantus/pull/118
 [#119]: https://github.com/schola-cantorum/cantus/pull/119
 [#120]: https://github.com/schola-cantorum/cantus/pull/120
+[#121]: https://github.com/schola-cantorum/cantus/pull/121
