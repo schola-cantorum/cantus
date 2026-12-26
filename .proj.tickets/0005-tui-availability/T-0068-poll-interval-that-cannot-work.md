@@ -2,7 +2,7 @@
 id: T-0068
 title: A poll interval that cannot work is refused before anything is drawn
 epic: 0005-tui-availability
-status: processing
+status: review
 blocked_by: [T-0054]
 ---
 
@@ -52,3 +52,18 @@ Scenario `interval` in the harness, on an installed wheel, with 0.7.1 as the con
   - The words for a value that is no number are new; they were `invalid float value: 'abc'`.
   - `run_tui(poll_interval=…)` and `CantusTUI(poll_interval=…)` raise `ValueError` for the same values, and for anything that is not an `int` or `float`. `0` and `float("inf")`, used to switch automatic refresh off, raise; a large number does the same.
   - `repr` of the client masks the whole login of a URL without `http://` or `https://`, also when the password begins with `//`. New with T-0054, so 0.7.1 did not mask at all.
+- **Stage 5 coverage report**, at `6565443`; the product code is that of `9f77cda`.
+
+  | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
+  |---|---|---|---|---|
+  | `main(["tui", …])`, rows 1, 2, 6, 7 | `tests/tui/test_cli_tui.py` | every line and branch of `_poll_interval` and `_check_interval`; 12 mutations caught | A1, A2, A3, A5 | - |
+  | `CantusTUI(…)`, `run_tui(…)`, rows 3 and 4 | the same file | 2 of those mutations | A4 | - |
+  | the app refreshes by itself, row 5 | `test_background.py`, there before | one mutation caught | A3 | an interval of hours |
+  | both pages, row 8 | `tests/docs/test_tui_page.py` | one mutation caught | A5 | the prose, row 9, is judged at stage 6 |
+  | the harness's verdict, row 10 | `stage8-probe/test_harness.py`, by name: 119 passed | - | A1 to A3 | - |
+  | `repr` of the client, row 11 | `test_no_secret.py` | two mutations caught | A6 | - |
+  | a cancelled request, row 13 | `test_client_deadline.py` | one mutation caught; the old helper lets it pass | A7 | - |
+  | full suite | 4870 passed, 4 skipped, Python 3.13, macOS, in four parts | - | - | - |
+  | Python 3.10 with httpx 0.27.0 | the changed files, `test_background.py`, `test_crash.py`, `test_install_hints.py`: 890 passed, 23 skipped (eager tasks need 3.12) | - | - | - |
+
+  17 mutations, three controls: `reports/T-0068/mutations.txt`. Red before green: `reports/T-0068/red-green.txt`. Row 12 was taken out, see the plan.
