@@ -175,7 +175,7 @@ class CantusTUI(App[None]):
         poll_interval: float = 2.0,
         client: _IntrospectionClient | None = None,
     ) -> None:
-        """``ValueError`` when ``poll_interval`` is not a finite ``int`` or ``float``, at least 0.01."""
+        """``ValueError`` when ``poll_interval`` is not a finite ``int`` or ``float``, no ``bool``, at least 0.01."""
         _check_interval(poll_interval)
         super().__init__()
         self._url = url

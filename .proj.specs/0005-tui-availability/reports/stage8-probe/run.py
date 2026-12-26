@@ -162,6 +162,7 @@ FAILURES = {
 INTERVAL_LINE = SAYS + "argument --poll-interval: has to be a finite number of seconds, at least 0.01"
 REFUSED_INTERVALS = ("-1", "-inf", "1e-9", "nan", "0", "inf", "abc", "")
 RUNNING_INTERVALS = {"0.01": (20, None), "1e300": (1, 1)}  # fewest and most refreshes, with the one at the start
+# 20 come in about a second. An Apple M1 made 60 to 95 of them; at 0.1 s there would be ten. A slow machine may need another number.
 INTERVAL_LIMIT = 25  # seconds until the kernel ends the program; one that hangs is watched for 17
 # `label` can use a gigabyte on a build without a fix, so it runs only when it is named.
 ALONE = {
@@ -543,12 +544,12 @@ class Bench:
                     was = {"screen": screen, "presses": presses, "requests": asked, "end": run.quit()}
                 else:
                     ended = wait(run.dead, 2)
-                    drew = "─ Queue" in run.screen()
                     asked = run.log.read_text().count("start ")
                     end = run.ending(time.time() - began if ended else None)
                     was = {"output": run.terminal.everything(), "requests": asked, "end": end}
                     notes = [f"interval {value!r}: {asked} requests of any kind"]
                     if not ended:  # what a user would try next
+                        drew = "─ Queue" in run.screen()
                         key = next((key for key in ("q", "C-c") if run.effect(key, run.dead) is not None), "neither q nor Ctrl+C")
                         notes.append(f"drew {drew}; {key} ended it")
                 ends[value] = was

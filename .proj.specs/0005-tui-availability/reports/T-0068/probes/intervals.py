@@ -38,10 +38,10 @@ def last_line(text: str) -> str:
 
 def measure(bench: run.Bench, number: int, value: str, mode: str, seconds: float, tick: float) -> str:
     with run.Run(bench, f"interval-{number}", mode) as r:
-        r.tui = f"exec perl -e 'alarm {LIMIT}; exec @ARGV' {r.tui} '--poll-interval={value}'"
+        r.tui = f"exec perl -e 'alarm {LIMIT}; exec @ARGV or exit 127' {r.tui} '--poll-interval={value}'"
         if tick:
             slow = pathlib.Path(__file__).with_name("slow_tick.py").resolve()
-            r.tui = f"exec perl -e 'alarm {LIMIT}; exec @ARGV' {r.short}python {slow} {r.url} {value} {tick}"
+            r.tui = f"exec perl -e 'alarm {LIMIT}; exec @ARGV or exit 127' {r.short}python {slow} {r.url} {value} {tick}"
         r.start()
         if r.dead():
             return f"ended by itself, status {r.terminal.status()}: {last_line(r.terminal.everything())}"

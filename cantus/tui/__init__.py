@@ -26,7 +26,7 @@ def _check_interval(seconds: object) -> None:
 
     With a negative number or nan the timer never waits, so no key is ever handled; with 0 or infinity it
     never fires. A tiny number can do either. The timer does not wait for less than about a millisecond,
-    and 0.01 s leaves a margin.
+    and 0.01 s leaves a margin. Anything but an ``int`` or ``float`` is refused too, a ``bool`` as well.
     """
     # The upper bound refuses infinity and an int too large for a clock; nan fails both.
     if (
@@ -51,11 +51,11 @@ def run_tui(
         auth_mode: One of ``"none"``, ``"bearer"``, or ``"api-key"``. When not
             ``"none"`` the client reads the token from the matching
             ``CANTUS_SERVE_*`` environment variable and sends it as a header.
-        poll_interval: Seconds between automatic refresh ticks: a finite ``int`` or ``float``, at least 0.01.
+        poll_interval: Seconds between automatic refresh ticks: a finite ``int`` or ``float``, no ``bool``, at least 0.01.
 
     Raises:
-        ValueError: ``poll_interval`` is anything else. Nothing has been drawn. An unusable token, URL,
-            proxy setting or certificate is told first.
+        ValueError: ``poll_interval`` is anything else. Nothing has been drawn. When the token, the URL,
+            the proxy settings or the certificates cannot be used either, it is ``SystemExit`` instead.
         SystemExit: With status 1. The token, the URL, the proxy settings or the certificates were
             found unusable, which one line on stderr says before anything is drawn; or the app crashed, and
             Textual has printed the traceback. Nothing is raised when the user leaves.

@@ -73,7 +73,7 @@ class RegistryImportError(Exception):
 
 
 def _poll_interval(text: str) -> float:
-    """The value of ``--poll-interval``. Only of an ``ArgumentTypeError`` does argparse show the words."""
+    """The value of ``--poll-interval``. argparse shows the message of an ``ArgumentTypeError`` only."""
     from cantus.tui import _INTERVAL_RULE, _check_interval
 
     try:

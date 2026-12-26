@@ -494,8 +494,8 @@ def test_an_interval_that_is_not_refused_as_it_should_fails(changed, told):
         ({"presses": [Press("3", None)]}, "0.01: key 3 was not handled"),
         ({"presses": [Press("3", 1.2)]}, "0.01: key 3 took 1.20 s"),
         ({"presses": []}, "0.01: no key was pressed"),
-        ({"requests": 1}, "0.01: 1 refreshes, not 2"),
-        ({"requests": 9}, "0.01: 9 refreshes, not 4"),
+        ({"requests": 1}, "0.01: 1 refreshes, not at least 2"),
+        ({"requests": 9}, "0.01: 9 refreshes, not at most 4"),
         ({"end": Quit(None, "")}, "0.01: q was not handled"),
     ],
 )

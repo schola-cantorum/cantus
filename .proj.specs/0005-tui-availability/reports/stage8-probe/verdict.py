@@ -249,8 +249,8 @@ def interval(
 ) -> Measured:
     """`cantus tui` was started with one interval after another (T-0068).
 
-    One in ``refused`` has to end by itself with the usage, ``line`` and status 2, before any request; that it drew
-    nothing is concluded from the last. One in ``runs`` has to draw, handle every key, refresh as often as the
+    One in ``refused`` has to end by itself with the usage, ``line`` and status 2, before any request. That there is
+    none stands for "nothing was drawn", which row 1 of the test plan of T-0068 checks directly. One in ``runs`` has to draw, handle every key, refresh as often as the
     two numbers say, and end with status 0 on `q`.
     """
     unmet: list[str] = []
@@ -272,8 +272,8 @@ def interval(
     for value, (was, least, most) in runs.items():
         found = [] if "up · cantus stub" in was["screen"] else ["the dashboard is not there"]
         found += _slow_presses(was["presses"], SLOWEST) if was["presses"] else ["no key was pressed"]
-        found += [f"{was['requests']} refreshes, not {least}"] if was["requests"] < least else []
-        found += [f"{was['requests']} refreshes, not {most}"] if most is not None and was["requests"] > most else []
+        found += [f"{was['requests']} refreshes, not at least {least}"] if was["requests"] < least else []
+        found += [f"{was['requests']} refreshes, not at most {most}"] if most is not None and was["requests"] > most else []
         failed += [f"{value}: {what}" for what in [*found, *_unclean(was["end"], "0")]]
     return Measured(name, unmet=unmet, failed=failed)
 
