@@ -19,7 +19,7 @@ The first draft was not kept; the objections are given here in substance. **No o
 | **O12** An app-level binding for `Enter` swallows the key from a subclass's `key_enter()`, and a subclass's own binding replaces ours | yes, tried | the action hands the key on when it has nothing to do; its method is private. The second half is in decision 3 |
 | **O13** When drawing the answer fails, the asking had stopped already, and `?` would stay | yes | the flags are set after drawing |
 | Evidence: `slow_tool.txt` lacked headings, the 12 s without a move had no output, the runs at the same time were not mentioned | yes | all runs again with the second prototype |
-| Evidence: the existing tests use rows that say `running`, so their passing says little about ended runs | yes | said in the plan; rows 1 to 5b are about ended runs |
+| Evidence: the existing tests use rows that say `running`, so their passing says little about ended runs | yes | said in the plan; the rows but 4b, 6 and 7 are about ended runs |
 | Assumption: `SessionTracker` is public, so code of one's own can give another final status, or a stream that still grows | yes, in part | the price is in decision 4; another status counts as still going, as today |
 | Texts: P4 and A4 of the guide, `r` on both pages, the ticket's contract list | yes | in row 14 and the ticket |
 | Texts: the condition of J9 in OQ-028, "what a trace says changes" | yes | a sentence in OQ-028: what a trace says is unchanged, only when it is asked for |

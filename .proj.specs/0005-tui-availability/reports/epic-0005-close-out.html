@@ -61,6 +61,7 @@ code{font:.87em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:
 <li><b>token 開頭的空白</b>：TR-82 的定義會拒絕，<code>bearer</code> 實際上接受（2026-12-27 已接受，第 5 項）。</li>
 <li><b>當掉與離開</b>（你決定過）：TR-55 成立，但開始離開之後的例外不算當掉；TR-56 的報告只剩錯誤的種類與位置。</li>
 <li><b>細節</b>：照 TR-29 的順序按，最後一個鍵不會有作用，所以測試多加了兩步；TR-53 說呼叫取消之後才關閉連線，但不肯停的自製 client 最多只等半秒；TR-62 的畫面是在 5.4 秒讀的。</li>
+<li><b>T-0070 之後</b>（你決定過）：已結束的 run，步驟太大或逾時後不再每次刷新都要，所以 AC-06、AC-09、AC-10 與 TR-21、TR-33、TR-35 多了這個例外，寫在 T-0070 的票裡。</li>
 <li><b>只有審查、沒有測試的文字</b>：TR-57 的處理建議、TR-58 的部分說明、TR-59 的兩列。</li>
 </ul><h2>弱點鏈</h2><p>先後經過兩位獨立審查者、協調 session 的驗證，以及另一個模型（Codex）的審查，J16 就是協調 session 找到的。把八份安全審查的 65 個候選、4 個補充，以及其他紀錄裡的 24 種組合放在一起看，能跑的都在 <code>main</code> 與 PyPI 的 0.7.1 上各跑一次，多數附有預期會失敗的對照組。J 是這次的編號，K 是 epic 0002 收尾時的編號。P1 是中等以上，P2 是其餘。完整內容在 <code>review/chain-analysis.md</code>，腳本在 <code>reports/close-out/</code>。</p>
 <div class=wrap tabindex=0><table><thead><tr><th scope=col>編號</th><th scope=col>等級</th><th scope=col>和 0.7.1 比</th><th scope=col>內容</th><th scope=col><code>main</code></th><th scope=col>0.7.1</th><th scope=col>建議</th></tr>

@@ -206,11 +206,12 @@ class CantusTUI(App[None]):
         self._below: tuple[Any, str | None] = (None, LOADING_TEXT)
         # Whether that is the steps of a run that had ended when they were asked for: they do not change.
         self._final = False
-        # Whether the last answer for that run was too large or late, and whether the run had ended when it
-        # was asked: then refreshes leave the steps alone. Each try can hold the server for seconds.
+        # Whether the last answer for that run was too large or late: then a refresh without a list does not
+        # ask again; and whether the run had ended when it was asked: then no refresh does. Each try can
+        # hold the server for seconds.
         self._costly = self._stopped = False
         # The header it was last given, and whether a value in it was cut.
-        self._header = ("", False)
+        self._header: tuple[str, bool] | None = None
         self._leaving = False
 
     def compose(self) -> ComposeResult:
@@ -363,18 +364,17 @@ class CantusTUI(App[None]):
     def _start_trace(self, *, rebuilt: bool = False, fresh: bool = True) -> None:
         """Show the run under the cursor: ask for its trace, in place of any other request for one.
 
-        ``rebuilt``: the rows are new but nobody selected anything, so a request on its way for the
-        same run goes on. ``fresh``: they came with this refresh. After an answer that was too large or
-        late a refresh may ask for nothing. Without a run, or a usable id, there is nothing to ask for.
+        ``rebuilt``: a refresh calls and nobody selected anything, so a request on its way for the same
+        run goes on. ``fresh``: that refresh brought a list. After an answer that was too large or late a
+        refresh may ask for nothing. Without a run, or a usable id, there is nothing to ask for.
         """
         selection = self._selection()
         run_id = selection.run_id
         same = selection == self._shown
         self._shown = selection
-        ended = _ended(self._sessions.current_session())
-        # Without a new list nobody knows whether the run has ended, and the request may be what holds it up.
-        leave = rebuilt and same and self._costly and (not fresh or (self._stopped and ended))
-        again = same and self._stopped and not leave and not self._final
+        # Without a new list nobody knows whether the run has ended, and the request may be what holds the list up.
+        leave = rebuilt and same and self._costly and (self._stopped or not fresh)
+        again = same and not rebuilt and self._stopped and not self._final
         if not same:
             self._final = False
         if not leave:
@@ -399,6 +399,7 @@ class CantusTUI(App[None]):
                 lambda: self._inspector.show_run(MALFORMED, session, None, MALFORMED),
             )
         else:
+            ended = _ended(self._sessions.current_session())
             self._tracing = self._in_background(partial(self._fetch_trace, run_id, ended), _TRACE)
 
     def _show_run(self, run_id: str, *, unless_same_header: bool = False) -> None:
@@ -409,8 +410,9 @@ class CantusTUI(App[None]):
         header = _header_and_cut(run_id, session)
         if unless_same_header and header == self._header:
             return
-        self._header = header
+        self._header = None  # until it is drawn
         self._inspector.show_run(run_id, session, *self._below)
+        self._header = header
 
     async def _fetch_trace(self, run_id: str, ended: bool) -> None:
         assert self._client is not None  # set in on_mount before any fetch
@@ -425,10 +427,11 @@ class CantusTUI(App[None]):
             stopped = costly and ended
             if not (stopped and self._final and result.error == TIMED_OUT):
                 problem = _NOT_ASKED_AGAIN[str(result.error)] if stopped else _trace_problem(result)
-                self._below = result.data, problem
-                self._final = ended and isinstance(result.data, dict)
+                self._below, self._final = (result.data, problem), False
                 self._show_run(run_id)
-            self._costly, self._stopped = costly, stopped  # not when drawing failed
+                steps = result.data.get("steps") if isinstance(result.data, dict) else None
+                self._final = ended and isinstance(steps, list) and bool(steps)
+            self._costly, self._stopped = costly, stopped  # not reached when drawing failed
 
         self._draw(self._inspector, update)
 

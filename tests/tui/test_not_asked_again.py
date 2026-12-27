@@ -36,6 +36,10 @@ def last_line(app: Any) -> str:
     return shown(app).splitlines()[-1]
 
 
+def _fails(*args: Any) -> None:
+    raise RuntimeError
+
+
 async def let(client: HeldClient, pilot: Any, result: FetchResult) -> None:
     """Answer the request for steps that is on its way."""
     assert client.last("trace").open
@@ -183,9 +187,11 @@ async def test_without_a_list_nothing_is_asked(no_list: FetchResult, failure: Fe
 
 
 @limited
+@EAGER
 @BOTH
-@pytest.mark.parametrize("paused", [False, True], ids=["", "paused"])
-async def test_enter_on_the_row_asks_once_more(paused: bool, failure: FetchResult) -> None:
+@pytest.mark.parametrize("paused", [False, True], ids=["polling", "paused"])
+async def test_enter_on_the_row_asks_once_more(paused: bool, failure: FetchResult, tasks: str) -> None:
+    use_tasks(tasks)
     client = HeldClient(row("r0"), hold="trace")
     app = tui(client)
     async with app.run_test() as pilot:
@@ -384,13 +390,60 @@ async def test_a_text_that_was_not_drawn_does_not_stop_the_asking(
     app = tui(client)
     async with app.run_test() as pilot:
         await pilot.pause()
-
-        def fails(*args: Any) -> None:
-            raise RuntimeError
-
         with monkeypatch.context() as patch:
-            patch.setattr(InspectorPane, "show_run", fails)
+            patch.setattr(InspectorPane, "show_run", _fails)
             await let(client, pilot, failure)
         assert shown(app) == "?"
         await refresh(app, pilot)
         assert client.traces() == ["r0", "r0"]
+
+
+@limited
+@pytest.mark.parametrize("drawn_before", [False, True], ids=["never drawn", "drawn before"])
+async def test_steps_that_were_not_drawn_do_not_hide_that_the_next_answer_is_late(
+    drawn_before: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client = HeldClient(row("r0"), hold="trace")
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        if drawn_before:
+            await let(client, pilot, trace("mine"))
+            await refresh(app, pilot)
+        with monkeypatch.context() as patch:
+            patch.setattr(InspectorPane, "show_run", _fails)
+            await let(client, pilot, trace("mine"))
+        assert shown(app) == "?"
+        await refresh(app, pilot)
+        await let(client, pilot, LATE)
+        assert last_line(app) == TEXT[TIMED_OUT]
+
+
+@limited
+@pytest.mark.parametrize("data", [{}, {"steps": []}, {"steps": 5}], ids=str)
+async def test_an_answer_without_steps_does_not_stay(data: dict[str, Any]) -> None:
+    client = HeldClient(row("r0"), hold="trace")
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        await let(client, pilot, FetchResult(ok=True, data=data, status=200))
+        await refresh(app, pilot)
+        await let(client, pilot, LATE)
+        assert last_line(app) == TEXT[TIMED_OUT]
+
+
+@limited
+async def test_a_header_that_was_not_drawn_is_drawn_at_the_next_refresh(monkeypatch: pytest.MonkeyPatch) -> None:
+    client = HeldClient(row("r0"), hold="trace")
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        await let(client, pilot, LATE)
+        client.roll_up = roll_up(row("r0", source="other"))
+        with monkeypatch.context() as patch:
+            patch.setattr(InspectorPane, "show_run", _fails)
+            await refresh(app, pilot)
+        assert shown(app) == "?"
+        await refresh(app, pilot)
+        assert shown(app) == f"run r0 · other · completed\n\n{TEXT[TIMED_OUT]}"
+        assert client.traces() == ["r0"]

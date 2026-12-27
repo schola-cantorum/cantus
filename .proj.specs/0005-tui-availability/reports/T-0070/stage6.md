@@ -1,0 +1,33 @@
+# T-0070 stage 6
+
+2026-12-27, `6a686bc...c30784f`. Two fresh `harness-reviewer`, one axis each; both read files and ran nothing. **Standards:** no P0, 4 P1, 19 P2. **Spec:** no P0, no P1, 12 P2. The provisional coverage table was missing when they began (S4).
+"Fixed" means the commit after `c30784f` that has this file. The review of the fixes is at the end.
+
+| ID | Finding | Disposition |
+|---|---|---|
+| S1, F3 | Both pages: "steps stay" follows the sentence on running runs and reads as if it held for them; it also needs that the steps came after the end | fixed on both pages and in the guide |
+| S2, F5 | The CHANGELOG lists what stays of large runs under "0.7.1 has it too", against the measurements; two cases of asking again were missing | fixed: a paragraph of its own, with all cases |
+| S3, F6 | The key and the new texts of `show_run()` are not in the CHANGELOG | fixed |
+| S4 | No provisional coverage table before stage 6 | too late for this review; the table is in the ticket now. The mutations were there |
+| S5, F2 | `_final` is set before drawing: `?` can stay, and refreshes stop; the same for an answer without steps, and for a header that failed to draw | fixed, red first, four mutations. Siblings: the flags for "asked again" were right already |
+| S6 | A simpler form of `_start_trace` | fixed as proposed |
+| S7 | "and the row still says ended" had no test and is not in A1 | fixed: taken out; noted in the plan |
+| S8, S9 | Docstring and comments of `_start_trace` and the flags | fixed |
+| S10 | Three booleans where a small type would do | dropped: judgement, and S6 made it simpler |
+| S11 | The outputs do not name their commit | fixed for the mutations; `red-green.txt` names it where the state was a commit, the steps between were none |
+| S12 | Red for the zh-tw page was not shown | fixed: a case for each page, see `red-green.txt` |
+| S13 | "the same" for a case that was not run | fixed |
+| S14, S16 | Row 2b without eager tasks; an empty test id | fixed |
+| S15 | Wording in `challenger.md` | fixed |
+| S17, F7 | Statements that are too wide: the guide on when a refresh asks, on `problem`; the CHANGELOG on what the Inspector says | fixed |
+| S18 | The paragraph on crash reports: "it", three cases called two, J7 without its condition | fixed |
+| S19 | Wording for students | fixed, with one exception: 「要步驟」 stays, the pages use it throughout |
+| S20, F11, F12 | Sentences in the chain analysis that are no longer true, or too wide | fixed |
+| S21 | The records say "done" before stage 8 | kept: they are written to be true on `main`, as the coordinating session asked. If stage 8 fails they change |
+| S22 | "No spec and no stage 3" stands under the user's decision, who was not asked that | fixed: attributed to the brief |
+| S23 | Records of T-0073 and T-0074 on this branch | kept: assigned by the coordinating session, told to the user with the plan |
+| S23, F9 | OQ-028 was read again for J9 and J11 only | fixed: J6 and J7 too |
+| F1 | `Enter` in the Inspector does nothing while the asking pauses for lack of a list | kept, and written into A2, the plan and the guide: that text names no key, and the next list brings the asking back. `Enter` in the Sessions list works |
+| F4 | The guide's N4 and C1 promise more for `--url` than J6 allows | fixed |
+| F8 | Criteria of the frozen spec that read differently now are not named | fixed: in the ticket and the evidence report |
+| F10 | The chain analysis does not cover the last two tickets' findings | fixed: read against the chains, a sentence in "The closing" |

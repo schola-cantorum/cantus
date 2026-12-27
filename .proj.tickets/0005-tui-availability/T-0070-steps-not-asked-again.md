@@ -19,7 +19,7 @@ When the steps of a run that has ended were too large or came too late, `cantus 
 ## Acceptance criteria
 
 - **A1.** After `response too large` or `timed out` for the steps of a run that had ended when the TUI asked, no refresh asks for them again, neither the automatic one nor `r`. While the server gives no list either, so that the row may be old, that holds for a run of any status.
-- **A2.** `Enter`, or selecting the run anew, asks once more. `Enter` works where the text stands, in the Inspector, and on the run in the Sessions list.
+- **A2.** `Enter`, or selecting the run anew, asks once more. `Enter` works where the text stands, in the Inspector, and on the run in the Sessions list. While the asking pauses only because the server gives no list, `Enter` in the Inspector does nothing: the text there names no key, and the next list brings the asking back.
 - **A3.** The Inspector says that the steps are not asked for again; after `timed out` also which key asks. While it asks again it says `(loading…)`. Steps that stay on the screen (A4) stay without a remark.
 - **A4.** Steps of an ended run that are on the screen stay there when a later request for them is late.
 - **A5.** As before: a run that is still going, also one whose request was late just before it ended; every other error; usual runs.
@@ -31,11 +31,20 @@ When the steps of a run that has ended were too large or came too late, `cantus 
 Not for this ticket, and named to the user:
 
 - The first request of each dashboard, also after a restart of the TUI or of the server, one more when the run was still going at the first, and each `Enter`. The size is in the test plan.
-- A caller who makes many different large runs.
-- An answer that is refused for another reason, such as one that a proxy compressed, or that breaks off: it is asked for again at every refresh, as today.
+- A caller who makes many different large runs. The list holds 100. Once it is full each new call, an ordinary one of somebody else too, pushes out the oldest, which is the row where the cursor is at the start; so each dashboard asks once for each large run, one after the other, and the caller need not be there.
+- A caller who holds the server just when the steps of somebody else's finished run are asked for the first time: they stay away until somebody presses `Enter`, where they came by themselves before. The Inspector says so.
+- An answer that is refused for another reason, such as one that a proxy compressed or replaced by its own `502`, or that breaks off: it is asked for again at every refresh, as today.
 - Dashboards of 0.7.1, or of any client that asks by itself.
 
 Only a limit in `cantus serve` for what it keeps of a call bounds these. That is an input for epic 0003 (async core).
+
+## Criteria of the epic that read differently now
+
+By ticket-rules, section 1. The frozen spec stays as it is; these hold with this exception, which the user decided with this ticket:
+
+- **AC-09, TR-33, TR-35** (each refresh asks for the steps once, also when `/introspection` failed): not after an answer that was too large or late, as A1 says.
+- **AC-10** (`Enter` on the run that is shown keeps what is there until the answer comes): the text that the asking has stopped gives way to `(loading…)`; steps stay.
+- **AC-06, TR-21** (the texts `timed out` and `response too large`): for a run that has ended the line goes on after them.
 
 ## Stage 8
 
@@ -51,9 +60,17 @@ See the test plan.
 
 ## Comments
 
-- 2026-12-27, **decision of the user,** in the coordinating session. Question: 「「超大紀錄拖慢 server」這個問題，要照建議開票，並在 0.7.2 之前修好嗎？」 Answer: 「照建議開票」. The user was told afterwards, the same day, that the scope also covers a request that times out, and that such a run then needs `Enter`; no question was put then, the approval of the test plan covers it. No spec and no stage 3; the test plan and the merge need the user's own approval.
+- 2026-12-27, **decision of the user,** in the coordinating session. Question: 「「超大紀錄拖慢 server」這個問題，要照建議開票，並在 0.7.2 之前修好嗎？」 Answer: 「照建議開票」. The user was told afterwards, the same day, that the scope also covers a request that times out, and that such a run then needs `Enter`; no question was put then, the approval of the test plan covers it. That there is no spec and no stage 3 was set by the coordinating session in its brief, as for T-0069; no question to the user named it. The test plan and the merge need the user's own approval.
 - 2026-12-27, **the test plan is approved by the user** at `03823b6`, relayed by the coordinating session: 「核准，開始實作」. The question and what was shown are in the plan.
 - **Contract items** (ticket-rules, section 2), against 0.7.1; to be completed when the ticket closes:
   - After `timed out` or `response too large` the app does not call `workflow()` again at a refresh, for a run that has ended or while `snapshot()` fails.
   - `InspectorPane.show_run()` gets two new texts in `problem`. `FetchResult.error` is unchanged.
   - `CantusTUI` binds `enter`; it acts only in the Inspector while the asking has stopped.
+- **Stage 5 coverage report** (provisional; it came after the first reviews, see `stage6.md`, S4)
+
+  | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
+  |---|---|---|---|---|
+  | `CantusTUI` with a held client, rows 1 to 12 | `tests/tui/test_not_asked_again.py` (77) | every line and branch of `app.py` that this ticket changed; 23 mutations caught | A1 to A5 | - |
+  | the same, not in the plan: a pane that fails to draw, an answer without steps | the same file (8 of the 77) | four of the 23 mutations | A3, A4 | - |
+  | both pages, row 13 | `tests/docs/test_tui_page.py` (4 new) | red with the pages of `6a686bc` | A7 | the prose, row 14, is judged in the reviews |
+  | another client of a real `cantus serve` | `probes/watched.py`, stage 8 | - | A6 | - |

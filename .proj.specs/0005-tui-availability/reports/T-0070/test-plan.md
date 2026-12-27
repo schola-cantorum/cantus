@@ -29,7 +29,7 @@ An honest Tool that holds the server (`probes/slow_tool.py`, `slow_tool.txt`; th
 | Tool | `main` | Prototype | Without decision 4 |
 |---|---|---|---|
 | 20 s, the steps of a finished run are on the screen | `timed out` after 16 s, the steps again after 20 s | the steps stay | `timed out` after 16 s, until `Enter` |
-| 12 s, the user moves to another finished run meanwhile | `timed out` after 5.8 s, the steps by themselves after 12 s | `timed out; not asked again …` until `Enter`: **the price** | the same |
+| 12 s, the user moves to another finished run meanwhile | `timed out` after 5.8 s, the steps by themselves after 12 s | `timed out; not asked again …` until `Enter`: **the price** | not run; the rule does not apply |
 | 12 s, no move | the steps stay | the steps stay | not kept |
 
 A refresh waits 5 s for each of its first two requests before it asks for steps, so decision 4 matters for a Tool of about 15 s and more.
@@ -114,6 +114,15 @@ One wheel of the last commit with a shipped file, Python 3.13 and 3.10, tmux on 
 | the default scenarios of the harness | as at T-0069 | - |
 
 The size of the first request of a dashboard is named to the user when the merge is asked for.
+
+## Changes since the approval
+
+- **Fixes of the reviews** (`stage6.md`): only steps that were really drawn, and at least one, count as steps that stay; a header that failed to draw is drawn again at the next refresh. Tests for each, red first.
+- After the asking has stopped, a row that says `running` again does not start it. `cantus serve` has no such row; the plan did not mention the case, and the simpler code has no exception for it.
+- `Enter` in the Inspector does nothing while the asking pauses only for lack of a list (decision 3 could be read otherwise).
+- Both pages say more than the plan's list: that very large steps can also be late, and that a login without `@` and the host sends the token to another computer (J6).
+- The CHANGELOG lists the key and the new texts of `show_run()` as contract changes.
+- Row 9 is a case of the test of row 8. The tests of what fails to draw belong to no row.
 
 ## Not covered
 
