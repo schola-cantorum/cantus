@@ -16,7 +16,7 @@ What happens then, run on `ec8de4c` with a fake gateway on loopback, websockets 
 - The terminal shows `Discord Gateway unexpected error: sent 1009 (message too big) frame exceeds limit of 1048576 bytes; no close frame received` per try. Nothing says what that means for the bot.
 - The client does not stop, and that is right: only a close code that was *received* may stop it (T-0066).
 
-The code is the same in 0.7.1 (read). Whether Discord sends an event of this size to a student's bot is not known.
+0.7.1 does the same (run, stage 8). Whether Discord sends an event of this size to a student's bot is not known.
 
 It sits in the closed epic 0002 for the reason T-0065 and T-0066 do: `0000-maintenance` cannot hold a runtime change, and any other epic directory needs a spec first.
 
@@ -62,6 +62,7 @@ No spec stands behind these; they come from the user's decisions.
 
 ## Comments
 
+- 2026-12-27: merged with `main` at `b0365d1` (`e4c8982`); the texts name version 0.7.2. Tests again, and stage 8 again on Python 3.13 and 3.10: `coverage-report.md`, `stage8/README.md`.
 - 2026-12-24: the coordinating session verified the change independently: no defect in the product code. One gap in the tests is closed (compression, `coverage-report.md`).
 - 2026-12-24: stage 5: `reports/T-0067/coverage-report.md`, `red.txt`, `mutations.txt`. Stage 6: `reports/T-0067/stage6.md`, no high finding. Stage 7: `review/security-T-0067.md`, nothing above the threshold.
   Stage 8: `reports/T-0067/stage8/README.md`, the real `cantus serve` from the wheel of `a1fa2c1` with 0.7.1 from PyPI as the control. The status stays `review`; `done`, and the number in the CHANGELOG, come with the pull request.

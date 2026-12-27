@@ -20,11 +20,21 @@ The commits named in these records, except the base `ec8de4c` and T-0066's `9e47
 **Whole repository**, 14.2, no failure: serve 1323, docs 568, cli and legacy 525, top level 695 (2 skipped), tui and providers 842 (1 skipped), the others 143 (1 skipped). That run was on the code of `4eccc64`. Since then only comments, a docstring, texts and these two test files changed;
 `tests/serve/channels` (307, and 331 with the page tests on 17.4) ran again on `2361fb7`, `tests/docs` (568), the mutations and the build of the site on `a1fa2c1`. The outputs of these counts are not archived.
 
+**After the merge with `main`** (`e4c8982`, 2026-12-27), no failure: `tests/serve/channels` 307, the rest of `tests/serve` 1016, `tests/docs` 709, with 3.13 and websockets 14.2. The two gateway test files and the page test, 170 each: 3.13 with 17.4, and 3.10.19 with 16.1.1.
+The mutations and the other directories were not run again: `_realtime.py` and its tests are the same as before the merge; the full suite runs in CI.
+
+## Accepted costs
+
+- **A large event** costs memory and a pause of the server once per such event received (test plan, "Beyond the two decisions", point 2). How often Discord sends one is not known. Exposed: a server with a Discord channel.
+- **An event above the limit** costs one connection per try: after 1, 2, 4 … 32 s, then one a minute for as long as it comes again; at most 726 of them a day are logins. As before the change, only at a higher limit.
+- **A slow connection**: point 3 there. The user was told with the approval of the plan.
+
 ## Departures from the plan
 
 None in what a row expects. In detail:
 
 - Row 2 was written and seen green before any code changed; rows 4 and 5 after the code of row 3.
+- The texts name version 0.7.2 instead of "the release after 0.7.1", since the version was decided; row 7's test follows.
 - Rows 1 to 3 got the check of the compression and its mutation after the verification of the ticket; `Outcome` has a third new field for it.
 - Row 5 got two mutations more than the plan names, because the named ones do not reach its number.
 - The page and CHANGELOG texts differ from the approved drafts after stage 6: the CHANGELOG heading promised too much, and "a smaller event" was unclear. `stage6.md` has the reasons.

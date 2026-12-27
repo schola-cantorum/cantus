@@ -45,4 +45,13 @@ Each by a new `harness-reviewer`, on both axes. The first two found the logic of
 
 **After the verification of the ticket:** the check of the compression in rows 1 to 3 and shorter records. Five low findings, all about sentences in the records, all fixed; the new check is right in both versions of the library.
 
+**The merge with `main`** (`e4c8982`): one review of the resolved conflicts and the new version number, the fourth after stage 6. Both sides are kept, nothing doubled or lost.
+
+| Id | Finding | Sev. | Disposition |
+|---|---|---|---|
+| M-F1 | The public texts say more than that the bot keeps reconnecting | P1 | not changed: approved with the plan, and verified by the coordinating session; named to the user before the push |
+| M-F2 | The CHANGELOG does not name the condition of a fast connection | P2 | not changed: in the ticket and the plan, told to the user |
+| M-F3 | "One line" could be read as once in all | P2 | dropped: the page says that the line keeps coming back |
+| M-F4 | A phrase of the zh-tw page reads badly | P2 | fixed in the commit after the merge; wording only, so not reviewed again |
+
 P rows: row 8 (pages, comments, docstrings) and row 9 (CHANGELOG, only one line added) are met after the fixes.

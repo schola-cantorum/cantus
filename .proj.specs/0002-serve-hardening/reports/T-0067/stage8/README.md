@@ -16,4 +16,15 @@ In all 12 runs: `/health` and `/introspection` answer 200, exit status 0 after C
 
 Two earlier rounds on `e140c0b` and `2361fb7` gave the same result; after them only texts, comments and tests changed. In the first round two venvs were not installed (a quoting mistake in the shell), which showed at once; they were installed and run again.
 
+## Again on the branch merged with `main`, 2026-12-27
+
+The wheel of the merge commit `e4c8982` (`main` at `b0365d1`), same machine and command; `merged/builds.txt` names the builds. `_realtime.py` has the same sha256 as above, and no commit on `main` since `ec8de4c` touches `cantus/serve/`.
+
+| Python | websockets | Ticket build | 0.7.1 (control) |
+|---|---|---|---|
+| 3.13.11 | 14.2, and 17.4 (what a fresh install gets) | as in the table above | 17.4: as above |
+| 3.10.19 | 14.2, and 16.1.1 (what a fresh install gets) | as in the table above | 16.1.1: as above |
+
+18 runs. `/health`, the exit status and the token as above. The commit after `e4c8982` changes one phrase of the zh-tw page and records only, nothing that is in the wheel.
+
 Not covered: the real Discord (OQ-001), Linux, Windows, an event over a slow connection, waits longer than 8 s, an interactive terminal.
