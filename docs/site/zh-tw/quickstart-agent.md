@@ -7,7 +7,30 @@
 ## 需求
 
 - Python 3.10 以上；建議 3.11 以上，因為有些相依套件的安全修正不再支援 3.10
-- 已安裝 `cantus-agent`。這一頁不需要任何 extra，也不需要 API key。
+- 裝好 [`uv`](https://docs.astral.sh/uv/)：macOS 上用 `brew install uv`，多數系統用 `pipx install uv`，或是走[官方安裝程式](https://docs.astral.sh/uv/getting-started/installation/)
+
+## 安裝 cantus
+
+先為你的專案建立一個空資料夾，在裡面開終端機，並建立虛擬環境；少了它，`uv pip install` 會停下來，顯示 `No virtual environment found`：
+
+```bash
+uv venv
+```
+
+接著啟用它，這個終端機裡的 `python` 和 `cantus` 才會是環境裡的那一份。這份教學裡每開一個新的終端機，都要再啟用一次（Windows 的兩行沒有實測；PowerShell 不肯執行這個 script 時，請改用 cmd）：
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+
+# Windows PowerShell
+.venv\Scripts\activate
+
+# Windows cmd
+.venv\Scripts\activate.bat
+```
+
+然後安裝套件。第 1 到第 6 步不需要任何 extra，也不需要 API key：
 
 ```bash
 uv pip install cantus-agent
