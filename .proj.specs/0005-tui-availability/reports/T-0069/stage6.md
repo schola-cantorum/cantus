@@ -32,3 +32,4 @@ lowest figure before; when Health can say `down`; what `memory.py` cancels; whic
 
 **After the coordinating session's check of `21d72a3`:** one more fresh reviewer, Spec axis, on the diff `21d72a3` to `87e3ad2` (reading only). No finding on the new tests; one P1 (a number left out in the ticket) and seven P2 in records, a probe and the guide, all fixed but one: the ticket's section for the user keeps its wording, as that session decided.
 Of those fixes only the sentence of the guide about the wait says something about behaviour; it was reviewed once more.
+That last review: the sentence is true and means what the CHANGELOG says. One low finding, dropped: it does not repeat that the wait counts towards the request's own `timeout`; the guide says under N1 that this covers the whole request.
