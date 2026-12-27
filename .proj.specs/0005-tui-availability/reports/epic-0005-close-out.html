@@ -13,7 +13,7 @@ code{font:.87em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:
 @media (max-width:640px){main{padding:24px 16px 64px}h1{font-size:1.5rem}}a{color:var(--acc)}</style></head><body><main>
 <h1>Epic 0005「TUI availability」收尾報告</h1>
 <p class="mut">2026-12-27，以 <code>main</code> 的 <code>2e2979f</code> 為準。票 T-0049、T-0052 至 T-0057、T-0068，加上 prefactor T-0051。文中的 <code>reports/</code>、<code>review/</code> 都在 <code>.proj.specs/0005-tui-availability/</code> 底下。</p>
-<div class="answer"><p><b>這個 epic 交付了 spec 要求的內容，所有決定都已經有答案，你也同意關閉。等這份紀錄合入 `main`、T-0069 與 T-0070 的票檔都提交之後，epic 才算關閉。</b></p>
+<div class="answer"><p><b>這個 epic 交付了 spec 要求的內容，所有決定都已經有答案，你也同意關閉。等這份紀錄合入 <code>main</code>、T-0069 與 T-0070 的票檔都提交之後，epic 才算關閉。</b></p>
 <p>19 條驗收條件中，5 條已驗證，14 條已驗證但有限制，沒有一條完全沒驗證。收尾時找到兩條要幾張票合起來才看得出來的弱點鏈。J13：惡意的 <code>https</code> server 可以讓按鍵一直很慢，你已決定用 T-0069 在 0.7.2 之前修。J16：一次參數名稱非常大的 Tool 呼叫，只要那個 run 在游標所在的列（例如第一列），正在看的 dashboard 就會一直拖慢 <code>cantus serve</code>；你已決定用 T-0070 在 0.7.2 之前修。</p>
 </div>
 <h2>補記：2026-12-27 的決定</h2><p>問題是「Epic 0005 的八項收尾決定都照建議嗎？」，你回答「都照建議」。紀錄在 <code>OPEN-QUESTIONS.md</code> 的 OQ-026 至 OQ-028 與下列票裡。之後查到的 B 到 G，你回答「其餘未決的也都照建議接受」。這些回答都不包含合入任何 PR。</p>
