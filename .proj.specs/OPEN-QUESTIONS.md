@@ -1334,7 +1334,7 @@ writing `127.0.0.1` for `localhost` would lose a server that listens on `[::1]` 
 - **J3, new:** when the name in an `http://` `--url` leads to another address while the TUI runs, that address gets the token. No direction is chosen for it.
 
 The user extended the exception to all three and chose where the work goes: a small epic of its own after 0.7.2. The deadline above stays: the first epic that enters stage 1 or stage 4 opens the tickets or decides. Question: 「Epic 0005 的八項收尾決定都照建議嗎？」, below a table of the eight with a recommendation, a reason and what happens without a decision. Answer: 「都照建議」 (2026-12-27, in the close-out's session). The row said: 「OQ-027 的例外是否包含變寬的 J1、J2 與新的 J3」, recommendation 「包含，0.7.2 之後開一個小 epic」.
-J3 is added to the known issues of 0.7.2 with T-0070 (decision 6); the text is in the analysis, "Text to correct before 0.7.2".
+J3 is among the known issues of 0.7.2 since T-0070 (decision 6).
 
 **Blocks.** Nothing now.
 
@@ -1367,8 +1367,10 @@ the first answer, stood in this table at `ff8c821`, and the question said that t
 
 **In the same answer,** without a chain of their own: E, on Python 3.10.0 to 3.10.6 one number of 1 MiB holds the TUI for about 10 s, accepted until v0.8.0; G, what is left of J13 after T-0069: accepted on 2026-12-27 as described then; the conditions and the size are kept in T-0069; F, three readings of criteria. D is in OQ-026.
 
-**Blocks.** Nothing. The closing of epic 0005 needs B to D recorded, as they are here and in OQ-026, and the ticket files of T-0069 and T-0070 on `main`; it comes with T-0070's landing (the analysis, "The closing").
+**Blocks.** Nothing. Epic 0005 closes with T-0070's landing and the comparison that the coordinating session makes then (the analysis, "The closing").
 
-**Not blocked.** T-0069, T-0070, T-0071.
+**Read again with T-0070** (2026-12-27): the condition of J9, "what a trace says", is not met. The steps say what they said; the TUI asks for them less often, and has two new lines for steps that it does not have. J11's "when a request for steps is cancelled" did not change either. J7: what a crash report shows is unchanged, and the pages still say to read it first. J6: the pages and the CHANGELOG now say what goes wrong with a login in `--url` that lacks `@` and the host; they show no such address and recommend none, so "a page shows a login in `--url`" is read as not met. How a URL is read, masked or used is unchanged.
+
+**Not blocked.** Nothing waits for it.
 
 **Revisit when.** A condition above is true; for E, when v0.8.0 keeps a Python below 3.12. The session that prepares a release reads this table by hand, with that of OQ-026.

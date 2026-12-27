@@ -1,7 +1,7 @@
 # Epic 0005 — vulnerability chain analysis
 
-Close-out step 1 for epic 0005 (TUI availability), run on 2026-12-27 against `main` at `2e2979f`, after the last ticket (T-0057, #122). The rule is in
-`docs/agents/review.md`, "Epic close-out: chain analysis". **Status on 2026-12-27: the user took the recommendations; each decision has its outcome below, those that came later (B to G) too. What the closing still waits for is under "The closing".**
+Close-out step 1 for epic 0005 (TUI availability), run on 2026-12-27 against `main` at `2e2979f`, after T-0057 (#122), the last ticket at that time; T-0069 and T-0070 came out of it. The rule is in
+`docs/agents/review.md`, "Epic close-out: chain analysis". **Status on 2026-12-27: the user took the recommendations; each decision has its outcome below, those that came later (B to G) too. How the epic was closed is under "The closing".**
 
 ## Result
 
@@ -10,7 +10,7 @@ Close-out step 1 for epic 0005 (TUI availability), run on 2026-12-27 against `ma
   of the time, for as long as the TUI watches it: 19 of 40 key presses took over 0.3 s, the slowest 1.6 s. A server that keeps its connections open and does nothing else could do this to 0.7.1 once, at the start; a hostile one closes them, or renegotiates, and could do it to 0.7.1 for about a third of the time.
   So it is a known weakness that got larger, not a new one. `q` still works, but late. The conditions and the size are kept in T-0069.
 - **Three chains that carry the credential away are wider than on 0.7.1:** J1 (K2, the system's proxy), J2 (K3, `[::1]`) and the new J3 (the name leads to another address). The cause is the same in all three: a new
-  connection, and settings read again, at every request. The guide and the CHANGELOG tell of J1 and J2, not of J3.
+  connection, and settings read again, at every request. The guide and the CHANGELOG told of J1 and J2; of J3 since T-0070.
 - **K6, the crash that prints the credential, is closed for what the TUI puts there itself,** for every trigger that epic 0002 ran and for those T-0054 added. Two narrow ways are left: a server that sends the token back as a run id, before a trace request ends in a crash (J7), and whatever in `--url` is not masked: a login without `@host`, or a secret in the path or the query (J6).
 - **K4, and K5 for the command, are unchanged; K7 is a little narrower** (the version field shows 24 characters of a value).
 - **OQ-026:** for K8, K9 and K10 no condition holds by the readings the user confirmed, and for eight others none by the letter. **For K5 the condition holds by the letter:** "the way the client gets its credential changes", and since T-0052 the client reads
@@ -124,6 +124,8 @@ their own dashboard is the cause.
 **Recommendation:** a ticket before 0.7.2. The steps of a run that has ended do not change. So: **after `response too large` or `timed out` for the steps of a finished run, ask again only on `Enter` or a new selection.** To stop after `response too large` alone is not enough: with a larger name, or on a busy machine, the request times out, and every refresh asks again. A prototype with both ended it with 200 MB as well: 0 %, 3 of 3 `up` (check). The cost: steps that timed out once for another reason, such as a slow Tool, then need `Enter`.
 The first request of each dashboard remains; only a limit in `cantus serve` for what it keeps of a call bounds that, which is for epic 0003. **Decided: T-0070, before 0.7.2** (decision A).
 
+**Done in T-0070** (#128), in the TUI. For the steps of a run that has ended no refresh asks again after such an answer, and after such an answer none asks, for any run, while the server gives no list either: its row can be old then, which this file had not seen. What stays, with its size, and the evidence: the ticket and `reports/T-0070/`.
+
 ## OQ-026: does a condition hold on `main`?
 
 `conditions-main.txt` differs from T-0059's output only in line numbers, one more page searched (the 0.7.2 guide), and lines that were read again here. `cantus/serve/` differs from the 0.7.1 tag only in `channels/_realtime.py` (T-0066), and
@@ -160,7 +162,7 @@ The numbers and the letter A are those of the evidence report, which has all eig
 
 Found after the first answer, or not told in its question. They were put to the user in this session, each with its recommendation, together with the list in the pull request at `ff8c821`. The user, on 2026-12-27: 「其餘未決的也都照建議接受」. So all six are accepted as recommended; the terms of B and C are in OQ-028, of D in OQ-026. This answer approves no merge.
 
-**The closing.** The user agreed to it as decision 8 (「以上記錄後關閉 epic」, 「都照建議」). T-0069 and T-0070 belong to this epic and are not on `main` yet, so the epic closes when T-0070 has landed, after T-0069: the closing needs B to D recorded, which they are, and the ticket files of both on `main`. On the branch of this file neither had one; that of T-0069 came with its own pull request. The line that says that it is closed goes into T-0070's pull request.
+**The closing.** The user agreed to it as decision 8 (「以上記錄後關閉 epic」, 「都照建議」). Its conditions were checked on 2026-12-27 on the branch of T-0070: decisions B to D are recorded (below, in OQ-026 and OQ-028); the ticket file of T-0069 is on `main` with status `done` (#126), and that of T-0070 comes with the same pull request as this line (#128). The comparison of the merged pull requests with the tickets on `main` (`docs/agents/workflow.md`, "Epic close-out") can only be made after the landing; the coordinating session makes it then. **Epic 0005 is closed with the landing of that pull request and that comparison.** The security findings of the last two tickets were read against the chains above when T-0070 was reviewed (`security-T-0069.md`, `security-T-0070.md`): those of T-0069 belong to J13; those of T-0070 to J16 and J9, and to the texts on J3 and J6. No new chain.
 
 **G, its size.** The first text spoke of about 0.35 s for a connection only. T-0069 then measured that this is about half of the time (54 %), and that a self-signed certificate named in `SSL_CERT_FILE` can count as a certificate authority that the computer trusts, which that chain needs. The user was told that afterwards, in the coordinating session, and answered on 2026-12-27: 「都照建議，繼續做」. The same answer covered a rule against renegotiation, which T-0069 had then. The user later chose another repair for T-0069; G was accepted as it was described then, and T-0069 has the present description.
 In that session the user had also accepted B to G: 「都接受並核准合入」. The merge that this names is the coordinating session's to make, on the conditions of its question.
@@ -172,11 +174,11 @@ In that session the user had also accepted B to G: 「都接受並核准合入�
 | **D** | **K5 in Python:** with two clients in one process, a second server's token also goes to the first; not so in 0.7.1 | accept: the guide (N5) and the CHANGELOG say it, with the way around it. It can then join the work of OQ-027 | K5 stays reopened for Python, and the epic cannot close |
 | **E** | **S7-6:** on Python 3.10.0 to 3.10.6 one number of 1 MiB holds the TUI for about 10 s, as in 0.7.1 (`reports/T-0053/test-plan.md:92-94`; T-0053's session accepted it) | accept until v0.8.0, planned to need Python 3.12 | a limit the user does not know of |
 | **F** | **Readings nobody asked about:** AC-01 ("a reused connection" became "a second request", T-0052); the half second of AC-08 that no test waits; the screens of AC-17 to AC-19 that were not kept | accept | departures without an approval |
-| **G** | **What is left of J13 after T-0069** | accepted on 2026-12-27 as described then; replaced by what T-0069 records | - |
+| **G** | **What is left of J13 after T-0069** | accepted on 2026-12-27 as described then; replaced by what T-0069 records, which the user accepted with pull request 126 (T-0069, Comments) | - |
 
 ## Text to correct before 0.7.2
 
-Nothing under `CHANGELOG.md` or `docs/` is changed by this close-out. Both go into the pull request of T-0070, as the coordinating session writes into its brief (decision 6 of the report).
+Nothing under `CHANGELOG.md` or `docs/` was changed by the close-out. **Both were corrected with T-0070** (#128), on the TUI pages too. The table and its line numbers show the state before.
 
 | Where | Now | Should say |
 |---|---|---|
@@ -207,12 +209,12 @@ run id in the report) → J7; the text is escaped. 13 → J15. 14 (silent resolv
 
 ## 給使用者（zh-TW）
 
-- **新找到的一條（J16）**：有人呼叫 Tool 時用了非常大的參數名稱，只要那個 run 在游標所在的列（例如清單第一列），每個正在看的 dashboard 每次刷新都會重新要一次它的步驟，讓 `cantus serve` 對所有人變慢。有三個 dashboard、名稱 50 MB 時，別的 client 有 98% 的時間在等，最久 2.45 秒；0.7.1 是 dashboard 自己先卡住，server 幾乎不受影響。前提是那個人本來就能呼叫 Tool。你已決定用 T-0070 在 0.7.2 之前修。
+- **新找到的一條（J16）**：有人呼叫 Tool 時用了非常大的參數名稱，只要那個 run 在游標所在的列（例如清單第一列），每個正在看的 dashboard 每次刷新都會重新要一次它的步驟，讓 `cantus serve` 對所有人變慢。有三個 dashboard、名稱 50 MB 時，別的 client 有 98% 的時間在等，最久 2.45 秒；0.7.1 是 dashboard 自己先卡住，server 幾乎不受影響。前提是那個人本來就能呼叫 Tool。你決定在 0.7.2 之前修，已由 T-0070 修好；還剩下什麼，寫在那張票裡。
 - **J16 要怎麼修才夠**：不只「太大」時要停止自動重新要，「逾時」時也要；名稱到 200 MB 時，server 幾乎沒有回應任何人（協調 session 量測）。
-- **J13**：惡意的 `https` server 可以用很花時間的加密計算，讓按鍵很慢才有反應；在這次量測的情境裡，大約是一半的時間。0.7.1 也有。條件與程度以 T-0069 的紀錄為準。你已決定用 T-0069 在 0.7.2 之前修好。
-- **token 的去向**：因為每個請求都重新連線、重新讀設定，「執行中才打開的系統 proxy」「執行中才佔用 `[::1]` 的程式」「執行中名稱改指向別處」這三種情況，現在的 `main` 都會把 token 送過去；0.7.1 只要一直正常刷新就不會（暫停過，或 Tool 跑太久時也會）。前兩種升級指南已寫明，第三種沒有。
+- **J13**：惡意的 `https` server 可以用很花時間的加密計算，讓按鍵很慢才有反應；在這次量測的情境裡，大約是一半的時間。0.7.1 也有。條件與程度以 T-0069 的紀錄為準。已由 T-0069 在 0.7.2 之前修好。
+- **token 的去向**：因為每個請求都重新連線、重新讀設定，「執行中才打開的系統 proxy」「執行中才佔用 `[::1]` 的程式」「執行中名稱改指向別處」這三種情況，現在的 `main` 都會把 token 送過去；0.7.1 只要一直正常刷新就不會（暫停過，或 Tool 跑太久時也會）。三種都已寫在升級指南與 CHANGELOG 裡（第三種由 T-0070 補上）。
 - **當掉時印出 token 的問題修好了**：0.7.1 的 8 種觸發方式都試過，現在一個都不會印出來。剩下的是 server 自己把 token 送回來（J7），以及網址裡沒有遮住的內容（J6）。
 - **你已經決定的（2026-12-27）**：編號 1 到 4 與 A，結果在上面的表。
 - **後來才查到的 B 到 G**：你在 2026-12-27 回答「其餘未決的也都照建議接受」，全部接受。
-- **關閉**：你已同意。T-0069 與 T-0070 都屬於這個 epic，所以等 T-0070 合入 `main` 之後，epic 0005 才關閉，由 T-0070 的 PR 寫明。
+- **關閉**：你已同意，條件也都確認過。epic 0005 在 T-0070 的 PR（#128）合入 `main`，並由協調 session 核對過已合入的 PR 與票之後關閉。
 - **G 的大小**：這裡原本寫的是 2026-12-27 當時的說明；T-0069 後來改用另一種修法，現在的條件與程度以 T-0069 的紀錄為準。

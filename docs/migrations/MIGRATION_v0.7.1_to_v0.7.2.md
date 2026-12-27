@@ -26,7 +26,7 @@ If you only use the command, read the entries that begin with C. The others are 
 client, the app or the panes, tests included.
 
 These risks **remain**. The [TUI page](../site/tui.md#the-three-authentication-modes) says how to avoid the first
-two. What is said of the token is also true of a user name and password in `--url`.
+four. What is said of the token is also true of a user name and password in `--url`.
 
 - With an `http://` URL, a proxy that your environment or system settings name can receive your token. 0.7.2
   reads these settings at every request, so on Windows and macOS a system proxy that is turned on while the
@@ -34,14 +34,22 @@ two. What is said of the token is also true of a user name and password in `--ur
 - Another program can receive the token when you write `localhost`, or when it takes the port after your server
   has stopped. 0.7.2 connects again for every request, so a program that starts to listen on `[::1]` while the
   dashboard runs receives it more easily than with 0.7.1.
+- With an `http://` URL that has a name in it, the token goes to wherever the name leads. 0.7.2 looks the name
+  up at every request, so if it leads elsewhere while the dashboard runs, the computer there gets the token.
+  Write `127.0.0.1` for a server on your own computer. For another one use `https://`, which a tunnel or
+  reverse proxy has to provide, or write the IP address; the token still travels without encryption then, so
+  only in a network you trust.
+- A mistyped login in an `http://` address can send the token to a computer that has the user name as its name:
+  when the password is a number that can be a port and `@` with the host is missing, or when the password holds
+  a `/`, `?` or `#` that is not encoded. The same mistake in the address of an `http://` proxy can do the same.
 - What a server sends back is shown on the screen, your token included. Connect only to a server you trust,
   and look at the screen before you share it.
 - With a SOCKS proxy, the dashboard can still crash when the connection breaks, also with `socksio`
   installed. Unset the variable that names the proxy, in upper and lower case, or turn that proxy off in the
   system settings, and set `NO_PROXY` as the page says.
 
-If 0.7.1 has ever crashed, or a proxy or another program may have received your token, replace the token, and a
-password in `--url` or in the address of a proxy as well.
+If 0.7.1 has ever crashed, or a proxy, another program or another computer may have received your token, replace
+the token, and a password in `--url` or in the address of a proxy as well.
 
 ## How to read this guide
 
@@ -125,9 +133,11 @@ on, do not catch it, or add `raise` as the last line of the `except` block.
 
 The report of a crash says less than before. When the error came from the built-in client, it names the kind
 of error and the places in the code, but not the library's message, because that could hold your token or a
-password. It can still hold what the server has sent. A report also shows the variables of the functions that the
-error came through. The built-in client removes the token from them; a client of your own and its HTTP library do
-not. Read a report before you share it.
+password. It can still hold what the server has sent, and a password in `--url` that does not stand in front
+of an `@`. A report also shows the variables of the functions that the error came through. The built-in client
+removes the token from them, unless the server sent it back as the id of the run whose steps were asked for; a
+client of your own and its HTTP library do not. Read a report before you share
+it.
 
 ### The poll interval has to be at least 0.01 seconds (C2)
 
@@ -250,6 +260,11 @@ itself: the [TUI page](../site/tui.md#when-a-server-sends-a-lot) has the command
 - When you move to another run, the Inspector shows its header and `(loading…)` until the steps come. If you
   press Enter on the run that is already shown, its old steps stay until the new ones come. The header follows
   each refresh, so for a moment it can be newer than the steps.
+- When a run has ended and its steps are too large or late, the dashboard no longer asks for them at each
+  refresh, because each request can keep the server busy for everybody. The Inspector says so. Press Enter there,
+  or select the run anew, to ask once more; `r` does not. Steps that were asked for after the run had ended stay on the screen
+  when a later request is late, without a remark. A run with very large steps can still slow the server down; the
+  [TUI page](../site/tui.md#when-the-server-refuses-or-sends-odd-data) says when.
 - After a refresh the highlight stays on its row while that row has the same id, also when several runs share
   it; otherwise it follows the run. When the run is no longer shown, the highlight goes to the first row, and
   the Inspector follows. Without any run the Inspector shows `(no session selected)`.
@@ -417,8 +432,9 @@ or names the type and the places in the code. The library's message, `__cause__`
 An exception group is made again as well, and may have fewer members and levels than the first one. As before,
 `except OSError` does not catch an `OSError` inside a group.
 
-`repr()` of the client shows `***` for everything in front of the last `@`, so that no user name or password is
-in it. With an `@` in a path or query the host it shows can be wrong: do not read the host from there.
+`repr()` of the client shows `***` for everything in front of the last `@`. A login without `@` and the host
+after it, and a password in the path or after a `?`, still show. With an `@` in a path or query the host it
+shows can be wrong: do not read the host from there.
 
 ### Each request has a connection of its own, and a closed client answers (N5)
 
@@ -745,7 +761,8 @@ app crashes, it cancels every call.
   yet come on top, and `aclose()` can be called while they run. What a cancelled call still answers is dropped.
 - The app sets no time limit for your calls, and starts no other refresh before the last one has ended. Give
   each call a limit, catch the timeout, and return a result: an exception would end the app
-  ([A2](#an-exception-of-your-client-arrives-as-workerfailed-a2)). With `TIMED_OUT` the panes say `timed out`. Do
+  ([A2](#an-exception-of-your-client-arrives-as-workerfailed-a2)). With `TIMED_OUT` the panes say `timed out`, and after
+  `TIMED_OUT` or `TOO_LARGE` the steps of a run that has ended are not asked for again at a refresh. Do
   the same for the errors of your HTTP library, such as a refused connection, with a text of your own in `error`:
   the report of a crash can show your token.
 
@@ -882,7 +899,11 @@ followed: ['run-1']
 - A key, a click or `move_cursor()` still posts the event and still selects. Several moves that the app hears of
   together send one request, for the last. An event for the same row, such as another column, sends none.
 - A refresh asks for the steps of the selected run once at most, and not at all while a request for them is on
-  its way. In 0.7.1 it asked up to three times.
+  its way. After an answer that was too large or late it asks again only if it brought a list and the run had not
+  ended when that request was sent. In 0.7.1 it asked up to three times.
+- `CantusTUI` now binds `enter`. In the Inspector, while the app no longer asks for the steps of a run that had
+  ended, the key asks for them once more; at any other time it goes on, to a `key_enter()` of your subclass for example. A binding of your own for
+  `enter` replaces it, and then the Inspector's `Press Enter to try again` is not true.
 - The steps are drawn only while the cursor is still on their run. If your code moves the cursor inside
   `prevent(DataTable.RowHighlighted)`, the Inspector follows at the next refresh, `r` or Enter.
 
@@ -1042,6 +1063,10 @@ My tools
 - The app calls `InspectorPane.show_run()` more often: with `LOADING_TEXT`, a new constant of
   `cantus.tui.widgets`, as `problem` while the steps are on their way, and again with the same `data` when only
   the header changes. An override must not change `data` in place.
+- When the steps of a run that has ended are late or too large, `problem` is a whole sentence that begins with
+  `TIMED_OUT` or `TOO_LARGE`, not the constant alone. Compare with `startswith()`.
+  When steps that were asked for after the run had ended are on the screen, and a later request for them is late,
+  `show_run()` is not called for that answer.
 
 ## The installation
 

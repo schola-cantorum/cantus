@@ -90,6 +90,22 @@ async def test_the_page_quotes_what_the_inspector_shows_until_the_steps_come() -
         assert f"`{line}`" in (_ROOT / page).read_text(encoding="utf-8"), page
 
 
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize("page", _PAGES)
+@pytest.mark.parametrize("failure", [_LATE, _TOO_LARGE], ids=["late", "too large"])
+async def test_the_page_quotes_what_the_inspector_shows_when_it_does_not_ask_again(failure: FetchResult, page: str) -> None:
+    client = HeldClient({"id": "r0", "status": "completed"}, hold="trace")
+    app = tui(client)
+    async with app.run_test(size=(160, 50)) as pilot:
+        await pilot.pause()
+        client.last("trace").let(failure)
+        await pilot.pause()
+        line = app.query_one(InspectorPane).visual.plain.splitlines()[-1]
+
+    assert "not asked" in line
+    assert f"`{line}`" in (_ROOT / page).read_text(encoding="utf-8")
+
+
 @pytest.mark.parametrize("page", _PAGES)
 def test_the_page_explains_the_question_mark_and_the_escapes(page: str) -> None:
     text = (_ROOT / page).read_text(encoding="utf-8")

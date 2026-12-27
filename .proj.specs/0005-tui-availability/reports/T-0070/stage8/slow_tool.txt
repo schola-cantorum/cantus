@@ -1,0 +1,16 @@
+###### 3d1028b: cantus 0.7.1, installed: True, the size and framing checks of this epic: True
+== a Tool of 20 s; the user stays on a finished run whose steps are shown
+   0.0 s | run 9654b643 · tool:add · completed / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a', 'b'] / [1] observation :: ToolObservation :: ToolObservatio
+   0.0 s | run 9654b643 · tool:add · completed / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a', 'b'] / [1] observation :: ToolObservation :: ToolObservatio
+  the Tool answered 200 after 20.0 s
+  Enter on the Inspector:
+  run 9654b643 · tool:add · completed / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a', 'b'] / [1] observation :: ToolObservation :: ToolObservatio
+###### 3d1028b: cantus 0.7.1, installed: True, the size and framing checks of this epic: True
+== a Tool of 12 s; the user moves to another finished run meanwhile
+   0.0 s | run       source    status     started                           events  ││ channel  kind  depth / 125c73a2  tool:add  completed  2026-12-27T12:11:50.821946+00:00  2 / b5
+   0.6 s | run 125c73a2 · tool:add · completed / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a', 'b'] / [1] observation :: ToolObservation :: ToolObservatio
+   0.8 s | run b52bc909 · tool:add · completed / (loading…)
+   5.6 s | run b52bc909 · tool:add · completed / timed out; not asked again. Press Enter to try again.
+  the Tool answered 200 after 12.0 s
+  Enter on the Inspector:
+  run b52bc909 · tool:add · completed / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a', 'b'] / [1] observation :: ToolObservation :: ToolObservatio

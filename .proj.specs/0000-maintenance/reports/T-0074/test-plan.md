@@ -1,8 +1,9 @@
 # T-0074 test plan
 
 Ticket: `.proj.tickets/0000-maintenance/T-0074-quickstart-environment-first.md` (lightweight path).
-Status: **rows 1 to 3 approved by the user on 2026-12-27 (「核准測試計畫」), after the tests were written;
-row 4 was added after the question was put, and its approval is still open.** The task from the
+Status: **all four rows approved by the user on 2026-12-27, after the tests were written:** rows 1 to 3
+with 「核准測試計畫」; all four with 「核准並合入」, to the question 「要核准這份測試計畫，並在 CI 全綠後把 PR 127（版本 `c1665ad`）以
+squash 合入 main 嗎？」 below a list that named the four checks (relayed by the coordinating session; corrected here with T-0070). The task from the
 coordinating session (2026-12-27) named the test: no quickstart shows `uv pip install` before an
 environment exists. Row 3 was added when the first typing of the page showed the second fault. The PR shows
 the table. Row 4 came with the desktop step, which the coordinating session added later.

@@ -40,9 +40,15 @@ cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 | `cantus tui: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system` | SOCKS proxy（`socks5://`）少了需要的 Python 套件，用 `pip install socksio` 安裝（裝了之後，連線中途出錯時 TUI 仍可能當掉）；用了 TUI 不支援的 `socks4://`；port 不是數字；`NO_PROXY` 裡有 `fe80::/10` 或 `[::1]`。**如果 server 的網址是 `http://` 開頭，不要改找能用的 proxy，因為它可能收到你的 token。** 請取消指定 proxy 的變數（大小寫兩種名稱都要），或在系統設定裡關掉那個 proxy，再照 [token 警告](#三種認證模式)裡的「送到 proxy」設定 `NO_PROXY`。如果是 proxy 本身不能用，只把 server 寫進 `NO_PROXY` 還不夠：即使沒有請求會用到它，這樣的設定也會讓 TUI 無法啟動 |
 | `cantus tui: error: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR` | `SSL_CERT_FILE` 的路徑不對（`httpx` 套件的版本較舊時，TUI 會忽略這個問題照常啟動），或那個檔案沒有憑證、沒有讀取權限。請改正或取消這個變數。`SSL_CERT_DIR` 設錯時不會有這一行：TUI 會啟動，但 `https://` 的 server 可能顯示 `down (server unreachable)` |
 
-如果 TUI 因為別的原因當掉，會印出一長串錯誤報告（traceback），同樣以結束代碼 1 退出。如果錯誤發生在 TUI 建立或使用連線的時候，報告會寫出錯誤的種類與程式裡的位置，但不含原本的訊息，因為裡面可能有密碼。不論是哪一種當掉，報告裡都可能有 server 送來的內容，分享之前請先看過。按 `q` 離開時，結束代碼是 0。
+如果 TUI 因為別的原因當掉，會印出一長串錯誤報告（traceback），同樣以結束代碼 1 退出。如果錯誤發生在 TUI 建立或使用連線的時候，報告會寫出錯誤的種類與程式裡的位置，但不含原本的訊息，因為裡面可能有密碼。按 `q` 離開時，結束代碼是 0。
 
-這些說明、不含原本訊息的報告，以及結束代碼 1，從 0.7.2 起才有。0.7.1 遇到這些情況，多半會印出錯誤報告，裡面可能有你的 token，而且結束代碼是 0；token 結尾有換行或空白時，它會照常啟動，並顯示 `down (server unreachable)`。
+**分享錯誤報告之前，請先看過。** 裡面仍可能有：
+
+- server 送來的內容。
+- 你的 token：server 把它當成 run 的 id 送回來，而 TUI 在要那個 run 的步驟時當掉。
+- `--url` 裡不在 `@` 前面的密碼：帳號密碼後面少了 `@` 和主機，或密碼寫在路徑或 `?` 後面。
+
+表格裡的訊息、不含原本訊息的報告，以及結束代碼 1，從 0.7.2 起才有。0.7.1 遇到這些情況，多半會印出錯誤報告，裡面可能有你的 token，而且結束代碼是 0；token 結尾有換行或空白時，它會照常啟動，並顯示 `down (server unreachable)`。
 
 ## 五個分頁
 
@@ -61,14 +67,14 @@ cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 | 鍵 | 動作 |
 | --- | --- |
 | `1`–`5` | 切換到對應分頁 |
-| `Enter` | 在 Dashboard 的某一列 Sessions 上按 `Enter`，會跳到 **Inspector** 分頁、顯示那個 run 的步驟軌跡（移動反白的那一列，Inspector 的內容也會跟著更新） |
-| `r` | 立即刷新（不等自動 poll）；如果正在刷新，按了不會有作用 |
+| `Enter` | 在 Dashboard 的某一列 Sessions 上按 `Enter`，會跳到 **Inspector** 分頁、顯示那個 run 的步驟軌跡（移動反白的那一列，Inspector 的內容也會跟著更新）。在 Inspector 裡按 `Enter`，會再要一次 TUI [不再自動重新要的步驟](#when-the-server-refuses-or-sends-odd-data) |
+| `r` | 立即刷新（不等自動 poll）；如果正在刷新，按了不會有作用；TUI 不再自動重新要的步驟，按 `r` 也不會重新要 |
 | `p` | 暫停 / 恢復自動刷新（暫停時標題列顯示 `PAUSED`） |
 | `q` | 離開。還在進行的請求會停止。如果你的電腦正好在查詢 server 的主機名稱，要等查詢結束，shell 的提示符號才會出現 |
 
 TUI 等待 server 回應時，按鍵照常有作用。server 送來非常多資料時，剛刷新完的那一刻，按鍵可能還是要等一下。使用 `https://` 網址或 `https://` proxy 時，對方仍可能讓一個 CPU 核心很忙，也讓畫面沒有資料；按 `q` 就能離開。等待時按鍵有作用，以及這時 `r` 與 `q` 的行為，從 0.7.2 起才有。
 
-移到另一個 run 時，Inspector 的第一行會立刻換成那個 run（開頭是 `run` 的那一行）；步驟還沒送到之前，下面顯示 `(loading…)`。5 秒之內，步驟就會出現，或改為顯示一段說明，例如 `timed out`；[下一節](#when-the-server-refuses-or-sends-odd-data)有解釋。如果每次刷新都換了一批新的 run，或你一直移動、一直按 `Enter`，`(loading…)` 就可能停留更久。在已經顯示的 run 上按 `Enter`，舊的步驟會留著，直到新的送到。第一行每次刷新都會更新，所以有一小段時間，它可能比下面的步驟新。
+移到另一個 run 時，Inspector 的第一行會立刻換成那個 run（開頭是 `run` 的那一行）；步驟還沒送到之前，下面顯示 `(loading…)`。5 秒之內，步驟就會出現，或改為顯示一段說明，例如以 `timed out` 開頭的那一行；[下一節](#when-the-server-refuses-or-sends-odd-data)有解釋。如果每次刷新都換了一批新的 run，或你一直移動、一直按 `Enter`，`(loading…)` 就可能停留更久。在已經顯示的 run 上按 `Enter`，舊的步驟會留著，直到新的送到。第一行每次刷新都會更新，所以有一小段時間，它可能比下面的步驟新。
 
 刷新之後，反白會留在同一個 run，清單位移了也一樣。如果清單不再顯示那個 run，就會改為反白第一列，Inspector 也跟著換。如果有好幾個 run 的 id 相同，或某個 run 沒有 id，TUI 就分不出它們：只要那一列的 id 沒變，反白就留在原本那一列；否則會移到第一個有同樣 id 的 run，或移到第一列。
 
@@ -91,7 +97,18 @@ Health pane 會說明 `/health` 或 `/introspection` 哪一個失敗、怎麼失
 | `— /health unreachable` | 連線失敗或中斷，或送來的不是正常的 HTTP，所以沒有拿到這個端點的完整回應 |
 | `/introspection sent an invalid response` | 回來的內容不是 TUI 看得懂的 JSON，URL 可能指到 `cantus serve` 以外的服務 |
 
-講到 `/health` 的那一行，開頭是 `—` 而不是 `up`。如果 server 不肯給某個 run 的步驟，Inspector 會顯示狀態碼和原因，例如 `HTTP 401: Authentication required`。如果步驟沒有及時送到，就會顯示 `timed out`；太大或被壓縮時，則顯示 `response too large` 或 `compressed response`。太大的步驟無法顯示；被壓縮時，處理方式和上表相同。`(no recorded steps for this run)` 通常就是字面上的意思，但 TUI 去要步驟時連不上、連線中斷，或送來的不是正常的 HTTP，也會顯示這句話，即使 Health 看起來正常。如果你覺得應該有步驟，請按 `r`。
+講到 `/health` 的那一行，開頭是 `—` 而不是 `up`。如果 server 不肯給某個 run 的步驟，Inspector 會顯示狀態碼和原因，例如 `HTTP 401: Authentication required`。如果步驟沒有及時送到，就會顯示 `timed out`；太大或被壓縮時，則顯示 `response too large` 或 `compressed response`。被壓縮時，處理方式和上表相同。`(no recorded steps for this run)` 通常就是字面上的意思，但 TUI 去要步驟時連不上、連線中斷，或送來的不是正常的 HTTP，也會顯示這句話，即使 Health 看起來正常。看到這句話，但你覺得應該有步驟時，請按 `r`。
+
+run 已經結束，而步驟太大或沒有及時送到時，TUI 不會再自動重新要，因為每要一次，都可能讓 server 忙到其他人也得等。這時 Inspector 會顯示下面其中一行：
+
+- `timed out; not asked again. Press Enter to try again.`：步驟沒有及時送到。可能是有 Tool 讓 server 忙不過來，請等它做完，再按 `Enter` 要一次。在 Inspector 裡就能按，也可以回到 Sessions 清單重新選那個 run。步驟非常大時也會顯示這一行：如果 server 不忙了還是逾時，就不要再按，因為每按一次，其他人都得等。
+- `response too large; cannot be shown, and is not asked for again.`：步驟太大，無法顯示。已結束的 run，步驟不會變小；按 `Enter` 仍會再要一次，但只會讓 server 再準備一次整份回應。
+
+如果 TUI 是在 run 結束之後才去要步驟，而且步驟已經顯示在畫面上，之後的請求逾時，步驟也會留著。這時 TUI 不會再自動重新要，畫面也不會說明；在 Inspector 按 `Enter` 就會再要一次。
+
+還在執行的 run，只要刷新時拿到新的清單，TUI 就會繼續要它的步驟；逾時的話，`timed out` 會取代原本的內容。
+
+步驟非常大的 run 仍可能讓 server 變慢，影響其他人：每個 `cantus tui` 第一次要它的步驟時、run 在那之後才結束而再要一次時，以及你每次重新要的時候。如果中間的 proxy 壓縮、切斷或拒絕這種回應，TUI 每次刷新都會再要。以上從 0.7.2 起才有。
 
 server 送來的所有內容，TUI 一律當成純文字顯示：
 
@@ -136,11 +153,13 @@ export CANTUS_SERVE_BEARER_TOKEN="<your-token>"
 cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 ```
 
-> ⚠️ **token 就是憑證。** 請把 `CANTUS_SERVE_BEARER_TOKEN` 與 `CANTUS_SERVE_API_KEY` 當成密碼一樣看待：別讓它們出現在原始碼、log、截圖或版本控制裡，一旦外洩就要立刻輪替。`cantus tui` 自己不會把 token 寫進任何分頁；從 0.7.2 起，也不會寫進當掉時的錯誤報告，`bearer` 與 `api-key` 都一樣。但 token 仍可能外洩：
+> ⚠️ **token 就是憑證。** 請把 `CANTUS_SERVE_BEARER_TOKEN` 與 `CANTUS_SERVE_API_KEY` 當成密碼一樣看待：別讓它們出現在原始碼、log、截圖或版本控制裡，一旦外洩就要立刻輪替。`cantus tui` 自己不會把 token 寫進任何分頁；從 0.7.2 起，也不會寫進當掉時的錯誤報告，`bearer` 與 `api-key` 都一樣（[server 仍可能把它放進去](#when-cantus-tui-does-not-start)）。但 token 仍可能外洩：
 >
 > - **顯示在畫面上。** server 把 token 送回來時（例如放在 `401` 的原因裡），TUI 會照一般文字顯示。在 0.7.1，當掉之後的錯誤畫面也可能印出它，proxy 網址或 `--url` 裡的密碼也一樣：這一版只要當掉過，就當作它們已經外洩。這一版已知的原因包括 `--url` 的 IP 位址或 port 無效、token 含有非 ASCII 字元、不能用的 proxy 變數或 `SSL_CERT_FILE`，以及 server 回應無效的轉址。啟動 0.7.1 之前，請先檢查 `--url` 與 token，取消 TUI 不能用的 proxy 變數，例如指向 SOCKS proxy 的（大小寫兩種名稱都要取消），並改正或取消有問題的 `SSL_CERT_FILE`。不管哪一版，網址是 `http://` 開頭時，都不要換成可以正常連線的 proxy，因為它可能收到 token；請照下一項設定 `NO_PROXY`。
 > - **送到 proxy。** 網址是 `http://` 開頭時，環境變數或系統設定指定的 proxy 可能收到 token，連自己電腦上的 server 也一樣。連這種 server 時，請先在同一個終端機執行 `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1`（bash 或 zsh）；PowerShell 執行 `$env:NO_PROXY = "localhost,127.0.0.1"`，cmd 執行 `set NO_PROXY=localhost,127.0.0.1`（這兩種沒有在 Windows 上實測）。這會取代原本的值，但只影響這個終端機；不要把原本的值接在後面，因為像 `fe80::/10` 或 `[::1]` 這樣的項目會讓 TUI [無法啟動](#when-cantus-tui-does-not-start)；0.7.1 則會當掉。連別台電腦的 server 時，`NO_PROXY` 要再加上 `--url` 裡寫的主機，在 macOS 與 Linux 上 `no_proxy` 也要加；IPv6 位址不加方括號。
 > - **送到別的程式。** `--url` 寫 `localhost` 時，在 `[::1]` 的同一個 port 上監聽的程式可能收到 token。請改寫 `127.0.0.1`。server 停止之後，只要 TUI 還開著，佔用那個 port 的程式也會收到 token：請先結束 TUI 再停止 server，重新啟動時換一個 token。
+> - **送到同一個名稱的別的位址。** `http://` 網址裡寫的是主機名稱時，名稱指向哪裡，token 就送到哪裡。TUI 每次請求都會重新查詢名稱，所以執行中名稱如果改指向別處，那裡的電腦就會收到 token。server 在自己電腦上時，請寫 `127.0.0.1`；在別台電腦上時，請用 `https://`（`cantus serve` 本身沒有，要由 tunnel 或反向代理提供），或直接寫 IP 位址，不寫名稱；但這樣 token 仍然沒有加密，只適合可信任的網路。
+> - **送到名稱和你的帳號相同的電腦。** 原因是 `http://` 網址的帳號密碼寫錯，不必當掉就會發生：密碼剛好是能當 port 的數字，而後面少了 `@` 和主機，或密碼裡有沒編碼的 `/`、`?`、`#` 時，帳號可能被當成主機名稱，TUI 就會把 token 送到那裡。`http://` proxy 網址的帳號密碼這樣寫錯，也可能這樣。啟動 TUI 之前請先檢查網址；如果寫錯過，請換掉 token 和那個密碼。
 > - **送到不該送的 server。** `cantus tui` 讀的環境變數和 `cantus serve` 是同一個，所以在存有你的 server token 的 shell 裡，用了 `--auth-mode bearer` 或 `api-key` 就會把那個 token 送到 `--url` 指定的任何位址。已經送錯的話，請換掉你的 token。要連別人的 server 時，請另開一個終端機，在那裡設定那台 server 的 token。在那裡啟動 TUI 之前，請在同一個終端機照上面「顯示在畫面上」與「送到 proxy」兩項再做一次，並把那台 server 當成別台電腦的 server 處理。
 >
 > [變更紀錄](./changelog.md)列出 `cantus tui` 在 0.7.2 仍存在的已知問題；0.7.1 的已知問題寫得更詳細。
