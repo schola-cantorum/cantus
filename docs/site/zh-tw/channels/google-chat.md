@@ -110,11 +110,7 @@ cantus serve \
   --channels mytools.app:google_chat_channel
 ```
 
-預期會看到的 log（上面 cantus 啟動的那幾行先省略）：
-
-```
-INFO cantus.serve.channels GoogleChatPubSubChannel connected: projects/.../subscriptions/cantus-chat-sub
-```
+連上 Pub/Sub 時，cantus 不會另外印出訊息。
 
 ## 8. 手動 smoke test：在 Chat space 裡講一句話
 
@@ -127,7 +123,7 @@ INFO cantus.serve.channels GoogleChatPubSubChannel connected: projects/.../subsc
 如果遲遲沒有事件進來，照這個順序檢查：
 - 執行 `gcloud pubsub subscriptions pull cantus-chat-sub --auto-ack --limit=10`，看看這條 subscription 裡到底有沒有訊息在排隊。如果是空的，多半是 Workspace Events API 的訂閱沒設成功。
 - 確認那個 SA 在這條 subscription 上有 `roles/pubsub.subscriber`。
-- 看看 `cantus serve` 的 log 有沒有出現 backoff 重試。連續失敗 10 次之後，它會把 `self.last_error` 記下來、停止重連，但伺服器其他部分還是照常運作——這個 channel 是安靜地放棄，不會把整個 lifespan 拖垮。
+- 檢查憑證與 subscription 是否正確；連線失敗時，cantus 不會印出訊息。連續失敗 10 次之後，它會把 `self.last_error` 記下來、停止重連，但伺服器其他部分還是照常運作——這個 channel 是安靜地放棄，不會把整個 lifespan 拖垮。
 
 ## 9. 關閉
 

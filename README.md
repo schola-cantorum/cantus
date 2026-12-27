@@ -33,7 +33,7 @@ Python 3.10 or newer works; 3.11 or newer is recommended, because some dependenc
 uv venv
 ```
 
-Activate it, and do this again in every new terminal you open:
+Activate it, and do this again in every new terminal you open (the Windows lines were not tested; if PowerShell refuses to run the script, use cmd):
 
 ```bash
 # macOS / Linux
@@ -72,7 +72,7 @@ uv pip install "cantus-agent[serve]==0.7.2"
 
 ## Desktop (Win / macOS / Linux)
 
-Desktop and laptop users — see [`docs/quickstart-desktop.md`](./docs/quickstart-desktop.md) for a 5-minute API-key-backed walkthrough that works on Windows, macOS, and Linux.
+Desktop and laptop users — see [`docs/quickstart-desktop.md`](https://github.com/schola-cantorum/cantus/blob/v0.7.2/docs/quickstart-desktop.md) for a 5-minute API-key-backed walkthrough that works on Windows, macOS, and Linux.
 
 ## Serve Quickstart (v0.4.0)
 
@@ -99,7 +99,7 @@ With bearer auth on, send the token as well. In the terminal where you run `curl
 
 ## Multi-provider quickstart (v0.2.1)
 
-Tier 2 ChatModel adapters let you point the same Agent at OpenAI, Anthropic, Google Gemini, Groq, or NVIDIA NIM instead of local Gemma; three local backends (Ollama, in-process MLX, and an omlx / mlx-omni-server endpoint) load through the same `load_chat_model` call. [`docs/site/quickstart-providers.md`](./docs/site/quickstart-providers.md) walks through all eight, and [`docs/site/quickstart-agent.md`](./docs/site/quickstart-agent.md) builds an agent piece by piece with no API key. **You MUST wrap a `ChatModel` with `ChatModelAsHandle` before passing it to `Agent`** — the Agent only speaks the Tier 1 `.generate(prompt) -> str` protocol.
+Tier 2 ChatModel adapters let you point the same Agent at OpenAI, Anthropic, Google Gemini, Groq, or NVIDIA NIM instead of local Gemma; three local backends (Ollama, in-process MLX, and an omlx / mlx-omni-server endpoint) load through the same `load_chat_model` call. [`docs/site/quickstart-providers.md`](https://github.com/schola-cantorum/cantus/blob/v0.7.2/docs/site/quickstart-providers.md) walks through all eight, and [`docs/site/quickstart-agent.md`](https://github.com/schola-cantorum/cantus/blob/v0.7.2/docs/site/quickstart-agent.md) builds an agent piece by piece with no API key. **You MUST wrap a `ChatModel` with `ChatModelAsHandle` before passing it to `Agent`** — the Agent only speaks the Tier 1 `.generate(prompt) -> str` protocol.
 
 OpenAI (install `uv pip install "cantus-agent[openai]"`, set `OPENAI_API_KEY`):
 

@@ -17,8 +17,8 @@ covered.
 | newest release (currently 0.7.2) | ✅ |
 | any earlier version | ❌ — upgrade to the latest release |
 
-Colab is paused at 0.7.1, which therefore receives no fixes there. Do not keep
-real credentials in a notebook that uses it.
+Colab is the exception: it is paused at 0.7.1, which receives no fixes. Do not
+write credentials into a notebook, and do not run a server there.
 
 Because cantus versions are immutable Git tags, a fix always ships as a new tag,
 never as a moved one.

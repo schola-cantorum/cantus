@@ -33,7 +33,7 @@ Cantus（拉丁文：*song*、*chant*）是一個以教學為核心的 LLM agent
 uv venv
 ```
 
-接著啟用它；每開一個新的終端機，都要再啟用一次：
+接著啟用它；每開一個新的終端機，都要再啟用一次（Windows 的兩行沒有實測；PowerShell 不肯執行這個 script 時，請改用 cmd）：
 
 ```bash
 # macOS / Linux
@@ -72,7 +72,7 @@ uv pip install "cantus-agent[serve]==0.7.2"
 
 ## 桌面（Win / macOS / Linux）
 
-桌面與筆電使用者請看 [`docs/quickstart-desktop.md`](./docs/quickstart-desktop.md)，內含五分鐘 API key 路徑的跨平台 walkthrough，Windows / macOS / Linux 不需設定本機 LLM 就能跑通。
+桌面與筆電使用者請看 [`docs/quickstart-desktop.md`](https://github.com/schola-cantorum/cantus/blob/v0.7.2/docs/quickstart-desktop.md)，內含五分鐘 API key 路徑的跨平台 walkthrough，Windows / macOS / Linux 不需設定本機 LLM 就能跑通。
 
 ## Serve Quickstart（v0.4.0）
 
@@ -99,7 +99,7 @@ curl http://localhost:8765/health
 
 ## 多 provider 快速上手（v0.2.1）
 
-Tier 2 ChatModel adapter 讓同一個 Agent 改接 OpenAI、Anthropic、Google Gemini、Groq 或 NVIDIA NIM，不再侷限於本地 Gemma；另有三個本機後端（Ollama、in-process MLX，以及 omlx / mlx-omni-server 端點）也走同一個 `load_chat_model`。八家的完整步驟見 [`docs/site/zh-tw/quickstart-providers.md`](./docs/site/zh-tw/quickstart-providers.md)；不需要 API key、一塊一塊把 agent 組起來的版本見 [`docs/site/zh-tw/quickstart-agent.md`](./docs/site/zh-tw/quickstart-agent.md)。**把 `ChatModel` 餵給 `Agent` 之前一定要先用 `ChatModelAsHandle` 包一層**——Agent 只認得 Tier 1 `.generate(prompt) -> str` 介面。
+Tier 2 ChatModel adapter 讓同一個 Agent 改接 OpenAI、Anthropic、Google Gemini、Groq 或 NVIDIA NIM，不再侷限於本地 Gemma；另有三個本機後端（Ollama、in-process MLX，以及 omlx / mlx-omni-server 端點）也走同一個 `load_chat_model`。八家的完整步驟見 [`docs/site/zh-tw/quickstart-providers.md`](https://github.com/schola-cantorum/cantus/blob/v0.7.2/docs/site/zh-tw/quickstart-providers.md)；不需要 API key、一塊一塊把 agent 組起來的版本見 [`docs/site/zh-tw/quickstart-agent.md`](https://github.com/schola-cantorum/cantus/blob/v0.7.2/docs/site/zh-tw/quickstart-agent.md)。**把 `ChatModel` 餵給 `Agent` 之前一定要先用 `ChatModelAsHandle` 包一層**——Agent 只認得 Tier 1 `.generate(prompt) -> str` 介面。
 
 OpenAI（`uv pip install "cantus-agent[openai]"`，並設定 `OPENAI_API_KEY`）：
 

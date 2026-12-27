@@ -2,9 +2,9 @@
 id: T-0075
 title: Prepare the v0.7.2 release commit and run the ADR-0013 release gate
 epic: 0000-maintenance
-status: in-progress
+status: review
 blocked_by: []
-lightweight_reason: Bumps the version string and refreshes the CHANGELOG, READMEs, llms.txt and documentation for the release, with two documentation repairs. The only runtime effect is the version value that /health and the OpenAPI info report; no shape, symbol, flag, route or setting changes. No change to tests, workflows, dependency declarations or guard scripts, so stage 7 does not run on this ticket; gate 1 reviews its diff all the same.
+lightweight_reason: Bumps the version string and refreshes the CHANGELOG, READMEs, llms.txt and documentation for the release, with documentation repairs. The only runtime effect is the version value that /health and the OpenAPI info report; no shape, symbol, flag, route or setting changes. No change to tests, workflows, dependency declarations or guard scripts, so stage 7 does not run on this ticket; gate 1 reviews its diff all the same.
 ---
 
 ## Context
@@ -25,7 +25,8 @@ The answer of 2026-12-27 covers preparing the release. It is no approval of a me
 6. **Two documentation repairs** that T-0074 found: the READMEs install with `uv`, after making and activating an environment; the Google Chat page starts `cantus serve` with `PYTHONPATH=.`, both languages.
 7. `docs/api/` regenerated.
 8. **Gate reports**: `.proj.specs/_reports/release-v0.7.2-security.md` and `release-v0.7.2.html`.
-9. T-0070's record gets the user's answer on the skipped stages.
+9. Corrections of statements about safety that gate 1 finds wrong or missing in the CHANGELOG, the guide, the pages, `llms.txt` and `SECURITY.md`, listed in the Comments; the line on K9 in OQ-026.
+10. T-0070's record gets the user's answer on the skipped stages.
 
 Out of scope: the tag, the GitHub release and the publish, which need the user's approval one by one; any change of behaviour; T-0065; the accepted risks of OQ-026 and OQ-028 beyond reading them again.
 
@@ -49,13 +50,29 @@ Out of scope: the tag, the GitHub release and the publish, which need the user's
 
 - **會改的**：版本號；CHANGELOG 的 `[Unreleased]` 改成 `[0.7.2]`，並補上 0.7.1 就有、這一版還在的已知問題；README、`llms.txt`、serve 頁範例、`SECURITY.md` 與 `AGENTS.md` 的版本字樣；Discord 頁的最低版本改成 0.7.2。
 - **順便修好兩個文件問題**：README 的安裝指令在沒有 `pip` 的 Mac 上會失敗，改成先建立環境再用 `uv` 安裝；Google Chat 頁的啟動指令會找不到 `mytools`，補上 `PYTHONPATH=.`。
+- **也改正的安全說明**：proxy 可能收到 token 的提醒移到指令之前；寫明 0.7.1 的哪些已知問題 0.7.2 還有；CHANGELOG 有三處說得太滿；`SECURITY.md` 原本說發版前會掃描整個 repo 的憑證，實際上沒有這個檢查。逐項列在 Comments。
 - **不會改的**：程式行為、測試、workflow、相依套件、notebook。Colab 的連結與版本留在 0.7.1。
 - **要你決定的**：發版日期、文件簽核，以及合入、打 tag、發佈的核准。
 
 ## Comments
 
 - Stages 1 and 4: the task from the coordinating session (2026-12-27); one ticket. No test code changes, so there is no test plan table for the user to approve (`workflow.md`, lightweight path).
-- **What changed in `[0.7.2]`** against the `[Unreleased]` text of `b0365d1`: the heading; in the summary, half a sentence on the Discord bot; an entry on the quickstarts, the READMEs and the Google Chat page (#127 and this ticket); a section "Known behaviour" (OQ-015, OQ-019);
-  the known issues of 0.7.1 outside the TUI that are still there (h11, the webhook size, the dependencies), which the text did not name. No reviewed entry was changed.
+- **What changed in `[0.7.2]`** against the `[Unreleased]` text of `b0365d1`.
+  - New: the heading; in the summary the words "含破壞性變更的 patch release" and half a sentence on the Discord bot; an entry on the quickstarts, the READMEs and the Google Chat page; the section "Known behaviour" (OQ-015, OQ-019);
+    a line that the Discord reconnect problem listed for 0.7.1 is repaired; the known issues of 0.7.1 outside the TUI that remain (h11, the webhook size, the dependencies).
+  - Corrected, because it was untrue or incomplete: the summary said that the dashboard never hangs (there are exceptions, and they are named); `Enter` asks again also after "too large" (#128); the token "is no longer printed" after a crash, although an item below said when it still can be (#120);
+    a broken TLS connection can still crash the TUI behind a SOCKS proxy (#110).
+  - Added to an entry: 0.7.1 gets no more fixes (Colab, #124); the Discord repairs were tested with a simulated gateway, and a bot can still go offline without a message (#117); keys on Python 3.10.0 to 3.10.6; a new token when the server is started again; authentication behind a tunnel or reverse proxy.
+- **Corrections from gate 1 in the pages** (not planned at the start): `NO_PROXY` before the first command that sends a token (three copies of the desktop quickstart, both READMEs, `llms.txt`); on the TUI page the limit on Python 3.10, odd run ids in a command, proxies that decrypt, closing the tunnel, authentication behind a proxy;
+  the same known issues in the guide and on the serve page; "upgrade to 0.7.2" on the Discord page; the log line on the Google Chat page that cantus never prints; `SECURITY.md`, which promised a scan before each release that no workflow does, and did not name the exception for Colab.
+- **Versions and links that are true only after the publish**: the Status line of `AGENTS.md`, `SECURITY.md`, the links to `blob/v0.7.2`, the install lines with 0.7.2. As for 0.7.1, the time between merge and publish is kept short; if the release stops after the merge, the user is told at once.
+- **Left on `main` on purpose**: the link to "Common errors, section 8", as T-0064 did. The note in T-0070 is on this branch, not on a ticket of its own, because the coordinating session gave it to this ticket.
+- **Dependencies, read anew on 2026-12-27**: every extra by itself and the combinations of `langchain` with `google`, `providers` and `all`, on Python 3.10, 3.12 and 3.13, for Linux x86-64, macOS arm64 and Windows, resolved with `uv` against PyPI and looked up in OSV. The packages with an advisory, their versions and extras are those that the 0.7.1 section names;
+  nothing was found for `serve`, `tui`, `mcp`, `dspy` and `providers`. On PyPI: h11 0.16.0 (the upstream pull request 233 is open), orjson 3.13.0, pillow 13.0.0, filelock 4.7.0, langchain-core 1.9.7. To be repeated before the merge.
+- **OQ-026 and OQ-028 read again** (2026-12-27): no condition holds by the recorded readings. OQ-026 has a line on K9.
+- **Stage 6** (2026-12-27): `reports/T-0075/stage6.md`.
+- **Stage 8** (2026-12-27, macOS arm64, Python 3.13.14, the wheel built from `26f3588`, clean zsh with an empty home folder, `UV_FIND_LINKS`): both READMEs' install blocks, status 0, 0.7.2 as distribution and module; the Google Chat page's start command serves `/health` with 0.7.2, with a made-up service account and no Google service;
+  the agent quickstart prints exactly the page's output; the model API quickstart installs every extra, prints `42` and stops at each missing key or local server; the desktop quickstart up to `cantus serve` (401 without the token, 200 with it, 17 + 25 gives 42) and `cantus tui`, which shows the run and its steps and ends with status 0.
+  Not run: a real key, a tunnel, Ollama, the MLX model, Windows, Linux by hand.
 - **The two faults, typed before the repair** (2026-12-27, macOS, a clean zsh with an empty home folder): `pip install cantus-agent==0.7.1` ends with `command not found: pip`, status 127, also inside an environment that `uv venv` made. On the Google Chat page `cantus serve` stops with
   `No module named 'mytools'`, status 1.

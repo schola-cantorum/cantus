@@ -1266,6 +1266,8 @@ check added that K10's was arguably met too, by the 0.7.1 guide's own channel (`
 closest any page comes to K9's reading. T-0064's session reads it as saying who sees a warning in 0.4.4, not as a recommendation, and left it. The user agreed on 2026-12-23: the coordinating
 session's table said 「不算 K9 要重新檢視的情況：它說的是由代理負責驗證，也沒有建議這樣部署」 and it asked 「a 到 d 都照建議嗎？」; the answer: 「都照建議」.
 
+**K9, read again for release 0.7.2 (2026-12-27, T-0075).** T-0070 added sentences that name a tunnel or reverse proxy as the way to `https://` (the TUI page, the 0.7.2 guide, the CHANGELOG). T-0075 added to each that the server behind it keeps authentication on. By the reading above K9 does not reopen. The other rows, and those of OQ-028: no condition holds by the recorded readings.
+
 **K12.** It has happened at least when:
 
 1. a ticket or a change makes `serve()` or `cantus serve` limit failed credentials or generate a token;

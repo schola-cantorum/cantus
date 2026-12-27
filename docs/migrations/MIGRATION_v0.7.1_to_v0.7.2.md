@@ -19,7 +19,7 @@
 > later.
 
 If you never start `cantus tui` and never import from `cantus.tui`, at most
-[I1](#the-tui-extra-names-three-more-packages-i1) concerns you. This guide is about the dashboard only; the
+[I1](#the-tui-extra-names-three-more-packages-i1) concerns you. Except for one paragraph on the server below, this guide is about the dashboard; the
 [changelog](../../CHANGELOG.md) also has what changed for the Discord channel.
 
 If you only use the command, read the entries that begin with C. The others are for code that uses the
@@ -37,8 +37,8 @@ four. What is said of the token is also true of a user name and password in `--u
 - With an `http://` URL that has a name in it, the token goes to wherever the name leads. 0.7.2 looks the name
   up at every request, so if it leads elsewhere while the dashboard runs, the computer there gets the token.
   Write `127.0.0.1` for a server on your own computer. For another one use `https://`, which a tunnel or
-  reverse proxy has to provide (keep authentication on at the server behind it), or write the IP address; the token still travels without encryption then, so
-  only in a network you trust.
+  reverse proxy has to provide (keep authentication on at the server behind it), or write the IP address; the
+  token still travels without encryption then, so only in a network you trust.
 - A mistyped login in an `http://` address can send the token to a computer that has the user name as its name:
   when the password is a number that can be a port and `@` with the host is missing, or when the password holds
   a `/`, `?` or `#` that is not encoded. The same mistake in the address of an `http://` proxy can do the same.
@@ -47,10 +47,12 @@ four. What is said of the token is also true of a user name and password in `--u
 - With a SOCKS proxy, the dashboard can still crash when the connection breaks, also with `socksio`
   installed. Unset the variable that names the proxy, in upper and lower case, or turn that proxy off in the
   system settings, and set `NO_PROXY` as the page says.
+- On Python 3.10.0 to 3.10.6 a hostile server can still stop the keys for about 10 seconds at a time, again and
+  again. Use a newer Python.
 - A run with very large steps can still slow the server down for everybody: see
   [C5](#every-key-works-while-a-request-is-running-c5).
 
-Outside the dashboard, 0.7.2 still has the other known issues of 0.7.1: `h11` can stall `cantus serve` or make it
+Outside the dashboard, 0.7.2 still has these known issues of 0.7.1: `h11` can stall `cantus serve` or make it
 hold a lot of memory, without a token; the LINE and Discord channels read a webhook request of any size before they
 check it; and some optional packages have known weaknesses, more of them on Python 3.10. The
 [serve page](../site/protocols/serve.md) describes the first two, the changelog all of them.
