@@ -1,0 +1,139 @@
+diff --git a/cantus/tui/app.py b/cantus/tui/app.py
+index 5d8b5cc..fffbc7d 100644
+--- a/cantus/tui/app.py
++++ b/cantus/tui/app.py
+@@ -22,7 +22,9 @@ from functools import partial
+ from typing import Any, NamedTuple, Protocol
+ 
+ from rich.console import RenderableType
++from textual.actions import SkipAction
+ from textual.app import App, ComposeResult
++from textual.binding import Binding
+ from textual.containers import Horizontal, Vertical
+ from textual.widgets import DataTable, Footer, Header, TabbedContent, TabPane
+ from textual.worker import Worker, WorkerError, get_current_worker
+@@ -98,6 +100,16 @@ def _trace_problem(result: FetchResult) -> str | None:
+     return MALFORMED if result.status in (None, 200) else result.error
+ 
+ 
++def _ended(session: dict[str, Any] | None) -> bool:
++    """Whether the row says that its run is over, so that its steps no longer change."""
++    return session is not None and session.get("status") in ("completed", "error")
++
++
++_NOT_ASKED_AGAIN = {
++    TIMED_OUT: f"{TIMED_OUT}; not asked again. Press Enter to try again.",
++    TOO_LARGE: f"{TOO_LARGE}; cannot be shown, and is not asked for again.",
++}
++
+ # Groups of their own, so that an exclusive worker of a subclass leaves these two alone.
+ _REFRESH, _TRACE = "cantus-refresh", "cantus-trace"
+ 
+@@ -165,6 +177,7 @@ class CantusTUI(App[None]):
+         ("r", "refresh", "Refresh"),
+         ("p", "toggle_pause", "Pause/Resume"),
+         ("q", "quit", "Quit"),
++        Binding("enter", "ask_again", "Ask again", show=False),
+     ]
+ 
+     def __init__(
+@@ -189,6 +202,10 @@ class CantusTUI(App[None]):
+         self._shown: _Selection | None = None
+         # What it has below the header of that run: ``data`` and ``problem`` of ``show_run``.
+         self._below: tuple[Any, str | None] = (None, LOADING_TEXT)
++        # Whether that is the steps of a run that had ended when they were asked for.
++        self._final = False
++        # Whether the last answer for that run was too large or late, and whether the run had ended then.
++        self._costly = self._stopped = False
+         # The header it was last given, and whether a value in it was cut.
+         self._header = ("", False)
+         self._leaving = False
+@@ -311,7 +328,7 @@ class CantusTUI(App[None]):
+                 health_problem=_problem("/health", health),
+             ),
+         )
+-        self._start_trace(rebuilt=True)
++        self._start_trace(rebuilt=True, fresh=snapshot is not None)
+ 
+     def _rebuild_sessions(self, sessions: Any) -> None:
+         """Draw the new rows. That is no selection, even when a subclass moves the cursor meanwhile.
+@@ -340,7 +357,7 @@ class CantusTUI(App[None]):
+         """What is under the cursor now. The count is private: it is no part of the pane's interface."""
+         return _Selection(self._sessions._selections, self._sessions.current_run_id())
+ 
+-    def _start_trace(self, *, rebuilt: bool = False) -> None:
++    def _start_trace(self, *, rebuilt: bool = False, fresh: bool = True) -> None:
+         """Show the run under the cursor: ask for its trace, in place of any other request for one.
+ 
+         ``rebuilt``: the rows are new but nobody selected anything, so a request on its way for the
+@@ -350,11 +367,21 @@ class CantusTUI(App[None]):
+         run_id = selection.run_id
+         same = selection == self._shown
+         self._shown = selection
++        ended = _ended(self._sessions.current_session())
++        # Without new rows nobody knows whether the run has ended, and the request may be what keeps them away.
++        leave = rebuilt and same and self._costly and (not fresh or (self._stopped and ended))
++        again = same and self._stopped and not leave and not self._final
+         if not same:
++            self._final = False
++        if not leave:
++            self._costly = self._stopped = False
++        if not same or again:
+             # Before the request starts: a worker can have its answer in that same step.
+             self._below = None, LOADING_TEXT
+         if run_id is not None:
+-            self._draw(self._inspector, lambda: self._show_run(run_id, unless_same_header=same))
++            self._draw(self._inspector, lambda: self._show_run(run_id, unless_same_header=same and not again))
++        if leave:
++            return
+         if self._tracing is not None and not _over(self._tracing):
+             if rebuilt and same:
+                 return
+@@ -368,7 +395,7 @@ class CantusTUI(App[None]):
+                 lambda: self._inspector.show_run(MALFORMED, session, None, MALFORMED),
+             )
+         else:
+-            self._tracing = self._in_background(partial(self._fetch_trace, run_id), _TRACE)
++            self._tracing = self._in_background(partial(self._fetch_trace, run_id, ended), _TRACE)
+ 
+     def _show_run(self, run_id: str, *, unless_same_header: bool = False) -> None:
+         """Have the Inspector draw the header of the row under the cursor, as it is now, and what it
+@@ -381,7 +408,7 @@ class CantusTUI(App[None]):
+         self._header = header
+         self._inspector.show_run(run_id, session, *self._below)
+ 
+-    async def _fetch_trace(self, run_id: str) -> None:
++    async def _fetch_trace(self, run_id: str, ended: bool) -> None:
+         assert self._client is not None  # set in on_mount before any fetch
+         result = await self._client.workflow(run_id)
+         # The table moves its cursor some messages before the app hears of it, and refreshes may have
+@@ -390,8 +417,14 @@ class CantusTUI(App[None]):
+             return
+ 
+         def update() -> None:
+-            self._below = result.data, _trace_problem(result)
+-            self._show_run(run_id)
++            costly = result.error in _NOT_ASKED_AGAIN
++            # Steps of an ended run stay on the screen when a later request for them is late.
++            if not (ended and self._final and result.error == TIMED_OUT):
++                problem = _trace_problem(result)
++                self._below = result.data, _NOT_ASKED_AGAIN[str(problem)] if costly and ended else problem
++                self._final = ended and isinstance(result.data, dict)
++                self._show_run(run_id)
++            self._costly, self._stopped = costly, costly and ended
+ 
+         self._draw(self._inspector, update)
+ 
+@@ -408,6 +441,12 @@ class CantusTUI(App[None]):
+             self.query_one(TabbedContent).active = "inspector"
+             self._start_trace()
+ 
++    def _action_ask_again(self) -> None:
++        """Enter in the Inspector, where no pane has the focus: ask for steps that refreshes leave alone."""
++        if not self._stopped or self.query_one(TabbedContent).active != "inspector":
++            raise SkipAction()
++        self._start_trace()
++
+     def action_show_tab(self, tab: str) -> None:
+         """Switch the active dashboard tab (driven by the number-key bindings)."""
+         self.query_one(TabbedContent).active = tab
