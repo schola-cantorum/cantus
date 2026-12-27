@@ -51,15 +51,15 @@ ul{padding-left:1.3rem;margin:.5rem 0} li{margin:.25rem 0}
 <div class="meta">ADR-0013 第 2 項 gate ・ 2026-12-27 ・ 範圍 <code>v0.7.1</code>（<code>a9a4173</code>）至發版 commit（T-0075，PR #129）</div>
 </header>
 <section><h2>結論</h2><div class="answer">
-<p><strong>0.7.2 的內容與證據到目前為止沒有理由擋下發版。</strong> gate 1 沒有 high；三個作業系統的安裝測試都通過。還缺你的簽核與發版日期，日期定下後要在最後一個 commit 上重跑一次檢查。</p>
-<p>學生會感覺到的改變主要在 <code>cantus tui</code>：等待 server 時按鍵照常有作用，當掉時也不再自己把 token 寫進錯誤報告。Discord bot 遇到 token 錯誤會停下來說明原因，不再一直重試。</p>
+<p><strong>0.7.2 的內容與證據齊備，沒有理由擋下發版。</strong> gate 1 沒有 high；三個作業系統的安裝測試都通過。只剩你的簽核與核准。</p>
+<p>學生會感覺到的改變主要在 <code>cantus tui</code>：等待 server 時按鍵照常有作用，當掉時也不再自己把 token 寫進錯誤報告。Discord bot 遇到 token 錯誤會停下來說明原因，不再一直重試，也收得下比以前更大的單一事件（最大 16 MiB）。</p>
 <p>這是含破壞性變更的 patch 版。用 <code>~=0.7.0</code> 這類版本條件的人會裝到它，上傳 PyPI 之後無法還原。</p>
 </div></section>
 <section><h2>四項 gate 的狀態</h2><div class="scroll"><table><thead><tr><th scope="col">Gate</th><th scope="col">狀態</th><th scope="col">證據</th></tr></thead><tbody>
-<tr><td>1. 安全審查</td><td class="st-ok">內容完成</td><td><code>release-v0.7.2-security.md</code>：五位找、兩位過濾，沒有 high。另有 12 列屬實但這一版不處理，都是 low 或 info。最後一個 commit 還要複審當時的差異</td></tr>
-<tr><td>2. 這份報告</td><td class="st-ok">內容完成</td><td>內容寫於 <code>38ec761</code>；日期、run 編號與最後的檢查在發版當天更新</td></tr>
+<tr><td>1. 安全審查</td><td class="st-ok">完成</td><td><code>release-v0.7.2-security.md</code>：五位找、兩位過濾，沒有 high；T-0067 合入後再複審一次。另有 13 列屬實但這一版不處理，都是 low 或 info</td></tr>
+<tr><td>2. 這份報告</td><td class="st-ok">完成</td><td>寫於 T-0067 合入 <code>main</code> 並併入這個 branch 之後</td></tr>
 <tr><td>3. <code>docs/DOCS_RELEASE_SIGNOFF.md</code></td><td class="st-wait">等你</td><td>見「請你簽核的項目」</td></tr>
-<tr><td>4. 三個作業系統的安裝測試</td><td class="st-ok">通過</td><td>PR #129 在 <code>991cb32</code> 的 run 52113067629：Ubuntu、macOS、Windows，log 都顯示 <code>0.7.2 (distribution), 0.7.2 (module)</code>。發版當天在最後的 head 與 <code>main</code> 上再跑</td></tr>
+<tr><td>4. 三個作業系統的安裝測試</td><td class="st-ok">通過</td><td>PR #129 在 <code>991cb32</code> 的 run 52113067629：Ubuntu、macOS、Windows，log 都顯示 <code>0.7.2 (distribution), 0.7.2 (module)</code>。<code>570e734</code> 的 run 相同。PR 最新的 commit 必須是綠的才能合入，合入後在 <code>main</code> 再跑一次</td></tr>
 </tbody></table></div></section>
 <section><h2>學生得到什麼</h2><div class="scroll"><table><thead><tr><th scope="col">改變</th><th scope="col">學生看到的</th><th scope="col">PR</th></tr></thead><tbody>
 <tr><td>等待時按鍵有作用</td><td>server 很慢時，仍可以切換分頁、按 <code>q</code> 離開；每個請求最多 5 秒，每個回應最多 1 MiB</td><td>#100、#110、#118、#126</td></tr>
@@ -68,6 +68,7 @@ ul{padding-left:1.3rem;margin:.5rem 0} li{margin:.25rem 0}
 <tr><td>已結束的大型 run 不再一直重新要</td><td>不會每 2 秒拖慢 server 一次；要再看就按 <code>Enter</code></td><td>#128</td></tr>
 <tr><td><code>--poll-interval</code> 不合理時直接說明</td><td>以前負數會卡死</td><td>#121</td></tr>
 <tr><td>Discord bot 會停下來說明原因</td><td>token 錯誤或沒開 intent 時不再每分鐘重試；斷線次數累計太多也不會停止重連。Discord 沒有回應，或每次續接後都要求重連時，仍可能離線而沒有訊息</td><td>#117</td></tr>
+<tr><td>Discord bot 收得下更大的單一事件</td><td>最大 16 MiB；超過時仍收不下，會繼續重試，並印出一行說明原因的警告</td><td>#130</td></tr>
 <tr><td>照著 quickstart 輸入就能跑</td><td>從空資料夾開始，能做到需要 API key、本機模型或 tunnel 的地方（macOS 上實測，要有 Python 3.10 以上）；README 改用 <code>uv</code>，Google Chat 頁補上 <code>PYTHONPATH=.</code></td><td>#127、#129</td></tr>
 <tr><td>Colab 暫停支援</td><td>Colab 固定在 0.7.1，不再收到修正</td><td>#124</td></tr>
 </tbody></table></div></section>
@@ -81,6 +82,7 @@ ul{padding-left:1.3rem;margin:.5rem 0} li{margin:.25rem 0}
 <tr><td>SOCKS proxy 下連線中斷仍可能讓 TUI 當掉</td><td>只影響可用性</td><td>未定</td></tr>
 <tr><td>Python 3.10.0 到 3.10.6 上，惡意 server 能讓按鍵反覆停約 10 秒</td><td>只影響可用性</td><td>v0.8.0 預計需要 3.12</td></tr>
 <tr><td>步驟非常大的 run 第一次被要時，仍會讓 server 變慢</td><td>每個 dashboard 至少一次；重新選它、按 <code>Enter</code>，或中間的 proxy 壓縮、切斷回應時會再發生</td><td>epic 0003</td></tr>
+<tr><td>超過 16 MiB 的 Discord 事件仍然收不下</td><td>bot 會一直重新連線並漏收事件；0.7.1 的上限更低</td><td>未定</td></tr>
 <tr><td><code>h11</code> 0.16.0</td><td>不需要 token 就能讓 server 停住幾秒到十幾秒，或佔用大量記憶體</td><td>上游還沒有修正版</td></tr>
 <tr><td>LINE 與 Discord 的 webhook 沒有大小上限</td><td>沒有憑證的大請求會讓 server 佔用大量記憶體</td><td>T-0065；你 2026-12-27 確認這一版不含修正</td></tr>
 <tr><td><code>cantus serve</code> 的訊息可能含有 proxy 的密碼</td><td>啟動失敗或 Discord 連線出錯時；0.7.1 沒有列出，但也有</td><td>你 2026-12-27 決定發佈後開票</td></tr>
@@ -99,7 +101,7 @@ ul{padding-left:1.3rem;margin:.5rem 0} li{margin:.25rem 0}
 <tr><td>J9、J11、J15</td><td>上限、步驟文字、清單長度、選取方式改變，或頁面建議從儀表板複製</td><td class="st-ok">不成立</td><td>沒有改；TUI 頁新增一段，提醒不要把儀表板的文字貼進 shell</td></tr>
 <tr><td>E（Python 3.10）</td><td>v0.8.0 仍支援 3.12 以下</td><td class="st-ok">不成立</td><td>還沒到</td></tr>
 </tbody></table></div></section>
-<section><h2>相依套件</h2><ul><li>2026-12-27 把每個 extra 單獨、以及 <code>langchain</code> 的三種組合，在 Python 3.10、3.12、3.13 與三個作業系統上重新解析，再查 OSV。有弱點通報的套件、版本與 extra，和 0.7.1 列的相同；macOS 以 14 以上為準，macOS 13 會裝到有通報的舊版 <code>torch</code> 與 <code>setuptools</code>。</li><li>PyPI 上最新的版本：<code>h11</code> 0.16.0、<code>orjson</code> 3.13.0、<code>pillow</code> 13.0.0、<code>filelock</code> 4.7.0、<code>langchain-core</code> 1.9.7。發版當天再查一次。</li><li>supply-chain audit 三組都通過（run 52113067639），但只檢查 Python 3.12。<code>pillow</code> 13.1.0 釋出後（上游預計 2027-01-02），audit 會刻意失敗；如果在那之後才發版，要先處理。</li></ul></section>
+<section><h2>相依套件</h2><ul><li>2026-12-27 把每個 extra 單獨、以及 <code>langchain</code> 的三種組合，在 Python 3.10、3.12、3.13 與三個作業系統上重新解析，再查 OSV。有弱點通報的套件、版本與 extra，和 0.7.1 列的相同；macOS 以 14 以上為準，macOS 13 會裝到有通報的舊版 <code>torch</code> 與 <code>setuptools</code>。</li><li>PyPI 上最新的版本：<code>h11</code> 0.16.0、<code>orjson</code> 3.13.0、<code>pillow</code> 13.0.0、<code>filelock</code> 4.7.0、<code>langchain-core</code> 1.9.7。當天查了兩次，結果相同。</li><li>supply-chain audit 三組都通過（run 52113067639），但只檢查 Python 3.12。<code>pillow</code> 13.1.0 釋出後（上游預計 2027-01-02），audit 會刻意失敗；那時要更新認列的項目。</li></ul></section>
 <section><h2>請你簽核的項目（gate 3）</h2><p>我沒有替你勾任何一項。</p>
 <div class="scroll"><table><thead><tr><th scope="col">項目</th><th scope="col">我查到的</th><th scope="col">你要做的</th></tr></thead><tbody>
 <tr><td>Cloudflare Pages</td><td>看不到後台</td><td>看最近一次部署成功，<code>/</code> 與 <code>/zh-tw/</code> 打得開</td></tr>
@@ -112,15 +114,15 @@ ul{padding-left:1.3rem;margin:.5rem 0} li{margin:.25rem 0}
 </tbody></table></div></section>
 <section><h2>代價與沒有驗證的部分</h2><ul><li>破壞性變更放在 patch 版，是你先前的決定；沒有釘版本的人會直接裝到。</li><li><code>cantus tui</code> 用到 <code>httpcore</code> 與 <code>anyio</code> 的私有名稱。它們的小版本更新可能讓 TUI 無法使用（不會外洩 token），而測試只在 push 時才會發現。</li><li>使用 <code>https://</code> 時，對方仍可能讓一個 CPU 核心很忙、讓畫面沒有資料；按鍵與 <code>q</code> 有作用。</li><li>沒有跑：真的 API key、公開 tunnel、真的 Discord、Ollama、MLX 模型、手動操作的 Windows 與 Linux、Colab。Discord 的修正只用模擬的 gateway 測過。</li><li>CI 的測試是 Python 3.10 到 3.12；3.13 有完整跑過一次的是一台 Mac，CI 只在三個作業系統上測離開 TUI。</li><li>合入到發佈之間，README 的 <code>==0.7.2</code> 與指向 <code>v0.7.2</code> 的連結暫時無效，所以兩者要在同一天。</li></ul></section>
 <section><h2>證據表</h2><div class="scroll"><table><thead><tr><th scope="col">#</th><th scope="col">主張</th><th scope="col">出處</th><th scope="col">可信度</th></tr></thead><tbody>
-<tr><td>1</td><td>版本在兩個地方都是 0.7.2；wheel、<code>cantus.__version__</code>、<code>/health</code>、OpenAPI 一致；<code>twine check --strict</code> 通過</td><td><code>pyproject.toml:7</code>、<code>cantus/__init__.py:19</code>；從 <code>991cb32</code> 建出的 wheel，乾淨環境，macOS、Python 3.13</td><td class="tier t-v">已驗證</td></tr>
-<tr><td>2</td><td>在 macOS、Python 3.13 上，除了一項票的狀態檢查以外，完整測試都通過；改正後那個檔案也通過</td><td><code>26f3588</code>：5178 passed、5 skipped、1 failed；之後只改了文件與紀錄，相關的 725 項測試在每次修改後重跑通過</td><td class="tier t-v">已驗證</td></tr>
-<tr><td>3</td><td>ruff、mypy、路徑檢查、<code>verify-project.py</code> 與文件建置通過；CI 的 Python 3.10、3.11、3.12 測試通過</td><td>本機在 <code>991cb32</code>；run 52113067607</td><td class="tier t-v">已驗證</td></tr>
+<tr><td>1</td><td>版本在兩個地方都是 0.7.2；wheel、<code>cantus.__version__</code>、<code>/health</code>、OpenAPI 一致；<code>twine check --strict</code> 通過</td><td><code>pyproject.toml:7</code>、<code>cantus/__init__.py:19</code>；從併入 T-0067 之後的內容建出的 wheel，乾淨環境，macOS、Python 3.13</td><td class="tier t-v">已驗證</td></tr>
+<tr><td>2</td><td>在 macOS、Python 3.13 上，除了一項票的狀態檢查以外，完整測試都通過；改正後那個檔案也通過</td><td><code>26f3588</code>：5178 passed、5 skipped、1 failed；T-0067 併入之後整套重跑：5195 passed、5 skipped、沒有失敗</td><td class="tier t-v">已驗證</td></tr>
+<tr><td>3</td><td>ruff、mypy、路徑檢查、<code>verify-project.py</code> 與文件建置通過；CI 的 Python 3.10、3.11、3.12 測試通過</td><td>本機在併入 T-0067 之後；run 52113067607（<code>991cb32</code>）</td><td class="tier t-v">已驗證</td></tr>
 <tr><td>4</td><td>三個作業系統的安裝測試通過並顯示 0.7.2</td><td>run 52113067629 的三份 log</td><td class="tier t-v">已驗證</td></tr>
 <tr><td>5</td><td>supply-chain audit 三組通過</td><td>run 52113067639</td><td class="tier t-v">已驗證</td></tr>
 <tr><td>6</td><td>README 與 Google Chat 頁的指令以前會失敗，現在可以跑</td><td><code>command not found: pip</code>（127）與 <code>No module named 'mytools'</code>（1）；修正後都成功。Google Chat 用假的憑證，沒有連 Google</td><td class="tier t-v">已驗證</td></tr>
-<tr><td>7</td><td>三份 quickstart 可以從空資料夾照著輸入</td><td>從 <code>26f3588</code> 建出的 wheel、乾淨的 zsh、<code>UV_FIND_LINKS</code>；agent 頁的輸出與頁面完全相同；桌面版沒帶 token 401、帶了 200、17 + 25 得 42，TUI 顯示那個 run 並以 0 結束</td><td class="tier t-v">已驗證</td></tr>
+<tr><td>7</td><td>三份 quickstart 可以從空資料夾照著輸入</td><td>從 <code>26f3588</code> 建出的 wheel（桌面版在併入 T-0067 之後用新的 wheel 重做）、乾淨的 zsh、<code>UV_FIND_LINKS</code>；agent 頁的輸出與頁面完全相同；桌面版沒帶 token 401、帶了 200、17 + 25 得 42，TUI 顯示那個 run 並以 0 結束</td><td class="tier t-v">已驗證</td></tr>
 <tr><td>8</td><td>TUI 等待時按鍵有作用</td><td>epic 0005 的 stage 8（<code>.proj.specs/0005-tui-availability/reports/</code>），在 macOS 的真實終端機；這次只重跑正常連線的情形</td><td class="tier t-v">已驗證</td></tr>
-<tr><td>9</td><td>Discord bot 遇到重試沒用的錯誤會停止</td><td><code>cantus/serve/channels/_realtime.py</code>、<code>tests/serve/channels/test_realtime_reconnect.py</code>，模擬的 gateway</td><td class="tier t-v">已驗證</td></tr>
+<tr><td>9</td><td>Discord bot 遇到重試沒用的錯誤會停止</td><td><code>cantus/serve/channels/_realtime.py</code>、<code>tests/serve/channels/test_realtime_reconnect.py</code>，模擬的 gateway；單一事件的上限另見 T-0067 的 <code>test-plan.md</code> 與 stage 8</td><td class="tier t-v">已驗證</td></tr>
 <tr><td>10</td><td>真的 Discord 也會照這樣運作</td><td>由 Discord 的文件與模擬推得</td><td class="tier t-i">推論</td></tr>
 <tr><td>11</td><td>gate 1 沒有 high</td><td><code>release-v0.7.2-security.md</code>；多數依讀程式碼判定，標明實測的才有執行</td><td class="tier t-v">已驗證</td></tr>
 <tr><td>12</td><td><code>cantus serve</code> 的訊息可能含有 proxy 的密碼，0.7.1 與 0.7.2 相同</td><td>兩個版本各實測，用假的密碼</td><td class="tier t-v">已驗證</td></tr>
@@ -133,7 +135,7 @@ ul{padding-left:1.3rem;margin:.5rem 0} li{margin:.25rem 0}
 <tr><td>19</td><td>改過的網頁沒有破版，連結有效</td><td>建出的網站，瀏覽器裡以兩種寬度量測；不存在的頁面回 404 作對照。最後改過的四頁另外量過一次</td><td class="tier t-v">已驗證</td></tr>
 </tbody></table></div></section>
 <section><h2>這份報告沒有主張的事</h2><ul><li>沒有說整個專案是安全的；安全審查只涵蓋 0.7.1 之後的改動。</li><li>沒有說 0.7.2 在 Colab 上能用；它不支援。</li><li>這份報告不是合入、打 tag 或發佈的核准。</li></ul></section>
-<section><h2>要你決定的事</h2><div class="decision"><ol><li>gate 3 的七項，你簽核了嗎？</li><li>安全報告裡 12 列屬實、這一版不處理的 low 與 info 項目，你接受嗎？發佈後再整理開票。</li><li>哪一天發佈？同一天要你核准合入、tag 與 GitHub release，最後由你自己在 GitHub 按下 <code>pypi</code> 部署；沒有任何 session 會替你按。</li></ol></div></section>
+<section><h2>要你決定的事</h2><div class="decision"><ol><li>gate 3 的七項，你簽核了嗎？</li><li>安全報告裡 13 列屬實、這一版不處理的 low 與 info 項目，你接受嗎？發佈後再整理開票。</li><li>核准發佈嗎？今天要你核准合入、tag 與 GitHub release，最後由你自己在 GitHub 按下 <code>pypi</code> 部署；沒有任何 session 會替你按。</li></ol></div></section>
 </main>
 </body>
 </html>

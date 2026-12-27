@@ -64,7 +64,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Discord bot 不再因為斷線次數累計太多而停止**：以前同一次啟動累計斷線或連不上 1025 次之後，bot 會停止重連，而且沒有任何訊息。「拒絕登入 10 次就停止」改成真的連續 10 次才算，中間登入成功過就重新計算。([#117])
 - **每個 Discord channel 在同一次啟動內登入的次數，24 小時內不會達到 1000 次**：Discord 會在達到這個次數時重設 bot token，所以兩次登入（IDENTIFY）至少要隔多久，會逐步拉長到 2 分鐘。重新啟動之前的登入，以及別的程式、另一個 channel，或同一個 channel 列了兩次時用同一個 token 的登入，不在這個計算之內。([#117])
 - **已經作廢的 Discord session 不再拿來續接**：session 被 `op 9` 作廢，或 Discord 以 `4007`、`4009` 關閉連線時，bot 會改為重新登入。([#117])
-- **Discord bot 可以收到最大 16 MiB 的單一事件**：以前單一事件太大時，bot 會一直重新連線，也收不到之後的事件。超過 16 MiB 的事件仍然收不下；遇到時 bot 會繼續重試，並印出一行警告說明原因。([#130])
+- **Discord bot 可以收到最大 16 MiB 的單一事件**：以前單一事件太大時，bot 會一直重新連線，也收不到之後的事件。超過 16 MiB 的事件仍然收不下：bot 會繼續重試，每次印出一行警告說明原因；只要警告還在出現，bot 就會漏收事件。([#130])
 - 以上五項 Discord 的修正以模擬的 gateway 測試，沒有連到真的 Discord。Discord 接受連線之後沒有送出任何訊息，或每次續接之後都要求重連時，bot 仍可能離線而沒有任何訊息，這時請重新啟動 cantus。([#117], [#130])
 - **`cantus tui` 等待 server 時，按鍵照常有作用**，包括 `q`。以前在啟動時、按 `r` 之後與選了 run 之後，都要等 server 回答，而且可能沒有時間上限。正在刷新時按 `r` 沒有作用（[C5](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#every-key-works-while-a-request-is-running-c5)）。([#118])
 - server 的轉址網址無效時，`cantus tui` 不再當掉；TLS 連線中途損毀時也一樣（使用 SOCKS proxy 時除外，見「安全性」）。([#110])

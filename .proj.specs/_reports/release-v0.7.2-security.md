@@ -1,8 +1,8 @@
 # Release 安全審查：cantus v0.7.2（ADR-0013 gate 1）
 
 - 日期：2026-12-27
-- 範圍：`v0.7.1`（`a9a4173`）到發版 commit。第一部分 `v0.7.1..b0365d1`（16 個 PR）；第二部分是發版 branch 自己的改動（T-0075，PR #129），包括每一輪修正；除了 `cantus/__init__.py` 與 `pyproject.toml` 的版本值，只有文件與紀錄。
-- 方法：`.claude/skills/security-review/SKILL.md`。五位找候選，兩位過濾，都是新的 context 的 `harness-reviewer`，沒有 shell；標「實測」的由主 session 執行。原始報告不在 repo 裡，這裡是整理後的結果。
+- 範圍：`v0.7.1`（`a9a4173`）到發版 commit。第一部分 `v0.7.1..b0365d1`（16 個 PR）；第二部分是一起發佈的 T-0067（PR #130，另有自己的 stage 7：`.proj.specs/0002-serve-hardening/review/security-T-0067.md`）與發版 branch 自己的改動（T-0075，PR #129）。T-0067 改了 `cantus/serve/channels/_realtime.py`、Discord 頁與測試；T-0075 除了版本值，只有文件與紀錄。
+- 方法：`.claude/skills/security-review/SKILL.md`。五位找候選，兩位過濾，都是新的 context 的 `harness-reviewer`，沒有 shell；T-0067 合入後，另一位 reviewer 再把 `_realtime.py` 與所有對外文字合起來讀一次。標「實測」的由主 session 執行。原始報告不在 repo 裡，這裡是整理後的結果。
 - 五個部分：TUI；serve 與 channel；workflow、相依套件與流程規則；告訴人什麼是安全的文件；跨票的鏈。
 
 ## 結論
@@ -37,7 +37,8 @@
 | CI 與套件 | 套件改版時沒有排程的測試；版本條件的下限沒有實際安裝測試過；TUI 的記憶體測試沒有在 CI 的 macOS 上跑 | info 到 low | 部分新 |
 | CI 與套件 | `serve` extra 沒有要求 `h11` 0.16 以上；重用舊環境時可能留著 CVE-2025-43859 的版本 | info 到 low | 有 |
 | serve | 同一個 channel 物件列兩次會有兩個 gateway client，每日登入上限的保證不成立 | low | 有，這一版略寬 |
-| serve | 事件佇列沒有上限，也看不到長度（OQ-011） | low | 有 |
+| serve | T-0067 留給發版審查的項目（`security-T-0067.md`）：已讀程式碼複核，不擋發版 | info 到 low | 多半有 |
+| serve | 事件佇列沒有上限，也看不到長度 | low | 有 |
 | serve | 各 channel 的小缺口：交接時沒有逾時、簽章的重送、關機順序、公鑰長度、INFO log 裡的網址等 | info 到 low | 有 |
 | TUI、跨票 | TLS 計算留下來時 Health 顯示 `down (server unreachable)`；連線中斷時 Inspector 顯示沒有步驟。TUI 頁都有說明 | low | 前者新 |
 | TUI | Python API 的小缺口：不認得的 `auth_mode` 沒有報錯、網址裡的帳密會取代 token、每個 client 各有自己的 TLS 執行緒等 | info | 部分新 |
