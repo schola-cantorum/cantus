@@ -115,8 +115,10 @@ upstream examples; use the existing configuration without asking to set it up ag
    In cantus an epic's spec, traceability, review records and tickets land first on
    `specs/<NNNN-epic-slug>` (see [workflow.md](docs/agents/workflow.md#stage-4--break-into-tickets)).
    Ticket ids are global, sequential, and permanent — branch names depend on them never changing.
+   What else a ticket branch may carry: [workflow.md](docs/agents/workflow.md#stage-9--land-it), "One branch, one ticket".
 2. **Two tables gate a ticket's tests.** A **test plan table** before the first test is written, which
-   the user approves; a **coverage report table** when the ticket closes. Between them, `/tdd` governs
+   the user approves, or another session where the user has delegated that, within the limits of
+   [workflow.md](docs/agents/workflow.md#stage-5--implement); a **coverage report table** when the ticket closes. Between them, `/tdd` governs
    the loop: for R rows, one seam, one test, one minimal implementation per cycle. Row kinds and their evidence:
    [workflow.md](docs/agents/workflow.md#stage-5--implement).
 3. **Adversarial review runs a frozen prompt in fresh contexts.** Each axis in each round uses a new
@@ -184,12 +186,13 @@ PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest -q   # CLI tests spawn `c
 .venv/bin/ruff check .
 .venv/bin/mypy cantus
 bash scripts/check_no_dev_paths.sh
-python3 scripts/verify-project.py   # collaboration structure; needs Python 3.11+
+<path of a Python 3.11 or later> scripts/verify-project.py   # collaboration structure
 npm run docs:build                  # VitePress documentation site
 ```
 
 Run Python from the repository root with `.venv/bin/python`: a bare `python -c` there can import
-the local `cantus/` source instead of the installed package.
+the local `cantus/` source instead of the installed package. `python` and `python3` can be shell aliases
+(for example of `uv run`, which makes an environment of its own), so call an interpreter by its path.
 
 ## Reference
 

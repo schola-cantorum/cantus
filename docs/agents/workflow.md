@@ -52,14 +52,16 @@ Run `/to-spec`. It publishes to `.proj.specs/NNNN-<epic-slug>/spec.en.md`.
 Alongside the spec, write `traceability.md`: a single table mapping
 `{type × field × boundary} → {expected behaviour → acceptance criterion}`. The spec's prose is
 derived from this matrix, so a gap in the matrix is a gap in the spec. This is the single source of
-truth that stops the "fix A, miss B" class of revision failure.
+truth that stops the "fix A, miss B" class of revision failure. A command the epic touches
+has rows for each of its options and environment variables, the unchanged ones included: missing,
+malformed, at its limits.
 
 **Gate:** spec and traceability matrix both exist, and every row of the matrix reaches an acceptance
 criterion. In addition:
 
 - **Trust boundaries.** The spec lists the trust boundaries its behaviour crosses (for example HTTP
-  clients, a chat platform, student code running in the agent). Stage 3's red-team axis and the
-  close-out chain analysis start from that list.
+  clients, a chat platform, student code running in the agent), and each secret with who may receive
+  it. Stage 3's red-team axis and the close-out chain analysis start from that list.
 - **Untried stage-8 surfaces.** An acceptance criterion whose stage-8 surface has never been run gets
   a feasibility probe before the spec freezes: one dry run of its protocol on the baseline build,
   with a control run that is expected to fail. The criterion itself states its vacuity rule, the
@@ -85,7 +87,8 @@ threshold rather than a property of the spec.
 
 **Size signal:** round 2 that carries more than five P1 findings into tickets is also a sign that the
 epic is too large. The main session raises it at this gate with the count, and the user decides
-whether to split; with zero P0 the review still passes.
+whether to split; with zero P0 the review still passes. `round-2.md` records the count, the threshold
+and the user's answer.
 
 ## Stage 4 — Break into tickets
 
@@ -101,6 +104,10 @@ the epic's ticket files are written on one branch, `specs/<NNNN-epic-slug>`, and
 through their own PR with the user's approval (ADR-0014) before the first ticket branch is cut.
 Ticket branches then start from a `main` that already holds their ticket file.
 
+Every P2 finding left after stage 3 goes by its id into a ticket, or is shown to the user at this gate
+as not taken, with the reason. A ticket that starts searches the epic's `review/` and
+`reports/` and the tickets' Comments for items moved to its id, and lists them.
+
 **Gate:** the user approves the breakdown — granularity, blocking edges, and what each ticket
 delivers. An epic of more than about eight tickets is presented with a proposed split; the user
 decides whether to keep it whole. `0000-maintenance` prefactor tickets that the epic's tickets are
@@ -110,9 +117,13 @@ decides whether to keep it whole. `0000-maintenance` prefactor tickets that the 
 
 Branch first: `tickets/<ticket-id>/<ticket-slug>`.
 
+When a design depends on how a library behaves, a throwaway prototype comes before the plan. It answers
+that question and is not the implementation.
+
 Run `/implement`, which uses `/tdd`. Two tables bracket the loop:
 
-**Before the first test — the test plan table.** The user approves it before any test is written.
+**Before the first test — the test plan table.** The user approves it before any test is written
+(or a delegate, below).
 This satisfies `/tdd`'s rule that no test is written at an unconfirmed seam.
 
 | Kind | Seam | Test intent | Scope | Acceptance criterion | Boundary conditions |
@@ -128,22 +139,38 @@ Each row has a kind:
   review fixes.
 - **P (prose)**: a criterion judged by a reviewer at stage 6, such as the wording of a page.
 
+**A delegated approval.** The user may delegate the approval of test plans in words that name the tickets
+and until when; tickets opened later are not included. Then, before that end, a session that wrote no
+part of the plan, not in its brief either, and that no author of it started, settles the plan. That counts
+as the user's approval of the test plan and of nothing else. The plan quotes the words with their question
+and date, names who settled it, and says that the user has not read it. Departures from a spec, changes to
+a public interface (the Charter's contract surface), designs that users see, merges and releases stay with
+the user: a plan that contains one goes to the user before any test, and so does an objection of the
+challenger that would be set aside. Without such words, or outside them, the user approves.
+
 **Between the tables — the red → green loop, governed by `/tdd`.** For R rows: one seam, one failing
 test, one minimal implementation, repeat. Writing every test up front is the horizontal-slicing
 anti-pattern: bulk tests verify imagined behaviour. Coverage is not a meaningful number here, because
 the code under test does not exist yet.
 
-**When the ticket closes — the coverage report table.** Now the numbers are real.
+**When the ticket closes — the coverage report table.** Now the numbers are real. Stage 6 gets a
+provisional one, with the mutation record as it stands.
 
 | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
 |---|---|---|---|---|
 
 For G rows, "Measured coverage" names the mutations run and their result.
 
-**Gate:** test plan table approved before the loop starts; coverage report table produced before
-stage 6. The approved table is committed as `.proj.specs/<epic>/reports/<ticket-id>/test-plan.md`
+A limit that rests on a measured worst case names the input shapes tried and is measured at least on
+the lowest and the newest supported Python; before it goes to the user, a fresh agent with a shell, or
+another person, tries to beat it. A test that asserts a time or an amount of memory names the systems
+and Pythons it holds on.
+
+**Gate:** test plan table approved before the loop starts; provisional coverage report table before
+stage 6, the final one before the PR opens. The approved table is committed as
+`.proj.specs/<epic>/reports/<ticket-id>/test-plan.md`
 (lightweight tickets: `.proj.specs/0000-maintenance/reports/<ticket-id>/`), with the rows as approved
-and the date of approval.
+and the date of approval, and who gave it.
 
 ## Stage 6 — Review the change
 
@@ -153,8 +180,16 @@ Quality-only cleanup is a separate optional task; use a host-provided simplify
 command when available or review the proposed cleanup directly.
 
 Each finding gets a disposition: fixed (with the commit), moved to a ticket (with its id), or dropped
-(with the reason). The findings and their dispositions are committed as
-`reports/<ticket-id>/stage6.md` next to the test plan before the PR opens.
+(with the reason). A disposition about behaviour, that of a dropped or moved finding too, names its
+siblings: the other inputs, modes and callers of the same code, and whether each was checked. The
+findings and their dispositions are committed as `reports/<ticket-id>/stage6.md` next to the test plan
+before the PR opens.
+
+A cost or risk that is accepted, at any stage, is named to the user when the merge is asked for. A
+cost names its unit and how often that happens in the shipped program ("0.8 s per connection, three
+connections per refresh"), also when it is "as before"; a risk without a rate names what triggers it
+and who is exposed. A ticket that changes how often something happens checks the costs accepted earlier
+that depend on it, and names a changed one to the user.
 
 ## Stage 7 — Security review
 
@@ -169,6 +204,11 @@ equivalent), on the axis the finding came from; a fix an automated CI fixer push
 stage 6's Spec axis. This review runs before the push, or before the merge
 when the fix is a commit an automated CI fixer pushed (stage 9). Commits that only change files under
 `.proj.*` need none.
+
+An exception for later rounds: a fix of what that review finds gets another review only when it changes
+code or tests, or what a shipped text says about behaviour; otherwise the record says that it was not
+reviewed again. From the third round on the main session also tells the user the count; the rule stays
+the same.
 
 ## Stage 8 — End-to-end
 
@@ -186,7 +226,13 @@ Verify the behaviour against the surface that actually runs it.
   outside that is outside its reach.
 
 Report which surface a verification covered. A browser screenshot is evidence about a browser
-surface, and saying so keeps it from being read as evidence about anything else.
+surface, and saying so keeps it from being read as evidence about anything else. A run of anything that
+draws is judged on the drawn screen.
+
+A number goes into a record, of any stage, only after the run that gives it has ended. A cited
+evidence file is tracked by Git (`*.log` is ignored) or marked *local*, and names the commit it ran
+on. When later commits change shipped code, the record lists them; the checks they affect run again
+(ADR-0018), and for a check that does not, the record says why they do not affect it.
 
 The non-browser harness, the build a run uses and when a CI job counts as stage-8 evidence are
 decided in [ADR-0018](../adr/0018-stage-8-runs-the-real-process.md). Channel gateways against a real
@@ -225,7 +271,7 @@ for that change; an earlier approval does not carry over (cantus override, ADR-0
 Report unresolved decisions instead of silently choosing an unexpected remote or base.
 
 **Before every push**, rerun on the exact commit being pushed, record-only commits included:
-`ruff check .`, `mypy cantus`, `bash scripts/check_no_dev_paths.sh`, `python3 scripts/verify-project.py`
+`ruff check .`, `mypy cantus`, `bash scripts/check_no_dev_paths.sh`, `scripts/verify-project.py`
 and the tests the branch changed, invoked as AGENTS.md's "Build and test commands" shows.
 
 **One branch, one ticket.** A ticket branch carries its own ticket's work and the ticket files that
@@ -283,7 +329,13 @@ three-OS install smoke. The security report goes to
 
 ## Epic close-out
 
-After the last ticket of an epic lands:
+Before the ticket that writes the epic's CHANGELOG starts, a reader of another model may read the merged
+diff for contract changes that no list names. This is optional, needs the user's permission for that
+service, and the reader gets public content only.
+
+After the last ticket of an epic lands, compare the pull requests merged since the epic began
+(`gh pr list --state merged --search "merged:>=YYYY-MM-DD" --limit 1000`) with the tickets on `main`,
+`0000-maintenance` included: each merged ticket is `done`, or the close-out records why not. Then:
 
 1. **Vulnerability chain analysis.** Input: every security finding from the epic's tickets, plus the
    trust boundaries the spec lists (stage 2 gate). Question: can individually low-severity defects be composed

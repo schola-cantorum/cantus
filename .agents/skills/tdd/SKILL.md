@@ -19,7 +19,7 @@ See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking g
 
 A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
 
-**Test only at pre-agreed seams.** Use the approved test plan table and seams. If either is missing or a seam materially changes, obtain the user's approval before writing the affected tests. An existing approval remains valid; do not ask again for unchanged seams. Agreeing seams focuses testing on critical paths and complex logic.
+**Test only at pre-agreed seams.** Use the approved test plan table and seams. If either is missing or a seam materially changes, obtain the user's approval before writing the affected tests (a delegated one only as workflow.md, stage 5, allows). An existing approval remains valid; do not ask again for unchanged seams. Agreeing seams focuses testing on critical paths and complex logic.
 
 For an unresolved seam, ask: "What's the public interface, and which seams should we test?"
 

@@ -67,7 +67,7 @@ failure or a lost edit.
 `CLAUDE.md` imports `@AGENTS.md`; use `/memory` to inspect loaded instructions.
 Use `/skills` and `/agents` to inspect discovery after a fresh session. Project
 skills are real directories in `.claude/skills/`, tuned for Claude; edit them in place
-and run `python3 scripts/verify-project.py`. Existing user or managed
+and run `scripts/verify-project.py` as AGENTS.md shows. Existing user or managed
 permissions continue to apply; the template does not enable permission bypass.
 
 Project roles in `.claude/agents/`:
@@ -173,7 +173,8 @@ pid and log files never enter Git.
 
 One writer owns a ticket checkout. Concurrent implementations use separate ticket
 branches/worktrees. Independent readers may share a checkout only while the writer
-keeps its captured review surface stable. Do not automatically create a reviewer
+keeps its captured review surface stable; a mutation run is a write, so it waits until every reviewer of
+the checkout has reported, or runs in a copy. Do not automatically create a reviewer
 worktree: its default starting ref might omit the change being reviewed.
 
 Use the project `handoff` skill to create the transfer document in `.proj.handoffs/`.
@@ -202,7 +203,7 @@ Do not transfer credentials or assume conversation history crosses products.
 
 ## Verification and updates
 
-Run `python3 scripts/verify-project.py` before handing a copy to another runtime.
+Run `scripts/verify-project.py` (interpreter: AGENTS.md) before handing a copy to another runtime.
 It checks local structure and portability, not model quality or pipeline completion.
 In cantus, `tests/` is the product test suite (see `AGENTS.md`); the template's own
 initialization tests are not present. Fresh sessions should confirm skills
