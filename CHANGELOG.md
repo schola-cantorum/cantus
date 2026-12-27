@@ -51,7 +51,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `cantus tui` 的清單、Dataflow 與步驟，每個 pane 最多顯示 1000 列或行、50,000 個字元，每個值最多 500 個字元。要看完整內容，請直接向 server 要，指令見 [TUI 頁](docs/site/zh-tw/tui.md)。([#102])
 - `cantus tui` 的每個請求都使用新的連線，不保留 cookie，並送出 `Accept-Encoding: identity`。token 與 proxy 設定也在每次請求時重新讀取。執行中如果查不到 server 的主機名稱，會顯示連不上；0.7.1 會沿用原本的連線。([#100], [#110])
 - 在 Sessions 清單按住 `Down` 時，經過的每個 run 都可能送出一個請求。server 很慢時，請一次按一下。([#118])
-- **已結束的 run，步驟太大或逾時沒收到時，`cantus tui` 不會再自動重新要**，因為每要一次，server 都要重新準備整份步驟，其他 client 可能一直在等。Inspector 會寫明這件事；如果步驟是在 run 結束之後才拿到，而且已經在畫面上，之後逾時也會留著，不另外說明。想再要一次，請重新選那個 run；逾時的話也可以在 Inspector 按 `Enter`。按 `r` 不會再要（[C5](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#every-key-works-while-a-request-is-running-c5)）。([#128])
+- **已結束的 run，步驟太大或逾時沒收到時，`cantus tui` 不會再自動重新要**，因為每要一次，server 都要重新準備整份步驟，其他 client 可能一直在等。Inspector 會寫明這件事；如果 TUI 是在 run 結束之後才去要步驟，而且步驟已經在畫面上，之後逾時也會留著，不另外說明。想再要一次，請重新選那個 run；逾時的話也可以在 Inspector 按 `Enter`。按 `r` 不會再要（[C5](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#every-key-works-while-a-request-is-running-c5)）。([#128])
 - **Colab 暫停支援**：0.7.1 之後的版本暫時不支援 Colab，請在那裡繼續使用 `cantus-agent==0.7.1`。互動式手冊也先從文件網站下架。([#124])
 - `tui` extra 多了三個套件的版本條件：`rich>=14.2`、`anyio>=4.16,<5` 與 `httpcore>=1.0.9,<2`。它們原本就會跟著 Textual 與 httpx 安裝；如果你的環境限制了更舊的版本，安裝時會出現版本衝突（[I1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#the-tui-extra-names-three-more-packages-i1)）。([#100])
 
@@ -75,8 +75,6 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - server 送來的內容。如果 server 把 token 當成 run 的 id 送回來，而 TUI 在要步驟時當掉，token 也會在裡面。
   - 用自製 client 時，它的錯誤訊息與變數，包括 token。
 
-  帳號密碼寫錯時，還有另一個風險，不必當掉就會發生：密碼剛好是能當 port 的數字，後面少了 `@` 和主機，或密碼裡有沒編碼的 `/`、`?`、`#` 時，帳號可能被當成主機名稱，token 就會送到用那個名稱的電腦。proxy 網址的帳號密碼這樣寫錯時也一樣。
-
   如果 0.7.1 曾經當掉，請換掉 token 與密碼。
 - **修正多種會讓 `cantus tui` 結束，或讓按鍵沒有反應的 server 回應**。server 送來很多資料時，剛刷新完的那一刻，按鍵仍可能要等一下。只在 macOS 上實測過。([#100], [#102], [#110], [#118])
 
@@ -84,11 +82,12 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **`https` server 或 `https://` proxy 的加密計算不再佔住 `cantus tui` 的按鍵**。對方可以要求很花時間的金鑰交換，以前這時按鍵沒有反應；現在這些計算在另一個執行緒裡進行（[C5](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#every-key-works-while-a-request-is-running-c5)）。使用 `https://` 網址或 `https://` proxy 時，對方仍可能讓一個 CPU 核心很忙，也讓畫面沒有資料；按 `q` 就能離開。([#126])
 
-這些 `cantus tui` 的已知問題仍然存在，0.7.1 也有。前四項說的 token，也包括寫在 `--url` 裡的帳號與密碼。如果曾經這樣送出或顯示過，請換掉：
+這些 `cantus tui` 的已知問題仍然存在，0.7.1 也有。前五項說的 token，也包括寫在 `--url` 裡的帳號與密碼。如果曾經這樣送出或顯示過，請換掉：
 
 - **proxy 可能收到 token**：`--url` 是 `http://` 開頭，而請求經由 proxy 傳送時，proxy 會收到 token，連自己電腦上的 server 也一樣。proxy 可能來自環境變數，也可能來自系統設定。0.7.2 每次請求都重新讀取設定，所以在 Windows 與 macOS 上，執行中才開啟的系統 proxy 也會收到；0.7.1 只在啟動時讀一次。請先照 [TUI 頁](docs/site/zh-tw/tui.md)的「送到 proxy」設定 `NO_PROXY`。
 - **別的程式可能收到 token**：`--url` 寫 `localhost` 時，在 `[::1]` 的同一個 port 上監聽的程式可能收到，請改寫 `127.0.0.1`。server 停止之後，佔用同一個 port 的程式也會收到，所以請先結束 `cantus tui`，再停止 server。0.7.2 每次請求都重新連線，所以執行中才開始監聽 `[::1]` 的程式，比 0.7.1 更容易收到。
 - **主機名稱改指向別的電腦時，token 會送過去**：`--url` 是 `http://` 加上主機名稱時，如果 `cantus tui` 執行中這個名稱改指向別的位址，那裡會收到 token。0.7.2 每次請求都重新查詢名稱，所以比 0.7.1 更容易發生。server 在自己電腦上時，請寫 `127.0.0.1`；在別台電腦上時，請用 `https://`（`cantus serve` 本身沒有，要由 tunnel 或反向代理提供）。直接寫 IP 位址也能避開這個問題，但 token 仍然沒有加密，只適合可信任的網路。
+- **帳號密碼寫錯時，token 可能送到別的電腦**：`--url` 是 `http://` 開頭，而密碼剛好是能當 port 的數字，後面又少了 `@` 和主機時，帳號可能被當成主機名稱，token 就會送到用那個名稱的電腦；密碼裡有沒編碼的 `/`、`?`、`#` 時也可能這樣。`http://` proxy 網址的帳號密碼這樣寫錯，也可能這樣。
 - **server 送回來的內容會直接顯示**：server 如果把 token 寫進回應，畫面上就看得到。請只連到自己信任的 server，分享畫面之前先看過。
 - **使用 SOCKS proxy 時，連線中途出錯仍可能讓 `cantus tui` 當掉**，裝了 `socksio` 也一樣。請取消指定 SOCKS proxy 的變數（大小寫兩種名稱都要），或在系統設定裡關掉它，再照上面第一項設定 `NO_PROXY`。
 

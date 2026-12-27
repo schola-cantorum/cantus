@@ -1,0 +1,14 @@
+###### 5060d65: cantus 0.7.1, installed: True, the size and framing checks of this epic: True
+== a Tool of 20 s; the user stays on a finished run whose steps are shown
+   0.0 s | run ebe81be5 · tool:add · completed / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a', 'b'] / [1] observation :: ToolObservation :: ToolObservatio
+   0.0 s | run ebe81be5 · tool:add · completed / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a', 'b'] / [1] observation :: ToolObservation :: ToolObservatio
+  Enter on the Inspector:
+  run ebe81be5 · tool:add · completed / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a', 'b'] / [1] observation :: ToolObservation :: ToolObservatio
+###### 5060d65: cantus 0.7.1, installed: True, the size and framing checks of this epic: True
+== a Tool of 12 s; the user moves to another finished run meanwhile
+   0.0 s | run       source    status     started                           events  ││ channel  kind  depth / 05eba56e  tool:add  completed  2026-12-27T10:28:54.243672+00:00  2 / 99
+   0.6 s | run 05eba56e · tool:add · completed / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a', 'b'] / [1] observation :: ToolObservation :: ToolObservatio
+   0.8 s | run 99df70da · tool:add · completed / (loading…)
+   5.7 s | run 99df70da · tool:add · completed / timed out; not asked again. Press Enter to try again.
+  Enter on the Inspector:
+  run 99df70da · tool:add · completed / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a', 'b'] / [1] observation :: ToolObservation :: ToolObservatio

@@ -43,3 +43,18 @@ One fresh `harness-reviewer` on `c30784f..53a1747`, all three axes: no P0, no P1
 | D3 | The sentence on a mistyped login says too much (most do not start) and misses the form with `/` | fixed: the conditions of J6 as T-0054 and the close-out ran them |
 | D4 | An IP address stands beside `https://` as if it were as safe | fixed: not encrypted, trusted networks only |
 | D7, D8, D9 | A count, a file with a broken character, unwrapped lines | fixed |
+
+**Second review,** another fresh `harness-reviewer` on `53a1747..5060d65`: the code and the tests are right; no P0, no P1, 3 P2, all about sentences.
+
+| ID | Finding | Disposition |
+|---|---|---|
+| N1 | The mistyped login that sends the token away stands under what this version fixed | fixed: it is among the known issues now |
+| N2 | "Steps that came after the end": what counts is when they were asked for | fixed in four places |
+| N3 | The sentence on the mistyped login does not say `http://`, the only form that was run | fixed |
+
+**Third review,** a fresh `harness-reviewer` on the sentences of N1 to N3: 2 low findings. The user is told the count.
+
+| ID | Finding | Disposition |
+|---|---|---|
+| R1 | "After the run had ended" means: when the list already said so. Between the end and the next refresh it is not so | dropped: at most one refresh long, and the screen says what happened. The guide has the exact condition for code (A4) |
+| R2 | The Chinese sentence on the proxy sounds more certain than the English one | fixed with the reviewer's words; not reviewed again |

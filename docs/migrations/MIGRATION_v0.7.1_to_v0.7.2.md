@@ -258,7 +258,7 @@ itself: the [TUI page](../site/tui.md#when-a-server-sends-a-lot) has the command
   each refresh, so for a moment it can be newer than the steps.
 - When a run has ended and its steps are too large or late, the dashboard no longer asks for them at each
   refresh, because each request can keep the server busy for everybody. The Inspector says so. Press Enter there,
-  or select the run anew, to ask once more; `r` does not. Steps that came after the run had ended stay on the screen
+  or select the run anew, to ask once more; `r` does not. Steps that were asked for after the run had ended stay on the screen
   when a later request is late, without a remark. A run with very large steps can still slow the server down; the
   [TUI page](../site/tui.md#when-the-server-refuses-or-sends-odd-data) says when.
 - After a refresh the highlight stays on its row while that row has the same id, also when several runs share

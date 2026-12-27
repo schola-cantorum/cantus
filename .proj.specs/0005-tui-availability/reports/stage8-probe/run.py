@@ -72,6 +72,7 @@ class Scenario:
     ``read_by`` is the time after that request at which they must be on the screen; without it they are
     read after the digit keys. ``again`` are the keys that send the request once more, so that it is in
     flight when `q` is pressed. ``tab`` is the one looked at most. Without ``digits`` only `q` is measured.
+    ``first`` is the mode while `before` is pressed: `going` is a fast server whose run r0 has not ended.
     """
 
     mode: str
@@ -83,6 +84,7 @@ class Scenario:
     tab: str = "3"
     read_by: float | None = None
     digits: bool = True
+    first: str = "fast"
 
 
 PAUSED, IN_SESSIONS = ("p",), ("p", "Tab")
@@ -98,9 +100,10 @@ TOGETHER = {
         "drip-r1", TRACE + "r1", (("5", "run r1 ·"), ("5", "timed out")), IN_SESSIONS, "Down",
         ("1", "Tab", "Tab", "Up", "Down"), "5", READ_BY,
     ),
+    # `going`: the steps of a finished run would stay on the screen when the next request is late (T-0070).
     "select": Scenario(
         "drip-r0", TRACE + "r0", (("5", "run r0 ·"), ("5", "timed out")), IN_SESSIONS, "Enter",
-        ("1", "Tab", "Tab", "Enter"), "5", READ_BY,
+        ("1", "Tab", "Tab", "Enter"), "5", READ_BY, first="going",
     ),
     "gzip": Scenario("gzip", ROLL_UP, (("1", "/introspection sent a compressed response"),)),
     "toolarge": Scenario("toolarge", ROLL_UP, (("1", "/introspection sent a response that is too large"),)),
@@ -398,7 +401,7 @@ class Bench:
         return self.scenario(name, {**TOGETHER, **ALONE}[name])
 
     def scenario(self, name: str, s: Scenario) -> Measured:
-        with Run(self, name, s.mode if s.before is None else "fast") as run:
+        with Run(self, name, s.mode if s.before is None else s.first) as run:
             run.start()
             unmet = []
             if s.before is not None:

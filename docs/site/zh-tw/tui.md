@@ -40,7 +40,7 @@ cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 | `cantus tui: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system` | SOCKS proxy（`socks5://`）少了需要的 Python 套件，用 `pip install socksio` 安裝（裝了之後，連線中途出錯時 TUI 仍可能當掉）；用了 TUI 不支援的 `socks4://`；port 不是數字；`NO_PROXY` 裡有 `fe80::/10` 或 `[::1]`。**如果 server 的網址是 `http://` 開頭，不要改找能用的 proxy，因為它可能收到你的 token。** 請取消指定 proxy 的變數（大小寫兩種名稱都要），或在系統設定裡關掉那個 proxy，再照 [token 警告](#三種認證模式)裡的「送到 proxy」設定 `NO_PROXY`。如果是 proxy 本身不能用，只把 server 寫進 `NO_PROXY` 還不夠：即使沒有請求會用到它，這樣的設定也會讓 TUI 無法啟動 |
 | `cantus tui: error: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR` | `SSL_CERT_FILE` 的路徑不對（`httpx` 套件的版本較舊時，TUI 會忽略這個問題照常啟動），或那個檔案沒有憑證、沒有讀取權限。請改正或取消這個變數。`SSL_CERT_DIR` 設錯時不會有這一行：TUI 會啟動，但 `https://` 的 server 可能顯示 `down (server unreachable)` |
 
-如果 TUI 因為別的原因當掉，會印出一長串錯誤報告（traceback），同樣以結束代碼 1 退出。如果錯誤發生在 TUI 建立或使用連線的時候，報告會寫出錯誤的種類與程式裡的位置，但不含原本的訊息，因為裡面可能有密碼。`--url` 的帳號密碼後面少了 `@` 和主機，或密碼寫在 `--url` 的路徑或 `?` 後面時，報告裡仍會有密碼。帳號密碼寫錯，就算沒有當掉也可能有危險：密碼剛好是能當 port 的數字，而後面少了 `@` 和主機，或密碼裡有沒編碼的 `/`、`?`、`#` 時，帳號可能被當成主機名稱，TUI 就會把你的 token 送到用那個名稱的電腦。proxy 網址的帳號密碼這樣寫錯時也一樣。另外，如果 server 把你的 token 當成 run 的 id 送回來，而 TUI 在要那個 run 的步驟時當掉，報告裡就會有 token。不論是哪一種當掉，報告裡都可能有 server 送來的內容，分享之前請先看過。按 `q` 離開時，結束代碼是 0。
+如果 TUI 因為別的原因當掉，會印出一長串錯誤報告（traceback），同樣以結束代碼 1 退出。如果錯誤發生在 TUI 建立或使用連線的時候，報告會寫出錯誤的種類與程式裡的位置，但不含原本的訊息，因為裡面可能有密碼。`--url` 的帳號密碼後面少了 `@` 和主機，或密碼寫在 `--url` 的路徑或 `?` 後面時，報告裡仍會有密碼。`http://` 網址的帳號密碼寫錯，就算沒有當掉也可能有危險：密碼剛好是能當 port 的數字，而後面少了 `@` 和主機，或密碼裡有沒編碼的 `/`、`?`、`#` 時，帳號可能被當成主機名稱，TUI 就會把你的 token 送到用那個名稱的電腦。`http://` proxy 網址的帳號密碼這樣寫錯時，也可能這樣。另外，如果 server 把你的 token 當成 run 的 id 送回來，而 TUI 在要那個 run 的步驟時當掉，報告裡就會有 token。不論是哪一種當掉，報告裡都可能有 server 送來的內容，分享之前請先看過。按 `q` 離開時，結束代碼是 0。
 
 這些說明、不含原本訊息的報告，以及結束代碼 1，從 0.7.2 起才有。0.7.1 遇到這些情況，多半會印出錯誤報告，裡面可能有你的 token，而且結束代碼是 0；token 結尾有換行或空白時，它會照常啟動，並顯示 `down (server unreachable)`。
 
@@ -98,7 +98,7 @@ run 已經結束，而步驟太大或沒有及時送到時，TUI 不會再自動
 - `timed out; not asked again. Press Enter to try again.`：步驟沒有及時送到。可能是有 Tool 讓 server 忙不過來，請等它做完，再按 `Enter` 要一次。在 Inspector 裡就能按，也可以回到 Sessions 清單重新選那個 run。步驟非常大時也會顯示這一行：如果 server 不忙了還是逾時，就不要再按，因為每按一次，其他人都得等。
 - `response too large; cannot be shown, and is not asked for again.`：步驟太大，無法顯示。已結束的 run，步驟不會變小；按 `Enter` 仍會再要一次，但只會讓 server 再準備一次整份回應。
 
-如果步驟是在 run 結束之後才拿到，而且已經顯示在畫面上，之後的請求逾時，步驟也會留著。這時 TUI 不會再自動重新要，畫面也不會說明；在 Inspector 按 `Enter` 就會再要一次。
+如果 TUI 是在 run 結束之後才去要步驟，而且步驟已經顯示在畫面上，之後的請求逾時，步驟也會留著。這時 TUI 不會再自動重新要，畫面也不會說明；在 Inspector 按 `Enter` 就會再要一次。
 
 還在執行的 run，只要刷新時拿到新的清單，TUI 就會繼續要它的步驟；逾時的話，`timed out` 會取代原本的內容。
 
