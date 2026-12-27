@@ -237,7 +237,7 @@ agent = Agent(model=model, tools=[menu_price, add], soul=soul)
 print(chat(agent, "How much is tea?"))
 ```
 
-`load_chat_model` needs the provider's extra and an API key; [Quickstart (Model APIs)](./quickstart-providers.md) lists the install command, key and model spec for each of the eight providers, including the local ones that need no key. On Colab, `mount_drive_and_load()` from the [Colab quickstart](./quickstart.md) returns a model handle you can pass to `Agent` directly.
+`load_chat_model` needs the provider's extra and an API key; [Quickstart (Model APIs)](./quickstart-providers.md) lists the install command, key and model spec for each of the eight providers, including the local ones that need no key. On Colab, `mount_drive_and_load()` returns a model handle you can pass to `Agent` directly, but Colab support is paused, and in every recorded run there 4-bit Gemma E2B gave no output on the default prompt: read the notes at the top of the [Colab quickstart](./quickstart.md) first.
 
 A real model writes its own replies, so it can do what the script never did: call the wrong tool, pass a bad argument, or answer with nothing. The loop turns each of those into an observation the model reads on its next turn. To see what happened in a run, replay it:
 

@@ -1,6 +1,6 @@
 # Contributing to Cantus
 
-Cantus is a teaching framework. Its primary use case is helping students assemble LLM agents inside Google Colab. Issues and PRs are welcome, but **please read this guide before opening one** — the framework's scope is intentionally narrow and new features are evaluated cautiously.
+Cantus is a teaching framework. Its primary use case is helping students assemble LLM agents. Issues and PRs are welcome, but **please read this guide before opening one** — the framework's scope is intentionally narrow and new features are evaluated cautiously.
 
 > A Traditional Chinese version of this guide is available at [CONTRIBUTING.zhTW.md](CONTRIBUTING.zhTW.md).
 
@@ -8,7 +8,7 @@ Cantus is a teaching framework. Its primary use case is helping students assembl
 
 When opening an issue, include the following:
 
-1. **Environment** — Colab runtime (T4 / L4 / CPU), Python version, the Cantus install reference (tag, branch, or commit SHA).
+1. **Environment** — operating system, or Colab runtime (T4 / L4 / CPU); Python version; the Cantus install reference (tag, branch, or commit SHA).
 2. **Reproduction steps** — the minimal notebook cell or Python script that reproduces the behaviour.
 3. **Expected vs. actual** — what you expected to see and what you actually observed (include the full traceback).
 4. **What you tried** — any diagnostics you already ran, so suggestions are not repeated.
@@ -44,7 +44,7 @@ pre-commit install
 ## Scope (which PRs will be rejected)
 
 - Adding a new third-party dependency without a prior issue discussion.
-- Functionality unrelated to the Colab teaching context (cloud deployment, production-grade serving, and so on).
+- Functionality unrelated to the teaching context (cloud deployment, production-grade serving, and so on).
 - Redesigning an existing protocol. If you want an extension protocol, file an RFC issue first; the long-term home for that work is a separate `schola-cantorum/discantus` repository.
 - Adding a prefix to a protocol class name (for example `CantusTool`). Names are stable.
 

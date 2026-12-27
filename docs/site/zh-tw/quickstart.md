@@ -1,8 +1,12 @@
-# Quickstart：在一個 Colab cell 裡跑出你的第一個 Agent
+# Quickstart（Colab，暫停支援）：在一個 cell 裡跑出你的第一個 Agent
 
-> **不在 Colab 上？** 這份文件針對 Colab 環境，`mount_drive_and_load` 會在這裡拉一個 4-bit Gemma model 進來。在本機桌面執行，請讀[桌面版 Quickstart](./quickstart-desktop.md)。要用雲端或本機的模型 API，請讀 [Quickstart（模型 API）](./quickstart-providers.md)。想完全不靠模型、一步一步把 agent 組起來，請讀 [Quickstart（建置 Agent）](./quickstart-agent.md)。
+> **Colab 暫停支援。** 0.7.1 之後的 cantus 版本，目前不支援在 Colab 上使用。要用 Colab，請固定使用 `cantus-agent==0.7.1`；`task_template.ipynb` 安裝的，以及 README 裡 Colab 徽章開啟的，都是這一版。它不會收到之後的修正，包括安全性修正。
 
-下面這個 cell 會一路從 `import` 跑到印出答案。它預設載入 Gemma 4，但 model 是可以替換的：任何滿足 `ModelHandle` protocol 的東西都行，也就是任何有 `generate(prompt) -> str` 方法的物件。
+> **已知限制（OQ-015）。** 就算固定用 0.7.1，也請不要期待下面的 cell 會印出答案。在 Colab 上，4-bit Gemma E2B 每一次有紀錄的執行，走這條預設 prompt 時都沒有輸出；notebook 預設使用的 E4B 沒有驗證過。0.7.1 本身沒有在 Colab 上跑過，預期結果相同。詳見[常見錯誤 → 已知限制（OQ-015）](./cookbook/errors.md#已知限制-預設-prompt-路徑沒有任何輸出-oq-015)。
+
+**目前請改從這裡開始：** [Quickstart（模型 API）](./quickstart-providers.md)使用雲端或本機的模型 API；[桌面版 Quickstart](./quickstart-desktop.md) 帶你在自己的電腦上完成。[Quickstart（建置 Agent）](./quickstart-agent.md)則完全不需要模型。
+
+下面這個 cell 寫成從 `import` 一路跑到印出答案。它預設載入 Gemma 4，但 model 是可以替換的：任何滿足 `ModelHandle` protocol 的東西都行，也就是任何有 `generate(prompt) -> str` 方法的物件。
 
 ## 完整範例
 
@@ -34,8 +38,6 @@ state = agent.run("Please compute 3 + 4 + 5 and report the result back to me")
 final = state.stream[-1]
 print("Agent answer:", getattr(final, "answer", final))
 ```
-
-> **已知限制（OQ-015）。** 在 Colab 上，用 `mount_drive_and_load` 載入的 4-bit Gemma E2B，每一次有紀錄的執行走這條預設 prompt 路徑時都沒有輸出；notebook 預設使用的 E4B 沒有驗證過。詳見[常見錯誤 → 已知限制（OQ-015）](./cookbook/errors.md#已知限制-預設-prompt-路徑沒有任何輸出-oq-015)。修正預計在之後的版本推出。
 
 ## 跑完之後做什麼
 

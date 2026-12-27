@@ -1,8 +1,12 @@
-# Quickstart: Your First Agent in One Colab Cell
+# Quickstart (Colab, paused): Your First Agent in One Cell
 
-> **Not on Colab?** This page targets the Colab environment, where `mount_drive_and_load` pulls a 4-bit Gemma model. On a desktop, read the [Desktop quickstart](./quickstart-desktop.md). To use a hosted or local model API, read [Quickstart (Model APIs)](./quickstart-providers.md). To build an agent step by step with no model at all, read [Quickstart (Build an Agent)](./quickstart-agent.md).
+> **Colab support is paused.** Versions of cantus after 0.7.1 are not supported on Colab for now. If you use Colab, stay on `cantus-agent==0.7.1`; the notebook `task_template.ipynb` installs that version, and the Open-in-Colab badges in the README open it. It gets no later fixes, security fixes included.
 
-The cell below goes from `import` to a printed answer. It loads Gemma 4 by default, but the model is swappable: anything that satisfies the `ModelHandle` protocol works, which means anything with a `generate(prompt) -> str` method.
+> **Known limitation (OQ-015).** Do not expect the cell below to print an answer, on 0.7.1 either. In every recorded run on Colab, 4-bit Gemma E2B produced no output on this default prompt; E4B, the variant the notebook uses by default, has not been verified. Version 0.7.1 itself was not run on Colab; it is expected to behave the same. See [Common errors → Known limitation (OQ-015)](./cookbook/errors.md#known-limitation-empty-output-on-the-default-prompt-path-oq-015).
+
+**Start somewhere else for now:** [Quickstart (Model APIs)](./quickstart-providers.md) uses a hosted or local model API, and the [Desktop quickstart](./quickstart-desktop.md) walks through it on your own computer. [Quickstart (Build an Agent)](./quickstart-agent.md) needs no model at all.
+
+The cell below is written to go from `import` to a printed answer. It loads Gemma 4 by default, but the model is swappable: anything that satisfies the `ModelHandle` protocol works, which means anything with a `generate(prompt) -> str` method.
 
 ## Full Example
 
@@ -34,8 +38,6 @@ state = agent.run("Please compute 3 + 4 + 5 and report the result back to me")
 final = state.stream[-1]
 print("Agent answer:", getattr(final, "answer", final))
 ```
-
-> **Known limitation (OQ-015).** On Colab, 4-bit Gemma E2B through `mount_drive_and_load` produced no output on this default prompt path in every recorded run; E4B, the variant the notebook uses by default, has not been verified. See [Common errors → Known limitation (OQ-015)](./cookbook/errors.md#known-limitation-empty-output-on-the-default-prompt-path-oq-015). A fix is planned for a later release.
 
 ## What to Do After It Runs
 

@@ -693,6 +693,19 @@ Decided on 2026-11-28 (epic 1 retrospective, decision 15):
   `max_iterations=12` (`cantus/core/agent.py:236-237`), and `tests/test_failure_handling.py:282-286`
   asserts the advice. Both runs above used twelve turns per query and got no output.
 
+Decided on 2026-12-27 by the user, relayed by the coordinating session:
+- Work on Colab is postponed: 「Colab 的延緩做，並先在文件中標注暫時不支援最新版本，要給他就版本的使用，並且把線上文件中的順序移到後面」.
+  T-0073 does this in the documents: Colab users stay on `cantus-agent==0.7.1`, which is not expected
+  to answer there either.
+- v0.8.0 no longer waits for Colab. Question: 「0.8.0 要照建議改成不等 Colab 嗎？」 Answer:
+  「照建議，不等 Colab」. They had been told that v0.8.0 can go out once the async core is done, and that the
+  Charter's line about Gemma on Colab stays and is marked as deferred. This replaces the earlier rule
+  that v0.8.0 waits for a working loop on Colab.
+
+Arranged by the coordinating session, not in the user's words: the edits to the Charter and to epic
+0003's files are made when epic 0003 is taken up again, and this question stays open with no epic or
+release bound to it.
+
 Choices still open:
 - The fix. Candidates: add an output-format instruction to the bare prompt and keep the text-JSON
   path (the L4 diagnostic got a JSON object with a `thought` key this way); apply the chat template,
@@ -709,8 +722,9 @@ Choices still open:
 was shown on Colab. Work on local providers is not held up by this question, which is not a claim
 that they were verified. The codemod question (OQ-014).
 
-**Revisit when.** The async-core epic reaches stage 1. (The alternative trigger, a ticket for a fix
-before the v0.7.0 release, fell away on 2026-11-28 with decision 15.)
+**Revisit when.** The user takes up Colab again. (Until 2026-12-27: the async-core epic reaches stage 1.
+The alternative trigger, a ticket for a fix before the v0.7.0 release, fell away on 2026-11-28 with
+decision 15.)
 
 ---
 

@@ -2,7 +2,7 @@
 
 cantus loads a chat model from one string, `"<provider>/<model_id>"`. This page runs the same small agent against each of the eight providers cantus ships: five hosted APIs that need a key, and three local backends that do not. Between providers only three things change: the extra you install, the key you export, and the string you pass to `load_chat_model`.
 
-If you are on Google Colab and want 4-bit Gemma from Google Drive, read the [Colab quickstart](./quickstart.md). For a longer desktop walkthrough that also covers `cantus serve`, tunnels and the TUI, read the [Desktop quickstart](./quickstart-desktop.md).
+For a longer desktop walkthrough that also covers `cantus serve`, tunnels and the TUI, read the [Desktop quickstart](./quickstart-desktop.md). Colab support is paused; the [Colab quickstart](./quickstart.md) says what that means.
 
 ## At a glance
 

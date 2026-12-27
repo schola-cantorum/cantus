@@ -2,7 +2,7 @@
 
 Five minutes from an empty folder to your first `Agent.run(...)` reply, using an API-key-backed chat model. This is the recommended entry point for first-time cantus users running on a desktop or laptop (i.e. anywhere outside Google Colab).
 
-If you are running in Colab and want to load 4-bit Gemma from Google Drive, see [`quickstart.md`](./quickstart.md) instead.
+Colab support is paused; the [Colab quickstart](./quickstart.md) says what that means.
 
 ## Requirements
 
@@ -238,7 +238,6 @@ print(response.message.content)
 
 ## Where to go next
 
-- [`quickstart.md`](./quickstart.md) — Colab-first quickstart that loads 4-bit Gemma via Google Drive caching.
 - [Quickstart (Model APIs)](./quickstart-providers.md) — the same agent on each of the eight providers.
 - [Quickstart (Build an Agent)](./quickstart-agent.md) — add an identity, a guardrail and memory, one piece at a time.
 - [Cookbook: patterns](./cookbook/patterns.md) — runnable recipes for composing tools, hooks, workflows and memory.

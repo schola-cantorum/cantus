@@ -2,7 +2,7 @@
 
 cantus 用一個字串 `"<provider>/<model_id>"` 載入聊天模型。這一頁拿同一個小 agent，換上 cantus 內建的八個 provider 各跑一次：五個需要 key 的雲端 API，以及三個不需要 key 的本機後端。換 provider 時只有三件事會變：要裝的 extra、要匯出的 key，以及傳給 `load_chat_model` 的字串。
 
-如果你在 Google Colab 上、想從 Google Drive 載入 4-bit Gemma，請讀 [Colab 版 Quickstart](./quickstart.md)。想看比較完整的桌面流程（包含 `cantus serve`、tunnel 與 TUI），請讀[桌面版 Quickstart](./quickstart-desktop.md)。
+想看比較完整的桌面流程（包含 `cantus serve`、tunnel 與 TUI），請讀[桌面版 Quickstart](./quickstart-desktop.md)。Colab 目前暫停支援，說明見 [Colab 版 Quickstart](./quickstart.md)。
 
 ## 一覽
 
