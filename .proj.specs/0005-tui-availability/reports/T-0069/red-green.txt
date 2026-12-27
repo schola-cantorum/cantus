@@ -1,21 +1,26 @@
-Red on `main`: the tests of this ticket with cantus/tui/client.py and _framing.py of 19ae3c0. Python 3.13.11, OpenSSL 3.5.4.
+Red on `main`: the tests of 87e3ad2 with cantus/tui/client.py and _framing.py of 19ae3c0. Python 3.13.11, OpenSSL 3.5.4.
 The prototype was written before the tests, as settled (the trial of the exit came first), so red was shown afterwards in this way.
 
-test_client_tls.py:100: AssertionError: the event loop was held
-test_client_tls.py:100: AssertionError: the event loop was held
-test_client_tls.py:100: AssertionError: the event loop was held
-test_client_tls.py:100: AssertionError: the event loop was held
-test_client_tls.py:100: AssertionError: the event loop was held
-test_client_tls.py:129: AssertionError: assert {'do_handshak...read': {True}} == {'do_handshak...ite': {False}}
-test_client_tls.py:129: AssertionError: assert {'do_handshak...read': {True}} == {'do_handshak...ite': {False}}
-test_client_tls.py:151: AssertionError: the caller was told only after the call had ended
-test_client_tls.py:151: AssertionError: the caller was told only after the call had ended
-test_client_tls.py:170: AssertionError: closing waited for the call
-test_client_tls.py:188: Failed: DID NOT RAISE CancelledError
-test_client_tls.py:319: AssertionError: assert FetchResult(o...e, status=200) == FetchResult(o..., status=None)
-test_client_tls.py:330: AssertionError: assert FetchResult(o...e, status=200) == FetchResult(o..., status=None)
+test_client_tls.py:105: AssertionError: the event loop was held
+test_client_tls.py:105: AssertionError: the event loop was held
+test_client_tls.py:105: AssertionError: the event loop was held
+test_client_tls.py:105: AssertionError: the event loop was held
+test_client_tls.py:105: AssertionError: the event loop was held
+test_client_tls.py:134: AssertionError: assert {'do_handshak...read': {True}} == {'do_handshak...ite': {False}}
+test_client_tls.py:134: AssertionError: assert {'do_handshak...read': {True}} == {'do_handshak...ite': {False}}
+test_client_tls.py:156: AssertionError: the caller was told only after the call had ended
+test_client_tls.py:156: AssertionError: the caller was told only after the call had ended
+test_client_tls.py:179: assert 0 == 1
+test_client_tls.py:191: AssertionError: the first one was still held
+test_client_tls.py:238: AssertionError: assert FetchResult(o...e, status=200) == FetchResult(o..., status=None)
+test_client_tls.py:253: AssertionError: closing waited for the call
+test_client_tls.py:272: Failed: DID NOT RAISE CancelledError
+test_client_tls.py:419: AssertionError: assert FetchResult(o...e, status=200) == FetchResult(o..., status=None)
+test_client_tls.py:430: AssertionError: assert FetchResult(o...e, status=200) == FetchResult(o..., status=None)
+test_client_tls.py:210: ValueError: not enough values to unpack (expected 1, got 0)
+test_client_tls.py:329: AssertionError: assert [[FetchResult...status=None)]] == [[FetchResult... status=200)]]
 test_framing.py:38: assert 0 >= 49
-test_framing.py:107: assert 0.07489054200000012 < (4 * 0.006370458999999995)
+test_framing.py:107: assert 0.07499641699999993 < (4 * 0.006375750000000124)
 FAILED tests/tui/test_client_tls.py::test_the_event_loop_runs_on_while_openssl_works[asyncio-do_handshake-server-1]
 FAILED tests/tui/test_client_tls.py::test_the_event_loop_runs_on_while_openssl_works[asyncio-do_handshake-proxy-1]
 FAILED tests/tui/test_client_tls.py::test_the_event_loop_runs_on_while_openssl_works[asyncio-do_handshake-server behind a proxy-2]
@@ -25,12 +30,17 @@ FAILED tests/tui/test_client_tls.py::test_a_server_with_the_costly_key_exchange_
 FAILED tests/tui/test_client_tls.py::test_a_server_with_the_costly_key_exchange_is_shown_and_worked_on_elsewhere[asyncio-proxy]
 FAILED tests/tui/test_client_tls.py::test_after_a_call_that_was_given_up_requests_fail_and_then_work_again[asyncio-deadline]
 FAILED tests/tui/test_client_tls.py::test_after_a_call_that_was_given_up_requests_fail_and_then_work_again[asyncio-cancelled]
+FAILED tests/tui/test_client_tls.py::test_of_several_requests_at_once_only_one_call_is_left[asyncio]
+FAILED tests/tui/test_client_tls.py::test_one_client_does_not_wait_for_another[asyncio]
+FAILED tests/tui/test_client_tls.py::test_later_requests_fail_at_once[asyncio]
 FAILED tests/tui/test_client_tls.py::test_the_client_closes_while_openssl_works[asyncio]
 FAILED tests/tui/test_client_tls.py::test_a_cancellation_between_the_work_and_its_waiter_leaves_nothing_stuck[asyncio]
 FAILED tests/tui/test_client_tls.py::test_no_thread_to_be_had_is_a_failed_connection[asyncio]
 FAILED tests/tui/test_client_tls.py::test_a_stream_without_the_parts_that_are_needed_is_refused[asyncio]
+FAILED tests/tui/test_client_tls.py::test_a_call_that_ends_after_its_event_loop_says_nothing
+FAILED tests/tui/test_client_tls.py::test_one_client_works_in_one_event_loop_after_the_other
 FAILED tests/tui/test_framing.py::test_the_event_loop_has_a_turn_after_each_read[asyncio]
 FAILED tests/tui/test_framing.py::test_a_piece_costs_the_same_after_a_long_line
-15 failed, 37 passed
+20 failed, 38 passed
 
 Row 14, before the pages: 2 failed; with them: 2 passed.

@@ -50,6 +50,7 @@ def main():
             said = "nothing" if not rest.strip() else f"{rest.count('Traceback (most recent call last)')} traceback, the test's own: {'made by the test' in rest}"
             good = (result["status"], result["settings"], result["screen"], notes["fatal"], notes["file"]) == (status, True, True, "", build["cantus.__file__"])
             good = good and said == ("nothing" if how == "q" else "1 traceback, the test's own: True") and "Exception ignored" not in rest
+            good = good and result["pressed"] and notes["end"] == "1"  # else it shows nothing
             failed += not good
             print(f"{'ok  ' if good else 'FAIL'} {how:5} status {result['status']}, {result['seconds']:.2f} s after the key, terminal as before {result['settings'] and result['screen']}, "
                   f"threads at work at the end {notes['end']}, printed after it: {said}, cantus {notes['file'].replace(prefix, '<env>')}", flush=True)

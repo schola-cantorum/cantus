@@ -29,3 +29,6 @@ Base `19ae3c0`, reviewed at `932b27a` (2026-12-27). Two fresh `harness-reviewer`
 
 One fresh `harness-reviewer`, Spec axis, on the diff `932b27a` to `a65ba75` (reading only): the product code is clean; one P1 and six P2 in texts and records. All are taken in: the contract list says which text is in the ticket only; the CHANGELOG says that a request waits first; 27 tests; 47 % as the
 lowest figure before; when Health can say `down`; what `memory.py` cancels; which test shows the difference. The commits after that change texts and records, no product code.
+
+**After the coordinating session's check of `21d72a3`:** one more fresh reviewer, Spec axis, on the diff `21d72a3` to `87e3ad2` (reading only). No finding on the new tests; one P1 (a number left out in the ticket) and seven P2 in records, a probe and the guide, all fixed but one: the ticket's section for the user keeps its wording, as that session decided.
+Of those fixes only the sentence of the guide about the wait says something about behaviour; it was reviewed once more.

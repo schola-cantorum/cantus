@@ -331,8 +331,9 @@ def is_slow(result: FetchResult) -> bool:
   and one that never opens the way to an `https://` server gives `ConnectTimeout: `. A refused connection is
   still `ConnectError: …`.
 - Over TLS, a request that was given up, because its time was over or because you cancelled it, can leave work
-  behind that nothing can stop. Until that ends, the other requests of the client wait, for one second at most, and
-  then give `ConnectError: the last TLS connection is still being worked on`.
+  behind that nothing can stop. The other requests of the client wait for that work, until one second after the
+  request was given up. If it still goes on then, they fail with
+  `ConnectError: the last TLS connection is still being worked on`, and so does every later one, at once, until it ends.
 - Redirects are not followed, as before. One with an odd target no longer raises an exception and no longer
   gives `invalid run id`: it is an error with its status, such as `HTTP 302`.
 - A connection that breaks, TLS included, or an answer that is not proper HTTP is an error without a `status`.

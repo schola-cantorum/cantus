@@ -67,7 +67,7 @@ See the test plan.
   | both pages, row 14 | `tests/docs/test_tui_page.py` | red before the pages | A7 | the prose, row 15, is judged in the reviews |
   | keys in a real terminal | the harness, stage 8 | the TLS scenarios fail on `2e2979f` | A2 | - |
 
-  22 mutations and four controls: `reports/T-0069/mutations.txt`. Red on `main`: `red-green.txt`. Full suite, Python 3.13, macOS, in parts: FULLCOUNT.
+  22 mutations and four controls: `reports/T-0069/mutations.txt`. Red on `main`: `red-green.txt`. Full suite, Python 3.13, macOS, in parts, at `87e3ad2`: 5028 passed, 4 skipped.
 - Stage 6: `reports/T-0069/stage6.md`. Stage 7: `review/security-T-0069.md`, nothing of medium severity or above. No finding is open.
 - **Stage 8** (`reports/T-0069/stage8/README.md`), the wheel of `a65ba75` in tmux on one Mac: with the costly key exchange, from a server and from an `https://` proxy, the data is shown and a key takes at most 0.06 s; before, up to 0.79 s. All default scenarios pass on 3.13; on 3.10 with httpx 0.27.0 one fails as before this ticket.
   `keys.py` with `r`: one press of 120 on the new build just over 1 s, in the first run; in turn with the old build no difference.

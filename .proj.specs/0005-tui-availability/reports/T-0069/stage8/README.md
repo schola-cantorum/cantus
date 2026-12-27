@@ -1,6 +1,6 @@
 # Stage 8 of T-0069
 
-One wheel, built from `a65ba75`, the last commit with a change of `cantus/`; what came after changes texts, records and `probes/`, and the merge of `main` (T-0071, `docs/agents/` and records), none of which is in the package's code. macOS 27.2.1, Apple M1, tmux, 140x40; paths of the machine are replaced.
+One wheel, built from `a65ba75`, the last commit with a change of `cantus/`; what came after changes tests, a workflow, texts, records and `probes/`, and the merge of `main` (T-0071, `docs/agents/` and records), none of which is in the package's code. macOS 27.2.1, Apple M1, tmux, 140x40; paths of the machine are replaced.
 
 | File | What it is |
 |---|---|
@@ -18,4 +18,4 @@ on the old build four with 80: none, the slowest 0.94 s, medians 0.82 to 0.83 s.
 
 **Plain `http`:** idle 1.53 to 1.69 % of a core before, 1.55 to 1.66 % after; 60 presses 4.25 to 4.29 s before, 4.12 to 4.29 s after.
 
-Not verified at stage 8: other terminals; Windows and Linux. There `tests/tui/test_leaving.py` runs in CI, which is a stage-5 test of the checkout and not of a wheel (ADR-0018); a real `https` proxy or tunnel.
+Not verified at stage 8: other terminals; a real `https` proxy or tunnel; Windows and Linux. For those two, A3 is shown by `tests/tui/test_leaving.py` in CI, a stage-5 test of the checkout and not of a wheel (ADR-0018).

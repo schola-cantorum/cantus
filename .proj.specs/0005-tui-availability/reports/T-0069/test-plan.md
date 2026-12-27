@@ -30,7 +30,7 @@ Ticket: `.proj.tickets/0005-tui-availability/T-0069-tls-off-the-event-loop.md`. 
 - **Given up** (`behaviour.txt`): one thread at most; the next requests fail after 1 s; the first one after its end works. 200 plain cancellations at the worst moment leave nothing stuck.
 - **Beside each other** (`behaviour.txt`): 1000 requests while others of the same client are cancelled all the time: none fails. In the first form of the prototype, without the wait, 39 did, with a usual server; in the recorded run 23.
 - **Leaving** while OpenSSL is at work (`leaving.txt`, before the wait was added): quiet on Linux and macOS each time. Windows was not run.
-- **Framing** (`frames.txt`): 510,000 random answers in random pieces, with small limits so that they are met: the same verdict and state as the check on `main` each time.
+- **Framing** (`frames.txt`, run again with the final code): about 519,000 random answers in random pieces, with small limits so that they are met: the same verdict and state as the check on `main` each time.
 
 ## Decisions
 
