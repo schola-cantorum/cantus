@@ -21,9 +21,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **命令列：每個請求有 5 秒可以連線並收完回應，每個回應最多 1 MiB，而且不收壓縮過的回應**。超過時 TUI 會顯示錯誤；如果超過的是 `/introspection`，清單會保留上一次的內容。`/introspection` 太大時，請少註冊一些 tool，或縮短說明；如果中間的 tunnel 或 proxy 會壓縮回應，請關掉壓縮；server 就在自己電腦上時，也可以不經過它連線，但請先設定 `NO_PROXY`（[C3](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#a-request-has-5-seconds-and-an-answer-1-mib-c3)）。([#100], [#110])
 - **Python：`IntrospectionClient`**
   - `IntrospectionClient(timeout=…)` 現在是連線加上收完回應的總時間，只接受大於 0 的有限數字，不再接受 `None` 或 `httpx.Timeout`（[N1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#timeout-is-for-the-whole-request-and-has-to-be-a-number-n1)）。([#100])
-  - `FetchResult.error` 多了 `timed out`、`response too large` 與 `compressed response`，請用常數 `TIMED_OUT`、`TOO_LARGE`、`COMPRESSED` 比對。逾時的 `status` 仍是 `None`；取步驟時，太大或被壓縮的 `404` 是錯誤，不是沒有步驟（[N2](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#fetchresulterror-has-new-values-n2)）。([#100], [#110])
+  - `FetchResult.error` 多了 `timed out`、`response too large` 與 `compressed response`，請用常數 `TIMED_OUT`、`TOO_LARGE`、`COMPRESSED` 比對。逾時的 `status` 仍是 `None`；取步驟時，太大或被壓縮的 `404` 是錯誤，不是沒有步驟。使用 TLS 時，一個請求逾時或被取消之後，它的加密計算可能還在進行；同一個 client 的其他請求會先等它，最多等到中斷後 1 秒，還沒結束的話，就回傳 `ConnectError: the last TLS connection is still being worked on`（[N2](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#fetchresulterror-has-new-values-n2)）。([#100], [#110], [#126])
   - 不能送出的 token 一律丟出 `ValueError`；例外不再帶有套件原本的訊息，請只看型別（[N3](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#an-unusable-setting-raises-when-the-client-is-made-and-the-types-differ-n3)、[N4](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#an-exception-from-the-client-says-less-n4)）。([#120])
-  - `aclose()` 之後的請求會回傳錯誤，不再丟出 `RuntimeError`（[N5](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#each-request-has-a-connection-of-its-own-and-a-closed-client-answers-n5)）。([#100])
+  - `aclose()` 之後的請求會回傳錯誤，不再丟出 `RuntimeError`；TLS 的計算可能還會在 daemon thread 裡繼續一下，但不會讓 Python 無法結束（[N5](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#each-request-has-a-connection-of-its-own-and-a-closed-client-answers-n5)）。([#100], [#126])
   - 每次請求都重新讀取 token，而同一個程式裡 `auth_mode` 相同的 client 共用同一個環境變數。要換 token 連另一台 server 時，請先關閉原本的 client，或分成兩個程式執行，否則原本的 server 會收到新的 token（[N5](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#each-request-has-a-connection-of-its-own-and-a-closed-client-answers-n5)）。([#100])
   - 必須在 asyncio 底下執行。0.7.1 在 Trio 底下剛好也能用，但文件從來沒有這樣寫；`cantus tui` 不受影響（[N6](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#the-client-needs-asyncio-n6)）。([#100])
 - **Python：`CantusTUI`**
@@ -67,7 +67,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 0.7.1 列出的 `cantus tui` 已知問題，這一版修正了兩項：
 
 - **`cantus tui` 當掉時，不再印出它送出的 token，以及 `--url` 與 proxy 網址裡的密碼**。連線發生錯誤時，報告會列出例外類型和發生位置，省略套件原本的錯誤訊息。報告裡仍可能有 server 送來的內容，用自製 client 時，還可能有它的錯誤訊息與變數，包括 token，所以分享之前請先看過。如果 0.7.1 曾經當掉，請換掉 token 與密碼。([#120])
-- **修正已知會讓 `cantus tui` 結束，或讓按鍵沒有反應的 server 回應**。server 送來很多資料時，剛刷新完的那一刻，按鍵仍可能要等一下。只在 macOS 上實測過。([#100], [#102], [#110], [#118])
+- **修正多種會讓 `cantus tui` 結束，或讓按鍵沒有反應的 server 回應**。server 送來很多資料時，剛刷新完的那一刻，按鍵仍可能要等一下。只在 macOS 上實測過。([#100], [#102], [#110], [#118])
+
+0.7.1 沒有列出、但也有的問題，這一版另外修正了一項：
+
+- **`https` server 或 `https://` proxy 的加密計算不再佔住 `cantus tui` 的按鍵**。對方可以要求很花時間的金鑰交換，以前這時按鍵沒有反應；現在這些計算在另一個執行緒裡進行（[C5](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#every-key-works-while-a-request-is-running-c5)）。使用 `https://` 網址或 `https://` proxy 時，對方仍可能讓一個 CPU 核心很忙，也讓畫面沒有資料；按 `q` 就能離開。([#126])
 
 這些 `cantus tui` 的已知問題仍然存在，0.7.1 也有。前三項說的 token，也包括寫在 `--url` 裡的帳號與密碼。如果曾經這樣送出或顯示過，請換掉：
 
@@ -1445,3 +1449,4 @@ without calling any skill. v0.1.2 closes that loophole from four angles
 [#119]: https://github.com/schola-cantorum/cantus/pull/119
 [#120]: https://github.com/schola-cantorum/cantus/pull/120
 [#121]: https://github.com/schola-cantorum/cantus/pull/121
+[#126]: https://github.com/schola-cantorum/cantus/pull/126

@@ -41,6 +41,7 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 
+import tls_server
 import verdict
 from verdict import Measured, Press, Quit
 
@@ -187,6 +188,10 @@ ALONE = {
     ),
     "label": Scenario("label", ROLL_UP, (("4", "LLLLLLLL"),), tab="4"),
 }
+
+
+# TLS servers (T-0069), one at a time after ALONE. The modes are those of tls_server.py; each server is reached.
+TLS = ("tls-usual", "tls-dhe", "tls-dhe-close", "tls-dhe-proxy")
 
 
 def wait(done: Callable[[], object], seconds: float) -> bool:
@@ -386,6 +391,8 @@ class Bench:
     def measure(self, name: str) -> Measured:
         if name in FAILURES:
             return self.failure(name, FAILURES[name])
+        if name in TLS:
+            return self.tls(name)
         if name in SPECIAL:
             return getattr(self, SPECIAL[name])(name)
         return self.scenario(name, {**TOGETHER, **ALONE}[name])
@@ -574,6 +581,29 @@ class Bench:
             unmet = [] if landed else [f"the server never got GET {ROLL_UP}"]
             return replace(found, texts=texts, screens=screens, unmet=unmet, quit=end)
 
+    def tls(self, name: str) -> Measured:
+        """The program starts against a TLS server, or with one as its proxy, and the digit keys are pressed for 6 s."""
+        if not (self.folder / "tls-dh.pem").exists():
+            tls_server.make(self.folder)
+        command = [sys.executable, HERE / "tls_server.py", "{port}", self.folder / f"{name}.mode", self.folder]
+        with Run(self, name, name, env={"SSL_CERT_FILE": str(self.folder / "tls-cert.pem")}, server=command) as run:
+            address = f"https://127.0.0.1:{run.port}"
+            if name == "tls-dhe-proxy":
+                run.env["HTTP_PROXY"], address = address, "http://probe.invalid"
+            run.tui = run.tui.replace(run.url, address)
+            run.start()
+            keys, presses, until = run.digits("3"), [], time.time() + 6
+            while time.time() < until or len(presses) < verdict.FEWEST:
+                presses.append(next(keys))
+                if presses[-1].seconds is None:
+                    break
+            screens = {"1": run.look("1", [text for _, text in UP], time.time() + verdict.SLOWEST)}
+            asked = len(run.starts(ROLL_UP))
+            end = run.quit()
+            proxy = f"; HTTP_PROXY=https://127.0.0.1:{run.port}" if "proxy" in name else ""
+            run.tell(end, pace(presses), f"requests for {ROLL_UP}: {asked}{proxy}")
+            return replace(verdict.tls(name, asked=asked, presses=presses), texts=UP, screens=screens, quit=end)
+
     def real_server(self, name: str) -> Measured:
         """A real `cantus serve`: one Tool, one run that worked and one that failed."""
         token = secrets.token_hex(16)
@@ -681,7 +711,7 @@ def machine() -> str:
 def strays() -> list[str]:
     """Process ids left by earlier runs: a terminal, the stub server, or the real server."""
     ps = subprocess.run(["ps", "-axo", "pid,command"], capture_output=True, text=True).stdout
-    ours = r" *\d+ (tmux -L e0005-|\S*python.*(stage8-probe/server\.py \d+ |probe_registry:registry))"
+    ours = r" *\d+ (tmux -L e0005-|\S*python.*(stage8-probe/(tls_)?server\.py \d+ |probe_registry:registry))"
     return [x.split()[0] for x in ps.splitlines() if re.match(ours, x, re.I)]
 
 
@@ -695,7 +725,7 @@ def main() -> int:
     parser.add_argument("--list", action="store_true", help="print what would run")
     args = parser.parse_args()
 
-    known = [*TOGETHER, *SPECIAL, *FAILURES, *ALONE]
+    known = [*TOGETHER, *SPECIAL, *FAILURES, *ALONE, *TLS]
     unknown = [n for n in args.names if n not in known]
     if unknown:
         parser.error(f"unknown scenario: {', '.join(unknown)}; there are: {', '.join(known)}")
@@ -716,7 +746,7 @@ def main() -> int:
     bench = Bench(python, workdir)
     with cf.ThreadPoolExecutor(8) as pool:
         measured = list(pool.map(bench.measure, [n for n in (*TOGETHER, *SPECIAL, *FAILURES) if n in wanted]))
-    measured += [bench.measure(n) for n in ALONE if n in wanted]
+    measured += [bench.measure(n) for n in (*ALONE, *TLS) if n in wanted]
 
     verdicts = verdict.judge_run(measured)
     print("\nVerdicts")

@@ -19,6 +19,7 @@ part is kept here as well as in h11, which gives up on one at the 100 KiB that h
 
 from __future__ import annotations
 
+import asyncio
 import re
 from typing import Any
 
@@ -56,6 +57,7 @@ class Framing:
         self._data = bytearray()  # of the part so far
         self._looked = 0  # how much of it was looked at before
         self._line = 0  # where its last line begins, which can go on
+        self._gaps = 0  # the spaces and tabs of that line that were looked at
         self._lines = 0  # how many it has, without its last one
         self._chunk = 0  # what is still to come of a chunk
         self.seen = False  # whether any of it was looked at
@@ -74,32 +76,36 @@ class Framing:
                 del self._data[:passed]
                 continue
             end = self._end()
-            framing = bytes(self._data if end is None else self._data[:end])
-            if self._costly(framing) or _SPACES.search(framing, max(0, self._looked - _TOO_MANY)):
+            until = len(self._data) if end is None else end
+            if self._costly(until) or _SPACES.search(self._data, max(0, self._looked - _TOO_MANY), until):
                 raise httpcore.RemoteProtocolError("an answer that would cost too much to read")
             if end is None:
                 self._looked = len(self._data)
                 return
+            framing = bytes(self._data[:end])
             del self._data[:end]
-            self._looked = self._line = self._lines = 0
+            self._looked = self._line = self._gaps = self._lines = 0
             self._next(framing)
         if self._part == "rest":
             self._data.clear()
 
-    def _costly(self, framing: bytes) -> bool:
+    def _costly(self, until: int) -> bool:
         """Whether this part has too many lines, or a line that is too long or has too many spaces."""
         if self._part == "chunk line":
-            return len(framing) > _LONGEST_CHUNK_LINE
-        ends = [end.end() for end in _NEXT_LINE.finditer(framing, max(0, self._looked - 1))]
+            return until > _LONGEST_CHUNK_LINE
+        ends = [end.end() for end in _NEXT_LINE.finditer(self._data, max(0, self._looked - 1), until)]
         self._lines += len(ends)
         if self._lines >= _MOST_LINES:
             return True
-        for begin, end in zip([self._line, *ends], [*ends, len(framing)]):
-            self._line = begin
+        new = self._looked  # only what is new is counted
+        for begin, end in zip([self._line, *ends], [*ends, until]):
+            if begin != self._line:
+                self._line, self._gaps, new = begin, 0, begin
+            self._gaps += self._data.count(b" ", new, end) + self._data.count(b"\t", new, end)
             if begin == 0 and self._part == "head":
                 costly = end > _LONGEST_STATUS_LINE
             else:
-                costly = framing.count(b" ", begin, end) + framing.count(b"\t", begin, end) > _MOST_SPACES
+                costly = self._gaps > _MOST_SPACES
             if costly:
                 return True
         return False
@@ -136,6 +142,7 @@ def look_at_what_it_reads(stream: Any) -> Framing:
     async def checked(max_bytes: int, timeout: float | None = None) -> bytes:
         data: bytes = await read(max_bytes, timeout)
         framing.look_at(data)
+        await asyncio.sleep(0)  # the keys get a turn between two reads
         return data
 
     stream.read = checked

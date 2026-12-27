@@ -502,6 +502,35 @@ async def test_nothing_that_fails_during_a_request_shows_a_secret(
 
 
 @pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize("mode", ALL_MODES)
+@pytest.mark.parametrize("make", [plain, carrying])
+@pytest.mark.parametrize("method", ["do_handshake", "write", "read"])
+async def test_nothing_that_fails_in_the_thread_of_the_tls_shows_a_secret(
+    method: str, make: Callable[[Secrets], Exception], mode: str, tls: ssl.SSLContext, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """T-0069. What ``write`` is given holds the token."""
+    secrets = Secrets().set(monkeypatch)
+    error, real = make(secrets), getattr(ssl.SSLObject, method)
+
+    def fails(self: ssl.SSLObject, *args: Any) -> Any:
+        if self.server_side:
+            return real(self, *args)
+        raise error
+
+    async with loopback.serve(loopback.answers, tls) as server:
+        client = IntrospectionClient(f"https://localhost:{server.port}", auth_mode=mode)
+        assert (await client.health()).ok, "it works until the library is broken"
+        monkeypatch.setattr(ssl.SSLObject, method, fails)
+        with pytest.raises(type(error)) as caught:
+            await client.health()
+
+    raised = caught.value
+    assert secrets.found(shown(raised)) == set()
+    assert "cantus.tui._tls:" in str(raised) and str(raised).startswith(f"{type(error).__name__} at cantus.tui.client:")
+    assert linked(raised) == [raised]
+
+
+@pytest.mark.anyio("asyncio")
 async def test_a_port_that_no_proxy_can_have_is_named_by_its_type(monkeypatch: pytest.MonkeyPatch) -> None:
     """Row 4c: a crash that nobody has to make. The proxy settings are read, but the port is not looked at."""
     secrets = Secrets().set(monkeypatch)

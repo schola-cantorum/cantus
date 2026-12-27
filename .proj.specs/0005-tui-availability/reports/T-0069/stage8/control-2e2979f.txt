@@ -1,0 +1,49 @@
+commit: 2e2979f39d6ba4e00b532d095c6a81eda822e0ab
+cantus.__file__: <env>/lib/python3.13/site-packages/cantus/__init__.py
+wheel: cantus_agent-0.7.1-py3-none-any.whl sha256 3c99e3f8a37f146fdc6a1070bb99eae3cc67b2ed3790e8b5a8a5fe8d2741d1e6
+versions: Python 3.13.11, textual 8.2.8, httpx 0.29.0
+machine: macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40
+stray processes of earlier runs: []
+
+control         28 digit presses, slowest 0.06 s
+                request: start 1798354392.373 1 fast /introspection
+                ended 0.30 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:55705; auth none
+                server: <checkout>/.venv/bin/python server.py 55705 control.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 q
+                screens: control.1.txt to control.2.txt, control.presses.txt
+tls-usual       32 digit presses, slowest 0.08 s
+                requests for /introspection: 4
+                ended 0.30 s after q; exit status 0, traceback False
+                tui: cantus tui --url https://127.0.0.1:55721; auth none
+                server: <checkout>/.venv/bin/python tls_server.py 55721 tls-usual.mode <workdir>
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 4 1 3 1 q
+                screens: tls-usual.1.txt to tls-usual.2.txt, tls-usual.presses.txt
+tls-dhe         20 digit presses, slowest 0.79 s
+                requests for /introspection: 2
+                ended 0.84 s after q; exit status 0, traceback False
+                tui: cantus tui --url https://127.0.0.1:55739; auth none
+                server: <checkout>/.venv/bin/python tls_server.py 55739 tls-dhe.mode <workdir>
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 q
+                screens: tls-dhe.1.txt to tls-dhe.2.txt, tls-dhe.presses.txt
+tls-dhe-close   21 digit presses, slowest 0.69 s
+                requests for /introspection: 2
+                ended 0.29 s after q; exit status 0, traceback False
+                tui: cantus tui --url https://127.0.0.1:55751; auth none
+                server: <checkout>/.venv/bin/python tls_server.py 55751 tls-dhe-close.mode <workdir>
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 q
+                screens: tls-dhe-close.1.txt to tls-dhe-close.2.txt, tls-dhe-close.presses.txt
+tls-dhe-proxy   21 digit presses, slowest 0.72 s
+                requests for /introspection: 2; HTTP_PROXY=https://127.0.0.1:55762
+                ended 0.30 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://probe.invalid; auth none
+                server: <checkout>/.venv/bin/python tls_server.py 55762 tls-dhe-proxy.mode <workdir>
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 q
+                screens: tls-dhe-proxy.1.txt to tls-dhe-proxy.2.txt, tls-dhe-proxy.presses.txt
+
+Verdicts
+control         PASS
+tls-usual       PASS
+tls-dhe         FAIL: key 3 took 0.79 s
+tls-dhe-close   FAIL: key 3 took 0.69 s
+tls-dhe-proxy   FAIL: key 3 took 0.72 s

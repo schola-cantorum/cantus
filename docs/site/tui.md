@@ -66,7 +66,7 @@ On startup the screen is a `TabbedContent` with five tabs. Press number keys `1`
 | `p` | Pause / resume auto-refresh (when paused, the subtitle shows `PAUSED`) |
 | `q` | Quit. Requests that are still running are stopped. If your computer is just looking up the name of the server, the shell prompt may take until that has ended |
 
-The keys keep working while the TUI waits for the server. With a server that sends very much, a key can still take a moment right after a refresh. Keys that work during a request, and what `r` and `q` do then, come with version 0.7.2.
+The keys keep working while the TUI waits for the server. With a server that sends very much, a key can still take a moment right after a refresh. With an `https://` URL or an `https://` proxy, the other side can still keep one processor core busy and leave the dashboard without data; press `q` to leave. Keys that work during a request, and what `r` and `q` do then, come with version 0.7.2.
 
 When you move to another run, the Inspector shows that run's header at once, the line that begins with `run`, and `(loading…)` below it while the steps are on their way. Within 5 seconds the steps come, or a text in their place, such as `timed out`; [the next section](#when-the-server-refuses-or-sends-odd-data) explains these. `(loading…)` can stay longer when every refresh brings new runs, or when you keep moving or pressing `Enter`. If you press `Enter` on the run that is already shown, its old steps stay until the new ones come. The header follows each refresh, so for a moment it can be newer than the steps below it.
 

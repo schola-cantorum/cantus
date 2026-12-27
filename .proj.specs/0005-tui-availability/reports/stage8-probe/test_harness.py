@@ -16,6 +16,7 @@ import pytest
 import run
 from verdict import (
     Measured, Press, Quit, bad_token, failure, interval, judge, judge_run, late_answer, loading, real_server, redirect,
+    tls,
 )  # fmt: skip
 
 DASHBOARD = """\
@@ -505,3 +506,19 @@ def test_an_interval_that_should_work_and_does_not_fails(changed, told):
 
 def test_an_interval_whose_command_could_not_be_started_shows_nothing():
     assert intervals(refused={**REFUSED, "end": Quit(0.1, "127")}).startswith("NOT VERIFIED: -1: ")
+
+
+# TLS servers (T-0069).
+
+
+@pytest.mark.parametrize(
+    ("asked", "slowest", "told"),
+    [
+        (3, 0.3, "PASS"),
+        (3, 0.8, "FAIL: key 3 took 0.80 s"),
+        (0, 0.1, "NOT VERIFIED: the server got no request"),
+    ],
+)
+def test_a_tls_server_is_reached_and_does_not_hold_the_keys(asked, slowest, told):
+    presses = [Press(key, 0.05) for key in "3132341535" * 2] + [Press("3", slowest)]
+    assert judge(tls("t", asked=asked, presses=presses)) == told
