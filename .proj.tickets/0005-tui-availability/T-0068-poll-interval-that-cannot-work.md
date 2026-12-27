@@ -41,7 +41,8 @@ Scenario `interval` in the harness, on an installed wheel, with 0.7.1 as the con
 
 - `--poll-interval` 只接受至少 0.01 秒的有限數字。設成其他值時不會啟動，會印出用法，在最後一行說明原因，結束代碼是 2，和其他
   打錯的參數一樣。
-- 今天能啟動的 `0`、`inf`，以及大於 0 但小於 0.01 的值，之後會被拒絕。`0` 和 `inf` 本來就不會自動刷新。
+- 今天能啟動的 `0`、`inf`，以及大約 `1e-7` 以上、小於 0.01 的值，之後會被拒絕。`0` 和 `inf` 本來就不會自動刷新；更小的值
+  本來就會卡死或不會自動刷新。
 - 在 Python 裡呼叫 `run_tui` 或 `CantusTUI` 時，同樣的值會丟出 `ValueError`。
 - 另外有兩個和間隔無關的小修正，來自 Codex 的審查：網址少了 `http://` 時，client 的 `repr` 不再露出使用者名稱；取消請求的測試改用
   同一個 1 秒期限。
@@ -83,3 +84,5 @@ Scenario `interval` in the harness, on an installed wheel, with 0.7.1 as the con
   - A script that calls `run_tui(poll_interval=-1)` or `CantusTUI(poll_interval=-1)` ends with the `ValueError`, and the terminal never changes to the full screen. On 0.7.1 it hangs until `alarm` ends it.
   - Only these three scenarios were run; T-0057 runs all of them. Not verified: Windows, Linux, other terminals.
 - **Records of other tickets on this branch,** as the brief of the coordinating session asks: the merge note of T-0054, and pieces of a local path taken out of `reports/T-0053/stage8/baseline-redirect.1.txt` and `.2.txt` and `0002-serve-hardening/reports/T-0036/stage8/run.txt`.
+- 2026-12-26: **merged** as `b3697f4` (pull request 121, squash), same tree as its head `fce114e`. Question: 「核准合入 T-0068（121 號，版本 `fce114e`），而且 Python 六項都照建議嗎？」 Answer: 「核准合入，六項照建議」. The first half is about this merge only.
+  This note was added on the branch of T-0057, with a correction of the zh-TW section above: which of the values below 0.01 start in 0.7.1.

@@ -1,0 +1,26 @@
+T-0057: the R rows, red before green. Copied from the runs; the checkout was that of the step named.
+
+1. Rows 1 to 5, tests written, no guide and no CHANGELOG entries yet (before 6971f9b)
+   tests/docs/test_release_records.py tests/docs/test_migration_guide_0_7_2.py: 15 failed, 9 passed
+   - test_the_changelog_links_into_guides_that_exist_at_headings_that_exist[0.7.2]: no section links the guide
+   - test_the_record_names_every_item_of_tr_61, both records
+   - all 12 of test_migration_guide_0_7_2.py: FileNotFoundError, the guide does not exist
+   With the guide in place and the lists not yet changed:
+   - test_the_docs_index_names_the_newest_guide_as_most_recent: 'MIGRATION_v0..._to_v0.7.1.md' == 'MIGRATION_v0..._to_v0.7.2.md'
+   test_every_migration_guide_is_linked_from_the_readme was not seen red on its own: the READMEs were changed in the same step.
+   Its mutation takes the line out and it fails (mutations.txt).
+   After the texts: 4 failed, 726 passed in tests/docs; the four waited for T-0068.
+2. Rows 3 to 5 with T-0068, and row 9 (before 734e830)
+   test_version_sentences.py test_discord_page.py test_release_records.py test_migration_guide_0_7_2.py: 29 failed, 62 passed
+   - 17 of test_version_sentences.py: the old words on each page, and each of the 16 places
+   - 2 of test_discord_page.py: its new words
+   - 8 of test_release_records.py: poll interval, status 2, Python in v0.8.0, the open places
+   - 2 of test_migration_guide_0_7_2.py: C2
+   After the texts: 119 passed, with test_tui_page.py.
+3. Stage 6 tightened the tokens of row 3. The texts were there, so no red: each token is proven by a mutation (mutations.txt).
+4. After the check of the pull request, tests first:
+   test_version_sentences.py test_release_records.py test_migration_guide_0_7_2.py: 11 failed, 79 passed
+   - 8 of the items: status None, 404, move_cursor(), one request, Python 3.12, clients in one process
+   - the addresses of the pull requests (it also found old sections without them; the test reads those since 0.7.0)
+   - 2 of the guide: A1's new block, and A2, whose stderr nobody had looked at
+   After the texts: 119 passed, with test_tui_page.py.
