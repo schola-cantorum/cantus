@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Epic 0005 收尾報告：TUI availability</title><style>
+:root{--bg:#fbfcfd;--fg:#1a1f24;--mut:#59636e;--line:#d3dae0;--head:#e9eff4;--acc:#1f5f8b;--ok:#1c6743;--warn:#805300}
+@media (prefers-color-scheme:dark){:root{--bg:#14181c;--fg:#e4e8ec;--mut:#9ba6b0;--line:#313a42;--head:#1d2329;--acc:#8cc4ea;--ok:#82d0a5;--warn:#e2b662}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.8 -apple-system,"Segoe UI","PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:40px 20px 96px}h1{font-size:1.85rem;line-height:1.35;margin:0}h2{font-size:1.25rem;line-height:1.4;margin:3rem 0 .7rem}
+p,li{max-width:42em}.mut{color:var(--mut);font-size:.92rem}.answer{margin:1.8rem 0;padding:1.1rem 0;border-top:3px solid var(--acc);border-bottom:1px solid var(--line);font-size:1.1rem}
+.answer p{margin:.3rem 0}.wrap{overflow-x:auto;margin:1rem 0}table{border-collapse:collapse;width:100%;min-width:860px;font-size:.87rem;line-height:1.6}
+th,td{padding:9px 12px 9px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;min-width:6.5em;overflow-wrap:anywhere}th{color:var(--mut);font-weight:600;border-bottom:2px solid var(--line)}
+td.n{font-weight:600;min-width:4.6em}td.ok{color:var(--ok)}td.warn{color:var(--warn)}td.bad{color:var(--acc);font-weight:600}
+code{font:.87em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--head);padding:.08em .3em}li{margin:.35em 0}
+@media (max-width:640px){main{padding:24px 16px 64px}h1{font-size:1.5rem}}a{color:var(--acc)}</style></head><body><main>
+<h1>Epic 0005「TUI availability」收尾報告</h1>
+<p class="mut">2026-12-27，以 <code>main</code> 的 <code>2e2979f</code> 為準。票 T-0049、T-0052 至 T-0057、T-0068，加上 prefactor T-0051。文中的 <code>reports/</code>、<code>review/</code> 都在 <code>.proj.specs/0005-tui-availability/</code> 底下。</p>
+<div class="answer"><p><b>這個 epic 交付了 spec 要求的內容，所有決定都已經有答案，你也同意關閉。T-0069 與 T-0070 都屬於這個 epic，票檔也要在 <code>main</code> 上，所以等 T-0070 合入之後才關閉。</b></p>
+<p>19 條驗收條件中，5 條已驗證，14 條已驗證但有限制，沒有一條完全沒驗證。收尾時找到兩條要幾張票合起來才看得出來的弱點鏈。J13：惡意的 <code>https</code> server 可以讓按鍵一直很慢，你已決定用 T-0069 在 0.7.2 之前修。J16：一次參數名稱非常大的 Tool 呼叫，只要那個 run 在游標所在的列（例如第一列），正在看的 dashboard 就會一直拖慢 <code>cantus serve</code>；你已決定用 T-0070 在 0.7.2 之前修。</p>
+</div>
+<h2>補記：2026-12-27 的決定</h2><p>問題是「Epic 0005 的八項收尾決定都照建議嗎？」，你回答「都照建議」。紀錄在 <code>OPEN-QUESTIONS.md</code> 的 OQ-026 至 OQ-028 與下列票裡。之後查到的 B 到 G，你回答「其餘未決的也都照建議接受」。這些回答都不包含合入任何 PR。</p>
+<ul><li>J13：T-0069，由另一個 session 處理，0.7.2 等它。你在協調 session 也說過「J13 照建議開票，在 0.7.2 之前修好」。</li>
+<li>J16：T-0070，在 T-0069 之後、0.7.2 之前修。你在協調 session 回答「照建議開票」；當時的問題是「「超大紀錄拖慢 server」這個問題，要照建議開票，並在 0.7.2 之前修好嗎？」。</li>
+<li>J1、J2、J3：納入 OQ-027 的例外，0.7.2 之後開一個小 epic。</li>
+<li>J6、J7、J9、J11、J15：接受，條件在 OQ-028。</li>
+<li>K5：對 <code>cantus tui</code> 指令維持接受。</li>
+<li>五件原本沒有單獨問過你的事：接受，寫在各票的 Comments。當時的表格只寫「列在報告」，項目名稱只出現在這份報告。</li>
+<li>CHANGELOG 有兩處要在 0.7.2 之前更正，都由 T-0070 的 PR 處理：已知問題補上 J3；第 69 行說當掉時不再印出 <code>--url</code> 裡的密碼，說得太滿，J6 與 J7 的情形仍會印出。</li>
+<li>流程提案：T-0071。先做 P-1、P-11，P-17 在 0.7.2 之前。</li>
+</ul><h2>這份報告要回答什麼</h2><p>三件事：學生得到了什麼、證據在哪裡、能不能關。依 <code>docs/agents/review.md</code>，跨越信任邊界的弱點鏈要先有票，epic 才能稱為完成。發佈 0.7.2 是另一個步驟，有自己的 gate（ADR-0013），這裡沒有開始。</p>
+<h2>學生得到了什麼</h2><ul><li><b>等待 server 時按鍵照常有作用。</b>可以切換分頁、暫停，也能按 <code>q</code> 離開。以前遇到很慢的 server，連 <code>q</code> 都沒有反應。</li>
+<li><b>知道問題出在哪裡。</b>畫面會說是連不上、太慢、回應太大，還是被中間的 proxy 壓縮。</li>
+<li><b>換一個 run 時不會看錯。</b>Inspector 立刻顯示新的 run 與 <code>(loading…)</code>，不會把上一個 run 的步驟留在畫面上。</li>
+<li><b>server 送來很多東西時，用量有上限。</b>每個回應最多 1 MiB，清單最多 1000 列，每個 pane 的值合計最多 50,000 個字元；少了幾列寫在標題，有值被截短時也會註明。</li>
+<li><b>當掉時不再印出 TUI 送出的 token。</b>server 自己送回來的內容仍可能出現。token、網址、proxy 或憑證檔設錯時，通常只有一行說明，不必讀整頁錯誤訊息。</li>
+<li><b><code>--poll-interval</code> 打錯不會卡死。</b>以前負數會讓整個程式停住，連 <code>Ctrl+C</code> 都沒有用（T-0068，拆票之後才加入）。</li>
+<li><b>有升級指南。</b>自己寫程式擴充 <code>CantusTUI</code> 的學生，可以逐項對照修改前後的寫法。</li>
+</ul><p>八個產品與文件 PR（#100、#102、#110、#118 至 #122），之前有 spec（#98）與測試工具（#99）。這些改動都還沒有發佈，PyPI 上仍是 0.7.1。</p>
+<h2>驗收條件逐條狀態</h2><p class="mut">「內容」是摘要，原文以 <code>spec.en.md</code> 為準。條文的任何一部分改了讀法、有核准的偏離，或證據較弱，就列為「有限制」。所有真實終端機的執行都在一台 Mac 的 tmux 裡；這個限制適用於每一條，不再重複。</p>
+<div class=wrap tabindex=0><table><thead><tr><th scope=col>AC</th><th scope=col>內容</th><th scope=col>狀態</th><th scope=col>票</th><th scope=col>證據</th><th scope=col>限制或與條文的差異</th></tr>
+</thead><tbody><tr><td class="n">AC-01</td><td>每個請求總共 5 秒，超過就是 <code>timed out</code></td><td class="warn">已驗證（有限制）</td><td>T-0052（#100）</td><td><code>tests/tui/test_client_deadline.py::test_a_connected_server_that_is_too_slow_is_timed_out</code>；<code>reports/T-0057/stage8/run.txt</code> 的 <code>poll-slow</code></td><td>條文提到「重用的連線」。現在每個請求都是新連線，這一句改讀成「第二個請求也一樣」；由 session 依授權決定；2026-12-27 已接受（F）</td></tr>
+<tr><td class="n">AC-02</td><td>還沒連上就到期，算連不上，經過 proxy 也一樣</td><td class="ok">已驗證</td><td>T-0052（#100）</td><td>同一檔案的 <code>test_a_proxy_that_never_answers_is_not_a_slow_server</code></td><td>沒有試過真的 proxy 產品</td></tr>
+<tr><td class="n">AC-03</td><td>body 最多 1 MiB，不保留 cookie</td><td class="ok">已驗證</td><td>T-0053（#110）</td><td><code>tests/tui/test_client_answers.py::test_a_body_has_one_mebibyte_at_most</code>；<code>toolarge</code></td><td>實作另外拒絕幾種格式異常的回應，比條文多</td></tr>
+<tr><td class="n">AC-04</td><td>只要沒壓縮的回應，壓縮過的一律拒絕</td><td class="ok">已驗證</td><td>T-0053（#110）</td><td>同一檔案的 <code>test_an_encoded_answer_is_refused_whatever_its_status_is</code>；<code>gzip</code></td><td>壓縮過的 401 因此不會顯示原因，這是條文的順序</td></tr>
+<tr><td class="n">AC-05</td><td>Health 說清楚哪個 endpoint 怎麼了，49 種組合</td><td class="warn">已驗證（有限制）</td><td>T-0053、T-0052、T-0056</td><td><code>tests/tui/test_failed_answers.py::test_the_health_pane_has_a_text_for_every_pair_of_results</code></td><td>版本、模式與佇列深度最多 24 個字元；你核准過（「核准其餘偏離」，<code>reports/T-0056/test-plan.md:12</code>）</td></tr>
+<tr><td class="n">AC-06</td><td>Inspector 說清楚步驟為什麼沒來</td><td class="warn">已驗證（有限制）</td><td>T-0053</td><td><code>tests/tui/test_failed_answers.py::test_the_inspector_says_why_there_is_no_trace</code>；<code>highlight</code>、<code>select</code></td><td>標題列的來源與狀態最多 80 個字元；你核准過</td></tr>
+<tr><td class="n">AC-07</td><td>等待 server 時按鍵都有作用</td><td class="ok">已驗證</td><td>T-0049（#118）</td><td><code>tests/tui/test_background.py::test_the_keys_work_during_a_refresh</code>；<code>startup</code>、<code>refresh</code> 等五個情境</td><td>見下方的 J13：連線階段仍可能停住</td></tr>
+<tr><td class="n">AC-08</td><td>同時最多一個刷新、一個 Inspector 請求</td><td class="warn">已驗證（有限制）</td><td>T-0049（#118）</td><td><code>tests/tui/test_background.py::test_never_more_than_one_of_each</code></td><td>追溯矩陣要求刷新結束後再觀察 0.5 秒，測試只等了兩輪事件（F）</td></tr>
+<tr><td class="n">AC-09</td><td>Inspector 跟著最後的選擇走</td><td class="warn">已驗證（有限制）</td><td>T-0055、T-0049</td><td><code>tests/tui/test_background.py::test_the_answer_to_an_earlier_selection_is_not_drawn</code>；<code>late-answer</code></td><td>只因字數上限而沒畫出來的 run，游標會改到第一列；標題列最多 80 個字元。你核准過（T-0056）</td></tr>
+<tr><td class="n">AC-10</td><td>換 run 時立刻顯示 <code>(loading…)</code></td><td class="warn">已驗證（有限制）</td><td>T-0055（#119）</td><td><code>tests/tui/test_inspector.py::test_another_row_shows_its_run_at_once</code>；<code>loading</code></td><td>標題列最多 80 個字元，字數上限也影響游標；你核准過（T-0056）</td></tr>
+<tr><td class="n">AC-11</td><td>清單最多 1000 列，標題寫出少了幾列</td><td class="warn">已驗證（有限制）</td><td>T-0056（#102）</td><td><code>tests/tui/test_bounds.py::test_a_table_draws_the_first_thousand_items_and_counts_the_rest</code>；<code>tiny</code>、<code>wide</code></td><td>文字超過 50,000 個字元時會少於 1000 列；你核准過「50,000」</td></tr>
+<tr><td class="n">AC-12</td><td>Dataflow 與步驟最多 1000 行，最壞情況 1 秒內</td><td class="warn">已驗證（有限制）</td><td>T-0056（#102）</td><td>同一檔案的 <code>test_the_worst_graphs_and_traces_take_less_than_a_second</code>；<code>product</code>、<code>collide</code>、<code>label</code></td><td>條文說「其他值不截短」，實際上每個值最多 500 個字元；你核准過。測試量的是處理器時間</td></tr>
+<tr><td class="n">AC-13</td><td><code>q</code> 乾淨離開，取消會關閉連線</td><td class="warn">已驗證（有限制）</td><td>T-0049、T-0052</td><td><code>tests/tui/test_background.py::test_leaving_with_work_on_its_way</code>；四個 <code>quit-</code> 情境，Python 3.13 與 3.10</td><td>條文說離開後不再送出任何東西，但按下 <code>q</code> 的瞬間仍可能送出一個請求，送往同一台 server；原本由 session 接受；2026-12-27 已接受（第 5 項）。主機名稱查不出來時，shell 提示字元會晚一點出現（頁面有寫）</td></tr>
+<tr><td class="n">AC-14</td><td>當掉時狀態是 1，不印出 TUI 自己送出的 token</td><td class="warn">已驗證（有限制）</td><td>T-0054（#120）</td><td><code>tests/tui/test_crash.py::test_a_crash_prints_its_traceback_without_a_secret</code>，對照組 <code>test_without_the_replacement_the_same_crash_prints_the_secrets</code>；這次收尾另外在真實終端機試了 0.7.1 的 8 種當掉方式</td><td>server 送回來的內容不在保證內，token 被當成 run id 送回時仍會印出（J7）。離開途中的錯誤算正常結束，報告不再有套件原本的訊息；兩項你都決定過。<code>bearer</code> 的 token 開頭有空白可以接受，這一項寫在你核准的拆票裡；2026-12-27 已接受（第 5 項）</td></tr>
+<tr><td class="n">AC-15</td><td>TUI 頁寫的與畫面一致，套件宣告齊全</td><td class="warn">已驗證（有限制）</td><td>T-0052 至 T-0056</td><td><code>tests/docs/test_tui_page.py::test_the_page_quotes_a_line_the_health_pane_draws</code>；<code>tests/tui/test_tui_extra.py</code></td><td>頁面另外寫了 50,000 個字元的上限（你核准過）；說明文字由審查者閱讀，不是測試</td></tr>
+<tr><td class="n">AC-16</td><td>CHANGELOG 與升級指南寫出每一項改變</td><td class="ok">已驗證</td><td>T-0057（#122）</td><td><code>tests/docs/test_release_records.py::test_the_record_names_every_item_of_tr_61</code>；指南的前後對照程式在 0.7.1 與新版各跑過（<code>reports/T-0057/guide-blocks.txt</code>，其餘在 <code>guide-by-hand.txt</code>、<code>c3-in-a-terminal.txt</code>）</td><td>測試只證明每一項都有寫到，內容對不對由審查者與實際執行確認</td></tr>
+<tr><td class="n">AC-17</td><td>每秒一個位元組的 server：按鍵 1 秒內有反應，6.5 秒時畫面上有說明</td><td class="warn">已驗證（有限制）</td><td>T-0049、T-0057</td><td><code>reports/T-0057/stage8/run.txt</code>：五個情境，數字鍵最慢 0.15 秒，<code>q</code> 最慢 0.44 秒</td><td>文字是在 5.4 秒時讀到的，比條文早；沒有再看 6.5 秒時是否還在；2026-12-27 已接受（第 5 項）。畫面沒有保留，只有結果與時間（F）</td></tr>
+<tr><td class="n">AC-18</td><td>九種難處理的 server，加上壓縮與過大的回應</td><td class="warn">已驗證（有限制）</td><td>T-0053、T-0056、T-0057</td><td><code>reports/T-0057/stage8/run.txt</code>：數字鍵最慢 0.50 秒，<code>q</code> 最慢 0.54 秒；<code>label</code> 在 <code>run-label.txt</code></td><td>開發途中另一個情境 <code>wide-permissions</code> 有兩次超過 1 秒（1.41 與 1.02 秒）。依規則這算失敗；紀錄歸因於電腦忙碌；2026-12-27 已接受（第 5 項）。之後刻意加重負載比較：旁邊有五個忙碌的程式時，有那張票最慢 1.25 秒、沒有時 1.78 秒；旁邊有三個 TUI 時，有票的一次到 1.72 秒、沒有時最慢 0.50 秒。最後一次通過（0.43 秒）。條文要求保留畫面，最後一次只留了一部分（F）</td></tr>
+<tr><td class="n">AC-19</td><td>不混淆 run、四種離開方式、真的 <code>cantus serve</code>、不能用的 token</td><td class="warn">已驗證（有限制）</td><td>T-0049、T-0054、T-0057</td><td><code>reports/T-0057/stage8/run.txt</code> 與 <code>run-3.10.txt</code></td><td>四種離開方式的畫面沒有保留，只有結果與時間（F）</td></tr>
+</tbody></table></div><h2>追溯矩陣</h2><p>85 列都找得到對應的測試、真實終端機紀錄，或由審查者閱讀的文字。其中這些列的字面與實際行為不同：</p>
+<ul><li><b>字數與長度上限造成的</b>（你核准過，完整的表在 <code>reports/T-0056/test-plan.md:113-130</code>）：TR-19、TR-21、TR-31、TR-36 至 TR-39、TR-41、TR-42、TR-44 至 TR-46、TR-49 至 TR-52、TR-58、TR-59、TR-76、TR-78。</li>
+<li><b>連線方式改變</b>：TR-69 寫的是重用的連線，現在沒有這種連線。</li>
+<li><b>token 開頭的空白</b>：TR-82 的定義會拒絕，<code>bearer</code> 實際上接受（2026-12-27 已接受，第 5 項）。</li>
+<li><b>當掉與離開</b>（你決定過）：TR-55 成立，但開始離開之後的例外不算當掉；TR-56 的報告只剩錯誤的種類與位置。</li>
+<li><b>細節</b>：照 TR-29 的順序按，最後一個鍵不會有作用，所以測試多加了兩步；TR-53 說呼叫取消之後才關閉連線，但不肯停的自製 client 最多只等半秒；TR-62 的畫面是在 5.4 秒讀的。</li>
+<li><b>只有審查、沒有測試的文字</b>：TR-57 的處理建議、TR-58 的部分說明、TR-59 的兩列。</li>
+</ul><h2>弱點鏈</h2><p>先後經過兩位獨立審查者、協調 session 的驗證，以及另一個模型（Codex）的審查，J16 就是協調 session 找到的。把八份安全審查的 65 個候選、4 個補充，以及其他紀錄裡的 24 種組合放在一起看，能跑的都在 <code>main</code> 與 PyPI 的 0.7.1 上各跑一次，多數附有預期會失敗的對照組。J 是這次的編號，K 是 epic 0002 收尾時的編號。P1 是中等以上，P2 是其餘。完整內容在 <code>review/chain-analysis.md</code>，腳本在 <code>reports/close-out/</code>。</p>
+<div class=wrap tabindex=0><table><thead><tr><th scope=col>編號</th><th scope=col>等級</th><th scope=col>和 0.7.1 比</th><th scope=col>內容</th><th scope=col><code>main</code></th><th scope=col>0.7.1</th><th scope=col>建議</th></tr>
+</thead><tbody><tr><td class="n">J16</td><td>P2，最多中等</td><td class="bad">新的</td><td>呼叫 Tool 的人用一次非常大的參數名稱，只要那個 run 在游標所在的列，每個 dashboard 每次刷新都重新要它的步驟，拖慢整個 <code>cantus serve</code>。那個人本來就能呼叫 Tool，也可以用很慢的 Tool 拖住 server，但那要一直呼叫</td><td>三個 dashboard、名稱 50 MB（用一種顯示時會變長的字元）：別的 client 98% 的時間在等，最久 2.45 秒；一個 dashboard 是 38%。名稱 200 MB 時，server 幾乎沒有回應任何人（協調 session 量測）；約 1 MB 時沒有感覺</td><td>server 幾乎不受影響，但名稱 50 MB 時 dashboard 自己一直沒有顯示 <code>up</code></td><td>T-0070</td></tr>
+<tr><td class="n">J13</td><td>P2</td><td class="warn">變寬</td><td>惡意的 <code>https</code> server（或 <code>https://</code> proxy）用很花時間的加密計算（金鑰交換）讓 TUI 停住。T-0053 因為「每條連線一次」而接受；T-0052 讓每個請求都重新連線。<code>q</code> 仍有用，沒有洩漏任何東西；前提是電腦信任它的憑證。需求裡的目標 M4（對範圍內的任何 server，按鍵都在 1 秒內有反應）因此沒有達到，要等 T-0069</td><td>大約一半的時間沒有反應（量到 48%）；40 次按鍵有 19 次超過 0.3 秒，最慢 1.63 秒。修好之後，若 server 持有電腦信任的憑證機構，仍可讓每次連線停約 0.35 秒，合計大約一半的時間（G）</td><td>server 保留連線、也不重新交握時只有 1 次（1.58 秒）；server 每次都關閉連線時 13 次，最慢 2.39 秒</td><td>T-0069</td></tr>
+<tr><td class="n">J1（K2）</td><td>P2</td><td class="warn">變寬</td><td>執行中才打開的系統 proxy 也會收到 token</td><td>會收到（查詢函式以替代品模擬）</td><td>不會</td><td>納入 OQ-027</td></tr>
+<tr><td class="n">J2（K3）</td><td>P2</td><td class="warn">變寬</td><td>執行中才佔用 <code>[::1]</code> 的程式收到 token</td><td>會收到</td><td>一直每 2 秒刷新時不會；暫停過、Tool 跑太久，或改成每 7 秒時會</td><td>納入 OQ-027</td></tr>
+<tr><td class="n">J3</td><td>P2</td><td class="warn">變寬</td><td><code>--url</code> 的主機名稱在執行中改指向別處，新的位址收到 token</td><td>會收到（同樣是模擬）</td><td>每 2 秒刷新時不會，每 7 秒時會</td><td>納入 OQ-027，並補一句說明；方向還沒選過</td></tr>
+<tr><td class="n">J4（K4）、K5</td><td>P2</td><td>沒有改變</td><td>server 停了之後佔用 port 的程式、<code>--url</code> 指到別人的 server（在 Python 程式裡 K5 變寬，見 D）</td><td>會收到</td><td>會收到</td><td>維持原本的例外</td></tr>
+<tr><td class="n">J8（K7）</td><td>P2</td><td>略窄</td><td>server 把 token 送回來，畫面照樣顯示</td><td>五個分頁都有；版本欄只剩 24 個字元</td><td>全部顯示</td><td>維持 OQ-027</td></tr>
+<tr><td class="n">J5（K6）</td><td>—</td><td class="ok">關閉</td><td>當掉時把 token 與密碼印在終端機</td><td>8 種方式都沒有印出：1 種不再當掉，7 種以狀態 1 結束</td><td>8 種都印出，狀態 0</td><td>完成</td></tr>
+<tr><td class="n">J7</td><td>P2，低</td><td>略窄</td><td>server 把 token 當成 run id 送回來，之後取步驟時又當掉，token 會印在報告裡</td><td>會（只有這一欄）</td><td>會，別的欄位也會</td><td>已接受；頁面已提醒分享前先看過</td></tr>
+<tr><td class="n">J6</td><td>P2，低</td><td>沒有改變</td><td><code>--url</code> 的帳號密碼打錯（漏打 <code>@主機</code>，或密碼沒有正確編碼）時，token 會送到以使用者名稱為名的電腦，不需要當掉。當掉時，沒有遮住的密碼，或寫在路徑、查詢字串裡的祕密，會留在報告裡</td><td>都會（名稱查詢用替代品模擬；路徑裡的祕密由協調 session 試過）</td><td>都會</td><td>接受（B）</td></tr>
+<tr><td class="n">J9</td><td>P2</td><td class="bad">新的</td><td>呼叫 Tool 的人用參數名稱決定別人看得到什麼：超過 1 MB 時步驟看不到；500 個字元就能蓋掉後面的名稱；也能排出一行看起來像成功步驟的假文字</td><td>前兩種畫面會註明；假的那一行不會</td><td>只有假的那一行</td><td>接受（C）</td></tr>
+<tr><td class="n">J11</td><td>P2，低</td><td>沒有改變</td><td>能呼叫 Tool 的人可以在 0.1 秒內用 100 次呼叫把一個 run 擠出清單；送壞掉的 JSON，會留下一個其實沒有執行、卻一直顯示「執行中」的 run</td><td>會</td><td>會</td><td>接受（C）</td></tr>
+<tr><td class="n">J15</td><td>P2，低</td><td>沒有改變</td><td>滑鼠選取的文字在按 <code>Ctrl+C</code> 之前被 server 換掉；選取 Dataflow 多行時，每一行的開頭都是 server 給的文字（只在 Textual 的測試環境試過）</td><td>會</td><td>會</td><td>接受（C）</td></tr>
+</tbody></table></div><p>沒有找到嚴重而且尚未公開的問題。查過但不成立，或沒有跨越邊界的組合（J10、J12、J14）也寫在分析裡。</p>
+<h2>代價</h2><ul><li><b>每個請求都重新連線。</b>這讓期限可靠、關閉乾淨，但也是 J1、J2、J3 變寬與 J13 出現的共同原因。</li>
+<li><b>0.7.2 有 breaking change。</b>使用 <code>cantus.tui</code> Python API 的程式可能要改；在 Trio 底下不能再用（你決定維持 asyncio）。</li>
+<li><b>比較嚴格。</b>回應超過 1 MiB 的 server（大約 1,100 個 Tool）完全看不到；經過會壓縮的 tunnel 時，要先關掉壓縮。</li>
+<li><b>當掉的原因比較難找。</b>報告為了不洩漏密碼，拿掉了套件原本的訊息（你決定的）。</li>
+<li><b>看不到全部內容。</b>長清單與長文字會被截短，要看完整內容得用 <code>curl</code>。</li>
+<li><b>已知問題會跟著出去。</b>選擇 proxy 與 <code>localhost</code> 的方式這次沒有改（你的決定，OQ-027），但因為每次都重新連線，token 送錯對象的機會變多了；SOCKS proxy 中途斷線仍會讓 TUI 當掉；在 Python 3.10.0 到 3.10.6，server 送來巨大的數字會讓按鍵停住約 10 秒。</li>
+</ul><h2>證據表</h2><div class=wrap tabindex=0><table><thead><tr><th scope=col>主張</th><th scope=col>來源</th><th scope=col>等級</th></tr>
+</thead><tbody><tr><td>19 條 AC：5 條已驗證，14 條已驗證但有限制，沒有一條未驗證</td><td>上表。測試名稱逐一確認存在；判定根據各票的紀錄，由一個 agent 整理、主 session 核對。分類是這份報告的判斷</td><td class="warn">推論</td></tr>
+<tr><td>最後一次完整的真實終端機驗證：3.13 上 48 個情境，加上 <code>label</code>、<code>socks-crash</code>，以及 3.10 上四個 <code>quit-</code>，全部通過</td><td><code>reports/T-0057/stage8/run.txt</code>、<code>run-label.txt</code>、<code>run-socksio.txt</code>、<code>run-3.10.txt</code>（讀紀錄，這次沒有重跑）</td><td class="ok">已驗證</td></tr>
+<tr><td>那一次用的程式就是 <code>main</code> 上的程式</td><td><code>git diff 092fe53 HEAD -- cantus pyproject.toml</code> 沒有差異</td><td class="ok">已驗證</td></tr>
+<tr><td><code>main</code> 的 <code>2e2979f</code> 上四個 workflow 都通過</td><td><code>gh run list --branch main</code>：<code>test</code> 是 run 52041207227</td><td class="ok">已驗證</td></tr>
+<tr><td>全套測試 4,956 passed、4 skipped，分五組同時執行</td><td>2026-12-27 在這個分支以 <code>.venv/bin/python -m pytest</code> 執行，macOS、Python 3.13.11；輸出沒有留在版控</td><td class="ok">已驗證</td></tr>
+<tr><td>J13 的按鍵次數與時間；事件迴圈被占住 48%（0.7.1 是 0% 或 37%）</td><td><code>reports/close-out/chains-*.txt</code>、<code>lag-*.txt</code>、<code>exchange-main.txt</code></td><td class="ok">已驗證</td></tr>
+<tr><td>J16 的等待比例與最長時間</td><td><code>reports/close-out/chains-*.txt</code> 的 J16</td><td class="ok">已驗證</td></tr>
+<tr><td>J13 的原因是兩張票各自接受的事情相加</td><td><code>reports/T-0053/test-plan.md:97</code>，加上 T-0052 每個請求一條連線（<code>lag-*.txt</code> 的連線數）</td><td class="warn">推論</td></tr>
+<tr><td>0.7.1 的 8 種當掉方式都印出 token 或密碼，<code>main</code> 都沒有；server 把 token 當成 run id 送回來時仍會印出（J7）</td><td><code>reports/close-out/chains-*.txt</code> 的 J5、J7</td><td class="ok">已驗證</td></tr>
+<tr><td>J1 至 J4、J6、J8、J9、J11、J15 的「會」與「不會」</td><td><code>reports/close-out/chains-*.txt</code>、<code>selection-*.txt</code>；只在 loopback 上，同一個使用者</td><td class="ok">已驗證</td></tr>
+<tr><td><code>wide-permissions</code> 兩次超過 1 秒：1.41 與 1.02 秒</td><td><code>reports/T-0053/stage8/merged-build.txt</code>、<code>reports/T-0056/stage8/repeated.txt</code></td><td class="ok">已驗證</td></tr>
+<tr><td>1 MiB 大約等於 1,100 個 Tool</td><td><code>spec.en.md</code> 的 Further Notes，引用 <code>reports/tunnel-probe/</code></td><td class="warn">推論</td></tr>
+<tr><td>各處的「你核准過」「你決定過」</td><td>T-0049、T-0054、T-0057 的 Comments 與 <code>reports/T-0056/test-plan.md:5-14</code> 引用的原話，以及 2026-12-27 的各次回答；多數由協調 session 轉述</td><td class="ok">已驗證</td></tr>
+<tr><td>系統 proxy 與名稱改變的結果，在真的 Windows 或 macOS 設定上也一樣</td><td>由替代的查詢函式與 httpx 的程式碼推得，沒有改動電腦設定</td><td class="warn">推論</td></tr>
+<tr><td>OQ-026 的重新檢視條件：K8、K9、K10 依你確認過的讀法不成立；其餘只有 K5 照字面成立</td><td><code>review/chain-analysis.md</code> 的表；<code>reports/close-out/conditions-main.txt</code></td><td class="warn">推論</td></tr>
+<tr><td>T-0053 接住 <code>ssl.SSLError</code> 與 spec 不同；收尾之前沒有找到你核准的紀錄，2026-12-27 已接受（第 5 項）</td><td>T-0053 的票（Comments）、<code>reports/T-0053/test-plan.md:52-54</code>；「沒有找到」是搜尋的結果</td><td class="warn">推論</td></tr>
+</tbody></table></div><h2>這份報告不主張的事</h2><p>以下都沒有驗證：</p>
+<ul><li><b>Windows 與 Linux 的終端機。</b>紀錄裡沒有人在這兩個系統上動手操作過 <code>cantus tui</code>。CI 在 Ubuntu 跑測試；三個作業系統的安裝檢查不含 <code>tui</code> extra。</li>
+<li>macOS 上 tmux 以外的終端機，以及比 M1 慢的電腦。</li>
+<li>真的 proxy、真的系統 proxy 切換、真的名稱改變；PowerShell 與 cmd 的指令。</li>
+<li>第二個使用者帳號或第二台電腦。</li>
+<li>Textual 8.2.8 以外的版本（只有拖曳的測試在四個較舊的版本上跑過）；httpx 0.27.0 只跑過部分測試與情境。</li>
+<li>最重的資料在按下 <code>r</code> 之後，按鍵是否仍在 1 秒內：這個版本沒有量到，因為電腦不夠安靜。較早的 wheel（T-0055）最慢 0.93 秒，只剩 0.07 秒餘裕。自動刷新之後的這次有量，最慢 0.76 秒。</li>
+<li>用滑鼠選取文字時的按鍵速度、按住方向鍵捲動很長的表格。</li>
+<li>0.7.2 的安裝檔：它還不存在，這裡用的是由 <code>main</code> 建出來的 wheel，版本仍寫 0.7.1。</li>
+</ul><h2>你決定的八件事</h2><p>保留當時的問題與建議；你在 2026-12-27 回答「都照建議」。第 8 項在 T-0070 合入、兩張票的票檔都在 <code>main</code> 之後生效，由那個 PR 寫明 epic 已關閉。編號與弱點鏈分析相同（分析只列與弱點鏈有關的 1 到 4）。</p>
+<div class=wrap tabindex=0><table><thead><tr><th scope=col>#</th><th scope=col>問題</th><th scope=col>建議</th><th scope=col>理由</th><th scope=col>不決定的話</th></tr>
+</thead><tbody><tr><td class="n">1</td><td>J13 要不要開票，0.7.2 要不要等它？</td><td>開票。先修再發最好；要先發也可以，但要寫進已知問題</td><td>改動應該不大，但要涵蓋 <code>https</code> proxy 的連線</td><td>照規則不能關 epic</td></tr>
+<tr><td class="n">2</td><td>OQ-027 的例外要不要包含變寬後的 J1、J2，以及新的 J3？程式修正放哪裡？</td><td>包含；0.7.2 之後開一個小 epic 處理</td><td>J1、J2 的方向你在 12 月 25 日已經選好；J3 還沒有方向，由那個 epic 決定</td><td>J3 沒有票也沒有例外，不能關 epic</td></tr>
+<tr><td class="n">3</td><td>J6、J7、J9、J11、J15 要不要照條件接受？</td><td>接受</td><td>影響小，條件寫在分析裡</td><td>不能關 epic</td></tr>
+<tr><td class="n">4</td><td>K5 的重新檢視條件照字面成立了，要怎麼讀？</td><td>讀成「憑證從哪裡來，或 <code>--url</code> 以外多了送往別處的設計」，所以維持接受</td><td>指令的行為沒有變</td><td>K5 視為重新打開</td></tr>
+<tr><td class="n">5</td><td>五件由 session 決定、沒有單獨問過你的事：T-0053 多接住一種 TLS 錯誤（<code>ssl.SSLError</code>）；<code>wide-permissions</code> 兩次超過 1 秒歸因於電腦忙碌；AC-17 在 5.4 秒而不是 6.5 秒讀畫面；按 <code>q</code> 的瞬間仍可能送出一個請求；<code>bearer</code> 的 token 開頭可以有空白</td><td>五件都接受</td><td>影響都小，最後的版本也都通過</td><td>紀錄上留著沒有核准的偏離</td></tr>
+<tr><td class="n">6</td><td>0.7.2 的已知問題要不要補上 J3（以及 J13，如果不先修）？</td><td>要，各一句</td><td>發版的時候一起改，不另開票</td><td>使用者不會知道</td></tr>
+<tr><td class="n">7</td><td>流程提案要不要一次核准，用一張輕量票處理？</td><td>要，先做 P-1、P-11；P-17 在 0.7.2 之前</td><td>逐項建議在 <code>review/retrospective.md</code> 的表</td><td>規則維持現狀，不影響關閉</td></tr>
+<tr><td class="n">8</td><td>以上決定並記錄之後，可以關閉 epic 0005 嗎？</td><td>可以</td><td>交付的內容都在 <code>main</code></td><td>維持開啟</td></tr>
+</tbody></table></div><h2>後來才查到的事</h2><p>這些是第一次回答之後才查到，或當時沒有講清楚的。<b>你在 2026-12-27 回答「其餘未決的也都照建議接受」，所以 B 到 G 全部照建議接受。</b>A 是 J16，見 T-0070。下表保留當時的問題與建議。</p>
+<div class=wrap tabindex=0><table><thead><tr><th scope=col></th><th scope=col>問題</th><th scope=col>建議</th><th scope=col>理由</th><th scope=col>不決定的話</th></tr>
+</thead><tbody><tr><td class="n">B</td><td>J6 的其餘部分要不要接受？網址打錯時 token 會送到別台電腦；路徑或查詢字串裡的祕密會出現在當掉的報告裡</td><td>接受</td><td>要先打錯網址，而擋下它會連帶擋掉合法的網址；<code>cantus serve</code> 也不用這種寫法</td><td>不能關閉</td></tr>
+<tr><td class="n">C</td><td>J9、J11、J15 比較容易發生的情形要不要接受？500 個字元就能蓋掉名稱、假的步驟、一直呼叫讓步驟來不及顯示、複製多行</td><td>接受，重新檢視的條件也跟著擴大</td><td>J9 只影響呼叫者自己的 run；J11 會影響每個人看到的 run，但要能呼叫 Tool；J15 要先連到惡意 server</td><td>不能關閉</td></tr>
+<tr><td class="n">D</td><td>K5 在 Python 程式裡變寬，要不要接受？同一個程式有兩個 client 時，換了 token，第一台 server 也會收到；0.7.1 不會</td><td>接受</td><td>指令不受影響；升級指南與 CHANGELOG 已寫明，也有避開的方法</td><td>K5 在 Python 的部分維持打開，不能關閉</td></tr>
+<tr><td class="n">E</td><td>Python 3.10.0 到 3.10.6：server 送來 1 MiB 的巨大數字，按鍵會停約 10 秒，0.7.1 也一樣</td><td>接受到 v0.8.0</td><td>v0.8.0 預計需要 Python 3.12</td><td>使用者不會知道這個限制</td></tr>
+<tr><td class="n">F</td><td>還有三處由 session 決定、沒問過你：AC-01「重用的連線」的讀法、AC-08 少等的半秒、AC-17 至 AC-19 沒有保留的畫面</td><td>接受</td><td>功能都有其他測試或結果支持</td><td>紀錄上留著沒有核准的偏離</td></tr>
+<tr><td class="n">G</td><td>T-0069 修好之後，J13 剩下的情形：持有電腦信任的憑證機構，就能讓每次連線停約 0.35 秒，合計大約一半的時間（T-0069 量到 54%）；放進 <code>SSL_CERT_FILE</code> 的自簽憑證也可能算。T-0069 會禁止重新交握，否則會到 97%。這個大小是第一次回答之後才告訴你的，你回答「都照建議，繼續做」</td><td>接受</td><td>前提很難成立</td><td>T-0069 不知道要不要處理</td></tr>
+</tbody></table></div>
+</main></body></html>

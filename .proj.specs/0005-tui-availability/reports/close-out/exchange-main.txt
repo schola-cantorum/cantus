@@ -1,0 +1,11 @@
+###### main 2e2979f | OpenSSL 3.5.4 30 Sep 2025
+finite-field DHE that the client offers: DHE-RSA-AES256-GCM-SHA384, DHE-RSA-AES128-GCM-SHA256, DHE-RSA-AES256-SHA256, DHE-RSA-AES128-SHA256
+usual key exchange (control): client 0.001 s, server 0.001 s, done
+10,000 bits: client 0.744 s, server 0.748 s, done
+10,000 bits, a certificate that is not trusted: client 0.000 s, server 0.373 s, CERTIFICATE_VERIFY_FAILED
+10,000 bits, a client without DHE: client 0.000 s, server 0.000 s, NO_SHARED_CIPHER
+usual key exchange, a client without DHE: client 0.000 s, server 0.001 s, done
+an https:// proxy with the usual exchange (control), target http:/, the client's own context without DHE: longest hold 0.02 s
+an https:// proxy with the usual exchange (control), target https:/, the client's own context without DHE: longest hold 0.01 s
+an https:// proxy with 10,000 bits, target http:/, the client's own context without DHE: longest hold 0.74 s
+an https:// proxy with 10,000 bits, target https:/, the client's own context without DHE: longest hold 0.74 s

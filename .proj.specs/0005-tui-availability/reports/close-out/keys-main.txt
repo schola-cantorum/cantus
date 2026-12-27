@@ -1,0 +1,11 @@
+# keys.py (T-0056/measure) on the wheel of 2e2979f, for M4's 1 s; each run once
+# 2026-12-27 10:37, macOS-27.2.1-arm64-arm-64bit-Mach-O, Python 3.13.11; cantus/tui sha256 cbe92088ecaaf226, textual 8.2.8, rich 15.0.0
+r    140x40  NO RESULT: the machine was not quiet for five minutes; load 2.4, additions 0.119 s
+keys.py r 140x40 status 2
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+           ~~~~~~~~~~~~~~~~~~~~^^^
+# 2026-12-27 10:42, macOS-27.2.1-arm64-arm-64bit-Mach-O, Python 3.13.11; cantus/tui sha256 cbe92088ecaaf226, textual 8.2.8, rich 15.0.0
+poll 140x40  `3`: 0.67 / 0.69 / 0.76, over 1 s 0 of 10;  `5`: 0.23 / 0.23 / 0.30, over 1 s 0 of 10;  quiet: yes (load 2.4 -> 2.9, additions 0.078 -> 0.086 s)
+     `3` 0.67 0.74 0.69 0.68 0.76 0.67 0.75 0.68 0.74 0.68
+     `5` 0.23 0.23 0.30 0.23 0.23 0.23 0.24 0.23 0.23 0.30
+keys.py poll 140x40 status 0
