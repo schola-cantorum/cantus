@@ -2,7 +2,7 @@
 id: T-0067
 title: The Discord bot receives events up to 16 MiB, and says so when one is larger
 epic: 0002-serve-hardening
-status: review
+status: done
 blocked_by: []
 ---
 
