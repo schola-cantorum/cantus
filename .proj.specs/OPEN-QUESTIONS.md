@@ -1076,7 +1076,9 @@ own lightweight ticket (`docs/agents/workflow.md`, stage 9, "One branch, one tic
 ## OQ-024 — Does `docs/agents/review.md`'s chain rule get a written exception clause?
 
 **Deferred on:** 2026-12-06
-**Status:** open
+**Status:** resolved (2026-12-27)
+
+**Resolution.** Yes: `docs/agents/review.md`, "Epic close-out: chain analysis", since T-0071 (proposal P-14, adopted by the user on 2026-12-27). The user accepts the chain by name, and this file records what the user was told, what holds, where a reader of the product learns of it and what reopens it.
 
 **Reason.** C2's exception at epic 0001's close-out was a one-off with no clause behind it. A clause
 (who approves, what the record states, the revisit condition) is better written from more than one
@@ -1089,20 +1091,32 @@ case; epic 0002 now carries C2. Recorded by T-0031 from the retrospective's cand
   (`.proj.specs/0001-tool-rename-phase-one/review/chain-analysis.md:213-229`).
 - Added on 2026-12-23: the second case has come, and both conditions of "Revisit when" are met. Epic 0002 closes on sixteen exceptions (OQ-026, twelve; OQ-027,
   four). The user approved fifteen of them in two answers, **not case by case as "Blocks" below asks**, and of the last, K1's remainder, form (a) together with two other points in a third, forms (b) and (c) by themselves in a fourth, and the senders that had been left out by themselves in a fifth; and nothing but a person rereads their conditions. A clause is proposal P-14 of
-  `.proj.specs/0002-serve-hardening/review/retrospective.md`, which the user has not decided; so this stays open.
+  `.proj.specs/0002-serve-hardening/review/retrospective.md`, which the user had not decided then. (Decided on 2026-12-27; see Resolution.)
 
-**Blocks.** Nothing now; a second exception would need the user's approval case by case, as C2 did.
+**Blocks.** Nothing.
 
 **Not blocked.** Epic 0002's handling of C2.
 
-**Revisit when.** A second chain-analysis exception is proposed, or epic 0002's close-out. (Both happened on 2026-12-23; now: when the user decides P-14.)
+**Revisit when.** A second chain-analysis exception is proposed, or epic 0002's close-out. (Both happened on 2026-12-23; the user decided P-14 on 2026-12-27.)
 
 ---
 
 ## OQ-025 — Which of epic 0001's remaining retrospective proposals become rules or tickets?
 
 **Deferred on:** 2026-12-06
-**Status:** open
+**Status:** resolved (2026-12-27)
+
+**Resolution**, by T-0071, from the table of `.proj.specs/0005-tui-availability/review/retrospective.md` that the user adopted on 2026-12-27:
+- 1: a rule, `docs/agents/workflow.md`, stage 4 (P2 findings by id).
+- 7: closed with 1. Stage 6's rule on dispositions was there before; for other suggestions of stage 7 and of the push gate there is still no rule, and epic 0005 gave them one each without it.
+- 3: done for the TUI (T-0051); no general rule, decided per epic at stage 4.
+- 8: a rule, `workflow.md`, stage 8: evidence names its commit, later commits are listed, and the record says why a check is not run again.
+- 12: the note is dropped; the status is compared at the close-out.
+- 13: closed as not reproducible; reopened when it returns.
+- 14: closed; the documentation harness exists and grew (`tests/docs/`).
+- 16: a rule, `docs/agents/review.md`, stage 7: a note that a defect is "pre-existing" gets a disposition before the PR opens. With it, `workflow.md`, stage 6: an accepted cost names its unit and rate, also when it is "as before".
+
+- 11: the challenger gate exists. Of the rest the user adopted one point on 2026-12-27: a throwaway prototype comes first when a design depends on how a library behaves (`workflow.md`, stage 5). Fact checks before the stage-5 gate, a page-facts axis, scaling by ticket size and "the smallest change that meets the criterion" are not adopted (questions C1 to C5 of `.proj.specs/0000-maintenance/reports/T-0071/rules.md`).
 
 **Reason.** At the stage-5 gate of T-0031 (2026-12-06) the user deferred the proposals below, which
 no numbered decision covered: each needs either a tool that does not exist yet or experience from
@@ -1136,7 +1150,7 @@ inferred:
 
 **Not blocked.** Epics 0002 and 0003; each proposal can still be taken up by a ticket that needs it.
 
-**Revisit when.** The close-out retrospective of epic 0002 or 0003, whichever comes first.
+**Revisit when.** Nothing left to revisit.
 
 ---
 
@@ -1163,7 +1177,7 @@ The full texts of 1 to 4 are in T-0059; 5 and the coordinating session's own que
 K8. The eleven were approved together, unlike C2 of epic 0001, which was approved by itself.
 
 **Reason.** `docs/agents/review.md` wants a ticket for every chain that crosses a trust boundary before an epic is called done.
-It has no clause for exceptions; that is OQ-024. For these twelve the user decided on an exception all the same. This entry holds the terms, so that they are not only in the
+It has no clause for exceptions; that is OQ-024. (Since 2026-12-27 it has one, T-0071.) For these twelve the user decided on an exception all the same. This entry holds the terms, so that they are not only in the
 close-out's analysis. What each chain does, and its evidence: `.proj.specs/0002-serve-hardening/review/chain-analysis.md`.
 
 | Chain | Accepted risk, in one line | Reopens when |

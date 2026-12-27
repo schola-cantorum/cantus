@@ -14,6 +14,10 @@ This is an operator runbook, kept in English only.
 
 - [ ] **Open the site in a browser.** Click through the built site in both languages. The automated gates do not look at the rendered pages — confirm with your own eyes that they render and the links work.
 
+- [ ] **Type each quickstart's commands.** In an empty folder and a clean shell, type them in the order of the page, exactly as written. Set `UV_FIND_LINKS` (for `pip`, `PIP_FIND_LINKS`) to the folder of the wheel to be released, so that they install that one, and check the installed version. A page that pins an older version on purpose (Colab, 0.7.1) is typed with its own pin. Name what did not run, and what failed.
+
+- [ ] **Read the accepted risks again.** OQ-026 and OQ-028 in `.proj.specs/OPEN-QUESTIONS.md` list what the user accepted and what reopens each one. For every row, check whether its condition holds now. One that holds goes to the user before the release.
+
 - [ ] **Confirm the documentation-layout decisions still hold.** Check that superseded legacy `docs/` pages remain redirect stubs (not re-grown duplicates) and that the `llms.txt` references in `docs/llms-txt.md` still point at real files. These are judgement calls that drift silently if no one watches them.
 
 The interactive manual is not published at present, so it has no step here; see [`docs/interactive/README.md`](interactive/README.md).
