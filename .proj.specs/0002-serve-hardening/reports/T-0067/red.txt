@@ -1,0 +1,44 @@
+Failing output of each R row, before its code (base df5db23), websockets 14.2. After the code all of them pass.
+
+### row 1, on the unchanged client
+E   AssertionError: assert [('READY', 57...3d169c271e7')] == [('READY', 57...9af2cad5c07')]
+E
+E     Right contains one more item: ('TEST_EVENT', 2097152, '00c60d563c3b4162432aedc257cb81ee101a03bf66f025ee632d99af2cad5c07')
+E     Use -v to get more diff
+E   AssertionError: assert [('READY', 57...3d169c271e7')] == [('READY', 57...59204d71e97')]
+E
+E     Right contains one more item: ('TEST_EVENT', 16777216, '91473032adf86fcbbb82d858d8a595fcf355a5a94918968913e7959204d71e97')
+E     Use -v to get more diff
+E   AssertionError: assert [('READY', 57...3d169c271e7')] == [('READY', 57...9af2cad5c07')]
+E
+E     Right contains one more item: ('TEST_EVENT', 2097152, '00c60d563c3b4162432aedc257cb81ee101a03bf66f025ee632d99af2cad5c07')
+E     Use -v to get more diff
+E   AssertionError: assert [('READY', 57...3d169c271e7')] == [('READY', 57...59204d71e97')]
+E
+E     Right contains one more item: ('TEST_EVENT', 16777216, '91473032adf86fcbbb82d858d8a595fcf355a5a94918968913e7959204d71e97')
+E     Use -v to get more diff
+FAILED tests/serve/channels/test_realtime_reconnect.py::test_an_event_of_up_to_16_mib_arrives[asyncio-compressed-2 MiB]
+FAILED tests/serve/channels/test_realtime_reconnect.py::test_an_event_of_up_to_16_mib_arrives[asyncio-compressed-16 MiB]
+FAILED tests/serve/channels/test_realtime_reconnect.py::test_an_event_of_up_to_16_mib_arrives[asyncio-plain-2 MiB]
+FAILED tests/serve/channels/test_realtime_reconnect.py::test_an_event_of_up_to_16_mib_arrives[asyncio-plain-16 MiB]
+====================== 4 failed, 126 deselected in 0.74s =======================
+
+### row 2 (a guard), on the unchanged client: 2 passed
+
+### row 3, after the code of row 1
+E   AssertionError: assert 'larger than 16 MiB' in 'Discord Gateway unexpected error: sent 1009 (message too big) frame exceeds limit of 16777216 bytes; no close frame received'
+E   AssertionError: assert 'larger than 16 MiB' in 'Discord Gateway unexpected error: sent 1009 (message too big) frame with 16777217 bytes exceeds limit of 16777216 bytes; no close frame received'
+FAILED tests/serve/channels/test_realtime_reconnect.py::test_a_larger_event_is_named_as_the_cause[asyncio-compressed]
+FAILED tests/serve/channels/test_realtime_reconnect.py::test_a_larger_event_is_named_as_the_cause[asyncio-plain]
+================= 2 failed, 2 passed, 130 deselected in 0.93s ==================
+
+### row 7, before the pages changed
+E   AssertionError: docs/site/channels/discord.md: 0 points quote 'Discord sent an event larger than 16 MiB' in their heading
+E   AssertionError: docs/site/zh-tw/channels/discord.md: 0 points quote 'Discord sent an event larger than 16 MiB' in their heading
+E   AssertionError: docs/site/channels/discord.md: 0 points quote 'Discord sent an event larger than 16 MiB' in their heading
+E   AssertionError: docs/site/zh-tw/channels/discord.md: 0 points quote 'Discord sent an event larger than 16 MiB' in their heading
+FAILED tests/docs/test_discord_page.py::test_the_page_quotes_what_the_client_prints[asyncio-a large event-docs/site/channels/discord.md]
+FAILED tests/docs/test_discord_page.py::test_the_page_quotes_what_the_client_prints[asyncio-a large event-docs/site/zh-tw/channels/discord.md]
+FAILED tests/docs/test_discord_page.py::test_the_page_explains_a_large_event[docs/site/channels/discord.md]
+FAILED tests/docs/test_discord_page.py::test_the_page_explains_a_large_event[docs/site/zh-tw/channels/discord.md]
+========================= 4 failed, 20 passed in 0.67s =========================

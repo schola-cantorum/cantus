@@ -1,0 +1,10 @@
+commit e4c8982f5dc51c26002ee5f84c91eb55378bb772
+57a172bbeca34741b7141ff7e6a78d7578bdf1c712d407ad0fdaa8eda0de5a67  wheel/cantus_agent-0.7.1-py3-none-any.whl
+ProductName:		macOS ProductVersion:		27.2.1 BuildVersion:		26B131 arm64
+t313-ws14 cantus-agent 0.7.1 websockets 14.2 python 3.13.11 t313-ws14/lib/python3.13/site-packages/cantus/__init__.py _realtime.py sha256 178d5376f440f282
+t313-fresh cantus-agent 0.7.1 websockets 17.4 python 3.13.11 t313-fresh/lib/python3.13/site-packages/cantus/__init__.py _realtime.py sha256 178d5376f440f282
+t310-ws14 cantus-agent 0.7.1 websockets 14.2 python 3.10.19 t310-ws14/lib/python3.10/site-packages/cantus/__init__.py _realtime.py sha256 178d5376f440f282
+t310-fresh cantus-agent 0.7.1 websockets 16.1.1 python 3.10.19 t310-fresh/lib/python3.10/site-packages/cantus/__init__.py _realtime.py sha256 178d5376f440f282
+old313 cantus-agent 0.7.1 websockets 17.4 python 3.13.11 old313/lib/python3.13/site-packages/cantus/__init__.py _realtime.py sha256 7efdfcf513217d14
+old310 cantus-agent 0.7.1 websockets 16.1.1 python 3.10.19 old310/lib/python3.10/site-packages/cantus/__init__.py _realtime.py sha256 7efdfcf513217d14
+commit's _realtime.py sha256 178d5376f440f282
