@@ -9,6 +9,7 @@ One wheel, built from `a65ba75`, the last commit with a change of `cantus/`; wha
 | `control-2e2979f.txt` | the TLS scenarios before the change: `tls-usual` passes, the three with the costly exchange fail (keys took up to 0.79 s; now 0.06 s) |
 | `tls-*.1.txt` | the judged screens on 3.13 |
 | `lag.txt` | `probes/lag.py` with the installed wheel, 3.13 and 3.10: the event loop is never held, at most 0.034 s late; the costly chain of certificates included |
+| `leaving.txt` | A3: `probes/leaving_wheel.py`, the installed wheel outside the checkout, `q` and a crash while OpenSSL is at work, 3.13 and 3.10: 20 of 20 clean |
 | `plain.txt` | `probes/plain.py`: processor time with a plain `http` server on this computer, before and after |
 | `keys.txt` | `keys.py` of T-0056 with `r`: every run, also those without a result |
 
@@ -17,4 +18,4 @@ on the old build four with 80: none, the slowest 0.94 s, medians 0.82 to 0.83 s.
 
 **Plain `http`:** idle 1.53 to 1.69 % of a core before, 1.55 to 1.66 % after; 60 presses 4.25 to 4.29 s before, 4.12 to 4.29 s after.
 
-Not verified: other terminals; Windows and Linux beyond `test_leaving.py`, which CI runs there; a real `https` proxy or tunnel.
+Not verified at stage 8: other terminals; Windows and Linux. There `tests/tui/test_leaving.py` runs in CI, which is a stage-5 test of the checkout and not of a wheel (ADR-0018); a real `https` proxy or tunnel.

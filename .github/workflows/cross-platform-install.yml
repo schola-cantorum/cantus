@@ -12,6 +12,8 @@ on:
       - "scripts/smoke_install.sh"
       - ".github/workflows/cross-platform-install.yml"
       - "cantus/tui/**"
+      - "cantus/cli.py"
+      - "tests/tui/conftest.py"
       - "tests/tui/loopback.py"
       - "tests/tui/test_leaving.py"
 

@@ -7,7 +7,9 @@ it waits for something that only the event loop does, so that a call on the even
 from __future__ import annotations
 
 import asyncio
+import socket
 import ssl
+import struct
 import threading
 from collections.abc import Callable
 from pathlib import Path
@@ -44,7 +46,10 @@ def at_work() -> list[threading.Thread]:
 
 
 class Held:
-    """The client's calls of one method of ``ssl.SSLObject`` begin, and go on only when they are let go."""
+    """The client's calls of one method of ``ssl.SSLObject`` begin, and go on only when they are let go.
+
+    Those of one connection, counted from 1, or with ``connection`` 0 those of every connection.
+    """
 
     def __init__(self, monkeypatch: pytest.MonkeyPatch, method: str, connection: int = 1) -> None:
         self.begun, self.let_go = threading.Event(), threading.Event()
@@ -56,7 +61,7 @@ class Held:
                 return real(tls, *args)
             if tls not in seen:
                 seen.append(tls)
-            if len(seen) == connection:
+            if connection in (0, len(seen)):
                 self.begun.set()
                 self.in_vain |= not self.let_go.wait(IN_VAIN)
             return real(tls, *args)
@@ -157,6 +162,57 @@ async def test_after_a_call_that_was_given_up_requests_fail_and_then_work_again(
         thread.join(10)
         assert await client.snapshot() == OK
         await client.aclose()
+
+
+async def test_of_several_requests_at_once_only_one_call_is_left(tls: ssl.SSLContext, monkeypatch: pytest.MonkeyPatch) -> None:
+    """However many requests are given up together, OpenSSL is at work for one of them; the others were waiting for their turn."""
+    async with serve(loopback.answers, tls) as server:
+        client = IntrospectionClient(f"https://localhost:{server.port}", timeout=1)
+        held = Held(monkeypatch, "do_handshake", connection=0)
+        results = await asyncio.gather(*(client.snapshot() for _ in range(4)))
+        left = at_work()
+        held.let_go.set()
+        for thread in left:
+            thread.join(10)
+
+        assert results == [FetchResult(ok=False, error="ConnectTimeout: not connected within 1 s")] * 4
+        assert len(left) == 1
+        assert await client.snapshot() == OK
+        await client.aclose()
+
+
+async def test_one_client_does_not_wait_for_another(tls: ssl.SSLContext, monkeypatch: pytest.MonkeyPatch) -> None:
+    async with serve(loopback.answers, tls) as server:
+        url = f"https://localhost:{server.port}"
+        held = Held(monkeypatch, "do_handshake")
+        first = asyncio.create_task(ask(url))
+        await asyncio.wait_for(held.has_begun(), 10)
+        assert await ask(url) == OK
+        assert not held.let_go.is_set() and not held.in_vain, "the first one was still held"
+        held.let_go.set()
+        assert await first == OK
+
+
+def test_a_call_that_ends_after_its_event_loop_says_nothing(tls: ssl.SSLContext, monkeypatch: pytest.MonkeyPatch) -> None:
+    said: list[Any] = []
+    monkeypatch.setattr(threading, "excepthook", said.append)
+    held = Held(monkeypatch, "do_handshake")
+
+    async def leaves() -> None:
+        async with serve(loopback.answers, tls) as server:
+            client = IntrospectionClient(f"https://localhost:{server.port}")
+            asking = asyncio.create_task(client.snapshot())
+            await asyncio.wait_for(held.has_begun(), 10)
+            await client.aclose()
+            await asking
+
+    asyncio.run(leaves())
+    (thread,) = at_work()
+    held.let_go.set()
+    thread.join(10)
+
+    assert not thread.is_alive()
+    assert said == []
 
 
 async def test_later_requests_fail_at_once(tls: ssl.SSLContext, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -282,7 +338,14 @@ async def _hangs_up(peer: Peer) -> None:
     peer.writer.close()
 
 
-FAILURES = ["not trusted", "another host", "no common suite", "no TLS", "hangs up"]
+async def _resets(peer: Peer) -> None:
+    """Closes so that the client gets a reset and not an end of the stream."""
+    await peer.reader.read(65536)
+    peer.writer.get_extra_info("socket").setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+    peer.writer.transport.abort()
+
+
+FAILURES = ["not trusted", "another host", "no common suite", "no TLS", "hangs up", "resets"]
 
 
 @pytest.mark.parametrize("route", ["server", "proxy"])
@@ -296,7 +359,7 @@ async def test_an_error_is_the_one_of_httpcore(
     if failure == "no common suite":  # these need another kind of key
         context.maximum_version = ssl.TLSVersion.TLSv1_2
         context.set_ciphers("DHE-RSA-AES128-GCM-SHA256")
-    scripts = {"no TLS": loopback.not_tls, "hangs up": _hangs_up}
+    scripts = {"no TLS": loopback.not_tls, "hangs up": _hangs_up, "resets": _resets}
 
     async with serve(scripts.get(failure, loopback.answers), None if failure in scripts else context) as server:
         url = f"https://localhost:{server.port}"

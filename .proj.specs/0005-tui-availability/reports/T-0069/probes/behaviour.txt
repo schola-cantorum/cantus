@@ -1,3 +1,5 @@
+"main": cantus/ of 19ae3c0. "prototype": prototype.diff on it. "prototype-1": its first form, without the wait; not kept. "T-0069": cantus/ of a65ba75, the final one.
+
 ###### main | darwin 3.13.11 OpenSSL 3.5.4 30 Sep 2025
 a request to a usual server, median of 200: 3.5 ms
 1000 requests beside others that are cancelled: {'ok': 1000}

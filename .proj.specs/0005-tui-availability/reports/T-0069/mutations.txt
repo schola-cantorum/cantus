@@ -1,44 +1,54 @@
- 1 control passes: control, nothing changed; test_client_tls.py: 27 passed
+cantus/ of a65ba75, the tests of the commit that has this file; Python 3.13.11, darwin
+
+ 1 control passes: control, nothing changed; test_client_tls.py: 32 passed
  2 control passes: control, nothing changed; test_framing.py: 26 passed
  3 control passes: control, nothing changed; test_no_secret.py: 18 passed, 500 deselected
  4 control passes: control, nothing changed; test_leaving.py: 2 passed
- 5 CAUGHT: only the handshake is made in a thread; test_client_tls.py: 4 failed, 3 passed, 20 deselected
+ 5 CAUGHT: only the handshake is made in a thread; test_client_tls.py: 4 failed, 3 passed, 25 deselected
      AssertionError: assert {'do_handshak...read': {True}} == {'do_handshak...ite': {False}}
      AssertionError: the event loop was held
- 6 CAUGHT: the stream behind a proxy is not taken over; test_client_tls.py: 1 failed, 4 passed, 22 deselected
+ 6 CAUGHT: the stream behind a proxy is not taken over; test_client_tls.py: 1 failed, 4 passed, 27 deselected
      AssertionError: the event loop was held
- 7 CAUGHT: a given-up call counts for ever; test_client_tls.py: 3 failed, 24 deselected
+ 7 CAUGHT: a given-up call counts for ever; test_client_tls.py: 3 failed, 29 deselected
      AssertionError: assert FetchResult(o..., status=None) == FetchResult(o...e, status=200)
- 8 CAUGHT: a given-up call is not remembered; test_client_tls.py: 2 failed, 25 deselected
+ 8 CAUGHT: a given-up call is not remembered; test_client_tls.py: 2 failed, 30 deselected
      AssertionError: assert [FetchResult(..., status=200)] == [FetchResult(... status=None)]
- 9 CAUGHT: no wait for a given-up call; test_client_tls.py: 1 failed, 26 deselected
+ 9 CAUGHT: no wait for a given-up call; test_client_tls.py: 1 failed, 31 deselected
      AssertionError: assert FetchResult(o..., status=None) == FetchResult(o...e, status=200)
-10 CAUGHT: each request has a second of its own; test_client_tls.py: 1 failed, 26 deselected
+10 CAUGHT: each request has a second of its own; test_client_tls.py: 1 failed, 31 deselected
      AssertionError: it waited
-11 CAUGHT: the lock is made once; test_client_tls.py: 1 failed, 26 deselected
+11 CAUGHT: the lock is made once; test_client_tls.py: 1 failed, 31 deselected
      RuntimeError: RuntimeError at cantus.tui.client:404 > cantus.tui.client:448 > contextlib:214 > httpx._client:1
-12 CAUGHT: an error of TLS is not turned into httpcore's; test_client_tls.py: 6 failed, 4 passed, 17 deselected
+12 CAUGHT: an error of TLS is not turned into httpcore's; test_client_tls.py: 6 failed, 6 passed, 20 deselected
      AssertionError: assert FetchResult(o..., status=None) == FetchResult(o..., status=None)
      assert FetchResult(o..., status=None) == FetchResult(o..., status=None)
-13 CAUGHT: the end of the stream neither; test_client_tls.py: 4 failed, 6 passed, 17 deselected
+13 CAUGHT: a reset neither; test_client_tls.py: 2 failed, 10 passed, 20 deselected
+     anyio.BrokenResourceError: BrokenResourceError at cantus.tui.client:404 > cantus.tui.client:448 > contextlib:2
+14 CAUGHT: the end of the stream neither; test_client_tls.py: 4 failed, 8 passed, 20 deselected
      anyio.EndOfStream: EndOfStream at cantus.tui.client:404 > cantus.tui.client:448 > contextlib:214 > httpx._clie
-14 CAUGHT: another context is used; test_client_tls.py: 1 failed, 26 deselected
+15 CAUGHT: no lock; test_client_tls.py: 1 failed, 31 deselected
+     assert 4 == 1
+16 CAUGHT: one lock for all clients; test_client_tls.py: 1 failed, 31 deselected
+     AssertionError: the first one was still held
+17 CAUGHT: a thread that ends after its loop raises; test_client_tls.py: 1 failed, 31 deselected
+     AssertionError: assert [_thread._Exc...6137982976)>)] == []
+18 CAUGHT: another context is used; test_client_tls.py: 1 failed, 31 deselected
      AssertionError: assert [{'verify_mod...2: 771>, ...}] == [{'verify_mod...2: 771>, ...}]
-15 CAUGHT: no thread to be had ends the app; test_client_tls.py: 1 failed, 26 deselected
+19 CAUGHT: no thread to be had ends the app; test_client_tls.py: 1 failed, 31 deselected
      RuntimeError: RuntimeError at cantus.tui.client:404 > cantus.tui.client:448 > contextlib:214 > httpx._client:1
-16 CAUGHT: another httpcore ends the app; test_client_tls.py: 1 failed, 26 deselected
+20 CAUGHT: another httpcore ends the app; test_client_tls.py: 1 failed, 31 deselected
      AttributeError: AttributeError at cantus.tui.client:404 > cantus.tui.client:448 > contextlib:214 > httpx._clie
-17 CAUGHT: an exception leaves as it is; test_no_secret.py: 18 failed, 500 deselected
+21 CAUGHT: an exception leaves as it is; test_no_secret.py: 18 failed, 500 deselected
      AssertionError: assert ('cantus.tui._tls:' in 'made by the test')
      AssertionError: assert {'password', 'token', 'user'} == set()
      AssertionError: assert {'token'} == set()
-18 CAUGHT: the thread is no daemon; test_leaving.py: 2 failed
+22 CAUGHT: the thread is no daemon; test_leaving.py: 2 failed
      AssertionError: OpenSSL was still at work at the end of 0 of 10 runs
-19 CAUGHT: no turn for the event loop; test_framing.py: 1 failed, 25 deselected
+23 CAUGHT: no turn for the event loop; test_framing.py: 1 failed, 25 deselected
      assert 0 >= 49
-20 CAUGHT: the spaces are not forgotten at a new line; test_framing.py: 12 failed, 12 passed, 2 deselected
+24 CAUGHT: the spaces are not forgotten at a new line; test_framing.py: 12 failed, 12 passed, 2 deselected
      httpcore.RemoteProtocolError: an answer that would cost too much to read
-21 CAUGHT: the spaces are counted again at each piece; test_framing.py: 8 failed, 16 passed, 2 deselected
+25 CAUGHT: the spaces are counted again at each piece; test_framing.py: 8 failed, 16 passed, 2 deselected
      httpcore.RemoteProtocolError: an answer that would cost too much to read
-22 CAUGHT: the whole line is searched again at each piece; test_framing.py: 1 failed, 25 deselected
-     assert 0.857277625 < (4 * 0.0578333329999996)
+26 CAUGHT: the whole line is searched again at each piece; test_framing.py: 1 failed, 25 deselected
+     assert 0.6672463750000002 < (4 * 0.04758158400000001)

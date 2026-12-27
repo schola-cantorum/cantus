@@ -242,8 +242,9 @@ itself: the [TUI page](../site/tui.md#when-a-server-sends-a-lot) has the command
   work, `q` included. With a server that sends very much, a key can still take a moment right after a refresh.
   `r` does nothing while a refresh is running.
 - The work for an encrypted connection runs in a thread of its own, because an `https://` server or proxy
-  can ask for a key exchange that takes most of a second. Over `https://` the other side can still keep one
-  processor core busy and leave the dashboard without data; press `q` to leave.
+  can ask for a key exchange that takes most of a second. With an `https://` URL or an `https://`
+  proxy, the other side can still keep one processor core busy and leave the dashboard without data; press
+  `q` to leave.
 - The time between two refreshes is counted from the start of the dashboard, not from the end of the first
   refresh. A refresh that is due while another one runs is left out.
 - When you move to another run, the Inspector shows its header and `(loading…)` until the steps come. If you

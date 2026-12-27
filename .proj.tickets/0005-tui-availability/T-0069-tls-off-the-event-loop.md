@@ -14,7 +14,7 @@ Shared rules: `.proj.specs/0005-tui-availability/ticket-rules.md`. This ticket h
 
 ## Deliverable
 
-OpenSSL works for `cantus tui` in a thread. The keys work whatever a TLS server or proxy asks for, and no server is lost by it. Reading an answer costs less, and lets the keys in between two reads.
+OpenSSL works for `cantus tui` in a thread. The keys work whatever a TLS server or proxy asks for, and no server that `main` reaches with usual answers is lost by it. Reading an answer costs less, and lets the keys in between two reads.
 
 ## Acceptance criteria
 
@@ -61,19 +61,22 @@ See the test plan.
 
   | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
   |---|---|---|---|---|
-  | `IntrospectionClient` over TLS, rows 1 to 8 | `tests/tui/test_client_tls.py` (27), `test_no_secret.py` (18 new) | 98 % of `_tls.py`, lines and branches; 13 mutations caught | A1, A4, A5 | `timeout` of `start_tls`, which this client never sets |
+  | `IntrospectionClient` over TLS, rows 1 to 8 | `tests/tui/test_client_tls.py` (32), `test_no_secret.py` (18 new) | 98 % of `_tls.py`, lines and branches; 17 mutations caught | A1, A4, A5 | `timeout` of `start_tls`, which this client never sets |
   | `cantus tui` in a console, rows 9 and 10 | `tests/tui/test_leaving.py`, in CI on three systems | one mutation caught | A3 | what is printed on Windows |
   | `Framing`, `look_at_what_it_reads`, rows 11 to 13 | `tests/tui/test_framing.py` (26); there before: `test_client_answers.py` | 100 % of `_framing.py`; 4 mutations caught | A6 | - |
   | both pages, row 14 | `tests/docs/test_tui_page.py` | red before the pages | A7 | the prose, row 15, is judged in the reviews |
   | keys in a real terminal | the harness, stage 8 | the TLS scenarios fail on `2e2979f` | A2 | - |
 
-  18 mutations and four controls: `reports/T-0069/mutations.txt`. Red on `main`: `red-green.txt`. Full suite, Python 3.13, macOS, in parts: 5022 passed, 4 skipped.
+  22 mutations and four controls: `reports/T-0069/mutations.txt`. Red on `main`: `red-green.txt`. Full suite, Python 3.13, macOS, in parts: FULLCOUNT.
 - Stage 6: `reports/T-0069/stage6.md`. Stage 7: `review/security-T-0069.md`, nothing of medium severity or above. No finding is open.
 - **Stage 8** (`reports/T-0069/stage8/README.md`), the wheel of `a65ba75` in tmux on one Mac: with the costly key exchange, from a server and from an `https://` proxy, the data is shown and a key takes at most 0.06 s; before, up to 0.79 s. All default scenarios pass on 3.13; on 3.10 with httpx 0.27.0 one fails as before this ticket.
   `keys.py` with `r`: one press of 120 on the new build just over 1 s, in the first run; in turn with the old build no difference.
 - **Costs that are accepted,** to be named when the merge is asked for:
-  - 0.6 ms more for each `https` request (2 or 3 for each refresh, every 2 s), and a thread for each call into OpenSSL; nothing for `http`.
+  - 0.6 to 1.0 ms more for each `https` request with a small answer (2 or 3 for each refresh, every 2 s). It grows with the number of calls into OpenSSL, because each has a thread. The coordinating session measured about 3.5 to 5 ms of processor time more
+    for a refresh over `https`, 0.2 to 0.3 % of a core. Nothing for `http`.
   - While a hostile `https` server or proxy is asked, one processor core is busy and data can be missing; the keys work.
   - A private method of anyio is overridden. If a later 4.x stops calling it, TLS is back on the event loop without a word to users; our tests fail.
-  - OpenSSL may still be at work when the program ends: seen 195 times on three systems, always clean; it cannot be ruled out that one ends badly.
+  - OpenSSL may still be at work when the program ends: seen 215 times on three systems, always clean; it cannot be ruled out that one ends badly.
 - 2026-12-27, the user on the first version's limit and its ban on renegotiation: 「都照建議，繼續做」. Both went with that version.
+- 2026-12-27, after the coordinating session's own check of `21d72a3` (the product held; its record is not in the repository): five tests more, for the lock, two clients, a call that ends after its event loop, and a reset in the handshake; four mutations more; two paths more in the workflow; texts. No change of `cantus/`.
+  - **A3 at stage 8** (`stage8/leaving.txt`): the installed wheel of `a65ba75`, outside the checkout, on macOS with Python 3.13 and 3.10, 20 runs with `q` and with a crash, OpenSSL at work at the end of each: clean. On Linux and Windows A3 is shown by a stage-5 test in CI that runs the checkout, not by stage 8 (ADR-0018).

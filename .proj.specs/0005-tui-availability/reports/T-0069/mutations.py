@@ -27,7 +27,12 @@ MUTATIONS = [  # what, file, old, new, test file, the tests that have to fail
      T_TLS, ("fail_at_once",)),
     ("the lock is made once", TLS, "if self._loop is not loop:", "if self._loop is None:", T_TLS, ("one_event_loop_after",)),
     ("an error of TLS is not turned into httpcore's", TLS, "anyio.EndOfStream, ssl.SSLError)", "anyio.EndOfStream)", T_TLS, ("the_one_of_httpcore",)),
-    ("the end of the stream neither", TLS, "(anyio.BrokenResourceError, anyio.EndOfStream, ", "(", T_TLS, ("the_one_of_httpcore",)),
+    ("a reset neither", TLS, "(anyio.BrokenResourceError, anyio.EndOfStream, ", "(anyio.EndOfStream, ", T_TLS, ("the_one_of_httpcore",)),
+    ("the end of the stream neither", TLS, "(anyio.BrokenResourceError, anyio.EndOfStream, ", "(anyio.BrokenResourceError, ", T_TLS, ("the_one_of_httpcore",)),
+    ("no lock", TLS, "        async with self._turn:", "        if True:", T_TLS, ("only_one_call_is_left",)),
+    ("one lock for all clients", CLIENT, "        self._threads = Threads()\n", "        self._threads = type(self).__dict__.get('_one') or Threads()\n        type(self)._one = self._threads\n",
+     T_TLS, ("does_not_wait_for_another",)),
+    ("a thread that ends after its loop raises", TLS, "with suppress(RuntimeError):", "with suppress(ZeroDivisionError):", T_TLS, ("ends_after_its_event_loop",)),
     ("another context is used", TLS, "ssl_context=ssl_context,", "ssl_context=ssl.create_default_context(cafile=__import__('os').environ['SSL_CERT_FILE']),", T_TLS, ("context_that_was_given",)),
     ("no thread to be had ends the app", TLS, "            except RuntimeError as exc:  # the system", "            except ZeroDivisionError as exc:  # the system", T_TLS, ("no_thread",)),
     ("another httpcore ends the app", CLIENT, "    except (AttributeError, TypeError) as exc:  # another httpcore", "    except TypeError as exc:  # another httpcore", T_TLS, ("without_the_parts",)),
@@ -66,5 +71,7 @@ def run(number, mutation):
     return f"{number:2} {verdict}: {what}; {pathlib.Path(tests).name}: {last}" + "".join(f"\n     {re.sub('0x[0-9a-f]+', '0x…', one)}" for one in why[:3])
 
 
+commit = subprocess.run(["git", "log", "-1", "--format=%h", "--", "cantus"], capture_output=True, text=True, check=True).stdout.strip()
+print(f"cantus/ of {commit}, the tests of the commit that has this file; Python {sys.version.split()[0]}, {sys.platform}\n")
 with ThreadPoolExecutor(4) as pool:
     print("\n".join(pool.map(run, range(1, 99), CONTROLS + MUTATIONS)))

@@ -1,3 +1,6 @@
+What was measured, by the label of each part. "main": cantus/ of 19ae3c0, the same as at 2e2979f. "all calls in threads": the first form of the prototype, without the wait for a given-up call; it was not kept.
+"the handshake alone in a thread": a prototype that was not kept. "with the wait of decision 3": prototype.diff on 19ae3c0. "T-0069, as reviewed": cantus/ of a65ba75, the final one.
+
 ###### main | darwin, Python 3.13.11 | OpenSSL 3.5.4 30 Sep 2025 | httpx 0.29.0, httpcore 1.0.9
 usual       | held   0%, longest 0.008 s | up · cantus 9 runs 1 · running 0 · completed
 dhe         | held  49%, longest 1.078 s | up · cantus 9 runs 1 · running 0 · completed

@@ -1,3 +1,5 @@
+macOS, Python 3.13.11, OpenSSL 3.5.4. "main": cantus/ of 19ae3c0. "this change": cantus/ of a65ba75, the final one.
+
 main       | usual            |   0.12 kB a request (240 kB in 2000, 240 a second) | TLS objects at most 33
 main       | refused handshake |  -0.01 kB a request (-16 kB in 2000, 361 a second) | TLS objects at most 15
 this change | usual            |   0.22 kB a request (448 kB in 2000, 210 a second) | TLS objects at most 18

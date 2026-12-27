@@ -1,3 +1,5 @@
+The first two parts: the first form of the prototype on cantus/ of 19ae3c0, before the wait for a given-up call; it was not kept. The last part: 2127ab6. The final wheel: ../stage8/leaving.txt.
+
 The prototype, against the server with DHE; `thread 1` means that OpenSSL was still at work at the end of the program.
 
 `cantus tui` in a pseudo-terminal, `q` at a random moment, 1.2 to 3 s after the start:

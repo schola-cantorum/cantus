@@ -178,8 +178,8 @@ def test_the_page_says_which_intervals_work(page: str, least: str, status: str) 
 @pytest.mark.parametrize(
     ("page", "sentence"),
     [
-        (_PAGES[0], "Over `https://` the other side can still keep one processor core busy and leave the dashboard without data; press `q` to leave."),
-        (_PAGES[1], "使用 `https://` 時，對方仍可能讓一個 CPU 核心很忙，也讓畫面沒有資料；按 `q` 就能離開。"),
+        (_PAGES[0], "With an `https://` URL or an `https://` proxy, the other side can still keep one processor core busy and leave the dashboard without data; press `q` to leave."),
+        (_PAGES[1], "使用 `https://` 網址或 `https://` proxy 時，對方仍可能讓一個 CPU 核心很忙，也讓畫面沒有資料；按 `q` 就能離開。"),
     ],
 )
 def test_the_page_says_what_an_https_server_can_still_do(page: str, sentence: str) -> None:

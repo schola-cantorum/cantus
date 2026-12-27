@@ -1,3 +1,5 @@
+Installed wheels. base: 2e2979f. new: a65ba75.
+
 base       | Python 3.13.11 | idle 1.69% of a core | used 4.26 s for 60 presses
 new        | Python 3.13.11 | idle 1.66% of a core | used 4.25 s for 60 presses
 base       | Python 3.13.11 | idle 1.53% of a core | used 4.29 s for 60 presses
