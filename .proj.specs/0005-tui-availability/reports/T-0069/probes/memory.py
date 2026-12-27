@@ -1,7 +1,8 @@
 """T-0069: what a request leaves in memory. usage: <env>/bin/python -I memory.py <label> <folder with cantus/>
 
 Resident memory of the process after 500 and after 2500 requests (given up: 200 and 800), so that what the start takes does not count.
-"given up": every request is cancelled while its handshake is worked on for 10 ms, and the call ends by itself.
+"given up": every request is cancelled after 6 ms, and each handshake is worked on for 10 ms; so it is given up, or it was still waiting
+for the one before.
 """
 
 import asyncio

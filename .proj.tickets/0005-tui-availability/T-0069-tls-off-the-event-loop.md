@@ -31,9 +31,9 @@ OpenSSL works for `cantus tui` in a thread. The keys work whatever a TLS server 
 The records of the close-out point here for J13 and decision G.
 
 - **Who:** whoever is at the other end of a TLS connection of the TUI: with an `https://` URL, or with an `https://` proxy that the environment or the system names, also for an `http://` URL.
-- **Size before,** event loop held, `main` at `19ae3c0`, Python 3.13 and 3.10 (`probes/lag.txt`): the costly key exchange 49 to 57 %, up to 1.7 s at a time; the costly chain of certificates (decision G), which needs a certificate authority that the computer trusts, 53 and 52 %.
-- **After:** 0 % for each of them, at most 0.013 s at a time.
-- **What stays:** the other end can keep one processor core busy and leave the dashboard without data. After a request was given up, Health says `down` until the work that it left is done. The keys and `q` work.
+- **Size before,** event loop held, `main` at `19ae3c0`, Python 3.13 and 3.10 (`probes/lag.txt`): the costly key exchange 47 to 57 %, up to 1.7 s at a time; the costly chain of certificates (decision G), which needs a certificate authority that the computer trusts, 53 and 52 %.
+- **After:** 0 % for each of them, at most 0.013 s at a time (measured with the code as reviewed at stage 6; stage 8 has the final wheel).
+- **What stays:** the other end can keep one processor core busy and leave the dashboard without data. When the work that a given-up request left goes on for more than a second, requests fail until it is done, and Health can say `down`. The keys and `q` work.
 
 ## Stage 8
 
@@ -54,14 +54,14 @@ See the test plan.
 - 2026-12-27, **the test plan is settled by the coordinating session** at `e29ef2d`; the user has not read it.
 - 2026-12-27, **trial of the exit** (pull request 126, `2127ab6`): Linux, macOS and Windows, Python 3.10 and 3.13 each, 36 runs, OpenSSL at work in the thread at the end of every one (OpenSSL 3.5, and 1.1.1 with 3.10 on macOS and Windows): `q` status 0, a crash status 1, terminal as before,
   no message of the interpreter. On Windows what is printed is not seen, only the status, the console's modes and what `faulthandler` catches. The run before it failed on Windows in the test's own set-up, before the program had started.
-- **Contract items** (ticket-rules, section 2), against 0.7.1; all are in the guide and the CHANGELOG:
+- **Contract items** (ticket-rules, section 2), against 0.7.1; in the guide and the CHANGELOG, but for the text of a system without threads:
   - The TLS of `cantus tui` and of `IntrospectionClient` is worked on in daemon threads, one call at a time for a client. One that was given up can go on after `aclose()`; it does not keep Python from ending.
   - `FetchResult.error` can be `ConnectError: the last TLS connection is still being worked on`, when a call that was given up more than a second ago still goes on. Not a constant. If the system has no thread left: `ConnectError: can't start new thread`. Other errors have the texts they had.
 - **Stage 5 coverage report**
 
   | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
   |---|---|---|---|---|
-  | `IntrospectionClient` over TLS, rows 1 to 8 | `tests/tui/test_client_tls.py` (26), `test_no_secret.py` (18 new) | 98 % of `_tls.py`, lines and branches; 13 mutations caught | A1, A4, A5 | `timeout` of `start_tls`, which this client never sets |
+  | `IntrospectionClient` over TLS, rows 1 to 8 | `tests/tui/test_client_tls.py` (27), `test_no_secret.py` (18 new) | 98 % of `_tls.py`, lines and branches; 13 mutations caught | A1, A4, A5 | `timeout` of `start_tls`, which this client never sets |
   | `cantus tui` in a console, rows 9 and 10 | `tests/tui/test_leaving.py`, in CI on three systems | one mutation caught | A3 | what is printed on Windows |
   | `Framing`, `look_at_what_it_reads`, rows 11 to 13 | `tests/tui/test_framing.py` (26); there before: `test_client_answers.py` | 100 % of `_framing.py`; 4 mutations caught | A6 | - |
   | both pages, row 14 | `tests/docs/test_tui_page.py` | red before the pages | A7 | the prose, row 15, is judged in the reviews |

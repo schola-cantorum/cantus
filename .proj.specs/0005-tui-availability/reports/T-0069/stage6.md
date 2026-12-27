@@ -9,7 +9,7 @@ Base `19ae3c0`, reviewed at `932b27a` (2026-12-27). Two fresh `harness-reviewer`
 | S1, C1 (P1) | the ticket says that the contract items are in the CHANGELOG; they are not | fixed: three items there |
 | S2, C2 (P1) | the records of the close-out point to T-0069, which does not say the conditions and the size | fixed: a section of the ticket with who, before, after, and what stays; the certificate chain is measured in `lag.txt` |
 | C3 | two requests that wait for a given-up call wait one after the other, 2 s together; running requests wait too | fixed: the second counts from the moment the call was given up, so all get their answer together and later ones at once. That running requests are met too is in the guide |
-| C4 | no test for it, nor for the value of 1 s | a test for "at once" and one with two requests at the same time; the value itself has none: it would measure time |
+| C4 | no test for it, nor for the value of 1 s | a test for "at once", which the code before fails; one with two requests at the same time, which it would pass; the value itself has none: it would measure time |
 | S3, C5 | "about half of the time" is the figure of `main`, not of 0.7.1 | fixed: no share in the CHANGELOG |
 | S4 | a later anyio falls back without a word | stays: settled by the coordinating session (decision 2); the docstring of `_tls.py` says it |
 | S5 | `undo()` takes the fixture's settings back too | fixed |
@@ -24,3 +24,8 @@ Base `19ae3c0`, reviewed at `932b27a` (2026-12-27). Two fresh `harness-reviewer`
 | C10 | `can't start new thread` is a new text | in the contract list |
 | C11 | some routes are read only | true: SOCKS (by hand in `test_client_answers.py` where `socksio` is installed), a server behind an `http://` proxy (existing tests, not for the threads) |
 | both | the user has not read the plan | true, and said in the plan; the coordinating session asks for the merge |
+
+## The fixes, reviewed
+
+One fresh `harness-reviewer`, Spec axis, on the diff `932b27a` to `a65ba75` (reading only): the product code is clean; one P1 and six P2 in texts and records. All are taken in: the contract list says which text is in the ticket only; the CHANGELOG says that a request waits first; 27 tests; 47 % as the
+lowest figure before; when Health can say `down`; what `memory.py` cancels; which test shows the difference. The commits after that change texts and records, no product code.
