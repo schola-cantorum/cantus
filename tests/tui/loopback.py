@@ -238,7 +238,7 @@ def only_dhe(folder: Path, bits: int = 2048) -> tuple[Path, ssl.SSLContext]:
     numbers = b"".join(_der(2, n.to_bytes(n.bit_length() // 8 + 1, "big")) for n in (modulus, 2))
     group = base64.encodebytes(_der(0x30, numbers)).decode()
     (folder / "dh.pem").write_text(f"-----BEGIN DH PARAMETERS-----\n{group}-----END DH PARAMETERS-----\n")
-    context.load_dh_params(folder / "dh.pem")
+    context.load_dh_params(str(folder / "dh.pem"))  # Windows takes no Path
     return public, context
 
 

@@ -16,6 +16,7 @@ import sys
 import tempfile
 import threading
 import time
+import traceback
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -102,7 +103,7 @@ def url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
 
 def environment() -> dict[str, str]:
     kept = {k: v for k, v in os.environ.items() if "PROXY" not in k.upper() and not k.startswith("CANTUS_SERVE")}
-    return {**kept, "CANTUS_ROOT": str(ROOT), "TERM": "xterm-256color", "NO_COLOR": "1"}
+    return {**kept, "CANTUS_ROOT": str(ROOT), "PYTHONPATH": str(ROOT), "TERM": "xterm-256color", "NO_COLOR": "1"}
 
 
 def in_a_pseudo_terminal(command: list[str], key: str, begun: Path) -> dict[str, object]:
@@ -147,8 +148,9 @@ def in_a_new_console(command: list[str], key: str, begun: Path) -> dict[str, obj
     """The same on Windows. What is printed there cannot be read from here; the console's settings can."""
     told = begun.with_name("told")
     helper = [sys.executable, str(Path(__file__)), str(told), key, str(begun), *command]
-    subprocess.run(helper, env=environment(), creationflags=subprocess.CREATE_NEW_CONSOLE, timeout=90, check=True)  # type: ignore[attr-defined]
+    subprocess.run(helper, env=environment(), creationflags=subprocess.CREATE_NEW_CONSOLE, timeout=90)  # type: ignore[attr-defined]
     result: dict[str, object] = json.loads(told.read_text())
+    assert "failed" not in result, result["failed"]  # nobody sees what the helper prints
     return result
 
 
@@ -158,7 +160,6 @@ def _helper(told: str, key: str, begun: str, *command: str) -> None:
     from ctypes import wintypes
 
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined]
-    import msvcrt
 
     class Key(ctypes.Structure):
         _fields_ = [("down", wintypes.BOOL), ("repeat", wintypes.WORD), ("code", wintypes.WORD), ("scan", wintypes.WORD),
@@ -167,8 +168,10 @@ def _helper(told: str, key: str, begun: str, *command: str) -> None:
     class Record(ctypes.Structure):
         _fields_ = [("type", wintypes.WORD), ("key", Key)]
 
-    with open("CONIN$", "r+b", buffering=0) as keyboard, open("CONOUT$", "r+b", buffering=0) as screen:
-        handles = [wintypes.HANDLE(msvcrt.get_osfhandle(one.fileno())) for one in (keyboard, screen)]  # type: ignore[attr-defined]
+    kernel.CreateFileW.restype = wintypes.HANDLE
+    read_and_write, shared, existing = 0xC0000000, 3, 3
+    handles = [wintypes.HANDLE(kernel.CreateFileW(name, read_and_write, shared, None, existing, 0, None)) for name in ("CONIN$", "CONOUT$")]
+    with open("CONIN$", "rb", buffering=0) as keyboard, open("CONOUT$", "wb", buffering=0) as screen:
 
         def modes() -> list[int]:
             values = []
@@ -232,4 +235,7 @@ def test_it_ends_cleanly_while_openssl_is_at_work(how: str, key: str, status: in
 
 
 if __name__ == "__main__":
-    _helper(*sys.argv[1:])
+    try:
+        _helper(*sys.argv[1:])
+    except BaseException:
+        Path(sys.argv[1]).write_text(json.dumps({"failed": traceback.format_exc()}))
