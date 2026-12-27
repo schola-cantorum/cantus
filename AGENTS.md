@@ -184,12 +184,13 @@ PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest -q   # CLI tests spawn `c
 .venv/bin/ruff check .
 .venv/bin/mypy cantus
 bash scripts/check_no_dev_paths.sh
-python3 scripts/verify-project.py   # collaboration structure; needs Python 3.11+
+<path of a Python 3.11 or later> scripts/verify-project.py   # collaboration structure
 npm run docs:build                  # VitePress documentation site
 ```
 
 Run Python from the repository root with `.venv/bin/python`: a bare `python -c` there can import
-the local `cantus/` source instead of the installed package.
+the local `cantus/` source instead of the installed package. `python` and `python3` can be shell aliases
+(for example of `uv run`, which makes an environment of its own), so call an interpreter by its path.
 
 ## Reference
 

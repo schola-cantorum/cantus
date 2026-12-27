@@ -2,9 +2,9 @@
 id: T-0071
 title: Apply the adopted process proposals of the retrospectives of epics 0002 and 0005
 epic: 0000-maintenance
-status: todo
+status: done
 blocked_by: []
-lightweight_reason: Changes AGENTS.md, CLAUDE.md, files under docs/agents/, docs/DOCS_RELEASE_SIGNOFF.md, the security-review and implement skill text in both runtime trees with docs/agents/skill-sources.json, OPEN-QUESTIONS.md and records only; no change to cantus/ runtime behaviour or public API.
+lightweight_reason: Changes AGENTS.md, files under docs/agents/, docs/DOCS_RELEASE_SIGNOFF.md, OPEN-QUESTIONS.md and records only; no change to cantus/ runtime behaviour or public API.
 ---
 
 ## Context
@@ -34,3 +34,8 @@ The rules stand in the documents that the sessions read, and OQ-024 and OQ-025 c
 
 - 2026-12-27, **opened by the user's decision.** Question: 「Epic 0005 的八項收尾決定都照建議嗎？」, below a table of the eight with a recommendation, a reason and what happens without a decision. Answer: 「都照建議」 (2026-12-27, in the close-out's session). The row said: 「流程提案」, recommendation 「用一張輕量票處理，先做 P-1、P-11；P-17 在 0.7.2 之前」.
 - After that answer, reviews changed the wording of the rows of P-2, P-6, P-11, Q-4 and of OQ-025's observations 11 and 16 (`retrospective.md`). The user has not seen the new wording; it is shown with the sentences of this ticket.
+- 2026-12-27, **the work.** Every rule, its place, what differs from the adopted text, what was not written and why, the questions for the user and the challenger's objections: `.proj.specs/0000-maintenance/reports/T-0071/rules.md`. `CLAUDE.md` and the four skill files did not need a change.
+- **When the rules begin.** `workflow.md:10-11` says it for that file: stages not yet started, so also the later stages of T-0069 and T-0070. For the other files no rule says it; none is added here (ST-32 was dropped).
+- **Criteria.** A1: P-1 met; P-11 but for "no number before its run", cut, and three questions (B, F, G). A2 met. A3 met but for the cuts of question G; the link of P-16 is question A, because it changes a hard rule. A4 met. A5: OQ-024 resolved; OQ-025 closed but for observation 11, which is question C. A6: the list was read, `rules.md`. The new sentences are in the pull request for the user.
+- **Stage 5.** No test and no code changes, so there is no table of tests; the sentences are prose, judged at stage 6. **Stage 7** does not run: no workflow, dependency or guard script changes. **Stage 8:** the only behaviour a rule claims, that `UV_FIND_LINKS` makes a page's command install the new wheel, was tried (`rules.md`).
+- Stage 6: `.proj.specs/0000-maintenance/reports/T-0071/stage6.md`.

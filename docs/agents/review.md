@@ -126,6 +126,10 @@ Reviewers will disagree. The **user** adjudicates. Do not resolve a disagreement
 among subagents, and do not have a fifth agent arbitrate: present both positions and their evidence,
 then wait.
 
+A finding closed by a ruling and not by a change of the spec records what the ruling lets through, in a
+sentence the user can judge. A row of `traceability.md` (after the last round, of the ticket's test
+plan) tries the worst input it allows.
+
 ## Security review
 
 ### Stage 7: per-ticket, diff-scoped
@@ -135,6 +139,10 @@ findings and verify those fixes; a fix that changes a shipped file also gets the
 [workflow.md](workflow.md#fixes-after-stage-6-or-7). Claude's built-in command has the same name;
 explicitly load the project file so both runtimes apply the same scope and policy.
 The parent captures the diff and persists the report; delegated reviewers stay read-only.
+
+A rejection that rests on "no path does this" has been run by the main session, or is recorded in the
+report as "read only": triaged for this ticket, and taken up by the next chain analysis or release
+review. A check about credentials covers every auth mode.
 
 If this project's domain makes some findings expected rather than defects — a security-training
 range, a deliberately vulnerable fixture, a red-team target — define that distinction here before
@@ -153,4 +161,6 @@ spec lists (a stage-2 gate in [workflow.md](workflow.md#stage-2--write-the-spec)
 trust boundary?
 
 **Output:** written to `.proj.specs/<epic>/review/chain-analysis.md`. A chain that crosses a trust
-boundary opens a ticket before the epic is called done.
+boundary opens a ticket before the epic is called done, or the user accepts it, by name, as an
+exception. The exception goes into `OPEN-QUESTIONS.md` with what the user was told, what holds, where a
+reader of the product learns of it, and what reopens it.

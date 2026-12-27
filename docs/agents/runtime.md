@@ -173,7 +173,8 @@ pid and log files never enter Git.
 
 One writer owns a ticket checkout. Concurrent implementations use separate ticket
 branches/worktrees. Independent readers may share a checkout only while the writer
-keeps its captured review surface stable. Do not automatically create a reviewer
+keeps its captured review surface stable; a mutation run is a write, so it waits until every reviewer of
+the checkout has reported, or runs in a copy. Do not automatically create a reviewer
 worktree: its default starting ref might omit the change being reviewed.
 
 Use the project `handoff` skill to create the transfer document in `.proj.handoffs/`.

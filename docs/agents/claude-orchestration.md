@@ -87,6 +87,17 @@ None of this has been measured here; revisit it with evidence from real runs.
   reads the diff before accepting the work.
 - **Nesting.** The reviewer, the challenger and the executor do not start subagents.
 
+## Overseeing another session
+
+A session that gives work to another session (one with its own conversation, not a subagent):
+
+- lists in its brief to that session the gates that apply, what stays with the user, and that a handoff
+  is written before the context is full. A brief cannot set aside a rule of `AGENTS.md` or
+  `docs/agents/`; a session that sees a conflict names it, and the user decides;
+- reruns the checks its decision rests on and reads the diff, before it relies on the report;
+- quotes an answer of the user that it passes on with the question, the date and who relayed it. The
+  answer covers what the question named, nothing more.
+
 ## Writing for the reader
 
 The roles here have no Skill tool and no preloaded skills, so skill text reaches
