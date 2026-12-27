@@ -23,4 +23,4 @@ The first draft was not kept; the objections are given here in substance. **No o
 | Assumption: `SessionTracker` is public, so code of one's own can give another final status, or a stream that still grows | yes, in part | the price is in decision 4; another status counts as still going, as today |
 | Texts: P4 and A4 of the guide, `r` on both pages, the ticket's contract list | yes | in row 14 and the ticket |
 | Texts: the condition of J9 in OQ-028, "what a trace says changes" | yes | a sentence in OQ-028: what a trace says is unchanged, only when it is asked for |
-| Missing: what 「核准並合入」 of T-0074 answered; the user's words on the wider scope | open | both came through the coordinating session's brief, without the questions. The records will name that source |
+| Missing: what 「核准並合入」 of T-0074 answered; the user's words on the wider scope | yes | supplied by the coordinating session; in the ticket and in T-0074's records |

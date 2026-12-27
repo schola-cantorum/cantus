@@ -1,8 +1,9 @@
-# T-0070 test plan (second draft, not approved yet)
+# T-0070 test plan (approved, second draft)
 
 Ticket: `.proj.tickets/0005-tui-availability/T-0070-steps-not-asked-again.md`. Base: `6a686bc`.
 
-**The approval is the user's own** and is asked for in this ticket's session or passed on by the coordinating session. No test and no product code before it.
+**Approved by the user on 2026-12-27,** at `03823b6`, before any test and any product code; in the coordinating session, which relayed it. Question: 「要核准 T-0070 的測試計畫（包含上面的畫面改變與代價），開始實作嗎？」 Answer: 「核准，開始實作」.
+Shown above the question: decisions 1 to 4 as far as they can be seen, the sense of both texts, the extra `Enter`, what the first request still costs (30 dashboards included, by calculation), the old steps that another server's run can show, and that the corrections for T-0074 and the line on Colab and the manual are in this pull request. **They have not read the plan itself.** The merge stays with the user.
 `challenger.md` holds the challenger's report on the first draft and the answer to each objection.
 
 ## Measured with a prototype

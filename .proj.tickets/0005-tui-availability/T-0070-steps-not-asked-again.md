@@ -2,7 +2,7 @@
 id: T-0070
 title: Steps of a finished run that were too large or late are not asked for again at every refresh
 epic: 0005-tui-availability
-status: processing
+status: review
 blocked_by: [T-0053, T-0055, T-0069]
 ---
 
@@ -51,7 +51,8 @@ See the test plan.
 
 ## Comments
 
-- 2026-12-27, **decision of the user,** in the coordinating session. Question: 「「超大紀錄拖慢 server」這個問題，要照建議開票，並在 0.7.2 之前修好嗎？」 Answer: 「照建議開票」. The user was told later that the scope also covers a request that times out, and that such a run then needs `Enter`. No spec and no stage 3; the test plan and the merge need the user's own approval.
+- 2026-12-27, **decision of the user,** in the coordinating session. Question: 「「超大紀錄拖慢 server」這個問題，要照建議開票，並在 0.7.2 之前修好嗎？」 Answer: 「照建議開票」. The user was told afterwards, the same day, that the scope also covers a request that times out, and that such a run then needs `Enter`; no question was put then, the approval of the test plan covers it. No spec and no stage 3; the test plan and the merge need the user's own approval.
+- 2026-12-27, **the test plan is approved by the user** at `03823b6`, relayed by the coordinating session: 「核准，開始實作」. The question and what was shown are in the plan.
 - **Contract items** (ticket-rules, section 2), against 0.7.1; to be completed when the ticket closes:
   - After `timed out` or `response too large` the app does not call `workflow()` again at a refresh, for a run that has ended or while `snapshot()` fails.
   - `InspectorPane.show_run()` gets two new texts in `problem`. `FetchResult.error` is unchanged.

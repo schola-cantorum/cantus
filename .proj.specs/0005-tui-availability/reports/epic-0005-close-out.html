@@ -13,17 +13,17 @@ code{font:.87em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:
 @media (max-width:640px){main{padding:24px 16px 64px}h1{font-size:1.5rem}}a{color:var(--acc)}</style></head><body><main>
 <h1>Epic 0005「TUI availability」收尾報告</h1>
 <p class="mut">2026-12-27，以 <code>main</code> 的 <code>2e2979f</code> 為準。票 T-0049、T-0052 至 T-0057、T-0068，加上 prefactor T-0051。文中的 <code>reports/</code>、<code>review/</code> 都在 <code>.proj.specs/0005-tui-availability/</code> 底下。</p>
-<div class="answer"><p><b>這個 epic 交付了 spec 要求的內容，所有決定都已經有答案，你也同意關閉。T-0069 與 T-0070 都屬於這個 epic，票檔也要在 <code>main</code> 上，所以等 T-0070 合入之後才關閉。</b></p>
-<p>19 條驗收條件中，5 條已驗證，14 條已驗證但有限制，沒有一條完全沒驗證。收尾時找到兩條要幾張票合起來才看得出來的弱點鏈。J13：惡意的 <code>https</code> server 可以讓按鍵一直很慢，你已決定用 T-0069 在 0.7.2 之前修。J16：一次參數名稱非常大的 Tool 呼叫，只要那個 run 在游標所在的列（例如第一列），正在看的 dashboard 就會一直拖慢 <code>cantus serve</code>；你已決定用 T-0070 在 0.7.2 之前修。</p>
+<div class="answer"><p><b>這個 epic 交付了 spec 要求的內容，所有決定都已經有答案，你也同意關閉。條件已經確認：B 到 D 都有紀錄，T-0069 與 T-0070 的票檔都在 <code>main</code> 上。epic 0005 隨 T-0070 的 PR（#128）合入而關閉。</b></p>
+<p>19 條驗收條件中，5 條已驗證，14 條已驗證但有限制，沒有一條完全沒驗證。收尾時找到兩條要幾張票合起來才看得出來的弱點鏈。J13：惡意的 <code>https</code> server 可以讓按鍵一直很慢，已由 T-0069 修好。J16：一次參數名稱非常大的 Tool 呼叫，只要那個 run 在游標所在的列（例如第一列），正在看的 dashboard 就會一直拖慢 <code>cantus serve</code>；已由 T-0070 修好，還剩下什麼寫在那張票裡。</p>
 </div>
 <h2>補記：2026-12-27 的決定</h2><p>問題是「Epic 0005 的八項收尾決定都照建議嗎？」，你回答「都照建議」。紀錄在 <code>OPEN-QUESTIONS.md</code> 的 OQ-026 至 OQ-028 與下列票裡。之後查到的 B 到 G，你回答「其餘未決的也都照建議接受」。這些回答都不包含合入任何 PR。</p>
 <ul><li>J13：T-0069，由另一個 session 處理，0.7.2 等它。你在協調 session 也說過「J13 照建議開票，在 0.7.2 之前修好」。</li>
-<li>J16：T-0070，在 T-0069 之後、0.7.2 之前修。你在協調 session 回答「照建議開票」；當時的問題是「「超大紀錄拖慢 server」這個問題，要照建議開票，並在 0.7.2 之前修好嗎？」。</li>
+<li>J16：T-0070，在 T-0069 之後、0.7.2 之前修，已完成。你在協調 session 回答「照建議開票」；當時的問題是「「超大紀錄拖慢 server」這個問題，要照建議開票，並在 0.7.2 之前修好嗎？」。</li>
 <li>J1、J2、J3：納入 OQ-027 的例外，0.7.2 之後開一個小 epic。</li>
 <li>J6、J7、J9、J11、J15：接受，條件在 OQ-028。</li>
 <li>K5：對 <code>cantus tui</code> 指令維持接受。</li>
 <li>五件原本沒有單獨問過你的事：接受，寫在各票的 Comments。當時的表格只寫「列在報告」，項目名稱只出現在這份報告。</li>
-<li>CHANGELOG 有兩處要在 0.7.2 之前更正，都由 T-0070 的 PR 處理：已知問題補上 J3；第 69 行說當掉時不再印出 <code>--url</code> 裡的密碼，說得太滿，J6 與 J7 的情形仍會印出。</li>
+<li>CHANGELOG 有兩處要在 0.7.2 之前更正，已由 T-0070 的 PR 更正：已知問題補上 J3；第 69 行說當掉時不再印出 <code>--url</code> 裡的密碼，說得太滿，J6 與 J7 的情形仍會印出。</li>
 <li>流程提案：T-0071。先做 P-1、P-11，P-17 在 0.7.2 之前。</li>
 </ul><h2>這份報告要回答什麼</h2><p>三件事：學生得到了什麼、證據在哪裡、能不能關。依 <code>docs/agents/review.md</code>，跨越信任邊界的弱點鏈要先有票，epic 才能稱為完成。發佈 0.7.2 是另一個步驟，有自己的 gate（ADR-0013），這裡沒有開始。</p>
 <h2>學生得到了什麼</h2><ul><li><b>等待回應慢的 server 時，按鍵照常有作用。</b>可以切換分頁、暫停，也能按 <code>q</code> 離開；例外見 J13。以前遇到很慢的 server，連 <code>q</code> 都沒有反應。</li>
@@ -110,7 +110,7 @@ code{font:.87em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:
 <li>最重的資料在按下 <code>r</code> 之後，按鍵是否仍在 1 秒內：這個版本沒有量到，因為電腦不夠安靜。較早的 wheel（T-0055）最慢 0.93 秒，只剩 0.07 秒餘裕。自動刷新之後的這次有量，最慢 0.76 秒。</li>
 <li>用滑鼠選取文字時的按鍵速度、按住方向鍵捲動很長的表格。</li>
 <li>0.7.2 的安裝檔：它還不存在，這裡用的是由 <code>main</code> 建出來的 wheel，版本仍寫 0.7.1。</li>
-</ul><h2>你決定的八件事</h2><p>保留當時的問題與建議；你在 2026-12-27 回答「都照建議」。第 8 項在 T-0070 合入、兩張票的票檔都在 <code>main</code> 之後生效，由那個 PR 寫明 epic 已關閉。編號與弱點鏈分析相同（分析只列與弱點鏈有關的 1 到 4）。</p>
+</ul><h2>你決定的八件事</h2><p>保留當時的問題與建議；你在 2026-12-27 回答「都照建議」。第 8 項在 T-0070 合入、兩張票的票檔都在 <code>main</code> 之後生效；條件已在那個 PR（#128）確認，epic 隨它合入而關閉。編號與弱點鏈分析相同（分析只列與弱點鏈有關的 1 到 4）。</p>
 <div class=wrap tabindex=0><table><thead><tr><th scope=col>#</th><th scope=col>問題</th><th scope=col>建議</th><th scope=col>理由</th><th scope=col>不決定的話</th></tr>
 </thead><tbody><tr><td class="n">1</td><td>J13 要不要開票，0.7.2 要不要等它？</td><td>開票。先修再發最好；要先發也可以，但要寫進已知問題</td><td>改動應該不大，但要涵蓋 <code>https</code> proxy 的連線</td><td>照規則不能關 epic</td></tr>
 <tr><td class="n">2</td><td>OQ-027 的例外要不要包含變寬後的 J1、J2，以及新的 J3？程式修正放哪裡？</td><td>包含；0.7.2 之後開一個小 epic 處理</td><td>J1、J2 的方向你在 12 月 25 日已經選好；J3 還沒有方向，由那個 epic 決定</td><td>J3 沒有票也沒有例外，不能關 epic</td></tr>

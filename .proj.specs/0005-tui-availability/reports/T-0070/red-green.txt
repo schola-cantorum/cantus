@@ -1,0 +1,38 @@
+Red and green of T-0070, Python 3.13, tests/tui/test_not_asked_again.py; the numbers in front count equal lines.
+== row 1, red (6a686bc)
+   1 8 failed 
+   8 AssertionError: assert ['r0', 'r0'] ['r0']
+== row 1, green
+   1 8 passed 
+== row 3, red
+   2 - e too large; cannot be shown, and is not asked for again.
+   2 - timed out; not asked again. Press Enter to try again.
+   1 4 failed, 8 deselected 
+   2 AssertionError: assert 'run r0 · too...\n\ntimed out' 'run r0 · too...to try again.'
+   2 AssertionError: assert 'run r0 · too...nse too large' 'run r0 · too...ed for again.'
+== rows 1 and 3, green
+   1 12 passed 
+== row 2, red
+   1 8 failed, 12 deselected 
+   4 AssertionError: assert 1 (1 + 1)
+   4 AssertionError: assert 2 (2 + 1)
+== rows 1 to 3, green
+   1 20 passed 
+== row 4, red
+   1 2 failed, 20 deselected 
+   2 AssertionError: assert False
+== rows 1 to 4, green
+   1 22 passed 
+== row 4b, red
+   1 8 failed, 22 deselected 
+   8 AssertionError: assert ['r0', 'r0'] ['r0']
+== rows 1 to 4b, green
+   1 30 passed 
+== all rows, green
+   1 67 passed 
+== row 13, red
+E   AssertionError: docs/site/tui.md
+E   AssertionError: docs/site/tui.md
+2 failed, 30 passed 
+== row 13, green
+32 passed 

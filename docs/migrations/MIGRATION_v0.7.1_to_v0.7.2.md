@@ -26,7 +26,7 @@ If you only use the command, read the entries that begin with C. The others are 
 client, the app or the panes, tests included.
 
 These risks **remain**. The [TUI page](../site/tui.md#the-three-authentication-modes) says how to avoid the first
-two. What is said of the token is also true of a user name and password in `--url`.
+three. What is said of the token is also true of a user name and password in `--url`.
 
 - With an `http://` URL, a proxy that your environment or system settings name can receive your token. 0.7.2
   reads these settings at every request, so on Windows and macOS a system proxy that is turned on while the
@@ -34,6 +34,9 @@ two. What is said of the token is also true of a user name and password in `--ur
 - Another program can receive the token when you write `localhost`, or when it takes the port after your server
   has stopped. 0.7.2 connects again for every request, so a program that starts to listen on `[::1]` while the
   dashboard runs receives it more easily than with 0.7.1.
+- With an `http://` URL that has a name in it, the token goes to wherever the name leads. 0.7.2 looks the name up at
+  every request, so if it leads elsewhere while the dashboard runs, the computer there gets the token. Use `https://`,
+  or `127.0.0.1` for a server on your own computer.
 - What a server sends back is shown on the screen, your token included. Connect only to a server you trust,
   and look at the screen before you share it.
 - With a SOCKS proxy, the dashboard can still crash when the connection breaks, also with `socksio`
@@ -250,6 +253,11 @@ itself: the [TUI page](../site/tui.md#when-a-server-sends-a-lot) has the command
 - When you move to another run, the Inspector shows its header and `(loading…)` until the steps come. If you
   press Enter on the run that is already shown, its old steps stay until the new ones come. The header follows
   each refresh, so for a moment it can be newer than the steps.
+- When a run has ended and its steps are too large or late, the dashboard no longer asks for them at each
+  refresh, because each request can keep the server busy for everybody. The Inspector says so. Press Enter there,
+  or select the run anew, to ask once more; `r` does not. Steps that are already on the screen stay there when a later
+  request is late. A run with very large steps can still slow the server down when a dashboard asks for them for
+  the first time.
 - After a refresh the highlight stays on its row while that row has the same id, also when several runs share
   it; otherwise it follows the run. When the run is no longer shown, the highlight goes to the first row, and
   the Inspector follows. Without any run the Inspector shows `(no session selected)`.
@@ -745,7 +753,8 @@ app crashes, it cancels every call.
   yet come on top, and `aclose()` can be called while they run. What a cancelled call still answers is dropped.
 - The app sets no time limit for your calls, and starts no other refresh before the last one has ended. Give
   each call a limit, catch the timeout, and return a result: an exception would end the app
-  ([A2](#an-exception-of-your-client-arrives-as-workerfailed-a2)). With `TIMED_OUT` the panes say `timed out`. Do
+  ([A2](#an-exception-of-your-client-arrives-as-workerfailed-a2)). With `TIMED_OUT` the panes say `timed out`, and after
+  `TIMED_OUT` or `TOO_LARGE` the steps of a run that has ended are not asked for again at a refresh. Do
   the same for the errors of your HTTP library, such as a refused connection, with a text of your own in `error`:
   the report of a crash can show your token.
 
@@ -882,7 +891,11 @@ followed: ['run-1']
 - A key, a click or `move_cursor()` still posts the event and still selects. Several moves that the app hears of
   together send one request, for the last. An event for the same row, such as another column, sends none.
 - A refresh asks for the steps of the selected run once at most, and not at all while a request for them is on
-  its way. In 0.7.1 it asked up to three times.
+  its way, nor after they were too large or late, if the run has ended or the refresh brought no list. In 0.7.1 it
+  asked up to three times.
+- `CantusTUI` now binds `enter`. The key asks again for such steps in the Inspector; at any other time it goes on, to
+  a `key_enter()` of your subclass for example. A binding of your own for `enter` replaces it, and then the Inspector's
+  `Press Enter to try again` is not true.
 - The steps are drawn only while the cursor is still on their run. If your code moves the cursor inside
   `prevent(DataTable.RowHighlighted)`, the Inspector follows at the next refresh, `r` or Enter.
 
@@ -1042,6 +1055,8 @@ My tools
 - The app calls `InspectorPane.show_run()` more often: with `LOADING_TEXT`, a new constant of
   `cantus.tui.widgets`, as `problem` while the steps are on their way, and again with the same `data` when only
   the header changes. An override must not change `data` in place.
+- For the steps of a run that has ended, `problem` is a whole sentence that begins with `TIMED_OUT` or `TOO_LARGE`, not
+  the constant alone. Compare with `startswith()`.
 
 ## The installation
 
