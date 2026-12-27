@@ -28,6 +28,7 @@ CASES = {
     "50": (50, 3, True, 2), "200": (200, 3, True, 5), "small": (0, 3, True, 1), "second": (50, 3, False, 1),
     "one-50": (50, 1, True, 1), "ten-50": (50, 10, True, 2), "late-200": (200, 3, True, 5),
 }
+ENTER = {"50", "200"}  # after the measuring one user asks again
 LATE = {"late-200"}  # the dashboards are open before the call is made, so they can see the run while it is going
 
 
@@ -90,6 +91,13 @@ def case(name):
                 chains.say("Inspector", " / ".join(line for line in body[at:at + 5] if line)[:200] if at is not None else "nothing")
                 terminal.press("1")
             time.sleep(0.5)
+            if name in ENTER:
+                time.sleep(3)  # the measuring is over; nobody asks now
+                terminals[0].press("5", "Enter")
+                chains.say("Enter in the Inspector: `(loading…)` within 1 s", terminals[0].until("(loading", 1))
+                chains.say("then the text again", terminals[0].until("not asked", 15))
+                terminals[0].press("1")
+                terminals[0].until("Sessions", 2)
             chains.say(f"dashboards that say up: {sum('up ·' in t.screen() for t in terminals)}")
         finally:
             for terminal in terminals:

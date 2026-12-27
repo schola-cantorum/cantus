@@ -50,7 +50,7 @@ E   AssertionError: docs/site/tui.md
    1 77 passed 
 == row 13, each page by itself, red (pages of 6a686bc)
 AssertionError: assert '`timed out; not asked again. Press Enter to try again.`' in '# `cantus tui` — Terminal Observability Dashboard\n\n`cantu
-AssertionError: assert '`timed out; not asked again. Press Enter to try again.`' in '# `cantus tui` — 終端機觀測儀表板\n\n`cantus tui` �
+AssertionError: assert '`timed out; not asked again. Press Enter to try again.`' in '# `cantus tui` — 終端機觀測儀表板\n\n`cantus tui` 
 AssertionError: assert '`response too large; cannot be shown, and is not asked for again.`' in '# `cantus tui` — Terminal Observability Dashboar
 AssertionError: assert '`response too large; cannot be shown, and is not asked for again.`' in '# `cantus tui` — 終端機觀測儀表板\n\n`ca
 FAILED tests/docs/test_tui_page.py::test_the_page_quotes_what_the_inspector_shows_when_it_does_not_ask_again[asyncio-late-docs/site/tui.md]
@@ -58,3 +58,8 @@ FAILED tests/docs/test_tui_page.py::test_the_page_quotes_what_the_inspector_show
 FAILED tests/docs/test_tui_page.py::test_the_page_quotes_what_the_inspector_shows_when_it_does_not_ask_again[asyncio-too large-docs/site/tui.md]
 FAILED tests/docs/test_tui_page.py::test_the_page_quotes_what_the_inspector_shows_when_it_does_not_ask_again[asyncio-too large-docs/site/zh-tw/tui.md]
 4 failed, 30 deselected 
+== after the review of the fixes, red (53a1747)
+   1 1 failed, 2 passed, 75 deselected 
+   1 AssertionError: assert False
+== all rows, green
+   1 78 passed 

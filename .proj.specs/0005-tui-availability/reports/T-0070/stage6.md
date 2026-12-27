@@ -31,3 +31,15 @@
 | F4 | The guide's N4 and C1 promise more for `--url` than J6 allows | fixed |
 | F8 | Criteria of the frozen spec that read differently now are not named | fixed: in the ticket and the evidence report |
 | F10 | The chain analysis does not cover the last two tickets' findings | fixed: read against the chains, a sentence in "The closing" |
+
+## Review of the fixes
+
+One fresh `harness-reviewer` on `c30784f..53a1747`, all three axes: no P0, no P1, 9 P2. It found the other fixes right.
+
+| ID | Finding | Disposition |
+|---|---|---|
+| D1 | Steps that failed to draw once and are drawn by the next refresh were still taken away when the request after that is late; the new test asserted just that | fixed, red first: steps count as shown when the last drawing succeeded. The test now lets the refresh fail to draw too, and another holds the case where it succeeds |
+| D2, D5, D6 | The CHANGELOG lacks conditions that pages and guide have: steps from before the end, the second first request, `Enter` for ended runs only | fixed |
+| D3 | The sentence on a mistyped login says too much (most do not start) and misses the form with `/` | fixed: the conditions of J6 as T-0054 and the close-out ran them |
+| D4 | An IP address stands beside `https://` as if it were as safe | fixed: not encrypted, trusted networks only |
+| D7, D8, D9 | A count, a file with a broken character, unwrapped lines | fixed |

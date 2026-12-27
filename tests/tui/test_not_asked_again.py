@@ -413,10 +413,27 @@ async def test_steps_that_were_not_drawn_do_not_hide_that_the_next_answer_is_lat
         with monkeypatch.context() as patch:
             patch.setattr(InspectorPane, "show_run", _fails)
             await let(client, pilot, trace("mine"))
-        assert shown(app) == "?"
-        await refresh(app, pilot)
+            await refresh(app, pilot)
+            assert shown(app) == "?", "the refresh could not draw them either"
         await let(client, pilot, LATE)
         assert last_line(app) == TEXT[TIMED_OUT]
+
+
+@limited
+async def test_steps_that_the_next_refresh_draws_stay(monkeypatch: pytest.MonkeyPatch) -> None:
+    client = HeldClient(row("r0"), hold="trace")
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        with monkeypatch.context() as patch:
+            patch.setattr(InspectorPane, "show_run", _fails)
+            await let(client, pilot, trace("mine"))
+        await refresh(app, pilot)
+        assert last_line(app).endswith("mine")
+        await let(client, pilot, LATE)
+        assert last_line(app).endswith("mine")
+        await refresh(app, pilot)
+        assert client.traces() == ["r0", "r0"]
 
 
 @limited

@@ -210,7 +210,7 @@ class CantusTUI(App[None]):
         # ask again; and whether the run had ended when it was asked: then no refresh does. Each try can
         # hold the server for seconds.
         self._costly = self._stopped = False
-        # The header it was last given, and whether a value in it was cut.
+        # The header it was last given, and whether a value in it was cut; None when it failed to draw that.
         self._header: tuple[str, bool] | None = None
         self._leaving = False
 
@@ -425,12 +425,12 @@ class CantusTUI(App[None]):
         def update() -> None:
             costly = result.error in _NOT_ASKED_AGAIN
             stopped = costly and ended
-            if not (stopped and self._final and result.error == TIMED_OUT):
+            if not (stopped and self._final and self._header is not None and result.error == TIMED_OUT):
                 problem = _NOT_ASKED_AGAIN[str(result.error)] if stopped else _trace_problem(result)
-                self._below, self._final = (result.data, problem), False
-                self._show_run(run_id)
                 steps = result.data.get("steps") if isinstance(result.data, dict) else None
+                self._below = result.data, problem
                 self._final = ended and isinstance(steps, list) and bool(steps)
+                self._show_run(run_id)
             self._costly, self._stopped = costly, stopped  # not reached when drawing failed
 
         self._draw(self._inspector, update)

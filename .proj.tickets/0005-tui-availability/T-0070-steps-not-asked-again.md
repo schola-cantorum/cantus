@@ -70,7 +70,7 @@ See the test plan.
 
   | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
   |---|---|---|---|---|
-  | `CantusTUI` with a held client, rows 1 to 12 | `tests/tui/test_not_asked_again.py` (77) | every line and branch of `app.py` that this ticket changed; 23 mutations caught | A1 to A5 | - |
-  | the same, not in the plan: a pane that fails to draw, an answer without steps | the same file (8 of the 77) | four of the 23 mutations | A3, A4 | - |
+  | `CantusTUI` with a held client, rows 1 to 12 | `tests/tui/test_not_asked_again.py` (78) | every line and branch of `app.py` that this ticket changed; 23 mutations caught | A1 to A5 | - |
+  | the same, not in the plan: a pane that fails to draw, an answer without steps | the same file (9 of the 78) | five of the 23 mutations | A3, A4 | - |
   | both pages, row 13 | `tests/docs/test_tui_page.py` (4 new) | red with the pages of `6a686bc` | A7 | the prose, row 14, is judged in the reviews |
   | another client of a real `cantus serve` | `probes/watched.py`, stage 8 | - | A6 | - |

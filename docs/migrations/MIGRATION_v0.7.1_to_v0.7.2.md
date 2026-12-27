@@ -34,10 +34,11 @@ three. What is said of the token is also true of a user name and password in `--
 - Another program can receive the token when you write `localhost`, or when it takes the port after your server
   has stopped. 0.7.2 connects again for every request, so a program that starts to listen on `[::1]` while the
   dashboard runs receives it more easily than with 0.7.1.
-- With an `http://` URL that has a name in it, the token goes to wherever the name leads. 0.7.2 looks the name up at
-  every request, so if it leads elsewhere while the dashboard runs, the computer there gets the token. Write
-  `127.0.0.1` for a server on your own computer. For another one use `https://`, which a tunnel or reverse proxy has
-  to provide, or write the IP address.
+- With an `http://` URL that has a name in it, the token goes to wherever the name leads. 0.7.2 looks the name
+  up at every request, so if it leads elsewhere while the dashboard runs, the computer there gets the token.
+  Write `127.0.0.1` for a server on your own computer. For another one use `https://`, which a tunnel or
+  reverse proxy has to provide, or write the IP address; the token still travels without encryption then, so
+  only in a network you trust.
 - What a server sends back is shown on the screen, your token included. Connect only to a server you trust,
   and look at the screen before you share it.
 - With a SOCKS proxy, the dashboard can still crash when the connection breaks, also with `socksio`
@@ -129,9 +130,10 @@ on, do not catch it, or add `raise` as the last line of the `except` block.
 
 The report of a crash says less than before. When the error came from the built-in client, it names the kind
 of error and the places in the code, but not the library's message, because that could hold your token or a
-password. It can still hold what the server has sent, and a password in `--url` that does not stand in front of an `@`. A report also shows the variables of the functions that the
-error came through. The built-in client removes the token from them; a client of your own and its HTTP library do
-not. Read a report before you share it.
+password. It can still hold what the server has sent, and a password in `--url` that does not stand in front
+of an `@`. A report also shows the variables of the functions that the error came through. The built-in client
+removes the token from them; a client of your own and its HTTP library do not. Read a report before you share
+it.
 
 ### The poll interval has to be at least 0.01 seconds (C2)
 
@@ -426,8 +428,9 @@ or names the type and the places in the code. The library's message, `__cause__`
 An exception group is made again as well, and may have fewer members and levels than the first one. As before,
 `except OSError` does not catch an `OSError` inside a group.
 
-`repr()` of the client shows `***` for everything in front of the last `@`. A login without `@` and the host after it,
-and a password in the path or after a `?`, still show. With an `@` in a path or query the host it shows can be wrong: do not read the host from there.
+`repr()` of the client shows `***` for everything in front of the last `@`. A login without `@` and the host
+after it, and a password in the path or after a `?`, still show. With an `@` in a path or query the host it
+shows can be wrong: do not read the host from there.
 
 ### Each request has a connection of its own, and a closed client answers (N5)
 
