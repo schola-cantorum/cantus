@@ -98,6 +98,22 @@ Once your `Registry` is exposed as a top-level binding in a module, you can star
 uv pip install "cantus-agent[serve]"
 ```
 
+In your project folder, create a folder named `mytools` and in it a file `app.py` with the lines below. `registry` holds the tools the server offers:
+
+```python
+# mytools/app.py
+from cantus import Registry, tool
+
+
+@tool
+def add(a: int, b: int) -> int:
+    """Add two integers."""
+    return a + b
+
+
+registry = Registry(tools=[add])
+```
+
 Turn on bearer auth from the first start. Generate a random token with a command that works on all three operating systems, and keep the value to yourself:
 
 ```bash
