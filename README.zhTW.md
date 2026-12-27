@@ -5,7 +5,6 @@
 <p align="center">
   <a href="https://pypi.org/project/cantus-agent/"><img alt="PyPI version" src="https://img.shields.io/pypi/v/cantus-agent.svg"></a>
   <a href="LICENSE"><img alt="license ECL-2.0" src="https://img.shields.io/badge/license-ECL--2.0-green"></a>
-  <a href="https://colab.research.google.com/github/schola-cantorum/cantus/blob/v0.7.1/notebooks/task_template.ipynb"><img alt="Open In Colab" src="https://colab.research.google.com/assets/colab-badge.svg"></a>
 </p>
 
 <div align="center">
@@ -16,24 +15,15 @@
 
 # Cantus
 
-> 為 Google Colab 教學設計、用來編排 LLM agent harness 的複音（polyphonic）框架。
+> 為教學設計、用來編排 LLM agent harness 的複音（polyphonic）框架。
 
-Cantus（拉丁文：*song*、*chant*）是一個以教學為核心的 LLM agent 框架。兩個 protocol kind（Tool ／ Memory）加上 hook helper（Analyzer ／ Validator）與 `cantus.workflows` building block，讓學員與 operator 能在 Google Colab 上組合 agent，背後由 4-bit 量化的 Gemma 4 模型支撐。
+Cantus（拉丁文：*song*、*chant*）是一個以教學為核心的 LLM agent 框架。兩個 protocol kind（Tool ／ Memory）加上 hook helper（Analyzer ／ Validator）與 `cantus.workflows` building block，讓學員與 operator 能在自己的電腦上組合 agent，背後接雲端或本機的模型。
 
 中文 LLM 社群把 prompt engineering 稱作「*詠唱*」。Cantus 把 agent 的組合視為一段複音聖詠 —— 每個協定是一條聲部，合起來就形成一個會回唱的 agent。
 
 在 Cantus 裡，你寫的 code 就是詠唱本身——每一個 `Tool`、`Memory`、`Agent` 都是一段詠唱詞，駕馭著 LLM。套件名 `cantus-agent` 把這層意思點出來：你詠唱，agent 回應。
 
-## 一鍵在 Colab 開啟 —— 5 分鐘入門路徑
-
-體驗 Cantus 最快的方式，是直接啟動 repo 內附的 notebook：
-
-| Notebook | 對象 | 一鍵啟動 |
-| --- | --- | --- |
-| `notebooks/task_template.ipynb` | 一般使用者 —— 建立你的第一個 agent | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/schola-cantorum/cantus/blob/v0.7.1/notebooks/task_template.ipynb) |
-| `notebooks/admin_setup.ipynb` | 管理者 —— 把 Gemma 4 權重鏡像到 Drive（在下游使用者執行前先跑一次） | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/schola-cantorum/cantus/blob/v0.7.1/notebooks/admin_setup.ipynb) |
-
-建議的執行順序與 tag pinning 慣例詳見 [`notebooks/README.md`](./notebooks/README.md)。
+**從這裡開始：**[模型 API Quickstart](https://github.com/schola-cantorum/cantus/blob/main/docs/site/zh-tw/quickstart-providers.md)，或[桌面版 Quickstart](https://github.com/schola-cantorum/cantus/blob/main/docs/site/zh-tw/quickstart-desktop.md)。Colab 目前暫停支援：0.7.1 之後的版本不支援在 Colab 上使用，Colab 使用者請固定使用 `cantus-agent==0.7.1`；就算用這一版，也不要期待本機的 Gemma 在那裡會回答（[說明](#google-colab暫停支援)）。
 
 ## Install
 
@@ -61,6 +51,10 @@ Serve extras（v0.4.0 —— FastAPI app factory；會一併安裝 `fastapi`、`
 pip install "cantus-agent[serve]==0.7.1"
 ```
 
+## 桌面（Win / macOS / Linux）
+
+桌面與筆電使用者請看 [`docs/quickstart-desktop.md`](./docs/quickstart-desktop.md)，內含五分鐘 API key 路徑的跨平台 walkthrough，Windows / macOS / Linux 不需設定本機 LLM 就能跑通。
+
 ## Serve Quickstart（v0.4.0）
 
 用一個新的 `Registry` 在 `127.0.0.1:8765` 啟動內建的 FastAPI app：
@@ -83,30 +77,6 @@ curl http://localhost:8765/health
 ```
 
 開了 bearer auth 之後，要一起送出 token。請先在執行 `curl` 的那個終端機，把 `CANTUS_SERVE_BEARER_TOKEN` 設成同一個值。下面的寫法適用於 bash 與 zsh：`curl -H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN" http://127.0.0.1:8765/health`。
-
-## 桌面（Win / macOS / Linux）
-
-桌面與筆電使用者請看 [`docs/quickstart-desktop.md`](./docs/quickstart-desktop.md)，內含五分鐘 API key 路徑的跨平台 walkthrough，Windows / macOS / Linux 不需設定本機 LLM 就能跑通。下方的 Colab 範例仍是 4-bit 本機 Gemma 的建議路徑，已知限制寫在範例後面。
-
-## 30-second Quickstart
-
-```python
-from cantus import tool, Agent, mount_drive_and_load
-
-@tool
-def add(a: int, b: int) -> int:
-    """Add two integers."""
-    return a + b
-
-model_handle = mount_drive_and_load(variant="E4B")
-agent = Agent(model=model_handle, tools=[add])
-
-result = agent.run("What is 17 plus 25?")
-final = result.stream[-1]  # FinalAnswerAction when the loop converged
-print(getattr(final, "answer", final))
-```
-
-> **已知限制（OQ-015）。** 在 Colab 上，這條預設 prompt 路徑用 4-bit Gemma E2B 時，每一次有紀錄的執行都沒有模型輸出；上面用的 E4B 沒有驗證過。詳見[常見錯誤第 8 節](https://github.com/schola-cantorum/cantus/blob/main/docs/site/zh-tw/cookbook/errors.md)。修正預計在之後的版本推出。
 
 ## 多 provider 快速上手（v0.2.1）
 
@@ -174,6 +144,37 @@ print(getattr(final, "answer", final))
 
 `cantus-agent[providers]` 可一次安裝四家主要 adapter（OpenAI / Anthropic / Google / Groq）。NVIDIA NIM 透過 `cantus-agent[openai]` 一併取得，因為 NIM endpoint 與 OpenAI 相容。cantus 在任何 layer **皆不**相依 LiteLLM；Google 的 extras 只裝 `google-genai`（新版統一 Gemini API SDK），**不裝** `google-generativeai`。
 
+## Google Colab（暫停支援）
+
+> **Colab 暫停支援。** 0.7.1 之後的 cantus 版本，目前不支援在 Colab 上使用。要用 Colab，請固定使用 `cantus-agent==0.7.1`；`task_template.ipynb` 安裝的、徽章開啟的都是這一版。它不會收到之後的修正，包括安全性修正。
+
+> **已知限制（OQ-015）。** 就算固定用 0.7.1，也請不要期待下面的程式碼會印出答案。在 Colab 上，4-bit Gemma E2B 每一次有紀錄的執行，走這條預設 prompt 時都沒有輸出；下面用的 E4B 沒有驗證過。0.7.1 本身沒有在 Colab 上跑過，預期結果相同。詳見[常見錯誤第 8 節](https://github.com/schola-cantorum/cantus/blob/main/docs/site/zh-tw/cookbook/errors.md)。
+
+| Notebook | 對象 | 一鍵啟動 |
+| --- | --- | --- |
+| `notebooks/task_template.ipynb` | 一般使用者 —— 建立你的第一個 agent | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/schola-cantorum/cantus/blob/v0.7.1/notebooks/task_template.ipynb) |
+| `notebooks/admin_setup.ipynb` | 管理者 —— 把 Gemma 4 權重鏡像到 Drive（在下游使用者執行前先跑一次） | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/schola-cantorum/cantus/blob/v0.7.1/notebooks/admin_setup.ipynb) |
+
+建議的執行順序與 tag pinning 慣例詳見 [`notebooks/README.md`](./notebooks/README.md)。
+
+用本機 Gemma 走預設 prompt 路徑的寫法：
+
+```python
+from cantus import tool, Agent, mount_drive_and_load
+
+@tool
+def add(a: int, b: int) -> int:
+    """Add two integers."""
+    return a + b
+
+model_handle = mount_drive_and_load(variant="E4B")
+agent = Agent(model=model_handle, tools=[add])
+
+result = agent.run("What is 17 plus 25?")
+final = result.stream[-1]  # FinalAnswerAction when the loop converged
+print(getattr(final, "answer", final))
+```
+
 <p align="center">
   <img src="assets/banner_protocols.jpeg" alt="Cantus 橫幅：框架的各個聲部如五線譜般交織在一起">
 </p>
@@ -196,7 +197,7 @@ Workflows building block：
 
 ## Documentation
 
-文件以 **VitePress 站台**發布（原始檔在 [`docs/site/`](./docs/site/)，English + 繁體中文）——本機用 `npm run docs:build` 建置；`docs.yml` workflow 會在每次 push 與 pull request 建置兩種語系，發佈到 Cloudflare Pages 的設定不在本 repo 內（這裡沒有 deploy 步驟）。給 NotebookLM 的語料產生在 [`docs/api/`](./docs/api/)，互動式手冊則是 [`cantus-manual.html`](./cantus-manual.html)。
+文件以 **VitePress 站台**發布（原始檔在 [`docs/site/`](./docs/site/)，English + 繁體中文）——本機用 `npm run docs:build` 建置；`docs.yml` workflow 會在每次 push 與 pull request 建置兩種語系，發佈到 Cloudflare Pages 的設定不在本 repo 內（這裡沒有 deploy 步驟）。給 NotebookLM 的語料產生在 [`docs/api/`](./docs/api/)。
 
 站台是 overview、quickstart、protocol 指南與 cookbook 的正本。另有兩份資源放在站台之外：
 

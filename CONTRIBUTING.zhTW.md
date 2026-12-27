@@ -2,13 +2,13 @@
 
 # 貢獻 Cantus
 
-Cantus 是一套教學框架，主要為了在 Google Colab 上教學生組裝 LLM agent。歡迎 issue 與 PR，但**請先讀完整份這個指南**再動手 —— 框架的範圍刻意保持窄，新增功能會謹慎評估。
+Cantus 是一套教學框架，主要為了教學生組裝 LLM agent。歡迎 issue 與 PR，但**請先讀完整份這個指南**再動手 —— 框架的範圍刻意保持窄，新增功能會謹慎評估。
 
 ## 回報 Issue
 
 開 issue 時請附上：
 
-1. **環境**：Colab 的執行階段（T4 / L4 / CPU）、Python 版本、Cantus 的 install ref（tag / branch / commit sha）
+1. **環境**：作業系統（或 Colab 的執行階段：T4 / L4 / CPU）、Python 版本、Cantus 的 install ref（tag / branch / commit sha）
 2. **重現步驟**：能 reproduce 的最小 notebook cell 或 Python script
 3. **預期 vs 實際**：你預期看到什麼？實際看到什麼（含完整 traceback）？
 4. **已嘗試**：你已經試過哪些排查（避免重複建議）
@@ -35,7 +35,7 @@ Cantus 是一套教學框架，主要為了在 Google Colab 上教學生組裝 L
 ## Scope（什麼 PR 會被拒）
 
 - 增加新的第三方依賴 —— 要先在 issue 討論
-- 與 Colab 教學情境無關的功能（雲端 deploy、production-grade serving 等）
+- 與教學情境無關的功能（雲端 deploy、production-grade serving 等）
 - 把現有 protocol 重新設計（若你想加擴充協定，請寫 RFC issue 先；長遠目標是另開 `schola-cantorum/discantus`）
 - 對 protocol class 名加前綴（如 `CantusTool`） —— 名稱已穩定
 

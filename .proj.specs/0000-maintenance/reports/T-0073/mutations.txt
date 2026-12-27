@@ -1,0 +1,13 @@
+control | 25 passed in 0.10s
+CAUGHT | badge in README moves to a later tag | 1 failed, 24 passed in 0.10s | test_every_colab_link_opens_the_version_the_note_names[README.md]
+CAUGHT | badge in zh README moves to a later tag | 1 failed, 24 passed in 0.10s | test_every_colab_link_opens_the_version_the_note_names[README.zhTW.md]
+CAUGHT | raw link in notebooks/README moves | 1 failed, 24 passed in 0.10s | test_every_colab_link_opens_the_version_the_note_names[notebooks/README.md]
+CAUGHT | llms.txt link moves | 1 failed, 24 passed in 0.10s | test_every_colab_link_opens_the_version_the_note_names[llms.txt]
+CAUGHT | student notebook moves | 1 failed, 24 passed in 0.10s | test_the_student_notebook_installs_the_version_the_note_names
+CAUGHT | Colab note loses its version (zh page) | 2 failed, 23 passed in 0.10s | test_a_start_page_says_before_any_code_that_colab_is_paused_and_which_version_to_use[docs/site/zh-tw/quickstar; test_the_known_limitation_stands_next_to_the_colab_note[docs/site/zh-tw/quickstart.md]
+CAUGHT | README Colab section moves its pin | 1 failed, 24 passed in 0.10s | test_the_colab_section_of_the_readme_opens_with_the_same_note[README.md-Colab support is paused]
+CAUGHT | zh README Colab section moves its pin | 1 failed, 24 passed in 0.10s | test_the_colab_section_of_the_readme_opens_with_the_same_note[README.zhTW.md-Colab \u66ab\u505c\u652f\u63f4]
+CAUGHT | the unsupported range moves | 1 failed, 24 passed in 0.09s | test_a_start_page_says_before_any_code_that_colab_is_paused_and_which_version_to_use[llms.txt]
+CAUGHT | an entry after Colab in the sidebar | 1 failed, 24 passed in 0.10s | test_colab_is_the_last_entry_of_getting_started
+CAUGHT | a page links the manual | 1 failed, 24 passed in 0.10s | test_nothing_puts_the_interactive_manual_on_the_site
+control | 25 passed in 0.08s

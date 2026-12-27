@@ -1,6 +1,6 @@
 # Cookbook: Common Composition Patterns
 
-This page collects the ways cantus pieces tend to fit together on real tasks. Each recipe ships with code you can paste straight into a Colab cell and run.
+This page collects the ways cantus pieces tend to fit together on real tasks. Each recipe ships with code you can paste straight into a Python file or a notebook cell and run.
 
 A quick orientation before the recipes. cantus has exactly two protocol kinds: a **Tool** is something the agent can call, and a **Memory** is stateful and therefore class-only. `analyzer` and `validator` are not protocol kinds — they are **hook helpers** that attach to a Tool as a `pre_hook` or `post_hook`. Multi-step composition lives in `cantus.workflows`, which gives you five plain-Python building blocks: `PromptChain`, `Router`, `Parallel`, `OrchestratorWorker`, and `EvaluatorOptimizer`.
 

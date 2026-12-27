@@ -5,7 +5,6 @@
 <p align="center">
   <a href="https://pypi.org/project/cantus-agent/"><img alt="PyPI version" src="https://img.shields.io/pypi/v/cantus-agent.svg"></a>
   <a href="LICENSE"><img alt="license ECL-2.0" src="https://img.shields.io/badge/license-ECL--2.0-green"></a>
-  <a href="https://colab.research.google.com/github/schola-cantorum/cantus/blob/v0.7.1/notebooks/task_template.ipynb"><img alt="Open In Colab" src="https://colab.research.google.com/assets/colab-badge.svg"></a>
 </p>
 
 <div align="center">
@@ -16,24 +15,15 @@
 
 # Cantus
 
-> A polyphonic framework for composing LLM agent harnesses — designed for teaching on Google Colab.
+> A polyphonic framework for composing LLM agent harnesses — designed for teaching.
 
-Cantus (Latin: *song*, *chant*) is a teaching-oriented LLM agent framework. Two protocol kinds (Tool / Memory) plus hook helpers (Analyzer / Validator) and the `cantus.workflows` building blocks let learners and operators compose agents on Google Colab, backed by 4-bit-quantised Gemma 4 models.
+Cantus (Latin: *song*, *chant*) is a teaching-oriented LLM agent framework. Two protocol kinds (Tool / Memory) plus hook helpers (Analyzer / Validator) and the `cantus.workflows` building blocks let learners and operators compose agents on their own computer, backed by a hosted or local model.
 
 The Chinese-speaking LLM community refers to prompt engineering as *yǒng chàng* — literally "to chant" or "to incant". Cantus treats agent composition as a polyphonic chant — each protocol is a voice, and together they form an agent that sings back.
 
 In Cantus, your code IS the chant — every `Tool`, `Memory`, and `Agent` is a verse that wields the LLM. The PyPI name `cantus-agent` makes the relationship explicit: you chant, the agent answers.
 
-## Open in Colab — 5-minute path
-
-The fastest way to experience Cantus is to launch the bundled notebooks directly:
-
-| Notebook | Audience | One-click launch |
-| --- | --- | --- |
-| `notebooks/task_template.ipynb` | End user — build your first agent | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/schola-cantorum/cantus/blob/v0.7.1/notebooks/task_template.ipynb) |
-| `notebooks/admin_setup.ipynb` | Administrator — mirror Gemma 4 weights to Drive (run once before downstream users) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/schola-cantorum/cantus/blob/v0.7.1/notebooks/admin_setup.ipynb) |
-
-See [`notebooks/README.md`](./notebooks/README.md) for the recommended order and tag-pinning conventions.
+**Start here:** the [model API quickstart](https://github.com/schola-cantorum/cantus/blob/main/docs/site/quickstart-providers.md) or the [desktop quickstart](https://github.com/schola-cantorum/cantus/blob/main/docs/site/quickstart-desktop.md). Colab support is paused: versions after 0.7.1 are not supported there for now, so Colab users stay on `cantus-agent==0.7.1`, and should not expect local Gemma to answer there on that version either ([details](#google-colab-paused)).
 
 ## Install
 
@@ -61,6 +51,10 @@ The serve extras (v0.4.0 — FastAPI app factory; pulls `fastapi`, `uvicorn`, `p
 pip install "cantus-agent[serve]==0.7.1"
 ```
 
+## Desktop (Win / macOS / Linux)
+
+Desktop and laptop users — see [`docs/quickstart-desktop.md`](./docs/quickstart-desktop.md) for a 5-minute API-key-backed walkthrough that works on Windows, macOS, and Linux.
+
 ## Serve Quickstart (v0.4.0)
 
 Spin up the bundled FastAPI app on `127.0.0.1:8765` with a fresh `Registry`:
@@ -83,30 +77,6 @@ curl http://localhost:8765/health
 ```
 
 With bearer auth on, send the token as well. In the terminal where you run `curl`, set `CANTUS_SERVE_BEARER_TOKEN` to the same value first (bash or zsh): `curl -H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN" http://127.0.0.1:8765/health`.
-
-## Desktop (Win / macOS / Linux)
-
-Desktop and laptop users — see [`docs/quickstart-desktop.md`](./docs/quickstart-desktop.md) for a 5-minute API-key-backed walkthrough that works on Windows, macOS, and Linux. The Colab path below remains the recommended route for 4-bit local Gemma, with the known limitation stated after the quickstart.
-
-## 30-second Quickstart
-
-```python
-from cantus import tool, Agent, mount_drive_and_load
-
-@tool
-def add(a: int, b: int) -> int:
-    """Add two integers."""
-    return a + b
-
-model_handle = mount_drive_and_load(variant="E4B")
-agent = Agent(model=model_handle, tools=[add])
-
-result = agent.run("What is 17 plus 25?")
-final = result.stream[-1]  # FinalAnswerAction when the loop converged
-print(getattr(final, "answer", final))
-```
-
-> **Known limitation (OQ-015).** On Colab, this default prompt path produced no model output with 4-bit Gemma E2B in every recorded run; E4B, used above, has not been verified. See [Common errors, section 8](https://github.com/schola-cantorum/cantus/blob/main/docs/site/cookbook/errors.md). A fix is planned for a later release.
 
 ## Multi-provider quickstart (v0.2.1)
 
@@ -174,6 +144,37 @@ print(getattr(final, "answer", final))
 
 `cantus-agent[providers]` installs the four primary adapters (OpenAI / Anthropic / Google / Groq) at once. NVIDIA NIM ships through `cantus-agent[openai]` since the NIM endpoint is OpenAI-compatible. cantus intentionally does **not** depend on LiteLLM at any layer, and the Google extras pulls only `google-genai` (the new unified Gemini API SDK), never `google-generativeai`.
 
+## Google Colab (paused)
+
+> **Colab support is paused.** Versions of cantus after 0.7.1 are not supported on Colab for now. If you use Colab, stay on `cantus-agent==0.7.1`; the notebook `task_template.ipynb` installs that version and the badges open it. It gets no later fixes, security fixes included.
+
+> **Known limitation (OQ-015).** Do not expect the code below to print an answer, on 0.7.1 either. In every recorded run on Colab, 4-bit Gemma E2B produced no output on this default prompt; E4B, used below, has not been verified. Version 0.7.1 itself was not run on Colab; it is expected to behave the same. See [Common errors, section 8](https://github.com/schola-cantorum/cantus/blob/main/docs/site/cookbook/errors.md).
+
+| Notebook | Audience | One-click launch |
+| --- | --- | --- |
+| `notebooks/task_template.ipynb` | End user — build your first agent | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/schola-cantorum/cantus/blob/v0.7.1/notebooks/task_template.ipynb) |
+| `notebooks/admin_setup.ipynb` | Administrator — mirror Gemma 4 weights to Drive (run once before downstream users) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/schola-cantorum/cantus/blob/v0.7.1/notebooks/admin_setup.ipynb) |
+
+See [`notebooks/README.md`](./notebooks/README.md) for the recommended order and tag-pinning conventions.
+
+The default prompt path with local Gemma:
+
+```python
+from cantus import tool, Agent, mount_drive_and_load
+
+@tool
+def add(a: int, b: int) -> int:
+    """Add two integers."""
+    return a + b
+
+model_handle = mount_drive_and_load(variant="E4B")
+agent = Agent(model=model_handle, tools=[add])
+
+result = agent.run("What is 17 plus 25?")
+final = result.stream[-1]  # FinalAnswerAction when the loop converged
+print(getattr(final, "answer", final))
+```
+
 <p align="center">
   <img src="assets/banner_protocols.jpeg" alt="Cantus banner: the framework's voices woven together as musical staves">
 </p>
@@ -196,7 +197,7 @@ Workflows building block:
 
 ## Documentation
 
-The docs are published as a **VitePress site** in English and 繁體中文, with the source under [`docs/site/`](./docs/site/). Run `npm run docs:build` to build it locally. The `docs.yml` workflow builds both locales on every push and pull request; publishing to Cloudflare Pages is configured outside this repository, so no deploy step lives here. Two other artifacts round it out: a NotebookLM-ready corpus under [`docs/api/`](./docs/api/), and an interactive manual at [`cantus-manual.html`](./cantus-manual.html).
+The docs are published as a **VitePress site** in English and 繁體中文, with the source under [`docs/site/`](./docs/site/). Run `npm run docs:build` to build it locally. The `docs.yml` workflow builds both locales on every push and pull request; publishing to Cloudflare Pages is configured outside this repository, so no deploy step lives here. A NotebookLM-ready corpus is generated under [`docs/api/`](./docs/api/).
 
 The site is the canonical home for the overview, quickstart, protocol guides, and cookbook. Two references live outside it:
 
