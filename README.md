@@ -95,7 +95,7 @@ curl http://localhost:8765/health
 # {"status":"ok","cantus_version":"0.7.2"}
 ```
 
-With bearer auth on, send the token as well. In the terminal where you run `curl`, set `CANTUS_SERVE_BEARER_TOKEN` to the same value first (bash or zsh): `curl -H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN" http://127.0.0.1:8765/health`.
+With bearer auth on, send the token as well. In the terminal where you run `curl`, set `CANTUS_SERVE_BEARER_TOKEN` to the same value first (bash or zsh): `curl -H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN" http://127.0.0.1:8765/health`. If your computer uses a proxy, first run `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1` there; otherwise the proxy can receive the token.
 
 ## Multi-provider quickstart (v0.2.1)
 

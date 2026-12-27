@@ -37,7 +37,7 @@ four. What is said of the token is also true of a user name and password in `--u
 - With an `http://` URL that has a name in it, the token goes to wherever the name leads. 0.7.2 looks the name
   up at every request, so if it leads elsewhere while the dashboard runs, the computer there gets the token.
   Write `127.0.0.1` for a server on your own computer. For another one use `https://`, which a tunnel or
-  reverse proxy has to provide, or write the IP address; the token still travels without encryption then, so
+  reverse proxy has to provide (keep authentication on at the server behind it), or write the IP address; the token still travels without encryption then, so
   only in a network you trust.
 - A mistyped login in an `http://` address can send the token to a computer that has the user name as its name:
   when the password is a number that can be a port and `@` with the host is missing, or when the password holds
@@ -47,6 +47,13 @@ four. What is said of the token is also true of a user name and password in `--u
 - With a SOCKS proxy, the dashboard can still crash when the connection breaks, also with `socksio`
   installed. Unset the variable that names the proxy, in upper and lower case, or turn that proxy off in the
   system settings, and set `NO_PROXY` as the page says.
+- A run with very large steps can still slow the server down for everybody: see
+  [C5](#every-key-works-while-a-request-is-running-c5).
+
+Outside the dashboard, 0.7.2 still has the other known issues of 0.7.1: `h11` can stall `cantus serve` or make it
+hold a lot of memory, without a token; the LINE and Discord channels read a webhook request of any size before they
+check it; and some optional packages have known weaknesses, more of them on Python 3.10. The
+[serve page](../site/protocols/serve.md) describes the first two, the changelog all of them.
 
 If 0.7.1 has ever crashed, or a proxy, another program or another computer may have received your token, replace
 the token, and a password in `--url` or in the address of a proxy as well.

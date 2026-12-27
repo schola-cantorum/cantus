@@ -17,6 +17,9 @@ covered.
 | newest release (currently 0.7.2) | ✅ |
 | any earlier version | ❌ — upgrade to the latest release |
 
+Colab is paused at 0.7.1, which therefore receives no fixes there. Do not keep
+real credentials in a notebook that uses it.
+
 Because cantus versions are immutable Git tags, a fix always ships as a new tag,
 never as a moved one.
 
@@ -47,6 +50,6 @@ channel involved, and the smallest example that triggers the problem.
 
 - Treat any API keys, bearer tokens, or channel secrets as secrets: never commit
   them, and never paste them into issues or advisories.
-- The pre-publication audit gate scans the repository for leaked credentials,
-  hardcoded paths, and recorded HTTP cassettes that may contain authorization
-  material before any release is pushed.
+- CI checks tracked files for developer paths, and the documentation site for
+  some shapes of credentials. It does not find every secret, so check your own
+  changes before you push them.

@@ -95,7 +95,7 @@ curl http://localhost:8765/health
 # {"status":"ok","cantus_version":"0.7.2"}
 ```
 
-開了 bearer auth 之後，要一起送出 token。請先在執行 `curl` 的那個終端機，把 `CANTUS_SERVE_BEARER_TOKEN` 設成同一個值。下面的寫法適用於 bash 與 zsh：`curl -H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN" http://127.0.0.1:8765/health`。
+開了 bearer auth 之後，要一起送出 token。請先在執行 `curl` 的那個終端機，把 `CANTUS_SERVE_BEARER_TOKEN` 設成同一個值。下面的寫法適用於 bash 與 zsh：`curl -H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN" http://127.0.0.1:8765/health`。如果你的電腦有用 proxy，請先在那裡執行 `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1`，否則 proxy 可能收到 token。
 
 ## 多 provider 快速上手（v0.2.1）
 
