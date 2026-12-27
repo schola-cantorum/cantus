@@ -1367,6 +1367,8 @@ J3 is among the known issues of 0.7.2 since T-0070 (decision 6).
 **The second answer.** What came to light after the first, the third column, was put to the user with a recommendation for each point (decisions B and C of the analysis). Answer: 「其餘未決的也都照建議接受」 (2026-12-27, in the close-out's session). The question described the wider forms; the conditions in the last column, wider than those of
 the first answer, stood in this table at `ff8c821`, and the question said that they grow.
 
+**Where a reader learns of them** (T-0075, both languages of the TUI page). J6, J7: "When `cantus tui` does not start" and the warning about tokens. J9, J11: in part, in the paragraph on what a step shows; the page also says that steps can be too large and that `(loading…)` can stay, not that a caller can cause it. J15: the same paragraph.
+
 **In the same answer,** without a chain of their own: E, on Python 3.10.0 to 3.10.6 one number of 1 MiB holds the TUI for about 10 s, accepted until v0.8.0; G, what is left of J13 after T-0069: accepted on 2026-12-27 as described then; the conditions and the size are kept in T-0069; F, three readings of criteria. D is in OQ-026.
 
 **Blocks.** Nothing. Epic 0005 closes with T-0070's landing and the comparison that the coordinating session makes then (the analysis, "The closing").

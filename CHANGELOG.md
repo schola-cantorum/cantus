@@ -62,7 +62,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **Discord channel 遇到重試也沒用的錯誤會停止連線，並印出原因與處理方式**：bot token 錯誤（`4004`）、bot 要求的 intent 沒有開啟（`4014`，預設是 MESSAGE CONTENT INTENT），以及 Discord 表示不要重連的 `4010`、`4011`、`4012`、`4013`，都會印一行 `Discord bot stopped: …` 然後停止，不再每分鐘重試一次。server 的其他功能照常運作；改正原因後請重新啟動 cantus。([#117])
 - **Discord bot 不再因為斷線次數累計太多而停止**：以前同一次啟動累計斷線或連不上 1025 次之後，bot 會停止重連，而且沒有任何訊息。「拒絕登入 10 次就停止」改成真的連續 10 次才算，中間登入成功過就重新計算。([#117])
-- **每個 Discord channel 在同一次啟動內登入的次數，24 小時內不會達到 1000 次**：Discord 會在達到這個次數時重設 bot token，所以兩次登入（IDENTIFY）至少要隔多久，會逐步拉長到 2 分鐘。重新啟動之前的登入，以及別的程式或另一個 channel 用同一個 token 的登入，不在這個計算之內。([#117])
+- **每個 Discord channel 在同一次啟動內登入的次數，24 小時內不會達到 1000 次**：Discord 會在達到這個次數時重設 bot token，所以兩次登入（IDENTIFY）至少要隔多久，會逐步拉長到 2 分鐘。重新啟動之前的登入，以及別的程式、另一個 channel，或同一個 channel 列了兩次時用同一個 token 的登入，不在這個計算之內。([#117])
 - **已經作廢的 Discord session 不再拿來續接**：session 被 `op 9` 作廢，或 Discord 以 `4007`、`4009` 關閉連線時，bot 會改為重新登入。以上四項 Discord 的修正以模擬的 gateway 測試，沒有連到真的 Discord；Discord 接受連線之後沒有送出任何訊息，或每次續接之後都要求重連時，bot 仍可能離線而沒有任何訊息，這時請重新啟動 cantus。([#117])
 - **`cantus tui` 等待 server 時，按鍵照常有作用**，包括 `q`。以前在啟動時、按 `r` 之後與選了 run 之後，都要等 server 回答，而且可能沒有時間上限。正在刷新時按 `r` 沒有作用（[C5](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#every-key-works-while-a-request-is-running-c5)）。([#118])
 - server 的轉址網址無效時，`cantus tui` 不再當掉；TLS 連線中途損毀時也一樣（使用 SOCKS proxy 時除外，見「安全性」）。([#110])
@@ -109,7 +109,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **`h11` 0.16.0**：不需要 token，連得到 server 的人就能讓 `cantus serve` 停住幾秒到十幾秒，或佔用大量記憶體，開 auth 也擋不住。請只綁 `127.0.0.1`，tunnel 用完就關掉。到 2026-12-27 為止，上游還沒有修正版。
 - **LINE 與 Discord channel 沒有限制 webhook 請求的大小**：沒有憑證的人送很大的請求，也能讓 server 佔用大量記憶體。0.7.2 沒有修正這一項；沒有用到的 channel 不要掛。
-- **相依套件**：`orjson` 3.13.0、`pillow` 13.0.0、`langchain-core` 0.3.86 與 `langsmith` 0.8.5，以及在 Python 3.10 上會裝到的舊版 `pillow`、`filelock` 與 `transformers`。2026-12-27 重新查過，會裝到的版本與已知弱點和 0.7.1 列的相同。只裝 `serve`、`tui`、`mcp`、`dspy` 或 `providers` 時，沒有查到已公開的弱點通報（上面 `h11` 的問題沒有列在通報裡）。
+- **相依套件**：`orjson` 3.13.0、`pillow` 13.0.0、`langchain-core` 0.3.86 與 `langsmith` 0.8.5，以及在 Python 3.10 上會裝到的舊版 `pillow`、`filelock` 與 `transformers`。2026-12-27 重新查過，會裝到的版本與已知弱點和 0.7.1 列的相同（macOS 以 14 以上為準；更舊的 macOS 會裝到有弱點通報的舊版 `torch` 與 `setuptools`）。只裝 `serve`、`tui`、`mcp`、`dspy` 或 `providers` 時，沒有查到已公開的弱點通報（上面 `h11` 的問題沒有列在通報裡）。
+
+0.7.1 沒有列出、但也有的一項：
+
+- **`cantus serve` 的訊息可能含有 proxy 的密碼**：啟動失敗，或 Discord 連線出錯時，印出的訊息可能含有 proxy 網址裡的密碼。分享之前請先看過；已經分享過的話，請換掉那個密碼。
 
 ## 🔒 [0.7.1] - 2026-12-23
 

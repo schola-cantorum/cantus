@@ -112,6 +112,8 @@ curl -X POST "https://discord.com/api/v10/applications/$APP_ID/commands" \
   -d '{"name":"ping","description":"Reply with pong","type":1}'
 ```
 
+在共用的電腦上，指令執行期間別人看得到 bot token。請改把整個 `Authorization` header（寫 token 本身，不是 `$BOT`）放進只有你能讀的檔案，用 `-H @file` 傳入。
+
 幾秒後在 Discord 你的測試伺服器輸入 `/`，會看到 `/ping`。
 
 ## 8. 跑 echo + ping loop

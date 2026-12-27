@@ -55,7 +55,8 @@ four. What is said of the token is also true of a user name and password in `--u
 
 Outside the dashboard, 0.7.2 still has these known issues of 0.7.1: `h11` can stall `cantus serve` or make it
 hold a lot of memory, without a token; the LINE and Discord channels read a webhook request of any size before they
-check it; and some optional packages have known weaknesses, more of them on Python 3.10. The
+check it; a message of `cantus serve` at a failed
+start or a Discord connection error can hold the password from the address of a proxy; and some optional packages have known weaknesses, more of them on Python 3.10. The
 [serve page](../site/protocols/serve.md) describes the first two, the changelog all of them.
 
 If 0.7.1 has ever crashed, or a proxy, another program or another computer may have received your token, replace
@@ -360,7 +361,8 @@ def is_slow(result: FetchResult) -> bool:
   request was given up. If it still goes on then, they fail with
   `ConnectError: the last TLS connection is still being worked on`, and so does every later one, at once, until it ends.
 - Redirects are not followed, as before. One with an odd target no longer raises an exception and no longer
-  gives `invalid run id`: it is an error with its status, such as `HTTP 302`.
+  gives `invalid run id`: it is an error with its status, such as `HTTP 302`. If an `http://` URL is
+  redirected to `https://`, a token has already gone out without encryption: replace it.
 - A connection that breaks, TLS included, or an answer that is not proper HTTP is an error without a `status`.
   Some of these raised an exception in 0.7.1. With a SOCKS proxy they still can. The client does not accept
   HTTP/2.

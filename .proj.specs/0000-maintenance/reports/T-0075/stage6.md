@@ -29,3 +29,5 @@
 
 **Delta review** of the fixes (`26f3588..461bfd9`, one fresh reviewer): eleven low findings, none above, all taken in: the pull request's number, which thing is started again, Colab in `SECURITY.md`, when the Google Chat channel keeps its last error, the guide's scope sentence, the two silent cases of the Discord bot,
 counts and wording. Three of them change what a page says about behaviour, so they were reviewed once more, by another fresh reviewer: five low findings, taken in with the wording it proposed and not reviewed again.
+
+**Review of the later corrections and the two gate reports** (2026-12-27, one fresh reviewer): no high; three medium in the ticket and the evidence report (how the user's decisions are quoted, open items that the user was not told of, an inference stated as a fact) and twenty-one low or info. All taken in, mostly with the wording it proposed; those last changes were not reviewed again.

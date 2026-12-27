@@ -112,6 +112,8 @@ curl -X POST "https://discord.com/api/v10/applications/$APP_ID/commands" \
   -d '{"name":"ping","description":"Reply with pong","type":1}'
 ```
 
+On a computer that you share, others can see the bot token while this command runs. Put the whole `Authorization` header, with the token itself and not `$BOT`, in a file only you can read and pass it with `-H @file` instead.
+
 A few seconds later, type `/` in your test server and you'll see `/ping`.
 
 ## 8. Run the echo + ping loop
