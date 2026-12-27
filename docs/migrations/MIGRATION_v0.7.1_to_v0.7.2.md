@@ -18,9 +18,10 @@
 > itself reached the end of its support in October 2026. If you use 3.10 or 3.11, plan the move to Python 3.12 or
 > later.
 
-If you never start `cantus tui` and never import from `cantus.tui`, at most
-[I1](#the-tui-extra-names-three-more-packages-i1) concerns you. Except for one paragraph on the server below, this guide is about the dashboard; the
-[changelog](../../CHANGELOG.md) also has what changed for the Discord channel.
+If you never start `cantus tui` and never import from `cantus.tui`, of the changes at most
+[I1](#the-tui-extra-names-three-more-packages-i1) concerns you. This guide is about the dashboard, except for one
+paragraph below on known issues outside it; the [changelog](../../CHANGELOG.md) also has what changed for the
+Discord channel.
 
 If you only use the command, read the entries that begin with C. The others are for code that uses the
 client, the app or the panes, tests included.

@@ -72,7 +72,7 @@ uv pip install "cantus-agent[serve]==0.7.2"
 
 ## 桌面（Win / macOS / Linux）
 
-桌面與筆電使用者請看 [`docs/quickstart-desktop.md`](https://github.com/schola-cantorum/cantus/blob/v0.7.2/docs/quickstart-desktop.md)，內含五分鐘 API key 路徑的跨平台 walkthrough，Windows / macOS / Linux 不需設定本機 LLM 就能跑通。
+桌面與筆電使用者請看[桌面版 Quickstart](https://github.com/schola-cantorum/cantus/blob/v0.7.2/docs/site/zh-tw/quickstart-desktop.md)：五分鐘的 API key 流程，適用於 Windows、macOS 與 Linux（只在 macOS 上實測，沒有用真的 API key），不需要設定本機 LLM。
 
 ## Serve Quickstart（v0.4.0）
 

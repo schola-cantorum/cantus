@@ -123,7 +123,7 @@ cantus serve \
 如果遲遲沒有事件進來，照這個順序檢查：
 - 執行 `gcloud pubsub subscriptions pull cantus-chat-sub --auto-ack --limit=10`，看看這條 subscription 裡到底有沒有訊息在排隊。如果是空的，多半是 Workspace Events API 的訂閱沒設成功。
 - 確認那個 SA 在這條 subscription 上有 `roles/pubsub.subscriber`。
-- 檢查憑證與 subscription 是否正確；連線失敗時，cantus 不會印出訊息。連續失敗 10 次之後，它會把 `self.last_error` 記下來、停止重連，但伺服器其他部分還是照常運作——這個 channel 是安靜地放棄，不會把整個 lifespan 拖垮。
+- 檢查憑證與 subscription 是否正確；連線失敗時，cantus 不會印出訊息。channel 的 `last_error` 只保留最近一次的失敗；連續失敗 10 次之後，channel 就停止重連，但伺服器其他部分還是照常運作——這個 channel 是安靜地放棄，不會把整個 lifespan 拖垮。
 
 ## 9. 關閉
 

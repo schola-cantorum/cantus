@@ -21,7 +21,7 @@ The answer of 2026-12-27 covers preparing the release. It is no approval of a me
 2. **CHANGELOG** through `/tw-emoji-release-note`: `[Unreleased]` becomes `[0.7.2]` with the date, under a new empty `[Unreleased]`. The date is set last.
 3. **Published anchors** to 0.7.2: both READMEs, `llms.txt`, the health examples of both serve pages, `SECURITY.md`, the Status line of `AGENTS.md`. The Colab links, `cantus_version` and the Colab notes stay on 0.7.1 (T-0073).
 4. The Discord page asks for 0.7.2 or later, both languages: it describes what 0.7.1 does not do. The LINE, Telegram and Google Chat pages keep "0.7.1 or later", which is still true.
-5. The READMEs' links to the two quickstarts go to the tag, not to `main`, because PyPI shows the README of the release for good.
+5. The READMEs' links to the quickstarts go to the tag, not to `main`, because PyPI shows the README of the release for good.
 6. **Two documentation repairs** that T-0074 found: the READMEs install with `uv`, after making and activating an environment; the Google Chat page starts `cantus serve` with `PYTHONPATH=.`, both languages.
 7. `docs/api/` regenerated.
 8. **Gate reports**: `.proj.specs/_reports/release-v0.7.2-security.md` and `release-v0.7.2.html`.

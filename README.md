@@ -72,7 +72,7 @@ uv pip install "cantus-agent[serve]==0.7.2"
 
 ## Desktop (Win / macOS / Linux)
 
-Desktop and laptop users — see [`docs/quickstart-desktop.md`](https://github.com/schola-cantorum/cantus/blob/v0.7.2/docs/quickstart-desktop.md) for a 5-minute API-key-backed walkthrough that works on Windows, macOS, and Linux.
+Desktop and laptop users — see [`docs/quickstart-desktop.md`](https://github.com/schola-cantorum/cantus/blob/v0.7.2/docs/quickstart-desktop.md) for a 5-minute API-key-backed walkthrough for Windows, macOS, and Linux (tried on macOS only, without a real API key).
 
 ## Serve Quickstart (v0.4.0)
 

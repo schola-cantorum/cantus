@@ -123,7 +123,7 @@ Go to your Google Chat space and say `hello`. cantus should:
 If no events arrive, check in order:
 - `gcloud pubsub subscriptions pull cantus-chat-sub --auto-ack --limit=10` to see whether the topic actually has messages. If not, the Workspace Events API subscription may have failed.
 - Whether the SA has `roles/pubsub.subscriber` on that subscription.
-- Whether the credentials and the subscription are right: cantus prints no line for a failed connection. After 10 consecutive failures it records `self.last_error` and stops reconnecting, but the rest of the server keeps running — the channel gives up without crashing the lifespan.
+- Whether the credentials and the subscription are right: cantus prints no line for a failed connection. The channel's `last_error` holds the most recent failure; after 10 consecutive failures the channel stops reconnecting, but the rest of the server keeps running — the channel gives up without crashing the lifespan.
 
 ## 9. Shutdown
 
