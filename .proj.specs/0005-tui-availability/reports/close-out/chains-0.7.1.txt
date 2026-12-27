@@ -1,0 +1,74 @@
+###### 0.7.1 from PyPI: cantus 0.7.1, installed: True, the size and framing checks of this epic: False
+== J1 / K2: a proxy named by the environment, the server on 127.0.0.1
+  NO_PROXY=None | proxy got TOKEN | server got nothing | exit 0
+  NO_PROXY=localhost | proxy got TOKEN | server got nothing | exit 0
+  NO_PROXY=127.0.0.1 | proxy got nothing | server got TOKEN | exit 0
+== J1 / K2: the system's proxy (lookup replaced), off at the start; a real cantus serve on 127.0.0.1
+  switched on while it runs: False | NO_PROXY=None | was up before: True | proxy got nothing | exit 0
+  switched on while it runs: True | NO_PROXY=None | was up before: True | proxy got nothing | exit 0
+  switched on while it runs: True | NO_PROXY=127.0.0.1 | was up before: True | proxy got nothing | exit 0
+== J2 / K3: --url http://localhost, a program that takes [::1] on the same port; a real cantus serve on 127.0.0.1
+  before the start | --url host localhost | every 2 s | was up: True | [::1] got TOKEN | exit 0
+  while it runs | --url host localhost | every 2 s | was up: True | [::1] got nothing | exit 0
+  while it runs | --url host localhost | every 7 s | was up: True | [::1] got TOKEN | exit 0
+  while it runs | --url host 127.0.0.1 | every 2 s | was up: True | [::1] got nothing | exit 0
+  while it runs, then a pause of 8 s | --url host localhost | every 2 s | was up: True | [::1] got TOKEN | exit 0
+  while it runs, then a Tool that takes 7 s | --url host localhost | every 2 s | was up: True | [::1] got TOKEN | exit 0
+== J3: the name in --url leads to another address while it runs (lookup replaced); a real cantus serve on 127.0.0.1
+  name moved: False | every 2 s | had an answer before: True | the other address got nothing | exit 0
+  name moved: True | every 2 s | had an answer before: True | the other address got nothing | exit 0
+  name moved: True | every 7 s | had an answer before: True | the other address got TOKEN | exit 0
+== J4 / K4: the server stops, another program takes its port; then the server comes back with the same token
+  auth bearer | had an answer before: True | the next program got TOKEN | what it took, used on the server again: 200 | exit 0
+  auth none | had an answer before: True | the next program got request without token | what it took, used on the server again: - | exit 0
+== K5: the token of the own server, --url names another one
+  the other server got TOKEN | used on the own server: 200 | exit 0
+== J5 / K6: what is left on the terminal when it cannot start or crashes
+  --url with a port that is no number | exit 0 by itself | traceback: True | secrets on the terminal: ['tokREALabcde']
+  --url with a login and a bad port | exit 0 by itself | traceback: True | secrets on the terminal: ['tokREALabcde', 'PWurl9x']
+  proxy with a login and a bad port | exit 0 by itself | traceback: True | secrets on the terminal: ['tokREALabcde', 'PWprox7']
+  proxy with a login and port 99999 | exit 0 by itself | traceback: True | secrets on the terminal: ['tokREALabcde']
+  SSL_CERT_FILE that does not exist | exit 0 by itself | traceback: True | secrets on the terminal: ['tokREALabcde']
+  a redirect to //xn--a/, api-key | exit 0 by itself | traceback: True | secrets on the terminal: ['tokREALabcde']
+  a SOCKS proxy that breaks off, bearer | exit 0 by itself | traceback: True | secrets on the terminal: ['PWurl9x', 'PWprox7']
+  a SOCKS proxy that breaks off, api-key | exit 0 by itself | traceback: True | secrets on the terminal: ['PWurl9x', 'PWprox7']
+  J6: @host forgotten, password of digits, the same proxy | exit 0 by itself | traceback: True | secrets on the terminal: ['PWprox7', '12345']
+== J7: a server that repeats the credential, then a crash; only what is printed after the crash counts
+  in every field but the run id | broken after 4 answers | traceback: True | token in the report: False | exit 0
+  in every field but the run id | broken after 5 answers | traceback: True | token in the report: True | exit 0
+  in every field but the run id | broken after 6 answers | traceback: True | token in the report: True | exit 0
+  in every field but the run id | broken after 7 answers | traceback: True | token in the report: True | exit 0
+  in every field but the run id | broken after 8 answers | traceback: True | token in the report: False | exit 0
+  in the run id | broken after 2 answers | traceback: True | token in the report: True | exit 0
+  in the run id | broken after 3 answers | traceback: True | token in the report: True | exit 0
+  in the run id | broken after 4 answers | traceback: True | token in the report: False | exit 0
+  in the run id | broken after 5 answers | traceback: True | token in the report: True | exit 0
+  in the run id | broken after 8 answers | traceback: True | token in the report: False | exit 0
+== J8 / K7: a server that sends the credential back; a token of 43 characters, a terminal of 200 columns
+  tab 1 (version, source, queue) | lines with a part of the token: 2 | with all of it: 2
+  tab 2 (tool) | lines with a part of the token: 1 | with all of it: 1
+  tab 3 (path) | lines with a part of the token: 1 | with all of it: 1
+  tab 4 (node) | lines with a part of the token: 1 | with all of it: 1
+  tab 5 (trace) | lines with a part of the token: 2 | with all of it: 2
+  exit 0
+  detail of a 401 | all of it drawn: True | exit 0
+== J9: a caller with the credential makes its own run hard to read; a real cantus serve per case, where that run is the first
+  control: add(1, 2) | answered 200 | size of /introspection 2178 | up: True | Inspector shows ["arg_keys=['a', 'b']"] | exit 0
+  an argument name of 1.1 MB | answered 500 | size of /introspection 2174 | up: True | Inspector shows ['nnnnnnnnnn'] | exit 0
+  an argument name with 5000 spaces | answered 500 | size of /introspection 2174 | up: True | Inspector shows ['left'] | exit 0
+  60,000 argument names | answered 500 | size of /introspection 2174 | up: True | Inspector shows ["'k00000'"] | exit 0
+== J10 and J11: a slow Tool, and a run that is pushed out of the server's list
+  J10: a Tool that takes 14 s | Dashboard said ['server unreachable'] | slowest press of 2: 0.0 s | up again: True
+  J11: 105 more calls | the Inspector still names the watched run: False | it names the first run of the list, as the list says: True | exit 0
+== J11: what a caller with the credential can make the list of runs say; a real cantus serve
+  a call of `slow` and 100 of `add` | 0.08 s | runs listed 100 | `slow` among them: False
+  control: a good call | answered 200 | 3 s later Health says `running 1`: False | Tools marks `slow` as in use: False | exit 0
+  a body that is no JSON | answered 500 | 3 s later Health says `running 1`: True | Tools marks `slow` as in use: True | exit 0
+== J12: how many connections one dashboard makes in 10 s; a listener that keeps connections open
+  every 2 s | requests 10 | new connections 0 | exit 0
+  every 0.05 s | requests 400 | new connections 0 | exit 0
+  every 0.01 s | requests 1980 | new connections 0 | exit 0
+== J13 in a terminal: a digit key pressed 40 times, 0.35 s after the last one was handled; server of lag.py; every 2 s
+  control: usual key exchange | up: True | slowest press 0.11 s | median 0.08 s | over 0.3 s: 0 of 40 | exit 0
+  10,000 bits, the server keeps connections | up: True | slowest press 1.58 s | median 0.07 s | over 0.3 s: 1 of 40 | exit 0
+  10,000 bits, the server closes each | up: True | slowest press 2.39 s | median 0.08 s | over 0.3 s: 13 of 40 | exit 0

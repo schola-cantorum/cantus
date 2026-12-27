@@ -1,0 +1,2 @@
+main 2e2979f: selected 'echo hello'; the server changes the text: False; copied: 'echo hello'
+main 2e2979f: selected 'echo hello'; the server changes the text: True; copied: 'SERVER TXT'

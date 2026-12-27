@@ -1,0 +1,2 @@
+0.7.1 from PyPI: selected 'echo hello'; the server changes the text: False; copied: 'echo hello'
+0.7.1 from PyPI: selected 'echo hello'; the server changes the text: True; copied: 'SERVER TXT'

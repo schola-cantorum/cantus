@@ -1,0 +1,6 @@
+###### 0.7.1 from PyPI
+J14 control: small answers | up after 2 s: True | Sessions title 'Sessions' | longest hold 0.01 s | holds over 0.05 s: 0, together 0.0 of 13 s (0%) | connections 1, refreshes 7 | no TLS
+J14: 1 MiB for each answer, all panes full | up after 2 s: True | Sessions title 'Sessions' | longest hold 0.10 s | holds over 0.05 s: 8, together 0.7 of 14 s (5%) | connections 1, refreshes 7 | no TLS
+J13 control: https, usual key exchange | up after 2 s: True | Sessions title 'Sessions' | longest hold 0.02 s | holds over 0.05 s: 0, together 0.0 of 13 s (0%) | connections 1, refreshes 7 | ECDHE-RSA-AES256-GCM-SHA384
+J13: 10,000 bits, the server keeps connections | up after 2 s: True | Sessions title 'Sessions' | longest hold 0.01 s | holds over 0.05 s: 0, together 0.0 of 12 s (0%) | connections 1, refreshes 7 | DHE-RSA-AES128-GCM-SHA256
+J13: 10,000 bits, the server closes each | up after 2 s: False | Sessions title 'Sessions' | longest hold 0.78 s | holds over 0.05 s: 15, together 11.4 of 30 s (37%) | connections 17, refreshes 5 | DHE-RSA-AES128-GCM-SHA256

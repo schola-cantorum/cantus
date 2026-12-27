@@ -76,3 +76,5 @@ AC-17, AC-18 and AC-19 together on one build, `quit-` scenarios on Python 3.13 a
 - The plan has not been read by the user; the coordinating session reads the finished texts, with Codex, before it asks about the merge.
 - 2026-12-26, after the pull request was opened: the coordinating session and Codex checked it at `2d5a5ca`; the answers are in `reports/T-0057/reviews.md`. Only texts, tests and records changed after that, so stage 8 was not run again: `cantus/` is that of its wheel.
 - **Seen, not of this ticket:** the sections of 0.5.0 and 0.6.0 in the CHANGELOG name 19 pull requests, such as `[#14]`, without an address, so they show as plain text.
+- **Merged on 2026-12-27** as `2e2979f`, by squash, https://github.com/schola-cantorum/cantus/pull/122; same tree as its head `03b1b36`, 10 of 10 checks green before the merge. The user approved that merge in the coordinating session. Question: 「要核准把 T-0057 的 PR（122 號，版本 `03b1b36`）以 squash 合入 main 嗎？」 Answer: 「核准合入」. It covers that merge only.
+  This note was added on the branch of the epic's close-out.
