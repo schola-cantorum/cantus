@@ -1337,7 +1337,7 @@ J3 is to be added to the known issues when 0.7.2 is prepared (decision 6); the t
 **The second answer.** What came to light after the first, the third column, was put to the user with a recommendation for each point (decisions B and C of the analysis). Answer: 「其餘未決的也都照建議接受」 (2026-12-27, in the close-out's session). The question described the wider forms; the conditions in the last column, wider than those of
 the first answer, stood in this table at `ff8c821`, and the question said that they grow.
 
-**In the same answer,** without a chain of their own: E, on Python 3.10.0 to 3.10.6 one number of 1 MiB holds the TUI for about 10 s, accepted until v0.8.0; G, what is left of J13 after T-0069, a costly chain of certificates from an authority that the computer trusts; F, three readings of criteria. D is in OQ-026.
+**In the same answer,** without a chain of their own: E, on Python 3.10.0 to 3.10.6 one number of 1 MiB holds the TUI for about 10 s, accepted until v0.8.0; G, what is left of J13 after T-0069, a costly chain of certificates from an authority that the computer trusts, which a self-signed certificate in `SSL_CERT_FILE` can be: about half of the time without keys. That size was told after the answer, and accepted: 「都照建議，繼續做」 (2026-12-27, in the coordinating session); F, three readings of criteria. D is in OQ-026.
 
 **Blocks.** Nothing. (What the closing of epic 0005 still waits for: the analysis, "The closing".)
 

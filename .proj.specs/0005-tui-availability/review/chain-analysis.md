@@ -83,7 +83,7 @@ its first answer after 2 s.
 is broken. The requirement's goal is: "against any server within D2–D5, a key press takes effect within 1 s" (`requirement.md`, M4). **Against this server M4 is not met until T-0069 lands.** A server that renegotiates holds 0.7.1 as well, 40 % of the time over one connection (check). The CHANGELOG's sentence that known answers which stop the keys are fixed (`:70`) speaks of answers, and this is the step before one.
 
 **Recommendation:** a ticket. The likely fix is a client that does not offer finite-field DHE: it offers four such suites today, and without them the exchange ends at once with `NO_SHARED_CIPHER` (run). Two things for that ticket: a server that has nothing else would no longer be reached; and the TLS **to an `https://` proxy** is set up by
-httpcore with a context of its own, so there the hold stays, 0.74 s (run). **What is left after the fix** (check): the owner of an authority that the computer trusts can send a costly chain of certificates, about 0.35 s for each connection, a third to a half of the time. A server certificate from a public authority is not enough for that. Decisions 1 and G.
+httpcore with a context of its own, so there the hold stays, 0.74 s (run). **What is left after the fix** (check): the owner of an authority that the computer trusts can send a costly chain of certificates, about 0.35 s for each connection, about half of the time (54 % measured by T-0069). A self-signed certificate in `SSL_CERT_FILE` can count as such an authority. A server certificate from a public authority is not enough for that. Decisions 1 and G.
 
 | Id | Chain | `main` | 0.7.1 | Grade, recommendation |
 |---|---|---|---|---|
@@ -154,9 +154,12 @@ The numbers and the letter A are those of the evidence report, which has all eig
 
 ## The later decisions, B to G
 
-Found after the first answer, or not told in its question. They were put to the user in this session, each with its recommendation, together with the list in the pull request at `ff8c821`. The user, on 2026-12-27: 「其餘未決的也都照建議接受」. So all six are accepted as recommended; the terms of B and C are in OQ-028, of D in OQ-026. It approves no merge.
+Found after the first answer, or not told in its question. They were put to the user in this session, each with its recommendation, together with the list in the pull request at `ff8c821`. The user, on 2026-12-27: 「其餘未決的也都照建議接受」. So all six are accepted as recommended; the terms of B and C are in OQ-028, of D in OQ-026. This answer approves no merge.
 
-**The closing.** The user agreed to it as decision 8 (「以上記錄後關閉 epic」, 「都照建議」). The epic is closed when this record is on `main` and the ticket files of T-0069 and T-0070 are committed, on their branches at least, as `review.md` wants a ticket to be open first. When this was written T-0070 had no file yet.
+**The closing.** The user agreed to it as decision 8 (「以上記錄後關閉 epic」, 「都照建議」). T-0069 and T-0070 belong to this epic and are not on `main` yet, so the epic closes when T-0070 has landed, after T-0069. The line that says that it is closed goes into T-0070's pull request.
+
+**G, its size.** The first text spoke of about 0.35 s for a connection only. T-0069 then measured that this is about half of the time (54 %), and that a self-signed certificate named in `SSL_CERT_FILE` can count as such an authority. The user was told that afterwards, in the coordinating session, and answered on 2026-12-27: 「都照建議，繼續做」. So G is accepted with this size.
+In that session the user had also accepted B to G: 「都接受並核准合入」. The merge that this names is the coordinating session's to make, on the conditions of its question.
 
 | | Decision | Recommended, and accepted | What was said to happen without a decision |
 |---|---|---|---|
@@ -165,7 +168,7 @@ Found after the first answer, or not told in its question. They were put to the 
 | **D** | **K5 in Python:** with two clients in one process, a second server's token also goes to the first; not so in 0.7.1 | accept: the guide (N5) and the CHANGELOG say it, with the way around it. It can then join the work of OQ-027 | K5 stays reopened for Python, and the epic cannot close |
 | **E** | **S7-6:** on Python 3.10.0 to 3.10.6 one number of 1 MiB holds the TUI for about 10 s, as in 0.7.1 (`reports/T-0053/test-plan.md:92-94`; T-0053's session accepted it) | accept until v0.8.0, planned to need Python 3.12 | a limit the user does not know of |
 | **F** | **Readings nobody asked about:** AC-01 ("a reused connection" became "a second request", T-0052); the half second of AC-08 that no test waits; the screens of AC-17 to AC-19 that were not kept | accept | departures without an approval |
-| **G** | **What is left of J13 after T-0069:** the costly chain of certificates | accept: it needs an authority that the computer trusts | T-0069 cannot say whether it is part of it |
+| **G** | **What is left of J13 after T-0069:** the costly chain of certificates, about half of the time | accept: it needs an authority that the computer trusts | T-0069 cannot say whether it is part of it |
 
 ## Text to correct before 0.7.2
 
@@ -206,4 +209,5 @@ run id in the report) → J7; the text is escaped. 13 → J15. 14 (silent resolv
 - **當掉時印出 token 的問題修好了**：0.7.1 的 8 種觸發方式都試過，現在一個都不會印出來。剩下的是 server 自己把 token 送回來（J7），以及網址裡沒有遮住的內容（J6）。
 - **你已經決定的（2026-12-27）**：編號 1 到 4 與 A，結果在上面的表。
 - **後來才查到的 B 到 G**：你在 2026-12-27 回答「其餘未決的也都照建議接受」，全部接受。
-- **關閉**：你已同意。等這份紀錄合入 `main`，而且 T-0069、T-0070 的票檔都已提交，epic 0005 就關閉。寫這段時 T-0070 還沒有票檔。
+- **關閉**：你已同意。T-0069 與 T-0070 都屬於這個 epic，所以等 T-0070 合入 `main` 之後，epic 0005 才關閉，由 T-0070 的 PR 寫明。
+- **G 的實際大小**：不只是每次連線 0.35 秒，而是大約一半的時間（量到 54%）；放進 `SSL_CERT_FILE` 的自簽憑證也可能算是這種憑證機構。你事後得知，並回答「都照建議，繼續做」。
