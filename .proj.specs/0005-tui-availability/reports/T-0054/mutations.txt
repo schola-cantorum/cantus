@@ -1,0 +1,240 @@
+-         none (control)                             595 passed in 89.09s (0:01:29)
+1         the constructor lets the first one out     3 failed, 475 deselected in 1.25s
+          test_nothing_that_fails_while_the_client_is_built_shows_a_secret
+            AssertionError: assert False
+            AssertionError: assert {'password', 'token', 'user'} == set()
+2         a request lets the first one out           3 failed, 365 deselected in 2.04s
+          test_nothing_that_fails_during_a_request_shows_a_secret
+            AssertionError: assert {'password', 'token', 'user'} == set()
+            AssertionError: assert {'password', 'user'} == set()
+5, 13     a request lets the first one out, in the app 3 failed, 32 deselected in 96.19s (0:01:36)
+          test_a_crash_prints_its_traceback_without_a_secret
+            AssertionError: assert {'login', 'token'} == set()
+            AssertionError: assert {'login'} == set()
+1, 8, 9   the message is copied into the text        3 failed, 444 deselected in 0.90s
+          test_nothing_that_fails_while_the_client_is_built_shows_a_secret
+            AssertionError: assert False
+            AssertionError: assert {'password', 'token', 'user'} == set()
+8, 9      the message is put behind the reason, a raw slash in the password 3 failed, 353 deselected in 0.80s
+          test_a_login_that_makes_the_url_unusable
+3         the arguments are kept                     3 failed, 473 deselected in 0.87s
+          test_nothing_hangs_on_the_new_exception
+          test_the_type_stays_or_becomes_its_nearest_base
+            AssertionError: assert (2 == 1)
+            AssertionError: assert {'token'} == set()
+3         raised inside of except                    3 failed, 1 passed, 363 deselected in 1.89s
+          test_nothing_hangs_on_the_new_exception
+          test_nothing_that_fails_during_a_request_shows_a_secret
+            AssertionError: assert (None, Invali...9dc9db8'), {}) == (None, None, {})
+            AssertionError: assert {'password', 'token', 'user'} == set()
+3         raised from None inside of except          3 failed, 1 passed, 363 deselected in 1.35s
+          test_nothing_hangs_on_the_new_exception
+          test_nothing_that_fails_during_a_request_shows_a_secret
+            AssertionError: assert (None, Invali...bc3e490'), {}) == (None, None, {})
+            AssertionError: assert [MemoryError(...by the test')] == [MemoryError(...o_secret:40')]
+3b        the constructor calls the replacement without a guard 3 failed, 2 passed, 483 deselected in 1.32s
+          test_a_replacement_that_fails_shows_nothing
+            AssertionError: assert (<class 'ZeroDivisionError'> is RuntimeError)
+3b        a request calls the replacement without a guard 3 failed, 3 passed, 483 deselected in 0.96s
+          test_a_replacement_that_fails_shows_nothing
+            AssertionError: assert (<class 'ZeroDivisionError'> is RuntimeError)
+3b        the constructor keeps the first one in a variable 3 failed, 3 passed, 461 deselected in 1.12s
+          test_nothing_that_fails_while_the_client_is_built_shows_a_secret
+            AssertionError: assert {'password', 'token', 'user'} == set()
+3b        a request keeps the first one in a variable 3 failed, 11 passed, 351 deselected in 2.17s
+          test_a_replacement_that_fails_shows_nothing
+          test_a_replacement_that_fails_twice_shows_nothing
+            AssertionError: assert {'token'} == set()
+3c        the constructor makes the replacement inside of except 3 failed, 16 passed, 471 deselected in 2.15s
+          test_an_interrupted_replacement_is_not_chained_to_the_first_one
+            AssertionError: assert [KeyboardInte...by the test')] == [KeyboardInterrupt()]
+3c        a request makes the replacement inside of except 3 failed, 17 passed, 471 deselected in 1.82s
+          test_an_interrupted_replacement_is_not_chained_to_the_first_one
+            AssertionError: assert [KeyboardInte...by the test')] == [KeyboardInterrupt()]
+3d        the reason is looked for in the first one  3 failed, 16 passed, 475 deselected in 1.42s
+          test_the_type_stays_or_becomes_its_nearest_base
+            AssertionError: assert <class 'RuntimeError'> is ((<class 'LookupError'>))
+            AssertionError: assert <class 'RuntimeError'> is ((None or <class 'ValueError'>))
+4         always RuntimeError                        3 failed, 452 deselected in 0.58s
+          test_nothing_that_fails_while_the_client_is_built_shows_a_secret
+            AssertionError: assert <class 'RuntimeError'> is <class 'LookupError'>
+            AssertionError: assert <class 'RuntimeError'> is <class 'MemoryError'>
+4         any int is a number                        2 failed, 20 passed, 475 deselected in 1.57s
+          test_the_type_stays_or_becomes_its_nearest_base
+            AssertionError: assert False
+4b        RuntimeError when the type cannot be made again 3 failed, 10 passed, 475 deselected in 1.03s
+          test_the_type_stays_or_becomes_its_nearest_base
+            AssertionError: assert <class 'RuntimeError'> is ((<class 'UnicodeError'>))
+            AssertionError: assert <class 'RuntimeError'> is ((<class 'ValueError'>))
+4b        a type is taken that does not show the text 3 failed, 12 passed, 475 deselected in 1.11s
+          test_the_type_stays_or_becomes_its_nearest_base
+            AssertionError: assert <class 'UnicodeEncodeError'> is ((<class 'UnicodeError'>))
+            AssertionError: assert <class 'test_no_secret.NoText'> is ((<class 'OSError'>))
+4         KeyError is not taken                      2 failed, 20 passed, 475 deselected in 1.56s
+          test_the_type_stays_or_becomes_its_nearest_base
+            AssertionError: assert <class 'LookupError'> is ((None or <class 'KeyError'>))
+4, 10     an SSLError reads as a tuple               2 failed, 3 passed, 492 deselected in 0.57s
+          test_an_error_of_tls_reads_as_its_text
+          test_certificates_that_cannot_be_loaded
+            AssertionError: assert (<class 'OSEr...SSL_CERT_DIR') == (<class 'ssl....SSL_CERT_DIR')
+            AssertionError: assert (<class 'OSError'> is <class 'ssl.SSLError'>)
+4c        the group is taken for any type with members 2 failed, 495 deselected in 0.56s
+          test_what_only_looks_like_a_group_keeps_its_type
+            AssertionError: assert (<class 'test_no_secret.LooksLikeAGroup'> is LooksLikeAGroup and 2 == 1)
+4c        a group loses its members                  3 failed, 488 deselected in 0.55s
+          test_a_group_stays_a_group
+          test_what_only_looks_like_a_group_keeps_its_type
+            AssertionError: assert 'LooksLikeAGr...[1 not shown]' == 'LooksLikeAGroup [KeyError]'
+            AssertionError: assert <class 'Exception'> is <class 'ExceptionGroup'>
+4c        a group keeps the first members            3 failed, 4 passed, 488 deselected in 0.74s
+          test_a_group_at_the_depth_limit_says_that_it_had_members
+          test_a_group_stays_a_group
+            AssertionError: assert (<class 'Exce...-exceptions)') == (<class 'Exce...2 not shown]')
+            AssertionError: assert {'password', 'token', 'user'} == set()
+4c        the text does not tell of members left out 2 failed, 6 passed, 489 deselected in 0.66s
+          test_the_text_of_a_group_tells_how_many_members_are_left_out
+            AssertionError: assert False
+4c        the depth limit is not told                2 failed, 6 passed, 489 deselected in 0.66s
+          test_a_group_at_the_depth_limit_says_that_it_had_members
+            AssertionError: assert False
+6         the login is not masked                    3 failed, 353 deselected in 0.61s
+          test_the_client_shows_its_url_without_the_login
+6         the mask ends at the first @               1 failed, 11 passed, 485 deselected in 1.15s
+          test_the_client_shows_its_url_without_the_login
+6b        the URL stays in the constructor's variables 2 failed, 495 deselected in 1.20s
+          test_a_refused_timeout_does_not_show_the_login_of_the_url
+          test_a_url_that_is_no_text_is_not_shown
+            AssertionError: assert {'password', 'user'} == set()
+6b        the URL is changed before it is deleted    1 failed, 1 passed, 495 deselected in 1.19s
+          test_a_url_that_is_no_text_is_not_shown
+            AssertionError: assert {'password', 'user'} == set()
+6c        on_mount keeps the URL in a variable       3 failed, 63 deselected in 5.92s
+          test_a_crash_of_the_app_does_not_show_the_login_of_the_url
+            AssertionError: assert {'password', 'user'} == set()
+6c        the action of a key keeps the URL in a variable 1 failed, 2 passed, 63 deselected in 4.99s
+          test_a_crash_of_the_app_does_not_show_the_login_of_the_url
+            AssertionError: assert {'password', 'user'} == set()
+11        the wrong scheme is repeated               3 failed, 494 deselected in 0.58s
+          test_a_url_without_a_scheme_that_can_be_used_is_not_repeated
+6c        the wrong scheme is repeated, and the first answer is a plain variable 1 failed, 2 passed, 63 deselected in 4.87s
+          test_a_crash_of_the_app_does_not_show_the_login_of_the_url
+            AssertionError: assert {'user'} == set()
+stage 7   the first answer is a plain variable       2 failed, 2 passed, 62 deselected in 65.04s (0:01:05)
+          test_a_crash_of_the_app_does_not_show_the_login_of_the_url
+          test_an_answer_that_cannot_be_printed_does_not_keep_a_crash_from_ending_the_app
+            AssertionError: what a server sent is not in the report after the first answer
+7         a token that is not ASCII                  2 failed, 39 passed, 456 deselected in 1.97s
+          test_a_token_that_cannot_be_sent_is_refused
+            AssertionError: assert (<class 'Unic...and the port') == (<class 'Valu... HTTP header')
+7         a token with a control character           3 failed, 8 passed, 456 deselected in 0.78s
+          test_a_token_that_cannot_be_sent_is_refused
+            Failed: DID NOT RAISE ValueError
+7         a token with a space at its end            3 failed, 18 passed, 456 deselected in 1.11s
+          test_a_token_that_cannot_be_sent_is_refused
+            Failed: DID NOT RAISE ValueError
+7b        no leading space with bearer               1 failed, 1 passed, 495 deselected in 0.56s
+          test_every_printable_character_can_be_in_a_token
+7b        one character is left out                  2 failed, 495 deselected in 0.53s
+          test_every_printable_character_can_be_in_a_token
+7c        both tokens are looked at                  3 failed, 491 deselected in 0.54s
+          test_only_the_token_of_the_mode_counts
+7c        the app looks at the token itself          1 failed, 496 deselected in 1.14s
+          test_the_app_does_not_look_at_the_token_when_it_is_given_a_client
+7d        the token is not looked at again           3 failed, 491 deselected in 0.79s
+          test_a_token_that_can_no_longer_be_sent_is_refused
+            Failed: DID NOT RAISE ValueError
+8         the lower bound of a port                  1 failed, 58 passed, 438 deselected in 2.86s
+          test_a_url_that_can_be_used
+8         the upper bound of a port, too low         1 failed, 58 passed, 438 deselected in 2.87s
+          test_a_url_that_can_be_used
+8         the upper bound of a port, too high        3 failed, 18 passed, 438 deselected in 1.54s
+          test_a_url_that_cannot_be_used
+            Failed: DID NOT RAISE BaseException
+8         a negative port                            3 failed, 12 passed, 438 deselected in 1.33s
+          test_a_url_that_cannot_be_used
+            Failed: DID NOT RAISE BaseException
+8         no request is built for the URL            3 failed, 36 passed, 438 deselected in 2.02s
+          test_a_url_that_cannot_be_used
+            Failed: DID NOT RAISE BaseException
+9b        the URL is tried with the environment      3 failed, 358 deselected in 0.70s
+          test_a_proxy_that_cannot_be_used
+            AssertionError: assert (<class 'http...and the port') == (<class 'http...f the system')
+1, 9b     the reason goes by the type                3 failed, 488 deselected in 0.78s
+          test_a_step_gives_its_reason_only_for_what_means_that
+            AssertionError: assert (<class 'ImportError'> is <class 'ImportError'> and False)
+            AssertionError: assert (<class 'OSError'> is <class 'OSError'> and False)
+1         a reason for anything                      3 failed, 488 deselected in 1.34s
+          test_a_step_gives_its_reason_only_for_what_means_that
+            AssertionError: assert (<class 'ImportError'> is <class 'ImportError'> and False)
+            AssertionError: assert (<class 'OSError'> is <class 'OSError'> and False)
+9c        the text of the exception is in the result 2 failed, 495 deselected in 2.58s
+          test_no_result_shows_a_secret
+            AssertionError: assert {'password', 'user'} == set()
+10        only two types mean the certificates       2 failed, 2 passed, 493 deselected in 1.14s
+          test_certificates_that_cannot_be_loaded
+            AssertionError: assert (<class 'IsAD...35 > ssl:717') == (<class 'IsAD...SSL_CERT_DIR')
+            AssertionError: assert (<class 'Perm...35 > ssl:717') == (<class 'Perm...SSL_CERT_DIR')
+11b       the URL is in the result of a failure      2 failed, 495 deselected in 2.34s
+          test_no_result_shows_a_secret
+            AssertionError: assert {'password', 'user'} == set()
+11b       the URL is in the result of a timeout      2 failed, 495 deselected in 2.34s
+          test_no_result_shows_a_secret
+            AssertionError: assert ['HTTP 302', ...ConnectError'] == ['HTTP 302', ...ConnectError']
+11b       the URL is in the result of a connection that is late 2 failed, 495 deselected in 2.21s
+          test_no_result_shows_a_secret
+            AssertionError: assert {'password', 'user'} == set()
+11b       the Location is kept                       2 failed, 495 deselected in 0.94s
+          test_no_result_shows_a_secret
+12        the app begins all the same                3 failed, 56 deselected in 50.27s
+          test_a_setting_that_cannot_be_used_is_one_line
+            AssertionError: assert 'cantus tui: ...HTTP header\n' == 'cantus tui: ...HTTP header\n'
+12        a setting that cannot be used is no failure 3 failed, 56 deselected in 48.91s
+          test_a_setting_that_cannot_be_used_is_one_line
+            AssertionError: assert 'returned 0\n' == 'returned 1\n'
+            AssertionError: assert 'returned None\n' == ''
+13b       run_tui lets the first failure out         3 failed, 12 passed, 50 deselected in 25.11s
+          test_a_crash_ends_with_a_failing_status
+          test_leaving_ends_with_status_0
+            AssertionError: Traceback (most recent call last):
+            AssertionError: assert (1, 'Tracebac..._main__:26\n') == (0, '')
+13        the output of a crash is dropped           3 failed, 54 deselected in 38.89s
+          test_a_crash_ends_with_a_failing_status
+            AssertionError: assert ('Traceback' in '')
+13        a crash is no failure                      3 failed, 54 deselected in 40.95s
+          test_a_crash_ends_with_a_failing_status
+            AssertionError: assert 0 == 1
+14        leaving is a SystemExit                    2 failed, 2 passed, 62 deselected in 24.16s
+          test_leaving_ends_with_status_0
+            AssertionError: assert 'the app began\n' == 'the app bega...turned None\n'
+14        leaving is a failure                       3 failed, 62 deselected in 25.86s
+          test_leaving_ends_with_status_0
+            AssertionError: assert (1, '') == (0, '')
+15        main raises                                3 failed, 3 passed, 44 deselected in 48.45s
+          test_a_setting_that_cannot_be_used_is_one_line
+            AssertionError: assert '' == 'returned 1\n'
+15        main returns 0                             3 failed, 3 passed, 44 deselected in 48.65s
+          test_a_setting_that_cannot_be_used_is_one_line
+            AssertionError: assert 'returned 0\n' == 'returned 1\n'
+15        every SystemExit is a value                3 failed, 2 deselected in 0.15s
+          test_a_wrong_argument_ends_with_status_2
+          test_tui_help_lists_options
+            Failed: DID NOT RAISE SystemExit
+check of the PR the CLI drops the interval                 1 failed, 5 deselected in 0.77s
+          test_the_interval_and_the_client_reach_the_app
+            AssertionError: assert [(2.0, Intros...mode='none'))] == [(7.0, Intros...mode='none'))]
+check of the PR the app does not get the interval          1 failed, 5 deselected in 0.85s
+          test_the_interval_and_the_client_reach_the_app
+            AssertionError: assert [(2.0, Intros...mode='none'))] == [(7.0, Intros...mode='none'))]
+check of the PR the app does not get the client            1 failed, 5 deselected in 0.44s
+          test_the_interval_and_the_client_reach_the_app
+            AssertionError: assert [(7.0, None)] == [(7.0, Intros...mode='none'))]
+17        a page quotes another line                 1 failed, 3 passed, 22 deselected in 0.63s
+          test_the_page_quotes_why_the_tui_does_not_start
+            AssertionError: docs/site/zh-tw/tui.md
+20        only downward moves are counted            1 failed, 177 deselected in 1.22s
+          test_up_between_two_rows_with_one_id_is_a_selection
+            AssertionError: assert 'run same · s...steps of same' == 'run same · f...n\n(loading…)'
+21        no guard while the mouse selects           1 failed, 177 deselected in 1.72s
+          test_a_drag_from_the_border_below_the_text_does_not_end_the_app
+            AssertionError: assert ((), False) == (('',), True)
+73 mutations; as expected

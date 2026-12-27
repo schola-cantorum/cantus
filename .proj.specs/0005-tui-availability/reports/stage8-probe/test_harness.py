@@ -14,7 +14,10 @@ from dataclasses import replace
 import pytest
 
 import run
-from verdict import Measured, Press, Quit, bad_token, judge, judge_run, late_answer, real_server, redirect
+from verdict import (
+    Measured, Press, Quit, bad_token, failure, interval, judge, judge_run, late_answer, loading, real_server, redirect,
+    tls,
+)  # fmt: skip
 
 DASHBOARD = """\
 ╭─ Sessions · 499000 hidden ─────╮╭─ Queue ───────────────────╮
@@ -195,6 +198,27 @@ def test_without_the_late_request_the_sequence_shows_nothing():
     verdict = judge(late_answer("late-answer", [R1], CLEAN_END, late_request_logged=False))
 
     assert verdict == "NOT VERIFIED: no trace of r0 was on its way when r1 was selected"
+
+
+# T-0055: the Inspector while the trace of r1 is on its way.
+
+
+@pytest.mark.parametrize(
+    ("before", "screen", "seconds", "verdict"),
+    [
+        (R0, R1_HEADER, 0.4, "PASS"),
+        (R0, R0, 3.0, "FAIL: the Inspector does not name r1; (loading…) is not there; the trace of r0 is still there"),
+        (R0, R0.replace("run r0", "run r1"), 3.0, "FAIL: (loading…) is not there; the trace of r0 is still there"),
+        (R0, R1_HEADER + "trace-of-r0", 0.4, "FAIL: the trace of r0 is still there"),
+        (R0, R1, 0.4, "FAIL: (loading…) is not there"),
+        (R0, R1_HEADER, 3.3, "FAIL: it took 3.3 s, not 3.2 s"),
+        (DASHBOARD, R1_HEADER, 0.4, "NOT VERIFIED: the trace of r0 was not on the screen before the key"),
+        (R1_HEADER.replace("r1", "r0"), R1_HEADER, 0.4, "NOT VERIFIED: the trace of r0 was not on the screen before the key"),
+    ],
+    ids=["loading", "nothing changed", "only the name", "both", "already there", "late", "no inspector", "r0 not there yet"],
+)
+def test_the_inspector_says_that_r1_is_loading(before, screen, seconds, verdict):
+    assert judge(loading("loading", before, screen, CLEAN_END, seconds=seconds, limit=3.2)) == verdict
 
 
 # Row 7: the two scenarios that are about no single request.
@@ -380,3 +404,121 @@ def test_the_text_search_works_on_a_captured_screen(tmp_path):
     assert judge(Measured("x", texts=found, screens=screens)) == "PASS"
     missing = Measured("x", texts=[("1", "/health timed out")], screens=screens)
     assert judge(missing) == "FAIL: tab 1 does not show '/health timed out'"
+
+
+# T-0054: a start or a run that fails, in several modes.
+SECRETS = {"token": "tok12", "password": "pwa/pwb"}
+LINE = "cantus tui: error: the line"
+CRASH = "Traceback\n│ cantus/tui/client.py:1 in _fetch │\nExceptionGroup: at x [OverflowError at y]"
+
+
+def failed_with(output: str, end: Quit = Quit(1.0, "1"), secrets=SECRETS, **expected):
+    expected = expected or {"line": LINE}
+    return judge(failure("url", {"bearer": ("nothing", Quit(1.0, "1")), "none": (output, end)}, secrets, **expected))
+
+
+def test_a_failure_with_its_line_passes_in_every_mode():
+    outputs = {mode: (f"{LINE}\n", Quit(1.0, "1")) for mode in ("bearer", "none")}
+    assert judge(failure("url", outputs, SECRETS, line=LINE)) == "PASS"
+
+
+@pytest.mark.parametrize(
+    ("output", "told"),
+    [
+        ("tok\n│12", "none: token 1 times"),
+        ("tok12 pwb", "none: token 1 times; none: password 1 times"),
+        ("pwa%2Fpwb", "none: password 1 times"),
+        ("bmFtZTpwd2EvcHdi", "none: password 1 times"),  # name:pwa/pwb in base64
+        ("bmFtZTo=", "none: user 1 times"),  # name:
+    ],
+)
+def test_a_secret_in_any_form_fails(output, told):
+    outputs = {"none": (f"{LINE}\n{output}", Quit(1.0, "1"))}
+    assert judge(failure("url", outputs, {**SECRETS, "user": "name"}, line=LINE)) == f"FAIL: {told}"
+
+
+def test_a_failure_is_judged_by_line_traceback_and_status():
+    assert "bearer: the line is missing" in failed_with(LINE)
+    assert "none: a traceback" in failed_with(f"{LINE} Traceback")
+    assert "none: exit status 0, not 1" in failed_with(LINE, Quit(1.0, "0"))
+    assert "none: the program did not end" in failed_with(LINE, Quit(None, ""))
+
+
+def test_a_crash_needs_its_traceback_with_a_frame_of_the_client():
+    outputs = {"none": (CRASH, Quit(1.0, "1"))}
+    assert judge(failure("proxy-port", outputs, SECRETS, words=("OverflowError",))) == "PASS"
+    assert "OverflowError is missing" in judge(failure("proxy-port", {"none": (CRASH[:60], Quit(1.0, "1"))}, SECRETS, words=("OverflowError",)))
+
+
+@pytest.mark.parametrize(
+    ("end", "secrets", "why"),
+    [(Quit(0.1, "127"), SECRETS, "could not be started"), (Quit(1.0, "1"), {"token": ""}, "token is empty")],
+)
+def test_a_failure_that_shows_nothing_is_not_verified(end, secrets, why):
+    verdict = failed_with(LINE, end, secrets)
+    assert verdict.startswith("NOT VERIFIED: ") and why in verdict
+
+
+# T-0068: an interval that cannot work is refused, one that can draws and refreshes.
+
+REFUSED = {"output": f"usage: cantus tui\n{LINE}\n", "end": Quit(0.4, "2"), "requests": 0}
+RUNS = {"screen": DASHBOARD, "presses": [Press("3", 0.1)], "requests": 3, "end": Quit(0.3, "0")}
+
+
+def intervals(refused=REFUSED, runs=RUNS, line=LINE):
+    return judge(interval("interval", {"-1": refused}, {"0.01": (runs, 2, 4)}, line=line))
+
+
+def test_an_interval_refused_and_one_that_runs_pass():
+    assert intervals() == "PASS"
+
+
+@pytest.mark.parametrize(
+    ("changed", "told"),
+    [
+        ({"end": Quit(None, "")}, "-1: the program did not end"),
+        ({"end": Quit(0.4, "0")}, "-1: exit status 0, not 2"),
+        ({"output": "usage: cantus tui\n"}, "-1: the line is missing"),
+        ({"output": f"{LINE}\n"}, "-1: the usage is missing"),
+        ({"output": f"usage: cantus tui\n{LINE}\nTraceback"}, "-1: a traceback"),
+        ({"requests": 1}, "-1: 1 requests reached the server"),
+    ],
+)
+def test_an_interval_that_is_not_refused_as_it_should_fails(changed, told):
+    assert intervals(refused={**REFUSED, **changed}) == f"FAIL: {told}"
+
+
+@pytest.mark.parametrize(
+    ("changed", "told"),
+    [
+        ({"screen": ""}, "0.01: the dashboard is not there"),
+        ({"presses": [Press("3", None)]}, "0.01: key 3 was not handled"),
+        ({"presses": [Press("3", 1.2)]}, "0.01: key 3 took 1.20 s"),
+        ({"presses": []}, "0.01: no key was pressed"),
+        ({"requests": 1}, "0.01: 1 refreshes, not at least 2"),
+        ({"requests": 9}, "0.01: 9 refreshes, not at most 4"),
+        ({"end": Quit(None, "")}, "0.01: q was not handled"),
+    ],
+)
+def test_an_interval_that_should_work_and_does_not_fails(changed, told):
+    assert intervals(runs={**RUNS, **changed}) == f"FAIL: {told}"
+
+
+def test_an_interval_whose_command_could_not_be_started_shows_nothing():
+    assert intervals(refused={**REFUSED, "end": Quit(0.1, "127")}).startswith("NOT VERIFIED: -1: ")
+
+
+# TLS servers (T-0069).
+
+
+@pytest.mark.parametrize(
+    ("asked", "slowest", "told"),
+    [
+        (3, 0.3, "PASS"),
+        (3, 0.8, "FAIL: key 3 took 0.80 s"),
+        (0, 0.1, "NOT VERIFIED: the server got no request"),
+    ],
+)
+def test_a_tls_server_is_reached_and_does_not_hold_the_keys(asked, slowest, told):
+    presses = [Press(key, 0.05) for key in "3132341535" * 2] + [Press("3", slowest)]
+    assert judge(tls("t", asked=asked, presses=presses)) == told

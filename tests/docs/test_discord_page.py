@@ -86,7 +86,7 @@ def test_the_page_explains_a_large_event(page: str) -> None:
     point = _point_that_quotes(page, _LARGE_EVENT)
 
     assert "`Discord Gateway unexpected error: sent 1009`" in point, "what 0.7.1 prints"
-    assert re.search(r"comes with the release after 0\.7\.1|是 0\.7\.1 之後的版本才有的", point)
+    assert re.search(r"comes with version 0\.7\.2|是從 0\.7\.2 起才有的", point)
     # The point about old versions speaks of "the two points above".
     points = _points(page)
     assert points.index(point) > points.index(_point_that_quotes(page, _OLD_LINE))
@@ -100,8 +100,8 @@ def test_the_old_behaviour_stands_only_in_the_point_about_old_versions(page: str
         assert words in old
     assert re.search(r"once a minute|每分鐘", old)
     assert re.search(
-        r"both lines quoted in the two points above, come with the release after 0\.7\.1"
-        r"|上面兩點引用的 log 文字，都是 0\.7\.1 之後的版本才有的",
+        r"both lines quoted in the two points above, come with version 0\.7\.2"
+        r"|上面兩點引用的 log 文字，都是從 0\.7\.2 起才有的",
         old,
     ), "which release brings the new behaviour"
     rest = _read(page).replace(old, "")

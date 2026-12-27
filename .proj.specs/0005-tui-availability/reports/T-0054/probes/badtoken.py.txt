@@ -1,0 +1,15 @@
+"""An unusable token in `CantusTUI` itself: from the start, and after the first refresh."""
+import os, sys, secrets
+mode, when, kind = sys.argv[1:]; T = "tok" + secrets.token_hex(5); V = {"bearer": "CANTUS_SERVE_BEARER_TOKEN", "api-key": "CANTUS_SERVE_API_KEY"}[mode]
+bad = {"wide": T[:4] + "\u5929" + T[4:], "newline": T + "\n", "space": T + " "}[kind]
+os.environ[V] = bad if when == "start" else T
+from cantus.tui.app import CantusTUI
+import contextlib, io
+async def later(p):
+    await p.pause(.5)
+    if when != "start": os.environ[V] = bad; await p.press("r"); await p.pause(.5)
+    p.app.exit()
+app = CantusTUI(url="http://127.0.0.1:9", auth_mode=mode); e = io.StringIO()
+with contextlib.redirect_stderr(e): app.run(headless=True, auto_pilot=later)
+o = "".join(c for c in e.getvalue() if not c.isspace() and not "\u2500" <= c <= "\u257f")
+print(mode, when, kind, "| return code", app.return_code, "| Traceback", "Traceback" in o, "| the reason", "holdsacharacterthatcannotbesent" in o, "| token", o.count(T[4:]))

@@ -8,6 +8,7 @@ and says for each scenario `PASS`, `FAIL` or `NOT VERIFIED`, with the reasons.
 | `run.py` | the harness: scenarios, terminal, measurements, the record |
 | `verdict.py` | what a measurement means: the time limits of `ticket-rules.md`, section 3, and the spec's 20 presses |
 | `server.py` | the misbehaving server; its log has the start and the end of every request |
+| `tls_server.py` | the same answers behind TLS 1.2, with the usual key exchange or a costly one (T-0069) |
 | `test_harness.py` | tests of `verdict.py` and `server.py`; run by name, CI does not collect them |
 | `run-T-0051.txt`, `screens-T-0051/` | the baseline run of T-0051 and its judged screens |
 | `run.txt` | the baseline run that review round 2 read; its hash is in `review/round-2.md`, so it stays as it was |
@@ -26,7 +27,8 @@ PROBE=.proj.specs/0005-tui-availability/reports/stage8-probe
 
 - It refuses an editable install, a wheel that is not the installed one, and a commit whose `cantus/*.py`
   are not the installed ones.
-- Without names every scenario runs but `label`, which can use a gigabyte on a build without a fix.
+- Without names every scenario runs but `label`, which can use a gigabyte on a build without a fix, and `socks-crash`,
+  which needs an environment with the package `socksio`; `proxy-socks5` needs one without it.
   `control` always runs, and without a good `control` nothing counts.
 - A full run takes about three minutes. The exit status is 0 when every scenario passed.
 - AC-19 wants the four `quit-` scenarios on Python 3.13 **and** 3.10: run them again, by name, with a 3.10
@@ -46,7 +48,15 @@ PROBE=.proj.specs/0005-tui-availability/reports/stage8-probe
   combination known (T-0056): every pane but Health is full of
   values that all differ. `wide-permissions` looks at the slowest tab with the same data;
   `many-cells` is the slowest answer the attack on T-0056 found.
-- **Another kind,** such as a crash: a method of `Bench` beside `bad_token`, its name in `SPECIAL`, and a function
+- **A text that must be gone,** as in `loading`: a method of `Bench` and a function in `verdict.py`. It first has to see that text on the screen; without that
+  the verdict is `NOT VERIFIED`.
+- **A failure:** a `Failure` in `FAILURES` of `run.py`: what the program is given, and the line that it has to say, or
+  the words of a crash. It counts the secrets, which are made for the run.
+- **An interval** (T-0068): a value in `REFUSED_INTERVALS` or `RUNNING_INTERVALS` of `run.py`. `interval` starts the program once per value, and
+  the kernel ends one that hangs after 25 s (`alarm`, by way of `perl`). On a build without the fix, run it with `control` and
+  `real-server` only: the programs that hang take a whole CPU, and other scenarios run at the same time.
+- **A TLS server** (T-0069): a mode in `tls_server.py` and an entry in `TLS` of `run.py`. They run one at a time, after `ALONE`, with the limit of `control`. A build without the fix fails all but `tls-usual`; run it once as the control, because it also shows that the exchange is a costly one.
+- **Another kind,** such as `redirect`: a method of `Bench` beside `bad_token`, its name in `SPECIAL`, and a function
   in `verdict.py` with its tests.
 
 Texts that wait for a decision are added by the ticket that decides them.

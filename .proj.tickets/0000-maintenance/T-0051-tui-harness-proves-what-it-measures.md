@@ -81,3 +81,4 @@ they name.
   script. Stage 8 is the baseline run above.
 - `real-server`: the Tool call with a wrong argument answers 500 (OQ-019 in `.proj.specs/OPEN-QUESTIONS.md`); the scenario
   only needs two runs with different steps.
+- **Merged on 2026-12-22** as `60371a8`, by squash, https://github.com/schola-cantorum/cantus/pull/99; same tree as its head `048a21b`. The user: 「merge #99」, as the session of this ticket noted it down then (a local note). Added at the epic's close-out, 2026-12-27, from GitHub and that note.

@@ -1,0 +1,23 @@
+/proto/cantus/tui/cl 0.29.0 0.16.0
+'http://student:pw@h:1/x' -> http://***@h:1/x
+'http://stu:p@w@h' -> http://***@h
+'student:pw@127.0.0.1:8765' -> ***@127.0.0.1:8765
+'http:/student:pw@h' -> ***@h
+'//student:pw@h' -> ***@h
+'http://h/a@b' -> http://***@b
+'http://h:1' -> http://h:1
+'http://student@h' -> http://***@h
+'HTTP://a:b@[::1]:1' -> HTTP://***@[::1]:1
+'http://a:b\n@h' -> http://***@h
+'http://student:p/w@h:1' -> http://***@h:1
+'student:pw@127.0.0.1:8765' | UnsupportedProtocol: Request URL has an unsupported protocol 'student://'.
+'//student:pw@127.0.0.1:9' | UnsupportedProtocol: Request URL is missing an 'http://' or 'https://' protocol.
+'htp://student:pw@127.0.0.1:9' | UnsupportedProtocol: Request URL has an unsupported protocol 'htp://'.
+'http://student:pw@127.0.0.1:9' | ConnectError: All connection attempts failed
+'http://student:p/w@127.0.0.1:9' | raises InvalidURL('url is not an address that can be used; check the host and the port')
+'http:/student:pw@127.0.0.1:9' | ConnectError: All connection attempts failed
+'http://127.0.0.1:0' | ConnectError: All connection attempts failed
+'http://127.0.0.1:65536' | raises InvalidURL('url is not an address that can be used; check the host and the port')
+'http://127.0.0.1:-1' | raises InvalidURL('url is not an address that can be used; check the host and the port')
+'http://127.0.0.1:' | ConnectError: All connection attempts failed
+token rule compared 2088 differs 0

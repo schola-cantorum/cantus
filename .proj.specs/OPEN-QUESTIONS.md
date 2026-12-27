@@ -693,6 +693,19 @@ Decided on 2026-11-28 (epic 1 retrospective, decision 15):
   `max_iterations=12` (`cantus/core/agent.py:236-237`), and `tests/test_failure_handling.py:282-286`
   asserts the advice. Both runs above used twelve turns per query and got no output.
 
+Decided on 2026-12-27 by the user, relayed by the coordinating session:
+- Work on Colab is postponed: 「Colab 的延緩做，並先在文件中標注暫時不支援最新版本，要給他就版本的使用，並且把線上文件中的順序移到後面」.
+  T-0073 does this in the documents: Colab users stay on `cantus-agent==0.7.1`, which is not expected
+  to answer there either.
+- v0.8.0 no longer waits for Colab. Question: 「0.8.0 要照建議改成不等 Colab 嗎？」 Answer:
+  「照建議，不等 Colab」. They had been told that v0.8.0 can go out once the async core is done, and that the
+  Charter's line about Gemma on Colab stays and is marked as deferred. This replaces the earlier rule
+  that v0.8.0 waits for a working loop on Colab.
+
+Arranged by the coordinating session, not in the user's words: the edits to the Charter and to epic
+0003's files are made when epic 0003 is taken up again, and this question stays open with no epic or
+release bound to it.
+
 Choices still open:
 - The fix. Candidates: add an output-format instruction to the bare prompt and keep the text-JSON
   path (the L4 diagnostic got a JSON object with a `thought` key this way); apply the chat template,
@@ -709,8 +722,9 @@ Choices still open:
 was shown on Colab. Work on local providers is not held up by this question, which is not a claim
 that they were verified. The codemod question (OQ-014).
 
-**Revisit when.** The async-core epic reaches stage 1. (The alternative trigger, a ticket for a fix
-before the v0.7.0 release, fell away on 2026-11-28 with decision 15.)
+**Revisit when.** The user takes up Colab again. (Until 2026-12-27: the async-core epic reaches stage 1.
+The alternative trigger, a ticket for a fix before the v0.7.0 release, fell away on 2026-11-28 with
+decision 15.)
 
 ---
 
@@ -1062,7 +1076,9 @@ own lightweight ticket (`docs/agents/workflow.md`, stage 9, "One branch, one tic
 ## OQ-024 — Does `docs/agents/review.md`'s chain rule get a written exception clause?
 
 **Deferred on:** 2026-12-06
-**Status:** open
+**Status:** resolved (2026-12-27)
+
+**Resolution.** Yes: `docs/agents/review.md`, "Epic close-out: chain analysis", since T-0071 (proposal P-14, adopted by the user on 2026-12-27). The user accepts the chain by name, and this file records what the user was told, what holds, where a reader of the product learns of it and what reopens it.
 
 **Reason.** C2's exception at epic 0001's close-out was a one-off with no clause behind it. A clause
 (who approves, what the record states, the revisit condition) is better written from more than one
@@ -1075,20 +1091,32 @@ case; epic 0002 now carries C2. Recorded by T-0031 from the retrospective's cand
   (`.proj.specs/0001-tool-rename-phase-one/review/chain-analysis.md:213-229`).
 - Added on 2026-12-23: the second case has come, and both conditions of "Revisit when" are met. Epic 0002 closes on sixteen exceptions (OQ-026, twelve; OQ-027,
   four). The user approved fifteen of them in two answers, **not case by case as "Blocks" below asks**, and of the last, K1's remainder, form (a) together with two other points in a third, forms (b) and (c) by themselves in a fourth, and the senders that had been left out by themselves in a fifth; and nothing but a person rereads their conditions. A clause is proposal P-14 of
-  `.proj.specs/0002-serve-hardening/review/retrospective.md`, which the user has not decided; so this stays open.
+  `.proj.specs/0002-serve-hardening/review/retrospective.md`, which the user had not decided then. (Decided on 2026-12-27; see Resolution.)
 
-**Blocks.** Nothing now; a second exception would need the user's approval case by case, as C2 did.
+**Blocks.** Nothing.
 
 **Not blocked.** Epic 0002's handling of C2.
 
-**Revisit when.** A second chain-analysis exception is proposed, or epic 0002's close-out. (Both happened on 2026-12-23; now: when the user decides P-14.)
+**Revisit when.** A second chain-analysis exception is proposed, or epic 0002's close-out. (Both happened on 2026-12-23; the user decided P-14 on 2026-12-27.)
 
 ---
 
 ## OQ-025 — Which of epic 0001's remaining retrospective proposals become rules or tickets?
 
 **Deferred on:** 2026-12-06
-**Status:** open
+**Status:** resolved (2026-12-27)
+
+**Resolution**, by T-0071, from the table of `.proj.specs/0005-tui-availability/review/retrospective.md` that the user adopted on 2026-12-27:
+- 1: a rule, `docs/agents/workflow.md`, stage 4 (P2 findings by id).
+- 7: closed with 1. Stage 6's rule on dispositions was there before; for other suggestions of stage 7 and of the push gate there is still no rule, and epic 0005 gave them one each without it.
+- 3: done for the TUI (T-0051); no general rule, decided per epic at stage 4.
+- 8: a rule, `workflow.md`, stage 8: evidence names its commit, later commits are listed, and the record says why a check is not run again.
+- 12: the note is dropped; the status is compared at the close-out.
+- 13: closed as not reproducible; reopened when it returns.
+- 14: closed; the documentation harness exists and grew (`tests/docs/`).
+- 16: a rule, `docs/agents/review.md`, stage 7: a note that a defect is "pre-existing" gets a disposition before the PR opens. With it, `workflow.md`, stage 6: an accepted cost names its unit and rate, also when it is "as before".
+
+- 11: the challenger gate exists. Of the rest the user adopted one point on 2026-12-27: a throwaway prototype comes first when a design depends on how a library behaves (`workflow.md`, stage 5). Fact checks before the stage-5 gate, a page-facts axis, scaling by ticket size and "the smallest change that meets the criterion" are not adopted (questions C1 to C5 of `.proj.specs/0000-maintenance/reports/T-0071/rules.md`).
 
 **Reason.** At the stage-5 gate of T-0031 (2026-12-06) the user deferred the proposals below, which
 no numbered decision covered: each needs either a tool that does not exist yet or experience from
@@ -1122,7 +1150,7 @@ inferred:
 
 **Not blocked.** Epics 0002 and 0003; each proposal can still be taken up by a ticket that needs it.
 
-**Revisit when.** The close-out retrospective of epic 0002 or 0003, whichever comes first.
+**Revisit when.** Nothing left to revisit.
 
 ---
 
@@ -1149,7 +1177,7 @@ The full texts of 1 to 4 are in T-0059; 5 and the coordinating session's own que
 K8. The eleven were approved together, unlike C2 of epic 0001, which was approved by itself.
 
 **Reason.** `docs/agents/review.md` wants a ticket for every chain that crosses a trust boundary before an epic is called done.
-It has no clause for exceptions; that is OQ-024. For these twelve the user decided on an exception all the same. This entry holds the terms, so that they are not only in the
+It has no clause for exceptions; that is OQ-024. (Since 2026-12-27 it has one, T-0071.) For these twelve the user decided on an exception all the same. This entry holds the terms, so that they are not only in the
 close-out's analysis. What each chain does, and its evidence: `.proj.specs/0002-serve-hardening/review/chain-analysis.md`.
 
 | Chain | Accepted risk, in one line | Reopens when |
@@ -1243,6 +1271,11 @@ session's table said 「不算 K9 要重新檢視的情況：它說的是由代�
 1. a ticket or a change makes `serve()` or `cantus serve` limit failed credentials or generate a token;
 2. an issue in this repository, or the user, reports a server that ran with a placeholder token.
 
+**K5, the reading for the command, 2026-12-27** (close-out of epic 0005). Since T-0052 the client reads the token at every request, so by the letter "the way the client gets its credential changes" holds. Question: 「Epic 0005 的八項收尾決定都照建議嗎？」, below a table of the eight with a recommendation, a reason and what happens without a decision. Answer: 「都照建議」 (2026-12-27, in the close-out's session). The row said: 「K5 的重新檢視條件照字面已成立，怎麼讀」, recommendation 「維持接受」, reason 「指令的行為沒變」. So for `cantus tui` K5 stays accepted, and the first half of the sentence is read, in the wording of the analysis, as: the place the client gets
+its credential from changes, or it is meant to send it anywhere but to `--url`. The second half, "or a page recommends watching several servers", stays as it is and does not hold. **Python code with two clients in one process** is worse off in 0.7.2 than in 0.7.1: a second server's token also goes to the first. The first question did not say so. Told of it, the user accepted that as well on 2026-12-27: 「其餘未決的也都照建議接受」 (decision D of
+`.proj.specs/0005-tui-availability/review/chain-analysis.md`). It rests on the 0.7.2 guide (N5) and the CHANGELOG, which say it and name the way around it; it reopens when they no longer do. It can join the work of OQ-027.
+The other rows were checked on `2e2979f` the same day: no condition holds, for K8, K9 and K10 by the readings above.
+
 **Evidence.** On `cd95d55` (2026-12-23) no condition holds; for K8, K9 and K10 that rests on the readings above, and the file did not see the Discord page: `.proj.specs/0000-maintenance/reports/T-0059/conditions.md`, which says per chain what was run and what was
 read, and for K1's remainder the two statements quoted above (on `5363667`). Where a reader of 0.7.1 can learn of each: the analysis, decision 4. K8, K12 and K15 are on the pages but not in the CHANGELOG, K15 there only for `allowed_origins`; K1's remainder is on the serve page only.
 
@@ -1283,8 +1316,61 @@ epic. No document reminds either stage of this entry.
   avoid them. K7 was on the TUI page only ("On the screen") when this entry was written; since T-0064 it is a known issue of its own in the CHANGELOG, with more places than are named above.
 - Not verified: Windows, Linux, separate user accounts, a real system proxy.
 
+**Directions chosen by the user on 2026-12-25; the question stays open.** T-0054 of epic 0005 put the choices with measurements to the user, through the coordinating session. Question: 「兩項都照建議嗎？也就是 T-0054 不改 proxy 與 `localhost`，只記下方向留給之後的 epic，並採用上面的訊息和遮蔽方式。」
+Answer: 「兩項都照建議」. The second of the two is about T-0054's messages. For the epic that takes this work:
+
+- K2: an address on this machine is always asked directly, without a proxy. Any other address goes on using the proxy of the environment.
+- K3: `localhost` tries `127.0.0.1` first and then `[::1]`.
+- K4 and K7 were not asked about.
+
+What was measured (`.proj.specs/0005-tui-availability/reports/T-0054/probes/receivers.txt`): today a proxy gets the token for an `http://` address on this machine, and `NO_PROXY` helps only when it names the host as `--url` does; with no proxy at all, a server behind one cannot be reached;
+writing `127.0.0.1` for `localhost` would lose a server that listens on `[::1]` only, and trying both does not. Not measured: Windows, Linux, separate user accounts, the proxy settings of a system, a real proxy or tunnel, and the order of K3 with `https`.
+
+**Added on 2026-12-27, at the close-out of epic 0005.** 0.7.2 reads the settings and connects again at every request, so K2 and K3 are wider than in 0.7.1, and a third way is new here
+(`.proj.specs/0005-tui-availability/review/chain-analysis.md`, J1 to J3; run on `main` and on 0.7.1):
+
+- K2: a proxy of the system that is switched on while the TUI runs gets the token.
+- K3: a program that takes `[::1]` while the TUI runs gets the token. In 0.7.1 it needed a pause, a slow Tool or a longer interval.
+- **J3, new:** when the name in an `http://` `--url` leads to another address while the TUI runs, that address gets the token. No direction is chosen for it.
+
+The user extended the exception to all three and chose where the work goes: a small epic of its own after 0.7.2. The deadline above stays: the first epic that enters stage 1 or stage 4 opens the tickets or decides. Question: 「Epic 0005 的八項收尾決定都照建議嗎？」, below a table of the eight with a recommendation, a reason and what happens without a decision. Answer: 「都照建議」 (2026-12-27, in the close-out's session). The row said: 「OQ-027 的例外是否包含變寬的 J1、J2 與新的 J3」, recommendation 「包含，0.7.2 之後開一個小 epic」.
+J3 is among the known issues of 0.7.2 since T-0070 (decision 6).
+
 **Blocks.** Nothing now.
 
-**Not blocked.** 0.7.1; closing epic 0002, as far as these chains go; epic 0005, whose scope this does not change. K5 (OQ-026) can join the same work.
+**Not blocked.** 0.7.1; 0.7.2; closing epic 0002, as far as these chains go; epic 0005, whose scope this does not change. K5 (OQ-026) can join the same work.
 
-**Revisit when.** The first epic after 0.7.1 enters stage 1 or stage 4.
+**Revisit when.** The first epic after 0.7.1 enters stage 1 or stage 4: by the user's choice the small epic after 0.7.2.
+
+---
+
+## OQ-028 — Which chains of epic 0005 stand as accepted risks, and what reopens each one?
+
+**Deferred on:** 2026-12-27
+**Status:** resolved (2026-12-27): accepted by the user in two answers; the terms below stay in force.
+
+**Reason.** `docs/agents/review.md` wants a ticket for every chain that crosses a trust boundary and has no clause for exceptions (OQ-024). For these five the user decided on an exception, as in OQ-026. What each does, and its evidence:
+`.proj.specs/0005-tui-availability/review/chain-analysis.md`.
+
+**The answer.** Question: 「Epic 0005 的八項收尾決定都照建議嗎？」, below a table of the eight with a recommendation, a reason and what happens without a decision. Answer: 「都照建議」 (2026-12-27, in the close-out's session). The row said: 「是否接受 J6、J7、J9、J11、J15」, recommendation 「接受，附重新檢視條件」, reason 「影響小」. The question described J6, J7 and J9 in a few words and referred to the analysis for J11 and J15; the conditions stood in the analysis only.
+
+| Chain | Accepted in the first answer, as it was told | Accepted in the second answer | Reopens when |
+|---|---|---|---|
+| J6 (P2) | a login in `--url` without `@host`: a crash report shows the password | the token goes to a machine with the user's name; a secret in the path or query is shown too | a page shows a login in `--url`, or a ticket changes how a URL or a proxy's address is read, masked or used |
+| J7 (P2) | a server that sends the token back as a run id: the report of a crash during a trace request shows it | - | what a crash report shows changes, or the page no longer says to read it first |
+| J9 (P2) | a caller of a Tool can make the steps of its own run too large to show | with 500 characters it hides its other argument names; it can draw a line that reads like a step | the 1 MiB limit, the 500 characters, or what a trace says changes |
+| J11 (P2) | a caller of Tools can push runs out of the server's list, and a body that cannot be read stays as a run that seems to be running | calls that go on can keep the Inspector at `(loading…)` (inferred) | the length of the list, what it notes for such a body, what the cursor does, or when a request for steps is cancelled changes |
+| J15 (P2) | what the mouse has marked can be changed by the server before `Ctrl+C` | several lines of Dataflow, each beginning with the server's text | a page advises copying from the dashboard, or how it selects or copies changes |
+
+**The second answer.** What came to light after the first, the third column, was put to the user with a recommendation for each point (decisions B and C of the analysis). Answer: 「其餘未決的也都照建議接受」 (2026-12-27, in the close-out's session). The question described the wider forms; the conditions in the last column, wider than those of
+the first answer, stood in this table at `ff8c821`, and the question said that they grow.
+
+**In the same answer,** without a chain of their own: E, on Python 3.10.0 to 3.10.6 one number of 1 MiB holds the TUI for about 10 s, accepted until v0.8.0; G, what is left of J13 after T-0069: accepted on 2026-12-27 as described then; the conditions and the size are kept in T-0069; F, three readings of criteria. D is in OQ-026.
+
+**Blocks.** Nothing. Epic 0005 closes with T-0070's landing and the comparison that the coordinating session makes then (the analysis, "The closing").
+
+**Read again with T-0070** (2026-12-27): the condition of J9, "what a trace says", is not met. The steps say what they said; the TUI asks for them less often, and has two new lines for steps that it does not have. J11's "when a request for steps is cancelled" did not change either. J7: what a crash report shows is unchanged, and the pages still say to read it first. J6: the pages and the CHANGELOG now say what goes wrong with a login in `--url` that lacks `@` and the host; they show no such address and recommend none, so "a page shows a login in `--url`" is read as not met. How a URL is read, masked or used is unchanged.
+
+**Not blocked.** Nothing waits for it.
+
+**Revisit when.** A condition above is true; for E, when v0.8.0 keeps a Python below 3.12. The session that prepares a release reads this table by hand, with that of OQ-026.

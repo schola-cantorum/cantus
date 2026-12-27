@@ -10,11 +10,11 @@ function sidebar(base: string) {
       text: 'Getting Started',
       items: [
         { text: 'Overview', link: `${base}/overview` },
-        { text: 'Quickstart (Colab)', link: `${base}/quickstart` },
         { text: 'Quickstart (Desktop)', link: `${base}/quickstart-desktop` },
         { text: 'Quickstart (Model APIs)', link: `${base}/quickstart-providers` },
         { text: 'Quickstart (Build an Agent)', link: `${base}/quickstart-agent` },
         { text: 'Terminal UI', link: `${base}/tui` },
+        { text: 'Quickstart (Colab, paused)', link: `${base}/quickstart` },
       ],
     },
     {
@@ -70,9 +70,8 @@ function sidebar(base: string) {
 function nav(base: string) {
   return [
     { text: 'Overview', link: `${base}/overview` },
-    { text: 'Quickstart', link: `${base}/quickstart` },
+    { text: 'Quickstart', link: `${base}/quickstart-providers` },
     { text: 'Protocols', link: `${base}/protocols/tool` },
-    { text: 'Interactive manual', link: '/interactive/', target: '_blank', rel: 'noopener' },
     {
       text: 'Links',
       items: [
@@ -89,7 +88,7 @@ const REPO_BLOB = 'https://github.com/schola-cantorum/cantus/blob/main'
 export default defineConfig({
   title: 'Cantus',
   description:
-    'A polyphonic framework for composing LLM agent harnesses — teaching-oriented, Colab-first.',
+    'A polyphonic framework for composing LLM agent harnesses, designed for teaching.',
   cleanUrls: true,
   // Every relative link resolves (T-0022), so a dead link fails the build.
   ignoreDeadLinks: false,
@@ -110,8 +109,6 @@ export default defineConfig({
       })
     },
   },
-  // The interactive manual is mirrored into docs/site/public/interactive/ and
-  // served verbatim at /interactive/; it is not a VitePress page.
   locales: {
     root: {
       label: 'English',

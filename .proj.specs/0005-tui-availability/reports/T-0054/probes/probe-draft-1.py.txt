@@ -1,0 +1,29 @@
+import asyncio, os, re, sys, socket
+for k in list(os.environ):
+    if k.lower().endswith("_proxy"): del os.environ[k]
+import httpx, h11, cantus.tui.client as C
+from cantus.tui.client import IntrospectionClient as I
+print(C.__file__.split("scratchpad")[-1][:20], httpx.__version__, h11.__version__)
+for u in ("http://student:pw@h:1/x","http://stu:p@w@h","student:pw@127.0.0.1:8765","http:/student:pw@h","//student:pw@h","http://h/a@b","http://h:1","http://student@h","HTTP://a:b@[::1]:1", "http://a:b\n@h", "http://student:p/w@h:1"):
+    print(repr(u), "->", C._masked(u))
+async def main():
+    for u in ("student:pw@127.0.0.1:8765","//student:pw@127.0.0.1:9","htp://student:pw@127.0.0.1:9","http://student:pw@127.0.0.1:9","http://student:p/w@127.0.0.1:9","http:/student:pw@127.0.0.1:9", "http://127.0.0.1:0","http://127.0.0.1:65536","http://127.0.0.1:-1","http://127.0.0.1:"):
+        try: r = (await I(u).snapshot()).error
+        except Exception as e: r = "raises " + repr(e)
+        print(repr(u), "|", r)
+    # which tokens can be sent: the client's rule against what httpx and h11 do
+    s = socket.create_server(("127.0.0.1", 0)); s.close()
+    wrong = n = 0
+    def sends(name, value):
+        try: r = httpx.Request("GET", "http://h", headers={name: value})
+        except UnicodeEncodeError: return False
+        c = h11.Connection(h11.CLIENT)
+        try: c.send(h11.Request(method="GET", target="/", headers=[*r.headers.raw])); return True
+        except h11.LocalProtocolError: return False
+    for cp in [*range(256), 0x2028, 0x3000, 0x5929, 0xd800, 0x1f600]:
+        for t in (chr(cp), chr(cp)+"a", "a"+chr(cp), "a"+chr(cp)+"b"):
+            for name, v in (("Authorization", "Bearer "+t), ("X-API-Key", t)):
+                n += 1
+                if sends(name, v) != C._sendable(v): wrong += 1; print("differs", repr(v))
+    print("token rule compared", n, "differs", wrong)
+asyncio.run(main())

@@ -1,0 +1,62 @@
+What was measured, by the label of each part. "main": cantus/ of 19ae3c0, the same as at 2e2979f. "all calls in threads": the first form of the prototype, without the wait for a given-up call; it was not kept.
+"the handshake alone in a thread": a prototype that was not kept. "with the wait of decision 3": prototype.diff on 19ae3c0. "T-0069, as reviewed": cantus/ of a65ba75, the final one.
+
+###### main | darwin, Python 3.13.11 | OpenSSL 3.5.4 30 Sep 2025 | httpx 0.29.0, httpcore 1.0.9
+usual       | held   0%, longest 0.008 s | up · cantus 9 runs 1 · running 0 · completed
+dhe         | held  49%, longest 1.078 s | up · cantus 9 runs 1 · running 0 · completed
+dhe+close   | held  53%, longest 1.298 s | up · cantus 9 runs 1 · running 0 · completed
+dhe+again   | held  49%, longest 1.223 s | (connecting…)
+usual+once  | held   0%, longest 0.007 s | up · cantus 9 runs 1 · running 0 · completed
+proxy dhe   | held  52%, longest 1.256 s | up · cantus 9 runs 1 · running 0 · completed
+###### all calls in threads | darwin, Python 3.13.11 | OpenSSL 3.5.4 30 Sep 2025 | httpx 0.29.0, httpcore 1.0.9
+usual       | held   0%, longest 0.007 s | up · cantus 9 runs 1 · running 0 · completed
+dhe         | held   0%, longest 0.016 s | up · cantus 9 runs 1 · running 0 · completed
+dhe+close   | held   0%, longest 0.020 s | up · cantus 9 runs 1 · running 0 · completed
+dhe+again   | held   0%, longest 0.012 s | — down (server unreachable)
+usual+once  | held   0%, longest 0.011 s | up · cantus 9 runs 1 · running 0 · completed
+proxy dhe   | held   0%, longest 0.008 s | up · cantus 9 runs 1 · running 0 · completed
+###### the handshake alone in a thread | darwin, Python 3.13.11 | OpenSSL 3.5.4 30 Sep 2025 | httpx 0.29.0, httpcore 1.0.9
+dhe         | held   0%, longest 0.005 s | up · cantus 9 runs 1 · running 0 · completed
+dhe+again   | held  17%, longest 1.001 s | (connecting…)
+proxy dhe   | held   0%, longest 0.022 s | up · cantus 9 runs 1 · running 0 · completed
+###### main | darwin, Python 3.10.19 | OpenSSL 3.5.4 30 Sep 2025 | httpx 0.27.0, httpcore 1.0.9
+usual       | held   0%, longest 0.009 s | up · cantus 9 runs 1 · running 0 · completed
+dhe         | held  51%, longest 1.104 s | up · cantus 9 runs 1 · running 0 · completed
+dhe+close   | held  57%, longest 1.674 s | up · cantus 9 runs 1 · running 0 · completed
+dhe+again   | held  47%, longest 1.070 s | (connecting…)
+usual+once  | held   0%, longest 0.046 s | up · cantus 9 runs 1 · running 0 · completed
+proxy dhe   | held  50%, longest 1.054 s | up · cantus 9 runs 1 · running 0 · completed
+###### all calls in threads | darwin, Python 3.10.19 | OpenSSL 3.5.4 30 Sep 2025 | httpx 0.27.0, httpcore 1.0.9
+usual       | held   0%, longest 0.006 s | up · cantus 9 runs 1 · running 0 · completed
+dhe         | held   0%, longest 0.015 s | up · cantus 9 runs 1 · running 0 · completed
+dhe+close   | held   0%, longest 0.020 s | up · cantus 9 runs 1 · running 0 · completed
+dhe+again   | held   0%, longest 0.013 s | (connecting…)
+usual+once  | held   0%, longest 0.039 s | up · cantus 9 runs 1 · running 0 · completed
+proxy dhe   | held   0%, longest 0.009 s | up · cantus 9 runs 1 · running 0 · completed
+###### every call in a thread, with the wait of decision 3 | darwin, Python 3.13.11 | OpenSSL 3.5.4 30 Sep 2025 | httpx 0.29.0, httpcore 1.0.9
+usual       | held   0%, longest 0.005 s | up · cantus 9 runs 1 · running 0 · completed
+dhe         | held   0%, longest 0.007 s | up · cantus 9 runs 1 · running 0 · completed
+dhe+close   | held   0%, longest 0.005 s | up · cantus 9 runs 1 · running 0 · completed
+dhe+again   | held   0%, longest 0.001 s | (connecting…)
+usual+once  | held   0%, longest 0.012 s | up · cantus 9 runs 1 · running 0 · completed
+proxy dhe   | held   0%, longest 0.006 s | up · cantus 9 runs 1 · running 0 · completed
+###### main | darwin, Python 3.13.11 | OpenSSL 3.5.4 30 Sep 2025 | httpx 0.29.0, httpcore 1.0.9
+chain       | held  53%, longest 0.376 s | up · cantus 9 runs 1 · running 0 · completed
+###### main | darwin, Python 3.10.19 | OpenSSL 3.5.4 30 Sep 2025 | httpx 0.27.0, httpcore 1.0.9
+chain       | held  52%, longest 0.347 s | up · cantus 9 runs 1 · running 0 · completed
+###### T-0069, as reviewed | darwin, Python 3.13.11 | OpenSSL 3.5.4 30 Sep 2025 | httpx 0.29.0, httpcore 1.0.9
+usual       | held   0%, longest 0.005 s | up · cantus 9 runs 1 · running 0 · completed
+dhe         | held   0%, longest 0.007 s | up · cantus 9 runs 1 · running 0 · completed
+dhe+close   | held   0%, longest 0.005 s | up · cantus 9 runs 1 · running 0 · completed
+dhe+again   | held   0%, longest 0.010 s | (connecting…)
+usual+once  | held   0%, longest 0.013 s | up · cantus 9 runs 1 · running 0 · completed
+proxy dhe   | held   0%, longest 0.005 s | up · cantus 9 runs 1 · running 0 · completed
+chain       | held   0%, longest 0.011 s | up · cantus 9 runs 1 · running 0 · completed
+###### T-0069, as reviewed | darwin, Python 3.10.19 | OpenSSL 3.5.4 30 Sep 2025 | httpx 0.27.0, httpcore 1.0.9
+usual       | held   0%, longest 0.006 s | up · cantus 9 runs 1 · running 0 · completed
+dhe         | held   0%, longest 0.007 s | up · cantus 9 runs 1 · running 0 · completed
+dhe+close   | held   0%, longest 0.008 s | up · cantus 9 runs 1 · running 0 · completed
+dhe+again   | held   0%, longest 0.010 s | (connecting…)
+usual+once  | held   0%, longest 0.012 s | up · cantus 9 runs 1 · running 0 · completed
+proxy dhe   | held   0%, longest 0.007 s | up · cantus 9 runs 1 · running 0 · completed
+chain       | held   0%, longest 0.011 s | up · cantus 9 runs 1 · running 0 · completed

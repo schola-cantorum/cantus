@@ -6,14 +6,16 @@ For the data contract behind each endpoint, see [`docs/protocols/serve.md`](./pr
 
 ## Install and launch
 
-`cantus tui` requires the `tui` extra. The Textual dependency sits behind a lazy import gate, so if the extra is missing, `cantus tui` prints this line and exits with status 1: `cantus tui: error: the tui extra is not installed. Run: pip install "cantus-agent[tui]" (in a uv environment: uv pip install "cantus-agent[tui]")`. Install the extra and start the dashboard:
+`cantus tui` requires the `tui` extra. The Textual dependency sits behind a lazy import gate, so if the options are right but the extra is missing, `cantus tui` prints this line and exits with status 1: `cantus tui: error: the tui extra is not installed. Run: pip install "cantus-agent[tui]" (in a uv environment: uv pip install "cantus-agent[tui]")`. Install the extra and start the dashboard:
 
 ```bash
 pip install "cantus-agent[tui]"
 cantus tui --url http://127.0.0.1:8765
 ```
 
-A server started with `--auth-mode bearer`, as the [desktop quickstart](./quickstart-desktop.md#serve-via-cli) does, answers `401` on `/introspection` until the TUI sends the same token. Run the TUI in a shell where `CANTUS_SERVE_BEARER_TOKEN` holds the server's token:
+An environment that `uv venv` made has no `pip`. There, install the extra with `uv pip install "cantus-agent[tui]"`.
+
+A server started with `--auth-mode bearer`, as the [desktop quickstart](./quickstart-desktop.md#serve-via-cli) does, answers `401` on `/introspection` until the TUI sends the same token. If your computer uses a proxy, set `NO_PROXY` first, as **To a proxy** in the [warning about tokens](#the-three-authentication-modes) says: the proxy can receive the token, even when the server is on your own computer. Then, in the same shell, with `CANTUS_SERVE_BEARER_TOKEN` holding the server's token, run the TUI:
 
 ```bash
 cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
@@ -25,7 +27,28 @@ Common flags:
 | --- | --- | --- |
 | `--url` | `http://127.0.0.1:8765` | Base URL of the target `cantus serve` (either a local address or one exposed through a tunnel; whenever a tunnel or proxy is in front, run the server with `--auth-mode bearer` or `api-key`; without auth (and without the opt-out), a server behind Cloudflare Tunnel answers the TUI with `403`) |
 | `--auth-mode` | `none` | Authentication mode; one of `none` / `bearer` / `api-key`. Must match the server's `auth_mode` |
-| `--poll-interval` | `2.0` | Auto-refresh interval, in seconds |
+| `--poll-interval` | `2.0` | Auto-refresh interval in seconds, at least `0.01`. With a smaller number, or a value that is not a finite number, such as `inf` (infinity), `nan` (not a number) or a word, the TUI does not start: it prints its usage and, in the last line, the reason, and exits with status 2. This check comes with version 0.7.2; in 0.7.1 a negative number makes the TUI hang, and no key works. To stop automatic refresh, press `p` |
+
+## When `cantus tui` does not start
+
+When it finds at the start that the token, the URL, the proxy settings or the TLS certificates cannot be used, `cantus tui` prints one line before it draws anything and exits with status 1. The line does not repeat what you typed or set, because that can hold a password.
+
+| Line | Common causes |
+| --- | --- |
+| `cantus tui: error: CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header` | An invisible line break or space at the end of the token, an invisible character at its start that was copied along (a BOM), or a letter that is not ASCII. With `--auth-mode api-key` the line names `CANTUS_SERVE_API_KEY`. Set the variable again |
+| `cantus tui: error: --url is not an address that can be used; check the host and the port` | A number too large in the IP address, such as `192.168.1.500`; a port that is not a number or is above 65535; a misspelled host that begins with `xn--`. Without `http://` or `https://` the TUI usually starts and shows `down (server unreachable)` |
+| `cantus tui: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system` | A SOCKS proxy (`socks5://`) without the Python package it needs, which `pip install socksio` adds, though the TUI can still crash when a connection through that proxy breaks; `socks4://`, which the TUI cannot use; a port that is not a number; `fe80::/10` or `[::1]` in `NO_PROXY`. **If your server has an `http://` address, do not look for a proxy that works, because it can receive your token.** Unset the variable that names the proxy, in upper and lower case, or turn that proxy off in the settings of the system, and set `NO_PROXY` as **To a proxy** in the [warning about tokens](#the-three-authentication-modes) says. If the proxy itself cannot be used, naming your server in `NO_PROXY` is not enough: such a setting stops the TUI even when no request would use it |
+| `cantus tui: error: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR` | The path in `SSL_CERT_FILE` is wrong (with old versions of the package `httpx` the TUI ignores that and starts), or the file holds no certificate or may not be read. Correct the variable or unset it. A mistake in `SSL_CERT_DIR` gets no line: the TUI starts, and an `https://` server can show `down (server unreachable)` |
+
+If the TUI crashes for another reason, it prints a long error report (a traceback) and also exits with status 1. If the error came up while the TUI set up or used its connection, the report tells its kind and the places in the code, but not the original message, because that can hold a password. Quitting with `q` gives status 0.
+
+**Read a crash report before you share it.** These can still be in it:
+
+- What the server has sent.
+- Your token, when a server sends it back as the id of a run and the TUI crashes while it asks for the steps of that run.
+- A password in `--url` that does not stand in front of an `@`: the login lacks `@` and the host after it, or the password is in the path or after a `?`.
+
+The lines in the table, the report without the message, and status 1 come with version 0.7.2. Version 0.7.1 prints a report in most of these cases, which can hold your token, and exits with status 0. With a line break or a space at the end of the token it starts and shows `down (server unreachable)`.
 
 ## The five tabs
 
@@ -44,31 +67,48 @@ On startup the screen is a `TabbedContent` with five tabs. Press number keys `1`
 | Key | Action |
 | --- | --- |
 | `1`–`5` | Switch to the matching tab |
-| `Enter` | On a Sessions row in the Dashboard, press `Enter` to jump to the **Inspector** tab and show that run's step trace (moving the highlighted row also updates the Inspector content) |
-| `r` | Refresh immediately (without waiting for the next auto-poll); it does nothing while a refresh is already running |
+| `Enter` | On a Sessions row in the Dashboard, press `Enter` to jump to the **Inspector** tab and show that run's step trace (moving the highlighted row also updates the Inspector content). In the Inspector, `Enter` asks again for steps that the TUI [no longer asks for by itself](#when-the-server-refuses-or-sends-odd-data) |
+| `r` | Refresh immediately (without waiting for the next auto-poll); it does nothing while a refresh is already running, and does not ask again for steps that the TUI no longer asks for by itself |
 | `p` | Pause / resume auto-refresh (when paused, the subtitle shows `PAUSED`) |
 | `q` | Quit. Requests that are still running are stopped. If your computer is just looking up the name of the server, the shell prompt may take until that has ended |
 
-The keys keep working while the TUI waits for the server. With a server that sends very much, a key can still take a moment right after a refresh. Keys that work during a request, and what `r` and `q` do then, come with the release after 0.7.1.
+The keys keep working while the TUI waits for the server. With a server that sends very much, a key can still take a moment right after a refresh. With an `https://` URL or an `https://` proxy, the other side can still keep one processor core busy and leave the dashboard without data; press `q` to leave. Keys that work during a request, and what `r` and `q` do then, come with version 0.7.2.
+
+When you move to another run, the Inspector shows that run's header at once, the line that begins with `run`, and `(loading…)` below it while the steps are on their way. Within 5 seconds the steps come, or a text in their place, such as one that begins with `timed out`; [the next section](#when-the-server-refuses-or-sends-odd-data) explains these. `(loading…)` can stay longer when every refresh brings new runs, or when you keep moving or pressing `Enter`. If you press `Enter` on the run that is already shown, its old steps stay until the new ones come. The header follows each refresh, so for a moment it can be newer than the steps below it.
+
+After a refresh, the highlight stays on the same run, also when the list has shifted. If the list no longer shows that run, the highlight goes to the first row, and the Inspector follows. When several runs have the same id, or a run has none, the TUI cannot tell them apart: the highlight stays on its row as long as the id there is the same, and otherwise goes to the first run with that id, or to the first row.
+
+`(loading…)`, a header that is new before the steps come, and a highlight that stays on its row when ids repeat or are missing come with version 0.7.2. In 0.7.1 the Inspector goes on showing the run from before, with its steps, until the server has answered or the request has failed.
 
 The workflow step `summary` shown in the Inspector is a **structural projection** that `cantus serve` has already sanitized. It contains only the tool name, the argument **key names**, and the result **type name**, not argument values, result values, or raw exception messages. The TUI does not look for secrets or hide them: a server that is not an unmodified `cantus serve` can put anything there, the token you sent it included, so connect only to a server you trust.
 
 ## When the server refuses, or sends odd data
 
-The Health pane says whether `/health` or `/introspection` failed, and how. Sessions, Tools, Permissions, Dataflow, and Queue keep the data of the last successful refresh until the next one succeeds. The limits of 5 seconds and 1 MiB, the refusal of compressed answers, and the texts with `timed out`, `too large` and `compressed` come with the release after 0.7.1. Version 0.7.1 has no limit for a whole answer, shows a slow server as `unreachable`, may stop reacting to keys while a server sends slowly or sends a lot, and can crash when a server sends it to an address that is not valid.
+The Health pane says whether `/health` or `/introspection` failed, and how. Sessions, Tools, Permissions, Dataflow, and Queue keep the data of the last successful refresh until the next one succeeds. The limits of 5 seconds and 1 MiB, the refusal of compressed answers, and the texts with `timed out`, `too large` and `compressed` come with version 0.7.2. Version 0.7.1 has no limit for a whole answer, shows a slow server as `unreachable`, may stop reacting to keys while a server sends slowly or sends a lot, and can crash when a server sends it to an address that is not valid.
 
 | Health shows | What it means |
 | --- | --- |
-| `— down (server unreachable)` | The TUI could not connect, the connection broke, or the answers were not proper HTTP. Check the URL, that `cantus serve` is running, and, if you use a proxy, your system's proxy settings and the environment variables `HTTP_PROXY`, `HTTPS_PROXY` and `ALL_PROXY`. With an `http://` URL, do not repair or replace a proxy that does not work: a working one can receive your token. Set `NO_PROXY` instead, as **To a proxy** in the warning about tokens below says |
-| `/introspection timed out` | The TUI was connected, but the whole answer did not arrive in time. Each request has 5 seconds in all, connecting included. The server is busy, its answer is very large, or the network, proxy or tunnel in between is slow. The TUI asks again at the next refresh; if the line stays, look at the server's own log, or connect without the tunnel |
+| `— down (server unreachable)` | The TUI could not connect, the connection broke, or the answers were not proper HTTP. Check the URL, that `cantus serve` is running, and, if you use a proxy, your system's proxy settings and the environment variables `HTTP_PROXY`, `HTTPS_PROXY` and `ALL_PROXY`. With an `http://` URL, do not repair or replace a proxy that does not work: a working one can receive your token. Set `NO_PROXY` instead, as **To a proxy** in the warning about tokens below says. With an `https://` URL, also check `SSL_CERT_DIR` if you set it |
+| `/introspection timed out` | The TUI was connected, but the whole answer did not arrive in time. Each request has 5 seconds in all, connecting included. The server is busy, its answer is very large, or the network, proxy or tunnel in between is slow. The TUI asks again at the next refresh; if the line stays, look at the server's own log, or, if the server is on your own computer, connect without the tunnel; if a proxy is set, set `NO_PROXY` before that, as **To a proxy** below says |
 | `/introspection answered HTTP 401: Authentication required` | The server answered with an error, followed by the server's own reason. For `401`, check `--auth-mode` and the token. For `400` and `403`, the reason names the check that refused the request |
 | `/introspection sent a response that is too large` | The answer has more than 1 MiB (1,048,576 bytes), the most that the TUI takes for each answer. It cannot show such a server. An answer of this size usually comes from very many tools or very long descriptions: register fewer, or shorten them. [The next section](#when-a-server-sends-a-lot) says how to save the whole answer to a file |
-| `/introspection sent a compressed response` | Something between you and the server, such as a proxy or a tunnel, compresses the answers. The TUI refuses them, because a small compressed answer can unpack to hundreds of megabytes. Connect without it, or turn its compression off |
+| `/introspection sent a compressed response` | Something between you and the server, such as a proxy or a tunnel, compresses the answers. The TUI refuses them, because a small compressed answer can unpack to hundreds of megabytes. Turn its compression off, or, if the server is on your own computer, connect without it; if a proxy is set, set `NO_PROXY` before that, as **To a proxy** below says |
 | `/introspection answered HTTP 302` | The server sends you to another address, and the TUI does not go there by itself. `301`, `303`, `307` and `308` mean the same. Often the address needs `https://` in place of `http://`. If you use a token, it has already been sent without encryption then: replace it |
 | `— /health unreachable` | No whole answer came from that endpoint, because the connection failed or broke, or because the answer was not proper HTTP |
 | `/introspection sent an invalid response` | The answer was not the JSON the TUI expects. The URL may point at something other than `cantus serve` |
 
-A line about `/health` starts with `—` in place of `up`. If the server refuses to give the steps of a run, the Inspector shows the status and the reason, such as `HTTP 401: Authentication required`. If the steps do not arrive in time, it shows `timed out`; if they are too large or compressed, `response too large` or `compressed response`. Steps that are too large cannot be shown; for compressed ones, do as in the table. `(no recorded steps for this run)` usually means just that, but the TUI also shows it when it could not connect to ask for the steps, when the connection broke, or when the answer was not proper HTTP, even if Health looks normal. If you expected steps, press `r`.
+A line about `/health` starts with `—` in place of `up`. If the server refuses to give the steps of a run, the Inspector shows the status and the reason, such as `HTTP 401: Authentication required`. If the steps do not arrive in time, it shows `timed out`; if they are too large or compressed, `response too large` or `compressed response`. For compressed ones, do as in the table. `(no recorded steps for this run)` usually means just that, but the TUI also shows it when it could not connect to ask for the steps, when the connection broke, or when the answer was not proper HTTP, even if Health looks normal. If you see that text and expected steps, press `r`.
+
+When a run has ended and its steps are too large or late, the TUI does not ask for them again by itself, because each request can keep the server busy for everybody. The Inspector then shows one of these lines:
+
+- `timed out; not asked again. Press Enter to try again.` A Tool can keep the server busy; if so, wait until it is done. `Enter` works in the Inspector; you can also select the run again in the Sessions list. Very large steps show this line as well: if they are late again although the server is not busy, do not press `Enter` again, because everybody else has to wait each time.
+- `response too large; cannot be shown, and is not asked for again.` The steps of a run that has ended stay too large. `Enter` asks for them all the same, but it only makes the server build the whole answer once more.
+
+When the run had ended before the TUI asked for the steps, and they are on the screen, they stay there if a later request for them is late. The TUI then stops asking without saying so; `Enter` in the Inspector asks again.
+
+For a run that is still going, the TUI goes on asking at each refresh that brings a new list, and `timed out` takes the place of what was there.
+
+A run with very large steps can still slow the server down for others: when a `cantus tui` asks for them for the first time, once more when the run has ended since, and whenever you ask again. If a proxy on the way compresses, cuts off or refuses such an answer, the TUI asks at every refresh. All this comes with version 0.7.2.
 
 The TUI shows everything a server sends as plain text:
 
@@ -77,7 +117,7 @@ The TUI shows everything a server sends as plain text:
 
 ## When a server sends a lot
 
-So that the keys keep working, each pane draws a limited amount, and the title in its top border says when something is missing. These limits and titles come with the release after 0.7.1:
+So that the keys keep working, each pane draws a limited amount, and the title in its top border says when something is missing. These limits and titles come with version 0.7.2:
 
 | Title ends with, for example | What it means |
 | --- | --- |
@@ -113,14 +153,16 @@ export CANTUS_SERVE_BEARER_TOKEN="<your-token>"
 cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 ```
 
-> ⚠️ **Tokens are credentials.** Treat `CANTUS_SERVE_BEARER_TOKEN` and `CANTUS_SERVE_API_KEY` the way you would a password: keep them out of source code, logs, screenshots, and version control, and rotate them if one leaks. `cantus tui` does not write the token into any tab itself, but the token can still leak:
+> ⚠️ **Tokens are credentials.** Treat `CANTUS_SERVE_BEARER_TOKEN` and `CANTUS_SERVE_API_KEY` the way you would a password: keep them out of source code, logs, screenshots, and version control, and rotate them if one leaks. `cantus tui` does not write the token into any tab itself, and from version 0.7.2 on not into the report of a crash either, for `bearer` and `api-key`; [a server can still put it there](#when-cantus-tui-does-not-start). The token can still leak:
 >
-> - **On the screen.** If a server sends the token back, for example in the reason for a `401`, the TUI shows it like any other text. The error screen after a crash can print it too: treat a token as leaked once the TUI has crashed. Known causes include a `--url` with an invalid IP address or port, a token with non-ASCII characters, a proxy variable or an `SSL_CERT_FILE` that does not work, and, in version 0.7.1, a server that answers with a broken redirect. Before you start the TUI, check `--url` and the token, unset any proxy variable the TUI cannot use, such as one that names a SOCKS proxy (both the upper-case and the lower-case name), and correct or unset an `SSL_CERT_FILE` that does not work. With an `http://` URL, do not switch to a proxy that works, because it can receive the token; set `NO_PROXY` as the next item says.
-> - **To a proxy.** With an `http://` URL, a proxy named in your environment or system settings can receive the token, even when the server is on your own computer. For such a server, first run `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1` in the same terminal (bash or zsh); in PowerShell run `$env:NO_PROXY = "localhost,127.0.0.1"`, in cmd `set NO_PROXY=localhost,127.0.0.1` (these two were not tested on Windows). This replaces an earlier value, in this terminal only; do not append the old value, because entries such as `fe80::/10` or `[::1]` make the TUI crash. For a server on another computer, add the host you write in `--url` to `NO_PROXY`, and to `no_proxy` as well on macOS and Linux; write an IPv6 address without its brackets.
+> - **On the screen.** If a server sends the token back, for example in the reason for a `401`, the TUI shows it like any other text. In version 0.7.1 the error screen after a crash can print it too, and the password in the address of a proxy or in `--url` as well: treat them as leaked once that version has crashed. Known causes there include a `--url` with an invalid IP address or port, a token with non-ASCII characters, a proxy variable or an `SSL_CERT_FILE` that does not work, and a server that answers with a broken redirect. Before you start 0.7.1, check `--url` and the token, unset any proxy variable the TUI cannot use, such as one that names a SOCKS proxy (both the upper-case and the lower-case name), and correct or unset an `SSL_CERT_FILE` that does not work. In every version, with an `http://` URL, do not switch to a proxy that works, because it can receive the token; set `NO_PROXY` as the next item says.
+> - **To a proxy.** With an `http://` URL, a proxy named in your environment or system settings can receive the token, even when the server is on your own computer. For such a server, first run `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1` in the same terminal (bash or zsh); in PowerShell run `$env:NO_PROXY = "localhost,127.0.0.1"`, in cmd `set NO_PROXY=localhost,127.0.0.1` (these two were not tested on Windows). This replaces an earlier value, in this terminal only; do not append the old value, because with entries such as `fe80::/10` or `[::1]` the TUI [does not start](#when-cantus-tui-does-not-start); 0.7.1 crashes. For a server on another computer, add the host you write in `--url` to `NO_PROXY`, and to `no_proxy` as well on macOS and Linux; write an IPv6 address without its brackets.
 > - **To another program.** With `localhost` in `--url`, a program listening on `[::1]` at the same port can receive the token. Write `127.0.0.1` instead. A program that takes the port after your server has stopped gets it too, as long as the TUI is still running: quit the TUI before you stop the server, and set a new token when you start it again.
+> - **To another address of the same name.** With an `http://` URL that has a name in it, the token goes to wherever the name leads. The TUI looks the name up at every request, so if it leads elsewhere while the TUI runs, the computer there gets the token. For a server on your own computer, write `127.0.0.1`. For another one use `https://`, which `cantus serve` does not have itself, so a tunnel or reverse proxy has to provide it; or write the IP address in place of the name, but then the token still travels without encryption, so do that only in a network you trust.
+> - **To a computer that has your user name as its name.** This comes from a mistyped login in an `http://` address, and needs no crash. If the password is a number that can be a port and `@` with the host is missing, or if the password holds a `/`, `?` or `#` that is not encoded, the user name can count as the host, and the TUI sends your token there. The same mistake in the address of an `http://` proxy can do the same. Check the address before you start the TUI. If it was wrong, replace the token and that password.
 > - **To the wrong server.** `cantus tui` reads the same variables as `cantus serve`, so in a shell that holds your server's token, `--auth-mode bearer` or `api-key` sends that token to whatever address `--url` names. If that has already happened, replace your token. For someone else's server, open another terminal and set that server's token there. Before you start the TUI there, follow the items **On the screen** and **To a proxy** above again in that terminal, and treat that server as one on another computer.
 >
-> The known issues of 0.7.1 in the [changelog](./changelog.md) have the details, in Traditional Chinese.
+> The [changelog](./changelog.md) lists the known issues of `cantus tui` that remain in 0.7.2, and those of 0.7.1 in more detail, in Traditional Chinese.
 
 ## How it relates to serve
 

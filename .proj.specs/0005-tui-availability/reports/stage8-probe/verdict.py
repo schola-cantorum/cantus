@@ -6,9 +6,11 @@ section 3; the number of presses is the spec's (AC-17 to AC-19).
 
 from __future__ import annotations
 
+import base64
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from typing import Any
 
 PASS = "PASS"
 SLOWEST = 1.0  # seconds a key press may take
@@ -16,6 +18,7 @@ SLOWEST_CONTROL = 0.3  # the same for `control`, whose server answers at once
 FEWEST = 20  # digit presses that make a measurement
 LATE_READING = 0.2  # seconds a screen may be read after the time a scenario names
 DIGITS = "12345"
+VARIABLES = {"bearer": "CANTUS_SERVE_BEARER_TOKEN", "api-key": "CANTUS_SERVE_API_KEY"}
 
 
 @dataclass(frozen=True)
@@ -161,6 +164,20 @@ def late_answer(name: str, screens: Sequence[str], end: Quit, *, late_request_lo
     return Measured(name, unmet=unmet, failed=list(dict.fromkeys(failed)), quit=end)
 
 
+def loading(name: str, before: str, screen: str, end: Quit, *, seconds: float, limit: float) -> Measured:
+    """r1 was selected after the trace of r0 was on the screen; ``screen`` is the Inspector ``seconds`` later."""
+    if run_shown(before) != "r0" or "trace-of-r0" not in before:
+        return Measured(name, unmet=["the trace of r0 was not on the screen before the key"], quit=end)
+    failed = [] if run_shown(screen) == "r1" else ["the Inspector does not name r1"]
+    if "(loading…)" not in screen:
+        failed.append("(loading…) is not there")
+    if "trace-of-r0" in screen:
+        failed.append("the trace of r0 is still there")
+    if not failed and seconds > limit:
+        failed.append(f"it took {seconds:.1f} s, not {limit:.1f} s")
+    return Measured(name, failed=failed, quit=end)
+
+
 def bad_token(name: str, output: str, end: Quit, *, secret: str, message: str) -> Measured:
     """`cantus tui` was given a token that cannot be sent; ``output`` is all the terminal showed."""
     if end.status in ("126", "127"):  # the shell's own: not executable, not found
@@ -182,6 +199,85 @@ def redirect(name: str, outputs: Sequence[str], secret: str) -> Measured:
     return Measured(name, failed=[f"the credential is {times} times in the output"] if times else [])
 
 
+def times(output: str, secrets: Mapping[str, str]) -> dict[str, int]:
+    """How often each secret is in the output: as it is, a password in its parts, and the login in base64.
+
+    A crash is drawn in boxes, which can break a secret over two lines, so frames and spaces do not count.
+    """
+    text = re.sub(r"[\s\u2500-\u257f|]", "", output)
+    found = {name: max(text.count(part) for part in secret.split("/")) for name, secret in secrets.items()}
+    if "password" in secrets:
+        for end in (secrets["password"], ""):
+            login = f"{secrets.get('user', 'user')}:{end}"
+            found["password" if end else "user"] = found.get("password" if end else "user", 0) + text.count(
+                base64.b64encode(login.encode()).decode()
+            )
+    return found
+
+
+def failure(
+    name: str, ends: Mapping[str, tuple[str, Quit]], secrets: Mapping[str, str], *, line: str = "", words: Sequence[str] = ()
+) -> Measured:
+    """`cantus tui` ended by itself in every mode; ``ends`` has all that each terminal showed.
+
+    With ``line`` it has to say that, with the mode's variable for ``VARIABLE``, without a traceback.
+    Without one it has to be a crash: a traceback with a frame of the client, and ``words``.
+    """
+    unmet = [f"the {secret} is empty" for secret, value in secrets.items() if not value]
+    failed: list[str] = []
+    for mode, (output, end) in ends.items():
+        if end.status in ("126", "127"):
+            unmet.append(f"{mode}: the command could not be started")
+            continue
+        found = [f"{secret} {n} times" for secret, n in times(output, secrets).items() if n and secrets[secret]]
+        said = " ".join(re.sub(r"[\u2500-\u257f]", " ", output).split())
+        if line:
+            found += [] if line.replace("VARIABLE", VARIABLES.get(mode, "")) in said else ["the line is missing"]
+            found += ["a traceback"] if "Traceback" in output else []
+        else:
+            found += [f"{word} is missing" for word in ("Traceback", "cantus/tui/client.py", *words) if word not in said]
+        if end.seconds is None:
+            found.append("the program did not end")
+        elif end.status != "1":
+            found.append(f"exit status {end.status}, not 1")
+        failed += [f"{mode}: {what}" for what in found]
+    return Measured(name, unmet=unmet, failed=failed)
+
+
+def interval(
+    name: str, refused: Mapping[str, Mapping[str, Any]], runs: Mapping[str, tuple[Mapping[str, Any], int, int | None]], *, line: str
+) -> Measured:
+    """`cantus tui` was started with one interval after another (T-0068).
+
+    One in ``refused`` has to end by itself with the usage, ``line`` and status 2, before any request. That there is
+    none stands for "nothing was drawn", which row 1 of the test plan of T-0068 checks directly. One in ``runs`` has
+    to draw, handle every key, refresh as often as the two numbers say, and end with status 0 on `q`.
+    """
+    unmet: list[str] = []
+    failed: list[str] = []
+    for value, was in refused.items():
+        end = was["end"]
+        if end.status in ("126", "127"):
+            unmet.append(f"{value}: the command could not be started")
+            continue
+        found = [] if line in was["output"].splitlines() else ["the line is missing"]
+        found += [] if "usage: cantus tui" in was["output"] else ["the usage is missing"]
+        found += ["a traceback"] if "Traceback" in was["output"] else []
+        found += [f"{was['requests']} requests reached the server"] if was["requests"] else []
+        if end.seconds is None:
+            found.append("the program did not end")
+        elif end.status != "2":
+            found.append(f"exit status {end.status}, not 2")
+        failed += [f"{value}: {what}" for what in found]
+    for value, (was, least, most) in runs.items():
+        found = [] if "up · cantus stub" in was["screen"] else ["the dashboard is not there"]
+        found += _slow_presses(was["presses"], SLOWEST) if was["presses"] else ["no key was pressed"]
+        found += [f"{was['requests']} refreshes, not at least {least}"] if was["requests"] < least else []
+        found += [f"{was['requests']} refreshes, not at most {most}"] if most is not None and was["requests"] > most else []
+        failed += [f"{value}: {what}" for what in [*found, *_unclean(was["end"], "0")]]
+    return Measured(name, unmet=unmet, failed=failed)
+
+
 def real_server(calls: Sequence[int | None], traces: Sequence[str], own: Sequence[Sequence[str]]) -> Measured:
     """``calls`` are the HTTP statuses of the Tool calls; ``own`` is what each run's Inspector must hold.
 
@@ -199,3 +295,12 @@ def real_server(calls: Sequence[int | None], traces: Sequence[str], own: Sequenc
         others = [j for j, step in enumerate(steps, 1) if j != i and step in trace]
         failed += [f"run {i} also shows steps of run {j}" for j in others]
     return Measured("real-server", unmet=unmet, failed=failed)
+
+
+def tls(name: str, *, asked: int, presses: Sequence[Press]) -> Measured:
+    """A TLS server that is reached, whatever key exchange it asks for, and never holds the keys.
+
+    ``asked`` are the requests that arrived. The limit is that of `control`, because the costly key exchange takes less than a second.
+    """
+    slow = _slow_presses(presses, SLOWEST_CONTROL)
+    return Measured(name, failed=slow, unmet=[] if asked else ["the server got no request"], presses=presses)

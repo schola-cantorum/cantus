@@ -1,0 +1,191 @@
+-         none (control)                             155 passed in 95.99s (0:01:35)
+7         the refresh in the default group           2 failed, 109 passed, 44 deselected in 66.97s (0:01:06)
+          test_a_subclass_hears_of_the_two_workers
+          test_the_work_of_a_subclass_disturbs_neither
+            AssertionError: {('cantus-trace', 'PENDING'), ('cantus-trace', 'RUNNING'), ('cantus-trace', 'SUCCESS'), ('default', 'PENDING'), ('default', 'RUNNING')
+7         the trace in the default group             3 failed, 102 passed, 44 deselected in 59.52s
+          test_a_replaced_request_is_waited_for_as_well
+          test_a_subclass_hears_of_the_two_workers
+          test_the_work_of_a_subclass_disturbs_neither
+            AssertionError: assert ['cancelled',...ose', 'ended'] == ['cancelled',...ed', 'aclose']
+            AssertionError: {('cantus-refresh', 'PENDING'), ('cantus-refresh', 'RUNNING'), ('cantus-refresh', 'SUCCESS'), ('default', 'PENDING'), ('default', 'RUN
+5b        no slot for the refresh                    3 failed, 7 passed, 44 deselected in 16.39s
+          test_what_comes_during_a_refresh_is_dropped
+            AssertionError: a second one beside it
+6a        the slot is never free                     3 failed, 4 passed, 44 deselected in 11.03s
+          test_the_keys_work_during_a_refresh
+          test_without_a_first_answer_no_trace_is_asked_for
+            AssertionError: are empty
+            AssertionError: assert False
+15        the slot of the trace is free only when finished 1 failed, 110 passed, 44 deselected in 67.06s (0:01:07)
+          test_a_trace_that_is_cancelled_before_it_begins_blocks_nothing
+            AssertionError: assert ('r0' == 'r1'
+6b, 15    free only when the worker has finished     3 failed, 19 passed, 44 deselected in 19.82s
+          test_a_refresh_in_the_handler_that_cancels
+          test_a_refresh_that_is_cancelled_before_it_begins_blocks_nothing
+            AssertionError: assert 1 == (1 + 1)
+5a        a second refresh is queued                 3 failed, 7 passed, 44 deselected in 15.89s
+          test_what_comes_during_a_refresh_is_dropped
+            AssertionError: made up for afterwards
+6b, 16    goes on after a cancelled snapshot         3 failed, 23 passed in 21.46s
+          test_a_cancelled_refresh_that_is_answered_does_nothing_more
+6b, 16    goes on after a cancelled health           3 failed, 27 passed in 22.15s
+          test_a_cancelled_refresh_whose_health_is_answered_draws_nothing
+            AssertionError: assert ['new', 'old'] == ['new']
+            AssertionError: assert ['old'] == []
+11, 15    a cancelled trace is drawn                 3 failed, 49 passed, 44 deselected in 34.37s
+          test_the_answer_to_an_earlier_selection_is_not_drawn
+          test_the_selected_run_goes_while_its_trace_is_on_its_way
+          test_two_rows_with_one_id_are_two_selections
+            AssertionError: assert 'first' not in 'run x · two...::  :: first'
+            AssertionError: assert 'gone' not in 'run r0 · fr... ::  :: gone'
+11        an answer for another run is drawn         1 failed, 110 passed, 44 deselected in 66.71s (0:01:06)
+          test_an_answer_between_the_cursor_and_its_event_is_not_drawn
+            AssertionError: assert 'of r0' not in 'run r0 · fr...::  :: of r0'
+13        the header of the time of asking           1 failed, 110 passed, 44 deselected in 66.49s (0:01:06)
+          test_refreshes_leave_the_trace_on_its_way_alone
+            AssertionError: assert (False)
+8b        the timer starts after the first refresh   3 failed, 5 passed, 44 deselected in 15.58s
+          test_the_keys_work_during_the_first_refresh
+          test_what_comes_during_a_refresh_is_dropped
+            AttributeError: 'ByHand' object has no attribute 'on_tick'. Did you mean: 'on_timer'?
+9         the timer refreshes while paused           1 failed, 110 passed, 44 deselected in 67.20s (0:01:07)
+          test_a_pause_during_a_refresh
+            AssertionError: assert 2 == 1
+12        a rebuild posts events                     3 failed, 42 passed, 44 deselected in 30.34s
+          test_a_refresh_asks_once_for_the_run_under_the_cursor
+            AssertionError: assert 1 == 0
+            AssertionError: assert 2 == 0
+12        a failing pane posts events                1 failed, 110 passed, 44 deselected in 68.28s (0:01:08)
+          test_a_sessions_pane_that_fails_posts_no_event
+2, 10     no event for the whole refresh             3 failed, 33 passed, 44 deselected in 21.84s
+          test_a_pause_during_a_refresh
+          test_the_keys_work_while_a_trace_is_on_its_way
+          test_the_work_of_a_subclass_disturbs_neither
+            AssertionError: assert 'r0' == 'r1'
+            AssertionError: assert False
+13        a rebuild asks again for the same run      2 failed, 109 passed, 44 deselected in 67.75s (0:01:07)
+          test_a_slow_trace_does_not_stop_the_refreshes
+          test_refreshes_leave_the_trace_on_its_way_alone
+            AssertionError: assert (4, ['r0', 'r0', 'r0', 'r0']) == (4, ['r0'])
+            AssertionError: assert ['r0', 'r0', 'r0'] == ['r0']
+13, 14    a rebuild leaves any request alone         3 failed, 51 passed, 44 deselected in 36.67s
+          test_nothing_to_ask_for
+          test_the_selected_run_goes_while_its_trace_is_on_its_way
+            AssertionError: assert 'run r0 · fro...: steps of r0' == '(no session selected)'
+            AssertionError: assert (0, ['r0']) == (1, ['r0', 'n0'])
+3, 11     Enter on the same run asks nothing         3 failed, 39 passed, 44 deselected in 29.74s
+          test_enter_on_the_row_that_is_shown_asks_again
+          test_never_more_than_one_of_each
+            AssertionError: assert ['r1', 'r2', 'r1'] == ['r1', 'r2', 'r2', 'r1']
+            AssertionError: assert [('r0', True)] == [('r0', False), ('r0', True)]
+10, 11    a selection cancels nothing                3 failed, 36 passed, 44 deselected in 26.47s
+          test_never_more_than_one_of_each
+          test_the_answer_to_an_earlier_selection_is_not_drawn
+            AssertionError: ('down', 'trace')
+            AssertionError: assert ('r0', 0, 'r1', True) == ('r0', 1, 'r1', True)
+12        the trace of the first row                 3 failed, 35 passed, 44 deselected in 28.27s
+          test_a_pause_during_a_refresh
+          test_never_more_than_one_of_each
+            AssertionError: assert 'r0' == 'r1'
+            AssertionError: assert ['r0', 'r0', 'r0', 'r0'] == ['r1', 'r2', 'r2', 'r1']
+14        nothing is drawn without a run             3 failed, 51 passed, 44 deselected in 34.88s
+          test_a_sessions_pane_that_fails_posts_no_event
+          test_nothing_to_ask_for
+            AssertionError: assert 'run r0 · fro...: steps of r0' == '(no session selected)'
+            AssertionError: assert 'run r1 · fro...: steps of r1' == '(no session selected)'
+14        nothing is drawn without a usable id       3 failed, 58 passed, 44 deselected in 37.64s
+          test_nothing_to_ask_for
+            AssertionError: assert 'run r0 · fro...: steps of r0' == 'run ? · bad · done\n\n?'
+            AssertionError: assert 'run r0 · fro...: steps of r0' == 'run ?\n\n?'
+16        the client is closed first                 3 failed, 76 passed in 43.39s
+          test_leaving_with_work_on_its_way
+            AssertionError: assert ['aclose', 'c...led', 'ended'] == ['cancelled',...ded', 'ended']
+            AssertionError: assert ['aclose', 'cancelled'] == ['cancelled', 'ended']
+16        closed twice                               3 failed, 70 passed in 41.50s
+          test_leaving_with_work_on_its_way
+            AssertionError: assert ['aclose', 'c...led', 'ended'] == ['cancelled', 'ended']
+16        not waited for                             3 failed, 76 passed in 42.91s
+          test_leaving_with_work_on_its_way
+            AssertionError: assert ['cancelled', 'cancelled'] == ['cancelled',...ded', 'ended']
+            AssertionError: assert ['cancelled'] == ['cancelled', 'ended']
+16        waited for without a limit                 2 failed, 153 passed in 105.15s (0:01:45)
+          test_a_client_that_does_not_stop_cannot_hold_the_app
+16        only the newest are waited for             1 failed, 154 passed in 95.08s (0:01:35)
+          test_a_replaced_request_is_waited_for_as_well
+            AssertionError: assert ['cancelled',...ose', 'ended'] == ['cancelled',...ed', 'aclose']
+16        cancelled by the app as well               3 failed, 116 passed in 65.82s (0:01:05)
+          test_a_client_that_does_not_stop_cannot_hold_the_app
+          test_a_client_that_fails_when_the_user_leaves_changes_nothing
+            AssertionError: each call is cancelled once
+16        the errors of the wait come out            3 failed, 19 passed in 20.23s
+          test_a_refresh_in_the_handler_that_cancels
+          test_a_refresh_that_is_cancelled_before_it_begins_blocks_nothing
+17a       a failure does not end the app             3 failed, 86 passed, 44 deselected in 51.26s
+          test_an_exception_without_a_repr_ends_the_app_as_well
+          test_leaving_after_a_crash_is_still_a_crash
+            Failed: DID NOT RAISE WorkerFailed
+17a       a failure of a trace does not end the app  3 failed, 84 passed, 44 deselected in 50.51s
+          test_a_client_that_fails_when_another_run_is_selected_ends_the_app
+          test_leaving_after_a_crash_is_still_a_crash
+          test_what_a_crash_cancels_does_not_replace_the_crash
+            Failed: DID NOT RAISE WorkerFailed
+16        a failure while the user leaves ends the app 3 failed, 106 passed in 62.27s (0:01:02)
+          test_a_client_that_fails_when_the_user_leaves_changes_nothing
+16        a failure after any cancellation is dropped 1 failed, 154 passed in 95.69s (0:01:35)
+          test_a_client_that_fails_when_another_run_is_selected_ends_the_app
+            Failed: DID NOT RAISE WorkerFailed
+17a       every failure is dropped                   3 failed, 82 passed, 44 deselected in 50.75s
+          test_a_client_that_fails_when_another_run_is_selected_ends_the_app
+          test_leaving_after_a_crash_is_still_a_crash
+          test_what_a_crash_cancels_does_not_replace_the_crash
+            Failed: DID NOT RAISE WorkerFailed
+16        leaving is noticed only at the unmount     3 failed, 108 passed in 63.91s (0:01:03)
+          test_a_client_that_fails_when_the_user_leaves_changes_nothing
+16        leaving without exit() is not noticed      3 failed, 109 passed in 63.26s (0:01:03)
+          test_a_client_that_fails_when_the_user_leaves_changes_nothing
+16        dropped without a word in the log          3 failed, 106 passed in 61.42s (0:01:01)
+          test_a_client_that_fails_when_the_user_leaves_changes_nothing
+16        the repr of what is dropped                3 failed, 106 passed in 62.59s (0:01:02)
+          test_a_client_that_fails_when_the_user_leaves_changes_nothing
+16        an exit after a crash loses what it was given 1 failed, 154 passed in 95.93s (0:01:35)
+          test_leaving_after_a_crash_is_still_a_crash
+            AssertionError: assert 1 == 3
+16        leaving after a crash gives 0              3 failed, 128 passed in 79.73s (0:01:19)
+          test_leaving_after_a_crash_is_still_a_crash
+            AssertionError: assert 0 == 1
+16        no leaving after a crash                   1 failed, 154 passed in 94.66s (0:01:34)
+          test_leaving_after_a_crash_is_still_a_crash
+            AssertionError: assert 1 == 3
+18        the id of the run in the description       1 failed, 110 passed, 44 deselected in 66.16s (0:01:06)
+          test_a_subclass_hears_of_the_two_workers
+            AssertionError: Textual logs it, and the server chose the id
+16        only the cancelling is looked at, not the leaving 3 failed, 136 passed in 82.09s (0:01:22)
+          test_an_answer_after_exit_does_nothing_more
+            AssertionError: assert 'run r1 · fro...  ::  :: late' == 'run r1 · fro...n\n(loading…)'
+            AssertionError: assert [('health', N...trace', 'r0')] == []
+17a       a crash without a repr is left to Textual  3 failed, 88 passed, 44 deselected in 51.72s
+          test_an_exception_without_a_repr_ends_the_app_as_well
+            Failed: DID NOT RAISE WorkerFailed
+16        no closing when the wait is cancelled      2 failed, 153 passed in 95.70s (0:01:35)
+          test_the_client_is_closed_when_the_wait_is_cancelled
+            AssertionError: assert 0 == 1
+16        closed when the wait is cancelled, but no traceback 1 failed, 154 passed in 96.10s (0:01:36)
+          test_the_client_is_closed_when_the_wait_is_cancelled
+            AssertionError: assert ('RuntimeError: broken client' in '') is True
+16        waited for 4 seconds                       2 failed, 153 passed in 102.88s (0:01:42)
+          test_a_client_that_does_not_stop_cannot_hold_the_app
+            AssertionError: it waits for half a second
+10        others get a turn before the trace         1 failed, 110 passed, 44 deselected in 66.23s (0:01:06)
+          test_nobody_sees_half_a_refresh
+            AssertionError: assert ['worker', 'h...rs', 'worker'] == ['worker', 'h...er', 'others']
+10        others get a turn before the panes         1 failed, 110 passed, 44 deselected in 67.11s (0:01:07)
+          test_nobody_sees_half_a_refresh
+            AssertionError: assert ['worker', 'h...rs', 'worker'] == ['worker', 'h...er', 'others']
+8b        the timer calls the action of the key      1 failed, 110 passed, 44 deselected in 67.02s (0:01:07)
+          test_the_timer_does_not_call_the_action_of_the_key
+            AssertionError: the timer has nothing to do with the key
+2         a move in any table selects a run          2 failed, 109 passed, 44 deselected in 67.59s (0:01:07)
+          test_only_the_sessions_table_selects_a_run
+            AssertionError: from the refresh
+53 mutations; as expected

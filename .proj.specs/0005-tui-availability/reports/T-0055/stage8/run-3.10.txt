@@ -1,0 +1,39 @@
+commit: 85bf1ed97654a3fee2d0e84a41f4d7db46d201b7
+cantus.__file__: <scratch>/env-t55-310/lib/python3.10/site-packages/cantus/__init__.py
+wheel: cantus_agent-0.7.1-py3-none-any.whl sha256 5f5b8aa3966fbf1b1ae4e00af56c94a97d3d8790b190866f199f6d5e835b3527
+versions: Python 3.10.19, textual 8.2.8, httpx 0.29.0
+machine: macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40
+stray processes of earlier runs: []
+
+quit-trace      request: start 1798107308.193 4 drip-r1 /introspection/workflows/r1
+                ended 0.30 s after q, with the request in flight; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51519; auth none
+                server: <repo>/.venv/bin/python server.py 51519 quit-trace.mode
+                keys: p Tab Down q
+                screens: quit-trace.1.txt to quit-trace.2.txt
+loading         request: start 1798107309.190 4 drip-r1 /introspection/workflows/r1; Down pressed at 1798107309.158, the Inspector read 0.08 s later
+                ended 0.29 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51521; auth none
+                server: <repo>/.venv/bin/python server.py 51521 loading.mode
+                keys: p Tab 5 1 Tab Tab Down 5 q
+                screens: loading.1.txt to loading.3.txt
+late-answer     late request: start 1798107309.482 6 late-r0 /introspection/workflows/r0; Down pressed at 1798107309.496
+                Inspector showed ['r1']
+                ended 0.28 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51520; auth none
+                server: <repo>/.venv/bin/python server.py 51520 late-answer.mode
+                keys: Tab Down 5 q
+                screens: late-answer.1.txt to late-answer.18.txt
+control         26 digit presses, slowest 0.08 s
+                request: start 1798107314.984 1 fast /introspection
+                ended 0.30 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51555; auth none
+                server: <repo>/.venv/bin/python server.py 51555 control.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 q
+                screens: control.1.txt to control.2.txt, control.presses.txt
+
+Verdicts
+quit-trace      PASS
+late-answer     PASS
+loading         PASS
+control         PASS

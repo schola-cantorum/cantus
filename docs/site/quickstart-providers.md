@@ -2,7 +2,7 @@
 
 cantus loads a chat model from one string, `"<provider>/<model_id>"`. This page runs the same small agent against each of the eight providers cantus ships: five hosted APIs that need a key, and three local backends that do not. Between providers only three things change: the extra you install, the key you export, and the string you pass to `load_chat_model`.
 
-If you are on Google Colab and want 4-bit Gemma from Google Drive, read the [Colab quickstart](./quickstart.md). For a longer desktop walkthrough that also covers `cantus serve`, tunnels and the TUI, read the [Desktop quickstart](./quickstart-desktop.md).
+For a longer desktop walkthrough that also covers `cantus serve`, tunnels and the TUI, read the [Desktop quickstart](./quickstart-desktop.md). Colab support is paused; the [Colab quickstart](./quickstart.md) says what that means.
 
 ## At a glance
 
@@ -20,6 +20,38 @@ If you are on Google Colab and want 4-bit Gemma from Google Drive, read the [Col
 Model ids belong to the provider and change over time. The ones on this page are examples; use any id from your provider's model list. Everything after the first slash is passed through untouched, which is why the NVIDIA and MLX specs contain a second slash.
 
 `cantus-agent[providers]` installs the OpenAI, Anthropic, Google and Groq SDKs in one go.
+
+## Requirements
+
+- Python 3.10 or newer; 3.11 or newer is recommended, because some dependencies no longer publish security fixes for 3.10
+- [`uv`](https://docs.astral.sh/uv/) installed — `brew install uv` on macOS, `pipx install uv` on most systems, or the [official installer](https://docs.astral.sh/uv/getting-started/installation/)
+
+## Install cantus
+
+Create an empty folder for your project and open a terminal in it. Create a virtual environment there; without one, `uv pip install` stops with `No virtual environment found`:
+
+```bash
+uv venv
+```
+
+Activate it, so that `python` and `cantus` in this terminal are the ones inside it. Do this again in every new terminal you open for this walkthrough (the Windows lines were not tested; if PowerShell refuses to run the script, use cmd):
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+
+# Windows PowerShell
+.venv\Scripts\activate
+
+# Windows cmd
+.venv\Scripts\activate.bat
+```
+
+Then install the package. Each section below adds the extra its provider needs:
+
+```bash
+uv pip install cantus-agent
+```
 
 ## The agent you will reuse
 
@@ -62,6 +94,9 @@ export OPENAI_API_KEY="sk-..."
 
 # Windows PowerShell
 $env:OPENAI_API_KEY = "sk-..."
+
+# Windows cmd
+set OPENAI_API_KEY=sk-...
 ```
 
 Replace the variable name with the one for your provider. Keep keys out of source files and notebooks you share; if a key is missing, `load_chat_model` raises `MissingAPIKeyError` naming the variable it looked for.

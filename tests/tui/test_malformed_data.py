@@ -236,7 +236,7 @@ async def test_sessions_with_the_same_id_are_separate_rows() -> None:
         await app.action_refresh()
         await pilot.pause()
 
-        assert sessions.cursor_row == 1  # the first row with the selected id
+        assert sessions.cursor_row == 2  # it stays on its row, whose id is the same
         assert sessions.current_run_id() == "b"
 
         await pilot.press("down", "down", "down")
@@ -244,7 +244,7 @@ async def test_sessions_with_the_same_id_are_separate_rows() -> None:
         await app.action_refresh()
         await pilot.pause()
 
-        assert sessions.cursor_row == 3  # an empty id is an id too
+        assert sessions.cursor_row == 4  # an empty id is an id too
 
 
 @pytest.mark.anyio("asyncio")

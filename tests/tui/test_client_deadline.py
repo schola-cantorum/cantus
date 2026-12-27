@@ -341,9 +341,10 @@ async def _cancelled(client: IntrospectionClient, server: Server, requests: int)
     request = asyncio.ensure_future(client.snapshot())
     await server.reached(requests=requests)
     await asyncio.sleep(0.15)  # into the handshake, or the wait for more bytes
+    until = time.monotonic() + 1  # for both
     request.cancel()
     done, _ = await asyncio.wait({request}, timeout=1)
-    return bool(done) and request.cancelled(), await server.all_closed()
+    return bool(done) and request.cancelled(), await server.all_closed(max(0, until - time.monotonic()))
 
 
 @pytest.mark.parametrize("stage", ["handshake", "handshake behind a proxy", "headers", "body"])
@@ -484,7 +485,7 @@ async def test_a_token_that_becomes_unusable_is_not_taken_for_something_else(
     client = IntrospectionClient("http://127.0.0.1:9", auth_mode="bearer", timeout=T)
     monkeypatch.setenv("CANTUS_SERVE_BEARER_TOKEN", "天")
 
-    with pytest.raises(UnicodeEncodeError):
+    with pytest.raises(ValueError, match="^CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header$"):
         await call(client, name)
 
 

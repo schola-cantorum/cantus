@@ -2,11 +2,11 @@
 
 usage: run.py <python of the build's environment> <workdir outside the checkout> --wheel W --commit C [names]
 
-Without names every scenario runs but `label`; `control` always runs. `--list` prints what would run.
+Without names every scenario runs but `label` and `socks-crash`; `control` always runs. `--list` prints what would run.
 It takes about three minutes. The verdicts are those of `verdict.py`; the exit status is 0 when
 every scenario passed.
 
-Scenarios in ALONE measure drawing and run one at a time; those in TOGETHER mostly wait, and run at the
+Those in FAILURES (T-0054) end by themselves, once in each auth mode that they are about. Scenarios in ALONE measure drawing and run one at a time; those in TOGETHER mostly wait, and run at the
 same time. A digit key "takes effect" when the screen shows it: `2` to `5` hide the Dashboard's Queue
 pane and `1` brings it back; `q` ends the program. The time includes tmux and one screen capture (about
 10 ms). Where a scenario is about the request of one key, the TUI is paused first, so that no poll can
@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures as cf
+import contextlib
+import dataclasses
 import hashlib
 import itertools
 import json
@@ -29,19 +31,24 @@ import secrets
 import socket
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
+from typing import Any
 
+import tls_server
 import verdict
 from verdict import Measured, Press, Quit
 
 HERE = pathlib.Path(__file__).resolve().parent
 DEAD_AFTER = 6.0  # seconds after which a key counts as not handled
 READ_BY = 6.5  # seconds after a slow request began at which its text must be on the screen
+LOADING_BY = 3.0  # seconds after the key at which the Inspector must say that it is loading
 LATE_ANSWER = 4.5  # seconds to watch the Inspector; the late answer comes 3 s after its request
 ROLL_UP, HEALTH, TRACE = "/introspection", "/health", "/introspection/workflows/"
 CLEAN = {k: v for k, v in os.environ.items() if k != "PYTHONPATH" and not k.startswith("CANTUS_")}
@@ -65,6 +72,7 @@ class Scenario:
     ``read_by`` is the time after that request at which they must be on the screen; without it they are
     read after the digit keys. ``again`` are the keys that send the request once more, so that it is in
     flight when `q` is pressed. ``tab`` is the one looked at most. Without ``digits`` only `q` is measured.
+    ``first`` is the mode while `before` is pressed: `going` is a fast server whose run r0 has not ended.
     """
 
     mode: str
@@ -76,6 +84,7 @@ class Scenario:
     tab: str = "3"
     read_by: float | None = None
     digits: bool = True
+    first: str = "fast"
 
 
 PAUSED, IN_SESSIONS = ("p",), ("p", "Tab")
@@ -91,9 +100,10 @@ TOGETHER = {
         "drip-r1", TRACE + "r1", (("5", "run r1 ·"), ("5", "timed out")), IN_SESSIONS, "Down",
         ("1", "Tab", "Tab", "Up", "Down"), "5", READ_BY,
     ),
+    # `going`: the steps of a finished run would stay on the screen when the next request is late (T-0070).
     "select": Scenario(
         "drip-r0", TRACE + "r0", (("5", "run r0 ·"), ("5", "timed out")), IN_SESSIONS, "Enter",
-        ("1", "Tab", "Tab", "Enter"), "5", READ_BY,
+        ("1", "Tab", "Tab", "Enter"), "5", READ_BY, first="going",
     ),
     "gzip": Scenario("gzip", ROLL_UP, (("1", "/introspection sent a compressed response"),)),
     "toolarge": Scenario("toolarge", ROLL_UP, (("1", "/introspection sent a response that is too large"),)),
@@ -103,7 +113,62 @@ TOGETHER = {
     "quit-trace": Scenario("drip-r1", TRACE + "r1", UP, IN_SESSIONS, "Down", digits=False),
 }
 # Name of a scenario of its own kind -> the method of Bench that runs it. They run with TOGETHER.
-SPECIAL = {"late-answer": "late_answer", "bad-token": "bad_token", "real-server": "real_server", "redirect": "redirect"}
+SPECIAL = {"late-answer": "late_answer", "loading": "loading", "bad-token": "bad_token", "real-server": "real_server", "redirect": "redirect", "redirect-bearer": "redirect", "interval": "interval"}
+
+
+@dataclass(frozen=True)
+class Failure:
+    """A start or a run that fails (T-0054), once in each of ``modes``. A token and a login are made for the run.
+
+    ``url`` and the values of ``env`` can have {token}, {login}, {port} of the stub and {deaf}, a port whose listener
+    closes every connection. All of them reach the program through its environment. ``line`` is what it has to say;
+    without one it has to crash, and ``words`` have to be in the output. ``socksio`` says whether the package has to
+    be there; None when it does not matter. One that needs it runs only when it is named, like `label`.
+    """
+
+    url: str = "http://127.0.0.1:{port}"
+    env: Mapping[str, str] = dataclasses.field(default_factory=dict)
+    line: str = ""
+    words: tuple[str, ...] = ()
+    modes: tuple[str, ...] = ("bearer", "api-key", "none")
+    socksio: bool | None = None
+
+
+SAYS = "cantus tui: error: "
+URL_LINE = SAYS + "--url is not an address that can be used; check the host and the port"
+TOKEN_LINE = SAYS + "VARIABLE holds a character that cannot be sent in an HTTP header"
+CERTIFICATES_LINE = SAYS + "the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR"
+PROXY_LINE = SAYS + (
+    "the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, "
+    "also in lower case, and the proxy settings of the system"
+)
+TOKENS = ("CANTUS_SERVE_BEARER_TOKEN", "CANTUS_SERVE_API_KEY")
+FAILURES = {
+    "url-address": Failure("http://192.168.1.500:8765", line=URL_LINE),
+    "url-port": Failure("http://localhost:abc", line=URL_LINE),
+    "url-login": Failure("http://{login}@localhost:abc", line=URL_LINE),
+    "url-xn": Failure("http://{login}@xn--a:1", line=URL_LINE),
+    "token-wide": Failure(env=dict.fromkeys(TOKENS, "{token}\u5929"), line=TOKEN_LINE, modes=("bearer", "api-key")),
+    "token-space": Failure(env=dict.fromkeys(TOKENS, "{token} "), line=TOKEN_LINE, modes=("bearer", "api-key")),
+    "proxy-socks5": Failure(env={"ALL_PROXY": "socks5://{login}@127.0.0.1:9"}, line=PROXY_LINE, socksio=False),
+    "proxy-socks4": Failure(env={"ALL_PROXY": "socks4://{login}@127.0.0.1:9"}, line=PROXY_LINE),
+    "proxy-exception": Failure(env={"NO_PROXY": "localhost,fe80::/10"}, line=PROXY_LINE),
+    "proxy-password": Failure(env={"HTTP_PROXY": "http://{login}@127.0.0.1:abc"}, line=PROXY_LINE),
+    "cert-missing": Failure(env={"SSL_CERT_FILE": "/nonexistent/certificates"}, line=CERTIFICATES_LINE),
+    "cert-empty": Failure(env={"SSL_CERT_FILE": str(HERE / "run.py")}, line=CERTIFICATES_LINE),
+    "proxy-port": Failure(  # nobody has to break the program for this crash
+        "http://server.invalid", {"HTTP_PROXY": "http://{login}@127.0.0.1:99999"}, words=("OverflowError",)
+    ),
+    "socks-crash": Failure(
+        "http://server.invalid", {"ALL_PROXY": "socks5://{login}@127.0.0.1:{deaf}"}, words=("ProtocolError",), socksio=True
+    ),
+}
+INTERVAL_LINE = SAYS + "argument --poll-interval: has to be a finite number of seconds, at least 0.01"
+REFUSED_INTERVALS = ("-1", "-inf", "1e-9", "nan", "0", "inf", "abc", "")
+RUNNING_INTERVALS = {"0.01": (20, None), "1e300": (1, 1)}  # fewest and most refreshes, with the one at the start
+# The program is watched for about a second after it has drawn. An Apple M1 made 60 to 95 refreshes; an interval
+# of 0.1 s would give about ten. A slow machine may need a lower number than 20.
+INTERVAL_LIMIT = 25  # seconds until the kernel ends the program; one that hangs is watched for 17
 # `label` can use a gigabyte on a build without a fix, so it runs only when it is named.
 ALONE = {
     "control": Scenario("fast", ROLL_UP, (*UP, ("1", "runs 3 ·"))),
@@ -126,6 +191,10 @@ ALONE = {
     ),
     "label": Scenario("label", ROLL_UP, (("4", "LLLLLLLL"),), tab="4"),
 }
+
+
+# TLS servers (T-0069), one at a time after ALONE. The modes are those of tls_server.py; each server is reached.
+TLS = ("tls-usual", "tls-dhe", "tls-dhe-close", "tls-dhe-proxy")
 
 
 def wait(done: Callable[[], object], seconds: float) -> bool:
@@ -323,12 +392,16 @@ class Bench:
         self.folder, self.cantus = folder, python.parent / "cantus"
 
     def measure(self, name: str) -> Measured:
+        if name in FAILURES:
+            return self.failure(name, FAILURES[name])
+        if name in TLS:
+            return self.tls(name)
         if name in SPECIAL:
             return getattr(self, SPECIAL[name])(name)
         return self.scenario(name, {**TOGETHER, **ALONE}[name])
 
     def scenario(self, name: str, s: Scenario) -> Measured:
-        with Run(self, name, s.mode if s.before is None else "fast") as run:
+        with Run(self, name, s.mode if s.before is None else s.first) as run:
             run.start()
             unmet = []
             if s.before is not None:
@@ -405,6 +478,25 @@ class Bench:
             run.tell(end, f"late request: {row}; Down pressed at {pressed:.3f}", f"Inspector showed {shown}")
             return verdict.late_answer(name, screens, end, late_request_logged=logged)
 
+    def loading(self, name: str) -> Measured:
+        """Run r1, whose trace is slow, is selected while the trace of r0 is on the screen."""
+        with Run(self, name) as run:
+            run.start()
+            run.press(*IN_SESSIONS)
+            before = run.look("5", ["trace-of-r0"], time.time() + 4)
+            run.press("1", "Tab", "Tab")
+            run.set_mode("drip-r1")
+            pressed = time.time()
+            run.send("Down")
+            screen = run.look("5", ["run r1 ·", "(loading…)"], pressed + LOADING_BY)
+            seconds = time.time() - pressed
+            landed = wait(lambda: run.starts(TRACE + "r1"), 1)
+            end = run.quit()
+            row = " ".join(run.starts(TRACE + "r1")[0]) if landed else "none"
+            run.tell(end, f"request: {row}; Down pressed at {pressed:.3f}, the Inspector read {seconds:.2f} s later")
+            found = verdict.loading(name, before, screen, end, seconds=seconds, limit=LOADING_BY + verdict.LATE_READING)
+            return found if landed else replace(found, unmet=[*found.unmet, f"the server never got GET {TRACE}r1"])
+
     def bad_token(self, name: str) -> Measured:
         """A token that cannot be an HTTP header."""
         variable = "CANTUS_SERVE_BEARER_TOKEN"
@@ -419,10 +511,69 @@ class Bench:
             took = replace(end, seconds=0.0) if ended else end  # it is not about q
             return verdict.bad_token(name, output, took, secret="PROBETOKEN", message=message)
 
+    def failure(self, name: str, f: Failure) -> Measured:
+        """The program is given what it cannot use, or crashes, and has to end by itself."""
+        made = {"token": "tok" + secrets.token_hex(8), "user": "usr" + secrets.token_hex(4)}
+        made["password"] = f"pwa{secrets.token_hex(4)}/pwb{secrets.token_hex(4)}"
+        login = f"{made['user']}:{urllib.parse.quote(made['password'], safe='')}"
+        has = subprocess.run([self.cantus.parent / "python", "-c", "import socksio"], capture_output=True).returncode == 0
+        ends: dict[str, tuple[str, Quit]] = {}
+        with socket.create_server(("127.0.0.1", 0)) as deaf:
+            threading.Thread(target=refuse, args=[deaf], daemon=True).start()
+            for mode in f.modes:
+                with Run(self, f"{name}-{mode}", auth=mode) as run:
+                    fill = {**made, "login": login, "port": run.port, "deaf": deaf.getsockname()[1]}
+                    run.env = {k: v.format(**fill) for k, v in {**dict.fromkeys(TOKENS, "{token}"), **f.env}.items()}
+                    run.env["PROBE_URL"] = f.url.format(**fill)
+                    run.tui = run.tui.replace(run.url, '"$PROBE_URL"')
+                    began = time.time()
+                    run.start()
+                    ended = wait(run.dead, 8)
+                    end = run.ending(time.time() - began if ended else None)
+                    output = run.terminal.everything()
+                    counts = ", ".join(f"{k} {n}" for k, n in verdict.times(output, made).items())
+                    run.tell(end, f"environment: {', '.join(f.env) or '-'}", f"times in the output: {counts}")
+                    ends[mode] = output, end
+        found = verdict.failure(name, ends, made, line=f.line, words=f.words)
+        if f.socksio is not None and f.socksio != has:
+            return replace(found, unmet=[*found.unmet, f"the package socksio is {'there' if has else 'missing'}"])
+        return found
+
+    def interval(self, name: str) -> Measured:
+        """One start for each interval. `alarm` survives `exec`, and Python has no handler for it."""
+        ends: dict[str, dict[str, Any]] = {}
+        for number, value in enumerate([*REFUSED_INTERVALS, *RUNNING_INTERVALS]):
+            with Run(self, f"{name}-{number}") as run:
+                run.tui = f"exec perl -e 'alarm {INTERVAL_LIMIT}; exec @ARGV or exit 127' {run.tui} '--poll-interval={value}'"
+                began, notes = time.time(), []
+                run.start()
+                if value in RUNNING_INTERVALS:
+                    wait(lambda: "up · cantus stub" in run.screen(), 4)
+                    presses = list(itertools.islice(run.digits("3"), 6))
+                    screen, asked = run.look("1", ["up · cantus stub"], time.time() + 1), len(run.starts(ROLL_UP))
+                    notes = [pace(presses), f"interval {value!r}: {asked} refreshes in {time.time() - began:.1f} s"]
+                    was = {"screen": screen, "presses": presses, "requests": asked, "end": run.quit()}
+                else:
+                    ended = wait(run.dead, 2)
+                    asked = run.log.read_text().count("start ")
+                    end = run.ending(time.time() - began if ended else None)
+                    was = {"output": run.terminal.everything(), "requests": asked, "end": end}
+                    notes = [f"interval {value!r}: {asked} requests of any kind"]
+                    if not ended:  # what a user would try next
+                        drew = "─ Queue" in run.screen()
+                        key = next((key for key in ("q", "C-c") if run.effect(key, run.dead) is not None), "neither q nor Ctrl+C")
+                        notes.append(f"drew {drew}; {key} ended it")
+                ends[value] = was
+                run.tell(was["end"], *notes)
+        refused = {value or "nothing": ends[value] for value in REFUSED_INTERVALS}
+        runs = {value: (ends[value], *bounds) for value, bounds in RUNNING_INTERVALS.items()}
+        return verdict.interval(name, refused, runs, line=INTERVAL_LINE)
+
     def redirect(self, name: str) -> Measured:
-        """A redirect to an address that httpx cannot use, with `api-key`, whose header httpx prints in the open."""
+        """A redirect to an address that httpx cannot use. With `api-key` httpx prints the header in the open."""
+        mode = "bearer" if name.endswith("bearer") else "api-key"
         key, texts = "PROBE" + secrets.token_hex(8), (("1", "/introspection answered HTTP 302"),)
-        with Run(self, name, "redirect", "api-key", {"CANTUS_SERVE_API_KEY": key}) as run:
+        with Run(self, name, "redirect", mode, dict.fromkeys(TOKENS, key)) as run:
             run.start()
             screens = {"1": run.look("1", [texts[0][1]], time.time() + 4)}
             landed = run.starts(ROLL_UP)
@@ -432,6 +583,29 @@ class Bench:
             run.tell(end, *(found.failed or ["the credential is not in the output"]), f"requests: {len(landed)}")
             unmet = [] if landed else [f"the server never got GET {ROLL_UP}"]
             return replace(found, texts=texts, screens=screens, unmet=unmet, quit=end)
+
+    def tls(self, name: str) -> Measured:
+        """The program starts against a TLS server, or with one as its proxy, and the digit keys are pressed for 6 s."""
+        if not (self.folder / "tls-dh.pem").exists():
+            tls_server.make(self.folder)
+        command = [sys.executable, HERE / "tls_server.py", "{port}", self.folder / f"{name}.mode", self.folder]
+        with Run(self, name, name, env={"SSL_CERT_FILE": str(self.folder / "tls-cert.pem")}, server=command) as run:
+            address = f"https://127.0.0.1:{run.port}"
+            if name == "tls-dhe-proxy":
+                run.env["HTTP_PROXY"], address = address, "http://probe.invalid"
+            run.tui = run.tui.replace(run.url, address)
+            run.start()
+            keys, presses, until = run.digits("3"), [], time.time() + 6
+            while time.time() < until or len(presses) < verdict.FEWEST:
+                presses.append(next(keys))
+                if presses[-1].seconds is None:
+                    break
+            screens = {"1": run.look("1", [text for _, text in UP], time.time() + verdict.SLOWEST)}
+            asked = len(run.starts(ROLL_UP))
+            end = run.quit()
+            proxy = f"; HTTP_PROXY=https://127.0.0.1:{run.port}" if "proxy" in name else ""
+            run.tell(end, pace(presses), f"requests for {ROLL_UP}: {asked}{proxy}")
+            return replace(verdict.tls(name, asked=asked, presses=presses), texts=UP, screens=screens, quit=end)
 
     def real_server(self, name: str) -> Measured:
         """A real `cantus serve`: one Tool, one run that worked and one that failed."""
@@ -456,6 +630,15 @@ class Bench:
             run.tell(end, f"Tool calls answered {calls}")
             found = verdict.real_server(calls, traces, own)
             return replace(found, texts=texts, screens=screens, quit=end)
+
+
+def refuse(listener: socket.socket) -> None:
+    """Close every connection after its first bytes, as a proxy that breaks off."""
+    with contextlib.suppress(OSError):
+        while True:
+            peer, _ = listener.accept()
+            with peer:
+                peer.recv(4096)
 
 
 def pace(presses: Sequence[Press]) -> str:
@@ -531,7 +714,7 @@ def machine() -> str:
 def strays() -> list[str]:
     """Process ids left by earlier runs: a terminal, the stub server, or the real server."""
     ps = subprocess.run(["ps", "-axo", "pid,command"], capture_output=True, text=True).stdout
-    ours = r" *\d+ (tmux -L e0005-|\S*python.*(stage8-probe/server\.py \d+ |probe_registry:registry))"
+    ours = r" *\d+ (tmux -L e0005-|\S*python.*(stage8-probe/(tls_)?server\.py \d+ |probe_registry:registry))"
     return [x.split()[0] for x in ps.splitlines() if re.match(ours, x, re.I)]
 
 
@@ -545,11 +728,11 @@ def main() -> int:
     parser.add_argument("--list", action="store_true", help="print what would run")
     args = parser.parse_args()
 
-    known = [*TOGETHER, *SPECIAL, *ALONE]
+    known = [*TOGETHER, *SPECIAL, *FAILURES, *ALONE, *TLS]
     unknown = [n for n in args.names if n not in known]
     if unknown:
         parser.error(f"unknown scenario: {', '.join(unknown)}; there are: {', '.join(known)}")
-    wanted = {"control", *args.names} if args.names else set(known) - {"label"}
+    wanted = {"control", *args.names} if args.names else set(known) - {"label", *(n for n, f in FAILURES.items() if f.socksio)}
     if args.list:
         print("\n".join(n for n in known if n in wanted))
         return 0
@@ -565,8 +748,8 @@ def main() -> int:
 
     bench = Bench(python, workdir)
     with cf.ThreadPoolExecutor(8) as pool:
-        measured = list(pool.map(bench.measure, [n for n in (*TOGETHER, *SPECIAL) if n in wanted]))
-    measured += [bench.measure(n) for n in ALONE if n in wanted]
+        measured = list(pool.map(bench.measure, [n for n in (*TOGETHER, *SPECIAL, *FAILURES) if n in wanted]))
+    measured += [bench.measure(n) for n in (*ALONE, *TLS) if n in wanted]
 
     verdicts = verdict.judge_run(measured)
     print("\nVerdicts")

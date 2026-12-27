@@ -54,6 +54,7 @@ def label(size):
 
 
 BASE = {"sessions": [session(i) for i in range(3)], "tools": [], "queues": [], "permissions": {}, "dataflow": {}}
+GOING = {**BASE, "sessions": [{**session(0), "status": "running"}, session(1), session(2)]}
 GRAPHS = {
     "product": {"nodes": [{"id": "a"}] * 1000, "edges": [{"source": "a", "target": "a"}] * 1000},
     "label": label(900_000),
@@ -127,7 +128,7 @@ def body(mode, what):
         return small(cells())
     if mode in GRAPHS:
         return small({**BASE, "dataflow": GRAPHS[mode]})
-    return small(WIDE if mode == "wide" else BASE)
+    return small({"wide": WIDE, "going": GOING}.get(mode, BASE))
 
 
 def log(event, number, rest):

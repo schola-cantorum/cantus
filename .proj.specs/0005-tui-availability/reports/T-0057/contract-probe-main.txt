@@ -1,0 +1,68 @@
+build: Python 3.13.11, cantus-agent 0.7.1, textual 8.2.8, httpx 0.29.0, httpcore 1.0.9, anyio 4.16.0, sha256 of cli.py and tui/*.py 0ae8fb7131adee72
+exports: ['TIMED_OUT', 'TOO_LARGE', 'COMPRESSED'] LOADING_TEXT
+timeout=None: ValueError 'timeout has to be a finite number of seconds above 0'
+timeout=inf: ValueError 'timeout has to be a finite number of seconds above 0'
+timeout=0: ValueError 'timeout has to be a finite number of seconds above 0'
+timeout=True: ValueError 'timeout has to be a finite number of seconds above 0'
+token '\u5929' bearer: ValueError 'CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header'
+token '\u5929' api-key: ValueError 'CANTUS_SERVE_API_KEY holds a character that cannot be sent in an HTTP header'
+token 'good ' bearer: ValueError 'CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header'
+token 'good ' api-key: ValueError 'CANTUS_SERVE_API_KEY holds a character that cannot be sent in an HTTP header'
+token ' good' bearer: built IntrospectionClient(url='http://127.0.0.1:9', auth_mode='bearer')
+token ' good' api-key: ValueError 'CANTUS_SERVE_API_KEY holds a character that cannot be sent in an HTTP header'
+token 'a\tb' bearer: ValueError 'CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header'
+token 'a\tb' api-key: ValueError 'CANTUS_SERVE_API_KEY holds a character that cannot be sent in an HTTP header'
+token 'good\n' bearer: ValueError 'CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header'
+token 'good\n' api-key: ValueError 'CANTUS_SERVE_API_KEY holds a character that cannot be sent in an HTTP header'
+url http://localhost:abc: InvalidURL 'url is not an address that can be used; check the host and the port'
+url http://127.0.0.1:99999: InvalidURL 'url is not an address that can be used; check the host and the port'
+url http://xn--a/: InvalidCodepoint 'url is not an address that can be used; check the host and the port'
+url http://me:pw@127.0.0.1:9: built IntrospectionClient(url='http://***@127.0.0.1:9', auth_mode='none')
+HTTP_PROXY=socks4://127.0.0.1:9: ValueError 'the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy setti
+HTTP_PROXY=socks5://127.0.0.1:9: ImportError 'the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy setti
+HTTP_PROXY=http://127.0.0.1:abc: InvalidURL 'the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy setti
+NO_PROXY=fe80::/10: InvalidURL 'the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy setti
+SSL_CERT_FILE=/nowhere: FileNotFoundError 'the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR'
+SSL_CERT_DIR=/nowhere: built IntrospectionClient(url='http://127.0.0.1:9', auth_mode='none')
+answer ok: FetchResult(ok=True, data={'ok': 1}, error=None, status=200)
+answer slow: FetchResult(ok=False, data=None, error='timed out', status=None)
+answer drip: FetchResult(ok=False, data=None, error='timed out', status=None)
+answer gzip: FetchResult(ok=False, data=None, error='compressed response', status=200)
+answer limit: FetchResult(ok=True, data='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx... (1048627)
+answer large: FetchResult(ok=False, data=None, error='response too large', status=200)
+answer moved: FetchResult(ok=False, data=None, error='HTTP 302', status=302)
+answer odd: FetchResult(ok=False, data=None, error='HTTP 302', status=302)
+trace large404: FetchResult(ok=False, data=None, error='response too large', status=404)
+trace odd: FetchResult(ok=False, data=None, error='HTTP 302', status=302)
+trace slow: FetchResult(ok=False, data=None, error='timed out', status=None)
+refused port: FetchResult(ok=False, data=None, error='ConnectError: All connection attempts failed', status=None)
+wrong scheme: FetchResult(ok=False, data=None, error='UnsupportedProtocol: the URL has to begin with http:// or https://', status=None)
+connections for 3 requests: 3
+cookie sent back: False
+Accept-Encoding: {'identity'}
+after aclose: FetchResult(ok=False, data=None, error='client closed', status=None)
+token is read: at each request
+one refresh, cursor on row 2: events: [] requests ['snapshot', 'trace c']
+another column: events: 1 requests []
+workers a subclass sees: ['cantus-refresh', 'cantus-trace']
+repeated ids, cursor from row 2 to: 2
+three moves handled in less than 0.6 s: True
+Inspector now: 'run d\n\n(loading\u2026)'
+calls: ['snapshot', 'trace a', 'cancelled a', 'trace b', 'cancelled b', 'trace c', 'cancelled c', 'trace d']
+SessionsPane alone: border: 'round' title 'Sessions'
+ToolsPane alone: border: 'round' title 'Tools'
+PermissionsPane alone: border: 'round' title 'Permissions'
+DataflowPane alone: border: 'round' title 'Dataflow'
+InspectorPane alone: border: 'round' title 'Inspector'
+HealthPane alone: border: 'round' title 'Health'
+title after an update: 'Tools \xb7 long text cut' cell 501
+1500 tools: rows: 1000 title 'Tools \xb7 500 hidden'
+cursor to row 1400 of 1500 sessions: 999 999
+Permissions of 1000 long routes: characters: 50066
+Health with long values: 'up \xb7 cantus vvvvvvvvvvvvvvvvvvvvvvvv\u2026\nruns 0 \xb7 running 0 \xb7 completed 0 \xb7 error 0\nmax queue depth \u2014 \xb7 auth mmmmmmmmmmmmmmmmmmmmmmmm\u2026'
+format_replay of 1500 steps: lines: 1001
+format_step of a long summary: characters: 513
+format_inspector_header of a long source: characters: 89
+format_dataflow of 1500 nodes: lines: 245 edge line 170
+a client that raises: WorkerFailed error KeyError('no answer') return code 1
+run_tui with a bad port: SystemExit 1

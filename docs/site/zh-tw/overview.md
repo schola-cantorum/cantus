@@ -73,10 +73,10 @@ cantus 可以把一個 agent 透過四種訊息通道對外服務：
 ## 文件地圖
 
 - `overview.md`（本頁）：四層架構、兩個 protocol kind 加上 hook helper 與 workflow building block，以及與相關專案的比較。
-- `quickstart.md`：在 Colab 上從 `import` 一路到你的第一次 agent run。
-- `quickstart-desktop.md`：在 Windows、macOS 或 Linux 上做同一件事，外加 serve 與 tunnel。
+- `quickstart-desktop.md`：在 Windows、macOS 或 Linux 上，從空資料夾一路到你的第一次 agent run，外加 serve 與 tunnel。
 - `quickstart-providers.md`：同一個 agent，換上八種模型 API 各跑一次。
 - `quickstart-agent.md`：一塊一塊把 agent 組起來——工具、身分、防護、記憶。
+- `quickstart.md`：Colab 版 Quickstart。Colab 目前暫停支援，說明在該頁開頭。
 - `protocols/{tool,analyzer,validator,memory,debug}.md`：兩個 protocol kind（`tool` / `memory`）與兩個 hook helper（`analyzer` / `validator`）的三個入口範例與常見陷阱；組合用的範本則住在 `cantus.workflows` 的 building block 裡。
 - `core/{agent,event-stream,inspector}.md`：runtime 內部的資料結構。
 - `cookbook/{patterns,errors,tips}.md`：常見的組合方式與排錯。

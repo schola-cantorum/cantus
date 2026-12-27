@@ -19,14 +19,17 @@ import asyncio
 from collections.abc import Awaitable, Callable
 from contextlib import suppress
 from functools import partial
-from typing import Any, Protocol
+from typing import Any, NamedTuple, Protocol
 
 from rich.console import RenderableType
+from textual.actions import SkipAction
 from textual.app import App, ComposeResult
+from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.widgets import DataTable, Footer, Header, TabbedContent, TabPane
 from textual.worker import Worker, WorkerError, get_current_worker
 
+from cantus.tui import _check_interval
 from cantus.tui._text import MALFORMED
 from cantus.tui.client import (
     COMPRESSED,
@@ -37,6 +40,7 @@ from cantus.tui.client import (
     IntrospectionClient,
 )
 from cantus.tui.widgets import (
+    LOADING_TEXT,
     DataflowPane,
     HealthPane,
     InspectorPane,
@@ -44,6 +48,7 @@ from cantus.tui.widgets import (
     QueuePane,
     SessionsPane,
     ToolsPane,
+    _header_and_cut,
     active_tool_names,
 )
 
@@ -95,6 +100,18 @@ def _trace_problem(result: FetchResult) -> str | None:
     return MALFORMED if result.status in (None, 200) else result.error
 
 
+def _ended(session: dict[str, Any] | None) -> bool:
+    """Whether the row says that its run is over, so that its steps no longer change."""
+    return session is not None and session.get("status") in ("completed", "error")
+
+
+# What the Inspector says when refreshes no longer ask. The steps of an ended run stay too large, so that
+# text names no key.
+_NOT_ASKED_AGAIN = {
+    TIMED_OUT: f"{TIMED_OUT}; not asked again. Press Enter to try again.",
+    TOO_LARGE: f"{TOO_LARGE}; cannot be shown, and is not asked for again.",
+}
+
 # Groups of their own, so that an exclusive worker of a subclass leaves these two alone.
 _REFRESH, _TRACE = "cantus-refresh", "cantus-trace"
 
@@ -111,6 +128,28 @@ async def _wait_until_ended(worker: Worker[Any]) -> None:
     """Whether it ended well, failed or was cancelled: Textual has dealt with that."""
     with suppress(WorkerError):
         await worker.wait()
+
+
+class _Kept:
+    """An answer that has to wait for the next one, without a ``repr`` that shows it.
+
+    When a request ends in a crash, Textual prints the variables of every frame. A server can nest its
+    answer so deeply that this fails, and then the app would go on.
+    """
+
+    def __init__(self, result: FetchResult) -> None:
+        self.result = result
+
+
+class _Selection(NamedTuple):
+    """What is under the cursor of the Sessions table, in a form that tells one selection from the next.
+
+    Two are equal when nobody, and no code, has moved the cursor to another row in between, and its
+    row has the same id. A refresh that puts the run on another row is no move.
+    """
+
+    moves: int
+    run_id: str | None
 
 
 class _Pane(Protocol):
@@ -140,6 +179,7 @@ class CantusTUI(App[None]):
         ("r", "refresh", "Refresh"),
         ("p", "toggle_pause", "Pause/Resume"),
         ("q", "quit", "Quit"),
+        Binding("enter", "cantus_ask_for_steps_again", "Ask again", show=False),
     ]
 
     def __init__(
@@ -150,6 +190,8 @@ class CantusTUI(App[None]):
         poll_interval: float = 2.0,
         client: _IntrospectionClient | None = None,
     ) -> None:
+        """``ValueError`` when ``poll_interval`` is not a finite ``int`` or ``float``, no ``bool``, at least 0.01."""
+        _check_interval(poll_interval)
         super().__init__()
         self._url = url
         self._auth_mode = auth_mode
@@ -158,7 +200,18 @@ class CantusTUI(App[None]):
         self.paused = False
         self._refreshing: Worker[None] | None = None
         self._tracing: Worker[None] | None = None
-        self._traced_id: str | None = None  # the run that ``_tracing`` asks about
+        # What the Inspector was last told to show; None before that.
+        self._shown: _Selection | None = None
+        # What it has below the header of that run: ``data`` and ``problem`` of ``show_run``.
+        self._below: tuple[Any, str | None] = (None, LOADING_TEXT)
+        # Whether that is the steps of a run that had ended when they were asked for: they do not change.
+        self._final = False
+        # Whether the last answer for that run was too large or late: then a refresh without a list does not
+        # ask again; and whether the run had ended when it was asked: then no refresh does. Each try can
+        # hold the server for seconds.
+        self._costly = self._stopped = False
+        # The header it was last given, and whether a value in it was cut; None when it failed to draw that.
+        self._header: tuple[str, bool] | None = None
         self._leaving = False
 
     def compose(self) -> ComposeResult:
@@ -236,12 +289,13 @@ class CantusTUI(App[None]):
     async def _fetch(self) -> None:
         """Fetch the roll-up + health and update the panes (no pause check)."""
         assert self._client is not None  # set in on_mount before any fetch
-        snap = await self._client.snapshot()
+        kept = _Kept(await self._client.snapshot())
         if self._unwanted():
             return
         health = await self._client.health()
         if self._unwanted():
             return
+        snap = kept.result
         # No ``await`` from here to the end: neither a key nor a selection may see half a refresh.
         # Only repaint from a snapshot that arrived whole, so an outage, or a body that is not
         # an object at all, retains the most recently fetched rows instead of blanking them.
@@ -251,7 +305,7 @@ class CantusTUI(App[None]):
             tools: Any = snapshot.get("tools")
             if tools is None:
                 tools = snapshot.get("skills", snapshot.get("tools", []))  # legacy-alias
-            self._draw(self._sessions, lambda: self._sessions.update_sessions(sessions))
+            self._rebuild_sessions(sessions)
             self._draw(
                 self._tools, lambda: self._tools.update_tools(tools, active_tool_names(sessions))
             )
@@ -278,7 +332,18 @@ class CantusTUI(App[None]):
                 health_problem=_problem("/health", health),
             ),
         )
-        self._start_trace(rebuilt=True)
+        self._start_trace(rebuilt=True, fresh=snapshot is not None)
+
+    def _rebuild_sessions(self, sessions: Any) -> None:
+        """Draw the new rows. That is no selection, even when a subclass moves the cursor meanwhile.
+
+        But the user can have moved it just before, and the app has not handled that event yet: then
+        ``_shown`` stays behind, and the run under the cursor still counts as another one.
+        """
+        before = self._sessions._selections
+        self._draw(self._sessions, lambda: self._sessions.update_sessions(sessions))
+        if self._shown is not None and self._shown.moves == before:
+            self._shown = self._shown._replace(moves=self._sessions._selections)
 
     def _draw(self, pane: _Pane, update: Callable[[], None]) -> None:
         """Run one pane's update; whatever it raises stays in that pane.
@@ -292,15 +357,38 @@ class CantusTUI(App[None]):
             self.log.error(f"{type(pane).__name__}: {exc!r}")
             pane.mark_malformed()
 
-    def _start_trace(self, *, rebuilt: bool = False) -> None:
+    def _selection(self) -> _Selection:
+        """What is under the cursor now. The count is private: it is no part of the pane's interface."""
+        return _Selection(self._sessions._selections, self._sessions.current_run_id())
+
+    def _start_trace(self, *, rebuilt: bool = False, fresh: bool = True) -> None:
         """Show the run under the cursor: ask for its trace, in place of any other request for one.
 
-        ``rebuilt``: the rows are new but nobody selected anything, so a request on its way for the
-        same run goes on. Without a run, or a usable id, there is nothing to ask for.
+        ``rebuilt``: a refresh calls and nobody selected anything, so a request on its way for the same
+        run goes on. ``fresh``: that refresh brought a list. After an answer that was too large or late a
+        refresh may ask for nothing. Without a run, or a usable id, there is nothing to ask for.
         """
-        run_id = self._sessions.current_run_id()
+        selection = self._selection()
+        run_id = selection.run_id
+        same = selection == self._shown
+        self._shown = selection
+        # Without a new list nobody knows whether the run has ended, and the request may be what holds the list up.
+        leave = rebuilt and same and self._costly and (self._stopped or not fresh)
+        # The text is on the screen, or could not be drawn: it is not true any more once a request goes out.
+        again = not leave and self._below[1] in _NOT_ASKED_AGAIN.values()
+        if not same:
+            self._final = False
+        if not leave:
+            self._costly = self._stopped = False
+        if not same or again:
+            # Before the request starts: a worker can have its answer in that same step.
+            self._below = None, LOADING_TEXT
+        if run_id is not None:
+            self._draw(self._inspector, lambda: self._show_run(run_id, unless_same_header=same and not again))
+        if leave:
+            return
         if self._tracing is not None and not _over(self._tracing):
-            if rebuilt and run_id == self._traced_id:
+            if rebuilt and same:
                 return
             self._tracing.cancel()
         if not self._sessions.has_selection():
@@ -312,24 +400,46 @@ class CantusTUI(App[None]):
                 lambda: self._inspector.show_run(MALFORMED, session, None, MALFORMED),
             )
         else:
-            self._traced_id = run_id
-            self._tracing = self._in_background(partial(self._fetch_trace, run_id), _TRACE)
+            ended = _ended(self._sessions.current_session())
+            self._tracing = self._in_background(partial(self._fetch_trace, run_id, ended), _TRACE)
 
-    async def _fetch_trace(self, run_id: str) -> None:
+    def _show_run(self, run_id: str, *, unless_same_header: bool = False) -> None:
+        """Have the Inspector draw the header of the row under the cursor, as it is now, and what it
+        has below. ``unless_same_header``: not when the header reads as before.
+        """
+        session = self._sessions.current_session()
+        header = _header_and_cut(run_id, session)
+        if unless_same_header and header == self._header:
+            return
+        self._header = None  # until it is drawn
+        self._inspector.show_run(run_id, session, *self._below)
+        self._header = header
+
+    async def _fetch_trace(self, run_id: str, ended: bool) -> None:
         assert self._client is not None  # set in on_mount before any fetch
         result = await self._client.workflow(run_id)
         # The table moves its cursor some messages before the app hears of it, and refreshes may have
         # changed the row meanwhile: what is drawn is the run under the cursor as it is now.
-        if self._unwanted() or run_id != self._sessions.current_run_id():
+        if self._unwanted() or self._selection() != self._shown:
             return
-        session = self._sessions.current_session()
-        self._draw(
-            self._inspector,
-            lambda: self._inspector.show_run(run_id, session, result.data, _trace_problem(result)),
-        )
+
+        def update() -> None:
+            costly = result.error in _NOT_ASKED_AGAIN
+            stopped = costly and ended
+            if not (stopped and self._final and self._header is not None and result.error == TIMED_OUT):
+                problem = _NOT_ASKED_AGAIN[str(result.error)] if stopped else _trace_problem(result)
+                steps = result.data.get("steps") if isinstance(result.data, dict) else None
+                self._below = result.data, problem
+                shows_steps = result.ok and problem is None and isinstance(steps, list) and bool(steps)
+                self._final = ended and shows_steps
+                self._show_run(run_id)
+            self._costly, self._stopped = costly, stopped  # not reached when drawing failed
+
+        self._draw(self._inspector, update)
 
     async def on_data_table_row_highlighted(self, event: DataTable.RowHighlighted) -> None:
-        if event.data_table is self._sessions:
+        # Textual also posts this for another column, and for a cursor that a refresh has moved since.
+        if event.data_table is self._sessions and self._selection() != self._shown:
             self._start_trace()
 
     async def on_data_table_row_selected(self, event: DataTable.RowSelected) -> None:
@@ -339,6 +449,15 @@ class CantusTUI(App[None]):
         if event.data_table is self._sessions:
             self.query_one(TabbedContent).active = "inspector"
             self._start_trace()
+
+    def _action_cantus_ask_for_steps_again(self) -> None:
+        """Enter in the Inspector, where no pane has the focus: ask for steps that refreshes leave alone.
+
+        At any other time the key goes on, to the ``key_enter()`` of a subclass for example.
+        """
+        if not self._stopped or self.query_one(TabbedContent).active != "inspector":
+            raise SkipAction()
+        self._start_trace()
 
     def action_show_tab(self, tab: str) -> None:
         """Switch the active dashboard tab (driven by the number-key bindings)."""

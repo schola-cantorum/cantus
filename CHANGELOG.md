@@ -6,9 +6,54 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+> 在 0.7.2，`cantus tui` 等待 server 時不會再卡住，可以切換分頁，也能按 `q` 離開。升級前請注意：每個請求有 5 秒，每個回應最多 1 MiB，超過時會顯示錯誤；`--poll-interval` 至少要 0.01；使用 `cantus.tui` Python API 的程式可能要改。要改什麼，請看 [`MIGRATION_v0.7.1_to_v0.7.2.md`](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md)；token 的注意事項在下面的「安全性」。
+>
+> `~=0.7.0`、`>=0.7` 這類版本條件允許升級到這一版。想繼續使用 0.7.1，請指定完整版本號：`pip install "cantus-agent[tui]==0.7.1"`（uv 環境用 `uv pip install "cantus-agent[tui]==0.7.1"`）。但 0.7.1 當掉時可能印出 token，也可能對按鍵沒有反應，請先看 TUI 頁的 [token 警告](docs/site/zh-tw/tui.md#三種認證模式)，並只連到自己信任的 server。
+>
+> **預告：v0.8.0 預計需要 Python 3.12 以上。** 0.7.2 仍支援 3.10 與 3.11，但 Python 3.10 已在 2026 年 10 月終止支援。如果你用的是 3.10 或 3.11，請先準備升級到 Python 3.12 以上。
+
+### 💥 Breaking Changes
+
+如果你只使用命令列，請看本節標有「命令列」的項目，以及下面的「安全性」。
+
+- **命令列：token 含有不能送出的字元，`--url`、proxy 設定或憑證檔不能用，或是當掉時，`cantus tui` 的結束代碼是 1**，以前是 0。啟動時就發現的話，會在 stderr 印出一行 `cantus tui: error: …`，不會畫出畫面。token 結尾有空白或換行，也會在這時被拒絕。如果是 server 不接受 token，TUI 仍會啟動，並顯示 `401`（[C1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#a-failed-start-or-a-crash-ends-with-status-1-c1)）。([#120])
+- **命令列：`--poll-interval` 只接受至少 0.01 秒的有限數字**。設成其他值時，會印出用法和原因，結束代碼是 2。比 0.01 小、以前能用的值也會被拒絕。在 0.7.1，負數會讓 TUI 卡住，`0` 和 `inf` 則不會自動刷新。想停止自動刷新，請按 `p`，或設成很大的數字，例如 `1e9`。在 Python 裡，同樣的值會讓 `CantusTUI` 與 `run_tui()` 丟出 `ValueError`（[C2](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#the-poll-interval-has-to-be-at-least-001-seconds-c2)）。([#121])
+- **命令列：每個請求有 5 秒可以連線並收完回應，每個回應最多 1 MiB，而且不收壓縮過的回應**。超過時 TUI 會顯示錯誤；如果超過的是 `/introspection`，清單會保留上一次的內容。`/introspection` 太大時，請少註冊一些 tool，或縮短說明；如果中間的 tunnel 或 proxy 會壓縮回應，請關掉壓縮；server 就在自己電腦上時，也可以不經過它連線，但請先設定 `NO_PROXY`（[C3](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#a-request-has-5-seconds-and-an-answer-1-mib-c3)）。([#100], [#110])
+- **Python：`IntrospectionClient`**
+  - `IntrospectionClient(timeout=…)` 現在是連線加上收完回應的總時間，只接受大於 0 的有限數字，不再接受 `None` 或 `httpx.Timeout`（[N1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#timeout-is-for-the-whole-request-and-has-to-be-a-number-n1)）。([#100])
+  - `FetchResult.error` 多了 `timed out`、`response too large` 與 `compressed response`，請用常數 `TIMED_OUT`、`TOO_LARGE`、`COMPRESSED` 比對。逾時的 `status` 仍是 `None`；取步驟時，太大或被壓縮的 `404` 是錯誤，不是沒有步驟。使用 TLS 時，一個請求逾時或被取消之後，它的加密計算可能還在進行；同一個 client 的其他請求會先等它，最多等到中斷後 1 秒，還沒結束的話，就回傳 `ConnectError: the last TLS connection is still being worked on`（[N2](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#fetchresulterror-has-new-values-n2)）。([#100], [#110], [#126])
+  - 不能送出的 token 一律丟出 `ValueError`；例外不再帶有套件原本的訊息，請只看型別（[N3](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#an-unusable-setting-raises-when-the-client-is-made-and-the-types-differ-n3)、[N4](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#an-exception-from-the-client-says-less-n4)）。([#120])
+  - `aclose()` 之後的請求會回傳錯誤，不再丟出 `RuntimeError`；TLS 的計算可能還會在 daemon thread 裡繼續一下，但不會讓 Python 無法結束（[N5](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#each-request-has-a-connection-of-its-own-and-a-closed-client-answers-n5)）。([#100], [#126])
+  - 每次請求都重新讀取 token，而同一個程式裡 `auth_mode` 相同的 client 共用同一個環境變數。要換 token 連另一台 server 時，請先關閉原本的 client，或分成兩個程式執行，否則原本的 server 會收到新的 token（[N5](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#each-request-has-a-connection-of-its-own-and-a-closed-client-answers-n5)）。([#100])
+  - 必須在 asyncio 底下執行。0.7.1 在 Trio 底下剛好也能用，但文件從來沒有這樣寫；`cantus tui` 不受影響（[N6](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#the-client-needs-asyncio-n6)）。([#100])
+- **Python：`CantusTUI`**
+  - 不等第一次刷新完成就會啟動，`await app.action_refresh()` 也不會等到刷新完成。讀取 pane 的測試要先 `await app.workers.wait_for_complete()`；要讀 Inspector 的話，做法見 [A1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#the-app-starts-before-its-first-refresh-is-done-a1)。([#118])
+  - `run_tui()` 在 token 含有不能送出的字元，網址、proxy 設定或憑證檔不能用，或是當掉時，會丟出 `SystemExit(1)`，以前會直接返回（[C1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#a-failed-start-or-a-crash-ends-with-status-1-c1)）。([#120])
+  - 請求在 app 自己的 worker 裡執行，子類別的 `on_worker_state_changed` 會看到它們，`workers.cancel_all()` 也會停掉它們（[A1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#the-app-starts-before-its-first-refresh-is-done-a1)）。([#118])
+  - 自製 client 丟出的例外，在 `run_test()` 裡會變成 `WorkerFailed`。它的呼叫也可能被取消，請讓 `CancelledError` 繼續往外傳遞，並自行設定逾時時間（[A2](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#an-exception-of-your-client-arrives-as-workerfailed-a2)、[A3](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#calls-of-your-client-are-cancelled-and-need-a-time-limit-of-their-own-a3)）。([#118])
+  - 刷新清單時不再送出 `RowHighlighted`，所以啟動後的第一個 run 也不會有這個事件；`move_cursor()` 仍會選取 run，也會送出這個事件。每次刷新最多只向 server 要一次步驟（[A4](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#a-refresh-posts-no-rowhighlighted-a4)）。([#118], [#119])
+  - app 現在綁定 `enter`：已結束的 run，TUI 不再自動要它的步驟時，在 Inspector 按下就會再要一次；其他時候照常往下傳給子類別的 `key_enter()`。子類別自己的 `enter` 綁定會取代它（[A4](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#a-refresh-posts-no-rowhighlighted-a4)）。([#128])
+- **Python：pane 與文字函式**
+  - `format_replay()` 與 `format_dataflow()` 最多回傳 1000 行、50,000 個字元，再加一行說明還有幾行沒顯示；每個值最多 500 個字元，有些地方是 80 個。pane 的方法只能讀到畫出來的列（[P1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#the-text-helpers-return-a-limited-text-p1)、[P3](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#panes-know-the-drawn-rows-only-and-all-have-a-border-p3)）。([#102])
+  - pane 每次更新都會重設標題，自訂標題請改用 `BORDER_TITLE`。七個 pane 現在都有圓角外框（[P2](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#a-pane-sets-its-own-title-at-every-update-p2)、[P3](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#panes-know-the-drawn-rows-only-and-all-have-a-border-p3)）。([#102])
+  - `update_health(reachable=False)` 不再包含逾時：請求送出後逾時，算是連得上。app 也會更常呼叫 `InspectorPane.show_run()`（[P4](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#reachable-and-show_run-mean-more-p4)）。([#100], [#119])
+  - 已結束的 run，步驟逾時或太大時，`InspectorPane.show_run()` 的 `problem` 是以 `TIMED_OUT` 或 `TOO_LARGE` 開頭的一整句話，請用 `startswith()` 比對（[P4](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#reachable-and-show_run-mean-more-p4)）。([#128])
+
+### ✨ 新增 (Added)
+
+- Health 會指出是連不上、太慢（`timed out`）、回應太大，還是回應被壓縮；Inspector 也會說明後三種。([#100], [#110])
+- 移到另一個 run 時，Inspector 會立刻換過去，步驟送到之前顯示 `(loading…)`，以前會一直顯示上一個 run 的步驟。這段文字是 `cantus.tui.widgets` 的常數 `LOADING_TEXT`。([#119])
+- 內容沒有全部顯示時，pane 的標題會寫出來：`· 12 hidden` 是有 12 列、行或路徑沒顯示，`· long text cut` 是有太長的值被截短（[C4](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#long-lists-and-texts-are-cut-on-the-screen-c4)）。([#102])
+
 ### 🔄 變更 (Changed)
 
 - **Discord 每次都在登入成功後馬上作廢 session（`op 9`）時，bot 會一直重試**：以前同一次啟動累計 10 次就停止，現在會繼續，並在每次重新登入前印一行警告，提醒你檢查是不是有別的程式在用同一個 bot token。這行警告偶爾出現是正常的。斷線幾次之後，一次重連可能需要一到兩分鐘。([#117])
+- `cantus tui` 的清單、Dataflow 與步驟，每個 pane 最多顯示 1000 列或行、50,000 個字元，每個值最多 500 個字元。要看完整內容，請直接向 server 要，指令見 [TUI 頁](docs/site/zh-tw/tui.md)。([#102])
+- `cantus tui` 的每個請求都使用新的連線，不保留 cookie，並送出 `Accept-Encoding: identity`。token 與 proxy 設定也在每次請求時重新讀取。執行中如果查不到 server 的主機名稱，會顯示連不上；0.7.1 會沿用原本的連線。([#100], [#110])
+- 在 Sessions 清單按住 `Down` 時，經過的每個 run 都可能送出一個請求。server 很慢時，請一次按一下。([#118])
+- **已結束的 run，步驟太大或逾時沒收到時，`cantus tui` 不會再自動重新要**，因為每要一次，server 都要重新準備整份步驟，其他 client 可能一直在等。Inspector 會寫明這件事；如果 TUI 是在 run 結束之後才去要步驟，而且步驟已經在畫面上，之後逾時也會留著，不另外說明。想再要一次，請重新選那個 run；逾時的話也可以在 Inspector 按 `Enter`。按 `r` 不會再要（[C5](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#every-key-works-while-a-request-is-running-c5)）。([#128])
+- **Colab 暫停支援**：0.7.1 之後的版本暫時不支援 Colab，請在那裡繼續使用 `cantus-agent==0.7.1`。互動式手冊也先從文件網站下架。([#124])
+- `tui` extra 多了三個套件的版本條件：`rich>=14.2`、`anyio>=4.16,<5` 與 `httpcore>=1.0.9,<2`。它們原本就會跟著 Textual 與 httpx 安裝；如果你的環境限制了更舊的版本，安裝時會出現版本衝突（[I1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#the-tui-extra-names-three-more-packages-i1)）。([#100])
 
 ### 🐛 修復 (Fixed)
 
@@ -17,6 +62,37 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **每個 Discord channel 在同一次啟動內登入的次數，24 小時內不會達到 1000 次**：Discord 會在達到這個次數時重設 bot token，所以兩次登入（IDENTIFY）至少要隔多久，會逐步拉長到 2 分鐘。重新啟動之前的登入，以及別的程式或另一個 channel 用同一個 token 的登入，不在這個計算之內。([#117])
 - **已經作廢的 Discord session 不再拿來續接**：session 被 `op 9` 作廢，或 Discord 以 `4007`、`4009` 關閉連線時，bot 會改為重新登入。([#117])
 - **Discord bot 可以收到最大 16 MiB 的單一事件**：以前單一事件太大時，bot 會一直重新連線，也收不到之後的事件。超過 16 MiB 的事件仍然收不下；遇到時 bot 會繼續重試，並印出一行警告說明原因。
+- **`cantus tui` 等待 server 時，按鍵照常有作用**，包括 `q`。以前在啟動時、按 `r` 之後與選了 run 之後，都要等 server 回答，而且可能沒有時間上限。正在刷新時按 `r` 沒有作用（[C5](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#every-key-works-while-a-request-is-running-c5)）。([#118])
+- server 的轉址網址無效，或 TLS 連線中途損毀時，`cantus tui` 不再當掉。([#110])
+- 好幾個 run 的 id 相同，或 run 沒有 id 時，只要那一列的 id 沒變，刷新之後反白就留在原本那一列。清單不再顯示那個 run 時，和以前一樣會移到第一列，Inspector 也會立刻換過去。([#119])
+- 用滑鼠選取 pane 裡的文字之後，即使文字變短，按 `Ctrl+C` 也不會再讓 `cantus tui` 當掉。([#119])
+
+### 🔒 安全性 (Security)
+
+0.7.1 列出的 `cantus tui` 已知問題，這一版修正了兩項：
+
+- **`cantus tui` 當掉時，不再印出它送出的 token；`--url` 與 proxy 網址裡，`@` 前面的帳號與密碼也會遮住**。連線發生錯誤時，報告會列出例外類型和發生位置，省略套件原本的錯誤訊息。但報告裡仍可能有這些內容，所以分享之前請先看過 ([#120])：
+  - `--url` 裡沒有遮住的密碼：帳號密碼後面少了 `@` 和主機，或密碼寫在路徑或 `?` 後面。
+  - server 送來的內容。如果 server 把 token 當成 run 的 id 送回來，而 TUI 在要步驟時當掉，token 也會在裡面。
+  - 用自製 client 時，它的錯誤訊息與變數，包括 token。
+
+  如果 0.7.1 曾經當掉，請換掉 token 與密碼。
+- **修正多種會讓 `cantus tui` 結束，或讓按鍵沒有反應的 server 回應**。server 送來很多資料時，剛刷新完的那一刻，按鍵仍可能要等一下。只在 macOS 上實測過。([#100], [#102], [#110], [#118])
+
+0.7.1 沒有列出、但也有的問題，這一版另外修正了一項：
+
+- **`https` server 或 `https://` proxy 的加密計算不再佔住 `cantus tui` 的按鍵**。對方可以要求很花時間的金鑰交換，以前這時按鍵沒有反應；現在這些計算在另一個執行緒裡進行（[C5](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#every-key-works-while-a-request-is-running-c5)）。使用 `https://` 網址或 `https://` proxy 時，對方仍可能讓一個 CPU 核心很忙，也讓畫面沒有資料；按 `q` 就能離開。([#126])
+
+這些 `cantus tui` 的已知問題仍然存在，0.7.1 也有。前五項說的 token，也包括寫在 `--url` 裡的帳號與密碼。如果曾經這樣送出或顯示過，請換掉：
+
+- **proxy 可能收到 token**：`--url` 是 `http://` 開頭，而請求經由 proxy 傳送時，proxy 會收到 token，連自己電腦上的 server 也一樣。proxy 可能來自環境變數，也可能來自系統設定。0.7.2 每次請求都重新讀取設定，所以在 Windows 與 macOS 上，執行中才開啟的系統 proxy 也會收到；0.7.1 只在啟動時讀一次。請先照 [TUI 頁](docs/site/zh-tw/tui.md)的「送到 proxy」設定 `NO_PROXY`。
+- **別的程式可能收到 token**：`--url` 寫 `localhost` 時，在 `[::1]` 的同一個 port 上監聽的程式可能收到，請改寫 `127.0.0.1`。server 停止之後，佔用同一個 port 的程式也會收到，所以請先結束 `cantus tui`，再停止 server。0.7.2 每次請求都重新連線，所以執行中才開始監聽 `[::1]` 的程式，比 0.7.1 更容易收到。
+- **主機名稱改指向別的電腦時，token 會送過去**：`--url` 是 `http://` 加上主機名稱時，如果 `cantus tui` 執行中這個名稱改指向別的位址，那裡會收到 token。0.7.2 每次請求都重新查詢名稱，所以比 0.7.1 更容易發生。server 在自己電腦上時，請寫 `127.0.0.1`；在別台電腦上時，請用 `https://`（`cantus serve` 本身沒有，要由 tunnel 或反向代理提供）。直接寫 IP 位址也能避開這個問題，但 token 仍然沒有加密，只適合可信任的網路。
+- **帳號密碼寫錯時，token 可能送到別的電腦**：`--url` 是 `http://` 開頭，而密碼剛好是能當 port 的數字，後面又少了 `@` 和主機時，帳號可能被當成主機名稱，token 就會送到用那個名稱的電腦；密碼裡有沒編碼的 `/`、`?`、`#` 時也可能這樣。`http://` proxy 網址的帳號密碼這樣寫錯，也可能這樣。
+- **server 送回來的內容會直接顯示**：server 如果把 token 寫進回應，畫面上就看得到。請只連到自己信任的 server，分享畫面之前先看過。
+- **使用 SOCKS proxy 時，連線中途出錯仍可能讓 `cantus tui` 當掉**，裝了 `socksio` 也一樣。請取消指定 SOCKS proxy 的變數（大小寫兩種名稱都要），或在系統設定裡關掉它，再照上面第一項設定 `NO_PROXY`。
+
+另外，**步驟非常大的 run 仍可能讓 server 變慢**，其他 client 要等：每個 `cantus tui` 第一次要它的步驟、第一次要的時候 run 還沒結束而之後再要一次，以及你按 `Enter` 或重新選它時都會。如果中間的 proxy 壓縮、切斷或拒絕這種回應，每次刷新都會再要。0.7.1 遇到這種 run 時，多半是 `cantus tui` 自己先卡住。
 
 ## 🔒 [0.7.1] - 2026-12-23
 
@@ -1378,5 +1454,15 @@ without calling any skill. v0.1.2 closes that loophole from four angles
 [#93]: https://github.com/schola-cantorum/cantus/pull/93
 [#95]: https://github.com/schola-cantorum/cantus/pull/95
 [#96]: https://github.com/schola-cantorum/cantus/pull/96
+[#100]: https://github.com/schola-cantorum/cantus/pull/100
 [#101]: https://github.com/schola-cantorum/cantus/pull/101
+[#102]: https://github.com/schola-cantorum/cantus/pull/102
+[#110]: https://github.com/schola-cantorum/cantus/pull/110
 [#117]: https://github.com/schola-cantorum/cantus/pull/117
+[#118]: https://github.com/schola-cantorum/cantus/pull/118
+[#119]: https://github.com/schola-cantorum/cantus/pull/119
+[#120]: https://github.com/schola-cantorum/cantus/pull/120
+[#121]: https://github.com/schola-cantorum/cantus/pull/121
+[#124]: https://github.com/schola-cantorum/cantus/pull/124
+[#126]: https://github.com/schola-cantorum/cantus/pull/126
+[#128]: https://github.com/schola-cantorum/cantus/pull/128

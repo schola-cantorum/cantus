@@ -1,0 +1,4 @@
+"old": _framing.py of 19ae3c0. "new": of a65ba75, the final one.
+
+seed 1, Python 3.13.11: 303425 answers, the same verdict and state each time; 115018 refused
+seed 2, Python 3.10.19: 216051 answers, the same verdict and state each time; 81852 refused

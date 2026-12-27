@@ -1,5 +1,5 @@
 │ <env, cut by the terminal> │
-│ 81c4c9/scratchpad/envb/lib/python3.13/site-packages/idna/core.py:885 in decode                                                           │
+│ <scratch>/envb/lib/python3.13/site-packages/idna/core.py:885 in decode                                                           │
 │                                                                                                                                          │
 │   882 │   │   trailing_dot = True                                                              ╭───────── locals ─────────╮              │
 │   883 │   for label in labels:                                                                 │      display = False     │              │
@@ -14,7 +14,7 @@
 │                                                                                                ╰──────────────────────────╯              │
 │                                                                                                                                          │
 │ <env, cut by the terminal> │
-│ 81c4c9/scratchpad/envb/lib/python3.13/site-packages/idna/core.py:617 in ulabel                                                           │
+│ <scratch>/envb/lib/python3.13/site-packages/idna/core.py:617 in ulabel                                                           │
 │                                                                                                                                          │
 │   614 │   # U-label and so display identically to a different wire-format name.                ╭─────── locals ───────╮                  │
 │   615 │   if _punycode(label) != label_bytes:                                                  │       label = '\x80' │                  │
@@ -25,7 +25,7 @@
 │   620                                                                                                                                    │
 │                                                                                                                                          │
 │ <env, cut by the terminal> │
-│ 81c4c9/scratchpad/envb/lib/python3.13/site-packages/idna/core.py:515 in check_label                                                      │
+│ <scratch>/envb/lib/python3.13/site-packages/idna/core.py:515 in check_label                                                      │
 │                                                                                                                                          │
 │   512 │   │   │   │   │   position=pos + 1,                                                    ╭───── locals ──────╮                     │
 │   513 │   │   │   │   )                                                                        │       cp = '\x80' │                     │

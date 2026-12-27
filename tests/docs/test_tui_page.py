@@ -12,6 +12,8 @@ pytest.importorskip("textual")
 from cantus.tui._text import escape  # noqa: E402
 from cantus.tui.client import COMPRESSED, TIMED_OUT, TOO_LARGE, FetchResult  # noqa: E402
 from cantus.tui.widgets import HealthPane, InspectorPane, ToolsPane, format_replay  # noqa: E402
+from tests.tui.held import HeldClient, tui  # noqa: E402
+from tests.tui.test_crash import REASONS  # noqa: E402
 from tests.tui.test_failed_answers import OK, SwitchableClient  # noqa: E402
 from tests.tui.test_server_values import _app  # noqa: E402
 
@@ -72,6 +74,36 @@ async def test_the_page_quotes_what_the_inspector_shows_in_place_of_a_trace(
     assert line == shown
     for page in _PAGES:
         assert f"`{line}`" in (_ROOT / page).read_text(encoding="utf-8"), page
+
+
+@pytest.mark.anyio("asyncio")
+async def test_the_page_quotes_what_the_inspector_shows_until_the_steps_come() -> None:
+    client = HeldClient(hold="trace")
+    app = tui(client)
+    async with app.run_test(size=(160, 50)) as pilot:
+        await pilot.pause()
+        line = app.query_one(InspectorPane).visual.plain.splitlines()[-1]
+        client.release()
+
+    assert line == "(loading…)"
+    for page in _PAGES:
+        assert f"`{line}`" in (_ROOT / page).read_text(encoding="utf-8"), page
+
+
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize("page", _PAGES)
+@pytest.mark.parametrize("failure", [_LATE, _TOO_LARGE], ids=["late", "too large"])
+async def test_the_page_quotes_what_the_inspector_shows_when_it_does_not_ask_again(failure: FetchResult, page: str) -> None:
+    client = HeldClient({"id": "r0", "status": "completed"}, hold="trace")
+    app = tui(client)
+    async with app.run_test(size=(160, 50)) as pilot:
+        await pilot.pause()
+        client.last("trace").let(failure)
+        await pilot.pause()
+        line = app.query_one(InspectorPane).visual.plain.splitlines()[-1]
+
+    assert "not asked" in line
+    assert f"`{line}`" in (_ROOT / page).read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("page", _PAGES)
@@ -138,3 +170,34 @@ def test_the_page_states_the_limits_the_panes_have(page: str) -> None:
             f"是 {LINE_LIMIT} 個字元", f"Health 是 {HEALTH_LIMIT} 個",
         ]
     assert [phrase for phrase in said if phrase not in text] == []
+
+
+@pytest.mark.parametrize("what", [what for what in REASONS if what != "bearer token"])
+def test_the_page_quotes_why_the_tui_does_not_start(what: str) -> None:
+    """The lines are those that `cantus tui` prints, tests/tui/test_crash.py."""
+    line = REASONS[what][2].replace("CANTUS_SERVE_API_KEY", "CANTUS_SERVE_BEARER_TOKEN")
+    for page, status in zip(_PAGES, ("status 1", "結束代碼 1"), strict=True):
+        text = (_ROOT / page).read_text(encoding="utf-8")
+        assert f"| `cantus tui: error: {line}` |" in text, page
+        assert status in text.split(line)[0].rsplit("\n## ", 1)[1], "stated above the table"
+
+
+@pytest.mark.parametrize(
+    ("page", "least", "status"),
+    [(_PAGES[0], "at least `0.01`", "status 2"), (_PAGES[1], "最小是 `0.01`", "結束代碼 2")],
+)
+def test_the_page_says_which_intervals_work(page: str, least: str, status: str) -> None:
+    row = next(line for line in (_ROOT / page).read_text(encoding="utf-8").splitlines() if line.startswith("| `--poll-interval`"))
+    assert least in row and status in row
+
+
+@pytest.mark.parametrize(
+    ("page", "sentence"),
+    [
+        (_PAGES[0], "With an `https://` URL or an `https://` proxy, the other side can still keep one processor core busy and leave the dashboard without data; press `q` to leave."),
+        (_PAGES[1], "使用 `https://` 網址或 `https://` proxy 時，對方仍可能讓一個 CPU 核心很忙，也讓畫面沒有資料；按 `q` 就能離開。"),
+    ],
+)
+def test_the_page_says_what_an_https_server_can_still_do(page: str, sentence: str) -> None:
+    """T-0069, row 14."""
+    assert sentence in (_ROOT / page).read_text(encoding="utf-8")

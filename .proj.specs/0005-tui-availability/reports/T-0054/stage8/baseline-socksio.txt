@@ -1,0 +1,39 @@
+commit: 945850b97d6fea8639e3619816607cc671572e44
+cantus.__file__: <scratch>/env-basesocks/lib/python3.13/site-packages/cantus/__init__.py
+wheel: cantus_agent-0.7.1-py3-none-any.whl sha256 19d9fefcf203a1c1bf54be82d1e349578b487b1ecd5d555cfa21ccf7d830a50c
+versions: Python 3.13.11, textual 8.2.8, httpx 0.29.0
+machine: macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40
+stray processes of earlier runs: []
+
+socks-crash-bearer environment: ALL_PROXY
+                times in the output: token 0, user 3, password 3
+                ended 1.74 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
+                server: <repo>/.venv/bin/python server.py 52468 socks-crash-bearer.mode
+                keys: -
+                screens: socks-crash-bearer.1.txt to socks-crash-bearer.1.txt
+socks-crash-api-key environment: ALL_PROXY
+                times in the output: token 0, user 3, password 3
+                ended 1.47 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
+                server: <repo>/.venv/bin/python server.py 52474 socks-crash-api-key.mode
+                keys: -
+                screens: socks-crash-api-key.1.txt to socks-crash-api-key.1.txt
+socks-crash-none environment: ALL_PROXY
+                times in the output: token 0, user 3, password 3
+                ended 1.47 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL"; auth none
+                server: <repo>/.venv/bin/python server.py 52480 socks-crash-none.mode
+                keys: -
+                screens: socks-crash-none.1.txt to socks-crash-none.1.txt
+control         27 digit presses, slowest 0.08 s
+                request: start 1798228637.655 1 fast /introspection
+                ended 0.29 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:52486; auth none
+                server: <repo>/.venv/bin/python server.py 52486 control.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 q
+                screens: control.1.txt to control.2.txt, control.presses.txt
+
+Verdicts
+socks-crash     FAIL: bearer: user 3 times; bearer: password 3 times; bearer: exit status 0, not 1; api-key: user 3 times; api-key: password 3 times; api-key: exit status 0, not 1; none: user 3 times; none: password 3 times; none: exit status 0, not 1
+control         PASS

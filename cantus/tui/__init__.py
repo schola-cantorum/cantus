@@ -6,14 +6,35 @@ The TUI is a *client*: it connects over HTTP to an already-running
 Tools / Permissions / Dataflow / Inspector). It never shares a process with
 the server and issues only GET requests.
 
-``run_tui`` is the package entry point invoked by the ``cantus tui`` CLI
-subcommand. Textual is imported lazily inside the function body so that
+``run_tui`` is the package entry point; the ``cantus tui`` CLI subcommand
+does the same. Textual is imported lazily inside a function body so that
 ``import cantus.tui`` does not require the ``cantus-agent[tui]`` optional
 dependencies to be installed — the CLI surfaces an actionable install hint
 when they are missing.
 """
 
 from __future__ import annotations
+
+import sys
+
+_SHORTEST_INTERVAL = 0.01
+_INTERVAL_RULE = f"has to be a finite number of seconds, at least {_SHORTEST_INTERVAL}"
+
+
+def _check_interval(seconds: object) -> None:
+    """Raise ``ValueError`` for an interval that is not safe with Textual's timer.
+
+    With a negative number or nan the timer never waits, so no key is ever handled; with 0 or infinity it
+    never fires. A tiny number can do either. The timer does not wait for less than about a millisecond,
+    and 0.01 s leaves a margin. Anything but an ``int`` or ``float`` is refused too, a ``bool`` as well.
+    """
+    # The upper bound refuses infinity and an int too large for a clock; nan fails both.
+    if (
+        isinstance(seconds, bool)
+        or not isinstance(seconds, (int, float))
+        or not _SHORTEST_INTERVAL <= seconds <= sys.float_info.max
+    ):
+        raise ValueError(f"poll_interval {_INTERVAL_RULE}")
 
 
 def run_tui(
@@ -30,12 +51,41 @@ def run_tui(
         auth_mode: One of ``"none"``, ``"bearer"``, or ``"api-key"``. When not
             ``"none"`` the client reads the token from the matching
             ``CANTUS_SERVE_*`` environment variable and sends it as a header.
-        poll_interval: Seconds between automatic refresh ticks.
+        poll_interval: Seconds between automatic refresh ticks: a finite ``int`` or ``float``, no ``bool``, at least 0.01.
+
+    Raises:
+        ValueError: ``poll_interval`` is anything else. Nothing has been drawn. When the token, the URL,
+            the proxy settings or the certificates cannot be used either, it is ``SystemExit`` instead.
+        SystemExit: With status 1. The token, the URL, the proxy settings or the certificates were
+            found unusable, which one line on stderr says before anything is drawn; or the app crashed, and
+            Textual has printed the traceback. Nothing is raised when the user leaves.
+    """
+    status = _run_to_the_end(url, auth_mode=auth_mode, poll_interval=poll_interval)
+    if status:
+        raise SystemExit(status)
+
+
+def _run_to_the_end(url: str, *, auth_mode: str = "none", poll_interval: float = 2.0) -> int:
+    """Run the dashboard until it ends; its exit status, 0 when the user left.
+
+    The CLI returns it from ``main()``, so that nobody has to catch a ``SystemExit`` (ADR-0002).
     """
     from cantus.tui.app import CantusTUI
+    from cantus.tui.client import _NO_URL, _REASONS, IntrospectionClient
 
-    app = CantusTUI(url=url, auth_mode=auth_mode, poll_interval=poll_interval)
+    client: IntrospectionClient | None = None
+    try:
+        client = IntrospectionClient(url, auth_mode=auth_mode)
+    except Exception as exc:
+        reason = str(exc)
+        if reason in _REASONS:
+            flag = "--" if reason == _NO_URL else ""
+            print(f"cantus tui: error: {flag}{reason}", file=sys.stderr)
+            return 1
+        # Nobody foresaw it. The app makes the client again; if that fails too, Textual prints the traceback.
+    app = CantusTUI(url=url, auth_mode=auth_mode, poll_interval=poll_interval, client=client)
     app.run()
+    return app.return_code or 0
 
 
 __all__ = ["run_tui"]

@@ -2,7 +2,7 @@
 
 從一個空資料夾到你第一個 `Agent.run(...)` 回覆，只要五分鐘，過程中會用上一個以 API key 驗證的 chat model。如果你是第一次接觸 cantus，又是在桌機或筆電上跑（也就是 Google Colab 以外的任何地方），這份就是建議的入門起點。
 
-如果你是在 Colab 裡跑、想從 Google Drive 載入 4-bit Gemma，請改看 [`quickstart.md`](./quickstart.md)。
+Colab 目前暫停支援，說明見 [Colab 版 Quickstart](./quickstart.md)。
 
 ## 需求
 
@@ -96,6 +96,22 @@ print(getattr(final, "answer", final))
 
 ```bash
 uv pip install "cantus-agent[serve]"
+```
+
+在專案資料夾裡建立 `mytools` 資料夾，並在裡面新增 `app.py`，內容如下。`registry` 裡放的就是這個伺服器提供的 tool：
+
+```python
+# mytools/app.py
+from cantus import Registry, tool
+
+
+@tool
+def add(a: int, b: int) -> int:
+    """把兩個整數相加。"""
+    return a + b
+
+
+registry = Registry(tools=[add])
 ```
 
 第一次啟動就把 bearer auth 打開。用下面這行三個作業系統都能跑的指令產生一組隨機 token，這個值別讓別人知道：
@@ -238,7 +254,6 @@ print(response.message.content)
 
 ## 接下來往哪走
 
-- [`quickstart.md`](./quickstart.md) — Colab 優先的快速上手，透過 Google Drive 快取載入 4-bit Gemma。
 - [Quickstart（模型 API）](./quickstart-providers.md) — 同一個 agent，換上八種 provider 各跑一次。
 - [Quickstart（建置 Agent）](./quickstart-agent.md) — 一塊一塊加上身分、防護與記憶。
 - [Cookbook：patterns](./cookbook/patterns.md) — 可直接跑的食譜，示範怎麼組合 tool、hook、workflow 與 memory。

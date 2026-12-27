@@ -73,10 +73,10 @@ The core runtime is under 800 lines of Python and its only runtime dependency is
 ## Documentation Map
 
 - `overview.md` (this page): the four-layer architecture, the two protocol kinds plus hook helpers and workflow building blocks, and the comparison to related projects.
-- `quickstart.md`: from `import` to your first agent run on Colab.
-- `quickstart-desktop.md`: the same on Windows, macOS or Linux, plus serving and tunnelling.
+- `quickstart-desktop.md`: from an empty folder to your first agent run on Windows, macOS or Linux, plus serving and tunnelling.
 - `quickstart-providers.md`: the same agent against each of the eight model APIs.
 - `quickstart-agent.md`: build an agent piece by piece — tools, identity, guardrail, memory.
+- `quickstart.md`: the Colab quickstart. Colab support is paused; the page says what that means.
 - `protocols/{tool,analyzer,validator,memory,debug}.md`: three entry-point examples and common pitfalls for the two protocol kinds (`tool` / `memory`) and the hook helpers (`analyzer` / `validator`); composition templates live in the `cantus.workflows` building blocks.
 - `core/{agent,event-stream,inspector}.md`: the internal data structures of the runtime.
 - `cookbook/{patterns,errors,tips}.md`: common combinations and troubleshooting.

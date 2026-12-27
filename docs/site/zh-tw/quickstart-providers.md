@@ -2,7 +2,7 @@
 
 cantus 用一個字串 `"<provider>/<model_id>"` 載入聊天模型。這一頁拿同一個小 agent，換上 cantus 內建的八個 provider 各跑一次：五個需要 key 的雲端 API，以及三個不需要 key 的本機後端。換 provider 時只有三件事會變：要裝的 extra、要匯出的 key，以及傳給 `load_chat_model` 的字串。
 
-如果你在 Google Colab 上、想從 Google Drive 載入 4-bit Gemma，請讀 [Colab 版 Quickstart](./quickstart.md)。想看比較完整的桌面流程（包含 `cantus serve`、tunnel 與 TUI），請讀[桌面版 Quickstart](./quickstart-desktop.md)。
+想看比較完整的桌面流程（包含 `cantus serve`、tunnel 與 TUI），請讀[桌面版 Quickstart](./quickstart-desktop.md)。Colab 目前暫停支援，說明見 [Colab 版 Quickstart](./quickstart.md)。
 
 ## 一覽
 
@@ -20,6 +20,38 @@ cantus 用一個字串 `"<provider>/<model_id>"` 載入聊天模型。這一頁�
 model id 由 provider 決定，而且會隨時間變動。這一頁出現的都只是範例，你可以換成該 provider 模型清單裡的任何一個 id。第一個斜線之後的內容會原封不動傳下去，所以 NVIDIA 與 MLX 的 spec 裡才會有第二個斜線。
 
 `cantus-agent[providers]` 會一次裝好 OpenAI、Anthropic、Google、Groq 四家的 SDK。
+
+## 需求
+
+- Python 3.10 以上；建議 3.11 以上，因為有些相依套件的安全修正不再支援 3.10
+- 裝好 [`uv`](https://docs.astral.sh/uv/)：macOS 上用 `brew install uv`，多數系統用 `pipx install uv`，或是走[官方安裝程式](https://docs.astral.sh/uv/getting-started/installation/)
+
+## 安裝 cantus
+
+先為你的專案建立一個空資料夾，在裡面開終端機，並建立虛擬環境；少了它，`uv pip install` 會停下來，顯示 `No virtual environment found`：
+
+```bash
+uv venv
+```
+
+接著啟用它，這個終端機裡的 `python` 和 `cantus` 才會是環境裡的那一份。這份教學裡每開一個新的終端機，都要再啟用一次（Windows 的兩行沒有實測；PowerShell 不肯執行這個 script 時，請改用 cmd）：
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+
+# Windows PowerShell
+.venv\Scripts\activate
+
+# Windows cmd
+.venv\Scripts\activate.bat
+```
+
+然後安裝套件。下面每一節會再裝上那個 provider 需要的 extra：
+
+```bash
+uv pip install cantus-agent
+```
 
 ## 會重複使用的 agent
 
@@ -62,6 +94,9 @@ export OPENAI_API_KEY="sk-..."
 
 # Windows PowerShell
 $env:OPENAI_API_KEY = "sk-..."
+
+# Windows cmd
+set OPENAI_API_KEY=sk-...
 ```
 
 把變數名稱換成你那家 provider 的。key 不要寫進原始碼，也不要留在會分享出去的 notebook 裡；key 沒設定時，`load_chat_model` 會丟出 `MissingAPIKeyError`，訊息裡寫明它找的是哪個變數。

@@ -1,0 +1,174 @@
+╭─────────────────────────────────────────────────── Traceback (most recent call last) ────────────────────────────────────────────────────╮
+│ <scratch>/env-last/lib/python3.13/site-packages/textual/worker.py:370 in _run                                           │
+│                                                                                                                                          │
+│   367 │   │   │   self.state = WorkerState.RUNNING                                                                                       │
+│   368 │   │   │   app.log.worker(self)                                                                                                   │
+│   369 │   │   │   try:                                                                                                                   │
+│ ❱ 370 │   │   │   │   self._result = await self.run()                                                                                    │
+│   371 │   │   │   except asyncio.CancelledError as error:                                                                                │
+│   372 │   │   │   │   self.state = WorkerState.CANCELLED                                                                                 │
+│   373 │   │   │   │   self._error = error                                                                                                │
+│                                                                                                                                          │
+│ ╭─────────────────────────────────────────────────────────────── locals ───────────────────────────────────────────────────────────────╮ │
+│ │           app = CantusTUI(title='cantus tui', classes={'-dark-mode'}, pseudo_classes={'dark', 'focus'})                              │ │
+│ │         error = ExceptionGroup('ExceptionGroup at cantus.tui.client:397 > cantus.tui.client:441 > contextlib:214 >                   │ │
+│ │                 httpx._client:1583 > httpx._client:1629 > httpx._client:1657 > httpx._client:1694 > httpx._client:1730 >             │ │
+│ │                 httpx._transports.default:394 > httpcore._async.connection_pool:256 > httpcore._async.connection_pool:236 >          │ │
+│ │                 httpcore._async.http_proxy:206 > httpcore._async.connection:101 > httpcore._async.connection:78 >                    │ │
+│ │                 httpcore._async.connection:124 > httpcore._backends.auto:31 > httpcore._backends.anyio:115 >                         │ │
+│ │                 anyio._core._sockets:252 > anyio._backends._asyncio:871 [OverflowError at anyio._core._tasks:327 >                   │ │
+│ │                 anyio._core._sockets:199 > anyio._backends._asyncio:2939 > asyncio.base_events:1146 > asyncio.base_events:1045 >     │ │
+│ │                 asyncio.selector_events:641 > asyncio.selector_events:649]', [OverflowError('OverflowError at anyio._core._tasks:327 │ │
+│ │                 > anyio._core._sockets:199 > anyio._backends._asyncio:2939 > asyncio.base_events:1146 > asyncio.base_events:1045 >   │ │
+│ │                 asyncio.selector_events:641 > asyncio.selector_events:649')])                                                        │ │
+│ │          self = <Worker ERROR group='cantus-refresh' description='cantus-refresh'>                                                   │ │
+│ │ worker_failed = WorkerFailed("Worker raised exception: ExceptionGroup('ExceptionGroup at cantus.tui.client:397 >                     │ │
+│ │                 cantus.tui.client:441 > contextlib:214 > httpx._client:1583 > httpx._client:1629 > httpx._client:1657 >              │ │
+│ │                 httpx._client:1694 > httpx._client:1730 > httpx._transports.default:394 > httpcore._async.connection_pool:256 >      │ │
+│ │                 httpcore._async.connection_pool:236 > httpcore._async.http_proxy:206 > httpcore._async.connection:101 >              │ │
+│ │                 httpcore._async.connection:78 > httpcore._async.connection:124 > httpcore._backends.auto:31 >                        │ │
+│ │                 httpcore._backends.anyio:115 > anyio._core._sockets:252 > anyio._backends._asyncio:871 [OverflowError at             │ │
+│ │                 anyio._core._tasks:327 > anyio._core._sockets:199 > anyio._backends._asyncio:2939 > asyncio.base_events:1146 >       │ │
+│ │                 asyncio.base_events:1045 > asyncio.selector_events:641 > asyncio.selector_events:649]',                              │ │
+│ │                 [OverflowError('OverflowError at anyio._core._tasks:327 > anyio._core._sockets:199 > anyio._backends._asyncio:2939 > │ │
+│ │                 asyncio.base_events:1146 > asyncio.base_events:1045 > asyncio.selector_events:641 >                                  │ │
+│ │                 asyncio.selector_events:649')])")                                                                                    │ │
+│ ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │
+│                                                                                                                                          │
+│ <scratch>/env-last/lib/python3.13/site-packages/textual/worker.py:354 in run                                            │
+│                                                                                                                                          │
+│   351 │   │   Returns:                                                                                                                   │
+│   352 │   │   │   Return value of the work.                                                                                              │
+│   353 │   │   """                                                                                                                        │
+│ ❱ 354 │   │   return await (                                                                                                             │
+│   355 │   │   │   self._run_threaded() if self._thread_worker else self._run_async()                                                     │
+│   356 │   │   )                                                                                                                          │
+│   357                                                                                                                                    │
+│                                                                                                                                          │
+│ ╭───────────────────────────────── locals ──────────────────────────────────╮                                                            │
+│ │ self = <Worker ERROR group='cantus-refresh' description='cantus-refresh'> │                                                            │
+│ ╰───────────────────────────────────────────────────────────────────────────╯                                                            │
+│                                                                                                                                          │
+│ <scratch>/env-last/lib/python3.13/site-packages/textual/worker.py:339 in _run_async                                     │
+│                                                                                                                                          │
+│   336 │   │   │   or hasattr(self._work, "func")                                                                                         │
+│   337 │   │   │   and inspect.iscoroutinefunction(self._work.func)                                                                       │
+│   338 │   │   ):                                                                                                                         │
+│ ❱ 339 │   │   │   return await self._work()                                                                                              │
+│   340 │   │   elif inspect.isawaitable(self._work):                                                                                      │
+│   341 │   │   │   return await self._work                                                                                                │
+│   342 │   │   elif callable(self._work):                                                                                                 │
+│                                                                                                                                          │
+│ ╭───────────────────────────────── locals ──────────────────────────────────╮                                                            │
+│ │ self = <Worker ERROR group='cantus-refresh' description='cantus-refresh'> │                                                            │
+│ ╰───────────────────────────────────────────────────────────────────────────╯                                                            │
+│                                                                                                                                          │
+│ <scratch>/env-last/lib/python3.13/site-packages/cantus/tui/app.py:246 in _run                                           │
+│                                                                                                                                          │
+│   243 │   │   that cancels the calls, and a client that raises then must not turn leaving into                                           │
+│   244 │   │   """                                                                                                                        │
+│   245 │   │   try:                                                                                                                       │
+│ ❱ 246 │   │   │   await work()                                                                                                           │
+│   247 │   │   except Exception as exc:                                                                                                   │
+│   248 │   │   │   if not self._leaving:                                                                                                  │
+│   249 │   │   │   │   try:                                                                                                               │
+│                                                                                                                                          │
+│ ╭───────────────────────────────────────────────────────────── locals ──────────────────────────────────────────────────────────────╮    │
+│ │ self = CantusTUI(title='cantus tui', classes={'-dark-mode'}, pseudo_classes={'dark', 'focus'})                                    │    │
+│ │ work = <bound method CantusTUI._fetch of CantusTUI(title='cantus tui', classes={'-dark-mode'}, pseudo_classes={'dark', 'focus'})> │    │
+│ ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │
+│                                                                                                                                          │
+│ <scratch>/env-last/lib/python3.13/site-packages/cantus/tui/app.py:268 in _fetch                                         │
+│                                                                                                                                          │
+│   265 │   async def _fetch(self) -> None:                                                                                                │
+│   266 │   │   """Fetch the roll-up + health and update the panes (no pause check)."""                                                    │
+│   267 │   │   assert self._client is not None  # set in on_mount before any fetch                                                        │
+│ ❱ 268 │   │   kept = _Kept(await self._client.snapshot())                                                                                │
+│   269 │   │   if self._unwanted():                                                                                                       │
+│   270 │   │   │   return                                                                                                                 │
+│   271 │   │   health = await self._client.health()                                                                                       │
+│                                                                                                                                          │
+│ ╭──────────────────────────────────────────── locals ────────────────────────────────────────────╮                                       │
+│ │ self = CantusTUI(title='cantus tui', classes={'-dark-mode'}, pseudo_classes={'dark', 'focus'}) │                                       │
+│ ╰────────────────────────────────────────────────────────────────────────────────────────────────╯                                       │
+│                                                                                                                                          │
+│ <scratch>/env-last/lib/python3.13/site-packages/cantus/tui/client.py:475 in snapshot                                    │
+│                                                                                                                                          │
+│   472 │                                                                                                                                  │
+│   473 │   async def snapshot(self) -> FetchResult:                                                                                       │
+│   474 │   │   """GET ``/introspection`` — the roll-up of sessions/queues/permissions."""                                                 │
+│ ❱ 475 │   │   return await self._get("/introspection")                                                                                   │
+│   476 │                                                                                                                                  │
+│   477 │   async def health(self) -> FetchResult:                                                                                         │
+│   478 │   │   """GET ``/health`` — liveness plus the reported cantus version."""                                                         │
+│                                                                                                                                          │
+│ ╭────────────────────────────────── locals ───────────────────────────────────╮                                                          │
+│ │ self = IntrospectionClient(url='http://server.invalid', auth_mode='bearer') │                                                          │
+│ ╰─────────────────────────────────────────────────────────────────────────────╯                                                          │
+│                                                                                                                                          │
+│ <scratch>/env-last/lib/python3.13/site-packages/cantus/tui/client.py:389 in _get                                        │
+│                                                                                                                                          │
+│   386 │   │   │   if not task.cancelled():                                                                                               │
+│   387 │   │   │   │   task.exception()  # nobody will ask for it, and asyncio would print that                                           │
+│   388 │   │   │   raise                                                                                                                  │
+│ ❱ 389 │   │   return task.result()                                                                                                       │
+│   390 │                                                                                                                                  │
+│   391 │   async def _fetch(self, path: str, scope: anyio.CancelScope) -> FetchResult:                                                    │
+│   392 │   │   """:meth:`_exchange`, whose exceptions leave here without their values."""                                                 │
+│                                                                                                                                          │
+│ ╭─────────────────────────────────────────────────────────────── locals ───────────────────────────────────────────────────────────────╮ │
+│ │  path = '/introspection'                                                                                                             │ │
+│ │ scope = <anyio._backends._asyncio.CancelScope object at 0x10a0898b0>                                                                 │ │
+│ │  self = IntrospectionClient(url='http://server.invalid', auth_mode='bearer')                                                         │ │
+│ │  task = <Task finished name='None' coro=<IntrospectionClient._fetch() done, defined at                                               │ │
+│ │         <scratch>… │ │
+│ │         exception=ExceptionGroup('ExceptionGroup at cantus.tui.client:397 > cantus.tui.client:441 > contextlib:214 >                 │ │
+│ │         httpx._client:1583 > httpx._client:1629 > httpx._client:1657 > httpx._client:1694 > httpx._client:1730 >                     │ │
+│ │         httpx._transports.default:394 > httpcore._async.connection_pool:256 > httpcore._async.connection_pool:236 >                  │ │
+│ │         httpcore._async.http_proxy:206 > httpcore._async.connection:101 > httpcore._async.connection:78 >                            │ │
+│ │         httpcore._async.connection:124 > httpcore._backends.auto:31 > httpcore._backends.anyio:115 > anyio._core._sockets:252 >      │ │
+│ │         anyio._backends._asyncio:871 [OverflowError at anyio._core._tasks:327 > anyio._core._sockets:199 >                           │ │
+│ │         anyio._backends._asyncio:2939 > asyncio.base_events:1146 > asyncio.base_events:1045 > asyncio.selector_events:641 >          │ │
+│ │         asyncio.selector_events:649]', [OverflowError('OverflowError at anyio._core._tasks:327 > anyio._core._sockets:199 >          │ │
+│ │         anyio._backends._asyncio:2939 > asyncio.base_events:1146 > asyncio.base_events:1045 > asyncio.selector_events:641 >          │ │
+│ │         asyncio.selector_events:649')])>                                                                                             │ │
+│ ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │
+│                                                                                                                                          │
+│ <scratch>/env-last/lib/python3.13/site-packages/cantus/tui/client.py:404 in _fetch                                      │
+│                                                                                                                                          │
+│   401 │   │   with suppress(Exception):                                                                                                  │
+│   402 │   │   │   clean = _without_values(failed, reason if isinstance(failed, ValueError) els                                           │
+│   403 │   │   del failed                                                                                                                 │
+│ ❱ 404 │   │   raise RuntimeError(_NOT_DESCRIBED) if clean is None else clean                                                             │
+│   405 │                                                                                                                                  │
+│   406 │   async def _exchange(self, path: str, scope: anyio.CancelScope) -> FetchResult:                                                 │
+│   407 │   │   connected = False                                                                                                          │
+│                                                                                                                                          │
+│ ╭─────────────────────────────────────────────────────────────── locals ───────────────────────────────────────────────────────────────╮ │
+│ │  clean = ExceptionGroup('ExceptionGroup at cantus.tui.client:397 > cantus.tui.client:441 > contextlib:214 > httpx._client:1583 >     │ │
+│ │          httpx._client:1629 > httpx._client:1657 > httpx._client:1694 > httpx._client:1730 > httpx._transports.default:394 >         │ │
+│ │          httpcore._async.connection_pool:256 > httpcore._async.connection_pool:236 > httpcore._async.http_proxy:206 >                │ │
+│ │          httpcore._async.connection:101 > httpcore._async.connection:78 > httpcore._async.connection:124 >                           │ │
+│ │          httpcore._backends.auto:31 > httpcore._backends.anyio:115 > anyio._core._sockets:252 > anyio._backends._asyncio:871         │ │
+│ │          [OverflowError at anyio._core._tasks:327 > anyio._core._sockets:199 > anyio._backends._asyncio:2939 >                       │ │
+│ │          asyncio.base_events:1146 > asyncio.base_events:1045 > asyncio.selector_events:641 > asyncio.selector_events:649]',          │ │
+│ │          [OverflowError('OverflowError at anyio._core._tasks:327 > anyio._core._sockets:199 > anyio._backends._asyncio:2939 >        │ │
+│ │          asyncio.base_events:1146 > asyncio.base_events:1045 > asyncio.selector_events:641 > asyncio.selector_events:649')])         │ │
+│ │   path = '/introspection'                                                                                                            │ │
+│ │ reason = None                                                                                                                        │ │
+│ │  scope = <anyio._backends._asyncio.CancelScope object at 0x10a0898b0>                                                                │ │
+│ │   self = IntrospectionClient(url='http://server.invalid', auth_mode='bearer')                                                        │ │
+│ ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ExceptionGroup: ExceptionGroup at cantus.tui.client:397 > cantus.tui.client:441 > contextlib:214 > httpx._client:1583 > httpx._client:1629 >
+httpx._client:1657 > httpx._client:1694 > httpx._client:1730 > httpx._transports.default:394 > httpcore._async.connection_pool:256 >
+httpcore._async.connection_pool:236 > httpcore._async.http_proxy:206 > httpcore._async.connection:101 > httpcore._async.connection:78 >
+httpcore._async.connection:124 > httpcore._backends.auto:31 > httpcore._backends.anyio:115 > anyio._core._sockets:252 >
+anyio._backends._asyncio:871 [OverflowError at anyio._core._tasks:327 > anyio._core._sockets:199 > anyio._backends._asyncio:2939 >
+asyncio.base_events:1146 > asyncio.base_events:1045 > asyncio.selector_events:641 > asyncio.selector_events:649] (1 sub-exception)
+
+╭──────────────────────────────────────────────────────────── Sub-exception #1 ────────────────────────────────────────────────────────────╮
+│ OverflowError: OverflowError at anyio._core._tasks:327 > anyio._core._sockets:199 > anyio._backends._asyncio:2939 >                      │
+│ asyncio.base_events:1146 > asyncio.base_events:1045 > asyncio.selector_events:641 > asyncio.selector_events:649                          │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+Pane is dead (status 1, Sat Dec 26 03:52:13 2026)

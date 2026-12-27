@@ -23,7 +23,8 @@ from its class's ``BORDER_TITLE``.
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
-from typing import Any
+from contextlib import contextmanager, suppress
+from typing import TYPE_CHECKING, Any
 
 from rich.text import Text
 from textual.content import Content
@@ -47,9 +48,18 @@ from cantus.tui._text import (
     objects_in,
 )
 
+if TYPE_CHECKING:
+    from textual.coordinate import Coordinate
+    from textual.css.styles import RulesMap
+    from textual.selection import Selection
+    from textual.strip import Strip
+    from textual.style import Style
+    from textual.visual import RenderOptions
+
 PLACEHOLDER = "—"
 NO_TRACE_TEXT = "(no recorded steps for this run)"
 NO_SELECTION_TEXT = "(no session selected)"
+LOADING_TEXT = "(loading…)"
 NO_DATAFLOW_TEXT = "(no components to display)"
 
 
@@ -210,6 +220,12 @@ def format_inspector_header(run_id: str, session: dict[str, Any] | None) -> str:
     return _header(run_id, session, Bounded())
 
 
+def _header_and_cut(run_id: str, session: Any) -> tuple[str, bool]:
+    """The header, and whether a value in it was cut, which the title says."""
+    bounded = Bounded()
+    return _header(run_id, session, bounded), bounded.cut
+
+
 def _header(run_id: str, session: Any, bounded: Bounded) -> str:
     parts = [f"run {short_id(run_id)}"]
     if isinstance(session, dict):
@@ -280,10 +296,34 @@ class _TextPane(Static):
 
     body: str
 
-    def _show(self, text: str, bounded: Bounded | None = None) -> None:
-        self.body = text
-        self.update(Content(text))
+    def _show(self, text: str | Content, bounded: Bounded | None = None) -> None:
+        content = Content(text) if isinstance(text, str) else text
+        self.body = content.plain
+        self.update(content)
+        self._drop_lost_selection()
         _set_title(self, bounded)
+
+    def get_selection(self, selection: Selection) -> tuple[str, str] | None:
+        """For Ctrl+C. Textual raises when a selection begins just below the text, as after a drag from
+        the border, or when the text got shorter during a drag. That would end the app.
+        """
+        with suppress(IndexError):
+            return super().get_selection(selection)
+        return None
+
+    def _drop_lost_selection(self) -> None:
+        """Forget what the mouse had selected when the new text has nothing there.
+
+        Otherwise Ctrl+C would empty the clipboard, or raise in Textual and end the app.
+        """
+        selection = self.text_selection if self.is_attached else None
+        if selection is None:
+            return
+        with suppress(IndexError):  # raised when the selection begins just below the text
+            if selection.extract(self.body).strip("\n"):
+                return
+        others = {pane: kept for pane, kept in self.screen.selections.items() if pane is not self}
+        self.screen.selections = others
 
     def mark_malformed(self) -> None:
         """Show ``?`` in place of the pane's lines."""
@@ -295,28 +335,52 @@ class SessionsPane(_Table):
 
     BORDER_TITLE = "Sessions"
 
+    _selections = 0  # moves of the cursor to another row, other than by a rebuild
+    _rebuilding = False
+
     def on_mount(self) -> None:
         self.cursor_type = "row"
         self.zebra_stripes = True
         self.add_columns("run", "source", "status", "started", "events")
         self._rows: list[Any] = []
+        # A watcher of its own: a subclass may replace the method ``watch_cursor_coordinate``.
+        self.watch(self, "cursor_coordinate", self._count_selection, init=False)
+
+    def _count_selection(self, old: Coordinate, new: Coordinate) -> None:
+        if old.row != new.row and not self._rebuilding:
+            self._selections += 1
+
+    @contextmanager
+    def _rebuild(self) -> Iterator[None]:
+        """New rows are not a selection, wherever they leave the cursor."""
+        outer, self._rebuilding = self._rebuilding, True
+        try:
+            with self.prevent(DataTable.RowHighlighted):
+                yield
+        finally:
+            self._rebuilding = outer
 
     def update_sessions(self, sessions: list[dict[str, Any]]) -> None:
-        """Rebuild the rows, preserving the selected run when it still exists.
+        """Rebuild the rows, and keep the cursor on its run.
+
+        - The row at the same place has the same id, or neither has a usable one: it stays there.
+        - Otherwise it goes to the first row with the id that it was on.
+        - No row that is drawn has that id, or it was on a row without one: it goes to the first row.
 
         Rows have no key of their own from the server: its ids may repeat or be empty.
         """
-        previous = self.current_run_id()
-        with self.prevent(DataTable.RowHighlighted):  # new rows are not a selection
+        row, previous = self.cursor_row, self.current_run_id()  # row -1: a key in an empty table
+        with self._rebuild():
             self._rows = self._fill(sessions, self._cells)
-            if previous is not None:
-                ids = [_run_id(session) for session in self._rows]
-                if previous in ids:
-                    self.move_cursor(row=ids.index(previous))
+            ids = [_run_id(session) for session in self._rows]
+            if 0 <= row < len(ids) and ids[row] == previous:
+                self.move_cursor(row=row)
+            elif previous is not None and previous in ids:
+                self.move_cursor(row=ids.index(previous))
 
     def mark_malformed(self) -> None:
         """Show one row of ``?`` in place of the sessions."""
-        with self.prevent(DataTable.RowHighlighted):
+        with self._rebuild():
             super().mark_malformed()
         self._rows = []
 
@@ -414,10 +478,59 @@ class QueuePane(_Table):
         )
 
 
+class _Below(Content):
+    """The lines below a header, which remember how they were last laid out.
+
+    Line 0 is empty and stands for the header. So the other lines have the numbers that they have in
+    the whole text; Textual writes these into what it draws, to find what the mouse selects.
+    """
+
+    _kept: tuple[object, list[Strip]] | None = None
+
+    def render_strips(
+        self, width: int, height: int | None, style: Style, options: RenderOptions
+    ) -> list[Strip]:
+        # What the result of ``Content.render_strips`` of Textual 8 depends on, for a text without
+        # styles of its own. Not the height: these are all the lines.
+        rules = ("text_align", "text_overflow", "text_wrap", "line_pad")
+        selected = options.selection, options.selection_style
+        depends_on = (
+            *(width, style, options.post_style, selected),
+            *(options.rules.get(rule) for rule in rules),
+        )
+        if self._kept is None or self._kept[0] != depends_on:
+            self._kept = depends_on, super().render_strips(width, None, style, options)
+        return self._kept[1]
+
+
+class _Headed(Content):
+    """One text made of a header and the lines below it. A new header alone is quick to draw.
+
+    Laying out the longest trace takes about 0.2 s, in which no key works.
+    """
+
+    def __init__(self, header: str, below: _Below) -> None:
+        super().__init__(header + below.plain)
+        self._above, self._below = Content(header), below
+
+    def get_height(self, rules: RulesMap, width: int) -> int:
+        return self._above.get_height(rules, width) + self._below.get_height(rules, width) - 1
+
+    def render_strips(
+        self, width: int, height: int | None, style: Style, options: RenderOptions
+    ) -> list[Strip]:
+        if not width:  # the tab is hidden: the lines should remember the layout from before
+            return []
+        above = self._above.render_strips(width, None, style, options)
+        return (above + self._below.render_strips(width, None, style, options)[1:])[:height]
+
+
 class InspectorPane(_TextPane):
     """The selected run's workflow trace, headed by a one-line run header."""
 
     BORDER_TITLE = "Inspector"
+
+    _below = _Below("")
 
     def on_mount(self) -> None:
         self._show(NO_SELECTION_TEXT)
@@ -436,7 +549,10 @@ class InspectorPane(_TextPane):
         unreachable workflow fetch) — the header is still shown above the
         placeholder. Otherwise the steps are rendered in execution order, as
         :func:`format_replay` does, or ``?`` when ``data`` is not a trace.
-        ``problem`` stands in place of the trace when the server gave none.
+        ``problem`` stands in place of the trace when there is none: what went wrong, or
+        :data:`LOADING_TEXT` while the answer is on its way.
+
+        Called again with the same ``data`` when only ``session`` has changed: do not modify it.
         """
         if run_id is None:
             self._show(NO_SELECTION_TEXT)
@@ -452,7 +568,10 @@ class InspectorPane(_TextPane):
         else:
             steps = data.get("steps")
             trace = NO_TRACE_TEXT if steps is None or steps == [] else _replay(steps, bounded)
-        self._show(f"{header}\n\n{trace}", bounded)
+        below = f"\n\n{trace}"
+        if below != self._below.plain:
+            self._below = _Below(below)
+        self._show(_Headed(header, self._below), bounded)
 
 
 class PermissionsPane(_TextPane):
@@ -580,6 +699,7 @@ __all__ = [
     "PLACEHOLDER",
     "NO_TRACE_TEXT",
     "NO_SELECTION_TEXT",
+    "LOADING_TEXT",
     "NO_DATAFLOW_TEXT",
     "short_id",
     "session_counts",

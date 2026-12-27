@@ -1,0 +1,6 @@
+###### main 2e2979f
+J14 control: small answers | up after 2 s: True | Sessions title 'Sessions' | longest hold 0.01 s | holds over 0.05 s: 0, together 0.0 of 13 s (0%) | connections 21, refreshes 7 | no TLS
+J14: 1 MiB for each answer, all panes full | up after 2 s: True | Sessions title 'Sessions · 11 hidden' | longest hold 0.09 s | holds over 0.05 s: 8, together 0.6 of 14 s (5%) | connections 21, refreshes 7 | no TLS
+J13 control: https, usual key exchange | up after 2 s: True | Sessions title 'Sessions' | longest hold 0.02 s | holds over 0.05 s: 0, together 0.0 of 13 s (0%) | connections 21, refreshes 7 | ECDHE-RSA-AES256-GCM-SHA384
+J13: 10,000 bits, the server keeps connections | up after 2 s: False | Sessions title 'Sessions' | longest hold 0.77 s | holds over 0.05 s: 9, together 6.8 of 14 s (48%) | connections 11, refreshes 4 | DHE-RSA-AES128-GCM-SHA256
+J13: 10,000 bits, the server closes each | up after 2 s: False | Sessions title 'Sessions' | longest hold 0.78 s | holds over 0.05 s: 9, together 6.9 of 14 s (48%) | connections 11, refreshes 4 | DHE-RSA-AES128-GCM-SHA256
