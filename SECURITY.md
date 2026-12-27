@@ -14,7 +14,7 @@ covered.
 
 | Version | Supported |
 | ------- | --------- |
-| newest release (currently 0.7.1) | ✅ |
+| newest release (currently 0.7.2) | ✅ |
 | any earlier version | ❌ — upgrade to the latest release |
 
 Because cantus versions are immutable Git tags, a fix always ships as a new tag,

@@ -56,7 +56,7 @@ curl http://127.0.0.1:8765/health
 Expected response:
 
 ```json
-{"status":"ok","cantus_version":"0.7.1"}
+{"status":"ok","cantus_version":"0.7.2"}
 ```
 
 Every tool in the registry is automatically mounted at `POST /tools/{spec_for_llm.name}`. Arguments go in the JSON body, and the response shape is `{"result": <jsonable>}`. The Swagger UI is mounted at `/docs` by default, the OpenAPI JSON at `/openapi.json`, and ReDoc at `/redoc`. Each tool's `args_schema` is projected straight into the `requestBody.application/json.schema` of its endpoint, so a student can open the Swagger UI and see exactly how to call any tool. With `auth_mode` `bearer` or `api-key` these three routes need the credential, which a browser does not send: see [documentation routes](#documentation-routes).
@@ -376,7 +376,7 @@ curl http://127.0.0.1:8765/tools
 A liveness probe; the response is always a two-key dict:
 
 ```json
-{"status": "ok", "cantus_version": "0.7.1"}
+{"status": "ok", "cantus_version": "0.7.2"}
 ```
 
 `cantus_version` is the runtime-resolved `cantus.__version__`. CI and monitoring can use this string to confirm which cantus version is deployed.

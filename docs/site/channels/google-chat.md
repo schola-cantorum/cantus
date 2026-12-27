@@ -101,7 +101,10 @@ export CANTUS_SERVE_CHANNEL_GOOGLE_CHAT_SPACE=spaces/YOUR_SPACE_ID
 
 ## 7. Run `cantus serve`
 
+Start the server from the folder that holds `mytools/`. As in the [desktop quickstart](../quickstart-desktop.md#serve-via-cli), `PYTHONPATH=.` lets `--registry-import` find that folder, because the `cantus` command does not add the current directory by itself:
+
 ```bash
+export PYTHONPATH=.
 cantus serve \
   --registry-import mytools.app:registry \
   --channels mytools.app:google_chat_channel

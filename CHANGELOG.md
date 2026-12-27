@@ -6,7 +6,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-> 在 0.7.2，`cantus tui` 等待 server 時不會再卡住，可以切換分頁，也能按 `q` 離開。升級前請注意：每個請求有 5 秒，每個回應最多 1 MiB，超過時會顯示錯誤；`--poll-interval` 至少要 0.01；使用 `cantus.tui` Python API 的程式可能要改。要改什麼，請看 [`MIGRATION_v0.7.1_to_v0.7.2.md`](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md)；token 的注意事項在下面的「安全性」。
+## 🐛 [0.7.2] - 2026-12-27
+
+> 在 0.7.2，`cantus tui` 等待 server 時不會再卡住，可以切換分頁，也能按 `q` 離開；Discord bot 遇到重試也沒用的錯誤會停止並說明原因。升級前請注意：每個請求有 5 秒，每個回應最多 1 MiB，超過時會顯示錯誤；`--poll-interval` 至少要 0.01；使用 `cantus.tui` Python API 的程式可能要改。要改什麼，請看 [`MIGRATION_v0.7.1_to_v0.7.2.md`](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md)；token 的注意事項在下面的「安全性」。
 >
 > `~=0.7.0`、`>=0.7` 這類版本條件允許升級到這一版。想繼續使用 0.7.1，請指定完整版本號：`pip install "cantus-agent[tui]==0.7.1"`（uv 環境用 `uv pip install "cantus-agent[tui]==0.7.1"`）。但 0.7.1 當掉時可能印出 token，也可能對按鍵沒有反應，請先看 TUI 頁的 [token 警告](docs/site/zh-tw/tui.md#三種認證模式)，並只連到自己信任的 server。
 >
@@ -53,6 +55,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - 在 Sessions 清單按住 `Down` 時，經過的每個 run 都可能送出一個請求。server 很慢時，請一次按一下。([#118])
 - **已結束的 run，步驟太大或逾時沒收到時，`cantus tui` 不會再自動重新要**，因為每要一次，server 都要重新準備整份步驟，其他 client 可能一直在等。Inspector 會寫明這件事；如果 TUI 是在 run 結束之後才去要步驟，而且步驟已經在畫面上，之後逾時也會留著，不另外說明。想再要一次，請重新選那個 run；逾時的話也可以在 Inspector 按 `Enter`。按 `r` 不會再要（[C5](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#every-key-works-while-a-request-is-running-c5)）。([#128])
 - **Colab 暫停支援**：0.7.1 之後的版本暫時不支援 Colab，請在那裡繼續使用 `cantus-agent==0.7.1`。互動式手冊也先從文件網站下架。([#124])
+- **從空資料夾照著 quickstart 打，就能一路做到需要 API key 或 `cloudflared` 的地方**：模型 API 與組 agent 的 quickstart 先教你建立並啟用虛擬環境，桌面版補上 `cantus serve` 要用的 `mytools/app.py`，README 的安裝指令改用 `uv pip install`，Google Chat 頁補上 `PYTHONPATH=.`。([#127])
 - `tui` extra 多了三個套件的版本條件：`rich>=14.2`、`anyio>=4.16,<5` 與 `httpcore>=1.0.9,<2`。它們原本就會跟著 Textual 與 httpx 安裝；如果你的環境限制了更舊的版本，安裝時會出現版本衝突（[I1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#the-tui-extra-names-three-more-packages-i1)）。([#100])
 
 ### 🐛 修復 (Fixed)
@@ -65,6 +68,13 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - server 的轉址網址無效，或 TLS 連線中途損毀時，`cantus tui` 不再當掉。([#110])
 - 好幾個 run 的 id 相同，或 run 沒有 id 時，只要那一列的 id 沒變，刷新之後反白就留在原本那一列。清單不再顯示那個 run 時，和以前一樣會移到第一列，Inspector 也會立刻換過去。([#119])
 - 用滑鼠選取 pane 裡的文字之後，即使文字變短，按 `Ctrl+C` 也不會再讓 `cantus tui` 當掉。([#119])
+
+### 📌 已知行為 (Known behaviour)
+
+這兩項在 0.7.1 就有，這一版沒有改變，說明見下面 0.7.1 的同一節：
+
+- 在 Colab 上載入的 4-bit Gemma E2B，用預設 prompt 時沒有輸出（OQ-015）。
+- 經由 HTTP 呼叫 tool 時，不會執行 `validate_args`、`pre_hook` 與 `post_hook`（OQ-019）。
 
 ### 🔒 安全性 (Security)
 
@@ -92,6 +102,12 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **使用 SOCKS proxy 時，連線中途出錯仍可能讓 `cantus tui` 當掉**，裝了 `socksio` 也一樣。請取消指定 SOCKS proxy 的變數（大小寫兩種名稱都要），或在系統設定裡關掉它，再照上面第一項設定 `NO_PROXY`。
 
 另外，**步驟非常大的 run 仍可能讓 server 變慢**，其他 client 要等：每個 `cantus tui` 第一次要它的步驟、第一次要的時候 run 還沒結束而之後再要一次，以及你按 `Enter` 或重新選它時都會。如果中間的 proxy 壓縮、切斷或拒絕這種回應，每次刷新都會再要。0.7.1 遇到這種 run 時，多半是 `cantus tui` 自己先卡住。
+
+`cantus tui` 以外，0.7.1 列出的這些問題在 0.7.2 也還在。說明、實測數字與避免的方法，見下面 0.7.1 的「安全性」：
+
+- **`h11` 0.16.0**：不需要 token，連得到 server 的人就能讓 `cantus serve` 停住幾秒到十幾秒，或佔用大量記憶體，開 auth 也擋不住。請只綁 `127.0.0.1`，tunnel 用完就關掉。到 2026-12-27 為止，上游還沒有修正版。
+- **LINE 與 Discord channel 沒有限制 webhook 請求的大小**：沒有憑證的人送很大的請求，也能讓 server 佔用大量記憶體。沒有用到的 channel 不要掛。
+- **相依套件**：`orjson` 3.13.0、`pillow` 13.0.0、`langchain-core` 0.3.86 與 `langsmith` 0.8.5，以及在 Python 3.10 上會裝到的舊版 `pillow`、`filelock` 與 `transformers`。2026-12-27 重新查過，會裝到的版本與已知弱點和 0.7.1 列的相同。只裝 `serve`、`tui`、`mcp`、`dspy` 或 `providers` 時沒有查到。
 
 ## 🔒 [0.7.1] - 2026-12-23
 
@@ -1464,4 +1480,5 @@ without calling any skill. v0.1.2 closes that loophole from four angles
 [#121]: https://github.com/schola-cantorum/cantus/pull/121
 [#124]: https://github.com/schola-cantorum/cantus/pull/124
 [#126]: https://github.com/schola-cantorum/cantus/pull/126
+[#127]: https://github.com/schola-cantorum/cantus/pull/127
 [#128]: https://github.com/schola-cantorum/cantus/pull/128

@@ -101,7 +101,10 @@ export CANTUS_SERVE_CHANNEL_GOOGLE_CHAT_SPACE=spaces/YOUR_SPACE_ID
 
 ## 7. 執行 `cantus serve`
 
+請在放著 `mytools/` 的資料夾裡啟動伺服器。和[桌面版 quickstart](../quickstart-desktop.md#serve-via-cli) 一樣，`PYTHONPATH=.` 讓 `--registry-import` 找得到這個資料夾，因為 `cantus` 指令不會自己把目前的資料夾加進 import 路徑：
+
 ```bash
+export PYTHONPATH=.
 cantus serve \
   --registry-import mytools.app:registry \
   --channels mytools.app:google_chat_channel
