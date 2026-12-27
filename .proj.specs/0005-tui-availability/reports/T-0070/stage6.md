@@ -90,3 +90,5 @@ At `e447675`: the coordinating session with several verifiers (its record is not
 | E5, E6 | Replace the password too; "these lines" is unclear now | fixed on both pages, and in the guide |
 | E9 | No source for the upper ends of the cost | fixed: the ticket names whose readings they are |
 | E10 | `slow_tool.py` leaves its terminal when the Tool fails | fixed |
+
+The corrected sentences of E1, E3, E5 and E6 and the test of E2 were read by one more fresh reviewer: no finding. After that only the test that finds a page's sentence by its first words was brought up to date.

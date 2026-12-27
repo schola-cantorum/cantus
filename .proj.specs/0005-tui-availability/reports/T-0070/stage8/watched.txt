@@ -1,108 +1,132 @@
-###### 5060d65, Python 3.13.11: cantus 0.7.1, installed: True, the size and framing checks of this epic: True
+###### 3d1028b, Python 3.13.11: cantus 0.7.1, installed: True, the size and framing checks of this epic: True
 == name of 50 MB (0: `a`), 3 dashboards, that run is the first row
   the call was answered | 500
+  /health: 584 answered 200, 0 did not; an answer that took over 0.05 s counts as waiting, 1 did
   waiting in all 1.8 s
-   0 to 10 s | waiting  18% | slowest /health in it 1.84 s
+   0 to 10 s | waiting  18% | slowest /health in it 1.85 s
   10 to 20 s | waiting   0% | slowest /health in it 0.01 s
-  Inspector | run bef706e3 · tool:add · error / response too large; cannot be shown, and is not asked for again.
-  Inspector | run bef706e3 · tool:add · error / response too large; cannot be shown, and is not asked for again.
-  Inspector | run bef706e3 · tool:add · error / response too large; cannot be shown, and is not asked for again.
+  Inspector | run af555e5d · tool:add · error / response too large; cannot be shown, and is not asked for again.
+  Inspector | run af555e5d · tool:add · error / response too large; cannot be shown, and is not asked for again.
+  Inspector | run af555e5d · tool:add · error / response too large; cannot be shown, and is not asked for again.
   Enter in the Inspector: `(loading…)` within 1 s | True
   then the text again | True
   dashboards that say up: 3
   server ended 0.2 s after SIGTERM
 == name of 0 MB (0: `a`), 3 dashboards, that run is the first row
   the call was answered | 500
+  /health: 322 answered 200, 0 did not; an answer that took over 0.05 s counts as waiting, 0 did
   waiting in all 0.0 s
    0 to 10 s | waiting   0% | slowest /health in it 0.01 s
-  Inspector | run 7e943e0d · tool:add · error / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a'] / [1] observation :: ToolErrorObservation :: ToolErrorObservation tool='add'
-  Inspector | run 7e943e0d · tool:add · error / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a'] / [1] observation :: ToolErrorObservation :: ToolErrorObservation tool='add'
-  Inspector | run 7e943e0d · tool:add · error / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a'] / [1] observation :: ToolErrorObservation :: ToolErrorObservation tool='add'
+  Inspector | run e9889886 · tool:add · error / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a'] / [1] observation :: ToolErrorObservation :: ToolErrorObservation tool='add'
+  Inspector | run e9889886 · tool:add · error / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a'] / [1] observation :: ToolErrorObservation :: ToolErrorObservation tool='add'
+  Inspector | run e9889886 · tool:add · error / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a'] / [1] observation :: ToolErrorObservation :: ToolErrorObservation tool='add'
   dashboards that say up: 3
   server ended 0.2 s after SIGTERM
 == name of 50 MB (0: `a`), 3 dashboards, that run is the second row
   the call was answered | 500
+  /health: 324 answered 200, 0 did not; an answer that took over 0.05 s counts as waiting, 0 did
   waiting in all 0.0 s
    0 to 10 s | waiting   0% | slowest /health in it 0.01 s
-  Inspector | run f9228c60 · tool:add · completed / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a', 'b'] / [1] observation :: ToolObservation :: ToolObservation tool='add' result_type=int
-  Inspector | run f9228c60 · tool:add · completed / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a', 'b'] / [1] observation :: ToolObservation :: ToolObservation tool='add' result_type=int
-  Inspector | run f9228c60 · tool:add · completed / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a', 'b'] / [1] observation :: ToolObservation :: ToolObservation tool='add' result_type=int
+  Inspector | run 8ce0d056 · tool:add · completed / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a', 'b'] / [1] observation :: ToolObservation :: ToolObservation tool='add' result_type=int
+  Inspector | run 8ce0d056 · tool:add · completed / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a', 'b'] / [1] observation :: ToolObservation :: ToolObservation tool='add' result_type=int
+  Inspector | run 8ce0d056 · tool:add · completed / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a', 'b'] / [1] observation :: ToolObservation :: ToolObservation tool='add' result_type=int
   dashboards that say up: 3
-  server ended 0.2 s after SIGTERM
-###### 5060d65, Python 3.13.11: cantus 0.7.1, installed: True, the size and framing checks of this epic: True
+  server ended 0.1 s after SIGTERM
+###### 3d1028b, Python 3.13.11: cantus 0.7.1, installed: True, the size and framing checks of this epic: True
 == name of 200 MB (0: `a`), 3 dashboards, that run is the first row
   the call was answered | 500
+  /health: 1278 answered 200, 0 did not; an answer that took over 0.05 s counts as waiting, 3 did
   waiting in all 10.4 s
-   0 to 10 s | waiting  86% | slowest /health in it 5.03 s
-  10 to 20 s | waiting  18% | slowest /health in it 3.29 s
+   0 to 10 s | waiting  95% | slowest /health in it 6.96 s
+  10 to 20 s | waiting   9% | slowest /health in it 3.29 s
   20 to 30 s | waiting   0% | slowest /health in it 0.01 s
-  30 to 40 s | waiting   0% | slowest /health in it 0.01 s
-  40 to 50 s | waiting   0% | slowest /health in it 0.00 s
-  Inspector | run 3ee66469 · tool:add · error / timed out; not asked again. Press Enter to try again.
-  Inspector | run 3ee66469 · tool:add · error / timed out; not asked again. Press Enter to try again.
-  Inspector | run 3ee66469 · tool:add · error / response too large; cannot be shown, and is not asked for again.
+  30 to 40 s | waiting   0% | slowest /health in it 0.03 s
+  40 to 50 s | waiting   0% | slowest /health in it 0.01 s
+  Inspector | run 5c7f28c7 · tool:add · error / timed out; not asked again. Press Enter to try again.
+  Inspector | run 5c7f28c7 · tool:add · error / response too large; cannot be shown, and is not asked for again.
+  Inspector | run 5c7f28c7 · tool:add · error / timed out; not asked again. Press Enter to try again.
   Enter in the Inspector: `(loading…)` within 1 s | True
   then the text again | True
   dashboards that say up: 3
   server ended 0.3 s after SIGTERM
-###### 5060d65, Python 3.13.11: cantus 0.7.1, installed: True, the size and framing checks of this epic: True
+###### 3d1028b, Python 3.13.11: cantus 0.7.1, installed: True, the size and framing checks of this epic: True
 == name of 200 MB (0: `a`), 3 dashboards open before the call, that run is the first row
   the call was answered | 500
-  waiting in all 14.7 s
-   0 to 10 s | waiting  94% | slowest /health in it 10.48 s
-  10 to 20 s | waiting  53% | slowest /health in it 10.48 s
-  20 to 30 s | waiting   0% | slowest /health in it 0.02 s
-  30 to 40 s | waiting   0% | slowest /health in it 0.02 s
-  40 to 50 s | waiting   0% | slowest /health in it 0.02 s
-  Inspector | run 33190ba3 · tool:add · error / timed out; not asked again. Press Enter to try again.
-  Inspector | run 33190ba3 · tool:add · error / timed out; not asked again. Press Enter to try again.
-  Inspector | run 33190ba3 · tool:add · error / timed out; not asked again. Press Enter to try again.
+  /health: 1118 answered 200, 0 did not; an answer that took over 0.05 s counts as waiting, 4 did
+  waiting in all 14.4 s
+   0 to 10 s | waiting  90% | slowest /health in it 10.19 s
+  10 to 20 s | waiting  54% | slowest /health in it 10.19 s
+  20 to 30 s | waiting   0% | slowest /health in it 0.01 s
+  30 to 40 s | waiting   0% | slowest /health in it 0.01 s
+  40 to 50 s | waiting   0% | slowest /health in it 0.01 s
+  Inspector | run a865270b · tool:add · error / timed out; not asked again. Press Enter to try again.
+  Inspector | run a865270b · tool:add · error / timed out; not asked again. Press Enter to try again.
+  Inspector | run a865270b · tool:add · error / timed out; not asked again. Press Enter to try again.
   dashboards that say up: 3
-  server ended 0.2 s after SIGTERM
-###### 5060d65, Python 3.10.19: cantus 0.7.1, installed: True, the size and framing checks of this epic: True
+  server ended 0.3 s after SIGTERM
+###### 3d1028b, Python 3.10.19: cantus 0.7.1, installed: True, the size and framing checks of this epic: True
 == name of 50 MB (0: `a`), 3 dashboards, that run is the first row
   the call was answered | 500
-  waiting in all 2.1 s
-   0 to 10 s | waiting  21% | slowest /health in it 2.06 s
+  /health: 548 answered 200, 0 did not; an answer that took over 0.05 s counts as waiting, 1 did
+  waiting in all 2.0 s
+   0 to 10 s | waiting  20% | slowest /health in it 1.97 s
   10 to 20 s | waiting   0% | slowest /health in it 0.01 s
-  Inspector | run 136ad829 · tool:add · error / response too large; cannot be shown, and is not asked for again.
-  Inspector | run 136ad829 · tool:add · error / response too large; cannot be shown, and is not asked for again.
-  Inspector | run 136ad829 · tool:add · error / response too large; cannot be shown, and is not asked for again.
+  Inspector | run eecb6c67 · tool:add · error / response too large; cannot be shown, and is not asked for again.
+  Inspector | run eecb6c67 · tool:add · error / response too large; cannot be shown, and is not asked for again.
+  Inspector | run eecb6c67 · tool:add · error / response too large; cannot be shown, and is not asked for again.
   Enter in the Inspector: `(loading…)` within 1 s | True
   then the text again | True
   dashboards that say up: 3
   server ended 0.3 s after SIGTERM
 == name of 0 MB (0: `a`), 3 dashboards, that run is the first row
   the call was answered | 500
+  /health: 306 answered 200, 0 did not; an answer that took over 0.05 s counts as waiting, 0 did
   waiting in all 0.0 s
    0 to 10 s | waiting   0% | slowest /health in it 0.02 s
-  Inspector | run c871afac · tool:add · error / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a'] / [1] observation :: ToolErrorObservation :: ToolErrorObservation tool='add'
-  Inspector | run c871afac · tool:add · error / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a'] / [1] observation :: ToolErrorObservation :: ToolErrorObservation tool='add'
-  Inspector | run c871afac · tool:add · error / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a'] / [1] observation :: ToolErrorObservation :: ToolErrorObservation tool='add'
+  Inspector | run 645a1823 · tool:add · error / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a'] / [1] observation :: ToolErrorObservation :: ToolErrorObservation tool='add'
+  Inspector | run 645a1823 · tool:add · error / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a'] / [1] observation :: ToolErrorObservation :: ToolErrorObservation tool='add'
+  Inspector | run 645a1823 · tool:add · error / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a'] / [1] observation :: ToolErrorObservation :: ToolErrorObservation tool='add'
   dashboards that say up: 3
   server ended 0.2 s after SIGTERM
 == name of 50 MB (0: `a`), 3 dashboards, that run is the second row
   the call was answered | 500
+  /health: 304 answered 200, 0 did not; an answer that took over 0.05 s counts as waiting, 0 did
   waiting in all 0.0 s
    0 to 10 s | waiting   0% | slowest /health in it 0.01 s
-  Inspector | run 08e0a2f4 · tool:add · completed / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a', 'b'] / [1] observation :: ToolObservation :: ToolObservation tool='add' result_type=int
-  Inspector | run 08e0a2f4 · tool:add · completed / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a', 'b'] / [1] observation :: ToolObservation :: ToolObservation tool='add' result_type=int
-  Inspector | run 08e0a2f4 · tool:add · completed / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a', 'b'] / [1] observation :: ToolObservation :: ToolObservation tool='add' result_type=int
+  Inspector | run b2d37ced · tool:add · completed / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a', 'b'] / [1] observation :: ToolObservation :: ToolObservation tool='add' result_type=int
+  Inspector | run b2d37ced · tool:add · completed / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a', 'b'] / [1] observation :: ToolObservation :: ToolObservation tool='add' result_type=int
+  Inspector | run b2d37ced · tool:add · completed / [0] action :: CallToolAction :: CallToolAction tool='add' arg_keys=['a', 'b'] / [1] observation :: ToolObservation :: ToolObservation tool='add' result_type=int
   dashboards that say up: 3
-  server ended 0.2 s after SIGTERM
-###### 5060d65, Python 3.10.19: cantus 0.7.1, installed: True, the size and framing checks of this epic: True
+  server ended 0.3 s after SIGTERM
+###### 3d1028b, Python 3.10.19: cantus 0.7.1, installed: True, the size and framing checks of this epic: True
 == name of 200 MB (0: `a`), 3 dashboards, that run is the first row
   the call was answered | 500
-  waiting in all 15.0 s
-   0 to 10 s | waiting  89% | slowest /health in it 9.03 s
-  10 to 20 s | waiting  60% | slowest /health in it 9.03 s
-  20 to 30 s | waiting   1% | slowest /health in it 0.09 s
-  30 to 40 s | waiting   0% | slowest /health in it 0.04 s
-  40 to 50 s | waiting   0% | slowest /health in it 0.02 s
-  Inspector | run 47849e54 · tool:add · error / timed out; not asked again. Press Enter to try again.
-  Inspector | run 47849e54 · tool:add · error / timed out; not asked again. Press Enter to try again.
-  Inspector | run 47849e54 · tool:add · error / timed out; not asked again. Press Enter to try again.
+  /health: 1214 answered 200, 0 did not; an answer that took over 0.05 s counts as waiting, 2 did
+  waiting in all 10.1 s
+   0 to 10 s | waiting  96% | slowest /health in it 10.09 s
+  10 to 20 s | waiting   5% | slowest /health in it 10.09 s
+  20 to 30 s | waiting   1% | slowest /health in it 0.05 s
+  30 to 40 s | waiting   0% | slowest /health in it 0.01 s
+  40 to 50 s | waiting   0% | slowest /health in it 0.01 s
+  Inspector | run e8621c09 · tool:add · error / timed out; not asked again. Press Enter to try again.
+  Inspector | run e8621c09 · tool:add · error / timed out; not asked again. Press Enter to try again.
+  Inspector | run e8621c09 · tool:add · error / timed out; not asked again. Press Enter to try again.
   Enter in the Inspector: `(loading…)` within 1 s | True
   then the text again | True
   dashboards that say up: 3
-  server ended 1.1 s after SIGTERM
+  server ended 0.4 s after SIGTERM
+###### 3d1028b, Python 3.10.19: cantus 0.7.1, installed: True, the size and framing checks of this epic: True
+== name of 200 MB (0: `a`), 3 dashboards open before the call, that run is the first row
+  the call was answered | 500
+  /health: 1117 answered 200, 0 did not; an answer that took over 0.05 s counts as waiting, 5 did
+  waiting in all 13.8 s
+   0 to 10 s | waiting  94% | slowest /health in it 10.13 s
+  10 to 20 s | waiting  44% | slowest /health in it 10.13 s
+  20 to 30 s | waiting   1% | slowest /health in it 0.09 s
+  30 to 40 s | waiting   0% | slowest /health in it 0.01 s
+  40 to 50 s | waiting   0% | slowest /health in it 0.01 s
+  Inspector | run 0675aca6 · tool:add · error / timed out; not asked again. Press Enter to try again.
+  Inspector | run 0675aca6 · tool:add · error / timed out; not asked again. Press Enter to try again.
+  Inspector | run 0675aca6 · tool:add · error / timed out; not asked again. Press Enter to try again.
+  dashboards that say up: 3
+  server ended 0.3 s after SIGTERM

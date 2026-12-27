@@ -70,16 +70,16 @@ See the test plan.
 
   | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
   |---|---|---|---|---|
-  | `CantusTUI` with a held client, rows 1 to 12 | `tests/tui/test_not_asked_again.py` (78) | every line and branch of `app.py` that this ticket changed; 23 mutations caught | A1 to A5 | - |
-  | the same, not in the plan: a pane that fails to draw, an answer without steps | the same file (9 of the 78) | five of the 23 mutations | A3, A4 | - |
+  | `CantusTUI` with a held client, rows 1 to 12 | `tests/tui/test_not_asked_again.py` (97) | every line and branch of `app.py` that this ticket changed; 33 mutations caught | A1 to A5 | - |
+  | the same, not in the plan: a pane that fails to draw, answers without steps or that failed with steps, a row that says `running` again | the same file (16 of the 97) | nine of the 33 mutations | A3, A4 | - |
   | both pages, row 13 | `tests/docs/test_tui_page.py` (4 new) | red with the pages of `6a686bc` | A7 | the prose, row 14, is judged in the reviews |
-  | another client of a real `cantus serve` | `probes/watched.py`, stage 8 | 0 % after the first requests, on 3.13 and 3.10; most of the time on `main` | A6 | dashboards open before the call on 3.10 |
+  | another client of a real `cantus serve` | `probes/watched.py`, stage 8 | 0 % after the first requests, on 3.13 and 3.10; most of the time on `main` | A6 | - |
 
-  24 lines in `reports/T-0070/mutations.txt`: 23 mutations and the control. Red before green: `red-green.txt`.
-  Full suite, Python 3.13, macOS, in seven parts: 5160 passed, 10 skipped, one failed: `tests/cli/test_signal_handling.py::test_keyboard_interrupt_exits_0`, which sends its signal 1.5 s after the start, on a machine with a load of about 35. It passed in the full run before that and three times of three by itself afterwards; this ticket changes nothing there.
-  Python 3.10 with httpx 0.27.0: the new tests, those of the Inspector and of the background work, and the page: 382 passed, 63 skipped (eager tasks need 3.12).
-- Stage 6: `reports/T-0070/stage6.md`, with three reviews of what changed after it. Stage 7: `review/security-T-0070.md`, nothing of medium severity or above. No finding is open.
-- **Stage 8** (`reports/T-0070/stage8/README.md`), the wheel of `5060d65` in tmux on one Mac: with three dashboards on a run of 50 or 200 MB another client waits 0 % once the first requests are over; on `main` most of the time. All default scenarios pass on 3.13; on 3.10 one fails as before this ticket.
+  34 lines in `reports/T-0070/mutations.txt`: 33 mutations and the control, on `3d1028b`, the last commit that touches `cantus/`. Red before green: `red-green.txt`.
+  Full suite, Python 3.13, macOS, in seven parts, at `1cc8ff2`: 5178 passed, 10 skipped, 2 failed: `test_version_sentences.py` looked for a sentence of both pages by its old first words; corrected, and it passes.
+  Python 3.10 with httpx 0.27.0: the new tests, those of the Inspector and of the background work, and the page: 399 passed, 65 skipped (eager tasks need 3.12).
+- Stage 6: `reports/T-0070/stage6.md`, with five reviews of what changed after it. Stage 7: `review/security-T-0070.md`, nothing of medium severity or above. No finding is open.
+- **Stage 8** (`reports/T-0070/stage8/README.md`), the wheel of `3d1028b` in tmux on one Mac: with three dashboards on a run of 50 or 200 MB another client waits 0 % once the first requests are over; on `main` most of the time. All default scenarios pass on 3.13; on 3.10 one fails as before this ticket.
 - **Costs that are accepted,** to be named when the merge is asked for:
   - The first request of each dashboard: others wait in the meantime, and how long depends on the machine and what else it does. With 50 MB about 0.6 to 1 s for each dashboard. With 200 MB and three dashboards 10 to 19 s in all, and 15 to 30 s, the call itself included, when they were open before it; that is 3.5 to 6 s for each. (The lower ends are in `stage8/watched.txt`; the upper ones are readings of the coordinating session on the same Mac under load, not in the repository.) It comes once more when the run had not ended in the list yet, and at each `Enter`. For 30 dashboards that makes 20 to 30 s and 100 to 180 s by calculation, a lower estimate: nobody ran it.
   - The steps of a usual finished run that are asked for the first time while the server is held for more than 5 s stay away until `Enter`. Somebody who may run Tools can cause that on purpose (S-3).

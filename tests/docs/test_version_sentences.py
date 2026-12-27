@@ -13,11 +13,11 @@ _OLD = re.compile(r"release after( version)? 0\.7\.1|0\.7\.1 的下一版|0\.7\.
 # How the line begins that says what came with 0.7.2, for each place on a page.
 _PLACES = {
     "tui.md": [
-        "| `--poll-interval` |", "These lines, the report", "The keys keep working", "`(loading…)`, a header",
+        "| `--poll-interval` |", "The lines in the table, the report", "The keys keep working", "`(loading…)`, a header",
         "The Health pane says", "So that the keys keep working", "> ⚠️ **Tokens are credentials.**",
     ],
     "zh-tw/tui.md": [
-        "| `--poll-interval` |", "這些說明、不含原本訊息的報告", "TUI 等待 server 回應時", "`(loading…)`、第一行",
+        "| `--poll-interval` |", "表格裡的訊息、不含原本訊息的報告", "TUI 等待 server 回應時", "`(loading…)`、第一行",
         "Health pane 會說明", "為了讓按鍵一直有反應", "> ⚠️ **token 就是憑證。**",
     ],
     "channels/discord.md": ["- **You run cantus 0.7.1 or earlier"],

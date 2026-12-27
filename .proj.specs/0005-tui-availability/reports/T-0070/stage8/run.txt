@@ -1,589 +1,589 @@
-{ 3.88 35.39 29.97 }
-commit: 5060d65abe5a1ed908649df23a318fa3ca4cd474
+{ 2.06 5.82 9.43 }
+commit: 3d1028bd0b671d09ed189fdc1491cf2925cb689a
 cantus.__file__: <scratch>/e313/lib/python3.13/site-packages/cantus/__init__.py
-wheel: cantus_agent-0.7.1-py3-none-any.whl sha256 6892ff5af7ef3a970f61f110f429187a9020315fd159cc237203d968718471a4
+wheel: cantus_agent-0.7.1-py3-none-any.whl sha256 e71bb2b9c2d9b9ff3e08cf10070c9d9cd953f187ae49749470f1d65fa29dc29c
 versions: Python 3.13.11, textual 8.2.8, httpx 0.29.0
 machine: macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40
 stray processes of earlier runs: []
 
-startup-health  31 digit presses, slowest 0.14 s
-                request: start 1798368014.994 2 drip-health /health; texts read 5.5 s after it
+startup         31 digit presses, slowest 0.06 s
+                request: start 1798373137.276 1 drip-introspection /introspection; texts read 5.4 s after it
                 ended 0.33 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:51810; auth none
-                server: <repo>/.venv/bin/python server.py 51810 startup-health.mode
-                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 4 1 3 1 q
-                screens: startup-health.1.txt to startup-health.2.txt, startup-health.presses.txt
-startup         31 digit presses, slowest 0.11 s
-                request: start 1798368015.024 1 drip-introspection /introspection; texts read 5.5 s after it
-                ended 0.35 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:51811; auth none
-                server: <repo>/.venv/bin/python server.py 51811 startup.mode
+                tui: cantus tui --url http://127.0.0.1:54212; auth none
+                server: <repo>/.venv/bin/python server.py 54212 startup.mode
                 keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 4 1 3 1 q
                 screens: startup.1.txt to startup.2.txt, startup.presses.txt
-refresh         32 digit presses, slowest 0.06 s
-                request: start 1798368015.469 4 drip-introspection /introspection; texts read 5.5 s after it
+startup-health  31 digit presses, slowest 0.06 s
+                request: start 1798373137.266 2 drip-health /health; texts read 5.5 s after it
+                ended 0.34 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:54210; auth none
+                server: <repo>/.venv/bin/python server.py 54210 startup-health.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 4 1 3 1 q
+                screens: startup-health.1.txt to startup-health.2.txt, startup-health.presses.txt
+refresh         31 digit presses, slowest 0.07 s
+                request: start 1798373137.638 4 drip-introspection /introspection; texts read 5.4 s after it
                 ended 0.31 s after q, with the request in flight; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:51812; auth none
-                server: <repo>/.venv/bin/python server.py 51812 refresh.mode
+                tui: cantus tui --url http://127.0.0.1:54215; auth none
+                server: <repo>/.venv/bin/python server.py 54215 refresh.mode
                 keys: p r 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 4 1 3 1 r q
                 screens: refresh.1.txt to refresh.2.txt, refresh.presses.txt
-quit-startup    request: start 1798368021.314 1 drip-introspection /introspection
-                ended 0.32 s after q, with the request in flight; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:51908; auth none
-                server: <repo>/.venv/bin/python server.py 51908 quit-startup.mode
+quit-startup    request: start 1798373143.554 1 drip-introspection /introspection
+                ended 0.30 s after q, with the request in flight; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:54298; auth none
+                server: <repo>/.venv/bin/python server.py 54298 quit-startup.mode
                 keys: q
                 screens: quit-startup.1.txt to quit-startup.2.txt
-gzip            29 digit presses, slowest 0.07 s
-                request: start 1798368017.029 4 gzip /introspection
+gzip            30 digit presses, slowest 0.04 s
+                request: start 1798373139.234 4 gzip /introspection
                 ended 0.32 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:51816; auth none
-                server: <repo>/.venv/bin/python server.py 51816 gzip.mode
+                tui: cantus tui --url http://127.0.0.1:54216; auth none
+                server: <repo>/.venv/bin/python server.py 54216 gzip.mode
                 keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 4 1 q
                 screens: gzip.1.txt to gzip.2.txt, gzip.presses.txt
-toolarge        30 digit presses, slowest 0.08 s
-                request: start 1798368017.115 4 toolarge /introspection
+toolarge        30 digit presses, slowest 0.05 s
+                request: start 1798373139.120 4 toolarge /introspection
                 ended 0.32 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:51820; auth none
-                server: <repo>/.venv/bin/python server.py 51820 toolarge.mode
+                tui: cantus tui --url http://127.0.0.1:54217; auth none
+                server: <repo>/.venv/bin/python server.py 54217 toolarge.mode
                 keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 4 1 q
                 screens: toolarge.1.txt to toolarge.2.txt, toolarge.presses.txt
-quit-refresh    request: start 1798368022.397 4 drip-introspection /introspection
+quit-refresh    request: start 1798373144.452 4 drip-introspection /introspection
                 ended 0.32 s after q, with the request in flight; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:51925; auth none
-                server: <repo>/.venv/bin/python server.py 51925 quit-refresh.mode
+                tui: cantus tui --url http://127.0.0.1:54315; auth none
+                server: <repo>/.venv/bin/python server.py 54315 quit-refresh.mode
                 keys: p r q
                 screens: quit-refresh.1.txt to quit-refresh.2.txt
-poll-slow       32 digit presses, slowest 0.05 s
-                request: start 1798368017.087 4 drip-introspection /introspection; texts read 5.5 s after it
-                ended 0.37 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:51814; auth none
-                server: <repo>/.venv/bin/python server.py 51814 poll-slow.mode
+poll-slow       31 digit presses, slowest 0.04 s
+                request: start 1798373139.154 4 drip-introspection /introspection; texts read 5.3 s after it
+                ended 0.35 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:54213; auth none
+                server: <repo>/.venv/bin/python server.py 54213 poll-slow.mode
                 keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 4 1 3 1 q
                 screens: poll-slow.1.txt to poll-slow.2.txt, poll-slow.presses.txt
-select          32 digit presses, slowest 0.06 s
-                request: start 1798368015.858 4 drip-r0 /introspection/workflows/r0; texts read 5.5 s after it
-                ended 0.39 s after q, with the request in flight; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:51818; auth none
-                server: <repo>/.venv/bin/python server.py 51818 select.mode
+select          32 digit presses, slowest 0.05 s
+                request: start 1798373138.046 4 drip-r0 /introspection/workflows/r0; texts read 5.5 s after it
+                ended 0.40 s after q, with the request in flight; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:54211; auth none
+                server: <repo>/.venv/bin/python server.py 54211 select.mode
                 keys: p Tab Enter 5 1 5 1 2 1 5 1 5 1 3 1 5 1 5 1 4 1 5 1 5 1 2 1 5 1 5 1 3 1 5 1 5 1 Tab Tab Enter q
                 screens: select.1.txt to select.2.txt, select.presses.txt
-highlight       31 digit presses, slowest 0.06 s
-                request: start 1798368015.930 4 drip-r1 /introspection/workflows/r1; texts read 5.3 s after it
-                ended 0.43 s after q, with the request in flight; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:51813; auth none
-                server: <repo>/.venv/bin/python server.py 51813 highlight.mode
-                keys: p Tab Down 5 1 5 1 2 1 5 1 5 1 3 1 5 1 5 1 4 1 5 1 5 1 2 1 5 1 5 1 3 1 5 5 1 Tab Tab Up Down q
-                screens: highlight.1.txt to highlight.2.txt, highlight.presses.txt
-quit-trace      request: start 1798368022.857 4 drip-r1 /introspection/workflows/r1
-                ended 0.38 s after q, with the request in flight; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:51930; auth none
-                server: <repo>/.venv/bin/python server.py 51930 quit-trace.mode
+quit-trace      request: start 1798373144.989 4 drip-r1 /introspection/workflows/r1
+                ended 0.35 s after q, with the request in flight; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:54320; auth none
+                server: <repo>/.venv/bin/python server.py 54320 quit-trace.mode
                 keys: p Tab Down q
                 screens: quit-trace.1.txt to quit-trace.2.txt
 bad-token       token printed False
-                ended 0.53 s after its start; exit status 1, traceback False
-                tui: cantus tui --url http://127.0.0.1:51959 --auth-mode bearer; auth bearer
-                server: <repo>/.venv/bin/python server.py 51959 bad-token.mode
+                ended 0.47 s after its start; exit status 1, traceback False
+                tui: cantus tui --url http://127.0.0.1:54347 --auth-mode bearer; auth bearer
+                server: <repo>/.venv/bin/python server.py 54347 bad-token.mode
                 keys: -
                 screens: bad-token.1.txt to bad-token.1.txt
-quit-poll       request: start 1798368023.232 4 drip-introspection /introspection
-                ended 0.36 s after q, with the request in flight; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:51904; auth none
-                server: <repo>/.venv/bin/python server.py 51904 quit-poll.mode
-                keys: q
-                screens: quit-poll.1.txt to quit-poll.2.txt
+highlight       31 digit presses, slowest 0.06 s
+                request: start 1798373138.049 4 drip-r1 /introspection/workflows/r1; texts read 5.4 s after it
+                ended 0.38 s after q, with the request in flight; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:54214; auth none
+                server: <repo>/.venv/bin/python server.py 54214 highlight.mode
+                keys: p Tab Down 5 1 5 1 2 1 5 1 5 1 3 1 5 1 5 1 4 1 5 1 5 1 2 1 5 1 5 1 3 1 5 5 1 Tab Tab Up Down q
+                screens: highlight.1.txt to highlight.2.txt, highlight.presses.txt
 interval-0      interval '-1': 0 requests of any kind
-                ended 0.24 s after its start; exit status 2, traceback False
-                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:51996 '--poll-interval=-1'; auth none
-                server: <repo>/.venv/bin/python server.py 51996 interval-0.mode
+                ended 0.26 s after its start; exit status 2, traceback False
+                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:54386 '--poll-interval=-1'; auth none
+                server: <repo>/.venv/bin/python server.py 54386 interval-0.mode
                 keys: -
                 screens: interval-0.1.txt to interval-0.1.txt
-interval-1      interval '-inf': 0 requests of any kind
-                ended 0.23 s after its start; exit status 2, traceback False
-                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:52022 '--poll-interval=-inf'; auth none
-                server: <repo>/.venv/bin/python server.py 52022 interval-1.mode
-                keys: -
-                screens: interval-1.1.txt to interval-1.1.txt
+quit-poll       request: start 1798373145.423 4 drip-introspection /introspection
+                ended 0.39 s after q, with the request in flight; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:54295; auth none
+                server: <repo>/.venv/bin/python server.py 54295 quit-poll.mode
+                keys: q
+                screens: quit-poll.1.txt to quit-poll.2.txt
 url-address-bearer environment: -
                 times in the output: token 0, user 0, password 0
                 ended 0.52 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
-                server: <repo>/.venv/bin/python server.py 52010 url-address-bearer.mode
+                server: <repo>/.venv/bin/python server.py 54394 url-address-bearer.mode
                 keys: -
                 screens: url-address-bearer.1.txt to url-address-bearer.1.txt
+interval-1      interval '-inf': 0 requests of any kind
+                ended 0.18 s after its start; exit status 2, traceback False
+                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:54408 '--poll-interval=-inf'; auth none
+                server: <repo>/.venv/bin/python server.py 54408 interval-1.mode
+                keys: -
+                screens: interval-1.1.txt to interval-1.1.txt
 redirect        the credential is not in the output
                 requests: 1
-                ended 0.39 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:51972 --auth-mode api-key; auth api-key
-                server: <repo>/.venv/bin/python server.py 51972 redirect.mode
+                ended 0.36 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:54373 --auth-mode api-key; auth api-key
+                server: <repo>/.venv/bin/python server.py 54373 redirect.mode
                 keys: q
                 screens: redirect.1.txt to redirect.2.txt
-url-port-bearer environment: -
-                times in the output: token 0, user 0, password 0
-                ended 0.55 s after its start; exit status 1, traceback False
-                tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
-                server: <repo>/.venv/bin/python server.py 52026 url-port-bearer.mode
-                keys: -
-                screens: url-port-bearer.1.txt to url-port-bearer.1.txt
 redirect-bearer the credential is not in the output
                 requests: 1
-                ended 0.38 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:51992 --auth-mode bearer; auth bearer
-                server: <repo>/.venv/bin/python server.py 51992 redirect-bearer.mode
+                ended 0.36 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:54387 --auth-mode bearer; auth bearer
+                server: <repo>/.venv/bin/python server.py 54387 redirect-bearer.mode
                 keys: q
                 screens: redirect-bearer.1.txt to redirect-bearer.2.txt
+url-port-bearer environment: -
+                times in the output: token 0, user 0, password 0
+                ended 0.39 s after its start; exit status 1, traceback False
+                tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
+                server: <repo>/.venv/bin/python server.py 54413 url-port-bearer.mode
+                keys: -
+                screens: url-port-bearer.1.txt to url-port-bearer.1.txt
 interval-2      interval '1e-9': 0 requests of any kind
-                ended 0.25 s after its start; exit status 2, traceback False
-                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:52040 '--poll-interval=1e-9'; auth none
-                server: <repo>/.venv/bin/python server.py 52040 interval-2.mode
+                ended 0.23 s after its start; exit status 2, traceback False
+                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:54426 '--poll-interval=1e-9'; auth none
+                server: <repo>/.venv/bin/python server.py 54426 interval-2.mode
                 keys: -
                 screens: interval-2.1.txt to interval-2.1.txt
 url-address-api-key environment: -
                 times in the output: token 0, user 0, password 0
-                ended 0.48 s after its start; exit status 1, traceback False
+                ended 0.41 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
-                server: <repo>/.venv/bin/python server.py 52043 url-address-api-key.mode
+                server: <repo>/.venv/bin/python server.py 54421 url-address-api-key.mode
                 keys: -
                 screens: url-address-api-key.1.txt to url-address-api-key.1.txt
 url-login-bearer environment: -
                 times in the output: token 0, user 0, password 0
-                ended 0.55 s after its start; exit status 1, traceback False
+                ended 0.41 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
-                server: <repo>/.venv/bin/python server.py 52051 url-login-bearer.mode
+                server: <repo>/.venv/bin/python server.py 54431 url-login-bearer.mode
                 keys: -
                 screens: url-login-bearer.1.txt to url-login-bearer.1.txt
 interval-3      interval 'nan': 0 requests of any kind
-                ended 0.28 s after its start; exit status 2, traceback False
-                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:52059 '--poll-interval=nan'; auth none
-                server: <repo>/.venv/bin/python server.py 52059 interval-3.mode
+                ended 0.23 s after its start; exit status 2, traceback False
+                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:54450 '--poll-interval=nan'; auth none
+                server: <repo>/.venv/bin/python server.py 54450 interval-3.mode
                 keys: -
                 screens: interval-3.1.txt to interval-3.1.txt
-url-xn-bearer   environment: -
-                times in the output: token 0, user 0, password 0
-                ended 0.54 s after its start; exit status 1, traceback False
-                tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
-                server: <repo>/.venv/bin/python server.py 52065 url-xn-bearer.mode
-                keys: -
-                screens: url-xn-bearer.1.txt to url-xn-bearer.1.txt
 url-port-api-key environment: -
                 times in the output: token 0, user 0, password 0
-                ended 0.60 s after its start; exit status 1, traceback False
+                ended 0.43 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
-                server: <repo>/.venv/bin/python server.py 52056 url-port-api-key.mode
+                server: <repo>/.venv/bin/python server.py 54438 url-port-api-key.mode
                 keys: -
                 screens: url-port-api-key.1.txt to url-port-api-key.1.txt
-loading         request: start 1798368024.870 4 drip-r1 /introspection/workflows/r1; Down pressed at 1798368024.852, the Inspector read 0.10 s later
-                ended 0.42 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:51954; auth none
-                server: <repo>/.venv/bin/python server.py 51954 loading.mode
-                keys: p Tab 5 1 Tab Tab Down 5 q
-                screens: loading.1.txt to loading.3.txt
-interval-4      interval '0': 0 requests of any kind
-                ended 0.28 s after its start; exit status 2, traceback False
-                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:52087 '--poll-interval=0'; auth none
-                server: <repo>/.venv/bin/python server.py 52087 interval-4.mode
+url-xn-bearer   environment: -
+                times in the output: token 0, user 0, password 0
+                ended 0.46 s after its start; exit status 1, traceback False
+                tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
+                server: <repo>/.venv/bin/python server.py 54442 url-xn-bearer.mode
                 keys: -
-                screens: interval-4.1.txt to interval-4.1.txt
+                screens: url-xn-bearer.1.txt to url-xn-bearer.1.txt
 url-address-none environment: -
                 times in the output: token 0, user 0, password 0
-                ended 0.68 s after its start; exit status 1, traceback False
+                ended 0.45 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL"; auth none
-                server: <repo>/.venv/bin/python server.py 52073 url-address-none.mode
+                server: <repo>/.venv/bin/python server.py 54456 url-address-none.mode
                 keys: -
                 screens: url-address-none.1.txt to url-address-none.1.txt
+interval-4      interval '0': 0 requests of any kind
+                ended 0.22 s after its start; exit status 2, traceback False
+                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:54467 '--poll-interval=0'; auth none
+                server: <repo>/.venv/bin/python server.py 54467 interval-4.mode
+                keys: -
+                screens: interval-4.1.txt to interval-4.1.txt
+loading         request: start 1798373146.822 4 drip-r1 /introspection/workflows/r1; Down pressed at 1798373146.784, the Inspector read 0.11 s later
+                ended 0.41 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:54339; auth none
+                server: <repo>/.venv/bin/python server.py 54339 loading.mode
+                keys: p Tab 5 1 Tab Tab Down 5 q
+                screens: loading.1.txt to loading.3.txt
 url-login-api-key environment: -
                 times in the output: token 0, user 0, password 0
-                ended 0.66 s after its start; exit status 1, traceback False
+                ended 0.48 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
-                server: <repo>/.venv/bin/python server.py 52083 url-login-api-key.mode
+                server: <repo>/.venv/bin/python server.py 54461 url-login-api-key.mode
                 keys: -
                 screens: url-login-api-key.1.txt to url-login-api-key.1.txt
-interval-5      interval 'inf': 0 requests of any kind
-                ended 0.23 s after its start; exit status 2, traceback False
-                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:52108 '--poll-interval=inf'; auth none
-                server: <repo>/.venv/bin/python server.py 52108 interval-5.mode
-                keys: -
-                screens: interval-5.1.txt to interval-5.1.txt
 url-port-none   environment: -
                 times in the output: token 0, user 0, password 0
-                ended 0.59 s after its start; exit status 1, traceback False
+                ended 0.55 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL"; auth none
-                server: <repo>/.venv/bin/python server.py 52100 url-port-none.mode
+                server: <repo>/.venv/bin/python server.py 54471 url-port-none.mode
                 keys: -
                 screens: url-port-none.1.txt to url-port-none.1.txt
+interval-5      interval 'inf': 0 requests of any kind
+                ended 0.29 s after its start; exit status 2, traceback False
+                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:54488 '--poll-interval=inf'; auth none
+                server: <repo>/.venv/bin/python server.py 54488 interval-5.mode
+                keys: -
+                screens: interval-5.1.txt to interval-5.1.txt
 url-xn-api-key  environment: -
                 times in the output: token 0, user 0, password 0
-                ended 0.69 s after its start; exit status 1, traceback False
+                ended 0.55 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
-                server: <repo>/.venv/bin/python server.py 52097 url-xn-api-key.mode
+                server: <repo>/.venv/bin/python server.py 54479 url-xn-api-key.mode
                 keys: -
                 screens: url-xn-api-key.1.txt to url-xn-api-key.1.txt
-token-wide-bearer environment: CANTUS_SERVE_BEARER_TOKEN, CANTUS_SERVE_API_KEY
-                times in the output: token 0, user 0, password 0
-                ended 0.63 s after its start; exit status 1, traceback False
-                tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
-                server: <repo>/.venv/bin/python server.py 52112 token-wide-bearer.mode
-                keys: -
-                screens: token-wide-bearer.1.txt to token-wide-bearer.1.txt
-interval-6      interval 'abc': 0 requests of any kind
-                ended 0.23 s after its start; exit status 2, traceback False
-                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:52133 '--poll-interval=abc'; auth none
-                server: <repo>/.venv/bin/python server.py 52133 interval-6.mode
-                keys: -
-                screens: interval-6.1.txt to interval-6.1.txt
 token-space-bearer environment: CANTUS_SERVE_BEARER_TOKEN, CANTUS_SERVE_API_KEY
                 times in the output: token 0, user 0, password 0
-                ended 0.55 s after its start; exit status 1, traceback False
+                ended 0.46 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
-                server: <repo>/.venv/bin/python server.py 52122 token-space-bearer.mode
+                server: <repo>/.venv/bin/python server.py 54501 token-space-bearer.mode
                 keys: -
                 screens: token-space-bearer.1.txt to token-space-bearer.1.txt
+token-wide-bearer environment: CANTUS_SERVE_BEARER_TOKEN, CANTUS_SERVE_API_KEY
+                times in the output: token 0, user 0, password 0
+                ended 0.56 s after its start; exit status 1, traceback False
+                tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
+                server: <repo>/.venv/bin/python server.py 54487 token-wide-bearer.mode
+                keys: -
+                screens: token-wide-bearer.1.txt to token-wide-bearer.1.txt
 url-login-none  environment: -
                 times in the output: token 0, user 0, password 0
-                ended 0.53 s after its start; exit status 1, traceback False
+                ended 0.51 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL"; auth none
-                server: <repo>/.venv/bin/python server.py 52127 url-login-none.mode
+                server: <repo>/.venv/bin/python server.py 54495 url-login-none.mode
                 keys: -
                 screens: url-login-none.1.txt to url-login-none.1.txt
-interval-7      interval '': 0 requests of any kind
-                ended 0.36 s after its start; exit status 2, traceback False
-                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:52156 '--poll-interval='; auth none
-                server: <repo>/.venv/bin/python server.py 52156 interval-7.mode
+interval-6      interval 'abc': 0 requests of any kind
+                ended 0.20 s after its start; exit status 2, traceback False
+                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:54514 '--poll-interval=abc'; auth none
+                server: <repo>/.venv/bin/python server.py 54514 interval-6.mode
                 keys: -
-                screens: interval-7.1.txt to interval-7.1.txt
+                screens: interval-6.1.txt to interval-6.1.txt
 url-xn-none     environment: -
                 times in the output: token 0, user 0, password 0
-                ended 0.77 s after its start; exit status 1, traceback False
+                ended 0.48 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL"; auth none
-                server: <repo>/.venv/bin/python server.py 52141 url-xn-none.mode
+                server: <repo>/.venv/bin/python server.py 54521 url-xn-none.mode
                 keys: -
                 screens: url-xn-none.1.txt to url-xn-none.1.txt
 proxy-socks5-bearer environment: ALL_PROXY
                 times in the output: token 0, user 0, password 0
-                ended 0.75 s after its start; exit status 1, traceback False
+                ended 0.49 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
-                server: <repo>/.venv/bin/python server.py 52146 proxy-socks5-bearer.mode
+                server: <repo>/.venv/bin/python server.py 54518 proxy-socks5-bearer.mode
                 keys: -
                 screens: proxy-socks5-bearer.1.txt to proxy-socks5-bearer.1.txt
+interval-7      interval '': 0 requests of any kind
+                ended 0.25 s after its start; exit status 2, traceback False
+                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:54551 '--poll-interval='; auth none
+                server: <repo>/.venv/bin/python server.py 54551 interval-7.mode
+                keys: -
+                screens: interval-7.1.txt to interval-7.1.txt
 token-wide-api-key environment: CANTUS_SERVE_BEARER_TOKEN, CANTUS_SERVE_API_KEY
                 times in the output: token 0, user 0, password 0
-                ended 0.63 s after its start; exit status 1, traceback False
+                ended 0.50 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
-                server: <repo>/.venv/bin/python server.py 52153 token-wide-api-key.mode
+                server: <repo>/.venv/bin/python server.py 54536 token-wide-api-key.mode
                 keys: -
                 screens: token-wide-api-key.1.txt to token-wide-api-key.1.txt
 token-space-api-key environment: CANTUS_SERVE_BEARER_TOKEN, CANTUS_SERVE_API_KEY
                 times in the output: token 0, user 0, password 0
-                ended 0.66 s after its start; exit status 1, traceback False
+                ended 0.51 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
-                server: <repo>/.venv/bin/python server.py 52162 token-space-api-key.mode
+                server: <repo>/.venv/bin/python server.py 54533 token-space-api-key.mode
                 keys: -
                 screens: token-space-api-key.1.txt to token-space-api-key.1.txt
 proxy-socks4-bearer environment: ALL_PROXY
                 times in the output: token 0, user 0, password 0
-                ended 0.71 s after its start; exit status 1, traceback False
+                ended 0.50 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
-                server: <repo>/.venv/bin/python server.py 52171 proxy-socks4-bearer.mode
+                server: <repo>/.venv/bin/python server.py 54541 proxy-socks4-bearer.mode
                 keys: -
                 screens: proxy-socks4-bearer.1.txt to proxy-socks4-bearer.1.txt
-proxy-exception-bearer environment: NO_PROXY
-                times in the output: token 0, user 0, password 0
-                ended 0.53 s after its start; exit status 1, traceback False
-                tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
-                server: <repo>/.venv/bin/python server.py 52191 proxy-exception-bearer.mode
-                keys: -
-                screens: proxy-exception-bearer.1.txt to proxy-exception-bearer.1.txt
 proxy-socks5-api-key environment: ALL_PROXY
                 times in the output: token 0, user 0, password 0
-                ended 0.53 s after its start; exit status 1, traceback False
+                ended 0.51 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
-                server: <repo>/.venv/bin/python server.py 52187 proxy-socks5-api-key.mode
+                server: <repo>/.venv/bin/python server.py 54557 proxy-socks5-api-key.mode
                 keys: -
                 screens: proxy-socks5-api-key.1.txt to proxy-socks5-api-key.1.txt
+proxy-exception-bearer environment: NO_PROXY
+                times in the output: token 0, user 0, password 0
+                ended 0.50 s after its start; exit status 1, traceback False
+                tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
+                server: <repo>/.venv/bin/python server.py 54562 proxy-exception-bearer.mode
+                keys: -
+                screens: proxy-exception-bearer.1.txt to proxy-exception-bearer.1.txt
+proxy-socks4-api-key environment: ALL_PROXY
+                times in the output: token 0, user 0, password 0
+                ended 0.48 s after its start; exit status 1, traceback False
+                tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
+                server: <repo>/.venv/bin/python server.py 54577 proxy-socks4-api-key.mode
+                keys: -
+                screens: proxy-socks4-api-key.1.txt to proxy-socks4-api-key.1.txt
 proxy-password-bearer environment: HTTP_PROXY
                 times in the output: token 0, user 0, password 0
-                ended 0.61 s after its start; exit status 1, traceback False
+                ended 0.54 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
-                server: <repo>/.venv/bin/python server.py 52201 proxy-password-bearer.mode
+                server: <repo>/.venv/bin/python server.py 54575 proxy-password-bearer.mode
                 keys: -
                 screens: proxy-password-bearer.1.txt to proxy-password-bearer.1.txt
 cert-missing-bearer environment: SSL_CERT_FILE
                 times in the output: token 0, user 0, password 0
-                ended 0.59 s after its start; exit status 1, traceback False
+                ended 0.53 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
-                server: <repo>/.venv/bin/python server.py 52208 cert-missing-bearer.mode
+                server: <repo>/.venv/bin/python server.py 54583 cert-missing-bearer.mode
                 keys: -
                 screens: cert-missing-bearer.1.txt to cert-missing-bearer.1.txt
-proxy-socks4-api-key environment: ALL_PROXY
-                times in the output: token 0, user 0, password 0
-                ended 0.58 s after its start; exit status 1, traceback False
-                tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
-                server: <repo>/.venv/bin/python server.py 52214 proxy-socks4-api-key.mode
-                keys: -
-                screens: proxy-socks4-api-key.1.txt to proxy-socks4-api-key.1.txt
-real-server     Tool calls answered [200, 500]
-                ended 0.49 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:51968 --auth-mode bearer; auth bearer
-                server: cantus serve --registry-import probe_registry:registry --port 51968 --auth-mode bearer
-                keys: 2 3 4 1 Tab 5 1 Tab Tab Down 5 q
-                screens: real-server.1.txt to real-server.7.txt
 proxy-socks5-none environment: ALL_PROXY
                 times in the output: token 0, user 0, password 0
-                ended 0.73 s after its start; exit status 1, traceback False
+                ended 0.57 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL"; auth none
-                server: <repo>/.venv/bin/python server.py 52231 proxy-socks5-none.mode
+                server: <repo>/.venv/bin/python server.py 54599 proxy-socks5-none.mode
                 keys: -
                 screens: proxy-socks5-none.1.txt to proxy-socks5-none.1.txt
 proxy-exception-api-key environment: NO_PROXY
                 times in the output: token 0, user 0, password 0
-                ended 0.73 s after its start; exit status 1, traceback False
+                ended 0.58 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
-                server: <repo>/.venv/bin/python server.py 52228 proxy-exception-api-key.mode
+                server: <repo>/.venv/bin/python server.py 54603 proxy-exception-api-key.mode
                 keys: -
                 screens: proxy-exception-api-key.1.txt to proxy-exception-api-key.1.txt
-proxy-password-api-key environment: HTTP_PROXY
-                times in the output: token 0, user 0, password 0
-                ended 0.69 s after its start; exit status 1, traceback False
-                tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
-                server: <repo>/.venv/bin/python server.py 52263 proxy-password-api-key.mode
-                keys: -
-                screens: proxy-password-api-key.1.txt to proxy-password-api-key.1.txt
 cert-missing-api-key environment: SSL_CERT_FILE
                 times in the output: token 0, user 0, password 0
-                ended 0.70 s after its start; exit status 1, traceback False
+                ended 0.52 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
-                server: <repo>/.venv/bin/python server.py 52278 cert-missing-api-key.mode
+                server: <repo>/.venv/bin/python server.py 54623 cert-missing-api-key.mode
                 keys: -
                 screens: cert-missing-api-key.1.txt to cert-missing-api-key.1.txt
-proxy-socks4-none environment: ALL_PROXY
-                times in the output: token 0, user 0, password 0
-                ended 0.67 s after its start; exit status 1, traceback False
-                tui: cantus tui --url "$PROBE_URL"; auth none
-                server: <repo>/.venv/bin/python server.py 52288 proxy-socks4-none.mode
-                keys: -
-                screens: proxy-socks4-none.1.txt to proxy-socks4-none.1.txt
-proxy-exception-none environment: NO_PROXY
-                times in the output: token 0, user 0, password 0
-                ended 0.53 s after its start; exit status 1, traceback False
-                tui: cantus tui --url "$PROBE_URL"; auth none
-                server: <repo>/.venv/bin/python server.py 52325 proxy-exception-none.mode
-                keys: -
-                screens: proxy-exception-none.1.txt to proxy-exception-none.1.txt
-cert-empty-bearer environment: SSL_CERT_FILE
+proxy-password-api-key environment: HTTP_PROXY
                 times in the output: token 0, user 0, password 0
                 ended 0.55 s after its start; exit status 1, traceback False
+                tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
+                server: <repo>/.venv/bin/python server.py 54618 proxy-password-api-key.mode
+                keys: -
+                screens: proxy-password-api-key.1.txt to proxy-password-api-key.1.txt
+proxy-socks4-none environment: ALL_PROXY
+                times in the output: token 0, user 0, password 0
+                ended 0.60 s after its start; exit status 1, traceback False
+                tui: cantus tui --url "$PROBE_URL"; auth none
+                server: <repo>/.venv/bin/python server.py 54613 proxy-socks4-none.mode
+                keys: -
+                screens: proxy-socks4-none.1.txt to proxy-socks4-none.1.txt
+real-server     Tool calls answered [200, 500]
+                ended 0.37 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:54351 --auth-mode bearer; auth bearer
+                server: cantus serve --registry-import probe_registry:registry --port 54351 --auth-mode bearer
+                keys: 2 3 4 1 Tab 5 1 Tab Tab Down 5 q
+                screens: real-server.1.txt to real-server.7.txt
+cert-empty-bearer environment: SSL_CERT_FILE
+                times in the output: token 0, user 0, password 0
+                ended 0.60 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
-                server: <repo>/.venv/bin/python server.py 52332 cert-empty-bearer.mode
+                server: <repo>/.venv/bin/python server.py 54680 cert-empty-bearer.mode
                 keys: -
                 screens: cert-empty-bearer.1.txt to cert-empty-bearer.1.txt
+proxy-exception-none environment: NO_PROXY
+                times in the output: token 0, user 0, password 0
+                ended 0.59 s after its start; exit status 1, traceback False
+                tui: cantus tui --url "$PROBE_URL"; auth none
+                server: <repo>/.venv/bin/python server.py 54690 proxy-exception-none.mode
+                keys: -
+                screens: proxy-exception-none.1.txt to proxy-exception-none.1.txt
 proxy-password-none environment: HTTP_PROXY
                 times in the output: token 0, user 0, password 0
-                ended 0.57 s after its start; exit status 1, traceback False
+                ended 0.54 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL"; auth none
-                server: <repo>/.venv/bin/python server.py 52355 proxy-password-none.mode
+                server: <repo>/.venv/bin/python server.py 54708 proxy-password-none.mode
                 keys: -
                 screens: proxy-password-none.1.txt to proxy-password-none.1.txt
-interval-8      6 digit presses, slowest 0.14 s
-                interval '0.01': 32 refreshes in 2.1 s
-                ended 0.41 s after q; exit status 0, traceback False
-                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:52182 '--poll-interval=0.01'; auth none
-                server: <repo>/.venv/bin/python server.py 52182 interval-8.mode
-                keys: 3 1 3 1 2 1 q
-                screens: interval-8.1.txt to interval-8.2.txt, interval-8.presses.txt
 cert-missing-none environment: SSL_CERT_FILE
                 times in the output: token 0, user 0, password 0
-                ended 0.52 s after its start; exit status 1, traceback False
+                ended 0.55 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL"; auth none
-                server: <repo>/.venv/bin/python server.py 52370 cert-missing-none.mode
+                server: <repo>/.venv/bin/python server.py 54702 cert-missing-none.mode
                 keys: -
                 screens: cert-missing-none.1.txt to cert-missing-none.1.txt
-late-answer     late request: start 1798368024.902 6 late-r0 /introspection/workflows/r0; Down pressed at 1798368024.925
-                Inspector showed ['r1']
-                ended 0.35 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:51948; auth none
-                server: <repo>/.venv/bin/python server.py 51948 late-answer.mode
-                keys: Tab Down 5 q
-                screens: late-answer.1.txt to late-answer.13.txt
+interval-8      6 digit presses, slowest 0.09 s
+                interval '0.01': 34 refreshes in 1.9 s
+                ended 0.32 s after q; exit status 0, traceback False
+                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:54570 '--poll-interval=0.01'; auth none
+                server: <repo>/.venv/bin/python server.py 54570 interval-8.mode
+                keys: 3 1 3 1 2 1 q
+                screens: interval-8.1.txt to interval-8.2.txt, interval-8.presses.txt
 cert-empty-api-key environment: SSL_CERT_FILE
                 times in the output: token 0, user 0, password 0
-                ended 0.38 s after its start; exit status 1, traceback False
+                ended 0.33 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
-                server: <repo>/.venv/bin/python server.py 52383 cert-empty-api-key.mode
+                server: <repo>/.venv/bin/python server.py 54763 cert-empty-api-key.mode
                 keys: -
                 screens: cert-empty-api-key.1.txt to cert-empty-api-key.1.txt
 proxy-port-bearer environment: HTTP_PROXY
                 times in the output: token 0, user 0, password 0
-                ended 0.93 s after its start; exit status 1, traceback True
+                ended 0.92 s after its start; exit status 1, traceback True
                 tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
-                server: <repo>/.venv/bin/python server.py 52342 proxy-port-bearer.mode
+                server: <repo>/.venv/bin/python server.py 54720 proxy-port-bearer.mode
                 keys: -
                 screens: proxy-port-bearer.1.txt to proxy-port-bearer.1.txt
 cert-empty-none environment: SSL_CERT_FILE
                 times in the output: token 0, user 0, password 0
-                ended 0.31 s after its start; exit status 1, traceback False
+                ended 0.32 s after its start; exit status 1, traceback False
                 tui: cantus tui --url "$PROBE_URL"; auth none
-                server: <repo>/.venv/bin/python server.py 52395 cert-empty-none.mode
+                server: <repo>/.venv/bin/python server.py 54776 cert-empty-none.mode
                 keys: -
                 screens: cert-empty-none.1.txt to cert-empty-none.1.txt
+late-answer     late request: start 1798373147.062 6 late-r0 /introspection/workflows/r0; Down pressed at 1798373147.086
+                Inspector showed ['r1']
+                ended 0.29 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:54336; auth none
+                server: <repo>/.venv/bin/python server.py 54336 late-answer.mode
+                keys: Tab Down 5 q
+                screens: late-answer.1.txt to late-answer.14.txt
 proxy-port-api-key environment: HTTP_PROXY
                 times in the output: token 0, user 0, password 0
-                ended 0.66 s after its start; exit status 1, traceback True
+                ended 0.65 s after its start; exit status 1, traceback True
                 tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
-                server: <repo>/.venv/bin/python server.py 52398 proxy-port-api-key.mode
+                server: <repo>/.venv/bin/python server.py 54780 proxy-port-api-key.mode
                 keys: -
                 screens: proxy-port-api-key.1.txt to proxy-port-api-key.1.txt
 proxy-port-none environment: HTTP_PROXY
                 times in the output: token 0, user 0, password 0
-                ended 0.66 s after its start; exit status 1, traceback True
+                ended 0.62 s after its start; exit status 1, traceback True
                 tui: cantus tui --url "$PROBE_URL"; auth none
-                server: <repo>/.venv/bin/python server.py 52408 proxy-port-none.mode
+                server: <repo>/.venv/bin/python server.py 54790 proxy-port-none.mode
                 keys: -
                 screens: proxy-port-none.1.txt to proxy-port-none.1.txt
-interval-9      6 digit presses, slowest 0.07 s
-                interval '1e300': 1 refreshes in 1.4 s
-                ended 0.30 s after q; exit status 0, traceback False
-                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:52389 '--poll-interval=1e300'; auth none
-                server: <repo>/.venv/bin/python server.py 52389 interval-9.mode
+interval-9      6 digit presses, slowest 0.04 s
+                interval '1e300': 1 refreshes in 1.5 s
+                ended 0.28 s after q; exit status 0, traceback False
+                tui: exec perl -e 'alarm 25; exec @ARGV or exit 127' cantus tui --url http://127.0.0.1:54771 '--poll-interval=1e300'; auth none
+                server: <repo>/.venv/bin/python server.py 54771 interval-9.mode
                 keys: 3 1 3 1 2 1 q
                 screens: interval-9.1.txt to interval-9.2.txt, interval-9.presses.txt
-control         27 digit presses, slowest 0.08 s
-                request: start 1798368031.855 1 fast /introspection
-                ended 0.29 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:52415; auth none
-                server: <repo>/.venv/bin/python server.py 52415 control.mode
+control         27 digit presses, slowest 0.09 s
+                request: start 1798373153.215 1 fast /introspection
+                ended 0.30 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:54795; auth none
+                server: <repo>/.venv/bin/python server.py 54795 control.mode
                 keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 q
                 screens: control.1.txt to control.2.txt, control.presses.txt
-chunks          20 digit presses, slowest 0.35 s
-                request: start 1798368039.730 4 chunks /introspection
+chunks          20 digit presses, slowest 0.33 s
+                request: start 1798373161.135 4 chunks /introspection
                 ended 0.30 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:52429; auth none
-                server: <repo>/.venv/bin/python server.py 52429 chunks.mode
+                tui: cantus tui --url http://127.0.0.1:54810; auth none
+                server: <repo>/.venv/bin/python server.py 54810 chunks.mode
                 keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 q
                 screens: chunks.1.txt to chunks.2.txt, chunks.presses.txt
 informational   20 digit presses, slowest 0.18 s
-                request: start 1798368048.376 4 informational /introspection; texts read 5.4 s after it
-                ended 0.29 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:52447; auth none
-                server: <repo>/.venv/bin/python server.py 52447 informational.mode
+                request: start 1798373169.779 4 informational /introspection; texts read 5.5 s after it
+                ended 0.30 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:54829; auth none
+                server: <repo>/.venv/bin/python server.py 54829 informational.mode
                 keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 1 q
                 screens: informational.1.txt to informational.2.txt, informational.presses.txt
 spaces          27 digit presses, slowest 0.08 s
-                request: start 1798368056.564 4 spaces /introspection
+                request: start 1798373178.040 4 spaces /introspection
                 ended 0.30 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:52460; auth none
-                server: <repo>/.venv/bin/python server.py 52460 spaces.mode
+                tui: cantus tui --url http://127.0.0.1:54840; auth none
+                server: <repo>/.venv/bin/python server.py 54840 spaces.mode
                 keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 q
                 screens: spaces.1.txt to spaces.2.txt, spaces.presses.txt
-chunk-spaces    27 digit presses, slowest 0.06 s
-                request: start 1798368064.464 4 chunk-spaces /introspection
+chunk-spaces    26 digit presses, slowest 0.08 s
+                request: start 1798373185.903 4 chunk-spaces /introspection
                 ended 0.30 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:52479; auth none
-                server: <repo>/.venv/bin/python server.py 52479 chunk-spaces.mode
-                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 q
+                tui: cantus tui --url http://127.0.0.1:54858; auth none
+                server: <repo>/.venv/bin/python server.py 54858 chunk-spaces.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 q
                 screens: chunk-spaces.1.txt to chunk-spaces.2.txt, chunk-spaces.presses.txt
-tiny            27 digit presses, slowest 0.13 s
-                request: start 1798368072.412 4 tiny /introspection
+tiny            27 digit presses, slowest 0.08 s
+                request: start 1798373193.679 4 tiny /introspection
                 ended 0.32 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:52498; auth none
-                server: <repo>/.venv/bin/python server.py 52498 tiny.mode
+                tui: cantus tui --url http://127.0.0.1:54875; auth none
+                server: <repo>/.venv/bin/python server.py 54875 tiny.mode
                 keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 q
                 screens: tiny.1.txt to tiny.2.txt, tiny.presses.txt
 product         26 digit presses, slowest 0.10 s
-                request: start 1798368080.237 4 product /introspection
-                ended 0.29 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:52514; auth none
-                server: <repo>/.venv/bin/python server.py 52514 product.mode
+                request: start 1798373201.533 4 product /introspection
+                ended 0.30 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:54891; auth none
+                server: <repo>/.venv/bin/python server.py 54891 product.mode
                 keys: 4 1 4 1 2 1 4 1 4 1 3 1 4 1 4 1 5 1 4 1 4 1 2 1 4 1 4 q
                 screens: product.1.txt to product.2.txt, product.presses.txt
-collide         27 digit presses, slowest 0.08 s
-                request: start 1798368088.048 4 collide /introspection
-                ended 0.29 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:52533; auth none
-                server: <repo>/.venv/bin/python server.py 52533 collide.mode
-                keys: 4 1 4 1 2 1 4 1 4 1 3 1 4 1 4 1 5 1 4 1 4 1 2 1 4 1 4 4 q
-                screens: collide.1.txt to collide.2.txt, collide.presses.txt
-label-small     26 digit presses, slowest 0.09 s
-                request: start 1798368095.815 4 label-small /introspection
-                ended 0.33 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:52555; auth none
-                server: <repo>/.venv/bin/python server.py 52555 label-small.mode
+collide         26 digit presses, slowest 0.11 s
+                request: start 1798373209.327 4 collide /introspection
+                ended 0.30 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:54909; auth none
+                server: <repo>/.venv/bin/python server.py 54909 collide.mode
                 keys: 4 1 4 1 2 1 4 1 4 1 3 1 4 1 4 1 5 1 4 1 4 1 2 1 4 1 4 q
+                screens: collide.1.txt to collide.2.txt, collide.presses.txt
+label-small     27 digit presses, slowest 0.10 s
+                request: start 1798373217.094 4 label-small /introspection
+                ended 0.31 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:54926; auth none
+                server: <repo>/.venv/bin/python server.py 54926 label-small.mode
+                keys: 4 1 4 1 2 1 4 1 4 1 3 1 4 1 4 1 5 1 4 1 4 1 2 1 4 1 4 4 q
                 screens: label-small.1.txt to label-small.2.txt, label-small.presses.txt
-wide            27 digit presses, slowest 0.09 s
-                request: start 1798368103.610 4 wide /introspection
+wide            26 digit presses, slowest 0.10 s
+                request: start 1798373224.910 4 wide /introspection
                 ended 0.33 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:52576; auth none
-                server: <repo>/.venv/bin/python server.py 52576 wide.mode
-                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 2 q
+                tui: cantus tui --url http://127.0.0.1:54944; auth none
+                server: <repo>/.venv/bin/python server.py 54944 wide.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 2 q
                 screens: wide.1.txt to wide.3.txt, wide.presses.txt
 wide-inspector  26 digit presses, slowest 0.10 s
-                request: start 1798368111.517 6 wide /introspection/workflows/r0
-                ended 0.33 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:52599; auth none
-                server: <repo>/.venv/bin/python server.py 52599 wide-inspector.mode
+                request: start 1798373232.777 6 wide /introspection/workflows/r0
+                ended 0.32 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:54963; auth none
+                server: <repo>/.venv/bin/python server.py 54963 wide-inspector.mode
                 keys: 5 1 5 1 2 1 5 1 5 1 3 1 5 1 5 1 4 1 5 1 5 1 2 1 5 1 5 q
                 screens: wide-inspector.1.txt to wide-inspector.2.txt, wide-inspector.presses.txt
-wide-cell       26 digit presses, slowest 0.14 s
-                request: start 1798368119.378 4 wide-cell /introspection
+wide-cell       26 digit presses, slowest 0.13 s
+                request: start 1798373240.709 4 wide-cell /introspection
                 ended 0.32 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:52618; auth none
-                server: <repo>/.venv/bin/python server.py 52618 wide-cell.mode
+                tui: cantus tui --url http://127.0.0.1:54982; auth none
+                server: <repo>/.venv/bin/python server.py 54982 wide-cell.mode
                 keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 q
                 screens: wide-cell.1.txt to wide-cell.2.txt, wide-cell.presses.txt
-wide-cell-del   26 digit presses, slowest 0.13 s
-                request: start 1798368127.171 4 wide-cell-del /introspection
+wide-cell-del   27 digit presses, slowest 0.07 s
+                request: start 1798373248.563 4 wide-cell-del /introspection
                 ended 0.33 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:52637; auth none
-                server: <repo>/.venv/bin/python server.py 52637 wide-cell-del.mode
-                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 q
+                tui: cantus tui --url http://127.0.0.1:55000; auth none
+                server: <repo>/.venv/bin/python server.py 55000 wide-cell-del.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 q
                 screens: wide-cell-del.1.txt to wide-cell-del.2.txt, wide-cell-del.presses.txt
-wide-text       20 digit presses, slowest 0.30 s
-                request: start 1798368135.255 6 wide-text /introspection/workflows/r0
-                ended 0.34 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:52656; auth none
-                server: <repo>/.venv/bin/python server.py 52656 wide-text.mode
+wide-text       20 digit presses, slowest 0.32 s
+                request: start 1798373256.746 6 wide-text /introspection/workflows/r0
+                ended 0.32 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:55017; auth none
+                server: <repo>/.venv/bin/python server.py 55017 wide-text.mode
                 keys: 5 1 5 1 2 1 5 1 5 1 3 1 5 1 5 1 4 1 5 1 5 q
                 screens: wide-text.1.txt to wide-text.2.txt, wide-text.presses.txt
-wide-permissions 20 digit presses, slowest 0.43 s
-                request: start 1798368144.868 4 wide-text /introspection
-                ended 0.35 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:52677; auth none
-                server: <repo>/.venv/bin/python server.py 52677 wide-permissions.mode
+wide-permissions 20 digit presses, slowest 0.42 s
+                request: start 1798373266.280 4 wide-text /introspection
+                ended 0.32 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:55038; auth none
+                server: <repo>/.venv/bin/python server.py 55038 wide-permissions.mode
                 keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 4 q
                 screens: wide-permissions.1.txt to wide-permissions.3.txt, wide-permissions.presses.txt
-many-cells      20 digit presses, slowest 0.53 s
-                request: start 1798368154.397 5 many-cells /introspection
-                ended 0.45 s after q; exit status 0, traceback False
-                tui: cantus tui --url http://127.0.0.1:52698; auth none
-                server: <repo>/.venv/bin/python server.py 52698 many-cells.mode
+many-cells      20 digit presses, slowest 0.48 s
+                request: start 1798373275.816 5 many-cells /introspection
+                ended 0.69 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:55059; auth none
+                server: <repo>/.venv/bin/python server.py 55059 many-cells.mode
                 keys: Tab Down 5 1 5 1 2 1 5 1 5 1 3 1 5 1 5 1 4 1 5 1 5 q
                 screens: many-cells.1.txt to many-cells.3.txt, many-cells.presses.txt
-tls-usual       33 digit presses, slowest 0.08 s
+tls-usual       32 digit presses, slowest 0.06 s
                 requests for /introspection: 4
-                ended 0.28 s after q; exit status 0, traceback False
-                tui: cantus tui --url https://127.0.0.1:52721; auth none
-                server: <repo>/.venv/bin/python tls_server.py 52721 tls-usual.mode <workdir>
-                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 q
+                ended 0.30 s after q; exit status 0, traceback False
+                tui: cantus tui --url https://127.0.0.1:55080; auth none
+                server: <repo>/.venv/bin/python tls_server.py 55080 tls-usual.mode <workdir>
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 4 1 3 1 q
                 screens: tls-usual.1.txt to tls-usual.2.txt, tls-usual.presses.txt
-tls-dhe         36 digit presses, slowest 0.06 s
+tls-dhe         35 digit presses, slowest 0.06 s
                 requests for /introspection: 2
-                ended 0.28 s after q; exit status 0, traceback False
-                tui: cantus tui --url https://127.0.0.1:52743; auth none
-                server: <repo>/.venv/bin/python tls_server.py 52743 tls-dhe.mode <workdir>
+                ended 0.29 s after q; exit status 0, traceback False
+                tui: cantus tui --url https://127.0.0.1:55099; auth none
+                server: <repo>/.venv/bin/python tls_server.py 55099 tls-dhe.mode <workdir>
                 keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 q
                 screens: tls-dhe.1.txt to tls-dhe.2.txt, tls-dhe.presses.txt
-tls-dhe-close   36 digit presses, slowest 0.05 s
+tls-dhe-close   36 digit presses, slowest 0.04 s
                 requests for /introspection: 2
-                ended 0.30 s after q; exit status 0, traceback False
-                tui: cantus tui --url https://127.0.0.1:52755; auth none
-                server: <repo>/.venv/bin/python tls_server.py 52755 tls-dhe-close.mode <workdir>
+                ended 0.29 s after q; exit status 0, traceback False
+                tui: cantus tui --url https://127.0.0.1:55112; auth none
+                server: <repo>/.venv/bin/python tls_server.py 55112 tls-dhe-close.mode <workdir>
                 keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 q
                 screens: tls-dhe-close.1.txt to tls-dhe-close.2.txt, tls-dhe-close.presses.txt
-tls-dhe-proxy   36 digit presses, slowest 0.06 s
-                requests for /introspection: 2; HTTP_PROXY=https://127.0.0.1:52768
+tls-dhe-proxy   35 digit presses, slowest 0.08 s
+                requests for /introspection: 2; HTTP_PROXY=https://127.0.0.1:55125
                 ended 0.30 s after q; exit status 0, traceback False
                 tui: cantus tui --url http://probe.invalid; auth none
-                server: <repo>/.venv/bin/python tls_server.py 52768 tls-dhe-proxy.mode <workdir>
+                server: <repo>/.venv/bin/python tls_server.py 55125 tls-dhe-proxy.mode <workdir>
                 keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 q
                 screens: tls-dhe-proxy.1.txt to tls-dhe-proxy.2.txt, tls-dhe-proxy.presses.txt
 
@@ -640,4 +640,4 @@ tls-usual       PASS
 tls-dhe         PASS
 tls-dhe-close   PASS
 tls-dhe-proxy   PASS
-{ 2.37 20.86 24.90 }
+{ 2.35 4.33 8.14 }
