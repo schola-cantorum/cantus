@@ -128,7 +128,7 @@ then wait.
 
 A finding closed by a ruling and not by a change of the spec records what the ruling lets through, in a
 sentence the user can judge. A row of `traceability.md` (after the last round, of the ticket's test
-plan) tries the worst input it allows.
+plan) tries a concrete adverse input that shows it.
 
 ## Security review
 
@@ -142,7 +142,8 @@ The parent captures the diff and persists the report; delegated reviewers stay r
 
 A rejection that rests on "no path does this" has been run by the main session, or is recorded in the
 report as "read only": triaged for this ticket, and taken up by the next chain analysis or release
-review. A check about credentials covers every auth mode.
+review. A check about credentials covers every auth mode. A note that a defect is "pre-existing"
+gets a disposition like a finding, before the PR opens.
 
 If this project's domain makes some findings expected rather than defects — a security-training
 range, a deliberately vulnerable fixture, a red-team target — define that distinction here before

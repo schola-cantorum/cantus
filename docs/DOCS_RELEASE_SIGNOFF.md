@@ -14,7 +14,7 @@ This is an operator runbook, kept in English only.
 
 - [ ] **Open the site in a browser.** Click through the built site in both languages. The automated gates do not look at the rendered pages — confirm with your own eyes that they render and the links work.
 
-- [ ] **Type each quickstart's commands.** In an empty folder and a clean shell, type them in the order of the page, exactly as written. Set `UV_FIND_LINKS` (for `pip`, `PIP_FIND_LINKS`) to the folder of the wheel to be released, so that they install that one, and check the installed version. Name what you did not run.
+- [ ] **Type each quickstart's commands.** In an empty folder and a clean shell, type them in the order of the page, exactly as written. Set `UV_FIND_LINKS` (for `pip`, `PIP_FIND_LINKS`) to the folder of the wheel to be released, so that they install that one, and check the installed version. A page that pins an older version on purpose (Colab, 0.7.1) is typed with its own pin. Name what did not run, and what failed.
 
 - [ ] **Confirm the documentation-layout decisions still hold.** Check that superseded legacy `docs/` pages remain redirect stubs (not re-grown duplicates) and that the `llms.txt` references in `docs/llms-txt.md` still point at real files. These are judgement calls that drift silently if no one watches them.
 

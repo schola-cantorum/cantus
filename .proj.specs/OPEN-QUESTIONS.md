@@ -1108,15 +1108,15 @@ case; epic 0002 now carries C2. Recorded by T-0031 from the retrospective's cand
 
 **Resolution of the others**, by T-0071, from the table of `.proj.specs/0005-tui-availability/review/retrospective.md` that the user adopted on 2026-12-27:
 - 1: a rule, `docs/agents/workflow.md`, stage 4 (P2 findings by id).
-- 7: closed with 1. Stage 6's rule on dispositions was there before; for suggestions of stage 7 and the push gate there is still no rule, and epic 0005 gave them one each without it.
+- 7: closed with 1. Stage 6's rule on dispositions was there before; for other suggestions of stage 7 and of the push gate there is still no rule, and epic 0005 gave them one each without it.
 - 3: done for the TUI (T-0051); no general rule, decided per epic at stage 4.
-- 8: a rule, `workflow.md`, stage 8: evidence names its commit, and later commits are listed with the checks they affect.
+- 8: a rule, `workflow.md`, stage 8: evidence names its commit, later commits are listed, and the record says why a check is not run again.
 - 12: the note is dropped; the status is compared at the close-out.
 - 13: closed as not reproducible; reopened when it returns.
 - 14: closed; the documentation harness exists and grew (`tests/docs/`).
-- 16: a rule, `workflow.md`, stage 6: an accepted cost names its unit and rate, also when it is "as before", and is named to the user at the merge.
+- 16: a rule, `docs/agents/review.md`, stage 7: a note that a defect is "pre-existing" gets a disposition before the PR opens. With it, `workflow.md`, stage 6: an accepted cost names its unit and rate, also when it is "as before".
 
-**Still open:** of observation 11 the challenger gate exists. Fact checks before the stage-5 gate, "the smallest change that meets the criterion", prototypes, a page-facts axis and scaling by ticket size are question C of `.proj.specs/0000-maintenance/reports/T-0071/rules.md`.
+**Still open:** of observation 11 the challenger gate exists. Fact checks before the stage-5 gate, "the smallest change that meets the criterion", prototypes, a page-facts axis and scaling by ticket size are questions C1 to C5 of `.proj.specs/0000-maintenance/reports/T-0071/rules.md`.
 
 **Reason.** At the stage-5 gate of T-0031 (2026-12-06) the user deferred the proposals below, which
 no numbered decision covered: each needs either a tool that does not exist yet or experience from
@@ -1150,7 +1150,7 @@ inferred:
 
 **Not blocked.** Epics 0002 and 0003; each proposal can still be taken up by a ticket that needs it.
 
-**Revisit when.** The user answers question C.
+**Revisit when.** The user answers questions C1 to C5.
 
 ---
 

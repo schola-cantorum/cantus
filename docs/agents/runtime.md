@@ -67,7 +67,7 @@ failure or a lost edit.
 `CLAUDE.md` imports `@AGENTS.md`; use `/memory` to inspect loaded instructions.
 Use `/skills` and `/agents` to inspect discovery after a fresh session. Project
 skills are real directories in `.claude/skills/`, tuned for Claude; edit them in place
-and run `python3 scripts/verify-project.py`. Existing user or managed
+and run `scripts/verify-project.py` as AGENTS.md shows. Existing user or managed
 permissions continue to apply; the template does not enable permission bypass.
 
 Project roles in `.claude/agents/`:
@@ -203,7 +203,7 @@ Do not transfer credentials or assume conversation history crosses products.
 
 ## Verification and updates
 
-Run `python3 scripts/verify-project.py` before handing a copy to another runtime.
+Run `scripts/verify-project.py` (interpreter: AGENTS.md) before handing a copy to another runtime.
 It checks local structure and portability, not model quality or pipeline completion.
 In cantus, `tests/` is the product test suite (see `AGENTS.md`); the template's own
 initialization tests are not present. Fresh sessions should confirm skills

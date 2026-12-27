@@ -149,9 +149,9 @@ provisional one, with the mutation record as it stands.
 For G rows, "Measured coverage" names the mutations run and their result.
 
 A limit that rests on a measured worst case names the input shapes tried and is measured at least on
-the lowest and the newest supported Python; before it goes to the user, a fresh agent with a shell
-tries to beat it. A test that asserts a time or an amount of memory names the systems and Pythons it
-holds on.
+the lowest and the newest supported Python; before it goes to the user, a fresh agent with a shell, or
+another person, tries to beat it. A test that asserts a time or an amount of memory names the systems
+and Pythons it holds on.
 
 **Gate:** test plan table approved before the loop starts; provisional coverage report table before
 stage 6, the final one before the PR opens. The approved table is committed as
@@ -167,13 +167,15 @@ Quality-only cleanup is a separate optional task; use a host-provided simplify
 command when available or review the proposed cleanup directly.
 
 Each finding gets a disposition: fixed (with the commit), moved to a ticket (with its id), or dropped
-(with the reason). A fix of behaviour also names its siblings: the other inputs, modes and callers of
-the same code, and whether each was checked. The findings and their dispositions are committed as
-`reports/<ticket-id>/stage6.md` next to the test plan before the PR opens.
+(with the reason). A disposition about behaviour, that of a dropped or moved finding too, names its
+siblings: the other inputs, modes and callers of the same code, and whether each was checked. The
+findings and their dispositions are committed as `reports/<ticket-id>/stage6.md` next to the test plan
+before the PR opens.
 
-A cost or risk that is accepted, at any stage, names its unit and how often that happens in the
-shipped program ("0.8 s per connection, three connections per refresh"), also when it is "as before",
-and is named to the user when the merge is asked for.
+A cost or risk that is accepted, at any stage, is named to the user when the merge is asked for. A
+cost names its unit and how often that happens in the shipped program ("0.8 s per connection, three
+connections per refresh"), also when it is "as before"; a risk without a rate names what triggers it
+and who is exposed.
 
 ## Stage 7 — Security review
 
@@ -189,9 +191,10 @@ stage 6's Spec axis. This review runs before the push, or before the merge
 when the fix is a commit an automated CI fixer pushed (stage 9). Commits that only change files under
 `.proj.*` need none.
 
-A fix of what that review finds gets another review when it changes code or tests, or what a shipped
-text says about behaviour; otherwise the record says that it was not reviewed again. From the third
-round on the main session also tells the user the count; the rule stays the same.
+An exception for later rounds: a fix of what that review finds gets another review only when it changes
+code or tests, or what a shipped text says about behaviour; otherwise the record says that it was not
+reviewed again. From the third round on the main session also tells the user the count; the rule stays
+the same.
 
 ## Stage 8 — End-to-end
 
@@ -213,8 +216,8 @@ surface, and saying so keeps it from being read as evidence about anything else.
 draws is judged on the drawn screen.
 
 A cited evidence file is tracked by Git (`*.log` is ignored) or marked *local*, and names the commit
-it ran on. When later commits change shipped code, the record lists them and says which checks they
-affect; those run again (ADR-0018).
+it ran on. When later commits change shipped code, the record lists them; the checks they affect run
+again (ADR-0018), and for a check that does not, the record says why they do not affect it.
 
 The non-browser harness, the build a run uses and when a CI job counts as stage-8 evidence are
 decided in [ADR-0018](../adr/0018-stage-8-runs-the-real-process.md). Channel gateways against a real
@@ -253,7 +256,7 @@ for that change; an earlier approval does not carry over (cantus override, ADR-0
 Report unresolved decisions instead of silently choosing an unexpected remote or base.
 
 **Before every push**, rerun on the exact commit being pushed, record-only commits included:
-`ruff check .`, `mypy cantus`, `bash scripts/check_no_dev_paths.sh`, `python3 scripts/verify-project.py`
+`ruff check .`, `mypy cantus`, `bash scripts/check_no_dev_paths.sh`, `scripts/verify-project.py`
 and the tests the branch changed, invoked as AGENTS.md's "Build and test commands" shows.
 
 **One branch, one ticket.** A ticket branch carries its own ticket's work and the ticket files that
@@ -315,8 +318,9 @@ Before the ticket that writes the epic's CHANGELOG starts, a reader of another m
 diff for contract changes that no list names. This is optional, needs the user's permission for that
 service, and the reader gets public content only.
 
-After the last ticket of an epic lands, compare `gh pr list --state merged --limit 200` with the tickets
-on `main`, `0000-maintenance` included: each merged ticket is `done`, or the close-out records why not. Then:
+After the last ticket of an epic lands, compare the pull requests merged since the epic began
+(`gh pr list --state merged --search "merged:>=YYYY-MM-DD" --limit 1000`) with the tickets on `main`,
+`0000-maintenance` included: each merged ticket is `done`, or the close-out records why not. Then:
 
 1. **Vulnerability chain analysis.** Input: every security finding from the epic's tickets, plus the
    trust boundaries the spec lists (stage 2 gate). Question: can individually low-severity defects be composed
