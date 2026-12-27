@@ -1,0 +1,11 @@
+The prototype, against the server with DHE; `thread 1` means that OpenSSL was still at work at the end of the program.
+
+`cantus tui` in a pseudo-terminal, `q` at a random moment, 1.2 to 3 s after the start:
+linux 3.12.16 (OpenSSL 3.5.10): status 0, terminal back, no other output: 12 of 12 (thread 1: 8, thread 0: 4); median 0.29 s, longest 0.30 s
+
+A process that asks, closes its client and ends at a random moment, 0.7 to 1.8 s after the start; status 0 and nothing on stderr each time:
+linux 3.12.16: 120 (thread 1: 109, thread 0: 11)
+darwin 3.10.19: 80 (thread 1: 20, thread 0: 60)
+darwin 3.14.3: 80 (thread 1: 30, thread 0: 50)
+
+Not run: Windows.

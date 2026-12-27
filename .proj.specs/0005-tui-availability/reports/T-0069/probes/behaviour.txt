@@ -1,0 +1,22 @@
+###### main | darwin 3.13.11 OpenSSL 3.5.4 30 Sep 2025
+a request to a usual server, median of 200: 3.5 ms
+1000 requests beside others that are cancelled: {'ok': 1000}
+###### prototype | darwin 3.13.11 OpenSSL 3.5.4 30 Sep 2025
+a request to a usual server, median of 200: 4.1 ms
+1000 requests beside others that are cancelled: {'ok': 1000}
+a handshake that does not end: ConnectTimeout: not connected within 5 s, after 5.00 s, threads 1
+the next request: ConnectError: the last TLS connection is still being worked on, after 1.02 s, threads 1
+another: ConnectError: the last TLS connection is still being worked on, after 1.02 s, threads 1
+after its end: ok, after 0.02 s, threads 0
+200 plain cancellations between the end of the work and its waiter: the next call works each time
+###### main | darwin 3.10.19 OpenSSL 3.5.4 30 Sep 2025
+a request to a usual server, median of 200: 3.5 ms
+1000 requests beside others that are cancelled: {'ok': 1000}
+###### prototype | darwin 3.10.19 OpenSSL 3.5.4 30 Sep 2025
+a request to a usual server, median of 200: 4.0 ms
+1000 requests beside others that are cancelled: {'ok': 1000}
+a handshake that does not end: ConnectTimeout: not connected within 5 s, after 5.00 s, threads 1
+the next request: ConnectError: the last TLS connection is still being worked on, after 1.01 s, threads 1
+another: ConnectError: the last TLS connection is still being worked on, after 1.02 s, threads 1
+after its end: ok, after 0.02 s, threads 0
+200 plain cancellations between the end of the work and its waiter: the next call works each time
