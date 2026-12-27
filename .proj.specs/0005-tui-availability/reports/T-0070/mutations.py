@@ -1,6 +1,6 @@
 """T-0070: each change to the product must make the named tests fail. Run from the repository root, on copies in a temporary folder.
 
-usage: .venv/bin/python <this file> > mutations.txt        (about half a minute; each change runs its own test, the control runs all)
+usage: .venv/bin/python <this file> > mutations.txt        (about a minute; each change runs its own test, the control runs all)
 """
 
 import pathlib
@@ -14,30 +14,44 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = pathlib.Path.cwd()
 APP, TESTS = "cantus/tui/app.py", "tests/tui/test_not_asked_again.py"
 LEAVE = "leave = rebuilt and same and self._costly and (self._stopped or not fresh)"
+FLAGS = "            self._costly, self._stopped = costly, stopped"
+FINAL = "self._final = ended and shows_steps"
+KEEP = "if not (stopped and self._final and self._header is not None and result.error == TIMED_OUT):"
+KEY = 'if not self._stopped or self.query_one(TabbedContent).active != "inspector":'
 MUTATIONS = [  # row, what, old, new, a test that has to fail, what its message has to contain
+    ("1", "too large does not stop the asking", "    TOO_LARGE: f", "    'x': f", "no_refresh_asks_again", "['r0', 'r0'"),
+    ("2", "no `(loading…)` while it asks again", "if not same or again:", "if not same:", "enter_in_the_inspector", "(loading"),
     ("2b", "a selection leaves the steps alone as a refresh does", LEAVE, LEAVE.replace("rebuilt and ", ""), "enter_on_the_row", "['r0']"),
+    ("4", "steps do not stay", KEEP, "if True:", "steps_stay_when", "assert False"),
+    ("4", "steps stay also after too large", "self._header is not None and result.error == TIMED_OUT", "self._header is not None", "steps_stay_when", "cannot be shown"),
+    ("4b", "a refresh without a list asks", "(self._stopped or not fresh)", "self._stopped", "without_a_list", "== ['r0']"),
+    ("4b", "a body that is no object counts as a list", "fresh=snapshot is not None", "fresh=snap.ok", "without_a_list", "== ['r0']"),
     ("5", "every refresh clears the flags", LEAVE, "leave = False", "moves_the_run", "['r0', 'r0'] == ['r0']"),
     ("5", "a new selection counts as a refresh", LEAVE, LEAVE.replace("rebuilt and same and ", ""), "another_run_and_back", "['r0'] == ['r0', 'r1', 'r0']"),
-    ("5b", "a new selection does not clear the flag of final steps", "        if not same:\n            self._final = False\n", "", "do_not_hide", "(loading"),
+    ("5b", "a new selection does not clear the flag of final steps", "        if not same:\n            self._final = False\n", "", "do_not_hide_that_the_next_is_late", "(loading"),
     ("6", "every run counts as ended", 'session.get("status") in ("completed", "error")', "True", "has_not_ended", "not asked"),
     ("7", "`ended` is read when the answer comes", "stopped = costly and ended", "stopped = costly and _ended(self._sessions.current_session())", "from_before_the_end_does", "['r0'] == ['r0', 'r0']"),
-    ("8", "every error stops the asking", "costly = result.error in _NOT_ASKED_AGAIN", "costly = result.error is not None", "every_other_answer", "== 'compressed response'"),
-    ("9", "steps stop the asking", "self._costly, self._stopped = costly, stopped", "self._costly = self._stopped = ended", "every_other_answer", "assert 1 == 2"),
+    ("8", "every error stops the asking", FLAGS, "            self._costly = self._stopped = ended and result.error is not None", "every_other_answer", "assert 1 == 2"),
+    ("9", "steps stop the asking", FLAGS, "            self._costly = self._stopped = ended and result.ok", "every_other_answer", "assert 1 == 2"),
     ("10", "the key works at any time", "if not self._stopped or self", "if self", "key_is_for_the_inspector", "== (1, 1)"),
-    ("10", "the key works in every tab", 'if not self._stopped or self.query_one(TabbedContent).active != "inspector":', "if not self._stopped:", "key_is_for_the_inspector", "== (1, 2)"),
+    ("10", "the key works in every tab", KEY, "if not self._stopped:", "key_is_for_the_inspector", "== (1, 2)"),
     ("10", "the key is swallowed", "            raise SkipAction()", "            return", "key_is_for_the_inspector", "(1, 0) == (1, 1)"),
-    ("11", "steps from before the end are final", "self._final = ended and isinstance", "self._final = isinstance", "are_not_final", "a part"),
-    ("12", "a refresh returns before the header", "        if run_id is not None:\n            self._draw", "        if leave:\n            return\n        if run_id is not None:\n            self._draw", "header_follows", "tool:add"),
-    ("-", "the flags are set although drawing failed", "            costly = result.error in _NOT_ASKED_AGAIN\n", "            costly = result.error in _NOT_ASKED_AGAIN\n            self._costly, self._stopped = costly, costly and ended\n", "not_drawn", "['r0'] == ['r0', 'r0']"),
+    ("10", "the key does nothing while paused", KEY, KEY.replace("if ", "if self.paused or "), "refreshes_are_paused", "['r0'] == ['r0', 'r0']"),
+    ("10", "the key asks while only the list is missing", "if not self._stopped or self", "if not self._costly or self", "only_the_list_is_missing", "['r0', 'r0'] == ['r0']"),
+    ("10", "the action has a name that a subclass may use", "cantus_ask_for_steps_again", "ask_again", "keeps_its_own_action", "== (1, ['r0'])"),
+    ("11", "steps from before the end are final", FINAL, "self._final = shows_steps", "are_not_final", "a part"),
+    ("11", "whether the run had ended is read when the steps come", FINAL, "self._final = shows_steps and _ended(self._sessions.current_session())", "when_they_come_after_it", "a part"),
+    ("12", "a refresh returns before the header", "        if run_id is not None:\n            self._draw", "        if leave:\n            return\n        if run_id is not None:\n            self._draw", "header_follows_although", "tool:add"),
+    ("12", "the header of steps that stay does not follow", "        if run_id is not None:\n            self._draw", "        if run_id is not None and not (leave and self._final):\n            self._draw", "header_of_steps_that_stay", "assert"),
+    ("-", "a row that says running again starts the asking", LEAVE, LEAVE.replace("self._stopped", "(self._stopped and _ended(self._sessions.current_session()))"), "running_again", "['r0', 'r0'] == ['r0']"),
+    ("-", "once final, always final", FINAL, "self._final = self._final or (ended and shows_steps)", "another_error_replaced", "HTTP 500"),
+    ("-", "steps beside an error count as shown", "result.ok and problem is None and ", "", "beside_an_error", "HTTP 500"),
     ("-", "steps stay although they were not drawn", "self._final and self._header is not None", "self._final", "steps_that_were_not_drawn", "'?' == 'timed out"),
-    ("-", "steps that a refresh draws later do not stay", "self._show_run(run_id)\n            self._costly", "self._show_run(run_id)\n                self._final = False\n            self._costly", "next_refresh_draws", "assert False"),
+    ("-", "steps count only when the answer itself drew them", FINAL + "\n                self._show_run(run_id)", "self._final = False\n                self._show_run(run_id)\n                " + FINAL, "next_refresh_draws", "assert False"),
     ("-", "an answer without steps counts as steps", "isinstance(steps, list) and bool(steps)", "result.ok", "answer_without_steps", "timed out"),
     ("-", "a header counts as drawn although it was not", "        self._header = None  # until it is drawn\n", "        self._header = header\n", "header_that_was_not_drawn", "'?' == "),
-    ("1", "too large does not stop the asking", "    TOO_LARGE: f", "    'x': f", "no_refresh_asks_again", "['r0', 'r0'"),
-    ("4", "steps do not stay", "if not (stopped and self._final and result.error == TIMED_OUT):", "if True:", "steps_stay", "assert False"),
-    ("4", "steps stay also after too large", "self._header is not None and result.error == TIMED_OUT", "self._header is not None", "steps_stay", "cannot be shown"),
-    ("4b", "a refresh without a list asks", "(self._stopped or not fresh)", "self._stopped", "without_a_list", "== ['r0']"),
-    ("2", "no `(loading…)` while it asks again", "if not same or again:", "if not same:", "enter_in_the_inspector", "(loading"),
+    ("-", "the flags are set although drawing failed", "            costly = result.error in _NOT_ASKED_AGAIN\n", "            costly = result.error in _NOT_ASKED_AGAIN\n            self._costly, self._stopped = costly, costly and ended\n", "not_drawn_does_not_stop", "['r0'] == ['r0', 'r0']"),
+    ("-", "a text that was not drawn comes back while it asks", "again = not leave and self._below[1] in _NOT_ASKED_AGAIN.values()", "again = same and not rebuilt and self._stopped and not self._final", "does_not_come_back", "(loading"),
     ("", "control, nothing changed", "import asyncio\n", "import asyncio\n", "test", None),
 ]
 
@@ -50,7 +64,7 @@ def run(mutation):
             shutil.copytree(ROOT / part, copy / part, ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copy(ROOT / "pyproject.toml", copy)
         text = (copy / APP).read_text()
-        assert text.count(old) == 1, (what, text.count(old))
+        assert text.count(old) == (2 if old.isidentifier() else 1), (what, text.count(old))  # a name: binding and method
         (copy / APP).write_text(text.replace(old, new))
         where = subprocess.run([sys.executable, "-c", "import cantus; print(cantus.__file__)"], cwd=copy, env={"PYTHONPATH": str(copy)}, capture_output=True, text=True).stdout
         assert pathlib.Path(where.strip()).resolve().is_relative_to(copy.resolve()), where

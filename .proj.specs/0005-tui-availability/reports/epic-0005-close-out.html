@@ -12,8 +12,8 @@ td.n{font-weight:600;min-width:4.6em}td.ok{color:var(--ok)}td.warn{color:var(--w
 code{font:.87em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--head);padding:.08em .3em}li{margin:.35em 0}
 @media (max-width:640px){main{padding:24px 16px 64px}h1{font-size:1.5rem}}a{color:var(--acc)}</style></head><body><main>
 <h1>Epic 0005「TUI availability」收尾報告</h1>
-<p class="mut">2026-12-27，以 <code>main</code> 的 <code>2e2979f</code> 為準。票 T-0049、T-0052 至 T-0057、T-0068，加上 prefactor T-0051。文中的 <code>reports/</code>、<code>review/</code> 都在 <code>.proj.specs/0005-tui-availability/</code> 底下。</p>
-<div class="answer"><p><b>這個 epic 交付了 spec 要求的內容，所有決定都已經有答案，你也同意關閉。條件已經確認：B 到 D 都有紀錄，T-0069 與 T-0070 的票檔都在 <code>main</code> 上。epic 0005 隨 T-0070 的 PR（#128）合入而關閉。</b></p>
+<p class="mut">2026-12-27，以 <code>main</code> 的 <code>2e2979f</code> 為準。票 T-0049、T-0052 至 T-0057、T-0068，加上 prefactor T-0051；收尾之後又有 T-0069（#126）與 T-0070（#128），下面的表以當時為準。文中的 <code>reports/</code>、<code>review/</code> 都在 <code>.proj.specs/0005-tui-availability/</code> 底下。</p>
+<div class="answer"><p><b>這個 epic 交付了 spec 要求的內容，所有決定都已經有答案，你也同意關閉。條件已經確認：B 到 D 都有紀錄，T-0069 與 T-0070 的票檔都在 <code>main</code> 上。epic 0005 在 T-0070 的 PR（#128）合入，並由協調 session 核對過已合入的 PR 與票之後關閉。</b></p>
 <p>19 條驗收條件中，5 條已驗證，14 條已驗證但有限制，沒有一條完全沒驗證。收尾時找到兩條要幾張票合起來才看得出來的弱點鏈。J13：惡意的 <code>https</code> server 可以讓按鍵一直很慢，已由 T-0069 修好。J16：一次參數名稱非常大的 Tool 呼叫，只要那個 run 在游標所在的列（例如第一列），正在看的 dashboard 就會一直拖慢 <code>cantus serve</code>；已由 T-0070 修好，還剩下什麼寫在那張票裡。</p>
 </div>
 <h2>補記：2026-12-27 的決定</h2><p>問題是「Epic 0005 的八項收尾決定都照建議嗎？」，你回答「都照建議」。紀錄在 <code>OPEN-QUESTIONS.md</code> 的 OQ-026 至 OQ-028 與下列票裡。之後查到的 B 到 G，你回答「其餘未決的也都照建議接受」。這些回答都不包含合入任何 PR。</p>
@@ -26,7 +26,7 @@ code{font:.87em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:
 <li>CHANGELOG 有兩處要在 0.7.2 之前更正，已由 T-0070 的 PR 更正：已知問題補上 J3；第 69 行說當掉時不再印出 <code>--url</code> 裡的密碼，說得太滿，J6 與 J7 的情形仍會印出。</li>
 <li>流程提案：T-0071。先做 P-1、P-11，P-17 在 0.7.2 之前。</li>
 </ul><h2>這份報告要回答什麼</h2><p>三件事：學生得到了什麼、證據在哪裡、能不能關。依 <code>docs/agents/review.md</code>，跨越信任邊界的弱點鏈要先有票，epic 才能稱為完成。發佈 0.7.2 是另一個步驟，有自己的 gate（ADR-0013），這裡沒有開始。</p>
-<h2>學生得到了什麼</h2><ul><li><b>等待回應慢的 server 時，按鍵照常有作用。</b>可以切換分頁、暫停，也能按 <code>q</code> 離開；例外見 J13。以前遇到很慢的 server，連 <code>q</code> 都沒有反應。</li>
+<h2>學生得到了什麼</h2><ul><li><b>等待回應慢的 server 時，按鍵照常有作用。</b>可以切換分頁、暫停，也能按 <code>q</code> 離開。收尾時的例外 J13 已由 T-0069 修好。以前遇到很慢的 server，連 <code>q</code> 都沒有反應。</li>
 <li><b>知道問題出在哪裡。</b>畫面會說是連不上、太慢、回應太大，還是被中間的 proxy 壓縮。</li>
 <li><b>換一個 run 時不會看錯。</b>Inspector 立刻顯示新的 run 與 <code>(loading…)</code>，不會把上一個 run 的步驟留在畫面上。</li>
 <li><b>server 送來很多東西時，用量有上限。</b>每個回應最多 1 MiB，清單最多 1000 列，每個 pane 的值合計最多 50,000 個字元；少了幾列寫在標題，有值被截短時也會註明。</li>
@@ -66,7 +66,7 @@ code{font:.87em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:
 </ul><h2>弱點鏈</h2><p>先後經過兩位獨立審查者、協調 session 的驗證，以及另一個模型（Codex）的審查，J16 就是協調 session 找到的。把八份安全審查的 65 個候選、4 個補充，以及其他紀錄裡的 24 種組合放在一起看，能跑的都在 <code>main</code> 與 PyPI 的 0.7.1 上各跑一次，多數附有預期會失敗的對照組。J 是這次的編號，K 是 epic 0002 收尾時的編號。P1 是中等以上，P2 是其餘。完整內容在 <code>review/chain-analysis.md</code>，腳本在 <code>reports/close-out/</code>。</p>
 <div class=wrap tabindex=0><table><thead><tr><th scope=col>編號</th><th scope=col>等級</th><th scope=col>和 0.7.1 比</th><th scope=col>內容</th><th scope=col><code>main</code></th><th scope=col>0.7.1</th><th scope=col>建議</th></tr>
 </thead><tbody><tr><td class="n">J16</td><td>P2，最多中等</td><td class="bad">新的</td><td>呼叫 Tool 的人用一次非常大的參數名稱，只要那個 run 在游標所在的列，每個 dashboard 每次刷新都重新要它的步驟，拖慢整個 <code>cantus serve</code>。那個人本來就能呼叫 Tool，也可以用很慢的 Tool 拖住 server，但那要一直呼叫</td><td>三個 dashboard、名稱 50 MB（用一種顯示時會變長的字元）：別的 client 98% 的時間在等，最久 2.45 秒；一個 dashboard 是 38%。名稱 200 MB 時，server 幾乎沒有回應任何人（協調 session 量測）；約 1 MB 時沒有感覺</td><td>server 幾乎不受影響，但名稱 50 MB 時 dashboard 自己一直沒有顯示 <code>up</code></td><td>T-0070</td></tr>
-<tr><td class="n">J13</td><td>P2</td><td class="warn">變寬</td><td>惡意的 <code>https</code> server（或 <code>https://</code> proxy）用很花時間的加密計算（金鑰交換）讓 TUI 停住。T-0053 因為「每條連線一次」而接受；T-0052 讓每個請求都重新連線。<code>q</code> 仍有用，沒有洩漏任何東西；條件以 T-0069 的紀錄為準。需求裡的目標 M4（對範圍內的任何 server，按鍵都在 1 秒內有反應）因此沒有達到，由 T-0069 處理</td><td>大約一半的時間沒有反應（量到 48%）；40 次按鍵有 19 次超過 0.3 秒，最慢 1.63 秒。修好之後還剩下什麼，以 T-0069 的紀錄為準（G）</td><td>server 保留連線、也不重新交握時只有 1 次（1.58 秒）；server 每次都關閉連線時 13 次，最慢 2.39 秒</td><td>T-0069</td></tr>
+<tr><td class="n">J13</td><td>P2</td><td class="warn">變寬</td><td>惡意的 <code>https</code> server（或 <code>https://</code> proxy）用很花時間的加密計算（金鑰交換）讓 TUI 停住。T-0053 因為「每條連線一次」而接受；T-0052 讓每個請求都重新連線。<code>q</code> 仍有用，沒有洩漏任何東西；條件以 T-0069 的紀錄為準。需求裡的目標 M4（對範圍內的任何 server，按鍵都在 1 秒內有反應）當時因此沒有達到，後來由 T-0069 修好</td><td>大約一半的時間沒有反應（量到 48%）；40 次按鍵有 19 次超過 0.3 秒，最慢 1.63 秒。修好之後還剩下什麼，以 T-0069 的紀錄為準（G）</td><td>server 保留連線、也不重新交握時只有 1 次（1.58 秒）；server 每次都關閉連線時 13 次，最慢 2.39 秒</td><td>T-0069</td></tr>
 <tr><td class="n">J1（K2）</td><td>P2</td><td class="warn">變寬</td><td>執行中才打開的系統 proxy 也會收到 token</td><td>會收到（查詢函式以替代品模擬）</td><td>不會</td><td>納入 OQ-027</td></tr>
 <tr><td class="n">J2（K3）</td><td>P2</td><td class="warn">變寬</td><td>執行中才佔用 <code>[::1]</code> 的程式收到 token</td><td>會收到</td><td>一直每 2 秒刷新時不會；暫停過、Tool 跑太久，或改成每 7 秒時會</td><td>納入 OQ-027</td></tr>
 <tr><td class="n">J3</td><td>P2</td><td class="warn">變寬</td><td><code>--url</code> 的主機名稱在執行中改指向別處，新的位址收到 token</td><td>會收到（同樣是模擬）</td><td>每 2 秒刷新時不會，每 7 秒時會</td><td>納入 OQ-027，並補一句說明；方向還沒選過</td></tr>
@@ -111,7 +111,7 @@ code{font:.87em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:
 <li>最重的資料在按下 <code>r</code> 之後，按鍵是否仍在 1 秒內：這個版本沒有量到，因為電腦不夠安靜。較早的 wheel（T-0055）最慢 0.93 秒，只剩 0.07 秒餘裕。自動刷新之後的這次有量，最慢 0.76 秒。</li>
 <li>用滑鼠選取文字時的按鍵速度、按住方向鍵捲動很長的表格。</li>
 <li>0.7.2 的安裝檔：它還不存在，這裡用的是由 <code>main</code> 建出來的 wheel，版本仍寫 0.7.1。</li>
-</ul><h2>你決定的八件事</h2><p>保留當時的問題與建議；你在 2026-12-27 回答「都照建議」。第 8 項在 T-0070 合入、兩張票的票檔都在 <code>main</code> 之後生效；條件已在那個 PR（#128）確認，epic 隨它合入而關閉。編號與弱點鏈分析相同（分析只列與弱點鏈有關的 1 到 4）。</p>
+</ul><h2>你決定的八件事</h2><p>保留當時的問題與建議；你在 2026-12-27 回答「都照建議」。第 8 項在 T-0070 合入、兩張票的票檔都在 <code>main</code> 之後生效；條件已在那個 PR（#128）確認；PR 與票的核對由協調 session 在合入後進行。編號與弱點鏈分析相同（分析只列與弱點鏈有關的 1 到 4）。</p>
 <div class=wrap tabindex=0><table><thead><tr><th scope=col>#</th><th scope=col>問題</th><th scope=col>建議</th><th scope=col>理由</th><th scope=col>不決定的話</th></tr>
 </thead><tbody><tr><td class="n">1</td><td>J13 要不要開票，0.7.2 要不要等它？</td><td>開票。先修再發最好；要先發也可以，但要寫進已知問題</td><td>改動應該不大，但要涵蓋 <code>https</code> proxy 的連線</td><td>照規則不能關 epic</td></tr>
 <tr><td class="n">2</td><td>OQ-027 的例外要不要包含變寬後的 J1、J2，以及新的 J3？程式修正放哪裡？</td><td>包含；0.7.2 之後開一個小 epic 處理</td><td>J1、J2 的方向你在 12 月 25 日已經選好；J3 還沒有方向，由那個 epic 決定</td><td>J3 沒有票也沒有例外，不能關 epic</td></tr>

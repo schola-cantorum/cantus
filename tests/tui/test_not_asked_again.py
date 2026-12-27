@@ -160,7 +160,11 @@ async def test_steps_stay_when_the_next_request_is_late(tasks: str) -> None:
 @limited
 @EAGER
 @BOTH
-@pytest.mark.parametrize("no_list", [LATE, FetchResult(ok=False, error="ConnectError: x")], ids=["late", "unreachable"])
+@pytest.mark.parametrize(
+    "no_list",
+    [LATE, FetchResult(ok=False, error="ConnectError: x"), FetchResult(ok=True, data=[], status=200)],
+    ids=["late", "unreachable", "no object"],
+)
 async def test_without_a_list_nothing_is_asked(no_list: FetchResult, failure: FetchResult, tasks: str) -> None:
     use_tasks(tasks)
     client = HeldClient(row("r0", "running"), hold="trace")
@@ -463,4 +467,140 @@ async def test_a_header_that_was_not_drawn_is_drawn_at_the_next_refresh(monkeypa
         assert shown(app) == "?"
         await refresh(app, pilot)
         assert shown(app) == f"run r0 · other · completed\n\n{TEXT[TIMED_OUT]}"
+        assert client.traces() == ["r0"]
+
+
+# After the checks of the pull request.
+
+
+@limited
+@pytest.mark.parametrize("status", [500, None], ids=["500", "no status"])
+async def test_steps_beside_an_error_are_not_on_the_screen(status: int | None) -> None:
+    """A client of one's own can hand both over; the pane shows the error."""
+    client = HeldClient(row("r0"), hold="trace")
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        await let(client, pilot, FetchResult(ok=False, error="HTTP 500", status=status, data=trace("mine").data))
+        await refresh(app, pilot)
+        await let(client, pilot, LATE)
+        assert last_line(app) == TEXT[TIMED_OUT]
+
+
+@limited
+@BOTH
+async def test_a_text_that_was_not_drawn_does_not_come_back_while_it_asks(
+    failure: FetchResult, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client = HeldClient(row("r0"), hold="trace")
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        with monkeypatch.context() as patch:
+            patch.setattr(InspectorPane, "show_run", _fails)
+            await let(client, pilot, failure)
+        await refresh(app, pilot)
+        assert client.last("trace").open
+        assert last_line(app) == LOADING
+
+
+@limited
+@BOTH
+async def test_a_subclass_keeps_its_own_action_for_the_key(failure: FetchResult) -> None:
+    class Own(CantusTUI):
+        BINDINGS = [("enter", "ask_again", "Mine")]
+        calls = 0
+
+        def action_ask_again(self) -> None:
+            self.calls += 1
+
+    client = HeldClient(row("r0"), hold="trace")
+    app: Any = tui(client, Own)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        await let(client, pilot, failure)
+        await pilot.press("5", "enter")
+        assert (app.calls, client.traces()) == (1, ["r0"])
+
+
+@limited
+async def test_steps_asked_for_before_the_end_are_not_final_when_they_come_after_it() -> None:
+    client = HeldClient(row("r0", "running"), hold="trace")
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        client.roll_up = roll_up(row("r0"))
+        await refresh(app, pilot)
+        await let(client, pilot, trace("a part"))
+        assert last_line(app).endswith("a part")
+        await refresh(app, pilot)
+        await let(client, pilot, LATE)
+        assert last_line(app) == TEXT[TIMED_OUT]
+
+
+@limited
+async def test_steps_that_another_error_replaced_are_not_on_the_screen() -> None:
+    client = HeldClient(row("r0"), hold="trace")
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        for result in (trace("mine"), FetchResult(ok=False, error="HTTP 500", status=500), LATE):
+            await let(client, pilot, result)
+            await refresh(app, pilot)
+        assert last_line(app) == TEXT[TIMED_OUT]
+
+
+@limited
+@BOTH
+async def test_the_key_works_while_refreshes_are_paused(failure: FetchResult) -> None:
+    client = HeldClient(row("r0"), hold="trace")
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        await let(client, pilot, failure)
+        await pilot.press("p", "5", "enter")
+        await pilot.pause()
+        assert client.traces() == ["r0", "r0"]
+
+
+@limited
+@BOTH
+async def test_the_key_does_nothing_while_only_the_list_is_missing(failure: FetchResult) -> None:
+    client = HeldClient(row("r0", "running"), hold="trace")
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        client.roll_up = LATE
+        await let(client, pilot, failure)
+        await refresh(app, pilot)
+        await pilot.press("5", "enter")
+        await pilot.pause()
+        assert client.traces() == ["r0"]
+
+
+@limited
+async def test_the_header_of_steps_that_stay_follows() -> None:
+    client = HeldClient(row("r0"), hold="trace")
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        await let(client, pilot, trace("mine"))
+        await refresh(app, pilot)
+        await let(client, pilot, LATE)
+        client.roll_up = roll_up(row("r0", source="other"))
+        await refresh(app, pilot)
+        assert shown(app).startswith("run r0 · other · completed") and last_line(app).endswith("mine")
+        assert client.traces() == ["r0", "r0"]
+
+
+@limited
+@BOTH
+async def test_a_row_that_says_running_again_does_not_start_the_asking(failure: FetchResult) -> None:
+    client = HeldClient(row("r0"), hold="trace")
+    app = tui(client)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        await let(client, pilot, failure)
+        client.roll_up = roll_up(row("r0", "running"))
+        await refresh(app, pilot)
         assert client.traces() == ["r0"]

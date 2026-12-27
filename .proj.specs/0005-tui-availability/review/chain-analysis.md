@@ -1,6 +1,6 @@
 # Epic 0005 — vulnerability chain analysis
 
-Close-out step 1 for epic 0005 (TUI availability), run on 2026-12-27 against `main` at `2e2979f`, after the last ticket (T-0057, #122). The rule is in
+Close-out step 1 for epic 0005 (TUI availability), run on 2026-12-27 against `main` at `2e2979f`, after T-0057 (#122), the last ticket at that time; T-0069 and T-0070 came out of it. The rule is in
 `docs/agents/review.md`, "Epic close-out: chain analysis". **Status on 2026-12-27: the user took the recommendations; each decision has its outcome below, those that came later (B to G) too. How the epic was closed is under "The closing".**
 
 ## Result
@@ -162,7 +162,7 @@ The numbers and the letter A are those of the evidence report, which has all eig
 
 Found after the first answer, or not told in its question. They were put to the user in this session, each with its recommendation, together with the list in the pull request at `ff8c821`. The user, on 2026-12-27: 「其餘未決的也都照建議接受」. So all six are accepted as recommended; the terms of B and C are in OQ-028, of D in OQ-026. This answer approves no merge.
 
-**The closing.** The user agreed to it as decision 8 (「以上記錄後關閉 epic」, 「都照建議」). Its conditions were checked on 2026-12-27 on the branch of T-0070: decisions B to D are recorded (below, in OQ-026 and OQ-028); the ticket file of T-0069 is on `main` with status `done` (#126), and that of T-0070 comes with the same pull request as this line (#128). **Epic 0005 is closed with the landing of that pull request.** The security findings of the last two tickets were read against the chains above when T-0070 was reviewed (`security-T-0069.md`, `security-T-0070.md`): those of T-0069 belong to J13; those of T-0070 to J16 and J9, and to the texts on J3 and J6. No new chain.
+**The closing.** The user agreed to it as decision 8 (「以上記錄後關閉 epic」, 「都照建議」). Its conditions were checked on 2026-12-27 on the branch of T-0070: decisions B to D are recorded (below, in OQ-026 and OQ-028); the ticket file of T-0069 is on `main` with status `done` (#126), and that of T-0070 comes with the same pull request as this line (#128). The comparison of the merged pull requests with the tickets on `main` (`docs/agents/workflow.md`, "Epic close-out") can only be made after the landing; the coordinating session makes it then. **Epic 0005 is closed with the landing of that pull request and that comparison.** The security findings of the last two tickets were read against the chains above when T-0070 was reviewed (`security-T-0069.md`, `security-T-0070.md`): those of T-0069 belong to J13; those of T-0070 to J16 and J9, and to the texts on J3 and J6. No new chain.
 
 **G, its size.** The first text spoke of about 0.35 s for a connection only. T-0069 then measured that this is about half of the time (54 %), and that a self-signed certificate named in `SSL_CERT_FILE` can count as a certificate authority that the computer trusts, which that chain needs. The user was told that afterwards, in the coordinating session, and answered on 2026-12-27: 「都照建議，繼續做」. The same answer covered a rule against renegotiation, which T-0069 had then. The user later chose another repair for T-0069; G was accepted as it was described then, and T-0069 has the present description.
 In that session the user had also accepted B to G: 「都接受並核准合入」. The merge that this names is the coordinating session's to make, on the conditions of its question.
@@ -216,5 +216,5 @@ run id in the report) → J7; the text is escaped. 13 → J15. 14 (silent resolv
 - **當掉時印出 token 的問題修好了**：0.7.1 的 8 種觸發方式都試過，現在一個都不會印出來。剩下的是 server 自己把 token 送回來（J7），以及網址裡沒有遮住的內容（J6）。
 - **你已經決定的（2026-12-27）**：編號 1 到 4 與 A，結果在上面的表。
 - **後來才查到的 B 到 G**：你在 2026-12-27 回答「其餘未決的也都照建議接受」，全部接受。
-- **關閉**：你已同意，條件也都確認過。epic 0005 隨 T-0070 的 PR（#128）合入 `main` 而關閉。
+- **關閉**：你已同意，條件也都確認過。epic 0005 在 T-0070 的 PR（#128）合入 `main`，並由協調 session 核對過已合入的 PR 與票之後關閉。
 - **G 的大小**：這裡原本寫的是 2026-12-27 當時的說明；T-0069 後來改用另一種修法，現在的條件與程度以 T-0069 的紀錄為準。

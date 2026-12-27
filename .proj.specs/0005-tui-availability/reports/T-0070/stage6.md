@@ -58,3 +58,23 @@ One fresh `harness-reviewer` on `c30784f..53a1747`, all three axes: no P0, no P1
 |---|---|---|
 | R1 | "After the run had ended" means: when the list already said so. Between the end and the next refresh it is not so | dropped: at most one refresh long, and the screen says what happened. The guide has the exact condition for code (A4) |
 | R2 | The Chinese sentence on the proxy sounds more certain than the English one | fixed with the reviewer's words; not reviewed again |
+
+## Checks of the pull request
+
+At `e447675`: the coordinating session with several verifiers (its record is not in the repository), and a reviewer of another model (Codex, started by that session). The behaviour held: random sequences of events against a model of the plan without a difference, and real servers. What they found:
+
+| ID | Finding | Disposition |
+|---|---|---|
+| P1 | `mutations.py` crashed at the head: the last fix had changed a line that it looks for, and it was not run again. One mutation, once repaired, survived, and one failed for another reason than it names. So "23 mutations caught" in the ticket and the pull request was not true of the head | fixed: repaired, 14 added, run on the last commit that touches `cantus/`; the numbers are corrected |
+| P2 | A client of one's own that hands over steps together with an error: they counted as shown, and `HTTP 500` stayed | fixed, red first. The built-in client never does that |
+| P3 | After a text that failed to draw, the next refresh drew "not asked again" while it asked | fixed, red first |
+| P4 | The private action could hide an `action_ask_again()` of a subclass | fixed, red first: another name |
+| P5 | Cases without a test: steps that come after the end but were asked for before it; steps, `500`, late; `Enter` while paused, and while only the list is missing; a body that is no object; the header of steps that stay; a row that says `running` again | fixed: a test and a mutation for each. The code was right |
+| P6 | `watched.py` did not look at the status of an answer; `slow_tool.py` did not check that the Tool ran | fixed, and run again |
+| P7 | The mistyped login stands in the paragraph on crashes, and not in the guide | fixed: an item of its own in both token warnings and in the guide; what a report can hold is a list |
+| P8 | The guide on `Enter`, on steps that stay, and on the token in the variables of a report | fixed |
+| P9 | The cost of the first requests is too low for a busy machine | fixed: ranges, in the ticket |
+| P10 | Records of the close-out that read as if T-0057 were the last ticket, or J13 open | fixed |
+| P11 | The comparison of merged pull requests and tickets belongs to the closing, after the landing | the coordinating session makes it at the landing; "The closing" says so |
+| P12 | The exemption from stages 2 and 3 was never put to the user | asked with the merge; in the ticket |
+| P13 | S-9 of the security review: "`Enter` sends no request" is too strong | corrected there |

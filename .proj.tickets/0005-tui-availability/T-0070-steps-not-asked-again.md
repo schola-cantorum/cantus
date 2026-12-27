@@ -60,7 +60,7 @@ See the test plan.
 
 ## Comments
 
-- 2026-12-27, **decision of the user,** in the coordinating session. Question: 「「超大紀錄拖慢 server」這個問題，要照建議開票，並在 0.7.2 之前修好嗎？」 Answer: 「照建議開票」. The user was told afterwards, the same day, that the scope also covers a request that times out, and that such a run then needs `Enter`; no question was put then, the approval of the test plan covers it. That there is no spec and no stage 3 was set by the coordinating session in its brief, as for T-0069; no question to the user named it. The test plan and the merge need the user's own approval.
+- 2026-12-27, **decision of the user,** in the coordinating session. Question: 「「超大紀錄拖慢 server」這個問題，要照建議開票，並在 0.7.2 之前修好嗎？」 Answer: 「照建議開票」. The user was told afterwards, the same day, that the scope also covers a request that times out, and that such a run then needs `Enter`; no question was put then, the approval of the test plan covers it. **That there is no spec and no stage 3 was set by the coordinating session in its brief** and never put to the user; it is asked together with the merge. The test plan and the merge need the user's own approval.
 - 2026-12-27, **the test plan is approved by the user** at `03823b6`, relayed by the coordinating session: 「核准，開始實作」. The question and what was shown are in the plan.
 - **Contract items** (ticket-rules, section 2), against 0.7.1; in the CHANGELOG and the guide (C5, A4, P4):
   - After `timed out` or `response too large` the app does not call `workflow()` again at a refresh, for a run that has ended or while `snapshot()` fails.
@@ -81,7 +81,7 @@ See the test plan.
 - Stage 6: `reports/T-0070/stage6.md`, with three reviews of what changed after it. Stage 7: `review/security-T-0070.md`, nothing of medium severity or above. No finding is open.
 - **Stage 8** (`reports/T-0070/stage8/README.md`), the wheel of `5060d65` in tmux on one Mac: with three dashboards on a run of 50 or 200 MB another client waits 0 % once the first requests are over; on `main` most of the time. All default scenarios pass on 3.13; on 3.10 one fails as before this ticket.
 - **Costs that are accepted,** to be named when the merge is asked for:
-  - The first request of each dashboard: about 0.6 s with 50 MB and 3 to 5 s with 200 MB, in which others wait; once more when the run had not ended in the list yet, and at each `Enter`. With 30 dashboards, by calculation, about 20 s and 100 to 150 s.
+  - The first request of each dashboard: others wait in the meantime, and how long depends on the machine and what else it does. With 50 MB about 0.6 to 1 s for each dashboard. With 200 MB and three dashboards 10 to 19 s in all, and 15 to 30 s, the call itself included, when they were open before it; that is 3.5 to 6 s for each. It comes once more when the run had not ended in the list yet, and at each `Enter`. For 30 dashboards that makes 20 to 30 s and 100 to 180 s by calculation, a lower estimate: nobody ran it.
   - The steps of a usual finished run that are asked for the first time while the server is held for more than 5 s stay away until `Enter`. Somebody who may run Tools can cause that on purpose (S-3).
   - Up to 100 large runs in the list are asked for one after the other (S-4). Answers that a proxy compresses, cuts off or refuses are asked for at every refresh, as before (S-2).
   - A server that adds steps to a run it calls ended shows the old ones until `Enter`.

@@ -20,7 +20,7 @@ Another client asks for `/health` without a pause (`probes/watched.py`, `watched
 | `a`, under the cursor; 50 MB in the second row | 0 % | 0 % |
 
 **What stays,** the waiting in all until it is over: 50 MB with 1, 3 and 10 dashboards 0.5, 2.0 and 5.9 s; 200 MB with 3 dashboards 10 s, and 15 s when they were open before the call. So about 0.6 s for each dashboard with 50 MB and 3 to 5 s with 200 MB, once.
-By calculation, not run: with 30 dashboards about 20 s, and 100 to 150 s. While that lasts, the steps of usual finished runs can be late too, and then need `Enter`.
+By calculation, not run: with 30 dashboards about 20 s, and 100 to 150 s. (Too low for a busy machine: the ticket has the range of all readings since.) While that lasts, the steps of usual finished runs can be late too, and then need `Enter`.
 
 On `main` all three dashboards said `up` with 200 MB here; the coordinating session saw none, and up to 54 s. How bad it is depends on the machine.
 
@@ -123,6 +123,7 @@ The size of the first request of a dashboard is named to the user when the merge
 - Both pages say more than the plan's list: that very large steps can also be late, and that a login without `@` and the host sends the token to another computer (J6).
 - The CHANGELOG lists the key and the new texts of `show_run()` as contract changes.
 - Stage 8: the scenario `select` of the harness opens a run that is still going now, because the steps of a finished one stay (decision 4). The case with the dashboards open before the call ran on 3.13 only.
+- After the pull request was opened: steps count as shown only when the pane shows them, not beside an error; a text that could not be drawn does not come back while the asking goes on; the private action has a name that no subclass meets by chance. Tests for these, and for cases that the checks of the pull request found without one.
 - Row 9 is a case of the test of row 8. The tests of what fails to draw belong to no row.
 
 ## Not covered

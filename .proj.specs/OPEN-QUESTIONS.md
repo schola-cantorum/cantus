@@ -1367,7 +1367,7 @@ the first answer, stood in this table at `ff8c821`, and the question said that t
 
 **In the same answer,** without a chain of their own: E, on Python 3.10.0 to 3.10.6 one number of 1 MiB holds the TUI for about 10 s, accepted until v0.8.0; G, what is left of J13 after T-0069: accepted on 2026-12-27 as described then; the conditions and the size are kept in T-0069; F, three readings of criteria. D is in OQ-026.
 
-**Blocks.** Nothing. Epic 0005 was closed with T-0070's landing (the analysis, "The closing").
+**Blocks.** Nothing. Epic 0005 closes with T-0070's landing and the comparison that the coordinating session makes then (the analysis, "The closing").
 
 **Read again with T-0070** (2026-12-27): the condition of J9, "what a trace says", is not met. The steps say what they said; the TUI asks for them less often, and has two new lines for steps that it does not have. J11's "when a request for steps is cancelled" did not change either. J7: what a crash report shows is unchanged, and the pages still say to read it first. J6: the pages and the CHANGELOG now say what goes wrong with a login in `--url` that lacks `@` and the host; they show no such address and recommend none, so "a page shows a login in `--url`" is read as not met. How a URL is read, masked or used is unchanged.
 

@@ -179,7 +179,7 @@ class CantusTUI(App[None]):
         ("r", "refresh", "Refresh"),
         ("p", "toggle_pause", "Pause/Resume"),
         ("q", "quit", "Quit"),
-        Binding("enter", "ask_again", "Ask again", show=False),
+        Binding("enter", "cantus_ask_for_steps_again", "Ask again", show=False),
     ]
 
     def __init__(
@@ -374,7 +374,8 @@ class CantusTUI(App[None]):
         self._shown = selection
         # Without a new list nobody knows whether the run has ended, and the request may be what holds the list up.
         leave = rebuilt and same and self._costly and (self._stopped or not fresh)
-        again = same and not rebuilt and self._stopped and not self._final
+        # The text is on the screen, or could not be drawn: it is not true any more once a request goes out.
+        again = not leave and self._below[1] in _NOT_ASKED_AGAIN.values()
         if not same:
             self._final = False
         if not leave:
@@ -429,7 +430,8 @@ class CantusTUI(App[None]):
                 problem = _NOT_ASKED_AGAIN[str(result.error)] if stopped else _trace_problem(result)
                 steps = result.data.get("steps") if isinstance(result.data, dict) else None
                 self._below = result.data, problem
-                self._final = ended and isinstance(steps, list) and bool(steps)
+                shows_steps = result.ok and problem is None and isinstance(steps, list) and bool(steps)
+                self._final = ended and shows_steps
                 self._show_run(run_id)
             self._costly, self._stopped = costly, stopped  # not reached when drawing failed
 
@@ -448,7 +450,7 @@ class CantusTUI(App[None]):
             self.query_one(TabbedContent).active = "inspector"
             self._start_trace()
 
-    def _action_ask_again(self) -> None:
+    def _action_cantus_ask_for_steps_again(self) -> None:
         """Enter in the Inspector, where no pane has the focus: ask for steps that refreshes leave alone.
 
         At any other time the key goes on, to the ``key_enter()`` of a subclass for example.

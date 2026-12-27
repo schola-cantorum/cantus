@@ -3,7 +3,7 @@
 usage: <env>/bin/python -I watched.py <label> <case> [case ...]      (a case is one name of CASES)
 
 The successor of the group `trace_load` of `reports/close-out/chains.py`, whose terminal and server it uses. Another client
-asks for /health without a pause, from the moment the dashboards start, and the time is cut into windows of ten seconds: the
+asks for /health again 20 ms after each answer, from the moment the dashboards start, and the time is cut into windows of ten seconds: the
 first ones hold the first request of each dashboard, which every build pays. One server at a time, stopped by its pid.
 """
 
@@ -22,7 +22,7 @@ spec = importlib.util.spec_from_file_location("chains", CLOSE_OUT)
 chains = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(chains)
 
-WINDOW = 10
+WINDOW, SLOW = 10, 0.05
 # megabytes of the name, dashboards, whether that run is the first row, windows
 CASES = {
     "50": (50, 3, True, 2), "200": (200, 3, True, 5), "small": (0, 3, True, 1), "second": (50, 3, False, 1),
@@ -73,16 +73,20 @@ def case(name):
                     terminal.until("no session selected", 15)
                 threading.Thread(target=call).start()
                 begun = time.monotonic()
-            waits = []
+            waits, good, bad = [], 0, 0
             while (at := time.monotonic() - begun) < windows * WINDOW:
-                with contextlib.suppress(OSError):
-                    chains.ask(port, "/health", seconds=60)
+                try:
+                    status = chains.ask(port, "/health", seconds=60)[0]
+                except (OSError, IndexError, ValueError):  # no answer, or none that can be read
+                    status = None
+                good, bad = good + (status == 200), bad + (status != 200)
                 waits.append((at, time.monotonic() - begun))
                 time.sleep(0.02)
-            chains.say(f"waiting in all {sum(end - start for start, end in waits if end - start > 0.05):.1f} s")
+            chains.say(f"/health: {good} answered 200, {bad} did not; an answer that took over {SLOW} s counts as waiting, {sum(end - start > SLOW for start, end in waits)} did")
+            chains.say(f"waiting in all {sum(end - start for start, end in waits if end - start > SLOW):.1f} s")
             for number in range(windows):
                 low, high = number * WINDOW, (number + 1) * WINDOW
-                held = sum(max(0, min(end, high) - max(start, low)) for start, end in waits if end - start > 0.05)
+                held = sum(max(0, min(end, high) - max(start, low)) for start, end in waits if end - start > SLOW)
                 slowest = max((end - start for start, end in waits if start < high and end > low), default=0)
                 chains.say(f"{low:2} to {high} s", f"waiting {held / WINDOW:4.0%}", f"slowest /health in it {slowest:.2f} s")
             for terminal in terminals:

@@ -40,7 +40,13 @@ with chains.serve(port):
     time.sleep(1)
     begun = time.monotonic()
     chains.say(f"{0:4.1f} s", inspector(terminal))
-    slow = threading.Thread(target=chains.ask, args=(port, "/tools/slow", {"seconds": SECONDS}))
+    answered = []
+
+    def call():
+        at = time.monotonic()
+        answered.append((*chains.ask(port, "/tools/slow", {"seconds": SECONDS}, seconds=SECONDS + 30), time.monotonic() - at))
+
+    slow = threading.Thread(target=call)
     slow.start()
     if LATE:
         time.sleep(0.5)
@@ -53,6 +59,9 @@ with chains.serve(port):
         last = now
         time.sleep(0.2)
     slow.join()
+    if not (answered and answered[0][0] == 200 and answered[0][1] == {"result": "done"} and answered[0][2] >= SECONDS):
+        raise SystemExit(f"the Tool did not run as it should: {answered}")
+    chains.say(f"the Tool answered 200 after {answered[0][2]:.1f} s")
     print("  Enter on the Inspector:")
     terminal.press("Enter")
     time.sleep(1.5)

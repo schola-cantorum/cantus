@@ -26,7 +26,7 @@ If you only use the command, read the entries that begin with C. The others are 
 client, the app or the panes, tests included.
 
 These risks **remain**. The [TUI page](../site/tui.md#the-three-authentication-modes) says how to avoid the first
-three. What is said of the token is also true of a user name and password in `--url`.
+four. What is said of the token is also true of a user name and password in `--url`.
 
 - With an `http://` URL, a proxy that your environment or system settings name can receive your token. 0.7.2
   reads these settings at every request, so on Windows and macOS a system proxy that is turned on while the
@@ -39,6 +39,9 @@ three. What is said of the token is also true of a user name and password in `--
   Write `127.0.0.1` for a server on your own computer. For another one use `https://`, which a tunnel or
   reverse proxy has to provide, or write the IP address; the token still travels without encryption then, so
   only in a network you trust.
+- A mistyped login in an `http://` address can send the token to a computer that has the user name as its name:
+  when the password is a number that can be a port and `@` with the host is missing, or when the password holds
+  a `/`, `?` or `#` that is not encoded. The same mistake in the address of an `http://` proxy can do the same.
 - What a server sends back is shown on the screen, your token included. Connect only to a server you trust,
   and look at the screen before you share it.
 - With a SOCKS proxy, the dashboard can still crash when the connection breaks, also with `socksio`
@@ -132,7 +135,8 @@ The report of a crash says less than before. When the error came from the built-
 of error and the places in the code, but not the library's message, because that could hold your token or a
 password. It can still hold what the server has sent, and a password in `--url` that does not stand in front
 of an `@`. A report also shows the variables of the functions that the error came through. The built-in client
-removes the token from them; a client of your own and its HTTP library do not. Read a report before you share
+removes the token from them, unless the server sent it back as the id of the run whose steps were asked for; a
+client of your own and its HTTP library do not. Read a report before you share
 it.
 
 ### The poll interval has to be at least 0.01 seconds (C2)
@@ -897,8 +901,8 @@ followed: ['run-1']
 - A refresh asks for the steps of the selected run once at most, and not at all while a request for them is on
   its way. After an answer that was too large or late it asks again only if it brought a list and the run had not
   ended when that request was sent. In 0.7.1 it asked up to three times.
-- `CantusTUI` now binds `enter`. In the Inspector the key asks again for the steps of a run that had ended;
-  at any other time it goes on, to a `key_enter()` of your subclass for example. A binding of your own for
+- `CantusTUI` now binds `enter`. In the Inspector, while the app no longer asks for the steps of a run that had
+  ended, the key asks for them once more; at any other time it goes on, to a `key_enter()` of your subclass for example. A binding of your own for
   `enter` replaces it, and then the Inspector's `Press Enter to try again` is not true.
 - The steps are drawn only while the cursor is still on their run. If your code moves the cursor inside
   `prevent(DataTable.RowHighlighted)`, the Inspector follows at the next refresh, `r` or Enter.
@@ -1060,7 +1064,8 @@ My tools
   `cantus.tui.widgets`, as `problem` while the steps are on their way, and again with the same `data` when only
   the header changes. An override must not change `data` in place.
 - When the steps of a run that has ended are late or too large, `problem` is a whole sentence that begins with
-  `TIMED_OUT` or `TOO_LARGE`, not the constant alone. Compare with `startswith()`.
+  `TIMED_OUT` or `TOO_LARGE`, not the constant alone. When such steps are on the screen and a later request is
+  late, `show_run()` is not called for it. Compare with `startswith()`.
 
 ## The installation
 

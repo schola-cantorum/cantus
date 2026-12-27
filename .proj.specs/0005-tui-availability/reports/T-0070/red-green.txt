@@ -63,3 +63,14 @@ FAILED tests/docs/test_tui_page.py::test_the_page_quotes_what_the_inspector_show
    1 AssertionError: assert False
 == all rows, green
    1 78 passed 
+== after the checks of the pull request, red (e447675)
+   2 - (loading…)
+   2 - timed out; not asked again. Press Enter to try again.
+   1 6 failed, 21 passed, 70 deselected 
+   1 AssertionError: assert 'HTTP 500' 'timed out; n...to try again.'
+   1 AssertionError: assert '[0]  ::  :: mine' 'timed out; n...to try again.'
+   1 AssertionError: assert 'response too...ed for again.' '(loading…)'
+   1 AssertionError: assert 'timed out; n...to try again.' '(loading…)'
+   2 AssertionError: assert (0, ['r0', 'r0']) (1, ['r0'])
+== all rows, green
+   1 97 passed 
