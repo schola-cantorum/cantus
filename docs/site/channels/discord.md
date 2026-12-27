@@ -6,7 +6,7 @@ This walkthrough takes you from an empty Discord application to a working `cantu
 
 - A [Discord Developer Portal](https://discord.com/developers/applications) account (your regular Discord account can sign in).
 - A Discord server where you have administrator rights (a fresh server for testing is fine).
-- `cantus-agent[serve]` 0.7.1 or later (`uv pip install "cantus-agent[serve]>=0.7.1"`) and `cloudflared`, both installed.
+- `cantus-agent[serve]` 0.7.2 or later (`uv pip install "cantus-agent[serve]>=0.7.2"`) and `cloudflared`, both installed.
 - A laptop on any OS. Both `pynacl` and `websockets` ship prebuilt wheels for Linux x86_64, macOS arm64 + x86_64, and Windows AMD64.
 
 ## 1. Create an application in the Discord Developer Portal
@@ -112,6 +112,8 @@ curl -X POST "https://discord.com/api/v10/applications/$APP_ID/commands" \
   -d '{"name":"ping","description":"Reply with pong","type":1}'
 ```
 
+On a computer that you share, others can see the bot token while this command runs. Put the whole `Authorization` header, with the token itself and not `$BOT`, in a file only you can read and pass it with `-H @file` instead.
+
 A few seconds later, type `/` in your test server and you'll see `/ping`.
 
 ## 8. Run the echo + ping loop
@@ -173,8 +175,8 @@ Say anything in your Discord server and you'll see `echo: <what you typed>` come
 - **`ChannelSendError: discord send failed: HTTP 401 Unauthorized`**: the bot token is invalid (you reset it but didn't update the env var).
 - **The bot stays offline and the log says `Discord bot stopped`**: cantus stopped connecting; the rest of it keeps running. `4004` means that the bot token is wrong: Discord shows a token only once, so press **Reset Token** on the **Bot** tab and use the new one, also in any other program that uses the old one. `4014` means that an intent your bot asks for is not enabled on that tab; by default that is MESSAGE CONTENT INTENT. Fix the cause, then restart cantus. If the line says that Discord refused the login 10 times in a row, make sure that no other program uses this bot token, wait about ten minutes, then restart cantus once. Do not restart over and over: Discord resets the bot token after 1000 IDENTIFY calls (the bot's login request) in 24 hours, and cantus does not know about logins from earlier starts.
 - **The log keeps saying `there is no session to continue, so the bot logs in again`**: now and then this is normal, and the bot can be offline for one to two minutes. If it goes on, check whether another program uses the same bot token, and stop one of the two: their logins add up towards the 1000. If you cannot find one, treat the token as leaked: press **Reset Token**, put the new token in place and restart cantus.
-- **You run cantus 0.7.1 or earlier, and the log repeats `Discord Gateway unexpected error: received 4004` or `received 4014`**: the causes are the ones above, but these versions do not stop. They retry both about once a minute, so stop cantus yourself; Discord's documentation does not say whether calls with a wrong token count towards the 1000. They also count from the start, whether or not the bot connected in between: after the 10th `IDENTIFY rejected`, or without any message after the 1025th lost or failed connection, the bot stays offline until you restart cantus. Stopping on `4004` and `4014`, and both lines quoted in the two points above, come with version 0.7.2.
-- **The log keeps saying `Discord sent an event larger than 16 MiB`**: one event is too large for cantus to receive. The bot keeps reconnecting, and as long as the line keeps coming back it misses events. The cause is not in your code, and cantus has no setting for this limit. The line comes with version 0.7.2. cantus 0.7.1 and earlier versions have a lower limit. Above it they keep reconnecting in the same way, but their log repeats `Discord Gateway unexpected error: sent 1009`; upgrade to 0.7.2 or later.
+- **You run cantus 0.7.1 or earlier, and the log repeats `Discord Gateway unexpected error: received 4004` or `received 4014`**: the causes are the ones above, but these versions do not stop. They retry both about once a minute, so stop cantus yourself and upgrade to 0.7.2; Discord's documentation does not say whether calls with a wrong token count towards the 1000. They also count from the start, whether or not the bot connected in between: after the 10th `IDENTIFY rejected`, or without any message after the 1025th lost or failed connection, the bot stays offline until you restart cantus. Stopping on `4004` and `4014`, and both lines quoted in the two points above, come with version 0.7.2.
+- **The log keeps saying `Discord sent an event larger than 16 MiB`**: one event is too large for cantus to receive. The bot keeps reconnecting, and as long as the line keeps coming back it misses events. The cause is not in your code, and cantus has no setting for this limit. The line comes with version 0.7.2. cantus 0.7.1 and earlier versions have a lower limit. Above it they keep reconnecting in the same way, but their log repeats `Discord Gateway unexpected error: sent 1009`; upgrade to 0.7.2 or later. If the line about a missing session appears as well, this can be its cause; check this before you reset the token.
 - **You accidentally committed the token**: go to the **Bot** tab of the Developer Portal and **Reset Token** right away; the old one is invalidated immediately. The public key can't be reset on its own — you'd have to recreate the application.
 
 ## Next steps

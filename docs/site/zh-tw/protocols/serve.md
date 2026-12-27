@@ -56,7 +56,7 @@ curl http://127.0.0.1:8765/health
 預期會回：
 
 ```json
-{"status":"ok","cantus_version":"0.7.1"}
+{"status":"ok","cantus_version":"0.7.2"}
 ```
 
 registry 裡的每個 tool 都會自動掛在 `POST /tools/{spec_for_llm.name}`。引數放在 JSON body 裡，回傳的形狀是 `{"result": <jsonable>}`。Swagger UI 預設掛在 `/docs`、OpenAPI JSON 在 `/openapi.json`、ReDoc 在 `/redoc`。每個 tool 的 `args_schema` 會直接投影到該 endpoint 的 `requestBody.application/json.schema`，所以學生只要打開 Swagger UI，就能一眼看出每個 tool 該怎麼呼叫。`auth_mode` 是 `bearer` 或 `api-key` 時，這三個路由需要憑證，而瀏覽器不會送憑證：見[文件路由](#documentation-routes)。
@@ -205,14 +205,16 @@ export CANTUS_SERVE_DASHBOARD_REQUIRES_AUTH=false
 
 > ⚠️ **生產環境警示**：`auth_mode` 預設成 `NONE` 是為了讓升級路徑向後相容，**並不是**因為這在生產環境是個合理的預設。一旦你把 cantus serve 暴露到 loopback 之外（綁 `0.0.0.0`、接上 tunnel、部署到 cloud VM），就**必須**把 `auth_mode` 改成 `bearer` 或 `api-key`，並設一個高熵的 token（至少 32 bytes 的隨機字串）。`cantus serve` 本身就是第二道防線：`auth_mode=NONE` 時它拒絕在非 loopback 的 host 上啟動，並且對來自其他電腦、或經過會做標記的中繼的請求回 `403`；詳見[本機與遠端請求](#local-and-remote-requests)。loopback 也擋不住你自己的瀏覽器：你開著的網頁一樣能對 `127.0.0.1` 送出請求。[`Origin` 檢查](#origin-check)和[只收 JSON 的規則](#json-only)會拒絕其中會執行 tool 的請求，但它們只是第二道防線：就算 server 只綁 loopback，也請把 bearer auth 打開。
 >
-> auth 仍然要開，但有些已知問題它擋不住。環境裡 `httptools` 與 `zttp` 都沒有時，uvicorn 用 `h11` 解析 HTTP；`serve` extra 不會安裝這兩個套件。連得到這個 port 的人只要送一個格式不正確的請求，就能讓整個 server 停住幾秒到十幾秒，重複送就會更久，而且發生在 cantus 做任何檢查之前。送出請求的人不需要 token，其他人的請求都要等。有人送出大量請求，而且每個請求的標頭都很長時，也可能讓 server 佔用大量記憶體，同樣不需要 token：在 macOS 上做過兩組實測，第一組約 600 MB，第二組的請求更多、標頭更長，達到 2 GB 以上。在 Linux 上只試過第一組，而且是在一個只跑 uvicorn 與 `h11`、沒有跑 `cantus serve` 本身的 container 裡，記憶體沒有明顯增加；Windows 沒有實測。安裝 `httptools` 或 `zttp` 能不能避開這兩個問題，沒有實測。不要把 port 開放給不信任的網路，tunnel 用完就關掉。掛了 LINE 或 Discord channel 時，很大的 webhook 請求也會讓 server 佔用大量記憶體，因為它會先收完整個請求（沒有大小上限）才檢查簽章。你開著的網頁也可能送得出這種請求（沒有在瀏覽器裡實測），所以只掛你用得到的 channel，不用 server 時就停掉它。細節見[變更紀錄](../changelog.md)裡 0.7.1 的已知問題。
+> auth 仍然要開，但有些已知問題它擋不住。環境裡 `httptools` 與 `zttp` 都沒有時，uvicorn 用 `h11` 解析 HTTP；`serve` extra 不會安裝這兩個套件。連得到這個 port 的人只要送一個格式不正確的請求，就能讓整個 server 停住幾秒到十幾秒，重複送就會更久，而且發生在 cantus 做任何檢查之前。送出請求的人不需要 token，其他人的請求都要等。有人送出大量請求，而且每個請求的標頭都很長時，也可能讓 server 佔用大量記憶體，同樣不需要 token：在 macOS 上做過兩組實測，第一組約 600 MB，第二組的請求更多、標頭更長，達到 2 GB 以上。在 Linux 上只試過第一組，而且是在一個只跑 uvicorn 與 `h11`、沒有跑 `cantus serve` 本身的 container 裡，記憶體沒有明顯增加；Windows 沒有實測。安裝 `httptools` 或 `zttp` 能不能避開這兩個問題，沒有實測。不要把 port 開放給不信任的網路，tunnel 用完就關掉。掛了 LINE 或 Discord channel 時，很大的 webhook 請求也會讓 server 佔用大量記憶體，因為它會先收完整個請求（沒有大小上限）才檢查簽章。你開著的網頁也可能送得出這種請求（沒有在瀏覽器裡實測），所以只掛你用得到的 channel，不用 server 時就停掉它。細節見[變更紀錄](../changelog.md)裡 0.7.1 的已知問題；0.7.2 也還有這些問題。
+>
+> `cantus serve` 啟動失敗，或印出 Discord 連線錯誤時，訊息可能含有 proxy 網址裡的密碼。分享之前請先看過。
 
 ### 本機與遠端請求 {#local-and-remote-requests}
 
 伺服器在 routing 之前，會先把每個請求分成**本機**或**遠端**。請求如果是從非 loopback 的位址進來（例如其他電腦連到綁 `0.0.0.0` 的伺服器），或帶有中繼會加的標頭（`Forwarded`、`X-Forwarded-For`、`X-Real-IP`、`CF-Connecting-IP`、`Via`、`X-Forwarded-Host`、`X-Forwarded-Proto` 其中之一），就算遠端；其餘都算本機。`auth_mode=none` 時，遠端請求會拿到 `403 {"detail":"Remote access requires authentication"}`，任何 tool 都不會執行；只有宣告在 `/channels/` 底下的路由仍會回應（見下方）。開了 `bearer` 或 `api-key` 時，跟以前一樣，路由需要憑證就要帶。個別路由的旗標照樣有效：`dashboard_requires_auth=false` 時，`/tools`、`/health`、`/events` 不需要憑證；經過中繼打到這些路由的請求，`Host` 則必須是允許的名稱（見 [`Host` 檢查](#host-check)）。
 
 - **中繼。** 伺服器前面只要有任何中繼，就要開 auth。Cloudflare Tunnel 會加 `CF-Connecting-IP` 和 `X-Forwarded-For`（2026-12 實測過），所以經過它的請求算遠端。經過其他中繼（包含 Colab 和 Codespaces 的 port proxy）的請求會不會被拒絕，還沒有對著 cantus 伺服器驗證過：不要指望它們會被擋下。nginx 預設的 `proxy_pass` 一個都不加，`ssh -R`、`socat`、`kubectl port-forward` 也一樣，它們轉來的請求看起來就是本機請求，改由 [`Host` 檢查](#host-check)把關：請開 auth，不要指望這兩道檢查替你擋。跑在 Unix socket 上的伺服器也是：它的請求算不算遠端，要看 ASGI server 回報什麼，所以請開 auth。回報的位址既不是 loopback、也不是遠端連線的 IP（例如 socket 路徑、名稱、`0.0.0.0` 或格式異常的值）時，請求算遠端，但照樣檢查 `Host`，規則和經過中繼的請求相同：只有在 app 建立時有開 auth，而且請求帶了憑證或它要去的路由要求憑證時才豁免。
-- **共用的電腦。** 伺服器分不出自己這台機器上的使用者：送到 `127.0.0.1` 的請求，不管是誰送的都算本機。在實驗室伺服器、代管的 notebook 或任何跟別人共用的機器上，登入的人都能呼叫你的 tool：即使伺服器只綁 loopback，也要開 auth。別人也可能看得到執行中的 `curl` 的命令列，包括裡面的 token；請把標頭寫進只有你能讀的檔案，再用 `-H @file` 帶入。這種指令請寫 `127.0.0.1`，不要寫 `localhost`，否則[別的程式可能收到 token](#enabling-api-key)。伺服器停止之後，別的程式佔用它的 port 時也一樣：`curl` 或還開著的 `cantus tui` 會把 token 送給那個程式。請先結束 `cantus tui` 再停止伺服器，重新啟動時換一個 token。
+- **共用的電腦。** 伺服器分不出自己這台機器上的使用者：送到 `127.0.0.1` 的請求，不管是誰送的都算本機。在實驗室伺服器、代管的 notebook 或任何跟別人共用的機器上，登入的人都能呼叫你的 tool：即使伺服器只綁 loopback，也要開 auth。別人也可能看得到執行中的 `curl` 的命令列，包括裡面的 token；請把標頭寫進只有你能讀的檔案，再用 `-H @file` 帶入。這種指令請寫 `127.0.0.1`，不要寫 `localhost`，否則[別的程式可能收到 token](#enabling-api-key)。伺服器停止之後，別的程式佔用它的 port 時也一樣：`curl` 或還開著的 `cantus tui` 會把 token 送給那個程式。請先結束 `cantus tui`，再停止伺服器；重新啟動伺服器時換一個 token。
 - **拒絕啟動。** `host` 不是 loopback 位址、而 `auth_mode` 是 `none` 時，`serve()`（以及 `cantus serve`）會丟出 `ValueError`，訊息會先請你開 auth，再說明 opt-out。
 - **Opt-out。** 如果你是刻意要在信任的網路（例如教室網路）上跑一個開放的伺服器，可以設定 `allow_unauthenticated_remote`：`cantus serve --allow-unauthenticated-remote`，或 `CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE=true`。這時伺服器可以綁任何 host，遠端請求也不需要 auth 就能通過；經過會標記請求的中繼進來的請求，`Host` 仍然必須是允許的名稱（見 [`Host` 檢查](#host-check)），帶了 `Origin` 的話還必須是允許的 origin（見 [`Origin` 檢查](#origin-check)）。`serve()` 會發出一個 `UserWarning`，並在 `cantus.serve` logger 寫一筆 `WARNING`；`cantus serve` 則改成把同樣的文字在 stderr 印一次（走 CLI 時不會寫進 log）：其他電腦，以及透過 DNS rebinding 的網頁，都能執行每一個 tool。`serve()` 建立 app 時如果有開 auth，opt-out 就不起作用。這個旗標只能把 opt-out 打開；如果 shell 繼承了這個變數、你想關掉它，請執行 `unset CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE`。`serve()` 回傳之後才在 `app.state.settings` 關掉 auth 或設定 opt-out，都不會讓遠端請求通過。
 - **宣告在 `/channels/` 底下的路由**不做這些檢查，WebSocket 也一樣：這些路由屬於 channel，每個 channel 自己驗證平台的簽章或 secret。看的是實際回應的路由，不是只看路徑。catch-all、掛在 `/` 的應用程式，或你自己的 `/{agent}/run` 這類路由，在 `/channels/` 底下也會回應，這時檢查跟在其他路徑一樣。`/channels/` 底下沒有任何路由回應的路徑也會檢查：向平台登記時，請填 channel 路由實際回應的完整網址，因為要靠轉址才到得了的網址（結尾少了或多了斜線）可能會被拒絕。不要把你自己的路由宣告在 `/channels/` 底下：這些檢查不會套用到那些路由。你自己寫的 channel 如果掛在別的路徑（例如 `/hooks/x`），就跟其他路由一樣要受檢查。
@@ -376,7 +378,7 @@ curl http://127.0.0.1:8765/tools
 一個 liveness probe；回傳永遠是固定的兩鍵 dict：
 
 ```json
-{"status": "ok", "cantus_version": "0.7.1"}
+{"status": "ok", "cantus_version": "0.7.2"}
 ```
 
 `cantus_version` 是執行期解析出來的 `cantus.__version__`。CI 跟 monitoring 可以用這個字串確認部署的是哪個 cantus 版本。

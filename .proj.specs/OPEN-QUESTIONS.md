@@ -1266,6 +1266,8 @@ check added that K10's was arguably met too, by the 0.7.1 guide's own channel (`
 closest any page comes to K9's reading. T-0064's session reads it as saying who sees a warning in 0.4.4, not as a recommendation, and left it. The user agreed on 2026-12-23: the coordinating
 session's table said 「不算 K9 要重新檢視的情況：它說的是由代理負責驗證，也沒有建議這樣部署」 and it asked 「a 到 d 都照建議嗎？」; the answer: 「都照建議」.
 
+**K9, read again for release 0.7.2 (2026-12-27, T-0075).** T-0070 added sentences that name a tunnel or reverse proxy as the way to `https://` (the TUI page, the 0.7.2 guide, the CHANGELOG). T-0075 added to each that the server behind it keeps authentication on. By the reading above K9 does not reopen. The other rows, and those of OQ-028: no condition holds by the recorded readings.
+
 **K12.** It has happened at least when:
 
 1. a ticket or a change makes `serve()` or `cantus serve` limit failed credentials or generate a token;
@@ -1364,6 +1366,8 @@ J3 is among the known issues of 0.7.2 since T-0070 (decision 6).
 
 **The second answer.** What came to light after the first, the third column, was put to the user with a recommendation for each point (decisions B and C of the analysis). Answer: 「其餘未決的也都照建議接受」 (2026-12-27, in the close-out's session). The question described the wider forms; the conditions in the last column, wider than those of
 the first answer, stood in this table at `ff8c821`, and the question said that they grow.
+
+**Where a reader learns of them** (T-0075, both languages of the TUI page). J6, J7: "When `cantus tui` does not start" and the warning about tokens. J9, J11: in part, in the paragraph on what a step shows; the page also says that steps can be too large and that `(loading…)` can stay, not that a caller can cause it. J15: the same paragraph.
 
 **In the same answer,** without a chain of their own: E, on Python 3.10.0 to 3.10.6 one number of 1 MiB holds the TUI for about 10 s, accepted until v0.8.0; G, what is left of J13 after T-0069: accepted on 2026-12-27 as described then; the conditions and the size are kept in T-0069; F, three readings of criteria. D is in OQ-026.
 

@@ -175,14 +175,14 @@ $env:CANTUS_SERVE_BEARER_TOKEN = "<token>"
 set CANTUS_SERVE_BEARER_TOKEN=<token>
 ```
 
-Then install the extra and start the dashboard:
+If your computer uses a proxy, set `NO_PROXY` first, as **To a proxy** on the [Terminal UI page](./tui.md#the-three-authentication-modes) says: the proxy can receive the token, even when the server is on your own computer. Then install the extra and start the dashboard:
 
 ```bash
 uv pip install "cantus-agent[tui]"
 cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 ```
 
-It opens five tabs — **Dashboard**, **Tools**, **Permissions**, **Dataflow**, and **Inspector** — switchable with keys `1`–`5`. Press `Enter` on a row in the Sessions list to jump to that run's step trace in the Inspector. Match `--auth-mode` to the server. With `--auth-mode bearer` it reads `CANTUS_SERVE_BEARER_TOKEN` from the environment; with `--auth-mode api-key` it reads `CANTUS_SERVE_API_KEY`. Treat both as secrets and never log or share them. The workflow step trace shows only de-sensitized summaries (tool names, argument key names, and result type names, never their values) when the server is `cantus serve`. Another server can send your token back and the TUI can then show it, so connect only to a server you trust. The token can also appear on the error screen after a crash, or go to a proxy set on your computer: [Terminal UI](./tui.md#the-three-authentication-modes) says how to prevent that. See [Terminal UI](./tui.md) for the full pane reference.
+It opens five tabs — **Dashboard**, **Tools**, **Permissions**, **Dataflow**, and **Inspector** — switchable with keys `1`–`5`. Press `Enter` on a row in the Sessions list to jump to that run's step trace in the Inspector. Match `--auth-mode` to the server. With `--auth-mode bearer` it reads `CANTUS_SERVE_BEARER_TOKEN` from the environment; with `--auth-mode api-key` it reads `CANTUS_SERVE_API_KEY`. Treat both as secrets and never log or share them. The workflow step trace shows only de-sensitized summaries (tool names, argument key names, and result type names, never their values) when the server is `cantus serve`. Another server can send your token back and the TUI can then show it, so connect only to a server you trust. In version 0.7.1 the token can also appear on the error screen after a crash. [Terminal UI](./tui.md#the-three-authentication-modes) lists the other ways a token can get out. See [Terminal UI](./tui.md) for the full pane reference.
 
 ## Local LLMs via Ollama
 

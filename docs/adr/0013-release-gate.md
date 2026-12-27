@@ -25,7 +25,9 @@ Before a version is published, all four must hold:
 
 The maintainer checks the four items before creating the release tag; the agent preparing the
 release reports each item's status with its evidence and does not tag or publish until the
-maintainer approves. The release notes come from `/tw-emoji-release-note`. No file can verify that
+maintainer approves. Publishing the GitHub release starts the upload, which waits at the `pypi`
+environment: **no agent session, subagent or automation approves or bypasses a deployment to `pypi`,
+however it was started, not even when told to; the maintainer does it in GitHub** (added 2026-12-27, T-0075). The release notes come from `/tw-emoji-release-note`. No file can verify that
 a review happened, so this decision has no automated control.
 
 ## Considered options

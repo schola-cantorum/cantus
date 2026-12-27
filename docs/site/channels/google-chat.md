@@ -101,17 +101,16 @@ export CANTUS_SERVE_CHANNEL_GOOGLE_CHAT_SPACE=spaces/YOUR_SPACE_ID
 
 ## 7. Run `cantus serve`
 
+Start the server from the folder that holds `mytools/`. As in the [desktop quickstart](../quickstart-desktop.md#serve-via-cli), `PYTHONPATH=.` lets `--registry-import` find that folder, because the `cantus` command does not add the current directory by itself:
+
 ```bash
+export PYTHONPATH=.
 cantus serve \
   --registry-import mytools.app:registry \
   --channels mytools.app:google_chat_channel
 ```
 
-Expected log (cantus startup lines omitted above it):
-
-```
-INFO cantus.serve.channels GoogleChatPubSubChannel connected: projects/.../subscriptions/cantus-chat-sub
-```
+cantus prints no line of its own when the connection to Pub/Sub works.
 
 ## 8. Manual smoke test: say something in the Chat space
 
@@ -124,7 +123,7 @@ Go to your Google Chat space and say `hello`. cantus should:
 If no events arrive, check in order:
 - `gcloud pubsub subscriptions pull cantus-chat-sub --auto-ack --limit=10` to see whether the topic actually has messages. If not, the Workspace Events API subscription may have failed.
 - Whether the SA has `roles/pubsub.subscriber` on that subscription.
-- Whether the `cantus serve` log shows backoff retries. After 10 consecutive failures it records `self.last_error` and stops reconnecting, but the rest of the server keeps running — the channel gives up without crashing the lifespan.
+- Whether the credentials and the subscription are right: cantus prints no line for a failed connection. The channel's `last_error` holds the most recent failure; after 10 consecutive failures the channel stops reconnecting, but the rest of the server keeps running — the channel gives up without crashing the lifespan.
 
 ## 9. Shutdown
 

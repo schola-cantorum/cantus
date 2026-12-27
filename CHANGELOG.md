@@ -6,7 +6,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-> 在 0.7.2，`cantus tui` 等待 server 時不會再卡住，可以切換分頁，也能按 `q` 離開。升級前請注意：每個請求有 5 秒，每個回應最多 1 MiB，超過時會顯示錯誤；`--poll-interval` 至少要 0.01；使用 `cantus.tui` Python API 的程式可能要改。要改什麼，請看 [`MIGRATION_v0.7.1_to_v0.7.2.md`](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md)；token 的注意事項在下面的「安全性」。
+## 🐛 [0.7.2] - 2026-12-27
+
+> **0.7.2 是含破壞性變更的 patch release。** `cantus tui` 等待 server 時，按鍵照常有作用，可以切換分頁，也能按 `q` 離開（少數例外見「安全性」）；Discord bot 遇到重試也沒用的錯誤會停止並說明原因。升級前請注意：每個請求有 5 秒，每個回應最多 1 MiB，超過時會顯示錯誤；`--poll-interval` 至少要 0.01；使用 `cantus.tui` Python API 的程式可能要改。要改什麼，請看 [`MIGRATION_v0.7.1_to_v0.7.2.md`](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md)；token 的注意事項在下面的「安全性」。
 >
 > `~=0.7.0`、`>=0.7` 這類版本條件允許升級到這一版。想繼續使用 0.7.1，請指定完整版本號：`pip install "cantus-agent[tui]==0.7.1"`（uv 環境用 `uv pip install "cantus-agent[tui]==0.7.1"`）。但 0.7.1 當掉時可能印出 token，也可能對按鍵沒有反應，請先看 TUI 頁的 [token 警告](docs/site/zh-tw/tui.md#三種認證模式)，並只連到自己信任的 server。
 >
@@ -51,33 +53,44 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `cantus tui` 的清單、Dataflow 與步驟，每個 pane 最多顯示 1000 列或行、50,000 個字元，每個值最多 500 個字元。要看完整內容，請直接向 server 要，指令見 [TUI 頁](docs/site/zh-tw/tui.md)。([#102])
 - `cantus tui` 的每個請求都使用新的連線，不保留 cookie，並送出 `Accept-Encoding: identity`。token 與 proxy 設定也在每次請求時重新讀取。執行中如果查不到 server 的主機名稱，會顯示連不上；0.7.1 會沿用原本的連線。([#100], [#110])
 - 在 Sessions 清單按住 `Down` 時，經過的每個 run 都可能送出一個請求。server 很慢時，請一次按一下。([#118])
-- **已結束的 run，步驟太大或逾時沒收到時，`cantus tui` 不會再自動重新要**，因為每要一次，server 都要重新準備整份步驟，其他 client 可能一直在等。Inspector 會寫明這件事；如果 TUI 是在 run 結束之後才去要步驟，而且步驟已經在畫面上，之後逾時也會留著，不另外說明。想再要一次，請重新選那個 run；逾時的話也可以在 Inspector 按 `Enter`。按 `r` 不會再要（[C5](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#every-key-works-while-a-request-is-running-c5)）。([#128])
-- **Colab 暫停支援**：0.7.1 之後的版本暫時不支援 Colab，請在那裡繼續使用 `cantus-agent==0.7.1`。互動式手冊也先從文件網站下架。([#124])
+- **已結束的 run，步驟太大或逾時沒收到時，`cantus tui` 不會再自動重新要**，因為每要一次，server 都要重新準備整份步驟，其他 client 可能一直在等。Inspector 會寫明這件事；如果 TUI 是在 run 結束之後才去要步驟，而且步驟已經在畫面上，之後逾時也會留著，不另外說明。想再要一次，請重新選那個 run，或在 Inspector 按 `Enter`；步驟太大時，再要一次通常還是太大。按 `r` 不會再要（[C5](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#every-key-works-while-a-request-is-running-c5)）。([#128])
+- **Colab 暫停支援**：0.7.1 之後的版本暫時不支援 Colab，請在那裡繼續使用 `cantus-agent==0.7.1`；0.7.1 不會再收到修正，包括安全性修正。互動式手冊也先從文件網站下架。([#124])
+- **在空資料夾裡照著 quickstart 輸入指令，就能做到需要 API key、本機模型或 `cloudflared` 的地方**（在 macOS 上實測，電腦上要有 Python 3.10 以上）：模型 API 與組 agent 的 quickstart 先教你建立並啟用虛擬環境，桌面版補上 `cantus serve` 要用的 `mytools/app.py`，README 的安裝指令改用 `uv pip install`，Google Chat 頁補上 `PYTHONPATH=.`。([#127], [#129])
 - `tui` extra 多了三個套件的版本條件：`rich>=14.2`、`anyio>=4.16,<5` 與 `httpcore>=1.0.9,<2`。它們原本就會跟著 Textual 與 httpx 安裝；如果你的環境限制了更舊的版本，安裝時會出現版本衝突（[I1](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#the-tui-extra-names-three-more-packages-i1)）。([#100])
 
 ### 🐛 修復 (Fixed)
 
 - **Discord channel 遇到重試也沒用的錯誤會停止連線，並印出原因與處理方式**：bot token 錯誤（`4004`）、bot 要求的 intent 沒有開啟（`4014`，預設是 MESSAGE CONTENT INTENT），以及 Discord 表示不要重連的 `4010`、`4011`、`4012`、`4013`，都會印一行 `Discord bot stopped: …` 然後停止，不再每分鐘重試一次。server 的其他功能照常運作；改正原因後請重新啟動 cantus。([#117])
 - **Discord bot 不再因為斷線次數累計太多而停止**：以前同一次啟動累計斷線或連不上 1025 次之後，bot 會停止重連，而且沒有任何訊息。「拒絕登入 10 次就停止」改成真的連續 10 次才算，中間登入成功過就重新計算。([#117])
-- **每個 Discord channel 在同一次啟動內登入的次數，24 小時內不會達到 1000 次**：Discord 會在達到這個次數時重設 bot token，所以兩次登入（IDENTIFY）至少要隔多久，會逐步拉長到 2 分鐘。重新啟動之前的登入，以及別的程式或另一個 channel 用同一個 token 的登入，不在這個計算之內。([#117])
+- **每個 Discord channel 在同一次啟動內登入的次數，24 小時內不會達到 1000 次**：Discord 會在達到這個次數時重設 bot token，所以兩次登入（IDENTIFY）至少要隔多久，會逐步拉長到 2 分鐘。重新啟動之前的登入，以及別的程式、另一個 channel，或同一個 channel 列了兩次時用同一個 token 的登入，不在這個計算之內。([#117])
 - **已經作廢的 Discord session 不再拿來續接**：session 被 `op 9` 作廢，或 Discord 以 `4007`、`4009` 關閉連線時，bot 會改為重新登入。([#117])
-- **Discord bot 可以收到最大 16 MiB 的單一事件**：以前單一事件太大時，bot 會一直重新連線，也收不到之後的事件。超過 16 MiB 的事件仍然收不下；遇到時 bot 會繼續重試，並印出一行警告說明原因。([#130])
+- **Discord bot 可以收到最大 16 MiB 的單一事件**：以前單一事件太大時，bot 會一直重新連線，也收不到之後的事件。超過 16 MiB 的事件仍然收不下：bot 會繼續重試，每次印出一行警告說明原因；只要警告還在出現，bot 就會漏收事件。([#130])
+- 以上五項 Discord 的修正以模擬的 gateway 測試，沒有連到真的 Discord。Discord 接受連線之後沒有送出任何訊息，或每次續接之後都要求重連時，bot 仍可能離線而沒有任何訊息，這時請重新啟動 cantus。([#117], [#130])
 - **`cantus tui` 等待 server 時，按鍵照常有作用**，包括 `q`。以前在啟動時、按 `r` 之後與選了 run 之後，都要等 server 回答，而且可能沒有時間上限。正在刷新時按 `r` 沒有作用（[C5](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md#every-key-works-while-a-request-is-running-c5)）。([#118])
-- server 的轉址網址無效，或 TLS 連線中途損毀時，`cantus tui` 不再當掉。([#110])
+- server 的轉址網址無效時，`cantus tui` 不再當掉；TLS 連線中途損毀時也一樣（使用 SOCKS proxy 時除外，見「安全性」）。([#110])
 - 好幾個 run 的 id 相同，或 run 沒有 id 時，只要那一列的 id 沒變，刷新之後反白就留在原本那一列。清單不再顯示那個 run 時，和以前一樣會移到第一列，Inspector 也會立刻換過去。([#119])
 - 用滑鼠選取 pane 裡的文字之後，即使文字變短，按 `Ctrl+C` 也不會再讓 `cantus tui` 當掉。([#119])
+
+### 📌 已知行為 (Known behaviour)
+
+這兩項在 0.7.1 就有，這一版沒有改變，說明見下面 0.7.1 的同一節：
+
+- 在 Colab 上載入的 4-bit Gemma E2B，用預設 prompt 時，在每一次有紀錄的執行裡都沒有輸出（OQ-015）；0.7.1 與 0.7.2 都沒有在 Colab 上跑過，行為相同是推論。
+- 經由 HTTP 呼叫 tool 時，不會執行 `validate_args`、`pre_hook` 與 `post_hook`（OQ-019）。
 
 ### 🔒 安全性 (Security)
 
 0.7.1 列出的 `cantus tui` 已知問題，這一版修正了兩項：
 
-- **`cantus tui` 當掉時，不再印出它送出的 token；`--url` 與 proxy 網址裡，`@` 前面的帳號與密碼也會遮住**。連線發生錯誤時，報告會列出例外類型和發生位置，省略套件原本的錯誤訊息。但報告裡仍可能有這些內容，所以分享之前請先看過 ([#120])：
+- **`cantus tui` 當掉時，自己不再把 token 寫進錯誤報告；`--url` 與 proxy 網址裡，`@` 前面的帳號與密碼也會遮住**。連線發生錯誤時，報告會列出例外類型和發生位置，省略套件原本的錯誤訊息。但報告裡仍可能有這些內容，所以分享之前請先看過 ([#120])：
   - `--url` 裡沒有遮住的密碼：帳號密碼後面少了 `@` 和主機，或密碼寫在路徑或 `?` 後面。
   - server 送來的內容。如果 server 把 token 當成 run 的 id 送回來，而 TUI 在要步驟時當掉，token 也會在裡面。
   - 用自製 client 時，它的錯誤訊息與變數，包括 token。
 
   如果 0.7.1 曾經當掉，請換掉 token 與密碼。
-- **修正多種會讓 `cantus tui` 結束，或讓按鍵沒有反應的 server 回應**。server 送來很多資料時，剛刷新完的那一刻，按鍵仍可能要等一下。只在 macOS 上實測過。([#100], [#102], [#110], [#118])
+- **修正多種會讓 `cantus tui` 結束，或讓按鍵沒有反應的 server 回應**。server 送來很多資料時，剛刷新完的那一刻，按鍵仍可能要等一下；在 Python 3.10.0 到 3.10.6 上，惡意的 server 還可能讓按鍵反覆失去反應，每次約 10 秒，請用較新的 Python。只在 macOS 上實測過。([#100], [#102], [#110], [#118])
+
+0.7.1 列出的 Discord 重連問題也修正了，見「修復」。
 
 0.7.1 沒有列出、但也有的問題，這一版另外修正了一項：
 
@@ -86,13 +99,23 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 這些 `cantus tui` 的已知問題仍然存在，0.7.1 也有。前五項說的 token，也包括寫在 `--url` 裡的帳號與密碼。如果曾經這樣送出或顯示過，請換掉：
 
 - **proxy 可能收到 token**：`--url` 是 `http://` 開頭，而請求經由 proxy 傳送時，proxy 會收到 token，連自己電腦上的 server 也一樣。proxy 可能來自環境變數，也可能來自系統設定。0.7.2 每次請求都重新讀取設定，所以在 Windows 與 macOS 上，執行中才開啟的系統 proxy 也會收到；0.7.1 只在啟動時讀一次。請先照 [TUI 頁](docs/site/zh-tw/tui.md)的「送到 proxy」設定 `NO_PROXY`。
-- **別的程式可能收到 token**：`--url` 寫 `localhost` 時，在 `[::1]` 的同一個 port 上監聽的程式可能收到，請改寫 `127.0.0.1`。server 停止之後，佔用同一個 port 的程式也會收到，所以請先結束 `cantus tui`，再停止 server。0.7.2 每次請求都重新連線，所以執行中才開始監聽 `[::1]` 的程式，比 0.7.1 更容易收到。
-- **主機名稱改指向別的電腦時，token 會送過去**：`--url` 是 `http://` 加上主機名稱時，如果 `cantus tui` 執行中這個名稱改指向別的位址，那裡會收到 token。0.7.2 每次請求都重新查詢名稱，所以比 0.7.1 更容易發生。server 在自己電腦上時，請寫 `127.0.0.1`；在別台電腦上時，請用 `https://`（`cantus serve` 本身沒有，要由 tunnel 或反向代理提供）。直接寫 IP 位址也能避開這個問題，但 token 仍然沒有加密，只適合可信任的網路。
+- **別的程式可能收到 token**：`--url` 寫 `localhost` 時，在 `[::1]` 的同一個 port 上監聽的程式可能收到，請改寫 `127.0.0.1`。server 停止之後，佔用同一個 port 的程式也會收到，所以請先結束 `cantus tui`，再停止 server；重新啟動 server 時換一個 token。0.7.2 每次請求都重新連線，所以執行中才開始監聽 `[::1]` 的程式，比 0.7.1 更容易收到。
+- **主機名稱改指向別的電腦時，token 會送過去**：`--url` 是 `http://` 加上主機名稱時，如果 `cantus tui` 執行中這個名稱改指向別的位址，那裡會收到 token。0.7.2 每次請求都重新查詢名稱，所以比 0.7.1 更容易發生。server 在自己電腦上時，請寫 `127.0.0.1`；在別台電腦上時，請用 `https://`（`cantus serve` 本身沒有，要由 tunnel 或反向代理提供，後面的 server 仍然要開認證）。直接寫 IP 位址也能避開這個問題，但 token 仍然沒有加密，只適合可信任的網路。
 - **帳號密碼寫錯時，token 可能送到別的電腦**：`--url` 是 `http://` 開頭，而密碼剛好是能當 port 的數字，後面又少了 `@` 和主機時，帳號可能被當成主機名稱，token 就會送到用那個名稱的電腦；密碼裡有沒編碼的 `/`、`?`、`#` 時也可能這樣。`http://` proxy 網址的帳號密碼這樣寫錯，也可能這樣。
 - **server 送回來的內容會直接顯示**：server 如果把 token 寫進回應，畫面上就看得到。請只連到自己信任的 server，分享畫面之前先看過。
 - **使用 SOCKS proxy 時，連線中途出錯仍可能讓 `cantus tui` 當掉**，裝了 `socksio` 也一樣。請取消指定 SOCKS proxy 的變數（大小寫兩種名稱都要），或在系統設定裡關掉它，再照上面第一項設定 `NO_PROXY`。
 
 另外，**步驟非常大的 run 仍可能讓 server 變慢**，其他 client 要等：每個 `cantus tui` 第一次要它的步驟、第一次要的時候 run 還沒結束而之後再要一次，以及你按 `Enter` 或重新選它時都會。如果中間的 proxy 壓縮、切斷或拒絕這種回應，每次刷新都會再要。0.7.1 遇到這種 run 時，多半是 `cantus tui` 自己先卡住。
+
+`cantus tui` 以外，0.7.1 列出的這些問題在 0.7.2 也還在。說明、實測數字與避免的方法，見下面 0.7.1 的「安全性」：
+
+- **`h11` 0.16.0**：不需要 token，連得到 server 的人就能讓 `cantus serve` 停住幾秒到十幾秒，或佔用大量記憶體，開 auth 也擋不住。請只綁 `127.0.0.1`，tunnel 用完就關掉。到 2026-12-27 為止，上游還沒有修正版。
+- **LINE 與 Discord channel 沒有限制 webhook 請求的大小**：沒有憑證的人送很大的請求，也能讓 server 佔用大量記憶體。0.7.2 沒有修正這一項；沒有用到的 channel 不要掛。
+- **相依套件**：`orjson` 3.13.0、`pillow` 13.0.0、`langchain-core` 0.3.86 與 `langsmith` 0.8.5，以及在 Python 3.10 上會裝到的舊版 `pillow`、`filelock` 與 `transformers`。2026-12-27 重新查過，會裝到的版本與已知弱點和 0.7.1 列的相同（macOS 以 14 以上為準；更舊的 macOS 會裝到有弱點通報的舊版 `torch` 與 `setuptools`）。只裝 `serve`、`tui`、`mcp`、`dspy` 或 `providers` 時，沒有查到已公開的弱點通報（上面 `h11` 的問題沒有列在通報裡）。
+
+0.7.1 沒有列出、但也有的一項：
+
+- **`cantus serve` 的訊息可能含有 proxy 的密碼**：啟動失敗，或 Discord 連線出錯時，印出的訊息可能含有 proxy 網址裡的密碼。分享之前請先看過；已經分享過的話，請換掉那個密碼。
 
 ## 🔒 [0.7.1] - 2026-12-23
 
@@ -1465,5 +1488,7 @@ without calling any skill. v0.1.2 closes that loophole from four angles
 [#121]: https://github.com/schola-cantorum/cantus/pull/121
 [#124]: https://github.com/schola-cantorum/cantus/pull/124
 [#126]: https://github.com/schola-cantorum/cantus/pull/126
+[#127]: https://github.com/schola-cantorum/cantus/pull/127
 [#128]: https://github.com/schola-cantorum/cantus/pull/128
+[#129]: https://github.com/schola-cantorum/cantus/pull/129
 [#130]: https://github.com/schola-cantorum/cantus/pull/130

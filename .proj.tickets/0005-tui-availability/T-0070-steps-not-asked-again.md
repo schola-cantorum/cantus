@@ -61,6 +61,7 @@ See the test plan.
 ## Comments
 
 - 2026-12-27, **decision of the user,** in the coordinating session. Question: 「「超大紀錄拖慢 server」這個問題，要照建議開票，並在 0.7.2 之前修好嗎？」 Answer: 「照建議開票」. The user was told afterwards, the same day, that the scope also covers a request that times out, and that such a run then needs `Enter`; no question was put then, the approval of the test plan covers it. **That there is no spec and no stage 3 was set by the coordinating session in its brief** and never put to the user; it is asked together with the merge. The test plan and the merge need the user's own approval.
+- 2026-12-27, **the user agrees to that.** The coordinating session asked 「要核准以 squash 合入 PR 128（`2eed262`），並同意這三點嗎？」; the three were: the first request can still slow the server; T-0069 and T-0070 had no spec and no stage 3; the TUI now uses `Enter`. Answer: 「核准合入，三點都同意」. In this ticket's session the user also wrote 「核准並同意」. (Added by T-0075.)
 - 2026-12-27, **the test plan is approved by the user** at `03823b6`, relayed by the coordinating session: 「核准，開始實作」. The question and what was shown are in the plan.
 - **Contract items** (ticket-rules, section 2), against 0.7.1; in the CHANGELOG and the guide (C5, A4, P4):
   - After `timed out` or `response too large` the app does not call `workflow()` again at a refresh, for a run that has ended or while `snapshot()` fails.

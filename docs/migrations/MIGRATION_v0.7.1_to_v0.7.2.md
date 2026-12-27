@@ -18,9 +18,10 @@
 > itself reached the end of its support in October 2026. If you use 3.10 or 3.11, plan the move to Python 3.12 or
 > later.
 
-If you never start `cantus tui` and never import from `cantus.tui`, at most
-[I1](#the-tui-extra-names-three-more-packages-i1) concerns you. This guide is about the dashboard only; the
-[changelog](../../CHANGELOG.md) also has what changed for the Discord channel.
+If you never start `cantus tui` and never import from `cantus.tui`, of the changes at most
+[I1](#the-tui-extra-names-three-more-packages-i1) concerns you. This guide is about the dashboard, except for one
+paragraph below on known issues outside it; the [changelog](../../CHANGELOG.md) also has what changed for the
+Discord channel.
 
 If you only use the command, read the entries that begin with C. The others are for code that uses the
 client, the app or the panes, tests included.
@@ -37,8 +38,8 @@ four. What is said of the token is also true of a user name and password in `--u
 - With an `http://` URL that has a name in it, the token goes to wherever the name leads. 0.7.2 looks the name
   up at every request, so if it leads elsewhere while the dashboard runs, the computer there gets the token.
   Write `127.0.0.1` for a server on your own computer. For another one use `https://`, which a tunnel or
-  reverse proxy has to provide, or write the IP address; the token still travels without encryption then, so
-  only in a network you trust.
+  reverse proxy has to provide (keep authentication on at the server behind it), or write the IP address; the
+  token still travels without encryption then, so only in a network you trust.
 - A mistyped login in an `http://` address can send the token to a computer that has the user name as its name:
   when the password is a number that can be a port and `@` with the host is missing, or when the password holds
   a `/`, `?` or `#` that is not encoded. The same mistake in the address of an `http://` proxy can do the same.
@@ -47,6 +48,16 @@ four. What is said of the token is also true of a user name and password in `--u
 - With a SOCKS proxy, the dashboard can still crash when the connection breaks, also with `socksio`
   installed. Unset the variable that names the proxy, in upper and lower case, or turn that proxy off in the
   system settings, and set `NO_PROXY` as the page says.
+- On Python 3.10.0 to 3.10.6 a hostile server can still stop the keys for about 10 seconds at a time, again and
+  again. Use a newer Python.
+- A run with very large steps can still slow the server down for everybody: see
+  [C5](#every-key-works-while-a-request-is-running-c5).
+
+Outside the dashboard, 0.7.2 still has these known issues of 0.7.1: `h11` can stall `cantus serve` or make it
+hold a lot of memory, without a token; the LINE and Discord channels read a webhook request of any size before they
+check it; a message of `cantus serve` at a failed
+start or a Discord connection error can hold the password from the address of a proxy; and some optional packages have known weaknesses, more of them on Python 3.10. The
+[serve page](../site/protocols/serve.md) describes the first two, the changelog all of them.
 
 If 0.7.1 has ever crashed, or a proxy, another program or another computer may have received your token, replace
 the token, and a password in `--url` or in the address of a proxy as well.
@@ -350,7 +361,8 @@ def is_slow(result: FetchResult) -> bool:
   request was given up. If it still goes on then, they fail with
   `ConnectError: the last TLS connection is still being worked on`, and so does every later one, at once, until it ends.
 - Redirects are not followed, as before. One with an odd target no longer raises an exception and no longer
-  gives `invalid run id`: it is an error with its status, such as `HTTP 302`.
+  gives `invalid run id`: it is an error with its status, such as `HTTP 302`. If an `http://` URL is
+  redirected to `https://`, a token has already gone out without encryption: replace it.
 - A connection that breaks, TLS included, or an answer that is not proper HTTP is an error without a `status`.
   Some of these raised an exception in 0.7.1. With a SOCKS proxy they still can. The client does not accept
   HTTP/2.
