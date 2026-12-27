@@ -88,3 +88,55 @@ Out of scope: the tag, the GitHub release and the publish, which need the user's
   Not run: a real key, a tunnel, Ollama, the MLX model, Windows, Linux by hand.
 - **The two faults, typed before the repair** (2026-12-27, macOS, a clean zsh with an empty home folder): `pip install cantus-agent==0.7.1` ends with `command not found: pip`, status 127, also inside an environment that `uv venv` made. On the Google Chat page `cantus serve` stops with
   `No module named 'mytools'`, status 1.
+- **Final head before the merge** (2026-12-27): `5cdec64`, 19 of 19 checks green, the audit of the same day included (run 52124650456); `main` at `ee5f4af`; the CHANGELOG's date was that day's.
+- **Approvals**, all on 2026-12-27, given in the coordinating session and relayed by it (times in Taiwan):
+  - T-0067, #130: 「要核准以 squash 合入 PR 130（`4568971`）嗎？」; the user: 「核准合入」. Squash `ee5f4af`.
+  - This ticket's merge, #129: asked for `5cdec64`, with the offer to approve the merge alone; the user: 「先核准合入」.
+  - PyPI's trusted publisher names the environment `pypi`; the user looked: 「是 pypi」.
+  - Gate 3, tag and release: 「要簽核並核准在 `fa27913` 上打 tag `v0.7.2`、發佈 GitHub release 嗎？」; the user: 「簽核並核准發佈」. Listed above the question: the zh-TW pages read and the site opens; what was not tested (real API keys, a tunnel, Discord, Ollama, and Windows, Linux and Colab by hand); the 13 rows of low findings go to tickets after the release; NotebookLM later.
+    As for 0.7.1, the boxes of the checklist file stay empty and the record is here.
+- **Merge**: #129, squash, `fa27913`, 23:08. Its tree equals that of `5cdec64`. The four push workflows on `main` passed, `cross-platform-install` among them (run 52127772276).
+- **Release**: annotated tag `v0.7.2` on `fa27913` and the GitHub release "cantus v0.7.2", 23:21, with the notes made from the `[0.7.2]` section by `/tw-emoji-release-note`. `release.yml` run 52129372292 waited for the `pypi` environment until the user approved the deployment in GitHub themself (「按了」); the job ran from 15:37:00 to 15:37:27 UTC. No session approved it.
+- **PyPI**, 23:37: https://pypi.org/project/cantus-agent/0.7.2/ lists `cantus_agent-0.7.2-py3-none-any.whl` (sha256 `42f94c3c…`) and `cantus_agent-0.7.2.tar.gz` (`ff5fdda7…`).
+- **After the publish**, on macOS: `smoke_install.sh 0.7.2` from PyPI passes every step on Python 3.13. Without a version it took this machine's newest Python, 3.15, and stopped at `cantus-agent[runtime]`: `outlines-core` has no wheel for 3.15 and does not build. The steps before it passed there. 0.7.1 fails the same way on 3.15, so it is not new; it goes to T-0072.
+- **Open after the release**: NotebookLM is not updated yet (`docs/api/quickstart.md`, `overview.md`, `cookbook/patterns.md` changed).
+
+**The 13 rows of gate 1's second table**, in their order:
+
+| Row | Goes to |
+|---|---|
+| private names of httpcore and anyio | T-0077; the run that notices a change: T-0072 |
+| no scheduled tests, lower bounds, memory tests | T-0072; the lower bounds: T-0034 |
+| `h11` bound of `serve` | T-0072 |
+| a channel object listed twice | T-0078 |
+| the points of T-0067's stage 7 | T-0078 |
+| the queue has no limit and shows no length | the limit: OQ-011; the length: T-0078 |
+| small points of the channels | T-0078 |
+| Health and Inspector texts | T-0077 |
+| small points of the Python API | T-0077 |
+| a stalled server and the bot, the order of a restart, the moving cursor | the Discord page: T-0078; the cursor asks again as T-0070 describes, no ticket |
+| the worker in another process | OQ-011 |
+| the notebook offers `main` | T-0079 |
+| process rules | T-0079 |
+
+The known issue on proxy passwords is T-0076. The webhook size stays T-0065.
+
+## Coverage report
+
+No test code changed, so there are no R or G rows; the criteria are met by existing checks, one-off checks and review.
+
+| AC | Evidence | Result |
+|---|---|---|
+| 1 | the search repeated on the branch; what still names 0.7.1 is below | met |
+| 2 | the wheel of `5cdec64`, asserted in a clean environment | met |
+| 3 | "What changed in `[0.7.2]`" and "T-0067 taken in" above; no undefined `[#NN]` | met |
+| 4 | no notebook in the diff | met |
+| 5 | 5195 passed, 5 skipped, on `5cdec64`; CI on it: runs 52124650399, 52124650473, 52124650444, 52124650553 | met |
+| 6 | stage 8 above | met; not run: what the user was told of |
+| 7 | gate 1 and 2: the two reports; gate 3: the user's answer; gate 4: run 52124650473 on `5cdec64`, 52127772276 on `main` | met |
+| 8 | the merge and the tag came after the user's approvals; gate 3 was signed between them, before the tag, in the order the user chose | met |
+| 9 | `stage6.md` | met |
+| 10 | `twine check --strict` on the sdist and wheel of `5cdec64` | met |
+| 11 | "Final head before the merge" above; packages read a third time on that day | met |
+
+What still names 0.7.1 outside records and history, with the reason: everything on Colab (T-0073); sentences on what 0.7.1 does or does not do (TUI page, Discord page, common errors); the lowest version on the LINE, Telegram and Google Chat pages; tests about the 0.7.1 guide and section.
