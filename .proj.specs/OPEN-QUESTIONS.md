@@ -1306,7 +1306,7 @@ writing `127.0.0.1` for `localhost` would lose a server that listens on `[::1]` 
 - **J3, new:** when the name in an `http://` `--url` leads to another address while the TUI runs, that address gets the token. No direction is chosen for it.
 
 The user extended the exception to all three and chose where the work goes: a small epic of its own after 0.7.2. The deadline above stays: the first epic that enters stage 1 or stage 4 opens the tickets or decides. Question: 「Epic 0005 的八項收尾決定都照建議嗎？」, below a table of the eight with a recommendation, a reason and what happens without a decision. Answer: 「都照建議」 (2026-12-27, in the close-out's session). The row said: 「OQ-027 的例外是否包含變寬的 J1、J2 與新的 J3」, recommendation 「包含，0.7.2 之後開一個小 epic」.
-J3 is to be added to the known issues when 0.7.2 is prepared (decision 6); the text is in the analysis, "Text to correct before 0.7.2". No ticket holds it.
+J3 is added to the known issues of 0.7.2 with T-0070 (decision 6); the text is in the analysis, "Text to correct before 0.7.2".
 
 **Blocks.** Nothing now.
 
@@ -1339,7 +1339,7 @@ the first answer, stood in this table at `ff8c821`, and the question said that t
 
 **In the same answer,** without a chain of their own: E, on Python 3.10.0 to 3.10.6 one number of 1 MiB holds the TUI for about 10 s, accepted until v0.8.0; G, what is left of J13 after T-0069, a costly chain of certificates from an authority that the computer trusts, which a self-signed certificate in `SSL_CERT_FILE` can be: about half of the time without keys. That size was told after the answer, and accepted: 「都照建議，繼續做」 (2026-12-27, in the coordinating session); F, three readings of criteria. D is in OQ-026.
 
-**Blocks.** Nothing. (What the closing of epic 0005 still waits for: the analysis, "The closing".)
+**Blocks.** Nothing. The closing of epic 0005 needs B to D recorded, as they are here and in OQ-026, and the ticket files of T-0069 and T-0070 on `main`; it comes with T-0070's landing (the analysis, "The closing").
 
 **Not blocked.** T-0069, T-0070, T-0071.
 

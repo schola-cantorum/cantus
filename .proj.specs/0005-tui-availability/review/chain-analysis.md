@@ -5,7 +5,7 @@ Close-out step 1 for epic 0005 (TUI availability), run on 2026-12-27 against `ma
 
 ## Result
 
-- **J16 (P2, new): one Tool call with a very large argument name can make the dashboards that watch slow `cantus serve` down for everybody, while that run is under their cursor, as the first row is at the start.** Its steps are asked for again at every refresh, and the server builds the whole answer each time. With three dashboards and a name of 50 MB, another client waited 98 % of the time, up to 2.5 s for one answer; on 0.7.1 1 %, where the dashboards themselves no longer said `up`. T-0070, before 0.7.2. It needs a caller who may run Tools. Missed by the first version of this file and found by the coordinating session's check.
+- **J16 (P2, new): one Tool call with a very large argument name can make the dashboards that watch slow `cantus serve` down for everybody, while that run is under their cursor, as the first row is at the start.** Its steps are asked for again at every refresh, and the server builds the whole answer each time. With three dashboards and a name of 50 MB, another client waited 98 % of the time, up to 2.5 s for one answer; on 0.7.1 1 %, where the dashboards themselves did not say `up`. With 200 MB the server answered nobody in time (check). T-0070, before 0.7.2. It needs a caller who may run Tools. Missed by the first version of this file and found by the coordinating session's check.
 - **One chain that shows only across two tickets, J13 (P2).** T-0053 accepted that an `https` server can hold the keyboard for about 0.75 s per connection with a dear key exchange. T-0052 gave every request its own connection. So such a server now holds the event loop about half
   of the time, for as long as the TUI watches it: 19 of 40 key presses took over 0.3 s, the slowest 1.6 s. A server that keeps its connections open and does nothing else could do this to 0.7.1 once, at the start; a hostile one closes them, or renegotiates, and could do it to 0.7.1 for about a third of the time.
   So it is a known weakness that got larger, not a new one. `q` still works. It needs a hostile server with a certificate that the computer trusts.
@@ -83,7 +83,7 @@ its first answer after 2 s.
 is broken. The requirement's goal is: "against any server within D2–D5, a key press takes effect within 1 s" (`requirement.md`, M4). **Against this server M4 is not met until T-0069 lands.** A server that renegotiates holds 0.7.1 as well, 40 % of the time over one connection (check). The CHANGELOG's sentence that known answers which stop the keys are fixed (`:70`) speaks of answers, and this is the step before one.
 
 **Recommendation:** a ticket. The likely fix is a client that does not offer finite-field DHE: it offers four such suites today, and without them the exchange ends at once with `NO_SHARED_CIPHER` (run). Two things for that ticket: a server that has nothing else would no longer be reached; and the TLS **to an `https://` proxy** is set up by
-httpcore with a context of its own, so there the hold stays, 0.74 s (run). **What is left after the fix** (check): the owner of an authority that the computer trusts can send a costly chain of certificates, about 0.35 s for each connection, about half of the time (54 % measured by T-0069). A self-signed certificate in `SSL_CERT_FILE` can count as such an authority. A server certificate from a public authority is not enough for that. Decisions 1 and G.
+httpcore with a context of its own, so there the hold stays, 0.74 s (run). **What is left after the fix** (check): the owner of an authority that the computer trusts can send a costly chain of certificates, about 0.35 s for each connection, about half of the time (54 % measured by T-0069). A self-signed certificate in `SSL_CERT_FILE` can count as such an authority. If the server could also renegotiate, it would be up to 97 %; T-0069 forbids renegotiation, which the user has decided. A server certificate from a public authority is not enough for that. Decisions 1 and G.
 
 | Id | Chain | `main` | 0.7.1 | Grade, recommendation |
 |---|---|---|---|---|
@@ -99,7 +99,7 @@ httpcore with a context of its own, so there the hold stays, 0.74 s (run). **Wha
 **J16 (P2, medium at most; T6, and through it every client of the server).** J9 + J11 + J12.
 
 1. `cantus serve` keeps the argument names of a call and builds the whole answer anew for each request, partly in its event loop (`cantus/serve/introspection.py`, read).
-2. T-0053: the TUI takes 1 MiB and closes the connection. 0.7.1 took the whole answer, was busy with it itself, and so asked rarely (inferred: its dashboards no longer said `up`).
+2. T-0053: the TUI takes 1 MiB and closes the connection. 0.7.1 took the whole answer, was busy with it itself, and so asked rarely (inferred: with 50 MB its dashboards never said `up`).
 3. T-0049 and T-0055: every refresh asks for the steps of the run under the cursor. At the start that is the first row, and calls that push older runs out can bring any run there (J11).
 4. So one call with an argument name of many megabytes costs the server that work again and again, every 2 s and for each dashboard, for as long as the run is under the cursor. The caller need not stay.
 
@@ -111,14 +111,18 @@ httpcore with a context of its own, so there the hold stays, 0.74 s (run). **Wha
 | 50 MB | 1 | under the cursor | **38 %, 0.87 s** | 0 %, 0.01 s | 1 of 1, 0 of 1 |
 | 50 MB | 3 | under the cursor | **98 %, 2.45 s** | 1 %, 0.06 s | 3 of 3, 0 of 3 |
 | 50 MB | 3 | in the second row | 0 %, 0.01 s | 2 %, 0.12 s | 3 of 3, 3 of 3 |
-| 10 MB | 3 | under the cursor | 16 %, 0.34 s | 0 %, 0.04 s | 3 of 3, 0 of 3 |
+| 10 MB | 3 | under the cursor | 16 %, 0.34 s | 0 %, 0.04 s | 3 of 3, 0 of 3 (a late start: `up` comes after 8 to 10 s and stays, check) |
+| 200 MB (check) | 3 | under the cursor | **100 %, 54 s** | not run | 0 of 3 |
 | one letter (control) | 3 | under the cursor | 0 %, 0.01 s | 1 %, 0.07 s | 3 of 3, 3 of 3 |
 
-So 0.7.1 is not safe from such a run: there the watcher's own dashboard no longer says `up`, and the server is spared by that (inferred).
+With 200 MB all three Inspectors say `timed out`, and the server had not ended 15 s after it was told to (check).
 
-**Bounds.** The caller must be allowed to run Tools, and could block the server with a slow Tool as well (J10), but would have to go on calling. With a name of 1.2 MB nothing is noticed (check). It ends when the dashboards pause, or another run is under the cursor (the second is run). The Inspector says only `response too large`, so nobody sees that
+So 0.7.1 is not safe from such a run: with 50 MB the watcher's own dashboard never says `up` there (within 40 s, check), and the server is spared by that (inferred).
+
+**Bounds.** The caller must be allowed to run Tools, and could block the server with a slow Tool as well (J10), but would have to go on calling. With a name of 1.2 MB nothing is noticed (check). It ends when the dashboards pause (check), or another run is under the cursor (run). The Inspector says only `response too large`, so nobody sees that
 their own dashboard is the cause.
-**Recommendation:** a ticket before 0.7.2. The steps of a run that has ended do not change: do not ask again by itself when they were too large, only on `Enter` or a new selection. A limit in `cantus serve` for what it keeps of a call is a second way, for epic 0003. **Decided: T-0070, before 0.7.2** (decision A).
+**Recommendation:** a ticket before 0.7.2. The steps of a run that has ended do not change. So: **after `response too large` or `timed out` for the steps of a finished run, ask again only on `Enter` or a new selection.** To stop after `response too large` alone is not enough: with a larger name, or on a busy machine, the request times out, and every refresh asks again. A prototype with both ended it with 200 MB as well: 0 %, 3 of 3 `up` (check). The cost: steps that timed out once for another reason, such as a slow Tool, then need `Enter`.
+The first request of each dashboard remains; only a limit in `cantus serve` for what it keeps of a call bounds that, which is for epic 0003. **Decided: T-0070, before 0.7.2** (decision A).
 
 ## OQ-026: does a condition hold on `main`?
 
@@ -156,9 +160,9 @@ The numbers and the letter A are those of the evidence report, which has all eig
 
 Found after the first answer, or not told in its question. They were put to the user in this session, each with its recommendation, together with the list in the pull request at `ff8c821`. The user, on 2026-12-27: 「其餘未決的也都照建議接受」. So all six are accepted as recommended; the terms of B and C are in OQ-028, of D in OQ-026. This answer approves no merge.
 
-**The closing.** The user agreed to it as decision 8 (「以上記錄後關閉 epic」, 「都照建議」). T-0069 and T-0070 belong to this epic and are not on `main` yet, so the epic closes when T-0070 has landed, after T-0069. The line that says that it is closed goes into T-0070's pull request.
+**The closing.** The user agreed to it as decision 8 (「以上記錄後關閉 epic」, 「都照建議」). T-0069 and T-0070 belong to this epic and are not on `main` yet, so the epic closes when T-0070 has landed, after T-0069: the closing needs B to D recorded, which they are, and the ticket files of both on `main`. On this branch neither has a file. The line that says that it is closed goes into T-0070's pull request.
 
-**G, its size.** The first text spoke of about 0.35 s for a connection only. T-0069 then measured that this is about half of the time (54 %), and that a self-signed certificate named in `SSL_CERT_FILE` can count as such an authority. The user was told that afterwards, in the coordinating session, and answered on 2026-12-27: 「都照建議，繼續做」. So G is accepted with this size.
+**G, its size.** The first text spoke of about 0.35 s for a connection only. T-0069 then measured that this is about half of the time (54 %), and that a self-signed certificate named in `SSL_CERT_FILE` can count as such an authority. The user was told that afterwards, in the coordinating session, and answered on 2026-12-27: 「都照建議，繼續做」. The same answer covers T-0069's rule against renegotiation, without which it would be up to 97 %. So G is accepted with this size.
 In that session the user had also accepted B to G: 「都接受並核准合入」. The merge that this names is the coordinating session's to make, on the conditions of its question.
 
 | | Decision | Recommended, and accepted | What was said to happen without a decision |
@@ -172,7 +176,7 @@ In that session the user had also accepted B to G: 「都接受並核准合入�
 
 ## Text to correct before 0.7.2
 
-Nothing under `CHANGELOG.md` or `docs/` is changed by this close-out. No ticket holds these; the session that prepares the release takes them (decision 6 of the report).
+Nothing under `CHANGELOG.md` or `docs/` is changed by this close-out. Both go into the pull request of T-0070, as the coordinating session writes into its brief (decision 6 of the report).
 
 | Where | Now | Should say |
 |---|---|---|
@@ -204,10 +208,11 @@ run id in the report) → J7; the text is escaped. 13 → J15. 14 (silent resolv
 ## 給使用者（zh-TW）
 
 - **新找到的一條（J16）**：有人呼叫 Tool 時用了非常大的參數名稱，只要那個 run 在游標所在的列（例如清單第一列），每個正在看的 dashboard 每次刷新都會重新要一次它的步驟，讓 `cantus serve` 對所有人變慢。有三個 dashboard、名稱 50 MB 時，別的 client 有 98% 的時間在等，最久 2.45 秒；0.7.1 是 dashboard 自己先卡住，server 幾乎不受影響。前提是那個人本來就能呼叫 Tool。你已決定用 T-0070 在 0.7.2 之前修。
+- **J16 要怎麼修才夠**：不只「太大」時要停止自動重新要，「逾時」時也要；名稱到 200 MB 時，server 幾乎沒有回應任何人（協調 session 量測）。
 - **J13**：惡意的 `https` server 可以用很花時間的加密計算，讓按鍵大約一半的時間沒有反應；0.7.1 也有，程度較輕。你已決定用 T-0069 在 0.7.2 之前修好。
 - **token 的去向**：因為每個請求都重新連線、重新讀設定，「執行中才打開的系統 proxy」「執行中才佔用 `[::1]` 的程式」「執行中名稱改指向別處」這三種情況，現在的 `main` 都會把 token 送過去；0.7.1 只要一直正常刷新就不會（暫停過，或 Tool 跑太久時也會）。前兩種升級指南已寫明，第三種沒有。
 - **當掉時印出 token 的問題修好了**：0.7.1 的 8 種觸發方式都試過，現在一個都不會印出來。剩下的是 server 自己把 token 送回來（J7），以及網址裡沒有遮住的內容（J6）。
 - **你已經決定的（2026-12-27）**：編號 1 到 4 與 A，結果在上面的表。
 - **後來才查到的 B 到 G**：你在 2026-12-27 回答「其餘未決的也都照建議接受」，全部接受。
 - **關閉**：你已同意。T-0069 與 T-0070 都屬於這個 epic，所以等 T-0070 合入 `main` 之後，epic 0005 才關閉，由 T-0070 的 PR 寫明。
-- **G 的實際大小**：不只是每次連線 0.35 秒，而是大約一半的時間（量到 54%）；放進 `SSL_CERT_FILE` 的自簽憑證也可能算是這種憑證機構。你事後得知，並回答「都照建議，繼續做」。
+- **G 的實際大小**：不只是每次連線 0.35 秒，而是大約一半的時間（量到 54%）；放進 `SSL_CERT_FILE` 的自簽憑證也可能算是這種憑證機構。T-0069 會禁止重新交握，否則會到 97%。你事後得知，並回答「都照建議，繼續做」。
