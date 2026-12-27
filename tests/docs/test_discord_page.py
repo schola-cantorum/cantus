@@ -1,4 +1,4 @@
-"""The Discord page says what the gateway client prints and when it stops (T-0066)."""
+"""The Discord page says what the gateway client prints and when it stops (T-0066, T-0067)."""
 
 from __future__ import annotations
 
@@ -14,7 +14,8 @@ pytest.importorskip("websockets")
 from tests.serve.channels.test_realtime_reconnect import (  # noqa: E402
     REFUSED,
     RETRY,
-    Session,
+    Answer,
+    _event_of,
     _never_discord,  # noqa: F401 — a fixture that is always active
     play,
 )
@@ -23,6 +24,7 @@ _ROOT = Path(__file__).resolve().parents[2]
 _PAGES = ("docs/site/channels/discord.md", "docs/site/zh-tw/channels/discord.md")
 # What 0.7.1 and earlier print; those versions do not change any more.
 _OLD_LINE = "Discord Gateway unexpected error: received 4004"
+_LARGE_EVENT = "Discord sent an event larger than 16 MiB"
 
 pages = pytest.mark.parametrize("page", _PAGES)
 
@@ -55,11 +57,12 @@ def test_the_page_promises_no_line_for_a_connection_that_works(page: str) -> Non
         ("Discord bot stopped", [[4014]]),
         ("Discord bot stopped", [[REFUSED]] * 10),
         ("there is no session to continue, so the bot logs in again", [[RETRY]]),
+        (_LARGE_EVENT, [lambda login: [_event_of(17 * 2**20), 4000]]),
     ],
-    ids=["4004", "4014", "ten refusals", "a login that starts over"],
+    ids=["4004", "4014", "ten refusals", "a login that starts over", "a large event"],
 )
 async def test_the_page_quotes_what_the_client_prints(
-    caplog: pytest.LogCaptureFixture, page: str, quoted: str, sessions: list[Session]
+    caplog: pytest.LogCaptureFixture, page: str, quoted: str, sessions: list[Answer]
 ) -> None:
     await play(sessions)
 
@@ -76,6 +79,17 @@ def test_the_page_says_how_to_cure_a_stop(page: str) -> None:
         assert words in point
     assert re.search(r"restart cantus|重新啟動 cantus", point)
     assert re.search(r"10 times in a row|連續 10 次", point)
+
+
+@pages
+def test_the_page_explains_a_large_event(page: str) -> None:
+    point = _point_that_quotes(page, _LARGE_EVENT)
+
+    assert "`Discord Gateway unexpected error: sent 1009`" in point, "what 0.7.1 prints"
+    assert re.search(r"comes with version 0\.7\.2|是從 0\.7\.2 起才有的", point)
+    # The point about old versions speaks of "the two points above".
+    points = _points(page)
+    assert points.index(point) > points.index(_point_that_quotes(page, _OLD_LINE))
 
 
 @pages
