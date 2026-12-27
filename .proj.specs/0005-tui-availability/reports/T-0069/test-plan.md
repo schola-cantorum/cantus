@@ -1,8 +1,14 @@
-# T-0069 test plan (second draft)
+# T-0069 test plan (settled, second draft)
 
 Ticket: `.proj.tickets/0005-tui-availability/T-0069-tls-off-the-event-loop.md`. Base: `19ae3c0`.
 
-**Not settled yet.** The coordinating session settles it, under the user's standing words of 2026-12-24 (「三項都照建議」); the user has not read it. No test and no product code is written before that.
+**Settled by the coordinating session** on 2026-12-27, at `e29ef2d`, before any test and any product code, under the user's decision of that day (「照建議重做 T-0069，0.7.2 等它」) and their standing words of 2026-12-24 (「三項都照建議」) and 2026-12-26 (「後面都按照你的建議處理」). **The user has not read this plan.**
+
+- Every call in a thread, no ban on renegotiation. The wait of up to 1 s for a given-up call: yes.
+- A later anyio that does not call the overridden method: connect as today; row 1 finds it in our CI. The docstring names the method and the versions it was tried with.
+- The branch is pushed first with the prototype and `test_leaving.py` (rows 9 and 10), as a trial of the exit on three systems. No other row before its result; a failed exit on any system stops the work.
+- Added: the costly certificate chain, which the close-out records as what is left of J13, gets a line in `lag.py`. In the normal suite rows 9 and 10 skip, and say so, when the thread was never alive in ten runs; the job of decision 5 has to have seen it on each system.
+  `keys.py` of T-0056 with `r` on the final wheel. The processor time with a plain `http://127.0.0.1` server, before and after: not dearer.
 
 `challenger.md` holds the challenger's report on the first draft and the answer to each objection.
 
@@ -32,7 +38,7 @@ Ticket: `.proj.tickets/0005-tui-availability/T-0069-tls-off-the-event-loop.md`. 
 2. **anyio's own TLS stream stays.** One method of it, `_call_sslobject_method`, is overridden: the call is made in a thread, and anyio then does with its outcome what it does today: sending, receiving, the end of the stream, its errors. No TLS code of our own.
    Price: a private name of anyio, and `_stream` of httpcore's stream. The extra allows `anyio<5` and `httpcore<2`.
    - If httpcore has no such stream: refused with today's `the answer could not be checked`.
-   - **Open:** if a later anyio does not call that method, TLS works as today, on the event loop. Row 1 turns red in our CI, users are not told. Recommended, because refusing would take `https` away from everybody for a danger that only a hostile server is. The other way: refuse, or tell in the Health pane; noticing it takes about three lines.
+   - **Settled: as recommended.** If a later anyio does not call that method, TLS works as today, on the event loop. Row 1 turns red in our CI, users are not told. Recommended, because refusing would take `https` away from everybody for a danger that only a hostile server is. The other way: refuse, or tell in the Health pane; noticing it takes about three lines.
 3. **One call at a time for a client, one thread for each call, no pool.** Python waits at its end for the threads of a pool, not for a daemon thread. Whether a later request may start is read from the given-up thread itself (is it alive), not from a counter that could be wrong. Two requests at once take turns for the computing, not for waiting on the network.
    A request that meets a given-up call waits for it for 1 s at most and then fails. The brief says "at once"; but moving the cursor cancels a request, and a refresh at that moment failed with a usual server too. If the system has no thread left, that is a failed connection, not a crash.
 4. **New text in `FetchResult.error`:** `ConnectError: the last TLS connection is still being worked on`. When both requests of a refresh end so, Health shows `down (server unreachable)`, as for any failed connection. It is a contract item (N2 of the guide has the list).

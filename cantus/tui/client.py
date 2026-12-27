@@ -38,6 +38,7 @@ import sys
 from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import dataclass
+from functools import partial
 from http.cookiejar import CookieJar, DefaultCookiePolicy
 from traceback import walk_tb
 from typing import Any
@@ -49,6 +50,7 @@ import httpx
 
 from cantus.tui._framing import Framing, look_at_what_it_reads, refuse_http_2
 from cantus.tui._text import escape
+from cantus.tui._tls import Threads
 
 BEARER_TOKEN_ENV = "CANTUS_SERVE_BEARER_TOKEN"
 API_KEY_ENV = "CANTUS_SERVE_API_KEY"
@@ -316,6 +318,7 @@ class IntrospectionClient:
         self._timeout = timeout
         self._running: dict[asyncio.Task[FetchResult], anyio.CancelScope] = {}
         self._closed = False
+        self._threads = Threads()
         # What is found to be unusable fails here, not at the first request. The step that fails tells why:
         # the text of an exception can hold a secret, and its type does not say what setting it was.
         steps: tuple[tuple[Callable[[], object], tuple[type[Exception], ...], str | None], ...] = (
@@ -416,9 +419,11 @@ class IntrospectionClient:
             if name.endswith("connect_tcp.complete"):
                 stream = info["return_value"]
                 framing = _looked_at(stream)
+                stream.start_tls = partial(self._threads.start_tls, stream)
             elif name.endswith("start_tls.complete"):
                 refuse_http_2(info["return_value"])
                 framing, tls = _looked_at(info["return_value"]), True
+                info["return_value"].start_tls = partial(self._threads.start_tls, info["return_value"])  # inside of a proxy's
             elif name.endswith("send_request_headers.started"):
                 request = info["request"]
                 if framing is None or (request.url.scheme == b"https" and not tls):

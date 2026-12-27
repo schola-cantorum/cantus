@@ -11,6 +11,9 @@ on:
       - ".gitattributes"
       - "scripts/smoke_install.sh"
       - ".github/workflows/cross-platform-install.yml"
+      - "cantus/tui/**"
+      - "tests/tui/loopback.py"
+      - "tests/tui/test_leaving.py"
 
 # Gate D audit M6: state the token scope explicitly; this workflow only verifies.
 permissions:
@@ -49,3 +52,36 @@ jobs:
         env:
           SMOKE_PYTHON: ${{ steps.python.outputs.python-path }}
         run: bash scripts/smoke_install.sh
+
+  # `cantus tui` has OpenSSL work in a daemon thread (T-0069). How a process ends
+  # while such a thread is inside a C library differs between systems, so this
+  # runs the real program in a console of its own on each, with the oldest and
+  # the newest Python that is tested. It must have met that moment at least once.
+  leaving:
+    name: leaving the TUI on ${{ matrix.os }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.10", "3.13"]
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python ${{ matrix.python }}
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install the tui extra and what the test needs
+        run: python -m pip install ".[tui]" pytest cryptography
+
+      # `addopts` of the project needs pytest-cov, which nothing here uses.
+      - name: Leave while OpenSSL is at work
+        env:
+          CANTUS_LEAVING_HAS_TO_BE_SEEN: "1"
+        run: python -m pytest -o addopts= -rA tests/tui/test_leaving.py

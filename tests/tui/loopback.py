@@ -7,6 +7,7 @@ connection left open. Everything here runs in the event loop of the test.
 from __future__ import annotations
 
 import asyncio
+import base64
 import datetime
 import ipaddress
 import ssl
@@ -17,7 +18,7 @@ from pathlib import Path
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.asymmetric import ec, rsa
 from cryptography.x509.oid import NameOID
 
 OK = b"HTTP/1.1 200 OK\r\ncontent-length: 2\r\n\r\n{}"
@@ -196,12 +197,12 @@ async def _pump(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> N
 # --- TLS ------------------------------------------------------------------------------------
 
 
-def certificate(folder: Path) -> tuple[Path, ssl.SSLContext]:
-    """A certificate for localhost and 127.0.0.1, valid for a day, and a server context with it."""
-    key = ec.generate_private_key(ec.SECP256R1())
+def certificate(folder: Path, *, rsa_key: bool = False, host: str = "localhost") -> tuple[Path, ssl.SSLContext]:
+    """A certificate for ``host`` and 127.0.0.1, valid for a day, and a server context with it."""
+    key = rsa.generate_private_key(65537, 2048) if rsa_key else ec.generate_private_key(ec.SECP256R1())
     name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "localhost")])
     now = datetime.datetime.now(datetime.timezone.utc)
-    names = [x509.DNSName("localhost"), x509.IPAddress(ipaddress.ip_address("127.0.0.1"))]
+    names = [x509.DNSName(host), x509.IPAddress(ipaddress.ip_address("127.0.0.1"))]
     signed = (
         x509.CertificateBuilder()
         .subject_name(name)
@@ -226,3 +227,21 @@ def certificate(folder: Path) -> tuple[Path, ssl.SSLContext]:
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.load_cert_chain(public, private)
     return public, context
+
+
+def only_dhe(folder: Path, bits: int = 2048) -> tuple[Path, ssl.SSLContext]:
+    """The same for a server that offers nothing but finite-field DHE, with a group of that many bits."""
+    public, context = certificate(folder, rsa_key=True)
+    context.maximum_version = ssl.TLSVersion.TLSv1_2
+    context.set_ciphers("DHE-RSA-AES128-GCM-SHA256")
+    modulus = (1 << (bits - 1)) + int.from_bytes(b"no prime" * 30, "big") * 2 + 1  # which nothing here needs
+    numbers = b"".join(_der(2, n.to_bytes(n.bit_length() // 8 + 1, "big")) for n in (modulus, 2))
+    group = base64.encodebytes(_der(0x30, numbers)).decode()
+    (folder / "dh.pem").write_text(f"-----BEGIN DH PARAMETERS-----\n{group}-----END DH PARAMETERS-----\n")
+    context.load_dh_params(folder / "dh.pem")
+    return public, context
+
+
+def _der(tag: int, raw: bytes) -> bytes:
+    size = len(raw)
+    return bytes([tag]) + (bytes([size]) if size < 128 else b"\x82" + size.to_bytes(2, "big")) + raw
