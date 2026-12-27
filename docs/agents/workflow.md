@@ -117,9 +117,13 @@ decides whether to keep it whole. `0000-maintenance` prefactor tickets that the 
 
 Branch first: `tickets/<ticket-id>/<ticket-slug>`.
 
+When a design depends on how a library behaves, a throwaway prototype comes before the plan. It answers
+that question and is not the implementation.
+
 Run `/implement`, which uses `/tdd`. Two tables bracket the loop:
 
-**Before the first test — the test plan table.** The user approves it before any test is written.
+**Before the first test — the test plan table.** The user approves it before any test is written
+(or a delegate, below).
 This satisfies `/tdd`'s rule that no test is written at an unconfirmed seam.
 
 | Kind | Seam | Test intent | Scope | Acceptance criterion | Boundary conditions |
@@ -134,6 +138,15 @@ Each row has a kind:
   naming the claimed assertion, and an unmutated control that passes. Mutations run again after
   review fixes.
 - **P (prose)**: a criterion judged by a reviewer at stage 6, such as the wording of a page.
+
+**A delegated approval.** The user may delegate the approval of test plans in words that name the tickets
+and until when; tickets opened later are not included. Then, before that end, a session that wrote no
+part of the plan, not in its brief either, and that no author of it started, settles the plan. That counts
+as the user's approval of the test plan and of nothing else. The plan quotes the words with their question
+and date, names who settled it, and says that the user has not read it. Departures from a spec, changes to
+a public interface (the Charter's contract surface), designs that users see, merges and releases stay with
+the user: a plan that contains one goes to the user before any test, and so does an objection of the
+challenger that would be set aside. Without such words, or outside them, the user approves.
 
 **Between the tables — the red → green loop, governed by `/tdd`.** For R rows: one seam, one failing
 test, one minimal implementation, repeat. Writing every test up front is the horizontal-slicing
@@ -157,7 +170,7 @@ and Pythons it holds on.
 stage 6, the final one before the PR opens. The approved table is committed as
 `.proj.specs/<epic>/reports/<ticket-id>/test-plan.md`
 (lightweight tickets: `.proj.specs/0000-maintenance/reports/<ticket-id>/`), with the rows as approved
-and the date of approval.
+and the date of approval, and who gave it.
 
 ## Stage 6 — Review the change
 
@@ -175,7 +188,8 @@ before the PR opens.
 A cost or risk that is accepted, at any stage, is named to the user when the merge is asked for. A
 cost names its unit and how often that happens in the shipped program ("0.8 s per connection, three
 connections per refresh"), also when it is "as before"; a risk without a rate names what triggers it
-and who is exposed.
+and who is exposed. A ticket that changes how often something happens checks the costs accepted earlier
+that depend on it, and names a changed one to the user.
 
 ## Stage 7 — Security review
 
@@ -215,9 +229,10 @@ Report which surface a verification covered. A browser screenshot is evidence ab
 surface, and saying so keeps it from being read as evidence about anything else. A run of anything that
 draws is judged on the drawn screen.
 
-A cited evidence file is tracked by Git (`*.log` is ignored) or marked *local*, and names the commit
-it ran on. When later commits change shipped code, the record lists them; the checks they affect run
-again (ADR-0018), and for a check that does not, the record says why they do not affect it.
+A number goes into a record, of any stage, only after the run that gives it has ended. A cited
+evidence file is tracked by Git (`*.log` is ignored) or marked *local*, and names the commit it ran
+on. When later commits change shipped code, the record lists them; the checks they affect run again
+(ADR-0018), and for a check that does not, the record says why they do not affect it.
 
 The non-browser harness, the build a run uses and when a CI job counts as stage-8 evidence are
 decided in [ADR-0018](../adr/0018-stage-8-runs-the-real-process.md). Channel gateways against a real

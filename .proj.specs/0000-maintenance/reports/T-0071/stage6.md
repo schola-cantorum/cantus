@@ -38,8 +38,11 @@ Codex (`gpt-6.3-astra`, read only) and the coordinating session read the whole p
 | "worst input" cannot be verified | fixed: a concrete adverse input |
 | Q-2 shuts out a person | fixed |
 | C is five questions; P-16 is listed as dropped | fixed |
-| B needs an amendment of hard rule 2; G is four decisions | for the user: nothing of either is written |
+| B needs an amendment of hard rule 2; G is four decisions | answered by the user, one by one: `rules.md` |
 
 The reviewer of the corrections: 0 high, 3 medium, 8 low, all taken. The mediums: a risk was no longer named to the user (restored); "not covered" went beyond the ruling (removed); P-1 (b) was still narrower than adopted (widened to every disposition about behaviour). The fixes of these change no rule beyond that and were not reviewed again.
+
+**The diff with the user's answers** changes hard rule 2, so a fresh reviewer read it on two points: does a sentence allow more than the limits the user was shown, and do the rules agree. 0 high, 4 medium, 6 low, all taken, each a tightening or a place: who may settle; what happens to a plan with a reserved point; "public interface" is the contract surface;
+the challenger under a delegation; later tickets and the end; "of nothing else"; who gave the approval; `language.md`; the prototype's place; a changed cost goes to the user. The fixes were not reviewed again.
 
 Seen on the way, not of this ticket: `docs/site/quickstart-agent.md` begins with `uv pip install cantus-agent` and names no environment. Typed in an empty folder (uv 0.11.21, macOS): "No virtual environment found", status 2. `quickstart-providers.md` is the same: its first command, typed there, ends with status 2, and the page names no environment. The zh-tw mirrors of both have none either (read). Reported to the coordinating session.

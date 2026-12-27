@@ -45,7 +45,7 @@ None of this has been measured here; revisit it with evidence from real runs.
   resolve everything else in the main session:
   - stage 1, after the requirement converges and before the user confirms it;
   - stage 4, before the ticket breakdown goes to the user;
-  - stage 5, before the test plan table goes to the user;
+  - stage 5, before the test plan table goes to the user, or to the session that settles it;
   - before a decision that is expensive to reverse (an ADR, contract surface);
   - when the main session has failed twice on the same problem;
   - whenever the user asks.
@@ -62,7 +62,9 @@ None of this has been measured here; revisit it with evidence from real runs.
   session accepts it, and why. An objection the main session would set aside is
   listed too; the user decides. Do not deduplicate or rank the report itself;
   the challenger gives confidence, not severity. The report stays in the
-  conversation and is not saved as a review record.
+  conversation and is not saved as a review record. At stage 5 the objections and
+  the answers are committed in English with the ticket's test plan. A delegated approval (workflow.md,
+  stage 5) does not cover an objection set aside.
 - **Stage 3 stays four axes.** The challenger is not a fifth reviewer and does not
   arbitrate: do not hand it reviewer findings from stage 3, 6 or 7 to rule on.
   Review disagreements go to the user with both positions and their
