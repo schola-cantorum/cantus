@@ -2,7 +2,7 @@
 id: T-0069
 title: TLS work runs off the event loop, so that no key exchange holds the keyboard
 epic: 0005-tui-availability
-status: review
+status: done
 blocked_by: [T-0052, T-0053]
 ---
 
@@ -32,7 +32,7 @@ The records of the close-out point here for J13 and decision G.
 
 - **Who:** whoever is at the other end of a TLS connection of the TUI: with an `https://` URL, or with an `https://` proxy that the environment or the system names, also for an `http://` URL.
 - **Size before,** event loop held, `main` at `19ae3c0`, Python 3.13 and 3.10 (`probes/lag.txt`): the costly key exchange 47 to 57 %, up to 1.7 s at a time; the costly chain of certificates (decision G), which needs a certificate authority that the computer trusts, 53 and 52 %.
-- **After:** 0 % for each of them, at most 0.013 s at a time (measured with the code as reviewed at stage 6; stage 8 has the final wheel).
+- **After:** 0 % for each of them, at most 0.013 s at a time (stage 6; with the final wheel at most 0.034 s, `stage8/lag.txt`).
 - **What stays:** the other end can keep one processor core busy and leave the dashboard without data. When the work that a given-up request left goes on for more than a second, requests fail until it is done, and Health can say `down`. The keys and `q` work.
 
 ## Stage 8
@@ -65,6 +65,15 @@ See the test plan.
   | `cantus tui` in a console, rows 9 and 10 | `tests/tui/test_leaving.py`, in CI on three systems | one mutation caught | A3 | what is printed on Windows |
   | `Framing`, `look_at_what_it_reads`, rows 11 to 13 | `tests/tui/test_framing.py` (26); there before: `test_client_answers.py` | 100 % of `_framing.py`; 4 mutations caught | A6 | - |
   | both pages, row 14 | `tests/docs/test_tui_page.py` | red before the pages | A7 | the prose, row 15, is judged in the reviews |
-  | keys in a real terminal | the harness, stage 8 | - | A2 | - |
+  | keys in a real terminal | the harness, stage 8 | the TLS scenarios fail on `2e2979f` | A2 | - |
 
   18 mutations and four controls: `reports/T-0069/mutations.txt`. Red on `main`: `red-green.txt`. Full suite, Python 3.13, macOS, in parts: 5022 passed, 4 skipped.
+- Stage 6: `reports/T-0069/stage6.md`. Stage 7: `review/security-T-0069.md`, nothing of medium severity or above. No finding is open.
+- **Stage 8** (`reports/T-0069/stage8/README.md`), the wheel of `a65ba75` in tmux on one Mac: with the costly key exchange, from a server and from an `https://` proxy, the data is shown and a key takes at most 0.06 s; before, up to 0.79 s. All default scenarios pass on 3.13; on 3.10 with httpx 0.27.0 one fails as before this ticket.
+  `keys.py` with `r`: one press of 120 on the new build just over 1 s, in the first run; in turn with the old build no difference.
+- **Costs that are accepted,** to be named when the merge is asked for:
+  - 0.6 ms more for each `https` request (2 or 3 for each refresh, every 2 s), and a thread for each call into OpenSSL; nothing for `http`.
+  - While a hostile `https` server or proxy is asked, one processor core is busy and data can be missing; the keys work.
+  - A private method of anyio is overridden. If a later 4.x stops calling it, TLS is back on the event loop without a word to users; our tests fail.
+  - OpenSSL may still be at work when the program ends: seen 195 times on three systems, always clean; it cannot be ruled out that one ends badly.
+- 2026-12-27, the user on the first version's limit and its ban on renegotiation: 「都照建議，繼續做」. Both went with that version.
