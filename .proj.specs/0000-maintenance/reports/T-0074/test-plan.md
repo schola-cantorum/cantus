@@ -1,10 +1,11 @@
 # T-0074 test plan
 
 Ticket: `.proj.tickets/0000-maintenance/T-0074-quickstart-environment-first.md` (lightweight path).
-Status: **not approved by the user as a table before the tests were written.** The task from the
+Status: **rows 1 to 3 approved by the user on 2026-12-27 (「核准測試計畫」), after the tests were written;
+row 4 was added after the question was put, and its approval is still open.** The task from the
 coordinating session (2026-12-27) named the test: no quickstart shows `uv pip install` before an
-environment exists. Row 3 was added when the first typing of the page showed the second fault. The PR puts
-the table before the user. Row 4 came with the desktop step, which the coordinating session added later.
+environment exists. Row 3 was added when the first typing of the page showed the second fault. The PR shows
+the table. Row 4 came with the desktop step, which the coordinating session added later.
 
 Seam: the text of the quickstart pages. All tests are in `tests/docs/test_quickstart_environment.py`.
 

@@ -8,7 +8,7 @@ without a second review; the review of the second diff, below, read them afterwa
 |---|---|---|
 | P1-1 | The model API page sends a reader to cmd, but has no cmd line for the key | fixed, in the desktop quickstart's words |
 | P1-2 | The ticket's title and zh-TW result promise more than was done: `mytools/app.py` | wording narrowed first; then fixed in the second diff: the desktop pages show the file, and the title stands again; the READMEs' `pip` is reported |
-| P1-3 | The test plan was not approved before the tests | open: the approval is asked for in the PR |
+| P1-3 | The test plan was not approved before the tests | approved by the user afterwards, on 2026-12-27, for rows 1 to 3; row 4, added later, is open |
 | P2-1 | Row 1 has no mutation evidence | fixed: the coverage report names the mutations |
 | P2-2 | The import test accepts the install of any package | fixed: it looks for `cantus-agent` |
 | P2-3 | A new quickstart that writes its install in another form is not covered | dropped: the seven present pages are named in row 1 |
