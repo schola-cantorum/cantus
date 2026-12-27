@@ -10,7 +10,7 @@ Shown above the question: decisions 1 to 4 as far as they can be seen, the sense
 
 `probes/prototype.diff` (the second one) in an environment of its own, against a wheel of `6a686bc`; real `cantus serve` with `bearer`, real dashboards in tmux, Python 3.13.11, Textual 8.2.8, one Mac (M1, 8 GB), one reading each.
 
-Another client asks for `/health` without a pause (`probes/watched.py`, `watched.txt`). Share of the time that it waits, in windows of 10 s:
+Another client asks for `/health` again and again (`probes/watched.py`, `watched.txt`). Share of the time that it waits, in windows of 10 s:
 
 | Name, three dashboards | `main` | Prototype |
 |---|---|---|
@@ -123,7 +123,7 @@ The size of the first request of a dashboard is named to the user when the merge
 - Both pages say more than the plan's list: that very large steps can also be late, and that a login without `@` and the host sends the token to another computer (J6).
 - The CHANGELOG lists the key and the new texts of `show_run()` as contract changes.
 - Stage 8: the scenario `select` of the harness opens a run that is still going now, because the steps of a finished one stay (decision 4). The case with the dashboards open before the call ran on 3.13 only.
-- After the pull request was opened: steps count as shown only when the pane shows them, not beside an error; a text that could not be drawn does not come back while the asking goes on; the private action has a name that no subclass meets by chance. Tests for these, and for cases that the checks of the pull request found without one.
+- After the pull request was opened: steps that come with a failed answer never stay, which only a client of one's own can hand over; a text that could not be drawn does not come back while the asking goes on; the private action has a name that no subclass meets by chance. Tests for these, and for cases that the checks of the pull request found without one.
 - Row 9 is a case of the test of row 8. The tests of what fails to draw belong to no row.
 
 ## Not covered

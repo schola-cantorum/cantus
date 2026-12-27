@@ -32,38 +32,40 @@ with chains.serve(port):
     for _ in range(2):
         chains.ask(port, "/tools/add", {"a": 1, "b": 2})
     terminal = chains.Terminal("--url", f"http://127.0.0.1:{port}", "--auth-mode", "bearer", env=chains.AUTH)
-    terminal.until("completed", 15)
-    if LATE:
-        terminal.press("Tab")
-    else:
-        terminal.press("5")
-    time.sleep(1)
-    begun = time.monotonic()
-    chains.say(f"{0:4.1f} s", inspector(terminal))
-    answered = []
+    try:
+        terminal.until("completed", 15)
+        if LATE:
+            terminal.press("Tab")
+        else:
+            terminal.press("5")
+        time.sleep(1)
+        begun = time.monotonic()
+        chains.say(f"{0:4.1f} s", inspector(terminal))
+        answered = []
 
-    def call():
-        at = time.monotonic()
-        answered.append((*chains.ask(port, "/tools/slow", {"seconds": SECONDS}, seconds=SECONDS + 30), time.monotonic() - at))
+        def call():
+            at = time.monotonic()
+            answered.append((*chains.ask(port, "/tools/slow", {"seconds": SECONDS}, seconds=SECONDS + 30), time.monotonic() - at))
 
-    slow = threading.Thread(target=call)
-    slow.start()
-    if LATE:
-        time.sleep(0.5)
-        terminal.press("Down", "5")
-    last = None
-    while time.monotonic() - begun < SECONDS + 8:
-        now = inspector(terminal)
-        if now != last:
-            chains.say(f"{time.monotonic() - begun:4.1f} s", now)
-        last = now
-        time.sleep(0.2)
-    slow.join()
-    if not (answered and answered[0][0] == 200 and answered[0][1] == {"result": "done"} and answered[0][2] >= SECONDS):
-        raise SystemExit(f"the Tool did not run as it should: {answered}")
-    chains.say(f"the Tool answered 200 after {answered[0][2]:.1f} s")
-    print("  Enter on the Inspector:")
-    terminal.press("Enter")
-    time.sleep(1.5)
-    chains.say(inspector(terminal))
-    terminal.close()
+        slow = threading.Thread(target=call)
+        slow.start()
+        if LATE:
+            time.sleep(0.5)
+            terminal.press("Down", "5")
+        last = None
+        while time.monotonic() - begun < SECONDS + 8:
+            now = inspector(terminal)
+            if now != last:
+                chains.say(f"{time.monotonic() - begun:4.1f} s", now)
+            last = now
+            time.sleep(0.2)
+        slow.join()
+        if not (answered and answered[0][0] == 200 and answered[0][1] == {"result": "done"} and answered[0][2] >= SECONDS):
+            raise SystemExit(f"the Tool did not run as it should: {answered}")
+        chains.say(f"the Tool answered 200 after {answered[0][2]:.1f} s")
+        print("  Enter on the Inspector:")
+        terminal.press("Enter")
+        time.sleep(1.5)
+        chains.say(inspector(terminal))
+    finally:
+        terminal.close()

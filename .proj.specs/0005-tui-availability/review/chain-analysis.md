@@ -174,7 +174,7 @@ In that session the user had also accepted B to G: 「都接受並核准合入�
 | **D** | **K5 in Python:** with two clients in one process, a second server's token also goes to the first; not so in 0.7.1 | accept: the guide (N5) and the CHANGELOG say it, with the way around it. It can then join the work of OQ-027 | K5 stays reopened for Python, and the epic cannot close |
 | **E** | **S7-6:** on Python 3.10.0 to 3.10.6 one number of 1 MiB holds the TUI for about 10 s, as in 0.7.1 (`reports/T-0053/test-plan.md:92-94`; T-0053's session accepted it) | accept until v0.8.0, planned to need Python 3.12 | a limit the user does not know of |
 | **F** | **Readings nobody asked about:** AC-01 ("a reused connection" became "a second request", T-0052); the half second of AC-08 that no test waits; the screens of AC-17 to AC-19 that were not kept | accept | departures without an approval |
-| **G** | **What is left of J13 after T-0069** | accepted on 2026-12-27 as described then; replaced by what T-0069 records | - |
+| **G** | **What is left of J13 after T-0069** | accepted on 2026-12-27 as described then; replaced by what T-0069 records, which the user accepted with pull request 126 (T-0069, Comments) | - |
 
 ## Text to correct before 0.7.2
 

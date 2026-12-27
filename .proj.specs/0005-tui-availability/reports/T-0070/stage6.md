@@ -65,7 +65,7 @@ At `e447675`: the coordinating session with several verifiers (its record is not
 
 | ID | Finding | Disposition |
 |---|---|---|
-| P1 | `mutations.py` crashed at the head: the last fix had changed a line that it looks for, and it was not run again. One mutation, once repaired, survived, and one failed for another reason than it names. So "23 mutations caught" in the ticket and the pull request was not true of the head | fixed: repaired, 14 added, run on the last commit that touches `cantus/`; the numbers are corrected |
+| P1 | `mutations.py` crashed at the head: the last fix had changed a line that it looks for, and it was not run again. One mutation, once repaired, survived, and one failed for another reason than it names. So "23 mutations caught" in the ticket and the pull request was not true of the head | fixed: repaired, 10 added, run on the last commit that touches `cantus/`; the numbers are corrected |
 | P2 | A client of one's own that hands over steps together with an error: they counted as shown, and `HTTP 500` stayed | fixed, red first. The built-in client never does that |
 | P3 | After a text that failed to draw, the next refresh drew "not asked again" while it asked | fixed, red first |
 | P4 | The private action could hide an `action_ask_again()` of a subclass | fixed, red first: another name |
@@ -78,3 +78,15 @@ At `e447675`: the coordinating session with several verifiers (its record is not
 | P11 | The comparison of merged pull requests and tickets belongs to the closing, after the landing | the coordinating session makes it at the landing; "The closing" says so |
 | P12 | The exemption from stages 2 and 3 was never put to the user | asked with the merge; in the ticket |
 | P13 | S-9 of the security review: "`Enter` sends no request" is too strong | corrected there |
+
+**Review of these corrections,** a fresh `harness-reviewer` on `e447675..3d1028b`: no P0, no P1, 10 P2. The code is right.
+
+| ID | Finding | Disposition |
+|---|---|---|
+| E1 | The sentence in bold on the zh-tw page shows its asterisks, because no space follows | fixed, with a clearer wording |
+| E2 | A failed answer without a status, with steps: the pane shows them, and the test said it does not | the behaviour stays: an answer that failed never counts. Test, plan and docstring say that now. Only a client of one's own can do it |
+| E3 | The guide on `show_run()`: "such steps" points at the wrong ones | fixed |
+| E4, E7, E8 | A count, a reference, "without a pause" | fixed |
+| E5, E6 | Replace the password too; "these lines" is unclear now | fixed on both pages, and in the guide |
+| E9 | No source for the upper ends of the cost | fixed: the ticket names whose readings they are |
+| E10 | `slow_tool.py` leaves its terminal when the Tool fails | fixed |

@@ -475,8 +475,10 @@ async def test_a_header_that_was_not_drawn_is_drawn_at_the_next_refresh(monkeypa
 
 @limited
 @pytest.mark.parametrize("status", [500, None], ids=["500", "no status"])
-async def test_steps_beside_an_error_are_not_on_the_screen(status: int | None) -> None:
-    """A client of one's own can hand both over; the pane shows the error."""
+async def test_steps_that_come_with_a_failed_answer_do_not_stay(status: int | None) -> None:
+    """Only a client of one's own hands both over. Without a status the pane even shows the steps, but an
+    answer that failed says nothing for good.
+    """
     client = HeldClient(row("r0"), hold="trace")
     app = tui(client)
     async with app.run_test() as pilot:

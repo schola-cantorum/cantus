@@ -42,13 +42,13 @@ cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 
 如果 TUI 因為別的原因當掉，會印出一長串錯誤報告（traceback），同樣以結束代碼 1 退出。如果錯誤發生在 TUI 建立或使用連線的時候，報告會寫出錯誤的種類與程式裡的位置，但不含原本的訊息，因為裡面可能有密碼。按 `q` 離開時，結束代碼是 0。
 
-**分享當掉的報告之前，請先看過。**裡面仍可能有：
+**分享錯誤報告之前，請先看過。** 裡面仍可能有：
 
 - server 送來的內容。
 - 你的 token：server 把它當成 run 的 id 送回來，而 TUI 在要那個 run 的步驟時當掉。
 - `--url` 裡不在 `@` 前面的密碼：帳號密碼後面少了 `@` 和主機，或密碼寫在路徑或 `?` 後面。
 
-這些說明、不含原本訊息的報告，以及結束代碼 1，從 0.7.2 起才有。0.7.1 遇到這些情況，多半會印出錯誤報告，裡面可能有你的 token，而且結束代碼是 0；token 結尾有換行或空白時，它會照常啟動，並顯示 `down (server unreachable)`。
+表格裡的訊息、不含原本訊息的報告，以及結束代碼 1，從 0.7.2 起才有。0.7.1 遇到這些情況，多半會印出錯誤報告，裡面可能有你的 token，而且結束代碼是 0；token 結尾有換行或空白時，它會照常啟動，並顯示 `down (server unreachable)`。
 
 ## 五個分頁
 
@@ -159,7 +159,7 @@ cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 > - **送到 proxy。** 網址是 `http://` 開頭時，環境變數或系統設定指定的 proxy 可能收到 token，連自己電腦上的 server 也一樣。連這種 server 時，請先在同一個終端機執行 `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1`（bash 或 zsh）；PowerShell 執行 `$env:NO_PROXY = "localhost,127.0.0.1"`，cmd 執行 `set NO_PROXY=localhost,127.0.0.1`（這兩種沒有在 Windows 上實測）。這會取代原本的值，但只影響這個終端機；不要把原本的值接在後面，因為像 `fe80::/10` 或 `[::1]` 這樣的項目會讓 TUI [無法啟動](#when-cantus-tui-does-not-start)；0.7.1 則會當掉。連別台電腦的 server 時，`NO_PROXY` 要再加上 `--url` 裡寫的主機，在 macOS 與 Linux 上 `no_proxy` 也要加；IPv6 位址不加方括號。
 > - **送到別的程式。** `--url` 寫 `localhost` 時，在 `[::1]` 的同一個 port 上監聽的程式可能收到 token。請改寫 `127.0.0.1`。server 停止之後，只要 TUI 還開著，佔用那個 port 的程式也會收到 token：請先結束 TUI 再停止 server，重新啟動時換一個 token。
 > - **送到同一個名稱的別的位址。** `http://` 網址裡寫的是主機名稱時，名稱指向哪裡，token 就送到哪裡。TUI 每次請求都會重新查詢名稱，所以執行中名稱如果改指向別處，那裡的電腦就會收到 token。server 在自己電腦上時，請寫 `127.0.0.1`；在別台電腦上時，請用 `https://`（`cantus serve` 本身沒有，要由 tunnel 或反向代理提供），或直接寫 IP 位址，不寫名稱；但這樣 token 仍然沒有加密，只適合可信任的網路。
-> - **送到名稱和你的帳號相同的電腦。** 原因是 `http://` 網址的帳號密碼寫錯，不必當掉就會發生：密碼剛好是能當 port 的數字，而後面少了 `@` 和主機，或密碼裡有沒編碼的 `/`、`?`、`#` 時，帳號可能被當成主機名稱，TUI 就會把 token 送到那裡。`http://` proxy 網址的帳號密碼這樣寫錯，也可能這樣。啟動 TUI 之前請先檢查網址；如果寫錯過，請換掉 token。
+> - **送到名稱和你的帳號相同的電腦。** 原因是 `http://` 網址的帳號密碼寫錯，不必當掉就會發生：密碼剛好是能當 port 的數字，而後面少了 `@` 和主機，或密碼裡有沒編碼的 `/`、`?`、`#` 時，帳號可能被當成主機名稱，TUI 就會把 token 送到那裡。`http://` proxy 網址的帳號密碼這樣寫錯，也可能這樣。啟動 TUI 之前請先檢查網址；如果寫錯過，請換掉 token 和那個密碼。
 > - **送到不該送的 server。** `cantus tui` 讀的環境變數和 `cantus serve` 是同一個，所以在存有你的 server token 的 shell 裡，用了 `--auth-mode bearer` 或 `api-key` 就會把那個 token 送到 `--url` 指定的任何位址。已經送錯的話，請換掉你的 token。要連別人的 server 時，請另開一個終端機，在那裡設定那台 server 的 token。在那裡啟動 TUI 之前，請在同一個終端機照上面「顯示在畫面上」與「送到 proxy」兩項再做一次，並把那台 server 當成別台電腦的 server 處理。
 >
 > [變更紀錄](./changelog.md)列出 `cantus tui` 在 0.7.2 仍存在的已知問題；0.7.1 的已知問題寫得更詳細。

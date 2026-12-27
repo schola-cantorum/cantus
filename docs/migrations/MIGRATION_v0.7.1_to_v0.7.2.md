@@ -48,8 +48,8 @@ four. What is said of the token is also true of a user name and password in `--u
   installed. Unset the variable that names the proxy, in upper and lower case, or turn that proxy off in the
   system settings, and set `NO_PROXY` as the page says.
 
-If 0.7.1 has ever crashed, or a proxy or another program may have received your token, replace the token, and a
-password in `--url` or in the address of a proxy as well.
+If 0.7.1 has ever crashed, or a proxy, another program or another computer may have received your token, replace
+the token, and a password in `--url` or in the address of a proxy as well.
 
 ## How to read this guide
 
@@ -1064,8 +1064,9 @@ My tools
   `cantus.tui.widgets`, as `problem` while the steps are on their way, and again with the same `data` when only
   the header changes. An override must not change `data` in place.
 - When the steps of a run that has ended are late or too large, `problem` is a whole sentence that begins with
-  `TIMED_OUT` or `TOO_LARGE`, not the constant alone. When such steps are on the screen and a later request is
-  late, `show_run()` is not called for it. Compare with `startswith()`.
+  `TIMED_OUT` or `TOO_LARGE`, not the constant alone. Compare with `startswith()`.
+  When steps that were asked for after the run had ended are on the screen, and a later request for them is late,
+  `show_run()` is not called for that answer.
 
 ## The installation
 

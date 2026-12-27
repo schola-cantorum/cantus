@@ -1,6 +1,6 @@
 # Security review：T-0070
 
-- **範圍**：`6a686bc...c30784f`，branch `tickets/T-0070/trace-not-asked-again`；沒有未提交或未追蹤的檔案。之後的修正由 `reports/T-0070/stage6.md` 最後一節的複查涵蓋。
+- **範圍**：`6a686bc...c30784f`，branch `tickets/T-0070/trace-not-asked-again`；沒有未提交或未追蹤的檔案。之後的修正由 `reports/T-0070/stage6.md` 裡的各次複查涵蓋。
 - **做法**：一位 `harness-reviewer`（新的 context，只讀檔）列出所有候選，不受上游門檻限制；另一位獨立的 `harness-reviewer` 逐項過濾。兩位都沒有執行程式。
 - **威脅模型**：server 或中間的任何人可能有惡意；能呼叫 Tool 的人可能想妨礙觀看者與其他 client；TUI 與 `cantus serve` 的可用性都算在內。輸入指令的使用者可信。
 - **結論**：沒有 HIGH 或 MEDIUM。J16 的迴圈在 `cantus serve` 直接回應時確實關上。

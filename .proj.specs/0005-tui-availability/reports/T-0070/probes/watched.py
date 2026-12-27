@@ -3,7 +3,7 @@
 usage: <env>/bin/python -I watched.py <label> <case> [case ...]      (a case is one name of CASES)
 
 The successor of the group `trace_load` of `reports/close-out/chains.py`, whose terminal and server it uses. Another client
-asks for /health again 20 ms after each answer, from the moment the dashboards start, and the time is cut into windows of ten seconds: the
+asks for /health again 20 ms after each answer, from the moment the dashboards start (or the call, when they are open before it), and the time is cut into windows of ten seconds: the
 first ones hold the first request of each dashboard, which every build pays. One server at a time, stopped by its pid.
 """
 
