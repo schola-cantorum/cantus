@@ -98,6 +98,22 @@ print(getattr(final, "answer", final))
 uv pip install "cantus-agent[serve]"
 ```
 
+在專案資料夾裡建立 `mytools` 資料夾，並在裡面新增 `app.py`，內容如下。`registry` 裡放的就是這個伺服器提供的 tool：
+
+```python
+# mytools/app.py
+from cantus import Registry, tool
+
+
+@tool
+def add(a: int, b: int) -> int:
+    """把兩個整數相加。"""
+    return a + b
+
+
+registry = Registry(tools=[add])
+```
+
 第一次啟動就把 bearer auth 打開。用下面這行三個作業系統都能跑的指令產生一組隨機 token，這個值別讓別人知道：
 
 ```bash

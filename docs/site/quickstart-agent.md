@@ -7,7 +7,30 @@ The running example is a canteen helper that quotes prices from a menu.
 ## Requirements
 
 - Python 3.10 or newer; 3.11 or newer is recommended, because some dependencies no longer publish security fixes for 3.10
-- `cantus-agent` installed. No extras and no API key are needed for this page.
+- [`uv`](https://docs.astral.sh/uv/) installed — `brew install uv` on macOS, `pipx install uv` on most systems, or the [official installer](https://docs.astral.sh/uv/getting-started/installation/)
+
+## Install cantus
+
+Create an empty folder for your project and open a terminal in it. Create a virtual environment there; without one, `uv pip install` stops with `No virtual environment found`:
+
+```bash
+uv venv
+```
+
+Activate it, so that `python` and `cantus` in this terminal are the ones inside it. Do this again in every new terminal you open for this walkthrough (the Windows lines were not tested; if PowerShell refuses to run the script, use cmd):
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+
+# Windows PowerShell
+.venv\Scripts\activate
+
+# Windows cmd
+.venv\Scripts\activate.bat
+```
+
+Then install the package. Steps 1 to 6 need no extras and no API key:
 
 ```bash
 uv pip install cantus-agent
