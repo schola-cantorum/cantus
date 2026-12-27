@@ -1,0 +1,42 @@
+---
+id: T-0072
+title: CI covers Python 3.13 and later, and notices when a package it depends on moves
+epic: 0000-maintenance
+status: todo
+blocked_by: []
+lightweight_reason: Workflow changes and their tests, and a lower bound in a dependency declaration; no change to cantus/ runtime behaviour or public API. Stage 7 runs, because workflows and pyproject.toml change.
+---
+
+## Context
+
+The user decided on 2026-12-26 that CI covers Python 3.13, 3.14 and 3.15 (3.15 does not block), and that the install pages recommend 3.13 once those checks pass. The number was kept for this ticket since then; T-0074 names it for a Mac whose only Python is 3.9.
+Release 0.7.2 (T-0075) added the rest, gate 1's rows on CI and packages in `.proj.specs/_reports/release-v0.7.2-security.md`. T-0034 (lowest declared versions) stays a ticket of its own.
+
+- `test.yml` runs 3.10, 3.11 and 3.12; `supply-chain.yml` audits 3.12 only.
+- **On Python 3.15 `cantus-agent[runtime]` does not install** (run after the publish, macOS arm64, 3.15.3, 0.7.2 and 0.7.1 alike): `outlines` 1.3.3 needs `outlines-core` 0.2.14, which has no wheel there and does not build. `uv` takes the newest Python it finds, so a reader whose newest is 3.15 meets this. Without an extra, and with `serve`, `tui` and `providers`, 0.7.2 installs and imports on 3.15; no test ran there.
+- The TUI uses private names of httpcore and anyio (T-0077). Tests run on a push or a pull request only, so after a quiet time a reader meets a new package version first.
+- The memory tests of the TUI (`tests/tui/test_client_answers.py`) are skipped on Linux, and no macOS job runs them.
+- `serve` names no lower bound for `h11`: an old environment can keep a version with CVE-2025-43859 (fixed in 0.16.0). A fresh install gets 0.16.0.
+- Only `test.yml` and one job of `cross-platform-install.yml` check out with `persist-credentials: false`, and the guard test reads `test.yml` only. The token is read-only.
+
+## Deliverable
+
+1. The test matrix with 3.13, 3.14 and 3.15 (the last does not block); 3.13 in the install smoke and the audit.
+2. A weekly run of `tests/tui` and `tests/serve` with the newest versions; the memory tests on a macOS job.
+3. `h11>=0.16` in the `serve` extra; `persist-credentials: false` in every workflow that runs a checkout, with the guard test over all of them.
+4. After those pass: the install pages say which Python to choose and how (`uv venv --python …`), and that `runtime` does not install on 3.15.
+
+`pillow` 13.1.0, planned upstream for 2027-01-02, makes the audit fail on purpose: its entries in `supply-chain.yml` are then deleted or rewritten, here or before.
+
+## Acceptance criteria
+
+- Each version runs in CI, and a failure on 3.15 is seen without blocking.
+- A quickstart typed with 3.13 as the page says works from an empty folder.
+- The guard test fails when a workflow checks out with credentials kept.
+- Stage 7 is recorded.
+
+## 給使用者（zh-TW）
+
+讓 CI 也測 Python 3.13、3.14 與 3.15，每週用最新的套件版本跑一次測試，並補上幾個漏掉的檢查。通過之後，安裝頁會直接寫要用哪個 Python。發佈 0.7.2 之後發現：在 Python 3.15 上，`runtime` extra 裝不起來，0.7.1 也一樣，其他常用的安裝方式沒有問題。
+
+## Comments
