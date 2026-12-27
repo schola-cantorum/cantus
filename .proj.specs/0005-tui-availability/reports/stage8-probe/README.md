@@ -55,7 +55,7 @@ PROBE=.proj.specs/0005-tui-availability/reports/stage8-probe
 - **An interval** (T-0068): a value in `REFUSED_INTERVALS` or `RUNNING_INTERVALS` of `run.py`. `interval` starts the program once per value, and
   the kernel ends one that hangs after 25 s (`alarm`, by way of `perl`). On a build without the fix, run it with `control` and
   `real-server` only: the programs that hang take a whole CPU, and other scenarios run at the same time.
-- **A TLS server** (T-0069): a mode in `tls_server.py` and an entry in `TLS` of `run.py`. They run one at a time, after `ALONE`. A build without the fix fails there.
+- **A TLS server** (T-0069): a mode in `tls_server.py` and an entry in `TLS` of `run.py`. They run one at a time, after `ALONE`, with the limit of `control`. A build without the fix fails all but `tls-usual`; run it once as the control, because it also shows that the exchange is a costly one.
 - **Another kind,** such as `redirect`: a method of `Bench` beside `bad_token`, its name in `SPECIAL`, and a function
   in `verdict.py` with its tests.
 

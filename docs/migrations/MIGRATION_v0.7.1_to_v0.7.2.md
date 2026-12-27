@@ -329,8 +329,9 @@ def is_slow(result: FetchResult) -> bool:
   proxy counts: a proxy that takes the request for an `http://` server and then stays silent gives `TIMED_OUT`,
   and one that never opens the way to an `https://` server gives `ConnectTimeout: `. A refused connection is
   still `ConnectError: …`.
-- Over TLS, a request that was given up can leave work behind that nothing can stop. Until that ends, a later
-  request waits one second for it and then gives `ConnectError: the last TLS connection is still being worked on`.
+- Over TLS, a request that was given up, because its time was over or because you cancelled it, can leave work
+  behind that nothing can stop. Until that ends, the other requests of the client wait, for one second at most, and
+  then give `ConnectError: the last TLS connection is still being worked on`.
 - Redirects are not followed, as before. One with an odd target no longer raises an exception and no longer
   gives `invalid run id`: it is an error with its status, such as `HTTP 302`.
 - A connection that breaks, TLS included, or an answer that is not proper HTTP is an error without a `status`.

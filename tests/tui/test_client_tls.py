@@ -150,11 +150,38 @@ async def test_after_a_call_that_was_given_up_requests_fail_and_then_work_again(
             assert await asking == FetchResult(ok=False, error="ConnectTimeout: not connected within 1 s")
         assert not held.in_vain, "the caller was told only after the call had ended"
 
-        assert [await client.snapshot(), await client.health()] == [BUSY, BUSY]
+        both = await asyncio.gather(client.snapshot(), client.health())
+        assert [*both, await client.snapshot()] == [BUSY, BUSY, BUSY]
         (thread,) = at_work()
         held.let_go.set()
         thread.join(10)
         assert await client.snapshot() == OK
+        await client.aclose()
+
+
+async def test_later_requests_fail_at_once(tls: ssl.SSLContext, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The moment of waiting counts from the time the call was given up, not from each request."""
+    monkeypatch.setattr(_tls, "_PATIENCE", 1.0)
+    async with serve(loopback.answers, tls) as server:
+        client = IntrospectionClient(f"https://localhost:{server.port}")
+        held = Held(monkeypatch, "do_handshake")
+        asking = asyncio.create_task(client.snapshot())
+        await asyncio.wait_for(held.has_begun(), 10)
+        asking.cancel()
+        await asyncio.wait({asking})
+        await asyncio.sleep(1.1)
+
+        sleeps: list[float] = []
+        real = asyncio.sleep
+
+        async def sleep(delay: float, *args: Any) -> Any:
+            sleeps.append(delay)
+            return await real(delay, *args)
+
+        monkeypatch.setattr(_tls.asyncio, "sleep", sleep)
+        assert await client.snapshot() == BUSY
+        assert [delay for delay in sleeps if delay] == [], "it waited"
+        held.let_go.set()
         await client.aclose()
 
 
@@ -184,10 +211,10 @@ async def test_a_cancellation_between_the_work_and_its_waiter_leaves_nothing_stu
                 return real(call, *args, **named)
             return real(lambda: (call(*args), [task.cancel() for task in client._running]))
 
-        monkeypatch.setattr(loop, "call_soon_threadsafe", late)
-        with pytest.raises(asyncio.CancelledError):
-            await client.snapshot()
-        monkeypatch.undo()
+        with monkeypatch.context() as patched:
+            patched.setattr(loop, "call_soon_threadsafe", late)
+            with pytest.raises(asyncio.CancelledError):
+                await client.snapshot()
         for thread in at_work():
             thread.join(10)
 
@@ -216,25 +243,35 @@ async def test_a_request_is_not_failed_by_another_one_that_is_cancelled(
 
 def test_one_client_works_in_one_event_loop_after_the_other(tls: ssl.SSLContext, monkeypatch: pytest.MonkeyPatch) -> None:
     """Each time with two requests that meet, because only then a lock belongs to its loop."""
-    meeting = threading.Event()
-    real = ssl.SSLObject.do_handshake
+    asked, met, in_vain = [], threading.Event(), []
+    real, real_run = ssl.SSLObject.do_handshake, _tls.Threads.run
 
-    def slow(self: ssl.SSLObject) -> None:
-        if not self.server_side:
-            meeting.wait(0.05)
+    async def run(self: _tls.Threads, *args: Any) -> Any:
+        asked.append(args)
+        if len(asked) == 2:
+            met.set()
+        return await real_run(self, *args)
+
+    def do_handshake(self: ssl.SSLObject) -> None:
+        if not self.server_side and not met.wait(IN_VAIN):  # the first one goes on when the second one is waiting
+            in_vain.append(self)
         real(self)
 
-    monkeypatch.setattr(ssl.SSLObject, "do_handshake", slow)
+    monkeypatch.setattr(_tls.Threads, "run", run)
+    monkeypatch.setattr(ssl.SSLObject, "do_handshake", do_handshake)
     client = None
 
     async def both() -> list[FetchResult]:
         nonlocal client
+        asked.clear()
+        met.clear()
         async with serve(loopback.answers, tls) as server:
             client = client or IntrospectionClient(f"https://localhost:{server.port}")
             client._base_url = f"https://localhost:{server.port}"
             return list(await asyncio.gather(client.snapshot(), client.health()))
 
     assert [asyncio.run(both()) for _ in range(2)] == [[OK, OK], [OK, OK]]
+    assert in_vain == []
 
 
 # --- rows 7 and 8 ---------------------------------------------------------------------------

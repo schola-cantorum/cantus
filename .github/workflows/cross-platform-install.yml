@@ -55,8 +55,9 @@ jobs:
 
   # `cantus tui` has OpenSSL work in a daemon thread (T-0069). How a process ends
   # while such a thread is inside a C library differs between systems, so this
-  # runs the real program in a console of its own on each, with the oldest and
-  # the newest Python that is tested. It must have met that moment at least once.
+  # runs the real program in a console of its own on each, with 3.10, the oldest
+  # Python that is supported, and 3.13, which test.yml does not have yet. It must
+  # have met that moment at least once.
   leaving:
     name: leaving the TUI on ${{ matrix.os }}, Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}

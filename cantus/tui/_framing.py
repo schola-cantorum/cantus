@@ -102,7 +102,11 @@ class Framing:
             if begin != self._line:
                 self._line, self._gaps, new = begin, 0, begin
             self._gaps += self._data.count(b" ", new, end) + self._data.count(b"\t", new, end)
-            if end > _LONGEST_STATUS_LINE if begin == 0 and self._part == "head" else self._gaps > _MOST_SPACES:
+            if begin == 0 and self._part == "head":
+                costly = end > _LONGEST_STATUS_LINE
+            else:
+                costly = self._gaps > _MOST_SPACES
+            if costly:
                 return True
         return False
 

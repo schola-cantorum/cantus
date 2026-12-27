@@ -8,4 +8,42 @@ linux 3.12.16: 120 (thread 1: 109, thread 0: 11)
 darwin 3.10.19: 80 (thread 1: 20, thread 0: 60)
 darwin 3.14.3: 80 (thread 1: 30, thread 0: 50)
 
-Not run: Windows.
+Windows was not run then; see below.
+
+GitHub's runners, pull request 126 at 2127ab6, tests/tui/test_leaving.py, the lines that each job printed:
+linux 3.10.22 OpenSSL 3.5.5 27 Jan 2026 q {'status': 0, 'pressed': True, 'seconds': 0.29150558900000334, 'settings': True, 'screen': True, 'thread': '1'}
+linux 3.10.22 OpenSSL 3.5.5 27 Jan 2026 q {'status': 0, 'pressed': True, 'seconds': 0.2921769619999992, 'settings': True, 'screen': True, 'thread': '1'}
+linux 3.10.22 OpenSSL 3.5.5 27 Jan 2026 q {'status': 0, 'pressed': True, 'seconds': 0.2867894979999974, 'settings': True, 'screen': True, 'thread': '1'}
+linux 3.10.22 OpenSSL 3.5.5 27 Jan 2026 crash {'status': 1, 'pressed': True, 'seconds': 0.2925542859999979, 'settings': True, 'screen': True, 'thread': '1'}
+linux 3.10.22 OpenSSL 3.5.5 27 Jan 2026 crash {'status': 1, 'pressed': True, 'seconds': 0.2923615739999974, 'settings': True, 'screen': True, 'thread': '1'}
+linux 3.10.22 OpenSSL 3.5.5 27 Jan 2026 crash {'status': 1, 'pressed': True, 'seconds': 0.2919683699999993, 'settings': True, 'screen': True, 'thread': '1'}
+win32 3.13.17 OpenSSL 3.5.9 29 Sep 2026 q {'status': 0, 'pressed': True, 'seconds': 0.40586079999999924, 'settings': True, 'modes': [[503, 7], [512, 7], [503, 7]], 'thread': '1'}
+win32 3.13.17 OpenSSL 3.5.9 29 Sep 2026 q {'status': 0, 'pressed': True, 'seconds': 0.22338340000001722, 'settings': True, 'modes': [[503, 7], [512, 7], [503, 7]], 'thread': '1'}
+win32 3.13.17 OpenSSL 3.5.9 29 Sep 2026 q {'status': 0, 'pressed': True, 'seconds': 0.19395000000000095, 'settings': True, 'modes': [[503, 7], [512, 7], [503, 7]], 'thread': '1'}
+win32 3.13.17 OpenSSL 3.5.9 29 Sep 2026 crash {'status': 1, 'pressed': True, 'seconds': 0.1824596000000156, 'settings': True, 'modes': [[503, 7], [512, 7], [503, 7]], 'thread': '1'}
+win32 3.13.17 OpenSSL 3.5.9 29 Sep 2026 crash {'status': 1, 'pressed': True, 'seconds': 0.18287639999999783, 'settings': True, 'modes': [[503, 7], [512, 7], [503, 7]], 'thread': '1'}
+win32 3.13.17 OpenSSL 3.5.9 29 Sep 2026 crash {'status': 1, 'pressed': True, 'seconds': 0.18154400000000237, 'settings': True, 'modes': [[503, 7], [512, 7], [503, 7]], 'thread': '1'}
+win32 3.10.11 OpenSSL 1.1.1t  7 Feb 2023 q {'status': 0, 'pressed': True, 'seconds': 0.2190000000000225, 'settings': True, 'modes': [[503, 7], [512, 7], [503, 7]], 'thread': '1'}
+win32 3.10.11 OpenSSL 1.1.1t  7 Feb 2023 q {'status': 0, 'pressed': True, 'seconds': 0.1869999999999834, 'settings': True, 'modes': [[503, 7], [512, 7], [503, 7]], 'thread': '1'}
+win32 3.10.11 OpenSSL 1.1.1t  7 Feb 2023 q {'status': 0, 'pressed': True, 'seconds': 0.23500000000001364, 'settings': True, 'modes': [[503, 7], [512, 7], [503, 7]], 'thread': '1'}
+win32 3.10.11 OpenSSL 1.1.1t  7 Feb 2023 crash {'status': 1, 'pressed': True, 'seconds': 0.2189999999999941, 'settings': True, 'modes': [[503, 7], [512, 7], [503, 7]], 'thread': '1'}
+win32 3.10.11 OpenSSL 1.1.1t  7 Feb 2023 crash {'status': 1, 'pressed': True, 'seconds': 0.23500000000001364, 'settings': True, 'modes': [[503, 7], [512, 7], [503, 7]], 'thread': '1'}
+win32 3.10.11 OpenSSL 1.1.1t  7 Feb 2023 crash {'status': 1, 'pressed': True, 'seconds': 0.2190000000000225, 'settings': True, 'modes': [[503, 7], [512, 7], [503, 7]], 'thread': '1'}
+darwin 3.10.11 OpenSSL 1.1.1t  7 Feb 2023 q {'status': 0, 'pressed': True, 'seconds': 0.4266527910000093, 'settings': True, 'screen': True, 'thread': '1'}
+darwin 3.10.11 OpenSSL 1.1.1t  7 Feb 2023 q {'status': 0, 'pressed': True, 'seconds': 0.454989041999994, 'settings': True, 'screen': True, 'thread': '1'}
+darwin 3.10.11 OpenSSL 1.1.1t  7 Feb 2023 q {'status': 0, 'pressed': True, 'seconds': 0.4933223329999805, 'settings': True, 'screen': True, 'thread': '1'}
+darwin 3.10.11 OpenSSL 1.1.1t  7 Feb 2023 crash {'status': 1, 'pressed': True, 'seconds': 0.4178019999999947, 'settings': True, 'screen': True, 'thread': '1'}
+darwin 3.10.11 OpenSSL 1.1.1t  7 Feb 2023 crash {'status': 1, 'pressed': True, 'seconds': 0.42463587499997857, 'settings': True, 'screen': True, 'thread': '1'}
+darwin 3.10.11 OpenSSL 1.1.1t  7 Feb 2023 crash {'status': 1, 'pressed': True, 'seconds': 0.42181070899999895, 'settings': True, 'screen': True, 'thread': '1'}
+darwin 3.13.17 OpenSSL 3.5.9 29 Sep 2026 q {'status': 0, 'pressed': True, 'seconds': 0.5644362920000106, 'settings': True, 'screen': True, 'thread': '1'}
+darwin 3.13.17 OpenSSL 3.5.9 29 Sep 2026 q {'status': 0, 'pressed': True, 'seconds': 0.4897572499999967, 'settings': True, 'screen': True, 'thread': '1'}
+darwin 3.13.17 OpenSSL 3.5.9 29 Sep 2026 q {'status': 0, 'pressed': True, 'seconds': 0.44480683300000123, 'settings': True, 'screen': True, 'thread': '1'}
+darwin 3.13.17 OpenSSL 3.5.9 29 Sep 2026 crash {'status': 1, 'pressed': True, 'seconds': 0.47545379199999616, 'settings': True, 'screen': True, 'thread': '1'}
+darwin 3.13.17 OpenSSL 3.5.9 29 Sep 2026 crash {'status': 1, 'pressed': True, 'seconds': 0.5191003329999972, 'settings': True, 'screen': True, 'thread': '1'}
+darwin 3.13.17 OpenSSL 3.5.9 29 Sep 2026 crash {'status': 1, 'pressed': True, 'seconds': 0.5171017910000018, 'settings': True, 'screen': True, 'thread': '1'}
+linux 3.13.18 OpenSSL 3.5.5 27 Jan 2026 q {'status': 0, 'pressed': True, 'seconds': 0.2874572579999608, 'settings': True, 'screen': True, 'thread': '1'}
+linux 3.13.18 OpenSSL 3.5.5 27 Jan 2026 q {'status': 0, 'pressed': True, 'seconds': 0.28863002200000665, 'settings': True, 'screen': True, 'thread': '1'}
+linux 3.13.18 OpenSSL 3.5.5 27 Jan 2026 q {'status': 0, 'pressed': True, 'seconds': 0.2875658369999883, 'settings': True, 'screen': True, 'thread': '1'}
+linux 3.13.18 OpenSSL 3.5.5 27 Jan 2026 crash {'status': 1, 'pressed': True, 'seconds': 0.2883010620000164, 'settings': True, 'screen': True, 'thread': '1'}
+linux 3.13.18 OpenSSL 3.5.5 27 Jan 2026 crash {'status': 1, 'pressed': True, 'seconds': 0.28880562299997337, 'settings': True, 'screen': True, 'thread': '1'}
+linux 3.13.18 OpenSSL 3.5.5 27 Jan 2026 crash {'status': 1, 'pressed': True, 'seconds': 0.28791190699996605, 'settings': True, 'screen': True, 'thread': '1'}

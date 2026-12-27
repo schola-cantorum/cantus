@@ -227,7 +227,7 @@ def test_it_ends_cleanly_while_openssl_is_at_work(how: str, key: str, status: in
         seen += alive == "1"
         if seen == WANTED:
             return
-    message = f"OpenSSL was still at work in {seen} of {TRIES} runs, not in {WANTED}"
+    message = f"OpenSSL was still at work at the end of {seen} of {TRIES} runs"
     if os.environ.get("CANTUS_LEAVING_HAS_TO_BE_SEEN"):  # the job that is there for this
         assert seen, message
     elif not seen:

@@ -13,6 +13,7 @@ from __future__ import annotations
 import asyncio
 import ssl
 import threading
+import time
 from collections.abc import Awaitable, Callable
 from contextlib import suppress
 from functools import partial
@@ -25,20 +26,21 @@ from anyio.streams.tls import TLSStream
 _BUSY = "the last TLS connection is still being worked on"
 _AGAIN = object()
 
-# How long a call waits for one that was given up. A usual one ends within milliseconds: without the wait, a refresh
-# would fail now and then because the request for a trace was cancelled beside it.
+# How long after it was given up a call is waited for. A usual one ends within milliseconds: without the wait, a
+# refresh would fail now and then because the request for a trace was cancelled beside it.
 _PATIENCE = 1.0
 
 
 class Threads:
     """Runs one call at a time, each in a thread of its own.
 
-    A call that was given up goes on, because nothing can end it. A later one waits for it for a moment, and then
-    fails; so there is never more than one that nobody waits for.
+    A call that was given up goes on, because nothing can end it. Others wait for it until a moment after it was
+    given up, and then fail; so there is never more than one that nobody waits for.
     """
 
     def __init__(self) -> None:
         self._given_up: threading.Thread | None = None
+        self._patient_until = 0.0
         self._loop: asyncio.AbstractEventLoop | None = None
         self.stream: type[TLSStream] = type("ThreadedTLSStream", (_ThreadedTLSStream,), {"threads": self})
 
@@ -48,9 +50,8 @@ class Threads:
         if self._loop is not loop:  # a client can be used in one loop after the other, a lock cannot
             self._loop, self._turn = loop, asyncio.Lock()
         async with self._turn:
-            patient = loop.time() + _PATIENCE
             while self._given_up is not None and self._given_up.is_alive():
-                if loop.time() > patient:
+                if time.monotonic() > self._patient_until:
                     raise httpcore.ConnectError(_BUSY)
                 await asyncio.sleep(0.01)
             done: asyncio.Future[Callable[[], Any]] = loop.create_future()
@@ -73,7 +74,7 @@ class Threads:
             try:
                 return await done
             except BaseException:
-                self._given_up = thread
+                self._given_up, self._patient_until = thread, time.monotonic() + _PATIENCE
                 raise
 
     def take_over(self, stream: Any) -> None:

@@ -20,11 +20,20 @@ OpenSSL works for `cantus tui` in a thread. The keys work whatever a TLS server 
 
 - **A1.** Every call into OpenSSL for a connection (handshake, reading, writing) runs in a thread and not on the event loop: to a server, to an `https://` proxy, and to a server behind a proxy.
 - **A2.** With a server or an `https://` proxy that asks for the costly key exchange, a key takes at most 1 s in a real terminal, and the data is shown.
-- **A3.** `q` and a crash while OpenSSL is at work: status 0 and 1, the terminal as before, nothing from the interpreter, on Linux, macOS and Windows, with the oldest and the newest Python that is tested.
-- **A4.** At most one call of a client goes on after it was given up. Until it ends, a later request that needs TLS fails after 1 s with a text of its own; after that requests work again, also after a plain cancellation of the task.
+- **A3.** `q` and a crash while OpenSSL is at work: status 0 and 1, the terminal as before, nothing from the interpreter, on Linux, macOS and Windows, with Python 3.10, the oldest that is supported, and 3.13. (On Windows what the interpreter prints is not seen, see Comments.)
+- **A4.** At most one call of a client goes on after it was given up. Until it ends, a request that needs TLS waits for it, until 1 s after it was given up, and then fails with a text of its own; after that requests work again, also after a plain cancellation of the task.
 - **A5.** As before: the SSL context that is used and its settings, `SSL_CERT_FILE`, `SSL_CERT_DIR`, the check of the certificate and of the host name, the refusal of HTTP/2, the deadline, cancelling, closing, the error texts, exceptions without secrets, one client in one event loop after the other.
 - **A6.** While an answer is read, the event loop has a turn after each read; and the check of the framing looks at each byte a fixed number of times, with the same verdicts as before.
 - **A7.** CHANGELOG, guide, both TUI pages and the records of the close-out say what is true after this change.
+
+## Conditions, size, and what stays
+
+The records of the close-out point here for J13 and decision G.
+
+- **Who:** whoever is at the other end of a TLS connection of the TUI: with an `https://` URL, or with an `https://` proxy that the environment or the system names, also for an `http://` URL.
+- **Size before,** event loop held, `main` at `19ae3c0`, Python 3.13 and 3.10 (`probes/lag.txt`): the costly key exchange 49 to 57 %, up to 1.7 s at a time; the costly chain of certificates (decision G), which needs a certificate authority that the computer trusts, 53 and 52 %.
+- **After:** 0 % for each of them, at most 0.013 s at a time.
+- **What stays:** the other end can keep one processor core busy and leave the dashboard without data. After a request was given up, Health says `down` until the work that it left is done. The keys and `q` work.
 
 ## Stage 8
 
@@ -47,15 +56,15 @@ See the test plan.
   no message of the interpreter. On Windows what is printed is not seen, only the status, the console's modes and what `faulthandler` catches. The run before it failed on Windows in the test's own set-up, before the program had started.
 - **Contract items** (ticket-rules, section 2), against 0.7.1; all are in the guide and the CHANGELOG:
   - The TLS of `cantus tui` and of `IntrospectionClient` is worked on in daemon threads, one call at a time for a client. One that was given up can go on after `aclose()`; it does not keep Python from ending.
-  - `FetchResult.error` can be `ConnectError: the last TLS connection is still being worked on`, one second after a request met such a call. Not a constant; other errors have the texts they had.
+  - `FetchResult.error` can be `ConnectError: the last TLS connection is still being worked on`, when a call that was given up more than a second ago still goes on. Not a constant. If the system has no thread left: `ConnectError: can't start new thread`. Other errors have the texts they had.
 - **Stage 5 coverage report**
 
   | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
   |---|---|---|---|---|
-  | `IntrospectionClient` over TLS, rows 1 to 8 | `tests/tui/test_client_tls.py` (26), `test_no_secret.py` (18 new) | 98 % of `_tls.py`, lines and branches; 12 mutations caught | A1, A4, A5 | `timeout` of `start_tls`, which this client never sets |
+  | `IntrospectionClient` over TLS, rows 1 to 8 | `tests/tui/test_client_tls.py` (26), `test_no_secret.py` (18 new) | 98 % of `_tls.py`, lines and branches; 13 mutations caught | A1, A4, A5 | `timeout` of `start_tls`, which this client never sets |
   | `cantus tui` in a console, rows 9 and 10 | `tests/tui/test_leaving.py`, in CI on three systems | one mutation caught | A3 | what is printed on Windows |
   | `Framing`, `look_at_what_it_reads`, rows 11 to 13 | `tests/tui/test_framing.py` (26); there before: `test_client_answers.py` | 100 % of `_framing.py`; 4 mutations caught | A6 | - |
   | both pages, row 14 | `tests/docs/test_tui_page.py` | red before the pages | A7 | the prose, row 15, is judged in the reviews |
   | keys in a real terminal | the harness, stage 8 | - | A2 | - |
 
-  17 mutations and four controls: `reports/T-0069/mutations.txt`. Red on `main`: `red-green.txt`. Full suite, Python 3.13, macOS, in parts: 5022 passed, 4 skipped.
+  18 mutations and four controls: `reports/T-0069/mutations.txt`. Red on `main`: `red-green.txt`. Full suite, Python 3.13, macOS, in parts: 5022 passed, 4 skipped.
