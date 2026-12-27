@@ -102,3 +102,11 @@ Product about 130 lines, tests about 350, workflow about 30, harness about 150 t
 - Windows by hand; other terminals. A free-threaded Python.
 - One core stays busy as long as such a server is asked, and a call that was given up runs until OpenSSL is done.
 - A name lookup that hangs: unchanged.
+
+## Changes since the plan was settled
+
+- The trial of the exit put the prototype before the tests, as settled; so red was shown afterwards, with the two files of `main` (`red-green.txt`).
+- Row 3 has `aclose()` as a test of its own. Row 8: "another httpcore" is a stream that cannot be taken over. Row 12 found no difference to `main`, which its tests pass as well.
+- Stage 8: every TLS server is reached now, and the limit for a key is the 0.3 s of `control`. With 1 s the control on `2e2979f` would pass (0.76 to 0.99 s when the first version was tried), because one exchange takes less than a second.
+  There is no `quit-tls`: `test_leaving.py` is the real program in a console, with `q` at that very moment, on more systems.
+- The sentences "the keys work while the dashboard waits for a server" stay in the CHANGELOG, the guide and the pages: with this change they hold.

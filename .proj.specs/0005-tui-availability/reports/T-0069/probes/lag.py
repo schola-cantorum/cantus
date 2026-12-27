@@ -24,7 +24,7 @@ import servers  # noqa: E402
 from cantus.tui import client  # noqa: E402
 from cantus.tui.app import CantusTUI  # noqa: E402
 
-CASES = ("usual", "dhe", "dhe+close", "dhe+again", "usual+once", "proxy dhe")
+CASES = ("usual", "dhe", "dhe+close", "dhe+again", "usual+once", "proxy dhe", "chain")
 SECONDS = 6
 
 

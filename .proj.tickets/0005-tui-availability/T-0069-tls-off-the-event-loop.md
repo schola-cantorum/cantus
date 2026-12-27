@@ -2,7 +2,7 @@
 id: T-0069
 title: TLS work runs off the event loop, so that no key exchange holds the keyboard
 epic: 0005-tui-availability
-status: processing
+status: review
 blocked_by: [T-0052, T-0053]
 ---
 
@@ -42,3 +42,20 @@ See the test plan.
 
 - 2026-12-27, **decisions of the user,** in the coordinating session. 「J13 照建議開票，在 0.7.2 之前修好」 opened this ticket: no spec and no stage 3, the coordinating session settles the test plan, the user keeps the merge. A first version, which took the
   costly key exchange out of the client's offer, was given up before it was pushed. Question: 「T-0069 要照建議重做，讓 0.7.2 等它嗎？」 Answer: 「照建議重做 T-0069，0.7.2 等它」. What stays possible after this change is put to the user with the result.
+- 2026-12-27, **the test plan is settled by the coordinating session** at `e29ef2d`; the user has not read it.
+- 2026-12-27, **trial of the exit** (pull request 126, `2127ab6`): Linux, macOS and Windows, Python 3.10 and 3.13 each, 36 runs, OpenSSL at work in the thread at the end of every one (OpenSSL 3.5, and 1.1.1 with 3.10 on macOS and Windows): `q` status 0, a crash status 1, terminal as before,
+  no message of the interpreter. On Windows what is printed is not seen, only the status, the console's modes and what `faulthandler` catches. The run before it failed on Windows in the test's own set-up, before the program had started.
+- **Contract items** (ticket-rules, section 2), against 0.7.1; all are in the guide and the CHANGELOG:
+  - The TLS of `cantus tui` and of `IntrospectionClient` is worked on in daemon threads, one call at a time for a client. One that was given up can go on after `aclose()`; it does not keep Python from ending.
+  - `FetchResult.error` can be `ConnectError: the last TLS connection is still being worked on`, one second after a request met such a call. Not a constant; other errors have the texts they had.
+- **Stage 5 coverage report**
+
+  | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
+  |---|---|---|---|---|
+  | `IntrospectionClient` over TLS, rows 1 to 8 | `tests/tui/test_client_tls.py` (26), `test_no_secret.py` (18 new) | 98 % of `_tls.py`, lines and branches; 12 mutations caught | A1, A4, A5 | `timeout` of `start_tls`, which this client never sets |
+  | `cantus tui` in a console, rows 9 and 10 | `tests/tui/test_leaving.py`, in CI on three systems | one mutation caught | A3 | what is printed on Windows |
+  | `Framing`, `look_at_what_it_reads`, rows 11 to 13 | `tests/tui/test_framing.py` (26); there before: `test_client_answers.py` | 100 % of `_framing.py`; 4 mutations caught | A6 | - |
+  | both pages, row 14 | `tests/docs/test_tui_page.py` | red before the pages | A7 | the prose, row 15, is judged in the reviews |
+  | keys in a real terminal | the harness, stage 8 | - | A2 | - |
+
+  17 mutations and four controls: `reports/T-0069/mutations.txt`. Red on `main`: `red-green.txt`. Full suite, Python 3.13, macOS, in parts: 5022 passed, 4 skipped.

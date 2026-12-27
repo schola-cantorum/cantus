@@ -3,7 +3,7 @@ the OpenSSL 4 of later ones quietly takes a small group in place of the one that
 
 usage: <env>/bin/python -I servers.py <folder> <kind>      prints its port
 
-kind is a list joined with "+": `usual` (ECDHE) or `dhe` (a group of 10,000 bits),
+kind is a list joined with "+": `usual` (ECDHE) or `dhe` (a group of 10,000 bits), `chain` (a costly certificate chain),
 `close` (one answer for each connection), `again` (asks for renegotiation 5 ms after the last one, until the client is gone), `once` (asks for one, then answers),
 `proxy` (a forward proxy for http:// that answers itself, and a tunnel for CONNECT).
 """
@@ -27,6 +27,7 @@ from OpenSSL import SSL
 
 # The longest that OpenSSL takes. No prime, which nothing here needs: only its length counts.
 MODULUS = (1 << 9999) + int.from_bytes(b"close-out" * 130, "big") * 2 + 1
+LINKS = 69  # as many as fit into OpenSSL's 100 kB
 COUNT = {"connections": 0, "again": 0, "refused": 0, "requests": 0}
 
 
@@ -40,7 +41,7 @@ def pem(key):
 
 
 def make(folder):
-    """A certificate that signs itself, its key, and the group."""
+    """`usual`: a certificate that signs itself. `chain`: a root, LINKS authorities whose key has an exponent of 3071 bits, a leaf."""
     now = datetime.datetime.now(datetime.timezone.utc)
 
     def signed(name, key, issuer, issuer_key, authority):
@@ -60,8 +61,27 @@ def make(folder):
             built = built.add_extension(x509.SubjectAlternativeName(names), critical=False)
         return built.sign(issuer_key, hashes.SHA256()).public_bytes(serialization.Encoding.PEM)
 
-    leaf = rsa.generate_private_key(65537, 2048)
-    folder.joinpath("trusted.pem").write_bytes(signed("localhost", leaf, "localhost", leaf, True))
+    root, leaf = (rsa.generate_private_key(65537, 2048) for _ in range(2))
+    numbers = rsa.generate_private_key(65537, 3072).private_numbers()
+    p, q = numbers.p, numbers.q
+    phi, d = (p - 1) * (q - 1), 65537
+    while True:  # the usual two exponents, swapped, so that checking a signature is the dear half
+        try:
+            e = pow(d, -1, phi)
+            break
+        except ValueError:
+            d += 2
+    dear = rsa.RSAPrivateNumbers(p, q, d, d % (p - 1), d % (q - 1), pow(q, -1, p), rsa.RSAPublicNumbers(e, p * q)).private_key()
+    usual = signed("localhost", leaf, "localhost", leaf, True)
+    top = signed("root", root, "root", root, True)
+    links, issuer, issuer_key = [], "root", root
+    for n in range(LINKS):
+        links.append(signed(f"a{n}", dear, issuer, issuer_key, True))
+        issuer, issuer_key = f"a{n}", dear
+    last = signed("localhost", leaf, issuer, issuer_key, False)
+    folder.joinpath("trusted.pem").write_bytes(usual + top)
+    folder.joinpath("usual.pem").write_bytes(usual)
+    folder.joinpath("chain.pem").write_bytes(last + b"".join(reversed(links)))
     folder.joinpath("key.pem").write_bytes(pem(leaf))
     numbers = b"".join(der(2, n.to_bytes(n.bit_length() // 8 + 1, "big")) for n in (MODULUS, 2))
     body = base64.encodebytes(der(0x30, numbers)).decode()
@@ -71,7 +91,7 @@ def make(folder):
 def context(folder, kind):
     made = SSL.Context(SSL.TLS_SERVER_METHOD)
     made.set_max_proto_version(SSL.TLS1_2_VERSION)
-    made.use_certificate_chain_file(str(folder / "trusted.pem"))
+    made.use_certificate_chain_file(str(folder / ("chain.pem" if "chain" in kind else "usual.pem")))
     made.use_privatekey_file(str(folder / "key.pem"))
     made.set_cipher_list(b"DHE-RSA-AES128-GCM-SHA256" if "dhe" in kind else b"ECDHE-RSA-AES128-GCM-SHA256")
     made.set_options(SSL.OP_NO_TICKET)  # with a session to resume, a renegotiation costs nothing

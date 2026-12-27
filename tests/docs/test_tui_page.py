@@ -173,3 +173,15 @@ def test_the_page_quotes_why_the_tui_does_not_start(what: str) -> None:
 def test_the_page_says_which_intervals_work(page: str, least: str, status: str) -> None:
     row = next(line for line in (_ROOT / page).read_text(encoding="utf-8").splitlines() if line.startswith("| `--poll-interval`"))
     assert least in row and status in row
+
+
+@pytest.mark.parametrize(
+    ("page", "sentence"),
+    [
+        (_PAGES[0], "Over `https://` the other side can still keep one processor core busy and leave the dashboard without data; press `q` to leave."),
+        (_PAGES[1], "使用 `https://` 時，對方仍可能讓一個 CPU 核心很忙，也讓畫面沒有資料；按 `q` 就能離開。"),
+    ],
+)
+def test_the_page_says_what_an_https_server_can_still_do(page: str, sentence: str) -> None:
+    """T-0069, row 14."""
+    assert sentence in (_ROOT / page).read_text(encoding="utf-8")

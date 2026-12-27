@@ -21,7 +21,9 @@ No more than 1 MiB of an answer's body is taken, and no compressed answer, becau
 one can unpack to hundreds of megabytes.
 
 One deadline covers a whole request, from the call to the last byte. Every request has a
-connection of its own, which is closed when the request ends, early or not.
+connection of its own, which is closed when the request ends, early or not. TLS is worked on in threads,
+so that no server or proxy can hold the event loop with it; one that nobody waits for any more can go on
+for a while, also after ``aclose()``.
 
 Auth credentials are read from the environment (never from disk or the CLI),
 sent as a header, and never stored on the client.
@@ -38,7 +40,6 @@ import sys
 from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import dataclass
-from functools import partial
 from http.cookiejar import CookieJar, DefaultCookiePolicy
 from traceback import walk_tb
 from typing import Any
@@ -253,11 +254,12 @@ async def _drop_location(resp: httpx.Response) -> None:
     resp.headers.pop("Location", None)
 
 
-def _looked_at(stream: Any) -> Framing:
-    """:func:`look_at_what_it_reads`; a stream that cannot be looked at is a failed connection."""
+def _looked_at(stream: Any, threads: Threads) -> Framing:
+    """:func:`look_at_what_it_reads`, and TLS on it works in threads; a stream without either is a failed connection."""
     try:
+        threads.take_over(stream)
         return look_at_what_it_reads(stream)
-    except (AttributeError, TypeError) as exc:  # another httpcore, whose streams have no `read` to replace
+    except (AttributeError, TypeError) as exc:  # another httpcore, whose streams have other parts
         raise httpcore.LocalProtocolError(_UNCHECKED) from exc
 
 
@@ -418,12 +420,10 @@ class IntrospectionClient:
             nonlocal connected, stream, framing, tls
             if name.endswith("connect_tcp.complete"):
                 stream = info["return_value"]
-                framing = _looked_at(stream)
-                stream.start_tls = partial(self._threads.start_tls, stream)
+                framing = _looked_at(stream, self._threads)
             elif name.endswith("start_tls.complete"):
                 refuse_http_2(info["return_value"])
-                framing, tls = _looked_at(info["return_value"]), True
-                info["return_value"].start_tls = partial(self._threads.start_tls, info["return_value"])  # inside of a proxy's
+                framing, tls = _looked_at(info["return_value"], self._threads), True
             elif name.endswith("send_request_headers.started"):
                 request = info["request"]
                 if framing is None or (request.url.scheme == b"https" and not tls):

@@ -241,6 +241,9 @@ itself: the [TUI page](../site/tui.md#when-a-server-sends-a-lot) has the command
 - In 0.7.1 the keys waited for the answer at the start, after `r` and after you selected a run. Now they
   work, `q` included. With a server that sends very much, a key can still take a moment right after a refresh.
   `r` does nothing while a refresh is running.
+- The work for an encrypted connection runs in a thread of its own, because an `https://` server or proxy
+  can ask for a key exchange that takes most of a second. Over `https://` the other side can still keep one
+  processor core busy and leave the dashboard without data; press `q` to leave.
 - The time between two refreshes is counted from the start of the dashboard, not from the end of the first
   refresh. A refresh that is due while another one runs is left out.
 - When you move to another run, the Inspector shows its header and `(loading…)` until the steps come. If you
@@ -326,6 +329,8 @@ def is_slow(result: FetchResult) -> bool:
   proxy counts: a proxy that takes the request for an `http://` server and then stays silent gives `TIMED_OUT`,
   and one that never opens the way to an `https://` server gives `ConnectTimeout: `. A refused connection is
   still `ConnectError: …`.
+- Over TLS, a request that was given up can leave work behind that nothing can stop. Until that ends, a later
+  request waits one second for it and then gives `ConnectError: the last TLS connection is still being worked on`.
 - Redirects are not followed, as before. One with an odd target no longer raises an exception and no longer
   gives `invalid run id`: it is an error with its status, such as `HTTP 302`.
 - A connection that breaks, TLS included, or an answer that is not proper HTTP is an error without a `status`.
@@ -416,7 +421,8 @@ in it. With an `@` in a path or query the host it shows can be wrong: do not rea
 
 After `aclose()`, a request gives a `FetchResult` with the error `client closed`; it raised `RuntimeError`.
 A request that is running when the client is closed ends the same way, and `aclose()` waits half a second at
-most for it. Remember in your own code that you closed a client; do not compare the text.
+most for it. Work on a TLS connection can go on in a daemon thread for a while; it does not keep Python from
+ending. Remember in your own code that you closed a client; do not compare the text.
 
 **Before (code for v0.7.1):**
 

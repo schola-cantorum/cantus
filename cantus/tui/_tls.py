@@ -2,6 +2,10 @@
 
 OpenSSL works for as long as the other side makes it: a key exchange with a long group takes most of a
 second. It does so without Python's lock, so in a thread it leaves the event loop alone.
+
+The stream is anyio's. Only its private method ``_call_sslobject_method``, through which all of its calls
+into OpenSSL go, is overridden; tried with anyio 4.16.0. If a later anyio makes them in another way, TLS
+works as before, on the event loop, and ``tests/tui/test_client_tls.py`` fails.
 """
 
 from __future__ import annotations
@@ -9,8 +13,9 @@ from __future__ import annotations
 import asyncio
 import ssl
 import threading
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from contextlib import suppress
+from functools import partial
 from typing import Any
 
 import anyio
@@ -20,14 +25,16 @@ from anyio.streams.tls import TLSStream
 _BUSY = "the last TLS connection is still being worked on"
 _AGAIN = object()
 
-# How long a call waits for one that was given up. A usual one ends within milliseconds.
+# How long a call waits for one that was given up. A usual one ends within milliseconds: without the wait, a refresh
+# would fail now and then because the request for a trace was cancelled beside it.
 _PATIENCE = 1.0
 
 
 class Threads:
     """Runs one call at a time, each in a thread of its own.
 
-    A call that was given up goes on, because nothing can end it. Until it ends, every later one fails at once.
+    A call that was given up goes on, because nothing can end it. A later one waits for it for a moment, and then
+    fails; so there is never more than one that nobody waits for.
     """
 
     def __init__(self) -> None:
@@ -69,23 +76,33 @@ class Threads:
                 self._given_up = thread
                 raise
 
-    async def start_tls(
-        self, stream: Any, ssl_context: ssl.SSLContext, server_hostname: str | None = None, timeout: float | None = None
+    def take_over(self, stream: Any) -> None:
+        """Have the TLS on ``stream``, a new connection of httpcore, work in threads. AttributeError: it is no such one."""
+        stream.start_tls = partial(self._start_tls, type(stream), stream._stream, stream.aclose)
+
+    async def _start_tls(
+        self,
+        secure: Callable[[Any], Any],
+        transport: Any,
+        close: Callable[[], Awaitable[None]],
+        ssl_context: ssl.SSLContext,
+        server_hostname: str | None = None,
+        timeout: float | None = None,
     ) -> Any:
-        """In place of the ``start_tls`` of ``stream``, a connection of httpcore, whose errors it raises."""
+        """What httpcore's own does, with the same errors."""
         try:
             with anyio.fail_after(timeout):
                 secured = await self.stream.wrap(
-                    stream._stream, ssl_context=ssl_context, hostname=server_hostname, standard_compatible=False, server_side=False
+                    transport, ssl_context=ssl_context, hostname=server_hostname, standard_compatible=False, server_side=False
                 )
         except BaseException as exc:
-            await stream.aclose()
+            await close()
             if isinstance(exc, TimeoutError):
                 raise httpcore.ConnectTimeout(exc) from exc
             if isinstance(exc, (anyio.BrokenResourceError, anyio.EndOfStream, ssl.SSLError)):
                 raise httpcore.ConnectError(exc) from exc
             raise
-        return type(stream)(secured)
+        return secure(secured)
 
 
 def _outcome(func: Callable[..., Any], *args: Any) -> Callable[[], Any]:

@@ -295,3 +295,12 @@ def real_server(calls: Sequence[int | None], traces: Sequence[str], own: Sequenc
         others = [j for j, step in enumerate(steps, 1) if j != i and step in trace]
         failed += [f"run {i} also shows steps of run {j}" for j in others]
     return Measured("real-server", unmet=unmet, failed=failed)
+
+
+def tls(name: str, *, asked: int, presses: Sequence[Press]) -> Measured:
+    """A TLS server that is reached, whatever key exchange it asks for, and never holds the keys.
+
+    ``asked`` are the requests that arrived. The limit is that of `control`, because the costly key exchange takes less than a second.
+    """
+    slow = _slow_presses(presses, SLOWEST_CONTROL)
+    return Measured(name, failed=slow, unmet=[] if asked else ["the server got no request"], presses=presses)

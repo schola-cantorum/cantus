@@ -67,7 +67,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 0.7.1 列出的 `cantus tui` 已知問題，這一版修正了兩項：
 
 - **`cantus tui` 當掉時，不再印出它送出的 token，以及 `--url` 與 proxy 網址裡的密碼**。連線發生錯誤時，報告會列出例外類型和發生位置，省略套件原本的錯誤訊息。報告裡仍可能有 server 送來的內容，用自製 client 時，還可能有它的錯誤訊息與變數，包括 token，所以分享之前請先看過。如果 0.7.1 曾經當掉，請換掉 token 與密碼。([#120])
-- **修正已知會讓 `cantus tui` 結束，或讓按鍵沒有反應的 server 回應**。server 送來很多資料時，剛刷新完的那一刻，按鍵仍可能要等一下。只在 macOS 上實測過。([#100], [#102], [#110], [#118])
+- **修正多種會讓 `cantus tui` 結束，或讓按鍵沒有反應的 server 回應**。server 送來很多資料時，剛刷新完的那一刻，按鍵仍可能要等一下。只在 macOS 上實測過。([#100], [#102], [#110], [#118])
+
+0.7.1 沒有列出、但也有的問題，這一版另外修正了一項：
+
+- **`https` server 或 `https://` proxy 的加密計算不再占住 `cantus tui` 的按鍵**。對方可以要求很花時間的金鑰交換，以前會讓按鍵大約一半的時間沒有反應；現在這些計算在另一個執行緒裡進行。使用 `https://` 時，對方仍可能讓一個 CPU 核心很忙，也讓畫面沒有資料；按 `q` 就能離開。([#126])
 
 這些 `cantus tui` 的已知問題仍然存在，0.7.1 也有。前三項說的 token，也包括寫在 `--url` 裡的帳號與密碼。如果曾經這樣送出或顯示過，請換掉：
 
@@ -1445,3 +1449,4 @@ without calling any skill. v0.1.2 closes that loophole from four angles
 [#119]: https://github.com/schola-cantorum/cantus/pull/119
 [#120]: https://github.com/schola-cantorum/cantus/pull/120
 [#121]: https://github.com/schola-cantorum/cantus/pull/121
+[#126]: https://github.com/schola-cantorum/cantus/pull/126
