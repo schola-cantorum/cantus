@@ -1,7 +1,7 @@
 # Epic 0005 — vulnerability chain analysis
 
 Close-out step 1 for epic 0005 (TUI availability), run on 2026-12-27 against `main` at `2e2979f`, after the last ticket (T-0057, #122). The rule is in
-`docs/agents/review.md`, "Epic close-out: chain analysis". **Status on 2026-12-27: the user took the recommendations; each decision has its outcome below. What the question had not told is open, B to G in "Open decisions". Until B to D are answered the epic is not closed.**
+`docs/agents/review.md`, "Epic close-out: chain analysis". **Status on 2026-12-27: the user took the recommendations; each decision has its outcome below, those that came later (B to G) too. What the closing still waits for is under "The closing".**
 
 ## Result
 
@@ -148,15 +148,17 @@ The numbers and the letter A are those of the evidence report, which has all eig
 |---|---|---|
 | 1 | **J13:** a ticket, and does 0.7.2 wait? | T-0069, in a session of its own; 0.7.2 waits for it |
 | 2 | **J1, J2, J3:** does OQ-027's exception cover the wider form and J3? | yes; a small epic of its own after 0.7.2. In OQ-027, whose deadline (the first epic that enters stage 1 or 4) stays |
-| 3 | **J6, J7, J9, J11, J15:** accept, on conditions? | accepted **as the question and this file then told them**: OQ-028. The question named J6 as a password left in a report, J7, and J9 as "the steps of one's own run cannot be seen"; for J11 and J15 it referred to this file. What came to light later is B and C |
+| 3 | **J6, J7, J9, J11, J15:** accept, on conditions? | accepted **as the question and this file then told them**: OQ-028. The question named J6 as a password left in a report, J7, and J9 as "the steps of one's own run cannot be seen"; for J11 and J15 it referred to this file. What came to light later is B and C, accepted afterwards |
 | 4 | **K5:** its condition holds by the letter; how is it read? | stays accepted **for the command**. Of the condition in OQ-026 only the first half is read anew: the place the client gets its credential from changes, or it is meant to send it anywhere but to `--url`. The second half, "or a page recommends watching several servers", stays as it is. J1 to J3 are accidents of the network and held by OQ-027. The user agreed to keep it accepted; this wording is the analysis's |
 | A | **J16:** a ticket, and before 0.7.2? | T-0070, before 0.7.2, after T-0069 |
 
-## Open decisions
+## The later decisions, B to G
 
-Found after the answer, or not told in the question. Nothing is recorded as accepted for them. `review.md` lets the epic be called done when B to D each have a real ticket or a recorded exception (J13 and J16 have T-0069 and T-0070); E to G should be answered with them.
+Found after the first answer, or not told in its question. They were put to the user in this session, each with its recommendation, together with the list in the pull request at `ff8c821`. The user, on 2026-12-27: 「其餘未決的也都照建議接受」. So all six are accepted as recommended; the terms of B and C are in OQ-028, of D in OQ-026. It approves no merge.
 
-| | Decision | Recommended | If nothing is decided |
+**The closing.** The user agreed to it as decision 8 (「以上記錄後關閉 epic」, 「都照建議」). The epic is closed when this record is on `main` and the ticket files of T-0069 and T-0070 are committed, on their branches at least, as `review.md` wants a ticket to be open first. When this was written T-0070 had no file yet.
+
+| | Decision | Recommended, and accepted | What was said to happen without a decision |
 |---|---|---|---|
 | **B** | **J6, the rest:** the token goes to a machine with the user's name after a typing error, and a secret in the path or query of `--url` stands in a crash report | accept with J6. Refusing such addresses would refuse legal ones with an `@` in the path. Comes back when a page shows a login in `--url`, or a ticket changes how a URL or a proxy's address is read, masked or used | the epic cannot close |
 | **C** | **J9, J11, J15, the cheaper forms:** a name of 500 characters hides the names after it; a line that reads like a step; calls that go on can keep the Inspector at `(loading…)` (inferred); several copied lines that each begin with the server's text | accept, with wider conditions (OQ-028) | the epic cannot close |
@@ -181,7 +183,7 @@ Candidates by report. "In the ticket" means fixed, dropped with a reason or refu
 | Report | Items | Feed a chain | Others |
 |---|---|---|---|
 | T-0052 | C-1 to C-9, two of the checker | C-2 → J1; C-6 → J2, J3, J12, J13; C-1 → J5 | C-3 text fixed; C-4, C-5, C-8 floors and extras; C-7 accepted, gone; C-9 refuted; the checker's token on the client fixed (J5), its count of sockets corrected. Its two hand-overs to T-0054 (a client is built, and so can fail, at every request; a token with a line break in `FetchResult.error`) are done there: exceptions leave clean, and such a token is refused |
-| T-0053 | S7-1 to S7-7, one of the checker | S7-7 → J1 (the token has gone out in clear by the time `302` shows; the page says so); S7-6 → decision E | S7-1, S7-2, S7-3 fixed; S7-4 accepted; S7-5 bounded later at 4096 header lines (`reports/T-0053/stage6.md:153`); the checker's is T-0056's, fixed |
+| T-0053 | S7-1 to S7-7, one of the checker | S7-7 → J1 (the token has gone out in clear by the time `302` shows; the page says so); S7-6 → decision E, accepted until v0.8.0 | S7-1, S7-2, S7-3 fixed; S7-4 accepted; S7-5 bounded later at 4096 header lines (`reports/T-0053/stage6.md:153`); the checker's is T-0056's, fixed |
 | T-0056 | S-01 to S-11 | S-03, S-09, S-10, S-11 (what the watcher can miss) were read with J9 and J11: a caller of `cantus serve` controls argument names only. For S-09 that is enough: J9 (c). S-03, S-10 and S-11 stay with a hostile server, which can lie anyway | S-01, S-02, S-05 fixed; S-04 accepted; S-06, S-07, S-08 refuted, S-08 is part of J11 |
 | T-0049 | C1 to C6 | C5 → J3's neighbour: lookups that never end fill threads, bounded; C6 → J4 | C1 done in T-0055; C2 → J5, done in T-0054; C3, C4 fixed |
 | T-0055 | C1 to C9 | C1 → J15 (what is left of a selection); C4 → J14; C6, C7 → J11 | C2 fixed; C3 measured later; C5 accepted; C8, C9 text fixed |
@@ -203,4 +205,5 @@ run id in the report) → J7; the text is escaped. 13 → J15. 14 (silent resolv
 - **token 的去向**：因為每個請求都重新連線、重新讀設定，「執行中才打開的系統 proxy」「執行中才佔用 `[::1]` 的程式」「執行中名稱改指向別處」這三種情況，現在的 `main` 都會把 token 送過去；0.7.1 只要一直正常刷新就不會（暫停過，或 Tool 跑太久時也會）。前兩種升級指南已寫明，第三種沒有。
 - **當掉時印出 token 的問題修好了**：0.7.1 的 8 種觸發方式都試過，現在一個都不會印出來。剩下的是 server 自己把 token 送回來（J7），以及網址裡沒有遮住的內容（J6）。
 - **你已經決定的（2026-12-27）**：編號 1 到 4 與 A，結果在上面的表。
-- **還要請你決定的**：B 到 G。B 到 D 有答案之前，不能說 epic 已關閉。
+- **後來才查到的 B 到 G**：你在 2026-12-27 回答「其餘未決的也都照建議接受」，全部接受。
+- **關閉**：你已同意。等這份紀錄合入 `main`，而且 T-0069、T-0070 的票檔都已提交，epic 0005 就關閉。寫這段時 T-0070 還沒有票檔。

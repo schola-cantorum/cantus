@@ -1,7 +1,7 @@
 # Epic 0005 — retrospective
 
 Close-out step 3 for epic 0005 (TUI availability), prepared on 2026-12-27 after the last ticket landed (`main` at `2e2979f`). Agile principle 12: what to change about how the next epic runs.
-**Status on 2026-12-27: the user took the recommendations of the two tables; T-0071 carries them out. Question: 「Epic 0005 的八項收尾決定都照建議嗎？」, below a table of the eight with a recommendation, a reason and what happens without a decision. Answer: 「都照建議」 (2026-12-27, in the close-out's session). The row named P-1, P-11 and P-17; the others stood in the tables below. The rows of P-2, P-6, P-11, Q-4 and of OQ-025's observations 11 and 16 were reworded after the answer; see T-0071. This file changes no rule and does not close the epic.**
+**Status on 2026-12-27: the user took the recommendations of the two tables; T-0071 carries them out. Question: 「Epic 0005 的八項收尾決定都照建議嗎？」, below a table of the eight with a recommendation, a reason and what happens without a decision. Answer: 「都照建議」 (2026-12-27, in the close-out's session). The row named P-1, P-11 and P-17; the others stood in the tables below. The rows of P-2, P-6, P-11, Q-4 and of OQ-025's observations 11 and 16 were reworded after the answer; see T-0071. This file changes no rule. What the closing of the epic waits for is in `chain-analysis.md`, "The closing".**
 
 Paths without a folder are under `.proj.specs/0005-tui-availability/`; "T-NNNN `stage6.md`" is `reports/T-NNNN/stage6.md`. *Local* marks evidence that is not committed. Counts were taken from the records by one agent;
 the stage-3 totals, the mutation totals, the CI failures and the coverage-report count were checked again by the main session.

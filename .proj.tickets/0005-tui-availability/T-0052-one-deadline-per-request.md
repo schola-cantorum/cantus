@@ -99,3 +99,4 @@ keys while a key's own request waits are T-0049's.
 - **For T-0054:** building the HTTP client now happens at every request, not only at start, so a crash there has frames with the
   headers at any time. A token that ends in a newline is copied into `FetchResult.error` (`LocalProtocolError: …`), as in 0.7.1.
 - **Merged on 2026-12-24** as `86157c8`, by squash, https://github.com/schola-cantorum/cantus/pull/100, head `bd94bf1`. The two trees differ, because `main` had taken in #116 (records of the 0.7.1 release) in between; `cantus/` and `tests/` are the same. The user: 「核准合入 #100，…」, as T-0049's Comments quote it. Added at the epic's close-out, 2026-12-27, from GitHub.
+- 2026-12-27, **the user accepts** the reading of AC-01 and TR-69: "a reused connection" is "a second request". The user's words at the close-out: 「其餘未決的也都照建議接受」 (decision F).

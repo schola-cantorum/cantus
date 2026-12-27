@@ -13,14 +13,14 @@ code{font:.87em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:
 @media (max-width:640px){main{padding:24px 16px 64px}h1{font-size:1.5rem}}a{color:var(--acc)}</style></head><body><main>
 <h1>Epic 0005「TUI availability」收尾報告</h1>
 <p class="mut">2026-12-27，以 <code>main</code> 的 <code>2e2979f</code> 為準。票 T-0049、T-0052 至 T-0057、T-0068，加上 prefactor T-0051。文中的 <code>reports/</code>、<code>review/</code> 都在 <code>.proj.specs/0005-tui-availability/</code> 底下。</p>
-<div class="answer"><p><b>這個 epic 交付了 spec 要求的內容，但還沒有關閉：你在 2026-12-27 同意照建議處理；之後的審查又找到上次沒有告訴你的事，要請你再決定（B 到 G）。</b></p>
+<div class="answer"><p><b>這個 epic 交付了 spec 要求的內容，所有決定都已經有答案，你也同意關閉。等這份紀錄合入 `main`、T-0069 與 T-0070 的票檔都提交之後，epic 才算關閉。</b></p>
 <p>19 條驗收條件中，5 條已驗證，14 條已驗證但有限制，沒有一條完全沒驗證。收尾時找到兩條要幾張票合起來才看得出來的弱點鏈。J13：惡意的 <code>https</code> server 可以讓按鍵一直很慢，你已決定用 T-0069 在 0.7.2 之前修。J16：一次參數名稱非常大的 Tool 呼叫，只要那個 run 在游標所在的列（例如第一列），正在看的 dashboard 就會一直拖慢 <code>cantus serve</code>；你已決定用 T-0070 在 0.7.2 之前修。</p>
 </div>
-<h2>補記：2026-12-27 的決定</h2><p>問題是「Epic 0005 的八項收尾決定都照建議嗎？」，你回答「都照建議」。紀錄在 <code>OPEN-QUESTIONS.md</code> 的 OQ-026 至 OQ-028 與下列票裡。這個回答不包含合入任何 PR。</p>
+<h2>補記：2026-12-27 的決定</h2><p>問題是「Epic 0005 的八項收尾決定都照建議嗎？」，你回答「都照建議」。紀錄在 <code>OPEN-QUESTIONS.md</code> 的 OQ-026 至 OQ-028 與下列票裡。之後查到的 B 到 G，你回答「其餘未決的也都照建議接受」。這些回答都不包含合入任何 PR。</p>
 <ul><li>J13：T-0069，由另一個 session 處理，0.7.2 等它。你在協調 session 也說過「J13 照建議開票，在 0.7.2 之前修好」。</li>
 <li>J16：T-0070，在 T-0069 之後、0.7.2 之前修。你在協調 session 回答「照建議開票」；當時的問題是「「超大紀錄拖慢 server」這個問題，要照建議開票，並在 0.7.2 之前修好嗎？」。</li>
 <li>J1、J2、J3：納入 OQ-027 的例外，0.7.2 之後開一個小 epic。</li>
-<li>J6、J7、J9、J11、J15：照當時講到的內容接受，條件在 OQ-028。之後才發現的情形是下面的 B 與 C。</li>
+<li>J6、J7、J9、J11、J15：接受，條件在 OQ-028。</li>
 <li>K5：對 <code>cantus tui</code> 指令維持接受。</li>
 <li>五件原本沒有單獨問過你的事：接受，寫在各票的 Comments。</li>
 <li>0.7.2 的已知問題補上 J3：文字列在弱點鏈分析，由準備發版的 session 處理，目前沒有票。</li>
@@ -36,7 +36,7 @@ code{font:.87em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:
 </ul><p>八個產品與文件 PR（#100、#102、#110、#118 至 #122），之前有 spec（#98）與測試工具（#99）。這些改動都還沒有發佈，PyPI 上仍是 0.7.1。</p>
 <h2>驗收條件逐條狀態</h2><p class="mut">「內容」是摘要，原文以 <code>spec.en.md</code> 為準。條文的任何一部分改了讀法、有核准的偏離，或證據較弱，就列為「有限制」。所有真實終端機的執行都在一台 Mac 的 tmux 裡；這個限制適用於每一條，不再重複。</p>
 <div class=wrap tabindex=0><table><thead><tr><th scope=col>AC</th><th scope=col>內容</th><th scope=col>狀態</th><th scope=col>票</th><th scope=col>證據</th><th scope=col>限制或與條文的差異</th></tr>
-</thead><tbody><tr><td class="n">AC-01</td><td>每個請求總共 5 秒，超過就是 <code>timed out</code></td><td class="warn">已驗證（有限制）</td><td>T-0052（#100）</td><td><code>tests/tui/test_client_deadline.py::test_a_connected_server_that_is_too_slow_is_timed_out</code>；<code>reports/T-0057/stage8/run.txt</code> 的 <code>poll-slow</code></td><td>條文提到「重用的連線」。現在每個請求都是新連線，這一句改讀成「第二個請求也一樣」；由 session 依授權決定，沒有問過你（F）</td></tr>
+</thead><tbody><tr><td class="n">AC-01</td><td>每個請求總共 5 秒，超過就是 <code>timed out</code></td><td class="warn">已驗證（有限制）</td><td>T-0052（#100）</td><td><code>tests/tui/test_client_deadline.py::test_a_connected_server_that_is_too_slow_is_timed_out</code>；<code>reports/T-0057/stage8/run.txt</code> 的 <code>poll-slow</code></td><td>條文提到「重用的連線」。現在每個請求都是新連線，這一句改讀成「第二個請求也一樣」；由 session 依授權決定；2026-12-27 已接受（F）</td></tr>
 <tr><td class="n">AC-02</td><td>還沒連上就到期，算連不上，經過 proxy 也一樣</td><td class="ok">已驗證</td><td>T-0052（#100）</td><td>同一檔案的 <code>test_a_proxy_that_never_answers_is_not_a_slow_server</code></td><td>沒有試過真的 proxy 產品</td></tr>
 <tr><td class="n">AC-03</td><td>body 最多 1 MiB，不保留 cookie</td><td class="ok">已驗證</td><td>T-0053（#110）</td><td><code>tests/tui/test_client_answers.py::test_a_body_has_one_mebibyte_at_most</code>；<code>toolarge</code></td><td>實作另外拒絕幾種格式異常的回應，比條文多</td></tr>
 <tr><td class="n">AC-04</td><td>只要沒壓縮的回應，壓縮過的一律拒絕</td><td class="ok">已驗證</td><td>T-0053（#110）</td><td>同一檔案的 <code>test_an_encoded_answer_is_refused_whatever_its_status_is</code>；<code>gzip</code></td><td>壓縮過的 401 因此不會顯示原因，這是條文的順序</td></tr>
@@ -73,10 +73,10 @@ code{font:.87em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:
 <tr><td class="n">J8（K7）</td><td>P2</td><td>略窄</td><td>server 把 token 送回來，畫面照樣顯示</td><td>五個分頁都有；版本欄只剩 24 個字元</td><td>全部顯示</td><td>維持 OQ-027</td></tr>
 <tr><td class="n">J5（K6）</td><td>—</td><td class="ok">關閉</td><td>當掉時把 token 與密碼印在終端機</td><td>8 種方式都沒有印出：1 種不再當掉，7 種以狀態 1 結束</td><td>8 種都印出，狀態 0</td><td>完成</td></tr>
 <tr><td class="n">J7</td><td>P2，低</td><td>略窄</td><td>server 把 token 當成 run id 送回來，之後取步驟時又當掉，token 會印在報告裡</td><td>會（只有這一欄）</td><td>會，別的欄位也會</td><td>已接受；頁面已提醒分享前先看過</td></tr>
-<tr><td class="n">J6</td><td>P2，低</td><td>沒有改變</td><td><code>--url</code> 的帳號密碼打錯（漏打 <code>@主機</code>，或密碼沒有正確編碼）時，token 會送到以使用者名稱為名的電腦，不需要當掉。當掉時，沒有遮住的密碼，或寫在路徑、查詢字串裡的祕密，會留在報告裡</td><td>都會（名稱查詢用替代品模擬；路徑裡的祕密由協調 session 試過）</td><td>都會</td><td>報告的部分已接受；其餘見 B</td></tr>
-<tr><td class="n">J9</td><td>P2</td><td class="bad">新的</td><td>呼叫 Tool 的人用參數名稱決定別人看得到什麼：超過 1 MB 時步驟看不到；500 個字元就能蓋掉後面的名稱；也能排出一行看起來像成功步驟的假文字</td><td>前兩種畫面會註明；假的那一行不會</td><td>只有假的那一行</td><td>第一種已接受；其餘見 C</td></tr>
-<tr><td class="n">J11</td><td>P2，低</td><td>沒有改變</td><td>能呼叫 Tool 的人可以在 0.1 秒內用 100 次呼叫把一個 run 擠出清單；送壞掉的 JSON，會留下一個其實沒有執行、卻一直顯示「執行中」的 run</td><td>會</td><td>會</td><td>已接受；一直呼叫時步驟來不及顯示的情形見 C</td></tr>
-<tr><td class="n">J15</td><td>P2，低</td><td>沒有改變</td><td>滑鼠選取的文字在按 <code>Ctrl+C</code> 之前被 server 換掉；選取 Dataflow 多行時，每一行的開頭都是 server 給的文字（只在 Textual 的測試環境試過）</td><td>會</td><td>會</td><td>一行的情形已接受；多行見 C</td></tr>
+<tr><td class="n">J6</td><td>P2，低</td><td>沒有改變</td><td><code>--url</code> 的帳號密碼打錯（漏打 <code>@主機</code>，或密碼沒有正確編碼）時，token 會送到以使用者名稱為名的電腦，不需要當掉。當掉時，沒有遮住的密碼，或寫在路徑、查詢字串裡的祕密，會留在報告裡</td><td>都會（名稱查詢用替代品模擬；路徑裡的祕密由協調 session 試過）</td><td>都會</td><td>接受（B）</td></tr>
+<tr><td class="n">J9</td><td>P2</td><td class="bad">新的</td><td>呼叫 Tool 的人用參數名稱決定別人看得到什麼：超過 1 MB 時步驟看不到；500 個字元就能蓋掉後面的名稱；也能排出一行看起來像成功步驟的假文字</td><td>前兩種畫面會註明；假的那一行不會</td><td>只有假的那一行</td><td>接受（C）</td></tr>
+<tr><td class="n">J11</td><td>P2，低</td><td>沒有改變</td><td>能呼叫 Tool 的人可以在 0.1 秒內用 100 次呼叫把一個 run 擠出清單；送壞掉的 JSON，會留下一個其實沒有執行、卻一直顯示「執行中」的 run</td><td>會</td><td>會</td><td>接受（C）</td></tr>
+<tr><td class="n">J15</td><td>P2，低</td><td>沒有改變</td><td>滑鼠選取的文字在按 <code>Ctrl+C</code> 之前被 server 換掉；選取 Dataflow 多行時，每一行的開頭都是 server 給的文字（只在 Textual 的測試環境試過）</td><td>會</td><td>會</td><td>接受（C）</td></tr>
 </tbody></table></div><p>沒有找到嚴重而且尚未公開的問題。查過但不成立，或沒有跨越邊界的組合（J10、J12、J14）也寫在分析裡。</p>
 <h2>代價</h2><ul><li><b>每個請求都重新連線。</b>這讓期限可靠、關閉乾淨，但也是 J1、J2、J3 變寬與 J13 出現的共同原因。</li>
 <li><b>0.7.2 有 breaking change。</b>使用 <code>cantus.tui</code> Python API 的程式可能要改；在 Trio 底下不能再用（你決定維持 asyncio）。</li>
@@ -97,7 +97,7 @@ code{font:.87em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:
 <tr><td>J1 至 J4、J6、J8、J9、J11、J15 的「會」與「不會」</td><td><code>reports/close-out/chains-*.txt</code>、<code>selection-*.txt</code>；只在 loopback 上，同一個使用者</td><td class="ok">已驗證</td></tr>
 <tr><td><code>wide-permissions</code> 兩次超過 1 秒：1.41 與 1.02 秒</td><td><code>reports/T-0053/stage8/merged-build.txt</code>、<code>reports/T-0056/stage8/repeated.txt</code></td><td class="ok">已驗證</td></tr>
 <tr><td>1 MiB 大約等於 1,100 個 Tool</td><td><code>spec.en.md</code> 的 Further Notes，引用 <code>reports/tunnel-probe/</code></td><td class="warn">推論</td></tr>
-<tr><td>各處的「你核准過」「你決定過」</td><td>T-0049、T-0054、T-0057 的 Comments 與 <code>reports/T-0056/test-plan.md:5-14</code> 引用的原話，以及 2026-12-27 對八項決定的回答；多數由協調 session 轉述</td><td class="ok">已驗證</td></tr>
+<tr><td>各處的「你核准過」「你決定過」</td><td>T-0049、T-0054、T-0057 的 Comments 與 <code>reports/T-0056/test-plan.md:5-14</code> 引用的原話，以及 2026-12-27 的兩次回答；多數由協調 session 轉述</td><td class="ok">已驗證</td></tr>
 <tr><td>系統 proxy 與名稱改變的結果，在真的 Windows 或 macOS 設定上也一樣</td><td>由替代的查詢函式與 httpx 的程式碼推得，沒有改動電腦設定</td><td class="warn">推論</td></tr>
 <tr><td>OQ-026 的重新檢視條件：K8、K9、K10 依你確認過的讀法不成立；其餘只有 K5 照字面成立</td><td><code>review/chain-analysis.md</code> 的表；<code>reports/close-out/conditions-main.txt</code></td><td class="warn">推論</td></tr>
 <tr><td>T-0053 接住 <code>ssl.SSLError</code> 與 spec 不同；收尾之前沒有找到你核准的紀錄，2026-12-27 已接受（第 5 項）</td><td>T-0053 的票（Comments）、<code>reports/T-0053/test-plan.md:52-54</code>；「沒有找到」是搜尋的結果</td><td class="warn">推論</td></tr>
@@ -110,7 +110,7 @@ code{font:.87em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:
 <li>最重的資料在按下 <code>r</code> 之後，按鍵是否仍在 1 秒內：這個版本沒有量到，因為電腦不夠安靜。較早的 wheel（T-0055）最慢 0.93 秒，只剩 0.07 秒餘裕。自動刷新之後的這次有量，最慢 0.76 秒。</li>
 <li>用滑鼠選取文字時的按鍵速度、按住方向鍵捲動很長的表格。</li>
 <li>0.7.2 的安裝檔：它還不存在，這裡用的是由 <code>main</code> 建出來的 wheel，版本仍寫 0.7.1。</li>
-</ul><h2>你決定的八件事</h2><p>保留當時的問題與建議；你在 2026-12-27 回答「都照建議」。第 8 項要等下面的 B 到 D 有答案、紀錄合入之後才生效。編號與弱點鏈分析相同（分析只列與弱點鏈有關的 1 到 4）。</p>
+</ul><h2>你決定的八件事</h2><p>保留當時的問題與建議；你在 2026-12-27 回答「都照建議」。第 8 項在紀錄合入、T-0069 與 T-0070 的票檔都提交之後生效；寫這段時 T-0070 還沒有票檔。編號與弱點鏈分析相同（分析只列與弱點鏈有關的 1 到 4）。</p>
 <div class=wrap tabindex=0><table><thead><tr><th scope=col>#</th><th scope=col>問題</th><th scope=col>建議</th><th scope=col>理由</th><th scope=col>不決定的話</th></tr>
 </thead><tbody><tr><td class="n">1</td><td>J13 要不要開票，0.7.2 要不要等它？</td><td>開票。先修再發最好；要先發也可以，但要寫進已知問題</td><td>改動應該不大，但要涵蓋 <code>https</code> proxy 的連線</td><td>照規則不能關 epic</td></tr>
 <tr><td class="n">2</td><td>OQ-027 的例外要不要包含變寬後的 J1、J2，以及新的 J3？程式修正放哪裡？</td><td>包含；0.7.2 之後開一個小 epic 處理</td><td>J1、J2 的方向你在 12 月 25 日已經選好；J3 還沒有方向，由那個 epic 決定</td><td>J3 沒有票也沒有例外，不能關 epic</td></tr>
@@ -120,7 +120,7 @@ code{font:.87em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:
 <tr><td class="n">6</td><td>0.7.2 的已知問題要不要補上 J3（以及 J13，如果不先修）？</td><td>要，各一句</td><td>發版的時候一起改，不另開票</td><td>使用者不會知道</td></tr>
 <tr><td class="n">7</td><td>流程提案要不要一次核准，用一張輕量票處理？</td><td>要，先做 P-1、P-11；P-17 在 0.7.2 之前</td><td>逐項建議在 <code>review/retrospective.md</code> 的表</td><td>規則維持現狀，不影響關閉</td></tr>
 <tr><td class="n">8</td><td>以上決定並記錄之後，可以關閉 epic 0005 嗎？</td><td>可以</td><td>交付的內容都在 <code>main</code></td><td>維持開啟</td></tr>
-</tbody></table></div><h2>還要請你決定的事</h2><p>這些是回答之後才查到，或上次沒有講清楚的。<b>B 到 D 要有票或明確的例外，epic 才能關閉</b>；A 是 J16，已經決定；E 到 G 建議一起回答。</p>
+</tbody></table></div><h2>後來才查到的事</h2><p>這些是第一次回答之後才查到，或當時沒有講清楚的。<b>你在 2026-12-27 回答「其餘未決的也都照建議接受」，所以 B 到 G 全部照建議接受。</b>A 是 J16，見 T-0070。下表保留當時的問題與建議。</p>
 <div class=wrap tabindex=0><table><thead><tr><th scope=col></th><th scope=col>問題</th><th scope=col>建議</th><th scope=col>理由</th><th scope=col>不決定的話</th></tr>
 </thead><tbody><tr><td class="n">B</td><td>J6 的其餘部分要不要接受？網址打錯時 token 會送到別台電腦；路徑或查詢字串裡的祕密會出現在當掉的報告裡</td><td>接受</td><td>要先打錯網址，而擋下它會連帶擋掉合法的網址；<code>cantus serve</code> 也不用這種寫法</td><td>不能關閉</td></tr>
 <tr><td class="n">C</td><td>J9、J11、J15 比較容易發生的情形要不要接受？500 個字元就能蓋掉名稱、假的步驟、一直呼叫讓步驟來不及顯示、複製多行</td><td>接受，重新檢視的條件也跟著擴大</td><td>J9 只影響呼叫者自己的 run；J11 會影響每個人看到的 run，但要能呼叫 Tool；J15 要先連到惡意 server</td><td>不能關閉</td></tr>
