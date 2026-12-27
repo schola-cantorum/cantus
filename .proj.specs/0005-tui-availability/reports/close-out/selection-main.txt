@@ -1,2 +1,4 @@
 main 2e2979f: selected 'echo hello'; the server changes the text: False; copied: 'echo hello'
+main 2e2979f: selected three lines of Dataflow; the server changes the labels: False; copied: 'tool 0 [tool]\ntool 1 [tool]\ntool 2 [tool]'
 main 2e2979f: selected 'echo hello'; the server changes the text: True; copied: 'SERVER TXT'
+main 2e2979f: selected three lines of Dataflow; the server changes the labels: True; copied: 'SERVER 0 [tool]\nSERVER 1 [tool]\nSERVER 2 [tool]'

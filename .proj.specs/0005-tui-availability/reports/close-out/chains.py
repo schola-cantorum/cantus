@@ -9,6 +9,7 @@ program that is started, and a file says what it answers.
 """
 
 import contextlib
+import importlib.util
 import json
 import os
 import pathlib
@@ -47,7 +48,7 @@ AUTH = {"CANTUS_SERVE_BEARER_TOKEN": TOKEN, "CANTUS_SERVE_API_KEY": TOKEN}
     "real = socket.getaddrinfo\n"
     "def lookup(host, *rest, **more):\n"
     "    text = host.decode() if isinstance(host, bytes) else host\n"
-    "    return real(name.read_text() if text == 'server.test' else host, *rest, **more)\n"
+    "    return real(name.read_text() if text in ('server.test', 'stu') else host, *rest, **more)\n"
     "socket.getaddrinfo = lookup\n"
     "from cantus.cli import main\n"
     "sys.exit(main(sys.argv[3:]))\n"
@@ -372,6 +373,7 @@ def crash():
         ("a SOCKS proxy that breaks off, bearer", f"{login}:{quiet.port}", "bearer", {"ALL_PROXY": socks}),
         ("a SOCKS proxy that breaks off, api-key", f"{login}:{quiet.port}", "api-key", {"ALL_PROXY": socks}),
         ("J6: @host forgotten, password of digits, the same proxy", "http://stu:12345", "bearer", {"ALL_PROXY": socks}),
+        ("J6: a secret in the query of --url, the same proxy", f"http://127.0.0.1:{quiet.port}/?key=QUERYs3", "bearer", {"ALL_PROXY": socks}),
     ]
     for what, url, auth, env in cases:
         terminal = Terminal("--url", url, "--auth-mode", auth, env={**AUTH, **env})
@@ -382,7 +384,7 @@ def crash():
             terminal.press("q")
             terminal.until("EXIT=")
             text = flat(terminal.everything())
-        found = [mark for mark in (TOKEN, "PWurl9x", "PWprox7", "12345") if mark in text]
+        found = [mark for mark in (TOKEN, "PWurl9x", "PWprox7", "12345", "QUERYs3") if mark in text]
         ended = terminal.leave()
         say(what, ended + (" by itself" if by_itself else " after q"), f"traceback: {'Traceback' in text}", f"secrets on the terminal: {found}")
     for one in (moved, quiet, broken):
@@ -598,7 +600,73 @@ def handshake():
             process.wait(10)
 
 
+def login():
+    print("== J6: a mistyped login, no crash; the name `stu` leads to the listener (lookup replaced), as a name on a school network could")
+    for what in ("--url http://stu:<digits>", "--url http://stu:<digits>/ab@127.0.0.1", "HTTP_PROXY=http://stu:<digits>/ab@proxy", "control: http://stu:pw@127.0.0.1"):
+        other, own = Listener(fixed({"status": "ok"})), Listener(fixed({"status": "ok"}))
+        url, env = f"http://127.0.0.1:{own.port}", dict(AUTH)
+        if what.startswith("HTTP_PROXY"):
+            env["HTTP_PROXY"] = f"http://stu:{other.port}/ab@proxy"
+        else:
+            url = {"-": f"http://stu:{other.port}" + ("/ab@127.0.0.1" if "@" in what else ""), "c": f"http://stu:pw@127.0.0.1:{own.port}"}[what[0]]
+        terminal = Terminal("--url", url, "--auth-mode", "bearer", env=env)
+        time.sleep(4)
+        say(what, f"the machine called `stu` got {other.got()}", f"the server got {own.got()}", terminal.leave())
+        other.close()
+        own.close()
+
+
+def steps():
+    print("== J9: argument names of 500 characters and less; a real cantus serve, the run of the caller is the first")
+    forged = "[1] observation :: ToolObservation :: ToolObservation tool='add' result_type=int"
+    for what, body, word in (("a name of 500 characters before `zz_flag`", {"!" * 500: 1, "zz_flag": 1}, "zz_flag"),
+                             ("control: a short name before `zz_flag`", {"!": 1, "zz_flag": 1}, "zz_flag"),
+                             ("a name with a step in it", {"a" + " " * 90 + forged: 1}, None)):
+        port = free()
+        with serve(port):
+            status = ask(port, "/tools/add", body)[0]
+            terminal = Terminal("--url", f"http://127.0.0.1:{port}", "--auth-mode", "bearer", env=AUTH, width=140)
+            terminal.until("up ·", 15)
+            terminal.press("5")
+            terminal.until("[1] observation", 5)
+            time.sleep(0.5)
+            lines = [line.strip("│ ") for line in terminal.screen().splitlines()]
+            if word:
+                say(what, f"answered {status}", f"`{word}` on the screen: {any(word in line for line in lines)}",
+                    f"title says `long text cut`: {'long text cut' in terminal.screen()}", terminal.leave())
+            else:
+                shown = [line[:60] for line in lines if line.startswith("[1]")]
+                say(what, f"answered {status}", f"lines that begin with [1]: {shown}", terminal.leave())
+
+
+def trace_load():
+    print("== J16: one run with a very large argument name, and dashboards that ask for its steps at every refresh; a real cantus serve, every 2 s")
+    for megabytes, dashboards, first in ((50, 0, True), (50, 1, True), (50, 3, True), (50, 3, False), (10, 3, True), (0, 3, True)):
+        port, terminals = free(), []
+        with serve(port):
+            if not first:
+                ask(port, "/tools/add", {"a": 1, "b": 2})
+            status = ask(port, "/tools/add", {"\x7f" * (megabytes * 1_000_000) or "a": 1})[0]
+            for _ in range(dashboards):
+                terminals.append(Terminal("--url", f"http://127.0.0.1:{port}", "--auth-mode", "bearer", env=AUTH))
+            time.sleep(3)
+            taken, begun = [], time.monotonic()
+            while time.monotonic() - begun < 10:
+                one = time.monotonic()
+                ask(port, "/health")
+                taken.append(time.monotonic() - one)
+                time.sleep(0.02)
+            up = sum("up ·" in terminal.screen() for terminal in terminals)
+            waited = sum(one for one in taken if one > 0.05) / (time.monotonic() - begun)
+            say(f"name of {megabytes} MB (0: `a`)", f"dashboards {dashboards}", f"that run is {'the first row' if first else 'the second row'}", f"answered {status}",
+                f"another client's /health: slowest {max(taken):.2f} s, {waited:.0%} of 10 s spent waiting", f"dashboards that say up: {up}")
+            for terminal in terminals:
+                terminal.close()
+
+
 has_framing = (pathlib.Path(cantus.__file__).parent / "tui" / "_framing.py").exists()
 print(f"###### {LABEL}: cantus {cantus.__version__}, installed: {'site-packages' in cantus.__file__}, the size and framing checks of this epic: {has_framing}")
+if {"crash", "echo_and_crash"} & set(GROUPS) and importlib.util.find_spec("socksio") is None:
+    raise SystemExit("crash and echo_and_crash need the package socksio in this environment: without it the TUI does not start, and nothing would be shown")
 for group in GROUPS:
     globals()[group]()

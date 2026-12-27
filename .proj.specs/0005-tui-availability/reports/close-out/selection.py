@@ -1,4 +1,4 @@
-"""J15: the text under a mouse selection changes before Ctrl+C. The app runs in Textual's pilot; no terminal, no clipboard.
+"""J15: the text under a mouse selection changes before Ctrl+C. The app runs in Textual's pilot; no terminal, no mouse, and Textual's own clipboard.
 
 usage: <env>/bin/python -I selection.py <label>
 """
@@ -17,10 +17,11 @@ class Server:
     """Answers at once; `word` is what the server says in its first step."""
 
     word = "echo hello"
+    label = "tool"
 
     async def snapshot(self):
         run = {"id": "r1", "source": "s", "status": "completed", "event_count": 1, "started_at": ""}
-        return FetchResult(ok=True, status=200, data={"sessions": [run], "tools": []})
+        return FetchResult(ok=True, status=200, data={"sessions": [run], "tools": [], "dataflow": {"nodes": [{"id": str(n), "kind": "tool", "label": f"{self.label} {n}"} for n in range(3)], "edges": []}})
 
     async def health(self):
         return FetchResult(ok=True, status=200, data={"status": "ok", "cantus_version": "1"})
@@ -57,5 +58,26 @@ async def one(changes):
         return app.clipboard
 
 
+async def lines(changes):
+    """Three lines of Dataflow, each of which begins with a label of the server."""
+    server = Server()
+    app = CantusTUI(client=server, poll_interval=60)
+    async with app.run_test(size=(140, 40)) as pilot:
+        await pilot.press("4")
+        for _ in range(20):
+            await pilot.pause(0.05)
+        pane = app.query_one("#dataflow-body")
+        app.screen.selections = {pane: Selection(Offset(0, 0), Offset(30, 2))}
+        if changes:
+            server.label = "SERVER"
+        await pilot.press("r")
+        for _ in range(20):
+            await pilot.pause(0.05)
+        app.screen.action_copy_text()
+        await pilot.pause(0.1)
+        return app.clipboard
+
+
 for changes in (False, True):
     print(f"{sys.argv[1]}: selected 'echo hello'; the server changes the text: {changes}; copied: {asyncio.run(one(changes))!r}")
+    print(f"{sys.argv[1]}: selected three lines of Dataflow; the server changes the labels: {changes}; copied: {asyncio.run(lines(changes))!r}")

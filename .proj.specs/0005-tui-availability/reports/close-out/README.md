@@ -15,9 +15,9 @@ textual 8.2.8, httpx 0.29.0, httpcore 1.0.9, h11 0.16.0, rich 15.0.0, tmux.
 | `keys-main.txt` | `T-0056/measure/keys.py` on this wheel, for the 1 s of M4: no press over 1 s after a poll; after `r` **no result**, because the machine was not quiet for five minutes. The traceback of the script's own server, a connection reset, was left out |
 | `conditions-main.txt` | `0000-maintenance/reports/T-0059/conditions.py`, run again on `2e2979f` for the conditions of OQ-026 |
 
-Run again (no group takes much more than two minutes; groups may run at the same time, but `load`, `handshake` and `lag.py` want a quiet machine):
+Run again (no group takes much more than two minutes; groups may run at the same time, but `load`, `handshake`, `trace_load` and `lag.py` want a quiet machine). The environment needs `cantus-agent[serve,tui]` **and `socksio`**; without it `crash` and `echo_and_crash` stop with a message, because the TUI would not start and nothing would be shown:
 
-    <env>/bin/python -I <this folder>/chains.py <label> proxy system_proxy late_listener name takeover other_server crash echo_and_crash echo caller hidden load handshake
+    <env>/bin/python -I <this folder>/chains.py <label> proxy system_proxy late_listener name takeover other_server crash echo_and_crash echo caller steps hidden login load handshake trace_load
     <env>/bin/python -I <this folder>/lag.py <label>
     <env>/bin/python -I <this folder>/exchange.py <label>
     <env>/bin/python -I <this folder>/selection.py <label>
@@ -28,7 +28,8 @@ The committed outputs are joined from runs of single groups, with the label writ
 **Limits.**
 
 - Loopback only, one user, one Mac. "Another program" is a thread of the script.
-- The proxy settings of the system (J1) and what a name leads to (J3) were not changed on the computer: the lookup is replaced inside the started program. On Windows the lookup is another function; not run.
+- The proxy settings of the system (J1) and what a name leads to (J3, and J6 in the group `login`) were not changed on the computer: the lookup is replaced inside the started program. On Windows the lookup is another function; not run.
+- J16 was measured with a name of the character U+007F, which grows when it is shown; no cheaper body was looked for. The pause of all dashboards was not run here.
 - All credentials are throwaway constants. Every program was stopped by its pid or by its own tmux socket.
 - The key exchange of J13 uses a modulus that is no prime. Only its length matters for the time.
 
@@ -38,4 +39,5 @@ The committed outputs are joined from runs of single groups, with the label writ
 - J13 was first run with the 8192-bit group of RFC 7919. That one is cheap (0.02 s), because OpenSSL uses a short exponent for a group it knows; it says nothing about a group without a name.
 - J7 was first run with a server that repeats the token in every field **but the run id**, and showed nothing on `main`. A reviewer found the missing field.
 - J13 was first measured against a server that keeps its connections open, and divided by the presses of `r` and not by the refreshes. A reviewer found both: 0.7.1 looked better, and each refresh cheaper, than they are.
+- J16 was not looked for at first: the first version said that a watching TUI cannot harm the server, from a count of connections alone (J12).
 - J13 and J14 were first judged by 24 or 40 key presses alone, with that group. For J14 the event loop is the better measure, and its result is the one reported.

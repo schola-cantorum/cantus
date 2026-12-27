@@ -1,7 +1,7 @@
 # Epic 0005 — retrospective
 
 Close-out step 3 for epic 0005 (TUI availability), prepared on 2026-12-27 after the last ticket landed (`main` at `2e2979f`). Agile principle 12: what to change about how the next epic runs.
-**Status: every proposal below is open; the user decides. This file changes no rule and does not close the epic.**
+**Status on 2026-12-27: the user took the recommendations of the two tables; T-0071 carries them out. Question: 「Epic 0005 的八項收尾決定都照建議嗎？」, below a table of the eight with a recommendation, a reason and what happens without a decision. Answer: 「都照建議」 (2026-12-27, in the close-out's session). The row named P-1, P-11 and P-17; the others stood in the tables below. The rows of P-2, P-6, P-11, Q-4 and of OQ-025's observations 11 and 16 were reworded after the answer; see T-0071. This file changes no rule and does not close the epic.**
 
 Paths without a folder are under `.proj.specs/0005-tui-availability/`; "T-NNNN `stage6.md`" is `reports/T-NNNN/stage6.md`. *Local* marks evidence that is not committed. Counts were taken from the records by one agent;
 the stage-3 totals, the mutation totals, the CI failures and the coverage-report count were checked again by the main session.
@@ -17,13 +17,13 @@ the stage-3 totals, the mutation totals, the CI failures and the coverage-report
 | Stage 7 | 65 candidates and 4 additions; 4 over the report threshold (T-0052 1, T-0053 1, T-0056 2), all fixed |
 | Mutations | 473 in the final records; one survivor accepted by name (a page that says 50 seconds, T-0052) |
 | CI failures before a merge | 3 runs, all on #110, all from the ticket's own tests: a time limit missed on Python 3.10 and 3.11 (runs 51262374282, 51262458993), a memory control that only works on macOS (51289617710) |
-| Close-out | one chain that only shows across two tickets (J13), three that are wider than on 0.7.1 (J1, J2, J3), K6 closed for what the TUI prints itself (`chain-analysis.md`) |
+| Close-out | one chain that only shows across two tickets (J13), one that lets a caller of Tools slow the server by way of the dashboards (J16), three that are wider than on 0.7.1 (J1, J2, J3), K6 closed for what the TUI prints itself (`chain-analysis.md`) |
 
 ## Observations
 
 ### 1. A cost was accepted "per connection" when connections had just stopped being shared
 
-T-0053 accepted 0.8 s without keys "for each connection, as in 0.7.1" (`reports/T-0053/test-plan.md:97`, `stage6.md:73`). T-0052, merged four hours before it, opens a connection for each request. Nobody multiplied the two until the close-out: with such a server the loop is held for more than half of the time (J13).
+T-0053 accepted 0.8 s without keys "for each connection, as in 0.7.1" (`reports/T-0053/test-plan.md:97`, `stage6.md:73`). T-0052, merged four hours before it, opens a connection for each request. Nobody multiplied the two until the close-out: with such a server the loop is held for about half of the time (48 % in the measurement, J13).
 The sentence is right for a server that closes every connection, which 0.7.1 did not defend against either; neither ticket says so. The same change of rate widened J1, J2 and J3. T-0052's own stage 7 saw it for the proxy (C-2) and not for `[::1]`, which T-0057's found (F1).
 
 ### 2. "The worst case" was twice not the worst, and once measured on one Python only
@@ -71,7 +71,7 @@ Reviewers found it in five tickets (T-0053 P2-7, T-0056 D5-02 and F4, T-0049 F1/
 - Findings and contract items that travel by id (`ticket-rules.md`, section 5; `reports/T-0057/contract-items.md`).
 - Prototypes of a plan before its first test (T-0049, T-0054, T-0055), and outside checks that run.
 - The size signal raised with its count. Ten P1, one epic, everything delivered.
-- At the close-out: throwing away readings (the first J13 used a cheap key exchange and showed nothing), and a reviewer that runs its own scripts. It proved two of the draft's claims wrong: J7 "in no report" (the draft's server never put the token
+- At the close-out: throwing away readings (the first J13 used a cheap key exchange and showed nothing), and a reviewer that runs its own scripts. It proved two of the draft's claims wrong (and the coordinating session's check found the chain that the draft missed, J16): J7 "in no report" (the draft's server never put the token
   into the run id) and J13 "0.7.1 paid once" (its server was too polite). Both were "the shapes that were tried" again, Q-2.
 
 ### 11. Known and without an owner
@@ -96,7 +96,7 @@ Few on purpose. Each names the file it would change.
 | **Q-1** | An accepted cost names its unit and how often that unit happens in the shipped program ("0.8 s per connection, three connections per refresh"). A ticket that changes such a rate lists the accepted costs that use it | `docs/agents/review.md`, security review | 1 | adopt. It would have caught J13 at T-0053 |
 | **Q-2** | A limit that rests on a measured worst case names the shapes that were tried, is measured on every supported Python, and is attacked by somebody else, by running, before it goes to the user | `docs/agents/workflow.md`, stage 5 | 2 | adopt |
 | **Q-3** | The traceability of a command has rows for each of its options and environment variables: missing, malformed, at its limits | `docs/agents/workflow.md`, stage 2 | 5 | adopt |
-| **Q-4** | The coverage report is due before the pull request opens, not before stage 6; stage 6 gets the mutation record as it stands | `docs/agents/workflow.md`, stage 5 gate | 7 | adopt: move the rule to where the work is done |
+| **Q-4** | The final coverage report is due before the pull request opens, not before stage 6. Stage 6 gets a provisional one, with seam, tests, criterion and what is uncovered, and the mutation record as it stands. `status: review` is set when stage 6 begins, as now | `docs/agents/workflow.md`, stage 5 gate; the two `implement/SKILL.md` | 7 | adopt: move the rule to where the work is done |
 | **Q-5** | At the end of an epic, one reader of another model reads the merged diff for contract changes that no list names. Public content only | `docs/agents/workflow.md`, "Epic close-out", or before the CHANGELOG ticket | 6 | adopt as an option, where such a reader is at hand |
 
 What to do with `challenger.md` belongs to P-11 below.
@@ -108,19 +108,19 @@ None of P-1 to P-17 has been adopted: since `76aec0f` the files they name change
 | Proposal | Still useful after epic 0005? | Recommended | File it would change |
 |---|---|---|---|
 | **P-1** a ruling says what it lets through; a disposition names the siblings | yes, both halves happened again (observations 3 and 4) | **adopt first** | `docs/agents/review.md` (Adjudication); `docs/agents/workflow.md` (stages 3 and 6) |
-| **P-2** "no path does this" is run, or marked "read only"; credential checks cover every auth mode | yes: T-0056 S-07 was refuted and the worst case had left out just that; a check with `bearer` alone said nothing about `api-key` (T-0054's Comments) | adopt | `docs/agents/review.md` (Security review); `.claude/skills/security-review/SKILL.md` and `.agents/skills/security-review/SKILL.md` |
+| **P-2** "no path does this" is run, or marked "read only"; credential checks cover every auth mode | yes, for its second half: a check with `bearer` alone said nothing about `api-key` (T-0054's Comments) | adopt | `docs/agents/review.md` (Security review); `.claude/skills/security-review/SKILL.md` and `.agents/skills/security-review/SKILL.md` |
 | **P-3** the trust boundaries name each secret and who may receive it | yes: the spec protects the token and does not say from whom; J1 to J3 grew in that gap | adopt | `docs/agents/workflow.md` (stage 2 gate) |
 | **P-4** `round-2.md` records the size signal, the threshold and the answer | done here without a rule. Second epic with data: 22 P1 and 10 P1, both delivered whole | adopt; keep the threshold as a question to the user, not a limit | `docs/agents/workflow.md` (stage 3) |
 | **P-5** stage 8 looks at what is drawn | partly: the harness judges screens for named texts and keeps some | adopt, one sentence | `docs/agents/workflow.md` (stage 8) |
-| **P-6** evidence that is cited is tracked | too narrow (observation 9) | adopt, widened: an evidence file names the commit it ran on, and a record cites one that is not older than the code | `docs/agents/workflow.md` (stage 8) |
+| **P-6** evidence that is cited is tracked | too narrow (observation 9) | adopt, widened: an evidence file names the commit it ran on. If shipped code has changed since, the record names that difference and why the evidence still holds, or the run is repeated | `docs/agents/workflow.md` (stage 8) |
 | **P-7** a mutation run is a write | not tested: the runs were made on copies or after the reviewers | adopt, cheap | `docs/agents/runtime.md` (concurrent work) |
 | **P-8** which fix of a delta finding is reviewed again; ask after round three | yes: six of eight tickets went past three later reviews, and the third of T-0055 found a crash | adopt the first half; after three rounds the main session tells the user the count and goes on | `docs/agents/workflow.md` ("Fixes after stage 6 or 7") |
 | **P-9** a ticket that can be checked only after its merge lands at `review` | no case in this epic | later, with the next ticket of that kind | `docs/agents/workflow.md`, `docs/agents/issue-tracker.md`, ADR-0014 |
 | **P-10** compare merged PRs with ticket statuses at the close-out | yes: the nine tickets here are right, T-0043 is still `review`, and four merge notes were missing | adopt, and add the merge note to the list | `docs/agents/workflow.md` ("Epic close-out") |
-| **P-11** write down the oversight of sub sessions | **the most needed, with P-1** (observation 8) | **adopt first.** It should say: who may settle a plan under a delegation and how that is recorded; how a relayed answer is quoted (question, answer, date, who relayed it); that a brief cannot set a written rule aside; where a merge note goes; whether `challenger.md` is committed (recommended: yes, it was read again and again) | `docs/agents/claude-orchestration.md` |
+| **P-11** write down the oversight of sub sessions | **the most needed, with P-1** (observation 8) | **adopt first.** Keep its four points: the brief lists every gate that applies; the overseer reruns and does not trust the report; no number before its run; a handoff before the context is full. Add: who may settle a plan under a delegation and how that is recorded; how a relayed answer is quoted (question, answer, date, who relayed it); that a brief cannot set a written rule aside; where a merge note goes; whether `challenger.md` is committed (recommended: yes, it was read again and again) | `docs/agents/claude-orchestration.md`; `CLAUDE.md` (which says that such a report stays in the conversation) |
 | **P-12** run the changed tests on Python 3.10 before a push; `uv.lock` | half: the tickets did, and #110's three failures came all the same, from the whole suite on 3.10 and from Linux | adopt, reworded: a limit on time or memory in a test names its systems and Pythons (with Q-2). Leave `uv.lock` for the Python ticket that is planned | `docs/agents/workflow.md` ("Before every push") |
 | **P-13** say why `.venv/bin/python` | no new evidence | adopt, one line | `AGENTS.md`, `docs/agents/workflow.md`, `docs/agents/runtime.md` |
-| **P-14** a clause for exceptions of chains (OQ-024) | yes: the third close-out that needs one (`chain-analysis.md`, decisions 1 and 2) | adopt | `docs/agents/review.md` (chain analysis) |
+| **P-14** a clause for exceptions of chains (OQ-024) | yes: the third close-out that needs one (`chain-analysis.md`, decisions 2 and 3) | adopt | `docs/agents/review.md` (chain analysis) |
 | **P-15** P2 findings travel by id; the receiving ticket lists what was moved to it | done here (`ticket-rules.md`, section 5) and it worked | adopt | `docs/agents/workflow.md` (stage 4) |
 | **P-16** T-0031's leftovers, ST-31, ST-32 and a link in hard rule 1 | no case in this epic | the link: adopt; ST-31 and ST-32: drop, two epics did without | `AGENTS.md` (hard rule 1); `docs/agents/workflow.md` |
 | **P-17** type the quickstart's commands before a release | yes: when T-0061 did it for one page it found another, an install block on the TUI page that fails in a `uv` environment, corrected in T-0057 | adopt **before 0.7.2** | `docs/DOCS_RELEASE_SIGNOFF.md` |
@@ -128,20 +128,20 @@ None of P-1 to P-17 has been adopted: since `76aec0f` the files they name change
 | **OQ-025**, obs. 1 and 7: record of carried P2, disposition for every item | done in practice | close with P-15 | `docs/agents/workflow.md` (stage 4) |
 | **OQ-025**, obs. 3: a committed stage-8 harness | done for the TUI (T-0051) and worth it | close; decide per epic at stage 4 | none |
 | **OQ-025**, obs. 8: a "readings re-check" before stage 6 | yes, not done | close with P-6 as widened | `docs/agents/workflow.md` (stage 8) |
-| **OQ-025**, obs. 11: challenger, fact checks, page-facts axis as the default | the challenger ran for all eight product tickets; the gate exists | close | none |
+| **OQ-025**, obs. 11: challenger, fact checks, page-facts axis as the default | the challenger ran for all eight product tickets; the gate exists. Prototypes helped three times | close the challenger part; T-0071 puts the rest (fact checks, prototypes, page-facts axis, scaling by size) to the user as one line each | `docs/agents/claude-orchestration.md` |
 | **OQ-025**, obs. 12: "what moved" note; merged tickets end `done` | merges of `main` were reviewed and recorded without it | drop the note; the status is P-10 | none |
 | **OQ-025**, obs. 13: why the page runner failed on Python 3.10 to 3.12 | nothing new | close as not reproducible | none |
 | **OQ-025**, obs. 14: a committed documentation harness | grew again: `tests/docs/test_migration_guide_0_7_2.py` | close | none |
-| **OQ-025**, obs. 16: a disposition for "pre-existing" notes | done; J13 shows that "as in 0.7.1" needs its unit | close with Q-1 | `docs/agents/review.md` |
+| **OQ-025**, obs. 16: a disposition for "pre-existing" notes | done; J13 shows that "as in 0.7.1" needs its unit, and S7-6 that the user is not told of every one | close with Q-1, which then also says who is told | `docs/agents/review.md` |
 
-If the user agrees, the adopted lines fit into one lightweight ticket, as T-0031 did for epic 0001. They are about 20 short changes in eight files.
+The adopted lines are T-0071, a lightweight ticket as T-0031 was for epic 0001. They are about 20 short changes in eleven files.
 
 **Epic 0002's work items (W-1 to W-14) that are still open:** W-2 (`docs_url` without a slash), W-3 (fixed port in the signal test), W-4 (Codespaces, Colab), W-5 (T-0043), W-6 (OQ-019, OQ-012), W-7 (worktrees; 37 entries now), W-9 (K9's log text), W-10 (webhook replay), W-11 (MCP transport), W-12 (contradictory sentences),
 W-14 (one sentence of the serve page). W-8 and W-13 are done; W-1 is done but for OQ-027.
 
 ## 給使用者（zh-TW）
 
-- **最重要的一課**：T-0053 接受了「每條連線停 0.8 秒，和 0.7.1 一樣」，但前一張票剛把連線改成每個請求一條。兩張票各自都有道理，合起來就會讓畫面一半以上的時間停住，直到收尾才有人把它們相乘（J13）。對應 Q-1。
+- **最重要的一課**：T-0053 接受了「每條連線停 0.8 秒，和 0.7.1 一樣」，但前一張票剛把連線改成每個請求一條。兩張票各自都有道理，合起來就會讓畫面大約一半的時間停住，直到收尾才有人把它們相乘（J13）。對應 Q-1。
 - **第二課**：「最壞情況」兩次都不是最壞的，還有一次只在一個 Python 版本上量。真正有用的是讓別人實際動手去打破那個數字。對應 Q-2。
 - **第三課**：spec 只問 server 會送什麼，沒有問使用者會打什麼，所以 `--poll-interval=-1` 會卡死沒有人想到。對應 Q-3。
-- **epic 0002 留下的 17 項提案都還沒有採用**。這次的經驗支持其中大部分，最急的是 P-1（裁定要寫明放行了什麼）、P-11（監督子 session 的規則）和發版前的 P-17。建議一次核准，用一張輕量票處理。
+- **你已經同意照建議處理（2026-12-27）**，由 T-0071 執行：先做 P-1（裁定要寫明放行了什麼）、P-11（監督子 session 的規則），P-17 在 0.7.2 之前。

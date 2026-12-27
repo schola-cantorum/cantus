@@ -33,6 +33,7 @@
   a SOCKS proxy that breaks off, bearer | exit 1 by itself | traceback: True | secrets on the terminal: []
   a SOCKS proxy that breaks off, api-key | exit 1 by itself | traceback: True | secrets on the terminal: []
   J6: @host forgotten, password of digits, the same proxy | exit 1 by itself | traceback: True | secrets on the terminal: ['12345']
+  J6: a secret in the query of --url, the same proxy | exit 1 by itself | traceback: True | secrets on the terminal: ['QUERYs3']
 == J7: a server that repeats the credential, then a crash; only what is printed after the crash counts
   in every field but the run id | broken after 4 answers | traceback: True | token in the report: False | exit 1
   in every field but the run id | broken after 5 answers | traceback: True | token in the report: False | exit 1
@@ -60,10 +61,19 @@
 == J10 and J11: a slow Tool, and a run that is pushed out of the server's list
   J10: a Tool that takes 14 s | Dashboard said ['/introspection timed out'] | slowest press of 2: 0.1 s | up again: True
   J11: 105 more calls | the Inspector still names the watched run: False | it names the first run of the list, as the list says: True | exit 0
+== J9: argument names of 500 characters and less; a real cantus serve, the run of the caller is the first
+  a name of 500 characters before `zz_flag` | answered 500 | `zz_flag` on the screen: False | title says `long text cut`: True | exit 0
+  control: a short name before `zz_flag` | answered 500 | `zz_flag` on the screen: True | title says `long text cut`: False | exit 0
+  a name with a step in it | answered 500 | lines that begin with [1]: ["[1] observation :: ToolObservation :: ToolObservation tool='", '[1] observation :: ToolErrorObservation :: ToolErrorObservat'] | exit 0
 == J11: what a caller with the credential can make the list of runs say; a real cantus serve
   a call of `slow` and 100 of `add` | 0.09 s | runs listed 100 | `slow` among them: False
   control: a good call | answered 200 | 3 s later Health says `running 1`: False | Tools marks `slow` as in use: False | exit 0
   a body that is no JSON | answered 500 | 3 s later Health says `running 1`: True | Tools marks `slow` as in use: True | exit 0
+== J6: a mistyped login, no crash; the name `stu` leads to the listener (lookup replaced), as a name on a school network could
+  --url http://stu:<digits> | the machine called `stu` got TOKEN | the server got nothing | exit 0
+  --url http://stu:<digits>/ab@127.0.0.1 | the machine called `stu` got TOKEN | the server got nothing | exit 0
+  HTTP_PROXY=http://stu:<digits>/ab@proxy | the machine called `stu` got TOKEN | the server got nothing | exit 0
+  control: http://stu:pw@127.0.0.1 | the machine called `stu` got nothing | the server got request without token | exit 0
 == J12: how many connections one dashboard makes in 10 s; a listener that keeps connections open
   every 2 s | requests 10 | new connections 10 | exit 0
   every 0.05 s | requests 400 | new connections 400 | exit 0
@@ -72,3 +82,10 @@
   control: usual key exchange | up: True | slowest press 0.11 s | median 0.08 s | over 0.3 s: 0 of 40 | exit 0
   10,000 bits, the server keeps connections | up: True | slowest press 1.63 s | median 0.08 s | over 0.3 s: 19 of 40 | exit 0
   10,000 bits, the server closes each | up: True | slowest press 1.55 s | median 0.08 s | over 0.3 s: 19 of 40 | exit 0
+== J16: one run with a very large argument name, and dashboards that ask for its steps at every refresh; a real cantus serve, every 2 s
+  name of 50 MB (0: `a`) | dashboards 0 | that run is the first row | answered 500 | another client's /health: slowest 0.01 s, 0% of 10 s spent waiting | dashboards that say up: 0
+  name of 50 MB (0: `a`) | dashboards 1 | that run is the first row | answered 500 | another client's /health: slowest 0.87 s, 38% of 10 s spent waiting | dashboards that say up: 1
+  name of 50 MB (0: `a`) | dashboards 3 | that run is the first row | answered 500 | another client's /health: slowest 2.45 s, 98% of 10 s spent waiting | dashboards that say up: 3
+  name of 50 MB (0: `a`) | dashboards 3 | that run is the second row | answered 500 | another client's /health: slowest 0.01 s, 0% of 10 s spent waiting | dashboards that say up: 3
+  name of 10 MB (0: `a`) | dashboards 3 | that run is the first row | answered 500 | another client's /health: slowest 0.34 s, 16% of 10 s spent waiting | dashboards that say up: 3
+  name of 0 MB (0: `a`) | dashboards 3 | that run is the first row | answered 500 | another client's /health: slowest 0.01 s, 0% of 10 s spent waiting | dashboards that say up: 3
