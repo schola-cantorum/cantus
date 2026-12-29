@@ -143,11 +143,11 @@ Each row has a kind:
 and until when; tickets opened later are not included. Then, before that end, a session that wrote no
 part of the plan, not in its brief either, and that no author of it started, settles the plan. That counts
 as the user's approval of the test plan and of nothing else. The plan quotes the words with their question
-and date, names who settled it and, in one sentence, what its brief to the author held, and says that the
-user has not read it. Departures from a spec, changes to
-a public interface (the Charter's contract surface), designs that users see, merges and releases stay with
-the user, and so does whatever widens the permissions or secrets of CI, adds or loosens a source of
-dependencies, weakens a guard, or accepts a security finding: a plan that contains one goes to the user
+and date, names who settled it and, in one sentence, what the brief to the author held, and says that the
+user has not read it. Departures from a spec, changes to a public interface (the Charter's contract
+surface), designs that users see, merges and releases stay with the user, and so does whatever widens the
+permissions or secrets of CI, adds or loosens a source of dependencies, weakens a guard script or another
+protection, or accepts a security finding: a plan that contains one goes to the user
 before any test, and so does an objection of the challenger that would be set aside. In doubt, it goes to
 the user. Without such words, or outside them, the user approves.
 
@@ -209,8 +209,8 @@ when the fix is a commit an automated CI fixer pushed (stage 9). Commits that on
 `.proj.*` need none.
 
 An exception for later rounds: a fix of what that review finds gets another review only when it changes
-code, tests, a workflow or a dependency, or what a shipped text says about behaviour; otherwise the record says that it was not
-reviewed again. From the third round on the main session also tells the user the count; the rule stays
+code, tests, a workflow or a dependency, or what a shipped text says about behaviour; otherwise the record
+says that it was not reviewed again. From the third round on the main session also tells the user the count; the rule stays
 the same.
 
 ## Stage 8 — End-to-end
@@ -270,7 +270,7 @@ Inspect the actual remote host and intended base first.
 Every `git commit` variant uses `tw-emoji-commit`. Committing on a ticket branch (or an
 epic's `specs/` branch) needs no separate approval, but landing does: open the PR, then stop. Merging into `main`
 (a PR merge or a local `--no-ff` merge) happens only on the user's explicit go-ahead
-for that change; an earlier approval does not carry over (cantus override, ADR-0014).
+for that change; an earlier approval does not carry over (cantus override, ADR-0014; hard rule 6 has the terms).
 Report unresolved decisions instead of silently choosing an unexpected remote or base.
 
 **Before every push**, rerun on the exact commit being pushed, record-only commits included:
@@ -317,7 +317,7 @@ tutorial pages, notebooks, examples, tests that only add coverage. Rules:
 - **Security review is not skipped** for changes to `.github/workflows/`, dependency
   declarations in `pyproject.toml`, the guard scripts under `scripts/`, or the permissions, tools,
   hooks, executable commands, MCP servers or approval rules of the agents, in whichever file. They
-  need no spec, but stage 7 runs. Other wording in the agents' files needs none.
+  need no spec, but stage 7 runs. Other wording in the agents' files does not bring stage 7.
 - When in doubt, the change is not lightweight.
 
 See ADR-0012.
@@ -353,15 +353,18 @@ After the last ticket of an epic lands, compare the pull requests merged since t
 
 ## The committee (cantus override)
 
-A choice that comes up and that the documents do not answer goes to a committee: `gpt-6.3-astra`,
-`gpt-6.2-sol`, `gemini-4-neon`, `claude-sonnet-5-6` and `claude-opus-5-6`, each in a fresh context. Each
-investigates alone; where they differ, all read all the answers and discuss. A majority decides; without
-one, the user does. Questions, answers, votes and minority opinions are committed under
-`.proj.specs/_reports/committee-<date>-<topic>/`. Other vendors' models get public content only.
+A choice that the documents do not answer, and that would otherwise be put to the user, goes to a committee:
+`gpt-6.3-astra`, `gpt-6.2-sol`, `gemini-4-neon`, `claude-sonnet-5-6` and `claude-opus-5-6`, each in a fresh
+context. Each investigates alone; where they differ, all read all the answers and discuss. Three votes
+decide; without three, the user does. Questions, answers, votes and minority opinions are committed under
+`.proj.specs/_reports/committee-<date>-<topic>/`. That is public, so no secret and no unpublished security
+finding goes in; other vendors' models get public content only. The committee stands until the user ends it.
 
-It decides no merge, tag, release or deployment, and nothing else that these rules leave to the user, with
-one exception: until epic 0003 starts it settles the test plans of the tickets before that epic, within the
-limits of "A delegated approval" (stage 5). The user's words are in T-0079; this stands until the user ends it.
+It decides no merge, tag, release or deployment, nothing that stage 5 keeps for the user, nothing else that a
+rule or a skill leaves to the user by name, and not its own powers. One exception, in the user's words
+(T-0079): until work on epic 0003 is taken up again, it settles the test plans of the tickets before that epic,
+within the limits of "A delegated approval" (stage 5). So a ticket opened after 2026-12-29 needs the user's
+word, and the author of a plan is not the one who puts it to the committee.
 
 ## Deferred decisions
 

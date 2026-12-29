@@ -36,4 +36,4 @@ The epic's spec and traceability matrix do not cover this behaviour, so it needs
 ## Comments
 
 - The number was given by the coordinating session.
-- 2026-12-29: the committee postponed it, 5 to 0, and set the new `revisit_when` (`.proj.specs/_reports/committee-2026-12-29-before-0003/README.md`, D2). Bots are hardly used in class now, and the limit needs a spec.
+- 2026-12-29: the committee postponed it, 5 to 0; the new `revisit_when` is that of its README (`.proj.specs/_reports/committee-2026-12-29-before-0003/README.md`, D2). Bots are hardly used in class now, and the limit needs a spec. Sol and Astra added: if epic 0003 changes `cantus/serve`, it looks at this ticket again.

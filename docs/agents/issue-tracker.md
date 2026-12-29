@@ -19,6 +19,7 @@ every review and every deferral, which is why they are versioned rather than scr
     reports/<ticket-id>/test-plan.md   approved test plan table (workflow.md, stage 5)
     reports/<ticket-id>/stage6.md      stage-6 findings and dispositions
   _reports/<slug>.html
+  _reports/committee-<date>-<topic>/   committee record (workflow.md)
 .proj.tickets/
   NNNN-<epic-slug>/
     T-NNNN-<slug>.md
@@ -102,7 +103,7 @@ Five are written to `status:`. One is derived.
 | `processing` | claimed, work in progress | the agent, before the first edit |
 | `review` | implementation done, in stages 6–8 | the agent |
 | `done` | landed on `main` | the agent, in the ticket branch's last commit; true once the user merges it (cantus, ADR-0014) |
-| `pending` | deliberately paused | the user's decision, recorded |
+| `pending` | deliberately paused | the user's decision, or the committee's (workflow.md), recorded |
 | `blocked` | **derived**, never written | computed from `blocked_by` |
 
 **Blocking is computed.** A ticket is blocked when any id in `blocked_by` is not yet `done`. Writing

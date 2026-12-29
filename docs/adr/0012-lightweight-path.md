@@ -21,9 +21,8 @@ under `scripts/` may take the lightweight path but **do not skip stage 7**. Thei
 permissions and supply chain, not in runtime behaviour; the Gate D audit found exactly such a
 workflow-permission defect. When in doubt, a change is not lightweight.
 
-**Amended 2026-12-29 (T-0079):** the approval of a test plan can be delegated, and stage 7 also runs when the
-agents' permissions, tools or approval rules change; the terms are in `docs/agents/workflow.md` ("A delegated
-approval", "Lightweight path").
+**Amended 2026-12-29 (T-0079):** the approval of a test plan can be delegated, and more kinds of change keep
+stage 7. The terms are in `docs/agents/workflow.md` ("A delegated approval", "Lightweight path").
 
 ## Considered options
 

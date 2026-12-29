@@ -98,7 +98,7 @@ A session that gives work to another session (one with its own conversation, not
   `docs/agents/`; a session that sees a conflict names it, and the user decides;
 - reruns the checks its decision rests on and reads the diff, before it relies on the report;
 - quotes an answer of the user that it passes on with the question, the date and who relayed it. The
-  answer covers what the question named, nothing more. For a merge a quote is not enough (hard rule 6).
+  answer covers what the question named, nothing more. For a merge, hard rule 6 asks for more.
 
 ## Writing for the reader
 

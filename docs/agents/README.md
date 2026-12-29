@@ -33,7 +33,7 @@ cantus 導入 harness-agile 時新增的決策：
 
 - [ADR-0010](../adr/0010-existing-codebase-satisfies-round-zero.md)：既有的 v0.6.0 程式碼視同 round 0 已完成，不另建 walking skeleton。
 - [ADR-0011](../adr/0011-remove-spectra-and-openspec.md)：移除 Spectra 與 openspec；舊契約保存在 tag `pre-harness-migration`。
-- [ADR-0012](../adr/0012-lightweight-path.md)：不改執行行為、也不動公開 API 的變更走輕量路徑；workflow、依賴與 guard 的變更仍要做 security review。
+- [ADR-0012](../adr/0012-lightweight-path.md)：不改執行行為、也不動公開 API 的變更走輕量路徑；部分變更（例如 workflow、依賴、guard，以及 agent 的權限與核准規則）仍要做 security review，清單見 `workflow.md`。
 - [ADR-0013](../adr/0013-release-gate.md)：發版前的 release gate（人工把關）。
 - [ADR-0014](../adr/0014-commit-and-landing-authority.md)：agent 可以在 ticket branch 上 commit，合併進 main 每次都要使用者核准（人工把關）。
 

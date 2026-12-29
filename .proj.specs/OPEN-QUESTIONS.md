@@ -717,12 +717,13 @@ Choices still open:
 - Whether "runs the full agent loop on Colab" becomes an acceptance criterion with a recorded Colab
   run, for which variant (E2B, E4B or both), and what counts as passing.
 - Whether ADR-0015's sentence that prompt assembly has no open question is amended.
+- `notebooks/task_template.ipynb` offers `main` as a version, which Colab does not support for now (T-0079).
 
 **Not blocked.** The Tool rename itself: both builds behave alike on empty output, and the W2 warning
 was shown on Colab. Work on local providers is not held up by this question, which is not a claim
 that they were verified. The codemod question (OQ-014).
 
-**Revisit when.** The user takes up Colab again; `notebooks/task_template.ipynb` then stops offering `main` as a version, or `main` works there (T-0079). (Until 2026-12-27: the async-core epic reaches stage 1.
+**Revisit when.** The user takes up Colab again. (Until 2026-12-27: the async-core epic reaches stage 1.
 The alternative trigger, a ticket for a fix before the v0.7.0 release, fell away on 2026-11-28 with
 decision 15.)
 
@@ -1338,12 +1339,13 @@ writing `127.0.0.1` for `localhost` would lose a server that listens on `[::1]` 
 The user extended the exception to all three and chose where the work goes: a small epic of its own after 0.7.2. The deadline above stays: the first epic that enters stage 1 or stage 4 opens the tickets or decides. Question: 「Epic 0005 的八項收尾決定都照建議嗎？」, below a table of the eight with a recommendation, a reason and what happens without a decision. Answer: 「都照建議」 (2026-12-27, in the close-out's session). The row said: 「OQ-027 的例外是否包含變寬的 J1、J2 與新的 J3」, recommendation 「包含，0.7.2 之後開一個小 epic」.
 J3 is among the known issues of 0.7.2 since T-0070 (decision 6).
 
-**Directions chosen by the committee on 2026-12-29** (`.proj.specs/_reports/committee-2026-12-29-before-0003/README.md`, D5 to D8, with the votes and minority opinions). The work is epic `0006-token-recipient`, tickets from T-0085 on; the user sees these at the approval of its spec.
+**Directions chosen by the committee on 2026-12-29** (`.proj.specs/_reports/committee-2026-12-29-before-0003/README.md`, D5 to D8, with the votes and minority opinions). The work is epic `0006-token-recipient`. The user confirms them at that epic's gates.
 
-- K4: documented only.
-- J3: over `http://` to an address that is not this machine the client sends no token unless a flag allows it. The message names the flag and what it costs. A connection without a token is not affected. From 0.7.3 on; a changed public interface, so CHANGELOG and migration guide.
-- K7: the TUI masks the known token, in full and from 8 characters on, before it cuts or escapes a text. The run ID used for requests stays as it is.
-- K5 (OQ-026), in Python: `IntrospectionClient` fixes its token when it is created. 0.7.2 keeps the token off the client on purpose, because Textual's crash report prints variables; the work has to show that the token does not get into that report.
+- K4: documented only. What is left is a risk that only the user can accept, by name; until then the exception above stands. Members named as a reason to look again: a computer that several people are logged in to.
+- J3: over `http://` to an address that is not this machine the client sends no token unless a flag allows it. The message names the flag and what it costs. A connection without a token is not affected. So a teacher who watches a class server over `http://` in the local network needs the flag. From 0.7.3 on.
+- K7: where a text holds the whole known token, and the token has at least 8 characters, the TUI masks all of it, before it cuts or escapes the text. The run ID used for requests stays as it is.
+- K5 (OQ-026), in Python: `IntrospectionClient` reads its token once, when it is created, and keeps it. 0.7.2 keeps the token off the client on purpose, because Textual's crash report prints variables; the work has to show that the token does not get into that report.
+- J3 and K5 change a public interface: CHANGELOG and migration guide.
 - Two points of T-0077 join: an `auth_mode` that does not exist, and a login in `--url`.
 
 **Blocks.** Nothing now.

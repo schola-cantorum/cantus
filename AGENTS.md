@@ -98,7 +98,8 @@ Stage detail, gates, exceptions, and the epic close-out: **[docs/agents/workflow
 
 **Lightweight path (cantus).** A change that alters neither the runtime behaviour of `cantus/` nor
 its public API may skip stages 2, 3 and 7; changes to workflows, dependencies, guard scripts, or
-the agents' permissions, tools or approval rules still get stage 7. Tickets live in `.proj.tickets/0000-maintenance/`. Criteria:
+what agents can run or approve still get stage 7 (the criteria have the list). Tickets live in
+`.proj.tickets/0000-maintenance/`. Criteria:
 [workflow.md](docs/agents/workflow.md#lightweight-path-cantus-override),
 [ADR-0012](docs/adr/0012-lightweight-path.md).
 
@@ -137,8 +138,10 @@ upstream examples; use the existing configuration without asking to set it up ag
 6. **Landing needs the user's go-ahead (cantus).** Agents may commit on a ticket branch or on an epic's
    `specs/<NNNN-epic-slug>` branch. Merging into
    `main` (a PR merge or a local merge) happens only when the user approves that specific change;
-   earlier approvals do not carry over. The approval names the PR (or branch) and its head commit; the
-   session that merges reads the user's original answer, and asks again when the head has changed. See [ADR-0014](docs/adr/0014-commit-and-landing-authority.md).
+   earlier approvals do not carry over. The question or the answer names the PR (or branch)
+   and its head commit. The session that merges reads the user's own words, not a relayed quote, and asks
+   the user when it cannot or when the head has changed. See
+   [ADR-0014](docs/adr/0014-commit-and-landing-authority.md).
    Automated CI fixing on a ticket PR has limits: [workflow.md](docs/agents/workflow.md#stage-9--land-it).
 
 ## Language
@@ -161,7 +164,7 @@ Document language and bilingual sync rules: [docs/agents/language.md](docs/agent
     review/round-N.md             findings, graded P0 / P1 / P2
     reports/*.html                standalone evidence reports
     reports/T-NNNN/               a ticket's approved test plan and stage-6 dispositions
-  _reports/*.html                 project-level reports
+  _reports/                       project-level reports (*.html) and committee records
 .proj.handoffs/                   session handoffs; local only, gitignored
 .proj.tickets/
   NNNN-<epic-slug>/
@@ -197,7 +200,7 @@ the local `cantus/` source instead of the installed package. `python` and `pytho
 
 ## Reference
 
-- **[docs/agents/workflow.md](docs/agents/workflow.md)** — the nine stages in full: entry conditions, gates, the walking-skeleton exemption, epic close-out, branching and landing.
+- **[docs/agents/workflow.md](docs/agents/workflow.md)** — the nine stages in full: entry conditions, gates, the walking-skeleton exemption, epic close-out, the committee, branching and landing.
 - **[docs/agents/issue-tracker.md](docs/agents/issue-tracker.md)** — where specs and tickets live, ticket frontmatter, the six status views, how blocking is derived.
 - **[docs/agents/review.md](docs/agents/review.md)** — the four adversarial-review axes, P0/P1/P2 grading, and the two-stage security review.
 - **[docs/agents/language.md](docs/agents/language.md)** — which documents are English, which are Traditional Chinese, and how the bilingual spec stays in sync.

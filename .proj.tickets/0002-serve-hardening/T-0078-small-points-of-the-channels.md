@@ -44,4 +44,4 @@ To be written when the ticket is taken up, row by row.
 
 ## Comments
 
-- 2026-12-29: the committee postponed it, 5 to 0 (`.proj.specs/_reports/committee-2026-12-29-before-0003/README.md`, first row). T-0076 no longer brings it back, because T-0076 is to be done before epic 0003.
+- 2026-12-29: the committee postponed it, 5 to 0 (`.proj.specs/_reports/committee-2026-12-29-before-0003/README.md`, first row). This ticket took T-0076 out of `revisit_when`, because the committee wants T-0076 before epic 0003 and this one after it.
