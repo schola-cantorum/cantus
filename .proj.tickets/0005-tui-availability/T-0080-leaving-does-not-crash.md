@@ -1,0 +1,40 @@
+---
+id: T-0080
+title: Leaving `cantus tui` does not crash while TLS work goes on in a thread
+epic: 0005-tui-availability
+status: processing
+blocked_by: [T-0069]
+---
+
+## Context
+
+Since T-0069, OpenSSL works for `cantus tui` in a daemon thread. When the program ends while such a call goes on, the thread runs beside the end of Python and of OpenSSL. C1 of `review/security-T-0069.md` accepted that as LOW after 195 clean exits.
+
+It happened on 2026-12-27: run 52138128833 on `main`, job "leaving the TUI on ubuntu-latest, Python 3.13": status -11 (SIGSEGV) after `q`, 2.7 s, the terminal restored, the thread alive at `atexit`, the file of `faulthandler` empty.
+In the last 40 runs that is 1 of 95 exits on Linux with 3.13, and none on Linux with 3.10, macOS or Windows. 0.7.2 has it.
+
+No spec and no stage 3, decided 5 to 0 on 2026-12-29 by the committee that the user set up on 2026-12-28; stages 5 to 9 are kept. The ticket belongs into 0.7.3.
+
+## Deliverable
+
+`cantus tui` waits a short, measured time for its TLS threads once the terminal is restored. If one is still alive, it flushes its output and leaves with `os._exit` and the same status, past the whole end of Python (committee, D1, 3 to 2; the minority: threads that are no daemons).
+
+A program that calls `main()`, `run_tui()` or `IntrospectionClient` itself is never ended that way. The risk that it keeps is documented.
+
+## Acceptance criteria
+
+- **A1.** When a TLS thread is still alive after the wait, `cantus tui` and `python -m cantus tui` end without the end of Python: no `atexit` function runs. The status is the one it would have been, 0 after `q` and 1 after a crash of the app; the terminal is as before; everything printed has arrived.
+- **A2.** When no TLS thread is alive, or the last one ends within the wait, the program ends as before, `atexit` functions included, and without a thread nothing is waited for.
+- **A3.** `main()`, `run_tui()` and `IntrospectionClient` return or raise as before, also with a TLS thread at work. Other commands of `cantus` end as before.
+- **A4.** A1 holds on Linux, macOS and Windows, with Python 3.10 and 3.13, in a real terminal or console.
+- **A5.** CHANGELOG, guide, both TUI pages, docstrings, and C1 with the other texts about daemon threads say what is true after this change, the remaining risk of Python programs included. The records say that the end is avoided, not that the cause was found, unless a backtrace shows it.
+
+## 給使用者（zh-TW）
+
+按 `q` 離開 `cantus tui` 時，如果加密計算還沒做完，程式偶爾會在最後一刻當掉（Linux、Python 3.13，95 次中 1 次）。畫面已經恢復，也沒有資料遺失，但會看到當掉的訊息。
+
+做完後，指令會先等一下；還沒算完就直接結束，不再經過會當掉的那一段。結束的狀態碼不變。
+
+仍有的限制：自己寫 Python 程式呼叫 `run_tui()` 或 `IntrospectionClient` 的人，不會有這個保護，文件會說明。
+
+## Comments
