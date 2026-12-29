@@ -27,7 +27,7 @@ Cantus（拉丁文：*song*、*chant*）是一個以教學為核心的 LLM agent
 
 ## Install
 
-建議 Python 3.13，3.10 以上都可以用。用 3.10 到 3.12 建好的環境不必重做，但有些相依套件的安全修正不再支援 3.10。電腦上沒有 3.13 時，`uv` 會自動下載。下面的指令使用 [`uv`](https://docs.astral.sh/uv/)（[安裝方式](https://docs.astral.sh/uv/getting-started/installation/)）。先為你的專案建立一個空資料夾，在裡面開終端機，並建立虛擬環境：
+建議 Python 3.13，3.10 以上都可以用，但有些相依套件的安全修正不再支援 3.10。已經用 3.10 到 3.12 跑起來的專案不必重做。下面的指令使用 [`uv`](https://docs.astral.sh/uv/)（[安裝方式](https://docs.astral.sh/uv/getting-started/installation/)）；電腦上沒有 3.13 時，它會自動下載。先為你的專案建立一個空資料夾，在裡面開終端機，並建立虛擬環境：
 
 ```bash
 uv venv --python 3.13

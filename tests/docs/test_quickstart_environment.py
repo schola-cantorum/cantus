@@ -5,7 +5,7 @@ run, and ``python`` is the environment's own only once it is active. So a page t
 installs with ``uv pip install`` first makes the environment and activates it, on
 macOS/Linux and on Windows, and installs cantus before the first Python block that
 imports it. The module that ``cantus serve --registry-import`` names is on the page too,
-before the command. The tests read the text of the shell and Python blocks; they run nothing.
+before the command. The tests read the text of the page; they run nothing.
 
 The page and both READMEs name the Python to use, in words and in the command (T-0072):
 without a version ``uv venv`` takes one that the computer has, or the newest.
@@ -132,6 +132,7 @@ def test_the_page_says_which_python_and_why_not_3_10(page):
     )
     text = page.read_text(encoding="utf-8")
     lines = [line for line in text.splitlines() if recommends in line]
-    assert len(lines) == 1, f"{len(lines)} lines recommend a version"
-    assert works in lines[0] and reason in lines[0]
-    assert before not in text
+    assert len(lines) == 1, f"{len(lines)} lines say {recommends!r}"
+    assert works in lines[0], f"the line does not say {works!r}"
+    assert reason in lines[0], f"the line does not say {reason!r}"
+    assert before not in text, "the old advice is still there"

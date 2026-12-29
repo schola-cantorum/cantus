@@ -33,6 +33,15 @@
 
 多出來的信任對象是 uv 與它下載的 Python（python-build-standalone）。這個 job 只有唯讀 token，沒有 secret；matrix 值經 `env` 傳入。
 
+**第二輪**（`879b4a5..4b06236`：宣告 3.13、路徑篩選加一個檔案、安裝頁改為 `uv venv --python 3.13`）由一個新的 `harness-reviewer` 列候選：沒有 HIGH 或 MEDIUM，所以沒有再做誤報過濾。
+
+| id | 位置 | 內容 | 嚴重度／信心 | 處置 |
+|---|---|---|---|---|
+| R1 | 安裝頁 | `uv venv --python 3.13` 會沿用電腦上已有的舊 3.13.x，可能缺安全修正；`uv` 下載的 Python 也不會自動更新 | LOW／中 | 接受：以前不寫版本時也一樣，頁面不加更新步驟 |
+| R2 | `test.yml` 的 `memory` | `enable-cache: false` 的註解像在描述現況，也沒有測試看守 | LOW／中 | 註解已改成說明目的；不加測試 |
+
+照頁面操作的讀者，若電腦上沒有 3.13，會多信任 `uv` 下載的 Python（python-build-standalone）。頁面原本就要求安裝 `uv`。
+
 ## 查過、沒有攻擊路徑
 
 - **`schedule` 與 `workflow_dispatch`**：排程只跑預設 branch，手動啟動需要寫入權限；token 仍是 `contents: read`，沒有 secret，也沒有設定 cache。

@@ -197,8 +197,8 @@ def test_serve_asks_for_an_h11_without_the_known_flaw() -> None:
     assert h11[0].specifier.contains("0.16.0") and h11[0].specifier.contains("0.99")
 
 
-def test_the_classifiers_name_the_pythons_that_passed_their_checks() -> None:
-    """ADR-0019 says what a version has to pass first; 3.14 and 3.15 have not (T-0072)."""
+def test_the_classifiers_name_3_13_and_nothing_newer() -> None:
+    """ADR-0019 says what a new version has to pass before it stands here; 3.14 and 3.15 have not (T-0072)."""
     prefix = "Programming Language :: Python :: 3."
     classifiers = _load_pyproject()["project"]["classifiers"]
     declared = [c.removeprefix(prefix) for c in classifiers if c.startswith(prefix)]

@@ -11,8 +11,8 @@ had ended upstream, Colab's public files named 3.13, and somebody who installed 
 covered neither. The user decided six points on 2026-12-26 (`.proj.specs/_reports/python-version-2026-12/`), in place of "3.10
 stays supported" of 2026-12-23. The sixth asks for this principle, flexible on purpose.
 
-Accepted with the user's answer of 2026-12-29 under "First use". A part that is marked *proposed* is not covered by it: it is a suggestion of this
-file, until the user decides on it.
+What is accepted is what the text gives a source for: the user's six points of 2026-12-26 and the answer of 2026-12-29 under "First use", and the committees'
+condition for declaring a version. A part that is marked *proposed* has no such source and is a suggestion until the user decides on it.
 
 ## Dropped and recommended (the user's sixth point)
 
@@ -41,18 +41,20 @@ file, until the user decides on it.
 
 ## First use
 
-- **3.13** is the version to declare and to recommend, once its checks have passed.
+- **3.13** is declared and recommended: its checks passed on 2026-12-29 (`.proj.specs/0000-maintenance/reports/T-0072/test-plan.md`).
 - **3.14 and 3.15 are not declared.** On 3.14 `pip` gives `runtime` an `outlines` of 2024 that cannot be imported. On 3.15 `uv` stops while it builds
   `outlines-core` (tried on macOS, arm64). v0.8.0 moves `outlines` into an extra of its own and raises the minimum to 3.12: both
   decided, neither done here.
 - **During a term, by the user's explicit choice.** The pages recommended "3.11 or newer", so naming 3.13 changed a recommendation, and rule 2
-  asks for no change during a term. The user was asked on 2026-12-29: 「安裝頁要現在就改成建議 Python 3.13 嗎？」, with rule 2, both
-  options and their costs, and that environments with 3.10 to 3.12 go on working. The answer: 「現在改」. That holds for this one
-  change; rule 2 holds for the later ones.
+  asks for no change during a term. The user was asked on 2026-12-29: 「安裝頁要現在就改成建議 Python 3.13 嗎？」 ("Shall the install pages
+  recommend Python 3.13 now?"), with rule 2, both options and their costs, and that environments with 3.10 to 3.12 go on working. The
+  answer: 「現在改」 ("Change it now"). Directly before the question they were told: 「離開 TUI 的偶發當機在 3.12 和 3.13 都出現過，所以不影響這個選擇；
+  修正會隨 0.7.3 發佈。」 ("The rare crash on leaving the TUI has been seen on both 3.12 and 3.13, so it does not bear on this choice; the repair
+  comes with 0.7.3.") 0.7.2 can meet that crash on Linux, and no repair was released on that day. This file reads it as an answer for this one change, so rule 2 holds for the later ones.
 
 ## Enforcement
 
-*Proposed, both duties:* the maintainer checks rules 1 and 2 before a minor release and before the recommended version changes; the agent that prepares the
+The maintainer checks rules 1 and 2 before a minor release and before the recommended version changes. *Proposed:* the agent that prepares the
 release looks up which versions upstream has ended and what Colab's files name, and reports it with the items of
 [ADR-0013](0013-release-gate.md). Nothing does this by itself. `tests/test_guardrail_config.py` keeps the files in step: the
 minimum is tested, and what is declared is tested and may not fail.

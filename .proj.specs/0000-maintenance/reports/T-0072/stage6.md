@@ -41,3 +41,22 @@ sees calls of the form `"$AUDITED_PYTHON" -…` only; there is no other form tod
 version" and "as in the install pages" said more than was shown: reworded. The mutation record was from before the change: run again. The two LOW:
 `security-T-0072.md`, U1 and U2.
 Their fixes (`4457be6`) were read once more: no P0, no P1, 2 P2, both wording ("both controls", a reason beside `enable-cache`); not reviewed again.
+
+# Second round (rows 9 to 12)
+
+2026-12-29, on `4b06236` against `879b4a5`: two fresh `harness-reviewer` contexts, one on Spec with the prose, one on Standards with the candidate pass of stage 7. No P0; 3 P1, 19 P2. Fixes in the commit after it.
+
+| Finding | Disposition |
+|---|---|
+| P1: the mutation record of rows 10 and 11 is void, its control fails | had been seen; run again in a copy that is a Git repository, control passes |
+| P1: ADR-0019 does not say whether the user was told of the rare crash | they were, in the same message; the sentence is quoted now |
+| P1: the README sends readers first to the pages of the tag `v0.7.2`, which give the old advice until the next release | kept: the links name the released version on purpose (a test holds them); named to the user with the merge |
+| ADR-0019: `accepted` claims too much; one reading is not marked; an outdated condition; nobody accepted has the duty to check; the only ADR with Chinese | fixed: sources named, the reading marked as this file's, English beside the user's words |
+| The requirement line speaks of `uv` before it is introduced; "3.10 or newer works" beside "`runtime` does not install on 3.15"; no word on v0.8.0 | order changed; the CHANGELOG names the exception and v0.8.0. The pages do not name v0.8.0: it is a plan, and the CHANGELOG is where it is announced |
+| `llms.txt` still says `uv venv` | fixed |
+| `pyproject.toml` tells readers on 3.13 to "upgrade" to 3.12 for `openhands` | fixed |
+| Test names, docstring and messages say more or less than the tests do | fixed |
+| The classifiers are read in two test modules; the order of the commands is tested twice for seven pages | dropped: one line each, and the READMEs are not in the older test |
+| `cantus/__main__.py` in the path filter is not run there | kept, reason in the ticket |
+| A page could name 3.12 as a way out when 3.13 cannot be downloaded | dropped: a second command for a rare case makes the first step longer |
+| No coverage report and no record of stage 8 for this round | written |

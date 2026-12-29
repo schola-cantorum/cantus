@@ -103,7 +103,7 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@v8.1.0
         with:
-          # Nothing this job downloads is handed to another workflow.
+          # So that no other workflow restores what this job downloaded.
           enable-cache: false
 
       - name: Install the tui extra and what the tests need into an environment of uv's Python

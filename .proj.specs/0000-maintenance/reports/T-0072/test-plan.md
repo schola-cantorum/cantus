@@ -171,3 +171,25 @@ GitHub calls its state `UNSTABLE` and `gh pr checks` ends with status 1. So whoe
 
 **The conditions for the second round hold,** all in the runs on `737dd0f`: 3.10 to 3.14 green, smoke and audit passed on 3.13, the record on 3.15 written.
 
+# Coverage report, second round (rows 9 to 12)
+
+| Row | Tests | Measured coverage | Uncovered, and why |
+|---|---|---|---|
+| 9 | 1 | red on `879b4a5`, green after the change; 2 mutations | – |
+| 10 | 9, and 7 of T-0074 that now ask for the version | red, then green; 4 mutations | whether the command works: typed, below |
+| 11 | 9 | red, then green; 4 mutations | whether the prose is true and clear: row 12 |
+| 12 | – | two reviewers at stage 6: `stage6.md` | – |
+
+All mutations are caught and the control passes (`mutations.txt`; a first run without a Git repository in the copy was void and is not kept).
+
+**Stage 8, second round.** The three English quickstarts typed on 2026-12-29 as the pages stand in `4b06236`, macOS 27.2.1, arm64, by a script (*local*) that takes the commands from the page: an empty
+folder, a new home folder, and a PATH on which the only Python is Apple's 3.9.6, the case in which T-0074 saw the install end with "No solution found". `uv venv --python 3.13`
+downloads 3.13.14; `cantus` 0.7.2 comes from PyPI and is imported from the new environment.
+
+| Page | Went through | Not run |
+|---|---|---|
+| build an agent piece by piece | install, steps 1 to 6 in one file | the last section, a real model |
+| desktop | install, the tool, the model object with a made-up key, `serve`: a tool call gets 401 without the token and `{"result":42}` with it | the agent's answer (needs a real key), tunnel, TUI, Ollama, MLX |
+| model APIs | install, the tool, the OpenAI model object with a made-up key | every request to a provider, the other extras |
+
+Nothing was sent to a provider. The later commits change sentences of these pages, no command. The Traditional Chinese pages have the same commands (a test compares them). Not typed: Windows and Linux.

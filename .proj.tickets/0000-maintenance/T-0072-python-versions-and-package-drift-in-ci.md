@@ -48,6 +48,9 @@ Release 0.7.2 (T-0075) added the rest, gate 1's rows on CI and packages in `.pro
 
 ## Comments
 
+- 2026-12-29: the user decided that the install pages change now, during the term. The words are in ADR-0019.
+- 2026-12-29: `cantus/__main__.py` stands in the path filter of `cross-platform-install.yml` at the wish of T-0080, whose repair concerns the way out of the program. The
+  jobs of today start the program through `cantus.cli.main` and do not run that file.
 - 2026-12-29, **what to change when `pillow` is no longer 13.0.0** (13.1.0 is planned for 2027-01-02). Then `main` (3.12 and 3.13) and `openhands` fail with
   "Written for pillow==13.0.0, installed: …". In `.github/workflows/supply-chain.yml`, when the new version is no longer in the advisory:
   1. delete the line `pillow==13.0.0:CVE-2026-137940` twice: in the block `&main-acknowledged` (it serves both entries of `main`) and in that of `openhands`;

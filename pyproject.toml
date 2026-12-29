@@ -107,7 +107,7 @@ openhands = [
     # uv resolution succeeds on the wider `requires-python = ">=3.10"`
     # surface (py3.10 / 3.11 / 3.13 see an empty extras group rather than an
     # unsatisfiable requirement). Users on those interpreters who want the
-    # openhands adapter must upgrade their interpreter to 3.12 first; the
+    # openhands adapter need an environment with Python 3.12; the
     # cantus.adapters.openhands lazy-import gate emits a clear ImportError
     # if the SDK is missing at runtime.
     "openhands>=1.16,<2; python_version >= '3.12' and python_version < '3.13'",

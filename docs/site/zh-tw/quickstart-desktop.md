@@ -6,7 +6,7 @@ Colab 目前暫停支援，說明見 [Colab 版 Quickstart](./quickstart.md)。
 
 ## 需求
 
-- 建議 Python 3.13，3.10 以上都可以用。用 3.10 到 3.12 建好的環境不必重做，但有些相依套件的安全修正不再支援 3.10。電腦上沒有 3.13 時，`uv` 會自動下載
+- 建議 Python 3.13，3.10 以上都可以用，但有些相依套件的安全修正不再支援 3.10。不必自己先裝 3.13：電腦上沒有時，下一項的 `uv` 會自動下載。已經用 3.10 到 3.12 跑起來的專案不必重做
 - 裝好 [`uv`](https://docs.astral.sh/uv/)：macOS 上用 `brew install uv`，多數系統用 `pipx install uv`，或是走[官方安裝程式](https://docs.astral.sh/uv/getting-started/installation/)
 - 一把來自模型供應商的 API key。這份教學用 OpenAI；其他每一家（雲端與本機）的同一套步驟，請看 [Quickstart（模型 API）](./quickstart-providers.md)。
 
