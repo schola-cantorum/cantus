@@ -62,3 +62,13 @@ Python 3.11, google-genai 0.3.0, anthropic 0.40.0: 174 passed in 3.20s; an unkno
 Python 3.11, google-genai 0.8.0, anthropic 0.125.0: 174 passed in 4.07s; an unknown finish reason is read, so cantus says error
 Python 3.13, google-genai 0.3.0, anthropic 0.40.0: 174 passed in 3.39s; an unknown finish reason is refused by the SDK (ValidationError)
 Python 3.13, google-genai 0.8.0, anthropic 0.125.0: 174 passed in 4.09s; an unknown finish reason is read, so cantus says error
+
+The versions between, asked for GenerateContentResponse.model_validate with the finish reason MISSING_THOUGHT_SIGNATURE (class or list: what types.FinishReason is):
+3.10.19 google-genai 0.4.0 pydantic 2.14.4 list| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.10.19 google-genai 0.5.0 pydantic 2.14.4 list| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.10.19 google-genai 0.6.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.10.19 google-genai 0.7.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.11.14 google-genai 0.4.0 pydantic 2.14.4 list| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.11.14 google-genai 0.5.0 pydantic 2.14.4 list| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.11.14 google-genai 0.6.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.11.14 google-genai 0.7.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: ValidationError

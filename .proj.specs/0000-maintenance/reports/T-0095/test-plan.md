@@ -69,7 +69,7 @@ the warning at every reason.
 
 ## Not in this ticket
 
-- **Bounds.** The newest are `anthropic` 2.25.0 and `google-genai` 3.12.0; the extras end below 1. An answer with a `finishReason` that the SDK does not know is refused by the SDK (`ValidationError`), in 0.7.2 too: 0.3 to 0.5 on every Python (0.4 and 0.5 measured by the coordinating session), and every version on Python 3.10. From 0.6 on, with Python 3.11 or later, it is read, and cantus says `error`. Nothing is changed here.
+- **Bounds.** The newest are `anthropic` 2.25.0 and `google-genai` 3.12.0; the extras end below 1. An answer with a `finishReason` that the SDK does not know is refused by the SDK (`ValidationError`), with cantus 0.7.2 as well: by google-genai 0.3 to 0.5 on every Python tried, and by all of 0.3 to 0.8 on Python 3.10 (`versions.txt`). From 0.6 on, with Python 3.11 or later, it is read, and cantus says `error`. Nothing is changed here.
 - **Tools over several turns with Gemini 3.** The API can end with `MISSING_THOUGHT_SIGNATURE`; cantus drops the signature, and I found no field for it in the 0.x SDK. `Agent` does not use the providers' own tools, so the README is not concerned.
 - MLX always reports `end_turn`, so it never warns. The fakes of OpenAI, Groq, dspy, langchain and openhands take every keyword as well: no fault known, not looked for.
 - A refusal of Claude comes as `error` with empty text, and `Agent` calls it `json_syntax`.
