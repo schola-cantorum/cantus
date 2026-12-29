@@ -19,6 +19,7 @@ every review and every deferral, which is why they are versioned rather than scr
     reports/<ticket-id>/test-plan.md   approved test plan table (workflow.md, stage 5)
     reports/<ticket-id>/stage6.md      stage-6 findings and dispositions
   _reports/<slug>.html
+  _reports/committee-<date>-<topic>/   committee record (workflow.md)
 .proj.tickets/
   NNNN-<epic-slug>/
     T-NNNN-<slug>.md
