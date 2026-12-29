@@ -47,3 +47,5 @@ Dropped: an `excepthook` that raises `SystemExit`, seconds in a test that can on
 **Second, `b127964`.** No P0, no P1, 5 P2. Fixed in the next commit, tests and one sentence of the CHANGELOG: nothing held the 5 s, nor the order in which the handlers change; what happens after 5 s was not said. The records follow. `cantus/` did not change again.
 
 **Third, `b258067`** (tests and one sentence). No P0, no P1, 4 P2: the order of that sentence and a docstring, changed in words only and not reviewed again; that Ctrl+C can cut a screenshot too, which stays in the ticket's contract items; `mutations.txt` was being written at that moment.
+
+**Fourth,** two phrases after the second crash was reported (CHANGELOG, a docstring of `cantus/cli.py`). No P0, no P1, 5 P2: four in a comment and in records, fixed. Dropped: 0.7.2's texts say that a crash of the app ends with status 1, without this exception; the same guide names the risk in N5, and it ends with 0.7.3.

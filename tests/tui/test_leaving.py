@@ -229,7 +229,7 @@ def test_it_ends_cleanly_while_openssl_is_at_work(how: str, key: str, status: in
         print(sys.platform, sys.version.split()[0], ssl.OPENSSL_VERSION, how, told[-1])
         assert result["pressed"], told
         assert (result["status"], result["settings"], result.get("screen", True), fatal) == (status, True, True, ""), (told, rest)
-        assert end in ("os._exit 1", "os._exit 0", "atexit 0"), told  # "atexit 1" is the way that crashed once (T-0080)
+        assert end in ("os._exit 1", "os._exit 0", "atexit 0"), told  # "atexit 1" is the way that was seen to crash (T-0080)
         if how == "q":
             assert rest.strip() == "", told
         elif sys.platform != "win32":

@@ -10,8 +10,10 @@ blocked_by: [T-0069]
 
 Since T-0069, OpenSSL works for `cantus tui` in a daemon thread. When the program ends while such a call goes on, the thread runs beside the end of Python and of OpenSSL. C1 of `review/security-T-0069.md` accepted that as LOW after 195 clean exits.
 
-It happened on 2026-12-27: run 52138128833 on `main`, job "leaving the TUI on ubuntu-latest, Python 3.13": status -11 (SIGSEGV) after `q`, 2.7 s, the terminal restored, the thread alive at `atexit`, the file of `faulthandler` empty.
+It happened on 2026-12-27: run 52138128833 on `main`, job "leaving the TUI on ubuntu-latest, Python 3.13", x86_64, Python 3.13.18, OpenSSL 3.5.5: status -11 (SIGSEGV) after `q`, 2.7 s, the terminal restored, the thread alive at `atexit`, the file of `faulthandler` empty.
 In the last 40 runs that is 1 of 95 exits on Linux with 3.13, and none on Linux with 3.10, macOS or Windows. 0.7.2 has it.
+
+A second one on 2026-12-29: run 52440877424 of T-0072, job "pytest on Python 3.12", Linux x86_64, Python 3.12.16, the same OpenSSL 3.5.5: status -11 in place of 1 after a crash of the app, 1.39 s, otherwise the same. So it is bound neither to 3.13 nor to `q`.
 
 No spec and no stage 3, decided 5 to 0 on 2026-12-29 by the committee that the user set up on 2026-12-28; stages 5 to 9 are kept. The ticket belongs into 0.7.3.
 
@@ -31,7 +33,7 @@ A program that calls `main()`, `run_tui()` or `IntrospectionClient` itself is ne
 
 ## 給使用者（zh-TW）
 
-按 `q` 離開 `cantus tui` 時，如果加密計算還沒做完，程式偶爾會在最後一刻當掉（Linux、Python 3.13，95 次中 1 次）。畫面已經恢復，也沒有資料遺失，但會看到當掉的訊息。
+按 `q` 離開 `cantus tui` 時，如果加密計算還沒做完，程式在極少數情況下會在最後一刻當掉。在 Linux 上看過兩次：一次在按 `q` 之後（Python 3.13），一次在程式自己出錯之後（Python 3.12）。畫面已經恢復，也沒有資料遺失，但會看到當掉的訊息。
 
 做完後，指令會先等一下；還沒算完就直接結束，不再經過會當掉的那一段。結束的狀態碼不變。
 
@@ -66,6 +68,6 @@ A program that calls `main()`, `run_tui()` or `IntrospectionClient` itself is ne
   - `cantus tui` ends up to 0.1 s later, only when TLS is still worked on. That needs a server or proxy with a very costly exchange (8192 bits or more in the measurements); with usual servers it was never seen. If a screenshot is being saved then, up to 5 s more.
   - In that case `atexit` functions of other packages do not run, for example those of a coverage tool. A hostile server can bring that about; nothing of cantus depends on it.
   - The cause was not found. A crash before `main()` returns would not be avoided.
-  - Python programs that call `main()`, `run_tui()` or the client keep the risk. It was seen once in 95 exits in CI, and not in 300 more. CI does not look for it any more (committee, 5 to 0).
+  - Python programs that call `main()`, `run_tui()` or the client keep the risk. It was seen twice in CI on Linux, with Python 3.12 and 3.13, once in 95 exits of the job that looks for it, and not in 300 more. CI does not look for it any more (committee, 5 to 0).
   - An installed `cantus` script imports the private name `cantus.cli._command`; the name has to stay.
 - Pull request 140. Open for others: `cross-platform-install.yml` does not run when only `cantus/__main__.py` changes (T-0072 owns the workflows).

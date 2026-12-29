@@ -606,7 +606,7 @@ def _command() -> NoReturn:
     """The `cantus` command: `main()`, and then the end of the process.
 
     When OpenSSL is still at work in a TLS thread of `cantus tui`, Python's clean-up must not run
-    beside it: there the program crashed once (T-0080). So the command waits a moment, and if the
+    beside it: there the program was seen to crash (T-0080). So the command waits a moment, and if the
     thread goes on it ends the process without that clean-up. A program that calls `main()` is not
     ended. The name has to stay: the scripts of installed versions import it.
     """

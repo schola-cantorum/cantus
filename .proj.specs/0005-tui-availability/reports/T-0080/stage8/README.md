@@ -1,7 +1,7 @@
 # T-0080, stage 8
 
 **Surface:** the installed `cantus` script and `python -m cantus`, in a pseudo-terminal (Linux, macOS) or a real console (Windows). `installed.py` drives them; its head says how. Each file names the commit, the wheel, `cantus.__file__`, Python, OpenSSL and the system.
-The build is `b127964`; after it no file of `cantus/` and no dependency changed. The control is `2580608`, version 0.7.2 with its close-out.
+The build is `b127964`; after it a few words of one docstring in `cantus/cli.py` changed, and no dependency. The control is `2580608`, version 0.7.2 with its close-out.
 
 | Run | Files | Result |
 |---|---|---|

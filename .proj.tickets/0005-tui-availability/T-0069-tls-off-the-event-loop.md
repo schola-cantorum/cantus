@@ -76,7 +76,7 @@ See the test plan.
     for a refresh over `https`, 0.2 to 0.3 % of a core. Nothing for `http`.
   - While a hostile `https` server or proxy is asked, one processor core is busy and data can be missing; the keys work.
   - A private method of anyio is overridden. If a later 4.x stops calling it, TLS is back on the event loop without a word to users; our tests fail.
-  - OpenSSL may still be at work when the program ends: seen 215 times on three systems, always clean; it cannot be ruled out that one ends badly. (2026-12-29: one did, on Linux; T-0080.)
+  - OpenSSL may still be at work when the program ends: seen 215 times on three systems, always clean; it cannot be ruled out that one ends badly. (2026-12-29: two did, on Linux; T-0080.)
 - 2026-12-27, the user on the first version's limit and its ban on renegotiation: 「都照建議，繼續做」. Both went with that version.
 - 2026-12-27, after the coordinating session's own check of `21d72a3` (the product held; its record is not in the repository): five tests more, for the lock, two clients, a call that ends after its event loop, and a reset in the handshake; four mutations more; two paths more in the workflow; texts. No change of `cantus/`.
   - **A3 at stage 8** (`stage8/leaving.txt`): the installed wheel of `a65ba75`, outside the checkout, on macOS with Python 3.13 and 3.10, 20 runs with `q` and with a crash, OpenSSL at work at the end of each: clean. On Linux and Windows A3 is shown by a stage-5 test in CI that runs the checkout, not by stage 8 (ADR-0018).

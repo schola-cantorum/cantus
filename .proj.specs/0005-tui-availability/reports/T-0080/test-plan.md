@@ -113,3 +113,4 @@ Product about 40 lines in `cli.py` and `__main__.py`, one word in `pyproject.tom
 - **New rows, all R:** 14, a file that a thread is saving is finished, and a thread that never started is not waited for; 15, Ctrl+C ends the command while its last output is stuck (POSIX); 16, `cantus -- tui`; 17, streams that are no usual ones. Further cases of row 5: the handler comes back when the wait fails, and the command in a thread that is not the main one, both asked for by the coordinating session.
 - **The sentence on both pages** is another one: it names the version, the condition and the `https://` proxy, and stands in a paragraph of its own.
 - Row 3 is one test with four cases, row 9 one with four and one with two.
+- **A second crash,** after the plan was settled: Python 3.12.16, after a crash of the app (the ticket has the run). "Measured" speaks of the first one only. Both ways out were in the plan already, rows 1 and 2; nothing in the design changes.
