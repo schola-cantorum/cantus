@@ -1,0 +1,20 @@
+# T-0084 stage 8, 2026-12-29: raw-head-probe.py on the wheel built from c2552ec (cantus/ unchanged since), installed in fresh environments
+# wheel sha256 debb3dc8d7554ca5f75a766e5ab1004eea3749a419ca35110c6b4d0a0ee804c6
+python 3.13.14 fastapi 0.169.1 cantus 0.7.2
+/tools                 right 200/405 content 0 notice 00 | none 401/405 content 0 notice 00 | wrong 401/405 content 0 notice 00 | host 400/400 content 0 notice 00 | origin 403/403 content 0 notice 00
+/skills                right 200/405 content 0 notice 22 | none 401/405 content 0 notice 22 | wrong 401/405 content 0 notice 22 | host 400/400 content 0 notice 00 | origin 403/403 content 0 notice 00
+/introspection/tools   right 200/405 content 0 notice 00 | none 401/405 content 0 notice 00 | wrong 401/405 content 0 notice 00 | host 400/400 content 0 notice 00 | origin 403/403 content 0 notice 00
+/introspection/skills  right 200/405 content 0 notice 22 | none 401/405 content 0 notice 22 | wrong 401/405 content 0 notice 22 | host 400/400 content 0 notice 00 | origin 403/403 content 0 notice 00
+/health                right 200/405 content 0 notice 00 | none 401/405 content 0 notice 00 | wrong 401/405 content 0 notice 00 | host 400/400 content 0 notice 00 | origin 403/403 content 0 notice 00
+/tools/add             right 405/405 content 0 notice 00 | none 405/405 content 0 notice 00 | wrong 405/405 content 0 notice 00 | host 400/400 content 0 notice 00 | origin 403/403 content 0 notice 00
+/skills/add            right 405/405 content 0 notice 22 | none 405/405 content 0 notice 22 | wrong 405/405 content 0 notice 22 | host 400/400 content 0 notice 00 | origin 403/403 content 0 notice 00
+answers that are not as expected: 0
+python 3.13.14 fastapi 0.170.1 cantus 0.7.2
+/tools                 right 200/200 content 0 notice 00 | none 401/401 content 0 notice 00 | wrong 401/401 content 0 notice 00 | host 400/400 content 0 notice 00 | origin 403/403 content 0 notice 00
+/skills                right 200/200 content 0 notice 22 | none 401/401 content 0 notice 22 | wrong 401/401 content 0 notice 22 | host 400/400 content 0 notice 00 | origin 403/403 content 0 notice 00
+/introspection/tools   right 200/200 content 0 notice 00 | none 401/401 content 0 notice 00 | wrong 401/401 content 0 notice 00 | host 400/400 content 0 notice 00 | origin 403/403 content 0 notice 00
+/introspection/skills  right 200/200 content 0 notice 22 | none 401/401 content 0 notice 22 | wrong 401/401 content 0 notice 22 | host 400/400 content 0 notice 00 | origin 403/403 content 0 notice 00
+/health                right 200/200 content 0 notice 00 | none 401/401 content 0 notice 00 | wrong 401/401 content 0 notice 00 | host 400/400 content 0 notice 00 | origin 403/403 content 0 notice 00
+/tools/add             right 405/405 content 0 notice 00 | none 405/405 content 0 notice 00 | wrong 405/405 content 0 notice 00 | host 400/400 content 0 notice 00 | origin 403/403 content 0 notice 00
+/skills/add            right 405/405 content 0 notice 22 | none 405/405 content 0 notice 22 | wrong 405/405 content 0 notice 22 | host 400/400 content 0 notice 00 | origin 403/403 content 0 notice 00
+answers that are not as expected: 0
