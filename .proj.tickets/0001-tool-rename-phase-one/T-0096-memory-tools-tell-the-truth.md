@@ -2,7 +2,7 @@
 id: T-0096
 title: The memory tools tell the model what they really do
 epic: 0001-tool-rename-phase-one
-status: todo
+status: review
 blocked_by: [T-0091]
 ---
 

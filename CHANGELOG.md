@@ -14,6 +14,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### 🐛 修復 (Fixed)
 
 - **離開 `cantus tui` 時，如果 TLS 計算還沒做完，指令不再做 Python 的收尾**，不論是按 `q`、程式當掉還是收到 SIGINT。以前極少數情況下會在最後以 SIGSEGV 當掉（在 Linux 上看過兩次，Python 3.12 與 3.13 各一次；0.7.2 也有這個風險），原因沒有找到。現在指令最多再等 0.1 秒讓計算做完，還沒做完就直接結束。不過，如果這時正在儲存畫面截圖，會先等它存完，最多等 5 秒；超過 5 秒，截圖檔可能不完整。畫面、已印出的文字與結束代碼都和以前一樣，但其他套件用 `atexit` 註冊的函式這時不會執行。通常是 `https` 的 server 或 proxy 要求很花時間的加密計算時，才會遇到這種情形。([#140])
+- **`AutoMemory` 的 `delete` 與 `str_replace`，給模型看的說明改成實情。** 以前 `delete` 說會把資料「標記為刪除」，其實它從來沒有刪除任何東西，只回傳查到幾筆；`str_replace` 也沒有說原本那筆不會被改掉。現在兩段說明都寫明這一點，並要求模型不要對使用者說資料已經刪除。這兩個 tool 做的事、名稱、參數與回傳值都沒有改變。模型仍可能說錯，所以請不要只靠這段說明來保護個人資料；真的要讓資料消失，做法見 [adapters 頁](docs/site/zh-tw/protocols/adapters.md)的「授權與 Memory 變更」。`expose_as_anthropic_memory_tool` 產生的 dict 裡，這兩個 command 的說明也一起更正。
 
 ### 🔒 安全性 (Security)
 
