@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -238,11 +239,11 @@ def test_the_page_says_what_can_still_happen_when_a_python_program_ends(page: st
     assert sentences in (_ROOT / page).read_text(encoding="utf-8").splitlines()
 
 
-# Every line with NO_PROXY, by how it begins: is it about a server on this computer and `cantus tui`, or about `curl`?
+# Where a page may speak of NO_PROXY: how the paragraph begins, and whom it is about.
 _NO_PROXY = {
     "docs/site/tui.md": {
         "A server started with `--auth-mode bearer`": "tui",
-        "| `cantus tui: error: the proxy settings": "tui",
+        "| `cantus tui: error: the proxy settings": "the line",
         "| `— down (server unreachable)` |": "tui",
         "| `/introspection timed out` |": "tui",
         "| `/introspection sent a compressed response` |": "tui",
@@ -252,7 +253,7 @@ _NO_PROXY = {
     },
     "docs/site/zh-tw/tui.md": {
         "如果 server 像[桌面版 quickstart]": "tui",
-        "| `cantus tui: error: the proxy settings": "tui",
+        "| `cantus tui: error: the proxy settings": "the line",
         "| `— down (server unreachable)` |": "tui",
         "| `/introspection timed out` |": "tui",
         "| `/introspection sent a compressed response` |": "tui",
@@ -265,29 +266,39 @@ _NO_PROXY = {
     "docs/site/zh-tw/quickstart-desktop.md": {"如果你的電腦有用 proxy": "tui"},
     "docs/site/protocols/serve.md": {
         "The calls that carry a token use": "curl",
-        "| `cantus serve: error: the proxy settings": "serve",
+        "| `cantus serve: error: the proxy settings": "the line",
     },
     "docs/site/zh-tw/protocols/serve.md": {
         "帶 token 的呼叫用": "curl",
-        "| `cantus serve: error: the proxy settings": "serve",
+        "| `cantus serve: error: the proxy settings": "the line",
     },
     "llms.txt": {"The read-only terminal dashboard": "tui"},
 }
+# What a sentence on `cantus tui` has to say: for which versions, or that it is about another computer.
+_FOR_WHOM = ("0.7.2 or older", "another computer", "0.7.2 以前（含）", "別台電腦")
+# Sentences that need none of that, because the one before them says it.
+_GO_ON = (
+    "Set `NO_PROXY` instead, as **To a proxy**",  # with an `http://` URL, whatever the server; the next one has the versions
+    "網址是 `http://` 開頭時，如果 proxy 不能用",
+)
 
 
 @pytest.mark.parametrize("page", list(_NO_PROXY))
-def test_what_a_page_says_of_no_proxy_names_the_version(page: str) -> None:
+def test_what_a_page_says_of_no_proxy_names_the_versions(page: str) -> None:
     """T-0086, row 22. From 0.7.3 on the TUI needs it for another computer only; `curl` always does."""
     kinds = _NO_PROXY[page]
     lines = [line for line in (_ROOT / page).read_text(encoding="utf-8").splitlines() if "NO_PROXY" in line]
     found = [next((start for start in kinds if line.startswith(start)), line[:80]) for line in lines]
-    assert found == list(kinds), "a line that nobody has sorted, or one that is gone"
+    assert found == list(kinds), "a paragraph that nobody has sorted, or one that is gone"
     for line, start in zip(lines, found, strict=True):
         if kinds[start] == "tui":
-            assert "0.7.2" in line and "0.7.3" in line, start
+            assert "0.7.3" in line, start
+            sentences = [one for one in re.split(r"(?<=[.:]) (?=[A-Z])|(?<=。)", line) if "NO_PROXY" in one]
+            assert [one for one in sentences if not any(word in one for word in (*_FOR_WHOM, *_GO_ON))] == []
         elif kinds[start] == "curl":  # whole by itself: what the pages say of the TUI does not hold for it
-            assert "NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1" in line, start
+            assert "`export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1`" in line, start
             assert "To a proxy" not in line and "「送到 proxy」" not in line, start
+            assert "`127.0.0.1`" in line and "`localhost`" in line, start
 
 
 @pytest.mark.parametrize(
@@ -299,6 +310,7 @@ def test_what_a_page_says_of_no_proxy_names_the_version(page: str) -> None:
                 "From version 0.7.3 on, `localhost` means `127.0.0.1` first",
                 "a program on `[::1]` still gets the token as long as every attempt of the TUI at `127.0.0.1` was refused",
                 "one refresh takes about 8 seconds",
+                "for `http://[::1]:8765` in version 0.7.2 or older add `::1`",
                 "write `http://[::1]:8765`",
                 "`ssh -L`",
             ],
@@ -308,7 +320,8 @@ def test_what_a_page_says_of_no_proxy_names_the_version(page: str) -> None:
             [
                 "從 0.7.3 起，`localhost` 代表先連 `127.0.0.1`",
                 "只要 TUI 對 `127.0.0.1` 的嘗試都被拒絕，`[::1]` 上的程式仍會收到 token",
-                "更新一次約 8 秒",
+                "刷新一次約 8 秒",
+                "在 0.7.2 以前（含）的版本用 `http://[::1]:8765` 時，要加 `::1`",
                 "寫 `http://[::1]:8765`",
                 "`ssh -L`",
             ],

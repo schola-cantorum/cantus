@@ -175,7 +175,7 @@ $env:CANTUS_SERVE_BEARER_TOKEN = "<token>"
 set CANTUS_SERVE_BEARER_TOKEN=<token>
 ```
 
-If your computer uses a proxy and you have version 0.7.2, set `NO_PROXY` first, as **To a proxy** on the [Terminal UI page](./tui.md#the-three-authentication-modes) says: there the proxy can receive the token, even when the server is on your own computer. From version 0.7.3 on that is not needed. Now install the extra and start the dashboard:
+If your computer uses a proxy and you have version 0.7.2 or older, set `NO_PROXY` first, as **To a proxy** on the [Terminal UI page](./tui.md#the-three-authentication-modes) says: there the proxy can receive the token, even when the server is on your own computer. From version 0.7.3 on that is not needed. Now install the extra and start the dashboard:
 
 ```bash
 uv pip install "cantus-agent[tui]"
