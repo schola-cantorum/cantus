@@ -1,0 +1,178 @@
+--- a/cantus/tui/_crash.py
++++ b/cantus/tui/_crash.py
+@@ -8,16 +8,26 @@
+ 
+ from __future__ import annotations
+ 
++import os
+ import re
+ import sys
+-from contextlib import suppress
++from collections.abc import Iterator
++from contextlib import contextmanager, suppress
+ from typing import Any
+ 
+ import rich
+ from rich.console import Console
+ from rich.segment import Segments
+-from rich.traceback import Traceback
++from rich.text import Text
++from rich.traceback import Trace, Traceback
++from textual.css.stylesheet import StylesheetParseError
++from textual.css.tokenizer import TokenError
+ 
++from cantus.tui._text import CUT, LINE_LIMIT, NO_MASK, VALUE_LIMIT, Mask, _escape
++
++MESSAGE_LIMIT = 10_000
++REPORT_LIMIT = 50_000  # all messages together
++
+ LEFT_OUT = "cantus tui: error: the app crashed, and the report was left out because it could show the token"
+ 
+ # Textual's note below a report, in markup. The rest of it names a command that shows the other reports.
+@@ -37,7 +47,7 @@
+     return module.split(".")[0] == "textual" and module not in ("textual._callback", "textual.worker")
+ 
+ 
+-def report(console: Console) -> Segments | str:
++def report(console: Console, mask: Mask = NO_MASK) -> Segments | str:
+     """The report of the exception that is being handled, as it will be printed; :data:`LEFT_OUT` if there can be none.
+ 
+     It is drawn here and not at the end, where a failure would leave the app without any.
+@@ -45,24 +55,126 @@
+     with suppress(Exception):
+         kind, error, frames = sys.exc_info()
+         assert kind is not None and error is not None
+-        trace = Traceback.extract(kind, error, frames, show_locals=False)
+-        if kind.__module__.startswith("textual.") and hasattr(error, "__rich__"):
+-            trace.stacks[0].exc_value = _drawing(error)
++        with _no_circle(error) as chain:
++            trace = Traceback.extract(kind, error, frames, show_locals=False)
++        for stack, one in zip(trace.stacks, chain):  # a group is the last that Rich follows
++            if isinstance(one, (TokenError, StylesheetParseError)):
++                stack.exc_value = _css(one, mask)
++        _Cleaner(mask).trace(trace)
+         shown = Traceback(trace, width=None, suppress=[rich])
+         return Segments(list(console.render(shown, console.options)))
+     return LEFT_OUT
+ 
+ 
+-def _drawing(error: BaseException) -> str:
+-    """What one of Textual's errors draws of itself, as text without boxes.
++class _Plain(Text):
++    """A message as Rich shall print it: without colours. To find them, Rich can need very long for a short text."""
+ 
+-    Only that says where a mistake in the CSS of a subclass is: the message can be the address of an object.
++    def copy(self) -> _Plain:
++        return _Plain(self.plain, no_wrap=self.no_wrap)
++
++    def highlight_regex(self, *_: Any, **__: Any) -> int:
++        return 0
++
++    def rstrip(self) -> _Plain:  # type: ignore[override]
++        """Rich takes the line of a ``SyntaxError`` for a string."""
++        return self
++
++
++def _clean(message: object, mask: Mask, limit: int) -> str:
++    """Masked, then escaped as on the screen, then cut. Line breaks stay."""
++    shown, left = [], limit + 1
++    for line in mask.everywhere(str(message))[: limit + 1].expandtabs().split("\n"):
++        left -= 1  # the line break in front
++        part, cut = _escape(line, max(left, 0))
++        shown.append(part)
++        left -= len(part)
++        if cut or left < 0:
++            return "\n".join(shown) + CUT
++    return "\n".join(shown)
++
++
++class _Cleaner:
++    """Cleans every message of a report. When they are long and many the later ones get :data:`LINE_LIMIT` each."""
++
++    def __init__(self, mask: Mask) -> None:
++        self.mask, self.left = mask, REPORT_LIMIT
++
++    def text(self, message: object, limit: int = MESSAGE_LIMIT) -> _Plain:
++        shown = _clean(message, self.mask, max(min(limit, self.left), LINE_LIMIT))
++        self.left -= len(shown)
++        return _Plain(shown)
++
++    def trace(self, trace: Trace) -> None:
++        for stack in trace.stacks:
++            stack.exc_value = self.text(stack.exc_value) if stack.syntax_error is None else ""  # type: ignore[assignment]
++            notes: list[Any] = []
++            left = MESSAGE_LIMIT  # for all notes of an exception together: Rich repeats them for each cause
++            for note in stack.notes:
++                if left <= 0:
++                    notes.append(_Plain(CUT))
++                    break
++                notes.append(self.text(note, left))
++                left -= len(notes[-1]) + 1
++            stack.notes = notes
++            if (wrong := stack.syntax_error) is not None:
++                line = _clean(wrong.line.rstrip(), self.mask, VALUE_LIMIT)
++                before = _clean(wrong.line[: max(0, wrong.offset - 1)], self.mask, VALUE_LIMIT)
++                wrong.offset = len(os.path.commonprefix([line, before])) + 1
++                wrong.line, wrong.msg = _Plain(line), self.text(wrong.msg)  # type: ignore[assignment]
++            for member in stack.exceptions:
++                self.trace(member)
++
++
++def _css(error: TokenError | StylesheetParseError, mask: Mask) -> str:
++    """Where mistakes in CSS are and what is wrong. Textual's drawing cuts lines before the token can be masked."""
++    if isinstance(error, TokenError):
++        found = [(error.read_from, error.start, str(error), error.code)]
++    else:
++        found = []
++        for token, message in dict.fromkeys(one for rule in error.errors.rules for one in rule.errors):
++            at = token.referenced_by or token
++            found.append((token.read_from, (at.location[0] + 1, at.location[1] + 1), str(message), at.code))
++    shown = [""]
++    for (path, variable), (line, column), message, code in found[:10]:
++        place = f"{path} in {variable}" if path and variable else path or variable or "<unknown>"
++        # Without the tags of markup, and masked in front of that as well: they can stand inside the token.
++        said = re.sub(r"\[/?[bi]?\]", "", mask.everywhere(message))
++        shown += [f"{_clean(place, mask, VALUE_LIMIT)}:{line}:{column}", _clean(said, mask, VALUE_LIMIT)]
++        shown += [_clean(one.strip(), mask, VALUE_LIMIT) for one in code.splitlines()[line - 1 : line]]
++    if len(found) > 10:
++        shown.append(f"{len(found) - 10} more")
++    return "\n".join(shown)
++
++
++@contextmanager
++def _no_circle(error: BaseException) -> Iterator[list[BaseException]]:
++    """The exceptions that Rich will follow, without the link that leads back to one of them: it would go on for ever.
++
++    The link is put back at the end; whoever looks at the exceptions meanwhile does not see it.
+     """
+-    wide = Console(width=1000, color_system=None, legacy_windows=False)
+-    with wide.capture() as drawn:
+-        wide.print(error)
+-    lines = (re.sub(r"[\u2500-\u257f]", "", line).strip() for line in drawn.get().splitlines())
+-    return "\n".join(line for line in lines if line)
++    chain = [error]
++    seen = {id(error)}
++    while True:
++        at = chain[-1]
++        if at.__cause__ is not None and at.__cause__ is not at:
++            link, following = "__cause__", at.__cause__
++        elif at.__context__ is not None and not at.__suppress_context__:
++            link, following = "__context__", at.__context__
++        else:
++            yield chain
++            return
++        if id(following) in seen:
++            break
++        seen.add(id(following))
++        chain.append(following)
++    suppressed = at.__suppress_context__
++    try:
++        setattr(at, link, None)
++        at.__suppress_context__ = True
++        yield chain
++    finally:
++        setattr(at, link, following)
++        at.__suppress_context__ = suppressed
+ 
+ 
+ class LastWords(Console):
