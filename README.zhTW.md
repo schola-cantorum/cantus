@@ -58,7 +58,7 @@ uv pip install git+https://github.com/schola-cantorum/cantus@main
 uv pip install git+https://github.com/schola-cantorum/cantus@<commit-sha>
 ```
 
-Runtime extras（Gemma 4 + transformers + bitsandbytes）在 Python 3.15 上裝不起來：它需要的 `outlines-core` 沒有 3.15 的現成版本，自行建置也失敗（在 macOS 上試過）。請用上面建立的 3.13 環境安裝：
+Runtime extras（Gemma 4 + transformers + bitsandbytes）在 Python 3.15 上裝不起來，在 3.14 上只能用 `uv` 裝，用 `pip` 會失敗：它需要的 `outlines-core` 在那裡建置失敗（在 macOS 上試過）。請用上面建立的 3.13 環境安裝：
 
 ```bash
 uv pip install "cantus-agent[runtime]==0.7.2"

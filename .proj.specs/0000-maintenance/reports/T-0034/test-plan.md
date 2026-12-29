@@ -65,6 +65,21 @@ Recommendation: **A1.**
 | 5 | R | `llms.txt` | It recommends 3.13, says that 3.10 or newer works, and says on which versions `runtime` does not install | T-0072's points | the same words as the README's advice; mutations: 3.12 recommended; the sentence on `runtime` taken out |
 | 6 | P | prose | ADR-0019, `CHANGELOG.md`, README (both languages), `llms.txt`: true and the same about `runtime` on 3.14 and 3.15; the CHANGELOG says what the raised bounds repair | T-0072's points | judged at stage 6 |
 
+## Found by the red run, after the settlement
+
+Run 52475245113 on `db66328` failed in six tests, three more than the plan foresaw, and then broke off. The committee has not seen this section; the coordinating session asked for the causes and their repair.
+
+| What failed | Cause, shown by | Repair |
+|---|---|---|
+| Discord's Ctrl-C; `cantus serve` after Ctrl-C (status -2); `/included` | as measured before the plan | rows 3 and 4 |
+| `test_bounds.py::test_the_worst_graphs_and_traces_take_less_than_a_second` | `pytest-cov` before 7.0 also measures the interpreters that a test starts. Same environment: under a second with `--no-cov`, over it with 4.0.0, 5.0.0 and 6.3.0, under it with 7.0.0. The limit stays | `pytest-cov>=7.0` in `dev`; one more case in row 3 |
+| the end of the run: "Can't combine statement coverage data with branch data", status 3. The job would have been red without a failing test | the same: such an interpreter in another folder does not find cantus's coverage settings | the same |
+| two tests of `test_nvidia_adapter.py` | the order. `tests/test_factory.py` took the real `providers.openai` out of `sys.modules`, and its class was made a second time. pytest 7.0.0 runs that file before `tests/providers`, today's after it; in that order they fail with today's packages too | row 7 |
+
+| # | Kind | Seam | Test intent | Criterion | Boundary conditions |
+|---|---|---|---|---|---|
+| 7 | R | `tests/test_factory.py` | after a fake provider module the real one is back | the suite does not depend on its order | red first: `test_factory.py` before `test_nvidia_adapter.py`, both packages sets; mutation: not put back |
+
 ## Stage 8
 
 - CI: the job red on the commit before the bounds, green after; its log names the versions.
@@ -77,6 +92,19 @@ Recommendation: **A1.**
 ## Costs and risks to name when the merge is asked for
 
 - One more job of about 11 to 15 minutes in each run, beside the others.
+- `cantus-agent[all]` includes `dev`, so whoever installs it with an old `pytest-cov` or `pyyaml` gets newer ones.
 - An upgrade of `cantus-agent[serve]` brings newer `websockets` and `uvicorn` to old environments; a project that holds `websockets` below 14.1 for another package cannot install the new version beside it.
 - The job is red when an old version vanishes from PyPI or stops building; then a bound is raised.
 - It tests the lowest versions together and the newest together, nothing between.
+
+## Coverage report
+
+| Rows | Tests | Measured coverage | Uncovered, and why |
+|---|---|---|---|
+| 1, 1b | `test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions`, `test_lowest_versions.py` | 8 and 5 mutations, all caught (`mutations.txt`) | that GitHub runs the job as written: the runs in CI |
+| 2 | the job itself | red on `db66328`, green after | a bound that is too low for something no test uses |
+| 3 | `test_distribution_config.py::test_a_bound_starts_where_the_package_works` | 4 mutations, all caught | |
+| 4 | `test_host_check.py`, on FastAPI 0.115.0 and 0.170.1 | 4 mutations, all caught | versions between; the change at 0.137.0 was measured before the plan |
+| 5 | `test_quickstart_environment.py::test_llms_txt_gives_the_same_advice` | 2 mutations, all caught | |
+| 6 | - | stage 6 | |
+| 7 | `test_factory.py::test_the_real_module_is_back_after_a_fake_one` | 1 mutation, caught | other files that change `sys.modules` |

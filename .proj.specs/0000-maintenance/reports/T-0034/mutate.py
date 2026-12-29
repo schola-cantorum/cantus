@@ -1,0 +1,82 @@
+"""Each deliberate change alone, in a copy of the working tree, against the test that must see it (T-0034).
+
+    python mutate.py <empty folder for the copies> <python with today's packages> <python on the lowest bounds>
+"""
+import re
+import shutil
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[4]
+work, new, low = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+WF, PP, SC, G = ".github/workflows/test.yml", "pyproject.toml", "scripts/lowest_versions.py", "tests/test_guardrail_config.py"
+JOB, BOUND, HOST = f"{G}::test_the_suite_also_runs_on_the_lowest_declared_versions", "tests/test_distribution_config.py", "tests/serve/test_host_check.py"
+INSTALL = 'uv pip install --system --resolution lowest-direct -e ".[dev,serve,providers,tui,huggingface]"'
+LOOKUP = "        return self._route_demands_credential(scope)\n"
+CASES = [
+    ("1 the option taken out", WF, INSTALL, INSTALL.replace("--resolution lowest-direct ", ""), JOB, new),
+    ("1 an extra taken out", WF, INSTALL, INSTALL.replace(",tui", ""), JOB, new),
+    ("1 Python 3.13", WF, '          python-version: "3.10"\n\n      - name: Set up uv\n        uses: astral-sh/setup-uv@v8.1.0\n        with:\n          enable-cache: false\n\n      - name: Install the lowest', None, JOB, new),
+    ("1 || true after pytest", WF, "LOWEST-PYTEST", "        run: pytest || true\n", JOB, new),
+    ("1 another interpreter for pytest", WF, "LOWEST-PYTEST", "        run: core/bin/python -m pytest\n", JOB, new),
+    ("1 the comparison and the imports taken out", WF, "        run: python scripts/lowest_versions.py dev serve providers tui huggingface\n", "        run: python --version\n", JOB, new),
+    ("1 the core alone taken out", WF, "          core/bin/python scripts/lowest_versions.py --core\n", "", JOB, new),
+    ("1 the job may fail", WF, "    name: pytest on the lowest declared versions, Python 3.10\n", "    name: pytest on the lowest declared versions, Python 3.10\n    continue-on-error: true\n", JOB, new),
+    ("1b no comparison", SC, "elif _release(installed) != _release(bound) and name not in lifted:", "elif False:", "tests/test_lowest_versions.py", new),
+    ("1b LIFTED may be out of date", SC, "elif _release(installed) == _release(bound) and name in lifted:", "elif False:", "tests/test_lowest_versions.py", new),
+    ("1b no import", SC, "            importlib.import_module(", "            str(", "tests/test_lowest_versions.py", new),
+    ("1b a missing package is passed over", SC, '            found.append(f"{name} is not installed")\n', "", "tests/test_lowest_versions.py", new),
+    ("1b always status 0", SC, "return 1 if found or not bounds else 0", "return 0", "tests/test_lowest_versions.py", new),
+    ("3 websockets", PP, '"websockets>=14.1"', '"websockets>=13"', BOUND, new),
+    ("3 uvicorn", PP, '"uvicorn>=0.30.3,<1"', '"uvicorn>=0.30,<1"', BOUND, new),
+    ("3 pyyaml", PP, '"pyyaml>=6.0.2"', '"pyyaml>=6"', BOUND, new),
+    ("3 pytest-cov", PP, '"pytest-cov>=7.0"', '"pytest-cov>=4.0"', BOUND, new),
+    ("4 the guard lets it through, today's FastAPI", "cantus/serve/_guard.py", LOOKUP, "        return True\n", HOST, new),
+    ("4 the guard lets it through, lowest FastAPI", "cantus/serve/_guard.py", LOOKUP, "        return True\n", HOST, low),
+    ("4 the guard never leaves it to the route, lowest FastAPI", "cantus/serve/_guard.py", LOOKUP, "        return False\n", HOST, low),
+    ("4 no credential check, lowest FastAPI", "cantus/serve/security.py", "    raise HTTPException(\n        status_code=status.HTTP_401_UNAUTHORIZED,", "    return\n    raise HTTPException(\n        status_code=status.HTTP_401_UNAUTHORIZED,", HOST, low),
+    ("5 llms.txt recommends 3.12", "llms.txt", "Python 3.13 is recommended", "Python 3.12 is recommended", "tests/docs/test_quickstart_environment.py", new),
+    ("5 llms.txt without the words on runtime", "llms.txt", "; use Python 3.13 or older: on 3.15 it does not install, on 3.14 not with plain `pip`", "", "tests/docs/test_quickstart_environment.py", new),
+    ("factory: the real module is not put back", "tests/test_factory.py", "        sys.modules[name] = real\n", "        del sys.modules[name]\n", "tests/test_factory.py tests/providers/test_nvidia_adapter.py", new),
+]
+TESTS = sorted({(t, p) for *_, t, p in CASES if "::" not in t})
+CASES = [("control", None, None, None, t, p) for t, p in [(JOB, new), *TESTS]] + CASES
+
+
+def one(numbered: tuple) -> str:
+    number, (name, file, old, text, tests, python) = numbered
+    copy = work / str(number)
+    tracked = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True).stdout.decode().split("\0")
+    for path in filter(None, tracked):
+        if path.startswith((".proj", "docs/codegraph", "assets", "docs/interactive")):
+            continue
+        (copy / path).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / path, copy / path)
+    subprocess.run("git init -q && git add -A", shell=True, cwd=copy, check=True)  # some tests list the tracked files
+    if file:
+        source = (copy / file).read_text(encoding="utf-8")
+        if old == "LOWEST-PYTEST":
+            head, tail = source.split("  lowest:\n")
+            changed = head + "  lowest:\n" + tail.replace("        run: pytest\n", text, 1)
+        else:
+            text = old.replace("3.10", "3.13") if text is None else text
+            assert source.count(old) == 1, (name, source.count(old))
+            changed = source.replace(old, text)
+        assert changed != source, name
+        (copy / file).write_text(changed, encoding="utf-8")
+    done = subprocess.run(
+        [python, "-m", "pytest", "-q", "--no-cov", "-p", "no:cacheprovider", *tests.split()],
+        cwd=copy, capture_output=True, text=True, env={"PYTHONPATH": str(copy), "PATH": f"{Path(python).parent}:/usr/bin:/bin"},
+    )
+    shutil.rmtree(copy)  # a tree that this script made
+    out = done.stdout.splitlines()
+    last = re.sub(r"=+", "", out[-1]).strip()
+    failed = [x[7:200] for x in out if x.startswith("FAILED ")]
+    ok = done.returncode == 0 if name == "control" else bool(failed) and " error" not in last
+    return "\n".join([f"{'ok ' if ok else 'BAD'} {name} [{tests if name == 'control' else file}] | {last}", *(f"      {x}" for x in failed)])
+
+
+with ThreadPoolExecutor(4) as pool:
+    print(*pool.map(one, enumerate(CASES)), sep="\n")

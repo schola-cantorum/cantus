@@ -1,0 +1,127 @@
+# T-0034 mutations, 2026-12-29, macOS arm64: mutate.py on the working tree committed with this file. Today's packages on Python 3.15.3; "lowest" on 3.10.19.
+# 7 controls pass, 24 changes are caught.
+ok  control [tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions] | 1 passed in 0.15s
+ok  control [tests/docs/test_quickstart_environment.py] | 37 passed in 0.15s
+ok  control [tests/serve/test_host_check.py] | 166 passed, 120 warnings in 2.78s
+ok  control [tests/serve/test_host_check.py] | 166 passed, 121 warnings in 3.61s
+ok  control [tests/test_distribution_config.py] | 14 passed in 0.99s
+ok  control [tests/test_factory.py tests/providers/test_nvidia_adapter.py] | 42 passed in 0.51s
+ok  control [tests/test_lowest_versions.py] | 15 passed in 0.08s
+ok  1 the option taken out [.github/workflows/test.yml] | 1 failed in 0.19s
+      tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions
+ok  1 an extra taken out [.github/workflows/test.yml] | 1 failed in 0.18s
+      tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions
+ok  1 Python 3.13 [.github/workflows/test.yml] | 1 failed in 0.20s
+      tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions
+ok  1 || true after pytest [.github/workflows/test.yml] | 1 failed in 0.18s
+      tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions
+ok  1 another interpreter for pytest [.github/workflows/test.yml] | 1 failed in 0.21s
+      tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions
+ok  1 the comparison and the imports taken out [.github/workflows/test.yml] | 1 failed in 0.22s
+      tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions
+ok  1 the core alone taken out [.github/workflows/test.yml] | 1 failed in 0.21s
+      tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions
+ok  1 the job may fail [.github/workflows/test.yml] | 1 failed in 0.18s
+      tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions
+ok  1b no comparison [scripts/lowest_versions.py] | 2 failed, 13 passed in 0.12s
+      tests/test_lowest_versions.py::test_a_dependency_away_from_its_bound_is_named[another minor]
+      tests/test_lowest_versions.py::test_a_dependency_away_from_its_bound_is_named[another patch]
+ok  1b LIFTED may be out of date [scripts/lowest_versions.py] | 1 failed, 14 passed in 0.11s
+      tests/test_lowest_versions.py::test_a_dependency_away_from_its_bound_is_named[no longer lifted]
+ok  1b no import [scripts/lowest_versions.py] | 1 failed, 14 passed in 0.11s
+      tests/test_lowest_versions.py::test_a_package_that_cannot_be_imported_is_named
+ok  1b a missing package is passed over [scripts/lowest_versions.py] | 1 failed, 14 passed in 0.12s
+      tests/test_lowest_versions.py::test_a_dependency_away_from_its_bound_is_named[missing]
+ok  1b always status 0 [scripts/lowest_versions.py] | 2 failed, 13 passed in 0.12s
+      tests/test_lowest_versions.py::test_a_problem_ends_the_script_with_1[found1]
+      tests/test_lowest_versions.py::test_the_core_has_no_lifted_package_and_runs_a_tool
+ok  3 websockets [pyproject.toml] | 1 failed, 13 passed in 0.91s
+      tests/test_distribution_config.py::test_a_bound_starts_where_the_package_works[serve-websockets-14.0-14.1]
+ok  3 uvicorn [pyproject.toml] | 1 failed, 13 passed in 0.94s
+      tests/test_distribution_config.py::test_a_bound_starts_where_the_package_works[serve-uvicorn-0.30.2-0.30.3]
+ok  3 pyyaml [pyproject.toml] | 1 failed, 13 passed in 0.86s
+      tests/test_distribution_config.py::test_a_bound_starts_where_the_package_works[dev-pyyaml-6.0.1-6.0.2]
+ok  3 pytest-cov [pyproject.toml] | 1 failed, 13 passed in 0.97s
+      tests/test_distribution_config.py::test_a_bound_starts_where_the_package_works[dev-pytest-cov-6.3.0-7.0.0]
+ok  4 the guard lets it through, today's FastAPI [cantus/serve/_guard.py] | 24 failed, 142 passed, 120 warnings in 3.82s
+      tests/serve/test_host_check.py::test_a_route_opened_by_a_flag_keeps_the_host_check_for_relayed_requests[dashboard_requires_auth-/tools]
+      tests/serve/test_host_check.py::test_a_route_opened_by_a_flag_keeps_the_host_check_for_relayed_requests[dashboard_requires_auth-/health]
+      tests/serve/test_host_check.py::test_a_route_opened_by_a_flag_keeps_the_host_check_for_relayed_requests[dashboard_requires_auth-/events]
+      tests/serve/test_host_check.py::test_a_route_opened_by_a_flag_keeps_the_host_check_for_relayed_requests[introspection_requires_auth-/introspection/tools]
+      tests/serve/test_host_check.py::test_relayed_requests_without_a_credential_to_ungated_paths_meet_the_host_check[GET-/nope]
+      tests/serve/test_host_check.py::test_relayed_requests_without_a_credential_to_ungated_paths_meet_the_host_check[GET-/tools/add]
+      tests/serve/test_host_check.py::test_relayed_requests_without_a_credential_to_ungated_paths_meet_the_host_check[GET-/extra]
+      tests/serve/test_host_check.py::test_a_credential_exempts_a_relayed_request_where_the_route_lookup_is_blind[/included]
+      tests/serve/test_host_check.py::test_a_credential_exempts_a_relayed_request_where_the_route_lookup_is_blind[/extra-param]
+      tests/serve/test_host_check.py::test_a_relayed_websocket_needs_a_credential_or_an_allowed_host
+      tests/serve/test_host_check.py::test_an_overridden_require_auth_does_not_exempt_a_route
+      tests/serve/test_host_check.py::test_an_unset_secret_accepts_no_credential
+      tests/serve/test_host_check.py::test_the_first_matching_route_decides_whatever_its_type
+      tests/serve/test_host_check.py::test_a_relayed_websocket_is_host_checked_even_if_its_route_lists_require_auth
+      tests/serve/test_host_check.py::test_a_relayed_request_without_a_credential_to_a_channel_outside_channels_is_host_checked
+      tests/serve/test_host_check.py::test_a_route_whose_matcher_raises_counts_as_demanding_no_credential
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[name]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[unix-socket]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[unspecified-v4]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[unspecified-v6]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[mapped-unspecified]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[empty]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[non-string-host]
+      tests/serve/test_host_check.py::test_the_advice_follows_the_forwarding_header_not_the_connection_address
+ok  4 the guard lets it through, lowest FastAPI [cantus/serve/_guard.py] | 23 failed, 143 passed, 121 warnings in 4.56s
+      tests/serve/test_host_check.py::test_a_route_opened_by_a_flag_keeps_the_host_check_for_relayed_requests[dashboard_requires_auth-/tools]
+      tests/serve/test_host_check.py::test_a_route_opened_by_a_flag_keeps_the_host_check_for_relayed_requests[dashboard_requires_auth-/health]
+      tests/serve/test_host_check.py::test_a_route_opened_by_a_flag_keeps_the_host_check_for_relayed_requests[dashboard_requires_auth-/events]
+      tests/serve/test_host_check.py::test_a_route_opened_by_a_flag_keeps_the_host_check_for_relayed_requests[introspection_requires_auth-/introspection/tools]
+      tests/serve/test_host_check.py::test_relayed_requests_without_a_credential_to_ungated_paths_meet_the_host_check[GET-/nope]
+      tests/serve/test_host_check.py::test_relayed_requests_without_a_credential_to_ungated_paths_meet_the_host_check[GET-/tools/add]
+      tests/serve/test_host_check.py::test_relayed_requests_without_a_credential_to_ungated_paths_meet_the_host_check[GET-/extra]
+      tests/serve/test_host_check.py::test_a_credential_exempts_a_relayed_request_where_the_route_lookup_is_blind[/extra-param]
+      tests/serve/test_host_check.py::test_a_relayed_websocket_needs_a_credential_or_an_allowed_host
+      tests/serve/test_host_check.py::test_an_overridden_require_auth_does_not_exempt_a_route
+      tests/serve/test_host_check.py::test_an_unset_secret_accepts_no_credential
+      tests/serve/test_host_check.py::test_the_first_matching_route_decides_whatever_its_type
+      tests/serve/test_host_check.py::test_a_relayed_websocket_is_host_checked_even_if_its_route_lists_require_auth
+      tests/serve/test_host_check.py::test_a_relayed_request_without_a_credential_to_a_channel_outside_channels_is_host_checked
+      tests/serve/test_host_check.py::test_a_route_whose_matcher_raises_counts_as_demanding_no_credential
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[name]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[unix-socket]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[unspecified-v4]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[unspecified-v6]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[mapped-unspecified]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[empty]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[non-string-host]
+      tests/serve/test_host_check.py::test_the_advice_follows_the_forwarding_header_not_the_connection_address
+ok  4 the guard never leaves it to the route, lowest FastAPI [cantus/serve/_guard.py] | 11 failed, 155 passed, 121 warnings in 4.07s
+      tests/serve/test_host_check.py::test_a_relayed_request_to_a_gated_route_is_left_to_the_route
+      tests/serve/test_host_check.py::test_the_route_is_looked_up_with_the_root_path_removed
+      tests/serve/test_host_check.py::test_a_credential_exempts_a_relayed_request_where_the_route_lookup_is_blind[/included]
+      tests/serve/test_host_check.py::test_under_a_root_path_a_relayed_request_with_a_credential_runs
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[name]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[unix-socket]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[unspecified-v4]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[unspecified-v6]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[mapped-unspecified]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[empty]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[non-string-host]
+ok  4 no credential check, lowest FastAPI [cantus/serve/security.py] | 12 failed, 154 passed, 121 warnings in 3.76s
+      tests/serve/test_host_check.py::test_a_relayed_request_to_a_gated_route_is_left_to_the_route
+      tests/serve/test_host_check.py::test_the_route_is_looked_up_with_the_root_path_removed
+      tests/serve/test_host_check.py::test_a_credential_exempts_a_relayed_request_where_the_route_lookup_is_blind[/included]
+      tests/serve/test_host_check.py::test_an_unset_secret_accepts_no_credential
+      tests/serve/test_host_check.py::test_under_a_root_path_a_relayed_request_with_a_credential_runs
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[name]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[unix-socket]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[unspecified-v4]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[unspecified-v6]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[mapped-unspecified]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[empty]
+      tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[non-string-host]
+ok  5 llms.txt recommends 3.12 [llms.txt] | 1 failed, 36 passed in 0.17s
+      tests/docs/test_quickstart_environment.py::test_llms_txt_gives_the_same_advice
+ok  5 llms.txt without the words on runtime [llms.txt] | 1 failed, 36 passed in 0.15s
+      tests/docs/test_quickstart_environment.py::test_llms_txt_gives_the_same_advice
+ok  factory: the real module is not put back [tests/test_factory.py] | 3 failed, 39 passed in 0.42s
+      tests/test_factory.py::test_the_real_module_is_back_after_a_fake_one
+      tests/providers/test_nvidia_adapter.py::test_nvidia_is_subclass_of_openai_chat_model
+      tests/providers/test_nvidia_adapter.py::test_nvidia_does_not_override_chat_or_stream

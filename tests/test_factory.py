@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import sys
 import types
 from typing import Any
@@ -27,14 +28,33 @@ class _FakeAdapter:
         raise NotImplementedError
 
 
+_REPLACED: dict[str, types.ModuleType | None] = {}
+
+
 def _install_fake_module(name: str, class_attr: str) -> None:
+    _REPLACED[name] = sys.modules.get(name)
     mod = types.ModuleType(name)
     setattr(mod, class_attr, _FakeAdapter)
     sys.modules[name] = mod
 
 
 def _uninstall_fake_module(name: str) -> None:
-    sys.modules.pop(name, None)
+    """Put the real module back: imported a second time, its classes are others than before."""
+    real = _REPLACED.pop(name)
+    if real is None:
+        del sys.modules[name]
+    else:
+        sys.modules[name] = real
+
+
+def test_the_real_module_is_back_after_a_fake_one() -> None:
+    """tests/providers compares classes, and an old pytest runs it after this file (T-0034)."""
+    name = "cantus.model.providers.openai"
+    real = importlib.import_module(name)
+    _install_fake_module(name, "OpenAIChatModel")
+    assert sys.modules[name] is not real
+    _uninstall_fake_module(name)
+    assert sys.modules[name] is real
 
 
 @pytest.fixture

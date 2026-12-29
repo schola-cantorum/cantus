@@ -42,8 +42,9 @@ condition for declaring a version and duty of the maintainer. A part that is mar
 ## First use
 
 - **3.13** is declared and recommended: its checks passed on 2026-12-29 (`.proj.specs/0000-maintenance/reports/T-0072/test-plan.md`).
-- **3.14 and 3.15 are not declared.** On 3.14 `pip` gives `runtime` an `outlines` of 2024 that cannot be imported. On 3.15 `uv` stops while it builds
-  `outlines-core` (tried on macOS, arm64). v0.8.0 moves `outlines` into an extra of its own with a lower bound above that old
+- **3.14 and 3.15 are not declared.** On 3.14 a plain `pip install` of `runtime` stops while it builds
+  `outlines-core`; `uv` installs it. Only when `pip` may take nothing but ready-made packages does it fall back to an `outlines` of 2024 that
+  cannot be imported. On 3.15 both stop at `outlines-core` (tried on macOS, arm64; corrected on 2026-12-29, T-0034). v0.8.0 moves `outlines` into an extra of its own with a lower bound above that old
   release (today's `>=0.0.40` lets `pip` fall back to it), and raises the minimum to 3.12: both decided, neither done here.
 - **During a term, by the user's explicit choice.** The pages recommended "3.11 or newer", so naming 3.13 changed a recommendation, and rule 2
   asks for no change during a term. The user was asked on 2026-12-29: 「安裝頁要現在就改成建議 Python 3.13 嗎？」 ("Shall the install pages
@@ -66,7 +67,7 @@ minimum is tested, and what is declared is tested and may not fail.
 - **Decide each case on its own** (one of the four members of 2026-12-26: rules would let Colab's calendar force a class to change).
   Rejected; its reason is why a recommendation does not change during a term and why an exception is possible.
 - **Fixed rules without exceptions.** Rejected: Colab once announced its change a week ahead.
-- **Declare what resolves.** Rejected: on 3.14 everything resolves with `pip`, to an `outlines` that cannot be imported.
+- **Declare what resolves.** Rejected: on 3.14 everything resolves with `pip`, and `runtime` does not install.
 
 ## Consequences
 

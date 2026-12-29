@@ -12,9 +12,10 @@ from __future__ import annotations
 
 import pytest
 
-pytest.importorskip("fastapi")
+fastapi = pytest.importorskip("fastapi")
 
 from pydantic import ValidationError  # noqa: E402
+from starlette.requests import Request  # noqa: E402
 from starlette.websockets import WebSocket  # noqa: E402
 
 from cantus.config import Settings  # noqa: E402
@@ -83,6 +84,7 @@ def test_host_names_and_ip_literals_are_valid_allowed_hosts_entries(entry):
 
 HOST_DETAIL = {"detail": "Host not allowed"}
 HOST_BODY = b'{"detail":"Host not allowed"}'
+AUTH_BODY = b'{"detail":"Authentication required"}'
 LOOPBACK = "http://127.0.0.1:8765"
 FOREIGN = "attacker.example:8765"
 _NO_SERVER = object()
@@ -488,11 +490,14 @@ def _app_with_extra_routes(settings):
     from cantus.serve import require_auth
 
     app, calls = _recording_app(settings)
+    app.state.served = []
 
-    async def ok():
+    async def ok(request: Request):
+        app.state.served.append(request.url.path)
         return {"ok": True}
 
-    async def ok_param(_: None = Depends(require_auth)):
+    async def ok_param(request: Request, _: None = Depends(require_auth)):
+        app.state.served.append(request.url.path)
         return {"ok": True}
 
     async def echo(websocket: WebSocket):
@@ -549,13 +554,24 @@ def test_the_route_is_looked_up_with_the_root_path_removed():
     assert status == 401
 
 
+# FastAPI 0.137.0 changed how an included router's routes are kept. Before, the guard's lookup
+# sees `require_auth` on them and leaves the request to the route, which refuses it with 401. From
+# then on it does not see it, and the guard refuses with 400. Both refuse; which one it is follows
+# from the installed FastAPI (T-0034). `require_auth` as a parameter it never sees.
+_SEES_INCLUDED = tuple(int(n) for n in fastapi.__version__.split(".")[:2]) < (0, 137)
+
+
 @pytest.mark.parametrize("path", ["/included", "/extra-param"])
 def test_a_credential_exempts_a_relayed_request_where_the_route_lookup_is_blind(path):
     app, _ = _app_with_extra_routes(_bearer())
+    seen = path == "/included" and _SEES_INCLUDED
+    refused = (401, AUTH_BODY) if seen else (400, HOST_BODY)
 
-    assert _get(app, path)[:2] == (400, HOST_BODY)
+    assert _get(app, path)[:2] == refused
+    assert _get(app, path, headers=[XFF, ("authorization", "Bearer wrong")])[:2] == refused
+    assert app.state.served == []
     assert _get(app, path, headers=[XFF, AUTH])[0] == 200
-    assert _get(app, path, headers=[XFF, ("authorization", "Bearer wrong")])[:2] == (400, HOST_BODY)
+    assert app.state.served == [path]
 
 
 def test_a_relayed_websocket_needs_a_credential_or_an_allowed_host():
