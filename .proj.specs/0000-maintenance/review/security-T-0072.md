@@ -24,6 +24,15 @@
 | N3 | guard 測試 | 看不到 composite action 或 reusable workflow 裡的 checkout | INFO／0.6 | 舊 | 目前沒有這種用法 |
 | N4 | `supply-chain.yml` | `main` 只在 Linux 稽核，不含 Windows 與 macOS 專屬的相依 | INFO／0.8 | 舊 | 記錄在此 |
 
+**第一次 CI 之後的改動**（macOS 記憶體 job 改用 uv 安裝 Python，`c983671` 之後）由另一個獨立的 `harness-reviewer` 審查：沒有 HIGH 或 MEDIUM。
+
+| id | 位置 | 內容 | 嚴重度／信心 | 處置 |
+|---|---|---|---|---|
+| U1 | `test.yml` 的 `memory` | `setup-uv` 的 tag 理論上可移動，也沒有測試看守 | LOW／高 | 與另外兩個 workflow 用同一版，新增測試要求所有 workflow 都是同一個完整版號；沒有改用 commit SHA，與其他 action 一致 |
+| U2 | 同上 | `setup-uv` 預設可能寫入 cache，供其他 workflow 還原 | LOW／中 | 這個 job 設 `enable-cache: false`；另外兩個 workflow 是舊的，不在這張票 |
+
+多出來的信任對象是 uv 與它下載的 Python（python-build-standalone）。這個 job 只有唯讀 token，沒有 secret；matrix 值經 `env` 傳入。
+
 ## 查過、沒有攻擊路徑
 
 - **`schedule` 與 `workflow_dispatch`**：排程只跑預設 branch，手動啟動需要寫入權限；token 仍是 `contents: read`，沒有 secret，也沒有設定 cache。

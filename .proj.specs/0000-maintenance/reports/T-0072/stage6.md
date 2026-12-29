@@ -36,3 +36,7 @@ upgrades pip; the duties under Enforcement in ADR-0019 are *proposed*.
 
 **Third review of the fixes** (`6ff1306`): no P0, no P1, 2 P2. ADR-0019's mark now names both duties (wording only, not reviewed again). Dropped: the test
 sees calls of the form `"$AUDITED_PYTHON" -…` only; there is no other form today, and the reviewers of a workflow change read the step.
+
+**After the first run in CI** (`2b33348`, uv's Python for the memory job; one fresh context, Spec and security): no P0, no P1, 3 P2, 2 LOW. "It is the build and not the
+version" and "as in the install pages" said more than was shown: reworded. The mutation record was from before the change: run again. The two LOW:
+`security-T-0072.md`, U1 and U2.

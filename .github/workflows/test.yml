@@ -83,9 +83,9 @@ jobs:
   # effect that was found on macOS only, so the job above skips their tests. All
   # CASES have to pass here, the controls included; none may be skipped (T-0072).
   #
-  # The Python comes from uv, as in the install pages. setup-python has 3.10.11 in
-  # python.org's build for macOS, and there the controls keep 45 and 25 MB, not over
-  # 100: the effect does not show, so the limits would pass whatever they are.
+  # uv installs the Python. With the 3.10.11 that setup-python has for macOS, in
+  # python.org's build, the controls kept 45 and 25 MB in this job, not over 100:
+  # the effect did not show, so the limits would pass whatever they are.
   memory:
     name: memory tests of the TUI on macOS, Python ${{ matrix.python-version }}
     runs-on: macos-latest
@@ -102,6 +102,8 @@ jobs:
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v8.1.0
+        with:
+          enable-cache: false
 
       - name: Install the tui extra and what the tests need into an environment of uv's Python
         env:

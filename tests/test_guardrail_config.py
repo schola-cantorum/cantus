@@ -547,6 +547,18 @@ def _environment(folder: Path, pytest_does: str = "exit 9") -> None:
     python.chmod(0o755)
 
 
+def test_every_workflow_takes_the_same_release_of_setup_uv() -> None:
+    """setup-uv publishes no floating major tag; `@main` or a second release would go unnoticed."""
+    used = {
+        step["uses"].partition("@")[2]
+        for name in _workflow_files()
+        for job in _load_workflow(name)["jobs"].values()
+        for step in job["steps"]
+        if step.get("uses", "").startswith("astral-sh/setup-uv")
+    }
+    assert len(used) == 1 and re.fullmatch(r"v\d+\.\d+\.\d+", *used), used
+
+
 @pytest.mark.parametrize("wrong", ["", "version", "build"])
 @pytest.mark.skipif(sys.platform == "win32", reason="the step runs in bash")
 def test_the_memory_job_stops_on_another_interpreter(tmp_path: Path, wrong: str) -> None:

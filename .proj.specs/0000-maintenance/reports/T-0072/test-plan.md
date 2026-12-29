@@ -54,7 +54,8 @@ What stays with the user (workflow.md, stage 5): the merge, and whether the inst
    status 5 when it selects nothing. *Changed on 2026-12-29, agreed by the coordinating session as an application of row 5:* uv installs the Python of this job,
    not setup-python. The first run (52440877424, job "memory tests of the TUI on macOS, Python 3.10", commit `c983671`) was red because both controls failed: they kept 45
    and 25 MB, not over 100. setup-python has 3.10.11 there, in python.org's build. uv's builds of 3.10.11, 3.10.19 and 3.10.20 keep 657 to 698 MB on macOS
-   27.2.1, arm64, so it is the build and not the version; why was not looked into. uv's builds are what `uv venv` gives to readers.
+   27.2.1, arm64, on another Mac. So it is not the version; that it is the build is likely, since 3.13 of setup-python showed the effect on the same runner image. Why was
+   not looked into. uv's builds are what `uv venv` downloads for a reader who has no fitting Python.
 3. **`cross-platform-install.yml`**: the smoke on 3.12 and 3.13, on three systems; the job's name gets the version, or two jobs have one name.
 4. **`supply-chain.yml`**: `main` and `mlx` on 3.12 and 3.13; `openhands` on 3.12 only. The acknowledgements are written once
    and reused with a YAML anchor; if Actions refuses it, they are written twice. The job's name gets the version.
@@ -144,7 +145,7 @@ Row 9 of the first version (`HEAD`) is in T-0084.
 | 1, 2 | 2 | row 1 red on `f54771a`, green after it; 7 mutations | whether a version installs in CI: the run itself |
 | 3 | 3, and 5 that run the audit step | red, then green; 17 mutations, 10 of them asked for by the reviews | `smoke_install.sh` itself, tested by its own run |
 | 4 | 1 | red, then green; 2 mutations | the schedule starts on `main` only |
-| 5 | 1, 5 that run the counting step and 3 that run the check of the interpreter | red, then green; 11 mutations. The job's steps for real on this Mac: 8 passed on 3.10 and on 3.13 | – |
+| 5 | 2, 5 that run the counting step and 3 that run the check of the interpreter | red, then green; 12 mutations. The job's steps for real on this Mac: 8 passed on 3.10 and on 3.13 | – |
 | 6, 7 | 6, one for each workflow, and the old synthetic cases | five red, then green; 12 mutations | composite actions: there are none |
 | 8 | 1 | red, then green; 2 mutations | – |
 
