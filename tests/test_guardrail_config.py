@@ -559,6 +559,7 @@ def test_a_release_is_checked_before_the_approval_and_the_build() -> None:
     assert used == ["actions/checkout", "actions/setup-python"] and _run_steps(check) == [step["run"]], (
         "`version` only checks: whatever builds or uploads belongs into `publish`"
     )
+    assert "uses" in check["steps"][0] and check["steps"][-1] == step, "it needs the checkout and Python 3.11"
 
     assert set(step) == {"name", "env", "run"} and step["env"] == {"TARGET": _RELEASE_TARGET}
     assert "${{" not in step["run"], "the ref is read from the environment, not written into the script"
@@ -618,13 +619,13 @@ def test_a_release_on_its_own_tag_goes_on(tmp_path: Path, version: str) -> None:
 @_in_bash
 @pytest.mark.parametrize(
     "version",
-    ["0.8.0.dev0", "0.8.0rc1", "0.8", "0.8.0.1", "v0.8.0", "00.8.0", "0.8.0 ", "0.8.0\n", "٠.٨.٠", "", None],
+    ["0.8.0.dev0", "0.8.0rc1", "0.8.0a1", "0.8.0b1", "0.8.0.post1", "0.8", "0.8.0.1", "v0.8.0", "00.8.0", "0.8.0 ", "0.8.0\n", "٠.٨.٠", "", None],
 )
 def test_a_version_that_is_no_release_does_not_reach_pypi(tmp_path: Path, version: str | None) -> None:
     done = _check_version(tmp_path, version, **_on("tag", f"v{version}"))
     assert done.returncode != 0
     assert f"has to be X.Y.Z, not {version!r}" in done.stderr
-    # The step writes the form out. When tests/version_form.py takes a new form, this asks what PyPI gets.
+    # The step writes the form out. When tests/version_form.py takes one more of these, this asks what PyPI gets.
     assert not is_release_or_dev(str(version)) or ".dev" in str(version)
 
 

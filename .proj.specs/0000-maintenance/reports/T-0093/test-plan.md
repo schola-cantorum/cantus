@@ -69,3 +69,40 @@ All in `tests/test_guardrail_config.py`. Rows 2 to 4 run the step itself with ba
   a new commit and, under A2, a new version or a moved tag.
 - Whoever can change `release.yml` can take the check out. It guards against slips, not against an attacker.
 - Not part of this ticket: `id-token: write` for the whole job `publish` and build tools without fixed versions (known since 0.7.1).
+
+# Coverage report
+
+| Row | Tests | Measured coverage | Uncovered, and why |
+|---|---|---|---|
+| 1 | 3 | red on `622457b` (no job `version`), green after it; 16 mutations | how GitHub treats `needs`, environments and approvals: only a run on GitHub shows it |
+| 2 | 16 | red, then green; 2 mutations | – |
+| 3 | 8, and the 2 good cases | red, then green; 2 mutations | – |
+| 4 | 1 | red, then green; 2 mutations | – |
+| 5 | 4 | red, then green; mutation: the ref written into the script. Row 1's test and those of row 3 catch it as well | – |
+| 6 | 1 | held before (guard); 2 mutations | – |
+
+All mutations are caught and the control passes: `mutations.txt`.
+
+**Stage 8 so far** (2026-12-29, macOS, the step of the workflow run with bash on this checkout, version 0.7.2):
+
+```text
+TARGET=pypi, tag v0.7.2:
+  target 'pypi', version '0.7.2', on the tag 'v0.7.2'
+  status 0
+TARGET=pypi, branch main:
+  target 'pypi', version '0.7.2', on the branch 'main'
+  For PyPI the run has to stand on the tag v0.7.2, not on the branch 'main'.
+  status 1
+TARGET=pypi, tag v0.7.1:
+  target 'pypi', version '0.7.2', on the tag 'v0.7.1'
+  For PyPI the run has to stand on the tag v0.7.2, not on the tag 'v0.7.1'.
+  status 1
+TARGET=testpypi, branch main:
+  target 'testpypi', version '0.7.2', on the branch 'main'
+  status 0
+TARGET=testpypi, tag v0.7.2:
+  target 'testpypi', version '0.7.2', on the tag 'v0.7.2'
+  status 0
+```
+
+Not run on GitHub: a run by hand with the target `pypi` waits for a word of the user. Until then, or until the next release, no run on GitHub has shown the job.
