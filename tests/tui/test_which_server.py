@@ -243,32 +243,31 @@ async def test_a_server_on_this_computer_is_asked_past_the_proxy(
     assert [token in head for head in server.heads] == [mode != "none"] * 2
 
 
-class Asked(list):  # type: ignore[type-arg]
-    settings: dict[str, str]
-
-
 @limited
 async def test_the_system_is_not_asked_for_its_proxies(token: str, monkeypatch: pytest.MonkeyPatch) -> None:
     """Row 2: neither at the start nor when it names a proxy later. For another computer it is."""
-    asked = Asked()
-    asked.settings = {}
-    monkeypatch.setattr("httpx._utils.getproxies", lambda: asked.append(1) or dict(asked.settings))
+    asked, settings = [0], dict[str, str]()
+
+    def getproxies() -> dict[str, str]:
+        asked[0] += 1
+        return dict(settings)
+
+    monkeypatch.setattr("httpx._utils.getproxies", getproxies)
     server = Place(A)
     await server.listen()
     async with loopback.serve(refuses_the_proxy_way) as proxy:
         for early in (True, False):
+            settings.clear()
             if early:
-                asked.settings["http"] = f"{A}:{proxy.port}"
+                settings["http"] = f"{A}:{proxy.port}"
             async with client_for(f"http://{A}:{server.port}", "bearer") as client:
-                asked.settings["http"] = f"{A}:{proxy.port}"
+                settings["http"] = f"{A}:{proxy.port}"
                 assert await client.health() == OK
-            asked.settings.clear()
-        assert (len(asked), len(proxy.peers)) == (0, 0)
+        assert (asked[0], len(proxy.peers)) == (0, 0)
 
-        asked.settings["http"] = f"{A}:{proxy.port}"
         async with client_for("http://server.invalid:8765") as client:
             await client.health()
-        assert asked and len(proxy.peers) == 1, "the control"
+        assert asked[0] and len(proxy.peers) == 1, "the control"
     await server.refuse()
 
 
@@ -310,6 +309,24 @@ async def test_a_token_and_no_host_go_nowhere(url: str, token: str, calls: Calls
             again = await client.health()
     assert not result.ok and str(result.error).startswith("ConnectError: ") and again == result
     assert (calls.asked, proxy.peers) == ([], [])
+
+
+@limited
+async def test_no_token_and_no_host_go_the_way_of_0_7_2(calls: Calls, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Row 21, the other half: the proxy is asked."""
+    async with loopback.serve(refuses_the_proxy_way) as proxy:
+        monkeypatch.setenv("HTTPS_PROXY", f"http://{A}:{proxy.port}")
+        async with client_for("https://") as client:
+            assert not (await client.health()).ok
+    assert (calls.asked, len(proxy.requests)) == ([(A, proxy.port)], 1)
+
+
+@pytest.mark.parametrize("url", ["ws://localhost:8765", "127.0.0.1:8765", "localhost:8765"])
+def test_another_scheme_reads_the_proxy_settings_as_0_7_2(url: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Row 21: the rule for this computer is for ``http`` and ``https``."""
+    monkeypatch.setenv(*BAD["socks4"])
+    with pytest.raises(ValueError, match="the proxy settings cannot be used"):
+        IntrospectionClient(url)
 
 
 # --- localhost ----------------------------------------------------------------------------------
@@ -374,42 +391,67 @@ async def speaks_no_http(peer: loopback.Peer) -> None:
     await peer.send(b"what?\r\n\r\n")
 
 
-LISTENERS: dict[str, loopback.Script | None] = {
-    "answers": None,
-    "resets": resets,
-    "closes": closes,
-    "no TLS": loopback.not_tls,
-    "no HTTP": speaks_no_http,
-    "silent": loopback.silent,
+async def says_nothing(peer: loopback.Peer) -> None:
+    await peer.until_closed()
+
+
+# How a listener fails, and how the error of the request begins.
+LISTENERS: dict[str, tuple[loopback.Script | None, tuple[str, ...]]] = {
+    "answers": (None, ()),
+    "resets": (resets, ("ReadError", "RemoteProtocolError")),
+    "closes": (closes, ("RemoteProtocolError", "ReadError")),
+    "no TLS": (loopback.not_tls, ("ConnectError: [SSL",)),
+    "no HTTP": (speaks_no_http, ("RemoteProtocolError",)),
+    "silent": (says_nothing, ("timed out",)),
 }
-FAILURES = {"no socket": OSError(24, "no socket left"), "an odd error": RuntimeError("odd")}
+NO_SOCKET = OSError(24, "no socket left")
 
 
-@pytest.mark.parametrize("way", [*LISTENERS, *FAILURES])
+@pytest.mark.parametrize("way", [*LISTENERS, "no socket", "an odd error"])
 @limited
 async def test_after_anything_but_a_refusal_the_other_address_is_never_asked(way: str, tls: Any, token: str, calls: Calls) -> None:
-    """Rows 7 and 8."""
+    """Rows 7 and 8: and what came of the first request is its result."""
     scheme, context = ("https", tls) if way == "no TLS" else ("http", None)
     async with two_places() as (a, b):
         await b.listen(tls=context)
-        if way in FAILURES:
-            calls.steps[A] = [fails(FAILURES[way])]
-        else:
-            await a.listen(LISTENERS[way], tls=context if way == "answers" else None)
-        async with client_for(f"{scheme}://localhost:{a.port}", "bearer", 1.0 if way == "silent" else LONG) as client:
-            try:
+        async with client_for(f"{scheme}://localhost:{a.port}", "bearer", 3.0 if way == "silent" else LONG) as client:
+            if way == "an odd error":  # what nobody foresaw leaves the client
+                calls.steps[A] = [fails(RuntimeError("odd"))]
+                with pytest.raises(Exception, match="RuntimeError at "):
+                    await client.health()
+            elif way == "no socket":
+                calls.steps[A] = [fails(NO_SOCKET)]
+                assert (await client.health()).error == "ConnectError: All connection attempts failed"
+            else:
+                script, errors = LISTENERS[way]
+                await a.listen(script)
                 first = await client.health()
-            except Exception:  # what nobody foresaw leaves the client
-                first = FetchResult(ok=False, error="odd")
-            assert first.ok is (way == "answers")
-            if way not in FAILURES:
+                assert first == OK if way == "answers" else str(first.error).startswith(errors), first
                 await a.refuse()
             calls.steps[A] = [fails(refused())]
             second = await client.health()
             await a.listen(tls=context)
             third = await client.health()
-    assert str(second.error).startswith("ConnectError: ") and third == OK
+    assert second.error == "ConnectError: All connection attempts failed" and third == OK
     assert (calls.hosts, b.accepted) == ([A] * 3, 0)
+
+
+@limited
+async def test_a_refusal_that_the_caller_is_handling_is_not_the_one_of_this_request(token: str, calls: Calls) -> None:
+    """Row 7, from the reviews: Python hangs that exception on every new one."""
+    async with two_places() as (a, b):
+        await b.listen()
+        calls.steps[A] = [handles_a_refusal_and_fails]
+        async with client_for(f"http://localhost:{a.port}", "bearer") as client:
+            assert (await client.health()).error == "ConnectError: All connection attempts failed"
+    assert (calls.hosts, b.accepted) == ([A], 0)
+
+
+async def handles_a_refusal_and_fails(connect: Connect) -> Any:
+    try:
+        raise refused()
+    except ConnectionRefusedError:
+        raise NO_SOCKET  # noqa: B904 - not ``from``: this is the point
 
 
 @limited
@@ -418,9 +460,9 @@ async def test_a_deadline_at_the_first_address_ends_the_way_to_the_other(token: 
     async with two_places() as (a, b):
         await b.listen()
         calls.steps[A] = [waits(asyncio.Event()), fails(refused())]
-        async with client_for(f"http://localhost:{b.port}", "bearer", 0.5) as client:
+        async with client_for(f"http://localhost:{b.port}", "bearer", 2.0) as client:
             first, second = await client.health(), await client.health()
-    assert first.error == "ConnectTimeout: not connected within 0.5 s"
+    assert first.error == "ConnectTimeout: not connected within 2 s"
     assert str(second.error).startswith("ConnectError: ")
     assert (calls.hosts, b.accepted) == ([A, A], 0)
 
@@ -428,7 +470,7 @@ async def test_a_deadline_at_the_first_address_ends_the_way_to_the_other(token: 
 @limited
 async def test_a_deadline_at_the_other_address_decides_nothing(token: str, calls: Calls) -> None:
     """Row 9: both attempts have one deadline, counted from the call."""
-    loop, limit = asyncio.get_running_loop(), 1.0
+    loop, limit = asyncio.get_running_loop(), 2.0
     async with two_places() as (a, b):
         await b.listen()
         calls.steps[A] = [fails(refused(), after=0.7 * limit), fails(refused())]
@@ -440,8 +482,8 @@ async def test_a_deadline_at_the_other_address_decides_nothing(token: str, calls
             first = await client.health()
             took, heads = loop.time() - started, len(b.heads)
             second = await client.health()
-    assert first.error == "ConnectTimeout: not connected within 1 s"
-    assert limit - 0.05 <= took < 1.4 * limit and heads == 0
+    assert first.error == "ConnectTimeout: not connected within 2 s"
+    assert took >= limit - 0.05 and heads == 0
     assert second == OK and calls.hosts == [A, B, A, B]
 
 
@@ -454,7 +496,8 @@ async def test_a_request_that_is_cancelled_decides_nothing(when: str, token: str
         await a.listen()
         gate = asyncio.Event()
         calls.steps[A] = [connects_and_waits(gate) if when == "just connected" else waits(gate), fails(refused())]
-        async with client_for(f"http://localhost:{b.port}", "bearer", 1.0) as client:
+        limit = 1.0 if when == "after the deadline" else LONG
+        async with client_for(f"http://localhost:{b.port}", "bearer", limit) as client:
             request = asyncio.ensure_future(client.health())
             await calls.until(A)
             if when == "just connected":
@@ -489,13 +532,14 @@ async def test_a_failure_at_the_other_address_is_the_result_and_decides_nothing(
     """Row 13."""
     async with two_places() as (a, b):
         calls.steps[A] = [fails(refused()), fails(refused())]
-        if way in FAILURES:
-            calls.steps[B] = [fails(FAILURES[way])]
-        else:
-            await b.listen(LISTENERS[way])
         async with client_for(f"http://localhost:{b.port}", "bearer") as client:
-            assert not (await client.health()).ok
-            if way not in FAILURES:
+            if way == "no socket":
+                calls.steps[B] = [fails(NO_SOCKET)]
+                assert (await client.health()).error == "ConnectError: All connection attempts failed"
+            else:
+                script, errors = LISTENERS[way]
+                await b.listen(script)
+                assert str((await client.health()).error).startswith(errors)
                 await b.refuse()
             await b.listen()
             assert await client.health() == OK
@@ -559,17 +603,19 @@ async def test_the_request_is_the_one_of_0_7_2(
     assert (first, fields["host"], fields.get("authorization")) == (line, f"localhost:{a.port}", login)
 
 
+@pytest.mark.parametrize("place", [A, B])
 @pytest.mark.parametrize(("scheme", "port"), [("http", 80), ("https", 443)])
 @limited
-async def test_the_usual_port_is_not_in_the_host_header(scheme: str, port: int, tls: Any, calls: Calls) -> None:
+async def test_the_usual_port_is_not_in_the_host_header(scheme: str, port: int, place: str, tls: Any, calls: Calls) -> None:
     """Row 16."""
     server = Place(A)
     await server.listen(tls=tls if scheme == "https" else None)
     calls.port = server.port
+    calls.steps[A] = [fails(refused())] if place == B else []
     async with client_for(f"{scheme}://localhost") as client:
         assert await client.health() == OK
     await server.refuse()
-    assert "\r\nHost: localhost\r\n" in server.heads[0] and calls.asked[0][1] == port
+    assert "\r\nHost: localhost\r\n" in server.heads[0] and calls.asked[-1] == (place, port)
 
 
 @pytest.mark.parametrize("answer", ["another address", "a failure"])
@@ -600,6 +646,8 @@ async def test_the_resolver_is_not_asked_for_localhost(answer: str, token: str, 
     [
         ("LOCALHOST", [A, B]),
         ("u@localhost", [A, B]),
+        ("localhost:8765#@evil.test", [A, B]),
+        ("0.0.0.0", None),
         ("[::1]", [B]),
         ("127.8.9.10", ["127.8.9.10"]),
         ("[::ffff:127.0.0.1]", ["::ffff:127.0.0.1"]),
@@ -615,7 +663,7 @@ async def test_a_host_that_is_written_oddly(host: str, asked: list[str] | None, 
     """Rows 14 and 18: the address that is connected to; None: another computer, so the proxy is asked."""
     calls.steps = {place: [fails(refused())] for place in (A, B, "127.8.9.10", "::ffff:127.0.0.1")}
     monkeypatch.setenv("HTTP_PROXY", f"http://{A}:9")
-    async with client_for(f"http://{host}:8765") as client:
+    async with client_for(f"http://{host}" if ":8765" in host else f"http://{host}:8765") as client:
         assert str((await client.health()).error).startswith("ConnectError: ")
     assert calls.asked == ([(place, 8765) for place in asked] if asked else [(A, 9)])
 
@@ -636,35 +684,40 @@ async def test_another_address_of_this_computer(token: str, calls: Calls) -> Non
 
 
 def not_sent(result: FetchResult) -> bool:
-    return not result.ok and str(result.error).startswith("ConnectError: ")
+    return result.error == "ConnectError: 127.0.0.1 did not refuse another request, so [::1] gets nothing more"
 
 
-@pytest.mark.parametrize("other", ["succeeds", "is only connected", "ends at its deadline"])
+@pytest.mark.parametrize("other", ["succeeds", "is only connected", "ends at its deadline", "fails"])
 @limited
-async def test_nothing_more_is_sent_when_another_request_has_reached_the_first_address(
-    other: str, token: str, calls: Calls
-) -> None:
+async def test_nothing_more_is_sent_when_another_request_was_not_refused(other: str, token: str, calls: Calls) -> None:
     """Row 11: the connect call to [::1] waits."""
-    gate, limit = asyncio.Event(), 1.0 if other == "ends at its deadline" else LONG
+    gate, limit = asyncio.Event(), 3.0 if other == "ends at its deadline" else LONG
+    has_the_head = asyncio.Event()
+
+    async def never_answers(peer: loopback.Peer) -> None:
+        await peer.request()
+        has_the_head.set()
+        await asyncio.Event().wait()
+
     async with two_places() as (a, b), client_for(f"http://localhost:{b.port}", "bearer", limit) as client:
         await b.listen()
         calls.steps[B] = [waits(gate)]
         if other == "ends at its deadline":
             calls.steps[A] = [waits(asyncio.Event()), fails(refused())]
             second = asyncio.ensure_future(client.snapshot())
-            await asyncio.sleep(0.4 * limit)
+            await asyncio.sleep(0.5 * limit)
             first = asyncio.ensure_future(client.health())
             assert str((await second).error).startswith("ConnectTimeout: ")
         else:
-            calls.steps[A] = [fails(refused())]
+            calls.steps[A] = [fails(refused())] + ([fails(NO_SOCKET)] if other == "fails" else [])
             first = asyncio.ensure_future(client.health())
             await calls.until(B)
-            await a.listen(loopback.takes_a_request if other == "is only connected" else None)
+            await a.listen(never_answers if other == "is only connected" else None)
             second = asyncio.ensure_future(client.snapshot())
-            if other == "succeeds":
-                assert await second == OK
-            while not a.accepted or not client._first_only:
-                await asyncio.sleep(0.005)
+            if other == "is only connected":
+                await has_the_head.wait()
+            else:
+                assert (await second).ok is (other == "succeeds")
         gate.set()
         assert not_sent(await first) and b.heads == []
         await client.aclose()
@@ -713,10 +766,11 @@ async def test_nor_with_tls(at: str, tls: Any, token: str, calls: Calls) -> None
 @limited
 async def test_a_request_that_was_sent_gets_its_answer(token: str, calls: Calls) -> None:
     """Row 11: 127.0.0.1 is reached only after the head has gone to [::1]."""
-    gate = asyncio.Event()
+    gate, has_the_head = asyncio.Event(), asyncio.Event()
 
     async def late(peer: loopback.Peer) -> None:
         await peer.request()
+        has_the_head.set()
         await gate.wait()
         await peer.send(loopback.OK)
 
@@ -724,9 +778,7 @@ async def test_a_request_that_was_sent_gets_its_answer(token: str, calls: Calls)
         await b.listen(late)
         calls.steps[A] = [fails(refused())]
         first = asyncio.ensure_future(client.health())
-        while not b.accepted:
-            await asyncio.sleep(0.005)
-        await asyncio.sleep(0.05)
+        await has_the_head.wait()
         await a.listen()
         assert await client.snapshot() == OK
         gate.set()

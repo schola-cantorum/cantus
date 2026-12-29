@@ -94,5 +94,7 @@ jobs:
           CANTUS_LEAVING_HAS_TO_BE_SEEN: "1"
         run: python -m pytest -o addopts= -rA tests/tui/test_leaving.py
 
+      # The client on real loopback addresses of each system (T-0086); the job has no `serve` extra.
       - name: Connect to the right server, past a proxy and with localhost
+        if: ${{ !cancelled() }}
         run: python -m pytest -o addopts= -rA tests/tui/test_which_server.py

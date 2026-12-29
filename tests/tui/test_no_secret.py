@@ -842,6 +842,7 @@ async def test_no_result_shows_a_secret(mode: str, monkeypatch: pytest.MonkeyPat
         monkeypatch.setenv("HTTPS_PROXY", f"http://{secrets.login}@127.0.0.1:{proxy.port}")
         url = f"https://{secrets.login}@server.invalid"
         results.append(await IntrospectionClient(url, auth_mode=mode, timeout=0.3).snapshot())
+        assert proxy.requests
     client = IntrospectionClient("http://server.invalid", auth_mode=mode)
     monkeypatch.setenv("HTTP_PROXY", f"http://{secrets.login}@127.0.0.1:abc")
     results.append(await client.snapshot())
