@@ -16,6 +16,7 @@ from importlib.resources import files
 from pathlib import Path
 
 import pytest
+from packaging.requirements import Requirement  # pytest itself needs it
 
 if sys.version_info < (3, 11):
     pytest.skip("tomllib requires Python 3.11+", allow_module_level=True)
@@ -184,3 +185,21 @@ def test_dunder_version_aligned_with_pyproject() -> None:
     assert cantus.__version__ == cfg["project"]["version"], (
         "cantus.__version__ must equal pyproject.toml [project].version"
     )
+
+
+def test_serve_asks_for_an_h11_without_the_known_flaw() -> None:
+    """uvicorn accepts older ones, so an old environment kept an h11 with CVE-2025-43859 (T-0072)."""
+    serve = _load_pyproject()["project"]["optional-dependencies"]["serve"]
+    h11 = [r for r in map(Requirement, serve) if r.name == "h11"]
+
+    assert len(h11) == 1 and h11[0].marker is None
+    assert not h11[0].specifier.contains("0.15.0")
+    assert h11[0].specifier.contains("0.16.0") and h11[0].specifier.contains("0.99")
+
+
+def test_the_classifiers_name_3_13_and_nothing_newer() -> None:
+    """ADR-0019 says what a new version has to pass before it stands here; 3.14 and 3.15 have not (T-0072)."""
+    prefix = "Programming Language :: Python :: 3."
+    classifiers = _load_pyproject()["project"]["classifiers"]
+    declared = [c.removeprefix(prefix) for c in classifiers if c.startswith(prefix)]
+    assert declared == ["10", "11", "12", "13"]
