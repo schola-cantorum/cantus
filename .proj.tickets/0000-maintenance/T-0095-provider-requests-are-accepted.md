@@ -2,7 +2,7 @@
 id: T-0095
 title: The Anthropic and Gemini adapters send a request that the SDK accepts, and read a real answer
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: []
 lightweight_reason: NOT within the criteria, because it changes the runtime behaviour of cantus/. No epic covers the providers, so it stands here. The user agreed on 2026-12-29 that it goes without a spec (Comments). Test plan, code review, security review and stage 8 are kept.
 ---
@@ -59,3 +59,6 @@ README 裡 Anthropic 和 Gemini 的範例，現在還沒連上網路就會出錯
 - 2026-12-29: the plan is settled by the committee, 5 to 0 with changes; the default is 16,000, not 4096. `notebooks/multi_provider_smoke_batch2.ipynb` names `gemini-2.0-flash`, which is shut down; it stays,
   because the notebooks are pinned to 0.7.1.
 - An `Agent` cannot raise the limit; `ChatModelAsHandle.generate(prompt, max_tokens=…)` passes it on.
+- 2026-12-29: stages 5 to 8 are done: `.proj.specs/0000-maintenance/reports/T-0095/` (`test-plan.md` with the coverage report, `stage6.md`, `versions.txt`, `mutations.txt`, `stage8.txt`) and
+  `.proj.specs/0000-maintenance/review/security-T-0095.md`. Changed at stage 7: an unknown argument is a `TypeError` with the name only, and Python functions in `tools=` are not run by Google's SDK.
+- Nobody has tried it with a real key. `reports/T-0095/try_with_a_key.py` is for that, before the release.

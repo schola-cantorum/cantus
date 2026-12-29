@@ -25,7 +25,7 @@ Found on the way:
 - A Gemini part marked `thought` goes into the text and breaks the JSON. It only comes when the caller asks for thoughts.
 - `gemini-2.0-flash` (READMEs) was shut down on 2026-06-01; `gemini-2.5-flash` (provider quickstart) has been answered by `gemini-3.5-flash-lite` since 2026-12-01. See below.
 - Merging `config` through `GenerateContentConfig` works alike on 0.3.0 and 0.8.0: dict, camelCase names, object, Python functions as tools; the caller's object stays as it was; an unknown
-  name is a `ValidationError` that names it.
+  name is a `ValidationError` that shows the value too (changed at stage 7: a `TypeError` with the name only).
 
 ## Rows
 
@@ -73,3 +73,34 @@ the warning at every reason.
 - **Tools over several turns with Gemini 3.** The API can end with `MISSING_THOUGHT_SIGNATURE`; cantus drops the signature, and I found no field for it in the 0.x SDK. `Agent` does not use the providers' own tools, so the README is not concerned.
 - MLX always reports `end_turn`, so it never warns. The fakes of OpenAI, Groq, dspy, langchain and openhands take every keyword as well: no fault known, not looked for.
 - A refusal of Claude comes as `error` with empty text, and `Agent` calls it `json_syntax`.
+
+# Coverage report
+
+| Seam | Tests | Measured coverage | Criterion | Uncovered, and why |
+|---|---|---|---|---|
+| README's way, both providers (1, 3) | 4 | red on `68e8193` (`versions.txt`), except Gemini without a system text, a guard. One request, the final answer `ok`, the whole Anthropic body and Gemini's address compared | 1, 2, 3 | a real model |
+| `AnthropicChatModel` (2, 9) | 3 | default in `chat()` and `stream()`, the caller's value, tools and their results | 2 | – |
+| `GoogleChatModel`, the request (4, 5, 7) | 20 | each argument alone and together; three forms of `config`, in both calls; the caller's object and dict unchanged; `model=`, `contents=`; the role `user` | 3 | `http_options` inside `config`: 0.3.0 has no such field |
+| added at stage 7 | 6 | an unknown name is refused without its value; a function in `tools=` is not run, and the SDK logs no warning; it is run when the caller's `config` asks for it | 3 | a value inside the caller's `config`, see the security report |
+| Gemini's answers (6, 6b) | 11 | nine shapes, a blocked prompt, a stream with thoughts, a call and pieces without parts | 4 | a `finishReason` that 0.3.0 does not know: the SDK refuses it |
+| `ChatModelAsHandle` (8) | 8 | the text, the place, once for an `Agent` that is cut off in all eight turns, none for another reason | 5 | – |
+| pages, docstrings, CHANGELOG (10) | – | read by four reviewers | – | – |
+
+`mutations.txt`: 29 mutations, each fails the test named for it, and the control passes. `versions.txt`: the three test files with the lowest and the newest SDKs, 91 passed each on this branch (criterion 6). Without an SDK
+the new file ends in an error, because it imports both at the top; not run.
+
+**Departures from the plan.** All tests on the fake SDKs that looked at requests are deleted, those of Anthropic too: `test_real_sdks.py` covers each. Added: the two points of stage 7, and a missing `finish_reason`.
+
+**Whole suite** without `tests/tui`, macOS, Python 3.13.14, `b9fcd70`: 3672 passed, 4 skipped, none failed; the commit after it changes a docstring and two pages. Linux and `tests/tui`: CI on the pull request.
+
+**Stage 7:** `.proj.specs/0000-maintenance/review/security-T-0095.md`, no high or medium finding.
+
+**Stage 8**, `stage8.txt`, macOS arm64, Python 3.13.14: the wheel in a fresh environment outside the checkout and the two blocks of the README, taken from the file. Both print `ok` after one request, against a server on
+the same computer. The same blocks on 0.7.2 from PyPI fail with the two errors of the ticket and send nothing. Anthropic's address came from `ANTHROPIC_BASE_URL`; for Gemini `http_options` was added to the call, because the SDK has no such variable.
+
+**A request that left the computer.** While `try_with_a_key.py` was tried with a key that ends in a line break, the address of the local server was missing for Google, so one request went to the real Gemini API. It held the text
+`PLACEHOLDER-KEY` as the key and the README's question; the API answered "API key not valid". No real key was used. The brief had ruled out any call to a provider.
+
+**For the user:** `try_with_a_key.py` runs the README's example with a key of one's own; its first lines have the two commands.
+
+**Seen, not of this ticket:** `anthropic` 0.40.0 has no thinking blocks, and pydantic prints a warning about them when cantus reads such an answer; the answer is right. The same before this change.
