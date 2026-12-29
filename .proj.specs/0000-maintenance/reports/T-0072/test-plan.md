@@ -1,10 +1,10 @@
 # T-0072 test plan
 
 Ticket: `.proj.tickets/0000-maintenance/T-0072-python-versions-and-package-drift-in-ci.md` (lightweight path; stage 7 runs).
-Status: **not approved yet; no test is written.** Second version, 2026-12-29. The committee of five models accepted the first one
-with changes (record: `.proj.specs/_reports/committee-2026-12-29-t-0072/`, lands with T-0084); they are worked in. It also decided
-the two choices the first version left open: `HEAD` goes to T-0084, which lands first, and only 3.13 is declared. That was not
-the approval of this plan.
+Status: **settled on 2026-12-29 by the committee that the user named; the user has not read it.** Second version (`602d968`): two members
+approved it as it stood, three with changes; the five changes are worked in and marked "settlement". Record:
+`.proj.specs/_reports/committee-2026-12-29-test-plans/`, lands with T-0084. The first version and its eight changes:
+`.proj.specs/_reports/committee-2026-12-29-t-0072/`. `HEAD` went to T-0084, which lands first; only 3.13 is declared.
 
 **Who settles it.** The user gave the approval of the test plans to the committee of five models. Question, 2026-12-29:
 「要啟動這四個 session，並讓委員會審定 epic 0003 之前各票（包括 T-0084 和 T-0072）的測試計畫嗎？」 Answer: 「啟動，由委員會審定」.
@@ -63,9 +63,11 @@ What stays with the user (workflow.md, stage 5): the merge, and whether the inst
    - a version that upstream has ended leaves in the next minor release at the latest; v0.8.0's minimum of 3.12 and `outlines`
      leaving `runtime` are decided, not done;
    - a version is declared after the suite on Linux, the smoke on three systems and the audit have passed on it;
-   - the recommendation follows Colab after CI and a real run, and does not **change** during a term. *Proposed reading, for the user:*
-     point 4 of the same decision is the first time the pages name a version. Nothing that they named is taken away, since 3.11 and
-     3.12 keep working, so it may land during a term; later changes wait. **The user is asked in so many words when the merge of the pages is asked for: now, or after the term;**
+   - the recommendation follows Colab after CI and a real run, and does not **change** during a term. The pages recommend
+     "3.11 or newer" today, so naming 3.13 changes a recommendation (*settlement:* the second version called it the first time a version is named). It takes
+     nothing away: 3.10 to 3.12 keep working. Four of five members read point 4 of the same decision as allowing this one during a term, one does not.
+     **Either way the user is asked, when the merge of the pages is asked for: now, or after the term.** The question says that
+     this changes a recommendation, that 0.7.2 can rarely crash on leaving `cantus tui` on Linux with 3.13, and whether T-0080's repair is released;
    - while Colab support is paused, the recommendation stays at 3.13, the version Colab ran on 2026-12-26, and does not follow Colab. The real
      run is then a quickstart typed on a computer; when Colab comes back, one notebook has to run there first.
 8. **`pillow`**: looked up again before each push. If 13.1.0 is out, its entries go in this PR. If not, they stay, because an
@@ -74,7 +76,7 @@ What stays with the user (workflow.md, stage 5): the merge, and whether the inst
    gets it with the next upgrade) in the first round, 3.13 as declared and recommended in the second.
 
 **Order.** The brief puts the PR last, and the install pages after CI has passed on 3.13 on the PR. Both hold only in two
-rounds: rows 1 to 8, stages 6 to 8, PR as a draft; 3.13 green in the suite, the smoke on three systems and the audit; then rows 9 to 12 with their own review and stage 8, and the PR is ready.
+rounds: rows 1 to 8, stages 6 to 8, PR as a draft. *Settlement:* the second round starts when the suite is green on 3.10 to 3.14, the smoke on three systems and the audit have passed on 3.13, and the record that a failure on 3.15 is seen and does not block is written; then rows 9 to 12 with their own review and stage 8, and the PR is ready.
 
 ## Rows
 
@@ -84,7 +86,7 @@ Rows 1 to 7 are in `tests/test_guardrail_config.py`.
 |---|---|---|---|---|---|
 | 1 | R | `test.yml` | The pytest job runs on 3.10, 3.11, 3.12, 3.13, 3.14 and 3.15 and `setup-python` takes the version from the matrix; exactly 3.15 may fail, on the job, and no step hides a failure; one failure does not cancel the others | each version runs; 3.15 does not block | versions are strings (3.10 is not 3.1); the version is in the job's name; mutations: the step fixed to 3.12; `continue-on-error` on the pytest step; on another version |
 | 2 | G | `test.yml`, `pyproject.toml` | The lowest tested version is that of `requires-python`; every version named in the classifiers is tested and may not fail | as 1 | mutations: raise the minimum; add a classifier for 3.15; drop 3.10 |
-| 3 | R | install smoke, audit | 3.12 and 3.13 are both in the smoke on all three systems and in the audit of `main` and `mlx`; the version reaches `setup-python`, and `SMOKE_PYTHON` is what that step installed | 3.13 in both | `mlx` on macOS only; `openhands` on 3.12 only, or it would audit nothing; job names tell the versions apart; one failure does not cancel the others; mutations: the smoke's step fixed to 3.12; `mlx` moved to Linux; 3.12 dropped; `SMOKE_PYTHON` fixed |
+| 3 | R | install smoke, audit | 3.12 and 3.13 are both in the smoke on all three systems and in the audit of `main` and `mlx`; the version reaches `setup-python`, and `SMOKE_PYTHON` is what that step installed. *Settlement:* the audit installs into and audits the interpreter that `setup-python` installed, and prints its version; both `mlx` jobs fail before `pip-audit` when `mlx-lm` is not installed | 3.13 in both | `mlx` on macOS only; `openhands` on 3.12 only, or it would audit nothing; job names tell the versions apart; one failure does not cancel the others; mutations: the smoke's step fixed to 3.12; the audit's step fixed to 3.12; the extras of `mlx` emptied; `mlx` moved to Linux; 3.12 dropped; `SMOKE_PYTHON` fixed |
 | 4 | R | `test.yml` | A schedule once a week runs the whole suite: no path, no `if` that leaves it out | the weekly run | also by hand (`workflow_dispatch`) |
 | 5 | R | `test.yml` | A job on macOS runs the memory tests on 3.10 and 3.13, takes the version from the matrix and can fail the workflow. It fails unless exactly the 8 cases passed: 6 of the limits and 2 controls | memory tests on macOS | a skipped or missing case fails the job; the 8 are counted from the test file; mutations: a case renamed away; a case skipped; Linux instead of macOS |
 | 6 | R | all workflows | Every checkout has `persist-credentials: false` | the guard fails when credentials are kept | `.yml` and `.yaml`; each workflow by name; at least one checkout is found |
@@ -92,15 +94,15 @@ Rows 1 to 7 are in `tests/test_guardrail_config.py`.
 | 8 | R | `pyproject.toml` | `serve` asks for `h11` 0.16 or later | the bound | `tests/test_distribution_config.py`; 0.15 is refused, 0.16.0 taken |
 | 9 | R | `pyproject.toml` | The classifiers name 3.13, and neither 3.14 nor 3.15 | declared after the checks passed | second round; `tests/test_distribution_config.py` |
 | 10 | R | install pages | The environment is made with `uv venv --python 3.13` | pages say which Python and how | seven quickstart files and both READMEs; `tests/docs/test_quickstart_environment.py` |
-| 11 | R | install pages | The requirement line names 3.13; the old advice "3.11 or newer" is gone | as 10 | the same nine files, both languages |
-| 12 | P | prose | True, tried where it says that something works, and the same in both languages: which Python and why; uv fetches it; `runtime` does not install on 3.15 (at the README's `runtime` command); ADR-0019; the comments in the workflows; the committee's README | pages; ADR | judged at stage 6 |
+| 11 | R | install pages | The requirement line names 3.13; the old advice "3.11 or newer" is gone. *Settlement:* it still says that 3.10 or newer works, and why 3.10 is not advised | as 10 | the same nine files, both languages |
+| 12 | P | prose | True, tried where it says that something works, and the same in both languages: which Python and why; uv fetches it; an environment with 3.10 to 3.12 need not be made again (*settlement*); `runtime` does not install on 3.15 (at the README's `runtime` command); ADR-0019; the comments in the workflows; the committee's README | pages; ADR | judged at stage 6 |
 
 Row 9 of the first version (`HEAD`) is in T-0084.
 
 ## Stage 8
 
 - CI on the PR, named by run and job, is the surface of rows 1 to 7 (ADR-0018).
-- The logs of the macOS job: 8 passed, none skipped, on both versions. The audit's logs: five acknowledgements for `main` on both versions.
+- The logs of the macOS job: 8 passed, none skipped, on both versions. The audit's logs: the interpreter's version, `mlx-lm` in both `mlx` jobs, five acknowledgements for `main` on both versions.
 - **A failure on 3.15 is seen and does not block:** one commit on the branch makes a test fail on 3.15 only; the run is recorded
   (pytest step failed, job red, workflow green); the next commit takes it out. No force push; the squash leaves nothing of it.
 - `serve` added to an environment with `h11` 0.14.0, from the built wheel: 0.16.0 or later afterwards; `cantus serve` answers on loopback.
