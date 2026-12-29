@@ -2,7 +2,7 @@
 id: T-0087
 title: A token does not go over http:// to another computer unless a flag allows it
 epic: 0006-token-recipient
-status: processing
+status: review
 blocked_by: [T-0085, T-0086]
 ---
 

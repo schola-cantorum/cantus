@@ -488,7 +488,7 @@ async def test_each_entry_point_hands_the_permission_on(
         main(["tui", "--url", url, "--auth-mode", mode, *(["--allow-token-over-http"] if allowed else [])])
     if allowed:
         async with apps[0].run_test() as pilot:
-            while not server.heads:
+            while not server.heads and not pilot.app.return_code:  # a crash is raised after this
                 await pilot.pause(0.01)
     elif how == "CantusTUI":
         with pytest.raises(ValueError) as caught:
