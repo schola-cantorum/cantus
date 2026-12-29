@@ -1038,10 +1038,14 @@ A client generated from the OpenAPI document must be regenerated.
 
 - A legacy route has the same handler, authentication, status codes and body as its primary.
 - A request counts as the first use of a legacy route, for the log line, when that route takes it,
-  whatever the status: 401, 405 (also `HEAD` and `OPTIONS`) and 500 included. A 404 (unknown tool,
-  dashboard or introspection switched off) and the trailing-slash 307 are not taken by the route:
+  whatever the status: 401, 405 (also `OPTIONS`, and `HEAD` where it is refused) and 500 included.
+  A 404 (unknown tool, dashboard or introspection switched off) and the trailing-slash 307 are not taken by the route:
   they carry no headers and log nothing. Because the record is logged once, any request, including
   one from a scanner, can use it up.
+- What `HEAD` gets on a `GET` route of the dashboard or of introspection depends on the installed
+  FastAPI, on a legacy route and its primary alike. A request that reaches the route gets 405
+  before FastAPI 0.170.0. From 0.170.0 on it gets the status `GET` has, without content, and needs the
+  same credential.
 - Only an application built by `serve()` adds the headers and the log line. An application that
   registers the routes itself with `register_dashboard_routes` or `register_introspection_routes`
   serves the legacy routes (deprecated in OpenAPI, same status and body) without them.

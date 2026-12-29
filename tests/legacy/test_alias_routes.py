@@ -248,7 +248,7 @@ def test_alias_405_responses_carry_both_headers():
     client = _client()
     responses = [
         client.get("/skills/add"),
-        client.head("/skills"),
+        client.head("/skills/add"),
         client.options("/skills/add"),
         client.post("/skills", json={}),
         client.post("/introspection/skills", json={}),
@@ -410,7 +410,7 @@ def test_401_then_200_logs_one_record_in_total(caplog):
     assert [r.getMessage() for r in _serve_records(caplog)] == [LOG_INVOKE]
 
 
-def test_a_first_request_that_fails_with_500_or_405_still_logs(caplog):
+def test_a_first_request_logs_whatever_its_status(caplog):
     caplog.set_level(logging.WARNING)
     assert _client().post("/skills/boom", json={"x": 1}).status_code == 500
     assert [r.getMessage() for r in _serve_records(caplog)] == [LOG_INVOKE]
@@ -420,7 +420,9 @@ def test_a_first_request_that_fails_with_500_or_405_still_logs(caplog):
     assert [r.getMessage() for r in _serve_records(caplog)] == [LOG_INVOKE]
 
     caplog.clear()
-    assert _client().head("/skills").status_code == 405
+    client = _client()
+    assert client.head("/skills").status_code == _head_on_a_get_route()
+    client.head("/skills")
     assert [r.getMessage() for r in _serve_records(caplog)] == [LOG_DASHBOARD]
 
     caplog.clear()
@@ -433,6 +435,77 @@ def test_a_404_from_a_disabled_group_logs_nothing(caplog):
     assert _client(dashboard=False).get("/skills").status_code == 404
     assert _client(introspection=False).get("/introspection/skills").status_code == 404
     assert _serve_records(caplog) == []
+
+
+# --- HEAD (T-0084) ---------------------------------------------------------
+
+# FastAPI answers HEAD on a GET route since 0.170.0 and refuses it before. cantus leaves that to
+# FastAPI, so the tests ask the installed one instead of comparing versions. FastAPI's own pages
+# answered HEAD before: tests/serve/test_documentation_routes.py has them.
+
+_FOREIGN = [({"Host": "evil.example"}, 400), ({"Origin": "http://evil.example"}, 403)]
+
+
+def _head_on_a_get_route() -> int:
+    """What the installed FastAPI answers to HEAD on a plain GET route: 200 or 405."""
+    bare = FastAPI()
+    bare.add_api_route("/", lambda: "x", methods=["GET"])
+    status = TestClient(bare).head("/").status_code
+    assert status in (200, 405)
+    return status
+
+
+def _credentials(mode: str) -> list[str]:
+    return ["right"] if mode == "none" else ["none", "wrong", "right"]
+
+
+def _own_get_paths(client: TestClient) -> list[str]:
+    """Every GET route that cantus adds, old names included, read from the application."""
+    paths = [
+        route.path
+        for route in client.app.routes
+        if "GET" in route.methods and route.path not in _DOCS
+    ]
+    assert sorted(paths) == sorted(_DASHBOARD + _INTROSPECTION)
+    return [path.replace("{run_id}", "no-such-run") for path in paths]
+
+
+@pytest.mark.parametrize("mode", ["none", "bearer", "api-key"])
+def test_head_on_a_get_route_is_refused_or_gated_like_get(mode):
+    client = _client(mode)
+    answered = _head_on_a_get_route() == 200
+    for path in _own_get_paths(client):
+        for which in _credentials(mode):
+            get = client.get(path, headers=_headers(mode, which))
+            head = client.head(path, headers=_headers(mode, which))
+            served = 404 if path.endswith("/no-such-run") else 200
+            assert get.status_code == (served if which == "right" else 401), (path, which)
+            assert head.status_code == (get.status_code if answered else 405), (path, which)
+            if path in ("/skills", "/introspection/skills"):
+                _assert_notice(head)
+            else:
+                assert not _has_notice(head), path
+
+
+@pytest.mark.parametrize("mode", ["none", "bearer", "api-key"])
+def test_head_on_a_route_that_takes_only_post_is_405(mode):
+    client = _client(mode)
+    for which in _credentials(mode):
+        old = client.head("/skills/add", headers=_headers(mode, which))
+        new = client.head("/tools/add", headers=_headers(mode, which))
+        assert (old.status_code, new.status_code) == (405, 405), which
+        _assert_notice(old)
+        assert not _has_notice(new)
+
+
+@pytest.mark.parametrize("mode", ["none", "bearer", "api-key"])
+@pytest.mark.parametrize("foreign,status", _FOREIGN, ids=["host", "origin"])
+def test_the_guard_refuses_head_like_get(foreign, status, mode):
+    client = _client(mode)
+    headers = {**_headers(mode, "right"), **foreign}
+    for path in [*_own_get_paths(client), "/skills/add", "/tools/add"]:
+        get, head = (client.request(method, path, headers=headers) for method in ("GET", "HEAD"))
+        assert (get.status_code, head.status_code) == (status, status), path
 
 
 # --- Row 28: no secrets in the record -------------------------------------
