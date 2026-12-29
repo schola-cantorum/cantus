@@ -350,6 +350,9 @@ def test_the_command_for_a_class_server_is_one_that_works(page: str, monkeypatch
 
     assert f"```bash\n{_CLASS_SERVER}\n```" in (_ROOT / page).read_text(encoding="utf-8")
     said = _build_parser().parse_args(_CLASS_SERVER.split()[1:])
+    monkeypatch.setattr("httpx._utils.getproxies", dict)  # what this machine has set is not the page's matter
+    for variable in ("SSL_CERT_FILE", "SSL_CERT_DIR"):
+        monkeypatch.delenv(variable, raising=False)
     monkeypatch.setenv("CANTUS_SERVE_BEARER_TOKEN", "made by the test")
     IntrospectionClient(said.url, auth_mode=said.auth_mode, allow_token_over_http=said.allow_token_over_http)
     with pytest.raises(ValueError, match="a token is not sent over http://"):
@@ -367,12 +370,13 @@ _OVER_HTTP = {
         "| `cantus tui: error: --url holds a user name": ["From version 0.7.3 on", "take the user name and password out"],
         "| `— down (server unreachable)` |": ["`http:/127.0.0.1:8765`", "write `http://127.0.0.1:8765`"],
         "- **A server on your own computer.**": [
-            "listens on the network address only", "another program can be at `127.0.0.1` and would get the token",
+            "for one address in the network only", "another program can be at `127.0.0.1` and would get the token",
             "`--host 0.0.0.0`", "not with `--host 127.0.0.1`", "keep authentication on",
         ],
-        "- **Who may use the option.**": ["run the network and the server", "Do not add it only to make the line go away"],
+        "- **What others can do with the token.**": ["run every tool of the server", "the token goes to the proxy as well"],
+        "- **Who may use the flag.**": ["run the network and the server", "Do not add it only to make the line go away", "alias"],
         "- **A login in the address.**": ["the key and the password both travel", "without a token still goes over `http://`"],
-        "- **In Python.**": ["`allow_token_over_http=True`", "unknown `auth_mode`"],
+        "- **In Python.**": ["From version 0.7.3 on", "`allow_token_over_http=True`", "unknown `auth_mode`"],
     },
     _PAGES[1]: {
         "| `--allow-token-over-http` |": ["從 0.7.3 起", "傳送途中的每個人都能讀到 token"],
@@ -383,12 +387,13 @@ _OVER_HTTP = {
         "| `cantus tui: error: --url holds a user name": ["從 0.7.3 起", "把帳號密碼從網址裡拿掉"],
         "| `— down (server unreachable)` |": ["`http:/127.0.0.1:8765`", "寫成 `http://127.0.0.1:8765`"],
         "- **server 在自己電腦上。**": [
-            "只在網路位址上監聽", "`127.0.0.1` 上可能是別的程式，token 就會送給它",
+            "只指定了網路上的一個位址", "`127.0.0.1` 上可能是別的程式，token 就會送給它",
             "`--host 0.0.0.0`", "不要用 `--host 127.0.0.1`", "認證要開著",
         ],
-        "- **誰可以用這個選項。**": ["自己管理網路和 server", "不要只是為了讓這行訊息消失就加上它"],
+        "- **別人拿到 token 能做什麼。**": ["執行 server 上的每一個 tool", "token 也會送給 proxy"],
+        "- **誰可以用這個旗標。**": ["自己管理網路和 server", "不要只是為了讓這行訊息消失就加上它", "alias"],
         "- **網址裡有帳號密碼。**": ["key 和密碼都會在沒有加密的情況下送出去", "沒有 token 時，帳號密碼仍然會經由 `http://` 送出去"],
-        "- **在 Python 裡。**": ["`allow_token_over_http=True`", "不認得的 `auth_mode`"],
+        "- **在 Python 裡。**": ["從 0.7.3 起", "`allow_token_over_http=True`", "不認得的 `auth_mode`"],
     },
 }  # fmt: skip
 
@@ -404,8 +409,8 @@ def test_the_page_explains_a_token_over_http(page: str) -> None:
 @pytest.mark.parametrize(
     ("page", "starts", "only_with"),
     [
-        (_PAGES[0], ["> - **To a proxy.**", "> - **To another address of the same name.**", "> - **To a computer that has your user name", "| `/introspection answered HTTP 302`"], "From version 0.7.3 on, this happens only with `--allow-token-over-http`"),
-        (_PAGES[1], ["> - **送到 proxy。**", "> - **送到同一個名稱的別的位址。**", "> - **送到名稱和你的帳號相同的電腦。**", "| `/introspection answered HTTP 302`"], "從 0.7.3 起，只有加了 `--allow-token-over-http` 才會發生"),
+        (_PAGES[0], ["> - **To a proxy.**", "> - **To another address of the same name.**", "> - **To a computer that has your user name", "> - **To the wrong server.**", "| `/introspection answered HTTP 302`"], "From version 0.7.3 on, a token goes over `http://` to another computer only with `--allow-token-over-http`"),
+        (_PAGES[1], ["> - **送到 proxy。**", "> - **送到同一個名稱的別的位址。**", "> - **送到名稱和你的帳號相同的電腦。**", "> - **送到不該送的 server。**", "| `/introspection answered HTTP 302`"], "從 0.7.3 起，只有加了 `--allow-token-over-http`，token 才會經由 `http://` 送到別台電腦"),
     ],
 )  # fmt: skip
 def test_the_older_warnings_say_when_they_still_hold(page: str, starts: list[str], only_with: str) -> None:
