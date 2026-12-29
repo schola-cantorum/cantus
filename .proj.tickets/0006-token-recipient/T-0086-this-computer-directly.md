@@ -65,7 +65,7 @@ server 在你自己的電腦上時，`cantus tui` 直接連線，不再經過 pr
   | the test of T-0085, row 24 | `test_token_kept.py` | 1 mutation | - | - |
   | Windows, row 20 | the job `leaving` | red on `2580608`: 60 of 83; with this ticket every test passes there | AC-16 | - |
 
-  All tests, macOS, Python 3.13, in three parts, on `3776a5c`: 5802 passed, 12 skipped; what changed after that ran again. 38 mutations, 35 controls: `reports/T-0086/mutations.txt`.
+  All tests, macOS, Python 3.13, in three parts, on `9c2e31c`, with `main` up to T-0093 in it: 5835 passed, 12 skipped. 38 mutations, 35 controls: `reports/T-0086/mutations.txt`.
 - **To name when the merge is asked for:**
   1. Windows, `localhost` only: a refresh takes about 8 s when no server runs (0.7.2: about 4.5 s; with `http://127.0.0.1:8765` about 4 s). With a server on `[::1]` only, each request takes 2 s longer, about 4 s for a refresh.
   2. **New since the plan:** Windows refuses also when a server listens but is too busy. A TUI with `localhost` that has never been connected can then send the token to a program on `[::1]`. 0.7.2 asks `[::1]` first at any time.
