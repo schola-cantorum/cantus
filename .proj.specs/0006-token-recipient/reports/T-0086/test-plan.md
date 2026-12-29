@@ -1,8 +1,15 @@
-# T-0086 test plan (draft 2)
+# T-0086 test plan (settled by the committee)
 
 Ticket: `.proj.tickets/0006-token-recipient/T-0086-this-computer-directly.md`. Base: `fc4f0c5`, with T-0085 in it. The objections of the challenger to draft 1 and the answers: `challenger.md`. Rules: `../../ticket-rules.md`; readings are its section 2.
 
 **Who settles it:** the committee. Question: 「要核准合入 PR 134（`ae76df9`），並且九題都照建議嗎？」, row 3 below it 「之後才開的票，測試計畫也由委員會審定，到 epic 0003 開始為止」; answer 「核准合入，九題都照建議」 (2026-12-29, relayed by the coordinating session; T-0079). What the brief to the author held: the order of the tickets, "first the test plan with a challenger's reading", and small findings on T-0085, one of them for this branch; no design and no row. **The user has not read it.**
+
+**Settled 2026-12-29 at `22d758a`:** approved with changes 4 (Astra, Sol, Neon, Sonnet), approved 1 (Opus); the 2 s on Windows accepted as planned and the red run on Windows kept, 5:0 each; record: `.proj.specs/_reports/committee-2026-12-29-t-0086/`. The four changes are in the text below:
+
+1. Row 9: one deadline for both attempts, when `127.0.0.1` refuses late.
+2. Row 11: `127.0.0.1` is connected but has not answered; and the head is encrypted but not yet sent.
+3. The texts: the risk that stays with `localhost`.
+4. The texts: "about 8 seconds", after the advice to write `http://127.0.0.1:8765`.
 
 ## What changes
 
@@ -45,9 +52,9 @@ New files: `tests/tui/test_which_server.py` (W) and `tests/tui/test_this_machine
 | 6 | R | Refused at A, B accepts: B gets the request, the next one tries A first | W | AC-02, TR-06 | then A comes up: the next request goes to A. The time of each of ten requests is printed, the slowest under 4 s. The first half is green on 0.7.2. Mutation: after B, B stays the first |
 | 7 | R | After anything but a refusal at A, a refusal does not lead to B; when A comes back, requests succeed | W | AC-02, TR-15, 08 | A answers and then closes its port; reset at once; closed; bad TLS; no HTTP; silent; the connect call fails with `OSError` 24, and with a `RuntimeError`. Mutations: only a connection sets the flag; only an `OSError` does |
 | 8 | R | The result of such an attempt is the result | W | AC-02, TR-08 | the same list; B not connected to |
-| 9 | R | The deadline: one for both attempts. When it ends an attempt at A, B is never tried later; when it ends one at B, B is tried again | W | AC-02, TR-09, reading 1; C2-1, V2-1, K2-1 | the connect call to that address waits. `ConnectTimeout: …`. Mutations: the deadline sets nothing; it sets the flag for B too |
+| 9 | R | The deadline: one for both attempts. When it ends an attempt at A, B is never tried later; when it ends one at B, B is tried again | W | AC-02, TR-09, reading 1; C2-1, V2-1, K2-1 | the connect call to that address waits. **Shared:** A refuses after a part of the time, B then waits; each part is shorter than `timeout`, both together longer: `ConnectTimeout: …` at the deadline, counted from the call, and B gets no request. Mutations: the deadline sets nothing; it sets the flag for B too; the second attempt gets a whole `timeout` of its own |
 | 10 | G | A request that is cancelled while connecting to A decides nothing for the next | W | AC-02, TR-19, R2-9 | the next refusal leads to B; also when the cancellation is handled after the deadline. The accepted gap is shown: the listener has the connection, the client does not know. After `aclose()` a client sends nothing, so nothing can be seen there. Mutation: every end without a connection sets the flag |
-| 11 | R | While one request is on the way to B, another reaches A: the first sends nothing more to B | W | AC-02, TR-16, C2-2 | the connect call to B waits; B waits in the TLS handshake; the head waits for its turn at TLS; the other one succeeds, or ends at the deadline (reading 2). `ConnectError: …`. Mutations: no look at all; one look only, before the head is handed over (`http` stays right, the third case fails) |
+| 11 | R | While one request is on the way to B, another reaches A: the first sends nothing more to B | W | AC-02, TR-16, C2-2 | the connect call to B waits; B waits in the TLS handshake; the head waits for its turn at TLS; the head is encrypted and the bytes are not yet sent. The other one succeeds; is connected and has no answer yet; or ends at the deadline (reading 2). `ConnectError: …`, and B has no HTTP head. Mutations: no look at all; the flag is set when the other one has succeeded; one look only, before the head is handed over (`http` stays right, the third case fails) |
 | 12 | G | What one client has reached does not matter to another | W | AC-02, TR-17 | Mutation: the flag belongs to the class |
 | 13 | R | B accepts and then fails: that is the result, and it decides nothing | W | reading 3, C2-3 | reset, no HTTP, no connection. Then A refuses again and B accepts: B gets the request. Red in 0.7.2 where both listen. Mutation: a failure at B sets the flag |
 | 14 | G | Neither accepts: one failed result, as in 0.7.2 | W | AC-02, TR-07 | `ConnectError: All connection attempts failed`; the time is printed. Mutation: an exception of the second attempt gets out |
@@ -89,6 +96,8 @@ All of them name a proxy for a server on this machine. Found by running all of `
 - `docs/site/tui.md`, `docs/site/quickstart-desktop.md`, `docs/quickstart-desktop.md`, `docs/tui.md`, `llms.txt` and the mirrors: from 0.7.3 on no `NO_PROXY` for `cantus tui` and a server on this computer; the advice for 0.7.2 stays beside it. The serve page speaks of `curl` and stays.
 - `docs/site/tui.md`, new: what `localhost` means; start the TUI again when the server moves to `[::1]` only, or write `http://[::1]:…`; an attempt that ends otherwise than refused never leads to `[::1]`; another program on `127.0.0.1` gets the token when the server listens elsewhere; a proxy that somebody uses on purpose for this machine is passed over, `ssh -L` in its place; `localhost` in the address of a **proxy** is not protected (R2-6, a sentence).
   The lines in the table on proxies and on "server unreachable": which hosts they are about.
+- **"To another program"** on both pages is written anew, the advice for 0.7.2 stays: from 0.7.3 on, with `localhost`, a program on `[::1]` still gets the token as long as every attempt of this client at `127.0.0.1` was refused, for example when the TUI is started before the server; every new client begins anew; write `127.0.0.1`.
+- First the advice to write `http://127.0.0.1:8765`, then: on Windows, with `localhost` and no server, one refresh takes about 8 seconds.
 - `curl` gets a complete sentence of its own where it now points to "To a proxy". On Windows: with `localhost` and no server on `127.0.0.1` each request takes 2 s longer, and a `timeout` under 2 s does not reach `[::1]`; `http://127.0.0.1` does not have that.
 - Docstrings: `client.py`, `IntrospectionClient`.
 - The contract list in the ticket's Comments, the times on Windows in it.
