@@ -1,0 +1,54 @@
+---
+id: T-0095
+title: The Anthropic and Gemini adapters send a request that the SDK accepts, and read a real answer
+epic: 0000-maintenance
+status: processing
+blocked_by: []
+lightweight_reason: NOT within the criteria, because it changes the runtime behaviour of cantus/. No epic covers the providers, so it stands here. It goes ahead without a spec only if the user allows that; asked on 2026-12-29, the answer goes into Comments. Test plan, code review, security review and stage 8 are kept.
+---
+
+## Context
+
+With 0.7.2 the published examples for Anthropic and Google Gemini fail before anything is sent:
+
+- **Anthropic:** the API needs `max_tokens`, the adapter leaves it to the caller, and `Agent` gives none. `TypeError` on every run.
+- **Gemini:** the adapter passes `system_instruction` and `tools` beside `config`; the SDK takes them only inside it. `TypeError` with a system
+  text (as in the README), with tools, and with any argument such as `temperature`.
+
+The fakes in `tests/providers` take every keyword, and `test_google_adapter.py` expects the wrong place. Behind the request the answer
+fails too: the Gemini reader stops on fields that a real answer leaves empty. Measured: `reports/T-0095/probe.txt`.
+
+Decided by the committee of five models on 2026-12-29 (`.proj.specs/_reports/committee-2026-12-29-t-0091/`, Q3 and Q4; T-0091 commits it): fix both in
+0.7.3, one ticket, no new public parameter, real SDKs in the tests.
+
+## Deliverable
+
+1. `AnthropicChatModel.chat()` and `.stream()` send a default `max_tokens` when the caller gives none.
+2. `GoogleChatModel.chat()` and `.stream()` put the system text, the tools and the other generation arguments into `config`, together with the caller's own.
+3. The Gemini reader takes the answers of the real SDK.
+4. A reader learns that an answer was cut off at the output limit.
+5. Docstrings, pages and CHANGELOG say what is so.
+
+## Acceptance criteria
+
+1. The README's way, `load_chat_model` → `ChatModelAsHandle` → `Agent.run`, with and without a system text, reaches a local server through the real SDK of both
+   providers and gives the final answer that the server sent.
+2. Anthropic: without `max_tokens` the request has the default, in `chat()` and `stream()`; a value of the caller is sent unchanged.
+3. Gemini: system text, tools and arguments arrive where the API documents them, in `chat()` and `stream()`; the caller's `config`, a dict or an object, is merged and not changed.
+4. A Gemini answer without output tokens, without parts, or with a part that is neither text nor a call gives a `ChatResponse`; a call has `stop_reason` `tool_use`; the model's
+   thoughts are not in the text.
+5. An answer that was cut off warns once and names the reason. Signatures and return values stay.
+6. All this with the lowest and the newest SDK that the extras allow. The tests fail, and are not skipped, without the SDK.
+
+Not promised: that a real model then answers in the format that `Agent` reads. The default prompt asks for none (OQ-015), and no call with a real key was made.
+
+## 給使用者（zh-TW）
+
+README 裡 Anthropic 和 Gemini 的範例，現在還沒連上網路就會出錯。原因是 cantus 少送一個必要的設定，或把設定放錯位置；測試用的假 SDK 什麼都接受，所以一直沒發現。這張票修好送出的請求和讀回答的部分，改用真的 SDK 連到本機的假 server 來測，不需要 API key。
+
+修好之後，請求能正確送出去；但真的模型會不會照 cantus 要的格式回答，還沒有人用真的 key 試過。這張票會改變程式的行為，所以要你同意不寫 spec；測試計畫、程式碼審查和安全審查都保留。
+
+## Comments
+
+- 2026-12-29: folder. `tests/test_collaboration_workflow.py` asks for a spec in every folder but this one, and for a `lightweight_reason` here. T-0080 could go into the epic whose
+  code it repaired; no epic has touched the providers.
