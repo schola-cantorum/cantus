@@ -43,7 +43,8 @@ condition for declaring a version and duty of the maintainer. A part that is mar
 
 - **3.13** is declared and recommended: its checks passed on 2026-12-29 (`.proj.specs/0000-maintenance/reports/T-0072/test-plan.md`).
 - **3.14 and 3.15 are not declared.** On 3.14 `pip` gives `runtime` an `outlines` of 2024 that cannot be imported. On 3.15 `uv` stops while it builds
-  `outlines-core` (tried on macOS, arm64). v0.8.0 moves `outlines` into an extra of its own and raises the minimum to 3.12: both
+  `outlines-core` (tried on macOS, arm64). v0.8.0 moves `outlines` into an extra of its own with a lower bound, without which `pip`
+  falls back to that old release, and raises the minimum to 3.12: both
   decided, neither done here.
 - **During a term, by the user's explicit choice.** The pages recommended "3.11 or newer", so naming 3.13 changed a recommendation, and rule 2
   asks for no change during a term. The user was asked on 2026-12-29: 「安裝頁要現在就改成建議 Python 3.13 嗎？」 ("Shall the install pages

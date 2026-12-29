@@ -66,3 +66,15 @@ maintainer's duty had no source; the ADR did not say that the user's words were 
 
 **Second review of these fixes** (`add7a18`): no P0, no P1, 2 P2. ADR-0019's list of sources now names the maintainer's duty (not reviewed again: no shipped text on behaviour).
 Dropped: the CHANGELOG could also say that `pip` on 3.14 gives `runtime` an `outlines` that cannot be imported; cantus never imports it, 3.14 is not declared, and the ADR says it.
+
+# The coordinating session's check of the first round (`f580c48`)
+
+2026-12-29, a reader and a refuter. No high finding. What held, all taken in:
+
+| Point | Disposition |
+|---|---|
+| The CHANGELOG and `pyproject.toml` say that an old `h11` always stayed; with `pip` and no `httpcore` it became 0.16.0 | "may": it stayed with `uv`, and with `httpcore` already there |
+| ADR-0019 leaves out the lower bound that the user's fifth point asks for | added, with its reason |
+| The user's third point, the asyncio warning, is met in part only, and the pull request does not say so | said there: the mechanism is shown, the warning itself was not caught again, and that our test servers cause it is an inference |
+| Six changes that the guards let through: a cap such as `fastapi<0.170` on the install line; `python3.12 -m pip`; `PYTEST_ADDOPTS`; `langchain,dspy` out of both `main` audits; one more `--ignore-vuln` in the shared list; the `leaving` job fixed to 3.12 | each has an assertion and a mutation now |
+| T-0093 has no ticket file on `main`, and T-0082 names it | its file comes with this pull request |

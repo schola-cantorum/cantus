@@ -351,6 +351,16 @@ def _every_step_runs_and_counts(job: dict) -> bool:
 def test_the_suite_runs_on_every_python_and_only_the_newest_may_fail() -> None:
     job = _job("test.yml", "test")
 
+    # Word for word: a cap on a package, another interpreter or a selection of tests would hide here.
+    assert [cmd.splitlines() for cmd in _run_steps(job)] == [
+        [
+            "python -m pip install --upgrade pip",
+            'python -m pip install -e ".[dev,serve,providers,tui,huggingface]"',
+        ],
+        ["pytest"],
+    ]
+    assert "env" not in _load_workflow("test.yml") and "env" not in job
+    assert not any("env" in step for step in job["steps"]), "PYTEST_ADDOPTS can select tests"
     assert job["strategy"]["matrix"] == {"python-version": _TESTED}
     assert job["strategy"]["fail-fast"] is False
     assert _setup_python(job)["with"]["python-version"] == "${{ matrix.python-version }}"
@@ -386,7 +396,7 @@ def test_the_whole_suite_runs_every_week_with_the_newest_packages() -> None:
 
     job = _job("test.yml", "test")
     assert "if" not in job and _every_step_runs_and_counts(job)
-    assert [cmd.strip() for cmd in _run_steps(job) if "pytest" in cmd] == ["pytest"]
+    assert _run_steps(job)[-1].strip() == "pytest"
 
 
 def test_the_install_smoke_runs_on_both_pythons_on_three_systems() -> None:
@@ -408,6 +418,14 @@ def test_the_install_smoke_runs_on_both_pythons_on_three_systems() -> None:
     assert not {"if", "continue-on-error"} & set(job) and _every_step_runs_and_counts(job)
 
 
+def test_the_leaving_job_uses_the_python_it_names() -> None:
+    job = _job("cross-platform-install.yml", "leaving")
+
+    assert job["strategy"]["matrix"]["python"] == ["3.10", "3.13"]
+    assert _setup_python(job)["with"]["python-version"] == "${{ matrix.python }}"
+    assert all(cmd.startswith("python -m ") for cmd in _run_steps(job))
+
+
 def test_the_audit_covers_both_pythons_and_audits_what_it_installed() -> None:
     job = _job("supply-chain.yml", "audit")
     entries = job["strategy"]["matrix"]["include"]
@@ -421,10 +439,11 @@ def test_the_audit_covers_both_pythons_and_audits_what_it_installed() -> None:
         ("openhands", "3.12", "ubuntu-latest"),
     ]
     expects = {"main": "transformers", "openhands": "openhands", "mlx": "mlx-lm"}
+    extras = {"main": "all,serve,tui,mcp,langchain,dspy,huggingface", "openhands": "openhands", "mlx": "mlx"}
     for group in _AUDIT_GROUPS:
         same = [(e["extras"], e["expects"], e.get("acknowledged")) for e in entries if e["group"] == group]
-        assert same[0][0] and same == same[:1] * len(same), f"the entries of '{group}' differ"
-        assert same[0][1] == expects[group]
+        assert same == same[:1] * len(same), f"the entries of '{group}' differ"
+        assert same[0][:2] == (extras[group], expects[group])
     assert job["strategy"]["fail-fast"] is False
     assert "${{ matrix.group }}" in job["name"] and "${{ matrix.python }}" in job["name"]
 
@@ -441,6 +460,13 @@ def test_the_audit_covers_both_pythons_and_audits_what_it_installed() -> None:
     assert ".[${{ matrix.extras }}]" in installs[0]
     [audit] = [cmd for cmd in runs if "pip_audit" in cmd]
     assert '"$AUDITED_PYTHON" -I -m pip_audit ' in audit
+    # The shared list has no version check. A new entry belongs on a group's matrix entry, or here on purpose.
+    assert re.findall(r"--ignore-vuln ([\w-]+)", audit) == [
+        "PYSEC-2026-2447",
+        "PYSEC-2026-2193",
+        "PYSEC-2026-2562",
+        "GHSA-f4xh-w4cj-qxq8",
+    ]
     # Neither the interpreter nor the pip that pip-audit starts takes modules from the checkout.
     calls = re.findall(r'"\$AUDITED_PYTHON" (-\w+)', "\n".join(runs))
     assert set(calls) == {"-I", "-VV"}

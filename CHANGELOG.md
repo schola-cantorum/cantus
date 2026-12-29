@@ -13,7 +13,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### 🔒 安全性 (Security)
 
-- **`serve` extra 要求 `h11>=0.16`。** 0.16.0 之前的 `h11` 有已公開的弱點 `CVE-2025-43859`。新安裝的環境本來就會裝到修正過的版本，但先裝過舊版 `h11` 的環境，加裝或升級 `cantus-agent[serve]` 時會原封不動地留著它；現在會一併更新。用 `uv pip list` 或 `pip list` 可以查目前的版本。
+- **`serve` extra 要求 `h11>=0.16`。** 0.16.0 之前的 `h11` 有已公開的弱點 `CVE-2025-43859`。新安裝的環境本來就會裝到修正過的版本，但先裝過舊版 `h11` 的環境，加裝或升級 `cantus-agent[serve]` 時可能會留著它；現在會一併更新。用 `uv pip list` 或 `pip list` 可以查目前的版本。
 
 ## 🐛 [0.7.2] - 2026-12-27
 
