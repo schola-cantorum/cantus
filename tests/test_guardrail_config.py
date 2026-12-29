@@ -521,12 +521,50 @@ def test_the_memory_tests_run_on_macos_and_have_to_pass() -> None:
     assert job["runs-on"] == "macos-latest"
     assert job["strategy"]["matrix"] == {"python-version": ["3.10", "3.13"]}
     assert job["strategy"]["fail-fast"] is False
-    assert _setup_python(job)["with"]["python-version"] == "${{ matrix.python-version }}"
     assert "${{ matrix.python-version }}" in job["name"]
     assert not {"if", "continue-on-error"} & set(job) and _every_step_runs_and_counts(job)
+    # The interpreter is uv's, of the matrix's version, and the only one that is used.
+    assert not [s for s in job["steps"] if str(s.get("uses", "")).startswith("actions/setup-python")]
+    [make] = [s for s in job["steps"] if "uv venv" in s.get("run", "")]
+    assert make["env"] == {"UV_PYTHON_PREFERENCE": "only-managed", "WANTED_PYTHON": "${{ matrix.python-version }}"}
+    assert make["run"].splitlines() == [
+        'uv venv --python "$WANTED_PYTHON" env',
+        'uv pip install --python env/bin/python ".[tui,dev]"',
+    ]
+    checks = [s["env"] for s in job["steps"] if s.get("name", "").startswith("Check that it is uv's build")]
+    assert checks == [{"WANTED_PYTHON": "${{ matrix.python-version }}"}]
     step = _memory_step()
+    assert re.findall(r"^\S+", step["run"], re.MULTILINE)[:2] == ["env/bin/python"] * 2
     assert "-k memory" in step["run"]
     assert step["env"] == {"CASES": _memory_cases()}
+
+
+def _environment(folder: Path, pytest_does: str = "exit 9") -> None:
+    """An `env/bin/python` that is this test's interpreter, with a pytest that does as told."""
+    python = folder / "env" / "bin" / "python"
+    python.parent.mkdir(parents=True)
+    python.write_text(f'#!/bin/sh\nif [ "$2" = pytest ]; then {pytest_does}; else exec "{sys.executable}" "$@"; fi\n')
+    python.chmod(0o755)
+
+
+@pytest.mark.parametrize("wrong", ["", "version", "build"])
+@pytest.mark.skipif(sys.platform == "win32", reason="the step runs in bash")
+def test_the_memory_job_stops_on_another_interpreter(tmp_path: Path, wrong: str) -> None:
+    """The step itself, with a uv that names the folder of this test's Python as its own, or another one."""
+    [step] = [
+        s for s in _job("test.yml", "memory")["steps"] if s.get("name", "").startswith("Check that it is uv's build")
+    ]
+    _environment(tmp_path)
+    managed = tmp_path if wrong == "build" else Path(sys.base_prefix).resolve().parent
+    uv = tmp_path / "uv"
+    uv.write_text(f"#!/bin/sh\necho '{managed}'\n")
+    uv.chmod(0o755)
+    own = f"{sys.version_info.major}.{sys.version_info.minor}"
+    env = {**os.environ, "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}"}
+    env["WANTED_PYTHON"] = "3.9" if wrong == "version" else own
+    done = subprocess.run(["bash", "-e", "-c", step["run"]], env=env, cwd=tmp_path, capture_output=True, text=True)
+    assert (done.returncode != 0) == bool(wrong), done.stdout + done.stderr
+    assert sys.base_prefix in done.stdout, "the log names the build"
 
 
 @pytest.mark.parametrize(
@@ -540,11 +578,8 @@ def test_the_memory_job_counts_its_cases(tmp_path: Path, more: int, others: str,
     step = _memory_step()
     errors, failures, skipped = others.split()
     counts = f'tests="{step["env"]["CASES"] + more}" errors="{errors}" failures="{failures}" skipped="{skipped}"'
-    fake = tmp_path / "pytest"
-    fake.write_text(f"#!/bin/sh\necho '<testsuites><testsuite {counts}/></testsuites>' > memory.xml\n")
-    fake.chmod(0o755)
-    path = os.pathsep.join([str(tmp_path), str(Path(sys.executable).parent), os.environ["PATH"]])
-    env = {**os.environ, "PATH": path, "CASES": str(step["env"]["CASES"])}
+    _environment(tmp_path, f"echo '<testsuites><testsuite {counts}/></testsuites>' > memory.xml")
+    env = {**os.environ, "CASES": str(step["env"]["CASES"])}
     done = subprocess.run(["bash", "-e", "-c", step["run"]], env=env, cwd=tmp_path, capture_output=True, text=True)
     assert done.returncode == status, done.stderr
 

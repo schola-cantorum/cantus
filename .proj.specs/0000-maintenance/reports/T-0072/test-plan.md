@@ -51,7 +51,10 @@ What stays with the user (workflow.md, stage 5): the merge, and whether the inst
    newest versions. That runs the whole suite and not only `tests/tui` and `tests/serve`, as the ticket says: the change
    in FastAPI broke a test in `tests/legacy`, which the narrower run would have missed. (One member of the committee wanted the narrower run; four accepted this.)
 2. **A macOS job in `test.yml`** for the memory tests, on 3.10 (their docstring asks for it) and 3.13. `pytest -k` ends with
-   status 5 when it selects nothing.
+   status 5 when it selects nothing. *Changed on 2026-12-29, agreed by the coordinating session as an application of row 5:* uv installs the Python of this job,
+   not setup-python. The first run (52440877424, job "memory tests of the TUI on macOS, Python 3.10", commit `c983671`) was red because both controls failed: they kept 45
+   and 25 MB, not over 100. setup-python has 3.10.11 there, in python.org's build. uv's builds of 3.10.11, 3.10.19 and 3.10.20 keep 657 to 698 MB on macOS
+   27.2.1, arm64, so it is the build and not the version; why was not looked into. uv's builds are what `uv venv` gives to readers.
 3. **`cross-platform-install.yml`**: the smoke on 3.12 and 3.13, on three systems; the job's name gets the version, or two jobs have one name.
 4. **`supply-chain.yml`**: `main` and `mlx` on 3.12 and 3.13; `openhands` on 3.12 only. The acknowledgements are written once
    and reused with a YAML anchor; if Actions refuses it, they are written twice. The job's name gets the version.
@@ -91,7 +94,7 @@ Rows 1 to 7 are in `tests/test_guardrail_config.py`.
 | 2 | G | `test.yml`, `pyproject.toml` | The lowest tested version is that of `requires-python`; every version named in the classifiers is tested and may not fail | as 1 | mutations: raise the minimum; add a classifier for 3.15; drop 3.10 |
 | 3 | R | install smoke, audit | 3.12 and 3.13 are both in the smoke on all three systems and in the audit of `main` and `mlx`; the version reaches `setup-python`, and `SMOKE_PYTHON` is what that step installed. *Settlement:* the audit installs into and audits the interpreter that `setup-python` installed, and prints its version; both `mlx` jobs fail before `pip-audit` when `mlx-lm` is not installed (since stage 7 every group names one such package) | 3.13 in both | `mlx` on macOS only; `openhands` on 3.12 only, or it would audit nothing; job names tell the versions apart; one failure does not cancel the others; mutations: the smoke's step fixed to 3.12; the audit's step fixed to 3.12; the extras of `mlx` emptied; `mlx` moved to Linux; 3.12 dropped; `SMOKE_PYTHON` fixed |
 | 4 | R | `test.yml` | A schedule once a week runs the whole suite: no path, no `if` that leaves it out | the weekly run | also by hand (`workflow_dispatch`) |
-| 5 | R | `test.yml` | A job on macOS runs the memory tests on 3.10 and 3.13, takes the version from the matrix and can fail the workflow. It fails unless exactly the 8 cases passed: 6 of the limits and 2 controls | memory tests on macOS | a skipped or missing case fails the job; the 8 are counted from the test file; mutations: a case renamed away; a case skipped; Linux instead of macOS |
+| 5 | R | `test.yml` | A job on macOS runs the memory tests on 3.10 and 3.13, takes the version from the matrix, shows and checks that it is uv's build of it, and can fail the workflow. It fails unless exactly the 8 cases passed: 6 of the limits and 2 controls | memory tests on macOS | a skipped or missing case fails the job; the 8 are counted from the test file; mutations: a case renamed away; a case skipped; Linux instead of macOS |
 | 6 | R | all workflows | Every checkout has `persist-credentials: false` | the guard fails when credentials are kept | `.yml` and `.yaml`; each workflow by name; at least one checkout is found |
 | 7 | G | the check of row 6 | It rejects a checkout that keeps credentials | as 6 | the synthetic cases exist; mutations: remove the line from each workflow in turn; set it to `true` |
 | 8 | R | `pyproject.toml` | `serve` asks for `h11` 0.16 or later | the bound | `tests/test_distribution_config.py`; 0.15 is refused, 0.16.0 taken |
@@ -141,7 +144,7 @@ Row 9 of the first version (`HEAD`) is in T-0084.
 | 1, 2 | 2 | row 1 red on `f54771a`, green after it; 7 mutations | whether a version installs in CI: the run itself |
 | 3 | 3, and 5 that run the audit step | red, then green; 17 mutations, 10 of them asked for by the reviews | `smoke_install.sh` itself, tested by its own run |
 | 4 | 1 | red, then green; 2 mutations | the schedule starts on `main` only |
-| 5 | 1, and 5 that run the counting step | red, then green; 5 mutations. The step for real on this Mac: 8 passed on 3.10 and on 3.13 | – |
+| 5 | 1, 5 that run the counting step and 3 that run the check of the interpreter | red, then green; 11 mutations. The job's steps for real on this Mac: 8 passed on 3.10 and on 3.13 | – |
 | 6, 7 | 6, one for each workflow, and the old synthetic cases | five red, then green; 12 mutations | composite actions: there are none |
 | 8 | 1 | red, then green; 2 mutations | – |
 

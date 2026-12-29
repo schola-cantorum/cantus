@@ -479,7 +479,10 @@ macos = pytest.mark.skipif(sys.platform != "darwin", reason="the effect was foun
 @macos
 @pytest.mark.parametrize("shape", ["status line", "tabs", "words", "headers of words", "lines", "chunk line"])
 def test_what_the_limits_let_through_keeps_little_memory(shape: str) -> None:
-    """Needs a Mac, and Python 3.10 as well: the `memory` job of test.yml runs it on both 3.10 and 3.13."""
+    """Needs a Mac, and Python 3.10 as well: the `memory` job of test.yml runs it on both 3.10 and 3.13.
+
+    With uv's builds. In python.org's build of 3.10.11 h11 keeps far less, so there the control fails and this shows nothing.
+    """
     assert _kept(shape) < 40
 
 

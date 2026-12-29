@@ -82,6 +82,10 @@ jobs:
   # The limits on what h11 keeps of an answer in the TUI (T-0053) are there for an
   # effect that was found on macOS only, so the job above skips their tests. All
   # CASES have to pass here, the controls included; none may be skipped (T-0072).
+  #
+  # The Python comes from uv, as in the install pages. setup-python has 3.10.11 in
+  # python.org's build for macOS, and there the controls keep 45 and 25 MB, not over
+  # 100: the effect does not show, so the limits would pass whatever they are.
   memory:
     name: memory tests of the TUI on macOS, Python ${{ matrix.python-version }}
     runs-on: macos-latest
@@ -96,21 +100,36 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v6
-        with:
-          python-version: ${{ matrix.python-version }}
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v8.1.0
 
-      - name: Install the tui extra and what the tests need
-        run: python -m pip install ".[tui,dev]"
+      - name: Install the tui extra and what the tests need into an environment of uv's Python
+        env:
+          UV_PYTHON_PREFERENCE: only-managed
+          WANTED_PYTHON: ${{ matrix.python-version }}
+        run: |
+          uv venv --python "$WANTED_PYTHON" env
+          uv pip install --python env/bin/python ".[tui,dev]"
+
+      - name: Check that it is uv's build of the version of this job
+        env:
+          WANTED_PYTHON: ${{ matrix.python-version }}
+        run: |
+          env/bin/python - "$WANTED_PYTHON" "$(uv python dir)" <<'PY'
+          import sys
+          from pathlib import Path
+          wanted, managed = sys.argv[1], Path(sys.argv[2]).resolve()
+          print(sys.version, sys.base_prefix, sep="\n")
+          sys.exit("%d.%d" % sys.version_info[:2] != wanted or managed not in Path(sys.base_prefix).resolve().parents)
+          PY
 
       # `addopts` of the project measures coverage, which nothing here uses.
       - name: Run the memory tests and count them
         env:
           CASES: 8
         run: |
-          pytest -o addopts= -rA -k memory --junitxml=memory.xml tests/tui/test_client_answers.py
-          python - "$CASES" <<'PY'
+          env/bin/python -m pytest -o addopts= -rA -k memory --junitxml=memory.xml tests/tui/test_client_answers.py
+          env/bin/python - "$CASES" <<'PY'
           import sys
           import xml.etree.ElementTree as ET
           suite = next(ET.parse("memory.xml").iter("testsuite"))
