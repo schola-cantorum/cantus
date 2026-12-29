@@ -198,7 +198,7 @@ response = chat.chat([Message(role="user", content="hi")])
 print(response.message.content)
 ```
 
-Tool-use availability is model-dependent: `OllamaChatModel.supports_tool_use` is `True` (inherited from `OpenAIChatModel`), but whether a particular Ollama model actually supports OpenAI-style function calling depends on that model's training; check it with a small `chat(..., tools=[...])` call before relying on it. An agent's `@tool` tools do not use provider function calling.
+Tool-use availability is model-dependent: `OllamaChatModel.supports_tool_use` is `True` (inherited from `OpenAIChatModel`), but whether a particular Ollama model actually supports OpenAI-style function calling depends on that model's training; check it with a small `chat.chat(..., tools=[...])` call, with a JSON tool spec in the list, before relying on it. An agent's `@tool` tools do not use provider function calling. An agent needs a model that answers in the JSON form that cantus reads, and a small model may not. To try yours, define [the agent you will reuse](./site/quickstart-providers.md#the-agent-you-will-reuse) and then follow the **Ollama** section on that page.
 
 ## Local LLMs via MLX (Apple Silicon)
 
@@ -220,7 +220,7 @@ response = chat.chat([Message(role="user", content="hi")])
 print(response.message.content)
 ```
 
-> **No tool use in this release.** `MLXChatModel.supports_tool_use` is `False` — mlx-lm has no native structured tool-call output, so passing a non-empty `tools` argument to `chat()` / `stream()` raises `NotImplementedError` rather than silently ignoring it. Use the Ollama path (or a cloud provider) when you need function calling.
+> **No native function calling in this release.** `MLXChatModel.supports_tool_use` is `False` — mlx-lm has no native structured tool-call output, so passing a non-empty `tools` argument to `chat()` / `stream()` raises `NotImplementedError` rather than silently ignoring it. Use the Ollama path (or a cloud provider) when you need function calling. This is only about the `tools=` of `chat()` and `stream()`, which takes JSON tool specs. An agent's `@tool` tools do not use function calling, so you can give an agent an MLX model. An agent needs a model that answers in the JSON form that cantus reads, and a small model may not. To try yours, define [the agent you will reuse](./site/quickstart-providers.md#the-agent-you-will-reuse) and then follow the **MLX (Apple Silicon)** section on that page.
 
 ## Local LLMs via omlx (MLX server)
 
@@ -241,7 +241,7 @@ response = chat.chat([Message(role="user", content="hi")])
 print(response.message.content)
 ```
 
-> **Function calling works here.** Unlike the in-process MLX path, `OmlxChatModel.supports_tool_use` is `True` — these servers implement OpenAI-style function calling, so you can pass a `tools=` argument to `chat()` / `stream()`. And if the server is not running, `chat()` / `stream()` raise a `ConnectionError` naming the `base_url` instead of a raw httpx stack trace.
+> **Function calling works here.** Unlike the in-process MLX path, `OmlxChatModel.supports_tool_use` is `True` — these servers implement OpenAI-style function calling, so you can pass a `tools=` argument (JSON tool specs, not `@tool` tools) to `chat()` / `stream()`. An agent's `@tool` tools do not need function calling. An agent needs a model that answers in the JSON form that cantus reads, and a small model may not. To try yours, define [the agent you will reuse](./site/quickstart-providers.md#the-agent-you-will-reuse) and then follow the **omlx or mlx-omni-server** section on that page. If the server is not running, `chat()` / `stream()` raise a `ConnectionError` naming the `base_url` instead of a raw httpx stack trace.
 
 ## Where to go next
 
