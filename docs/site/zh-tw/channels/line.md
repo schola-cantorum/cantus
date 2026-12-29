@@ -1,6 +1,6 @@
 # Cookbook：把 cantus 接上 LINE Messaging API（echo bot）
 
-這份教學帶你從零開始，做出一個會把你說的話原樣回給你的 LINE 官方帳號：學生丟一句話進來，你的 bot 就回一句。開始之前，請先做完[桌面版 quickstart](../quickstart-desktop.md)，並在終端機裡啟用它建立的環境。
+這份教學帶你從零開始，做出一個 LINE 官方帳號：你說什麼，它就照樣回什麼。開始之前，請先做完[桌面版 quickstart](../quickstart-desktop.md)，並在終端機裡啟用它建立的環境。
 
 ::: warning 這是過渡的寫法
 cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。它不會決定要回什麼：處理訊息是你自己寫的程式，全部放在 `bot.py` 這一個檔案裡。這種啟動方式適用於 cantus 0.7.2。之後的版本可能會換一種做法，這一頁不對此做任何保證。
@@ -38,7 +38,7 @@ export CANTUS_SERVE_CHANNEL_LINE_ACCESS_TOKEN="<channel access token from step 1
 
 ## 3. 寫 `bot.py`
 
-開一個空資料夾，在設好 secret 的那個終端機裡用 `cd` 進去，再把下面的內容存成裡面的 `bot.py`。一開始只需要改 `answer()`：
+開一個空資料夾，在設好 secret 的那個終端機裡用 `cd` 進去，再把下面的內容存成這個資料夾裡的 `bot.py`。一開始只需要改 `answer()`：
 
 ```python
 # bot.py
@@ -183,10 +183,10 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 - **在 LINE Console 按 Verify 失敗**：多半是 `CANTUS_SERVE_CHANNEL_LINE_SECRET` 跟 channel secret 對不起來，或是 bot、tunnel 還沒跑起來。
 - **bot 加了好友卻不回話**：看跑 `bot.py` 的那個終端機。沒有出現 `POST /channels/line` 那一行，代表訊息沒有送到，請檢查 webhook URL 和 **Use webhook**。有出現卻沒有回覆，請先看下一點，再確認 LINE Console 裡的 Auto-reply 和 Greeting 兩個都關掉了。
-- **`One message got no reply: ...`**：bot 會繼續跑，但不會再試這則訊息。`ChannelSendError` 代表 LINE 拒絕了這個回覆，常見的原因：reply token 過期了（它的效期很短，訊息排隊等前一則處理完的時間也算在內）、channel access token 設錯，或是回覆是空的或太長。自我測試和 Verify 都不會檢查 access token。名稱裡有 `Connect` 或 `Timeout` 時，通常是你的電腦連不到 LINE。其他名稱多半是你自己的程式出錯：先停掉 bot，在同一個終端機裡照第 4 步單獨呼叫 `answer()`，並換成出錯的那句話。這一行只印出錯誤的種類，因為完整內容可能含有 secret。
+- **`One message got no reply: ...`**：bot 會繼續跑，但不會再重試這則訊息。`ChannelSendError` 代表 LINE 對這個回覆回了錯誤，常見的原因：reply token 過期了（它的效期很短，訊息排隊等前一則處理完的時間也算在內）、channel access token 設錯，或是回覆是空的或太長。自我測試和 Verify 都不會檢查 access token。名稱裡有 `Connect` 或 `Timeout` 時，通常是你的電腦連不到 LINE，或是連不到你的 `answer()` 呼叫的模型或服務。其他名稱多半是你自己的程式出錯：先停掉 bot，在同一個終端機裡照第 4 步單獨呼叫 `answer()`，並換成出錯的那句話。這一行只印出錯誤的種類，因為完整內容可能含有 secret。
 - **不小心把 token commit 出去了**：馬上回 LINE Developers Console 按 **Issue a new channel access token**，這個動作會把舊的作廢。Channel secret 沒辦法單獨重發，真的外洩就只能把整個 channel 重建一次。
 
 ## 下一步
 
-- 讓你自己的 agent 來寫回覆：在 `answer()` 裡呼叫它。怎麼做一個 agent，見[組 Agent](../quickstart-agent.md)；那一頁有一個 tool 也叫 `answer`，請把其中一個改名。bot 一次只處理一則訊息，所以 agent 慢的話，下一個人就要等。
+- 讓你自己的 agent 來寫回覆：在 `answer()` 裡呼叫它。怎麼做一個 agent，見[組 Agent](../quickstart-agent.md)；那一頁有一個函式也叫 `answer`，請把其中一個改名。bot 一次只處理一則訊息，所以 agent 慢的話，下一個人就要等。
 - 接一個 Telegram bot：看 [Telegram](./telegram.md)。

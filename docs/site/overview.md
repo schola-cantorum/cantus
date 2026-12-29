@@ -54,7 +54,7 @@ A model is selected with a `"<provider>/<model_id>"` spec, for example `"anthrop
 A channel brings the messages of a chat platform to your own code, which decides what to do with them; cantus never answers by itself. There are four:
 
 - **LINE** and **Telegram** — webhook channels that receive inbound messages over HTTP.
-- **Discord** — a realtime gateway connection, with Ed25519-verified interaction requests.
+- **Discord** — a realtime gateway connection, with Ed25519-verified interaction requests (it cannot reply to those yet).
 - **Google Chat** — delivered over Pub/Sub. It receives messages; it cannot reply yet.
 
 ## Command-Line Tools

@@ -1,6 +1,6 @@
 # Cookbook：把 Telegram bot 接上 cantus（echo bot）
 
-這份教學帶你從零開始，做出一個會把你說的話原樣回給你的 Telegram bot。整體流程跟 [LINE cookbook](./line.md) 幾乎一樣，只有一個差別：Telegram 不用 HMAC 簽章。它改用你在 `setWebhook` 時自己挑的 `secret_token`，把這個字串原封不動回傳給你，cantus 再拿來逐字比對 header。開始之前，請先做完[桌面版 quickstart](../quickstart-desktop.md)，並在終端機裡啟用它建立的環境。
+這份教學帶你從零開始，做出一個 Telegram bot：你說什麼，它就照樣回什麼。整體流程跟 [LINE cookbook](./line.md) 幾乎一樣，只有一個差別：Telegram 不用 HMAC 簽章。它改用你在 `setWebhook` 時自己挑的 `secret_token`，把這個字串原封不動回傳給你，cantus 再拿來逐字比對 header。開始之前，請先做完[桌面版 quickstart](../quickstart-desktop.md)，並在終端機裡啟用它建立的環境。
 
 ::: warning 這是過渡的寫法
 cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。它不會決定要回什麼：處理訊息是你自己寫的程式，全部放在 `bot.py` 這一個檔案裡。這種啟動方式適用於 cantus 0.7.2。之後的版本可能會換一種做法，這一頁不對此做任何保證。
@@ -30,15 +30,16 @@ cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。�
 ```bash
 export CANTUS_SERVE_CHANNEL_TELEGRAM_BOT_TOKEN="<bot token from BotFather>"
 export CANTUS_SERVE_CHANNEL_TELEGRAM_SECRET_TOKEN="$(openssl rand -hex 32)"
+echo "$CANTUS_SERVE_CHANNEL_TELEGRAM_SECRET_TOKEN"
 ```
 
 `openssl rand -hex 32` 會給你一串 64 個字元的 hex string。Telegram 規定 secret_token 要落在 1–256 個字元、只能用 `A-Z a-z 0-9 _ -` 這些字元，所以 hex string 完全合法。
 
-在別的終端機（第 5、7 步）要用同一個值時，用 `echo "$CANTUS_SERVE_CHANNEL_TELEGRAM_SECRET_TOKEN"` 把它印出來；bot token 則再從 BotFather 複製一次。別讓它們出現在投影的螢幕上。
+最後一行會把 secret_token 印出來，請先記下來：第 5、7 步要在別的終端機用同一個值，那時這個終端機正被 bot 佔用。請把它當成密碼看待，別讓它出現在投影或分享的螢幕上。
 
 ## 3. 寫 `bot.py`
 
-開一個空資料夾，在設好 secret 的那個終端機裡用 `cd` 進去，再把下面的內容存成裡面的 `bot.py`。一開始只需要改 `answer()`：
+開一個空資料夾，在設好 secret 的那個終端機裡用 `cd` 進去，再把下面的內容存成這個資料夾裡的 `bot.py`。一開始只需要改 `answer()`：
 
 ```python
 # bot.py
@@ -187,10 +188,10 @@ curl "https://api.telegram.org/bot${BOT_TOKEN}/deleteWebhook"
 
 - **`setWebhook` 回 `"SSL error"`**：Telegram 規定 webhook 一定要走 HTTPS。Cloudflare Tunnel 預設就是 HTTPS，所以這通常代表你不小心把 URL 填成了 `http://...`。
 - **bot 完全沒反應**：去 `https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo` 看一下 `last_error_date` / `last_error_message`。最常見的是 `Wrong response from the webhook: 401 Unauthorized`，意思就是 `secret_token` 對不上。
-- **`One message got no reply: ...`**：bot 會繼續跑，但不會再試這則訊息。`ChannelSendError` 代表 Telegram 拒絕了這個回覆，常見的原因：bot token 設錯、使用者封鎖了 bot，或是回覆是空的或太長。自我測試不會檢查 bot token。名稱裡有 `Connect` 或 `Timeout` 時，通常是你的電腦連不到 Telegram。其他名稱多半是你自己的程式出錯：先停掉 bot，在同一個終端機裡照第 4 步單獨呼叫 `answer()`，並換成出錯的那句話。這一行只印出錯誤的種類，因為完整內容可能含有 secret。
+- **`One message got no reply: ...`**：bot 會繼續跑，但不會再重試這則訊息。`ChannelSendError` 代表 Telegram 對這個回覆回了錯誤，常見的原因：bot token 設錯、使用者封鎖了 bot，或是回覆是空的或太長。自我測試不會檢查 bot token。名稱裡有 `Connect` 或 `Timeout` 時，通常是你的電腦連不到 Telegram，或是連不到你的 `answer()` 呼叫的模型或服務。其他名稱多半是你自己的程式出錯：先停掉 bot，在同一個終端機裡照第 4 步單獨呼叫 `answer()`，並換成出錯的那句話。這一行只印出錯誤的種類，因為完整內容可能含有 secret。
 - **bot token 出現在 log 裡**：Telegram 的網址裡就有這個 token。cantus 不會把它印出來，但如果你把整個程式的 log 等級開到 `INFO`，例如 `logging.basicConfig(level=logging.INFO)`，HTTP 函式庫就會印。請讓等級維持在 `WARNING`。
 
 ## 下一步
 
-- 讓你自己的 agent 來寫回覆：在 `answer()` 裡呼叫它。怎麼做一個 agent，見[組 Agent](../quickstart-agent.md)；那一頁有一個 tool 也叫 `answer`，請把其中一個改名。bot 一次只處理一則訊息，所以 agent 慢的話，下一個人就要等。
+- 讓你自己的 agent 來寫回覆：在 `answer()` 裡呼叫它。怎麼做一個 agent，見[組 Agent](../quickstart-agent.md)；那一頁有一個函式也叫 `answer`，請把其中一個改名。bot 一次只處理一則訊息，所以 agent 慢的話，下一個人就要等。
 - 接 LINE：[LINE cookbook](./line.md)。

@@ -51,10 +51,10 @@ cantus 剛好只有兩個 protocol kind：`tool`（可呼叫）與 `memory`（�
 
 ## Channel
 
-channel 把聊天平台的訊息帶進你自己的程式，要怎麼處理由你的程式決定；cantus 不會自己回答。一共有四種：
+channel 把聊天平台的訊息帶進你自己的程式，要怎麼處理，由你的程式決定；cantus 不會自己回答。一共有四種：
 
 - **LINE** 與 **Telegram** — webhook 通道，從 HTTP 收進來的訊息。
-- **Discord** — realtime gateway 連線，搭配 Ed25519 驗證的 interaction 請求。
+- **Discord** — realtime gateway 連線，搭配 Ed25519 驗證的 interaction 請求（這種請求還不能回覆）。
 - **Google Chat** — 透過 Pub/Sub 傳遞；收得到訊息，還不能回覆。
 
 ## 命令列工具

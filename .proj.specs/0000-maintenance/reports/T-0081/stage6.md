@@ -7,7 +7,7 @@ mutation run. "Fixed" is in `1900253` unless another commit is named.
 ## Found while checking a finding
 
 The page said that slash commands do not work. That holds over HTTP only: see "Departure found at stage 6" in `test-plan.md`. Neither
-reviewer had named it; it came up when L3 was looked up. Fixed in the commit after `1900253`.
+reviewer had named it; it came up when L3 was looked up. Fixed in `781e034`.
 
 ## Spec
 
@@ -32,7 +32,7 @@ reviewer had named it; it came up when L3 was looked up. Fixed in the commit aft
 | L10 | tokens on screen and in the process list | fixed for Telegram's `curl`; pasting a secret into a shell is as before |
 | L11 | LINE's list of events is read outside the `try` | dropped: only a request signed with the channel secret gets there, and LINE sends a list. Siblings: Telegram and Discord have no list |
 | L12 | row 2's mutants survived | the run was vacuous: a background job ignores SIGINT. Harness fixed, all three caught since |
-| L13, L14, L15 | row 1 without a sticker; row 7 narrow; row 5 without Discord | fixed; the port in use stays without Discord, whose bot calls the gateway first |
+| L13, L14, L15 | row 1 without a sticker; row 7 narrow; row 5 without Discord | fixed; the port in use runs for Discord too since the first fix review |
 | L16 | OQ-011 cites old lines | a dated line there; ADR-0016's citation is left, it says what was true then |
 | L17 | zh-tw wording | fixed |
 
@@ -49,7 +49,7 @@ reviewer had named it; it came up when L3 was looked up. Fixed in the commit aft
 | F9, F10 | two races | fixed |
 | F11, F12 | the docstrings promise too much | fixed |
 | F13 | the name of row 10's test | fixed |
-| F14 | Discord's page has untested claims | fixed, but for the port in use |
+| F14 | Discord's page has untested claims | fixed |
 | F15, F16, F18 | last status only; no kill at a timeout; import | fixed; the proxy's tasks still end with the loop |
 | F17 | a gap between choosing a port and using it | dropped: the token check of `/health` would fail for a stranger's server; as in other tests here |
 | F19, F20, F21 | duplication, shorter forms, branches per platform | partly fixed (F20); the rest dropped: `loopback.py` would have to open private helpers for about 15 lines |
@@ -57,3 +57,23 @@ reviewer had named it; it came up when L3 was looked up. Fixed in the commit aft
 | F23 | row 7 narrow; English pages' malformed blocks | fixed |
 | F24 | ADR-0003 does not know this harness | the module says how it differs; an amendment of the ADR is proposed to the user, not made |
 | F25 | who started the committee | added to the plan |
+
+## First review of the fixes
+
+One fresh `harness-reviewer`, `356ffd8..781e034`: 2 medium-high, 4 medium, 12 low. Fixed in the commit after `781e034` unless stated.
+
+| Id | Finding | Disposition |
+|---|---|---|
+| F1, F6 | two new tests ran Discord's bot without the fake platform; a mutant or a regression could have called Discord | fixed: every bot starts through `platform()`. No such mutant had been run: the list held LINE and Telegram for that row |
+| F2 | Telegram: the made-up secret cannot be printed once the bot runs | fixed: step 2 prints it |
+| F3 | the agent page's `answer` is a function, not a tool | fixed |
+| F4 | `Connect` or `Timeout` can also come from a model that `answer()` calls | fixed |
+| F5 | no record of the run on Linux | in the ticket, stage 8 |
+| F7, F8, F9 | hidden causes; what is sent after the check; a killed process | fixed; the output of a process that hangs is still not shown |
+| F10 | SIGINT's handler of the test process is not restored | dropped: only where it was ignored, and only for that run |
+| F11 | overview and serve name Discord's interactions without the limit | fixed |
+| F12 | "only one of them works" and "cannot be answered" say too much | fixed: "at most one", "`send()` cannot answer" |
+| F13 | the new guard does not name the page | fixed; the sentence on the later reply has no test |
+| F14 | row 7 misses `python3` or `uvicorn` | fixed |
+| F15 | `ChannelSendError` also means 429 or 5xx | fixed: "answered with an error" |
+| F16, F17, F18 | wording | fixed |

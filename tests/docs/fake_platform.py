@@ -86,7 +86,7 @@ class Platform:
         try:
             return await asyncio.wait_for(self._requests.get(), TIMEOUT)
         except asyncio.TimeoutError:
-            raise AssertionError(f"no reply reached {self.host} in {TIMEOUT:g} s") from None
+            raise AssertionError(f"no reply reached {self.host} in {TIMEOUT:g} s; {self.problems}") from None
 
     def nothing_else(self) -> bool:
         """Whether every request the platform got has been read."""
@@ -224,6 +224,7 @@ async def printed_by(process: asyncio.subprocess.Process) -> str:
         printed, _ = await asyncio.wait_for(process.communicate(), TIMEOUT)
     except asyncio.TimeoutError:
         process.kill()
+        await process.wait()
         raise AssertionError("the process did not end") from None
     return printed.decode()
 
@@ -271,6 +272,7 @@ async def bot(
 ) -> AsyncIterator[Bot]:
     """``python bot.py`` in an empty folder, with nothing but ``environment`` set.
 
+    ``environment`` contains that of a ``platform()``, which keeps the bot from the real one.
     ``starter`` is a script that runs in place of ``bot.py`` and runs it.
     """
     port = port or free_port()
@@ -288,7 +290,6 @@ async def bot(
             "HOME": name,
             "CANTUS_SERVE_PORT": str(port),
             "PYTHONUNBUFFERED": "1",
-            "HTTPS_PROXY": "http://127.0.0.1:9",  # leads nowhere; platform() brings a real one
             **environment,
         }
         process = await asyncio.create_subprocess_exec(
