@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 SLICES = [  # name, commit of the product, commit of the tests (None: this checkout), test file
@@ -41,16 +42,16 @@ def red(one):
         )  # fmt: skip
     part = r"^_+ (test_.*?) _+$"
     pieces = re.split(part, done.stdout, flags=re.M)[1:]
-    lines = []
+    lines = Counter()  # the cases of one test with one reason are one line
     for test, said in zip(pieces[::2], pieces[1::2], strict=True):
         why = [line[1:].strip() for line in said.splitlines() if line.startswith("E  ")]
         text = re.sub(r"[\u2500-\u257f]+", "", why[0]) if why else "?"
         text = " ".join(text.replace(folder, ".").replace(str(pathlib.Path.cwd()), ".").split())
         # What failed in a chain of `and` stands at the end.
-        lines.append(f"  {test}\n      {text if len(text) < 170 else text[:80] + ' ... ' + text[-85:]}")
+        lines[f"{test.split('[')[0]}\n      {text if len(text) < 170 else text[:80] + ' ... ' + text[-85:]}"] += 1
     summary = re.findall(r"=+ (.*?) in [\d.]+s", done.stdout) or [done.stdout[-500:]]
     where = tests or "this checkout"
-    return f"== slice {name}: product of {product}, tests of {where}: {summary[-1]}\n" + "\n".join(lines) + "\n"
+    return f"== slice {name}: product of {product}, tests of {where}: {summary[-1]}\n" + "\n".join(f"  {n} x {line}" for line, n in lines.items()) + "\n"
 
 
 if __name__ == "__main__":

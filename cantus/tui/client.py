@@ -90,7 +90,8 @@ _FIRST, _OTHER = "127.0.0.1", "::1"
 # The variable with the token of each mode that has one.
 _TOKENS = {"bearer": BEARER_TOKEN_ENV, "api-key": API_KEY_ENV}
 
-# Why a client cannot be made. Such an exception says one of these lines and nothing else.
+# Why a client cannot be made. Such an exception says one of these lines and nothing else. One that begins with ``url``
+# gets the two dashes of the option on the command.
 _NO_TOKEN = {
     mode: f"{variable} holds a character that cannot be sent in an HTTP header" for mode, variable in _TOKENS.items()
 }
@@ -251,7 +252,7 @@ class _Credential:
         self.headers: Callable[[], dict[str, str]] = lambda: {name: value} if token else {}
 
 
-def _refuse(wrong: bool) -> None:
+def _raise_if(wrong: bool) -> None:
     if wrong:
         raise ValueError
 
@@ -362,9 +363,10 @@ class IntrospectionClient:
         ValueError: ``auth_mode`` is none of the three; ``allow_token_over_http`` is no ``bool``;
             ``timeout`` is not a finite int or float above 0; the token of the mode cannot
             be sent; ``url`` has a host or a character that cannot be encoded; or a proxy setting cannot be
-            used. When there is a token, also: ``url`` does not begin with ``http://`` or ``https://``; it has a
-            user name or password and the mode is ``"bearer"``; or it is an ``http`` URL of another computer and
-            ``allow_token_over_http`` is not True.
+            used. When there is a token, also: ``url`` has another scheme than ``http`` and ``https``, or none; it
+            has a user name or password and the mode is ``"bearer"``; or it is an ``http`` URL of another computer and
+            ``allow_token_over_http`` is not True. A URL without a host, such as ``http:/127.0.0.1``, is accepted, and
+            every request with a token fails.
         httpx.InvalidURL: ``url`` cannot be parsed or its port is out of range, or the URL of a
             proxy cannot be parsed.
         ImportError: A SOCKS proxy is set, and the package httpx needs for it is missing.
@@ -407,14 +409,14 @@ class IntrospectionClient:
         self._threads = Threads()
         # What is found to be unusable fails here, not at the first request. The step that fails tells why:
         # the text of an exception can hold a secret, and its type does not say what setting it was.
-        refused: set[str] = set()  # why the token may not go to this URL
+        objections: set[str] = set()  # to sending the token to this URL; the caller can allow the last one
         steps: tuple[tuple[Callable[[], object], tuple[type[Exception], ...], str | None], ...] = (
             (self._read_token, (ValueError,), _NO_TOKEN.get(auth_mode)),
             (self._load_certificates, (OSError,), _NO_CERTIFICATES),
-            (lambda: refused.update(self._try_url()), (httpx.InvalidURL, ValueError), _NO_URL),
-            (lambda: _refuse(_SCHEME in refused), (ValueError,), _SCHEME),
-            (lambda: _refuse(_LOGIN in refused), (ValueError,), _LOGIN),
-            (lambda: _refuse(_PLAIN in refused and not allow_token_over_http), (ValueError,), _PLAIN),
+            (lambda: objections.update(self._try_url()), (httpx.InvalidURL, ValueError), _NO_URL),
+            (lambda: _raise_if(_SCHEME in objections), (ValueError,), _SCHEME),
+            (lambda: _raise_if(_LOGIN in objections), (ValueError,), _LOGIN),
+            (lambda: _raise_if(_PLAIN in objections and not allow_token_over_http), (ValueError,), _PLAIN),
             (self._http, (httpx.InvalidURL, ValueError, ImportError), _NO_PROXY),  # the URL was good
         )
         for step, expected, reason in steps:
@@ -439,8 +441,8 @@ class IntrospectionClient:
     def _try_url(self) -> set[str]:
         """Raise when the URL cannot be used, whatever the environment says. Nothing is sent.
 
-        And note what kind of host it has, which ``_http`` and a request go by later. Returns why a token may not be
-        sent to it; nothing without a token.
+        And note what kind of host it has, which ``_http`` and a request go by later. Returns the objections to sending
+        the token to it; none without a token.
         """
         # Building a request also decodes a host that begins with ``xn--``, which the client alone does not.
         url = self._http(trust_env=False).build_request("GET", "/health").url

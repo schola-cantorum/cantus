@@ -1,8 +1,8 @@
 """A token goes over ``http://`` to another computer only when the caller allows it (T-0087).
 
-The numbers are the rows of ``.proj.specs/0006-token-recipient/reports/T-0087/test-plan.md``. Everybody who must not
-get the token has a listener here, every connect call is seen, and the resolver notes who asks it. The replaced connect
-call and the listeners are those of ``test_which_server.py``.
+The numbers are the rows of ``.proj.specs/0006-token-recipient/reports/T-0087/test-plan.md``. Where nothing may
+be sent, everybody who must not get the token has a listener here, every connect call is seen, and the resolver notes
+who asks it. The replaced connect call and the listeners are those of ``test_which_server.py``.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ import socket
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
+from urllib.request import getproxies_environment
 
 import httpx
 import pytest
@@ -31,11 +32,18 @@ from tests.tui import loopback
 from tests.tui.held import HeldClient, limited
 from tests.tui.loopback import _der
 from tests.tui import test_which_server as which
-from tests.tui.test_which_server import A, B, OK, Calls, Place, two_places
+from tests.tui.test_crash import IN_PYTHON, REASONS
+from tests.tui.test_which_server import A, B, LONG, OK, Calls, Place, two_places
 
 calls, token = which.calls, which.token  # its fixtures
 
 HERE = f"http://{A}:9"
+
+# The texts, as the command prints them; those of ``url`` without the dashes of the option.
+MODE, BOOL = IN_PYTHON["mode"], IN_PYTHON["bool"]
+PLAIN, SCHEME, LOGIN = (REASONS[what][2].removeprefix("--") for what in ("plain", "scheme", "login"))
+NO_TOKEN, NO_CERTIFICATES = REASONS["bearer token"][2], REASONS["certificates"][2]
+NO_URL = REASONS["url"][2].removeprefix("--")
 
 
 def reason(url: str, mode: Any, **more: Any) -> str:
@@ -59,7 +67,7 @@ class Asked:
 
 @pytest.fixture
 def asked(monkeypatch: pytest.MonkeyPatch) -> Asked:
-    made, look_up, settings = Asked(), socket.getaddrinfo, module.httpx._utils.getproxies  # type: ignore[attr-defined]
+    made, look_up = Asked(), socket.getaddrinfo
 
     def getaddrinfo(host: Any, *more: Any, **named: Any) -> Any:
         host = host.decode() if isinstance(host, bytes) else host  # anyio gives it so
@@ -72,8 +80,7 @@ def asked(monkeypatch: pytest.MonkeyPatch) -> Asked:
 
     def getproxies() -> dict[str, str]:
         made.settings += 1
-        found: dict[str, str] = settings()
-        return found
+        return getproxies_environment()  # and never those of this machine
 
     monkeypatch.setattr(socket, "getaddrinfo", getaddrinfo)
     monkeypatch.setattr("httpx._utils.getproxies", getproxies)
@@ -84,7 +91,7 @@ async def outcome(url: str, mode: str, **more: Any) -> str | FetchResult:
     """Why no client can be made, or what a request gives: a check that is missing shows who gets the token."""
     if refused := reason(url, mode, **more):
         return refused
-    client = IntrospectionClient(url, auth_mode=mode, timeout=2.0, **more)
+    client = IntrospectionClient(url, auth_mode=mode, timeout=LONG, **more)
     try:
         return await client.health()
     finally:
@@ -105,9 +112,6 @@ FLAG = pytest.mark.parametrize("allowed", [False, True], ids=["", "allowed"])
 
 
 # --- the arguments -----------------------------------------------------------------------------
-
-MODE = 'auth_mode has to be "none", "bearer" or "api-key"'
-BOOL = "allow_token_over_http has to be True or False"
 
 
 @pytest.mark.parametrize("mode", ["Bearer", "", None, b"bearer", ["bearer"], 1, "api_key", "None"], ids=repr)
@@ -132,16 +136,6 @@ def test_the_permission_is_true_or_false(value: Any, mode: str, with_token: bool
 
 # --- the URL -----------------------------------------------------------------------------------
 
-LOGIN = (
-    "url holds a user name or password, which is sent in the same header as the bearer token and would replace it; "
-    "take it out of the address, or use api-key at the server and here"
-)
-PLAIN = (
-    "a token is not sent over http:// to another computer, because others on the way can read it; for a server on this "
-    "computer use http://127.0.0.1 and its port, else https://, or accept that with --allow-token-over-http "
-    "(in Python: allow_token_over_http=True)"
-)
-SCHEME = "url has to begin with http:// or https:// when a token is used"
 OTHER_SCHEMES = [
     "ws://server.invalid", "WSS://server.invalid", "ftp://x", "192.168.1.20:8765", "localhost:8765", "//server.invalid",
     "server.invalid", "", " http://127.0.0.1:9", "http\uff1a//127.0.0.1:9",
@@ -289,13 +283,17 @@ async def test_with_the_permission_it_is_sent(
     server, host = Place(A), "192.0.2.1" if way == "an address" else "server.invalid"
     await server.listen()
     calls.port = server.port  # so 192.0.2.1 is never really asked
-    asked.leads["server.invalid"] = A
     if way == "a proxy":
         monkeypatch.setenv("HTTP_PROXY", f"http://{A}:{server.port}")
+    else:
+        asked.leads["server.invalid"] = A
     url = f"http://{host}:{server.port}"
     assert (await outcome(url, mode), await outcome(url, mode, allow_token_over_http=False), server.heads) == (PLAIN, PLAIN, [])
     assert await outcome(url, mode, allow_token_over_http=True) == OK
     await server.refuse()
+    assert (server.heads[0].startswith("GET http://server.invalid"), asked.names) == (
+        (True, []) if way == "a proxy" else (False, ["server.invalid"] if way == "a name" else [])
+    )
     assert [headers(head) for head in server.heads] == [
         {"Authorization": f"Bearer {token}"} if mode == "bearer" else {"X-API-Key": token}
     ]
@@ -341,7 +339,10 @@ async def test_this_computer_needs_no_permission(
 
 
 def trusted_by_folder(folder: Path, certificate: Path) -> None:
-    """OpenSSL looks for a file with the hash of the name in a small form, as ``openssl x509 -hash`` prints it."""
+    """OpenSSL looks for a file with the hash of the name in a small form, as ``openssl x509 -hash`` prints it.
+
+    The name is the one that ``loopback.certificate`` gives.
+    """
     name = _der(0x31, _der(0x30, _der(6, b"\x55\x04\x03") + _der(0x0C, b"a test of cantus")))
     number = int.from_bytes(hashlib.sha1(name).digest()[:4], "little")
     folder.mkdir()
@@ -418,9 +419,6 @@ def test_a_folder_of_certificates_that_is_missing_stops_nothing(token: str, tmp_
 
 
 TIMEOUT = "timeout has to be a finite number of seconds above 0"
-NO_TOKEN = "CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header"
-NO_CERTIFICATES = "the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR"
-NO_URL = "url is not an address that can be used; check the host and the port"
 NO_INTERVAL = "poll_interval has to be a finite number of seconds, at least 0.01"
 BAD_TOKEN = {"CANTUS_SERVE_BEARER_TOKEN": "\u5929"}
 BAD_FILE = {"SSL_CERT_FILE": __file__}

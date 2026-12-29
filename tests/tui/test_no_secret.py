@@ -487,7 +487,7 @@ async def test_nothing_that_fails_during_a_request_shows_a_secret(
     encrypted = route.startswith("https")
     async with loopback.serve(loopback.answers, tls if encrypted else None) as server:
         async with loopback.serve(loopback.tunnel(server.port) if encrypted else loopback.answers) as proxy:
-            url = f"http://{secrets.login if mode != 'bearer' else ''}@127.0.0.1:{server.port}"  # T-0087: LOGIN
+            url = f"http://{secrets.login if mode != 'bearer' else ''}@127.0.0.1:{server.port}"  # beside a bearer token it is refused
             if route != "direct":
                 monkeypatch.setenv("HTTPS_PROXY", f"http://{secrets.login}@127.0.0.1:{proxy.port}")
                 monkeypatch.setenv("HTTP_PROXY", f"http://{secrets.login}@127.0.0.1:{proxy.port}")

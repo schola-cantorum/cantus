@@ -19,10 +19,10 @@ NEW, RULE, CRASH = "tests/tui/test_no_token_over_http.py", "tests/tui/test_this_
 PAGE, OLD, OPTION = "tests/docs/test_tui_page.py", "tests/tui/test_no_secret.py", "tests/tui/test_cli_tui.py"
 RUNS = "tests/tui/test_client.py"
 EN, ZH = "docs/site/tui.md", "docs/site/zh-tw/tui.md"
-SCHEME = "            (lambda: _refuse(_SCHEME in refused), (ValueError,), _SCHEME),\n"
-LOGIN = "            (lambda: _refuse(_LOGIN in refused), (ValueError,), _LOGIN),\n"
-PLAIN = "            (lambda: _refuse(_PLAIN in refused and not allow_token_over_http), (ValueError,), _PLAIN),\n"
-URL = "            (lambda: refused.update(self._try_url()), (httpx.InvalidURL, ValueError), _NO_URL),\n"
+SCHEME = "            (lambda: _raise_if(_SCHEME in objections), (ValueError,), _SCHEME),\n"
+LOGIN = "            (lambda: _raise_if(_LOGIN in objections), (ValueError,), _LOGIN),\n"
+PLAIN = "            (lambda: _raise_if(_PLAIN in objections and not allow_token_over_http), (ValueError,), _PLAIN),\n"
+URL = "            (lambda: objections.update(self._try_url()), (httpx.InvalidURL, ValueError), _NO_URL),\n"
 PROXY = "            (self._http, (httpx.InvalidURL, ValueError, ImportError), _NO_PROXY),  # the URL was good\n"
 MODE = '        if auth_mode not in ("none", *_TOKENS):\n            raise ValueError(_NO_MODE)\n'
 BOOL = "        if not isinstance(allow_token_over_http, bool):\n            raise ValueError(_NO_BOOL)\n"
@@ -70,7 +70,7 @@ MUTATIONS = [  # row, what, file, old, new, test file, test, what the failure ha
     ("16", "the page has another text for PLAIN", EN, "because others on the way can read it; for a server", "because others can read it; for a server", PAGE, "why_the_tui and plain", "docs/site/tui.md"),
     ("16", "the command of the page lacks the option", ZH, "--auth-mode bearer --allow-token-over-http\n", "--auth-mode bearer\n", PAGE, "class_server and zh", "assert"),
     ("16", "the page does not say how to write one slash right", EN, ": write `http://127.0.0.1:8765` |", " |", PAGE, "explains_a_token and not zh", "write `http://127.0.0.1:8765`"),
-    ("16", "the older warning on names lost its version", ZH, "token 就送到哪裡。從 0.7.3 起，只有加了 `--allow-token-over-http` 才會發生。", "token 就送到哪裡。", PAGE, "older_warnings and zh", "assert"),
+    ("16", "the older warning on names lost its version", ZH, "token 就送到哪裡。從 0.7.3 起，只有加了 `--allow-token-over-http`，token 才會經由 `http://` 送到別台電腦。", "token 就送到哪裡。", PAGE, "older_warnings and zh", "assert"),
     ("17", "`--poll-interval` has no lower bound", INIT, "_SHORTEST_INTERVAL = 0.01", "_SHORTEST_INTERVAL = -1e999", OPTION, "cannot_work", "DID NOT RAISE"),
     ("17", "`SSL_CERT_FILE` is not read", CLIENT, "httpx.create_ssl_context()", "httpx.create_ssl_context(trust_env=False)", OLD, "certificates_that_cannot", "DID NOT RAISE"),
     ("17", "a folder of certificates has to exist", CLIENT, "        self._ssl = httpx.create_ssl_context()  # shared, because it is slow\n", "        self._ssl = httpx.create_ssl_context()\n        os.listdir(os.environ.get('SSL_CERT_DIR', '.'))\n", NEW, "folder_of_certificates", "Error"),

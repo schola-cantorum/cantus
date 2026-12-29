@@ -462,12 +462,12 @@ async def look(pilot):
     print(drawn)
     await pilot.press("q")
 def run(self):
-    noted(socket, "getaddrinfo")
-    noted(httpx._utils, "getproxies")
-    noted(socket.socket, "connect")
-    noted(socket.socket, "connect_ex")
     real_run(self, headless=True, auto_pilot=look)
 CantusTUI.run = run
+noted(socket, "getaddrinfo")
+noted(httpx._utils, "getproxies")
+noted(socket.socket, "connect")
+noted(socket.socket, "connect_ex")
 status = main(["tui", "--url", url, "--auth-mode", "bearer", *flag])
 print("asked", asked)
 sys.exit(status)
