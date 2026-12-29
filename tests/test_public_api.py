@@ -1,8 +1,9 @@
 """Verify the public import surface of cantus v0.3.0."""
 
-import re
 
 import pytest
+
+from tests.version_form import VERSION_FORM
 
 
 # --- Tool and core entries (top-level) ---------------------------------
@@ -371,12 +372,30 @@ def test_v033_batch2_gates_require_extras(monkeypatch, module_name, extras):
 # --- version stamp ------------------------------------------------------
 
 
-def test_version_is_valid_semver() -> None:
+def test_the_version_has_the_form() -> None:
     import cantus
 
-    assert re.fullmatch(r"\d+\.\d+\.\d+", cantus.__version__), (
-        f"cantus.__version__ must match X.Y.Z semver; got {cantus.__version__!r}"
+    assert VERSION_FORM.fullmatch(cantus.__version__), (
+        f"cantus.__version__ must be X.Y.Z or X.Y.Z.devN; got {cantus.__version__!r}"
     )
+
+
+@pytest.mark.parametrize("version", ["0.7.2", "0.10.0", "0.8.0.dev0", "0.8.0.dev12"])
+def test_a_release_and_a_development_version_have_the_form(version: str) -> None:
+    assert VERSION_FORM.fullmatch(version)
+
+
+@pytest.mark.parametrize(
+    "version",
+    [
+        "", "0.8", "0.8.0.1", "v0.8.0", "0.8.0\n", "0.8.0.dev", "0.8.0a1", "0.8.0rc1", "0.8.0.post1", "0.8.0.dev0+x",
+        # Packaging tools take these and write them in another way.
+        "0.8.0dev0", "0.8.0-dev0", "0.8.0.DEV0", "0.8.0.dev01",
+        "00.8.0", "0.08.0", "0.8.00", "0.08.0.dev0", "0.8.0.dev\uff11", "0.\uff18.0",
+    ],
+)  # fmt: skip
+def test_no_other_text_has_the_form(version: str) -> None:
+    assert not VERSION_FORM.fullmatch(version)
 
 
 # --- T-0009: the event classes are CallToolAction / ToolObservation ------------
