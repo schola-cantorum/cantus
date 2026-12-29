@@ -54,5 +54,5 @@
 
 **Second,** another on `09a44f7..acf3667`, all three axes: no P0, no P1, 8 P2. All fixed (`3cbf399`, records), but for two rare forms of `panic()`: one in the contract list, one handed to T-0088.
 
-**Third,** another on `acf3667..3cbf399`: no P0, no P1, 5 P2, all fixed as proposed: three assertions that were weaker than they could be or depended on the width of the terminal, and the sentence on `TEXTUAL_LOG`, which left out background tasks of one's own. **Fourth,** on that change: see the last line. The user is told the count.
+**Third,** another on `acf3667..3cbf399`: no P0, no P1, 5 P2, all fixed as proposed: three assertions that were weaker than they could be or depended on the width of the terminal, and the sentence on `TEXTUAL_LOG`, which left out background tasks of one's own. **Fourth,** another on `3cbf399..f456249`: nothing found. The user is told the count.
 

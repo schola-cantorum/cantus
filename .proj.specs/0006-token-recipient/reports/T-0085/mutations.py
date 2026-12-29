@@ -151,7 +151,7 @@ MUTATIONS = [  # row, what, file, old, new, test file, test, what the failure ha
         "an interrupt is caught in the app",
         APP,
         "    def _allow(self, *said",
-        "    def run(self, **how: Any) -> Any:\n        import signal\n        def caught(*_: Any) -> None:\n            self.call_later(self.exit, None, 7)\n        signal.signal(signal.SIGINT, caught)\n        return super().run(**how)\n\n    def _allow(self, *said",
+        "    def run(self, **how: Any) -> Any:\n        import signal\n        def caught(*_: Any) -> None:\n            __import__('asyncio').get_running_loop().call_soon_threadsafe(self.exit, None, 7)\n        signal.signal(signal.SIGINT, caught)\n        return super().run(**how)\n\n    def _allow(self, *said",
         REPORT,
         "interrupt_from_outside",
         "status 7",

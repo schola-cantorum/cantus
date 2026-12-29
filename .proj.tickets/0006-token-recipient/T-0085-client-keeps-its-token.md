@@ -2,7 +2,7 @@
 id: T-0085
 title: A client keeps the token it was made with, and a crash report prints no variables
 epic: 0006-token-recipient
-status: review
+status: done
 blocked_by: []
 ---
 
@@ -58,3 +58,18 @@ The cases that section 3 of `ticket-rules.md` gives to this ticket, in the three
   10. After a crash the same `CantusTUI` object does not start again: `run()` returns at once, status 1. In 0.7.2 it drew a dashboard that never got any data. After `q` neither does.
   11. What the TUI logs about a pane that failed is the type of the error.
 - Test plan: `.proj.specs/0006-token-recipient/reports/T-0085/test-plan.md`. Stage 6: `stage6.md` beside it. Stage 7: `.proj.specs/0006-token-recipient/review/security-T-0085.md`. Stage 8: `stage8.txt` beside the plan.
+- **Coverage report** (stage 5, final; on `f456249`, the last commit that changes `cantus/`, tests or pages):
+
+  | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
+  |---|---|---|---|---|
+  | `IntrospectionClient` against loopback servers, rows 1 to 8 | `test_token_kept.py` (23), `test_client_deadline.py` (57) | `client.py` 99 %; 9 mutations | AC-05, AC-06 (TR-36) | - |
+  | `CantusTUI` in a process of its own, rows 9 to 24 | `test_crash_report.py` (76), `test_crash.py` (92) | `_crash.py` 94 %, `app.py` 97 %; 39 mutations | AC-06 but for the masking, AC-08 (TR-52) | the lines that stand as missing run in the child processes, which are not measured |
+  | the pages, rows 25 and 26 | `tests/docs/test_tui_page.py` | 1 mutation | AC-10 | the prose was judged in the reviews |
+
+  All tests, macOS, Python 3.13, in three parts: 5497 passed, 5 skipped. Python 3.10 with the oldest Textual: `stage8.txt`.
+- **To name when the merge is asked for:**
+  1. The changes of the contract list, number 10 among them: an app object does not start again after a crash. In 0.7.2 it drew a dashboard without data.
+  2. Until T-0088 a token that a **server** sends back stands in a report, as in 0.7.2. This ticket is not released without T-0088.
+  3. A later Textual 8.x could let variables through (T-0089, risks); or its report is replaced by the fixed line, which does not help to find a mistake.
+  4. Once, on an early state, a crash with a closed stderr did not end; the cause is not known. More than 80 runs since then ended.
+  5. The fixes had four reviews.
