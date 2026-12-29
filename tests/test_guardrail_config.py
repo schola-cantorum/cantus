@@ -15,7 +15,10 @@ Feature: unimplemented-guardrails (see .proj.specs/_legacy/unimplemented-guardra
 
 from __future__ import annotations
 
+import importlib.util
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -312,6 +315,149 @@ def test_supply_chain_finding_fails_the_workflow() -> None:
                 assert step.get("continue-on-error") is not True, (
                     f"the audit step in job '{name}' is continue-on-error"
                 )
+
+
+# --- The Python versions that CI covers (T-0072) ----------------------------
+#
+# Listing a version in a matrix proves nothing while a step still names another one, so these
+# tests follow the version from the matrix to the step that installs it.
+
+_TESTED = ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+_MAY_FAIL = "3.15"
+
+
+def _job(workflow: str, name: str) -> dict:
+    jobs = _load_workflow(workflow)["jobs"]
+    assert name in jobs, f"{workflow} has no job '{name}'"
+    return jobs[name]
+
+
+def _setup_python(job: dict) -> dict:
+    """The one ``actions/setup-python`` step of a job."""
+    steps = [s for s in job["steps"] if str(s.get("uses", "")).startswith("actions/setup-python")]
+    assert len(steps) == 1, "a job installs exactly one Python"
+    return steps[0]
+
+
+def _hides_no_failure(job: dict) -> bool:
+    return not any("continue-on-error" in step for step in job["steps"])
+
+
+def test_the_suite_runs_on_every_python_and_only_the_newest_may_fail() -> None:
+    job = _job("test.yml", "test")
+
+    assert job["strategy"]["matrix"] == {"python-version": _TESTED}
+    assert job["strategy"]["fail-fast"] is False
+    assert _setup_python(job)["with"]["python-version"] == "${{ matrix.python-version }}"
+    assert "${{ matrix.python-version }}" in job["name"]
+    assert job["continue-on-error"] == f"${{{{ matrix.python-version == '{_MAY_FAIL}' }}}}"
+    assert _hides_no_failure(job)
+
+
+def test_every_declared_python_is_tested_and_may_not_fail() -> None:
+    with _PYPROJECT.open("rb") as fh:
+        project = tomllib.load(fh)["project"]
+    tested = _job("test.yml", "test")["strategy"]["matrix"]["python-version"]
+    prefix = "Programming Language :: Python :: 3."
+    declared = [c.rsplit(" ", 1)[1] for c in project["classifiers"] if c.startswith(prefix)]
+
+    assert project["requires-python"] == f">={tested[0]}"
+    assert declared, "no Python version is declared"
+    assert set(declared) <= set(tested) - {_MAY_FAIL}
+
+
+def test_the_whole_suite_runs_every_week_with_the_newest_packages() -> None:
+    """Nothing is locked, so a run installs the newest versions; the schedule notices a change
+    in a dependency while nobody pushes (FastAPI 0.170 broke tests/legacy in December 2026)."""
+    workflow = _load_workflow("test.yml")
+    triggers = workflow.get("on", workflow.get(True, {}))
+
+    crons = [entry["cron"].split() for entry in triggers.get("schedule", [])]
+    assert len(crons) == 1, "test.yml runs on one schedule"
+    minute, hour, day, month, weekday = crons[0]
+    assert minute.isdigit() and hour.isdigit() and (day, month) == ("*", "*") and weekday in set("0123456")
+    assert "workflow_dispatch" in triggers
+
+    job = _job("test.yml", "test")
+    assert "if" not in job and not any("if" in step for step in job["steps"])
+    assert [cmd.strip() for cmd in _run_steps(job) if "pytest" in cmd] == ["pytest"]
+
+
+def test_the_install_smoke_runs_on_both_pythons_on_three_systems() -> None:
+    job = _job("cross-platform-install.yml", "install-smoke")
+
+    assert job["strategy"]["matrix"] == {
+        "os": ["ubuntu-latest", "macos-latest", "windows-latest"],
+        "python": ["3.12", "3.13"],
+    }
+    assert job["strategy"]["fail-fast"] is False
+    assert job["runs-on"] == "${{ matrix.os }}"
+    setup = _setup_python(job)
+    assert setup["with"]["python-version"] == "${{ matrix.python }}"
+    smoke = [step for step in job["steps"] if "smoke_install.sh" in step.get("run", "")]
+    assert [step["env"]["SMOKE_PYTHON"] for step in smoke] == [
+        f"${{{{ steps.{setup['id']}.outputs.python-path }}}}"
+    ]
+    assert "${{ matrix.os }}" in job["name"] and "${{ matrix.python }}" in job["name"]
+    assert "continue-on-error" not in job and _hides_no_failure(job)
+
+
+def test_the_audit_covers_both_pythons_and_audits_what_it_installed() -> None:
+    job = _job("supply-chain.yml", "audit")
+    entries = job["strategy"]["matrix"]["include"]
+
+    # openhands is empty outside 3.12 and mlx outside macOS: there an audit would find nothing.
+    assert sorted((e["group"], e["python"], e["os"]) for e in entries) == [
+        ("main", "3.12", "ubuntu-latest"),
+        ("main", "3.13", "ubuntu-latest"),
+        ("mlx", "3.12", "macos-latest"),
+        ("mlx", "3.13", "macos-latest"),
+        ("openhands", "3.12", "ubuntu-latest"),
+    ]
+    for group in _AUDIT_GROUPS:
+        same = [(e["extras"], e.get("acknowledged")) for e in entries if e["group"] == group]
+        assert same[0][0] and same == same[:1] * len(same), f"the entries of '{group}' differ"
+    assert job["strategy"]["fail-fast"] is False
+    assert "${{ matrix.group }}" in job["name"] and "${{ matrix.python }}" in job["name"]
+
+    setup = _setup_python(job)
+    assert setup["with"]["python-version"] == "${{ matrix.python }}"
+    python = f"${{{{ steps.{setup['id']}.outputs.python-path }}}}"
+    for step in job["steps"]:
+        if "AUDITED_PYTHON" in step.get("run", ""):
+            assert step["env"]["AUDITED_PYTHON"] == python, step["name"]
+    runs = _run_steps(job)
+    installs = [cmd for cmd in runs if "uv pip install" in cmd]
+    assert len(installs) == 2
+    assert all('uv pip install --python "$AUDITED_PYTHON" ' in cmd for cmd in installs)
+    assert ".[${{ matrix.extras }}]" in installs[0]
+    audit = runs[-1]
+    assert '"$AUDITED_PYTHON" -m pip_audit ' in audit
+    assert _hides_no_failure(job)
+
+
+def _before_the_audit(tmp_path: Path, wanted: str, group: str) -> subprocess.CompletedProcess:
+    """Run the step that checks the interpreter, with this test's own as the audited one."""
+    job = _job("supply-chain.yml", "audit")
+    names = [step.get("name", "") for step in job["steps"]]
+    check = names.index("Check what is about to be audited")
+    assert check < names.index("Audit installed dependencies")
+    step = job["steps"][check]
+    assert step["env"]["WANTED_PYTHON"] == "${{ matrix.python }}"
+    assert step["env"]["GROUP"] == "${{ matrix.group }}"
+    env = {**os.environ, "AUDITED_PYTHON": sys.executable, "WANTED_PYTHON": wanted, "GROUP": group}
+    return subprocess.run(["bash", "-e", "-c", step["run"]], env=env, cwd=tmp_path, capture_output=True, text=True)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the step runs in bash on Linux and macOS")
+def test_the_audit_stops_when_the_interpreter_or_mlx_is_not_there(tmp_path: Path) -> None:
+    own = f"{sys.version_info.major}.{sys.version_info.minor}"
+    right = _before_the_audit(tmp_path, own, "main")
+    assert right.returncode == 0, right.stderr
+    assert f"{own}." in right.stdout, "the log names the version"
+    assert _before_the_audit(tmp_path, "3.9", "main").returncode != 0
+    if importlib.util.find_spec("mlx_lm") is None:  # as on every CI job that runs this
+        assert _before_the_audit(tmp_path, own, "mlx").returncode != 0
 
 
 # --- The ARCH-2 checklist tells the truth about item 7 --------------------

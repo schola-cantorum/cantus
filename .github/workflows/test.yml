@@ -4,6 +4,13 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Nothing here is locked, so every run installs the newest versions that
+  # pyproject.toml allows. Once a week this runs without a push, to notice a
+  # change in a dependency before a reader does (T-0072).
+  schedule:
+    # Mondays, 04:41 UTC, after supply-chain.yml.
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
 
 # Gate D audit M6: state the token scope explicitly; this workflow only verifies.
 # ADR-0003 execution context: this workflow runs untrusted pull-request code
@@ -46,10 +53,13 @@ jobs:
   test:
     name: pytest on Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
+    # The newest Python is tried early: its job turns red when a test fails, the
+    # workflow does not. pyproject.toml declares a version once it may not fail.
+    continue-on-error: ${{ matrix.python-version == '3.15' }}
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12"]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
       - name: Checkout source
         uses: actions/checkout@v6

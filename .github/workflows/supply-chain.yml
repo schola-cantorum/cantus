@@ -32,7 +32,7 @@ jobs:
     # and `uv export --all-extras` refuses outright. These three groups between
     # them do cover it. Dropping one silently narrows the audit, which is why
     # tests/test_guardrail_config.py asserts all three are present.
-    name: pip-audit (${{ matrix.group }})
+    name: pip-audit (${{ matrix.group }}, Python ${{ matrix.python }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -86,12 +86,19 @@ jobs:
             # first. A parent that caps pillow below the fix would leave this
             # green. Research:
             # .proj.specs/0000-maintenance/reports/T-0047/research.md
-            acknowledged: >-
+            acknowledged: &main-acknowledged >-
               orjson==3.13.0:PYSEC-2026-4403
               orjson==3.13.0:PYSEC-2026-4404
               orjson==3.13.0:PYSEC-2026-4405
               orjson==3.13.0:PYSEC-2026-4406
               pillow==13.0.0:CVE-2026-137940
+          # The same packages on the Python that readers are told to use; the
+          # acknowledgements are those of the entry above, by its YAML anchor.
+          - group: main
+            extras: "all,serve,tui,mcp,langchain,dspy,huggingface"
+            os: ubuntu-latest
+            python: "3.13"
+            acknowledged: *main-acknowledged
           # Pinned to 3.12 by its own environment marker. This is the group
           # that carries litellm — the dependency the ARCH-2 item was written
           # about — so an audit that skipped it would miss its own motivating
@@ -141,12 +148,18 @@ jobs:
             extras: "mlx"
             os: macos-latest
             python: "3.12"
+          - group: mlx
+            extras: "mlx"
+            os: macos-latest
+            python: "3.13"
 
     steps:
       - name: Checkout source
         uses: actions/checkout@v6
 
+      # Everything below installs into this interpreter and audits it, by path.
       - name: Set up Python ${{ matrix.python }}
+        id: python
         uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
@@ -162,16 +175,36 @@ jobs:
         uses: astral-sh/setup-uv@v8.1.0
 
       - name: Install cantus with the ${{ matrix.group }} extras
-        run: uv pip install --system ".[${{ matrix.extras }}]"
+        env:
+          AUDITED_PYTHON: ${{ steps.python.outputs.python-path }}
+        run: uv pip install --python "$AUDITED_PYTHON" ".[${{ matrix.extras }}]"
 
       - name: Install pip-audit
-        run: uv pip install --system pip-audit
+        env:
+          AUDITED_PYTHON: ${{ steps.python.outputs.python-path }}
+        run: uv pip install --python "$AUDITED_PYTHON" pip-audit
 
       # The runner's own pip is in the audited environment and its shipped
       # version carries an advisory of its own. That is toolchain, not a cantus
       # dependency, so it is fixed rather than acknowledged.
       - name: Upgrade pip
-        run: python -m pip install --upgrade pip
+        env:
+          AUDITED_PYTHON: ${{ steps.python.outputs.python-path }}
+        run: '"$AUDITED_PYTHON" -m pip install --upgrade pip'
+
+      # An audit of the wrong environment, or of an empty one, finds nothing and
+      # is green. mlx has a platform marker: elsewhere its extra installs nothing.
+      - name: Check what is about to be audited
+        env:
+          AUDITED_PYTHON: ${{ steps.python.outputs.python-path }}
+          WANTED_PYTHON: ${{ matrix.python }}
+          GROUP: ${{ matrix.group }}
+        run: |
+          "$AUDITED_PYTHON" -VV
+          "$AUDITED_PYTHON" -c 'import sys; sys.exit("%d.%d" % sys.version_info[:2] != sys.argv[1])' "$WANTED_PYTHON"
+          if [ "$GROUP" = mlx ]; then
+            "$AUDITED_PYTHON" -c 'import importlib.metadata as m; print("mlx-lm", m.version("mlx-lm"))'
+          fi
 
       # Audits the environment that is actually installed, rather than a
       # resolved requirements file. Requirements-file mode makes pip-audit build
@@ -226,6 +259,7 @@ jobs:
       # hand; when none is left, delete the `acknowledged` field.
       - name: Audit installed dependencies
         env:
+          AUDITED_PYTHON: ${{ steps.python.outputs.python-path }}
           # Passed through the environment, not interpolated into the script.
           GROUP_ACKNOWLEDGED: ${{ matrix.acknowledged }}
         run: |
@@ -247,14 +281,14 @@ jobs:
               continue
             fi
             checked+="$pin "
-            have="$(python -c 'import sys, importlib.metadata as m; print(m.version(sys.argv[1]))' "${pin%%==*}" || echo none)"
+            have="$("$AUDITED_PYTHON" -c 'import sys, importlib.metadata as m; print(m.version(sys.argv[1]))' "${pin%%==*}" || echo none)"
             if [ "$have" != "${pin#*==}" ]; then
               stale+=" Written for ${pin}, installed: ${have}."
             fi
           done
           echo "Group-scoped acknowledgements: $(( ${#group_ignores[@]} / 2 ))"
           audit_rc=0
-          pip-audit --progress-spinner=off "${group_ignores[@]}" \
+          "$AUDITED_PYTHON" -m pip_audit --progress-spinner=off "${group_ignores[@]}" \
             `# diskcache 5.6.3 — via dspy and outlines; no fix version published` \
             --ignore-vuln PYSEC-2026-2447 \
             `# langchain-core 0.3.86 — via langchain; fixed in 1.2.11 / 1.2.22` \
