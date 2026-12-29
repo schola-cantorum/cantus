@@ -62,3 +62,5 @@ README 裡 Anthropic 和 Gemini 的範例，現在還沒連上網路就會出錯
 - 2026-12-29: stages 5 to 8 are done: `.proj.specs/0000-maintenance/reports/T-0095/` (`test-plan.md` with the coverage report, `stage6.md`, `versions.txt`, `mutations.txt`, `stage8.txt`) and
   `.proj.specs/0000-maintenance/review/security-T-0095.md`. Changed at stage 7: an unknown argument is a `TypeError` with the name only, and Python functions in `tools=` are not run by Google's SDK.
 - Nobody has tried it with a real key. `reports/T-0095/try_with_a_key.py` is for that, before the release.
+- 2026-12-29: `main` at `816ff15` (T-0072, T-0091) is taken in; `CHANGELOG.md` keeps both sides. On the merged code: stage 8 again (`stage8.txt`), and the suite without `tests/tui` and
+  `tests/serve`, 2406 passed, 4 skipped, none failed. The rest and Linux: CI on pull request 146.
