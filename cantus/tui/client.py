@@ -285,8 +285,8 @@ class IntrospectionClient:
             environment at every request, as the proxy settings are.
         timeout: Seconds that each request has in all, connecting included.
 
-    Over ``https`` a request that was given up can leave a daemon thread at work for a moment, also after
-    ``aclose()``. A program that ends just then can in rare cases crash at its very end.
+    Over ``https``, or through an ``https://`` proxy, a request that was given up can leave a daemon thread
+    at work for a moment, also after ``aclose()``. A program that ends just then can in rare cases crash.
 
     Raises:
         ValueError: ``timeout`` is not a finite int or float above 0; the token of the mode cannot

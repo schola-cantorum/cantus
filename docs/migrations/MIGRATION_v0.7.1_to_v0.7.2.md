@@ -453,8 +453,9 @@ shows can be wrong: do not read the host from there.
 After `aclose()`, a request gives a `FetchResult` with the error `client closed`; it raised `RuntimeError`.
 A request that is running when the client is closed ends the same way, and `aclose()` waits half a second at
 most for it. Work on a TLS connection can go on in a daemon thread for a while; it does not keep Python from
-ending. If the program ends while that work still goes on, it can in rare cases crash at its very end; from v0.7.3
-the `cantus tui` command avoids Python's end then, a program of your own does not. Remember in your own code that you closed a client; do not compare the text.
+ending. If the program ends while that work still goes on, it can in rare cases crash. From v0.7.3 the
+`cantus tui` command avoids this; a program of your own does not. Remember in your own code that you closed
+a client; do not compare the text.
 
 **Before (code for v0.7.1):**
 

@@ -9,6 +9,8 @@ signal convention」 — three error paths from the spec map to exit code 1:
    matching token field unset).
 3. `import uvicorn` failure (missing `[serve]` extras).
 
+The last test is about the end of `cantus serve` itself: status 0, and Python's clean-up runs.
+
 argparse-driven errors (exit 2) and signal-driven shutdown (exit 0 / ≥130)
 are covered by `test_serve_args.py` and `test_signal_handling.py`
 respectively.

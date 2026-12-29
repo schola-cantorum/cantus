@@ -6,9 +6,11 @@ costliest key exchange there is, about a second of work for the client, and the 
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
+import signal
 import socket
 import ssl
 import subprocess
@@ -278,15 +280,15 @@ def join(thread, timeout=None, real=threading.Thread.join):
         raise RuntimeError("no join")
     if special == "two":
         clock.append(0.06)
-        note("join", timeout)
+        note(f"join {len(joins)}", timeout)
         return None
     if special.startswith("interrupted") and len(joins) == 1:
         def interrupt():
-            note("interrupt")
             if sys.platform == "win32":
                 signal.raise_signal(signal.SIGINT)
             else:
                 os.kill(os.getpid(), signal.SIGINT)
+            note("interrupt")
             if special == "interrupted, ends":
                 time.sleep(0.2)
                 let_go.set()
@@ -321,9 +323,23 @@ def run(self, *args, **kwargs):
         getattr(sys, special.split()[1]).close()
     if special.startswith("None "):
         setattr(sys, special.split()[1], None)
+    if special.startswith("other "):
+        class Other:
+            def flush(self):
+                raise RuntimeError("this one cannot")
+        if special == "other object":
+            sys.stdout = object()
+        elif special == "other flush":
+            sys.stdout = Other()
+        else:
+            sys.stdout.detach()
+    if special == "saves a file":  # as Textual does with a screenshot, in a thread that Python waits for
+        threading.Thread(target=lambda: (threading.Event().wait(1), note("saved"))).start()
+    if special == "not started":  # what an interrupted start() leaves behind
+        threading._limbo["x"] = threading.Thread(name="cantus-tui-tls")
     naps.clear()
     if special == "two":
-        time.monotonic = lambda real=time.monotonic(): real + sum(clock)
+        time.monotonic = lambda: sum(clock)
     time.sleep = lambda seconds, real=time.sleep: (threading.current_thread() is threading.main_thread() and naps.append(seconds), real(seconds))
     if isinstance(app, str):
         raise {"KeyboardInterrupt": KeyboardInterrupt, "RuntimeError": RuntimeError("made by the test")}[app]
@@ -399,10 +415,10 @@ class Ended(NamedTuple):
     notes: dict[str, list[object]]
 
 
-def held(begin: str = "module", program: str = HELD, stdout: int = subprocess.PIPE, **options: object) -> Ended:
+def held(begin: str = "module", stdout: int = subprocess.PIPE, **options: object) -> Ended:
     with tempfile.TemporaryDirectory() as folder:
         done = subprocess.run(
-            [sys.executable, "-c", program, folder, json.dumps({"begin": begin, **options})],
+            [sys.executable, "-c", HELD, folder, json.dumps({"begin": begin, **options})],
             stdout=stdout, stderr=subprocess.PIPE, text=True, timeout=30, env=environment(),
         )  # fmt: skip
         notes = Path(folder, "notes")
@@ -436,10 +452,13 @@ def test_an_exception_ends_the_command_in_the_same_way(name: str) -> None:
     assert (without.status, without.notes["atexit"][0]) == (plain.returncode, 0)
 
 
-@pytest.mark.parametrize("status", [0, 1])
-def test_ctrl_c_during_the_wait_changes_nothing(status: int) -> None:
-    ended = held(app=status, special="interrupted", wait=1.0)
-    assert ended == (status, "", "", {"interrupt": [], "os._exit": [1]})
+def test_ctrl_c_during_the_wait_changes_nothing() -> None:
+    cases = [{"app": app, "special": "interrupted", "wait": 3.0} for app in (0, 1, "RuntimeError")]
+    *returned, crashed = together(*cases)
+    assert returned == [(status, "", "", {"interrupt": [], "os._exit": [1]}) for status in (0, 1)]
+    assert (crashed.status, crashed.notes) == (1, {"interrupt": [], "os._exit": [1]})
+    assert crashed.err.count("Traceback") == 1, crashed.err
+    assert crashed.err.strip().splitlines()[-1] == "RuntimeError: made by the test"
 
 
 def test_ctrl_c_during_a_wait_that_ends_in_time() -> None:
@@ -469,15 +488,60 @@ def test_without_tls_work_nothing_is_waited_for(special: str) -> None:
 
 def test_the_wait_is_a_tenth_of_a_second_for_all_threads_together() -> None:
     """Two threads, which the command cannot have today. The clock is the test's own; each `join` takes 0.06 s of it."""
-    ended = held(program=HELD.replace('note("join", timeout)', "note(f'join {len(joins)}', timeout)"), special="two")
-    first, second = ended.notes["join 1"][0], ended.notes["join 2"][0]
-    assert 0.09 < first <= 0.1 and 0.02 < second <= 0.04 + 0.001, ended.notes
+    ended = held(special="two")
+    assert [ended.notes["join 1"], ended.notes["join 2"]] == [[0.1], [pytest.approx(0.04)]]
     assert ended.notes["os._exit"] == [2]
 
 
 def test_a_stream_that_is_gone_does_not_matter() -> None:
     cases = [{"app": 1, "special": f"{how} {stream}"} for how in ("closed", "None") for stream in ("stdout", "stderr")]
     assert together(*cases) == [(1, "", "", {"os._exit": [1]})] * 4
+
+
+def test_a_stream_that_is_no_usual_one_does_not_bring_back_pythons_end() -> None:
+    ended = together(*({"app": 1, "special": f"other {what}"} for what in ("object", "flush", "detached")))
+    assert ended == [(120, "", "", {"os._exit": [1]})] * 3
+
+
+def test_a_file_that_is_being_saved_is_finished() -> None:
+    assert held(special="saves a file").notes == {"saved": [], "os._exit": [1]}
+
+
+def test_a_thread_that_never_started_is_not_waited_for() -> None:
+    assert held(special="not started") == (0, "", "", {"os._exit": [2]})
+
+
+def test_the_separator_in_front_of_tui_does_not_matter() -> None:
+    ended = held(argv=["--", "tui", "--url", "http://127.0.0.1:9"])
+    if ended.status != 2:  # older versions of argparse refuse it
+        assert ended.notes == {"os._exit": [1]}
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="a signal from outside")
+def test_ctrl_c_works_while_the_last_output_is_stuck() -> None:
+    ours, theirs = os.pipe()
+    os.set_blocking(theirs, False)
+    with contextlib.suppress(BlockingIOError):
+        while os.write(theirs, b"x" * 512):
+            pass
+    os.set_blocking(theirs, True)
+    with tempfile.TemporaryDirectory() as folder:
+        options = json.dumps({"begin": "module", "nobody reads": True, "special": "two"})
+        program = subprocess.Popen([sys.executable, "-c", HELD, folder, options], stdout=theirs, stderr=subprocess.PIPE, env=environment())
+        try:
+            limit = time.monotonic() + 30
+            while not Path(folder, "notes").exists() and time.monotonic() < limit:
+                time.sleep(0.02)
+            time.sleep(0.5)  # it hangs in `flush` now
+            assert program.poll() is None
+            program.send_signal(signal.SIGINT)
+            assert (program.wait(10), program.communicate()[1]) == (-signal.SIGINT, b"")
+            assert "atexit" not in Path(folder, "notes").read_text()
+        finally:
+            program.kill()
+            program.wait()
+            os.close(ours)
+            os.close(theirs)
 
 
 def test_output_that_nobody_reads_gives_the_status_python_gives() -> None:

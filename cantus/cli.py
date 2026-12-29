@@ -514,6 +514,9 @@ def _cmd_tui(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     """What the `cantus` command does, also for a program that calls it; it never ends the process.
 
+    After ``tui``, TLS can still be worked on in a daemon thread for a moment. A program that ends
+    just then can in rare cases crash.
+
     Returns the int exit code; raises `SystemExit` only when argparse
     decides to (unknown args, missing required, bad enum value → exit 2).
     Internal cantus errors map to exit 1; normal shutdown returns 0.
@@ -526,24 +529,9 @@ def main(argv: list[str] | None = None) -> int:
     return exit_code
 
 
-# How long the end of `cantus tui` waits for TLS work, for all of it together. What is left of a usual key exchange when
-# `main()` returns ends within it; the costliest one takes about a second (T-0080).
+# How long the end of `cantus tui` waits for TLS work, for all of it together. What is left of a
+# usual key exchange when `main()` returns ends within it; the costliest one takes about a second.
 _LAST_WAIT = 0.1
-
-
-def _tls_still_at_work() -> bool:
-    """Whether a TLS thread of the TUI goes on after a last wait.
-
-    ``is_alive()`` is not asked: before Python 3.13 it can be wrong once a ``join`` was interrupted.
-    """
-
-    def at_work() -> list[threading.Thread]:
-        return [thread for thread in threading.enumerate() if thread.name == "cantus-tui-tls"]
-
-    until = time.monotonic() + _LAST_WAIT
-    for thread in at_work():
-        thread.join(max(0.0, until - time.monotonic()))
-    return bool(at_work())
 
 
 @contextmanager
@@ -555,24 +543,56 @@ def _no_interrupt() -> Iterator[None]:
     before = signal.signal(signal.SIGINT, signal.SIG_IGN)
     try:
         yield
-    finally:
+    finally:  # None: a handler that Python did not set and cannot put back
         signal.signal(signal.SIGINT, signal.SIG_DFL if before is None else before)
 
 
-def _end_at_once(status: int, *, interrupted: bool = False) -> NoReturn:
-    """End the process with the status Python would give, but without Python's own end: no ``atexit`` function runs."""
-    for stream in (sys.stdout, sys.stderr):
-        if stream is None or stream.closed:
-            continue
+def _tls_still_at_work() -> bool:
+    """Whether a TLS thread of the TUI goes on after a last wait, in which Ctrl+C is ignored.
+
+    ``is_alive()`` is not asked: before Python 3.13 it can be wrong once a ``join`` was interrupted.
+    """
+
+    def at_work() -> list[threading.Thread]:
+        named = [thread for thread in threading.enumerate() if thread.name == "cantus-tui-tls"]
+        return [thread for thread in named if thread.ident is not None]  # None: it never started
+
+    with _no_interrupt():
+        until = time.monotonic() + _LAST_WAIT
+        for thread in at_work():
+            thread.join(max(0.0, until - time.monotonic()))
+        return bool(at_work())
+
+
+def _end_at_once(status: int, exc: BaseException | None = None) -> NoReturn:
+    """End the process as Python would, but without its clean-up: no ``atexit`` function runs.
+
+    ``exc`` is printed first; for a ``KeyboardInterrupt`` the process ends with the status of one.
+    """
+    main_thread = threading.main_thread()
+    here = threading.current_thread()
+    if here is main_thread and signal.getsignal(signal.SIGINT) is signal.default_int_handler:
+        # What follows can take long, when nobody reads the output: from here on Ctrl+C ends the process.
+        signal.signal(signal.SIGINT, signal.SIG_DFL)
+    if exc is not None:
         try:
-            stream.flush()
-        except (OSError, ValueError):
+            sys.excepthook(type(exc), exc, exc.__traceback__)
+        except Exception:
+            sys.__excepthook__(type(exc), exc, exc.__traceback__)
+    for thread in threading.enumerate():  # Textual saves a screenshot in one that is no daemon
+        if not thread.daemon and thread.ident is not None and thread not in (main_thread, here):
+            thread.join()
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            if stream is not None and not getattr(stream, "closed", False):
+                stream.flush()
+        except Exception:
             status = 120
-    if interrupted:
+    if isinstance(exc, KeyboardInterrupt):
         status = 130
         if sys.platform == "win32":
             status = -1073741510  # STATUS_CONTROL_C_EXIT
-        elif threading.current_thread() is threading.main_thread():
+        elif here is main_thread:
             signal.signal(signal.SIGINT, signal.SIG_DFL)
             os.kill(os.getpid(), signal.SIGINT)
     os._exit(status)
@@ -581,23 +601,21 @@ def _end_at_once(status: int, *, interrupted: bool = False) -> NoReturn:
 def _command() -> NoReturn:
     """The `cantus` command: `main()`, and then the end of the process.
 
-    A TLS thread of `cantus tui` that OpenSSL still works in must not run beside Python's own end: there the program
-    crashed once (T-0080). So the command waits a moment for it and then ends without. A program that calls `main()` is
-    not ended.
+    When OpenSSL is still at work in a TLS thread of `cantus tui`, Python's clean-up must not run
+    beside it: there the program crashed once (T-0080). So the command waits a moment, and if the
+    thread goes on it ends the process without that clean-up. A program that calls `main()` is not
+    ended. The name has to stay: the scripts of installed versions import it.
     """
-    if sys.argv[1:2] != ["tui"]:
+    if [word for word in sys.argv[1:] if word != "--"][:1] != ["tui"]:
         sys.exit(main())
     try:
         status = main()
-    except SystemExit:
+    except SystemExit:  # a wrong option: nothing has run
         raise
     except BaseException as exc:
-        with _no_interrupt():
-            if _tls_still_at_work():
-                sys.excepthook(type(exc), exc, exc.__traceback__)
-                _end_at_once(1, interrupted=isinstance(exc, KeyboardInterrupt))
-        raise
-    with _no_interrupt():
         if _tls_still_at_work():
-            _end_at_once(status)
+            _end_at_once(1, exc)  # the signal is not swallowed (ADR-0002): the process ends with it
+        raise
+    if _tls_still_at_work():
+        _end_at_once(status)
     sys.exit(status)

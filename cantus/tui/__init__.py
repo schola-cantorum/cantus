@@ -7,11 +7,11 @@ Tools / Permissions / Dataflow / Inspector). It never shares a process with
 the server and issues only GET requests.
 
 ``run_tui`` is the package entry point; the ``cantus tui`` CLI subcommand
-does the same, and ends the process without Python's own end if TLS is still
+does the same, and ends the process without Python's clean-up if TLS is still
 worked on then (``cantus.cli._command``). Textual is imported lazily inside a
-function body so that ``import cantus.tui`` does not require the ``cantus-agent[tui]`` optional
-dependencies to be installed — the CLI surfaces an actionable install hint
-when they are missing.
+function body so that ``import cantus.tui`` does not require the
+``cantus-agent[tui]`` optional dependencies to be installed — the CLI surfaces
+an actionable install hint when they are missing.
 """
 
 from __future__ import annotations
@@ -55,7 +55,7 @@ def run_tui(
         poll_interval: Seconds between automatic refresh ticks: a finite ``int`` or ``float``, no ``bool``, at least 0.01.
 
     When it returns, or raises, TLS can still be worked on in a daemon thread for a moment. A program that ends just
-    then can in rare cases crash at its very end.
+    then can in rare cases crash.
 
     Raises:
         ValueError: ``poll_interval`` is anything else. Nothing has been drawn. When the token, the URL,
