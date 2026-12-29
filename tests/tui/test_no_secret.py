@@ -588,28 +588,10 @@ def test_a_space_before_the_token_is_at_the_end_of_the_header_with_api_key(monke
     assert (type(raised), str(raised)) == (ValueError, no_token("api-key"))
 
 
-@pytest.mark.anyio("asyncio")
-@pytest.mark.parametrize("mode", MODES)
-@pytest.mark.parametrize("name", ["snapshot", "health", "workflow"])
-async def test_a_token_that_can_no_longer_be_sent_is_refused(name: str, mode: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    client = IntrospectionClient("http://127.0.0.1:9", auth_mode=mode)
-    secrets = with_a_bad_token(monkeypatch, mode, UNUSABLE["a line break at the end"])
-    with pytest.raises(ValueError) as caught:
-        await getattr(client, name)(*["r0"][: name == "workflow"])
-    assert (type(caught.value), str(caught.value)) == (ValueError, no_token(mode))
-    assert secrets.found(shown(caught.value)) == set()
-    assert linked(caught.value) == [caught.value]
-
-
-@pytest.mark.parametrize("later", [False, True])
-def test_a_reason_that_cannot_be_put_into_words_shows_nothing(later: bool, monkeypatch: pytest.MonkeyPatch) -> None:
-    client = IntrospectionClient("http://h", auth_mode="bearer") if later else None
+def test_a_reason_that_cannot_be_put_into_words_shows_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
     secrets = with_a_bad_token(monkeypatch, "bearer", UNUSABLE["not ASCII"])
     monkeypatch.setattr(module, "_of_type", raises(ZeroDivisionError()))
-    if client is None:
-        raised = left(lambda: IntrospectionClient("http://h", auth_mode="bearer"))
-    else:
-        raised = left(lambda: asyncio.run(client.snapshot()))
+    raised = left(lambda: IntrospectionClient("http://h", auth_mode="bearer"))
     assert (type(raised), str(raised)) == (RuntimeError, NOT_DESCRIBED)
     assert linked(raised) == [raised] and secrets.found(shown(raised)) == set()
 

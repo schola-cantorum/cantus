@@ -1,21 +1,31 @@
-# T-0085 test plan (draft 2: waits for the committee)
+# T-0085 test plan (settled by the committee)
 
-Ticket: `.proj.tickets/0006-token-recipient/T-0085-client-keeps-its-token.md`. Base: `4f7b95c`; the code starts from `main` with T-0080 in it. Rules: `../../ticket-rules.md`; readings are its section 2. The challenger's objections to draft 1 and the answers: `challenger.md`.
+Ticket: `.proj.tickets/0006-token-recipient/T-0085-client-keeps-its-token.md`. Base: `68e8193`, with T-0080 in it. Rules: `../../ticket-rules.md`; readings are its section 2. The challenger's objections to draft 1 and the answers: `challenger.md`.
 
-**Who settles it:** the committee. Question: 「要核准合入 PR 134（`ae76df9`），並且九題都照建議嗎？」, below a table with 「之後才開的票，測試計畫也由委員會審定，到 epic 0003 開始為止」; answer 「核准合入，九題都照建議」 (2026-12-29, relayed by the coordinating session; T-0079). What the brief to the author held: the epic, the committee's decisions of 2026-12-29 and "its test plan first"; no design and no row of this plan. The user has not read it.
+**Who settles it:** the committee. Question: 「要核准合入 PR 134（`ae76df9`），並且九題都照建議嗎？」, below a table with 「之後才開的票，測試計畫也由委員會審定，到 epic 0003 開始為止」; answer 「核准合入，九題都照建議」 (2026-12-29, relayed by the coordinating session; T-0079). What the brief to the author held: the epic, the committee's decisions of 2026-12-29 and "its test plan first"; no design and no row of this plan. **The user has not read it.**
+
+**Settled 2026-12-29 at `37d1ad0`:** approved 1 (Opus), approved with changes 4 (Astra, Sol, Neon, Sonnet); record: `.proj.specs/_reports/committee-2026-12-29-t-0085/`. The four changes are in the text below:
+
+1. The report goes through `App.exit(self, …)` itself, past an `exit()` that a subclass overrides, and `_leaving` is not set: point 2, row 12b.
+2. Rows 9 and 10 cover every place of TR-37: the HTTP client made at a request; TLS handshake, write and read.
+3. Row 14: no variable and no colour in the report of a CSS mistake.
+4. The guard of `error_console` acts only when Textual prints: point 3, row 17b. So nothing public changes beyond the spec.
+
+Of the three open points: the thirteenth way stays a named risk (3 to 2), which T-0089 names to the user; the lost text of `set_styles()` is accepted (5 to 0).
 
 ## What changes
 
 1. **The token.** `IntrospectionClient` reads its variable once, in the step that checks it, and builds the header from that one value. A small private object holds it; its `repr` has no token. Requests no longer look at the environment for it, so a request can no longer raise because the variable went bad.
-2. **The report.** `CantusTUI` makes the report in place of Textual's `_fatal_error`: Rich's traceback without variables, turned into text when it is made (reading 13), and handed over through the public `App.exit(return_code=1, message=…)`. Of Textual's private names only `_fatal_error` is needed. `exit()` sets the app's result and code anew, so a result or a code that the app has already is passed on.
+2. **The report.** `CantusTUI` makes the report in place of Textual's `_fatal_error`: Rich's traceback without variables, turned into text when it is made (reading 13), and handed over through Textual's public `App.exit(self, result, 1, report)`, not through `self.exit`, which a subclass can override; `_leaving` stays as it is. Of Textual's private names only `_fatal_error` is needed. A result that the app has already is passed on.
    An exception with `__rich__`, which Textual hands to `panic()`, takes the same way. For Textual's own errors that draw themselves the drawing follows as plain text (reading 11). The terminal rings as before.
-3. **The last line of defence.** `App.error_console`, a public attribute, is where Textual prints at the end. The app's own console there prints what the app itself has put in line (its report, the texts of `panic()` and `exit(message=)`), told apart by identity, and any plain `str`. For everything else it prints LEFT-OUT, on one line whatever the width. An error while it prints does not leave `run()`.
+3. **The last line of defence.** `App.error_console`, a public attribute, is where Textual prints at the end. The app puts a console of its own there. **It acts only when Textual itself calls it,** which it sees from the module of its caller: Textual's reports at the end are the only thing that Textual prints there. Then it prints what the app itself has put in line (its report, the texts of `panic()` and `exit(message=)`),
+   told apart by identity, and for everything else LEFT-OUT, on one line whatever the width. An error while it prints does not leave `run()`. What a program prints there itself is printed as before.
 4. **The note** of Textual about more errors reads `NOTE: 1 of 2 errors shown.` (reading 20: without `textual run --dev`).
 5. **Textual's log:** an error that a pane catches is logged by its type only.
 
 Not changed: how exceptions leave the client (`_without_values`), and `_Kept`. Masking and escaping are T-0088's, so until then a token that a **server** sent can stand in a message, as in 0.7.2.
 
-**Interface.** The spec and the readings were approved by the user with #136, the public attribute that prints at the end among them. New to a reader of the spec, and on the contract list: `app.error_console.print()` of a Rich object that the app did not put in line prints LEFT-OUT; a `str` is printed.
+**Interface.** The spec and the readings were approved by the user with #136. Nothing public changes beyond them.
 
 ## Measured before this plan
 
@@ -40,15 +50,17 @@ New files: `tests/tui/test_token_kept.py` (K) and `tests/tui/test_crash_report.p
 | 6 | R | `CantusTUI(url=…)` uses the token of the moment it runs, and keeps it | K, headless | AC-05, reading 16, C2-5 | two apps made with two tokens and run one after the other (green today); changed while one runs (red) |
 | 7 | G | `timeout` behaves as in 0.7.2 | exists: `test_client_deadline.py` | reading 16, C2-6 | Mutation: the check of `timeout` comes after the token |
 | 8 | G | Neither `repr(client)`, `str`, `repr(vars(client))` nor the `repr` of any value there, one level down, has the token | K | AC-06, TR-36, V2-19 | the token `~`, and 32 characters with `+ / = ' " \ . ~`, also as `repr` and percent-encoded. Mutation: the header is kept in a plain `dict` |
-| 9 | R | A report has the type, the place and no variable, and no URL | C, in a process | AC-06, TR-37, reading 19, K2-11 | every point of `CRASHES` in `test_crash.py` with its modes, built in and with an `IntrospectionClient` as `client=`; the app's own code; a client of one's own. No canary, no host, no path. **Control:** Textual's report (our method and console taken away) has the canary |
-| 10 | R | Two runs that differ in the token only, in the login of the URL only, or in that of a proxy only, print the same report | C, in a process | AC-06, TR-37, reading 14, K2-6 | tokens as row 8; one failure while the client is made, one at a request; `poll_interval` 60 and the break before `r`, so that the same request fails; the same port. **Red for the variables, not for the token** ("Measured"). **Control, which is the proof for the token and the login:** with `_without_values` switched off and an exception of the library that carries them, the two runs differ |
+| 9 | R | A report has the type, the place and no variable, and no URL | C, in a process | AC-06, TR-37, reading 19, K2-11 | every point of `CRASHES` in `test_crash.py` with its modes, and the HTTP client made at a request, TLS `do_handshake`, `write` and `read` (the injections of `test_no_secret.py`); built in and with an `IntrospectionClient` as `client=`; the app's own code; a client of one's own. No canary, no host, no path. **Control:** Textual's report (our method and console taken away) has the canary |
+| 10 | R | Two runs that differ in the token only, in the login of the URL only, or in that of a proxy only, print the same report | C, in a process | AC-06, TR-37, reading 14, K2-6 | tokens as row 8; every place of row 9; `poll_interval` 60 and the break before `r`, so that the same request fails; the same port. **Red for the variables, not for the token** ("Measured"). **Control, which is the proof for the token and the login:** with `_without_values` switched off and an exception of the library that carries them, the two runs differ |
 | 11 | R | When Textual prints a report of its own, LEFT-OUT stands there on one line, status 1 | C, in a process | AC-06, TR-38, V2-13 | our method gone; there and not called; Textual queues a drawing past it; with 200 and with 80 columns |
 | 12 | R | When our report cannot be made, LEFT-OUT, status 1, and the program ends | C, in a process | AC-06, TR-53 | Rich's `extract` raises; `__notes__` is `5`, which fails when the report is drawn; each in the app and in a worker. An exception whose `str` raises gets a report: Rich copes with it |
+| 12b | G | A subclass whose `exit()` does not call `super()` still gets the report, status 1, and the program ends | C, in a process | AC-06 | in the app and in a worker. The committee asked for a red row; it is green today, because Textual does not call `exit()` for a crash. Mutation: the report goes through `self.exit` |
 | 13 | R | An exception with `__rich__` of the student's own gets our report, not its drawing | C | AC-06, TR-54 | raised in the app: red; in a worker: the drawing is not printed today either, red for the variables |
-| 14 | G | A mistake in CSS still says what is wrong and where | C | TR-54, reading 11, R2-2 | the table below. Mutation: only the message, which gives an object's address |
+| 14 | G | A mistake in CSS still says what is wrong and where | C | TR-54, reading 11, R2-2 | the table below; no canary and no colour code. Mutations: only the message, which gives an object's address; the error is handed to `panic()` directly |
 | 15 | G | The place where an exception was raised first is in the report also when a worker failed | C | TR-54 | both groups of workers. Mutation: the report is made from the exception that Textual hands over |
 | 16 | R | A crash before `on_mount` | C | AC-06, TR-55 | in `compose()`, with and without `client=`. (A mistake in `CSS` is row 14) |
 | 17 | G | What a subclass prints with `panic("…")` and `exit(message=…)` is printed as before | C | AC-06, TR-39 | a text, a Rich `Text`, a Rich `Traceback` of its own; the status. Mutation: only our report is let through |
+| 17b | G | What a program prints to `app.error_console` itself is printed as before | C | TR-39 | a `str`, a Rich `Text`, a Rich `Traceback` with variables; before the run, while it runs, in `on_unmount`, after it. Mutation: the caller is not looked at |
 | 18 | R | More errors than one: the first report and the note above | C | TR-56, reading 20 | two of ours; a `panic()` text and an error. The number stands there today (`test_background.py`, `1 of 2 errors shown`), red is `textual run --dev` |
 | 19 | G | Ctrl+C from outside ends as before | C, in a process | TR-57 | a real SIGINT, compared with `main` before this ticket; without variables. POSIX. Mutation: `KeyboardInterrupt` is caught in the app |
 | 20 | R | A program that puts a plain Rich console into `error_console` gets the same report without variables | C | AC-06, TR-58 | Mutation: the variables are taken out by our console and not by the report |
@@ -86,15 +98,15 @@ The token is read at each request (1, 3); a missing token is looked up later (2)
 
 - `docs/site/tui.md` and its mirror: the paragraph on a crash and the list "These can still be in it" (a password in `--url` leaves it; a token that a server sent stays until T-0088), LEFT-OUT, "from version 0.7.3 on" with what holds for 0.7.2 beside it; the warning about tokens, item "On the screen", where it speaks of a crash; Python: set the variable first, make a new client for a new token; two dashboards in one program (reading 16).
 - Docstrings: `client.py` (the module: "never stored on the client"; `_without_values`: "Textual prints them all"), `IntrospectionClient` (when the token is read; no `ValueError` at a request for it), `app.py` (`_Kept`, `on_unmount`), `CantusTUI` (the report, `error_console` and that a console of one's own there is not guarded in later versions of Textual, `run_test()`), `run_tui`.
-- The contract list in the ticket's Comments: items 3 and 9 of section 4, LEFT-OUT, the note, `error_console`, a CSS mistake without colour, the text of `set_styles()`, the log.
+- The contract list in the ticket's Comments: items 3 and 9 of section 4, LEFT-OUT, the note, a CSS mistake without colour, the text of `set_styles()`, the log.
 
 ## Stage 8
 
-The ticket build, in the three environments of the matrix, section 5, with `2580608` as the control: the cases that `ticket-rules.md`, section 3, gives to this ticket. By hand, once with the oldest Textual (V2-12): rows 11 to 21.
+The ticket build, in the three environments of the matrix, section 5, with `2580608` as the control: the cases that `ticket-rules.md`, section 3, gives to this ticket. By hand, once with the oldest Textual (V2-12): rows 11 to 21 with 12b and 17b.
 
 ## Risks and what stays open
 
 - **A later Textual 8.x** that no longer calls `_fatal_error`: LEFT-OUT, safe but useless for finding a mistake. One that hands a report of its own to the public `panic()`, or prints through another console than `error_console`: the variables are printed, and 0.7.3 is the last release for Python 3.10 and 3.11. Holding that back would also hold back a `Traceback` that a student prints on purpose (TR-39), so it is named and not built. The weekly run with new packages (T-0072) would show both.
 - A client of one's own whose `aclose()` raises while the app ends still replaces the report with its own exception, as in 0.7.2.
 - A student who changes `CantusTUI` no longer sees the values of variables. Decided (Q5); the page says how to get one: catch the exception and print it.
-- T-0080 is not in this base. Its rows on "one whole traceback" and on SIGINT are run with this ticket's code before stage 6.
+- T-0080's rows on "one whole traceback" and on SIGINT (`tests/tui/test_leaving.py`) are run with this ticket's code before stage 6.

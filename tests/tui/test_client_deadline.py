@@ -478,17 +478,6 @@ async def test_a_defect_while_a_request_is_set_up_is_not_taken_for_a_proxy(
         await client.snapshot()
 
 
-@pytest.mark.parametrize("name", CALLS)
-async def test_a_token_that_becomes_unusable_is_not_taken_for_something_else(
-    name: str, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    client = IntrospectionClient("http://127.0.0.1:9", auth_mode="bearer", timeout=T)
-    monkeypatch.setenv("CANTUS_SERVE_BEARER_TOKEN", "天")
-
-    with pytest.raises(ValueError, match="^CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header$"):
-        await call(client, name)
-
-
 async def test_a_second_cancellation_still_waits_until_the_connection_is_closed() -> None:
     async with serve(loopback.takes_a_request) as server:
         client = IntrospectionClient(f"http://127.0.0.1:{server.port}", timeout=5)

@@ -6,9 +6,8 @@ per-run ``/introspection/workflows/{run_id}`` endpoints. Connection failures and
 timeouts become a :class:`FetchResult` with an error rather than a raised
 exception, so the TUI can degrade gracefully when the server is unreachable. An
 answer other than 200 is an error too, with its status and the reason the server
-gave; a redirect is one of those, and is never followed. A call raises
-``ValueError`` when the token has become one that cannot be sent, and what nobody foresaw,
-such as what the package ``socksio`` raises when a SOCKS proxy breaks off or answers nonsense.
+gave; a redirect is one of those, and is never followed. A call raises only what
+nobody foresaw, such as what the package ``socksio`` raises when a SOCKS proxy breaks off or answers nonsense.
 
 An ``Exception`` leaves this module without the token, the login of the URL and that of a proxy:
 it is a new one of the same type, or of the nearest base type that can be made again, and says why
@@ -25,8 +24,8 @@ connection of its own, which is closed when the request ends, early or not. TLS 
 so that no server or proxy can hold the event loop with it; one that nobody waits for any more can go on
 for a while, also after ``aclose()``.
 
-Auth credentials are read from the environment (never from disk or the CLI),
-sent as a header, and never stored on the client.
+Auth credentials are read from the environment (never from disk or the CLI) when a client is made,
+and sent as a header with every request. The client keeps them where nothing that prints it shows them.
 """
 
 from __future__ import annotations
@@ -205,34 +204,25 @@ def _without_values(exc: Exception, reason: str | None) -> Exception:
     return _of_type(type(exc), text, members)
 
 
-def _token(auth_mode: str) -> str:
-    """The token of the mode; empty when there is none."""
-    return os.environ.get(_TOKENS[auth_mode], "") if auth_mode in _TOKENS else ""
+class _Credential:
+    """The token of a client, in the header that carries it. What prints a client or its attributes does not show it.
 
-
-def _try_token(auth_mode: str) -> None:
-    """Raise ``ValueError`` when the token of the mode cannot be sent.
-
-    It has to be printable ASCII without a space at an end. With ``bearer`` a space at its start is
-    accepted, because there it is not at an end of the header.
+    It is read from the environment once, when this is made: ``ValueError`` when it cannot be sent. It has to be
+    printable ASCII without a space at an end; with ``bearer`` a space at its start is accepted, because there it is
+    not at an end of the header. In mode ``none``, and when the variable is unset or empty, there is no header, so a
+    missing credential surfaces as a server-side 401 rather than a malformed ``Bearer None``.
     """
-    token = _token(auth_mode)
-    stripped = token.rstrip() if auth_mode == "bearer" else token.strip()
-    if not (token.isascii() and token.isprintable() and token == stripped):
-        raise ValueError
 
+    __slots__ = ("headers",)
 
-def _auth_headers(auth_mode: str) -> dict[str, str]:
-    """Build the auth header from the environment for the given mode.
-
-    Returns an empty mapping when the mode is ``"none"`` or the matching
-    environment variable is unset, so a missing credential surfaces as a
-    server-side 401 rather than a malformed ``Bearer None`` header.
-    """
-    token = _token(auth_mode)
-    if not token:
-        return {}
-    return {"Authorization": f"Bearer {token}"} if auth_mode == "bearer" else {"X-API-Key": token}
+    def __init__(self, auth_mode: str) -> None:
+        token = os.environ.get(_TOKENS[auth_mode], "") if auth_mode in _TOKENS else ""
+        stripped = token.rstrip() if auth_mode == "bearer" else token.strip()
+        if not (token.isascii() and token.isprintable() and token == stripped):
+            raise ValueError
+        name, value = ("Authorization", f"Bearer {token}") if auth_mode == "bearer" else ("X-API-Key", token)
+        # A function, because its ``repr`` shows nothing of what it returns.
+        self.headers: Callable[[], dict[str, str]] = lambda: {name: value} if token else {}
 
 
 def _detail(body: bytes) -> str:
@@ -282,7 +272,8 @@ class IntrospectionClient:
     Args:
         url: Base URL of the server.
         auth_mode: ``"none"``, ``"bearer"`` or ``"api-key"``. The token is read from the
-            environment at every request, as the proxy settings are.
+            environment now and kept, "no token" included: for a new token make a new client.
+            The proxy settings are read at every request.
         timeout: Seconds that each request has in all, connecting included.
 
     Over ``https``, or through an ``https://`` proxy, a request that was given up can leave a daemon thread
@@ -290,8 +281,7 @@ class IntrospectionClient:
 
     Raises:
         ValueError: ``timeout`` is not a finite int or float above 0; the token of the mode cannot
-            be sent, which a request can raise as well when the environment has changed since;
-            ``url`` has a host or a character that cannot be encoded; or a proxy setting cannot be
+            be sent; ``url`` has a host or a character that cannot be encoded; or a proxy setting cannot be
             used.
         httpx.InvalidURL: ``url`` cannot be parsed or its port is out of range, or the URL of a
             proxy cannot be parsed.
@@ -327,7 +317,7 @@ class IntrospectionClient:
         # What is found to be unusable fails here, not at the first request. The step that fails tells why:
         # the text of an exception can hold a secret, and its type does not say what setting it was.
         steps: tuple[tuple[Callable[[], object], tuple[type[Exception], ...], str | None], ...] = (
-            (lambda: _try_token(auth_mode), (ValueError,), _NO_TOKEN.get(auth_mode)),
+            (self._read_token, (ValueError,), _NO_TOKEN.get(auth_mode)),
             (self._load_certificates, (OSError,), _NO_CERTIFICATES),
             (self._try_url, (httpx.InvalidURL, ValueError), _NO_URL),
             (self._http, (httpx.InvalidURL, ValueError, ImportError), _NO_PROXY),  # the URL was good
@@ -344,6 +334,9 @@ class IntrospectionClient:
                     clean = _without_values(failed, reason if isinstance(failed, expected) else None)
                 del failed
                 raise RuntimeError(_NOT_DESCRIBED) if clean is None else clean
+
+    def _read_token(self) -> None:
+        self._credential = _Credential(self._auth_mode)
 
     def _load_certificates(self) -> None:
         self._ssl = httpx.create_ssl_context()  # shared, because it is slow
@@ -363,7 +356,7 @@ class IntrospectionClient:
         """
         return httpx.AsyncClient(
             base_url=self._base_url,
-            headers={"Accept-Encoding": "identity", **_auth_headers(self._auth_mode)},
+            headers={"Accept-Encoding": "identity", **self._credential.headers()},
             # Refuses every cookie; without both protocols none is even parsed, which can be slow.
             cookies=CookieJar(DefaultCookiePolicy(netscape=False, rfc2965=False)),
             event_hooks={"response": [_drop_location]},
@@ -400,16 +393,13 @@ class IntrospectionClient:
 
     async def _fetch(self, path: str, scope: anyio.CancelScope) -> FetchResult:
         """:meth:`_exchange`, whose exceptions leave here without their values."""
-        reason = _NO_TOKEN.get(self._auth_mode)
         try:
-            _try_token(self._auth_mode)  # the environment may have changed
-            reason = None
             return await self._exchange(path, scope)
         except Exception as exc:
             failed = exc
         clean: Exception | None = None
         with suppress(Exception):
-            clean = _without_values(failed, reason if isinstance(failed, ValueError) else None)
+            clean = _without_values(failed, None)
         del failed
         raise RuntimeError(_NOT_DESCRIBED) if clean is None else clean
 

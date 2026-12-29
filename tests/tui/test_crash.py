@@ -160,40 +160,36 @@ def test_a_crash_prints_its_traceback_without_a_secret(
 BAD_TOKEN = """
 import os, sys
 from cantus.tui.app import CantusTUI
-url, mode, variable, when = sys.argv[1:]
-good = os.environ[variable]
+url, mode, variable = sys.argv[1:]
 first, second = os.environ["PROBE_HALVES"].split("/")
 bad = os.environ["PROBE_FORM"].encode().decode("unicode_escape").format(first, second)
-os.environ[variable] = bad if when == "at the start" else good
-async def refresh(pilot):
-    await pilot.pause(0.3)
-    os.environ[variable] = bad
-    await pilot.press("r")
-    await crashed(pilot.app)  # as above
+os.environ[variable] = bad
+async def wait(pilot):
+    await crashed(pilot.app)
     pilot.app.exit()
 app = CantusTUI(url=url, auth_mode=mode)
-app.run(headless=True, auto_pilot=refresh)
+app.run(headless=True, auto_pilot=wait)
 print(app.return_code)
 """
 FORMS = {"not ASCII": r"{0}\u5929{1}", "a line break at the end": r"{0}{1}\n", "a space at the end": "{0}{1} "}
-BAD_TOKENS = [(form, when, mode) for form in FORMS for when in ("at the start", "later") for mode in MODES]
+BAD_TOKENS = [(form, mode) for form in FORMS for mode in MODES]
 
 
 @pytest.fixture(scope="module")
-def bad_tokens(pool: ThreadPoolExecutor, port: int) -> dict[tuple[str, str, str], Future[Ended]]:
-    def crash(form: str, when: str, mode: str) -> Ended:
+def bad_tokens(pool: ThreadPoolExecutor, port: int) -> dict[tuple[str, str], Future[Ended]]:
+    def crash(form: str, mode: str) -> Ended:
         url = f"http://127.0.0.1:{port}"
-        return run(BAD_TOKEN, url, mode, VARIABLES[mode], when, secrets=Secrets(), PROBE_FORM=FORMS[form])
+        return run(BAD_TOKEN, url, mode, VARIABLES[mode], secrets=Secrets(), PROBE_FORM=FORMS[form])
 
     return {case: pool.submit(crash, *case) for case in BAD_TOKENS}
 
 
-@pytest.mark.parametrize(("form", "when", "mode"), BAD_TOKENS)
+@pytest.mark.parametrize(("form", "mode"), BAD_TOKENS)
 def test_the_app_ends_with_the_reason_when_the_token_cannot_be_sent(
-    form: str, when: str, mode: str, bad_tokens: dict[tuple[str, str, str], Future[Ended]]
+    form: str, mode: str, bad_tokens: dict[tuple[str, str], Future[Ended]]
 ) -> None:
     """Row 5, for `CantusTUI` itself: the command says it in one line, before the app begins."""
-    ended = bad_tokens[form, when, mode].result()
+    ended = bad_tokens[form, mode].result()
     assert ended.found == set()
     assert ended.out.split() == ["1"], ended.err[-2000:]
     assert "Traceback" in ended.err and "cantus/tui/client.py" in ended.err
