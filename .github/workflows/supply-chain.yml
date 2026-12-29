@@ -197,7 +197,7 @@ jobs:
       - name: Upgrade pip
         env:
           AUDITED_PYTHON: ${{ steps.python.outputs.python-path }}
-        run: '"$AUDITED_PYTHON" -m pip install --upgrade pip'
+        run: '"$AUDITED_PYTHON" -I -m pip install --upgrade pip'
 
       # An audit of the wrong environment, or of an empty one, finds nothing and
       # is green. Two groups have a marker: where it does not hold, their extra

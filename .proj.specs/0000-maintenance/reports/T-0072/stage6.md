@@ -30,3 +30,6 @@ Fixes in `fc2c2ac`, unless a line says otherwise. The second round (rows 9 to 12
 Colab pause, "everything between"), now *proposed*, and said that the recommendation "stays" at a version the pages do not name yet; `-I` does
 not reach the pip that pip-audit starts, so `PYTHONSAFEPATH` is set as well; three of the ticket's steps for pillow could not be followed
 to the letter; the module's docstring counted wrongly; the case "acknowledged" passed without the acknowledgement being handed on.
+
+**Second review of the fixes** (`0ddac8c`): no P0, no P1, 4 P2, all fixed: one more of the ticket's steps; no test for `PYTHONSAFEPATH`; `-I` for the step that
+upgrades pip; the duties under Enforcement in ADR-0019 are *proposed*.

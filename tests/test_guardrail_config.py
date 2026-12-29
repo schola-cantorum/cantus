@@ -441,6 +441,11 @@ def test_the_audit_covers_both_pythons_and_audits_what_it_installed() -> None:
     assert ".[${{ matrix.extras }}]" in installs[0]
     [audit] = [cmd for cmd in runs if "pip_audit" in cmd]
     assert '"$AUDITED_PYTHON" -I -m pip_audit ' in audit
+    # Neither the interpreter nor the pip that pip-audit starts takes modules from the checkout.
+    calls = re.findall(r'"\$AUDITED_PYTHON" (-\w+)', "\n".join(runs))
+    assert set(calls) == {"-I", "-VV"}
+    [environment] = [step["env"] for step in job["steps"] if step.get("run") == audit]
+    assert environment["PYTHONSAFEPATH"] == "1"
     assert not {"if", "continue-on-error"} & set(job)
     assert _every_step_runs_and_counts(job)
 
