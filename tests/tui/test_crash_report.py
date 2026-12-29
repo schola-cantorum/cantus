@@ -191,8 +191,9 @@ if what == "a pane":
     act = later(lambda: app.exit())
 if what == "interrupt":
     act = None
-    # Once it is up and idle: during the start Textual may lose the cancellation. It keeps what is printed.
-    Tried.on_ready = lambda self: self.set_timer(0.3, lambda: os.write(1, b"ready\n")) and None
+    import signal
+    signal.signal(signal.SIGINT, signal.default_int_handler)  # a shell has its background jobs ignore it, and so their children
+    Tried.on_ready = lambda self: os.write(1, b"ready\n")  # Textual keeps what is printed while it runs
 if what == "direct":
     class Prints(Tried):
         def on_unmount(self):

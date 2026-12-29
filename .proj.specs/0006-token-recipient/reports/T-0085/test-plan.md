@@ -119,7 +119,7 @@ No row went, none got weaker. Found while writing them:
 - **Row 10:** the test waits until the app is idle before it breaks something. With a fixed wait another request failed now and then, and the reports differed by its place.
 - **Row 12:** "Rich's `extract` raises" is done to our report only. Textual asks Rich for its log before it calls us; when Rich fails there, the worker never ends, as in 0.7.2.
 - **Row 18:** with `TEXTUAL=debug` as planned, in a test of its own.
-- **Row 19:** a comparison with the same app without our report, in every run; Python 3.13 ends with status 0. Once, in a run of the whole folder, the app had not ended 30 s after the signal; which of the two it was is not known, and 160 runs at the same time did not repeat it. The signal came while the app was still starting; the test sends it later now.
+- **Row 19:** a comparison with the same app without our report, in every run; Python 3.13 ends with status 0. The test sets the usual handler of SIGINT itself: a shell starts background jobs with the signal ignored, their children inherit that, and then the app never hears of it.
 - **Row 21, closed stderr:** the first run of that test did not end after four minutes and was stopped by hand; 26 later runs were clean and it has not come back. The test now ends by itself after 20 s and prints where every thread stands.
 - **Row 22:** a test for a result from before the crash is new (`test_a_result_from_before_the_crash_stays`).
 - **Row 24:** with the variables put back and `_Kept` gone, the app still ends, with LEFT-OUT. So the danger that this test was made for is over; the mutation is caught by the missing report.
