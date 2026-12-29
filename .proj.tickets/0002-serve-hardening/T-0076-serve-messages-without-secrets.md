@@ -4,10 +4,10 @@ title: Messages of cantus serve do not show the password of a proxy
 epic: 0002-serve-hardening
 status: pending
 blocked_by: []
-pending_reason: The user decided on 2026-12-27 that 0.7.2 lists this as a known issue and that a ticket follows after the release. It changes runtime behaviour, so it needs a spec of its own first, or the user's word that it goes without one, as for T-0066 and T-0067. That word is still open (2026-12-29).
+pending_reason: The user decided on 2026-12-27 that 0.7.2 lists this as a known issue and that a ticket follows after the release. It changes runtime behaviour, so it needs a spec of its own first, or the user's word that it goes without one, as for T-0066 and T-0067.
 pending_evidence: cantus/serve/app.py:185, cantus/serve/channels/_realtime.py:254; CHANGELOG.md, known issues of 0.7.2; .proj.specs/_reports/release-v0.7.2-security.md
 pending_on: 2026-12-27
-revisit_when: The user says whether it goes without a spec. The committee wants it done before epic 0003, for 0.7.3.
+revisit_when: Before epic 0003, for 0.7.3, as the committee wants it (2026-12-29).
 ---
 
 ## Context
@@ -37,4 +37,4 @@ To be written when the ticket is taken up. At least: made-up secrets, different 
 ## Comments
 
 - Question and answer for 0.7.2: T-0075, "Decisions of the user".
-- 2026-12-29: the committee wants it before epic 0003, 4 to 1 (Sonnet: later) (`.proj.specs/_reports/committee-2026-12-29-before-0003/README.md`, D3). It did not decide whether a spec is needed: that stays with the user.
+- 2026-12-29: the committee wants it before epic 0003, 4 to 1 (Sonnet: later) (`.proj.specs/_reports/committee-2026-12-29-before-0003/README.md`, D3).

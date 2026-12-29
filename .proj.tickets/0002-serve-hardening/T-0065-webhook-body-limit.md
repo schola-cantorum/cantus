@@ -36,4 +36,4 @@ The epic's spec and traceability matrix do not cover this behaviour, so it needs
 ## Comments
 
 - The number was given by the coordinating session.
-- 2026-12-29: the committee postponed it, 5 to 0; the new `revisit_when` is that of its README and, for epic 0003, of two members, Sol and Astra (`.proj.specs/_reports/committee-2026-12-29-before-0003/README.md`, D2). Bots are hardly used in class now, and the limit needs a spec.
+- 2026-12-29: the committee postponed it, 5 to 0; the new `revisit_when` is that of its README and, for epic 0003, of two members, Sol and Astra (`.proj.specs/_reports/committee-2026-12-29-before-0003/README.md`, D2). Bots are hardly used in class now, and the limit needs a spec. The user agreed the same day: 「webhook 大小上限（T-0065）延後，最晚在課堂公開 webhook 之前做」 (question and answer: T-0079).

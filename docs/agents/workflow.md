@@ -140,9 +140,9 @@ Each row has a kind:
 - **P (prose)**: a criterion judged by a reviewer at stage 6, such as the wording of a page.
 
 **A delegated approval.** The user may delegate the approval of test plans in words that name the tickets
-and until when; tickets opened later are not included. Then, before that end, a session that wrote no
-part of the plan, not in its brief either, and that no author of it started, settles the plan. That counts
-as the user's approval of the test plan and of nothing else. The plan quotes the words with their question
+and until when; tickets opened later are not included unless the words say so. Then, before that end, a
+session that wrote no part of the plan, not in its brief either, and that no author of it started, settles the
+plan. That counts as the user's approval of the test plan and of nothing else. The plan quotes the words with their question
 and date, names who settled it and, in one sentence, what the brief to the author held, and says that the
 user has not read it. Departures from a spec, changes to a public interface (the Charter's contract
 surface), designs that users see, merges and releases stay with the user, and so does whatever widens the
@@ -364,9 +364,8 @@ question. The committee stands until the user ends it.
 It decides no merge, tag, release or deployment, nothing that stage 5 keeps for the user, nothing else that a
 rule or a skill leaves to the user, and not its own powers; on those it may recommend. One exception, by the
 user's words of 2026-12-29 (T-0079): until work on epic 0003 is taken up again, it settles the test plans of
-the tickets before that epic, within the limits of "A delegated approval" (stage 5). So the plan of a ticket
-opened after those words, and not named with them, goes to the user, and the author of a plan is not the one
-who puts it to the committee.
+all tickets, those opened later included, within the limits of "A delegated approval" (stage 5). The author of
+a plan is not the one who puts it to the committee. Who settles the plans after that is asked again.
 
 ## Deferred decisions
 
