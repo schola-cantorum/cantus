@@ -5,6 +5,11 @@
 > guides for `cantus.adapters`; ignore them and your v0.3.0/v0.3.1
 > code continues to work byte-identically.
 
+> **2026-12-29 補註：** 這份指南保留當時的內容，但其中三段範例不能照做。第 1 節的 dict 不是
+> Anthropic 文件規定的格式，不要送給 Anthropic API；第 2、3 節的 MCP adapter 在 cantus 0.7.2 搭配 `mcp`
+> 1.30.0 時會失敗。文中的 `cantus[mcp]` 現在要寫成 `cantus-agent[mcp]`。目前的說明見
+> [文件網站的 adapters 頁](../site/zh-tw/protocols/adapters.md)。
+
 `cantus.adapters` 是 v0.3.2 引入的 bridge 套件，把 cantus 與業界既有 agent 生態（MCP、Anthropic Memory tool）打通。三個函式各自獨立，按需採用即可。
 
 ---

@@ -1,8 +1,10 @@
 """Validator — predicate that returns Result(ok, value, feedback).
 
 A validator is how you tell the agent "this output is wrong, here's
-why, please retry". Validators run *between* tool calls and the agent
-loop turns ValidationError into an Observation that gets fed back.
+why, please retry". Attach it to a tool with `@tool(post_hook=...)`: when
+an agent calls that tool, the validator checks the return value. A
+`Result.failure` becomes a `ValidationErrorObservation`, and the model
+reads the feedback on its next turn.
 
     @validator
     def ensure_isbn_valid(book: Book) -> Result:

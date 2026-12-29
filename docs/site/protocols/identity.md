@@ -2,7 +2,7 @@
 
 ## What it is and when to use it
 
-Since v0.3.1, cantus models an agent's *identity* with `cantus.identity.Soul`: a six-section record loaded from a `SOUL.md` file. The six sections are name and role, personality, rules, tools, output format, and handoffs. Pass the parsed `Soul` to `Agent(soul=...)` and cantus prepends it to the system prompt for you.
+Since v0.3.1, cantus models an agent's *identity* with `cantus.identity.Soul`: a six-section record loaded from a `SOUL.md` file. The six sections are name and role, personality, rules, tools, output format, and handoffs. Pass the parsed `Soul` to `Agent(soul=...)` and cantus puts it in front of the prompt for you.
 
 This sits alongside the other two teaching abstractions in the framework:
 
@@ -79,10 +79,12 @@ except SoulParseError as exc:
 `Agent.__init__` takes a keyword-only parameter `soul: Soul | None = None`. The injection order is:
 
 ```
-<soul.to_system_prompt()>\n\n<the system prompt cantus builds>
+<soul.to_system_prompt()>\n\n<the prompt cantus builds>
 ```
 
-In other words, the `soul.to_system_prompt()` string comes first, followed by two newlines, followed by the system prompt cantus builds anyway. When `soul=None` (the default), nothing is prepended.
+In other words, the `soul.to_system_prompt()` string comes first, followed by two newlines, followed by the prompt cantus builds anyway: a JSON text with the tools, the query and the events so far. When `soul=None` (the default), nothing is prepended.
+
+Despite the name `to_system_prompt`, the soul is not a system message. The agent gives the model one string, and `ChatModelAsHandle` sends that string as a user message. A system message is a separate thing: `ChatModelAsHandle(chat, system="...")` sets it.
 
 ```python
 from cantus import Agent
@@ -91,14 +93,14 @@ from cantus.identity import Soul
 soul = Soul.from_file("SOUL.md")
 agent = Agent(model=m, soul=soul)
 # Every model.generate(prompt) call made during agent.run(...) now includes
-# the soul content as a system-prompt prefix.
+# the soul content at the front.
 ```
 
 The `soul` is **not** a `Tool` and does **not** appear in `registry.spec_for_llm()`, so the tool list the model sees stays free of `SOUL.md` content.
 
-## Override pattern: build the system prompt yourself
+## Override pattern: build the prompt yourself
 
-If you want to take over system-prompt construction entirely, pass `soul=None` (or omit it) and control the prompt sent to the model in your own host code:
+If you want to take over prompt construction entirely, pass `soul=None` (or omit it) and control the prompt sent to the model in your own host code:
 
 ```python
 from cantus import Agent, AgentState

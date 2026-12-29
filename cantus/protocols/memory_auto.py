@@ -2,12 +2,12 @@
 
 `AutoMemory(backend=...)` holds any lower-tier `Memory` instance via
 composition (NOT inheritance) and surfaces a list of 4 cached `Tool`
-instances — `view`, `create`, `str_replace`, `delete` — that mirror
-the Anthropic Memory tool spec actions. Each `Tool` carries the
-backend in a private closure and reports a `spec_for_llm()` shape
-identical to any other cantus tool (`{name, description,
-args_schema}`); the backend reference never leaks into the LLM-facing
-spec.
+instances — `view`, `create`, `str_replace`, `delete`. The names are those
+of commands in Anthropic's memory tool, but these work on turns, not on
+files. Each `Tool` keeps the backend in a private attribute and reports a
+`spec_for_llm()` shape identical to any other cantus tool: name,
+description and args_schema. The backend reference never leaks into the
+LLM-facing spec.
 
 Pass `auto.tools` into an `Agent` so the LLM can drive memory CRUD
 itself as it would any other Tool.
@@ -59,7 +59,7 @@ class _StrReplaceTool(_MemoryTool):
     """Find turns matching query, replace `old` with `new` in their fields, re-remember.
 
     The base `Memory` protocol exposes no hard-delete; the original turn
-    remains in the backend in addition to the replacement.
+    is not removed.
     """
 
     name = "str_replace"
@@ -142,8 +142,9 @@ class AutoMemory:
         cache so the LLM-facing spec is stable across turns).
 
         WARNING: LLM has full CRUD access to the memory backend with no
-        built-in content filter. The LLM can view, create, str_replace,
-        and delete memory entries on its own. For production use, put a
+        built-in content filter. The LLM can view entries, create them and
+        store edited copies (str_replace) on its own; delete removes nothing,
+        it only returns how many entries recall(query) finds. For production use, put a
         tool of your own in front of a memory tool and give the agent only
         the tools it needs:
 
@@ -154,7 +155,7 @@ class AutoMemory:
 
             @tool
             def remember(user: str, assistant: str) -> str:
-                \"\"\"Save one turn, refusing anything that looks like a password.\"\"\"
+                \"\"\"Save one turn, unless it contains the word password.\"\"\"
                 if "password" in f"{user} {assistant}".lower():
                     raise ValueError("refusing to store a password")
                 return create(user=user, assistant=assistant)

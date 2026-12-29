@@ -1,13 +1,17 @@
-"""Analyzer — parses unstructured text into a typed value.
+"""Analyzer — a tool's `pre_hook`: tidies or converts its arguments.
 
-Use an analyzer when you need the agent to convert a string the LLM
-produced into a Pydantic / dataclass instance. The return type
-annotation is the contract.
+An analyzer runs when an agent calls the tool, after the arguments are
+validated and before the tool's body. It gets the arguments by name. A
+returned dict replaces the arguments; any other value is passed to the
+tool as its only argument.
 
     @analyzer
-    def parse_book_list(text: str) -> list[Book]:
-        \"\"\"Parse a numbered list into Book objects.\"\"\"
-        ...
+    def tidy_title(title: str) -> dict:
+        \"\"\"Remove spaces around the title.\"\"\"
+        return {"title": title.strip()}
+
+    @tool(pre_hook=tidy_title)
+    def search_book(title: str) -> str: ...
 """
 
 from __future__ import annotations

@@ -43,7 +43,7 @@ for ev in state.stream:
 # -> detail: tool_name 'serch_book' not in current tool registry; available: ['search_book']
 ```
 
-Fix: add the correct name to an example in the system prompt, or raise `max_retries` so the LLM can correct itself.
+Fix: often nothing. The LLM sees that list and can use the right name on its next turn. If it keeps getting the name wrong, give the tool a simpler name, or raise `max_iterations` so that it gets more turns.
 
 ## 2. Pydantic argument validation fails
 

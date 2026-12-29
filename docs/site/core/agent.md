@@ -9,7 +9,7 @@
 @dataclass(init=False)
 class Agent:
     model: ModelHandle                    # any object with .generate(prompt) -> str
-    soul: "Soul | None"                   # optional system-prompt identity
+    soul: "Soul | None"                   # optional identity, put in front of the prompt
 
     def __init__(self, model, tools=None, *, soul=None): ...   # tools: a list of tools or a Registry
 
@@ -71,4 +71,4 @@ The default budgets are `max_iterations=8` and `max_retries=3`. Only `max_iterat
 | `ValidationErrorObservation`   | a validator returns `Result(ok=False)`, or the model's reply fails to parse (including, when the agent has tools, a name that is not one of them) | the `feedback` string; the model decides what to do next round |
 | `MaxIterationsObservation`     | `max_iterations` is reached             | `iterations`, `last_action_summary`, and a deep-copied `partial_state`; the loop ends |
 
-An exception in a tool or a hook, arguments that fail validation, and a reply that does not parse all go onto the stream; none of them stops the run. An exception from the model itself stops the run: if `model.generate` raises, for example because the network is down or the API key is wrong, `agent.run` raises the same exception and you get no `AgentState`. If you want your program to go on after that, put `try` / `except` around `agent.run`. `run` also raises if you give it no query.
+An exception in a tool or a hook, arguments that fail validation, and a reply that does not parse go onto the stream, and the run goes on. In a few rare cases `agent.run` itself still raises an exception. Two examples: the model's reply holds a number that is thousands of digits long; or a tool returned an object that Python cannot copy, such as a `threading.Lock`, and the run then reaches `max_iterations`. An exception from the model itself stops the run: if `model.generate` raises, for example because the network is down or the API key is wrong, `agent.run` raises the same exception and you get no `AgentState`. If you want your program to go on after that, put `try` / `except` around `agent.run`. `run` also raises if you give it no query.
