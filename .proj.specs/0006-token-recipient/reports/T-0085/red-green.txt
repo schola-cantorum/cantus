@@ -1,0 +1,161 @@
+T-0085, red before green, run again by `red_green.py` on 385b878e1 after the reviews. macOS arm64, Python 3.13.14, textual 8.2.8. Below each test: the first line of its failure.
+Rows 12b, 14 and 15 are guards; on the product before slice 2 they were red for the variables only.
+
+== slice 1, the token (rows 1 to 8): product of 68e8193, tests of 3fafde8: 16 failed, 7 passed
+  test_each_server_gets_the_token_its_client_was_made_with[asyncio-another-bearer]
+      AssertionError: assert (['dcc7d5693f...f76483f33e8']) == (['292291b8d5...5693f94be9c'])
+  test_each_server_gets_the_token_its_client_was_made_with[asyncio-another-api-key]
+      AssertionError: assert (['015a72804a...f7490fa0f26']) == (['ecc7ce9e85...2804a61c8ab'])
+  test_each_server_gets_the_token_its_client_was_made_with[asyncio-removed-bearer]
+      AssertionError: assert (['9980d62048..., None, None]) == (['61d981a1ad...620484976cb'])
+  test_each_server_gets_the_token_its_client_was_made_with[asyncio-removed-api-key]
+      AssertionError: assert (['1ca262c34c..., None, None]) == (['608e0872fd...2c34cf1bc2a'])
+  test_each_server_gets_the_token_its_client_was_made_with[asyncio-empty-bearer]
+      AssertionError: assert (['3dfb6c51f2..., None, None]) == (['231858a15a...c51f245759c'])
+  test_each_server_gets_the_token_its_client_was_made_with[asyncio-empty-api-key]
+      AssertionError: assert (['584830fdc7..., None, None]) == (['3c58731ff4...0fdc7d502f9'])
+  test_each_server_gets_the_token_its_client_was_made_with[asyncio-cannot be sent-bearer]
+      ValueError: CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header
+  test_each_server_gets_the_token_its_client_was_made_with[asyncio-cannot be sent-api-key]
+      ValueError: CANTUS_SERVE_API_KEY holds a character that cannot be sent in an HTTP header
+  test_a_client_made_without_a_token_never_sends_one[asyncio-None-bearer]
+      AssertionError: assert ['4659d87d8e6...d87d8e61e5a9'] == [None, None, None]
+  test_a_client_made_without_a_token_never_sends_one[asyncio-None-api-key]
+      AssertionError: assert ['466cba03133...ba031337e418'] == [None, None, None]
+  test_a_client_made_without_a_token_never_sends_one[asyncio--bearer]
+      AssertionError: assert ['a12beccfe1a...eccfe1a3da34'] == [None, None, None]
+  test_a_client_made_without_a_token_never_sends_one[asyncio--api-key]
+      AssertionError: assert ['7ccf5fa9b3e...5fa9b3ea7a0f'] == [None, None, None]
+  test_what_was_checked_is_what_is_sent[asyncio-bearer]
+      UnicodeError: url is not an address that can be used; check the host and the port
+  test_what_was_checked_is_what_is_sent[asyncio-api-key]
+      UnicodeError: url is not an address that can be used; check the host and the port
+  test_an_app_uses_the_token_of_the_moment_it_starts_to_run[asyncio-bearer]
+      AssertionError: assert ({'changed mea..., 'the first'} == {'the first'}
+  test_an_app_uses_the_token_of_the_moment_it_starts_to_run[asyncio-api-key]
+      AssertionError: assert ({'changed mea..., 'the first'} == {'the first'}
+
+== slice 2, the report (rows 9 to 23): product of 3fafde8, tests of 58725e3: 44 failed, 12 passed
+  test_the_report_has_the_type_the_place_and_no_variable[the app]
+      assert ('Traceback' in ' Traceback (most recent call last) ...\nValueError: the message\n' and 'c4n042013c2053a' not in '...he message\n'
+  test_the_report_has_the_type_the_place_and_no_variable[the refresh]
+      AssertionError: assert ('Traceback' in ' Traceback (most recent call last) ...\nValueError: the message\n' and 'c4n7f8e56ca446b' not in '...he message\n'
+  test_the_report_has_the_type_the_place_and_no_variable[the trace]
+      AssertionError: assert ('Traceback' in ' Traceback (most recent call last) ...\nValueError: the message\n' and 'c4n2d1d06977121' not in '...he message\n'
+  test_the_report_has_the_type_the_place_and_no_variable[compose]
+      assert ('Traceback' in ' Traceback (most recent call last) ...\nValueError: the message\n' and 'c4n35847facb1ae' not in '...he message\n'
+  test_a_crash_before_the_app_has_a_client
+      assert ('Traceback' in ' Traceback (most recent call last) ...\nValueError: the message\n' and 'c4ne6dcd1b8370f' not in '...he message\n'
+  test_a_report_that_textual_makes_is_left_out[message-the app-gone]
+      assert ('status 1\n'... the message') == ('status 1\n'...ow the token')
+  test_a_report_that_textual_makes_is_left_out[message-the app-past]
+      assert ('status 1\n'... the message') == ('status 1\n'...ow the token')
+  test_a_report_that_textual_makes_is_left_out[message-the trace-gone]
+      AssertionError: assert ('status 1\n'... the message') == ('status 1\n'...ow the token')
+  test_a_report_that_textual_makes_is_left_out[message-the trace-past]
+      AssertionError: assert ('status 1\n'... the message') == ('status 1\n'...ow the token')
+  test_the_line_in_its_place_is_one_line_at_80_columns
+      assert ('status 1\n'... the message') == ('status 1\n'...ow the token')
+  test_a_report_that_cannot_be_made_is_left_out[message-the app-extract]
+      AssertionError: assert ('', 'Traceba...__init__.py)') == ('status 1\n'...ow the token')
+  test_a_report_that_cannot_be_made_is_left_out[bad notes-the app]
+      AssertionError: assert ('status 1\n'...not iterable') == ('status 1\n'...ow the token')
+  test_a_report_that_cannot_be_made_is_left_out[message-the trace-extract]
+      AssertionError: assert ('', 'Traceba...__init__.py)') == ('status 1\n'...ow the token')
+  test_a_report_that_cannot_be_made_is_left_out[bad notes-the trace]
+      subprocess.TimeoutExpired: Command '['./.venv/bin/python', '-c', '\nimport async ... = "direct":\n show("after")\n', 'bad notes', 'the trace']' timed out after 60 seconds
+  test_an_exception_that_has_no_text_has_a_report[the app]
+      assert ('Traceback' in ' Traceback (most recent call last) ...\nNoText: <exception str() failed>\n' and 'c4n0ac4abe2e63c' not in '...() failed>\n'
+  test_an_exception_that_has_no_text_has_a_report[the refresh]
+      AssertionError: assert ('Traceback' in ' Traceback (most recent call last) ...\nNoText: <exception str() failed>\n' and 'c4n3e754a471abd' not in '...() failed>\n'
+  test_an_exception_that_has_no_text_has_a_report[the trace]
+      AssertionError: assert ('Traceback' in ' Traceback (most recent call last) ...\nNoText: <exception str() failed>\n' and 'c4n46fa4fd122d3' not in '...() failed>\n'
+  test_a_subclass_that_overrides_exit_still_has_its_report[the app]
+      assert ('Traceback' in ' Traceback (most recent call last) ...\nValueError: the message\n' and 'c4nde657b569c6f' not in '...he message\n'
+  test_a_subclass_that_overrides_exit_still_has_its_report[the refresh]
+      AssertionError: assert ('Traceback' in ' Traceback (most recent call last) ...\nValueError: the message\n' and 'c4n79416c597f9f' not in '...he message\n'
+  test_a_subclass_that_overrides_exit_still_has_its_report[the trace]
+      AssertionError: assert ('Traceback' in ' Traceback (most recent call last) ...\nValueError: the message\n' and 'c4nae2029e9caef' not in '...he message\n'
+  test_an_exception_that_draws_itself_has_our_report[the app]
+      AssertionError: assert ('Traceback' in 'THE DRAWING the message\n')
+  test_an_exception_that_draws_itself_has_our_report[the refresh]
+      AssertionError: assert ('Traceback' in ' Traceback (most recent call last) ...\nDrawn: the message\n' and 'c4n76fa2a02bf55' not in '...he message\n'
+  test_an_exception_that_draws_itself_has_our_report[the trace]
+      AssertionError: assert ('Traceback' in ' Traceback (most recent call last) ...\nDrawn: the message\n' and 'c4n3241228be2f3' not in '...he message\n'
+  test_a_mistake_in_css_says_what_is_wrong_and_where[property in CSS]
+      assert ('Traceback' in '\n Error at <unknown> in Tried.CSS:8:5 ... \n\n CSS parsing failed: 1 error found in stylesheet\n')
+  test_a_mistake_in_css_says_what_is_wrong_and_where[property in DEFAULT_CSS]
+      assert ('Traceback' in '\n Error at <unknown> in Odd.DEFAULT_CSS:2:5 ... \n\n CSS parsing failed: 1 error found in stylesheet\n')
+  test_a_mistake_in_css_says_what_is_wrong_and_where[property in set_styles]
+      assert ('Traceback' in " Traceback (most recent call last) ...\nDeclarationError ... rty 'colour'. Did you mean 'color'?\n" and 'c4n9e3936cd9a3f' not in "...n 'color'?\n"
+  test_a_mistake_in_css_says_what_is_wrong_and_where[property in a worker]
+      assert ('Traceback' in " Traceback (most recent call last) ...\nDeclarationError ... rty 'colour'. Did you mean 'color'?\n" and 'c4n096994eb1c96' not in "...n 'color'?\n"
+  test_a_mistake_in_css_says_what_is_wrong_and_where[value in CSS]
+      assert ('Traceback' in '\n Error at <unknown> in Tried.CSS:8:12 ... \n\n CSS parsing failed: 1 error found in stylesheet\n')
+  test_a_mistake_in_css_says_what_is_wrong_and_where[value in DEFAULT_CSS]
+      assert ('Traceback' in '\n Error at <unknown> in Odd.DEFAULT_CSS:2:12 ... \n\n CSS parsing failed: 1 error found in stylesheet\n')
+  test_a_mistake_in_css_says_what_is_wrong_and_where[value in set_styles]
+      assert ('Traceback' in " Traceback (most recent call last) ...\nDeclarationError ... ('12') for the [i]color[/] property\n" and 'c4n59c78011599f' not in '...] property\n'
+  test_a_mistake_in_css_says_what_is_wrong_and_where[value in a worker]
+      assert ('Traceback' in " Traceback (most recent call last) ...\nDeclarationError ... ('12') for the [i]color[/] property\n" and 'c4n2ff55ff31821' not in '...] property\n'
+  test_a_mistake_in_css_says_what_is_wrong_and_where[brace in CSS]
+      assert ('Traceback' in ' Error in stylesheet:\n , Tried.CSS:8:17\n... \n')
+  test_a_mistake_in_css_says_what_is_wrong_and_where[brace in DEFAULT_CSS]
+      assert ('Traceback' in ' Error in stylesheet:\n , Odd.DEFAULT_CSS:2:17\n... \n')
+  test_a_mistake_in_css_says_what_is_wrong_and_where[brace in set_styles]
+      assert ('Traceback' in ' Error in stylesheet:\n set_styles:1:13\n... \n')
+  test_a_mistake_in_css_says_what_is_wrong_and_where[brace in a worker]
+      assert ('Traceback' in " Traceback (most recent call last) ...\nTokenError: Expe ... t a semicolon at the end of a line?\n" and 'c4n9b1daffb6259' not in '...of a line?\n'
+  test_more_errors_than_one_are_counted
+      AssertionError: assert ('Traceback' in ' Traceback (most recent call last) ...\n ... extual run --dev to see all errors.\n' and 'c4n0c5948e8863a' not in '...ll errors.\n'
+  test_with_debug_every_report_is_ours
+      AssertionError: assert ('Traceback' in ' Traceback (most recent call last) ...\n ... sage\n\nNOTE: 2 errors shown above.\n' and 'c4n9afab9d6bb1f' not in '...own above.\n'
+  test_a_plain_console_gets_the_same_report[the app]
+      assert ('Traceback' in ' Traceback (most recent call last) ...\nValueError: the message\n' and 'c4nda976bb82581' not in '...he message\n'
+  test_a_plain_console_gets_the_same_report[the trace]
+      AssertionError: assert ('Traceback' in ' Traceback (most recent call last) ...\nValueError: the message\n' and 'c4n202498bb37d8' not in '...he message\n'
+  test_a_stderr_that_takes_nothing_does_not_change_the_end[message-the app-stderr-full]
+      AssertionError: assert 'left run(): OSError 1\n' == 'status 1\n'
+  test_a_stderr_that_takes_nothing_does_not_change_the_end[message-the app-stderr-ascii]
+      AssertionError: assert 'left run(): ...codeError 1\n' == 'status 1\n'
+  test_a_stderr_that_takes_nothing_does_not_change_the_end[message-the refresh-stderr-full]
+      AssertionError: assert 'left run(): OSError 1\n' == 'status 1\n'
+  test_a_stderr_that_takes_nothing_does_not_change_the_end[message-the refresh-stderr-ascii]
+      AssertionError: assert 'left run(): ...codeError 1\n' == 'status 1\n'
+  test_the_log_has_the_type_of_a_panes_failure_only
+      assert ('QueuePane: ValueError' in "---\nloop=<_UnixSelectorEventLoop running=Tr ... d=<CantusTUI.on_unmount>\n" and 'c4n32a9a2128d68' not in '---\nloop=<...n_unmount>\n'
+
+== slice 3, the page (row 25): product of 69b8d07, tests of 61ed828: 1 failed, 36 passed
+  test_the_page_quotes_the_line_in_place_of_a_report
+      AssertionError: docs/site/tui.md
+
+== slice 4, the reviews of stages 6 and 7: product of 58725e3, tests of this checkout: 14 failed, 62 passed
+  test_so_has_one_that_passes_a_panic_of_the_subclass
+      AssertionError: assert ('Traceback' in 'THE DRAWING the message\n')
+  test_what_a_subclass_says_at_the_end_is_printed[panic-a text-call_later]
+      AssertionError: assert ('said by a subclass' in 'cantus tui: error: the app crashed, and the report was left out because it could show the token\n')
+  test_what_a_subclass_says_at_the_end_is_printed[panic-a text-a timer]
+      AssertionError: assert ('said by a subclass' in 'cantus tui: error: the app crashed, and the report was left out because it could show the token\n')
+  test_what_a_subclass_says_at_the_end_is_printed[panic-a text-a thread]
+      AssertionError: assert ('said by a subclass' in 'cantus tui: error: the app crashed, and the report was left out because it could show the token\n')
+  test_what_a_callback_of_textual_prints_there_is_printed[call_later]
+      AssertionError: assert ('status 0\n'... the token\n') == ('status 0\n'...a subclass\n')
+  test_what_a_callback_of_textual_prints_there_is_printed[a thread worker]
+      AssertionError: assert ('status 0\n'... the token\n') == ('status 0\n'...a subclass\n')
+  test_no_method_of_the_console_lets_textual_show_variables[print_exception]
+      AssertionError: assert (('c4n4ry' in ' Traceback (most recent call last) \n in show:4 ... \n\nKeyError\n') is False)
+  test_no_method_of_the_console_lets_textual_show_variables[log]
+      AssertionError: assert (('c4n4ry' in '[15:01:18] x <string>:7\n locals ... \n \n') is False)
+  test_only_the_numbers_of_a_note_are_taken[NOTE: 1 of 2 errors shown: c4n4ry errors shown.]
+      AssertionError: assert 'c4n4ry' not in '\nNOTE: 1 o...ors shown.\n'
+  test_only_the_numbers_of_a_note_are_taken[NOTE: c4n4ry errors shown above.]
+      AssertionError: assert 'c4n4ry' not in '\nNOTE: c4n...own above.\n'
+  test_a_panic_without_words_claims_nothing
+      AttributeError: 'LastWords' object has no attribute 'allowed'
+  test_an_exception_that_a_program_shows_is_no_crash
+      AttributeError: 'LastWords' object has no attribute 'allowed'
+  test_the_line_in_place_of_a_log_does_not_need_stderr
+      OSError: no room
+  test_a_stderr_that_nobody_reads_any_more_does_not_change_the_end
+      AssertionError: assert '' == 'status 1\n'
+
