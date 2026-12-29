@@ -481,7 +481,7 @@ macos = pytest.mark.skipif(sys.platform != "darwin", reason="the effect was foun
 def test_what_the_limits_let_through_keeps_little_memory(shape: str) -> None:
     """Needs a Mac, and Python 3.10 as well: the `memory` job of test.yml runs it on both 3.10 and 3.13.
 
-    With uv's builds. With python.org's 3.10.11 the control failed on GitHub's macOS (45 and 25 MB): there this shows nothing.
+    With uv's builds. With python.org's 3.10.11 both controls failed on GitHub's macOS (45 and 25 MB): there this shows nothing.
     """
     assert _kept(shape) < 40
 

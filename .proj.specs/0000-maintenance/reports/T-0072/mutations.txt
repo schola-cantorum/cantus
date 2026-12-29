@@ -1,107 +1,126 @@
-# T-0072 mutations, 2026-12-29, commit 6ff1306, Python 3.12.12, macOS: rows 1 to 8.
+# T-0072 mutations, 2026-12-29, commit 4457be6, Python 3.12.12, macOS: rows 1 to 8.
 # tests/test_guardrail_config.py and tests/test_distribution_config.py in a copy of the commit; each mutation alone, then undone.
-control | 98 passed in 2.04s
-1 suite: setup-python fixed to 3.12 | 1 failed, 97 passed in 1.20s
+control | 102 passed in 3.56s
+1 suite: setup-python fixed to 3.12 | 1 failed, 101 passed in 2.69s
     failed: test_the_suite_runs_on_every_python_and_only_the_newest_may_fail - AssertionError: assert '3.12' == '${{ matrix.python-version }}'
-1 suite: continue-on-error on the pytest step | 2 failed, 96 passed in 1.09s
+1 suite: continue-on-error on the pytest step | 2 failed, 100 passed in 1.66s
     failed: test_the_suite_runs_on_every_python_and_only_the_newest_may_fail - assert False
     failed: test_the_whole_suite_runs_every_week_with_the_newest_packages - assert ('if' not in {'name': 'pytest on Python ${{ matrix.python-version }}', 'runs-on': 'ubuntu-latest', 
-1 suite: 3.14 may fail instead | 1 failed, 97 passed in 1.14s
+1 suite: 3.14 may fail instead | 1 failed, 101 passed in 1.66s
     failed: test_the_suite_runs_on_every_python_and_only_the_newest_may_fail - assert "${{ matrix.p... == '3.14' }}" == "${{ matrix.p... == '3.15' }}"
-1 suite: 3.15 may not fail | 1 failed, 97 passed in 1.37s
+1 suite: 3.15 may not fail | 1 failed, 101 passed in 1.69s
     failed: test_the_suite_runs_on_every_python_and_only_the_newest_may_fail - KeyError: 'continue-on-error'
-2 minimum raised | 1 failed, 97 passed in 1.10s
+2 minimum raised | 1 failed, 101 passed in 1.60s
     failed: test_every_declared_python_is_tested_and_may_not_fail - AssertionError: assert '>=3.11' == '>=3.10'
-2 3.15 declared | 1 failed, 97 passed in 2.11s
+2 3.15 declared | 1 failed, 101 passed in 1.62s
     failed: test_every_declared_python_is_tested_and_may_not_fail - AssertionError: assert {'3.10', '3.1...3.12', '3.15'} <= {'3.10', '3.1...3.13', '3.14'}
-2 3.10 dropped from the suite | 2 failed, 96 passed in 1.15s
+2 3.10 dropped from the suite | 2 failed, 100 passed in 1.65s
     failed: test_the_suite_runs_on_every_python_and_only_the_newest_may_fail - AssertionError: assert {'python-vers....14', '3.15']} == {'python-vers....14', '3.15']}
     failed: test_every_declared_python_is_tested_and_may_not_fail - AssertionError: assert '>=3.10' == '>=3.11'
-3 smoke: setup-python fixed to 3.12 | 1 failed, 97 passed in 1.12s
+3 smoke: setup-python fixed to 3.12 | 1 failed, 101 passed in 1.73s
     failed: test_the_install_smoke_runs_on_both_pythons_on_three_systems - AssertionError: assert '3.12' == '${{ matrix.python }}'
-3 smoke: SMOKE_PYTHON fixed | 1 failed, 97 passed in 1.04s
+3 smoke: SMOKE_PYTHON fixed | 1 failed, 101 passed in 1.67s
     failed: test_the_install_smoke_runs_on_both_pythons_on_three_systems - AssertionError: assert ['3.12'] == ['${{ steps.p...thon-path }}']
-3 smoke: 3.12 dropped | 1 failed, 97 passed in 1.17s
+3 smoke: 3.12 dropped | 1 failed, 101 passed in 1.60s
     failed: test_the_install_smoke_runs_on_both_pythons_on_three_systems - AssertionError: assert {'os': ['ubun...on': ['3.13']} == {'os': ['ubun....12', '3.13']}
-3 audit: setup-python fixed to 3.12 | 1 failed, 97 passed in 1.19s
+3 audit: setup-python fixed to 3.12 | 1 failed, 101 passed in 2.32s
     failed: test_the_audit_covers_both_pythons_and_audits_what_it_installed - AssertionError: assert '3.12' == '${{ matrix.python }}'
-3 audit: audits the runner's own pip-audit | 5 failed, 93 passed in 1.13s
+3 audit: audits the runner's own pip-audit | 5 failed, 97 passed in 1.53s
     failed: test_the_audit_covers_both_pythons_and_audits_what_it_installed - ValueError: not enough values to unpack (expected 1, got 0)
     failed: test_a_finding_or_a_stale_acknowledgement_fails_the_audit_step[clean] - AssertionError: Group-scoped acknowledgements: 0
     failed: test_a_finding_or_a_stale_acknowledgement_fails_the_audit_step[a finding] - AssertionError: Group-scoped acknowledgements: 0
     failed: test_a_finding_or_a_stale_acknowledgement_fails_the_audit_step[acknowledged] - AssertionError: Group-scoped acknowledgements: 1
     failed: test_a_finding_or_a_stale_acknowledgement_fails_the_audit_step[acknowledged and another finding] - AssertionError: Group-scoped acknowledgements: 1
-3 audit: extras of mlx emptied on 3.13 | 1 failed, 97 passed in 1.23s
+3 audit: extras of mlx emptied on 3.13 | 1 failed, 101 passed in 1.60s
     failed: test_the_audit_covers_both_pythons_and_audits_what_it_installed - AssertionError: the entries of 'mlx' differ
-3 audit: mlx on Linux | 1 failed, 97 passed in 1.36s
+3 audit: mlx on Linux | 1 failed, 101 passed in 1.68s
     failed: test_the_audit_covers_both_pythons_and_audits_what_it_installed - AssertionError: assert [('main', '3....untu-latest')] == [('main', '3....untu-latest')]
-3 audit: the expected package not asked for | 1 failed, 97 passed in 1.33s
+3 audit: the expected package not asked for | 1 failed, 101 passed in 1.59s
     failed: test_the_audit_stops_when_the_interpreter_or_the_group_is_not_there - assert ('Python 3.12.' in 'Python 3.12.12 (main, Jan 13 2026, 17:48:58) [Clang 21.1.4 ]\npytest\n' a
-3 audit: openhands expects what is always there | 1 failed, 97 passed in 1.44s
+3 audit: openhands expects what is always there | 1 failed, 101 passed in 1.63s
     failed: test_the_audit_covers_both_pythons_and_audits_what_it_installed - AssertionError: assert 'pydantic' == 'openhands'
-3 audit: the job may fail on 3.13 | 2 failed, 96 passed in 1.33s
+3 audit: the job may fail on 3.13 | 2 failed, 100 passed in 2.30s
     failed: test_supply_chain_finding_fails_the_workflow - AssertionError: job 'audit' is continue-on-error, so a finding cannot fail the workflow
     failed: test_the_audit_covers_both_pythons_and_audits_what_it_installed - AssertionError: assert not ({'continue-on-error', 'if'} & {'continue-on-error', 'name', 'runs-on', 'step
-3 audit: the step is left out | 1 failed, 97 passed in 1.30s
+3 audit: the step is left out | 1 failed, 101 passed in 2.50s
     failed: test_the_audit_covers_both_pythons_and_audits_what_it_installed - assert False
-3 audit: findings do not count | 2 failed, 96 passed in 1.28s
+3 audit: findings do not count | 2 failed, 100 passed in 2.34s
     failed: test_a_finding_or_a_stale_acknowledgement_fails_the_audit_step[a finding] - AssertionError: Group-scoped acknowledgements: 0
     failed: test_a_finding_or_a_stale_acknowledgement_fails_the_audit_step[acknowledged and another finding] - AssertionError: Group-scoped acknowledgements: 1
-3 audit: acknowledgements not handed on | 1 failed, 97 passed in 2.45s
+3 audit: acknowledgements not handed on | 1 failed, 101 passed in 3.31s
     failed: test_a_finding_or_a_stale_acknowledgement_fails_the_audit_step[acknowledged] - AssertionError: Group-scoped acknowledgements: 1
-3 audit: PYTHONSAFEPATH left out | 1 failed, 97 passed in 2.13s
+3 audit: PYTHONSAFEPATH left out | 1 failed, 101 passed in 2.73s
     failed: test_the_audit_covers_both_pythons_and_audits_what_it_installed - KeyError: 'PYTHONSAFEPATH'
-3 audit: pip upgraded without -I | 1 failed, 97 passed in 1.55s
+3 audit: pip upgraded without -I | 1 failed, 101 passed in 1.63s
     failed: test_the_audit_covers_both_pythons_and_audits_what_it_installed - AssertionError: assert {'-I', '-VV', '-m'} == {'-I', '-VV'}
-3 smoke: its failure ignored | 1 failed, 97 passed in 1.28s
+3 smoke: its failure ignored | 1 failed, 101 passed in 1.78s
     failed: test_the_install_smoke_runs_on_both_pythons_on_three_systems - AssertionError: assert [] == ['${{ steps.p...thon-path }}']
-5 memory: the step is left out | 1 failed, 97 passed in 1.84s
+5 memory: the step is left out | 1 failed, 101 passed in 1.62s
     failed: test_the_memory_tests_run_on_macos_and_have_to_pass - AssertionError: assert (not ({'continue-on-error', 'if'} & {'name', 'runs-on', 'steps', 'strategy', 'timeout-minutes
-3 audit: version not compared | 1 failed, 97 passed in 1.77s
+3 audit: version not compared | 1 failed, 101 passed in 1.56s
     failed: test_the_audit_stops_when_the_interpreter_or_the_group_is_not_there - assert 0 != 0
-4 schedule: left out | 1 failed, 97 passed in 1.83s
+4 schedule: left out | 1 failed, 101 passed in 1.76s
     failed: test_the_whole_suite_runs_every_week_with_the_newest_packages - AssertionError: test.yml runs on one schedule
-4 schedule: suite narrowed | 1 failed, 97 passed in 1.19s
+4 schedule: suite narrowed | 1 failed, 101 passed in 1.65s
     failed: test_the_whole_suite_runs_every_week_with_the_newest_packages - AssertionError: assert ['pytest test... tests/serve'] == ['pytest']
-5 memory: on Linux | 1 failed, 97 passed in 1.12s
+5 memory: uv venv fixed to 3.12 | 1 failed, 101 passed in 1.66s
+    failed: test_the_memory_tests_run_on_macos_and_have_to_pass - assert ['uv venv --p...".[tui,dev]"'] == ['uv venv --p...".[tui,dev]"']
+5 memory: the wanted version fixed to 3.12 | 1 failed, 101 passed in 1.59s
+    failed: test_the_memory_tests_run_on_macos_and_have_to_pass - AssertionError: assert {'UV_PYTHON_P...THON': '3.12'} == {'UV_PYTHON_P...n-version }}'}
+5 memory: any Python of the system | 1 failed, 101 passed in 1.83s
+    failed: test_the_memory_tests_run_on_macos_and_have_to_pass - AssertionError: assert {'UV_PYTHON_P...n-version }}'} == {'UV_PYTHON_P...n-version }}'}
+5 memory: the version not compared | 1 failed, 101 passed in 1.74s
+    failed: test_the_memory_job_stops_on_another_interpreter[version] - AssertionError: 3.12.12 (main, Jan 13 2026, 17:48:58) [Clang 21.1.4 ]
+5 memory: the build not compared | 1 failed, 101 passed in 1.79s
+    failed: test_the_memory_job_stops_on_another_interpreter[build] - AssertionError: 3.12.12 (main, Jan 13 2026, 17:48:58) [Clang 21.1.4 ]
+5 memory: the tests on another Python | 6 failed, 96 passed in 3.25s
+    failed: test_the_memory_tests_run_on_macos_and_have_to_pass - AssertionError: assert ['python', 'env/bin/python'] == ['env/bin/pyt...v/bin/python']
+    failed: test_the_memory_job_counts_its_cases[all passed] - AssertionError: ERROR: file or directory not found: tests/tui/test_client_answers.py
+    failed: test_the_memory_job_counts_its_cases[one skipped] - AssertionError: ERROR: file or directory not found: tests/tui/test_client_answers.py
+    failed: test_the_memory_job_counts_its_cases[one failed] - AssertionError: ERROR: file or directory not found: tests/tui/test_client_answers.py
+    failed: test_the_memory_job_counts_its_cases[one missing] - AssertionError: ERROR: file or directory not found: tests/tui/test_client_answers.py
+    failed: test_the_memory_job_counts_its_cases[one more] - AssertionError: ERROR: file or directory not found: tests/tui/test_client_answers.py
+5 memory: setup-uv from main | 1 failed, 101 passed in 1.72s
+    failed: test_every_workflow_takes_the_same_release_of_setup_uv - AssertionError: {'main', 'v8.1.0'}
+5 memory: on Linux | 1 failed, 101 passed in 1.78s
     failed: test_the_memory_tests_run_on_macos_and_have_to_pass - AssertionError: assert 'ubuntu-latest' == 'macos-latest'
-5 memory: count not checked | 4 failed, 94 passed in 1.07s
+5 memory: count not checked | 4 failed, 98 passed in 2.11s
     failed: test_the_memory_job_counts_its_cases[one skipped] - AssertionError: 
     failed: test_the_memory_job_counts_its_cases[one failed] - AssertionError: 
     failed: test_the_memory_job_counts_its_cases[one missing] - AssertionError: 
     failed: test_the_memory_job_counts_its_cases[one more] - AssertionError: 
-5 memory: a case taken away | 1 failed, 97 passed in 1.15s
+5 memory: a case taken away | 1 failed, 101 passed in 1.95s
     failed: test_the_memory_tests_run_on_macos_and_have_to_pass - AssertionError: assert {'CASES': 8} == {'CASES': 7}
-5 memory: the control renamed | 1 failed, 97 passed in 1.08s
+5 memory: the control renamed | 1 failed, 101 passed in 1.59s
     failed: test_the_memory_tests_run_on_macos_and_have_to_pass - AssertionError: the job selects them by this word
-8 h11: bound removed | 1 failed, 97 passed in 1.08s
+8 h11: bound removed | 1 failed, 101 passed in 1.62s
     failed: test_serve_asks_for_an_h11_without_the_known_flaw - assert (0 == 1)
-8 h11: 0.15 allowed | 1 failed, 97 passed in 1.08s
+8 h11: 0.15 allowed | 1 failed, 101 passed in 1.80s
     failed: test_serve_asks_for_an_h11_without_the_known_flaw - AssertionError: assert not True
-6 cross-platform-install.yml: credentials kept (line removed) | 1 failed, 97 passed in 1.11s
+6 cross-platform-install.yml: credentials kept (line removed) | 1 failed, 101 passed in 1.66s
     failed: test_no_workflow_keeps_the_checkout_credentials[cross-platform-install.yml] - assert ['checkout: j...ials: false`'] == []
-7 cross-platform-install.yml: persist-credentials true | 1 failed, 97 passed in 1.24s
+7 cross-platform-install.yml: persist-credentials true | 1 failed, 101 passed in 1.92s
     failed: test_no_workflow_keeps_the_checkout_credentials[cross-platform-install.yml] - assert ['checkout: j...ials: false`'] == []
-6 docs.yml: credentials kept (line removed) | 1 failed, 97 passed in 2.00s
+6 docs.yml: credentials kept (line removed) | 1 failed, 101 passed in 1.62s
     failed: test_no_workflow_keeps_the_checkout_credentials[docs.yml] - assert ['checkout: j...ials: false`'] == []
-7 docs.yml: persist-credentials true | 1 failed, 97 passed in 1.93s
+7 docs.yml: persist-credentials true | 1 failed, 101 passed in 1.69s
     failed: test_no_workflow_keeps_the_checkout_credentials[docs.yml] - assert ['checkout: j...ials: false`'] == []
-6 release.yml: credentials kept (line removed) | 1 failed, 97 passed in 1.46s
+6 release.yml: credentials kept (line removed) | 1 failed, 101 passed in 1.83s
     failed: test_no_workflow_keeps_the_checkout_credentials[release.yml] - assert ['checkout: j...ials: false`'] == []
-7 release.yml: persist-credentials true | 1 failed, 97 passed in 1.72s
+7 release.yml: persist-credentials true | 1 failed, 101 passed in 2.89s
     failed: test_no_workflow_keeps_the_checkout_credentials[release.yml] - assert ['checkout: j...ials: false`'] == []
-6 repo-hygiene.yml: credentials kept (line removed) | 1 failed, 97 passed in 2.23s
+6 repo-hygiene.yml: credentials kept (line removed) | 1 failed, 101 passed in 2.35s
     failed: test_no_workflow_keeps_the_checkout_credentials[repo-hygiene.yml] - assert ['checkout: j...ials: false`'] == []
-7 repo-hygiene.yml: persist-credentials true | 1 failed, 97 passed in 1.94s
+7 repo-hygiene.yml: persist-credentials true | 1 failed, 101 passed in 2.66s
     failed: test_no_workflow_keeps_the_checkout_credentials[repo-hygiene.yml] - assert ['checkout: j...ials: false`'] == []
-6 supply-chain.yml: credentials kept (line removed) | 1 failed, 97 passed in 1.33s
+6 supply-chain.yml: credentials kept (line removed) | 1 failed, 101 passed in 2.03s
     failed: test_no_workflow_keeps_the_checkout_credentials[supply-chain.yml] - assert ['checkout: j...ials: false`'] == []
-7 supply-chain.yml: persist-credentials true | 1 failed, 97 passed in 1.09s
+7 supply-chain.yml: persist-credentials true | 1 failed, 101 passed in 1.69s
     failed: test_no_workflow_keeps_the_checkout_credentials[supply-chain.yml] - assert ['checkout: j...ials: false`'] == []
-6 test.yml: credentials kept (line removed) | 2 failed, 96 passed in 1.08s
+6 test.yml: credentials kept (line removed) | 2 failed, 100 passed in 1.59s
     failed: test_test_workflow_satisfies_the_execution_context_controls - assert ['checkout: j...ials: false`'] == []
     failed: test_no_workflow_keeps_the_checkout_credentials[test.yml] - assert ['checkout: j...ials: false`'] == []
-7 test.yml: persist-credentials true | 2 failed, 96 passed in 1.15s
+7 test.yml: persist-credentials true | 2 failed, 100 passed in 1.71s
     failed: test_test_workflow_satisfies_the_execution_context_controls - assert ['checkout: j...ials: false`'] == []
     failed: test_no_workflow_keeps_the_checkout_credentials[test.yml] - assert ['checkout: j...ials: false`'] == []
 not as expected: 0

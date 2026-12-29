@@ -40,3 +40,4 @@ sees calls of the form `"$AUDITED_PYTHON" -…` only; there is no other form tod
 **After the first run in CI** (`2b33348`, uv's Python for the memory job; one fresh context, Spec and security): no P0, no P1, 3 P2, 2 LOW. "It is the build and not the
 version" and "as in the install pages" said more than was shown: reworded. The mutation record was from before the change: run again. The two LOW:
 `security-T-0072.md`, U1 and U2.
+Their fixes (`4457be6`) were read once more: no P0, no P1, 2 P2, both wording ("both controls", a reason beside `enable-cache`); not reviewed again.
