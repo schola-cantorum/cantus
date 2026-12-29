@@ -83,6 +83,9 @@ Run 52475245113 on `db66328` failed in six tests, three more than the plan fores
 The run with the bounds (52482394317 on `8c0ad6c`) had one failure in 5524 tests: `test_no_secret.py::test_no_result_shows_a_secret[asyncio-bearer]`, `ConnectTimeout` in place of `timed out`; its twin with `api-key` passed, and both had passed on `db66328`. The test waits 0.3 s for
 "sent, and no answer". Measured, 40 requests each, from the call to the request at the server: 5 ms in the median and at most 19 to 55 ms, with the lowest packages (3.10) and with today's (3.13, 3.15). So it is not the packages; the runner stood still for 0.3 s (inferred). The wait is now 1 s; what the test asserts is the same.
 
+With #146 merged in, six cases of `test_real_sdks.py::test_a_finish_reason_that_the_sdk_does_not_know_is_an_error` failed on the lowest versions: with pydantic 2.7 (0.7.0 of google-genai, Python 3.10) an unknown reason raises the enum's `ValueError`,
+from pydantic 2.8 on a `ValidationError`, which is a `ValueError`. `chat()` raises in both. The test takes `ValueError` with the name of the reason in it.
+
 `google-genai>=0.3` is a bound that nobody gets: upstream has withdrawn (yanked) everything before 0.7.0 (PyPI, 2026-12-29). The first version of the job let it pass through the list of lifted packages; now the
 bound is `>=0.7` (stage 6), with a case in row 3. Row 1b also stops at two different bounds for one package, at a marker that it cannot judge, and at an extra that does not exist.
 
@@ -108,7 +111,7 @@ bound is `>=0.7` (stage 6), with a case in row 3. Row 1b also stops at two diffe
 | Rows | Tests | Measured coverage | Uncovered, and why |
 |---|---|---|---|
 | 1, 1b | `test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions`, `test_lowest_versions.py` | 9 and 7 mutations, all caught (`mutations.txt`) | that GitHub runs the job as written: the runs in CI |
-| 2 | the job itself | red on `db66328`; green: pending | a bound that is too low for something no test uses |
+| 2 | the job itself | red on `db66328`, run 52475245113; with the bounds one failure that is not the packages', run 52482394317; green: the run on the pull request's last commit, named there | a bound that is too low for something no test uses |
 | 3 | `test_distribution_config.py::test_a_bound_starts_where_the_package_works` | 5 mutations, all caught | that the newest is taken: stage 8, items 1 and 3 |
 | 4 | `test_host_check.py`, on FastAPI 0.115.0 and 0.170.1 | 4 mutations, all caught | versions between; the change at 0.137.0 was measured before the plan |
 | 5 | `test_quickstart_environment.py::test_llms_txt_gives_the_same_advice` | 2 mutations, all caught | |

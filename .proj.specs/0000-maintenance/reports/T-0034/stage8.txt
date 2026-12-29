@@ -19,7 +19,8 @@ Its version is 0.7.2, like the release on PyPI; the tests ran in a copy without 
    Linux and Windows were not tried.
 
 5. CI. Before the bounds (db66328, run 52475245113, job `lowest`): red, 6 failed, 5158 passed, 102 skipped, then an internal error of pytest-cov (status 3).
-   With them: the ticket names the run.
+   With them (8c0ad6c, run 52482394317): 5416 passed, 108 skipped, 1 failed, a wait in a test of the TUI (test plan, "Found by the red run").
+   The green run is the one on the pull request's last commit, named there.
 
 Items 1 to 3 ran on f97fd58, before `main` (fc4f0c5) was merged in, which changed cantus/ (cli, serve, tui, adapters, memory_auto). Run again with a wheel of the
 merged tree of 8c0ad6c plus records: item 1 at the bounds themselves (uvicorn 0.30.3, websockets 14.1): 4 passed, Discord 0.8 s in all; item 2: 604 passed, 14 skipped,
