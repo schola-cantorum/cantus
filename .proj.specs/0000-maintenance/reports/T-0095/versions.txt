@@ -72,3 +72,10 @@ The versions between, asked for GenerateContentResponse.model_validate with the 
 3.11.14 google-genai 0.5.0 pydantic 2.14.4 list| MISSING_THOUGHT_SIGNATURE: ValidationError
 3.11.14 google-genai 0.6.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: ValidationError
 3.11.14 google-genai 0.7.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.12.12 google-genai 0.6.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.12.12 google-genai 0.7.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.13.14 google-genai 0.6.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.13.14 google-genai 0.7.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.14.3 google-genai 0.7.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.14.3 google-genai 0.8.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: FinishReason bool=False
+3.12.12 google-genai 0.8.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: FinishReason bool=False

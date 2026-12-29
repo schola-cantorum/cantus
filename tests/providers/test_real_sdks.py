@@ -373,7 +373,7 @@ def test_answers_of_gemini_are_read(provider: Provider, answer: dict[str, Any], 
 
 
 def the_sdk_reads(finish: str) -> bool:
-    """Asked of the SDK itself. Up to google-genai 0.5, and on Python 3.10 with every version, it refuses a reason it does not know."""
+    """Asked of the SDK itself: google-genai 0.8 reads a reason it does not know, but not on Python 3.10; 0.3 to 0.7 refuse it."""
     try:
         types.GenerateContentResponse.model_validate({"candidates": [{"finish_reason": finish}]})
     except ValidationError:
