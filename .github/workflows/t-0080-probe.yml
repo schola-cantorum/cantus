@@ -17,15 +17,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [windows-latest]
         python: ["3.10", "3.13"]
-        what: [after, before, tests]
+        what: [after, before]
         part: [1]
-        include:
-          - {os: ubuntu-latest, python: "3.13", what: many, part: 1}
-          - {os: ubuntu-latest, python: "3.13", what: many, part: 2}
-          - {os: ubuntu-latest, python: "3.13", what: many, part: 3}
-          - {os: ubuntu-latest, python: "3.13", what: many, part: 4}
     env:
       PRODUCT: "b127964"
       BASE: "2580608"
@@ -57,7 +52,7 @@ jobs:
           python -m pip wheel -q --no-deps -w "$build" "$build/src"
           python -m venv "$build/env"
           bin="$build/env/bin"; [ "$RUNNER_OS" = Windows ] && bin="$build/env/Scripts"
-          wheel=$(ls "$build"/*.whl)
+          wheel=$(ls "$build"/*.whl); [ "$RUNNER_OS" = Windows ] && wheel=$(cygpath -m "$wheel")
           "$bin/python" -m pip install -q "$wheel[tui]"
           many=(); [ "$WHAT" = many ] && many=(--many 75)
           [ "$WHAT" = many ] && WHAT=after
