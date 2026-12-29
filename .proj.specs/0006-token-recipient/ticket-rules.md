@@ -23,10 +23,17 @@ Read this before starting T-0085 to T-0089 under `.proj.tickets/0006-token-recip
 **Answered by the user, 2026-12-29: Q3 and Q4,** relayed by the coordinating session. Question: 「要核准合入 PR 134（`ae76df9`），並且九題都照建議嗎？」, below a table with row 8 「用自己的區網 IP 連自己，當成別台電腦」 and row 9 「`localhost` 連上過 `127.0.0.1` 之後，不再試 `[::1]`」. Answer: 「核准合入，九題都照建議」.
 This replaces "waiting for the user" at Q3 and Q4 in `requirement.md` and in the spec. Row 9 says "connected"; that a deadline without any connection counts as well (reading 1) was not in it.
 
-**Test plans.** By the same answer (row 3 of that table, as the coordinating session relayed it) the committee settles the test plans of T-0085 to T-0089, until epic 0003 starts, within the limits of `docs/agents/workflow.md`, stage 5. The ticket's plan quotes the words.
+**Test plans.** By the same answer the committee settles the test plans of T-0085 to T-0089, until epic 0003 starts (「之後才開的票，測試計畫也由委員會審定，到 epic 0003 開始為止」, in T-0079), within the limits of `docs/agents/workflow.md`, stage 5. The ticket's plan quotes the words.
 
-**Waiting for the user.** The specs pull request asks for: **the breakdown into five tickets, the gate of stage 4** (their size, their order, what each delivers, and the one P2 not taken, K2-10, section 5); reading 1; whether a class uses a token over `http://` in the local network; whether computers with several people logged in at once are used; the size signal; the readings marked "deviates"; the risks by name. The spec says that an answer that changes a row changes it before the merge. If the user merges with an answer missing,
-T-0086 waits for reading 1, T-0087 for the class network, and T-0089 for the shared computers.
+**Answered by the user with the merge of the specs pull request (#136), 2026-12-29,** relayed by the coordinating session. Question: 「要照建議接受一和二，並核准在上述條件下合入 PR 138、139 和 136 嗎？」. Answer: 「都照建議並核准合入」. Part one, "epic 0006 升級到 0.7.3 後的改變", had a table of the visible changes and:
+
+- **The breakdown, its order, no split:** 「五張票照順序做，不拆 epic」.
+- **Reading 1:** 「連 `127.0.0.1` 等到逾時，也算「不再試 `[::1]`」」.
+- **The risks named below and the readings marked "deviates":** 「接受上述風險，以及 spec 定稿後的六處文字調整」. The risks as they were named: 「server 停掉後，搶到同一個 port 的程式仍會拿到 token」; 「`127.0.0.1` 還沒連上過時，`[::1]` 上的程式仍可能拿到 token」; 「加了旗標後，同網路的人看得到 token」; 「太短、被拆開或換過編碼的 token 不會遮住」.
+
+**Not named to the user yet:** the other rows of the tables in `requirement.md` and in section 6. T-0089 puts them to the user by name before the epic is closed.
+
+**The two facts, 2026-12-29,** relayed the same way: 「A 有可能，但可以不要」 (a teacher watches a class server over `http://` with a token in the local network) and 「B 不會」 (several people logged in at once on one class computer). So the refusal by default stays as specified, and the risk of K4 stays accepted; it opens again when a class uses such computers. Teachers are told about the flag with 0.7.3.
 
 ## 2. Readings that settle findings of round 2
 

@@ -2,7 +2,7 @@
 id: T-0085
 title: A client keeps the token it was made with, and a crash report prints no variables
 epic: 0006-token-recipient
-status: todo
+status: processing
 blocked_by: []
 ---
 

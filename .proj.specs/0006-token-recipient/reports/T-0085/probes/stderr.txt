@@ -1,0 +1,5 @@
+0.7.2 (2580608), textual 8.2.8, Python 3.13, macOS
+control -> ended 1 | stderr 8281
+ascii -> left run(): UnicodeEncodeError 1 | stderr 0
+oserror -> left run(): OSError 1 | stderr 0
+the same token twice, the same report: False (two reports of one crash differ by the address of an object among the variables)
