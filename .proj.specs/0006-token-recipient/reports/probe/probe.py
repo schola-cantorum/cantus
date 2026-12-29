@@ -461,8 +461,8 @@ PLAIN = (
     "http://127.0.0.1 and its port, else https://, or accept that with --allow-token-over-http (in Python: allow_token_over_http=True)"
 )
 LOGIN = (
-    "--url holds a user name or password, which would be sent in place of the bearer token; take it out of the address, or use api-key "
-    "at the server and here"
+    "--url holds a user name or password, which is sent in the same header as the bearer token and would replace it; take it out of the "
+    "address, or use api-key at the server and here"
 )
 SCHEME = "--url has to begin with http:// or https:// when a token is used"
 LEFT_OUT = "cantus tui: error: the app crashed, and the report was left out because it could show the token"

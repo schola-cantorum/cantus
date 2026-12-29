@@ -136,9 +136,9 @@ async def crash(pilot):
     await crashed(pilot.app)
     pilot.app.exit()
 if "PROBE_GIVEN" in os.environ:
-    app = CantusTUI(client=IntrospectionClient(url, auth_mode=mode), poll_interval=60)
+    app = CantusTUI(client=IntrospectionClient(url, auth_mode=mode, allow_token_over_http=True), poll_interval=60)
 else:
-    app = CantusTUI(url=url, auth_mode=mode, poll_interval=60)
+    app = CantusTUI(url=url, auth_mode=mode, poll_interval=60, allow_token_over_http=True)
 if "PROBE_TEXTUAL" in os.environ:  # as if the app had no report of its own
     CantusTUI._fatal_error = App._fatal_error
     app.error_console = Console(stderr=True, markup=False, highlight=False)
@@ -184,14 +184,15 @@ class Crashes:
     def crash(self, point: str, mode: str, secrets: Secrets | None = None, **more: str) -> Ended:
         secrets = secrets or Secrets()
         proxy = f"http://{secrets.login}@127.0.0.1:{99999 if point == '-' else self.port}"
-        url = f"http://{secrets.login}@server.invalid/{CANARY}"
+        login = f"{secrets.login}@" if mode != "bearer" else ""  # beside a bearer token it is refused (T-0087)
+        url = f"http://{login}server.invalid/{CANARY}"
         settings = {"HTTP_PROXY": proxy, "HTTPS_PROXY": proxy}
         if point == "the JSON":
-            url, settings = f"http://{secrets.login}@127.0.0.1:{self.port}/{CANARY}", {}
+            url, settings = f"http://{login}127.0.0.1:{self.port}/{CANARY}", {}
         elif point == "CONNECT":
-            url = f"https://{secrets.login}@server.invalid/{CANARY}"
+            url = f"https://{login}server.invalid/{CANARY}"
         elif point in ("do_handshake", "write", "read"):
-            url, settings = f"https://{secrets.login}@localhost:{self.tls[0]}/{CANARY}", {"SSL_CERT_FILE": self.tls[1]}
+            url, settings = f"https://{login}localhost:{self.tls[0]}/{CANARY}", {"SSL_CERT_FILE": self.tls[1]}
         return run(CRASH, url, mode, point, secrets=secrets, **settings, **more)
 
 
@@ -201,11 +202,16 @@ def crashes(request: pytest.FixtureRequest, pool: ThreadPoolExecutor, port: int,
     return Crashes(pool, port, tls_port, whole)
 
 
+def meant(point: str, carrying: bool = False) -> str:
+    """The error of this case. Without it a report could be about something else, such as a refusal."""
+    return "OverflowError at " if point == "-" else "LookupError at " if carrying else "MemoryError at "
+
+
 def assert_a_report(ended: Ended, point: str) -> None:
     assert ended.found == set()
     assert ended.out.split() == ["1"], ended.err[-2000:]
     assert "Traceback" in ended.err and "cantus/tui/client.py" in ended.err
-    assert ("OverflowError at " if point == "-" else "MemoryError at ") in ended.err.replace("\n", " ")
+    assert meant(point) in ended.err.replace("\n", " ")
     for part in (CANARY, "server.invalid", "127.0.0.1", "localhost"):
         assert part not in ended.err, "a variable, or the URL"
 
@@ -234,7 +240,7 @@ def test_the_report_does_not_depend_on_any_secret(point: str, crashes: Crashes) 
     although the exception of the library carries them."""
     one, other = crashes.pair(point)
     assert one.err == other.err
-    assert "Traceback" in one.err
+    assert "Traceback" in one.err and meant(point, carrying=True) in one.err.replace("\n", " ")
 
 
 def test_without_the_replacement_it_does(crashes: Crashes) -> None:
@@ -322,7 +328,11 @@ if what in ("always", "once"):
     httpx.create_ssl_context = certificates
 if what == "own code":
     CantusTUI._set_status = crash
-returned = run_tui(url, auth_mode=mode) if how == "run_tui" else main(["tui", "--url", url, "--auth-mode", mode])
+allowed = {"proxy port": True, "bool": "False"}.get(what, False)
+if how == "run_tui":
+    returned = run_tui(url, auth_mode=mode, allow_token_over_http=allowed)
+else:
+    returned = main(["tui", "--url", url, "--auth-mode", mode, *["--allow-token-over-http"][:allowed]])
 print("returned", returned)
 sys.exit(returned)
 """
@@ -334,9 +344,19 @@ REASONS = {
     "url": ("http://{login}@localhost:abc", {}, "--url is not an address that can be used; check the host and the port"),
     "proxy": ("https://server.invalid", {"HTTP_PROXY": "http://{login}@127.0.0.1:abc"}, "the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system"),
     "certificates": ("http://127.0.0.1:{port}", {"SSL_CERT_FILE": __file__}, "the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR"),
+    "plain": ("http://server.invalid:{port}", {}, "a token is not sent over http:// to another computer, because others on the way can read it; for a server on this computer use http://127.0.0.1 and its port, else https://, or accept that with --allow-token-over-http (in Python: allow_token_over_http=True)"),
+    "scheme": ("ws://127.0.0.1:{port}", {}, "--url has to begin with http:// or https:// when a token is used"),
+    "login": ("http://{login}@127.0.0.1:{port}", {}, "--url holds a user name or password, which is sent in the same header as the bearer token and would replace it; take it out of the address, or use api-key at the server and here"),
 }  # fmt: skip
+# Only Python can make these mistakes: the command takes no other mode, and its option has no value.
+IN_PYTHON = {
+    "mode": 'auth_mode has to be "none", "bearer" or "api-key"',
+    "bool": "allow_token_over_http has to be True or False",
+}
+BEARER = ("bearer token", "login")
 CRASHING = ["refresh", "health", "trace", "own code", "always", "proxy port"]
 COMMANDS = [(what, how) for what in [*REASONS, *CRASHING, "once", "q", "past a proxy"] for how in ("run_tui", "main")]
+COMMANDS += [(what, "run_tui") for what in IN_PYTHON]
 
 
 @pytest.fixture(scope="module")
@@ -350,7 +370,7 @@ def commands(pool: ThreadPoolExecutor, port: int) -> dict[tuple[str, str], Futur
             settings = REASONS["proxy"][1]
         fill = {"login": secrets.login, "port": port}
         filled = {name: value.format(**fill) for name, value in settings.items()}
-        mode = "bearer" if what == "bearer token" else "api-key"
+        mode = "bearer" if what in BEARER else "Bearer" if what == "mode" else "api-key"
         return run(COMMAND, how, what, url.format(**fill), mode, secrets=secrets, **filled)
 
     return {case: pool.submit(command, *case) for case in COMMANDS}
@@ -359,14 +379,42 @@ def commands(pool: ThreadPoolExecutor, port: int) -> dict[tuple[str, str], Futur
 Commands = dict[tuple[str, str], "Future[Ended]"]
 
 
-@pytest.mark.parametrize("how", ["run_tui", "main"])
-@pytest.mark.parametrize("what", list(REASONS))
+@pytest.mark.parametrize(
+    ("what", "how"), [case for case in COMMANDS if case[0] in REASONS or case[0] in IN_PYTHON]
+)
 def test_a_setting_that_cannot_be_used_is_one_line(what: str, how: str, commands: Commands) -> None:
-    """Rows 12 and 15: before anything is drawn. ``main()`` returns its status, ``run_tui`` ends the program."""
+    """Rows 12 and 15, and T-0087, row 12: before anything is drawn. ``main()`` returns its status, ``run_tui`` ends
+    the program."""
     ended = commands[what, how].result()
-    assert ended.err == f"cantus tui: error: {REASONS[what][2]}\n"
+    assert ended.err == f"cantus tui: error: {IN_PYTHON.get(what) or REASONS[what][2]}\n"
     assert ended.out == ("returned 1\n" if how == "main" else "")
     assert ended.status == 1
+
+
+REFUSED = """
+import sys
+from cantus.tui.app import CantusTUI
+url, mode, allowed = sys.argv[1:]
+async def wait(pilot):
+    await crashed(pilot.app)
+    pilot.app.exit()
+app = CantusTUI(url=url, auth_mode=mode, allow_token_over_http=allowed or False)
+app.run(headless=True, auto_pilot=wait)
+print(app.return_code)
+"""
+
+
+@pytest.mark.parametrize("what", ["plain", "scheme", "login", *IN_PYTHON])
+def test_an_app_that_makes_its_own_client_ends_with_a_report(what: str, port: int) -> None:
+    """T-0087, row 12: ``CantusTUI`` itself, and nothing of the URL in it but the address of the advice."""
+    secrets, reason = Secrets(), IN_PYTHON.get(what) or REASONS[what][2].removeprefix("--")
+    url = REASONS.get(what, REASONS["token"])[0].format(login=secrets.login, port=port)
+    mode = "bearer" if what in BEARER else "Bearer" if what == "mode" else "api-key"
+    ended = run(REFUSED, url, mode, "False" if what == "bool" else "", secrets=secrets)
+    assert ended.found == set()
+    assert ended.out.split() == ["1"], ended.err[-2000:]
+    assert "Traceback" in ended.err and f"ValueError: {reason}" in " ".join(ended.err.split())
+    assert "server.invalid" not in ended.err and str(port) not in ended.err
 
 
 @pytest.mark.parametrize("how", ["run_tui", "main"])
@@ -388,6 +436,52 @@ def test_leaving_ends_with_status_0(what: str, how: str, commands: Commands) -> 
     ended = commands[what, how].result()
     assert (ended.status, ended.err) == (0, "")
     assert ended.out == f"the app began\nreturned {None if how == 'run_tui' else 0}\n"
+
+
+NO_HOST = """
+import socket, sys
+import httpx
+from cantus.cli import main
+from cantus.tui.app import CantusTUI
+from cantus.tui.widgets import HealthPane
+url, *flag = sys.argv[1:]
+asked, real_run = [], CantusTUI.run
+def noted(owner, name):
+    real = getattr(owner, name)
+    def asks(*args, **more):
+        asked.append(name)
+        return real(*args, **more)
+    setattr(owner, name, asks)
+async def look(pilot):
+    drawn = ""
+    for _ in range(600):
+        drawn = pilot.app.query_one(HealthPane).visual.plain
+        if "down" in drawn:
+            break
+        await pilot.pause(0.05)
+    print(drawn)
+    await pilot.press("q")
+def run(self):
+    noted(socket, "getaddrinfo")
+    noted(httpx._utils, "getproxies")
+    noted(socket.socket, "connect")
+    noted(socket.socket, "connect_ex")
+    real_run(self, headless=True, auto_pilot=look)
+CantusTUI.run = run
+status = main(["tui", "--url", url, "--auth-mode", "bearer", *flag])
+print("asked", asked)
+sys.exit(status)
+"""
+
+
+@pytest.mark.parametrize("flag", [[], ["--allow-token-over-http"]], ids=["", "allowed"])
+def test_an_address_with_one_slash_shows_a_server_that_is_down(flag: list[str], port: int) -> None:
+    """T-0087, row 7: the page explains it, because the address has no host then. Nobody is asked anything."""
+    settings = dict.fromkeys(("HTTP_PROXY", "ALL_PROXY"), f"http://127.0.0.1:{port}")
+    ended = run(NO_HOST, "http:/127.0.0.1:8765", *flag, secrets=Secrets(), **settings)
+    assert (ended.status, ended.err) == (0, ""), ended.err[-2000:]
+    assert "— down (server unreachable)" in ended.out.splitlines()[0]
+    assert ended.out.splitlines()[-1] == "asked []"
 
 
 ELSEWHERE = """

@@ -82,14 +82,17 @@ def test_without_the_replacement_the_frames_show_the_secrets(
     """The exception itself has none, so this is what the library's frames hold."""
     switched_off(monkeypatch)
     secrets = Secrets().set(monkeypatch)
+    wanted = {"token", "user", "password"}
     if place == "request":
-        client = built(secrets, mode)
+        login = mode != "bearer"  # beside a bearer token it is refused (T-0087)
+        wanted = wanted if login else {"token"}
+        client = built(secrets, mode, login)
         break_point(monkeypatch, "the HTTP client", plain(secrets))
         raised = left(lambda: asyncio.run(client.snapshot()))
     else:
         break_http(monkeypatch, plain(secrets))
         raised = left(lambda: built(secrets, mode))
-    assert secrets.found(shown(raised)) >= {"token", "user", "password"}
+    assert secrets.found(shown(raised)) >= wanted
 
 
 @pytest.mark.parametrize("place", ["constructor", "request"])
@@ -125,8 +128,8 @@ def break_proxy(monkeypatch: pytest.MonkeyPatch, error: BaseException) -> None:
 BUILDING = {"token": break_token, "certificates": break_certificates, "http": break_http, "proxy": break_proxy}
 
 
-def built(secrets: Secrets, mode: str = "api-key") -> IntrospectionClient:
-    return IntrospectionClient(f"https://{secrets.login}@server.invalid:9", auth_mode=mode)
+def built(secrets: Secrets, mode: str = "api-key", login: bool = True) -> IntrospectionClient:
+    return IntrospectionClient(f"https://{secrets.login if login else ''}@server.invalid:9", auth_mode=mode)
 
 
 @pytest.mark.parametrize("make", [plain, carrying])
@@ -141,7 +144,8 @@ def test_nothing_that_fails_while_the_client_is_built_shows_a_secret(
     error = make(secrets)
     BUILDING[step](monkeypatch, error)
 
-    raised = left(lambda: built(secrets, mode))
+    # A login beside a bearer token is refused before the step of the proxy; the steps before that have both (T-0087).
+    raised = left(lambda: built(secrets, mode, login=(step, mode) != ("proxy", "bearer")))
     assert secrets.found(shown(raised)) == set()
     assert type(raised) is type(error)
     assert str(raised).startswith(f"{type(error).__name__} at cantus.tui.client:")
@@ -483,12 +487,12 @@ async def test_nothing_that_fails_during_a_request_shows_a_secret(
     encrypted = route.startswith("https")
     async with loopback.serve(loopback.answers, tls if encrypted else None) as server:
         async with loopback.serve(loopback.tunnel(server.port) if encrypted else loopback.answers) as proxy:
-            url = f"http://{secrets.login}@127.0.0.1:{server.port}"
+            url = f"http://{secrets.login if mode != 'bearer' else ''}@127.0.0.1:{server.port}"  # T-0087: LOGIN
             if route != "direct":
                 monkeypatch.setenv("HTTPS_PROXY", f"http://{secrets.login}@127.0.0.1:{proxy.port}")
                 monkeypatch.setenv("HTTP_PROXY", f"http://{secrets.login}@127.0.0.1:{proxy.port}")
                 url = f"https://server.invalid:{server.port}" if encrypted else "http://server.invalid"
-            client = IntrospectionClient(url, auth_mode=mode)
+            client = IntrospectionClient(url, auth_mode=mode, allow_token_over_http=route != "direct")
             assert (await client.health()).ok, "it works until the library is broken"
             break_point(monkeypatch, point, error)
             with pytest.raises(type(error)) as caught:
@@ -536,7 +540,7 @@ async def test_a_port_that_no_proxy_can_have_is_named_by_its_type(monkeypatch: p
     """Row 4c: a crash that nobody has to make. The proxy settings are read, but the port is not looked at."""
     secrets = Secrets().set(monkeypatch)
     monkeypatch.setenv("HTTP_PROXY", f"http://{secrets.login}@127.0.0.1:99999")
-    client = IntrospectionClient("http://server.invalid", auth_mode="api-key")
+    client = IntrospectionClient("http://server.invalid", auth_mode="api-key", allow_token_over_http=True)
     with pytest.raises(Exception, match=r"^ExceptionGroup at [^\[]*\[OverflowError at ") as caught:
         await client.snapshot()
     assert secrets.found(shown(caught.value)) == set()
@@ -711,6 +715,34 @@ def test_a_step_gives_its_reason_only_for_what_means_that(
     assert secrets.found(shown(raised)) == set()
 
 
+# T-0087, row 20: what a token is refused for, with a login in the URL.
+
+
+@pytest.mark.parametrize(
+    ("url", "mode", "begins"),
+    [
+        ("ws://{login}@server.invalid", "bearer", "url has to begin"),
+        ("ws://{login}@server.invalid", "api-key", "url has to begin"),
+        ("http://{login}@server.invalid", "bearer", "url holds"),
+        ("https://{login}@server.invalid", "bearer", "url holds"),
+        ("http://{login}@server.invalid", "api-key", "a token is not sent"),
+        ("http://{user}:{first}/{second}@server.invalid", "api-key", "url is not"),  # the password as a port
+    ],
+)
+def test_a_refusal_shows_no_secret(url: str, mode: str, begins: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    secrets = Secrets().set(monkeypatch)
+    first, second = secrets.halves
+    raised = left(lambda: IntrospectionClient(url.format(login=secrets.login, user=secrets.user, first=first, second=second), auth_mode=mode))
+    assert isinstance(raised, (ValueError, httpx.InvalidURL)) and str(raised).startswith(begins)
+    assert linked(raised) == [raised] and secrets.found(shown(raised)) == set()
+
+
+def test_a_client_that_may_send_its_token_does_not_show_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    secrets = Secrets().set(monkeypatch)
+    client = IntrospectionClient(f"http://{secrets.login}@server.invalid", auth_mode="api-key", allow_token_over_http=True)
+    assert secrets.found(repr(client)) == set() and "token" not in secrets.found(repr(vars(client)))
+
+
 # Rows 9 and 9b: proxy settings that cannot be used.
 
 NO_PROXY = (
@@ -832,19 +864,20 @@ async def test_no_result_shows_a_secret(mode: str, monkeypatch: pytest.MonkeyPat
         await peer.request()
         await peer.send(b"HTTP/1.1 302 Found\r\nLocation: //xn--a/\r\nContent-Length: 0\r\n\r\n")
 
+    login = secrets.login if mode != "bearer" else ""  # beside a bearer token it is refused (T-0087)
     results = []
     for script in (redirects, loopback.takes_a_request):
         async with loopback.serve(script) as server:
-            url = f"http://{secrets.login}@127.0.0.1:{server.port}"
+            url = f"http://{login}@127.0.0.1:{server.port}"
             # Long enough that the request is sent also when a busy machine stands still for a moment.
             results.append(await IntrospectionClient(url, auth_mode=mode, timeout=1).snapshot())
     results.append(await IntrospectionClient(url, auth_mode=mode).snapshot())  # nobody listens any more
     async with loopback.serve(loopback.takes_a_request) as proxy:  # and never lets anybody through
         monkeypatch.setenv("HTTPS_PROXY", f"http://{secrets.login}@127.0.0.1:{proxy.port}")
-        url = f"https://{secrets.login}@server.invalid"
+        url = f"https://{login}@server.invalid"
         results.append(await IntrospectionClient(url, auth_mode=mode, timeout=0.3).snapshot())
         assert proxy.requests
-    client = IntrospectionClient("http://server.invalid", auth_mode=mode)
+    client = IntrospectionClient("http://server.invalid", auth_mode=mode, allow_token_over_http=True)
     monkeypatch.setenv("HTTP_PROXY", f"http://{secrets.login}@127.0.0.1:abc")
     results.append(await client.snapshot())
 

@@ -15,12 +15,13 @@ import pytest
 import respx
 
 BASE = "http://tui-test.local"
+OWN = "http://127.0.0.1"  # a token goes over http:// to this computer only (T-0087)
 
 
-def _client(auth_mode: str = "none") -> Any:
+def _client(auth_mode: str = "none", base: str = BASE) -> Any:
     from cantus.tui.client import IntrospectionClient
 
-    return IntrospectionClient(BASE, auth_mode=auth_mode)
+    return IntrospectionClient(base, auth_mode=auth_mode)
 
 
 @pytest.mark.anyio("asyncio")
@@ -112,9 +113,9 @@ async def test_connection_error_returns_explicit_error_status() -> None:
 @pytest.mark.anyio("asyncio")
 async def test_bearer_token_sent_from_environment(monkeypatch: Any) -> None:
     monkeypatch.setenv("CANTUS_SERVE_BEARER_TOKEN", "s3cret-token")
-    c = _client(auth_mode="bearer")
+    c = _client(auth_mode="bearer", base=OWN)
     try:
-        with respx.mock(base_url=BASE) as rmock:
+        with respx.mock(base_url=OWN) as rmock:
             route = rmock.get("/introspection").mock(
                 return_value=httpx.Response(200, json={})
             )
@@ -128,9 +129,9 @@ async def test_bearer_token_sent_from_environment(monkeypatch: Any) -> None:
 @pytest.mark.anyio("asyncio")
 async def test_api_key_sent_from_environment(monkeypatch: Any) -> None:
     monkeypatch.setenv("CANTUS_SERVE_API_KEY", "k3y-value")
-    c = _client(auth_mode="api-key")
+    c = _client(auth_mode="api-key", base=OWN)
     try:
-        with respx.mock(base_url=BASE) as rmock:
+        with respx.mock(base_url=OWN) as rmock:
             route = rmock.get("/introspection").mock(
                 return_value=httpx.Response(200, json={})
             )
@@ -144,10 +145,10 @@ async def test_api_key_sent_from_environment(monkeypatch: Any) -> None:
 @pytest.mark.anyio("asyncio")
 async def test_repr_and_error_never_leak_token(monkeypatch: Any) -> None:
     monkeypatch.setenv("CANTUS_SERVE_BEARER_TOKEN", "s3cret-token")
-    c = _client(auth_mode="bearer")
+    c = _client(auth_mode="bearer", base=OWN)
     try:
         assert "s3cret-token" not in repr(c)
-        with respx.mock(base_url=BASE) as rmock:
+        with respx.mock(base_url=OWN) as rmock:
             rmock.get("/introspection").mock(
                 side_effect=httpx.ConnectError("connection refused")
             )
