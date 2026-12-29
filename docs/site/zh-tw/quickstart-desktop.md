@@ -205,7 +205,7 @@ response = chat.chat([Message(role="user", content="hi")])
 print(response.message.content)
 ```
 
-能不能用 tool-use 要看模型本身：`OllamaChatModel.supports_tool_use` 是 `True`（從 `OpenAIChatModel` 繼承而來），但某個特定的 Ollama 模型究竟支不支援 OpenAI 風格的 function calling，得看那個模型怎麼訓練的。正式依賴它之前，先寫一個小小的 `@tool` 驗證一下。
+能不能用 tool-use 要看模型本身：`OllamaChatModel.supports_tool_use` 是 `True`（從 `OpenAIChatModel` 繼承而來），但某個特定的 Ollama 模型究竟支不支援 OpenAI 風格的 function calling，得看那個模型怎麼訓練的。正式依賴它之前，先用一個小小的 `chat.chat(..., tools=[...])` 呼叫確認一下，list 裡放一份 JSON 格式的 tool 規格。用 `@tool` 做出來、交給 agent 的 tool 不會用到供應商的 function calling。agent 需要模型照 cantus 讀得懂的 JSON 格式回答，小模型不一定做得到。想試試你的模型，請先定義[會重複使用的 agent](./quickstart-providers.md#會重複使用的-agent)，再照那一頁的「**Ollama**」一節做。
 
 ## 透過 MLX 跑本機 LLM（Apple Silicon）
 
@@ -228,7 +228,7 @@ response = chat.chat([Message(role="user", content="hi")])
 print(response.message.content)
 ```
 
-> **這個版本不支援 tool use：** `MLXChatModel.supports_tool_use` 是 `False`。mlx-lm 沒有原生的結構化 tool-call 輸出，所以你一旦把非空的 `tools` 參數傳給 `chat()` / `stream()`，它會直接丟出 `NotImplementedError`，而不是悄悄忽略掉。需要 function calling 時，請改走 Ollama 路徑，或乾脆用雲端供應商。
+> **這個版本不支援原生的 function calling：** `MLXChatModel.supports_tool_use` 是 `False`。mlx-lm 沒有原生的結構化 tool-call 輸出，所以你一旦把非空的 `tools` 參數傳給 `chat()` / `stream()`，它會直接丟出 `NotImplementedError`，而不是悄悄忽略掉。需要 function calling 時，請改走 Ollama 路徑，或乾脆用雲端供應商。這裡說的只是 `chat()` 和 `stream()` 的 `tools=`，它收的是 JSON 格式的 tool 規格。用 `@tool` 做出來、交給 agent 的 tool 不會用到 function calling，所以 agent 可以用 MLX 模型。agent 需要模型照 cantus 讀得懂的 JSON 格式回答，小模型不一定做得到。想試試你的模型，請先定義[會重複使用的 agent](./quickstart-providers.md#會重複使用的-agent)，再照那一頁的「**MLX（Apple Silicon）**」一節做。
 
 ## 透過 omlx 跑本機 LLM（MLX 伺服器）
 
@@ -250,7 +250,7 @@ response = chat.chat([Message(role="user", content="hi")])
 print(response.message.content)
 ```
 
-> **這裡 function calling 是能用的：** 和 in-process 的 MLX 路徑不同，`OmlxChatModel.supports_tool_use` 是 `True`。這些伺服器有實作 OpenAI 風格的 function calling，所以你可以把 `tools=` 參數傳給 `chat()` / `stream()`。萬一伺服器沒在跑，`chat()` / `stream()` 會丟出一個點名 `base_url` 的 `ConnectionError`，不會甩你一大串原始的 httpx stack trace。
+> **這裡 function calling 是能用的：** 和 in-process 的 MLX 路徑不同，`OmlxChatModel.supports_tool_use` 是 `True`。這些伺服器有實作 OpenAI 風格的 function calling，所以你可以把 `tools=` 參數（JSON 格式的 tool 規格，不是 `@tool` 做出來的 tool）傳給 `chat()` / `stream()`。用 `@tool` 做出來、交給 agent 的 tool 不需要 function calling。agent 需要模型照 cantus 讀得懂的 JSON 格式回答，小模型不一定做得到。想試試你的模型，請先定義[會重複使用的 agent](./quickstart-providers.md#會重複使用的-agent)，再照那一頁的「**omlx 或 mlx-omni-server**」一節做。萬一伺服器沒在跑，`chat()` / `stream()` 會丟出一個點名 `base_url` 的 `ConnectionError`，不會甩你一大串原始的 httpx stack trace。
 
 ## 接下來往哪走
 

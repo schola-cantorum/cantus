@@ -131,7 +131,7 @@ There is no reply. `send()` stops with `RuntimeError: GoogleChatPubSubChannel.se
 cantus prints nothing when an event arrives, and `cantus tui` cannot show the depth of this channel's queue. To see that messages reach Pub/Sub at all, stop `cantus serve` and use the first command below.
 
 If no events arrive, check in order:
-- `gcloud pubsub subscriptions pull cantus-chat-sub --auto-ack --limit=10` to see whether the topic actually has messages. If not, the Workspace Events API subscription may have failed.
+- `gcloud pubsub subscriptions pull cantus-chat-sub --auto-ack --limit=10` to see whether the Pub/Sub subscription actually has messages. If not, the Workspace Events API subscription may have failed.
 - Whether the SA has `roles/pubsub.subscriber` on that subscription.
 - Whether the credentials and the subscription are right: cantus prints no line for a failed connection. The channel's `last_error` holds the most recent failure; after 10 consecutive failures the channel stops reconnecting, but the rest of the server keeps running — the channel gives up without crashing the lifespan.
 
