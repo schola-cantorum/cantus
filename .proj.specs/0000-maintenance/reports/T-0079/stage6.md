@@ -51,3 +51,13 @@ The fixes of this round use the reviewer's wording and were not reviewed again. 
 ## Reading of the pull request by the coordinating session, at `749f8ef`
 
 0 high, 0 medium. Three small corrections, all taken: the README's correction section; "(or a delegate's, stage 5)" in workflow.md, "Lightweight path", which contradicted stage 5; the four sessions named in the ticket. Not reviewed again.
+
+## Fourth round, on the user's answers of 2026-12-29
+
+They replace S1 and R1: the committee also settles the plans of tickets opened later, until work on epic 0003 is taken up again. One fresh reviewer on that diff: 0 high, 1 medium, 2 low.
+
+- F1 (medium): K10's condition had become narrower than what the user was asked. Fixed: any other way that cantus offers reopens it, at the latest OQ-011's epic.
+- F2: this record still told the old rule. Fixed by this section.
+- F3: T-0076's `pending_reason` still reads as if a word were awaited. Left to that ticket's own branch, on the word of the coordinating session.
+
+These fixes were not reviewed again. The user is told the count, four rounds.
