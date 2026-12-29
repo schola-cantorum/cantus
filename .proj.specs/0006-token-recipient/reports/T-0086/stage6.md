@@ -30,7 +30,7 @@
 | S-20, S-21 | Two attempts written twice; three conditions in a line | fixed: one loop; the decision in a name of its own |
 | S-25 | How to find one's version | fixed on the TUI page |
 | S-26 | "To another program" is too much for one paragraph | fixed: five points |
-| S-29 | The new step of the workflow does not run when the one before fails | fixed |
+| S-29 | The new step of the workflow does not run when the one before fails | the comment fixed. `if: ${{ !cancelled() }}` was added and taken out again: a guard that came to `main` with T-0093 (`tests/test_guardrail_config.py`) allows no `if` on a step of this job, and the job is red anyway when the first step fails. The workflow is again as the first reviews saw it, but for the comment, so it was not reviewed again |
 | S-30 | Row 13 is no guard | fixed in `red-green.txt` |
 
 Tests of 0.7.2 with a proxy: every `setenv` of one in `tests/tui` was looked at. Beside those of the plan, `test_what_a_socks_proxy_says_first…`, `test_a_port_that_no_proxy_can_have…`, the routes "proxy" of `test_client_tls.py`, `test_the_proxy_settings_are_read_at_every_request` and the crash cases name another computer already, and stay.
