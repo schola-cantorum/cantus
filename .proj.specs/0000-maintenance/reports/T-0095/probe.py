@@ -1,7 +1,11 @@
 """Real SDKs against a loopback server; placeholder key, nothing leaves the computer. Usage: probe.py anthropic|google"""
 # ruff: noqa: E402, E731
 
-import json, sys, threading, warnings, os
+import json
+import sys
+import threading
+import warnings
+import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 warnings.simplefilter("ignore")
