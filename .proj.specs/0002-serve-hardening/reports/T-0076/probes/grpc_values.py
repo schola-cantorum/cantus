@@ -74,9 +74,9 @@ def run(v, opt):
 def one(v):
     a, b = run(v, "0"), run(v, "1")
     hit = [
-        l
+        line
         for line in a.splitlines()
-        if "http_proxy_mapper" in line or "SEC" in line or "STU" in line or "student" in l
+        if "http_proxy_mapper" in line or "SEC" in line or "STU" in line or "student" in line
     ]
     def f(o):
         return (

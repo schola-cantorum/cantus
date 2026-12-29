@@ -133,7 +133,8 @@ cantus prints nothing when an event arrives, and `cantus tui` cannot show the de
 If no events arrive, check in order:
 - `gcloud pubsub subscriptions pull cantus-chat-sub --auto-ack --limit=10` to see whether the topic actually has messages. If not, the Workspace Events API subscription may have failed.
 - Whether the SA has `roles/pubsub.subscriber` on that subscription.
-- Whether the credentials and the subscription are right: cantus prints no line for a failed connection. The channel's `last_error` holds the most recent failure; after 10 consecutive failures the channel stops reconnecting, but the rest of the server keeps running — the channel gives up without crashing the lifespan.
+- Whether the credentials and the subscription are right: cantus prints no line for a failed connection. The channel's `last_error` holds the most recent failure; after 10 consecutive failures the channel stops reconnecting, but the rest of the server keeps running — the channel gives up without crashing the lifespan. `last_error` can hold the password from the address of a proxy, so read it before you share it.
+- Whether the log says `Google Chat: the proxy settings cannot be used, so the connection is made without a proxy; check grpc_proxy, https_proxy and http_proxy: the address begins with http://`. This channel reads only these three names, in lower case, and takes the first one that is set. It needs an address that begins with `http://`; a proxy with `https://` or `socks5://` cannot be used here. Without a proxy the connection fails where the network does not allow it.
 
 ## 9. Shutdown
 

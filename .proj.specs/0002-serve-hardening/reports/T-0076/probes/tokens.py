@@ -34,9 +34,9 @@ base = f"http://127.0.0.1:{srv.server_port}"
 def cnt(t):
     o = buf.getvalue()
     lv = {}
-    for line in o.splitlines():
-        if t[2:12] in line:
-            k = ":".join(line.split(":")[:2])
+    for entry in o.splitlines():
+        if t[2:12] in entry:
+            k = ":".join(entry.split(":")[:2])
             lv[k] = lv.get(k, 0) + 1
     buf.truncate(0)
     buf.seek(0)
@@ -113,7 +113,7 @@ async def main():
             [
                 line.replace(t[:10], "<TOK>")[:170]
                 for line in buf.getvalue().splitlines()
-                if t[:6] in l
+                if t[:6] in line
             ],
             cnt(t),
         )

@@ -133,7 +133,8 @@ cantus serve \
 如果遲遲沒有事件進來，照這個順序檢查：
 - 執行 `gcloud pubsub subscriptions pull cantus-chat-sub --auto-ack --limit=10`，看看這條 subscription 裡到底有沒有訊息在排隊。如果是空的，多半是 Workspace Events API 的訂閱沒設成功。
 - 確認那個 SA 在這條 subscription 上有 `roles/pubsub.subscriber`。
-- 檢查憑證與 subscription 是否正確；連線失敗時，cantus 不會印出訊息。channel 的 `last_error` 只保留最近一次的失敗；連續失敗 10 次之後，channel 就停止重連，但伺服器其他部分還是照常運作——這個 channel 是安靜地放棄，不會把整個 lifespan 拖垮。
+- 檢查憑證與 subscription 是否正確；連線失敗時，cantus 不會印出訊息。channel 的 `last_error` 只保留最近一次的失敗；連續失敗 10 次之後，channel 就停止重連，但伺服器其他部分還是照常運作——這個 channel 是安靜地放棄，不會把整個 lifespan 拖垮。`last_error` 可能含有 proxy 網址裡的密碼，分享之前請先看過。
+- 看看 log 裡有沒有 `Google Chat: the proxy settings cannot be used, so the connection is made without a proxy; check grpc_proxy, https_proxy and http_proxy: the address begins with http://`。這個 channel 只讀這三個小寫的名稱，並採用第一個有設定的。網址要以 `http://` 開頭；`https://` 或 `socks5://` 的 proxy 在這裡不能用。如果網路規定一定要經過 proxy，不經過 proxy 的連線就會失敗。
 
 ## 9. 關閉
 
