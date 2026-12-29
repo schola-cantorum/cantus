@@ -2,7 +2,7 @@
 id: T-0087
 title: A token does not go over http:// to another computer unless a flag allows it
 epic: 0006-token-recipient
-status: todo
+status: processing
 blocked_by: [T-0085, T-0086]
 ---
 
@@ -53,3 +53,4 @@ C2-7, V2-18, R2-7, R2-1 (P1).
 
 - The user on class networks, 2026-12-29: 「A 有可能，但可以不要」. The refusal stays as specified (`ticket-rules.md`, section 1).
 - T-0080 changes `cantus/cli.py` too, in other functions.
+- Moved here by stage 7 of T-0086: C-02, `ws://localhost` with a token (`review/security-T-0086.md`).

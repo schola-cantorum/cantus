@@ -1,0 +1,36 @@
+The harness with the prototype: ../../probe/probe.py with the line LOGIN of reading 21.
+== Linux, Python 3.12, no network
+PASS  j3-address-refused                   no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  j3-name-refused-api-key              no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  j3-address-with-the-flag             token_as_expected=yes up=yes status_0=yes
+PASS  j3-name-with-the-flag                token_as_expected=yes up=yes status_0=yes
+PASS  j3-flag-keeps-the-proxy              token_as_expected=yes up=yes status_0=yes
+PASS  j3-no-auth-needs-no-flag             token_as_expected=yes up=yes status_0=yes
+PASS  j3-empty-variable-needs-no-flag      token_as_expected=yes up=yes status_0=yes
+PASS  j3-ws-with-a-token                   no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  j3-ws-with-an-api-key                no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  j3-flag-is-a-bool                    all_refused=yes
+PASS  j6-user-name-as-host-refused         no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  t77-api-key-and-login-today          key_sent=yes login_sent=yes
+PASS  t77-login-beside-bearer              no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  t77-login-without-token              login_sent=yes up=yes
+PASS  t77-unknown-auth-mode                refused=yes names_the_modes=yes
+PASS  control                              server_got_token=yes up=yes status_0=yes
+== macOS, Python 3.13
+PASS  control                              server_got_token=yes up=yes status_0=yes
+PASS  j3-ws-with-a-token                   no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  j3-ws-with-an-api-key                no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  j3-flag-is-a-bool                    all_refused=yes
+PASS  t77-api-key-and-login-today          key_sent=yes login_sent=yes
+PASS  t77-login-beside-bearer              no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  t77-login-without-token              login_sent=yes up=yes
+PASS  t77-unknown-auth-mode                refused=yes names_the_modes=yes
+== macOS, Python 3.10, httpx 0.27.0, textual 8.0.0
+PASS  control                              server_got_token=yes up=yes status_0=yes
+PASS  j3-ws-with-a-token                   no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  j3-ws-with-an-api-key                no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  j3-flag-is-a-bool                    all_refused=yes
+PASS  t77-api-key-and-login-today          key_sent=yes login_sent=yes
+PASS  t77-login-beside-bearer              no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  t77-login-without-token              login_sent=yes up=yes
+PASS  t77-unknown-auth-mode                refused=yes names_the_modes=yes

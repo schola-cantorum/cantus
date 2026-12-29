@@ -1,0 +1,177 @@
+--- cantus/cli.py
++++ cantus/cli.py
+@@ -212,6 +212,11 @@
+         default=2.0,
+         help="Seconds between automatic refresh ticks, at least 0.01 (default: 2.0).",
+     )
++    tui_parser.add_argument(
++        "--allow-token-over-http",
++        action="store_true",
++        help="Send the token to an http:// address of another computer. Others on the way can read it.",
++    )
+     tui_parser.set_defaults(func=_cmd_tui)
+     return parser
+ 
+@@ -517,7 +522,12 @@
+ 
+     # This blocks in the Textual event loop until the user quits; it leaves
+     # KeyboardInterrupt uncaught so Textual can drive its own clean teardown.
+-    return _run_to_the_end(args.url, auth_mode=args.auth_mode, poll_interval=args.poll_interval)
++    return _run_to_the_end(
++        args.url,
++        auth_mode=args.auth_mode,
++        poll_interval=args.poll_interval,
++        allow_token_over_http=args.allow_token_over_http,
++    )
+ 
+ 
+ def main(argv: list[str] | None = None) -> int:
+--- cantus/tui/__init__.py
++++ cantus/tui/__init__.py
+@@ -43,6 +43,7 @@
+     *,
+     auth_mode: str = "none",
+     poll_interval: float = 2.0,
++    allow_token_over_http: bool = False,
+ ) -> None:
+     """Launch the cantus terminal dashboard against a running serve URL.
+ 
+@@ -66,30 +67,34 @@
+             a report without variables has been printed, or one line when there could be none. Nothing is
+             raised when the user leaves.
+     """
+-    status = _run_to_the_end(url, auth_mode=auth_mode, poll_interval=poll_interval)
++    status = _run_to_the_end(
++        url, auth_mode=auth_mode, poll_interval=poll_interval, allow_token_over_http=allow_token_over_http
++    )
+     if status:
+         raise SystemExit(status)
+ 
+ 
+-def _run_to_the_end(url: str, *, auth_mode: str = "none", poll_interval: float = 2.0) -> int:
++def _run_to_the_end(
++    url: str, *, auth_mode: str = "none", poll_interval: float = 2.0, allow_token_over_http: bool = False
++) -> int:
+     """Run the dashboard until it ends; its exit status, 0 when the user left.
+ 
+     The CLI returns it from ``main()``, so that nobody has to catch a ``SystemExit`` (ADR-0002).
+     """
+     from cantus.tui.app import CantusTUI
+-    from cantus.tui.client import _NO_URL, _REASONS, IntrospectionClient
++    from cantus.tui.client import _REASONS, IntrospectionClient
+ 
+     client: IntrospectionClient | None = None
+     try:
+-        client = IntrospectionClient(url, auth_mode=auth_mode)
++        client = IntrospectionClient(url, auth_mode=auth_mode, allow_token_over_http=allow_token_over_http)
+     except Exception as exc:
+         reason = str(exc)
+         if reason in _REASONS:
+-            flag = "--" if reason == _NO_URL else ""
++            flag = "--" if reason.startswith("url ") else ""
+             print(f"cantus tui: error: {flag}{reason}", file=sys.stderr)
+             return 1
+         # Nobody foresaw it. The app makes the client again; if that fails too, it ends with a report.
+-    app = CantusTUI(url=url, auth_mode=auth_mode, poll_interval=poll_interval, client=client)
++    app = CantusTUI(url=url, auth_mode=auth_mode, poll_interval=poll_interval, client=client, allow_token_over_http=allow_token_over_http)
+     app.run()
+     return app.return_code or 0
+ 
+--- cantus/tui/app.py
++++ cantus/tui/app.py
+@@ -203,12 +203,14 @@
+         auth_mode: str = "none",
+         poll_interval: float = 2.0,
+         client: _IntrospectionClient | None = None,
++        allow_token_over_http: bool = False,
+     ) -> None:
+         """``ValueError`` when ``poll_interval`` is not a finite ``int`` or ``float``, no ``bool``, at least 0.01."""
+         _check_interval(poll_interval)
+         super().__init__()
+         self.error_console = _crash.LastWords()
+         self._url = url
++        self._allow_token_over_http = allow_token_over_http
+         self._auth_mode = auth_mode
+         self._poll_interval = poll_interval
+         self._client: _IntrospectionClient | None = client
+@@ -253,7 +255,9 @@
+ 
+     async def on_mount(self) -> None:
+         if self._client is None:
+-            self._client = IntrospectionClient(self._url, auth_mode=self._auth_mode)
++            self._client = IntrospectionClient(
++                self._url, auth_mode=self._auth_mode, allow_token_over_http=self._allow_token_over_http
++            )
+         self._sessions = self.query_one(SessionsPane)
+         self._tools = self.query_one(ToolsPane)
+         self._permissions = self.query_one(PermissionsPane)
+--- cantus/tui/client.py
++++ cantus/tui/client.py
+@@ -97,7 +97,19 @@
+     "also in lower case, and the proxy settings of the system"
+ )
+ _NO_CERTIFICATES = "the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR"
+-_REASONS = frozenset({*_NO_TOKEN.values(), _NO_URL, _NO_PROXY, _NO_CERTIFICATES})
++_NO_MODE = 'auth_mode has to be "none", "bearer" or "api-key"'
++_NO_BOOL = "allow_token_over_http has to be True or False"
++_SCHEME = "url has to begin with http:// or https:// when a token is used"
++_LOGIN = (
++    "url holds a user name or password, which is sent in the same header as the bearer token and would replace it; "
++    "take it out of the address, or use api-key at the server and here"
++)
++_PLAIN = (
++    "a token is not sent over http:// to another computer, because others on the way can read it; for a server on this "
++    "computer use http://127.0.0.1 and its port, else https://, or accept that with --allow-token-over-http "
++    "(in Python: allow_token_over_http=True)"
++)
++_REASONS = frozenset({_NO_MODE, _NO_BOOL, _SCHEME, _LOGIN, _PLAIN, *_NO_TOKEN.values(), _NO_URL, _NO_PROXY, _NO_CERTIFICATES})
+ 
+ # What an exception says when its replacement could not be made.
+ _NOT_DESCRIBED = "a failure that could not be described"
+@@ -354,12 +366,17 @@
+         *,
+         auth_mode: str = "none",
+         timeout: float = 5.0,
++        allow_token_over_http: bool = False,
+     ) -> None:
+         # First of all, because some tools show the variables of this frame.
+         self._base_url = url
+         del url
+         self._base_url = self._base_url.rstrip("/")
+         self._auth_mode = auth_mode
++        if auth_mode not in ("none", *_TOKENS):
++            raise ValueError(_NO_MODE)
++        if not isinstance(allow_token_over_http, bool):
++            raise ValueError(_NO_BOOL)
+         # The upper bound refuses infinity and an int too large for a clock; nan fails both.
+         if (
+             isinstance(timeout, bool)
+@@ -381,6 +398,9 @@
+             (self._read_token, (ValueError,), _NO_TOKEN.get(auth_mode)),
+             (self._load_certificates, (OSError,), _NO_CERTIFICATES),
+             (self._try_url, (httpx.InvalidURL, ValueError), _NO_URL),
++            (lambda: self._refuse(not self._web), (ValueError,), _SCHEME),
++            (lambda: self._refuse(auth_mode == "bearer" and self._login), (ValueError,), _LOGIN),
++            (lambda: self._refuse(self._plain and not allow_token_over_http), (ValueError,), _PLAIN),
+             (self._http, (httpx.InvalidURL, ValueError, ImportError), _NO_PROXY),  # the URL was good
+         )
+         for step, expected, reason in steps:
+@@ -411,11 +431,17 @@
+         url = self._http(trust_env=False).build_request("GET", "/health").url
+         if not 0 <= (url.port or 0) <= 65535:
+             raise httpx.InvalidURL("")
+-        web = url.scheme in ("http", "https")
++        web = self._web = url.scheme in ("http", "https")
++        self._login = bool(url.username or url.password)
+         self._nowhere = web and not url.host and bool(self._credential.headers())
+         # No proxy setting is asked for then, so a broken one does not matter, and no proxy gets the token.
+         self._direct = self._nowhere or (web and _is_this_machine(url.host))
+         self._localhost = web and url.host == "localhost"
++        self._plain = url.scheme == "http" and not self._direct
++
++    def _refuse(self, wrong: bool) -> None:
++        if wrong and self._credential.headers():
++            raise ValueError
+ 
+     def _http(self, *, trust_env: bool = True) -> httpx.AsyncClient:
+         """An HTTP client for one request.
