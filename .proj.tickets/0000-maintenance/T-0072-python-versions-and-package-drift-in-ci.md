@@ -3,7 +3,7 @@ id: T-0072
 title: CI covers Python 3.13 and later, and notices when a package it depends on moves
 epic: 0000-maintenance
 status: todo
-blocked_by: []
+blocked_by: [T-0084]
 lightweight_reason: Workflow changes and their tests, and a lower bound in a dependency declaration; no change to cantus/ runtime behaviour or public API. Stage 7 runs, because workflows and pyproject.toml change.
 ---
 
@@ -25,6 +25,10 @@ Release 0.7.2 (T-0075) added the rest, gate 1's rows on CI and packages in `.pro
 2. A weekly run of `tests/tui` and `tests/serve` with the newest versions; the memory tests on a macOS job.
 3. `h11>=0.16` in the `serve` extra; `persist-credentials: false` in every workflow that runs a checkout, with the guard test over all of them.
 4. After those pass: the install pages say which Python to choose and how (`uv venv --python …`), and that `runtime` does not install on 3.15.
+
+5. Added on 2026-12-29 by the brief of the coordinating session: the record of the Python decision of 2026-12-26
+   (`.proj.specs/_reports/python-version-2026-12/`) and ADR-0019 with its sixth point. Decided the same day by the committee
+   (`.proj.specs/_reports/committee-2026-12-29-t-0072/`): the classifiers name 3.13 once its checks pass; the weekly run is the whole suite.
 
 `pillow` 13.1.0, planned upstream for 2027-01-02, makes the audit fail on purpose: its entries in `supply-chain.yml` are then deleted or rewritten, here or before.
 
