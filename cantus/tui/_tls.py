@@ -65,7 +65,8 @@ class Threads:
                 with suppress(RuntimeError):  # the loop is closed: the program has left
                     loop.call_soon_threadsafe(tell, outcome)
 
-            # A daemon, and no pool: Python waits for any other thread when it ends.
+            # A daemon, and no pool: Python waits for any other thread when it ends. It can still be at work then, and a
+            # crash was seen (T-0080); `cantus.cli._command` looks for the thread by its name.
             thread = threading.Thread(target=work, name="cantus-tui-tls", daemon=True)
             try:
                 thread.start()
