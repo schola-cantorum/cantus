@@ -9,7 +9,12 @@ forward-compatible path to Vertex AI in v0.3+.
 `generate_content` takes `model`, `contents` and `config`, nothing else. The
 system prompt (extracted by `to_google_messages()`), the tools and every
 generation argument, such as `temperature`, go into `config`. A caller's own
-`config=` is merged with them: what the call names wins over it. Tool use is content-block-shaped (`function_call` /
+`config=` is merged with them, field by field: a field that the call names
+replaces the one in `config` as a whole. A Python function in `tools=` is
+offered to the model but not run: `chat()` returns the call. The SDK runs it
+only when the caller's `config` has `automatic_function_calling`.
+
+Tool use is content-block-shaped (`function_call` /
 `function_response` parts); the translator hides that.
 """
 
@@ -98,7 +103,13 @@ def _merged_config(own: Any, named: dict[str, Any]) -> Any:
     from google.genai import types
 
     config = types.GenerateContentConfig
+    known = {name for field, info in config.model_fields.items() for name in (field, info.alias)}
+    if unknown := sorted(named.keys() - known):
+        # Said here, because pydantic's message shows the value, which can be a misplaced key.
+        raise TypeError(f"Gemini's generate_content has no such argument: {', '.join(unknown)}")
     fields: dict[str, Any] = {}
     for part in (config.model_validate(own or {}), config.model_validate(named)):
         fields.update({name: getattr(part, name) for name in part.model_fields_set})
+    if "tools" in named:
+        fields.setdefault("automatic_function_calling", {"disable": True})
     return config.model_validate(fields)

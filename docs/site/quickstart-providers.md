@@ -123,6 +123,8 @@ model = ChatModelAsHandle(load_chat_model("anthropic/claude-sonnet-5-5"))  # und
 print("anthropic:", ask(model))
 ```
 
+cantus tests this against a stand-in for the API on one computer; nobody has tried it with a real key yet.
+
 ### Google Gemini
 
 ```bash
@@ -134,7 +136,9 @@ model = ChatModelAsHandle(load_chat_model("google/gemini-3.6-flash"))  # under d
 print("google:", ask(model))
 ```
 
-The `google` extra installs the `google-genai` SDK, and the key comes from Google AI Studio. cantus has not been tried with this model and a real key yet.
+cantus tests this against a stand-in for the API on one computer; nobody has tried it with a real key yet.
+
+The `google` extra installs the `google-genai` SDK, and the key comes from Google AI Studio.
 
 ### Groq
 

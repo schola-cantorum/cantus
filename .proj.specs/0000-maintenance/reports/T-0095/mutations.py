@@ -25,6 +25,13 @@ CASES: dict[str, tuple[Path, str, str, str]] = {
     "Gemini: the caller's dict is changed": (GEMINI, "    fields: dict[str, Any] = {}\n", "    fields: dict[str, Any] = {}\n    if isinstance(own, dict):\n        own.clear()\n", "config_for_gemini_is_merged[dict"),
     "Gemini: system text beside config": (GEMINI, 'named["system_instruction"] = system', 'request["system_instruction"] = system', "readme_way_works_with_gemini"),
     "Gemini: tools left out": (GEMINI, "        if tools:\n", "        if False:\n", "gemini_gets_each_of_them_alone[tools"),
+    "Gemini: wrong model": (GEMINI, '{"model": self.model_id, "contents"', '{"model": "gemini-x", "contents"', "readme_way_works_with_gemini"),
+    "Gemini: model= in the call is ignored": (GEMINI, "        request.update({k: named.pop(k) for k in", "        _ = ({k: named.pop(k) for k in", "model_and_contents"),
+    "Gemini: an unknown name goes to pydantic": (GEMINI, "    if unknown := sorted(named.keys() - known):", "    if unknown := []:", "refused_without_its_value"),
+    "Gemini: aliases are unknown": (GEMINI, "for name in (field, info.alias)}", "for name in (field,)}", "refused_without_its_value"),
+    "Gemini: the SDK runs functions": (GEMINI, '    if "tools" in named:\n', "    if False:\n", "offered_and_not_run"),
+    "Gemini: never, whatever config says": (GEMINI, 'fields.setdefault("automatic_function_calling", {"disable": True})', 'fields["automatic_function_calling"] = {"disable": True}', "when_the_callers_config_asks"),
+    "reader: no finish reason": (READER, 'cand.get("finish_reason") or "STOP"', 'cand.get("finish_reason", "STOP")', "answers_of_gemini_are_read[no reason"),
     "reader: input count None": (READER, '"prompt_token_count") or 0', '"prompt_token_count")', "answers_of_gemini_are_read[no counts"),
     "reader: output count None": (READER, '"candidates_token_count") or 0', '"candidates_token_count")', "answers_of_gemini_are_read[cut off while thinking"),
     "reader: another part": (READER, "        elif fc is not None:\n", "        else:\n", "answers_of_gemini_are_read[neither text nor call"),
@@ -37,7 +44,7 @@ CASES: dict[str, tuple[Path, str, str, str]] = {
     "bridge: a warning at every reason": (BRIDGE, 'if response.stop_reason == "max_tokens":', "if True:", "another_reason"),
 }
 commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-print(f"commit {commit}, {platform.platform()}, Python {platform.python_version()}, anthropic {version('anthropic')}, google-genai {version('google-genai')}")
+print(f"commit {commit}, {platform.platform()}, Python {platform.python_version()}, anthropic {version('anthropic')}, google-genai {version('google-genai')}", flush=True)
 wrong = 0
 for name, (file, old, new, expected) in CASES.items():
     before = file.read_text()
@@ -52,5 +59,5 @@ for name, (file, old, new, expected) in CASES.items():
     hit = [f for f in failed if expected and expected in f]
     ok = bool(hit) if expected else not failed and " passed" in out[-1]
     wrong += not ok
-    print(f"{'as expected' if ok else 'WRONG      '} | {name} | {hit[0] if hit else 'none' if not failed else 'other: ' + failed[0]} | {out[-1].strip('= ')}")
+    print(f"{'as expected' if ok else 'WRONG      '} | {name} | {hit[0] if hit else 'none' if not failed else 'other: ' + failed[0]} | {out[-1].strip('= ')}", flush=True)
 sys.exit(bool(wrong))

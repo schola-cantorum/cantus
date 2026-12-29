@@ -125,6 +125,8 @@ final = result.stream[-1]  # FinalAnswerAction when the loop converged
 print(getattr(final, "answer", final))
 ```
 
+cantus 用本機的模擬 server 測過這個範例，還沒有人用真的 key 試過。
+
 Google Gemini（`uv pip install "cantus-agent[google]"`，並設定 `GOOGLE_API_KEY`；使用 `google-genai`，**非**舊版 `google-generativeai`）：
 
 ```python
@@ -136,6 +138,8 @@ result = agent.run("What is 17 plus 25?")
 final = result.stream[-1]  # FinalAnswerAction when the loop converged
 print(getattr(final, "answer", final))
 ```
+
+cantus 用本機的模擬 server 測過這個範例，還沒有人用真的 key 試過。
 
 Groq（`uv pip install "cantus-agent[groq]"`，並設定 `GROQ_API_KEY`）：
 

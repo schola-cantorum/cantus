@@ -29,13 +29,15 @@ ASK_BRIEFLY = [Message(role="system", content="be brief"), *ASK]
 
 
 class Provider(ThreadingHTTPServer):
-    """`answer`: what a request gets. `pieces`: what a streaming request gets. `bodies`: what was sent."""
+    """`answer`: what a request gets. `pieces`: what a streaming request gets, each with what stands before its data.
+    `bodies` and `paths`: what was sent, and to where."""
 
     def __init__(self) -> None:
         super().__init__(("127.0.0.1", 0), _Handler)
         self.answer: dict[str, Any] = {}
         self.pieces: list[tuple[str, dict[str, Any]]] = []
         self.bodies: list[dict[str, Any]] = []
+        self.paths: list[str] = []
 
     @property
     def url(self) -> str:
@@ -55,16 +57,17 @@ class _Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         body = json.loads(self.rfile.read(int(self.headers["content-length"])))
         self.server.bodies.append(body)
+        self.server.paths.append(self.path.split("?")[0])
         if body.get("stream") or ":stream" in self.path:
             kind = "text/event-stream"
-            text = "".join(f"{f'event: {name}' + chr(10) if name else ''}data: {json.dumps(data)}\r\n\r\n" for name, data in self.server.pieces)
+            answer = "".join(f"{name}data: {json.dumps(data)}\r\n\r\n" for name, data in self.server.pieces)
         else:
-            kind, text = "application/json", json.dumps(self.server.answer)
+            kind, answer = "application/json", json.dumps(self.server.answer)
         self.send_response(200)
         self.send_header("content-type", kind)
-        self.send_header("content-length", str(len(text.encode())))
+        self.send_header("content-length", str(len(answer.encode())))
         self.end_headers()
-        self.wfile.write(text.encode())
+        self.wfile.write(answer.encode())
 
 
 @pytest.fixture
@@ -72,6 +75,7 @@ def provider(monkeypatch: pytest.MonkeyPatch) -> Iterator[Provider]:
     for name in list(os.environ):
         if "PROXY" in name.upper() or name.startswith(("ANTHROPIC_", "GOOGLE_", "GEMINI_")):
             monkeypatch.delenv(name)
+    monkeypatch.setenv("NO_PROXY", "*")  # nor a proxy from the settings of the system
     with Provider() as server:
         threading.Thread(target=server.serve_forever, args=[0.01], daemon=True).start()
         yield server
@@ -105,7 +109,7 @@ def claude_streams(*texts: str) -> list[tuple[str, dict[str, Any]]]:
         {"type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": None}, "usage": {"output_tokens": 2}},
         {"type": "message_stop"},
     ]
-    return [(piece["type"], piece) for piece in pieces]
+    return [(f"event: {piece['type']}\r\n", piece) for piece in pieces]
 
 
 def run_agent(model: ChatModel, system: str | None) -> list[Any]:
@@ -122,8 +126,10 @@ def test_the_readme_way_works_with_claude(provider: Provider, system: str | None
     [event] = run_agent(claude(provider), system)
 
     assert isinstance(event, FinalAnswerAction) and event.answer == "ok"
-    assert provider.body.get("system") == system
-    assert provider.body["max_tokens"] == 16_000
+    assert json.loads(provider.body["messages"][0]["content"])["query"] == "hi"
+    assert {k: v for k, v in provider.body.items() if k != "messages"} == {
+        "model": "claude-sonnet-5-5", "max_tokens": 16_000, **({"system": system} if system else {})
+    }  # fmt: skip
 
 
 def test_claude_streams_without_max_tokens(provider: Provider) -> None:
@@ -185,7 +191,7 @@ def gemini_streams(*answers: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]
     return [("", answer) for answer in answers]
 
 
-def talk(model: ChatModel, how: str, messages: list[Message], **kwargs: Any) -> None:
+def talk(model: ChatModel, how: str, messages: list[Message], /, **kwargs: Any) -> None:
     if how == "chat":
         model.chat(messages, **kwargs)
     else:
@@ -215,6 +221,7 @@ def test_the_readme_way_works_with_gemini(provider: Provider, system: str | None
 
     assert isinstance(event, FinalAnswerAction) and event.answer == "ok"
     assert system_of(provider.body) == system
+    assert provider.paths == ["/v1beta/models/gemini-3.6-flash:generateContent"]
 
 
 @CHAT_AND_STREAM
@@ -262,6 +269,53 @@ def test_the_callers_config_for_gemini_is_merged(ok: Provider, how: str, form: s
     assert repr(own) == before
 
 
+@CHAT_AND_STREAM
+def test_model_and_contents_can_still_be_given_in_the_call(ok: Provider, how: str) -> None:
+    talk(gemini(ok), how, ASK, model="other", contents="hello", temperature=0.5)
+
+    assert ok.paths[0].startswith("/v1beta/models/other:")
+    assert ok.body["contents"][0]["parts"] == [{"text": "hello"}]
+
+
+@CHAT_AND_STREAM
+def test_an_argument_that_gemini_does_not_know_is_refused_without_its_value(ok: Provider, how: str) -> None:
+    with pytest.raises(TypeError, match="api_key, temprature") as caught:
+        talk(gemini(ok), how, ASK, temprature=1, api_key="a-secret", topP=0.9)
+
+    assert "a-secret" not in str(caught.value) and "topP" not in str(caught.value)
+    assert ok.bodies == []
+
+
+def function_named_add(ran: list[int]) -> Any:
+    def add(a):  # type: ignore[no-untyped-def]
+        """Add."""
+        ran.append(a)
+        return a
+
+    add.__annotations__ = {"a": int, "return": int}  # not as text, which the SDK cannot read
+    return add
+
+
+def test_a_python_function_among_the_tools_is_offered_and_not_run(provider: Provider) -> None:
+    ran: list[int] = []
+    provider.answer = gemini_says(CALL)
+    model = gemini(provider)
+    got = model.chat(ASK, tools=[function_named_add(ran)])
+
+    assert (ran, got.message.tool_calls, got.stop_reason) == ([], A_CALL, "tool_use")
+    assert provider.body["tools"][0]["functionDeclarations"][0]["name"] == "add"
+
+
+def test_the_sdk_runs_functions_when_the_callers_config_asks_for_it(provider: Provider) -> None:
+    ran: list[int] = []
+    provider.answer = gemini_says(CALL)
+    config = {"automatic_function_calling": {"maximum_remote_calls": 2}}
+
+    gemini(provider).chat(ASK, tools=[function_named_add(ran)], config=config)
+
+    assert ran == [1, 1]
+
+
 CALL = {"functionCall": {"name": "add", "args": {"a": 1}}}
 CODE = {"executableCode": {"language": "PYTHON", "code": "1"}}
 THOUGHT = {"text": "a plan", "thought": True}
@@ -275,6 +329,7 @@ A_CALL = [ToolCall(id="add", name="add", arguments={"a": 1})]
         pytest.param(gemini_says({"text": "a"}, {"text": "b"}), ("ab", [], "end_turn", 3, 2), id="text"),
         pytest.param(gemini_says(finish="MAX_TOKENS", promptTokenCount=3, thoughtsTokenCount=7), ("", [], "max_tokens", 3, 0), id="cut off while thinking"),
         pytest.param(gemini_says({"text": "ok"}, thoughtsTokenCount=7), ("ok", [], "end_turn", 0, 0), id="no counts"),
+        pytest.param({"candidates": [{"content": {"parts": [{"text": "ok"}]}}], "usageMetadata": {}}, ("ok", [], "end_turn", 0, 0), id="no reason"),
         pytest.param(gemini_says({"text": "a"}, CODE, {"text": "b"}), ("ab", [], "end_turn", 3, 2), id="neither text nor call"),
         pytest.param(gemini_says(THOUGHT, {"text": "ok"}), ("ok", [], "end_turn", 3, 2), id="a thought"),
         pytest.param(gemini_says(CALL), ("", A_CALL, "tool_use", 3, 2), id="a call"),
@@ -366,5 +421,5 @@ def test_another_reason_to_stop_does_not_warn(provider: Provider, stop: str) -> 
     provider.answer = claude_says(text("ok"), stop=stop)
 
     with warnings.catch_warnings():
-        warnings.simplefilter("error")
+        warnings.filterwarnings("error", message="The model's answer")
         assert ChatModelAsHandle(claude(provider)).generate("hi") == "ok"

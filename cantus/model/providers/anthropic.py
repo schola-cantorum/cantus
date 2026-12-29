@@ -7,7 +7,7 @@ shapes (`type: "tool_use"` / `type: "tool_result"`) — the translator hides
 that from callers; cantus `Message` + `ToolCall` are the API.
 
 `max_tokens` is required by the Anthropic API. When the caller passes none,
-the adapter sends 16,000: thinking counts toward it, and the SDK refuses more
+the adapter sends 16,000: thinking counts toward it, and newer SDKs refuse more
 than 21,333 without streaming.
 """
 
