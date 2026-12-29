@@ -35,7 +35,7 @@ tests fail); `0.8.0.dev0` in one file only (the test of equality fails); `0.8.0.
 |---|---|---|
 | `release.yml` | **Checks no version.** A published GitHub release, or a run by hand with target `pypi`, would build what the commit says and offer it for upload; only the user's click on the `pypi` environment is left. `twine check` accepts a development version. It does not compare the tag with the version either | T-0093 |
 | ADR-0013, `DOCS_RELEASE_SIGNOFF.md` | Neither says that a release is a plain `X.Y.Z`. T-0079 adds a point, "Check the version markers", for the version to be released | T-0093 |
-| `tests/docs/test_migration_guide.py`, `test_migration_guide_0_7_2.py` | 11 tests that run the blocks of the two guides are skipped: they compare with 0.7.0 to 0.7.2 on purpose | nothing; the same happens with any later release |
+| `tests/docs/test_migration_guide.py`, `test_migration_guide_0_7_2.py` | 10 tests that run the blocks of the newer guide are skipped, as the one of the older guide is with 0.7.2 already: they compare the version on purpose | nothing; the same happens with any later release |
 | README, `llms.txt`, `SECURITY.md`, the pages | They name the released version, and no test compares them with the package | nothing; right during development, checked at a release (T-0079, question 9) |
 | `scripts/smoke_install.sh` | accepts the form; the module and the distribution report the same version | nothing |
 | `cross-platform-install.yml` | its tag pattern `v*.*.*` also fits `v0.8.0.dev0`; it only tests | nothing |
@@ -48,16 +48,20 @@ It is **T-0093**, with stage 7, after T-0072 and before the first merge of epic 
 `DOCS_RELEASE_SIGNOFF.md`. This ticket takes no protection of `release.yml` away, because there is none: a development version only made `main` red, which the
 upload does not ask for.
 
-# Coverage report (provisional until CI)
+# Coverage report
 
 | Seam | Tests | Measured coverage | Criterion | Uncovered, and why |
 |---|---|---|---|---|
-| the form (1) | 4 | red with the old pattern for both development versions, green with the new one | 1 | – |
-| the form (2) | 20 | five mutations of the pattern, each caught: `mutations.txt` | 2 | – |
-| the versions of the package (3) | 3 | `0.8.0rc1` in both files fails both version tests; `0.8.0.dev0` in one file fails the test of equality; in both files nothing fails: `mutations.txt` | 1, 3 | – |
+| the form (1) | 4 | `mutations.txt`: without `.devN`, as before, both development versions are refused | 1 | – |
+| the form (2) | 20 | five mutations of the pattern, each caught | 2 | – |
+| the versions of the package (3) | 3 | `0.8.0rc1` in both files fails both version tests; `0.8.0.dev0` in one file fails the test of equality; in both files nothing fails | 1, 3 | – |
 
-**Python 3.10** (macOS, 3.10 environment with `dev` and `serve`): `tests/test_public_api.py` 62 passed; `tests/test_distribution_config.py` is skipped as before.
+**Python 3.10** (macOS, `3a59593`, `dev` and `serve` installed): `tests/test_public_api.py` runs, 62 passed; `tests/test_distribution_config.py` is skipped as before.
+CI on the pull request runs it on Linux, and with it the whole suite at `0.7.2`.
+
+**Whole suite with `0.8.0.dev0`** (criterion 1), this ticket together with T-0083, macOS, Python 3.13.14: 5293 passed, 15 skipped, none failed; of these the 1673 of
+`tests/tui` ran on the first version of the change. T-0083 is needed for that on a busy computer: the old interrupt test can fail by itself.
 
 **Stage 8**, macOS arm64, Python 3.13.14: the wheel of `7246102` with `0.8.0.dev0`, installed with `serve` in a fresh environment outside the checkout.
-`cantus` is imported from `site-packages`, distribution and module both say `0.8.0.dev0`, and a real `cantus serve` answers
-`GET /health` with `{"status":"ok","cantus_version":"0.8.0.dev0"}`.
+`cantus` is imported from `site-packages`, distribution and module both say `0.8.0.dev0`, and a real `cantus serve --port 0` answers
+`GET /health` with `{"status":"ok","cantus_version":"0.8.0.dev0"}` and ends with status 0 after SIGINT.

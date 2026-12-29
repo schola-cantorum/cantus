@@ -2,7 +2,7 @@
 id: T-0082
 title: The version tests accept a development version X.Y.Z.devN
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: []
 lightweight_reason: Tests only; nothing under cantus/, no workflow and no dependency declaration, so stage 7 does not run.
 ---
@@ -29,3 +29,7 @@ lightweight_reason: Tests only; nothing under cantus/, no workflow and no depend
 epic 0003 開工後，`main` 的版本會是 `0.8.0.dev0`，意思是「0.8.0 的開發中版本」。現在有兩個測試只認得 `0.7.2` 這種正式版號，會因此失敗。這張票讓它們也接受開發版號，其他寫法照樣拒絕。正式發佈應該只用 `X.Y.Z`，但目前沒有任何檢查會擋下開發版被誤發到 PyPI；委員會決定在發佈流程加一道檢查，由 T-0093 處理。
 
 ## Comments
+
+- 2026-12-29: the test plan was settled by the committee that the user named. Stages 5, 6 and 8 are done: `.proj.specs/0000-maintenance/reports/T-0082/`
+  (`test-plan.md` with the coverage report and stage 8, `stage6.md`, `mutations.txt`).
+- Nothing stops a development version from being published until T-0093 lands. That has to be before the first merge of epic 0003.
