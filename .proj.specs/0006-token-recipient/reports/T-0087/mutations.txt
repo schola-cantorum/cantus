@@ -1,0 +1,134 @@
+commit v0.7.2-32-g2d5c71139-dirty, darwin, Python 3.13.14, textual 8.2.8, rich 14.2.0
+
+caught       row 1          a host that begins like the address is this computer (24 failed, 96 passed, 298 deselected)
+             E AssertionError: assert FetchResult(ok=False, data=None, error='ConnectError: [Errno 8] no such name', status=None) == 'a token is not sent over http:// to another compu
+caught       row 1, 11      the check comes after the proxy settings (121 failed, 9 passed, 288 deselected)
+             E httpx.InvalidURL: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system
+caught       row 2          the permission is for an address and no name (4 failed, 2 passed, 412 deselected)
+             E AssertionError: assert 'a token is not sent over http:// to another computer, because others on the way can read it; for a server on this com...0.0.1 and its port, else
+caught       row 2          the permission is for `bearer` only (3 failed, 3 passed, 412 deselected)
+             E AssertionError: assert 'a token is not sent over http:// to another computer, because others on the way can read it; for a server on this com...0.0.1 and its port, else
+caught       row 3          the mode is looked at and not the token (4 failed, 6 passed, 408 deselected)
+             E AssertionError: assert 'a token is not sent over http:// to another computer, because others on the way can read it; for a server on this com...0.0.1 and its port, else
+caught       row 4          only 127.0.0.1 is this computer (4 failed, 12 passed, 402 deselected)
+             E AssertionError: assert 'a token is not sent over http:// to another computer, because others on the way can read it; for a server on this com...0.0.1 and its port, else
+caught       row 4          the permission brings the proxy back for this computer (8 failed, 8 passed, 402 deselected)
+             E assert (0, [Peer(rea...ed=0)], [], 3) == (1, [], [], 0)
+caught       row 4          `https` needs the permission too (2 failed, 2 passed, 414 deselected)
+             E AssertionError: assert 'a token is not sent over http:// to another computer, because others on the way can read it; for a server on this com...0.0.1 and its port, else
+caught       row 4          the proxy gets the headers of the client (4 failed, 414 deselected)
+             E AssertionError: assert (True and 'db852765fbfd73830803506f' not in 'CONNECT ser...506f\r\n\r\n'
+caught       row 5          `ws` and `wss` are let through (28 failed, 64 passed, 326 deselected)
+             E AssertionError: assert FetchResult(ok=False, data=None, error='ConnectError: [Errno 8] no such name', status=None) == 'url has to begin with http:// or https:// when a
+caught       row 6          SCHEME without a token (30 failed, 388 deselected)
+             E AssertionError: url has to begin with http:// or https:// when a token is used
+caught       row 7          an empty host is another computer (8 failed, 12 passed, 398 deselected)
+             E + where False = isinstance('a token is not sent over http:// to another computer, because others on the way can read it; for a server on this com...0.0.1 and its port,
+caught       row 7          the same, for the command (1 failed, 1 passed, 107 deselected)
+             E AssertionError: cantus tui: error: a token is not sent over http:// to another computer, because others on the way can read it; for a server on this computer use http:/
+caught       row 8          only a password counts as a login (12 failed, 24 passed, 382 deselected)
+             E AssertionError: assert FetchResult(ok=True, data={}, error=None, status=200) == 'url holds a user name or password, which is sent in the same header as the bearer token
+caught       row 9          LOGIN beside an API key too (1 failed, 5 passed, 412 deselected)
+             E AssertionError: assert 'url holds a user name or password, which is sent in the same header as the bearer token and would replace it; take it out of the address, or use
+caught       row 10         whatever counts as true is a yes (30 failed, 388 deselected)
+             E - allow_token_over_http has to be True or False
+caught       row 10         the mode in any case of letters (6 failed, 10 passed, 402 deselected)
+             E - auth_mode has to be "none", "bearer" or "api-key"
+caught       row 10         only a plain `str` is a mode (1 failed, 23 deselected)
+             E ValueError: auth_mode has to be "none", "bearer" or "api-key"
+caught       row 11         BOOL before MODE (1 failed, 9 passed, 408 deselected)
+             E + allow_token_over_http has to be True or False
+caught       row 11         `timeout` before BOOL (1 failed, 9 passed, 408 deselected)
+             E + timeout has to be a finite number of seconds above 0
+caught       row 11         SCHEME before the URL (1 failed, 9 passed, 408 deselected)
+             E AssertionError: assert 'url holds a ...rver and here' == 'url has to b...token is used'
+caught       row 11         LOGIN before SCHEME (1 failed, 9 passed, 408 deselected)
+             E AssertionError: assert 'url holds a ...rver and here' == 'url has to b...token is used'
+caught       row 11         PLAIN before LOGIN (1 failed, 9 passed, 408 deselected)
+             E + a token is not sent over http:// to another computer, because others on the way can read it; for a server on this computer use http://127.0.0.1 and its port, else htt
+caught       row 11         `run_tui` looks at the interval first (3 failed, 415 deselected)
+             E ValueError: poll_interval has to be a finite number of seconds, at least 0.01
+caught       row 12         PLAIN is not known as a reason (2 failed, 107 deselected)
+             E AssertionError: assert '╭───────────..._http=True)\n' == 'cantus tui: ..._http=True)\n'
+caught       row 12         MODE is not known as a reason (1 failed, 108 deselected)
+             E assert '╭───────────...r "api-key"\n' == 'cantus tui: ...r "api-key"\n'
+caught       row 12         the option is not named in SCHEME and LOGIN (4 failed, 105 deselected)
+             E - cantus tui: error: --url has to begin with http:// or https:// when a token is used
+caught       row 13         the app does not hand it on (2 failed, 416 deselected)
+             E ValueError: a token is not sent over http:// to another computer, because others on the way can read it; for a server on this computer use http://127.0.0.1 and its port
+caught       row 13         `run_tui` does not (2 failed, 416 deselected)
+             E IndexError: list index out of range
+caught       row 13         nor does what runs the app (4 failed, 2 passed, 412 deselected)
+             E IndexError: list index out of range
+caught       row 13         nor does the command (2 failed, 416 deselected)
+             E IndexError: list index out of range
+caught       row 13         an app with a client looks at the mode (1 failed, 417 deselected)
+             E ValueError
+caught       row 14         a variable switches it on (1 failed, 2 passed, 45 deselected)
+             E assert [True] == [False]
+caught       row 15         redirects are followed (2 failed, 416 deselected)
+             E AssertionError: assert FetchResult(o...e, status=200) == FetchResult(o...', status=302)
+caught       row 15         the id of a run goes into the URL as it is (6 failed, 45 passed)
+             E AssertionError: assert [b'/introspection/x?y'] == [b'/introspec...3Fy%23z%252F']
+caught       row 16         the page has another text for PLAIN (1 failed, 55 deselected)
+             E AssertionError: docs/site/tui.md
+caught       row 16         the command of the page lacks the option (1 failed, 55 deselected)
+             E AssertionError: assert '```bash\ncantus tui --url http://192.168.1.20:8765 --auth-mode bearer --allow-token-over-http\n```' in '# `cantus tui` — 終端機觀測儀表板\n\n`cantus tui
+caught       row 16         the page does not say how to write one slash right (1 failed, 55 deselected)
+             E Left contains one more item: 'write `http://127.0.0.1:8765`'
+caught       row 16         the older warning on names lost its version (1 failed, 55 deselected)
+             E assert '從 0.7.3 起，只有加了 `--allow-token-over-http`，token 才會經由 `http://` 送到別台電腦' in '> - **送到同一個名稱的別的位址。** `http://` 網址裡寫的是主機名稱時，名稱指向哪裡，token 就送到哪裡。`localhost` 以外的名稱，TUI 每
+caught       row 17         `--poll-interval` has no lower bound (27 failed, 21 deselected)
+             E Failed: DID NOT RAISE SystemExit
+caught       row 17         `SSL_CERT_FILE` is not read (4 failed, 514 deselected)
+             E Failed: DID NOT RAISE BaseException
+caught       row 17         a folder of certificates has to exist (1 failed, 417 deselected)
+             E FileNotFoundError: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR
+caught       row 20         a text repeats the URL (6 failed, 512 deselected)
+             E Use -v to get more diff and {'password', 'user'} == set()
+caught       row 21         a host under `localhost` is this computer (1 failed, 21 passed, 2 deselected)
+             E AssertionError: assert True is False
+caught       row the old tests a crash is refused in place of the failure meant (1 failed, 108 deselected)
+             E AssertionError: assert ('Traceback' in '╭───────────────────────────────────────────────────────────────────────────────── Traceback (most recent call last) ...1 and it
+
+The same tests without a change:
+control      tests/tui/test_no_token_over_http.py -k 'does_not_go_over_http' (120 passed, 298 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'does_not_go_over_http or mistakes' (130 passed, 288 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'with_the_permission' (6 passed, 412 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'without_a_token_nothing' (10 passed, 408 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'this_computer_needs' (16 passed, 402 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'https_needs' (4 passed, 414 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'needs_http_or_https or another_scheme' (92 passed, 326 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'any_scheme_makes' (30 passed, 388 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'without_a_host' (20 passed, 398 deselected)
+control      tests/tui/test_crash.py -k 'one_slash' (2 passed, 107 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'login_beside' (36 passed, 382 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'sent_of_a_login' (6 passed, 412 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'true_or_false' (30 passed, 388 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'unknown_mode' (16 passed, 402 deselected)
+control      tests/tui/test_this_machine.py -k 'modes_of_cantus_serve' (1 passed, 23 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'mistakes' (10 passed, 408 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'keeps_its_place' (3 passed, 415 deselected)
+control      tests/tui/test_crash.py -k 'one_line and plain' (2 passed, 107 deselected)
+control      tests/tui/test_crash.py -k 'one_line and mode' (1 passed, 108 deselected)
+control      tests/tui/test_crash.py -k 'one_line and (scheme or login)' (4 passed, 105 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'entry_point and CantusTUI and True' (2 passed, 416 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'entry_point and run_tui and True' (2 passed, 416 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'entry_point and True' (6 passed, 412 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'entry_point and command and True' (2 passed, 416 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'beside_a_client' (1 passed, 417 deselected)
+control      tests/tui/test_cli_tui.py -k 'off_until' (3 passed, 45 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'redirect_does_not' (2 passed, 416 deselected)
+control      tests/tui/test_client.py -k '' (51 passed)
+control      tests/docs/test_tui_page.py -k 'why_the_tui and plain' (1 passed, 55 deselected)
+control      tests/docs/test_tui_page.py -k 'class_server and zh' (1 passed, 55 deselected)
+control      tests/docs/test_tui_page.py -k 'explains_a_token and not zh' (1 passed, 55 deselected)
+control      tests/docs/test_tui_page.py -k 'older_warnings and zh' (1 passed, 55 deselected)
+control      tests/tui/test_cli_tui.py -k 'cannot_work' (27 passed, 21 deselected)
+control      tests/tui/test_no_secret.py -k 'certificates_that_cannot' (4 passed, 514 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'folder_of_certificates' (1 passed, 417 deselected)
+control      tests/tui/test_no_secret.py -k 'refusal_shows' (6 passed, 512 deselected)
+control      tests/tui/test_this_machine.py -k 'rule_for_this_computer' (22 passed, 2 deselected)
+control      tests/tui/test_crash.py -k 'depend and sending' (1 passed, 108 deselected)
+
+45 of 45 caught, 38 of 38 controls pass
