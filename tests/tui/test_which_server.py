@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import functools
+import ipaddress
 import secrets
 import socket
 import struct
@@ -404,7 +405,10 @@ LISTENERS: dict[str, tuple[loopback.Script | None, tuple[str, ...]]] = {
     "no HTTP": (speaks_no_http, ("RemoteProtocolError",)),
     "silent": (says_nothing, ("timed out",)),
 }
-NO_SOCKET = OSError(24, "no socket left")
+
+
+def no_socket() -> OSError:
+    return OSError(24, "no socket left")
 
 
 @pytest.mark.parametrize("way", [*LISTENERS, "no socket", "an odd error"])
@@ -420,7 +424,7 @@ async def test_after_anything_but_a_refusal_the_other_address_is_never_asked(way
                 with pytest.raises(Exception, match="RuntimeError at "):
                     await client.health()
             elif way == "no socket":
-                calls.steps[A] = [fails(NO_SOCKET)]
+                calls.steps[A] = [fails(no_socket())]
                 assert (await client.health()).error == "ConnectError: All connection attempts failed"
             else:
                 script, errors = LISTENERS[way]
@@ -451,7 +455,7 @@ async def handles_a_refusal_and_fails(connect: Connect) -> Any:
     try:
         raise refused()
     except ConnectionRefusedError:
-        raise NO_SOCKET  # noqa: B904 - not ``from``: this is the point
+        raise no_socket()  # noqa: B904 - not ``from``: this is the point
 
 
 @limited
@@ -476,8 +480,8 @@ async def test_a_deadline_at_the_other_address_decides_nothing(token: str, calls
         calls.steps[A] = [fails(refused(), after=0.7 * limit), fails(refused())]
         gate = asyncio.Event()
         calls.steps[B] = [waits(gate)]
-        loop.call_later(1.4 * limit, gate.set)
         async with client_for(f"http://localhost:{b.port}", "bearer", limit) as client:
+            loop.call_later(1.4 * limit, gate.set)
             started = loop.time()
             first = await client.health()
             took, heads = loop.time() - started, len(b.heads)
@@ -513,6 +517,30 @@ async def test_a_request_that_is_cancelled_decides_nothing(when: str, token: str
 
 
 @limited
+async def test_a_deadline_counts_although_the_caller_cancels_just_then(token: str, calls: Calls) -> None:
+    """Rows 9 and 10, stage 7: the deadline has ended the attempt, and nobody has been told yet."""
+    async with two_places() as (_, b), client_for(f"http://localhost:{b.port}", "bearer", 1.0) as client:
+        await b.listen()
+
+        async def meets_the_deadline(connect: Connect) -> Any:
+            try:
+                await asyncio.Event().wait()
+            except asyncio.CancelledError:
+                request.cancel()
+                for _ in range(3):  # until that has arrived at the client
+                    with contextlib.suppress(asyncio.CancelledError):
+                        await asyncio.sleep(0)
+                raise
+
+        calls.steps[A] = [meets_the_deadline, fails(refused())]
+        request = asyncio.ensure_future(client.health())
+        await asyncio.wait({request})
+        assert request.cancelled()
+        assert (await client.health()).error == "ConnectError: All connection attempts failed"
+    assert (calls.hosts, b.accepted) == ([A, A], 0)
+
+
+@limited
 async def test_what_one_client_reached_does_not_matter_to_another(token: str, calls: Calls) -> None:
     """Row 12."""
     async with two_places() as (a, b):
@@ -534,7 +562,7 @@ async def test_a_failure_at_the_other_address_is_the_result_and_decides_nothing(
         calls.steps[A] = [fails(refused()), fails(refused())]
         async with client_for(f"http://localhost:{b.port}", "bearer") as client:
             if way == "no socket":
-                calls.steps[B] = [fails(NO_SOCKET)]
+                calls.steps[B] = [fails(no_socket())]
                 assert (await client.health()).error == "ConnectError: All connection attempts failed"
             else:
                 script, errors = LISTENERS[way]
@@ -661,11 +689,13 @@ async def test_the_resolver_is_not_asked_for_localhost(answer: str, token: str, 
 @limited
 async def test_a_host_that_is_written_oddly(host: str, asked: list[str] | None, calls: Calls, monkeypatch: pytest.MonkeyPatch) -> None:
     """Rows 14 and 18: the address that is connected to; None: another computer, so the proxy is asked."""
-    calls.steps = {place: [fails(refused())] for place in (A, B, "127.8.9.10", "::ffff:127.0.0.1")}
+    calls.steps = {place: [fails(refused())] for place in (A, B, "127.8.9.10", "::ffff:127.0.0.1", "::ffff:7f00:1")}
     monkeypatch.setenv("HTTP_PROXY", f"http://{A}:9")
     async with client_for(f"http://{host}" if ":8765" in host else f"http://{host}:8765") as client:
         assert str((await client.health()).error).startswith("ConnectError: ")
-    assert calls.asked == ([(place, 8765) for place in asked] if asked else [(A, 9)])
+    # Python 3.10 writes a mapped address in another way.
+    seen = [(str(ipaddress.ip_address(place)), port) for place, port in calls.asked]
+    assert seen == ([(str(ipaddress.ip_address(place)), 8765) for place in asked] if asked else [(A, 9)])
 
 
 @pytest.mark.skipif(sys.platform == "darwin", reason="macOS has 127.0.0.1 only")
@@ -709,7 +739,7 @@ async def test_nothing_more_is_sent_when_another_request_was_not_refused(other: 
             first = asyncio.ensure_future(client.health())
             assert str((await second).error).startswith("ConnectTimeout: ")
         else:
-            calls.steps[A] = [fails(refused())] + ([fails(NO_SOCKET)] if other == "fails" else [])
+            calls.steps[A] = [fails(refused())] + ([fails(no_socket())] if other == "fails" else [])
             first = asyncio.ensure_future(client.health())
             await calls.until(B)
             await a.listen(never_answers if other == "is only connected" else None)

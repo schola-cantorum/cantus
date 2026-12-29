@@ -336,12 +336,12 @@ class IntrospectionClient:
 
     Raises:
         ValueError: ``timeout`` is not a finite int or float above 0; the token of the mode cannot
-            be sent; ``url`` has a host or a character that cannot be encoded; or, for a server on another
-            computer, a proxy setting cannot be used.
-        httpx.InvalidURL: ``url`` cannot be parsed or its port is out of range, or, for a server on another
-            computer, the URL of a proxy cannot be parsed.
-        ImportError: For a server on another computer a SOCKS proxy is set, and the package httpx needs for it is
-            missing.
+            be sent; ``url`` has a host or a character that cannot be encoded; or a proxy setting cannot be
+            used.
+        httpx.InvalidURL: ``url`` cannot be parsed or its port is out of range, or the URL of a
+            proxy cannot be parsed.
+        ImportError: A SOCKS proxy is set, and the package httpx needs for it is missing.
+            Nothing about proxies is raised for an ``http`` or ``https`` URL of this computer.
         OSError: The certificates that ``SSL_CERT_FILE`` names cannot be loaded. A mistake in
             ``SSL_CERT_DIR`` raises nothing here; a request to an ``https`` server can fail later.
         RuntimeError: Something else failed, and what it was could not be told.
