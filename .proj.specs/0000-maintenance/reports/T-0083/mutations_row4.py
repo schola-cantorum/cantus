@@ -38,7 +38,7 @@ for name, (old, new) in CASES.items():
         CLI.write_text(original)
     failed = [x.split("::")[1].split(" - ")[0] for x in out if x.startswith("FAILED")]
     line = next((x[1:].strip()[:150] for x in out if x.startswith("E  ")), "")
-    ok = set(failed) == (set() if name == "control" else BOTH)
+    ok = set(failed) == (set() if name == "control" else BOTH) and (" passed" in out[-1] and "error" not in out[-1])
     wrong += not ok
     print(f"{'as expected' if ok else 'WRONG      '} | {name} | failed: {', '.join(failed) or 'none'} | {line} | {out[-1].strip('= ')}")
 sys.exit(bool(wrong))

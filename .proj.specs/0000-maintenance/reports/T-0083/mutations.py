@@ -2,7 +2,7 @@
 
 Each case runs the interrupt test in a test run with SIGINT as usual ("default") and ignored, as in a background job of a shell.
 `cantus/cli.py` is put back after each, but run it in a clone of its own: nothing else may use the checkout meanwhile.
-The last case takes row 2 out of the test and shows what then passes. Arguments: names of cases (default: all).
+The last case takes row 2 out of the test and shows what then passes. Arguments: names of cases (default: all); the last one always runs.
 """
 
 import signal

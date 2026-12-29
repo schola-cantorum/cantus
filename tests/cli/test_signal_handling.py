@@ -57,32 +57,33 @@ def test_keyboard_interrupt_exits_0():
             reader.join(TO_END)
         return "".join(lines)
 
-    with proc:
-        try:
-            reader.start()
-            port, limit = None, time.monotonic() + TO_ANSWER
-            while port is None and proc.poll() is None and time.monotonic() < limit:
-                time.sleep(0.05)
-                port = re.search(r"running on http://127\.0\.0\.1:(\d+)", "".join(lines))
-            assert port, f"cantus serve did not start; output={said()!r}"
-            first = _get_tools(port[1])
-            assert first == 200, f"no answer: {first}; output={said()!r}"
-            time.sleep(1)  # a server that ends by itself after an answer has the time to show it
-            second = _get_tools(port[1])
-            assert second == 200 and proc.poll() is None and "Shutting down" not in said(), (
-                f"the server ended before the signal: {second}; output={said()!r}"
-            )
+    try:
+        reader.start()
+        port, limit = None, time.monotonic() + TO_ANSWER
+        while port is None and proc.poll() is None and time.monotonic() < limit:
+            time.sleep(0.05)
+            port = re.search(r"running on http://127\.0\.0\.1:(\d+)", "".join(lines))
+        assert port, f"cantus serve did not start; output={said()!r}"
+        first = _get_tools(port[1])
+        assert first == 200, f"no answer: {first}; output={said()!r}"
+        time.sleep(1)  # a server that ends by itself after an answer has the time to show it
+        second = _get_tools(port[1])
+        assert second == 200 and proc.poll() is None and "Shutting down" not in said(), (
+            f"the server ended before the signal: {second}; output={said()!r}"
+        )
 
-            proc.send_signal(signal.SIGINT)
-            try:
-                status = proc.wait(timeout=TO_END)
-            except subprocess.TimeoutExpired:
-                pytest.fail(f"cantus serve did not end within {TO_END} s of SIGINT; output={said()!r}")
-            assert status == 0, f"expected status 0, got {status}; output={said()!r}"
-            assert "Application shutdown complete." in said(), f"no shutdown; output={said()!r}"
-            assert "Traceback" not in said(), f"a traceback; output={said()!r}"
-        finally:
-            if proc.poll() is None:
-                proc.kill()
-                proc.wait()
-            reader.join(TO_END)
+        proc.send_signal(signal.SIGINT)
+        try:
+            status = proc.wait(timeout=TO_END)
+        except subprocess.TimeoutExpired:
+            pytest.fail(f"cantus serve did not end within {TO_END} s of SIGINT; output={said()!r}")
+        assert status == 0, f"expected status 0, got {status}; output={said()!r}"
+        assert "Application shutdown complete." in said(), f"no shutdown; output={said()!r}"
+        assert "Traceback" not in said(), f"a traceback; output={said()!r}"
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait()
+        reader.join(TO_END)
+        if not reader.is_alive():  # closing waits for a reader; a process left behind would hold the pipe open
+            proc.stdout.close()

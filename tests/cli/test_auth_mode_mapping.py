@@ -47,10 +47,10 @@ def _no_op_serve_capturing_settings(captured: dict):
 
 def _assert_settings_with(settings: object, mode: str) -> None:
     # Looked up now: tests that reload `cantus.config` leave other classes there than this module imported.
-    import cantus.config
+    from cantus.config import AuthMode, Settings
 
-    assert isinstance(settings, cantus.config.Settings)
-    assert settings.auth_mode is cantus.config.AuthMode[mode]
+    assert isinstance(settings, Settings)
+    assert settings.auth_mode is AuthMode[mode]
 
 
 def _no_op_uvicorn_run(*args, **kwargs):
