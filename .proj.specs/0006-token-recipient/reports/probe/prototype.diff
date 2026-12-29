@@ -1,0 +1,565 @@
+diff --color -ru --exclude=__pycache__ base/cantus/cli.py proto/cantus/cli.py
+--- base/cantus/cli.py
++++ proto/cantus/cli.py
+@@ -206,6 +206,7 @@
+         default=2.0,
+         help="Seconds between automatic refresh ticks, at least 0.01 (default: 2.0).",
+     )
++    tui_parser.add_argument("--allow-token-over-http", action="store_true", help="prototype")
+     tui_parser.set_defaults(func=_cmd_tui)
+     return parser
+ 
+@@ -502,7 +503,7 @@
+ 
+     # This blocks in the Textual event loop until the user quits; it leaves
+     # KeyboardInterrupt uncaught so Textual can drive its own clean teardown.
+-    return _run_to_the_end(args.url, auth_mode=args.auth_mode, poll_interval=args.poll_interval)
++    return _run_to_the_end(args.url, auth_mode=args.auth_mode, poll_interval=args.poll_interval, allow_token_over_http=args.allow_token_over_http)
+ 
+ 
+ def main(argv: list[str] | None = None) -> int:
+diff --color -ru --exclude=__pycache__ base/cantus/tui/__init__.py proto/cantus/tui/__init__.py
+--- base/cantus/tui/__init__.py
++++ proto/cantus/tui/__init__.py
+@@ -42,6 +42,7 @@
+     *,
+     auth_mode: str = "none",
+     poll_interval: float = 2.0,
++    allow_token_over_http: bool = False,
+ ) -> None:
+     """Launch the cantus terminal dashboard against a running serve URL.
+ 
+@@ -60,12 +61,12 @@
+             found unusable, which one line on stderr says before anything is drawn; or the app crashed, and
+             Textual has printed the traceback. Nothing is raised when the user leaves.
+     """
+-    status = _run_to_the_end(url, auth_mode=auth_mode, poll_interval=poll_interval)
++    status = _run_to_the_end(url, auth_mode=auth_mode, poll_interval=poll_interval, allow_token_over_http=allow_token_over_http)
+     if status:
+         raise SystemExit(status)
+ 
+ 
+-def _run_to_the_end(url: str, *, auth_mode: str = "none", poll_interval: float = 2.0) -> int:
++def _run_to_the_end(url: str, *, auth_mode: str = "none", poll_interval: float = 2.0, allow_token_over_http: bool = False) -> int:
+     """Run the dashboard until it ends; its exit status, 0 when the user left.
+ 
+     The CLI returns it from ``main()``, so that nobody has to catch a ``SystemExit`` (ADR-0002).
+@@ -75,7 +76,7 @@
+ 
+     client: IntrospectionClient | None = None
+     try:
+-        client = IntrospectionClient(url, auth_mode=auth_mode)
++        client = IntrospectionClient(url, auth_mode=auth_mode, allow_token_over_http=allow_token_over_http)
+     except Exception as exc:
+         reason = str(exc)
+         if reason in _REASONS:
+@@ -83,7 +84,7 @@
+             print(f"cantus tui: error: {flag}{reason}", file=sys.stderr)
+             return 1
+         # Nobody foresaw it. The app makes the client again; if that fails too, Textual prints the traceback.
+-    app = CantusTUI(url=url, auth_mode=auth_mode, poll_interval=poll_interval, client=client)
++    app = CantusTUI(url=url, auth_mode=auth_mode, poll_interval=poll_interval, client=client, allow_token_over_http=allow_token_over_http)
+     app.run()
+     return app.return_code or 0
+ 
+diff --color -ru --exclude=__pycache__ base/cantus/tui/_text.py proto/cantus/tui/_text.py
+--- base/cantus/tui/_text.py
++++ proto/cantus/tui/_text.py
+@@ -83,7 +83,8 @@
+     ``hidden`` counts whole rows, lines or routes; ``cut`` says that a value ended early.
+     """
+ 
+-    def __init__(self) -> None:
++    def __init__(self, mask: Callable[[str], str] = str) -> None:
++        self.mask = mask
+         self.hidden = 0
+         self.cut = False
+ 
+@@ -93,7 +94,7 @@
+             return ""
+         if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+             return MALFORMED
+-        shown, cut = _escape(str(value), limit)
++        shown, cut = _escape(self.mask(str(value)), limit)
+         if cut:
+             self.cut = True
+             shown += CUT
+diff --color -ru --exclude=__pycache__ base/cantus/tui/app.py proto/cantus/tui/app.py
+--- base/cantus/tui/app.py
++++ proto/cantus/tui/app.py
+@@ -21,7 +21,9 @@
+ from functools import partial
+ from typing import Any, NamedTuple, Protocol
+ 
+-from rich.console import RenderableType
++from rich.console import Console, RenderableType
++from rich.segment import Segments
++from rich.traceback import Traceback
+ from textual.actions import SkipAction
+ from textual.app import App, ComposeResult
+ from textual.binding import Binding
+@@ -152,6 +154,21 @@
+     run_id: str | None
+ 
+ 
++class _OurReport(Console):
++    """Prints what the app leaves behind, but nothing that Textual has rendered itself: that shows variables."""
++
++    def __init__(self) -> None:
++        super().__init__(markup=False, highlight=False, stderr=True)
++        self.report: Any = None
++        self.own: list[Any] = []
++
++    def print(self, *objects: Any, **how: Any) -> None:
++        shown = [one for one in objects if not isinstance(one, Segments) or any(one is mine for mine in self.own)]
++        if len(shown) < len(objects):
++            shown.append(self.report or "cantus tui: error: the app crashed, and the report was left out because it could show the token")
++        super().print(*shown, **how)
++
++
+ class _Pane(Protocol):
+     """What every pane offers besides its own update method."""
+ 
+@@ -189,12 +206,16 @@
+         auth_mode: str = "none",
+         poll_interval: float = 2.0,
+         client: _IntrospectionClient | None = None,
++        allow_token_over_http: bool = False,
+     ) -> None:
+         """``ValueError`` when ``poll_interval`` is not a finite ``int`` or ``float``, no ``bool``, at least 0.01."""
+         _check_interval(poll_interval)
+         super().__init__()
++        self.error_console = _OurReport()
+         self._url = url
+         self._auth_mode = auth_mode
++        self._allow_plain = allow_token_over_http
++        self._mask: Any = str
+         self._poll_interval = poll_interval
+         self._client: _IntrospectionClient | None = client
+         self.paused = False
+@@ -238,7 +259,7 @@
+ 
+     async def on_mount(self) -> None:
+         if self._client is None:
+-            self._client = IntrospectionClient(self._url, auth_mode=self._auth_mode)
++            self._client = IntrospectionClient(self._url, auth_mode=self._auth_mode, allow_token_over_http=self._allow_plain)
+         self._sessions = self.query_one(SessionsPane)
+         self._tools = self.query_one(ToolsPane)
+         self._permissions = self.query_one(PermissionsPane)
+@@ -246,6 +267,10 @@
+         self._inspector = self.query_one(InspectorPane)
+         self._queue = self.query_one(QueuePane)
+         self._health = self.query_one(HealthPane)
++        mask = getattr(getattr(self._client, '_credential', None), 'mask', str)
++        self._mask = mask
++        for pane in (self._sessions, self._tools, self._permissions, self._dataflow, self._inspector, self._queue, self._health):
++            pane._mask = mask
+         self._set_status()
+         self._start_refresh()
+         self.set_interval(self._poll_interval, self._tick)
+@@ -354,7 +379,7 @@
+         try:
+             update()
+         except Exception as exc:
+-            self.log.error(f"{type(pane).__name__}: {exc!r}")
++            self.log.error(f"{type(pane).__name__}: {type(exc).__name__}")
+             pane.mark_malformed()
+ 
+     def _selection(self) -> _Selection:
+@@ -408,7 +433,7 @@
+         has below. ``unless_same_header``: not when the header reads as before.
+         """
+         session = self._sessions.current_session()
+-        header = _header_and_cut(run_id, session)
++        header = _header_and_cut(run_id, session, self._mask)
+         if unless_same_header and header == self._header:
+             return
+         self._header = None  # until it is drawn
+@@ -473,6 +498,26 @@
+     def action_toggle_pause(self) -> None:
+         self.paused = not self.paused
+         self._set_status()
++
++    def _handle_exception(self, error: Exception) -> None:
++        """Private in Textual. Only makes our report; that nothing else is printed is the work of ``_OurReport``."""
++        trace = Traceback.extract(type(error), error, error.__traceback__)
++
++        def clean(stacks: Any) -> None:
++            for stack in stacks:
++                stack.exc_value = self._mask(stack.exc_value)
++                stack.notes = [self._mask(note) for note in getattr(stack, "notes", [])]
++                for group in getattr(stack, "exceptions", []):
++                    clean(group.stacks)
++
++        clean(trace.stacks)
++        self.error_console.report = Traceback(trace, width=None)  # type: ignore[attr-defined]
++        super()._handle_exception(error)
++
++    def panic(self, *renderables: RenderableType) -> None:
++        super().panic(*renderables)
++        if not any(isinstance(one, BaseException) for one in renderables):
++            self.error_console.own += self._exit_renderables[-len(renderables):]  # type: ignore[attr-defined]
+ 
+     def exit(
+         self, result: None = None, return_code: int = 0, message: RenderableType | None = None
+diff --color -ru --exclude=__pycache__ base/cantus/tui/client.py proto/cantus/tui/client.py
+--- base/cantus/tui/client.py
++++ proto/cantus/tui/client.py
+@@ -32,6 +32,8 @@
+ from __future__ import annotations
+ 
+ import asyncio
++import contextlib
++import ipaddress
+ import json
+ import os
+ import re
+@@ -88,8 +90,66 @@
+     "also in lower case, and the proxy settings of the system"
+ )
+ _NO_CERTIFICATES = "the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR"
+-_REASONS = frozenset({*_NO_TOKEN.values(), _NO_URL, _NO_PROXY, _NO_CERTIFICATES})
++_NO_MODE = 'auth_mode has to be "none", "bearer" or "api-key"'
++_PLAIN = ("a token is not sent over http:// to another computer, because others on the way can read it; for a server on this "
++          "computer use http://127.0.0.1, else https://, or accept that with --allow-token-over-http (in Python: allow_token_over_http=True)")
++_LOGIN = ("--url holds a user name or password, which would be sent in place of the bearer token; take it out of the address, "
++          "or use api-key at the server and here")
++_SCHEME = "--url has to begin with http:// or https:// when a token is used"
++_BOOL = "allow_token_over_http has to be True or False"
++_REASONS = frozenset({_SCHEME, _BOOL, *_NO_TOKEN.values(), _NO_URL, _NO_PROXY, _NO_CERTIFICATES, _NO_MODE, _PLAIN, _LOGIN})
+ 
++
++def is_this_machine(host: str) -> bool:
++    if host.lower() == "localhost":
++        return True
++    try:
++        address = ipaddress.ip_address(host.strip("[]"))
++    except ValueError:
++        return False
++    return bool((getattr(address, "ipv4_mapped", None) or address).is_loopback)
++
++
++class _Credential:
++    """The token of a client. Its ``repr`` does not show it, nor does anything that looks inside a client."""
++
++    __slots__ = ("_headers", "mask")
++
++    def __init__(self, mode: str) -> None:
++        token = _token(mode)
++        headers = _auth_headers(mode)
++        self._headers = lambda: dict(headers)
++        known = token.strip()
++        forms = sorted({known, repr(known)[1:-1], quote(known, safe=""), quote(known, safe="").replace(".", "%2E")}, key=len, reverse=True)
++        self.mask = _Mask(forms if len(known) >= 8 else [])
++
++    def headers(self) -> dict[str, str]:
++        return self._headers()
++
++    def __bool__(self) -> bool:
++        return bool(self._headers())
++
++    def __repr__(self) -> str:
++        return "<credential>"
++
++
++class _Mask:
++    __slots__ = ("_do",)
++
++    def __init__(self, forms: list[str]) -> None:
++        def do(text: str) -> str:
++            for form in forms:
++                text = text.replace(form, "***")
++            return text
++
++        self._do = do
++
++    def __call__(self, text: str) -> str:
++        return self._do(text)
++
++    def __repr__(self) -> str:
++        return "<mask>"
++
+ # What an exception says when its replacement could not be made.
+ _NOT_DESCRIBED = "a failure that could not be described"
+ 
+@@ -235,14 +295,14 @@
+     return {"Authorization": f"Bearer {token}"} if auth_mode == "bearer" else {"X-API-Key": token}
+ 
+ 
+-def _detail(body: bytes) -> str:
++def _detail(body: bytes, mask: Any) -> str:
+     """``": <detail>"`` from a refusal's JSON body, or nothing when it has no text detail."""
+     try:
+         data = json.loads(body)
+     except (ValueError, RecursionError):
+         return ""
+     detail = data.get("detail") if isinstance(data, dict) else None
+-    return f": {escape(detail, _DETAIL_LIMIT)}" if isinstance(detail, str) else ""
++    return f": {escape(mask(detail), _DETAIL_LIMIT)}" if isinstance(detail, str) else ""
+ 
+ 
+ async def _drop_location(resp: httpx.Response) -> None:
+@@ -304,12 +364,20 @@
+         *,
+         auth_mode: str = "none",
+         timeout: float = 5.0,
++        allow_token_over_http: bool = False,
+     ) -> None:
+         # First of all, because a traceback shows the variables of this frame.
+         self._base_url = url
+         del url
+         self._base_url = self._base_url.rstrip("/")
+         self._auth_mode = auth_mode
++        if auth_mode not in ("none", *_TOKENS):
++            raise ValueError(_NO_MODE)
++        if not isinstance(allow_token_over_http, bool):
++            raise ValueError(_BOOL)
++        self._allow_plain = allow_token_over_http
++        self._localhost = False
++        self._met = False  # whether 127.0.0.1 has accepted a connection for `localhost`
+         # The upper bound refuses infinity and an int too large for a clock; nan fails both.
+         if (
+             isinstance(timeout, bool)
+@@ -325,8 +393,12 @@
+         # the text of an exception can hold a secret, and its type does not say what setting it was.
+         steps: tuple[tuple[Callable[[], object], tuple[type[Exception], ...], str | None], ...] = (
+             (lambda: _try_token(auth_mode), (ValueError,), _NO_TOKEN.get(auth_mode)),
++            (self._bind, (), None),
+             (self._load_certificates, (OSError,), _NO_CERTIFICATES),
+             (self._try_url, (httpx.InvalidURL, ValueError), _NO_URL),
++            (self._scheme, (ValueError,), _SCHEME),
++            (self._no_login, (ValueError,), _LOGIN),
++            (self._no_plain, (ValueError,), _PLAIN),
+             (self._http, (httpx.InvalidURL, ValueError, ImportError), _NO_PROXY),  # the URL was good
+         )
+         for step, expected, reason in steps:
+@@ -342,17 +414,34 @@
+                 del failed
+                 raise RuntimeError(_NOT_DESCRIBED) if clean is None else clean
+ 
++    def _bind(self) -> None:
++        self._credential = _Credential(self._auth_mode)
++
++    def _scheme(self) -> None:
++        if self._credential and httpx.URL(self._base_url).scheme not in ("http", "https"):
++            raise ValueError
++
++    def _no_login(self) -> None:
++        url = httpx.URL(self._base_url)
++        if self._credential and self._auth_mode == "bearer" and (url.username or url.password):
++            raise ValueError
++
++    def _no_plain(self) -> None:
++        url = httpx.URL(self._base_url)
++        if self._credential and url.scheme == "http" and not is_this_machine(url.host) and not self._allow_plain:
++            raise ValueError
++
+     def _load_certificates(self) -> None:
+         self._ssl = httpx.create_ssl_context()  # shared, because it is slow
+ 
+     def _try_url(self) -> None:
+         """Raise when the URL cannot be used, whatever the environment says. Nothing is sent."""
+         # Building a request also decodes a host that begins with ``xn--``, which the client alone does not.
+-        url = self._http(trust_env=False).build_request("GET", "/health").url
++        url = self._http(check=True).build_request("GET", "/health").url
+         if not 0 <= (url.port or 0) <= 65535:
+             raise httpx.InvalidURL("")
+ 
+-    def _http(self, *, trust_env: bool = True) -> httpx.AsyncClient:
++    def _http(self, *, check: bool = False) -> httpx.AsyncClient:
+         """An HTTP client for one request.
+ 
+         httpcore keeps a place in its pool for a request that ended between a proxy's ``CONNECT``
+@@ -360,13 +449,13 @@
+         """
+         return httpx.AsyncClient(
+             base_url=self._base_url,
+-            headers={"Accept-Encoding": "identity", **_auth_headers(self._auth_mode)},
++            headers={"Accept-Encoding": "identity", **({} if check else self._credential.headers())},
+             # Refuses every cookie; without both protocols none is even parsed, which can be slow.
+             cookies=CookieJar(DefaultCookiePolicy(netscape=False, rfc2965=False)),
+             event_hooks={"response": [_drop_location]},
+             timeout=None,
+             verify=self._ssl,
+-            trust_env=trust_env,
++            trust_env=not check and not is_this_machine(httpx.URL(self._base_url).host),
+         )
+ 
+     async def _get(self, path: str) -> FetchResult:
+@@ -397,10 +486,8 @@
+ 
+     async def _fetch(self, path: str, scope: anyio.CancelScope) -> FetchResult:
+         """:meth:`_exchange`, whose exceptions leave here without their values."""
+-        reason = _NO_TOKEN.get(self._auth_mode)
++        reason = None
+         try:
+-            _try_token(self._auth_mode)  # the environment may have changed
+-            reason = None
+             return await self._exchange(path, scope)
+         except Exception as exc:
+             failed = exc
+@@ -421,6 +508,7 @@
+             if name.endswith("connect_tcp.complete"):
+                 stream = info["return_value"]
+                 framing = _looked_at(stream, self._threads)
++                self._met = self._met or info["return_value"].get_extra_info("server_addr")[0] == "127.0.0.1"
+             elif name.endswith("start_tls.complete"):
+                 refuse_http_2(info["return_value"])
+                 framing, tls = _looked_at(info["return_value"], self._threads), True
+@@ -430,6 +518,8 @@
+                     # This httpcore calls the events above by other names.
+                     raise httpcore.LocalProtocolError(_UNCHECKED)
+                 framing.restart()
++                if self._met and stream.get_extra_info("server_addr")[0] == "::1" and self._localhost:
++                    raise httpcore.ConnectError("127.0.0.1 has answered meanwhile")
+                 tls = False  # behind a proxy there is another TLS to come
+                 connected = request.method != b"CONNECT"  # that one is the proxy's
+ 
+@@ -445,7 +535,21 @@
+         body: bytes | str | None = None
+         try:
+             with scope:
+-                async with http, http.stream("GET", path, extensions={"trace": trace}) as resp:
++                url = httpx.URL(self._base_url)
++                both = self._localhost = url.host.lower() == "localhost"
++                async with http, contextlib.AsyncExitStack() as stack:
++                    for number, host in enumerate(("127.0.0.1", "::1")[: 1 if self._met else 2] if both else (url.host,)):
++                        more: dict[str, Any] = {"sni_hostname": "localhost"} if both and url.scheme == "https" else {}
++                        base = url.copy_with(host=host)
++                        asked = httpx.URL(str(base).rstrip("/") + path)
++                        headers = {"Host": url.netloc.decode()} if both else {}
++                        try:
++                            resp = await stack.enter_async_context(
++                                http.stream("GET", asked, headers=headers, extensions={"trace": trace, **more}))
++                            break
++                        except httpx.ConnectError:
++                            if not both or number or self._met or stream is not None:
++                                raise
+                     # Only what httpcore read has a stream; a mocked transport's answer has none. The
+                     # request is out by now, but an answer past the check is not taken.
+                     if "network_stream" in resp.extensions and not (framing and framing.seen):
+@@ -457,7 +561,7 @@
+             return FetchResult(ok=False, error=wrong)
+         except (httpx.HTTPError, ssl.SSLError) as exc:
+             # httpx has an error of its own for TLS that fails in the handshake, but not later.
+-            return FetchResult(ok=False, error=escape(f"{type(exc).__name__}: {exc}", _MESSAGE_LIMIT))
++            return FetchResult(ok=False, error=escape(self._credential.mask(f"{type(exc).__name__}: {exc}"), _MESSAGE_LIMIT))
+         finally:
+             if stream is not None:  # httpcore forgets the one of a cancelled TLS handshake
+                 await stream.aclose()
+@@ -471,7 +575,7 @@
+         if isinstance(body, str):
+             return FetchResult(ok=False, error=body, status=status)
+         if status != 200:
+-            return FetchResult(ok=False, error=f"HTTP {status}{_detail(body)}", status=status)
++            return FetchResult(ok=False, error=f"HTTP {status}{_detail(body, self._credential.mask)}", status=status)
+         try:
+             return FetchResult(ok=True, data=json.loads(body), status=status)
+         except (ValueError, RecursionError):  # not JSON, or nested too deeply to read
+diff --color -ru --exclude=__pycache__ base/cantus/tui/widgets.py proto/cantus/tui/widgets.py
+--- base/cantus/tui/widgets.py
++++ proto/cantus/tui/widgets.py
+@@ -63,13 +63,13 @@
+ NO_DATAFLOW_TEXT = "(no components to display)"
+ 
+ 
+-def short_id(value: Any, width: int = 8) -> str:
++def short_id(value: Any, width: int = 8, mask: Callable[[str], str] = str) -> str:
+     """Trim a long run id to a stable short prefix for display.
+ 
+     Cut first and escaped after, so that an escape is never cut in half.
+     """
+     cuttable = isinstance(value, (str, int, float)) and not isinstance(value, bool)
+-    return as_text(str(value)[:width] if cuttable else value)
++    return as_text(mask(str(value))[:width] if cuttable else value)
+ 
+ 
+ def _or_unknown(value: Any, bounded: Bounded, limit: int = VALUE_LIMIT) -> str:
+@@ -220,14 +220,14 @@
+     return _header(run_id, session, Bounded())
+ 
+ 
+-def _header_and_cut(run_id: str, session: Any) -> tuple[str, bool]:
++def _header_and_cut(run_id: str, session: Any, mask: Any = str) -> tuple[str, bool]:
+     """The header, and whether a value in it was cut, which the title says."""
+-    bounded = Bounded()
++    bounded = Bounded(mask)
+     return _header(run_id, session, bounded), bounded.cut
+ 
+ 
+ def _header(run_id: str, session: Any, bounded: Bounded) -> str:
+-    parts = [f"run {short_id(run_id)}"]
++    parts = [f"run {short_id(run_id, mask=bounded.mask)}"]
+     if isinstance(session, dict):
+         source = bounded.text(session.get("source"), LINE_LIMIT)
+         status = bounded.text(session.get("status"), LINE_LIMIT)
+@@ -264,6 +264,7 @@
+ class _Table(DataTable[Text]):
+     """A pane of rows."""
+ 
++    _mask: Any = staticmethod(str)
+     DEFAULT_CSS = "_Table { border: round $accent; }"
+ 
+     def _fill(
+@@ -274,7 +275,7 @@
+             self.mark_malformed()
+             return []
+         self.clear()
+-        bounded = Bounded()
++        bounded = Bounded(self._mask)
+         malformed = (MALFORMED,) * len(self.columns)
+         rows = (cells(i, bounded) if isinstance(i, dict) else malformed for i in items)
+         for row in bounded.rows(rows, len(items)):
+@@ -292,6 +293,7 @@
+ class _TextPane(Static):
+     """A pane of plain lines; ``body`` is the text on screen."""
+ 
++    _mask: Any = staticmethod(str)
+     DEFAULT_CSS = "_TextPane { border: round $accent; }"
+ 
+     body: str
+@@ -387,7 +389,7 @@
+     @staticmethod
+     def _cells(session: dict[str, Any], bounded: Bounded) -> tuple[str, ...]:
+         return (
+-            short_id(session.get("id")),
++            short_id(session.get("id"), mask=bounded.mask),
+             bounded.text(session.get("source")),
+             bounded.text(session.get("status")),
+             bounded.text(session.get("started_at")),
+@@ -557,7 +559,7 @@
+         if run_id is None:
+             self._show(NO_SELECTION_TEXT)
+             return
+-        bounded = Bounded()
++        bounded = Bounded(self._mask)
+         header = _header(run_id, session, bounded)
+         if problem is not None:
+             trace = escape(problem)
+@@ -588,7 +590,7 @@
+         Only the explicit, safe keys are read — the payload is never echoed
+         wholesale — so no token or unexpected field can leak through this pane.
+         """
+-        bounded = Bounded()
++        bounded = Bounded(self._mask)
+         posture = as_object(permissions)
+         auth_mode = _or_unknown(posture.get("auth_mode"), bounded)
+         dashboard = as_flag(posture.get("dashboard_requires_auth"))
+@@ -618,7 +620,7 @@
+         self._show(NO_DATAFLOW_TEXT)
+ 
+     def update_dataflow(self, graph: dict[str, Any]) -> None:
+-        bounded = Bounded()
++        bounded = Bounded(self._mask)
+         self._show(_dataflow(graph, bounded), bounded)
+ 
+ 
+@@ -649,7 +651,7 @@
+         if not reachable:
+             self._show(f"{PLACEHOLDER} down (server unreachable)")
+             return
+-        bounded = Bounded()
++        bounded = Bounded(self._mask)
+         if health_problem is None:
+             version = as_object(health).get("cantus_version")
+             first = f"up · cantus {_or_unknown(version, bounded, HEALTH_LIMIT)}"
