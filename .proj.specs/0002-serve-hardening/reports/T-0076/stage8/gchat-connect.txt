@@ -1,0 +1,30 @@
+=== 0.7.2 from PyPI, Python 3.13
+https_proxy 110123:{P}@127.0.0.1:9 password: 1 | lines: 76
+    E1229 12:53:30.968323 36058053 http_proxy_mapper.cc:154] cannot parse value of 'http_proxy' env var. Error: INVALID_ARGUMENT: Could not parse 'scheme' from uri '110123:<PW>@127.0.0.1:9'. Scheme must begin with an alpha character [A-Za-z]. | started: True
+http_proxy 110123:{P}@127.0.0.1:9 password: 1 | lines: 76
+    E1229 12:53:42.261520 36060988 http_proxy_mapper.cc:154] cannot parse value of 'http_proxy' env var. Error: INVALID_ARGUMENT: Could not parse 'scheme' from uri '110123:<PW>@127.0.0.1:9'. Scheme must begin with an alpha character [A-Za-z]. | started: True
+grpc_proxy 110123:{P}@127.0.0.1:9 password: 1 | lines: 76
+    E1229 12:53:53.895235 36063128 http_proxy_mapper.cc:154] cannot parse value of 'http_proxy' env var. Error: INVALID_ARGUMENT: Could not parse 'scheme' from uri '110123:<PW>@127.0.0.1:9'. Scheme must begin with an alpha character [A-Za-z]. | started: True
+https_proxy us_er:{P}@127.0.0.1:9 password: 1 | lines: 76
+    E1229 12:54:06.091783 36069718 http_proxy_mapper.cc:154] cannot parse value of 'http_proxy' env var. Error: INVALID_ARGUMENT: Could not parse 'scheme' from uri 'us_er:<PW>@127.0.0.1:9'. Scheme contains invalid characters. | started: True
+https_proxy student:{P}@127.0.0.1:9 password: 0 | lines: 73
+    INFO:     Finished server process [27972] | started: True
+https_proxy http://110123:{P}@127.0.0.1:9 password: 0 | lines: 72
+    INFO:     Finished server process [31382] | started: True
+HTTPS_PROXY 110123:{P}@127.0.0.1:9 password: 0 | lines: 72
+    INFO:     Finished server process [34403] | started: True
+=== wheel of 165fccb, Python 3.13
+https_proxy 110123:{P}@127.0.0.1:9 password: 0 | lines: 73
+    ValueError: Cannot invoke RPC: Channel closed! | started: True
+http_proxy 110123:{P}@127.0.0.1:9 password: 0 | lines: 11
+    Background thread did not exit. | started: True
+grpc_proxy 110123:{P}@127.0.0.1:9 password: 0 | lines: 11
+    Background thread did not exit. | started: True
+https_proxy us_er:{P}@127.0.0.1:9 password: 0 | lines: 73
+    INFO:     Finished server process [53085] | started: True
+https_proxy student:{P}@127.0.0.1:9 password: 0 | lines: 71
+    ValueError: Cannot invoke RPC: Channel closed! | started: True
+https_proxy http://110123:{P}@127.0.0.1:9 password: 0 | lines: 10
+    Background thread did not exit. | started: True
+HTTPS_PROXY 110123:{P}@127.0.0.1:9 password: 0 | lines: 10
+    Background thread did not exit. | started: True

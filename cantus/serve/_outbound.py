@@ -24,7 +24,8 @@ CERTIFICATES = "the certificates cannot be loaded; check SSL_CERT_FILE and SSL_C
 # one of a webhook.
 _ADDRESS_WITH_A_TOKEN = re.compile(
     r"(https://api\.telegram\.org/(?:file/)?bot"
-    r"|https://discord\.com/api/v[0-9]+/(?:interactions|webhooks)/[^/]+/)[^/?#]+"
+    r"|https://(?:[a-z]+\.)?discord(?:app)?\.com/api/(?:v[0-9]+/)?(?:interactions|webhooks)/[^/]+/)"
+    r"[^/?#]+"
 )
 
 

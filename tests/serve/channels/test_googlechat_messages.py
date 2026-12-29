@@ -132,17 +132,25 @@ channel = GoogleChatPubSubChannel(sys.argv[1], "projects/p/subscriptions/s", "sp
 before = dict(os.environ)
 async def main():
     task = asyncio.create_task(channel.connect())
-    while channel._pull_future is None:
+    for _ in range(600):
+        if channel._pull_future is not None:
+            break
         await asyncio.sleep(0.05)
+    else:
+        print("NOT SUBSCRIBED", type(channel.last_error).__name__, flush=True)
+        os._exit(1)
     # gRPC looks for the proxy before it connects, and the closed port ends the first try.
-    grpc.channel_ready_future(made[0])  # makes it connect, should the library wait
     failed = asyncio.Event()
     loop = asyncio.get_running_loop()
     def seen(state):
         if state is grpc.ChannelConnectivity.TRANSIENT_FAILURE:
             loop.call_soon_threadsafe(failed.set)
     made[0].subscribe(seen, try_to_connect=True)
-    await asyncio.wait_for(failed.wait(), 40)
+    try:
+        await asyncio.wait_for(failed.wait(), 20)
+    except asyncio.TimeoutError:
+        print("DID NOT TRY TO CONNECT", flush=True)
+        os._exit(1)
     print("ENVIRONMENT", "changed" if dict(os.environ) != before else "unchanged", flush=True)
     os._exit(0)
 asyncio.run(main())

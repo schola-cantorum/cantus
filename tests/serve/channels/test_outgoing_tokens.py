@@ -176,6 +176,11 @@ async def test_the_log_of_httpx_shows_no_token_in_an_address(monkeypatch, caplog
             "https://discord.com/api/v10/webhooks/7/SECRET/messages",
             "https://discord.com/api/v10/webhooks/7/***/messages",
         ),
+        ("https://discord.com/api/webhooks/7/SECRET", "https://discord.com/api/webhooks/7/***"),
+        (
+            "https://canary.discord.com/api/webhooks/7/SECRET?wait=true",
+            "https://canary.discord.com/api/webhooks/7/***?wait=true",
+        ),
     ],
 )
 async def test_the_log_shows_no_token_when_own_code_uses_the_client(
@@ -199,6 +204,7 @@ async def test_the_log_shows_no_token_when_own_code_uses_the_client(
         "https://school.example/bot123:abc/sendMessage",
         "https://school.example/api/v10/interactions/7/abc/callback",
         "https://api.telegram.org/file/x",
+        "https://discord.com.school.example/api/webhooks/7/abc",
         "https://discord.com/api/v10/channels/7/messages",
     ],
 )

@@ -71,8 +71,9 @@ class _AccessTokenCache:
         the next call re-reads the SA file from disk.
 
         When Google's server is not reached, a ``TransportError`` is raised that names only the
-        type of what went wrong. The first error, or its ``repr``, can hold the address of a
-        proxy with the password; some proxy settings end in a ``ValueError`` there.
+        type of what went wrong, because the first error, or its ``repr``, can hold the address
+        of a proxy with the password. A ``ValueError`` is treated the same: some proxy settings
+        end in one, and so would a key that cannot sign.
         """
         if self._credentials is None:
             from google.oauth2.service_account import Credentials as _Creds

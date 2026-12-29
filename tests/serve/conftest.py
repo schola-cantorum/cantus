@@ -6,10 +6,12 @@ import os
 
 import pytest
 
+_SETTINGS = ("SSL_CERT_FILE", "SSL_CERT_DIR", "PUBSUB_EMULATOR_HOST")
+
 
 @pytest.fixture
 def no_proxy_from_outside(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The computer that runs the tests can have proxy settings and certificates of its own."""
+    """The computer that runs the tests can have settings of its own for what connects outside."""
     for name in list(os.environ):
-        if name.lower().endswith("_proxy") or name in ("SSL_CERT_FILE", "SSL_CERT_DIR"):
+        if name.lower().endswith("_proxy") or name in _SETTINGS:
             monkeypatch.delenv(name)

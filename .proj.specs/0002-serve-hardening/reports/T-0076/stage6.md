@@ -7,7 +7,7 @@ Two fresh reviewers on `c59936f`, base `4f7b95c`. Standards: 2 high, 8 medium, 1
 | # | Finding | Disposition |
 |---|---|---|
 | H1, S1 | The Telegram pages say that INFO shows the token | Fixed, limited to 0.7.2 and earlier. Siblings: LINE and Discord pages say nothing of the kind |
-| H2 | One test could reach Discord if the library changed | Fixed: `wss://gateway.invalid/`. Siblings: every other new test has a loopback or `.invalid` address |
+| H2 | One test could reach Discord if the library changed | Fixed: `wss://gateway.invalid/`. Siblings: every other new test has a loopback or `.invalid` address, or names a platform and is led to loopback by a transport of the test |
 | M1 | A test waits a fixed time for gRPC | Fixed: it waits until the connection has failed |
 | M2 | No red record for rows 2, 3 and the certificate | Fixed: run on `main` |
 | M3 | Coverage from a run with two failures | The whole folder is run again, see the ticket |
@@ -24,6 +24,7 @@ Two fresh reviewers on `c59936f`, base `4f7b95c`. Standards: 2 high, 8 medium, 1
 | L10 | No type annotations | Dropped: the neighbours are mixed, `test_channels_exemption.py` has none |
 | L11 | Two gRPC cases never leaked | Fixed: replaced by two that do (stage 7, C1) |
 | Smells | fixture in three files | Fixed: `tests/serve/conftest.py`. `_numbers_of` renamed |
+| Smells | `_platform()` and `_proxy()` alike; `http_client()` built and thrown away; "The gateway's address is fixed" | Dropped, dropped, dropped: two short helpers in two files; the comment in `cli.py` says why, now also that it is only a look; the parameter is internal and used by tests |
 | Smells | hosts repeated in the filter, `InvalidProxy` by name, `check_token` also in the TUI | Dropped: the filter's test uses the real channels; the class does not exist before `websockets` 15; the TUI is another extra |
 
 ## Spec
@@ -36,3 +37,7 @@ Two fresh reviewers on `c59936f`, base `4f7b95c`. Standards: 2 high, 8 medium, 1
 | S14 | Stale sentence in the plan | Fixed |
 | S15 | A password of digits | Listed under "Where the promise ends" |
 | S16 | OQ-028, J6 | Looked at: J6 speaks of `--url` of `cantus tui`; nothing in the TUI changes, so it does not reopen |
+
+## The fix commit `165fccb`, reviewed once more
+
+One fresh reviewer, Security and Spec together: no leak reopened, F1 to F10. All fixed in the next commit: a typo (F1); the CHANGELOG names a proxy address with `?` or `#`, which some gRPC took before (F2); the Google Chat page says what a right address looks like (F3); webhook addresses without a version (F4); docstring and CHANGELOG on `ValueError` (F5); "can log" (F6); a line break in the token beside `4004` (F7); the gRPC test says why it fails (F8); `PUBSUB_EMULATOR_HOST` in the fixture (F9); records (F10). F9's second half is on purpose: the whole output is compared, warnings included, because design 2 promises one line.
