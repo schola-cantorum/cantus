@@ -548,7 +548,7 @@ def test_the_wait_for_other_threads_is_five_seconds_for_all_together() -> None:
 
 
 def test_ctrl_c_goes_from_ignored_to_the_system() -> None:
-    """Never back to Python in between; and a program that was started with it ignored keeps it so."""
+    """Never back to Python in between; and a program in which it is ignored keeps it so."""
     usual, ignored = together({"special": "handlers"}, {"special": "handlers, ignored"})
     assert (usual.notes["handlers"], ignored.notes["handlers"]) == (["SIG_IGN", "SIG_DFL"], ["SIG_IGN"])
 

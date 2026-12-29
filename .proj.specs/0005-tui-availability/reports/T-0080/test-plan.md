@@ -3,7 +3,7 @@
 Ticket: `.proj.tickets/0005-tui-availability/T-0080-leaving-does-not-crash.md`. Base: `2580608`. The challenger's objections to the first draft and the answers: `challenger.md`.
 
 **Settled by the committee** that the user set up on 2026-12-28, on 2026-12-29, at `5fbd526`: approved 3 (Neon, Sonnet, Opus), approved with changes 2 (Astra, Sol). Question of that day: 「要啟動這四個 session，並讓委員會審定 epic 0003 之前各票（包括 T-0084 和 T-0072）的測試計畫嗎？」, answer 「啟動，由委員會審定」; T-0080 was named in the same message.
-The coordinating session wrote the ticket's brief, so it only collected the votes. **The user has not read this plan.** The four changes are in the text below, listed under "Changes of the committee".
+The coordinating session wrote the ticket's brief, so it only collected the votes. That brief held the crash and its evidence, the committee's decision D1 on the way out, the limit for the reproduction and the order of work. **The user has not read this plan.** The four changes are in the text below, listed under "Changes of the committee".
 
 **It takes effect since the user answered, on 2026-12-29,** in the coordinating session, which relayed it. Question: 「要核准合入 PR 134（`ae76df9`），並且九題都照建議嗎？」, below a table whose first row reads 「換掉 `cantus` 指令的內部進入點，不算改公開介面（T-0080 在等這題）」. Answer: 「核准合入，九題都照建議」. So the new target of the `cantus` script in `pyproject.toml` is no change of a public interface; no spec, no stage 3. The text that counts is that of `a2428a5`. What was weighed:
 
@@ -107,7 +107,7 @@ Product about 40 lines in `cli.py` and `__main__.py`, one word in `pyproject.tom
 ## Changes since the plan was settled
 
 - **Decision 7:** SIGINT is ignored during the wait of at most 0.1 s, and no longer up to the hard end. For what follows Ctrl+C has the system's own effect, because output that nobody reads could otherwise hold the command for ever (stage 6 and 7).
-- **Decision 5:** before the hard end the command waits for threads that are no daemons, as Python does; Textual saves a screenshot in one. Any failure of a stream gives 120.
+- **Decision 5:** before the hard end the command waits, 5 s at most, for threads that are no daemons; Textual saves a screenshot in one, and Python would wait for it without a limit. The limit was asked for by the coordinating session. Any failure of a stream gives 120.
 - **Decision 2:** `cantus -- tui` counts as `tui`; Python 3.12 and later take it.
 - **Row 5:** the signal comes from a timer during the `join`, not when it begins: only so is the `join` interrupted. A third case is a crash. **Row 8:** the clock starts at 0.
 - **New rows, all R:** 14, a file that a thread is saving is finished, and a thread that never started is not waited for; 15, Ctrl+C ends the command while its last output is stuck (POSIX); 16, `cantus -- tui`; 17, streams that are no usual ones. Further cases of row 5: the handler comes back when the wait fails, and the command in a thread that is not the main one, both asked for by the coordinating session.

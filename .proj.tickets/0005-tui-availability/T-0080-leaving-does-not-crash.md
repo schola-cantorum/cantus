@@ -45,7 +45,7 @@ A program that calls `main()`, `run_tui()` or `IntrospectionClient` itself is ne
 - 2026-12-29, one of the four rested on a reading of the standard library; run, it holds, and for more versions: after an interrupted `join()`, `is_alive()` is wrong on Python 3.10, 3.11 and 3.12 (`probes/interrupted_join.txt`).
 - 2026-12-29, **the user:** the new target of the `cantus` script is no change of a public interface (question and answer in `test-plan.md`). The plan takes effect. The coordinating session accepts that SIGINT is ignored during the wait, and asks that its handler is put back also when the wait fails, and touched in the main thread only.
 - **Contract items** (ticket-rules, section 2), against 0.7.2; in the CHANGELOG unless noted:
-  - `cantus tui` and `python -m cantus tui`: when TLS is still worked on at the end, the command waits 0.1 s at most and then ends without Python's clean-up. `atexit` functions of other packages do not run then. The status stays.
+  - `cantus tui` and `python -m cantus tui`: when TLS is still worked on at the end, the command waits 0.1 s at most and then ends without Python's clean-up; threads that are no daemons get 5 s more. `atexit` functions of other packages do not run then. The status stays.
   - Ctrl+C is ignored for that 0.1 s; after it, it ends the process at once (not in the CHANGELOG).
   - The console script's target is `cantus.cli:_command`. A program that runs it, or `cantus` with `runpy`, in its own process can be ended. The user: no change of a public interface.
   - Unchanged: `main()`, `run_tui()`, `IntrospectionClient`; the risk that they keep is written down for the first time.

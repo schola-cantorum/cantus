@@ -36,3 +36,14 @@
 | F11 | "Output as before" is not exact: the note on a broken pipe and the outermost lines of a traceback are missing | the CHANGELOG says "what was printed" |
 | F14, X8 | The two kinds of programs that can be ended were not named in a shipped text | fixed, in the CHANGELOG |
 | F15 | The test with Ctrl+C on a slow machine | fixed: 3 s instead of 1 s, and the note comes after the signal |
+
+## Reviews of the fixes
+
+Each a fresh `harness-reviewer`, read only.
+
+**First, `3b34958`** (and, for security, the false-positive pass). No P0, no P1, 8 P2. Fixed in `b127964`: the wait for other threads had no limit (now 5 s, asked for by the coordinating session too); a moment in which Python's handler was back; a test for a failing `excepthook`; the test of `cantus -- tui` could pass without a check; the CHANGELOG said "now and then" for what was seen once.
+Dropped: an `excepthook` that raises `SystemExit`, seconds in a test that can only fail wrongly on a machine that stalls. Windows has no test for Ctrl+C with stuck output; said in the security report.
+
+**Second, `b127964`.** No P0, no P1, 5 P2. Fixed in the next commit, tests and one sentence of the CHANGELOG: nothing held the 5 s, nor the order in which the handlers change; what happens after 5 s was not said. The records follow. `cantus/` did not change again.
+
+**Third, `b258067`** (tests and one sentence). No P0, no P1, 4 P2: the order of that sentence and a docstring, changed in words only and not reviewed again; that Ctrl+C can cut a screenshot too, which stays in the ticket's contract items; `mutations.txt` was being written at that moment.
