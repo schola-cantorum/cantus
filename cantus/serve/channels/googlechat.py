@@ -76,6 +76,9 @@ _GRPC_PROXY_CANNOT_BE_USED = (
 )
 # `http://`, a login that ends at the last `@`, a host, and a port if there is one, which gRPC
 # reads with white space around it. A path is ignored by gRPC. Not taken as an address:
+# - white space or a `%` in the host, or brackets around no IP address: gRPC finds no such host,
+#   and it is mostly a login without one;
+# - a port of more than five digits: gRPC would take zeros in front, but it is rather a password;
 # - an `@` in the path, which means that the login before it has a raw `/`;
 # - a query or a fragment: gRPC refuses some, and they are mostly a `?` or `#` in a password.
 _GRPC_PROXY_ADDRESS = re.compile(

@@ -59,3 +59,5 @@ The coordinating session had two readers try 63 forms of an address with real se
 | 5 | No test for the 10 s of the shared client | Added |
 
 The fix, `c2af444`, was reviewed by one more fresh reader (the fifth review of this ticket's changes): ten low points, nothing that prints a secret. Taken in after measuring: white space or a `%` in the host and text in brackets are no address, a port has at most five digits again, an empty port is one gRPC takes (F1, F2, F4 to F6); order and words of the new sentences (F7 to F10). F3, that gRPC does not use an address with an `@` in the password, is wrong: measured, it does (`probes/grpc-uses-it.txt`).
+
+That fix, `10dc957`, got a sixth review: five low points, no gap. Words only were changed after it: the CHANGELOG says "the way it is written" (the reviewer's own wording), the comment beside the pattern names each rule, the plan names `http://student:/x` as a limit, and the forms without a port have a measurement that can tell them apart. Not taken: a test for `\v` and `\f` around a port, which gRPC was measured to take (`\v`) and nobody types.

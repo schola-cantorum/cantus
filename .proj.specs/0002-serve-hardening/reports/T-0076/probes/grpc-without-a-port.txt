@@ -1,0 +1,7 @@
+'http://u:S@127.0.0.1' 'failed to connect to all addresses; last error: UNKNOWN: ipv4:127.0.0.1:443: Failed to connect to remote host: Connection refused'
+'http://u:S@127.0.0.1\n' 'errors resolving 127.0.0.1\n: [field:hostname lookup error:address lookup failed for 127.0.0.1\n: Misformatted domain name]'
+'http://u:S@127.0.0.1 ' 'errors resolving 127.0.0.1 : [field:hostname lookup error:address lookup failed for 127.0.0.1 : Misformatted domain name]'
+'http://u:S@127.0.0.1:' 'failed to connect to all addresses; last error: UNKNOWN: ipv4:127.0.0.1:443: Failed to connect to remote host: Connection refused'
+'http://u:S@localhost\n' 'errors resolving localhost\n: [field:hostname lookup error:address lookup failed for localhost\n: Misformatted domain name]'
+'http://u:S@localhost' 'failed to connect to all addresses; last error: UNKNOWN: ipv4:127.0.0.1:443: Failed to connect to remote host: Connection refused'
+'http://u:S@127.0.0.1/ ' 'failed to connect to all addresses; last error: UNKNOWN: ipv4:127.0.0.1:443: Failed to connect to remote host: Connection refused'
