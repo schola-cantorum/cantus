@@ -41,6 +41,7 @@ M = [
     ("only the path is looked at", OUT, r"https://api\.telegram\.org/(?:file/)?bot", "https://[^/]+/(?:file/)?bot", TOKENS),
     ("every address of Discord", OUT, "(?:interactions|webhooks)/[^/]+/)", "[a-z]+/[^/]+/)", TOKENS),
     ("no address of a file", OUT, "(?:file/)?bot", "bot", TOKENS),
+    ("not the old name of Discord", OUT, "discord(?:app)?", "discord", TOKENS),
     ("only addresses with a version", OUT, "(?:v[0-9]+/)?", "v[0-9]+/", TOKENS),
     ("no address of a webhook", OUT, "(?:interactions|webhooks)", "interactions", TOKENS),
     ("Google's error as it is", GI, "            except (TransportError, ValueError) as error:\n                unreachable = type(error.__cause__ or error).__name__\n", "", GOOGLE),

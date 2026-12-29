@@ -16,7 +16,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **Discord 連線錯誤的 log 只寫類型與代碼**，例如 `Discord Gateway unexpected error: ConnectionRefusedError (errno 61)`；憑證沒有通過驗證時，也會寫出原因。不再寫出套件原本的訊息。proxy 設定不能用時，改印一行說明。(T-0076)
 - Google Chat 遇到 gRPC 不能使用的 proxy 設定時，會警告一次，並且不經過 proxy 連線。多數情況下以前也是這樣連線；有兩種情況不同：網址是 `http://` 開頭、但主機或 port 不正確時，以前會一直連線失敗；網址後面接著 `?` 或 `#` 時，以前有些能用，現在一律略過，請刪掉那一段。(T-0076)
-- Google Chat 連不到 Google 而取不到 access token 時，一律丟出 `TransportError`，只說出原因的類型，不再附上原本的例外；某些 proxy 帳密以前會變成 `ValueError`。(T-0076)
+- Google Chat 連不到 Google 而取不到 access token 時，丟出的 `TransportError` 只說出原因的類型，不再附上原本的例外；某些 proxy 帳密以前會變成 `ValueError`。(T-0076)
 
 ### 🔒 安全性 (Security)
 

@@ -134,7 +134,7 @@ cantus serve \
 - 執行 `gcloud pubsub subscriptions pull cantus-chat-sub --auto-ack --limit=10`，看看這條 subscription 裡到底有沒有訊息在排隊。如果是空的，多半是 Workspace Events API 的訂閱沒設成功。
 - 確認那個 SA 在這條 subscription 上有 `roles/pubsub.subscriber`。
 - 檢查憑證與 subscription 是否正確；連線失敗時，cantus 不會印出訊息。channel 的 `last_error` 只保留最近一次的失敗；連續失敗 10 次之後，channel 就停止重連，但伺服器其他部分還是照常運作——這個 channel 是安靜地放棄，不會把整個 lifespan 拖垮。`last_error` 可能含有 proxy 網址裡的密碼，分享之前請先看過。
-- 看看 log 裡有沒有 `Google Chat: the proxy settings cannot be used, so the connection is made without a proxy; check grpc_proxy, https_proxy and http_proxy: the address begins with http://`。接收事件的連線只讀這三個小寫的名稱，並採用第一個有設定的；`no_proxy` 列出要直接連線的主機。網址要以 `http://` 開頭，密碼後面要有 `@` 和主機，port 要是數字；密碼裡的 `/`、`?`、`#` 要寫成 `%2F`、`%3F`、`%23`，port 後面也不要接這些字元；`https://` 或 `socks5://` 的 proxy 在這裡不能用。如果網路規定一定要經過 proxy，不經過 proxy 的連線就會失敗。這一行在 0.7.2 之後的版本才有；更早的版本可能印出 proxy 網址，連同密碼。
+- 看看 log 裡有沒有 `Google Chat: the proxy settings cannot be used, so the connection is made without a proxy; check grpc_proxy, https_proxy and http_proxy: the address begins with http://`。接收事件的連線只讀這三個小寫的名稱，並採用第一個有設定的；`no_proxy` 列出要直接連線的主機。網址要以 `http://` 開頭，密碼後面要有 `@` 和主機，port 要是數字；密碼裡的 `/`、`?`、`#` 要寫成 `%2F`、`%3F`、`%23`，port 後面不要接 `?` 或 `#`；`https://` 或 `socks5://` 的 proxy 在這裡不能用。如果網路規定一定要經過 proxy，不經過 proxy 的連線就會失敗。這一行在 0.7.2 之後的版本才有；更早的版本可能印出 proxy 網址，連同密碼。
 
 ## 9. 關閉
 

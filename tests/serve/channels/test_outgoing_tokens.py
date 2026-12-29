@@ -177,6 +177,7 @@ async def test_the_log_of_httpx_shows_no_token_in_an_address(monkeypatch, caplog
             "https://discord.com/api/v10/webhooks/7/***/messages",
         ),
         ("https://discord.com/api/webhooks/7/SECRET", "https://discord.com/api/webhooks/7/***"),
+        ("https://discordapp.com/api/webhooks/7/SECRET", "https://discordapp.com/api/webhooks/7/***"),
         (
             "https://canary.discord.com/api/webhooks/7/SECRET?wait=true",
             "https://canary.discord.com/api/webhooks/7/***?wait=true",
@@ -186,7 +187,7 @@ async def test_the_log_of_httpx_shows_no_token_in_an_address(monkeypatch, caplog
 async def test_the_log_shows_no_token_when_own_code_uses_the_client(
     url, shown, monkeypatch, caplog
 ):
-    """The addresses a bot needs for a file from Telegram and a later answer to an interaction."""
+    """A file from Telegram, a later answer to an interaction, and a webhook of Discord."""
     caplog.set_level(logging.INFO)
 
     with _platform() as (address, _):

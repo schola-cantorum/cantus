@@ -41,3 +41,7 @@ Two fresh reviewers on `c59936f`, base `4f7b95c`. Standards: 2 high, 8 medium, 1
 ## The fix commit `165fccb`, reviewed once more
 
 One fresh reviewer, Security and Spec together: no leak reopened, F1 to F10. All fixed in the next commit: a typo (F1); the CHANGELOG names a proxy address with `?` or `#`, which some gRPC took before (F2); the Google Chat page says what a right address looks like (F3); webhook addresses without a version (F4); docstring and CHANGELOG on `ValueError` (F5); "can log" (F6); a line break in the token beside `4004` (F7); the gRPC test says why it fails (F8); `PUBSUB_EMULATOR_HOST` in the fixture (F9); records (F10). F9's second half is on purpose: the whole output is compared, warnings included, because design 2 promises one line.
+
+## The commit `39bb127`, reviewed a third time
+
+One fresh reviewer: seven low findings, all fixed in the next commit. The Google Chat page forbade a `/` after the port, which works; the Discord page says what to do about a line break in the token; "always" is gone from the CHANGELOG; a test and a mutation for `discordapp.com`; the stage 8 record keeps the second run and says what its lines are; two texts of ours. The new sentences on the two pages were read by one more reviewer.

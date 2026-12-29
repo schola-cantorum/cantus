@@ -2,7 +2,7 @@
 id: T-0076
 title: Messages of cantus serve do not show the password of a proxy
 epic: 0002-serve-hardening
-status: review
+status: done
 blocked_by: []
 ---
 
