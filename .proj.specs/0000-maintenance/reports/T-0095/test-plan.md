@@ -80,7 +80,7 @@ the warning at every reason.
 |---|---|---|---|---|
 | README's way, both providers (1, 3) | 4 | red on `68e8193` (`versions.txt`), except Gemini without a system text, a guard. One request, the final answer `ok`, the whole Anthropic body and Gemini's address compared | 1, 2, 3 | a real model |
 | `AnthropicChatModel` (2, 9) | 3 | default in `chat()` and `stream()`, the caller's value, tools and their results | 2 | – |
-| `GoogleChatModel`, the request (4, 5, 7) | 20 | each argument alone and together; three forms of `config`, in both calls; the caller's object and dict unchanged; `model=`, `contents=`; the role `user` | 3 | `http_options` inside `config`: 0.3.0 has no such field |
+| `GoogleChatModel`, the request (4, 5, 7) | 19 | each argument alone and together; three forms of `config`, in both calls; the caller's object and dict unchanged; `model=`, `contents=`; the role `user` | 3 | `http_options` inside `config`: 0.3.0 has no such field |
 | added at stage 7 | 6 | an unknown name is refused without its value; a function in `tools=` is not run, and the SDK logs no warning; it is run when the caller's `config` asks for it | 3 | a value inside the caller's `config`, see the security report |
 | Gemini's answers (6, 6b) | 11 | nine shapes, a blocked prompt, a stream with thoughts, a call and pieces without parts | 4 | a `finishReason` that 0.3.0 does not know: the SDK refuses it |
 | `ChatModelAsHandle` (8) | 8 | the text, the place, once for an `Agent` that is cut off in all eight turns, none for another reason | 5 | – |
