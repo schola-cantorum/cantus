@@ -134,6 +134,12 @@ def test_an_application_run_by_uvicorn_names_the_setting_and_no_secret(case, tmp
     assert "httpx" not in output.replace(_PROXY_LINE, "")
 
 
+def test_a_request_of_the_shared_client_has_ten_seconds():
+    from cantus.serve import _outbound
+
+    assert _outbound.http_client().timeout == httpx.Timeout(10.0)
+
+
 def test_what_the_client_raises_is_chained_to_nothing(monkeypatch):
     from cantus.serve import _outbound
 

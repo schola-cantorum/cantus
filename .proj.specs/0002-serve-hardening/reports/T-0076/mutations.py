@@ -37,6 +37,8 @@ M = [
     ("Discord's token looked at always", DIS, '        if "interaction" in message:\n', '        check_token(self._bot_token, "channel_discord_bot_token")\n        if "interaction" in message:\n', TOKENS),
     ("a space in front refused", OUT, "token == token.rstrip()", "token == token.strip()", TOKENS),
     ("a space at the end accepted", OUT, " and token == token.rstrip()", "", TOKENS),
+    ("another time for a request", OUT, "timeout=10.0", "timeout=5.0", START),
+    ("every address becomes a text", OUT, "return text if found else value", "return text", TOKENS),
     ("the filter is not set", OUT, '    logging.getLogger("httpx").addFilter(_HIDE_TOKENS)\n', "", TOKENS),
     ("only the path is looked at", OUT, r"https://api\.telegram\.org/(?:file/)?bot", "https://[^/]+/(?:file/)?bot", TOKENS),
     ("every address of Discord", OUT, "(?:interactions|webhooks)/[^/]+/)", "[a-z]+/[^/]+/)", TOKENS),
@@ -47,7 +49,9 @@ M = [
     ("Google's error as it is", GI, "            except (TransportError, ValueError) as error:\n                unreachable = type(error.__cause__ or error).__name__\n", "", GOOGLE),
     ("Google's answer about the account hidden", GI, "except (TransportError, ValueError) as error:", "except Exception as error:", GOOGLE),
     ("only a TransportError is replaced", GI, "except (TransportError, ValueError) as error:", "except TransportError as error:", GOOGLE),
-    ("a query or a fragment accepted", GC, "(?:/[^?#]*)?\"", "(?:[/?#].*)?\"", GOOGLE),
+    ("a query or a fragment accepted", GC, "(?:/[^?#@]*)?\"", "(?:[/?#][^@]*)?\"", GOOGLE),
+    ("an at sign in the path accepted", GC, "(?:/[^?#@]*)?\"", "(?:/[^?#]*)?\"", GOOGLE),
+    ("no white space after a port", GC, "[0-9]{1,20})[ \\t\\r\\n]*)?", "[0-9]{1,20}))?", GOOGLE),
     ("the emulator gets the option too", GC, ' or os.environ.get("PUBSUB_EMULATOR_HOST"):', ":", GOOGLE),
     ("the look for a proxy stays on", GC, '("grpc.enable_http_proxy", 0)', '("grpc.enable_http_proxy", 1)', GOOGLE),
     ("always without a proxy", GC, "        if not _grpc_cannot_use_the_proxy() or ", "        if False or ", GOOGLE),
@@ -56,7 +60,7 @@ M = [
     ("the account asks for a token", GC, "always_use_jwt_access=True", "always_use_jwt_access=False", GOOGLE),
     ("a warning at every try", GC, "            self._warned_about_the_proxy = True\n", "", GOOGLE),
     ("a port above 65535 accepted", GC, " or int(match[\"port\"] or 0) > 65535", "", GOOGLE),
-    ("the case of http counts", GC, "re.IGNORECASE | re.DOTALL", "re.DOTALL", GOOGLE),
+    ("the case of http counts", GC, "    re.IGNORECASE,\n", "", GOOGLE),
 ]
 
 

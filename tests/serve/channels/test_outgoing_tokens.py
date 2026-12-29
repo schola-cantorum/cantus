@@ -216,5 +216,6 @@ async def test_the_log_of_httpx_keeps_every_other_address(url, monkeypatch, capl
         async with _client(address, monkeypatch) as client:
             await client.post(url, json={})
 
-    (line,) = [record.getMessage() for record in caplog.records if record.name == "httpx"]
-    assert line == f'HTTP Request: POST {url} "HTTP/1.0 200 OK"'
+    (record,) = [record for record in caplog.records if record.name == "httpx"]
+    assert record.getMessage() == f'HTTP Request: POST {url} "HTTP/1.0 200 OK"'
+    assert isinstance(record.args[1], httpx.URL)  # as httpx gave it to other handlers

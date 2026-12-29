@@ -35,13 +35,16 @@ class _HideTokens(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
         """Change the record's address if it has a token; keep every record."""
         if isinstance(record.args, tuple):
-            record.args = tuple(
-                _ADDRESS_WITH_A_TOKEN.sub(r"\1***", str(value))
-                if isinstance(value, httpx.URL)
-                else value
-                for value in record.args
-            )
+            record.args = tuple(_without_token(value) for value in record.args)
         return True
+
+
+def _without_token(value: object) -> object:
+    """``value``, or the text of it with ``***`` when it is an address with a token."""
+    if not isinstance(value, httpx.URL):
+        return value
+    text, found = _ADDRESS_WITH_A_TOKEN.subn(r"\1***", str(value))
+    return text if found else value
 
 
 # One object for the whole process: a logger takes the same filter only once.

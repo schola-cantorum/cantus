@@ -45,3 +45,15 @@ One fresh reviewer, Security and Spec together: no leak reopened, F1 to F10. All
 ## The commit `39bb127`, reviewed a third time
 
 One fresh reviewer: seven low findings, all fixed in the next commit. The Google Chat page forbade a `/` after the port, which works; the Discord page says what to do about a line break in the token; "always" is gone from the CHANGELOG; a test and a mutation for `discordapp.com`; the stage 8 record keeps the second run and says what its lines are; two texts of ours. The new sentences on the two pages were read by one more reviewer.
+
+## The check of the pull request, on `1209fd7`
+
+The coordinating session had two readers try 63 forms of an address with real senders. No secret in any output. Five low points, taken in:
+
+| # | Point | Disposition |
+|---|---|---|
+| 1 | An address with a space or a line break at its end worked with gRPC and was passed over | Fixed: the port is read as gRPC reads it, measured with a proxy on loopback. Siblings measured: white space before the port, `+`, leading zeros (used by gRPC, accepted now); white space before the host or before the colon, letters after the port (gRPC does not get through, as before) |
+| 2 | A password of digits with a raw `/` was read as a host and a port | Fixed: an `@` behind the first `/` tells it. Without a host behind the password it cannot be told; in the plan |
+| 3 | The serve page promises too much where the registry module builds a client | Fixed, both languages and the CHANGELOG |
+| 4 | The filter turned every address of a record into text | Fixed: only one with a token |
+| 5 | No test for the 10 s of the shared client | Added |

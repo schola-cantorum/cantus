@@ -1,0 +1,18 @@
+'http://u:SECRET@127.0.0.1:{p}'               USED CONNECT target.invalid:9 HTTP/1.1   -
+'http://u:SECRET@127.0.0.1:{p}/'              USED CONNECT target.invalid:9 HTTP/1.1   -
+'http://u:SECRET@127.0.0.1:{p}/a b'           USED CONNECT target.invalid:9 HTTP/1.1   -
+'http://u:SECRET@127.0.0.1:{p} '              USED CONNECT target.invalid:9 HTTP/1.1   -
+'http://u:SECRET@127.0.0.1:{p}\n'             USED CONNECT target.invalid:9 HTTP/1.1   -
+'http://u:SECRET@127.0.0.1:{p}\r\n'           USED CONNECT target.invalid:9 HTTP/1.1   -
+'http://u:SECRET@127.0.0.1:{p}\t'             USED CONNECT target.invalid:9 HTTP/1.1   -
+'http://u:SECRET@127.0.0.1:{p} \n '           USED CONNECT target.invalid:9 HTTP/1.1   -
+'http://u:SECRET@127.0.0.1:{p}x'              not used                                 -
+'http://u:SECRET@127.0.0.1: {p}'              USED CONNECT target.invalid:9 HTTP/1.1   -
+'http://u:SECRET@127.0.0.1:+{p}'              USED CONNECT target.invalid:9 HTTP/1.1   -
+'http://u:SECRET@127.0.0.1:0{p}'              USED CONNECT target.invalid:9 HTTP/1.1   -
+'http://u:SECRET@127.0.0.1 :{p}'              not used                                 -
+'http://u:SECRET@ 127.0.0.1:{p}'              not used                                 -
+' http://u:SECRET@127.0.0.1:{p}'              not used                                 prints the address
+'http://u:SECRET@127.0.0.1:{p}/?a=b'          USED CONNECT target.invalid:9 HTTP/1.1   -
+'http://u:SECRET@127.0.0.1:{p}#x'             USED CONNECT target.invalid:9 HTTP/1.1   -
+'HTTP://u:SECRET@127.0.0.1:{p}'               USED CONNECT target.invalid:9 HTTP/1.1   -

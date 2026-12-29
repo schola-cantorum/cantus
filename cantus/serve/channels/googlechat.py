@@ -74,12 +74,14 @@ _GRPC_PROXY_CANNOT_BE_USED = (
     "Google Chat: the proxy settings cannot be used, so the connection is made without a proxy; "
     "check grpc_proxy, https_proxy and http_proxy: the address begins with http://"
 )
-# `http://`, a login that ends at the last `@`, a host, and a port if there is one. A path is
-# ignored by gRPC. A query or a fragment is not taken here: gRPC refuses some of them, and they are
-# mostly a `?` or `#` in a password.
+# `http://`, a login that ends at the last `@`, a host, and a port if there is one, which gRPC
+# reads with white space around it. A path is ignored by gRPC. Not taken as an address:
+# - an `@` in the path, which means that the login before it has a raw `/`;
+# - a query or a fragment: gRPC refuses some, and they are mostly a `?` or `#` in a password.
 _GRPC_PROXY_ADDRESS = re.compile(
-    r"http://(?:[^/?#]*@)?(?:\[[^\]@]*\]|[^\[\]:@/?#]+)(?::(?P<port>[0-9]{1,5}))?(?:/[^?#]*)?",
-    re.IGNORECASE | re.DOTALL,
+    r"http://(?:[^/?#]*@)?(?:\[[^\]@]*\]|[^\[\]:@/?#]+)"
+    r"(?::[ \t\r\n]*\+?(?P<port>[0-9]{1,20})[ \t\r\n]*)?(?:/[^?#@]*)?",
+    re.IGNORECASE,
 )
 
 
