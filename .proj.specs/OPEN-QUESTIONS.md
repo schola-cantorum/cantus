@@ -707,6 +707,10 @@ Decided on 2026-12-27 by the user, relayed by the coordinating session:
   Charter's line about Gemma on Colab stays and is marked as deferred. This replaces the earlier rule
   that v0.8.0 waits for a working loop on Colab.
 
+Planned by the committee on 2026-12-29 (`.proj.specs/_reports/committee-2026-12-29-before-0003/README.md`, D9, D11);
+the release itself is the user's: 0.7.3 is to go out before the code of epic 0003 lands, as the last version for Python 3.10 and 3.11; the first step of epic
+0003 is to compare its requirement with `main` as it then is.
+
 Arranged by the coordinating session, not in the user's words: the edits to the Charter and to epic
 0003's files are made when epic 0003 is taken up again, and this question stays open with no epic or
 release bound to it.
@@ -722,6 +726,7 @@ Choices still open:
 - Whether "runs the full agent loop on Colab" becomes an acceptance criterion with a recorded Colab
   run, for which variant (E2B, E4B or both), and what counts as passing.
 - Whether ADR-0015's sentence that prompt assembly has no open question is amended.
+- Whether `notebooks/task_template.ipynb` stops offering `main` as a version, or `main` works on Colab again (T-0079).
 
 **Not blocked.** The Tool rename itself: both builds behave alike on empty output, and the W2 warning
 was shown on Colab. Work on local providers is not held up by this question, which is not a claim
@@ -1191,7 +1196,7 @@ close-out's analysis. What each chain does, and its evidence: `.proj.specs/0002-
 | K5 (P2) | `cantus tui` sends the credential of your own server to whatever server `--url` names | the way the client gets its credential changes (OQ-027), or a page recommends watching several servers |
 | K8 (P2) | with auth on and `dashboard_requires_auth=False`, `/events` needs no credential and returns stored values as they are | `/events`, persistence or what the dashboard flag opens changes, or a page shows persistence and the flag together; how to check, below |
 | K9 (P1) | auth `none` behind a relay that adds no header: a remote client runs Tools | cantus documents another relay as supported (reading below), or a relay of this kind is measured to carry a usable mark |
-| K10 (P2) | with auth on, a student's route without `require_auth` answers remote requests | cantus offers a way to run a student's agent or worker in the server (OQ-011), or a page shows a student's route behind a tunnel (reading below) |
+| K10 (P2) | with auth on, a student's route without `require_auth` answers remote requests | cantus offers a way to run a student's agent or worker in the server, other than the script on T-0081's pages (accepted 2026-12-29, below), at the latest when OQ-011's epic starts; or a page shows a student's route behind a tunnel (reading below) |
 | K11 (P1) | opt-out and a non-loopback address: a rebinding page runs every Tool | the opt-out changes, or a page tells people to run cantus in a container |
 | K12 (P2) | on a `0.0.0.0` server, a rebinding page that guesses a weak token runs Tools too, not only a client that reaches the port | rate limiting or token generation is worked on, or a placeholder token is seen in real use; how to check, below |
 | K15 (P2) | an operator who adds a stranger's name from a refusal record lets a rebinding page in | the wording of the refusal records or the allow lists change |
@@ -1273,6 +1278,8 @@ session's table said 「不算 K9 要重新檢視的情況：它說的是由代�
 
 **K9, read again for release 0.7.2 (2026-12-27, T-0075).** T-0070 added sentences that name a tunnel or reverse proxy as the way to `https://` (the TUI page, the 0.7.2 guide, the CHANGELOG). T-0075 added to each that the server behind it keeps authentication on. By the reading above K9 does not reopen. The other rows, and those of OQ-028: no condition holds by the recorded readings.
 
+**K10, accepted again on 2026-12-29.** T-0081's LINE and Telegram pages (on its branch then) show how to run the student's worker in one process with the server, so the first half of the condition is read as met. The user has seen the risk again: a route that a student adds without `require_auth` can be reached from outside. Row of a table: 「bot 程式和 server 一起執行的風險（K10），重新看過後繼續接受」; answer 「核准合入，九題都照建議」 (relayed by the coordinating session; the question is in T-0079). Readers learn of it on those two pages. That half opens again when cantus offers another way, at the latest when OQ-011's epic starts; the second half stays as it was. The wording of the condition is the record's.
+
 **K12.** It has happened at least when:
 
 1. a ticket or a change makes `serve()` or `cantus serve` limit failed credentials or generate a token;
@@ -1343,11 +1350,20 @@ writing `127.0.0.1` for `localhost` would lose a server that listens on `[::1]` 
 The user extended the exception to all three and chose where the work goes: a small epic of its own after 0.7.2. The deadline above stays: the first epic that enters stage 1 or stage 4 opens the tickets or decides. Question: 「Epic 0005 的八項收尾決定都照建議嗎？」, below a table of the eight with a recommendation, a reason and what happens without a decision. Answer: 「都照建議」 (2026-12-27, in the close-out's session). The row said: 「OQ-027 的例外是否包含變寬的 J1、J2 與新的 J3」, recommendation 「包含，0.7.2 之後開一個小 epic」.
 J3 is among the known issues of 0.7.2 since T-0070 (decision 6).
 
+**Directions chosen by the committee on 2026-12-29** (`.proj.specs/_reports/committee-2026-12-29-before-0003/README.md`, D5 to D8, with the votes and minority opinions). The work is epic `0006-token-recipient`. The user confirms them at that epic's gates.
+
+- K4: documented only. What is left is a risk that only the user can accept, by name, at one of those gates. Members named as a reason to look again: a computer that several people are logged in to.
+- J3: over `http://` to an address that is not this machine the client sends no token unless a flag allows it. The message names the flag and what it costs. A connection without a token is not affected. So a teacher who watches a class server over `http://` in the local network needs the flag. From 0.7.3 on.
+- K7: where a text holds the whole known token, and the token has at least 8 characters, the TUI masks all of it, before it cuts or escapes the text. The run ID used for requests stays as it is.
+- K5 (OQ-026), in Python: `IntrospectionClient` reads its token once, when it is created, and keeps it. 0.7.2 keeps the token off the client on purpose, because Textual's crash report prints variables; the work has to show that the token does not get into that report.
+- J3 and K5 change a public interface: CHANGELOG and migration guide.
+- Two points of T-0077 join: an `auth_mode` that does not exist, and a login in `--url`.
+
 **Blocks.** Nothing now.
 
 **Not blocked.** 0.7.1; 0.7.2; closing epic 0002, as far as these chains go; epic 0005, whose scope this does not change. K5 (OQ-026) can join the same work.
 
-**Revisit when.** The first epic after 0.7.1 enters stage 1 or stage 4: by the user's choice the small epic after 0.7.2.
+**Revisit when.** The first epic after 0.7.1 enters stage 1 or stage 4: by the user's choice the small epic after 0.7.2, `0006-token-recipient`.
 
 ---
 

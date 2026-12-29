@@ -13,6 +13,7 @@ Which language a document is written in follows from who has to accept it.
 | Ticket body | **English** | Drives implementation |
 | Ticket `## 給使用者（zh-TW）` section | **Traditional Chinese** | The user audits intent in this |
 | `reports/<ticket-id>/*.md` (test plan, stage-6 dispositions) | **English** | Records for agents; the user, or a delegate (workflow.md, stage 5), approves the table in conversation |
+| Committee records (workflow.md) | README and answers **Traditional Chinese**, questions **English** | The user audits the decisions |
 | Commit messages, PR descriptions, release notes | **Traditional Chinese** | Produced by `/tw-emoji-*` |
 | README, user guides and research for the user | **Traditional Chinese** | Setup and evidence; cantus product docs differ, see below |
 | Standalone HTML reports | **Traditional Chinese** | Written for the user |
