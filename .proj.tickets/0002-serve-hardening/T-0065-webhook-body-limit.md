@@ -7,7 +7,7 @@ blocked_by: []
 pending_reason: The user decided on 2026-12-23 that 0.7.1 lists this as a known issue and that the fix comes in a later version. It changes runtime behaviour, so it needs the full pipeline.
 pending_evidence: cantus/serve/channels/line.py:68, cantus/serve/channels/discord.py:236; CHANGELOG.md, known issues of 0.7.1; .proj.specs/_reports/release-v0.7.1-security.md, chain-01
 pending_on: 2026-12-23
-revisit_when: The first epic after 0.7.1 that touches the channels or cantus/serve enters stage 1 or stage 4.
+revisit_when: Before a course makes a webhook public, when OQ-011's epic enters stage 1, or when epic 0003 changes cantus/serve, whichever comes first.
 ---
 
 ## Context
@@ -36,3 +36,4 @@ The epic's spec and traceability matrix do not cover this behaviour, so it needs
 ## Comments
 
 - The number was given by the coordinating session.
+- 2026-12-29: the committee postponed it, 5 to 0; the new `revisit_when` is that of its README and, for epic 0003, of two members, Sol and Astra (`.proj.specs/_reports/committee-2026-12-29-before-0003/README.md`, D2). Bots are hardly used in class now, and the limit needs a spec. The user agreed the same day: 「webhook 大小上限（T-0065）延後，最晚在課堂公開 webhook 之前做」 (question and answer: T-0079).
