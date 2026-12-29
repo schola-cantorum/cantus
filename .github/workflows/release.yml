@@ -15,7 +15,58 @@ on:
           - pypi
 
 jobs:
+  # A version on PyPI cannot be replaced (T-0093). The environment of `publish`
+  # asks for its approval before that job starts, so the check is a job of its
+  # own: a wrong version stops before anybody is asked, before anything is built,
+  # and without a token that could publish.
+  version:
+    name: Check the version for ${{ github.event_name == 'release' && 'pypi' || inputs.target }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      # For pypi: X.Y.Z, on the tag v and that version, however the run was
+      # started. To repeat a release by hand:
+      #   gh workflow run release.yml --ref v0.8.0 -f target=pypi
+      # GitHub sets GITHUB_REF_TYPE and GITHUB_REF_NAME for every step.
+      - name: Check the version and the tag
+        env:
+          TARGET: ${{ github.event_name == 'release' && 'pypi' || inputs.target }}
+        run: |
+          python -I - <<'PY'
+          import os
+          import re
+          import sys
+          import tomllib
+
+          with open("pyproject.toml", "rb") as file:
+              version = tomllib.load(file)["project"].get("version")
+          names = ("TARGET", "GITHUB_REF_TYPE", "GITHUB_REF_NAME")
+          target, kind, ref = (os.environ.get(name, "") for name in names)
+          print(f"target {target!r}, version {version!r}, on the {kind} {ref!r}")
+          if target == "testpypi":
+              sys.exit()
+          if target != "pypi":
+              sys.exit("The target is neither pypi nor testpypi.")
+          number = "(0|[1-9][0-9]*)"
+          if not re.fullmatch(rf"{number}\.{number}\.{number}", str(version)):
+              sys.exit("For PyPI the version in pyproject.toml has to be X.Y.Z.")
+          if (kind, ref) != ("tag", f"v{version}"):
+              sys.exit(f"For PyPI the run has to stand on the tag v{version}, not on the {kind} {ref!r}.")
+          PY
+
   publish:
+    needs: version
     name: Build and publish to ${{ github.event_name == 'release' && 'pypi' || inputs.target }}
     runs-on: ubuntu-latest
     environment: ${{ github.event_name == 'release' && 'pypi' || inputs.target }}

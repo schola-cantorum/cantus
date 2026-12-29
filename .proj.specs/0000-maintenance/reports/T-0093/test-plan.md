@@ -1,7 +1,8 @@
 # T-0093 test plan
 
 Ticket: `.proj.tickets/0000-maintenance/T-0093-release-checks-its-version.md` (lightweight path; stage 7 runs).
-Status: **not settled; no test is written.** One choice (A) is open.
+Status: **settled on 2026-12-29 by the committee that the user named; the user has not read it.** Four members approved `622457b` with changes, one as it stood; choice A: **A2**, 5 to 0. The
+four changes, all in row 1, are worked in and marked "settlement". Record: `.proj.specs/_reports/committee-2026-12-29-t-0093-t-0034/`.
 
 **Who settles it.** The committee of five models, by the user's words of 2026-12-29: question 「要啟動這四個 session，並讓委員會審定 epic 0003 之前各票（包括 T-0084 和 T-0072）
 的測試計畫嗎？」, answer 「啟動，由委員會審定」; since T-0079 for all tickets until work on epic 0003 is taken up again (`docs/agents/workflow.md`, "The committee"). The brief to
@@ -28,7 +29,7 @@ the author held the three rules of the committee, that the tag is read through a
 4. For `testpypi` the step prints the version and ends well.
 5. From T-0072's review: the test of the `leaving` job in `cross-platform-install.yml` also looks at `runs-on`, `if` and `continue-on-error`.
 
-## Open choice
+## The choice (settled: A2)
 
 **A. A run for `pypi` that is started by hand.** The committee's words ask for the tag only when a release started the run.
 
@@ -46,9 +47,9 @@ All in `tests/test_guardrail_config.py`. Rows 2 to 4 run the step itself with ba
 
 | # | Kind | Seam | Test intent | Criterion | Boundary conditions |
 |---|---|---|---|---|---|
-| 1 | R | `release.yml` | `publish` needs `version`. `version` has no environment, only `contents: read`, no `if` and no `continue-on-error`; it holds the check; nothing is built or uploaded in it | before anything is built | the target is the same expression in name, environment and check; no `${{` inside the script; mutations: `needs` taken out; `if: false`; `continue-on-error`; the environment put on `version`; the target fixed to `testpypi` |
+| 1 | R | `release.yml` | `publish` needs `version`. `version` has no environment, only `contents: read`, no `if` and no `continue-on-error`; it holds the check; nothing is built or uploaded in it | before anything is built | the target is the same expression in name, environment and check; no `${{` inside the script; mutations: `needs` taken out; `if: false`; `continue-on-error`; the environment put on `version`; the target fixed to `testpypi`. *Settlement:* `publish` has no `if` and no `continue-on-error` either (mutation: `if: always()`); nor has the step that checks (one mutation each); both jobs check out the commit that started the run, so neither names a `ref` or a `repository` (mutation: `main`); the `if` of both upload steps word for word, so that only the target `pypi` uploads to PyPI (mutation: it is true for `testpypi`) |
 | 2 | R | the step | For `pypi` a version that is not `X.Y.Z` stops the run, and the message names the version and the form | a development version stops every run for `pypi` | `0.8.0.dev0`, `0.8.0rc1`, `0.8`, `0.8.0.1`, `v0.8.0`, `00.8.0`, `0.8.0 `, an empty one, none; right: `0.8.0`, `10.20.30`. `tests/version_form.py` calls every version that passes here a release |
-| 3 | R | the step | For `pypi` the ref has to be the tag `v` and the version, and the message names both | a wrong tag, or one without `v`, stops the run | tags `v0.7.2`, `0.8.0`, `V0.8.0`, `v0.8.0-1`; a **branch** named `v0.8.0`; ref missing. Under A1 the rows with a branch pass when the run was started by hand |
+| 3 | R | the step | For `pypi` the ref has to be the tag `v` and the version, and the message names both | a wrong tag, or one without `v`, stops the run | tags `v0.7.2`, `0.8.0`, `V0.8.0`, `v0.8.0-1`; a **branch** named `v0.8.0`; ref missing |
 | 4 | R | the step | For `testpypi` no version and no ref stops the run | TestPyPI stays free | `0.8.0.dev0` on the branch `main`; an unknown or empty target stops the run instead of being taken for a test |
 | 5 | G | the step | What stands in the tag or the version is data: it is not run | the tag is not written into the shell | a tag such as `v0.8.0;touch x`, `$(touch x)`: no file appears, status 1; mutation: the ref written into the script by an expression |
 | 6 | R | `leaving` job | It runs on the system of the matrix, without `if` and `continue-on-error` | from T-0072 | mutations: `runs-on` fixed to Ubuntu; `if: false` |
@@ -56,7 +57,7 @@ All in `tests/test_guardrail_config.py`. Rows 2 to 4 run the step itself with ba
 ## Stage 8
 
 - The step on this checkout: `pypi` with the tag `v0.7.2` passes, on the branch `main` it stops; `testpypi` passes on both.
-- **On GitHub, needs a word of the user or of the coordinating session first:** one run by hand of this branch's workflow with the target `pypi`. Under A2 the branch is no
+- **On GitHub, only after a word of the user, passed on by the coordinating session:** one run by hand of this branch's workflow with the target `pypi`. Under A2 the branch is no
   tag, so the job `version` fails, `publish` is skipped, no approval is asked and nothing is built. If the check were broken, the run would stop at the environment's approval, which only the
   user gives. Without that run, the first proof on GitHub is the release of 0.7.3.
 - A run for TestPyPI is not made: it uploads.
