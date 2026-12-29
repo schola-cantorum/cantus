@@ -143,10 +143,13 @@ Each row has a kind:
 and until when; tickets opened later are not included. Then, before that end, a session that wrote no
 part of the plan, not in its brief either, and that no author of it started, settles the plan. That counts
 as the user's approval of the test plan and of nothing else. The plan quotes the words with their question
-and date, names who settled it, and says that the user has not read it. Departures from a spec, changes to
+and date, names who settled it and, in one sentence, what its brief to the author held, and says that the
+user has not read it. Departures from a spec, changes to
 a public interface (the Charter's contract surface), designs that users see, merges and releases stay with
-the user: a plan that contains one goes to the user before any test, and so does an objection of the
-challenger that would be set aside. Without such words, or outside them, the user approves.
+the user, and so does whatever widens the permissions or secrets of CI, adds or loosens a source of
+dependencies, weakens a guard, or accepts a security finding: a plan that contains one goes to the user
+before any test, and so does an objection of the challenger that would be set aside. In doubt, it goes to
+the user. Without such words, or outside them, the user approves.
 
 **Between the tables — the red → green loop, governed by `/tdd`.** For R rows: one seam, one failing
 test, one minimal implementation, repeat. Writing every test up front is the horizontal-slicing
@@ -206,7 +209,7 @@ when the fix is a commit an automated CI fixer pushed (stage 9). Commits that on
 `.proj.*` need none.
 
 An exception for later rounds: a fix of what that review finds gets another review only when it changes
-code or tests, or what a shipped text says about behaviour; otherwise the record says that it was not
+code, tests, a workflow or a dependency, or what a shipped text says about behaviour; otherwise the record says that it was not
 reviewed again. From the third round on the main session also tells the user the count; the rule stays
 the same.
 
@@ -312,8 +315,9 @@ tutorial pages, notebooks, examples, tests that only add coverage. Rules:
 - Stages 1, 4–6, 8 and 9 still run. If the ticket changes test code, the test plan table
   still needs the user's approval.
 - **Security review is not skipped** for changes to `.github/workflows/`, dependency
-  declarations in `pyproject.toml`, or the guard scripts under `scripts/`. They need no spec,
-  but stage 7 runs.
+  declarations in `pyproject.toml`, the guard scripts under `scripts/`, or the permissions, tools,
+  hooks, executable commands, MCP servers or approval rules of the agents, in whichever file. They
+  need no spec, but stage 7 runs. Other wording in the agents' files needs none.
 - When in doubt, the change is not lightweight.
 
 See ADR-0012.
@@ -346,6 +350,18 @@ After the last ticket of an epic lands, compare the pull requests merged since t
    delivered and what the evidence for it is.
 3. **Retrospective.** Agile principle 12 — what to change about how the next epic runs. Decisions
    worth keeping become ADRs; questions not yet answerable go to `.proj.specs/OPEN-QUESTIONS.md`.
+
+## The committee (cantus override)
+
+A choice that comes up and that the documents do not answer goes to a committee: `gpt-6.3-astra`,
+`gpt-6.2-sol`, `gemini-4-neon`, `claude-sonnet-5-6` and `claude-opus-5-6`, each in a fresh context. Each
+investigates alone; where they differ, all read all the answers and discuss. A majority decides; without
+one, the user does. Questions, answers, votes and minority opinions are committed under
+`.proj.specs/_reports/committee-<date>-<topic>/`. Other vendors' models get public content only.
+
+It decides no merge, tag, release or deployment, and nothing else that these rules leave to the user, with
+one exception: until epic 0003 starts it settles the test plans of the tickets before that epic, within the
+limits of "A delegated approval" (stage 5). The user's words are in T-0079; this stands until the user ends it.
 
 ## Deferred decisions
 

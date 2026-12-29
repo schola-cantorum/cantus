@@ -97,8 +97,8 @@ before the harness-agile migration ([ADR-0010](docs/adr/0010-existing-codebase-s
 Stage detail, gates, exceptions, and the epic close-out: **[docs/agents/workflow.md](docs/agents/workflow.md)**.
 
 **Lightweight path (cantus).** A change that alters neither the runtime behaviour of `cantus/` nor
-its public API may skip stages 2, 3 and 7; changes to workflows, dependencies or guard scripts still
-get stage 7. Tickets live in `.proj.tickets/0000-maintenance/`. Criteria:
+its public API may skip stages 2, 3 and 7; changes to workflows, dependencies, guard scripts, or
+the agents' permissions, tools or approval rules still get stage 7. Tickets live in `.proj.tickets/0000-maintenance/`. Criteria:
 [workflow.md](docs/agents/workflow.md#lightweight-path-cantus-override),
 [ADR-0012](docs/adr/0012-lightweight-path.md).
 
@@ -137,7 +137,8 @@ upstream examples; use the existing configuration without asking to set it up ag
 6. **Landing needs the user's go-ahead (cantus).** Agents may commit on a ticket branch or on an epic's
    `specs/<NNNN-epic-slug>` branch. Merging into
    `main` (a PR merge or a local merge) happens only when the user approves that specific change;
-   earlier approvals do not carry over. See [ADR-0014](docs/adr/0014-commit-and-landing-authority.md).
+   earlier approvals do not carry over. The approval names the PR (or branch) and its head commit; the
+   session that merges reads the user's original answer, and asks again when the head has changed. See [ADR-0014](docs/adr/0014-commit-and-landing-authority.md).
    Automated CI fixing on a ticket PR has limits: [workflow.md](docs/agents/workflow.md#stage-9--land-it).
 
 ## Language

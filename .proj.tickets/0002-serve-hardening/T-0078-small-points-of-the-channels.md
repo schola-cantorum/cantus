@@ -7,7 +7,7 @@ blocked_by: []
 pending_reason: Low findings of the release review of 0.7.2, which the user moved to tickets after the release (2026-12-27). Most change runtime behaviour and touch what OQ-011 decides, so they wait for that epic or a spec of their own.
 pending_evidence: .proj.specs/_reports/release-v0.7.2-security.md, second table, the serve rows; .proj.specs/0002-serve-hardening/review/security-T-0066.md and security-T-0067.md
 pending_on: 2026-12-27
-revisit_when: OQ-011's epic, or T-0065 or T-0076, enters stage 1; or a student meets one of these.
+revisit_when: OQ-011's epic or T-0065 enters stage 1, or a student meets one of these.
 ---
 
 ## Context
@@ -43,3 +43,5 @@ To be written when the ticket is taken up, row by row.
 整理 0.7.2 安全審查留下的 channel 小問題，都是低風險，例如同一個 Discord channel 列兩次會重複登入、Google Chat 出錯時沒有任何訊息、儀表板看不到佇列長度。每一項會修好、寫進文件，或說明為什麼不處理。
 
 ## Comments
+
+- 2026-12-29: the committee postponed it, 5 to 0 (`.proj.specs/_reports/committee-2026-12-29-before-0003/README.md`, first row). T-0076 no longer brings it back, because T-0076 is to be done before epic 0003.

@@ -7,7 +7,7 @@ blocked_by: []
 pending_reason: Low findings of the release review of 0.7.2, which the user moved to tickets after the release (2026-12-27). They change runtime behaviour and, in part, the Python API, so they need a spec first, or the user's word that they go without one.
 pending_evidence: cantus/tui/_tls.py:80-82, :127-133; cantus/tui/client.py:210; .proj.specs/_reports/release-v0.7.2-security.md, second table, the TUI rows
 pending_on: 2026-12-27
-revisit_when: A new httpcore or anyio breaks tests/tui, or the next work on cantus/tui is chosen.
+revisit_when: The weekly run of T-0072, or another test, shows that a new httpcore or anyio breaks tests/tui.
 ---
 
 ## Context
@@ -37,3 +37,5 @@ To be written when the ticket is taken up. At least: `tests/tui` with an httpcor
 `cantus tui` 用到兩個套件沒有公開保證的內部名稱。套件改版時，TUI 可能連不上任何 server，或直接結束（token 不會外洩）。這張票讓它在這種情況下只影響 `https://`，並用一行說明原因；另外整理幾個小缺口，例如打錯的 `auth_mode` 不會報錯。
 
 ## Comments
+
+- 2026-12-29: the committee postponed the rest, 5 to 0; the weekly run of T-0072 watches for a break (`.proj.specs/_reports/committee-2026-12-29-before-0003/README.md`, D4). Two points move to epic `0006-token-recipient`: the `auth_mode` that does not exist, and the login in `--url`.

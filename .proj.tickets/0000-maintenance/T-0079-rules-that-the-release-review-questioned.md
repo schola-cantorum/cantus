@@ -2,13 +2,9 @@
 id: T-0079
 title: Settle the process rules and small texts that the release review of 0.7.2 questioned
 epic: 0000-maintenance
-status: pending
+status: review
 blocked_by: []
-pending_reason: Low findings of the release review of 0.7.2, which the user moved to tickets after the release (2026-12-27). They are the user's rules, so each needs the user's answer before a text changes.
-pending_evidence: docs/agents/workflow.md, stage 5 "A delegated approval", "Fixes after stage 6 or 7" and "Lightweight path"; docs/adr/0012-lightweight-path.md; docs/adr/0014-commit-and-landing-authority.md; docs/DOCS_RELEASE_SIGNOFF.md
-pending_on: 2026-12-27
-revisit_when: The next retrospective, or the user takes up the process rules.
-lightweight_reason: Rules and texts only, once the user has decided. No change to cantus/, workflows, dependencies or guard scripts.
+lightweight_reason: Rules, records and tickets only, and one ruff exception in pyproject.toml for two evidence scripts. No change to cantus/, workflows, dependencies, guard scripts or tests. Stage 7 runs, because approval rules change (question 4).
 ---
 
 ## Context
@@ -29,7 +25,7 @@ Beside them one text: `notebooks/task_template.ipynb` offers `main` as a version
 
 ## Deliverable
 
-The user's answer to each question, and the texts changed accordingly.
+An answer to each question, by the committee to which the user gave them, and the texts changed accordingly; the committee's record, a rule for the committee, and its decisions in the tickets and open questions they belong to.
 
 ## Acceptance criteria
 
@@ -38,6 +34,33 @@ The user's answer to each question, and the texts changed accordingly.
 
 ## 給使用者（zh-TW）
 
-安全審查對流程規則提出九個問題，例如哪些事不能由 session 代替你核准、修改 agent 規則時要不要做安全審查、核准時要不要一定寫明 commit。都不影響 0.7.2 的使用者。每一題要你回答之後才會改文字。
+安全審查對流程規則提出九個問題，例如哪些事不能由 session 代替你核准、修改 agent 規則時要不要做安全審查、核准時要不要一定寫明 commit。都不影響 0.7.2 的使用者。你把這些題目交給五個模型的委員會決定，這張票照它們的決議修改文字，並收錄紀錄。
 
 ## Comments
+
+**The user's words**, relayed by the coordinating session.
+
+- 2026-12-28, the task: 「直接做到 epic 3 前，所有問題都照你的建議，但是你要找 astra、sol、sonnet、neon 與你（clean context）做委員會確認」, then 「當要選擇是，開委員會先各自調查，然後討論決議，都要留下紀錄」.
+- 2026-12-29, question 「要啟動這四個 session，並讓委員會審定 epic 0003 之前各票（包括 T-0084 和 T-0072）的測試計畫嗎？」, answer 「啟動，由委員會審定」.
+
+**Answers of the committee, 2026-12-29.** Votes, minority opinions and all texts: `.proj.specs/_reports/committee-2026-12-29-before-0003/`. The votes in its README agree with the JSON at the end of each of the ten answers (compared by a script).
+
+| Question | Answer | Vote | Text |
+|---|---|---|---|
+| 1 | only what widens the permissions or secrets of CI, adds or loosens a source of dependencies, weakens a guard or accepts a security finding; in doubt, the user | 5:0 | workflow.md, "A delegated approval" |
+| 2 | stays; the record says in one sentence what the brief held | 5:0 | the same |
+| 3 | one dated line in each | 5:0 | ADR-0012, ADR-0014 |
+| 4 | only for permissions, tools, hooks, executable commands, MCP servers or approval rules | 5:0 | workflow.md, "Lightweight path"; AGENTS.md; ADR-0012 |
+| 5 | yes | 5:0 | workflow.md, "Fixes after stage 6 or 7" |
+| 6 | PR and head commit are named; the acting session reads the original answer; a new head is asked again | 4:1 (Opus: a quoted relay is enough) | AGENTS.md, hard rule 6; claude-orchestration.md |
+| 7 | both | 5:0 | DOCS_RELEASE_SIGNOFF.md |
+| 8 | no | 5:0 | none |
+| 9 | at a release only, over a named list | 5:0 | DOCS_RELEASE_SIGNOFF.md |
+
+The notebook: left as it is until Colab comes back; noted at OQ-015.
+
+**Beyond the nine.** workflow.md has a section on the committee. "Without a majority, the user decides" is this ticket's addition: the record does not say what happens then.
+
+**Stage 5.** No test code changes, so no test plan needed approval. Checks: `verify-project.py`, `tests/test_collaboration_workflow.py`, `tests/test_distribution_config.py`, ruff, mypy, `check_no_dev_paths.sh`.
+
+**Stage 8.** Texts have no running surface. Read by reviewers (stage 6).
