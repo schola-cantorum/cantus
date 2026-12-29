@@ -12,11 +12,12 @@ teacher who watches a class server in the local network uses `http://`.
 
 We decided that a client with a token refuses an `http://` address of another computer, before any lookup or connection,
 and says in one line how to allow it: `--allow-token-over-http`, in Python `allow_token_over_http=True`. "Another computer"
-is every host but `localhost` and a loopback IP literal, the rule of `cantus serve`. Without a token nothing changes. It
+is every host but `localhost` and a loopback IP literal, the rule of `cantus serve`, except that an address with a zone
+(`[::1%lo0]`) counts as another computer and an address without a host as neither. Without a token nothing changes. It
 ships in 0.7.3, the last release for Python 3.10 and 3.11.
 
-A committee of five models decided it (`.proj.specs/_reports/committee-2026-12-29-before-0003/`, D5, which reaches `main` with T-0079); the user approves it
-with the pull request that brings this record. Behaviour and rows: `.proj.specs/0006-token-recipient/`.
+A committee of five models decided it (`.proj.specs/_reports/committee-2026-12-29-before-0003/`, D5, which reaches `main` with T-0079); the status `accepted` takes effect
+when the user merges the pull request that brings this record. Behaviour and rows: `.proj.specs/0006-token-recipient/`.
 
 ## Enforcement
 

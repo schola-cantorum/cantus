@@ -108,6 +108,15 @@ diff --color -ru --exclude=__pycache__ --exclude=build base/cantus/tui/app.py pr
  from textual.actions import SkipAction
  from textual.app import App, ComposeResult
  from textual.binding import Binding
+@@ -30,7 +33,7 @@
+ from textual.worker import Worker, WorkerError, get_current_worker
+ 
+ from cantus.tui import _check_interval
+-from cantus.tui._text import MALFORMED
++from cantus.tui._text import MALFORMED, escape
+ from cantus.tui.client import (
+     COMPRESSED,
+     INVALID_RUN_ID,
 @@ -152,6 +155,21 @@
      run_id: str | None
  
@@ -185,7 +194,7 @@ diff --color -ru --exclude=__pycache__ --exclude=build base/cantus/tui/app.py pr
          if unless_same_header and header == self._header:
              return
          self._header = None  # until it is drawn
-@@ -473,6 +499,40 @@
+@@ -473,6 +499,48 @@
      def action_toggle_pause(self) -> None:
          self.paused = not self.paused
          self._set_status()
@@ -204,17 +213,25 @@ diff --color -ru --exclude=__pycache__ --exclude=build base/cantus/tui/app.py pr
 +        assert kind is not None and error is not None
 +        trace = Traceback.extract(kind, error, frames)
 +
++        def safe(text: str) -> str:
++            return "\n".join(escape(line.replace("\t", "    ")) for line in self._mask(text).split("\n"))
++
 +        def clean(stacks: Any) -> None:
 +            for stack in stacks:
-+                stack.exc_value = self._mask(stack.exc_value)
-+                stack.notes = [self._mask(note) for note in getattr(stack, "notes", [])]
++                stack.exc_value = safe(stack.exc_value)
++                stack.notes = [safe(note) for note in getattr(stack, "notes", [])]
 +                if stack.syntax_error is not None:
-+                    stack.syntax_error.line = self._mask(stack.syntax_error.line)
-+                    stack.syntax_error.msg = self._mask(stack.syntax_error.msg)
++                    stack.syntax_error.line = safe(stack.syntax_error.line)
++                    stack.syntax_error.msg = safe(stack.syntax_error.msg)
 +                for group in getattr(stack, "exceptions", []):
 +                    clean(group.stacks)
 +
 +        clean(trace.stacks)
++        if kind.__module__.startswith("textual.") and hasattr(error, "__rich__"):  # a mistake in the CSS: only its drawing says where
++            wide = Console(width=1000, color_system=None, legacy_windows=False)
++            with wide.capture() as drawn:
++                wide.print(error)
++            trace.stacks[0].exc_value = safe("\n".join(line.strip(" │╭╮╰╯─") for line in drawn.get().split("\n")))
 +        return Traceback(trace, width=None)
 +
 +    def panic(self, *renderables: RenderableType) -> None:
@@ -245,7 +262,7 @@ diff --color -ru --exclude=__pycache__ --exclude=build base/cantus/tui/client.py
 -_REASONS = frozenset({*_NO_TOKEN.values(), _NO_URL, _NO_PROXY, _NO_CERTIFICATES})
 +_NO_MODE = 'auth_mode has to be "none", "bearer" or "api-key"'
 +_PLAIN = ("a token is not sent over http:// to another computer, because others on the way can read it; for a server on this "
-+          "computer use http://127.0.0.1, else https://, or accept that with --allow-token-over-http (in Python: allow_token_over_http=True)")
++          "computer use http://127.0.0.1 and its port, else https://, or accept that with --allow-token-over-http (in Python: allow_token_over_http=True)")
 +_LOGIN = ("url holds a user name or password, which would be sent in place of the bearer token; take it out of the address, "
 +          "or use api-key at the server and here")
 +_SCHEME = "url has to begin with http:// or https:// when a token is used"
@@ -449,24 +466,36 @@ diff --color -ru --exclude=__pycache__ --exclude=build base/cantus/tui/client.py
              return await self._exchange(path, scope)
          except Exception as exc:
              failed = exc
-@@ -421,6 +535,7 @@
+@@ -415,12 +529,14 @@
+         stream: Any = None
+         framing: Framing | None = None
+         tls = False
++        asking = ""  # the address itself: a socket that was reset does not know its peer any more
+ 
+         async def trace(name: str, info: dict[str, Any]) -> None:
+             nonlocal connected, stream, framing, tls
              if name.endswith("connect_tcp.complete"):
                  stream = info["return_value"]
                  framing = _looked_at(stream, self._threads)
-+                self._met = self._met or info["return_value"].get_extra_info("server_addr")[0] == "127.0.0.1"
++                self._met = self._met or asking == "127.0.0.1"
              elif name.endswith("start_tls.complete"):
                  refuse_http_2(info["return_value"])
                  framing, tls = _looked_at(info["return_value"], self._threads), True
-@@ -430,6 +545,8 @@
+@@ -430,9 +546,13 @@
                      # This httpcore calls the events above by other names.
                      raise httpcore.LocalProtocolError(_UNCHECKED)
                  framing.restart()
-+                if self._met and stream.get_extra_info("server_addr")[0] == "::1" and self._localhost:
++                if self._met and asking == "::1" and self._localhost:
 +                    raise httpcore.ConnectError("127.0.0.1 has answered meanwhile")
                  tls = False  # behind a proxy there is another TLS to come
                  connected = request.method != b"CONNECT"  # that one is the proxy's
  
-@@ -445,7 +562,23 @@
++        if self._credential and not httpx.URL(self._base_url).host:
++            return FetchResult(ok=False, error="ConnectError: the URL has no host")
+         try:
+             http = self._http()
+         except (ImportError, ValueError, httpx.InvalidURL):
+@@ -445,7 +565,24 @@
          body: bytes | str | None = None
          try:
              with scope:
@@ -476,6 +505,7 @@ diff --color -ru --exclude=__pycache__ --exclude=build base/cantus/tui/client.py
 +                async with http, contextlib.AsyncExitStack() as stack:
 +                    for number, host in enumerate(("127.0.0.1", "::1")[: 1 if self._met else 2] if both else (url.host,)):
 +                        more: dict[str, Any] = {"sni_hostname": "localhost"} if both and url.scheme == "https" else {}
++                        asking = host
 +                        base = url.copy_with(host=host)
 +                        asked = httpx.URL(str(base).rstrip("/") + path)
 +                        headers = {"Host": url.netloc.decode()} if both else {}
@@ -491,7 +521,7 @@ diff --color -ru --exclude=__pycache__ --exclude=build base/cantus/tui/client.py
                      # Only what httpcore read has a stream; a mocked transport's answer has none. The
                      # request is out by now, but an answer past the check is not taken.
                      if "network_stream" in resp.extensions and not (framing and framing.seen):
-@@ -457,7 +590,7 @@
+@@ -457,10 +594,12 @@
              return FetchResult(ok=False, error=wrong)
          except (httpx.HTTPError, ssl.SSLError) as exc:
              # httpx has an error of its own for TLS that fails in the handshake, but not later.
@@ -500,7 +530,12 @@ diff --color -ru --exclude=__pycache__ --exclude=build base/cantus/tui/client.py
          finally:
              if stream is not None:  # httpcore forgets the one of a cancelled TLS handshake
                  await stream.aclose()
-@@ -471,7 +604,7 @@
++        if body is None and stream is None and anyio.current_time() >= scope.deadline:
++            self._met = True  # the deadline is no refusal
+         if body is None and self._closed:
+             return FetchResult(ok=False, error=_CLOSED)
+         if body is None and connected:
+@@ -471,7 +610,7 @@
          if isinstance(body, str):
              return FetchResult(ok=False, error=body, status=status)
          if status != 200:
