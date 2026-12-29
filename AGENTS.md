@@ -138,9 +138,9 @@ upstream examples; use the existing configuration without asking to set it up ag
 6. **Landing needs the user's go-ahead (cantus).** Agents may commit on a ticket branch or on an epic's
    `specs/<NNNN-epic-slug>` branch. Merging into
    `main` (a PR merge or a local merge) happens only when the user approves that specific change;
-   earlier approvals do not carry over. The question or the answer names the PR (or branch)
-   and its head commit. The session that merges reads the user's own words, not a relayed quote, and asks
-   the user when it cannot or when the head has changed. See
+   earlier approvals do not carry over. The approval names the PR (or branch) and its head
+   commit, in the question or in the answer. The session that merges reads both at their source, not in a
+   relayed quote, and asks the user when it cannot or when the head has changed. See
    [ADR-0014](docs/adr/0014-commit-and-landing-authority.md).
    Automated CI fixing on a ticket PR has limits: [workflow.md](docs/agents/workflow.md#stage-9--land-it).
 
@@ -164,7 +164,7 @@ Document language and bilingual sync rules: [docs/agents/language.md](docs/agent
     review/round-N.md             findings, graded P0 / P1 / P2
     reports/*.html                standalone evidence reports
     reports/T-NNNN/               a ticket's approved test plan and stage-6 dispositions
-  _reports/                       project-level reports (*.html) and committee records
+  _reports/                       project-level reports and committee records
 .proj.handoffs/                   session handoffs; local only, gitignored
 .proj.tickets/
   NNNN-<epic-slug>/

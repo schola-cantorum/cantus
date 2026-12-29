@@ -103,7 +103,7 @@ Five are written to `status:`. One is derived.
 | `processing` | claimed, work in progress | the agent, before the first edit |
 | `review` | implementation done, in stages 6–8 | the agent |
 | `done` | landed on `main` | the agent, in the ticket branch's last commit; true once the user merges it (cantus, ADR-0014) |
-| `pending` | deliberately paused | the user's decision, or the committee's (workflow.md), recorded |
+| `pending` | deliberately paused | the user's decision, recorded |
 | `blocked` | **derived**, never written | computed from `blocked_by` |
 
 **Blocking is computed.** A ticket is blocked when any id in `blocked_by` is not yet `done`. Writing

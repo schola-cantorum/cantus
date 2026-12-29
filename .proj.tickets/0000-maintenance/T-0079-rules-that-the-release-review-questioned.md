@@ -34,7 +34,13 @@ An answer to each question, by the committee to which the user gave them, and th
 
 ## 給使用者（zh-TW）
 
-安全審查對流程規則提出九個問題，例如哪些事不能由 session 代替你核准、修改 agent 規則時要不要做安全審查、核准時要不要一定寫明 commit。都不影響 0.7.2 的使用者。你把這些題目交給五個模型的委員會決定，這張票照它們的決議修改文字，並收錄紀錄。
+安全審查對流程規則提出九個問題，例如哪些事不能由 session 代替你核准、修改 agent 規則時要不要做安全審查、核准時要不要一定寫明 commit。都不影響 0.7.2 的使用者。你把這些題目交給五個模型的委員會決定，這張票照它們的決議修改文字，收錄紀錄，並新增一條委員會的規則。
+
+合併前有三件事要請你決定：
+
+1. 2026-12-29 之後才開的票（例如 epic 0006 的票），測試計畫要不要也由委員會審定？目前寫成不包括。
+2. epic 0003 開始之後，委員會要不要繼續？目前寫成繼續，直到你說停。
+3. T-0065（webhook 大小沒有上限，連得到 port 的人不用憑證就能讓 server 佔用很多記憶體）要不要接受再延後？
 
 ## Comments
 
@@ -57,20 +63,22 @@ An answer to each question, by the committee to which the user gave them, and th
 | 8 | no | 5:0 | none |
 | 9 | at a release only, over a named list | 5:0 | DOCS_RELEASE_SIGNOFF.md |
 
-The other decisions of the record: OQ-027, T-0065, T-0076, T-0077, T-0078, and T-0034 (waits for T-0072). The crash at exit, the channel pages, the version tests and the interrupt tests get tickets on branches of their own.
+The other decisions of the record: OQ-027, OQ-015 (0.7.3, and the first step of epic 0003), T-0065, T-0076, T-0077, T-0078, and T-0034 (waits for T-0072). The crash at exit, the channel pages, the version tests and the interrupt tests get tickets on branches of their own.
 
 The notebook was not voted on. Two members (Astra, Opus) would leave it until Colab comes back, and so it is; noted at OQ-015.
 
-**Beyond the nine.** workflow.md has a section on the committee. From the user's words above: who sits on it, alone first, then a discussion, a record, the test plans. From the coordinating session's brief: majority, public content only for other vendors, and that it stands until the user ends it. From this ticket, after the reviews: when it is asked, three votes, nothing secret or unpublished in the record, not its own powers, who puts a plan to it.
+**Beyond the nine.** workflow.md has a section on the committee. From the user's words above: who sits on it, alone first, then a discussion, a record, the test plans. From the coordinating session's brief: majority, public content only for other vendors, and that it stands until the user ends it. From this ticket, after the reviews: when it is asked, three votes, nothing secret or unpublished in the record, a read-only public clone, that it may only recommend on what is the user's, not its own powers, who puts a plan to it.
 
 **For the user, when the merge is asked for:**
 
 - Does the committee also settle the test plans of tickets opened after 2026-12-29, such as those of epic 0006? As written, it does not.
 - Does the committee go on after epic 0003 begins, as written?
-- T-0065 no longer comes back with the next epic that touches `cantus/serve`, but before a course makes a webhook public, or with OQ-011's epic.
+- T-0065, a known issue that anyone who reaches the port can use, stays unrepaired for longer: it no longer comes back with every epic that touches `cantus/serve`, but before a course makes a webhook public, with OQ-011's epic, or when epic 0003 changes `cantus/serve`.
 
 **The record's README against the answers** (not changed here): the condition for T-0065 is Opus's and was not voted on; "half a day or 300 runs" for the crash is not 5:0 (Opus 1000 runs, Sol about two hours, Neon one to two hours); "no spec" for the crash rests on the user's word, which the row does not say. `evidence/exit-driver.py` calls `/w/c2.py`, which is `exit-client.py` here.
 
 **Stage 5.** No test code changes, so no test plan needed approval. Checks: `verify-project.py`, `tests/test_collaboration_workflow.py`, `tests/test_distribution_config.py`, ruff, mypy, `check_no_dev_paths.sh`.
+
+**Stages 6 and 7.** `.proj.specs/0000-maintenance/reports/T-0079/stage6.md`, `.proj.specs/0000-maintenance/review/security-T-0079.md`.
 
 **Stage 8.** Texts have no running surface. Read by reviewers (stage 6).

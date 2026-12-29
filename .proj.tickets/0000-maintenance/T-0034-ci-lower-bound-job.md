@@ -28,3 +28,5 @@ A CI job that resolves direct dependencies at their lowest declared versions (`u
 加一個 CI job，用各直接相依套件宣告的最低版本（`lowest-direct`）安裝並跑測試，確認 FastAPI 0.115、Textual 8.0 這類下限真的能用。這是 workflow 變更，要過 stage 7。
 
 ## Comments
+
+- 2026-12-29: waits for T-0072, by the committee (`.proj.specs/_reports/committee-2026-12-29-before-0003/README.md`, first row).

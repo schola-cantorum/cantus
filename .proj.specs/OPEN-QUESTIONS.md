@@ -702,6 +702,10 @@ Decided on 2026-12-27 by the user, relayed by the coordinating session:
   Charter's line about Gemma on Colab stays and is marked as deferred. This replaces the earlier rule
   that v0.8.0 waits for a working loop on Colab.
 
+Decided by the committee on 2026-12-29 (`.proj.specs/_reports/committee-2026-12-29-before-0003/README.md`, D9, D11):
+0.7.3 goes out before the code of epic 0003 lands, as the last version for Python 3.10 and 3.11; the first step of epic
+0003 is to compare its requirement with `main` as it then is.
+
 Arranged by the coordinating session, not in the user's words: the edits to the Charter and to epic
 0003's files are made when epic 0003 is taken up again, and this question stays open with no epic or
 release bound to it.
@@ -717,7 +721,7 @@ Choices still open:
 - Whether "runs the full agent loop on Colab" becomes an acceptance criterion with a recorded Colab
   run, for which variant (E2B, E4B or both), and what counts as passing.
 - Whether ADR-0015's sentence that prompt assembly has no open question is amended.
-- `notebooks/task_template.ipynb` offers `main` as a version, which Colab does not support for now (T-0079).
+- Whether `notebooks/task_template.ipynb` stops offering `main` as a version, or `main` works on Colab again (T-0079).
 
 **Not blocked.** The Tool rename itself: both builds behave alike on empty output, and the W2 warning
 was shown on Colab. Work on local providers is not held up by this question, which is not a claim
@@ -1341,7 +1345,7 @@ J3 is among the known issues of 0.7.2 since T-0070 (decision 6).
 
 **Directions chosen by the committee on 2026-12-29** (`.proj.specs/_reports/committee-2026-12-29-before-0003/README.md`, D5 to D8, with the votes and minority opinions). The work is epic `0006-token-recipient`. The user confirms them at that epic's gates.
 
-- K4: documented only. What is left is a risk that only the user can accept, by name; until then the exception above stands. Members named as a reason to look again: a computer that several people are logged in to.
+- K4: documented only. What is left is a risk that only the user can accept, by name, at one of those gates. Members named as a reason to look again: a computer that several people are logged in to.
 - J3: over `http://` to an address that is not this machine the client sends no token unless a flag allows it. The message names the flag and what it costs. A connection without a token is not affected. So a teacher who watches a class server over `http://` in the local network needs the flag. From 0.7.3 on.
 - K7: where a text holds the whole known token, and the token has at least 8 characters, the TUI masks all of it, before it cuts or escapes the text. The run ID used for requests stays as it is.
 - K5 (OQ-026), in Python: `IntrospectionClient` reads its token once, when it is created, and keeps it. 0.7.2 keeps the token off the client on purpose, because Textual's crash report prints variables; the work has to show that the token does not get into that report.
