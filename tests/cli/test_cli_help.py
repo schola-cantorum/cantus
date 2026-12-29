@@ -1,7 +1,7 @@
 """Smoke tests for the `cantus` CLI entry point — in-process import path.
 
 Covers Requirement「cantus ships a `cantus` console script and `python -m cantus`
-entry point」for in-process import (`cantus.cli:main`). The subprocess-based
+entry point」for in-process import (`cantus.cli.main`, which the command calls). The subprocess-based
 `cantus serve --help` byte-equivalence test for `python -m cantus serve --help`
 lives in test_python_m_equivalence.py.
 

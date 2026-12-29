@@ -1,9 +1,9 @@
 """cantus CLI entry point.
 
-The `main(argv)` callable is wired into the `cantus` console script via
-`pyproject.toml [project.scripts]` and also dispatched from
-`cantus.__main__` so that `cantus serve ...` and `python -m cantus serve ...`
-behave identically.
+`main(argv)` does the work and returns the exit status. The `cantus` console
+script (`pyproject.toml [project.scripts]`) and `cantus.__main__` both run
+`_command()`, which calls `main()` and then ends the process, so that
+`cantus serve ...` and `python -m cantus serve ...` behave identically.
 
 The serve subcommand is a thin wrapper around `cantus.serve(...)` —
 argparse parses CLI args, the helpers below resolve them into a `Settings`
@@ -20,12 +20,18 @@ import importlib
 import importlib.util
 import ipaddress
 import logging
+import os
 import re
+import signal
 import sys
 import textwrap
+import threading
+import time
 import warnings
+from collections.abc import Iterator
+from contextlib import contextmanager
 from types import ModuleType
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, NoReturn
 
 from pydantic import ValidationError
 
@@ -506,7 +512,7 @@ def _cmd_tui(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Entry point for the `cantus` console script and `python -m cantus`.
+    """What the `cantus` command does, also for a program that calls it; it never ends the process.
 
     Returns the int exit code; raises `SystemExit` only when argparse
     decides to (unknown args, missing required, bad enum value → exit 2).
@@ -518,3 +524,80 @@ def main(argv: list[str] | None = None) -> int:
     # (no-any-return) sees the declared exit-code contract.
     exit_code: int = args.func(args)
     return exit_code
+
+
+# How long the end of `cantus tui` waits for TLS work, for all of it together. What is left of a usual key exchange when
+# `main()` returns ends within it; the costliest one takes about a second (T-0080).
+_LAST_WAIT = 0.1
+
+
+def _tls_still_at_work() -> bool:
+    """Whether a TLS thread of the TUI goes on after a last wait.
+
+    ``is_alive()`` is not asked: before Python 3.13 it can be wrong once a ``join`` was interrupted.
+    """
+
+    def at_work() -> list[threading.Thread]:
+        return [thread for thread in threading.enumerate() if thread.name == "cantus-tui-tls"]
+
+    until = time.monotonic() + _LAST_WAIT
+    for thread in at_work():
+        thread.join(max(0.0, until - time.monotonic()))
+    return bool(at_work())
+
+
+@contextmanager
+def _no_interrupt() -> Iterator[None]:
+    """Ignore Ctrl+C. Only the main thread can, and only there it interrupts anything."""
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+    before = signal.signal(signal.SIGINT, signal.SIG_IGN)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGINT, signal.SIG_DFL if before is None else before)
+
+
+def _end_at_once(status: int, *, interrupted: bool = False) -> NoReturn:
+    """End the process with the status Python would give, but without Python's own end: no ``atexit`` function runs."""
+    for stream in (sys.stdout, sys.stderr):
+        if stream is None or stream.closed:
+            continue
+        try:
+            stream.flush()
+        except (OSError, ValueError):
+            status = 120
+    if interrupted:
+        status = 130
+        if sys.platform == "win32":
+            status = -1073741510  # STATUS_CONTROL_C_EXIT
+        elif threading.current_thread() is threading.main_thread():
+            signal.signal(signal.SIGINT, signal.SIG_DFL)
+            os.kill(os.getpid(), signal.SIGINT)
+    os._exit(status)
+
+
+def _command() -> NoReturn:
+    """The `cantus` command: `main()`, and then the end of the process.
+
+    A TLS thread of `cantus tui` that OpenSSL still works in must not run beside Python's own end: there the program
+    crashed once (T-0080). So the command waits a moment for it and then ends without. A program that calls `main()` is
+    not ended.
+    """
+    if sys.argv[1:2] != ["tui"]:
+        sys.exit(main())
+    try:
+        status = main()
+    except SystemExit:
+        raise
+    except BaseException as exc:
+        with _no_interrupt():
+            if _tls_still_at_work():
+                sys.excepthook(type(exc), exc, exc.__traceback__)
+                _end_at_once(1, interrupted=isinstance(exc, KeyboardInterrupt))
+        raise
+    with _no_interrupt():
+        if _tls_still_at_work():
+            _end_at_once(status)
+    sys.exit(status)

@@ -1,0 +1,34 @@
+# T-0080, red before green. One Apple M1, Python 3.13.14.
+
+## Rows 1 and 2, product code of 7246102
+E   AssertionError: [{'status': 0, 'pressed': True, 'seconds': 2.284564792062156, 'settings': True, ...}, {'status': 0, 'pressed': True, '...9988556, 'settings': True, ...}, {'status': 0, 'pressed': True, 'seconds': 0.46
+E   assert 'atexit 1' in ('os._exit 1', 'os._exit 0', 'atexit 0')
+E   AssertionError: [{'status': 1, 'pressed': True, 'seconds': 0.4083419580711052, 'settings': True, ...}]
+E   assert 'atexit 1' in ('os._exit 1', 'os._exit 0', 'atexit 0')
+FAILED tests/tui/test_leaving.py::test_it_ends_cleanly_while_openssl_is_at_work[q-q-0]
+FAILED tests/tui/test_leaving.py::test_it_ends_cleanly_while_openssl_is_at_work[crash-2-1]
+========================= 2 failed in 85.13s (0:01:25) =========================
+
+## Rows 3 and 4, with the smallest form of the change: a wait and os._exit
+E   AssertionError: assert ['xxxxxxxxxxx...xxxxxxxxxxxx'] == ['xxxxxxthe l...e last words']
+E     At index 0 diff: 'xxxxxxxxxxxxxxxxxxxx' != 'xxxxxxthe last words'
+E   AssertionError: assert ['xxxxxxxxxxx...xxxxxxxxxxxx'] == ['xxxxxxthe l...e last words']
+E     At index 0 diff: 'xxxxxxxxxxxxxxxxxxxx' != 'xxxxxxthe last words'
+E   AssertionError: assert ['xxxxxxxxxxx...xxxxxxxxxxxx'] == ['xxxxxxthe l...e last words']
+E     At index 0 diff: 'xxxxxxxxxxxxxxxxxxxx' != 'xxxxxxthe last words'
+E   AssertionError: assert ['xxxxxxxxxxx...xxxxxxxxxxxx'] == ['xxxxxxthe l...e last words']
+E     At index 0 diff: 'xxxxxxxxxxxxxxxxxxxx' != 'xxxxxxthe last words'
+E   assert 'atexit' not in {'atexit': [1, True, [], []]}
+E   assert 'atexit' not in {'atexit': [1, True, [], []]}
+FAILED tests/tui/test_leaving.py::test_the_command_ends_without_pythons_end_and_everything_printed_arrives[0-module]
+FAILED tests/tui/test_leaving.py::test_the_command_ends_without_pythons_end_and_everything_printed_arrives[0-script]
+FAILED tests/tui/test_leaving.py::test_the_command_ends_without_pythons_end_and_everything_printed_arrives[1-module]
+FAILED tests/tui/test_leaving.py::test_the_command_ends_without_pythons_end_and_everything_printed_arrives[1-script]
+FAILED tests/tui/test_leaving.py::test_an_exception_ends_the_command_in_the_same_way[KeyboardInterrupt]
+FAILED tests/tui/test_leaving.py::test_an_exception_ends_the_command_in_the_same_way[RuntimeError]
+======================= 6 failed, 2 deselected in 9.46s ========================
+
+## Row 12, before the pages
+E   AssertionError: docs/site/tui.md
+FAILED tests/docs/test_tui_page.py::test_the_pages_say_what_can_still_happen_at_the_end_of_a_python_program
+======================= 1 failed, 34 deselected in 0.46s =======================

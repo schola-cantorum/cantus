@@ -6,6 +6,14 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### 🐛 修復 (Fixed)
+
+- **離開 `cantus tui` 時，如果 TLS 計算還沒做完，指令不再經過 Python 的收尾**，不論是按 `q`、程式當掉還是收到 SIGINT。以前在 Linux 上偶爾會在最後當機（SIGSEGV，原因沒有找到）。現在指令最多再等 0.1 秒，還沒算完就直接結束；畫面、輸出與結束代碼都和以前一樣，但其他套件用 `atexit` 註冊的函式這時不會執行。只有 `https` 的 server 或 proxy 要求很花時間的金鑰交換時，才會遇到這種情形。([#TBD])
+
+### 📌 已知行為 (Known behaviour)
+
+- 自己寫的 Python 程式如果呼叫 `main()` 或 `run_tui()`，或用 `IntrospectionClient` 連 `https`，行為沒有改變：結束時 TLS 計算還沒做完，極少數情況下仍會在最後當機。([#TBD])
+
 ## 🐛 [0.7.2] - 2026-12-27
 
 > **0.7.2 是含破壞性變更的 patch release。** `cantus tui` 等待 server 時，按鍵照常有作用，可以切換分頁，也能按 `q` 離開（少數例外見「安全性」）；Discord bot 遇到重試也沒用的錯誤會停止並說明原因。升級前請注意：每個請求有 5 秒，每個回應最多 1 MiB，超過時會顯示錯誤；`--poll-interval` 至少要 0.01；使用 `cantus.tui` Python API 的程式可能要改。要改什麼，請看 [`MIGRATION_v0.7.1_to_v0.7.2.md`](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md)；token 的注意事項在下面的「安全性」。

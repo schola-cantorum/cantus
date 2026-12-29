@@ -201,3 +201,15 @@ def test_the_page_says_which_intervals_work(page: str, least: str, status: str) 
 def test_the_page_says_what_an_https_server_can_still_do(page: str, sentence: str) -> None:
     """T-0069, row 14."""
     assert sentence in (_ROOT / page).read_text(encoding="utf-8")
+
+
+def test_the_pages_say_what_can_still_happen_at_the_end_of_a_python_program() -> None:
+    """T-0080, row 12."""
+    said = {
+        "docs/site/tui.md": "A Python program that calls `run_tui()`, or uses `IntrospectionClient` over `https://`, can in rare cases crash "
+        "at its very end if TLS work is still going on. From version 0.7.3 the `cantus tui` command leaves without that last part.",
+        "docs/site/zh-tw/tui.md": "自己寫的 Python 程式如果呼叫 `run_tui()`，或用 `IntrospectionClient` 連 `https://`，結束時 TLS 計算還沒做完，"
+        "極少數情況下會在最後當機。從 0.7.3 起，`cantus tui` 指令會略過最後這一段。",
+    }
+    for page, sentence in said.items():
+        assert sentence in (_ROOT / page).read_text(encoding="utf-8"), page

@@ -2,7 +2,7 @@
 id: T-0080
 title: Leaving `cantus tui` does not crash while TLS work goes on in a thread
 epic: 0005-tui-availability
-status: processing
+status: review
 blocked_by: [T-0069]
 ---
 

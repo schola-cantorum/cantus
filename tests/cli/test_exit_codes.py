@@ -17,6 +17,8 @@ respectively.
 from __future__ import annotations
 
 import io
+import os
+import subprocess
 import sys
 from contextlib import redirect_stderr
 
@@ -125,3 +127,47 @@ def test_missing_uvicorn_exits_1(monkeypatch):
     assert rc == 1
     assert "the serve extra is not installed" in err.getvalue()
     assert 'pip install "cantus-agent[serve]"' in err.getvalue()
+
+
+def test_the_end_of_tui_is_not_the_end_of_serve(tmp_path):
+    """T-0080, row 11b: a registry module that uses the TUI's client can leave a TLS call at work; `serve` ends as before."""
+    (tmp_path / "bot.py").write_text(
+        """
+import asyncio, atexit, os, pathlib, threading
+import uvicorn
+from cantus import Registry
+from cantus.tui._tls import Threads
+
+def at_work():
+    return sum(thread.name == "cantus-tui-tls" for thread in threading.enumerate())
+
+def note(way):
+    with open(pathlib.Path(__file__).with_name("notes"), "a") as file:
+        file.write(f"{way} {at_work()}\\n")
+
+def _exit(status, real=os._exit):
+    note("os._exit")
+    real(status)
+
+async def give_up():
+    try:
+        await asyncio.wait_for(Threads().run(threading.Event().wait), 0.05)
+    except asyncio.TimeoutError:
+        pass
+
+asyncio.run(give_up())
+note("loaded")
+atexit.register(note, "atexit")
+os._exit = _exit
+uvicorn.run = lambda *args, **kwargs: note("served")
+registry = Registry()
+""",
+        encoding="utf-8",
+    )
+    kept = {name: value for name, value in os.environ.items() if not name.startswith("CANTUS_SERVE")}
+    done = subprocess.run(
+        [sys.executable, "-m", "cantus", "serve", "--registry-import", "bot:registry"],
+        capture_output=True, text=True, timeout=60, env={**kept, "PYTHONPATH": str(tmp_path)},
+    )  # fmt: skip
+    assert done.returncode == 0, done.stderr
+    assert (tmp_path / "notes").read_text().splitlines() == ["loaded 1", "served 1", "atexit 1"]
