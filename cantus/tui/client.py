@@ -334,6 +334,8 @@ class IntrospectionClient:
     Over ``https``, or through an ``https://`` proxy, a request that was given up can leave a daemon thread
     at work for a moment, also after ``aclose()``. A program that ends just then can in rare cases crash.
 
+    With an ``http`` or ``https`` URL of this computer none of these is raised because of a proxy.
+
     Raises:
         ValueError: ``timeout`` is not a finite int or float above 0; the token of the mode cannot
             be sent; ``url`` has a host or a character that cannot be encoded; or a proxy setting cannot be
@@ -341,7 +343,6 @@ class IntrospectionClient:
         httpx.InvalidURL: ``url`` cannot be parsed or its port is out of range, or the URL of a
             proxy cannot be parsed.
         ImportError: A SOCKS proxy is set, and the package httpx needs for it is missing.
-            Nothing about proxies is raised for an ``http`` or ``https`` URL of this computer.
         OSError: The certificates that ``SSL_CERT_FILE`` names cannot be loaded. A mistake in
             ``SSL_CERT_DIR`` raises nothing here; a request to an ``https`` server can fail later.
         RuntimeError: Something else failed, and what it was could not be told.

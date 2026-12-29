@@ -519,7 +519,7 @@ async def test_a_request_that_is_cancelled_decides_nothing(when: str, token: str
 @limited
 async def test_a_deadline_counts_although_the_caller_cancels_just_then(token: str, calls: Calls) -> None:
     """Rows 9 and 10, stage 7: the deadline has ended the attempt, and nobody has been told yet."""
-    async with two_places() as (_, b), client_for(f"http://localhost:{b.port}", "bearer", 1.0) as client:
+    async with two_places() as (_, b), client_for(f"http://localhost:{b.port}", "bearer", 3.0) as client:
         await b.listen()
 
         async def meets_the_deadline(connect: Connect) -> Any:

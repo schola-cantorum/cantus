@@ -170,9 +170,9 @@ cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 > - **留在 shell 的歷史紀錄裡。** 多數 shell 會記下你輸入的指令，包括 `export` 裡的 token，共用同一個帳號的下一個人就看得到。在 bash 或 zsh，請執行 `read -rs CANTUS_SERVE_BEARER_TOKEN`，貼上 token 再按 `Enter`（畫面不會顯示），然後執行 `export CANTUS_SERVE_BEARER_TOKEN`；用 `api-key` 時，變數名稱是 `CANTUS_SERVE_API_KEY`。
 > - **送到別的程式。** server 在自己電腦上時，請寫 `http://127.0.0.1:8765`，不要寫 `localhost`。
 >   - 在 0.7.2 以前（含）的版本，`localhost` 可能連到 `[::1]`：在那裡的同一個 port 上監聽的程式，隨時可能收到 token。
->   - 從 0.7.3 起，`localhost` 代表先連 `127.0.0.1`，只有它拒絕每一次連線時才連 `[::1]`。所以只要 TUI 對 `127.0.0.1` 的嘗試都被拒絕，`[::1]` 上的程式仍會收到 token，例如 server 還沒啟動就先開 TUI 的時候；在 Windows 上，server 忙到不再接受連線時也會這樣。對 `127.0.0.1` 的嘗試只要有一次以別的方式結束，就算只是逾時，TUI 之後就不會再連 `[::1]`。每次重新啟動 TUI 都會重新算起，在 Python 裡則是每個新的 client。
+>   - 從 0.7.3 起，`localhost` 代表先連 `127.0.0.1`，只有它拒絕每一次連線時才連 `[::1]`。所以只要 TUI 對 `127.0.0.1` 的嘗試都被拒絕，`[::1]` 上的程式仍會收到 token，例如 server 還沒啟動就先開 TUI，或在 Windows 上，server 從一開始就忙到不接受連線的時候。對 `127.0.0.1` 的嘗試只要有一次以別的方式結束，就算只是逾時，TUI 之後就不會再連 `[::1]`。每次重新啟動 TUI 都會重新算起，在 Python 裡則是每個新的 client。
 >   - server 如果只在 `[::1]` 監聽，請寫 `http://[::1]:8765`；用 0.7.2 以前（含）的版本又有 proxy 的話，要先在 `NO_PROXY` 與 `no_proxy` 加上 `::1`，也就是設成 `localhost,127.0.0.1,::1`。從 0.7.3 起，寫 `localhost` 時，如果有別的程式在 `127.0.0.1` 監聽，收到 token 的會是它；server 如果在 TUI 執行中才改到 `[::1]`，也要重新啟動 TUI。
->   - 在 Windows 上，連線被拒絕要等 2 秒；從 0.7.3 起，寫 `localhost` 可能要等兩次：server 沒開時，刷新一次約 8 秒，網址寫 `127.0.0.1` 時則約 4 秒。server 只在 `[::1]` 監聽時，寫 `localhost` 每個請求多花 2 秒，而且在 Python 裡，`timeout` 小於 2 秒就到不了那裡；網址直接寫 `[::1]` 就不會這樣。
+>   - 在 Windows 上，連線被拒絕要等 2 秒；從 0.7.3 起，寫 `localhost` 可能要等兩次：server 沒開時，刷新一次約 8 秒，網址寫 `127.0.0.1` 時則約 4 秒。同樣從 0.7.3 起，server 只在 `[::1]` 監聽時，寫 `localhost` 每個請求多花 2 秒，而且在 Python 裡，`timeout` 小於 2 秒就到不了那裡；網址直接寫 `[::1]` 就不會這樣。
 >   - 不管哪一版，server 停止之後，只要 TUI 還開著，佔用那個 port 的程式就會收到 token：請先結束 TUI，再停止 server 或關掉 tunnel，重新啟動 server 時換一個 token。
 > - **送到同一個名稱的別的位址。** `http://` 網址裡寫的是主機名稱時，名稱指向哪裡，token 就送到哪裡。`localhost` 以外的名稱，TUI 每次請求都會重新查詢，所以執行中名稱如果改指向別處，那裡的電腦就會收到 token。server 在自己電腦上時，請寫 `127.0.0.1`；在別台電腦上時，請用 `https://`（`cantus serve` 本身沒有，要由 tunnel 或反向代理提供；後面的 server 仍然要開 `--auth-mode bearer` 或 `api-key`），或直接寫 IP 位址，不寫名稱；但這樣 token 仍然沒有加密，只適合可信任的網路。
 > - **送到名稱和你的帳號相同的電腦。** 原因是 `http://` 網址的帳號密碼寫錯，不必當掉就會發生：密碼剛好是能當 port 的數字，而後面少了 `@` 和主機，或密碼裡有沒編碼的 `/`、`?`、`#` 時，帳號可能被當成主機名稱，TUI 就會把 token 送到那裡。`http://` proxy 網址的帳號密碼這樣寫錯，也可能這樣。啟動 TUI 之前請先檢查網址；如果寫錯過，請換掉 token 和那個密碼。
