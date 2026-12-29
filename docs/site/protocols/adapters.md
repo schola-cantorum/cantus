@@ -117,7 +117,7 @@ When a model can write to a cantus Memory, for example through `Agent(model, too
 - Scan written content for PII and sensitive data (in your own code — this is not the framework's responsibility).
 - Limit how many turns one `str_replace` may copy. A check on the `query` is not enough: `ShortTermMemory`, for example, ignores the query and gives back every turn.
 
-The `delete` tool deletes nothing: it only returns how many turns `recall(query)` finds. `str_replace` adds an edited copy and does not remove the original turn. A cantus Memory has no method that removes one turn. If something has to be gone, delete the whole file of a `MarkdownMemory`; for the other Memory classes, which live in memory only, throw the object away and make a new one.
+The `delete` tool deletes nothing: it only returns how many turns `recall(query)` finds. `str_replace` adds an edited copy and does not remove the original turn. A cantus Memory has no method that removes one turn. To see whether a `MarkdownMemory` still holds something, call its `recall("…")` with a rare word from it: `recall` gives back at most the 10 oldest matches (`top_k`). Do not only search the file: Chinese text that a user wrote is stored there as codes that begin with `\u`. If something has to be gone, delete the whole file of a `MarkdownMemory`; for the other Memory classes, which live in memory only, throw the object away and make a new one. Then use the new one to make a new `AutoMemory`, a new `Agent` and new versions of your own tools that write to it. The same text can also be elsewhere: in the EventStream of a run, in a file you saved it to, in the chat platform's history, in Git history or in a backup.
 
 ## Error naming convention (audit Trap-8 fix)
 

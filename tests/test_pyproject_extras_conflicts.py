@@ -59,7 +59,7 @@ def test_serve_extras_pins_fastapi_uvicorn_pydantic_settings() -> None:
         f"serve extras must pin fastapi>=0.115,<1; got: {serve}"
     )
     assert re.search(r"uvicorn>=0\.30\.3,<1\b", flat), (
-        f"serve extras must pin uvicorn>=0.30,<1; got: {serve}"
+        f"serve extras must pin uvicorn>=0.30.3,<1; got: {serve}"
     )
     assert re.search(r"pydantic-settings>=2\.4,<3\b", flat), (
         f"serve extras must pin pydantic-settings>=2.4,<3; got: {serve}"

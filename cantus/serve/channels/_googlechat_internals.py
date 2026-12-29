@@ -69,6 +69,11 @@ class _AccessTokenCache:
         whatever ``credentials.refresh()`` raises on subsequent refresh
         failures. On refresh failure the cached credentials are dropped so
         the next call re-reads the SA file from disk.
+
+        When Google's server is not reached, a ``TransportError`` is raised that names only the
+        type of what went wrong, because the first error, or its ``repr``, can hold the address
+        of a proxy with the password. A ``ValueError`` is treated the same: some proxy settings
+        end in one, and so would a key that cannot sign.
         """
         if self._credentials is None:
             from google.oauth2.service_account import Credentials as _Creds
@@ -80,10 +85,14 @@ class _AccessTokenCache:
                 scopes=_GOOGLE_CHAT_SCOPES,
             )
         if self._needs_refresh():
+            from google.auth.exceptions import TransportError
             from google.auth.transport.requests import Request
 
+            unreachable = None
             try:
                 await asyncio.to_thread(self._credentials.refresh, Request())
+            except (TransportError, ValueError) as error:
+                unreachable = type(error.__cause__ or error).__name__
             except BaseException:
                 # cleanup-then-reraise — the form the cantus base-exception
                 # policy permits for catching BaseException. The signal is
@@ -98,6 +107,11 @@ class _AccessTokenCache:
                 # rather than retaining a broken object.
                 self._credentials = None
                 raise
+            if unreachable is not None:  # raised out here, so that it is chained to nothing
+                self._credentials = None
+                raise TransportError(  # type: ignore[no-untyped-call]
+                    f"no access token for Google Chat could be fetched ({unreachable})"
+                )
         return str(self._credentials.token)
 
     def _needs_refresh(self) -> bool:

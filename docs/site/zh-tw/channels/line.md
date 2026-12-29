@@ -192,7 +192,7 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 - **在 LINE Console 按 Verify 失敗**：多半是 `CANTUS_SERVE_CHANNEL_LINE_SECRET` 跟 channel secret 對不起來，或是 bot、tunnel 還沒跑起來。
 - **bot 加了好友卻不回話**：看跑 `bot.py` 的那個終端機。沒有出現 `POST /channels/line` 那一行，代表訊息沒有送到，請檢查 webhook URL 和 **Use webhook**。有出現卻沒有回覆，請先看下一點，再確認 Auto-reply 和 Greeting 都已經在 LINE Official Account Manager 關掉了。
-- **`One message got no reply: ...`**：bot 會繼續跑，但不會再重試這則訊息。`ChannelSendError` 代表 LINE 對這個回覆回了錯誤，常見的原因：reply token 過期了（它的效期很短，訊息排隊等前一則處理完的時間也算在內）、channel access token 設錯，或是回覆是空的或太長。自我測試和 Verify 都不會檢查 access token。名稱裡有 `Connect` 或 `Timeout` 時，通常是連不到 LINE，或是連不到你的 `answer()` 呼叫的模型或服務，也可能是對方太久沒有回應。其他名稱多半是你自己的程式出錯：先停掉 bot，在同一個終端機裡照第 4 步單獨呼叫 `answer()`，並換成出錯的那句話。這一行只印出錯誤的種類，因為完整內容可能含有 secret。
+- **`One message got no reply: ...`**：bot 會繼續跑，但不會再重試這則訊息。`ChannelSendError` 代表 LINE 對這個回覆回了錯誤，常見的原因：reply token 過期了（它的效期很短，訊息排隊等前一則處理完的時間也算在內）、channel access token 設錯，或是回覆是空的或太長。自我測試和 Verify 都不會檢查 access token。名稱裡有 `Connect` 或 `Timeout` 時，通常是連不到 LINE，或是連不到你的 `answer()` 呼叫的模型或服務，也可能是對方太久沒有回應。`ValueError` 可能代表 channel access token 結尾有看不見的換行或空白，或含有非 ASCII 的字元：請照第 2 步重新設定。其他名稱多半是你自己的程式出錯：先停掉 bot，在同一個終端機裡照第 4 步單獨呼叫 `answer()`，並換成出錯的那句話。這一行只印出錯誤的種類，因為完整內容可能含有 secret。
 - **不小心把 secret commit 出去了**：馬上到 LINE Developers Console 換掉它。Access token：在 **Messaging API** 分頁發一個新的 long-lived token。LINE 可以讓舊的再有效最多 24 小時，請不要這樣選。Channel secret：在 **Basic settings** 分頁按 **Issue** 就會產生新的，舊的隨即失效；這需要這個 channel 的 Admin 權限。接著照第 2 步設好新的值，再重新啟動 bot。
 
 ## 下一步

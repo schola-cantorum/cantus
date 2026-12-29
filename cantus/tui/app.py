@@ -16,6 +16,7 @@ Whatever goes wrong while one pane is updated stays in that pane.
 from __future__ import annotations
 
 import asyncio
+import sys
 from collections.abc import Awaitable, Callable
 from contextlib import suppress
 from functools import partial
@@ -29,7 +30,7 @@ from textual.containers import Horizontal, Vertical
 from textual.widgets import DataTable, Footer, Header, TabbedContent, TabPane
 from textual.worker import Worker, WorkerError, get_current_worker
 
-from cantus.tui import _check_interval
+from cantus.tui import _check_interval, _crash
 from cantus.tui._text import MALFORMED
 from cantus.tui.client import (
     COMPRESSED,
@@ -133,8 +134,8 @@ async def _wait_until_ended(worker: Worker[Any]) -> None:
 class _Kept:
     """An answer that has to wait for the next one, without a ``repr`` that shows it.
 
-    When a request ends in a crash, Textual prints the variables of every frame. A server can nest its
-    answer so deeply that this fails, and then the app would go on.
+    For whatever prints the variables of a frame: a server can nest its answer so deeply that this fails. The
+    app's own report prints none.
     """
 
     def __init__(self, result: FetchResult) -> None:
@@ -159,7 +160,20 @@ class _Pane(Protocol):
 
 
 class CantusTUI(App[None]):
-    """A tabbed terminal dashboard for a running cantus serve instance."""
+    """A tabbed terminal dashboard for a running cantus serve instance.
+
+    Without ``client`` it makes its own when it starts to run, and that one reads the token then: two apps that are
+    made one after the other and then run both use the token of the moment they run.
+
+    When it crashes, also because the client that it makes cannot be made, ``run()`` raises nothing: the app prints a
+    report with the kind of the error, its message and notes, the errors that led to it and the places in the code, but
+    no variables, and ends with status 1. To see a value, catch the exception and print it. When there can be no report
+    one line says so. After a crash make a new app; the old one does not start again.
+
+    ``error_console`` prints that report; put another console there and it gets the same one, but a later version of
+    Textual may then print variables. ``run_test()`` raises the first exception, or a ``WorkerFailed`` that has it as
+    ``error``, with its message.
+    """
 
     TITLE = "cantus tui"
 
@@ -193,6 +207,7 @@ class CantusTUI(App[None]):
         """``ValueError`` when ``poll_interval`` is not a finite ``int`` or ``float``, no ``bool``, at least 0.01."""
         _check_interval(poll_interval)
         super().__init__()
+        self.error_console = _crash.LastWords()
         self._url = url
         self._auth_mode = auth_mode
         self._poll_interval = poll_interval
@@ -354,7 +369,7 @@ class CantusTUI(App[None]):
         try:
             update()
         except Exception as exc:
-            self.log.error(f"{type(pane).__name__}: {exc!r}")
+            self.log.error(f"{type(pane).__name__}: {type(exc).__name__}")  # the rest can hold what a server sent
             pane.mark_malformed()
 
     def _selection(self) -> _Selection:
@@ -474,11 +489,38 @@ class CantusTUI(App[None]):
         self.paused = not self.paused
         self._set_status()
 
+    def _allow(self, *said: object) -> None:
+        """Have these printed at the end: they are the app's own words, and no report of Textual's."""
+        if isinstance(self.error_console, _crash.LastWords):  # a program may have put another one there
+            self.error_console.allowed += [one for one in said if one is not None]
+
+    def _fatal_error(self) -> None:
+        """Textual calls this, in the handler of an exception that nobody caught, and would print its variables."""
+        self.bell()
+        made = _crash.report(self.console)
+        self._allow(made)
+        # Not ``self.exit``: a subclass may have replaced it, and ours is for a user who leaves.
+        App.exit(self, self.return_value, 1, made)
+
+    def panic(self, *renderables: RenderableType) -> None:
+        """As Textual's, for the words of a program.
+
+        Textual calls it too, after a crash, with an exception that can draw itself; that gets a report like any other.
+        """
+        crashed = self.return_code and sys.exc_info()[0]  # Textual calls this while it handles the exception
+        if crashed and any(isinstance(one, BaseException) for one in renderables):
+            self._fatal_error()
+            return
+        super().panic(*renderables)
+        if renderables:
+            self._allow(*getattr(self, "_exit_renderables", ())[-len(renderables) :])
+
     def exit(
         self, result: None = None, return_code: int = 0, message: RenderableType | None = None
     ) -> None:
         """As Textual's, but 0 does not replace another return code, such as that of a crash."""
         self._leaving = True  # before Textual cancels the workers
+        self._allow(message)
         super().exit(result, return_code or self.return_code or 0, message)
 
     async def on_unmount(self) -> None:
@@ -496,7 +538,7 @@ class CantusTUI(App[None]):
         if ends:
             # Unlike ``wait_for`` this cancels nothing when the time is over, which would reach the
             # client's call a second time. When the wait itself is cancelled, as by Ctrl+C at the
-            # shell, the client is still closed, and Textual still prints the traceback of a crash.
+            # shell, the client is still closed, and the report of a crash is still printed.
             with suppress(asyncio.CancelledError):
                 await asyncio.wait(ends, timeout=0.5)
         if self._client is not None:

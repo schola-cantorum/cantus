@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, Any
 from fastapi import HTTPException, Request
 
 from cantus.config import Settings
+from cantus.serve._outbound import check_token
 from cantus.serve.channels._errors import ChannelSendError
 from cantus.serve.channels._signing import resolve_secret, verify_line_signature
 
@@ -103,6 +104,7 @@ class LineWebhookChannel:
                 "called and app.state.http_client populated by the FastAPI "
                 "lifespan."
             )
+        check_token(self._channel_access_token, "channel_line_access_token")
         client = self._app.state.http_client
         response = await client.post(
             _LINE_REPLY_URL,

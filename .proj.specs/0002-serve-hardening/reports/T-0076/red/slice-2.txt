@@ -1,0 +1,39 @@
+-- low
+   1 15 failed, 5 skipped in 0.38s
+   1 E   AssertionError: assert 'Multiple exceptions: [Errno 61] SECRET, [Errno 60] SECRET' in ['OSError (errno 61, 60)']
+   1 E   AssertionError: assert 'SECRET' in ['OSError']
+   1 E   AssertionError: assert 'SECRET' in ['RuntimeError (HTTP 407)']
+   1 E   AssertionError: assert 'SECRET' in ['RuntimeError']
+   1 E   AssertionError: assert 'SECRET' in ['SSLCertVerificationError (unable to get local issuer certificate)']
+   1 E   AssertionError: assert '[Errno 61] SECRET' in ['ConnectionRefusedError (errno 61)', 'OSError (errno 61)']
+   1 E   AssertionError: assert '[Errno 8] SECRET' in ['gaierror (errno 8)']
+   1 E   AssertionError: assert 'no close frame received or sent' in ['ConnectionClosedError (no close frame)']
+   1 E   AssertionError: assert 'received 1009 (message too big) SECRET; no close frame sent' in ['ConnectionClosedError (received 1009)']
+   1 E   AssertionError: assert 'sent 1011 (internal error) SECRET; no close frame received' in ['ConnectionClosedError (sent 1011)']
+   1 E   AssertionError: assert ['Discord Gat...6b5856@proxy'] == ['Discord Gat...tries again.']
+   1 E   AssertionError: assert ['Discord Gat...80a008@proxy'] == ['Discord Gat...tries again.']
+   1 E   AssertionError: assert ['Discord Gat...b7accc@proxy'] == ['Discord Gat...tries again.']
+   1 E   AssertionError: assert ['Discord Gat...n 1 (char 0)'] == ['Discord Gat...NDecodeError']
+   1 E   assert [False, False, False] == [False, True, False]
+-- new
+   1 20 failed in 0.24s
+   1 E   AssertionError: assert 'Multiple exceptions: [Errno 61] SECRET, [Errno 60] SECRET' in ['OSError (errno 61, 60)']
+   1 E   AssertionError: assert 'SECRET' in ['OSError']
+   1 E   AssertionError: assert 'SECRET' in ['RuntimeError (HTTP 407)']
+   1 E   AssertionError: assert 'SECRET' in ['RuntimeError']
+   1 E   AssertionError: assert 'SECRET' in ['SSLCertVerificationError (unable to get local issuer certificate)']
+   1 E   AssertionError: assert '[Errno 61] SECRET' in ['ConnectionRefusedError (errno 61)', 'OSError (errno 61)']
+   1 E   AssertionError: assert '[Errno 8] SECRET' in ['gaierror (errno 8)']
+   1 E   AssertionError: assert 'no close frame received or sent' in ['ConnectionClosedError (no close frame)']
+   1 E   AssertionError: assert 'received 1009 (message too big) SECRET; no close frame sent' in ['ConnectionClosedError (received 1009)']
+   1 E   AssertionError: assert 'sent 1011 (internal error) SECRET; no close frame received' in ['ConnectionClosedError (sent 1011)']
+   1 E   AssertionError: assert ['Discord Gat...131199@proxy'] == ['Discord Gat...tries again.']
+   1 E   AssertionError: assert ['Discord Gat...43e6ef@proxy'] == ['Discord Gat...tries again.']
+   1 E   AssertionError: assert ['Discord Gat...61d680@proxy'] == ['Discord Gat...tries again.']
+   1 E   AssertionError: assert ['Discord Gat...n 1 (char 0)'] == ['Discord Gat...NDecodeError']
+   5 E   assert 'Discord Gateway: the proxy settings cannot be used; check WSS_PROXY, SOCKS_PROXY and HTTPS_PROXY, also in lower case, and the proxy settings of the system. Th
+   1 E   assert [False, False, False] == [False, True, False]
+E   AssertionError: assert 'OSError (errno SECRET)' in ['OSError']
+E   ssl.SSLCertVerificationError: SECRET
+E   AttributeError: 'SSLCertVerificationError' object has no attribute 'verify_message'
+2 failed, 20 passed in 0.18s

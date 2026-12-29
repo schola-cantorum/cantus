@@ -56,17 +56,21 @@ class _CreateTool(_MemoryTool):
 
 
 class _StrReplaceTool(_MemoryTool):
-    """Find turns matching query, replace `old` with `new` in their fields, re-remember.
+    """Store an edited copy of each turn found that contains `old`.
 
-    The base `Memory` protocol exposes no hard-delete; the original turn
-    is not removed.
+    The base `Memory` protocol cannot edit or delete a turn, so this tool
+    leaves the original alone. The backend can still drop it: a full
+    `ShortTermMemory` pushes out its oldest turn when the copy comes in.
     """
 
     name = "str_replace"
     description = (
-        "Find turns whose user or assistant contains the query substring, "
-        "replace every occurrence of `old` with `new` in those fields, and "
-        "remember the modified turn(s). Returns the count of turns replaced."
+        "Looks up stored turns with the query. For each one that contains `old`, "
+        "stores an edited copy with `old` replaced by `new`. Stores no copy if "
+        "`old` is empty or if the copy would be blank or unchanged. Does not edit "
+        "or delete the original turn, so the old text can still be in the memory. "
+        "Do not tell the user that the old text is gone. Returns how many copies "
+        "were stored."
     )
 
     def run(self, query: str, old: str, new: str) -> int:
@@ -88,18 +92,17 @@ class _StrReplaceTool(_MemoryTool):
 
 
 class _DeleteTool(_MemoryTool):
-    """Recall and report turns matching a query.
+    """Return how many turns a lookup with the query gives back.
 
-    The base `Memory` protocol does not support hard delete; this tool
-    returns the count of turns matched so the LLM can acknowledge the
-    action. Concrete backends MAY override this behaviour later.
+    The base `Memory` protocol cannot delete a turn, so nothing is deleted,
+    and the description says so to the model.
     """
 
     name = "delete"
     description = (
-        "Mark stored turns whose user or assistant matches the query as deleted. "
-        "Returns the count of turns matched. Backends without hard delete return "
-        "the count without removal."
+        "Deletes nothing. Looks up stored turns with the query and only returns "
+        "how many came back. That number can include turns that do not contain "
+        "the query. Do not tell the user that anything was deleted."
     )
 
     def run(self, query: str) -> int:
@@ -143,10 +146,10 @@ class AutoMemory:
 
         WARNING: LLM has full CRUD access to the memory backend with no
         built-in content filter. The LLM can view entries, create them and
-        store edited copies (str_replace) on its own; delete removes nothing,
-        it only returns how many entries recall(query) finds. For production use, put a
-        tool of your own in front of a memory tool and give the agent only
-        the tools it needs:
+        store edited copies (str_replace) on its own. The tool named
+        `delete` removes nothing; it only returns how many entries
+        recall(query) gives back. For production use, put a tool of your own
+        in front of a memory tool and give the agent only the tools it needs:
 
             from cantus import Agent, AutoMemory, tool
 

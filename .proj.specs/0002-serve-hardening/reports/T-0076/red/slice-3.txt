@@ -1,0 +1,69 @@
+-- low
+   1 19 failed, 5 passed in 12.65s
+   2 E   AssertionError: assert <class 'UnicodeEncodeError'> is ValueError
+   2 E   Failed: DID NOT RAISE ValueError
+   1 E   RuntimeError: the HTTP client cannot be built (TypeError)
+   4 E   assert 'HTTP Request...P/1.0 200 OK"' == 'HTTP Request...P/1.0 200 OK"'
+   1 E   httpcore.LocalProtocolError: Illegal header value b'Bearer <token> '
+   1 E   httpcore.LocalProtocolError: Illegal header value b'Bearer <token>\n'
+   1 E   httpcore.LocalProtocolError: Illegal header value b'Bearer <token>\n<token>'
+   1 E   httpcore.LocalProtocolError: Illegal header value b'Bearer <token>\r\n'
+   1 E   httpcore.LocalProtocolError: Illegal header value b'Bearer <token>\t'
+   1 E   httpcore.LocalProtocolError: Illegal header value b'Bot <token> '
+   1 E   httpcore.LocalProtocolError: Illegal header value b'Bot <token>\n'
+   1 E   httpcore.LocalProtocolError: Illegal header value b'Bot <token>\n<token>'
+   1 E   httpcore.LocalProtocolError: Illegal header value b'Bot <token>\r\n'
+   1 E   httpcore.LocalProtocolError: Illegal header value b'Bot <token>\t'
+   1 E   httpx.LocalProtocolError: Illegal header value b'Bearer <token> '
+   1 E   httpx.LocalProtocolError: Illegal header value b'Bearer <token>\n'
+   1 E   httpx.LocalProtocolError: Illegal header value b'Bearer <token>\n<token>'
+   1 E   httpx.LocalProtocolError: Illegal header value b'Bearer <token>\r\n'
+   1 E   httpx.LocalProtocolError: Illegal header value b'Bearer <token>\t'
+   1 E   httpx.LocalProtocolError: Illegal header value b'Bot <token> '
+   1 E   httpx.LocalProtocolError: Illegal header value b'Bot <token>\n'
+   1 E   httpx.LocalProtocolError: Illegal header value b'Bot <token>\n<token>'
+   1 E   httpx.LocalProtocolError: Illegal header value b'Bot <token>\r\n'
+   1 E   httpx.LocalProtocolError: Illegal header value b'Bot <token>\t'
+-- new
+   1 19 failed, 5 passed in 12.56s
+   2 E   AssertionError: assert <class 'UnicodeEncodeError'> is ValueError
+   2 E   Failed: DID NOT RAISE ValueError
+   1 E   RuntimeError: the HTTP client cannot be built (TypeError)
+   4 E   assert 'HTTP Request...P/1.0 200 OK"' == 'HTTP Request...P/1.0 200 OK"'
+   1 E   httpcore.LocalProtocolError: Illegal header value b'Bearer <token> '
+   1 E   httpcore.LocalProtocolError: Illegal header value b'Bearer <token>\n'
+   1 E   httpcore.LocalProtocolError: Illegal header value b'Bearer <token>\n<token>'
+   1 E   httpcore.LocalProtocolError: Illegal header value b'Bearer <token>\r\n'
+   1 E   httpcore.LocalProtocolError: Illegal header value b'Bearer <token>\t'
+   1 E   httpcore.LocalProtocolError: Illegal header value b'Bot <token> '
+   1 E   httpcore.LocalProtocolError: Illegal header value b'Bot <token>\n'
+   1 E   httpcore.LocalProtocolError: Illegal header value b'Bot <token>\n<token>'
+   1 E   httpcore.LocalProtocolError: Illegal header value b'Bot <token>\r\n'
+   1 E   httpcore.LocalProtocolError: Illegal header value b'Bot <token>\t'
+   1 E   httpx.LocalProtocolError: Illegal header value b'Bearer <token> '
+   1 E   httpx.LocalProtocolError: Illegal header value b'Bearer <token>\n'
+   1 E   httpx.LocalProtocolError: Illegal header value b'Bearer <token>\n<token>'
+   1 E   httpx.LocalProtocolError: Illegal header value b'Bearer <token>\r\n'
+   1 E   httpx.LocalProtocolError: Illegal header value b'Bearer <token>\t'
+   1 E   httpx.LocalProtocolError: Illegal header value b'Bot <token> '
+   1 E   httpx.LocalProtocolError: Illegal header value b'Bot <token>\n'
+   1 E   httpx.LocalProtocolError: Illegal header value b'Bot <token>\n<token>'
+   1 E   httpx.LocalProtocolError: Illegal header value b'Bot <token>\r\n'
+   1 E   httpx.LocalProtocolError: Illegal header value b'Bot <token>\t'
+== tests corrected, code unchanged
+   1 15 failed, 9 passed in 0.67s
+   1 FAILED tests/serve/channels/test_outgoing_tokens.py::test_a_token_that_cannot_be_sent_is_named_and_not_shown[asyncio-'{0}\\n{0}'-discord]
+   1 FAILED tests/serve/channels/test_outgoing_tokens.py::test_a_token_that_cannot_be_sent_is_named_and_not_shown[asyncio-'{0}\\n{0}'-line]
+   1 FAILED tests/serve/channels/test_outgoing_tokens.py::test_a_token_that_cannot_be_sent_is_named_and_not_shown[asyncio-'{} '-discord]
+   1 FAILED tests/serve/channels/test_outgoing_tokens.py::test_a_token_that_cannot_be_sent_is_named_and_not_shown[asyncio-'{} '-line]
+   1 FAILED tests/serve/channels/test_outgoing_tokens.py::test_a_token_that_cannot_be_sent_is_named_and_not_shown[asyncio-'{}\\n'-discord]
+   1 FAILED tests/serve/channels/test_outgoing_tokens.py::test_a_token_that_cannot_be_sent_is_named_and_not_shown[asyncio-'{}\\n'-line]
+   1 FAILED tests/serve/channels/test_outgoing_tokens.py::test_a_token_that_cannot_be_sent_is_named_and_not_shown[asyncio-'{}\\r\\n'-discord]
+   1 FAILED tests/serve/channels/test_outgoing_tokens.py::test_a_token_that_cannot_be_sent_is_named_and_not_shown[asyncio-'{}\\r\\n'-line]
+   1 FAILED tests/serve/channels/test_outgoing_tokens.py::test_a_token_that_cannot_be_sent_is_named_and_not_shown[asyncio-'{}\\t'-discord]
+   1 FAILED tests/serve/channels/test_outgoing_tokens.py::test_a_token_that_cannot_be_sent_is_named_and_not_shown[asyncio-'{}\\t'-line]
+   1 FAILED tests/serve/channels/test_outgoing_tokens.py::test_a_token_that_cannot_be_sent_is_named_and_not_shown[asyncio-'{}\\u5929'-discord]
+   1 FAILED tests/serve/channels/test_outgoing_tokens.py::test_a_token_that_cannot_be_sent_is_named_and_not_shown[asyncio-'{}\\u5929'-line]
+   1 FAILED tests/serve/channels/test_outgoing_tokens.py::test_a_token_that_cannot_be_sent_is_named_and_not_shown[asyncio-'{}\\x7f'-discord]
+   1 FAILED tests/serve/channels/test_outgoing_tokens.py::test_a_token_that_cannot_be_sent_is_named_and_not_shown[asyncio-'{}\\x7f'-line]
+   1 FAILED tests/serve/channels/test_outgoing_tokens.py::test_the_log_of_httpx_shows_no_token_in_an_address[asyncio]

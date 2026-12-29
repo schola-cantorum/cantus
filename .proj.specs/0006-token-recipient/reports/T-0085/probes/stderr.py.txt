@@ -1,0 +1,25 @@
+import os,subprocess,sys
+P='''
+import os,sys,io
+from cantus.tui.app import CantusTUI
+how=sys.argv[1]
+async def fails(self): raise RuntimeError("made")
+CantusTUI._fetch=fails
+app=CantusTUI(url="http://127.0.0.1:9",poll_interval=60)
+class Bad(io.StringIO):
+    armed=False
+    def write(self,t):
+        if self.armed: raise OSError("full")
+        return super().write(t)
+real=CantusTUI._print_error_renderables
+def late(self):
+    if how=="ascii": sys.stderr=io.TextIOWrapper(io.BytesIO(),encoding="ascii",errors="strict")
+    if how=="oserror": sys.stderr=Bad(); sys.stderr.armed=True
+    real(self)
+CantusTUI._print_error_renderables=late
+try: app.run(headless=True); print("ended",app.return_code,flush=True)
+except BaseException as e: print("left run():",type(e).__name__,app.return_code,flush=True)
+'''
+for how in ("control","ascii","oserror"):
+    try: r=subprocess.run([sys.executable,"-I","-c",P,how],capture_output=True,text=True,timeout=10); print(how,"->",r.stdout.strip(),"| stderr",len(r.stderr),flush=True)
+    except subprocess.TimeoutExpired: print(how,"DID NOT END",flush=True)

@@ -1,0 +1,28 @@
+textual 8.2.8
+crash         status 1     variables=False left_out=False tracebacks=1 place=True
+later         status 1     variables=False left_out=False tracebacks=1 place=True
+timer         status 1     variables=False left_out=False tracebacks=1 place=True
+worker        status 1     variables=False left_out=False tracebacks=1 place=True
+two           status 1     variables=False left_out=False tracebacks=1 place=True
+text          status None  variables=False left_out=False tracebacks=0 place=False
+message       status 3     variables=False left_out=False tracebacks=0 place=False
+css           status 1     variables=False left_out=False tracebacks=1 place=False
+value         status 1     variables=False left_out=False tracebacks=1 place=False
+past          status 1     variables=False left_out=True tracebacks=0 place=False
+unhooked      status 1     variables=False left_out=True tracebacks=0 place=False
+no-close      status 1     variables=False left_out=False tracebacks=1 place=True
+panic-report  status 1     variables=True left_out=False tracebacks=1 place=True
+textual 8.0.0
+crash         status 1     variables=False left_out=False tracebacks=1 place=True
+later         status 1     variables=False left_out=False tracebacks=1 place=True
+timer         status 1     variables=False left_out=False tracebacks=1 place=True
+worker        status 1     variables=False left_out=False tracebacks=1 place=True
+two           status 1     variables=False left_out=False tracebacks=1 place=True
+text          status None  variables=False left_out=False tracebacks=0 place=False
+message       status 3     variables=False left_out=False tracebacks=0 place=False
+css           status 1     variables=False left_out=False tracebacks=1 place=False
+value         status 1     variables=False left_out=False tracebacks=1 place=False
+past          status 1     variables=False left_out=True tracebacks=0 place=False
+unhooked      status 1     variables=False left_out=True tracebacks=0 place=False
+no-close      status 1     variables=False left_out=False tracebacks=1 place=True
+panic-report  status 1     variables=True left_out=False tracebacks=1 place=True
