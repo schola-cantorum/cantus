@@ -69,7 +69,7 @@ the warning at every reason.
 
 ## Not in this ticket
 
-- **Bounds.** The newest are `anthropic` 2.25.0 and `google-genai` 3.12.0; the extras end below 1. `google-genai` 0.3.0 refuses an answer with a `finishReason` it does not know (`ValidationError`), 0.8.0 does not. Nothing is changed here.
+- **Bounds.** The newest are `anthropic` 2.25.0 and `google-genai` 3.12.0; the extras end below 1. An answer with a `finishReason` that the SDK does not know is refused by the SDK (`ValidationError`), in 0.7.2 too: 0.3 to 0.5 on every Python (0.4 and 0.5 measured by the coordinating session), and every version on Python 3.10. From 0.6 on, with Python 3.11 or later, it is read, and cantus says `error`. Nothing is changed here.
 - **Tools over several turns with Gemini 3.** The API can end with `MISSING_THOUGHT_SIGNATURE`; cantus drops the signature, and I found no field for it in the 0.x SDK. `Agent` does not use the providers' own tools, so the README is not concerned.
 - MLX always reports `end_turn`, so it never warns. The fakes of OpenAI, Groq, dspy, langchain and openhands take every keyword as well: no fault known, not looked for.
 - A refusal of Claude comes as `error` with empty text, and `Agent` calls it `json_syntax`.
@@ -82,11 +82,11 @@ the warning at every reason.
 | `AnthropicChatModel` (2, 9) | 4 | default in `chat()` and `stream()`, the caller's value and other arguments, tools and their results | 2 | – |
 | `GoogleChatModel`, the request (4, 5, 7) | 19 | each argument alone and together; three forms of `config`, in both calls; the caller's object and dict unchanged; `model=`, `contents=`; the role `user` | 3 | `http_options` inside `config`: 0.3.0 has no such field |
 | added at stage 7 | 7 | an unknown name is refused without its value; a function in `tools=` is not run, and the SDK logs no warning; it is run when the caller's `config` asks for it, or holds the function itself | 3 | a value inside the caller's `config`, see the security report |
-| Gemini's answers (6, 6b) | 17 | nine shapes, three finish reasons that the SDK does not know (`error`), a blocked prompt, a stream with thoughts, a call and pieces without parts | 4 | a `finishReason` that 0.3.0 does not know: the SDK refuses it |
+| Gemini's answers (6, 6b) | 17 | nine shapes, three finish reasons that the SDK does not know (`error`), a blocked prompt, a stream with thoughts, a call and pieces without parts | 4 | where the SDK refuses such a reason, cantus never sees the answer |
 | `ChatModelAsHandle` (8) | 8 | the text, the place, once for an `Agent` that is cut off in all eight turns, none for another reason | 5 | – |
 | pages, docstrings, CHANGELOG (10) | – | read by four reviewers | – | – |
 
-`mutations.txt`: 32 mutations, each fails the test named for it, and the control passes. `versions.txt`: the three test files with the lowest and the newest SDKs, 99 passed each on this branch (criterion 6). Without an SDK
+`mutations.txt`: 32 mutations, each fails the test named for it, and the control passes. `versions.txt`: the three test files with the lowest and the newest SDKs, 99 passed each on this branch (criterion 6); `tests/providers` on Python 3.10, 3.11 and 3.13 with both, 174 passed each. Without an SDK
 the new file ends in an error, because it imports both at the top; not run.
 
 **Departures from the plan.** All tests on the fake SDKs that looked at requests are deleted, those of Anthropic too: `test_real_sdks.py` covers each. Added: the two points of stage 7, and a missing `finish_reason`.

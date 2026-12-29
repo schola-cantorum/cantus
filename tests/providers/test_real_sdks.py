@@ -372,17 +372,26 @@ def test_answers_of_gemini_are_read(provider: Provider, answer: dict[str, Any], 
     assert (got.message.content, got.message.tool_calls, got.stop_reason, got.usage["input_tokens"], got.usage["output_tokens"]) == expected
 
 
+def the_sdk_reads(finish: str) -> bool:
+    """Asked of the SDK itself. Up to google-genai 0.5, and on Python 3.10 with every version, it refuses a reason it does not know."""
+    try:
+        types.GenerateContentResponse.model_validate({"candidates": [{"finish_reason": finish}]})
+    except ValidationError:
+        return False
+    return True
+
+
 @pytest.mark.parametrize("part", [{"text": "ok"}, CALL], ids=["text", "call"])
 @pytest.mark.parametrize("finish", ["MISSING_THOUGHT_SIGNATURE", "UNEXPECTED_TOOL_CALL", "IMAGE_SAFETY"])
 def test_a_finish_reason_that_the_sdk_does_not_know_is_an_error(provider: Provider, finish: str, part: dict[str, Any]) -> None:
     provider.answer = gemini_says(part, finish=finish)
     model = gemini(provider)
 
-    if not isinstance(types.FinishReason, type):  # google-genai 0.3 has a fixed list and refuses the answer
+    if the_sdk_reads(finish):  # as a member of its enum, and that member is false
+        assert model.chat(ASK).stop_reason == "error"
+    else:
         with pytest.raises(ValidationError):
             model.chat(ASK)
-    else:  # newer ones make a member of it, and that member is false
-        assert model.chat(ASK).stop_reason == "error"
 
 
 def test_a_prompt_that_gemini_blocks_is_an_error_without_text(provider: Provider) -> None:
