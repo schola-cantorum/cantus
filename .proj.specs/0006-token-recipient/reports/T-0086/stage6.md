@@ -49,3 +49,5 @@ Tests of 0.7.2 with a proxy: every `setenv` of one in `tests/tui` was looked at.
 | D6 | Two lines of the table did not name the hosts | fixed |
 | D7 | `Raises` was too narrow for other schemes | fixed |
 | D8, D9 | One exception object for all tests; a clock that started too early | fixed |
+
+**Second,** another on `3776a5c..1f09d4f`: no P0, no P1, 4 P2, all fixed as proposed: a sentence without its version, a Chinese sentence that could be read too widely, the place of a sentence in a docstring, and a limit of 1 s in a test. **Third,** on that change: see the last line.
