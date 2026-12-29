@@ -1,0 +1,8 @@
+# ways_out.py on one Apple M1, product code of 2580608
+darwin 3.13.14 OpenSSL 3.5.7 9 Jun 2026
+today     q      status 0, 0.28 s, terminal as before True, atexit ran, threads alive 1, tracebacks 0, last line none
+today     crash  status 1, 0.29 s, terminal as before True, atexit ran, threads alive 1, tracebacks 1, last line ['RuntimeError: made by the test']
+today     SIGINT status 0, 0.20 s, terminal as before True, atexit ran, threads alive 1, tracebacks 0, last line none
+prototype q      status 0, 0.44 s, terminal as before True, atexit did not run, tracebacks 0, last line none
+prototype crash  status 1, 0.43 s, terminal as before True, atexit did not run, tracebacks 1, last line ['RuntimeError: made by the test']
+prototype SIGINT status 0, 0.42 s, terminal as before True, atexit did not run, tracebacks 0, last line none

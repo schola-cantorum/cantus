@@ -1,0 +1,64 @@
+# calls.py at 04bda1c, run 52426824660, 2026-12-29; the last block is one Apple M1.
+Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 x86_64 Python 3.13.18 OpenSSL 3.5.5 27 Jan 2026
+EC certificate, TLS 1.3        longest call: median     0.3 ms, worst of 200     0.4 ms
+RSA 2048 certificate, TLS 1.3  longest call: median     0.3 ms, worst of 200     0.4 ms
+DHE 2048                       longest call: median     4.6 ms, worst of 100     6.9 ms
+DHE 3072                       longest call: median    14.6 ms, worst of 50    14.9 ms
+DHE 4096                       longest call: median    33.4 ms, worst of 50    34.8 ms
+DHE 8192                       longest call: median   259.4 ms, worst of 15   279.8 ms
+DHE 10000                      longest call: median   972.8 ms, worst of 10   976.1 ms
+
+Install OpenSSL certificates
+macOS-26.7.3-arm64-arm-64bit arm64 Python 3.10.11 OpenSSL 1.1.1t  7 Feb 2023
+EC certificate, TLS 1.3        longest call: median     0.2 ms, worst of 200     0.3 ms
+RSA 2048 certificate, TLS 1.3  longest call: median     0.1 ms, worst of 200     0.9 ms
+DHE 2048                       longest call: median     4.9 ms, worst of 100    14.4 ms
+DHE 3072                       longest call: median    16.1 ms, worst of 50    36.6 ms
+DHE 4096                       longest call: median    40.2 ms, worst of 50    69.7 ms
+DHE 8192                       longest call: median   216.8 ms, worst of 15   265.3 ms
+DHE 10000                      longest call: median  1092.6 ms, worst of 10  1318.2 ms
+
+Windows-10-10.0.26100-SP0 AMD64 Python 3.10.11 OpenSSL 1.1.1t  7 Feb 2023
+EC certificate, TLS 1.3        longest call: median     0.2 ms, worst of 200     0.3 ms
+RSA 2048 certificate, TLS 1.3  longest call: median     0.2 ms, worst of 200     0.4 ms
+DHE 2048                       longest call: median     4.1 ms, worst of 100     5.1 ms
+DHE 3072                       longest call: median    12.8 ms, worst of 50    15.2 ms
+DHE 4096                       longest call: median    29.5 ms, worst of 50    33.0 ms
+DHE 8192                       longest call: median   227.7 ms, worst of 15   232.8 ms
+DHE 10000                      longest call: median   854.9 ms, worst of 10   865.9 ms
+
+Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 x86_64 Python 3.10.22 OpenSSL 3.5.5 27 Jan 2026
+EC certificate, TLS 1.3        longest call: median     0.2 ms, worst of 200     0.2 ms
+RSA 2048 certificate, TLS 1.3  longest call: median     0.2 ms, worst of 200     0.3 ms
+DHE 2048                       longest call: median     3.0 ms, worst of 100     3.2 ms
+DHE 3072                       longest call: median     9.6 ms, worst of 50     9.9 ms
+DHE 4096                       longest call: median    22.2 ms, worst of 50    22.8 ms
+DHE 8192                       longest call: median   171.5 ms, worst of 15   201.1 ms
+DHE 10000                      longest call: median   587.3 ms, worst of 10   607.8 ms
+
+Windows-2025Server-10.0.26100-SP0 AMD64 Python 3.13.17 OpenSSL 3.5.9 29 Sep 2026
+EC certificate, TLS 1.3        longest call: median     0.3 ms, worst of 200     0.6 ms
+RSA 2048 certificate, TLS 1.3  longest call: median     0.3 ms, worst of 200     0.8 ms
+DHE 2048                       longest call: median     4.1 ms, worst of 100     6.1 ms
+DHE 3072                       longest call: median    12.9 ms, worst of 50    13.2 ms
+DHE 4096                       longest call: median    29.5 ms, worst of 50    32.6 ms
+DHE 8192                       longest call: median   227.8 ms, worst of 15   234.6 ms
+DHE 10000                      longest call: median   855.7 ms, worst of 10   880.1 ms
+
+macOS-26.7.3-arm64-arm-64bit-Mach-O arm64 Python 3.13.17 OpenSSL 3.5.9 29 Sep 2026
+EC certificate, TLS 1.3        longest call: median     0.2 ms, worst of 200     1.0 ms
+RSA 2048 certificate, TLS 1.3  longest call: median     0.3 ms, worst of 200     1.2 ms
+DHE 2048                       longest call: median     6.2 ms, worst of 100    13.9 ms
+DHE 3072                       longest call: median    24.5 ms, worst of 50    56.6 ms
+DHE 4096                       longest call: median    46.3 ms, worst of 50   124.1 ms
+DHE 8192                       longest call: median   365.7 ms, worst of 15   480.0 ms
+DHE 10000                      longest call: median  1027.9 ms, worst of 10  1176.0 ms
+
+macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Python 3.13.14 OpenSSL 3.5.7 9 Jun 2026
+EC certificate, TLS 1.3        longest call: median     0.2 ms, worst of 200     0.3 ms
+RSA 2048 certificate, TLS 1.3  longest call: median     0.1 ms, worst of 200     0.2 ms
+DHE 2048                       longest call: median     3.3 ms, worst of 100     3.7 ms
+DHE 3072                       longest call: median    10.6 ms, worst of 50    11.0 ms
+DHE 4096                       longest call: median    24.1 ms, worst of 50    25.6 ms
+DHE 8192                       longest call: median   186.9 ms, worst of 15   202.6 ms
+DHE 10000                      longest call: median   762.9 ms, worst of 10   879.0 ms
