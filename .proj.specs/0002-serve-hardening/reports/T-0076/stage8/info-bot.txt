@@ -2,11 +2,11 @@
 answer: sent | the platforms got the tokens: [True, True] | bot token in the output: 1 | interaction token: 1
   INFO:httpx:HTTP Request: POST https://api.telegram.org/bot<BOT>/sendMessage "HTTP/1.0 200 OK"
   INFO:httpx:HTTP Request: POST https://discord.com/api/v10/interactions/7/<INTERACTION>/callback "HTTP/1.0 200 OK"
-=== wheel of 39bb127, Python 3.13
+=== wheel of c2af444, Python 3.13
 answer: sent | the platforms got the tokens: [True, True] | bot token in the output: 0 | interaction token: 0
   INFO:httpx:HTTP Request: POST https://api.telegram.org/bot***/sendMessage "HTTP/1.0 200 OK"
   INFO:httpx:HTTP Request: POST https://discord.com/api/v10/interactions/7/***/callback "HTTP/1.0 200 OK"
-=== wheel of 39bb127, Python 3.10, lowest versions
+=== wheel of c2af444, Python 3.10, lowest versions
 answer: sent | the platforms got the tokens: [True, True] | bot token in the output: 0 | interaction token: 0
   INFO:httpx:HTTP Request: POST https://api.telegram.org/bot***/sendMessage "HTTP/1.0 200 OK"
   INFO:httpx:HTTP Request: POST https://discord.com/api/v10/interactions/7/***/callback "HTTP/1.0 200 OK"

@@ -13,18 +13,18 @@ https_proxy http://110123:{P}@127.0.0.1:9 password: 0 | lines: 72
     INFO:     Finished server process [31382] | started: True
 HTTPS_PROXY 110123:{P}@127.0.0.1:9 password: 0 | lines: 72
     INFO:     Finished server process [34403] | started: True
-=== wheel of 39bb127, Python 3.13
+=== wheel of c2af444, Python 3.13
 https_proxy 110123:{P}@127.0.0.1:9 password: 0 | lines: 73
-    INFO:     Finished server process [26372] | started: True
+    INFO:     Finished server process [86478] | started: True
 http_proxy 110123:{P}@127.0.0.1:9 password: 0 | lines: 73
-    INFO:     Finished server process [29735] | started: True
+    INFO:     Finished server process [87271] | started: True
 grpc_proxy 110123:{P}@127.0.0.1:9 password: 0 | lines: 73
-    INFO:     Finished server process [32111] | started: True
+    INFO:     Finished server process [87878] | started: True
 https_proxy us_er:{P}@127.0.0.1:9 password: 0 | lines: 73
-    INFO:     Finished server process [34076] | started: True
+    INFO:     Finished server process [88231] | started: True
 https_proxy student:{P}@127.0.0.1:9 password: 0 | lines: 73
-    INFO:     Finished server process [36174] | started: True
+    INFO:     Finished server process [88445] | started: True
 https_proxy http://110123:{P}@127.0.0.1:9 password: 0 | lines: 72
-    ValueError: Cannot invoke RPC: Channel closed! | started: True
+    INFO:     Finished server process [88506] | started: True
 HTTPS_PROXY 110123:{P}@127.0.0.1:9 password: 0 | lines: 72
-    ValueError: Cannot invoke RPC: Channel closed! | started: True
+    INFO:     Finished server process [88567] | started: True
