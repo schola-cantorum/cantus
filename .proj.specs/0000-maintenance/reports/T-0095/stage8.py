@@ -4,7 +4,12 @@ Usage: stage8.py <README.md> ; run by a Python that has cantus-agent and one SDK
 Claude's address comes from ANTHROPIC_BASE_URL; the Gemini SDK below 1 has no such variable, so there the address is added to the call.
 """
 
-import json, os, re, subprocess, sys, threading
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.metadata import version
 

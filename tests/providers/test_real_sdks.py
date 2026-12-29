@@ -8,6 +8,7 @@ A missing SDK is an error here, not a skip: fakes that take every argument hid t
 from __future__ import annotations
 
 import json
+import logging
 import os
 import threading
 import warnings
@@ -294,6 +295,13 @@ def function_named_add(ran: list[int]) -> Any:
 
     add.__annotations__ = {"a": int, "return": int}  # not as text, which the SDK cannot read
     return add
+
+
+@pytest.mark.parametrize("tool", [ADD, "function"], ids=["declaration", "function"])
+def test_tools_make_the_sdk_log_no_warning(ok: Provider, caplog: pytest.LogCaptureFixture, tool: Any) -> None:
+    talk(gemini(ok), "chat", ASK, tools=[function_named_add([]) if tool == "function" else tool])
+
+    assert [r.getMessage() for r in caplog.records if r.levelno >= logging.WARNING] == []
 
 
 def test_a_python_function_among_the_tools_is_offered_and_not_run(provider: Provider) -> None:

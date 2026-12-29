@@ -11,8 +11,9 @@ system prompt (extracted by `to_google_messages()`), the tools and every
 generation argument, such as `temperature`, go into `config`. A caller's own
 `config=` is merged with them, field by field: a field that the call names
 replaces the one in `config` as a whole. A Python function in `tools=` is
-offered to the model but not run: `chat()` returns the call. The SDK runs it
-only when the caller's `config` has `automatic_function_calling`.
+offered to the model but not run: `chat()` returns the call. The SDK runs
+functions if the caller sets `automatic_function_calling`, or puts them into
+`config` without naming `tools=`.
 
 Tool use is content-block-shaped (`function_call` /
 `function_response` parts); the translator hides that.
@@ -111,5 +112,6 @@ def _merged_config(own: Any, named: dict[str, Any]) -> Any:
     for part in (config.model_validate(own or {}), config.model_validate(named)):
         fields.update({name: getattr(part, name) for name in part.model_fields_set})
     if "tools" in named:
-        fields.setdefault("automatic_function_calling", {"disable": True})
+        # With the default number of calls beside `disable`, the SDK logs that the two contradict.
+        fields.setdefault("automatic_function_calling", {"disable": True, "maximum_remote_calls": None})
     return config.model_validate(fields)
