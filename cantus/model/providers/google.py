@@ -11,9 +11,9 @@ system prompt (extracted by `to_google_messages()`), the tools and every
 generation argument, such as `temperature`, go into `config`. A caller's own
 `config=` is merged with them, field by field: a field that the call names
 replaces the one in `config` as a whole. A Python function in `tools=` is
-offered to the model but not run: `chat()` returns the call. The SDK runs
-functions if the caller sets `automatic_function_calling`, or puts them into
-`config` without naming `tools=`.
+offered to the model but not run: `chat()` returns the call. In `chat()`
+the SDK runs functions if the caller's `automatic_function_calling` leaves that
+on, or if they are in `config` and the call names no `tools=`.
 
 Tool use is content-block-shaped (`function_call` /
 `function_response` parts); the translator hides that.

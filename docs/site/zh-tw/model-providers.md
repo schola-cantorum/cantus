@@ -74,7 +74,7 @@ model id 由供應商決定，而且會隨時間變動；這一頁出現的都�
 
 ## 回答被截斷時
 
-回答到達輸出上限時，供應商會讓模型停下來。這時 `ChatResponse.stop_reason` 是 `max_tokens`，`ChatModelAsHandle` 會警告你，回答可能不完整或是空的。同一個警告，Python 在一個程式或 notebook 裡通常只顯示一次。只有 `ChatModelAsHandle` 會警告：自己呼叫 `chat()` 時請看 `stop_reason`；`stream()` 只給你文字；`mlx` 不會回報這個原因。`Agent` 讀的是 JSON，所以被截斷的回答通常算是這一步失敗。把任務縮小，或要求回答短一點，會有幫助。
+回答到達輸出上限時，供應商會讓模型停下來。這時 `ChatResponse.stop_reason` 是 `max_tokens`，`ChatModelAsHandle` 會警告你，回答可能不完整或是空的。同一個警告，Python 在一個程式或 notebook 裡通常只顯示一次。只有 `ChatModelAsHandle` 會警告：自己呼叫 `chat()` 時請看 `stop_reason`；`stream()` 只給你文字；`mlx` 不會回報這個原因，所以用 `mlx` 時永遠不會警告。`Agent` 讀的是 JSON，所以被截斷的回答通常算是這一步失敗。把任務縮小，或要求回答短一點，會有幫助。
 
 Claude 的每個請求都要有上限。你沒有給的時候，cantus 會把上限設為 16,000 個 token；模型回答前的思考也算在內。計費看的是模型實際寫出的 token，不是上限。最壞的情況是 `Agent` 的八個步驟都到達上限，共輸出 128,000 個 token；以每百萬 token 10 美元計算，大約是 1.28 美元，輸入另計。如果陌生人也能傳訊息給你的 bot，請在供應商的帳號設定花費上限。
 

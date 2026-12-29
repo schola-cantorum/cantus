@@ -74,7 +74,7 @@ Model ids belong to the provider and change over time; the ones on this page are
 
 ## When an answer is cut off
 
-A provider stops an answer at an output limit. `ChatResponse.stop_reason` is then `max_tokens`, and `ChatModelAsHandle` warns that the answer may be incomplete or empty. Python usually shows the same warning only once in a program or notebook session. The warning comes from `ChatModelAsHandle` only. When you call `chat()` yourself, look at `stop_reason`; `stream()` gives you text only, and `mlx` does not report this reason. An `Agent` reads JSON, so an answer that was cut off usually counts as a failed step. A smaller task or a shorter answer helps.
+A provider stops an answer at an output limit. `ChatResponse.stop_reason` is then `max_tokens`, and `ChatModelAsHandle` warns that the answer may be incomplete or empty. Python usually shows the same warning only once in a program or notebook session. The warning comes from `ChatModelAsHandle` only. When you call `chat()` yourself, look at `stop_reason`; `stream()` gives you text only, and `mlx` does not report this reason, so with `mlx` there is never a warning. An `Agent` reads JSON, so an answer that was cut off usually counts as a failed step. A smaller task or a shorter answer helps.
 
 Claude needs a limit in every request. When you give none, cantus sets it to 16,000 tokens, and what the model thinks before it answers counts too. You pay for the tokens the model writes, not for the limit. In the worst case, an `Agent` that reaches the limit in all of its eight steps gets 128,000 output tokens; at $10 per million tokens that is about $1.28, plus the input. If strangers can write to your bot, set a spending limit in your provider account.
 
