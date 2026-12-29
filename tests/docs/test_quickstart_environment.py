@@ -143,5 +143,5 @@ def test_llms_txt_gives_the_same_advice():
     [line] = [n for n in (ROOT / "llms.txt").read_text(encoding="utf-8").splitlines() if "Install with" in n]
     assert f"`{MAKE}`" in line
     assert "Python 3.13 is recommended, 3.10 or newer works" in line
-    runtime = "`cantus-agent[runtime]` (local Gemma 4 loader; use Python 3.13 or older: on 3.15 it does not install, on 3.14 not with plain `pip`)"
+    runtime = "`cantus-agent[runtime]` (local Gemma 4 loader; use Python 3.13 or older: on 3.15 it does not install, on 3.14 only with `uv`, not with plain `pip` (tried on macOS))"
     assert runtime in line

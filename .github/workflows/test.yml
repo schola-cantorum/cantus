@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Nothing here is locked, so every run installs the newest versions that
-  # pyproject.toml allows. Once a week this runs without a push, to notice a
+  # Nothing here is locked, so every job but `lowest` installs the newest versions
+  # that pyproject.toml allows. Once a week this runs without a push, to notice a
   # change in a dependency before a reader does (T-0072).
   schedule:
     # Mondays, 04:41 UTC, after supply-chain.yml.
@@ -85,6 +85,7 @@ jobs:
   lowest:
     name: pytest on the lowest declared versions, Python 3.10
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - name: Checkout source
         uses: actions/checkout@v6

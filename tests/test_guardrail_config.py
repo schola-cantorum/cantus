@@ -546,6 +546,10 @@ def test_the_suite_also_runs_on_the_lowest_declared_versions() -> None:
     assert f'".[{extras}]"' in newest, "both jobs test the same extras"
     assert not {"if", "continue-on-error", "env"} & set(job) and _every_step_runs_and_counts(job)
     assert not any("env" in step for step in job["steps"]), "PYTEST_ADDOPTS or UV_RESOLUTION could change the run"
+    workflow = _load_workflow("test.yml")
+    triggers = workflow.get("on", workflow.get(True, {}))
+    assert "pull_request" in triggers and not (triggers["pull_request"] or {}), "every pull request"
+    assert triggers["push"] == {"branches": ["main"]} and not {"env", "defaults"} & set(workflow)
 
 
 _MEMORY_TESTS = "tests/tui/test_client_answers.py"

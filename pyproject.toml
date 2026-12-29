@@ -67,7 +67,8 @@ anthropic = [
     "anthropic>=0.40,<1",
 ]
 google = [
-    "google-genai>=0.3,<1",
+    # Upstream has withdrawn (yanked) everything before 0.7.0.
+    "google-genai>=0.7,<1",
 ]
 groq = [
     "groq>=0.11,<1",

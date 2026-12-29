@@ -212,6 +212,8 @@ def test_the_classifiers_name_3_13_and_nothing_newer() -> None:
         ("serve", "websockets", "14.0", "14.1"),
         # Below it `cantus serve` ends with the status of the signal after Ctrl-C, not with 0.
         ("serve", "uvicorn", "0.30.2", "0.30.3"),
+        # Upstream has withdrawn everything below it.
+        ("google", "google-genai", "0.6.0", "0.7.0"),
         # Below it there is no build for Python 3.13, and 6.0 has none for 3.12 either.
         ("dev", "pyyaml", "6.0.1", "6.0.2"),
         # Below it the interpreters that tests start are measured too, and the run breaks off.

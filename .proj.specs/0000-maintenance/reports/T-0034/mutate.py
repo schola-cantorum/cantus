@@ -11,10 +11,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 work, new, low = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+assert not any(work.iterdir()), "the folder has to be empty: the copies in it are deleted"
 WF, PP, SC, G = ".github/workflows/test.yml", "pyproject.toml", "scripts/lowest_versions.py", "tests/test_guardrail_config.py"
 JOB, BOUND, HOST = f"{G}::test_the_suite_also_runs_on_the_lowest_declared_versions", "tests/test_distribution_config.py", "tests/serve/test_host_check.py"
 INSTALL = 'uv pip install --system --resolution lowest-direct -e ".[dev,serve,providers,tui,huggingface]"'
 LOOKUP = "        return self._route_demands_credential(scope)\n"
+# name, file, old text, new text, tests, python. LOWEST-PYTEST stands for the pytest step of the job; None for 3.13 instead of 3.10.
 CASES = [
     ("1 the option taken out", WF, INSTALL, INSTALL.replace("--resolution lowest-direct ", ""), JOB, new),
     ("1 an extra taken out", WF, INSTALL, INSTALL.replace(",tui", ""), JOB, new),
@@ -24,6 +26,9 @@ CASES = [
     ("1 the comparison and the imports taken out", WF, "        run: python scripts/lowest_versions.py dev serve providers tui huggingface\n", "        run: python --version\n", JOB, new),
     ("1 the core alone taken out", WF, "          core/bin/python scripts/lowest_versions.py --core\n", "", JOB, new),
     ("1 the job may fail", WF, "    name: pytest on the lowest declared versions, Python 3.10\n", "    name: pytest on the lowest declared versions, Python 3.10\n    continue-on-error: true\n", JOB, new),
+    ("1 not on pull requests", WF, "  pull_request:\n", "", JOB, new),
+    ("1b two bounds for one package", SC, "if bounds.setdefault(other, bound) != bound:", "if bounds.setdefault(other, bound) and False:", "tests/test_lowest_versions.py", new),
+    ("1b a marker without an extra is passed over", SC, "if of is None or of[1] in extras:", "if of and of[1] in extras:", "tests/test_lowest_versions.py", new),
     ("1b no comparison", SC, "elif _release(installed) != _release(bound) and name not in lifted:", "elif False:", "tests/test_lowest_versions.py", new),
     ("1b LIFTED may be out of date", SC, "elif _release(installed) == _release(bound) and name in lifted:", "elif False:", "tests/test_lowest_versions.py", new),
     ("1b no import", SC, "            importlib.import_module(", "            str(", "tests/test_lowest_versions.py", new),
@@ -31,6 +36,7 @@ CASES = [
     ("1b always status 0", SC, "return 1 if found or not bounds else 0", "return 0", "tests/test_lowest_versions.py", new),
     ("3 websockets", PP, '"websockets>=14.1"', '"websockets>=13"', BOUND, new),
     ("3 uvicorn", PP, '"uvicorn>=0.30.3,<1"', '"uvicorn>=0.30,<1"', BOUND, new),
+    ("3 google-genai", PP, '"google-genai>=0.7,<1"', '"google-genai>=0.3,<1"', BOUND, new),
     ("3 pyyaml", PP, '"pyyaml>=6.0.2"', '"pyyaml>=6"', BOUND, new),
     ("3 pytest-cov", PP, '"pytest-cov>=7.0"', '"pytest-cov>=4.0"', BOUND, new),
     ("4 the guard lets it through, today's FastAPI", "cantus/serve/_guard.py", LOOKUP, "        return True\n", HOST, new),
@@ -38,8 +44,9 @@ CASES = [
     ("4 the guard never leaves it to the route, lowest FastAPI", "cantus/serve/_guard.py", LOOKUP, "        return False\n", HOST, low),
     ("4 no credential check, lowest FastAPI", "cantus/serve/security.py", "    raise HTTPException(\n        status_code=status.HTTP_401_UNAUTHORIZED,", "    return\n    raise HTTPException(\n        status_code=status.HTTP_401_UNAUTHORIZED,", HOST, low),
     ("5 llms.txt recommends 3.12", "llms.txt", "Python 3.13 is recommended", "Python 3.12 is recommended", "tests/docs/test_quickstart_environment.py", new),
-    ("5 llms.txt without the words on runtime", "llms.txt", "; use Python 3.13 or older: on 3.15 it does not install, on 3.14 not with plain `pip`", "", "tests/docs/test_quickstart_environment.py", new),
-    ("factory: the real module is not put back", "tests/test_factory.py", "        sys.modules[name] = real\n", "        del sys.modules[name]\n", "tests/test_factory.py tests/providers/test_nvidia_adapter.py", new),
+    ("5 llms.txt without the words on runtime", "llms.txt", "; use Python 3.13 or older: on 3.15 it does not install, on 3.14 only with `uv`, not with plain `pip` (tried on macOS)", "", "tests/docs/test_quickstart_environment.py", new),
+    ("7 the real module is not put back", "tests/test_factory.py", "    monkeypatch.setitem(sys.modules, name, mod)\n", "    sys.modules[name] = mod\n", "tests/test_factory.py tests/providers/test_nvidia_adapter.py", new),
+    ("7 the same on the lowest versions", "tests/test_factory.py", "    monkeypatch.setitem(sys.modules, name, mod)\n", "    sys.modules[name] = mod\n", "tests/test_factory.py tests/providers/test_nvidia_adapter.py", low),
 ]
 TESTS = sorted({(t, p) for *_, t, p in CASES if "::" not in t})
 CASES = [("control", None, None, None, t, p) for t, p in [(JOB, new), *TESTS]] + CASES

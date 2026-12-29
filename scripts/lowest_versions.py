@@ -12,7 +12,7 @@ cannot be at its bound stands in LIFTED with the reason; every other difference 
 The second line is for an environment without extras. There pydantic is at its bound, and the
 script runs a tool through an agent.
 
-Status 0 when all is as declared, 1 otherwise. Standard library only: `--core` has nothing else.
+Status 0 when all is as declared, 1 otherwise, 2 for a wrong call. Standard library only: `--core` has nothing else.
 """
 
 from __future__ import annotations
@@ -35,7 +35,6 @@ MODULES = {
 }
 # Direct dependencies that this environment cannot hold at their bound, and why.
 LIFTED = {
-    "google-genai": "upstream has withdrawn (yanked) 0.3 to 0.6, so 0.7.0 is the lowest there is",
     "pydantic": "fastapi, pydantic-settings and the providers ask for more; `--core` tests the bound",
 }
 
@@ -55,18 +54,21 @@ def declared(requires: list[str], extras: set[str]) -> dict[str, str | None]:
         requirement, _, marker = text.partition(";")
         extra = re.fullmatch(r"\s*extra\s*==\s*['\"]([\w-]+)['\"]\s*", marker)
         if marker and not extra:
-            if any(f"extra == {quote}{name}{quote}" in marker for name in extras for quote in "'\""):
+            of = re.search(r"extra\s*==\s*['\"]([\w-]+)['\"]", marker)
+            if of is None or of[1] in extras:
                 raise SystemExit(f"cannot judge the marker of {text!r}")
             continue
         if extra and extra[1] not in extras:
             continue
         name, inner, spec = re.match(r"\s*([\w.-]+)\s*(?:\[([^\]]*)\])?\s*(.*)", requirement).groups()  # type: ignore[union-attr]
         if name == "cantus-agent":  # an extra that is made of others
-            for other, bound in declared(requires, {e.strip() for e in inner.split(",")}).items():
-                bounds.setdefault(other, bound)
-            continue
-        low = re.search(r">=\s*([\w.]+)", spec)
-        bounds[name.lower()] = low[1] if low else None
+            found = declared(requires, {e.strip() for e in inner.split(",")})
+        else:
+            low = re.search(r">=\s*([\w.]+)", spec)
+            found = {name.lower(): low[1] if low else None}
+        for other, bound in found.items():
+            if bounds.setdefault(other, bound) != bound:
+                raise SystemExit(f"{other} has two bounds, {bounds[other]} and {bound}: only the higher one is installed")
     return bounds
 
 
@@ -128,6 +130,9 @@ def main(arguments: list[str]) -> int:
         return 2
     print("Python", sys.version.split()[0], sys.executable)
     requires = metadata.requires("cantus-agent") or []
+    if unknown := [a for a in arguments if not core and not any(re.search(rf"extra\s*==\s*['\"]{re.escape(a)}['\"]", t) for t in requires)]:
+        print("cantus has no extra", *unknown, file=sys.stderr)
+        return 2
     bounds = declared(requires, set() if core else set(arguments))
     found = problems(bounds, {} if core else LIFTED)
     if core and not found:

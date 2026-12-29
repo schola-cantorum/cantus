@@ -52,6 +52,10 @@ def test_the_bounds_are_those_of_the_core_and_of_the_named_extras() -> None:
     }
     with pytest.raises(SystemExit, match="cannot judge the marker"):
         script.declared(_REQUIRES, {"runtime"})
+    with pytest.raises(SystemExit, match="cannot judge the marker"):
+        script.declared(["tomli>=2; python_version < '3.11'"], set())
+    with pytest.raises(SystemExit, match="httpx has two bounds, 0.27 and 0.28"):
+        script.declared([*_REQUIRES, 'httpx>=0.28; extra == "tui"'], {"serve", "tui"})
 
 
 def test_an_environment_at_its_bounds_has_no_problem(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -113,6 +117,6 @@ def test_the_core_has_no_lifted_package_and_runs_a_tool(monkeypatch: pytest.Monk
     assert [lifted for _, lifted in seen] == [{}] and list(seen[0][0]) == ["pydantic"]
 
 
-@pytest.mark.parametrize("arguments", [[], ["--cores"], ["serve", "--core"]])
+@pytest.mark.parametrize("arguments", [[], ["--cores"], ["serve", "--core"], ["dev", "serv"]])
 def test_a_mistyped_call_says_how_to_use_it(arguments: list) -> None:
     assert script.main(arguments) == 2
