@@ -110,7 +110,8 @@ jobs:
         run: python scripts/lowest_versions.py dev serve providers tui huggingface
 
       # Beside `serve` pydantic never gets down to its own bound. So the core and
-      # then the providers, which use it too, are tried without `serve`.
+      # then the providers, which use it too, are tried without `serve`: imported,
+      # and their clients made, beside the newest httpx.
       - name: Run a tool and import the providers with the lowest pydantic
         run: |
           uv venv --python "$(command -v python)" core

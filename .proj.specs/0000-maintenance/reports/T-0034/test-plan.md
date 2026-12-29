@@ -112,7 +112,7 @@ bound is `>=0.7` (stage 6), with a case in row 3. Row 1b also stops at two diffe
 - `cantus-agent[all]` includes `dev`, so whoever installs it with an old `pytest-cov` or `pyyaml` gets newer ones.
 - An upgrade of `cantus-agent[serve]` brings newer `websockets` and `uvicorn` to old environments; a project that holds `websockets` below 14.1 for another package cannot install the new version beside it.
 - The job is red when an old version vanishes from PyPI or stops building; then a bound is raised.
-- It tests the lowest versions together and the newest together, nothing between.
+- It tests the lowest versions together, the lowest providers beside the newest httpx, and the newest together. Not tested: versions between, and an old package of `serve`, `tui`, `huggingface` or `dev` beside the newest of a package that it does not cap (known, read and not run: respx 0.21 of `dev` with httpx 0.28 or newer, which concerns the tests of developers only).
 
 ## Coverage report
 

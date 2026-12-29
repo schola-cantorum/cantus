@@ -77,7 +77,7 @@ def declared(requires: list[str], extras: set[str]) -> dict[str, str | None]:
 
 
 def problems(bounds: dict[str, str | None], lifted: dict[str, str]) -> list[str]:
-    """One line for each dependency that is not at its bound, or cannot be imported."""
+    """One line for each dependency that is not at its bound, or cannot be used."""
     found = []
     for name, bound in sorted(bounds.items()):
         try:
