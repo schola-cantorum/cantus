@@ -12,7 +12,7 @@ The script was tried on macOS and Linux against a stand-in for LINE on the same 
 
 - A [LINE Developers Console](https://developers.line.biz/console/) account (sign in with the LINE app).
 - `cantus-agent[serve]` 0.7.2 or later (`uv pip install "cantus-agent[serve]>=0.7.2"`) and `cloudflared`, both installed.
-- A computer with macOS or Linux.
+- A computer. The commands on this page are for macOS and Linux; Windows was not tried.
 
 ## 1. Create a Messaging API channel in the LINE Developers Console
 
@@ -38,7 +38,7 @@ If you prefer a `.env` file, add it to `.gitignore`. cantus itself does **not** 
 
 ## 3. Write `bot.py`
 
-Make an empty folder and save this as `bot.py`. To begin with, you only need to change `answer()`:
+Make an empty folder and go into it (`cd`) in the terminal that has your secrets. Save this there as `bot.py`. To begin with, you only need to change `answer()`:
 
 ```python
 # bot.py
@@ -131,7 +131,7 @@ python bot.py
 
 It is ready when it prints `Uvicorn running on http://127.0.0.1:8765`. `bot.py` is the server, so do not run `cantus serve` as well: if one is still running from the quickstart, stop it first, or the bot ends with `address already in use`. Without a token the bot does not start either; the last line of the error then names `CANTUS_SERVE_BEARER_TOKEN`.
 
-Ctrl-C stops the bot. If `answer()` is still at work, the bot waits for it to end. That message gets no reply, and neither do the ones still in the queue.
+Press Ctrl-C once to stop the bot. If `answer()` is still at work, the bot waits for it to end, without saying so. That message gets no reply, and neither do the ones still in the queue.
 
 Bearer auth does not apply to `POST /channels/line`: that route checks LINE's `X-Line-Signature` itself. It does protect the server's other routes: `/introspection`, the dashboard and the [documentation routes](../protocols/serve.md#documentation-routes). If you add a route of your own to `app`, give it `dependencies=[Depends(require_auth)]` (`Depends` is from `fastapi`, `require_auth` from `cantus.serve`): the tunnel publishes that route too.
 
@@ -162,7 +162,7 @@ The request carries no message on purpose. The bot is running, so it would answe
 cloudflared tunnel --url http://127.0.0.1:8765
 ```
 
-`cloudflared` prints a temporary URL like `https://<slug>.trycloudflare.com`. Your public webhook address is `https://<slug>.trycloudflare.com/channels/line`. The URL changes each time you open the tunnel, so repeat the next step then.
+Run it in a terminal of its own; it keeps running, like the bot. `cloudflared` prints a temporary URL like `https://<slug>.trycloudflare.com`. Your public webhook address is `https://<slug>.trycloudflare.com/channels/line`. The URL changes each time you open the tunnel, so repeat the next step then.
 
 ## 7. Set the webhook URL back in the LINE Developers Console
 
@@ -183,10 +183,10 @@ Message the bot from the LINE app on your phone. Within a few seconds you should
 
 - **Verify fails in the LINE Console**: usually `CANTUS_SERVE_CHANNEL_LINE_SECRET` doesn't match the channel secret, or the bot or the tunnel isn't running yet.
 - **The bot is friended but doesn't respond**: look at the terminal that runs `bot.py`. If no `POST /channels/line` line appears, the message did not arrive: check the webhook URL and **Use webhook**. If one appears and no reply follows, look for the next point, then check that Auto-reply and Greeting are both off in the LINE Console.
-- **`One message got no reply: ...`**: the bot goes on, but this message is lost. `ChannelSendError` means that LINE refused the reply; most often the reply token had expired, because `answer()` took too long. A reply token is valid for about 30 seconds only. Any other name is an error in your own code: call your `answer()` as in step 4 to see it in full. The line names only the kind of error, because the full text can hold a secret.
+- **`One message got no reply: ...`**: the bot goes on, but it does not try this message again. `ChannelSendError` means that LINE refused the reply: usually the reply token had expired (it is valid for a short time only, also while the message waits for an earlier one), the channel access token is wrong, or the reply is empty or too long. The self-test and Verify do not check the access token. A name with `Connect` or `Timeout` in it usually means that your computer did not reach LINE. Any other name is most likely an error in your own code: stop the bot, and in the same terminal call your `answer()` as in step 4, with the text that failed. The line names only the kind of error, because the full text can hold a secret.
 - **You committed a token by accident**: go to the LINE Developers Console and **Issue a new channel access token** right away, which revokes the old one. A channel secret can't be reissued on its own; you have to rebuild the whole channel.
 
 ## Next steps
 
-- Let your own agent write the reply: call it in `answer()`. [Build an agent](../quickstart-agent.md) shows how to make one. The bot answers one message at a time, so a slow agent makes the next user wait.
+- Let your own agent write the reply: call it in `answer()`. [Build an agent](../quickstart-agent.md) shows how to make one; that page has a tool that is also called `answer`, so rename one of the two. The bot answers one message at a time, so a slow agent makes the next user wait.
 - Connect a Telegram bot: see [Telegram](./telegram.md).

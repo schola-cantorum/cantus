@@ -2,9 +2,9 @@
 id: T-0081
 title: The LINE and Telegram pages show a bot that works, the Discord and Google Chat pages say what does not
 epic: 0000-maintenance
-status: processing
+status: review
 blocked_by: []
-lightweight_reason: Eight documentation pages, tests of documentation and records only. No change to cantus/ runtime behaviour or public API, to a workflow, to a dependency or to a guard script.
+lightweight_reason: The channel pages, sentences on other pages that contradicted them, tests of documentation and records only. No change to cantus/ runtime behaviour or public API, to a workflow, to a dependency or to a guard script.
 ---
 
 ## Context

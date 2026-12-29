@@ -1,6 +1,6 @@
 # Cookbook：用 cantus 接 Discord（echo bot）
 
-這份教學帶你從零開始，做出一個會照樣回話的 Discord bot：成員在你的伺服器講話，bot 就回一句。bot 會自己連到 Discord（Gateway WebSocket），所以不需要 tunnel，也不需要公開網址。開始之前，請先做完[桌面版 quickstart](../quickstart-desktop.md)，並在終端機裡啟用它建立的環境。
+這份教學帶你從零開始，做出一個會把你說的話原樣回給你的 Discord bot：成員在你的伺服器講話，bot 就回一句。bot 會自己連到 Discord（Gateway WebSocket），所以不需要 tunnel，也不需要公開網址。開始之前，請先做完[桌面版 quickstart](../quickstart-desktop.md)，並在終端機裡啟用它建立的環境。
 
 ::: warning 這是過渡的寫法
 cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。它不會決定要回什麼：處理訊息是你自己寫的程式，全部放在 `bot.py` 這一個檔案裡。這種啟動方式適用於 cantus 0.7.2。之後的版本可能會換一種做法，這一頁不對此做任何保證。
@@ -13,14 +13,14 @@ cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。�
 - 一個 [Discord Developer Portal](https://discord.com/developers/applications) 帳號（你的一般 Discord 帳號就可以登入）。
 - 你自己擁有管理員權限的 Discord 伺服器（測試用，新開一個也行）。
 - 已安裝 `cantus-agent[serve]` 0.7.2 以上版本（`uv pip install "cantus-agent[serve]>=0.7.2"`）。
-- 一台 macOS 或 Linux 電腦。
+- 一台電腦。這一頁的指令是給 macOS 與 Linux 用的，沒有在 Windows 上試過。
 
 ## 1. 在 Discord Developer Portal 開一個 application
 
 1. 進 [Discord Developer Portal](https://discord.com/developers/applications)，**New Application** → 取個名字（例如 `cantus-echo-bot`）。
 2. 進到 application 詳細頁，記下三個值：
    - **Application ID**（**General Information** tab）── 這是 `CANTUS_SERVE_CHANNEL_DISCORD_APPLICATION_ID`。它是**公開值**，會出現在 OAuth invite URL 裡，不算 secret。
-   - **Public Key**（同一頁稍下） ── 64 字元的 hex 字串。這是 `CANTUS_SERVE_CHANNEL_DISCORD_PUBLIC_KEY`；cantus 啟動時需要它；它是用來驗證 slash command 的簽章的（slash command [目前還不能用](#_6-slash-command-和按鈕目前還不能用)）。
+   - **Public Key**（同一頁稍下） ── 64 字元的 hex 字串。這是 `CANTUS_SERVE_CHANNEL_DISCORD_PUBLIC_KEY`；cantus 啟動時一定要有它，不過這一頁用不到：它的用途是驗證 slash command 的簽章（[目前還不能用](#_6-slash-command-和按鈕目前還不能用)）。
 3. 切到 **Bot** tab：
    - 點 **Reset Token** 拿到 bot token（只會顯示一次，重整就消失） ── 這是 `CANTUS_SERVE_CHANNEL_DISCORD_BOT_TOKEN`。**真正的 secret，外洩等於別人可以用你的 bot 身分。**
    - 在 **Privileged Gateway Intents** 區開啟 **MESSAGE CONTENT INTENT**。cantus 預設會要求這個 intent；沒開的話，Discord 會拒絕連線（`4014`），bot 不會上線。`GUILDS` 與 `GUILD_MESSAGES` 是非 privileged，預設就開。
@@ -43,7 +43,7 @@ cantus **不會**自動讀 `.env`。要嘛用 `direnv`、要嘛 `source` 自己�
 
 ## 3. 寫 `bot.py`
 
-開一個空資料夾，把下面的內容存成 `bot.py`。一開始只需要改 `answer()`：
+開一個空資料夾，在設好 secret 的那個終端機裡用 `cd` 進去，再把下面的內容存成裡面的 `bot.py`。一開始只需要改 `answer()`：
 
 ```python
 # bot.py
@@ -136,15 +136,15 @@ python bot.py
 
 看到 `Uvicorn running on http://127.0.0.1:8765` 就代表準備好了。`bot.py` 本身就是 server，所以不要再執行 `cantus serve`：如果 quickstart 開的那個還在跑，請先停掉它，不然 bot 會印出 `address already in use` 然後結束。沒有設 token 時 bot 也不會啟動，錯誤訊息的最後一行會寫出 `CANTUS_SERVE_BEARER_TOKEN`。
 
-按 Ctrl-C 可以停掉 bot。如果 `answer()` 還在執行，bot 會等它做完；那則訊息不會有回覆，還在 queue 裡的訊息也不會有。
+按一次 Ctrl-C 就能停掉 bot。如果 `answer()` 還在執行，bot 會等它做完，等的時候不會印出任何訊息；那則訊息不會有回覆，還在 queue 裡的訊息也不會有。
 
 啟動後，bot 在 Discord client 上會從 offline 變成 online。連線成功時 cantus 不會印任何訊息；bot token 或 intent 設定錯誤時，會印出關閉代碼（見[常見坑](#_7-常見坑)）。
 
-token 保護的是 server 的路由，例如 `/introspection`、dashboard 和[文件路由](../protocols/serve.md#documentation-routes)。echo bot 不需要從外面連到這些路由，所以不要為它開 tunnel。
+token 保護的是 server 的路由，例如 `/introspection`、dashboard 和[文件路由](../protocols/serve.md#documentation-routes)。echo bot 不需要從外面連到這些路由，所以不要為它開 tunnel，不用的時候也請把 bot 停掉。
 
 ## 5. 跟你的 bot 說話
 
-在 Discord 伺服器隨便講句話，幾秒內應該就會看到 `echo: <你打的字>`。接著把 `answer()` 改成你自己的，每次改完都要重新啟動 bot。
+在 Discord 伺服器隨便講句話，幾秒內應該就會看到 `echo: <你打的字>`。bot 會回覆它讀得到的每一個頻道，也會回覆私訊。接著把 `answer()` 改成你自己的，每次改完都要重新啟動 bot。
 
 ## 6. Slash command 和按鈕目前還不能用
 
@@ -159,7 +159,7 @@ cantus 0.7.2 沒辦法回覆 `/ping` 這類 slash command，也沒辦法回應�
 ## 7. 常見坑
 
 - **MESSAGE_CREATE event 的 `content` 是空字串**：只有附件的訊息本來就沒有文字。如果一般文字訊息也是空的，通常是你自己傳了 `intents`，但裡面沒有 `MESSAGE_CONTENT`。不要傳 `intents` 就會用預設值；另外要在 Developer Portal 的 **Bot** tab 開啟 MESSAGE CONTENT INTENT。
-- **`One message got no reply: ...`**：bot 會繼續跑，但這則訊息沒有回覆。`ChannelSendError` 代表 Discord 拒絕了這個回覆，通常是 bot 在那個頻道沒有 `Send Messages` 權限（重新邀請 bot，或在頻道設定加權限），或是 bot token 已經失效。其他名稱就是你自己的程式出錯：照第 4 步單獨呼叫 `answer()`，就能看到完整的錯誤訊息。這一行只印出錯誤的種類，因為完整內容可能含有 secret。
+- **`One message got no reply: ...`**：bot 會繼續跑，但不會再試這則訊息。`ChannelSendError` 代表 Discord 拒絕了這個回覆，常見的原因：bot 在那個頻道沒有 `Send Messages` 權限（重新邀請 bot，或在頻道設定加權限）、bot token 已經失效，或是回覆是空的或太長。名稱裡有 `Connect` 或 `Timeout` 時，通常是你的電腦連不到 Discord。其他名稱多半是你自己的程式出錯：先停掉 bot，在同一個終端機裡照第 4 步單獨呼叫 `answer()`，並換成出錯的那句話。這一行只印出錯誤的種類，因為完整內容可能含有 secret。
 - **bot 一直 offline，log 出現 `Discord bot stopped`**：cantus 已停止連線，其他功能照常運作。`4004` 代表 bot token 錯誤：Discord 只會顯示 token 一次，所以請到 **Bot** tab 按 **Reset Token**，改用新的 token；其他用到舊 token 的程式也要一起換。`4014` 代表 bot 要求的 intent 沒有在 **Bot** tab 開啟；用預設值時，就是 MESSAGE CONTENT INTENT 沒開。改正原因之後，重新啟動 cantus。如果這一行說 Discord 連續 10 次拒絕登入，請先確認沒有別的程式在用這個 bot token，等大約十分鐘，再重新啟動一次。不要反覆重新啟動：24 小時內 IDENTIFY（bot 連上 Discord 時的登入請求）達到 1000 次時，Discord 會重設 bot token，而 cantus 不知道先前幾次啟動時登入過幾次。
 - **log 一直出現 `there is no session to continue, so the bot logs in again`**：偶爾出現是正常的，bot 可能會 offline 一到兩分鐘。如果一直出現，請檢查是不是有別的程式在用同一個 bot token，有的話停掉其中一個，因為兩邊的登入次數會一起算進那 1000 次。如果找不到這樣的程式，請當作 token 已經外洩：按 **Reset Token**，換上新的 token，再重新啟動 cantus。
 - **你用的是 0.7.1（含）以前的版本，log 重複出現 `Discord Gateway unexpected error: received 4004` 或 `received 4014`**：原因和上面相同，但這些版本不會停下來。這兩種情況大約每分鐘重試一次，請自己停掉 cantus，並升級到 0.7.2；token 錯誤的登入算不算在 1000 次之內，Discord 的文件沒有寫。這些版本的計數也從啟動開始累計，中間連上過也不會歸零：第 10 次 `IDENTIFY rejected` 之後，或是斷線加上連不上累計 1025 次之後（這時不會印任何訊息），bot 會一直 offline，直到你重新啟動 cantus。遇到 `4004` 與 `4014` 就停止，以及上面兩點引用的 log 文字，都是從 0.7.2 起才有的。
@@ -168,5 +168,5 @@ cantus 0.7.2 沒辦法回覆 `/ping` 這類 slash command，也沒辦法回應�
 
 ## 下一步
 
-- 讓你自己的 agent 來寫回覆：在 `answer()` 裡呼叫它。怎麼做一個 agent，見[組 Agent](../quickstart-agent.md)。bot 一次只處理一則訊息，所以 agent 慢的話，下一個人就要等。
+- 讓你自己的 agent 來寫回覆：在 `answer()` 裡呼叫它。怎麼做一個 agent，見[組 Agent](../quickstart-agent.md)；那一頁有一個 tool 也叫 `answer`，請把其中一個改名。bot 一次只處理一則訊息，所以 agent 慢的話，下一個人就要等。
 - 接 LINE 或 Telegram：看 [LINE cookbook](./line.md) 與 [Telegram](./telegram.md)。

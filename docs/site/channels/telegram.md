@@ -12,7 +12,7 @@ The script was tried on macOS and Linux against a stand-in for Telegram on the s
 
 - A Telegram account (signed in through the app).
 - `cantus-agent[serve]` 0.7.2 or later (`uv pip install "cantus-agent[serve]>=0.7.2"`) and `cloudflared`, both installed.
-- A computer with macOS or Linux.
+- A computer. The commands on this page are for macOS and Linux; Windows was not tried.
 
 ## 1. Register a bot with `@BotFather`
 
@@ -34,11 +34,11 @@ export CANTUS_SERVE_CHANNEL_TELEGRAM_SECRET_TOKEN="$(openssl rand -hex 32)"
 
 `openssl rand -hex 32` gives you a 64-character hex string. Telegram requires the secret_token to be 1–256 characters drawn from `A-Z a-z 0-9 _ -`, so a hex string is perfectly valid.
 
-Print it with `echo "$CANTUS_SERVE_CHANNEL_TELEGRAM_SECRET_TOKEN"` when you need the same value in another terminal (steps 5 and 7), out of sight of a projector.
+Print it with `echo "$CANTUS_SERVE_CHANNEL_TELEGRAM_SECRET_TOKEN"` when you need the same value in another terminal (steps 5 and 7), and copy the bot token from BotFather again; keep both out of sight of a projector.
 
 ## 3. Write `bot.py`
 
-Make an empty folder and save this as `bot.py`. To begin with, you only need to change `answer()`:
+Make an empty folder and go into it (`cd`) in the terminal that has your secrets. Save this there as `bot.py`. To begin with, you only need to change `answer()`:
 
 ```python
 # bot.py
@@ -128,7 +128,7 @@ python bot.py
 
 It is ready when it prints `Uvicorn running on http://127.0.0.1:8765`. `bot.py` is the server, so do not run `cantus serve` as well: if one is still running from the quickstart, stop it first, or the bot ends with `address already in use`. Without a token the bot does not start either; the last line of the error then names `CANTUS_SERVE_BEARER_TOKEN`.
 
-Ctrl-C stops the bot. If `answer()` is still at work, the bot waits for it to end. That message gets no reply, and neither do the ones still in the queue.
+Press Ctrl-C once to stop the bot. If `answer()` is still at work, the bot waits for it to end, without saying so. That message gets no reply, and neither do the ones still in the queue.
 
 Bearer auth does not apply to `POST /channels/telegram`: that route checks the `X-Telegram-Bot-Api-Secret-Token` header itself. It does protect the server's other routes: `/introspection`, the dashboard and the [documentation routes](../protocols/serve.md#documentation-routes). If you add a route of your own to `app`, give it `dependencies=[Depends(require_auth)]` (`Depends` is from `fastapi`, `require_auth` from `cantus.serve`): the tunnel publishes that route too.
 
@@ -155,11 +155,11 @@ The request carries no message on purpose. The bot is running, so it would answe
 cloudflared tunnel --url http://127.0.0.1:8765
 ```
 
-`cloudflared` prints a temporary URL like `https://<slug>.trycloudflare.com`. Your public webhook address is `https://<slug>.trycloudflare.com/channels/telegram`. The URL changes each time you open the tunnel, so repeat the next step then.
+Run it in a terminal of its own; it keeps running, like the bot. `cloudflared` prints a temporary URL like `https://<slug>.trycloudflare.com`. Your public webhook address is `https://<slug>.trycloudflare.com/channels/telegram`. The URL changes each time you open the tunnel, so repeat the next step then.
 
 ## 7. Register the webhook URL with Telegram
 
-Telegram has no web console, so call the Bot API directly, in a terminal that has both variables of step 2:
+Telegram has no web console, so call the Bot API directly. The bot and the tunnel keep their terminals busy, so open another one and set both variables of step 2 there to the same values. On a computer that you share, others can see the tokens while these commands run:
 
 ```bash
 BOT_TOKEN="$CANTUS_SERVE_CHANNEL_TELEGRAM_BOT_TOKEN"
@@ -187,10 +187,10 @@ Message your bot at `@<your_bot_username>` from the Telegram app. Within a few s
 
 - **`setWebhook` returns `"SSL error"`**: Telegram requires HTTPS for webhooks. Cloudflare Tunnel is HTTPS by default, so this usually means you accidentally filled in `http://...`.
 - **The bot doesn't respond at all**: check `https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo` for `last_error_date` / `last_error_message`. The most common one is `Wrong response from the webhook: 401 Unauthorized`, which means the `secret_token` doesn't match.
-- **`One message got no reply: ...`**: the bot goes on, but this message is lost. `ChannelSendError` means that Telegram refused the reply, for example because the user blocked the bot. Any other name is an error in your own code: call your `answer()` as in step 4 to see it in full. The line names only the kind of error, because the full text can hold a secret.
+- **`One message got no reply: ...`**: the bot goes on, but it does not try this message again. `ChannelSendError` means that Telegram refused the reply: usually the bot token is wrong, the user blocked the bot, or the reply is empty or too long. The self-test does not check the bot token. A name with `Connect` or `Timeout` in it usually means that your computer did not reach Telegram. Any other name is most likely an error in your own code: stop the bot, and in the same terminal call your `answer()` as in step 4, with the text that failed. The line names only the kind of error, because the full text can hold a secret.
 - **Your bot token shows up in the log**: Telegram's address contains the token. cantus does not print it, but the HTTP library does once you switch on logging at level `INFO` for the whole program, for example with `logging.basicConfig(level=logging.INFO)`. Leave the level at `WARNING`.
 
 ## Next steps
 
-- Let your own agent write the reply: call it in `answer()`. [Build an agent](../quickstart-agent.md) shows how to make one. The bot answers one message at a time, so a slow agent makes the next user wait.
+- Let your own agent write the reply: call it in `answer()`. [Build an agent](../quickstart-agent.md) shows how to make one; that page has a tool that is also called `answer`, so rename one of the two. The bot answers one message at a time, so a slow agent makes the next user wait.
 - Connect LINE: [LINE cookbook](./line.md).

@@ -13,7 +13,7 @@ The script was tried on macOS and Linux against a stand-in for Discord on the sa
 - A [Discord Developer Portal](https://discord.com/developers/applications) account (your regular Discord account can sign in).
 - A Discord server where you have administrator rights (a fresh server for testing is fine).
 - `cantus-agent[serve]` 0.7.2 or later (`uv pip install "cantus-agent[serve]>=0.7.2"`).
-- A computer with macOS or Linux.
+- A computer. The commands on this page are for macOS and Linux; Windows was not tried.
 
 ## 1. Create an application in the Discord Developer Portal
 
@@ -43,7 +43,7 @@ cantus does **not** read `.env` automatically. Either use `direnv` or `source` y
 
 ## 3. Write `bot.py`
 
-Make an empty folder and save this as `bot.py`. To begin with, you only need to change `answer()`:
+Make an empty folder and go into it (`cd`) in the terminal that has your secrets. Save this there as `bot.py`. To begin with, you only need to change `answer()`:
 
 ```python
 # bot.py
@@ -136,15 +136,15 @@ python bot.py
 
 It is ready when it prints `Uvicorn running on http://127.0.0.1:8765`. `bot.py` is the server, so do not run `cantus serve` as well: if one is still running from the quickstart, stop it first, or the bot ends with `address already in use`. Without a token the bot does not start either; the last line of the error then names `CANTUS_SERVE_BEARER_TOKEN`.
 
-Ctrl-C stops the bot. If `answer()` is still at work, the bot waits for it to end. That message gets no reply, and neither do the ones still in the queue.
+Press Ctrl-C once to stop the bot. If `answer()` is still at work, the bot waits for it to end, without saying so. That message gets no reply, and neither do the ones still in the queue.
 
 Once it starts, the bot flips from offline to online in your Discord client. cantus prints nothing when that works; if the bot token or the intent is wrong, it prints the close code (see [Common pitfalls](#_7-common-pitfalls)).
 
-The token protects the server's routes, such as `/introspection`, the dashboard and the [documentation routes](../protocols/serve.md#documentation-routes). An echo bot does not need them from outside, so do not open a tunnel for it.
+The token protects the server's routes, such as `/introspection`, the dashboard and the [documentation routes](../protocols/serve.md#documentation-routes). An echo bot does not need them from outside, so do not open a tunnel for it, and stop the bot when you are not using it.
 
 ## 5. Talk to your bot
 
-Say anything in your Discord server. Within a few seconds you should see `echo: <what you typed>` come back. Then make `answer()` your own, and start the bot again after each change.
+Say anything in your Discord server. Within a few seconds you should see `echo: <what you typed>` come back. The bot answers in every channel that it can read, and also direct messages. Then make `answer()` your own, and start the bot again after each change.
 
 ## 6. Slash commands and buttons do not work yet
 
@@ -159,7 +159,7 @@ cantus 0.7.2 cannot answer a slash command such as `/ping`, or a click on a butt
 ## 7. Common pitfalls
 
 - **The `content` of a MESSAGE_CREATE event is an empty string**: a message with only an attachment has no text. If ordinary text messages are empty too, you probably pass your own `intents` without `MESSAGE_CONTENT`. Leave `intents` out to use the default, and enable MESSAGE CONTENT INTENT on the **Bot** tab of the Developer Portal.
-- **`One message got no reply: ...`**: the bot goes on, but this message is lost. `ChannelSendError` means that Discord refused the reply: usually the bot lacks `Send Messages` in that channel (invite it again, or add the permission in the channel settings), or the bot token is no longer valid. Any other name is an error in your own code: call your `answer()` as in step 4 to see it in full. The line names only the kind of error, because the full text can hold a secret.
+- **`One message got no reply: ...`**: the bot goes on, but it does not try this message again. `ChannelSendError` means that Discord refused the reply: usually the bot lacks `Send Messages` in that channel (invite it again, or add the permission in the channel settings), the bot token is no longer valid, or the reply is empty or too long. A name with `Connect` or `Timeout` in it usually means that your computer did not reach Discord. Any other name is most likely an error in your own code: stop the bot, and in the same terminal call your `answer()` as in step 4, with the text that failed. The line names only the kind of error, because the full text can hold a secret.
 - **The bot stays offline and the log says `Discord bot stopped`**: cantus stopped connecting; the rest of it keeps running. `4004` means that the bot token is wrong: Discord shows a token only once, so press **Reset Token** on the **Bot** tab and use the new one, also in any other program that uses the old one. `4014` means that an intent your bot asks for is not enabled on that tab; by default that is MESSAGE CONTENT INTENT. Fix the cause, then restart cantus. If the line says that Discord refused the login 10 times in a row, make sure that no other program uses this bot token, wait about ten minutes, then restart cantus once. Do not restart over and over: Discord resets the bot token after 1000 IDENTIFY calls (the bot's login request) in 24 hours, and cantus does not know about logins from earlier starts.
 - **The log keeps saying `there is no session to continue, so the bot logs in again`**: now and then this is normal, and the bot can be offline for one to two minutes. If it goes on, check whether another program uses the same bot token, and stop one of the two: their logins add up towards the 1000. If you cannot find one, treat the token as leaked: press **Reset Token**, put the new token in place and restart cantus.
 - **You run cantus 0.7.1 or earlier, and the log repeats `Discord Gateway unexpected error: received 4004` or `received 4014`**: the causes are the ones above, but these versions do not stop. They retry both about once a minute, so stop cantus yourself and upgrade to 0.7.2; Discord's documentation does not say whether calls with a wrong token count towards the 1000. They also count from the start, whether or not the bot connected in between: after the 10th `IDENTIFY rejected`, or without any message after the 1025th lost or failed connection, the bot stays offline until you restart cantus. Stopping on `4004` and `4014`, and both lines quoted in the two points above, come with version 0.7.2.
@@ -168,5 +168,5 @@ cantus 0.7.2 cannot answer a slash command such as `/ping`, or a click on a butt
 
 ## Next steps
 
-- Let your own agent write the reply: call it in `answer()`. [Build an agent](../quickstart-agent.md) shows how to make one. The bot answers one message at a time, so a slow agent makes the next member wait.
+- Let your own agent write the reply: call it in `answer()`. [Build an agent](../quickstart-agent.md) shows how to make one; that page has a tool that is also called `answer`, so rename one of the two. The bot answers one message at a time, so a slow agent makes the next user wait.
 - Connect LINE or Telegram: see the [LINE cookbook](./line.md) and [Telegram](./telegram.md).

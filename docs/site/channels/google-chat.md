@@ -3,6 +3,7 @@
 ::: warning With cantus 0.7.2 this bot can listen, but it cannot reply
 - **Works in the code:** cantus pulls messages from Cloud Pub/Sub and puts them in the channel's queue, where your own code in the same process can read them with `receive()`.
 - **Does not work:** `send()` always stops with an error, so the bot cannot reply in the space ([details](#_8-manual-smoke-test-say-something-in-the-chat-space)). If your bot has to reply, use [LINE](./line.md), [Telegram](./telegram.md) or [Discord](./discord.md) for now.
+- **Your part:** handling the messages is your own code; cantus never answers by itself. How you start such code next to `cantus serve` is not settled yet, and this page makes no promise about it. For now see `bot.py` on the [LINE page](./line.md) for a way that puts both in one process.
 - **Not verified:** the steps on this page in Google Cloud and Google Chat were not run against Google itself.
 :::
 
@@ -125,7 +126,7 @@ Go to your Google Chat space and say `hello`. cantus should:
 1. Pull a `google.workspace.chat.message.v1.created` event from Pub/Sub.
 2. Put the event on the channel's queue, in the memory of the `cantus serve` process. Only code in that process can `receive()` it: a worker in another terminal never sees it.
 
-There is no reply. `send()` stops with `RuntimeError: GoogleChatPubSubChannel.send requires an app-scoped http_client`, also in the server's own process, because `serve()` does not connect this channel to its HTTP client. Behind that error waits a second one: `send()` puts `spaces/` in front of the space, so the value of step 6 would come out as `spaces/spaces/YOUR_SPACE_ID`. Both need a change in cantus; there is no way around them in your own code that this page could recommend.
+There is no reply. `send()` stops with `RuntimeError: GoogleChatPubSubChannel.send requires an app-scoped http_client`, also in the server's own process, because `serve()` does not connect this channel to its HTTP client. This needs a change in cantus.
 
 cantus prints nothing when an event arrives, and `cantus tui` cannot show the depth of this channel's queue. To see that messages reach Pub/Sub at all, stop `cantus serve` and use the first command below.
 

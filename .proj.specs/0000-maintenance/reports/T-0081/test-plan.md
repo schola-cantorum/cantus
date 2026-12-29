@@ -3,7 +3,7 @@
 Ticket: `.proj.tickets/0000-maintenance/T-0081-channel-pages-that-work.md` (lightweight path).
 Status: **settled on 2026-12-29 by the committee that the user named (five models, 5 to 0), with six changes, all taken
 in below. The user has not read this plan.** The coordinating session, which wrote the ticket's brief, collected the
-answers and did not vote. The brief gave the problem, the decided form, what to watch for and the limits.
+answers and did not vote. It started the five members, as the user asked on 2026-12-28 and 2026-12-29. The brief gave the problem, the decided form, what to watch for and the limits.
 
 Delegation: the user was asked on 2026-12-29 「要啟動這四個 session，並讓委員會審定 epic 0003 之前各票（包括 T-0084 和 T-0072）的測試計畫嗎？」
 and answered 「啟動，由委員會審定」; T-0081 was named in the same message (relayed by the coordinating session). Votes and answers:

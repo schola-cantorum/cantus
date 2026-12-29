@@ -534,6 +534,6 @@ The real channel implementations for LINE, Telegram, Discord, and Google Chat sh
 
 - [`../channels/line.md`](../channels/line.md), [`../channels/telegram.md`](../channels/telegram.md) (webhook gateway)
 - [`../channels/discord.md`](../channels/discord.md) (WebSocket Gateway + Ed25519 interactions)
-- [`../channels/google-chat.md`](../channels/google-chat.md) (Pub/Sub)
+- [`../channels/google-chat.md`](../channels/google-chat.md) (Pub/Sub; receives messages, cannot reply yet)
 
 All four adapters satisfy the same two-method `Channel` Protocol shown above — the shape has not changed since the first serve release. Adding a new adapter means writing a class with `receive` and `send`; it never touches the Protocol.

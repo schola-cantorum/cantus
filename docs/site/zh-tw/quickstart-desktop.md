@@ -150,7 +150,7 @@ cantus serve --host 127.0.0.1 --port 8765 --auth-mode bearer --registry-import m
 
 ## 透過 Cloudflare Tunnel 對外曝露
 
-照上面的方式讓 `cantus serve` 跑在 `127.0.0.1` 上之後，一行 `cloudflared` 指令就能給你一個公開的 HTTPS URL，可以直接拿去掛 webhook（LINE、Discord、Telegram），完全不用開任何對內的防火牆 port。先從 [Cloudflare 官方下載頁](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)裝好 `cloudflared`，然後另開一個 shell：
+照上面的方式讓 `cantus serve` 跑在 `127.0.0.1` 上之後，一行 `cloudflared` 指令就能給你一個公開的 HTTPS URL，可以直接拿去掛 webhook（LINE、Telegram），完全不用開任何對內的防火牆 port。先從 [Cloudflare 官方下載頁](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)裝好 `cloudflared`，然後另開一個 shell：
 
 ```bash
 cloudflared tunnel --url http://127.0.0.1:8765

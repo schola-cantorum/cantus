@@ -2,7 +2,7 @@
 
 The ``bot.py`` of a page runs unchanged as a process, next to a fake platform on loopback
 (``tests/docs/fake_platform.py``). Only the English script runs; the zh-tw one is compared
-with it. Nothing here runs on Windows. ADR-0003.
+with it. No script runs on Windows; the tests that only read the pages do. ADR-0003.
 """
 
 from __future__ import annotations
@@ -12,6 +12,7 @@ import base64
 import hashlib
 import hmac
 import json
+import os
 import re
 import socket
 import sys
@@ -32,7 +33,7 @@ from nacl.signing import SigningKey  # noqa: E402
 
 from tests.docs.fake_platform import (  # noqa: E402
     GATEWAY_HOST,
-    OTHER_PYTHON,
+    PYTHON,
     TIMEOUT,
     Bot,
     Gateway,
@@ -40,7 +41,9 @@ from tests.docs.fake_platform import (  # noqa: E402
     bot,
     gateway,
     platform,
+    printed_by,
     script_of,
+    websockets_uses_the_proxy,
     with_answer,
 )
 from tests.docs.pages import SITE, parse_page  # noqa: E402
@@ -58,10 +61,10 @@ SECRETS = {
         "CANTUS_SERVE_CHANNEL_TELEGRAM_BOT_TOKEN": "123456:made-up-telegram-bot-token",
         "CANTUS_SERVE_CHANNEL_TELEGRAM_SECRET_TOKEN": "made-up-telegram-secret",
     },
+    "discord": {"CANTUS_SERVE_CHANNEL_DISCORD_BOT_TOKEN": "made-up-discord-bot-token"},
 }
 HOSTS = {"line": "api.line.me", "telegram": "api.telegram.org", "discord": "discord.com"}
 DISCORD_KEY = SigningKey(b"made-up-discord-key-of-32-bytes!")
-SECRETS["discord"] = {"CANTUS_SERVE_CHANNEL_DISCORD_BOT_TOKEN": "made-up-discord-bot-token"}
 DISCORD_PUBLIC = {  # not secrets
     "CANTUS_SERVE_CHANNEL_DISCORD_PUBLIC_KEY": DISCORD_KEY.verify_key.encode().hex(),
     "CANTUS_SERVE_CHANNEL_DISCORD_APPLICATION_ID": "1",
@@ -92,7 +95,7 @@ class Chat:
                 self.gateway.dispatch("MESSAGE_CREATE", event)
             return 200
         payloads = [{"destination": "U", "events": events}] if self.page == "line" else events
-        status = 0
+        statuses = set()
         for payload in payloads:
             body = json.dumps(payload).encode()
             if self.page == "line":
@@ -105,7 +108,8 @@ class Chat:
             answer = await self.bot.client.post(
                 f"/channels/{self.page}", content=body, headers={name: mark if signed else "wrong"}
             )
-            status = answer.status_code
+            statuses.add(answer.status_code)
+        (status,) = statuses
         return status
 
     async def reply(self) -> str:
@@ -138,7 +142,7 @@ async def _gateway_of(page: str, fake: Platform) -> AsyncIterator[Gateway | None
     if page != "discord":
         yield None
         return
-    async with gateway(fake.tls if OTHER_PYTHON else None) as events:
+    async with gateway(fake.tls if websockets_uses_the_proxy() else None) as events:
         fake.ports[GATEWAY_HOST] = events.port
         yield events
 
@@ -151,9 +155,9 @@ async def chat(page: str, folder: Path, source: str | None = None, **variables: 
         starter = None
         if events is not None:
             environment.update(DISCORD_PUBLIC)
-            starter = events.starter() if OTHER_PYTHON is None else None
+            starter = None if websockets_uses_the_proxy() else events.starter()
         async with bot(source or script_of(page), environment, starter=starter) as running:
-            assert await running.answers() == 401, "the server asks for the token"
+            assert await running.health() == 401, "the server asks for the token"
             yield Chat(page, running, fake, events)
 
 
@@ -170,11 +174,15 @@ def test_the_bot_of_the_page_replies(page: str, tmp_path: Path) -> None:
     async def scenario() -> None:
         async with chat(page, tmp_path) as talk:
             assert await talk.deliver(talk.event("forged"), signed=False) == 401
-            assert await talk.deliver({"type": "follow", "update_id": 1}) == 200
+            sticker = talk.event("a sticker")
+            del sticker["message"]["text"]
+            sticker["message"]["type"] = "sticker"
+            assert await talk.deliver({"type": "follow", "update_id": 1}, sticker) == 200
             assert await talk.deliver(talk.event("one"), talk.event("two")) == 200
 
             assert [await talk.reply(), await talk.reply()] == ["echo: one", "echo: two"]
             assert talk.platform.nothing_else()
+            assert NO_REPLY not in await talk.bot.interrupt()
 
     asyncio.run(scenario())
 
@@ -201,7 +209,7 @@ def test_ctrl_c_ends_the_bot(page: str, tmp_path: Path) -> None:
 
             assert talk.bot.process.returncode == 0, printed
             if talk.gateway is not None:
-                assert talk.gateway.closed.get_nowait() == 1000
+                assert await asyncio.wait_for(talk.gateway.closed.get(), TIMEOUT) == 1000
             _is_clean(printed, page)
 
     asyncio.run(scenario())
@@ -226,7 +234,7 @@ def test_the_bot_goes_on_after_an_event_it_cannot_answer(page: str, fault: str, 
             bad = talk.event("bad")
             if fault == "the platform refuses":
                 bad = talk.event("refused")
-                talk.platform.answers = [(400, "made-up-secret-of-the-platform")]
+                talk.platform.next_answers = [(400, "made-up-secret-of-the-platform")]
             elif fault == "fields are missing":
                 bad = {"type": "message", "message": None}
 
@@ -273,7 +281,7 @@ def test_a_slow_answer_does_not_stop_the_server(page: str, tmp_path: Path) -> No
             await talk.deliver(talk.event("one"), talk.event("two"))
             await _appears(talk.bot.folder / "started")
 
-            assert await talk.bot.answers() == 401, "the server answers in the meantime"
+            assert await talk.bot.health() == 401, "the server answers in the meantime"
             assert talk.platform.nothing_else()
 
             (talk.bot.folder / "go").touch()
@@ -286,10 +294,10 @@ def test_a_slow_answer_does_not_stop_the_server(page: str, tmp_path: Path) -> No
 
 
 @posix
-@both
+@all_three
 def test_the_bot_does_not_start_without_a_token(page: str) -> None:
     async def scenario() -> None:
-        async with bot(script_of(page), SECRETS[page]) as running:
+        async with bot(script_of(page), {**SECRETS[page], **DISCORD_PUBLIC}) as running:
             printed = await running.output()
             assert running.process.returncode not in (0, None)
             last = printed.strip().splitlines()[-1]
@@ -299,7 +307,7 @@ def test_the_bot_does_not_start_without_a_token(page: str) -> None:
 
 
 @posix
-@both
+@both  # not Discord: its bot calls the gateway before it finds the port in use
 def test_the_bot_does_not_start_on_a_port_in_use(page: str) -> None:
     async def scenario() -> None:
         with socket.socket() as other:
@@ -338,8 +346,7 @@ async def _in_bash(script: str, folder: Path, environment: dict[str, str]) -> st
         "bash", "-c", script, cwd=folder, env=environment,
         stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
     )  # fmt: skip
-    printed, _ = await asyncio.wait_for(process.communicate(), TIMEOUT)
-    return printed.decode()
+    return await printed_by(process)
 
 
 @posix
@@ -352,10 +359,6 @@ def test_the_self_test_sends_nothing_to_the_platform(page: str, tmp_path: Path) 
             printed = await _in_bash(command, talk.bot.folder, talk.bot.environment)
             assert "HTTP/1.1 200 OK" in printed
             assert '{"ok":true}' in printed
-            (alone,) = [b for b in _shell_blocks(page) if "import bot" in b]
-            printed = await _in_bash(alone, talk.bot.folder, talk.bot.environment)
-            assert printed.strip().splitlines()[-1] == "echo: hi", printed
-
             # The queue is first in, first out: a reply to the self-test would come before this one.
             await talk.deliver(talk.event("real"))
             first = await talk.platform.request()
@@ -363,6 +366,23 @@ def test_the_self_test_sends_nothing_to_the_platform(page: str, tmp_path: Path) 
             assert NO_REPLY not in await talk.bot.interrupt()
 
     asyncio.run(scenario())
+
+
+@posix
+@all_three
+def test_answer_can_be_tried_alone(page: str, tmp_path: Path) -> None:
+    (tmp_path / "bot.py").write_text(script_of(page), encoding="utf-8")
+    (alone,) = [block for block in _shell_blocks(page) if "import bot" in block]
+    environment = {
+        "PATH": os.pathsep.join([str(Path(PYTHON).parent), os.environ["PATH"]]),
+        "CANTUS_SERVE_BEARER_TOKEN": BEARER,
+        **SECRETS[page],
+        **DISCORD_PUBLIC,
+    }
+
+    printed = asyncio.run(_in_bash(alone, tmp_path, environment))
+
+    assert printed.strip().splitlines()[-1] == "echo: hi", printed
 
 
 # --- rows 7 and 8 ---------------------------------------------------------------------------
@@ -378,11 +398,13 @@ def _text(page: str, language: str) -> str:
 @languages
 @pytest.mark.parametrize("page", ["line", "telegram", "discord"])
 def test_the_page_starts_one_process(page: str, language: str) -> None:
-    fences = [f for f in parse_page(_text(page, language)).fences if f.is_shell]
-    lines = [line.strip() for fence in fences for line in fence.lines]
+    parsed = parse_page(_text(page, language))
+    assert not parsed.malformed
+    lines = [line.strip() for fence in parsed.fences if fence.is_shell for line in fence.lines]
 
-    assert "python bot.py" in lines
-    assert not [line for line in lines if "worker.py" in line or line.startswith("cantus serve")]
+    assert [line for line in lines if re.search(r"\bpython \S+\.py\b", line)] == ["python bot.py"]
+    assert not [line for line in lines if re.search(r"\bcantus serve\b", line)]
+    assert [block.lines[0] for block in parsed.python_blocks if block.lines[0].startswith("# ")] == ["# bot.py"]
 
 
 TUNNEL = "cloudflared tunnel "
@@ -430,6 +452,7 @@ async def _slash_command(talk: Chat) -> Any:
 def test_the_discord_bot_replies_to_people_only(tmp_path: Path) -> None:
     async def scenario() -> None:
         async with chat("discord", tmp_path) as talk:
+            assert talk.gateway is not None
             assert await _slash_command(talk) == {"type": 5}
             await talk.deliver(
                 {**talk.event("echo"), "author": {"id": "1", "bot": True}},
@@ -440,6 +463,8 @@ def test_the_discord_bot_replies_to_people_only(tmp_path: Path) -> None:
 
             assert [await talk.reply(), await talk.reply()] == ["echo: one", "echo: two"]
             assert talk.platform.nothing_else()
+            (login,) = talk.gateway.logins
+            assert (login["op"], login["d"]["token"]) == (2, SECRETS["discord"]["CANTUS_SERVE_CHANNEL_DISCORD_BOT_TOKEN"])
             assert NO_REPLY not in await talk.bot.interrupt()
 
     asyncio.run(scenario())
@@ -461,7 +486,7 @@ def _client(channel: Any) -> Any:
     return TestClient(serve(Registry(), channels=[channel], settings=settings), base_url="http://127.0.0.1")
 
 
-def test_a_slash_command_reaches_the_queue_in_a_form_send_does_not_take() -> None:
+def test_a_slash_command_over_http_reaches_the_queue_without_the_key_send_wants() -> None:
     from cantus.serve import DiscordRealtimeChannel
 
     channel = DiscordRealtimeChannel("made-up", DISCORD_KEY.verify_key.encode().hex(), "1")
@@ -483,13 +508,9 @@ def _google_chat_error() -> str:
     from cantus.serve import GoogleChatPubSubChannel
 
     channel = GoogleChatPubSubChannel("/no/such/file.json", "projects/p/subscriptions/s", "spaces/AAAA")
-
-    async def _send() -> None:
-        await channel.send({"data": {"text": "hello back"}})
-
     with _client(channel):  # started, so that a channel that the server prepares would be ready
         try:
-            asyncio.run(_send())
+            asyncio.run(channel.send({"data": {"text": "hello back"}}))
         except RuntimeError as error:
             return str(error)
         except Exception as error:  # the credentials do not exist: send() got further than it did
@@ -497,8 +518,11 @@ def _google_chat_error() -> str:
     return "nothing"
 
 
-def test_google_chat_cannot_send() -> None:
+def test_google_chat_cannot_send_and_does_not_show_its_queue() -> None:
+    from cantus.serve import GoogleChatPubSubChannel
+
     assert _google_chat_error().startswith("GoogleChatPubSubChannel.send requires"), _CORRECT.format("google-chat")
+    assert not hasattr(GoogleChatPubSubChannel, "queue_depth"), _CORRECT.format("google-chat")
 
 
 NOT_VERIFIED = re.compile(r"not verified|沒有驗證過", re.IGNORECASE)

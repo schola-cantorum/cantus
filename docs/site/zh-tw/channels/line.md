@@ -1,6 +1,6 @@
 # Cookbook：把 cantus 接上 LINE Messaging API（echo bot）
 
-這份教學帶你從零開始，做出一個會照樣回話的 LINE 官方帳號：學生丟一句話進來，你的 bot 就回一句。開始之前，請先做完[桌面版 quickstart](../quickstart-desktop.md)，並在終端機裡啟用它建立的環境。
+這份教學帶你從零開始，做出一個會把你說的話原樣回給你的 LINE 官方帳號：學生丟一句話進來，你的 bot 就回一句。開始之前，請先做完[桌面版 quickstart](../quickstart-desktop.md)，並在終端機裡啟用它建立的環境。
 
 ::: warning 這是過渡的寫法
 cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。它不會決定要回什麼：處理訊息是你自己寫的程式，全部放在 `bot.py` 這一個檔案裡。這種啟動方式適用於 cantus 0.7.2。之後的版本可能會換一種做法，這一頁不對此做任何保證。
@@ -12,18 +12,18 @@ cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。�
 
 - 一個 [LINE Developers Console](https://developers.line.biz/console/) 帳號（直接用 LINE App 登入就行）。
 - 已安裝 `cantus-agent[serve]` 0.7.2 以上版本（`uv pip install "cantus-agent[serve]>=0.7.2"`）與 `cloudflared`。
-- 一台 macOS 或 Linux 電腦。
+- 一台電腦。這一頁的指令是給 macOS 與 Linux 用的，沒有在 Windows 上試過。
 
 ## 1. 在 LINE Developers Console 開一個 Messaging API channel
 
 1. 打開 LINE Developers Console，建一個新的 Provider（如果你手邊已經有一個，拿來重用也可以）。
 2. 在這個 Provider 底下選 **Create a new channel**，channel 類型挑 **Messaging API**。
 3. 把基本欄位填一填（channel name、icon、category）後送出，畫面會帶你到這個 channel 的詳細頁。
-4. 切到 **Messaging API** 分頁，把兩個 token 記下來：
+4. 切到 **Messaging API** 分頁，把兩個值記下來：
    - **Channel secret**（在 **Basic settings** 分頁）── 它對應到 `CANTUS_SERVE_CHANNEL_LINE_SECRET`。
    - **Channel access token (long-lived)** ── 在 **Messaging API** 分頁靠近底部的地方按 issue 發一個出來，它對應到 `CANTUS_SERVE_CHANNEL_LINE_ACCESS_TOKEN`。
 
-這兩個 token 都只是普通字串。**千萬不要**把它們貼進聊天訊息、commit 或 issue 裡。
+這兩個值都是 secret。**千萬不要**把它們貼進聊天訊息、commit 或 issue 裡。
 
 ## 2. 把 secrets 放進 shell（**不要**寫死在程式碼裡）
 
@@ -38,7 +38,7 @@ export CANTUS_SERVE_CHANNEL_LINE_ACCESS_TOKEN="<channel access token from step 1
 
 ## 3. 寫 `bot.py`
 
-開一個空資料夾，把下面的內容存成 `bot.py`。一開始只需要改 `answer()`：
+開一個空資料夾，在設好 secret 的那個終端機裡用 `cd` 進去，再把下面的內容存成裡面的 `bot.py`。一開始只需要改 `answer()`：
 
 ```python
 # bot.py
@@ -131,13 +131,13 @@ python bot.py
 
 看到 `Uvicorn running on http://127.0.0.1:8765` 就代表準備好了。`bot.py` 本身就是 server，所以不要再執行 `cantus serve`：如果 quickstart 開的那個還在跑，請先停掉它，不然 bot 會印出 `address already in use` 然後結束。沒有設 token 時 bot 也不會啟動，錯誤訊息的最後一行會寫出 `CANTUS_SERVE_BEARER_TOKEN`。
 
-按 Ctrl-C 可以停掉 bot。如果 `answer()` 還在執行，bot 會等它做完；那則訊息不會有回覆，還在 queue 裡的訊息也不會有。
+按一次 Ctrl-C 就能停掉 bot。如果 `answer()` 還在執行，bot 會等它做完，等的時候不會印出任何訊息；那則訊息不會有回覆，還在 queue 裡的訊息也不會有。
 
 bearer auth 管不到 `POST /channels/line`：這個路由自己檢查 LINE 的 `X-Line-Signature`。server 的其他路由則會受到保護：`/introspection`、dashboard 和[文件路由](../protocols/serve.md#documentation-routes)。如果你在 `app` 上加了自己的路由，請加上 `dependencies=[Depends(require_auth)]`（`Depends` 來自 `fastapi`，`require_auth` 來自 `cantus.serve`），因為 tunnel 也會公開那個路由。
 
 ## 5. 用 `curl` 自我測試
 
-先確認自己這一側沒問題，再把 LINE 牽扯進來。開第二個終端機，把 `CANTUS_SERVE_CHANNEL_LINE_SECRET` 設成和第 2 步相同的值；bot 繼續在第一個終端機裡跑：
+先確認自己這一側沒問題，再接上 LINE。開第二個終端機，把 `CANTUS_SERVE_CHANNEL_LINE_SECRET` 設成和第 2 步相同的值；bot 繼續在第一個終端機裡跑：
 
 ```bash
 SECRET="$CANTUS_SERVE_CHANNEL_LINE_SECRET"
@@ -162,7 +162,7 @@ curl -i -X POST http://127.0.0.1:8765/channels/line \
 cloudflared tunnel --url http://127.0.0.1:8765
 ```
 
-`cloudflared` 會印出一個像 `https://<slug>.trycloudflare.com` 的臨時網址，你對外的 webhook 網址就是 `https://<slug>.trycloudflare.com/channels/line`。每次重開 tunnel，這個網址都會變，到時候要重做下一步。
+請在另一個終端機裡執行它；它會和 bot 一樣一直跑著。`cloudflared` 會印出一個像 `https://<slug>.trycloudflare.com` 的臨時網址，你對外的 webhook 網址就是 `https://<slug>.trycloudflare.com/channels/line`。每次重開 tunnel，這個網址都會變，到時候要重做下一步。
 
 ## 7. 回 LINE Developers Console 設定 webhook URL
 
@@ -183,10 +183,10 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 - **在 LINE Console 按 Verify 失敗**：多半是 `CANTUS_SERVE_CHANNEL_LINE_SECRET` 跟 channel secret 對不起來，或是 bot、tunnel 還沒跑起來。
 - **bot 加了好友卻不回話**：看跑 `bot.py` 的那個終端機。沒有出現 `POST /channels/line` 那一行，代表訊息沒有送到，請檢查 webhook URL 和 **Use webhook**。有出現卻沒有回覆，請先看下一點，再確認 LINE Console 裡的 Auto-reply 和 Greeting 兩個都關掉了。
-- **`One message got no reply: ...`**：bot 會繼續跑，但這則訊息沒有回覆。`ChannelSendError` 代表 LINE 拒絕了這個回覆，最常見的原因是 `answer()` 花太久，reply token 過期了；它大概只有 30 秒效期。其他名稱就是你自己的程式出錯：照第 4 步單獨呼叫 `answer()`，就能看到完整的錯誤訊息。這一行只印出錯誤的種類，因為完整內容可能含有 secret。
+- **`One message got no reply: ...`**：bot 會繼續跑，但不會再試這則訊息。`ChannelSendError` 代表 LINE 拒絕了這個回覆，常見的原因：reply token 過期了（它的效期很短，訊息排隊等前一則處理完的時間也算在內）、channel access token 設錯，或是回覆是空的或太長。自我測試和 Verify 都不會檢查 access token。名稱裡有 `Connect` 或 `Timeout` 時，通常是你的電腦連不到 LINE。其他名稱多半是你自己的程式出錯：先停掉 bot，在同一個終端機裡照第 4 步單獨呼叫 `answer()`，並換成出錯的那句話。這一行只印出錯誤的種類，因為完整內容可能含有 secret。
 - **不小心把 token commit 出去了**：馬上回 LINE Developers Console 按 **Issue a new channel access token**，這個動作會把舊的作廢。Channel secret 沒辦法單獨重發，真的外洩就只能把整個 channel 重建一次。
 
 ## 下一步
 
-- 讓你自己的 agent 來寫回覆：在 `answer()` 裡呼叫它。怎麼做一個 agent，見[組 Agent](../quickstart-agent.md)。bot 一次只處理一則訊息，所以 agent 慢的話，下一個人就要等。
+- 讓你自己的 agent 來寫回覆：在 `answer()` 裡呼叫它。怎麼做一個 agent，見[組 Agent](../quickstart-agent.md)；那一頁有一個 tool 也叫 `answer`，請把其中一個改名。bot 一次只處理一則訊息，所以 agent 慢的話，下一個人就要等。
 - 接一個 Telegram bot：看 [Telegram](./telegram.md)。

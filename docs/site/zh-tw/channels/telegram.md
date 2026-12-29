@@ -1,6 +1,6 @@
 # Cookbook：把 Telegram bot 接上 cantus（echo bot）
 
-這份教學帶你從零開始，做出一個會照樣回話的 Telegram bot。整體流程跟 [LINE cookbook](./line.md) 幾乎一樣，只有一個差別：Telegram 不用 HMAC 簽章。它改用你在 `setWebhook` 時自己挑的 `secret_token`，把這個字串原封不動回傳給你，cantus 再拿來逐字比對 header。開始之前，請先做完[桌面版 quickstart](../quickstart-desktop.md)，並在終端機裡啟用它建立的環境。
+這份教學帶你從零開始，做出一個會把你說的話原樣回給你的 Telegram bot。整體流程跟 [LINE cookbook](./line.md) 幾乎一樣，只有一個差別：Telegram 不用 HMAC 簽章。它改用你在 `setWebhook` 時自己挑的 `secret_token`，把這個字串原封不動回傳給你，cantus 再拿來逐字比對 header。開始之前，請先做完[桌面版 quickstart](../quickstart-desktop.md)，並在終端機裡啟用它建立的環境。
 
 ::: warning 這是過渡的寫法
 cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。它不會決定要回什麼：處理訊息是你自己寫的程式，全部放在 `bot.py` 這一個檔案裡。這種啟動方式適用於 cantus 0.7.2。之後的版本可能會換一種做法，這一頁不對此做任何保證。
@@ -12,7 +12,7 @@ cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。�
 
 - 一個 Telegram 帳號（用 App 登入即可）。
 - 已安裝 `cantus-agent[serve]` 0.7.2 以上版本（`uv pip install "cantus-agent[serve]>=0.7.2"`）與 `cloudflared`。
-- 一台 macOS 或 Linux 電腦。
+- 一台電腦。這一頁的指令是給 macOS 與 Linux 用的，沒有在 Windows 上試過。
 
 ## 1. 跟 `@BotFather` 申請一個 bot
 
@@ -34,11 +34,11 @@ export CANTUS_SERVE_CHANNEL_TELEGRAM_SECRET_TOKEN="$(openssl rand -hex 32)"
 
 `openssl rand -hex 32` 會給你一串 64 個字元的 hex string。Telegram 規定 secret_token 要落在 1–256 個字元、只能用 `A-Z a-z 0-9 _ -` 這些字元，所以 hex string 完全合法。
 
-在別的終端機（第 5、7 步）要用同一個值時，用 `echo "$CANTUS_SERVE_CHANNEL_TELEGRAM_SECRET_TOKEN"` 把它印出來，別讓它出現在投影的螢幕上。
+在別的終端機（第 5、7 步）要用同一個值時，用 `echo "$CANTUS_SERVE_CHANNEL_TELEGRAM_SECRET_TOKEN"` 把它印出來；bot token 則再從 BotFather 複製一次。別讓它們出現在投影的螢幕上。
 
 ## 3. 寫 `bot.py`
 
-開一個空資料夾，把下面的內容存成 `bot.py`。一開始只需要改 `answer()`：
+開一個空資料夾，在設好 secret 的那個終端機裡用 `cd` 進去，再把下面的內容存成裡面的 `bot.py`。一開始只需要改 `answer()`：
 
 ```python
 # bot.py
@@ -128,13 +128,13 @@ python bot.py
 
 看到 `Uvicorn running on http://127.0.0.1:8765` 就代表準備好了。`bot.py` 本身就是 server，所以不要再執行 `cantus serve`：如果 quickstart 開的那個還在跑，請先停掉它，不然 bot 會印出 `address already in use` 然後結束。沒有設 token 時 bot 也不會啟動，錯誤訊息的最後一行會寫出 `CANTUS_SERVE_BEARER_TOKEN`。
 
-按 Ctrl-C 可以停掉 bot。如果 `answer()` 還在執行，bot 會等它做完；那則訊息不會有回覆，還在 queue 裡的訊息也不會有。
+按一次 Ctrl-C 就能停掉 bot。如果 `answer()` 還在執行，bot 會等它做完，等的時候不會印出任何訊息；那則訊息不會有回覆，還在 queue 裡的訊息也不會有。
 
 bearer auth 管不到 `POST /channels/telegram`：這個路由自己檢查 `X-Telegram-Bot-Api-Secret-Token` header。server 的其他路由則會受到保護：`/introspection`、dashboard 和[文件路由](../protocols/serve.md#documentation-routes)。如果你在 `app` 上加了自己的路由，請加上 `dependencies=[Depends(require_auth)]`（`Depends` 來自 `fastapi`，`require_auth` 來自 `cantus.serve`），因為 tunnel 也會公開那個路由。
 
 ## 5. 用 `curl` 自我測試
 
-先確認自己這一側沒問題，再把 Telegram 牽扯進來。開第二個終端機，把 `CANTUS_SERVE_CHANNEL_TELEGRAM_SECRET_TOKEN` 設成和第 2 步相同的值；bot 繼續在第一個終端機裡跑：
+先確認自己這一側沒問題，再接上 Telegram。開第二個終端機，把 `CANTUS_SERVE_CHANNEL_TELEGRAM_SECRET_TOKEN` 設成和第 2 步相同的值；bot 繼續在第一個終端機裡跑：
 
 ```bash
 curl -i -X POST http://127.0.0.1:8765/channels/telegram \
@@ -155,11 +155,11 @@ curl -i -X POST http://127.0.0.1:8765/channels/telegram \
 cloudflared tunnel --url http://127.0.0.1:8765
 ```
 
-`cloudflared` 會印出一個像 `https://<slug>.trycloudflare.com` 的臨時網址，你對外的 webhook 網址就是 `https://<slug>.trycloudflare.com/channels/telegram`。每次重開 tunnel，這個網址都會變，到時候要重做下一步。
+請在另一個終端機裡執行它；它會和 bot 一樣一直跑著。`cloudflared` 會印出一個像 `https://<slug>.trycloudflare.com` 的臨時網址，你對外的 webhook 網址就是 `https://<slug>.trycloudflare.com/channels/telegram`。每次重開 tunnel，這個網址都會變，到時候要重做下一步。
 
 ## 7. 把 webhook URL 註冊給 Telegram
 
-Telegram 沒有 web console，所以在設好第 2 步那兩個變數的終端機裡，直接打 Bot API：
+Telegram 沒有 web console，所以直接打 Bot API。bot 和 tunnel 各佔用一個終端機，請再開一個，把第 2 步那兩個變數設成相同的值。在共用的電腦上，指令執行期間別人看得到這兩個 token：
 
 ```bash
 BOT_TOKEN="$CANTUS_SERVE_CHANNEL_TELEGRAM_BOT_TOKEN"
@@ -187,10 +187,10 @@ curl "https://api.telegram.org/bot${BOT_TOKEN}/deleteWebhook"
 
 - **`setWebhook` 回 `"SSL error"`**：Telegram 規定 webhook 一定要走 HTTPS。Cloudflare Tunnel 預設就是 HTTPS，所以這通常代表你不小心把 URL 填成了 `http://...`。
 - **bot 完全沒反應**：去 `https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo` 看一下 `last_error_date` / `last_error_message`。最常見的是 `Wrong response from the webhook: 401 Unauthorized`，意思就是 `secret_token` 對不上。
-- **`One message got no reply: ...`**：bot 會繼續跑，但這則訊息沒有回覆。`ChannelSendError` 代表 Telegram 拒絕了這個回覆，例如使用者封鎖了 bot。其他名稱就是你自己的程式出錯：照第 4 步單獨呼叫 `answer()`，就能看到完整的錯誤訊息。這一行只印出錯誤的種類，因為完整內容可能含有 secret。
+- **`One message got no reply: ...`**：bot 會繼續跑，但不會再試這則訊息。`ChannelSendError` 代表 Telegram 拒絕了這個回覆，常見的原因：bot token 設錯、使用者封鎖了 bot，或是回覆是空的或太長。自我測試不會檢查 bot token。名稱裡有 `Connect` 或 `Timeout` 時，通常是你的電腦連不到 Telegram。其他名稱多半是你自己的程式出錯：先停掉 bot，在同一個終端機裡照第 4 步單獨呼叫 `answer()`，並換成出錯的那句話。這一行只印出錯誤的種類，因為完整內容可能含有 secret。
 - **bot token 出現在 log 裡**：Telegram 的網址裡就有這個 token。cantus 不會把它印出來，但如果你把整個程式的 log 等級開到 `INFO`，例如 `logging.basicConfig(level=logging.INFO)`，HTTP 函式庫就會印。請讓等級維持在 `WARNING`。
 
 ## 下一步
 
-- 讓你自己的 agent 來寫回覆：在 `answer()` 裡呼叫它。怎麼做一個 agent，見[組 Agent](../quickstart-agent.md)。bot 一次只處理一則訊息，所以 agent 慢的話，下一個人就要等。
+- 讓你自己的 agent 來寫回覆：在 `answer()` 裡呼叫它。怎麼做一個 agent，見[組 Agent](../quickstart-agent.md)；那一頁有一個 tool 也叫 `answer`，請把其中一個改名。bot 一次只處理一則訊息，所以 agent 慢的話，下一個人就要等。
 - 接 LINE：[LINE cookbook](./line.md)。

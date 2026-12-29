@@ -3,6 +3,7 @@
 ::: warning 在 cantus 0.7.2，這個 bot 收得到訊息，但不能回覆
 - **程式上可以做的：** cantus 會從 Cloud Pub/Sub 拉訊息，放進 channel 的 queue；同一個 process 裡你自己的程式可以用 `receive()` 讀出來。
 - **不能用的：** `send()` 一定會出錯停下來，所以 bot 沒辦法在 space 裡回話（見[說明](#_8-手動-smoke-test-在-chat-space-裡講一句話)）。如果你的 bot 需要回話，目前請改用 [LINE](./line.md)、[Telegram](./telegram.md) 或 [Discord](./discord.md)。
+- **你要做的：** 處理訊息是你自己寫的程式，cantus 不會自己回答。這種程式要怎麼和 `cantus serve` 一起啟動，目前還沒有定案，這一頁不對此做任何保證。目前可以參考 [LINE 頁](./line.md)的 `bot.py`，那是把兩者放在同一個 process 裡的寫法。
 - **沒有驗證過的：** 這一頁在 Google Cloud 與 Google Chat 裡的步驟，沒有對真正的 Google 服務跑過。
 :::
 
@@ -125,7 +126,7 @@ cantus serve \
 1. 從 Pub/Sub pull 出一個 `google.workspace.chat.message.v1.created` 事件。
 2. 把這個事件放進 channel 的 queue，也就是 `cantus serve` 那個 process 的記憶體裡。只有在同一個 process 裡的程式能用 `receive()` 拿到它，另一個終端機裡的 worker 永遠看不到。
 
-不會有回覆。`send()` 會停在 `RuntimeError: GoogleChatPubSubChannel.send requires an app-scoped http_client`，就算在 server 自己的 process 裡呼叫也一樣，因為 `serve()` 沒有把這個 channel 接到它的 HTTP client。這個錯誤後面還有第二個：`send()` 會在 space 前面再加上 `spaces/`，第 6 步的值就會變成 `spaces/spaces/YOUR_SPACE_ID`。兩個都要改 cantus 才能解決，這一頁沒有可以推薦你自己繞過去的寫法。
+不會有回覆。`send()` 會停在 `RuntimeError: GoogleChatPubSubChannel.send requires an app-scoped http_client`，就算在 server 自己的 process 裡呼叫也一樣，因為 `serve()` 沒有把這個 channel 接到它的 HTTP client。這要改 cantus 才能解決。
 
 事件進來時 cantus 不會印出訊息，`cantus tui` 也看不到這個 channel 的 queue 有多長。想確認訊息到底有沒有送到 Pub/Sub，請先停掉 `cantus serve`，再用下面的第一個指令。
 

@@ -51,15 +51,15 @@ cantus 剛好只有兩個 protocol kind：`tool`（可呼叫）與 `memory`（�
 
 ## Channel
 
-cantus 可以把一個 agent 透過四種訊息通道對外服務：
+channel 把聊天平台的訊息帶進你自己的程式，要怎麼處理由你的程式決定；cantus 不會自己回答。一共有四種：
 
 - **LINE** 與 **Telegram** — webhook 通道，從 HTTP 收進來的訊息。
 - **Discord** — realtime gateway 連線，搭配 Ed25519 驗證的 interaction 請求。
-- **Google Chat** — 透過 Pub/Sub 傳遞。
+- **Google Chat** — 透過 Pub/Sub 傳遞；收得到訊息，還不能回覆。
 
 ## 命令列工具
 
-- **`cantus serve`** 把一個 agent 變成 FastAPI app。這個 app factory 支援三種 auth 模式（`none`、`bearer`、`api-key`），並內建唯讀的 introspection 端點，讓你能檢視正在跑的 session。
+- **`cantus serve`** 把一個 tool registry 變成 FastAPI app。這個 app factory 支援三種 auth 模式（`none`、`bearer`、`api-key`），並內建唯讀的 introspection 端點，讓你能檢視正在跑的 session。
 - **`cantus tui`** 是一個 Textual 儀表板，讓你直接在終端機裡盯著 session、tool、權限與 event stream 的動態。
 
 ## 與 OpenHands、smolagents、LangGraph 的關係
