@@ -313,7 +313,7 @@ def test_to_google_messages_translates_tool_role_to_function_response_part():
     _, contents = to_google_messages([msg])
     assert contents == [
         {
-            "role": "function",
+            "role": "user",
             "parts": [
                 {
                     "function_response": {
@@ -394,7 +394,7 @@ def test_from_google_response_extracts_function_call_as_tool_call():
                     ],
                     "role": "model",
                 },
-                "finish_reason": "TOOL_CALL",
+                "finish_reason": "STOP",
             }
         ],
     }
@@ -412,7 +412,6 @@ def test_from_google_response_extracts_function_call_as_tool_call():
         ("STOP", "end_turn"),
         ("MAX_TOKENS", "max_tokens"),
         ("SAFETY", "error"),
-        ("TOOL_CALL", "tool_use"),
         ("RECITATION", "error"),
         ("OTHER", "error"),
     ],

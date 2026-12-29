@@ -10,7 +10,7 @@ cantus 用一個字串 `"<provider>/<model_id>"` 載入聊天模型。這一頁�
 | --- | --- | --- | --- |
 | OpenAI | `cantus-agent[openai]` | `OPENAI_API_KEY` | `openai/gpt-4o-mini` |
 | Anthropic | `cantus-agent[anthropic]` | `ANTHROPIC_API_KEY` | `anthropic/claude-sonnet-5-5` |
-| Google Gemini | `cantus-agent[google]` | `GOOGLE_API_KEY` | `google/gemini-2.5-flash` |
+| Google Gemini | `cantus-agent[google]` | `GOOGLE_API_KEY` | `google/gemini-3.6-flash` |
 | Groq | `cantus-agent[groq]` | `GROQ_API_KEY` | `groq/llama-3.3-70b-versatile` |
 | NVIDIA NIM | `cantus-agent[openai]` | `NVIDIA_API_KEY` | `nvidia/meta/llama-3.1-8b-instruct` |
 | Ollama（本機） | `cantus-agent[openai]` | 不需要 | `ollama/gemma3:4b` |
@@ -130,11 +130,11 @@ uv pip install "cantus-agent[google]"
 ```
 
 ```python
-model = ChatModelAsHandle(load_chat_model("google/gemini-2.5-flash"))  # under docs tests: cantus_docs_model()
+model = ChatModelAsHandle(load_chat_model("google/gemini-3.6-flash"))  # under docs tests: cantus_docs_model()
 print("google:", ask(model))
 ```
 
-`google` extra 裝的是 `google-genai` SDK，key 從 Google AI Studio 申請。
+`google` extra 裝的是 `google-genai` SDK，key 從 Google AI Studio 申請。cantus 還沒有用真的 key 試過這個模型。
 
 ### Groq
 

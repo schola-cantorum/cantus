@@ -10,7 +10,7 @@ For a longer desktop walkthrough that also covers `cantus serve`, tunnels and th
 | --- | --- | --- | --- |
 | OpenAI | `cantus-agent[openai]` | `OPENAI_API_KEY` | `openai/gpt-4o-mini` |
 | Anthropic | `cantus-agent[anthropic]` | `ANTHROPIC_API_KEY` | `anthropic/claude-sonnet-5-5` |
-| Google Gemini | `cantus-agent[google]` | `GOOGLE_API_KEY` | `google/gemini-2.5-flash` |
+| Google Gemini | `cantus-agent[google]` | `GOOGLE_API_KEY` | `google/gemini-3.6-flash` |
 | Groq | `cantus-agent[groq]` | `GROQ_API_KEY` | `groq/llama-3.3-70b-versatile` |
 | NVIDIA NIM | `cantus-agent[openai]` | `NVIDIA_API_KEY` | `nvidia/meta/llama-3.1-8b-instruct` |
 | Ollama (local) | `cantus-agent[openai]` | none | `ollama/gemma3:4b` |
@@ -130,11 +130,11 @@ uv pip install "cantus-agent[google]"
 ```
 
 ```python
-model = ChatModelAsHandle(load_chat_model("google/gemini-2.5-flash"))  # under docs tests: cantus_docs_model()
+model = ChatModelAsHandle(load_chat_model("google/gemini-3.6-flash"))  # under docs tests: cantus_docs_model()
 print("google:", ask(model))
 ```
 
-The `google` extra installs the `google-genai` SDK, and the key comes from Google AI Studio.
+The `google` extra installs the `google-genai` SDK, and the key comes from Google AI Studio. cantus has not been tried with this model and a real key yet.
 
 ### Groq
 

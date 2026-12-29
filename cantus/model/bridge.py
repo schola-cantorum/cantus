@@ -14,6 +14,7 @@ even exists (see model-providers spec: "no isinstance branches in Agent").
 
 from __future__ import annotations
 
+import warnings
 from typing import Any
 
 from cantus.model.chat import ChatModel, Message
@@ -31,6 +32,9 @@ class ChatModelAsHandle:
 
     The optional `system` argument becomes the leading `system`-role message
     on every `generate` call. Pass `None` (the default) or `""` to omit it.
+
+    `generate` returns the text only. When the provider reports that the answer
+    was cut off at the output limit, it warns, because the text does not show it.
     """
 
     def __init__(self, chat_model: ChatModel, system: str | None = None) -> None:
@@ -43,4 +47,10 @@ class ChatModelAsHandle:
             messages.append(Message(role="system", content=self._system))
         messages.append(Message(role="user", content=prompt))
         response = self._chat.chat(messages, **kwargs)
+        if response.stop_reason == "max_tokens":
+            warnings.warn(
+                "The model's answer was cut off at the output limit (stop_reason: max_tokens). "
+                "It may be incomplete or empty. Try a smaller task, or ask for a shorter answer.",
+                stacklevel=2,
+            )
         return response.message.content

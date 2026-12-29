@@ -2,7 +2,7 @@
 id: T-0095
 title: The Anthropic and Gemini adapters send a request that the SDK accepts, and read a real answer
 epic: 0000-maintenance
-status: processing
+status: review
 blocked_by: []
 lightweight_reason: NOT within the criteria, because it changes the runtime behaviour of cantus/. No epic covers the providers, so it stands here. The user agreed on 2026-12-29 that it goes without a spec (Comments). Test plan, code review, security review and stage 8 are kept.
 ---
@@ -56,3 +56,6 @@ README 裡 Anthropic 和 Gemini 的範例，現在還沒連上網路就會出錯
   with, for T-0095: 「Anthropic：沒有指定輸出長度時，自動用 4096。Gemini：把 `system` 放到 SDK 接受的位置。測試改用真的 SDK，不再用什麼參數都收的假物件」. Answer: 「同意並核准合入」. Relayed by the
   coordinating session. The user was told 4096: if the committee settles on another default, that session tells the user.
 - Order: T-0091 (which leaves the Anthropic and Google blocks alone) and T-0072 (pull request 137, install lines of the same READMEs and quickstarts) land before this ticket.
+- 2026-12-29: the plan is settled by the committee, 5 to 0 with changes; the default is 16,000, not 4096. `notebooks/multi_provider_smoke_batch2.ipynb` names `gemini-2.0-flash`, which is shut down; it stays,
+  because the notebooks are pinned to 0.7.1.
+- An `Agent` cannot raise the limit; `ChatModelAsHandle.generate(prompt, max_tokens=…)` passes it on.

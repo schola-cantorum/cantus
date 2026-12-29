@@ -6,13 +6,21 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### 🔄 變更 (Changed)
+
+- **模型的回答因為到達輸出上限而被截斷時，`ChatModelAsHandle` 會發出 `UserWarning`**，說明回答可能不完整或是空的。以前 `Agent` 只會說 JSON 解析失敗，看不出原因。適用所有會回報截斷的供應商；回傳的文字不變。([#PR])
+
 ### 🐛 修復 (Fixed)
 
 - **離開 `cantus tui` 時，如果 TLS 計算還沒做完，指令不再做 Python 的收尾**，不論是按 `q`、程式當掉還是收到 SIGINT。以前極少數情況下會在最後以 SIGSEGV 當掉（在 Linux 上看過兩次，Python 3.12 與 3.13 各一次；0.7.2 也有這個風險），原因沒有找到。現在指令最多再等 0.1 秒讓計算做完，還沒做完就直接結束。不過，如果這時正在儲存畫面截圖，會先等它存完，最多等 5 秒；超過 5 秒，截圖檔可能不完整。畫面、已印出的文字與結束代碼都和以前一樣，但其他套件用 `atexit` 註冊的函式這時不會執行。通常是 `https` 的 server 或 proxy 要求很花時間的加密計算時，才會遇到這種情形。([#140])
+- **`Agent` 用 Anthropic 模型時，不再每次都以 `TypeError` 失敗。** Anthropic 的 API 一定要有 `max_tokens`；現在呼叫端沒有給的時候，`chat()` 與 `stream()` 都會送出 16,000。以前要由呼叫端自己給，但 `Agent` 沒有地方可以給。模型的思考也算在這個上限內，按實際輸出計費。自己給的 `max_tokens` 照舊原樣送出。([#PR])
+- **Gemini 模型可以搭配 `system`、`tools` 和 `temperature` 這類參數了。** 以前這些都放在 SDK 不接受的位置，還沒送出就是 `TypeError`。現在會放進 `config`；自己傳的 `config`（dict 或物件）會合併，同時指定時以這次呼叫寫的為準。寫錯的參數名稱會得到 pydantic 的 `ValidationError`，以前是 `TypeError`。([#PR])
+- **讀 Gemini 的回答時不再當掉**：思考用完輸出上限而沒有文字、回答含有程式碼這類內容，或 `stream()` 收到呼叫工具的片段時，以前會丟出 `TypeError` 或 `ValueError`。另外，回答是呼叫工具時，`stop_reason` 現在是 `tool_use`，以前是 `end_turn`；模型的思考不再混進回答的文字。([#PR])
 
 ### 📌 已知行為 (Known behaviour)
 
 - **自己寫的 Python 程式仍有這個風險**：呼叫 `main()` 或 `run_tui()`，或用 `IntrospectionClient` 連到 `https://` 網址或經過 `https://` proxy，結束時如果 TLS 計算還沒做完，極少數情況下可能會當掉。這些程式的行為沒有改變。用 `runpy` 執行 `cantus`，或從套件的 metadata 載入 `cantus` 指令來執行的程式，則和指令一樣可能直接結束。([#140])
+- **Anthropic 與 Gemini 的修正是用真的 SDK 連到本機的測試 server 確認的，沒有用真的 API key 試過。** 請求現在送得出去，但 `Agent` 預設的 prompt 沒有要求模型用 JSON 回答，真的模型可能不照格式回答。([#PR])
 
 ## 🐛 [0.7.2] - 2026-12-27
 

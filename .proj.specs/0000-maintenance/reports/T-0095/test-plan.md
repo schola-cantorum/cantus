@@ -2,7 +2,8 @@
 
 Ticket: `.proj.tickets/0000-maintenance/T-0095-provider-requests-are-accepted.md`. It changes runtime behaviour: not on the lightweight path; **stage 7 runs**. Stages 2 and 3
 fall away: the user agreed on 2026-12-29 (the words are in the ticket's Comments). They were told a default of 4096.
-Status: **proposed, not settled.** No test and no product code is written. The brief to its author held the committee's decision (default 4096; everything into `config`;
+Status: **settled on 2026-12-29 by the committee that the user named; the user has not read it.** All five approved it (`5baf791`) with changes, worked in and marked "settlement". Record:
+`.proj.specs/_reports/committee-2026-12-29-t-0095/`. The brief to its author held the committee's decision (default 4096; everything into `config`;
 the shape of the tests) and four inferences to check first.
 
 ## Checked before the plan
@@ -20,9 +21,9 @@ the shape of the tests) and four inferences to check first.
 
 Found on the way:
 
-- **The reason for 4096 has gone.** It was the output limit of Claude 3. Those models are retired; every model that Anthropic serves takes at least 64K. See question 1.
+- **The reason for 4096 has gone.** It was the output limit of Claude 3. Those models are retired; every model that Anthropic serves takes at least 64K. See below.
 - A Gemini part marked `thought` goes into the text and breaks the JSON. It only comes when the caller asks for thoughts.
-- `gemini-2.0-flash` (READMEs) was shut down on 2026-06-01; `gemini-2.5-flash` (provider quickstart) has been answered by `gemini-3.5-flash-lite` since 2026-12-01. See question 2.
+- `gemini-2.0-flash` (READMEs) was shut down on 2026-06-01; `gemini-2.5-flash` (provider quickstart) has been answered by `gemini-3.5-flash-lite` since 2026-12-01. See below.
 - Merging `config` through `GenerateContentConfig` works alike on 0.3.0 and 0.8.0: dict, camelCase names, object, Python functions as tools; the caller's object stays as it was; an unknown
   name is a `ValidationError` that names it.
 
@@ -33,14 +34,15 @@ of the shell reaches it. The SDKs are imported at the top, so a missing one is a
 
 | # | Kind | Seam | Test intent | Criterion | Boundary conditions |
 |---|---|---|---|---|---|
-| 1 | R | README's way, Anthropic | `Agent.run` gives the server's final answer | 1, 2 | with and without `system`; red today: `TypeError` |
+| 1 | R | README's way, Anthropic | `Agent.run` gives the server's final answer. *Settlement:* the server answers `{"action": {"final_answer": "ok"}}`, and the first request already gives the `FinalAnswerAction` `ok` | 1, 2 | with and without `system`; red today: `TypeError` |
 | 2 | R | `AnthropicChatModel` | The default is in the request | 2 | `chat()` and `stream()`; the caller's 64 is sent as 64; an answer with a thinking block; the default passes the SDK's own check (`ValueError` above 21,333 without streaming) |
 | 3 | R | README's way, Gemini | as row 1 | 1, 3 | red today with `system`; without it a guard |
 | 4 | R | `GoogleChatModel` | System text and tools arrive as `systemInstruction` and `tools`, `temperature` in `generationConfig` | 3 | `chat()` and `stream()`; each alone and together; nothing given sends none of them |
-| 5 | R | the same | The caller's `config` is merged | 3 | dict, camelCase dict, object; the object is unchanged afterwards. Who wins: the messages' system text, `tools=` and named arguments over `config`; what they do not name stays |
-| 6 | R | `chat()` on Gemini's answers | No crash, and the right values | 4 | no parts and no output tokens: `max_tokens`, text empty, 0 tokens; a code part between texts; no candidates (guard); `finishReason` `STOP` with a call: `tool_use`; a thought part is not in the text |
+| 5 | R | the same | The caller's `config` is merged | 3 | *settlement:* all of it in `chat()` and `stream()`. dict, camelCase dict, object; the object is unchanged afterwards. Who wins: the messages' system text, `tools=` and named arguments over `config`; what they do not name stays |
+| 6 | R | `chat()` on Gemini's answers | No crash, and the right values | 4 | no parts and no output tokens: `max_tokens`, text empty, 0 tokens; a code part between texts; no candidates (guard); `finishReason` `STOP` with a call: `tool_use`; a thought part is not in the text. *Settlement:* the shape of Gemini 3, `thoughtSignature` on text and call, `thoughtsTokenCount`, is read by both SDKs (tried before the first test: it is) |
+| 6b | R | `stream()` on Gemini's answers | *Settlement:* only the answer comes out | 4 | a piece with a thought, one with a call, a last one without parts |
 | 7 | R | a tool result to Gemini | The turn has the role `user` | 3 | the call before it has `model`; `test_translate.py` expects `function` today and changes |
-| 8 | R | `ChatModelAsHandle.generate` | A cut-off answer warns; see question 3 | 5 | text, empty text; the text is returned as before; no warning with another reason; an `Agent` that is cut off on every turn prints it once with Python's default filter |
+| 8 | R | `ChatModelAsHandle.generate` | A cut-off answer warns | 5 | text, empty text; the text is returned as before; no warning with another reason; an `Agent` that is cut off on every turn prints it once with Python's default filter |
 | 9 | G | tools and tool results on Anthropic, `stream()` on both | What works today still does | 2, 3 | as in `probe.txt` |
 | 10 | P | docstrings of both adapters and `to_google_messages`, `model-providers.md` and its mirror, CHANGELOG | They say what is so: the default and how to change it, the merge, the warning; nobody promises an answer of a real model | – | stage 6 |
 
@@ -53,17 +55,17 @@ the warning at every reason.
 **Versions.** The new file and the two changed ones run with 0.40.0 and 0.3.0 on Python 3.10, and with 0.125.0 and 0.8.0 on 3.13; red on `68e8193` in both. CI installs the newest; a lasting job for the lowest is T-0034.
 
 **Stage 7:** the system text, tool data and key go to the same address as before; does the warning or an error show content or a key.
-**Stage 8:** the wheel in a fresh environment outside the checkout, both extras, the README's blocks as printed except for the address, against the loopback server; and the same on 0.7.2 from PyPI, which must fail.
+**Stage 8:** the wheel in a fresh environment outside the checkout, both extras, the README's blocks as printed except for the address, against the loopback server, with the same answer as in row 1; and the same on 0.7.2 from PyPI, which must fail.
 
-## Questions for the committee
+## Decided by the committee
 
-1. **The default: 4096 or 16,000?** I recommend **16,000**. The vote for 4096 rested on Claude 3's limit, from memory. Today: thinking counts toward `max_tokens`, and Anthropic's page says that it "can use all of `max_tokens`
-   before the answer starts"; the quickstart's `claude-sonnet-5-5` thinks by default. Anthropic's examples use 16,000, and the SDK takes up to 21,333 without streaming. `Agent` has no way to raise
-   the number. Against it: a run that goes wrong costs more. Eight turns at the limit, output only, at $10 per million tokens: about $1.28 instead of $0.33. The rows are the same with either.
-2. **The Gemini names on the pages.** With the README's model the fixed adapter still gets no answer. I recommend that this ticket changes the two READMEs and the provider quickstart with its mirror to
-   `gemini-3.6-flash`, which Google names as the successor of 2.0-flash. That it answers the 0.x SDK was not tried (no key). T-0091 leaves these blocks alone and lands first, and so does T-0072.
-3. **The warning.** I recommend `warnings.warn` (`UserWarning`) in the bridge, for every provider: "the answer was cut off at the output limit (stop_reason max_tokens), so it may be incomplete". It is new
-   text for users and no new symbol. It cannot say "raise `max_tokens`", because neither `Agent` nor the bridge takes that.
+1. **The default is 16,000** (3 to 2; the other two: 8192). 4096 rested on Claude 3's limit, and those models are retired. Thinking counts toward `max_tokens`; Anthropic's page: it "can use all of `max_tokens`
+   before the answer starts"; the quickstart's `claude-sonnet-5-5` thinks by default. The SDK takes up to 21,333 without streaming. The cost: a run that is at the limit in all eight turns has about
+   $1.28 of output instead of $0.33, at $10 per million tokens. The user was told 4096 when they agreed; the coordinating session tells them the new number.
+2. **The pages name `gemini-3.6-flash`** (5 to 0), Google's successor of 2.0-flash, in the two READMEs and the provider quickstart with its mirror, after T-0091 and T-0072. That it answers the 0.x SDK was not tried (no key).
+   `notebooks/multi_provider_smoke_batch2.ipynb` keeps its retired model: notebooks are pinned to 0.7.1.
+3. **The warning, for every provider** (5 to 0): "The model's answer was cut off at the output limit (stop_reason: max_tokens). It may be incomplete or empty. Try a smaller task, or ask for a shorter answer."
+   The page adds that thinking counts, the default, the worst cost, and how to change the number in `chat()`.
 
 ## Not in this ticket
 

@@ -130,7 +130,7 @@ Google Gemini（`uv pip install "cantus-agent[google]"`，並設定 `GOOGLE_API_
 ```python
 from cantus import Agent, ChatModelAsHandle, load_chat_model
 
-chat = load_chat_model("google/gemini-2.0-flash")
+chat = load_chat_model("google/gemini-3.6-flash")
 agent = Agent(model=ChatModelAsHandle(chat, system="You are terse."))
 result = agent.run("What is 17 plus 25?")
 final = result.stream[-1]  # FinalAnswerAction when the loop converged

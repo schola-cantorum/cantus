@@ -68,4 +68,14 @@ response = chat.chat([
 print(response.message.content)
 ```
 
+Other keyword arguments of `chat()` and `stream()` go to the provider with the request, for example `temperature=0.2`. For Gemini they become part of `config`; a `config=` of your own is merged with them, and what you name in the call wins.
+
 Model ids belong to the provider and change over time; the ones on this page are examples.
+
+## When an answer is cut off
+
+A provider stops an answer at an output limit. `ChatResponse.stop_reason` is then `max_tokens`, and `ChatModelAsHandle` warns that the answer may be incomplete or empty. An `Agent` reads JSON, so an answer that was cut off usually counts as a failed step. A smaller task or a shorter answer helps.
+
+Claude needs a limit in every request. cantus sends 16,000 tokens when you give none, and what the model thinks before it answers counts too. You pay for the tokens the model writes, not for the limit. In the worst case, an `Agent` that reaches the limit in all of its eight steps gets 128,000 output tokens; at $10 per million tokens that is about $1.28.
+
+When you call a model directly, set the limit with `chat.chat(messages, max_tokens=2000)` for Claude, or `max_output_tokens=2000` for Gemini. `Agent` has no setting for it.
