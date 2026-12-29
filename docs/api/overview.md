@@ -51,15 +51,15 @@ A model is selected with a `"<provider>/<model_id>"` spec, for example `"anthrop
 
 ## Channels
 
-cantus can serve an agent over four messaging channels:
+A channel brings the messages of a chat platform to your own code, which decides what to do with them; cantus never answers by itself. There are four:
 
 - **LINE** and **Telegram** — webhook channels that receive inbound messages over HTTP.
-- **Discord** — a realtime gateway connection, with Ed25519-verified interaction requests.
-- **Google Chat** — delivered over Pub/Sub.
+- **Discord** — a realtime gateway connection, with Ed25519-verified interaction requests (it cannot reply to those yet).
+- **Google Chat** — delivered over Pub/Sub. It receives messages; it cannot reply yet.
 
 ## Command-Line Tools
 
-- **`cantus serve`** exposes an agent as a FastAPI app. The app factory supports three auth modes (`none`, `bearer`, `api-key`) and ships read-only introspection endpoints so you can inspect a running session.
+- **`cantus serve`** exposes a tool registry as a FastAPI app. The app factory supports three auth modes (`none`, `bearer`, `api-key`) and ships read-only introspection endpoints so you can inspect a running session.
 - **`cantus tui`** is a Textual dashboard for watching sessions, tools, permissions, and the event stream from the terminal.
 
 ## Relationship to OpenHands, smolagents, and LangGraph

@@ -533,7 +533,7 @@ assert app.state.channels == [ch]
 LINE、Telegram、Discord、Google Chat 等真正的 channel 實作屬於 channel-gateway 的一部分（先前的 serve 版本只定義了 Protocol 加上記憶體裡的 stub）。各平台的接線方式（webhook / WebSocket / Pub/Sub、簽章驗證、outbound reply）跟操作步驟，請看對應的 cookbook：
 
 - [`../channels/line.md`](../channels/line.md)、[`../channels/telegram.md`](../channels/telegram.md)（webhook gateway）
-- [`../channels/discord.md`](../channels/discord.md)（WebSocket Gateway + Ed25519 interactions）
-- [`../channels/google-chat.md`](../channels/google-chat.md)（Pub/Sub）
+- [`../channels/discord.md`](../channels/discord.md)（WebSocket Gateway；另外收得到走 HTTP 的 Ed25519 interactions，但還不能回覆）
+- [`../channels/google-chat.md`](../channels/google-chat.md)（Pub/Sub；收得到訊息，還不能回覆）
 
 這四個 adapter 都滿足上面那個同樣的兩 method `Channel` Protocol — 自第一版 serve 以來，這個形狀就沒變過。要加一個新的 adapter，就是寫一個有 `receive` 跟 `send` 的 class；它永遠不會去動到 Protocol。
