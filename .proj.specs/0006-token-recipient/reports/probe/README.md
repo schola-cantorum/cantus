@@ -12,14 +12,14 @@ Run on 2026-12-29, before the spec froze (`docs/agents/workflow.md`, stage 2, "U
 
 | Run | Baseline | Prototype |
 |---|---|---|
-| Linux arm64, Python 3.12.16, httpx 0.29.0, no network, 49 cases | 10 pass, 39 fail | 49 pass |
-| macOS arm64, Python 3.13.14, httpx 0.29.0, 39 cases | 8 pass, 31 fail | 39 pass |
-| macOS arm64, Python 3.10.19, httpx 0.27.0, textual 8.0.0, rich 14.2.0, 39 cases | 8 pass, 31 fail | 39 pass |
+| Linux arm64, Python 3.12.16, httpx 0.29.0, no network, 54 cases | 15 pass, 39 fail | 54 pass |
+| macOS arm64, Python 3.13.14, httpx 0.29.0, 44 cases | 10 pass, 34 fail | 44 pass |
+| macOS arm64, Python 3.10.19, httpx 0.27.0, textual 8.0.0, rich 14.2.0, 44 cases | 10 pass, 34 fail | 44 pass |
 
 The prototype has the answers that were chosen for Q1 to Q5 of `requirement.md`. `t77-api-key-and-login-today` and `k3-other-program-on-127` record facts for those questions.
 
 What passes on the baseline is what must not change (a normal server, `localhost` with one listener, no token, a login without a token, a
-token of 7 characters). A baseline run in which one of those fails, or `control` fails, says nothing.
+token of 7 characters, a costly answer, a real `cantus serve`, and the token to another computer, which 0.7.2 sends without a flag). A baseline run in which one of those fails, or `control` fails, says nothing.
 
 ## What stands in for something real
 
@@ -27,6 +27,10 @@ token of 7 characters). A baseline run in which one of those fails, or `control`
 - **The proxy settings of the system**: `urllib.request.getproxies` is replaced in the program. The prototype never calls it for an address on this machine.
 - **A crash**: the program is made to fail where the steps of a run are asked for.
 - **The proxy**: a listener that records the request and answers it.
+
+## How it judges
+
+Who was connected to: every listener counts connections, not only whole requests. A refusal: the exact line, no connection, no lookup. A crash: the place of the error, no value of a random variable, no piece of the token. A pane: each tab by itself. Time: that case runs alone.
 
 ## Not run
 
@@ -40,4 +44,4 @@ Windows; Linux x86_64; a real proxy product or tunnel; the real proxy settings o
 python probe.py <env>/bin/python <commit>
 ```
 
-`--case WORD` runs the cases whose name has that word. A full run takes about 25 s. For Linux, `run-linux.sh <image> <env in the image>/bin/python <commit>`.
+`--case WORD` runs the cases whose name has that word. A full run takes about 25 s. For Linux, `run-linux.sh <image> <env in the image>/bin/python <commit>`; the image is `python:3.12-slim` with `cryptography` and an environment with the wheel (`python -m venv`, then its extras `serve` and `tui`).
