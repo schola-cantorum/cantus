@@ -34,4 +34,6 @@ Fixed in `a872cb5`; records in `8c0ad6c`.
 One fresh reviewer, both axes: no defect in code, workflow or tests; 1 medium, 4 low, all in records: `google-genai` missing among what is not settled; the CHANGELOG without it; stage 8 did not name what the merge changed; no commits named here; the green run not yet named.
 All taken. Texts only, so not reviewed again.
 
-After it, in tests only: the wait in `test_no_secret.py` (0.3 s to 1 s) and the error class in `test_real_sdks.py`, both with their measurement in the test plan. Reviewed again: see below.
+After it, in tests only: the wait in `test_no_secret.py` (0.3 s to 1 s) and the error class in `test_real_sdks.py`, both with their measurement in the test plan. Reviewed again:
+
+**Second review of the fixes** (`8c0ad6c..50ef445`, one fresh context): neither test was weakened; 3 low, all in records, all fixed: this paragraph was missing, stage 8 did not name the second merge, one total was off by one. Texts only, not reviewed again.
