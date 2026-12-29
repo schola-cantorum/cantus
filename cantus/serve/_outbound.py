@@ -20,9 +20,11 @@ PROXY_SETTINGS = (
 )
 CERTIFICATES = "the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR"
 
-# The two addresses with a token in them: Telegram's hold the bot's, Discord's an interaction's.
+# The addresses with a token in them: Telegram's hold the bot's, Discord's an interaction's or the
+# one of a webhook.
 _ADDRESS_WITH_A_TOKEN = re.compile(
-    r"(https://api\.telegram\.org/bot|https://discord\.com/api/v[0-9]+/interactions/[^/]+/)[^/?#]+"
+    r"(https://api\.telegram\.org/(?:file/)?bot"
+    r"|https://discord\.com/api/v[0-9]+/(?:interactions|webhooks)/[^/]+/)[^/?#]+"
 )
 
 
@@ -48,7 +50,7 @@ _HIDE_TOKENS = _HideTokens()
 def http_client() -> httpx.AsyncClient:
     """The HTTP client of an application, which every channel shares.
 
-    From the first one on, the log of httpx shows no token of a channel in an address.
+    From the first one on, the log of httpx shows no token in an address of Telegram or Discord.
 
     Raises:
         RuntimeError: httpx cannot build a client from the proxy settings or the certificates of

@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import errno
 import json
 import logging
-import os
 import re
 import secrets
 import socket
@@ -28,11 +28,7 @@ reads_the_proxy = pytest.mark.skipif(
 )
 
 
-@pytest.fixture(autouse=True)
-def _no_proxy_from_outside(monkeypatch):
-    for name in list(os.environ):
-        if name.lower().endswith("_proxy"):
-            monkeypatch.delenv(name)
+pytestmark = pytest.mark.usefixtures("no_proxy_from_outside")
 
 
 class InvalidProxy(Exception):
@@ -75,7 +71,8 @@ class _Connections:
 async def _log_of(monkeypatch, caplog, *ends):
     """Lets the client meet each end once, without waiting, and returns the lines it logs."""
     caplog.set_level(logging.WARNING, logger="cantus.serve.channels")
-    client = _realtime.GatewayClient()
+    # A name that no server has, should a version of the library ever get that far.
+    client = _realtime.GatewayClient("wss://gateway.invalid/")
     left = len(ends) or 1
 
     async def next_or_stop(delay):
@@ -152,7 +149,10 @@ def _closed(received, sent):
 @pytest.mark.parametrize(
     ("error", "said"),
     [
-        (OSError(61, "SECRET"), "ConnectionRefusedError|OSError (errno 61)"),
+        (
+            OSError(errno.ECONNREFUSED, "SECRET"),
+            f"ConnectionRefusedError (errno {errno.ECONNREFUSED})",
+        ),
         (OSError("SECRET"), "OSError"),
         (OSError("SECRET", "a text in place of the number"), "OSError"),
         (ssl.SSLCertVerificationError(1, "SECRET"), "SSLCertVerificationError (errno 1)"),
@@ -173,13 +173,10 @@ def _closed(received, sent):
     ],
     ids=str,
 )
-async def test_any_other_error_is_named_by_type_and_numbers(error, said, monkeypatch, caplog):
+async def test_any_other_error_is_named_without_its_text(error, said, monkeypatch, caplog):
     (line,) = await _log_of(monkeypatch, caplog, error)
 
-    start, _, rest = line.partition("error: ")
-    assert start == "Discord Gateway unexpected "
-    kinds, _, numbers = said.partition(" ")
-    assert rest in [f"{kind} {numbers}".strip() for kind in kinds.split("|")]
+    assert line == f"Discord Gateway unexpected error: {said}"
 
 
 @pytest.mark.anyio("asyncio")

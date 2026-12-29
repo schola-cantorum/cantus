@@ -74,9 +74,11 @@ _GRPC_PROXY_CANNOT_BE_USED = (
     "Google Chat: the proxy settings cannot be used, so the connection is made without a proxy; "
     "check grpc_proxy, https_proxy and http_proxy: the address begins with http://"
 )
-# `http://`, a login that ends at the last `@`, a host, and a port if there is one.
+# `http://`, a login that ends at the last `@`, a host, and a port if there is one. A path is
+# ignored by gRPC. A query or a fragment is not taken here: gRPC refuses some of them, and they are
+# mostly a `?` or `#` in a password.
 _GRPC_PROXY_ADDRESS = re.compile(
-    r"http://(?:[^/?#]*@)?(?:\[[^\]@]*\]|[^\[\]:@/?#]+)(?::(?P<port>[0-9]{1,5}))?(?:[/?#].*)?",
+    r"http://(?:[^/?#]*@)?(?:\[[^\]@]*\]|[^\[\]:@/?#]+)(?::(?P<port>[0-9]{1,5}))?(?:/[^?#]*)?",
     re.IGNORECASE | re.DOTALL,
 )
 
@@ -84,7 +86,9 @@ _GRPC_PROXY_ADDRESS = re.compile(
 def _grpc_cannot_use_the_proxy() -> bool:
     """Whether a proxy is set that gRPC cannot use.
 
-    gRPC then connects without it, and writes the address, with the password, to stderr.
+    When it cannot read the address, gRPC connects without the proxy and can write the address,
+    with the password, to stderr. When only the host or the port is wrong, each try fails with an
+    error that can name the login.
     """
     address = next(
         (os.environ[name] for name in _GRPC_PROXY_VARIABLES if name in os.environ), ""

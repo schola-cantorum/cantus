@@ -451,8 +451,8 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     from cantus.serve._outbound import http_client
     from cantus.serve.app import OPT_OUT_WARNING, _DocumentationRoutesError
 
-    # The application builds its own when it starts. An error there ends in uvicorn's traceback;
-    # here it is one line, before any warning.
+    # Only to see whether it can be built: the application builds its own when it starts. An error
+    # there ends in uvicorn's traceback; here it is one line, before any warning.
     try:
         http_client()
     except RuntimeError as exc:

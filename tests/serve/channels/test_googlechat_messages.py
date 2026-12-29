@@ -37,14 +37,9 @@ _WARNING = (
     "Google Chat: the proxy settings cannot be used, so the connection is made without a proxy; "
     "check grpc_proxy, https_proxy and http_proxy: the address begins with http://"
 )
-_NAMES = ("grpc_proxy", "https_proxy", "http_proxy")
 
 
-@pytest.fixture(autouse=True)
-def _no_proxy_from_outside(monkeypatch):
-    for name in list(os.environ):
-        if name.lower().endswith("_proxy"):
-            monkeypatch.delenv(name)
+pytestmark = pytest.mark.usefixtures("no_proxy_from_outside")
 
 
 @pytest.fixture(scope="module")
@@ -79,16 +74,27 @@ def _channel(account):
 
 
 @pytest.mark.anyio("asyncio")
-async def test_a_failed_token_request_shows_no_part_of_the_proxys_address(account, monkeypatch):
-    """httpx takes this address, so the server starts; `requests` puts it into its error."""
+@pytest.mark.parametrize(
+    "address",
+    [
+        "https://{user}:{password}|\\x@127.0.0.1:9",  # in the text of a TransportError
+        "http://{user}:{password}\u5929@127.0.0.1:9",  # in the repr of a UnicodeEncodeError
+    ],
+    ids=["refused-address", "no-latin-1"],
+)
+async def test_a_failed_token_request_shows_no_part_of_the_proxys_address(
+    address, account, monkeypatch
+):
+    """httpx takes these addresses, so the server starts; `requests` puts them into its error."""
     user, password = f"us{secrets.token_hex(5)}", f"pw{secrets.token_hex(8)}"
-    monkeypatch.setenv("HTTPS_PROXY", f"https://{user}:{password}|\\x@127.0.0.1:9")
+    monkeypatch.setenv("HTTPS_PROXY", address.format(user=user, password=password))
     cache = _AccessTokenCache(account)
 
     with pytest.raises(TransportError) as caught:
         await cache.get_token()
 
-    shown = "".join(traceback.format_exception(caught.value)) + repr(vars(caught.value))
+    shown = "".join(traceback.format_exception(caught.value)) + repr(caught.value)
+    shown += repr(vars(caught.value))
     assert user not in shown and password not in shown
     assert str(caught.value).startswith("no access token for Google Chat could be fetched (")
     assert (caught.value.__cause__, caught.value.__context__) == (None, None)
@@ -113,16 +119,30 @@ async def test_googles_own_answer_about_the_account_is_passed_on(monkeypatch):
 # --- the subscriber ----------------------------------------------------------------------
 
 _CONNECT = """
-import asyncio, os, sys
+import asyncio, grpc, os, sys
 from google.pubsub_v1.services.subscriber.transports.grpc import SubscriberGrpcTransport as T
 create = T.create_channel
-T.create_channel = classmethod(lambda cls, host, **kwargs: create("127.0.0.1:9", **kwargs))
+made = []
+def lead_to_loopback(cls, host, **kwargs):
+    made.append(create("127.0.0.1:9", **kwargs))
+    return made[-1]
+T.create_channel = classmethod(lead_to_loopback)
 from cantus.serve.channels.googlechat import GoogleChatPubSubChannel
 channel = GoogleChatPubSubChannel(sys.argv[1], "projects/p/subscriptions/s", "space")
 before = dict(os.environ)
 async def main():
     task = asyncio.create_task(channel.connect())
-    await asyncio.sleep(1.5)  # gRPC looks for the proxy when it connects
+    while channel._pull_future is None:
+        await asyncio.sleep(0.05)
+    # gRPC looks for the proxy before it connects, and the closed port ends the first try.
+    grpc.channel_ready_future(made[0])  # makes it connect, should the library wait
+    failed = asyncio.Event()
+    loop = asyncio.get_running_loop()
+    def seen(state):
+        if state is grpc.ChannelConnectivity.TRANSIENT_FAILURE:
+            loop.call_soon_threadsafe(failed.set)
+    made[0].subscribe(seen, try_to_connect=True)
+    await asyncio.wait_for(failed.wait(), 40)
     print("ENVIRONMENT", "changed" if dict(os.environ) != before else "unchanged", flush=True)
     os._exit(0)
 asyncio.run(main())
@@ -134,8 +154,8 @@ asyncio.run(main())
     [
         ("https_proxy", "110{user}:{password}@127.0.0.1:9"),  # a student number
         ("grpc_proxy", "{user}_x:{password}@127.0.0.1:9"),
-        ("http_proxy", "{user}:{password}@127.0.0.1:9"),
-        ("https_proxy", "http://{user}:{password}"),
+        ("https_proxy", "http://{user}:2024#{password}^1@127.0.0.1:9"),  # `#` not written as %23
+        ("http_proxy", "http://{user}:{password}@127.0.0.1:9/?"),
     ],
 )
 def test_grpc_prints_no_address_of_a_proxy(variable, address, account):
@@ -190,6 +210,11 @@ def _switched_off(made):
         ({"grpc_proxy": "http://student:x@h:abc"}, True),
         ({"grpc_proxy": "http://student:x@h:65536"}, True),
         ({"grpc_proxy": "http://student:x/y@h:9"}, True),
+        ({"grpc_proxy": "http://student:2024#x^1@h:9"}, True),
+        ({"grpc_proxy": "http://student:2024?x^1@h:9"}, True),
+        ({"grpc_proxy": "http://student:x@h:9/?"}, True),
+        ({"grpc_proxy": "http://student:x@h:9/#a b"}, True),
+        ({"grpc_proxy": "student:x@h", "no_proxy": "*"}, True),
         ({"grpc_proxy": "student:x@h", "https_proxy": "http://h:9"}, True),
         ({"grpc_proxy": "http://h:9", "https_proxy": "student:x@h"}, False),
         ({"https_proxy": "http://h:9", "http_proxy": "student:x@h"}, False),
@@ -198,6 +223,9 @@ def _switched_off(made):
         ({"grpc_proxy": "http://student:x@h:9"}, False),
         ({"grpc_proxy": "HTTP://student:x@h"}, False),
         ({"grpc_proxy": "http://h:65535/"}, False),
+        ({"grpc_proxy": "http://h:9/a b"}, False),
+        ({"grpc_proxy": "http://h:9", "no_proxy": "pubsub.googleapis.com"}, False),
+        ({"grpc_proxy": "student:x@h", "PUBSUB_EMULATOR_HOST": "127.0.0.1:9"}, None),
         ({"grpc_proxy": "http://student:x@[::1]:9"}, False),
         ({"grpc_proxy": 'http://student:a|\\[]"%zz% :<^{@h:9'}, False),
         ({"grpc_proxy": "http://student:a@b@h:9"}, False),
@@ -212,7 +240,10 @@ def test_only_a_proxy_that_grpc_cannot_use_is_switched_off(
 
     _channel(account)._build_subscriber().close()
 
-    assert _switched_off(made) is unusable
+    if unusable is None:  # the library makes the channel to the emulator itself
+        assert made == []
+    else:
+        assert _switched_off(made) is unusable
     lines = [r.getMessage() for r in caplog.records if r.levelno >= logging.WARNING]
     assert lines == ([_WARNING] if unusable else [])
 

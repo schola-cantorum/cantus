@@ -1,11 +1,12 @@
-"""What `cantus serve` and its channels print or raise holds no password of a proxy and no token (T-0076).
+"""A start that fails because of a proxy or the certificates says so without a secret (T-0076).
 
 Every secret is made up for the run. Nothing leaves the machine: a proxy address that cannot be used
-stops the server before it connects, and the other tests talk to a server on loopback.
+stops the server before it connects, and the other tests talk to a proxy on loopback.
 """
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import contextlib
 import http.server
@@ -38,19 +39,14 @@ registry = Registry()
 """
 
 
-@pytest.fixture(autouse=True)
-def _no_proxy_from_outside(monkeypatch):
-    """The computer that runs the tests can have proxy settings of its own."""
-    for name in list(os.environ):
-        if name.lower().endswith("_proxy") or name in ("SSL_CERT_FILE", "SSL_CERT_DIR"):
-            monkeypatch.delenv(name)
+pytestmark = pytest.mark.usefixtures("no_proxy_from_outside")
 
 
 def _run(folder, code, env, *, no_socksio=False):
-    """Runs a program in a process of its own; returns its status and its whole output."""
+    """Runs a program on a free port in a process of its own; its status and its whole output."""
     (folder / "made_up.py").write_text(_REGISTRY.format(no_socksio=no_socksio))
     done = subprocess.run(
-        [sys.executable, "-W", "ignore", "-c", code],
+        [sys.executable, "-c", code, str(_free_port())],
         cwd=folder,
         env={**os.environ, "PYTHONPATH": f"{_ROOT}{os.pathsep}{folder}", **env},
         stdout=subprocess.PIPE,
@@ -80,15 +76,15 @@ from made_up import registry
 uvicorn.run(serve(registry), port=int(sys.argv[1]))
 """
 
-# variable, address; {user} and {password} are made up for each run
+# variable, address, whether socksio is missing; {user} and {password} are made up for each run
 _UNUSABLE = {
-    "no-host": ("HTTPS_PROXY", "http://{user}:{password}"),
-    "lower-case": ("https_proxy", "http://{user}:{password}"),
-    "slash-in-the-password": ("HTTP_PROXY", "http://{user}:x{password}/y@127.0.0.1:9"),
-    "socks4": ("ALL_PROXY", "socks4://{user}:{password}@127.0.0.1:9"),
-    "socks5-without-socksio": ("ALL_PROXY", "socks5://{user}:{password}@127.0.0.1:9"),
-    "port-that-is-no-number": ("HTTPS_PROXY", "http://{user}:{password}@127.0.0.1:abc"),
-    "no-proxy-with-a-network": ("NO_PROXY", "fe80::/10"),
+    "no-host": ("HTTPS_PROXY", "http://{user}:{password}", False),
+    "lower-case": ("https_proxy", "http://{user}:{password}", False),
+    "slash-in-the-password": ("HTTP_PROXY", "http://{user}:x{password}/y@127.0.0.1:9", False),
+    "socks4": ("ALL_PROXY", "socks4://{user}:{password}@127.0.0.1:9", False),
+    "socks5-without-socksio": ("ALL_PROXY", "socks5://{user}:{password}@127.0.0.1:9", True),
+    "port-that-is-no-number": ("HTTPS_PROXY", "http://{user}:{password}@127.0.0.1:abc", False),
+    "no-proxy-with-a-network": ("NO_PROXY", "fe80::/10", False),
 }
 
 
@@ -97,21 +93,18 @@ def _made_up(address):
     return address.format(user=user, password=password), (user, password)
 
 
-def _shown(output, secrets_):
-    return [text for text in secrets_ if text in output]
+def _shown(output, made_up):
+    """Which of the user name, the password and both as a proxy's header has them is in the output."""
+    header = base64.b64encode(":".join(made_up).encode()).decode()
+    return [text for text in (*made_up, header) if text in output]
 
 
 @pytest.mark.parametrize("case", _UNUSABLE)
 def test_a_proxy_that_cannot_be_used_stops_the_command_with_one_line(case, tmp_path):
-    variable, address = _UNUSABLE[case]
+    variable, address, no_socksio = _UNUSABLE[case]
     value, made_up = _made_up(address)
 
-    status, output = _run(
-        tmp_path,
-        _COMMAND.replace("sys.argv[1]", repr(str(_free_port()))),
-        {variable: value},
-        no_socksio="socksio" in case,
-    )
+    status, output = _run(tmp_path, _COMMAND, {variable: value}, no_socksio=no_socksio)
 
     assert _shown(output, made_up) == []
     assert output == f"cantus serve: error: {_PROXY_LINE}\n"
@@ -119,29 +112,21 @@ def test_a_proxy_that_cannot_be_used_stops_the_command_with_one_line(case, tmp_p
 
 
 def test_certificates_that_cannot_be_loaded_stop_the_command_with_one_line(tmp_path):
-    """httpx reads the variable; a version that ignores a missing file starts as before."""
-    missing = str(tmp_path / "nowhere.pem")
-    probe = "import httpx, sys\ntry: httpx.create_ssl_context()\nexcept OSError: sys.exit(5)"
-    if _run(tmp_path, probe, {"SSL_CERT_FILE": missing})[0] != 5:
-        pytest.skip("this httpx ignores a missing certificate file")
+    """A file without a certificate, because older versions of httpx ignore a missing one."""
+    empty = tmp_path / "empty.pem"
+    empty.write_text("")
 
-    status, output = _run(
-        tmp_path,
-        _COMMAND.replace("sys.argv[1]", repr(str(_free_port()))),
-        {"SSL_CERT_FILE": missing},
-    )
+    status, output = _run(tmp_path, _COMMAND, {"SSL_CERT_FILE": str(empty)})
 
     assert (status, output) == (1, f"cantus serve: error: {_CERTIFICATE_LINE}\n")
 
 
 @pytest.mark.parametrize("case", ["no-host", "socks4"])
 def test_an_application_run_by_uvicorn_names_the_setting_and_no_secret(case, tmp_path):
-    variable, address = _UNUSABLE[case]
+    variable, address, _ = _UNUSABLE[case]
     value, made_up = _made_up(address)
 
-    status, output = _run(
-        tmp_path, _UVICORN.replace("sys.argv[1]", str(_free_port())), {variable: value}
-    )
+    status, output = _run(tmp_path, _UVICORN, {variable: value})
 
     assert status != 0
     assert _shown(output, made_up) == []
@@ -261,7 +246,9 @@ async def test_the_discord_bot_uses_a_right_proxy_with_its_login(monkeypatch, ca
     with _proxy() as (port, logins):
         value, made_up = _made_up(f"http://{{user}}:{{password}}@127.0.0.1:{port}")
         monkeypatch.setenv("HTTPS_PROXY", value)
-        await client.start(bot_token="made-up", intents=0, on_event=lambda event: None)
+        await asyncio.wait_for(
+            client.start(bot_token="made-up", intents=0, on_event=lambda event: None), 30
+        )
 
     assert logins == [_login(*made_up)]
     assert [r.getMessage() for r in caplog.records] == [

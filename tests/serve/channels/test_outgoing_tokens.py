@@ -149,7 +149,7 @@ async def test_the_log_of_httpx_shows_no_token_in_an_address(monkeypatch, caplog
     discord, _, _ = _discord("made-up")
 
     with _platform() as (address, seen):
-        async with _client(address, monkeypatch) as client, _client(address, monkeypatch):
+        async with _client(address, monkeypatch) as client:
             for channel in (telegram, discord):
                 channel._app = SimpleNamespace(state=SimpleNamespace(http_client=client))
             await telegram.send({})
@@ -162,6 +162,34 @@ async def test_the_log_of_httpx_shows_no_token_in_an_address(monkeypatch, caplog
         'HTTP Request: POST https://api.telegram.org/bot***/sendMessage "HTTP/1.0 200 OK"',
         'HTTP Request: POST https://discord.com/api/v10/interactions/7/***/callback "HTTP/1.0 200 OK"',
     ]
+
+
+@pytest.mark.anyio("asyncio")
+@pytest.mark.parametrize(
+    ("url", "shown"),
+    [
+        (
+            "https://api.telegram.org/file/bot123:SECRET/photo.jpg",
+            "https://api.telegram.org/file/bot***/photo.jpg",
+        ),
+        (
+            "https://discord.com/api/v10/webhooks/7/SECRET/messages",
+            "https://discord.com/api/v10/webhooks/7/***/messages",
+        ),
+    ],
+)
+async def test_the_log_shows_no_token_when_own_code_uses_the_client(
+    url, shown, monkeypatch, caplog
+):
+    """The addresses a bot needs for a file from Telegram and a later answer to an interaction."""
+    caplog.set_level(logging.INFO)
+
+    with _platform() as (address, _):
+        async with _client(address, monkeypatch) as client:
+            await client.post(url, json={})
+
+    (line,) = [record.getMessage() for record in caplog.records if record.name == "httpx"]
+    assert line == f'HTTP Request: POST {shown} "HTTP/1.0 200 OK"'
 
 
 @pytest.mark.anyio("asyncio")

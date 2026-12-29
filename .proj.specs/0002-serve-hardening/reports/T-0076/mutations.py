@@ -38,10 +38,15 @@ M = [
     ("a space in front refused", OUT, "token == token.rstrip()", "token == token.strip()", TOKENS),
     ("a space at the end accepted", OUT, " and token == token.rstrip()", "", TOKENS),
     ("the filter is not set", OUT, '    logging.getLogger("httpx").addFilter(_HIDE_TOKENS)\n', "", TOKENS),
-    ("only the path is looked at", OUT, r"https://api\.telegram\.org/bot", "https://[^/]+/bot", TOKENS),
-    ("every address of Discord", OUT, "/interactions/[^/]+/)", "/[a-z]+/[^/]+/)", TOKENS),
-    ("Google's error as it is", GI, "            except TransportError as error:\n                unreachable = type(error.__cause__ or error).__name__\n", "", GOOGLE),
-    ("Google's answer about the account hidden", GI, "except TransportError as error:", "except Exception as error:", GOOGLE),
+    ("only the path is looked at", OUT, r"https://api\.telegram\.org/(?:file/)?bot", "https://[^/]+/(?:file/)?bot", TOKENS),
+    ("every address of Discord", OUT, "/(?:interactions|webhooks)/[^/]+/)", "/[a-z]+/[^/]+/)", TOKENS),
+    ("no address of a file", OUT, "(?:file/)?bot", "bot", TOKENS),
+    ("no address of a webhook", OUT, "(?:interactions|webhooks)", "interactions", TOKENS),
+    ("Google's error as it is", GI, "            except (TransportError, ValueError) as error:\n                unreachable = type(error.__cause__ or error).__name__\n", "", GOOGLE),
+    ("Google's answer about the account hidden", GI, "except (TransportError, ValueError) as error:", "except Exception as error:", GOOGLE),
+    ("only a TransportError is replaced", GI, "except (TransportError, ValueError) as error:", "except TransportError as error:", GOOGLE),
+    ("a query or a fragment accepted", GC, "(?:/[^?#]*)?\"", "(?:[/?#].*)?\"", GOOGLE),
+    ("the emulator gets the option too", GC, ' or os.environ.get("PUBSUB_EMULATOR_HOST"):', ":", GOOGLE),
     ("the look for a proxy stays on", GC, '("grpc.enable_http_proxy", 0)', '("grpc.enable_http_proxy", 1)', GOOGLE),
     ("always without a proxy", GC, "        if not _grpc_cannot_use_the_proxy() or ", "        if False or ", GOOGLE),
     ("https_proxy looked at first", GC, '("grpc_proxy", "https_proxy", "http_proxy")', '("https_proxy", "grpc_proxy", "http_proxy")', GOOGLE),
@@ -64,12 +69,13 @@ def one(mutation):
             assert text.count(old) == 1, (name, text.count(old))
             path.write_text(text.replace(old, new))
         done = subprocess.run(
-            [sys.argv[1], "-m", "pytest", "-q", "-p", "no:cacheprovider", "-o", "addopts=", "--tb=line", *tests],
+            [sys.argv[1], "-m", "pytest", "-q", "-p", "no:cacheprovider", "-o", "addopts=", "--tb=line", "-x", *tests],
             cwd=folder, env={"PYTHONPATH": folder, "PATH": "/usr/bin:/bin"}, capture_output=True, text=True,
         )
-    failed = sorted({line.split("::")[1].split("[")[0].split(" ")[0] for line in done.stdout.splitlines() if line.startswith("FAILED")})
+    lines = done.stdout.splitlines()  # the first failure ends a run
+    failed = [line.split("::")[1] for line in lines if line.startswith("FAILED")]
     verdict = "killed" if failed else "SURVIVED" if file else "passes"
-    return f"{verdict:8} {name}: {done.stdout.strip().splitlines()[-1]}\n" + "".join(f"           {test}\n" for test in failed)
+    return f"{verdict:8} {name}: {done.stdout.strip().splitlines()[-1]}\n" + "".join(f"           {test[:230]}\n" for test in failed)
 
 
 commit = subprocess.run(["git", "log", "-1", "--format=%h"], cwd=ROOT, capture_output=True, text=True).stdout.strip()

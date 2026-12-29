@@ -211,16 +211,16 @@ If you set `CANTUS_SERVE_AUTH_MODE=bearer` but forget to set `CANTUS_SERVE_BEARE
 
 ### A proxy or certificates that cannot be used {#proxy-or-certificates}
 
-`cantus serve` reads the proxy settings and `SSL_CERT_FILE` at every start, also without a channel, because it builds the HTTP client that the channels share. When they cannot be used, it prints one line and exits with status 1. The line does not repeat your setting, because the address of a proxy can hold a password.
+`cantus serve` reads the proxy settings and `SSL_CERT_FILE` at every start, also without a channel, because it builds the HTTP client that the channels share. When they cannot be used, it prints one line and exits with status 1. The line does not repeat your setting, because the address of a proxy can hold a password. Version 0.7.2 and earlier print a long error report instead and exit with status 3.
 
 | Message | Common causes |
 | --- | --- |
 | `cantus serve: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system` | The address has no `@` and host after the password; the password holds a `/`, `?` or `#`, which are written as `%2F`, `%3F` and `%23` there; the port is not a number; a SOCKS proxy (`socks5://`) without the Python package it needs, which `pip install socksio` adds; `socks4://`; `fe80::/10` or `[::1]` in `NO_PROXY`. If the server needs no proxy, unset the variable, in both spellings |
 | `cantus serve: error: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR` | The path in `SSL_CERT_FILE` is wrong (older versions of the package `httpx` ignore that), or the file holds no certificate or cannot be read. Correct the variable or unset it |
 
-If you run the application with uvicorn yourself, the same sentence is the last line of uvicorn's error report, after `RuntimeError:`.
+If you run the application with uvicorn yourself, the same sentence ends uvicorn's error report, after `RuntimeError:`.
 
-What cantus logs about a channel holds no password of a proxy and no token either. That goes for the log levels up to `INFO`: at `DEBUG` the libraries log what they send, tokens included, so do not share such a log. A channel's `last_error` keeps the error of the library with its full text, so read it before you share it.
+After version 0.7.2, the log of cantus and its channels at level `INFO` and above holds no password of a proxy and no token of a channel either. At `DEBUG` the libraries log what they send, tokens included, so do not share such a log. A channel's `last_error` keeps the error of the library with its full text, so read it before you share it.
 
 ### Local and remote requests {#local-and-remote-requests}
 

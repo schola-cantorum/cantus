@@ -70,9 +70,9 @@ class _AccessTokenCache:
         failures. On refresh failure the cached credentials are dropped so
         the next call re-reads the SA file from disk.
 
-        A ``TransportError``, which says that Google's server was not reached, is raised as a new
-        one that names the type of its cause only: its text can hold the address of a proxy with
-        the password.
+        When Google's server is not reached, a ``TransportError`` is raised that names only the
+        type of what went wrong. The first error, or its ``repr``, can hold the address of a
+        proxy with the password; some proxy settings end in a ``ValueError`` there.
         """
         if self._credentials is None:
             from google.oauth2.service_account import Credentials as _Creds
@@ -90,7 +90,7 @@ class _AccessTokenCache:
             unreachable = None
             try:
                 await asyncio.to_thread(self._credentials.refresh, Request())
-            except TransportError as error:
+            except (TransportError, ValueError) as error:
                 unreachable = type(error.__cause__ or error).__name__
             except BaseException:
                 # cleanup-then-reraise — the form the cantus base-exception

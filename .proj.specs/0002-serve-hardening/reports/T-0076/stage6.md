@@ -1,0 +1,38 @@
+# T-0076: stage 6 and what became of each finding
+
+Two fresh reviewers on `c59936f`, base `4f7b95c`. Standards: 2 high, 8 medium, 11 low, 8 smells. Spec: S1 to S16, none P0. "Fixed" means the commit after `c59936f`.
+
+## Standards
+
+| # | Finding | Disposition |
+|---|---|---|
+| H1, S1 | The Telegram pages say that INFO shows the token | Fixed, limited to 0.7.2 and earlier. Siblings: LINE and Discord pages say nothing of the kind |
+| H2 | One test could reach Discord if the library changed | Fixed: `wss://gateway.invalid/`. Siblings: every other new test has a loopback or `.invalid` address |
+| M1 | A test waits a fixed time for gRPC | Fixed: it waits until the connection has failed |
+| M2 | No red record for rows 2, 3 and the certificate | Fixed: run on `main` |
+| M3 | Coverage from a run with two failures | The whole folder is run again, see the ticket |
+| M4, S9 | The emulator's branch has no test | Fixed: a case and a mutation; a limit in the plan and the CHANGELOG |
+| M5, S12 | Conditions of rows left out | base64 and `no_proxy` added; the rest under "Departures". Row 12c compares what this library version is given; mTLS and another universe domain are not covered |
+| M6 | Contract changes stand under "Changed" | Fixed: "Breaking Changes", as in 0.7.2 |
+| M7, S2 | The Discord page does not explain the `ValueError` | Fixed |
+| M8, S13 | No version in the new text | Fixed: "after version 0.7.2" |
+| L1, L2, S5, S8, S10, S11 | Sentences that are not exact | Fixed |
+| L3 | CHANGELOG wider than the behaviour | Fixed: names `last_error` and the emulator |
+| L4 | Skips not listed; certificate test skipped on httpx 0.27 | Fixed: an empty file fails on every version |
+| L5, L6 | Records | The brief is described in the plan's first lines; contract items and stage 8 are in the plan and the ticket points there |
+| L7, L8, L9 | Docstrings and readability of tests, a missing limit | Fixed |
+| L10 | No type annotations | Dropped: the neighbours are mixed, `test_channels_exemption.py` has none |
+| L11 | Two gRPC cases never leaked | Fixed: replaced by two that do (stage 7, C1) |
+| Smells | fixture in three files | Fixed: `tests/serve/conftest.py`. `_numbers_of` renamed |
+| Smells | hosts repeated in the filter, `InvalidProxy` by name, `check_token` also in the TUI | Dropped: the filter's test uses the real channels; the class does not exist before `websockets` 15; the TUI is another extra |
+
+## Spec
+
+| # | Finding | Disposition |
+|---|---|---|
+| S3, S4 | Advice on the proxy for Discord | Fixed: kinds of proxy, `@host`, `%2F`, both spellings of `NO_PROXY` |
+| S6 | A proxy with a wrong host or port is now passed over | Kept, as settled. Named in the CHANGELOG and to the user at the merge. The docstring is corrected |
+| S7 | `TransportError` not named as a change | Fixed: CHANGELOG and contract items |
+| S14 | Stale sentence in the plan | Fixed |
+| S15 | A password of digits | Listed under "Where the promise ends" |
+| S16 | OQ-028, J6 | Looked at: J6 speaks of `--url` of `cantus tui`; nothing in the TUI changes, so it does not reopen |

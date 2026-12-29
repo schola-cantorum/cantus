@@ -553,23 +553,23 @@ def _is_about_the_proxy(exc: BaseException) -> bool:
 
 
 def _described(exc: BaseException) -> str:
-    """The type of ``exc`` and the numbers it carries, never its text.
+    """The type of ``exc`` and what is safe to show of it, not its text.
 
     The text of a library can hold the address of a proxy with its password.
     """
 
-    return " ".join(part for part in (type(exc).__name__, _numbers_of(exc)) if part)
+    return " ".join(part for part in (type(exc).__name__, _detail_of(exc)) if part)
 
 
-def _numbers_of(exc: BaseException) -> str:
-    """``(errno 61)``, ``(HTTP 407)``, ``(received 1009)`` and the like, or nothing."""
+def _detail_of(exc: BaseException) -> str:
+    """The numbers ``exc`` carries, such as ``(errno 61)``, or why a certificate failed, or nothing."""
 
     if isinstance(exc, websockets.exceptions.ConnectionClosed):
         if exc.rcvd is not None:
             return f"(received {exc.rcvd.code})"
         return "(no close frame)" if exc.sent is None else f"(sent {exc.sent.code})"
     if isinstance(exc, ssl.SSLCertVerificationError) and hasattr(exc, "verify_message"):
-        return f"({exc.verify_message})"  # one of OpenSSL's own sentences
+        return f"({exc.verify_message})"  # names the host at most, never a login
     status = getattr(getattr(exc, "response", None), "status_code", None)
     if isinstance(status, int):
         return f"(HTTP {status:d})"

@@ -211,16 +211,16 @@ export CANTUS_SERVE_DASHBOARD_REQUIRES_AUTH=false
 
 ### proxy 或憑證不能用時 {#proxy-or-certificates}
 
-`cantus serve` 每次啟動都會讀取 proxy 設定與 `SSL_CERT_FILE`，沒有 channel 時也一樣，因為它會建立各個 channel 共用的 HTTP client。設定不能用時，它會印出一行說明，然後以結束代碼 1 退出。這一行不會重複你設定的內容，因為 proxy 網址裡可能有密碼。
+`cantus serve` 每次啟動都會讀取 proxy 設定與 `SSL_CERT_FILE`，沒有 channel 時也一樣，因為它會建立各個 channel 共用的 HTTP client。設定不能用時，它會印出一行說明，然後以結束代碼 1 退出。這一行不會重複你設定的內容，因為 proxy 網址裡可能有密碼。0.7.2（含）以前的版本會印出一長串錯誤報告，結束代碼是 3。
 
 | 訊息 | 常見原因 |
 | --- | --- |
 | `cantus serve: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system` | 網址的密碼後面少了 `@` 和主機；密碼裡有 `/`、`?` 或 `#`，這三個字元在網址裡要寫成 `%2F`、`%3F`、`%23`；port 不是數字；SOCKS proxy（`socks5://`）少了需要的 Python 套件，用 `pip install socksio` 安裝；用了 `socks4://`；`NO_PROXY` 裡有 `fe80::/10` 或 `[::1]`。如果 server 不需要 proxy，請取消這個變數，大小寫兩種名稱都要 |
 | `cantus serve: error: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR` | `SSL_CERT_FILE` 的路徑不對（較舊的 `httpx` 套件會忽略這個問題），或那個檔案沒有憑證、沒有讀取權限。請改正或取消這個變數 |
 
-如果你自己用 uvicorn 執行應用程式，同一句話會出現在 uvicorn 錯誤報告的最後一行，接在 `RuntimeError:` 後面。
+如果你自己用 uvicorn 執行應用程式，uvicorn 的錯誤報告會以同一句話結尾，接在 `RuntimeError:` 後面。
 
-cantus 記錄的 channel 訊息，同樣不含 proxy 的密碼與 token。這適用於 `INFO` 以上的 log 等級；開到 `DEBUG` 時，套件會記錄它們送出的內容，包括 token，所以不要分享這種 log。channel 的 `last_error` 會保留套件原本的錯誤與完整訊息，分享之前請先看過。
+0.7.2 之後的版本，cantus 與 channel 在 `INFO` 以上等級的 log，同樣不含 proxy 的密碼與 channel 的 token。開到 `DEBUG` 時，套件會記錄它們送出的內容，包括 token，所以不要分享這種 log。channel 的 `last_error` 會保留套件原本的錯誤與完整訊息，分享之前請先看過。
 
 ### 本機與遠端請求 {#local-and-remote-requests}
 
