@@ -247,7 +247,7 @@ def test_omlx_extras_is_documentary_alias_to_openai() -> None:
 
 
 def test_omlx_conflicts_only_with_openhands() -> None:
-    """omlx aliases the openai closure (transitive openai>=1.50,<2), which
+    """omlx aliases the openai closure (transitive openai>=1.55.3,<2), which
     already conflicts with the openhands extras, so a single omlx↔openhands
     conflict pair is required for uv universal resolution — mirroring the
     ollama↔openhands pair. No OTHER conflict pair may name omlx."""

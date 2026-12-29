@@ -90,6 +90,9 @@ from pydantic 2.8 on a `ValidationError`, which is a `ValueError`. `chat()` rais
 The job did not show it: `serve` lifts pydantic to 2.7.0 (only pydantic-settings asks for that; the reason in LIFTED was wrong), and `--core` had no extra. Now the small environment gets `[providers]` after the core run, and `--core providers` imports them
 with nothing let off. That was red with the old bound (`google-genai 0.7.0 cannot be imported: PydanticSchemaGenerationError`, status 1), and is green with `pydantic>=2.0.3`. Locally, with the job's own commands; not shown in CI.
 
+**`openai>=1.50` and `groq>=0.11` were too low** (the reviewer of the pydantic fix, by reading; then run). Both hand `proxies` to httpx, which 0.28 took out: with httpx 0.29.0 `OpenAI(...)` and `Groq(...)` end in a `TypeError`, up to openai 1.55.2 and groq 0.12.0; from 1.55.3
+and 0.13.0 on they work. anthropic 0.40.0 and google-genai 0.7.0 do. The big environment did not show it, because its httpx is 0.27.0. In the small one httpx is the newest, so the script now also makes each provider's client (it sends nothing): red with the old bounds, both named; green with `openai>=1.55.3` and `groq>=0.13`.
+
 `google-genai>=0.3` is a bound that nobody gets: upstream has withdrawn (yanked) everything before 0.7.0 (PyPI, 2026-12-29). The first version of the job let it pass through the list of lifted packages; now the
 bound is `>=0.7` (stage 6), with a case in row 3. Row 1b also stops at two different bounds for one package, at a marker that it cannot judge, and at an extra that does not exist.
 
@@ -105,6 +108,7 @@ bound is `>=0.7` (stage 6), with a case in row 3. Row 1b also stops at two diffe
 ## Costs and risks to name when the merge is asked for
 
 - One more job of about 11 to 15 minutes in each run, beside the others.
+- `pydantic>=2.0.3` concerns everybody who installs cantus: a project that holds 2.0 to 2.0.2 cannot take the new version, whatever the extra. `openai`, `groq` and `google-genai` rise as well for those who have old ones.
 - `cantus-agent[all]` includes `dev`, so whoever installs it with an old `pytest-cov` or `pyyaml` gets newer ones.
 - An upgrade of `cantus-agent[serve]` brings newer `websockets` and `uvicorn` to old environments; a project that holds `websockets` below 14.1 for another package cannot install the new version beside it.
 - The job is red when an old version vanishes from PyPI or stops building; then a bound is raised.
@@ -114,9 +118,9 @@ bound is `>=0.7` (stage 6), with a case in row 3. Row 1b also stops at two diffe
 
 | Rows | Tests | Measured coverage | Uncovered, and why |
 |---|---|---|---|
-| 1, 1b | `test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions`, `test_lowest_versions.py` | 15 and 11 mutations, all caught (`mutations.txt`) | that GitHub runs the job as written: the runs in CI |
+| 1, 1b | `test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions`, `test_lowest_versions.py` | 15 and 13 mutations, all caught (`mutations.txt`) | that GitHub runs the job as written: the runs in CI |
 | 2 | the job itself | red on `db66328`, run 52475245113; with the bounds one failure that is not the packages', run 52482394317; green: the run on the pull request's last commit, named there | a bound that is too low for something no test uses |
-| 3 | `test_distribution_config.py::test_a_bound_starts_where_the_package_works` | 6 mutations, all caught | that the newest is taken: stage 8, items 1 and 3 |
+| 3 | `test_distribution_config.py::test_a_bound_starts_where_the_package_works` | 8 mutations, all caught | that the newest is taken: stage 8, items 1 and 3 |
 | 4 | `test_host_check.py`, on FastAPI 0.115.0 and 0.170.1 | 4 mutations, all caught | versions between; the change at 0.137.0 was measured before the plan |
 | 5 | `test_quickstart_environment.py::test_llms_txt_gives_the_same_advice` | 2 mutations, all caught | |
 | 6 | - | stage 6 | |

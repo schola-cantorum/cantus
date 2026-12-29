@@ -46,3 +46,5 @@ After it, in tests only: the wait in `test_no_secret.py` (0.3 s to 1 s) and the 
 | low: LIFTED is not held by a test; the job test lets a shell, a folder, `defaults`, `needs` and another commit pass; no test in which `run_a_tool` sees a wrong result | fixed, each with a mutation |
 | low: the pull request does not name two changed tests as not seen by the committee | fixed there |
 | the script's reading of unusual requirement forms | left as it is, by the coordinating session: none occurs |
+
+**Review of these fixes** (`c0e80b3`, one fresh context, with security): 0 high, 1 medium, 2 low, all taken. Medium: `openai` and `groq` cannot make a client beside a new httpx, and the job stayed green. Low: the CHANGELOG named too few extras; the plan's costs lacked the bound of the core.

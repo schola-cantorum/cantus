@@ -24,7 +24,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### 🐛 修復 (Fixed)
 
-- **最低的 `pydantic` 改為 2.0.3。** 只裝 `google` 或 `providers` extra、環境裡又留著 2.0 到 2.0.2 的 `pydantic` 時，Gemini 模型用不了，因為 `google-genai` 匯入就失敗。先裝過舊版的環境，升級 cantus 時會一併更新。([#150])
+- **`openai` extra 要求 `openai>=1.55.3`，`groq` extra 要求 `groq>=0.13`**（`nvidia`、Ollama 與 oMLX 的模型也用 `openai` 套件）。更舊的版本遇到 0.28 以上的 `httpx`，第一次呼叫模型就以 `TypeError` 失敗。先裝過舊版的環境，升級時會一併更新。([#150])
+- **最低的 `pydantic` 改為 2.0.3。** 裝了 `google` extra（也包含在 `providers` 裡）、沒有裝 `serve`，環境裡又留著 2.0 到 2.0.2 的 `pydantic` 時，Gemini 模型用不了，因為 `google-genai` 匯入就失敗。不論用哪個 extra，升級 cantus 時都會更新到 2.0.3 以上。([#150])
 - **`serve` extra 要求 `websockets>=14.1` 與 `uvicorn>=0.30.3`。** 環境裡如果留著更舊的版本，按下 Ctrl-C 之後，Discord bot 要 20 秒以上才會結束（`websockets` 14.0 以前），`cantus serve` 的結束代碼會是 signal 的代碼而不是 0（`uvicorn` 0.30.2 以前）。新安裝的環境本來就會裝到更新的版本；先裝過舊版的環境，升級 `cantus-agent[serve]` 時會一併更新。如果專案裡有其他套件要求低於 14.1 的 `websockets`，就不能和這一版裝在同一個環境；沒有寫明 cantus 的版本時，安裝工具可能改裝舊版的 cantus，裝完請用 `uv pip list` 或 `pip list` 確認。([#150])
 - **離開 `cantus tui` 時，如果 TLS 計算還沒做完，指令不再做 Python 的收尾**，不論是按 `q`、程式當掉還是收到 SIGINT。以前極少數情況下會在最後以 SIGSEGV 當掉（在 Linux 上看過兩次，Python 3.12 與 3.13 各一次；0.7.2 也有這個風險），原因沒有找到。現在指令最多再等 0.1 秒讓計算做完，還沒做完就直接結束。不過，如果這時正在儲存畫面截圖，會先等它存完，最多等 5 秒；超過 5 秒，截圖檔可能不完整。畫面、已印出的文字與結束代碼都和以前一樣，但其他套件用 `atexit` 註冊的函式這時不會執行。通常是 `https` 的 server 或 proxy 要求很花時間的加密計算時，才會遇到這種情形。([#140])
 - **`Agent` 用 Anthropic 模型時，不再每次都以 `TypeError` 失敗。** Anthropic 的 API 一定要有 `max_tokens`；現在呼叫端沒有給的時候，`chat()` 與 `stream()` 都會把上限設為 16,000。以前要由呼叫端自己給，但 `Agent` 沒有地方可以給。模型的思考也算在這個上限內，按實際輸出計費。自己給的 `max_tokens` 照舊原樣送出。([#146])

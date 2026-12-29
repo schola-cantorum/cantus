@@ -7,11 +7,12 @@
 The job `lowest` of .github/workflows/test.yml installs with `uv pip install --resolution
 lowest-direct` and runs the first line before pytest. For each direct dependency of cantus and of
 the named extras it compares the installed version with the declared lower bound, and imports the
-package: the test suite skips a module whose import fails, and would stay green. A package that
+package, and makes the client of a provider: the test suite skips a module whose import fails, and
+would stay green. A package that
 cannot be at its bound stands in LIFTED with the reason; every other difference is a failure.
 
 The other lines are for an environment without `serve`. There nothing is lifted: pydantic is at its
-bound as well, the core runs a tool through an agent, and each provider is imported beside it.
+bound as well, httpx is the newest, and the core runs a tool through an agent.
 
 Status 0 when all is as declared, 1 otherwise, 2 for a wrong call. Standard library only: `--core` has nothing else.
 """
@@ -34,6 +35,8 @@ MODULES = {
     "pytest-recording": "pytest_recording",
     "pyyaml": "yaml",
 }
+# Imported is not enough: an old SDK can fail as soon as its client is made. That sends nothing.
+CLIENTS = {"anthropic": "Anthropic", "google-genai": "Client", "groq": "Groq", "openai": "OpenAI"}
 # Direct dependencies that this environment cannot hold at their bound, and why.
 LIFTED = {
     "pydantic": "pydantic-settings, of `serve`, asks for 2.7; `--core` tests the bound",
@@ -90,9 +93,11 @@ def problems(bounds: dict[str, str | None], lifted: dict[str, str]) -> list[str]
         elif _release(installed) == _release(bound) and name in lifted:
             found.append(f"{name} is at its bound {bound}: take it out of LIFTED")
         try:
-            importlib.import_module(MODULES.get(name, name.replace("-", "_")))
+            module = importlib.import_module(MODULES.get(name, name.replace("-", "_")))
+            if name in CLIENTS:
+                getattr(module, CLIENTS[name])(api_key="not-a-key")
         except Exception as error:
-            found.append(f"{name} {installed} cannot be imported: {type(error).__name__}: {error}")
+            found.append(f"{name} {installed} cannot be used: {type(error).__name__}: {error}")
     return found
 
 

@@ -1,82 +1,92 @@
 # T-0034 mutations, 2026-12-29, macOS arm64: mutate.py on the tree of the commit that holds this file. Today's packages on Python 3.15.3; "lowest" on 3.10.19.
-# 8 controls pass, 40 changes are caught.
-ok  control [tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions] | 1 passed in 0.41s
-ok  control [tests/docs/test_quickstart_environment.py] | 37 passed in 0.37s
-ok  control [tests/serve/test_host_check.py] | 166 passed, 120 warnings in 7.63s
-ok  control [tests/serve/test_host_check.py] | 166 passed, 121 warnings in 10.56s
-ok  control [tests/test_distribution_config.py] | 16 passed in 1.96s
-ok  control [tests/test_factory.py tests/providers/test_nvidia_adapter.py] | 42 passed in 0.74s
-ok  control [tests/test_factory.py tests/providers/test_nvidia_adapter.py] | 42 passed in 0.94s
-ok  control [tests/test_lowest_versions.py] | 21 passed in 0.23s
-ok  1 the option taken out [.github/workflows/test.yml] | 1 failed in 0.75s
+# 8 controls pass, 44 changes are caught.
+ok  control [tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions] | 1 passed in 0.83s
+ok  control [tests/docs/test_quickstart_environment.py] | 37 passed in 0.53s
+ok  control [tests/serve/test_host_check.py] | 166 passed, 120 warnings in 9.11s
+ok  control [tests/serve/test_host_check.py] | 166 passed, 121 warnings in 12.29s
+ok  control [tests/test_distribution_config.py] | 18 passed in 1.86s
+ok  control [tests/test_factory.py tests/providers/test_nvidia_adapter.py] | 42 passed in 0.78s
+ok  control [tests/test_factory.py tests/providers/test_nvidia_adapter.py] | 42 passed in 2.27s
+ok  control [tests/test_lowest_versions.py] | 23 passed in 0.28s
+ok  1 the option taken out [.github/workflows/test.yml] | 1 failed in 0.68s
       tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions
-ok  1 an extra taken out [.github/workflows/test.yml] | 1 failed in 0.60s
+ok  1 an extra taken out [.github/workflows/test.yml] | 1 failed in 0.65s
       tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions
-ok  1 Python 3.13 [.github/workflows/test.yml] | 1 failed in 0.85s
+ok  1 Python 3.13 [.github/workflows/test.yml] | 1 failed in 0.59s
       tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions
-ok  1 || true after pytest [.github/workflows/test.yml] | 1 failed in 0.86s
+ok  1 || true after pytest [.github/workflows/test.yml] | 1 failed in 0.82s
       tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions
-ok  1 another interpreter for pytest [.github/workflows/test.yml] | 1 failed in 0.75s
+ok  1 another interpreter for pytest [.github/workflows/test.yml] | 1 failed in 0.47s
       tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions
-ok  1 the comparison and the imports taken out [.github/workflows/test.yml] | 1 failed in 1.01s
+ok  1 the comparison and the imports taken out [.github/workflows/test.yml] | 1 failed in 0.37s
       tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions
-ok  1 the core alone taken out [.github/workflows/test.yml] | 1 failed in 0.81s
+ok  1 the core alone taken out [.github/workflows/test.yml] | 1 failed in 0.59s
       tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions
-ok  1 the job may fail [.github/workflows/test.yml] | 1 failed in 0.82s
+ok  1 the job may fail [.github/workflows/test.yml] | 1 failed in 0.37s
       tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions
-ok  1 not on pull requests [.github/workflows/test.yml] | 1 failed in 0.61s
+ok  1 not on pull requests [.github/workflows/test.yml] | 1 failed in 0.30s
       tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions
-ok  1b two bounds for one package [scripts/lowest_versions.py] | 1 failed, 20 passed in 0.34s
+ok  1b two bounds for one package [scripts/lowest_versions.py] | 1 failed, 22 passed in 0.24s
       tests/test_lowest_versions.py::test_the_bounds_are_those_of_the_core_and_of_the_named_extras
-ok  1b a marker without an extra is passed over [scripts/lowest_versions.py] | 1 failed, 20 passed in 0.37s
+ok  1b a marker without an extra is passed over [scripts/lowest_versions.py] | 1 failed, 22 passed in 0.22s
       tests/test_lowest_versions.py::test_the_bounds_are_those_of_the_core_and_of_the_named_extras
-ok  1 the job needs another one [.github/workflows/test.yml] | 1 failed in 0.60s
+ok  1 the job needs another one [.github/workflows/test.yml] | 1 failed in 0.41s
       tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions
-ok  1 defaults of the job [.github/workflows/test.yml] | 1 failed in 0.82s
+ok  1 defaults of the job [.github/workflows/test.yml] | 1 failed in 0.28s
       tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions
-ok  1 a shell that does nothing [.github/workflows/test.yml] | 1 failed in 0.56s
+ok  1 a shell that does nothing [.github/workflows/test.yml] | 1 failed in 0.27s
       tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions
-ok  1 another folder [.github/workflows/test.yml] | 1 failed in 0.77s
+ok  1 another folder [.github/workflows/test.yml] | 1 failed in 0.26s
       tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions
-ok  1 another commit [.github/workflows/test.yml] | 1 failed in 0.70s
+ok  1 another commit [.github/workflows/test.yml] | 1 failed in 0.42s
       tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions
-ok  1 the providers beside the lowest pydantic taken out [.github/workflows/test.yml] | 1 failed in 0.55s
+ok  1 the providers beside the lowest pydantic taken out [.github/workflows/test.yml] | 1 failed in 0.33s
       tests/test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions
-ok  1b one more package let off [scripts/lowest_versions.py] | 1 failed, 20 passed in 0.17s
+ok  1b one more package let off [scripts/lowest_versions.py] | 1 failed, 22 passed in 0.20s
       tests/test_lowest_versions.py::test_only_pydantic_is_let_off - Asserti...
-ok  1b any answer of the agent will do [scripts/lowest_versions.py] | 1 failed, 20 passed in 0.39s
+ok  1b any answer of the agent will do [scripts/lowest_versions.py] | 1 failed, 22 passed in 0.19s
       tests/test_lowest_versions.py::test_an_agent_that_goes_wrong_is_named[wrong answer]
-ok  1b the tool need not run [scripts/lowest_versions.py] | 1 failed, 20 passed in 0.50s
+ok  1b the tool need not run [scripts/lowest_versions.py] | 1 failed, 22 passed in 0.14s
       tests/test_lowest_versions.py::test_an_agent_that_goes_wrong_is_named[tool not run]
-ok  1b --core lets pydantic off [scripts/lowest_versions.py] | 2 failed, 19 passed in 0.28s
+ok  1b --core lets pydantic off [scripts/lowest_versions.py] | 2 failed, 21 passed in 0.18s
       tests/test_lowest_versions.py::test_the_core_has_no_lifted_package_and_runs_a_tool[extras0-names0]
       tests/test_lowest_versions.py::test_the_core_has_no_lifted_package_and_runs_a_tool[extras1-names1]
-ok  3 pydantic [pyproject.toml] | 1 failed, 15 passed in 2.77s
+ok  1b no client is made [scripts/lowest_versions.py] | 1 failed, 22 passed in 0.21s
+      tests/test_lowest_versions.py::test_a_provider_whose_client_cannot_be_made_is_named
+ok  1b a provider without a client [scripts/lowest_versions.py] | 2 failed, 21 passed in 0.17s
+      tests/test_lowest_versions.py::test_a_provider_whose_client_cannot_be_made_is_named
+      tests/test_lowest_versions.py::test_every_provider_has_its_client - As...
+ok  3 openai [pyproject.toml] | 1 failed, 17 passed in 0.99s
+      tests/test_distribution_config.py::test_a_bound_starts_where_the_package_works[openai-openai-1.55.2-1.55.3]
+ok  3 groq [pyproject.toml] | 1 failed, 17 passed in 1.00s
+      tests/test_distribution_config.py::test_a_bound_starts_where_the_package_works[groq-groq-0.12.0-0.13.0]
+ok  3 pydantic [pyproject.toml] | 1 failed, 17 passed in 0.90s
       tests/test_distribution_config.py::test_a_bound_starts_where_the_package_works[None-pydantic-2.0.2-2.0.3]
-ok  1b no comparison [scripts/lowest_versions.py] | 2 failed, 19 passed in 0.47s
+ok  1b no comparison [scripts/lowest_versions.py] | 2 failed, 21 passed in 0.17s
       tests/test_lowest_versions.py::test_a_dependency_away_from_its_bound_is_named[another minor]
       tests/test_lowest_versions.py::test_a_dependency_away_from_its_bound_is_named[another patch]
-ok  1b LIFTED may be out of date [scripts/lowest_versions.py] | 1 failed, 20 passed in 0.54s
+ok  1b LIFTED may be out of date [scripts/lowest_versions.py] | 1 failed, 22 passed in 0.16s
       tests/test_lowest_versions.py::test_a_dependency_away_from_its_bound_is_named[no longer lifted]
-ok  1b no import [scripts/lowest_versions.py] | 1 failed, 20 passed in 0.48s
+ok  1b no import [scripts/lowest_versions.py] | 2 failed, 21 passed in 0.20s
       tests/test_lowest_versions.py::test_a_package_that_cannot_be_imported_is_named
-ok  1b a missing package is passed over [scripts/lowest_versions.py] | 1 failed, 20 passed in 0.36s
+      tests/test_lowest_versions.py::test_a_provider_whose_client_cannot_be_made_is_named
+ok  1b a missing package is passed over [scripts/lowest_versions.py] | 1 failed, 22 passed in 0.19s
       tests/test_lowest_versions.py::test_a_dependency_away_from_its_bound_is_named[missing]
-ok  1b always status 0 [scripts/lowest_versions.py] | 3 failed, 18 passed in 1.00s
+ok  1b always status 0 [scripts/lowest_versions.py] | 3 failed, 20 passed in 0.16s
       tests/test_lowest_versions.py::test_a_problem_ends_the_script_with_1[found1]
       tests/test_lowest_versions.py::test_the_core_has_no_lifted_package_and_runs_a_tool[extras0-names0]
       tests/test_lowest_versions.py::test_the_core_has_no_lifted_package_and_runs_a_tool[extras1-names1]
-ok  3 websockets [pyproject.toml] | 1 failed, 15 passed in 2.64s
+ok  3 websockets [pyproject.toml] | 1 failed, 17 passed in 0.88s
       tests/test_distribution_config.py::test_a_bound_starts_where_the_package_works[serve-websockets-14.0-14.1]
-ok  3 uvicorn [pyproject.toml] | 1 failed, 15 passed in 2.59s
+ok  3 uvicorn [pyproject.toml] | 1 failed, 17 passed in 0.89s
       tests/test_distribution_config.py::test_a_bound_starts_where_the_package_works[serve-uvicorn-0.30.2-0.30.3]
-ok  3 google-genai [pyproject.toml] | 1 failed, 15 passed in 2.45s
+ok  3 google-genai [pyproject.toml] | 1 failed, 17 passed in 0.88s
       tests/test_distribution_config.py::test_a_bound_starts_where_the_package_works[google-google-genai-0.6.0-0.7.0]
-ok  3 pyyaml [pyproject.toml] | 1 failed, 15 passed in 2.92s
+ok  3 pyyaml [pyproject.toml] | 1 failed, 17 passed in 0.94s
       tests/test_distribution_config.py::test_a_bound_starts_where_the_package_works[dev-pyyaml-6.0.1-6.0.2]
-ok  3 pytest-cov [pyproject.toml] | 1 failed, 15 passed in 2.81s
+ok  3 pytest-cov [pyproject.toml] | 1 failed, 17 passed in 0.96s
       tests/test_distribution_config.py::test_a_bound_starts_where_the_package_works[dev-pytest-cov-6.3.0-7.0.0]
-ok  4 the guard lets it through, today's FastAPI [cantus/serve/_guard.py] | 24 failed, 142 passed, 120 warnings in 10.19s
+ok  4 the guard lets it through, today's FastAPI [cantus/serve/_guard.py] | 24 failed, 142 passed, 120 warnings in 3.74s
       tests/serve/test_host_check.py::test_a_route_opened_by_a_flag_keeps_the_host_check_for_relayed_requests[dashboard_requires_auth-/tools]
       tests/serve/test_host_check.py::test_a_route_opened_by_a_flag_keeps_the_host_check_for_relayed_requests[dashboard_requires_auth-/health]
       tests/serve/test_host_check.py::test_a_route_opened_by_a_flag_keeps_the_host_check_for_relayed_requests[dashboard_requires_auth-/events]
@@ -101,7 +111,7 @@ ok  4 the guard lets it through, today's FastAPI [cantus/serve/_guard.py] | 24 f
       tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[empty]
       tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[non-string-host]
       tests/serve/test_host_check.py::test_the_advice_follows_the_forwarding_header_not_the_connection_address
-ok  4 the guard lets it through, lowest FastAPI [cantus/serve/_guard.py] | 23 failed, 143 passed, 121 warnings in 13.83s
+ok  4 the guard lets it through, lowest FastAPI [cantus/serve/_guard.py] | 23 failed, 143 passed, 121 warnings in 4.30s
       tests/serve/test_host_check.py::test_a_route_opened_by_a_flag_keeps_the_host_check_for_relayed_requests[dashboard_requires_auth-/tools]
       tests/serve/test_host_check.py::test_a_route_opened_by_a_flag_keeps_the_host_check_for_relayed_requests[dashboard_requires_auth-/health]
       tests/serve/test_host_check.py::test_a_route_opened_by_a_flag_keeps_the_host_check_for_relayed_requests[dashboard_requires_auth-/events]
@@ -125,7 +135,7 @@ ok  4 the guard lets it through, lowest FastAPI [cantus/serve/_guard.py] | 23 fa
       tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[empty]
       tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[non-string-host]
       tests/serve/test_host_check.py::test_the_advice_follows_the_forwarding_header_not_the_connection_address
-ok  4 the guard never leaves it to the route, lowest FastAPI [cantus/serve/_guard.py] | 11 failed, 155 passed, 121 warnings in 11.66s
+ok  4 the guard never leaves it to the route, lowest FastAPI [cantus/serve/_guard.py] | 11 failed, 155 passed, 121 warnings in 3.68s
       tests/serve/test_host_check.py::test_a_relayed_request_to_a_gated_route_is_left_to_the_route
       tests/serve/test_host_check.py::test_the_route_is_looked_up_with_the_root_path_removed
       tests/serve/test_host_check.py::test_a_credential_exempts_a_relayed_request_where_the_route_lookup_is_blind[/included]
@@ -137,7 +147,7 @@ ok  4 the guard never leaves it to the route, lowest FastAPI [cantus/serve/_guar
       tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[mapped-unspecified]
       tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[empty]
       tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[non-string-host]
-ok  4 no credential check, lowest FastAPI [cantus/serve/security.py] | 12 failed, 154 passed, 121 warnings in 10.37s
+ok  4 no credential check, lowest FastAPI [cantus/serve/security.py] | 12 failed, 154 passed, 121 warnings in 3.96s
       tests/serve/test_host_check.py::test_a_relayed_request_to_a_gated_route_is_left_to_the_route
       tests/serve/test_host_check.py::test_the_route_is_looked_up_with_the_root_path_removed
       tests/serve/test_host_check.py::test_a_credential_exempts_a_relayed_request_where_the_route_lookup_is_blind[/included]
@@ -150,11 +160,11 @@ ok  4 no credential check, lowest FastAPI [cantus/serve/security.py] | 12 failed
       tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[mapped-unspecified]
       tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[empty]
       tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[non-string-host]
-ok  5 llms.txt recommends 3.12 [llms.txt] | 1 failed, 36 passed in 0.38s
+ok  5 llms.txt recommends 3.12 [llms.txt] | 1 failed, 36 passed in 0.17s
       tests/docs/test_quickstart_environment.py::test_llms_txt_gives_the_same_advice
-ok  5 llms.txt without the words on runtime [llms.txt] | 1 failed, 36 passed in 0.38s
+ok  5 llms.txt without the words on runtime [llms.txt] | 1 failed, 36 passed in 0.18s
       tests/docs/test_quickstart_environment.py::test_llms_txt_gives_the_same_advice
-ok  7 the real module is not put back [tests/test_factory.py] | 11 failed, 31 passed in 0.75s
+ok  7 the real module is not put back [tests/test_factory.py] | 11 failed, 31 passed in 0.52s
       tests/test_factory.py::test_the_real_module_is_back_after_a_fake_one
       tests/providers/test_nvidia_adapter.py::test_default_base_url_is_nim_endpoint
       tests/providers/test_nvidia_adapter.py::test_explicit_base_url_overrides_nim_default
@@ -166,7 +176,7 @@ ok  7 the real module is not put back [tests/test_factory.py] | 11 failed, 31 pa
       tests/providers/test_nvidia_adapter.py::test_nvidia_module_is_thin_under_thirty_logical_lines
       tests/providers/test_nvidia_adapter.py::test_chat_sends_translated_messages_via_inherited_openai_path
       tests/providers/test_nvidia_adapter.py::test_stream_yields_only_text_deltas_via_inherited_path
-ok  7 the same on the lowest versions [tests/test_factory.py] | 11 failed, 31 passed in 1.02s
+ok  7 the same on the lowest versions [tests/test_factory.py] | 11 failed, 31 passed in 0.59s
       tests/test_factory.py::test_the_real_module_is_back_after_a_fake_one
       tests/providers/test_nvidia_adapter.py::test_default_base_url_is_nim_endpoint
       tests/providers/test_nvidia_adapter.py::test_explicit_base_url_overrides_nim_default

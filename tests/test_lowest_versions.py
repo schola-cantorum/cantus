@@ -98,7 +98,22 @@ def test_a_package_that_cannot_be_imported_is_named(monkeypatch: pytest.MonkeyPa
 
     monkeypatch.setattr(script.importlib, "import_module", broken)
     [line] = script.problems({"pynacl": "1.5"}, {})
-    assert "pynacl 1.5.0 cannot be imported: ImportError: no nacl.signing" in line
+    assert "pynacl 1.5.0 cannot be used: ImportError: no nacl.signing" in line
+
+
+def test_a_provider_whose_client_cannot_be_made_is_named(monkeypatch: pytest.MonkeyPatch) -> None:
+    _installed(monkeypatch, groq="0.11.0")
+
+    def client(api_key: str) -> None:
+        raise TypeError("unexpected keyword argument 'proxies'")
+
+    monkeypatch.setattr(script.importlib, "import_module", lambda name: SimpleNamespace(Groq=client))
+    [line] = script.problems({"groq": "0.11"}, {})
+    assert "groq 0.11.0 cannot be used: TypeError: unexpected keyword argument 'proxies'" in line
+
+
+def test_every_provider_has_its_client() -> None:
+    assert set(script.CLIENTS) | {"pydantic"} == set(script.declared(metadata.requires("cantus-agent"), {"providers"}))
 
 
 def test_only_pydantic_is_let_off() -> None:
