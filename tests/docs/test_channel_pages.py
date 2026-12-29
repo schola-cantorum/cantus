@@ -658,7 +658,9 @@ def test_the_line_page_creates_the_channel_where_line_still_does(language: str) 
     (step,) = [part for part in text.split("\n## ") if part.startswith("1. ")]
 
     assert "Create a new channel" not in text, "the Developers Console has not done that since 2024-09-04"
-    assert step.index("LINE Official Account Manager") < step.index("Channel secret")
+    assert re.search(r"\n2\. .*LINE Official Account Manager.*(switch on|啟用).*Messaging API", step)
+    assert re.search(r"\n4\. .*LINE Developers Console", step)
+    assert re.search(r"\*\*Issue\*\*.*\*\*Basic settings\*\*|\*\*Basic settings\*\*.*\*\*Issue\*\*", text)
     assert "getting-started/" in step
     assert "2026-12-29" in step
     assert re.search(r"not clicked through|沒有實際點過", step)
@@ -674,8 +676,9 @@ def test_the_quickstart_sends_webhooks_to_the_channel_pages(page: str) -> None:
     (paragraph,) = [line for line in text.splitlines() if "cloudflared" in line and "HTTPS URL" in line]
 
     assert re.search(r"no webhook route|沒有 webhook 的路由", paragraph)
-    assert "channels/line.md" in paragraph
-    assert "channels/telegram.md" in paragraph
+    linked = {((ROOT / page).parent / target).resolve() for target in re.findall(r"\]\((\S+\.md)\)", paragraph)}
+    assert {target.name for target in linked} == {"line.md", "telegram.md"}
+    assert all(target.is_file() for target in linked)
 
 
 @languages
@@ -684,10 +687,12 @@ def test_cantus_reads_every_variable_the_page_names(page: str, language: str) ->
     from cantus.config import Settings
 
     read = {f"CANTUS_SERVE_{name.upper()}" for name in Settings.model_fields}
-    named = set(re.findall(r"CANTUS_SERVE_[A-Z_]+[*]?", _text(page, language)))
+    named = set(re.findall(r"CANTUS[A-Z0-9_]*[*]?", _text(page, language)))
+    of_this_page = f"CANTUS_SERVE_CHANNEL_{page.upper().replace('-', '_')}_"
 
     assert len(named) >= 3
-    for name in named:
+    for name in named - {"CANTUS_SERVE_BEARER_TOKEN"}:
+        assert name.startswith(of_this_page)
         if name.endswith("*"):
             assert [known for known in read if known.startswith(name[:-1])], name
         else:

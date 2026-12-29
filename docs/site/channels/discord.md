@@ -19,17 +19,18 @@ The script was tried on macOS and Linux against a stand-in for Discord on the sa
 
 1. Open the [Discord Developer Portal](https://discord.com/developers/applications), click **New Application**, and give it a name (for example `cantus-echo-bot`).
 2. On the application's detail page, note three values:
-   - **Application ID** (the **General Information** tab). This becomes `CANTUS_SERVE_CHANNEL_DISCORD_APPLICATION_ID`. It is a **public value**, not a secret.
+   - **Application ID** (the **General Information** tab). This becomes `CANTUS_SERVE_CHANNEL_DISCORD_APPLICATION_ID`. It is a **public value**, part of the bot's install link, and not a secret.
    - **Public Key** (a little further down the same page). A 64-character hex string. This becomes `CANTUS_SERVE_CHANNEL_DISCORD_PUBLIC_KEY`; cantus needs it to start, and uses it to check requests that this walkthrough does not need ([slash commands over HTTP](#_6-slash-commands-and-buttons)).
 3. Switch to the **Bot** tab:
    - Click **Reset Token** to obtain the bot token (shown only once). This becomes `CANTUS_SERVE_CHANNEL_DISCORD_BOT_TOKEN`. It is the **real secret** — leaking it lets someone else act as your bot.
    - Under **Privileged Gateway Intents**, enable **MESSAGE CONTENT INTENT**. cantus asks for this intent by default; without it, Discord refuses the connection (`4014`) and the bot never comes online. `GUILDS`, `GUILD_MESSAGES` and `DIRECT_MESSAGES` are non-privileged and enabled by default.
 4. Switch to **Installation**:
+   - Under **Installation Contexts**, make sure that **Guild Install** is selected.
    - Under **Install Link**, select **Discord Provided Link**.
    - Under **Default Install Settings**, for **Guild Install**, add the scope `bot`. A **Permissions** menu appears; select `View Channels`, `Send Messages` and `Read Message History`.
-   - Copy the install link, open it in your browser, select **Add to server** and choose your test server.
+   - Copy the install link, open it in your browser, select **Add to server**, choose your test server and follow the prompt to its end.
 
-These steps follow [Discord's documentation](https://docs.discord.com/developers/quick-start/getting-started) as read on 2026-12-29. They were not clicked through.
+The way through the portal follows [Discord's documentation](https://docs.discord.com/developers/quick-start/getting-started) as read on 2026-12-29. It was not clicked through.
 
 ## 2. Put the secrets in your shell (**not** in source)
 

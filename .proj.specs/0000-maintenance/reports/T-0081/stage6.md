@@ -124,13 +124,31 @@ It ran the three scripts with the published 0.7.2 against a fake platform of its
 | V5 | the desktop quickstart offers its tunnel to webhooks that its server does not have | fixed in the three copies; one test |
 | V6 | tests: the variable names; no promise of a reply on Google Chat's page; the docstring of `fake_platform.py` | done |
 
-**The console steps compared with public documentation, read on 2026-12-29, without an account:**
+**The console steps compared with public documentation on 2026-12-29, without an account.** The pages were fetched and searched for the steps, not read from end to end:
 
 | Page | Read | Result |
 |---|---|---|
-| LINE | "Get started with the Messaging API", "Build a bot", "Verify webhook signature", "Verify webhook URL", "Channel access token" (developers.line.biz) | V1, V2, V4; reissuing the access token can leave the old one valid for up to 24 hours: named on the page. Webhook URL, Update, Verify with empty events, Use webhook, QR code: as on the page |
+| LINE | "Get started with the Messaging API", "Build a bot", "Verify webhook signature", "Verify webhook URL", "Channel access token" (developers.line.biz) | V1, V2, V4; reissuing the access token can leave the old one valid for up to 24 hours: named on the page. Update, Verify with empty events, Use webhook, QR code: as on the page; **Edit** under Webhook URL added |
 | Telegram | "Bot Features", "Bot API" (`setWebhook`, `getWebhookInfo`, `sendMessage`), the webhook guide (core.telegram.org) | `/newbot`, the ending `bot`, `secret_token` (1 to 256 characters, the header), HTTPS: as on the page. Changed: after `/setprivacy` the bot has to be added to the group again; the quoted "SSL error" is not in the documentation, now described without a quote |
 | Discord | "Getting Started", "Gateway" (intents), "OAuth2", "Receiving and Responding" (docs.discord.com) | Reset Token, Public Key, Application ID, privileged intents: as on the page. Changed: the bot is added from the **Installation** page, where the documentation now does it; the advice to recreate the application for a new public key is gone, it is no secret |
 | Google Chat | nothing | not compared; its box says that its steps were not run |
 
 ADR-0003 has a dated note on how these pages are tested (F24), as the coordinating session agreed.
+
+## Review of the fixes after the verification
+
+One fresh `harness-reviewer`, `374a99b..1ec2e16`: no high, 4 medium, 15 low. Fixed in the commit after `1ec2e16` unless stated.
+
+| Id | Finding | Disposition |
+|---|---|---|
+| M1, L15 | no stage 8 and no coverage for the changed script | run again on the last version, see the ticket; the table is renewed |
+| M2 | the table names pages that the reviewer was not given (Discord: Gateway, OAuth2, Receiving and Responding; Telegram: webhook guide, `sendMessage`) | they were fetched and searched; the table says so now |
+| M3 | "the same login" can be read as the way of logging in | fixed: the same account |
+| M4 | no way in for the Business ID; no word on a first provider | fixed. LINE's page does not say how a new provider is made, the box on the step covers it |
+| L1, L2, L4 | Admin role; **Edit**; "before your bot" | fixed |
+| L3, L7, L8 | which steps come from documentation; two more quotes that it does not have | fixed on the three pages |
+| L5, L6 | Telegram: remove and add; Discord: Installation Contexts, the end of the prompt | fixed |
+| L9 | the outer `try` has no comment | fixed |
+| L10 | `answer()` that raises `StopIteration` may stop the worker on Python 3.10 and 3.11 | dropped: not run, rare in such a function, the same on the three pages; Python 3.12 and later turn it into another error |
+| L11, L12, L13 | tests too narrow: LINE's step, links, names of another channel | fixed |
+| L14 | the search for a promised reply is narrow | dropped: the sentence "There is no reply" is required, so such a page would contradict itself |

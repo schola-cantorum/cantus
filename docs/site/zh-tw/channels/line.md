@@ -18,10 +18,10 @@ cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。�
 
 你的 bot 就是一個 LINE 官方帳號。替這個帳號開啟 Messaging API 時，LINE 會建立對應的 channel；從 2024 年 9 月起，Developers Console 已經不能直接建立這種 channel。以下步驟是照 LINE 的文件（[開始使用](https://developers.line.biz/en/docs/messaging-api/getting-started/)、[建立 bot](https://developers.line.biz/en/docs/messaging-api/building-bot/)，英文）寫的，查閱日期是 2026-12-29。我們沒有實際點過，所以按鈕的名稱可能不一樣。
 
-1. 建立 LINE 官方帳號：先用你的 LINE 帳號或電子郵件註冊 Business ID，再填寫新帳號的表單。
+1. 建立 LINE 官方帳號。上面連結的「開始使用」頁會帶你到入口：先用你的 LINE 帳號或電子郵件註冊 Business ID，再填寫新帳號的表單。
 2. 登入 [LINE Official Account Manager](https://manager.line.biz/)，打開這個帳號，在設定裡啟用 **Messaging API**。第一次使用時，LINE 會請你填姓名和電子郵件，建立開發者帳號。
-3. 過程中要選一個 **provider**，也就是提供這個 bot 的個人或團體。請仔細選，因為帳號的 provider 之後不能更改。
-4. 用同一個登入方式進入 [LINE Developers Console](https://developers.line.biz/console/)，打開那個 provider，再打開新的 Messaging API channel，把兩個值記下來：
+3. 過程中要選一個 **provider**，也就是提供這個 bot 的個人或團體。還沒有的話，就建立一個新的。請仔細選，因為帳號的 provider 之後不能更改。
+4. 用同一個帳號登入 [LINE Developers Console](https://developers.line.biz/console/)，打開那個 provider，再打開新的 Messaging API channel，把兩個值記下來：
    - **Channel secret**（在 **Basic settings** 分頁）── 它對應到 `CANTUS_SERVE_CHANNEL_LINE_SECRET`。
    - **Channel access token (long-lived)** ── 在 **Messaging API** 分頁發一個出來，它對應到 `CANTUS_SERVE_CHANNEL_LINE_ACCESS_TOKEN`。
 
@@ -93,7 +93,7 @@ async def worker():
                     await handle(event)
                 except Exception as error:
                     report(error)
-        except Exception as error:
+        except Exception as error:  # 這個請求裡沒有 event 清單
             report(error)
 
 
@@ -175,13 +175,13 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 ## 7. 回 LINE Developers Console 設定 webhook URL
 
-回到這個 channel 的 **Messaging API** 分頁：
+回到這個 channel 的 **Messaging API** 分頁（和第 1 步一樣是照 LINE 的文件寫的，沒有實際點過）：
 
-1. 把 `https://<slug>.trycloudflare.com/channels/line` 貼進 **Webhook URL**。
+1. 按 **Webhook URL** 底下的 **Edit**，貼上 `https://<slug>.trycloudflare.com/channels/line`。
 2. 按 **Update**，再按 **Verify**。LINE 會丟一個空的 verification event 過來。
    - cantus 看到正確的 `X-Line-Signature` 就回 200；header 不見了或對不上，就回 401，body 是 `{"detail": "Authentication required"}`。Verify 過得了，就代表你的 secret 設對了。
 3. 把 **Use webhook** 切到 ON。
-4. 新的 channel 預設會開啟 **Auto-reply messages** 和 **Greeting messages**，LINE 就會搶在你的 bot 前面自動回覆。在同一個分頁，按這兩項旁邊的 **Edit** 會打開 LINE Official Account Manager，請在那裡把兩個都關掉。
+4. 新的 channel 預設會開啟 **Auto-reply messages** 和 **Greeting messages**，LINE 會替你的 bot 自動回覆。在同一個分頁，按這兩項旁邊的 **Edit** 會打開 LINE Official Account Manager，請在那裡把兩個都關掉。
 5. 用手機把這個帳號加為好友（QR code 在 **Messaging API** 分頁）。
 
 ## 8. 跟你的 bot 說話
@@ -193,7 +193,7 @@ cloudflared tunnel --url http://127.0.0.1:8765
 - **在 LINE Console 按 Verify 失敗**：多半是 `CANTUS_SERVE_CHANNEL_LINE_SECRET` 跟 channel secret 對不起來，或是 bot、tunnel 還沒跑起來。
 - **bot 加了好友卻不回話**：看跑 `bot.py` 的那個終端機。沒有出現 `POST /channels/line` 那一行，代表訊息沒有送到，請檢查 webhook URL 和 **Use webhook**。有出現卻沒有回覆，請先看下一點，再確認 Auto-reply 和 Greeting 都已經在 LINE Official Account Manager 關掉了。
 - **`One message got no reply: ...`**：bot 會繼續跑，但不會再重試這則訊息。`ChannelSendError` 代表 LINE 對這個回覆回了錯誤，常見的原因：reply token 過期了（它的效期很短，訊息排隊等前一則處理完的時間也算在內）、channel access token 設錯，或是回覆是空的或太長。自我測試和 Verify 都不會檢查 access token。名稱裡有 `Connect` 或 `Timeout` 時，通常是連不到 LINE，或是連不到你的 `answer()` 呼叫的模型或服務，也可能是對方太久沒有回應。其他名稱多半是你自己的程式出錯：先停掉 bot，在同一個終端機裡照第 4 步單獨呼叫 `answer()`，並換成出錯的那句話。這一行只印出錯誤的種類，因為完整內容可能含有 secret。
-- **不小心把 secret commit 出去了**：馬上到 LINE Developers Console 換掉它，你需要這個 channel 的 Admin 權限。Access token：在 **Messaging API** 分頁發一個新的 long-lived token。LINE 可以讓舊的再有效最多 24 小時，請不要這樣選。Channel secret：在 **Basic settings** 分頁按 **Issue** 就會產生新的，舊的隨即失效。接著照第 2 步設好新的值，再重新啟動 bot。
+- **不小心把 secret commit 出去了**：馬上到 LINE Developers Console 換掉它。Access token：在 **Messaging API** 分頁發一個新的 long-lived token。LINE 可以讓舊的再有效最多 24 小時，請不要這樣選。Channel secret：在 **Basic settings** 分頁按 **Issue** 就會產生新的，舊的隨即失效；這需要這個 channel 的 Admin 權限。接著照第 2 步設好新的值，再重新啟動 bot。
 
 ## 下一步
 

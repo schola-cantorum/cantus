@@ -19,17 +19,18 @@ cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。�
 
 1. 進 [Discord Developer Portal](https://discord.com/developers/applications)，**New Application** → 取個名字（例如 `cantus-echo-bot`）。
 2. 進到 application 詳細頁，記下三個值：
-   - **Application ID**（**General Information** tab）── 這是 `CANTUS_SERVE_CHANNEL_DISCORD_APPLICATION_ID`。它是**公開值**，不是 secret。
+   - **Application ID**（**General Information** tab）── 這是 `CANTUS_SERVE_CHANNEL_DISCORD_APPLICATION_ID`。它是**公開值**，bot 的 install link 裡就有，不是 secret。
    - **Public Key**（同一頁稍下） ── 64 字元的 hex 字串。這是 `CANTUS_SERVE_CHANNEL_DISCORD_PUBLIC_KEY`；cantus 啟動時一定要有它，不過這份教學用不到：它的用途是驗證走 HTTP 送來的 slash command（見[說明](#_6-slash-command-和按鈕)）。
 3. 切到 **Bot** tab：
    - 點 **Reset Token** 拿到 bot token（只會顯示一次） ── 這是 `CANTUS_SERVE_CHANNEL_DISCORD_BOT_TOKEN`。**真正的 secret，外洩等於別人可以用你的 bot 身分。**
    - 在 **Privileged Gateway Intents** 區開啟 **MESSAGE CONTENT INTENT**。cantus 預設會要求這個 intent；沒開的話，Discord 會拒絕連線（`4014`），bot 不會上線。`GUILDS`、`GUILD_MESSAGES` 與 `DIRECT_MESSAGES` 是非 privileged，預設就開。
 4. 切到 **Installation**：
+   - 在 **Installation Contexts** 確認已經選了 **Guild Install**。
    - 在 **Install Link** 選 **Discord Provided Link**。
    - 在 **Default Install Settings** 的 **Guild Install** 加上 `bot` 這個 scope。這時會出現 **Permissions** 選單，請選 `View Channels`、`Send Messages`、`Read Message History`。
-   - 複製 install link，貼到瀏覽器打開，選 **Add to server**，再選你的測試伺服器。
+   - 複製 install link，貼到瀏覽器打開，選 **Add to server**，再選你的測試伺服器，照畫面做到最後。
 
-這些步驟是照 [Discord 的文件](https://docs.discord.com/developers/quick-start/getting-started)（英文）寫的，查閱日期是 2026-12-29。我們沒有實際點過。
+在 portal 裡的操作順序是照 [Discord 的文件](https://docs.discord.com/developers/quick-start/getting-started)（英文）寫的，查閱日期是 2026-12-29。我們沒有實際點過。
 
 ## 2. 把 secrets 放進 shell（**不要**寫進 source）
 

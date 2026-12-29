@@ -18,10 +18,10 @@ The script was tried on macOS and Linux against a stand-in for LINE on the same 
 
 Your bot is a LINE Official Account. LINE makes the channel for it when you switch on the Messaging API for that account; since September 2024 the Developers Console no longer creates such channels itself. These steps follow LINE's documentation ([getting started](https://developers.line.biz/en/docs/messaging-api/getting-started/), [building a bot](https://developers.line.biz/en/docs/messaging-api/building-bot/)) as read on 2026-12-29. They were not clicked through, so a button may have another name.
 
-1. Create a LINE Official Account: register for a Business ID with your LINE account or an email address, then fill in the form for the new account.
+1. Create a LINE Official Account. LINE's page "getting started", linked above, leads you there: register for a Business ID with your LINE account or an email address, then fill in the form for the new account.
 2. Log in to the [LINE Official Account Manager](https://manager.line.biz/), open the account and switch on the use of the **Messaging API** in its settings. The first time, LINE asks for a name and an email address for a developer account.
-3. On the way you select a **provider**: the person or group that offers the bot. Choose carefully, because you cannot change the provider of an account afterwards.
-4. Log in to the [LINE Developers Console](https://developers.line.biz/console/) with the same login, open that provider and then the new Messaging API channel. Note two values:
+3. On the way you select a **provider**: the person or group that offers the bot. If you have none yet, make a new one. Choose carefully, because you cannot change the provider of an account afterwards.
+4. Log in to the [LINE Developers Console](https://developers.line.biz/console/) with the same account, open that provider and then the new Messaging API channel. Note two values:
    - **Channel secret** (on the **Basic settings** tab) — this becomes `CANTUS_SERVE_CHANNEL_LINE_SECRET`.
    - **Channel access token (long-lived)** — issue one on the **Messaging API** tab. This becomes `CANTUS_SERVE_CHANNEL_LINE_ACCESS_TOKEN`.
 
@@ -93,7 +93,7 @@ async def worker():
                     await handle(event)
                 except Exception as error:
                     report(error)
-        except Exception as error:
+        except Exception as error:  # the request holds no list of events
             report(error)
 
 
@@ -175,9 +175,9 @@ Run it in a terminal of its own; it keeps running, like the bot. `cloudflared` p
 
 ## 7. Set the webhook URL back in the LINE Developers Console
 
-On the channel's **Messaging API** tab:
+On the channel's **Messaging API** tab (from LINE's documentation as well, like step 1, and not clicked through):
 
-1. Paste `https://<slug>.trycloudflare.com/channels/line` into **Webhook URL**.
+1. Click **Edit** under **Webhook URL** and paste `https://<slug>.trycloudflare.com/channels/line`.
 2. Click **Update**, then **Verify**. LINE sends an empty verification event.
    - When cantus sees a correct `X-Line-Signature` it returns 200; when the header is missing or doesn't match it returns 401 with `{"detail": "Authentication required"}`. A passing Verify means your secret is correct.
 3. Toggle **Use webhook** to ON.
@@ -193,7 +193,7 @@ Message the bot from the LINE app on your phone. Within a few seconds you should
 - **Verify fails in the LINE Console**: usually `CANTUS_SERVE_CHANNEL_LINE_SECRET` doesn't match the channel secret, or the bot or the tunnel isn't running yet.
 - **The bot is friended but doesn't respond**: look at the terminal that runs `bot.py`. If no `POST /channels/line` line appears, the message did not arrive: check the webhook URL and **Use webhook**. If one appears and no reply follows, look for the next point, then check that Auto-reply and Greeting are both off in the LINE Official Account Manager.
 - **`One message got no reply: ...`**: the bot goes on, but it does not try this message again. `ChannelSendError` means that LINE answered the reply with an error: usually the reply token had expired (it is valid for a short time only, also while the message waits for an earlier one), the channel access token is wrong, or the reply is empty or too long. The self-test and Verify do not check the access token. A name with `Connect` or `Timeout` in it usually means that LINE, or the model or service that your `answer()` calls, could not be reached or took too long. Any other name is most likely an error in your own code: stop the bot, and in the same terminal call your `answer()` as in step 4, with the text that failed. The line names only the kind of error, because the full text can hold a secret.
-- **You committed a secret by accident**: replace it right away in the LINE Developers Console; you need the Admin role for the channel. The access token: issue a new long-lived one on the **Messaging API** tab. LINE lets you keep the old one valid for up to 24 hours; do not. The channel secret: **Issue** on the **Basic settings** tab makes a new one, and the old one stops working. Then set the new value as in step 2 and start the bot again.
+- **You committed a secret by accident**: replace it right away in the LINE Developers Console. The access token: issue a new long-lived one on the **Messaging API** tab. LINE lets you keep the old one valid for up to 24 hours; do not. The channel secret: **Issue** on the **Basic settings** tab makes a new one, and the old one stops working; this needs the Admin role for the channel. Then set the new value as in step 2 and start the bot again.
 
 ## Next steps
 
