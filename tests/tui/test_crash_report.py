@@ -24,6 +24,7 @@ import pytest
 
 pytest.importorskip("textual")
 
+from rich.segment import Segments
 from rich.traceback import Traceback
 from textual.app import App
 from textual.css.tokenizer import TokenError
@@ -506,12 +507,17 @@ def test_an_exception_that_a_program_shows_is_no_crash(monkeypatch: pytest.Monke
     monkeypatch.setattr(app, "_close_messages_no_wait", lambda: None)
     drawn = type("Drawn", (Exception,), {"__rich__": lambda self: "a drawing"})
     app.panic(drawn())
-    assert app.return_code == 2 and app._exit_renderables == app.error_console.allowed  # type: ignore[attr-defined]
+    [said] = app.error_console.allowed  # type: ignore[attr-defined]
+    assert app.return_code == 2 and app._exit_renderables == [said]
+    assert isinstance(said, Segments) and "a drawing" in "".join(part.text for part in said.segments)
 
 
 @pytest.mark.parametrize("more", [{}, {"_stack_offset": 2}])
-def test_the_log_of_a_program_names_its_own_line(more: dict[str, int], capsys: pytest.CaptureFixture[str]) -> None:
+def test_the_log_of_a_program_names_its_own_line(
+    more: dict[str, int], capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
     """Row 17b, review of the fixes: or the line of its caller, as Rich does."""
+    monkeypatch.setenv("COLUMNS", "200")
 
     def says() -> None:
         _crash.LastWords().log("x", **more)
@@ -537,7 +543,8 @@ def test_the_line_in_place_of_a_log_does_not_need_stderr(monkeypatch: pytest.Mon
 
 def test_an_app_that_has_crashed_does_not_start_again(cases: Cases) -> None:
     """Contract list, 10."""
-    assert cases("message", "the app", "again").out == "status 1\nstatus 1\n"
+    ended = cases("message", "the app", "again")
+    assert ended.out == "status 1\nstatus 1\n" and ended.err.count("Traceback") == 1
 
 
 def test_a_result_from_before_the_crash_stays(cases: Cases) -> None:
