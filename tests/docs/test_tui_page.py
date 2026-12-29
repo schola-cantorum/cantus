@@ -236,3 +236,86 @@ def test_the_page_says_what_an_https_server_can_still_do(page: str, sentence: st
 def test_the_page_says_what_can_still_happen_when_a_python_program_ends(page: str, sentences: str) -> None:
     """T-0080, row 12."""
     assert sentences in (_ROOT / page).read_text(encoding="utf-8").splitlines()
+
+
+# Every line with NO_PROXY, by how it begins: is it about a server on this computer and `cantus tui`, or about `curl`?
+_NO_PROXY = {
+    "docs/site/tui.md": {
+        "A server started with `--auth-mode bearer`": "tui",
+        "| `cantus tui: error: the proxy settings": "tui",
+        "| `— down (server unreachable)` |": "tui",
+        "| `/introspection timed out` |": "tui",
+        "| `/introspection sent a compressed response` |": "tui",
+        "The TUI cannot show what it left out": "curl",
+        "> - **On the screen.**": "tui",
+        "> - **To a proxy.**": "tui",
+    },
+    "docs/site/zh-tw/tui.md": {
+        "如果 server 像[桌面版 quickstart]": "tui",
+        "| `cantus tui: error: the proxy settings": "tui",
+        "| `— down (server unreachable)` |": "tui",
+        "| `/introspection timed out` |": "tui",
+        "| `/introspection sent a compressed response` |": "tui",
+        "TUI 沒辦法顯示被省略的部分": "curl",
+        "> - **顯示在畫面上。**": "tui",
+        "> - **送到 proxy。**": "tui",
+    },
+    "docs/quickstart-desktop.md": {"If your computer uses a proxy": "tui"},
+    "docs/site/quickstart-desktop.md": {"If your computer uses a proxy": "tui"},
+    "docs/site/zh-tw/quickstart-desktop.md": {"如果你的電腦有用 proxy": "tui"},
+    "docs/site/protocols/serve.md": {
+        "The calls that carry a token use": "curl",
+        "| `cantus serve: error: the proxy settings": "serve",
+    },
+    "docs/site/zh-tw/protocols/serve.md": {
+        "帶 token 的呼叫用": "curl",
+        "| `cantus serve: error: the proxy settings": "serve",
+    },
+    "llms.txt": {"The read-only terminal dashboard": "tui"},
+}
+
+
+@pytest.mark.parametrize("page", list(_NO_PROXY))
+def test_what_a_page_says_of_no_proxy_names_the_version(page: str) -> None:
+    """T-0086, row 22. From 0.7.3 on the TUI needs it for another computer only; `curl` always does."""
+    kinds = _NO_PROXY[page]
+    lines = [line for line in (_ROOT / page).read_text(encoding="utf-8").splitlines() if "NO_PROXY" in line]
+    found = [next((start for start in kinds if line.startswith(start)), line[:80]) for line in lines]
+    assert found == list(kinds), "a line that nobody has sorted, or one that is gone"
+    for line, start in zip(lines, found, strict=True):
+        if kinds[start] == "tui":
+            assert "0.7.2" in line and "0.7.3" in line, start
+        elif kinds[start] == "curl":  # whole by itself: what the pages say of the TUI does not hold for it
+            assert "NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1" in line, start
+            assert "To a proxy" not in line and "「送到 proxy」" not in line, start
+
+
+@pytest.mark.parametrize(
+    ("page", "sentences"),
+    [
+        (
+            _PAGES[0],
+            [
+                "From version 0.7.3 on, `localhost` means `127.0.0.1` first",
+                "a program on `[::1]` still gets the token as long as every attempt of the TUI at `127.0.0.1` was refused",
+                "one refresh takes about 8 seconds",
+                "write `http://[::1]:8765`",
+                "`ssh -L`",
+            ],
+        ),
+        (
+            _PAGES[1],
+            [
+                "從 0.7.3 起，`localhost` 代表先連 `127.0.0.1`",
+                "只要 TUI 對 `127.0.0.1` 的嘗試都被拒絕，`[::1]` 上的程式仍會收到 token",
+                "更新一次約 8 秒",
+                "寫 `http://[::1]:8765`",
+                "`ssh -L`",
+            ],
+        ),
+    ],
+)
+def test_the_page_says_what_localhost_means(page: str, sentences: list[str]) -> None:
+    """T-0086, row 23: the points that the committee and the readings ask for."""
+    text = (_ROOT / page).read_text(encoding="utf-8")
+    assert [one for one in sentences if one not in text] == []
