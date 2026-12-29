@@ -39,5 +39,5 @@ Opus 5.5，比 reviewer 高一級。`claude-orchestration.md` 的角色表和說
 - 2026-12-05: `python3 scripts/verify-project.py` PASS (static checks only).
 - 2026-12-05: stage 8 not yet run: needs a new Claude Code session.
 - 2026-12-29: **stage 8 is met by run 4 of T-0050** (`.proj.specs/0000-maintenance/reports/T-0050/stage8.txt`, "RUN 4", 2026-12-23), so it was not run again. Surface: Claude Code 2.1.354 in the desktop app, a session started
-  after the main checkout had this change, no `model` or `effort` argument. The transcript of the delegation to `harness-challenger` was read again on 2026-12-29: `effort` is `xhigh` in all four of its answers, the model is `claude-opus-5-6`, and it ended by returning its result.
+  after the main checkout had this change, no `model` or `effort` argument. The transcript of the delegation to `harness-challenger` was read again on 2026-12-29: `effort` is `xhigh` in both of its answers (four records), the model is `claude-opus-5-6`, and it ended by returning its result.
   T-0050 had moved the model from Opus 5.5 to 5.6 in between; the effort is what this ticket changed, and the role file on `main` still says `xhigh`.
