@@ -49,3 +49,22 @@ A program that calls `main()`, `run_tui()` or `IntrospectionClient` itself is ne
   - Ctrl+C is ignored for that 0.1 s; after it, it ends the process at once (not in the CHANGELOG).
   - The console script's target is `cantus.cli:_command`. A program that runs it, or `cantus` with `runpy`, in its own process can be ended. The user: no change of a public interface.
   - Unchanged: `main()`, `run_tui()`, `IntrospectionClient`; the risk that they keep is written down for the first time.
+- **Stage 5 coverage report**
+
+  | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
+  |---|---|---|---|---|
+  | `cantus tui` in a console, rows 1 and 2 | `tests/tui/test_leaving.py`, in CI on three systems with 3.10 and 3.13 | red on `7246102`; one mutation caught | A1, A4 | - |
+  | `cantus.cli._command` and what it calls, rows 3 to 9, 14 to 17 | `test_leaving.py` (24 more), on the same systems | every line and branch but those below; 32 mutations caught, one of them only on Python before 3.13 | A1, A2, A4 | the last lines for a `KeyboardInterrupt` and one `return`: the process ends before coverage is written; row 4 and a mutation show the first |
+  | `main()`, `run_tui()`, `IntrospectionClient`, row 10 | `test_leaving.py` | 4 mutations caught | A3 | - |
+  | `cantus serve`, row 11b | `tests/cli/test_exit_codes.py` | one mutation caught | A3 | - |
+  | both pages, row 12 | `tests/docs/test_tui_page.py` | red before the pages | A5 | the prose, row 13, is judged in the reviews |
+
+  38 mutations and three controls on one computer: `reports/T-0080/mutations.txt`. Red: `red-green.txt`.
+- Stage 6: `reports/T-0080/stage6.md`, with three reviews of the fixes. Stage 7: `review/security-T-0080.md`, nothing of medium severity or above; two LOW, both repaired. No finding is open.
+- **Stage 8** (`reports/T-0080/stage8/README.md`): the installed wheel of `b127964` on Linux, macOS and Windows, 3.10 and 3.13: with OpenSSL at work the new build never went into Python's clean-up, the old one each time. 300 exits on Linux with 3.13: none crashed.
+- **Costs and risks that are accepted,** to be named when the merge is asked for:
+  - `cantus tui` ends up to 0.1 s later, only when TLS is still worked on. That needs a server or proxy with a very costly exchange (8192 bits or more in the measurements); with usual servers it was never seen. If a screenshot is being saved then, up to 5 s more.
+  - In that case `atexit` functions of other packages do not run, for example those of a coverage tool. A hostile server can bring that about; nothing of cantus depends on it.
+  - The cause was not found. A crash before `main()` returns would not be avoided.
+  - Python programs that call `main()`, `run_tui()` or the client keep the risk. It was seen once in 95 exits in CI, and not in 300 more. CI does not look for it any more (committee, 5 to 0).
+  - An installed `cantus` script imports the private name `cantus.cli._command`; the name has to stay.
