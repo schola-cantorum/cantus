@@ -2,7 +2,7 @@
 id: T-0083
 title: The test of Ctrl-C on cantus serve waits for the server instead of a fixed time and port
 epic: 0000-maintenance
-status: processing
+status: review
 blocked_by: []
 lightweight_reason: Tests only; nothing under cantus/, no workflow and no dependency declaration, so stage 7 does not run.
 ---

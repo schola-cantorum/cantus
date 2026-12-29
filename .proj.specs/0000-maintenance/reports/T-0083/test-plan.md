@@ -1,7 +1,9 @@
 # T-0083 test plan
 
 Ticket: `.proj.tickets/0000-maintenance/T-0083-interrupt-tests-without-luck.md` (lightweight path; stage 7 does not run).
-Status: **proposed, not settled.** No test is written yet.
+Status: **settled on 2026-12-29 by the committee that the user named; the user has not read it.** One member approved the plan as it stood
+(`956b0a7`), four with changes; the changes are worked in and marked "settlement". Record, committed with T-0082:
+`.proj.specs/_reports/committee-2026-12-29-t-0082-t-0083/`.
 
 **Who settles it.** The committee of five models, through the coordinating session. Question to the user, 2026-12-29:
 「要核准合入 PR 134（`ae76df9`），並且九題都照建議嗎？」, row 3: 「之後才開的票，測試計畫也由委員會審定，到 epic 0003 開始為止」.
@@ -26,16 +28,16 @@ two repairs (free port, wait for an answer), that the test must still fail when 
 
 | # | Kind | Seam | Test intent | Criterion | Boundary conditions |
 |---|---|---|---|---|---|
-| 1 | R | the `cantus serve` command as a process | SIGINT after the first answer ends the server with status 0 | 1 | `--port 0`, so no other program can take the port; the port is read from uvicorn's line, then `GET /tools` must be 200 (no proxy). Limits: 60 s to answer, 30 s to end; at a limit the process is killed and the test fails with its stderr. Red today: slow start; port 18081 held by another program |
-| 2 | R | the same test | The server starts with SIGINT as a terminal gives it, however the tests were started | 1, 2 | red today: with SIGINT ignored in the test run and a slow start the server does not end. The test puts its own setting back |
-| 3 | G | the same test | The end is a clean shutdown, of a server that was alive | 2 | the process is still running right before the signal; stderr has `Application shutdown complete.` and no `Traceback` |
-| 4 | R | `cantus.cli.main` with `--auth-mode bearer` | The settings are a `Settings` of the module as it is now | 3 | red today in the order `tests/serve`, `tests/cli`. The class is looked up in the test, not at import |
+| 1 | R | the `cantus serve` command as a process | SIGINT after the first answer ends the server with status 0 | 1 | `--port 0`, so no other program can take the port; the port is read from uvicorn's line, then `GET /tools` must be 200 (no proxy). Limits: 60 s to answer, 30 s to end; at a limit the process is killed and the test fails with its stderr. *Settlement:* no `CANTUS_SERVE_*` variable of the test run reaches the process. Red today: slow start; port 18081 held by another program |
+| 2 | R | the same test | The server starts with SIGINT as a terminal gives it, however the tests were started | 1, 2 | *Settlement:* red once row 1 is done: in a test run that ignores SIGINT, a `cantus serve` that lets `KeyboardInterrupt` out passes; it must fail. The test puts its own setting back |
+| 3 | G | the same test | The end is a clean shutdown, of a server that was alive | 2 | *settlement:* 1 s after the first 200 a second `GET /tools` is 200 too, the process is running and stderr has no `Shutting down`; only then the signal. After it, stderr has `Application shutdown complete.` and no `Traceback` |
+| 4 | R | `cantus.cli.main` with `--auth-mode bearer` | The settings are a `Settings` of the module as it is now | 3 | red today in the order `tests/serve`, `tests/cli`. *Settlement:* `Settings` and `AuthMode` are looked up in the test, not at import, and the mode is compared with `is AuthMode.BEARER` |
 
 **Mutations for rows 1 to 3**, in `cantus/cli.py` around `uvicorn.run`, each with a control, and each with SIGINT default and ignored in the test run:
 `KeyboardInterrupt` gets out; SIGINT ends with 130; SIGINT is ignored; `os._exit(0)` on
-SIGINT; the server ends by itself after the first answer, with status 0; a traceback is printed and the status is 0. For row 4: `main` hands over a plain object instead of `Settings`.
+SIGINT; the server ends by itself after the first answer, with status 0 (*settlement:* also through uvicorn's own shutdown, 10 runs, each must fail); a traceback is printed and the status is 0. For row 4: `main` hands over a plain object instead of `Settings`; *settlement:* the text `bearer` as the mode.
 
-**Stage 8.** The changed test is itself a run of the real process. Beyond the suite: 20 runs in a row, 10 of them with every core busy; CI on Linux.
+**Stage 8.** The changed test is itself a run of the real process. Beyond the suite: 20 runs in a row, 10 of them with every core busy; CI on Linux. *Settlement:* the same check once with the installed wheel, outside the checkout.
 
 ## Other tests that start a process
 
@@ -55,3 +57,15 @@ All others run a command to its end and use no port. `tests/cli/test_serve_allow
   A test for Windows needs a CI job, so a ticket of its own, if epic 0003 wants one.
 - SIGTERM, a second Ctrl-C, and Ctrl-C while a tool runs or a channel is connected: behaviour that epic 0003 decides.
 - Four test modules in `tests/serve` go on reloading `cantus.config` (`test_config.py`, `test_security.py`, `test_dashboard.py`, `test_introspection.py`). Row 4 repairs the one test that fails from it.
+
+# Coverage report (provisional)
+
+| Seam | Tests | Measured coverage | Criterion | Uncovered, and why |
+|---|---|---|---|---|
+| `cantus serve` and SIGINT (1) | 1 | passes with a start that is 3 s slower, and with port 18081 held by another program while `CANTUS_SERVE_PORT` and `CANTUS_SERVE_AUTH_MODE=bearer` are set in the shell; the old test failed in the first two | 1 | – |
+| the same (2, 3) | the same | with row 1 alone, `KeyboardInterrupt` that gets out passed in a test run that ignores SIGINT, and so did `os._exit(0)` and a traceback with either setting. Now seven mutations, each with both settings, are caught: `mutations.txt` | 2 | a server that ends by itself more than 1 s after an answer |
+| `--auth-mode bearer` (4) | 1 | red after `tests/serve/test_config.py`, green after it and alone; two mutations caught: `mutations_row4.txt` | 3 | – |
+
+**Stage 8**, macOS arm64, Python 3.13.14, uvicorn 0.58.0; the test is itself a run of the real command.
+- 10 runs in a row, load about 23 from other work on the computer: 10 passed. 10 runs with 8 processes that keep the 8 cores busy to the end, two at a time: 10 passed, 9 to 12 s each.
+- The wheel of `7246102`, installed with `serve` in a fresh environment, and the test files in a folder outside the checkout: `cantus` comes from `site-packages`, 1 passed.

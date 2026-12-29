@@ -15,7 +15,7 @@ from contextlib import redirect_stderr
 import pytest
 
 from cantus.cli import _AUTH_MODE_CLI_VALUES, main
-from cantus.config import AuthMode, Settings
+from cantus.config import AuthMode
 
 
 def test_cli_values_are_the_enum_values():
@@ -79,9 +79,12 @@ def test_bearer_kebab_maps_to_bearer_enum(monkeypatch):
         ]
     )
     assert rc == 0
+    # Looked up now: tests that reload `cantus.config` leave other classes there than this module imported.
+    from cantus.config import AuthMode, Settings
+
     settings = captured["settings"]
     assert isinstance(settings, Settings)
-    assert settings.auth_mode == AuthMode.BEARER
+    assert settings.auth_mode is AuthMode.BEARER
 
 
 def test_api_key_kebab_maps_to_api_key_enum(monkeypatch):
