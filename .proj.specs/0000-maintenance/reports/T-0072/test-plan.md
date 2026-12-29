@@ -3,8 +3,14 @@
 Ticket: `.proj.tickets/0000-maintenance/T-0072-python-versions-and-package-drift-in-ci.md` (lightweight path; stage 7 runs).
 Status: **not approved yet; no test is written.** Second version, 2026-12-29. The committee of five models accepted the first one
 with changes (record: `.proj.specs/_reports/committee-2026-12-29-t-0072/`, lands with T-0084); they are worked in. It also decided
-the two choices the first version left open: `HEAD` goes to T-0084, which lands first, and only 3.13 is declared. That is not
+the two choices the first version left open: `HEAD` goes to T-0084, which lands first, and only 3.13 is declared. That was not
 the approval of this plan.
+
+**Who settles it.** The user gave the approval of the test plans to the committee of five models. Question, 2026-12-29:
+「要啟動這四個 session，並讓委員會審定 epic 0003 之前各票（包括 T-0084 和 T-0072）的測試計畫嗎？」 Answer: 「啟動，由委員會審定」.
+Relayed by the coordinating session; it holds for the tickets before epic 0003. The user has not read this plan. The same committee
+asked for changes to the first version, which are worked in here; the user named it after that.
+What stays with the user (workflow.md, stage 5): the merge, and whether the install pages change now or after the term.
 
 ## Measured before the plan (2026-12-29, `2580608`, macOS arm64)
 
