@@ -50,11 +50,13 @@ condition for declaring a version. A part that is marked *proposed* has no such 
   recommend Python 3.13 now?"), with rule 2, both options and their costs, and that environments with 3.10 to 3.12 go on working. The
   answer: 「現在改」 ("Change it now"). Directly before the question they were told: 「離開 TUI 的偶發當機在 3.12 和 3.13 都出現過，所以不影響這個選擇；
   修正會隨 0.7.3 發佈。」 ("The rare crash on leaving the TUI has been seen on both 3.12 and 3.13, so it does not bear on this choice; the repair
-  comes with 0.7.3.") 0.7.2 can meet that crash on Linux, and no repair was released on that day. This file reads it as an answer for this one change, so rule 2 holds for the later ones.
+  comes with 0.7.3.") 0.7.2 can meet that crash on Linux, and no repair was released on that day. Question, sentence and answer were relayed by the coordinating session. This file
+  reads 「現在改」 as an answer for this one change, so rule 2 holds for the later ones.
 
 ## Enforcement
 
-The maintainer checks rules 1 and 2 before a minor release and before the recommended version changes. *Proposed:* the agent that prepares the
+The maintainer checks rules 1 and 2 before a minor release and before the recommended version changes (settled with T-0072's plan by the
+committee, 2026-12-29). *Proposed:* the agent that prepares the
 release looks up which versions upstream has ended and what Colab's files name, and reports it with the items of
 [ADR-0013](0013-release-gate.md). Nothing does this by itself. `tests/test_guardrail_config.py` keeps the files in step: the
 minimum is tested, and what is declared is tested and may not fail.

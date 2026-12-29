@@ -60,3 +60,6 @@ Their fixes (`4457be6`) were read once more: no P0, no P1, 2 P2, both wording ("
 | `cantus/__main__.py` in the path filter is not run there | kept, reason in the ticket |
 | A page could name 3.12 as a way out when 3.13 cannot be downloaded | dropped: a second command for a rare case makes the first step longer |
 | No coverage report and no record of stage 8 for this round | written |
+
+**Review of these fixes** (`c68cde7`; one fresh context): no P0, 1 P1, 4 P2, all fixed: the CHANGELOG could be read as if `runtime` worked nowhere, and left out `openhands`; the
+maintainer's duty had no source; the ADR did not say that the user's words were relayed; "can stay as it is" had no limit in time; a colon in `llms.txt` stood in the wrong place.

@@ -27,7 +27,7 @@ In Cantus, your code IS the chant — every `Tool`, `Memory`, and `Agent` is a v
 
 ## Install
 
-Python 3.13 is recommended; 3.10 or newer works, but some dependencies no longer publish security fixes for 3.10. A project that already runs with 3.10 to 3.12 can stay as it is. The commands use [`uv`](https://docs.astral.sh/uv/) ([how to install it](https://docs.astral.sh/uv/getting-started/installation/)), which downloads 3.13 when your computer does not have it. Open a terminal in an empty folder for your project and create a virtual environment there:
+Python 3.13 is recommended; 3.10 or newer works, but some dependencies no longer publish security fixes for 3.10. A project that already runs with 3.10 to 3.12 can stay as it is for now. The commands use [`uv`](https://docs.astral.sh/uv/) ([how to install it](https://docs.astral.sh/uv/getting-started/installation/)), which downloads 3.13 when your computer does not have it. Open a terminal in an empty folder for your project and create a virtual environment there:
 
 ```bash
 uv venv --python 3.13

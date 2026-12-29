@@ -125,28 +125,28 @@ control | 102 passed in 3.56s
     failed: test_no_workflow_keeps_the_checkout_credentials[test.yml] - assert ['checkout: j...ials: false`'] == []
 not as expected: 0
 
-# Rows 9 to 11, commit 4b06236: tests/docs/test_quickstart_environment.py and tests/test_distribution_config.py
-control | 44 passed, 2 deselected in 3.31s
-9 3.13 not declared | 1 failed, 43 passed, 2 deselected in 1.88s
-    failed: test_the_classifiers_name_the_pythons_that_passed_their_checks
-9 3.14 declared | 1 failed, 43 passed, 2 deselected in 2.38s
-    failed: test_the_classifiers_name_the_pythons_that_passed_their_checks
-10 quickstart: no version | 2 failed, 42 passed, 2 deselected in 2.96s
+# Rows 9 to 11, commit c68cde7: tests/docs/test_quickstart_environment.py and tests/test_distribution_config.py
+control | 44 passed, 2 deselected in 0.63s
+9 3.13 not declared | 1 failed, 43 passed, 2 deselected in 0.55s
+    failed: test_the_classifiers_name_3_13_and_nothing_newer
+9 3.14 declared | 1 failed, 43 passed, 2 deselected in 0.43s
+    failed: test_the_classifiers_name_3_13_and_nothing_newer
+10 quickstart: no version | 2 failed, 42 passed, 2 deselected in 0.50s
     failed: test_the_environment_exists_and_is_active_before_the_first_install[docs/site/quickstart-agent.md]
     failed: test_the_environment_is_made_with_the_python_that_is_recommended[docs/site/quickstart-agent.md]
-10 quickstart, zh-tw: 3.14 | 2 failed, 42 passed, 2 deselected in 2.65s
+10 quickstart, zh-tw: 3.14 | 2 failed, 42 passed, 2 deselected in 1.16s
     failed: test_the_environment_exists_and_is_active_before_the_first_install[docs/site/zh-tw/quickstart-providers.md]
     failed: test_the_environment_is_made_with_the_python_that_is_recommended[docs/site/zh-tw/quickstart-providers.md]
-10 README: no version | 1 failed, 43 passed, 2 deselected in 1.91s
+10 README: no version | 1 failed, 43 passed, 2 deselected in 0.61s
     failed: test_the_environment_is_made_with_the_python_that_is_recommended[README.md]
-10 README, zh-TW: made after the install | 1 failed, 43 passed, 2 deselected in 2.00s
+10 README, zh-TW: made after the install | 1 failed, 43 passed, 2 deselected in 0.44s
     failed: test_the_environment_is_made_with_the_python_that_is_recommended[README.zhTW.md]
-11 README: the old advice comes back | 1 failed, 43 passed, 2 deselected in 2.57s
+11 README: the old advice comes back | 1 failed, 43 passed, 2 deselected in 0.30s
     failed: test_the_page_says_which_python_and_why_not_3_10[README.md]
-11 quickstart: 3.10 no longer said to work | 1 failed, 43 passed, 2 deselected in 1.70s
+11 quickstart: 3.10 no longer said to work | 1 failed, 43 passed, 2 deselected in 0.44s
     failed: test_the_page_says_which_python_and_why_not_3_10[docs/site/quickstart-agent.md]
-11 quickstart, zh-tw: no reason against 3.10 | 1 failed, 43 passed, 2 deselected in 1.60s
+11 quickstart, zh-tw: no reason against 3.10 | 1 failed, 43 passed, 2 deselected in 0.37s
     failed: test_the_page_says_which_python_and_why_not_3_10[docs/site/zh-tw/quickstart-providers.md]
-11 README, zh-TW: no recommendation | 1 failed, 43 passed, 2 deselected in 1.97s
+11 README, zh-TW: no recommendation | 1 failed, 43 passed, 2 deselected in 0.53s
     failed: test_the_page_says_which_python_and_why_not_3_10[README.zhTW.md]
 not as expected: 0
