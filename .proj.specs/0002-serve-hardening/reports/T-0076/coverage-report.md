@@ -4,13 +4,15 @@ macOS arm64, on `d265473`. "New" is Python 3.13.14 with FastAPI 0.170.1, httpx 0
 
 | Rows | Seam | Tests | Measured coverage | Criterion | Uncovered, and why |
 |---|---|---|---|---|---|
-| 1, 2, 3, 4 | the command and an application in processes of their own; `http_client()` | `tests/serve/test_no_secret_in_messages.py` | `_outbound.py` 100 % with branches | A1 | the proxy settings of Windows and macOS themselves: read, not run |
-| 5 to 8 | `GatewayClient` and its log | `tests/serve/channels/test_realtime_messages.py`; the tests of T-0066 and T-0067, unchanged | COV_RT | A2, A4 | the five cases with the real library are skipped where `websockets` is older than 15 |
+| 1, 2, 3, 4 | the command and an application in processes of their own; `http_client()` | `tests/serve/test_no_secret_in_messages.py` | `_outbound.py` 94 % with branches in process; the line for the certificates and the filter's way past a record without arguments are the rest, the first is reached in a process of its own | A1 | the proxy settings of Windows and macOS themselves: read, not run |
+| 5 to 8 | `GatewayClient` and its log | `tests/serve/channels/test_realtime_messages.py`; the tests of T-0066 and T-0067, unchanged | `_realtime.py` 93 % with branches; every new line | A2, A4 | the five cases with the real library are skipped where `websockets` is older than 15 |
 | 9, 10, 11 | `send()` and the log of httpx, against loopback | `tests/serve/channels/test_outgoing_tokens.py` | `line.py` and `discord.py`: every changed line | A3, A4 | - |
-| 12, 12b, 12c, 13 | `connect()` in a process of its own; the subscriber; the access token | `tests/serve/channels/test_googlechat_messages.py` | COV_GC | A2, A3, A4 | `send()` of Google Chat stops earlier today, because `serve()` does not give this channel its client; so row 13 is tested at the token |
+| 12, 12b, 12c, 13 | `connect()` in a process of its own; the subscriber; the access token | `tests/serve/channels/test_googlechat_messages.py` | `googlechat.py` 93 %, `_googlechat_internals.py` 95 %; every new line but the `create_channel` of the emulator | A2, A3, A4 | `send()` of Google Chat stops earlier today, because `serve()` does not give this channel its client; so row 13 is tested at the token |
 | 14 | a loopback proxy with a login | two tests at the end of `test_no_secret_in_messages.py` | G; two mutations | A4 | a proxy with `https://` |
 | 15 | pages | `tests/docs/test_serve_error_lines.py` | red: 6 | A5 | - |
 | 16 | pages, CHANGELOG, docstrings | none | judged at stage 6 | A5 | not applicable |
+
+The run that gave these numbers had two failures in 396, on a computer with a load of 200 from other work; its output did not keep the names. The gateway's tests alone passed after it (179). The whole folder is run again on a quiet computer before the pull request, see the ticket.
 
 ## Departures from the plan's text
 

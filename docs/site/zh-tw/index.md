@@ -21,7 +21,7 @@ hero:
 
 features:
   - title: 兩個 protocol、一個迴圈
-    details: Tool 是可呼叫的行為，Memory 持有狀態。Agent 在它們之上跑「讀取—行動—觀察」迴圈，每一步都記進 EventStream。
+    details: Tool 是可呼叫的行為，Memory 持有狀態。Agent 用你的 tool 跑「讀取—行動—觀察」迴圈，每一步都記進 EventStream；Memory 預設由你自己的程式讀寫。
   - title: 本機或雲端模型
     details: 八個 provider 任你選：雲端的 OpenAI、Anthropic、Google、Groq、NVIDIA，或是自己電腦上的 Ollama、MLX（Apple Silicon）與 OpenAI 相容伺服器。
   - title: 服務化與觀測
