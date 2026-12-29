@@ -47,7 +47,7 @@ def _no_op_serve_capturing_settings(captured: dict):
 
 
 def _assert_settings_with(settings: object, mode: str) -> None:
-    # Looked up now: tests that reload `cantus.config` leave other classes there than this module imported.
+    # Looked up now: tests that reload `cantus.config` leave other classes there than an import at the top would hold.
     from cantus.config import AuthMode, Settings
 
     assert isinstance(settings, Settings)

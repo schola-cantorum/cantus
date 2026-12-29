@@ -2,7 +2,7 @@
 id: T-0083
 title: The test of Ctrl-C on cantus serve waits for the server instead of a fixed time and port
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: []
 lightweight_reason: Tests only; nothing under cantus/, no workflow and no dependency declaration, so stage 7 does not run.
 ---
@@ -34,3 +34,8 @@ T-0054's records name a test that depends on the order: `test_bearer_kebab_maps_
 有一個測試會啟動 `cantus serve`、等 1.5 秒、再送出 Ctrl-C。電腦忙的時候 1.5 秒不夠，程式沒錯，測試也會失敗。這張票讓測試等到 server 真的回應了才送 Ctrl-C，並且能抓到更多種「沒有正常關閉」的錯誤。另外修好一個換了執行順序就會失敗的測試。出貨的程式不變。
 
 ## Comments
+
+- 2026-12-29: the test plan was settled by the committee that the user named. Stages 5, 6 and 8 are done: `.proj.specs/0000-maintenance/reports/T-0083/`
+  (`test-plan.md` with the coverage report and stage 8, `stage6.md`, `starts.txt`, `mutations.txt`, `mutations_row4.txt`).
+- Added to what the plan says, from stage 6: the api-key test has the same check as the bearer test, and a process that the server leaves behind fails the test.
+- For epic 0003: no test covers Ctrl-C on Windows, SIGTERM, a second Ctrl-C, or Ctrl-C while a tool runs.

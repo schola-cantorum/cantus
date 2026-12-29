@@ -58,14 +58,24 @@ All others run a command to its end and use no port. `tests/cli/test_serve_allow
 - SIGTERM, a second Ctrl-C, and Ctrl-C while a tool runs or a channel is connected: behaviour that epic 0003 decides.
 - Four test modules in `tests/serve` go on reloading `cantus.config` (`test_config.py`, `test_security.py`, `test_dashboard.py`, `test_introspection.py`). Row 4 repairs the one test that fails from it.
 
-# Coverage report (provisional)
+# Coverage report
 
 | Seam | Tests | Measured coverage | Criterion | Uncovered, and why |
 |---|---|---|---|---|
-| `cantus serve` and SIGINT (1) | 1 | passes with a start that is 3 s slower, and with port 18081 held by another program while `CANTUS_SERVE_PORT` and `CANTUS_SERVE_AUTH_MODE=bearer` are set in the shell; the old test failed in the first two | 1 | – |
-| the same (2, 3) | the same | with row 1 alone, `KeyboardInterrupt` that gets out passed in a test run that ignores SIGINT, and so did `os._exit(0)` and a traceback with either setting. Now seven mutations, each with both settings, are caught: `mutations.txt` | 2 | a server that ends by itself more than 1 s after an answer |
-| `--auth-mode bearer` (4) | 1 | red after `tests/serve/test_config.py`, green after it and alone; two mutations caught: `mutations_row4.txt` | 3 | – |
+| `cantus serve` and SIGINT (1) | 1 | `starts.txt`: a start 3 s slower, the same with SIGINT ignored, port 18081 held, `bearer` or `WEB_CONCURRENCY` in the shell: the old test fails and says why, the new one passes at the first try | 1 | – |
+| the same (2, 3) | the same | `mutations.txt`: seven wrong ways, each with SIGINT as usual and ignored, fail at the assertion named; the two that end by themselves in 40 of 40 runs. Without row 2 the test passes when `KeyboardInterrupt` gets out and SIGINT is ignored | 2 | a server that ends by itself more than 1 s after an answer passes, also one that ignores SIGINT and does so within 30 s |
+| the same, a process left behind (added at stage 6) | the same | by hand, `7fb7cee`: `cantus serve` starts `sleep 150` and leaves it; the test fails at that assertion, after 122 s | – | one that does not hold the output of the server |
+| `--auth-mode` (4) | 2 | `starts.txt`: after the whole of `tests/serve` the old test fails and the new one passes; alone both pass. `mutations_row4.txt`: two mutations caught by both tests, `bearer` and `api-key` | 3 | – |
 
-**Stage 8**, macOS arm64, Python 3.13.14, uvicorn 0.58.0; the test is itself a run of the real command.
-- 10 runs in a row, load about 23 from other work on the computer: 10 passed. 10 runs with 8 processes that keep the 8 cores busy to the end, two at a time: 10 passed, 9 to 12 s each.
-- The wheel of `7246102`, installed with `serve` in a fresh environment, and the test files in a folder outside the checkout: `cantus` comes from `site-packages`, 1 passed.
+The 60 s and 30 s are for each step, so a test that fails can take a few minutes; it ends.
+
+**Repeated runs** in the checkout (`1913898`), macOS arm64, 8 cores: 10 in a row at a load of about 23 from other work, 10 passed. 10 with 8 processes that keep the
+cores busy to the end, two at a time and not in a row as planned: 10 passed, 9 to 12 s each.
+
+**Stage 8**, macOS arm64, Python 3.13.14, uvicorn 0.58.0. The wheel of `7246102` (`cantus/` is the same here), installed with `serve` in a fresh environment; the test
+and its registry copied into a folder outside the checkout; `cantus` comes from `site-packages`. `python -m pytest -q tests/cli/test_signal_handling.py`: 1 passed.
+The same command by hand, `cantus serve --registry-import tests.cli.fixture_registry:registry --port 0`: `GET /tools` 200, then SIGINT, and its log goes
+`Shutting down`, `Waiting for application shutdown.`, `Application shutdown complete.`, `Finished server process`; status 0.
+
+**Whole suite**, this ticket together with T-0082, version set to `0.8.0.dev0`, macOS, Python 3.13.14: 5293 passed, 15 skipped, none failed; of these the 1673 of `tests/tui` ran
+on the first version of the change. Linux with Python 3.10 to 3.12: CI on the pull request. A commit after `7fb7cee` changes one comment in a test.

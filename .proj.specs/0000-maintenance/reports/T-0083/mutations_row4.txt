@@ -1,3 +1,4 @@
-as expected | control | failed: none |  | 38 passed in 1.18s
-as expected | the mode is the text | failed: test_bearer_kebab_maps_to_bearer_enum | AssertionError: assert 'bearer' is <AuthMode.BEARER: 'bearer'> | 1 failed, 37 passed in 1.02s
-as expected | a plain object | failed: test_bearer_kebab_maps_to_bearer_enum | AssertionError: assert False | 1 failed, 37 passed in 1.01s
+commit 7fb7cee, macOS-27.2.1-arm64-arm-64bit-Mach-O, Python 3.13.14, uvicorn 0.58.0
+as expected | control | failed: none |  | 38 passed in 1.28s
+as expected | the mode is the text | failed: test_bearer_kebab_maps_to_bearer_enum, test_api_key_kebab_maps_to_api_key_enum | AssertionError: assert 'bearer' is <AuthMode.BEARER: 'bearer'> | 2 failed, 36 passed in 1.49s
+as expected | a plain object | failed: test_bearer_kebab_maps_to_bearer_enum, test_api_key_kebab_maps_to_api_key_enum | AssertionError: assert False | 2 failed, 36 passed in 1.08s
