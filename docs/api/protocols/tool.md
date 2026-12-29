@@ -4,7 +4,7 @@
 
 A tool is a single action the agent can call mid-reasoning: query a database, send an HTTP request, solve an equation. Turn a function into a tool when you want the model to call it directly. Keep internal helpers as plain functions and the model never sees them.
 
-An agent sees only the tools you give it: `Agent(model, tools=[...])`. It serializes each tool's `spec_for_llm()` output into the system prompt so the model knows which tools it can choose from. Tool arguments are modeled with Pydantic. When an agent calls a tool, `validate_args()` checks their types once before the call runs; calling the tool yourself, from a workflow, or through `cantus serve` runs it directly, without that check and without the tool's hooks.
+An agent sees only the tools you give it: `Agent(model, tools=[...])`. It serializes each tool's `spec_for_llm()` output into the prompt so the model knows which tools it can choose from. Tool arguments are modeled with Pydantic. When an agent calls a tool, `validate_args()` checks their types once before the call runs; calling the tool yourself, from a workflow, or through `cantus serve` runs it directly, without that check and without the tool's hooks.
 
 ## Three ways to write it (same `search_book`)
 

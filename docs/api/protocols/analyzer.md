@@ -95,7 +95,7 @@ The second line is the tool's observation: the body received `"Tainan"`, not `" 
 
 ## What `spec_for_llm()` returns
 
-An analyzer is **not** exposed to the LLM through the registry, so you will **not** see its `spec_for_llm()` in the agent's system prompt.
+An analyzer is **not** exposed to the LLM through the registry, so you will **not** see its `spec_for_llm()` in the agent's prompt.
 
 Whatever tool it is attached to, that tool's `spec_for_llm()` JSON shape still has only three keys:
 

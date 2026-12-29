@@ -21,6 +21,7 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Intended Audience :: Education",
     "Topic :: Education",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
@@ -106,7 +107,7 @@ openhands = [
     # uv resolution succeeds on the wider `requires-python = ">=3.10"`
     # surface (py3.10 / 3.11 / 3.13 see an empty extras group rather than an
     # unsatisfiable requirement). Users on those interpreters who want the
-    # openhands adapter must upgrade their interpreter to 3.12 first; the
+    # openhands adapter need an environment with Python 3.12; the
     # cantus.adapters.openhands lazy-import gate emits a clear ImportError
     # if the SDK is missing at runtime.
     "openhands>=1.16,<2; python_version >= '3.12' and python_version < '3.13'",
@@ -119,6 +120,10 @@ openhands = [
 serve = [
     "fastapi>=0.115,<1",
     "uvicorn>=0.30,<1",
+    # uvicorn's HTTP parser, which uvicorn itself accepts from 0.8 on. Before
+    # 0.16.0 it has CVE-2025-43859, and an environment that already holds an older one
+    # may keep it when only uvicorn asks (T-0072).
+    "h11>=0.16",
     "pydantic-settings>=2.4,<3",
     # v0.4.5 cantus-channel-gateway-webhook — outbound reply HTTP client
     # shared by webhook channels (LINE Messaging API / Telegram Bot API).

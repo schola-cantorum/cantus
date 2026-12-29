@@ -46,3 +46,7 @@ cantus 原有的 ADR-0001～0004 屬於產品決策，見 [ADR 目錄](../adr/)�
 epic 0001 期間新增的流程決策：
 
 - [ADR-0018](../adr/0018-stage-8-runs-the-real-process.md)：stage 8 在安裝好的 build 上跑真實行程；2026-12-05 起成為通用規則，符合條件的 CI job 也可以當證據（人工把關）。
+
+T-0072 新增：
+
+- [ADR-0019](../adr/0019-python-versions.md)：Python 版本何時測試、宣告、建議與移除（人工把關）。

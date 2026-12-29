@@ -42,7 +42,7 @@ mem.remember(Turn(user="Explain recursion.", assistant="A function calling itsel
 print(len(mem.recall("Tainan snacks")))
 ```
 
-An implementation only needs to override two methods: `remember(turn)` and `recall(query)`. `Turn` is a frozen dataclass, `Turn(user: str, assistant: str)`.
+An implementation only needs to override two methods: `remember(turn)` and `recall(query)`. `Turn` is a frozen dataclass, `Turn(user: str, assistant: str)`, with two more fields that you can leave out (`timestamp` and `type`).
 
 ## Trade-offs across the four built-in implementations
 
@@ -60,7 +60,7 @@ The teaching progression maps neatly onto four levels: data structure (deque) â†
 cantus splits Memory into two tiers: the lower tier of four explicit `Memory` implementations, and the upper-tier `AutoMemory` that exposes four LLM-facing tools.
 
 - **Lower tier**: host code calls `mem.recall(query)` and `mem.remember(turn)` itself. The student controls exactly when each retrieval and each write happens, which suits teaching and deterministic flows.
-- **Upper tier**: `AutoMemory(backend=mem)` wraps any lower-tier memory into four cantus tools (`view`, `create`, `str_replace`, `delete`), aligned with the Anthropic Memory tool spec. Pass them with `Agent(model, tools=auto.tools)` and the LLM decides for itself when to read and write.
+- **Upper tier**: `AutoMemory(backend=mem)` wraps any lower-tier memory into four cantus tools (`view`, `create`, `str_replace`, `delete`). The names are those of commands in Anthropic's memory tool, but these tools work on turns, not on files. Pass them with `Agent(model, tools=auto.tools)` and the LLM decides for itself when to read and write.
 
 ```python
 from cantus.protocols.memory import MarkdownMemory, AutoMemory, Turn
@@ -92,7 +92,7 @@ Every rejection completes **before** the file is opened. A rejected path is neve
 
 ## `AutoMemory`: autonomous LLM CRUD, and a production warning {#automemory-production-warning}
 
-The four tools returned by `AutoMemory.tools` **let the LLM read and write memory by default**, with no built-in content filter. In a teaching setting that is intentional: students need to see the trade-offs of letting an LLM write on its own. The base `Memory` protocol has no hard delete, so `delete` only reports how many turns matched, and `str_replace` remembers a corrected copy next to the original. **Before any production use**, put a tool of your own in front of a memory tool and give the agent only the tools it needs:
+The four tools returned by `AutoMemory.tools` **let the LLM read and write memory by default**, with no built-in content filter. In a teaching setting that is intentional: students need to see the trade-offs of letting an LLM write on its own. The base `Memory` protocol has no hard delete, so `delete` removes nothing and only reports how many turns `recall(query)` finds, and `str_replace` adds a corrected copy and does not remove the original. **Before any production use**, put a tool of your own in front of a memory tool and give the agent only the tools it needs:
 
 ```python
 from cantus import Agent, AutoMemory, ChatModelAsHandle, load_chat_model, tool
@@ -106,13 +106,17 @@ view, create, str_replace, delete = memory.tools
 
 @tool
 def remember(user: str, assistant: str) -> str:
-    """Save one turn, refusing anything that looks like a password."""
+    """Save one turn, unless it contains the word password."""
     if "password" in f"{user} {assistant}".lower():
         raise ValueError("refusing to store a password")
     return create(user=user, assistant=assistant)
 
 agent = Agent(model, tools=[view, remember])
 ```
+
+The check is only an example. It looks for the word `password`; it does not notice a password such as `hunter2`.
+
+Treat what `view` gives back as text you cannot trust. If a stranger's message was stored, the model reads it again later, and the message can hold instructions for the model.
 
 ## EventStream JSON-Lines persistence
 
@@ -134,15 +138,18 @@ You should see, across the four blocks above:
 
 ```text
 1
+[Turn(user='q', assistant='a', timestamp=None, type='assistant')]
 ['view', 'create', 'str_replace', 'delete']
 [{'action': 'search', 'query': 'Tainan'}, {'observation': 'found 3 books'}]
 ```
+
+This is the output in an empty folder. `memo.md` and `session-001.jsonl` stay there, so a second run prints more entries.
 
 **Design constraints**:
 
 - `json.dumps` runs **before** `open()`. A non-serializable event raises `TypeError("... not JSON serializable ...")`, and the file is neither created (cold start) nor modified (existing file).
 - A newly created file uses POSIX mode `0o600`, so other users on a shared machine cannot read sensitive conversation logs.
-- Every `append` calls fsync. The teaching positioning assumes a single-digit number of events per second, where the performance cost is negligible. For production-scale persistence, wait for a later release.
+- Every `append` calls fsync. The teaching positioning assumes a single-digit number of events per second, where the performance cost is negligible. At hundreds of events per second the fsync can become the bottleneck: use a real database for that, not this file plug.
 
 ## Common mistakes
 

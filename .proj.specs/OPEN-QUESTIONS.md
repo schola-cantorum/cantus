@@ -366,6 +366,8 @@ out of scope; interaction with context management (OQ-006).
 JSON Lines persistence (ADR-0015). Session identity for channel wiring stays open for the session
 epic.
 
+**Also for this epic** (T-0091, 2026-12-29): whether a Memory can remove a turn. `AutoMemory`'s `delete` removes nothing today (OQ-029).
+
 **Revisit when.** The session epic (sixth in ADR-0017's order) reaches stage 1.
 
 ---
@@ -697,6 +699,10 @@ Decided on 2026-11-28 (epic 1 retrospective, decision 15):
 - A known residual is left for the fix: the `Agent.run` docstring advises E2B users to pass
   `max_iterations=12` (`cantus/core/agent.py:236-237`), and `tests/test_failure_handling.py:282-286`
   asserts the advice. Both runs above used twelve turns per query and got no output.
+- Two more for the fix (T-0091, 2026-12-29): `docs/site/model-providers.md:22` and its zh-tw mirror say that
+  the agent loop "asks the model for JSON in plain text", but the default prompt holds no format instruction
+  (`Agent._build_prompt`); a comment in `Agent._parse_action` says that a grammar enforces the
+  non-empty answer at decode time.
 
 Decided on 2026-12-27 by the user, relayed by the coordinating session:
 - Work on Colab is postponed: 「Colab 的延緩做，並先在文件中標注暫時不支援最新版本，要給他就版本的使用，並且把線上文件中的順序移到後面」.
@@ -1399,3 +1405,26 @@ the first answer, stood in this table at `ff8c821`, and the question said that t
 **Not blocked.** Nothing waits for it.
 
 **Revisit when.** A condition above is true; for E, when v0.8.0 keeps a Python below 3.12. The session that prepares a release reads this table by hand, with that of OQ-026.
+
+## OQ-029 — What does epic `0004-async-surfaces` do with `expose_as_anthropic_memory_tool`, and what follows for memory?
+
+**Deferred on:** 2026-12-29
+**Status:** open: direction chosen by the committee, 5 to 0; the user confirms it at the gates of epic `0004-async-surfaces`.
+
+**Reason.** The function returns a dict that is not the tool entry that Anthropic documents, so its use as described is not expected to work. Deprecating it changes
+contract surface, which needs an epic. The decision is recorded here because this is where that epic's stage 1 looks.
+
+**Evidence.** `.proj.specs/_reports/committee-2026-12-29-t-0091/README.md` (Q1, Q2) and `questions.md` beside it. No call to the API was made: that it refuses
+the dict is inferred from the documentation and the SDK's type.
+
+**Chosen.**
+- Direction chosen by the committee; the user confirms it at that epic's gates, because it changes contract surface: epic 0004 deprecates the function, with a warning that names `Agent(model, tools=AutoMemory(backend).tools)`; it goes with the other aliases. Until then
+  T-0091 has made the page and the docstrings say what the dict is.
+- What `delete` and `str_replace` tell the model is to be corrected in 0.7.3 (T-0096). A real deletion is for the session epic (OQ-009) to weigh.
+
+**Also for epic 0004.** Names, descriptions and results of remote tools come from the MCP server and enter the prompt; the pages say so for the schema only
+(SEC-T0017-3, T-0032). It matters once the MCP adapters work; the adapters page and the docstring of `cantus.adapters` then lose their notes about the failure.
+
+**Blocks.** Nothing.
+
+**Revisit when.** Epic `0004-async-surfaces` starts stage 1.
