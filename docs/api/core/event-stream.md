@@ -1,6 +1,6 @@
 # EventStream: the single record of a run
 
-`EventStream` is the history of everything an agent did during a run. It is **append-only**, kept in strict chronological order, and always replayable. OpenHands calls this an event stream; LangGraph calls it a trace. In cantus it is a thin wrapper around a list, and not much more than that.
+`EventStream` is the history of everything an agent did during a run. It is **append-only**, kept in strict chronological order, and can be replayed until your program ends. OpenHands calls this an event stream; LangGraph calls it a trace. In cantus it is a thin wrapper around a list, and not much more than that.
 
 ## Interface
 

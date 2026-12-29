@@ -27,10 +27,10 @@ Cantus（拉丁文：*song*、*chant*）是一個以教學為核心的 LLM agent
 
 ## Install
 
-需要 Python 3.10 以上；建議 3.11 以上，因為有些相依套件的安全修正不再支援 3.10。下面的指令使用 [`uv`](https://docs.astral.sh/uv/)（[安裝方式](https://docs.astral.sh/uv/getting-started/installation/)）。先為你的專案建立一個空資料夾，在裡面開終端機，並建立虛擬環境：
+建議 Python 3.13，3.10 以上都可以用，但有些相依套件的安全修正不再支援 3.10。已經用 3.10 到 3.12 跑起來的專案目前不必重做。下面的指令使用 [`uv`](https://docs.astral.sh/uv/)（[安裝方式](https://docs.astral.sh/uv/getting-started/installation/)）；電腦上沒有 3.13 時，它會自動下載。先為你的專案建立一個空資料夾，在裡面開終端機，並建立虛擬環境：
 
 ```bash
-uv venv
+uv venv --python 3.13
 ```
 
 接著啟用它；每開一個新的終端機，都要再啟用一次（Windows 的兩行沒有實測；PowerShell 不肯執行這個 script 時，請改用 cmd）：
@@ -58,7 +58,7 @@ uv pip install git+https://github.com/schola-cantorum/cantus@main
 uv pip install git+https://github.com/schola-cantorum/cantus@<commit-sha>
 ```
 
-Runtime extras（Gemma 4 + transformers + bitsandbytes）需要：
+Runtime extras（Gemma 4 + transformers + bitsandbytes）在 Python 3.15 上裝不起來：它需要的 `outlines-core` 沒有 3.15 的現成版本，自行建置也失敗（在 macOS 上試過）。請用上面建立的 3.13 環境安裝：
 
 ```bash
 uv pip install "cantus-agent[runtime]==0.7.2"

@@ -1,4 +1,4 @@
-"""Soul — SOUL.md parser and deterministic system-prompt renderer.
+"""Soul — SOUL.md parser and deterministic prompt-text renderer.
 
 The on-disk format is the six-section H2 markdown convention from
 aaronjmars/soul.md: each section opens with `## <header>` (case-sensitive,

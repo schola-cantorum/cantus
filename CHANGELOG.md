@@ -9,6 +9,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### 🔄 變更 (Changed)
 
 - **模型的回答因為到達輸出上限而被截斷時，`ChatModelAsHandle` 會發出 `UserWarning`**，說明回答可能不完整或是空的。以前 `Agent` 只會說 JSON 解析失敗，看不出原因。適用所有會回報截斷的供應商（`mlx` 不會回報）；回傳的文字不變。同一個警告，Python 通常只顯示一次。([#146])
+- **安裝頁改為建議 Python 3.13，指令也寫明版本：`uv venv --python 3.13`。** 沒有寫版本時，`uv` 可能選到更新的 Python，例如 3.15，而 `runtime` extra 在那裡裝不起來。3.10 以上仍然可以用（`runtime` 在 3.15 上、`openhands` 在 3.12 以外的版本上除外），用 3.10 到 3.12 跑起來的專案目前不必重做；但有些相依套件的安全修正不再支援 3.10，而且 v0.8.0 預計需要 3.12 以上。
+- **PyPI 上宣告支援的版本加上 Python 3.13。** 完整測試（Linux）、三個系統的安裝測試與相依套件稽核都已在 3.13 通過。3.14 與 3.15 也開始在 CI 上測試，但還沒有宣告支援。
 
 ### 🐛 修復 (Fixed)
 
@@ -16,6 +18,10 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **`Agent` 用 Anthropic 模型時，不再每次都以 `TypeError` 失敗。** Anthropic 的 API 一定要有 `max_tokens`；現在呼叫端沒有給的時候，`chat()` 與 `stream()` 都會把上限設為 16,000。以前要由呼叫端自己給，但 `Agent` 沒有地方可以給。模型的思考也算在這個上限內，按實際輸出計費。自己給的 `max_tokens` 照舊原樣送出。([#146])
 - **Gemini 模型可以搭配 `system`、`tools` 和 `temperature` 這類參數了。** 以前這些都放在 SDK 不接受的位置，還沒送出就是 `TypeError`。現在會放進 `config`；自己傳的 `config`（dict 或物件）會合併，同時指定時以這次呼叫寫的為準。在 `tools=` 放 Python 函式時，`chat()` 只回傳模型要呼叫哪一個，不會讓 SDK 自己執行。([#146])
 - **讀 Gemini 的回答時不再當掉**：思考用完輸出上限而沒有文字、回答含有程式碼這類內容，或 `stream()` 收到呼叫工具的片段時，以前會丟出 `TypeError` 或 `ValueError`。另外，回答是呼叫工具時，`stop_reason` 現在是 `tool_use`，以前是 `end_turn`；回答沒有寫結束原因時是 `end_turn`，以前是 `error`；模型的思考不再混進回答的文字。工具的結果改用 API 文件規定的角色 `user` 送回去，以前是 `function`。([#146])
+
+### 🔒 安全性 (Security)
+
+- **`serve` extra 要求 `h11>=0.16`。** 0.16.0 之前的 `h11` 有已公開的弱點 `CVE-2025-43859`。新安裝的環境本來就會裝到修正過的版本，但先裝過舊版 `h11` 的環境，加裝或升級 `cantus-agent[serve]` 時可能會留著它；現在會一併更新。用 `uv pip list` 或 `pip list` 可以查目前的版本。
 
 ### 📌 已知行為 (Known behaviour)
 

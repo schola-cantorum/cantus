@@ -1,6 +1,6 @@
 # EventStream：一次執行的單一紀錄
 
-`EventStream` 記錄 agent 在一次執行裡做過的每一件事。它 **append-only（只能往後加）**、嚴格按時間先後排序，而且隨時可以重播。OpenHands 管這叫 event stream；LangGraph 叫它 trace。在 cantus 裡，它就是包在 list 外面薄薄一層 wrapper，如此而已。
+`EventStream` 記錄 agent 在一次執行裡做過的每一件事。它 **append-only（只能往後加）**、嚴格按時間先後排序，而且在你的程式結束之前都可以重播。OpenHands 管這叫 event stream；LangGraph 叫它 trace。在 cantus 裡，它就是包在 list 外面薄薄一層 wrapper，如此而已。
 
 ## 介面
 

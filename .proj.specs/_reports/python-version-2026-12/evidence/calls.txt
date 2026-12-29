@@ -1,0 +1,18 @@
+start 2026-12-26T04:41:13Z
+agy 1.6.4, gemini-4-neon-medium, sandbox, plan mode
+status 0
+end 2026-12-26T04:43:12Z
+start 2026-12-26T04:41:13Z
+codex-cli 0.180.0-alpha.5.1, gpt-6.3-astra, medium, read-only, ephemeral, no user config
+status 0
+end 2026-12-26T04:43:04Z
+start 2026-12-26T04:51:23Z
+agy 1.6.4, gemini-4-neon-medium, sandbox, plan mode
+status 0
+end 2026-12-26T04:52:53Z
+start 2026-12-26T04:51:23Z
+codex-cli 0.180.0-alpha.5.1, gpt-6.3-astra, medium, read-only, ephemeral, no user config
+status 0
+end 2026-12-26T04:52:26Z
+
+Fable and Opus, both rounds: read from the transcripts by the coordinating session: model claude-fable-5-2 and claude-opus-5-6, effort medium.

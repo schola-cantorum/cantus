@@ -1,14 +1,16 @@
-# `cantus.adapters` — bridges to MCP, Anthropic Memory and other frameworks
+# `cantus.adapters` — bridges to MCP and other frameworks
 
 ## Package overview
 
-`cantus.adapters` is the bridge layer introduced in v0.3.2. It exposes cantus Tool and Memory objects to existing agent ecosystems (MCP, the Anthropic Memory tool), and in the other direction pulls external tools into cantus. This first section covers the three callables that arrived in v0.3.2; the cross-framework adapters (LangChain, DSPy, HuggingFace smolagents, OpenHands) are covered in the batch2 and batch3a sections below.
+`cantus.adapters` is the bridge layer introduced in v0.3.2. It exposes cantus Tool and Memory objects to existing agent ecosystems (for example MCP), and in the other direction pulls external tools into cantus. This first section covers the three callables that arrived in v0.3.2; the cross-framework adapters (LangChain, DSPy, HuggingFace smolagents, OpenHands) are covered in the batch2 and batch3a sections below.
 
 | Function | Direction | Dependency |
 | --- | --- | --- |
-| `expose_as_anthropic_memory_tool(memory)` | cantus → Anthropic API | core install (no external SDK) |
+| `expose_as_anthropic_memory_tool(memory)` | cantus → dict (not for the Anthropic API, see below) | core install (no external SDK) |
 | `export_as_mcp_server(tools, *, name, version)` | cantus → MCP server | `pip install "cantus-agent[mcp]"` |
 | `import_mcp_server(*, transport, command_or_url)` | MCP server → cantus | `pip install "cantus-agent[mcp]"` |
+
+**The two MCP adapters do not work yet.** With cantus 0.7.2 and version 1.30.0 of the `mcp` package, `import_mcp_server` stops with `mcp_handshake_failed`, and `run()` of an exported server stops with `'Server' object has no attribute 'tool'`. The sections on them below describe how they are meant to work.
 
 Design principles:
 
@@ -19,24 +21,21 @@ Design principles:
 ## `expose_as_anthropic_memory_tool` five-line example
 
 ```python
-import anthropic
 from cantus import AutoMemory, MarkdownMemory
 from cantus.adapters import expose_as_anthropic_memory_tool
 
 memory = AutoMemory(backend=MarkdownMemory("memo.md"))
 tool_dict = expose_as_anthropic_memory_tool(memory)
-# Feed it straight to the Anthropic API
-resp = anthropic.Anthropic().messages.create(
-    model="claude-sonnet-4-6",
-    max_tokens=1024,
-    tools=[tool_dict],
-    messages=[{"role": "user", "content": "Help me note down what I read today"}],
-)
+print(sorted(tool_dict["commands"]))  # ['create', 'delete', 'str_replace', 'view']
 ```
 
-**LLM-driven CRUD foot-gun warning (carried over from the v0.3.1 AutoMemory Trap-10)**: inside this tool_use loop, Claude has full CRUD access to the cantus Memory — it can `view`, `create`, `str_replace`, or `delete` any record. Before you ship to production, add filtering in the host-code dispatch layer (the part where you receive a `tool_use` and dispatch back to `memory.recall` / `memory.remember`). On this path Claude's `tool_use` goes to your host code, not through cantus's dispatcher, so cantus hooks do not run: the filter belongs in that dispatch layer. See [the `AutoMemory` production warning](./memory.md#automemory-production-warning) on the Memory page.
+**Do not send this dict to the Anthropic API.** It is not the entry that Anthropic documents for [its memory tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool): that one is exactly `{"type": "memory_20250818", "name": "memory"}`, and its commands work on files, not on the turns of a cantus Memory. This dict only describes four commands as JSON.
+
+To let a model read and write a cantus Memory, give the tools of `AutoMemory` to an agent: `Agent(model, tools=memory.tools)`. Read [the `AutoMemory` production warning](./memory.md#automemory-production-warning) first.
 
 ## `export_as_mcp_server` five-line example (stdio)
+
+**The examples in this section do not work yet**, the HTTP one included, because `run()` fails; see [the package overview](#package-overview). They show the plan.
 
 ```python
 from cantus import tool
@@ -75,6 +74,8 @@ With `port=0` the actual port is chosen by the SDK. If you need to read back the
 
 ## `import_mcp_server` five-line example (stdio)
 
+**This does not work yet**; see [the package overview](#package-overview). It shows the plan.
+
 ```python
 from cantus import Agent, ChatModelAsHandle, load_chat_model
 from cantus.adapters import import_mcp_server
@@ -92,30 +93,31 @@ The `http` transport uses `urllib.parse.urlparse` to check that the scheme is in
 
 ## Schema compatibility (audit Trap-7 fix)
 
-cantus `Tool.spec_for_llm()["args_schema"]` is a JSON Schema produced by Pydantic, so it may carry Pydantic-specific keys (`title`, `additionalProperties: false`, `examples`). Both `export_as_mcp_server` and `expose_as_anthropic_memory_tool` pass that schema through **without conversion**, straight into the MCP `inputSchema` and Anthropic `args_schema` respectively.
+cantus `Tool.spec_for_llm()["args_schema"]` is a JSON Schema produced by Pydantic, so it may carry Pydantic-specific keys (`title`, `additionalProperties: false`, `examples`). `export_as_mcp_server` passes that schema through **without conversion**, straight into the MCP `inputSchema`. `expose_as_anthropic_memory_tool` does not use it: its four commands have fixed schemas of their own.
 
 What students need to know about the consequences:
 
-- If you set `pydantic.BaseModel.model_config = ConfigDict(extra="forbid")` inside a Tool, the generated schema carries `additionalProperties: false`. The MCP SDK and the Claude API both accept that key, but some stricter clients validate the whole schema and reject any field they do not recognize. If you hit that, switch back to `extra="ignore"` (the Pydantic default).
+- If you set `pydantic.BaseModel.model_config = ConfigDict(extra="forbid")` inside a Tool, the generated schema carries `additionalProperties: false`. The MCP SDK accepts that key, but some stricter clients validate the whole schema and reject any field they do not recognize. If you hit that, switch back to `extra="ignore"` (the Pydantic default).
 - The `title` field is metadata Pydantic adds by default. It will not break downstream, but the display name may show an auto-generated value (something like `SearchBookArgs`). If you do not like it, override it with `model_config = ConfigDict(title="...")` inside the model.
 
 The cantus framework does **not** normalize schemas (normalization conflicts with the "pass through unchanged" decision), so this compatibility concern is explicit on the student's side.
 
 ## Authorization and memory mutation (audit Trap-10 fix, carried over)
 
-When `expose_as_anthropic_memory_tool` runs through the Anthropic tool_use path:
+When a model can write to a cantus Memory, for example through `Agent(model, tools=memory.tools)`:
 
-1. Claude sees the four actions in `tool_dict["commands"]` (`view`, `create`, `str_replace`, `delete`).
-2. Claude decides on its own when to call which action (the cantus framework does not step into that decision).
-3. Your host code receives the `tool_use` and dispatches back to `memory.recall` / `memory.remember` (or a wrapper around them).
+1. The model sees the four tools (`view`, `create`, `str_replace`, `delete`).
+2. The model decides on its own when to call which tool (the cantus framework does not step into that decision).
+3. The tool runs and reads or writes the Memory. No content filter stands in between.
 
-**Step 3 is your last line of defense.** If Claude decides to `delete` and your dispatch calls `memory.remove(query=...)` directly (assuming your Memory backend supports delete), the data is gone immediately. Recommended practice:
+**Put your own check before step 3**: a tool of your own in front of the memory tool, as [the Memory page](./memory.md#automemory-production-warning) shows. Recommended practice:
 
-- Require explicit confirmation for `delete` and `str_replace` in production.
-- Scan written content for PII and sensitive data (in host code — this is not the framework's responsibility).
-- Allowlist specific query patterns (for example, reject `query=""` or extremely short queries to prevent a mass delete).
+- Give the agent only the tools it needs.
+- Require explicit confirmation before a write (`create`, `str_replace`) in production.
+- Scan written content for PII and sensitive data (in your own code — this is not the framework's responsibility).
+- Limit how many turns one `str_replace` may copy. A check on the `query` is not enough: `ShortTermMemory`, for example, ignores the query and gives back every turn.
 
-The cantus v0.3.1 audit already flagged this trap. Because the v0.3.2 adapter adds no new dispatch layer, the foot-gun carries over unchanged.
+The `delete` tool deletes nothing: it only returns how many turns `recall(query)` finds. `str_replace` adds an edited copy and does not remove the original turn. A cantus Memory has no method that removes one turn. If something has to be gone, delete the whole file of a `MarkdownMemory`; for the other Memory classes, which live in memory only, throw the object away and make a new one.
 
 ## Error naming convention (audit Trap-8 fix)
 
@@ -142,7 +144,7 @@ except RuntimeError as exc:
         raise
 ```
 
-For call-time errors, the Agent loop already wraps them into a `ToolErrorObservation` on the EventStream, so when a student sees `mcp_remote_error: ...` in the Inspector they know the failure happened during the remote tool call.
+For call-time errors, the Agent loop already wraps them into a `ToolErrorObservation` on the EventStream, so when a student sees `mcp_remote_error: ...` in the Inspector they know the failure happened during the remote tool call. (Today every MCP handshake fails, also with a correct command; see [the package overview](#package-overview).)
 
 ## Cross-framework adapters
 

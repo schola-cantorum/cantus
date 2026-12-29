@@ -3,7 +3,8 @@
 Observations are *always* dataclasses. Errors that surface during agent
 execution become Observation subclasses (`ToolErrorObservation`,
 `ValidationErrorObservation`) so the LLM can read the feedback and
-self-correct. We do not let exceptions escape the loop.
+self-correct. An exception from the model itself does not become an
+Observation; it leaves `Agent.run`.
 """
 
 from __future__ import annotations
@@ -50,8 +51,9 @@ class ToolErrorObservation(Observation):
 class ValidationErrorObservation(Observation):
     """A validator returned `Result(ok=False, feedback=...)`.
 
-    The agent loop will retry the previous action up to `max_retries`
-    times, feeding `feedback` back into the prompt each time.
+    Also used for a model reply that does not parse. Nothing is run again
+    automatically: the model reads `feedback` in the next prompt and decides
+    what to do.
     """
 
     validator_name: str

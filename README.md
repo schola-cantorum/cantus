@@ -27,10 +27,10 @@ In Cantus, your code IS the chant — every `Tool`, `Memory`, and `Agent` is a v
 
 ## Install
 
-Python 3.10 or newer works; 3.11 or newer is recommended, because some dependencies no longer publish security fixes for 3.10. The commands use [`uv`](https://docs.astral.sh/uv/) ([how to install it](https://docs.astral.sh/uv/getting-started/installation/)). Open a terminal in an empty folder for your project and create a virtual environment there:
+Python 3.13 is recommended; 3.10 or newer works, but some dependencies no longer publish security fixes for 3.10. A project that already runs with 3.10 to 3.12 can stay as it is for now. The commands use [`uv`](https://docs.astral.sh/uv/) ([how to install it](https://docs.astral.sh/uv/getting-started/installation/)), which downloads 3.13 when your computer does not have it. Open a terminal in an empty folder for your project and create a virtual environment there:
 
 ```bash
-uv venv
+uv venv --python 3.13
 ```
 
 Activate it, and do this again in every new terminal you open (the Windows lines were not tested; if PowerShell refuses to run the script, use cmd):
@@ -58,7 +58,7 @@ uv pip install git+https://github.com/schola-cantorum/cantus@main
 uv pip install git+https://github.com/schola-cantorum/cantus@<commit-sha>
 ```
 
-The runtime extras (Gemma 4 + transformers + bitsandbytes) require:
+The runtime extras (Gemma 4 + transformers + bitsandbytes) do not install on Python 3.15: `outlines-core`, a package they need, has no ready-made build for it, and building it failed (tried on macOS). Use the 3.13 environment from above:
 
 ```bash
 uv pip install "cantus-agent[runtime]==0.7.2"

@@ -6,7 +6,7 @@ Colab support is paused; the [Colab quickstart](./site/quickstart.md) says what 
 
 ## Requirements
 
-- Python 3.10 or newer; 3.11 or newer is recommended, because some dependencies no longer publish security fixes for 3.10
+- Python 3.13 is recommended; 3.10 or newer works, but some dependencies no longer publish security fixes for 3.10. You need not install 3.13 yourself: `uv`, the next item, downloads it when it is missing. A project that already runs with 3.10 to 3.12 can stay as it is for now
 - [`uv`](https://docs.astral.sh/uv/) installed — `brew install uv` on macOS, `pipx install uv` on most systems, or the [official installer](https://docs.astral.sh/uv/getting-started/installation/)
 - An API key from a Chat Completions provider. This walkthrough uses OpenAI; Anthropic, Google, and Groq work the same way through `load_chat_model("<provider>/<model>")`.
 
@@ -17,7 +17,7 @@ Colab support is paused; the [Colab quickstart](./site/quickstart.md) says what 
 Create an empty folder for your project and open a terminal in it. Create a virtual environment there; without one, `uv pip install` stops with `No virtual environment found`:
 
 ```bash
-uv venv
+uv venv --python 3.13
 ```
 
 Activate it, so that `python` and `cantus` in this terminal are the ones inside it. Do this again in every new terminal you open for this walkthrough (the Windows lines were not tested; if PowerShell refuses to run the script, use cmd):

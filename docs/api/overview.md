@@ -28,7 +28,7 @@ You write the top layer: plain Python functions that `@tool` turns into tools, M
 | ------------------------- | --------------------------------------------------------------------------------- | ------------------ |
 | `tool` (protocol kind)    | A single atomic capability, such as a table lookup or an API call                 | Any value          |
 | `memory` (protocol kind)  | Conversation state and retrieval memory (ShortTermMemory, BM25Memory, EmbeddingMemory, MarkdownMemory, plus the AutoMemory wrapper) | The relevant memory interface |
-| `analyzer` (hook helper)  | A tool's `pre_hook`: turns the tool's arguments into a structured value before its body runs | dataclass / dict   |
+| `analyzer` (hook helper)  | A tool's `pre_hook`: tidies or converts the tool's arguments before its body runs | dict, or one value |
 | `validator` (hook helper) | A tool's `post_hook`: judges the tool's return value and can send feedback to the model | `Result(ok, ...)`  |
 | `cantus.workflows`        | A namespace of building blocks for composing tools into a flow                    | Any value          |
 
@@ -64,9 +64,9 @@ A channel brings the messages of a chat platform to your own code, which decides
 
 ## Relationship to OpenHands, smolagents, and LangGraph
 
-- **OpenHands**: we keep the `Action` / `Observation` / `EventStream` design wholesale, and wrap the errors of tools, hooks, arguments and model replies as observations, so they do not stop the loop. An exception from the model itself stops it.
+- **OpenHands**: we keep the `Action` / `Observation` / `EventStream` design wholesale, and wrap the errors of tools, hooks, arguments and model replies as observations, so they normally do not stop the loop. An exception from the model itself stops it.
 - **smolagents**: the decorator-first ergonomics come from here, but we do not adopt the CodeAgent approach of executing LLM-written code directly. We use explicit dispatch instead.
-- **LangGraph**: we skip the graph compilation step, but we keep the replay promise at the core. `Inspector(stream).replay()` reconstructs the full history at any point.
+- **LangGraph**: we skip the graph compilation step, but we keep the replay promise at the core. After a run, `Inspector(state.stream).replay()` prints its whole history, until your program ends; the [EventStream page](./core/event-stream.md#why-frozen) explains the limits.
 
 The only runtime dependency of the core install is `pydantic`, so it drops straight into a notebook with a single `pip install`.
 
