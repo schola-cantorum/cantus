@@ -47,7 +47,7 @@ An answer to each question, by the committee to which the user gave them, and th
 **The user's words**, relayed by the coordinating session.
 
 - 2026-12-28, the task: 「直接做到 epic 3 前，所有問題都照你的建議，但是你要找 astra、sol、sonnet、neon 與你（clean context）做委員會確認」, then 「當要選擇是，開委員會先各自調查，然後討論決議，都要留下紀錄」.
-- 2026-12-29, question 「要啟動這四個 session，並讓委員會審定 epic 0003 之前各票（包括 T-0084 和 T-0072）的測試計畫嗎？」, answer 「啟動，由委員會審定」.
+- 2026-12-29, question 「要啟動這四個 session，並讓委員會審定 epic 0003 之前各票（包括 T-0084 和 T-0072）的測試計畫嗎？」, answer 「啟動，由委員會審定」. The four sessions of that message: T-0080, T-0079 with T-0043, T-0081, and epic 0006.
 
 **Answers of the committee, 2026-12-29.** Votes, minority opinions and all texts: `.proj.specs/_reports/committee-2026-12-29-before-0003/`. The votes in its README agree with the JSON at the end of each of the ten answers (compared by a script).
 
@@ -75,7 +75,7 @@ The notebook was not voted on. Two members (Astra, Opus) would leave it until Co
 - Does the committee go on after epic 0003 begins, as written?
 - T-0065, a known issue that anyone who reaches the port of a server with a LINE or Discord channel can use, stays unrepaired for longer: it no longer comes back with the first epic after 0.7.1 that touches the channels or `cantus/serve`, but before a course makes a webhook public, with OQ-011's epic, or when epic 0003 changes `cantus/serve`.
 
-**The record's README against the answers** (not changed here): the condition for T-0065 is Opus's and was not voted on; "half a day or 300 runs" for the crash is not 5:0 (Opus 1000 runs, Sol about two hours, Neon one to two hours); "no spec" for the crash rests on the user's word, which the row does not say. `evidence/exit-driver.py` calls `/w/c2.py`, which is `exit-client.py` here.
+**The record's README** differed from the answers in three places and left one file name unexplained. The coordinating session, which wrote it, asked for a dated correction at its end; the table and the answers are unchanged.
 
 **Stage 5.** No test code changes, so no test plan needed approval. Checks: `verify-project.py`, `tests/test_collaboration_workflow.py`, `tests/test_distribution_config.py`, ruff, mypy, `check_no_dev_paths.sh`.
 

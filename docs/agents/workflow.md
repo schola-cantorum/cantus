@@ -313,7 +313,7 @@ tutorial pages, notebooks, examples, tests that only add coverage. Rules:
   `.proj.specs/0000-maintenance/review/security-<ticket-id>.md`. That directory holds only such
   reports; for the stage-5 and stage-6 records see stage 5. `0000-maintenance` never has a spec.
 - Stages 1, 4–6, 8 and 9 still run. If the ticket changes test code, the test plan table
-  still needs the user's approval.
+  still needs the user's approval (or a delegate's, stage 5).
 - **Security review is not skipped** for changes to `.github/workflows/`, dependency
   declarations in `pyproject.toml`, the guard scripts under `scripts/`, or the permissions, tools,
   hooks, executable commands, MCP servers or approval rules of the agents, in whichever file. They

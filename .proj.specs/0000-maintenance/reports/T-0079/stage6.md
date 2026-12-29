@@ -17,7 +17,7 @@ The Spec reviewer compared every vote in the record's README with the JSON of th
 | S10 `pending` is the user's decision | dropped: the user paused these tickets; the committee changed when they come back |
 | S11 decisions without a home | fixed: T-0034, OQ-015, a list in the ticket. T-0080 to T-0084 come on their own branches |
 | S12, F6 T-0077 still holds what moved | fixed; its two other small points wait with the rest |
-| F1, F12, F13, L18, L19, L20 the README of the record | the README stays as the coordinating session wrote it; differences are in the ticket |
+| F1, F12, F13, L18, L19, L20 the README of the record | corrected in a dated section at its end, on the word of the coordinating session, which wrote it; F13 and L18 to L19 dropped |
 | F3 K4 is a risk that the user accepts | fixed |
 | F5, L17 where the committee's terms come from | fixed: in the ticket |
 | F7, L12 version markers | fixed: `docs/site/tui.md`, `docs/README.md`. `uv.lock` is not tracked |
@@ -47,3 +47,7 @@ One fresh reviewer, on the approval rules and the facts in the records: 0 high, 
 - R2 the release 0.7.3 read as decided by the committee; R3 a member can only read pasted files; R4, R5 the old condition and the reach of T-0065; R6, R7 these records. Fixed.
 
 The fixes of this round use the reviewer's wording and were not reviewed again. The user is told the count, three rounds, with the pull request.
+
+## Reading of the pull request by the coordinating session, at `749f8ef`
+
+0 high, 0 medium. Three small corrections, all taken: the README's correction section; "(or a delegate's, stage 5)" in workflow.md, "Lightweight path", which contradicted stage 5; the four sessions named in the ticket. Not reviewed again.
