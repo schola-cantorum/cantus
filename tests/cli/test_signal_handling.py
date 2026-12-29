@@ -80,6 +80,7 @@ def test_keyboard_interrupt_exits_0():
         assert status == 0, f"expected status 0, got {status}; output={said()!r}"
         assert "Application shutdown complete." in said(), f"no shutdown; output={said()!r}"
         assert "Traceback" not in said(), f"a traceback; output={said()!r}"
+        assert not reader.is_alive(), f"a process of the server is left behind; output={said()!r}"
     finally:
         if proc.poll() is None:
             proc.kill()

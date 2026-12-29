@@ -5,6 +5,7 @@ Arguments: `sigint` or `order` for one half; without, both.
 """
 
 import os
+import re
 import signal
 import socket
 import subprocess
@@ -25,10 +26,11 @@ NEW, MAPPING = "tests/cli/test_signal_handling.py", "tests/cli/test_auth_mode_ma
 wrong = 0
 
 
-def run(what: str, old: str, extra: dict[str, str], *before: str, name: str = NEW, tries: int = 1) -> None:
+def run(what: str, old: str, extra: dict[str, str], *before: str, name: str = NEW) -> None:
     """The old file with the package of its commit, unpacked into a folder, and the new file in the checkout.
 
-    `old`: what the old test's failure must say, or "" if it passes. The new test must pass.
+    `old`: a pattern for what the old test's failure must say, or "" if it passes. On a busy computer the old test can fail by its
+    fixed wait before it comes to that, so it has five tries. The new test has one, and must pass.
     """
     global wrong
     for which, expected in (("old", old), ("new", "")):
@@ -40,15 +42,16 @@ def run(what: str, old: str, extra: dict[str, str], *before: str, name: str = NE
                 root = Path(folder)
             command = [sys.executable, "-m", "pytest", "-q", "--no-cov", "-W", "ignore", "-p", "no:cacheprovider", *before, name]
             path = os.pathsep.join([str(root), *filter(None, [extra.get("PYTHONPATH")])])
-            for tried in range(1, tries + 1):
+            for tried in range(1, 6 if which == "old" else 2):
                 done = subprocess.run(command, cwd=root, env={**os.environ, **extra, "PYTHONPATH": path}, capture_output=True, text=True)
-                if done.returncode == 0:
+                said = " ".join(x for x in done.stdout.splitlines() if x.startswith(("E  ", "FAILED")))
+                last = done.stdout.splitlines()[-1].strip("= ")
+                ok = done.returncode == 0 if not expected else done.returncode == 1 and "1 failed" in last and bool(re.search(expected, said))
+                if ok:
                     break
-        said, last = " ".join(x for x in done.stdout.splitlines() if x.startswith(("E  ", "FAILED"))), done.stdout.splitlines()[-1].strip("= ")
-        ok = done.returncode == 0 if not expected else done.returncode == 1 and "1 failed" in last and expected in said
         wrong += not ok
         why = f"it says: {expected} | " if expected and ok else ""
-        print(f"{'as expected' if ok else 'WRONG      '} | {what} | {which} test | {why}{last}{f', try {tried}' if tries > 1 else ''}", flush=True)
+        print(f"{'as expected' if ok else 'WRONG      '} | {what} | {which} test | {why}{last}{f', try {tried}' if which == 'old' else ''}", flush=True)
 
 
 print(where(), flush=True)
@@ -57,16 +60,17 @@ halves = sys.argv[1:] or ["sigint", "order"]
 if "sigint" in halves:
     with tempfile.TemporaryDirectory() as slow, socket.socket() as other:
         Path(slow, "sitecustomize.py").write_text("import time\ntime.sleep(3)\n")
-        run("undisturbed", "", {}, tries=5)  # the old one needs luck on a busy computer
-        run("the start takes 3 s longer", "expected exit 0, got -2", {"PYTHONPATH": slow})
+        run("undisturbed", "", {})
+        run("the start takes 3 s longer", "expected exit 0, got 1; .*KeyboardInterrupt", {"PYTHONPATH": slow})
         signal.signal(signal.SIGINT, signal.SIG_IGN)
-        run("the same, in a test run that ignores SIGINT", "cantus serve did not exit within 10s of SIGINT", {"PYTHONPATH": slow})
+        run("the same, in a test run that ignores SIGINT", "did not exit within 10s of SIGINT", {"PYTHONPATH": slow})
         signal.signal(signal.SIGINT, signal.default_int_handler)
-        run("bearer in the shell, in small letters", "expected exit 0, got", {"cantus_serve_auth_mode": "bearer", "WEB_CONCURRENCY": "2"})
+        run("bearer in the shell, in small letters", "expected exit 0, got 1; .*requires CANTUS_SERVE_BEARER_TOKEN", {"cantus_serve_auth_mode": "bearer"})
+        run("WEB_CONCURRENCY=2 in the shell", "expected exit 0, got 3; .*application as an import string", {"WEB_CONCURRENCY": "2"})
         other.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         other.bind(("127.0.0.1", 18081))
         other.listen()
-        run("port 18081 is held by another program", "expected exit 0, got", {})
+        run("port 18081 is held by another program", "expected exit 0, got [13]; .*address already in use", {})
 if "order" in halves:
     run("alone", "", {}, name=MAPPING)
     run("after the whole of tests/serve", "test_bearer_kebab_maps_to_bearer_enum", {}, "tests/serve", name=MAPPING)
