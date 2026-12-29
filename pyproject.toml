@@ -390,3 +390,5 @@ select = ["E4", "E7", "E9", "F"]
 # An evidence record: the program as it ran in Colab, kept byte-identical to the
 # notebook cell it was written from (its sha256 is in the folder's README).
 ".proj.specs/0001-tool-rename-phase-one/reports/T-0020-colab/t0020_colab.py" = ["E401"]
+# Evidence of the committee of 2026-12-29, kept as it ran.
+".proj.specs/_reports/committee-2026-12-29-before-0003/evidence/*.py" = ["E401", "E402", "E701", "E702", "E741"]
