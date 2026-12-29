@@ -78,3 +78,6 @@ Dropped: the CHANGELOG could also say that `pip` on 3.14 gives `runtime` an `out
 | The user's third point, the asyncio warning, is met in part only, and the pull request does not say so | said there: the mechanism is shown, the warning itself was not caught again, and that our test servers cause it is an inference |
 | Six changes that the guards let through: a cap such as `fastapi<0.170` on the install line; `python3.12 -m pip`; `PYTEST_ADDOPTS`; `langchain,dspy` out of both `main` audits; one more `--ignore-vuln` in the shared list; the `leaving` job fixed to 3.12 | each has an assertion and a mutation now |
 | T-0093 has no ticket file on `main`, and T-0082 names it | its file comes with this pull request |
+
+**Review of these fixes** (`da18e9c`; one fresh context): no P0, no P1, 6 P2, all fixed: `outlines` has a bound today, too low a one; `--ignore-vuln=ID` and a quoted ID were not seen; the `leaving` test did
+not look at the job's name, an `exclude` or a second line; any `env` was refused, without a hint; T-0093 mixed the runs that a release starts with those started by hand.

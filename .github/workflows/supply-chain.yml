@@ -257,6 +257,8 @@ jobs:
       # `openhands` carried 42 pillow 12.3.0 IDs from T-0021 until the extra
       # resolved pillow 13.0.0.
       #
+      # tests/test_guardrail_config.py names the IDs of the shared list as well.
+      #
       # Nothing outside these lists is acknowledged. A newly published advisory,
       # against any package in any of the three groups, still fails the job.
       # Remove a shared-list entry the moment its package is bumped past the

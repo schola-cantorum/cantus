@@ -359,8 +359,8 @@ def test_the_suite_runs_on_every_python_and_only_the_newest_may_fail() -> None:
         ],
         ["pytest"],
     ]
-    assert "env" not in _load_workflow("test.yml") and "env" not in job
-    assert not any("env" in step for step in job["steps"]), "PYTEST_ADDOPTS can select tests"
+    settings = [_load_workflow("test.yml"), job, *job["steps"]]
+    assert not any("PYTEST_ADDOPTS" in str(where.get("env", "")) for where in settings), "it can select tests"
     assert job["strategy"]["matrix"] == {"python-version": _TESTED}
     assert job["strategy"]["fail-fast"] is False
     assert _setup_python(job)["with"]["python-version"] == "${{ matrix.python-version }}"
@@ -421,9 +421,12 @@ def test_the_install_smoke_runs_on_both_pythons_on_three_systems() -> None:
 def test_the_leaving_job_uses_the_python_it_names() -> None:
     job = _job("cross-platform-install.yml", "leaving")
 
-    assert job["strategy"]["matrix"]["python"] == ["3.10", "3.13"]
+    systems = ["ubuntu-latest", "macos-latest", "windows-latest"]
+    assert job["strategy"]["matrix"] == {"os": systems, "python": ["3.10", "3.13"]}
+    assert "${{ matrix.python }}" in job["name"]
     assert _setup_python(job)["with"]["python-version"] == "${{ matrix.python }}"
-    assert all(cmd.startswith("python -m ") for cmd in _run_steps(job))
+    lines = [line for cmd in _run_steps(job) for line in cmd.splitlines()]
+    assert lines and all(line.startswith("python -m ") for line in lines)
 
 
 def test_the_audit_covers_both_pythons_and_audits_what_it_installed() -> None:
@@ -460,13 +463,10 @@ def test_the_audit_covers_both_pythons_and_audits_what_it_installed() -> None:
     assert ".[${{ matrix.extras }}]" in installs[0]
     [audit] = [cmd for cmd in runs if "pip_audit" in cmd]
     assert '"$AUDITED_PYTHON" -I -m pip_audit ' in audit
-    # The shared list has no version check. A new entry belongs on a group's matrix entry, or here on purpose.
-    assert re.findall(r"--ignore-vuln ([\w-]+)", audit) == [
-        "PYSEC-2026-2447",
-        "PYSEC-2026-2193",
-        "PYSEC-2026-2562",
-        "GHSA-f4xh-w4cj-qxq8",
-    ]
+    shared = ["PYSEC-2026-2447", "PYSEC-2026-2193", "PYSEC-2026-2562", "GHSA-f4xh-w4cj-qxq8"]
+    hint = "the shared list has no version check: put a new ID on its group's entry; to change the shared list, change `shared` too"
+    assert re.findall(r"--ignore-vuln[ =]+[\"']?([\w-]+)", audit) == shared, hint
+    assert audit.count("--ignore-vuln") == len(shared) + 1, hint  # and the one for the groups' own IDs
     # Neither the interpreter nor the pip that pip-audit starts takes modules from the checkout.
     calls = re.findall(r'"\$AUDITED_PYTHON" (-\w+)', "\n".join(runs))
     assert set(calls) == {"-I", "-VV"}
