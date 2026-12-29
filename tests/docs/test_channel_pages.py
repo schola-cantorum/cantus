@@ -335,8 +335,8 @@ def test_the_bot_does_not_start_on_a_port_in_use(page: str, tmp_path: Path) -> N
                 assert talk.bot.process.returncode not in (0, None)
                 assert "address already in use" in printed
                 if page == "discord" and websockets_uses_the_proxy():
-                    # Its bot is calling the gateway at that moment. websockets (seen with 16 and
-                    # 17, through a proxy) then prints "Future exception was never retrieved" with
+                    # Its bot is calling the gateway at that moment. websockets (seen with
+                    # 17.4, through a proxy) then prints "Future exception was never retrieved" with
                     # a traceback in some runs.
                     _has_no_secret(printed, page)
                 else:

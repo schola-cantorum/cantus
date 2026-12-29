@@ -2,7 +2,7 @@
 id: T-0081
 title: The LINE and Telegram pages show a bot that works, the Discord and Google Chat pages say what does not
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: []
 lightweight_reason: The channel pages, sentences on other pages that contradicted them, tests of documentation and records only. No change to cantus/ runtime behaviour or public API, to a workflow, to a dependency or to a guard script.
 ---
@@ -58,3 +58,18 @@ agent: students write the handling of messages. The form is interim. The later o
 - Test plan: `.proj.specs/0000-maintenance/reports/T-0081/test-plan.md`.
 - Stage 6, with a departure from the settled plan about Discord's slash commands: `stage6.md` beside the test plan.
 - For whoever keeps OPEN-QUESTIONS.md: OQ-026's K10 has to be read again (test plan, "Not settled by this plan").
+- Stage 8 (2026-12-29), the scripts and `curl` blocks as they stand on the pages at `6a1dfcc`, run outside the checkout with the
+  published `cantus-agent[serve]` 0.7.2 against fake platforms on loopback, 56 tests each time, no failure (macOS: three runs on `fc7914b` and one on `6a1dfcc`; Linux: three on `6a1dfcc`):
+
+  | System | Python | uvicorn | FastAPI | httpx | websockets |
+  |---|---|---|---|---|---|
+  | macOS arm64 | 3.13.14 | 0.58.0 | 0.170.1 | 0.29.0 | 17.4 |
+  | macOS arm64 | 3.10.19 | 0.54.0 | 0.162.5 | 0.29.0 | 16.1.1 |
+  | Linux container, arm64 | 3.12.16 | 0.58.0 | 0.170.1 | 0.29.0 | 17.4 |
+
+  In these runs Discord's bot runs without a starter. One earlier run on Linux failed on the port in use for Discord; the test was corrected (`stage6.md`, fourth and fifth review).
+  By hand, LINE, Python 3.13 and 3.10: Ctrl-C while `answer()` works, once and twice: status 0 after the answer, no traceback, no reply.
+- **Not run:** LINE, Telegram, Discord or Google Chat itself; Windows (the committee's change 6: the pages say so); a real tunnel; a real
+  agent in `answer()`.
+- Accepted costs: the tests add about 16 s to a run of `tests/docs` on this computer.
+- For the user: an amendment of ADR-0003 about pages that run with a server (`stage6.md`, F24).

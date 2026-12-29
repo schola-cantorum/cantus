@@ -119,3 +119,23 @@ the fake platform of S1 with no starter:
 | Google Chat, in process | `send()` raises `RuntimeError` under `serve()` |
 
 Not tried: Windows, Linux, a real platform, a real tunnel, a real agent in `answer()`.
+
+# Coverage report
+
+On `6a1dfcc`, 56 tests in `tests/docs/test_channel_pages.py`. Mutations: `mutations.txt`, 29 run, 29 caught, every control clean.
+
+| Row | Tests | Measured coverage | Criterion | Uncovered, and why |
+|---|---|---|---|---|
+| 1 | 2 | red first: no block `# bot.py` on the page | 1 | images and stickers are skipped, not answered |
+| 2 | 3 | mutation on three pages: Ctrl-C not caught | 2 | Windows. An earlier run was vacuous, see `stage6.md`, L12 |
+| 3 | 9 | mutations: errors not caught (three pages), `repr(error)` printed (three), the filter outside the `try` (LINE, Telegram) | 2 | LINE's list of events itself is read outside the `try` (L11) |
+| 4 | 3 | mutation on three pages: no thread | 2 | |
+| 5 | 8 | mutations on three pages: `Settings()` without the mode; the server started as a task | 3 | a refused non-loopback host: `serve()` checks it, and its own tests cover it |
+| 6 | 5 | red first: the made-up message reached the platform | 4 | |
+| 7 | 6 | red first: no `python bot.py`; `cantus serve` and `worker.py` on the pages | 1 | commands in brackets or quotes |
+| 8 | 8 | red first; mutation: LINE's sentence on the Telegram page | 5 | |
+| 9 | 2 | red first; mutations: answers bots too; another callback address | 1, 6 | Discord itself |
+| 10 | 2 | mutations in `cantus/`: the payload wrapped; an app set on Google Chat's channel | 6 | "`send()` has no form for the later reply" |
+| 11 | 4 | red first, for Discord twice (the departure) | 6 | |
+| 12 | 4 | mutation on every page | 8 | prose: row 13 |
+| 13 | - | stage 6, both axes and five reviews of the fixes | 5, 6, 7 | |

@@ -91,3 +91,22 @@ One fresh `harness-reviewer`, `781e034..73ee1df`: no high, no medium, 7 low. Fix
 | N5 | `Timeout` can also mean "too slow" | fixed |
 | N6 | Telegram: where to get the bot token again | fixed |
 | N7 | waiting for a killed process has no limit | fixed |
+
+## Third and fourth review of the fixes
+
+Third, `73ee1df..20dd63d`: no high, no medium, 3 low, all dropped, none concerns a page.
+
+| Id | Finding | Disposition |
+|---|---|---|
+| 1 | `bot()` waits without a limit for a bot it has killed | the page's script starts no process that could keep the pipe open |
+| 2 | the guard's new wrapper blames section 6 for other failures too | the original error follows in the same line |
+| 3 | row 7 misses `(python worker.py &)` | no page writes it so, and the old pattern missed it too |
+
+Fourth, `20dd63d..fc7914b`: 1 medium, 2 low. The change dropped "no traceback" for Discord on every version, and a page that starts the server as
+a task then passed; the mutation run found the same (28 of 29 caught). Fixed in `6a1dfcc`: dropped only where websockets uses the proxy. The change came from stage 8: with the port in use, Discord's bot is cut
+off while it calls the gateway, and websockets printed a traceback of its own in some runs with a proxy (websockets 17.4, first seen on Linux). The plan asks for "no
+traceback" there for LINE and Telegram only, and that stands. Known limit: with
+websockets 15 or later the Discord case does not see such a page. CI and the checkout have 14.2.
+
+Fifth, `fc7914b..6a1dfcc`: 2 low. The comment named websockets 16 without evidence: corrected, a comment only, so not reviewed again. The other asks for a further
+assertion on versions that CI does not use: dropped, the limit is named above.
