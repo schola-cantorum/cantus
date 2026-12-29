@@ -19,15 +19,17 @@ The script was tried on macOS and Linux against a stand-in for Discord on the sa
 
 1. Open the [Discord Developer Portal](https://discord.com/developers/applications), click **New Application**, and give it a name (for example `cantus-echo-bot`).
 2. On the application's detail page, note three values:
-   - **Application ID** (the **General Information** tab). This becomes `CANTUS_SERVE_CHANNEL_DISCORD_APPLICATION_ID`. It is a **public value** that appears in the OAuth invite URL, so it is not a secret.
+   - **Application ID** (the **General Information** tab). This becomes `CANTUS_SERVE_CHANNEL_DISCORD_APPLICATION_ID`. It is a **public value**, not a secret.
    - **Public Key** (a little further down the same page). A 64-character hex string. This becomes `CANTUS_SERVE_CHANNEL_DISCORD_PUBLIC_KEY`; cantus needs it to start, and uses it to check requests that this walkthrough does not need ([slash commands over HTTP](#_6-slash-commands-and-buttons)).
 3. Switch to the **Bot** tab:
-   - Click **Reset Token** to obtain the bot token (shown only once; it disappears on refresh). This becomes `CANTUS_SERVE_CHANNEL_DISCORD_BOT_TOKEN`. It is the **real secret** — leaking it lets someone else act as your bot.
+   - Click **Reset Token** to obtain the bot token (shown only once). This becomes `CANTUS_SERVE_CHANNEL_DISCORD_BOT_TOKEN`. It is the **real secret** — leaking it lets someone else act as your bot.
    - Under **Privileged Gateway Intents**, enable **MESSAGE CONTENT INTENT**. cantus asks for this intent by default; without it, Discord refuses the connection (`4014`) and the bot never comes online. `GUILDS`, `GUILD_MESSAGES` and `DIRECT_MESSAGES` are non-privileged and enabled by default.
-4. Switch to **OAuth2** → **URL Generator**:
-   - Under **Scopes**, check `bot`.
-   - Under **Bot Permissions**, check `View Channels`, `Send Messages` and `Read Message History`.
-   - Copy the generated URL, paste it into your browser, and use it to add the bot to your test server.
+4. Switch to **Installation**:
+   - Under **Install Link**, select **Discord Provided Link**.
+   - Under **Default Install Settings**, for **Guild Install**, add the scope `bot`. A **Permissions** menu appears; select `View Channels`, `Send Messages` and `Read Message History`.
+   - Copy the install link, open it in your browser, select **Add to server** and choose your test server.
+
+These steps follow [Discord's documentation](https://docs.discord.com/developers/quick-start/getting-started) as read on 2026-12-29. They were not clicked through.
 
 ## 2. Put the secrets in your shell (**not** in source)
 
@@ -163,7 +165,7 @@ If you want commands without all this, let `answer()` look for a text such as `!
 - **The log keeps saying `there is no session to continue, so the bot logs in again`**: now and then this is normal, and the bot can be offline for one to two minutes. If it goes on, check whether another program uses the same bot token, and stop one of the two: their logins add up towards the 1000. If you cannot find one, treat the token as leaked: press **Reset Token**, put the new token in place and restart cantus.
 - **You run cantus 0.7.1 or earlier, and the log repeats `Discord Gateway unexpected error: received 4004` or `received 4014`**: the causes are the ones above, but these versions do not stop. They retry both about once a minute, so stop cantus yourself and upgrade to 0.7.2; Discord's documentation does not say whether calls with a wrong token count towards the 1000. They also count from the start, whether or not the bot connected in between: after the 10th `IDENTIFY rejected`, or without any message after the 1025th lost or failed connection, the bot stays offline until you restart cantus. Stopping on `4004` and `4014`, and both lines quoted in the two points above, come with version 0.7.2.
 - **The log keeps saying `Discord sent an event larger than 16 MiB`**: one event is too large for cantus to receive. The bot keeps reconnecting, and as long as the line keeps coming back it misses events. The cause is not in your code, and cantus has no setting for this limit. The line comes with version 0.7.2. cantus 0.7.1 and earlier versions have a lower limit. Above it they keep reconnecting in the same way, but their log repeats `Discord Gateway unexpected error: sent 1009`; upgrade to 0.7.2 or later. If the line about a missing session appears as well, this can be its cause; check this before you reset the token.
-- **You accidentally committed the token**: go to the **Bot** tab of the Developer Portal and **Reset Token** right away; the old one is invalidated immediately. The public key can't be reset on its own — you'd have to recreate the application.
+- **You accidentally committed the token**: go to the **Bot** tab of the Developer Portal and **Reset Token** right away; the old one is invalidated immediately. The public key and the application ID are no secrets.
 
 ## Next steps
 

@@ -19,7 +19,7 @@ cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。�
 1. 在 Telegram 搜尋 `@BotFather`，按 **Start**。
 2. 傳 `/newbot`，照著提示給 bot 一個 display name，再給它一個唯一的 `@username`（結尾一定要是 `bot`）。
 3. `@BotFather` 會回你一個 **bot token**（長得像 `123456789:ABCdefGHIjklMNOpqrSTUvwxYZ_aBC123-Def`）。這就是你的 `CANTUS_SERVE_CHANNEL_TELEGRAM_BOT_TOKEN`，千萬別外流。
-4. 可做可不做、但很方便的一步：對 `@BotFather` 跑 `/setprivacy`，選 **Disable**，這樣 bot 在群組裡就能收到每一則訊息，而不是只收 `/command`。如果你只打算一對一聊天，這步可以跳過。
+4. 可做可不做、但很方便的一步：對 `@BotFather` 跑 `/setprivacy`，選 **Disable**，這樣 bot 在群組裡就能收到每一則訊息，而不是只收 `/command`。如果 bot 已經在群組裡，要把它重新加入一次，改變才會生效。如果你只打算一對一聊天，這步可以跳過。
 
 ## 2. 自己想一個 secret_token
 
@@ -186,7 +186,7 @@ curl "https://api.telegram.org/bot${BOT_TOKEN}/deleteWebhook"
 
 ## 9. 常見地雷
 
-- **`setWebhook` 回 `"SSL error"`**：Telegram 規定 webhook 一定要走 HTTPS。Cloudflare Tunnel 預設就是 HTTPS，所以這通常代表你不小心把 URL 填成了 `http://...`。
+- **`setWebhook` 回報和 HTTPS 或 SSL 有關的錯誤**：Telegram 規定 webhook 一定要走 HTTPS。Cloudflare Tunnel 預設就是 HTTPS，所以這通常代表你不小心把 URL 填成了 `http://...`。
 - **bot 完全沒反應**：去 `https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo` 看一下 `last_error_date` / `last_error_message`。最常見的是 `Wrong response from the webhook: 401 Unauthorized`，意思就是 `secret_token` 對不上。
 - **`One message got no reply: ...`**：bot 會繼續跑，但不會再重試這則訊息。`ChannelSendError` 代表 Telegram 對這個回覆回了錯誤，常見的原因：bot token 設錯、使用者封鎖了 bot，或是回覆是空的或太長。自我測試不會檢查 bot token。名稱裡有 `Connect` 或 `Timeout` 時，通常是連不到 Telegram，或是連不到你的 `answer()` 呼叫的模型或服務，也可能是對方太久沒有回應。其他名稱多半是你自己的程式出錯：先停掉 bot，在同一個終端機裡照第 4 步單獨呼叫 `answer()`，並換成出錯的那句話。這一行只印出錯誤的種類，因為完整內容可能含有 secret。
 - **bot token 出現在 log 裡**：Telegram 的網址裡就有這個 token。cantus 不會把它印出來，但如果你把整個程式的 log 等級開到 `INFO`，例如 `logging.basicConfig(level=logging.INFO)`，HTTP 函式庫就會印。請讓等級維持在 `WARNING`。

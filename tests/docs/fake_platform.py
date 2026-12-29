@@ -3,8 +3,9 @@
 The page's script is a process of its own. Its HTTPS requests go to a proxy on loopback
 (``HTTPS_PROXY``) that leads to a fake platform and refuses every other host; a test that
 causes such a request fails. The script trusts only the certificate made for the test
-(``SSL_CERT_FILE``, and an empty ``SSL_CERT_DIR``), so it could not talk to a real platform
-past the proxy either. One client does not know proxies, websockets before version 15:
+(``SSL_CERT_FILE``, and an empty ``SSL_CERT_DIR``), so past the proxy it would fail in the TLS
+handshake. Both hold as long as the clients of cantus read these variables: a cantus that
+switched that off (``trust_env=False``) could reach a real platform, with made-up secrets. One client does not know proxies, websockets before version 15:
 see ``Gateway.starter``.
 
 ``CANTUS_DOCS_BOT_PYTHON`` names another interpreter for the script, for example that of an

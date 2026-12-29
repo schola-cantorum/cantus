@@ -30,7 +30,7 @@ reviewer had named it; it came up when L3 was looked up. Fixed in `781e034`.
 | L8 | "macOS or Linux" as a requirement | fixed: Windows was not tried |
 | L9 | Ctrl-C during a slow answer is untested | fixed in the text; run on Python 3.13 and 3.10, once and twice pressed: status 0, no traceback |
 | L10 | tokens on screen and in the process list | fixed for Telegram's `curl`; pasting a secret into a shell is as before |
-| L11 | LINE's list of events is read outside the `try` | dropped: only a request signed with the channel secret gets there, and LINE sends a list. Siblings: Telegram and Discord have no list |
+| L11 | LINE's list of events is read outside the `try` | dropped at first, fixed after `374a99b` (V3). Siblings: Telegram and Discord have no list |
 | L12 | row 2's mutants survived | the run was vacuous: a background job ignores SIGINT. Harness fixed, all three caught since |
 | L13, L14, L15 | row 1 without a sticker; row 7 narrow; row 5 without Discord | fixed; the port in use runs for Discord too since the first fix review |
 | L16 | OQ-011 cites old lines | a dated line there; ADR-0016's citation is left, it says what was true then |
@@ -110,3 +110,27 @@ websockets 15 or later the Discord case does not see such a page. CI and the che
 
 Fifth, `fc7914b..6a1dfcc`: 2 low. The comment named websockets 16 without evidence: corrected, a comment only, so not reviewed again. The other asks for a further
 assertion on versions that CI does not use: dropped, the limit is named above.
+
+## Verification by the coordinating session (2026-12-29, on `374a99b`)
+
+It ran the three scripts with the published 0.7.2 against a fake platform of its own and found them good, and named six points. All are fixed in the commit after `374a99b`.
+
+| Id | Finding | Disposition |
+|---|---|---|
+| V1 (high, older than this ticket) | LINE's step 1 cannot be done: the Developers Console has not created Messaging API channels since 2024-09-04 | rewritten from LINE's documentation, with the date read and "not clicked through"; a test keeps the old step away |
+| V2 (medium, older) | "A channel secret can't be reissued" is false | fixed |
+| V3 | the loop over LINE's events stood outside the `try`. L11 had dropped this, against the committee's change 2 | fixed: a list that cannot be read is reported and the bot goes on; one test |
+| V4 | Auto-reply and Greeting are switched off in the Official Account Manager | fixed |
+| V5 | the desktop quickstart offers its tunnel to webhooks that its server does not have | fixed in the three copies; one test |
+| V6 | tests: the variable names; no promise of a reply on Google Chat's page; the docstring of `fake_platform.py` | done |
+
+**The console steps compared with public documentation, read on 2026-12-29, without an account:**
+
+| Page | Read | Result |
+|---|---|---|
+| LINE | "Get started with the Messaging API", "Build a bot", "Verify webhook signature", "Verify webhook URL", "Channel access token" (developers.line.biz) | V1, V2, V4; reissuing the access token can leave the old one valid for up to 24 hours: named on the page. Webhook URL, Update, Verify with empty events, Use webhook, QR code: as on the page |
+| Telegram | "Bot Features", "Bot API" (`setWebhook`, `getWebhookInfo`, `sendMessage`), the webhook guide (core.telegram.org) | `/newbot`, the ending `bot`, `secret_token` (1 to 256 characters, the header), HTTPS: as on the page. Changed: after `/setprivacy` the bot has to be added to the group again; the quoted "SSL error" is not in the documentation, now described without a quote |
+| Discord | "Getting Started", "Gateway" (intents), "OAuth2", "Receiving and Responding" (docs.discord.com) | Reset Token, Public Key, Application ID, privileged intents: as on the page. Changed: the bot is added from the **Installation** page, where the documentation now does it; the advice to recreate the application for a new public key is gone, it is no secret |
+| Google Chat | nothing | not compared; its box says that its steps were not run |
+
+ADR-0003 has a dated note on how these pages are tested (F24), as the coordinating session agreed.

@@ -19,15 +19,17 @@ cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。�
 
 1. 進 [Discord Developer Portal](https://discord.com/developers/applications)，**New Application** → 取個名字（例如 `cantus-echo-bot`）。
 2. 進到 application 詳細頁，記下三個值：
-   - **Application ID**（**General Information** tab）── 這是 `CANTUS_SERVE_CHANNEL_DISCORD_APPLICATION_ID`。它是**公開值**，會出現在 OAuth invite URL 裡，不算 secret。
+   - **Application ID**（**General Information** tab）── 這是 `CANTUS_SERVE_CHANNEL_DISCORD_APPLICATION_ID`。它是**公開值**，不是 secret。
    - **Public Key**（同一頁稍下） ── 64 字元的 hex 字串。這是 `CANTUS_SERVE_CHANNEL_DISCORD_PUBLIC_KEY`；cantus 啟動時一定要有它，不過這份教學用不到：它的用途是驗證走 HTTP 送來的 slash command（見[說明](#_6-slash-command-和按鈕)）。
 3. 切到 **Bot** tab：
-   - 點 **Reset Token** 拿到 bot token（只會顯示一次，重整就消失） ── 這是 `CANTUS_SERVE_CHANNEL_DISCORD_BOT_TOKEN`。**真正的 secret，外洩等於別人可以用你的 bot 身分。**
+   - 點 **Reset Token** 拿到 bot token（只會顯示一次） ── 這是 `CANTUS_SERVE_CHANNEL_DISCORD_BOT_TOKEN`。**真正的 secret，外洩等於別人可以用你的 bot 身分。**
    - 在 **Privileged Gateway Intents** 區開啟 **MESSAGE CONTENT INTENT**。cantus 預設會要求這個 intent；沒開的話，Discord 會拒絕連線（`4014`），bot 不會上線。`GUILDS`、`GUILD_MESSAGES` 與 `DIRECT_MESSAGES` 是非 privileged，預設就開。
-4. 切到 **OAuth2** → **URL Generator**：
-   - **Scopes** 勾 `bot`。
-   - **Bot Permissions** 勾 `View Channels`、`Send Messages`、`Read Message History`。
-   - 複製下面生成的 URL，貼到瀏覽器執行，把 bot 加進你的測試伺服器。
+4. 切到 **Installation**：
+   - 在 **Install Link** 選 **Discord Provided Link**。
+   - 在 **Default Install Settings** 的 **Guild Install** 加上 `bot` 這個 scope。這時會出現 **Permissions** 選單，請選 `View Channels`、`Send Messages`、`Read Message History`。
+   - 複製 install link，貼到瀏覽器打開，選 **Add to server**，再選你的測試伺服器。
+
+這些步驟是照 [Discord 的文件](https://docs.discord.com/developers/quick-start/getting-started)（英文）寫的，查閱日期是 2026-12-29。我們沒有實際點過。
 
 ## 2. 把 secrets 放進 shell（**不要**寫進 source）
 
@@ -163,7 +165,7 @@ token 保護的是 server 的路由，例如 `/introspection`、dashboard 和[�
 - **log 一直出現 `there is no session to continue, so the bot logs in again`**：偶爾出現是正常的，bot 可能會 offline 一到兩分鐘。如果一直出現，請檢查是不是有別的程式在用同一個 bot token，有的話停掉其中一個，因為兩邊的登入次數會一起算進那 1000 次。如果找不到這樣的程式，請當作 token 已經外洩：按 **Reset Token**，換上新的 token，再重新啟動 cantus。
 - **你用的是 0.7.1（含）以前的版本，log 重複出現 `Discord Gateway unexpected error: received 4004` 或 `received 4014`**：原因和上面相同，但這些版本不會停下來。這兩種情況大約每分鐘重試一次，請自己停掉 cantus，並升級到 0.7.2；token 錯誤的登入算不算在 1000 次之內，Discord 的文件沒有寫。這些版本的計數也從啟動開始累計，中間連上過也不會歸零：第 10 次 `IDENTIFY rejected` 之後，或是斷線加上連不上累計 1025 次之後（這時不會印任何訊息），bot 會一直 offline，直到你重新啟動 cantus。遇到 `4004` 與 `4014` 就停止，以及上面兩點引用的 log 文字，都是從 0.7.2 起才有的。
 - **log 一直出現 `Discord sent an event larger than 16 MiB`**：有一個事件太大，cantus 收不下。bot 會一直重新連線；只要這一行還在出現，bot 就會漏收事件。這不是你的程式寫錯，cantus 也沒有可以調整這個上限的設定。這行 log 是從 0.7.2 起才有的。0.7.1 與更早版本的上限比較低，超過時同樣會一直重新連線，log 則會重複出現 `Discord Gateway unexpected error: sent 1009`；請升級到 0.7.2 或更新的版本。如果同時也出現 `there is no session to continue`，原因可能就是這個；重設 token 之前請先確認。
-- **token 不小心 commit 出去**：立刻去 Developer Portal **Bot** tab **Reset Token**，舊的會立即失效。public key 不能單獨 reset，application 重建。
+- **token 不小心 commit 出去**：立刻去 Developer Portal **Bot** tab **Reset Token**，舊的會立即失效。public key 和 application ID 都不是 secret。
 
 ## 下一步
 

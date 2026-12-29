@@ -150,7 +150,7 @@ The CLI accepts overrides for `--host`, `--port`, `--auth-mode {none,bearer,api-
 
 ## Expose via Cloudflare Tunnel
 
-With `cantus serve` running on `127.0.0.1` as started above, a single `cloudflared` invocation gives you a public HTTPS URL you can hand to a webhook (LINE, Telegram) without opening any inbound firewall port. Install `cloudflared` from the [official Cloudflare downloads page](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), then in a second shell:
+With `cantus serve` running on `127.0.0.1` as started above, a single `cloudflared` invocation gives you a public HTTPS URL without opening any inbound firewall port. The server started above has no webhook route; for a bot, follow the [LINE](./channels/line.md) or [Telegram](./channels/telegram.md) page, which start a server of their own. Install `cloudflared` from the [official Cloudflare downloads page](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), then in a second shell:
 
 ```bash
 cloudflared tunnel --url http://127.0.0.1:8765

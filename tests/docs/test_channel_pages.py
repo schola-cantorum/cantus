@@ -46,7 +46,7 @@ from tests.docs.fake_platform import (  # noqa: E402
     websockets_uses_the_proxy,
     with_answer,
 )
-from tests.docs.pages import SITE, parse_page  # noqa: E402
+from tests.docs.pages import ROOT, SITE, parse_page  # noqa: E402
 from tests.docs.parity import compare_pair_files  # noqa: E402
 
 posix = pytest.mark.skipif(sys.platform == "win32", reason="sends SIGINT and runs bash")
@@ -95,6 +95,10 @@ class Chat:
                 self.gateway.dispatch("MESSAGE_CREATE", event)
             return 200
         payloads = [{"destination": "U", "events": events}] if self.page == "line" else events
+        return await self.post(*payloads, signed=signed)
+
+    async def post(self, *payloads: Any, signed: bool = True) -> int:
+        """Send these payloads to the webhook as they are."""
         statuses = set()
         for payload in payloads:
             body = json.dumps(payload).encode()
@@ -267,6 +271,22 @@ def test_the_bot_goes_on_after_an_event_it_cannot_answer(page: str, fault: str, 
             assert printed.count(NO_REPLY) == 1
             assert "made-up-secret" not in printed
             _is_clean(printed, page)
+
+    asyncio.run(scenario())
+
+
+@posix
+def test_the_line_bot_goes_on_after_a_list_of_events_it_cannot_read(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        async with chat("line", tmp_path) as talk:
+            unreadable = [{"events": None}, {"events": [1]}, {}, [1]]
+            assert await talk.post(*unreadable) == 200
+            await talk.deliver(talk.event("good"))
+
+            assert await talk.reply() == "echo: good"
+            printed = await talk.bot.interrupt()
+            assert printed.count(NO_REPLY) == len(unreadable)
+            _is_clean(printed, "line")
 
     asyncio.run(scenario())
 
@@ -617,6 +637,61 @@ def test_the_google_chat_page_says_that_it_cannot_reply(language: str) -> None:
     quote = re.search(r"`RuntimeError: (GoogleChatPubSubChannel\.send[^`]*)`", text)
     assert quote is not None
     assert _google_chat_error().startswith(quote[1])
+
+
+@languages
+def test_step_8_of_google_chat_promises_no_reply(language: str) -> None:
+    text = _text("google-chat", language)
+    (step,) = [part for part in text.split("\n## ") if part.startswith("8. ")]
+
+    assert re.search(r"There is no reply|不會有回覆", step)
+    assert "hello back" not in text
+    assert not re.search(r"bot (replies|will reply|answers)|bot (就)?會(在[^。]*)?回", step)
+
+
+# --- what the platforms' documentation says (2026-12-29) ------------------------------------
+
+
+@languages
+def test_the_line_page_creates_the_channel_where_line_still_does(language: str) -> None:
+    text = _text("line", language)
+    (step,) = [part for part in text.split("\n## ") if part.startswith("1. ")]
+
+    assert "Create a new channel" not in text, "the Developers Console has not done that since 2024-09-04"
+    assert step.index("LINE Official Account Manager") < step.index("Channel secret")
+    assert "getting-started/" in step
+    assert "2026-12-29" in step
+    assert re.search(r"not clicked through|沒有實際點過", step)
+    assert not re.search(r"can't be reissued|rebuild the whole channel|沒辦法單獨重發", text)
+
+
+@pytest.mark.parametrize(
+    "page",
+    ["docs/quickstart-desktop.md", "docs/site/quickstart-desktop.md", "docs/site/zh-tw/quickstart-desktop.md"],
+)
+def test_the_quickstart_sends_webhooks_to_the_channel_pages(page: str) -> None:
+    text = (ROOT / page).read_text(encoding="utf-8")
+    (paragraph,) = [line for line in text.splitlines() if "cloudflared" in line and "HTTPS URL" in line]
+
+    assert re.search(r"no webhook route|沒有 webhook 的路由", paragraph)
+    assert "channels/line.md" in paragraph
+    assert "channels/telegram.md" in paragraph
+
+
+@languages
+@pytest.mark.parametrize("page", ["line", "telegram", "discord", "google-chat"])
+def test_cantus_reads_every_variable_the_page_names(page: str, language: str) -> None:
+    from cantus.config import Settings
+
+    read = {f"CANTUS_SERVE_{name.upper()}" for name in Settings.model_fields}
+    named = set(re.findall(r"CANTUS_SERVE_[A-Z_]+[*]?", _text(page, language)))
+
+    assert len(named) >= 3
+    for name in named:
+        if name.endswith("*"):
+            assert [known for known in read if known.startswith(name[:-1])], name
+        else:
+            assert name in read
 
 
 # --- row 12 ---------------------------------------------------------------------------------

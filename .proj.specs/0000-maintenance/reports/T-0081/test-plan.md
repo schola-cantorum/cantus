@@ -95,6 +95,10 @@ interpreter of that environment to the tests of rows 1 to 6 and 9. Windows: see 
 Added without a question, because they only check more: row 1 sends a sticker; rows 4, 5 (no token, port in use) and the
 `python -c "import bot"` line of the pages also run for Discord; row 9 checks the bot's login; row 10 also pins that Google Chat's channel has no `queue_depth()`.
 
+Added on 2026-12-29 at the request of the coordinating session, after it had verified the pull request: row 3, a LINE request whose list of events cannot be read (R);
+row 11, Google Chat's step 8 promises no reply (G); and, as rows of their own, LINE's step 1 (R), the desktop quickstart's sentence on webhooks (R) and the variable
+names on the four pages (G).
+
 ## Not settled by this plan
 
 **OQ-026, K10** (a student's route without `require_auth` answers remote requests) reopens when "cantus offers a way to

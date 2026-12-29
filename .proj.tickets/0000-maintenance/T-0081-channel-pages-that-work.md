@@ -72,4 +72,5 @@ agent: students write the handling of messages. The form is interim. The later o
 - **Not run:** LINE, Telegram, Discord or Google Chat itself; Windows (the committee's change 6: the pages say so); a real tunnel; a real
   agent in `answer()`.
 - Accepted costs: the tests add about 16 s to a run of `tests/docs` on this computer.
-- For the user: an amendment of ADR-0003 about pages that run with a server (`stage6.md`, F24).
+- The console steps of LINE, Telegram and Discord were compared with the platforms' public documentation, by reading only (`stage6.md`, last section). Google Chat's were not.
+- ADR-0003 has a dated note on how these pages are tested.

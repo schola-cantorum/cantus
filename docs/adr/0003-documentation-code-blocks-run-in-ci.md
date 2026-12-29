@@ -89,3 +89,12 @@ declares `enforcement: manual` in its front matter and states, under an `## Enfo
 who checks it and when. The ADR loop in `tests/test_guardrail_config.py` accepts it on that basis and
 rejects any other `enforcement:` value. "No control" is therefore always an explicit, reviewable
 claim. Since ADR-0011, this ADR's references to "a Spectra change" read as "a public-API epic".
+
+## Note (2026-12-29): pages that need a server
+
+The decision above keeps a block that needs a live server skipped. The LINE, Telegram and Discord
+pages are tested in another way (T-0081): `tests/docs/test_channel_pages.py` runs the page's
+`bot.py` unchanged, as a process, next to a fake platform on loopback
+(`tests/docs/fake_platform.py`), and compares the `zh-tw` page with the English one. These pages are not
+in `IN_SCOPE_PAGES`, so the socket patch, the skip markers and the expected-output block do not
+apply to them. This records how they are tested and changes nothing for the other pages.
