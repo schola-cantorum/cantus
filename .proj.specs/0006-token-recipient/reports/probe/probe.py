@@ -48,12 +48,16 @@ class Server:
         self.sock = socket.socket(family); self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self.sock.bind((host, port)); self.sock.listen(64)
         self.port, self.tls, self.echo, self.heads = self.sock.getsockname()[1], tls, echo, []
+        self.connections, self.reset = 0, False
         threading.Thread(target=self.accept, daemon=True).start()
 
     def accept(self):
         while True:
             try: raw, _ = self.sock.accept()
             except OSError: return
+            self.connections += 1
+            if self.reset:
+                raw.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0)); raw.close(); continue
             threading.Thread(target=self.one, args=[raw], daemon=True).start()
 
     def one(self, raw):
@@ -72,6 +76,9 @@ class Server:
             raw.close()
 
     def answer(self, path, t):
+        if self.echo == "cost" and path == "/introspection":
+            near = (t[:-1] + "!") * (900_000 // len(t)); edges = [{"source": "a", "target": "a", "label": "e"}] * 999
+            return 200, json.dumps({"sessions": [{"id": "r"}], "dataflow": {"nodes": [{"id": "a", "label": near}], "edges": edges}}).encode()
         if self.echo == "401": return 401, json.dumps({"detail": "x" * 100 + f" bad token {t}"}).encode()
         if not self.echo: t = "plain"
         if path.endswith("/health"): return 200, json.dumps({"cantus_version": "0" * 6 + t}).encode()
@@ -98,17 +105,20 @@ def plain(output):
 class Run:
     def __init__(self): self.token, self.password = "tok" + secrets.token_hex(16), "pw" + secrets.token_hex(8)
 
-    def tui(self, url, *flags, mode="bearer", env=None, keys="23451", seconds=0.0, wrap="", during=None, token=None):
+    def tui(self, url, *flags, mode="bearer", env=None, keys="23451", seconds=0.0, wrap="", during=None, token=None, script=False):
         """`wrap` is Python that runs before the command, for what cannot be had for real: the system's proxy, a crash."""
         token = self.token if token is None else token
         program = f"import sys\n{wrap}\nfrom cantus.cli import main\nsys.exit(main(sys.argv[1:]))"
         command = [args.python, "-I", "-c", program, "tui", "--url", url, "--poll-interval", "0.5", *flags]
+        if script: command = [str(pathlib.Path(args.python).with_name("cantus")), *command[4:]]
         command += ["--auth-mode", mode] if mode != "none" else []
+        if not KNOWS_FLAG and FLAG in command: command.remove(FLAG)  # a build without it, which sends the token anyway
         ours, theirs = pty.openpty(); fcntl.ioctl(theirs, termios.TIOCSWINSZ, struct.pack("HHHH", 50, 220, 0, 0))
         set_ = {VARIABLE[mode]: token} if token and mode != "none" else {}
         process = subprocess.Popen(command, stdin=theirs, stdout=theirs, stderr=theirs, cwd=WORK, start_new_session=True,
                                    env={**CLEAN, "TERM": "xterm-256color", "COLUMNS": "220", "LINES": "50", **set_, **(env or {})})
         os.close(theirs); output, begun, drawn, pressed = b"", time.monotonic(), 0.0, 0
+        mark = left = 0
         while time.monotonic() < begun + 25:
             new = b""
             if select.select([ours], [], [], 0.05)[0]:
@@ -118,15 +128,18 @@ class Run:
                 output += new
             elif process.poll() is not None: break
             now = time.monotonic()
-            if new and not drawn and re.search("runs1|answeredHTTP|unreachable", plain(output)[1]):
+            if new and not drawn and re.search("runs[01]|answeredHTTP|unreachable", plain(output)[1]):
                 drawn = now
                 if during: during()
             if drawn and now > drawn + seconds + 0.4 * (pressed + 1):
+                if pressed == len(keys) - 1: mark = len(output)
+                if pressed == len(keys): left = now
                 with contextlib.suppress(OSError):  # it has ended by itself
                     os.write(ours, (keys + "q")[pressed : pressed + 1].encode())
                 pressed += 1
         if time.monotonic() > begun + 25: process.kill()
-        self.status = process.wait(); os.close(ours)
+        self.status = process.wait(); os.close(ours); self.leaving = time.monotonic() - (left or begun)
+        self.after = plain(output[mark:].rpartition(b"\x1b[?1049l")[0] or output[mark:])[0]
         self.text, self.shown = plain(output); self.drew = b"\x1b[?1049h" in output
         self.report = plain(output.rpartition(b"\x1b[?1049l")[2])[1]  # what is printed after the screen was given back
         self.up = bool(drawn) and "runs1" in self.shown
@@ -159,7 +172,7 @@ def proxied(host, variable, https=False, mode="bearer"):
     def run():
         r, s, p = Run(), Server("127.0.0.1" if host == "localhost" else host, tls=TLS if https else None), Server()
         r.tui(f"http{'s' * https}://{host}:{s.port}", mode=mode, env={variable: f"http://127.0.0.1:{p.port}", "SSL_CERT_FILE": PUBLIC})
-        return ok(server_got_token=r.got(s), proxy_not_asked=not p.heads, up=r.up)
+        return ok(server_got_token=r.got(s), proxy_not_asked=not p.connections, up=r.up)
     return run
 CASES["k2-127-HTTP_PROXY"] = proxied("127.0.0.1", "HTTP_PROXY")
 CASES["k2-127-http_proxy-api-key"] = proxied("127.0.0.1", "http_proxy", mode="api-key")
@@ -179,9 +192,15 @@ CASES["k2-socks4-proxy"] = broken_proxy("socks4://127.0.0.1:9")
 def k2_system_proxy_switched_on_later():
     """The system's setting is replaced in the program: changing the real one would change this computer."""
     r, s, p = Run(), Server(), Server(); switch = WORK / f"switch-{r.token[:9]}"
-    wrap = (f"import os, urllib.request as u\nu.getproxies = lambda: {{'http': 'http://127.0.0.1:{p.port}'}} if os.path.exists({str(switch)!r}) else {{}}")
+    wrap = (f"import os, urllib.request as u\ncount = lambda: open({str(switch)!r} + '-asked', 'a').write('x')\nu.getproxies = lambda: count() and {{'http': 'http://127.0.0.1:{p.port}'}} if os.path.exists({str(switch)!r}) else {{}}")
     r.tui(f"http://127.0.0.1:{s.port}", wrap=wrap, during=switch.touch, seconds=1.5)
-    return ok(server_got_token=r.got(s), proxy_not_asked=not p.heads, up=r.up)
+    return ok(server_got_token=r.got(s), proxy_not_asked=not p.connections, system_not_asked=not pathlib.Path(f"{switch}-asked").exists(), up=r.up)
+
+@case
+def k3_reset_at_once():
+    """127.0.0.1 accepts and resets at once: the client is told that no connection was made, but not that it was refused."""
+    r, s = Run(), Server(); s.reset = True; other = Server("::1", s.port); r.tui(f"http://localhost:{s.port}", seconds=2)
+    return ok(server_was_reached=s.connections > 0, other_not_asked=not other.connections)
 
 def localhost(four, six, https=False, mode="bearer"):
     def run():
@@ -191,7 +210,7 @@ def localhost(four, six, https=False, mode="bearer"):
         r.tui(f"http{'s' * https}://localhost:{(a or b).port}", mode=mode, env={"SSL_CERT_FILE": PUBLIC})
         first, other = (a, b) if four else (b, None)
         host = all(re.search(rf"(?im)^host: localhost:{first.port}\r$", h) for h in first.heads)
-        return ok(right_one_got_token=r.got(first), other_not_asked=not (other and other.heads), host_header=host and bool(first.heads), up=r.up)
+        return ok(right_one_got_token=r.got(first), other_not_asked=not (other and other.connections), host_header=host and bool(first.heads), up=r.up)
     return run
 for name, tls in (("http", False), ("https", True)):
     CASES[f"k3-{name}-both"] = localhost(True, True, tls)
@@ -203,7 +222,7 @@ CASES["k3-http-both-api-key"] = localhost(True, True, mode="api-key")
 def k3_squatter_comes_later():
     r, s = Run(), Server(); late = []
     r.tui(f"http://localhost:{s.port}", during=lambda: late.append(Server("::1", s.port)), seconds=1.5)
-    return ok(server_got_token=r.got(s), squatter_not_asked=not late[0].heads, up=r.up)
+    return ok(server_got_token=r.got(s), squatter_not_asked=not late[0].connections, up=r.up)
 
 @case
 def k3_squatter_of_another_user():
@@ -222,7 +241,7 @@ def k3_server_restarts():
     def during():
         s.close(); time.sleep(2); other.close(); again.append(Server("127.0.0.1", s.port))
     r.tui(f"http://localhost:{s.port}", during=lambda: threading.Thread(target=during).start(), seconds=4)
-    return ok(server_got_token=r.got(s) or r.got(other), other_never_asked=not other.heads, back_again=bool(again and again[0].heads))
+    return ok(server_got_token=r.got(s) or r.got(other), other_never_asked=not other.connections, back_again=bool(again and again[0].heads))
 
 @case
 def k3_other_program_on_127():
@@ -236,11 +255,21 @@ def t77_api_key_and_login_today():
     r, s = Run(), Server(); r.tui(f"http://u:{r.password}@127.0.0.1:{s.port}", mode="api-key")
     return ok(key_sent=r.got(s), login_sent=any("authorization: basic" in h.lower() for h in s.heads))
 
-def refused(url, mode="bearer", words=("--allow-token-over-http",), listen="127.0.0.1", **more):
+PLAIN = ("a token is not sent over http:// to another computer, because others on the way can read it; for a server on this computer use "
+         "http://127.0.0.1, else https://, or accept that with --allow-token-over-http (in Python: allow_token_over_http=True)")
+LOGIN = ("--url holds a user name or password, which would be sent in place of the bearer token; take it out of the address, or use api-key "
+         "at the server and here")
+SCHEME = "--url has to begin with http:// or https:// when a token is used"
+LEFT_OUT = "cantus tui: error: the app crashed, and the report was left out because it could show the token"
+
+def squeezed(text): return re.sub(r"\s", "", text)
+
+def refused(url, mode="bearer", line=PLAIN, listen="127.0.0.1", **more):
     def run():
-        r, s = Run(), Server(listen); r.tui(url.replace("PASSWORD", r.password).replace("PORT", str(s.port)), mode=mode, **more)
-        return ok(nothing_sent=not s.heads, status_1=r.status == 1, nothing_drawn=not r.drew, names_the_way=all(w in r.text for w in words),
-                  one_line=len(r.text.strip().splitlines()) == 1, no_secret=r.token not in r.shown and r.password not in r.shown)
+        r, s = Run(), Server(listen); asked = WORK / f"asked-{r.password}"
+        wrap = f"import socket\nreal = socket.getaddrinfo\ndef look(host, *a, **k):\n    open({str(asked)!r}, 'a').write('x')\n    return real(host, *a, **k)\nsocket.getaddrinfo = look"
+        r.tui(url.replace("PASSWORD", r.password).replace("PORT", str(s.port)), mode=mode, wrap=wrap, **more)
+        return ok(no_lookup=not asked.exists(), no_connection=not s.connections, status_1=r.status == 1, nothing_drawn=not r.drew, the_line=squeezed(r.text) == squeezed("cantus tui: error: " + line), no_secret=r.token not in r.shown and r.password not in r.shown)
     return run
 if args.remote:
     CASES["j3-address-refused"] = refused(f"http://{args.remote[0]}:PORT", listen=args.remote[0])
@@ -260,7 +289,7 @@ if args.remote:
     CASES["j3-no-auth-needs-no-flag"] = remote(args.remote[1], mode="none", gets=False)
     CASES["j3-empty-variable-needs-no-flag"] = remote(args.remote[1], token="", gets=False)
 
-CASES["t77-login-beside-bearer"] = refused("http://u:PASSWORD@127.0.0.1:PORT", words=("--url",))
+CASES["t77-login-beside-bearer"] = refused("http://u:PASSWORD@127.0.0.1:PORT", line=LOGIN)
 
 @case
 def t77_login_without_token():
@@ -301,6 +330,38 @@ CASES["k7-every-field"], CASES["k7-every-field-api-key"], CASES["k7-401"] = echo
 CASES["k7-8-characters"], CASES["k7-7-characters-are-shown"] = echoed("all", token="t"), echoed("all", token="t", hidden=False)
 
 @case
+def k7_every_pane():
+    """Each tab by itself: what it draws below its key has the mask, and no piece of the token."""
+    bad = []
+    for key in "2345":
+        r, s = Run(), Server(echo="all"); r.tui(f"http://127.0.0.1:{s.port}", keys=key, seconds=0.3)
+        if "***" not in r.after or r.pieces(squeezed(r.after)): bad.append(key)
+    return ok(**{f"tab_{k}": k not in bad for k in "2345"})
+
+@case
+def k7_costly_answer():
+    """One label of 900 kB, almost the token again and again, and 999 edges that lead to it: `q` still ends within a second."""
+    r, s = Run(), Server(echo="cost"); r.tui(f"http://127.0.0.1:{s.port}", keys="4", seconds=1)
+    return ok(server_got_token=r.got(s), **{f"left_within_1_s_({r.leaving:.1f})": r.leaving < 1.0}, status_0=r.status == 0)
+
+@case
+def real_server():
+    """`cantus serve` of the same build in both modes, by the `cantus` command, over 127.0.0.1 and localhost."""
+    facts = {}
+    for mode, host in (("bearer", "127.0.0.1"), ("api-key", "localhost")):
+        r = Run()
+        with socket.create_server(("127.0.0.1", 0)) as free: port = free.getsockname()[1]
+        (WORK / "probe_registry.py").write_text("from cantus import Registry\nregistry = Registry()\n")
+        command = [str(pathlib.Path(args.python).with_name("cantus")), "serve", "--port", str(port), "--auth-mode", mode, "--registry-import", "probe_registry:registry"]
+        server = subprocess.Popen(command, cwd=WORK, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env={**CLEAN, "PYTHONPATH": str(WORK), VARIABLE[mode]: r.token})
+        for _ in range(100):
+            with contextlib.suppress(OSError): socket.create_connection(("127.0.0.1", port), 0.2).close(); break
+            time.sleep(0.1)
+        r.tui(f"http://{host}:{port}", mode=mode, script=True, seconds=1); server.terminate(); server.wait()
+        facts[f"{mode}_{host.replace('.', '_')}"] = "runs0" in r.shown and f"auth{mode}" in r.shown
+    return ok(**facts)
+
+@case
 def k7_queries_use_the_real_id():
     r, s = Run(), Server(echo="all"); r.tui(f"http://127.0.0.1:{s.port}")
     asked = [h.split()[1] for h in s.heads if "/workflows/" in h.split()[1]]
@@ -310,20 +371,23 @@ def crash(how, end="", short=False):
     def run():
         """A crash cannot be had for real on purpose, so the program is made to fail where a trace is asked for."""
         r, s = Run(), Server(echo="all"); r.token = "q" + secrets.token_hex(3) if short else r.token + end
-        wrap = {"client": "import cantus.tui.client as c\nreal = c.json.loads\ndef fails(x):\n    if b'steps' in x: raise MemoryError('made by the probe')\n    return real(x)\nc.json = type('J', (), {'loads': staticmethod(fails)})",
-                "group": "import cantus.tui.app as a\nif sys.version_info < (3, 11): from exceptiongroup import ExceptionGroup\nasync def fails(self, run_id, ended):\n    try: raise ValueError('x' * 60 + run_id)\n    except ValueError as e: inner = e\n    raise ExceptionGroup('made by the probe', [inner])\na.CantusTUI._fetch_trace = fails",
-                "rich": "import cantus.tui.app as a\nclass Drawn(Exception):\n    def __rich__(self): return 'made by the probe ' + str(self.args)\nasync def fails(self, run_id, ended): raise Drawn('made by the probe ' + run_id)\na.CantusTUI._fetch_trace = fails",
-                "changed": "import cantus.tui.app as a\nvars(a.CantusTUI).get('_handle_exception') and delattr(a.CantusTUI, '_handle_exception')\nasync def fails(self, run_id, ended): raise RuntimeError('made by the probe ' + run_id)\na.CantusTUI._fetch_trace = fails",
-                "app": "import cantus.tui.app as a\nreal = a.CantusTUI._fetch_trace\nasync def fails(self, run_id, ended):\n    data = {'k': run_id, run_id: 'x' * 70 + run_id}\n    raise RuntimeError('made by the probe ' + run_id)\na.CantusTUI._fetch_trace = fails"}[how]
-        r.tui(f"http://127.0.0.1:{s.port}", wrap=wrap, keys="")
-        return ok(crashed=r.status == 1 and bool(r.report), server_got_token=r.got(s), the_right_crash="madebytheprobe" in r.report or how in ("client", "changed"), not_in_the_report=bool(r.report) and (r.token not in r.report if short else not r.pieces(r.report)))
+        wrap = {"syntax": "import cantus.tui.app as a, ast\nasync def fails(self, run_id, ended):\n    CANARY\n    ast.literal_eval(run_id + ' (')\na.CantusTUI._fetch_trace = fails",
+                "client": "import cantus.tui.client as c\nreal = c.json.loads\ndef fails(x):\n    CANARY\n    if b'steps' in x: raise MemoryError('made by the probe')\n    return real(x)\nc.json = type('J', (), {'loads': staticmethod(fails)})",
+                "group": "import cantus.tui.app as a\nif sys.version_info < (3, 11): from exceptiongroup import ExceptionGroup\nasync def fails(self, run_id, ended):\n    CANARY\n    try: raise ValueError('x' * 60 + run_id)\n    except ValueError as e: inner = e\n    raise ExceptionGroup('made by the probe', [inner])\na.CantusTUI._fetch_trace = fails",
+                "rich": "import cantus.tui.app as a\nclass Drawn(Exception):\n    def __rich__(self): return 'made by the probe ' + str(self.args)\nasync def fails(self, run_id, ended):\n    CANARY\n    raise Drawn('made by the probe ' + run_id)\na.CantusTUI._fetch_trace = fails",
+                # Textual makes and queues a report of its own, whatever hook the app has.
+                "changed": "import cantus.tui.app as a\nfrom rich.segment import Segments\nfrom rich.traceback import Traceback\nasync def fails(self, run_id, ended):\n    CANARY\n    try: raise RuntimeError('made by the probe ' + run_id)\n    except RuntimeError: own = Traceback(show_locals=True)\n    self._return_code = 1\n    self._exit_renderables.append(Segments(self.console.render(own, self.console.options)))\n    self._close_messages_no_wait()\na.CantusTUI._fetch_trace = fails",
+                "app": "import cantus.tui.app as a\nreal = a.CantusTUI._fetch_trace\nasync def fails(self, run_id, ended):\n    CANARY\n    data = {'k': run_id, run_id: 'x' * 70 + run_id}\n    raise RuntimeError('made by the probe ' + run_id)\na.CantusTUI._fetch_trace = fails"}[how]
+        canary = "canary" + secrets.token_hex(4); wrap = "import os\n" + wrap.replace("CANARY", "seen = os.environ['PROBE_CANARY']")
+        r.tui(f"http://127.0.0.1:{s.port}", wrap=wrap, keys="", env={"PROBE_CANARY": canary})
+        return ok(crashed=r.status == 1, no_variables=canary not in r.report, places=how == "changed" or ("cantus.tui.client:" if how == "client" else "infails") in r.report, server_got_token=r.got(s), the_right_crash=(squeezed(LEFT_OUT) in r.report) if how == "changed" else "madebytheprobe" in r.report or how in ("client", "syntax"), not_in_the_report=bool(r.report) and (r.token not in r.report if short else not r.pieces(r.report)))
     return run
 CASES["k7-crash-in-the-client"], CASES["k7-crash-in-the-app"] = crash("client"), crash("app")
 CASES["k7-crash-signs-in-the-token"], CASES["k7-crash-short-token"] = crash("app", "+/='\"\\.~"), crash("client", short=True)
 CASES["k7-crash-exception-group"], CASES["k7-crash-that-draws-itself"] = crash("group"), crash("rich")
-CASES["k7-crash-textual-changed"] = crash("changed")
-CASES["j3-ws-with-a-token"] = refused("ws://127.0.0.1:PORT", words=("--url", "https://"))
-CASES["j3-ws-with-an-api-key"] = refused("ws://127.0.0.1:PORT", mode="api-key", words=("--url", "https://"))
+CASES["k7-crash-textual-changed"], CASES["k7-crash-syntax-error"] = crash("changed"), crash("syntax")
+CASES["j3-ws-with-a-token"] = refused("ws://127.0.0.1:PORT", line=SCHEME)
+CASES["j3-ws-with-an-api-key"] = refused("ws://127.0.0.1:PORT", mode="api-key", line=SCHEME)
 
 @case
 def j3_flag_is_a_bool():
@@ -336,16 +400,20 @@ for v in ("False", "True", 1, 0, None):
     return ok(all_refused=r.text.split() == ["refused"] * 5)
 
 
+KNOWS_FLAG = FLAG in subprocess.run([args.python, "-I", "-m", "cantus", "tui", "--help"], capture_output=True, text=True, cwd=WORK).stdout
+
 def main():
     what = subprocess.run([args.python, "-I", "-c", "import cantus,sys,ssl,httpx,httpcore,anyio;from importlib.metadata import version as v;"
                            "print(cantus.__file__,'| Python',sys.version.split()[0],'|',ssl.OPENSSL_VERSION,'|',*(p+' '+v(p) for p in ('cantus-agent','httpx','httpcore','anyio','textual','rich')))"],
                           capture_output=True, text=True, cwd=WORK).stdout.strip()
     print(f"build: {args.label} | {what} | {platform.system()} {platform.machine()}")
     names = [n for n, f in CASES.items() if f and args.case in n]
+    for name in [n for n, f in CASES.items() if not f] + ([] if args.remote else ["every j3- case about an address or a name, and j6-"]): print(f"SKIP  {name}")
     def one(name):
         try: return CASES[name]()
         except Exception as e: return False, f"the case itself failed: {type(e).__name__}: {e}"
-    with cf.ThreadPoolExecutor(8) as pool: results = dict(zip(names, pool.map(one, names)))
+    with cf.ThreadPoolExecutor(8) as pool: results = dict(zip(names, pool.map(lambda n: None if "costly" in n else one(n), names)))
+    results.update({name: one(name) for name in names if "costly" in name})  # it measures time, so nothing runs beside it
     for name, (good, why) in results.items(): print(f"{'PASS' if good else 'FAIL'}  {name:36} {why}")
     bad = sum(not good for good, _ in results.values())
     print(f"{len(names) - bad} passed, {bad} failed"); return bool(bad)

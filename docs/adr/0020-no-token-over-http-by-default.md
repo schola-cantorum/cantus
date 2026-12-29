@@ -15,12 +15,12 @@ and says in one line how to allow it: `--allow-token-over-http`, in Python `allo
 is every host but `localhost` and a loopback IP literal, the rule of `cantus serve`. Without a token nothing changes. It
 ships in 0.7.3, the last release for Python 3.10 and 3.11.
 
-A committee of five models decided it (`.proj.specs/_reports/committee-2026-12-29-before-0003/`, D5); the user approves it
+A committee of five models decided it (`.proj.specs/_reports/committee-2026-12-29-before-0003/`, D5, which reaches `main` with T-0079); the user approves it
 with the pull request that brings this record. Behaviour and rows: `.proj.specs/0006-token-recipient/`.
 
 ## Enforcement
 
-Manual until the tickets of epic 0006 land. Then `tests/tui` checks who receives a token, with a listener for everyone who must not.
+Manual until the tickets of epic 0006 land: the user checks it when each is merged. The last ticket changes this section and the front matter. Then `tests/tui` checks who receives a token, with a listener for everyone who must not.
 
 ## Considered options
 

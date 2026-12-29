@@ -1,4 +1,4 @@
-diff --color -ru --exclude=__pycache__ base/cantus/cli.py proto/cantus/cli.py
+diff --color -ru --exclude=__pycache__ --exclude=build base/cantus/cli.py proto/cantus/cli.py
 --- base/cantus/cli.py
 +++ proto/cantus/cli.py
 @@ -206,6 +206,7 @@
@@ -18,7 +18,7 @@ diff --color -ru --exclude=__pycache__ base/cantus/cli.py proto/cantus/cli.py
  
  
  def main(argv: list[str] | None = None) -> int:
-diff --color -ru --exclude=__pycache__ base/cantus/tui/__init__.py proto/cantus/tui/__init__.py
+diff --color -ru --exclude=__pycache__ --exclude=build base/cantus/tui/__init__.py proto/cantus/tui/__init__.py
 --- base/cantus/tui/__init__.py
 +++ proto/cantus/tui/__init__.py
 @@ -42,6 +42,7 @@
@@ -29,7 +29,7 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/__init__.py proto/cantus/
  ) -> None:
      """Launch the cantus terminal dashboard against a running serve URL.
  
-@@ -60,12 +61,12 @@
+@@ -60,30 +61,30 @@
              found unusable, which one line on stderr says before anything is drawn; or the app crashed, and
              Textual has printed the traceback. Nothing is raised when the user leaves.
      """
@@ -44,7 +44,10 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/__init__.py proto/cantus/
      """Run the dashboard until it ends; its exit status, 0 when the user left.
  
      The CLI returns it from ``main()``, so that nobody has to catch a ``SystemExit`` (ADR-0002).
-@@ -75,7 +76,7 @@
+     """
+     from cantus.tui.app import CantusTUI
+-    from cantus.tui.client import _NO_URL, _REASONS, IntrospectionClient
++    from cantus.tui.client import _REASONS, IntrospectionClient
  
      client: IntrospectionClient | None = None
      try:
@@ -53,7 +56,8 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/__init__.py proto/cantus/
      except Exception as exc:
          reason = str(exc)
          if reason in _REASONS:
-@@ -83,7 +84,7 @@
+-            flag = "--" if reason == _NO_URL else ""
++            flag = "--" if reason.startswith("url ") else ""
              print(f"cantus tui: error: {flag}{reason}", file=sys.stderr)
              return 1
          # Nobody foresaw it. The app makes the client again; if that fails too, Textual prints the traceback.
@@ -62,7 +66,7 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/__init__.py proto/cantus/
      app.run()
      return app.return_code or 0
  
-diff --color -ru --exclude=__pycache__ base/cantus/tui/_text.py proto/cantus/tui/_text.py
+diff --color -ru --exclude=__pycache__ --exclude=build base/cantus/tui/_text.py proto/cantus/tui/_text.py
 --- base/cantus/tui/_text.py
 +++ proto/cantus/tui/_text.py
 @@ -83,7 +83,8 @@
@@ -80,14 +84,20 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/_text.py proto/cantus/tui
          if isinstance(value, bool) or not isinstance(value, (str, int, float)):
              return MALFORMED
 -        shown, cut = _escape(str(value), limit)
-+        shown, cut = _escape(self.mask(str(value)), limit)
++        shown, cut = _escape(str(value) if self.mask is str else self.mask.start(str(value), limit if limit is not None else len(str(value))), limit)
          if cut:
              self.cut = True
              shown += CUT
-diff --color -ru --exclude=__pycache__ base/cantus/tui/app.py proto/cantus/tui/app.py
+diff --color -ru --exclude=__pycache__ --exclude=build base/cantus/tui/app.py proto/cantus/tui/app.py
 --- base/cantus/tui/app.py
 +++ proto/cantus/tui/app.py
-@@ -21,7 +21,9 @@
+@@ -16,12 +16,15 @@
+ from __future__ import annotations
+ 
+ import asyncio
++import sys
+ from collections.abc import Awaitable, Callable
+ from contextlib import suppress
  from functools import partial
  from typing import Any, NamedTuple, Protocol
  
@@ -98,7 +108,7 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/app.py proto/cantus/tui/a
  from textual.actions import SkipAction
  from textual.app import App, ComposeResult
  from textual.binding import Binding
-@@ -152,6 +154,21 @@
+@@ -152,6 +155,21 @@
      run_id: str | None
  
  
@@ -120,7 +130,7 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/app.py proto/cantus/tui/a
  class _Pane(Protocol):
      """What every pane offers besides its own update method."""
  
-@@ -189,12 +206,16 @@
+@@ -189,12 +207,16 @@
          auth_mode: str = "none",
          poll_interval: float = 2.0,
          client: _IntrospectionClient | None = None,
@@ -133,11 +143,11 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/app.py proto/cantus/tui/a
          self._url = url
          self._auth_mode = auth_mode
 +        self._allow_plain = allow_token_over_http
-+        self._mask: Any = str
++        self._mask: Any = getattr(getattr(client, '_credential', None), 'mask', str)
          self._poll_interval = poll_interval
          self._client: _IntrospectionClient | None = client
          self.paused = False
-@@ -238,7 +259,7 @@
+@@ -238,7 +260,7 @@
  
      async def on_mount(self) -> None:
          if self._client is None:
@@ -146,7 +156,7 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/app.py proto/cantus/tui/a
          self._sessions = self.query_one(SessionsPane)
          self._tools = self.query_one(ToolsPane)
          self._permissions = self.query_one(PermissionsPane)
-@@ -246,6 +267,10 @@
+@@ -246,6 +268,10 @@
          self._inspector = self.query_one(InspectorPane)
          self._queue = self.query_one(QueuePane)
          self._health = self.query_one(HealthPane)
@@ -157,7 +167,7 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/app.py proto/cantus/tui/a
          self._set_status()
          self._start_refresh()
          self.set_interval(self._poll_interval, self._tick)
-@@ -354,7 +379,7 @@
+@@ -354,7 +380,7 @@
          try:
              update()
          except Exception as exc:
@@ -166,7 +176,7 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/app.py proto/cantus/tui/a
              pane.mark_malformed()
  
      def _selection(self) -> _Selection:
-@@ -408,7 +433,7 @@
+@@ -408,7 +434,7 @@
          has below. ``unless_same_header``: not when the header reads as before.
          """
          session = self._sessions.current_session()
@@ -175,34 +185,48 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/app.py proto/cantus/tui/a
          if unless_same_header and header == self._header:
              return
          self._header = None  # until it is drawn
-@@ -473,6 +498,26 @@
+@@ -473,6 +499,40 @@
      def action_toggle_pause(self) -> None:
          self.paused = not self.paused
          self._set_status()
 +
-+    def _handle_exception(self, error: Exception) -> None:
-+        """Private in Textual. Only makes our report; that nothing else is printed is the work of ``_OurReport``."""
-+        trace = Traceback.extract(type(error), error, error.__traceback__)
++    def _fatal_error(self) -> None:
++        """Private in Textual, which calls it in place of making its own report. ``_OurReport`` is for the day it does not."""
++        report: Any = None
++        with suppress(Exception):
++            report = self._report()
++        self.error_console.report = report  # type: ignore[attr-defined]
++        self._exit_renderables.append(Segments([]) if report is None else report)
++        self._close_messages_no_wait()
++
++    def _report(self) -> Traceback:
++        kind, error, frames = sys.exc_info()
++        assert kind is not None and error is not None
++        trace = Traceback.extract(kind, error, frames)
 +
 +        def clean(stacks: Any) -> None:
 +            for stack in stacks:
 +                stack.exc_value = self._mask(stack.exc_value)
 +                stack.notes = [self._mask(note) for note in getattr(stack, "notes", [])]
++                if stack.syntax_error is not None:
++                    stack.syntax_error.line = self._mask(stack.syntax_error.line)
++                    stack.syntax_error.msg = self._mask(stack.syntax_error.msg)
 +                for group in getattr(stack, "exceptions", []):
 +                    clean(group.stacks)
 +
 +        clean(trace.stacks)
-+        self.error_console.report = Traceback(trace, width=None)  # type: ignore[attr-defined]
-+        super()._handle_exception(error)
++        return Traceback(trace, width=None)
 +
 +    def panic(self, *renderables: RenderableType) -> None:
++        if any(isinstance(one, BaseException) for one in renderables):  # Textual, for one with ``__rich__``
++            self._fatal_error()
++            return
 +        super().panic(*renderables)
-+        if not any(isinstance(one, BaseException) for one in renderables):
-+            self.error_console.own += self._exit_renderables[-len(renderables):]  # type: ignore[attr-defined]
++        self.error_console.own += self._exit_renderables[-len(renderables):]  # type: ignore[attr-defined]
  
      def exit(
          self, result: None = None, return_code: int = 0, message: RenderableType | None = None
-diff --color -ru --exclude=__pycache__ base/cantus/tui/client.py proto/cantus/tui/client.py
+diff --color -ru --exclude=__pycache__ --exclude=build base/cantus/tui/client.py proto/cantus/tui/client.py
 --- base/cantus/tui/client.py
 +++ proto/cantus/tui/client.py
 @@ -32,6 +32,8 @@
@@ -214,7 +238,7 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/client.py proto/cantus/tu
  import json
  import os
  import re
-@@ -88,8 +90,66 @@
+@@ -88,8 +90,93 @@
      "also in lower case, and the proxy settings of the system"
  )
  _NO_CERTIFICATES = "the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR"
@@ -222,9 +246,9 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/client.py proto/cantus/tu
 +_NO_MODE = 'auth_mode has to be "none", "bearer" or "api-key"'
 +_PLAIN = ("a token is not sent over http:// to another computer, because others on the way can read it; for a server on this "
 +          "computer use http://127.0.0.1, else https://, or accept that with --allow-token-over-http (in Python: allow_token_over_http=True)")
-+_LOGIN = ("--url holds a user name or password, which would be sent in place of the bearer token; take it out of the address, "
++_LOGIN = ("url holds a user name or password, which would be sent in place of the bearer token; take it out of the address, "
 +          "or use api-key at the server and here")
-+_SCHEME = "--url has to begin with http:// or https:// when a token is used"
++_SCHEME = "url has to begin with http:// or https:// when a token is used"
 +_BOOL = "allow_token_over_http has to be True or False"
 +_REASONS = frozenset({_SCHEME, _BOOL, *_NO_TOKEN.values(), _NO_URL, _NO_PROXY, _NO_CERTIFICATES, _NO_MODE, _PLAIN, _LOGIN})
  
@@ -249,7 +273,8 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/client.py proto/cantus/tu
 +        headers = _auth_headers(mode)
 +        self._headers = lambda: dict(headers)
 +        known = token.strip()
-+        forms = sorted({known, repr(known)[1:-1], quote(known, safe=""), quote(known, safe="").replace(".", "%2E")}, key=len, reverse=True)
++        slashes, coded = known.replace("\\", "\\\\"), quote(known, safe="")
++        forms = [*sorted({slashes, slashes.replace("'", "\\'"), coded, coded.replace(".", "%2E")} - {known}, key=len, reverse=True), known]
 +        self.mask = _Mask(forms if len(known) >= 8 else [])
 +
 +    def headers(self) -> dict[str, str]:
@@ -262,8 +287,17 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/client.py proto/cantus/tu
 +        return "<credential>"
 +
 +
++def _refused(exc: BaseException | None) -> bool:
++    """Whether the system said that nobody listens. A connection that was made and reset at once is none."""
++    while exc is not None:
++        if isinstance(exc, ConnectionRefusedError):
++            return True
++        exc = exc.__cause__ or exc.__context__
++    return False
++
++
 +class _Mask:
-+    __slots__ = ("_do",)
++    __slots__ = ("_do", "start")
 +
 +    def __init__(self, forms: list[str]) -> None:
 +        def do(text: str) -> str:
@@ -271,7 +305,24 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/client.py proto/cantus/tu
 +                text = text.replace(form, "***")
 +            return text
 +
-+        self._do = do
++        def start(text: str, limit: int) -> str:
++            """The masked text, or more than ``limit`` characters of its start; looks at no more than that needs."""
++            token, shown, size, at = forms[-1] if forms else "", [], 0, 0
++            if not token:
++                return text
++            while at < len(text) and size <= limit:
++                stop = min(len(text), at + limit - size + 1)
++                hit = text.find(token, at, stop + len(token))
++                piece = text[at : hit if hit >= 0 else stop]
++                shown.append(piece)
++                size += len(piece)
++                at += len(piece)
++                if hit >= 0:
++                    shown.append("***")
++                    size, at = size + 3, at + len(token)
++            return "".join(shown)
++
++        self._do, self.start = do, start
 +
 +    def __call__(self, text: str) -> str:
 +        return self._do(text)
@@ -282,7 +333,7 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/client.py proto/cantus/tu
  # What an exception says when its replacement could not be made.
  _NOT_DESCRIBED = "a failure that could not be described"
  
-@@ -235,14 +295,14 @@
+@@ -235,14 +322,14 @@
      return {"Authorization": f"Bearer {token}"} if auth_mode == "bearer" else {"X-API-Key": token}
  
  
@@ -299,7 +350,7 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/client.py proto/cantus/tu
  
  
  async def _drop_location(resp: httpx.Response) -> None:
-@@ -304,12 +364,20 @@
+@@ -304,12 +391,20 @@
          *,
          auth_mode: str = "none",
          timeout: float = 5.0,
@@ -320,7 +371,7 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/client.py proto/cantus/tu
          # The upper bound refuses infinity and an int too large for a clock; nan fails both.
          if (
              isinstance(timeout, bool)
-@@ -325,8 +393,12 @@
+@@ -325,8 +420,12 @@
          # the text of an exception can hold a secret, and its type does not say what setting it was.
          steps: tuple[tuple[Callable[[], object], tuple[type[Exception], ...], str | None], ...] = (
              (lambda: _try_token(auth_mode), (ValueError,), _NO_TOKEN.get(auth_mode)),
@@ -333,7 +384,7 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/client.py proto/cantus/tu
              (self._http, (httpx.InvalidURL, ValueError, ImportError), _NO_PROXY),  # the URL was good
          )
          for step, expected, reason in steps:
-@@ -342,17 +414,34 @@
+@@ -342,17 +441,34 @@
                  del failed
                  raise RuntimeError(_NOT_DESCRIBED) if clean is None else clean
  
@@ -351,7 +402,7 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/client.py proto/cantus/tu
 +
 +    def _no_plain(self) -> None:
 +        url = httpx.URL(self._base_url)
-+        if self._credential and url.scheme == "http" and not is_this_machine(url.host) and not self._allow_plain:
++        if self._credential and url.scheme == "http" and url.host and not is_this_machine(url.host) and not self._allow_plain:
 +            raise ValueError
 +
      def _load_certificates(self) -> None:
@@ -370,7 +421,7 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/client.py proto/cantus/tu
          """An HTTP client for one request.
  
          httpcore keeps a place in its pool for a request that ended between a proxy's ``CONNECT``
-@@ -360,13 +449,13 @@
+@@ -360,13 +476,13 @@
          """
          return httpx.AsyncClient(
              base_url=self._base_url,
@@ -386,7 +437,7 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/client.py proto/cantus/tu
          )
  
      async def _get(self, path: str) -> FetchResult:
-@@ -397,10 +486,8 @@
+@@ -397,10 +513,8 @@
  
      async def _fetch(self, path: str, scope: anyio.CancelScope) -> FetchResult:
          """:meth:`_exchange`, whose exceptions leave here without their values."""
@@ -398,7 +449,7 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/client.py proto/cantus/tu
              return await self._exchange(path, scope)
          except Exception as exc:
              failed = exc
-@@ -421,6 +508,7 @@
+@@ -421,6 +535,7 @@
              if name.endswith("connect_tcp.complete"):
                  stream = info["return_value"]
                  framing = _looked_at(stream, self._threads)
@@ -406,7 +457,7 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/client.py proto/cantus/tu
              elif name.endswith("start_tls.complete"):
                  refuse_http_2(info["return_value"])
                  framing, tls = _looked_at(info["return_value"], self._threads), True
-@@ -430,6 +518,8 @@
+@@ -430,6 +545,8 @@
                      # This httpcore calls the events above by other names.
                      raise httpcore.LocalProtocolError(_UNCHECKED)
                  framing.restart()
@@ -415,7 +466,7 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/client.py proto/cantus/tu
                  tls = False  # behind a proxy there is another TLS to come
                  connected = request.method != b"CONNECT"  # that one is the proxy's
  
-@@ -445,7 +535,21 @@
+@@ -445,7 +562,23 @@
          body: bytes | str | None = None
          try:
              with scope:
@@ -432,13 +483,15 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/client.py proto/cantus/tu
 +                            resp = await stack.enter_async_context(
 +                                http.stream("GET", asked, headers=headers, extensions={"trace": trace, **more}))
 +                            break
-+                        except httpx.ConnectError:
++                        except httpx.ConnectError as exc:
++                            if both and not number:
++                                self._met = self._met or not _refused(exc)
 +                            if not both or number or self._met or stream is not None:
 +                                raise
                      # Only what httpcore read has a stream; a mocked transport's answer has none. The
                      # request is out by now, but an answer past the check is not taken.
                      if "network_stream" in resp.extensions and not (framing and framing.seen):
-@@ -457,7 +561,7 @@
+@@ -457,7 +590,7 @@
              return FetchResult(ok=False, error=wrong)
          except (httpx.HTTPError, ssl.SSLError) as exc:
              # httpx has an error of its own for TLS that fails in the handshake, but not later.
@@ -447,7 +500,7 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/client.py proto/cantus/tu
          finally:
              if stream is not None:  # httpcore forgets the one of a cancelled TLS handshake
                  await stream.aclose()
-@@ -471,7 +575,7 @@
+@@ -471,7 +604,7 @@
          if isinstance(body, str):
              return FetchResult(ok=False, error=body, status=status)
          if status != 200:
@@ -456,7 +509,7 @@ diff --color -ru --exclude=__pycache__ base/cantus/tui/client.py proto/cantus/tu
          try:
              return FetchResult(ok=True, data=json.loads(body), status=status)
          except (ValueError, RecursionError):  # not JSON, or nested too deeply to read
-diff --color -ru --exclude=__pycache__ base/cantus/tui/widgets.py proto/cantus/tui/widgets.py
+diff --color -ru --exclude=__pycache__ --exclude=build base/cantus/tui/widgets.py proto/cantus/tui/widgets.py
 --- base/cantus/tui/widgets.py
 +++ proto/cantus/tui/widgets.py
 @@ -63,13 +63,13 @@
