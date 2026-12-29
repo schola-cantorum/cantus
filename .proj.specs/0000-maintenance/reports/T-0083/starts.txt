@@ -1,0 +1,17 @@
+commit 7fb7cee, macOS-27.2.1-arm64-arm-64bit-Mach-O, Python 3.13.14, uvicorn 0.58.0
+as expected | undisturbed | old test | 1 passed in 1.94s, try 1
+as expected | undisturbed | new test | 1 passed in 2.83s
+as expected | the start takes 3 s longer | old test | it says: expected exit 0, got 1; .*KeyboardInterrupt | 1 failed in 1.61s, try 1
+as expected | the start takes 3 s longer | new test | 1 passed in 5.36s
+as expected | the same, in a test run that ignores SIGINT | old test | it says: did not exit within 10s of SIGINT | 1 failed in 11.62s, try 1
+as expected | the same, in a test run that ignores SIGINT | new test | 1 passed in 5.14s
+as expected | bearer in the shell, in small letters | old test | it says: expected exit 0, got 1; .*requires CANTUS_SERVE_BEARER_TOKEN | 1 failed in 1.55s, try 1
+as expected | bearer in the shell, in small letters | new test | 1 passed in 2.11s
+as expected | WEB_CONCURRENCY=2 in the shell | old test | it says: expected exit 0, got 3; .*application as an import string | 1 failed in 1.54s, try 1
+as expected | WEB_CONCURRENCY=2 in the shell | new test | 1 passed in 2.16s
+as expected | port 18081 is held by another program | old test | it says: expected exit 0, got [13]; .*address already in use | 1 failed in 1.55s, try 1
+as expected | port 18081 is held by another program | new test | 1 passed in 2.41s
+as expected | alone | old test | 5 passed in 0.85s, try 1
+as expected | alone | new test | 5 passed in 0.82s
+as expected | after the whole of tests/serve | old test | it says: test_bearer_kebab_maps_to_bearer_enum | 1 failed, 1327 passed in 35.11s, try 1
+as expected | after the whole of tests/serve | new test | 1328 passed in 29.31s

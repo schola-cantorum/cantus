@@ -1,0 +1,25 @@
+# crash.py at 04bda1c, run 52426824660 (temporary workflow of the branch), 2026-12-29. Eight jobs on ubuntu-latest, each its last lines.
+== crash edge 1
+Linux-7.0.0-1021-aws-x86_64-with-glibc2.43 x86_64 Python 3.13.18 OpenSSL 3.5.5 27 Jan 2026 edge
+70 exits, 37 valid, 0 not clean, last delay 0.48 s: {'valid': 37, 'status 0, thread 1': 37, 'status 0, thread 0': 33}
+== crash edge 2
+Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 x86_64 Python 3.13.18 OpenSSL 3.5.5 27 Jan 2026 edge
+76 exits, 37 valid, 0 not clean, last delay 0.44 s: {'valid': 37, 'status 0, thread 1': 37, 'status 0, thread 0': 39}
+== crash edge 3
+Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 x86_64 Python 3.13.18 OpenSSL 3.5.5 27 Jan 2026 edge
+68 exits, 37 valid, 0 not clean, last delay 0.76 s: {'valid': 37, 'status 0, thread 1': 37, 'status 0, thread 0': 31}
+== crash edge 4
+Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 x86_64 Python 3.13.18 OpenSSL 3.5.5 27 Jan 2026 edge
+68 exits, 37 valid, 0 not clean, last delay 0.76 s: {'valid': 37, 'status 0, thread 1': 37, 'status 0, thread 0': 31}
+== crash edge 5
+Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 x86_64 Python 3.13.18 OpenSSL 3.5.5 27 Jan 2026 edge
+73 exits, 38 valid, 0 not clean, last delay 0.38 s: {'valid': 38, 'status 0, thread 1': 38, 'status 0, thread 0': 35}
+== crash edge 6
+Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 x86_64 Python 3.13.18 OpenSSL 3.5.5 27 Jan 2026 edge
+75 exits, 38 valid, 0 not clean, last delay 0.34 s: {'valid': 38, 'status 0, thread 1': 38, 'status 0, thread 0': 37}
+== crash plain 1
+Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 x86_64 Python 3.13.18 OpenSSL 3.5.5 27 Jan 2026 plain
+38 exits, 38 valid, 0 not clean, last delay 0.00 s: {'valid': 38, 'status 0, thread 1': 38}
+== crash plain 2
+Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 x86_64 Python 3.13.18 OpenSSL 3.5.5 27 Jan 2026 plain
+38 exits, 38 valid, 0 not clean, last delay 0.00 s: {'valid': 38, 'status 0, thread 1': 38}
