@@ -18,11 +18,15 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Discord 連線錯誤的 log 只寫類型與代碼**，例如 `Discord Gateway unexpected error: ConnectionRefusedError (errno 61)`；憑證沒有通過驗證時，也會寫出原因。不再寫出套件原本的訊息。proxy 設定不能用時，改印一行說明。([#145])
 - Google Chat 遇到 gRPC 不能使用的 proxy 設定時，會警告一次，並且不經過 proxy 連線。多數情況下以前也是這樣連線；有兩種情況不同：網址是 `http://` 開頭，但主機或 port 的寫法不正確時，以前會一直連線失敗，密碼裡的 `/`、`?`、`#` 沒有寫成 `%2F`、`%3F`、`%23` 時多半也是；主機與 port 後面還接著 `?`、`#`，或路徑裡有 `@` 時，以前有些能用，現在一律略過，請刪掉那一段。([#145])
 - Google Chat 連不到 Google 而取不到 access token 時，丟出的 `TransportError` 只說出原因的類型，不再附上原本的例外；某些 proxy 帳密以前會變成 `ValueError`。([#145])
-- **安裝頁改為建議 Python 3.13，指令也寫明版本：`uv venv --python 3.13`。** 沒有寫版本時，`uv` 可能選到更新的 Python，例如 3.15，而 `runtime` extra 在那裡裝不起來。3.10 以上仍然可以用（`runtime` 在 3.15 上、`openhands` 在 3.12 以外的版本上除外），用 3.10 到 3.12 跑起來的專案目前不必重做；但有些相依套件的安全修正不再支援 3.10，而且 v0.8.0 預計需要 3.12 以上。
+- **安裝頁改為建議 Python 3.13，指令也寫明版本：`uv venv --python 3.13`。** 沒有寫版本時，`uv` 可能選到更新的 Python，例如 3.15，而 `runtime` extra 在那裡裝不起來。3.10 以上仍然可以用，但有例外：`runtime` 在 3.15 上裝不起來，在 3.14 上用 `pip` 也不行，用 `uv` 可以（在 macOS 上試過）；`openhands` 只能用 3.12。用 3.10 到 3.12 跑起來的專案目前不必重做，但有些相依套件的安全修正不再支援 3.10，而且 v0.8.0 預計需要 3.12 以上。
+- **`google` extra（也包含在 `providers` 與 `all` 裡）要求 `google-genai>=0.7`。** 更舊的版本都已被上游撤回。先裝過舊版的環境，升級時會一併更新。([#150])
 - **PyPI 上宣告支援的版本加上 Python 3.13。** 完整測試（Linux）、三個系統的安裝測試與相依套件稽核都已在 3.13 通過。3.14 與 3.15 也開始在 CI 上測試，但還沒有宣告支援。
 
 ### 🐛 修復 (Fixed)
 
+- **`openai` extra 要求 `openai>=1.55.3`，`groq` extra 要求 `groq>=0.13`**（`nvidia`、Ollama 與 oMLX 的模型也用 `openai` 套件）。更舊的版本遇到 0.28 以上的 `httpx`，第一次呼叫模型就以 `TypeError` 失敗。先裝過舊版的環境，升級時會一併更新。([#150])
+- **最低的 `pydantic` 改為 2.0.3。** 裝了 `google` extra（也包含在 `providers` 裡）、沒有裝 `serve`，環境裡又留著 2.0 到 2.0.2 的 `pydantic` 時，Gemini 模型用不了，因為 `google-genai` 匯入就失敗。不論用哪個 extra，升級 cantus 時都會更新到 2.0.3 以上。([#150])
+- **`serve` extra 要求 `websockets>=14.1` 與 `uvicorn>=0.30.3`。** 環境裡如果留著更舊的版本，按下 Ctrl-C 之後，Discord bot 要 20 秒以上才會結束（`websockets` 14.0 以前），`cantus serve` 的結束代碼會是 signal 的代碼而不是 0（`uvicorn` 0.30.2 以前）。新安裝的環境本來就會裝到更新的版本；先裝過舊版的環境，升級 `cantus-agent[serve]` 時會一併更新。如果專案裡有其他套件要求低於 14.1 的 `websockets`，就不能和這一版裝在同一個環境；沒有寫明 cantus 的版本時，安裝工具可能改裝舊版的 cantus，裝完請用 `uv pip list` 或 `pip list` 確認。([#150])
 - **離開 `cantus tui` 時，如果 TLS 計算還沒做完，指令不再做 Python 的收尾**，不論是按 `q`、程式當掉還是收到 SIGINT。以前極少數情況下會在最後以 SIGSEGV 當掉（在 Linux 上看過兩次，Python 3.12 與 3.13 各一次；0.7.2 也有這個風險），原因沒有找到。現在指令最多再等 0.1 秒讓計算做完，還沒做完就直接結束。不過，如果這時正在儲存畫面截圖，會先等它存完，最多等 5 秒；超過 5 秒，截圖檔可能不完整。畫面、已印出的文字與結束代碼都和以前一樣，但其他套件用 `atexit` 註冊的函式這時不會執行。通常是 `https` 的 server 或 proxy 要求很花時間的加密計算時，才會遇到這種情形。([#140])
 - **`Agent` 用 Anthropic 模型時，不再每次都以 `TypeError` 失敗。** Anthropic 的 API 一定要有 `max_tokens`；現在呼叫端沒有給的時候，`chat()` 與 `stream()` 都會把上限設為 16,000。以前要由呼叫端自己給，但 `Agent` 沒有地方可以給。模型的思考也算在這個上限內，按實際輸出計費。自己給的 `max_tokens` 照舊原樣送出。([#146])
 - **Gemini 模型可以搭配 `system`、`tools` 和 `temperature` 這類參數了。** 以前這些都放在 SDK 不接受的位置，還沒送出就是 `TypeError`。現在會放進 `config`；自己傳的 `config`（dict 或物件）會合併，同時指定時以這次呼叫寫的為準。在 `tools=` 放 Python 函式時，`chat()` 只回傳模型要呼叫哪一個，不會讓 SDK 自己執行。([#146])
@@ -1529,3 +1533,4 @@ without calling any skill. v0.1.2 closes that loophole from four angles
 [#140]: https://github.com/schola-cantorum/cantus/pull/140
 [#145]: https://github.com/schola-cantorum/cantus/pull/145
 [#146]: https://github.com/schola-cantorum/cantus/pull/146
+[#150]: https://github.com/schola-cantorum/cantus/pull/150

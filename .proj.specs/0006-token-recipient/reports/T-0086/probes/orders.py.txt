@@ -1,0 +1,75 @@
+"""T-0086: the orders of requests that the harness does not run. usage: orders.py, with the prototype on the path."""
+import asyncio, os, pathlib, socket, ssl, sys, tempfile, time
+import anyio._backends._asyncio as backend
+from tests.tui import loopback
+from cantus.tui.client import IntrospectionClient
+os.environ["CANTUS_SERVE_API_KEY"] = "t" * 20
+A, B = "127.0.0.1", "::1"
+real = backend.AsyncIOBackend.connect_tcp.__func__
+WAIT = {}      # address -> event: its connect call waits for it
+FAIL = {}
+ASKED = []
+async def connect(cls, host, port, local=None):
+    ASKED.append(host)
+    if host in FAIL: raise FAIL[host]
+    if host in WAIT: await WAIT[host].wait()
+    return await real(cls, host, port, local)
+backend.AsyncIOBackend.connect_tcp = classmethod(connect)
+class Side:
+    def __init__(s): s.heads, s.connections, s.server, s.bytes = [], 0, None, b""
+    async def listen(s, host, port=0, tls=None, script="answers"):
+        async def on(r, w):
+            s.connections += 1
+            try:
+                if script == "silent": s.bytes += await r.read(9999); await asyncio.sleep(30)
+                s.heads.append(await r.readuntil(b"\r\n\r\n")); w.write(b"HTTP/1.1 200 OK\r\ncontent-length: 2\r\n\r\n{}"); await w.drain()
+            except Exception: pass
+            finally: w.close()
+        s.server = await asyncio.start_server(on, host, port, ssl=tls); return s.server.sockets[0].getsockname()[1]
+    async def stop(s): s.server.close(); await asyncio.sleep(0.05)
+def short(x): return x.error or "ok"
+async def main():
+    folder = pathlib.Path(tempfile.mkdtemp()); public, tls = loopback.certificate(folder); os.environ["SSL_CERT_FILE"] = str(public)
+    async def case(name, run, scheme="http", **k):
+        WAIT.clear(); FAIL.clear(); ASKED.clear(); a, b = Side(), Side(); port = await b.listen(B, tls=tls if scheme == "https" else None)
+        c = IntrospectionClient(f"{scheme}://localhost:{port}", auth_mode="api-key", timeout=k.get("timeout", 1))
+        said = await run(c, a, b, port); print(f"{name:58} {said} | A {a.connections} conn {len(a.heads)} req | B {b.connections} conn {len(b.heads)} req"); await c.aclose()
+        for s in (a, b): s.server and s.server.close()
+    async def deadline_at_a(c, a, b, port):
+        WAIT[A] = asyncio.Event(); x = await c.health(); WAIT.clear(); return short(x), short(await c.health())
+    await case("deadline at A, then refused", deadline_at_a)
+    async def deadline_at_b(c, a, b, port):
+        WAIT[B] = asyncio.Event(); x = await c.health(); WAIT.clear(); return short(x), short(await c.health())
+    await case("deadline at B, then refused", deadline_at_b)
+    async def cancelled(c, a, b, port):
+        WAIT[A] = asyncio.Event(); t = asyncio.ensure_future(c.health()); await asyncio.sleep(0.1); t.cancel(); await asyncio.wait({t}); WAIT.clear(); return t.cancelled(), short(await c.health())
+    await case("cancelled at A, then refused", cancelled)
+    async def late_cancel(c, a, b, port):
+        WAIT[A] = asyncio.Event(); t = asyncio.ensure_future(c.health()); await asyncio.sleep(0.5); t.cancel(); time.sleep(0.6); await asyncio.wait({t}); WAIT.clear(); return t.cancelled(), short(await c.health())
+    await case("cancelled, handled after the deadline, then refused", late_cancel)
+    for error in (OSError(24, "no socket"), RuntimeError("odd"), MemoryError()):
+        async def fails(c, a, b, port):
+            FAIL[A] = error
+            try: x = short(await c.health())
+            except Exception as e: x = "raises " + type(e).__name__
+            FAIL.clear(); return x, short(await c.health())
+        await case(f"{type(error).__name__} at A, then refused", fails)
+    async def b_fails(c, a, b, port):
+        FAIL[B] = OSError(24, "no socket"); x = await c.health(); FAIL.clear(); return short(x), short(await c.health())
+    await case("B fails, then A refused, B accepts", b_fails)
+    async def meanwhile(c, a, b, port):
+        WAIT[B] = asyncio.Event(); t = asyncio.ensure_future(c.health()); await asyncio.sleep(0.1); await a.listen(A, port); y = await c.snapshot(); WAIT[B].set(); return short(await t), short(y)
+    await case("on the way to B, another reaches A", meanwhile)
+    async def handshake(c, a, b, port):
+        await b.stop(); b2 = Side(); await b2.listen(B, port, script="silent"); t = asyncio.ensure_future(c.health()); await asyncio.sleep(0.2); await a.listen(A, port, tls=tls); y = await c.snapshot(); x = await t; b2.server.close(); return short(x), short(y), "head at B:", b"HTTP/1.1" in b2.bytes
+    await case("https: in B's handshake, another reaches A", handshake, "https")
+    async def turn(c, a, b, port):   # R11: the head of a request to B waits for its turn in the threads
+        lock_ready = asyncio.Event(); run = c._threads.run; gate = asyncio.Event()
+        async def held(func, *args):
+            if getattr(func, "__name__", "") == "write" and not gate.is_set(): lock_ready.set(); await gate.wait()
+            return await run(func, *args)
+        c._threads.run = held; t = asyncio.ensure_future(c.health()); await lock_ready.wait(); await a.listen(A, port, tls=tls); q = asyncio.ensure_future(c.snapshot()); await asyncio.sleep(0.2); gate.set(); return short(await t), short(await q)
+    await case("https: the head to B waits, another reaches A", turn, "https", timeout=3)
+    async def normal(c, a, b, port): return tuple([short(await c.health()) for _ in range(3)])
+    await case("https: B only, three times", normal, "https"); await case("http: B only, three times", normal)
+print(sys.platform, sys.version.split()[0]); asyncio.run(main())

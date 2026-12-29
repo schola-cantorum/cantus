@@ -27,7 +27,8 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
-    "pydantic>=2.0",
+    # Before 2.0.3 `import google.genai` fails (T-0034).
+    "pydantic>=2.0.3",
 ]
 
 [project.urls]
@@ -61,16 +62,19 @@ memory = [
 # The legacy `google-generativeai` SDK is intentionally NOT used; the `google`
 # extras pulls in `google-genai` exclusively (the new unified Gemini API SDK).
 openai = [
-    "openai>=1.50,<2",
+    # Before 1.55.3 no client can be made with httpx 0.28 or newer (T-0034).
+    "openai>=1.55.3,<2",
 ]
 anthropic = [
     "anthropic>=0.40,<1",
 ]
 google = [
-    "google-genai>=0.3,<1",
+    # Upstream has withdrawn (yanked) everything before 0.7.0.
+    "google-genai>=0.7,<1",
 ]
 groq = [
-    "groq>=0.11,<1",
+    # Before 0.13.0 no client can be made with httpx 0.28 or newer (T-0034).
+    "groq>=0.13,<1",
 ]
 # v0.3.2 — `cantus.adapters.mcp` requires the official Anthropic MCP SDK.
 # The range covers both the 0.1.x betas and the 1.x stable line, capped
@@ -119,7 +123,9 @@ openhands = [
 # `cantus.config.Settings` can read `CANTUS_SERVE_*` env variables.
 serve = [
     "fastapi>=0.115,<1",
-    "uvicorn>=0.30,<1",
+    # Before 0.30.3 `cantus serve` ends with the status of the signal after Ctrl-C,
+    # not with 0 (T-0034).
+    "uvicorn>=0.30.3,<1",
     # uvicorn's HTTP parser, which uvicorn itself accepts from 0.8 on. Before
     # 0.16.0 it has CVE-2025-43859, and an environment that already holds an older one
     # may keep it when only uvicorn asks (T-0072).
@@ -140,8 +146,9 @@ serve = [
     # pulls openhands-sdk→fastmcp which pins websockets>=15. Both splits are
     # already separated by [tool.uv].conflicts (all ↔ openhands), so no new
     # conflict entry is needed; each split resolves to a websockets version
-    # satisfying its own provider constraint.
-    "websockets>=13",
+    # satisfying its own provider constraint. Before 14.1 a Discord bot takes over
+    # 20 seconds to end after Ctrl-C (T-0034).
+    "websockets>=14.1",
     # v0.4.7 cantus-channel-gateway-pubsub — Google Chat over Cloud Pub/Sub
     # streaming pull (inbound) plus OAuth2 service-account access token
     # minting via the transitively-pulled google-auth (NOT pinned explicitly).
@@ -227,7 +234,9 @@ mlx = [
 ]
 dev = [
     "pytest>=7.0",
-    "pytest-cov>=4.0",
+    # Before 7.0 it measures the interpreters that tests start as well: that slows a
+    # test with a time limit, and breaks off the run at its end (T-0034).
+    "pytest-cov>=7.0",
     "pytest-recording>=0.13",
     "respx>=0.21",
     # Makes the certificate of the TLS servers in tests/tui/loopback.py. The
@@ -237,8 +246,9 @@ dev = [
     "mypy>=1.10",
     "ruff>=0.5",
     # Read by tests/test_guardrail_config.py, which parses the CI
-    # workflows to assert the guardrails those workflows claim to run.
-    "pyyaml>=6",
+    # workflows to assert the guardrails those workflows claim to run. 6.0.2 is the
+    # first with a build for Python 3.13.
+    "pyyaml>=6.0.2",
 ]
 all = ["cantus-agent[runtime,memory,providers,dev]"]
 
@@ -359,14 +369,14 @@ conflicts = [
     [{ extra = "groq" }, { extra = "openhands" }],
     # `ollama` is a documentary alias for `openai` (the local Ollama daemon
     # exposes an OpenAI-compatible endpoint), so it inherits the same
-    # transitive openai>=1.50,<2 pin and the same incompatibility with the
+    # transitive openai>=1.55.3,<2 pin and the same incompatibility with the
     # `openhands` extras (whose transitive litellm pulls openai>=2.20.0).
     # uv does not auto-propagate alias-target conflicts, so this entry is
     # required for `uv sync` universal resolution to succeed.
     [{ extra = "ollama" }, { extra = "openhands" }],
     # v0.6.0 cantus-local-llm-omlx-server — `omlx` is a documentary alias for
     # `openai` (it targets a local OpenAI-compatible MLX server), so it inherits
-    # the same transitive openai>=1.50,<2 pin and the same incompatibility with
+    # the same transitive openai>=1.55.3,<2 pin and the same incompatibility with
     # `openhands`. Mirrors the `ollama`↔`openhands` entry above.
     [{ extra = "omlx" }, { extra = "openhands" }],
     # No entry names `mlx`: since `cantus[huggingface]` depends on smolagents

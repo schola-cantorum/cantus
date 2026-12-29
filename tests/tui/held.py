@@ -168,9 +168,10 @@ def limited(test: Callable[..., Awaitable[None]], seconds: float = 20) -> Any:
         for client in _clients:
             client.release()
         if not done:
+            at = " > ".join(f"{frame.f_code.co_name}:{frame.f_lineno}" for frame in task.get_stack())
             task.cancel()
             await asyncio.wait({task}, timeout=2)
-            pytest.fail(f"not over within {seconds} s", pytrace=False)
+            pytest.fail(f"not over within {seconds} s, at {at}", pytrace=False)
         task.result()
 
     return pytest.mark.anyio("asyncio")(run)

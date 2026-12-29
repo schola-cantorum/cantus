@@ -1,0 +1,67 @@
+"""T-0086: what the design rests on. usage: direct.py; needs httpx only; every address is on this machine."""
+import asyncio, os, socket, sys, time
+import httpx, httpcore, anyio
+from importlib.metadata import version
+for k in list(os.environ):
+    if k.lower().endswith("_proxy"): del os.environ[k]
+def chain(e):
+    out=[]
+    while e: out.append(type(e).__name__+(f"({e.errno})" if isinstance(e,OSError) and e.errno else "")); e=e.__cause__ or e.__context__
+    return " < ".join(out)
+async def server(host, port, script):
+    heads=[]
+    async def on(r,w):
+        try:
+            if script=="reset":
+                import struct
+                w.get_extra_info("socket").setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii",1,0)); w.transport.abort(); heads.append(b""); return
+            h=await r.readuntil(b"\r\n\r\n"); heads.append(h); w.write(b"HTTP/1.1 200 OK\r\ncontent-length: 2\r\n\r\n{}"); await w.drain(); w.close()
+        except Exception as e: heads.append(repr(e).encode())
+    s=await asyncio.start_server(on,host,port); return s,s.sockets[0].getsockname()[1],heads
+CTX=httpx.create_ssl_context()
+async def get(url, change=None):
+    async with httpx.AsyncClient(base_url=url, trust_env=False, timeout=5, verify=CTX) as c:
+        q=c.build_request("GET","/introspection"); 
+        if change: q.url=q.url.copy_with(host=change)
+        t=time.monotonic()
+        try: r=await c.send(q,stream=True); await r.aclose(); return "ok",time.monotonic()-t
+        except Exception as e: return type(e).__name__+": "+chain(e),time.monotonic()-t
+async def main():
+    print(sys.platform, sys.version.split()[0], *(f"{p} {version(p)}" for p in ("httpx","httpcore","anyio")))
+    free=socket.socket(); free.bind(("127.0.0.1",0)); port=free.getsockname()[1]; free.close()
+    rs=[await get(f"http://localhost:{port}","127.0.0.1") for _ in range(10)]
+    print("refused:", {r for r,_ in rs}, "slowest %.4f s"%max(t for _,t in rs))
+    s,p,h=await server("127.0.0.1",0,"reset"); rs=[(await get(f"http://localhost:{p}","127.0.0.1"))[0] for _ in range(100)]
+    from collections import Counter; print("reset at once:", dict(Counter(rs))); s.close()
+    s,p,h=await server("::1",0,"ok")
+    for u in ("http://localhost:%d/base","http://localhost:%d/base?x=1","http://localhost:%d/base#frag","http://LOCALHOST:%d","http://u:p@localhost:%d"):
+        r=await get(u%p,"::1"); a=h[-1].split(b"\r\n"); s2,p2,h2=None,None,None
+        print(u,"->",r[0],a[0].decode(),[x.decode() for x in a if x.lower().startswith((b"host",b"auth"))])
+    s.close()
+    calls=[]; real=socket.getaddrinfo
+    socket.getaddrinfo=lambda *a,**k:(calls.append(a[0]),real(*a,**k))[1]
+    await get(f"http://localhost:{port}","127.0.0.1"); await get(f"http://localhost:{port}","::1"); print("asked the resolver for:",calls); socket.getaddrinfo=real
+    await both(port)
+    if sys.platform!="win32": await no_socket(port)
+    hosts()
+async def both(port):
+    s,p,h=await server("::1",0,"ok")
+    for _ in range(3):
+        a=await get(f"http://localhost:{p}","127.0.0.1"); b=await get(f"http://localhost:{p}","::1"); c=await get(f"http://localhost:{p}")
+        print("[::1] only: 127.0.0.1 %.3f s, then [::1] %s %.3f s; as 0.7.2 with the name: %s %.3f s"%(a[1],b[0],b[1],c[0],c[1]))
+    s.close()
+    a=await get(f"http://localhost:{port}"); print("nobody listens, as 0.7.2 with the name: %.3f s"%a[1])
+async def no_socket(port):
+    import resource
+    soft,hard=resource.getrlimit(resource.RLIMIT_NOFILE); n=len(os.listdir("/dev/fd"))
+    resource.setrlimit(resource.RLIMIT_NOFILE,(n,hard)); hold=[]
+    try:
+        while True: hold.append(os.dup(0))
+    except OSError: pass
+    r=await get(f"http://localhost:{port}","127.0.0.1"); [os.close(x) for x in hold]; resource.setrlimit(resource.RLIMIT_NOFILE,(soft,hard)); print("no socket left:",r[0])
+def hosts():
+    for host in ["localhost","127.0.0.1\\@evil.test","localhost#@evil.test","u@localhost","[::ffff:127.0.0.1]","0x7f.0.0.1","[::1%25lo0]","[::1%lo0]","LOCALHOST","localhost.","[::1]","127.8.9.10","127.1",""]:
+        try: got=repr(httpx.URL(f"http://{host}/").host)
+        except Exception as e: got=type(e).__name__
+        print("host",repr(host),"->",got)
+asyncio.run(main())

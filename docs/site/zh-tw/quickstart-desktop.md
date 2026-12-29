@@ -175,7 +175,7 @@ $env:CANTUS_SERVE_BEARER_TOKEN = "<token>"
 set CANTUS_SERVE_BEARER_TOKEN=<token>
 ```
 
-如果你的電腦有用 proxy，請先照 [Terminal UI 頁](./tui.md#三種認證模式)的「送到 proxy」設定 `NO_PROXY`，因為 proxy 可能收到 token，連自己電腦上的 server 也一樣。接著裝好 extra，啟動儀表板：
+如果你的電腦有用 proxy，而且用的是 0.7.2 以前（含）的版本，請先照 [Terminal UI 頁](./tui.md#三種認證模式)的「送到 proxy」設定 `NO_PROXY`，因為在這些版本，proxy 可能收到 token，連自己電腦上的 server 也一樣。從 0.7.3 起不需要。接著裝好 extra，啟動儀表板：
 
 ```bash
 uv pip install "cantus-agent[tui]"

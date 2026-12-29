@@ -203,3 +203,32 @@ def test_the_classifiers_name_3_13_and_nothing_newer() -> None:
     classifiers = _load_pyproject()["project"]["classifiers"]
     declared = [c.removeprefix(prefix) for c in classifiers if c.startswith(prefix)]
     assert declared == ["10", "11", "12", "13"]
+
+
+@pytest.mark.parametrize(
+    ("extra", "name", "too_old", "lowest"),
+    [
+        # Below it `import google.genai` fails. None: a dependency of the core.
+        (None, "pydantic", "2.0.2", "2.0.3"),
+        # Below it a Discord bot takes over 20 seconds to end after Ctrl-C.
+        ("serve", "websockets", "14.0", "14.1"),
+        # Below it `cantus serve` ends with the status of the signal after Ctrl-C, not with 0.
+        ("serve", "uvicorn", "0.30.2", "0.30.3"),
+        # Below them no client can be made with httpx 0.28 or newer.
+        ("openai", "openai", "1.55.2", "1.55.3"),
+        ("groq", "groq", "0.12.0", "0.13.0"),
+        # Upstream has withdrawn everything below it.
+        ("google", "google-genai", "0.6.0", "0.7.0"),
+        # Below it there is no build for Python 3.13, and 6.0 has none for 3.12 either.
+        ("dev", "pyyaml", "6.0.1", "6.0.2"),
+        # Below it the interpreters that tests start are measured too, and the run breaks off.
+        ("dev", "pytest-cov", "6.3.0", "7.0.0"),
+    ],
+)
+def test_a_bound_starts_where_the_package_works(extra: str | None, name: str, too_old: str, lowest: str) -> None:
+    """Found when the suite first ran on the lowest declared versions (T-0034)."""
+    project = _load_pyproject()["project"]
+    declared = project["optional-dependencies"][extra] if extra else project["dependencies"]
+    [requirement] = [r for r in map(Requirement, declared) if r.name.lower() == name]
+    assert not requirement.specifier.contains(too_old)
+    assert requirement.specifier.contains(lowest)

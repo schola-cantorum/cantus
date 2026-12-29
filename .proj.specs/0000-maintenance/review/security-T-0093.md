@@ -1,6 +1,7 @@
 # Security review：T-0093（發佈前檢查版本與 tag）
 
 - 範圍：分支 `tickets/T-0093/release-checks-version`，HEAD `6c8a095`，base `origin/main` `816ff15`：`release.yml` 新增 job `version`，以及實際執行該步驟的測試。
+  之後 `release.yml` 還改過一次（`9803b04`）：註解寫明舊 tag 與舊 branch 沒有檢查，print 加上 `flush=True`，錯誤訊息用 `!r` 寫出版本。判斷條件沒有變。
 - 方法：專案 `security-review` skill。一個 `harness-reviewer` 列候選，另一個獨立的 `harness-reviewer` 逐項過濾；兩者只讀檔案。C3 由主 session 查證 `actions/checkout` v6 的原始碼。
 - 信任邊界：能推 tag 或 branch 的人；`pypi` environment 的人工核准；發佈用的 OIDC token；從 PyPI 安裝 cantus 的使用者。
 

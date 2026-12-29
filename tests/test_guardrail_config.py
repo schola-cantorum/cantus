@@ -529,6 +529,42 @@ def test_a_finding_or_a_stale_acknowledgement_fails_the_audit_step(
     assert done.returncode == status, done.stdout + done.stderr
 
 
+def test_the_suite_also_runs_on_the_lowest_declared_versions() -> None:
+    """The whole job, word for word: another shell, folder, commit or selection of tests would hide here."""
+    with _PYPROJECT.open("rb") as fh:
+        python = tomllib.load(fh)["project"]["requires-python"].removeprefix(">=")
+    extras = "dev,serve,providers,tui,huggingface"
+    lowest = "--resolution lowest-direct"
+    job = _job("test.yml", "lowest")
+    steps = [{key: value for key, value in step.items() if key != "name"} for step in job["steps"]]
+
+    assert {key: value for key, value in job.items() if key != "steps"} == {
+        "name": f"pytest on the lowest declared versions, Python {python}",
+        "runs-on": "ubuntu-latest",
+        "timeout-minutes": 40,
+    }
+    assert steps == [
+        {"uses": "actions/checkout@v6", "with": {"persist-credentials": False}},
+        {"uses": "actions/setup-python@v6", "with": {"python-version": python}},
+        {"uses": "astral-sh/setup-uv@v8.1.0", "with": {"enable-cache": False}},
+        {"run": f'uv pip install --system {lowest} -e ".[{extras}]"'},
+        {"run": f"python scripts/lowest_versions.py {extras.replace(',', ' ')}"},
+        {
+            "run": 'uv venv --python "$(command -v python)" core\n'
+            f"uv pip install --python core/bin/python {lowest} .\n"
+            "core/bin/python scripts/lowest_versions.py --core\n"
+            f'uv pip install --python core/bin/python {lowest} ".[providers]"\n'
+            "core/bin/python scripts/lowest_versions.py --core providers\n"
+        },
+        {"run": "pytest"},
+    ]
+    assert f'".[{extras}]"' in _run_steps(_job("test.yml", "test"))[0], "both jobs test the same extras"
+    workflow = _load_workflow("test.yml")
+    triggers = workflow.get("on", workflow.get(True, {}))
+    assert "pull_request" in triggers and not (triggers["pull_request"] or {}), "every pull request"
+    assert triggers["push"] == {"branches": ["main"]} and not {"env", "defaults"} & set(workflow)
+
+
 # --- The release checks its version before it builds (T-0093) ----------------
 
 _RELEASE_TARGET = "${{ github.event_name == 'release' && 'pypi' || inputs.target }}"
