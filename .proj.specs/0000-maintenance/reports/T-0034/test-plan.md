@@ -80,6 +80,9 @@ Run 52475245113 on `db66328` failed in six tests, three more than the plan fores
 |---|---|---|---|---|---|
 | 7 | R | `tests/test_factory.py` | after a fake provider module the real one is back | the suite does not depend on its order | red first: `test_factory.py` before `test_nvidia_adapter.py`, both packages sets; mutation: not put back |
 
+`google-genai>=0.3` is a bound that nobody gets: upstream has withdrawn (yanked) everything before 0.7.0 (PyPI, 2026-12-29). The first version of the job let it pass through the list of lifted packages; now the
+bound is `>=0.7` (stage 6), with a case in row 3. Row 1b also stops at two different bounds for one package, at a marker that it cannot judge, and at an extra that does not exist.
+
 ## Stage 8
 
 - CI: the job red on the commit before the bounds, green after; its log names the versions.
@@ -101,10 +104,10 @@ Run 52475245113 on `db66328` failed in six tests, three more than the plan fores
 
 | Rows | Tests | Measured coverage | Uncovered, and why |
 |---|---|---|---|
-| 1, 1b | `test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions`, `test_lowest_versions.py` | 8 and 5 mutations, all caught (`mutations.txt`) | that GitHub runs the job as written: the runs in CI |
-| 2 | the job itself | red on `db66328`, green after | a bound that is too low for something no test uses |
-| 3 | `test_distribution_config.py::test_a_bound_starts_where_the_package_works` | 4 mutations, all caught | |
+| 1, 1b | `test_guardrail_config.py::test_the_suite_also_runs_on_the_lowest_declared_versions`, `test_lowest_versions.py` | 9 and 7 mutations, all caught (`mutations.txt`) | that GitHub runs the job as written: the runs in CI |
+| 2 | the job itself | red on `db66328`; green: pending | a bound that is too low for something no test uses |
+| 3 | `test_distribution_config.py::test_a_bound_starts_where_the_package_works` | 5 mutations, all caught | that the newest is taken: stage 8, items 1 and 3 |
 | 4 | `test_host_check.py`, on FastAPI 0.115.0 and 0.170.1 | 4 mutations, all caught | versions between; the change at 0.137.0 was measured before the plan |
 | 5 | `test_quickstart_environment.py::test_llms_txt_gives_the_same_advice` | 2 mutations, all caught | |
 | 6 | - | stage 6 | |
-| 7 | `test_factory.py::test_the_real_module_is_back_after_a_fake_one` | 1 mutation, caught | other files that change `sys.modules` |
+| 7 | `test_factory.py::test_the_real_module_is_back_after_a_fake_one` | 1 mutation on both package sets, caught | other files that change `sys.modules` |

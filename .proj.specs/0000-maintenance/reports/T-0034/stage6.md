@@ -1,0 +1,29 @@
+# T-0034: stage 6
+
+Two fresh `harness-reviewer` runs on `f97fd58`, without a shell. Standards: 1 high, 5 medium, 12 low. Spec: 1 high, 3 medium, 9 low.
+
+| Finding | Disposition |
+|---|---|
+| both S1 (high): `test_pyproject_extras_conflicts.py` holds uvicorn's old bound and fails from Python 3.11 on; on 3.10 it is skipped, so the lowest environment did not show it | fixed |
+| Standards S2, Spec S3: "green after" without a run | fixed: pending until the run has ended |
+| Standards S3: row 7 and `pytest-cov` are not settled | open: put to the coordinating session, for the committee |
+| Standards S4: comment at the top of `test.yml` | fixed |
+| Standards S5, Spec S12: docstring of `discord.py` | fixed |
+| Standards S6, S8, Spec S13: CHANGELOG | fixed |
+| Standards S7: `llms.txt` without `uv` and macOS | fixed |
+| Standards S9: status 2 | fixed |
+| Standards S10, Spec S5: a marker without an extra is passed over | fixed, with a mutation |
+| Standards S11: `packaging` in place of the script's own parsing | dropped: `--core` has to run beside pydantic alone |
+| Standards S12, Spec S2: `google-genai>=0.3` cannot be installed | fixed: `>=0.7` |
+| Standards S13: `monkeypatch` can put the module back | fixed |
+| Standards S14: special values in `mutate.py` | fixed |
+| Standards S15, Spec S9: "today's newest" is not in the test | said in the coverage report |
+| Standards S16: columns of the coverage report | dropped: the row numbers lead to seam and criterion |
+| Standards S17: `[all]` holds `dev` | in the plan's costs, and named when the merge is asked for |
+| Standards S18: "no change to runtime behaviour" | dropped: ADR-0012 lets dependency declarations take this path, with stage 7 |
+| Spec S4: two bounds for one package | fixed, with a mutation |
+| Spec S6: a lifted package may have any version | dropped: the version is in the log, and what lifts it decides |
+| Spec S7: a mistyped extra | fixed |
+| Spec S8: triggers of `test.yml` | fixed, with a mutation |
+| Spec S10: the mutation of row 7 on the lowest versions | fixed |
+| Spec S11: the 30 failures are not listed | fixed: by file, in `stage8.txt` |
