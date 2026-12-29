@@ -97,10 +97,10 @@ Health pane 會說明 `/health` 或 `/introspection` 哪一個失敗、怎麼失
 | Health 顯示 | 代表什麼 |
 | --- | --- |
 | `— down (server unreachable)` | TUI 連不上 server、連線中斷了，或送來的不是正常的 HTTP。請檢查 URL，確認 `cantus serve` 有在執行；如果你有用 proxy，也請檢查系統的 proxy 設定，以及 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY` 這幾個環境變數。網址是 `http://` 開頭時，如果 proxy 不能用，不要把它修好，也不要換一個能用的，因為能用的 proxy 可能收到你的 token；請改照下面 token 警告裡的「送到 proxy」設定 `NO_PROXY`。從 0.7.3 起，TUI 連 `127.0.0.1`、`localhost` 與 `[::1]` 時不會用 proxy；0.7.2 以前（含）的版本則可能會用。網址是 `https://` 開頭時，如果你設了 `SSL_CERT_DIR`，也請檢查它。網址或 proxy 是 `https://` 開頭時，對方讓加密計算一直忙碌，也會造成這個結果；不要因此改用 `http://` |
-| `/introspection timed out` | TUI 已經連上，但完整的回應沒有及時送到。每個請求總共有 5 秒，包含連線的時間。可能是 server 正忙、回應非常大，或中間的網路、proxy、tunnel 太慢。下一次刷新時 TUI 會再問一次；如果一直出現這一行，請查看 server 自己的 log；server 就在自己電腦上時，也可以不經過 tunnel 直接連線試試。用 0.7.2 以前（含）的版本又有 proxy 的話，請先照下面的「送到 proxy」設定 `NO_PROXY`；從 0.7.3 起不需要 |
+| `/introspection timed out` | TUI 已經連上，但完整的回應沒有及時送到。每個請求總共有 5 秒，包含連線的時間。可能是 server 正忙、回應非常大，或中間的網路、proxy、tunnel 太慢。下一次刷新時 TUI 會再問一次；如果一直出現這一行，請查看 server 自己的 log；server 就在自己電腦上時，也可以不經過 tunnel 直接連線試試。用 0.7.2 以前（含）的版本又有 proxy 的話，請先照下面的「送到 proxy」設定 `NO_PROXY`；從 0.7.3 起，連 `127.0.0.1`、`localhost` 與 `[::1]` 時不需要 |
 | `/introspection answered HTTP 401: Authentication required` | server 回了錯誤，後面接的是它自己給的原因。看到 `401`，請檢查 `--auth-mode` 和 token；看到 `400` 或 `403`，原因會寫出是哪一項檢查擋下請求 |
 | `/introspection sent a response that is too large` | 回應超過 1 MiB（1,048,576 個位元組），這是 TUI 對每個回應願意收的上限，所以無法顯示這個 server。會這麼大，通常是 tool 非常多，或說明非常長；請少註冊一些，或縮短說明。[下一節](#when-a-server-sends-a-lot)說明如何把完整的回應存成檔案 |
-| `/introspection sent a compressed response` | 你和 server 中間的某個東西（例如 proxy 或 tunnel）壓縮了回應。壓縮過的回應就算很小，解開後也可能膨脹成好幾百 MB，所以 TUI 不收。請關掉它的壓縮功能；server 就在自己電腦上時，也可以不經過它直接連線。用 0.7.2 以前（含）的版本又有 proxy 的話，請先照下面的「送到 proxy」設定 `NO_PROXY`；從 0.7.3 起不需要 |
+| `/introspection sent a compressed response` | 你和 server 中間的某個東西（例如 proxy 或 tunnel）壓縮了回應。壓縮過的回應就算很小，解開後也可能膨脹成好幾百 MB，所以 TUI 不收。請關掉它的壓縮功能；server 就在自己電腦上時，也可以不經過它直接連線。用 0.7.2 以前（含）的版本又有 proxy 的話，請先照下面的「送到 proxy」設定 `NO_PROXY`；從 0.7.3 起，連 `127.0.0.1`、`localhost` 與 `[::1]` 時不需要 |
 | `/introspection answered HTTP 302` | server 要你改連另一個網址，但 TUI 不會自動跟過去。`301`、`303`、`307`、`308` 也是同樣的意思。常見的原因是網址該用 `https://`，卻寫成 `http://`；這時如果你有用 token，它已經在沒有加密的情況下送出去了，請換一個新的 |
 | `— /health unreachable` | 連線失敗或中斷，或送來的不是正常的 HTTP，所以沒有拿到這個端點的完整回應 |
 | `/introspection sent an invalid response` | 回來的內容不是 TUI 看得懂的 JSON，URL 可能指到 `cantus serve` 以外的服務 |
@@ -170,9 +170,9 @@ cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 > - **留在 shell 的歷史紀錄裡。** 多數 shell 會記下你輸入的指令，包括 `export` 裡的 token，共用同一個帳號的下一個人就看得到。在 bash 或 zsh，請執行 `read -rs CANTUS_SERVE_BEARER_TOKEN`，貼上 token 再按 `Enter`（畫面不會顯示），然後執行 `export CANTUS_SERVE_BEARER_TOKEN`；用 `api-key` 時，變數名稱是 `CANTUS_SERVE_API_KEY`。
 > - **送到別的程式。** server 在自己電腦上時，請寫 `http://127.0.0.1:8765`，不要寫 `localhost`。
 >   - 在 0.7.2 以前（含）的版本，`localhost` 可能連到 `[::1]`：在那裡的同一個 port 上監聽的程式，隨時可能收到 token。
->   - 從 0.7.3 起，`localhost` 代表先連 `127.0.0.1`，只有它拒絕每一次連線時才連 `[::1]`。所以只要 TUI 對 `127.0.0.1` 的嘗試都被拒絕，`[::1]` 上的程式仍會收到 token，例如 server 還沒啟動就先開 TUI 的時候。對 `127.0.0.1` 的嘗試只要有一次以別的方式結束，就算只是逾時，TUI 之後就不會再連 `[::1]`。每次重新啟動 TUI 都會重新算起，在 Python 裡則是每個新的 client。
->   - server 如果只在 `[::1]` 監聽，請寫 `http://[::1]:8765`。寫 `localhost` 的話，如果有別的程式在 `127.0.0.1` 監聽，收到 token 的會是它。server 如果在 TUI 執行中才改到 `[::1]`，請重新啟動 TUI。
->   - 在 Windows 上，連線被拒絕要等 2 秒，所以寫 `localhost` 可能很慢：server 沒開時，刷新一次約 8 秒；server 只在 `[::1]` 監聽時，每個請求多花 2 秒，而且在 Python 裡，`timeout` 小於 2 秒就到不了那裡。網址直接寫 `127.0.0.1` 或 `[::1]` 就不會這樣。
+>   - 從 0.7.3 起，`localhost` 代表先連 `127.0.0.1`，只有它拒絕每一次連線時才連 `[::1]`。所以只要 TUI 對 `127.0.0.1` 的嘗試都被拒絕，`[::1]` 上的程式仍會收到 token，例如 server 還沒啟動就先開 TUI 的時候；在 Windows 上，server 忙到不再接受連線時也會這樣。對 `127.0.0.1` 的嘗試只要有一次以別的方式結束，就算只是逾時，TUI 之後就不會再連 `[::1]`。每次重新啟動 TUI 都會重新算起，在 Python 裡則是每個新的 client。
+>   - server 如果只在 `[::1]` 監聽，請寫 `http://[::1]:8765`；用 0.7.2 以前（含）的版本又有 proxy 的話，要先在 `NO_PROXY` 與 `no_proxy` 加上 `::1`，也就是設成 `localhost,127.0.0.1,::1`。從 0.7.3 起，寫 `localhost` 時，如果有別的程式在 `127.0.0.1` 監聽，收到 token 的會是它；server 如果在 TUI 執行中才改到 `[::1]`，也要重新啟動 TUI。
+>   - 在 Windows 上，連線被拒絕要等 2 秒；從 0.7.3 起，寫 `localhost` 可能要等兩次：server 沒開時，刷新一次約 8 秒，網址寫 `127.0.0.1` 時則約 4 秒。server 只在 `[::1]` 監聽時，寫 `localhost` 每個請求多花 2 秒，而且在 Python 裡，`timeout` 小於 2 秒就到不了那裡；網址直接寫 `[::1]` 就不會這樣。
 >   - 不管哪一版，server 停止之後，只要 TUI 還開著，佔用那個 port 的程式就會收到 token：請先結束 TUI，再停止 server 或關掉 tunnel，重新啟動 server 時換一個 token。
 > - **送到同一個名稱的別的位址。** `http://` 網址裡寫的是主機名稱時，名稱指向哪裡，token 就送到哪裡。`localhost` 以外的名稱，TUI 每次請求都會重新查詢，所以執行中名稱如果改指向別處，那裡的電腦就會收到 token。server 在自己電腦上時，請寫 `127.0.0.1`；在別台電腦上時，請用 `https://`（`cantus serve` 本身沒有，要由 tunnel 或反向代理提供；後面的 server 仍然要開 `--auth-mode bearer` 或 `api-key`），或直接寫 IP 位址，不寫名稱；但這樣 token 仍然沒有加密，只適合可信任的網路。
 > - **送到名稱和你的帳號相同的電腦。** 原因是 `http://` 網址的帳號密碼寫錯，不必當掉就會發生：密碼剛好是能當 port 的數字，而後面少了 `@` 和主機，或密碼裡有沒編碼的 `/`、`?`、`#` 時，帳號可能被當成主機名稱，TUI 就會把 token 送到那裡。`http://` proxy 網址的帳號密碼這樣寫錯，也可能這樣。啟動 TUI 之前請先檢查網址；如果寫錯過，請換掉 token 和那個密碼。

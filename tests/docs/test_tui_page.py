@@ -243,44 +243,46 @@ def test_the_page_says_what_can_still_happen_when_a_python_program_ends(page: st
 _NO_PROXY = {
     "docs/site/tui.md": {
         "A server started with `--auth-mode bearer`": "tui",
-        "| `cantus tui: error: the proxy settings": "the line",
+        "| `cantus tui: error: the proxy settings": "the line of the tui",
         "| `— down (server unreachable)` |": "tui",
         "| `/introspection timed out` |": "tui",
         "| `/introspection sent a compressed response` |": "tui",
         "The TUI cannot show what it left out": "curl",
         "> - **On the screen.**": "tui",
         "> - **To a proxy.**": "tui",
+        ">   - If your server listens on `[::1]` only": "tui",
     },
     "docs/site/zh-tw/tui.md": {
         "如果 server 像[桌面版 quickstart]": "tui",
-        "| `cantus tui: error: the proxy settings": "the line",
+        "| `cantus tui: error: the proxy settings": "the line of the tui",
         "| `— down (server unreachable)` |": "tui",
         "| `/introspection timed out` |": "tui",
         "| `/introspection sent a compressed response` |": "tui",
         "TUI 沒辦法顯示被省略的部分": "curl",
         "> - **顯示在畫面上。**": "tui",
         "> - **送到 proxy。**": "tui",
+        ">   - server 如果只在 `[::1]` 監聽": "tui",
     },
     "docs/quickstart-desktop.md": {"If your computer uses a proxy": "tui"},
     "docs/site/quickstart-desktop.md": {"If your computer uses a proxy": "tui"},
     "docs/site/zh-tw/quickstart-desktop.md": {"如果你的電腦有用 proxy": "tui"},
     "docs/site/protocols/serve.md": {
         "The calls that carry a token use": "curl",
-        "| `cantus serve: error: the proxy settings": "the line",
+        "| `cantus serve: error: the proxy settings": "another program",
     },
     "docs/site/zh-tw/protocols/serve.md": {
         "帶 token 的呼叫用": "curl",
-        "| `cantus serve: error: the proxy settings": "the line",
+        "| `cantus serve: error: the proxy settings": "another program",
     },
     "llms.txt": {"The read-only terminal dashboard": "tui"},
 }
 # What a sentence on `cantus tui` has to say: for which versions, or that it is about another computer.
 _FOR_WHOM = ("0.7.2 or older", "another computer", "0.7.2 以前（含）", "別台電腦")
-# Sentences that need none of that, because the one before them says it.
-_GO_ON = (
-    "Set `NO_PROXY` instead, as **To a proxy**",  # with an `http://` URL, whatever the server; the next one has the versions
-    "網址是 `http://` 開頭時，如果 proxy 不能用",
-)
+# These two are about every `http://` URL; the sentence after each names the versions and the hosts.
+_GO_ON = {
+    "Set `NO_PROXY` instead, as **To a proxy**": "in version 0.7.2 or older it can.",
+    "網址是 `http://` 開頭時，如果 proxy 不能用": "0.7.2 以前（含）的版本則可能會用。",
+}
 
 
 @pytest.mark.parametrize("page", list(_NO_PROXY))
@@ -295,6 +297,9 @@ def test_what_a_page_says_of_no_proxy_names_the_versions(page: str) -> None:
             assert "0.7.3" in line, start
             sentences = [one for one in re.split(r"(?<=[.:]) (?=[A-Z])|(?<=。)", line) if "NO_PROXY" in one]
             assert [one for one in sentences if not any(word in one for word in (*_FOR_WHOM, *_GO_ON))] == []
+            assert [after for one, after in _GO_ON.items() if one in line and after not in line.split(one)[1]] == []
+        elif kinds[start] == "the line of the tui":
+            assert re.search(r"From version 0\.7\.3 on, this line .*in version 0\.7\.2 it does|從 0\.7\.3 起，.*不會出現這一行；0\.7\.2 則會", line), start
         elif kinds[start] == "curl":  # whole by itself: what the pages say of the TUI does not hold for it
             assert "`export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1`" in line, start
             assert "To a proxy" not in line and "「送到 proxy」" not in line, start
