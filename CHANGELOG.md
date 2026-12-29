@@ -8,15 +8,15 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### 💥 Breaking Changes
 
-- **命令列：proxy 設定或憑證不能用時，`cantus serve` 只印一行說明，結束代碼是 1**，以前是一長串錯誤報告，結束代碼是 3。依賴 3 的腳本請修改。常見原因見 [serve 頁](docs/site/zh-tw/protocols/serve.md#proxy-or-certificates)。(T-0076)
-- **Python：同樣的情況，自己用 uvicorn 執行應用程式時，丟出的是 `RuntimeError`**，錯誤報告以同一句話結尾；以前是 `httpx` 或系統的例外。(T-0076)
-- **Python：LINE 與 Discord 的 token 含有不能放進 HTTP 標頭的字元時，`send()` 丟出 `ValueError`**，並說出是哪個設定。常見的是結尾看不見的換行或空白。以前多半是 `httpx.LocalProtocolError`，所以只攔截 `httpx.HTTPError` 的程式，現在也要攔截 `ValueError`。tab 與其他控制字元也會被拒絕。(T-0076)
+- **命令列：proxy 設定或憑證不能用時，`cantus serve` 只印一行說明，結束代碼是 1**，以前是一長串錯誤報告，結束代碼是 3。依賴 3 的腳本請修改。常見原因見 [serve 頁](docs/site/zh-tw/protocols/serve.md#proxy-or-certificates)。([#145])
+- **Python：同樣的情況，自己用 uvicorn 執行應用程式時，丟出的是 `RuntimeError`**，錯誤報告以同一句話結尾；以前是 `httpx` 或系統的例外。([#145])
+- **Python：LINE 與 Discord 的 token 含有不能放進 HTTP 標頭的字元時，`send()` 丟出 `ValueError`**，並說出是哪個設定。常見的是結尾看不見的換行或空白。以前多半是 `httpx.LocalProtocolError`，所以只攔截 `httpx.HTTPError` 的程式，現在也要攔截 `ValueError`。tab 與其他控制字元也會被拒絕。([#145])
 
 ### 🔄 變更 (Changed)
 
-- **Discord 連線錯誤的 log 只寫類型與代碼**，例如 `Discord Gateway unexpected error: ConnectionRefusedError (errno 61)`；憑證沒有通過驗證時，也會寫出原因。不再寫出套件原本的訊息。proxy 設定不能用時，改印一行說明。(T-0076)
-- Google Chat 遇到 gRPC 不能使用的 proxy 設定時，會警告一次，並且不經過 proxy 連線。多數情況下以前也是這樣連線；有兩種情況不同：網址是 `http://` 開頭、但主機或 port 不正確時，以前會一直連線失敗；網址後面接著 `?` 或 `#` 時，以前有些能用，現在一律略過，請刪掉那一段。(T-0076)
-- Google Chat 連不到 Google 而取不到 access token 時，丟出的 `TransportError` 只說出原因的類型，不再附上原本的例外；某些 proxy 帳密以前會變成 `ValueError`。(T-0076)
+- **Discord 連線錯誤的 log 只寫類型與代碼**，例如 `Discord Gateway unexpected error: ConnectionRefusedError (errno 61)`；憑證沒有通過驗證時，也會寫出原因。不再寫出套件原本的訊息。proxy 設定不能用時，改印一行說明。([#145])
+- Google Chat 遇到 gRPC 不能使用的 proxy 設定時，會警告一次，並且不經過 proxy 連線。多數情況下以前也是這樣連線；有兩種情況不同：網址是 `http://` 開頭、但主機或 port 不正確時，以前會一直連線失敗；網址後面接著 `?` 或 `#` 時，以前有些能用，現在一律略過，請刪掉那一段。([#145])
+- Google Chat 連不到 Google 而取不到 access token 時，丟出的 `TransportError` 只說出原因的類型，不再附上原本的例外；某些 proxy 帳密以前會變成 `ValueError`。([#145])
 
 ### 🐛 修復 (Fixed)
 
@@ -24,8 +24,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### 🔒 安全性 (Security)
 
-- **`cantus serve` 與 channel 的訊息不再含有 proxy 網址裡的帳號與密碼**：包括啟動失敗、Discord 的連線錯誤，以及使用 Google Chat 時 gRPC 直接印在終端機上的那一行（連到 Google 的 emulator 時除外）。0.7.2 列為已知問題。channel 的 `last_error` 仍保留套件原本的訊息，分享之前請先看過。如果分享過這些內容，請換掉那個密碼。(T-0076)
-- **channel 的 token 不再出現在錯誤與 log 裡**：以前，LINE 與 Discord 的 token 結尾多了換行或空白時，`send()` 的錯誤會寫出整個 token；自己把 log 開到 `INFO` 時，`httpx` 會寫出含有 Telegram bot token 或 Discord interaction token 的網址。如果分享過這種內容，請換掉 LINE 的 channel access token，或 Telegram、Discord 的 bot token。log 開到 `DEBUG` 時，套件仍會寫出 token，請不要分享。(T-0076)
+- **`cantus serve` 與 channel 的訊息不再含有 proxy 網址裡的帳號與密碼**：包括啟動失敗、Discord 的連線錯誤，以及使用 Google Chat 時 gRPC 直接印在終端機上的那一行（連到 Google 的 emulator 時除外）。0.7.2 列為已知問題。channel 的 `last_error` 仍保留套件原本的訊息，分享之前請先看過。如果分享過這些內容，請換掉那個密碼。([#145])
+- **channel 的 token 不再出現在錯誤與 log 裡**：以前，LINE 與 Discord 的 token 結尾多了換行或空白時，`send()` 的錯誤會寫出整個 token；自己把 log 開到 `INFO` 時，`httpx` 會寫出含有 Telegram bot token 或 Discord interaction token 的網址。如果分享過這種內容，請換掉 LINE 的 channel access token，或 Telegram、Discord 的 bot token。log 開到 `DEBUG` 時，套件仍會寫出 token，請不要分享。([#145])
 
 ### 📌 已知行為 (Known behaviour)
 
@@ -1518,3 +1518,4 @@ without calling any skill. v0.1.2 closes that loophole from four angles
 [#129]: https://github.com/schola-cantorum/cantus/pull/129
 [#130]: https://github.com/schola-cantorum/cantus/pull/130
 [#140]: https://github.com/schola-cantorum/cantus/pull/140
+[#145]: https://github.com/schola-cantorum/cantus/pull/145
