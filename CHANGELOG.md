@@ -14,6 +14,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### 🔄 變更 (Changed)
 
+- **模型的回答因為到達輸出上限而被截斷時，`ChatModelAsHandle` 會發出 `UserWarning`**，說明回答可能不完整或是空的。以前 `Agent` 只會說 JSON 解析失敗，看不出原因。適用所有會回報截斷的供應商（`mlx` 不會回報）；回傳的文字不變。同一個警告，Python 通常只顯示一次。([#146])
 - **Discord 連線錯誤的 log 只寫類型與代碼**，例如 `Discord Gateway unexpected error: ConnectionRefusedError (errno 61)`；憑證沒有通過驗證時，也會寫出原因。不再寫出套件原本的訊息。proxy 設定不能用時，改印一行說明。([#145])
 - Google Chat 遇到 gRPC 不能使用的 proxy 設定時，會警告一次，並且不經過 proxy 連線。多數情況下以前也是這樣連線；有兩種情況不同：網址是 `http://` 開頭，但主機或 port 的寫法不正確時，以前會一直連線失敗，密碼裡的 `/`、`?`、`#` 沒有寫成 `%2F`、`%3F`、`%23` 時多半也是；主機與 port 後面還接著 `?`、`#`，或路徑裡有 `@` 時，以前有些能用，現在一律略過，請刪掉那一段。([#145])
 - Google Chat 連不到 Google 而取不到 access token 時，丟出的 `TransportError` 只說出原因的類型，不再附上原本的例外；某些 proxy 帳密以前會變成 `ValueError`。([#145])
@@ -25,6 +26,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **`serve` extra 要求 `websockets>=14.1` 與 `uvicorn>=0.30.3`。** 環境裡如果留著更舊的版本，按下 Ctrl-C 之後，Discord bot 要 20 秒以上才會結束（`websockets` 14.0 以前），`cantus serve` 的結束代碼會是 signal 的代碼而不是 0（`uvicorn` 0.30.2 以前）。新安裝的環境本來就會裝到更新的版本；先裝過舊版的環境，升級 `cantus-agent[serve]` 時會一併更新。如果專案裡有其他套件要求低於 14.1 的 `websockets`，就不能和這一版裝在同一個環境；沒有寫明 cantus 的版本時，安裝工具可能改裝舊版的 cantus，裝完請用 `uv pip list` 或 `pip list` 確認。([#150])
 - **離開 `cantus tui` 時，如果 TLS 計算還沒做完，指令不再做 Python 的收尾**，不論是按 `q`、程式當掉還是收到 SIGINT。以前極少數情況下會在最後以 SIGSEGV 當掉（在 Linux 上看過兩次，Python 3.12 與 3.13 各一次；0.7.2 也有這個風險），原因沒有找到。現在指令最多再等 0.1 秒讓計算做完，還沒做完就直接結束。不過，如果這時正在儲存畫面截圖，會先等它存完，最多等 5 秒；超過 5 秒，截圖檔可能不完整。畫面、已印出的文字與結束代碼都和以前一樣，但其他套件用 `atexit` 註冊的函式這時不會執行。通常是 `https` 的 server 或 proxy 要求很花時間的加密計算時，才會遇到這種情形。([#140])
+- **`Agent` 用 Anthropic 模型時，不再每次都以 `TypeError` 失敗。** Anthropic 的 API 一定要有 `max_tokens`；現在呼叫端沒有給的時候，`chat()` 與 `stream()` 都會把上限設為 16,000。以前要由呼叫端自己給，但 `Agent` 沒有地方可以給。模型的思考也算在這個上限內，按實際輸出計費。自己給的 `max_tokens` 照舊原樣送出。([#146])
+- **Gemini 模型可以搭配 `system`、`tools` 和 `temperature` 這類參數了。** 以前這些都放在 SDK 不接受的位置，還沒送出就是 `TypeError`。現在會放進 `config`；自己傳的 `config`（dict 或物件）會合併，同時指定時以這次呼叫寫的為準。在 `tools=` 放 Python 函式時，`chat()` 只回傳模型要呼叫哪一個，不會讓 SDK 自己執行。([#146])
+- **讀 Gemini 的回答時不再當掉**：思考用完輸出上限而沒有文字、回答含有程式碼這類內容，或 `stream()` 收到呼叫工具的片段時，以前會丟出 `TypeError` 或 `ValueError`。另外，回答是呼叫工具時，`stop_reason` 現在是 `tool_use`，以前是 `end_turn`；回答沒有寫結束原因時是 `end_turn`，以前是 `error`；模型的思考不再混進回答的文字。工具的結果改用 API 文件規定的角色 `user` 送回去，以前是 `function`。([#146])
 - **`AutoMemory` 的 `delete` 與 `str_replace`，給模型看的說明改成實情。** 以前 `delete` 的說明一開頭就說會把資料「標記為刪除」，其實它從來沒有刪除任何東西，只回傳查到幾筆，而且其中可能有不相關的資料；`str_replace` 的說明則沒有提到，原本那筆不會被改掉。新的說明把這些都寫清楚，並要求模型不要說資料已經刪除，或說舊內容已經不見。這兩個 tool 做的事、名稱、參數與回傳值都沒有改變，模型也仍可能說錯。如果你的 bot 曾經說已經刪除、或答應刪除某筆資料，請自己檢查 Memory 裡是否還有；`MarkdownMemory` 怎麼檢查、各種 Memory 怎麼移除，見 [adapters 頁](docs/site/zh-tw/protocols/adapters.md)的「授權與 Memory 變更」。`expose_as_anthropic_memory_tool` 產生的 dict 裡，這兩個 command 的說明也一起更正，寫明結果由執行 command 的程式決定。
 
 ### 🔒 安全性 (Security)
@@ -36,6 +40,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### 📌 已知行為 (Known behaviour)
 
 - **自己寫的 Python 程式仍有這個風險**：呼叫 `main()` 或 `run_tui()`，或用 `IntrospectionClient` 連到 `https://` 網址或經過 `https://` proxy，結束時如果 TLS 計算還沒做完，極少數情況下可能會當掉。這些程式的行為沒有改變。用 `runpy` 執行 `cantus`，或從套件的 metadata 載入 `cantus` 指令來執行的程式，則和指令一樣可能直接結束。([#140])
+- **Anthropic 與 Gemini 的修正是用真的 SDK 連到本機的測試 server 確認的，沒有用真的 API key 試過。** 請求現在送得出去，但 `Agent` 預設的 prompt 沒有要求模型用 JSON 回答，真的模型可能不照格式回答。([#146])
 
 ## 🐛 [0.7.2] - 2026-12-27
 
@@ -1525,4 +1530,5 @@ without calling any skill. v0.1.2 closes that loophole from four angles
 [#130]: https://github.com/schola-cantorum/cantus/pull/130
 [#140]: https://github.com/schola-cantorum/cantus/pull/140
 [#145]: https://github.com/schola-cantorum/cantus/pull/145
+[#146]: https://github.com/schola-cantorum/cantus/pull/146
 [#150]: https://github.com/schola-cantorum/cantus/pull/150

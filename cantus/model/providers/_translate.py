@@ -214,7 +214,6 @@ _GOOGLE_FINISH_TO_STOP: dict[str, str] = {
     "STOP": "end_turn",
     "MAX_TOKENS": "max_tokens",
     "SAFETY": "error",
-    "TOOL_CALL": "tool_use",
     "RECITATION": "error",
 }
 
@@ -224,8 +223,8 @@ def to_google_messages(
 ) -> tuple[str | None, list[dict[str, Any]]]:
     """Convert Tier 2 Messages to google-genai `generate_content` format.
 
-    Returns ``(system_instruction, contents)`` because google-genai puts the
-    system prompt in a top-level kwarg, not inside ``contents``. Multiple
+    Returns ``(system_instruction, contents)`` because google-genai takes the
+    system prompt in ``config``, not inside ``contents``. Multiple
     system messages are concatenated with newlines (the first system message
     wins on its own; subsequent ones are appended).
     """
@@ -239,7 +238,7 @@ def to_google_messages(
         if msg.role == "tool":
             out.append(
                 {
-                    "role": "function",
+                    "role": "user",  # the API knows "user" and "model" only
                     "parts": [
                         {
                             "function_response": {
@@ -275,6 +274,10 @@ def from_google_response(raw: Any) -> ChatResponse:
     `function_call` blocks lack an explicit call id, so the call's `name` is
     reused as the cantus `ToolCall.id` (Gemini relies on positional matching
     for tool results, not opaque ids).
+
+    The SDK's model has every field, and a field that the answer lacks is None.
+    Gemini gives a call no finish reason of its own: with ``STOP`` and a call,
+    ``stop_reason`` is ``tool_use``. The model's thoughts are not part of the text.
     """
     data = _as_dict(raw)
     candidates = data.get("candidates") or []
@@ -289,10 +292,11 @@ def from_google_response(raw: Any) -> ChatResponse:
     text_parts: list[str] = []
     tool_calls: list[ToolCall] = []
     for part in parts:
-        if "text" in part and part["text"] is not None:
-            text_parts.append(part["text"])
-        elif "function_call" in part:
-            fc = part["function_call"]
+        fc = part.get("function_call")
+        if part.get("text") is not None:
+            if not part.get("thought"):
+                text_parts.append(part["text"])
+        elif fc is not None:
             tool_calls.append(
                 ToolCall(
                     id=fc["name"],
@@ -301,14 +305,18 @@ def from_google_response(raw: Any) -> ChatResponse:
                 )
             )
 
-    finish_raw = cand.get("finish_reason", "STOP")
+    finish_raw = cand.get("finish_reason")
+    if finish_raw is None:  # not `or`: a reason that the SDK does not know is false, too
+        finish_raw = "STOP"
     stop_reason = _GOOGLE_FINISH_TO_STOP.get(finish_raw, "error")
+    if tool_calls and stop_reason == "end_turn":
+        stop_reason = "tool_use"
 
     usage_raw = data.get("usage_metadata")
     if usage_raw is not None:
         usage: dict[str, int] | None = {
-            "input_tokens": int(usage_raw.get("prompt_token_count", 0)),
-            "output_tokens": int(usage_raw.get("candidates_token_count", 0)),
+            "input_tokens": int(usage_raw.get("prompt_token_count") or 0),
+            "output_tokens": int(usage_raw.get("candidates_token_count") or 0),
         }
     else:
         usage = None

@@ -1,0 +1,34 @@
+commit 7f77cdd, macOS-27.2.1-arm64-arm-64bit-Mach-O, Python 3.13.14, anthropic 0.125.0, google-genai 0.8.0
+as expected | control | none | 59 passed in 1.83s
+as expected | Claude: no default | test_claude_streams_without_max_tokens | 11 failed, 48 passed in 1.92s
+as expected | Claude: no default in stream() only | test_claude_streams_without_max_tokens | 3 failed, 56 passed in 1.89s
+as expected | Claude: the default over the caller's | test_the_callers_max_tokens_goes_to_claude_unchanged | 1 failed, 58 passed in 1.99s
+as expected | Claude: more than the SDK takes without streaming | test_the_readme_way_works_with_claude[None] | 11 failed, 48 passed in 2.23s
+as expected | Claude: no tools | test_claude_gets_tools_and_their_results | 1 failed, 58 passed in 1.90s
+as expected | Gemini: the caller's config is dropped | test_the_callers_config_for_gemini_is_merged[dict-chat] | 8 failed, 51 passed in 1.80s
+as expected | Gemini: the caller's config wins | test_the_callers_config_for_gemini_is_merged[dict-chat] | 6 failed, 53 passed in 1.86s
+as expected | Gemini: the caller's object is changed | test_the_callers_config_for_gemini_is_merged[object-chat] | 2 failed, 57 passed in 2.04s
+as expected | Gemini: the caller's dict is changed | test_the_callers_config_for_gemini_is_merged[dict-chat] | 6 failed, 53 passed in 2.03s
+as expected | Gemini: system text beside config | test_the_readme_way_works_with_gemini[be brief] | 11 failed, 48 passed in 1.99s
+as expected | Gemini: tools left out | test_gemini_gets_each_of_them_alone[tools-chat] | 12 failed, 47 passed in 1.92s
+as expected | Gemini: wrong model | test_the_readme_way_works_with_gemini[None] | 2 failed, 57 passed in 2.05s
+as expected | Gemini: model= in the call is ignored | test_model_and_contents_can_still_be_given_in_the_call[chat] | 2 failed, 57 passed in 2.04s
+as expected | Gemini: an unknown name goes to pydantic | test_an_argument_that_gemini_does_not_know_is_refused_without_its_value[chat] | 2 failed, 57 passed in 2.01s
+as expected | Gemini: aliases are unknown | test_an_argument_that_gemini_does_not_know_is_refused_without_its_value[chat] | 2 failed, 57 passed in 1.92s
+as expected | Gemini: the SDK runs functions | test_a_python_function_among_the_tools_is_offered_and_not_run | 1 failed, 58 passed in 2.10s
+as expected | Gemini: never, whatever config says | test_the_sdk_runs_functions_when_the_callers_config_asks_for_it | 1 failed, 58 passed in 2.30s
+as expected | Gemini: disable alone | test_tools_make_the_sdk_log_no_warning[declaration] | 2 failed, 57 passed in 2.15s
+as expected | reader: no finish reason | test_answers_of_gemini_are_read[no reason] | 1 failed, 58 passed in 2.17s
+as expected | reader: an unknown reason is a normal end | test_a_finish_reason_that_the_sdk_does_not_know_is_an_error[MISSING_THOUGHT_SIGNATURE-text] | 6 failed, 53 passed in 2.21s
+as expected | Claude: other arguments left out | test_the_other_arguments_go_to_claude_too | 1 failed, 58 passed in 2.00s
+as expected | Gemini: functions in config are not run either | test_the_sdk_runs_functions_that_are_only_in_the_callers_config | 1 failed, 58 passed in 1.95s
+as expected | reader: input count None | test_answers_of_gemini_are_read[no counts] | 2 failed, 57 passed in 1.98s
+as expected | reader: output count None | test_answers_of_gemini_are_read[cut off while thinking] | 4 failed, 55 passed in 2.08s
+as expected | reader: another part | test_answers_of_gemini_are_read[neither text nor call] | 2 failed, 57 passed in 1.96s
+as expected | reader: thoughts in the text | test_gemini_streams_the_answer_only | 2 failed, 57 passed in 1.93s
+as expected | reader: a call is end_turn | test_answers_of_gemini_are_read[a call] | 3 failed, 56 passed in 1.97s
+as expected | reader: every call is tool_use | test_answers_of_gemini_are_read[cut off at a call] | 4 failed, 55 passed in 1.93s
+as expected | stream: chunk.text | test_gemini_streams_the_answer_only | 1 failed, 58 passed in 1.96s
+as expected | result of a tool as function | test_the_result_of_a_tool_goes_to_gemini_as_a_user | 1 failed, 58 passed in 1.93s
+as expected | bridge: no warning | test_an_answer_that_was_cut_off_warns[claude-{"action": {"final_] | 5 failed, 54 passed in 1.92s
+as expected | bridge: a warning at every reason | test_another_reason_to_stop_does_not_warn[end_turn] | 3 failed, 56 passed in 1.84s

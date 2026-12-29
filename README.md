@@ -125,17 +125,21 @@ final = result.stream[-1]  # FinalAnswerAction when the loop converged
 print(getattr(final, "answer", final))
 ```
 
+cantus tests this against a stand-in for the API on one computer; nobody has tried it with a real key yet.
+
 Google Gemini (install `uv pip install "cantus-agent[google]"`, set `GOOGLE_API_KEY`; uses `google-genai`, **not** the legacy `google-generativeai`):
 
 ```python
 from cantus import Agent, ChatModelAsHandle, load_chat_model
 
-chat = load_chat_model("google/gemini-2.0-flash")
+chat = load_chat_model("google/gemini-3.6-flash")
 agent = Agent(model=ChatModelAsHandle(chat, system="You are terse."))
 result = agent.run("What is 17 plus 25?")
 final = result.stream[-1]  # FinalAnswerAction when the loop converged
 print(getattr(final, "answer", final))
 ```
+
+cantus tests this against a stand-in for the API on one computer; nobody has tried it with a real key yet.
 
 Groq (install `uv pip install "cantus-agent[groq]"`, set `GROQ_API_KEY`):
 
