@@ -193,3 +193,7 @@ downloads 3.13.14; `cantus` 0.7.2 comes from PyPI and is imported from the new e
 | model APIs | install, the tool, the OpenAI model object with a made-up key | every request to a provider, the other extras |
 
 Nothing was sent to a provider. The later commits change sentences of these pages, no command. The Traditional Chinese pages have the same commands (a test compares them). Not typed: Windows and Linux.
+
+**The whole change in CI,** pull request 137, commit `1f4b82a` (both rounds, with T-0080's repair from `main`): all 29 checks green. Test run 52453213544: 5158 passed on 3.10, 5301 on 3.11, 5368 on
+3.12, 5371 each on 3.13, 3.14 and 3.15; memory tests 8 passed on 3.10 and 3.13. Runs 52453213565 (five audits) and 52453213632 (six smokes, six times leaving the TUI). The
+suite took 11 to 14 minutes. The commits after it take in T-0092 from `main`, documentation pages only, and this record.

@@ -2,7 +2,7 @@
 id: T-0072
 title: CI covers Python 3.13 and later, and notices when a package it depends on moves
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: [T-0084]
 lightweight_reason: Workflow changes and their tests, and a lower bound in a dependency declaration; no change to cantus/ runtime behaviour or public API. Stage 7 runs, because workflows and pyproject.toml change.
 ---
@@ -63,3 +63,7 @@ Release 0.7.2 (T-0075) added the rest, gate 1's rows on CI and packages in `.pro
   moves. If 3.12 and 3.13 of `main` ever differ, the shared block does not fit both: write two, and let the test
   `test_the_audit_covers_both_pythons_and_audits_what_it_installed` allow it. `CHANGELOG.md` names pillow among the known issues of 0.7.1 and 0.7.2; the next
   release says that it is over. If the advisory still lists the new version, rewrite the entries for it instead.
+- 2026-12-29: stages 5 to 8 done. Test plan with coverage and stage 8, mutations and stage 6: `.proj.specs/0000-maintenance/reports/T-0072/`; stage 7:
+  `.proj.specs/0000-maintenance/review/security-T-0072.md`. CI on pull request 137, commit `1f4b82a`: all 29 checks green.
+- Left open: the asyncio warning of 3.13 was not caught again (its mechanism is shown); Windows and Linux were not typed by hand; the parts of ADR-0019 marked *proposed*; the first weekly
+  run can only be seen after the merge.
