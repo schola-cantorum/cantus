@@ -1,11 +1,11 @@
-# T-0080 test plan (settled with four changes; waits for one answer of the user)
+# T-0080 test plan (settled)
 
 Ticket: `.proj.tickets/0005-tui-availability/T-0080-leaving-does-not-crash.md`. Base: `2580608`. The challenger's objections to the first draft and the answers: `challenger.md`.
 
 **Settled by the committee** that the user set up on 2026-12-28, on 2026-12-29, at `5fbd526`: approved 3 (Neon, Sonnet, Opus), approved with changes 2 (Astra, Sol). Question of that day: 「要啟動這四個 session，並讓委員會審定 epic 0003 之前各票（包括 T-0084 和 T-0072）的測試計畫嗎？」, answer 「啟動，由委員會審定」; T-0080 was named in the same message.
 The coordinating session wrote the ticket's brief, so it only collected the votes. **The user has not read this plan.** The four changes are in the text below, listed under "Changes of the committee".
 
-**It takes effect with the user's answer to this question, which is open:** the target of the `cantus` script in `pyproject.toml` changes from `cantus.cli:main` to a private function. Is that a change of a public interface, which `workflow.md` leaves to the user? No test and no product code before the answer.
+**It takes effect since the user answered, on 2026-12-29,** in the coordinating session, which relayed it. Question: 「要核准合入 PR 134（`ae76df9`），並且九題都照建議嗎？」, below a table whose first row reads 「換掉 `cantus` 指令的內部進入點，不算改公開介面（T-0080 在等這題）」. Answer: 「核准合入，九題都照建議」. So the new target of the `cantus` script in `pyproject.toml` is no change of a public interface; no spec, no stage 3. The text that counts is that of `a2428a5`. What was weighed:
 
 - Read literally, no: the Charter lists public symbols, seams, flags, endpoints and settings; the command, its flags and its statuses stay, and `main()` stays as it is. But the guide for 0.4.4 calls that entry point "unchanged", and a program that loads the entry point from the metadata and calls it could now be ended.
 - Without a second function a program that calls `main()` cannot be told from the command. The committee's advice: it is none, 4 to 1 (Sol: it is one).
