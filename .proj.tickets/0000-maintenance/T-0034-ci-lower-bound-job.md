@@ -2,9 +2,9 @@
 id: T-0034
 title: Add a CI job that tests the declared lower bounds of direct dependencies
 epic: 0000-maintenance
-status: todo
+status: processing
 blocked_by: [T-0072]
-lightweight_reason: Adds a CI workflow job; no change to cantus/ runtime behaviour or public API. A workflow change, so stage 7 runs.
+lightweight_reason: Adds a CI job and a script it runs, and raises three lower bounds; no change to cantus/ runtime behaviour or public API. A workflow, a script and dependency declarations change, so stage 7 runs.
 ---
 
 ## Context

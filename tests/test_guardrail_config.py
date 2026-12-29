@@ -523,6 +523,31 @@ def test_a_finding_or_a_stale_acknowledgement_fails_the_audit_step(
     assert done.returncode == status, done.stdout + done.stderr
 
 
+def test_the_suite_also_runs_on_the_lowest_declared_versions() -> None:
+    """Word for word, like the test job: a cap, a selection or another interpreter would hide here."""
+    with _PYPROJECT.open("rb") as fh:
+        lowest_python = tomllib.load(fh)["project"]["requires-python"].removeprefix(">=")
+    extras = "dev,serve,providers,tui,huggingface"
+    job = _job("test.yml", "lowest")
+
+    assert _setup_python(job)["with"]["python-version"] == lowest_python and lowest_python in job["name"]
+    assert "matrix" not in job.get("strategy", {}) and job["runs-on"] == "ubuntu-latest"
+    assert [cmd.splitlines() for cmd in _run_steps(job)] == [
+        [f'uv pip install --system --resolution lowest-direct -e ".[{extras}]"'],
+        [f"python scripts/lowest_versions.py {extras.replace(',', ' ')}"],
+        [
+            'uv venv --python "$(command -v python)" core',
+            "uv pip install --python core/bin/python --resolution lowest-direct .",
+            "core/bin/python scripts/lowest_versions.py --core",
+        ],
+        ["pytest"],
+    ]
+    newest = _run_steps(_job("test.yml", "test"))[0]
+    assert f'".[{extras}]"' in newest, "both jobs test the same extras"
+    assert not {"if", "continue-on-error", "env"} & set(job) and _every_step_runs_and_counts(job)
+    assert not any("env" in step for step in job["steps"]), "PYTEST_ADDOPTS or UV_RESOLUTION could change the run"
+
+
 _MEMORY_TESTS = "tests/tui/test_client_answers.py"
 
 

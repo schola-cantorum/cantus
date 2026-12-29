@@ -79,6 +79,45 @@ jobs:
       - name: Run pytest
         run: pytest
 
+  # The suite on the lowest versions that pyproject.toml declares, on the lowest
+  # Python: every other job installs the newest (T-0034). It fails when a bound is
+  # too low. Then raise the bound; v0.8.0 raises the Python of this job as well.
+  lowest:
+    name: pytest on the lowest declared versions, Python 3.10
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v8.1.0
+        with:
+          enable-cache: false
+
+      - name: Install the lowest declared versions
+        run: uv pip install --system --resolution lowest-direct -e ".[dev,serve,providers,tui,huggingface]"
+
+      # The suite skips a module whose import fails, so the imports come first.
+      - name: Compare with the declared bounds and import each package
+        run: python scripts/lowest_versions.py dev serve providers tui huggingface
+
+      # Beside the extras pydantic never gets down to its own bound.
+      - name: Run a tool with the core alone and the lowest pydantic
+        run: |
+          uv venv --python "$(command -v python)" core
+          uv pip install --python core/bin/python --resolution lowest-direct .
+          core/bin/python scripts/lowest_versions.py --core
+
+      - name: Run pytest
+        run: pytest
+
   # The limits on what h11 keeps of an answer in the TUI (T-0053) are there for an
   # effect that was found on macOS only, so the job above skips their tests. All
   # CASES have to pass here, the controls included; none may be skipped (T-0072).
