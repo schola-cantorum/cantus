@@ -1,6 +1,6 @@
 # Documentation release sign-off
 
-The documentation toolchain builds the site and generates the NotebookLM corpus, and CI checks the build and keeps `docs/api/` in sync. The steps below are the ones a machine cannot finish for you. Work through them before announcing a documentation release; tick each box once you have done it, not once you intend to.
+The documentation toolchain builds the site and generates the NotebookLM corpus, and CI checks the build and keeps `docs/api/` in sync. The steps below are the ones a machine cannot finish for you. Work through them before announcing a documentation release; tick each box once you have done it, not once you intend to. Only the maintainer ticks and signs; others may gather the evidence.
 
 This is an operator runbook, kept in English only.
 
@@ -16,7 +16,9 @@ This is an operator runbook, kept in English only.
 
 - [ ] **Type each quickstart's commands.** In an empty folder and a clean shell, type them in the order of the page, exactly as written. Set `UV_FIND_LINKS` (for `pip`, `PIP_FIND_LINKS`) to the folder of the wheel to be released, so that they install that one, and check the installed version. A page that pins an older version on purpose (Colab, 0.7.1) is typed with its own pin. Name what did not run, and what failed.
 
-- [ ] **Read the accepted risks again.** OQ-026 and OQ-028 in `.proj.specs/OPEN-QUESTIONS.md` list what the user accepted and what reopens each one. For every row, check whether its condition holds now. One that holds goes to the user before the release.
+- [ ] **Check the version markers.** The version to be released stands in `pyproject.toml`, `cantus/__init__.py`, `README.md`, `README.zhTW.md`, `llms.txt`, `SECURITY.md`, `AGENTS.md`, and `docs/site/protocols/serve.md` and `docs/site/tui.md` with their zh-tw mirrors; `docs/README.md` names the newest migration guide. History, minimum versions and deliberate pins (Colab, 0.7.1) keep theirs.
+
+- [ ] **Read the accepted risks again.** OQ-026, OQ-027 and OQ-028 in `.proj.specs/OPEN-QUESTIONS.md` say what the user accepted and what reopens it. For every row, check whether its condition holds now, and for OQ-027 whether its deadline has passed. If so, it goes to the user before the release.
 
 - [ ] **Confirm the documentation-layout decisions still hold.** Check that superseded legacy `docs/` pages remain redirect stubs (not re-grown duplicates) and that the `llms.txt` references in `docs/llms-txt.md` still point at real files. These are judgement calls that drift silently if no one watches them.
 

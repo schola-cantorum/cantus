@@ -1,0 +1,5 @@
+M1 sol
+M2 opus
+M3 neon
+M4 sonnet
+M5 astra

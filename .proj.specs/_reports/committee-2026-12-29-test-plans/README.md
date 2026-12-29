@@ -22,3 +22,29 @@
 
 - asyncio 警告的堆疊沒有再次捕捉到，可以接受：5：0。
 - 第一次建議 3.13 可以在學期中上線：4：1（Sol 反對，認為這就是更換建議，須由使用者明確核准）。兩種看法下都要問使用者。
+
+## T-0080（計畫 `5fbd526`）：核准，附四項修改；開工前還要使用者回答一題
+
+票數：核准 3（Neon、Sonnet、Opus），附修改核准 2（Astra、Sol）。
+
+1. 第 5 列用真的 SIGINT 測，不用假的例外；處理方式不得違反 ADR-0002。中斷後以 `threading.enumerate()` 判斷 thread 是否還在，因為 Python 3.10 被中斷的 `join` 可能把仍在執行的 thread 標成已停止（Astra、Sol；後者讀過標準庫，沒有執行）。
+2. 第 10 列加上沒有參數的 `main()`，以及只在 `argv is None` 時強制結束的變異（Astra）。
+3. 第 11 列的 `cantus serve` 案例放在同時裝了 `serve` 與 `tui` 的一般 CI，並確認 registry 模組載入、thread 已啟動（Astra）。
+4. Windows 真的 console 的輸出在 stage 8 看一次；做不到就照實寫「未驗證」（Sol）。
+
+- CI 不再監測原本那種當機：接受，5：0。
+- 等待 0.1 秒：接受，5：0。
+- `pyproject.toml` 的 `cantus` 進入點算不算公開介面，由使用者決定。委員的意見：不算 4，算 1（Sol）。
+
+## T-0081（計畫草稿，2026-12-29）：附修改核准，5：0
+
+1. 第 8 列依 channel 分開：LINE 先讀完整個請求才驗簽章，沒有大小上限；Telegram 先比對 secret header，不能寫同一句。所有還有 `cloudflared` 指令的頁面，兩種語言，都在指令之前提醒，並寫明課後關閉 tunnel（Astra、Sol、Opus、Neon）。
+2. 處理一則事件的全部程式都在 `try` 裡，否則一則格式不對的訊息會讓迴圈無聲停止。第 3 列加上欄位不全的事件，以及學生的 `answer()` 丟出例外；下一則都要有回覆（Sonnet、Astra、Sol）。
+3. 不印 `repr(error)`，改印固定文字與例外類別；測試在例外與 400 回應裡放假的秘密（Astra、Sol）。
+4. 第 4 列也測 Telegram，第 2 列也測 Discord（Sonnet、Astra、Neon）。
+5. 計畫加上 stage 8：從定稿頁面取出原樣腳本，用 PyPI 0.7.2 與本機假平台重跑（Sol、Neon）。
+6. Windows：stage 8 實跑一次 LINE 腳本；做不到就在頁面寫明 Windows 沒有試過，並刪去「哪個系統都沒差」（Sonnet、Opus）。
+
+- 草稿的五個選擇：全部同意，5：0。
+- 可讀性：五位都認為學生能改 `answer()`，但看不懂啟動的部分。頁面先說「只需要改 `answer()`」，並用註解標出固定樣板。能否簡化 `main()` 由執行的 session 試過再決定。
+- OQ-026 的 K10 由使用者決定。委員的意見：條件已成立 3（Astra、Sol、Sonnet），未成立 2（Neon、Opus）。認為成立的人建議重新看過後繼續接受風險。
