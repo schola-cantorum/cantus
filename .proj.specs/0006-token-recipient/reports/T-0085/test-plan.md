@@ -110,3 +110,17 @@ The ticket build, in the three environments of the matrix, section 5, with `2580
 - A client of one's own whose `aclose()` raises while the app ends still replaces the report with its own exception, as in 0.7.2.
 - A student who changes `CantusTUI` no longer sees the values of variables. Decided (Q5); the page says how to get one: catch the exception and print it.
 - T-0080's rows on "one whole traceback" and on SIGINT (`tests/tui/test_leaving.py`) are run with this ticket's code before stage 6.
+
+## Changes since the approval
+
+No row went, none got weaker. Found while writing them:
+
+- **Row 10:** the exception of the library carries the token and the logins in every pair, not only in the control. Without that, a client that lets the exception out survived (mutation). Both runs of a pair differ in everything at once: the token (`~`, and 32 characters), the login of the URL and that of the proxy.
+- **Row 10:** the test waits until the app is idle before it breaks something. With a fixed wait another request failed now and then, and the reports differed by its place.
+- **Row 12:** "Rich's `extract` raises" is done to our report only. Textual asks Rich for its log before it calls us; when Rich fails there, the worker never ends, as in 0.7.2.
+- **Row 18:** with `TEXTUAL=debug` as planned, in a test of its own.
+- **Row 19:** a comparison with the same app without our report, in every run; Python 3.13 ends with status 0. Once, in a run of the whole folder, the app had not ended 30 s after the signal; which of the two it was is not known, and 160 runs at the same time did not repeat it. The signal came while the app was still starting; the test sends it later now.
+- **Row 21, closed stderr:** the first run of that test did not end after four minutes and was stopped by hand; 26 later runs were clean and it has not come back. The test now ends by itself after 20 s and prints where every thread stands.
+- **Row 22:** a test for a result from before the crash is new (`test_a_result_from_before_the_crash_stays`).
+- **Row 24:** with the variables put back and `_Kept` gone, the app still ends, with LEFT-OUT. So the danger that this test was made for is over; the mutation is caught by the missing report.
+- Two sentences of the page are quoted by `tests/docs/test_version_sentences.py`; they keep their words.

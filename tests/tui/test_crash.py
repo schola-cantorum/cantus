@@ -155,18 +155,26 @@ CANARY = "c4n" + token_hex(6)  # in the path of the URL, which the client's ``re
 
 
 class Crashes:
-    """Starts every crash at once, some at a time; a test takes its own."""
+    """Runs a crash when a test asks for it, or the usual ones at once before; a test takes its own."""
 
-    def __init__(self, pool: ThreadPoolExecutor, port: int, tls: tuple[int, str]) -> None:
-        self.port, self.tls = port, tls
-        self.usual = {case: pool.submit(self.crash, *case) for case in CRASHES}
-        self.given = pool.submit(self.crash, "sending", "api-key", PROBE_GIVEN="1")
-        self.by_textual = pool.submit(self.crash, "sending", "api-key", PROBE_TEXTUAL="1")
+    def __init__(self, pool: ThreadPoolExecutor, port: int, tls: tuple[int, str], whole: bool) -> None:
+        self.pool, self.port, self.tls = pool, port, tls
         # The two of a pair have nothing in common: not the token, nor the login of the URL or of the proxy.
-        one, other = Secrets(token="~"), Secrets(token=token_hex(12) + "+/='\"\\.~")
-        self.pairs = {point: [pool.submit(self.crash, point, "api-key", s) for s in (one, other)] for point in POINTS}
-        control = {"PROBE_CONTROL": "1", "PROBE_CARRYING": "1"}
-        self.control = [pool.submit(self.crash, "sending", "api-key", s, **control) for s in (one, other)]
+        self.two = Secrets(token="~"), Secrets(token=token_hex(12) + "+/='\"\\.~")
+        self.usual = {case: pool.submit(self.crash, *case) for case in CRASHES if whole}
+        self.pairs = {point: self.start_pair(point) for point in POINTS if whole}
+
+    def start_pair(self, point: str, **more: str) -> list[Future[Ended]]:
+        """The exception of the library carries the token and the logins."""
+        more["PROBE_CARRYING"] = "1"
+        return [self.pool.submit(self.crash, point, "api-key", secrets, **more) for secrets in self.two]
+
+    def pair(self, point: str, **more: str) -> list[Ended]:
+        started = self.pairs.get(point) if not more else None
+        return [ended.result() for ended in started or self.start_pair(point, **more)]
+
+    def one(self, point: str, mode: str) -> Ended:
+        return self.usual[point, mode].result() if self.usual else self.crash(point, mode)
 
     def crash(self, point: str, mode: str, secrets: Secrets | None = None, **more: str) -> Ended:
         secrets = secrets or Secrets()
@@ -183,8 +191,9 @@ class Crashes:
 
 
 @pytest.fixture(scope="module")
-def crashes(pool: ThreadPoolExecutor, port: int, tls_port: tuple[int, str]) -> Crashes:
-    return Crashes(pool, port, tls_port)
+def crashes(request: pytest.FixtureRequest, pool: ThreadPoolExecutor, port: int, tls_port: tuple[int, str]) -> Crashes:
+    whole = sum(item.fspath == request.fspath for item in request.session.items) > 20
+    return Crashes(pool, port, tls_port, whole)
 
 
 def assert_a_report(ended: Ended, point: str) -> None:
@@ -199,31 +208,32 @@ def assert_a_report(ended: Ended, point: str) -> None:
 @pytest.mark.parametrize(("point", "mode"), CRASHES)
 def test_a_crash_prints_its_traceback_without_a_variable(point: str, mode: str, crashes: Crashes) -> None:
     """T-0085, row 9. ``app.run()`` has eager tasks where Python has them, as in a terminal."""
-    assert_a_report(crashes.usual[point, mode].result(), point)
+    assert_a_report(crashes.one(point, mode), point)
 
 
 def test_so_does_one_with_a_client_that_was_given(crashes: Crashes) -> None:
     """T-0085, row 9: as `cantus tui` does it."""
-    assert_a_report(crashes.given.result(), "sending")
+    assert_a_report(crashes.crash("sending", "api-key", PROBE_GIVEN="1"), "sending")
 
 
 def test_textuals_own_report_would_show_the_url(crashes: Crashes) -> None:
     """The control of T-0085, row 9: the variable `self` of the client."""
-    ended = crashes.by_textual.result()
+    ended = crashes.crash("sending", "api-key", PROBE_TEXTUAL="1")
     assert CANARY in ended.err and "MemoryError at " in ended.err.replace("\n", " ")
 
 
 @pytest.mark.parametrize("point", POINTS)
 def test_the_report_does_not_depend_on_any_secret(point: str, crashes: Crashes) -> None:
-    """T-0085, row 10: byte for byte the same with another token, of 1 and of 32 characters, and other logins."""
-    one, other = (ended.result() for ended in crashes.pairs[point])
+    """T-0085, row 10: byte for byte the same with another token, of 1 and of 32 characters, and other logins,
+    although the exception of the library carries them."""
+    one, other = crashes.pair(point)
     assert one.err == other.err
     assert "Traceback" in one.err
 
 
 def test_without_the_replacement_it_does(crashes: Crashes) -> None:
-    """The control of T-0085, row 10: an exception of the library that carries them."""
-    one, other = (ended.result() for ended in crashes.control)
+    """The control of T-0085, row 10: the same exception, let out by the client."""
+    one, other = crashes.pair("sending", PROBE_CONTROL="1")
     assert one.err != other.err and other.found >= {"token", "user", "password"}
     assert other.out.split() == ["1"]
 

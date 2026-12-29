@@ -178,6 +178,11 @@ if what == "css":
         async def in_a_worker():
             styles()
         act = later(styles if where == "set_styles" else lambda: app.run_worker(in_a_worker()))
+if what == "leaves":
+    def leaves():
+        App.exit(app, "a result")
+        fails()
+    act = later(leaves)
 if what == "a pane":
     from cantus.tui.widgets import QueuePane
     def breaks(self, queues):
@@ -185,10 +190,9 @@ if what == "a pane":
     QueuePane.update_queues = breaks
     act = later(lambda: app.exit())
 if what == "interrupt":
-    async def act(pilot):
-        await pilot.pause(0.2)
-        os.write(1, b"ready\n")  # Textual keeps what is printed while it runs
-        await asyncio.sleep(20)
+    act = None
+    # Once it is up and idle: during the start Textual may lose the cancellation. It keeps what is printed.
+    Tried.on_ready = lambda self: self.set_timer(0.3, lambda: os.write(1, b"ready\n")) and None
 if what == "direct":
     class Prints(Tried):
         def on_unmount(self):
@@ -214,7 +218,7 @@ if what == "direct":
     show("before")
 try:
     app.run(headless=True, auto_pilot=act)
-    print("status", app.return_code)
+    print("status", app.return_code, *([app.return_value] if what == "leaves" else []))
 except BaseException as exc:
     print("left run():", type(exc).__name__, app.return_code)
 if what == "direct":
@@ -261,14 +265,20 @@ Case = tuple[str, ...]
 
 
 class Cases:
-    """Starts every case of the file at once, some at a time; a test takes its own."""
+    """Runs a case when a test asks for it, or all at once before; a test takes its own."""
 
-    def __init__(self, pool: ThreadPoolExecutor, narrow: list[Case], usual: list[Case]) -> None:
-        self.runs: dict[Case, Future[Ended]] = {case: pool.submit(run, *case) for case in usual}
-        self.narrow = {case: pool.submit(run, *case, COLUMNS="80") for case in narrow}
+    def __init__(self, pool: ThreadPoolExecutor, before: list[Case]) -> None:
+        self.pool, self.runs = pool, dict[Case, "Future[Ended]"]()
+        for case in before:
+            self.start(case)
+
+    def start(self, case: Case) -> Future[Ended]:
+        if case not in self.runs:
+            self.runs[case] = self.pool.submit(run, *case)
+        return self.runs[case]
 
     def __call__(self, *case: str) -> Ended:
-        return self.runs[case].result()
+        return self.start(case).result()
 
 
 PLACES = ["the app", "the refresh", "the trace"]
@@ -287,16 +297,17 @@ ALL: list[Case] = [
     *(("message", place, "exit") for place in PLACES),
     *(("drawn", place) for place in PLACES),
     *(("css", place) for place in CSS),
-    ("two", "both"), ("panic", "a text", "then crash"),
+    ("leaves", "-"), ("two", "both"), ("panic", "a text", "then crash"),
     *(("message", place, "plain console") for place in ("the app", "the trace")),
     *(("direct", when) for when in DIRECT),
 ]  # fmt: skip
 
 
 @pytest.fixture(scope="module")
-def cases() -> Iterator[Cases]:
+def cases(request: pytest.FixtureRequest) -> Iterator[Cases]:
+    whole = sum(item.fspath == request.fspath for item in request.session.items) > 20
     with ThreadPoolExecutor(min(os.cpu_count() or 4, 8)) as pool:
-        yield Cases(pool, UNTOUCHED[:1], ALL)
+        yield Cases(pool, ALL if whole else [])
 
 
 @pytest.mark.parametrize("place", [*PLACES, "compose"])
@@ -318,8 +329,8 @@ def test_a_report_that_textual_makes_is_left_out(case: Case, cases: Cases) -> No
     cases(*case).is_left_out()
 
 
-def test_the_line_in_its_place_is_one_line_at_80_columns(cases: Cases) -> None:
-    cases.narrow[UNTOUCHED[0]].result().is_left_out()
+def test_the_line_in_its_place_is_one_line_at_80_columns() -> None:
+    run(*UNTOUCHED[0], COLUMNS="80").is_left_out()
 
 
 @pytest.mark.parametrize("case", UNMADE, ids="-".join)
@@ -367,6 +378,12 @@ def test_what_a_subclass_says_at_the_end_is_printed(case: Case, cases: Cases) ->
     assert "said by a subclass" in ended.err and LEFT_OUT not in ended.err
     assert (ended.canary in ended.err) is (case[1] == "own")
     assert ended.out == ("status 3\n" if case[0] == "exit" else "status None\n")
+
+
+def test_a_result_from_before_the_crash_stays(cases: Cases) -> None:
+    """Row 22."""
+    ended = cases("leaves", "-")
+    assert ended.out == "status 1 a result\n" and "ValueError: the message" in ended.err
 
 
 @pytest.mark.parametrize("when", DIRECT)

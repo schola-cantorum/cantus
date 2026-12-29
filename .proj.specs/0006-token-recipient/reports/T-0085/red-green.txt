@@ -1,0 +1,71 @@
+T-0085, red before green. macOS arm64, Python 3.13.11, textual 8.2.8. The tests ran on the code before each slice.
+
+== slice 1: the token (rows 1 to 8), on 68e8193: 16 failed, 7 passed. The seven are the guards: mode none, rows 5 and 8
+FAILED tests/tui/test_token_kept.py::test_each_server_gets_the_token_its_client_was_made_with[asyncio-another-bearer]
+FAILED tests/tui/test_token_kept.py::test_each_server_gets_the_token_its_client_was_made_with[asyncio-another-api-key]
+FAILED tests/tui/test_token_kept.py::test_each_server_gets_the_token_its_client_was_made_with[asyncio-removed-bearer]
+FAILED tests/tui/test_token_kept.py::test_each_server_gets_the_token_its_client_was_made_with[asyncio-removed-api-key]
+FAILED tests/tui/test_token_kept.py::test_each_server_gets_the_token_its_client_was_made_with[asyncio-empty-bearer]
+FAILED tests/tui/test_token_kept.py::test_each_server_gets_the_token_its_client_was_made_with[asyncio-empty-api-key]
+FAILED tests/tui/test_token_kept.py::test_each_server_gets_the_token_its_client_was_made_with[asyncio-cannot be sent-bearer]
+FAILED tests/tui/test_token_kept.py::test_each_server_gets_the_token_its_client_was_made_with[asyncio-cannot be sent-api-key]
+FAILED tests/tui/test_token_kept.py::test_a_client_made_without_a_token_never_sends_one[asyncio-None-bearer]
+FAILED tests/tui/test_token_kept.py::test_a_client_made_without_a_token_never_sends_one[asyncio-None-api-key]
+FAILED tests/tui/test_token_kept.py::test_a_client_made_without_a_token_never_sends_one[asyncio--bearer]
+FAILED tests/tui/test_token_kept.py::test_a_client_made_without_a_token_never_sends_one[asyncio--api-key]
+FAILED tests/tui/test_token_kept.py::test_what_was_checked_is_what_is_sent[asyncio-bearer]
+FAILED tests/tui/test_token_kept.py::test_what_was_checked_is_what_is_sent[asyncio-api-key]
+FAILED tests/tui/test_token_kept.py::test_an_app_uses_the_token_of_the_moment_it_starts_to_run[asyncio-bearer]
+FAILED tests/tui/test_token_kept.py::test_an_app_uses_the_token_of_the_moment_it_starts_to_run[asyncio-api-key]
+
+== slice 2: the report (rows 9 to 23), on 3fafde8: 45 failed, 10 passed. Passed: rows 17 and 17b, and row 21 closed
+FAILED tests/tui/test_crash_report.py::test_a_crash_before_the_app_has_a_client
+FAILED tests/tui/test_crash_report.py::test_a_mistake_in_css_says_what_is_wrong_and_where[brace in CSS]
+FAILED tests/tui/test_crash_report.py::test_a_mistake_in_css_says_what_is_wrong_and_where[brace in DEFAULT_CSS]
+FAILED tests/tui/test_crash_report.py::test_a_mistake_in_css_says_what_is_wrong_and_where[brace in a worker]
+FAILED tests/tui/test_crash_report.py::test_a_mistake_in_css_says_what_is_wrong_and_where[brace in set_styles]
+FAILED tests/tui/test_crash_report.py::test_a_mistake_in_css_says_what_is_wrong_and_where[property in CSS]
+FAILED tests/tui/test_crash_report.py::test_a_mistake_in_css_says_what_is_wrong_and_where[property in DEFAULT_CSS]
+FAILED tests/tui/test_crash_report.py::test_a_mistake_in_css_says_what_is_wrong_and_where[property in a worker]
+FAILED tests/tui/test_crash_report.py::test_a_mistake_in_css_says_what_is_wrong_and_where[property in set_styles]
+FAILED tests/tui/test_crash_report.py::test_a_mistake_in_css_says_what_is_wrong_and_where[value in CSS]
+FAILED tests/tui/test_crash_report.py::test_a_mistake_in_css_says_what_is_wrong_and_where[value in DEFAULT_CSS]
+FAILED tests/tui/test_crash_report.py::test_a_mistake_in_css_says_what_is_wrong_and_where[value in a worker]
+FAILED tests/tui/test_crash_report.py::test_a_mistake_in_css_says_what_is_wrong_and_where[value in set_styles]
+FAILED tests/tui/test_crash_report.py::test_a_plain_console_gets_the_same_report[the app]
+FAILED tests/tui/test_crash_report.py::test_a_plain_console_gets_the_same_report[the trace]
+FAILED tests/tui/test_crash_report.py::test_a_report_that_cannot_be_made_is_left_out[bad notes-the app]
+FAILED tests/tui/test_crash_report.py::test_a_report_that_cannot_be_made_is_left_out[bad notes-the trace]
+FAILED tests/tui/test_crash_report.py::test_a_report_that_cannot_be_made_is_left_out[message-the app-extract]
+FAILED tests/tui/test_crash_report.py::test_a_report_that_cannot_be_made_is_left_out[message-the trace-extract]
+FAILED tests/tui/test_crash_report.py::test_a_report_that_textual_makes_is_left_out[message-the app-gone]
+FAILED tests/tui/test_crash_report.py::test_a_report_that_textual_makes_is_left_out[message-the app-past]
+FAILED tests/tui/test_crash_report.py::test_a_report_that_textual_makes_is_left_out[message-the trace-gone]
+FAILED tests/tui/test_crash_report.py::test_a_report_that_textual_makes_is_left_out[message-the trace-past]
+FAILED tests/tui/test_crash_report.py::test_a_stderr_that_takes_nothing_does_not_change_the_end[message-the app-stderr-ascii]
+FAILED tests/tui/test_crash_report.py::test_a_stderr_that_takes_nothing_does_not_change_the_end[message-the app-stderr-full]
+FAILED tests/tui/test_crash_report.py::test_a_stderr_that_takes_nothing_does_not_change_the_end[message-the refresh-stderr-ascii]
+FAILED tests/tui/test_crash_report.py::test_a_stderr_that_takes_nothing_does_not_change_the_end[message-the refresh-stderr-full]
+FAILED tests/tui/test_crash_report.py::test_a_subclass_that_overrides_exit_still_has_its_report[the app]
+FAILED tests/tui/test_crash_report.py::test_a_subclass_that_overrides_exit_still_has_its_report[the refresh]
+FAILED tests/tui/test_crash_report.py::test_a_subclass_that_overrides_exit_still_has_its_report[the trace]
+FAILED tests/tui/test_crash_report.py::test_an_exception_that_draws_itself_has_our_report[the app]
+FAILED tests/tui/test_crash_report.py::test_an_exception_that_draws_itself_has_our_report[the refresh]
+FAILED tests/tui/test_crash_report.py::test_an_exception_that_draws_itself_has_our_report[the trace]
+FAILED tests/tui/test_crash_report.py::test_an_exception_that_has_no_text_has_a_report[the app]
+FAILED tests/tui/test_crash_report.py::test_an_exception_that_has_no_text_has_a_report[the refresh]
+FAILED tests/tui/test_crash_report.py::test_an_exception_that_has_no_text_has_a_report[the trace]
+FAILED tests/tui/test_crash_report.py::test_an_interrupt_from_outside_ends_as_with_textual_alone
+FAILED tests/tui/test_crash_report.py::test_more_errors_than_one_are_counted
+FAILED tests/tui/test_crash_report.py::test_the_line_in_its_place_is_one_line_at_80_columns
+FAILED tests/tui/test_crash_report.py::test_the_log_has_the_type_of_a_panes_failure_only
+FAILED tests/tui/test_crash_report.py::test_the_report_has_the_type_the_place_and_no_variable[compose]
+FAILED tests/tui/test_crash_report.py::test_the_report_has_the_type_the_place_and_no_variable[the app]
+FAILED tests/tui/test_crash_report.py::test_the_report_has_the_type_the_place_and_no_variable[the refresh]
+FAILED tests/tui/test_crash_report.py::test_the_report_has_the_type_the_place_and_no_variable[the trace]
+FAILED tests/tui/test_crash_report.py::test_with_debug_every_report_is_ours
+
+One of the 45 failed for a fault of the test: the interrupt (row 19, a guard) printed its mark into Textual's own stdout. Repaired; it passes on 3fafde8's behaviour, which it compares with in every run.
+Rows 9 and 10 inside the client: the control in test_crash.py shows in every run that Textual's own report has the URL.
+
+== slice 3: the page (row 25), on 69b8d07: 1 failed (the line is on no page)
