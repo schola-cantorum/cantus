@@ -9,6 +9,7 @@ import pytest
 
 pytest.importorskip("textual")
 
+from cantus.tui._crash import LEFT_OUT  # noqa: E402
 from cantus.tui._text import escape  # noqa: E402
 from cantus.tui.client import COMPRESSED, TIMED_OUT, TOO_LARGE, FetchResult  # noqa: E402
 from cantus.tui.widgets import HealthPane, InspectorPane, ToolsPane, format_replay  # noqa: E402
@@ -180,6 +181,19 @@ def test_the_page_quotes_why_the_tui_does_not_start(what: str) -> None:
         text = (_ROOT / page).read_text(encoding="utf-8")
         assert f"| `cantus tui: error: {line}` |" in text, page
         assert status in text.split(line)[0].rsplit("\n## ", 1)[1], "stated above the table"
+
+
+def test_the_page_quotes_the_line_in_place_of_a_report() -> None:
+    """T-0085, row 25. The advice for older versions stays beside what is new."""
+    said = {
+        _PAGES[0]: ["From version 0.7.3 on, a crash report has no variables", "In version 0.7.2 a report also shows variables"],
+        _PAGES[1]: ["從 0.7.3 起，錯誤報告不含變數", "0.7.2 的報告還會列出變數"],
+    }
+    for page, sentences in said.items():
+        text = (_ROOT / page).read_text(encoding="utf-8")
+        assert f"| `{LEFT_OUT}` |" in text, page
+        section = text.split(LEFT_OUT)[1].split("\n## ")[0]
+        assert [one for one in sentences if one not in section] == [], page
 
 
 @pytest.mark.parametrize(

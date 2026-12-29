@@ -133,8 +133,8 @@ async def _wait_until_ended(worker: Worker[Any]) -> None:
 class _Kept:
     """An answer that has to wait for the next one, without a ``repr`` that shows it.
 
-    When a request ends in a crash, Textual prints the variables of every frame. A server can nest its
-    answer so deeply that this fails, and then the app would go on.
+    For whatever prints the variables of a frame: a server can nest its answer so deeply that this fails. The
+    app's own report prints none.
     """
 
     def __init__(self, result: FetchResult) -> None:
@@ -159,7 +159,15 @@ class _Pane(Protocol):
 
 
 class CantusTUI(App[None]):
-    """A tabbed terminal dashboard for a running cantus serve instance."""
+    """A tabbed terminal dashboard for a running cantus serve instance.
+
+    Without ``client`` it makes its own when it starts to run, and that one reads the token then: two apps that are
+    made one after the other and then run both use the token of the moment they run.
+
+    When it crashes it prints a report without variables, and ends with status 1. To see a value, catch the exception
+    and print it. ``error_console`` prints that report; put another console there and it gets the same one, but a
+    later version of Textual may then print variables. ``run_test()`` raises the first exception itself, with its message.
+    """
 
     TITLE = "cantus tui"
 
@@ -519,7 +527,7 @@ class CantusTUI(App[None]):
         if ends:
             # Unlike ``wait_for`` this cancels nothing when the time is over, which would reach the
             # client's call a second time. When the wait itself is cancelled, as by Ctrl+C at the
-            # shell, the client is still closed, and Textual still prints the traceback of a crash.
+            # shell, the client is still closed, and the report of a crash is still printed.
             with suppress(asyncio.CancelledError):
                 await asyncio.wait(ends, timeout=0.5)
         if self._client is not None:

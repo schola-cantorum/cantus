@@ -193,7 +193,8 @@ def _without_values(exc: Exception, reason: str | None) -> Exception:
     """What leaves this module in place of ``exc``: the same type, with ``reason`` or where it was raised.
 
     Its message, its attributes, the exceptions chained to it and the variables of its frames can hold
-    the token or the password of a proxy, and Textual prints them all when the app crashes.
+    the token or the password of a proxy. The app's own report of a crash has only the message, but other
+    tools print all of it: Textual by itself, a notebook, a tracker of errors.
 
     Both callers have to do the same around it: call it outside of ``except``, because what is raised
     there is chained to ``exc``; guarded, so that they are safe whatever goes wrong in here; and delete
