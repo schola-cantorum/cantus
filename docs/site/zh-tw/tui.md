@@ -39,16 +39,18 @@ cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 | `cantus tui: error: --url is not an address that can be used; check the host and the port` | IP 位址的數字太大，例如 `192.168.1.500`；port 不是數字，或大於 65535；`xn--` 開頭的主機名稱打錯。網址少了 `http://` 或 `https://` 時，TUI 通常會啟動，並顯示 `down (server unreachable)` |
 | `cantus tui: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system` | SOCKS proxy（`socks5://`）少了需要的 Python 套件，用 `pip install socksio` 安裝（裝了之後，連線中途出錯時 TUI 仍可能當掉）；用了 TUI 不支援的 `socks4://`；port 不是數字；`NO_PROXY` 裡有 `fe80::/10` 或 `[::1]`。**如果 server 的網址是 `http://` 開頭，不要改找能用的 proxy，因為它可能收到你的 token。** 請取消指定 proxy 的變數（大小寫兩種名稱都要），或在系統設定裡關掉那個 proxy，再照 [token 警告](#三種認證模式)裡的「送到 proxy」設定 `NO_PROXY`。如果是 proxy 本身不能用，只把 server 寫進 `NO_PROXY` 還不夠：即使沒有請求會用到它，這樣的設定也會讓 TUI 無法啟動 |
 | `cantus tui: error: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR` | `SSL_CERT_FILE` 的路徑不對（`httpx` 套件的版本較舊時，TUI 會忽略這個問題照常啟動），或那個檔案沒有憑證、沒有讀取權限。請改正或取消這個變數。`SSL_CERT_DIR` 設錯時不會有這一行：TUI 會啟動，但 `https://` 的 server 可能顯示 `down (server unreachable)` |
-| `cantus tui: error: the app crashed, and the report was left out because it could show the token` | 從 0.7.3 起才有，而且只會在畫面出現之後：TUI 當掉了，又做不出可以安全顯示的報告。原因可能是 `textual` 套件的版本較新。請安裝最新的 `cantus-agent[tui]`；如果還是出現這一行，請回報，並附上 `cantus-agent` 與 `textual` 的版本 |
+| `cantus tui: error: the app crashed, and the report was left out because it could show the token` | 從 0.7.3 起才有；它不是啟動前的檢查，而是 TUI 當掉了，又做不出可以安全顯示的報告。原因可能是 `textual` 套件的版本較新。請安裝最新的 `cantus-agent[tui]`；如果還是出現這一行，請回報，並附上 `cantus-agent` 與 `textual` 的版本 |
 
 如果 TUI 因為別的原因當掉，會印出一長串錯誤報告（traceback），同樣以結束代碼 1 退出。如果錯誤發生在 TUI 建立或使用連線的時候，報告會寫出錯誤的種類與程式裡的位置，但不含原本的訊息，因為裡面可能有密碼。按 `q` 離開時，結束代碼是 0。
 
-從 0.7.3 起，錯誤報告不含變數，只有錯誤的種類、訊息與程式裡的位置。如果你改寫了 `CantusTUI`，想看某個值，請自己攔下例外並印出來。
+從 0.7.3 起，錯誤報告不含變數，只有錯誤的種類、訊息與附註、引發它的其他錯誤，以及程式裡的位置和前後幾行程式碼。如果你改寫了 `CantusTUI`，想看某個值，請自己攔下例外並印出來。
 
 **分享錯誤報告之前，請先看過。** 裡面仍可能有：
 
-- server 送來的內容（出現在錯誤訊息裡時）。如果 server 把你的 token 送回來，也可能包括它。
+- server 送來的內容（出現在錯誤訊息或附註裡時）。如果 server 把你的 token 送回來，也可能包括它。
 - 錯誤附近的幾行程式碼。如果你把 token 直接寫在自己的程式裡，它可能就在其中。
+
+如果你用 `TEXTUAL_LOG` 變數打開 Textual 的 log，Textual 會把失敗請求的錯誤訊息寫進去，裡面可能有同樣的內容。
 
 0.7.2 的報告還會列出變數，所以也可能有這些內容：你的 token（server 把它當成 run 的 id 送回來，而 TUI 在要那個 run 的步驟時當掉），以及 `--url` 裡不在 `@` 前面的密碼（帳號密碼後面少了 `@` 和主機，或密碼寫在路徑或 `?` 後面）。
 
@@ -152,7 +154,7 @@ curl -o introspection.json http://127.0.0.1:8765/introspection
 | `bearer` | `Authorization: Bearer <token>` | `CANTUS_SERVE_BEARER_TOKEN` |
 | `api-key` | `X-API-Key: <token>` | `CANTUS_SERVE_API_KEY` |
 
-在 Python 裡，從 0.7.3 起，`IntrospectionClient` 只在建立時讀一次這個變數：請先設好變數，要換 token 就重新建立 client。`CantusTUI(url=...)` 與 `run_tui()` 則在畫面啟動時讀取，所以同一個程式先後執行兩個 dashboard 時，兩個都會用當時設定的 token。0.7.2 的 client 每次請求都會讀取，因此第二台 server 的 token 可能送給第一台。
+在 Python 裡，從 0.7.3 起，`IntrospectionClient` 只在建立時讀一次這個變數：請先設好變數，要換 token 就重新建立 client。`CantusTUI(url=...)` 與 `run_tui()` 則在畫面啟動時讀取，所以程式如果先建立兩個 `CantusTUI` 物件、之後才執行，每一個用的都是執行當時設定的 token，而不是建立時的。0.7.2 的 client 每次請求都會讀取，因此第二台 server 的 token 可能送給第一台。
 
 舉個例子，連到一台以 bearer 模式保護的 server：
 

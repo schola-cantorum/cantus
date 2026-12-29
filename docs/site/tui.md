@@ -39,16 +39,18 @@ When it finds at the start that the token, the URL, the proxy settings or the TL
 | `cantus tui: error: --url is not an address that can be used; check the host and the port` | A number too large in the IP address, such as `192.168.1.500`; a port that is not a number or is above 65535; a misspelled host that begins with `xn--`. Without `http://` or `https://` the TUI usually starts and shows `down (server unreachable)` |
 | `cantus tui: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system` | A SOCKS proxy (`socks5://`) without the Python package it needs, which `pip install socksio` adds, though the TUI can still crash when a connection through that proxy breaks; `socks4://`, which the TUI cannot use; a port that is not a number; `fe80::/10` or `[::1]` in `NO_PROXY`. **If your server has an `http://` address, do not look for a proxy that works, because it can receive your token.** Unset the variable that names the proxy, in upper and lower case, or turn that proxy off in the settings of the system, and set `NO_PROXY` as **To a proxy** in the [warning about tokens](#the-three-authentication-modes) says. If the proxy itself cannot be used, naming your server in `NO_PROXY` is not enough: such a setting stops the TUI even when no request would use it |
 | `cantus tui: error: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR` | The path in `SSL_CERT_FILE` is wrong (with old versions of the package `httpx` the TUI ignores that and starts), or the file holds no certificate or may not be read. Correct the variable or unset it. A mistake in `SSL_CERT_DIR` gets no line: the TUI starts, and an `https://` server can show `down (server unreachable)` |
-| `cantus tui: error: the app crashed, and the report was left out because it could show the token` | From version 0.7.3 on, and only after the screen was drawn: the TUI crashed and could not make a report that is safe to show. A newer version of the package `textual` can be the reason. Install the newest `cantus-agent[tui]`; if the line stays, report it with the versions of `cantus-agent` and `textual` |
+| `cantus tui: error: the app crashed, and the report was left out because it could show the token` | From version 0.7.3 on; it does not come before the start but after a crash, which could not be reported in a safe way. A newer version of the package `textual` can be the reason. Install the newest `cantus-agent[tui]`; if the line stays, report it with the versions of `cantus-agent` and `textual` |
 
 If the TUI crashes for another reason, it prints a long error report (a traceback) and also exits with status 1. If the error came up while the TUI set up or used its connection, the report tells its kind and the places in the code, but not the original message, because that can hold a password. Quitting with `q` gives status 0.
 
-From version 0.7.3 on, a crash report has no variables, only the kind of the error, its message and the places in the code. If you have changed `CantusTUI` and want to see a value, catch the exception and print the value yourself.
+From version 0.7.3 on, a crash report has no variables, only the kind of the error, its message and notes, the errors that led to it, and the places in the code with a few lines around them. If you have changed `CantusTUI` and want to see a value, catch the exception and print the value yourself.
 
 **Read a crash report before you share it.** These can still be in it:
 
-- What the server has sent, when it stands in the message of the error. That can be your token, if the server sends it back.
+- What the server has sent, when it stands in a message or a note. That can be your token, if the server sends it back.
 - A few lines of the program around the error. If you have written your token into a program of your own, it can be among them.
+
+If you switch on the log of Textual with the variable `TEXTUAL_LOG`, Textual writes the message of a failed request into it, which can hold the same things.
 
 In version 0.7.2 a report also shows variables. So these can be in it as well: your token, when a server sends it back as the id of a run and the TUI crashes while it asks for the steps of that run; and a password in `--url` that does not stand in front of an `@`, because the login lacks `@` and the host after it, or the password is in the path or after a `?`.
 
@@ -152,7 +154,7 @@ To read a long list here, press `p` first: each refresh rebuilds the list, and i
 | `bearer` | `Authorization: Bearer <token>` | `CANTUS_SERVE_BEARER_TOKEN` |
 | `api-key` | `X-API-Key: <token>` | `CANTUS_SERVE_API_KEY` |
 
-In Python, `IntrospectionClient` reads the variable once, when it is made, from version 0.7.3 on: set the variable first, and make a new client for a new token. `CantusTUI(url=...)` and `run_tui()` read it when the dashboard starts, so two dashboards that one program runs one after the other both use the token that is set at that moment. In version 0.7.2 a client reads the variable at every request, and a second server's token can go to the first server.
+In Python, `IntrospectionClient` reads the variable once, when it is made, from version 0.7.3 on: set the variable first, and make a new client for a new token. `CantusTUI(url=...)` and `run_tui()` read it when the dashboard starts, so if a program makes two `CantusTUI` objects and runs them later, each uses the token that is set when it runs, not when it was made. In version 0.7.2 a client reads the variable at every request, and a second server's token can go to the first server.
 
 Example: connecting to a server protected in bearer mode:
 
