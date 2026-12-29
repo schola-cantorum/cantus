@@ -2,7 +2,7 @@
 id: T-0086
 title: A server on this computer is asked directly, and localhost means 127.0.0.1 first
 epic: 0006-token-recipient
-status: review
+status: done
 blocked_by: [T-0085]
 ---
 
@@ -54,12 +54,21 @@ server 在你自己的電腦上時，`cantus tui` 直接連線，不再經過 pr
   6. A request that is on its way to `[::1]` when another of the same client is not refused at `127.0.0.1` (it is connected, fails in another way or meets its deadline) ends in `ConnectError: 127.0.0.1 did not refuse another request, so [::1] gets nothing more`.
   7. A token and an `http` or `https` URL without a host: `ConnectError: the URL has no host`; no proxy gets a `CONNECT`.
   8. `localhost.`, `127.1`, `0x7f.0.0.1`, `[::1%lo0]`, the own address in the network and `0.0.0.0` count as another computer: as in 0.7.2, proxies included.
-- **Stage 5 coverage report** (provisional):
+- **Stage 5 coverage report** (final):
 
   | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
   |---|---|---|---|---|
-  | `IntrospectionClient` against listeners on `127.0.0.1` and `[::1]`, rows 1 to 3, 5 to 18, 21 | `tests/tui/test_which_server.py` (83) | 28 mutations | AC-01, AC-02 | - |
+  | `IntrospectionClient` against listeners on `127.0.0.1` and `[::1]`, rows 1 to 3, 5 to 18, 21 | `tests/tui/test_which_server.py` (94) | `client.py` 91 % with the four other files on connections; the lines left are texts of exceptions and the closing, which the rest of `tests/tui` runs; 29 mutations | AC-01, AC-02 | - |
   | the rule for this computer, rows 18, 19 | `tests/tui/test_this_machine.py` (22) | 3 mutations | AC-01 (TR-77) | - |
   | another computer, row 4 | the moved tests of 0.7.2 | 2 mutations | AC-01 (TR-04) | - |
-  | the pages, row 22 | `tests/docs/test_tui_page.py` | 1 mutation | AC-10 | the prose is judged in the reviews |
-  | Windows, row 20 | the job `leaving` | - | AC-16 | runs with the pull request |
+  | the pages, row 22 | `tests/docs/test_tui_page.py` (47) | 3 mutations, one of them for each kind of sentence | AC-10 | the prose was judged in the reviews |
+  | the test of T-0085, row 24 | `test_token_kept.py` | 1 mutation | - | - |
+  | Windows, row 20 | the job `leaving` | red on `2580608`: 60 of 83; with this ticket every test passes there | AC-16 | - |
+
+  All tests, macOS, Python 3.13, in three parts, on `3776a5c`: 5802 passed, 12 skipped; what changed after that ran again. 38 mutations, 35 controls: `reports/T-0086/mutations.txt`.
+- **To name when the merge is asked for:**
+  1. Windows, `localhost` only: a refresh takes about 8 s when no server runs (0.7.2: about 4.5 s; with `http://127.0.0.1:8765` about 4 s). With a server on `[::1]` only, each request takes 2 s longer, about 4 s for a refresh.
+  2. **New since the plan:** Windows refuses also when a server listens but is too busy. A TUI with `localhost` that has never been connected can then send the token to a program on `[::1]`. 0.7.2 asks `[::1]` first at any time.
+  3. A proxy that somebody uses on purpose for this computer is passed over.
+  4. A server that moves to `[::1]` needs a new start of the TUI.
+  5. 16 tests of 0.7.2 name another computer now. The fixes had three reviews.

@@ -1,4 +1,4 @@
-Stage 8 of T-0086, 2026-12-29. Ticket build (ADR-0018) of 1f09d4f02; what came after changes a docstring, a time in a test and two sentences of the pages.
+Stage 8 of T-0086, 2026-12-29. Ticket build (ADR-0018) of 1f09d4f02; what came after changes a docstring, a time in a test and three sentences of the pages.
 wheel sha256 243b8bad7f1ad4879a83ed462eaeb4e7c8bc5cc001f3172a9cc023019c54aadb; the package in each environment was compared with the checkout file by file.
 Harness: ../probe/probe.py, unchanged, `--case control`, `real-server`, `k2`, `k3`, `k5`, `k7-crash`. Surface: the installed `cantus tui` in a
 pseudo-terminal; Linux in a container without a network, as root. Paths of the machine are replaced.
