@@ -188,7 +188,7 @@ cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 
 從 0.7.3 起，`cantus tui` 不會把 token 經由 `http://` 送到別台電腦，因為傳送途中的每個人都能讀到它。這時它會用一行說明原因，然後結束。server 能用 `https://` 的話，請用 `https://`。0.7.2 以前（含）的版本會直接送出 token，不會提醒。
 
-如果 server 是你開給全班用的，而且你接受別人可能讀到 token，請用 `--host 0.0.0.0` 和 `--auth-mode bearer` 啟動 server，並在 TUI 加上這個旗標（從 0.7.3 起才有）。請把 `192.168.1.20` 換成 server 那台電腦的位址，並先把 `CANTUS_SERVE_BEARER_TOKEN` 設成 server 的 token。你的電腦有用 proxy 的話，也要先照上面的「送到 proxy」，把別台電腦的這個位址加進 `NO_PROXY`：
+如果 server 是你開給全班用的，而且你接受別人可能讀到 token，請用 `--host 0.0.0.0` 和 `--auth-mode bearer` 啟動 server，並在 TUI 加上這個旗標（從 0.7.3 起才有）。請把 `192.168.1.20` 換成 server 那台電腦的位址，並先把 `CANTUS_SERVE_BEARER_TOKEN` 設成 server 的 token。你的電腦有用 proxy，而 server 在別台電腦上的話，也要先照上面的「送到 proxy」，把 server 的位址加進 `NO_PROXY`：
 
 ```bash
 cantus tui --url http://192.168.1.20:8765 --auth-mode bearer --allow-token-over-http
@@ -196,7 +196,7 @@ cantus tui --url http://192.168.1.20:8765 --auth-mode bearer --allow-token-over-
 
 - **別人拿到 token 能做什麼。** 讀到 token 的人也能執行 server 上的每一個 tool。如果你的電腦連那個位址時會經過 proxy，token 也會送給 proxy，而它可能在教室之外。
 - **誰可以用這個旗標。** 自己管理網路和 server 的人，例如教室裡的老師。不要只是為了讓這行訊息消失就加上它，也不要寫進 alias 或腳本，免得忘了它還開著。請用一個別處都沒用到的 token，下課後就換掉。
-- **server 在自己電腦上。** 請寫 `http://127.0.0.1` 加上 port，不需要這個旗標；用 0.7.2 以前（含）的版本時，要先照上面的「送到 proxy」做。如果啟動 server 時只指定了網路上的一個位址，例如 `--host 192.168.1.20`，`127.0.0.1` 上可能是別的程式，token 就會送給它。server 啟動時會印出它的位址：是 `127.0.0.1` 或 `0.0.0.0`，就有在 `127.0.0.1` 監聽。是別的位址的話，請重新啟動 server：只有自己的電腦要用，就用 `--host 127.0.0.1`；別台電腦也要連，就用 `--host 0.0.0.0`，不要用 `--host 127.0.0.1`。用 `--host 0.0.0.0` 時，它會在 `127.0.0.1` 和那台電腦的其他每一個 IPv4 位址上監聽，包括它連上的其他網路，所以認證要開著。在 macOS 上，即使這樣做，如果有程式自己佔用 `127.0.0.1` 的同一個 port，收到 token 的還是它（用同一個使用者的兩個程式實測；Linux 不允許這樣，Windows 沒有測過），所以在別人也會使用的 Mac 上，不要用 `--host 0.0.0.0` 搭配 token。如果別的程式可能已經在 `127.0.0.1` 收到你的 token，請在 server 和這裡都換成新的。
+- **server 在自己電腦上。** 請寫 `http://127.0.0.1` 加上 port，不需要這個旗標；用 0.7.2 以前（含）的版本時，要先照上面的「送到 proxy」做。如果啟動 server 時只指定了網路上的一個位址，例如 `--host 192.168.1.20`，`127.0.0.1` 上可能是別的程式，token 就會送給它。server 啟動時會印出它的位址：是 `127.0.0.1` 或 `0.0.0.0`，就有在 `127.0.0.1` 監聽。是 `[::1]` 的話，網址請改寫 `http://[::1]` 加上 port。是其他位址的話，請重新啟動 server：只有自己的電腦要用，就用 `--host 127.0.0.1`；別台電腦也要連，就用 `--host 0.0.0.0`，不要用 `--host 127.0.0.1`。用 `--host 0.0.0.0` 時，它會在 `127.0.0.1` 和那台電腦的其他每一個 IPv4 位址上監聽，包括它連上的其他網路，所以認證要開著。在 macOS 上，即使這樣做，如果有程式自己佔用 `127.0.0.1` 的同一個 port，收到 token 的還是它（用同一個使用者的兩個程式實測；Linux 不允許這樣，Windows 沒有測過），所以在別人也會使用的 Mac 上，不要用 `--host 0.0.0.0` 搭配 token。如果別的程式可能已經在 `127.0.0.1` 收到你的 token，請在 server 和這裡都換成新的。
 - **網址裡有帳號密碼。** 用 `--auth-mode api-key`、網址裡有帳號密碼，又加了這個旗標時，key 和密碼都會在沒有加密的情況下送出去。沒有 token 時，帳號密碼仍然會經由 `http://` 送出去，連別台電腦也一樣，不會出現訊息，也不需要這個旗標。
 - **在 Python 裡。** 從 0.7.3 起，`IntrospectionClient`、`CantusTUI` 與 `run_tui()` 都可以加上 `allow_token_over_http=True`。沒加的話，有 token 又用 `http://` 連別台電腦時，`IntrospectionClient` 會引發 `ValueError`，內容是同一段文字。不認得的 `auth_mode`（例如 `"Bearer"`）也會引發 `ValueError`；0.7.2 以前（含）的版本這時不會送出 token，也不會提醒。`run_tui()` 會印出那一行並以結束代碼 1 退出；自己建立 client 的 `CantusTUI` 則會印出錯誤報告，結束代碼也是 1。
 
