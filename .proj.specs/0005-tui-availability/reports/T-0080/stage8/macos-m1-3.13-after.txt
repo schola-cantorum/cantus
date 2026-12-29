@@ -1,0 +1,21 @@
+commit 13741ba, cantus_agent-0.7.2-py3-none-any.whl sha256 f864b5f16839144caf546559e1cbb3ae9d6cd830a931cf1683c0714311cca3bc, macOS-27.2.1-arm64-arm-64bit-Mach-O arm64
+Python 3.13.14 OpenSSL 3.5.7 9 Jun 2026 textual 8.2.8
+ok   q      cantus           status 0, 0.44 s after the key, terminal as before True, end: os._exit 1, tracebacks 0, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py, whole run 1.8 s
+ok   q      python -m cantus status 0, 0.35 s after the key, terminal as before True, end: os._exit 1, tracebacks 0, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py, whole run 1.9 s
+ok   q      cantus           status 0, 0.37 s after the key, terminal as before True, end: os._exit 1, tracebacks 0, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py, whole run 1.5 s
+ok   q      python -m cantus status 0, 0.34 s after the key, terminal as before True, end: os._exit 1, tracebacks 0, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py, whole run 1.7 s
+ok   q      cantus           status 0, 0.35 s after the key, terminal as before True, end: os._exit 1, tracebacks 0, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py, whole run 1.5 s
+ok   crash  cantus           status 1, 0.40 s after the key, terminal as before True, end: os._exit 1, tracebacks 1, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py, whole run 1.6 s
+ok   crash  python -m cantus status 1, 0.35 s after the key, terminal as before True, end: os._exit 1, tracebacks 1, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py, whole run 1.5 s
+ok   crash  cantus           status 1, 0.35 s after the key, terminal as before True, end: os._exit 1, tracebacks 1, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py, whole run 1.7 s
+ok   crash  python -m cantus status 1, 0.33 s after the key, terminal as before True, end: os._exit 1, tracebacks 1, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py, whole run 1.6 s
+ok   crash  cantus           status 1, 0.42 s after the key, terminal as before True, end: os._exit 1, tracebacks 1, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py, whole run 1.6 s
+ok   SIGINT cantus           status 0, 0.31 s after the key, terminal as before True, end: os._exit 1, tracebacks 0, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py, whole run 1.7 s
+ok   SIGINT python -m cantus status 0, 0.26 s after the key, terminal as before True, end: os._exit 1, tracebacks 0, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py, whole run 1.7 s
+ok   SIGINT cantus           status 0, 0.28 s after the key, terminal as before True, end: os._exit 1, tracebacks 0, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py, whole run 1.6 s
+ok   SIGINT python -m cantus status 0, 0.30 s after the key, terminal as before True, end: os._exit 1, tracebacks 0, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py, whole run 1.5 s
+ok   SIGINT cantus           status 0, 0.30 s after the key, terminal as before True, end: os._exit 1, tracebacks 0, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py, whole run 1.6 s
+ok   usual  cantus           status 0, 0.41 s after the key, terminal as before True, end: atexit 0, tracebacks 0, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py, whole run 1.0 s
+ok   usual  python -m cantus status 0, 0.40 s after the key, terminal as before True, end: atexit 0, tracebacks 0, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py, whole run 0.9 s
+ok   http   cantus           status 0, 0.32 s after the key, terminal as before True, end: atexit 0, tracebacks 0, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py, whole run 2.4 s
+ok   http   python -m cantus status 0, 0.32 s after the key, terminal as before True, end: atexit 0, tracebacks 0, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py, whole run 2.4 s

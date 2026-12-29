@@ -1,0 +1,31 @@
+cantus/ of fa27913 with changes, Python 3.13.14; 'ok' for a mutation: the named test failed with the expected message; for the control: nothing failed
+ok  row 1   the command is main() again: 2 failed, 17 deselected in 3; cleanly: onds': 0.36729387496598065, 'settings': True, ...}] assert 'atexit 1' in ('os._exit 1', 'os._exit 0', 'atexit 0') AssertionError: [{'status': 1, 'pres
+ok  row 3   no flush: 1 failed, 18 deselected in 1; everything_printed_arrives:  words']  At index 0 diff: 'xxxxxxxxxxxxxxxxxxxx' != 'xxxxxxthe last words'  Full diff: (-: missing in left side, +: extra in left side) [ -     'xxxx
+ok  row 3   the status is always 0: 1 failed, 18 deselected in 1; everything_printed_arrives: AssertionError: {'begin': 'module', 'app': 1, 'special': 'text'} assert 0 == 1 +  where 0 = Ended(status=0, out='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+ok  row 3   the script calls main(): 1 failed, 18 deselected in 1; everything_printed_arrives: AssertionError: {'begin': 'script', 'app': 0, 'special': 'text'} assert {'atexit': [1, True, [], []]} == {'os._exit': [1]}  Left contains 1 more item:
+ok  row 4   an exception takes Python's way: 2 failed, 17 deselected in 1; an_exception: assert 'atexit' not in {'atexit': [1, True, [0.09998183290008456], []]} +  where {'atexit': [1, True, [0.09998183290008456], []]} = Ended(status=1, ou
+ok  row 4   an interrupt counts as a crash: 1 failed, 1 passed, 17 deselected in 1; an_exception: assert 1 == -2 +  where 1 = Ended(status=1, out='', err='Traceback (most recent call last):\n  File "/private/var/folders/z3/gp_vxt9j4vv4gmf09pmkprvr0
+ok  row 4   the exception is not printed: 2 failed, 17 deselected in 1; an_exception: AssertionError: assert 0 == 1 +  where 0 = <built-in method count of str object at 0x1033aac68>('Traceback (most recent call last)') +    where <built
+ok  row 5   SIGINT is not ignored: 2 failed, 17 deselected in 1; changes_nothing: , []]}) == (0, '', '', {...._exit': [1]})  At index 0 diff: -2 != 0  Full diff: (-: missing in left side, +: extra in left side) + Ended(status=-2, ou
+ok  row 5   the handler is not put back: 1 failed, 18 deselected in 1; ends_in_time: assert ((0, False) == (0, True)  At index 1 diff: False != True  Full diff: (-: missing in left side, +: extra in left side) ( 0, -     True, +     Fa
+ok  row 5   the handler is not put back when the wait fails: 1 failed, 18 deselected in 0; wait_that_fails: AssertionError: assert (1, [1, False]) == (1, [1, True])  At index 1 diff: [1, False] != [1, True]  Full diff: (-: missing in left side, +: extra in l
+ok  row 6   no wait: 2 failed, 17 deselected in 0; within_the_wait: KeyError: 'atexit' KeyError: 'atexit'
+ok  row 7   a fixed sleep: 2 failed, 17 deselected in 1; nothing_is_waited_for: AssertionError: assert Ended(status=... [], [0.01]]}) == (0, '', '', {...rue, [], []]})  At index 3 diff: {'atexit': [0, True, [], [0.01]]} != {'atexi
+ok  row 8   0 s: 1 failed, 18 deselected in 0; a_tenth: {'join 1': [0.0], 'join 2': [0.0], 'os._exit': [2]} assert (0.09 < 0.0)
+ok  row 8   30 s: 1 failed, 18 deselected in 0; a_tenth: 0], 'join 2': [29.93999999994412], 'os._exit': [2]} assert (30.0 <= 0.1)
+ok  row 8   the wait for each thread: 1 failed, 18 deselected in 0; a_tenth: {'join 1': [0.1], 'join 2': [0.1], 'os._exit': [2]} assert (0.1 <= 0.1 and 0.1 <= (0.04 + 0.001))
+ok  row 9   a stream that is gone is flushed: 1 failed, 18 deselected in 1; stream_that_is_gone: 1, '', '', ..._exit': [1]})]  At index 0 diff: Ended(status=120, out='', err='', notes={'os._exit': [1]}) != (1, '', '', {'os._exit': [1]})  Full diff
+ok  row 9   what flush raises is let through: 1 failed, 18 deselected in 1; nobody_reads: 3], []]}) == (120, '', {'os._exit': [1]})  At index 1 diff: 'Traceback (most recent call last):\n  File "<string>", line 135, in <module>\n    command
+ok  row 9   what flush raises is ignored: 1 failed, 18 deselected in 1; nobody_reads: t': [1]}) == (120, '', {'os._exit': [1]})  At index 0 diff: 0 != 120  Full diff: (-: missing in left side, +: extra in left side) ( -     120, ?     -
+ok  row 10  a thread that is no daemon (T-0069): 1 failed, 18 deselected in 60; is_not_ended: subprocess.TimeoutExpired: Command '['/Users/phoenix/dev/schola-cantorum/cantus/.claude/worktrees/inspiring-joliot-84d638/.venv/bin/python', '-c', '\n
+ok  row 10  the end is in _cmd_tui: 1 failed, 18 deselected in 2; is_not_ended: AssertionError: {'begin': 'main(arguments)', 'app': 0} assert (0, '', '') == (7, '', '')  At index 0 diff: 0 != 7  Full diff: (-: missing in left side
+ok  row 10  the end is in main() without arguments: 1 failed, 18 deselected in 2; is_not_ended: AssertionError: {'begin': 'main()', 'app': 0} assert (0, '', '') == (7, '', '')  At index 0 diff: 0 != 7  Full diff: (-: missing in left side, +: extr
+ok  row 10  the end is in _run_to_the_end: 1 failed, 18 deselected in 2; is_not_ended: AssertionError: {'begin': 'main(arguments)', 'app': 0} assert (0, '', '') == (7, '', '')  At index 0 diff: 0 != 7  Full diff: (-: missing in left side
+ok  row 11  the status is dropped: 1 failed, 18 deselected in 0; other_ways: AssertionError: {'special': 'no textual'} assert (0, {'atexit'...rue, [], []]}) == (1, {'atexit'...rue, [], []]})  At index 0 diff: 0 != 1  Full diff:
+ok  row 11b the first argument is not looked at: 1 failed, 4 deselected in 0; not_the_end_of_serve: AssertionError: assert ['loaded 1', ... 'os._exit 1'] == ['loaded 1', ...', 'atexit 1']  At index 2 diff: 'os._exit 1' != 'atexit 1'  Full diff: (-: m
+ok  row -   SIGINT is touched in any thread: 1 failed, 18 deselected in 0; in_another_thread: , []]}) == (1, '', '', {'os._exit': [1]})  At index 0 diff: 0 != 1  Full diff: (-: missing in left side, +: extra in left side) + Ended(status=0, out=
+ok  row -   control, nothing changed: 19 passed in 15
+ok  row -   control, nothing changed: 5 passed in 0
+cantus/ of 13741ba, Python 3.10.19; 'ok' for a mutation: the named test failed with the expected message; for the control: nothing failed
+ok  row 5   the interrupt is caught and is_alive() asked: 2 failed, 17 deselected in 1; changes_nothing: '', {...._exit': [1]})  At index 3 diff: {'interrupt': [], 'atexit': [1, True, [0.9999895830405876], []]} != {'interrupt': [], 'os._exit': [1]}  Full 
+ok  row -   control, nothing changed: 19 passed in 15
