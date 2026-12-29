@@ -97,7 +97,7 @@ sunny in Tainan
 
 ## `spec_for_llm()` 會回什麼
 
-Analyzer **不會**透過 registry 曝露給 LLM，所以你**不會**在 agent 的 system prompt 裡看到它的 `spec_for_llm()`。
+Analyzer **不會**透過 registry 曝露給 LLM，所以你**不會**在 agent 的 prompt 裡看到它的 `spec_for_llm()`。
 
 不管它附在哪支 tool 上，那支 tool 的 `spec_for_llm()` JSON shape 還是只有三個 key：
 

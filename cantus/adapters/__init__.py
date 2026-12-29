@@ -1,4 +1,4 @@
-"""cantus.adapters — bridges to MCP, Anthropic Memory, and four
+"""cantus.adapters — bridges to MCP and four
 cross-framework targets (LangChain / DSPy / HuggingFace / OpenHands).
 
 The adapter layer is a pure conversion utility: it does NOT alter Tool
@@ -6,13 +6,15 @@ or Memory runtime behaviour and does NOT register a new protocol kind.
 The package exposes ten top-level callables (3 from v0.3.2 + 6 from
 v0.3.3 + 1 from v0.3.4):
 
-v0.3.2 (MCP + Anthropic Memory):
+v0.3.2 (with version 1.30.0 of the ``mcp`` package, ``import_mcp_server`` and
+the ``run()`` of an exported server fail; a repair is planned):
 - ``export_as_mcp_server(tools, *, name, version)`` — wrap a list of
   cantus Tools as an MCP server (requires ``cantus-agent[mcp]``).
 - ``import_mcp_server(*, transport, command_or_url)`` — connect to a
   remote MCP server and return a list of cantus Tools.
 - ``expose_as_anthropic_memory_tool(memory)`` — JSON-serialisable dict
-  matching the Anthropic Memory tool spec (no SDK dependency).
+  that describes four memory commands (no SDK dependency). It is not the
+  tool entry that the Anthropic API documents.
 
 v0.3.3 (cross-framework batch2):
 - ``expose_as_langchain_tool(tool)`` / ``import_langchain_tool(tool)`` —

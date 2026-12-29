@@ -4,10 +4,13 @@
 `agent.run(workflow, query, max_iterations=8, max_retries=3)` drives the
 loop until a `FinalAnswerAction` or the iteration bound is hit.
 
-All errors (tool exceptions, unknown tool names, validator failures)
-are wrapped as Observations and appended to the EventStream — they do
-not propagate out of `run`. The LLM sees the error feedback in the next
-prompt and is expected to self-correct.
+Exceptions of tools and hooks, unknown tool names, replies that do not
+parse and validator failures are wrapped as Observations and appended to
+the EventStream. The LLM sees the error feedback in the next prompt and is
+expected to self-correct. An exception from `model.generate` is not
+wrapped: it propagates out of `run`. So do a few rare errors of the loop
+itself, for example when a tool's result cannot be copied for
+`MaxIterationsObservation.partial_state`.
 """
 
 from __future__ import annotations
@@ -168,7 +171,7 @@ class Agent:
             model: The loaded model; anything with ``generate(prompt)``.
             tools: The Tools the agent may call: a list (or any iterable) of
                 Tool instances, or a ready ``Registry``.
-            soul: An optional Soul added to the system prompt.
+            soul: An optional Soul, put in front of the prompt.
             registry: Deprecated; use ``tools``.
         """
         if registry is not None:
@@ -239,8 +242,9 @@ class Agent:
         substantive answer; this is a caller-supplied override, NOT a
         framework default.
 
-        Tool calls go through the registry; validator failures trigger
-        retry of the *previous* action. The workflow argument is accepted
+        Tool calls go through the registry. After a validator failure nothing
+        is run again automatically; the model reads the feedback in the next
+        prompt. The workflow argument is accepted
         for symmetry with future API expansions but is not currently
         consulted by the loop directly — workflows execute via the
         registry like any other protocol.
@@ -310,8 +314,8 @@ class Agent:
     # ----- internals -----
 
     def _build_prompt(self, state: AgentState) -> str:
-        # Minimal prompt builder — system message + tool catalog +
-        # query + serialized stream. Real implementations will call
+        # Minimal prompt builder — the soul, if there is one, then a JSON
+        # text with tool catalog, query and serialized stream. Real implementations will call
         # `chat_template` on the loaded model; we keep this generic for
         # easier testing with a MockModel.
         spec = self.registry.spec_for_llm()

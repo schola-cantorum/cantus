@@ -1,14 +1,16 @@
-# `cantus.adapters` — 接上 MCP、Anthropic Memory 與其他框架
+# `cantus.adapters` — 接上 MCP 與其他框架
 
 ## 套件總覽
 
-`cantus.adapters` 是 v0.3.2 引入的 bridge 層。它的工作很單純：把 cantus 的 Tool 和 Memory 物件「翻譯」給業界既有的 agent 生態（MCP、Anthropic Memory tool）看得懂，也反過來把外部的 tool 拉進 cantus 來用。這一節先講 v0.3.2 加入的三個 callable；跨框架的 adapter（LangChain、DSPy、HuggingFace smolagents、OpenHands）在下面的 batch2 與 batch3a 兩節。
+`cantus.adapters` 是 v0.3.2 引入的 bridge 層。它的工作很單純：把 cantus 的 Tool 和 Memory 物件「翻譯」給業界既有的 agent 生態（例如 MCP）看得懂，也反過來把外部的 tool 拉進 cantus 來用。這一節先講 v0.3.2 加入的三個 callable；跨框架的 adapter（LangChain、DSPy、HuggingFace smolagents、OpenHands）在下面的 batch2 與 batch3a 兩節。
 
 | 函式 | 方向 | 依賴 |
 | --- | --- | --- |
-| `expose_as_anthropic_memory_tool(memory)` | cantus → Anthropic API | core install（不需外部 SDK） |
+| `expose_as_anthropic_memory_tool(memory)` | cantus → dict（不能交給 Anthropic API，見下文） | core install（不需外部 SDK） |
 | `export_as_mcp_server(tools, *, name, version)` | cantus → MCP server | `pip install "cantus-agent[mcp]"` |
 | `import_mcp_server(*, transport, command_or_url)` | MCP server → cantus | `pip install "cantus-agent[mcp]"` |
+
+**兩個 MCP adapter 目前都還不能用。** 在 cantus 0.7.2 搭配 `mcp` 套件 1.30.0 時，`import_mcp_server` 會失敗，錯誤訊息是 `mcp_handshake_failed`；匯出的 server 執行 `run()` 也會失敗，錯誤訊息是 `'Server' object has no attribute 'tool'`。下面介紹它們的段落，說的是設計上應該怎麼運作。
 
 設計原則：
 
@@ -19,24 +21,21 @@
 ## `expose_as_anthropic_memory_tool` 五行範例
 
 ```python
-import anthropic
 from cantus import AutoMemory, MarkdownMemory
 from cantus.adapters import expose_as_anthropic_memory_tool
 
 memory = AutoMemory(backend=MarkdownMemory("memo.md"))
 tool_dict = expose_as_anthropic_memory_tool(memory)
-# 直接餵給 Anthropic API
-resp = anthropic.Anthropic().messages.create(
-    model="claude-sonnet-4-6",
-    max_tokens=1024,
-    tools=[tool_dict],
-    messages=[{"role": "user", "content": "幫我記錄今天看了什麼書"}],
-)
+print(sorted(tool_dict["commands"]))  # ['create', 'delete', 'str_replace', 'view']
 ```
 
-**LLM 自主 CRUD 的 foot-gun 警告（沿用 v0.3.1 AutoMemory Trap-10）**：在這個 tool_use 迴圈裡，Claude 對 cantus Memory 有完整的 CRUD 權限——它可以對任何一筆記錄做 `view`、`create`、`str_replace` 或 `delete`。在你把東西推上正式環境之前，請先在 host code 的 dispatch 層（也就是你收到 `tool_use`、再 dispatch 回 `memory.recall` / `memory.remember` 的那一段）加上過濾。在這條路徑上，Claude 的 `tool_use` 是交給你的 host code，不會經過 cantus 的 dispatcher，所以 cantus 的 hook 不會執行：過濾要做在那個 dispatch 層。細節請看 Memory 頁的 [`AutoMemory` 正式應用警告](./memory.md#automemory-production-warning)。
+**不要把這個 dict 送給 Anthropic API。** Anthropic 文件規定的寫法不是這樣。[Anthropic 自家的 memory tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool)只要寫 `{"type": "memory_20250818", "name": "memory"}`，而且它的 command 操作的是檔案，不是 cantus Memory 裡的 turn。這個 dict 只是用 JSON 描述四個 command。
+
+想讓模型讀寫 cantus 的 Memory，請把 `AutoMemory` 的 tool 交給 agent：`Agent(model, tools=memory.tools)`。動手之前，請先讀 [`AutoMemory` 正式應用警告](./memory.md#automemory-production-warning)。
 
 ## `export_as_mcp_server` 五行範例（stdio）
+
+**這一節的範例目前都還不能用**，HTTP 的範例也一樣，因為 `run()` 會失敗，見[套件總覽](#套件總覽)。內容是設計上的用法。
 
 ```python
 from cantus import tool
@@ -75,6 +74,8 @@ t.start()
 
 ## `import_mcp_server` 五行範例（stdio）
 
+**這段目前還不能用**，見[套件總覽](#套件總覽)。內容是設計上的用法。
+
 ```python
 from cantus import Agent, ChatModelAsHandle, load_chat_model
 from cantus.adapters import import_mcp_server
@@ -92,30 +93,31 @@ agent = Agent(model, tools=remote_tools)  # agent 看到的就是這些遠端 to
 
 ## Schema 相容性（audit Trap-7 fix）
 
-cantus 的 `Tool.spec_for_llm()["args_schema"]` 是 Pydantic 產生的 JSON Schema，所以它可能帶有 Pydantic 特有的鍵（`title`、`additionalProperties: false`、`examples`）。`export_as_mcp_server` 和 `expose_as_anthropic_memory_tool` 兩者都**不做轉換**，直接把這份 schema 分別塞進 MCP 的 `inputSchema` 與 Anthropic 的 `args_schema`。
+cantus 的 `Tool.spec_for_llm()["args_schema"]` 是 Pydantic 產生的 JSON Schema，所以它可能帶有 Pydantic 特有的鍵（`title`、`additionalProperties: false`、`examples`）。`export_as_mcp_server` **不做轉換**，直接把這份 schema 塞進 MCP 的 `inputSchema`。`expose_as_anthropic_memory_tool` 不會用到它：它的四個 command 各有自己固定的 schema。
 
 學生需要知道這會帶來什麼後果：
 
-- 如果你在 Tool 裡設了 `pydantic.BaseModel.model_config = ConfigDict(extra="forbid")`，產生的 schema 就會帶 `additionalProperties: false`。MCP SDK 和 Claude API 兩邊都接受這個鍵，但有些比較嚴格的 client 會驗證整份 schema，遇到不認識的欄位就拒絕。真的踩到這個的話，把它改回 `extra="ignore"`（Pydantic 預設）即可。
+- 如果你在 Tool 裡設了 `pydantic.BaseModel.model_config = ConfigDict(extra="forbid")`，產生的 schema 就會帶 `additionalProperties: false`。MCP SDK 接受這個鍵，但有些比較嚴格的 client 會驗證整份 schema，遇到不認識的欄位就拒絕。真的踩到這個的話，把它改回 `extra="ignore"`（Pydantic 預設）即可。
 - `title` 這個欄位是 Pydantic 預設加進去的 metadata。它不會弄壞下游，但顯示出來的名字可能是自動產生的（類似 `SearchBookArgs`）。如果你看不順眼，在 model 裡用 `model_config = ConfigDict(title="...")` 蓋掉它。
 
 cantus framework **不會**對 schema 做 normalization（normalization 跟「原封不動帶過去」這個決定互相衝突），所以這條相容性的責任落在學生這一側，是顯式的。
 
 ## 授權與 Memory 變更（audit Trap-10 fix，沿用）
 
-當 `expose_as_anthropic_memory_tool` 走 Anthropic tool_use 路徑時：
+當模型可以寫入 cantus 的 Memory 時，例如透過 `Agent(model, tools=memory.tools)`：
 
-1. Claude 會看到 `tool_dict["commands"]` 裡的四個 action（`view`、`create`、`str_replace`、`delete`）。
-2. Claude 自己決定什麼時候呼叫哪一個 action（cantus framework 不會插手這個決策）。
-3. 你的 host code 收到 `tool_use`，再 dispatch 回 `memory.recall` / `memory.remember`（或它們的 wrapper）。
+1. 模型會看到四個 tool（`view`、`create`、`str_replace`、`delete`）。
+2. 模型自己決定什麼時候呼叫哪一個 tool（cantus framework 不會插手這個決策）。
+3. tool 執行，讀取或寫入 Memory。中間沒有任何內容過濾。
 
-**步驟 3 是你的最後一道防線。** 假設你的 Memory backend 支援 delete，那麼一旦 Claude 決定 `delete`、而你的 dispatch 又直接呼叫 `memory.remove(query=...)`，資料就當場沒了。建議的做法：
+**請把你自己的檢查放在步驟 3 之前**：在 memory tool 前面放一個你自己寫的 tool，做法見 [Memory 頁](./memory.md#automemory-production-warning)。建議的做法：
 
-- 在正式環境裡，`delete` 和 `str_replace` 都要求明確的二次確認。
-- 對寫入的內容掃描 PII 與敏感資料（在 host code 端做——這不是 framework 的責任）。
-- 對特定的 query pattern 設白名單（例如拒絕 `query=""` 或極短的 query，避免一次刪掉一大片）。
+- 只把 agent 需要的 tool 交給它。
+- 在正式環境裡，寫入（`create`、`str_replace`）之前都要求明確的確認。
+- 對寫入的內容掃描 PII 與敏感資料（在你自己的程式裡做——這不是 framework 的責任）。
+- 限制一次 `str_replace` 最多能複製幾筆 turn。只檢查 `query` 不夠：例如 `ShortTermMemory` 不看 query，會把每一筆 turn 都交出來。
 
-cantus v0.3.1 的 audit 早就標出這條 trap。由於 v0.3.2 的 adapter 沒有新增任何 dispatch 層，這個 foot-gun 就原封不動地延續下來了。
+`delete` 這個 tool 什麼都不會刪：它只回傳 `recall(query)` 找到幾筆 turn。`str_replace` 會新增一筆改過的複本，不會移除原本那筆。cantus 的 Memory 沒有移除單一筆 turn 的方法。如果有資料必須消失，請把 `MarkdownMemory` 的整個檔案刪掉；其他幾種 Memory 只存在記憶體裡，丟掉那個物件、重新建立一個就好。
 
 ## 錯誤命名慣例（audit Trap-8 fix）
 
@@ -142,7 +144,7 @@ except RuntimeError as exc:
         raise
 ```
 
-至於 call-time 錯誤，Agent loop 已經自動把它包成 EventStream 上的 `ToolErrorObservation`，所以學生在 Inspector 看到 `mcp_remote_error: ...` 時，就知道是遠端 tool call 那一步出了問題。
+至於 call-time 錯誤，Agent loop 已經自動把它包成 EventStream 上的 `ToolErrorObservation`，所以學生在 Inspector 看到 `mcp_remote_error: ...` 時，就知道是遠端 tool call 那一步出了問題。（目前每一次 MCP handshake 都會失敗，指令正確也一樣，見[套件總覽](#套件總覽)。）
 
 ## 跨框架 adapter
 
@@ -328,7 +330,7 @@ hf_tool.inputs = {
 }
 ```
 
-直接組出 v0.3.0 的 JSON Schema dict，不繞過中間的 Pydantic 層：
+直接組出 v0.3.0 的 JSON Schema dict，不經過中間的 Pydantic 層：
 
 ```python
 {

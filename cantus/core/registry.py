@@ -187,7 +187,7 @@ class Registry:
 
         The structure is `{kind: [spec, spec, ...]}` where each spec is what
         the protocol's own `.spec_for_llm()` returns. Used by the agent to
-        build the system prompt and by the grammar to constrain decoding.
+        build the prompt and by the grammar to constrain decoding.
         """
         out: dict[str, list[dict[str, Any]]] = {kind: [] for kind in self.KINDS}
         for kind, instances in self._by_kind.items():

@@ -78,7 +78,7 @@ ensure_isbn_valid = EnsureIsbnValid()
 
 ## `spec_for_llm()` 與 dispatch 行為
 
-- 跟 analyzer 一樣，validator 本身**不會**直接出現在 LLM 的 system prompt 裡。它是掛在某支 tool 上的，而那支 tool 的 spec JSON 形狀完全不變——照樣只有 `{"name", "description", "args_schema"}` 這三個 key。
+- 跟 analyzer 一樣，validator 本身**不會**直接出現在 LLM 收到的 prompt 裡。它是掛在某支 tool 上的，而那支 tool 的 spec JSON 形狀完全不變——照樣只有 `{"name", "description", "args_schema"}` 這三個 key。
 - post-hook 會在 tool body 成功 return 之後執行，並把那支 tool 的回傳值當成自己的輸入。
 - `Result(ok=True, value=v)` 會產生 `ToolObservation(result=v)`。`Result(ok=True)` 但沒給 `value` 時，會產生 `ToolObservation(result=None)`，所以請一律把值帶上：`Result.success(v)`。`Result(ok=False, feedback=...)` 會產生 `ValidationErrorObservation(validator_name="<post_hook function name>", feedback=...)`，而且**不會**發出 `ToolObservation`。
 - `@validator`（或 `Validator` 子類別）必須回傳 `Result`。回傳別的東西會丟出 `TypeError`，模型看到的是 `ToolErrorObservation(message="post_hook TypeError: ...")`。直接拿一個普通 callable 當 `post_hook` 則不會檢查：它回傳什麼，就成為這支 tool 的新 `result`。

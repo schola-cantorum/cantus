@@ -42,7 +42,7 @@ mem.remember(Turn(user="Explain recursion.", assistant="A function calling itsel
 print(len(mem.recall("Tainan snacks")))
 ```
 
-一個實作只需要 override 兩個方法：`remember(turn)` 跟 `recall(query)`。`Turn` 是一個凍結（frozen）的 dataclass，`Turn(user: str, assistant: str)`。
+一個實作只需要 override 兩個方法：`remember(turn)` 跟 `recall(query)`。`Turn` 是一個凍結（frozen）的 dataclass，`Turn(user: str, assistant: str)`，另外還有兩個可以省略的欄位（`timestamp` 與 `type`）。
 
 ## 四種預設實作之間的取捨
 
@@ -60,7 +60,7 @@ print(len(mem.recall("Tainan snacks")))
 cantus 把 Memory 拆成兩層：底層是四個 explicit 的 `Memory` 實作，上層則是暴露四個 LLM-facing tool 的 `AutoMemory`。
 
 - **底層**：由 host code 自己去呼叫 `mem.recall(query)` 跟 `mem.remember(turn)`。每一次檢索、每一次寫入發生的時機，都由學生精準掌控，很適合教學跟需要 deterministic 的流程。
-- **上層**：`AutoMemory(backend=mem)` 把任何一個底層 memory 包成四個 cantus tool（`view`、`create`、`str_replace`、`delete`），對齊 Anthropic Memory tool spec。用 `Agent(model, tools=auto.tools)` 傳進去，LLM 就會自己決定什麼時候讀、什麼時候寫。
+- **上層**：`AutoMemory(backend=mem)` 把任何一個底層 memory 包成四個 cantus tool（`view`、`create`、`str_replace`、`delete`）。這些名稱和 Anthropic memory tool 的 command 相同，但操作的是 turn，不是檔案。用 `Agent(model, tools=auto.tools)` 傳進去，LLM 就會自己決定什麼時候讀、什麼時候寫。
 
 ```python
 from cantus.protocols.memory import MarkdownMemory, AutoMemory, Turn
@@ -92,7 +92,7 @@ print([t.name for t in auto.tools])             # ['view', 'create', 'str_replac
 
 ## `AutoMemory`：LLM 自主 CRUD 與正式應用警告 {#automemory-production-warning}
 
-`AutoMemory.tools` 回傳的四個 tool，**預設就讓 LLM 讀寫 memory**，而且沒有內建任何內容過濾。在教學情境下這是刻意的：學生需要親眼看到「讓 LLM 自己寫入」會帶來什麼樣的權衡。基礎的 `Memory` protocol 沒有硬刪除，所以 `delete` 只回報有幾筆符合，`str_replace` 則是在原本那筆旁邊再記一筆修正後的版本。但是在**任何正式應用之前**，請在 memory tool 前面放一個你自己寫的 tool，並且只把 agent 需要的 tool 交給它：
+`AutoMemory.tools` 回傳的四個 tool，**預設就讓 LLM 讀寫 memory**，而且沒有內建任何內容過濾。在教學情境下這是刻意的：學生需要親眼看到「讓 LLM 自己寫入」會帶來什麼樣的權衡。基礎的 `Memory` protocol 沒有硬刪除，所以 `delete` 什麼都不會移除，只回報 `recall(query)` 找到幾筆；`str_replace` 則是新增一筆修正後的複本，不會移除原本那筆。但是在**任何正式應用之前**，請在 memory tool 前面放一個你自己寫的 tool，並且只把 agent 需要的 tool 交給它：
 
 ```python
 from cantus import Agent, AutoMemory, ChatModelAsHandle, load_chat_model, tool
@@ -106,13 +106,17 @@ view, create, str_replace, delete = memory.tools
 
 @tool
 def remember(user: str, assistant: str) -> str:
-    """Save one turn, refusing anything that looks like a password."""
+    """Save one turn, unless it contains the word password."""
     if "password" in f"{user} {assistant}".lower():
         raise ValueError("refusing to store a password")
     return create(user=user, assistant=assistant)
 
 agent = Agent(model, tools=[view, remember])
 ```
+
+這項檢查只是示範：它找的是 `password` 這個字，像 `hunter2` 這樣的密碼它認不出來。
+
+請把 `view` 讀回來的內容當成不可信的文字。如果存進去的是陌生人的訊息，模型之後會再讀到它，而那則訊息裡可能藏著要模型照做的指令。
 
 ## EventStream 的 JSON-Lines 持久化
 
@@ -134,15 +138,18 @@ print(restored)  # [{'action': 'search', ...}, {'observation': ...}]
 
 ```text
 1
+[Turn(user='q', assistant='a', timestamp=None, type='assistant')]
 ['view', 'create', 'str_replace', 'delete']
 [{'action': 'search', 'query': 'Tainan'}, {'observation': 'found 3 books'}]
 ```
+
+這是在空資料夾裡執行的輸出。`memo.md` 和 `session-001.jsonl` 會留在資料夾裡，所以第二次執行會印出更多筆。
 
 **設計約束**：
 
 - `json.dumps` 跑在 `open()` **之前**。一個無法序列化的 event 會拋 `TypeError("... not JSON serializable ...")`，而檔案既不會被建立（冷啟動時），也不會被改動（已存在的檔案）。
 - 新建立的檔案使用 POSIX mode `0o600`，這樣共享機器上的其他使用者就讀不到敏感的對話記錄。
-- 每一次 `append` 都會 fsync。這套教學定位假設每秒的事件量只有個位數，在這個量級下，效能成本可以忽略不計。要是每秒幾百筆事件，per-append 的 fsync 就會變成瓶頸——那種規模請改用真正的資料庫，而不是這個檔案插件。
+- 每一次 `append` 都會 fsync。這套教學定位假設每秒的事件量只有個位數，在這個量級下，效能成本可以忽略不計。要是每秒幾百筆事件，per-append 的 fsync 就可能變成瓶頸——那種規模請改用真正的資料庫，而不是這個檔案插件。
 
 ## 常見錯誤
 

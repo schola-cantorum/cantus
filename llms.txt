@@ -146,7 +146,7 @@ Built-in implementations, and `AutoMemory`, which is not a `Memory` itself:
 - `BM25Memory(top_k=5)` — keyword retrieval (requires `cantus-agent[memory]`)
 - `EmbeddingMemory(top_k=5)` — semantic retrieval (requires `cantus-agent[memory]`)
 - `MarkdownMemory(path)` — turns persisted as Markdown chunks on disk
-- `AutoMemory(backend)` — wraps any `Memory` and exposes `view` / `create` / `str_replace` / `delete` tools (`auto.tools`; give them to the agent with `Agent(model, tools=auto.tools)`) so the LLM can read and add to its memory (`delete` only counts matches and `str_replace` stores an edited copy)
+- `AutoMemory(backend)` — wraps any `Memory` and exposes `view` / `create` / `str_replace` / `delete` tools (`auto.tools`; give them to the agent with `Agent(model, tools=auto.tools)`) so the LLM can read and add to its memory (`delete` removes nothing, it only counts what `recall` finds, and `str_replace` stores an edited copy)
 
 ## Tool-call grammar (for reference)
 
