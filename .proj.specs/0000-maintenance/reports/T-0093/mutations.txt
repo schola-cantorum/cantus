@@ -1,37 +1,40 @@
-# T-0093 mutations, 2026-12-29, tests/test_guardrail_config.py in a copy of HEAD, Python 3.12.12, macOS, commit 9803b04
-control | 124 passed in 6.11s
-1 publish does not wait | 1 failed, 123 passed in 5.74s
+# T-0093 mutations, 2026-12-29, tests/test_guardrail_config.py in a copy of HEAD, Python 3.12.12, macOS, commit e88096b
+control | 127 passed in 5.78s
+1 publish does not wait | 1 failed, 126 passed in 5.09s
     failed: test_a_release_is_checked_before_the_approval_and_the_build
-1 publish runs always | 1 failed, 123 passed in 5.63s
+1 publish runs always | 1 failed, 126 passed in 4.55s
     failed: test_a_release_is_checked_before_the_approval_and_the_build
-1 version job left out | 1 failed, 123 passed in 6.64s
+1 version job left out | 1 failed, 126 passed in 4.27s
     failed: test_a_release_is_checked_before_the_approval_and_the_build
-1 version job may fail | 1 failed, 123 passed in 6.53s
+1 version job may fail | 1 failed, 126 passed in 4.61s
     failed: test_a_release_is_checked_before_the_approval_and_the_build
-1 the step left out | 1 failed, 123 passed in 5.78s
+1 the step left out | 1 failed, 126 passed in 5.32s
     failed: test_a_release_is_checked_before_the_approval_and_the_build
-1 the step may fail | 1 failed, 123 passed in 7.17s
+1 the step may fail | 1 failed, 126 passed in 5.28s
     failed: test_a_release_is_checked_before_the_approval_and_the_build
-1 the environment on version | 1 failed, 123 passed in 5.97s
+1 the environment on version | 1 failed, 126 passed in 5.08s
     failed: test_a_release_is_checked_before_the_approval_and_the_build
-1 a token for publishing on version | 1 failed, 123 passed in 6.61s
+1 a token for publishing on version | 1 failed, 126 passed in 6.03s
     failed: test_a_release_is_checked_before_the_approval_and_the_build
-1 the target of the check fixed | 1 failed, 123 passed in 5.54s
+1 the target of the check fixed | 1 failed, 126 passed in 5.34s
     failed: test_a_release_is_checked_before_the_approval_and_the_build
-1 version checks out main | 1 failed, 123 passed in 9.61s
+1 version checks out main | 1 failed, 126 passed in 5.29s
     failed: test_neither_release_job_names_another_commit
-1 publish checks out main | 1 failed, 123 passed in 8.80s
+1 publish checks out main | 1 failed, 126 passed in 4.82s
     failed: test_neither_release_job_names_another_commit
-1 TestPyPI's target uploads to PyPI | 1 failed, 123 passed in 7.03s
+1 TestPyPI's target uploads to PyPI | 1 failed, 126 passed in 5.09s
     failed: test_only_the_target_pypi_uploads_to_pypi
-2 development versions pass | 4 failed, 120 passed in 6.86s
+2 development versions pass | 7 failed, 120 passed in 5.09s
     failed: test_a_version_that_is_no_release_does_not_reach_pypi[0.8.0.dev0]
     failed: test_a_version_that_is_no_release_does_not_reach_pypi[0.8.0rc1]
+    failed: test_a_version_that_is_no_release_does_not_reach_pypi[0.8.0a1]
+    failed: test_a_version_that_is_no_release_does_not_reach_pypi[0.8.0b1]
+    failed: test_a_version_that_is_no_release_does_not_reach_pypi[0.8.0.post1]
     failed: test_a_version_that_is_no_release_does_not_reach_pypi[0.8.0.1]
-    failed: test_a_version_that_is_no_release_does_not_reach_pypi[0.8.0 ]
-2 leading zeros pass | 1 failed, 123 passed in 7.48s
+    and 1 more
+2 leading zeros pass | 1 failed, 126 passed in 7.16s
     failed: test_a_version_that_is_no_release_does_not_reach_pypi[00.8.0]
-3 the tag not compared | 12 failed, 112 passed in 6.71s
+3 the tag not compared | 12 failed, 115 passed in 4.57s
     failed: test_a_run_for_pypi_stands_on_the_tag_of_the_version[tag-v0.7.2]
     failed: test_a_run_for_pypi_stands_on_the_tag_of_the_version[tag-0.8.0]
     failed: test_a_run_for_pypi_stands_on_the_tag_of_the_version[tag-V0.8.0]
@@ -39,13 +42,13 @@ control | 124 passed in 6.11s
     failed: test_a_run_for_pypi_stands_on_the_tag_of_the_version[branch-v0.8.0]
     failed: test_a_run_for_pypi_stands_on_the_tag_of_the_version[branch-main]
     and 6 more
-3 a branch of that name passes | 1 failed, 123 passed in 5.83s
+3 a branch of that name passes | 1 failed, 126 passed in 5.53s
     failed: test_a_run_for_pypi_stands_on_the_tag_of_the_version[branch-v0.8.0]
-4 TestPyPI held to the rule | 1 failed, 123 passed in 5.50s
+4 TestPyPI held to the rule | 1 failed, 126 passed in 5.74s
     failed: test_a_trial_on_testpypi_takes_any_version_and_ref
-4 an unknown target passes | 1 failed, 123 passed in 6.26s
+4 an unknown target passes | 1 failed, 126 passed in 5.76s
     failed: test_a_trial_on_testpypi_takes_any_version_and_ref
-5 the ref written into the script | 15 failed, 109 passed in 6.29s
+5 the ref written into the script | 15 failed, 112 passed in 5.76s
     failed: test_a_release_is_checked_before_the_approval_and_the_build
     failed: test_a_release_on_its_own_tag_goes_on[0.8.0]
     failed: test_a_release_on_its_own_tag_goes_on[10.20.30]
@@ -53,14 +56,16 @@ control | 124 passed in 6.11s
     failed: test_a_run_for_pypi_stands_on_the_tag_of_the_version[tag-0.8.0]
     failed: test_a_run_for_pypi_stands_on_the_tag_of_the_version[tag-V0.8.0]
     and 9 more
-1 the step's failure swallowed | 1 failed, 123 passed in 5.96s
+1 the step's failure swallowed | 1 failed, 126 passed in 7.16s
     failed: test_a_release_is_checked_before_the_approval_and_the_build
-1 a third job publishes | 1 failed, 123 passed in 6.27s
+1 a third job publishes | 1 failed, 126 passed in 7.55s
     failed: test_a_release_is_checked_before_the_approval_and_the_build
-1 version builds | 1 failed, 123 passed in 5.86s
+1 version builds | 1 failed, 126 passed in 6.27s
     failed: test_a_release_is_checked_before_the_approval_and_the_build
-6 leaving: on Linux only | 1 failed, 123 passed in 5.33s
+1 the check before the checkout | 1 failed, 126 passed in 6.08s
+    failed: test_a_release_is_checked_before_the_approval_and_the_build
+6 leaving: on Linux only | 1 failed, 126 passed in 6.66s
     failed: test_the_leaving_job_uses_the_python_it_names
-6 leaving: the step left out | 1 failed, 123 passed in 6.05s
+6 leaving: the step left out | 1 failed, 126 passed in 5.55s
     failed: test_the_leaving_job_uses_the_python_it_names
 not as expected: 0

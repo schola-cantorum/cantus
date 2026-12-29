@@ -74,7 +74,7 @@ All in `tests/test_guardrail_config.py`. Rows 2 to 4 run the step itself with ba
 
 | Row | Tests | Measured coverage | Uncovered, and why |
 |---|---|---|---|
-| 1 | 3 | red on `622457b` (no job `version`), green after it; 15 mutations | how GitHub treats `needs`, environments and approvals: only a run on GitHub shows it |
+| 1 | 3 | red on `622457b` (no job `version`), green after it; 16 mutations | how GitHub treats `needs`, environments and approvals: only a run on GitHub shows it |
 | 2 | 16 | red, then green; 2 mutations | – |
 | 3 | 8, and the 2 good cases | red, then green; 2 mutations | – |
 | 4 | 1 | red, then green; 2 mutations | – |
