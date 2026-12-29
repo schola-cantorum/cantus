@@ -2,7 +2,7 @@
 id: T-0080
 title: Leaving `cantus tui` does not crash while TLS work goes on in a thread
 epic: 0005-tui-availability
-status: review
+status: done
 blocked_by: [T-0069]
 ---
 
@@ -68,3 +68,4 @@ A program that calls `main()`, `run_tui()` or `IntrospectionClient` itself is ne
   - The cause was not found. A crash before `main()` returns would not be avoided.
   - Python programs that call `main()`, `run_tui()` or the client keep the risk. It was seen once in 95 exits in CI, and not in 300 more. CI does not look for it any more (committee, 5 to 0).
   - An installed `cantus` script imports the private name `cantus.cli._command`; the name has to stay.
+- Pull request 140. Open for others: `cross-platform-install.yml` does not run when only `cantus/__main__.py` changes (T-0072 owns the workflows).
