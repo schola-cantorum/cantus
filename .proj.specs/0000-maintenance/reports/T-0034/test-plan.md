@@ -1,0 +1,75 @@
+# T-0034 test plan
+
+Ticket: `.proj.tickets/0000-maintenance/T-0034-ci-lower-bound-job.md` (lightweight path; stage 7 runs, because a workflow and dependency bounds change).
+Status: **not settled; no test is written.** One choice (A) is open.
+
+**Who settles it.** The committee of five models, by the user's words of 2026-12-29: question 「要啟動這四個 session，並讓委員會審定 epic 0003 之前各票（包括 T-0084 和 T-0072）
+的測試計畫嗎？」, answer 「啟動，由委員會審定」; since T-0079 for all tickets until work on epic 0003 is taken up again (`docs/agents/workflow.md`, "The committee"). The brief to
+the author named the ticket and three low points left from T-0072's check, taken in below. The user has not read this plan.
+
+## Measured before the plan (2026-12-29, on `1f4b82a`, macOS arm64)
+
+`uv pip install --resolution lowest-direct -e ".[dev,serve,providers,tui,huggingface]"`, the extras of the test job.
+
+| Fact | |
+|---|---|
+| Python 3.10 installs, 80 packages, among them FastAPI 0.115.0, uvicorn 0.30.0, pydantic 2.7.0, httpx 0.27.0, websockets 13.0, textual 8.0.0, openai 1.50.0, pytest 7.0.0 | the whole suite: 5155 passed, 3 failed |
+| Python 3.12 and 3.13 do not install: `pyyaml` 6.0 (extra `dev`) has wheels to 3.11 only and does not build | with `pyyaml>=6.0.2` 3.12 installs; 3.13 then stops at `pydantic-core` 2.18.1 (pydantic 2.7.0), which does not build there |
+| **`websockets` 13.0 to 14.0: the Discord bot takes over 20 s to end after Ctrl-C;** from 14.1 on about a second | `test_channel_pages.py::test_ctrl_c_ends_the_bot[discord]`. `google-genai` allows `websockets<15`, so 14.1 fits it; with `all` and `serve` 14.2 is chosen today |
+| **`uvicorn` 0.30.0 to 0.30.2: `cantus serve` ends with the status of the signal (-2) after Ctrl-C;** from 0.30.3 on with 0 | `test_signal_handling.py` |
+| FastAPI 0.115.0 to 0.136.0: a relayed request without a credential to a route of an included router gets 401; from 0.137.0 on 400. Both refuse | `test_host_check.py::…where_the_route_lookup_is_blind[/included]`; `_guard.py` says "on current FastAPI" |
+| Python 3.14, macOS arm64, pip 26.3.1: `pip install "cantus-agent[runtime]==0.7.2"` fails, `outlines_core` does not build. Only with wheels alone does pip fall back to the `outlines` of 2024 | run again for this plan; found by the coordinating session |
+
+With the three bounds of Design 3 raised, on 3.10, `tests/cli` and `test_channel_pages.py` pass, and of `tests/serve` only the FastAPI case is left.
+
+The lines on `websockets` and `uvicorn` are what a user meets who has old packages: `cantus-agent[serve]` accepts them, so an upgrade of cantus leaves them in place.
+
+## Design
+
+1. **A job `lowest` in `test.yml`:** Python 3.10 on Linux, `uv pip install --resolution lowest-direct`, then the whole suite. It runs on pull requests, on `main` and in the weekly run, and blocks.
+   One Python is enough: a lower bound is about packages, and 3.10 is the oldest one that is declared. On 3.13 the lowest set cannot be installed at all, because old packages have no build for
+   it; nobody gets that set by accident, since installers take the newest. When v0.8.0 raises the minimum, the job follows it (a test ties it to
+   `requires-python`).
+2. The step prints the versions that were installed; a test holds that the option `lowest-direct` is there.
+3. **Bounds that are too low are raised:** `websockets>=14.1` and `uvicorn>=0.30.3` in `serve`, `pyyaml>=6.0.2` in `dev`. FastAPI: choice A.
+4. **What does not run:** `runtime`, `memory`, `mcp`, `langchain`, `dspy`, `openhands`, `mlx`. The suite uses stand-ins for them, so a job would only show that they install. Named in the
+   ticket, not done.
+5. **Three low points from T-0072:** ADR-0019 and `CHANGELOG.md` [Unreleased] and `llms.txt` say what really happens with `runtime` on 3.14 (a plain `pip install` fails; `uv` is not concerned) and
+   on 3.15; the README says it at the `runtime` command; `llms.txt` gets a test for its advice on Python.
+
+## Open choice
+
+**A. FastAPI below 0.137.0 gives another status in one refusal.**
+
+| | Option | For | Against |
+|---|---|---|---|
+| A1 | the test takes 401 or 400, whichever the installed FastAPI leads to, and holds that the request is refused and the tool not run | nothing changes for users; the bound stays wide; as T-0084 did for `HEAD` | the status differs with the version, as it does today |
+| A2 | `fastapi>=0.137` | one behaviour | FastAPI 0.137 is recent; it forces an upgrade on everybody for a status code; harder beside other packages |
+
+Recommendation: **A1.**
+
+## Rows
+
+| # | Kind | Seam | Test intent | Criterion | Boundary conditions |
+|---|---|---|---|---|---|
+| 1 | R | `test.yml`, job `lowest` | It installs with `--resolution lowest-direct` the same extras as the test job, on the lowest Python of `requires-python`, and runs `pytest` without a selection | the job runs on pull requests and `main` | word for word, as for the test job; no `if`, no `continue-on-error`; the environment that is filled is the one that runs; mutations: the option taken out; an extra taken out; Python 3.13; `\|\| true`; another interpreter for pytest |
+| 2 | R | the job, for real | It fails when a declared bound does not work | "fails when a declared lower bound does not work" | shown once in CI: the job on a commit **before** the bounds are raised is red with the failures above, and green after |
+| 3 | R | `pyproject.toml` | `serve` asks for `websockets` 14.1 and `uvicorn` 0.30.3, `dev` for `pyyaml` 6.0.2 | the bounds | the version below is refused, the bound itself taken, today's newest taken; the entry for `google` still resolves with `serve` (`uv pip compile`, in stage 8) |
+| 4 | see A | `cantus serve` | A relayed request without or with a wrong credential to a route the lookup cannot see is refused; with the right one it is served | the suite passes on the lowest FastAPI | under A1: 400 or 401, never 2xx, the route's function not called; a test on a bare application says which one the installed FastAPI leads to; mutation: the guard lets it through; the route's credential check taken out |
+| 5 | R | `llms.txt` | It recommends 3.13, says that 3.10 or newer works, and says on which versions `runtime` does not install | T-0072's points | the same words as the README's advice; mutations: 3.12 recommended; the sentence on `runtime` taken out |
+| 6 | P | prose | ADR-0019, `CHANGELOG.md`, README (both languages), `llms.txt`: true and the same about `runtime` on 3.14 and 3.15; the CHANGELOG says what the raised bounds repair | T-0072's points | judged at stage 6 |
+
+## Stage 8
+
+- CI: the job red on the commit before the bounds, green after; its log names the versions.
+- From the built wheel, on macOS: an environment that holds `websockets` 13.0 and `uvicorn` 0.30.0 gets the new ones with `cantus-agent[serve]`, with `uv` and with `pip`. The Discord page's bot against the fake platform
+  and `cantus serve` end within a few seconds after Ctrl-C, with status 0 for `cantus serve`; before, the first takes over 20 s and the second ends with -2.
+- `cantus-agent[all,serve]` and `[google,serve]` resolve for Linux, Windows and macOS on 3.10 and 3.13.
+- `runtime` on 3.14 with `uv` and with `pip`, before the sentences about it are written.
+
+## Costs and risks to name when the merge is asked for
+
+- One more job of about 11 to 15 minutes in each run, beside the others.
+- An upgrade of `cantus-agent[serve]` brings newer `websockets` and `uvicorn` to old environments; a project that holds `websockets` below 14.1 for another package cannot install the new version beside it.
+- The job is red when an old version vanishes from PyPI or stops building; then a bound is raised.
+- It tests the lowest versions together and the newest together, nothing between.
