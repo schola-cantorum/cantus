@@ -7,7 +7,9 @@ nothing else in the suite can tell that a documented tool has no implementation.
 
 These tests assert observable facts about the repository's own configuration and
 documentation. They say nothing about how the underlying tools behave: running
-the linter in CI is the check on the linter, not this module's job. They must
+the linter in CI is the check on the linter, not this module's job. Two of them
+run the shell of a workflow step on made-up input, because what the step decides
+is the guardrail (T-0072). They must
 therefore pass regardless of which lint findings happen to exist today.
 
 Feature: unimplemented-guardrails (see .proj.specs/_legacy/unimplemented-guardrails.md)
@@ -16,7 +18,6 @@ Feature: unimplemented-guardrails (see .proj.specs/_legacy/unimplemented-guardra
 from __future__ import annotations
 
 import ast
-import importlib.util
 import os
 import re
 import subprocess
@@ -246,13 +247,15 @@ def test_the_invariant_ignores_backticked_non_tools() -> None:
 # do, and the audit must keep covering all of them: dropping one silently
 # narrows the guardrail without changing anything a reader would notice.
 _AUDIT_GROUPS = frozenset({"main", "openhands", "mlx"})
+# The distribution is `pip-audit`, the module `pip_audit`; a step may use either.
+_AUDIT_TOOL = re.compile(r"\bpip[-_]audit\b")
 
 
 def _audit_jobs(workflow: dict) -> dict[str, dict]:
     return {
         name: job
         for name, job in workflow.get("jobs", {}).items()
-        if any("pip-audit" in cmd for cmd in _run_steps(job))
+        if any(_AUDIT_TOOL.search(cmd) for cmd in _run_steps(job))
     }
 
 
@@ -307,13 +310,13 @@ def test_supply_chain_finding_fails_the_workflow() -> None:
     workflow = _load_workflow("supply-chain.yml")
 
     for name, job in _audit_jobs(workflow).items():
-        assert job.get("continue-on-error") is not True, (
+        assert "continue-on-error" not in job, (
             f"job '{name}' is continue-on-error, so a finding cannot fail the "
             f"workflow"
         )
         for step in job.get("steps", []):
-            if "pip-audit" in step.get("run", ""):
-                assert step.get("continue-on-error") is not True, (
+            if _AUDIT_TOOL.search(step.get("run", "")):
+                assert "continue-on-error" not in step, (
                     f"the audit step in job '{name}' is continue-on-error"
                 )
 
@@ -340,8 +343,9 @@ def _setup_python(job: dict) -> dict:
     return steps[0]
 
 
-def _hides_no_failure(job: dict) -> bool:
-    return not any("continue-on-error" in step for step in job["steps"])
+def _every_step_runs_and_counts(job: dict) -> bool:
+    """No step is conditional, and none may fail without failing the job."""
+    return not any({"if", "continue-on-error"} & set(step) for step in job["steps"])
 
 
 def test_the_suite_runs_on_every_python_and_only_the_newest_may_fail() -> None:
@@ -352,7 +356,8 @@ def test_the_suite_runs_on_every_python_and_only_the_newest_may_fail() -> None:
     assert _setup_python(job)["with"]["python-version"] == "${{ matrix.python-version }}"
     assert "${{ matrix.python-version }}" in job["name"]
     assert job["continue-on-error"] == f"${{{{ matrix.python-version == '{_MAY_FAIL}' }}}}"
-    assert _hides_no_failure(job)
+    assert "if" not in job
+    assert _every_step_runs_and_counts(job)
 
 
 def test_every_declared_python_is_tested_and_may_not_fail() -> None:
@@ -371,7 +376,7 @@ def test_the_whole_suite_runs_every_week_with_the_newest_packages() -> None:
     """Nothing is locked, so a run installs the newest versions; the schedule notices a change
     in a dependency while nobody pushes (FastAPI 0.170 broke tests/legacy in December 2026)."""
     workflow = _load_workflow("test.yml")
-    triggers = workflow.get("on", workflow.get(True, {}))
+    triggers = workflow.get("on", workflow.get(True, {}))  # as in _trigger_names
 
     crons = [entry["cron"].split() for entry in triggers.get("schedule", [])]
     assert len(crons) == 1, "test.yml runs on one schedule"
@@ -380,7 +385,7 @@ def test_the_whole_suite_runs_every_week_with_the_newest_packages() -> None:
     assert "workflow_dispatch" in triggers
 
     job = _job("test.yml", "test")
-    assert "if" not in job and not any("if" in step for step in job["steps"])
+    assert "if" not in job and _every_step_runs_and_counts(job)
     assert [cmd.strip() for cmd in _run_steps(job) if "pytest" in cmd] == ["pytest"]
 
 
@@ -395,12 +400,12 @@ def test_the_install_smoke_runs_on_both_pythons_on_three_systems() -> None:
     assert job["runs-on"] == "${{ matrix.os }}"
     setup = _setup_python(job)
     assert setup["with"]["python-version"] == "${{ matrix.python }}"
-    smoke = [step for step in job["steps"] if "smoke_install.sh" in step.get("run", "")]
+    smoke = [step for step in job["steps"] if step.get("run") == "bash scripts/smoke_install.sh"]
     assert [step["env"]["SMOKE_PYTHON"] for step in smoke] == [
         f"${{{{ steps.{setup['id']}.outputs.python-path }}}}"
     ]
     assert "${{ matrix.os }}" in job["name"] and "${{ matrix.python }}" in job["name"]
-    assert "continue-on-error" not in job and _hides_no_failure(job)
+    assert not {"if", "continue-on-error"} & set(job) and _every_step_runs_and_counts(job)
 
 
 def test_the_audit_covers_both_pythons_and_audits_what_it_installed() -> None:
@@ -415,9 +420,11 @@ def test_the_audit_covers_both_pythons_and_audits_what_it_installed() -> None:
         ("mlx", "3.13", "macos-latest"),
         ("openhands", "3.12", "ubuntu-latest"),
     ]
+    expects = {"main": "transformers", "openhands": "openhands", "mlx": "mlx-lm"}
     for group in _AUDIT_GROUPS:
-        same = [(e["extras"], e.get("acknowledged")) for e in entries if e["group"] == group]
+        same = [(e["extras"], e["expects"], e.get("acknowledged")) for e in entries if e["group"] == group]
         assert same[0][0] and same == same[:1] * len(same), f"the entries of '{group}' differ"
+        assert same[0][1] == expects[group]
     assert job["strategy"]["fail-fast"] is False
     assert "${{ matrix.group }}" in job["name"] and "${{ matrix.python }}" in job["name"]
 
@@ -432,12 +439,13 @@ def test_the_audit_covers_both_pythons_and_audits_what_it_installed() -> None:
     assert len(installs) == 2
     assert all('uv pip install --python "$AUDITED_PYTHON" ' in cmd for cmd in installs)
     assert ".[${{ matrix.extras }}]" in installs[0]
-    audit = runs[-1]
-    assert '"$AUDITED_PYTHON" -m pip_audit ' in audit
-    assert _hides_no_failure(job)
+    [audit] = [cmd for cmd in runs if "pip_audit" in cmd]
+    assert '"$AUDITED_PYTHON" -I -m pip_audit ' in audit
+    assert not {"if", "continue-on-error"} & set(job)
+    assert _every_step_runs_and_counts(job)
 
 
-def _before_the_audit(tmp_path: Path, wanted: str, group: str) -> subprocess.CompletedProcess:
+def _before_the_audit(tmp_path: Path, wanted: str, expects: str) -> subprocess.CompletedProcess:
     """Run the step that checks the interpreter, with this test's own as the audited one."""
     job = _job("supply-chain.yml", "audit")
     names = [step.get("name", "") for step in job["steps"]]
@@ -445,20 +453,39 @@ def _before_the_audit(tmp_path: Path, wanted: str, group: str) -> subprocess.Com
     assert check < names.index("Audit installed dependencies")
     step = job["steps"][check]
     assert step["env"]["WANTED_PYTHON"] == "${{ matrix.python }}"
-    assert step["env"]["GROUP"] == "${{ matrix.group }}"
-    env = {**os.environ, "AUDITED_PYTHON": sys.executable, "WANTED_PYTHON": wanted, "GROUP": group}
+    assert step["env"]["EXPECTS"] == "${{ matrix.expects }}"
+    env = {**os.environ, "AUDITED_PYTHON": sys.executable, "WANTED_PYTHON": wanted, "EXPECTS": expects}
     return subprocess.run(["bash", "-e", "-c", step["run"]], env=env, cwd=tmp_path, capture_output=True, text=True)
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="the step runs in bash on Linux and macOS")
-def test_the_audit_stops_when_the_interpreter_or_mlx_is_not_there(tmp_path: Path) -> None:
+def test_the_audit_stops_when_the_interpreter_or_the_group_is_not_there(tmp_path: Path) -> None:
     own = f"{sys.version_info.major}.{sys.version_info.minor}"
-    right = _before_the_audit(tmp_path, own, "main")
+
+    right = _before_the_audit(tmp_path, own, "pytest")
     assert right.returncode == 0, right.stderr
-    assert f"{own}." in right.stdout, "the log names the version"
-    assert _before_the_audit(tmp_path, "3.9", "main").returncode != 0
-    if importlib.util.find_spec("mlx_lm") is None:  # as on every CI job that runs this
-        assert _before_the_audit(tmp_path, own, "mlx").returncode != 0
+    assert f"Python {own}." in right.stdout and f"pytest {pytest.__version__}" in right.stdout
+    assert _before_the_audit(tmp_path, "3.9", "pytest").returncode != 0
+    assert _before_the_audit(tmp_path, own, "not-installed-anywhere").returncode != 0
+
+
+@pytest.mark.parametrize(
+    ("found", "acknowledged", "status"),
+    [(0, "", 0), (1, "", 1), (0, "pkg==1.0:CVE-1", 0), (0, "pkg==0.9:CVE-1", 1), (1, "pkg==1.0:CVE-1", 1)],
+    ids=["clean", "a finding", "acknowledged", "stale", "acknowledged and another finding"],
+)
+@pytest.mark.skipif(sys.platform == "win32", reason="the step runs in bash on Linux and macOS")
+def test_a_finding_or_a_stale_acknowledgement_fails_the_audit_step(
+    tmp_path: Path, found: int, acknowledged: str, status: int
+) -> None:
+    """The step itself, with an interpreter that only knows pkg 1.0 and a pip-audit that ends as told."""
+    [step] = [s for s in _job("supply-chain.yml", "audit")["steps"] if s["name"] == "Audit installed dependencies"]
+    fake = tmp_path / "python"
+    fake.write_text(f'#!/bin/sh\ncase "$*" in *pip_audit*) exit {found};; *pkg) echo 1.0;; *) exit 9;; esac\n')
+    fake.chmod(0o755)
+    env = {**os.environ, "AUDITED_PYTHON": str(fake), "GROUP_ACKNOWLEDGED": acknowledged}
+    done = subprocess.run(["bash", "-e", "-c", step["run"]], env=env, cwd=tmp_path, capture_output=True, text=True)
+    assert done.returncode == status, done.stdout + done.stderr
 
 
 _MEMORY_TESTS = "tests/tui/test_client_answers.py"
@@ -473,6 +500,11 @@ def _memory_cases() -> int:
     return sum(len(ast.literal_eval(shapes)) for shapes, _ in marked)
 
 
+def _memory_step() -> dict:
+    [step] = [s for s in _job("test.yml", "memory")["steps"] if _MEMORY_TESTS in s.get("run", "")]
+    return step
+
+
 def test_the_memory_tests_run_on_macos_and_have_to_pass() -> None:
     """They are skipped on Linux, where the suite runs. A skip or a missing case fails the job."""
     job = _job("test.yml", "memory")
@@ -482,26 +514,23 @@ def test_the_memory_tests_run_on_macos_and_have_to_pass() -> None:
     assert job["strategy"]["fail-fast"] is False
     assert _setup_python(job)["with"]["python-version"] == "${{ matrix.python-version }}"
     assert "${{ matrix.python-version }}" in job["name"]
-    assert "if" not in job and "continue-on-error" not in job and _hides_no_failure(job)
-    [step] = [step for step in job["steps"] if _MEMORY_TESTS in step.get("run", "")]
+    assert not {"if", "continue-on-error"} & set(job) and _every_step_runs_and_counts(job)
+    step = _memory_step()
     assert "-k memory" in step["run"]
-    assert step["env"] == {"CASES": _memory_cases()} == {"CASES": 8}
+    assert step["env"] == {"CASES": _memory_cases()}
 
 
 @pytest.mark.parametrize(
-    ("counts", "status"),
-    [
-        ('tests="8" errors="0" failures="0" skipped="0"', 0),
-        ('tests="8" errors="0" failures="0" skipped="1"', 1),
-        ('tests="7" errors="0" failures="0" skipped="0"', 1),
-        ('tests="9" errors="0" failures="0" skipped="0"', 1),
-    ],
-    ids=["all passed", "one skipped", "one missing", "one more"],
+    ("more", "others", "status"),
+    [(0, "0 0 0", 0), (0, "0 0 1", 1), (0, "0 1 0", 1), (-1, "0 0 0", 1), (1, "0 0 0", 1)],
+    ids=["all passed", "one skipped", "one failed", "one missing", "one more"],
 )
 @pytest.mark.skipif(sys.platform == "win32", reason="the step runs in bash")
-def test_the_memory_job_counts_its_cases(tmp_path: Path, counts: str, status: int) -> None:
+def test_the_memory_job_counts_its_cases(tmp_path: Path, more: int, others: str, status: int) -> None:
     """The step itself, with a pytest that only writes the given counts."""
-    [step] = [s for s in _job("test.yml", "memory")["steps"] if _MEMORY_TESTS in s.get("run", "")]
+    step = _memory_step()
+    errors, failures, skipped = others.split()
+    counts = f'tests="{step["env"]["CASES"] + more}" errors="{errors}" failures="{failures}" skipped="{skipped}"'
     fake = tmp_path / "pytest"
     fake.write_text(f"#!/bin/sh\necho '<testsuites><testsuite {counts}/></testsuites>' > memory.xml\n")
     fake.chmod(0o755)

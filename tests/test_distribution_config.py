@@ -16,6 +16,7 @@ from importlib.resources import files
 from pathlib import Path
 
 import pytest
+from packaging.requirements import Requirement  # pytest itself needs it
 
 if sys.version_info < (3, 11):
     pytest.skip("tomllib requires Python 3.11+", allow_module_level=True)
@@ -188,9 +189,8 @@ def test_dunder_version_aligned_with_pyproject() -> None:
 
 def test_serve_asks_for_an_h11_without_the_known_flaw() -> None:
     """uvicorn accepts older ones, so an old environment kept an h11 with CVE-2025-43859 (T-0072)."""
-    requirements = pytest.importorskip("packaging.requirements")
     serve = _load_pyproject()["project"]["optional-dependencies"]["serve"]
-    h11 = [r for r in map(requirements.Requirement, serve) if r.name == "h11"]
+    h11 = [r for r in map(Requirement, serve) if r.name == "h11"]
 
     assert len(h11) == 1 and h11[0].marker is None
     assert not h11[0].specifier.contains("0.15.0")

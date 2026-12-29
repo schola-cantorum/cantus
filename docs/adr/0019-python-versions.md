@@ -1,0 +1,67 @@
+---
+status: proposed
+enforcement: manual
+date: 2026-12-29
+---
+
+# Python versions: which are tested, declared, recommended and dropped
+
+cantus declared Python 3.10 to 3.12 from its first release on and had no rule for changing that. By December 2026 Python 3.10
+had ended upstream, Colab's public files named 3.13, and somebody who installed Python without naming a version got 3.15; CI's suite
+covered neither. The user decided six points on 2026-12-26 (`.proj.specs/_reports/python-version-2026-12/`), in place of "3.10
+stays supported" of 2026-12-23. The sixth asks for this principle, flexible on purpose.
+
+This ADR stays `proposed` until the user has answered the question under "First use" and has seen the parts that are marked *proposed*.
+
+## Dropped and recommended (the user's sixth point)
+
+1. **Dropped.** A version that upstream has ended leaves in the next minor release of cantus at the latest; it may leave earlier.
+2. **Recommended.** The version that the install pages name follows Colab's default, once CI and one real run have passed on it. It
+   does not change during a school term.
+
+- **While Colab support is paused**, rule 2 has nothing to follow: the recommendation stays at 3.13, which Colab's files named on
+  2026-12-26, and the real run is a quickstart typed on a computer. Before it follows Colab again, one notebook has to run there.
+- *Proposed:* the maintainer may decide otherwise in a single case; the decision and its reason are then added here as a dated
+  amendment, as they are in other ADRs.
+- *Proposed:* raising the minimum counts as a change of the contract, although the Charter's list does not name Python versions. The user
+  decided it so for v0.8.0. It takes the full pipeline, a CHANGELOG entry and a migration guide.
+- Open: whether a release that drops a version waits for the end of a term. It is asked each time.
+
+## Tested and declared
+
+- **Tested.** The suite runs on the minimum, on the newest release of Python and on everything between. The user decided that 3.15 does
+  not block. *Proposed:* the same holds for each later version while it is the newest; the others block.
+- **Declared** in the classifiers of `pyproject.toml`. A version that is new there has passed the suite on Linux, the install smoke on three
+  systems and the dependency audit, and `runtime` installs with `pip` and with `uv` and can be imported (the committees of 2026-12-26 and
+  2026-12-29). The versions declared before were not checked like that: smoke and audit do not cover 3.10 and 3.11.
+- CI does not show, for any version, that a local model runs (`runtime`, `memory`, `mlx`).
+
+## First use
+
+- **3.13** is the version to declare and to recommend, once its checks have passed.
+- **3.14 and 3.15 are not declared.** On 3.14 `pip` gives `runtime` an `outlines` of 2024 that cannot be imported. On 3.15 `uv` stops while it builds
+  `outlines-core` (tried on macOS, arm64). v0.8.0 moves `outlines` into an extra of its own and raises the minimum to 3.12: both
+  decided, neither done here.
+- **During the term or after it?** The pages recommend "3.11 or newer", so naming 3.13 changes a recommendation. The user's fourth
+  point asks for that as soon as the checks pass, rule 2 asks for no change during a term. The user is asked when the merge of the
+  pages is asked for, and is told that 0.7.2 can rarely crash on leaving `cantus tui` on Linux with 3.13 and whether the repair (T-0080) is
+  released. The answer is written here.
+
+## Enforcement
+
+The maintainer checks rules 1 and 2 before a minor release and before the recommended version changes. The agent that prepares the
+release looks up which versions upstream has ended and what Colab's files name, and reports it with the items of
+[ADR-0013](0013-release-gate.md). Nothing does this by itself. `tests/test_guardrail_config.py` keeps the files in step: the
+minimum is tested, and what is declared is tested and may not fail.
+
+## Considered options
+
+- **Decide each case on its own** (one of the four members of 2026-12-26: rules would let Colab's calendar force a class to change).
+  Rejected; its reason is why a recommendation does not change during a term and why an exception is possible.
+- **Fixed rules without exceptions.** Rejected: Colab once announced its change a week ahead.
+- **Declare what resolves.** Rejected: on 3.14 everything resolves with `pip`, to an `outlines` that cannot be imported.
+
+## Consequences
+
+- To test a version costs one job in each run; to declare it, three smokes and two audits more.
+- A red job for the newest Python leaves the workflow green, so somebody has to look at it.

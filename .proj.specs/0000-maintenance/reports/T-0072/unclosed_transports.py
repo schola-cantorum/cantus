@@ -2,6 +2,8 @@
 
 For each: the test that ran, the server it belonged to, how its accept task stood, and whether
 `Server._wakeup` had already run (the second call is the TypeError of the warning).
+
+Usage: UNCLOSED_LOG=<file> PYTHONPATH=<this folder> python -m pytest -p unclosed_transports tests/tui/test_no_secret.py
 """
 import asyncio.selector_events as events
 import os

@@ -1,4 +1,7 @@
-"""A transport that nobody closed is collected after its server closed: does Server._wakeup run twice?"""
+"""A transport that nobody closed is collected after its server closed: does Server._wakeup run twice?
+
+Usage: python asyncio-server-warning.py <number of connections>; 1 is the control, 2 shows the warning.
+"""
 import asyncio
 import gc
 import socket

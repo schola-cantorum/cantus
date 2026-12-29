@@ -54,7 +54,7 @@ jobs:
     name: pytest on Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
     # The newest Python is tried early: its job turns red when a test fails, the
-    # workflow does not. pyproject.toml declares a version once it may not fail.
+    # workflow does not. When a version is declared in pyproject.toml: ADR-0019.
     continue-on-error: ${{ matrix.python-version == '3.15' }}
     strategy:
       fail-fast: false
@@ -79,9 +79,9 @@ jobs:
       - name: Run pytest
         run: pytest
 
-  # What h11 keeps of an answer in the TUI is limited because of an effect that
-  # was found on macOS only, so the job above skips these tests (T-0072). They
-  # are 6 cases of the limits and 2 controls; all have to pass, none may be skipped.
+  # The limits on what h11 keeps of an answer in the TUI (T-0053) are there for an
+  # effect that was found on macOS only, so the job above skips their tests. All
+  # CASES have to pass here, the controls included; none may be skipped (T-0072).
   memory:
     name: memory tests of the TUI on macOS, Python ${{ matrix.python-version }}
     runs-on: macos-latest

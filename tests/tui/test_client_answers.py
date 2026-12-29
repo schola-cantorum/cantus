@@ -479,7 +479,7 @@ macos = pytest.mark.skipif(sys.platform != "darwin", reason="the effect was foun
 @macos
 @pytest.mark.parametrize("shape", ["status line", "tabs", "words", "headers of words", "lines", "chunk line"])
 def test_what_the_limits_let_through_keeps_little_memory(shape: str) -> None:
-    """Has to be run on a Mac, on Python 3.10 as well, when a limit changes: CI runs on Linux and skips it."""
+    """Needs a Mac, and Python 3.10 as well: the `memory` job of test.yml runs it on both 3.10 and 3.13."""
     assert _kept(shape) < 40
 
 

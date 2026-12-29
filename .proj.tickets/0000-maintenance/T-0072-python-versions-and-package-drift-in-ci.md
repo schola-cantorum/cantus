@@ -2,7 +2,7 @@
 id: T-0072
 title: CI covers Python 3.13 and later, and notices when a package it depends on moves
 epic: 0000-maintenance
-status: todo
+status: review
 blocked_by: [T-0084]
 lightweight_reason: Workflow changes and their tests, and a lower bound in a dependency declaration; no change to cantus/ runtime behaviour or public API. Stage 7 runs, because workflows and pyproject.toml change.
 ---
@@ -22,13 +22,13 @@ Release 0.7.2 (T-0075) added the rest, gate 1's rows on CI and packages in `.pro
 ## Deliverable
 
 1. The test matrix with 3.13, 3.14 and 3.15 (the last does not block); 3.13 in the install smoke and the audit.
-2. A weekly run of `tests/tui` and `tests/serve` with the newest versions; the memory tests on a macOS job.
+2. A weekly run of the whole suite with the newest versions (`tests/tui` and `tests/serve` only, before the plan); the memory tests on a macOS job.
 3. `h11>=0.16` in the `serve` extra; `persist-credentials: false` in every workflow that runs a checkout, with the guard test over all of them.
 4. After those pass: the install pages say which Python to choose and how (`uv venv --python …`), and that `runtime` does not install on 3.15.
 
 5. Added on 2026-12-29 by the brief of the coordinating session: the record of the Python decision of 2026-12-26
    (`.proj.specs/_reports/python-version-2026-12/`) and ADR-0019 with its sixth point. Decided the same day by the committee
-   (`.proj.specs/_reports/committee-2026-12-29-t-0072/`): the classifiers name 3.13 once its checks pass; the weekly run is the whole suite.
+   (`.proj.specs/_reports/committee-2026-12-29-t-0072/`): the classifiers name 3.13 once its checks pass.
 
 `pillow` 13.1.0, planned upstream for 2027-01-02, makes the audit fail on purpose: its entries in `supply-chain.yml` are then deleted or rewritten, here or before.
 
@@ -38,9 +38,21 @@ Release 0.7.2 (T-0075) added the rest, gate 1's rows on CI and packages in `.pro
 - A quickstart typed with 3.13 as the page says works from an empty folder.
 - The guard test fails when a workflow checks out with credentials kept.
 - Stage 7 is recorded.
+- The suite is started once a week without a push; the memory tests pass on macOS, none skipped.
+- An environment with an older `h11` gets 0.16.0 or later with `serve`.
+- ADR-0019 says who decided what and who checks it.
 
 ## 給使用者（zh-TW）
 
 讓 CI 也測 Python 3.13、3.14 與 3.15，每週用最新的套件版本跑一次測試，並補上幾個漏掉的檢查。通過之後，安裝頁會直接寫要用哪個 Python。發佈 0.7.2 之後發現：在 Python 3.15 上，`runtime` extra 裝不起來，0.7.1 也一樣，其他常用的安裝方式沒有問題。
 
 ## Comments
+
+- 2026-12-29, **what to change when `pillow` is no longer 13.0.0** (13.1.0 is planned for 2027-01-02). Then `main` (3.12 and 3.13) and `openhands` fail with
+  "Written for pillow==13.0.0, installed: …". In `.github/workflows/supply-chain.yml`, when the new version is no longer in the advisory:
+  1. delete the line `pillow==13.0.0:CVE-2026-137940` twice: in the block `&main-acknowledged` (it serves both entries of `main`) and in that of `openhands`;
+  2. delete the comments that begin "pillow 13.0.0, one advisory" (on `main`) and "pillow 13.0.0: CVE-2026-137940" (on `openhands`), each up to its `acknowledged`;
+  3. in "As of T-0047 (2026-12-22) …" of the rules drop the half sentence on pillow, and name the ticket that did it.
+
+  Only one group may get the new version first: then change that group only and move the description there. `CHANGELOG.md` names pillow among the known issues of 0.7.1 and 0.7.2; the
+  next release says that it is over. If the advisory still lists the new version, rewrite the entries for it instead.

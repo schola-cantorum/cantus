@@ -41,6 +41,7 @@ jobs:
           # Everything except the two conflicting groups below.
           - group: main
             extras: "all,serve,tui,mcp,langchain,dspy,huggingface"
+            expects: transformers
             os: ubuntu-latest
             python: "3.12"
             # orjson 3.13.0, four advisories with no fixed release (T-0045,
@@ -92,10 +93,11 @@ jobs:
               orjson==3.13.0:PYSEC-2026-4405
               orjson==3.13.0:PYSEC-2026-4406
               pillow==13.0.0:CVE-2026-137940
-          # The same packages on the Python that readers are told to use; the
-          # acknowledgements are those of the entry above, by its YAML anchor.
+          # The same extras on 3.13 (T-0072); the acknowledgements are those of the
+          # entry above, by its YAML anchor.
           - group: main
             extras: "all,serve,tui,mcp,langchain,dspy,huggingface"
+            expects: transformers
             os: ubuntu-latest
             python: "3.13"
             acknowledged: *main-acknowledged
@@ -105,6 +107,7 @@ jobs:
           # case.
           - group: openhands
             extras: "openhands"
+            expects: openhands
             os: ubuntu-latest
             python: "3.12"
             # The 42 pillow 12.3.0 IDs that T-0021 acknowledged here were
@@ -146,10 +149,12 @@ jobs:
           # runner this group would install nothing and audit nothing.
           - group: mlx
             extras: "mlx"
+            expects: mlx-lm
             os: macos-latest
             python: "3.12"
           - group: mlx
             extras: "mlx"
+            expects: mlx-lm
             os: macos-latest
             python: "3.13"
 
@@ -195,18 +200,17 @@ jobs:
         run: '"$AUDITED_PYTHON" -m pip install --upgrade pip'
 
       # An audit of the wrong environment, or of an empty one, finds nothing and
-      # is green. mlx has a platform marker: elsewhere its extra installs nothing.
+      # is green. Two groups have a marker: where it does not hold, their extra
+      # installs nothing. So each entry names one package it `expects`.
       - name: Check what is about to be audited
         env:
           AUDITED_PYTHON: ${{ steps.python.outputs.python-path }}
           WANTED_PYTHON: ${{ matrix.python }}
-          GROUP: ${{ matrix.group }}
+          EXPECTS: ${{ matrix.expects }}
         run: |
           "$AUDITED_PYTHON" -VV
-          "$AUDITED_PYTHON" -c 'import sys; sys.exit("%d.%d" % sys.version_info[:2] != sys.argv[1])' "$WANTED_PYTHON"
-          if [ "$GROUP" = mlx ]; then
-            "$AUDITED_PYTHON" -c 'import importlib.metadata as m; print("mlx-lm", m.version("mlx-lm"))'
-          fi
+          "$AUDITED_PYTHON" -I -c 'import sys; sys.exit("%d.%d" % sys.version_info[:2] != sys.argv[1])' "$WANTED_PYTHON"
+          "$AUDITED_PYTHON" -I -c 'import sys, importlib.metadata as m; print(sys.argv[1], m.version(sys.argv[1]))' "$EXPECTS"
 
       # Audits the environment that is actually installed, rather than a
       # resolved requirements file. Requirements-file mode makes pip-audit build
@@ -261,6 +265,7 @@ jobs:
       # hand; when none is left, delete the `acknowledged` field.
       - name: Audit installed dependencies
         env:
+          # Isolated (-I): a file of the checkout cannot stand in for a module.
           AUDITED_PYTHON: ${{ steps.python.outputs.python-path }}
           # Passed through the environment, not interpolated into the script.
           GROUP_ACKNOWLEDGED: ${{ matrix.acknowledged }}
@@ -283,14 +288,14 @@ jobs:
               continue
             fi
             checked+="$pin "
-            have="$("$AUDITED_PYTHON" -c 'import sys, importlib.metadata as m; print(m.version(sys.argv[1]))' "${pin%%==*}" || echo none)"
+            have="$("$AUDITED_PYTHON" -I -c 'import sys, importlib.metadata as m; print(m.version(sys.argv[1]))' "${pin%%==*}" || echo none)"
             if [ "$have" != "${pin#*==}" ]; then
               stale+=" Written for ${pin}, installed: ${have}."
             fi
           done
           echo "Group-scoped acknowledgements: $(( ${#group_ignores[@]} / 2 ))"
           audit_rc=0
-          "$AUDITED_PYTHON" -m pip_audit --progress-spinner=off "${group_ignores[@]}" \
+          "$AUDITED_PYTHON" -I -m pip_audit --progress-spinner=off "${group_ignores[@]}" \
             `# diskcache 5.6.3 — via dspy and outlines; no fix version published` \
             --ignore-vuln PYSEC-2026-2447 \
             `# langchain-core 0.3.86 — via langchain; fixed in 1.2.11 / 1.2.22` \
