@@ -27,7 +27,7 @@ jobs:
           - {os: ubuntu-latest, python: "3.13", what: many, part: 3}
           - {os: ubuntu-latest, python: "3.13", what: many, part: 4}
     env:
-      PRODUCT: "13741ba"
+      PRODUCT: "3b34958"
       BASE: "2580608"
       WHAT: ${{ matrix.what }}
       PYTHONIOENCODING: utf-8
@@ -52,7 +52,7 @@ jobs:
         if: matrix.what != 'tests'
         run: |
           commit=$PRODUCT; [ "$WHAT" = before ] && commit=$BASE
-          build="$RUNNER_TEMP/build"; mkdir -p "$build/src"
+          temp="$RUNNER_TEMP"; [ "$RUNNER_OS" = Windows ] && temp=$(cygpath -u "$RUNNER_TEMP"); build="$temp/build"; mkdir -p "$build/src"
           git archive "$commit" | tar -x -C "$build/src"
           python -m pip wheel -q --no-deps -w "$build" "$build/src"
           python -m venv "$build/env"

@@ -32,3 +32,29 @@ FAILED tests/tui/test_leaving.py::test_an_exception_ends_the_command_in_the_same
 E   AssertionError: docs/site/tui.md
 FAILED tests/docs/test_tui_page.py::test_the_pages_say_what_can_still_happen_at_the_end_of_a_python_program
 ======================= 1 failed, 34 deselected in 0.46s =======================
+
+## After stage 6 and 7: the new cases and the sentences, on the code and the pages of 13741ba
+E   AssertionError: Traceback (most recent call last):
+E         raise {"KeyboardInterrupt": KeyboardInterrupt, "RuntimeError": RuntimeError("made by the test")}[app]
+E     RuntimeError: made by the test
+E   assert (1 == 1 and 'KeyboardInterrupt' not in 'Traceback (...y the test\n'
+E    +    where <built-in method count of str object at 0x75cfcc8000> = 'Traceback (most recent call last):\n  File "<path>    +      where 'Traceback (most recent call last):\n  File "<path>": KeyboardInterrupt, "RuntimeError": RuntimeError("m
+E         raise {"KeyboardInterrupt": KeyboardInterrupt, "RuntimeError": RuntimeError("made by the test")}[app]
+E       RuntimeError: made by the test)
+E   assert [Ended(status...83669], []]})] == [(120, '', ''..._exit': [1]})]
+E   AssertionError: assert {'os._exit': [1]} == {'saved': [], 'os._exit': [1]}
+E   AssertionError: assert Ended(status=...3, 0.0], []]}) == (0, '', '', {'os._exit': [2]})
+E   AssertionError: assert {'atexit': [1, True, [], []]} == {'os._exit': [1]}
+E   subprocess.TimeoutExpired: Command '['<path>', '-c', '\nimport asyncio, atexit, json, os, pathlib, re,
+E   assert "A Python program of your own that calls `run_tui()`, or uses `IntrospectionClient` over `https://` or through an `htt...on then. From version 0.7.3 the `cantus tui` command avoids this: it
+E   AssertionError: assert '自己寫的 Python 程式如果呼叫 `run_tui()`，或用 `IntrospectionClient` 連到 `https://` 網址或經過 `https://` proxy，結束時如果 TLS 計算還沒做
+FAILED tests/tui/test_leaving.py::test_ctrl_c_during_the_wait_changes_nothing
+FAILED tests/tui/test_leaving.py::test_a_stream_that_is_no_usual_one_does_not_bring_back_pythons_end
+FAILED tests/tui/test_leaving.py::test_a_file_that_is_being_saved_is_finished
+FAILED tests/tui/test_leaving.py::test_a_thread_that_never_started_is_not_waited_for
+FAILED tests/tui/test_leaving.py::test_the_separator_in_front_of_tui_does_not_matter
+FAILED tests/tui/test_leaving.py::test_ctrl_c_works_while_the_last_output_is_stuck
+FAILED tests/docs/test_tui_page.py::test_the_page_says_what_can_still_happen_when_a_python_program_ends[docs/site/tui.md-sentences0]
+FAILED tests/docs/test_tui_page.py::test_the_page_says_what_can_still_happen_when_a_python_program_ends[docs/site/zh-tw/tui.md-sentences1]
+================= 8 failed, 2 passed, 49 deselected in 18.14s ==================
+(Rows 3 and 4 were four and two cases of one test then; they are one test with cases now.)

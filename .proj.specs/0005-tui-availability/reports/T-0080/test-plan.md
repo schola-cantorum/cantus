@@ -102,3 +102,14 @@ Product about 40 lines in `cli.py` and `__main__.py`, one word in `pyproject.tom
 - The cause. Programs that use the Python API: documented, as decided, and no longer watched by CI (accepted by the committee).
 - A crash before `main()` returns would not be avoided. In the one that was seen `atexit` had run, so it came after that.
 - SIGTERM, SIGHUP or a closed terminal window end the process without Python's end, as before.
+- An interrupt in the microseconds between the return of `main()` and the moment at which SIGINT is ignored; `SystemExit` while the app runs, which nothing in cantus raises.
+
+## Changes since the plan was settled
+
+- **Decision 7:** SIGINT is ignored during the wait of at most 0.1 s, and no longer up to the hard end. For what follows Ctrl+C has the system's own effect, because output that nobody reads could otherwise hold the command for ever (stage 6 and 7).
+- **Decision 5:** before the hard end the command waits for threads that are no daemons, as Python does; Textual saves a screenshot in one. Any failure of a stream gives 120.
+- **Decision 2:** `cantus -- tui` counts as `tui`; Python 3.12 and later take it.
+- **Row 5:** the signal comes from a timer during the `join`, not when it begins: only so is the `join` interrupted. A third case is a crash. **Row 8:** the clock starts at 0.
+- **New rows, all R:** 14, a file that a thread is saving is finished, and a thread that never started is not waited for; 15, Ctrl+C ends the command while its last output is stuck (POSIX); 16, `cantus -- tui`; 17, streams that are no usual ones. Further cases of row 5: the handler comes back when the wait fails, and the command in a thread that is not the main one, both asked for by the coordinating session.
+- **The sentence on both pages** is another one: it names the version, the condition and the `https://` proxy, and stands in a paragraph of its own.
+- Row 3 is one test with four cases, row 9 one with four and one with two.
