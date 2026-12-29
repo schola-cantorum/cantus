@@ -2,7 +2,7 @@
 id: T-0093
 title: The release workflow checks the version before it builds
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: [T-0072]
 lightweight_reason: One small job in release.yml and its tests; no change to cantus/ runtime behaviour or public API. Stage 7 runs, because a workflow changes.
 ---
@@ -41,3 +41,5 @@ T-0082 does not block this ticket.
 - 2026-12-29: opened with T-0072's pull request at the wish of the coordinating session, so that T-0082 can name it.
 - 2026-12-29, from T-0072's review: `test_the_leaving_job_uses_the_python_it_names` in `tests/test_guardrail_config.py` is to look at `runs-on`, `if` and
   `continue-on-error` as well, as the test of the install smoke does.
+- 2026-12-29, stage 8, on GitHub with the user's approval: run 52480328540 on `9ec04de`, a branch, target `pypi`. `version` failed with "For PyPI the run has to stand on the tag v0.7.2, not on the branch …"; `publish` was skipped, no approval was asked for, nothing was built.
+- 2026-12-29: last run of CI on `9ec04de`: all checks green. Merged as `8267080` (#149). This close-out sets the status, which #149 left at `review`, and adds what the records lacked: the line above, the later commit in the security report, and the limit with old tags in the sign-off list.
