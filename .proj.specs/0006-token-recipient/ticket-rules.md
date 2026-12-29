@@ -13,8 +13,13 @@ Read this before starting T-0085 to T-0089 under `.proj.tickets/0006-token-recip
 - **Tests of 0.7.2** that a row changes on purpose are listed in the test plan with the row. Every other test of `tests/tui`, `tests/cli` and `tests/docs` at `2580608` stays as it is and passes: that is what "as 0.7.2" means (V2-18). A run of `tests/tui` on an early prototype was stopped after 60 failures; those that were read combine a token with a login, a proxy with this machine, or a name with `http://`.
 - `prototype.diff` is no starting point for the code.
 
-**Waiting for the user.** The specs pull request asks for: Q3; Q4 **with reading 1**; whether a class uses a token over `http://` in the local network; whether computers with several people logged in at once are used; the size signal; the readings marked "deviates"; the risks by name. The spec says that an answer that changes a row changes it before the merge. If the user merges with an answer missing,
-T-0086 waits for Q3 and Q4, T-0087 for the class network, and T-0089 for the shared computers.
+**Answered by the user, 2026-12-29: Q3 and Q4,** relayed by the coordinating session. Question: 「要核准合入 PR 134（`ae76df9`），並且九題都照建議嗎？」, below a table with row 8 「用自己的區網 IP 連自己，當成別台電腦」 and row 9 「`localhost` 連上過 `127.0.0.1` 之後，不再試 `[::1]`」. Answer: 「核准合入，九題都照建議」.
+This replaces "waiting for the user" at Q3 and Q4 in `requirement.md` and in the spec. Row 9 says "connected"; that a deadline without any connection counts as well (reading 1) was not in it.
+
+**Test plans.** By the same answer (row 3 of that table, as the coordinating session relayed it) the committee settles the test plans of T-0085 to T-0089, until epic 0003 starts, within the limits of `docs/agents/workflow.md`, stage 5. The ticket's plan quotes the words.
+
+**Waiting for the user.** The specs pull request asks for: reading 1; whether a class uses a token over `http://` in the local network; whether computers with several people logged in at once are used; the size signal; the readings marked "deviates"; the risks by name. The spec says that an answer that changes a row changes it before the merge. If the user merges with an answer missing,
+T-0086 waits for reading 1, T-0087 for the class network, and T-0089 for the shared computers.
 
 ## 2. Readings that settle findings of round 2
 
