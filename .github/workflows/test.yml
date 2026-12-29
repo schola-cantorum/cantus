@@ -78,3 +78,43 @@ jobs:
 
       - name: Run pytest
         run: pytest
+
+  # What h11 keeps of an answer in the TUI is limited because of an effect that
+  # was found on macOS only, so the job above skips these tests (T-0072). They
+  # are 6 cases of the limits and 2 controls; all have to pass, none may be skipped.
+  memory:
+    name: memory tests of the TUI on macOS, Python ${{ matrix.python-version }}
+    runs-on: macos-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.13"]
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install the tui extra and what the tests need
+        run: python -m pip install ".[tui,dev]"
+
+      # `addopts` of the project measures coverage, which nothing here uses.
+      - name: Run the memory tests and count them
+        env:
+          CASES: 8
+        run: |
+          pytest -o addopts= -rA -k memory --junitxml=memory.xml tests/tui/test_client_answers.py
+          python - "$CASES" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          suite = next(ET.parse("memory.xml").iter("testsuite"))
+          counts = {name: int(suite.get(name)) for name in ("tests", "errors", "failures", "skipped")}
+          print(counts)
+          sys.exit(counts != {"tests": int(sys.argv[1]), "errors": 0, "failures": 0, "skipped": 0})
+          PY

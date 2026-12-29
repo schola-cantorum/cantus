@@ -15,6 +15,7 @@ Feature: unimplemented-guardrails (see .proj.specs/_legacy/unimplemented-guardra
 
 from __future__ import annotations
 
+import ast
 import importlib.util
 import os
 import re
@@ -460,6 +461,56 @@ def test_the_audit_stops_when_the_interpreter_or_mlx_is_not_there(tmp_path: Path
         assert _before_the_audit(tmp_path, own, "mlx").returncode != 0
 
 
+_MEMORY_TESTS = "tests/tui/test_client_answers.py"
+
+
+def _memory_cases() -> int:
+    """How many cases of the memory tests there are, counted in the source of their file."""
+    text = (_ROOT / _MEMORY_TESTS).read_text(encoding="utf-8")
+    marked = re.findall(r'@macos\n@pytest\.mark\.parametrize\("shape", (\[[^\]]*\])\)\ndef (test_\w+)', text)
+    assert len(marked) == text.count("@macos\n") == 2, "the limits and their control"
+    assert all("memory" in name for _, name in marked), "the job selects them by this word"
+    return sum(len(ast.literal_eval(shapes)) for shapes, _ in marked)
+
+
+def test_the_memory_tests_run_on_macos_and_have_to_pass() -> None:
+    """They are skipped on Linux, where the suite runs. A skip or a missing case fails the job."""
+    job = _job("test.yml", "memory")
+
+    assert job["runs-on"] == "macos-latest"
+    assert job["strategy"]["matrix"] == {"python-version": ["3.10", "3.13"]}
+    assert job["strategy"]["fail-fast"] is False
+    assert _setup_python(job)["with"]["python-version"] == "${{ matrix.python-version }}"
+    assert "${{ matrix.python-version }}" in job["name"]
+    assert "if" not in job and "continue-on-error" not in job and _hides_no_failure(job)
+    [step] = [step for step in job["steps"] if _MEMORY_TESTS in step.get("run", "")]
+    assert "-k memory" in step["run"]
+    assert step["env"] == {"CASES": _memory_cases()} == {"CASES": 8}
+
+
+@pytest.mark.parametrize(
+    ("counts", "status"),
+    [
+        ('tests="8" errors="0" failures="0" skipped="0"', 0),
+        ('tests="8" errors="0" failures="0" skipped="1"', 1),
+        ('tests="7" errors="0" failures="0" skipped="0"', 1),
+        ('tests="9" errors="0" failures="0" skipped="0"', 1),
+    ],
+    ids=["all passed", "one skipped", "one missing", "one more"],
+)
+@pytest.mark.skipif(sys.platform == "win32", reason="the step runs in bash")
+def test_the_memory_job_counts_its_cases(tmp_path: Path, counts: str, status: int) -> None:
+    """The step itself, with a pytest that only writes the given counts."""
+    [step] = [s for s in _job("test.yml", "memory")["steps"] if _MEMORY_TESTS in s.get("run", "")]
+    fake = tmp_path / "pytest"
+    fake.write_text(f"#!/bin/sh\necho '<testsuites><testsuite {counts}/></testsuites>' > memory.xml\n")
+    fake.chmod(0o755)
+    path = os.pathsep.join([str(tmp_path), str(Path(sys.executable).parent), os.environ["PATH"]])
+    env = {**os.environ, "PATH": path, "CASES": str(step["env"]["CASES"])}
+    done = subprocess.run(["bash", "-e", "-c", step["run"]], env=env, cwd=tmp_path, capture_output=True, text=True)
+    assert done.returncode == status, done.stderr
+
+
 # --- The ARCH-2 checklist tells the truth about item 7 --------------------
 
 _ARCH2 = _ROOT / "docs" / "llm_wiki" / "architecture" / "arch_2_integration_audit.md"
@@ -544,7 +595,7 @@ def test_supply_chain_decision_is_recorded_and_cross_referenced() -> None:
 
 
 def _workflow_files() -> list[str]:
-    return sorted(p.name for p in _WORKFLOWS.glob("*.yml"))
+    return sorted(p.name for p in _WORKFLOWS.iterdir() if p.suffix in (".yml", ".yaml"))
 
 
 def test_every_workflow_declares_a_permissions_block() -> None:
@@ -614,6 +665,15 @@ def _checkout_steps(workflow: dict) -> list[tuple[str, dict]]:
     ]
 
 
+def _kept_credentials(workflow: dict) -> list[str]:
+    """One message for each checkout that leaves the token in ``.git/config``."""
+    return [
+        f"checkout: job '{job_name}' checks out without `persist-credentials: false`"
+        for job_name, step in _checkout_steps(workflow)
+        if (step.get("with") or {}).get("persist-credentials") is not False
+    ]
+
+
 def _execution_context_violations(workflow: dict, text: str) -> list[str]:
     """Every way a workflow breaks the ADR-0003 execution-context controls.
 
@@ -636,13 +696,7 @@ def _execution_context_violations(workflow: dict, text: str) -> list[str]:
     if _SECRET_REFERENCE.search(text):
         problems.append("secrets: the file references `secrets.`")
 
-    for job_name, step in _checkout_steps(workflow):
-        persisted = (step.get("with") or {}).get("persist-credentials")
-        if persisted is not False:
-            problems.append(
-                f"checkout: job '{job_name}' checks out without "
-                f"`persist-credentials: false`"
-            )
+    problems += _kept_credentials(workflow)
 
     # Also asserted for every workflow further up; repeated here so this
     # function is the complete, self-contained statement of the ADR-0003 rule.
@@ -665,6 +719,15 @@ def test_test_workflow_satisfies_the_execution_context_controls() -> None:
 
     assert _checkout_steps(workflow), "test.yml has no actions/checkout step"
     assert _execution_context_violations(workflow, text) == []
+
+
+@pytest.mark.parametrize("name", _workflow_files())
+def test_no_workflow_keeps_the_checkout_credentials(name: str) -> None:
+    """Every workflow runs third-party code after its checkout, not only test.yml (T-0072)."""
+    workflow = _load_workflow(name)
+
+    assert _checkout_steps(workflow), f"{name} has no checkout; exempt it here by name if that is meant"
+    assert _kept_credentials(workflow) == []
 
 
 _CONFORMING_WORKFLOW = """\

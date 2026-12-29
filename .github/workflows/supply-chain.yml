@@ -156,6 +156,8 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       # Everything below installs into this interpreter and audits it, by path.
       - name: Set up Python ${{ matrix.python }}

@@ -17,6 +17,7 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v6
         with:
+          persist-credentials: false
           # Full history is unnecessary; the guard scans the current tree only.
           fetch-depth: 1
 
@@ -30,6 +31,7 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v6
         with:
+          persist-credentials: false
           fetch-depth: 1
 
       # Control for ADR-0009: drift diagnosis stays explicitly invoked.

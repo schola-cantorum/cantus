@@ -119,6 +119,10 @@ openhands = [
 serve = [
     "fastapi>=0.115,<1",
     "uvicorn>=0.30,<1",
+    # uvicorn's HTTP parser, which uvicorn itself accepts from 0.8 on. Before
+    # 0.16.0 it has CVE-2025-43859, and an environment that already holds an older one
+    # keeps it when only uvicorn asks (T-0072).
+    "h11>=0.16",
     "pydantic-settings>=2.4,<3",
     # v0.4.5 cantus-channel-gateway-webhook — outbound reply HTTP client
     # shared by webhook channels (LINE Messaging API / Telegram Bot API).
