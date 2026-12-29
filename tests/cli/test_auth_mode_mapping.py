@@ -45,6 +45,14 @@ def _no_op_serve_capturing_settings(captured: dict):
     return fake_serve
 
 
+def _assert_settings_with(settings: object, mode: str) -> None:
+    # Looked up now: tests that reload `cantus.config` leave other classes there than this module imported.
+    import cantus.config
+
+    assert isinstance(settings, cantus.config.Settings)
+    assert settings.auth_mode is cantus.config.AuthMode[mode]
+
+
 def _no_op_uvicorn_run(*args, **kwargs):
     return None
 
@@ -79,12 +87,7 @@ def test_bearer_kebab_maps_to_bearer_enum(monkeypatch):
         ]
     )
     assert rc == 0
-    # Looked up now: tests that reload `cantus.config` leave other classes there than this module imported.
-    from cantus.config import AuthMode, Settings
-
-    settings = captured["settings"]
-    assert isinstance(settings, Settings)
-    assert settings.auth_mode is AuthMode.BEARER
+    _assert_settings_with(captured["settings"], "BEARER")
 
 
 def test_api_key_kebab_maps_to_api_key_enum(monkeypatch):
@@ -110,7 +113,7 @@ def test_api_key_kebab_maps_to_api_key_enum(monkeypatch):
         ]
     )
     assert rc == 0
-    assert captured["settings"].auth_mode == AuthMode.API_KEY
+    _assert_settings_with(captured["settings"], "API_KEY")
 
 
 def test_uppercase_enum_name_rejected(monkeypatch):
