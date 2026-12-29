@@ -1,7 +1,7 @@
 # T-0095 test plan
 
-Ticket: `.proj.tickets/0000-maintenance/T-0095-provider-requests-are-accepted.md`. It changes runtime behaviour: not on the lightweight path; **stage 7 runs**, stages 2 and 3
-only fall away if the user says so (asked on 2026-12-29 by the coordinating session, no answer yet).
+Ticket: `.proj.tickets/0000-maintenance/T-0095-provider-requests-are-accepted.md`. It changes runtime behaviour: not on the lightweight path; **stage 7 runs**. Stages 2 and 3
+fall away: the user agreed on 2026-12-29 (the words are in the ticket's Comments). They were told a default of 4096.
 Status: **proposed, not settled.** No test and no product code is written. The brief to its author held the committee's decision (default 4096; everything into `config`;
 the shape of the tests) and four inferences to check first.
 
@@ -61,7 +61,7 @@ the warning at every reason.
    before the answer starts"; the quickstart's `claude-sonnet-5-5` thinks by default. Anthropic's examples use 16,000, and the SDK takes up to 21,333 without streaming. `Agent` has no way to raise
    the number. Against it: a run that goes wrong costs more. Eight turns at the limit, output only, at $10 per million tokens: about $1.28 instead of $0.33. The rows are the same with either.
 2. **The Gemini names on the pages.** With the README's model the fixed adapter still gets no answer. I recommend that this ticket changes the two READMEs and the provider quickstart with its mirror to
-   `gemini-3.6-flash`, which Google names as the successor of 2.0-flash. That it answers the 0.x SDK was not tried (no key). T-0091 and T-0092 edit pages too: say who goes first. The other way: leave it to T-0091.
+   `gemini-3.6-flash`, which Google names as the successor of 2.0-flash. That it answers the 0.x SDK was not tried (no key). T-0091 leaves these blocks alone and lands first, and so does T-0072.
 3. **The warning.** I recommend `warnings.warn` (`UserWarning`) in the bridge, for every provider: "the answer was cut off at the output limit (stop_reason max_tokens), so it may be incomplete". It is new
    text for users and no new symbol. It cannot say "raise `max_tokens`", because neither `Agent` nor the bridge takes that.
 

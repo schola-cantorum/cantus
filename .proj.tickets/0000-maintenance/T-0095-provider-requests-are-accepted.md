@@ -4,7 +4,7 @@ title: The Anthropic and Gemini adapters send a request that the SDK accepts, an
 epic: 0000-maintenance
 status: processing
 blocked_by: []
-lightweight_reason: NOT within the criteria, because it changes the runtime behaviour of cantus/. No epic covers the providers, so it stands here. It goes ahead without a spec only if the user allows that; asked on 2026-12-29, the answer goes into Comments. Test plan, code review, security review and stage 8 are kept.
+lightweight_reason: NOT within the criteria, because it changes the runtime behaviour of cantus/. No epic covers the providers, so it stands here. The user agreed on 2026-12-29 that it goes without a spec (Comments). Test plan, code review, security review and stage 8 are kept.
 ---
 
 ## Context
@@ -46,9 +46,13 @@ Not promised: that a real model then answers in the format that `Agent` reads. T
 
 README 裡 Anthropic 和 Gemini 的範例，現在還沒連上網路就會出錯。原因是 cantus 少送一個必要的設定，或把設定放錯位置；測試用的假 SDK 什麼都接受，所以一直沒發現。這張票修好送出的請求和讀回答的部分，改用真的 SDK 連到本機的假 server 來測，不需要 API key。
 
-修好之後，請求能正確送出去；但真的模型會不會照 cantus 要的格式回答，還沒有人用真的 key 試過。這張票會改變程式的行為，所以要你同意不寫 spec；測試計畫、程式碼審查和安全審查都保留。
+修好之後，請求能正確送出去；但真的模型會不會照 cantus 要的格式回答，還沒有人用真的 key 試過。這張票會改變程式的行為，你已在 2026-12-29 同意不寫 spec；測試計畫、程式碼審查和安全審查都保留。
 
 ## Comments
 
 - 2026-12-29: folder. `tests/test_collaboration_workflow.py` asks for a spec in every folder but this one, and for a `lightweight_reason` here. T-0080 could go into the epic whose
   code it repaired; no epic has touched the providers.
+- 2026-12-29: **the user agrees that this ticket goes without a spec** (stages 2 and 3), reviews kept. Question: 「要同意 T-0095 和 T-0096 不寫 spec，並核准合入 PR 143（`4fae00d`）嗎？」, below a table
+  with, for T-0095: 「Anthropic：沒有指定輸出長度時，自動用 4096。Gemini：把 `system` 放到 SDK 接受的位置。測試改用真的 SDK，不再用什麼參數都收的假物件」. Answer: 「同意並核准合入」. Relayed by the
+  coordinating session. The user was told 4096: if the committee settles on another default, that session tells the user.
+- Order: T-0091 (which leaves the Anthropic and Google blocks alone) and T-0072 (pull request 137, install lines of the same READMEs and quickstarts) land before this ticket.
