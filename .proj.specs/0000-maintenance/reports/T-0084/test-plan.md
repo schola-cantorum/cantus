@@ -71,4 +71,5 @@ the guard passing `HEAD` through; the bare application's answer turned around.
 Every mutation is caught with each of the three FastAPI versions, and the control passes: `mutations.txt`.
 
 **Whole suite** (criterion 1): 0.169.1 on Python 3.13.14, macOS, in eight parts: 5207 passed, 5 skipped, none failed (`c2552ec`; the changed file again at `3f2a176`).
-0.162.5 (3.10) and the newest (3.11, 3.12): CI on the pull request.
+CI on pull request 134, run 52431874528, commit `bdf9d7f`, Linux: Python 3.10 with 0.162.5, 5018 passed, 92 skipped; 3.11 with 0.170.1, 5129 passed,
+83 skipped; 3.12 with 0.170.1, 5195 passed, 17 skipped. The commit after it changes records only.

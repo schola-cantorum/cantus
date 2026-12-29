@@ -2,7 +2,7 @@
 id: T-0084
 title: The tests accept that FastAPI answers HEAD, and check that HEAD passes no access check
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: []
 lightweight_reason: Tests and one sentence of a migration guide; no change to cantus/ runtime behaviour or public API, no workflow and no dependency declaration, so stage 7 does not run.
 ---
@@ -35,10 +35,11 @@ cantus stays as it is, no upper bound for FastAPI, and this ticket lands before 
 
 ## 給使用者（zh-TW）
 
-FastAPI 在 12 月 28 日的新版改了行為，讓 cantus 有兩個測試失敗，所以現在每個 PR 的 CI 都會紅。這張票只改測試，再補一句升級說明，出貨的程式不變。測試會檢查新的行為不會越過登入驗證。
+FastAPI 在 12 月 28 日的新版改了行為，讓 cantus 有兩個測試失敗，所以現在每個 PR 的 CI 都會紅。這張票只改測試，再補一句升級說明，出貨的程式不變。測試會檢查：在 cantus 自己加的路由上，新的行為一樣要通過登入驗證。
 
 ## Comments
 
 - 2026-12-29: test plan settled by the committee, stage 5, stage 6 and stage 8 done: `.proj.specs/0000-maintenance/reports/T-0084/`
   (`test-plan.md` with the coverage report, `mutations.txt`, `stage6.md`, `stage8.txt`).
 - Stage 8 ran on macOS arm64, Python 3.13.14, on the wheel of this branch. Not run by hand: Windows and Linux.
+- CI on pull request 134 (run 52431874528) green: the suite with FastAPI 0.162.5 on Python 3.10 and 0.170.1 on 3.11 and 3.12.
