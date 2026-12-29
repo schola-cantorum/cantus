@@ -366,7 +366,9 @@ out of scope; interaction with context management (OQ-006).
 JSON Lines persistence (ADR-0015). Session identity for channel wiring stays open for the session
 epic.
 
-**Also for this epic** (T-0091, 2026-12-29): whether a Memory can remove a turn. `AutoMemory`'s `delete` removes nothing today (OQ-029).
+**Also for this epic** (T-0091, 2026-12-29): whether a Memory can remove a turn. `AutoMemory`'s `delete` removes nothing today (OQ-029). And what `view` tells the model (T-0096): it promises a
+case-insensitive substring match, which holds for `MarkdownMemory` only; the other three backends ignore the query or rank by it.
+Nor does a model learn that a lookup can miss turns (`top_k`), or that copies can push other turns out of a full `ShortTermMemory`.
 
 **Revisit when.** The session epic (sixth in ADR-0017's order) reaches stage 1.
 
