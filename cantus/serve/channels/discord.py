@@ -49,6 +49,7 @@ from fastapi.responses import JSONResponse
 from pydantic import SecretStr
 
 from cantus.config import Settings
+from cantus.serve._outbound import check_token
 from cantus.serve.channels._ed25519 import (
     SIGNATURE_HEADER,
     TIMESTAMP_HEADER,
@@ -307,7 +308,8 @@ class DiscordRealtimeChannel:
           with ``Authorization: Bot {bot_token}``.
 
         Neither key → ``ValueError`` carrying the literal substring
-        ``"must carry 'interaction' or 'channel_id'"``. 4xx/5xx responses
+        ``"must carry 'interaction' or 'channel_id'"``. A bot token that cannot be
+        sent in a header → ``ValueError`` that names the setting only. 4xx/5xx responses
         raise :class:`ChannelSendError` whose attributes contain the
         status code, the first 200 bytes of the response body, and
         ``"discord"``; the bot_token never appears in any attribute or
@@ -326,6 +328,7 @@ class DiscordRealtimeChannel:
                 f"{_DISCORD_API_BASE}/channels/"
                 f"{message['channel_id']}/messages"
             )
+            check_token(self._bot_token, "channel_discord_bot_token")
             headers = {"Authorization": f"Bot {self._bot_token}"}
         else:
             raise ValueError(

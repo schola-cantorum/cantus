@@ -454,7 +454,16 @@ def _cmd_serve(args: argparse.Namespace) -> int:
 
     from cantus.serve import serve as _build_app
 
+    from cantus.serve._outbound import http_client
     from cantus.serve.app import OPT_OUT_WARNING, _DocumentationRoutesError
+
+    # Only to see whether it can be built: the application builds its own when it starts. An error
+    # there ends in uvicorn's traceback; here it is one line, before any warning.
+    try:
+        http_client()
+    except RuntimeError as exc:
+        print(f"cantus serve: error: {exc}", file=sys.stderr)
+        return 1
 
     # serve() warns and logs the opt-out. Both are silenced here and the CLI prints the text
     # itself below, once, so it reaches stderr whatever the registry module did to logging.

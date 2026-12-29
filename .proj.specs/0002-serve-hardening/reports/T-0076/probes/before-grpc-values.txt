@@ -1,0 +1,36 @@
+'student:SEC@127.0.0.1:9'                      today=-     option=-     mapper=yes cannot parse value of 'http_proxy' env var. Error: OK
+'110123:SEC@127.0.0.1:9'                       today=LEAK  option=-     mapper=yes cannot parse value of 'http_proxy' env var. Error: INVALID_ARGUMENT: Could not parse 'scheme' from uri '110123:SEC@127.0.0.1:9'. Scheme must begin with an alpha character
+'us_er:SEC@h:9'                                today=LEAK  option=-     mapper=yes cannot parse value of 'http_proxy' env var. Error: INVALID_ARGUMENT: Could not parse 'scheme' from uri 'us_er:SEC@h:9'. Scheme contains invalid characters.
+'STU:SEC@127.0.0.1:9'                          today=-     option=-     mapper=yes cannot parse value of 'http_proxy' env var. Error: OK
+'STU@127.0.0.1:9'                              today=LEAK  option=-     mapper=yes cannot parse value of 'http_proxy' env var. Error: INVALID_ARGUMENT: Could not parse 'scheme' from uri 'STU@127.0.0.1:9'. Scheme contains invalid characters.
+'127.0.0.1:9'                                  today=-     option=-     mapper=yes cannot parse value of 'http_proxy' env var. Error: INVALID_ARGUMENT: Could not parse 'scheme' from uri '127.0.0.1:9'. Scheme must begin with an alpha character [A-Za-z].
+'http://STU:SEC'                               today=LEAK  option=-     mapper=no  RPC UNAVAILABLE errors resolving STU:SEC: [field:hostname lookup error:Failed to parse port in name: STU:SEC]
+'https://STU:SEC@127.0.0.1:9'                  today=-     option=-     mapper=yes 'https' scheme not supported in proxy URI
+'socks5://STU:SEC@127.0.0.1:9'                 today=-     option=-     mapper=yes 'socks5' scheme not supported in proxy URI
+'//STU:SEC@127.0.0.1:9'                        today=LEAK  option=-     mapper=yes cannot parse value of 'http_proxy' env var. Error: INVALID_ARGUMENT: Could not parse 'scheme' from uri '//STU:SEC@127.0.0.1:9'. Scheme contains invalid characters.
+':SEC@h'                                       today=LEAK  option=-     mapper=yes cannot parse value of 'http_proxy' env var. Error: INVALID_ARGUMENT: Could not parse 'scheme' from uri ':SEC@h'. Scheme not found.
+' http://STU:SEC@127.0.0.1:9'                  today=LEAK  option=-     mapper=yes cannot parse value of 'http_proxy' env var. Error: INVALID_ARGUMENT: Could not parse 'scheme' from uri ' http://STU:SEC@127.0.0.1:9'. Scheme contains invalid characters.
+'http://STU:SEC@127.0.0.1:9'                   today=-     option=-     mapper=no  
+'http://STU:SEC@127.0.0.1:abc'                 today=-     option=-     mapper=no  
+'http:STU:SEC@127.0.0.1:9'                     today=-     option=-     mapper=yes cannot parse value of 'http_proxy' env var. Error: OK
+'http://'                                      today=-     option=-     mapper=yes cannot parse value of 'http_proxy' env var. Error: OK
+'http://STU:SEC@'                              today=-     option=-     mapper=yes host is not present in proxy URI
+'http://STU:a|SEC@127.0.0.1:9'                 today=-     option=-     mapper=no  
+'http://STU:a\\SEC@127.0.0.1:9'                today=-     option=-     mapper=no  
+'http://STU:a[SEC@127.0.0.1:9'                 today=-     option=-     mapper=no  
+'http://STU:a]SEC@127.0.0.1:9'                 today=-     option=-     mapper=no  
+'http://STU:a"SEC@127.0.0.1:9'                 today=-     option=-     mapper=no  
+'http://STU:a%zzSEC@127.0.0.1:9'               today=-     option=-     mapper=no  
+'http://STU:a%SEC@127.0.0.1:9'                 today=-     option=-     mapper=no  
+'http://STU:a SEC@127.0.0.1:9'                 today=-     option=-     mapper=no  
+'http://STU:aéSEC@127.0.0.1:9'                 today=-     option=-     mapper=no  
+'http://STU:a/SEC@127.0.0.1:9'                 today=LEAK  option=-     mapper=no  RPC UNAVAILABLE errors resolving STU:a: [field:hostname lookup error:Failed to parse port in name: STU:a]
+'http://STU:a?SEC@127.0.0.1:9'                 today=LEAK  option=-     mapper=no  RPC UNAVAILABLE errors resolving STU:a: [field:hostname lookup error:Failed to parse port in name: STU:a]
+'http://STU:a#SEC@127.0.0.1:9'                 today=LEAK  option=-     mapper=no  RPC UNAVAILABLE errors resolving STU:a: [field:hostname lookup error:Failed to parse port in name: STU:a]
+'http://STU:a@SEC@127.0.0.1:9'                 today=-     option=-     mapper=no  
+'http://STU:a:SEC@127.0.0.1:9'                 today=-     option=-     mapper=no  
+'http://STU:a<SEC@127.0.0.1:9'                 today=-     option=-     mapper=no  
+'http://STU:a^SEC@127.0.0.1:9'                 today=-     option=-     mapper=no  
+'http://STU:a{SEC@127.0.0.1:9'                 today=-     option=-     mapper=no  
+'http://STU:a`SEC@127.0.0.1:9'                 today=-     option=-     mapper=no  
+'http://STU:a\tSEC@127.0.0.1:9'                today=-     option=-     mapper=no  
