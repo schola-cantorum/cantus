@@ -702,8 +702,8 @@ Decided on 2026-12-27 by the user, relayed by the coordinating session:
   Charter's line about Gemma on Colab stays and is marked as deferred. This replaces the earlier rule
   that v0.8.0 waits for a working loop on Colab.
 
-Decided by the committee on 2026-12-29 (`.proj.specs/_reports/committee-2026-12-29-before-0003/README.md`, D9, D11):
-0.7.3 goes out before the code of epic 0003 lands, as the last version for Python 3.10 and 3.11; the first step of epic
+Planned by the committee on 2026-12-29 (`.proj.specs/_reports/committee-2026-12-29-before-0003/README.md`, D9, D11);
+the release itself is the user's: 0.7.3 is to go out before the code of epic 0003 lands, as the last version for Python 3.10 and 3.11; the first step of epic
 0003 is to compare its requirement with `main` as it then is.
 
 Arranged by the coordinating session, not in the user's words: the edits to the Charter and to epic

@@ -358,14 +358,15 @@ A choice that the documents do not answer, and that would otherwise be put to th
 context. Each investigates alone; where they differ, all read all the answers and discuss. Three votes
 decide; without three, the user does. Questions, answers, votes and minority opinions are committed under
 `.proj.specs/_reports/committee-<date>-<topic>/`. That is public, so no secret and no unpublished security
-finding goes in; other vendors' models get public content only, in a read-only public clone. The committee
-stands until the user ends it.
+finding goes in; other vendors' models get public content only, in a read-only public clone or pasted into the
+question. The committee stands until the user ends it.
 
 It decides no merge, tag, release or deployment, nothing that stage 5 keeps for the user, nothing else that a
 rule or a skill leaves to the user, and not its own powers; on those it may recommend. One exception, by the
 user's words of 2026-12-29 (T-0079): until work on epic 0003 is taken up again, it settles the test plans of
 the tickets before that epic, within the limits of "A delegated approval" (stage 5). So the plan of a ticket
-opened after those words goes to the user, and the author of a plan is not the one who puts it to the committee.
+opened after those words, and not named with them, goes to the user, and the author of a plan is not the one
+who puts it to the committee.
 
 ## Deferred decisions
 

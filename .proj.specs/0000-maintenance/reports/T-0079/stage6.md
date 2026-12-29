@@ -39,3 +39,11 @@ One fresh reviewer, both axes: 0 high, 3 medium, 12 low.
 | L1 to L9, L11, L12 | fixed; of L3, the reasons named at K4 are left to epic 0006 |
 | L10 `pending_reason` of T-0077 says "in part, the Python API" | dropped: harmless |
 
+## Third round, on `569dfde..0e31448`
+
+One fresh reviewer, on the approval rules and the facts in the records: 0 high, 1 medium, 6 low, all taken. No sentence lets a session or the committee approve a merge, tag, release or deployment.
+
+- R1 (medium): tickets named in the user's words but opened after them were shut out. Fixed: "and not named with them".
+- R2 the release 0.7.3 read as decided by the committee; R3 a member can only read pasted files; R4, R5 the old condition and the reach of T-0065; R6, R7 these records. Fixed.
+
+The fixes of this round use the reviewer's wording and were not reviewed again. The user is told the count, three rounds, with the pull request.

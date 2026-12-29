@@ -2,7 +2,7 @@
 id: T-0079
 title: Settle the process rules and small texts that the release review of 0.7.2 questioned
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: []
 lightweight_reason: Rules, records and tickets only, and one ruff exception in pyproject.toml for two evidence scripts. No change to cantus/, workflows, dependencies, guard scripts or tests. Stage 7 runs, because approval rules change (question 4).
 ---
@@ -38,9 +38,9 @@ An answer to each question, by the committee to which the user gave them, and th
 
 合併前有三件事要請你決定：
 
-1. 2026-12-29 之後才開的票（例如 epic 0006 的票），測試計畫要不要也由委員會審定？目前寫成不包括。
+1. 你那次回答之後才開、也沒有點名的票（例如 epic 0006 的票），測試計畫要不要也由委員會審定？目前寫成不包括。
 2. epic 0003 開始之後，委員會要不要繼續？目前寫成繼續，直到你說停。
-3. T-0065（webhook 大小沒有上限，連得到 port 的人不用憑證就能讓 server 佔用很多記憶體）要不要接受再延後？
+3. T-0065（掛了 LINE 或 Discord channel 時，webhook 大小沒有上限，連得到 port 的人不用憑證就能讓 server 佔用很多記憶體）要不要接受再延後，等到課程公開 webhook 之前、OQ-011 的 epic，或 epic 0003 改到 `cantus/serve` 時，先到者為準？
 
 ## Comments
 
@@ -67,13 +67,13 @@ The other decisions of the record: OQ-027, OQ-015 (0.7.3, and the first step of 
 
 The notebook was not voted on. Two members (Astra, Opus) would leave it until Colab comes back, and so it is; noted at OQ-015.
 
-**Beyond the nine.** workflow.md has a section on the committee. From the user's words above: who sits on it, alone first, then a discussion, a record, the test plans. From the coordinating session's brief: majority, public content only for other vendors, and that it stands until the user ends it. From this ticket, after the reviews: when it is asked, three votes, nothing secret or unpublished in the record, a read-only public clone, that it may only recommend on what is the user's, not its own powers, who puts a plan to it.
+**Beyond the nine.** workflow.md has a section on the committee. From the user's words above: who sits on it, alone first, then a discussion, a record, the test plans. From the coordinating session's brief: majority, public content only for other vendors, and that it stands until the user ends it. From this ticket, after the reviews: when it is asked, three votes, nothing secret or unpublished in the record, a read-only public clone or pasted files, that it may only recommend on what is the user's, not its own powers, who puts a plan to it.
 
 **For the user, when the merge is asked for:**
 
-- Does the committee also settle the test plans of tickets opened after 2026-12-29, such as those of epic 0006? As written, it does not.
+- Does the committee also settle the test plans of tickets opened after that answer and not named in it, such as those of epic 0006? As written, it does not.
 - Does the committee go on after epic 0003 begins, as written?
-- T-0065, a known issue that anyone who reaches the port can use, stays unrepaired for longer: it no longer comes back with every epic that touches `cantus/serve`, but before a course makes a webhook public, with OQ-011's epic, or when epic 0003 changes `cantus/serve`.
+- T-0065, a known issue that anyone who reaches the port of a server with a LINE or Discord channel can use, stays unrepaired for longer: it no longer comes back with the first epic after 0.7.1 that touches the channels or `cantus/serve`, but before a course makes a webhook public, with OQ-011's epic, or when epic 0003 changes `cantus/serve`.
 
 **The record's README against the answers** (not changed here): the condition for T-0065 is Opus's and was not voted on; "half a day or 300 runs" for the crash is not 5:0 (Opus 1000 runs, Sol about two hours, Neon one to two hours); "no spec" for the crash rests on the user's word, which the row does not say. `evidence/exit-driver.py` calls `/w/c2.py`, which is `exit-client.py` here.
 
