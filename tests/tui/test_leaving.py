@@ -6,6 +6,7 @@ costliest key exchange there is, about a second of work for the client, and the 
 
 from __future__ import annotations
 
+import argparse
 import contextlib
 import json
 import os
@@ -335,6 +336,10 @@ def run(self, *args, **kwargs):
             sys.stdout.detach()
     if special == "saves a file":  # as Textual does with a screenshot, in a thread that Python waits for
         threading.Thread(target=lambda: (threading.Event().wait(1), note("saved"))).start()
+    if special == "never ends":
+        threading.Thread(target=threading.Event().wait).start()
+    if special == "hook fails":
+        sys.excepthook = lambda *what: 1 / 0
     if special == "not started":  # what an interrupted start() leaves behind
         threading._limbo["x"] = threading.Thread(name="cantus-tui-tls")
     naps.clear()
@@ -356,6 +361,9 @@ else:
 if "wait" in options:
     import cantus.cli
     cantus.cli._LAST_WAIT = options["wait"]
+if "other wait" in options:
+    import cantus.cli
+    cantus.cli._OTHER_WAIT = options["other wait"]
 url = "http://127.0.0.1:9"
 sys.argv = ["cantus", *options.get("argv", ["tui", "--url", url])]
 
@@ -503,8 +511,17 @@ def test_a_stream_that_is_no_usual_one_does_not_bring_back_pythons_end() -> None
     assert ended == [(120, "", "", {"os._exit": [1]})] * 3
 
 
+def test_an_excepthook_that_fails_does_not_either() -> None:
+    ended = held(app="RuntimeError", special="hook fails")
+    assert (ended.status, ended.notes) == (1, {"os._exit": [1]})
+    assert ended.err.strip().splitlines()[-1] == "RuntimeError: made by the test"
+
+
 def test_a_file_that_is_being_saved_is_finished() -> None:
-    assert held(special="saves a file").notes == {"saved": [], "os._exit": [1]}
+    """And one that does not end is waited for, but not for ever."""
+    saved, never = together({"special": "saves a file"}, {"special": "never ends", "other wait": 0.5})
+    assert saved.notes == {"saved": [], "os._exit": [1]}
+    assert never == (0, "", "", {"os._exit": [1]})
 
 
 def test_a_thread_that_never_started_is_not_waited_for() -> None:
@@ -512,9 +529,13 @@ def test_a_thread_that_never_started_is_not_waited_for() -> None:
 
 
 def test_the_separator_in_front_of_tui_does_not_matter() -> None:
-    ended = held(argv=["--", "tui", "--url", "http://127.0.0.1:9"])
-    if ended.status != 2:  # older versions of argparse refuse it
-        assert ended.notes == {"os._exit": [1]}
+    parser = argparse.ArgumentParser(exit_on_error=False)
+    parser.add_subparsers().add_parser("tui")
+    try:
+        parser.parse_args(["--", "tui"])
+    except (argparse.ArgumentError, SystemExit):
+        pytest.skip("this version of argparse does not take it")
+    assert held(argv=["--", "tui", "--url", "http://127.0.0.1:9"]).notes == {"os._exit": [1]}
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="a signal from outside")
@@ -532,7 +553,7 @@ def test_ctrl_c_works_while_the_last_output_is_stuck() -> None:
             limit = time.monotonic() + 30
             while not Path(folder, "notes").exists() and time.monotonic() < limit:
                 time.sleep(0.02)
-            time.sleep(0.5)  # it hangs in `flush` now
+            time.sleep(1)  # it hangs in `flush` now
             assert program.poll() is None
             program.send_signal(signal.SIGINT)
             assert (program.wait(10), program.communicate()[1]) == (-signal.SIGINT, b"")
