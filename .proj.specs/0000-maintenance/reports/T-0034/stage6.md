@@ -1,12 +1,13 @@
 # T-0034: stage 6
 
 Two fresh `harness-reviewer` runs on `f97fd58`, without a shell. Standards: 1 high, 5 medium, 12 low. Spec: 1 high, 3 medium, 9 low.
+Fixed in `a872cb5`; records in `8c0ad6c`.
 
 | Finding | Disposition |
 |---|---|
 | both S1 (high): `test_pyproject_extras_conflicts.py` holds uvicorn's old bound and fails from Python 3.11 on; on 3.10 it is skipped, so the lowest environment did not show it | fixed |
 | Standards S2, Spec S3: "green after" without a run | fixed: pending until the run has ended |
-| Standards S3: row 7 and `pytest-cov` are not settled | open: put to the coordinating session, for the committee |
+| Standards S3: row 7, `pytest-cov` and `google-genai>=0.7` are not settled | open: put to the coordinating session, for the committee |
 | Standards S4: comment at the top of `test.yml` | fixed |
 | Standards S5, Spec S12: docstring of `discord.py` | fixed |
 | Standards S6, S8, Spec S13: CHANGELOG | fixed |
@@ -27,3 +28,8 @@ Two fresh `harness-reviewer` runs on `f97fd58`, without a shell. Standards: 1 hi
 | Spec S8: triggers of `test.yml` | fixed, with a mutation |
 | Spec S10: the mutation of row 7 on the lowest versions | fixed |
 | Spec S11: the 30 failures are not listed | fixed: by file, in `stage8.txt` |
+
+## Review of the fixes (`f97fd58..8c0ad6c`)
+
+One fresh reviewer, both axes: no defect in code, workflow or tests; 1 medium, 4 low, all in records: `google-genai` missing among what is not settled; the CHANGELOG without it; stage 8 did not name what the merge changed; no commits named here; the green run not yet named.
+All taken. Texts only, so not reviewed again.

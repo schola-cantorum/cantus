@@ -80,6 +80,9 @@ Run 52475245113 on `db66328` failed in six tests, three more than the plan fores
 |---|---|---|---|---|---|
 | 7 | R | `tests/test_factory.py` | after a fake provider module the real one is back | the suite does not depend on its order | red first: `test_factory.py` before `test_nvidia_adapter.py`, both packages sets; mutation: not put back |
 
+The run with the bounds (52482394317 on `8c0ad6c`) had one failure in 5524 tests: `test_no_secret.py::test_no_result_shows_a_secret[asyncio-bearer]`, `ConnectTimeout` in place of `timed out`; its twin with `api-key` passed, and both had passed on `db66328`. The test waits 0.3 s for
+"sent, and no answer". Measured, 40 requests each, from the call to the request at the server: 5 ms in the median and at most 19 to 55 ms, with the lowest packages (3.10) and with today's (3.13, 3.15). So it is not the packages; the runner stood still for 0.3 s (inferred). The wait is now 1 s; what the test asserts is the same.
+
 `google-genai>=0.3` is a bound that nobody gets: upstream has withdrawn (yanked) everything before 0.7.0 (PyPI, 2026-12-29). The first version of the job let it pass through the list of lifted packages; now the
 bound is `>=0.7` (stage 6), with a case in row 3. Row 1b also stops at two different bounds for one package, at a marker that it cannot judge, and at an extra that does not exist.
 

@@ -21,6 +21,7 @@ Its version is 0.7.2, like the release on PyPI; the tests ran in a copy without 
 5. CI. Before the bounds (db66328, run 52475245113, job `lowest`): red, 6 failed, 5158 passed, 102 skipped, then an internal error of pytest-cov (status 3).
    With them: the ticket names the run.
 
-Items 1 to 3 ran on f97fd58. After it google-genai's bound rose to 0.7 and `main` was merged in; no other shipped code of items 1 to 3 changed
-(the docstring of discord.py names the new bound). Item 3 had chosen google-genai 0.8.0 throughout, so the new bound does not affect it.
+Items 1 to 3 ran on f97fd58, before `main` (fc4f0c5) was merged in, which changed cantus/ (cli, serve, tui, adapters, memory_auto). Run again with a wheel of the
+merged tree of 8c0ad6c plus records: item 1 at the bounds themselves (uvicorn 0.30.3, websockets 14.1): 4 passed, Discord 0.8 s in all; item 2: 604 passed, 14 skipped,
+the same 30 failures with pydantic 2.0 and with 2.14.4. Item 3 not again: it had chosen google-genai 0.8.0 throughout, so the bound 0.7 does not affect it, and the merge changed no dependency.
 The 30 failures of item 2: 27 in test_install_hints.py, 2 in test_integration_smoke.py, 1 in test_public_api.py, the same names in both environments.
