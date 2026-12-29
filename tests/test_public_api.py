@@ -1,9 +1,8 @@
 """Verify the public import surface of cantus v0.3.0."""
 
-
 import pytest
 
-from tests.version_form import VERSION_FORM
+from tests.version_form import is_release_or_dev
 
 
 # --- Tool and core entries (top-level) ---------------------------------
@@ -372,17 +371,17 @@ def test_v033_batch2_gates_require_extras(monkeypatch, module_name, extras):
 # --- version stamp ------------------------------------------------------
 
 
-def test_the_version_has_the_form() -> None:
+def test_the_version_is_a_release_or_a_development_version() -> None:
     import cantus
 
-    assert VERSION_FORM.fullmatch(cantus.__version__), (
+    assert is_release_or_dev(cantus.__version__), (
         f"cantus.__version__ must be X.Y.Z or X.Y.Z.devN; got {cantus.__version__!r}"
     )
 
 
 @pytest.mark.parametrize("version", ["0.7.2", "0.10.0", "0.8.0.dev0", "0.8.0.dev12"])
-def test_a_release_and_a_development_version_have_the_form(version: str) -> None:
-    assert VERSION_FORM.fullmatch(version)
+def test_x_y_z_and_x_y_z_dev_n_are_accepted(version: str) -> None:
+    assert is_release_or_dev(version)
 
 
 @pytest.mark.parametrize(
@@ -394,8 +393,8 @@ def test_a_release_and_a_development_version_have_the_form(version: str) -> None
         "00.8.0", "0.08.0", "0.8.00", "0.08.0.dev0", "0.8.0.dev\uff11", "0.\uff18.0",
     ],
 )  # fmt: skip
-def test_no_other_text_has_the_form(version: str) -> None:
-    assert not VERSION_FORM.fullmatch(version)
+def test_any_other_version_text_is_refused(version: str) -> None:
+    assert not is_release_or_dev(version)
 
 
 # --- T-0009: the event classes are CallToolAction / ToolObservation ------------
