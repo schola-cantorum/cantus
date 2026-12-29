@@ -1,0 +1,17 @@
+# ways_out.py on one Apple M1, product code of 2580608
+darwin 3.13.14 OpenSSL 3.5.7 9 Jun 2026
+today     q      status 0, 0.28 s, terminal as before True, atexit ran, threads alive 1, tracebacks 0, last line none
+today     crash  status 1, 0.29 s, terminal as before True, atexit ran, threads alive 1, tracebacks 1, last line ['RuntimeError: made by the test']
+today     SIGINT status 0, 0.20 s, terminal as before True, atexit ran, threads alive 1, tracebacks 0, last line none
+prototype q      status 0, 0.44 s, terminal as before True, atexit did not run, tracebacks 0, last line none
+prototype crash  status 1, 0.43 s, terminal as before True, atexit did not run, tracebacks 1, last line ['RuntimeError: made by the test']
+prototype SIGINT status 0, 0.42 s, terminal as before True, atexit did not run, tracebacks 0, last line none
+
+# the same with Python 3.10; in the foreground, because a shell lets programs in the background ignore SIGINT
+darwin 3.10.19 OpenSSL 3.5.4 30 Sep 2025
+today     q      status 0, 0.27 s, terminal as before True, atexit ran, threads alive 1, tracebacks 0, last line none
+today     crash  status 1, 0.28 s, terminal as before True, atexit ran, threads alive 1, tracebacks 1, last line ['RuntimeError: made by the test']
+today     SIGINT status -2, 0.18 s, terminal as before True, atexit ran, threads alive 1, tracebacks 1, last line ['KeyboardInterrupt']
+prototype q      status 0, 0.45 s, terminal as before True, atexit did not run, tracebacks 0, last line none
+prototype crash  status 1, 0.45 s, terminal as before True, atexit did not run, tracebacks 1, last line ['RuntimeError: made by the test']
+prototype SIGINT status -2, 0.23 s, terminal as before True, atexit ran, threads alive 1, tracebacks 1, last line ['KeyboardInterrupt']

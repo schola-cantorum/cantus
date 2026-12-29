@@ -18,10 +18,18 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Google Chat 遇到 gRPC 不能使用的 proxy 設定時，會警告一次，並且不經過 proxy 連線。多數情況下以前也是這樣連線；有兩種情況不同：網址是 `http://` 開頭、但主機或 port 不正確時，以前會一直連線失敗；網址後面接著 `?` 或 `#` 時，以前有些能用，現在一律略過，請刪掉那一段。(T-0076)
 - Google Chat 連不到 Google 而取不到 access token 時，丟出的 `TransportError` 只說出原因的類型，不再附上原本的例外；某些 proxy 帳密以前會變成 `ValueError`。(T-0076)
 
+### 🐛 修復 (Fixed)
+
+- **離開 `cantus tui` 時，如果 TLS 計算還沒做完，指令不再做 Python 的收尾**，不論是按 `q`、程式當掉還是收到 SIGINT。以前極少數情況下會在最後以 SIGSEGV 當掉（在 Linux 上看過兩次，Python 3.12 與 3.13 各一次；0.7.2 也有這個風險），原因沒有找到。現在指令最多再等 0.1 秒讓計算做完，還沒做完就直接結束。不過，如果這時正在儲存畫面截圖，會先等它存完，最多等 5 秒；超過 5 秒，截圖檔可能不完整。畫面、已印出的文字與結束代碼都和以前一樣，但其他套件用 `atexit` 註冊的函式這時不會執行。通常是 `https` 的 server 或 proxy 要求很花時間的加密計算時，才會遇到這種情形。([#140])
+
 ### 🔒 安全性 (Security)
 
 - **`cantus serve` 與 channel 的訊息不再含有 proxy 網址裡的帳號與密碼**：包括啟動失敗、Discord 的連線錯誤，以及使用 Google Chat 時 gRPC 直接印在終端機上的那一行（連到 Google 的 emulator 時除外）。0.7.2 列為已知問題。channel 的 `last_error` 仍保留套件原本的訊息，分享之前請先看過。如果分享過這些內容，請換掉那個密碼。(T-0076)
 - **channel 的 token 不再出現在錯誤與 log 裡**：以前，LINE 與 Discord 的 token 結尾多了換行或空白時，`send()` 的錯誤會寫出整個 token；自己把 log 開到 `INFO` 時，`httpx` 會寫出含有 Telegram bot token 或 Discord interaction token 的網址。如果分享過這種內容，請換掉 LINE 的 channel access token，或 Telegram、Discord 的 bot token。log 開到 `DEBUG` 時，套件仍會寫出 token，請不要分享。(T-0076)
+
+### 📌 已知行為 (Known behaviour)
+
+- **自己寫的 Python 程式仍有這個風險**：呼叫 `main()` 或 `run_tui()`，或用 `IntrospectionClient` 連到 `https://` 網址或經過 `https://` proxy，結束時如果 TLS 計算還沒做完，極少數情況下可能會當掉。這些程式的行為沒有改變。用 `runpy` 執行 `cantus`，或從套件的 metadata 載入 `cantus` 指令來執行的程式，則和指令一樣可能直接結束。([#140])
 
 ## 🐛 [0.7.2] - 2026-12-27
 
@@ -1509,3 +1517,4 @@ without calling any skill. v0.1.2 closes that loophole from four angles
 [#128]: https://github.com/schola-cantorum/cantus/pull/128
 [#129]: https://github.com/schola-cantorum/cantus/pull/129
 [#130]: https://github.com/schola-cantorum/cantus/pull/130
+[#140]: https://github.com/schola-cantorum/cantus/pull/140

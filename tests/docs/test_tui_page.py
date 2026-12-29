@@ -201,3 +201,24 @@ def test_the_page_says_which_intervals_work(page: str, least: str, status: str) 
 def test_the_page_says_what_an_https_server_can_still_do(page: str, sentence: str) -> None:
     """T-0069, row 14."""
     assert sentence in (_ROOT / page).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("page", "sentences"),
+    [
+        (
+            "docs/site/tui.md",
+            "A Python program of your own that calls `run_tui()`, or uses `IntrospectionClient` over `https://` or through an `https://` proxy, "
+            "can in rare cases crash when it ends, if TLS work is still going on then. From version 0.7.3 the `cantus tui` command avoids this: "
+            "it then ends at once, without Python's own clean-up.",
+        ),
+        (
+            "docs/site/zh-tw/tui.md",
+            "自己寫的 Python 程式如果呼叫 `run_tui()`，或用 `IntrospectionClient` 連到 `https://` 網址或經過 `https://` proxy，"
+            "結束時如果 TLS 計算還沒做完，極少數情況下可能會當掉。從 0.7.3 起，`cantus tui` 指令會避開這個問題：這時它會直接結束，不做 Python 的收尾。",
+        ),
+    ],
+)
+def test_the_page_says_what_can_still_happen_when_a_python_program_ends(page: str, sentences: str) -> None:
+    """T-0080, row 12."""
+    assert sentences in (_ROOT / page).read_text(encoding="utf-8").splitlines()
