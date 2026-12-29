@@ -7,6 +7,7 @@ printed, variables are. The places inside the client are in ``test_crash.py``.
 
 from __future__ import annotations
 
+import io
 import os
 import re
 import secrets
@@ -263,6 +264,10 @@ except BaseException as exc:
     print("left run():", type(exc).__name__, app.return_code)
 if what == "direct":
     show("after")
+if "again" in more:
+    Tried.on_mount = lambda self: print("mounted again", file=sys.__stdout__)
+    app.run(headless=True)
+    print("status", app.return_code)
 '''
 
 
@@ -338,7 +343,7 @@ ALL: list[Case] = [
     *(("no text", place) for place in PLACES),
     *(("message", place, "exit") for place in PLACES),
     *(("drawn", place) for place in PLACES), ("drawn", "the app", "own panic"), *(("a callback prints", how) for how in BY_TEXTUAL),
-    ("message", "its client"), ("message", "its client", "textual"),
+    ("message", "the app", "again"), ("message", "its client"), ("message", "its client", "textual"),
     *(("css", place) for place in CSS),
     ("leaves", "-"), ("two", "both"), ("panic", "a text", "then crash"),
     *(("message", place, "plain console") for place in ("the app", "the trace")),
@@ -501,13 +506,38 @@ def test_an_exception_that_a_program_shows_is_no_crash(monkeypatch: pytest.Monke
     monkeypatch.setattr(app, "_close_messages_no_wait", lambda: None)
     drawn = type("Drawn", (Exception,), {"__rich__": lambda self: "a drawing"})
     app.panic(drawn())
-    assert app.return_code == 2 and _crash.LEFT_OUT not in app.error_console.allowed  # type: ignore[attr-defined]
+    assert app.return_code == 2 and app._exit_renderables == app.error_console.allowed  # type: ignore[attr-defined]
 
 
-def test_the_log_of_a_program_names_its_own_line(capsys: pytest.CaptureFixture[str]) -> None:
-    """Row 17b, review of the fixes."""
-    _crash.LastWords().log("x")
-    assert "test_crash_report.py:" in capsys.readouterr().err
+@pytest.mark.parametrize("more", [{}, {"_stack_offset": 2}])
+def test_the_log_of_a_program_names_its_own_line(more: dict[str, int], capsys: pytest.CaptureFixture[str]) -> None:
+    """Row 17b, review of the fixes: or the line of its caller, as Rich does."""
+
+    def says() -> None:
+        _crash.LastWords().log("x", **more)
+
+    says()  # this line, with the offset
+    line = says.__code__.co_firstlineno + (3 if more else 1)
+    err = re.sub(r"\x1b\][^\x1b]*\x1b\\|\x1b\[[\d;]*m", "", capsys.readouterr().err)
+    assert f"test_crash_report.py:{line}" in err
+
+
+def test_the_line_in_place_of_a_log_does_not_need_stderr(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Row 21, review of the fixes."""
+
+    class Full(io.StringIO):
+        def write(self, text: str) -> int:
+            raise OSError("no room")
+
+    monkeypatch.setattr(sys, "stderr", Full())
+    names = {"__name__": "textual.app"}
+    exec("def show(console): console.log('x')", names)  # noqa: S102
+    names["show"](_crash.LastWords())  # type: ignore[operator]
+
+
+def test_an_app_that_has_crashed_does_not_start_again(cases: Cases) -> None:
+    """Contract list, 10."""
+    assert cases("message", "the app", "again").out == "status 1\nstatus 1\n"
 
 
 def test_a_result_from_before_the_crash_stays(cases: Cases) -> None:

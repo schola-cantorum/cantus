@@ -16,8 +16,8 @@ Whatever goes wrong while one pane is updated stays in that pane.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Awaitable, Callable
 import sys
+from collections.abc import Awaitable, Callable
 from contextlib import suppress
 from functools import partial
 from typing import Any, NamedTuple, Protocol

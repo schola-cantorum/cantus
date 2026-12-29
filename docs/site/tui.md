@@ -50,7 +50,7 @@ From version 0.7.3 on, a crash report has no variables, only the kind of the err
 - What the server has sent, when it stands in a message or a note. That can be your token, if the server sends it back.
 - A few lines of the program around the error. If you have written your token into a program of your own, it can be among them.
 
-If you switch on the log of Textual with the variable `TEXTUAL_LOG`, it gets the message of the error when the TUI crashes, which can hold the same things.
+If you switch on the log of Textual with the variable `TEXTUAL_LOG`, the message of an error can stand in it and hold the same things. From version 0.7.3 on that happens only when a background task of the TUI, such as asking the server, makes it crash; in version 0.7.2 also when a tab cannot show an answer.
 
 In version 0.7.2 a report also shows variables. So these can be in it as well: your token, when a server sends it back as the id of a run and the TUI crashes while it asks for the steps of that run; and a password in `--url` that does not stand in front of an `@`, because the login lacks `@` and the host after it, or the password is in the path or after a `?`.
 
