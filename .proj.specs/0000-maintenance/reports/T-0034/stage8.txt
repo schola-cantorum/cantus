@@ -1,0 +1,32 @@
+T-0034 stage 8, 2026-12-29, macOS arm64, loopback only. The wheel was built from the working tree of the commit that adds this file.
+Its version is 0.7.2, like the release on PyPI; the tests ran in a copy without `cantus/`, so the installed package was used.
+
+1. AN UPGRADE. Python 3.13. Two environments with cantus-agent[serve] 0.7.2 from PyPI, websockets 13.0, uvicorn 0.30.0.
+   tests/docs/test_channel_pages.py::test_ctrl_c_ends_the_bot (the pages' bots against the fake platform) and tests/cli/test_signal_handling.py (`cantus serve`).
+   before        Discord bot: not ended after 20 s (TimeoutError); `cantus serve`: status -2 instead of 0. LINE and Telegram end.
+   after, uv     uv pip install --upgrade-package cantus-agent (wheel):  uvicorn 0.58.0, websockets 17.4; 4 passed, the Discord test takes 0.8 s in all
+   after, pip    pip install --upgrade (wheel), pip 26.3.1:              uvicorn 0.58.0, websockets 17.4; 4 passed, the Discord test takes under 0.7 s in all
+
+2. THE CORE WITH pydantic 2.0. Python 3.10, extra `dev` only. tests/test_*.py: 592 passed, 14 skipped, 30 failed.
+   Control, the same with today's pydantic: the same 30 fail. They look for the source tree of cantus or for extras, which this environment does not have.
+
+3. RESOLUTION, uv pip compile. cantus-agent[all,serve] and [google,serve], Python 3.10 and 3.13, Linux, Windows, macOS: all 12 resolve,
+   each with websockets 14.2 and google-genai 0.8.0; uvicorn 0.54.0 on 3.10, 0.58.0 on 3.13.
+
+4. `runtime`, cantus-agent[runtime]==0.7.2 from PyPI, macOS arm64:
+   Python 3.14.3  pip: status 1, outlines_core does not build    uv: installs, `import outlines` works
+   Python 3.15.3  pip: status 1, the same                        uv: status 1, outlines-core 0.2.14 does not build
+   Linux and Windows were not tried.
+
+4b. pydantic, Python 3.10: cantus-agent[google] 0.7.2 from PyPI with pydantic 2.0.2: `import google.genai` fails. After an upgrade to the wheel of c0e80b3
+   (bound 2.0.3), with uv and with pip: pydantic 2.14.4, the import works. The same, with the wheel of 8717226, for cantus-agent[openai,groq] 0.7.2 with openai 1.50.0, groq 0.11.0 and httpx 0.29.0: no client can be made; after the upgrade openai 1.109.1 and groq 0.37.1, both can. [all,serve], [providers,serve] and [openhands] resolve for the three systems on 3.12 and 3.13. Item 2 again on c0e80b3 with pydantic 2.0.3: 609 passed, 14 skipped, the same 30 failures.
+   Item 3 again for [all,serve]: resolves for the three systems on 3.10 and 3.13.
+
+5. CI. Before the bounds (db66328, run 52475245113, job `lowest`): red, 6 failed, 5158 passed, 102 skipped, then an internal error of pytest-cov (status 3).
+   With them (8c0ad6c, run 52482394317): 5416 passed, 108 skipped, 1 failed, a wait in a test of the TUI (test plan, "Found by the red run").
+   The green run is the one on the pull request's last commit, named there.
+
+Items 1 to 3 ran on f97fd58. Then `main` was merged in twice (fc4f0c5, 8267080), which changed cantus/ (cli, serve, tui, adapters, memory_auto, model) and no dependency.
+Items 1 and 2 ran again with a wheel of 50ef445. Item 1 at the bounds themselves, uvicorn 0.30.3 and websockets 14.1: 4 passed, Discord 1.4 s in all. Item 2: 604 passed,
+14 skipped, the same 30 failures with pydantic 2.0 and with 2.14.4. Item 3 not again: it had chosen google-genai 0.8.0 throughout, so the bound 0.7 does not affect it.
+The 30 failures of item 2: 27 in test_install_hints.py, 2 in test_integration_smoke.py, 1 in test_public_api.py, the same names in both environments.

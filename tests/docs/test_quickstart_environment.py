@@ -136,3 +136,12 @@ def test_the_page_says_which_python_and_why_not_3_10(page):
     assert works in lines[0], f"the line does not say {works!r}"
     assert reason in lines[0], f"the line does not say {reason!r}"
     assert before not in text, "the old advice is still there"
+
+
+def test_llms_txt_gives_the_same_advice():
+    """It is what an AI assistant reads about the installation (T-0034)."""
+    [line] = [n for n in (ROOT / "llms.txt").read_text(encoding="utf-8").splitlines() if "Install with" in n]
+    assert f"`{MAKE}`" in line
+    assert "Python 3.13 is recommended, 3.10 or newer works" in line
+    runtime = "`cantus-agent[runtime]` (local Gemma 4 loader; use Python 3.13 or older: on 3.15 it does not install, on 3.14 only with `uv`, not with plain `pip` (tried on macOS))"
+    assert runtime in line

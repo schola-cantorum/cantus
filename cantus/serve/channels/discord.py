@@ -16,7 +16,7 @@ Cross-platform wheel matrix
 
 Linux x86_64 (manylinux2014) / macOS arm64 (Apple Silicon) / macOS x86_64
 (Intel) / Windows AMD64, all × CPython 3.10, 3.11, 3.12, 3.13. Both new
-B2 dependencies — ``pynacl>=1.5,<2`` and ``websockets>=13`` — publish
+B2 dependencies — ``pynacl>=1.5,<2`` and ``websockets>=14.1`` — publish
 prebuilt wheels for that matrix; see ``pyproject.toml``
 ``[project.optional-dependencies] serve`` for the exact version pins.
 

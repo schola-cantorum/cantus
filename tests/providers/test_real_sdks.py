@@ -19,7 +19,6 @@ from typing import Any
 import anthropic  # noqa: F401
 import pytest
 from google.genai import types
-from pydantic import ValidationError
 
 from cantus import Agent, ChatModelAsHandle, load_chat_model
 from cantus.core.action import FinalAnswerAction
@@ -373,10 +372,13 @@ def test_answers_of_gemini_are_read(provider: Provider, answer: dict[str, Any], 
 
 
 def the_sdk_reads(finish: str) -> bool:
-    """Asked of the SDK itself: google-genai 0.8 reads a reason it does not know, but not on Python 3.10; 0.3 to 0.7 refuse it."""
+    """Asked of the SDK itself: google-genai 0.8 reads a reason it does not know, but not on Python 3.10; 0.3 to 0.7 refuse it.
+
+    pydantic 2.7 hands on the enum's ValueError; from 2.8 on it is a ValidationError, which is one as well.
+    """
     try:
         types.GenerateContentResponse.model_validate({"candidates": [{"finish_reason": finish}]})
-    except ValidationError:
+    except ValueError:
         return False
     return True
 
@@ -390,7 +392,7 @@ def test_a_finish_reason_that_the_sdk_does_not_know_is_an_error(provider: Provid
     if the_sdk_reads(finish):  # as a member of its enum, and that member is false
         assert model.chat(ASK).stop_reason == "error"
     else:
-        with pytest.raises(ValidationError):
+        with pytest.raises(ValueError, match=finish):
             model.chat(ASK)
 
 

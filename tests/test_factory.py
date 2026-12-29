@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import sys
 import types
 from typing import Any
@@ -27,49 +28,46 @@ class _FakeAdapter:
         raise NotImplementedError
 
 
-def _install_fake_module(name: str, class_attr: str) -> None:
+def _install_fake_module(monkeypatch: pytest.MonkeyPatch, name: str, class_attr: str) -> None:
+    """``monkeypatch`` puts the real module back: imported a second time, its classes are others."""
     mod = types.ModuleType(name)
     setattr(mod, class_attr, _FakeAdapter)
-    sys.modules[name] = mod
+    monkeypatch.setitem(sys.modules, name, mod)
 
 
-def _uninstall_fake_module(name: str) -> None:
-    sys.modules.pop(name, None)
-
-
-@pytest.fixture
-def fake_openai_module():
-    _install_fake_module("cantus.model.providers.openai", "OpenAIChatModel")
-    yield
-    _uninstall_fake_module("cantus.model.providers.openai")
-
-
-@pytest.fixture
-def fake_anthropic_module():
-    _install_fake_module("cantus.model.providers.anthropic", "AnthropicChatModel")
-    yield
-    _uninstall_fake_module("cantus.model.providers.anthropic")
+def test_the_real_module_is_back_after_a_fake_one() -> None:
+    """tests/providers compares classes, and an old pytest runs it after this file (T-0034)."""
+    name = "cantus.model.providers.openai"
+    real = importlib.import_module(name)
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        _install_fake_module(monkeypatch, name, "OpenAIChatModel")
+        assert sys.modules[name] is not real
+    assert sys.modules[name] is real
 
 
 @pytest.fixture
-def fake_google_module():
-    _install_fake_module("cantus.model.providers.google", "GoogleChatModel")
-    yield
-    _uninstall_fake_module("cantus.model.providers.google")
+def fake_openai_module(monkeypatch):
+    _install_fake_module(monkeypatch, "cantus.model.providers.openai", "OpenAIChatModel")
 
 
 @pytest.fixture
-def fake_groq_module():
-    _install_fake_module("cantus.model.providers.groq", "GroqChatModel")
-    yield
-    _uninstall_fake_module("cantus.model.providers.groq")
+def fake_anthropic_module(monkeypatch):
+    _install_fake_module(monkeypatch, "cantus.model.providers.anthropic", "AnthropicChatModel")
 
 
 @pytest.fixture
-def fake_nvidia_module():
-    _install_fake_module("cantus.model.providers.nvidia", "NvidiaChatModel")
-    yield
-    _uninstall_fake_module("cantus.model.providers.nvidia")
+def fake_google_module(monkeypatch):
+    _install_fake_module(monkeypatch, "cantus.model.providers.google", "GoogleChatModel")
+
+
+@pytest.fixture
+def fake_groq_module(monkeypatch):
+    _install_fake_module(monkeypatch, "cantus.model.providers.groq", "GroqChatModel")
+
+
+@pytest.fixture
+def fake_nvidia_module(monkeypatch):
+    _install_fake_module(monkeypatch, "cantus.model.providers.nvidia", "NvidiaChatModel")
 
 
 def test_unknown_provider_prefix_raises_value_error_naming_supported():
@@ -368,10 +366,8 @@ def test_missing_mlx_extras_hint_points_to_cantus_mlx(monkeypatch):
 
 
 @pytest.fixture
-def fake_omlx_module():
-    _install_fake_module("cantus.model.providers.omlx", "OmlxChatModel")
-    yield
-    _uninstall_fake_module("cantus.model.providers.omlx")
+def fake_omlx_module(monkeypatch):
+    _install_fake_module(monkeypatch, "cantus.model.providers.omlx", "OmlxChatModel")
 
 
 def test_omlx_in_registry():

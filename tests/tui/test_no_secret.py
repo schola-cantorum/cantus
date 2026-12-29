@@ -835,7 +835,8 @@ async def test_no_result_shows_a_secret(mode: str, monkeypatch: pytest.MonkeyPat
     for script in (redirects, loopback.takes_a_request):
         async with loopback.serve(script) as server:
             url = f"http://{secrets.login}@127.0.0.1:{server.port}"
-            results.append(await IntrospectionClient(url, auth_mode=mode, timeout=0.3).snapshot())
+            # Long enough that the request is sent also when a busy machine stands still for a moment.
+            results.append(await IntrospectionClient(url, auth_mode=mode, timeout=1).snapshot())
     results.append(await IntrospectionClient(url, auth_mode=mode).snapshot())  # nobody listens any more
     async with loopback.serve(loopback.takes_a_request) as proxy:  # and never lets anybody through
         monkeypatch.setenv("HTTPS_PROXY", f"http://{secrets.login}@127.0.0.1:{proxy.port}")

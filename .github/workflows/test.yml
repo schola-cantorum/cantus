@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Nothing here is locked, so every run installs the newest versions that
-  # pyproject.toml allows. Once a week this runs without a push, to notice a
+  # Nothing here is locked, so every job but `lowest` installs the newest versions
+  # that pyproject.toml allows. Once a week this runs without a push, to notice a
   # change in a dependency before a reader does (T-0072).
   schedule:
     # Mondays, 04:41 UTC, after supply-chain.yml.
@@ -75,6 +75,50 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev,serve,providers,tui,huggingface]"
+
+      - name: Run pytest
+        run: pytest
+
+  # The suite on the lowest versions that pyproject.toml declares, on the lowest
+  # Python: every other job installs the newest (T-0034). It fails when a bound is
+  # too low. Then raise the bound; v0.8.0 raises the Python of this job as well.
+  lowest:
+    name: pytest on the lowest declared versions, Python 3.10
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v8.1.0
+        with:
+          enable-cache: false
+
+      - name: Install the lowest declared versions
+        run: uv pip install --system --resolution lowest-direct -e ".[dev,serve,providers,tui,huggingface]"
+
+      # The suite skips a module whose import fails, so the imports come first.
+      - name: Compare with the declared bounds and import each package
+        run: python scripts/lowest_versions.py dev serve providers tui huggingface
+
+      # Beside `serve` pydantic never gets down to its own bound. So the core and
+      # then the providers, which use it too, are tried without `serve`: imported,
+      # and their clients made, beside the newest httpx.
+      - name: Run a tool and import the providers with the lowest pydantic
+        run: |
+          uv venv --python "$(command -v python)" core
+          uv pip install --python core/bin/python --resolution lowest-direct .
+          core/bin/python scripts/lowest_versions.py --core
+          uv pip install --python core/bin/python --resolution lowest-direct ".[providers]"
+          core/bin/python scripts/lowest_versions.py --core providers
 
       - name: Run pytest
         run: pytest
