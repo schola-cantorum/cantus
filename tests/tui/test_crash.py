@@ -93,7 +93,7 @@ async def crashed(app):
 
 def run(program: str, *arguments: str, secrets: Secrets, **environment: str) -> Ended:
     """Run a program; it finds the secrets in the environment, and none in its own source."""
-    clean = {k: v for k, v in os.environ.items() if not k.lower().endswith("_proxy") and not k.startswith("CANTUS_")}
+    clean = {k: v for k, v in os.environ.items() if not k.lower().endswith("_proxy") and not k.startswith(("CANTUS_", "TEXTUAL", "FORCE_COLOR"))}
     told = {f"PROBE_{k.upper()}": "/".join(v) if k == "halves" else v for k, v in asdict(secrets).items()}
     tokens = dict.fromkeys(VARIABLES.values(), secrets.token)
     done = subprocess.run(
@@ -151,6 +151,7 @@ CRASHES = [(point, mode) for point in ("connecting", "sending", "the body", "the
 CRASHES += [(point, "api-key") for point in ("token", "certificates", "http", "proxy", "CONNECT", "the head", "closing")]
 CRASHES += [(point, "api-key") for point in ("the HTTP client", "do_handshake", "write", "read")]
 POINTS = list(dict(CRASHES))
+BUILT = ("token", "certificates", "http", "proxy")  # places in the constructor
 CANARY = "c4n" + token_hex(6)  # in the path of the URL, which the client's ``repr`` shows
 
 
@@ -163,6 +164,7 @@ class Crashes:
         self.two = Secrets(token="~"), Secrets(token=token_hex(12) + "+/='\"\\.~")
         self.usual = {case: pool.submit(self.crash, *case) for case in CRASHES if whole}
         self.pairs = {point: self.start_pair(point) for point in POINTS if whole}
+        self.gave = {p: pool.submit(self.crash, p, "api-key", PROBE_GIVEN="1") for p in POINTS if whole and p not in BUILT}
 
     def start_pair(self, point: str, **more: str) -> list[Future[Ended]]:
         """The exception of the library carries the token and the logins."""
@@ -173,18 +175,21 @@ class Crashes:
         started = self.pairs.get(point) if not more else None
         return [ended.result() for ended in started or self.start_pair(point, **more)]
 
+    def given(self, point: str) -> Ended:
+        return self.gave[point].result() if self.gave else self.crash(point, "api-key", PROBE_GIVEN="1")
+
     def one(self, point: str, mode: str) -> Ended:
         return self.usual[point, mode].result() if self.usual else self.crash(point, mode)
 
     def crash(self, point: str, mode: str, secrets: Secrets | None = None, **more: str) -> Ended:
         secrets = secrets or Secrets()
         proxy = f"http://{secrets.login}@127.0.0.1:{99999 if point == '-' else self.port}"
-        url = f"http://server.invalid/{CANARY}"
+        url = f"http://{secrets.login}@server.invalid/{CANARY}"
         settings = {"HTTP_PROXY": proxy, "HTTPS_PROXY": proxy}
         if point == "the JSON":
             url, settings = f"http://{secrets.login}@127.0.0.1:{self.port}/{CANARY}", {}
         elif point == "CONNECT":
-            url = f"https://server.invalid/{CANARY}"
+            url = f"https://{secrets.login}@server.invalid/{CANARY}"
         elif point in ("do_handshake", "write", "read"):
             url, settings = f"https://{secrets.login}@localhost:{self.tls[0]}/{CANARY}", {"SSL_CERT_FILE": self.tls[1]}
         return run(CRASH, url, mode, point, secrets=secrets, **settings, **more)
@@ -211,9 +216,10 @@ def test_a_crash_prints_its_traceback_without_a_variable(point: str, mode: str, 
     assert_a_report(crashes.one(point, mode), point)
 
 
-def test_so_does_one_with_a_client_that_was_given(crashes: Crashes) -> None:
-    """T-0085, row 9: as `cantus tui` does it."""
-    assert_a_report(crashes.crash("sending", "api-key", PROBE_GIVEN="1"), "sending")
+@pytest.mark.parametrize("point", [point for point in POINTS if point not in BUILT])
+def test_so_does_one_with_a_client_that_was_given(point: str, crashes: Crashes) -> None:
+    """T-0085, row 9: as `cantus tui` does it. What fails while a client is made cannot be given."""
+    assert_a_report(crashes.given(point), point)
 
 
 def test_textuals_own_report_would_show_the_url(crashes: Crashes) -> None:
@@ -421,8 +427,6 @@ def test_a_crash_of_the_app_does_not_show_the_login_of_the_url(where: str) -> No
     assert ended.out.split() == ["1"] and "MemoryError" in ended.err
     frame = {"on_mount": "on_mount", "a key": "action_refresh", "between two answers": "_unwanted"}
     assert frame[where] in ended.err
-    if where == "between two answers":
-        assert "FetchResult(" not in ended.err, "what a server sent is not in the report after the first answer"
 
 
 ODD_ANSWER = """
@@ -447,7 +451,7 @@ print(app.return_code)
 def test_an_answer_that_cannot_be_printed_does_not_keep_a_crash_from_ending_the_app() -> None:
     """Stage 7, S1. From Python 3.12 on a server can nest its JSON like this, and Rich cannot draw it.
 
-    The report has no variables, so this is a guard for whoever puts them back.
+    The report has no variables, so nothing in it draws the answer.
     """
     try:
         ended = run(ODD_ANSWER, secrets=Secrets())

@@ -23,17 +23,24 @@ import pytest
 
 pytest.importorskip("textual")
 
+from rich.traceback import Traceback
+from textual.app import App
+from textual.css.tokenizer import TokenError
+
+from cantus.tui import _crash
+from cantus.tui.app import CantusTUI
+
 ROOT = Path(__file__).resolve().parents[2]
 LEFT_OUT = "cantus tui: error: the app crashed, and the report was left out because it could show the token"
 
 PROGRAM = r'''
 import asyncio, io, os, sys
 from rich.console import Console
+from functools import partial
 from rich.segment import Segments
 from rich.text import Text
 from rich.traceback import Traceback
 from textual.app import App
-from textual.message_pump import MessagePump
 from textual.widgets import Static
 from cantus.tui.app import CantusTUI
 from cantus.tui.client import FetchResult
@@ -68,6 +75,10 @@ def fails():
         error.__notes__ = 5
     raise error
 
+class Client2(Client):
+    async def health(self):
+        fails()
+
 class Tried(CantusTUI):
     async def _fetch(self):
         if where == "the refresh":
@@ -82,7 +93,7 @@ class Tried(CantusTUI):
             fails()
         yield from super().compose()
 
-given = {} if "url" in more else {"client": Client()}
+given = {} if "url" in more else {"client": Client2() if where == "its client" else Client()}
 app = None
 
 def later(call):
@@ -150,6 +161,29 @@ if what == "panic":
         if "then crash" in more:
             fails()
     act = later(says)
+    async def from_a_thread():  # a coroutine that hands the bare method to Textual, as a thread worker does
+        await asyncio.to_thread(app.call_from_thread, app.panic, things[where])
+    if "call_later" in more:
+        act = later(lambda: app.call_later(app.panic, things[where]))
+    if "a timer" in more:
+        act = later(lambda: app.set_timer(0.01, partial(app.panic, things[where])))
+    if "a thread" in more:
+        act = later(lambda: app.run_worker(from_a_thread()))
+if what == "a callback prints":
+    async def act(pilot):
+        await pilot.pause(0.1)
+        printing = partial(app.error_console.print, "said by a subclass")
+        if where == "a thread worker":
+            app.run_worker(printing, thread=True)
+        else:
+            app.call_later(printing)
+        await pilot.pause(0.1)
+        app.exit()
+if "own panic" in more:
+    class Overrides(Tried):
+        def panic(self, *renderables):
+            super().panic(*renderables)
+    Tried = Overrides
 if what == "exit":
     act = later(lambda: app.exit(return_code=3, message={"a text": "said by a subclass"}.get(where) or Text("said by a subclass")))
 if what == "two":
@@ -214,6 +248,11 @@ if what == "direct":
         show("while it runs")
         app.exit()
 
+if "plain app" in more:
+    class Tried(App):
+        on_ready = Tried.on_ready
+        def __init__(self, **kwargs):
+            super().__init__()
 app = Tried(url="http://server.invalid/" + os.environ["PROBE_CANARY"], poll_interval=60, **given)
 if what == "direct":
     show("before")
@@ -224,6 +263,13 @@ except BaseException as exc:
     print("left run():", type(exc).__name__, app.return_code)
 if what == "direct":
     show("after")
+if "again" in more:
+    async def leave(pilot):
+        await pilot.pause(0.1)
+        print("runs again")
+        app.exit()
+    Tried.on_ready = lambda self: None
+    app.run(headless=True, auto_pilot=leave)
 '''
 
 
@@ -249,7 +295,7 @@ class Ended:
 
 
 def environment(canary: str, **more: str) -> dict[str, str]:
-    clean = {k: v for k, v in os.environ.items() if not k.lower().endswith("_proxy") and not k.startswith(("CANTUS_", "TEXTUAL"))}
+    clean = {k: v for k, v in os.environ.items() if not k.lower().endswith("_proxy") and not k.startswith(("CANTUS_", "TEXTUAL", "FORCE_COLOR"))}
     return {**clean, "PROBE_CANARY": canary, "COLUMNS": "200", **more}
 
 
@@ -286,8 +332,10 @@ PLACES = ["the app", "the refresh", "the trace"]
 UNTOUCHED = [("message", place, how) for place in ("the app", "the trace") for how in ("gone", "past")]
 UNMADE = [(what, place, *how) for place in ("the app", "the trace") for what, how in (("message", ("extract",)), ("bad notes", ()))]
 CSS = [f"{kind} in {place}" for kind in ("property", "value", "brace") for place in ("CSS", "DEFAULT_CSS", "set_styles", "a worker")]
-SAID = [("panic", "a text"), ("panic", "a Rich text"), ("panic", "own"), ("exit", "a text"), ("exit", "a Rich text")]
+CALLBACKS = [("panic", "a text", how) for how in ("call_later", "a timer", "a thread")]
+SAID = [*CALLBACKS, ("panic", "a text"), ("panic", "a Rich text"), ("panic", "own"), ("exit", "a text"), ("exit", "a Rich text")]
 STDERR = [("message", place, "stderr", how) for place in ("the app", "the refresh") for how in ("full", "ascii")]
+BY_TEXTUAL = ["call_later", "a thread worker"]
 DIRECT = ["before", "while it runs", "on_unmount", "after"]
 ALL: list[Case] = [
     *(("message", place) for place in [*PLACES, "compose"]),
@@ -296,7 +344,9 @@ ALL: list[Case] = [
     *UNTOUCHED, *UNMADE, *SAID, *STDERR,
     *(("no text", place) for place in PLACES),
     *(("message", place, "exit") for place in PLACES),
-    *(("drawn", place) for place in PLACES),
+    *(("drawn", place) for place in PLACES), ("drawn", "the app", "own panic"), *(("a callback prints", how) for how in BY_TEXTUAL),
+    ("message", "the app", "again"),
+    ("message", "its client"), ("message", "its client", "textual"),
     *(("css", place) for place in CSS),
     ("leaves", "-"), ("two", "both"), ("panic", "a text", "then crash"),
     *(("message", place, "plain console") for place in ("the app", "the trace")),
@@ -311,7 +361,7 @@ def cases(request: pytest.FixtureRequest) -> Iterator[Cases]:
         yield Cases(pool, ALL if whole else [])
 
 
-@pytest.mark.parametrize("place", [*PLACES, "compose"])
+@pytest.mark.parametrize("place", [*PLACES, "compose", "its client"])
 def test_the_report_has_the_type_the_place_and_no_variable(place: str, cases: Cases) -> None:
     """Rows 9, 15 and 16, for the code of the app with a client of one's own."""
     cases("message", place).is_a_report("ValueError: the message", "in fails")
@@ -360,16 +410,38 @@ def test_an_exception_that_draws_itself_has_our_report(place: str, cases: Cases)
     assert "THE DRAWING" not in ended.err
 
 
+def test_so_has_one_that_passes_a_panic_of_the_subclass(cases: Cases) -> None:
+    """Row 13, stage 6: Textual hands the exception to the subclass, which hands it on."""
+    ended = cases("drawn", "the app", "own panic")
+    ended.is_a_report("Drawn: the message", "in fails")
+    assert "THE DRAWING" not in ended.err
+
+
 @pytest.mark.parametrize("place", CSS)
 def test_a_mistake_in_css_says_what_is_wrong_and_where(place: str, cases: Cases) -> None:
     """Row 14. A mistake in ``set_styles()`` that has no drawing is told by its message."""
     ended = cases("css", place)
     kind, where = place.split(" in ")
-    wrong = {"property": ["colour"], "value": ["color"], "brace": ["{"]}[kind]
+    line, column, sentence = {
+        "property": ("colour: red;", 5, "Invalid CSS property 'colour'. Did you mean 'color'?"),
+        "value": ("color: 12px;", 12, "Invalid value ('12') for the"),
+        "brace": ("color: red; {", 17, "(found '{"),
+    }[kind]
+    ended.is_a_report(sentence)
     if where in ("CSS", "DEFAULT_CSS"):
-        wrong += [f"{'Tried' if where == 'CSS' else 'Odd'}.{where}:", {"property": "colour: red;", "value": "color: 12px;", "brace": "color: red; {"}[kind]]
-    ended.is_a_report(*wrong)
-    assert "object at 0x" not in ended.err and "\x1b" not in ended.err
+        ended.is_a_report(f"{'Tried.CSS:8' if where == 'CSS' else 'Odd.DEFAULT_CSS:2'}:{column}", line)
+    elif kind == "brace":
+        ended.is_a_report("set_styles:1:13", line)
+    assert "object at 0x" not in ended.err
+
+
+def test_the_drawing_of_a_css_mistake_has_no_colour_code(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Row 14: not even where Rich is told to use colours."""
+    monkeypatch.setenv("FORCE_COLOR", "1")
+    with pytest.raises(TokenError) as caught:
+        App().set_styles("color: red; {")
+    drawn = _crash._drawing(caught.value)
+    assert "color: red; {" in drawn and "\x1b" not in drawn
 
 
 @pytest.mark.parametrize("case", SAID, ids="-".join)
@@ -381,10 +453,63 @@ def test_what_a_subclass_says_at_the_end_is_printed(case: Case, cases: Cases) ->
     assert ended.out == ("status 3\n" if case[0] == "exit" else "status None\n")
 
 
+@pytest.mark.parametrize("how", BY_TEXTUAL)
+def test_what_a_callback_of_textual_prints_there_is_printed(how: str, cases: Cases) -> None:
+    """Row 17b, stage 6: Textual calls the method, but the program has asked for it."""
+    ended = cases("a callback prints", how)
+    assert (ended.out, ended.err) == ("status 0\n", "said by a subclass\n")
+
+
+@pytest.mark.parametrize("how", ["print", "print_exception", "log"])
+def test_no_method_of_the_console_lets_textual_show_variables(how: str, capsys: pytest.CaptureFixture[str]) -> None:
+    """Row 11, stage 7: what a later Textual might call. The same call by a program is let through."""
+    source = """
+def show(console, canary):
+    try:
+        raise KeyError
+    except KeyError:
+        if how == "log":
+            console.log("x", log_locals=True)
+        elif how == "print":
+            console.print(Traceback(show_locals=True))
+        else:
+            console.print_exception(show_locals=True)
+"""
+    for module, seen in (("textual.app", False), ("a_program", True)):
+        names = {"__name__": module, "how": how, "Traceback": Traceback}
+        exec(source, names)  # noqa: S102 - the module of the caller is what counts
+        names["show"](_crash.LastWords(), "c4n4ry")
+        err = capsys.readouterr().err
+        assert ("c4n4ry" in err) is seen and (LEFT_OUT in err) is not seen
+
+
+@pytest.mark.parametrize("note", ["NOTE: 1 of 2 errors shown: c4n4ry errors shown.", "NOTE: c4n4ry errors shown above."])
+def test_only_the_numbers_of_a_note_are_taken(note: str, capsys: pytest.CaptureFixture[str]) -> None:
+    """Row 18, stage 7."""
+    names = {"__name__": "textual.app"}
+    exec("def show(console, note): console.print(note, markup=True)", names)  # noqa: S102
+    names["show"](_crash.LastWords(), note)  # type: ignore[operator]
+    assert "c4n4ry" not in capsys.readouterr().err
+
+
+def test_a_panic_without_words_claims_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Row 17, stage 7: what Textual has put in line before stays a stranger."""
+    app = CantusTUI()
+    monkeypatch.setattr(app, "_exit_renderables", ["of Textual"], raising=False)
+    monkeypatch.setattr(app, "_close_messages_no_wait", lambda: None)
+    app.panic()
+    assert isinstance(app.error_console, _crash.LastWords) and "of Textual" not in app.error_console.allowed
+
+
 def test_a_result_from_before_the_crash_stays(cases: Cases) -> None:
     """Row 22."""
     ended = cases("leaves", "-")
     assert ended.out == "status 1 a result\n" and "ValueError: the message" in ended.err
+
+
+def test_an_app_that_has_crashed_can_run_again(cases: Cases) -> None:
+    """Row 22, stage 6: as with 0.7.2."""
+    assert cases("message", "the app", "again").out == "status 1\nruns again\n"
 
 
 @pytest.mark.parametrize("when", DIRECT)
@@ -412,7 +537,7 @@ def test_with_debug_every_report_is_ours() -> None:
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX signals")
-def test_an_interrupt_from_outside_ends_as_with_textual_alone() -> None:
+def test_an_interrupt_from_outside_ends_as_with_a_plain_app() -> None:
     """Row 19: whatever that is on this Python."""
 
     def interrupted(*more: str) -> tuple[int, str, str]:
@@ -431,7 +556,7 @@ def test_an_interrupt_from_outside_ends_as_with_textual_alone() -> None:
         assert canary not in err
         return program.returncode, out, err
 
-    ours, theirs = interrupted(), interrupted("textual")
+    ours, theirs = interrupted(), interrupted("plain app")
     assert ours[:2] == theirs[:2] and bool(ours[2]) is bool(theirs[2])
 
 
@@ -445,6 +570,19 @@ def test_a_plain_console_gets_the_same_report(place: str, cases: Cases) -> None:
 def test_a_stderr_that_takes_nothing_does_not_change_the_end(case: Case, cases: Cases) -> None:
     """Row 21."""
     assert cases(*case).out == "status 1\n"
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX pipes")
+def test_a_stderr_that_nobody_reads_any_more_does_not_change_the_end() -> None:
+    """Row 21, stage 7: Rich answers a broken pipe with ``SystemExit``."""
+    ours, theirs = os.pipe()
+    os.close(ours)
+    try:
+        command = [sys.executable, "-c", PROGRAM, "message", "the app"]
+        done = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=theirs, text=True, timeout=60, env=environment("c4n"))  # fmt: skip
+    finally:
+        os.close(theirs)
+    assert done.stdout == "status 1\n"
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX shell")

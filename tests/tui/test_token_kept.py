@@ -139,7 +139,7 @@ def forms(token: str) -> set[str]:
 
 
 @pytest.mark.parametrize("mode", MODES)
-@pytest.mark.parametrize("token", ["~", secrets.token_hex(12) + SIGNS])
+@pytest.mark.parametrize("token", ["~", secrets.token_hex(12) + SIGNS], ids=["short", "long"])
 async def test_nothing_that_describes_a_client_has_its_token(
     token: str, mode: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:

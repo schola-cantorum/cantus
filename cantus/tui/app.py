@@ -21,7 +21,7 @@ from contextlib import suppress
 from functools import partial
 from typing import Any, NamedTuple, Protocol
 
-from rich.console import Console, RenderableType
+from rich.console import RenderableType
 from textual.actions import SkipAction
 from textual.app import App, ComposeResult
 from textual.binding import Binding
@@ -164,9 +164,14 @@ class CantusTUI(App[None]):
     Without ``client`` it makes its own when it starts to run, and that one reads the token then: two apps that are
     made one after the other and then run both use the token of the moment they run.
 
-    When it crashes it prints a report without variables, and ends with status 1. To see a value, catch the exception
-    and print it. ``error_console`` prints that report; put another console there and it gets the same one, but a
-    later version of Textual may then print variables. ``run_test()`` raises the first exception itself, with its message.
+    When it crashes, also because the client that it makes cannot be made, ``run()`` raises nothing: the app prints a
+    report with the kind of the error, its message and notes, the errors that led to it and the places in the code, but
+    no variables, and ends with status 1. To see a value, catch the exception and print it. When there can be no report
+    one line says so.
+
+    ``error_console`` prints that report; put another console there and it gets the same one, but a later version of
+    Textual may then print variables. ``run_test()`` raises the first exception, or a ``WorkerFailed`` that has it as
+    ``error``, with its message.
     """
 
     TITLE = "cantus tui"
@@ -201,7 +206,8 @@ class CantusTUI(App[None]):
         """``ValueError`` when ``poll_interval`` is not a finite ``int`` or ``float``, no ``bool``, at least 0.01."""
         _check_interval(poll_interval)
         super().__init__()
-        self.error_console: _crash.LastWords | Console = _crash.LastWords()
+        self.error_console = _crash.LastWords()
+        self._crashed = False
         self._url = url
         self._auth_mode = auth_mode
         self._poll_interval = poll_interval
@@ -483,33 +489,44 @@ class CantusTUI(App[None]):
         self.paused = not self.paused
         self._set_status()
 
-    def _own(self, *said: object) -> None:
+    def _allow(self, *said: object) -> None:
         """Have these printed at the end: they are the app's own words, and no report of Textual's."""
-        if isinstance(self.error_console, _crash.LastWords):
-            self.error_console.own += said
+        if isinstance(self.error_console, _crash.LastWords):  # a program may have put another one there
+            self.error_console.allowed += [one for one in said if one is not None]
 
     def _fatal_error(self) -> None:
         """Textual calls this, in the handler of an exception that nobody caught, and would print its variables."""
         self.bell()
         made = _crash.report(self.console)
-        self._own(made)
+        self._allow(made)
         # Not ``self.exit``: a subclass may have replaced it, and ours is for a user who leaves.
         App.exit(self, self.return_value, 1, made)
+        self._crashed = True
+
+    async def _process_messages(self, *args: Any, **kwargs: Any) -> None:
+        """An app that has crashed can run again, as after Textual's own report. ``App.exit`` alone would prevent that."""
+        if self._crashed:
+            self._exit = self._crashed = False
+        await super()._process_messages(*args, **kwargs)
 
     def panic(self, *renderables: RenderableType) -> None:
-        """As Textual's. But it calls this itself with an exception that can draw itself; that gets a report like any other."""
-        if _crash.called_by_textual():
+        """As Textual's, for the words of a program.
+
+        Textual calls it too, after a crash, with an exception that can draw itself; that gets a report like any other.
+        """
+        if self.return_code and any(isinstance(one, BaseException) for one in renderables):
             self._fatal_error()
             return
         super().panic(*renderables)
-        self._own(*getattr(self, "_exit_renderables", ())[-len(renderables) :])
+        if renderables:
+            self._allow(*getattr(self, "_exit_renderables", ())[-len(renderables) :])
 
     def exit(
         self, result: None = None, return_code: int = 0, message: RenderableType | None = None
     ) -> None:
         """As Textual's, but 0 does not replace another return code, such as that of a crash."""
         self._leaving = True  # before Textual cancels the workers
-        self._own(message)
+        self._allow(message)
         super().exit(result, return_code or self.return_code or 0, message)
 
     async def on_unmount(self) -> None:

@@ -62,7 +62,8 @@ def run_tui(
             the proxy settings or the certificates cannot be used either, it is ``SystemExit`` instead.
         SystemExit: With status 1. The token, the URL, the proxy settings or the certificates were
             found unusable, which one line on stderr says before anything is drawn; or the app crashed, and
-            a report without variables has been printed. Nothing is raised when the user leaves.
+            a report without variables has been printed, or one line when there could be none. Nothing is
+            raised when the user leaves.
     """
     status = _run_to_the_end(url, auth_mode=auth_mode, poll_interval=poll_interval)
     if status:

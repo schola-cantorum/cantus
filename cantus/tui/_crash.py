@@ -1,8 +1,9 @@
-"""cantus.tui._crash — what the app prints when it crashes: a traceback without variables, and nothing else.
+"""cantus.tui._crash — what the app prints when it crashes: a traceback without variables.
 
 Textual's own report shows the variables of every frame, and those can hold the token, the login of the URL and
 what a server sent. ``CantusTUI`` makes this one in its place. The method that Textual calls for it is private, so
-a later Textual may stop calling it: then :class:`LastWords`, where Textual prints at the end, leaves its report out.
+a later Textual may stop calling it: then :class:`LastWords`, where Textual prints at the end, prints
+:data:`LEFT_OUT` in place of Textual's report.
 """
 
 from __future__ import annotations
@@ -20,13 +21,20 @@ from rich.traceback import Traceback
 LEFT_OUT = "cantus tui: error: the app crashed, and the report was left out because it could show the token"
 
 # Textual's note below a report, in markup. The rest of it names a command that shows the other reports.
-_NOTE = re.compile(r"NOTE:\S* (.*? errors shown(?: above)?\.)")
+_NOTE = re.compile(r"\s*\S*NOTE:\S* ((?:\d+ of )?\d+ errors shown(?: above)?)\.")
 
 
-def called_by_textual(depth: int = 2) -> bool:
-    """Whether Textual called the function that asks, and not a program."""
-    module = sys._getframe(depth).f_globals.get("__name__")
-    return isinstance(module, str) and module.split(".")[0] == "textual"
+def _for_textual() -> bool:
+    """Whether Textual wants something printed for itself: it called the console, not a program.
+
+    A callback and the function of a thread worker are called by Textual too, but for the program that asked for it.
+    Rich's own frames in between do not count: some methods of a console print through another one.
+    """
+    frame = sys._getframe(2)
+    while frame.f_back is not None and str(frame.f_globals.get("__name__")).split(".")[0] == "rich":
+        frame = frame.f_back
+    module = str(frame.f_globals.get("__name__"))
+    return module.split(".")[0] == "textual" and module not in ("textual._callback", "textual.worker")
 
 
 def report(console: Console) -> Segments | str:
@@ -58,26 +66,37 @@ def _drawing(error: BaseException) -> str:
 
 
 class LastWords(Console):
-    """The ``error_console`` of the app. When Textual prints here, only what is in ``own`` comes out, and its note.
+    """The ``error_console`` of the app. When Textual prints here, only what is in ``allowed`` comes out, and its note.
 
-    ``own`` is told by identity: a drawing that Textual made can hold variables and cannot be told by its type. What
-    a program prints here itself is printed as with any console.
+    That is told by identity: a drawing that Textual made can hold variables and cannot be told by its type. What a
+    program prints here itself is printed as with any console.
     """
 
     def __init__(self) -> None:
         super().__init__(markup=False, highlight=False, stderr=True)  # as Textual's
-        self.own: list[object] = []
+        self.allowed: list[object] = []
 
     def print(self, *objects: Any, **options: Any) -> None:
-        if not called_by_textual():
+        if not _for_textual():
             super().print(*objects, **options)
             return
         with suppress(Exception):  # stderr may be full or closed; the exit status has to arrive
             for one in objects:
-                note = _NOTE.search(one) if isinstance(one, str) else None
-                if any(one is mine for mine in self.own):
+                note = _NOTE.match(one) if isinstance(one, str) else None
+                if any(one is mine for mine in self.allowed):
                     super().print(one, soft_wrap=one is LEFT_OUT)
                 elif note:
-                    super().print(f"\nNOTE: {note[1]}", soft_wrap=True)
+                    super().print(f"\nNOTE: {note[1]}.", soft_wrap=True)
                 else:
                     super().print(LEFT_OUT, soft_wrap=True)
+
+    def log(self, *objects: Any, **options: Any) -> None:
+        """It can show variables too, and does not go through :meth:`print`."""
+        if _for_textual():
+            super().print(LEFT_OUT, soft_wrap=True)
+        else:
+            super().log(*objects, **{"_stack_offset": 2, **options})
+
+    def on_broken_pipe(self) -> None:
+        """Nobody reads stderr any more. Rich would raise ``SystemExit`` and close stdout too."""
+        self.quiet = True
