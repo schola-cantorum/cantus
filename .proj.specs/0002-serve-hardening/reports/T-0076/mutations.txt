@@ -1,0 +1,82 @@
+commit d265473 Python 3.13.14 httpx 0.29.0 websockets 17.4 grpc 1.86.1
+passes   control: 93 passed in 14.64s
+killed   the command does not look first: 8 failed, 8 passed in 4.71s
+           test_a_proxy_that_cannot_be_used_stops_the_command_with_one_line
+           test_certificates_that_cannot_be_loaded_stop_the_command_with_one_line
+killed   status 3: 8 failed, 8 passed in 4.31s
+           test_a_proxy_that_cannot_be_used_stops_the_command_with_one_line
+           test_certificates_that_cannot_be_loaded_stop_the_command_with_one_line
+killed   raised inside except: 3 failed, 13 passed in 4.14s
+           test_an_application_run_by_uvicorn_names_the_setting_and_no_secret
+           test_what_the_client_raises_is_chained_to_nothing
+killed   the text of an unforeseen error: 1 failed, 15 passed in 4.11s
+           test_an_unforeseen_error_is_named_by_its_type_only
+killed   Ctrl+C is taken for an error: 1 failed, 15 passed in 3.97s
+           test_ctrl_c_while_the_client_is_built_passes
+killed   a certificate is called a proxy: 1 failed, 15 passed in 3.94s
+           test_certificates_that_cannot_be_loaded_stop_the_command_with_one_line
+killed   other words than the TUI: 2 failed, 14 passed in 4.01s
+           test_certificates_that_cannot_be_loaded_stop_the_command_with_one_line
+           test_the_server_and_the_tui_say_the_same_sentences
+killed   no proxy from the environment: 12 failed, 4 passed in 601.18s (0:10:01)
+           test_a_proxy_that_cannot_be_used_stops_the_command_with_one_line
+           test_an_application_run_by_uvicorn_names_the_setting_and_no_secret
+           test_certificates_that_cannot_be_loaded_stop_the_command_with_one_line
+           test_the_client_uses_a_right_proxy_with_its_login
+           test_what_the_client_raises_is_chained_to_nothing
+killed   the bot uses no proxy: 1 failed, 15 passed in 3.95s
+           test_the_discord_bot_uses_a_right_proxy_with_its_login
+killed   the text of an error in the log: 13 failed, 9 passed in 0.20s
+           test_a_bad_frame_is_not_called_a_proxy_that_cannot_be_used
+           test_any_other_error_is_named_by_type_and_numbers
+killed   the phase is not looked at: 2 failed, 20 passed in 0.20s
+           test_a_bad_frame_is_not_called_a_proxy_that_cannot_be_used
+           test_a_proxy_that_breaks_after_a_good_connection_gets_the_line
+killed   the phase is not noted anew: 1 failed, 21 passed in 0.18s
+           test_a_proxy_that_breaks_after_a_good_connection_gets_the_line
+killed   errno may be a text: 1 failed, 21 passed in 0.19s
+           test_any_other_error_is_named_by_type_and_numbers
+killed   no numbers from asyncio's text: 1 failed, 21 passed in 0.19s
+           test_any_other_error_is_named_by_type_and_numbers
+killed   InvalidProxy unknown: 5 failed, 17 passed in 0.17s
+           test_a_proxy_that_cannot_be_used_gets_the_same_line_at_every_try
+           test_the_address_of_a_proxy_is_not_logged
+killed   LINE's token not looked at: 7 failed, 17 passed in 0.65s
+           test_a_token_that_cannot_be_sent_is_named_and_not_shown
+killed   Discord's token not looked at: 7 failed, 17 passed in 0.65s
+           test_a_token_that_cannot_be_sent_is_named_and_not_shown
+killed   Discord's token looked at always: 1 failed, 23 passed in 0.61s
+           test_an_interaction_does_not_ask_for_the_bot_token
+killed   a space in front refused: 2 failed, 22 passed in 0.58s
+           test_a_token_that_can_be_sent_arrives_as_it_is
+killed   a space at the end accepted: 2 failed, 22 passed in 0.62s
+           test_a_token_that_cannot_be_sent_is_named_and_not_shown
+killed   the filter is not set: 1 failed, 23 passed in 0.60s
+           test_the_log_of_httpx_shows_no_token_in_an_address
+killed   only the path is looked at: 1 failed, 23 passed in 0.61s
+           test_the_log_of_httpx_keeps_every_other_address
+killed   every address of Discord: 1 failed, 23 passed in 0.59s
+           test_the_log_of_httpx_keeps_every_other_address
+killed   Google's error as it is: 1 failed, 30 passed in 10.51s
+           test_a_failed_token_request_shows_no_part_of_the_proxys_address
+killed   Google's answer about the account hidden: 2 failed, 29 passed in 11.14s
+           test_googles_own_answer_about_the_account_is_passed_on
+           test_refresh_error_propagates_and_clears_cache
+killed   the look for a proxy stays on: 12 failed, 19 passed in 9.89s
+           test_grpc_prints_no_address_of_a_proxy
+           test_only_a_proxy_that_grpc_cannot_use_is_switched_off
+           test_the_channel_without_a_proxy_is_otherwise_the_librarys
+killed   always without a proxy: 10 failed, 21 passed in 9.60s
+           test_only_a_proxy_that_grpc_cannot_use_is_switched_off
+killed   https_proxy looked at first: 3 failed, 28 passed, 1 warning in 10.21s
+           test_only_a_proxy_that_grpc_cannot_use_is_switched_off
+killed   the library's options dropped: 1 failed, 30 passed in 10.21s
+           test_the_channel_without_a_proxy_is_otherwise_the_librarys
+killed   the account asks for a token: 1 failed, 30 passed in 9.14s
+           test_the_channel_without_a_proxy_is_otherwise_the_librarys
+killed   a warning at every try: 1 failed, 30 passed in 9.12s
+           test_the_warning_comes_once_for_each_channel
+killed   a port above 65535 accepted: 1 failed, 30 passed in 9.52s
+           test_only_a_proxy_that_grpc_cannot_use_is_switched_off
+killed   the case of http counts: 1 failed, 30 passed in 9.53s
+           test_only_a_proxy_that_grpc_cannot_use_is_switched_off
