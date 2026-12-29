@@ -411,7 +411,9 @@ async def test_a_redirect_does_not_take_the_token_from_https_to_http(mode: str, 
     assert (other.accepted, asked.names) == (0, [])
 
 
-def test_a_folder_of_certificates_that_is_missing_stops_nothing(token: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_folder_of_certificates_that_is_missing_stops_nothing(
+    token: str, asked: Asked, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """Row 17: as in 0.7.2."""
     monkeypatch.delenv("SSL_CERT_FILE", raising=False)
     monkeypatch.setenv("SSL_CERT_DIR", str(tmp_path / "missing"))

@@ -91,7 +91,7 @@ _FIRST, _OTHER = "127.0.0.1", "::1"
 _TOKENS = {"bearer": BEARER_TOKEN_ENV, "api-key": API_KEY_ENV}
 
 # Why a client cannot be made. Such an exception says one of these lines and nothing else. One that begins with ``url``
-# gets the two dashes of the option on the command.
+# gets the two dashes of the option where it is printed.
 _NO_TOKEN = {
     mode: f"{variable} holds a character that cannot be sent in an HTTP header" for mode, variable in _TOKENS.items()
 }

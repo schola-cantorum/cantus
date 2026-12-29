@@ -251,6 +251,7 @@ _NO_PROXY = {
         "> - **On the screen.**": "tui",
         "> - **To a proxy.**": "tui",
         ">   - If your server listens on `[::1]` only": "tui",
+        "If you run a class server": "tui",
     },
     "docs/site/zh-tw/tui.md": {
         "如果 server 像[桌面版 quickstart]": "tui",
@@ -262,6 +263,7 @@ _NO_PROXY = {
         "> - **顯示在畫面上。**": "tui",
         "> - **送到 proxy。**": "tui",
         ">   - server 如果只在 `[::1]` 監聽": "tui",
+        "如果 server 是你開給全班用的": "tui",
     },
     "docs/quickstart-desktop.md": {"If your computer uses a proxy": "tui"},
     "docs/site/quickstart-desktop.md": {"If your computer uses a proxy": "tui"},
@@ -364,13 +366,14 @@ _OVER_HTTP = {
     _PAGES[0]: {
         "| `--allow-token-over-http` |": ["From version 0.7.3 on", "everyone on the way can read the token"],
         "| `cantus tui: error: a token is not sent": [
-            "From version 0.7.3 on", "First check whether you meant `https://`", "a space after `127.0.0.1`", "`@` and the host",
+            "From version 0.7.3 on", "First check whether you meant `https://`", "a space after `127.0.0.1`", "make sure that the server listens on it", "`@` and the host",
         ],
         "| `cantus tui: error: --url has to begin": ["From version 0.7.3 on", "`localhost:8765`", "a space in front", "full-width colon"],
         "| `cantus tui: error: --url holds a user name": ["From version 0.7.3 on", "take the user name and password out"],
         "| `— down (server unreachable)` |": ["`http:/127.0.0.1:8765`", "write `http://127.0.0.1:8765`"],
+        "| `/introspection answered HTTP 302` |": ["it has already been sent without encryption then: replace it"],
         "- **A server on your own computer.**": [
-            "for one address in the network only", "another program can be at `127.0.0.1` and would get the token",
+            "in version 0.7.2 or older", "for one address in the network only", "another program can be at `127.0.0.1` and would get the token",
             "`--host 0.0.0.0`", "not with `--host 127.0.0.1`", "keep authentication on",
         ],
         "- **What others can do with the token.**": ["run every tool of the server", "the token goes to the proxy as well"],
@@ -381,13 +384,14 @@ _OVER_HTTP = {
     _PAGES[1]: {
         "| `--allow-token-over-http` |": ["從 0.7.3 起", "傳送途中的每個人都能讀到 token"],
         "| `cantus tui: error: a token is not sent": [
-            "從 0.7.3 起", "先確認是不是該寫 `https://`", "`127.0.0.1` 後面多了空白", "少了 `@` 和主機",
+            "從 0.7.3 起", "先確認是不是該寫 `https://`", "`127.0.0.1` 後面多了空白", "先確認 server 有在那裡監聽", "少了 `@` 和主機",
         ],
         "| `cantus tui: error: --url has to begin": ["從 0.7.3 起", "`localhost:8765`", "前面多了空白", "全形冒號"],
         "| `cantus tui: error: --url holds a user name": ["從 0.7.3 起", "把帳號密碼從網址裡拿掉"],
         "| `— down (server unreachable)` |": ["`http:/127.0.0.1:8765`", "寫成 `http://127.0.0.1:8765`"],
+        "| `/introspection answered HTTP 302` |": ["它已經在沒有加密的情況下送出去了，請換一個新的"],
         "- **server 在自己電腦上。**": [
-            "只指定了網路上的一個位址", "`127.0.0.1` 上可能是別的程式，token 就會送給它",
+            "0.7.2 以前（含）", "只指定了網路上的一個位址", "`127.0.0.1` 上可能是別的程式，token 就會送給它",
             "`--host 0.0.0.0`", "不要用 `--host 127.0.0.1`", "認證要開著",
         ],
         "- **別人拿到 token 能做什麼。**": ["執行 server 上的每一個 tool", "token 也會送給 proxy"],
