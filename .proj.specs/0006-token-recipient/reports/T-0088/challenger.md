@@ -33,7 +33,7 @@
 
 The challenger's alternatives: no colours, the fields of the CSS error and cutting the link are taken. Python's own `traceback` in place of Rich is not: it would change the look that T-0085 settled. A ticket of its own for the report is not proposed: the criterion is in this ticket, and the change is smaller now.
 
-## Draft 2, before it was committed
+## Draft 2
 
 A fresh agent in the same role, with a shell, 2026-12-29. It ran the prototype on the newest and the lowest packages and tried to beat it. Verdict: conditional; its five conditions are met. **No objection is set aside.** Two inputs are with the coordinating session only: they concern Rich itself.
 

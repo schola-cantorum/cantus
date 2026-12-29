@@ -38,7 +38,7 @@
      """The report of the exception that is being handled, as it will be printed; :data:`LEFT_OUT` if there can be none.
  
      It is drawn here and not at the end, where a failure would leave the app without any.
-@@ -45,24 +55,126 @@
+@@ -45,24 +55,130 @@
      with suppress(Exception):
          kind, error, frames = sys.exc_info()
          assert kind is not None and error is not None
@@ -93,7 +93,7 @@
 +        self.mask, self.left = mask, REPORT_LIMIT
 +
 +    def text(self, message: object, limit: int = MESSAGE_LIMIT) -> _Plain:
-+        shown = _clean(message, self.mask, max(min(limit, self.left), LINE_LIMIT))
++        shown = _clean(message, self.mask, min(limit, max(self.left, LINE_LIMIT)))
 +        self.left -= len(shown)
 +        return _Plain(shown)
 +
@@ -127,16 +127,20 @@
 +        for token, message in dict.fromkeys(one for rule in error.errors.rules for one in rule.errors):
 +            at = token.referenced_by or token
 +            found.append((token.read_from, (at.location[0] + 1, at.location[1] + 1), str(message), at.code))
-+    shown = [""]
++    shown = ""
++    whole = 0
 +    for (path, variable), (line, column), message, code in found[:10]:
 +        place = f"{path} in {variable}" if path and variable else path or variable or "<unknown>"
 +        # Without the tags of markup, and masked in front of that as well: they can stand inside the token.
 +        said = re.sub(r"\[/?[bi]?\]", "", mask.everywhere(message))
-+        shown += [f"{_clean(place, mask, VALUE_LIMIT)}:{line}:{column}", _clean(said, mask, VALUE_LIMIT)]
-+        shown += [_clean(one.strip(), mask, VALUE_LIMIT) for one in code.splitlines()[line - 1 : line]]
-+    if len(found) > 10:
-+        shown.append(f"{len(found) - 10} more")
-+    return "\n".join(shown)
++        lines = [f"{_clean(place, mask, VALUE_LIMIT)}:{line}:{column}", _clean(said, mask, VALUE_LIMIT)]
++        lines += [_clean(one.strip(), mask, VALUE_LIMIT) for one in code.splitlines()[line - 1 : line]]
++        one_mistake = "\n" + "\n".join(lines)
++        if len(shown) + len(one_mistake) > MESSAGE_LIMIT - LINE_LIMIT:  # room for the last line
++            break
++        shown += one_mistake
++        whole += 1
++    return shown if whole == len(found) else f"{shown}\nand {len(found) - whole} more"
 +
 +
 +@contextmanager
