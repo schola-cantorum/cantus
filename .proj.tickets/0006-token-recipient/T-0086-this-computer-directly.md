@@ -2,7 +2,7 @@
 id: T-0086
 title: A server on this computer is asked directly, and localhost means 127.0.0.1 first
 epic: 0006-token-recipient
-status: processing
+status: review
 blocked_by: [T-0085]
 ---
 
@@ -45,3 +45,21 @@ server 在你自己的電腦上時，`cantus tui` 直接連線，不再經過 pr
 - Q3, Q4 and reading 1 are confirmed by the user (`ticket-rules.md`, section 1).
 - A trap: a socket that was reset does not know its peer any more (`ticket-rules.md`, section 3).
 - TR-06 on Windows: a refusal takes 2.0 s, measured on 2026-12-29 (`reports/T-0086/probes/runners.txt`). Over 4 s it goes back to the user.
+- **Contract list** (for T-0089):
+  1. A server on this computer, `localhost` or a loopback address, is asked directly. No proxy setting is asked for, the system's neither, so a broken one stops nothing. (Item 6 of section 4.)
+  2. A proxy that somebody uses on purpose for this computer is passed over; no option brings it back. `ssh -L` in place of `ssh -D`.
+  3. `localhost` is `127.0.0.1`, and `[::1]` only while every attempt of this client there was refused. A connection, any other failure and a deadline there end the way to `[::1]` for this client. No name is looked up. (Item 7.)
+  4. A server on `[::1]` beside another program on `127.0.0.1` needs `http://[::1]:…`; one that moves to `[::1]` needs a new client.
+  5. On Windows, with `localhost` only: a refusal takes 2 s. A server on `[::1]` only: about 2 s for each request (0.7.2: 0.02 s). No server: about 4 s (0.7.2: 2.3 s), about 8 s for a refresh. A `timeout` under 2 s never reaches `[::1]`.
+  6. A request that is on its way to `[::1]` when another of the same client reaches `127.0.0.1` ends in `ConnectError: another request has reached 127.0.0.1`.
+  7. A token and an `http` or `https` URL without a host: `ConnectError: the URL has no host`; no proxy gets a `CONNECT`.
+  8. `localhost.`, `127.1`, `0x7f.0.0.1`, `[::1%lo0]`, the own address in the network and `0.0.0.0` count as another computer: as in 0.7.2, proxies included.
+- **Stage 5 coverage report** (provisional):
+
+  | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
+  |---|---|---|---|---|
+  | `IntrospectionClient` against listeners on `127.0.0.1` and `[::1]`, rows 1 to 3, 5 to 18, 21 | `tests/tui/test_which_server.py` (83) | 28 mutations | AC-01, AC-02 | - |
+  | the rule for this computer, rows 18, 19 | `tests/tui/test_this_machine.py` (22) | 3 mutations | AC-01 (TR-77) | - |
+  | another computer, row 4 | the moved tests of 0.7.2 | 2 mutations | AC-01 (TR-04) | - |
+  | the pages, row 22 | `tests/docs/test_tui_page.py` | 1 mutation | AC-10 | the prose is judged in the reviews |
+  | Windows, row 20 | the job `leaving` | - | AC-16 | runs with the pull request |
