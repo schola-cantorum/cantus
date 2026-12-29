@@ -6,6 +6,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### 🔄 變更 (Changed)
+
+- **安裝頁改為建議 Python 3.13，指令也寫明版本：`uv venv --python 3.13`。** 沒有寫版本時，`uv` 可能選到更新的 Python，例如 3.15，而 `runtime` extra 在那裡裝不起來。3.10 以上仍然都可以用，用 3.10 到 3.12 建好的環境不必重做；但有些相依套件的安全修正不再支援 3.10。
+- **PyPI 上宣告支援的版本加上 Python 3.13。** 完整測試（Linux）、三個系統的安裝測試與相依套件稽核都已在 3.13 通過。3.14 與 3.15 也開始在 CI 上測試，但還沒有宣告支援。
+
 ### 🔒 安全性 (Security)
 
 - **`serve` extra 要求 `h11>=0.16`。** 0.16.0 之前的 `h11` 有已公開的弱點 `CVE-2025-43859`。新安裝的環境本來就會裝到修正過的版本，但先裝過舊版 `h11` 的環境，加裝或升級 `cantus-agent[serve]` 時會原封不動地留著它；現在會一併更新。用 `uv pip list` 或 `pip list` 可以查目前的版本。

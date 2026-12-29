@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 enforcement: manual
 date: 2026-12-29
 ---
@@ -11,7 +11,8 @@ had ended upstream, Colab's public files named 3.13, and somebody who installed 
 covered neither. The user decided six points on 2026-12-26 (`.proj.specs/_reports/python-version-2026-12/`), in place of "3.10
 stays supported" of 2026-12-23. The sixth asks for this principle, flexible on purpose.
 
-This ADR stays `proposed` until the user has answered the question under "First use" and has seen the parts that are marked *proposed*.
+Accepted with the user's answer of 2026-12-29 under "First use". A part that is marked *proposed* is not covered by it: it is a suggestion of this
+file, until the user decides on it.
 
 ## Dropped and recommended (the user's sixth point)
 
@@ -44,10 +45,10 @@ This ADR stays `proposed` until the user has answered the question under "First 
 - **3.14 and 3.15 are not declared.** On 3.14 `pip` gives `runtime` an `outlines` of 2024 that cannot be imported. On 3.15 `uv` stops while it builds
   `outlines-core` (tried on macOS, arm64). v0.8.0 moves `outlines` into an extra of its own and raises the minimum to 3.12: both
   decided, neither done here.
-- **During the term or after it?** The pages recommend "3.11 or newer", so naming 3.13 changes a recommendation. The user's fourth
-  point asks for that as soon as the checks pass, rule 2 asks for no change during a term. The user is asked when the merge of the
-  pages is asked for, and is told that 0.7.2 can rarely crash on leaving `cantus tui` on Linux with 3.13 and whether the repair (T-0080) is
-  released. The answer is written here.
+- **During a term, by the user's explicit choice.** The pages recommended "3.11 or newer", so naming 3.13 changed a recommendation, and rule 2
+  asks for no change during a term. The user was asked on 2026-12-29: 「安裝頁要現在就改成建議 Python 3.13 嗎？」, with rule 2, both
+  options and their costs, and that environments with 3.10 to 3.12 go on working. The answer: 「現在改」. That holds for this one
+  change; rule 2 holds for the later ones.
 
 ## Enforcement
 

@@ -23,7 +23,7 @@ model id 由 provider 決定，而且會隨時間變動。這一頁出現的都�
 
 ## 需求
 
-- Python 3.10 以上；建議 3.11 以上，因為有些相依套件的安全修正不再支援 3.10
+- 建議 Python 3.13，3.10 以上都可以用。用 3.10 到 3.12 建好的環境不必重做，但有些相依套件的安全修正不再支援 3.10。電腦上沒有 3.13 時，`uv` 會自動下載
 - 裝好 [`uv`](https://docs.astral.sh/uv/)：macOS 上用 `brew install uv`，多數系統用 `pipx install uv`，或是走[官方安裝程式](https://docs.astral.sh/uv/getting-started/installation/)
 
 ## 安裝 cantus
@@ -31,7 +31,7 @@ model id 由 provider 決定，而且會隨時間變動。這一頁出現的都�
 先為你的專案建立一個空資料夾，在裡面開終端機，並建立虛擬環境；少了它，`uv pip install` 會停下來，顯示 `No virtual environment found`：
 
 ```bash
-uv venv
+uv venv --python 3.13
 ```
 
 接著啟用它，這個終端機裡的 `python` 和 `cantus` 才會是環境裡的那一份。這份教學裡每開一個新的終端機，都要再啟用一次（Windows 的兩行沒有實測；PowerShell 不肯執行這個 script 時，請改用 cmd）：

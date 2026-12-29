@@ -49,4 +49,4 @@ epic 0001 期間新增的流程決策：
 
 T-0072 新增：
 
-- [ADR-0019](../adr/0019-python-versions.md)：Python 版本何時測試、宣告、建議與移除（proposed，人工把關）。
+- [ADR-0019](../adr/0019-python-versions.md)：Python 版本何時測試、宣告、建議與移除（人工把關）。

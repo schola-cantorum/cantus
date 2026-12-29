@@ -6,7 +6,7 @@ The running example is a canteen helper that quotes prices from a menu.
 
 ## Requirements
 
-- Python 3.10 or newer; 3.11 or newer is recommended, because some dependencies no longer publish security fixes for 3.10
+- Python 3.13 is recommended; 3.10 or newer works. An environment that you made with 3.10 to 3.12 can stay as it is, but some dependencies no longer publish security fixes for 3.10. `uv` downloads 3.13 if your computer does not have it
 - [`uv`](https://docs.astral.sh/uv/) installed — `brew install uv` on macOS, `pipx install uv` on most systems, or the [official installer](https://docs.astral.sh/uv/getting-started/installation/)
 
 ## Install cantus
@@ -14,7 +14,7 @@ The running example is a canteen helper that quotes prices from a menu.
 Create an empty folder for your project and open a terminal in it. Create a virtual environment there; without one, `uv pip install` stops with `No virtual environment found`:
 
 ```bash
-uv venv
+uv venv --python 3.13
 ```
 
 Activate it, so that `python` and `cantus` in this terminal are the ones inside it. Do this again in every new terminal you open for this walkthrough (the Windows lines were not tested; if PowerShell refuses to run the script, use cmd):
