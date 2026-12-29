@@ -189,7 +189,7 @@ curl "https://api.telegram.org/bot${BOT_TOKEN}/deleteWebhook"
 ## 9. 常見地雷
 
 - **`setWebhook` 回報和 HTTPS 或 SSL 有關的錯誤**：Telegram 規定 webhook 一定要走 HTTPS。Cloudflare Tunnel 預設就是 HTTPS，所以這通常代表你不小心把 URL 填成了 `http://...`。
-- **bot 完全沒反應**：去 `https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo` 看一下 `last_error_date` / `last_error_message`。訊息裡如果有 `401`，就是 `secret_token` 對不上。
+- **bot 完全沒反應**：去 `https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo` 看一下 `last_error_date` / `last_error_message`。`last_error_message` 裡如果有 `401`，就是 `secret_token` 對不上。
 - **`One message got no reply: ...`**：bot 會繼續跑，但不會再重試這則訊息。`ChannelSendError` 代表 Telegram 對這個回覆回了錯誤，常見的原因：bot token 設錯、使用者封鎖了 bot，或是回覆是空的或太長。自我測試不會檢查 bot token。名稱裡有 `Connect` 或 `Timeout` 時，通常是連不到 Telegram，或是連不到你的 `answer()` 呼叫的模型或服務，也可能是對方太久沒有回應。其他名稱多半是你自己的程式出錯：先停掉 bot，在同一個終端機裡照第 4 步單獨呼叫 `answer()`，並換成出錯的那句話。這一行只印出錯誤的種類，因為完整內容可能含有 secret。
 - **bot token 出現在 log 裡**：Telegram 的網址裡就有這個 token。cantus 不會把它印出來，但如果你把整個程式的 log 等級開到 `INFO`，例如 `logging.basicConfig(level=logging.INFO)`，HTTP 函式庫就會印。請讓等級維持在 `WARNING`。
 

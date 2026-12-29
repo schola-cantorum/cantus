@@ -57,9 +57,9 @@ agent: students write the handling of messages. The form is interim. The later o
 
 - Test plan: `.proj.specs/0000-maintenance/reports/T-0081/test-plan.md`.
 - Stage 6, with a departure from the settled plan about Discord's slash commands: `stage6.md` beside the test plan.
-- For whoever keeps OPEN-QUESTIONS.md: OQ-026's K10 has to be read again (test plan, "Not settled by this plan").
-- Stage 8 (2026-12-29), the scripts and `curl` blocks as they stand on the pages at `6a1dfcc`, run outside the checkout with the
-  published `cantus-agent[serve]` 0.7.2 against fake platforms on loopback, 56 tests each time, no failure (macOS: three runs on `fc7914b` and one on `6a1dfcc`; Linux: three on `6a1dfcc`):
+- OQ-026's K10: the user has read its condition as met and accepted the risk (2026-12-29); T-0079 records it there.
+- Stage 8 (2026-12-29), the scripts and `curl` blocks as they stand on the pages at `50239c7`, run outside the checkout with the
+  published `cantus-agent[serve]` 0.7.2 against fake platforms on loopback, 72 tests each time, no failure (macOS: one run, Linux: three):
 
   | System | Python | uvicorn | FastAPI | httpx | websockets |
   |---|---|---|---|---|---|
@@ -67,10 +67,11 @@ agent: students write the handling of messages. The form is interim. The later o
   | macOS arm64 | 3.10.19 | 0.54.0 | 0.162.5 | 0.29.0 | 16.1.1 |
   | Linux container, arm64 | 3.12.16 | 0.58.0 | 0.170.1 | 0.29.0 | 17.4 |
 
-  In these runs Discord's bot runs without a starter. One earlier run on Linux failed on the port in use for Discord; the test was corrected (`stage6.md`, fourth and fifth review).
-  By hand, LINE, Python 3.13 and 3.10: Ctrl-C while `answer()` works, once and twice: status 0 after the answer, no traceback, no reply.
+  Discord's bot runs without a starter there. The commit after `50239c7` changes a sentence on two pages in each language, no script and no command. Earlier versions had more
+  runs; one on Linux failed on the port in use for Discord, and the test was corrected (`stage6.md`, fourth and fifth review).
+  By hand, LINE, Python 3.13 and 3.10, before the change of the worker's `try`: Ctrl-C while `answer()` works, once and twice: status 0 after the answer, no traceback, no reply.
 - **Not run:** LINE, Telegram, Discord or Google Chat itself; Windows (the committee's change 6: the pages say so); a real tunnel; a real
   agent in `answer()`.
 - Accepted costs: the tests add about 16 s to a run of `tests/docs` on this computer.
-- The console steps of LINE, Telegram and Discord were compared with the platforms' public documentation, by reading only (`stage6.md`, last section). Google Chat's were not.
+- The console steps of LINE, Telegram and Discord were compared with the platforms' public documentation, by reading only (`stage6.md`, "Verification by the coordinating session"). Google Chat's were not.
 - ADR-0003 has a dated note on how these pages are tested.

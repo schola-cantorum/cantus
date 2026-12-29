@@ -30,7 +30,7 @@ The script was tried on macOS and Linux against a stand-in for Discord on the sa
    - Under **Default Install Settings**, for **Guild Install**, add the scope `bot`. A **Permissions** menu appears; select `View Channels`, `Send Messages` and `Read Message History`.
    - Copy the install link, open it in your browser, select **Add to server**, choose your test server and follow the prompt to its end.
 
-The way through the portal follows [Discord's documentation](https://docs.discord.com/developers/quick-start/getting-started) as read on 2026-12-29. It was not clicked through.
+The way through the portal follows [Discord's documentation](https://docs.discord.com/developers/quick-start/getting-started) as read on 2026-12-29. It was not clicked through, so a button may have another name.
 
 ## 2. Put the secrets in your shell (**not** in source)
 

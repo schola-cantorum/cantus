@@ -144,7 +144,7 @@ One fresh `harness-reviewer`, `374a99b..1ec2e16`: no high, 4 medium, 15 low. Fix
 | M1, L15 | no stage 8 and no coverage for the changed script | run again on the last version, see the ticket; the table is renewed |
 | M2 | the table names pages that the reviewer was not given (Discord: Gateway, OAuth2, Receiving and Responding; Telegram: webhook guide, `sendMessage`) | they were fetched and searched; the table says so now |
 | M3 | "the same login" can be read as the way of logging in | fixed: the same account |
-| M4 | no way in for the Business ID; no word on a first provider | fixed. LINE's page does not say how a new provider is made, the box on the step covers it |
+| M4 | no way in for the Business ID; no word on a first provider | fixed. LINE's page does not say how a new provider is made; the paragraph before the step says that it was not clicked through |
 | L1, L2, L4 | Admin role; **Edit**; "before your bot" | fixed |
 | L3, L7, L8 | which steps come from documentation; two more quotes that it does not have | fixed on the three pages |
 | L5, L6 | Telegram: remove and add; Discord: Installation Contexts, the end of the prompt | fixed |
@@ -152,3 +152,9 @@ One fresh `harness-reviewer`, `374a99b..1ec2e16`: no high, 4 medium, 15 low. Fix
 | L10 | `answer()` that raises `StopIteration` may stop the worker on Python 3.10 and 3.11 | dropped: not run, rare in such a function, the same on the three pages; Python 3.12 and later turn it into another error |
 | L11, L12, L13 | tests too narrow: LINE's step, links, names of another channel | fixed |
 | L14 | the search for a promised reply is narrow | dropped: the sentence "There is no reply" is required, so such a page would contradict itself |
+
+## Last review of the fixes
+
+One fresh `harness-reviewer`, `1ec2e16..50239c7`: no high, no medium, 4 low. Two were wording and are fixed in the commit after `50239c7`: Telegram's page names the field
+`last_error_message`, Discord's says that a button may have another name. They change no statement about behaviour, so they were not reviewed again. The other two were these records.
+With it the fixes of this ticket had seven reviews.

@@ -30,7 +30,7 @@ cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。�
    - 在 **Default Install Settings** 的 **Guild Install** 加上 `bot` 這個 scope。這時會出現 **Permissions** 選單，請選 `View Channels`、`Send Messages`、`Read Message History`。
    - 複製 install link，貼到瀏覽器打開，選 **Add to server**，再選你的測試伺服器，照畫面做到最後。
 
-在 portal 裡的操作順序是照 [Discord 的文件](https://docs.discord.com/developers/quick-start/getting-started)（英文）寫的，查閱日期是 2026-12-29。我們沒有實際點過。
+在 portal 裡的操作順序是照 [Discord 的文件](https://docs.discord.com/developers/quick-start/getting-started)（英文）寫的，查閱日期是 2026-12-29。我們沒有實際點過，所以按鈕的名稱可能不一樣。
 
 ## 2. 把 secrets 放進 shell（**不要**寫進 source）
 

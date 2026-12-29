@@ -189,7 +189,7 @@ Message your bot at `@<your_bot_username>` from the Telegram app. Within a few s
 ## 9. Common pitfalls
 
 - **`setWebhook` returns an error about HTTPS or SSL**: Telegram requires HTTPS for webhooks. Cloudflare Tunnel is HTTPS by default, so this usually means you accidentally filled in `http://...`.
-- **The bot doesn't respond at all**: check `https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo` for `last_error_date` / `last_error_message`. If the message mentions `401`, the `secret_token` doesn't match.
+- **The bot doesn't respond at all**: check `https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo` for `last_error_date` / `last_error_message`. If `last_error_message` mentions `401`, the `secret_token` doesn't match.
 - **`One message got no reply: ...`**: the bot goes on, but it does not try this message again. `ChannelSendError` means that Telegram answered the reply with an error: usually the bot token is wrong, the user blocked the bot, or the reply is empty or too long. The self-test does not check the bot token. A name with `Connect` or `Timeout` in it usually means that Telegram, or the model or service that your `answer()` calls, could not be reached or took too long. Any other name is most likely an error in your own code: stop the bot, and in the same terminal call your `answer()` as in step 4, with the text that failed. The line names only the kind of error, because the full text can hold a secret.
 - **Your bot token shows up in the log**: Telegram's address contains the token. cantus does not print it, but the HTTP library does once you switch on logging at level `INFO` for the whole program, for example with `logging.basicConfig(level=logging.INFO)`. Leave the level at `WARNING`.
 

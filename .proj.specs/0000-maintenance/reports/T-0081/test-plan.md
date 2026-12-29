@@ -99,12 +99,12 @@ Added on 2026-12-29 at the request of the coordinating session, after it had ver
 row 11, Google Chat's step 8 promises no reply (G); and, as rows of their own, LINE's step 1 (R), the desktop quickstart's sentence on webhooks (R) and the variable
 names on the four pages (G).
 
-## Not settled by this plan
+## Settled by the user, not by this plan
 
-**OQ-026, K10** (a student's route without `require_auth` answers remote requests) reopens when "cantus offers a way to
-run a student's agent or worker in the server". By the letter these pages come close. Proposed reading: not met,
-because the script adds no route and cantus gains no entry; the pages say that a route the student adds needs
-`Depends(require_auth)`. The condition and its readings are the user's. The committee's members read it as met 3 to 2; the coordinating session has put it to the user. The pages say nothing about it beyond that sentence.
+**OQ-026, K10** (a student's route without `require_auth` answers remote requests) reopens when "cantus offers a way to run a student's agent or
+worker in the server". This plan had proposed to read it as not met; the committee's members read it as met, 3 to 2. **Answered by the user on 2026-12-29**
+(「核准合入，九題都照建議」, relayed by the coordinating session): the condition is met, the risk was looked at again and is accepted. T-0079 writes that into
+OQ-026. The pages keep the sentence that a route the student adds needs `Depends(require_auth)`.
 
 ## What was tried before this plan (2026-12-29, macOS arm64, local)
 
@@ -126,13 +126,13 @@ Not tried: Windows, Linux, a real platform, a real tunnel, a real agent in `answ
 
 # Coverage report
 
-On `6a1dfcc`, 56 tests in `tests/docs/test_channel_pages.py`. Mutations: `mutations.txt`, 29 run, 29 caught, every control clean.
+On `50239c7`, 72 tests in `tests/docs/test_channel_pages.py`. Mutations: `mutations.txt`, 34 run, 34 caught, every control clean.
 
 | Row | Tests | Measured coverage | Criterion | Uncovered, and why |
 |---|---|---|---|---|
 | 1 | 2 | red first: no block `# bot.py` on the page | 1 | images and stickers are skipped, not answered |
 | 2 | 3 | mutation on three pages: Ctrl-C not caught | 2 | Windows. An earlier run was vacuous, see `stage6.md`, L12 |
-| 3 | 9 | mutations: errors not caught (three pages), `repr(error)` printed (three), the filter outside the `try` (LINE, Telegram) | 2 | LINE's list of events itself is read outside the `try` (L11) |
+| 3 | 10 | red first: LINE's list of events that cannot be read; mutations: errors not caught (three pages), `repr(error)` printed (three), the filter outside the `try` (LINE, Telegram), the list outside the `try` | 2 | `StopIteration` from `answer()` on Python 3.10 and 3.11 (`stage6.md`, L10 of the review after the verification) |
 | 4 | 3 | mutation on three pages: no thread | 2 | |
 | 5 | 8 | mutations on three pages: `Settings()` without the mode; the server started as a task | 3 | a refused non-loopback host: `serve()` checks it, and its own tests cover it |
 | 6 | 5 | red first: the made-up message reached the platform | 4 | |
@@ -140,6 +140,9 @@ On `6a1dfcc`, 56 tests in `tests/docs/test_channel_pages.py`. Mutations: `mutati
 | 8 | 8 | red first; mutation: LINE's sentence on the Telegram page | 5 | |
 | 9 | 2 | red first; mutations: answers bots too; another callback address | 1, 6 | Discord itself |
 | 10 | 2 | mutations in `cantus/`: the payload wrapped; an app set on Google Chat's channel | 6 | "`send()` has no form for the later reply" |
-| 11 | 4 | red first, for Discord twice (the departure) | 6 | |
+| 11 | 6 | red first, for Discord twice (the departure); mutation: Google Chat's step 8 promises a reply | 6 | |
 | 12 | 4 | mutation on every page | 8 | prose: row 13 |
-| 13 | - | stage 6, both axes and five reviews of the fixes | 5, 6, 7 | |
+| 13 | - | stage 6, both axes and seven reviews of the fixes | 5, 6, 7 | |
+| LINE's step 1 | 2 | red first; mutation: the channel is made in the console | - | whether the steps work: nobody clicked through them |
+| desktop quickstart, webhooks | 3 | red first; mutation: hands the URL to a webhook | - | |
+| variable names | 8 | mutation: a misspelt name | - | |

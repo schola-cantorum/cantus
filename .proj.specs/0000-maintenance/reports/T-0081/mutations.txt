@@ -1,31 +1,36 @@
-# On fc7914b (row 5: on 6a1dfcc, which changed its test), checkout, Python 3.13.11, websockets 14.2, macOS arm64, 2026-12-29. Each line: the mutation | control | mutant | first error.
+# On 50239c7, checkout, Python 3.13.11, websockets 14.2, macOS arm64, 2026-12-29. Each line: the mutation | control | mutant | first error.
 # The waiting time for a reply was cut from 20 s to 6 s for this run.
-CAUGHT row 10: Discord's payload is wrapped | 1 passed, 55 deselected -> 1 failed, 55 deselected | AssertionError: it works now: correct docs/site/channels/discord.md and its zh-tw version
-CAUGHT row 10: Google Chat's channel has an app | 1 passed, 55 deselected -> 1 failed, 55 deselected | AssertionError: it works now: correct docs/site/channels/google-chat.md and its zh-tw version
-CAUGHT row 12, discord: another number in the zh-tw script | 1 passed, 55 deselected -> 1 failed, 55 deselected | assert ["block 0, to...NUMBER '0.2'"] == []
-CAUGHT row 12, google-chat: another zh-tw command | 1 passed, 55 deselected -> 1 failed, 55 deselected | AssertionError: assert ['shell fence...omment lines'] == []
-CAUGHT row 12, line: another number in the zh-tw script | 1 passed, 55 deselected -> 1 failed, 55 deselected | assert ["block 0, to...NUMBER '0.2'"] == []
-CAUGHT row 12, telegram: another number in the zh-tw script | 1 passed, 55 deselected -> 1 failed, 55 deselected | assert ["block 0, to...NUMBER '0.2'"] == []
-CAUGHT row 2, discord: Ctrl-C is not caught | 1 passed, 55 deselected -> 1 failed, 55 deselected | AssertionError: INFO:     Started server process [28794]
-CAUGHT row 2, line: Ctrl-C is not caught | 1 passed, 55 deselected -> 1 failed, 55 deselected | AssertionError: INFO:     Started server process [26510]
-CAUGHT row 2, telegram: Ctrl-C is not caught | 1 passed, 55 deselected -> 1 failed, 55 deselected | AssertionError: INFO:     Started server process [26512]
-CAUGHT row 3, discord: errors are not caught | 3 passed, 53 deselected -> 3 failed, 53 deselected | AssertionError: no reply reached discord.com in 6 s; []
-CAUGHT row 3, discord: repr(error) is printed | 3 passed, 53 deselected -> 3 failed, 53 deselected | AssertionError: assert 'One message got no reply: ChannelSendError\n' in 'INFO:     Started server 
-CAUGHT row 3, line: errors are not caught | 3 passed, 53 deselected -> 3 failed, 53 deselected | AssertionError: no reply reached api.line.me in 6 s; []
-CAUGHT row 3, line: repr(error) is printed | 3 passed, 53 deselected -> 3 failed, 53 deselected | AssertionError: assert 'One message got no reply: ChannelSendError\n' in 'INFO:     Started server pro
-CAUGHT row 3, line: the filter stands outside the try | 3 passed, 53 deselected -> 1 failed, 2 passed, 53 deselected | AssertionError: no reply reached api.line.me in 6 s; []
-CAUGHT row 3, telegram: errors are not caught | 3 passed, 53 deselected -> 3 failed, 53 deselected | AssertionError: no reply reached api.telegram.org in 6 s; []
-CAUGHT row 3, telegram: repr(error) is printed | 3 passed, 53 deselected -> 3 failed, 53 deselected | AssertionError: assert 'One message got no reply: ChannelSendError\n' in 'INFO:     Started server
-CAUGHT row 3, telegram: the filter stands outside the try | 3 passed, 53 deselected -> 1 failed, 2 passed, 53 deselected | AssertionError: no reply reached api.telegram.org in 6 s; []
-CAUGHT row 4, discord: no thread | 1 passed, 55 deselected -> 1 failed, 55 deselected | AssertionError: the server is up and does not answer
-CAUGHT row 4, line: no thread | 1 passed, 55 deselected -> 1 failed, 55 deselected | AssertionError: the server is up and does not answer
-CAUGHT row 4, telegram: no thread | 1 passed, 55 deselected -> 1 failed, 55 deselected | AssertionError: the server is up and does not answer
-CAUGHT row 5, discord: Settings() without the mode | 1 passed, 55 deselected -> 1 failed, 55 deselected | AssertionError: the process did not end
-CAUGHT row 5, discord: the server is started as a task | 1 passed, 55 deselected -> 1 failed, 55 deselected | AssertionError: INFO:     Started server process
-CAUGHT row 5, line: Settings() without the mode | 2 passed, 54 deselected -> 2 failed, 54 deselected | AssertionError: the process did not end
-CAUGHT row 5, line: the server is started as a task | 1 passed, 55 deselected -> 1 failed, 55 deselected | AssertionError: INFO:     Started server process [29799]
-CAUGHT row 5, telegram: Settings() without the mode | 2 passed, 54 deselected -> 2 failed, 54 deselected | AssertionError: the process did not end
-CAUGHT row 5, telegram: the server is started as a task | 1 passed, 55 deselected -> 1 failed, 55 deselected | AssertionError: INFO:     Started server process [28065]
-CAUGHT row 8, telegram: LINE's sentence | 1 passed, 55 deselected -> 1 failed, 55 deselected | AssertionError: that is LINE's issue: Telegram's header is checked first
-CAUGHT row 9, discord: another callback address | 1 passed, 55 deselected -> 1 failed, 55 deselected | AssertionError: assert 'POST /api/v1...swer HTTP/1.1' == 'POST /api/v1...back HTTP/1.1'
-CAUGHT row 9, discord: answers bots too | 1 passed, 55 deselected -> 1 failed, 55 deselected | AssertionError: assert ['echo: echo', 'echo: one'] == ['echo: one', 'echo: two']
+CAUGHT platforms: LINE creates channels in the console | 1 passed, 71 deselected -> 1 failed, 71 deselected | AssertionError: the Developers Console has not done that since 2024-09-04
+CAUGHT quickstart: hands the URL to a webhook | 2 passed, 70 deselected -> 1 failed, 1 passed, 70 deselected | AssertionError: assert None
+CAUGHT row 10: Discord's payload is wrapped | 1 passed, 71 deselected -> 1 failed, 71 deselected | AssertionError: it works now: correct docs/site/channels/discord.md and its zh-tw version
+CAUGHT row 10: Google Chat's channel has an app | 1 passed, 71 deselected -> 1 failed, 71 deselected | AssertionError: it works now: correct docs/site/channels/google-chat.md and its zh-tw version
+CAUGHT row 11, google-chat: promises a reply | 1 passed, 71 deselected -> 1 failed, 71 deselected | AssertionError: assert not <re.Match object; span=(390, 401), match='bot replies'>
+CAUGHT row 12, discord: another number in the zh-tw script | 1 passed, 71 deselected -> 1 failed, 71 deselected | assert ["block 0, to...NUMBER '0.2'"] == []
+CAUGHT row 12, google-chat: another zh-tw command | 1 passed, 71 deselected -> 1 failed, 71 deselected | AssertionError: assert ['shell fence...omment lines'] == []
+CAUGHT row 12, line: another number in the zh-tw script | 1 passed, 71 deselected -> 1 failed, 71 deselected | assert ["block 0, to...NUMBER '0.2'"] == []
+CAUGHT row 12, telegram: another number in the zh-tw script | 1 passed, 71 deselected -> 1 failed, 71 deselected | assert ["block 0, to...NUMBER '0.2'"] == []
+CAUGHT row 2, discord: Ctrl-C is not caught | 1 passed, 71 deselected -> 1 failed, 71 deselected | AssertionError: INFO:     Started server process [89009]
+CAUGHT row 2, line: Ctrl-C is not caught | 1 passed, 71 deselected -> 1 failed, 71 deselected | AssertionError: INFO:     Started server process [83111]
+CAUGHT row 2, telegram: Ctrl-C is not caught | 1 passed, 71 deselected -> 1 failed, 71 deselected | AssertionError: INFO:     Started server process [83147]
+CAUGHT row 3, discord: errors are not caught | 3 passed, 69 deselected -> 3 failed, 69 deselected | AssertionError: no reply reached discord.com in 6 s; []
+CAUGHT row 3, discord: repr(error) is printed | 3 passed, 69 deselected -> 3 failed, 69 deselected | AssertionError: assert 'One message got no reply: ChannelSendError\n' in 'INFO:     Started server 
+CAUGHT row 3, line: a list that cannot be read is not caught | 1 passed, 71 deselected -> 1 failed, 71 deselected | AssertionError: no reply reached api.line.me in 6 s; []
+CAUGHT row 3, line: errors are not caught | 4 passed, 68 deselected -> 4 failed, 68 deselected | AssertionError: no reply reached api.line.me in 6 s; []
+CAUGHT row 3, line: repr(error) is printed | 4 passed, 68 deselected -> 3 failed, 1 passed, 68 deselected | AssertionError: assert 'One message got no reply: ChannelSendError\n' in 'INFO:     Started 
+CAUGHT row 3, line: the filter stands outside the inner try | 3 passed, 69 deselected -> 1 failed, 2 passed, 69 deselected | AssertionError: no reply reached api.line.me in 6 s; []
+CAUGHT row 3, telegram: errors are not caught | 3 passed, 69 deselected -> 3 failed, 69 deselected | AssertionError: no reply reached api.telegram.org in 6 s; []
+CAUGHT row 3, telegram: repr(error) is printed | 3 passed, 69 deselected -> 3 failed, 69 deselected | AssertionError: assert 'One message got no reply: ChannelSendError\n' in 'INFO:     Started server
+CAUGHT row 3, telegram: the filter stands outside the try | 3 passed, 69 deselected -> 1 failed, 2 passed, 69 deselected | AssertionError: no reply reached api.telegram.org in 6 s; []
+CAUGHT row 4, discord: no thread | 1 passed, 71 deselected -> 1 failed, 71 deselected | AssertionError: the server is up and does not answer
+CAUGHT row 4, line: no thread | 1 passed, 71 deselected -> 1 failed, 71 deselected | AssertionError: the server is up and does not answer
+CAUGHT row 4, telegram: no thread | 1 passed, 71 deselected -> 1 failed, 71 deselected | AssertionError: the server is up and does not answer
+CAUGHT row 5, discord: Settings() without the mode | 1 passed, 71 deselected -> 1 failed, 71 deselected | AssertionError: the process did not end
+CAUGHT row 5, discord: the server is started as a task | 1 passed, 71 deselected -> 1 failed, 71 deselected | AssertionError: INFO:     Started server process [91725]
+CAUGHT row 5, line: Settings() without the mode | 2 passed, 70 deselected -> 2 failed, 70 deselected | AssertionError: the process did not end
+CAUGHT row 5, line: the server is started as a task | 1 passed, 71 deselected -> 1 failed, 71 deselected | AssertionError: INFO:     Started server process [91261]
+CAUGHT row 5, telegram: Settings() without the mode | 2 passed, 70 deselected -> 2 failed, 70 deselected | AssertionError: the process did not end
+CAUGHT row 5, telegram: the server is started as a task | 1 passed, 71 deselected -> 1 failed, 71 deselected | AssertionError: INFO:     Started server process [89016]
+CAUGHT row 8, telegram: LINE's sentence | 1 passed, 71 deselected -> 1 failed, 71 deselected | AssertionError: that is LINE's issue: Telegram's header is checked first
+CAUGHT row 9, discord: another callback address | 1 passed, 71 deselected -> 1 failed, 71 deselected | AssertionError: assert 'POST /api/v1...swer HTTP/1.1' == 'POST /api/v1...back HTTP/1.1'
+CAUGHT row 9, discord: answers bots too | 1 passed, 71 deselected -> 1 failed, 71 deselected | AssertionError: assert ['echo: echo', 'echo: one'] == ['echo: one', 'echo: two']
+CAUGHT variables: a misspelt name | 1 passed, 71 deselected -> 1 failed, 71 deselected | AssertionError: assert False
