@@ -36,8 +36,10 @@ jobs:
           python-version: "3.12"
 
       # For pypi: X.Y.Z, on the tag v and that version, however the run was
-      # started. To repeat a release by hand:
+      # started. To repeat a release of which nothing is on PyPI yet:
       #   gh workflow run release.yml --ref v0.8.0 -f target=pypi
+      # GitHub takes this file from the ref of the run: a tag or a branch from
+      # before T-0093 has no check, there only the approval of `pypi` is left.
       # GitHub sets GITHUB_REF_TYPE and GITHUB_REF_NAME for every step.
       - name: Check the version and the tag
         env:
@@ -53,14 +55,14 @@ jobs:
               version = tomllib.load(file)["project"].get("version")
           names = ("TARGET", "GITHUB_REF_TYPE", "GITHUB_REF_NAME")
           target, kind, ref = (os.environ.get(name, "") for name in names)
-          print(f"target {target!r}, version {version!r}, on the {kind} {ref!r}")
+          print(f"target {target!r}, version {version!r}, on the {kind} {ref!r}", flush=True)
           if target == "testpypi":
               sys.exit()
           if target != "pypi":
               sys.exit("The target is neither pypi nor testpypi.")
           number = "(0|[1-9][0-9]*)"
           if not re.fullmatch(rf"{number}\.{number}\.{number}", str(version)):
-              sys.exit("For PyPI the version in pyproject.toml has to be X.Y.Z.")
+              sys.exit(f"For PyPI the version in pyproject.toml has to be X.Y.Z, not {version!r}.")
           if (kind, ref) != ("tag", f"v{version}"):
               sys.exit(f"For PyPI the run has to stand on the tag v{version}, not on the {kind} {ref!r}.")
           PY

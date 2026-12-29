@@ -9,7 +9,8 @@ These tests assert observable facts about the repository's own configuration and
 documentation. They say nothing about how the underlying tools behave: running
 the linter in CI is the check on the linter, not this module's job. They must
 therefore pass regardless of which lint findings happen to exist today. Where a
-workflow step itself decides (the audit, the count of the memory tests), a test
+workflow step itself decides (the audit, the count of the memory tests, the
+version of a release), a test
 runs the step's shell on made-up input (T-0072).
 
 Feature: unimplemented-guardrails (see .proj.specs/_legacy/unimplemented-guardrails.md)
@@ -542,26 +543,34 @@ def _version_check() -> dict:
 def test_a_release_is_checked_before_the_approval_and_the_build() -> None:
     """`version` comes first and holds nothing that could publish. An environment asks for its
     approval before the job starts, so a step inside `publish` would come too late."""
-    check, publish = _job("release.yml", "version"), _job("release.yml", "publish")
+    workflow = _load_workflow("release.yml")
+    assert set(workflow["jobs"]) == {"version", "publish"}, "a third job could publish without the check"
+    assert not {"env", "defaults"} & set(workflow), "they could change how the check runs"
+    check, publish = workflow["jobs"]["version"], workflow["jobs"]["publish"]
 
     assert publish["needs"] == "version"
     for job in (check, publish):  # `if: always()` would run a job although the one before it failed
         assert not {"if", "continue-on-error"} & set(job)
     assert check["permissions"] == _READ_ONLY_CONTENTS and "environment" not in check
     assert _every_step_runs_and_counts(check)
-    assert [step.get("name") for step in check["steps"]] == ["Checkout source", "Set up Python", _VERSION_CHECK]
-
+    assert not {"env", "defaults"} & set(check) and check["runs-on"] == "ubuntu-latest"
+    used = [step["uses"].partition("@")[0] for step in check["steps"] if "uses" in step]
     step = _version_check()
-    assert step["env"] == {"TARGET": _RELEASE_TARGET}
+    assert used == ["actions/checkout", "actions/setup-python"] and _run_steps(check) == [step["run"]], (
+        "`version` only checks: whatever builds or uploads belongs into `publish`"
+    )
+
+    assert set(step) == {"name", "env", "run"} and step["env"] == {"TARGET": _RELEASE_TARGET}
     assert "${{" not in step["run"], "the ref is read from the environment, not written into the script"
     assert publish["environment"] == _RELEASE_TARGET
     assert all(_RELEASE_TARGET in job["name"] for job in (check, publish))
 
 
-def test_a_release_builds_the_commit_that_was_checked() -> None:
+def test_neither_release_job_names_another_commit() -> None:
+    """actions/checkout then takes the ref of the run, and stops when its tag has moved since."""
     for name in ("version", "publish"):
         [(_, checkout)] = _checkout_steps({"jobs": {name: _job("release.yml", name)}})
-        assert checkout["with"] == {"persist-credentials": False}, "another `ref` would be another commit"
+        assert not {"ref", "repository"} & set(checkout["with"]), f"'{name}' checks out something else"
 
 
 def test_only_the_target_pypi_uploads_to_pypi() -> None:
@@ -572,7 +581,7 @@ def test_only_the_target_pypi_uploads_to_pypi() -> None:
             "github.event_name == 'workflow_dispatch' && inputs.target == 'testpypi'",
             {"repository-url": "https://test.pypi.org/legacy/"},
         ),
-    ]
+    ], "read both conditions again before you change this list: a version on PyPI cannot be replaced"
 
 
 def _check_version(folder: Path, version: str | None, **run: str) -> subprocess.CompletedProcess:
@@ -590,8 +599,9 @@ def _check_version(folder: Path, version: str | None, **run: str) -> subprocess.
     )
 
 
-def _on(kind: str, name: str, target: str = "pypi") -> dict[str, str]:
-    return {"TARGET": target, "GITHUB_REF_TYPE": kind, "GITHUB_REF_NAME": name}
+def _on(kind: str | None, name: str | None, target: str = "pypi") -> dict[str, str]:
+    run = {"TARGET": target, "GITHUB_REF_TYPE": kind, "GITHUB_REF_NAME": name}
+    return {key: value for key, value in run.items() if value is not None}
 
 
 _in_bash = pytest.mark.skipif(sys.platform == "win32", reason="the step runs in bash on Linux")
@@ -613,7 +623,9 @@ def test_a_release_on_its_own_tag_goes_on(tmp_path: Path, version: str) -> None:
 def test_a_version_that_is_no_release_does_not_reach_pypi(tmp_path: Path, version: str | None) -> None:
     done = _check_version(tmp_path, version, **_on("tag", f"v{version}"))
     assert done.returncode != 0
-    assert "has to be X.Y.Z" in done.stderr and repr(version) in done.stdout
+    assert f"has to be X.Y.Z, not {version!r}" in done.stderr
+    # The step writes the form out. When tests/version_form.py takes a new form, this asks what PyPI gets.
+    assert not is_release_or_dev(str(version)) or ".dev" in str(version)
 
 
 @_in_bash
@@ -627,12 +639,15 @@ def test_a_version_that_is_no_release_does_not_reach_pypi(tmp_path: Path, versio
         ("branch", "v0.8.0"),
         ("branch", "main"),
         ("", ""),
+        (None, None),
     ],
 )
-def test_a_run_for_pypi_stands_on_the_tag_of_the_version(tmp_path: Path, kind: str, name: str) -> None:
+def test_a_run_for_pypi_stands_on_the_tag_of_the_version(
+    tmp_path: Path, kind: str | None, name: str | None
+) -> None:
     done = _check_version(tmp_path, "0.8.0", **_on(kind, name))
     assert done.returncode != 0
-    assert "the tag v0.8.0" in done.stderr and repr(name) in done.stderr
+    assert "the tag v0.8.0" in done.stderr and repr(name or "") in done.stderr
 
 
 @_in_bash
@@ -647,7 +662,8 @@ def test_a_trial_on_testpypi_takes_any_version_and_ref(tmp_path: Path) -> None:
 @pytest.mark.parametrize("text", ["v0.8.0;touch made", "$(touch made)", "`touch made`", "v0.8.0\ntouch made"])
 def test_a_tag_is_data_and_is_not_run(tmp_path: Path, text: str) -> None:
     for version, name in (("0.8.0", text), (text, f"v{text}")):
-        assert _check_version(tmp_path, version, **_on("tag", name)).returncode != 0
+        done = _check_version(tmp_path, version, **_on("tag", name))
+        assert done.returncode == 1 and repr(text) in done.stderr, done.stderr
         assert not (tmp_path / "made").exists()
 
 

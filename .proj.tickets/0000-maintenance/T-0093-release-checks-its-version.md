@@ -2,9 +2,9 @@
 id: T-0093
 title: The release workflow checks the version before it builds
 epic: 0000-maintenance
-status: processing
+status: review
 blocked_by: [T-0072]
-lightweight_reason: One step in release.yml and its tests; no change to cantus/ runtime behaviour or public API. Stage 7 runs, because a workflow changes.
+lightweight_reason: One small job in release.yml and its tests; no change to cantus/ runtime behaviour or public API. Stage 7 runs, because a workflow changes.
 ---
 
 ## Context
@@ -15,7 +15,7 @@ sent to PyPI. A version on PyPI cannot be replaced. The ticket comes after T-007
 
 ## Deliverable
 
-A step in `release.yml` before the build:
+A job in `release.yml` before the one that builds:
 
 1. for the target `pypi`, the version in `pyproject.toml` is a plain `X.Y.Z`;
 2. for the target `pypi`, the run stands on the tag `v` and that version, however it was started (settled by the committee, A2);
@@ -26,7 +26,8 @@ T-0082 does not block this ticket.
 
 ## Acceptance criteria
 
-- A development version, a branch, a wrong tag or a tag without `v` stops every run for `pypi`, before the approval is asked for and before anything is built. The log says why.
+- A development version, a branch, a wrong tag or a tag without `v` stops every run for `pypi`, before the approval is asked for and before anything is built. The log says why. (GitHub takes the workflow from the ref of the run: a
+  tag or branch from before this ticket has no check.)
 - A run for TestPyPI is not stopped by the version.
 - The step itself is run in the tests, with each of these cases.
 - Stage 7 is recorded.

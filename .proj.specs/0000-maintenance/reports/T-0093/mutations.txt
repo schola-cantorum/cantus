@@ -1,0 +1,60 @@
+# T-0093 mutations, 2026-12-29, tests/test_guardrail_config.py in a copy of HEAD, Python 3.12.12, macOS, commit 6c8a095
+control | 123 passed in 6.96s
+1 publish does not wait | 1 failed, 122 passed in 6.31s
+    failed: test_a_release_is_checked_before_the_approval_and_the_build
+1 publish runs always | 1 failed, 122 passed in 5.96s
+    failed: test_a_release_is_checked_before_the_approval_and_the_build
+1 version job left out | 1 failed, 122 passed in 5.64s
+    failed: test_a_release_is_checked_before_the_approval_and_the_build
+1 version job may fail | 1 failed, 122 passed in 6.19s
+    failed: test_a_release_is_checked_before_the_approval_and_the_build
+1 the step left out | 1 failed, 122 passed in 6.48s
+    failed: test_a_release_is_checked_before_the_approval_and_the_build
+1 the step may fail | 1 failed, 122 passed in 6.47s
+    failed: test_a_release_is_checked_before_the_approval_and_the_build
+1 the environment on version | 1 failed, 122 passed in 6.40s
+    failed: test_a_release_is_checked_before_the_approval_and_the_build
+1 a token for publishing on version | 1 failed, 122 passed in 7.06s
+    failed: test_a_release_is_checked_before_the_approval_and_the_build
+1 the target of the check fixed | 1 failed, 122 passed in 5.87s
+    failed: test_a_release_is_checked_before_the_approval_and_the_build
+1 version checks out main | 1 failed, 122 passed in 6.74s
+    failed: test_a_release_builds_the_commit_that_was_checked
+1 publish checks out main | 1 failed, 122 passed in 6.15s
+    failed: test_a_release_builds_the_commit_that_was_checked
+1 TestPyPI's target uploads to PyPI | 1 failed, 122 passed in 5.78s
+    failed: test_only_the_target_pypi_uploads_to_pypi
+2 development versions pass | 4 failed, 119 passed in 6.38s
+    failed: test_a_version_that_is_no_release_does_not_reach_pypi[0.8.0.dev0]
+    failed: test_a_version_that_is_no_release_does_not_reach_pypi[0.8.0rc1]
+    failed: test_a_version_that_is_no_release_does_not_reach_pypi[0.8.0.1]
+    failed: test_a_version_that_is_no_release_does_not_reach_pypi[0.8.0 ]
+2 leading zeros pass | 1 failed, 122 passed in 6.34s
+    failed: test_a_version_that_is_no_release_does_not_reach_pypi[00.8.0]
+3 the tag not compared | 11 failed, 112 passed in 5.93s
+    failed: test_a_run_for_pypi_stands_on_the_tag_of_the_version[tag-v0.7.2]
+    failed: test_a_run_for_pypi_stands_on_the_tag_of_the_version[tag-0.8.0]
+    failed: test_a_run_for_pypi_stands_on_the_tag_of_the_version[tag-V0.8.0]
+    failed: test_a_run_for_pypi_stands_on_the_tag_of_the_version[tag-v0.8.0-1]
+    failed: test_a_run_for_pypi_stands_on_the_tag_of_the_version[branch-v0.8.0]
+    failed: test_a_run_for_pypi_stands_on_the_tag_of_the_version[branch-main]
+    and 5 more
+3 a branch of that name passes | 1 failed, 122 passed in 7.70s
+    failed: test_a_run_for_pypi_stands_on_the_tag_of_the_version[branch-v0.8.0]
+4 TestPyPI held to the rule | 1 failed, 122 passed in 8.23s
+    failed: test_a_trial_on_testpypi_takes_any_version_and_ref
+4 an unknown target passes | 1 failed, 122 passed in 6.61s
+    failed: test_a_trial_on_testpypi_takes_any_version_and_ref
+5 the ref written into the script | 10 failed, 113 passed in 7.02s
+    failed: test_a_release_is_checked_before_the_approval_and_the_build
+    failed: test_a_release_on_its_own_tag_goes_on[0.8.0]
+    failed: test_a_release_on_its_own_tag_goes_on[10.20.30]
+    failed: test_a_run_for_pypi_stands_on_the_tag_of_the_version[tag-v0.7.2]
+    failed: test_a_run_for_pypi_stands_on_the_tag_of_the_version[tag-0.8.0]
+    failed: test_a_run_for_pypi_stands_on_the_tag_of_the_version[tag-V0.8.0]
+    and 4 more
+6 leaving: on Linux only | 1 failed, 122 passed in 7.33s
+    failed: test_the_leaving_job_uses_the_python_it_names
+6 leaving: the step left out | 1 failed, 122 passed in 8.46s
+    failed: test_the_leaving_job_uses_the_python_it_names
+not as expected: 0
