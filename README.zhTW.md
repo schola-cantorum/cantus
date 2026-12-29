@@ -200,15 +200,15 @@ print(getattr(final, "answer", final))
 
 ## 雙 protocol kind ＋ hook helper ＋ workflows building block
 
-兩個 protocol kind（cantus 正式註冊與 dispatch 的對象）：
+兩個 protocol kind：
 
 - **Tool** —— agent 可以呼叫的函式（tool use）。以 `@tool` 裝飾（或繼承 `Tool` 類別），再用 `Agent(model, tools=[...])` 交給 agent。
-- **Memory** —— 對話狀態與檢索記憶；內建 `ShortTermMemory`、`BM25Memory`、`EmbeddingMemory`、`MarkdownMemory`，以及把任一 backend 以四個 tool（`auto.tools`，用 `tools=` 交給 agent）開放給 LLM 操作的 `AutoMemory` 包裝。
+- **Memory** —— 對話狀態與檢索記憶，由你自己的程式讀寫，agent loop 不會自動使用；內建 `ShortTermMemory`、`BM25Memory`、`EmbeddingMemory`、`MarkdownMemory`，以及把任一 backend 以四個 tool（`auto.tools`，用 `tools=` 交給 agent）開放給 LLM 操作的 `AutoMemory` 包裝。
 
-Hook helper（pre- ／ post-loop 工具，不屬於 protocol kind）：
+Hook helper（掛在某個 tool 上，agent 呼叫那個 tool 時才執行；不屬於 protocol kind）：
 
-- **Analyzer** —— 在進入 agent loop 之前，把使用者輸入轉換成結構化結果。用 `@analyzer` 或繼承 `Analyzer`。
-- **Validator** —— 後處理 agent 的輸出，回傳一個 `Result` 決定通過或重試。用 `@validator` 或繼承 `Validator`。
+- **Analyzer** —— tool 的 `pre_hook`：在 tool 執行之前，把引數轉換成結構化的值。用 `@analyzer` 或繼承 `Analyzer`。
+- **Validator** —— tool 的 `post_hook`：檢查 tool 的回傳值，並回傳一個 `Result`；沒通過時，模型看到的是你的 feedback，不是那個值。用 `@validator` 或繼承 `Validator`。
 
 Workflows building block：
 

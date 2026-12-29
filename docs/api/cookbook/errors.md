@@ -65,7 +65,7 @@ Fix: print `search_book.spec_for_llm()["args_schema"]` and check which field the
 
 ```python
 print(search_book.spec_for_llm()["args_schema"])
-# -> {"properties": {"topic": {"type": "string"}, "n": {"type": "integer", "default": 5}}, ...}
+# -> {"properties": {"topic": {"title": "Topic", "type": "string"}, "n": {"default": 5, "title": "N", "type": "integer"}}, "required": ["topic"], ...}
 ```
 
 ## 3. Validator doesn't return a Result
@@ -182,7 +182,7 @@ agent = Agent(model=ScriptedModel([
 state = agent.run("query", max_iterations=8)
 if isinstance(state.stream[-1], MaxIterationsObservation):
     print("Hit the cap after", state.stream[-1].iterations, "iterations")
-    print("Last action:", state.stream[-1].last_action_summary)
+    print("Last event:", state.stream[-1].last_action_summary)
 ```
 
 Two ways to fix it:
@@ -269,11 +269,10 @@ With a small model that does produce output, for example Gemma 4 E2B (2B paramet
    agent = Agent(model=handle, tools=[search_book])
    state = agent.run("Find a poetry collection", max_iterations=12)
    print(state.stream.replay())
-   # [0] Action      :: CallToolAction(tool_name='search_book', ...)
-   # [1] Observation :: ValidationErrorObservation(validator_name='non_empty_final_answer', feedback='FinalAnswerAction.answer must be non-empty...')
-   # [2] Action      :: CallToolAction(tool_name='search_book', ...)
-   # [3] Observation :: ToolObservation(tool_name='search_book', result=[Book(title=...), ...])
-   # [4] Action      :: FinalAnswerAction(answer='I recommend "Universe Zero" — ...')
+   # [0] Action :: CallToolAction :: CallToolAction(thought='...', tool_name='search_book', args={'topic': 'poetry'})
+   # [1] Observation :: ToolObservation :: ToolObservation(tool_name='search_book', result='5 books about poetry')
+   # [2] Observation :: ValidationErrorObservation :: ValidationErrorObservation(validator_name='non_empty_final_answer', feedback='FinalAnswerAction.answer must be non-empty ...')
+   # [3] Action :: FinalAnswerAction :: FinalAnswerAction(thought='...', answer='There are 5 books about poetry.')
    ```
 
 A single `ValidationErrorObservation(validator_name="non_empty_final_answer", ...)` in the EventStream means the next iteration shows the model the feedback; nothing is re-run automatically (see the Agent page). If every turn instead ends in `action_parse` with `json_syntax` and the raw output is empty, you are seeing the known limitation above, which neither E4B nor more retries is expected to fix (inferred). For a model that does produce output, if three or more `non_empty_final_answer` entries appear in a row within the same `agent.run`, switching to a larger model that does produce output is usually more practical than adding more retries. Until the known limitation is fixed, that does not include E4B through `mount_drive_and_load` (inferred).

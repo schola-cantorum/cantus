@@ -67,8 +67,8 @@ FinalAnswerAction
 
 | Observation                    | 觸發時機                          | LLM 會看到的訊息                                  |
 | ------------------------------ | --------------------------------------- | ----------------------------------------------------- |
-| `ToolErrorObservation`         | 某個 tool 或它的 hook 拋出例外，或引數驗證失敗 | 例外的型別與訊息 |
-| `ValidationErrorObservation`   | 某個 validator 回傳 `Result(ok=False)`，或模型的回覆解析失敗（包含 tool 名稱不存在） | 那段 `feedback` 字串；下一輪由模型自己決定怎麼做 |
+| `ToolErrorObservation`         | 某個 tool 或它的 hook 拋出例外、引數驗證失敗，或 agent 沒有任何 tool、模型卻點了一個 | 例外的型別與訊息，或是說明這個 tool 沒有註冊 |
+| `ValidationErrorObservation`   | 某個 validator 回傳 `Result(ok=False)`，或模型的回覆解析失敗（包含 agent 有 tool、模型點的名稱卻不在其中） | 那段 `feedback` 字串；下一輪由模型自己決定怎麼做 |
 | `MaxIterationsObservation`     | 跑滿 `max_iterations`             | `iterations`、`last_action_summary`，以及一份深拷貝的 `partial_state`；迴圈到此結束 |
 
-每一筆錯誤都會進到 stream，沒有任何一筆會以 exception 的形式跳出來。這是框架的硬性承諾：`agent.run` 要嘛回傳一個 `AgentState`，要嘛就只因為呼叫端自己的 bug（例如 `model=None`）才會 raise。
+tool、hook、引數或模型回覆的錯誤都會進到 stream，不會讓這次執行中斷。模型本身的錯誤則會：如果 `model.generate` 拋出例外，例如網路斷線或 API key 錯誤，`agent.run` 會拋出同一個例外，你也拿不到 `AgentState`。想讓程式繼續跑，請用 `try` / `except` 包住 `agent.run`。

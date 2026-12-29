@@ -67,8 +67,8 @@ The default budgets are `max_iterations=8` and `max_retries=3`. Only `max_iterat
 
 | Observation                    | Triggered when                          | Message the LLM sees                                  |
 | ------------------------------ | --------------------------------------- | ----------------------------------------------------- |
-| `ToolErrorObservation`         | a tool or one of its hooks raises, or the arguments fail validation | the exception type and message |
-| `ValidationErrorObservation`   | a validator returns `Result(ok=False)`, or the model's reply fails to parse (including an unknown tool name) | the `feedback` string; the model decides what to do next round |
+| `ToolErrorObservation`         | a tool or one of its hooks raises, the arguments fail validation, or the agent has no tools and the model names one | the exception type and message, or that the tool is not registered |
+| `ValidationErrorObservation`   | a validator returns `Result(ok=False)`, or the model's reply fails to parse (including, when the agent has tools, a name that is not one of them) | the `feedback` string; the model decides what to do next round |
 | `MaxIterationsObservation`     | `max_iterations` is reached             | `iterations`, `last_action_summary`, and a deep-copied `partial_state`; the loop ends |
 
-Every error goes onto the stream; none of them escapes as an exception. This is a hard guarantee of the framework: `agent.run` either returns an `AgentState`, or it raises only because of a caller bug (such as `model=None`).
+Errors in a tool, in a hook, in the arguments or in the model's reply go onto the stream and do not stop the run. An error in the model itself does: if `model.generate` raises, for example because the network is down or the API key is wrong, `agent.run` raises the same exception and you get no `AgentState`. If you want your program to go on, put `try` / `except` around `agent.run`.

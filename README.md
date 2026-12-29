@@ -200,15 +200,15 @@ print(getattr(final, "answer", final))
 
 ## Two protocol kinds + hook helpers + workflows building blocks
 
-Two protocol kinds (the things cantus formally registers and dispatches):
+Two protocol kinds:
 
 - **Tool** — a function the agent can call (tool use). Decorate it with `@tool` (or subclass `Tool`) and give it to the agent with `Agent(model, tools=[...])`.
-- **Memory** — conversation state and retrieval memory; ships `ShortTermMemory`, `BM25Memory`, `EmbeddingMemory`, `MarkdownMemory`, plus the `AutoMemory` wrapper that exposes any backend to the LLM as four tools (`auto.tools`, given to the agent with `tools=`).
+- **Memory** — conversation state and retrieval memory, read and written by your own code, not by the agent loop; ships `ShortTermMemory`, `BM25Memory`, `EmbeddingMemory`, `MarkdownMemory`, plus the `AutoMemory` wrapper that exposes any backend to the LLM as four tools (`auto.tools`, given to the agent with `tools=`).
 
-Hook helpers (pre- / post-loop tooling, not protocol kinds):
+Hook helpers (attached to one tool, not protocol kinds; they run when an agent calls that tool):
 
-- **Analyzer** — turn user input into a structured result before entering the agent loop. Use `@analyzer` or subclass `Analyzer`.
-- **Validator** — post-process the agent's output, returning a `Result` that decides pass or retry. Use `@validator` or subclass `Validator`.
+- **Analyzer** — a tool's `pre_hook`: turns the arguments into a structured value before the tool runs. Use `@analyzer` or subclass `Analyzer`.
+- **Validator** — a tool's `post_hook`: checks what the tool returned and gives back a `Result`; when it fails, the model sees your feedback instead of the value. Use `@validator` or subclass `Validator`.
 
 Workflows building block:
 

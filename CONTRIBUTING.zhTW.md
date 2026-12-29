@@ -26,11 +26,20 @@ Cantus 是一套教學框架，主要為了教學生組裝 LLM agent。歡迎 is
 
 ## Code Style
 
-- **Python**：black（line-length 100）+ ruff（default rules）。CI 會跑 lint，PR 必須過。
+- **Python**：`ruff`，規則寫在 `pyproject.toml` 的 `[tool.ruff.lint]`，不用 ruff 的預設值，因為預設值會隨版本變多。CI 會在每個 PR 用獨立的 lint job 跑 `ruff check`，PR 必須過。排版沒有工具強制檢查，請比照周圍的程式碼。
 - **Type hints**：所有 public API 必須有完整 type hint；internal helper 視情況。
 - **Docstring**：所有 public function/class 用 Google-style docstring；至少含 summary、Args、Returns。
 - **命名**：protocol class 維持無前綴形式（`Tool`、`Analyzer`、`Validator`、`Memory`、`Agent`），不要加 `Cantus` 前綴。
 - **No silent fallback**：寧可 raise `ImportError`、`TypeError`、`ValueError` 也不要靜默 degrade。
+
+## Pre-commit hook
+
+repo 附有 `.pre-commit-config.yaml`，其中的 `check-no-dev-paths` hook 會執行 `scripts/check_no_dev_paths.sh`，擋下開發環境家目錄的絕對路徑（`/Users/<name>`、`/home/<name>`），不讓它進入版控的檔案。CI（`.github/workflows/repo-hygiene.yml`）也會跑同一個檢查；在本機裝好 hook，就能在 commit 之前先發現：
+
+```bash
+pip install pre-commit   # 或：uv tool install pre-commit
+pre-commit install
+```
 
 ## Scope（什麼 PR 會被拒）
 

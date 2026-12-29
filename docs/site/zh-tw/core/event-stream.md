@@ -40,6 +40,8 @@ except TypeError as exc:
 
 ```text
 2
+[0] Action :: CallToolAction :: CallToolAction(thought='add them', tool_name='add', args={'a': 1, 'b': 2})
+[1] Observation :: ToolObservation :: ToolObservation(tool_name='add', result=3)
 EventStream only accepts Action or Observation, got str
 ```
 
@@ -70,4 +72,4 @@ Observation (base, frozen)
 
 ## 為什麼要 frozen
 
-frozen 的 dataclass 會逼著這個 stream 只能 append-only：沒有任何 helper 能「修補」既有的歷史。所以當你過了一個禮拜重新打開 notebook，`Inspector(stream).replay()` 仍然會吐出一模一樣的 trace。放到課堂上，這代表學生今天跑的結果，明天還能原封不動地重現出來；而在抓 bug 的時候，這代表你盯著看的那段 trace，就是當初真正跑過的那段。
+frozen 的 event 建立之後，欄位就不能再重新指定；`EventStream` 也沒有任何方法能更改或移除 event。所以每次呼叫 `Inspector(stream).replay()`，印出來的 trace 都一樣；抓 bug 的時候，你盯著看的那段 trace，就是當初真正跑過的那段。stream 只存在記憶體裡：程式結束或 notebook 重新啟動之後就沒了。想改天再看，請把 `stream.replay()` 回傳的文字存成檔案。
