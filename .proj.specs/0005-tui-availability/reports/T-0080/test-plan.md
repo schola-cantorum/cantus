@@ -1,17 +1,23 @@
-# T-0080 test plan (second draft, not settled)
+# T-0080 test plan (settled with four changes; waits for one answer of the user)
 
 Ticket: `.proj.tickets/0005-tui-availability/T-0080-leaving-does-not-crash.md`. Base: `2580608`. The challenger's objections to the first draft and the answers: `challenger.md`.
 
-**To be settled by the committee** that the user set up on 2026-12-28, in the coordinating session. Question of 2026-12-29: 「要啟動這四個 session，並讓委員會審定 epic 0003 之前各票（包括 T-0084 和 T-0072）的測試計畫嗎？」, answer 「啟動，由委員會審定」; T-0080 was named in the same message.
-Who settled it and when: open. **The user has not read this plan.** No test and no product code exists.
+**Settled by the committee** that the user set up on 2026-12-28, on 2026-12-29, at `5fbd526`: approved 3 (Neon, Sonnet, Opus), approved with changes 2 (Astra, Sol). Question of that day: 「要啟動這四個 session，並讓委員會審定 epic 0003 之前各票（包括 T-0084 和 T-0072）的測試計畫嗎？」, answer 「啟動，由委員會審定」; T-0080 was named in the same message.
+The coordinating session wrote the ticket's brief, so it only collected the votes. **The user has not read this plan.** The four changes are in the text below, listed under "Changes of the committee".
 
-## Two questions before it is settled
+**It takes effect with the user's answer to this question, which is open:** the target of the `cantus` script in `pyproject.toml` changes from `cantus.cli:main` to a private function. Is that a change of a public interface, which `workflow.md` leaves to the user? No test and no product code before the answer.
 
-1. **For the user: the target of the `cantus` script changes** in `pyproject.toml`, from `cantus.cli:main` to a private function. Is that a change of a public interface, which `workflow.md` leaves to the user?
-   - Read literally, no: the Charter lists public symbols, seams, flags, endpoints and settings; the command, its flags and its statuses stay, and `main()` stays as it is. But the guide for 0.4.4 calls that entry point "unchanged", and a program that loads the entry point from the metadata and calls it could now be ended.
-   - Recommended: it is none, so the ticket goes on without spec and stage 3; the user is asked, because it is their list. Without a second function a program that calls `main()` cannot be told from the command.
-2. **For the committee: nothing in CI will look for the old crash any more.** After the change the job "leaving the TUI" shows that the command avoids it. The way that is left to Python programs is then not run with OpenSSL at work.
-   - Recommended: accept it and say so. A test that ends that way would fail now and then for a known reason, and one that may not fail shows nothing.
+- Read literally, no: the Charter lists public symbols, seams, flags, endpoints and settings; the command, its flags and its statuses stay, and `main()` stays as it is. But the guide for 0.4.4 calls that entry point "unchanged", and a program that loads the entry point from the metadata and calls it could now be ended.
+- Without a second function a program that calls `main()` cannot be told from the command. The committee's advice: it is none, 4 to 1 (Sol: it is one).
+
+## Changes of the committee
+
+1. Ctrl+C during the wait is tested with a real SIGINT, handled within ADR-0002, and what is alive is read from `threading.enumerate()`: decisions 4 and 7, row 5.
+2. Row 10 also calls `main()` without arguments, with a mutation that ends the process only when `argv is None`.
+3. The `cantus serve` case is a row of its own, 11b, in the usual CI, which has both extras; it shows that the registry module was loaded and the thread had started.
+4. Stage 8 looks at the output in a real Windows console once; if that cannot be done, the record says "not verified".
+
+Accepted 5 to 0: the wait of 0.1 s; and that nothing in CI looks for the old crash any more. A test that ends Python with OpenSSL at work would fail now and then for a known reason, and one that may not fail shows nothing.
 
 ## Measured
 
@@ -22,6 +28,7 @@ Who settled it and when: open. **The user has not read this plan.** No test and 
 - **What is left of it when `main()` returns** (`probes/left_over.txt`), `q` at a random moment of the call, 20 exits for each size, system and Python: nothing up to 4096 bits, in 240 exits. With 8192 bits something in 12 of 120, once more than 0.1 s (0.11 s, Windows). With 10,000 bits always, at least 0.46 s. Leaving the TUI takes longer than the usual exchanges.
 - **Ways out** (`probes/ways_out.txt`, macOS, a throwaway prototype): `q` and a crash of the app come back from `main()` with 0 and 1. A SIGINT from outside (`kill -INT`, the stop button of an editor; Ctrl+C in the TUI is only a key) comes back with 0 on 3.13.
   On 3.10 it leaves `main()` as `KeyboardInterrupt` with the thread at work: a traceback, status -2, and the old way through Python's end. So exceptions have to be covered as well.
+- **A living thread after an interrupted `join()`** (`probes/interrupted_join.txt`, a real SIGINT): on 3.10, 3.11 and 3.12 `is_alive()` says False from then on although the thread works, and the next `join()` returns at once. `threading.enumerate()` still has it, on 3.13 too. With SIGINT ignored the `join()` goes on to its end and all of them are right.
 - `cantus/` registers nothing with `atexit`.
 
 ## Decisions
@@ -32,18 +39,19 @@ Who settled it and when: open. **The user has not read this plan.** No test and 
    - Not taken: a flag or a global that `main()` reads. A caller could meet it by accident.
 2. **Only for `tui`,** that is when the first argument is `tui`. A registry module of `cantus serve` can use `IntrospectionClient` itself; that process ends as before.
 3. **The wait: 0.1 s for all threads together,** within the committee's 50 to 200 ms. What was left of exchanges up to 8192 bits ended within it in 359 of 360 exits; only the costliest one never does, and 0.2 s would not hold that either. A longer wait would also leave the test less room to meet OpenSSL at work. It is spent only when a thread is alive, and ends with it.
-4. **Which threads:** those named `cantus-tui-tls` in `threading.enumerate()`. In the microseconds in which a thread has left that list but not yet the system, the program ends as before.
+4. **Which threads:** those named `cantus-tui-tls` in `threading.enumerate()`, before the wait and after it; never `is_alive()`, which can be wrong after an interrupt ("Measured"). In the microseconds in which a thread has left that list but not yet the system, the program ends as before.
 5. **The hard end:** flush `sys.stdout` and `sys.stderr`, then `os._exit(status)`. A stream that is `None` or closed is passed over. If the rest cannot be written, for example into a pipe that nobody reads any more, the status is 120, as Python itself does it.
    - What is skipped: `atexit` functions of other packages or of a `sitecustomize`, for example of a coverage tool, and temporary files that are removed at the end.
    - On Windows `os._exit` avoids Python's end; the system still lets the libraries end, after it has stopped the other threads. Read, not tried.
 6. **Exceptions that leave `main()`** take the same way: if a thread is alive after the wait, the exception is printed with `sys.excepthook`, then the hard end with status 1. `KeyboardInterrupt` ends the process by the signal itself, as Python does (status -2, in a shell 130); on Windows with Python's own status for it. `SystemExit` of a wrong option: no TLS thread exists yet, nothing changes.
-7. **Ctrl+C during the wait** ends the wait, not the protection: nothing is printed, the status stays.
-8. **No lasting change under `.github/`.** All rows on processes go into `tests/tui/test_leaving.py`, which the job "leaving the TUI" already runs on three systems with 3.10 and 3.13. Stage 8 on Linux and Windows needs the installed wheel (ADR-0018): a temporary workflow on this branch, removed before the pull request opens.
+7. **SIGINT is ignored during the wait,** for 0.1 s at most, and stays so up to the hard end; if the threads end in time, the handler of before is put back and the program ends as before. So Ctrl+C changes neither the status nor the output, no `join` is interrupted, and no `KeyboardInterrupt` is caught and dropped.
+   Decision 6 is a handler that ends with `raise`, which ADR-0002 allows: the exception goes on unless a thread is still at work, and then the process ends with the status that the exception stands for.
+8. **No lasting change under `.github/`.** The rows on processes, but for 11b, go into `tests/tui/test_leaving.py`, which the job "leaving the TUI" already runs on three systems with 3.10 and 3.13. Stage 8 on Linux and Windows needs the installed wheel (ADR-0018): a temporary workflow on this branch, removed before the pull request opens.
 9. **C1** in `review/security-T-0069.md` gets a dated addition: it happened, and what this ticket does. The record of that day stays.
 
 ## Rows
 
-"The command" is started in two ways, as `python -m cantus` and through the object that `pyproject.toml` names (read as text, so that 3.10 can). "Held": a call of `Threads.run` that lasts until the test lets it go; no OpenSSL, no speed. All in `tests/tui/test_leaving.py`, in processes of their own, unless a row says otherwise.
+"The command" is started in two ways, as `python -m cantus` and through the object that `pyproject.toml` names (read as text, so that 3.10 can). "Held": a call of `Threads.run` that lasts until the test lets it go; no OpenSSL, no speed. All in `tests/tui/test_leaving.py`, in processes of their own, unless a row says otherwise; none is replaced by a skip in the job on three systems.
 
 | # | Kind | Test intent | AC | Boundary conditions, control |
 |---|---|---|---|---|
@@ -51,13 +59,14 @@ Who settled it and when: open. **The user has not read this plan.** No test and 
 | 2 | R | The same with a crash of the app: status 1, one whole traceback | A1, A4 | as row 1; on Windows the text is not seen, as today |
 | 3 | R | The command with a held thread: `atexit` does not run, the status arrives, and text still in the buffers arrives whole | A1 | status 0 and 1; stdout and stderr are pipes, the text is longer than a buffer and has no newline at its end; both ways to start. Only the `atexit` part is red today; mutations for the rest: no flush; the status is always 0 |
 | 4 | R | `KeyboardInterrupt` and another exception leave `main()` with a held thread: one traceback, the status Python gives, `atexit` does not run | A1 | raised in place of the app. POSIX: -2; Windows: Python's status, compared with a plain program in the same run |
-| 5 | G | Ctrl+C during the wait: the status of `main()`, nothing printed, `atexit` does not run | A1 | the interrupt is raised by the first `join`. Mutation: it is let through |
+| 5 | G | A real SIGINT during the wait: the status of `main()`, nothing printed, `atexit` does not run | A1 | `signal.raise_signal` when the first `join` begins, the thread held throughout; 0 and 1. A second case: the thread ends within the wait, `atexit` runs and the handler is the one of before. Mutations: SIGINT is not ignored; it is not put back; the interrupt is caught and `is_alive()` asked, which 3.10 to 3.12 have to catch |
 | 6 | G | A held thread that ends within the wait: `atexit` runs, no `os._exit` | A2 | the first `join` lets the call go, so no clock decides. Mutation: no wait |
 | 7 | G | No thread: `atexit` runs and nothing is waited for | A2 | also when a thread was there and has ended; `join` and `time.sleep` are counted. Mutation: a fixed sleep |
 | 8 | G | The wait that is shipped is 0.1 s, for all threads together | A1 | read from the timeouts given to `join`, not from a clock; two held threads, which the command cannot have today; the second gets no more than what is left, with the clock replaced. Mutations: 0, 30, the wait for each thread |
 | 9 | G | A stream that is closed or `None`: the status arrives, no traceback. A pipe that nobody reads any more: 120, as without a thread | A1 | the same run without a thread is the control. Mutations: the errors of `flush` are let through; they are ignored |
-| 10 | G | `main([...])`, `run_tui()` and a request of `IntrospectionClient` that was given up: the next line of the program runs, its `atexit` runs, it ends with its own status | A3 | held for ever, so that a thread that is no daemon shows as a program that does not end (that mutation of T-0069 is no longer caught by row 1). Mutations: `daemon=False`; the end is put into `_cmd_tui`, and into `_run_to_the_end` |
-| 11 | G | Other ways end as before: `--help` 0, a wrong option 2, the missing extra 1; `cantus serve` with a held thread of its registry module runs `atexit` | A2, A3 | Mutations: the status is dropped; the first argument is not looked at |
+| 10 | G | `main([...])`, `main()` with the command line in `sys.argv`, `run_tui()` and a request of `IntrospectionClient` that was given up: the next line of the program runs, its `atexit` runs, it ends with its own status | A3 | held for ever, so that a thread that is no daemon shows as a program that does not end (that mutation of T-0069 is no longer caught by row 1). Mutations: `daemon=False`; the end is put into `_cmd_tui`, into `_run_to_the_end`, and into `main()` for `argv is None` only |
+| 11 | G | Other ways end as before: `--help` 0, a wrong option 2, the missing extra 1 | A2, A3 | `atexit` runs each time. Mutation: the status is dropped |
+| 11b | G | `cantus serve`, whose registry module has started a held thread, runs `atexit` and ends with its own status | A3 | `tests/cli/test_exit_codes.py`, in the usual CI with both extras, on Linux with 3.10 to 3.12. The module notes that it was loaded and that the thread had started; without the notes the row fails. Mutation: the first argument is not looked at |
 | 12 | R | `tests/docs/test_tui_page.py`: both pages have the sentence for Python programs | A5 | en, zh-tw |
 | 13 | P | CHANGELOG, guide, pages, docstrings, records | A5 | the list under "Texts" |
 
@@ -80,8 +89,9 @@ A `sitecustomize` in that environment leaves a mark that it was loaded, notes wh
 | SIGINT from outside, 3.10, Linux and macOS | one traceback, status -2, `atexit` did not run | the same status, `atexit` ran |
 | `q` with a usual `https` server and with `http` | status 0, `atexit` ran | the same |
 | 300 exits with OpenSSL at work, Linux x86_64, 3.13 | none crashes | none of 300 did either: it shows no harm, it does not show the repair |
+| The screen of a real Windows console, once: `q`, and a crash of the app | nothing after the TUI; one whole traceback | the same |
 
-The CI logs are saved in `stage8/`. What the program prints on Windows is not seen and is recorded as not verified.
+The console's text buffer is read from inside that console after the program has ended, on the Windows runner. If that does not work, the record says "not verified". The CI logs are saved in `stage8/`.
 
 ## Size
 
@@ -89,6 +99,6 @@ Product about 40 lines in `cli.py` and `__main__.py`, one word in `pyproject.tom
 
 ## Not covered
 
-- The cause. Programs that use the Python API: documented, as decided, and no longer watched by CI (question 2).
+- The cause. Programs that use the Python API: documented, as decided, and no longer watched by CI (accepted by the committee).
 - A crash before `main()` returns would not be avoided. In the one that was seen `atexit` had run, so it came after that.
 - SIGTERM, SIGHUP or a closed terminal window end the process without Python's end, as before.

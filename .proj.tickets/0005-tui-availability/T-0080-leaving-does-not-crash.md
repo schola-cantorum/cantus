@@ -41,3 +41,5 @@ A program that calls `main()`, `run_tui()` or `IntrospectionClient` itself is ne
 
 - 2026-12-29, **the crash was looked for and did not come back:** 300 valid exits on Linux x86_64 with Python 3.13.18 and OpenSSL 3.5.5, the limit that the committee set (`reports/T-0080/probes/crash.txt`). No backtrace, so the cause is not known.
 - 2026-12-29, the second draft of the test plan and the answers to the challenger wait for the committee: `reports/T-0080/test-plan.md`, `challenger.md`. One question in it is for the user: whether the new target of the `cantus` script in `pyproject.toml` counts as a public interface.
+- 2026-12-29, **the committee settled the test plan** at `5fbd526` with four changes, now in the plan. It takes effect when the user has answered whether the new target of the `cantus` script is a public interface; until then no test and no product code.
+- 2026-12-29, one of the four rested on a reading of the standard library; run, it holds, and for more versions: after an interrupted `join()`, `is_alive()` is wrong on Python 3.10, 3.11 and 3.12 (`probes/interrupted_join.txt`).

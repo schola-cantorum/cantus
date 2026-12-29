@@ -5,9 +5,9 @@
 | Objection | Accepted | What came of it |
 |---|---|---|
 | **O1** On Python 3.10 a SIGINT leaves `main()` as an exception with the TLS thread at work, so the old way stays open | yes, reproduced | on 3.10 a traceback, status -2, `atexit` with the thread alive, with the prototype too. Decision 6, row 4, a run in stage 8 |
-| **O2** Ctrl+C during the wait undoes the protection | yes | decision 7, row 5 |
-| **O3** `cantus serve` could be ended hard when its registry module uses the client | yes | decision 2, row 11 |
-| **O4** No test ends Python any more while OpenSSL is at work; the risk of Python programs is not watched | yes, as a question | question 2 for the committee; named under "Not covered" |
+| **O2** Ctrl+C during the wait undoes the protection | yes | decision 7, row 5; both changed again by the committee |
+| **O3** `cantus serve` could be ended hard when its registry module uses the client | yes | decision 2, row 11b |
+| **O4** No test ends Python any more while OpenSSL is at work; the risk of Python programs is not watched | yes, as a question | accepted by the committee, 5 to 0; named under "Not covered" |
 | **O5** Three numbers of "Measured" are not in the cited file | yes | they came from a first run that was not saved. Now they are those of `calls.txt` |
 | **O6** The length of a call was measured, not what is left of it when `main()` returns | yes, measured | `left_over.py` on three systems; the sentence on slow computers is gone |
 | **O7** A wait of 0.2 s takes away most of the time in which the test can meet OpenSSL at work | yes, measured | 0.1 s; at least 0.46 s were left on Linux with 3.10 |
@@ -21,7 +21,7 @@
 | **O15** "4 %" mixed two conditions | yes | 45 % for the 76 exits that are like those of CI |
 | **O16** Texts: no version, "avoids" too strong, docstrings missing, no list of contract items | yes | "Texts" |
 | **O17** Stage 8 could not be run as written | yes | a new runner, a mark that `sitecustomize` was loaded, and what it replaces |
-| **O18** The entry point in `pyproject.toml`: not on the Charter's list, but for the user to say | yes, as a question | question 1 |
+| **O18** The entry point in `pyproject.toml`: not on the Charter's list, but for the user to say | yes, as a question | put to the user; the committee's advice is in the plan |
 | **O19** Whether the one who settles the plan may do so (`workflow.md`, "A delegated approval") | recorded | the coordinating session wrote the brief, so it does not settle the plan itself; the user named the committee. The record of the approval says so |
 
 It also asked why the crash took 2.7 s: the system wrote the core file (`left_over.txt`).
