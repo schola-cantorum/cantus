@@ -254,7 +254,7 @@ import asyncio, atexit, json, os, pathlib, re, signal, sys, threading, time
 folder, options = sys.argv[1], json.loads(sys.argv[2])
 sys.path.insert(0, os.environ["CANTUS_ROOT"])
 begin, app, special = options["begin"], options.get("app", 0), options.get("special", "")
-let_go, joins, naps = threading.Event(), [], []
+let_go, joins, naps, handlers = threading.Event(), [], [], []
 signal.signal(signal.SIGINT, signal.default_int_handler)  # a shell lets what runs in the background ignore it
 
 def note(name, *what):
@@ -265,13 +265,23 @@ def tls():
     return [thread for thread in threading.enumerate() if thread.name == "cantus-tui-tls"]
 
 def _exit(status, real=os._exit):
+    if special.startswith("handlers"):
+        note("handlers", *handlers)
     note("os._exit", len(tls()))
     real(status)
+
+def set_handler(number, handler, real=signal.signal):
+    handlers.append(getattr(handler, "name", "Python's"))
+    return real(number, handler)
 
 def at_the_end():
     note("atexit", len(tls()), signal.getsignal(signal.SIGINT) is signal.default_int_handler, joins, naps)
 
 def join(thread, timeout=None, real=threading.Thread.join):
+    if thread.name == "other":
+        clock.append(3.0)
+        note(f"other {len(clock)}", timeout)
+        return None
     if thread.name != "cantus-tui-tls":
         return real(thread, timeout)
     joins.append(timeout)
@@ -338,6 +348,14 @@ def run(self, *args, **kwargs):
         threading.Thread(target=lambda: (threading.Event().wait(1), note("saved"))).start()
     if special == "never ends":
         threading.Thread(target=threading.Event().wait).start()
+    if special == "two others":
+        for _ in range(2):
+            threading.Thread(target=threading.Event().wait, name="other").start()
+        time.monotonic = lambda: sum(clock)
+    if special == "handlers, ignored":
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+    if special.startswith("handlers"):
+        signal.signal = set_handler
     if special == "hook fails":
         sys.excepthook = lambda *what: 1 / 0
     if special == "not started":  # what an interrupted start() leaves behind
@@ -522,6 +540,17 @@ def test_a_file_that_is_being_saved_is_finished() -> None:
     saved, never = together({"special": "saves a file"}, {"special": "never ends", "other wait": 0.5})
     assert saved.notes == {"saved": [], "os._exit": [1]}
     assert never == (0, "", "", {"os._exit": [1]})
+
+
+def test_the_wait_for_other_threads_is_five_seconds_for_all_together() -> None:
+    ended = held(special="two others")
+    assert ended.notes == {"other 1": [5.0], "other 2": [2.0], "os._exit": [1]}
+
+
+def test_ctrl_c_goes_from_ignored_to_the_system() -> None:
+    """Never back to Python in between; and a program that was started with it ignored keeps it so."""
+    usual, ignored = together({"special": "handlers"}, {"special": "handlers, ignored"})
+    assert (usual.notes["handlers"], ignored.notes["handlers"]) == (["SIG_IGN", "SIG_DFL"], ["SIG_IGN"])
 
 
 def test_a_thread_that_never_started_is_not_waited_for() -> None:
