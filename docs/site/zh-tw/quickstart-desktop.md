@@ -6,7 +6,7 @@ Colab 目前暫停支援，說明見 [Colab 版 Quickstart](./quickstart.md)。
 
 ## 需求
 
-- Python 3.10 以上；建議 3.11 以上，因為有些相依套件的安全修正不再支援 3.10
+- 建議 Python 3.13，3.10 以上都可以用，但有些相依套件的安全修正不再支援 3.10。不必自己先裝 3.13：電腦上沒有時，下一項的 `uv` 會自動下載。已經用 3.10 到 3.12 跑起來的專案目前不必重做
 - 裝好 [`uv`](https://docs.astral.sh/uv/)：macOS 上用 `brew install uv`，多數系統用 `pipx install uv`，或是走[官方安裝程式](https://docs.astral.sh/uv/getting-started/installation/)
 - 一把來自模型供應商的 API key。這份教學用 OpenAI；其他每一家（雲端與本機）的同一套步驟，請看 [Quickstart（模型 API）](./quickstart-providers.md)。
 
@@ -17,7 +17,7 @@ Colab 目前暫停支援，說明見 [Colab 版 Quickstart](./quickstart.md)。
 先為你的專案建立一個空資料夾，在裡面開終端機，並建立虛擬環境；少了它，`uv pip install` 會停下來，顯示 `No virtual environment found`：
 
 ```bash
-uv venv
+uv venv --python 3.13
 ```
 
 接著啟用它，這個終端機裡的 `python` 和 `cantus` 才會是環境裡的那一份。這份教學裡每開一個新的終端機，都要再啟用一次（Windows 的兩行沒有實測；PowerShell 不肯執行這個 script 時，請改用 cmd）：
