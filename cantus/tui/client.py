@@ -334,7 +334,7 @@ class IntrospectionClient:
     Over ``https``, or through an ``https://`` proxy, a request that was given up can leave a daemon thread
     at work for a moment, also after ``aclose()``. A program that ends just then can in rare cases crash.
 
-    With an ``http`` or ``https`` URL of this computer none of these is raised because of a proxy.
+    With an ``http`` or ``https`` URL of this computer none of the exceptions below is raised because of a proxy.
 
     Raises:
         ValueError: ``timeout`` is not a finite int or float above 0; the token of the mode cannot
