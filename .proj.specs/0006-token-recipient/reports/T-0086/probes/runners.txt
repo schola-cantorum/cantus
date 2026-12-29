@@ -1,0 +1,53 @@
+direct.py on runners of GitHub, 2026-12-29, run 52480725816 of a branch that was deleted. Its first lines on each system:
+macos-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:52.3876350Z darwin 3.10.11 httpx 0.29.0 httpcore 1.0.9 anyio 4.16.0
+macos-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:52.3877860Z refused: {'ConnectError: ConnectError < ConnectError < OSError < ConnectionRefusedError(61)'} slowest 0.0318 s
+macos-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:52.3879680Z reset at once: {'ReadError: ReadError < ReadError < BrokenResourceError < BrokenPipeError(32)': 100}
+macos-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:52.3888660Z asked the resolver for: []
+macos-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:52.3889450Z [::1] only: 127.0.0.1 0.001 s, then [::1] ok 0.004 s; as 0.7.2 with the name: ok 0.006 s
+macos-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:52.3890470Z [::1] only: 127.0.0.1 0.001 s, then [::1] ok 0.002 s; as 0.7.2 with the name: ok 0.003 s
+macos-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:52.3891520Z [::1] only: 127.0.0.1 0.001 s, then [::1] ok 0.002 s; as 0.7.2 with the name: ok 0.003 s
+macos-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:52.3892450Z nobody listens, as 0.7.2 with the name: 0.001 s
+macos-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:52.3893360Z no socket left: ConnectError: ConnectError < ConnectError < OSError < OSError(24)
+macos-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:25.4733690Z darwin 3.13.17 httpx 0.29.0 httpcore 1.0.9 anyio 4.16.0
+macos-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:25.4734880Z refused: {'ConnectError: ConnectError < ConnectError < OSError < ConnectionRefusedError(61)'} slowest 0.0219 s
+macos-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:25.4735610Z reset at once: {'ReadError: ReadError < ReadError < BrokenResourceError < BrokenPipeError(32)': 100}
+macos-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:25.4741300Z asked the resolver for: []
+macos-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:25.4741790Z [::1] only: 127.0.0.1 0.002 s, then [::1] ok 0.003 s; as 0.7.2 with the name: ok 0.009 s
+macos-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:25.4742490Z [::1] only: 127.0.0.1 0.002 s, then [::1] ok 0.005 s; as 0.7.2 with the name: ok 0.004 s
+macos-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:25.4743100Z [::1] only: 127.0.0.1 0.002 s, then [::1] ok 0.002 s; as 0.7.2 with the name: ok 0.002 s
+macos-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:25.4743590Z nobody listens, as 0.7.2 with the name: 0.001 s
+macos-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:25.4744100Z no socket left: ConnectError: ConnectError < ConnectError < OSError < OSError(24)
+ubuntu-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:33.3329493Z linux 3.10.22 httpx 0.29.0 httpcore 1.0.9 anyio 4.16.0
+ubuntu-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:33.3330636Z refused: {'ConnectError: ConnectError < ConnectError < OSError < ConnectionRefusedError(111)'} slowest 0.0300 s
+ubuntu-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:33.3332205Z reset at once: {'ReadError: ReadError < ReadError < BrokenResourceError < ConnectionResetError(104)': 100}
+ubuntu-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:33.3336769Z asked the resolver for: []
+ubuntu-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:33.3337235Z [::1] only: 127.0.0.1 0.001 s, then [::1] ok 0.002 s; as 0.7.2 with the name: ok 0.005 s
+ubuntu-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:33.3338146Z [::1] only: 127.0.0.1 0.001 s, then [::1] ok 0.002 s; as 0.7.2 with the name: ok 0.002 s
+ubuntu-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:33.3338676Z [::1] only: 127.0.0.1 0.001 s, then [::1] ok 0.002 s; as 0.7.2 with the name: ok 0.002 s
+ubuntu-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:33.3339123Z nobody listens, as 0.7.2 with the name: 0.001 s
+ubuntu-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:33.3339646Z no socket left: ConnectError: ConnectError < ConnectError < OSError < OSError(24)
+ubuntu-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:29.3803835Z linux 3.13.18 httpx 0.29.0 httpcore 1.0.9 anyio 4.16.0
+ubuntu-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:29.3804823Z refused: {'ConnectError: ConnectError < ConnectError < OSError < ConnectionRefusedError(111)'} slowest 0.0223 s
+ubuntu-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:29.3805552Z reset at once: {'ReadError: ReadError < ReadError < BrokenResourceError < ConnectionResetError(104)': 100}
+ubuntu-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:29.3809136Z asked the resolver for: []
+ubuntu-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:29.3809452Z [::1] only: 127.0.0.1 0.000 s, then [::1] ok 0.001 s; as 0.7.2 with the name: ok 0.016 s
+ubuntu-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:29.3809725Z [::1] only: 127.0.0.1 0.001 s, then [::1] ok 0.001 s; as 0.7.2 with the name: ok 0.001 s
+ubuntu-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:29.3809993Z [::1] only: 127.0.0.1 0.000 s, then [::1] ok 0.001 s; as 0.7.2 with the name: ok 0.001 s
+ubuntu-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:29.3810227Z nobody listens, as 0.7.2 with the name: 0.001 s
+ubuntu-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:21:29.3810484Z no socket left: ConnectError: ConnectError < ConnectError < OSError < OSError(24)
+windows-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:22:53.4104529Z win32 3.10.11 httpx 0.29.0 httpcore 1.0.9 anyio 4.16.0
+windows-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:22:53.4104957Z refused: {'ConnectError: ConnectError < ConnectError < OSError < ConnectionRefusedError(22)'} slowest 2.0470 s
+windows-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:22:53.4106445Z reset at once: {'ReadError: ReadError < ReadError < BrokenResourceError < ConnectionAbortedError(10053)': 100}
+windows-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:22:53.4109534Z asked the resolver for: []
+windows-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:22:53.4109860Z [::1] only: 127.0.0.1 2.031 s, then [::1] ok 0.000 s; as 0.7.2 with the name: ok 0.016 s
+windows-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:22:53.4110247Z [::1] only: 127.0.0.1 2.000 s, then [::1] ok 0.000 s; as 0.7.2 with the name: ok 0.000 s
+windows-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:22:53.4110649Z [::1] only: 127.0.0.1 2.015 s, then [::1] ok 0.000 s; as 0.7.2 with the name: ok 0.000 s
+windows-latest, 3.10	Run python -X utf8 t0086_direct.py	2026-12-29T08:22:53.4110996Z nobody listens, as 0.7.2 with the name: 2.281 s
+windows-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:22:07.9560347Z win32 3.13.17 httpx 0.29.0 httpcore 1.0.9 anyio 4.16.0
+windows-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:22:07.9561022Z refused: {'ConnectError: ConnectError < ConnectError < OSError < ConnectionRefusedError(22)'} slowest 2.0516 s
+windows-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:22:07.9562702Z reset at once: {'ReadError: ReadError < ReadError < BrokenResourceError < ConnectionAbortedError(10053)': 100}
+windows-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:22:07.9566925Z asked the resolver for: []
+windows-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:22:07.9567265Z [::1] only: 127.0.0.1 2.005 s, then [::1] ok 0.003 s; as 0.7.2 with the name: ok 0.017 s
+windows-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:22:07.9567697Z [::1] only: 127.0.0.1 2.022 s, then [::1] ok 0.002 s; as 0.7.2 with the name: ok 0.002 s
+windows-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:22:07.9568127Z [::1] only: 127.0.0.1 2.004 s, then [::1] ok 0.002 s; as 0.7.2 with the name: ok 0.002 s
+windows-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:22:07.9568482Z nobody listens, as 0.7.2 with the name: 2.264 s

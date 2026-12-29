@@ -1,0 +1,74 @@
+darwin 3.13.14 httpx 0.29.0 httpcore 1.0.9 anyio 4.16.0
+refused: {'ConnectError: ConnectError < ConnectError < OSError < ConnectionRefusedError(61)'} slowest 0.0135 s
+reset at once: {'ReadError: ReadError < ReadError < BrokenResourceError < ConnectionResetError(54)': 15, 'ReadError: ReadError < ReadError < BrokenResourceError < BrokenPipeError(32)': 85}
+http://localhost:%d/base -> ok GET /base/introspection HTTP/1.1 ['Host: localhost:PORT']
+http://localhost:%d/base?x=1 -> ok GET /base?x=1/introspection HTTP/1.1 ['Host: localhost:PORT']
+http://localhost:%d/base#frag -> ok GET /base/introspection HTTP/1.1 ['Host: localhost:PORT']
+http://LOCALHOST:%d -> ok GET /introspection HTTP/1.1 ['Host: localhost:PORT']
+http://u:p@localhost:%d -> ok GET /introspection HTTP/1.1 ['Host: localhost:PORT', 'Authorization: Basic dTpw']
+asked the resolver for: []
+no socket left: ConnectError: ConnectError < ConnectError < OSError < OSError(24)
+host 'localhost' -> 'localhost'
+host '127.0.0.1\\@evil.test' -> 'evil.test'
+host 'localhost#@evil.test' -> 'localhost'
+host 'u@localhost' -> 'localhost'
+host '[::ffff:127.0.0.1]' -> '::ffff:127.0.0.1'
+host '0x7f.0.0.1' -> '0x7f.0.0.1'
+host '[::1%25lo0]' -> '::1%25lo0'
+host '[::1%lo0]' -> '::1%lo0'
+host 'LOCALHOST' -> 'localhost'
+host 'localhost.' -> 'localhost.'
+host '[::1]' -> '::1'
+host '127.8.9.10' -> '127.8.9.10'
+host '127.1' -> '127.1'
+host '' -> ''
+
+linux 3.12.16 httpx 0.29.0 httpcore 1.0.9 anyio 4.16.0
+refused: {'ConnectError: ConnectError < ConnectError < OSError < ConnectionRefusedError(111)'} slowest 0.0110 s
+reset at once: {'ReadError: ReadError < ReadError < BrokenResourceError < ConnectionResetError(104)': 100}
+http://localhost:%d/base -> ok GET /base/introspection HTTP/1.1 ['Host: localhost:PORT']
+http://localhost:%d/base?x=1 -> ok GET /base?x=1/introspection HTTP/1.1 ['Host: localhost:PORT']
+http://localhost:%d/base#frag -> ok GET /base/introspection HTTP/1.1 ['Host: localhost:PORT']
+http://LOCALHOST:%d -> ok GET /introspection HTTP/1.1 ['Host: localhost:PORT']
+http://u:p@localhost:%d -> ok GET /introspection HTTP/1.1 ['Host: localhost:PORT', 'Authorization: Basic dTpw']
+asked the resolver for: []
+no socket left: ConnectError: ConnectError < ConnectError < OSError < OSError(24)
+host 'localhost' -> 'localhost'
+host '127.0.0.1\\@evil.test' -> 'evil.test'
+host 'localhost#@evil.test' -> 'localhost'
+host 'u@localhost' -> 'localhost'
+host '[::ffff:127.0.0.1]' -> '::ffff:127.0.0.1'
+host '0x7f.0.0.1' -> '0x7f.0.0.1'
+host '[::1%25lo0]' -> '::1%25lo0'
+host '[::1%lo0]' -> '::1%lo0'
+host 'LOCALHOST' -> 'localhost'
+host 'localhost.' -> 'localhost.'
+host '[::1]' -> '::1'
+host '127.8.9.10' -> '127.8.9.10'
+host '127.1' -> '127.1'
+host '' -> ''
+
+darwin 3.10.19 httpx 0.27.0 httpcore 1.0.9 anyio 4.16.0
+refused: {'ConnectError: ConnectError < ConnectError < OSError < ConnectionRefusedError(61)'} slowest 0.0150 s
+reset at once: {'ReadError: ReadError < ReadError < BrokenResourceError < ConnectionResetError(54)': 13, 'ReadError: ReadError < ReadError < BrokenResourceError < BrokenPipeError(32)': 87}
+http://localhost:%d/base -> ok GET /base/introspection HTTP/1.1 ['Host: localhost:PORT']
+http://localhost:%d/base?x=1 -> ok GET /base?x=1/introspection HTTP/1.1 ['Host: localhost:PORT']
+http://localhost:%d/base#frag -> ok GET /base/introspection HTTP/1.1 ['Host: localhost:PORT']
+http://LOCALHOST:%d -> ok GET /introspection HTTP/1.1 ['Host: localhost:PORT']
+http://u:p@localhost:%d -> ok GET /introspection HTTP/1.1 ['Host: localhost:PORT', 'Authorization: Basic dTpw']
+asked the resolver for: []
+no socket left: ConnectError: ConnectError < ConnectError < OSError < OSError(24)
+host 'localhost' -> 'localhost'
+host '127.0.0.1\\@evil.test' -> 'evil.test'
+host 'localhost#@evil.test' -> 'localhost'
+host 'u@localhost' -> 'localhost'
+host '[::ffff:127.0.0.1]' -> '::ffff:127.0.0.1'
+host '0x7f.0.0.1' -> '0x7f.0.0.1'
+host '[::1%25lo0]' -> '::1%25lo0'
+host '[::1%lo0]' -> '::1%lo0'
+host 'LOCALHOST' -> 'localhost'
+host 'localhost.' -> 'localhost.'
+host '[::1]' -> '::1'
+host '127.8.9.10' -> '127.8.9.10'
+host '127.1' -> '127.1'
+host '' -> ''

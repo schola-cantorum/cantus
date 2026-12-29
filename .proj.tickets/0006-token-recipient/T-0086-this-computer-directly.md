@@ -2,7 +2,7 @@
 id: T-0086
 title: A server on this computer is asked directly, and localhost means 127.0.0.1 first
 epic: 0006-token-recipient
-status: todo
+status: processing
 blocked_by: [T-0085]
 ---
 
@@ -44,4 +44,4 @@ server 在你自己的電腦上時，`cantus tui` 直接連線，不再經過 pr
 
 - Q3, Q4 and reading 1 are confirmed by the user (`ticket-rules.md`, section 1).
 - A trap: a socket that was reset does not know its peer any more (`ticket-rules.md`, section 3).
-- TR-06 on Windows: the time of a refused connection was never measured. Over 4 s it goes back to the user.
+- TR-06 on Windows: a refusal takes 2.0 s, measured on 2026-12-29 (`reports/T-0086/probes/runners.txt`). Over 4 s it goes back to the user.

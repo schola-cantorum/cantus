@@ -1,0 +1,161 @@
+--- a/cantus/tui/client.py
++++ b/cantus/tui/client.py
+@@ -31,13 +31,14 @@
+ from __future__ import annotations
+ 
+ import asyncio
++import ipaddress
+ import json
+ import os
+ import re
+ import ssl
+ import sys
+ from collections.abc import Callable
+-from contextlib import suppress
++from contextlib import aclosing, suppress
+ from dataclasses import dataclass
+ from http.cookiejar import CookieJar, DefaultCookiePolicy
+ from traceback import walk_tb
+@@ -226,6 +227,22 @@
+         self.headers: Callable[[], dict[str, str]] = lambda: {name: value} if token else {}
+ 
+ 
++def _is_this_machine(host: str) -> bool:
++    if host == "localhost":
++        return True
++    try:
++        address = ipaddress.ip_address(host)
++    except ValueError:
++        return False
++    return "%" not in host and (getattr(address, "ipv4_mapped", None) or address).is_loopback
++
++
++def _refused(exc: BaseException | None) -> bool:
++    while exc is not None and not isinstance(exc, ConnectionRefusedError):
++        exc = exc.__cause__ or exc.__context__
++    return exc is not None
++
++
+ def _detail(body: bytes) -> str:
+     """``": <detail>"`` from a refusal's JSON body, or nothing when it has no text detail."""
+     try:
+@@ -314,6 +331,7 @@
+         self._timeout = timeout
+         self._running: dict[asyncio.Task[FetchResult], anyio.CancelScope] = {}
+         self._closed = False
++        self._first_only = False
+         self._threads = Threads()
+         # What is found to be unusable fails here, not at the first request. The step that fails tells why:
+         # the text of an exception can hold a secret, and its type does not say what setting it was.
+@@ -348,6 +366,7 @@
+         url = self._http(trust_env=False).build_request("GET", "/health").url
+         if not 0 <= (url.port or 0) <= 65535:
+             raise httpx.InvalidURL("")
++        self._scheme, self._host = url.scheme, url.host
+ 
+     def _http(self, *, trust_env: bool = True) -> httpx.AsyncClient:
+         """An HTTP client for one request.
+@@ -363,9 +382,24 @@
+             event_hooks={"response": [_drop_location]},
+             timeout=None,
+             verify=self._ssl,
+-            trust_env=trust_env,
++            trust_env=trust_env and self._through_a_proxy(),
+         )
+ 
++    def _guard(self, stream: Any, done: Callable[[], bool]) -> None:
++        raw = stream._stream
++        send = raw.send
++
++        async def checked(item: bytes) -> None:
++            if self._first_only and not done():
++                raise httpcore.ConnectError("127.0.0.1 is in use")
++            await send(item)
++
++        raw.send = checked
++
++    def _through_a_proxy(self) -> bool:
++        nowhere = not self._host and self._scheme in ("http", "https") and bool(self._credential.headers())
++        return not nowhere and not (self._scheme in ("http", "https") and _is_this_machine(self._host))
++
+     async def _get(self, path: str) -> FetchResult:
+         """Run one request and wait until its connection is closed.
+ 
+@@ -382,6 +416,7 @@
+         try:
+             await asyncio.wait({task})
+         except asyncio.CancelledError:
++            scope.deadline = float("inf")  # the caller ends it, not the deadline
+             scope.cancel()
+             # Raised again below. A second one must not end the wait for the connection to close.
+             while not task.done():
+@@ -409,12 +444,20 @@
+         stream: Any = None
+         framing: Framing | None = None
+         tls = False
++        asked, head_is_out = "", False
+ 
+         async def trace(name: str, info: dict[str, Any]) -> None:
+-            nonlocal connected, stream, framing, tls
++            nonlocal connected, stream, framing, tls, head_is_out
+             if name.endswith("connect_tcp.complete"):
+                 stream = info["return_value"]
++                self._first_only = self._first_only or asked == "127.0.0.1"
+                 framing = _looked_at(stream, self._threads)
++                if asked == "::1":
++                    self._guard(stream, lambda: head_is_out)
++            elif name.endswith("connect_tcp.failed") and asked == "127.0.0.1":
++                failed = info["exception"]
++                if isinstance(failed, Exception) and not _refused(failed) or anyio.current_time() >= scope.deadline:
++                    self._first_only = True
+             elif name.endswith("start_tls.complete"):
+                 refuse_http_2(info["return_value"])
+                 framing, tls = _looked_at(info["return_value"], self._threads), True
+@@ -426,7 +469,12 @@
+                 framing.restart()
+                 tls = False  # behind a proxy there is another TLS to come
+                 connected = request.method != b"CONNECT"  # that one is the proxy's
++            elif name.endswith("send_request_headers.complete"):
++                head_is_out = True
+ 
++        if not self._host and self._scheme in ("http", "https") and self._credential.headers():
++            return FetchResult(ok=False, error="ConnectError: the URL has no host")
++        both = self._host == "localhost" and self._scheme in ("http", "https")
+         try:
+             http = self._http()
+         except (ImportError, ValueError, httpx.InvalidURL):
+@@ -439,12 +487,28 @@
+         body: bytes | str | None = None
+         try:
+             with scope:
+-                async with http, http.stream("GET", path, extensions={"trace": trace}) as resp:
+-                    # Only what httpcore read has a stream; a mocked transport's answer has none. The
+-                    # request is out by now, but an answer past the check is not taken.
+-                    if "network_stream" in resp.extensions and not (framing and framing.seen):
+-                        raise httpx.LocalProtocolError(_UNCHECKED)
+-                    status, body = resp.status_code, await _body(resp)
++                async with http:
++                    request = http.build_request("GET", path, extensions={"trace": trace})
++                    if both:
++                        asked = "127.0.0.1"
++                        request.extensions["sni_hostname"] = "localhost"
++                        request.url = request.url.copy_with(host=asked)
++                    try:
++                        resp = await http.send(request, stream=True)
++                    except httpx.ConnectError as exc:
++                        if not both or stream is not None:
++                            raise
++                        if self._first_only or not _refused(exc):
++                            raise
++                        asked = "::1"
++                        request.url = request.url.copy_with(host=asked)
++                        resp = await http.send(request, stream=True)
++                    async with aclosing(resp):
++                        # Only what httpcore read has a stream; a mocked transport's answer has none. The
++                        # request is out by now, but an answer past the check is not taken.
++                        if "network_stream" in resp.extensions and not (framing and framing.seen):
++                            raise httpx.LocalProtocolError(_UNCHECKED)
++                        status, body = resp.status_code, await _body(resp)
+         except httpx.UnsupportedProtocol:
+             # Its message has what stands before the first colon, which can be a user name.
+             wrong = "UnsupportedProtocol: the URL has to begin with http:// or https://"
