@@ -74,6 +74,8 @@ cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 
 TUI 等待 server 回應時，按鍵照常有作用。server 送來非常多資料時，剛刷新完的那一刻，按鍵可能還是要等一下。在 Python 3.10.0 到 3.10.6 上，惡意的 server 仍可能讓按鍵反覆失去反應，每次約 10 秒，請用較新的 Python。使用 `https://` 網址或 `https://` proxy 時，對方仍可能讓一個 CPU 核心很忙，也讓畫面沒有資料；按 `q` 就能離開。按鍵的反應是在 macOS 上實測的。等待時按鍵有作用，以及這時 `r` 與 `q` 的行為，從 0.7.2 起才有。
 
+自己寫的 Python 程式如果呼叫 `run_tui()`，或用 `IntrospectionClient` 連到 `https://` 網址或經過 `https://` proxy，結束時如果 TLS 計算還沒做完，極少數情況下可能會當掉。從 0.7.3 起，`cantus tui` 指令會避開這個問題：這時它會直接結束，不做 Python 的收尾。
+
 移到另一個 run 時，Inspector 的第一行會立刻換成那個 run（開頭是 `run` 的那一行）；步驟還沒送到之前，下面顯示 `(loading…)`。5 秒之內，步驟就會出現，或改為顯示一段說明，例如以 `timed out` 開頭的那一行；[下一節](#when-the-server-refuses-or-sends-odd-data)有解釋。如果每次刷新都換了一批新的 run，或你一直移動、一直按 `Enter`，`(loading…)` 就可能停留更久。在已經顯示的 run 上按 `Enter`，舊的步驟會留著，直到新的送到。第一行每次刷新都會更新，所以有一小段時間，它可能比下面的步驟新。
 
 刷新之後，反白會留在同一個 run，清單位移了也一樣。如果清單不再顯示那個 run，就會改為反白第一列，Inspector 也跟著換。如果有好幾個 run 的 id 相同，或某個 run 沒有 id，TUI 就分不出它們：只要那一列的 id 沒變，反白就留在原本那一列；否則會移到第一個有同樣 id 的 run，或移到第一列。

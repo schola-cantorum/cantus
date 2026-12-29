@@ -38,7 +38,7 @@ Issues = "https://github.com/schola-cantorum/cantus/issues"
 Changelog = "https://github.com/schola-cantorum/cantus/blob/main/CHANGELOG.md"
 
 [project.scripts]
-cantus = "cantus.cli:main"
+cantus = "cantus.cli:_command"
 
 [project.optional-dependencies]
 runtime = [

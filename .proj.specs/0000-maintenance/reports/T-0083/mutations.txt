@@ -1,0 +1,55 @@
+commit 7fb7cee, macOS-27.2.1-arm64-arm-64bit-Mach-O, Python 3.13.14, uvicorn 0.58.0
+as expected | control | default | passed
+as expected | control | ignored | passed
+as expected | KeyboardInterrupt gets out | default | AssertionError: expected status 0, got -2
+as expected | KeyboardInterrupt gets out | ignored | AssertionError: expected status 0, got -2
+as expected | ends with 130 | default | AssertionError: expected status 0, got 130
+as expected | ends with 130 | ignored | AssertionError: expected status 0, got 130
+as expected | SIGINT is ignored | default | Failed: cantus serve did not end within 30 s of SIGINT
+as expected | SIGINT is ignored | ignored | Failed: cantus serve did not end within 30 s of SIGINT
+as expected | os._exit(0) on SIGINT | default | AssertionError: no shutdown
+as expected | os._exit(0) on SIGINT | ignored | AssertionError: no shutdown
+as expected | a traceback, status 0 | default | AssertionError: a traceback
+as expected | a traceback, status 0 | ignored | AssertionError: a traceback
+as expected | ends by itself, os._exit(0) | default | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, os._exit(0) | default | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, os._exit(0) | default | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, os._exit(0) | default | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, os._exit(0) | default | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, os._exit(0) | default | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, os._exit(0) | default | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, os._exit(0) | default | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, os._exit(0) | default | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, os._exit(0) | default | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, os._exit(0) | ignored | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, os._exit(0) | ignored | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, os._exit(0) | ignored | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, os._exit(0) | ignored | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, os._exit(0) | ignored | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, os._exit(0) | ignored | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, os._exit(0) | ignored | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, os._exit(0) | ignored | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, os._exit(0) | ignored | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, os._exit(0) | ignored | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, uvicorn's shutdown | default | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, uvicorn's shutdown | default | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, uvicorn's shutdown | default | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, uvicorn's shutdown | default | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, uvicorn's shutdown | default | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, uvicorn's shutdown | default | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, uvicorn's shutdown | default | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, uvicorn's shutdown | default | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, uvicorn's shutdown | default | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, uvicorn's shutdown | default | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, uvicorn's shutdown | ignored | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, uvicorn's shutdown | ignored | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, uvicorn's shutdown | ignored | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, uvicorn's shutdown | ignored | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, uvicorn's shutdown | ignored | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, uvicorn's shutdown | ignored | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, uvicorn's shutdown | ignored | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, uvicorn's shutdown | ignored | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, uvicorn's shutdown | ignored | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | ends by itself, uvicorn's shutdown | ignored | AssertionError: the server ended before the signal: URLError(ConnectionRefusedError(61, 'Connection refused'))
+as expected | the test without row 2, KeyboardInterrupt gets out | default | AssertionError: expected status 0, got -2
+as expected | the test without row 2, KeyboardInterrupt gets out | ignored | passed

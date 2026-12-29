@@ -1,5 +1,5 @@
 """Module entry point so `python -m cantus` mirrors the `cantus` console script."""
 
-from cantus.cli import main
+from cantus.cli import _command
 
-raise SystemExit(main())
+_command()

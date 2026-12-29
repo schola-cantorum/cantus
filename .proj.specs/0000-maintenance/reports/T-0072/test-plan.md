@@ -123,7 +123,7 @@ Row 9 of the first version (`HEAD`) is in T-0084.
 
 - Each PR: three more test jobs, two macOS jobs and two audits; three more smokes where that workflow runs, each with several GB of downloads. They
   run side by side. Measured on 2026-12-29: 15 and 20 minutes of waiting, 16 before. The repository is public, so the minutes are free.
-- `tests/tui/test_leaving.py` can crash on Linux with 3.13 (1 of 95 exits; seen once on 3.13 and, in this ticket's first run, once on 3.12; T-0080 works on it) and can now turn `test.yml`
+- `tests/tui/test_leaving.py` can crash on Linux with 3.13 (1 of 95 exits; seen once on 3.13 and, in this ticket's first run, once on 3.12). T-0080's repair is taken in with `main` before the merge and can now turn `test.yml`
   red as well. It ends 6 to 20 processes in each run (two cases, each 3 to 10 times), so if that rate holds here, about one run
   in sixteen on 3.13. For 3.14 and 3.15 on Linux there is no figure. If it happens, run and job are noted and nothing is retried to hide it.
 - On 3.15 a red job in a green workflow sends no mail, weekly run included: somebody has to look.
@@ -142,7 +142,7 @@ Row 9 of the first version (`HEAD`) is in T-0084.
 | Rows | Tests | Measured coverage | Uncovered, and why |
 |---|---|---|---|
 | 1, 2 | 2 | row 1 red on `f54771a`, green after it; 11 mutations | whether a version installs in CI: the run itself |
-| 3 | 4, and 5 that run the audit step | red, then green; 20 mutations, most of them asked for by the reviews | `smoke_install.sh` itself, tested by its own run |
+| 3 | 4, and 5 that run the audit step | red, then green; 21 mutations, most of them asked for by the reviews | `smoke_install.sh` itself, tested by its own run |
 | 4 | 1 | red, then green; 2 mutations | the schedule starts on `main` only |
 | 5 | 2, 5 that run the counting step and 3 that run the check of the interpreter | red, then green; 12 mutations. The job's steps for real on this Mac: 8 passed on 3.10 and on 3.13 | – |
 | 6, 7 | 6, one for each workflow, and the old synthetic cases | five red, then green; 12 mutations | composite actions: there are none |

@@ -23,6 +23,8 @@ if sys.version_info < (3, 11):
 
 import tomllib
 
+from tests.version_form import is_release_or_dev
+
 _PYPROJECT = Path(__file__).resolve().parent.parent / "pyproject.toml"
 
 
@@ -168,13 +170,11 @@ def test_mypy_strict_rejects_untyped_def_regression(tmp_path: Path) -> None:
     )
 
 
-def test_pyproject_version_is_valid_semver() -> None:
-    import re
-
+def test_pyproject_version_is_a_release_or_a_development_version() -> None:
     cfg = _load_pyproject()
     version = cfg["project"]["version"]
-    assert re.fullmatch(r"\d+\.\d+\.\d+", version), (
-        f"pyproject.toml [project].version must match X.Y.Z semver; got {version!r}"
+    assert is_release_or_dev(version), (
+        f"pyproject.toml [project].version must be X.Y.Z or X.Y.Z.devN; got {version!r}"
     )
 
 
