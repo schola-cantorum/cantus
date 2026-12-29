@@ -36,6 +36,7 @@ import asyncio
 import json
 import logging
 import os
+import re
 from collections import deque
 from typing import TYPE_CHECKING, Any
 
@@ -67,6 +68,32 @@ _GOOGLE_CHAT_API_BASE = "https://chat.googleapis.com/v1"
 _MAX_BACKOFF_SECONDS = 60
 _MAX_CONSECUTIVE_FAILURES = 10
 
+# Where gRPC looks for a proxy; the first one that is set counts.
+_GRPC_PROXY_VARIABLES = ("grpc_proxy", "https_proxy", "http_proxy")
+_GRPC_PROXY_CANNOT_BE_USED = (
+    "Google Chat: the proxy settings cannot be used, so the connection is made without a proxy; "
+    "check grpc_proxy, https_proxy and http_proxy: the address begins with http://"
+)
+# `http://`, a login that ends at the last `@`, a host, and a port if there is one.
+_GRPC_PROXY_ADDRESS = re.compile(
+    r"http://(?:[^/?#]*@)?(?:\[[^\]@]*\]|[^\[\]:@/?#]+)(?::(?P<port>[0-9]{1,5}))?(?:[/?#].*)?",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+def _grpc_cannot_use_the_proxy() -> bool:
+    """Whether a proxy is set that gRPC cannot use.
+
+    gRPC then connects without it, and writes the address, with the password, to stderr.
+    """
+    address = next(
+        (os.environ[name] for name in _GRPC_PROXY_VARIABLES if name in os.environ), ""
+    )
+    if not address:  # nothing set, or switched off with an empty value
+        return False
+    match = _GRPC_PROXY_ADDRESS.fullmatch(address)
+    return match is None or int(match["port"] or 0) > 65535
+
 
 def _coerce_str(value: str | None) -> str | None:
     """Normalise ``str``/``None`` so blank or whitespace-only is ``None``.
@@ -83,6 +110,20 @@ def _coerce_str(value: str | None) -> str | None:
     if not value.strip():
         return None
     return value
+
+
+def _transport_without_a_proxy(credentials: Any) -> Any:
+    """The library's transport for a subscriber, with gRPC's look for a proxy switched off."""
+    from google.pubsub_v1.services.subscriber.transports.grpc import SubscriberGrpcTransport
+
+    class WithoutProxy(SubscriberGrpcTransport):
+        @classmethod
+        def create_channel(cls, *args: Any, options: Any = (), **kwargs: Any) -> Any:
+            options = [*options, ("grpc.enable_http_proxy", 0)]
+            return super().create_channel(*args, options=options, **kwargs)
+
+    # As the library makes its own: the account signs its tokens itself.
+    return WithoutProxy(credentials=credentials, always_use_jwt_access=True)
 
 
 class GoogleChatPubSubChannel:
@@ -144,6 +185,7 @@ class GoogleChatPubSubChannel:
         self._pull_future: StreamingPullFuture | None = None
         self._app: Any = None  # FastAPI is bound lazily on first send()
         self._disconnected = False
+        self._warned_about_the_proxy = False
         # Gate B M4: tracks whether at least one successful message ack has
         # occurred since the most recent streaming-pull failure. The flag is
         # set in the Pub/Sub callback thread (after message.ack()) and read +
@@ -333,6 +375,10 @@ class GoogleChatPubSubChannel:
         google-cloud-pubsub unless a channel instance is actually
         constructed. Tests monkey-patch this method to inject the
         :class:`_FakeSubscriber` stand-in.
+
+        When a proxy is set that gRPC cannot use, the connection is told not to look for one, so
+        that gRPC does not print the address, and one warning says so. A connection to Google's
+        emulator is left to the library.
         """
         from google.cloud.pubsub_v1 import SubscriberClient as _SC
         from google.oauth2.service_account import Credentials as _Creds
@@ -347,7 +393,12 @@ class GoogleChatPubSubChannel:
             self._credentials_path,
             scopes=["https://www.googleapis.com/auth/pubsub"],
         )
-        return _SC(credentials=creds)
+        if not _grpc_cannot_use_the_proxy() or os.environ.get("PUBSUB_EMULATOR_HOST"):
+            return _SC(credentials=creds)
+        if not self._warned_about_the_proxy:
+            self._warned_about_the_proxy = True
+            logger.warning(_GRPC_PROXY_CANNOT_BE_USED)
+        return _SC(transport=_transport_without_a_proxy(creds))
 
     def _on_message(self, message: Message) -> None:
         """Callback invoked by SubscriberClient for each delivered message.

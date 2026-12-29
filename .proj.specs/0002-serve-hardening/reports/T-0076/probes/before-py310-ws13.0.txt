@@ -1,0 +1,40 @@
+3.10.19 ws 13.0 httpx 0.27.0 fastapi 0.115.0
+
+no @host                           st=3 lines=36 {'pw': 2, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      ValueError: invalid literal for int() with base 10: '<PW>'
+      httpx.InvalidURL: Invalid port: '<PW>'
+port abc                           st=3 lines=36 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      ERROR:    Application startup failed. Exiting.
+raw / in pw                        st=3 lines=36 {'pw': 2, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      ValueError: invalid literal for int() with base 10: 'x<PW>'
+      httpx.InvalidURL: Invalid port: 'x<PW>'
+socks4                             st=3 lines=23 {'pw': 0, 'user': 1, 'b64': 0, 'tok': 0, 'tok8': 0}
+      ValueError: Unknown scheme for proxy URL URL('socks4://<USER>:[secure]@127.0.0.1:9')
+socks5 no socksio                  st=3 lines=23 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      ERROR:    Application startup failed. Exiting.
+no_proxy v6                        st=3 lines=34 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      ERROR:    Application startup failed. Exiting.
+SSL_CERT_FILE                      st=runs lines=11 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      INFO:     Finished server process [93893]
+disc no scheme                     st=runs lines=13 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      Discord Gateway unexpected error: [Errno 1] Operation not permitted
+disc query                         st=runs lines=13 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      Discord Gateway unexpected error: [Errno 1] Operation not permitted
+disc WSS_PROXY port                st=runs lines=14 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      Discord Gateway unexpected error: [Errno 1] Operation not permitted
+disc WSS_PROXY sch                 st=runs lines=14 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      Discord Gateway unexpected error: [Errno 1] Operation not permitted
+disc user only                     st=runs lines=14 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      Discord Gateway unexpected error: [Errno 1] Operation not permitted
+disc closed port                   st=runs lines=14 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      Discord Gateway unexpected error: [Errno 1] Operation not permitted
+disc 407                           st=runs lines=14 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      Discord Gateway unexpected error: [Errno 1] Operation not permitted
+disc junk TLS                      st=runs lines=14 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      Discord Gateway unexpected error: [Errno 1] Operation not permitted
+disc port 99999                    st=runs lines=13 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      Discord Gateway unexpected error: [Errno 1] Operation not permitted
+disc socks WSS                     st=runs lines=13 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      Discord Gateway unexpected error: [Errno 1] Operation not permitted
+disc 407 DEBUG                     st=runs lines=18 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      WARNING:cantus.serve.channels:Discord Gateway unexpected error: [Errno 1] Operation not permitted

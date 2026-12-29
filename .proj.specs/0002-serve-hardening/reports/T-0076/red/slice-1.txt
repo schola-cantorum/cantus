@@ -1,0 +1,10 @@
+-- low
+   1 7 failed in 8.37s
+   3 E   AssertionError: assert ['<pw>'] == []
+   1 E   AssertionError: assert ['<us>'] == []
+   3 E   assert 'cantus serve...d. Exiting.\n' == 'cantus serve... the system\n'
+-- new
+   1 7 failed in 4.96s
+   3 E   AssertionError: assert ['<pw>'] == []
+   1 E   AssertionError: assert ['<us>'] == []
+   3 E   assert 'cantus serve...d. Exiting.\n' == 'cantus serve... the system\n'

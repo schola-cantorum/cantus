@@ -22,6 +22,8 @@ import asyncio
 import contextlib
 import json
 import logging
+import re
+import ssl
 from enum import IntEnum
 from time import monotonic
 from typing import TYPE_CHECKING, Any, Final
@@ -101,6 +103,11 @@ _CLOSE_CODES_THAT_STOP: Final[dict[int, tuple[str, str]]] = {
         "ask for (by default MESSAGE CONTENT INTENT), then restart cantus.",
     ),
 }
+# The names that websockets reads for a `wss` address; it does not read ALL_PROXY.
+_PROXY_CANNOT_BE_USED: Final[str] = (
+    "Discord Gateway: the proxy settings cannot be used; check WSS_PROXY, SOCKS_PROXY and "
+    "HTTPS_PROXY, also in lower case, and the proxy settings of the system. The bot tries again."
+)
 # Close codes that ask for a new session: the old one must not be resumed.
 _CLOSE_CODES_FOR_A_NEW_SESSION: Final[frozenset[int]] = frozenset({4007, 4009})
 
@@ -160,6 +167,8 @@ class GatewayClient:
         self._stop_event = asyncio.Event()
         self._started = False
         self._ws: ClientConnection | None = None
+        # Whether the current connection stood. An error before that can be the proxy's.
+        self._connected = False
         # Whether READY arrived in the current connection.
         self._ready = False
         # Refused logins since the last READY.
@@ -251,7 +260,10 @@ class GatewayClient:
                     )
                     attempts += 1
                     continue
-                logger.warning("Discord Gateway unexpected error: %s", exc)
+                if not self._connected and _is_about_the_proxy(exc):
+                    logger.warning(_PROXY_CANNOT_BE_USED)
+                else:
+                    logger.warning("Discord Gateway unexpected error: %s", _described(exc))
                 attempts += 1
 
     def _reconnect_delay(self, attempts: int) -> float:
@@ -309,8 +321,10 @@ class GatewayClient:
 
         heartbeat_task: asyncio.Task[None] | None = None
         self._ready = False
+        self._connected = False
 
         async with connect(self._gateway_url, max_size=_MAX_EVENT_BYTES) as ws:
+            self._connected = True
             self._ws = ws
             try:
                 # First frame must be op 10 HELLO.
@@ -522,6 +536,50 @@ def _received_close_code(exc: BaseException) -> int | None:
     if isinstance(exc, websockets.exceptions.ConnectionClosed) and exc.rcvd is not None:
         return exc.rcvd.code
     return None
+
+
+def _is_about_the_proxy(exc: BaseException) -> bool:
+    """Whether an error from before the connection stood says that a proxy cannot be used.
+
+    The gateway's address is fixed, so what cannot be parsed there is a proxy's. ``ImportError`` is
+    a SOCKS proxy without the package python-socks. ``InvalidProxy`` is looked up by its name,
+    because websockets has it since 15 only. An ``OSError`` comes from the network, also a wrong
+    certificate, which is a ``ValueError`` as well.
+    """
+
+    if isinstance(exc, OSError):
+        return False
+    return isinstance(exc, (ValueError, ImportError)) or type(exc).__name__ == "InvalidProxy"
+
+
+def _described(exc: BaseException) -> str:
+    """The type of ``exc`` and the numbers it carries, never its text.
+
+    The text of a library can hold the address of a proxy with its password.
+    """
+
+    return " ".join(part for part in (type(exc).__name__, _numbers_of(exc)) if part)
+
+
+def _numbers_of(exc: BaseException) -> str:
+    """``(errno 61)``, ``(HTTP 407)``, ``(received 1009)`` and the like, or nothing."""
+
+    if isinstance(exc, websockets.exceptions.ConnectionClosed):
+        if exc.rcvd is not None:
+            return f"(received {exc.rcvd.code})"
+        return "(no close frame)" if exc.sent is None else f"(sent {exc.sent.code})"
+    if isinstance(exc, ssl.SSLCertVerificationError) and hasattr(exc, "verify_message"):
+        return f"({exc.verify_message})"  # one of OpenSSL's own sentences
+    status = getattr(getattr(exc, "response", None), "status_code", None)
+    if isinstance(status, int):
+        return f"(HTTP {status:d})"
+    if not isinstance(exc, OSError):
+        return ""
+    # When each address of a host refused, asyncio puts the numbers into the text only.
+    numbers = (
+        [exc.errno] if isinstance(exc.errno, int) else re.findall(r"\[Errno (\d+)\]", str(exc))
+    )
+    return f"(errno {', '.join(str(number) for number in numbers)})" if numbers else ""
 
 
 def _event_was_too_large(exc: BaseException) -> bool:

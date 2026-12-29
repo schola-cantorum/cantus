@@ -33,7 +33,6 @@ import warnings
 from contextlib import asynccontextmanager
 from typing import Any
 
-import httpx
 from fastapi import Depends, FastAPI, Request
 from fastapi.params import Depends as DependsType
 
@@ -44,6 +43,7 @@ from cantus.core.observation import ToolErrorObservation, ToolObservation
 from cantus.core.registry import Registry
 from cantus.serve._aliases import CantusFastAPI, add_alias_route
 from cantus.serve._guard import UNGUARDED_PREFIX, RemoteGateAtBuild, is_loopback_host
+from cantus.serve._outbound import http_client
 from cantus.serve.channel import Channel, RealtimeChannel, WebhookChannel
 from cantus.serve.dashboard import (
     RESERVED_DASHBOARD_NAMES,
@@ -182,7 +182,7 @@ def serve(
     async def _lifespan(app: FastAPI) -> Any:
         # App-scoped HTTP client shared by webhook + realtime channels for
         # outbound replies (v0.4.5) and Discord REST API calls (v0.4.6).
-        app.state.http_client = httpx.AsyncClient(timeout=10.0)
+        app.state.http_client = http_client()
         # v0.4.6 cantus-channel-gateway-realtime: spawn each RealtimeChannel's
         # connect() as a background asyncio.Task. The Task lives for the
         # lifetime of the app; channel.disconnect() at shutdown signals it to
