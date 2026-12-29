@@ -224,7 +224,8 @@ async def printed_by(process: asyncio.subprocess.Process) -> str:
         printed, _ = await asyncio.wait_for(process.communicate(), TIMEOUT)
     except asyncio.TimeoutError:
         process.kill()
-        await process.wait()
+        with suppress(asyncio.TimeoutError):
+            await asyncio.wait_for(process.wait(), 5)
         raise AssertionError("the process did not end") from None
     return printed.decode()
 
@@ -275,6 +276,7 @@ async def bot(
     ``environment`` contains that of a ``platform()``, which keeps the bot from the real one.
     ``starter`` is a script that runs in place of ``bot.py`` and runs it.
     """
+    assert "HTTPS_PROXY" in environment, "start a bot next to a platform() only"
     port = port or free_port()
     if signal.getsignal(signal.SIGINT) is signal.SIG_IGN:
         # So it is in a test run that a shell started in the background, and the bot would

@@ -35,7 +35,7 @@ echo "$CANTUS_SERVE_CHANNEL_TELEGRAM_SECRET_TOKEN"
 
 `openssl rand -hex 32` 會給你一串 64 個字元的 hex string。Telegram 規定 secret_token 要落在 1–256 個字元、只能用 `A-Z a-z 0-9 _ -` 這些字元，所以 hex string 完全合法。
 
-最後一行會把 secret_token 印出來，請先記下來：第 5、7 步要在別的終端機用同一個值，那時這個終端機正被 bot 佔用。請把它當成密碼看待，別讓它出現在投影或分享的螢幕上。
+最後一行會把 secret_token 印出來，請先記下來：第 5、7 步要在別的終端機用同一個值，那時這個終端機正被 bot 佔用。bot token 可以再從 BotFather 複製。請把兩者都當成密碼看待，別讓它們出現在投影或分享的螢幕上。
 
 ## 3. 寫 `bot.py`
 
@@ -188,7 +188,7 @@ curl "https://api.telegram.org/bot${BOT_TOKEN}/deleteWebhook"
 
 - **`setWebhook` 回 `"SSL error"`**：Telegram 規定 webhook 一定要走 HTTPS。Cloudflare Tunnel 預設就是 HTTPS，所以這通常代表你不小心把 URL 填成了 `http://...`。
 - **bot 完全沒反應**：去 `https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo` 看一下 `last_error_date` / `last_error_message`。最常見的是 `Wrong response from the webhook: 401 Unauthorized`，意思就是 `secret_token` 對不上。
-- **`One message got no reply: ...`**：bot 會繼續跑，但不會再重試這則訊息。`ChannelSendError` 代表 Telegram 對這個回覆回了錯誤，常見的原因：bot token 設錯、使用者封鎖了 bot，或是回覆是空的或太長。自我測試不會檢查 bot token。名稱裡有 `Connect` 或 `Timeout` 時，通常是你的電腦連不到 Telegram，或是連不到你的 `answer()` 呼叫的模型或服務。其他名稱多半是你自己的程式出錯：先停掉 bot，在同一個終端機裡照第 4 步單獨呼叫 `answer()`，並換成出錯的那句話。這一行只印出錯誤的種類，因為完整內容可能含有 secret。
+- **`One message got no reply: ...`**：bot 會繼續跑，但不會再重試這則訊息。`ChannelSendError` 代表 Telegram 對這個回覆回了錯誤，常見的原因：bot token 設錯、使用者封鎖了 bot，或是回覆是空的或太長。自我測試不會檢查 bot token。名稱裡有 `Connect` 或 `Timeout` 時，通常是連不到 Telegram，或是連不到你的 `answer()` 呼叫的模型或服務，也可能是對方太久沒有回應。其他名稱多半是你自己的程式出錯：先停掉 bot，在同一個終端機裡照第 4 步單獨呼叫 `answer()`，並換成出錯的那句話。這一行只印出錯誤的種類，因為完整內容可能含有 secret。
 - **bot token 出現在 log 裡**：Telegram 的網址裡就有這個 token。cantus 不會把它印出來，但如果你把整個程式的 log 等級開到 `INFO`，例如 `logging.basicConfig(level=logging.INFO)`，HTTP 函式庫就會印。請讓等級維持在 `WARNING`。
 
 ## 下一步

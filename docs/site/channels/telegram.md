@@ -35,7 +35,7 @@ echo "$CANTUS_SERVE_CHANNEL_TELEGRAM_SECRET_TOKEN"
 
 `openssl rand -hex 32` gives you a 64-character hex string. Telegram requires the secret_token to be 1–256 characters drawn from `A-Z a-z 0-9 _ -`, so a hex string is perfectly valid.
 
-The last line prints the secret_token. Keep it: steps 5 and 7 need the same value in other terminals, while the bot keeps this one busy. Treat it like a password and keep it off a projector or a shared screen.
+The last line prints the secret_token. Keep it: steps 5 and 7 need the same value in other terminals, while the bot keeps this one busy. You can copy the bot token from BotFather again. Treat both like passwords and keep them off a projector or a shared screen.
 
 ## 3. Write `bot.py`
 
@@ -188,7 +188,7 @@ Message your bot at `@<your_bot_username>` from the Telegram app. Within a few s
 
 - **`setWebhook` returns `"SSL error"`**: Telegram requires HTTPS for webhooks. Cloudflare Tunnel is HTTPS by default, so this usually means you accidentally filled in `http://...`.
 - **The bot doesn't respond at all**: check `https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo` for `last_error_date` / `last_error_message`. The most common one is `Wrong response from the webhook: 401 Unauthorized`, which means the `secret_token` doesn't match.
-- **`One message got no reply: ...`**: the bot goes on, but it does not try this message again. `ChannelSendError` means that Telegram answered the reply with an error: usually the bot token is wrong, the user blocked the bot, or the reply is empty or too long. The self-test does not check the bot token. A name with `Connect` or `Timeout` in it usually means that your computer did not reach Telegram, or the model or service that your `answer()` calls. Any other name is most likely an error in your own code: stop the bot, and in the same terminal call your `answer()` as in step 4, with the text that failed. The line names only the kind of error, because the full text can hold a secret.
+- **`One message got no reply: ...`**: the bot goes on, but it does not try this message again. `ChannelSendError` means that Telegram answered the reply with an error: usually the bot token is wrong, the user blocked the bot, or the reply is empty or too long. The self-test does not check the bot token. A name with `Connect` or `Timeout` in it usually means that Telegram, or the model or service that your `answer()` calls, could not be reached or took too long. Any other name is most likely an error in your own code: stop the bot, and in the same terminal call your `answer()` as in step 4, with the text that failed. The line names only the kind of error, because the full text can hold a secret.
 - **Your bot token shows up in the log**: Telegram's address contains the token. cantus does not print it, but the HTTP library does once you switch on logging at level `INFO` for the whole program, for example with `logging.basicConfig(level=logging.INFO)`. Leave the level at `WARNING`.
 
 ## Next steps

@@ -77,3 +77,17 @@ One fresh `harness-reviewer`, `356ffd8..781e034`: 2 medium-high, 4 medium, 12 lo
 | F14 | row 7 misses `python3` or `uvicorn` | fixed |
 | F15 | `ChannelSendError` also means 429 or 5xx | fixed: "answered with an error" |
 | F16, F17, F18 | wording | fixed |
+
+## Second review of the fixes
+
+One fresh `harness-reviewer`, `781e034..73ee1df`: no high, no medium, 7 low. Fixed in the commit after `73ee1df` unless stated.
+
+| Id | Finding | Disposition |
+|---|---|---|
+| N1 | the guard of the gateway way names the page in one assertion only | fixed: every failure names it |
+| N2 | row 7's new pattern looks at the start of a line only | fixed |
+| N3 | `import bot` for Discord has no starter: with websockets 14 a page that starts its bot on import would open a connection to Discord | accepted: the empty certificate folder ends it in the TLS handshake, before a token is sent, and the test fails (read, not run). No such mutant is run |
+| N4 | `bot()` takes any environment | fixed: it refuses one without the proxy |
+| N5 | `Timeout` can also mean "too slow" | fixed |
+| N6 | Telegram: where to get the bot token again | fixed |
+| N7 | waiting for a killed process has no limit | fixed |

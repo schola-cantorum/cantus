@@ -405,6 +405,9 @@ def _text(page: str, language: str) -> str:
     return (SITE / language / "channels" / f"{page}.md").read_text(encoding="utf-8")
 
 
+STARTS = re.compile(r"(?:^|[\s;&|/])(?:uv run|uvicorn|python[\d.]*)\s+(?!-c\b)")
+
+
 @languages
 @pytest.mark.parametrize("page", ["line", "telegram", "discord"])
 def test_the_page_starts_one_process(page: str, language: str) -> None:
@@ -412,7 +415,7 @@ def test_the_page_starts_one_process(page: str, language: str) -> None:
     assert not parsed.malformed
     lines = [line.strip() for fence in parsed.fences if fence.is_shell for line in fence.lines]
 
-    assert [line for line in lines if re.match(r"(uv run|uvicorn|python3? (?!-c ))", line)] == ["python bot.py"]
+    assert [line for line in lines if STARTS.search(line)] == ["python bot.py"]
     assert not [line for line in lines if re.search(r"\bcantus serve\b", line)]
     assert [block.lines[0] for block in parsed.python_blocks if block.lines[0].startswith("# ")] == ["# bot.py"]
 
@@ -507,12 +510,15 @@ def test_a_slash_command_over_the_gateway_can_be_answered(tmp_path: Path) -> Non
 
             request = await talk.platform.request()
 
-            changed = "correct section 6 of docs/site/channels/discord.md and its zh-tw version"
-            assert request.line == "POST /api/v10/interactions/9/made-up/callback HTTP/1.1", changed
+            assert request.line == "POST /api/v10/interactions/9/made-up/callback HTTP/1.1"
             assert "authorization" not in request.headers
             assert request.body == {"type": 4, "data": {"content": "pong"}}
 
-    asyncio.run(scenario())
+    try:
+        asyncio.run(scenario())
+    except AssertionError as error:
+        pages = "docs/site/channels/discord.md and its zh-tw version"
+        raise AssertionError(f"correct section 6 of {pages}: {error}") from error
 
 
 # --- rows 10 and 11 -------------------------------------------------------------------------

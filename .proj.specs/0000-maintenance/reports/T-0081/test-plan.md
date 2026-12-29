@@ -92,7 +92,7 @@ interpreter of that environment to the tests of rows 1 to 6 and 9. Windows: see 
 - **Decided by** the coordinating session on 2026-12-29, as an application of the committee's resolution that the page says exactly what
   works and what does not; no new vote. It checked the code itself and reports this to the user.
 
-Added without a question, because they only check more: row 1 sends a sticker; rows 4, 5 (no token) and the
+Added without a question, because they only check more: row 1 sends a sticker; rows 4, 5 (no token, port in use) and the
 `python -c "import bot"` line of the pages also run for Discord; row 9 checks the bot's login; row 10 also pins that Google Chat's channel has no `queue_depth()`.
 
 ## Not settled by this plan
