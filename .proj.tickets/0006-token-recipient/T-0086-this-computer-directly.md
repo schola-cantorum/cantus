@@ -38,10 +38,10 @@ server 在你自己的電腦上時，`cantus tui` 直接連線，不再經過 pr
 
 代價：server 如果中途改成只聽 `[::1]`，要重新開啟 TUI，或把網址寫成 `http://[::1]:8765`。
 
-你在 2026-12-29 確認了兩點：自己的區網 IP 當成別台電腦，以及連上過 `127.0.0.1` 之後不再試 `[::1]`。還有一點要等你回答：從未連上、只是等到逾時，也算在內嗎？
+你在 2026-12-29 確認了三點：自己的區網 IP 當成別台電腦；連上過 `127.0.0.1` 之後不再試 `[::1]`；等到逾時也算在內。
 
 ## Comments
 
-- Q3 and Q4 are confirmed by the user (`ticket-rules.md`, section 1). Waits for the answer to reading 1, if the specs pull request is merged without them.
+- Q3, Q4 and reading 1 are confirmed by the user (`ticket-rules.md`, section 1).
 - A trap: a socket that was reset does not know its peer any more (`ticket-rules.md`, section 3).
 - TR-06 on Windows: the time of a refused connection was never measured. Over 4 s it goes back to the user.

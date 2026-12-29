@@ -14,7 +14,7 @@ Read `.proj.specs/0006-token-recipient/ticket-rules.md` first; the numbers of re
 
 ## Deliverable
 
-A student or teacher who upgrades finds every change with what to do; the open questions hold the risks that the user accepted; one build is shown to pass every case.
+A student or teacher who upgrades finds every change with what to do; the open questions hold the risks that the user accepted; one build is shown to pass every case. Two or three plain sentences in Traditional Chinese tell teachers about the flag; they go out with 0.7.3.
 
 ## Acceptance criteria
 
@@ -39,5 +39,8 @@ AC-15, on one build with the four tickets in it.
 
 ## Comments
 
-- Waits for the user's answer about computers that several people use at once, if the specs pull request is merged without it.
+- The user on computers with several people logged in at once, 2026-12-29: 「B 不會」. K4 is recorded with that condition.
+- **To put to the user by name before the epic is closed:** the risks of `requirement.md` and of `ticket-rules.md`, section 6, that were not named on 2026-12-29 (section 1 there): a server on `[::1]` or on the network's address only with another program on `127.0.0.1`; Textual's own log; a login without `@host`; a login without a token over `http://`; every row of section 6.
 - The release 0.7.3 itself has its own ticket and the gate of ADR-0013.
+- From T-0085, to name to the user among the risks, in these words: **a later Textual 8.x** could hand a report of its own with variables to `panic()` or `exit(message=…)`, or print it through another console, a callback or a thread; cantus would let it through (8.2.8 does the first already when its keyboard thread fails, without variables), and 0.7.3 is the last release for Python 3.10 and 3.11 (the committee: named, not built, 3 to 2).
+- From T-0085's stage 7: with `DEBUG` logging of `httpcore` switched on, the login of a SOCKS proxy is written in clear, as in 0.7.2. It belongs to the sentence on logging.

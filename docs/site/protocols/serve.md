@@ -207,7 +207,20 @@ If you set `CANTUS_SERVE_AUTH_MODE=bearer` but forget to set `CANTUS_SERVE_BEARE
 >
 > Keep auth on, but it does not stop every known problem. When neither `httptools` nor `zttp` is installed, uvicorn parses HTTP with `h11`. The `serve` extra installs neither. One malformed request from anyone who can reach the port can then stall the whole server for a few seconds to more than ten, longer if it is repeated, before cantus checks anything. The sender needs no token, and everyone else waits. Many requests with very long headers, also without a token, can make the server hold a lot of memory: in our tests on macOS, about 600 MB, and 2 GB or more when there were more requests with longer headers. On Linux only the first of these two tests was tried, in one container that ran uvicorn and `h11` but not `cantus serve` itself, and the memory did not grow noticeably; Windows was not tested. Installing `httptools` or `zttp` was not tested as a way around either problem. Do not open the port to a network you do not trust, and close a tunnel when you are done with it. If you mount a LINE or Discord channel, a large webhook request makes the server hold a lot of memory as well: it reads the whole request, without a size limit, before it checks the signature. A web page you have open may be able to send one too (not tested in a browser), so mount only the channels you use, and stop a server you are not using. The known issues of 0.7.1 in the [changelog](../changelog.md) have the details, in Traditional Chinese; version 0.7.2 still has these problems.
 >
-> When `cantus serve` does not start, or reports a Discord connection error, the message can hold the password from the address of a proxy. Read it before you share it.
+> In 0.7.2 and earlier, the message of a failed start or of a Discord connection error can hold the password from the address of a proxy. If you shared one, change that password.
+
+### A proxy or certificates that cannot be used {#proxy-or-certificates}
+
+`cantus serve` reads the proxy settings and `SSL_CERT_FILE` at every start, also without a channel, because it builds the HTTP client that the channels share. When they cannot be used, it prints one line and exits with status 1. The line does not repeat your setting, because the address of a proxy can hold a password. Version 0.7.2 and earlier print a long error report instead and exit with status 3. All this goes for the client that cantus builds: when your registry or channel module builds an HTTP or model client of its own and that fails, the text of that library's error is shown, and it can hold the password, so read it before you share it.
+
+| Message | Common causes |
+| --- | --- |
+| `cantus serve: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system` | The address has no `@` and host after the password; the password holds a `/`, `?` or `#`, which are written as `%2F`, `%3F` and `%23` there; the port is not a number; a SOCKS proxy (`socks5://`) without the Python package it needs, which `pip install socksio` adds; `socks4://`; `fe80::/10` or `[::1]` in `NO_PROXY`. If the server needs no proxy, unset the variable, in both spellings |
+| `cantus serve: error: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR` | The path in `SSL_CERT_FILE` is wrong (older versions of the package `httpx` ignore that), or the file holds no certificate or cannot be read. Correct the variable or unset it |
+
+If you run the application with uvicorn yourself, the same sentence ends uvicorn's error report, after `RuntimeError:`.
+
+After version 0.7.2, the log of cantus and its channels at level `INFO` and above holds no password of a proxy and no token of a channel either. At `DEBUG` the libraries log what they send, tokens included, so do not share such a log. A channel's `last_error` keeps the error of the library with its full text, so read it before you share it.
 
 ### Local and remote requests {#local-and-remote-requests}
 

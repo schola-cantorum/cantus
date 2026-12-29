@@ -56,7 +56,7 @@ All four axes are complete, with **zero P0: stage 3 passes.** The spec, the matr
 Ids: the axis and the number in its report. (K2 and R2 here are axes, not the chains of epic 0002.)
 
 **Size signal.** Eight P1, six different ones, go into tickets; the threshold is more than five. The question whether to split goes to the user with the pull request. The main session recommends not to split. The six concern one rule for `[::1]`, two details of the masking, the harness (repaired on this branch), the version on the pages and one kind of crash; none changes who receives the token by default. Against it: the readings that settle them were seen by the main session and
-one `harness-challenger` only, not by reviewers. A split into "who receives it" (T-0086, T-0087) and "what is drawn" (T-0085, T-0088) would let them be reviewed, for one more round of all stages before 0.7.3. The user's answer: *outstanding; it is written here when it comes.*
+one `harness-challenger` only, not by reviewers. A split into "who receives it" (T-0086, T-0087) and "what is drawn" (T-0085, T-0088) would let them be reviewed, for one more round of all stages before 0.7.3. **The user's answer, 2026-12-29: no split** (「五張票照順序做，不拆 epic」, 「都照建議並核准合入」; the question is in `../ticket-rules.md`, section 1).
 
 | P1 | Findings |
 |---|---|

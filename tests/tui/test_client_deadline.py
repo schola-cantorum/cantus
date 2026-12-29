@@ -149,6 +149,13 @@ async def test_a_timeout_that_is_no_number_of_seconds_is_refused(timeout: Any) -
         IntrospectionClient("http://127.0.0.1:9", timeout=timeout)
 
 
+async def test_a_timeout_is_blamed_before_the_token(monkeypatch: pytest.MonkeyPatch) -> None:
+    """T-0085, row 7."""
+    monkeypatch.setenv("CANTUS_SERVE_BEARER_TOKEN", "\u5929")
+    with pytest.raises(ValueError, match="^timeout"):
+        IntrospectionClient("http://127.0.0.1:9", auth_mode="bearer", timeout=0)
+
+
 @pytest.mark.parametrize("timeout", [1, 0.5])
 async def test_whole_and_fractional_seconds_are_accepted(timeout: float) -> None:
     await IntrospectionClient("http://127.0.0.1:9", timeout=timeout).aclose()
@@ -476,17 +483,6 @@ async def test_a_defect_while_a_request_is_set_up_is_not_taken_for_a_proxy(
     monkeypatch.setattr(httpx, "AsyncClient", fails)
     with pytest.raises(error):
         await client.snapshot()
-
-
-@pytest.mark.parametrize("name", CALLS)
-async def test_a_token_that_becomes_unusable_is_not_taken_for_something_else(
-    name: str, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    client = IntrospectionClient("http://127.0.0.1:9", auth_mode="bearer", timeout=T)
-    monkeypatch.setenv("CANTUS_SERVE_BEARER_TOKEN", "天")
-
-    with pytest.raises(ValueError, match="^CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header$"):
-        await call(client, name)
 
 
 async def test_a_second_cancellation_still_waits_until_the_connection_is_closed() -> None:

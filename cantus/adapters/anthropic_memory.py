@@ -93,11 +93,19 @@ def expose_as_anthropic_memory_tool(memory: Memory | AutoMemory) -> dict[str, An
             "args_schema": _CREATE_SCHEMA,
         },
         "str_replace": {
-            "description": "Find matching turns and replace `old` with `new` in their fields.",
+            "description": (
+                "Asks to replace `old` with `new` in stored turns. A cantus Memory cannot "
+                "edit or delete the original turns on request, so the old text can remain; "
+                "the program that runs this command decides what happens."
+            ),
             "args_schema": _STR_REPLACE_SCHEMA,
         },
         "delete": {
-            "description": "Mark stored turns matching the query as deleted (backend-dependent).",
+            "description": (
+                "Asks to delete the stored turns that match the query. A cantus Memory cannot "
+                "delete turns; the program that runs this command decides what happens. Do not "
+                "tell the user that anything was deleted unless the result says so."
+            ),
             "args_schema": _DELETE_SCHEMA,
         },
     }

@@ -1,0 +1,65 @@
+Stage 8 of T-0085, 2026-12-29. Ticket build (ADR-0018) of f45624966, the last commit that changes cantus/, tests or pages.
+wheel sha256 2c9dac9ba51fc6f8d3658ba471f9dd549cc270bb455d9c29902984fc8ca8a6d6; the package in each environment was compared with the checkout file by file.
+Harness: ../probe/probe.py, unchanged; each run as `--case control`, `real-server`, `k5`, `k7-crash`. Surface: the installed `cantus tui` in a
+pseudo-terminal, k5 a Python program; Linux in a container without a network. Paths of the machine are replaced.
+Control: ../probe/baseline.txt, the same harness on 2580608: control and real-server pass, k5 and every k7-crash fail.
+
+Judged as ticket-rules.md, section 3, says: control, real-server, k5-two-clients and four crash cases (hook-not-called, in-the-client,
+short-token, textual-changed) have to pass, and pass in all three environments. The other seven show no variables and name the place; all they
+lack is "not_in_the_report", the masking of a token that a server sent, which is T-0088's. On Python 3.10 the group case passes: there is no
+ExceptionGroup before 3.11, so it ends in another error.
+By hand with the oldest Textual (V2-12): test_crash_report.py and test_token_kept.py on Python 3.10.19, textual 8.0.0, rich 14.2.0,
+httpx 0.27.0, at acf366735: 96 passed.
+Not run: Windows, Linux x86_64 (CI runs the tests there).
+
+== Linux
+build: f45624966 | /build/lib/python3.12/site-packages/cantus/__init__.py | Python 3.12.16 | OpenSSL 3.5.10 1 Dec 2026 | cantus-agent 0.7.2 httpx 0.29.0 httpcore 1.0.9 anyio 4.16.0 textual 8.2.8 rich 15.0.0 | Linux aarch64
+PASS  control                              server_got_token=yes up=yes status_0=yes
+PASS  real-server                          bearer_127_0_0_1=yes api-key_localhost=yes
+PASS  k5-two-clients                       first_got_its_own=yes second_got_its_own=yes client_does_not_show_it=yes
+FAIL  k7-crash-with-a-note                 crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=NO
+FAIL  k7-crash-in-the-css                  crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=NO
+PASS  k7-crash-hook-not-called             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-in-the-client               crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+FAIL  k7-crash-in-the-app                  crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=NO
+FAIL  k7-crash-signs-in-the-token          crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=NO
+PASS  k7-crash-short-token                 crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+FAIL  k7-crash-exception-group             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=NO
+FAIL  k7-crash-that-draws-itself           crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=NO
+PASS  k7-crash-textual-changed             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+FAIL  k7-crash-syntax-error                crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=NO
+
+== macOS, Python 3.13
+build: f45624966 | <env>/e313/lib/python3.13/site-packages/cantus/__init__.py | Python 3.13.14 | OpenSSL 3.5.7 9 Jun 2026 | cantus-agent 0.7.2 httpx 0.29.0 httpcore 1.0.9 anyio 4.16.0 textual 8.2.8 rich 15.0.0 | Darwin arm64
+PASS  control                              server_got_token=yes up=yes status_0=yes
+PASS  real-server                          bearer_127_0_0_1=yes api-key_localhost=yes
+PASS  k5-two-clients                       first_got_its_own=yes second_got_its_own=yes client_does_not_show_it=yes
+FAIL  k7-crash-with-a-note                 crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=NO
+FAIL  k7-crash-in-the-css                  crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=NO
+PASS  k7-crash-hook-not-called             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-in-the-client               crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+FAIL  k7-crash-in-the-app                  crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=NO
+FAIL  k7-crash-signs-in-the-token          crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=NO
+PASS  k7-crash-short-token                 crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+FAIL  k7-crash-exception-group             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=NO
+FAIL  k7-crash-that-draws-itself           crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=NO
+PASS  k7-crash-textual-changed             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+FAIL  k7-crash-syntax-error                crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=NO
+
+== macOS, Python 3.10, oldest packages
+build: f45624966 | <env>/e310/lib/python3.10/site-packages/cantus/__init__.py | Python 3.10.19 | OpenSSL 3.5.4 30 Sep 2025 | cantus-agent 0.7.2 httpx 0.27.0 httpcore 1.0.9 anyio 4.16.0 textual 8.0.0 rich 14.2.0 | Darwin arm64
+PASS  control                              server_got_token=yes up=yes status_0=yes
+PASS  real-server                          bearer_127_0_0_1=yes api-key_localhost=yes
+PASS  k5-two-clients                       first_got_its_own=yes second_got_its_own=yes client_does_not_show_it=yes
+FAIL  k7-crash-with-a-note                 crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=NO
+FAIL  k7-crash-in-the-css                  crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=NO
+PASS  k7-crash-hook-not-called             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-in-the-client               crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+FAIL  k7-crash-in-the-app                  crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=NO
+FAIL  k7-crash-signs-in-the-token          crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=NO
+PASS  k7-crash-short-token                 crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-exception-group             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+FAIL  k7-crash-that-draws-itself           crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=NO
+PASS  k7-crash-textual-changed             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+FAIL  k7-crash-syntax-error                crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=NO
+

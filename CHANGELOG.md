@@ -6,9 +6,18 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### 💥 Breaking Changes
+
+- **命令列：proxy 設定或憑證不能用時，`cantus serve` 只印一行說明，結束代碼是 1**，以前是一長串錯誤報告，結束代碼是 3。依賴 3 的腳本請修改。常見原因見 [serve 頁](docs/site/zh-tw/protocols/serve.md#proxy-or-certificates)。([#145])
+- **Python：同樣的情況，自己用 uvicorn 執行應用程式時，丟出的是 `RuntimeError`**，錯誤報告以同一句話結尾；以前是 `httpx` 或系統的例外。([#145])
+- **Python：LINE 與 Discord 的 token 含有不能放進 HTTP 標頭的字元時，`send()` 丟出 `ValueError`**，並說出是哪個設定。常見的是結尾看不見的換行或空白。以前多半是 `httpx.LocalProtocolError`，所以只攔截 `httpx.HTTPError` 的程式，現在也要攔截 `ValueError`。tab 與其他控制字元也會被拒絕。([#145])
+
 ### 🔄 變更 (Changed)
 
 - **模型的回答因為到達輸出上限而被截斷時，`ChatModelAsHandle` 會發出 `UserWarning`**，說明回答可能不完整或是空的。以前 `Agent` 只會說 JSON 解析失敗，看不出原因。適用所有會回報截斷的供應商（`mlx` 不會回報）；回傳的文字不變。同一個警告，Python 通常只顯示一次。([#146])
+- **Discord 連線錯誤的 log 只寫類型與代碼**，例如 `Discord Gateway unexpected error: ConnectionRefusedError (errno 61)`；憑證沒有通過驗證時，也會寫出原因。不再寫出套件原本的訊息。proxy 設定不能用時，改印一行說明。([#145])
+- Google Chat 遇到 gRPC 不能使用的 proxy 設定時，會警告一次，並且不經過 proxy 連線。多數情況下以前也是這樣連線；有兩種情況不同：網址是 `http://` 開頭，但主機或 port 的寫法不正確時，以前會一直連線失敗，密碼裡的 `/`、`?`、`#` 沒有寫成 `%2F`、`%3F`、`%23` 時多半也是；主機與 port 後面還接著 `?`、`#`，或路徑裡有 `@` 時，以前有些能用，現在一律略過，請刪掉那一段。([#145])
+- Google Chat 連不到 Google 而取不到 access token 時，丟出的 `TransportError` 只說出原因的類型，不再附上原本的例外；某些 proxy 帳密以前會變成 `ValueError`。([#145])
 - **安裝頁改為建議 Python 3.13，指令也寫明版本：`uv venv --python 3.13`。** 沒有寫版本時，`uv` 可能選到更新的 Python，例如 3.15，而 `runtime` extra 在那裡裝不起來。3.10 以上仍然可以用（`runtime` 在 3.15 上、`openhands` 在 3.12 以外的版本上除外），用 3.10 到 3.12 跑起來的專案目前不必重做；但有些相依套件的安全修正不再支援 3.10，而且 v0.8.0 預計需要 3.12 以上。
 - **PyPI 上宣告支援的版本加上 Python 3.13。** 完整測試（Linux）、三個系統的安裝測試與相依套件稽核都已在 3.13 通過。3.14 與 3.15 也開始在 CI 上測試，但還沒有宣告支援。
 
@@ -18,9 +27,12 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **`Agent` 用 Anthropic 模型時，不再每次都以 `TypeError` 失敗。** Anthropic 的 API 一定要有 `max_tokens`；現在呼叫端沒有給的時候，`chat()` 與 `stream()` 都會把上限設為 16,000。以前要由呼叫端自己給，但 `Agent` 沒有地方可以給。模型的思考也算在這個上限內，按實際輸出計費。自己給的 `max_tokens` 照舊原樣送出。([#146])
 - **Gemini 模型可以搭配 `system`、`tools` 和 `temperature` 這類參數了。** 以前這些都放在 SDK 不接受的位置，還沒送出就是 `TypeError`。現在會放進 `config`；自己傳的 `config`（dict 或物件）會合併，同時指定時以這次呼叫寫的為準。在 `tools=` 放 Python 函式時，`chat()` 只回傳模型要呼叫哪一個，不會讓 SDK 自己執行。([#146])
 - **讀 Gemini 的回答時不再當掉**：思考用完輸出上限而沒有文字、回答含有程式碼這類內容，或 `stream()` 收到呼叫工具的片段時，以前會丟出 `TypeError` 或 `ValueError`。另外，回答是呼叫工具時，`stop_reason` 現在是 `tool_use`，以前是 `end_turn`；回答沒有寫結束原因時是 `end_turn`，以前是 `error`；模型的思考不再混進回答的文字。工具的結果改用 API 文件規定的角色 `user` 送回去，以前是 `function`。([#146])
+- **`AutoMemory` 的 `delete` 與 `str_replace`，給模型看的說明改成實情。** 以前 `delete` 的說明一開頭就說會把資料「標記為刪除」，其實它從來沒有刪除任何東西，只回傳查到幾筆，而且其中可能有不相關的資料；`str_replace` 的說明則沒有提到，原本那筆不會被改掉。新的說明把這些都寫清楚，並要求模型不要說資料已經刪除，或說舊內容已經不見。這兩個 tool 做的事、名稱、參數與回傳值都沒有改變，模型也仍可能說錯。如果你的 bot 曾經說已經刪除、或答應刪除某筆資料，請自己檢查 Memory 裡是否還有；`MarkdownMemory` 怎麼檢查、各種 Memory 怎麼移除，見 [adapters 頁](docs/site/zh-tw/protocols/adapters.md)的「授權與 Memory 變更」。`expose_as_anthropic_memory_tool` 產生的 dict 裡，這兩個 command 的說明也一起更正，寫明結果由執行 command 的程式決定。
 
 ### 🔒 安全性 (Security)
 
+- **`cantus serve` 與 channel 的訊息不再含有 proxy 網址裡的帳號與密碼**：包括 cantus 建立自己的 HTTP client 失敗而無法啟動時、Discord 的連線錯誤，以及使用 Google Chat 時 gRPC 直接印在終端機上的那一行（連到 Google 的 emulator 時除外）。0.7.2 列為已知問題。channel 的 `last_error` 仍保留套件原本的訊息，分享之前請先看過；你的 registry 或 channel 模組自己建立 client 而失敗時，會顯示那個套件的錯誤訊息，也請先看過。如果分享過這些內容，請換掉那個密碼。([#145])
+- **channel 的 token 不再出現在錯誤與 log 裡**：以前，LINE 與 Discord 的 token 結尾多了換行或空白時，`send()` 的錯誤會寫出整個 token；自己把 log 開到 `INFO` 時，`httpx` 會寫出含有 Telegram bot token 或 Discord interaction token 的網址。如果分享過這種內容，請換掉 LINE 的 channel access token，或 Telegram、Discord 的 bot token。log 開到 `DEBUG` 時，套件仍會寫出 token，請不要分享。([#145])
 - **`serve` extra 要求 `h11>=0.16`。** 0.16.0 之前的 `h11` 有已公開的弱點 `CVE-2025-43859`。新安裝的環境本來就會裝到修正過的版本，但先裝過舊版 `h11` 的環境，加裝或升級 `cantus-agent[serve]` 時可能會留著它；現在會一併更新。用 `uv pip list` 或 `pip list` 可以查目前的版本。
 
 ### 📌 已知行為 (Known behaviour)
@@ -1515,4 +1527,5 @@ without calling any skill. v0.1.2 closes that loophole from four angles
 [#129]: https://github.com/schola-cantorum/cantus/pull/129
 [#130]: https://github.com/schola-cantorum/cantus/pull/130
 [#140]: https://github.com/schola-cantorum/cantus/pull/140
+[#145]: https://github.com/schola-cantorum/cantus/pull/145
 [#146]: https://github.com/schola-cantorum/cantus/pull/146

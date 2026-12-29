@@ -1,0 +1,14 @@
+https_proxy 110123:{P}@127.0.0.1:9 password: 1 | lines: 76
+    E1229 11:30:41.961841 34269306 http_proxy_mapper.cc:154] cannot parse value of 'http_proxy' env var. Error: INVALID_ARGUMENT: Could not parse 'scheme' from uri '110123:<PW>@127.0.0.1:9'. Scheme must begin with an alpha character [A-Za-z]. | started: True
+http_proxy 110123:{P}@127.0.0.1:9 password: 1 | lines: 76
+    E1229 11:30:54.466299 34270401 http_proxy_mapper.cc:154] cannot parse value of 'http_proxy' env var. Error: INVALID_ARGUMENT: Could not parse 'scheme' from uri '110123:<PW>@127.0.0.1:9'. Scheme must begin with an alpha character [A-Za-z]. | started: True
+grpc_proxy 110123:{P}@127.0.0.1:9 password: 1 | lines: 76
+    E1229 11:31:06.340449 34275865 http_proxy_mapper.cc:154] cannot parse value of 'http_proxy' env var. Error: INVALID_ARGUMENT: Could not parse 'scheme' from uri '110123:<PW>@127.0.0.1:9'. Scheme must begin with an alpha character [A-Za-z]. | started: True
+https_proxy us_er:{P}@127.0.0.1:9 password: 1 | lines: 76
+    E1229 11:31:17.901009 34282915 http_proxy_mapper.cc:154] cannot parse value of 'http_proxy' env var. Error: INVALID_ARGUMENT: Could not parse 'scheme' from uri 'us_er:<PW>@127.0.0.1:9'. Scheme contains invalid characters. | started: True
+https_proxy student:{P}@127.0.0.1:9 password: 0 | lines: 73
+    INFO:     Finished server process [13406] | started: True
+https_proxy http://110123:{P}@127.0.0.1:9 password: 0 | lines: 72
+    INFO:     Finished server process [15090] | started: True
+HTTPS_PROXY 110123:{P}@127.0.0.1:9 password: 0 | lines: 12
+    INFO:     Finished server process [15491] | started: True

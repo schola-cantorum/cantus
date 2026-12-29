@@ -207,7 +207,20 @@ export CANTUS_SERVE_DASHBOARD_REQUIRES_AUTH=false
 >
 > auth 仍然要開，但有些已知問題它擋不住。環境裡 `httptools` 與 `zttp` 都沒有時，uvicorn 用 `h11` 解析 HTTP；`serve` extra 不會安裝這兩個套件。連得到這個 port 的人只要送一個格式不正確的請求，就能讓整個 server 停住幾秒到十幾秒，重複送就會更久，而且發生在 cantus 做任何檢查之前。送出請求的人不需要 token，其他人的請求都要等。有人送出大量請求，而且每個請求的標頭都很長時，也可能讓 server 佔用大量記憶體，同樣不需要 token：在 macOS 上做過兩組實測，第一組約 600 MB，第二組的請求更多、標頭更長，達到 2 GB 以上。在 Linux 上只試過第一組，而且是在一個只跑 uvicorn 與 `h11`、沒有跑 `cantus serve` 本身的 container 裡，記憶體沒有明顯增加；Windows 沒有實測。安裝 `httptools` 或 `zttp` 能不能避開這兩個問題，沒有實測。不要把 port 開放給不信任的網路，tunnel 用完就關掉。掛了 LINE 或 Discord channel 時，很大的 webhook 請求也會讓 server 佔用大量記憶體，因為它會先收完整個請求（沒有大小上限）才檢查簽章。你開著的網頁也可能送得出這種請求（沒有在瀏覽器裡實測），所以只掛你用得到的 channel，不用 server 時就停掉它。細節見[變更紀錄](../changelog.md)裡 0.7.1 的已知問題；0.7.2 也還有這些問題。
 >
-> `cantus serve` 啟動失敗，或印出 Discord 連線錯誤時，訊息可能含有 proxy 網址裡的密碼。分享之前請先看過。
+> 在 0.7.2（含）以前的版本，`cantus serve` 啟動失敗，或 Discord 連線出錯時，訊息可能含有 proxy 網址裡的密碼。如果分享過這種訊息，請換掉那個密碼。
+
+### proxy 或憑證不能用時 {#proxy-or-certificates}
+
+`cantus serve` 每次啟動都會讀取 proxy 設定與 `SSL_CERT_FILE`，沒有 channel 時也一樣，因為它會建立各個 channel 共用的 HTTP client。設定不能用時，它會印出一行說明，然後以結束代碼 1 退出。這一行不會重複你設定的內容，因為 proxy 網址裡可能有密碼。0.7.2（含）以前的版本會印出一長串錯誤報告，結束代碼是 3。以上只適用於 cantus 自己建立的 client：如果你的 registry 或 channel 模組自己建立 HTTP 或模型的 client 而失敗，會顯示那個套件的錯誤訊息，裡面可能有 proxy 的密碼，分享之前請先看過。
+
+| 訊息 | 常見原因 |
+| --- | --- |
+| `cantus serve: error: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system` | 網址的密碼後面少了 `@` 和主機；密碼裡有 `/`、`?` 或 `#`，這三個字元在網址裡要寫成 `%2F`、`%3F`、`%23`；port 不是數字；SOCKS proxy（`socks5://`）少了需要的 Python 套件，用 `pip install socksio` 安裝；用了 `socks4://`；`NO_PROXY` 裡有 `fe80::/10` 或 `[::1]`。如果 server 不需要 proxy，請取消這個變數，大小寫兩種名稱都要 |
+| `cantus serve: error: the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR` | `SSL_CERT_FILE` 的路徑不對（較舊的 `httpx` 套件會忽略這個問題），或那個檔案沒有憑證、沒有讀取權限。請改正或取消這個變數 |
+
+如果你自己用 uvicorn 執行應用程式，uvicorn 的錯誤報告會以同一句話結尾，接在 `RuntimeError:` 後面。
+
+0.7.2 之後的版本，cantus 與 channel 在 `INFO` 以上等級的 log，同樣不含 proxy 的密碼與 channel 的 token。開到 `DEBUG` 時，套件會記錄它們送出的內容，包括 token，所以不要分享這種 log。channel 的 `last_error` 會保留套件原本的錯誤與完整訊息，分享之前請先看過。
 
 ### 本機與遠端請求 {#local-and-remote-requests}
 

@@ -1,0 +1,3 @@
+socks ProtocolError Malformed reply
+["DEBUG:httpcore.socks:setup_socks5_connection.started stream=<httpcore._backends.anyio.AnyIOStream object at 0x1071db8c0> host='example.invalid' port=443 auth=(b'student', b'SECRETPW')"]
+two addresses: OSError None Multiple exceptions: [Errno 61] Connect call failed ('::1', 61030, 0, 0), [Errno 61] Connect call failed ('127.0.0.1', 61030)

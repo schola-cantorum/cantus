@@ -51,7 +51,7 @@ def run_tui(
             ``http://127.0.0.1:8765``.
         auth_mode: One of ``"none"``, ``"bearer"``, or ``"api-key"``. When not
             ``"none"`` the client reads the token from the matching
-            ``CANTUS_SERVE_*`` environment variable and sends it as a header.
+            ``CANTUS_SERVE_*`` environment variable, once, and sends it as a header.
         poll_interval: Seconds between automatic refresh ticks: a finite ``int`` or ``float``, no ``bool``, at least 0.01.
 
     When it returns, or raises, TLS can still be worked on in a daemon thread for a moment. A program that ends just
@@ -62,7 +62,8 @@ def run_tui(
             the proxy settings or the certificates cannot be used either, it is ``SystemExit`` instead.
         SystemExit: With status 1. The token, the URL, the proxy settings or the certificates were
             found unusable, which one line on stderr says before anything is drawn; or the app crashed, and
-            Textual has printed the traceback. Nothing is raised when the user leaves.
+            a report without variables has been printed, or one line when there could be none. Nothing is
+            raised when the user leaves.
     """
     status = _run_to_the_end(url, auth_mode=auth_mode, poll_interval=poll_interval)
     if status:
@@ -86,7 +87,7 @@ def _run_to_the_end(url: str, *, auth_mode: str = "none", poll_interval: float =
             flag = "--" if reason == _NO_URL else ""
             print(f"cantus tui: error: {flag}{reason}", file=sys.stderr)
             return 1
-        # Nobody foresaw it. The app makes the client again; if that fails too, Textual prints the traceback.
+        # Nobody foresaw it. The app makes the client again; if that fails too, it ends with a report.
     app = CantusTUI(url=url, auth_mode=auth_mode, poll_interval=poll_interval, client=client)
     app.run()
     return app.return_code or 0
