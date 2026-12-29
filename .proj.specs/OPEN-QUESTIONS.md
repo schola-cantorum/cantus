@@ -429,6 +429,11 @@ because the worker is where students call `await agent.arun()`.
 - Inferred from the Discord API, not checked against Discord: the handler has already answered with
   type 5, so the cookbook's later POST to `/callback` would be refused, and `send()` would need the
   follow-up webhook instead.
+- Added on 2026-12-29 (T-0081): the two points above hold for interactions over HTTP only. By Discord's documentation they
+  arrive over the gateway, as `INTERACTION_CREATE`, when the application has no Interactions Endpoint URL. That event reaches
+  the queue, and `send({"interaction": event["d"], "data": ...})` answers it: run with the 0.7.2 wheel against a fake gateway, not
+  against Discord. The channel pages were rewritten by the same ticket, so the lines cited in this entry are those before it:
+  LINE, Telegram and Discord run the student's loop in one process with the server, as an interim form.
 - Verified: `GoogleChatPubSubChannel._app` is read (`cantus/serve/channels/googlechat.py:190`) and
   never assigned; the channel is not a `WebhookChannel`, so `serve()` never calls `mount`. `send()`
   therefore always raises under `cantus serve`.

@@ -470,6 +470,39 @@ def test_the_discord_bot_replies_to_people_only(tmp_path: Path) -> None:
     asyncio.run(scenario())
 
 
+_ANSWERS_PING = """\
+async def handle(event):
+    if event.get("t") == "INTERACTION_CREATE":
+        reply = {"type": 4, "data": {"content": "pong"}}
+        await discord.send({"interaction": event["d"], "data": reply})
+        return
+"""
+
+
+@posix
+def test_a_slash_command_over_the_gateway_can_be_answered(tmp_path: Path) -> None:
+    """What the page says of the way that it does not teach."""
+    handle = "async def handle(event):\n"
+    source = script_of("discord")
+    assert source.count(handle) == 1
+
+    async def scenario() -> None:
+        async with chat("discord", tmp_path, source.replace(handle, _ANSWERS_PING)) as talk:
+            assert talk.gateway is not None
+            talk.gateway.dispatch(
+                "INTERACTION_CREATE",
+                {"type": 2, "id": "9", "token": "made-up", "data": {"name": "ping"}},
+            )
+
+            request = await talk.platform.request()
+
+            assert request.line == "POST /api/v10/interactions/9/made-up/callback HTTP/1.1"
+            assert "authorization" not in request.headers
+            assert request.body == {"type": 4, "data": {"content": "pong"}}
+
+    asyncio.run(scenario())
+
+
 # --- rows 10 and 11 -------------------------------------------------------------------------
 
 _CORRECT = "it works now: correct docs/site/channels/{0}.md and its zh-tw version"
@@ -529,17 +562,21 @@ NOT_VERIFIED = re.compile(r"not verified|沒有驗證過", re.IGNORECASE)
 
 
 @languages
-def test_the_discord_page_says_what_does_not_work(language: str) -> None:
+def test_the_discord_page_says_which_way_of_slash_commands_does_not_work(language: str) -> None:
     text = _text("discord", language)
     (heading,) = [line for line in text.splitlines() if re.match(r"## .*(slash command)", line, re.IGNORECASE)]
-    assert re.search(r"do not work|不能用", heading)
     section = text.split(heading)[1].split("\n## ")[0]
 
-    for words in ("`interaction`", "`send()`", "type 5"):
-        assert words in section
+    http, gateway = (point for point in section.splitlines() if point.startswith("- "))
+    for words in ("HTTP", "Interactions Endpoint URL", "type 5", "`interaction`", "`send()`"):
+        assert words in http
+    assert re.search(r"cannot be answered|沒辦法回覆", http)
+    assert re.search(r"[Ll]eave that field empty|留空", http)
+    for words in ("`INTERACTION_CREATE`", "`send()`"):
+        assert words in gateway
     assert NOT_VERIFIED.search(section)
     assert "/callback" not in "".join(_shell_blocks("discord"))
-    assert not re.search(r"applications/\$APP_ID/commands|Interactions Endpoint URL\*\*:", text)
+    assert "applications/$APP_ID/commands" not in text
 
 
 @languages

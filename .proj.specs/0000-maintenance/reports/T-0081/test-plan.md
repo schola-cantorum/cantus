@@ -77,6 +77,24 @@ interpreter of that environment to the tests of rows 1 to 6 and 9. Windows: see 
 4. **`bearer` stands in the script,** so an environment variable cannot switch it off.
 5. The LINE and Telegram pages ask for 0.7.2, the version the form was tried with (now 0.7.1).
 
+## Departure found at stage 6 (2026-12-29)
+
+- **What the plan and the committee had assumed:** Discord sends slash commands over HTTP only, so they do not work with
+  0.7.2 (choice 3, rows 9 to 11).
+- **What was found:** Discord sends them over HTTP when the application has an Interactions Endpoint URL, and otherwise over the
+  bot's own connection as `INTERACTION_CREATE`; the two exclude each other
+  (<https://docs.discord.com/developers/interactions/receiving-and-responding>, read 2026-12-29). cantus puts every event of
+  the connection on the queue, and `send()` has the form for the first answer. With the 0.7.2 wheel and the fake gateway,
+  Python 3.13 and 3.10, `/ping` was answered. Over HTTP it stays broken. Nothing was run against Discord.
+- **What changed:** the page names both ways and says to leave the URL empty. Row 11 checks that text. Row 9 gains a guard: a
+  slash command over the gateway can be answered; it uses its own `handle()`, because the page does not teach it. Choice 3 stays with a
+  corrected reason: ordinary messages need no tunnel, and the way that needs one is broken.
+- **Decided by** the coordinating session on 2026-12-29, as an application of the committee's resolution that the page says exactly what
+  works and what does not; no new vote. It checked the code itself and reports this to the user.
+
+Added without a question, because they only check more: row 1 sends a sticker; rows 4, 5 (no token) and the
+`python -c "import bot"` line of the pages also run for Discord; row 9 checks the bot's login; row 10 also pins that Google Chat's channel has no `queue_depth()`.
+
 ## Not settled by this plan
 
 **OQ-026, K10** (a student's route without `require_auth` answers remote requests) reopens when "cantus offers a way to

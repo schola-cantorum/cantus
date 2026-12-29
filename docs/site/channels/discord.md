@@ -20,7 +20,7 @@ The script was tried on macOS and Linux against a stand-in for Discord on the sa
 1. Open the [Discord Developer Portal](https://discord.com/developers/applications), click **New Application**, and give it a name (for example `cantus-echo-bot`).
 2. On the application's detail page, note three values:
    - **Application ID** (the **General Information** tab). This becomes `CANTUS_SERVE_CHANNEL_DISCORD_APPLICATION_ID`. It is a **public value** that appears in the OAuth invite URL, so it is not a secret.
-   - **Public Key** (a little further down the same page). A 64-character hex string. This becomes `CANTUS_SERVE_CHANNEL_DISCORD_PUBLIC_KEY`; cantus needs it to start, and would use it to check the signature of slash commands ([which do not work yet](#_6-slash-commands-and-buttons-do-not-work-yet)).
+   - **Public Key** (a little further down the same page). A 64-character hex string. This becomes `CANTUS_SERVE_CHANNEL_DISCORD_PUBLIC_KEY`; cantus needs it to start, and uses it to check requests that this walkthrough does not need ([slash commands over HTTP](#_6-slash-commands-and-buttons)).
 3. Switch to the **Bot** tab:
    - Click **Reset Token** to obtain the bot token (shown only once; it disappears on refresh). This becomes `CANTUS_SERVE_CHANNEL_DISCORD_BOT_TOKEN`. It is the **real secret** — leaking it lets someone else act as your bot.
    - Under **Privileged Gateway Intents**, enable **MESSAGE CONTENT INTENT**. cantus asks for this intent by default; without it, Discord refuses the connection (`4014`) and the bot never comes online. `GUILDS` and `GUILD_MESSAGES` are non-privileged and enabled by default.
@@ -146,15 +146,14 @@ The token protects the server's routes, such as `/introspection`, the dashboard 
 
 Say anything in your Discord server. Within a few seconds you should see `echo: <what you typed>` come back. The bot answers in every channel that it can read, and also direct messages. Then make `answer()` your own, and start the bot again after each change.
 
-## 6. Slash commands and buttons do not work yet
+## 6. Slash commands and buttons
 
-cantus 0.7.2 cannot answer a slash command such as `/ping`, or a click on a button. So this page registers no command and opens no tunnel. What happens in the code:
+This walkthrough uses ordinary messages only. Discord can send a slash command such as `/ping`, or a click on a button, in one of two ways, and only one of them works with cantus 0.7.2:
 
-- Discord sends a slash command or a click to cantus over HTTP, not over the bot's connection. cantus checks the signature and at once answers with type 5, "the reply comes later".
-- It puts what Discord sent on the queue as it is. `send()` wants a message with the key `interaction`, and there is none.
-- If you add that key yourself, `send()` gives Discord a second first answer. By Discord's documentation it refuses that, because the first answer has been given. This was not verified with Discord itself.
+- **Over HTTP, when the application has an Interactions Endpoint URL:** such a command cannot be answered. cantus at once answers with type 5, "the reply comes later", and puts what Discord sent on the queue without the key `interaction`, which `send()` wants. There is no form of `send()` for the later reply. So leave that field empty in the Developer Portal; you then need no tunnel either.
+- **Over the bot's own connection, when that field is empty:** by Discord's documentation the command then arrives as an event of the kind `INTERACTION_CREATE`, and for such an event `send()` has the form that Discord asks for. This was tried against a stand-in for Discord only, and not verified with Discord itself. The `handle()` above skips these events.
 
-`send()` has no form for the reply that comes later, so there is no way around this in `bot.py` with cantus alone. Use ordinary messages: let `answer()` look for a text such as `!ping`.
+If you want commands without all this, let `answer()` look for a text such as `!ping`.
 
 ## 7. Common pitfalls
 

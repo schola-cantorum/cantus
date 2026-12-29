@@ -22,7 +22,7 @@ agent: students write the handling of messages. The form is interim. The later o
 
 1. LINE and Telegram: one script of the student's, `bot.py`, builds the app with `serve()` and runs uvicorn and
    the student's loop in one process and one event loop.
-2. Discord: what works in the same process (ordinary messages) and what does not (slash commands, buttons).
+2. Discord: what works in the same process (ordinary messages) and what does not (slash commands and buttons over HTTP).
 3. Google Chat: messages reach the queue, `send()` raises.
 4. Both languages, and tests that run the scripts of the pages.
 
@@ -56,4 +56,5 @@ agent: students write the handling of messages. The form is interim. The later o
 ## Comments
 
 - Test plan: `.proj.specs/0000-maintenance/reports/T-0081/test-plan.md`.
+- Stage 6, with a departure from the settled plan about Discord's slash commands: `stage6.md` beside the test plan.
 - For whoever keeps OPEN-QUESTIONS.md: OQ-026's K10 has to be read again (test plan, "Not settled by this plan").

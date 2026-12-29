@@ -20,7 +20,7 @@ cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。�
 1. 進 [Discord Developer Portal](https://discord.com/developers/applications)，**New Application** → 取個名字（例如 `cantus-echo-bot`）。
 2. 進到 application 詳細頁，記下三個值：
    - **Application ID**（**General Information** tab）── 這是 `CANTUS_SERVE_CHANNEL_DISCORD_APPLICATION_ID`。它是**公開值**，會出現在 OAuth invite URL 裡，不算 secret。
-   - **Public Key**（同一頁稍下） ── 64 字元的 hex 字串。這是 `CANTUS_SERVE_CHANNEL_DISCORD_PUBLIC_KEY`；cantus 啟動時一定要有它，不過這一頁用不到：它的用途是驗證 slash command 的簽章（[目前還不能用](#_6-slash-command-和按鈕目前還不能用)）。
+   - **Public Key**（同一頁稍下） ── 64 字元的 hex 字串。這是 `CANTUS_SERVE_CHANNEL_DISCORD_PUBLIC_KEY`；cantus 啟動時一定要有它，不過這份教學用不到：它的用途是驗證走 HTTP 送來的 slash command（見[說明](#_6-slash-command-和按鈕)）。
 3. 切到 **Bot** tab：
    - 點 **Reset Token** 拿到 bot token（只會顯示一次，重整就消失） ── 這是 `CANTUS_SERVE_CHANNEL_DISCORD_BOT_TOKEN`。**真正的 secret，外洩等於別人可以用你的 bot 身分。**
    - 在 **Privileged Gateway Intents** 區開啟 **MESSAGE CONTENT INTENT**。cantus 預設會要求這個 intent；沒開的話，Discord 會拒絕連線（`4014`），bot 不會上線。`GUILDS` 與 `GUILD_MESSAGES` 是非 privileged，預設就開。
@@ -146,15 +146,14 @@ token 保護的是 server 的路由，例如 `/introspection`、dashboard 和[�
 
 在 Discord 伺服器隨便講句話，幾秒內應該就會看到 `echo: <你打的字>`。bot 會回覆它讀得到的每一個頻道，也會回覆私訊。接著把 `answer()` 改成你自己的，每次改完都要重新啟動 bot。
 
-## 6. Slash command 和按鈕目前還不能用
+## 6. Slash command 和按鈕
 
-cantus 0.7.2 沒辦法回覆 `/ping` 這類 slash command，也沒辦法回應按鈕。所以這一頁不註冊指令，也不開 tunnel。程式裡實際發生的事：
+這份教學只用一般訊息。`/ping` 這類 slash command 和按鈕事件，Discord 有兩種送法，在 cantus 0.7.2 只有其中一種行得通：
 
-- slash command 和按鈕事件，Discord 是用 HTTP 送給 cantus 的，不走 bot 自己的連線。cantus 檢查簽章之後，馬上回 type 5，意思是「稍後再回覆」。
-- 它把 Discord 送來的內容原樣放進 queue。`send()` 要的是帶有 `interaction` 這個 key 的訊息，但裡面沒有。
-- 就算你自己補上這個 key，`send()` 也等於對 Discord 再送一次「第一個回覆」。照 Discord 的文件，第一個回覆已經送過，所以會被拒絕。這一點沒有驗證過，因為沒有連過真正的 Discord。
+- **走 HTTP，也就是 application 設了 Interactions Endpoint URL 的時候：** 這樣送來的指令沒辦法回覆。cantus 會馬上回 type 5，意思是「稍後再回覆」，然後把 Discord 送來的內容放進 queue，但裡面沒有 `send()` 要的 `interaction` 這個 key；而 `send()` 也沒有「稍後再回覆」的寫法。所以請把 Developer Portal 的這個欄位留空，這樣也就不需要 tunnel。
+- **走 bot 自己的連線，也就是那個欄位空著的時候：** 照 Discord 的文件，指令會以 `INTERACTION_CREATE` 這種 event 送來，而 `send()` 有 Discord 要的那種回覆格式。這只對假的 Discord 試過，沒有驗證過真正的 Discord。上面的 `handle()` 會略過這種 event。
 
-`send()` 沒有「稍後再回覆」的寫法，所以只靠 cantus，在 `bot.py` 裡繞不過去。請改用一般訊息，例如讓 `answer()` 去找 `!ping` 這樣的文字。
+想要有指令又不想處理這些，可以讓 `answer()` 去找 `!ping` 這樣的文字。
 
 ## 7. 常見坑
 
