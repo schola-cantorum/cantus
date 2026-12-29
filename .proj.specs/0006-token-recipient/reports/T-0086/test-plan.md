@@ -106,7 +106,20 @@ All of them name a proxy for a server on this machine. Found by running all of `
 
 The ticket build, three environments, control `2580608`: `control`, `real-server`, `k2-*`, `k3-*`, and the cases of T-0085. Linux skips nothing; macOS skips the two of `ticket-rules.md`, section 3. On Windows there is stage 5 only.
 
+## Changes since the approval
+
+No row went, none got weaker. Found while writing them or by the reviews (`stage6.md`):
+
+- **How W refuses:** nobody holds the port. On macOS a port that is bound and does not listen gives no answer, so it does not refuse. Another program could take the port meanwhile; a test that fails for that is run again.
+- **Point 4:** whether it was a refusal is judged in the event only, and by `__cause__` only: httpcore cuts that off when the error leaves its pool, and `__context__` can hold a refusal that the caller is handling (row 7 has the case).
+- **Point 5:** every write looks, also after the head. The end of the check had no effect that a test could show.
+- **Row 9** has one more case, the deadline and the caller at the same moment. **Row 11** has one more, another request that fails. **Row 21** has the URLs without a token and of other schemes.
+- **Row 13** is red on 0.7.2 because that asks `[::1]` first.
+- **The row on Windows:** the new file ran there with the product before the pull request as well: TR-06, the slowest of ten 2.02 s; TR-07 4.0 s.
+
 ## Risks and what stays open
+
+- **Windows refuses when the queue of a listening server is full.** A program on `[::1]` that can fill the queue of a busy server gets the token of a new client that was given `localhost`. The user accepted that a program on `[::1]` can get the token as long as `127.0.0.1` was never reached; this cause was not known then. It is on the page and named with the merge.
 
 - Accepted by the user with #136: a program that takes the port of a stopped server; one on `[::1]` before `127.0.0.1` was ever reached; a deadline at `127.0.0.1` also ends the way to `[::1]`. To name before the epic closes (T-0089): the connection made in the moment of a cancellation (row 10), a proxy's address with `localhost`.
 - The flag is as good as `httpx`' chain of exceptions. If a later version drops the first cause, a refusal looks like something else, and a server on `[::1]` only is not reached: safe, and row 6 shows it.

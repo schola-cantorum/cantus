@@ -51,3 +51,19 @@ windows-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:22:07.9567
 windows-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:22:07.9567697Z [::1] only: 127.0.0.1 2.022 s, then [::1] ok 0.002 s; as 0.7.2 with the name: ok 0.002 s
 windows-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:22:07.9568127Z [::1] only: 127.0.0.1 2.004 s, then [::1] ok 0.002 s; as 0.7.2 with the name: ok 0.002 s
 windows-latest, 3.13	Run python -X utf8 t0086_direct.py	2026-12-29T08:22:07.9568482Z nobody listens, as 0.7.2 with the name: 2.264 s
+
+backlog.py: a server that listens and does not accept, until its queue is full. Windows: runners of GitHub, 2026-12-29, run 52487147961 of a branch that was deleted; the same lines on 3.10.11.
+win32 3.13.17
+backlog 1 {'connected': 1, 'ConnectionRefusedError after 2 s': 4}
+backlog 5 {'connected': 5, 'ConnectionRefusedError after 2 s': 4}
+backlog 100 {'connected': 100, 'ConnectionRefusedError after 2 s': 4}
+darwin 3.13.14
+backlog 1 {'connected': 17, 'ConnectionResetError after 0 s': 4}
+backlog 5 {'connected': 14, 'ConnectionResetError after 0 s': 4}
+backlog 100 {'connected': 111, 'ConnectionResetError after 0 s': 4}
+linux 3.12.16
+backlog 1 {'connected': 2, 'TimeoutError after 3 s': 4}
+backlog 5 {'connected': 6, 'TimeoutError after 3 s': 4}
+backlog 100 {'connected': 101, 'TimeoutError after 3 s': 4}
+
+The new tests in the same run, with the product of 3776a5c: 93 passed on 3.13.17; on 3.10.11 92, and one failed because it compared the spelling of a mapped address (repaired). TR-06: the slowest of ten 2.018 s and 2.016 s. TR-07: 4.010 s and 4.047 s.

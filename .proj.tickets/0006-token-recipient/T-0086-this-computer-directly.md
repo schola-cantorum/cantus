@@ -50,8 +50,8 @@ server 在你自己的電腦上時，`cantus tui` 直接連線，不再經過 pr
   2. A proxy that somebody uses on purpose for this computer is passed over; no option brings it back. `ssh -L` in place of `ssh -D`.
   3. `localhost` is `127.0.0.1`, and `[::1]` only while every attempt of this client there was refused. A connection, any other failure and a deadline there end the way to `[::1]` for this client. No name is looked up. (Item 7.)
   4. A server on `[::1]` beside another program on `127.0.0.1` needs `http://[::1]:…`; one that moves to `[::1]` needs a new client.
-  5. On Windows, with `localhost` only: a refusal takes 2 s. A server on `[::1]` only: about 2 s for each request (0.7.2: 0.02 s). No server: about 4 s (0.7.2: 2.3 s), about 8 s for a refresh. A `timeout` under 2 s never reaches `[::1]`.
-  6. A request that is on its way to `[::1]` when another of the same client reaches `127.0.0.1` ends in `ConnectError: another request has reached 127.0.0.1`.
+  5. On Windows, with `localhost` only: a refusal takes 2 s. A server on `[::1]` only: about 2 s for each request (0.7.2: 0.02 s). No server: about 4 s (0.7.2: 2.3 s), about 8 s for a refresh. A `timeout` under 2 s never reaches `[::1]`. And **Windows refuses also when a server listens but its queue is full** (measured, `reports/T-0086/probes/runners.txt`; Linux gives no answer and macOS a reset): with `localhost`, a client that has never been connected then goes to `[::1]`. To name to the user with the risk of item 3.
+  6. A request that is on its way to `[::1]` when another of the same client is not refused at `127.0.0.1` (it is connected, fails in another way or meets its deadline) ends in `ConnectError: 127.0.0.1 did not refuse another request, so [::1] gets nothing more`.
   7. A token and an `http` or `https` URL without a host: `ConnectError: the URL has no host`; no proxy gets a `CONNECT`.
   8. `localhost.`, `127.1`, `0x7f.0.0.1`, `[::1%lo0]`, the own address in the network and `0.0.0.0` count as another computer: as in 0.7.2, proxies included.
 - **Stage 5 coverage report** (provisional):
