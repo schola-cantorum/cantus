@@ -2,7 +2,7 @@
 id: T-0085
 title: A client keeps the token it was made with, and a crash report prints no variables
 epic: 0006-token-recipient
-status: processing
+status: review
 blocked_by: []
 ---
 
@@ -45,3 +45,16 @@ The cases that section 3 of `ticket-rules.md` gives to this ticket, in the three
 
 - T-0080 lands first (`ticket-rules.md`, section 1): it wants one whole traceback after a crash of the app, which is the report of this ticket from then on.
 - The controls of `tests/tui/test_no_secret.py` and `test_crash.py` find the token in the variables of a report. Without variables they show nothing any more; AC-06 names the new ones.
+- **Contract list** (for T-0089):
+  1. `IntrospectionClient` reads its token once, when it is made, "no token" included. A variable that is set or changed later has no effect; make a new client. (Item 3 of section 4.)
+  2. A request no longer raises `ValueError` because the token in the environment went bad.
+  3. `CantusTUI(url=…)` without `client=` reads the token when it runs (as before), and then keeps it.
+  4. A crash report has no variables: the kind, the message and notes, the errors that led to it, the places with some lines of source. Also with a client of one's own. (Item 9.)
+  5. An exception with `__rich__` gets that report and not its drawing. Textual's own mistakes in CSS keep what the drawing says, as text without colour. The text given to `set_styles()` is no longer in it, unless Textual's message has it.
+  6. LEFT-OUT, on stderr, status 1: when there can be no report, or Textual prints one of its own. A text that a subclass gives to `App.exit(self, message=…)` or `App.panic(self, …)`, past the methods of `CantusTUI`, becomes this line too. A program that calls `exit(return_code=2)` and then `panic(error)` while it handles `error`, one that draws itself, gets a report and status 1.
+  7. The note about more errors has only the numbers: `NOTE: 1 of 2 errors shown.`
+  8. `app.error_console` is a console of cantus. What a program prints there is printed as before, but for a broken pipe: nothing happens, where Rich ended the program.
+  9. A stderr that cannot take the report no longer lets `OSError`, `UnicodeEncodeError` or `SystemExit` out of `run()`.
+  10. After a crash the same `CantusTUI` object does not start again: `run()` returns at once, status 1. In 0.7.2 it drew a dashboard that never got any data. After `q` neither does.
+  11. What the TUI logs about a pane that failed is the type of the error.
+- Test plan: `.proj.specs/0006-token-recipient/reports/T-0085/test-plan.md`. Stage 6: `stage6.md` beside it. Stage 7: `.proj.specs/0006-token-recipient/review/security-T-0085.md`. Stage 8: `stage8.txt` beside the plan.

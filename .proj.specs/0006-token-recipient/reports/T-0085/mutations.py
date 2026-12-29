@@ -1,7 +1,7 @@
-"""T-0085: each change to the product must make the named test fail, with the named message. Run from the repository root,
-on copies in a temporary folder.
+"""T-0085: each change to the product must make the named test fail, with the named message, and the same test passes
+without the change. Run from the repository root, on copies in a temporary folder.
 
-usage: .venv/bin/python <this file> [word] > mutations.txt        (two or three minutes)
+usage: .venv/bin/python <this file> [row or word ...] > mutations.txt
 """
 
 import pathlib
@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from importlib.metadata import version
 
 ROOT = pathlib.Path.cwd()
 CLIENT, APP, CRASH = "cantus/tui/client.py", "cantus/tui/app.py", "cantus/tui/_crash.py"
@@ -20,9 +21,14 @@ SENT = "**self._credential.headers()}"
 STEP = "(self._read_token, (ValueError,), _NO_TOKEN.get(auth_mode)),"
 HOLDER = "self.headers: Callable[[], dict[str, str]] = lambda: {name: value} if token else {}"
 END = "App.exit(self, self.return_value, 1, made)"
-IDENTITY = "if any(one is mine for mine in self.own):"
+IDENTITY = "if any(one is mine for mine in self.allowed):"
 TB = "Traceback.extract(kind, error, frames, show_locals=False)"
-GUARD = "        if not called_by_textual():\n            super().print(*objects, **options)\n            return\n"
+GUARD = "        if not _for_textual():\n            super().print(*objects, **options)\n            return\n"
+PANIC = "if crashed and any(isinstance(one, BaseException) for one in renderables):"
+# With variables again the app ended only because of `_Kept`; now the report fails closed.
+NOT_KEPT = (APP, "class _Kept:\n", "@__import__('dataclasses').dataclass(init=False)\nclass _Kept:\n    result: Any\n")
+ONCE = (CLIENT, "\n    def _read_token(self)", "        self._once = self._http()\n\n    def _read_token(self)")
+NEW = "stage 6, 7"  # rows that the reviews brought
 MUTATIONS = [  # row, what, file, old, new, test file, test, what the failure has to say
     ("1", "the token is read at every request", CLIENT, SENT, "**_Credential(self._auth_mode).headers()}", KEPT, "each_server_gets", "assert (["),
     ("2", "a missing token is looked for later", CLIENT, SENT, "**(self._credential.headers() or _Credential(self._auth_mode).headers())}", KEPT, "without_a_token", "[None, None, None]"),
@@ -37,7 +43,7 @@ MUTATIONS = [  # row, what, file, old, new, test file, test, what the failure ha
         "len(",
     ),
     ("4", "a bad token is told at the first request only", CLIENT, STEP, "(lambda: None, (ValueError,), None),", INSIDE, "one_line and main and token", "assert"),
-    ("5", "one HTTP client for all requests", CLIENT, "            http = self._http()\n", "            http = self.__dict__.setdefault('_one', self._first)\n", KEPT, "proxy_settings_are_read", None),
+    ("5", "one HTTP client for all requests", CLIENT, "            http = self._http()\n", "            http = self._once\n", KEPT, "proxy_settings_are_read", "ConnectError", ONCE),
     (
         "6",
         "an app reads the token when it is made",
@@ -47,6 +53,16 @@ MUTATIONS = [  # row, what, file, old, new, test file, test, what the failure ha
         KEPT,
         "starts_to_run",
         "made with this one",
+    ),
+    (
+        "7",
+        "the check of `timeout` comes after the token",
+        CLIENT,
+        "        # The upper bound refuses infinity",
+        "        self._read_token()\n        # The upper bound refuses infinity",
+        LATE,
+        "blamed_before",
+        "Regex",
     ),
     ("7", "a `bool` is a `timeout`", CLIENT, "            isinstance(timeout, bool)\n            or not", "            not", LATE, "timeout", "DID NOT RAISE"),
     (
@@ -79,10 +95,10 @@ MUTATIONS = [  # row, what, file, old, new, test file, test, what the failure ha
         "            clean = failed\n",
         INSIDE,
         "depend_on_any_secret and sending",
-        None,
+        "assert",
     ),
     ("11", "our own drawing is told by its type", CRASH, IDENTITY, "if isinstance(one, Segments):", REPORT, "textual_makes_is_left_out and past", "assert ("),
-    ("11", "the line is broken at 80 columns", CRASH, "super().print(LEFT_OUT, soft_wrap=True)", "super().print(LEFT_OUT)", REPORT, "80_columns", "assert"),
+    ("11", "the line is broken at 80 columns", CRASH, "else:\n                    super().print(LEFT_OUT, soft_wrap=True)", "else:\n                    super().print(LEFT_OUT)", REPORT, "80_columns", "assert"),
     (
         "11, 12",
         "a crash without a report ends with status 0",
@@ -94,13 +110,13 @@ MUTATIONS = [  # row, what, file, old, new, test file, test, what the failure ha
         "status",
     ),
     ("12", "the report is drawn at the end", CRASH, "return Segments(list(console.render(shown, console.options)))", "return shown  # type: ignore", REPORT, "cannot_be_made and notes", "assert"),
-    ("12b", "the report goes through an `exit()` of the subclass", APP, END, "self.exit(self.return_value, 1, made)", REPORT, "overrides_exit", "still running"),
+    ("12b", "the report goes through an `exit()` of the subclass", APP, END, "self.exit(self.return_value, 1, made)", REPORT, "overrides_exit and app", "err=''"),
     (
         "13",
         "an exception that draws itself is printed as it wants",
         APP,
-        "        if _crash.called_by_textual():\n            self._fatal_error()\n            return\n",
-        "",
+        PANIC,
+        "if False:",
         REPORT,
         "draws_itself",
         "assert",
@@ -110,8 +126,8 @@ MUTATIONS = [  # row, what, file, old, new, test file, test, what the failure ha
         "14",
         "a CSS mistake goes to `panic()` directly",
         APP,
-        "        if _crash.called_by_textual():\n            self._fatal_error()\n            return\n",
-        "",
+        PANIC,
+        "if False:",
         REPORT,
         "mistake_in_css and value and CSS",
         "Traceback",
@@ -126,26 +142,26 @@ MUTATIONS = [  # row, what, file, old, new, test file, test, what the failure ha
         "the_place_and_no_variable and refresh",
         "assert",
     ),
-    ("17", "only our report is let through", APP, '        self._own(*getattr(self, "_exit_renderables", ())[-len(renderables) :])\n', "", REPORT, "subclass_says and panic", "said by a subclass"),
-    ("17", "a message of `exit()` is not let through", APP, "        self._own(message)\n", "", REPORT, "subclass_says and exit", "said by a subclass"),
+    ("17", "only our report is let through", APP, '            self._allow(*getattr(self, "_exit_renderables", ())[-len(renderables) :])\n', "            pass\n", REPORT, "subclass_says and panic", "said by a subclass"),
+    ("17", "a message of `exit()` is not let through", APP, "        self._allow(message)\n", "", REPORT, "subclass_says and exit", "said by a subclass"),
     ("17b", "the caller is not looked at", CRASH, GUARD, "", REPORT, "prints_there_itself", "a text of the program"),
-    ("18", "Textual's note is printed whole", CRASH, 'super().print(f"\\nNOTE: {note[1]}", soft_wrap=True)', "super().print(one, soft_wrap=True)", REPORT, "are_counted", "assert"),
+    ("18", "Textual's note is printed whole", CRASH, 'super().print(f"\\nNOTE: {note[1]}.", soft_wrap=True)', "super().print(one, soft_wrap=True)", REPORT, "are_counted", "assert"),
     (
         "19",
         "an interrupt is caught in the app",
         APP,
-        "    def _own(self, *said",
-        "    def run(self, **how: Any) -> Any:\n        import signal\n        signal.signal(signal.SIGINT, signal.SIG_IGN)\n        signal.signal = lambda *a: None  # type: ignore\n        return super().run(**how)\n\n    def _own(self, *said",
+        "    def _allow(self, *said",
+        "    def run(self, **how: Any) -> Any:\n        import signal\n        def caught(*_: Any) -> None:\n            self.call_later(self.exit, None, 7)\n        signal.signal(signal.SIGINT, caught)\n        return super().run(**how)\n\n    def _allow(self, *said",
         REPORT,
         "interrupt_from_outside",
-        None,
+        "status 7",
     ),
     (
         "20",
         "variables are taken out by the console",
         CRASH,
         TB,
-        "Traceback.extract(kind, error, frames, show_locals=called_by_textual(3) and not isinstance(sys._getframe(1).f_locals['self'].error_console, LastWords))",
+        "Traceback.extract(kind, error, frames, show_locals=not isinstance(sys._getframe(1).f_locals['self'].error_console, LastWords))",
         REPORT,
         "plain_console",
         "assert",
@@ -155,8 +171,8 @@ MUTATIONS = [  # row, what, file, old, new, test file, test, what the failure ha
         "22",
         "Textual's bookkeeping is skipped",
         APP,
-        "    def _own(self, *said",
-        "    def _handle_exception(self, error: Exception) -> None:\n        self._fatal_error()\n\n    def _own(self, *said",
+        "    def _allow(self, *said",
+        "    def _handle_exception(self, error: Exception) -> None:\n        self._fatal_error()\n\n    def _allow(self, *said",
         BEHIND,
         "crash_is_still_a_crash",
         "DID NOT RAISE",
@@ -172,21 +188,35 @@ MUTATIONS = [  # row, what, file, old, new, test file, test, what the failure ha
         "log_has_the_type",
         "not in",
     ),
-    ("24", "variables again, and no `_Kept`", CRASH, TB, "Traceback.extract(kind, error, frames, show_locals=True)", INSIDE, "cannot_be_printed", "KEPT"),
+    ("24", "variables again, and no `_Kept`", CRASH, TB, "Traceback.extract(kind, error, frames, show_locals=True)", INSIDE, "cannot_be_printed", "the report was left out", NOT_KEPT),
     ("25", "the line has other words", CRASH, "the app crashed, and the report was left out", "the app crashed; its report was left out", PAGE, "in_place_of_a_report", "tui.md"),
+    (NEW, "an exception that a program shows counts as a crash", APP, "self.return_code and sys.exc_info()[0]", "self.return_code", REPORT, "is_no_crash", "(1 == 2)"),
+    (NEW, "`log()` names our line", CRASH, 'options.get("_stack_offset", 1) + 1', 'options.get("_stack_offset", 1)', REPORT, "its_own_line", "test_crash_report.py:"),
+    (NEW, "a callback counts as Textual", CRASH, '("textual._callback", "textual.worker")', '("textual.worker",)', REPORT, "callback_of_textual", "said by a subclass"),
+    (NEW, "the function of a thread worker counts as Textual", CRASH, '("textual._callback", "textual.worker")', '("textual._callback",)', REPORT, "callback_of_textual", "said by a subclass"),
+    (NEW, "Rich between Textual and us hides Textual", CRASH, '.split(".")[0] == "rich":', '.split(".")[0] == "none":', REPORT, "no_method_of_the_console", "c4n4ry"),
+    (NEW, "`log()` is not guarded", CRASH, "    def log(self, *objects", "    def _log(self, *objects", REPORT, "no_method_of_the_console", "c4n4ry"),
+    (NEW, "any words are taken for a note", CRASH, r"((?:\d+ of )?\d+ errors shown(?: above)?)\.", r"(.*? errors shown(?: above)?)\.", REPORT, "numbers_of_a_note", "c4n4ry"),
+    (NEW, "a broken pipe is left to Rich", CRASH, "    def on_broken_pipe(self)", "    def _on_broken_pipe(self)", REPORT, "nobody_reads", "status 1"),
+    (NEW, "`panic()` looks at who calls it", APP, PANIC, "if __import__('sys')._getframe(1).f_globals['__name__'].startswith('textual'):", REPORT, "subclass_says and panic", "said by a subclass"),
+    (NEW, "the same, and a subclass passes an exception on", APP, PANIC, "if __import__('sys')._getframe(1).f_globals['__name__'].startswith('textual'):", REPORT, "passes_a_panic", "assert"),
+    (NEW, "an error leaves `log()`", CRASH, "with suppress(Exception):\n            super().print(LEFT_OUT", "if True:\n            super().print(LEFT_OUT", REPORT, "place_of_a_log", "no room"),
+    (NEW, "a crashed app starts again", APP, END, END + "\n        self._exit = False", REPORT, "start_again", "mounted again"),
+    (NEW, "`panic()` without words lets all through", APP, "        if renderables:\n            self._allow(", "        if True:\n            self._allow(", REPORT, "without_words", "of Textual"),
+    (NEW, "the drawing of a CSS mistake has colours", CRASH, "Console(width=1000, color_system=None, legacy_windows=False)", "Console(width=1000, legacy_windows=False)", REPORT, "no_colour_code", "x1b"),
+    (NEW, "the drawing has no line numbers", CRASH, "    return \"\\n\".join(line for line in lines if line)", "    return \"\\n\".join(re.sub(r':\\d+:\\d+', '', line) for line in lines if line)", REPORT, "mistake_in_css and CSS", "Tried.CSS:8"),
 ]
-CONTROLS = [(KEPT, "test"), (REPORT, "place_and_no_variable or left_out or subclass or css"), (INSIDE, "sending or one_line"), (PAGE, "in_place")]
 
 
-def tried(what, changes, file, wanted):
+def tried(changes, file, wanted):
     with tempfile.TemporaryDirectory() as folder:
         root = pathlib.Path(folder)
-        for name in ("cantus", "tests", "docs", "examples", "scripts", ".proj.specs/0005-tui-availability"):
-            if not (ROOT / name).exists():
-                continue
+        for name in ("cantus", "tests", *(("docs", "scripts") if file == PAGE else ())):
             shutil.copytree(ROOT / name, root / name, ignore=shutil.ignore_patterns("__pycache__"))
         for name in ("pyproject.toml", "CHANGELOG.md", "README.md"):
             shutil.copy(ROOT / name, root / name)
+        test = root / file  # a program that does not end is waited for, but not for a minute
+        test.write_text(test.read_text(encoding="utf-8").replace("timeout=60", "timeout=20"), encoding="utf-8")
         subprocess.run(["git", "init", "-q"], cwd=root, check=True)  # tests/docs asks Git for changes
         for path, old, new in changes:
             text = (root / path).read_text(encoding="utf-8")
@@ -198,32 +228,31 @@ def tried(what, changes, file, wanted):
             cwd=root, capture_output=True, text=True, env={"PATH": "/usr/bin:/bin", "HOME": folder, "PYTHONPATH": folder},
         )  # fmt: skip
         summary = re.findall(r"=+ (.*?) in [\d.]+s", done.stdout) or [done.stdout[-300:] + done.stderr[-300:]]
-        return summary[-1], done.stdout
+        said = done.stdout.replace(str(ROOT), ".").replace(str(root.resolve()), "copy").replace(str(root), "copy")
+        return summary[-1], said
 
 
 def mutate(one):
-    row, what, path, old, new, file, wanted, message = one
-    changes = [(path, old, new)]
-    if message == "KEPT":
-        message = "the report was left out"  # it still ends: the report fails closed
-        changes.append((APP, "class _Kept:\n", "@__import__('dataclasses').dataclass(init=False)\nclass _Kept:\n    result: Any\n"))
-    if "_first" in new:  # one client for all needs one that is made first
-        changes.append((CLIENT, "        self._threads = Threads()\n", "        self._threads = Threads()\n        self._late = True\n"))
-        changes[0] = (path, old, "            if not hasattr(self, '_one'):\n                self._one = self._http(trust_env=False)\n            http = self._one\n")
-    summary, output = tried(what, changes, file, wanted)
-    failed = "failed" in summary
-    said = message is None or message in "\n".join(line for line in output.splitlines() if line.startswith(("E ", "the app")))
-    return ("caught" if failed and said else "OTHER REASON" if failed else "SURVIVED"), row, what, summary
+    row, what, path, old, new, file, wanted, message, *more = one
+    summary, output = tried([(path, old, new), *more], file, wanted)
+    lines = [line for line in output.splitlines() if line.startswith((">", "E "))]
+    seen = next((line for line in lines if message in line), None)
+    verdict = "SURVIVED" if "failed" not in summary else "caught" if seen else "OTHER REASON"
+    return verdict, row, what, summary, seen or "\n".join(lines[:12])
 
 
 if __name__ == "__main__":
-    word = sys.argv[1] if len(sys.argv) > 1 else ""
-    chosen = [one for one in MUTATIONS if word in one[1] or word == one[0]]
-    with ThreadPoolExecutor(4) as pool:
-        results = [result for result in pool.map(mutate, chosen) if result]
-        controls = list(pool.map(lambda c: (c[0], tried("control", [], *c)[0]), CONTROLS)) if not word else []
-    for verdict, row, what, summary in results:
-        print(f"{verdict:12} row {row:7} {what} ({summary})")
-    for file, summary in controls:
-        print(f"control      {file} ({summary})")
-    print(f"{sum(r[0] == 'caught' for r in results)} of {len(results)} caught")
+    words = sys.argv[1:] or [""]
+    chosen = [one for one in MUTATIONS if any(word in one[1] or word == one[0] for word in words)]
+    pairs = list(dict.fromkeys((one[5], one[6]) for one in chosen))
+    with ThreadPoolExecutor(3) as pool:
+        results = list(pool.map(mutate, chosen))
+        controls = list(pool.map(lambda pair: tried([], *pair)[0], pairs))
+    commit = subprocess.run(["git", "describe", "--always", "--dirty", "--abbrev=9"], capture_output=True, text=True).stdout.strip()
+    print(f"commit {commit}, {sys.platform}, Python {sys.version.split()[0]}, textual {version('textual')}, rich {version('rich')}\n")
+    for verdict, row, what, summary, seen in results:
+        print(f"{verdict:12} row {row:10} {what} ({summary})\n{'':13}{' '.join(seen.split())[:170]}")
+    print("\nThe same tests without a change:")
+    for (file, wanted), summary in zip(pairs, controls, strict=True):
+        print(f"control      {file} -k {wanted!r} ({summary})")
+    print(f"\n{sum(r[0] == 'caught' for r in results)} of {len(results)} caught, {sum('failed' not in c and 'passed' in c for c in controls)} of {len(controls)} controls pass")

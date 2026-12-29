@@ -106,21 +106,32 @@ The ticket build, in the three environments of the matrix, section 5, with `2580
 
 ## Risks and what stays open
 
-- **A later Textual 8.x** that no longer calls `_fatal_error`: LEFT-OUT, safe but useless for finding a mistake. One that hands a report of its own to the public `panic()`, or prints through another console than `error_console`: the variables are printed, and 0.7.3 is the last release for Python 3.10 and 3.11. Holding that back would also hold back a `Traceback` that a student prints on purpose (TR-39), so it is named and not built. The weekly run with new packages (T-0072) would show both.
+- **A later Textual 8.x** that no longer calls `_fatal_error`: LEFT-OUT, safe but useless for finding a mistake. One that hands a report of its own to the public `panic()` or `exit(message=…)`, or prints through another console than `error_console`: the variables are printed, and 0.7.3 is the last release for Python 3.10 and 3.11. Holding that back would also hold back a `Traceback` that a student prints on purpose (TR-39), so it is named and not built. The weekly run with new packages (T-0072) would show both.
 - A client of one's own whose `aclose()` raises while the app ends still replaces the report with its own exception, as in 0.7.2.
 - A student who changes `CantusTUI` no longer sees the values of variables. Decided (Q5); the page says how to get one: catch the exception and print it.
 - T-0080's rows on "one whole traceback" and on SIGINT (`tests/tui/test_leaving.py`) are run with this ticket's code before stage 6.
 
 ## Changes since the approval
 
-No row went, none got weaker. Found while writing them:
+No row went. The rows as approved stand above; what differs, found while writing them or by the reviews (`stage6.md`, `../../review/security-T-0085.md`):
+
+- **"What changes", point 2:** beside `_fatal_error` one more of Textual's private names is used: `_exit_renderables` is read, so that the words of `panic()` are known; without it they become LEFT-OUT.
+- **Point 3:** "calls it" leaves out what Textual calls for a program (callbacks, thread workers) and looks past Rich's own frames. `log()` is guarded as well.
+- **The thirteenth way** ("Measured", "Risks") is as the committee left it, a named risk. The first code refused every report that Textual hands to `panic()`, and with it a student's text from `call_later` or a thread. Now `panic()` looks for an exception and not for its caller. The way is used today: when the thread that reads the keyboard fails, Textual 8.2.8 hands a traceback to `panic()` through a callback. It has no variables, and the status is 0 as in 0.7.2. The same risk holds for `exit(message=…)`, and for a report that is printed through `call_later()` or a thread.
+- **Rows 5 and 7:** the mutations are the approved ones since the reviews; before, others stood in their place.
+- **Row 7:** a wrong `timeout` and a wrong token together had no test. It has one.
+- **Row 9:** every place with a client that was given, but for the four in the constructor, where there is no client to give; and a client of one's own that fails.
+- **Row 10:** the pairs run with `api-key` only; row 9 has the modes.
+- **Row 14:** the first tests did not look for the line, the column and Textual's sentence, and their check for colours could not fail. Both repaired.
+- **Row 19:** the approved mutation cannot be made on Python 3.13, where no `KeyboardInterrupt` arrives. In its place the app takes the signal itself and ends with another status.
+- **Row 26:** the item "On the screen" of the page speaks of 0.7.1 only and is still right; not changed.
 
 - **Row 10:** the exception of the library carries the token and the logins in every pair, not only in the control. Without that, a client that lets the exception out survived (mutation). Both runs of a pair differ in everything at once: the token (`~`, and 32 characters), the login of the URL and that of the proxy.
 - **Row 10:** the test waits until the app is idle before it breaks something. With a fixed wait another request failed now and then, and the reports differed by its place.
 - **Row 12:** "Rich's `extract` raises" is done to our report only. Textual asks Rich for its log before it calls us; when Rich fails there, the worker never ends, as in 0.7.2.
 - **Row 18:** with `TEXTUAL=debug` as planned, in a test of its own.
 - **Row 19:** a comparison with the same app without our report, in every run; Python 3.13 ends with status 0. The test sets the usual handler of SIGINT itself: a shell starts background jobs with the signal ignored, their children inherit that, and then the app never hears of it.
-- **Row 21, closed stderr:** the first run of that test did not end after four minutes and was stopped by hand; 26 later runs were clean and it has not come back. The test now ends by itself after 20 s and prints where every thread stands.
+- **Row 21, closed stderr:** the first run of that test did not end after four minutes and was stopped by hand; more than 80 later runs were clean, 60 of them in a row after the reviews, and it has not come back. The cause is not known, so it stays a risk: a crash with a closed stderr might not end. The test now ends by itself after 20 s and prints where every thread stands.
 - **Row 22:** a test for a result from before the crash is new (`test_a_result_from_before_the_crash_stays`).
 - **Row 24:** with the variables put back and `_Kept` gone, the app still ends, with LEFT-OUT. So the danger that this test was made for is over; the mutation is caught by the missing report.
 - Two sentences of the page are quoted by `tests/docs/test_version_sentences.py`; they keep their words.
