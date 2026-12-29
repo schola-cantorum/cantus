@@ -68,7 +68,7 @@ def search_book(topic: str, n: int = 5) -> str:
 
 ```python
 print(search_book.spec_for_llm()["args_schema"])
-# -> {"properties": {"topic": {"type": "string"}, "n": {"type": "integer", "default": 5}}, ...}
+# -> {"properties": {"topic": {"title": "Topic", "type": "string"}, "n": {"default": 5, "title": "N", "type": "integer"}}, "required": ["topic"], ...}
 ```
 
 ## 3. Validator 沒回 Result
@@ -185,7 +185,7 @@ agent = Agent(model=ScriptedModel([
 state = agent.run("query", max_iterations=8)
 if isinstance(state.stream[-1], MaxIterationsObservation):
     print("Hit the cap after", state.stream[-1].iterations, "iterations")
-    print("Last action:", state.stream[-1].last_action_summary)
+    print("Last event:", state.stream[-1].last_action_summary)
 ```
 
 修法兩條路：
@@ -275,11 +275,10 @@ handle = mount_drive_and_load(variant="E4B")
 agent = Agent(model=handle, tools=[search_book])
 state = agent.run("找一本詩集", max_iterations=12)
 print(state.stream.replay())
-# [0] Action      :: CallToolAction(tool_name='search_book', ...)
-# [1] Observation :: ValidationErrorObservation(validator_name='non_empty_final_answer', feedback='FinalAnswerAction.answer must be non-empty...')
-# [2] Action      :: CallToolAction(tool_name='search_book', ...)
-# [3] Observation :: ToolObservation(tool_name='search_book', result=[Book(title=...), ...])
-# [4] Action      :: FinalAnswerAction(answer='推薦《零號宇宙》— ...')
+# [0] Action :: CallToolAction :: CallToolAction(thought='...', tool_name='search_book', args={'topic': '詩集'})
+# [1] Observation :: ToolObservation :: ToolObservation(tool_name='search_book', result='5 books about 詩集')
+# [2] Observation :: ValidationErrorObservation :: ValidationErrorObservation(validator_name='non_empty_final_answer', feedback='FinalAnswerAction.answer must be non-empty ...')
+# [3] Action :: FinalAnswerAction :: FinalAnswerAction(thought='...', answer='找到 5 本詩集。')
 ```
 
 最後提醒一點：stream 裡冒出 `ValidationErrorObservation(validator_name="non_empty_final_answer", ...)` 表示下一輪會把 feedback 給模型看；框架不會自動重跑（見 Agent 頁）。但如果每一輪都是 `json_syntax` 的 `action_parse`，原始輸出又是空的，那就是上面的已知限制，換 E4B 或加 retry 預期都不會好轉（推論）。對確實有輸出的模型來說，要是同一個 `agent.run` 內 `non_empty_final_answer` 條目連續出現三次以上，與其再往上加 retry，不如換一個確實有輸出、大一點的模型，通常更省事。在已知限制修好之前，透過 `mount_drive_and_load` 載入的 E4B 不算在內（推論）。

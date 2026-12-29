@@ -121,7 +121,7 @@ books = pipeline.run("sci-fi")
 
 Each class takes `Tool` instances (or any callable) in its constructor and exposes `.run(input) -> output`. `Router(routes, classifier)` picks a branch; `Parallel(branches)` runs every branch (sequentially, in-process) and returns the list; `OrchestratorWorker(orchestrator, workers)` hands sub-tasks to workers round-robin; `EvaluatorOptimizer(generator, evaluator, max_iters=3)` loops until the evaluator accepts. Workflows never register themselves and never appear in the registry's LLM-facing spec.
 
-## Memory — class-only, five built-in implementations
+## Memory — class-only, four built-in implementations and a wrapper
 
 ```python
 from cantus import Memory
@@ -140,7 +140,7 @@ class TopicMemory(Memory):
         return [Turn(user=t, assistant="") for t in self.topics if query in t]
 ```
 
-Built-in implementations:
+Built-in implementations, and `AutoMemory`, which is not a `Memory` itself:
 
 - `ShortTermMemory(n=10)` — most recent N turns (`collections.deque`)
 - `BM25Memory(top_k=5)` — keyword retrieval (requires `cantus-agent[memory]`)
@@ -220,7 +220,7 @@ from cantus import debug, tool
 @debug
 @tool
 def traced_search(title: str) -> str: ...
-# stdout will include: [debug] traced_search args=... result=...
+# each call prints: [debug] traced_search thought='' args=[]/{"title": ...} result=...
 
 # Give the agent a personality from a SOUL.md file
 from cantus import Agent, Soul
