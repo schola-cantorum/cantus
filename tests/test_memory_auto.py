@@ -291,7 +291,10 @@ def test_argument_schemas_of_the_memory_tools():
         for tool in AutoMemory(backend=ShortTermMemory(n=5)).tools
     }
     arguments = {
-        name: ({key: value["type"] for key, value in schema["properties"].items()}, schema["required"])
+        name: (
+            {key: value["type"] for key, value in schema["properties"].items()},
+            schema["required"],
+        )
         for name, schema in schemas.items()
     }
     assert arguments == {

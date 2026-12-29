@@ -6,7 +6,7 @@ Status: **settled on 2026-12-29 by the committee, 5 to 0 with changes; the user 
 answers are below.
 
 **Who settles it.** The user, 2026-12-29: question 「要核准合入 PR 134（`ae76df9`），並且九題都照建議嗎？」, row 3 「之後才開的票，測試計畫也由委員會審定，到 epic 0003
-開始為止」, answer 「核准合入，九題都照建議」. Relayed by the coordinating session. The user has not read this plan. That the ticket goes without a
+開始為止」, answer 「核准合入，九題都照建議」. Relayed by the coordinating session. The user has not read this plan. The brief to the author held the committee's decision on Q2 and the user's answer, and no rows of this plan. That the ticket goes without a
 spec is a second answer of the user, quoted in the ticket.
 
 ## The texts

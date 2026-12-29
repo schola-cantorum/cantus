@@ -2,7 +2,7 @@
 id: T-0096
 title: The memory tools tell the model what they really do
 epic: 0001-tool-rename-phase-one
-status: review
+status: done
 blocked_by: [T-0091]
 ---
 
@@ -56,3 +56,22 @@ Names, parameters, results and behaviour stay. An entry in the CHANGELOG's next 
 - **Without a spec, by the user, 2026-12-29.** Question: 「要同意 T-0095 和 T-0096 不寫 spec，並核准合入 PR 143（`4fae00d`）嗎？」, below a
   table whose row for this ticket said: 「記憶工具的 `delete` 對模型說「已標記刪除」，其實什麼都沒刪；`str_replace` 說「已取代」，舊內容也還在。這次只把說明改成實情」.
   Answer: 「同意並核准合入」. Relayed by the coordinating session. Stages 5 to 9 run as usual.
+- **Stage 5, coverage report** (2026-12-29, Python 3.13, macOS). Red runs before each text; 14 mutations and a control, all as expected.
+
+  | Seam | Tests | Measured | Criterion | Uncovered, and why |
+  |---|---|---|---|---|
+  | the prompt of an agent | rows 1, 2 | R: failed on the old text, then passed; a lost sentence fails | 1 | what a model makes of it |
+  | the adapter's dict | row 3 | R; mutation 3b fails at the second text | 2 | - |
+  | `delete` | row 4 | mutations 4a, 4b fail at the comparison after the call | 3, 4 | BM25 and embeddings: read, not run (packages not installed) |
+  | `str_replace` | rows 5, 6 | mutations 5a to 5f, 6, 6b fail; 5d at the call, because `Turn` refuses a blank turn | 3, 4 | as above |
+  | argument schemas | row 7 | mutations 7a, 7b fail | 4 | `title` of a schema |
+  | `memory_auto.py`, `anthropic_memory.py` | all | line coverage 100% and 100% | - | - |
+
+- **Stage 8** (ADR-0018; surface: the Python API in a script, `python -I`, against the wheel built from `edd0104`, sha256
+  `5f7b1d727d080627168eedd81e5d1f69f055db562faca8fa229f4e833f32354b`, fresh venv, Python 3.13, macOS; control: 0.7.2 from PyPI). One agent run each with
+  `ShortTermMemory` and `MarkdownMemory`: the prompt holds the new texts, the control's the old one; `delete` answers `1` and the turn is still there; the
+  file is byte for byte the same; `str_replace` leaves original and copy. Results equal in both builds. Later commits change a docstring, pages, tests and
+  records, no text that a model reads. Not covered: a real model, BM25, embeddings, `cantus serve`.
+- **Accepted, to be named when the merge is asked for:** a model can still say "deleted", because the result is a number beside the name `delete`;
+  O15 (no comparison with a local model); the wording points S1 to S4 of `stage6.md`.
+- **Stage 6 and 7:** `reports/T-0096/stage6.md`, `review/security-T-0096.md` (no finding at the threshold).

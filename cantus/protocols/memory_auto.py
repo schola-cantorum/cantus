@@ -146,10 +146,10 @@ class AutoMemory:
 
         WARNING: LLM has full CRUD access to the memory backend with no
         built-in content filter. The LLM can view entries, create them and
-        store edited copies (str_replace) on its own; delete deletes nothing,
-        it only returns how many entries recall(query) gives back. For
-        production use, put a tool of your own in front of a memory tool and
-        give the agent only the tools it needs:
+        store edited copies (str_replace) on its own. The tool named
+        `delete` removes nothing; it only returns how many entries
+        recall(query) gives back. For production use, put a tool of your own
+        in front of a memory tool and give the agent only the tools it needs:
 
             from cantus import Agent, AutoMemory, tool
 
