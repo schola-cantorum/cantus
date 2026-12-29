@@ -123,7 +123,7 @@ model = ChatModelAsHandle(load_chat_model("anthropic/claude-sonnet-5-5"))  # und
 print("anthropic:", ask(model))
 ```
 
-cantus tests an agent without tools that gets one answer, against a stand-in for the API on one computer. Nobody has tried this with a real key yet.
+What cantus has tested is an agent without tools that gets one answer from a stand-in for the API. The `add` tool of this page was not part of that, and nobody has tried a real key yet.
 
 ### Google Gemini
 
@@ -136,7 +136,7 @@ model = ChatModelAsHandle(load_chat_model("google/gemini-3.6-flash"))  # under d
 print("google:", ask(model))
 ```
 
-cantus tests an agent without tools that gets one answer, against a stand-in for the API on one computer. Nobody has tried this with a real key yet.
+What cantus has tested is an agent without tools that gets one answer from a stand-in for the API. The `add` tool of this page was not part of that, and nobody has tried a real key yet.
 
 The `google` extra installs the `google-genai` SDK, and the key comes from Google AI Studio.
 

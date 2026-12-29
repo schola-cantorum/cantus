@@ -79,19 +79,19 @@ the warning at every reason.
 | Seam | Tests | Measured coverage | Criterion | Uncovered, and why |
 |---|---|---|---|---|
 | README's way, both providers (1, 3) | 4 | red on `68e8193` (`versions.txt`), except Gemini without a system text, a guard. One request, the final answer `ok`, the whole Anthropic body and Gemini's address compared | 1, 2, 3 | a real model |
-| `AnthropicChatModel` (2, 9) | 3 | default in `chat()` and `stream()`, the caller's value, tools and their results | 2 | – |
+| `AnthropicChatModel` (2, 9) | 4 | default in `chat()` and `stream()`, the caller's value and other arguments, tools and their results | 2 | – |
 | `GoogleChatModel`, the request (4, 5, 7) | 19 | each argument alone and together; three forms of `config`, in both calls; the caller's object and dict unchanged; `model=`, `contents=`; the role `user` | 3 | `http_options` inside `config`: 0.3.0 has no such field |
-| added at stage 7 | 6 | an unknown name is refused without its value; a function in `tools=` is not run, and the SDK logs no warning; it is run when the caller's `config` asks for it | 3 | a value inside the caller's `config`, see the security report |
-| Gemini's answers (6, 6b) | 11 | nine shapes, a blocked prompt, a stream with thoughts, a call and pieces without parts | 4 | a `finishReason` that 0.3.0 does not know: the SDK refuses it |
+| added at stage 7 | 7 | an unknown name is refused without its value; a function in `tools=` is not run, and the SDK logs no warning; it is run when the caller's `config` asks for it, or holds the function itself | 3 | a value inside the caller's `config`, see the security report |
+| Gemini's answers (6, 6b) | 17 | nine shapes, three finish reasons that the SDK does not know (`error`), a blocked prompt, a stream with thoughts, a call and pieces without parts | 4 | a `finishReason` that 0.3.0 does not know: the SDK refuses it |
 | `ChatModelAsHandle` (8) | 8 | the text, the place, once for an `Agent` that is cut off in all eight turns, none for another reason | 5 | – |
 | pages, docstrings, CHANGELOG (10) | – | read by four reviewers | – | – |
 
-`mutations.txt`: 29 mutations, each fails the test named for it, and the control passes. `versions.txt`: the three test files with the lowest and the newest SDKs, 91 passed each on this branch (criterion 6). Without an SDK
+`mutations.txt`: 32 mutations, each fails the test named for it, and the control passes. `versions.txt`: the three test files with the lowest and the newest SDKs, 99 passed each on this branch (criterion 6). Without an SDK
 the new file ends in an error, because it imports both at the top; not run.
 
 **Departures from the plan.** All tests on the fake SDKs that looked at requests are deleted, those of Anthropic too: `test_real_sdks.py` covers each. Added: the two points of stage 7, and a missing `finish_reason`.
 
-**Whole suite** without `tests/tui`, macOS, Python 3.13.14, `b9fcd70`: 3672 passed, 4 skipped, none failed; the commit after it changes a docstring and two pages. Linux and `tests/tui`: CI on the pull request.
+**Whole suite** without `tests/tui`, macOS, Python 3.13.14, `b9fcd70`: 3672 passed, 4 skipped, none failed; after it came a docstring, pages, and `7f77cdd`, the finish reason (`tests/providers` run again, 174 passed). Linux and `tests/tui`: CI on the pull request.
 
 **Stage 7:** `.proj.specs/0000-maintenance/review/security-T-0095.md`, no high or medium finding.
 

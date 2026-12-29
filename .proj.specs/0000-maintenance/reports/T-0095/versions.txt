@@ -3,6 +3,7 @@ Python 3.10.19 anthropic 0.40.0 google-genai 0.3.0 | code of 68e8193
 FAILED tests/providers/test_real_sdks.py::test_the_readme_way_works_with_claude[None]
 FAILED tests/providers/test_real_sdks.py::test_the_readme_way_works_with_claude[be brief]
 FAILED tests/providers/test_real_sdks.py::test_claude_streams_without_max_tokens
+FAILED tests/providers/test_real_sdks.py::test_the_other_arguments_go_to_claude_too
 FAILED tests/providers/test_real_sdks.py::test_claude_gets_tools_and_their_results
 FAILED tests/providers/test_real_sdks.py::test_the_readme_way_works_with_gemini[be brief]
 FAILED tests/providers/test_real_sdks.py::test_gemini_gets_system_text_tools_and_arguments_where_the_api_wants_them[chat]
@@ -46,10 +47,10 @@ FAILED tests/providers/test_real_sdks.py::test_another_reason_to_stop_does_not_w
 FAILED tests/providers/test_real_sdks.py::test_another_reason_to_stop_does_not_warn[refusal]
 FAILED tests/providers/test_translate.py::test_to_google_messages_translates_tool_role_to_function_response_part
 FAILED tests/providers/test_translate.py::test_from_google_response_extracts_function_call_as_tool_call
-46 failed, 45 passed in 1.90s
+47 failed, 52 passed in 2.21s
 Python 3.10.19 anthropic 0.40.0 google-genai 0.3.0 | code of this branch
-91 passed in 1.48s
+99 passed in 1.59s
 Python 3.13.14 anthropic 0.125.0 google-genai 0.8.0 | code of 68e8193
-46 failed, 45 passed in 2.24s
+47 failed, 52 passed in 2.62s
 Python 3.13.14 anthropic 0.125.0 google-genai 0.8.0 | code of this branch
-91 passed in 1.85s
+99 passed in 2.02s

@@ -31,3 +31,6 @@ The commits named in these records are local ones; a squash joins them. The secu
 | First delta review, medium: with `disable` alone the SDK logs a contradiction at every call with tools | fixed, red first |
 | First delta review: a docstring said "only when"; the page left out `chat()`; two zh-TW sentences | fixed |
 | Second delta review, two low: when the SDK runs functions, and that `mlx` never warns | fixed in the reviewer's words (`3d208fa`); no code changed |
+| The coordinating session, medium, on `078d644`: a finish reason that google-genai 0.8.0 does not know is a member that is false, so `or "STOP"` made a normal end of it; 0.7.2 said `error` | fixed in `7f77cdd`, red first, with a review of its diff: no other value of an SDK is tested that way |
+| The same: CHANGELOG silent about a missing reason; no test for Claude's other arguments and for functions in `config` only; `temperature` as the example; the quickstart says more than is tested | fixed |
+| Third delta review, four low: three wordings on the pages; a test sends Claude a `temperature` that the API would refuse | wordings fixed; the test stays, it is about passing arguments on |

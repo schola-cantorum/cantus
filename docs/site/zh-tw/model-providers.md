@@ -68,7 +68,7 @@ response = chat.chat([
 print(response.message.content)
 ```
 
-`chat()` 與 `stream()` 的其他關鍵字引數會跟著請求送給供應商，例如 Claude 和 Gemini 的 `stop_sequences=["END"]`。模型接受哪些引數由供應商決定：較新的 Claude 模型不接受預設值以外的 `temperature`。Gemini 的會放進 `config`；你自己傳的 `config=` 會和它們合併。這次呼叫寫到的欄位，會整個取代 `config` 裡的同一個欄位。
+`chat()` 與 `stream()` 的其他關鍵字引數會跟著請求送給供應商，例如 Claude 和 Gemini 的 `stop_sequences=["END"]`。模型接受哪些引數由供應商決定：較新的 Claude 模型幾乎不接受 `temperature`，請不要傳。給 Gemini 的這些引數會放進 `config`；你自己傳的 `config=` 會和它們合併。這次呼叫寫到的欄位，會整個取代 `config` 裡的同一個欄位。
 
 model id 由供應商決定，而且會隨時間變動；這一頁出現的都只是範例。
 
