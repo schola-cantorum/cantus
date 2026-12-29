@@ -126,7 +126,7 @@ BUILDING = {"token": break_token, "certificates": break_certificates, "http": br
 
 
 def built(secrets: Secrets, mode: str = "api-key") -> IntrospectionClient:
-    return IntrospectionClient(f"http://{secrets.login}@127.0.0.1:9", auth_mode=mode)
+    return IntrospectionClient(f"https://{secrets.login}@server.invalid:9", auth_mode=mode)
 
 
 @pytest.mark.parametrize("make", [plain, carrying])
@@ -487,13 +487,14 @@ async def test_nothing_that_fails_during_a_request_shows_a_secret(
             if route != "direct":
                 monkeypatch.setenv("HTTPS_PROXY", f"http://{secrets.login}@127.0.0.1:{proxy.port}")
                 monkeypatch.setenv("HTTP_PROXY", f"http://{secrets.login}@127.0.0.1:{proxy.port}")
-                url = f"https://localhost:{server.port}" if encrypted else "http://server.invalid"
+                url = f"https://server.invalid:{server.port}" if encrypted else "http://server.invalid"
             client = IntrospectionClient(url, auth_mode=mode)
             assert (await client.health()).ok, "it works until the library is broken"
             break_point(monkeypatch, point, error)
             with pytest.raises(type(error)) as caught:
                 await client.health()
             monkeypatch.undo()  # the servers use some of it to close
+            assert bool(proxy.peers) is (route != "direct")
 
     raised = caught.value
     assert secrets.found(shown(raised)) == set()
@@ -737,7 +738,7 @@ def test_a_proxy_that_cannot_be_used(
     monkeypatch.setitem(sys.modules, "socksio", None)  # as if it was not installed
     raw = f"{secrets.user}:{secrets.password}"
     monkeypatch.setenv(name, proxy.format(login=secrets.login, raw=raw, user=secrets.user))
-    raised = left(lambda: IntrospectionClient("http://127.0.0.1:9", auth_mode=mode))
+    raised = left(lambda: IntrospectionClient("https://server.invalid:9", auth_mode=mode))
     assert (type(raised), str(raised)) == (cls, NO_PROXY)
     assert secrets.found(shown(raised)) == set()
 
@@ -750,7 +751,7 @@ def test_an_exception_from_the_proxy_that_cannot_be_used(
 ) -> None:
     secrets = Secrets().set(monkeypatch)
     monkeypatch.setenv(name, value)
-    raised = left(lambda: IntrospectionClient("http://127.0.0.1:9", auth_mode=mode))
+    raised = left(lambda: IntrospectionClient("https://server.invalid:9", auth_mode=mode))
     assert (type(raised), str(raised)) == (httpx.InvalidURL, NO_PROXY)
     assert secrets.found(shown(raised)) == set()
 
@@ -842,6 +843,7 @@ async def test_no_result_shows_a_secret(mode: str, monkeypatch: pytest.MonkeyPat
         monkeypatch.setenv("HTTPS_PROXY", f"http://{secrets.login}@127.0.0.1:{proxy.port}")
         url = f"https://{secrets.login}@server.invalid"
         results.append(await IntrospectionClient(url, auth_mode=mode, timeout=0.3).snapshot())
+        assert proxy.requests
     client = IntrospectionClient("http://server.invalid", auth_mode=mode)
     monkeypatch.setenv("HTTP_PROXY", f"http://{secrets.login}@127.0.0.1:abc")
     results.append(await client.snapshot())

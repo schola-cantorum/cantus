@@ -309,7 +309,7 @@ async def use(pilot):
     if what in ("refresh", "health", "trace"):
         patch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", fails)
         await pilot.press("r")
-    if what not in ("q", "once"):
+    if what not in ("q", "once", "past a proxy"):
         await crashed(pilot.app)  # as above
     await pilot.press("q")
 def crash(self):
@@ -332,11 +332,11 @@ REASONS = {
     "token": ("http://127.0.0.1:{port}", {"CANTUS_SERVE_API_KEY": "tok\u5929"}, "CANTUS_SERVE_API_KEY holds a character that cannot be sent in an HTTP header"),
     "bearer token": ("http://127.0.0.1:{port}", {"CANTUS_SERVE_BEARER_TOKEN": "tok\n"}, "CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header"),
     "url": ("http://{login}@localhost:abc", {}, "--url is not an address that can be used; check the host and the port"),
-    "proxy": ("http://127.0.0.1:{port}", {"HTTP_PROXY": "http://{login}@127.0.0.1:abc"}, "the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system"),
+    "proxy": ("https://server.invalid", {"HTTP_PROXY": "http://{login}@127.0.0.1:abc"}, "the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system"),
     "certificates": ("http://127.0.0.1:{port}", {"SSL_CERT_FILE": __file__}, "the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR"),
 }  # fmt: skip
 CRASHING = ["refresh", "health", "trace", "own code", "always", "proxy port"]
-COMMANDS = [(what, how) for what in [*REASONS, *CRASHING, "once", "q"] for how in ("run_tui", "main")]
+COMMANDS = [(what, how) for what in [*REASONS, *CRASHING, "once", "q", "past a proxy"] for how in ("run_tui", "main")]
 
 
 @pytest.fixture(scope="module")
@@ -346,6 +346,8 @@ def commands(pool: ThreadPoolExecutor, port: int) -> dict[tuple[str, str], Futur
         url, settings, _ = REASONS.get(what, ("http://{login}@127.0.0.1:{port}", {}, ""))
         if what == "proxy port":
             url, settings = "http://server.invalid", {"HTTP_PROXY": "http://{login}@127.0.0.1:99999"}
+        if what == "past a proxy":  # that cannot be used; the server is on this computer (T-0086, row 3)
+            settings = REASONS["proxy"][1]
         fill = {"login": secrets.login, "port": port}
         filled = {name: value.format(**fill) for name, value in settings.items()}
         mode = "bearer" if what == "bearer token" else "api-key"
@@ -380,7 +382,7 @@ def test_a_crash_ends_with_a_failing_status(what: str, how: str, commands: Comma
 
 
 @pytest.mark.parametrize("how", ["run_tui", "main"])
-@pytest.mark.parametrize("what", ["q", "once"])
+@pytest.mark.parametrize("what", ["q", "once", "past a proxy"])
 def test_leaving_ends_with_status_0(what: str, how: str, commands: Commands) -> None:
     """Rows 14 and 13b. "once": what fails when the client is made does not fail again."""
     ended = commands[what, how].result()

@@ -198,13 +198,15 @@ async def _pump(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> N
 
 
 def certificate(
-    folder: Path, *, rsa_key: bool = False, host: str = "localhost", also: str | None = None
+    folder: Path, *, rsa_key: bool = False, host: str | None = "localhost", also: str | None = None, address: str | None = "127.0.0.1"
 ) -> tuple[Path, ssl.SSLContext]:
-    """A certificate for ``host``, ``also`` and 127.0.0.1, valid for a day, and a server context with it."""
+    """A certificate for ``host``, ``also`` and ``address``, valid for a day, and a server context with it."""
     key = rsa.generate_private_key(65537, 2048) if rsa_key else ec.generate_private_key(ec.SECP256R1())
-    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "localhost")])
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "a test of cantus")])
     now = datetime.datetime.now(datetime.timezone.utc)
-    names = [*(x509.DNSName(known) for known in (host, also) if known), x509.IPAddress(ipaddress.ip_address("127.0.0.1"))]
+    names: list[x509.GeneralName] = [x509.DNSName(known) for known in (host, also) if known]
+    if address:
+        names.append(x509.IPAddress(ipaddress.ip_address(address)))
     signed = (
         x509.CertificateBuilder()
         .subject_name(name)

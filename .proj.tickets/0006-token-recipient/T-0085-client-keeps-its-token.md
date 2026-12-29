@@ -73,3 +73,4 @@ The cases that section 3 of `ticket-rules.md` gives to this ticket, in the three
   3. A later Textual 8.x could let variables through (T-0089, risks); or its report is replaced by the fixed line, which does not help to find a mistake.
   4. Once, on an early state, a crash with a closed stderr did not end; the cause is not known. More than 80 runs since then ended.
   5. The fixes had four reviews.
+- Found in the check of the pull request: with a stderr that is closed or cannot be written, on a real terminal, the TUI hangs on `main` before this ticket as well, `q` included, because Textual's writer thread dies. That is Textual's behaviour and does not explain number 4 above.

@@ -59,7 +59,8 @@ def run_tui(
 
     Raises:
         ValueError: ``poll_interval`` is anything else. Nothing has been drawn. When the token, the URL,
-            the proxy settings or the certificates cannot be used either, it is ``SystemExit`` instead.
+            the proxy settings (for a server on another computer) or the certificates cannot be used either, it is
+            ``SystemExit`` instead.
         SystemExit: With status 1. The token, the URL, the proxy settings or the certificates were
             found unusable, which one line on stderr says before anything is drawn; or the app crashed, and
             a report without variables has been printed, or one line when there could be none. Nothing is

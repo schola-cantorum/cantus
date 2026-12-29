@@ -90,7 +90,8 @@ async def test_the_time_to_connect_counts(tls: ssl.SSLContext, monkeypatch: pyte
     async with serve(slow, tls) as server:
         async with serve(loopback.tunnel(server.port, before=0.75 * T)) as proxy:
             monkeypatch.setenv("HTTPS_PROXY", f"http://127.0.0.1:{proxy.port}")
-            result, took = await one(f"https://localhost:{server.port}")
+            result, took = await one(f"https://server.invalid:{server.port}")
+            assert len(proxy.requests) == 1
 
     assert result == LATE
     assert T <= took < T + 1
@@ -174,8 +175,8 @@ def assert_not_connected(result: Any, took: float) -> None:
 async def test_a_proxy_that_never_answers_is_not_a_slow_server(monkeypatch: pytest.MonkeyPatch) -> None:
     async with serve(loopback.takes_a_request) as proxy:
         monkeypatch.setenv("HTTPS_PROXY", f"http://127.0.0.1:{proxy.port}")
-        assert_not_connected(*await one("https://localhost:9"))
-        assert proxy.requests == ["CONNECT localhost:9 HTTP/1.1"]
+        assert_not_connected(*await one("https://server.invalid:9"))
+        assert proxy.requests == ["CONNECT server.invalid:9 HTTP/1.1"]
 
 
 async def test_a_handshake_that_is_never_answered_is_not_a_slow_server(
@@ -185,8 +186,8 @@ async def test_a_handshake_that_is_never_answered_is_not_a_slow_server(
         assert_not_connected(*await one(f"https://127.0.0.1:{server.port}"))
         async with serve(loopback.tunnel(server.port)) as proxy:
             monkeypatch.setenv("HTTPS_PROXY", f"http://127.0.0.1:{proxy.port}")
-            assert_not_connected(*await one(f"https://localhost:{server.port}"))
-            assert proxy.requests == [f"CONNECT localhost:{server.port} HTTP/1.1"]
+            assert_not_connected(*await one(f"https://server.invalid:{server.port}"))
+            assert proxy.requests == [f"CONNECT server.invalid:{server.port} HTTP/1.1"]
 
 
 async def test_a_name_lookup_that_hangs_is_not_a_slow_server(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -266,7 +267,7 @@ async def test_unfinished_requests_do_not_use_up_the_client(
             monkeypatch.setenv("HTTPS_PROXY", f"http://127.0.0.1:{proxy.port}")
             # Those that are to be cancelled must not meet their deadline first on a slow machine.
             limit = 10 if way.startswith("cancelled") else T
-            client = IntrospectionClient(f"https://localhost:{good.port}", timeout=limit)
+            client = IntrospectionClient(f"https://server.invalid:{good.port}", timeout=limit)
             requests = [asyncio.ensure_future(client.snapshot()) for _ in range(count)]
             if way.startswith("cancelled"):
                 with suppress(asyncio.TimeoutError):  # one pool would let only 100 through
@@ -366,7 +367,7 @@ async def test_cancelling_closes_the_connection(
         if stage == "handshake behind a proxy":
             async with serve(loopback.tunnel(server.port)) as proxy:
                 monkeypatch.setenv("HTTPS_PROXY", f"http://127.0.0.1:{proxy.port}")
-                client = IntrospectionClient(f"https://localhost:{server.port}", timeout=5)
+                client = IntrospectionClient(f"https://server.invalid:{server.port}", timeout=5)
                 outcome = await _cancelled(client, proxy, requests=1)
         else:
             client = IntrospectionClient(f"{scheme}://127.0.0.1:{server.port}", timeout=5)
@@ -417,7 +418,7 @@ async def test_closing_the_client_ends_a_request_and_sends_nothing_more(
         async with serve(way) as front:
             if proxied:
                 monkeypatch.setenv("HTTPS_PROXY", f"http://127.0.0.1:{front.port}")
-            client = IntrospectionClient(f"https://localhost:{front.port}", timeout=5)
+            client = IntrospectionClient(f"https://{'server.invalid' if proxied else 'localhost'}:{front.port}", timeout=5)
             request = asyncio.ensure_future(client.snapshot())
             await front.reached()
             await server.reached(connections=0, requests=1 if gate.is_set() else 0)
@@ -440,6 +441,7 @@ async def test_closing_the_client_ends_a_request_and_sends_nothing_more(
             assert isinstance(later, FetchResult) and not later.ok, later
             assert len(server.requests) == before
             assert len(front.peers) == 1
+            assert len(front.requests) == proxied, "CONNECT"
 
 
 # Found by the reviews of this ticket.
@@ -450,7 +452,7 @@ async def test_a_proxy_setting_that_becomes_unusable_is_a_failed_request(
     proxy: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The settings are read at every request; on Windows and macOS they can change under the TUI."""
-    client = IntrospectionClient("http://127.0.0.1:9", timeout=T)
+    client = IntrospectionClient("https://server.invalid:9", timeout=T)
     monkeypatch.setenv("ALL_PROXY", proxy)
 
     for name in CALLS:

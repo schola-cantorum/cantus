@@ -19,10 +19,13 @@ def no_proxy_of_the_machine(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture
 def tls(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> ssl.SSLContext:
-    """A server context whose certificate the client trusts."""
+    """A server context whose certificate the client trusts, for ``localhost`` and for ``server.invalid``.
+
+    A server on this computer is never asked through a proxy, so behind one a test needs the other name.
+    """
     from tests.tui import loopback  # needs the package cryptography
 
-    public, context = loopback.certificate(tmp_path)
+    public, context = loopback.certificate(tmp_path, also="server.invalid")
     monkeypatch.setenv("SSL_CERT_FILE", str(public))
     return context
 

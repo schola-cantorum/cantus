@@ -24,6 +24,11 @@ connection of its own, which is closed when the request ends, early or not. TLS 
 so that no server or proxy can hold the event loop with it; one that nobody waits for any more can go on
 for a while, also after ``aclose()``.
 
+A server on this computer, ``localhost`` or a loopback address, is asked directly: no proxy setting is read for it.
+``localhost`` is 127.0.0.1. Only while every attempt of a client there was refused does it ask [::1], where any
+other program could wait; once 127.0.0.1 has accepted a connection, or an attempt there has failed in another way
+or met the deadline, that client never does. An attempt whose request the caller cancelled decides nothing.
+
 Auth credentials are read from the environment (never from disk or the CLI) when a client is made,
 and sent as a header with every request. The client keeps them where nothing that prints it shows them.
 """
@@ -31,13 +36,15 @@ and sent as a header with every request. The client keeps them where nothing tha
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import json
+import math
 import os
 import re
 import ssl
 import sys
 from collections.abc import Callable
-from contextlib import suppress
+from contextlib import aclosing, suppress
 from dataclasses import dataclass
 from http.cookiejar import CookieJar, DefaultCookiePolicy
 from traceback import walk_tb
@@ -73,6 +80,9 @@ _BODY_LIMIT = 1024 * 1024
 # The ``error`` of a request that was under way, or asked for, when the client was closed.
 _CLOSED = "client closed"
 _UNCHECKED = "the answer could not be checked"
+
+# What ``localhost`` means here, in this order.
+_FIRST, _OTHER = "127.0.0.1", "::1"
 
 # The variable with the token of each mode that has one.
 _TOKENS = {"bearer": BEARER_TOKEN_ENV, "api-key": API_KEY_ENV}
@@ -226,6 +236,31 @@ class _Credential:
         self.headers: Callable[[], dict[str, str]] = lambda: {name: value} if token else {}
 
 
+def _is_this_machine(host: str) -> bool:
+    """Whether ``host``, as httpx reads it from a URL, is this computer: ``localhost`` or a loopback address.
+
+    The rule of ``cantus serve``, written again because that module needs the ``serve`` extra. One difference: an
+    address with a zone is another computer. No name is looked up, because the answer can change.
+    """
+    if host == "localhost":
+        return True
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return "%" not in host and (getattr(address, "ipv4_mapped", None) or address).is_loopback
+
+
+def _refused(exc: BaseException | None) -> bool:
+    """Whether the system refused the connection. One that was made and cut off looks different.
+
+    ``__context__`` is not looked at: that can be an exception which the caller is handling.
+    """
+    while exc is not None and not isinstance(exc, ConnectionRefusedError):
+        exc = exc.__cause__
+    return exc is not None
+
+
 def _detail(body: bytes) -> str:
     """``": <detail>"`` from a refusal's JSON body, or nothing when it has no text detail."""
     try:
@@ -254,6 +289,24 @@ def _looked_at(stream: Any, threads: Threads) -> Framing:
         raise httpcore.LocalProtocolError(_UNCHECKED) from exc
 
 
+def _guard_sending(stream: Any, forbidden: Callable[[], bool]) -> None:
+    """Ask ``forbidden`` before each write on ``stream``, a new connection of httpcore, those of TLS included.
+
+    When it says yes, the write fails with a ``ConnectError``.
+    """
+    try:
+        send = stream._stream.send
+
+        async def checked(item: bytes) -> None:
+            if forbidden():
+                raise httpcore.ConnectError("127.0.0.1 did not refuse another request, so [::1] gets nothing more")
+            await send(item)
+
+        stream._stream.send = checked
+    except AttributeError as exc:  # another httpcore, whose streams have other parts
+        raise httpcore.LocalProtocolError(_UNCHECKED) from exc
+
+
 async def _body(resp: httpx.Response) -> bytes | str:
     """The body, or the reason why it is not taken. The length that the server declares is not used."""
     codings = resp.headers.get_list("Content-Encoding", split_commas=True)
@@ -271,14 +324,17 @@ class IntrospectionClient:
     """Async HTTP client for the cantus serve read-only introspection layer.
 
     Args:
-        url: Base URL of the server.
+        url: Base URL of the server. ``localhost`` is 127.0.0.1, and [::1] only while every attempt of this
+            client there was refused. On Windows a refusal takes 2 s, so write the address that you mean.
         auth_mode: ``"none"``, ``"bearer"`` or ``"api-key"``. The token is read from the
             environment now and kept, "no token" included: for a new token make a new client.
-            The proxy settings are read at every request.
+            The proxy settings are read at every request to another computer, and never for this one.
         timeout: Seconds that each request has in all, connecting included.
 
     Over ``https``, or through an ``https://`` proxy, a request that was given up can leave a daemon thread
     at work for a moment, also after ``aclose()``. A program that ends just then can in rare cases crash.
+
+    With an ``http`` or ``https`` URL of this computer none of the exceptions below is raised because of a proxy.
 
     Raises:
         ValueError: ``timeout`` is not a finite int or float above 0; the token of the mode cannot
@@ -314,6 +370,10 @@ class IntrospectionClient:
         self._timeout = timeout
         self._running: dict[asyncio.Task[FetchResult], anyio.CancelScope] = {}
         self._closed = False
+        # With ``localhost``: an attempt at 127.0.0.1 has ended otherwise than refused, so [::1] is not asked any more.
+        # Else a program that waits there would get the token whenever the server restarts. A request that its caller
+        # cancelled does not count.
+        self._first_only = False
         self._threads = Threads()
         # What is found to be unusable fails here, not at the first request. The step that fails tells why:
         # the text of an exception can hold a secret, and its type does not say what setting it was.
@@ -343,11 +403,19 @@ class IntrospectionClient:
         self._ssl = httpx.create_ssl_context()  # shared, because it is slow
 
     def _try_url(self) -> None:
-        """Raise when the URL cannot be used, whatever the environment says. Nothing is sent."""
+        """Raise when the URL cannot be used, whatever the environment says. Nothing is sent.
+
+        And note what kind of host it has, which ``_http`` and a request go by later.
+        """
         # Building a request also decodes a host that begins with ``xn--``, which the client alone does not.
         url = self._http(trust_env=False).build_request("GET", "/health").url
         if not 0 <= (url.port or 0) <= 65535:
             raise httpx.InvalidURL("")
+        web = url.scheme in ("http", "https")
+        self._nowhere = web and not url.host and bool(self._credential.headers())
+        # No proxy setting is asked for then, so a broken one does not matter, and no proxy gets the token.
+        self._direct = self._nowhere or (web and _is_this_machine(url.host))
+        self._localhost = web and url.host == "localhost"
 
     def _http(self, *, trust_env: bool = True) -> httpx.AsyncClient:
         """An HTTP client for one request.
@@ -363,7 +431,7 @@ class IntrospectionClient:
             event_hooks={"response": [_drop_location]},
             timeout=None,
             verify=self._ssl,
-            trust_env=trust_env,
+            trust_env=trust_env and not self._direct,
         )
 
     async def _get(self, path: str) -> FetchResult:
@@ -382,6 +450,8 @@ class IntrospectionClient:
         try:
             await asyncio.wait({task})
         except asyncio.CancelledError:
+            if not scope.cancel_called:
+                scope.deadline = math.inf  # it is not the deadline that ends it
             scope.cancel()
             # Raised again below. A second one must not end the wait for the connection to close.
             while not task.done():
@@ -409,12 +479,25 @@ class IntrospectionClient:
         stream: Any = None
         framing: Framing | None = None
         tls = False
+        asked = ""  # the address for ``localhost`` that this request is at
+        refused = False  # by 127.0.0.1
 
         async def trace(name: str, info: dict[str, Any]) -> None:
-            nonlocal connected, stream, framing, tls
+            nonlocal connected, stream, framing, tls, refused
             if name.endswith("connect_tcp.complete"):
                 stream = info["return_value"]
+                self._first_only = self._first_only or asked == _FIRST
                 framing = _looked_at(stream, self._threads)
+                if asked == _OTHER:
+                    _guard_sending(stream, lambda: self._first_only)
+            elif name.endswith("connect_tcp.failed") and asked == _FIRST:
+                failed = info["exception"]
+                if isinstance(failed, Exception):
+                    refused = _refused(failed)
+                    decided = not refused
+                else:  # cancelled, by the deadline or by the caller
+                    decided = anyio.current_time() >= scope.deadline
+                self._first_only = self._first_only or decided
             elif name.endswith("start_tls.complete"):
                 refuse_http_2(info["return_value"])
                 framing, tls = _looked_at(info["return_value"], self._threads), True
@@ -427,6 +510,8 @@ class IntrospectionClient:
                 tls = False  # behind a proxy there is another TLS to come
                 connected = request.method != b"CONNECT"  # that one is the proxy's
 
+        if self._nowhere:
+            return FetchResult(ok=False, error="ConnectError: the URL has no host")
         try:
             http = self._http()
         except (ImportError, ValueError, httpx.InvalidURL):
@@ -439,12 +524,25 @@ class IntrospectionClient:
         body: bytes | str | None = None
         try:
             with scope:
-                async with http, http.stream("GET", path, extensions={"trace": trace}) as resp:
-                    # Only what httpcore read has a stream; a mocked transport's answer has none. The
-                    # request is out by now, but an answer past the check is not taken.
-                    if "network_stream" in resp.extensions and not (framing and framing.seen):
-                        raise httpx.LocalProtocolError(_UNCHECKED)
-                    status, body = resp.status_code, await _body(resp)
+                async with http:
+                    for asked in (_FIRST, _OTHER) if self._localhost else ("",):
+                        request = http.build_request("GET", path, extensions={"trace": trace})
+                        if asked:
+                            # Only the address changes: the ``Host`` header has been made, and TLS asks for this name.
+                            request.extensions["sni_hostname"] = "localhost"
+                            request.url = request.url.copy_with(host=asked)
+                        try:
+                            answer = await http.send(request, stream=True)
+                            break
+                        except httpx.ConnectError:
+                            if asked != _FIRST or self._first_only or not refused:
+                                raise
+                    async with aclosing(answer) as resp:
+                        # Only what httpcore read has a stream; a mocked transport's answer has none. The
+                        # request is out by now, but an answer past the check is not taken.
+                        if "network_stream" in resp.extensions and not (framing and framing.seen):
+                            raise httpx.LocalProtocolError(_UNCHECKED)
+                        status, body = resp.status_code, await _body(resp)
         except httpx.UnsupportedProtocol:
             # Its message has what stands before the first colon, which can be a user name.
             wrong = "UnsupportedProtocol: the URL has to begin with http:// or https://"

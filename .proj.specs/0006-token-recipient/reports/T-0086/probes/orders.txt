@@ -1,0 +1,24 @@
+orders.py on macOS with prototype.diff on fc4f0c5; Python 3.10.19 with httpx 0.27.0 gives the same lines.
+darwin 3.13.14
+deadline at A, then refused                                ('ConnectTimeout: not connected within 1 s', 'ConnectError: All connection attempts failed') | A 0 conn 0 req | B 0 conn 0 req
+deadline at B, then refused                                ('ConnectTimeout: not connected within 1 s', 'ok') | A 0 conn 0 req | B 1 conn 1 req
+cancelled at A, then refused                               (True, 'ok') | A 0 conn 0 req | B 1 conn 1 req
+cancelled, handled after the deadline, then refused        (True, 'ok') | A 0 conn 0 req | B 1 conn 1 req
+OSError at A, then refused                                 ('ConnectError: All connection attempts failed', 'ConnectError: All connection attempts failed') | A 0 conn 0 req | B 0 conn 0 req
+RuntimeError at A, then refused                            ('raises ExceptionGroup', 'ConnectError: All connection attempts failed') | A 0 conn 0 req | B 0 conn 0 req
+MemoryError at A, then refused                             ('raises ExceptionGroup', 'ConnectError: All connection attempts failed') | A 0 conn 0 req | B 0 conn 0 req
+B fails, then A refused, B accepts                         ('ConnectError: All connection attempts failed', 'ok') | A 0 conn 0 req | B 1 conn 1 req
+on the way to B, another reaches A                         ('ConnectError: 127.0.0.1 is in use', 'ok') | A 1 conn 1 req | B 1 conn 0 req
+https: in B's handshake, another reaches A                 ('ConnectTimeout: not connected within 1 s', 'ok', 'head at B:', False) | A 1 conn 1 req | B 0 conn 0 req
+https: the head to B waits, another reaches A              ('ConnectError: 127.0.0.1 is in use', 'ok') | A 1 conn 1 req | B 1 conn 0 req
+https: B only, three times                                 ('ok', 'ok', 'ok') | A 0 conn 0 req | B 3 conn 3 req
+http: B only, three times                                  ('ok', 'ok', 'ok') | A 0 conn 0 req | B 3 conn 3 req
+
+What differs with the first prototype, which draft 1 of the plan rested on:
+cancelled, handled after the deadline, then refused        (True, 'ConnectError: All connection attempts failed') | A 0 conn 0 req | B 0 conn 0 req
+RuntimeError at A, then refused                            ('raises ExceptionGroup', 'ok') | A 0 conn 0 req | B 1 conn 1 req
+MemoryError at A, then refused                             ('raises ExceptionGroup', 'ok') | A 0 conn 0 req | B 1 conn 1 req
+on the way to B, another reaches A                         ('ConnectError: 127.0.0.1 has answered meanwhile', 'ok') | A 1 conn 1 req | B 1 conn 0 req
+https: the head to B waits, another reaches A              ('ok', 'ok') | A 1 conn 1 req | B 1 conn 1 req
+
+The harness, k2, k3 and control, macOS, Python 3.13 and 3.10: every case passes (10, 12, 1).

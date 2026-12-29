@@ -14,6 +14,7 @@ import secrets
 import signal
 import subprocess
 import sys
+import threading
 import time
 from collections.abc import Iterator
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -587,12 +588,15 @@ def test_an_interrupt_from_outside_ends_as_with_a_plain_app() -> None:
             [sys.executable, "-c", PROGRAM, "interrupt", "-", *more],
             cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=environment(canary),
         )  # fmt: skip
+        limit = threading.Timer(60, program.kill)  # else ``readline()`` could wait for ever
+        limit.start()
         try:
             assert program.stdout is not None and program.stdout.readline() == "ready\n"
             time.sleep(0.1)
             program.send_signal(signal.SIGINT)
             out, err = program.communicate(timeout=30)
         finally:
+            limit.cancel()
             program.kill()
         assert canary not in err
         return program.returncode, out, err
