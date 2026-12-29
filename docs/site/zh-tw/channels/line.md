@@ -1,12 +1,18 @@
 # Cookbook：把 cantus 接上 LINE Messaging API（echo bot）
 
-這份教學帶你從零開始，把一個 LINE 官方帳號接到 `cantus serve`，跑出一個 echo bot：學生丟一句話進來，bot 就原封不動回一句。每一道指令都假設你已經做完 [`docs/quickstart-desktop.md`](../quickstart-desktop.md) 裡的「Serve via CLI」與「Expose via Cloudflare Tunnel」兩節，所以這裡不會再重講那兩段。
+這份教學帶你從零開始，做出一個會照樣回話的 LINE 官方帳號：學生丟一句話進來，你的 bot 就回一句。開始之前，請先做完[桌面版 quickstart](../quickstart-desktop.md)，並在終端機裡啟用它建立的環境。
+
+::: warning 這是過渡的寫法
+cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。它不會決定要回什麼：處理訊息是你自己寫的程式，全部放在 `bot.py` 這一個檔案裡。這種啟動方式適用於 cantus 0.7.2。之後的版本可能會換一種做法，這一頁不對此做任何保證。
+
+這個腳本在 macOS 與 Linux 上試過，對象是同一台電腦上的假 LINE，沒有連過真正的 LINE；也沒有在 Windows 上試過。
+:::
 
 ## 0. 你會用到的東西
 
 - 一個 [LINE Developers Console](https://developers.line.biz/console/) 帳號（直接用 LINE App 登入就行）。
-- 已安裝 `cantus-agent[serve]` 0.7.1 以上版本（`uv pip install "cantus-agent[serve]>=0.7.1"`）與 `cloudflared`。
-- 一台筆電。是 macOS、Windows 還是 Linux 都沒差。
+- 已安裝 `cantus-agent[serve]` 0.7.2 以上版本（`uv pip install "cantus-agent[serve]>=0.7.2"`）與 `cloudflared`。
+- 一台 macOS 或 Linux 電腦。
 
 ## 1. 在 LINE Developers Console 開一個 Messaging API channel
 
@@ -19,28 +25,9 @@
 
 這兩個 token 都只是普通字串。**千萬不要**把它們貼進聊天訊息、commit 或 issue 裡。
 
-## 2. 寫 `mytools/app.py`
+## 2. 把 secrets 放進 shell（**不要**寫死在程式碼裡）
 
-把 channel 物件和 registry 都放在 module 最外層當變數。cantus CLI 的 `--channels` 參數是靠 dotted path 去 import 的，所以這兩個東西一定要能被 import 到：
-
-```python
-# mytools/app.py
-from cantus import Registry, tool
-from cantus.serve import LineWebhookChannel
-
-@tool
-def echo(text: str) -> str:
-    """Echo back whatever the user said."""
-    return text
-
-registry = Registry(tools=[echo])
-
-# Channel secrets come from CANTUS_SERVE_CHANNEL_LINE_SECRET and
-# CANTUS_SERVE_CHANNEL_LINE_ACCESS_TOKEN env vars (no constructor args).
-line_channel = LineWebhookChannel()
-```
-
-## 3. 把 secrets 放進 shell（**不要**寫死在程式碼裡）
+在要跑 bot 的終端機裡執行：
 
 ```bash
 export CANTUS_SERVE_CHANNEL_LINE_SECRET="<channel secret from step 1>"
@@ -49,101 +36,112 @@ export CANTUS_SERVE_CHANNEL_LINE_ACCESS_TOKEN="<channel access token from step 1
 
 如果你比較習慣用 `.env` 檔，記得把它加進 `.gitignore`。cantus 本身**不會**自動去讀 `.env`，所以你得搭配 `direnv`，或是自己手動 `source` 一下。
 
-## 4. 啟動 cantus serve
+## 3. 寫 `bot.py`
 
-先把 bearer auth 打開，下一步的 tunnel 才不會把你的 tool 公開出去。如果要跑伺服器的 shell 已經照[桌面版 quickstart](../quickstart-desktop.md#serve-via-cli) 設好 `CANTUS_SERVE_BEARER_TOKEN`（設好了的話，`echo "${CANTUS_SERVE_BEARER_TOKEN:+set}"` 會印出 `set`），下面那行產生 token 的指令就可以跳過；否則就在那個 shell 裡執行它。這行指令也會把 token 印出來，因為在其他 shell 跑 `cantus tui` 時要用同一組值。請把它當成密碼看待，別讓它出現在投影或分享的螢幕上。PowerShell 與 cmd 的寫法見 quickstart：
+開一個空資料夾，把下面的內容存成 `bot.py`。一開始只需要改 `answer()`：
+
+```python
+# bot.py
+import asyncio
+
+import uvicorn
+from cantus import Registry
+from cantus.config import Settings
+from cantus.serve import LineWebhookChannel, serve
+
+
+def answer(text):
+    """你自己的程式：收到的訊息進來，要回的話出去。"""
+    return f"echo: {text}"
+
+
+# ---- 以下照抄就好 ----
+
+# secret 來自你在第 2 步設好的變數，絕對不要寫進這個檔案。
+settings = Settings(auth_mode="bearer")
+line = LineWebhookChannel()
+app = serve(Registry(), channels=[line], settings=settings)
+
+
+async def handle(event):
+    if event["type"] != "message" or event["message"]["type"] != "text":
+        return
+    # answer() 執行時，to_thread() 讓 server 可以繼續工作。
+    reply = await asyncio.to_thread(answer, event["message"]["text"])
+    await line.send({
+        "replyToken": event["replyToken"],
+        "messages": [{"type": "text", "text": reply}],
+    })
+
+
+async def worker():
+    while True:
+        try:
+            request = line.receive()
+        except IndexError:  # 沒有訊息在等
+            await asyncio.sleep(0.1)
+            continue
+        for event in request.get("events", []):
+            try:
+                await handle(event)
+            except Exception as error:
+                print("One message got no reply:", type(error).__name__)
+
+
+async def main():
+    task = asyncio.create_task(worker())  # 有名字指著它，worker 才不會被回收
+    config = uvicorn.Config(app, host=settings.host, port=settings.port)
+    await uvicorn.Server(config).serve()  # 一直執行，直到你按下 Ctrl-C
+
+
+if __name__ == "__main__":
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        pass
+```
+
+其餘的部分在做什麼：
+
+- `handle()` 處理一個 event。不是文字訊息就略過，是的話就向你的 `answer()` 要回覆，再送出去。這也是你的程式：想讓 bot 對文字以外的東西有反應時，就改這裡。
+- `worker()` 把 event 從 queue 裡一個一個拿出來。LINE 的一個請求可以裝好幾個 event，所以 worker 會把整個清單走過一遍。某個 event 出錯時，它會印出錯誤的種類，然後繼續處理下一個。
+- `main()` 讓 worker 和 server 在同一個 process 裡一起跑。這是必要的：queue 放在跑 server 的那個 process 的記憶體裡，所以在另一個終端機裡執行的 worker 永遠看不到訊息。
+- registry 是故意留空的。這樣 server 就不會公開任何 tool，而你自己的程式可以直接呼叫自己的 tool。
+
+## 4. 啟動 bot
+
+server 會要求 token，因為之後開的 tunnel 公開的是整個 server，不只是 webhook。如果這個終端機已經照[桌面版 quickstart](../quickstart-desktop.md#serve-via-cli) 設好 `CANTUS_SERVE_BEARER_TOKEN`（設好了的話，`echo "${CANTUS_SERVE_BEARER_TOKEN:+set}"` 會印出 `set`），下面那行產生 token 的指令就可以跳過；否則就在要跑 bot 的終端機裡執行它。這行指令也會把 token 印出來，因為在其他終端機跑 `cantus tui` 時要用同一組值。請把它當成密碼看待，別讓它出現在投影或分享的螢幕上。PowerShell 與 cmd 的寫法見 quickstart：
 
 ```bash
 export CANTUS_SERVE_BEARER_TOKEN="$(python -c "import secrets; print(secrets.token_urlsafe(32))")"
 echo "$CANTUS_SERVE_BEARER_TOKEN"
 ```
 
-請在放著 `mytools/` 的資料夾裡啟動伺服器。和 quickstart 一樣，`PYTHONPATH=.` 讓 `--registry-import` 找得到這個資料夾，因為 `cantus` 指令不會自己把目前的資料夾加進 import 路徑：
+先不開 server，單獨試你的 `answer()`。它會印出 `echo: hi`；如果程式寫錯了，完整的錯誤訊息會出現在這裡：
 
 ```bash
-export PYTHONPATH=.
-cantus serve \
-  --host 127.0.0.1 \
-  --port 8765 \
-  --auth-mode bearer \
-  --registry-import mytools.app:registry \
-  --channels mytools.app:line_channel
+python -c "import bot; print(bot.answer('hi'))"
 ```
 
-CLI 解析完你的參數後，會把 `line_channel` 推進 `app.state.channels`。接著 `serve()` 會對它呼叫 `mount(app)`，註冊出 `POST /channels/line` 這條路由。FastAPI 的 lifespan 會開一個 app 等級的 `httpx.AsyncClient`，專門用來送回覆。按 `Ctrl-C` 就會把整套乾淨關掉。
-
-bearer auth 管不到 `POST /channels/line`：這個路由掛載時沒有套用 auth dependency，而是自己檢查 LINE 的 `X-Line-Signature`。`/tools`、`/introspection` 和 dashboard 路由則會受到保護。
-
-## 5. 用 Cloudflare Tunnel 開一個對外網址
-
-另外開一個 shell：
+接著啟動 bot：
 
 ```bash
-cloudflared tunnel --url http://127.0.0.1:8765
+python bot.py
 ```
 
-`cloudflared` 會印出一個像 `https://<slug>.trycloudflare.com` 的臨時網址，把它複製起來。你對外的 webhook 入口就是 `https://<slug>.trycloudflare.com/channels/line`。
+看到 `Uvicorn running on http://127.0.0.1:8765` 就代表準備好了。`bot.py` 本身就是 server，所以不要再執行 `cantus serve`：如果 quickstart 開的那個還在跑，請先停掉它，不然 bot 會印出 `address already in use` 然後結束。沒有設 token 時 bot 也不會啟動，錯誤訊息的最後一行會寫出 `CANTUS_SERVE_BEARER_TOKEN`。
 
-**安全提醒：** tunnel 公開的是整個 port，不只是 webhook 路由。伺服器要維持 `--auth-mode bearer`：保護 tool 的是 bearer auth。有些已知問題 auth 擋不住：知道 URL 的人不用 token，可能也能讓伺服器停住，或佔用大量記憶體（經過 tunnel 的情況沒有實測），所以 tunnel 用完就關掉（見[說明](../protocols/serve.md#fail-fast-on-a-missing-token)）。`auth_mode=none`、又沒設 opt-out 時，伺服器確實會對經過 Cloudflare Tunnel 的請求回 `403`（見[本機與遠端請求](../protocols/serve.md#local-and-remote-requests)），但那只是多一層保險，不是可以不開 auth 的理由。channel 自己在 `/channels/` 底下的路由不論哪種情況都打得到，靠的是平台自己的簽章。`/docs`、`/openapi.json` 和 `/redoc` 會列出每一個 tool，開了 bearer auth 之後，讀它們也要帶 token：沒帶的請求會拿到 `401`，從本機或經過 tunnel 都一樣；用 `curl` 讀它們和關掉它們的方法，見 [`cantus.serve` 核心](../protocols/serve.md#documentation-routes)。
+按 Ctrl-C 可以停掉 bot。如果 `answer()` 還在執行，bot 會等它做完；那則訊息不會有回覆，還在 queue 裡的訊息也不會有。
 
-## 6. 回 LINE Developers Console 設定 webhook URL
+bearer auth 管不到 `POST /channels/line`：這個路由自己檢查 LINE 的 `X-Line-Signature`。server 的其他路由則會受到保護：`/introspection`、dashboard 和[文件路由](../protocols/serve.md#documentation-routes)。如果你在 `app` 上加了自己的路由，請加上 `dependencies=[Depends(require_auth)]`（`Depends` 來自 `fastapi`，`require_auth` 來自 `cantus.serve`），因為 tunnel 也會公開那個路由。
 
-回到這個 channel 的 **Messaging API** 分頁：
+## 5. 用 `curl` 自我測試
 
-1. 把 `https://<slug>.trycloudflare.com/channels/line` 貼進 **Webhook URL**。
-2. 按 **Update**，再按 **Verify**。LINE 會丟一個空的 verification event 過來。
-   - cantus 看到正確的 `X-Line-Signature` 就回 200；header 不見了或對不上，就回 401，body 是 `{"detail": "Authentication required"}`。Verify 過得了，就代表你的 secret 設對了。
-3. 把 **Use webhook** 切到 ON。
-4. 在同一頁再往下捲，把 **Auto-reply messages** 和 **Greeting messages** 都關掉。不然 LINE 會搶在你前面替 bot 自動回，把你的 echo 邏輯整個蓋掉。
-5. 用手機把這個 channel 加為好友（QR code 就在 **Messaging API** 分頁靠近底部的地方）。
-
-## 7. 跑起 echo loop
-
-每收到一筆 webhook，cantus 就會把整包 payload 推進 `line_channel` 的內部 queue。一筆 payload 裡可能裝了好幾個 event，所以 `receive()` 是把整個信封交給你，要由你的 loop 自己去走 `events` 這個陣列。把 queue 抽乾的 worker loop 得你自己寫，下面是一個最精簡的版本：
-
-```python
-# scripts/worker.py
-import asyncio
-from mytools.app import line_channel, registry
-
-async def main():
-    while True:
-        try:
-            event_envelope = line_channel.receive()
-        except IndexError:
-            await asyncio.sleep(0.1)
-            continue
-        for ev in event_envelope.get("events", []):
-            if ev.get("type") != "message" or ev["message"].get("type") != "text":
-                continue
-            reply_token = ev["replyToken"]
-            user_text = ev["message"]["text"]
-            await line_channel.send(
-                {
-                    "replyToken": reply_token,
-                    "messages": [{"type": "text", "text": f"echo: {user_text}"}],
-                }
-            )
-
-if __name__ == "__main__":
-    asyncio.run(main())
-```
-
-開第三個 shell 把它跑起來：
-
-```bash
-python scripts/worker.py
-```
-
-接著用手機上的 LINE App 對這個 bot 說句話，幾秒之內你就會看到 `echo: <你剛剛打的字>` 跳回來。
-
-## 8. 用 curl 自我測試（不用手機也行）
-
-想確認 `cantus serve` 這一側本身沒問題、又不想牽扯到 LINE 那邊，可以用 `curl` 直接戳 webhook：
+先確認自己這一側沒問題，再把 LINE 牽扯進來。開第二個終端機，把 `CANTUS_SERVE_CHANNEL_LINE_SECRET` 設成和第 2 步相同的值；bot 繼續在第一個終端機裡跑：
 
 ```bash
 SECRET="$CANTUS_SERVE_CHANNEL_LINE_SECRET"
-BODY='{"events":[{"type":"message","replyToken":"fake-token","message":{"type":"text","text":"hi"}}],"destination":"U-test"}'
+BODY='{"events":[],"destination":"U-test"}'
 SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$SECRET" -binary | base64)
 
 curl -i -X POST http://127.0.0.1:8765/channels/line \
@@ -152,16 +150,43 @@ curl -i -X POST http://127.0.0.1:8765/channels/line \
   -d "$BODY"
 ```
 
-你應該會拿到 `HTTP/1.1 200 OK`，body 是 `{"ok":true}`。試著把 `SIG` 改壞，這次回的就是 `HTTP/1.1 401 Unauthorized`，body 是 `{"detail":"Authentication required"}`。
+你應該會拿到 `HTTP/1.1 200 OK`，body 是 `{"ok":true}`。簽章不對的話，會拿到 `HTTP/1.1 401 Unauthorized` 和 `{"detail":"Authentication required"}`。
+
+這個請求故意不帶訊息。bot 正在跑，如果你送一則假訊息，它會真的去回：把一則帶著假 reply token 的回覆送給 LINE。
+
+## 6. 開 Cloudflare Tunnel
+
+**開之前先讀這一段。** tunnel 公開的是整個 server，知道 URL 的人都能對它送出請求。已知問題，cantus 0.7.2 也還有：server 會先收完整個請求，才檢查簽章，而且沒有大小上限。所以知道 URL 的人不需要你的 token，也不需要 channel secret，就能讓你的電腦佔用大量記憶體；也可能讓 server 停住。這件事 auth 擋不住（見[說明](../protocols/serve.md#fail-fast-on-a-missing-token)；經過 tunnel 的情況沒有實測）。所以要用的時候才開 tunnel，下課之後就按 Ctrl-C 把它關掉。
+
+```bash
+cloudflared tunnel --url http://127.0.0.1:8765
+```
+
+`cloudflared` 會印出一個像 `https://<slug>.trycloudflare.com` 的臨時網址，你對外的 webhook 網址就是 `https://<slug>.trycloudflare.com/channels/line`。每次重開 tunnel，這個網址都會變，到時候要重做下一步。
+
+## 7. 回 LINE Developers Console 設定 webhook URL
+
+回到這個 channel 的 **Messaging API** 分頁：
+
+1. 把 `https://<slug>.trycloudflare.com/channels/line` 貼進 **Webhook URL**。
+2. 按 **Update**，再按 **Verify**。LINE 會丟一個空的 verification event 過來。
+   - cantus 看到正確的 `X-Line-Signature` 就回 200；header 不見了或對不上，就回 401，body 是 `{"detail": "Authentication required"}`。Verify 過得了，就代表你的 secret 設對了。
+3. 把 **Use webhook** 切到 ON。
+4. 在同一頁再往下捲，把 **Auto-reply messages** 和 **Greeting messages** 都關掉。不然 LINE 會搶在你前面替 bot 自動回，跟你自己的回覆打架。
+5. 用手機把這個 channel 加為好友（QR code 就在 **Messaging API** 分頁靠近底部的地方）。
+
+## 8. 跟你的 bot 說話
+
+用手機上的 LINE App 對這個 bot 說句話，幾秒之內應該就會看到 `echo: <你剛剛打的字>` 跳回來。接著把 `answer()` 改成你自己的，每次改完都要重新啟動 bot。
 
 ## 9. 常見的坑
 
-- **在 LINE Console 按 Verify 失敗**：十次有九次是 `CANTUS_SERVE_CHANNEL_LINE_SECRET` 跟 channel secret 對不起來，剩下那一成是 Cloudflare Tunnel 還沒起來。
-- **bot 加了好友卻不回話**：先確認 worker loop 真的有在跑，再回去確認 LINE Console 裡的 Auto-reply 和 Greeting 兩個都關掉了。
-- **`ChannelSendError: line send failed: HTTP 400 Invalid reply token`**：reply token 大概只有 30 秒效期，你的 loop 要是睡太久它就過期了。Event 一進來就要趕快回。
+- **在 LINE Console 按 Verify 失敗**：多半是 `CANTUS_SERVE_CHANNEL_LINE_SECRET` 跟 channel secret 對不起來，或是 bot、tunnel 還沒跑起來。
+- **bot 加了好友卻不回話**：看跑 `bot.py` 的那個終端機。沒有出現 `POST /channels/line` 那一行，代表訊息沒有送到，請檢查 webhook URL 和 **Use webhook**。有出現卻沒有回覆，請先看下一點，再確認 LINE Console 裡的 Auto-reply 和 Greeting 兩個都關掉了。
+- **`One message got no reply: ...`**：bot 會繼續跑，但這則訊息沒有回覆。`ChannelSendError` 代表 LINE 拒絕了這個回覆，最常見的原因是 `answer()` 花太久，reply token 過期了；它大概只有 30 秒效期。其他名稱就是你自己的程式出錯：照第 4 步單獨呼叫 `answer()`，就能看到完整的錯誤訊息。這一行只印出錯誤的種類，因為完整內容可能含有 secret。
 - **不小心把 token commit 出去了**：馬上回 LINE Developers Console 按 **Issue a new channel access token**，這個動作會把舊的作廢。Channel secret 沒辦法單獨重發，真的外洩就只能把整個 channel 重建一次。
 
 ## 下一步
 
-- 把 worker loop 包進一個 Agent 或 Workflow，改讓 LLM 來決定要怎麼回。
-- 接一個 Telegram bot：看 [`docs/cookbook-telegram-channel.md`](./telegram.md)。
+- 讓你自己的 agent 來寫回覆：在 `answer()` 裡呼叫它。怎麼做一個 agent，見[組 Agent](../quickstart-agent.md)。bot 一次只處理一則訊息，所以 agent 慢的話，下一個人就要等。
+- 接一個 Telegram bot：看 [Telegram](./telegram.md)。

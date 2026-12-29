@@ -1,0 +1,281 @@
+"""Run the ``bot.py`` of a channel page as a reader does, next to a chat platform that is not real (T-0081).
+
+The page's script is a process of its own. Every HTTPS request it sends goes to a proxy on
+loopback (``HTTPS_PROXY``) that leads to a fake platform with a certificate made for the test
+(``SSL_CERT_FILE``) and refuses every other host, so no test can reach a real platform.
+
+``CANTUS_DOCS_BOT_PYTHON`` names another interpreter for the script, for example that of an
+environment with the published wheel. ADR-0003.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import signal
+import socket
+import ssl
+import sys
+import tempfile
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager, suppress
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import httpx
+
+import websockets
+from websockets.asyncio.server import ServerConnection
+
+from tests.docs.pages import SITE, parse_page
+from tests.tui.loopback import certificate
+
+TIMEOUT = 20.0
+OTHER_PYTHON = os.environ.get("CANTUS_DOCS_BOT_PYTHON")
+PYTHON = OTHER_PYTHON or sys.executable
+
+
+def script_of(page: str) -> str:
+    """The one Python block of an English channel page that starts with ``# bot.py``."""
+    blocks = parse_page((SITE / "channels" / f"{page}.md").read_text(encoding="utf-8")).python_blocks
+    scripts = [block.lines for block in blocks if block.lines[0] == "# bot.py"]
+    assert len(scripts) == 1, f"{page}: {len(scripts)} blocks start with '# bot.py'"
+    return "\n".join(scripts[0]) + "\n"
+
+
+@dataclass(frozen=True)
+class Request:
+    """One request the platform got."""
+
+    line: str
+    headers: dict[str, str]
+    body: Any
+
+
+@dataclass
+class Platform:
+    """The fake platform: what it got, and what it answers next (200 when ``answers`` is empty).
+
+    ``ports`` holds the hosts that the proxy knows, each with the local port that stands for it.
+    """
+
+    host: str
+    environment: dict[str, str]
+    tls: ssl.SSLContext
+    ports: dict[str, int] = field(default_factory=dict)
+    answers: list[tuple[int, str]] = field(default_factory=list)
+    _requests: asyncio.Queue[Request] = field(default_factory=asyncio.Queue)
+
+    async def request(self) -> Request:
+        """The next request, waiting for it if need be."""
+        try:
+            return await asyncio.wait_for(self._requests.get(), TIMEOUT)
+        except asyncio.TimeoutError:
+            raise AssertionError(f"no reply reached {self.host} in {TIMEOUT:g} s") from None
+
+    def nothing_else(self) -> bool:
+        """Whether every request the platform got has been read."""
+        return self._requests.empty()
+
+    async def _serve(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        with suppress(asyncio.IncompleteReadError, ConnectionError):
+            head = (await reader.readuntil(b"\r\n\r\n")).decode().split("\r\n")
+            headers = {k.lower(): v for k, _, v in (line.partition(": ") for line in head[1:] if line)}
+            body = json.loads(await reader.readexactly(int(headers["content-length"])))
+            status, text = self.answers.pop(0) if self.answers else (200, "{}")
+            writer.write(
+                f"HTTP/1.1 {status} X\r\ncontent-length: {len(text)}\r\nconnection: close\r\n\r\n{text}".encode()
+            )
+            await writer.drain()
+            self._requests.put_nowait(Request(head[0], headers, body))
+        writer.close()
+
+
+@asynccontextmanager
+async def platform(host: str, folder: Path) -> AsyncIterator[Platform]:
+    """A platform that answers as ``host``."""
+    public, tls = certificate(folder, host=host, also=GATEWAY_HOST)
+    fake = Platform(host, {}, tls)
+    server = await asyncio.start_server(fake._serve, "127.0.0.1", 0, ssl=tls)
+    fake.ports[host] = server.sockets[0].getsockname()[1]
+
+    async def _pump(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        with suppress(ConnectionError):
+            while piece := await reader.read(65536):
+                writer.write(piece)
+                await writer.drain()
+        writer.close()
+
+    async def _proxy(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        with suppress(asyncio.IncompleteReadError, ConnectionError):
+            target = (await reader.readuntil(b"\r\n\r\n")).decode().split()[1]
+            port = fake.ports.get(target.removesuffix(":443"))
+            if port is None:  # never a way out of this computer
+                writer.close()
+                return
+            writer.write(b"HTTP/1.1 200 OK\r\n\r\n")
+            inner, outer = await asyncio.open_connection("127.0.0.1", port)
+            await asyncio.gather(_pump(reader, outer), _pump(inner, writer))
+
+    proxy = await asyncio.start_server(_proxy, "127.0.0.1", 0)
+    fake.environment = {
+        "HTTPS_PROXY": f"http://127.0.0.1:{proxy.sockets[0].getsockname()[1]}",
+        "SSL_CERT_FILE": str(public),
+    }
+    try:
+        yield fake
+    finally:
+        proxy.close()
+        server.close()
+
+
+# --- Discord's gateway ----------------------------------------------------------------------
+
+GATEWAY_HOST = "gateway.discord.gg"
+
+
+@dataclass
+class Gateway:
+    """The fake gateway: a bot that has logged in gets what ``dispatch`` is given."""
+
+    port: int = 0
+    closed: asyncio.Queue[int | None] = field(default_factory=asyncio.Queue)
+    _frames: asyncio.Queue[dict[str, Any]] = field(default_factory=asyncio.Queue)
+
+    def dispatch(self, kind: str, data: Any) -> None:
+        """Send one event of this kind."""
+        self._frames.put_nowait({"op": 0, "t": kind, "s": 2, "d": data})
+
+    async def _session(self, peer: ServerConnection) -> None:
+        await peer.send(json.dumps({"op": 10, "d": {"heartbeat_interval": 45000}}))
+        assert json.loads(await peer.recv())["op"] == 2
+        await peer.send(json.dumps({"op": 0, "t": "READY", "s": 1, "d": {"session_id": "S"}}))
+
+        async def _send() -> None:
+            while True:
+                await peer.send(json.dumps(await self._frames.get()))
+
+        sender = asyncio.create_task(_send())
+        await peer.wait_closed()
+        sender.cancel()
+        self.closed.put_nowait(peer.close_code)
+
+    def starter(self) -> str:
+        """A script that runs ``bot.py`` with this gateway in place of Discord's.
+
+        websockets 14, which the lock file has, does not use ``HTTPS_PROXY``, so without this
+        the bot would call Discord. websockets 15 and later need no starter.
+        """
+        return (
+            "import functools, runpy\n"
+            "from cantus.serve.channels import discord\n"
+            "discord.GatewayClient = functools.partial(\n"
+            f"    discord.GatewayClient, gateway_url='ws://127.0.0.1:{self.port}')\n"
+            "runpy.run_path('bot.py', run_name='__main__')\n"
+        )
+
+
+@asynccontextmanager
+async def gateway(tls: ssl.SSLContext | None) -> AsyncIterator[Gateway]:
+    """A gateway on loopback, with TLS if a context is given."""
+    fake = Gateway()
+    async with websockets.serve(fake._session, "127.0.0.1", 0, ssl=tls) as server:
+        fake.port = next(iter(server.sockets)).getsockname()[1]
+        yield fake
+
+
+def free_port() -> int:
+    """A port of loopback that nothing uses now."""
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port: int = probe.getsockname()[1]
+        return port
+
+
+@dataclass
+class Bot:
+    """A started ``bot.py``."""
+
+    process: asyncio.subprocess.Process
+    folder: Path
+    port: int
+    environment: dict[str, str]
+    client: httpx.AsyncClient
+
+    async def output(self) -> str:
+        """Wait for the end of the process and return all it printed."""
+        printed, _ = await asyncio.wait_for(self.process.communicate(), TIMEOUT)
+        return printed.decode()
+
+    async def interrupt(self) -> str:
+        """Press Ctrl-C and return all the bot printed."""
+        self.process.send_signal(signal.SIGINT)
+        return await self.output()
+
+    async def answers(self) -> int:
+        """The status of ``/health``, once the server is up."""
+        for _ in range(int(TIMEOUT * 20)):
+            assert self.process.returncode is None, await self.output()
+            try:
+                return (await self.client.get("/health")).status_code
+            except httpx.ConnectError:
+                pass
+            except httpx.ReadTimeout:
+                raise AssertionError("the server is up and does not answer") from None
+            await asyncio.sleep(0.05)
+        raise AssertionError("the server did not start")
+
+
+@asynccontextmanager
+async def bot(
+    source: str,
+    environment: dict[str, str],
+    *,
+    port: int | None = None,
+    starter: str | None = None,
+) -> AsyncIterator[Bot]:
+    """``python bot.py`` in an empty folder, with nothing but ``environment`` set.
+
+    ``starter`` is a script that runs in place of ``bot.py`` and runs it.
+    """
+    port = port or free_port()
+    with tempfile.TemporaryDirectory(prefix="cantus-bot-") as name:
+        folder = Path(name)
+        (folder / "bot.py").write_text(source, encoding="utf-8")
+        if starter is not None:
+            (folder / "start.py").write_text(starter, encoding="utf-8")
+        variables = {
+            "PATH": os.pathsep.join([str(Path(PYTHON).parent), os.environ["PATH"]]),
+            "HOME": name,
+            "CANTUS_SERVE_PORT": str(port),
+            "PYTHONUNBUFFERED": "1",
+            **environment,
+        }
+        process = await asyncio.create_subprocess_exec(
+            PYTHON,
+            "bot.py" if starter is None else "start.py",
+            cwd=folder,
+            env=variables,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.STDOUT,
+            # A test run that a shell started in the background ignores Ctrl-C, and so would the bot.
+            preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL),
+        )
+        async with httpx.AsyncClient(
+            base_url=f"http://127.0.0.1:{port}", trust_env=False, timeout=5
+        ) as client:
+            try:
+                yield Bot(process, folder, port, variables, client)
+            finally:
+                if process.returncode is None:
+                    process.kill()
+                    await process.communicate()
+
+
+def with_answer(source: str, body: str) -> str:
+    """The script with another body of the student's ``answer()``."""
+    printed = '    return f"echo: {text}"\n'
+    assert source.count(printed) == 1
+    return source.replace(printed, body)
