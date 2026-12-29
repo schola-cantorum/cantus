@@ -19,3 +19,5 @@
 
 **Review of these fixes** (`9803b04`; one fresh context): no P0, no P1, 4 P2, all fixed: ADR-0013 and the sign-off list did not name the limit with old tags and the run by hand; the comparison with
 `version_form.py` promised more than its list; the order of the steps was no longer held.
+
+**Second review of the fixes** (`e88096b`): no P0, no P1, 1 P2, dropped: no test holds the Python version of the job `version`. With one below 3.11 the import of `tomllib` fails and the release stops; nothing passes.
