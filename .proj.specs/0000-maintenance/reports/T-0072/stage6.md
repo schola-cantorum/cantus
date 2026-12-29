@@ -33,3 +33,6 @@ to the letter; the module's docstring counted wrongly; the case "acknowledged" p
 
 **Second review of the fixes** (`0ddac8c`): no P0, no P1, 4 P2, all fixed: one more of the ticket's steps; no test for `PYTHONSAFEPATH`; `-I` for the step that
 upgrades pip; the duties under Enforcement in ADR-0019 are *proposed*.
+
+**Third review of the fixes** (`6ff1306`): no P0, no P1, 2 P2. ADR-0019's mark now names both duties (wording only, not reviewed again). Dropped: the test
+sees calls of the form `"$AUDITED_PYTHON" -…` only; there is no other form today, and the reviewers of a workflow change read the step.

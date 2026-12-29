@@ -51,7 +51,7 @@ This ADR stays `proposed` until the user has answered the question under "First 
 
 ## Enforcement
 
-*Proposed:* the maintainer checks rules 1 and 2 before a minor release and before the recommended version changes. The agent that prepares the
+*Proposed, both duties:* the maintainer checks rules 1 and 2 before a minor release and before the recommended version changes; the agent that prepares the
 release looks up which versions upstream has ended and what Colab's files name, and reports it with the items of
 [ADR-0013](0013-release-gate.md). Nothing does this by itself. `tests/test_guardrail_config.py` keeps the files in step: the
 minimum is tested, and what is declared is tested and may not fail.
