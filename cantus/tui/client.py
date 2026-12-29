@@ -407,7 +407,7 @@ class IntrospectionClient:
         self._threads = Threads()
         # What is found to be unusable fails here, not at the first request. The step that fails tells why:
         # the text of an exception can hold a secret, and its type does not say what setting it was.
-        refused: set[str] = set()  # what the URL may not be when there is a token
+        refused: set[str] = set()  # why the token may not go to this URL
         steps: tuple[tuple[Callable[[], object], tuple[type[Exception], ...], str | None], ...] = (
             (self._read_token, (ValueError,), _NO_TOKEN.get(auth_mode)),
             (self._load_certificates, (OSError,), _NO_CERTIFICATES),
