@@ -38,3 +38,6 @@ A program that calls `main()`, `run_tui()` or `IntrospectionClient` itself is ne
 仍有的限制：自己寫 Python 程式呼叫 `run_tui()` 或 `IntrospectionClient` 的人，不會有這個保護，文件會說明。
 
 ## Comments
+
+- 2026-12-29, **the crash was looked for and did not come back:** 300 valid exits on Linux x86_64 with Python 3.13.18 and OpenSSL 3.5.5, the limit that the committee set (`reports/T-0080/probes/crash.txt`). No backtrace, so the cause is not known.
+- 2026-12-29, the second draft of the test plan and the answers to the challenger wait for the committee: `reports/T-0080/test-plan.md`, `challenger.md`. One question in it is for the user: whether the new target of the `cantus` script in `pyproject.toml` counts as a public interface.

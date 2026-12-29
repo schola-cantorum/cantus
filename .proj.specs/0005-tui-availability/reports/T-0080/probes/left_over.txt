@@ -1,0 +1,57 @@
+# left_over.py at 33a441d, run 52429222091 (temporary workflow of the branch), 2026-12-29: 20 exits for each line. SIGSEGV: a Python program that ends itself with it, with the runner's own core_pattern.
+== macos-latest, Python 3.10, 2048 4096
+macOS-26.7.3-arm64-arm-64bit arm64 Python 3.10.11 OpenSSL 1.1.1t  7 Feb 2023
+  2048 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 0 / 0 / 0 / 0 of 20; left over: least 0.00, median 0.00, most 0.00 s; status {0: 20}
+  4096 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 0 / 0 / 0 / 0 of 20; left over: least 0.00, median 0.00, most 0.00 s; status {0: 20}
+== macos-latest, Python 3.10, 8192 10000
+macOS-26.7.3-arm64-arm-64bit arm64 Python 3.10.11 OpenSSL 1.1.1t  7 Feb 2023
+  8192 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 0 / 0 / 0 / 0 of 20; left over: least 0.00, median 0.00, most 0.00 s; status {0: 20}
+ 10000 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 20 / 20 / 20 / 20 of 20; left over: least 0.62, median 0.85, most 0.94 s; status {0: 20}
+== macos-latest, Python 3.13, 2048 4096
+macOS-26.7.3-arm64-arm-64bit-Mach-O arm64 Python 3.13.17 OpenSSL 3.5.9 29 Sep 2026
+  2048 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 0 / 0 / 0 / 0 of 20; left over: least 0.00, median 0.00, most 0.00 s; status {0: 20}
+  4096 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 0 / 0 / 0 / 0 of 20; left over: least 0.00, median 0.00, most 0.00 s; status {0: 20}
+== macos-latest, Python 3.13, 8192 10000
+macOS-26.7.3-arm64-arm-64bit-Mach-O arm64 Python 3.13.17 OpenSSL 3.5.9 29 Sep 2026
+  8192 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 0 / 0 / 0 / 0 of 20; left over: least 0.00, median 0.00, most 0.00 s; status {0: 20}
+ 10000 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 20 / 20 / 20 / 20 of 20; left over: least 0.61, median 0.80, most 1.30 s; status {0: 20}
+== ubuntu-latest, Python 3.10, 2048 4096
+Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 x86_64 Python 3.10.22 OpenSSL 3.5.5 27 Jan 2026
+  2048 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 0 / 0 / 0 / 0 of 20; left over: least 0.00, median 0.00, most 0.00 s; status {0: 20}
+  4096 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 0 / 0 / 0 / 0 of 20; left over: least 0.00, median 0.00, most 0.00 s; status {0: 20}
+== ubuntu-latest, Python 3.10, 8192 10000
+Linux-7.0.0-1021-aws-x86_64-with-glibc2.43 x86_64 Python 3.10.22 OpenSSL 3.5.5 27 Jan 2026
+  8192 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 1 / 0 / 0 / 0 of 20; left over: least 0.00, median 0.00, most 0.01 s; status {0: 20}
+ 10000 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 20 / 20 / 20 / 20 of 20; left over: least 0.46, median 0.46, most 0.47 s; status {0: 20}
+|/usr/lib/systemd/systemd-coredump %P %u %g %s %t %c %h %d %F
+SIGSEGV -11 0.2 s
+SIGSEGV -11 0.18 s
+SIGSEGV -11 0.19 s
+== ubuntu-latest, Python 3.13, 2048 4096
+Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 x86_64 Python 3.13.18 OpenSSL 3.5.5 27 Jan 2026
+  2048 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 0 / 0 / 0 / 0 of 20; left over: least 0.00, median 0.00, most 0.00 s; status {0: 20}
+  4096 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 0 / 0 / 0 / 0 of 20; left over: least 0.00, median 0.00, most 0.00 s; status {0: 20}
+== ubuntu-latest, Python 3.13, 8192 10000
+Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 x86_64 Python 3.13.18 OpenSSL 3.5.5 27 Jan 2026
+  8192 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 1 / 0 / 0 / 0 of 20; left over: least 0.00, median 0.00, most 0.01 s; status {0: 20}
+ 10000 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 20 / 20 / 20 / 20 of 20; left over: least 0.62, median 0.63, most 0.64 s; status {0: 20}
+|/usr/lib/systemd/systemd-coredump %P %u %g %s %t %c %h %d %F
+SIGSEGV -11 2.85 s
+SIGSEGV -11 0.27 s
+SIGSEGV -11 0.31 s
+== windows-latest, Python 3.10, 2048 4096
+Windows-10-10.0.26100-SP0 AMD64 Python 3.10.11 OpenSSL 1.1.1t  7 Feb 2023
+  2048 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 0 / 0 / 0 / 0 of 20; left over: least 0.00, median 0.00, most 0.00 s; status {0: 20}
+  4096 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 0 / 0 / 0 / 0 of 20; left over: least 0.00, median 0.00, most 0.00 s; status {0: 20}
+== windows-latest, Python 3.10, 8192 10000
+Windows-10-10.0.26100-SP0 AMD64 Python 3.10.11 OpenSSL 1.1.1t  7 Feb 2023
+  8192 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 5 / 3 / 1 / 0 of 20; left over: least 0.00, median 0.00, most 0.11 s; status {0: 20}
+ 10000 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 20 / 20 / 20 / 20 of 20; left over: least 0.70, median 0.74, most 0.80 s; status {0: 20}
+== windows-latest, Python 3.13, 2048 4096
+Windows-2025Server-10.0.26100-SP0 AMD64 Python 3.13.17 OpenSSL 3.5.9 29 Sep 2026
+  2048 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 0 / 0 / 0 / 0 of 20; left over: least 0.00, median 0.00, most 0.00 s; status {0: 20}
+  4096 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 0 / 0 / 0 / 0 of 20; left over: least 0.00, median 0.00, most 0.00 s; status {0: 20}
+== windows-latest, Python 3.13, 8192 10000
+Windows-2025Server-10.0.26100-SP0 AMD64 Python 3.13.17 OpenSSL 3.5.9 29 Sep 2026
+  8192 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 5 / 4 / 0 / 0 of 20; left over: least 0.00, median 0.00, most 0.08 s; status {0: 20}
+ 10000 bits: still at work after a wait of 0 / 0.05 / 0.1 / 0.2 s: 20 / 20 / 20 / 20 of 20; left over: least 0.52, median 0.54, most 0.60 s; status {0: 20}
