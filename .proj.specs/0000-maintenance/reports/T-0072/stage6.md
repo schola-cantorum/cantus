@@ -81,3 +81,6 @@ Dropped: the CHANGELOG could also say that `pip` on 3.14 gives `runtime` an `out
 
 **Review of these fixes** (`da18e9c`; one fresh context): no P0, no P1, 6 P2, all fixed: `outlines` has a bound today, too low a one; `--ignore-vuln=ID` and a quoted ID were not seen; the `leaving` test did
 not look at the job's name, an `exclude` or a second line; any `env` was refused, without a hint; T-0093 mixed the runs that a release starts with those started by hand.
+
+**Second review of these fixes** (`eb0e2b1`): no P0, no P1, 1 P2, moved to T-0093, which changes the same test file: the test of the `leaving` job does not look at `runs-on`, `if` and
+`continue-on-error`, as that of the smoke does.

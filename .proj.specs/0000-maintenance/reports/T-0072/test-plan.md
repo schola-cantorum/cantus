@@ -141,8 +141,8 @@ Row 9 of the first version (`HEAD`) is in T-0084.
 
 | Rows | Tests | Measured coverage | Uncovered, and why |
 |---|---|---|---|
-| 1, 2 | 2 | row 1 red on `f54771a`, green after it; 7 mutations | whether a version installs in CI: the run itself |
-| 3 | 3, and 5 that run the audit step | red, then green; 17 mutations, 10 of them asked for by the reviews | `smoke_install.sh` itself, tested by its own run |
+| 1, 2 | 2 | row 1 red on `f54771a`, green after it; 11 mutations | whether a version installs in CI: the run itself |
+| 3 | 4, and 5 that run the audit step | red, then green; 20 mutations, most of them asked for by the reviews | `smoke_install.sh` itself, tested by its own run |
 | 4 | 1 | red, then green; 2 mutations | the schedule starts on `main` only |
 | 5 | 2, 5 that run the counting step and 3 that run the check of the interpreter | red, then green; 12 mutations. The job's steps for real on this Mac: 8 passed on 3.10 and on 3.13 | – |
 | 6, 7 | 6, one for each workflow, and the old synthetic cases | five red, then green; 12 mutations | composite actions: there are none |

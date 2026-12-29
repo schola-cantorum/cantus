@@ -41,3 +41,5 @@ started the run. Either that stays allowed on purpose, or such a run has to stan
 ## Comments
 
 - 2026-12-29: opened with T-0072's pull request at the wish of the coordinating session, so that T-0082 can name it.
+- 2026-12-29, from T-0072's review: `test_the_leaving_job_uses_the_python_it_names` in `tests/test_guardrail_config.py` is to look at `runs-on`, `if` and
+  `continue-on-error` as well, as the test of the install smoke does.
