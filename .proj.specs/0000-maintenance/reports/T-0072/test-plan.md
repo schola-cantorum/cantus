@@ -122,9 +122,8 @@ Row 9 of the first version (`HEAD`) is in T-0084.
 ## Costs and risks to name when the merge is asked for
 
 - Each PR: three more test jobs, two macOS jobs and two audits; three more smokes where that workflow runs, each with several GB of downloads. They
-  run side by side. The three test jobs of today took 13 to 16 minutes; what a PR takes then is measured in the first run and written
-  here. The repository is public, so the minutes are free.
-- `tests/tui/test_leaving.py` can crash on Linux with 3.13 (1 of 95 exits, seen once; T-0080 works on it) and can now turn `test.yml`
+  run side by side. Measured on 2026-12-29: 15 and 20 minutes of waiting, 16 before. The repository is public, so the minutes are free.
+- `tests/tui/test_leaving.py` can crash on Linux with 3.13 (1 of 95 exits; seen once on 3.13 and, in this ticket's first run, once on 3.12; T-0080 works on it) and can now turn `test.yml`
   red as well. It ends 6 to 20 processes in each run (two cases, each 3 to 10 times), so if that rate holds here, about one run
   in sixteen on 3.13. For 3.14 and 3.15 on Linux there is no figure. If it happens, run and job are noted and nothing is retried to hide it.
 - On 3.15 a red job in a green workflow sends no mail, weekly run included: somebody has to look.
@@ -138,7 +137,7 @@ Row 9 of the first version (`HEAD`) is in T-0084.
 - The local rehearsal of the `pillow` check is dropped, as one member proposed: the step does not change, and T-0047 recorded it.
 - Point 5 of the committee's list, the warning's stack, is met only in part; see above.
 
-# Coverage report, first round (provisional: CI follows)
+# Coverage report, first round
 
 | Rows | Tests | Measured coverage | Uncovered, and why |
 |---|---|---|---|
@@ -154,3 +153,21 @@ All mutations are caught and the control passes: `mutations.txt`. The tests that
 **Stage 8 so far**, macOS arm64: an environment with `h11` 0.14.0 that gets `serve` from the wheel of `497baaa` has 0.16.0 afterwards, with `uv` and with `pip`, and `cantus serve` answers
 on loopback (T-0084's probe, none unexpected). `runtime` from the same wheel on 3.13.14, with `uv` and with `pip`: `outlines` 1.3.3, torch 2.16.0 and transformers 5.27.1 can be imported.
 README's `runtime` command on 3.15.3: stops while `outlines-core` 0.2.14 is built.
+
+**Stage 8 in CI, first round**, pull request 137. Two whole runs, on `c983671` and on `737dd0f`; the commits after them take out the demonstration and take in `main`.
+
+| Check | `c983671` (test run 52440877424) | `737dd0f` (test run 52442282588) |
+|---|---|---|
+| suite, 3.10 to 3.14, Linux | green but for 3.12: one failure, `test_leaving.py`, case `crash`, status -11: the known rare crash, here on 3.12 for the first time (job 162223341118; T-0080 has the evidence). Not run again | **all green:** 5091, 5231, 5297, 5300 and 5300 passed |
+| suite, 3.15 | 5223 passed | **1 failed, 5299 passed: the test that was made to fail there** |
+| memory tests, macOS | 3.10 red (both controls), 3.13 green, with setup-python | both 8 passed, none skipped, with uv's 3.10.22 and 3.13.18 |
+| install smoke, 3.12 and 3.13, three systems | six green; the log names 3.12.10 or 3.12.16 and 3.13.17 or 3.13.18 | six green |
+| audit | five green; each prints its interpreter; `main` has five acknowledgements on both versions; nothing new found | five green |
+
+**A failure on 3.15 is seen and does not block.** On `737dd0f` the pytest step and the job "pytest on Python 3.15" are red, the workflow `test` is a success. The pull request stays mergeable (`MERGEABLE`), but
+GitHub calls its state `UNSTABLE` and `gh pr checks` ends with status 1. So whoever merges sees a red check and has to look which one it is. The commit that made it fail (`737dd0f`) is taken out by the next one.
+
+**Time:** the jobs of the suite took 11 to 20 minutes side by side, the whole wait 20 minutes (3.15, the slowest, on the second run; 15 on the first). Before this ticket it was 16.
+
+**The conditions for the second round hold,** all in the runs on `737dd0f`: 3.10 to 3.14 green, smoke and audit passed on 3.13, the record on 3.15 written.
+
