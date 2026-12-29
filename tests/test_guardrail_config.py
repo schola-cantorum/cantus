@@ -8,14 +8,19 @@ nothing else in the suite can tell that a documented tool has no implementation.
 These tests assert observable facts about the repository's own configuration and
 documentation. They say nothing about how the underlying tools behave: running
 the linter in CI is the check on the linter, not this module's job. They must
-therefore pass regardless of which lint findings happen to exist today.
+therefore pass regardless of which lint findings happen to exist today. Where a
+workflow step itself decides (the audit, the count of the memory tests), a test
+runs the step's shell on made-up input (T-0072).
 
 Feature: unimplemented-guardrails (see .proj.specs/_legacy/unimplemented-guardrails.md)
 """
 
 from __future__ import annotations
 
+import ast
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -242,13 +247,15 @@ def test_the_invariant_ignores_backticked_non_tools() -> None:
 # do, and the audit must keep covering all of them: dropping one silently
 # narrows the guardrail without changing anything a reader would notice.
 _AUDIT_GROUPS = frozenset({"main", "openhands", "mlx"})
+# The distribution is `pip-audit`, the module `pip_audit`; a step may use either.
+_AUDIT_TOOL = re.compile(r"\bpip[-_]audit\b")
 
 
 def _audit_jobs(workflow: dict) -> dict[str, dict]:
     return {
         name: job
         for name, job in workflow.get("jobs", {}).items()
-        if any("pip-audit" in cmd for cmd in _run_steps(job))
+        if any(_AUDIT_TOOL.search(cmd) for cmd in _run_steps(job))
     }
 
 
@@ -303,15 +310,316 @@ def test_supply_chain_finding_fails_the_workflow() -> None:
     workflow = _load_workflow("supply-chain.yml")
 
     for name, job in _audit_jobs(workflow).items():
-        assert job.get("continue-on-error") is not True, (
+        assert "continue-on-error" not in job, (
             f"job '{name}' is continue-on-error, so a finding cannot fail the "
             f"workflow"
         )
         for step in job.get("steps", []):
-            if "pip-audit" in step.get("run", ""):
-                assert step.get("continue-on-error") is not True, (
+            if _AUDIT_TOOL.search(step.get("run", "")):
+                assert "continue-on-error" not in step, (
                     f"the audit step in job '{name}' is continue-on-error"
                 )
+
+
+# --- The Python versions that CI covers (T-0072) ----------------------------
+#
+# Listing a version in a matrix proves nothing while a step still names another one, so these
+# tests follow the version from the matrix to the step that installs it.
+
+_TESTED = ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+_MAY_FAIL = "3.15"
+
+
+def _job(workflow: str, name: str) -> dict:
+    jobs = _load_workflow(workflow)["jobs"]
+    assert name in jobs, f"{workflow} has no job '{name}'"
+    return jobs[name]
+
+
+def _setup_python(job: dict) -> dict:
+    """The one ``actions/setup-python`` step of a job."""
+    steps = [s for s in job["steps"] if str(s.get("uses", "")).startswith("actions/setup-python")]
+    assert len(steps) == 1, "a job installs exactly one Python"
+    return steps[0]
+
+
+def _every_step_runs_and_counts(job: dict) -> bool:
+    """No step is conditional, and none may fail without failing the job."""
+    return not any({"if", "continue-on-error"} & set(step) for step in job["steps"])
+
+
+def test_the_suite_runs_on_every_python_and_only_the_newest_may_fail() -> None:
+    job = _job("test.yml", "test")
+
+    # Word for word: a cap on a package, another interpreter or a selection of tests would hide here.
+    assert [cmd.splitlines() for cmd in _run_steps(job)] == [
+        [
+            "python -m pip install --upgrade pip",
+            'python -m pip install -e ".[dev,serve,providers,tui,huggingface]"',
+        ],
+        ["pytest"],
+    ]
+    settings = [_load_workflow("test.yml"), job, *job["steps"]]
+    assert not any("PYTEST_ADDOPTS" in str(where.get("env", "")) for where in settings), "it can select tests"
+    assert job["strategy"]["matrix"] == {"python-version": _TESTED}
+    assert job["strategy"]["fail-fast"] is False
+    assert _setup_python(job)["with"]["python-version"] == "${{ matrix.python-version }}"
+    assert "${{ matrix.python-version }}" in job["name"]
+    assert job["continue-on-error"] == f"${{{{ matrix.python-version == '{_MAY_FAIL}' }}}}"
+    assert "if" not in job
+    assert _every_step_runs_and_counts(job)
+
+
+def test_every_declared_python_is_tested_and_may_not_fail() -> None:
+    with _PYPROJECT.open("rb") as fh:
+        project = tomllib.load(fh)["project"]
+    tested = _job("test.yml", "test")["strategy"]["matrix"]["python-version"]
+    prefix = "Programming Language :: Python :: 3."
+    declared = [c.rsplit(" ", 1)[1] for c in project["classifiers"] if c.startswith(prefix)]
+
+    assert project["requires-python"] == f">={tested[0]}"
+    assert declared, "no Python version is declared"
+    assert set(declared) <= set(tested) - {_MAY_FAIL}
+
+
+def test_the_whole_suite_runs_every_week_with_the_newest_packages() -> None:
+    """Nothing is locked, so a run installs the newest versions; the schedule notices a change
+    in a dependency while nobody pushes (FastAPI 0.170 broke tests/legacy in December 2026)."""
+    workflow = _load_workflow("test.yml")
+    triggers = workflow.get("on", workflow.get(True, {}))  # as in _trigger_names
+
+    crons = [entry["cron"].split() for entry in triggers.get("schedule", [])]
+    assert len(crons) == 1, "test.yml runs on one schedule"
+    minute, hour, day, month, weekday = crons[0]
+    assert minute.isdigit() and hour.isdigit() and (day, month) == ("*", "*") and weekday in set("0123456")
+    assert "workflow_dispatch" in triggers
+
+    job = _job("test.yml", "test")
+    assert "if" not in job and _every_step_runs_and_counts(job)
+    assert _run_steps(job)[-1].strip() == "pytest"
+
+
+def test_the_install_smoke_runs_on_both_pythons_on_three_systems() -> None:
+    job = _job("cross-platform-install.yml", "install-smoke")
+
+    assert job["strategy"]["matrix"] == {
+        "os": ["ubuntu-latest", "macos-latest", "windows-latest"],
+        "python": ["3.12", "3.13"],
+    }
+    assert job["strategy"]["fail-fast"] is False
+    assert job["runs-on"] == "${{ matrix.os }}"
+    setup = _setup_python(job)
+    assert setup["with"]["python-version"] == "${{ matrix.python }}"
+    smoke = [step for step in job["steps"] if step.get("run") == "bash scripts/smoke_install.sh"]
+    assert [step["env"]["SMOKE_PYTHON"] for step in smoke] == [
+        f"${{{{ steps.{setup['id']}.outputs.python-path }}}}"
+    ]
+    assert "${{ matrix.os }}" in job["name"] and "${{ matrix.python }}" in job["name"]
+    assert not {"if", "continue-on-error"} & set(job) and _every_step_runs_and_counts(job)
+
+
+def test_the_leaving_job_uses_the_python_it_names() -> None:
+    job = _job("cross-platform-install.yml", "leaving")
+
+    systems = ["ubuntu-latest", "macos-latest", "windows-latest"]
+    assert job["strategy"]["matrix"] == {"os": systems, "python": ["3.10", "3.13"]}
+    assert "${{ matrix.python }}" in job["name"]
+    assert _setup_python(job)["with"]["python-version"] == "${{ matrix.python }}"
+    lines = [line for cmd in _run_steps(job) for line in cmd.splitlines()]
+    assert lines and all(line.startswith("python -m ") for line in lines)
+
+
+def test_the_audit_covers_both_pythons_and_audits_what_it_installed() -> None:
+    job = _job("supply-chain.yml", "audit")
+    entries = job["strategy"]["matrix"]["include"]
+
+    # openhands is empty outside 3.12 and mlx outside macOS: there an audit would find nothing.
+    assert sorted((e["group"], e["python"], e["os"]) for e in entries) == [
+        ("main", "3.12", "ubuntu-latest"),
+        ("main", "3.13", "ubuntu-latest"),
+        ("mlx", "3.12", "macos-latest"),
+        ("mlx", "3.13", "macos-latest"),
+        ("openhands", "3.12", "ubuntu-latest"),
+    ]
+    expects = {"main": "transformers", "openhands": "openhands", "mlx": "mlx-lm"}
+    extras = {"main": "all,serve,tui,mcp,langchain,dspy,huggingface", "openhands": "openhands", "mlx": "mlx"}
+    for group in _AUDIT_GROUPS:
+        same = [(e["extras"], e["expects"], e.get("acknowledged")) for e in entries if e["group"] == group]
+        assert same == same[:1] * len(same), f"the entries of '{group}' differ"
+        assert same[0][:2] == (extras[group], expects[group])
+    assert job["strategy"]["fail-fast"] is False
+    assert "${{ matrix.group }}" in job["name"] and "${{ matrix.python }}" in job["name"]
+
+    setup = _setup_python(job)
+    assert setup["with"]["python-version"] == "${{ matrix.python }}"
+    python = f"${{{{ steps.{setup['id']}.outputs.python-path }}}}"
+    for step in job["steps"]:
+        if "AUDITED_PYTHON" in step.get("run", ""):
+            assert step["env"]["AUDITED_PYTHON"] == python, step["name"]
+    runs = _run_steps(job)
+    installs = [cmd for cmd in runs if "uv pip install" in cmd]
+    assert len(installs) == 2
+    assert all('uv pip install --python "$AUDITED_PYTHON" ' in cmd for cmd in installs)
+    assert ".[${{ matrix.extras }}]" in installs[0]
+    [audit] = [cmd for cmd in runs if "pip_audit" in cmd]
+    assert '"$AUDITED_PYTHON" -I -m pip_audit ' in audit
+    shared = ["PYSEC-2026-2447", "PYSEC-2026-2193", "PYSEC-2026-2562", "GHSA-f4xh-w4cj-qxq8"]
+    hint = "the shared list has no version check: put a new ID on its group's entry; to change the shared list, change `shared` too"
+    assert re.findall(r"--ignore-vuln[ =]+[\"']?([\w-]+)", audit) == shared, hint
+    assert audit.count("--ignore-vuln") == len(shared) + 1, hint  # and the one for the groups' own IDs
+    # Neither the interpreter nor the pip that pip-audit starts takes modules from the checkout.
+    calls = re.findall(r'"\$AUDITED_PYTHON" (-\w+)', "\n".join(runs))
+    assert set(calls) == {"-I", "-VV"}
+    [environment] = [step["env"] for step in job["steps"] if step.get("run") == audit]
+    assert environment["PYTHONSAFEPATH"] == "1"
+    assert not {"if", "continue-on-error"} & set(job)
+    assert _every_step_runs_and_counts(job)
+
+
+def _before_the_audit(tmp_path: Path, wanted: str, expects: str) -> subprocess.CompletedProcess:
+    """Run the step that checks the interpreter, with this test's own as the audited one."""
+    job = _job("supply-chain.yml", "audit")
+    names = [step.get("name", "") for step in job["steps"]]
+    check = names.index("Check what is about to be audited")
+    assert check < names.index("Audit installed dependencies")
+    step = job["steps"][check]
+    assert step["env"]["WANTED_PYTHON"] == "${{ matrix.python }}"
+    assert step["env"]["EXPECTS"] == "${{ matrix.expects }}"
+    env = {**os.environ, "AUDITED_PYTHON": sys.executable, "WANTED_PYTHON": wanted, "EXPECTS": expects}
+    return subprocess.run(["bash", "-e", "-c", step["run"]], env=env, cwd=tmp_path, capture_output=True, text=True)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the step runs in bash on Linux and macOS")
+def test_the_audit_stops_when_the_interpreter_or_the_group_is_not_there(tmp_path: Path) -> None:
+    own = f"{sys.version_info.major}.{sys.version_info.minor}"
+
+    right = _before_the_audit(tmp_path, own, "pytest")
+    assert right.returncode == 0, right.stderr
+    assert f"Python {own}." in right.stdout and f"pytest {pytest.__version__}" in right.stdout
+    assert _before_the_audit(tmp_path, "3.9", "pytest").returncode != 0
+    assert _before_the_audit(tmp_path, own, "not-installed-anywhere").returncode != 0
+
+
+@pytest.mark.parametrize(
+    ("found", "acknowledged", "status"),
+    [(0, "", 0), (1, "", 1), (0, "pkg==1.0:CVE-1", 0), (0, "pkg==0.9:CVE-1", 1), (1, "pkg==1.0:CVE-1", 1)],
+    ids=["clean", "a finding", "acknowledged", "stale", "acknowledged and another finding"],
+)
+@pytest.mark.skipif(sys.platform == "win32", reason="the step runs in bash on Linux and macOS")
+def test_a_finding_or_a_stale_acknowledgement_fails_the_audit_step(
+    tmp_path: Path, found: int, acknowledged: str, status: int
+) -> None:
+    """The step itself, with an interpreter that only knows pkg 1.0 and a pip-audit that ends as told."""
+    [step] = [s for s in _job("supply-chain.yml", "audit")["steps"] if s["name"] == "Audit installed dependencies"]
+    fake = tmp_path / "python"
+    ignored = "--ignore-vuln CVE-1" if acknowledged else ""
+    fake.write_text(
+        f'#!/bin/sh\ncase "$*" in *pip_audit*"{ignored}"*) exit {found};; *pip_audit*) exit 1;;'
+        " *pkg) echo 1.0;; *) exit 9;; esac\n"
+    )
+    fake.chmod(0o755)
+    env = {**os.environ, "AUDITED_PYTHON": str(fake), "GROUP_ACKNOWLEDGED": acknowledged}
+    done = subprocess.run(["bash", "-e", "-c", step["run"]], env=env, cwd=tmp_path, capture_output=True, text=True)
+    assert done.returncode == status, done.stdout + done.stderr
+
+
+_MEMORY_TESTS = "tests/tui/test_client_answers.py"
+
+
+def _memory_cases() -> int:
+    """How many cases of the memory tests there are, counted in the source of their file."""
+    text = (_ROOT / _MEMORY_TESTS).read_text(encoding="utf-8")
+    marked = re.findall(r'@macos\n@pytest\.mark\.parametrize\("shape", (\[[^\]]*\])\)\ndef (test_\w+)', text)
+    assert len(marked) == text.count("@macos\n") == 2, "the limits and their control"
+    assert all("memory" in name for _, name in marked), "the job selects them by this word"
+    return sum(len(ast.literal_eval(shapes)) for shapes, _ in marked)
+
+
+def _memory_step() -> dict:
+    [step] = [s for s in _job("test.yml", "memory")["steps"] if _MEMORY_TESTS in s.get("run", "")]
+    return step
+
+
+def test_the_memory_tests_run_on_macos_and_have_to_pass() -> None:
+    """They are skipped on Linux, where the suite runs. A skip or a missing case fails the job."""
+    job = _job("test.yml", "memory")
+
+    assert job["runs-on"] == "macos-latest"
+    assert job["strategy"]["matrix"] == {"python-version": ["3.10", "3.13"]}
+    assert job["strategy"]["fail-fast"] is False
+    assert "${{ matrix.python-version }}" in job["name"]
+    assert not {"if", "continue-on-error"} & set(job) and _every_step_runs_and_counts(job)
+    # The interpreter is uv's, of the matrix's version, and the only one that is used.
+    assert not [s for s in job["steps"] if str(s.get("uses", "")).startswith("actions/setup-python")]
+    [make] = [s for s in job["steps"] if "uv venv" in s.get("run", "")]
+    assert make["env"] == {"UV_PYTHON_PREFERENCE": "only-managed", "WANTED_PYTHON": "${{ matrix.python-version }}"}
+    assert make["run"].splitlines() == [
+        'uv venv --python "$WANTED_PYTHON" env',
+        'uv pip install --python env/bin/python ".[tui,dev]"',
+    ]
+    checks = [s["env"] for s in job["steps"] if s.get("name", "").startswith("Check that it is uv's build")]
+    assert checks == [{"WANTED_PYTHON": "${{ matrix.python-version }}"}]
+    step = _memory_step()
+    assert re.findall(r"^\S+", step["run"], re.MULTILINE)[:2] == ["env/bin/python"] * 2
+    assert "-k memory" in step["run"]
+    assert step["env"] == {"CASES": _memory_cases()}
+
+
+def _environment(folder: Path, pytest_does: str = "exit 9") -> None:
+    """An `env/bin/python` that is this test's interpreter, with a pytest that does as told."""
+    python = folder / "env" / "bin" / "python"
+    python.parent.mkdir(parents=True)
+    python.write_text(f'#!/bin/sh\nif [ "$2" = pytest ]; then {pytest_does}; else exec "{sys.executable}" "$@"; fi\n')
+    python.chmod(0o755)
+
+
+def test_every_workflow_takes_the_same_release_of_setup_uv() -> None:
+    """setup-uv publishes no floating major tag; `@main` or a second release would go unnoticed."""
+    used = {
+        step["uses"].partition("@")[2]
+        for name in _workflow_files()
+        for job in _load_workflow(name)["jobs"].values()
+        for step in job["steps"]
+        if step.get("uses", "").startswith("astral-sh/setup-uv")
+    }
+    assert len(used) == 1 and re.fullmatch(r"v\d+\.\d+\.\d+", *used), used
+
+
+@pytest.mark.parametrize("wrong", ["", "version", "build"])
+@pytest.mark.skipif(sys.platform == "win32", reason="the step runs in bash")
+def test_the_memory_job_stops_on_another_interpreter(tmp_path: Path, wrong: str) -> None:
+    """The step itself, with a uv that names the folder of this test's Python as its own, or another one."""
+    [step] = [
+        s for s in _job("test.yml", "memory")["steps"] if s.get("name", "").startswith("Check that it is uv's build")
+    ]
+    _environment(tmp_path)
+    managed = tmp_path if wrong == "build" else Path(sys.base_prefix).resolve().parent
+    uv = tmp_path / "uv"
+    uv.write_text(f"#!/bin/sh\necho '{managed}'\n")
+    uv.chmod(0o755)
+    own = f"{sys.version_info.major}.{sys.version_info.minor}"
+    env = {**os.environ, "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}"}
+    env["WANTED_PYTHON"] = "3.9" if wrong == "version" else own
+    done = subprocess.run(["bash", "-e", "-c", step["run"]], env=env, cwd=tmp_path, capture_output=True, text=True)
+    assert (done.returncode != 0) == bool(wrong), done.stdout + done.stderr
+    assert sys.base_prefix in done.stdout, "the log names the build"
+
+
+@pytest.mark.parametrize(
+    ("more", "others", "status"),
+    [(0, "0 0 0", 0), (0, "0 0 1", 1), (0, "0 1 0", 1), (-1, "0 0 0", 1), (1, "0 0 0", 1)],
+    ids=["all passed", "one skipped", "one failed", "one missing", "one more"],
+)
+@pytest.mark.skipif(sys.platform == "win32", reason="the step runs in bash")
+def test_the_memory_job_counts_its_cases(tmp_path: Path, more: int, others: str, status: int) -> None:
+    """The step itself, with a pytest that only writes the given counts."""
+    step = _memory_step()
+    errors, failures, skipped = others.split()
+    counts = f'tests="{step["env"]["CASES"] + more}" errors="{errors}" failures="{failures}" skipped="{skipped}"'
+    _environment(tmp_path, f"echo '<testsuites><testsuite {counts}/></testsuites>' > memory.xml")
+    env = {**os.environ, "CASES": str(step["env"]["CASES"])}
+    done = subprocess.run(["bash", "-e", "-c", step["run"]], env=env, cwd=tmp_path, capture_output=True, text=True)
+    assert done.returncode == status, done.stderr
 
 
 # --- The ARCH-2 checklist tells the truth about item 7 --------------------
@@ -398,7 +706,7 @@ def test_supply_chain_decision_is_recorded_and_cross_referenced() -> None:
 
 
 def _workflow_files() -> list[str]:
-    return sorted(p.name for p in _WORKFLOWS.glob("*.yml"))
+    return sorted(p.name for p in _WORKFLOWS.iterdir() if p.suffix in (".yml", ".yaml"))
 
 
 def test_every_workflow_declares_a_permissions_block() -> None:
@@ -468,6 +776,15 @@ def _checkout_steps(workflow: dict) -> list[tuple[str, dict]]:
     ]
 
 
+def _kept_credentials(workflow: dict) -> list[str]:
+    """One message for each checkout that leaves the token in ``.git/config``."""
+    return [
+        f"checkout: job '{job_name}' checks out without `persist-credentials: false`"
+        for job_name, step in _checkout_steps(workflow)
+        if (step.get("with") or {}).get("persist-credentials") is not False
+    ]
+
+
 def _execution_context_violations(workflow: dict, text: str) -> list[str]:
     """Every way a workflow breaks the ADR-0003 execution-context controls.
 
@@ -490,13 +807,7 @@ def _execution_context_violations(workflow: dict, text: str) -> list[str]:
     if _SECRET_REFERENCE.search(text):
         problems.append("secrets: the file references `secrets.`")
 
-    for job_name, step in _checkout_steps(workflow):
-        persisted = (step.get("with") or {}).get("persist-credentials")
-        if persisted is not False:
-            problems.append(
-                f"checkout: job '{job_name}' checks out without "
-                f"`persist-credentials: false`"
-            )
+    problems += _kept_credentials(workflow)
 
     # Also asserted for every workflow further up; repeated here so this
     # function is the complete, self-contained statement of the ADR-0003 rule.
@@ -519,6 +830,15 @@ def test_test_workflow_satisfies_the_execution_context_controls() -> None:
 
     assert _checkout_steps(workflow), "test.yml has no actions/checkout step"
     assert _execution_context_violations(workflow, text) == []
+
+
+@pytest.mark.parametrize("name", _workflow_files())
+def test_no_workflow_keeps_the_checkout_credentials(name: str) -> None:
+    """Every workflow runs third-party code after its checkout, not only test.yml (T-0072)."""
+    workflow = _load_workflow(name)
+
+    assert _checkout_steps(workflow), f"{name} has no checkout; exempt it here by name if that is meant"
+    assert _kept_credentials(workflow) == []
 
 
 _CONFORMING_WORKFLOW = """\

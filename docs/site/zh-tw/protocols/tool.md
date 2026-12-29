@@ -4,7 +4,7 @@
 
 Tool 就是 agent 在推理到一半時可以呼叫的「單一動作」：查一筆資料庫、發一個 HTTP request、解一條方程式。當你希望模型能直接動手呼叫某個函式時，就把它變成 tool。反過來說，那些只給內部用的 helper 維持成一般函式就好，模型根本看不到它們。
 
-Agent 只看得到你交給它的 tool：`Agent(model, tools=[...])`。它會把每個 tool 的 `spec_for_llm()` 輸出序列化進 system prompt，模型才知道自己手上有哪些 tool 可以挑。Tool 的參數用 Pydantic 建模。由 agent 呼叫 tool 時，真正跑起來之前，`validate_args()` 會先把型別檢查過一遍；你自己呼叫、在 workflow 裡呼叫，或經由 `cantus serve` 呼叫時，會直接執行，不做這項檢查，也不跑 tool 的 hook。
+Agent 只看得到你交給它的 tool：`Agent(model, tools=[...])`。它會把每個 tool 的 `spec_for_llm()` 輸出序列化進 prompt，模型才知道自己手上有哪些 tool 可以挑。Tool 的參數用 Pydantic 建模。由 agent 呼叫 tool 時，真正跑起來之前，`validate_args()` 會先把型別檢查過一遍；你自己呼叫、在 workflow 裡呼叫，或經由 `cantus serve` 呼叫時，會直接執行，不做這項檢查，也不跑 tool 的 hook。
 
 ## 三種寫法（同一個 `search_book`）
 

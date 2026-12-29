@@ -6,7 +6,7 @@ Colab 目前暫停支援，說明見 [Colab 版 Quickstart](./quickstart.md)。
 
 ## 需求
 
-- Python 3.10 以上；建議 3.11 以上，因為有些相依套件的安全修正不再支援 3.10
+- 建議 Python 3.13，3.10 以上都可以用，但有些相依套件的安全修正不再支援 3.10。不必自己先裝 3.13：電腦上沒有時，下一項的 `uv` 會自動下載。已經用 3.10 到 3.12 跑起來的專案目前不必重做
 - 裝好 [`uv`](https://docs.astral.sh/uv/)：macOS 上用 `brew install uv`，多數系統用 `pipx install uv`，或是走[官方安裝程式](https://docs.astral.sh/uv/getting-started/installation/)
 - 一把來自模型供應商的 API key。這份教學用 OpenAI；其他每一家（雲端與本機）的同一套步驟，請看 [Quickstart（模型 API）](./quickstart-providers.md)。
 
@@ -17,7 +17,7 @@ Colab 目前暫停支援，說明見 [Colab 版 Quickstart](./quickstart.md)。
 先為你的專案建立一個空資料夾，在裡面開終端機，並建立虛擬環境；少了它，`uv pip install` 會停下來，顯示 `No virtual environment found`：
 
 ```bash
-uv venv
+uv venv --python 3.13
 ```
 
 接著啟用它，這個終端機裡的 `python` 和 `cantus` 才會是環境裡的那一份。這份教學裡每開一個新的終端機，都要再啟用一次（Windows 的兩行沒有實測；PowerShell 不肯執行這個 script 時，請改用 cmd）：
@@ -205,7 +205,7 @@ response = chat.chat([Message(role="user", content="hi")])
 print(response.message.content)
 ```
 
-能不能用 tool-use 要看模型本身：`OllamaChatModel.supports_tool_use` 是 `True`（從 `OpenAIChatModel` 繼承而來），但某個特定的 Ollama 模型究竟支不支援 OpenAI 風格的 function calling，得看那個模型怎麼訓練的。正式依賴它之前，先寫一個小小的 `@tool` 驗證一下。
+能不能用 tool-use 要看模型本身：`OllamaChatModel.supports_tool_use` 是 `True`（從 `OpenAIChatModel` 繼承而來），但某個特定的 Ollama 模型究竟支不支援 OpenAI 風格的 function calling，得看那個模型怎麼訓練的。正式依賴它之前，先用一個小小的 `chat.chat(..., tools=[...])` 呼叫確認一下，list 裡放一份 JSON 格式的 tool 規格。用 `@tool` 做出來、交給 agent 的 tool 不會用到供應商的 function calling。agent 需要模型照 cantus 讀得懂的 JSON 格式回答，小模型不一定做得到。想試試你的模型，請先定義[會重複使用的 agent](./quickstart-providers.md#會重複使用的-agent)，再照那一頁的「**Ollama**」一節做。
 
 ## 透過 MLX 跑本機 LLM（Apple Silicon）
 
@@ -228,7 +228,7 @@ response = chat.chat([Message(role="user", content="hi")])
 print(response.message.content)
 ```
 
-> **這個版本不支援 tool use：** `MLXChatModel.supports_tool_use` 是 `False`。mlx-lm 沒有原生的結構化 tool-call 輸出，所以你一旦把非空的 `tools` 參數傳給 `chat()` / `stream()`，它會直接丟出 `NotImplementedError`，而不是悄悄忽略掉。需要 function calling 時，請改走 Ollama 路徑，或乾脆用雲端供應商。
+> **這個版本不支援原生的 function calling：** `MLXChatModel.supports_tool_use` 是 `False`。mlx-lm 沒有原生的結構化 tool-call 輸出，所以你一旦把非空的 `tools` 參數傳給 `chat()` / `stream()`，它會直接丟出 `NotImplementedError`，而不是悄悄忽略掉。需要 function calling 時，請改走 Ollama 路徑，或乾脆用雲端供應商。這裡說的只是 `chat()` 和 `stream()` 的 `tools=`，它收的是 JSON 格式的 tool 規格。用 `@tool` 做出來、交給 agent 的 tool 不會用到 function calling，所以 agent 可以用 MLX 模型。agent 需要模型照 cantus 讀得懂的 JSON 格式回答，小模型不一定做得到。想試試你的模型，請先定義[會重複使用的 agent](./quickstart-providers.md#會重複使用的-agent)，再照那一頁的「**MLX（Apple Silicon）**」一節做。
 
 ## 透過 omlx 跑本機 LLM（MLX 伺服器）
 
@@ -250,7 +250,7 @@ response = chat.chat([Message(role="user", content="hi")])
 print(response.message.content)
 ```
 
-> **這裡 function calling 是能用的：** 和 in-process 的 MLX 路徑不同，`OmlxChatModel.supports_tool_use` 是 `True`。這些伺服器有實作 OpenAI 風格的 function calling，所以你可以把 `tools=` 參數傳給 `chat()` / `stream()`。萬一伺服器沒在跑，`chat()` / `stream()` 會丟出一個點名 `base_url` 的 `ConnectionError`，不會甩你一大串原始的 httpx stack trace。
+> **這裡 function calling 是能用的：** 和 in-process 的 MLX 路徑不同，`OmlxChatModel.supports_tool_use` 是 `True`。這些伺服器有實作 OpenAI 風格的 function calling，所以你可以把 `tools=` 參數（JSON 格式的 tool 規格，不是 `@tool` 做出來的 tool）傳給 `chat()` / `stream()`。用 `@tool` 做出來、交給 agent 的 tool 不需要 function calling。agent 需要模型照 cantus 讀得懂的 JSON 格式回答，小模型不一定做得到。想試試你的模型，請先定義[會重複使用的 agent](./quickstart-providers.md#會重複使用的-agent)，再照那一頁的「**omlx 或 mlx-omni-server**」一節做。萬一伺服器沒在跑，`chat()` / `stream()` 會丟出一個點名 `base_url` 的 `ConnectionError`，不會甩你一大串原始的 httpx stack trace。
 
 ## 接下來往哪走
 

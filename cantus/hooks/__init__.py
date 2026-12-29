@@ -10,13 +10,16 @@ hook helpers, not protocol kinds.
     from cantus.hooks import analyzer, validator, Result
 
     @analyzer
-    def parse_location(text: str) -> Location: ...
+    def tidy_city(city: str) -> dict: ...  # e.g. {"city": city.strip()}
 
     @validator
     def non_empty(value: str) -> Result: ...
 
-    @tool(pre_hook=parse_location, post_hook=non_empty)
-    def get_weather(loc: Location) -> str: ...
+    @tool(pre_hook=tidy_city, post_hook=non_empty)
+    def get_weather(city: str) -> str: ...
+
+The pre_hook gets the tool's arguments by name, so its parameters carry the
+same names as the tool's.
 """
 
 from cantus.core.result import Result

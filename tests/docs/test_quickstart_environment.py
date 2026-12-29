@@ -5,7 +5,10 @@ run, and ``python`` is the environment's own only once it is active. So a page t
 installs with ``uv pip install`` first makes the environment and activates it, on
 macOS/Linux and on Windows, and installs cantus before the first Python block that
 imports it. The module that ``cantus serve --registry-import`` names is on the page too,
-before the command. The tests read the text of the shell and Python blocks; they run nothing.
+before the command. The tests read the text of the page; they run nothing.
+
+The page and both READMEs name the Python to use, in words and in the command (T-0072):
+without a version ``uv venv`` takes one that the computer has, or the newest.
 """
 
 from __future__ import annotations
@@ -17,8 +20,9 @@ import pytest
 
 from tests.docs.pages import ROOT, SITE, parse_page
 
+MAKE = "uv venv --python 3.13"
 ENVIRONMENT = (
-    "uv venv",
+    MAKE,
     "source .venv/bin/activate",
     r".venv\Scripts\activate",
     r".venv\Scripts\activate.bat",
@@ -48,6 +52,9 @@ QUICKSTARTS = sorted([
     *(ROOT / "docs").glob("quickstart*.md"),
 ])
 WITH_UV = [page for page in QUICKSTARTS if _first_install(page) is not None]
+
+
+INSTALL_PAGES = [*WITH_UV, ROOT / "README.md", ROOT / "README.zhTW.md"]
 
 
 def _name(page: Path) -> str:
@@ -100,3 +107,32 @@ def test_the_module_the_server_imports_is_shown_before_the_command(page):
         ]
         assert len(files) == 1, f"line {number}: {module} is shown {len(files)} times before the command, not once"
         assert any(line.startswith(f"{name} = ") for line in files[0])
+
+
+@pytest.mark.parametrize("page", INSTALL_PAGES, ids=_name)
+def test_the_environment_is_made_with_the_python_that_is_recommended(page):
+    made = [(n, line) for n, line in _shell_lines(page) if line.startswith("uv venv")]
+    assert [line for _, line in made] == [MAKE]
+    assert made[0][0] < _first_install(page)
+
+
+@pytest.mark.parametrize("page", INSTALL_PAGES, ids=_name)
+def test_the_page_says_which_python_and_why_not_3_10(page):
+    """In one line: 3.13 is recommended, 3.10 or newer works, and what speaks against 3.10."""
+    zh = "zh-tw" in page.parts or page.name == "README.zhTW.md"
+    recommends, works, reason, before = (
+        ("建議 Python 3.13", "3.10 以上都可以用", "安全修正不再支援 3.10", "建議 3.11")
+        if zh
+        else (
+            "Python 3.13 is recommended",
+            "3.10 or newer works",
+            "no longer publish security fixes for 3.10",
+            "3.11 or newer",
+        )
+    )
+    text = page.read_text(encoding="utf-8")
+    lines = [line for line in text.splitlines() if recommends in line]
+    assert len(lines) == 1, f"{len(lines)} lines say {recommends!r}"
+    assert works in lines[0], f"the line does not say {works!r}"
+    assert reason in lines[0], f"the line does not say {reason!r}"
+    assert before not in text, "the old advice is still there"

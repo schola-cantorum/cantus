@@ -40,7 +40,7 @@ refactors (T-0012 S6-19, T-0013 S-10) are dropped.
   |---|---|---|
   | T-0017 F-13 (zh-tw meaning inversion) | still there, zh-tw `protocols/adapters.md:331` | fix: T-0091 |
   | T-0018 FB-01 (medium) | still there, site `quickstart-desktop.md:208`, `:231`, `:253` | fix: T-0092 |
-  | T-0017 F-01 (medium; "system prompt" for a prompt that is sent as a user message) | still there on seven pages with their mirrors and in four docstrings | fix: T-0091. "Prompt" is right today and after epic `0003-async-core` |
+  | T-0017 F-01 (medium; "system prompt" for a prompt that is sent as a user message) | still there on six pages with their mirrors and in four docstrings | fix: T-0091. "Prompt" is right today and after epic `0003-async-core` |
   | T-0017 F-04 | still there, `adapters.md:95` | fix: T-0091 |
   | T-0017 F-18 | still there, `memory.md:145` | fix: T-0091 |
   | T-0017 F-19 | still there, `memory.md:133-139` | fix: T-0091 |

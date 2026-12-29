@@ -1,8 +1,8 @@
 """EventStream — the chronological record of an agent run.
 
 The stream is an ordered list of Action / Observation events. Iteration,
-indexing, and length all work like a regular list. `replay()` prints a
-human-readable trace, used by the Inspector and the @debug decorator.
+indexing, and length all work like a regular list. `replay()` returns a
+human-readable trace as text; the Inspector prints it.
 """
 
 from __future__ import annotations

@@ -46,7 +46,7 @@ for ev in state.stream:
 # -> detail: tool_name 'serch_book' not in current tool registry; available: ['search_book']
 ```
 
-修法：把正確名字加進 system prompt 的範例，或調 `max_retries` 讓 LLM 自己更正。
+修法：通常不用處理。LLM 會看到那份清單，下一輪就能改用正確的名稱。如果它一直寫錯，請替 tool 取一個更簡單的名稱，或調高 `max_iterations`，讓它多幾輪機會。
 
 ## 2. Pydantic args 驗證失敗
 

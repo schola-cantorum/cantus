@@ -2,7 +2,7 @@
 id: T-0091
 title: Correct the statements on the adapters and Memory pages, in docstrings and about the system prompt that are not true
 epic: 0000-maintenance
-status: todo
+status: done
 blocked_by: []
 lightweight_reason: Documentation and docstrings only; no change to cantus/ runtime behaviour or public API.
 ---
@@ -66,6 +66,19 @@ English page and zh-tw mirror alike:
 11. `cantus/core/agent.py:7-10` and `cantus/core/observation.py:5-6`: errors of `model.generate` do
     leave `run` (`agent.py:223`, `:263`). T-0033 corrects the same claim on the pages.
 
+Added on 2026-12-29 by the coordinating session, after its check of T-0033:
+
+12. `core/agent.md:74` and `overview.md:67` say a little too much: some errors of a reply or a tool still
+    leave `run`. Whether the code should catch them is a question for epic 0003.
+13. `overview.md:69`: replay "at any point" needs the limits that the EventStream page names.
+14. `overview.md:31` and the docstring of `cantus/protocols/analyzer.py`: the analyzer wording that the README
+    no longer has.
+15. `model-providers.md:22`: a claim about the prompt; named under OQ-015, not changed.
+16. T-0032's record says seven pages for "system prompt"; there are six.
+
+The sentences that show an Anthropic or a Google model stay as they are: the adapters are to be repaired
+in 0.7.3 (T-0095).
+
 Beside point 6, one sentence on the Memory page: text that `view` reads back is as untrusted as what
 was stored (SEC-T0014-2, which T-0017 left for the retrospective and decision 4 did not list).
 
@@ -93,6 +106,30 @@ is gone when it is not.
 - 多頁把 cantus 組出的 prompt 叫做 system prompt，其實它是以使用者訊息送出的。
 - adapters 頁、Memory 頁和幾段 docstring 裡，還有幾處與程式不符，或中英文說法不同。
 
-那個 Anthropic adapter 要修好還是棄用，以及 `delete` 這個 tool 對模型說「已標記刪除」但其實只計數，會另外記成待決問題。
+- 另外改正：哪些錯誤會讓 `agent.run` 中斷、analyzer 的說明、replay 的限制，以及 T-0032 紀錄裡的一個數字。
+
+委員會建議：那個 Anthropic adapter 在 epic 0004 棄用，到時再由你確認；`delete` 對模型說「已標記刪除」但其實只計數，由 T-0096 在 0.7.3 修正。這張票只留下紀錄。
 
 ## Comments
+
+- **Started 2026-12-29** from `main` at `68e8193`. No test changes, so there is no test plan.
+- **Checked by running it (scripted model, Python 3.13):** a reply with a 5000-digit number ends in `ValueError`
+  out of `run`; a tool that returns a lock ends in `TypeError` at `max_iterations`; the Memory page's
+  `recall("q")` prints the line now in the expected output; the adapters page's new block prints the four
+  names; the two MCP faults (point 10) as recorded there.
+- **For epic 0003:** should `run` catch what `_parse_action` lets through (`ValueError` of a huge number,
+  `RecursionError` of deep nesting; it catches `json.JSONDecodeError` only), and a `copy.deepcopy` that fails when
+  the snapshot for `MaxIterationsObservation` is taken?
+- **The open question is answered** by the committee on 2026-12-29, so it is recorded with its answer: OQ-029. Its record,
+  `.proj.specs/_reports/committee-2026-12-29-t-0091/`, comes with this ticket.
+- **Other places with the same claims, changed too:** `cantus/hooks/__init__.py` (its example failed on dispatch: the
+  pre_hook's parameter had another name than the tool's), the docstring of `ValidationErrorObservation` and of
+  `Agent.run` ("retry"), a comment in `Agent._build_prompt`, `event_stream.py`, `llms.txt`, a note on top of
+  `MIGRATION_v0.3_to_v0.3.2.md`.
+- **Left, with the reason:** `CHANGELOG.md` (history); `docs/interactive/` (off the site since T-0073);
+  `docs/codegraph/` (a generated snapshot); `tests/test_agent.py:1` (a test's docstring).
+- **Checks (2026-12-29, Python 3.13, macOS):** all of `tests/docs`, `tests/adapters` and the tests of the touched modules pass, in
+  two parts; `npm run docs:build`, ruff, mypy, the dev-path guard and `verify-project.py` pass; `docs/api/` equals its
+  generator's output. The full suite is left to CI. Stage 8 surface: the page runner, the built site, and the MCP functions of
+  0.7.2 from PyPI. No provider was called.
+- **Stage 6:** `.proj.specs/0000-maintenance/reports/T-0091/stage6.md`.
