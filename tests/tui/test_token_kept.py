@@ -18,7 +18,7 @@ pytest.importorskip("textual")
 from cantus.tui.app import CantusTUI
 from cantus.tui.client import IntrospectionClient
 from tests.tui import loopback
-from tests.tui.held import EVERY
+from tests.tui.held import EVERY, limited
 from tests.tui.leaks import MODES, VARIABLES
 
 pytestmark = pytest.mark.anyio("asyncio")
@@ -116,6 +116,7 @@ async def test_the_proxy_settings_are_read_at_every_request(monkeypatch: pytest.
 
 
 @pytest.mark.parametrize("mode", MODES)
+@limited
 async def test_an_app_uses_the_token_of_the_moment_it_starts_to_run(mode: str, monkeypatch: pytest.MonkeyPatch) -> None:
     """Row 6: two apps, made one after the other and then run."""
     a, b = Keeps(), Keeps()

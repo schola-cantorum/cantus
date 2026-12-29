@@ -268,7 +268,7 @@ async def test_an_answer_that_breaks_the_protocol_is_a_failed_connection(pieces:
 async def test_a_proxy_that_refuses_is_a_failed_connection(status: str, monkeypatch: pytest.MonkeyPatch) -> None:
     async with serve(sends(head(status))) as proxy:
         monkeypatch.setenv("HTTPS_PROXY", f"http://127.0.0.1:{proxy.port}")
-        client = IntrospectionClient("https://localhost:9", timeout=T)
+        client = IntrospectionClient("https://server.invalid:9", timeout=T)
         result, _ = await timed(client.snapshot())
         await client.aclose()
 
@@ -569,7 +569,8 @@ async def test_nor_one_whose_tls_nobody_looks_at(
         async with serve(loopback.tunnel(server.port), tls if proxy == "https" else None) as between:
             if proxy:
                 monkeypatch.setenv("HTTPS_PROXY", f"{proxy}://localhost:{between.port}")
-            client = IntrospectionClient(f"https://localhost:{server.port}", timeout=T)
+            host = "server.invalid" if proxy else "localhost"
+            client = IntrospectionClient(f"https://{host}:{server.port}", timeout=T)
             result, _ = await timed(client.snapshot())
             await client.aclose()
             await server.all_closed()
@@ -578,6 +579,7 @@ async def test_nor_one_whose_tls_nobody_looks_at(
     assert result == UNCHECKED
     assert server.requests == []
     assert [request.split()[0] for request in between.requests] == seen
+    assert bool(between.peers) is bool(proxy)
 
 
 async def test_a_proxy_that_speaks_tls_itself_works(tls: ssl.SSLContext, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -585,11 +587,12 @@ async def test_a_proxy_that_speaks_tls_itself_works(tls: ssl.SSLContext, monkeyp
         async with serve(loopback.tunnel(server.port), tls) as between:
             monkeypatch.setenv("HTTPS_PROXY", f"https://localhost:{between.port}")
             monkeypatch.setenv("HTTP_PROXY", f"https://localhost:{forwards.port}")
-            for url in (f"https://localhost:{server.port}", "http://example.invalid"):
+            for url in (f"https://server.invalid:{server.port}", "http://example.invalid"):
                 client = IntrospectionClient(url, timeout=T)
                 result, _ = await timed(client.snapshot())
                 await client.aclose()
                 assert result.ok, (url, result.error)
+        assert between.requests == [f"CONNECT server.invalid:{server.port} HTTP/1.1"] and len(forwards.peers) == 1
 
 
 FRAMING = ["header", "folded", "after a 100", "chunk", "second chunk", "trailer"]
@@ -702,12 +705,14 @@ async def test_the_same_over_tls_and_behind_a_proxy(tls: ssl.SSLContext, monkeyp
             for way, port in (("direct", 0), ("through", proxy.port), ("the proxy itself", answers_itself.port)):
                 if port:
                     monkeypatch.setenv("HTTPS_PROXY", f"http://127.0.0.1:{port}")
-                client = IntrospectionClient(f"https://localhost:{server.port}", timeout=T)
+                host = "server.invalid" if port else "localhost"
+                client = IntrospectionClient(f"https://{host}:{server.port}", timeout=T)
                 start = time.thread_time()
                 result, _ = await timed(client.snapshot())
                 await client.aclose()
                 assert result.error == SLOW, way
                 assert time.thread_time() - start < 0.5, way
+            assert (len(proxy.peers), len(answers_itself.peers)) == (1, 1)
 
 
 async def test_a_server_that_picks_http_2_is_a_failed_connection(

@@ -96,6 +96,7 @@ async def test_the_event_loop_runs_on_while_openssl_works(
             url = "http://example.invalid"
         elif route == "server behind a proxy":
             monkeypatch.setenv("HTTPS_PROXY", f"https://localhost:{tunnel.port}")
+            url = f"https://server.invalid:{server.port}"
         held = Held(monkeypatch, method, connection)
         asking = asyncio.create_task(ask(url))
         await asyncio.wait_for(held.has_begun(), 10)
@@ -104,6 +105,7 @@ async def test_the_event_loop_runs_on_while_openssl_works(
 
     assert not held.in_vain, "the event loop was held"
     assert result == OK
+    assert len(tunnel.requests) == (route == "server behind a proxy")
 
 
 @pytest.mark.parametrize("route", ["server", "proxy"])
@@ -394,13 +396,13 @@ async def test_the_context_that_was_given_is_used_as_it_is(tls: ssl.SSLContext, 
     monkeypatch.setattr(ssl.SSLContext, "wrap_bio", wrap_bio)
     async with serve(loopback.answers, tls) as server, serve(loopback.tunnel(server.port), tls) as between:
         monkeypatch.setenv("HTTPS_PROXY", f"https://localhost:{between.port}")
-        client = IntrospectionClient(f"https://localhost:{server.port}")
+        client = IntrospectionClient(f"https://server.invalid:{server.port}")
         assert await client.snapshot() == OK
         await client.aclose()
 
     assert [settings for _, settings, _ in used] == [settings(default_ssl_context()), settings(httpx.create_ssl_context())]
     assert used[1][0] is client._ssl
-    assert [name for *_, name in used] == [b"localhost", b"localhost"]
+    assert [name for *_, name in used] == [b"localhost", b"server.invalid"]
 
 
 async def test_no_thread_to_be_had_is_a_failed_connection(tls: ssl.SSLContext, monkeypatch: pytest.MonkeyPatch) -> None:
