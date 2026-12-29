@@ -18,6 +18,10 @@ Its version is 0.7.2, like the release on PyPI; the tests ran in a copy without 
    Python 3.15.3  pip: status 1, the same                        uv: status 1, outlines-core 0.2.14 does not build
    Linux and Windows were not tried.
 
+4b. pydantic, Python 3.10: cantus-agent[google] 0.7.2 from PyPI with pydantic 2.0.2: `import google.genai` fails. After an upgrade to the wheel of the last code
+   change (bound 2.0.3), with uv and with pip: pydantic 2.14.4, the import works. Item 2 again with pydantic 2.0.3: 609 passed, 14 skipped, the same 30 failures.
+   Item 3 again for [all,serve]: resolves for the three systems on 3.10 and 3.13.
+
 5. CI. Before the bounds (db66328, run 52475245113, job `lowest`): red, 6 failed, 5158 passed, 102 skipped, then an internal error of pytest-cov (status 3).
    With them (8c0ad6c, run 52482394317): 5416 passed, 108 skipped, 1 failed, a wait in a test of the TUI (test plan, "Found by the red run").
    The green run is the one on the pull request's last commit, named there.

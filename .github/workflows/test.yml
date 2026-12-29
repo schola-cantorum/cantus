@@ -109,12 +109,15 @@ jobs:
       - name: Compare with the declared bounds and import each package
         run: python scripts/lowest_versions.py dev serve providers tui huggingface
 
-      # Beside the extras pydantic never gets down to its own bound.
-      - name: Run a tool with the core alone and the lowest pydantic
+      # Beside `serve` pydantic never gets down to its own bound. So the core and
+      # then the providers, which use it too, are tried without `serve`.
+      - name: Run a tool and import the providers with the lowest pydantic
         run: |
           uv venv --python "$(command -v python)" core
           uv pip install --python core/bin/python --resolution lowest-direct .
           core/bin/python scripts/lowest_versions.py --core
+          uv pip install --python core/bin/python --resolution lowest-direct ".[providers]"
+          core/bin/python scripts/lowest_versions.py --core providers
 
       - name: Run pytest
         run: pytest

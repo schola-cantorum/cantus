@@ -27,7 +27,8 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
-    "pydantic>=2.0",
+    # Before 2.0.3 `import google.genai` fails (T-0034).
+    "pydantic>=2.0.3",
 ]
 
 [project.urls]

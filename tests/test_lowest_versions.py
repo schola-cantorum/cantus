@@ -9,8 +9,11 @@ from __future__ import annotations
 import importlib.util
 from importlib import metadata
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
+
+import cantus
 
 _SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "lowest_versions.py"
 _SPEC = importlib.util.spec_from_file_location("lowest_versions", _SCRIPT)
@@ -98,8 +101,26 @@ def test_a_package_that_cannot_be_imported_is_named(monkeypatch: pytest.MonkeyPa
     assert "pynacl 1.5.0 cannot be imported: ImportError: no nacl.signing" in line
 
 
+def test_only_pydantic_is_let_off() -> None:
+    """Every name here is a bound that the first line of the job does not test."""
+    assert list(script.LIFTED) == ["pydantic"]
+
+
 def test_a_tool_runs_through_an_agent() -> None:
     assert script.run_a_tool() == []
+
+
+@pytest.mark.parametrize(("runs", "answer"), [(False, "42"), (True, "41")], ids=["tool not run", "wrong answer"])
+def test_an_agent_that_goes_wrong_is_named(runs: bool, answer: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    class Wrong(cantus.Agent):
+        def run(self, query: str) -> SimpleNamespace:  # type: ignore[override]
+            if runs:
+                super().run(query)
+            return SimpleNamespace(stream=[SimpleNamespace(answer=answer)])
+
+    monkeypatch.setattr(cantus, "Agent", Wrong)
+    [line] = script.run_a_tool()
+    assert "did not run the tool as asked" in line
 
 
 @pytest.mark.parametrize("found", [[], ["httpx is not installed"]])
@@ -109,14 +130,17 @@ def test_a_problem_ends_the_script_with_1(found: list, monkeypatch: pytest.Monke
     assert script.main(["serve"]) == script.main(["--core"]) == (1 if found else 0)
 
 
-def test_the_core_has_no_lifted_package_and_runs_a_tool(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize(
+    ("extras", "names"), [([], {"pydantic"}), (["providers"], {"pydantic", "openai", "anthropic", "google-genai", "groq"})]
+)
+def test_the_core_has_no_lifted_package_and_runs_a_tool(extras: list, names: set, monkeypatch: pytest.MonkeyPatch) -> None:
     seen = []
     monkeypatch.setattr(script, "problems", lambda bounds, lifted: seen.append((bounds, lifted)) or [])
     monkeypatch.setattr(script, "run_a_tool", lambda: ["it did not run"])
-    assert script.main(["--core"]) == 1
-    assert [lifted for _, lifted in seen] == [{}] and list(seen[0][0]) == ["pydantic"]
+    assert script.main(["--core", *extras]) == 1
+    assert [(set(bounds), lifted) for bounds, lifted in seen] == [(names, {})]
 
 
-@pytest.mark.parametrize("arguments", [[], ["--cores"], ["serve", "--core"], ["dev", "serv"]])
+@pytest.mark.parametrize("arguments", [[], ["--cores"], ["serve", "--core"], ["dev", "serv"], ["--core", "serv"]])
 def test_a_mistyped_call_says_how_to_use_it(arguments: list) -> None:
     assert script.main(arguments) == 2

@@ -2,6 +2,7 @@
 
     python scripts/lowest_versions.py dev serve providers tui huggingface
     python scripts/lowest_versions.py --core
+    python scripts/lowest_versions.py --core providers
 
 The job `lowest` of .github/workflows/test.yml installs with `uv pip install --resolution
 lowest-direct` and runs the first line before pytest. For each direct dependency of cantus and of
@@ -9,8 +10,8 @@ the named extras it compares the installed version with the declared lower bound
 package: the test suite skips a module whose import fails, and would stay green. A package that
 cannot be at its bound stands in LIFTED with the reason; every other difference is a failure.
 
-The second line is for an environment without extras. There pydantic is at its bound, and the
-script runs a tool through an agent.
+The other lines are for an environment without `serve`. There nothing is lifted: pydantic is at its
+bound as well, the core runs a tool through an agent, and each provider is imported beside it.
 
 Status 0 when all is as declared, 1 otherwise, 2 for a wrong call. Standard library only: `--core` has nothing else.
 """
@@ -35,7 +36,7 @@ MODULES = {
 }
 # Direct dependencies that this environment cannot hold at their bound, and why.
 LIFTED = {
-    "pydantic": "fastapi, pydantic-settings and the providers ask for more; `--core` tests the bound",
+    "pydantic": "pydantic-settings, of `serve`, asks for 2.7; `--core` tests the bound",
 }
 
 
@@ -124,16 +125,17 @@ def run_a_tool() -> list[str]:
 
 
 def main(arguments: list[str]) -> int:
-    core = arguments == ["--core"]
-    if not arguments or (not core and any(a.startswith("-") for a in arguments)):
+    core = arguments[:1] == ["--core"]
+    extras = arguments[1:] if core else arguments
+    if not arguments or any(a.startswith("-") for a in extras):
         print(__doc__, file=sys.stderr)
         return 2
     print("Python", sys.version.split()[0], sys.executable)
     requires = metadata.requires("cantus-agent") or []
-    if unknown := [a for a in arguments if not core and not any(re.search(rf"extra\s*==\s*['\"]{re.escape(a)}['\"]", t) for t in requires)]:
+    if unknown := [a for a in extras if not any(re.search(rf"extra\s*==\s*['\"]{re.escape(a)}['\"]", t) for t in requires)]:
         print("cantus has no extra", *unknown, file=sys.stderr)
         return 2
-    bounds = declared(requires, set() if core else set(arguments))
+    bounds = declared(requires, set(extras))
     found = problems(bounds, {} if core else LIFTED)
     if core and not found:
         found = run_a_tool()

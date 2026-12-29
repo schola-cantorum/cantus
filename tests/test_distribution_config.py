@@ -208,6 +208,8 @@ def test_the_classifiers_name_3_13_and_nothing_newer() -> None:
 @pytest.mark.parametrize(
     ("extra", "name", "too_old", "lowest"),
     [
+        # Below it `import google.genai` fails. None: a dependency of the core.
+        (None, "pydantic", "2.0.2", "2.0.3"),
         # Below it a Discord bot takes over 20 seconds to end after Ctrl-C.
         ("serve", "websockets", "14.0", "14.1"),
         # Below it `cantus serve` ends with the status of the signal after Ctrl-C, not with 0.
@@ -220,9 +222,10 @@ def test_the_classifiers_name_3_13_and_nothing_newer() -> None:
         ("dev", "pytest-cov", "6.3.0", "7.0.0"),
     ],
 )
-def test_a_bound_starts_where_the_package_works(extra: str, name: str, too_old: str, lowest: str) -> None:
+def test_a_bound_starts_where_the_package_works(extra: str | None, name: str, too_old: str, lowest: str) -> None:
     """Found when the suite first ran on the lowest declared versions (T-0034)."""
-    declared = _load_pyproject()["project"]["optional-dependencies"][extra]
+    project = _load_pyproject()["project"]
+    declared = project["optional-dependencies"][extra] if extra else project["dependencies"]
     [requirement] = [r for r in map(Requirement, declared) if r.name.lower() == name]
     assert not requirement.specifier.contains(too_old)
     assert requirement.specifier.contains(lowest)

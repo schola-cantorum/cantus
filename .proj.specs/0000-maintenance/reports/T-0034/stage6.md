@@ -37,3 +37,12 @@ All taken. Texts only, so not reviewed again.
 After it, in tests only: the wait in `test_no_secret.py` (0.3 s to 1 s) and the error class in `test_real_sdks.py`, both with their measurement in the test plan. Reviewed again:
 
 **Second review of the fixes** (`8c0ad6c..50ef445`, one fresh context): neither test was weakened; 3 low, all in records, all fixed: this paragraph was missing, stage 8 did not name the second merge, one total was off by one. Texts only, not reviewed again.
+
+## Reading of the pull request by the coordinating session, at `d7c681d`
+
+| Finding | Disposition |
+|---|---|
+| medium: pydantic 2.0 to 2.0.2 with `[google]` or `[providers]` alone; the reason in LIFTED is not true | fixed: `pydantic>=2.0.3`, `--core providers` in the job, the reason |
+| low: LIFTED is not held by a test; the job test lets a shell, a folder, `defaults`, `needs` and another commit pass; no test in which `run_a_tool` sees a wrong result | fixed, each with a mutation |
+| low: the pull request does not name two changed tests as not seen by the committee | fixed there |
+| the script's reading of unusual requirement forms | left as it is, by the coordinating session: none occurs |
