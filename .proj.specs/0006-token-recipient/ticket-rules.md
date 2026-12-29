@@ -9,7 +9,14 @@ Read this before starting T-0085 to T-0089 under `.proj.tickets/0006-token-recip
   What meets: T-0080 wants "one whole traceback" after a crash, which is our report without variables from T-0085 on; the paragraphs of the TUI page about status and crashes; `cantus/cli.py`, in different functions.
 - **A reading becomes an acceptance criterion** of its ticket, with the id of the finding, and a row of the test plan that tries the adverse input named in the last column of section 2 (`docs/agents/review.md`, "Adjudication"). A reading marked "deviates" is shown to the user with the pull request of the specs.
 - **Pages travel with behaviour,** in both languages, each ticket for its own rows of TR-70, TR-71 and TR-76. T-0089 reads the whole.
-- **Contract list.** Each ticket keeps a list of every changed public behaviour in its Comments, also of what section 4 of the matrix does not name. T-0089 builds the CHANGELOG and the guide from it.
+- **Contract list.** Each ticket keeps a list of every changed public behaviour in its Comments, also of what section 4 of the matrix does not name. T-0089 builds the CHANGELOG and the guide from it. Beside section 4 it has at least:
+  - Who raises what for a refusal: `ValueError` from `IntrospectionClient` only; one line and `SystemExit(1)` from `run_tui`; status 1 and a report that holds the text from a `CantusTUI` that makes its own client (T-0087).
+  - The computer's own address in the network, its own name and `0.0.0.0` count as another computer: with a token over `http://` they are refused, and `127.0.0.1` is the way (T-0087).
+  - A proxy that somebody uses on purpose for `127.0.0.1` or `localhost`, such as `ssh -D` or a debugging proxy, is passed over: the address now means the own computer, and no option brings the proxy back. For a server at the other end of `ssh`, forward its port with `ssh -L` (T-0086).
+  - The LEFT-OUT line; messages in a report are masked and escaped; Textual's log gets the type of an error only (T-0085, T-0088).
+  - A number that holds the token is masked in a column for counts as well (T-0088).
+  - `--a` is no longer short for `--auth-mode` (T-0087; item 11 of section 4).
+  - On Windows, how much later `localhost` answers when the server listens on `[::1]` only, once T-0086 has measured it.
 - **Tests of 0.7.2** that a row changes on purpose are listed in the test plan with the row. Every other test of `tests/tui`, `tests/cli` and `tests/docs` at `2580608` stays as it is and passes: that is what "as 0.7.2" means (V2-18). A run of `tests/tui` on an early prototype was stopped after 60 failures; those that were read combine a token with a login, a proxy with this machine, or a name with `http://`.
 - `prototype.diff` is no starting point for the code.
 
@@ -18,7 +25,7 @@ This replaces "waiting for the user" at Q3 and Q4 in `requirement.md` and in the
 
 **Test plans.** By the same answer (row 3 of that table, as the coordinating session relayed it) the committee settles the test plans of T-0085 to T-0089, until epic 0003 starts, within the limits of `docs/agents/workflow.md`, stage 5. The ticket's plan quotes the words.
 
-**Waiting for the user.** The specs pull request asks for: reading 1; whether a class uses a token over `http://` in the local network; whether computers with several people logged in at once are used; the size signal; the readings marked "deviates"; the risks by name. The spec says that an answer that changes a row changes it before the merge. If the user merges with an answer missing,
+**Waiting for the user.** The specs pull request asks for: **the breakdown into five tickets, the gate of stage 4** (their size, their order, what each delivers, and the one P2 not taken, K2-10, section 5); reading 1; whether a class uses a token over `http://` in the local network; whether computers with several people logged in at once are used; the size signal; the readings marked "deviates"; the risks by name. The spec says that an answer that changes a row changes it before the merge. If the user merges with an answer missing,
 T-0086 waits for reading 1, T-0087 for the class network, and T-0089 for the shared computers.
 
 ## 2. Readings that settle findings of round 2
@@ -37,7 +44,7 @@ T-0086 waits for reading 1, T-0087 for the class network, and T-0089 for the sha
 | 8 | In `FetchResult.error` these are never masked: the fixed values, the type in front of a message, `HTTP 401`, `not connected within …`, `the proxy settings cannot be used`. In a report the message is masked whoever wrote it | clarifies | C2-8, V2-14 | a token that is the word `MemoryError` shows as `***` in a report |
 | 9 | Written forms are replaced from the longest to the shortest. A form with more layers (`repr` of a `repr`) is not promised; the page says "encoded", not "encoded by the server" | clarifies | V2-15, C2-9 | a token with `\` or `'` in the message of an exception that quotes another one |
 | 10 | The line of text that a `SyntaxError` carries is masked. A line that Rich reads from a source file is not | clarifies | V2-19 | a token written in the source |
-| 11 | **Textual's own errors that draw themselves** (a mistake in the CSS of a subclass) are in our report with their drawing as plain text, masked and escaped like a message. Every other exception with `__rich__` is reported by its message | clarifies D9 and the committee's point 5; nothing is drawn past the masking | R2-2 | no colour. `set_styles()` with a text of the server: the drawing holds the mask |
+| 11 | **Textual's own errors that draw themselves** (a mistake in the CSS of a subclass) are in our report with their drawing as plain text, masked and escaped like a message. Every other exception with `__rich__` is reported by its message | deviates from TR-54 and D9, which report such an error like any other; nothing is drawn past the masking, as the committee's point 5 wants | R2-2 | no colour. `set_styles()` with a text of the server: the drawing holds the mask |
 | 12 | Messages, notes and that line of a `SyntaxError` are masked and then escaped as on the screen; line breaks stay, a tab becomes spaces | deviates: 0.7.2 prints them raw | R2-10 | a server that puts an escape sequence inside the token: the pieces are drawn, visibly cut |
 | 13 | A report is turned into text when it is made. When stderr is closed or cannot take a character, nothing or less is printed and the status is still 1. `run_test()` raises the first exception again with its message, not masked; the docstring says so | clarifies | C2-10 | as it says |
 | 14 | AC-06's "same report" is meant for the places of TR-37 with an `IntrospectionClient` | clarifies | K2-6 | TR-51 |
@@ -47,6 +54,7 @@ T-0086 waits for reading 1, T-0087 for the class network, and T-0089 for the sha
 | 18 | `[::1%lo0]` and an empty host are the two exceptions from the rule of `cantus serve`; the ADR says so. The list of TR-77 has at least every host that TR-14, TR-18 and TR-20 name | clarifies | K2-2, V2-16 | nothing |
 | 19 | A report has no URL of the client in it, but for the fixed `http://127.0.0.1` in PLAIN; "as before" in the table of secrets is about the `repr` of a client | clarifies | K2-11 | an exception of the student's own can hold a URL |
 | 20 | When there are more errors than one, the note under the report gives their number. It does not name `textual run --dev`, which would show them unmasked | deviates from TR-56 | R2-4 | nothing |
+| 21 | LOGIN reads: `url holds a user name or password, which is sent in the same header as the bearer token and would replace it; take it out of the address, or use api-key at the server and here`. T-0087 changes the line in `reports/probe/probe.py` with it | deviates: a public text; the committee's Q2 asks for the header | found by the coordinating session's check | nothing |
 
 **The pages say from which version on** (P1, R2-1). Every sentence about a behaviour of this epic says "from version 0.7.3 on", and the advice for older versions stays beside it: `NO_PROXY`, `127.0.0.1` for `localhost`, that a token goes over `http://`, and that it is drawn. The question for the reviewer of a page: would somebody on 0.7.2 who follows it lose a token?
 
@@ -57,6 +65,7 @@ same messages as its log (R2-4). A Python program that switches on `INFO` loggin
 
 ## 3. How stage 8 is judged
 
+- **Skips that are allowed:** on macOS `k2-127.8.9.10-HTTP_PROXY` (only Linux has the address), `k3-squatter-of-another-user` (needs root) and the cases that need `--remote`. A macOS run with these skips counts for AC-15. On Linux nothing is skipped (V2-5).
 - The build is the **ticket build** of ADR-0018; the record names the commit, the hash of the wheel and `cantus.__file__` (V2-11).
 - **The harness was repaired and the baseline recorded again on the specs branch** (V2-3, V2-5 to V2-8, V2-13, K2-5). A ticket that adds a case runs it on `2580608` as well and adds the result to `baseline.txt`, in the three environments. No case is made weaker. `BROKEN` is never a pass and never an expected failure.
 - **Which cases pass when.** All of a ticket's own and of the tickets before it:

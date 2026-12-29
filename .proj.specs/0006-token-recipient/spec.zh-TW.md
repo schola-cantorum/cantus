@@ -1,9 +1,11 @@
 ---
 synced_from: spec.en.md
-synced_from_sha: 28f52fc00834c657338864ffd1769c7bb082fa77
+synced_from_sha: 81d1a64e2af1f82425833b5b9a0942b6a4a9f332
 ---
 
 # Spec：誰會收到 `cantus tui` 的 token
+
+> **2026-12-29：** 第 2 輪 review 之後凍結。`ticket-rules.md` 第 2 節與本檔不同時，以 `ticket-rules.md` 為準。使用者已在 2026-12-29 確認 Q3 與 Q4（見該檔第 1 節）。
 
 本檔是 `spec.en.md` 的稽核用譯本，正文以英文版為準。Review 第 2 輪之後 spec 不再修訂；該輪的 finding 怎麼處理，寫在 [ticket-rules.md](ticket-rules.md)，與本文不同時以該檔為準。
 

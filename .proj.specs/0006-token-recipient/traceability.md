@@ -1,5 +1,7 @@
 # Traceability: who receives the token of `cantus tui`
 
+> **2026-12-29:** frozen after review round 2. Where `ticket-rules.md`, section 2, differs from this file, `ticket-rules.md` holds. The user confirmed Q3 and Q4 on 2026-12-29 (its section 1).
+
 The single source of truth of this epic. `spec.en.md` is derived from it; every row reaches an acceptance criterion (AC). Decisions: `requirement.md` (D1 to D14).
 Where this file and the spec disagree, fix this file first.
 

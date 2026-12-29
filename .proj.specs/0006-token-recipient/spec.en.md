@@ -1,5 +1,7 @@
 # Spec: who receives the token of `cantus tui`
 
+> **2026-12-29:** frozen after review round 2. Where `ticket-rules.md`, section 2, differs from this file, `ticket-rules.md` holds. The user confirmed Q3 and Q4 on 2026-12-29 (its section 1).
+
 - Epic: `0006-token-recipient`
 - Status: revised after review round 1 (`review/round-1.md`), for round 2
 - Source of truth for rows and acceptance criteria: `traceability.md`, whose section 1 defines the terms used here

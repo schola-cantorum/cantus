@@ -26,7 +26,7 @@ An unknown `auth_mode` and a login beside a bearer token are errors that name th
 
 - AC-03 (TR-20, TR-25, TR-26), AC-04 (TR-21 to TR-24, TR-27, TR-28, TR-60, TR-69).
 - AC-11 (TR-61), AC-12 (TR-62), AC-13 (TR-63, TR-65), AC-17 (TR-66 to TR-68).
-- Readings 5 (the text of PLAIN) and 17.
+- Readings 5 (the text of PLAIN), 17 and 21 (the text of LOGIN, also in the harness).
 - The pages: the flag with the command above, the lines PLAIN, LOGIN and SCHEME with their causes.
 
 ## Review findings carried

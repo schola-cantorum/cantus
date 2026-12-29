@@ -1,5 +1,7 @@
 # Epic 0006 — who receives the token of `cantus tui`: converged requirement (stage 1)
 
+> **2026-12-29:** frozen after review round 2. Where `ticket-rules.md`, section 2, differs from this file, `ticket-rules.md` holds. The user confirmed Q3 and Q4 on 2026-12-29 (its section 1).
+
 **Status: checked by `harness-challenger` (verdict: conditional); Q1 to Q5 decided by a second committee; four answers of the user outstanding (below).** Stage 1 was not a grilling. The user set up a committee of five models on 2026-12-28;
 its record is `.proj.specs/_reports/committee-2026-12-29-before-0003/` (Q3 of round 1, D5 to D9 of round 2; it reaches `main` with T-0079). K2 and K3 are the user's own choice (OQ-027, 2026-12-25).
 The user sees and approves the changes of the public interface when the pull request with this spec is merged; nobody has approved them before.
