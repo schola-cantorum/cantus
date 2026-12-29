@@ -123,7 +123,7 @@ model = ChatModelAsHandle(load_chat_model("anthropic/claude-sonnet-5-5"))  # und
 print("anthropic:", ask(model))
 ```
 
-cantus 用本機的模擬 server 測過這個範例，還沒有人用真的 key 試過。
+cantus 測過的是：沒有工具的 agent，向本機的模擬 server 要一次回答。還沒有人用真的 key 試過。
 
 ### Google Gemini
 
@@ -136,7 +136,7 @@ model = ChatModelAsHandle(load_chat_model("google/gemini-3.6-flash"))  # under d
 print("google:", ask(model))
 ```
 
-cantus 用本機的模擬 server 測過這個範例，還沒有人用真的 key 試過。
+cantus 測過的是：沒有工具的 agent，向本機的模擬 server 要一次回答。還沒有人用真的 key 試過。
 
 `google` extra 裝的是 `google-genai` SDK，key 從 Google AI Studio 申請。
 

@@ -18,7 +18,8 @@ from typing import Any
 
 import anthropic  # noqa: F401
 import pytest
-from google import genai  # noqa: F401
+from google.genai import types
+from pydantic import ValidationError
 
 from cantus import Agent, ChatModelAsHandle, load_chat_model
 from cantus.core.action import FinalAnswerAction
@@ -151,6 +152,16 @@ def test_the_callers_max_tokens_goes_to_claude_unchanged(provider: Provider) -> 
     assert [body["max_tokens"] for body in provider.bodies] == [64, 64]
 
 
+def test_the_other_arguments_go_to_claude_too(provider: Provider) -> None:
+    provider.answer, provider.pieces = claude_says(text("ok")), claude_streams("ok")
+    model = claude(provider)
+
+    model.chat(ASK, temperature=0.5, stop_sequences=["END"])
+    list(model.stream(ASK, temperature=0.5, stop_sequences=["END"]))
+
+    assert [(body["temperature"], body["stop_sequences"], body["max_tokens"]) for body in provider.bodies] == [(0.5, ["END"], 16_000)] * 2
+
+
 def test_claude_gets_tools_and_their_results(provider: Provider) -> None:
     provider.answer = claude_says({"type": "tool_use", "id": "toolu_1", "name": "add", "input": {"a": 1}}, stop="tool_use")
     provider.pieces = claude_streams("ok")
@@ -249,8 +260,6 @@ def test_gemini_gets_each_of_them_alone(ok: Provider, how: str, alone: str) -> N
 @CHAT_AND_STREAM
 @pytest.mark.parametrize("form", ["dict", "camelCase", "object"])
 def test_the_callers_config_for_gemini_is_merged(ok: Provider, how: str, form: str) -> None:
-    from google.genai import types
-
     own: Any = {"system_instruction": "from config", "tools": [{"function_declarations": [{"name": "old"}]}], "temperature": 0.1, "top_p": 0.9}
     if form == "camelCase":
         own = {"systemInstruction": own["system_instruction"], "tools": own["tools"], "temperature": 0.1, "topP": 0.9}
@@ -314,6 +323,15 @@ def test_a_python_function_among_the_tools_is_offered_and_not_run(provider: Prov
     assert provider.body["tools"][0]["functionDeclarations"][0]["name"] == "add"
 
 
+def test_the_sdk_runs_functions_that_are_only_in_the_callers_config(provider: Provider) -> None:
+    ran: list[int] = []
+    provider.answer = gemini_says(CALL)
+
+    gemini(provider).chat(ASK, config={"tools": [function_named_add(ran)]})
+
+    assert ran and set(ran) == {1}
+
+
 def test_the_sdk_runs_functions_when_the_callers_config_asks_for_it(provider: Provider) -> None:
     ran: list[int] = []
     provider.answer = gemini_says(CALL)
@@ -352,6 +370,19 @@ def test_answers_of_gemini_are_read(provider: Provider, answer: dict[str, Any], 
 
     assert got.usage is not None
     assert (got.message.content, got.message.tool_calls, got.stop_reason, got.usage["input_tokens"], got.usage["output_tokens"]) == expected
+
+
+@pytest.mark.parametrize("part", [{"text": "ok"}, CALL], ids=["text", "call"])
+@pytest.mark.parametrize("finish", ["MISSING_THOUGHT_SIGNATURE", "UNEXPECTED_TOOL_CALL", "IMAGE_SAFETY"])
+def test_a_finish_reason_that_the_sdk_does_not_know_is_an_error(provider: Provider, finish: str, part: dict[str, Any]) -> None:
+    provider.answer = gemini_says(part, finish=finish)
+    model = gemini(provider)
+
+    if not isinstance(types.FinishReason, type):  # google-genai 0.3 has a fixed list and refuses the answer
+        with pytest.raises(ValidationError):
+            model.chat(ASK)
+    else:  # newer ones make a member of it, and that member is false
+        assert model.chat(ASK).stop_reason == "error"
 
 
 def test_a_prompt_that_gemini_blocks_is_an_error_without_text(provider: Provider) -> None:

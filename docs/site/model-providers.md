@@ -68,7 +68,7 @@ response = chat.chat([
 print(response.message.content)
 ```
 
-Other keyword arguments of `chat()` and `stream()` go to the provider with the request, for example `temperature=0.2`. For Gemini they become part of `config`; a `config=` of your own is merged with them, and a field that you name in the call replaces the whole field in `config`.
+Other keyword arguments of `chat()` and `stream()` go to the provider with the request, for example `stop_sequences=["END"]` for Claude and Gemini. Which arguments a model takes is up to the provider: newer Claude models refuse a `temperature` other than the default. For Gemini they become part of `config`; a `config=` of your own is merged with them, and a field that you name in the call replaces the whole field in `config`.
 
 Model ids belong to the provider and change over time; the ones on this page are examples.
 

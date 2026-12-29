@@ -305,7 +305,9 @@ def from_google_response(raw: Any) -> ChatResponse:
                 )
             )
 
-    finish_raw = cand.get("finish_reason") or "STOP"
+    finish_raw = cand.get("finish_reason")
+    if finish_raw is None:  # not `or`: a reason that the SDK does not know is false, too
+        finish_raw = "STOP"
     stop_reason = _GOOGLE_FINISH_TO_STOP.get(finish_raw, "error")
     if tool_calls and stop_reason == "end_turn":
         stop_reason = "tool_use"
