@@ -174,7 +174,7 @@ if what == "a callback prints":
         await pilot.pause(0.1)
         printing = partial(app.error_console.print, "said by a subclass")
         if where == "a thread worker":
-            app.run_worker(printing, thread=True)
+            await app.run_worker(printing, thread=True).wait()
         else:
             app.call_later(printing)
         await pilot.pause(0.1)
@@ -263,13 +263,6 @@ except BaseException as exc:
     print("left run():", type(exc).__name__, app.return_code)
 if what == "direct":
     show("after")
-if "again" in more:
-    async def leave(pilot):
-        await pilot.pause(0.1)
-        print("runs again")
-        app.exit()
-    Tried.on_ready = lambda self: None
-    app.run(headless=True, auto_pilot=leave)
 '''
 
 
@@ -295,7 +288,7 @@ class Ended:
 
 
 def environment(canary: str, **more: str) -> dict[str, str]:
-    clean = {k: v for k, v in os.environ.items() if not k.lower().endswith("_proxy") and not k.startswith(("CANTUS_", "TEXTUAL", "FORCE_COLOR"))}
+    clean = {k: v for k, v in os.environ.items() if not k.lower().endswith("_proxy") and not k.startswith(("CANTUS_", "TEXTUAL", "FORCE_COLOR", "TTY_"))}
     return {**clean, "PROBE_CANARY": canary, "COLUMNS": "200", **more}
 
 
@@ -345,7 +338,6 @@ ALL: list[Case] = [
     *(("no text", place) for place in PLACES),
     *(("message", place, "exit") for place in PLACES),
     *(("drawn", place) for place in PLACES), ("drawn", "the app", "own panic"), *(("a callback prints", how) for how in BY_TEXTUAL),
-    ("message", "the app", "again"),
     ("message", "its client"), ("message", "its client", "textual"),
     *(("css", place) for place in CSS),
     ("leaves", "-"), ("two", "both"), ("panic", "a text", "then crash"),
@@ -438,6 +430,7 @@ def test_a_mistake_in_css_says_what_is_wrong_and_where(place: str, cases: Cases)
 def test_the_drawing_of_a_css_mistake_has_no_colour_code(monkeypatch: pytest.MonkeyPatch) -> None:
     """Row 14: not even where Rich is told to use colours."""
     monkeypatch.setenv("FORCE_COLOR", "1")
+    monkeypatch.setenv("TERM", "xterm-256color")
     with pytest.raises(TokenError) as caught:
         App().set_styles("color: red; {")
     drawn = _crash._drawing(caught.value)
@@ -501,15 +494,26 @@ def test_a_panic_without_words_claims_nothing(monkeypatch: pytest.MonkeyPatch) -
     assert isinstance(app.error_console, _crash.LastWords) and "of Textual" not in app.error_console.allowed
 
 
+def test_an_exception_that_a_program_shows_is_no_crash(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Row 17, review of the fixes: also when the app is ending with a status of its own."""
+    app = CantusTUI()
+    monkeypatch.setattr(app, "_return_code", 2)
+    monkeypatch.setattr(app, "_close_messages_no_wait", lambda: None)
+    drawn = type("Drawn", (Exception,), {"__rich__": lambda self: "a drawing"})
+    app.panic(drawn())
+    assert app.return_code == 2 and _crash.LEFT_OUT not in app.error_console.allowed  # type: ignore[attr-defined]
+
+
+def test_the_log_of_a_program_names_its_own_line(capsys: pytest.CaptureFixture[str]) -> None:
+    """Row 17b, review of the fixes."""
+    _crash.LastWords().log("x")
+    assert "test_crash_report.py:" in capsys.readouterr().err
+
+
 def test_a_result_from_before_the_crash_stays(cases: Cases) -> None:
     """Row 22."""
     ended = cases("leaves", "-")
     assert ended.out == "status 1 a result\n" and "ValueError: the message" in ended.err
-
-
-def test_an_app_that_has_crashed_can_run_again(cases: Cases) -> None:
-    """Row 22, stage 6: as with 0.7.2."""
-    assert cases("message", "the app", "again").out == "status 1\nruns again\n"
 
 
 @pytest.mark.parametrize("when", DIRECT)
@@ -574,7 +578,10 @@ def test_a_stderr_that_takes_nothing_does_not_change_the_end(case: Case, cases: 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX pipes")
 def test_a_stderr_that_nobody_reads_any_more_does_not_change_the_end() -> None:
-    """Row 21, stage 7: Rich answers a broken pipe with ``SystemExit``."""
+    """Row 21, stage 7: Rich answers a broken pipe with ``SystemExit``.
+
+    That is about ``run()``. Python itself ends with status 120 when it cannot empty stderr at its end, as before.
+    """
     ours, theirs = os.pipe()
     os.close(ours)
     try:

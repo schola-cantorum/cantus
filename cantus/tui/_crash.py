@@ -92,10 +92,11 @@ class LastWords(Console):
 
     def log(self, *objects: Any, **options: Any) -> None:
         """It can show variables too, and does not go through :meth:`print`."""
-        if _for_textual():
+        if not _for_textual():
+            super().log(*objects, **{**options, "_stack_offset": options.get("_stack_offset", 1) + 1})
+            return
+        with suppress(Exception):
             super().print(LEFT_OUT, soft_wrap=True)
-        else:
-            super().log(*objects, **{"_stack_offset": 2, **options})
 
     def on_broken_pipe(self) -> None:
         """Nobody reads stderr any more. Rich would raise ``SystemExit`` and close stdout too."""

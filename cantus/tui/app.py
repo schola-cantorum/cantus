@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable, Callable
+import sys
 from contextlib import suppress
 from functools import partial
 from typing import Any, NamedTuple, Protocol
@@ -167,7 +168,7 @@ class CantusTUI(App[None]):
     When it crashes, also because the client that it makes cannot be made, ``run()`` raises nothing: the app prints a
     report with the kind of the error, its message and notes, the errors that led to it and the places in the code, but
     no variables, and ends with status 1. To see a value, catch the exception and print it. When there can be no report
-    one line says so.
+    one line says so. After a crash make a new app; the old one does not start again.
 
     ``error_console`` prints that report; put another console there and it gets the same one, but a later version of
     Textual may then print variables. ``run_test()`` raises the first exception, or a ``WorkerFailed`` that has it as
@@ -207,7 +208,6 @@ class CantusTUI(App[None]):
         _check_interval(poll_interval)
         super().__init__()
         self.error_console = _crash.LastWords()
-        self._crashed = False
         self._url = url
         self._auth_mode = auth_mode
         self._poll_interval = poll_interval
@@ -501,20 +501,14 @@ class CantusTUI(App[None]):
         self._allow(made)
         # Not ``self.exit``: a subclass may have replaced it, and ours is for a user who leaves.
         App.exit(self, self.return_value, 1, made)
-        self._crashed = True
-
-    async def _process_messages(self, *args: Any, **kwargs: Any) -> None:
-        """An app that has crashed can run again, as after Textual's own report. ``App.exit`` alone would prevent that."""
-        if self._crashed:
-            self._exit = self._crashed = False
-        await super()._process_messages(*args, **kwargs)
 
     def panic(self, *renderables: RenderableType) -> None:
         """As Textual's, for the words of a program.
 
         Textual calls it too, after a crash, with an exception that can draw itself; that gets a report like any other.
         """
-        if self.return_code and any(isinstance(one, BaseException) for one in renderables):
+        crashed = self.return_code and sys.exc_info()[0]  # Textual calls this while it handles the exception
+        if crashed and any(isinstance(one, BaseException) for one in renderables):
             self._fatal_error()
             return
         super().panic(*renderables)

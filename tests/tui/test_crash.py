@@ -93,7 +93,7 @@ async def crashed(app):
 
 def run(program: str, *arguments: str, secrets: Secrets, **environment: str) -> Ended:
     """Run a program; it finds the secrets in the environment, and none in its own source."""
-    clean = {k: v for k, v in os.environ.items() if not k.lower().endswith("_proxy") and not k.startswith(("CANTUS_", "TEXTUAL", "FORCE_COLOR"))}
+    clean = {k: v for k, v in os.environ.items() if not k.lower().endswith("_proxy") and not k.startswith(("CANTUS_", "TEXTUAL", "FORCE_COLOR", "TTY_"))}
     told = {f"PROBE_{k.upper()}": "/".join(v) if k == "halves" else v for k, v in asdict(secrets).items()}
     tokens = dict.fromkeys(VARIABLES.values(), secrets.token)
     done = subprocess.run(
