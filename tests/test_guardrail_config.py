@@ -7,10 +7,10 @@ nothing else in the suite can tell that a documented tool has no implementation.
 
 These tests assert observable facts about the repository's own configuration and
 documentation. They say nothing about how the underlying tools behave: running
-the linter in CI is the check on the linter, not this module's job. Two of them
-run the shell of a workflow step on made-up input, because what the step decides
-is the guardrail (T-0072). They must
-therefore pass regardless of which lint findings happen to exist today.
+the linter in CI is the check on the linter, not this module's job. They must
+therefore pass regardless of which lint findings happen to exist today. Where a
+workflow step itself decides (the audit, the count of the memory tests), a test
+runs the step's shell on made-up input (T-0072).
 
 Feature: unimplemented-guardrails (see .proj.specs/_legacy/unimplemented-guardrails.md)
 """
@@ -481,7 +481,11 @@ def test_a_finding_or_a_stale_acknowledgement_fails_the_audit_step(
     """The step itself, with an interpreter that only knows pkg 1.0 and a pip-audit that ends as told."""
     [step] = [s for s in _job("supply-chain.yml", "audit")["steps"] if s["name"] == "Audit installed dependencies"]
     fake = tmp_path / "python"
-    fake.write_text(f'#!/bin/sh\ncase "$*" in *pip_audit*) exit {found};; *pkg) echo 1.0;; *) exit 9;; esac\n')
+    ignored = "--ignore-vuln CVE-1" if acknowledged else ""
+    fake.write_text(
+        f'#!/bin/sh\ncase "$*" in *pip_audit*"{ignored}"*) exit {found};; *pip_audit*) exit 1;;'
+        " *pkg) echo 1.0;; *) exit 9;; esac\n"
+    )
     fake.chmod(0o755)
     env = {**os.environ, "AUDITED_PYTHON": str(fake), "GROUP_ACKNOWLEDGED": acknowledged}
     done = subprocess.run(["bash", "-e", "-c", step["run"]], env=env, cwd=tmp_path, capture_output=True, text=True)

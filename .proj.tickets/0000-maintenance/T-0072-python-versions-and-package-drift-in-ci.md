@@ -52,7 +52,10 @@ Release 0.7.2 (T-0075) added the rest, gate 1's rows on CI and packages in `.pro
   "Written for pillow==13.0.0, installed: …". In `.github/workflows/supply-chain.yml`, when the new version is no longer in the advisory:
   1. delete the line `pillow==13.0.0:CVE-2026-137940` twice: in the block `&main-acknowledged` (it serves both entries of `main`) and in that of `openhands`;
   2. delete the comments that begin "pillow 13.0.0, one advisory" (on `main`) and "pillow 13.0.0: CVE-2026-137940" (on `openhands`), each up to its `acknowledged`;
-  3. in "As of T-0047 (2026-12-22) …" of the rules drop the half sentence on pillow, and name the ticket that did it.
+  3. in "As of T-0047 (2026-12-22) …" of the rules drop the half sentence on pillow and add which ticket did it. Leave the words "As of T-0047":
+     the comments on orjson point to them.
 
-  Only one group may get the new version first: then change that group only and move the description there. `CHANGELOG.md` names pillow among the known issues of 0.7.1 and 0.7.2; the
-  next release says that it is over. If the advisory still lists the new version, rewrite the entries for it instead.
+  If `main` gets the new version first, move the description of the advisory from `main` to `openhands`, whose comment refers to it; if `openhands` is first, nothing
+  moves. If 3.12 and 3.13 of `main` ever differ, the shared block does not fit both: write two, and let the test
+  `test_the_audit_covers_both_pythons_and_audits_what_it_installed` allow it. `CHANGELOG.md` names pillow among the known issues of 0.7.1 and 0.7.2; the next
+  release says that it is over. If the advisory still lists the new version, rewrite the entries for it instead.

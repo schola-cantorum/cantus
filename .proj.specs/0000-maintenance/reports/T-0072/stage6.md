@@ -1,0 +1,32 @@
+# T-0072 stage 6, first round (rows 1 to 8)
+
+2026-12-29, on `e45fb45` against `7246102`: two fresh `harness-reviewer` contexts. Standards: 1 P1, 16 P2; Spec: 1 P1, 10 P2; no P0.
+Fixes in `fc2c2ac`, unless a line says otherwise. The second round (rows 9 to 12) gets a review of its own.
+
+| Finding | Axis | Disposition |
+|---|---|---|
+| P1: the old guards look for `pip-audit`, the step now runs `-m pip_audit`; they saw the install step only | both | fixed: both spellings. The third user of the text, "no audit in test.yml", is served by the same pattern |
+| P1: the ticket does not hold the exact edit for the day `pillow` 13.1.0 is out | Spec | written into the ticket's Comments |
+| Audit, smoke or memory job could be made harmless with `if`, a `continue-on-error` expression or `\|\| true` | both | fixed, each with a mutation |
+| The `mlx` half of a test is left out without a word on a Mac that has `mlx-lm` | both | fixed: the step takes the expected package from the matrix, the test gives it a name that does not exist |
+| `packaging` missing would skip the test on `h11` | Standards | fixed: imported, pytest needs it |
+| The number 8 stands in four places; the memory step is looked up twice; a test re-reads `on:` | Standards | the number is in the workflow only and compared with the cases in the test file; one helper. `on:`: kept, one test needs the entries and not the names |
+| The three-group test is covered by the new one | Standards | kept: it names ADR-0001's reason |
+| The whole `continue-on-error` expression is compared; steps are found by their order | Standards | the audit step is found by its content; the expression stays compared, another spelling should be looked at |
+| The module's docstring says that only facts of the configuration are tested; a helper's name says too much | Standards | fixed |
+| Comments not true: "CI skips it" at the memory tests; "declares a version once it may not fail"; "the Python that readers are told to use"; the source of the limits is T-0053 | both | fixed |
+| ADR-0019: parts that nobody decided stand under the user's sixth point; "most new installations"; "costs one test job"; 3.15 without its condition; the Colab pause in the wrong place; what blocks when 3.16 comes; the file's name | both | rewritten: each part names who decided it or says *proposed*; the ADR stays `proposed` |
+| ADR-0013 and AGENTS.md do not send a release to ADR-0019 | both | ADR-0019 links ADR-0013. A line in ADR-0013 belongs to the release rules: reported to the coordinating session |
+| `docs/agents/README.md` lists the ADRs, 0019 is missing | Spec | added |
+| The ticket still says `tests/tui` and `tests/serve`; no criteria for h11, the weekly run and the ADR | Standards | fixed |
+| The two scripts beside the plan do not say how to run them; their output is not marked | Standards | fixed; the output is marked *local* |
+| `uv build` in `smoke_install.sh` names no interpreter | Spec | dropped: the wheel is pure Python, every later step uses `SMOKE_PYTHON`'s environment |
+| How a pull request looks when only 3.15 fails | Spec | part of stage 8 |
+| The plan's table has no Scope column | Standards | dropped: seam, intent and boundaries say it; the plan is settled |
+| `OPEN-QUESTIONS.md:570` says that matrix and audit stop at 3.12 | Standards | not changed here: a dated note under OQ of the codemod; reported |
+| The ticket went from `todo` to `review` without `processing` | Standards | true, not repaired afterwards |
+
+**Review of the fixes** (`fc2c2ac`; one fresh context): no P0, 1 P1, 7 P2, all fixed in the commit after it: ADR-0019 still held rules without a source (the
+Colab pause, "everything between"), now *proposed*, and said that the recommendation "stays" at a version the pages do not name yet; `-I` does
+not reach the pip that pip-audit starts, so `PYTHONSAFEPATH` is set as well; three of the ticket's steps for pillow could not be followed
+to the letter; the module's docstring counted wrongly; the case "acknowledged" passed without the acknowledgement being handed on.

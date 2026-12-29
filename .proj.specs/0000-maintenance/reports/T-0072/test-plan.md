@@ -133,3 +133,20 @@ Row 9 of the first version (`HEAD`) is in T-0084.
 - It counted two exits per run of `test_leaving.py`; there are 6 to 20.
 - The local rehearsal of the `pillow` check is dropped, as one member proposed: the step does not change, and T-0047 recorded it.
 - Point 5 of the committee's list, the warning's stack, is met only in part; see above.
+
+# Coverage report, first round (provisional: CI follows)
+
+| Rows | Tests | Measured coverage | Uncovered, and why |
+|---|---|---|---|
+| 1, 2 | 2 | row 1 red on `f54771a`, green after it; 7 mutations | whether a version installs in CI: the run itself |
+| 3 | 3, and 5 that run the audit step | red, then green; 14 mutations, 7 of them asked for by stages 6 and 7 | `smoke_install.sh` itself, tested by its own run |
+| 4 | 1 | red, then green; 2 mutations | the schedule starts on `main` only |
+| 5 | 1, and 5 that run the counting step | red, then green; 5 mutations. The step for real on this Mac: 8 passed on 3.10 and on 3.13 | – |
+| 6, 7 | 6, one for each workflow, and the old synthetic cases | five red, then green; 12 mutations | composite actions: there are none |
+| 8 | 1 | red, then green; 2 mutations | – |
+
+All mutations are caught and the control passes: `mutations.txt` (`fc2c2ac`). The tests that run a step (audit, memory) came with rows 3 and 5 and with the reviews.
+
+**Stage 8 so far**, macOS arm64: an environment with `h11` 0.14.0 that gets `serve` from the wheel of `497baaa` has 0.16.0 afterwards, with `uv` and with `pip`, and `cantus serve` answers
+on loopback (T-0084's probe, none unexpected). `runtime` from the same wheel on 3.13.14, with `uv` and with `pip`: `outlines` 1.3.3, torch 2.16.0 and transformers 5.27.1 can be imported.
+README's `runtime` command on 3.15.3: stops while `outlines-core` 0.2.14 is built.

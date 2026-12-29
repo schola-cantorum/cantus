@@ -19,8 +19,9 @@ This ADR stays `proposed` until the user has answered the question under "First 
 2. **Recommended.** The version that the install pages name follows Colab's default, once CI and one real run have passed on it. It
    does not change during a school term.
 
-- **While Colab support is paused**, rule 2 has nothing to follow: the recommendation stays at 3.13, which Colab's files named on
-  2026-12-26, and the real run is a quickstart typed on a computer. Before it follows Colab again, one notebook has to run there.
+- *Proposed, for the time while Colab support is paused:* rule 2 has nothing to follow then. The version to recommend is 3.13, which Colab's
+  files named on 2026-12-26, and the real run is a quickstart typed on a computer. Before the recommendation follows Colab again, one
+  notebook has to run there.
 - *Proposed:* the maintainer may decide otherwise in a single case; the decision and its reason are then added here as a dated
   amendment, as they are in other ADRs.
 - *Proposed:* raising the minimum counts as a change of the contract, although the Charter's list does not name Python versions. The user
@@ -29,8 +30,9 @@ This ADR stays `proposed` until the user has answered the question under "First 
 
 ## Tested and declared
 
-- **Tested.** The suite runs on the minimum, on the newest release of Python and on everything between. The user decided that 3.15 does
-  not block. *Proposed:* the same holds for each later version while it is the newest; the others block.
+- **Tested.** The user decided on 3.13, 3.14 and 3.15 beside the versions that were there, and that 3.15 does not block. *Proposed* as the
+  rule for later: the suite runs on the minimum, on the newest release of Python and on everything between; only the newest may fail
+  without blocking.
 - **Declared** in the classifiers of `pyproject.toml`. A version that is new there has passed the suite on Linux, the install smoke on three
   systems and the dependency audit, and `runtime` installs with `pip` and with `uv` and can be imported (the committees of 2026-12-26 and
   2026-12-29). The versions declared before were not checked like that: smoke and audit do not cover 3.10 and 3.11.

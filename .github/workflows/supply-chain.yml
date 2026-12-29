@@ -265,7 +265,9 @@ jobs:
       # hand; when none is left, delete the `acknowledged` field.
       - name: Audit installed dependencies
         env:
-          # Isolated (-I): a file of the checkout cannot stand in for a module.
+          # pip-audit asks pip for the list of packages. With this and -I neither
+          # takes a module from the checkout, which is the working directory.
+          PYTHONSAFEPATH: "1"
           AUDITED_PYTHON: ${{ steps.python.outputs.python-path }}
           # Passed through the environment, not interpolated into the script.
           GROUP_ACKNOWLEDGED: ${{ matrix.acknowledged }}
