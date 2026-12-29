@@ -9,7 +9,7 @@ All rows run offline with the existing `ScriptedModel`, which keeps the prompts 
 | # | Kind | Seam | Test intent | Scope | Criterion | Boundary conditions |
 |---|---|---|---|---|---|---|
 | 1 | R | the prompt of `Agent(model, tools=AutoMemory(backend).tools)` | `delete`'s description, read from the JSON in the prompt, says "Nothing is removed" and holds neither "deleted" nor "mark" | `tests/test_memory_auto.py`, new test | 1 | read from the prompt, not from the class, so that a lost description fails too |
-| 2 | R | the same | `str_replace`'s description says that the original turns stay stored | the same test module, new test | 1 | - |
+| 2 | R | the same | `str_replace`'s description says that the original turns are not removed | the same test module, new test | 1 | - |
 | 3 | R | `expose_as_anthropic_memory_tool` | the dict's texts for the two commands equal those of the tools | `tests/adapters/test_anthropic_memory.py`, new test | 2 | a `Memory` and an `AutoMemory` as argument |
 | 4 | G | the tools in an agent run | after `delete` and `str_replace` every earlier turn is still returned, and the results are as before | existing: `test_auto_memory_tools_drive_backend_through_agent` | 3, 4 | mutations: `delete` empties the buffer; `str_replace` drops the original. Each must fail at the assertion on `recall` |
 | 5 | G | `spec_for_llm()` of the four tools | names and argument schemas are unchanged | existing: the shape test at `tests/test_memory_auto.py:43`, with one new assertion on the names of the arguments | 4 | mutation: rename `query` in `delete` |

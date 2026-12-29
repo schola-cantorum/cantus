@@ -33,7 +33,7 @@ New descriptions, in `AutoMemory` and in the adapter's dict, from one source:
 
 - `delete`: "Returns how many stored turns the query finds. Nothing is removed: every turn stays stored and can be found again."
 - `str_replace`: "Finds stored turns with the query and stores an edited copy of each, with every `old` replaced by `new`. The
-  original turns stay stored, the old text included. Returns how many copies were stored."
+  original turns are not removed, so the old text can still be found. Returns how many copies were stored."
 
 Names, parameters, results and behaviour stay. An entry in the CHANGELOG's next section.
 
@@ -41,7 +41,8 @@ Names, parameters, results and behaviour stay. An entry in the CHANGELOG's next 
 
 1. The prompt that an `Agent` sends holds the two new descriptions, and no text that says that a turn is or will be deleted.
 2. The adapter's dict carries the same two texts.
-3. Every stored turn is still there after `delete` and after `str_replace`, as before.
+3. `delete` and `str_replace` remove no turn, as before. (A full `ShortTermMemory` pushes out its oldest turn when a copy is
+   stored, as with every new turn.)
 4. Names, argument schemas and return values of the four tools are unchanged.
 5. Stage 7 runs, because the text enters every prompt of an agent with these tools.
 
