@@ -21,7 +21,7 @@ hero:
 
 features:
   - title: Two protocols, one loop
-    details: Tools are callable behaviours; Memory holds state. An Agent runs the read–act–observe loop over them, recording every step in an EventStream.
+    details: Tools are callable behaviours; Memory holds state. An Agent runs the read–act–observe loop over your tools and records every step in an EventStream; by default, your own code reads and writes Memory.
   - title: Local or cloud models
     details: Use any of eight providers — OpenAI, Anthropic, Google, Groq and NVIDIA in the cloud; Ollama, MLX on Apple Silicon, or an OpenAI-compatible server on your own computer.
   - title: Serve and observe

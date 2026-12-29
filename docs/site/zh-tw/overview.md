@@ -64,11 +64,11 @@ channel 把聊天平台的訊息帶進你自己的程式，要怎麼處理，由
 
 ## 與 OpenHands、smolagents、LangGraph 的關係
 
-- **OpenHands**：我們原封不動沿用 `Action` / `Observation` / `EventStream` 的設計，並把錯誤包成 observation，這樣 exception 永遠不會跳出 loop。
+- **OpenHands**：我們原封不動沿用 `Action` / `Observation` / `EventStream` 的設計，並把 tool、hook、引數與模型回覆的錯誤包成 observation，所以這些錯誤不會中斷 loop；模型本身拋出的例外會中斷 loop。
 - **smolagents**：decorator-first 的順手感來自這裡，但我們沒有採用 CodeAgent 那種直接執行 LLM 寫出來的程式碼的做法，改走顯式 dispatch。
 - **LangGraph**：我們略過了 graph 的編譯步驟，但把「可重播」這個承諾留在核心。`Inspector(stream).replay()` 能在任何時間點重建完整的歷史。
 
-整個 core runtime 不到 800 行 Python，執行期只相依 `pydantic`，所以只要一句 `pip install` 就能直接放進 notebook 裡用。
+只安裝 cantus 本體（不加任何 extra）時，唯一的相依套件是 `pydantic`，所以只要一句 `pip install` 就能直接放進 notebook 裡用。
 
 ## 文件地圖
 

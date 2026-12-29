@@ -25,11 +25,11 @@ print(search_book.spec_for_llm()["args_schema"])
 # lang.anyOf includes null
 ```
 
-When the LLM passes `n="3"`, Pydantic coerces it to `int(3)` automatically; only `n="abc"` raises.
+When an agent calls the tool and the LLM passed `n="3"`, Pydantic turns it into `3`. With `n="abc"` that fails: the tool does not run, and the LLM gets a `ToolErrorObservation`. Only an agent makes this check: if you call `search_book(topic="tea", n="abc")` yourself, the tool runs with the string.
 
 ## 2. Writing docstrings (Google style `Args:`)
 
-The first paragraph becomes the description. The `Args:` block is parsed by `parse_args_block` and stored in `_args_descriptions`, so it can later be fed to the LLM as per-argument documentation:
+The first paragraph becomes the description. The `Args:` block is parsed by `parse_args_block` and stored in `_args_descriptions`, but it is not part of the args schema yet, so the LLM does not see it. It still helps the people who read your code. Write it like this:
 
 ```python
 @tool
