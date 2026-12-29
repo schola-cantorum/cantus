@@ -52,6 +52,7 @@ def run(what: str, old: str, extra: dict[str, str], *before: str, name: str = NE
 
 
 print(where(), flush=True)
+signal.signal(signal.SIGINT, signal.default_int_handler)  # this script may run in the background too
 halves = sys.argv[1:] or ["sigint", "order"]
 if "sigint" in halves:
     with tempfile.TemporaryDirectory() as slow, socket.socket() as other:
