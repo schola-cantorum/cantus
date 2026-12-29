@@ -16,3 +16,14 @@
 'http://u:SECRET@127.0.0.1:{p}/?a=b'          USED CONNECT target.invalid:9 HTTP/1.1   -
 'http://u:SECRET@127.0.0.1:{p}#x'             USED CONNECT target.invalid:9 HTTP/1.1   -
 'HTTP://u:SECRET@127.0.0.1:{p}'               USED CONNECT target.invalid:9 HTTP/1.1   -
+'http://u:a@SECRET@127.0.0.1:{p}'             USED CONNECT target.invalid:9 HTTP/1.1   -
+'http://u:a%40SECRET@127.0.0.1:{p}'           USED CONNECT target.invalid:9 HTTP/1.1   -
+'http://u:a%2FSECRET@127.0.0.1:{p}'           USED CONNECT target.invalid:9 HTTP/1.1   -
+'http://u:a%3ASECRET@127.0.0.1:{p}'           USED CONNECT target.invalid:9 HTTP/1.1   -
+'http://u%3ASECRET'                           not used                                 -
+'http://[u:SECRET]'                           not used                                 -
+'http://[u:SECRET]:{p}'                       not used                                 -
+'http://u:010203SECRET'                       not used                                 -
+'http://u:SECRET@127.0.0.1\n'                 not used                                 -
+'http://u:SECRET@127.0.0.1:'                  not used                                 -
+'http://u:SECRET@127.0.0.1:{p}\x0b'           USED CONNECT target.invalid:9 HTTP/1.1   -

@@ -49,6 +49,17 @@ for form in [
     "http://u:SECRET@127.0.0.1:{p}/?a=b",
     "http://u:SECRET@127.0.0.1:{p}#x",
     "HTTP://u:SECRET@127.0.0.1:{p}",
+    "http://u:a@SECRET@127.0.0.1:{p}",
+    "http://u:a%40SECRET@127.0.0.1:{p}",
+    "http://u:a%2FSECRET@127.0.0.1:{p}",
+    "http://u:a%3ASECRET@127.0.0.1:{p}",
+    "http://u%3ASECRET",
+    "http://[u:SECRET]",
+    "http://[u:SECRET]:{p}",
+    "http://u:010203SECRET",
+    "http://u:SECRET@127.0.0.1\n",
+    "http://u:SECRET@127.0.0.1:",
+    "http://u:SECRET@127.0.0.1:{p}\v",
 ]:
     seen.clear()
     env = {k: v for k, v in os.environ.items() if "proxy" not in k.lower()}

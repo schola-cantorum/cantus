@@ -1,6 +1,6 @@
 # T-0076: coverage report (stage 5, provisional until stage 8)
 
-macOS arm64, on `d265473`. "New" is Python 3.13.14 with FastAPI 0.170.1, httpx 0.29.0, `websockets` 17.4, gRPC 1.86.1, pubsub 2.44.1; "low" is Python 3.10.19 with FastAPI 0.115.0, httpx 0.27.0, `websockets` 13.0. Red output: `red/`. Mutations: `mutations.py`, `mutations.txt`: 44, each caught, and a control that passes; run again after the fixes of stages 6 and 7.
+macOS arm64, on `d265473`. "New" is Python 3.13.14 with FastAPI 0.170.1, httpx 0.29.0, `websockets` 17.4, gRPC 1.86.1, pubsub 2.44.1; "low" is Python 3.10.19 with FastAPI 0.115.0, httpx 0.27.0, `websockets` 13.0. Red output: `red/`. Mutations: `mutations.py`, `mutations.txt`: 47, each caught, and a control that passes; run again after the fixes of stages 6 and 7.
 
 | Rows | Seam | Tests | Measured coverage | Criterion | Uncovered, and why |
 |---|---|---|---|---|---|

@@ -79,8 +79,8 @@ _GRPC_PROXY_CANNOT_BE_USED = (
 # - an `@` in the path, which means that the login before it has a raw `/`;
 # - a query or a fragment: gRPC refuses some, and they are mostly a `?` or `#` in a password.
 _GRPC_PROXY_ADDRESS = re.compile(
-    r"http://(?:[^/?#]*@)?(?:\[[^\]@]*\]|[^\[\]:@/?#]+)"
-    r"(?::[ \t\r\n]*\+?(?P<port>[0-9]{1,20})[ \t\r\n]*)?(?:/[^?#@]*)?",
+    r"http://(?:[^/?#]*@)?(?:\[[0-9a-f:.]+(?:%[^\]@:]*)?\]|[^\[\]:@/?#%\s]+)"
+    r"(?::(?:[ \t\r\n\v\f]*\+?(?P<port>[0-9]{1,5})[ \t\r\n\v\f]*)?)?(?:/[^?#@]*)?",
     re.IGNORECASE,
 )
 

@@ -211,7 +211,7 @@ If you set `CANTUS_SERVE_AUTH_MODE=bearer` but forget to set `CANTUS_SERVE_BEARE
 
 ### A proxy or certificates that cannot be used {#proxy-or-certificates}
 
-`cantus serve` reads the proxy settings and `SSL_CERT_FILE` at every start, also without a channel, because it builds the HTTP client that the channels share. When they cannot be used, it prints one line and exits with status 1. The line does not repeat your setting, because the address of a proxy can hold a password. This goes for the client that cantus builds: when your registry or channel module builds an HTTP or model client of its own and that fails, Python shows its error in full, with whatever the library wrote into it. Version 0.7.2 and earlier print a long error report instead and exit with status 3.
+`cantus serve` reads the proxy settings and `SSL_CERT_FILE` at every start, also without a channel, because it builds the HTTP client that the channels share. When they cannot be used, it prints one line and exits with status 1. The line does not repeat your setting, because the address of a proxy can hold a password. Version 0.7.2 and earlier print a long error report instead and exit with status 3. All this goes for the client that cantus builds: when your registry or channel module builds an HTTP or model client of its own and that fails, the text of that library's error is shown, and it can hold the password, so read it before you share it.
 
 | Message | Common causes |
 | --- | --- |

@@ -211,7 +211,7 @@ export CANTUS_SERVE_DASHBOARD_REQUIRES_AUTH=false
 
 ### proxy 或憑證不能用時 {#proxy-or-certificates}
 
-`cantus serve` 每次啟動都會讀取 proxy 設定與 `SSL_CERT_FILE`，沒有 channel 時也一樣，因為它會建立各個 channel 共用的 HTTP client。設定不能用時，它會印出一行說明，然後以結束代碼 1 退出。這一行不會重複你設定的內容，因為 proxy 網址裡可能有密碼。這只適用於 cantus 自己建立的 client：如果你的 registry 或 channel 模組自己建立 HTTP 或模型的 client 而失敗，Python 會顯示完整的錯誤，包括那個套件寫進去的內容。0.7.2（含）以前的版本會印出一長串錯誤報告，結束代碼是 3。
+`cantus serve` 每次啟動都會讀取 proxy 設定與 `SSL_CERT_FILE`，沒有 channel 時也一樣，因為它會建立各個 channel 共用的 HTTP client。設定不能用時，它會印出一行說明，然後以結束代碼 1 退出。這一行不會重複你設定的內容，因為 proxy 網址裡可能有密碼。0.7.2（含）以前的版本會印出一長串錯誤報告，結束代碼是 3。以上只適用於 cantus 自己建立的 client：如果你的 registry 或 channel 模組自己建立 HTTP 或模型的 client 而失敗，會顯示那個套件的錯誤訊息，裡面可能有 proxy 的密碼，分享之前請先看過。
 
 | 訊息 | 常見原因 |
 | --- | --- |

@@ -15,7 +15,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### 🔄 變更 (Changed)
 
 - **Discord 連線錯誤的 log 只寫類型與代碼**，例如 `Discord Gateway unexpected error: ConnectionRefusedError (errno 61)`；憑證沒有通過驗證時，也會寫出原因。不再寫出套件原本的訊息。proxy 設定不能用時，改印一行說明。([#145])
-- Google Chat 遇到 gRPC 不能使用的 proxy 設定時，會警告一次，並且不經過 proxy 連線。多數情況下以前也是這樣連線；有兩種情況不同：網址是 `http://` 開頭、但主機或 port 不正確，或密碼裡的 `/` 沒有寫成 `%2F` 時，以前會一直連線失敗；網址後面接著 `?` 或 `#` 時，以前有些能用，現在一律略過，請刪掉那一段。([#145])
+- Google Chat 遇到 gRPC 不能使用的 proxy 設定時，會警告一次，並且不經過 proxy 連線。多數情況下以前也是這樣連線；有兩種情況不同：網址是 `http://` 開頭，但主機或 port 不正確時，以前會一直連線失敗，密碼裡的 `/`、`?`、`#` 沒有寫成 `%2F`、`%3F`、`%23` 時多半也是；主機與 port 後面還接著 `?`、`#`，或路徑裡有 `@` 時，以前有些能用，現在一律略過，請刪掉那一段。([#145])
 - Google Chat 連不到 Google 而取不到 access token 時，丟出的 `TransportError` 只說出原因的類型，不再附上原本的例外；某些 proxy 帳密以前會變成 `ValueError`。([#145])
 - **安裝頁改為建議 Python 3.13，指令也寫明版本：`uv venv --python 3.13`。** 沒有寫版本時，`uv` 可能選到更新的 Python，例如 3.15，而 `runtime` extra 在那裡裝不起來。3.10 以上仍然可以用（`runtime` 在 3.15 上、`openhands` 在 3.12 以外的版本上除外），用 3.10 到 3.12 跑起來的專案目前不必重做；但有些相依套件的安全修正不再支援 3.10，而且 v0.8.0 預計需要 3.12 以上。
 - **PyPI 上宣告支援的版本加上 Python 3.13。** 完整測試（Linux）、三個系統的安裝測試與相依套件稽核都已在 3.13 通過。3.14 與 3.15 也開始在 CI 上測試，但還沒有宣告支援。
@@ -26,7 +26,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### 🔒 安全性 (Security)
 
-- **`cantus serve` 與 channel 的訊息不再含有 proxy 網址裡的帳號與密碼**：包括 cantus 自己啟動失敗、Discord 的連線錯誤，以及使用 Google Chat 時 gRPC 直接印在終端機上的那一行（連到 Google 的 emulator 時除外）。0.7.2 列為已知問題。channel 的 `last_error` 仍保留套件原本的訊息，分享之前請先看過；你的模組自己建立 client 而失敗時，錯誤也會完整顯示。如果分享過這些內容，請換掉那個密碼。([#145])
+- **`cantus serve` 與 channel 的訊息不再含有 proxy 網址裡的帳號與密碼**：包括 cantus 建立自己的 HTTP client 失敗而無法啟動時、Discord 的連線錯誤，以及使用 Google Chat 時 gRPC 直接印在終端機上的那一行（連到 Google 的 emulator 時除外）。0.7.2 列為已知問題。channel 的 `last_error` 仍保留套件原本的訊息，分享之前請先看過；你的 registry 或 channel 模組自己建立 client 而失敗時，會顯示那個套件的錯誤訊息，也請先看過。如果分享過這些內容，請換掉那個密碼。([#145])
 - **channel 的 token 不再出現在錯誤與 log 裡**：以前，LINE 與 Discord 的 token 結尾多了換行或空白時，`send()` 的錯誤會寫出整個 token；自己把 log 開到 `INFO` 時，`httpx` 會寫出含有 Telegram bot token 或 Discord interaction token 的網址。如果分享過這種內容，請換掉 LINE 的 channel access token，或 Telegram、Discord 的 bot token。log 開到 `DEBUG` 時，套件仍會寫出 token，請不要分享。([#145])
 - **`serve` extra 要求 `h11>=0.16`。** 0.16.0 之前的 `h11` 有已公開的弱點 `CVE-2025-43859`。新安裝的環境本來就會裝到修正過的版本，但先裝過舊版 `h11` 的環境，加裝或升級 `cantus-agent[serve]` 時可能會留著它；現在會一併更新。用 `uv pip list` 或 `pip list` 可以查目前的版本。
 
