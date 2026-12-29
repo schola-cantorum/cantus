@@ -34,7 +34,7 @@ Cantus 是一套教學框架，主要為了教學生組裝 LLM agent。歡迎 is
 
 ## Pre-commit hook
 
-repo 附有 `.pre-commit-config.yaml`，其中的 `check-no-dev-paths` hook 會執行 `scripts/check_no_dev_paths.sh`，擋下開發環境家目錄的絕對路徑（`/Users/<name>`、`/home/<name>`），不讓它進入版控的檔案。CI（`.github/workflows/repo-hygiene.yml`）也會跑同一個檢查；在本機裝好 hook，就能在 commit 之前先發現：
+repo 附有 `.pre-commit-config.yaml`，其中的 `check-no-dev-paths` hook 會執行 `scripts/check_no_dev_paths.sh`，擋下含有個人家目錄的絕對路徑（`/Users/<name>`、`/home/<name>`），避免它們被 commit。CI（`.github/workflows/repo-hygiene.yml`）也會跑同一個檢查；在本機裝好 hook，就能在 commit 之前先發現：
 
 ```bash
 pip install pre-commit   # 或：uv tool install pre-commit

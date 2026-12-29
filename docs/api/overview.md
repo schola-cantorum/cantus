@@ -64,7 +64,7 @@ cantus can serve an agent over four messaging channels:
 
 ## Relationship to OpenHands, smolagents, and LangGraph
 
-- **OpenHands**: we keep the `Action` / `Observation` / `EventStream` design wholesale, and wrap the errors of tools, hooks and replies as observations, so they do not stop the loop. An exception from the model itself does.
+- **OpenHands**: we keep the `Action` / `Observation` / `EventStream` design wholesale, and wrap the errors of tools, hooks, arguments and model replies as observations, so they do not stop the loop. An exception from the model itself stops it.
 - **smolagents**: the decorator-first ergonomics come from here, but we do not adopt the CodeAgent approach of executing LLM-written code directly. We use explicit dispatch instead.
 - **LangGraph**: we skip the graph compilation step, but we keep the replay promise at the core. `Inspector(stream).replay()` reconstructs the full history at any point.
 

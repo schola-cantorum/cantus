@@ -29,7 +29,7 @@ When an agent calls the tool and the LLM passed `n="3"`, Pydantic turns it into 
 
 ## 2. Writing docstrings (Google style `Args:`)
 
-The first paragraph becomes the description. The `Args:` block is parsed by `parse_args_block` and stored in `_args_descriptions`, but it is not part of the args schema yet, so the LLM does not see it. It still helps the people who read your code:
+The first paragraph becomes the description. The `Args:` block is parsed by `parse_args_block` and stored in `_args_descriptions`, but it is not part of the args schema yet, so the LLM does not see it. It still helps the people who read your code. Write it like this:
 
 ```python
 @tool

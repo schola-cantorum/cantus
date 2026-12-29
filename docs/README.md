@@ -24,7 +24,7 @@ A table of contents for everything under `docs/`. New here? Start with the
 ## Core concepts
 
 - [Agent](site/core/agent.md) — the agent runtime loop
-- [Event stream](site/core/event-stream.md) — actions, observations, and persistence
+- [Event stream](site/core/event-stream.md) — actions, observations, and replay
 - [Inspector](site/core/inspector.md) — read-only runtime introspection
 
 ## Protocols

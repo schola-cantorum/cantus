@@ -25,11 +25,11 @@ print(search_book.spec_for_llm()["args_schema"])
 # lang.anyOf 包含 null
 ```
 
-由 agent 呼叫 tool、LLM 傳的是 `n="3"` 時，Pydantic 會把它轉成 `3`。傳 `n="abc"` 就轉不過去：tool 不會執行，LLM 會收到一個 `ToolErrorObservation`。只有 agent 會做這項檢查：你自己呼叫 `search_book(topic="tea", n="abc")` 時，tool 會直接拿那個字串去跑。
+agent 呼叫 tool 時，如果 LLM 傳來 `n="3"`，Pydantic 會把它轉成 `3`。傳來 `n="abc"` 就轉不過去：tool 不會執行，LLM 會收到一個 `ToolErrorObservation`。只有 agent 會做這項檢查：你自己呼叫 `search_book(topic="tea", n="abc")` 時，tool 會直接拿那個字串去跑。
 
 ## 2. Docstring 寫法（Google style `Args:`）
 
-第一段文字會被當成 description；`Args:` 這個 block 則由 `parse_args_block` 解析、存進 `_args_descriptions`，但目前還不在 args schema 裡，所以 LLM 看不到。對讀你程式碼的人來說，它還是有用：
+第一段文字會被當成 description；`Args:` 這個 block 則由 `parse_args_block` 解析、存進 `_args_descriptions`，但目前還不在 args schema 裡，所以 LLM 看不到。對讀你程式碼的人來說，它還是有用。寫法如下：
 
 ```python
 @tool

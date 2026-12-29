@@ -262,7 +262,7 @@ print(chat(agent, "How much is tea?"))
 
 `load_chat_model` 需要該 provider 的 extra 和一把 API key；[Quickstart（模型 API）](./quickstart-providers.md)列出八個 provider 各自的安裝指令、key 與 model spec，包含不需要 key 的本機後端。在 Colab 上，`mount_drive_and_load()` 回傳的就是可以直接交給 `Agent` 的 model handle；不過 Colab 目前暫停支援，而且在 Colab 上每一次有紀錄的執行，4-bit Gemma E2B 走預設 prompt 都沒有輸出，請先讀 [Colab 版 Quickstart](./quickstart.md) 開頭的說明。
 
-真正的模型會自己寫回覆，所以它會做出腳本從來不會做的事：點錯 tool、傳錯引數，或是什麼都沒回答。loop 會把這些情況各自變成一個 observation，讓模型在下一輪讀到。想知道一次 run 裡發生了什麼，需要 `run` 回傳的 state；上面的 `chat` 只交出回覆。所以再執行一次 agent，並重播這一次：
+真正的模型會自己寫回覆，所以它會做出腳本從來不會做的事：點錯 tool、傳錯引數，或是什麼都沒回答。loop 會把這些情況各自變成一個 observation，讓模型在下一輪讀到。想知道一次 run 裡發生了什麼，你需要 `run` 回傳的 state；上面的 `chat` 只回傳回覆的文字。下面的程式會再執行一次 agent，並重播這次執行的過程。它會再問模型一次，所以答案可能不同；它也沒有經過 `chat`，所以 prompt 裡不會有之前的對話：
 
 ```python
 from cantus import Inspector

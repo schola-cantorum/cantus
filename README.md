@@ -207,7 +207,7 @@ Two protocol kinds:
 
 Hook helpers (attached to one tool, not protocol kinds; they run when an agent calls that tool):
 
-- **Analyzer** — a tool's `pre_hook`: turns the arguments into a structured value before the tool runs. Use `@analyzer` or subclass `Analyzer`.
+- **Analyzer** — a tool's `pre_hook`: tidies or converts the arguments before the tool runs. Use `@analyzer` or subclass `Analyzer`.
 - **Validator** — a tool's `post_hook`: checks what the tool returned and gives back a `Result`; when it fails, the model sees your feedback instead of the value. Use `@validator` or subclass `Validator`.
 
 Workflows building block:

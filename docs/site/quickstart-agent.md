@@ -262,7 +262,7 @@ print(chat(agent, "How much is tea?"))
 
 `load_chat_model` needs the provider's extra and an API key; [Quickstart (Model APIs)](./quickstart-providers.md) lists the install command, key and model spec for each of the eight providers, including the local ones that need no key. On Colab, `mount_drive_and_load()` returns a model handle you can pass to `Agent` directly, but Colab support is paused, and in every recorded run there 4-bit Gemma E2B gave no output on the default prompt: read the notes at the top of the [Colab quickstart](./quickstart.md) first.
 
-A real model writes its own replies, so it can do what the script never did: call the wrong tool, pass a bad argument, or answer with nothing. The loop turns each of those into an observation the model reads on its next turn. To see what happened in a run, you need the state that `run` returns; `chat` above gives back only the reply. So run the agent once more and replay that run:
+A real model writes its own replies, so it can do what the script never did: call the wrong tool, pass a bad argument, or answer with nothing. The loop turns each of those into an observation the model reads on its next turn. To see what happened in a run, you need the state that `run` returns; `chat` above gives back only the reply. The code below runs the agent once more and replays that run. It asks the model again, so the answer can differ; and it does not go through `chat`, so the prompt holds no earlier turns:
 
 ```python
 from cantus import Inspector

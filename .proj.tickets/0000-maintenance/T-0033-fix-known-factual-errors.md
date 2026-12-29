@@ -2,7 +2,7 @@
 id: T-0033
 title: Fix the factual errors in the 'Known, not changed' lists of T-0018 and T-0020
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: []
 lightweight_reason: Documentation only; no change to cantus/ runtime behaviour or public API.
 ---
@@ -58,7 +58,7 @@ T-0018、T-0020 記為「已知、未改」的既有錯誤，事實性錯誤現�
   | `tips.md:28`, "raises" | **Fixed:** the LLM gets a `ToolErrorObservation`; only an agent checks. Run: `"3"` became `3`, `"abc"` gave the observation, and a direct call ran with `"abc"` |
   | `tips.md:32`, `Args:` descriptions | **Fixed:** not part of the args schema yet. Run: the schema above; `tool.py:138` is the only use |
   | `event-stream.md:39`, promised replay lines missing | **Fixed:** the expected output has them, and the page runner now checks them |
-  | `event-stream.md:73`, the same trace a week later | **Fixed:** the stream is in memory only; save the text of `replay()`. `event_stream.py:19-23` |
+  | `event-stream.md:73`, the same trace a week later | **Fixed:** the stream is in memory only, and a tool's result that is changed later shows changed. Run: a tool that returns one list twice; `agent.py:552`, `event_stream.py:44-47` |
   | `quickstart-agent.md:248`, the replay shows an older run | **Fixed:** `state = agent.run(…)` before the replay. `chat` keeps its `state` local |
   | `quickstart-agent.md:63`, `Args:` lines the model does not see | **Fixed:** one sentence says so |
   | zh-tw `channels/line.md:3`, `:9`, `:147`, `:152`; `channels/google-chat.md:125` | Channel pages, not touched here. T-0081 (PR 135) rewrote the `line.md` lines. The `google-chat.md` line is right in zh-tw (the command reads the subscription); the English page says "topic" and still does in PR 135: reported to the coordinating session |
@@ -71,7 +71,7 @@ T-0018、T-0020 記為「已知、未改」的既有錯誤，事實性錯誤現�
   | `llms.txt:123`, five Memory implementations | **Fixed:** four and a wrapper. `AutoMemory` is no `Memory` subclass (`memory_auto.py:109-124`) |
   | `llms.txt:152`, the prompt asks for one JSON object | Already fixed (T-0028) |
   | `llms.txt:214`, `@debug` output without `thought=` | **Fixed.** Run: `[debug] search_book thought='' args=[]/{"topic": "a"} result=…` |
-  | `cantus/protocols/debug.py:47` prints "registered" | Not changed: runtime output. The Debug page explains it (T-0032, FA-05) |
+  | `cantus/protocols/debug.py:47` prints "registered" | Not changed: runtime output, which `debug.md:33` explains; dropped by T-0032 (T-0018 FA-05) |
   | `cantus/core/agent.py:408-409`, comment about decoding under a grammar | Deferred to the OQ-015 epic |
   | `README.md:175`, Memory is "registered and dispatched" | **Fixed:** your own code reads and writes it. `Registry.KINDS` is `("tool",)` |
   | `README.md:182-183`, Analyzer and Validator run around the agent loop | **Fixed:** a tool's `pre_hook` and `post_hook`. `agent.py:503-550` |
@@ -87,10 +87,21 @@ T-0018、T-0020 記為「已知、未改」的既有錯誤，事實性錯誤現�
   | `CONTRIBUTING.zhTW.md:29` and the missing pre-commit section | **Fixed:** both follow the English page. `pyproject.toml` has `[tool.ruff.lint]` and no black |
   | banner image shows "Skill" | Not changed: a picture, which needs new artwork. It also shows "Workflow" and two "Validator" |
   | install smoke imports the source tree | Already fixed before 0.7.0 (T-0029) |
-  | the D1 lines ("skill" in two docstrings under `cantus/` and one in a test fixture) | The two under `cantus/` moved to T-0091; the fixture's line is dropped, no reader meets it |
+  | the D1 lines ("skill" in two docstrings under `cantus/` and one in a test fixture) | Not changed: T-0020's D1 decided that they stay, and the retrospective calls that settled |
 
 - **Sibling corrected with `core/agent.md:74`:** `overview.md:67` made the same promise ("an exception never
   escapes the loop"). The docstrings of `agent.py` and `observation.py` make it too: T-0091.
+  `docs/README.md:27` listed "persistence" for the EventStream page, which has none.
 - **Known and left:** `errors.md:49` advises raising `max_retries`, which changes nothing today
-  (`core/agent.md:64`). It is on neither list, and epic 0003's requirement already names it.
-- **Tests:** no test file changes, so there is no test plan. The page runner executes the corrected blocks.
+  (`core/agent.md:64`). It is on neither list: T-0091, point 9.
+- **Departure from the acceptance criterion.** It knows three marks. Some items were fixed by other tickets,
+  are gone, are not errors, or stand on pages that the coordinating session closed to this ticket
+  (desktop quickstart, channel, TUI and serve pages: T-0072, T-0076, T-0080, T-0081 and epic 0006 are changing
+  them). Those have marks of their own, with the reason. The pull request names this for the user.
+- **Order:** T-0032's pull request (138) lands first, because it brings T-0091 and T-0092.
+- **Stage 6:** `.proj.specs/0000-maintenance/reports/T-0033/stage6.md`.
+- **Tests:** no test file changes, so there is no test plan. The page runner executes the
+  corrected blocks and compares the two lines added to the EventStream page's expected output.
+- **Checks (2026-12-29, Python 3.13, macOS):** `tests/docs` 708 passed, 1 skipped; `npm run docs:build` passes;
+  `docs/api/` equals its generator's output. The full suite is left to CI. Stage 8 surface: the pages' Python
+  blocks run by the page runner with a scripted model, and the built site; no real model was called.

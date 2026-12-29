@@ -47,7 +47,7 @@ EventStream only accepts Action or Observation, got str
 
 ## The Action hierarchy
 
-Every `Action` is a `frozen` dataclass. Once it has run, it cannot be changed, so the stream stays a true history of what happened rather than a mutable scratchpad.
+Every `Action` is a `frozen` dataclass: its fields cannot be set again. The stream is meant as a history of what happened, not as a scratchpad.
 
 ```
 Action (base, thought: str)
@@ -72,4 +72,6 @@ Each Observation carries enough context for the LLM to understand what happened 
 
 ## Why frozen
 
-The fields of a frozen event cannot be set again after it is made, and `EventStream` has no method that changes or removes an event. So `Inspector(stream).replay()` prints the same trace each time you call it; when chasing a bug, the trace you stare at is the trace that actually ran. The stream is kept in memory only: it is gone when the program ends or the notebook restarts. To read it another day, save the text that `stream.replay()` returns to a file.
+The fields of a frozen event cannot be set again after it is made, and `EventStream` has no method that changes or removes an event. This guards against some accidental edits, not all: a list or dict inside an event can still be changed. The usual case is a tool's result, because the stream holds the very object that the tool returned. If your code changes that object later, `Inspector(stream).replay()` shows the changed value. To avoid that, let the tool return a copy (`copy.deepcopy` if it holds other lists or dicts).
+
+The stream is kept in memory only: it is gone when the program ends or the notebook restarts. To read it another day, save the trace to a file, as [Practical tips, section 6](../cookbook/tips.md) shows.

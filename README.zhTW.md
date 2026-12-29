@@ -207,7 +207,7 @@ print(getattr(final, "answer", final))
 
 Hook helper（掛在某個 tool 上，agent 呼叫那個 tool 時才執行；不屬於 protocol kind）：
 
-- **Analyzer** —— tool 的 `pre_hook`：在 tool 執行之前，把引數轉換成結構化的值。用 `@analyzer` 或繼承 `Analyzer`。
+- **Analyzer** —— tool 的 `pre_hook`：在 tool 執行之前，先整理或轉換引數。用 `@analyzer` 或繼承 `Analyzer`。
 - **Validator** —— tool 的 `post_hook`：檢查 tool 的回傳值，並回傳一個 `Result`；沒通過時，模型看到的是你的 feedback，不是那個值。用 `@validator` 或繼承 `Validator`。
 
 Workflows building block：
