@@ -63,3 +63,6 @@ Their fixes (`4457be6`) were read once more: no P0, no P1, 2 P2, both wording ("
 
 **Review of these fixes** (`c68cde7`; one fresh context): no P0, 1 P1, 4 P2, all fixed: the CHANGELOG could be read as if `runtime` worked nowhere, and left out `openhands`; the
 maintainer's duty had no source; the ADR did not say that the user's words were relayed; "can stay as it is" had no limit in time; a colon in `llms.txt` stood in the wrong place.
+
+**Second review of these fixes** (`add7a18`): no P0, no P1, 2 P2. ADR-0019's list of sources now names the maintainer's duty (not reviewed again: no shipped text on behaviour).
+Dropped: the CHANGELOG could also say that `pip` on 3.14 gives `runtime` an `outlines` that cannot be imported; cantus never imports it, 3.14 is not declared, and the ADR says it.

@@ -12,7 +12,7 @@ covered neither. The user decided six points on 2026-12-26 (`.proj.specs/_report
 stays supported" of 2026-12-23. The sixth asks for this principle, flexible on purpose.
 
 What is accepted is what the text gives a source for: the user's six points of 2026-12-26 and the answer of 2026-12-29 under "First use", and the committees'
-condition for declaring a version. A part that is marked *proposed* has no such source and is a suggestion until the user decides on it.
+condition for declaring a version and duty of the maintainer. A part that is marked *proposed* has no such source and is a suggestion until the user decides on it.
 
 ## Dropped and recommended (the user's sixth point)
 
