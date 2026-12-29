@@ -6,6 +6,10 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### 🔒 安全性 (Security)
+
+- **`serve` extra 要求 `h11>=0.16`。** 0.16.0 之前的 `h11` 有已公開的弱點 `CVE-2025-43859`。新安裝的環境本來就會裝到修正過的版本，但先裝過舊版 `h11` 的環境，加裝或升級 `cantus-agent[serve]` 時會原封不動地留著它；現在會一併更新。用 `uv pip list` 或 `pip list` 可以查目前的版本。
+
 ## 🐛 [0.7.2] - 2026-12-27
 
 > **0.7.2 是含破壞性變更的 patch release。** `cantus tui` 等待 server 時，按鍵照常有作用，可以切換分頁，也能按 `q` 離開（少數例外見「安全性」）；Discord bot 遇到重試也沒用的錯誤會停止並說明原因。升級前請注意：每個請求有 5 秒，每個回應最多 1 MiB，超過時會顯示錯誤；`--poll-interval` 至少要 0.01；使用 `cantus.tui` Python API 的程式可能要改。要改什麼，請看 [`MIGRATION_v0.7.1_to_v0.7.2.md`](docs/migrations/MIGRATION_v0.7.1_to_v0.7.2.md)；token 的注意事項在下面的「安全性」。

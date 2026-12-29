@@ -1,0 +1,81 @@
+# T-0072 mutations, 2026-12-29, commit 497baaa, Python 3.12.12, macOS: rows 1 to 8.
+# tests/test_guardrail_config.py and tests/test_distribution_config.py in a copy of the commit; each mutation alone, then undone.
+control | 91 passed in 1.38s
+1 suite: setup-python fixed to 3.12 | 1 failed, 90 passed in 1.48s
+    failed: test_the_suite_runs_on_every_python_and_only_the_newest_may_fail - AssertionError: assert '3.12' == '${{ matrix.python-version }}'
+1 suite: continue-on-error on the pytest step | 1 failed, 90 passed in 1.68s
+    failed: test_the_suite_runs_on_every_python_and_only_the_newest_may_fail - assert False
+1 suite: 3.14 may fail instead | 1 failed, 90 passed in 0.82s
+    failed: test_the_suite_runs_on_every_python_and_only_the_newest_may_fail - assert "${{ matrix.p... == '3.14' }}" == "${{ matrix.p... == '3.15' }}"
+1 suite: 3.15 may not fail | 1 failed, 90 passed in 0.74s
+    failed: test_the_suite_runs_on_every_python_and_only_the_newest_may_fail - KeyError: 'continue-on-error'
+2 minimum raised | 1 failed, 90 passed in 1.53s
+    failed: test_every_declared_python_is_tested_and_may_not_fail - AssertionError: assert '>=3.11' == '>=3.10'
+2 3.15 declared | 1 failed, 90 passed in 1.20s
+    failed: test_every_declared_python_is_tested_and_may_not_fail - AssertionError: assert {'3.10', '3.1...3.12', '3.15'} <= {'3.10', '3.1...3.13', '3.14'}
+2 3.10 dropped from the suite | 2 failed, 89 passed in 1.08s
+    failed: test_the_suite_runs_on_every_python_and_only_the_newest_may_fail - AssertionError: assert {'python-vers....14', '3.15']} == {'python-vers....14', '3.15']}
+    failed: test_every_declared_python_is_tested_and_may_not_fail - AssertionError: assert '>=3.10' == '>=3.11'
+3 smoke: setup-python fixed to 3.12 | 1 failed, 90 passed in 1.10s
+    failed: test_the_install_smoke_runs_on_both_pythons_on_three_systems - AssertionError: assert '3.12' == '${{ matrix.python }}'
+3 smoke: SMOKE_PYTHON fixed | 1 failed, 90 passed in 0.79s
+    failed: test_the_install_smoke_runs_on_both_pythons_on_three_systems - AssertionError: assert ['3.12'] == ['${{ steps.p...thon-path }}']
+3 smoke: 3.12 dropped | 1 failed, 90 passed in 1.03s
+    failed: test_the_install_smoke_runs_on_both_pythons_on_three_systems - AssertionError: assert {'os': ['ubun...on': ['3.13']} == {'os': ['ubun....12', '3.13']}
+3 audit: setup-python fixed to 3.12 | 1 failed, 90 passed in 0.85s
+    failed: test_the_audit_covers_both_pythons_and_audits_what_it_installed - AssertionError: assert '3.12' == '${{ matrix.python }}'
+3 audit: audits the runner's own pip-audit | 1 failed, 90 passed in 0.74s
+    failed: test_the_audit_covers_both_pythons_and_audits_what_it_installed - assert '"$AUDITED_PYTHON" -m pip_audit ' in 'read -r -a acked <<< "$GROUP_ACKNOWLEDGED"\ngroup_ignores=(
+3 audit: extras of mlx emptied on 3.13 | 1 failed, 90 passed in 1.13s
+    failed: test_the_audit_covers_both_pythons_and_audits_what_it_installed - AssertionError: the entries of 'mlx' differ
+3 audit: mlx on Linux | 1 failed, 90 passed in 0.79s
+    failed: test_the_audit_covers_both_pythons_and_audits_what_it_installed - AssertionError: assert [('main', '3....untu-latest')] == [('main', '3....untu-latest')]
+3 audit: mlx-lm not asked for | 1 failed, 90 passed in 0.71s
+    failed: test_the_audit_stops_when_the_interpreter_or_mlx_is_not_there - assert 0 != 0
+3 audit: version not compared | 1 failed, 90 passed in 0.66s
+    failed: test_the_audit_stops_when_the_interpreter_or_mlx_is_not_there - assert 0 != 0
+4 schedule: left out | 1 failed, 90 passed in 0.73s
+    failed: test_the_whole_suite_runs_every_week_with_the_newest_packages - AssertionError: test.yml runs on one schedule
+4 schedule: suite narrowed | 1 failed, 90 passed in 0.76s
+    failed: test_the_whole_suite_runs_every_week_with_the_newest_packages - AssertionError: assert ['pytest test... tests/serve'] == ['pytest']
+5 memory: on Linux | 1 failed, 90 passed in 0.75s
+    failed: test_the_memory_tests_run_on_macos_and_have_to_pass - AssertionError: assert 'ubuntu-latest' == 'macos-latest'
+5 memory: count not checked | 3 failed, 88 passed in 0.88s
+    failed: test_the_memory_job_counts_its_cases[one skipped] - AssertionError: 
+    failed: test_the_memory_job_counts_its_cases[one missing] - AssertionError: 
+    failed: test_the_memory_job_counts_its_cases[one more] - AssertionError: 
+5 memory: a case taken away | 1 failed, 90 passed in 1.00s
+    failed: test_the_memory_tests_run_on_macos_and_have_to_pass - AssertionError: assert {'CASES': 8} == {'CASES': 7}
+5 memory: the control renamed | 1 failed, 90 passed in 0.73s
+    failed: test_the_memory_tests_run_on_macos_and_have_to_pass - AssertionError: the job selects them by this word
+8 h11: bound removed | 1 failed, 90 passed in 0.73s
+    failed: test_serve_asks_for_an_h11_without_the_known_flaw - assert (0 == 1)
+8 h11: 0.15 allowed | 1 failed, 90 passed in 0.74s
+    failed: test_serve_asks_for_an_h11_without_the_known_flaw - AssertionError: assert not True
+6 cross-platform-install.yml: credentials kept (line removed) | 1 failed, 90 passed in 0.76s
+    failed: test_no_workflow_keeps_the_checkout_credentials[cross-platform-install.yml] - assert ['checkout: j...ials: false`'] == []
+7 cross-platform-install.yml: persist-credentials true | 1 failed, 90 passed in 0.77s
+    failed: test_no_workflow_keeps_the_checkout_credentials[cross-platform-install.yml] - assert ['checkout: j...ials: false`'] == []
+6 docs.yml: credentials kept (line removed) | 1 failed, 90 passed in 0.74s
+    failed: test_no_workflow_keeps_the_checkout_credentials[docs.yml] - assert ['checkout: j...ials: false`'] == []
+7 docs.yml: persist-credentials true | 1 failed, 90 passed in 0.75s
+    failed: test_no_workflow_keeps_the_checkout_credentials[docs.yml] - assert ['checkout: j...ials: false`'] == []
+6 release.yml: credentials kept (line removed) | 1 failed, 90 passed in 0.77s
+    failed: test_no_workflow_keeps_the_checkout_credentials[release.yml] - assert ['checkout: j...ials: false`'] == []
+7 release.yml: persist-credentials true | 1 failed, 90 passed in 0.75s
+    failed: test_no_workflow_keeps_the_checkout_credentials[release.yml] - assert ['checkout: j...ials: false`'] == []
+6 repo-hygiene.yml: credentials kept (line removed) | 1 failed, 90 passed in 0.73s
+    failed: test_no_workflow_keeps_the_checkout_credentials[repo-hygiene.yml] - assert ['checkout: j...ials: false`'] == []
+7 repo-hygiene.yml: persist-credentials true | 1 failed, 90 passed in 0.75s
+    failed: test_no_workflow_keeps_the_checkout_credentials[repo-hygiene.yml] - assert ['checkout: j...ials: false`'] == []
+6 supply-chain.yml: credentials kept (line removed) | 1 failed, 90 passed in 0.74s
+    failed: test_no_workflow_keeps_the_checkout_credentials[supply-chain.yml] - assert ['checkout: j...ials: false`'] == []
+7 supply-chain.yml: persist-credentials true | 1 failed, 90 passed in 0.74s
+    failed: test_no_workflow_keeps_the_checkout_credentials[supply-chain.yml] - assert ['checkout: j...ials: false`'] == []
+6 test.yml: credentials kept (line removed) | 2 failed, 89 passed in 0.74s
+    failed: test_test_workflow_satisfies_the_execution_context_controls - assert ['checkout: j...ials: false`'] == []
+    failed: test_no_workflow_keeps_the_checkout_credentials[test.yml] - assert ['checkout: j...ials: false`'] == []
+7 test.yml: persist-credentials true | 2 failed, 89 passed in 0.74s
+    failed: test_test_workflow_satisfies_the_execution_context_controls - assert ['checkout: j...ials: false`'] == []
+    failed: test_no_workflow_keeps_the_checkout_credentials[test.yml] - assert ['checkout: j...ials: false`'] == []
+not as expected: 0

@@ -62,10 +62,13 @@ What stays with the user (workflow.md, stage 5): the merge, and whether the inst
    reads the draft first: an ADR is one of its gates. It says:
    - a version that upstream has ended leaves in the next minor release at the latest; v0.8.0's minimum of 3.12 and `outlines`
      leaving `runtime` are decided, not done;
-   - a version is declared after the suite on Linux, the smoke on three systems and the audit have passed on it;
+   - a version is declared after the suite on Linux, the smoke on three systems and the audit have passed on it, and `runtime` installs with `pip` and with
+     `uv` and can be imported (added after the challenger's reading: the first three alone would pass 3.14, whose `outlines` cannot be imported with `pip`);
+   - it stays `proposed` until the user has answered the question about the term;
    - the recommendation follows Colab after CI and a real run, and does not **change** during a term. The pages recommend
      "3.11 or newer" today, so naming 3.13 changes a recommendation (*settlement:* the second version called it the first time a version is named). It takes
-     nothing away: 3.10 to 3.12 keep working. Four of five members read point 4 of the same decision as allowing this one during a term, one does not.
+     nothing away: 3.10 to 3.12 keep working. Four of five members read point 4 of the same decision as allowing this one during a term, one does not;
+     three of the four gave as their reason that a version is named for the first time, which is not so. The user is told the question, not that count.
      **Either way the user is asked, when the merge of the pages is asked for: now, or after the term.** The question says that
      this changes a recommendation, that 0.7.2 can rarely crash on leaving `cantus tui` on Linux with 3.13, and whether T-0080's repair is released;
    - while Colab support is paused, the recommendation stays at 3.13, the version Colab ran on 2026-12-26, and does not follow Colab. The real
@@ -108,6 +111,7 @@ Row 9 of the first version (`HEAD`) is in T-0084.
 - `serve` added to an environment with `h11` 0.14.0, from the built wheel: 0.16.0 or later afterwards; `cantus serve` answers on loopback.
 - The three quickstarts typed from an empty folder on macOS as the page says, with 3.13; the one for model APIs, which the README
   names first, as far as it goes without a real key. Windows and Linux by hand: not possible here, and named as such.
+- `runtime` installed with `pip` and with `uv` on 3.13, and `outlines` imported (ADR-0019), before 3.13 is declared.
 - The README's `runtime` command as printed, on 3.15, before the sentence about it is written.
 - The weekly run itself cannot be seen before the merge: a schedule runs from `main` only.
 
