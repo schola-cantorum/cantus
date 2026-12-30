@@ -1,0 +1,10 @@
+Paths replaced by words afterwards (T-0094).
+== low
+starlette 0.38.6 an ordinary path 415 -
+starlette 0.38.6 a pattern 200 RAN
+== floor
+starlette 0.40.0 an ordinary path 415 -
+starlette 0.40.0 a pattern 404 -
+== new
+starlette 1.11.2 an ordinary path 415 -
+starlette 1.11.2 a pattern 404 -

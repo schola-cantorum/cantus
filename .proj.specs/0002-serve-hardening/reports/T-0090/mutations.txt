@@ -1,0 +1,69 @@
+commit 3ca7e4d Python 3.13.14 fastapi 0.170.1 starlette 1.11.2
+passes   control: 421 passed, 467 warnings in 29.42s
+killed   the old rule: 83 failed, 338 passed, 269 warnings in 14.94s
+           test_a_channels_route_of_another_class_does_not_open_a_wider_route
+           test_a_middleware_that_turns_head_into_get_does_not_lead_past_the_checks
+           test_head_beside_a_wider_get_route_is_checked
+           test_head_for_a_channels_own_get_route_is_exempt_behind_a_wider_post_route
+           test_head_is_checked_when_one_included_router_holds_both_routes
+           test_head_is_checked_when_the_app_is_mounted_in_another_application
+           test_head_on_a_shipped_channel_is_checked_beside_a_wider_get_route
+           test_the_guard_agrees_with_the_route_that_runs_for_every_method
+           test_the_guard_agrees_with_the_route_that_runs_in_random_applications
+killed   the old rule at the top level only: 86 failed, 335 passed, 268 warnings in 9.90s
+           test_a_channel_that_takes_head_is_exempt_behind_a_wider_get_route
+           test_a_channels_route_of_another_class_does_not_open_a_wider_route
+           test_a_middleware_that_turns_head_into_get_does_not_lead_past_the_checks
+           test_head_beside_a_wider_get_route_is_checked
+           test_head_beside_a_wider_starlette_route_is_checked
+           test_head_for_a_channels_own_get_route_is_exempt_behind_a_wider_post_route
+           test_head_is_checked_when_the_app_is_mounted_in_another_application
+           test_head_on_a_shipped_channel_is_checked_beside_a_wider_get_route
+           test_the_guard_agrees_with_the_route_that_runs_for_every_method
+           test_the_guard_agrees_with_the_route_that_runs_in_random_applications
+killed   the old rule in an included router only: 7 failed, 414 passed, 269 warnings in 10.48s
+           test_head_is_checked_when_one_included_router_holds_both_routes
+           test_the_guard_agrees_with_the_route_that_runs_in_random_applications
+killed   every method looked up again as GET: 1 failed, 420 passed, 463 warnings in 22.26s
+           test_a_preflight_for_a_channel_is_checked_when_routing_would_pick_another_route
+killed   a GET route before one that takes HEAD: 34 failed, 387 passed, 268 warnings in 9.00s
+           test_a_channel_that_takes_head_is_exempt_behind_a_wider_get_route
+           test_a_channels_route_of_another_class_does_not_open_a_wider_route
+           test_a_channels_route_that_declines_head_does_not_open_a_frontend
+           test_a_channels_route_that_declines_head_does_not_open_a_wider_route
+           test_the_guard_agrees_with_the_route_that_runs_in_random_applications
+killed   a route that declined counts: 28 failed, 393 passed, 463 warnings in 18.20s
+           test_a_channels_route_that_declines_head_does_not_open_a_frontend
+           test_a_channels_route_that_declines_head_does_not_open_a_wider_route
+           test_a_preflight_for_a_channel_is_checked_when_routing_would_pick_another_route
+           test_head_on_a_shipped_channel_alone_gets_its_405
+           test_the_wrong_method_on_a_channel_path_gets_the_channels_405
+killed   the class does not count: 12 failed, 409 passed, 467 warnings in 20.95s
+           test_a_channels_route_of_another_class_does_not_open_a_wider_route
+killed   no fallback to the first partial match: 10 failed, 411 passed, 463 warnings in 22.92s
+           test_a_preflight_for_a_channel_is_checked_when_routing_would_pick_another_route
+           test_head_on_a_shipped_channel_alone_gets_its_405
+           test_the_wrong_method_on_a_channel_path_gets_the_channels_405
+killed   the last partial match: 4 failed, 417 passed, 463 warnings in 21.45s
+           test_a_preflight_for_a_channel_is_checked_when_routing_would_pick_another_route
+           test_the_wrong_method_on_a_channel_path_gets_the_channels_405
+killed   an included router cannot answer: 28 failed, 393 passed, 270 warnings in 18.96s
+           test_head_beside_a_wider_get_route_is_checked
+           test_head_for_a_channels_own_get_route_is_exempt_behind_a_wider_post_route
+           test_the_guard_agrees_with_the_route_that_runs_in_random_applications
+killed   the original route is not looked at: 7 failed, 414 passed, 269 warnings in 22.21s
+           test_head_is_checked_when_one_included_router_holds_both_routes
+           test_the_guard_agrees_with_the_route_that_runs_in_random_applications
+killed   a partial match before a full one: 19 failed, 402 passed, 267 warnings in 23.50s
+           test_a_channel_that_takes_head_is_exempt_behind_a_wider_get_route
+           test_a_preflight_for_a_channel_is_checked_when_routing_would_pick_another_route
+           test_a_students_route_on_a_channel_path_with_another_method_is_checked
+           test_head_beside_a_wider_starlette_route_is_checked
+           test_the_guard_agrees_with_the_route_that_really_runs
+           test_the_guard_agrees_with_the_route_that_runs_for_every_method
+           test_the_guard_agrees_with_the_route_that_runs_in_random_applications
+killed   a partial match shows a credential: 1 failed, 420 passed, 467 warnings in 35.65s
+           test_a_relayed_head_without_a_credential_runs_no_open_route
+killed   exempt when a matcher raises: 9 failed, 412 passed, 467 warnings in 25.57s
+           test_a_route_that_cannot_be_placed_is_checked
+           test_head_is_checked_when_the_second_look_fails

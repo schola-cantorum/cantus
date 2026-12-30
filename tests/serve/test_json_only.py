@@ -363,3 +363,18 @@ def test_student_middleware_added_after_serve_never_sees_an_origin_or_media_type
 
     assert statuses == [403, 415, 200]
     assert seen == ["application/json"]
+
+
+def test_a_root_path_is_read_literally_by_the_guard_and_by_routing():
+    """A `.` in it stands for itself only, so the guard and routing see the same Tool call (T-0094)."""
+    from fastapi.testclient import TestClient
+
+    app, calls = _recording_app()
+    client = TestClient(app, base_url=LOOPBACK, root_path="/api/v1.0")
+    plain = {"content-type": "text/plain"}
+
+    under = client.post(f"{LOOPBACK}/api/v1.0/tools/add", content=BODY, headers=plain)
+    beside = client.post(f"{LOOPBACK}/api/v1x0/tools/add", content=BODY, headers=plain)
+
+    assert (under.status_code, beside.status_code) == (415, 404)
+    assert calls == []

@@ -187,6 +187,16 @@ def test_dunder_version_aligned_with_pyproject() -> None:
     )
 
 
+def test_serve_asks_for_a_starlette_that_reads_a_root_path_literally() -> None:
+    """Up to 0.39.0 it is a regular expression there, and the request guard reads it literally (T-0094)."""
+    serve = _load_pyproject()["project"]["optional-dependencies"]["serve"]
+    starlette = [r for r in map(Requirement, serve) if r.name == "starlette"]
+
+    assert len(starlette) == 1 and starlette[0].marker is None
+    assert not starlette[0].specifier.contains("0.39.2")
+    assert starlette[0].specifier.contains("0.40.0") and starlette[0].specifier.contains("9.0")
+
+
 def test_serve_asks_for_an_h11_without_the_known_flaw() -> None:
     """uvicorn accepts older ones, so an old environment kept an h11 with CVE-2025-43859 (T-0072)."""
     serve = _load_pyproject()["project"]["optional-dependencies"]["serve"]
