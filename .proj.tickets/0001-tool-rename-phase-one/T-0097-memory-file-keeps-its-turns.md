@@ -62,3 +62,4 @@ conversion. A CHANGELOG entry under 安全性. Three facts of `str_replace` get 
   and records, nothing under `cantus/`.
 - **To be named when the merge is asked for:** what stays wrong, the points that the user was told of after the acceptance (above), and that no CI job runs these tests on Windows.
 - **2026-12-30, by the decision of the user** (「都照建議」, relayed by the coordinating session): T-0090, T-0094 and T-0097 land together on the release day of 0.7.3, 2026-12-30, as one pull request, from the branch `tickets/T-0097/three-security-fixes`. Until then they were kept on local branches; the commits that the records name were there and are not in the history of this repository.
+- 2026-12-30: pull request https://github.com/schola-cantorum/cantus/pull/159. The user said yes to making the fixes public on the same day (「開始發佈，三項檢查都沒問題」, 「今晚就發」); the merge is a question of its own.
