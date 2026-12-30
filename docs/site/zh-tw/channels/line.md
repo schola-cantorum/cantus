@@ -3,7 +3,7 @@
 這份教學帶你從零開始，做出一個 LINE 官方帳號：你說什麼，它就照樣回什麼。開始之前，請先做完[桌面版 quickstart](../quickstart-desktop.md)，並在終端機裡啟用它建立的環境。
 
 ::: warning 這是過渡的寫法
-cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。它不會決定要回什麼：處理訊息是你自己寫的程式，全部放在 `bot.py` 這一個檔案裡。這種啟動方式適用於 cantus 0.7.2。之後的版本可能會換一種做法，這一頁不對此做任何保證。
+cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。它不會決定要回什麼：處理訊息是你自己寫的程式，全部放在 `bot.py` 這一個檔案裡。這種啟動方式適用於 cantus 0.7.2 與 0.7.3。之後的版本可能會換一種做法，這一頁不對此做任何保證。
 
 這個腳本在 macOS 與 Linux 上試過，對象是同一台電腦上的假 LINE，沒有連過真正的 LINE；也沒有在 Windows 上試過。
 :::
@@ -148,7 +148,7 @@ bearer auth 管不到 `POST /channels/line`：這個路由自己檢查 LINE 的 
 
 ## 5. 用 `curl` 自我測試
 
-先確認自己這一側沒問題，再接上 LINE。開第二個終端機，把 `CANTUS_SERVE_CHANNEL_LINE_SECRET` 設成和第 2 步相同的值；bot 繼續在第一個終端機裡跑：
+先確認自己這一側沒問題，再接上 LINE。開第二個終端機，把 `CANTUS_SERVE_CHANNEL_LINE_SECRET` 設成和第 2 步相同的值；bot 繼續在第一個終端機裡跑。電腦和別人共用時，執行這些指令的當下，別人可能看得到 channel secret：請跳過這一步，改用第 7 步的 **Verify**。
 
 ```bash
 SECRET="$CANTUS_SERVE_CHANNEL_LINE_SECRET"
@@ -167,7 +167,7 @@ curl -i -X POST http://127.0.0.1:8765/channels/line \
 
 ## 6. 開 Cloudflare Tunnel
 
-**開之前先讀這一段。** tunnel 公開的是整個 server，知道 URL 的人都能對它送出請求。已知問題，cantus 0.7.2 也還有：server 會先收完整個請求，才檢查簽章，而且沒有大小上限。所以知道 URL 的人不需要你的 token，也不需要 channel secret，就能讓你的電腦佔用大量記憶體；也可能讓 server 停住。這件事 auth 擋不住（見[說明](../protocols/serve.md#fail-fast-on-a-missing-token)；經過 tunnel 的情況沒有實測）。所以要用的時候才開 tunnel，下課之後就按 Ctrl-C 把它關掉。
+**開之前先讀這一段。** tunnel 公開的是整個 server，知道 URL 的人都能對它送出請求。已知問題，cantus 0.7.3 也還有：server 會先收完整個請求，才檢查簽章，而且沒有大小上限。所以知道 URL 的人不需要你的 token，也不需要 channel secret，就能讓你的電腦佔用大量記憶體；也可能讓 server 停住。這件事 auth 擋不住（見[說明](../protocols/serve.md#fail-fast-on-a-missing-token)；經過 tunnel 的情況沒有實測）。所以要用的時候才開 tunnel，下課之後就按 Ctrl-C 把它關掉。
 
 ```bash
 cloudflared tunnel --url http://127.0.0.1:8765
@@ -209,5 +209,6 @@ tunnel 連到的是那個 port，不是你的 bot。bot 沒有在跑的時候，
 ## 下一步
 
 - 讓你自己的 agent 來寫回覆：在 `answer()` 裡呼叫它。怎麼做一個 agent，見[組 Agent](../quickstart-agent.md)；那一頁有一個函式也叫 `answer`，請把其中一個改名。bot 一次只處理一則訊息，所以 agent 慢的話，下一個人就要等。
-- 你不會交給陌生人使用的 Tool，就不要給這個 agent。能傳訊息給 bot 的人，決定了 agent 會讀到什麼，也可能用話術讓它使用手上的 Tool。所以，會讀你自己的檔案、會刪除東西或會花錢的 Tool，都不要放。
+- 不要直接照抄那一頁的 `chat()`。它讓所有人共用一份記憶，所以一個人傳給 bot 的話，會出現在下一個人的 prompt 裡。不用記憶時，寫 `state = agent.run(text)`，再回傳 `getattr(state.stream[-1], "answer", "我找不到答案。")`。或讓每個人各有一份記憶，用 dict 把每個人的 id 對應到一個 `ShortTermMemory`：讓 `handle()` 也把是誰傳的交給你的程式，也就是 `event["source"]["userId"]`。
+- 你不會交給陌生人使用的 Tool，就不要給這個 agent。能傳訊息給 bot 的人，決定了 agent 會讀到什麼，也可能用話術讓它使用手上的 Tool。所以，會讀你自己的檔案、會刪除東西或會花錢的 Tool，都不要放。每一則訊息都會讓 agent 呼叫模型，最多八次。用付費的模型時，請在供應商的帳號設定花費上限（[最多可能花多少](../model-providers.md#回答被截斷時)）。
 - 接一個 Telegram bot：看 [Telegram](./telegram.md)。

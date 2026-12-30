@@ -4,8 +4,8 @@
 
 ## Versioning
 
-- Current release: `v0.7.2` (PyPI name `cantus-agent`, import name `cantus`). Install with `pip install cantus-agent==0.7.2` (in an environment made by `uv venv --python 3.13`: `uv pip install cantus-agent==0.7.2`; Python 3.13 is recommended, 3.10 or newer works); add extras as needed: `cantus-agent[runtime]` (local Gemma 4 loader; use Python 3.13 or older: on 3.15 it does not install, on 3.14 only with `uv`, not with plain `pip` (tried on macOS)), `cantus-agent[providers]` (openai + anthropic + google + groq), `cantus-agent[serve]` (FastAPI server + channels), `cantus-agent[tui]` (terminal dashboard).
-- Git install: `pip install git+https://github.com/schola-cantorum/cantus@v0.7.2`.
+- Current release: `v0.7.3` (PyPI name `cantus-agent`, import name `cantus`). Install with `pip install cantus-agent==0.7.3` (in an environment made by `uv venv --python 3.13`: `uv pip install cantus-agent==0.7.3`; Python 3.13 is recommended, 3.10 or newer works); add extras as needed: `cantus-agent[runtime]` (local Gemma 4 loader; use Python 3.13 or older: on 3.15 it does not install, on 3.14 only with `uv`, not with plain `pip` (tried on macOS)), `cantus-agent[providers]` (openai + anthropic + google + groq), `cantus-agent[serve]` (FastAPI server + channels), `cantus-agent[tui]` (terminal dashboard).
+- Git install: `pip install git+https://github.com/schola-cantorum/cantus@v0.7.3`.
 - Colab support is paused: versions after 0.7.1 are not supported there for now, so Colab users stay on `cantus-agent==0.7.1`, which gets no later fixes, security fixes included. Do not expect local Gemma to answer there: 4-bit E2B gave no output on the default prompt in every recorded run, and E4B was never run (OQ-015, below). Suggest running cantus on the user's own computer instead, with a model API or a local model.
 - Notebooks (Colab, pinned to 0.7.1): open `notebooks/task_template.ipynb` in Colab via `https://colab.research.google.com/github/schola-cantorum/cantus/blob/v0.7.1/notebooks/task_template.ipynb`. The companion `notebooks/admin_setup.ipynb` mirrors Gemma 4 weights to Drive once per installation.
 

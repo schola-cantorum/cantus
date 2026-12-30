@@ -3,7 +3,7 @@
 This walkthrough takes you from zero to a Telegram bot that echoes what people write to it. The flow mirrors the [LINE cookbook](./line.md), with one difference: Telegram does not sign requests with HMAC. Instead, it sends back the `secret_token` you choose at `setWebhook` time, and cantus compares that header for equality. It assumes that you have worked through the [desktop quickstart](../quickstart-desktop.md) and that its environment is active in your terminal.
 
 ::: warning An interim way
-cantus receives the messages, keeps them in a queue and sends your replies. It never decides what to say: handling the messages is your own code, in one file, `bot.py`. This way of starting it works with cantus 0.7.2. A later version may do it differently, and this page makes no promise about that.
+cantus receives the messages, keeps them in a queue and sends your replies. It never decides what to say: handling the messages is your own code, in one file, `bot.py`. This way of starting it works with cantus 0.7.2 and 0.7.3. A later version may do it differently, and this page makes no promise about that.
 
 The script was tried on macOS and Linux against a stand-in for Telegram on the same computer, not against Telegram itself. It was not tried on Windows.
 :::
@@ -139,7 +139,7 @@ Bearer auth does not apply to `POST /channels/telegram`: that route checks the `
 
 ## 5. Self-test with `curl`
 
-Check your side before you involve Telegram. Open a second terminal and set `CANTUS_SERVE_CHANNEL_TELEGRAM_SECRET_TOKEN` there to the same value as in step 2; the bot keeps running in the first one:
+Check your side before you involve Telegram. Open a second terminal and set `CANTUS_SERVE_CHANNEL_TELEGRAM_SECRET_TOKEN` there to the same value as in step 2; the bot keeps running in the first one. On a computer that you share, others can see the secret token while the command runs, so skip this step there.
 
 ```bash
 curl -i -X POST http://127.0.0.1:8765/channels/telegram \
@@ -150,11 +150,11 @@ curl -i -X POST http://127.0.0.1:8765/channels/telegram \
 
 You should get `HTTP/1.1 200 OK` with the body `{"ok":true}`. With a wrong secret token you get `HTTP/1.1 401 Unauthorized` and `{"detail":"Authentication required"}` instead.
 
-The request carries no message on purpose. The bot is running, so it would answer a made-up message for real: it would send a reply to a made-up chat to Telegram.
+The request carries no message on purpose. The bot is running, so it would answer a made-up message for real: it would send Telegram a reply for a chat that does not exist.
 
 ## 6. Open a Cloudflare Tunnel
 
-**Read this first.** The tunnel publishes your whole server, and anyone who learns the URL can send requests to it. Telegram proves itself with your `secret_token` header. cantus checks that header before it reads the rest of the request, so it refuses a stranger's message without reading it. Known issue, still there in cantus 0.7.2: without any token, someone who knows the URL may be able to stall the server or make your computer hold a lot of memory. Authentication does not stop this ([details](../protocols/serve.md#fail-fast-on-a-missing-token); not tested through a tunnel). So open the tunnel only while you use it, and close it with Ctrl-C after class.
+**Read this first.** The tunnel publishes your whole server, and anyone who learns the URL can send requests to it. Telegram proves itself with your `secret_token` header. cantus checks that header before it reads the rest of the request, so it refuses a stranger's message without reading it. Known issue, still there in cantus 0.7.3: without any token, someone who knows the URL may be able to stall the server or make your computer hold a lot of memory. Authentication does not stop this ([details](../protocols/serve.md#fail-fast-on-a-missing-token); not tested through a tunnel). So open the tunnel only while you use it, and close it with Ctrl-C after class.
 
 ```bash
 cloudflared tunnel --url http://127.0.0.1:8765
@@ -207,5 +207,6 @@ To restart less often, let the bot run and open another terminal. Go to the fold
 ## Next steps
 
 - Let your own agent write the reply: call it in `answer()`. [Build an agent](../quickstart-agent.md) shows how to make one; that page has a function that is also called `answer`, so rename one of the two. The bot answers one message at a time, so a slow agent makes the next user wait.
-- Give that agent no Tool that you would not hand to a stranger. Whoever may write to the bot decides what the agent reads, and can try to talk it into using its Tools. So leave out a Tool that reads your own files, deletes something or costs money.
+- Do not take over the `chat()` of that page as it is. It keeps one memory for everybody, so what one person writes to your bot stands in the prompt for the next person. Without a memory, write `state = agent.run(text)` and return `getattr(state.stream[-1], "answer", "I found no answer.")`. Or keep a memory for each person, in a dict from the person's id to a `ShortTermMemory`: let `handle()` also hand over who wrote, `message["from"]["id"]`.
+- Give that agent no Tool that you would not hand to a stranger. Whoever may write to the bot decides what the agent reads, and can try to talk it into using its Tools. So leave out a Tool that reads your own files, deletes something or costs money. Each message also makes your agent call the model, up to eight times. If you pay for the model, set a spending limit in your account at the provider ([how much it can be](../model-providers.md#when-an-answer-is-cut-off)).
 - Connect LINE: [LINE cookbook](./line.md).

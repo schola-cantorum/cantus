@@ -77,6 +77,20 @@ These need something more unusual:
 - A later Textual 8.x may make its crash report in another way, and then a report could show variables, the token
   among them. Textual 8.2.8 does not. Users of Python 3.10 and 3.11 may not get a repair.
 
+**Known issues of 0.7.2 that 0.7.3 still has.**
+
+- With a SOCKS proxy the dashboard can still crash when the connection breaks, also with `socksio` installed. From 0.7.3 on that
+  concerns a server on another computer only.
+- On Python 3.10.0 to 3.10.6 a hostile server can still stop the keys for about 10 seconds at a time. Use a newer Python.
+- A run with very large steps can still slow the server down for everybody.
+- Outside the dashboard: `h11` can stall `cantus serve` or make it hold a lot of memory, without a token; the LINE and Discord
+  channels read a webhook request of any size before they check it; and some optional packages have known weaknesses, more of them on
+  Python 3.10. The [serve page](../site/protocols/serve.md) describes the first two, the [changelog](../../CHANGELOG.md) all of them.
+- A Discord bot can still be offline without a message, when Discord accepts the connection and then sends nothing, or asks for a new
+  connection each time the bot has continued its session: start cantus again. A single event of more than 16 MiB still does not get through.
+- On Colab, 4-bit Gemma E2B gave no output with the default prompt in any recorded run. 0.7.3 was not run there; stay on 0.7.1. A Tool
+  that is called over HTTP still skips `validate_args`, `pre_hook` and `post_hook`.
+
 **What was not tried.**
 
 The command `cantus tui` with these changes was not run on Windows; there only the client was tested. Not tried
@@ -238,7 +252,7 @@ If you used a proxy for your own address on purpose, such as `ssh -D` to reach a
 it is passed over, and no option brings it back. To reach a server at the other end of `ssh`, forward its port with
 `ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1:8765 you@machine` and open `http://127.0.0.1:8765`. The option and the
 first `127.0.0.1` make `ssh` stop when another program already has `127.0.0.1` with that port. Without one of them `ssh` only warns, and that
-program gets your token. Do this only with a computer that nobody else uses. Leave the dashboard before you close `ssh`, and at once
+program gets your token. Do this only with a computer that nobody else uses, and keep authentication on at the server. Leave the dashboard before you close `ssh`, and at once
 when Health shows `down`, because `ssh` can end by itself. The dashboard refreshes by itself, so if you are not sure whether the token was
 sent, set a new one.
 
@@ -273,7 +287,8 @@ token is masked too: with the token `12345678`, `9123456789` is drawn `9***9`.
 
 Not masked are a shorter token, and one that the server split, shortened, wrote in a different case or encoded. In the message of a library and
 in a crash report the token is also found as Python quotes it and as it is written into a URL. What widgets or a client of your own show
-is not masked. The TUI page [lists the exceptions](../site/tui.md#when-a-server-sends-your-token-back).
+is not masked. The TUI page [lists the exceptions](../site/tui.md#when-a-server-sends-your-token-back). A user name and password in `--url`
+are not masked either.
 
 ### A crash report says less, and in another form (C8)
 

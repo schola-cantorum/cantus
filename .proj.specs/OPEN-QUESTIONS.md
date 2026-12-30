@@ -1296,6 +1296,12 @@ session's table said 「不算 K9 要重新檢視的情況：它說的是由代�
 
 **K10, accepted again on 2026-12-29.** T-0081's LINE and Telegram pages (on its branch then) show how to run the student's worker in one process with the server, so the first half of the condition is read as met. The user has seen the risk again: a route that a student adds without `require_auth` can be reached from outside. Row of a table: 「bot 程式和 server 一起執行的風險（K10），重新看過後繼續接受」; answer 「核准合入，九題都照建議」 (relayed by the coordinating session; the question is in T-0079). Readers learn of it on those two pages. That half opens again when cantus offers another way, at the latest when OQ-011's epic starts; the second half stays as it was. The wording of the condition is the record's.
 
+**Read again for release 0.7.3** (2026-12-30, T-0101), every row, by a fresh reviewer that only read, and ran nothing.
+
+- **K9:** 0.7.3 advises `ssh -L`, a relay that adds no header, on the TUI page, in the guide, in the CHANGELOG and on the serve page, and none of the four said that the server keeps authentication on. T-0101 added it to each. By the reading above K9 does not reopen.
+- **K10:** the Discord page has the same `bot.py` since T-0081. It tells nobody to open a tunnel, so the second half does not hold.
+- **K5:** met and read again already, below. K8: by the letter only, as confirmed on 2026-12-23. The other rows: no condition holds. That no issue reports a placeholder token (K12) was not looked up.
+
 **K12.** It has happened at least when:
 
 1. a ticket or a change makes `serve()` or `cantus serve` limit failed credentials or generate a token;
@@ -1368,8 +1374,10 @@ review covers the diff since the last tag and does not mention open questions.
 **18 to 23.** The coordinating session asked on 2026-12-30, among other points: 「接受六種剩下的風險，其中四種開 T-0100 寫進頁面。」, with 「都照建議嗎？」 at the end. Answer: 「都照建議」. The six were described to the user in the zh-TW part of the chain analysis; the column "Reopens when" was not shown.
 The user was also asked whether anybody in a class reaches a shared computer by `ssh`, and told that silence is taken as no. They did not speak of it, so 19 rests on that reading. T-0100 wrote 18, 19 and 21 into the TUI page, the guide and the CHANGELOG, and 20 into the guide, the CHANGELOG and the bot pages; the TUI page had the general case of 20 already. 22 and 23 stood on the TUI page and in the guide already.
 
-**The tunnel at a restart: not accepted when this was written; the user is asked with the merge of T-0100, and T-0101 adds the answer here.** While a bot restarts with its tunnel open, a program that takes the port gets the messages to the bot, and on Telegram the `secret_token`. The LINE and Telegram pages say to close the tunnel at every restart on a computer that others use, and leave it to the student on a computer of their own, with the risk named.
-The task had said to close it every time; the committee narrowed it, 5 to 0 (`.proj.specs/_reports/committee-2026-12-30-t-0100/`), because a new tunnel has a new URL. Reopens when a page shows a bot that restarts by itself, or a class shares computers.
+**The tunnel at a restart: the rule was confirmed on 2026-12-30, with the merge of T-0100 (#158).** Question: 「合入 PR 158（head `3b18be7`）。合入也等於確認：電腦也有別人在用時，才需要每次重啟 bot 前關掉通道。」, one of three points, with 「三項都照建議嗎？」 at the end. Answer: 「都照建議」. While a bot restarts with its tunnel open, a program that takes the port gets the messages to the bot, and on Telegram the `secret_token`. The LINE and Telegram pages say to close the tunnel at every restart on a computer that others use, and leave it to the student on a computer of their own, with the risk named.
+The task had said to close it every time; the committee narrowed it, 5 to 0 (`.proj.specs/_reports/committee-2026-12-30-t-0100/`), because a new tunnel has a new URL. Reopens when a page shows a bot that restarts by itself, or a class shares computers. The question did not name what such a program receives, and did not show when this reopens; the pull request's text named the first. Both are the record's.
+
+**Read again for release 0.7.3** (2026-12-30, T-0101): no condition holds but 9 and 16, by the letter, as the next paragraph says. For 2 and 21, "a page recommends `localhost`" is read as: for `cantus tui`; the READMEs use it for a `curl` without a token, the serve page and the server's log for a browser. The user has not been asked about this reading. 15 is looked up again on the day: the newest Textual was 8.2.8.
 
 **Read at the writing of the 0.7.3 guide** (2026-12-30, T-0089, stage 7): its entry C3 shows `http://student:secret@127.0.0.1:8765` as Python code that is refused, and allows a login with `api-key` when something in front of the server needs it. By the letter that meets "a page shows a login in `--url`" (9, 16). Looked at again: nothing about the two risks changed, because no address of that kind is recommended and what is sent is what was accepted. The user was told with the merge of T-0089 (#156, 2026-12-30): 「要接受這三件事，並核准在 CI 全綠後合入 PR 156（head `2f62c43`）嗎？」, the second of the three being that an example of a login in the address now stands in the guide and that the acceptance
 stays. Answer: 「核准合入並全部接受」. The first of the three was the second half of risk 5. The user was also told that point 5 of the ten had said too much (risk 9). No page shows a proxy's address (13). Now risk 22: a proxy whose certificate cantus was made to trust (`SSL_CERT_FILE`, `SSL_CERT_DIR`) reads the token over `https://` as well; the spec's table of secrets has it, and the pages, the guide and the CHANGELOG say it.
@@ -1463,6 +1471,8 @@ the first answer, stood in this table at `ff8c821`, and the question said that t
 **Blocks.** Nothing. Epic 0005 closes with T-0070's landing and the comparison that the coordinating session makes then (the analysis, "The closing").
 
 **Read again with T-0070** (2026-12-27): the condition of J9, "what a trace says", is not met. The steps say what they said; the TUI asks for them less often, and has two new lines for steps that it does not have. J11's "when a request for steps is cancelled" did not change either. J7: what a crash report shows is unchanged, and the pages still say to read it first. J6: the pages and the CHANGELOG now say what goes wrong with a login in `--url` that lacks `@` and the host; they show no such address and recommend none, so "a page shows a login in `--url`" is read as not met. How a URL is read, masked or used is unchanged.
+
+**Read again for release 0.7.3** (2026-12-30, T-0101): J11 and J15 do not hold, E does not either (v0.8.0 needs 3.12). J6, J7 and J9 are met as said next; what stays of J6 and J7 the user accepted as risks 5, 6, 9 and 16 of OQ-027, and of J9 nothing changed. The TUI page and the guide also print `http://user:12345`, as an example of what goes wrong.
 
 **Read again with epic 0006** (2026-12-30, T-0089). Three conditions are met:
 

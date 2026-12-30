@@ -1,6 +1,6 @@
 # Cookbook: Connect cantus to Google Chat (over Cloud Pub/Sub, no public HTTPS)
 
-::: warning With cantus 0.7.2 this bot can listen, but it cannot reply
+::: warning With cantus 0.7.3 this bot can listen, but it cannot reply
 - **Works in the code:** cantus pulls messages from Cloud Pub/Sub and puts them in the channel's queue, where your own code in the same process can read them with `receive()`.
 - **Does not work:** `send()` always stops with an error, so the bot cannot reply in the space ([details](#_8-manual-smoke-test-say-something-in-the-chat-space)). If your bot has to reply, use [LINE](./line.md), [Telegram](./telegram.md) or [Discord](./discord.md) for now.
 - **Your part:** handling the messages is your own code; cantus never answers by itself. How you start such code next to `cantus serve` is not settled yet, and this page makes no promise about it. For now see `bot.py` on the [LINE page](./line.md) for a way that puts both in one process.

@@ -3,7 +3,7 @@
 This walkthrough takes you from zero to a LINE official account that echoes what people write to it: a student sends a message, your bot sends one back. It assumes that you have worked through the [desktop quickstart](../quickstart-desktop.md) and that its environment is active in your terminal.
 
 ::: warning An interim way
-cantus receives the messages, keeps them in a queue and sends your replies. It never decides what to say: handling the messages is your own code, in one file, `bot.py`. This way of starting it works with cantus 0.7.2. A later version may do it differently, and this page makes no promise about that.
+cantus receives the messages, keeps them in a queue and sends your replies. It never decides what to say: handling the messages is your own code, in one file, `bot.py`. This way of starting it works with cantus 0.7.2 and 0.7.3. A later version may do it differently, and this page makes no promise about that.
 
 The script was tried on macOS and Linux against a stand-in for LINE on the same computer, not against LINE itself. It was not tried on Windows.
 :::
@@ -148,7 +148,7 @@ Bearer auth does not apply to `POST /channels/line`: that route checks LINE's `X
 
 ## 5. Self-test with `curl`
 
-Check your side before you involve LINE. Open a second terminal and set `CANTUS_SERVE_CHANNEL_LINE_SECRET` there to the same value as in step 2; the bot keeps running in the first one:
+Check your side before you involve LINE. Open a second terminal and set `CANTUS_SERVE_CHANNEL_LINE_SECRET` there to the same value as in step 2; the bot keeps running in the first one. On a computer that you share, others can see the channel secret while these commands run: leave this step out there, and use **Verify** in step 7.
 
 ```bash
 SECRET="$CANTUS_SERVE_CHANNEL_LINE_SECRET"
@@ -167,7 +167,7 @@ The request carries no message on purpose. The bot is running, so it would answe
 
 ## 6. Open a Cloudflare Tunnel
 
-**Read this first.** The tunnel publishes your whole server, and anyone who learns the URL can send requests to it. Known issue, still there in cantus 0.7.2: the server reads the whole request before it checks the signature, and there is no size limit. So anyone who knows the URL can make your computer hold a lot of memory, without your token or your channel secret. Someone who knows the URL may also be able to stall the server. Authentication does not stop this ([details](../protocols/serve.md#fail-fast-on-a-missing-token); not tested through a tunnel). So open the tunnel only while you use it, and close it with Ctrl-C after class.
+**Read this first.** The tunnel publishes your whole server, and anyone who learns the URL can send requests to it. Known issue, still there in cantus 0.7.3: the server reads the whole request before it checks the signature, and there is no size limit. So anyone who knows the URL can make your computer hold a lot of memory, without your token or your channel secret. Someone who knows the URL may also be able to stall the server. Authentication does not stop this ([details](../protocols/serve.md#fail-fast-on-a-missing-token); not tested through a tunnel). So open the tunnel only while you use it, and close it with Ctrl-C after class.
 
 ```bash
 cloudflared tunnel --url http://127.0.0.1:8765
@@ -209,5 +209,6 @@ To restart less often, let the bot run and open another terminal. Go to the fold
 ## Next steps
 
 - Let your own agent write the reply: call it in `answer()`. [Build an agent](../quickstart-agent.md) shows how to make one; that page has a function that is also called `answer`, so rename one of the two. The bot answers one message at a time, so a slow agent makes the next user wait.
-- Give that agent no Tool that you would not hand to a stranger. Whoever may write to the bot decides what the agent reads, and can try to talk it into using its Tools. So leave out a Tool that reads your own files, deletes something or costs money.
+- Do not take over the `chat()` of that page as it is. It keeps one memory for everybody, so what one person writes to your bot stands in the prompt for the next person. Without a memory, write `state = agent.run(text)` and return `getattr(state.stream[-1], "answer", "I found no answer.")`. Or keep a memory for each person, in a dict from the person's id to a `ShortTermMemory`: let `handle()` also hand over who wrote, `event["source"]["userId"]`.
+- Give that agent no Tool that you would not hand to a stranger. Whoever may write to the bot decides what the agent reads, and can try to talk it into using its Tools. So leave out a Tool that reads your own files, deletes something or costs money. Each message also makes your agent call the model, up to eight times. If you pay for the model, set a spending limit in your account at the provider ([how much it can be](../model-providers.md#when-an-answer-is-cut-off)).
 - Connect a Telegram bot: see [Telegram](./telegram.md).

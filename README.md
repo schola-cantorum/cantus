@@ -23,7 +23,7 @@ The Chinese-speaking LLM community refers to prompt engineering as *yǒng chàng
 
 In Cantus, your code IS the chant — every `Tool`, `Memory`, and `Agent` is a verse that wields the LLM. The PyPI name `cantus-agent` makes the relationship explicit: you chant, the agent answers.
 
-**Start here:** the [model API quickstart](https://github.com/schola-cantorum/cantus/blob/v0.7.2/docs/site/quickstart-providers.md) or the [desktop quickstart](https://github.com/schola-cantorum/cantus/blob/v0.7.2/docs/site/quickstart-desktop.md). Colab support is paused: versions after 0.7.1 are not supported there for now, so Colab users stay on `cantus-agent==0.7.1`, and should not expect local Gemma to answer there on that version either ([details](#google-colab-paused)).
+**Start here:** the [model API quickstart](https://github.com/schola-cantorum/cantus/blob/v0.7.3/docs/site/quickstart-providers.md) or the [desktop quickstart](https://github.com/schola-cantorum/cantus/blob/v0.7.3/docs/site/quickstart-desktop.md). Colab support is paused: versions after 0.7.1 are not supported there for now, so Colab users stay on `cantus-agent==0.7.1`, and should not expect local Gemma to answer there on that version either ([details](#google-colab-paused)).
 
 ## Install
 
@@ -50,10 +50,10 @@ Then install the package:
 
 ```bash
 # PyPI (recommended — reproducible, no Git clone). Distribution name is `cantus-agent`; import name remains `cantus`.
-uv pip install cantus-agent==0.7.2
+uv pip install cantus-agent==0.7.3
 
 # Git source — escape hatch for tracking main, a feature branch, or a specific commit
-uv pip install git+https://github.com/schola-cantorum/cantus@v0.7.2
+uv pip install git+https://github.com/schola-cantorum/cantus@v0.7.3
 uv pip install git+https://github.com/schola-cantorum/cantus@main
 uv pip install git+https://github.com/schola-cantorum/cantus@<commit-sha>
 ```
@@ -61,18 +61,18 @@ uv pip install git+https://github.com/schola-cantorum/cantus@<commit-sha>
 The runtime extras (Gemma 4 + transformers + bitsandbytes) do not install on Python 3.15, and on 3.14 not with plain `pip`, only with `uv`: building `outlines-core`, a package they need, failed there (tried on macOS). Use the 3.13 environment from above:
 
 ```bash
-uv pip install "cantus-agent[runtime]==0.7.2"
+uv pip install "cantus-agent[runtime]==0.7.3"
 ```
 
 The serve extras (v0.4.0 — FastAPI app factory; pulls `fastapi`, `uvicorn`, `pydantic-settings`, plus `httpx`, `pynacl`, `websockets` and `google-cloud-pubsub` for the channel gateways):
 
 ```bash
-uv pip install "cantus-agent[serve]==0.7.2"
+uv pip install "cantus-agent[serve]==0.7.3"
 ```
 
 ## Desktop (Win / macOS / Linux)
 
-Desktop and laptop users — see [`docs/quickstart-desktop.md`](https://github.com/schola-cantorum/cantus/blob/v0.7.2/docs/quickstart-desktop.md) for a 5-minute API-key-backed walkthrough for Windows, macOS, and Linux (tried on macOS only, without a real API key).
+Desktop and laptop users — see [`docs/quickstart-desktop.md`](https://github.com/schola-cantorum/cantus/blob/v0.7.3/docs/quickstart-desktop.md) for a 5-minute API-key-backed walkthrough for Windows, macOS, and Linux (tried on macOS only, without a real API key).
 
 ## Serve Quickstart (v0.4.0)
 
@@ -86,20 +86,20 @@ app = serve(Registry())
 uvicorn.run(app, host="127.0.0.1", port=8765)
 ```
 
-This server has no authentication. Once it has tools, turn bearer auth on, even on loopback: before you start it, set the environment variables `CANTUS_SERVE_AUTH_MODE=bearer` and `CANTUS_SERVE_BEARER_TOKEN` (a long random value). Details: [`cantus.serve`](https://github.com/schola-cantorum/cantus/blob/v0.7.2/docs/site/protocols/serve.md).
+This server has no authentication. Once it has tools, turn bearer auth on, even on loopback: before you start it, set the environment variables `CANTUS_SERVE_AUTH_MODE=bearer` and `CANTUS_SERVE_BEARER_TOKEN` (a long random value). Details: [`cantus.serve`](https://github.com/schola-cantorum/cantus/blob/v0.7.3/docs/site/protocols/serve.md).
 
 Hit the health endpoint to confirm the server is up:
 
 ```bash
 curl http://localhost:8765/health
-# {"status":"ok","cantus_version":"0.7.2"}
+# {"status":"ok","cantus_version":"0.7.3"}
 ```
 
 With bearer auth on, send the token as well. In the terminal where you run `curl`, set `CANTUS_SERVE_BEARER_TOKEN` to the same value first (bash or zsh): `curl -H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN" http://127.0.0.1:8765/health`. If your computer uses a proxy, first run `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1` there; otherwise the proxy can receive the token.
 
 ## Multi-provider quickstart (v0.2.1)
 
-Tier 2 ChatModel adapters let you point the same Agent at OpenAI, Anthropic, Google Gemini, Groq, or NVIDIA NIM instead of local Gemma; three local backends (Ollama, in-process MLX, and an omlx / mlx-omni-server endpoint) load through the same `load_chat_model` call. [`docs/site/quickstart-providers.md`](https://github.com/schola-cantorum/cantus/blob/v0.7.2/docs/site/quickstart-providers.md) walks through all eight, and [`docs/site/quickstart-agent.md`](https://github.com/schola-cantorum/cantus/blob/v0.7.2/docs/site/quickstart-agent.md) builds an agent piece by piece with no API key. **You MUST wrap a `ChatModel` with `ChatModelAsHandle` before passing it to `Agent`** — the Agent only speaks the Tier 1 `.generate(prompt) -> str` protocol.
+Tier 2 ChatModel adapters let you point the same Agent at OpenAI, Anthropic, Google Gemini, Groq, or NVIDIA NIM instead of local Gemma; three local backends (Ollama, in-process MLX, and an omlx / mlx-omni-server endpoint) load through the same `load_chat_model` call. [`docs/site/quickstart-providers.md`](https://github.com/schola-cantorum/cantus/blob/v0.7.3/docs/site/quickstart-providers.md) walks through all eight, and [`docs/site/quickstart-agent.md`](https://github.com/schola-cantorum/cantus/blob/v0.7.3/docs/site/quickstart-agent.md) builds an agent piece by piece with no API key. **You MUST wrap a `ChatModel` with `ChatModelAsHandle` before passing it to `Agent`** — the Agent only speaks the Tier 1 `.generate(prompt) -> str` protocol.
 
 OpenAI (install `uv pip install "cantus-agent[openai]"`, set `OPENAI_API_KEY`):
 
