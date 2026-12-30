@@ -1112,6 +1112,22 @@ def test_the_token_is_masked_in_each_part_of_a_mistake(token_in: str, make: Any,
     assert "***" in said and not pieces(token, said), token_in
 
 
+def test_a_token_with_a_tag_in_it_is_masked_before_the_tags_go(report: Report, monkeypatch: pytest.MonkeyPatch) -> None:
+    """T-0089, row 18b: without the tag it is not the token any more, and nothing would find it."""
+    monkeypatch.setenv("CANTUS_SERVE_BEARER_TOKEN", "tok[b]0123456789abc")
+    [_, sentence, code] = mistakes(report(sheet("red", more=".b { tok[b]0123456789abc: red; }\n"), width=300))
+    said = report(sheet('"tok[b]0123456789abc"'), width=300)
+    for text in (sentence, code, said):
+        assert "***" in text and "tok" not in text and "0123456789abc" not in text
+
+
+def test_the_place_of_a_mistake_is_masked_and_then_cut(token: str, report: Report) -> None:
+    """T-0089, row 18c: the token lies across character 500 of the place, which begins with ``some.py in ``."""
+    name = "X" * 479 + token + "Y" * 600
+    [place, _, _] = mistakes(report(sheet("12px", name=name), width=2000), "XXX")
+    assert place == "some.py in " + "X" * 479 + "***" + "Y" * 7 + "\u2026:1:13"
+
+
 def test_a_megabyte_of_css_has_a_report_in_time(report: Report) -> None:
     """Row 18: seconds of the processor, as above."""
     error = sheet("12px", more=".b { color: red; }\n" * 5000 + ".c { color: " + "x" * 900_000 + "; }\n")

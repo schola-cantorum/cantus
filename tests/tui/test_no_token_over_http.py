@@ -1,4 +1,4 @@
-"""A token goes over ``http://`` to another computer only when the caller allows it (T-0087).
+"""A token goes over ``http://`` to another computer only when the caller allows it (T-0087). This enforces ADR-0020.
 
 The numbers are the rows of ``.proj.specs/0006-token-recipient/reports/T-0087/test-plan.md``. Where nothing may
 be sent, everybody who must not get the token has a listener here, every connect call is seen, and the resolver notes
@@ -284,6 +284,34 @@ async def test_a_host_is_judged_as_it_is_looked_up(
         calls.port = proxy.port
         assert await outcome(url, mode) == PLAIN
     assert (proxy.peers, calls.asked, asked.names, asked.settings) == ([], [], [], 0)
+
+
+@pytest.mark.parametrize("decoded", [A, "localhost"])
+@pytest.mark.parametrize("scheme", ["http", "https"])
+@pytest.mark.parametrize("proxied", [False, True], ids=["", "a proxy"])
+@MODES
+@limited
+async def test_the_name_that_is_looked_up_decides_where_a_request_goes(
+    decoded: str, scheme: str, proxied: bool, mode: str, token: str, calls: Calls, asked: Asked, tls: Any,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:  # fmt: skip
+    """T-0089, row 18f: the same old idna, where nothing is refused. The program on 127.0.0.1 gets no connection."""
+    monkeypatch.setattr("httpx._urls.idna.decode", lambda host: decoded)
+    here = Place(A)
+    await here.listen(tls=tls if scheme == "https" else None)
+
+    async def refuses(peer: loopback.Peer) -> None:
+        await peer.request()
+        await peer.send(b"HTTP/1.1 502 No\r\nContent-Length: 0\r\n\r\n")
+
+    async with loopback.serve(refuses) as proxy:
+        if proxied:
+            monkeypatch.setenv(f"{scheme.upper()}_PROXY", f"http://{A}:{proxy.port}")
+        result = await outcome(f"{scheme}://xn--127-.0.0.1:{here.port}", mode, allow_token_over_http=scheme == "http")
+        asks = [line for line in proxy.requests if "xn--127-.0.0.1" in line]
+    await here.refuse()
+    assert isinstance(result, FetchResult) and (here.accepted, here.heads) == (0, [])
+    assert (len(proxy.peers), len(asks), asked.names) == ((1, 1, []) if proxied else (0, 0, ["xn--127-.0.0.1"]))
 
 
 def test_what_stands_before_an_at_is_no_host(token: str) -> None:

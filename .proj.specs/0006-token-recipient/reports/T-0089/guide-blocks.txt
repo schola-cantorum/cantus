@@ -1,0 +1,27 @@
+Python, version, hash of cantus/tui/client.py: before 3.13.14 0.7.2 (its environment)/site-packages/cantus/__init__.py client.py 8f0eda5050efea15 | after 3.13.14 0.7.2 (its environment)/site-packages/cantus/__init__.py client.py 136ad09cce8d3981
+  ok  C2 before, on 0.7.2
+  ok  C2 before, on the build
+  ok  C2 after, on the build
+  ok  C3 before, on 0.7.2
+  ok  C3 before, on the build
+  ok  C3 after, on the build
+  ok  N1 before, on 0.7.2
+  ok  N1 before, on the build
+  ok  N1 after, on the build
+  ok  N3 before, on 0.7.2
+  ok  N3 before, on the build
+  ok  N3 after, on the build
+Python, version, hash of cantus/tui/client.py: before 3.10.19 0.7.2 (its environment)/site-packages/cantus/__init__.py client.py 8f0eda5050efea15 | after 3.10.19 0.7.2 (its environment)/site-packages/cantus/__init__.py client.py 136ad09cce8d3981
+  ok  C2 before, on 0.7.2
+  ok  C2 before, on the build
+  ok  C2 after, on the build
+  ok  C3 before, on 0.7.2
+  ok  C3 before, on the build
+  ok  C3 after, on the build
+  ok  N1 before, on 0.7.2
+  ok  N1 before, on the build
+  ok  N1 after, on the build
+  ok  N3 before, on 0.7.2
+  ok  N3 before, on the build
+  ok  N3 after, on the build
+0 differ

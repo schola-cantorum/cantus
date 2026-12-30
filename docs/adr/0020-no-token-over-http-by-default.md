@@ -1,6 +1,5 @@
 ---
 status: accepted
-enforcement: manual
 date: 2026-12-29
 ---
 
@@ -21,7 +20,9 @@ when the user merges the pull request that brings this record. Behaviour and row
 
 ## Enforcement
 
-Manual until the tickets of epic 0006 land: the user checks it when each is merged. The last ticket changes this section and the front matter. Then `tests/tui` checks who receives a token, with a listener for everyone who must not.
+`tests/tui/test_no_token_over_http.py` checks that nothing is sent without the permission, with a listener for everyone who must not get the token, and that
+the permission is off by default in all four entry points. `tests/tui/test_which_server.py` checks who receives a token on this
+computer, and `tests/tui/test_this_machine.py` that the rule is the one of `cantus serve`, but for the two exceptions above.
 
 ## Considered options
 

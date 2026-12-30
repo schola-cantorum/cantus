@@ -150,6 +150,8 @@ export CANTUS_SERVE_BEARER_TOKEN=$(openssl rand -hex 32)
 
 Then run the two Python blocks of the [quick start](#quick-start) in the same shell: `Settings()` reads the variables you exported.
 
+If your computer uses a proxy, first do what the last paragraph under [enabling api-key](#enabling-api-key) says, whatever your version of cantus. Otherwise `curl` can send the token to the proxy.
+
 Calling it:
 
 ```bash
@@ -185,7 +187,7 @@ curl http://127.0.0.1:8765/tools/my_tool \
 
 A tool call must say its body is JSON; `curl -d` alone sends a form type and gets `415` (see [Tool calls take JSON only](#json-only)).
 
-The calls that carry a token use `127.0.0.1` rather than `localhost`. `localhost` can also mean the IPv6 address `::1`, and `curl` on macOS tries that first: another program on the computer that listens on `[::1]:8765` then receives the token, and can pass the call on to your server so that the answer looks normal. If `http_proxy` (lowercase only), `ALL_PROXY` or `all_proxy` is set, `curl` sends the request to that proxy, token included, even for `127.0.0.1`. To prevent that, first run `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1` in the same terminal (bash or zsh); it sets both names because an existing lowercase `no_proxy` wins, and it replaces an earlier value in this terminal only. For a server on another computer, add its host to both values, an IPv6 address without its brackets.
+The calls that carry a token use `127.0.0.1` rather than `localhost`. `localhost` can also mean the IPv6 address `::1`, and `curl` on macOS tries that first: another program on the computer that listens on `[::1]:8765` then receives the token, and can pass the call on to your server so that the answer looks normal. If `http_proxy` (lowercase only), `ALL_PROXY` or `all_proxy` is set, `curl` sends the request to that proxy, token included, even for `127.0.0.1`. To prevent that, first run `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1` in the same terminal (bash or zsh); it sets both names because an existing lowercase `no_proxy` wins, and it replaces an earlier value in this terminal only. For a server on another computer, add its host to both values, an IPv6 address without its brackets, and use `https://`: over `http://` everyone on the way can read the token, and whoever has it can run every tool. `curl` does not warn you.
 
 ### Whether the dashboard requires auth
 
@@ -211,7 +213,7 @@ If you set `CANTUS_SERVE_AUTH_MODE=bearer` but forget to set `CANTUS_SERVE_BEARE
 
 ### A proxy or certificates that cannot be used {#proxy-or-certificates}
 
-`cantus serve` reads the proxy settings and `SSL_CERT_FILE` at every start, also without a channel, because it builds the HTTP client that the channels share. When they cannot be used, it prints one line and exits with status 1. The line does not repeat your setting, because the address of a proxy can hold a password. Version 0.7.2 and earlier print a long error report instead and exit with status 3. All this goes for the client that cantus builds: when your registry or channel module builds an HTTP or model client of its own and that fails, the text of that library's error is shown, and it can hold the password, so read it before you share it.
+`cantus serve` reads the proxy settings and `SSL_CERT_FILE` at every start, also without a channel, because it builds the HTTP client that the channels share. When they cannot be used, from version 0.7.3 on it prints one line and exits with status 1. The line does not repeat your setting, because the address of a proxy can hold a password. Version 0.7.2 and earlier print a long error report instead and exit with status 3. All this goes for the client that cantus builds: when your registry or channel module builds an HTTP or model client of its own and that fails, the text of that library's error is shown, and it can hold the password, so read it before you share it.
 
 | Message | Common causes |
 | --- | --- |
@@ -220,7 +222,7 @@ If you set `CANTUS_SERVE_AUTH_MODE=bearer` but forget to set `CANTUS_SERVE_BEARE
 
 If you run the application with uvicorn yourself, the same sentence ends uvicorn's error report, after `RuntimeError:`.
 
-After version 0.7.2, the log of cantus and its channels at level `INFO` and above holds no password of a proxy and no token of a channel either. At `DEBUG` the libraries log what they send, tokens included, so do not share such a log. A channel's `last_error` keeps the error of the library with its full text, so read it before you share it.
+From version 0.7.3 on, the log of cantus and its channels at level `INFO` and above holds no password of a proxy and no token of a channel. In version 0.7.2 or older, a log at `INFO` can hold the Telegram bot token or a Discord interaction token, and an error of `send()` the LINE or Discord token: do not share them, and replace a token that you have shared. At `DEBUG` the libraries log what they send, tokens included, so do not share such a log. A channel's `last_error` keeps the error of the library with its full text, so read it before you share it.
 
 ### Local and remote requests {#local-and-remote-requests}
 
@@ -293,7 +295,7 @@ A `POST` to a tool route must carry exactly one `Content-Type` header whose medi
 
 With `auth_mode` `bearer` or `api-key`, FastAPI's documentation routes `/docs`, `/openapi.json` and `/redoc`, and the Swagger UI's OAuth2 redirect page `/docs/oauth2-redirect`, need the same credential as the tool routes. Without it, or with a wrong one, each answers `401`, to `GET` and `HEAD` alike (a `GET` gets the body `{"detail":"Authentication required"}`), whatever `dashboard_requires_auth` and `introspection_requires_auth` are. `/introspection/permissions` lists, in `gated_routes`, the ones that exist. With `dashboard_requires_auth=false` or `introspection_requires_auth=false`, `/tools` or `/introspection/tools` still gives the same tool data without a credential. With `auth_mode=none` the documentation routes answer without a credential, as every other route does then.
 
-A browser does not send the credential, so with auth on it cannot open `/docs` or `/redoc`: it shows the `401` body. Read the schema, which lists every tool's name, description and argument schema, with `curl`:
+A browser does not send the credential, so with auth on it cannot open `/docs` or `/redoc`: it shows the `401` body. Read the schema, which lists every tool's name, description and argument schema, with `curl` ([on a computer with a proxy, read this first](#enabling-api-key)):
 
 ```bash
 curl -H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN" http://127.0.0.1:8765/openapi.json
@@ -369,7 +371,7 @@ The first call is an ordinary local one. The other four are the refusals describ
 
 When `Settings.dashboard is True` (the default), `serve()` mounts the three extra read-only endpoints below.
 
-With auth on, they need the credential too, unless you set `dashboard_requires_auth` to false; without it they answer `401`. Add the header to the examples below: `-H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN"`, or with `api-key` `-H "X-API-Key: $CANTUS_SERVE_API_KEY"`.
+With auth on, they need the credential too, unless you set `dashboard_requires_auth` to false; without it they answer `401`. Add the header to the examples below: `-H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN"`, or with `api-key` `-H "X-API-Key: $CANTUS_SERVE_API_KEY"`. On a computer with a proxy, [read this first](#enabling-api-key).
 
 ### `GET /tools`
 
