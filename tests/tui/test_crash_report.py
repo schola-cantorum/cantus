@@ -16,22 +16,27 @@ import subprocess
 import sys
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 pytest.importorskip("textual")
 
+from rich.console import Console
 from rich.segment import Segments
+from rich.text import Text
 from rich.traceback import Traceback
 from textual.app import App
+from textual.css.stylesheet import Stylesheet, StylesheetParseError
 from textual.css.tokenizer import TokenError
 
 from cantus.tui import _crash
 from cantus.tui.app import CantusTUI
+from cantus.tui.client import IntrospectionClient
 
 ROOT = Path(__file__).resolve().parents[2]
 LEFT_OUT = "cantus tui: error: the app crashed, and the report was left out because it could show the token"
@@ -74,6 +79,9 @@ def fails():
     if what == "no text":
         raise NoText
     error = ValueError("the message")
+    if what == "a circle":
+        error.__cause__ = KeyError("the cause")
+        error.__cause__.__cause__ = error
     if what == "bad notes":
         error.__notes__ = 5
     raise error
@@ -299,11 +307,11 @@ def environment(canary: str, **more: str) -> dict[str, str]:
     return {**clean, "PROBE_CANARY": canary, "COLUMNS": "200", **more}
 
 
-def run(*arguments: str, **more: str) -> Ended:
+def run(*arguments: str, limit: float = 60, **more: str) -> Ended:
     canary = "c4n" + secrets.token_hex(6)
     done = subprocess.run(
         [sys.executable, "-c", PROGRAM, *arguments],
-        cwd=ROOT, capture_output=True, text=True, timeout=60, env=environment(canary, **more),
+        cwd=ROOT, capture_output=True, text=True, timeout=limit, env=environment(canary, **more),
     )  # fmt: skip
     return Ended(done.stdout, done.stderr, canary)
 
@@ -432,16 +440,6 @@ def test_a_mistake_in_css_says_what_is_wrong_and_where(place: str, cases: Cases)
     elif kind == "brace":
         ended.is_a_report("set_styles:1:13", line)
     assert "object at 0x" not in ended.err
-
-
-def test_the_drawing_of_a_css_mistake_has_no_colour_code(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Row 14: not even where Rich is told to use colours."""
-    monkeypatch.setenv("FORCE_COLOR", "1")
-    monkeypatch.setenv("TERM", "xterm-256color")
-    with pytest.raises(TokenError) as caught:
-        App().set_styles("color: red; {")
-    drawn = _crash._drawing(caught.value)
-    assert "color: red; {" in drawn and "\x1b" not in drawn
 
 
 @pytest.mark.parametrize("case", SAID, ids="-".join)
@@ -649,3 +647,480 @@ def test_the_log_has_the_type_of_a_panes_failure_only(tmp_path: Path) -> None:
     assert ended.out == "status 0\n", ended.err
     written = log.read_text(encoding="utf-8")
     assert "QueuePane: ValueError" in written and ended.canary not in written
+
+
+# --- T-0088: what a message may hold and how long it may be -----------------------------------
+#
+# The numbers are the rows of ``.proj.specs/0006-token-recipient/reports/T-0088/test-plan.md`` from here on. These
+# reports are made by the method that Textual calls, of an app that does not run: it has a client, and no ``on_mount``.
+
+GROUPS = sys.version_info >= (3, 11)  # Rich draws no members of a group before
+LETTERS = "\u03b1\u03b2\u03b3\u03b4\u03b5\u03b6"  # in no line of source that a report shows
+Report = Callable[..., str]
+
+
+@pytest.fixture
+def token(monkeypatch: pytest.MonkeyPatch) -> str:
+    made = "t" + secrets.token_hex(12)
+    monkeypatch.setenv("CANTUS_SERVE_BEARER_TOKEN", made)
+    return made
+
+
+@pytest.fixture
+def report(monkeypatch: pytest.MonkeyPatch) -> Report:
+    """Makes the report of an exception; ``known``: whether the client has a token."""
+
+    def made(error: BaseException, width: int = 100, known: bool = True, itself: bool = False) -> str:
+        app = CantusTUI(client=IntrospectionClient("http://127.0.0.1:9", auth_mode="bearer" if known else "none"))
+        app.console = Console(file=io.StringIO(), width=width, force_terminal=True)
+        monkeypatch.setattr(App, "exit", lambda *_: None)
+        try:
+            if itself:
+                raise error from error
+            raise error
+        except BaseException:
+            app._fatal_error()
+        [said] = app.error_console.allowed  # type: ignore[attr-defined]
+        return said if isinstance(said, str) else "".join(part.text for part in said.segments)  # type: ignore[attr-defined]
+
+    return made
+
+
+def caused(error: BaseException, cause: BaseException) -> BaseException:
+    error.__cause__ = cause
+    return error
+
+
+def in_context(error: BaseException, context: BaseException) -> BaseException:
+    error.__context__ = context
+    return error
+
+
+def noted(*notes: str) -> BaseException:
+    error = RuntimeError("the message")
+    error.__notes__ = list(notes)  # type: ignore[attr-defined]
+    return error
+
+
+def group(*members: BaseException) -> BaseException:
+    return ExceptionGroup("the group", members) if GROUPS else RuntimeError("no groups")  # type: ignore[name-defined, no-any-return]  # noqa: F821
+
+
+def syntax(line: Any, offset: int = 1, message: Any = "the message") -> SyntaxError:
+    return SyntaxError(message, ("nowhere.py", 1, offset, line, 1, offset + 1))
+
+
+def style(text: str) -> BaseException:
+    """Textual's error for CSS that it cannot read."""
+    try:
+        App().set_styles(text)
+    except TokenError as exc:
+        return exc.with_traceback(None)
+    raise AssertionError("no mistake")
+
+
+def sheet(*values: str, name: str = "Odd.CSS", more: str = "") -> BaseException:
+    """Textual's other error, which holds every wrong value of a sheet."""
+    styles = Stylesheet()
+    styles.add_source(more + "\n".join(f".a {{ color: {value}; }}" for value in values), read_from=("some.py", name))
+    try:
+        styles.parse()
+    except (StylesheetParseError, TokenError) as exc:
+        return exc.with_traceback(None)
+    raise AssertionError("no mistake")
+
+
+class DrawsItself(Exception):
+    def __rich__(self) -> str:
+        return f"THE DRAWING {self.args[0]}"
+
+
+WHERE: dict[str, Callable[[str], BaseException]] = {
+    "message": lambda text: RuntimeError(text),
+    "note": lambda text: noted("a note", text),
+    "cause": lambda text: caused(RuntimeError("outer"), RuntimeError(text)),
+    "context": lambda text: in_context(RuntimeError("outer"), RuntimeError(text)),
+    "message of a SyntaxError": lambda text: SyntaxError(text),
+    "line of a SyntaxError": lambda text: syntax(text),
+    "one that draws itself": lambda text: DrawsItself(text),
+    "a style": lambda text: style("color: red; { " + text),
+    "a sheet": lambda text: sheet(text + " z"),
+}
+IN_GROUPS: dict[str, Callable[[str], BaseException]] = {
+    "member": lambda text: group(RuntimeError("one"), RuntimeError(text)),
+    "member of a member": lambda text: group(group(RuntimeError(text))),
+    "line in a member": lambda text: group(syntax(text)),
+    "note of a member": lambda text: group(noted(text)),
+}
+if GROUPS:
+    WHERE |= IN_GROUPS
+
+
+def in_one(said: str) -> str:
+    """Without boxes, spaces and line breaks."""
+    return re.sub(r"[\s\u2500-\u257f]", "", said)
+
+
+def pieces(token: str, said: str) -> list[str]:
+    """What is left of the token, also over two lines of a box."""
+    text = in_one(said)
+    return [token[at : at + 6] for at in range(len(token) - 5) if token[at : at + 6] in text]
+
+
+@pytest.mark.parametrize("where", WHERE)
+def test_a_report_has_the_mask_and_no_piece_of_the_token(where: str, token: str, report: Report) -> None:
+    """Row 12."""
+    said = report(WHERE[where](f"a {token} b"))
+    assert "***" in said and not pieces(token, said) and LEFT_OUT not in said and "THE DRAWING" not in said
+    # The control of AC-06: a client that has no token hides nothing.
+    assert token in in_one(report(WHERE[where](f"a {token} b"), known=False))
+
+
+@pytest.mark.parametrize("before", [0, 9, 40])
+def test_the_arrow_of_a_syntax_error_stays_under_its_character(before: int, token: str, report: Report) -> None:
+    """Row 12: the mask is shorter than the token."""
+    line = "x" * before + f" {token} \u03b1 y"
+    said = report(syntax(line, line.index("\u03b1") + 1), width=200).splitlines()
+    [at] = [number for number, text in enumerate(said) if "\u03b1" in text]
+    assert said[at].index("\u03b1") == said[at + 1].index("\u25b2") and "***" in said[at]
+
+
+def test_a_message_is_escaped_as_on_the_screen(token: str, report: Report) -> None:
+    """Row 12: a sequence for the terminal around the token and in it, where the pieces show; line breaks and tabs."""
+    said = report(caused(noted(f"\x1b[31m{token}\x07"), RuntimeError(f"{token[:9]}\x1b[0m{token[9:]}\none\n\ntwo\tthree")))
+    lines = [line.rstrip() for line in said.splitlines()]
+    assert "[NOTE] \\x1b[31m***\\x07" in lines and f"RuntimeError: {token[:9]}\\x1b[0m{token[9:]}" in lines
+    at = lines.index("one")
+    assert lines[at : at + 3] == ["one", "", "two     three"] and "\x1b" not in said and "\x07" not in said
+
+
+@pytest.mark.parametrize("known", ["Traceback", "dashboard", "on_mount"])
+def test_the_words_of_a_report_are_not_masked(known: str, report: Report, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Row 13: file names, names of functions and lines of source stay. In a message the word is masked."""
+    monkeypatch.setenv("CANTUS_SERVE_BEARER_TOKEN", known)
+    file = tmp_path / "dashboard.py"
+    file.write_text("def on_mount():\n    # Traceback dashboard\n    raise RuntimeError(why)\n", encoding="utf-8")
+    names: dict[str, Any] = {"why": f"<{known}>"}
+    exec(compile(file.read_text(encoding="utf-8"), str(file), "exec"), names)  # noqa: S102
+    with pytest.raises(RuntimeError) as caught:
+        names["on_mount"]()
+    said = report(caught.value, width=300)
+    assert "RuntimeError: <***>" in said and f"<{known}>" not in said
+    assert "Traceback (most recent call last)" in said and "dashboard.py:3 in on_mount" in said and "# Traceback dashboard" in said
+
+
+COLOURED: dict[str, Callable[[str], BaseException]] = {
+    name: make for name, make in WHERE.items() if name in ("message", "note", "cause", "message of a SyntaxError", "line of a SyntaxError", "a style", "member", "line in a member")
+}
+
+
+@pytest.mark.parametrize("where", COLOURED)
+def test_rich_does_not_look_for_colours_in_a_message(where: str, report: Report, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Row 14: that can take very long for a short text. In the rest of the report it does look."""
+    looked, real = [], Text.highlight_regex
+
+    def highlight_regex(self: Text, *args: Any, **more: Any) -> int:
+        looked.append(self.plain)
+        return real(self, *args, **more)
+
+    monkeypatch.setattr(Text, "highlight_regex", highlight_regex)
+    assert "\u03b1 123" in report(COLOURED[where]("\u03b1 123"))
+    assert looked and not [text for text in looked if "\u03b1" in text or "the message" in text]
+
+
+@pytest.mark.parametrize(
+    ("message", "letters", "cut"),
+    [
+        ("\u03b1" * 10_000, 10_000, False),
+        ("\u03b1" * 10_001, 10_000, True),
+        ("\u03b1\n" * 5000, 5000, False),
+        ("\u03b1\n" * 5000 + "\u03b1", 5000, True),
+        ("\u03b1" * 10_000 + "\n", 10_000, True),
+        ("\u03b1" * 9998 + "\x1b" * 9, 9998, True),
+        ("\u03b1" * 9996 + "\x1b", 9996, False),
+    ],
+    ids=["10,000", "10,001", "lines", "one more", "a last line break", "in an escape", "an escape that fits"],
+)
+def test_a_message_has_10000_characters_at_most(message: str, letters: int, cut: bool, report: Report) -> None:
+    """Row 14: an escape is whole or left out."""
+    said = report(RuntimeError(message))
+    assert said.count("\u03b1") == letters and said.count("\u2026") == cut
+    assert said.count("\\x1b") == (message.count("\x1b") if not cut else 0) and "\\x1" not in said.replace("\\x1b", "")
+
+
+def test_the_notes_of_an_exception_have_10000_characters_together(report: Report) -> None:
+    """Row 14: also with a short second one, and with ten thousand. Their line breaks stay."""
+    said = report(noted("\u03b1" * 9998, "\u03b2" * 200, "\u03b3"))
+    assert said.count("\u03b1") == 9998 and 0 < said.count("\u03b2") <= 2 and "\u03b3" not in said and "\u2026" in said
+    said = report(noted(*["\u03b1" * 100] * 10_000))
+    assert 9000 < said.count("\u03b1") <= 10_000 and said.count("[NOTE]") < 200 and "\u2026" in said
+    lines = [line.rstrip() for line in report(noted("first\n\n    more", "second")).splitlines()]
+    assert lines[-4:] == ["[NOTE] first", "", "    more", "[NOTE] second"]
+
+
+def test_empty_notes_count_too(report: Report) -> None:
+    """Stage 6, F-05, and stage 7, C-02: a list of a server can have hundreds of thousands of empty texts."""
+    said = report(noted(*[""] * 300_000))
+    assert 9000 < said.count("[NOTE]") <= 10_001 and "\u2026" in said
+
+
+def test_the_notes_of_the_first_exception_are_drawn_once_and_leave_room_for_the_others(report: Report) -> None:
+    """Stage 6, F-06: Rich shows them again under each error that led to it, and they used up the limit of the report."""
+    error: BaseException = RuntimeError("\u03b2" * 9000)
+    for _ in range(5):
+        error = caused(RuntimeError("between"), error)
+    error.__notes__ = ["\u03b1" * 10_000]  # type: ignore[attr-defined]
+    said = report(error)
+    assert (said.count("\u03b1"), said.count("\u03b2")) == (10_000, 9000)
+
+
+def test_what_comes_after_50000_characters_has_80_for_each_message(report: Report) -> None:
+    """Row 14: the outermost come first. Without the limit many long messages would add up."""
+    error: BaseException | None = None
+    for letter in reversed(LETTERS):
+        one = RuntimeError(letter * 20_000)
+        error = one if error is None else caused(one, error)
+    assert error is not None
+    said = report(error)
+    assert [said.count(letter) for letter in LETTERS] == [10_000] * 5 + [80] and said.count("\u2026") == 6
+
+
+@pytest.mark.parametrize("offset", [3, 450, 5000])
+def test_the_line_of_a_syntax_error_has_500_characters(offset: int, report: Report) -> None:
+    """Row 14: with the arrow behind the cut too."""
+    said = report(syntax("\u03b1" * (offset - 1) + "\u03b2" + "\u03b1" * 10_000, offset), width=700).splitlines()
+    [at] = [number for number, text in enumerate(said) if "\u03b1" in text]
+    assert len(re.findall("[\u03b1\u03b2]", said[at])) == 500 and "\u03b1\u2026" in said[at]
+    assert said[at + 1].index("\u25b2") - said[at].index("\u03b1") == min(offset - 1, 501)
+
+
+@pytest.mark.parametrize("where", ["message", "note", "message of a SyntaxError", "line of a SyntaxError", "a style", "a sheet"])
+def test_the_token_across_a_cut_leaves_no_piece(where: str, token: str, report: Report) -> None:
+    """Rows 14 and 18: at every third distance around the limits, also on a narrow terminal."""
+    limits = [500] if "line" in where or "a s" in where else [500, 10_000]
+    for before in [at for limit in limits for at in range(limit - 60, limit + 5, 3)]:
+        for width in (80, 1000):
+            said = report(WHERE[where]("x" * before + token + "y" * 50), width=width)
+            assert LEFT_OUT not in said and not pieces(token, said), (before, width)
+
+
+SHAPES = {
+    "<": "<", "letters": "a", "digits": "1", "line breaks": "\n", "tabs": "\t", "quotes": "'", "words": "ab ",
+    "escapes": "\x1b", "wide": "\u754c", "combining": "e\u0301", "emoji": "\U0001f469\u200d\U0001f4bb", "a URL": "a.", "markup": "[b]", "a path": "/a",
+}  # fmt: skip
+
+
+def in_time(report: Report, error: BaseException, where: str) -> str:
+    """The report, if one of three tries takes less than 2 s of the processor: a crowded computer slows that too."""
+    took = []
+    for _ in range(3):
+        begun = time.process_time()
+        said = report(error)
+        took.append(time.process_time() - begun)
+        if took[-1] < 2:
+            return said
+        if took[-1] > 10:
+            break
+    pytest.fail(f"the report is slow, {where}: {took}", pytrace=False)
+
+
+@pytest.mark.parametrize("shape", [*SHAPES, "the token"])
+def test_no_text_makes_a_report_slow(shape: str, token: str, report: Report) -> None:
+    """Row 14: 1 MB of it. Seconds of the processor, on Linux and macOS with Python 3.10 to 3.15; most take less than 0.2.
+    It is not run on Windows."""
+    part = SHAPES.get(shape, token)
+    text = ("http://" if shape == "a URL" else "") + part * (1_000_000 // len(part))
+    makes = {name: WHERE[name] for name in ("message", "message of a SyntaxError", "line of a SyntaxError")}
+    # CSS of 1 MB takes Textual itself long to read.
+    makes |= {"notes": lambda text: noted(text, text, text), "a style": lambda text: WHERE["a style"](text[:200_000])}
+    for name, make in makes.items():
+        said = in_time(report, make(text), name)
+        assert LEFT_OUT not in said and token not in said, name
+
+
+# --- a circle (row 15) ---
+
+CIRCLES = r'''
+import io, sys
+from rich.console import Console
+from cantus.tui import _crash
+which, link = sys.argv[1:]
+def drawn(error):
+    try:
+        raise error
+    except BaseException:
+        made = _crash.report(Console(file=io.StringIO(), width=100))
+    return made if isinstance(made, str) else "".join(part.text for part in made.segments)
+class Refuses(RuntimeError):
+    def __setattr__(self, name, value):
+        raise AttributeError(name)
+def links(errors):
+    return [(id(e.__cause__), id(e.__context__), e.__suppress_context__) for e in errors]
+names = ["first one", "second one", "third one"]
+errors = [(Refuses if which == "refuses" else RuntimeError)(name) for name in names]
+def join(error, other):
+    BaseException.__setattr__(error, "__" + link + "__", other)
+if which == "two":
+    errors.pop()
+if which == "behind the first":
+    join(errors[0], errors[1]); join(errors[1], errors[2]); join(errors[2], errors[1])
+elif which == "a group":
+    del errors[2]
+    join(errors[0], errors[1]); join(errors[1], errors[0])
+else:
+    for number, error in enumerate(errors):
+        join(error, errors[(number + 1) % len(errors)])
+if which == "not suppressed":
+    for error in errors:
+        BaseException.__setattr__(error, "__suppress_context__", False)
+if which == "fails":
+    real = _crash.Traceback.extract
+    def extract(*args, **more):
+        real(*args, **more)
+        raise ZeroDivisionError
+    _crash.Traceback.extract = extract
+before = links(errors)
+said = drawn(ExceptionGroup("the group", errors) if which == "a group" else errors[0])
+print([said.count(": " + str(error)) for error in errors], links(errors) == before, said == _crash.LEFT_OUT)
+'''
+
+
+@pytest.mark.parametrize("link", ["cause", "context"])
+@pytest.mark.parametrize("which", ["two", "three", "behind the first", "refuses", "not suppressed", "fails", "a group"])
+def test_exceptions_that_lead_back_to_themselves_are_drawn_once(which: str, link: str) -> None:
+    """Row 15: and they are as before, also when the report fails. The members of a group are a guard."""
+    if which == "a group" and not GROUPS:
+        pytest.skip("Rich draws no members")
+    try:
+        done = subprocess.run([sys.executable, "-c", CIRCLES, which, link], cwd=ROOT, capture_output=True, text=True, timeout=30)
+    except subprocess.TimeoutExpired:
+        pytest.fail("the report has no end", pytrace=False)
+    number = 2 if which in ("two", "a group") else 3
+    assert done.stdout.strip() == f"{[int(which != 'fails')] * number} True {which == 'fails'}", done.stderr[-800:]
+
+
+@pytest.mark.parametrize("place", ["the app", "compose"])
+def test_a_circle_in_the_running_app_has_its_report(place: str) -> None:
+    """Row 15. Not in a worker: Textual itself follows the links there, before it calls the app."""
+    try:
+        run("a circle", place, limit=20).is_a_report("ValueError: the message", "KeyError: 'the cause'", "in fails")
+    except subprocess.TimeoutExpired:
+        pytest.fail("the app has no end", pytrace=False)
+
+
+def test_a_chain_without_a_circle_is_whole(report: Report) -> None:
+    """Row 15: with ``raise e from e``, which Rich handles, as a guard."""
+    error: BaseException = RuntimeError("number 0.")
+    for number in range(1, 40):
+        error = (caused if number % 2 else in_context)(RuntimeError(f"number {number}."), error)
+    said = report(error)
+    assert all(said.count(f": number {number}.") == 1 for number in range(40))
+    assert report(RuntimeError("alone"), itself=True).count(": alone") == 1
+
+
+# --- three guards of T-0085 (row 16) ---
+
+
+def test_every_word_of_a_panic_is_printed(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    """Where Textual prints more than the first one."""
+    app = CantusTUI()
+    app.features = frozenset({"debug"})
+    monkeypatch.setattr(app, "_close_messages_no_wait", lambda: None)
+    app.panic("the first", "the second", "the third")
+    app._print_error_renderables()
+    err = capsys.readouterr().err
+    assert all(word in err for word in ("the first", "the second", "the third")) and LEFT_OUT not in err
+
+
+def test_brackets_in_a_message_at_the_end_are_printed_as_they_are(capsys: pytest.CaptureFixture[str]) -> None:
+    app = CantusTUI()
+    app.exit(message="a [bold]message[/bold] of a [program]")
+    app._print_error_renderables()
+    assert "a [bold]message[/bold] of a [program]" in capsys.readouterr().err
+
+
+def test_the_terminal_rings_at_a_crash(report: Report, monkeypatch: pytest.MonkeyPatch) -> None:
+    rung = []
+    monkeypatch.setattr(CantusTUI, "bell", lambda self: rung.append(self))
+    report(RuntimeError("the message"))
+    assert len(rung) == 1
+
+
+# --- mistakes in CSS (row 18) and a SyntaxError without words (row 19) ---
+
+
+def mistakes(said: str, name: str = "Odd.CSS") -> list[str]:
+    lines = [line.strip() for line in said.splitlines()]
+    return lines[next(at for at, line in enumerate(lines) if name in line) :]
+
+
+def test_a_mistake_in_css_has_three_lines(report: Report) -> None:
+    """Row 18: the place, what is wrong, and the line."""
+    [place, sentence, code] = mistakes(report(sheet("12px"), width=300))
+    assert (place, code) == ("some.py in Odd.CSS:1:13", ".a { color: 12px; }")
+    assert sentence.startswith("Invalid value ('12')") and "[" not in sentence
+    said = report(style("color: red; {"), width=300)
+    assert "object at 0x" not in said and said.rstrip().splitlines()[-1].strip() == "color: red; {"
+
+
+@pytest.mark.parametrize(("end", "at"), [("", "3:1"), ("    ", "4:1"), ("\n\n", "5:1"), ("/* a */\r/* b */\r", "5:1")], ids=["", "indented quotes", "empty lines", "a line break of another kind"])
+def test_a_brace_that_is_missing_at_the_end_shows_the_last_line(end: str, at: str, report: Report) -> None:
+    """Stage 6, F-03 and E-01: Textual names the line behind the last one, and that is often blank."""
+    [place, sentence, code] = mistakes(report(sheet(more="Screen {\n  color: red;\n" + end), width=300))
+    assert (place, code) == (f"some.py in Odd.CSS:{at}", "/* b */" if "*" in end else "color: red;") and "forget a '}'" in sentence
+
+
+def test_a_mistake_in_a_variable_names_the_place_that_uses_it(report: Report) -> None:
+    """Row 18."""
+    [place, _, code] = mistakes(report(sheet("$odd", more="$odd: 12px;\n"), width=300))
+    assert (place, code) == ("some.py in Odd.CSS:2:13", ".a { color: $odd; }")
+
+
+@pytest.mark.parametrize(("number", "pad"), [(10, 0), (11, 0), (11, 480), (300, 480), (3, 480)])
+def test_ten_whole_mistakes_are_listed_and_the_others_counted(number: int, pad: int, report: Report) -> None:
+    """Row 18."""
+    lines = mistakes(report(sheet(*(f"{'x' * pad}{at}q" for at in range(number))), width=2000))
+    places = [line for line in lines if "Odd.CSS:" in line]
+    whole = len(places)
+    assert (whole == min(number, 10)) if not pad or number < 10 else (1 < whole < 10)
+    assert lines[3 * whole :] == ([f"and {number - whole} more"] if number > whole else [])
+    for at in range(whole):
+        place, sentence, code = lines[3 * at : 3 * at + 3]
+        assert place == f"some.py in Odd.CSS:{at + 1}:13" and sentence.startswith("Invalid value")
+        assert code.startswith(".a { color: x" if pad else f".a {{ color: {at}q; }}")
+
+
+@pytest.mark.parametrize("link", [caused, in_context])
+def test_a_mistake_in_css_that_led_to_another_error_is_told_too(link: Any, report: Report) -> None:
+    """Row 18: its message would be the address of an object."""
+    said = report(link(RuntimeError("outer"), sheet("12px")), width=300)
+    assert "some.py in Odd.CSS:1:13" in said and "object at 0x" not in said and "RuntimeError: outer" in said
+
+
+@pytest.mark.parametrize("tag", ["[b]", "[/]", "[]", "[i]", "[/i]"])
+def test_a_tag_of_markup_inside_the_token_does_not_put_it_together(tag: str, token: str, report: Report) -> None:
+    """Row 18: the tags are taken out of what Textual says."""
+    split = token[:8] + tag + token[8:]
+    for error in (sheet(f'"{split}"'), style("color: red; { " + split), style(f"{split}: red;")):
+        assert token not in in_one(report(error, width=2000))
+
+
+@pytest.mark.parametrize(("token_in", "make"), [("line", lambda t: style("color: red; { " + t + ";")), ("sentence", lambda t: sheet("red", more=f".b {{ {t}: red; }}\n")), ("place", lambda t: sheet("12px", name=t))])
+def test_the_token_is_masked_in_each_part_of_a_mistake(token_in: str, make: Any, token: str, report: Report) -> None:
+    """Row 18, with a ``;`` behind it too."""
+    said = report(make(token), width=300)
+    assert "***" in said and not pieces(token, said), token_in
+
+
+def test_a_megabyte_of_css_has_a_report_in_time(report: Report) -> None:
+    """Row 18: seconds of the processor, as above."""
+    error = sheet("12px", more=".b { color: red; }\n" * 5000 + ".c { color: " + "x" * 900_000 + "; }\n")
+    said = in_time(report, error, "a sheet")
+    assert "Odd.CSS:5001:13" in said
+
+
+@pytest.mark.parametrize("error", [SyntaxError(), SyntaxError(5), syntax(b"some bytes"), syntax(None), syntax("a line", message=None)], ids=["empty", "a number", "bytes", "no line", "no message"])
+def test_a_syntax_error_without_words_has_a_report(error: SyntaxError, report: Report) -> None:
+    """Row 19."""
+    said = report(error)
+    assert LEFT_OUT not in said and "SyntaxError" in said and "Traceback" in said

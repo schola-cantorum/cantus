@@ -31,7 +31,7 @@ from textual.widgets import DataTable, Footer, Header, TabbedContent, TabPane
 from textual.worker import Worker, WorkerError, get_current_worker
 
 from cantus.tui import _check_interval, _crash
-from cantus.tui._text import MALFORMED
+from cantus.tui._text import MALFORMED, NO_MASK, Mask
 from cantus.tui.client import (
     COMPRESSED,
     INVALID_RUN_ID,
@@ -39,6 +39,7 @@ from cantus.tui.client import (
     TOO_LARGE,
     FetchResult,
     IntrospectionClient,
+    _Credential,
 )
 from cantus.tui.widgets import (
     LOADING_TEXT,
@@ -167,8 +168,12 @@ class CantusTUI(App[None]):
 
     When it crashes, also because the client that it makes cannot be made, ``run()`` raises nothing: the app prints a
     report with the kind of the error, its message and notes, the errors that led to it and the places in the code, but
-    no variables, and ends with status 1. To see a value, catch the exception and print it. When there can be no report
-    one line says so. After a crash make a new app; the old one does not start again.
+    no variables, and ends with status 1. Messages are printed without colours and cut when they are very long. To see a
+    value, catch the exception and print it. When there can be no report one line says so. After a crash make a new app; the old one does not start again.
+
+    The token of an ``IntrospectionClient`` is drawn as ``***`` in the app's own panes and in the messages of that report,
+    if it has 8 characters or more and a server sends it back whole; a library can shorten it before. It is not hidden in widgets of your own, in what you
+    hand to ``panic()`` or ``exit(message=...)``, nor with another client.
 
     ``error_console`` prints that report; put another console there and it gets the same one, but a later version of
     Textual may then print variables. ``run_test()`` raises the first exception, or a ``WorkerFailed`` that has it as
@@ -270,9 +275,20 @@ class CantusTUI(App[None]):
         self._inspector = self.query_one(InspectorPane)
         self._queue = self.query_one(QueuePane)
         self._health = self.query_one(HealthPane)
+        mask = self._mask()
+        # In two steps, because the checker of types has no common type for both kinds of pane.
+        self._sessions._mask = self._tools._mask = self._queue._mask = mask
+        for pane in (self._permissions, self._dataflow, self._inspector, self._health):
+            pane._mask = mask
         self._set_status()
         self._start_refresh()
         self.set_interval(self._poll_interval, self._tick)
+
+    def _mask(self) -> Mask:
+        """What hides the token of the client; nothing where no token is known, as with a client of one's own."""
+        # Not ``self._client._credential``: a subclass may not have called our constructor, or use that name itself.
+        kept = getattr(self._client, "__dict__", {}).get("_credential")
+        return kept.mask if isinstance(kept, _Credential) else NO_MASK
 
     def _set_status(self) -> None:
         self.sub_title = "PAUSED" if self.paused else f"polling every {self._poll_interval:g}s"
@@ -432,7 +448,7 @@ class CantusTUI(App[None]):
         has below. ``unless_same_header``: not when the header reads as before.
         """
         session = self._sessions.current_session()
-        header = _header_and_cut(run_id, session)
+        header = _header_and_cut(run_id, session, self._inspector._mask)
         if unless_same_header and header == self._header:
             return
         self._header = None  # until it is drawn
@@ -506,7 +522,7 @@ class CantusTUI(App[None]):
     def _fatal_error(self) -> None:
         """Textual calls this, in the handler of an exception that nobody caught, and would print its variables."""
         self.bell()
-        made = _crash.report(self.console)
+        made = _crash.report(self.console, self._mask())
         self._allow(made)
         # Not ``self.exit``: a subclass may have replaced it, and ours is for a user who leaves.
         App.exit(self, self.return_value, 1, made)

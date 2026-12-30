@@ -10,6 +10,7 @@ import pytest
 
 pytest.importorskip("textual")
 
+from cantus.tui import _crash, _text  # noqa: E402
 from cantus.tui._crash import LEFT_OUT  # noqa: E402
 from cantus.tui._text import escape  # noqa: E402
 from cantus.tui.client import COMPRESSED, TIMED_OUT, TOO_LARGE, FetchResult  # noqa: E402
@@ -424,3 +425,39 @@ def test_the_older_warnings_say_when_they_still_hold(page: str, starts: list[str
         assert only_with in line, start
     proxy = next(line for line in lines if line.startswith(starts[0]))
     assert "one whose certificate you were told to trust" in proxy or "會要你信任 proxy 的憑證" in proxy
+
+
+# What a page has to say in one place, by how that line or list begins (T-0088, row 20).
+_MASKED = {
+    _PAGES[0]: {
+        "> - **On the screen.**": ["From version 0.7.3 on, the TUI shows `***`", "In version 0.7.2 or older it shows the token like any other text", "(#when-a-server-sends-your-token-back)"],
+        "From version 0.7.3 on, where a server sends back": ["at least 8 characters", "whole and unchanged", "`FetchResult.error`", "crash report", "In version 0.7.2 or older"],
+        "- **Not hidden:": ["shorter than 8", "split", "shortened", "a library can shorten", "in a different case", "encoded"],
+        "- **Not hidden in Python.**": ["`FetchResult.data`", "`panic()`", "`exit(message=...)`", "`FetchResult` of its own", "Python itself prints", "`TEXTUAL_LOG`"],
+        "- **The mask tells": ["guess", "no word and no number", "`-` and `_`", "do not run it while others can see your screen"],
+        "From version 0.7.3 on, a message in a crash report": ["no colours", "10,000", "50,000", "80", "500", "`…`", "three lines", "`ExceptionGroup`", "ten"],
+        "- What the server has sent,": ["From version 0.7.3 on, your token is `***` there", "in version 0.7.2 or older"],
+    },
+    _PAGES[1]: {
+        "> - **顯示在畫面上。**": ["從 0.7.3 起，TUI 會改成顯示 `***`", "0.7.2 以前（含）的版本會照一般文字顯示", "(#when-a-server-sends-your-token-back)"],
+        "從 0.7.3 起，server 把": ["至少 8 個字元", "完整、照原樣", "`FetchResult.error`", "錯誤報告", "0.7.2 以前（含）"],
+        "- **不會遮住：": ["少於 8 個字元", "拆開", "截短", "大小寫", "編碼", "函式庫可能先截短"],
+        "- **在 Python 裡不會遮住。**": ["`FetchResult.data`", "`panic()`", "`exit(message=...)`", "自己建立 `FetchResult`", "Python 自己印出", "`TEXTUAL_LOG`"],
+        "- **遮住也會洩漏": ["猜", "不要用現成的單字或一串純數字", "`-` 和 `_`", "不要在別人看得到你的螢幕時執行"],
+        "從 0.7.3 起，錯誤報告裡的訊息": ["不上顏色", "10,000", "50,000", "80", "500", "`…`", "三行", "`ExceptionGroup`", "十個"],
+        "- server 送來的內容": ["從 0.7.3 起，你的 token 在這裡會是 `***`", "0.7.2 以前（含）"],
+    },
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("page", _PAGES)
+def test_the_page_says_what_is_masked_and_what_is_not(page: str) -> None:
+    text = (_ROOT / page).read_text(encoding="utf-8")
+    for start, said in _MASKED[page].items():
+        [line] = [line for line in text.splitlines() if line.startswith(start)]
+        assert [one for one in said if one not in line] == [], start
+    assert 'python -c "import secrets; print(secrets.token_urlsafe(32))"' in text
+
+
+def test_the_limits_on_the_page_are_those_of_the_code() -> None:
+    assert (_crash.MESSAGE_LIMIT, _crash.REPORT_LIMIT, _text.LINE_LIMIT, _text.VALUE_LIMIT, _crash._MISTAKES, _text._SHORTEST) == (10_000, 50_000, 80, 500, 10, 8)
