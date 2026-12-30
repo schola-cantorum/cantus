@@ -1,0 +1,150 @@
+"""Epic 0006, close-out: the chains of review/chain-analysis.md that can be run on one computer. Loopback only, tokens at random.
+
+usage, from the repository root, on macOS or Linux with OpenSSH: .venv/bin/python <this file> > chains.txt (kept as .txt so that no tool takes it for code of the project)
+"""
+
+import asyncio
+import contextlib
+import getpass
+import os
+import pathlib
+import secrets
+import socket
+import subprocess
+import sys
+import tempfile
+
+sys.path.insert(0, ".")
+for name in list(os.environ):
+    if name.lower().endswith("_proxy"):
+        del os.environ[name]
+from cantus.tui.app import CantusTUI
+from cantus.tui.client import IntrospectionClient
+from tests.tui import loopback
+
+TOKEN = os.environ["CANTUS_SERVE_BEARER_TOKEN"] = "t" + secrets.token_hex(16)
+OK = b'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}'
+
+
+def free():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+@contextlib.asynccontextmanager
+async def program(port, tls=None):
+    """Whoever listens there, and what came."""
+    heads, writers = [], []
+
+    async def accept(reader, writer):
+        writers.append(writer)
+        with contextlib.suppress(Exception):
+            heads.append(await reader.readuntil(b"\r\n\r\n"))
+            writer.write(OK)
+            await writer.drain()
+        writer.close()
+
+    server = await asyncio.start_server(accept, "127.0.0.1", port, ssl=tls)
+    try:
+        yield heads
+    finally:
+        server.close()
+        for writer in writers:
+            writer.close()
+
+
+def got(heads):
+    return "gets the token" if any(TOKEN.encode() in head for head in heads) else "gets no token"
+
+
+async def port_changes_hands():
+    port = free()
+    client = IntrospectionClient(f"http://127.0.0.1:{port}", auth_mode="bearer")
+    async with program(port) as first:
+        await client.health()
+    nobody = (await client.health()).error
+    async with program(port) as second:
+        await client.health()
+    await client.aclose()
+    print(f"N1, N3: the server {got(first)}; it stops ({nobody[:12]}); the program that takes the port next {got(second)}, no restart of the client")
+
+
+async def forwarded():
+    with tempfile.TemporaryDirectory() as folder:
+        here, sshd_port, far, near = pathlib.Path(folder), free(), free(), free()
+        for key in ("host", "me"):
+            subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", here / key], check=True)
+        (here / "auth").write_bytes((here / "me.pub").read_bytes())
+        (here / "cfg").write_text(f"Port {sshd_port}\nListenAddress 127.0.0.1\nHostKey {here}/host\nAuthorizedKeysFile {here}/auth\nStrictModes no\nUsePAM no\nPidFile none\nPasswordAuthentication no\n")
+        sshd = subprocess.Popen(["/usr/sbin/sshd", "-D", "-f", here / "cfg"], stderr=subprocess.DEVNULL)
+        await asyncio.sleep(1)
+        ssh = subprocess.Popen(["ssh", "-F", "none", "-N", "-i", here / "me", "-o", "IdentitiesOnly=yes", "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-p", str(sshd_port),
+                                "-o", "ExitOnForwardFailure=yes", "-L", f"127.0.0.1:{near}:127.0.0.1:{far}", f"{getpass.getuser()}@127.0.0.1"], stderr=subprocess.DEVNULL)  # fmt: skip
+        try:
+            await asyncio.sleep(1.5)
+            client = IntrospectionClient(f"http://127.0.0.1:{near}", auth_mode="bearer")
+            async with program(far) as remote:  # another account's, where the server was expected
+                await client.health()
+            print(f"N2a: a program that holds the port at the far end of `ssh -L` {got(remote)}; the client asks for no permission")
+            ssh.terminate()
+            ssh.wait()
+            async with program(near) as local:
+                await client.health()
+            print(f"N2b: ssh ends; the program that takes the port on this computer {got(local)}")
+            await client.aclose()
+        finally:
+            for one in (ssh, sshd):
+                one.terminate()
+                one.wait()
+
+
+async def opened_https():
+    with tempfile.TemporaryDirectory() as folder:
+        public, tls = loopback.certificate(pathlib.Path(folder), also="server.invalid")
+        inside = free()
+        for trusted in (True, False):
+            os.environ.pop("SSL_CERT_FILE", None)
+            if trusted:
+                os.environ["SSL_CERT_FILE"] = str(public)
+            async with program(inside, tls) as heads:
+
+                async def tunnel(peer):  # the proxy says yes to CONNECT and answers the TLS itself
+                    await peer.reader.readuntil(b"\r\n\r\n")
+                    await peer.send(b"HTTP/1.1 200 Connection established\r\n\r\n")
+                    await loopback.relay(inside)(peer)
+
+                async with loopback.serve(tunnel) as proxy:
+                    os.environ["HTTPS_PROXY"] = f"http://127.0.0.1:{proxy.port}"
+                    client = IntrospectionClient("https://server.invalid", auth_mode="bearer")
+                    await client.health()
+                    await client.aclose()
+                    del os.environ["HTTPS_PROXY"]
+            print(f"N5: a proxy that opens https, its certificate {'trusted by SSL_CERT_FILE' if trusted else 'not trusted'}: it {got(heads)}")
+        os.environ.pop("SSL_CERT_FILE", None)
+
+
+def source_line():
+    """N6: a program with its token in the source, whose own code fails beside it."""
+    with tempfile.TemporaryDirectory() as folder:
+        file = pathlib.Path(folder) / "mine.py"
+        file.write_text(f'''from cantus.tui.app import CantusTUI
+from cantus.tui.client import IntrospectionClient
+import os
+class Mine(CantusTUI):
+    async def on_mount(self):
+        os.environ["CANTUS_SERVE_BEARER_TOKEN"] = "{TOKEN}"
+        raise RuntimeError("a mistake of mine, with {TOKEN} in the message")
+Mine(client=IntrospectionClient("http://127.0.0.1:9", auth_mode="bearer")).run(headless=True)
+''')
+        done = subprocess.run([sys.executable, file], capture_output=True, text=True, cwd=".", env={**os.environ, "PYTHONPATH": ".", "COLUMNS": "200"}, timeout=60)
+        lines = [line for line in done.stderr.splitlines() if TOKEN in line]
+        message = next((line for line in done.stderr.splitlines() if line.startswith("RuntimeError")), "")
+        print(f"N6: the report has the token in {len(lines)} line(s) of source; in the message it is {'masked' if '***' in message and TOKEN not in message else 'not masked'}")
+
+
+commit = subprocess.run(["git", "describe", "--always", "--dirty", "--abbrev=9"], capture_output=True, text=True).stdout.strip()
+print(f"commit {commit}, {sys.platform}, Python {sys.version.split()[0]}")
+for one in (port_changes_hands, forwarded, opened_https):
+    asyncio.run(one())
+source_line()
