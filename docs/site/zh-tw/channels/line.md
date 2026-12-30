@@ -148,7 +148,7 @@ bearer auth 管不到 `POST /channels/line`：這個路由自己檢查 LINE 的 
 
 ## 5. 用 `curl` 自我測試
 
-先確認自己這一側沒問題，再接上 LINE。開第二個終端機，把 `CANTUS_SERVE_CHANNEL_LINE_SECRET` 設成和第 2 步相同的值；bot 繼續在第一個終端機裡跑：
+先確認自己這一側沒問題，再接上 LINE。開第二個終端機，把 `CANTUS_SERVE_CHANNEL_LINE_SECRET` 設成和第 2 步相同的值；bot 繼續在第一個終端機裡跑。電腦和別人共用時，執行這些指令的當下，別人可能看得到 channel secret：請跳過這一步，改用第 7 步的 **Verify**。
 
 ```bash
 SECRET="$CANTUS_SERVE_CHANNEL_LINE_SECRET"
@@ -209,5 +209,6 @@ tunnel 連到的是那個 port，不是你的 bot。bot 沒有在跑的時候，
 ## 下一步
 
 - 讓你自己的 agent 來寫回覆：在 `answer()` 裡呼叫它。怎麼做一個 agent，見[組 Agent](../quickstart-agent.md)；那一頁有一個函式也叫 `answer`，請把其中一個改名。bot 一次只處理一則訊息，所以 agent 慢的話，下一個人就要等。
-- 你不會交給陌生人使用的 Tool，就不要給這個 agent。能傳訊息給 bot 的人，決定了 agent 會讀到什麼，也可能用話術讓它使用手上的 Tool。所以，會讀你自己的檔案、會刪除東西或會花錢的 Tool，都不要放。
+- 不要直接照抄那一頁的 `chat()`。它讓所有人共用一份記憶，所以一個人傳給 bot 的話，會出現在下一個人的 prompt 裡。不用記憶時，寫 `state = agent.run(text)`，再回傳 `getattr(state.stream[-1], "answer", "")`。或讓每個人各有一份記憶，用 dict 把每個人的 id 對應到一個 `ShortTermMemory`：讓 `handle()` 也把是誰傳的交給你的程式，也就是 `event["source"]["userId"]`。
+- 你不會交給陌生人使用的 Tool，就不要給這個 agent。能傳訊息給 bot 的人，決定了 agent 會讀到什麼，也可能用話術讓它使用手上的 Tool。所以，會讀你自己的檔案、會刪除東西或會花錢的 Tool，都不要放。每一則訊息都會讓 agent 呼叫模型，最多八次。用付費的模型時，請在供應商的帳號設定花費上限（[最多可能花多少](../model-providers.md#回答被截斷時)）。
 - 接一個 Telegram bot：看 [Telegram](./telegram.md)。

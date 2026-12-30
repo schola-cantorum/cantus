@@ -1,0 +1,130 @@
+"""Release checklist, "Type each quickstart's commands": the blocks of the pages, unchanged and in order, in a clean shell.
+
+usage, from the release checkout: .venv/bin/python <this file> <folder of the wheel> <version>
+Each page has an empty folder and an empty home of its own; UV_FIND_LINKS names the folder of the wheel. No real key: every
+hosted model has to stop at its missing key. The words <token> are replaced as the page says.
+"""
+import json, os, pty, re, secrets, select, shutil, signal, socket, subprocess, sys, tempfile, time, urllib.request, concurrent.futures as cf
+from pathlib import Path
+from tests.docs.pages import parse_page
+WHEELS, VERSION = Path(sys.argv[1]).resolve(), sys.argv[2]
+UV = shutil.which("uv"); CACHE = subprocess.check_output([UV, "cache", "dir"], text=True).strip()
+PYS = subprocess.check_output([UV, "python", "dir"], text=True).strip()
+bad = []
+def say(page, what, ok, seen=""):
+    line = f"{page:12} {'ok  ' if ok else 'FAIL'} {what}" + (f": {seen}" if seen else ""); print(line, flush=True)
+    if not ok: bad.append(line)
+class Shell:
+    def __init__(s, name):
+        s.name, s.home, s.dir = name, tempfile.mkdtemp(), tempfile.mkdtemp()
+        s.env = {"PATH": f"{Path(UV).parent}:/usr/bin:/bin", "HOME": s.home, "TERM": "xterm-256color", "UV_CACHE_DIR": CACHE, "UV_PYTHON_INSTALL_DIR": PYS, "UV_FIND_LINKS": str(WHEELS), "LANG": "en_US.UTF-8"}
+    def full(s, text): return ("source .venv/bin/activate\n" if Path(s.dir, ".venv").exists() else "") + text
+    def run(s, text, timeout=600):
+        r = subprocess.run(["/bin/zsh", "-f", "-e", "-c", s.full(text)], cwd=s.dir, env=s.env, text=True, capture_output=True, timeout=timeout); return r
+    def start(s, text, log):
+        return subprocess.Popen(["/bin/zsh", "-f", "-c", s.full(text)], cwd=s.dir, env=s.env, stdout=open(Path(s.dir, log), "w"), stderr=subprocess.STDOUT, start_new_session=True)
+def blocks(page):
+    p = parse_page(Path(page).read_text(encoding="utf-8"))
+    sh = ["\n".join(f.lines) for f in p.fences if f.is_shell]; py = ["\n".join(b.lines) for b in p.python_blocks]
+    return sh, py, Path(page).read_text(encoding="utf-8")
+def mac(block):
+    """The macOS / Linux part of a block with three systems."""
+    m = re.search(r"# macOS / Linux\n(.*?)(?=\n\n# Windows|\Z)", block, re.S); return m[1] if m else block
+def pick(sh, start): 
+    [one] = [b for b in sh if any(l.startswith(start) for l in b.splitlines())][:1]; return mac(one)
+def get(url, **headers):
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    data = headers.pop("data", None)
+    try:
+        with opener.open(urllib.request.Request(url, data=data, headers=headers), timeout=5) as r: return r.status, r.read().decode()
+    except urllib.error.HTTPError as e: return e.code, e.read().decode()
+    except Exception as e: return 0, type(e).__name__
+def up(port, tries=150):
+    for _ in range(tries):
+        with socket.socket() as k:
+            if k.connect_ex(("127.0.0.1", port)) == 0: return True
+        time.sleep(0.1)
+    return False
+def stop(p):
+    os.killpg(p.pid, signal.SIGINT)
+    try: return p.wait(15)
+    except subprocess.TimeoutExpired: os.killpg(p.pid, signal.SIGKILL); return "killed"
+def begin(name, sh):
+    s = Shell(name)
+    a = s.run(pick(sh, "uv venv")); say(name, "uv venv", a.returncode == 0, a.stderr.strip().splitlines()[0] if a.returncode else "")
+    assert "source .venv/bin/activate" in pick(sh, "source .venv")
+    return s
+def version(s):
+    r = s.run("python -c 'import cantus,sys,importlib.metadata as m; print(m.version(\"cantus-agent\"), cantus.__version__, sys.version.split()[0], cantus.__file__.startswith(sys.prefix))'"); return r.stdout.strip()
+def install(s, cmd):
+    r = s.run(cmd); say(s.name, cmd.splitlines()[-1][:80], r.returncode == 0, r.stderr.strip()[-200:] if r.returncode else ""); return r.returncode == 0
+PORT = 8765
+def readme(page, name):
+    sh, py, text = blocks(page); s = begin(name, sh)
+    install(s, f"uv pip install cantus-agent=={VERSION}"); assert f"uv pip install cantus-agent=={VERSION}" in text
+    say(name, "version", version(s).startswith(f"{VERSION} {VERSION} 3.13") and version(s).endswith("True"), version(s))
+    cmd = f'uv pip install "cantus-agent[serve]=={VERSION}"'; assert cmd in text; install(s, cmd)
+    [app] = [b for b in py if "uvicorn.run(app" in b]; Path(s.dir, "app.py").write_text(app)
+    p = s.start("exec python app.py", "log"); up(PORT); [curl] = [b for b in sh if b.startswith("curl http://localhost:8765/health")]
+    r = s.run(curl); want = re.search(r"# (\{.*\})", curl)[1]
+    say(name, "curl .../health gives what the page says", json.loads(r.stdout or "0") == json.loads(want), r.stdout); say(name, "Ctrl-C", stop(p) in (0, 130, -2))
+def providers(page, name):
+    sh, py, text = blocks(page); s = begin(name, sh); install(s, "uv pip install cantus-agent"); say(name, "version", version(s).startswith(f"{VERSION} {VERSION}"), version(s))
+    first = next(b for b in py if "def ask(model)" in b)
+    for b in [b for b in py if b.startswith("model = ")]:
+        spec = re.search(r'load_chat_model\("([^"]+)"', b)[1]
+        extra = re.findall(r'uv pip install "cantus-agent\[(\w+)\]"', text[: text.index(b)])[-1]
+        if not install(s, f'uv pip install "cantus-agent[{extra}]"'): continue
+        if spec.startswith("mlx/"): say(name, f"{spec}: installed, NOT loaded (it downloads the weights)", True); continue
+        Path(s.dir, "q.py").write_text(first + "\n" + b); r = s.run("python q.py", 120); last = (r.stderr.strip().splitlines() or ["-"])[-1]
+        hosted = spec.split("/")[0] not in ("ollama", "omlx")
+        ok = r.stdout.startswith("42\n") and (("MissingAPIKeyError" in last) if hosted else ("onnect" in r.stderr + r.stdout))
+        say(name, f"{spec}: prints 42, then stops for want of a {'key' if hosted else 'local server'}", ok, last[:140])
+def agent(page, name):
+    sh, py, text = blocks(page); s = begin(name, sh); install(s, "uv pip install cantus-agent")
+    upto = [b for b in py if "load_chat_model" not in b and "Inspector" not in b]; Path(s.dir, "a.py").write_text("\n".join(upto)); r = s.run("python a.py")
+    want = [f.lines for f in parse_page(text).fences if f.lines and f.lines[0] == "25"][0]
+    say(name, "steps 1 to 6 print exactly the page's output", r.stdout.splitlines() == list(want), r.stderr[-200:])
+def screen(s, cmd, wait=6):
+    pid, fd = pty.fork()
+    if pid == 0:
+        os.chdir(s.dir); os.execve("/bin/zsh", ["zsh", "-f", "-c", s.full("stty rows 50 cols 160; exec " + cmd)], s.env)
+    out = b""; end = time.time() + wait
+    while time.time() < end:
+        if select.select([fd], [], [], 0.2)[0]:
+            try: out += os.read(fd, 65536)
+            except OSError: break
+    os.write(fd, b"q"); end = time.time() + 10; status = None
+    while time.time() < end:
+        if select.select([fd], [], [], 0.1)[0]:
+            try: out += os.read(fd, 65536)
+            except OSError: pass
+        done, st = os.waitpid(pid, os.WNOHANG)
+        if done: status = os.waitstatus_to_exitcode(st); break
+    if status is None: os.kill(pid, 9)
+    return status, re.sub(r"\x1b\[[0-9;?<>=]*[A-Za-z]|\x1b[()][A-Z0-9]|\x1b[=>]", "", out.decode(errors="replace"))
+def desktop(page, name, lang):
+    sh, py, text = blocks(page); s = begin(name, sh); install(s, 'uv pip install "cantus-agent[openai]"')
+    Path(s.dir, "d.py").write_text("\n".join(py[:3])); r = s.run("python d.py"); say(name, "prints 42, stops for want of a key", r.stdout.startswith("42") and "MissingAPIKeyError" in r.stderr, r.stderr.strip().splitlines()[-1][:120])
+    install(s, 'uv pip install "cantus-agent[serve]"'); os.mkdir(Path(s.dir, "mytools")); [app] = [b for b in py if b.startswith("# mytools/app.py")]; Path(s.dir, "mytools/app.py").write_text(app)
+    tok = s.run(pick(sh, 'python -c "import secrets')).stdout.strip(); exp = [mac(b) for b in sh if "CANTUS_SERVE_BEARER_TOKEN" in b]
+    serve = pick(sh, "cantus serve"); p = s.start(exp[0].replace("<token>", tok) + "\nexec " + serve, "log"); say(name, serve[:60], up(PORT)); u = f"http://127.0.0.1:{PORT}"; h = {"Authorization": f"Bearer {tok}", "Content-Type": "application/json"}
+    a, b = get(u + "/health"), get(u + "/health", **h); c = get(u + "/tools/add", data=b'{"a":17,"b":25}', **h); say(name, "401 without the token, 200 with it, 17 + 25", (a[0], b[0], c[0]) == (401, 200, 200) and VERSION in b[1] and "42" in c[1], f"{a[0]} {b} {c}")
+    tui = [b for b in sh if "cantus tui" in b][0].splitlines(); install(s, tui[0])
+    st, seen = screen(s, f"env CANTUS_SERVE_BEARER_TOKEN={tok} " + tui[1]); say(name, tui[1] + ", then q: status 0", st == 0 and all(w in seen for w in ("Sessions", "Health", VERSION)) and tok not in seen, f"status {st}")
+    say(name, "Ctrl-C of the server", stop(p) == 0)
+def chat(page, name):
+    sh, py, text = blocks(page); s = Shell(name); s.run("uv venv --python 3.13"); install(s, 'uv pip install "cantus-agent[serve]"'); os.mkdir(Path(s.dir, "mytools")); [app] = [b for b in py if b.startswith("# mytools/app.py")]; Path(s.dir, "mytools/app.py").write_text(app)
+    s.run("mkdir -p $HOME/.cantus"); from cryptography.hazmat.primitives.asymmetric import rsa; from cryptography.hazmat.primitives import serialization as z
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048).private_bytes(z.Encoding.PEM, z.PrivateFormat.PKCS8, z.NoEncryption()).decode()
+    Path(s.home, ".cantus/sa.json").write_text(json.dumps({"type": "service_account", "project_id": "p", "private_key_id": "k", "private_key": key, "client_email": "a@p.iam.gserviceaccount.com", "client_id": "1", "token_uri": "http://127.0.0.1:9/token"}))
+    s.env["https_proxy"] = s.env["http_proxy"] = "http://127.0.0.1:9"  # nothing leaves this computer
+    exp = [b for b in sh if "CANTUS_SERVE_CHANNEL_GOOGLE_CHAT_SUBSCRIPTION=" in b][0]; cmd = [b for b in sh if "cantus serve" in b][0]
+    p = s.start(exp + "\n" + cmd, "log"); up(PORT); a = get(f"http://127.0.0.1:{PORT}/health"); say(name, "the start command serves /health", a[0] == 200 and VERSION in a[1], str(a)); stop(p)
+assert not up(PORT, 1), "port 8765 is in use"
+S = "docs/site/"
+with cf.ThreadPoolExecutor(3) as t:  # these use no port
+    for f in [t.submit(providers, S + "quickstart-providers.md", "providers"), t.submit(agent, S + "quickstart-agent.md", "agent"), t.submit(agent, S + "zh-tw/quickstart-agent.md", "agent zh")]: f.result()
+readme("README.md", "README"); readme("README.zhTW.md", "README zh")
+desktop(S + "quickstart-desktop.md", "desktop", "en"); desktop(S + "zh-tw/quickstart-desktop.md", "desktop zh", "zh"); chat(S + "channels/google-chat.md", "google-chat")
+print("failures:", len(bad)); sys.exit(bool(bad))

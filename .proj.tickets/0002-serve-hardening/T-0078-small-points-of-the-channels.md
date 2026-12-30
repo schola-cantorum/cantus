@@ -23,6 +23,7 @@ All are low or info. All were read, not run, unless a record says otherwise.
 | LINE | a signed request can be sent again (K19) | `line.py` |
 | Google Chat | some malformed messages end the pull or come again without end; cantus prints nothing about it | `googlechat.py:363-375` |
 | Telegram | with httpx's log at INFO, which `cantus serve` does not turn on, the address of a call holds the bot token (known since 0.7.1) | `telegram.py` |
+| serve | the log's advice at a refused `Host` names `http://localhost` before `http://127.0.0.1`, against what the pages say since 0.7.3 (found by the review of release 0.7.3) | `cantus/serve/_guard.py:512` |
 | all | the Queue pane shows `—`, because no shipped channel has `queue_depth()`; Discord's gateway path drops an event of a limited queue without the warning that the HTTP path gives | `introspection.py:302`, `discord.py:197` |
 | all | at the shutdown one channel after the other is closed, and an error of one leaves the rest open | `app.py:200-204` |
 

@@ -26,7 +26,7 @@ What runs beside the token is fixed: the tools by version and hash, the actions 
 
 ## 給使用者（zh-TW）
 
-發佈到 PyPI 的那個步驟，會臨時安裝沒有固定版本的工具。如果其中一個工具被人動了手腳，就可能發佈出被改過的 cantus。這張票把工具固定在確認過的版本。目前沒有出事的跡象，之前每一版也都是這樣發佈的，所以排在 0.7.3 之後。
+發佈到 PyPI 的那個步驟，會臨時安裝沒有固定版本的工具。如果其中一個工具被人動了手腳，就可能發佈出被改過的 cantus。這張票把工具固定在確認過的版本。你同意排在 0.7.3 之後處理。
 
 ## Comments
 

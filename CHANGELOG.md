@@ -39,7 +39,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Discord 連線錯誤的 log 只寫類型與代碼**，例如 `Discord Gateway unexpected error: ConnectionRefusedError (errno 61)`；憑證沒有通過驗證時，也會寫出原因。不再寫出套件原本的訊息。proxy 設定不能用時，改印一行說明。([#145])
 - Google Chat 遇到 gRPC 不能使用的 proxy 設定時，會警告一次，並且不經過 proxy 連線。多數情況下以前也是這樣連線；有兩種情況不同：網址是 `http://` 開頭，但主機或 port 的寫法不正確時，以前多半會一直連線失敗，密碼裡的 `/`、`?`、`#` 沒有寫成 `%2F`、`%3F`、`%23` 時多半也是；以前有些能用、現在一律略過的寫法，是主機與 port 後面還接著 `?`、`#`，路徑裡有 `@`，主機裡有 `%`（例如 `127%2E0.0.1`），或 port 前面補零而超過五位數。需要經過 proxy 時，請把網址改成最簡單的寫法（[S4](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#google-chat-passes-over-a-proxy-address-that-grpc-cannot-use-s4)）。([#145])
 - Google Chat 連不到 Google 而取不到 access token 時，丟出的 `TransportError` 只說出原因的類型，不再附上原本的例外；某些 proxy 帳密，或不能用來簽章的金鑰，以前會變成 `ValueError`（[S4](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#google-chat-passes-over-a-proxy-address-that-grpc-cannot-use-s4)）。([#145])
-- **LINE、Telegram 與 Discord 頁改成照著做就會回話的 bot。** 以前的步驟在另一個終端機執行 `worker.py`，那個程式收不到訊息，所以 bot 不會回話。現在只要執行一個檔案 `bot.py`。這是過渡的寫法，只對本機的假平台試過。Google Chat 頁寫明目前只能收訊息，還不能回覆。([#135])
+- **LINE、Telegram 與 Discord 頁改成照著做就會回話的 bot。** 以前的步驟在另一個終端機執行 `worker.py`，那個程式收不到訊息，所以 bot 不會回話。現在只要執行一個檔案 `bot.py`。這是過渡的寫法，只對本機的假平台試過。把自己的 agent 接上 bot 時，請讓每個人各有一份記憶，不然一個人傳的話會出現在下一個人的 prompt 裡；做法見各頁的「下一步」。Google Chat 頁寫明目前只能收訊息，還不能回覆。([#135])
 - **安裝頁改為建議 Python 3.13，指令也寫明版本：`uv venv --python 3.13`。** 沒有寫版本時，`uv` 可能選到更新的 Python，例如 3.15，而 `runtime` extra 在那裡裝不起來。3.10 以上仍然可以用，但有例外：`runtime` 在 3.15 上裝不起來，在 3.14 上用 `pip` 也不行，用 `uv` 可以（在 macOS 上試過）；`openhands` 只能用 3.12。用 3.10 到 3.12 跑起來的專案目前不必重做，但有些相依套件的安全修正不再支援 3.10，而且 0.7.3 是支援 3.10 與 3.11 的最後一版（[I2](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#073-is-the-last-version-for-python-310-and-311-i2)）。([#137])
 - **`google` extra（也包含在 `providers` 與 `all` 裡）要求 `google-genai>=0.7`。** 更舊的版本都已被上游撤回。先裝過舊版的環境，升級時會一併更新（[I1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#some-packages-have-to-be-newer-i1)）。([#150])
 - **`dev` extra 要求 `pytest-cov>=7.0` 與 `pyyaml>=6.0.2`。** `all` 包含 `dev`，所以安裝 `cantus-agent[all]` 時也一樣（[I1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#some-packages-have-to-be-newer-i1)）。([#150])
@@ -76,7 +76,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 `cantus tui` 的 token 仍有這些風險，避免的方法見 [TUI 頁](docs/site/zh-tw/tui.md#三種認證模式)與[升級指南](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md)的「What stays a risk」：
 
 - **server 停止之後，佔用同一個 port 的程式會收到 token。** 請先結束 `cantus tui`，再停止或重新啟動 server 或 bot。server 在別台電腦上時，它的 IP 位址之後可能換成另一台電腦在用，那裡的程式也可能收到，所以 server 停止或離開網路之前，就要結束 `cantus tui`。
-- **用 `ssh -L` 連遠端電腦時，佔用 port 的程式會收到 token**：遠端電腦有別人在用時，可能是那裡的程式；`ssh` 自己斷線之後，可能是這台電腦上的程式。請只連沒有別人在用的電腦；Health 顯示 `down` 時，馬上結束 `cantus tui`；不確定 token 有沒有送出時，請換一個新的。
+- **用 `ssh -L` 連遠端電腦時，佔用 port 的程式會收到 token**：遠端電腦有別人在用時，可能是那裡的程式；`ssh` 自己斷線之後，可能是這台電腦上的程式。請只連沒有別人在用的電腦，server 也要開認證；Health 顯示 `down` 時，馬上結束 `cantus tui`；不確定 token 有沒有送出時，請換一個新的。
 - **用 `localhost` 時，`[::1]` 上的程式仍可能收到 token**：只要這個 client 每次連 `127.0.0.1` 都被拒絕，例如 server 還沒啟動，就會這樣，而且每個新的 client 都重新算起。在 Windows 上，server 太忙時也會拒絕連線，而這也可能是有人故意造成的。請改寫 `127.0.0.1`。
 - **server 只開在別的位址時，`127.0.0.1` 上的程式會收到 token**，例如 server 只開在 `[::1]` 或區網位址。在 macOS 上，server 開在 `0.0.0.0` 時也可能發生。
 - **會解開 `https://` 的 proxy 看得到 token**：有些學校或公司會要你信任 proxy 的憑證，就是這種。
@@ -92,6 +92,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **使用 SOCKS proxy 時，連線中途出錯仍可能讓 `cantus tui` 當掉**，裝了 `socksio` 也一樣。從 0.7.3 起，只有連別台電腦的 server 時才會這樣。請取消指定 SOCKS proxy 的變數（大小寫兩種名稱都要），或在系統設定裡關掉它。
 - **在 Python 3.10.0 到 3.10.6 上，惡意的 server 仍可能讓 `cantus tui` 的按鍵反覆失去反應**，每次約 10 秒。請用較新的 Python。
 - **步驟非常大的 run 仍可能讓 server 變慢**，其他 client 要等。0.7.2 也一樣，說明見下面 0.7.2 的「安全性」。
+- **Discord bot 仍可能離線而沒有任何訊息**：Discord 接受連線之後沒有送出訊息，或每次續接之後都要求重連時會這樣，請重新啟動 cantus。超過 16 MiB 的單一事件仍收不下。0.7.2 也一樣。
 - 在 Colab 上載入的 4-bit Gemma E2B，用預設 prompt 時，在每一次有紀錄的執行裡都沒有輸出（OQ-015）；0.7.3 沒有在 Colab 上跑過，行為相同是推論。Colab 請繼續使用 0.7.1。
 - 經由 HTTP 呼叫 tool 時，不會執行 `validate_args`、`pre_hook` 與 `post_hook`（OQ-019）。
 - **自己寫的 Python 程式，結束時仍可能當掉**：呼叫 `main()` 或 `run_tui()`，或用 `IntrospectionClient` 連到 `https://` 網址或經過 `https://` proxy，結束時如果 TLS 計算還沒做完，極少數情況下可能會當掉。這些程式的行為沒有改變。用 `runpy` 執行 `cantus`，或從套件的 metadata 載入 `cantus` 指令來執行的程式，則和指令一樣可能直接結束。([#140])

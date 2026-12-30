@@ -229,6 +229,8 @@ print(chat(agent, "What is my name?"))
 print("My name is Mei." in model.prompts[-1])  # 第二個 prompt 帶著第一輪的內容
 ```
 
+這份記憶屬於整個程式，不屬於某一個人。好幾個人和同一個 agent 說話時，例如聊天機器人，請讓每個人各有一份記憶，不然一個人說的話會出現在下一個人的 prompt 裡。
+
 六步跑完，你應該看到：
 
 ```text

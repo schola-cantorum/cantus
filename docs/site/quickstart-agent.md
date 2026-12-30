@@ -229,6 +229,8 @@ print(chat(agent, "What is my name?"))
 print("My name is Mei." in model.prompts[-1])  # the second prompt carries the first turn
 ```
 
+This memory belongs to the program, not to a person. When several people talk to one agent, as with a chat bot, give each of them a memory of their own; otherwise what one person says stands in the prompt for the next.
+
 You should see, across the six steps:
 
 ```text

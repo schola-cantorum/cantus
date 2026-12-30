@@ -139,7 +139,7 @@ Bearer auth does not apply to `POST /channels/telegram`: that route checks the `
 
 ## 5. Self-test with `curl`
 
-Check your side before you involve Telegram. Open a second terminal and set `CANTUS_SERVE_CHANNEL_TELEGRAM_SECRET_TOKEN` there to the same value as in step 2; the bot keeps running in the first one:
+Check your side before you involve Telegram. Open a second terminal and set `CANTUS_SERVE_CHANNEL_TELEGRAM_SECRET_TOKEN` there to the same value as in step 2; the bot keeps running in the first one. On a computer that you share, others can see the secret token while the command runs, so skip this step there.
 
 ```bash
 curl -i -X POST http://127.0.0.1:8765/channels/telegram \
@@ -207,5 +207,6 @@ To restart less often, let the bot run and open another terminal. Go to the fold
 ## Next steps
 
 - Let your own agent write the reply: call it in `answer()`. [Build an agent](../quickstart-agent.md) shows how to make one; that page has a function that is also called `answer`, so rename one of the two. The bot answers one message at a time, so a slow agent makes the next user wait.
-- Give that agent no Tool that you would not hand to a stranger. Whoever may write to the bot decides what the agent reads, and can try to talk it into using its Tools. So leave out a Tool that reads your own files, deletes something or costs money.
+- Do not take over the `chat()` of that page as it is. It keeps one memory for everybody, so what one person writes to your bot stands in the prompt for the next person. Without a memory, write `state = agent.run(text)` and return `getattr(state.stream[-1], "answer", "")`. Or keep a memory for each person, in a dict from the person's id to a `ShortTermMemory`: let `handle()` also hand over who wrote, `message["from"]["id"]`.
+- Give that agent no Tool that you would not hand to a stranger. Whoever may write to the bot decides what the agent reads, and can try to talk it into using its Tools. So leave out a Tool that reads your own files, deletes something or costs money. Each message also makes your agent call the model, up to eight times. If you pay for the model, set a spending limit in your account at the provider ([how much it can be](../model-providers.md#when-an-answer-is-cut-off)).
 - Connect LINE: [LINE cookbook](./line.md).
