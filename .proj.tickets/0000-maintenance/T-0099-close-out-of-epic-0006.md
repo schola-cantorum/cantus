@@ -2,7 +2,7 @@
 id: T-0099
 title: Close epic 0006, and correct four records of finished tickets
 epic: 0000-maintenance
-status: todo
+status: processing
 blocked_by: [T-0089]
 lightweight_reason: Changes records under `.proj.*`, one sentence of the manual release list and comments and one docstring in cantus/serve/channels/googlechat.py. Neither the runtime behaviour of cantus/ nor its public API changes. No test, workflow, dependency or guard-script change.
 ---
