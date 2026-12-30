@@ -97,6 +97,11 @@ New file: `tests/tui/test_masked.py` (M); reports go into `test_crash_report.py`
 | 19 | R | A `SyntaxError` without words | C | found by a challenger | `SyntaxError()`, `SyntaxError(5)`, a line that is `bytes`: a report; LEFT-OUT today. Mutation: the value goes to Rich as it is |
 | 20 | R | The pages say what is masked and what is not | `tests/docs/test_tui_page.py` | AC-10, TR-70, 45, 47, 50, 51; R2-1, R2-3 | "from version 0.7.3 on", both languages; see "Texts" |
 | 21 | P | the texts below | - | AC-10 | - |
+| 22 | R | A host is judged as it is looked up | `test_no_token_over_http.py` | AC-03; check of #153 | `xn--127-.0.0.1`, read as `127.0.0.1`, `localhost` and `::1`: refused, nobody asked. With `idna` 2.8 by hand. Mutation: the decoded host |
+| 23 | G | `IntrospectionClient`, `CantusTUI` and `run_tui` refuse without the argument | the same | AC-04; check of #153 | both modes. Mutations: each default is True |
+| 24 | G | No variable of the environment stands in for it | the same | AC-04; check of #153 | our code reads the token's variable and no other. Mutation: another one is read |
+
+Rows 22 to 24 were added on 2026-12-30. They are from the coordinating session's check of #153, which asked for them in this branch in its brief for the implementation, each with a test; the committee has not seen them. Tests of time count seconds of the processor since stage 6 (`stage6.md`, S-02).
 
 TR-52, which the ticket lists under AC-08, is covered by T-0085's test of the log.
 

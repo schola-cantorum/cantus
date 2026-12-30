@@ -434,8 +434,8 @@ _MASKED = {
         "From version 0.7.3 on, where a server sends back": ["at least 8 characters", "whole and unchanged", "`FetchResult.error`", "crash report", "In version 0.7.2 or older"],
         "- **Not hidden:": ["shorter than 8", "split", "shortened", "a library can shorten", "in a different case", "encoded"],
         "- **Not hidden in Python.**": ["`FetchResult.data`", "`panic()`", "`exit(message=...)`", "`FetchResult` of its own", "Python itself prints", "`TEXTUAL_LOG`"],
-        "- **The mask tells": ["guess", "no word and no number", "`-` and `_`"],
-        "From version 0.7.3 on, a message in a crash report": ["no colours", "10,000", "50,000", "80", "500", "`…`", "three lines", "ten"],
+        "- **The mask tells": ["guess", "no word and no number", "`-` and `_`", "do not run it while others can see your screen"],
+        "From version 0.7.3 on, a message in a crash report": ["no colours", "10,000", "50,000", "80", "500", "`…`", "three lines", "`ExceptionGroup`", "ten"],
         "- What the server has sent,": ["From version 0.7.3 on, your token is `***` there", "in version 0.7.2 or older"],
     },
     _PAGES[1]: {
@@ -443,8 +443,8 @@ _MASKED = {
         "從 0.7.3 起，server 把": ["至少 8 個字元", "完整、照原樣", "`FetchResult.error`", "錯誤報告", "0.7.2 以前（含）"],
         "- **不會遮住：": ["少於 8 個字元", "拆開", "截短", "大小寫", "編碼", "函式庫可能先截短"],
         "- **在 Python 裡不會遮住。**": ["`FetchResult.data`", "`panic()`", "`exit(message=...)`", "自己建立 `FetchResult`", "Python 自己印出", "`TEXTUAL_LOG`"],
-        "- **遮住也會洩漏": ["猜", "不要用現成的單字或一串純數字", "`-` 和 `_`"],
-        "從 0.7.3 起，錯誤報告裡的訊息": ["不上顏色", "10,000", "50,000", "80", "500", "`…`", "三行", "十個"],
+        "- **遮住也會洩漏": ["猜", "不要用現成的單字或一串純數字", "`-` 和 `_`", "不要在別人看得到你的螢幕時執行"],
+        "從 0.7.3 起，錯誤報告裡的訊息": ["不上顏色", "10,000", "50,000", "80", "500", "`…`", "三行", "`ExceptionGroup`", "十個"],
         "- server 送來的內容": ["從 0.7.3 起，你的 token 在這裡會是 `***`", "0.7.2 以前（含）"],
     },
 }  # fmt: skip

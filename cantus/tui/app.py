@@ -172,7 +172,7 @@ class CantusTUI(App[None]):
     value, catch the exception and print it. When there can be no report one line says so. After a crash make a new app; the old one does not start again.
 
     The token of an ``IntrospectionClient`` is drawn as ``***`` in the app's own panes and in the messages of that report,
-    if it has 8 characters or more and a server sends it back whole. It is not hidden in widgets of your own, in what you
+    if it has 8 characters or more and a server sends it back whole; a library can shorten it before. It is not hidden in widgets of your own, in what you
     hand to ``panic()`` or ``exit(message=...)``, nor with another client.
 
     ``error_console`` prints that report; put another console there and it gets the same one, but a later version of

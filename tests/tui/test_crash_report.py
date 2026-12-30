@@ -1052,10 +1052,11 @@ def test_a_mistake_in_css_has_three_lines(report: Report) -> None:
     assert "object at 0x" not in said and said.rstrip().splitlines()[-1].strip() == "color: red; {"
 
 
-def test_a_brace_that_is_missing_at_the_end_shows_the_last_line(report: Report) -> None:
-    """Stage 6, F-03: Textual names the line behind the last one."""
-    [place, sentence, code] = mistakes(report(sheet(more="Screen {\n  color: red;\n"), width=300))
-    assert (place, code) == ("some.py in Odd.CSS:3:1", "color: red;") and "forget a '}'" in sentence
+@pytest.mark.parametrize(("end", "at"), [("", "3:1"), ("    ", "4:1"), ("\n\n", "5:1")], ids=["", "indented quotes", "empty lines"])
+def test_a_brace_that_is_missing_at_the_end_shows_the_last_line(end: str, at: str, report: Report) -> None:
+    """Stage 6, F-03 and E-01: Textual names the line behind the last one, and that is often blank."""
+    [place, sentence, code] = mistakes(report(sheet(more="Screen {\n  color: red;\n" + end), width=300))
+    assert (place, code) == (f"some.py in Odd.CSS:{at}", "color: red;") and "forget a '}'" in sentence
 
 
 def test_a_mistake_in_a_variable_names_the_place_that_uses_it(report: Report) -> None:

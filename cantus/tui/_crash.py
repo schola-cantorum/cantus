@@ -203,9 +203,9 @@ def _css(error: TokenError | StylesheetParseError, mask: Mask) -> str:
         # Masked with the tags of markup and again without them: one can stand inside the token.
         said = _TAGS.sub("", mask.everywhere(message))
         lines = [f"{_clean(place, mask, VALUE_LIMIT)}:{line}:{column}", _clean(said, mask, VALUE_LIMIT)]
-        source = code.splitlines()
         # When something is missing at the end, Textual names the line behind the last one.
-        lines += [_clean(one.strip(), mask, VALUE_LIMIT) for one in source[line - 1 : line] or source[-1:]]
+        source = "".join(code.splitlines()[line - 1 : line]).strip() or code.rstrip().rpartition("\n")[2].strip()
+        lines.append(_clean(source, mask, VALUE_LIMIT))
         mistake = "\n" + "\n".join(lines)
         if len(shown) + len(mistake) > MESSAGE_LIMIT - LINE_LIMIT:  # which leaves room for the last line
             break
