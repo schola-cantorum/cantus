@@ -1,0 +1,195 @@
+T-0087, red before green. macOS arm64, Python 3.13.14, textual 8.2.8.
+
+PART 1: each cycle as it was worked, the product as it stood then. The reasons are counted (of the first 60 lines); equal ones are one line.
+In the first `cycle 4 RED` row 3 failed for a fault of the test's resolver. The run was made again; the end of the old tests in stage6.md says which addresses the first one asked.
+
+== old tests without a login beside bearer, on the old product (must pass): 562 passed
+== cycle 1 RED: MODE and BOOL (row 10), rows 10 and 21 in test_this_machine.py: 46 failed, 24 passed
+  16 x TypeError: IntrospectionClient.__init__() got an unexpected keyword argument 'allow_token_over_http'
+  14 x assert '' == 'auth_mode ha... or "api-key"'
+  2 x TypeError: unhashable type: 'list'
+== cycle 1 GREEN: 70 passed
+== cycle 2 RED: SCHEME (row 5); row 6 is a guard: 92 failed, 30 passed
+  30 x ImportError: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of t
+  24 x AssertionError: assert FetchResult(ok=False, data=None, error='UnsupportedProtocol: the URL has to begin with http:// or https://', status=None) == 'u
+  6 x AssertionError: assert FetchResult(ok=False, data=None, error='ConnectTimeout: not connected within 2 s', status=None) == 'url has to begin with http:
+== cycle 2 GREEN: 192 passed
+== cycle 3 RED: LOGIN (row 8); row 9 is a guard: 38 failed, 6 passed
+  18 x AssertionError: assert FetchResult(ok=True, data={}, error=None, status=200) == 'url holds a user name or password, which is sent in the same header a
+  18 x AssertionError: assert FetchResult(ok=False, data=None, error='ConnectTimeout: not connected within 2 s', status=None) == 'url holds a user name or pa
+  2 x AssertionError: assert '' == 'url holds a ...rver and here'
+== cycle 3 GREEN: 212 passed
+== cycle 4 RED: PLAIN (row 1); rows 2 (without the flag), 3, 4, 7, 15, 17 are guards: 137 failed, 255 passed
+  20 x AssertionError: assert FetchResult(ok=True, data={}, error=None, status=200) == 'a token is not sent over http:// to another computer, because others
+  20 x httpx.InvalidURL: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings
+  13 x AssertionError: assert FetchResult(ok=False, data=None, error='ConnectError: [Errno 8] no such name', status=None) == 'a token is not sent over http:/
+  5 x AssertionError: assert FetchResult(ok=False, data=None, error='ConnectError: All connection attempts failed', status=None) == 'a token is not sent ove
+  2 x AssertionError: assert FetchResult(ok=False, data=None, error='ConnectTimeout: not connected within 2 s', status=None) == 'a token is not sent over ht
+== cycle 4 RED, again: every connection of row 1 ends here now; the resolver of the test read a name wrongly (row 3): 127 failed, 265 passed
+  27 x AssertionError: assert FetchResult(ok=True, data={}, error=None, status=200) == 'a token is not sent over http:// to another computer, because others
+  20 x httpx.InvalidURL: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings
+  13 x AssertionError: assert FetchResult(ok=False, data=None, error='ConnectError: [Errno 8] no such name', status=None) == 'a token is not sent over http:/
+== cycle 4 GREEN: 392 passed
+== cycle 5 RED: CantusTUI, run_tui and the command hand it on (row 13): 11 failed, 2 passed, 392 deselected
+  5 x TypeError: CantusTUI.__init__() got an unexpected keyword argument 'allow_token_over_http'
+  4 x TypeError: run_tui() got an unexpected keyword argument 'allow_token_over_http'
+  2 x SystemExit: 2
+== cycle 5, half GREEN: the command waits for its option: 4 failed, 9 passed, 392 deselected
+  2 x TypeError: list.append() takes exactly one argument (0 given)
+  2 x SystemExit: 2
+== cycle 6 RED: the option (row 14): 5 failed, 1 passed, 42 deselected
+  2 x SystemExit: 2
+  1 x AssertionError: assert False
+  1 x Failed: DID NOT RAISE SystemExit
+  1 x AssertionError: assert 'Not needed for a server on this computer. Sends the bearer token or API key over http:// to another computer, where whoever is
+== cycles 5 and 6 GREEN: 4 failed, 550 passed
+  4 x TypeError: list.append() takes exactly one argument (0 given)
+== cycle 7 RED: the two dashes in front of SCHEME and LOGIN (row 12); the rest of the row is done by the cycles before: 4 failed, 19 passed, 84 deselected
+  2 x AssertionError: assert 'cantus tui: ...ken is used\n' == 'cantus tui: ...ken is used\n'
+  2 x AssertionError: assert 'cantus tui: ...er and here\n' == 'cantus tui: ...er and here\n'
+== cycle 7 GREEN: 23 passed, 84 deselected
+== the changed cases of test_no_secret: 511 passed
+== cycle 8: order (11), one slash on the command (7), no secret (20): hold when written, but for the two dashes: 2 failed, 20 passed, 1023 deselected
+  2 x httpx.InvalidURL: url is not an address that can be used; check the host and the port
+== cycle 9 RED: the pages (row 16): 9 failed, 47 passed
+  3 x AssertionError: docs/site/tui.md
+  2 x ValueError: not enough values to unpack (expected 1, got 0)
+  1 x assert '| `cantus tui: error: a token is not sent over http:// to another computer, because others on the way can read it; fo....1 and its port, else
+  1 x assert '| `cantus tui: error: --url has to begin with http:// or https:// when a token is used` |' in '# `cantus tui` — Terminal Observability Dashboa
+  1 x assert '| `cantus tui: error: --url holds a user name or password, which is sent in the same header as the bearer token and would replace it; take it
+  1 x AssertionError: assert '```bash\ncantus tui --url http://192.168.1.20:8765 --auth-mode bearer --allow-token-over-http\n```' in '# `cantus tui` — Termi
+  1 x AssertionError: assert '```bash\ncantus tui --url http://192.168.1.20:8765 --auth-mode bearer --allow-token-over-http\n```' in '# `cantus tui` — 終端機觀測
+  1 x AssertionError: > - **To a proxy.**
+== cycle 9 GREEN: 56 passed
+
+The four that stayed red after cycles 5 and 6 were a fault of the test (`list.append` in place of a method) and were mended before cycle 7.
+
+PART 2: `red_green.py`, the finished tests on `3ace1e6`, the product before this ticket. Most fail there for the argument that did not exist; what each
+one is about stands in part 1, and the guards (rows 3, 4, 6, 7, 9, 15, 17, 20, 21) have the mutations.
+
+== slice the client and the entry points: product of 3ace1e6, tests of this checkout: 374 failed, 44 passed
+  14 x test_an_unknown_mode_is_refused
+      assert '' == 'auth_mode ha... or "api-key"'
+  2 x test_an_unknown_mode_is_refused
+      TypeError: unhashable type: 'list'
+  30 x test_the_permission_is_true_or_false
+      TypeError: IntrospectionClient.__init__() got an unexpected keyword argument 'allow_token_over_http'
+  80 x test_a_token_needs_http_or_https
+      TypeError: IntrospectionClient.__init__() got an unexpected keyword argument 'allow_token_over_http'
+  12 x test_nor_does_it_go_to_this_computer_over_another_scheme
+      TypeError: IntrospectionClient.__init__() got an unexpected keyword argument 'allow_token_over_http'
+  36 x test_a_login_beside_a_bearer_token_is_refused
+      TypeError: IntrospectionClient.__init__() got an unexpected keyword argument 'allow_token_over_http'
+  26 x test_a_token_does_not_go_over_http_to_another_computer
+      AssertionError: assert FetchResult(ok=False, data=None, error='ConnectError: [Er ...  or accept that with --allow-token-over-http (in Python: allow_token_over_http=True)'
+  54 x test_a_token_does_not_go_over_http_to_another_computer
+      AssertionError: assert FetchResult(ok=True, data={}, error=None, status=200) ==  ...  or accept that with --allow-token-over-http (in Python: allow_token_over_http=True)'
+  40 x test_a_token_does_not_go_over_http_to_another_computer
+      httpx.InvalidURL: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system
+  6 x test_with_the_permission_it_is_sent
+      TypeError: IntrospectionClient.__init__() got an unexpected keyword argument 'allow_token_over_http'
+  10 x test_without_a_token_nothing_is_refused
+      TypeError: IntrospectionClient.__init__() got an unexpected keyword argument 'allow_token_over_http'
+  16 x test_this_computer_needs_no_permission
+      TypeError: IntrospectionClient.__init__() got an unexpected keyword argument 'allow_token_over_http'
+  4 x test_https_needs_no_permission_and_the_proxy_does_not_see_the_token
+      TypeError: IntrospectionClient.__init__() got an unexpected keyword argument 'allow_token_over_http'
+  20 x test_a_url_without_a_host_leads_nowhere
+      TypeError: IntrospectionClient.__init__() got an unexpected keyword argument 'allow_token_over_http'
+  4 x test_each_entry_point_hands_the_permission_on
+      TypeError: CantusTUI.__init__() got an unexpected keyword argument 'allow_token_over_http'
+  4 x test_each_entry_point_hands_the_permission_on
+      TypeError: run_tui() got an unexpected keyword argument 'allow_token_over_http'
+  2 x test_each_entry_point_hands_the_permission_on
+      SystemExit: 2
+  2 x test_each_entry_point_hands_the_permission_on
+      AssertionError: assert ([CantusTUI(t...'dark'})], '') == ([], 'cantus ...http=True)\n')
+  1 x test_beside_a_client_nothing_of_it_is_looked_at
+      TypeError: CantusTUI.__init__() got an unexpected keyword argument 'allow_token_over_http'
+  2 x test_what_stands_before_an_at_is_a_login_for_the_parser_too
+      TypeError: IntrospectionClient.__init__() got an unexpected keyword argument 'allow_token_over_http'
+  1 x test_what_stands_before_an_at_is_no_host
+      AssertionError: assert '' == 'a token is n...er_http=True)'
+  2 x test_the_first_of_two_mistakes_is_told
+      TypeError: IntrospectionClient.__init__() got an unexpected keyword argument 'allow_token_over_http'
+  2 x test_the_first_of_two_mistakes_is_told
+      Failed: DID NOT RAISE any of (ValueError, OSError, InvalidURL)
+  1 x test_the_first_of_two_mistakes_is_told
+      AssertionError: assert 'the proxy se...of the system' == 'a token is n...er_http=True)'
+  3 x test_the_interval_keeps_its_place
+      ValueError: poll_interval has to be a finite number of seconds, at least 0.01
+
+== slice the option: product of 3ace1e6, tests of this checkout: 6 failed, 42 passed
+  1 x test_the_permission_is_off_until_somebody_asks_for_it
+      AttributeError: 'CantusTUI' object has no attribute '_allow_token_over_http'
+  2 x test_the_permission_is_off_until_somebody_asks_for_it
+      SystemExit: 2
+  1 x test_the_permission_takes_no_value_and_a_short_name_has_to_fit_one_option
+      AssertionError: assert False
+  1 x test_the_permission_takes_no_value_and_a_short_name_has_to_fit_one_option
+      Failed: DID NOT RAISE SystemExit
+  1 x test_the_help_says_who_can_read_the_token
+      AssertionError: assert 'Not needed for a server on this computer. Sends the bear ... POLL_INTERVAL Seconds between automatic refresh ticks, at least 0.01 (default: 2.0).'
+
+== slice each entry point: product of 3ace1e6, tests of this checkout: 85 failed, 24 passed
+  26 x test_a_crash_prints_its_traceback_without_a_variable
+      AssertionError: Traceback (most recent call last):
+  12 x test_so_does_one_with_a_client_that_was_given
+      AssertionError: Traceback (most recent call last):
+  1 x test_textuals_own_report_would_show_the_url
+      assert ('c4n2471a6f05ef7' in 'Traceback (most recent call last):\n File "<string ... CantusTUI.__init__() got an unexpected keyword argument \'allow_token_over_http\'\n')
+  16 x test_the_report_does_not_depend_on_any_secret
+      assert ('Traceback' in 'Traceback (most recent call last):\n File "<string>", li ...  CantusTUI.__init__() got an unexpected keyword argument \'allow_token_over_http\' ')
+  1 x test_without_the_replacement_it_does
+      assert ('Traceback (most recent call last):\n File "<string>", line 42, in <modu ... CantusTUI.__init__() got an unexpected keyword argument \'allow_token_over_http\'\n')
+  2 x test_a_setting_that_cannot_be_used_is_one_line
+      assert "Traceback (m..._over_http'\n" == 'cantus tui: ...HTTP header\n'
+  1 x test_a_setting_that_cannot_be_used_is_one_line
+      assert "Traceback (m..._over_http'\n" == 'cantus tui: ...nd the port\n'
+  1 x test_a_setting_that_cannot_be_used_is_one_line
+      assert "Traceback (m..._over_http'\n" == 'cantus tui: ... the system\n'
+  1 x test_a_setting_that_cannot_be_used_is_one_line
+      assert "Traceback (m..._over_http'\n" == 'cantus tui: ...SL_CERT_DIR\n'
+  1 x test_a_setting_that_cannot_be_used_is_one_line
+      assert "Traceback (m..._over_http'\n" == 'cantus tui: ..._http=True)\n'
+  1 x test_a_setting_that_cannot_be_used_is_one_line
+      AssertionError: assert '' == 'cantus tui: ..._http=True)\n'
+  1 x test_a_setting_that_cannot_be_used_is_one_line
+      assert "Traceback (m..._over_http'\n" == 'cantus tui: ...ken is used\n'
+  1 x test_a_setting_that_cannot_be_used_is_one_line
+      AssertionError: assert '' == 'cantus tui: ...ken is used\n'
+  1 x test_a_setting_that_cannot_be_used_is_one_line
+      assert "Traceback (m..._over_http'\n" == 'cantus tui: ...er and here\n'
+  1 x test_a_setting_that_cannot_be_used_is_one_line
+      AssertionError: assert '' == 'cantus tui: ...er and here\n'
+  1 x test_a_setting_that_cannot_be_used_is_one_line
+      assert "Traceback (m..._over_http'\n" == 'cantus tui: ...r "api-key"\n'
+  1 x test_a_setting_that_cannot_be_used_is_one_line
+      assert "Traceback (m..._over_http'\n" == 'cantus tui: ...ue or False\n'
+  5 x test_an_app_that_makes_its_own_client_ends_with_a_report
+      AssertionError: Traceback (most recent call last):
+  6 x test_a_crash_ends_with_a_failing_status
+      AssertionError: Traceback (most recent call last):
+  1 x test_a_crash_ends_with_a_failing_status
+      AssertionError: assert 2 == 1
+  3 x test_leaving_ends_with_status_0
+      assert (1, "Tracebac...over_http'\n") == (0, '')
+  1 x test_an_address_with_one_slash_shows_a_server_that_is_down
+      AssertionError: usage: cantus [-h] {serve,tui} ...
+
+== slice the pages: product of 3ace1e6, tests of this checkout: 11 failed, 45 passed
+  3 x test_the_page_quotes_why_the_tui_does_not_start
+      AssertionError: docs/site/tui.md
+  2 x test_what_a_page_says_of_no_proxy_names_the_versions
+      AssertionError: a paragraph that nobody has sorted, or one that is gone
+  1 x test_the_command_for_a_class_server_is_one_that_works
+      AssertionError: assert '```bash\ncantus tui --url http://192.168.1.20:8765 --aut ... trospection-endpoints). Always turn auth on before you expose the server publicly.\n'
+  1 x test_the_command_for_a_class_server_is_one_that_works
+      AssertionError: assert '```bash\ncantus tui --url http://192.168.1.20:8765 --aut ... 這兩件事，但仍可能[繞過檢查](./protocols/serve.md#introspection-endpoints)。對外曝光之前，更是一定要先開 auth。\n'
+  2 x test_the_page_explains_a_token_over_http
+      ValueError: not enough values to unpack (expected 1, got 0)
+  1 x test_the_older_warnings_say_when_they_still_hold
+      AssertionError: > - **To a proxy.**
+  1 x test_the_older_warnings_say_when_they_still_hold
+      AssertionError: > - **送到 proxy。**
+

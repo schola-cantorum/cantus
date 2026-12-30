@@ -144,7 +144,9 @@ def test_cantus_tui_runs_with_only_the_tui_extra(fresh_imports: pytest.MonkeyPat
     _block(fresh_imports, *_SERVE_MODULES)
     calls: list[tuple[str, str, float]] = []
 
-    def fake_run(url: str, *, auth_mode: str = "none", poll_interval: float = 2.0) -> int:
+    def fake_run(
+        url: str, *, auth_mode: str = "none", poll_interval: float = 2.0, allow_token_over_http: bool = False
+    ) -> int:
         calls.append((url, auth_mode, poll_interval))
         return 0
 

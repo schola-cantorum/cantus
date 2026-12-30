@@ -203,13 +203,20 @@ class CantusTUI(App[None]):
         auth_mode: str = "none",
         poll_interval: float = 2.0,
         client: _IntrospectionClient | None = None,
+        allow_token_over_http: bool = False,
     ) -> None:
-        """``ValueError`` when ``poll_interval`` is not a finite ``int`` or ``float``, no ``bool``, at least 0.01."""
+        """``ValueError`` when ``poll_interval`` is not a finite ``int`` or ``float``, no ``bool``, at least 0.01.
+
+        ``allow_token_over_http=True`` also sends the token over ``http`` to another computer, where others on the way
+        can read it. Beside ``client`` neither it nor ``url`` nor ``auth_mode`` is looked at. Without one, the client is
+        made when the app starts to run: what ``IntrospectionClient`` refuses ends the app with status 1 and a report.
+        """
         _check_interval(poll_interval)
         super().__init__()
         self.error_console = _crash.LastWords()
         self._url = url
         self._auth_mode = auth_mode
+        self._allow_token_over_http = allow_token_over_http
         self._poll_interval = poll_interval
         self._client: _IntrospectionClient | None = client
         self.paused = False
@@ -253,7 +260,9 @@ class CantusTUI(App[None]):
 
     async def on_mount(self) -> None:
         if self._client is None:
-            self._client = IntrospectionClient(self._url, auth_mode=self._auth_mode)
+            self._client = IntrospectionClient(
+                self._url, auth_mode=self._auth_mode, allow_token_over_http=self._allow_token_over_http
+            )
         self._sessions = self.query_one(SessionsPane)
         self._tools = self.query_one(ToolsPane)
         self._permissions = self.query_one(PermissionsPane)

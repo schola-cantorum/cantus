@@ -251,6 +251,7 @@ _NO_PROXY = {
         "> - **On the screen.**": "tui",
         "> - **To a proxy.**": "tui",
         ">   - If your server listens on `[::1]` only": "tui",
+        "If you run a class server": "tui",
     },
     "docs/site/zh-tw/tui.md": {
         "如果 server 像[桌面版 quickstart]": "tui",
@@ -262,6 +263,7 @@ _NO_PROXY = {
         "> - **顯示在畫面上。**": "tui",
         "> - **送到 proxy。**": "tui",
         ">   - server 如果只在 `[::1]` 監聽": "tui",
+        "如果 server 是你開給全班用的": "tui",
     },
     "docs/quickstart-desktop.md": {"If your computer uses a proxy": "tui"},
     "docs/site/quickstart-desktop.md": {"If your computer uses a proxy": "tui"},
@@ -337,3 +339,88 @@ def test_the_page_says_what_localhost_means(page: str, sentences: list[str]) -> 
     """T-0086, row 23: the points that the committee and the readings ask for."""
     text = (_ROOT / page).read_text(encoding="utf-8")
     assert [one for one in sentences if one not in text] == []
+
+
+_CLASS_SERVER = "cantus tui --url http://192.168.1.20:8765 --auth-mode bearer --allow-token-over-http"
+
+
+@pytest.mark.parametrize("page", _PAGES)
+def test_the_command_for_a_class_server_is_one_that_works(page: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """T-0087, row 16: the page shows it as a command of its own, and a client can be made with what it says."""
+    from cantus.cli import _build_parser
+    from cantus.tui.client import IntrospectionClient
+
+    assert f"```bash\n{_CLASS_SERVER}\n```" in (_ROOT / page).read_text(encoding="utf-8")
+    said = _build_parser().parse_args(_CLASS_SERVER.split()[1:])
+    monkeypatch.setattr("httpx._utils.getproxies", dict)  # what this machine has set is not the page's matter
+    for variable in ("SSL_CERT_FILE", "SSL_CERT_DIR"):
+        monkeypatch.delenv(variable, raising=False)
+    monkeypatch.setenv("CANTUS_SERVE_BEARER_TOKEN", "made by the test")
+    IntrospectionClient(said.url, auth_mode=said.auth_mode, allow_token_over_http=said.allow_token_over_http)
+    with pytest.raises(ValueError, match="a token is not sent over http://"):
+        IntrospectionClient(said.url, auth_mode=said.auth_mode)
+
+
+# What the page has to say, by the beginning of the line that has to say it (T-0087, row 16).
+_OVER_HTTP = {
+    _PAGES[0]: {
+        "| `--allow-token-over-http` |": ["From version 0.7.3 on", "everyone on the way can read the token"],
+        "| `cantus tui: error: a token is not sent": [
+            "From version 0.7.3 on", "First check whether you meant `https://`", "a space after `127.0.0.1`", "make sure that the server listens on it", "`@` and the host",
+        ],
+        "| `cantus tui: error: --url has to begin": ["From version 0.7.3 on", "`localhost:8765`", "a space in front", "full-width colon"],
+        "| `cantus tui: error: --url holds a user name": ["From version 0.7.3 on", "take the user name and password out"],
+        "| `— down (server unreachable)` |": ["`http:/127.0.0.1:8765`", "write `http://127.0.0.1:8765`"],
+        "| `/introspection answered HTTP 302` |": ["it has already been sent without encryption then: replace it"],
+        "- **A server on your own computer.**": [
+            "in version 0.7.2 or older", "for one address in the network only", "another program can be at `127.0.0.1` and would get the token",
+            "`--host 0.0.0.0`", "not with `--host 127.0.0.1`", "keep authentication on",
+        ],
+        "- **What others can do with the token.**": ["run every tool of the server", "the token goes to the proxy as well"],
+        "- **Who may use the flag.**": ["run the network and the server", "Do not add it only to make the line go away", "alias"],
+        "- **A login in the address.**": ["the key and the password both travel", "without a token still goes over `http://`"],
+        "- **In Python.**": ["From version 0.7.3 on", "`allow_token_over_http=True`", "unknown `auth_mode`"],
+    },
+    _PAGES[1]: {
+        "| `--allow-token-over-http` |": ["從 0.7.3 起", "傳送途中的每個人都能讀到 token"],
+        "| `cantus tui: error: a token is not sent": [
+            "從 0.7.3 起", "先確認是不是該寫 `https://`", "`127.0.0.1` 後面多了空白", "先確認 server 有在那裡監聽", "少了 `@` 和主機",
+        ],
+        "| `cantus tui: error: --url has to begin": ["從 0.7.3 起", "`localhost:8765`", "前面多了空白", "全形冒號"],
+        "| `cantus tui: error: --url holds a user name": ["從 0.7.3 起", "把帳號密碼從網址裡拿掉"],
+        "| `— down (server unreachable)` |": ["`http:/127.0.0.1:8765`", "寫成 `http://127.0.0.1:8765`"],
+        "| `/introspection answered HTTP 302` |": ["它已經在沒有加密的情況下送出去了，請換一個新的"],
+        "- **server 在自己電腦上。**": [
+            "0.7.2 以前（含）", "只指定了網路上的一個位址", "`127.0.0.1` 上可能是別的程式，token 就會送給它",
+            "`--host 0.0.0.0`", "不要用 `--host 127.0.0.1`", "認證要開著",
+        ],
+        "- **別人拿到 token 能做什麼。**": ["執行 server 上的每一個 tool", "token 也會送給 proxy"],
+        "- **誰可以用這個旗標。**": ["自己管理網路和 server", "不要只是為了讓這行訊息消失就加上它", "alias"],
+        "- **網址裡有帳號密碼。**": ["key 和密碼都會在沒有加密的情況下送出去", "沒有 token 時，帳號密碼仍然會經由 `http://` 送出去"],
+        "- **在 Python 裡。**": ["從 0.7.3 起", "`allow_token_over_http=True`", "不認得的 `auth_mode`"],
+    },
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("page", _PAGES)
+def test_the_page_explains_a_token_over_http(page: str) -> None:
+    lines = (_ROOT / page).read_text(encoding="utf-8").splitlines()
+    for start, said in _OVER_HTTP[page].items():
+        [line] = [line for line in lines if line.startswith(start)]
+        assert [one for one in said if one not in line] == [], start
+
+
+@pytest.mark.parametrize(
+    ("page", "starts", "only_with"),
+    [
+        (_PAGES[0], ["> - **To a proxy.**", "> - **To another address of the same name.**", "> - **To a computer that has your user name", "> - **To the wrong server.**", "| `/introspection answered HTTP 302`"], "From version 0.7.3 on, a token goes over `http://` to another computer only with `--allow-token-over-http`"),
+        (_PAGES[1], ["> - **送到 proxy。**", "> - **送到同一個名稱的別的位址。**", "> - **送到名稱和你的帳號相同的電腦。**", "> - **送到不該送的 server。**", "| `/introspection answered HTTP 302`"], "從 0.7.3 起，只有加了 `--allow-token-over-http`，token 才會經由 `http://` 送到別台電腦"),
+    ],
+)  # fmt: skip
+def test_the_older_warnings_say_when_they_still_hold(page: str, starts: list[str], only_with: str) -> None:
+    lines = (_ROOT / page).read_text(encoding="utf-8").splitlines()
+    for start in starts:
+        [line] = [line for line in lines if line.startswith(start)]
+        assert only_with in line, start
+    proxy = next(line for line in lines if line.startswith(starts[0]))
+    assert "one whose certificate you were told to trust" in proxy or "會要你信任 proxy 的憑證" in proxy

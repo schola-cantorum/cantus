@@ -43,6 +43,7 @@ def run_tui(
     *,
     auth_mode: str = "none",
     poll_interval: float = 2.0,
+    allow_token_over_http: bool = False,
 ) -> None:
     """Launch the cantus terminal dashboard against a running serve URL.
 
@@ -53,43 +54,56 @@ def run_tui(
             ``"none"`` the client reads the token from the matching
             ``CANTUS_SERVE_*`` environment variable, once, and sends it as a header.
         poll_interval: Seconds between automatic refresh ticks: a finite ``int`` or ``float``, no ``bool``, at least 0.01.
+        allow_token_over_http: With True the token is also sent over ``http`` to another computer. Whoever is on the
+            way there, a proxy included, can read it. Not needed for this computer or over ``https``.
 
     When it returns, or raises, TLS can still be worked on in a daemon thread for a moment. A program that ends just
     then can in rare cases crash.
 
     Raises:
-        ValueError: ``poll_interval`` is anything else. Nothing has been drawn. When the token, the URL,
-            the proxy settings (for a server on another computer) or the certificates cannot be used either, it is
-            ``SystemExit`` instead.
-        SystemExit: With status 1. The token, the URL, the proxy settings or the certificates were
-            found unusable, which one line on stderr says before anything is drawn; or the app crashed, and
+        ValueError: ``poll_interval`` is anything else. Nothing has been drawn. When one of the mistakes below was made
+            too, it is ``SystemExit`` instead.
+        SystemExit: With status 1. ``auth_mode`` is none of the three, ``allow_token_over_http`` is no ``bool``, or the
+            token, the URL, the proxy settings (for a server on another computer) or the certificates cannot be used,
+            or the token may not be sent to that URL (see ``IntrospectionClient``),
+            which one line on stderr says before anything is drawn; or the app crashed, and
             a report without variables has been printed, or one line when there could be none. Nothing is
             raised when the user leaves.
     """
-    status = _run_to_the_end(url, auth_mode=auth_mode, poll_interval=poll_interval)
+    status = _run_to_the_end(
+        url, auth_mode=auth_mode, poll_interval=poll_interval, allow_token_over_http=allow_token_over_http
+    )
     if status:
         raise SystemExit(status)
 
 
-def _run_to_the_end(url: str, *, auth_mode: str = "none", poll_interval: float = 2.0) -> int:
+def _run_to_the_end(
+    url: str, *, auth_mode: str = "none", poll_interval: float = 2.0, allow_token_over_http: bool = False
+) -> int:
     """Run the dashboard until it ends; its exit status, 0 when the user left.
 
     The CLI returns it from ``main()``, so that nobody has to catch a ``SystemExit`` (ADR-0002).
     """
     from cantus.tui.app import CantusTUI
-    from cantus.tui.client import _NO_URL, _REASONS, IntrospectionClient
+    from cantus.tui.client import _REASONS, IntrospectionClient
 
     client: IntrospectionClient | None = None
     try:
-        client = IntrospectionClient(url, auth_mode=auth_mode)
+        client = IntrospectionClient(url, auth_mode=auth_mode, allow_token_over_http=allow_token_over_http)
     except Exception as exc:
         reason = str(exc)
         if reason in _REASONS:
-            flag = "--" if reason == _NO_URL else ""
+            flag = "--" if reason.startswith("url ") else ""  # so it names the option
             print(f"cantus tui: error: {flag}{reason}", file=sys.stderr)
             return 1
         # Nobody foresaw it. The app makes the client again; if that fails too, it ends with a report.
-    app = CantusTUI(url=url, auth_mode=auth_mode, poll_interval=poll_interval, client=client)
+    app = CantusTUI(
+        url=url,
+        auth_mode=auth_mode,
+        poll_interval=poll_interval,
+        client=client,
+        allow_token_over_http=allow_token_over_http,
+    )
     app.run()
     return app.return_code or 0
 
