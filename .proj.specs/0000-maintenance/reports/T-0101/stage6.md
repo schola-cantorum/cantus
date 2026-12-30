@@ -22,4 +22,8 @@ Three fresh `harness-reviewer`s, 2026-12-30, read only. The first read the ticke
 | Up to eight model calls for a message; a misplaced sentence in the CHANGELOG; who approves in step 8; which tree the suite ran on; a reading of OQ-027 that the user was not asked about; the Discord condition in the guide; small wording (7 P2) | fixed |
 | In a LINE group the id of the writer can be missing, and a private memory can show in a group (P2, optional) | dropped: the pages are about a chat with the bot alone |
 
+## Third review, of the last wording
+
+Three points, taken in word for word and not reviewed again: a bot whose agent found no answer sends a sentence and not an empty reply; what helps on the serve page's `ssh -L` row with authentication on; a sentence on the Telegram page. Two zh-tw pages showed `**` because of a full-width mark before the closing of the bold, older than this release; found in the browser and fixed.
+
 The log's advice at a refused `Host` names `localhost` first: moved to T-0078.

@@ -150,7 +150,7 @@ curl -i -X POST http://127.0.0.1:8765/channels/telegram \
 
 You should get `HTTP/1.1 200 OK` with the body `{"ok":true}`. With a wrong secret token you get `HTTP/1.1 401 Unauthorized` and `{"detail":"Authentication required"}` instead.
 
-The request carries no message on purpose. The bot is running, so it would answer a made-up message for real: it would send a reply to a made-up chat to Telegram.
+The request carries no message on purpose. The bot is running, so it would answer a made-up message for real: it would send Telegram a reply for a chat that does not exist.
 
 ## 6. Open a Cloudflare Tunnel
 
@@ -207,6 +207,6 @@ To restart less often, let the bot run and open another terminal. Go to the fold
 ## Next steps
 
 - Let your own agent write the reply: call it in `answer()`. [Build an agent](../quickstart-agent.md) shows how to make one; that page has a function that is also called `answer`, so rename one of the two. The bot answers one message at a time, so a slow agent makes the next user wait.
-- Do not take over the `chat()` of that page as it is. It keeps one memory for everybody, so what one person writes to your bot stands in the prompt for the next person. Without a memory, write `state = agent.run(text)` and return `getattr(state.stream[-1], "answer", "")`. Or keep a memory for each person, in a dict from the person's id to a `ShortTermMemory`: let `handle()` also hand over who wrote, `message["from"]["id"]`.
+- Do not take over the `chat()` of that page as it is. It keeps one memory for everybody, so what one person writes to your bot stands in the prompt for the next person. Without a memory, write `state = agent.run(text)` and return `getattr(state.stream[-1], "answer", "I found no answer.")`. Or keep a memory for each person, in a dict from the person's id to a `ShortTermMemory`: let `handle()` also hand over who wrote, `message["from"]["id"]`.
 - Give that agent no Tool that you would not hand to a stranger. Whoever may write to the bot decides what the agent reads, and can try to talk it into using its Tools. So leave out a Tool that reads your own files, deletes something or costs money. Each message also makes your agent call the model, up to eight times. If you pay for the model, set a spending limit in your account at the provider ([how much it can be](../model-providers.md#when-an-answer-is-cut-off)).
 - Connect LINE: [LINE cookbook](./line.md).

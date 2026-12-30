@@ -209,7 +209,7 @@ print(response.message.content)
 
 ## 透過 MLX 跑本機 LLM（Apple Silicon）
 
-`load_chat_model("mlx/...")` 會透過 Apple 的 [`mlx-lm`](https://github.com/ml-explore/mlx-lm)——M 系列晶片的原生推論框架——**在 process 內（in-process）**直接跑模型：不需要另外的 daemon 或伺服器，載入更快，在 Mac 上的記憶體用量也比 Ollama 採用的 llama.cpp 後端更省。和 Ollama 那條路徑不同，`MLXChatModel` 並非 OpenAI 相容；它用 `mlx_lm.load` 載入權重，再用 `mlx_lm.generate` / `mlx_lm.stream_generate` 生成。
+`load_chat_model("mlx/...")` 會透過 Apple 的 [`mlx-lm`](https://github.com/ml-explore/mlx-lm)——M 系列晶片的原生推論框架——**在 process 內（in-process）** 直接跑模型：不需要另外的 daemon 或伺服器，載入更快，在 Mac 上的記憶體用量也比 Ollama 採用的 llama.cpp 後端更省。和 Ollama 那條路徑不同，`MLXChatModel` 並非 OpenAI 相容；它用 `mlx_lm.load` 載入權重，再用 `mlx_lm.generate` / `mlx_lm.stream_generate` 生成。
 
 > **只限 Apple Silicon：** 這個供應商只支援 Apple Silicon（macOS arm64）。在其他平台上，`mlx` 這個 extras 群組會解析成空的，import 這個 adapter 時就會丟出 `ImportError`，明白告訴你 MLX 需要 Apple Silicon。安裝方式：
 
