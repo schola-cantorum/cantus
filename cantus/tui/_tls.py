@@ -4,7 +4,7 @@ OpenSSL works for as long as the other side makes it: a key exchange with a long
 second. It does so without Python's lock, so in a thread it leaves the event loop alone.
 
 The stream is anyio's. Only its private method ``_call_sslobject_method``, through which all of its calls
-into OpenSSL go, is overridden; tried with anyio 4.16.0. If a later anyio makes them in another way, TLS
+into OpenSSL go, is overridden; tried with anyio 4.16.0 and 4.17.0. If a later anyio makes them in another way, TLS
 works as before, on the event loop, and ``tests/tui/test_client_tls.py`` fails.
 """
 
@@ -125,10 +125,12 @@ class _ThreadedTLSStream(TLSStream):
 
     threads: Threads
 
-    async def _call_sslobject_method(self, func: Callable[..., Any], *args: Any) -> Any:  # type: ignore[override]
+    # anyio 4.17 needs Python 3.11, and mypy, which checks for 3.10, then reads other types in this method. When
+    # python_version is raised in pyproject.toml, "unused-ignore" can go, and the second comment (T-0098).
+    async def _call_sslobject_method(self, func: Callable[..., Any], *args: Any) -> Any:  # type: ignore[override, unused-ignore]
         while True:
             told = [lambda: _AGAIN, await self.threads.run(func, *args)]
             # anyio does with the outcome what it does with the call: it sends, receives, or turns it into its error.
-            result = await super()._call_sslobject_method(lambda: told.pop()())
+            result = await super()._call_sslobject_method(lambda: told.pop()())  # type: ignore[arg-type, misc, unused-ignore]
             if result is not _AGAIN:
                 return result
