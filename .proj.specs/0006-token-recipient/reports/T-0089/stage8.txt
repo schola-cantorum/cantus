@@ -17,7 +17,8 @@ Not run: Windows as a command (the client is, in the job `leaving`, AC-16); Linu
 Epic 0005 (K2-7): its AC-14, TR-56, section 2.4 and TR-83 no longer hold where they speak of Textual's traceback and of local variables in it. A crash has our report, without variables; AC-06 of this epic has the controls. Its frozen files are unchanged.
 
 == The pages
-SCREENS
+`npm run docs:build` on 9e530dfaf, then the built site in the desktop app's Chromium: zh-tw/changelog.html (the introduction, the command, the links to the guide), zh-tw/tui.html (the `ssh` command, seven tables),
+protocols/serve.html (the word on proxies stands in front of the first `curl`; its link leads to a heading that exists). No Markdown marks are left in the text, and nothing is wider than the window. The links to the guide lead to `main` on GitHub, so they work once this is merged.
 
 == Time, alone, below a load of 8
 load 7.93 control 3.13 PASS  k7-costly-answer                     server_got_token=yes left_within_1_s_(0.3)=yes status_0=yes

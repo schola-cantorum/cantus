@@ -69,3 +69,4 @@ Five fresh `harness-reviewer` contexts on `c129297` (diff against `508adf4`), 20
 | L-2 to L-4 | Three sentences whose neighbours had changed | fixed with the reviewer's words |
 | L-5 | `ssh` with the address and without the option was not tried | tried: it goes on (`ssh_forward.txt`) |
 
+**Fourth**, on `dd5a675`: right, no P0, no P1. One P2, that A1 no longer points to its own example: taken with the reviewer's words, and not reviewed again. The user is told the count: four reviews of the fixes, and the security pass.

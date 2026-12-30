@@ -426,7 +426,7 @@ built
 
 - `CantusTUI(url=…)` makes its client when it starts to run, and reads the token then. **Two such apps that are made
   first and run later both use the token of the moment they run,** so one server gets the token of the other. Give each one a client of its
-  own, with its token set before you make it, as in [N2](#a-client-keeps-the-token-that-it-was-made-with-n2), or start one dashboard
+  own (`client=`, as below), with its token set before you make it, as in [N2](#a-client-keeps-the-token-that-it-was-made-with-n2), or start one dashboard
   for each program.
 - After a crash the same object does not start again: `run()` returns at once, with status 1. 0.7.2 drew a dashboard without
   data. Make a new object. After `q` it did not start again in 0.7.2 either.

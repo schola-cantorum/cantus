@@ -1,4 +1,4 @@
-commit v0.7.2-33-g9e530dfaf, Python 3.13.14
+commit v0.7.2-34-gdd5a6755a, Python 3.13.14
 
 caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: 'cantus tui --url http://192.168.1.20:8765 --auth-mode bearer' is gone
           AssertionError, without a message
@@ -434,11 +434,11 @@ caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a c
           AssertionError, without a message
 caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'never write a real token into a program' stands elsewhere only
           AssertionError, without a message
-caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'with a client of your own has none either' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'with a client of your own shows no variables either' is gone
           AssertionError, without a message
-caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'with a client of your own has none either' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'with a client of your own shows no variables either' in a comment only
           AssertionError, without a message
-caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'with a client of your own has none either' stands elsewhere only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'with a client of your own shows no variables either' stands elsewhere only
           AssertionError, without a message
 caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'left out because it could show the token' is gone
           AssertionError, without a message
@@ -605,6 +605,12 @@ caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: an app runs o
 caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: an app runs once: 'use the token of the moment they run' in a comment only
           AssertionError, without a message
 caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: an app runs once: 'use the token of the moment they run' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: an app runs once: 'with its token set before you make it, as in [N2]' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: an app runs once: 'with its token set before you make it, as in [N2]' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: an app runs once: 'with its token set before you make it, as in [N2]' stands elsewhere only
           AssertionError, without a message
 caught    row 3, 4  CHANGELOG.md: an app runs once: no link to A1
           AssertionError, without a message
@@ -1320,6 +1326,8 @@ caught    row 8     docs/site/tui.md: 'nothing on the screen says that the flag 
           AssertionError, without a message
 caught    row 8     docs/site/tui.md: 'also when the address has no host' is gone
           AssertionError, without a message
+caught    row 8     docs/site/tui.md: 'or without the first `127.0.0.1`, `ssh` goes on' is gone
+          AssertionError, without a message
 caught    row 8     docs/site/zh-tw/tui.md: 'token 可能已經被別人收到，請換一個新的' is gone
           AssertionError, without a message
 caught    row 8     docs/site/zh-tw/tui.md: '在 0.7.2，`ws://` 會在沒有加密的情況下送出 token' is gone
@@ -1331,6 +1339,8 @@ caught    row 8     docs/site/zh-tw/tui.md: '請求在連上的瞬間被取消�
 caught    row 8     docs/site/zh-tw/tui.md: '畫面不會顯示這個旗標已經打開' is gone
           AssertionError, without a message
 caught    row 8     docs/site/zh-tw/tui.md: '網址漏寫主機時也一樣' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/tui.md: '少了最前面的 `127.0.0.1`' is gone
           AssertionError, without a message
 caught    row 8     docs/site/quickstart-desktop.md: 'press `q` here first, then stop the tunnel and the server' is gone
           AssertionError, without a message
@@ -1381,4 +1391,4 @@ caught    row 10    the ADR names a file that does not exist
 caught    row 10    the test does not cite the ADR
           AssertionError, without a message
 
-690 of 690 caught; 99 of 99 controls pass
+695 of 695 caught; 99 of 99 controls pass
