@@ -40,7 +40,7 @@ Out of scope: the tag, the GitHub release and the publish; any change of behavio
 
 ## Run list
 
-**The day is 2026-12-31**, chosen by the user on 2026-12-30. Written on 2026-12-30. `pillow` 13.1.0 is planned upstream for **2027-01-02**; from then on `supply-chain.yml` fails on purpose until its entry is gone (T-0047), which is a ticket of its own with stage 7. "Session" is this ticket's.
+**The day is 2026-12-30**: the user first chose 2026-12-31, then the same evening. Written on 2026-12-30. `pillow` 13.1.0 is planned upstream for **2027-01-02**; from then on `supply-chain.yml` fails on purpose until its entry is gone (T-0047), which is a ticket of its own with stage 7. "Session" is this ticket's.
 
 | Step | When | Who | State |
 |---|---|---|---|
@@ -50,7 +50,7 @@ Out of scope: the tag, the GitHub release and the publish; any change of behavio
 | 4. Version change and draft of the release notes on a local branch | 2026-12-30 | session | see Comments |
 | 5. PyPI's trusted publisher still names the environment `pypi` | before | **user looks** (PyPI, project settings, Publishing) | done: the user, 2026-12-30, see Comments |
 | 6. The zh-TW pages read, the site opened in a browser, the list signed (gate 3) | before; what changes later again on the day | **user signs**; session gathers the evidence | pages read and site opened (2026-12-30, see Comments); the signature is open |
-| 7. The date | 2026-12-30 | user chose | done: 2026-12-31 |
+| 7. The date | 2026-12-30 | user chose | done: 2026-12-30, first 2026-12-31; see Comments |
 | 8. `main` is final for 0.7.3 | the day | **user approves** each merge; the coordinating session says when it is final | open |
 | 9. The branch takes `main` in; date; OQ tables read again | the day | session | open |
 | 10. Gate 1 over `v0.7.2` to the release commit; gate 2 report | begun before, ended on the day | session, fresh reviewers | open |
@@ -97,7 +97,7 @@ Read on `main` at `2946f60`, 2026-12-30.
 
 要你做的事：
 
-1. **日期**：你已經選了 2026-12-31。如果當天沒有完成，請在 2027-01-02 之前：那天 `pillow` 預計出新版，相依套件的檢查會因此變紅，要先另外處理。
+1. **日期**：原本選 2026-12-31，你在 2026-12-30 晚上改成當晚就發。如果沒有完成，請在 2027-01-02 之前：那天 `pillow` 預計出新版，相依套件的檢查會因此變紅，要先另外處理。
 2. **到 PyPI 看一眼**：專案設定的 Publishing 裡，environment 仍然是 `pypi`。
 3. **簽核文件清單**：讀過有改的中文頁面，打開網站看過。
 4. **核准合入**，再**核准打 tag 和發佈**。每次都會列出是哪一個 commit。
@@ -123,6 +123,7 @@ Read on `main` at `2946f60`, 2026-12-30.
 - **Answers of the user on 2026-12-30**, to a question of three points of the coordinating session that ended with 「三項都照建議嗎？」: 「都照建議」. Beside the merge of #158: the release (「12 月 31 日發佈 0.7.3。」), and a ticket of its own for C4 of `security-T-0093.md`, after 0.7.3 (「發佈工具沒有固定版本的問題另外開票，0.7.3 之後處理。」): T-0103. That chooses the day; the merge of this ticket, the tag, the GitHub release and the deployment each need their own approval.
 - **Answers of the user on 2026-12-30 for gate 3**, to points of a question of the coordinating session that ended with 「這四項都同意嗎？」: 「真的 API key、對外通道、四個聊天平台、Ollama、MLX、手動操作 Windows 與 Linux、Colab 都沒有試過，仍然發佈。」 and 「NotebookLM 等發佈後再更新。」 Answer: 「四項都同意」. Open for gate 3 at that time: the reading of the pages, the look at PyPI's and Cloudflare's settings, and the signature; see the next point.
 - **The user's three checks for gate 3, 2026-12-30**, relayed by the coordinating session: 「開始發佈，三項檢查都沒問題」. The three are: the Chinese pages read well; PyPI's publishing settings name the environment `pypi`; the last deployment on Cloudflare Pages succeeded and the site opens. The user read what was public then, `main` at `8c6d2e6`: the sentences that this ticket adds to the pages, and the pages of the pull request that lands before it, are shown to the user with the question of the signature. Still open: the signature on the list, and the approvals of the merge, the tag, the GitHub release and the deployment.
+- **The day moved to 2026-12-30.** The user, that evening, relayed by the coordinating session: 「今晚就發」, after 「開始發佈，三項檢查都沒問題」. It sets the day only; the approvals of the merge, the tag, the GitHub release and the deployment are still open. If the tag is made after midnight, the CHANGELOG keeps 2026-12-30.
 - **Step 0, 2026-12-30, 19:50**: `main` at `8c6d2e6`. Every extra resolved and looked up again, 225 resolutions: 345 packages, the same seven versions with advisories. One difference from the run above: FastAPI 0.170.5, on which `tests/serve` had passed. `pillow` is still 13.0.0, `orjson` 3.13.0, `h11` 0.16.0, Textual 8.2.8, Starlette 1.11.2.
 - T-0102 (the five process proposals of epic 0006) and T-0103 are opened here, both for after the release.
 
