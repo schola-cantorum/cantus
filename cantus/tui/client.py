@@ -34,6 +34,9 @@ another computer (unless the caller allows it), has another scheme, or has a log
 
 Auth credentials are read from the environment (never from disk or the CLI) when a client is made,
 and sent as a header with every request. The client keeps them where nothing that prints it shows them.
+
+A server can send the token back. In ``FetchResult.error`` it is ``***`` then, if it has 8 characters or more and comes
+back whole; ``FetchResult.data`` is what the server sent.
 """
 
 from __future__ import annotations
@@ -151,7 +154,8 @@ class FetchResult:
     ``status`` is the HTTP status of the answer, also when its body was not taken; None when there
     was no answer, and when the answer was not received whole after a status: the time ran out, the
     connection failed, the rest was not proper HTTP or was refused for its framing, or the client
-    was closed. Text from the server in ``error`` has its control and format characters escaped.
+    was closed. Text from the server in ``error`` has its control and format characters escaped, and ``***`` in place
+    of the client's token. ``data`` is as it came, the token included.
     """
 
     ok: bool

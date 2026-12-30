@@ -5,7 +5,7 @@ data→display mapping can be unit-tested without driving the full app:
 
 - :class:`SessionsPane` — master list of recent runs (the focus target).
 - :class:`ToolsPane` — registered tools with an active-run marker.
-- :class:`PermissionsPane` — effective auth posture (never a token).
+- :class:`PermissionsPane` — effective auth posture (its known keys only).
 - :class:`DataflowPane` — component topology as a textual adjacency listing.
 - :class:`QueuePane` — per-channel queue depth.
 - :class:`InspectorPane` — the selected run's workflow trace.
@@ -585,7 +585,7 @@ class InspectorPane(_TextPane):
 
 
 class PermissionsPane(_TextPane):
-    """Effective auth posture; renders only known keys, never a token/secret."""
+    """Effective auth posture; renders only known keys. In a pane of the app the token of its client is ``***``."""
 
     BORDER_TITLE = "Permissions"
 
@@ -596,7 +596,8 @@ class PermissionsPane(_TextPane):
         """Render the four known auth-posture keys.
 
         Only the explicit, safe keys are read — the payload is never echoed
-        wholesale — so no token or unexpected field can leak through this pane.
+        wholesale — so no unexpected field can leak through this pane. What a server puts
+        into a known key is drawn.
         """
         bounded = Bounded(self._masked)
         posture = as_object(permissions)
@@ -633,7 +634,7 @@ class DataflowPane(_TextPane):
 
 
 class HealthPane(_TextPane):
-    """Synthesized server-status summary; never contains a token or secret."""
+    """Synthesized server-status summary. In a pane of the app the token of its client is ``***``."""
 
     BORDER_TITLE = "Health"
 

@@ -168,8 +168,12 @@ class CantusTUI(App[None]):
 
     When it crashes, also because the client that it makes cannot be made, ``run()`` raises nothing: the app prints a
     report with the kind of the error, its message and notes, the errors that led to it and the places in the code, but
-    no variables, and ends with status 1. To see a value, catch the exception and print it. When there can be no report
+    no variables, and ends with status 1. Messages are printed without colours and cut when they are very long. To see a value, catch the exception and print it. When there can be no report
     one line says so. After a crash make a new app; the old one does not start again.
+
+    The token of an ``IntrospectionClient`` is drawn as ``***`` in the app's own panes and in the messages of that report,
+    if it has 8 characters or more and a server sends it back whole. It is not hidden in widgets of your own, in what you
+    hand to ``panic()`` or ``exit(message=...)``, nor with another client.
 
     ``error_console`` prints that report; put another console there and it gets the same one, but a later version of
     Textual may then print variables. ``run_test()`` raises the first exception, or a ``WorkerFailed`` that has it as

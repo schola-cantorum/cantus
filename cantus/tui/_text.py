@@ -3,7 +3,9 @@
 A string from the server may come from anyone who can reach it: a Tool's name, an argument
 key in a recorded run, a refusal's ``detail``. Nothing in it may act on the terminal or on the
 TUI, so characters that move the cursor, write the clipboard, reorder or hide text are
-replaced by a visible escape. Markup is the panes' part: they draw rich ``Text`` and Textual
+replaced by a visible escape. The token of the client, which it can send back, is replaced by
+``***`` in the panes of the app, in the ``error`` of a result and in the report of a crash
+(:class:`Mask`). Markup is the panes' part: they draw rich ``Text`` and Textual
 ``Content`` objects, which are not parsed.
 
 An answer can also be so long that drawing it would stop the keys. A pane therefore makes its

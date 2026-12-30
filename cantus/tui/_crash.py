@@ -1,7 +1,8 @@
 """cantus.tui._crash — what the app prints when it crashes: a traceback without variables.
 
 Textual's own report shows the variables of every frame, and those can hold the token, the login of the URL and
-what a server sent. ``CantusTUI`` makes this one in its place. The method that Textual calls for it is private, so
+what a server sent. ``CantusTUI`` makes this one in its place. A message can hold the token too, and a megabyte: it is
+masked, escaped, cut and printed without colours. The method that Textual calls for it is private, so
 a later Textual may stop calling it: then :class:`LastWords`, where Textual prints at the end, prints
 :data:`LEFT_OUT` in place of Textual's report.
 """

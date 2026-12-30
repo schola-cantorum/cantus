@@ -49,9 +49,11 @@ cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 
 從 0.7.3 起，錯誤報告不含變數，只有錯誤的種類、訊息與附註、引發它的其他錯誤，以及程式裡的位置和前後幾行程式碼。如果你改寫了 `CantusTUI`，想看某個值，請自己攔下例外並印出來。
 
+從 0.7.3 起，錯誤報告裡的訊息不上顏色，看不見的字元會寫成 `\x1b` 這樣的文字，太長的部分會切掉並標上 `…`，因為很長的訊息可能讓 TUI 遲遲無法結束。每則訊息最多 10,000 個字元，同一個錯誤的全部附註合計也是；整份報告的訊息合計 50,000，超過之後每則最多 80。`SyntaxError` 指出的那一行最多 500。子類別的 CSS 寫錯時，每個錯誤用三行說明：在哪裡、錯在哪、那一行 CSS；最多列出十個，最後一行寫出還有幾個。
+
 **分享錯誤報告之前，請先看過。** 裡面仍可能有：
 
-- server 送來的內容（出現在錯誤訊息或附註裡時）。如果 server 把你的 token 送回來，也可能包括它。
+- server 送來的內容（出現在錯誤訊息或附註裡時）。如果 server 把你的 token 送回來，也可能包括它。從 0.7.3 起，你的 token 在這裡會是 `***`，但[有些例外](#when-a-server-sends-your-token-back)；0.7.2 以前（含）的版本會直接印出來。
 - 錯誤附近的幾行程式碼。如果你把 token 直接寫在自己的程式裡，它可能就在其中。
 
 如果你用 `TEXTUAL_LOG` 變數打開 Textual 的 log，錯誤訊息可能會被記在裡面，其中也可能有 server 送來的內容。從 0.7.3 起，只有背景工作（例如向 server 要資料）讓 TUI 當掉，或你自己加的背景工作失敗時才會這樣；在 0.7.2，某個分頁無法顯示資料時也會。
@@ -68,7 +70,7 @@ cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 | --- | --- | --- |
 | `1` | **Dashboard** | 主總覽。左側是 Sessions 清單（最近被 dispatch 的那幾個 run），右側由上到下堆疊著 Queue（各 channel 的 queue 深度）與 Health（server 有沒有回應、它的 `cantus_version`，以及出錯時[是哪裡出了問題](#when-the-server-refuses-or-sends-odd-data)） |
 | `2` | **Tools** | 列出伺服器上 tool 的名稱、說明與引數名稱，最多前 1000 個；若有 run 正在進行、且當下用到某個 tool，那個 tool 會被標記出來 |
-| `3` | **Permissions** | 認證設定：`auth_mode`、`dashboard_requires_auth` / `introspection_requires_auth` 這兩個 flag（`auth_mode` 是 `none` 時，兩個都沒有作用），以及被 auth gate 擋住的路徑清單。`cantus serve` 不會在這裡送出 token 值；別的 server 若送了，TUI 可能會顯示出來 |
+| `3` | **Permissions** | 認證設定：`auth_mode`、`dashboard_requires_auth` / `introspection_requires_auth` 這兩個 flag（`auth_mode` 是 `none` 時，兩個都沒有作用），以及被 auth gate 擋住的路徑清單。`cantus serve` 不會在這裡送出 token 值；別的 server 若送了，TUI 可能會顯示出來；從 0.7.3 起，[只會遮住你自己的 token](#when-a-server-sends-your-token-back) |
 | `4` | **Dataflow** | 由 registry 與 channels 推導出來的靜態元件拓樸（節點與邊：serve、event stream、各個 tool、各個 channel） |
 | `5` | **Inspector** | 單一 run 的 Action/Observation 步驟軌跡（從某一列 Sessions 鑽進去看，詳見下方） |
 
@@ -92,7 +94,7 @@ TUI 等待 server 回應時，按鍵照常有作用。server 送來非常多資�
 
 `(loading…)`、第一行在步驟送到之前就更新，以及 id 重複或缺少時反白留在原本那一列，從 0.7.2 起才有。在 0.7.1，Inspector 會一直顯示上一個 run 和它的步驟，直到 server 回答或請求失敗。
 
-Inspector 裡顯示的 workflow 步驟 `summary` 是一份**結構投影**，`cantus serve` 送出前就已經去除敏感內容。它只保留 tool 名稱、引數的**鍵名**，以及結果的**型別名稱**，不含引數值、結果值或原始例外訊息。TUI 不會幫你找出或遮住憑證：對方如果不是未經修改的 `cantus serve`，就能在這裡放任何內容，包括你送給它的 token，所以請只連到自己信任的 server。能呼叫 tool 的人可以自己決定這裡顯示的引數名稱，所以某一行可能看起來像步驟，其實沒有執行過。server 讀不懂內容的呼叫會一直顯示 `running`，但 tool 沒有執行。你複製的時候，server 也可能改變文字，所以不要把儀表板上的文字貼進 shell。
+Inspector 裡顯示的 workflow 步驟 `summary` 是一份**結構投影**，`cantus serve` 送出前就已經去除敏感內容。它只保留 tool 名稱、引數的**鍵名**，以及結果的**型別名稱**，不含引數值、結果值或原始例外訊息。TUI 不會幫你找出或遮住憑證，只有[你自己的 token](#when-a-server-sends-your-token-back) 例外（從 0.7.3 起）：對方如果不是未經修改的 `cantus serve`，就能在這裡放任何內容，所以請只連到自己信任的 server。能呼叫 tool 的人可以自己決定這裡顯示的引數名稱，所以某一行可能看起來像步驟，其實沒有執行過。server 讀不懂內容的呼叫會一直顯示 `running`，但 tool 沒有執行。你複製的時候，server 也可能改變文字，所以不要把儀表板上的文字貼進 shell。
 
 ## server 拒絕請求，或送來奇怪的資料時 {#when-the-server-refuses-or-sends-odd-data}
 
@@ -167,9 +169,9 @@ export CANTUS_SERVE_BEARER_TOKEN="<your-token>"
 cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 ```
 
-> ⚠️ **token 就是憑證。** 請把 `CANTUS_SERVE_BEARER_TOKEN` 與 `CANTUS_SERVE_API_KEY` 當成密碼一樣看待：別讓它們出現在原始碼、log、截圖或版本控制裡，一旦外洩就要立刻輪替。`cantus tui` 自己不會把 token 寫進任何分頁；從 0.7.2 起，也不會寫進當掉時的錯誤報告，`bearer` 與 `api-key` 都一樣（[server 仍可能把它放進去](#when-cantus-tui-does-not-start)）。但 token 仍可能外洩：
+> ⚠️ **token 就是憑證。** 請把 `CANTUS_SERVE_BEARER_TOKEN` 與 `CANTUS_SERVE_API_KEY` 當成密碼一樣看待：別讓它們出現在原始碼、log、截圖或版本控制裡，一旦外洩就要立刻輪替。`cantus tui` 自己不會把 token 寫進任何分頁；從 0.7.2 起，也不會寫進當掉時的錯誤報告，`bearer` 與 `api-key` 都一樣（[server 仍可能把它送回來](#when-a-server-sends-your-token-back)）。但 token 仍可能外洩：
 >
-> - **顯示在畫面上。** server 把 token 送回來時（例如放在 `401` 的原因裡），TUI 會照一般文字顯示。在 0.7.1，當掉之後的錯誤畫面也可能印出它，proxy 網址或 `--url` 裡的密碼也一樣：這一版只要當掉過，就當作它們已經外洩。這一版已知的原因包括 `--url` 的 IP 位址或 port 無效、token 含有非 ASCII 字元、不能用的 proxy 變數或 `SSL_CERT_FILE`，以及 server 回應無效的轉址。啟動 0.7.1 之前，請先檢查 `--url` 與 token，取消 TUI 不能用的 proxy 變數，例如指向 SOCKS proxy 的（大小寫兩種名稱都要取消），並改正或取消有問題的 `SSL_CERT_FILE`。不管哪一版，網址是 `http://` 開頭時，都不要換成可以正常連線的 proxy，因為它可能收到 token；請照下一項設定 `NO_PROXY`（從 0.7.3 起，只有連別台電腦的 server 時才需要；0.7.2 以前（含）的版本，連哪台 server 都需要）。
+> - **顯示在畫面上。** server 可能把 token 送回來，例如放在 `401` 的原因裡。從 0.7.3 起，TUI 會改成顯示 `***`，但[有些例外](#when-a-server-sends-your-token-back)。0.7.2 以前（含）的版本，會照一般文字顯示，所以除非信任那台 server，不要在課堂上投影 TUI。在 0.7.1，當掉之後的錯誤畫面也可能印出它，proxy 網址或 `--url` 裡的密碼也一樣：這一版只要當掉過，就當作它們已經外洩。這一版已知的原因包括 `--url` 的 IP 位址或 port 無效、token 含有非 ASCII 字元、不能用的 proxy 變數或 `SSL_CERT_FILE`，以及 server 回應無效的轉址。啟動 0.7.1 之前，請先檢查 `--url` 與 token，取消 TUI 不能用的 proxy 變數，例如指向 SOCKS proxy 的（大小寫兩種名稱都要取消），並改正或取消有問題的 `SSL_CERT_FILE`。不管哪一版，網址是 `http://` 開頭時，都不要換成可以正常連線的 proxy，因為它可能收到 token；請照下一項設定 `NO_PROXY`（從 0.7.3 起，只有連別台電腦的 server 時才需要；0.7.2 以前（含）的版本，連哪台 server 都需要）。
 > - **送到 proxy。** 用 `http://` 開頭的網址連別台電腦的 server 時，環境變數或系統設定指定的 proxy 可能收到 token。從 0.7.3 起，只有加了 `--allow-token-over-http`，token 才會經由 `http://` 送到別台電腦。同樣從 0.7.3 起，server 在自己電腦上時（`127.0.0.1`、`localhost`、`[::1]`），不管 proxy 怎麼設定，TUI 都會直接連線，你不必做任何設定。你的電腦在網路上的位址、電腦名稱與 `0.0.0.0` 都算別台電腦；server [有在 `127.0.0.1` 監聽](#another-computer-over-http)的話，請改寫 `127.0.0.1`。在 0.7.2 以前（含）的版本，連自己電腦上的 server 時，proxy 也可能收到 token，請先在同一個終端機執行 `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1`（bash 或 zsh）；PowerShell 執行 `$env:NO_PROXY = "localhost,127.0.0.1"`，cmd 執行 `set NO_PROXY=localhost,127.0.0.1`（這兩種沒有在 Windows 上實測）。這會取代原本的值，但只影響這個終端機；不要把原本的值接在後面，因為像 `fe80::/10` 或 `[::1]` 這樣的項目會讓 TUI [無法啟動](#when-cantus-tui-does-not-start)；0.7.1 則會當掉。連別台電腦的 server 時，`NO_PROXY` 要再加上 `--url` 裡寫的主機，在 macOS 與 Linux 上 `no_proxy` 也要加；IPv6 位址不加方括號，所以在 0.7.2 以前（含）的版本用 `http://[::1]:8765` 時，要加 `::1`。網址是 `https://` 開頭時，只轉送連線的 proxy 看不到 token；但有些學校或公司會要你信任 proxy 的憑證，這種 proxy 就可能看得到。如果你是故意用 proxy 連自己的電腦，例如 `ssh -D`，從 0.7.3 起 TUI 不會經過它：請改用 `ssh -L` 轉送 server 的 port。proxy 的網址請寫 `127.0.0.1`，不要寫 `localhost`，因為電腦上別的程式可能取代那個 proxy。
 > - **留在 shell 的歷史紀錄裡。** 多數 shell 會記下你輸入的指令，包括 `export` 裡的 token，共用同一個帳號的下一個人就看得到。在 bash 或 zsh，請執行 `read -rs CANTUS_SERVE_BEARER_TOKEN`，貼上 token 再按 `Enter`（畫面不會顯示），然後執行 `export CANTUS_SERVE_BEARER_TOKEN`；用 `api-key` 時，變數名稱是 `CANTUS_SERVE_API_KEY`。
 > - **送到別的程式。** server 在自己電腦上時，如果 server [有在 `127.0.0.1` 監聽](#another-computer-over-http)，請寫 `http://127.0.0.1:8765`，不要寫 `localhost`。
@@ -183,6 +185,20 @@ cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 > - **送到不該送的 server。** `cantus tui` 讀的環境變數和 `cantus serve` 是同一個，所以在存有你的 server token 的 shell 裡，用了 `--auth-mode bearer` 或 `api-key` 就會把那個 token 送到 `--url` 指定的任何位址。從 0.7.3 起，只有加了 `--allow-token-over-http`，token 才會經由 `http://` 送到別台電腦；`https://` 的網址則不管是哪台電腦都會送。已經送錯的話，請換掉你的 token。要連別人的 server 時，請另開一個終端機，在那裡設定那台 server 的 token。在那裡啟動 TUI 之前，請在同一個終端機照上面「顯示在畫面上」與「送到 proxy」兩項再做一次，並把那台 server 當成別台電腦的 server 處理。
 >
 > [變更紀錄](./changelog.md)列出 `cantus tui` 在 0.7.2 仍存在的已知問題；0.7.1 的已知問題寫得更詳細。
+
+### server 把你的 token 送回來時 {#when-a-server-sends-your-token-back}
+
+從 0.7.3 起，server 把 TUI 送給它的 token 送回來時，TUI 會在每個分頁、拒絕的原因和錯誤報告裡改成顯示 `***`；在 Python 裡，`FetchResult.error` 也是 `***`。只有至少 8 個字元，而且完整、照原樣送回來的 token 才會遮住。0.7.2 以前（含）的版本什麼都不遮。
+
+- **不會遮住：換了樣子送回來的 token。** 也就是少於 8 個字元的，或被 server 拆開、截短、改了大小寫、另外編碼過的。在錯誤訊息和錯誤報告裡，TUI 也認得 Python 加上引號的寫法和網址裡的寫法，但認不出加了兩次引號的。
+- **在 Python 裡不會遮住。** `FetchResult.data` 就是 server 送來的內容。你自己的元件、自己寫的 client，以及自己建立 `FetchResult` 的 `IntrospectionClient` 子類別，都會照你給的內容顯示。`panic()`、`exit(message=...)`，以及 Python 自己印出的報告（例如你自己的 client 在程式結束時出錯）也一樣。錯誤報告裡的型別名稱、檔名和你的程式碼，也都照原樣印出。
+- **遮住也會洩漏有沒有猜對。** server 可以送來一個字，看著畫面的人就知道它有沒有變成 `***`。所以請用隨機產生的長 token，不要用單字或數字，而且只用英文字母、數字、`-` 和 `_`：裡面有 `\` 或引號時，有時會認不出來。用這個指令產生：
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+如果你的 token 曾經出現在別人看得到的畫面上，或在你分享過的報告裡，請換一個新的。
 
 ### 用 http 連別台電腦 {#another-computer-over-http}
 
