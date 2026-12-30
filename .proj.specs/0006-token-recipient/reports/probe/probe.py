@@ -203,7 +203,7 @@ class Run:
     def __init__(self):
         self.token, self.password = "tok" + secrets.token_hex(16), "pw" + secrets.token_hex(8)
 
-    def tui(self, url, *flags, mode="bearer", env=None, keys="23451", seconds=0.0, wrap="", during=None, token=None, script=False):
+    def tui(self, url, *flags, mode="bearer", env=None, keys="23451", seconds=0.0, wrap="", during=None, token=None, script=False, limit=40):
         """`wrap` is Python that runs before the command, for what cannot be had for real: the system's proxy, a crash."""
         token = self.token if token is None else token
         program = f"import sys\n{wrap}\nfrom cantus.cli import main\nsys.exit(main(sys.argv[1:]))"
@@ -228,7 +228,7 @@ class Run:
         os.close(theirs)
         output, begun, drawn, pressed = b"", time.monotonic(), 0.0, 0
         mark = left = 0
-        while time.monotonic() < begun + 40:
+        while time.monotonic() < begun + limit:
             new = b""
             if select.select([ours], [], [], 0.05)[0]:
                 try:
@@ -253,7 +253,7 @@ class Run:
                 with contextlib.suppress(OSError):  # it has ended by itself
                     os.write(ours, (keys + "q")[pressed : pressed + 1].encode())
                 pressed += 1
-        if time.monotonic() > begun + 40:
+        if time.monotonic() > begun + limit:
             process.kill()
         self.status = process.wait()
         os.close(ours)
@@ -715,6 +715,23 @@ CASES["k7-crash-in-the-client"], CASES["k7-crash-in-the-app"] = crash("client"),
 CASES["k7-crash-signs-in-the-token"], CASES["k7-crash-short-token"] = crash("app", "+/='\"\\.~"), crash("client", short=True)
 CASES["k7-crash-exception-group"], CASES["k7-crash-that-draws-itself"] = crash("group"), crash("rich")
 CASES["k7-crash-textual-changed"], CASES["k7-crash-syntax-error"] = crash("changed"), crash("syntax")
+
+
+@case
+def k7_crash_long_message():
+    """A megabyte of letters in the message of an exception: from the crash to the end of the program, the report printed, 2 s."""
+    r, s, mark = Run(), Server(echo="all"), WORK / f"mark-{secrets.token_hex(4)}"
+    wrap = f"""import pathlib, time
+import cantus.tui.app as a
+async def fails(self, run_id, ended):
+    pathlib.Path({str(mark)!r}).write_text(repr(time.time()))
+    raise RuntimeError('made by the probe ' + run_id + 'a' * 10**6)
+a.CantusTUI._fetch_trace = fails"""
+    r.tui(f"http://127.0.0.1:{s.port}", wrap=wrap, keys="", limit=20)
+    took = time.time() - float(mark.read_text())
+    return ok(server_got_token=r.got(s), status_1=r.status == 1, says_it="RuntimeError:madebytheprobe***aaa" in r.report, **{f"within_2_s_({took:.1f})": took < 2}, not_in_the_report=not r.pieces(r.report))
+
+
 CASES["j3-ws-with-a-token"] = refused("ws://127.0.0.1:PORT", line=SCHEME)
 CASES["j3-ws-with-an-api-key"] = refused("ws://127.0.0.1:PORT", mode="api-key", line=SCHEME)
 
@@ -758,9 +775,12 @@ def main():
         except Exception as e:
             return None, f"{type(e).__name__}: {e}"
 
+    def alone(name):
+        return "costly" in name or "long" in name
+
     with cf.ThreadPoolExecutor(8) as pool:
-        results = dict(zip(names, pool.map(lambda n: None if "costly" in n else one(n), names)))
-    results.update({name: one(name) for name in names if "costly" in name})  # it measures time, so nothing runs beside it
+        results = dict(zip(names, pool.map(lambda n: None if alone(n) else one(n), names)))
+    results.update({name: one(name) for name in names if alone(name)})  # it measures time, so nothing runs beside it
     for name, (good, why) in results.items():
         print(f"{'PASS' if good else 'BROKEN' if good is None else 'FAIL'}  {name:36} {why}")
     bad = sum(not good for good, _ in results.values())

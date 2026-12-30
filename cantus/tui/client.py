@@ -34,6 +34,9 @@ another computer (unless the caller allows it), has another scheme, or has a log
 
 Auth credentials are read from the environment (never from disk or the CLI) when a client is made,
 and sent as a header with every request. The client keeps them where nothing that prints it shows them.
+
+A server can send the token back. In ``FetchResult.error`` it is ``***`` then, if it has 8 characters or more and comes
+back whole; ``FetchResult.data`` is what the server sent.
 """
 
 from __future__ import annotations
@@ -59,7 +62,7 @@ import httpcore
 import httpx
 
 from cantus.tui._framing import Framing, look_at_what_it_reads, refuse_http_2
-from cantus.tui._text import escape
+from cantus.tui._text import MASK, Mask, escape
 from cantus.tui._tls import Threads
 
 BEARER_TOKEN_ENV = "CANTUS_SERVE_BEARER_TOKEN"
@@ -151,7 +154,8 @@ class FetchResult:
     ``status`` is the HTTP status of the answer, also when its body was not taken; None when there
     was no answer, and when the answer was not received whole after a status: the time ran out, the
     connection failed, the rest was not proper HTTP or was refused for its framing, or the client
-    was closed. Text from the server in ``error`` has its control and format characters escaped.
+    was closed. Text from the server in ``error`` has its control and format characters escaped, and ``***`` in place
+    of the client's token. ``data`` is as it came, the token included.
     """
 
     ok: bool
@@ -166,7 +170,7 @@ def _masked(url: str) -> str:
     A password can have a ``/``, so everything up to the last ``@`` counts as the login. What stands before
     ``://`` can be the user name, so only the two schemes that can be used are kept.
     """
-    return re.sub(r"^(https?://)?.*@", r"\1***@", url, flags=re.DOTALL | re.IGNORECASE | re.ASCII)
+    return re.sub(r"^(https?://)?.*@", rf"\1{MASK}@", url, flags=re.DOTALL | re.IGNORECASE | re.ASCII)
 
 
 def _of_type(cls: type[BaseException], text: str, members: list[Exception]) -> Exception:
@@ -240,7 +244,7 @@ class _Credential:
     missing credential surfaces as a server-side 401 rather than a malformed ``Bearer None``.
     """
 
-    __slots__ = ("headers",)
+    __slots__ = ("headers", "mask")
 
     def __init__(self, auth_mode: str) -> None:
         token = os.environ.get(_TOKENS[auth_mode], "") if auth_mode in _TOKENS else ""
@@ -248,6 +252,7 @@ class _Credential:
         if not (token.isascii() and token.isprintable() and token == stripped):
             raise ValueError
         name, value = ("Authorization", f"Bearer {token}") if auth_mode == "bearer" else ("X-API-Key", token)
+        self.mask = Mask(token)
         # A function, because its ``repr`` shows nothing of what it returns.
         self.headers: Callable[[], dict[str, str]] = lambda: {name: value} if token else {}
 
@@ -258,7 +263,7 @@ def _raise_if(wrong: bool) -> None:
 
 
 def _is_this_machine(host: str) -> bool:
-    """Whether ``host``, as httpx reads it from a URL, is this computer: ``localhost`` or a loopback address.
+    """Whether ``host``, as httpx looks it up, is this computer: ``localhost`` or a loopback address.
 
     The rule of ``cantus serve``, written again because that module needs the ``serve`` extra. One difference: an
     address with a zone is another computer. No name is looked up, because the answer can change.
@@ -282,14 +287,16 @@ def _refused(exc: BaseException | None) -> bool:
     return exc is not None
 
 
-def _detail(body: bytes) -> str:
+def _detail(body: bytes, mask: Mask) -> str:
     """``": <detail>"`` from a refusal's JSON body, or nothing when it has no text detail."""
     try:
         data = json.loads(body)
     except (ValueError, RecursionError):
         return ""
     detail = data.get("detail") if isinstance(data, dict) else None
-    return f": {escape(detail, _DETAIL_LIMIT)}" if isinstance(detail, str) else ""
+    if not isinstance(detail, str):
+        return ""
+    return f": {escape(mask.start(detail, _DETAIL_LIMIT), _DETAIL_LIMIT)}"
 
 
 async def _drop_location(resp: httpx.Response) -> None:
@@ -449,10 +456,13 @@ class IntrospectionClient:
         if not 0 <= (url.port or 0) <= 65535:
             raise httpx.InvalidURL("")
         web = url.scheme in ("http", "https")
-        self._nowhere = web and not url.host and bool(self._credential.headers())
+        # Not ``url.host``: there a name that begins with ``xn--`` is decoded, and with an old version of the package
+        # idna it can read as 127.0.0.1. The raw one is what is looked up.
+        host = url.raw_host.decode("ascii")
+        self._nowhere = web and not host and bool(self._credential.headers())
         # No proxy setting is asked for then, so a broken one does not matter, and no proxy gets the token.
-        self._direct = self._nowhere or (web and _is_this_machine(url.host))
-        self._localhost = web and url.host == "localhost"
+        self._direct = self._nowhere or (web and _is_this_machine(host))
+        self._localhost = web and host == "localhost"
         if not self._credential.headers():
             return set()
         login = self._auth_mode == "bearer" and bool(url.username or url.password)
@@ -591,7 +601,8 @@ class IntrospectionClient:
             return FetchResult(ok=False, error=wrong)
         except (httpx.HTTPError, ssl.SSLError) as exc:
             # httpx has an error of its own for TLS that fails in the handshake, but not later.
-            return FetchResult(ok=False, error=escape(f"{type(exc).__name__}: {exc}", _MESSAGE_LIMIT))
+            said = self._credential.mask.everywhere(str(exc))
+            return FetchResult(ok=False, error=escape(f"{type(exc).__name__}: {said}", _MESSAGE_LIMIT))
         finally:
             if stream is not None:  # httpcore forgets the one of a cancelled TLS handshake
                 await stream.aclose()
@@ -605,7 +616,7 @@ class IntrospectionClient:
         if isinstance(body, str):
             return FetchResult(ok=False, error=body, status=status)
         if status != 200:
-            return FetchResult(ok=False, error=f"HTTP {status}{_detail(body)}", status=status)
+            return FetchResult(ok=False, error=f"HTTP {status}{_detail(body, self._credential.mask)}", status=status)
         try:
             return FetchResult(ok=True, data=json.loads(body), status=status)
         except (ValueError, RecursionError):  # not JSON, or nested too deeply to read

@@ -15,8 +15,20 @@ import pytest
 
 pytest.importorskip("textual")
 
+from textual.selection import SELECT_ALL
+
+from cantus.tui._text import Bounded
 from cantus.tui.app import CantusTUI
-from cantus.tui.client import IntrospectionClient
+from cantus.tui.client import FetchResult, IntrospectionClient
+from cantus.tui.widgets import (
+    DataflowPane,
+    HealthPane,
+    InspectorPane,
+    PermissionsPane,
+    QueuePane,
+    SessionsPane,
+    ToolsPane,
+)
 from tests.tui import loopback
 from tests.tui.held import EVERY, limited
 from tests.tui.leaks import MODES, VARIABLES
@@ -152,3 +164,46 @@ async def test_nothing_that_describes_a_client_has_its_token(
         described += [repr(value), str(value), repr(getattr(value, "__dict__", None))]
         described += [repr(getattr(value, name, None)) for name in getattr(type(value), "__slots__", ())]
     assert not [text for text in described if any(form in text for form in forms(token))]
+
+
+def described(one: Any, depth: int = 3) -> list[str]:
+    """What prints ``one`` or its attributes can show, and what those hold in turn."""
+    names = [*getattr(one, "__dict__", {}), *(name for cls in type(one).__mro__ for name in vars(cls).get("__slots__", ()))]
+    found = [repr(one), str(one), repr(getattr(one, "__dict__", None))]
+    if depth:
+        for name in names:
+            found += described(getattr(one, name, None), depth - 1)
+    return found
+
+
+@pytest.mark.parametrize("token", ["~", secrets.token_hex(12) + SIGNS], ids=["short", "long"])
+@limited
+async def test_the_mask_does_not_show_what_it_hides(token: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """T-0088, row 17: in the client, in the app and in each pane."""
+    monkeypatch.setenv(VARIABLES["bearer"], token)
+
+    class Refused(IntrospectionClient):
+        async def _get(self, path: str) -> FetchResult:
+            return FetchResult(ok=False, error="HTTP 401", status=401)
+
+    client = Refused("http://127.0.0.1:9", auth_mode="bearer")
+    app = CantusTUI(client=client, poll_interval=EVERY)
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        panes = [app.query_one(cls) for cls in (SessionsPane, ToolsPane, QueuePane, HealthPane, PermissionsPane, DataflowPane, InspectorPane)]
+        assert all(pane._mask is client._credential.mask for pane in panes)
+        texts = [text for one in (client, client._credential, client._credential.mask, Bounded(client._credential.mask)) for text in described(one)]
+        texts += [text for pane in panes for text in (repr(pane), repr(vars(pane)))]
+        assert not [text for text in texts if any(form in text for form in forms(token))]
+
+
+@limited
+async def test_what_one_reads_or_copies_from_a_pane_has_the_mask(monkeypatch: pytest.MonkeyPatch) -> None:
+    """T-0088, row 17."""
+    token = secrets.token_hex(12)
+    monkeypatch.setenv(VARIABLES["bearer"], token)
+    app = CantusTUI(client=IntrospectionClient("http://127.0.0.1:9", auth_mode="bearer"), poll_interval=EVERY)
+    async with app.run_test():
+        pane = app.query_one(DataflowPane)
+        pane.update_dataflow({"nodes": [{"id": token, "kind": "k"}]})
+        assert (pane.body, pane.get_selection(SELECT_ALL)) == ("*** [k]", ("*** [k]", "\n"))

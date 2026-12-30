@@ -3,7 +3,9 @@
 A string from the server may come from anyone who can reach it: a Tool's name, an argument
 key in a recorded run, a refusal's ``detail``. Nothing in it may act on the terminal or on the
 TUI, so characters that move the cursor, write the clipboard, reorder or hide text are
-replaced by a visible escape. Markup is the panes' part: they draw rich ``Text`` and Textual
+replaced by a visible escape. The token of the client, which it can send back, is replaced by
+``***`` in the panes of the app, in the ``error`` of a result and in the report of a crash
+(:class:`Mask`). Markup is the panes' part: they draw rich ``Text`` and Textual
 ``Content`` objects, which are not parsed.
 
 An answer can also be so long that drawing it would stop the keys. A pane therefore makes its
@@ -16,9 +18,13 @@ import unicodedata
 from collections.abc import Callable, Collection, Iterable
 from itertools import islice
 from typing import Any, TypeVar
+from urllib.parse import quote
 
 # Shown in place of a value whose shape is not the expected one.
 MALFORMED = "?"
+
+# Stands in place of the client's token, which a server can send back.
+MASK = "***"
 
 # Follows a value that was cut, and a list on one line that goes on.
 CUT = "…"
@@ -37,6 +43,63 @@ Part = TypeVar("Part")
 # Unicode categories with no visible glyph of their own: controls (C0, DEL, C1), format
 # characters (bidi overrides, zero-width), lone surrogates, line and paragraph separators.
 _INVISIBLE = frozenset({"Cc", "Cf", "Cs", "Zl", "Zp"})
+
+# A shorter token is not masked: it could be any word on the screen.
+_SHORTEST = 8
+
+
+class Mask:
+    """Puts ``***`` where the token of a client stands. Nothing that prints this object shows the token.
+
+    The spaces that a token begins with do not count. One of fewer than 8 characters is not masked, nor is one that a
+    server has split, shortened or encoded in a way of its own.
+    """
+
+    __slots__ = ("everywhere", "start")
+
+    def __init__(self, token: str = "") -> None:
+        known = token.lstrip()
+        if len(known) < _SHORTEST:
+            known = ""
+        doubled, coded = known.replace("\\", "\\\\"), quote(known, safe="")
+        written = {known, doubled, doubled.replace("'", "\\'")}
+        written |= {coded, coded.replace(".", "%2E"), quote(known)}
+        # The longest first: one form can hold another.
+        forms = sorted(filter(None, written), key=len, reverse=True)
+
+        def start(text: str, limit: int) -> str:
+            """The first ``limit`` characters of the masked text or some more, or all of it. For a value that is drawn.
+
+            It looks at no more of ``text`` than that needs: a server can send a megabyte that nearly is the token, again
+            and again, in a value that many lines repeat.
+            """
+            if not known:
+                return text
+            shown: list[str] = []
+            size = at = 0
+            while at < len(text) and size < limit:
+                end = at + limit - size
+                hit = text.find(known, at, end + len(known) - 1)
+                piece = text[at : end if hit < 0 else hit]
+                shown.append(piece)
+                size, at = size + len(piece), at + len(piece)
+                if hit >= 0:
+                    shown.append(MASK)
+                    size, at = size + len(MASK), at + len(known)
+            return "".join(shown)
+
+        def everywhere(text: str) -> str:
+            """The whole text. For a message, which can hold the token as it is, as in a ``repr`` and as in a URL."""
+            for form in forms:
+                text = text.replace(form, MASK)
+            return text
+
+        # Functions, because their ``repr`` shows nothing of what they know.
+        self.start: Callable[[str, int], str] = start
+        self.everywhere: Callable[[str], str] = everywhere
+
+
+NO_MASK = Mask()
 
 
 def escape(text: str, limit: int | None = None) -> str:
@@ -80,10 +143,12 @@ def as_text(value: Any) -> str:
 class Bounded:
     """Makes the text of one pane, and keeps what it left out.
 
-    ``hidden`` counts whole rows, lines or routes; ``cut`` says that a value ended early.
+    ``hidden`` counts whole rows, lines or routes; ``cut`` says that a value ended early. A value is masked first,
+    then escaped and cut.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, mask: Mask = NO_MASK) -> None:
+        self.mask = mask
         self.hidden = 0
         self.cut = False
 
@@ -93,7 +158,8 @@ class Bounded:
             return ""
         if isinstance(value, bool) or not isinstance(value, (str, int, float)):
             return MALFORMED
-        shown, cut = _escape(str(value), limit)
+        text = str(value)
+        shown, cut = _escape(self.mask.start(text, len(text) if limit is None else limit + 1), limit)
         if cut:
             self.cut = True
             shown += CUT

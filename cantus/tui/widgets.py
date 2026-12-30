@@ -5,7 +5,7 @@ data→display mapping can be unit-tested without driving the full app:
 
 - :class:`SessionsPane` — master list of recent runs (the focus target).
 - :class:`ToolsPane` — registered tools with an active-run marker.
-- :class:`PermissionsPane` — effective auth posture (never a token).
+- :class:`PermissionsPane` — effective auth posture (its known keys only).
 - :class:`DataflowPane` — component topology as a textual adjacency listing.
 - :class:`QueuePane` — per-channel queue depth.
 - :class:`InspectorPane` — the selected run's workflow trace.
@@ -36,9 +36,11 @@ from cantus.tui._text import (
     HEALTH_LIMIT,
     LINE_LIMIT,
     MALFORMED,
+    NO_MASK,
     PANE_LIMIT,
     VALUE_LIMIT,
     Bounded,
+    Mask,
     as_flag,
     as_object,
     as_text,
@@ -68,8 +70,13 @@ def short_id(value: Any, width: int = 8) -> str:
 
     Cut first and escaped after, so that an escape is never cut in half.
     """
+    return _short(value, NO_MASK, width)
+
+
+def _short(value: Any, mask: Mask, width: int = 8) -> str:
+    """:func:`short_id`, masked before it is cut."""
     cuttable = isinstance(value, (str, int, float)) and not isinstance(value, bool)
-    return as_text(str(value)[:width] if cuttable else value)
+    return as_text(mask.start(str(value), width)[:width] if cuttable else value)
 
 
 def _or_unknown(value: Any, bounded: Bounded, limit: int = VALUE_LIMIT) -> str:
@@ -220,14 +227,14 @@ def format_inspector_header(run_id: str, session: dict[str, Any] | None) -> str:
     return _header(run_id, session, Bounded())
 
 
-def _header_and_cut(run_id: str, session: Any) -> tuple[str, bool]:
-    """The header, and whether a value in it was cut, which the title says."""
-    bounded = Bounded()
+def _header_and_cut(run_id: str, session: Any, mask: Mask) -> tuple[str, bool]:
+    """The header as it is drawn, and whether a value in it was cut, which the title says."""
+    bounded = Bounded(mask)
     return _header(run_id, session, bounded), bounded.cut
 
 
 def _header(run_id: str, session: Any, bounded: Bounded) -> str:
-    parts = [f"run {short_id(run_id)}"]
+    parts = [f"run {_short(run_id, bounded.mask)}"]
     if isinstance(session, dict):
         source = bounded.text(session.get("source"), LINE_LIMIT)
         status = bounded.text(session.get("status"), LINE_LIMIT)
@@ -266,6 +273,8 @@ class _Table(DataTable[Text]):
 
     DEFAULT_CSS = "_Table { border: round $accent; }"
 
+    _mask = NO_MASK  # the app gives the panes that it knows the mask of its client
+
     def _fill(
         self, items: Any, cells: Callable[[dict[str, Any], Bounded], tuple[str, ...]]
     ) -> list[Any]:
@@ -274,7 +283,7 @@ class _Table(DataTable[Text]):
             self.mark_malformed()
             return []
         self.clear()
-        bounded = Bounded()
+        bounded = Bounded(self._mask)
         malformed = (MALFORMED,) * len(self.columns)
         rows = (cells(i, bounded) if isinstance(i, dict) else malformed for i in items)
         for row in bounded.rows(rows, len(items)):
@@ -293,6 +302,8 @@ class _TextPane(Static):
     """A pane of plain lines; ``body`` is the text on screen."""
 
     DEFAULT_CSS = "_TextPane { border: round $accent; }"
+
+    _mask = NO_MASK  # as in ``_Table``
 
     body: str
 
@@ -387,7 +398,7 @@ class SessionsPane(_Table):
     @staticmethod
     def _cells(session: dict[str, Any], bounded: Bounded) -> tuple[str, ...]:
         return (
-            short_id(session.get("id")),
+            _short(session.get("id"), bounded.mask),
             bounded.text(session.get("source")),
             bounded.text(session.get("status")),
             bounded.text(session.get("started_at")),
@@ -557,7 +568,7 @@ class InspectorPane(_TextPane):
         if run_id is None:
             self._show(NO_SELECTION_TEXT)
             return
-        bounded = Bounded()
+        bounded = Bounded(self._mask)
         header = _header(run_id, session, bounded)
         if problem is not None:
             trace = escape(problem)
@@ -575,7 +586,7 @@ class InspectorPane(_TextPane):
 
 
 class PermissionsPane(_TextPane):
-    """Effective auth posture; renders only known keys, never a token/secret."""
+    """Effective auth posture; renders only known keys. In a pane of the app the token of its client is ``***``."""
 
     BORDER_TITLE = "Permissions"
 
@@ -586,9 +597,10 @@ class PermissionsPane(_TextPane):
         """Render the four known auth-posture keys.
 
         Only the explicit, safe keys are read — the payload is never echoed
-        wholesale — so no token or unexpected field can leak through this pane.
+        wholesale — so no unexpected field can leak through this pane. What a server puts
+        into a known key is drawn.
         """
-        bounded = Bounded()
+        bounded = Bounded(self._mask)
         posture = as_object(permissions)
         auth_mode = _or_unknown(posture.get("auth_mode"), bounded)
         dashboard = as_flag(posture.get("dashboard_requires_auth"))
@@ -618,12 +630,12 @@ class DataflowPane(_TextPane):
         self._show(NO_DATAFLOW_TEXT)
 
     def update_dataflow(self, graph: dict[str, Any]) -> None:
-        bounded = Bounded()
+        bounded = Bounded(self._mask)
         self._show(_dataflow(graph, bounded), bounded)
 
 
 class HealthPane(_TextPane):
-    """Synthesized server-status summary; never contains a token or secret."""
+    """Synthesized server-status summary. In a pane of the app the token of its client is ``***``."""
 
     BORDER_TITLE = "Health"
 
@@ -649,7 +661,7 @@ class HealthPane(_TextPane):
         if not reachable:
             self._show(f"{PLACEHOLDER} down (server unreachable)")
             return
-        bounded = Bounded()
+        bounded = Bounded(self._mask)
         if health_problem is None:
             version = as_object(health).get("cantus_version")
             first = f"up · cantus {_or_unknown(version, bounded, HEALTH_LIMIT)}"

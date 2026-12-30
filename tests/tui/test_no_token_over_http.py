@@ -13,6 +13,7 @@ import os
 import re
 import shutil
 import socket
+import sys
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
@@ -268,6 +269,23 @@ async def test_a_token_does_not_go_over_http_to_another_computer(
     assert (proxy.peers, calls.asked, asked.names, asked.settings) == ([], [], [], 0)
 
 
+@pytest.mark.parametrize("decoded", [A, "localhost", B])
+@MODES
+@limited
+async def test_a_host_is_judged_as_it_is_looked_up(
+    decoded: str, mode: str, token: str, calls: Calls, asked: Asked, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """T-0088, the check of #153: with the package idna 2.8 ``xn--127-.0.0.1`` reads as 127.0.0.1 in ``URL.host``, and
+    the name that is looked up is another one. Later versions refuse it, so this stands in for the old one."""
+    monkeypatch.setattr("httpx._urls.idna.decode", lambda host: decoded)
+    url = "http://xn--127-.0.0.1:9"
+    assert httpx.URL(url).host == decoded
+    async with proxies(monkeypatch) as proxy:
+        calls.port = proxy.port
+        assert await outcome(url, mode) == PLAIN
+    assert (proxy.peers, calls.asked, asked.names, asked.settings) == ([], [], [], 0)
+
+
 def test_what_stands_before_an_at_is_no_host(token: str) -> None:
     """Row 1: the host is ``evil.test``."""
     assert reason("http://127.0.0.1\\@evil.test", "api-key") == PLAIN
@@ -499,6 +517,54 @@ async def test_each_entry_point_hands_the_permission_on(
         assert (apps, capsys.readouterr().err) == ([], f"cantus tui: error: {PLAIN}\n")
     await server.refuse()
     assert bool(server.heads) is allowed and all(token in head for head in server.heads)
+
+
+# What somebody could take for a switch, from the names of the option, the argument and the two variables of the token.
+SWITCHES = ["CANTUS_TUI_ALLOW_TOKEN_OVER_HTTP", "CANTUS_ALLOW_TOKEN_OVER_HTTP", "ALLOW_TOKEN_OVER_HTTP", "CANTUS_SERVE_ALLOW_TOKEN_OVER_HTTP"]
+
+
+@pytest.mark.parametrize("switched_on", [False, True], ids=["", "variables"])
+@pytest.mark.parametrize("how", ["IntrospectionClient", "CantusTUI", "run_tui"])
+@MODES
+@limited
+async def test_without_the_argument_python_code_is_refused(
+    how: str, switched_on: bool, mode: str, token: str, calls: Calls, asked: Asked, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    """T-0088, the check of #153: the argument is left out, and no variable of the environment stands in for it."""
+    for name in SWITCHES if switched_on else ():
+        monkeypatch.setenv(name, "1")
+    read, real = set(), type(os.environ).__getitem__
+
+    def getitem(self: Any, name: str) -> str:
+        """``os.environ.get()`` and ``os.getenv()`` come here too. Which names our own code asks for, set or not."""
+        frame = sys._getframe(1)
+        while frame.f_back is not None and frame.f_globals["__name__"] in ("os", "collections.abc", "_collections_abc"):
+            frame = frame.f_back
+        if str(frame.f_globals["__name__"]).startswith("cantus"):
+            read.add(name)
+        return real(self, name)
+
+    monkeypatch.setattr(type(os.environ), "__getitem__", getitem)
+    server = Place(A)
+    await server.listen()
+    calls.port, asked.leads["server.invalid"] = server.port, A
+    url, ran = f"http://server.invalid:{server.port}", list[Any]()
+    monkeypatch.setattr(CantusTUI, "run", lambda app: ran.append(app))
+    if how == "run_tui":
+        with pytest.raises(SystemExit) as left:
+            run_tui(url, auth_mode=mode)
+        assert left.value.code == 1 and capsys.readouterr().err == f"cantus tui: error: {PLAIN}\n"
+    else:
+        with pytest.raises(ValueError) as caught:
+            if how == "CantusTUI":
+                async with CantusTUI(url=url, auth_mode=mode).run_test():
+                    pass
+            else:
+                IntrospectionClient(url, auth_mode=mode)
+        assert str(caught.value) == PLAIN
+    await server.refuse()
+    assert (server.heads, ran, calls.asked, asked.names) == ([], [], [], [])
+    assert read == {"CANTUS_SERVE_BEARER_TOKEN" if mode == "bearer" else "CANTUS_SERVE_API_KEY"}
 
 
 @limited
