@@ -1,4 +1,4 @@
-"""The pages name the release that brought a change, not "the one after 0.7.1" (T-0057, row 9)."""
+"""The pages name the release that brought a change, not "the one after 0.7.1" (T-0057, row 9) or 0.7.2 (T-0089)."""
 
 from __future__ import annotations
 
@@ -8,7 +8,8 @@ import pytest
 
 from tests.docs.pages import SITE
 
-_OLD = re.compile(r"release after( version)? 0\.7\.1|0\.7\.1 的下一版|0\.7\.1 之後的版本")
+_OLD = re.compile(r"release after( version)? 0\.7\.1|0\.7\.1 的下一版|0\.7\.1 之後的版本"
+                  r"|[Aa]fter (version )?0\.7\.2|0\.7\.2 之後的版本")
 
 # How the line begins that says what came with 0.7.2, for each place on a page.
 _PLACES = {

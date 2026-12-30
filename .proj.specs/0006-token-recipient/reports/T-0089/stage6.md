@@ -28,7 +28,7 @@ Five fresh `harness-reviewer` contexts on `c129297` (diff against `508adf4`), 20
 | S-10, N-11 | Encoded tokens are found in messages | fixed in C7 |
 | S-11 | "Before the pull request" can be read as 0.7.2 | fixed, with the commit, and the numbers of the CI log itself: 2.047 s and 2.031 s, run 52494537828 |
 | S-12 | "J2 ended" says too much | fixed |
-| D-4, D-6 | Versions compared with the test's own words only; mutations without the message, and none for a word that stands elsewhere | fixed: 635 mutations, each with its message, a third kind among them |
+| D-4, D-6 | Versions compared with the test's own words only; mutations without the message, and none for a word that stands elsewhere | fixed: each mutation has its message, and there is a third kind; the number of the final run is in `mutations-records.txt` |
 | D-7, D-9 | Records from a commit with changes; no path in `guide-blocks.txt` | run again on the clean commit. The hash of the wheel is in `stage8.txt` |
 | D-8 | **Departure from the plan:** rows 1 to 8 are R, but texts and tests were written together, and the red run came afterwards | right. `red-green.txt` is a run of the new tests on the texts before them: 82 fail. Most fail because the guide does not exist, which says little about a single sentence; the mutations are the proof |
 | D-10 to D-15 | Names in tests; wording; a missing link; paths in T-0099 | fixed |
@@ -70,3 +70,19 @@ Five fresh `harness-reviewer` contexts on `c129297` (diff against `508adf4`), 20
 | L-5 | `ssh` with the address and without the option was not tried | tried: it goes on (`ssh_forward.txt`) |
 
 **Fourth**, on `dd5a675`: right, no P0, no P1. One P2, that A1 no longer points to its own example: taken with the reviewer's words, and not reviewed again. The user is told the count: four reviews of the fixes, and the security pass.
+
+## After the pull request was opened
+
+The coordinating session had #156 checked by two fresh readers at `bd16b48`. No high finding, two medium.
+
+| ID | Finding | Disposition |
+|---|---|---|
+| C-1 (medium) | "Linux x86_64" can go from both records and no test fails | fixed: held in both |
+| C-2 (medium) | The condition on the flag, "a network that you run yourself", can go and no test fails | fixed: held in the introduction and in C1, and its counterpart in the CHANGELOG |
+| C-3 | "A proxy gets the login also when the address has no host" is false. It came from C-08 of `security-T-0086.md`, which nobody had run | right, measured here on two Pythons and two versions of httpx, on 0.7.2 and on the build (`login_without_host.txt`): the proxy gets a connection and not a byte. `http://user:12345` does reach it. Corrected in the guide, both TUI pages, OQ-027 and `risks.md`; the user's question stays as it was, with a note. The record of T-0086 stays |
+| C-4 | With the other program on `0.0.0.0`, `ssh` goes on without a warning | right, measured (`ssh_forward.txt`). The texts now speak of `127.0.0.1` with that port only |
+| C-5 | Risks 5 and 6, the alias and "8.2.8 does not" are not held | fixed: 5 and 6 in both records, the other two in the guide |
+| C-6 | Records: the five bullets, where the suite ran, the control of one timing case, an old number | fixed in the plan, `stage8.txt` and above |
+| C-7 | The reading of risks 9 and 16 was too kind to itself | fixed: by the letter the condition is met; the risk is unchanged, and the user is told |
+| C-8 | "After version 0.7.2" on channel pages | fixed. The test of version sentences looks for it now, and found three more places |
+

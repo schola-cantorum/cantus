@@ -1,0 +1,34 @@
+"""What does a proxy get of a login in an http:// address without a token, when the host is missing? Loopback only."""
+import asyncio, os, socket, sys, threading
+import httpx, cantus
+from cantus.tui.client import IntrospectionClient
+got = []
+def serve(sock):
+    while True:
+        try: c, _ = sock.accept()
+        except OSError: return
+        c.settimeout(1); data = b""
+        try:
+            while b"\r\n\r\n" not in data:
+                more = c.recv(65536)
+                if not more: break
+                data += more
+            if data: c.sendall(b"HTTP/1.1 502 No\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+        except OSError: pass
+        got.append(data); c.close()
+s = socket.socket(); s.bind(("127.0.0.1", 0)); s.listen()
+threading.Thread(target=serve, args=(s,), daemon=True).start()
+for n in list(os.environ):
+    if n.lower().endswith("_proxy"): del os.environ[n]
+os.environ["HTTP_PROXY"] = os.environ["ALL_PROXY"] = "http://127.0.0.1:%d" % s.getsockname()[1]
+print(f"Python {sys.version.split()[0]}, cantus {cantus.__version__}, httpx {httpx.__version__}")
+async def ask(url):
+    try: c = IntrospectionClient(url)
+    except Exception as e: return f"no client: {type(e).__name__}"
+    try: return (await c.health()).error
+    except Exception as e: return f"raises {type(e).__name__}"
+    finally: await c.aclose()
+for url in ["http://user:pw@other.example:8765", "http://user:pw@/", "http://user:pw@", "http://user:pw@:8765", "http:/user:pw@h", "http:user:pw@h", "http:///user:pw@h", "http://user:12345", "http://user:pw"]:
+    got.clear(); r = asyncio.run(ask(url)); import time; time.sleep(.05)
+    seen = b"".join(got); login = b"Authorization: Basic" in seen
+    print(f"  {url:36} connections {len(got)}, bytes {len(seen):4}, login header {'yes' if login else 'no '}, name and password in the request line {'yes' if b'user:12345' in seen.split(chr(13).encode())[0] else 'no '}; {r}")

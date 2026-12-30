@@ -23,7 +23,7 @@ For `OPEN-QUESTIONS.md` and for the user's answer before the epic is closed. "Ac
 | 6 | A library shortens a text before the mask sees it, and a part of the token stands in a report; needs code of the student's own | 2026-12-30 (#155) | as 5 |
 | 7 | `panic()` and `exit(message=…)` mask nothing; a report has limits | #153, 「核准合入並全部接受」, one of the five things (T-0088's test plan) | what a report shows changes |
 | 8 | Textual's log and its development tools, and `INFO` logging of `httpx`, write messages, a URL and a run id unmasked; with `DEBUG` of `httpcore` the login of a SOCKS proxy | the ten points, 2026-12-30 | the TUI or a page switches one on |
-| 9 | A login without `@host`, with the flag, goes to a computer with the user's name; the same mistake in a proxy's address; a login without a token goes over `http://` as before, and with a URL that has no host it goes to a proxy (C-08 of `security-T-0086.md`) | the ten points, 2026-12-30 | a page shows a login in `--url`, or how a URL is read changes |
+| 9 | A login without `@host`, with the flag, goes to a computer with the user's name; the same mistake in a proxy's address; a login without a token goes over `http://` as before, to a proxy too, and so does that of `http://user:12345`, where `@` and the host were forgotten. (C-08 of `security-T-0086.md`, a URL without a host sends its login to a proxy, did not reproduce on 2026-12-30: the proxy gets a connection without a byte; `reports/T-0089/login_without_host.txt`) | the ten points, 2026-12-30 | a page shows a login in `--url`, or how a URL is read changes |
 | 10 | A connection made in the moment in which its request is cancelled goes unnoticed, so a later refusal can lead to `[::1]` | the ten points, 2026-12-30 | requests are cancelled more often, or that rule changes |
 | 11 | A server on `[::1]` only is not reached with `localhost` where `127.0.0.1` answers nothing | the rule was confirmed (reading 1, 2026-12-29), this result: point 10, 2026-12-30 | somebody reports it |
 | 12 | Two `CantusTUI(url=…)` in one program use the token of the moment they run | the ten points, 2026-12-30 | a page shows two dashboards in one program |
@@ -55,3 +55,5 @@ For `OPEN-QUESTIONS.md` and for the user's answer before the epic is closed. "Ac
 > | 10 | server 只開在 `[::1]`，而 `127.0.0.1` 完全沒有回應 | 沒有人拿到 token，只是用 `localhost` 連不上；改寫 `http://[::1]:8765` 就好 | 有人回報時 |
 >
 > 10 項都接受嗎？如果有不接受的，請告訴我編號；那幾項會另外開票，epic 等它們處理完再關閉。
+
+**Noted on 2026-12-30, after the answer, at point 5:** the user accepted 「網址漏寫主機時，proxy 也會收到」. That is wider than what happens: with no host at all, such as `http://user:pw@/`, the proxy gets a connection and not a byte. It does get the login of `http://user:12345`, where `@` and the host were forgotten. The table above is left as the user's question was made from it.

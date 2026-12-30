@@ -51,7 +51,8 @@ says how to avoid these:
   the host. With the flag the token goes to a computer with that name. The same mistake in the address of a proxy sends
   it what the proxy would get. Some debugging tools, which print variables, can show the password.
 - **A login without a token.** A user name and password in an `http://` address are still sent without encryption, to
-  a proxy too, also when the address has no host. No flag is needed for that. Do not put a password there.
+  a proxy too. No flag is needed for that. When you forget `@` and the host, as in `http://user:12345`, a proxy still gets the name
+  and the password. Do not put a password there.
 
 - **A token that is shown.** The mask has exceptions, see [C7](#the-screen-shows--in-place-of-your-token-c7) and [C8](#a-crash-report-says-less-and-in-another-form-c8). And two dashboards in one program can
   send the token of one server to the other, see [A1](#cantustui-reads-the-token-when-it-runs-and-does-not-run-again-after-a-crash-a1).
@@ -226,8 +227,8 @@ computer everything is as before.
 If you used a proxy for your own address on purpose, such as `ssh -D` to reach a server on another machine or a debugging proxy,
 it is passed over, and no option brings it back. To reach a server at the other end of `ssh`, forward its port with
 `ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1:8765 you@machine` and open `http://127.0.0.1:8765`. The option and the
-first `127.0.0.1` make `ssh` stop when the port is already taken on your computer. Without one of them `ssh` only warns, and the program that has the
-port gets your token. Leave the dashboard before you close `ssh`.
+first `127.0.0.1` make `ssh` stop when another program already has `127.0.0.1` with that port. Without one of them `ssh` only warns, and that
+program gets your token. Leave the dashboard before you close `ssh`.
 
 ### `localhost` means `127.0.0.1` first (C6)
 

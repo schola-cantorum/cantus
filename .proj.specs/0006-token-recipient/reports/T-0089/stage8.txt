@@ -8,13 +8,16 @@ Judged as ticket-rules.md, section 3, says: every case passes in all four enviro
 Control: the same harness on a wheel of 2580608 (sha256 f4630b3ad96b6b44b0a4bb4da2ddddb5ef17c3b1a84ddb0e57ae771141618942) in the same four environments. It fails exactly the cases that ../probe/baseline.txt lists, and `k7-crash-long-message`, which T-0088 added:
 17 pass and 49 fail on Linux, 12 and 44 on each Python on macOS. On 3.15 the same cases pass and fail as on 3.13. Its results are added to baseline.txt.
 3.15 is the newest Python of .github/workflows/test.yml on this day (traceability.md, section 5); it is not declared as supported.
-Time: the first runs stood side by side (load up to 53) and passed. The two cases that measure time ran again alone below a load of 8, below; all of the build pass.
+Time: the first runs stood side by side (load up to 53) and passed. The two cases that measure time ran again alone below a load of 8, below; all of the build pass. The control of `k7-crash-long-message` on macOS did not run alone below 8: it takes 20 s without a report at loads of 9 to 53 and is no close call.
 
 What the blocks of the guide without a test do: C1 is `j3-address-with-the-flag`, C6 `k3-http-only-::1`, C4 `control`, N2 `k5-two-clients`. The object of A1 that is run twice: twice.txt. S3 is a test of T-0076 (tests/serve).
 Not run: Windows as a command (the client is, in the job `leaving`, AC-16); Linux x86_64; a real proxy product, a second computer, the real proxy settings of a system. Stage 5 only: in TR-08 all but
 "reset at once", TR-16, TR-17, TR-19, TR-20's IPv6 and odd hosts, TR-39, TR-53, TR-55 to TR-58, and what section 5 of the matrix leaves out. Not covered: whatever reaches main after this commit.
 
 Epic 0005 (K2-7): its AC-14, TR-56, section 2.4 and TR-83 no longer hold where they speak of Textual's traceback and of local variables in it. A crash has our report, without variables; AC-06 of this epic has the controls. Its frozen files are unchanged.
+
+The whole suite, `ruff`, `mypy cantus`, `check_no_dev_paths.sh` and `verify-project.py` ran in the checkout, not on this build: the suite on ce1a38c, macOS, Python 3.13, in six parts side by side (6749 passed, 12 skipped); the others on the head of each push.
+What changed after ce1a38c are texts, records and tests of tests/docs; those tests ran again on each head.
 
 == The pages
 `npm run docs:build` on 9e530dfaf, then the built site in the desktop app's Chromium: zh-tw/changelog.html (the introduction, the command, the links to the guide), zh-tw/tui.html (the `ssh` command, seven tables),

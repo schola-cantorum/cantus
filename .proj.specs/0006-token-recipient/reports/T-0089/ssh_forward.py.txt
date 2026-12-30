@@ -1,4 +1,4 @@
-"""Does ssh go on when 127.0.0.1:PORT is taken? A private sshd on loopback, keys made for this run."""
+"""Does ssh go on when ADDRESS:PORT is taken (ADDRESS: the argument, 127.0.0.1 or 0.0.0.0)? A private sshd on loopback, keys made for this run."""
 import getpass, os, pathlib, socket, subprocess, sys, time
 here = pathlib.Path(__file__).parent
 def free():
@@ -6,7 +6,7 @@ def free():
 port, taken = free(), free()
 (here / "cfg").write_text(f"Port {port}\nListenAddress 127.0.0.1\nHostKey {here}/host\nAuthorizedKeysFile {here}/auth\nStrictModes no\nUsePAM no\nPidFile none\nPasswordAuthentication no\n")
 d = subprocess.Popen(["/usr/sbin/sshd", "-D", "-e", "-f", str(here / "cfg")], stderr=open(here / "sshd.err", "w"))
-holder = socket.socket(); holder.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); holder.bind(("127.0.0.1", taken)); holder.listen()
+holder = socket.socket(); holder.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); holder.bind((sys.argv[-1], taken)); holder.listen()
 time.sleep(1)
 print(subprocess.run(["ssh", "-V"], capture_output=True, text=True).stderr.strip())
 try:

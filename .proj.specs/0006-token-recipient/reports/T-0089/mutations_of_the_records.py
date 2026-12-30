@@ -15,6 +15,7 @@ sys.path.insert(0, ".")
 import tests.docs.test_migration_guide_0_7_3 as guide
 import tests.docs.test_release_records as records
 import tests.docs.test_tui_page as pages
+import tests.docs.test_version_sentences as versions
 import tests.test_guardrail_config as adr
 
 ROOT, LOG, G = records.ROOT, "CHANGELOG.md", "docs/migrations/" + records.GUIDE_0_7_3.name
@@ -108,6 +109,8 @@ for page, (start, *words) in pages._OTHER_WAYS_OUT.items():
 for page, words in pages._SAID_SINCE_T_0089.items():
     for word in words:
         mutate("8", f"{page}: {word[:60]!r} is gone", page, without(word), pages.test_what_a_reader_of_an_older_version_needs_is_told, page)
+DISCORD = "docs/site/zh-tw/channels/discord.md"
+mutate("8", "a page says `after 0.7.2` again", DISCORD, swap("從 0.7.3 起，這一行", "0.7.2 之後的版本，這一行"), versions.test_no_page_speaks_of_the_release_after_0_7_1)
 SERVE, FIRST = "docs/site/protocols/serve.md", "If your computer uses a proxy, first do what the last paragraph under [enabling api-key](#enabling-api-key) says"
 mutate("8", "the word on proxies is not in front of the first curl", SERVE, without(FIRST), pages.test_the_word_on_proxies_comes_before_the_first_curl_with_a_token, SERVE)
 mutate("4", "a version in I1 is not that of pyproject.toml", G, swap("`groq>=0.13`", "`groq>=0.12`"), records.test_the_versions_in_the_guide_are_those_of_the_project)

@@ -55,16 +55,17 @@ AC-15, on one build with the four tickets in it.
   |---|---|---|---|---|
   | both records, rows 1 to 4 | `tests/docs/test_release_records.py` | each word that a test looks for was taken out, put into a comment, and moved elsewhere | AC-14 | that a sentence is true: the reviews, and `twice.txt`, `ssh_forward.txt` |
   | the guide's code and commands, rows 5 to 7, 11 | `tests/docs/test_migration_guide_0_7_3.py` | 4 entries on 0.7.2 from PyPI and on the build, Python 3.13 and 3.10: `guide-blocks.txt` | AC-14 | blocks that need a server or a terminal: stage 8 has their cases |
-  | the pages, row 8 | `tests/docs/test_tui_page.py` | with the two rows above and row 10: 695 mutations, 99 controls (`mutations-records.txt`) | AC-10 | the prose was read by a reviewer in both languages |
+  | the pages, row 8 | `tests/docs/test_tui_page.py` | with the two rows above and row 10: all mutations caught, all controls pass (numbers in `mutations-records.txt`) | AC-10 | the prose was read by a reviewer in both languages |
   | the CHANGELOG against `main`, row 9 | `compare_changelog.py` | 2 mutations | - | - |
   | the five gaps of T-0088, row 18 | `test_masked.py`, `test_crash_report.py`, `test_no_token_over_http.py` | 5 mutations, 4 controls (`mutations.txt`) | AC-01, AC-03, AC-08 | the old `idna` is replaced, as in T-0088 |
   | the installed command, row 16 | `reports/probe/probe.py` | every case in four environments, 66 and three times 56; the control fails exactly what it has to (`stage8.txt`) | AC-15 | the command on Windows, Linux x86_64, a real proxy or second computer |
 
-  All tests, macOS, Python 3.13, side by side, on `ce1a38c`: 6749 passed, 12 skipped. What changed afterwards are texts and tests of `tests/docs`, which ran again.
+  All tests, macOS, Python 3.13, side by side, on `ce1a38c`: 6749 passed, 12 skipped. What changed afterwards are texts, records and tests of `tests/docs`, which ran again on each head.
 - **To name when the merge is asked for:**
   1. **Not put to the user before, half of risk 5:** `FetchResult.data`, widgets of one's own and a client of one's own show a token that a server sends back. It concerns students who write such code. As in 0.7.2; the page and the guide say so.
-  2. **A reading of the project's own condition:** risks 9 and 16 are to be looked at again when "a page shows a login in `--url`". The guide shows one in Python code that is refused, and says that a login with `api-key` is possible. Read as not met.
+  2. **A reading of the project's own condition:** risks 9 and 16 are to be looked at again when "a page shows a login in `--url`". The guide shows one in Python code that is refused, and says that a login with `api-key` is possible. By the letter that meets the condition. Looked at again: nothing about the two risks changed, so both stay as accepted.
   3. Known and not repaired: in a report of a mistake in CSS, `[b]`, `[i]`, `[/]` and the like of the student's own text are missing in the second line. The token stays hidden.
   4. Stage 7 found that the TUI page, since T-0086, advised `ssh -L` without saying how a token can still go to another program. Measured and repaired here, not released before.
   5. Python 3.15 is new in the full run, and everything passes there. It is not declared as supported.
-  6. The tests of the texts were written with the texts, not before them; the mutations are the proof. The fixes had four reviews.
+  6. The tests of the texts were written with the texts, not before them; the mutations are the proof. The fixes had four reviews before the pull request and one after it.
+  7. Point 5 of the ten was told too widely: a proxy does not get a login when the address has no host at all. It does get that of `http://user:12345` (`risks.md`, at the end).
