@@ -2,7 +2,7 @@
 id: T-0099
 title: Close epic 0006, and correct four records of finished tickets
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: [T-0089]
 lightweight_reason: Changes records under `.proj.*`, one sentence of the manual release list and comments and one docstring in cantus/serve/channels/googlechat.py. Neither the runtime behaviour of cantus/ nor its public API changes. No test, workflow, dependency or guard-script change.
 ---
@@ -38,3 +38,4 @@ epic 0006 的最後一張票合入之後，把它正式收尾：核對每一張�
 - **Criterion 2:** a fresh reviewer composed the chains and ran nothing; the main session ran what one computer allows (`reports/close-out/chains.txt`). Six chains wait for the user: `.proj.specs/0006-token-recipient/review/chain-analysis.md`. **The epic is not closed before the answer.**
 - **Criterion 5:** the syntax trees of `googlechat.py` before and after were compared by a script, with the docstring of `_grpc_cannot_use_the_proxy` taken out of both: the same. The 93 tests on Google Chat pass.
 - No test code changes, so there is no test plan (`workflow.md`, "Lightweight path"). Stage 7 does not run: no workflow, dependency, guard script or permission changes.
+- Stage 6: `.proj.specs/0000-maintenance/reports/T-0099/stage6.md`. The ticket is `done` with its landing; the epic closes with the answer of the user on N1 to N6, which goes into OQ-027.

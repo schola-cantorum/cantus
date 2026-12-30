@@ -24,4 +24,4 @@
 
 ## 沒有涵蓋
 
-- GitHub 的即時設定、PyPI 的設定、runner 的原始碼。2026-12-29 經使用者同意，在 GitHub 上實際執行過一次：run 52480328540（在 `9ec04de`，一個 branch，目標是 `pypi`），`version` 擋下，`publish` 沒有執行。真正的發佈路徑（tag 與 `pypi` 的核准）還沒有執行過。〔2026-12-30 由 T-0099 更正；原文說還沒有在 GitHub 上執行過。〕
+- GitHub 的即時設定、PyPI 的設定、runner 的原始碼。2026-12-29 經使用者同意，在 GitHub 上實際執行過一次：run 52480328540（在 `9ec04de`，一個 branch，目標是 `pypi`），`version` 擋下，`publish` 沒有執行。加上這個檢查之後，真正的發佈路徑（tag 與 `pypi` 的核准）還沒有執行過。〔2026-12-30 由 T-0099 更正；原文說還沒有在 GitHub 上執行過。〕

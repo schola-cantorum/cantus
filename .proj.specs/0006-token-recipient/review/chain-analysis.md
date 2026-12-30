@@ -3,7 +3,7 @@
 Close-out step 1 (`docs/agents/review.md`, "Epic close-out: chain analysis"), 2026-12-30, on `main` at `2b0fbbe`, after T-0089, the last ticket.
 **Status: open. Six chains, N1 to N6, wait for the user: a sentence on the pages, or acceptance by name. The epic is not closed before that.**
 
-Method: a fresh `harness-reviewer` that had no part in the epic read the five security reports, the specs, the records, the pages and the code, and ran nothing. What can be tried on one computer was then run by the main session: `reports/close-out/chains.txt`. *Run* and *read* are marked. The numbers of risks are those of `reports/T-0089/risks.md`; T5 is the spec's boundary of the secrets.
+Method: a fresh `harness-reviewer` that had no part in the epic read the five security reports, the specs, the records, the pages and the code, and ran nothing. What can be tried on one computer was then run by the main session: `reports/close-out/chains.txt`. *Run* and *read* are marked. The numbers of risks are those of `reports/T-0089/risks.md`, where the user's words for each stand.
 
 ## Result
 
@@ -15,14 +15,26 @@ Method: a fresh `harness-reviewer` that had no part in the epic read the five se
 
 | # | What comes together | Who gets what | Grade | Seen |
 |---|---|---|---|---|
-| **N1** | Risk 1, risk 4, and an address that changes hands: the class server leaves, another computer gets `192.168.1.20` or its name, and a dashboard with the flag is still open, or the flag stands in an alias that is used in another network | that computer gets the token at the next refresh. The pages speak of names that change, not of an address that somebody else has later | P2 | the client goes on sending after the program behind the address changed: run on one computer. With two: read |
+| **N1** | Risk 1, risk 4, and an address that changes hands: the class server leaves, another computer gets `192.168.1.20` or its name, and a dashboard with the flag is still open, or the flag stands in an alias that is used in another network | a program there that waits on the same port gets the token at the next refresh. The pages speak of names that change, not of an address that somebody else has later | P2 | read. Run is only what it rests on: another program at the same address gets the token, and the client does not notice |
 | **N2** | Risk 1 and the advice `ssh -L` (TUI page, guide C5, CHANGELOG) | (a) whoever holds the port at the far end, on a computer that several people use, gets the token; to the client the address is this computer, so nothing is refused. (b) when `ssh` ends, whoever takes the port here gets it | P2 | both run |
 | **N3** | Risk 1 and the bot pages of T-0081: restart the bot after each change, watch it with `cantus tui` in another terminal | at each restart the port is free for a moment, and a program that takes it gets the token. The bot pages do not say to leave the TUI first; the TUI page and the quickstart do | P2 | the client's part run; how often the moment can be caught: not known |
 | **N4** | Risk 2 on Windows: a refusal by a full queue can be brought about on purpose, and not only by a busy server | a program on `[::1]`, when the TUI starts with `localhost` | P2, low | read; Windows was not at hand |
 | **N5** | "Use `https://`" and a proxy that opens it, whose certificate cantus was made to trust | that proxy reads the token. Told on the TUI page, in the guide and in the CHANGELOG; no numbered risk | P2 | run, with a control: an untrusted certificate gets nothing |
 | **N6** | A crash report that is shared, and a token that stands in the student's own source beside the mistake | the readers of the report: lines of source are not masked, the message is. Told on the TUI page and in the guide; no numbered risk | P2, low | run |
 
-**Smallest change for each:** N1, "or whoever has that address later", and to leave the TUI before the server goes. N2, not to a computer that others use as well, and to leave the TUI before `ssh`. N3, one sentence on the three bot pages. N4, "also on purpose". N5 and N6, a number in OQ-027. The first four are texts and belong on one lightweight ticket.
+**Smallest change for each:** N1, "or whoever has that address later", and to leave the TUI before the server goes. N2, not to a computer that others use as well, and that `ssh` can end by itself (that one leaves the TUI before closing a tunnel stands on the page already). N3, one sentence on the three bot pages. N4, "also on purpose". N5 and N6, a number in OQ-027. The first four are texts and belong on one lightweight ticket.
+
+## The findings of the tickets, one by one
+
+All 62 of `review/security-T-0085.md` to `security-T-0089.md`. "Accepted there" means by the ticket's report: they are harmless or need code of the student's own, and the user was not asked about them by name. The user's words for a risk with a number stand in `reports/T-0089/risks.md`.
+
+| Ticket | Ended: repaired, here or by the ticket that is named | Stands, accepted by the user | Accepted there | No defect |
+|---|---|---|---|---|
+| T-0085 | C-01, C-03 to C-07, D-03, D-06; C-02 and C-08 by T-0088; C-09 told on the page (T-0089) | C-09, the log itself: risk 8. D-01, D-02: risk 15 | C-10, C-11, D-04, D-05, D-07, D-08 | - |
+| T-0086 | C-03, C-04, C-06, C-09, N-02 to N-04; C-02 by T-0087 | C-01: risk 2, wider in N4. C-07: risk 2 and reading 1. N-05: risk 10 | C-05 | C-08 did not reproduce (`reports/T-0089/login_without_host.txt`) |
+| T-0087 | C-02 with N-02, C-03, C-04, N-01, N-04; N-05 by T-0089; the pages for C-01 and C-05 | C-01, C-05 with N-03: risk 3. C-06: risk 16. C-07: risk 4, see N1 | C-08, C-09 | - |
+| T-0088 | C-02, C-03 | C-01: risk 6 | C-04 to C-07, N-01 | - |
+| T-0089 | C-01 to C-07 | C-04 is N5, C-03 is N6: both still to be accepted by name | - | C-08 |
 
 ## Earlier chains
 
@@ -66,15 +78,23 @@ Method: a fresh `harness-reviewer` that had no part in the epic read the five se
 
 - Windows: whether another account can take `127.0.0.1` with the same port beside a server there or on `0.0.0.0`.
 - N1 with two computers and a real router; how often N3's moment can be caught.
-- Whether anybody in a class reaches a server by `ssh` on a computer that others use. Only the user knows.
+- Whether anybody in a class reaches a server by `ssh` on a computer that others use. Only the user knows, and is asked below.
 
 ## 給使用者（zh-TW）
 
-沒有找到嚴重的問題。剩下的都來自同一個原因：TUI 只認得網址，認不出後面是不是你的 server。下面六種情況需要你決定。建議：1 到 4 開一張只改文字的小票，把提醒寫進頁面，然後接受；5、6 頁面上已經有寫，直接接受。
+沒有找到嚴重的問題。剩下的都來自同一個原因：TUI 只認得網址，認不出後面是不是你的 server。拿到 token 的人，可以執行你的 server 上的每一個 tool。
 
-1. **server 的網址後來換了主人。** 老師加了旗標看教室的 server，server 關掉之後，別台電腦拿到同一個 IP，還開著的 TUI 就會把 token 送過去。
+幾個詞：**port** 是一台電腦上的門牌號碼，同一時間只能有一個程式佔用；**旗標** 是 `--allow-token-over-http`；**proxy** 是有些學校或公司用來轉送網路連線的電腦；**`[::1]`** 是自己電腦的另一個位址。
+
+下面六種情況需要你決定。建議：1 到 4 開一張只改文字的小票，把提醒寫進頁面，然後接受；5、6 頁面上已經有寫，直接接受。
+
+1. **server 的網址後來換了主人。** 老師加了旗標看教室的 server，server 關掉之後，別台電腦拿到同一個 IP，而且有程式在同一個 port 等著，還開著的 TUI 就會把 token 送過去。
 2. **用 `ssh -L` 連遠端電腦。** 遠端電腦如果有別人在用，那個人可以先佔住 port 而收到 token。`ssh` 斷線之後，這台電腦上佔住 port 的程式也會收到。
 3. **重新啟動 bot 的時候 TUI 還開著。** 重啟的那一瞬間 port 是空的，別的程式搶到就會收到 token。三個 bot 頁面沒有提醒要先離開 TUI。
 4. **在 Windows 上，別人可以故意讓 server 忙到拒絕連線。** 這時用 `localhost` 啟動 TUI，token 可能送給 `[::1]` 上的程式。
 5. **會解開 `https://` 的 proxy 看得到 token。** 有些學校或公司會要你信任這種 proxy 的憑證。
 6. **把 token 直接寫在程式裡，又分享當掉時的錯誤報告。** 報告會印出那幾行程式碼。
+
+另外請告訴我一件事：課堂上會有人用 `ssh` 連到多人共用的電腦嗎？如果會，第 2 項要當成更重要的問題處理。
+
+你回答之後，epic 0006 就可以關閉；改文字的小票在 0.7.3 發佈前完成。

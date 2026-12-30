@@ -1317,7 +1317,7 @@ review covers the diff since the last tag and does not mention open questions.
 ## OQ-027 — Where does the work on who receives the credential of `cantus tui` go (K2, K3, K4, K7)?
 
 **Deferred on:** 2026-12-23
-**Status:** resolved (2026-12-30) by epic `0006-token-recipient`; the risks that stay were accepted by the user, and the terms below stay in force.
+**Status:** resolved (2026-12-30) by epic `0006-token-recipient`; the 17 risks below were accepted by the user, and the terms below stay in force. Six chains found at the close-out (N1 to N6, `.proj.specs/0006-token-recipient/review/chain-analysis.md`) wait for the user's answer.
 
 **Resolution.** K2 and J1 ended, J2 while the server is up, K3 and K7 for the greatest part (what is left: risks 2, 3, 5 and 6), J3 but for the flag, K5 in Python for clients. K4 stands as a risk. From 0.7.3 on:
 
