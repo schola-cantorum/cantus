@@ -27,3 +27,13 @@ Three fresh `harness-reviewer`s, 2026-12-30, read only. The first read the ticke
 Three points, taken in word for word and not reviewed again: a bot whose agent found no answer sends a sentence and not an empty reply; what helps on the serve page's `ssh -L` row with authentication on; a sentence on the Telegram page. Two zh-tw pages showed `**` because of a full-width mark before the closing of the bold, older than this release; found in the browser and fixed.
 
 The log's advice at a refused `Host` names `localhost` first: moved to T-0078.
+
+## Fourth review, before the release: the whole diff against `main`, 2026-12-30
+
+A fresh reviewer, reported by the coordinating session, read this ticket's diff alone and merged onto the pull request of the three security fixes (#159), and ran what the pages advise: the bot advice, the `ssh -L` row with a real server, the statement on a login in the TUI's address. No high, no medium; no contradiction between the two. Not checked by it: the whole suite, rendered pages, other systems.
+
+| Finding | Disposition |
+|---|---|
+| The zh-tw TUI page named 0.7.2 only as the version with known issues that remain; the English page names 0.7.3 too (low) | fixed |
+| Trailing whitespace in `typed.py.txt` (low) | fixed; the script does the same |
+| In a LINE group a private memory can show (low) | dropped before, see the second review |

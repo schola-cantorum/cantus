@@ -30,7 +30,7 @@ def blocks(page):
 def mac(block):
     """The macOS / Linux part of a block with three systems."""
     m = re.search(r"# macOS / Linux\n(.*?)(?=\n\n# Windows|\Z)", block, re.S); return m[1] if m else block
-def pick(sh, start): 
+def pick(sh, start):
     [one] = [b for b in sh if any(l.startswith(start) for l in b.splitlines())][:1]; return mac(one)
 def get(url, **headers):
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
