@@ -62,7 +62,7 @@ Out of scope: the tag, the GitHub release and the publish; any change of behavio
 | 16. Tag `v0.7.3` and GitHub release | the day | **user approves** both, with the commit; a session runs the commands | open |
 | 17. The deployment to `pypi` | the day | **user clicks** in GitHub. No session approves or bypasses it | open |
 | 18. PyPI's two files compared with the tag; `SMOKE_PYTHON=3.13 bash scripts/smoke_install.sh 0.7.3`; the README's install block | after | session | open |
-| 19. The corpus in NotebookLM | after | **user uploads** `docs/api/` | open since 0.7.2 |
+| 19. The corpus in NotebookLM | after the release, as the user decided on 2026-12-30 | **user uploads** `docs/api/` | open since 0.7.2 |
 | 20. Close-out pull request with approvals, runs and hashes | after | session; **user approves** the merge | open |
 
 If the day ends before step 14, stop there: the date and steps 11 and 13 are done again on the next day. Between steps 14 and 17 `main` names a version that is not on PyPI: keep that time short.
@@ -121,6 +121,7 @@ Read on `main` at `2946f60`, 2026-12-30.
   - the whole suite on an earlier state of T-0100's branch, in four parts (macOS, Python 3.13): 6760 passed, 22 skipped. It ran before T-0100's last review fixes, which changed texts, records and `tests/docs`; `tests/docs` ran again.
 - **From T-0100:** the user's answer on the tunnel at a restart, given with the merge of #158, stands in OQ-027.
 - **Answers of the user on 2026-12-30**, to a question of three points of the coordinating session that ended with 「三項都照建議嗎？」: 「都照建議」. Beside the merge of #158: the release (「12 月 31 日發佈 0.7.3。」), and a ticket of its own for C4 of `security-T-0093.md`, after 0.7.3 (「發佈工具沒有固定版本的問題另外開票，0.7.3 之後處理。」): T-0103. That chooses the day; the merge of this ticket, the tag, the GitHub release and the deployment each need their own approval.
+- **Answers of the user on 2026-12-30 for gate 3**, to points of a question of the coordinating session that ended with 「這四項都同意嗎？」: 「真的 API key、對外通道、四個聊天平台、Ollama、MLX、手動操作 Windows 與 Linux、Colab 都沒有試過，仍然發佈。」 and 「NotebookLM 等發佈後再更新。」 Answer: 「四項都同意」. Still open for gate 3: the reading of the pages, the look at PyPI's and Cloudflare's settings, and the signature.
 - T-0102 (the five process proposals of epic 0006) and T-0103 are opened here, both for after the release.
 
 What still names 0.7.2 after the version change, with the reason: the lowest version on the LINE, Telegram and Discord pages, which is still true; "upgrade to 0.7.2 or later" on the Discord page, for readers of 0.7.1; sentences on what 0.7.2 does or does not do; the links to the 0.7.2 guide; records and history; tests about the 0.7.2 guide.
