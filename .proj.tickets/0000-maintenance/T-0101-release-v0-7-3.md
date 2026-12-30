@@ -53,9 +53,9 @@ Out of scope: the tag, the GitHub release and the publish; any change of behavio
 | 7. The date | 2026-12-30 | user chose | done: 2026-12-30, first 2026-12-31; see Comments |
 | 8. `main` is final for 0.7.3 | the day | **user approves** each merge; the coordinating session says when it is final | done: #159, `f86f106` |
 | 9. The branch takes `main` in; date; OQ tables read again | the day | session | done: `f86f106`; the tables were read again on 2026-12-30 |
-| 10. Gate 1 over `v0.7.2` to the release commit; gate 2 report | begun before, ended on the day | session, fresh reviewers | open |
-| 11. On the final commit: whole suite on 3.13 in parts, ruff, mypy, guards, docs build, wheel, `twine check`, dependencies and OSV | the day | session | open |
-| 12. Stage 8, typed with that wheel | the day | session | open |
+| 10. Gate 1 over `v0.7.2` to the release commit; gate 2 report | begun before, ended on the day | session, fresh reviewers | done, 2026-12-30: both reports in `.proj.specs/_reports/` |
+| 11. On the final commit: whole suite on 3.13 in parts, ruff, mypy, guards, docs build, wheel, `twine check`, dependencies and OSV | the day | session | done, see Comments |
+| 12. Stage 8, typed with that wheel | the day | session | done, see Comments |
 | 13. Push, pull request, CI with the three-OS smoke (gate 4) and the audit of that day | the day | session | open |
 | 14. Merge | the day | **user approves** number and head; coordinating session merges | open |
 | 15. CI on `main` green; the tree of `main` is that of the approved head | the day | session | open |
@@ -126,6 +126,12 @@ Read on `main` at `2946f60`, 2026-12-30.
 - **The day moved to 2026-12-30.** The user, that evening, relayed by the coordinating session: 「今晚就發」, after 「開始發佈，三項檢查都沒問題」. It sets the day only; the approvals of the merge, the tag, the GitHub release and the deployment are still open. If the tag is made after midnight, the CHANGELOG keeps 2026-12-30.
 - **Step 0, 2026-12-30, 19:50**: `main` at `8c6d2e6`. Every extra resolved and looked up again, 225 resolutions: 345 packages, the same seven versions with advisories. One difference from the run above: FastAPI 0.170.5, on which `tests/serve` had passed. `pillow` is still 13.0.0, `orjson` 3.13.0, `h11` 0.16.0, Textual 8.2.8, Starlette 1.11.2.
 - **The three security fixes are on `main`** (#159, `f86f106`), 2026-12-30. The user, relayed by the coordinating session: 「核准合入」, to 「要核准在 CI 全綠後合入 PR 159（head `8f93894`）嗎？」. This branch took that `main` in without a conflict; `main` is final for 0.7.3 with it, but for this ticket.
+- **Steps 11 and 12, 2026-12-30, on `1d5d3ae`** (this branch with `main` `f86f106`; only the two gate reports and this record come after it; `tests/docs` and the static checks ran again on them), macOS arm64, Python 3.13.14:
+  - whole suite: 7030 passed, 22 skipped, 0 failed; ruff, mypy, path check, `verify-project.py`; `docs/api/` without a difference; docs build;
+  - wheel and sdist: `twine check --strict` passed; `scripts/smoke_install.sh` on Python 3.10 and 3.13 passed;
+  - quickstarts and READMEs typed with that wheel: 57 steps, 0 failures, up to where a key or a local model is needed;
+  - dependencies and OSV: as at step 0;
+  - T-0090's `fuzz.py 1500 31230159` on FastAPI 0.170.5 and Starlette 1.11.2: no hole.
 - T-0102 (the five process proposals of epic 0006) and T-0103 are opened here, both for after the release.
 
 What still names 0.7.2 after the version change, with the reason: the lowest version on the LINE, Telegram and Discord pages, which is still true; "upgrade to 0.7.2 or later" on the Discord page, for readers of 0.7.1; sentences on what 0.7.2 does or does not do; the links to the 0.7.2 guide; records and history; tests about the 0.7.2 guide.
