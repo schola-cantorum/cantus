@@ -56,7 +56,7 @@ cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 - server 送來的內容（出現在錯誤訊息或附註裡時）。如果 server 把你的 token 送回來，也可能包括它。從 0.7.3 起，你的 token 在這裡會是 `***`，但[有些例外](#when-a-server-sends-your-token-back)；0.7.2 以前（含）的版本會直接印出來。
 - 錯誤附近的幾行程式碼。如果你把 token 直接寫在自己的程式裡，它可能就在其中。
 
-如果你用 `TEXTUAL_LOG` 變數打開 Textual 的 log，錯誤訊息可能會被記在裡面，其中也可能有 server 送來的內容。從 0.7.3 起，只有背景工作（例如向 server 要資料）讓 TUI 當掉，或你自己加的背景工作失敗時才會這樣；在 0.7.2，某個分頁無法顯示資料時也會。
+如果你用 `TEXTUAL_LOG` 變數打開 Textual 的 log，錯誤訊息可能會被記在裡面，其中也可能有 server 送來的內容。從 0.7.3 起，只有背景工作（例如向 server 要資料）讓 TUI 當掉，或你自己加的背景工作失敗時才會這樣；在 0.7.2，某個分頁無法顯示資料時也會。Textual 的開發工具也會收到同樣的訊息。如果你自己的 Python 程式打開了 log，`httpx` 會在 `INFO` 等級寫出完整的網址，包括裡面的密碼與 run id；`httpcore` 會在 `DEBUG` 等級寫出 SOCKS proxy 的帳號密碼。這些內容都不會遮住，所以分享 log 之前請先看過。
 
 0.7.2 的報告還會列出變數，所以也可能有這些內容：你的 token（server 把它當成 run 的 id 送回來，而 TUI 在要那個 run 的步驟時當掉），以及 `--url` 裡不在 `@` 前面的密碼（帳號密碼後面少了 `@` 和主機，或密碼寫在路徑或 `?` 後面）。
 
@@ -184,7 +184,7 @@ cantus tui --url https://<slug>.trycloudflare.com --auth-mode bearer
 > - **送到名稱和你的帳號相同的電腦。** 原因是 `http://` 網址的帳號密碼寫錯，不必當掉就會發生：密碼剛好是能當 port 的數字，而後面少了 `@` 和主機，或密碼裡有沒編碼的 `/`、`?`、`#` 時，帳號可能被當成主機名稱，TUI 就會把 token 送到那裡。`http://` proxy 網址的帳號密碼這樣寫錯，也可能這樣。從 0.7.3 起，只有加了 `--allow-token-over-http`，token 才會經由 `http://` 送到別台電腦。啟動 TUI 之前請先檢查網址；如果寫錯過，請換掉 token 和那個密碼。
 > - **送到不該送的 server。** `cantus tui` 讀的環境變數和 `cantus serve` 是同一個，所以在存有你的 server token 的 shell 裡，用了 `--auth-mode bearer` 或 `api-key` 就會把那個 token 送到 `--url` 指定的任何位址。從 0.7.3 起，只有加了 `--allow-token-over-http`，token 才會經由 `http://` 送到別台電腦；`https://` 的網址則不管是哪台電腦都會送。已經送錯的話，請換掉你的 token。要連別人的 server 時，請另開一個終端機，在那裡設定那台 server 的 token。在那裡啟動 TUI 之前，請在同一個終端機照上面「顯示在畫面上」與「送到 proxy」兩項再做一次，並把那台 server 當成別台電腦的 server 處理。
 >
-> [變更紀錄](./changelog.md)列出 `cantus tui` 在 0.7.2 仍存在的已知問題；0.7.1 的已知問題寫得更詳細。
+> [變更紀錄](./changelog.md)列出 `cantus tui` 在 0.7.2 仍存在的已知問題；0.7.1 的已知問題寫得更詳細。0.7.3 解決了哪些、還留下哪些風險，請看[變更紀錄](./changelog.md)最上面的「已知行為」，或英文的 [0.7.3 升級指南](https://github.com/schola-cantorum/cantus/blob/main/docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md)。
 
 ### server 把你的 token 送回來時 {#when-a-server-sends-your-token-back}
 

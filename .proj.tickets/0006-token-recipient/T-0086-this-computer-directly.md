@@ -45,6 +45,7 @@ server 在你自己的電腦上時，`cantus tui` 直接連線，不再經過 pr
 - Q3, Q4 and reading 1 are confirmed by the user (`ticket-rules.md`, section 1).
 - A trap: a socket that was reset does not know its peer any more (`ticket-rules.md`, section 3).
 - TR-06 on Windows: a refusal takes 2.0 s, measured on 2026-12-29 (`reports/T-0086/probes/runners.txt`). Over 4 s it goes back to the user.
+- **AC-16, added on 2026-12-30 by T-0089:** the slowest of the ten requests of TR-06 on Windows took 2.02 s on the code before the pull request, and 2.03 s and 2.05 s in CI on the lowest and the newest Python of the job. The limit is 4 s.
 - **Contract list** (for T-0089):
   1. A server on this computer, `localhost` or a loopback address, is asked directly. No proxy setting is asked for, the system's neither, so a broken one stops nothing. (Item 6 of section 4.)
   2. A proxy that somebody uses on purpose for this computer is passed over; no option brings it back. `ssh -L` in place of `ssh -D`.

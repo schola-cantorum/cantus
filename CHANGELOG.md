@@ -6,40 +6,75 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+> **0.7.3 是含破壞性變更的 patch release。** `cantus tui` 不再把 token 經由 `http://` 送到別台電腦，除非你明確允許；server 送回來的 token 會顯示成 `***`，當機報告也不再印出變數。使用 `cantus.tui` Python API、`cantus serve` 的結束代碼或 channel 的 `send()` 的程式，可能要改。要改什麼，請看 [`MIGRATION_v0.7.2_to_v0.7.3.md`](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md)。
+>
+> **給老師：** 如果你用 `cantus tui` 看教室裡另一台電腦上的 server，網址是 `http://` 開頭，而且有設 token，升級後要在指令最後加上 `--allow-token-over-http`，不然它不會連線。加了之後，同一個網路上的人仍然可能看到 token，拿到的人也能執行 server 上的每一個 tool，所以能用 `https://` 就用 `https://`。另外，0.7.3 是支援 Python 3.10 和 3.11 的最後一版，新的專案請用 3.13。
+>
+> `~=0.7.0`、`>=0.7` 這類版本條件允許升級到這一版。想繼續使用 0.7.2，請指定完整版本號：`pip install "cantus-agent[tui]==0.7.2"`（uv 環境用 `uv pip install "cantus-agent[tui]==0.7.2"`）。但在 0.7.2，proxy 或電腦上別的程式可能收到 token，畫面上也可能出現 token，請先看 TUI 頁的 [token 警告](docs/site/zh-tw/tui.md#三種認證模式)。
+>
+> 如果你在 0.7.2 或更早的版本用過 proxy、`localhost`，或用 `http://` 連過別台電腦，token 可能已經被別人收到，請換一個新的。
+
 ### 💥 Breaking Changes
 
-- **命令列：proxy 設定或憑證不能用時，`cantus serve` 只印一行說明，結束代碼是 1**，以前是一長串錯誤報告，結束代碼是 3。依賴 3 的腳本請修改。常見原因見 [serve 頁](docs/site/zh-tw/protocols/serve.md#proxy-or-certificates)。([#145])
-- **Python：同樣的情況，自己用 uvicorn 執行應用程式時，丟出的是 `RuntimeError`**，錯誤報告以同一句話結尾；以前是 `httpx` 或系統的例外。([#145])
-- **Python：LINE 與 Discord 的 token 含有不能放進 HTTP 標頭的字元時，`send()` 丟出 `ValueError`**，並說出是哪個設定。常見的是結尾看不見的換行或空白。以前多半是 `httpx.LocalProtocolError`，所以只攔截 `httpx.HTTPError` 的程式，現在也要攔截 `ValueError`。tab 與其他控制字元也會被拒絕。([#145])
+- **命令列：有 token 時，`cantus tui` 不再經由 `http://` 連到別台電腦**，只印一行說明，結束代碼是 1。以前會直接送出 token。請改用 `https://`；在你信任的網路裡，可以加上旗標：`cantus tui --url http://192.168.1.20:8765 --auth-mode bearer --allow-token-over-http`。server 就在自己電腦上時，請寫 `http://127.0.0.1` 加上 port，不必加旗標。自己電腦的區網位址、電腦名稱與 `0.0.0.0` 都算別台電腦。沒有設定 token 時不受影響（[C1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#a-token-goes-over-http-to-another-computer-only-with-a-flag-c1)）。([#153])
+- **命令列：有 token 時，網址一定要以 `http://` 或 `https://` 開頭**。`192.168.1.20:8765`、`localhost:8765` 與 `ws://` 會在啟動時被拒絕，加了旗標也一樣（[C2](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#with-a-token-the-address-has-to-begin-with-http-or-https-c2)）。([#153])
+- **命令列：網址裡的帳號密碼不能和 bearer token 一起用**。以前帳號密碼會取代 token，也沒有任何說明。請把帳號密碼拿掉，或在 server 和 `cantus tui` 都改用 `api-key`（[C3](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#a-login-in-the-address-does-not-go-with-a-bearer-token-c3)）。([#153])
+- **命令列：`--a` 不再是 `--auth-mode` 的縮寫**，會印出用法，結束代碼是 2。請寫完整的 `--auth-mode`（[C4](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#--a-is-no-longer-short-for---auth-mode-c4)）。([#153])
+- **Python：`IntrospectionClient`、`CantusTUI` 與 `run_tui()` 多了 `allow_token_over_http=True`**，作用和旗標相同，只接受 `True` 或 `False`。該允許而沒有允許時，`IntrospectionClient` 丟出 `ValueError`，`run_tui()` 印出那一行並丟出 `SystemExit(1)`，自己建立 client 的 `CantusTUI` 以狀態 1 結束並印出報告（[N1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#in-python-the-permission-is-allow_token_over_http-n1)）。([#153])
+- **Python：`IntrospectionClient` 只在建立時讀一次 token**，之後改環境變數沒有作用。請先設定變數，再建立 client；要換 token，請建立新的 client。建立時還沒有設定變數，就不會送出 token。變數後來變成不能送出的值時，請求也不再丟出 `ValueError`（[N2](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#a-client-keeps-the-token-that-it-was-made-with-n2)）。([#148])
+- **Python：不認得的 `auth_mode` 會丟出 `ValueError`**，例如 `"Bearer"` 或 `None`。以前不會送出 token，也沒有任何說明（[N3](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#an-unknown-auth_mode-raises-valueerror-n3)）。([#153])
+- **Python：同一個 `CantusTUI` 物件當掉或結束之後，不能再執行一次**，`run()` 會馬上返回。以前會畫出沒有資料的畫面。請建立新的物件（[A1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#cantustui-reads-the-token-when-it-runs-and-runs-once-a1)）。([#148])
+- **命令列：proxy 設定或憑證不能用時，`cantus serve` 只印一行說明，結束代碼是 1**，以前是一長串錯誤報告，結束代碼是 3。依賴 3 的腳本請修改。常見原因見 [serve 頁](docs/site/zh-tw/protocols/serve.md#proxy-or-certificates)（[S1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#cantus-serve-ends-with-status-1-when-its-settings-cannot-be-used-s1)）。([#145])
+- **Python：同樣的情況，自己用 uvicorn 執行應用程式時，丟出的是 `RuntimeError`**，錯誤報告以同一句話結尾；以前是 `httpx` 或系統的例外（[S2](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#your-own-uvicorn-gets-a-runtimeerror-s2)）。([#145])
+- **Python：LINE 與 Discord 的 token 含有不能放進 HTTP 標頭的字元時，`send()` 丟出 `ValueError`**，並說出是哪個設定。常見的是結尾看不見的換行或空白。以前多半是 `httpx.LocalProtocolError`，所以只攔截 `httpx.HTTPError` 的程式，現在也要攔截 `ValueError`。tab 與其他控制字元也會被拒絕（[S3](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#send-raises-valueerror-for-a-token-that-no-header-can-hold-s3)）。([#145])
 
 ### 🔄 變更 (Changed)
 
-- **模型的回答因為到達輸出上限而被截斷時，`ChatModelAsHandle` 會發出 `UserWarning`**，說明回答可能不完整或是空的。以前 `Agent` 只會說 JSON 解析失敗，看不出原因。適用所有會回報截斷的供應商（`mlx` 不會回報）；回傳的文字不變。同一個警告，Python 通常只顯示一次。([#146])
+- **自己電腦上的 server，`cantus tui` 一律直接連線，不經過 proxy**，不必再設定 `NO_PROXY`，proxy 設定寫錯也不會擋住它。故意讓 `127.0.0.1` 經過 proxy 的做法（例如 `ssh -D`）不再有效，請改用 `ssh -L`（[C5](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#a-server-on-your-own-computer-is-asked-directly-c5)）。([#152])
+- **`localhost` 現在是 `127.0.0.1`，被拒絕時才改連 `[::1]`**。server 只開在 `[::1]`，而 `127.0.0.1` 上有別的程式時，請寫 `http://[::1]:8765`；server 換到 `[::1]` 之後，請重新啟動 `cantus tui`。在 Windows 上，每次被拒絕要等 2 秒：沒有 server 時，用 `localhost` 刷新一次約 8 秒（以前約 4.5 秒），改寫 `127.0.0.1` 約 4 秒（[C6](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#localhost-means-127001-first-c6)）。([#152])
+- **當機報告換了樣子**：沒有顏色，太長的訊息會截短並以 `…` 標示，看不見的字元會寫成 `\x1b` 這類代碼；CSS 寫錯時，每個錯誤用三行說明，最多列十個。做不出安全的報告時，只印一行 `cantus tui: error: the app crashed, and the report was left out because it could show the token`（[C8](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#a-crash-report-says-less-and-in-another-form-c8)）。`CantusTUI` 的子類別請改用 `self.panic()` 與 `self.exit(message=…)`；某個分頁出錯時，寫到 Textual log 的那一行只有錯誤的類型（[A2](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#what-a-subclass-prints-when-it-ends-a2)）。([#148], [#155])
+- **模型的回答因為到達輸出上限而被截斷時，`ChatModelAsHandle` 會發出 `UserWarning`**，說明回答可能不完整或是空的。以前 `Agent` 只會說 JSON 解析失敗，看不出原因。適用所有會回報截斷的供應商（`mlx` 不會回報）；回傳的文字不變。同一個警告，Python 通常只顯示一次（[M1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#gemini-and-anthropic-answer-with-other-values-m1)）。([#146])
 - **Discord 連線錯誤的 log 只寫類型與代碼**，例如 `Discord Gateway unexpected error: ConnectionRefusedError (errno 61)`；憑證沒有通過驗證時，也會寫出原因。不再寫出套件原本的訊息。proxy 設定不能用時，改印一行說明。([#145])
-- Google Chat 遇到 gRPC 不能使用的 proxy 設定時，會警告一次，並且不經過 proxy 連線。多數情況下以前也是這樣連線；有兩種情況不同：網址是 `http://` 開頭，但主機或 port 的寫法不正確時，以前會一直連線失敗，密碼裡的 `/`、`?`、`#` 沒有寫成 `%2F`、`%3F`、`%23` 時多半也是；主機與 port 後面還接著 `?`、`#`，或路徑裡有 `@` 時，以前有些能用，現在一律略過，請刪掉那一段。([#145])
+- Google Chat 遇到 gRPC 不能使用的 proxy 設定時，會警告一次，並且不經過 proxy 連線。多數情況下以前也是這樣連線；有兩種情況不同：網址是 `http://` 開頭，但主機或 port 的寫法不正確時，以前多半會一直連線失敗，密碼裡的 `/`、`?`、`#` 沒有寫成 `%2F`、`%3F`、`%23` 時多半也是；以前有些能用、現在一律略過的寫法，是主機與 port 後面還接著 `?`、`#`，路徑裡有 `@`，主機裡有 `%`（例如 `127%2E0.0.1`），或 port 前面補零而超過五位數。需要經過 proxy 時，請把網址改成最簡單的寫法（[S4](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#google-chat-passes-over-a-proxy-address-that-grpc-cannot-use-s4)）。([#145])
 - Google Chat 連不到 Google 而取不到 access token 時，丟出的 `TransportError` 只說出原因的類型，不再附上原本的例外；某些 proxy 帳密以前會變成 `ValueError`。([#145])
-- **安裝頁改為建議 Python 3.13，指令也寫明版本：`uv venv --python 3.13`。** 沒有寫版本時，`uv` 可能選到更新的 Python，例如 3.15，而 `runtime` extra 在那裡裝不起來。3.10 以上仍然可以用，但有例外：`runtime` 在 3.15 上裝不起來，在 3.14 上用 `pip` 也不行，用 `uv` 可以（在 macOS 上試過）；`openhands` 只能用 3.12。用 3.10 到 3.12 跑起來的專案目前不必重做，但有些相依套件的安全修正不再支援 3.10，而且 v0.8.0 預計需要 3.12 以上。
-- **`google` extra（也包含在 `providers` 與 `all` 裡）要求 `google-genai>=0.7`。** 更舊的版本都已被上游撤回。先裝過舊版的環境，升級時會一併更新。([#150])
-- **PyPI 上宣告支援的版本加上 Python 3.13。** 完整測試（Linux）、三個系統的安裝測試與相依套件稽核都已在 3.13 通過。3.14 與 3.15 也開始在 CI 上測試，但還沒有宣告支援。
+- **安裝頁改為建議 Python 3.13，指令也寫明版本：`uv venv --python 3.13`。** 沒有寫版本時，`uv` 可能選到更新的 Python，例如 3.15，而 `runtime` extra 在那裡裝不起來。3.10 以上仍然可以用，但有例外：`runtime` 在 3.15 上裝不起來，在 3.14 上用 `pip` 也不行，用 `uv` 可以（在 macOS 上試過）；`openhands` 只能用 3.12。用 3.10 到 3.12 跑起來的專案目前不必重做，但有些相依套件的安全修正不再支援 3.10，而且 0.7.3 是支援 3.10 與 3.11 的最後一版（[I2](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#073-is-the-last-version-for-python-310-and-311-i2)）。([#137])
+- **`google` extra（也包含在 `providers` 與 `all` 裡）要求 `google-genai>=0.7`。** 更舊的版本都已被上游撤回。先裝過舊版的環境，升級時會一併更新（[I1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#some-packages-have-to-be-newer-i1)）。([#150])
+- **PyPI 上宣告支援的版本加上 Python 3.13。** 完整測試（Linux）、三個系統的安裝測試與相依套件稽核都已在 3.13 通過。3.14 與 3.15 也開始在 CI 上測試，但還沒有宣告支援。([#137])
 
 ### 🐛 修復 (Fixed)
 
-- **`openai` extra 要求 `openai>=1.55.3`，`groq` extra 要求 `groq>=0.13`**（`nvidia`、Ollama 與 oMLX 的模型也用 `openai` 套件）。更舊的版本遇到 0.28 以上的 `httpx`，第一次呼叫模型就以 `TypeError` 失敗。先裝過舊版的環境，升級時會一併更新。([#150])
-- **最低的 `pydantic` 改為 2.0.3。** 裝了 `google` extra（也包含在 `providers` 裡）、沒有裝 `serve`，環境裡又留著 2.0 到 2.0.2 的 `pydantic` 時，Gemini 模型用不了，因為 `google-genai` 匯入就失敗。不論用哪個 extra，升級 cantus 時都會更新到 2.0.3 以上。([#150])
-- **`serve` extra 要求 `websockets>=14.1` 與 `uvicorn>=0.30.3`。** 環境裡如果留著更舊的版本，按下 Ctrl-C 之後，Discord bot 要 20 秒以上才會結束（`websockets` 14.0 以前），`cantus serve` 的結束代碼會是 signal 的代碼而不是 0（`uvicorn` 0.30.2 以前）。新安裝的環境本來就會裝到更新的版本；先裝過舊版的環境，升級 `cantus-agent[serve]` 時會一併更新。如果專案裡有其他套件要求低於 14.1 的 `websockets`，就不能和這一版裝在同一個環境；沒有寫明 cantus 的版本時，安裝工具可能改裝舊版的 cantus，裝完請用 `uv pip list` 或 `pip list` 確認。([#150])
+- **`openai` extra 要求 `openai>=1.55.3`，`groq` extra 要求 `groq>=0.13`**（`nvidia`、Ollama 與 oMLX 的模型也用 `openai` 套件）。更舊的版本遇到 0.28 以上的 `httpx`，第一次呼叫模型就以 `TypeError` 失敗。先裝過舊版的環境，升級時會一併更新（[I1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#some-packages-have-to-be-newer-i1)）。([#150])
+- **最低的 `pydantic` 改為 2.0.3。** 裝了 `google` extra（也包含在 `providers` 裡）、沒有裝 `serve`，環境裡又留著 2.0 到 2.0.2 的 `pydantic` 時，Gemini 模型用不了，因為 `google-genai` 匯入就失敗。不論用哪個 extra，升級 cantus 時都會更新到 2.0.3 以上（[I1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#some-packages-have-to-be-newer-i1)）。([#150])
+- **`serve` extra 要求 `websockets>=14.1` 與 `uvicorn>=0.30.3`。** 環境裡如果留著更舊的版本，按下 Ctrl-C 之後，Discord bot 要 20 秒以上才會結束（`websockets` 14.0 以前），`cantus serve` 的結束代碼會是 signal 的代碼而不是 0（`uvicorn` 0.30.2 以前）。新安裝的環境本來就會裝到更新的版本；先裝過舊版的環境，升級 `cantus-agent[serve]` 時會一併更新。如果專案裡有其他套件要求低於 14.1 的 `websockets`，就不能和這一版裝在同一個環境；沒有寫明 cantus 的版本時，安裝工具可能改裝舊版的 cantus，裝完請用 `uv pip list` 或 `pip list` 確認（[I1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#some-packages-have-to-be-newer-i1)）。([#150])
 - **離開 `cantus tui` 時，如果 TLS 計算還沒做完，指令不再做 Python 的收尾**，不論是按 `q`、程式當掉還是收到 SIGINT。以前極少數情況下會在最後以 SIGSEGV 當掉（在 Linux 上看過兩次，Python 3.12 與 3.13 各一次；0.7.2 也有這個風險），原因沒有找到。現在指令最多再等 0.1 秒讓計算做完，還沒做完就直接結束。不過，如果這時正在儲存畫面截圖，會先等它存完，最多等 5 秒；超過 5 秒，截圖檔可能不完整。畫面、已印出的文字與結束代碼都和以前一樣，但其他套件用 `atexit` 註冊的函式這時不會執行。通常是 `https` 的 server 或 proxy 要求很花時間的加密計算時，才會遇到這種情形。([#140])
 - **`Agent` 用 Anthropic 模型時，不再每次都以 `TypeError` 失敗。** Anthropic 的 API 一定要有 `max_tokens`；現在呼叫端沒有給的時候，`chat()` 與 `stream()` 都會把上限設為 16,000。以前要由呼叫端自己給，但 `Agent` 沒有地方可以給。模型的思考也算在這個上限內，按實際輸出計費。自己給的 `max_tokens` 照舊原樣送出。([#146])
 - **Gemini 模型可以搭配 `system`、`tools` 和 `temperature` 這類參數了。** 以前這些都放在 SDK 不接受的位置，還沒送出就是 `TypeError`。現在會放進 `config`；自己傳的 `config`（dict 或物件）會合併，同時指定時以這次呼叫寫的為準。在 `tools=` 放 Python 函式時，`chat()` 只回傳模型要呼叫哪一個，不會讓 SDK 自己執行。([#146])
-- **讀 Gemini 的回答時不再當掉**：思考用完輸出上限而沒有文字、回答含有程式碼這類內容，或 `stream()` 收到呼叫工具的片段時，以前會丟出 `TypeError` 或 `ValueError`。另外，回答是呼叫工具時，`stop_reason` 現在是 `tool_use`，以前是 `end_turn`；回答沒有寫結束原因時是 `end_turn`，以前是 `error`；模型的思考不再混進回答的文字。工具的結果改用 API 文件規定的角色 `user` 送回去，以前是 `function`。([#146])
-- **`AutoMemory` 的 `delete` 與 `str_replace`，給模型看的說明改成實情。** 以前 `delete` 的說明一開頭就說會把資料「標記為刪除」，其實它從來沒有刪除任何東西，只回傳查到幾筆，而且其中可能有不相關的資料；`str_replace` 的說明則沒有提到，原本那筆不會被改掉。新的說明把這些都寫清楚，並要求模型不要說資料已經刪除，或說舊內容已經不見。這兩個 tool 做的事、名稱、參數與回傳值都沒有改變，模型也仍可能說錯。如果你的 bot 曾經說已經刪除、或答應刪除某筆資料，請自己檢查 Memory 裡是否還有；`MarkdownMemory` 怎麼檢查、各種 Memory 怎麼移除，見 [adapters 頁](docs/site/zh-tw/protocols/adapters.md)的「授權與 Memory 變更」。`expose_as_anthropic_memory_tool` 產生的 dict 裡，這兩個 command 的說明也一起更正，寫明結果由執行 command 的程式決定。
+- **讀 Gemini 的回答時不再當掉**：思考用完輸出上限而沒有文字、回答含有程式碼這類內容，或 `stream()` 收到呼叫工具的片段時，以前會丟出 `TypeError` 或 `ValueError`。另外，回答是呼叫工具時，`stop_reason` 現在是 `tool_use`，以前是 `end_turn`；回答沒有寫結束原因時是 `end_turn`，以前是 `error`；模型的思考不再混進回答的文字。工具的結果改用 API 文件規定的角色 `user` 送回去，以前是 `function`（[M1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#gemini-and-anthropic-answer-with-other-values-m1)）。([#146])
+- **`AutoMemory` 的 `delete` 與 `str_replace`，給模型看的說明改成實情。** 以前 `delete` 的說明一開頭就說會把資料「標記為刪除」，其實它從來沒有刪除任何東西，只回傳查到幾筆，而且其中可能有不相關的資料；`str_replace` 的說明則沒有提到，原本那筆不會被改掉。新的說明把這些都寫清楚，並要求模型不要說資料已經刪除，或說舊內容已經不見。這兩個 tool 做的事、名稱、參數與回傳值都沒有改變，模型也仍可能說錯。如果你的 bot 曾經說已經刪除、或答應刪除某筆資料，請自己檢查 Memory 裡是否還有；`MarkdownMemory` 怎麼檢查、各種 Memory 怎麼移除，見 [adapters 頁](docs/site/zh-tw/protocols/adapters.md)的「授權與 Memory 變更」。`expose_as_anthropic_memory_tool` 產生的 dict 裡，這兩個 command 的說明也一起更正，寫明結果由執行 command 的程式決定。([#147])
 
 ### 🔒 安全性 (Security)
 
+- **`cantus tui` 的 token 只送到你指定的地方**：自己電腦上的 server 不再經過 proxy；`localhost` 先連 `127.0.0.1`，所以在 `[::1]` 上監聽的程式比較不容易收到；沒有允許時，也不會經由 `http://` 送到別台電腦（[C1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#a-token-goes-over-http-to-another-computer-only-with-a-flag-c1)、[C5](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#a-server-on-your-own-computer-is-asked-directly-c5)、[C6](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#localhost-means-127001-first-c6)）。0.7.2 把前兩項列為已知問題。([#152], [#153])
+- **server 把 token 送回來時，畫面、拒絕連線的原因、當機報告與 `FetchResult.error` 都顯示 `***`**。token 要有 8 個字元以上，而且完整送回來；數字裡含有 token 時也會遮住。太短、被拆開、截短、改變大小寫或換過編碼的 token 不會遮住，`FetchResult.data`、你自己寫的 widget 與 client 也不會（[C7](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#the-screen-shows--in-place-of-your-token-c7)、[N4](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#fetchresulterror-is-masked-and-has-new-texts-n4)）。([#155])
+- **當機報告不再印出變數**，用你自己的 client 時也一樣。但如果你的程式用了別的套件，而套件先把文字截短，報告裡仍可能留下一部分 token，分享之前請先看過（[C8](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#a-crash-report-says-less-and-in-another-form-c8)）。([#148], [#155])
 - **`cantus serve` 與 channel 的訊息不再含有 proxy 網址裡的帳號與密碼**：包括 cantus 建立自己的 HTTP client 失敗而無法啟動時、Discord 的連線錯誤，以及使用 Google Chat 時 gRPC 直接印在終端機上的那一行（連到 Google 的 emulator 時除外）。0.7.2 列為已知問題。channel 的 `last_error` 仍保留套件原本的訊息，分享之前請先看過；你的 registry 或 channel 模組自己建立 client 而失敗時，會顯示那個套件的錯誤訊息，也請先看過。如果分享過這些內容，請換掉那個密碼。([#145])
 - **channel 的 token 不再出現在錯誤與 log 裡**：以前，LINE 與 Discord 的 token 結尾多了換行或空白時，`send()` 的錯誤會寫出整個 token；自己把 log 開到 `INFO` 時，`httpx` 會寫出含有 Telegram bot token 或 Discord interaction token 的網址。如果分享過這種內容，請換掉 LINE 的 channel access token，或 Telegram、Discord 的 bot token。log 開到 `DEBUG` 時，套件仍會寫出 token，請不要分享。([#145])
-- **`serve` extra 要求 `h11>=0.16`。** 0.16.0 之前的 `h11` 有已公開的弱點 `CVE-2025-43859`。新安裝的環境本來就會裝到修正過的版本，但先裝過舊版 `h11` 的環境，加裝或升級 `cantus-agent[serve]` 時可能會留著它；現在會一併更新。用 `uv pip list` 或 `pip list` 可以查目前的版本。
+- **`serve` extra 要求 `h11>=0.16`。** 0.16.0 之前的 `h11` 有已公開的弱點 `CVE-2025-43859`。新安裝的環境本來就會裝到修正過的版本，但先裝過舊版 `h11` 的環境，加裝或升級 `cantus-agent[serve]` 時可能會留著它；現在會一併更新。用 `uv pip list` 或 `pip list` 可以查目前的版本。([#137])
 
 ### 📌 已知行為 (Known behaviour)
+
+`cantus tui` 的 token 仍有這些風險，避免的方法見 [TUI 頁](docs/site/zh-tw/tui.md#三種認證模式)與[升級指南](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md)的「What stays a risk」：
+
+- **server 停止之後，佔用同一個 port 的程式會收到 token。** 請先結束 `cantus tui`，再停止 server。
+- **用 `localhost` 時，`[::1]` 上的程式仍可能收到 token**：只要這個 client 每次連 `127.0.0.1` 都被拒絕，例如 server 還沒啟動，就會這樣，而且每個新的 client 都重新算起。在 Windows 上，server 太忙時也會拒絕連線。請改寫 `127.0.0.1`。
+- **server 只開在別的位址時，`127.0.0.1` 上的程式會收到 token**，例如 server 只開在 `[::1]` 或區網位址。在 macOS 上，server 開在 `0.0.0.0` 時也可能發生。
+- **加了 `--allow-token-over-http` 之後，同一個網路上的人和 proxy 都看得到 token**，也能用它執行每一個 tool。畫面不會提醒你已經加了這個旗標。
+- **帳號密碼打錯時，token 可能送到別的電腦**：網址裡的帳號密碼後面少了 `@` 和主機，又加了旗標時，名稱剛好和那個帳號相同的電腦會收到 token。proxy 網址這樣打錯時，那台電腦會收到原本給 proxy 的內容。
+- **網址裡有帳號密碼但沒有 token 時，仍會經由 `http://` 送出，不需要旗標**，同一個網路上的人和 proxy 都看得到。請不要這樣放密碼。
+
+這些沒有驗證過：在 Windows 上執行這一版的 `cantus tui` 指令（只測過 client）、x86_64 的 Linux（在 arm64 上執行過）、真的 proxy 產品、兩台真的電腦，以及作業系統真正的 proxy 設定。有些少見的情況只有自動測試，沒有用安裝好的指令執行過。
+
+其他已知行為：
 
 - **自己寫的 Python 程式仍有這個風險**：呼叫 `main()` 或 `run_tui()`，或用 `IntrospectionClient` 連到 `https://` 網址或經過 `https://` proxy，結束時如果 TLS 計算還沒做完，極少數情況下可能會當掉。這些程式的行為沒有改變。用 `runpy` 執行 `cantus`，或從套件的 metadata 載入 `cantus` 指令來執行的程式，則和指令一樣可能直接結束。([#140])
 - **Anthropic 與 Gemini 的修正是用真的 SDK 連到本機的測試 server 確認的，沒有用真的 API key 試過。** 請求現在送得出去，但 `Agent` 預設的 prompt 沒有要求模型用 JSON 回答，真的模型可能不照格式回答。([#146])
@@ -1530,7 +1565,13 @@ without calling any skill. v0.1.2 closes that loophole from four angles
 [#128]: https://github.com/schola-cantorum/cantus/pull/128
 [#129]: https://github.com/schola-cantorum/cantus/pull/129
 [#130]: https://github.com/schola-cantorum/cantus/pull/130
+[#137]: https://github.com/schola-cantorum/cantus/pull/137
 [#140]: https://github.com/schola-cantorum/cantus/pull/140
 [#145]: https://github.com/schola-cantorum/cantus/pull/145
 [#146]: https://github.com/schola-cantorum/cantus/pull/146
+[#147]: https://github.com/schola-cantorum/cantus/pull/147
+[#148]: https://github.com/schola-cantorum/cantus/pull/148
 [#150]: https://github.com/schola-cantorum/cantus/pull/150
+[#152]: https://github.com/schola-cantorum/cantus/pull/152
+[#153]: https://github.com/schola-cantorum/cantus/pull/153
+[#155]: https://github.com/schola-cantorum/cantus/pull/155

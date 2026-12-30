@@ -62,7 +62,7 @@ A table of contents for everything under `docs/`. New here? Start with the
 The [changelog](../CHANGELOG.md) is also published on the site as [`site/changelog.md`](site/changelog.md), which includes the root file rather than copying it.
 
 Per-version migration guides live in [`migrations/`](migrations/). Most recent:
-[v0.7.1 → v0.7.2](migrations/MIGRATION_v0.7.1_to_v0.7.2.md).
+[v0.7.2 → v0.7.3](migrations/MIGRATION_v0.7.2_to_v0.7.3.md).
 
 ## Decisions and release process
 

@@ -1,0 +1,405 @@
+commit v0.7.2-29-ge98c0fb01-dirty, Python 3.13.14
+
+caught    row 3, 4  CHANGELOG.md: M1 a token over http: 'cantus tui --url http://192.168.1.20:8765 --auth-mode bearer' is gone
+caught    row 3, 4  CHANGELOG.md: M1 a token over http: 'cantus tui --url http://192.168.1.20:8765 --auth-mode bearer' in a comment only
+caught    row 3, 4  CHANGELOG.md: M1 a token over http: '`https://`' is gone
+caught    row 3, 4  CHANGELOG.md: M1 a token over http: '`https://`' in a comment only
+caught    row 3, 4  CHANGELOG.md: M1 a token over http: '區網位址、電腦名稱與 `0.0.0.0` 都算別台電腦' is gone
+caught    row 3, 4  CHANGELOG.md: M1 a token over http: '區網位址、電腦名稱與 `0.0.0.0` 都算別台電腦' in a comment only
+caught    row 3, 4  CHANGELOG.md: M1 a token over http: '結束代碼是 1' is gone
+caught    row 3, 4  CHANGELOG.md: M1 a token over http: '結束代碼是 1' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M1 a token over http: 'cantus tui --url http://192.168.1.20:8765 --auth-mode bearer' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M1 a token over http: 'cantus tui --url http://192.168.1.20:8765 --auth-mode bearer' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M1 a token over http: '`https://`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M1 a token over http: '`https://`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M1 a token over http: 'own address in the network, its own name, `0.0.0.0`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M1 a token over http: 'own address in the network, its own name, `0.0.0.0`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M1 a token over http: 'status 1' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M1 a token over http: 'status 1' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M1 a token over http: 'begins with `xn--`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M1 a token over http: 'begins with `xn--`' in a comment only
+caught    row 3, 4  CHANGELOG.md: M1 a token over http: no link to C1
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: C1 has no heading
+caught    row 3, 4  CHANGELOG.md: M2 the same in Python: '`allow_token_over_http=True`' is gone
+caught    row 3, 4  CHANGELOG.md: M2 the same in Python: '`allow_token_over_http=True`' in a comment only
+caught    row 3, 4  CHANGELOG.md: M2 the same in Python: '只接受 `True` 或 `False`' is gone
+caught    row 3, 4  CHANGELOG.md: M2 the same in Python: '只接受 `True` 或 `False`' in a comment only
+caught    row 3, 4  CHANGELOG.md: M2 the same in Python: '`SystemExit(1)`' is gone
+caught    row 3, 4  CHANGELOG.md: M2 the same in Python: '`SystemExit(1)`' in a comment only
+caught    row 3, 4  CHANGELOG.md: M2 the same in Python: '`ValueError`' is gone
+caught    row 3, 4  CHANGELOG.md: M2 the same in Python: '`ValueError`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M2 the same in Python: '`allow_token_over_http=True`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M2 the same in Python: '`allow_token_over_http=True`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M2 the same in Python: 'Only `True` and `False`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M2 the same in Python: 'Only `True` and `False`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M2 the same in Python: '`SystemExit(1)`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M2 the same in Python: '`SystemExit(1)`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M2 the same in Python: '`ValueError` with the text' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M2 the same in Python: '`ValueError` with the text' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M2 the same in Python: 'a report with the text' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M2 the same in Python: 'a report with the text' in a comment only
+caught    row 3, 4  CHANGELOG.md: M2 the same in Python: no link to N1
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N1 has no heading
+caught    row 3, 4  CHANGELOG.md: M3 a client keeps its token: '只在建立時讀一次 token' is gone
+caught    row 3, 4  CHANGELOG.md: M3 a client keeps its token: '只在建立時讀一次 token' in a comment only
+caught    row 3, 4  CHANGELOG.md: M3 a client keeps its token: '請先設定變數' is gone
+caught    row 3, 4  CHANGELOG.md: M3 a client keeps its token: '請先設定變數' in a comment only
+caught    row 3, 4  CHANGELOG.md: M3 a client keeps its token: '建立新的 client' is gone
+caught    row 3, 4  CHANGELOG.md: M3 a client keeps its token: '建立新的 client' in a comment only
+caught    row 3, 4  CHANGELOG.md: M3 a client keeps its token: '不再丟出 `ValueError`' is gone
+caught    row 3, 4  CHANGELOG.md: M3 a client keeps its token: '不再丟出 `ValueError`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M3 a client keeps its token: 'reads the environment variable once' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M3 a client keeps its token: 'reads the environment variable once' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M3 a client keeps its token: 'Set the variable first' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M3 a client keeps its token: 'Set the variable first' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M3 a client keeps its token: 'make a new client' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M3 a client keeps its token: 'make a new client' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M3 a client keeps its token: 'no longer raises `ValueError`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M3 a client keeps its token: 'no longer raises `ValueError`' in a comment only
+caught    row 3, 4  CHANGELOG.md: M3 a client keeps its token: no link to N2
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N2 has no heading
+caught    row 3, 4  CHANGELOG.md: M4 a login: '帳號密碼不能和 bearer token 一起用' is gone
+caught    row 3, 4  CHANGELOG.md: M4 a login: '帳號密碼不能和 bearer token 一起用' in a comment only
+caught    row 3, 4  CHANGELOG.md: M4 a login: '`api-key`' is gone
+caught    row 3, 4  CHANGELOG.md: M4 a login: '`api-key`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M4 a login: 'bearer token use the same header' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M4 a login: 'bearer token use the same header' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M4 a login: '`--auth-mode api-key`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M4 a login: '`--auth-mode api-key`' in a comment only
+caught    row 3, 4  CHANGELOG.md: M4 a login: no link to C3
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: C3 has no heading
+caught    row 3, 4  CHANGELOG.md: M5 an unknown mode: '不認得的 `auth_mode`' is gone
+caught    row 3, 4  CHANGELOG.md: M5 an unknown mode: '不認得的 `auth_mode`' in a comment only
+caught    row 3, 4  CHANGELOG.md: M5 an unknown mode: '`"Bearer"`' is gone
+caught    row 3, 4  CHANGELOG.md: M5 an unknown mode: '`"Bearer"`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M5 an unknown mode: '`"Bearer"`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M5 an unknown mode: '`"Bearer"`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M5 an unknown mode: 'sent no token and said nothing' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M5 an unknown mode: 'sent no token and said nothing' in a comment only
+caught    row 3, 4  CHANGELOG.md: M5 an unknown mode: no link to N3
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N3 has no heading
+caught    row 3, 4  CHANGELOG.md: M6 this computer directly: '不經過 proxy' is gone
+caught    row 3, 4  CHANGELOG.md: M6 this computer directly: '不經過 proxy' in a comment only
+caught    row 3, 4  CHANGELOG.md: M6 this computer directly: '`ssh -L`' is gone
+caught    row 3, 4  CHANGELOG.md: M6 this computer directly: '`ssh -L`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M6 this computer directly: 'no longer uses a proxy' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M6 this computer directly: 'no longer uses a proxy' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M6 this computer directly: '`ssh -L ' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M6 this computer directly: '`ssh -L ' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M6 this computer directly: '`ssh -D`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M6 this computer directly: '`ssh -D`' in a comment only
+caught    row 3, 4  CHANGELOG.md: M6 this computer directly: no link to C5
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: C5 has no heading
+caught    row 3, 4  CHANGELOG.md: M7 localhost: '被拒絕時才改連 `[::1]`' is gone
+caught    row 3, 4  CHANGELOG.md: M7 localhost: '被拒絕時才改連 `[::1]`' in a comment only
+caught    row 3, 4  CHANGELOG.md: M7 localhost: '`http://[::1]:8765`' is gone
+caught    row 3, 4  CHANGELOG.md: M7 localhost: '`http://[::1]:8765`' in a comment only
+caught    row 3, 4  CHANGELOG.md: M7 localhost: '約 8 秒' is gone
+caught    row 3, 4  CHANGELOG.md: M7 localhost: '約 8 秒' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M7 localhost: 'only while `127.0.0.1` refuses' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M7 localhost: 'only while `127.0.0.1` refuses' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M7 localhost: 'cantus tui --url "http://[::1]:8765"' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M7 localhost: 'cantus tui --url "http://[::1]:8765"' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M7 localhost: 'about 8 seconds' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M7 localhost: 'about 8 seconds' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M7 localhost: '`timeout` below 2 seconds' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M7 localhost: '`timeout` below 2 seconds' in a comment only
+caught    row 3, 4  CHANGELOG.md: M7 localhost: no link to C6
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: C6 has no heading
+caught    row 3, 4  CHANGELOG.md: M8 the mask: '`***`' is gone
+caught    row 3, 4  CHANGELOG.md: M8 the mask: '`***`' in a comment only
+caught    row 3, 4  CHANGELOG.md: M8 the mask: '8 個字元以上' is gone
+caught    row 3, 4  CHANGELOG.md: M8 the mask: '8 個字元以上' in a comment only
+caught    row 3, 4  CHANGELOG.md: M8 the mask: '數字裡含有 token' is gone
+caught    row 3, 4  CHANGELOG.md: M8 the mask: '數字裡含有 token' in a comment only
+caught    row 3, 4  CHANGELOG.md: M8 the mask: '`FetchResult.data`' is gone
+caught    row 3, 4  CHANGELOG.md: M8 the mask: '`FetchResult.data`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M8 the mask: '`***`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M8 the mask: '`***`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M8 the mask: 'at least 8 characters' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M8 the mask: 'at least 8 characters' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M8 the mask: '`9***9`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M8 the mask: '`9***9`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M8 the mask: 'Not masked are a shorter token' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M8 the mask: 'Not masked are a shorter token' in a comment only
+caught    row 3, 4  CHANGELOG.md: M8 the mask: no link to C7
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: C7 has no heading
+caught    row 3, 4  CHANGELOG.md: M9 a crash report: '不再印出變數' is gone
+caught    row 3, 4  CHANGELOG.md: M9 a crash report: '不再印出變數' in a comment only
+caught    row 3, 4  CHANGELOG.md: M9 a crash report: '用你自己的 client 時也一樣' is gone
+caught    row 3, 4  CHANGELOG.md: M9 a crash report: '用你自己的 client 時也一樣' in a comment only
+caught    row 3, 4  CHANGELOG.md: M9 a crash report: 'the report was left out because it could show the token' is gone
+caught    row 3, 4  CHANGELOG.md: M9 a crash report: 'the report was left out because it could show the token' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M9 a crash report: '**No variables.**' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M9 a crash report: '**No variables.**' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M9 a crash report: 'with a client of your own' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M9 a crash report: 'with a client of your own' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M9 a crash report: 'left out because it could show the token' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M9 a crash report: 'left out because it could show the token' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M9 a crash report: "Textual's log when a tab fails" is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M9 a crash report: "Textual's log when a tab fails" in a comment only
+caught    row 3, 4  CHANGELOG.md: M9 a crash report: no link to C8
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: C8 has no heading
+caught    row 3, 4  CHANGELOG.md: M10 a scheme: '`http://` 或 `https://` 開頭' is gone
+caught    row 3, 4  CHANGELOG.md: M10 a scheme: '`http://` 或 `https://` 開頭' in a comment only
+caught    row 3, 4  CHANGELOG.md: M10 a scheme: '`ws://`' is gone
+caught    row 3, 4  CHANGELOG.md: M10 a scheme: '`ws://`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M10 a scheme: '`ws://…`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M10 a scheme: '`ws://…`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M10 a scheme: '`http:/127.0.0.1:8765`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M10 a scheme: '`http:/127.0.0.1:8765`' in a comment only
+caught    row 3, 4  CHANGELOG.md: M10 a scheme: no link to C2
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: C2 has no heading
+caught    row 3, 4  CHANGELOG.md: M11 --a: '`--a` 不再是 `--auth-mode` 的縮寫' is gone
+caught    row 3, 4  CHANGELOG.md: M11 --a: '`--a` 不再是 `--auth-mode` 的縮寫' in a comment only
+caught    row 3, 4  CHANGELOG.md: M11 --a: '結束代碼是 2' is gone
+caught    row 3, 4  CHANGELOG.md: M11 --a: '結束代碼是 2' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M11 --a: '`--a`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M11 --a: '`--a`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M11 --a: 'status 2' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M11 --a: 'status 2' in a comment only
+caught    row 3, 4  CHANGELOG.md: M11 --a: no link to C4
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: C4 has no heading
+caught    row 3, 4  CHANGELOG.md: error: '`FetchResult.error`' is gone
+caught    row 3, 4  CHANGELOG.md: error: '`FetchResult.error`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: error: '`ConnectError: the URL has no host`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: error: '`ConnectError: the URL has no host`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: error: 'did not refuse another request' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: error: 'did not refuse another request' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: error: '`FetchResult.data` is what the server sent' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: error: '`FetchResult.data` is what the server sent' in a comment only
+caught    row 3, 4  CHANGELOG.md: error: no link to N4
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N4 has no heading
+caught    row 3, 4  CHANGELOG.md: an app runs once: '不能再執行一次' is gone
+caught    row 3, 4  CHANGELOG.md: an app runs once: '不能再執行一次' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: an app runs once: 'does not start again' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: an app runs once: 'does not start again' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: an app runs once: 'use the token of the moment they run' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: an app runs once: 'use the token of the moment they run' in a comment only
+caught    row 3, 4  CHANGELOG.md: an app runs once: no link to A1
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: A1 has no heading
+caught    row 3, 4  CHANGELOG.md: a subclass: '`self.panic()`' is gone
+caught    row 3, 4  CHANGELOG.md: a subclass: '`self.panic()`' in a comment only
+caught    row 3, 4  CHANGELOG.md: a subclass: '`self.exit(message=…)`' is gone
+caught    row 3, 4  CHANGELOG.md: a subclass: '`self.exit(message=…)`' in a comment only
+caught    row 3, 4  CHANGELOG.md: a subclass: '寫到 Textual log 的那一行只有錯誤的類型' is gone
+caught    row 3, 4  CHANGELOG.md: a subclass: '寫到 Textual log 的那一行只有錯誤的類型' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a subclass: '`self.panic(…)`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a subclass: '`self.panic(…)`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a subclass: '`App.panic(self, …)`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a subclass: '`App.panic(self, …)`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a subclass: '`__rich__`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a subclass: '`__rich__`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a subclass: '`app.error_console`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a subclass: '`app.error_console`' in a comment only
+caught    row 3, 4  CHANGELOG.md: a subclass: no link to A2
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: A2 has no heading
+caught    row 3, 4  CHANGELOG.md: serve: '結束代碼是 1' is gone
+caught    row 3, 4  CHANGELOG.md: serve: '結束代碼是 1' in a comment only
+caught    row 3, 4  CHANGELOG.md: serve: '結束代碼是 3' is gone
+caught    row 3, 4  CHANGELOG.md: serve: '結束代碼是 3' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: serve: 'status 1' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: serve: 'status 1' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: serve: 'exited with 3' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: serve: 'exited with 3' in a comment only
+caught    row 3, 4  CHANGELOG.md: serve: no link to S1
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: S1 has no heading
+caught    row 3, 4  CHANGELOG.md: uvicorn: '`RuntimeError`' is gone
+caught    row 3, 4  CHANGELOG.md: uvicorn: '`RuntimeError`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: uvicorn: '`RuntimeError`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: uvicorn: '`RuntimeError`' in a comment only
+caught    row 3, 4  CHANGELOG.md: uvicorn: no link to S2
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: S2 has no heading
+caught    row 3, 4  CHANGELOG.md: send: '`send()` 丟出 `ValueError`' is gone
+caught    row 3, 4  CHANGELOG.md: send: '`send()` 丟出 `ValueError`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: send: '`ValueError`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: send: '`ValueError`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: send: '`httpx.HTTPError`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: send: '`httpx.HTTPError`' in a comment only
+caught    row 3, 4  CHANGELOG.md: send: no link to S3
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: S3 has no heading
+caught    row 3, 4  CHANGELOG.md: Google Chat: '多半會一直連線失敗' is gone
+caught    row 3, 4  CHANGELOG.md: Google Chat: '多半會一直連線失敗' in a comment only
+caught    row 3, 4  CHANGELOG.md: Google Chat: '`127%2E0.0.1`' is gone
+caught    row 3, 4  CHANGELOG.md: Google Chat: '`127%2E0.0.1`' in a comment only
+caught    row 3, 4  CHANGELOG.md: Google Chat: '補零' is gone
+caught    row 3, 4  CHANGELOG.md: Google Chat: '補零' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: Google Chat: '`127%2E0.0.1`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: Google Chat: '`127%2E0.0.1`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: Google Chat: 'zeros in front' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: Google Chat: 'zeros in front' in a comment only
+caught    row 3, 4  CHANGELOG.md: Google Chat: no link to S4
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: S4 has no heading
+caught    row 3, 4  CHANGELOG.md: models: '`UserWarning`' is gone
+caught    row 3, 4  CHANGELOG.md: models: '`UserWarning`' in a comment only
+caught    row 3, 4  CHANGELOG.md: models: '`tool_use`' is gone
+caught    row 3, 4  CHANGELOG.md: models: '`tool_use`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: models: '`UserWarning`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: models: '`UserWarning`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: models: '`tool_use`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: models: '`tool_use`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: models: '16,000' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: models: '16,000' in a comment only
+caught    row 3, 4  CHANGELOG.md: models: no link to M1
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M1 has no heading
+caught    row 3, 4  CHANGELOG.md: packages: '`websockets>=14.1`' is gone
+caught    row 3, 4  CHANGELOG.md: packages: '`websockets>=14.1`' in a comment only
+caught    row 3, 4  CHANGELOG.md: packages: '`openai>=1.55.3`' is gone
+caught    row 3, 4  CHANGELOG.md: packages: '`openai>=1.55.3`' in a comment only
+caught    row 3, 4  CHANGELOG.md: packages: '2.0.3' is gone
+caught    row 3, 4  CHANGELOG.md: packages: '2.0.3' in a comment only
+caught    row 3, 4  CHANGELOG.md: packages: '`google-genai>=0.7`' is gone
+caught    row 3, 4  CHANGELOG.md: packages: '`google-genai>=0.7`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`websockets>=14.1`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`websockets>=14.1`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`openai>=1.55.3`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`openai>=1.55.3`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`pydantic>=2.0.3`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`pydantic>=2.0.3`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`google-genai>=0.7`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`google-genai>=0.7`' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`h11>=0.16`' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`h11>=0.16`' in a comment only
+caught    row 3, 4  CHANGELOG.md: packages: no link to I1
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: I1 has no heading
+caught    row 3, 4  CHANGELOG.md: Python: '0.7.3 是支援 3.10 與 3.11 的最後一版' is gone
+caught    row 3, 4  CHANGELOG.md: Python: '0.7.3 是支援 3.10 與 3.11 的最後一版' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: Python: 'v0.8.0 needs Python 3.12 or later' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: Python: 'v0.8.0 needs Python 3.12 or later' in a comment only
+caught    row 3, 4  CHANGELOG.md: Python: no link to I2
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: I2 has no heading
+caught    row 4     CHANGELOG.md: K4: '**server 停止之後，佔用同一個 port 的程式會收到 token。**' is gone
+caught    row 4     CHANGELOG.md: K4: '**server 停止之後，佔用同一個 port 的程式會收到 token。**' in a comment only
+caught    row 4     CHANGELOG.md: localhost, for each client anew: '**用 `localhost` 時，`[::1]` 上的程式仍可能收到 token**' is gone
+caught    row 4     CHANGELOG.md: localhost, for each client anew: '**用 `localhost` 時，`[::1]` 上的程式仍可能收到 token**' in a comment only
+caught    row 4     CHANGELOG.md: localhost, for each client anew: '每個新的 client 都重新算起' is gone
+caught    row 4     CHANGELOG.md: localhost, for each client anew: '每個新的 client 都重新算起' in a comment only
+caught    row 4     CHANGELOG.md: the server listens elsewhere: '**server 只開在別的位址時，`127.0.0.1` 上的程式會收到 token**' is gone
+caught    row 4     CHANGELOG.md: the server listens elsewhere: '**server 只開在別的位址時，`127.0.0.1` 上的程式會收到 token**' in a comment only
+caught    row 4     CHANGELOG.md: the server listens elsewhere: 'macOS' is gone
+caught    row 4     CHANGELOG.md: the server listens elsewhere: 'macOS' in a comment only
+caught    row 4     CHANGELOG.md: the flag: '**加了 `--allow-token-over-http` 之後，同一個網路上的人和 proxy 都看得到 token' is gone
+caught    row 4     CHANGELOG.md: the flag: '**加了 `--allow-token-over-http` 之後，同一個網路上的人和 proxy 都看得到 token' in a comment only
+caught    row 4     CHANGELOG.md: the flag: '執行每一個 tool' is gone
+caught    row 4     CHANGELOG.md: the flag: '執行每一個 tool' in a comment only
+caught    row 4     CHANGELOG.md: a mistyped login: '**帳號密碼打錯時，token 可能送到別的電腦**' is gone
+caught    row 4     CHANGELOG.md: a mistyped login: '**帳號密碼打錯時，token 可能送到別的電腦**' in a comment only
+caught    row 4     CHANGELOG.md: a login without a token: '**網址裡有帳號密碼但沒有 token 時，仍會經由 `http://` 送出，不需要旗標**' is gone
+caught    row 4     CHANGELOG.md: a login without a token: '**網址裡有帳號密碼但沒有 token 時，仍會經由 `http://` 送出，不需要旗標**' in a comment only
+caught    row 4     CHANGELOG.md: not verified: '沒有驗證過：在 Windows 上執行' is gone
+caught    row 4     CHANGELOG.md: not verified: '沒有驗證過：在 Windows 上執行' in a comment only
+caught    row 4     CHANGELOG.md: not verified: '真的 proxy 產品' is gone
+caught    row 4     CHANGELOG.md: not verified: '真的 proxy 產品' in a comment only
+caught    row 4     CHANGELOG.md: not verified: '兩台真的電腦' is gone
+caught    row 4     CHANGELOG.md: not verified: '兩台真的電腦' in a comment only
+caught    row 4     CHANGELOG.md: not verified: '真正的 proxy 設定' is gone
+caught    row 4     CHANGELOG.md: not verified: '真正的 proxy 設定' in a comment only
+caught    row 4     CHANGELOG.md: not verified: '只有自動測試' is gone
+caught    row 4     CHANGELOG.md: not verified: '只有自動測試' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: K4: '**A server that has stopped.** A program that takes its port' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: K4: '**A server that has stopped.** A program that takes its port' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: localhost, for each client anew: 'a program that listens on `[::1]` gets the token as long as' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: localhost, for each client anew: 'a program that listens on `[::1]` gets the token as long as' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: localhost, for each client anew: 'Each new client begins anew' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: localhost, for each client anew: 'Each new client begins anew' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: the server listens elsewhere: '**Another program on `127.0.0.1`.** When your server listens' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: the server listens elsewhere: '**Another program on `127.0.0.1`.** When your server listens' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: the server listens elsewhere: 'macOS' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: the server listens elsewhere: 'macOS' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: the flag: '**The flag.** With `--allow-token-over-http` everyone on the' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: the flag: '**The flag.** With `--allow-token-over-http` everyone on the' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: the flag: 'run every tool' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: the flag: 'run every tool' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a mistyped login: '**A mistyped login.**' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a mistyped login: '**A mistyped login.**' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a mistyped login: 'the token goes to a computer with that name' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a mistyped login: 'the token goes to a computer with that name' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a login without a token: '**A login without a token.**' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a login without a token: '**A login without a token.**' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a login without a token: 'No flag is needed for that' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a login without a token: 'No flag is needed for that' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'was not run on Windows' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'was not run on Windows' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'a real proxy product' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'a real proxy product' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'two real computers' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'two real computers' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'the real proxy settings' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'the real proxy settings' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'automatic tests only' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'automatic tests only' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a cancelled request: 'A request is cancelled in the moment in which it connects' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a cancelled request: 'A request is cancelled in the moment in which it connects' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: localhost in a proxy's address: 'With `localhost` in the address of a **proxy**' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: localhost in a proxy's address: 'With `localhost` in the address of a **proxy**' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: logs: '`INFO` logging, `httpx` writes the whole address' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: logs: '`INFO` logging, `httpx` writes the whole address' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: logs: '`DEBUG` logging of `httpcore`' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: logs: '`DEBUG` logging of `httpcore`' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: logs: '(`TEXTUAL_LOG`)' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: logs: '(`TEXTUAL_LOG`)' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a common word: 'A common word as a token is easy to guess' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a common word: 'A common word as a token is easy to guess' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a later Textual: 'A later Textual 8.x may make its crash report in another way' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a later Textual: 'A later Textual 8.x may make its crash report in another way' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: debugging tools: 'Some debugging tools, which print variables' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: debugging tools: 'Some debugging tools, which print variables' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a busy server on Windows: 'On Windows a server that is too busy refuses as well' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a busy server on Windows: 'On Windows a server that is too busy refuses as well' in a comment only
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '**給老師：**' is gone
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '**給老師：**' in a comment only
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '`--allow-token-over-http`' is gone
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '`--allow-token-over-http`' in a comment only
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '0.7.3 是支援 Python 3.10 和 3.11 的最後一版' is gone
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '0.7.3 是支援 Python 3.10 和 3.11 的最後一版' in a comment only
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '`pip install "cantus-agent[tui]==0.7.2"`' is gone
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '`pip install "cantus-agent[tui]==0.7.2"`' in a comment only
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '`uv pip install "cantus-agent[tui]==0.7.2"`' is gone
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '`uv pip install "cantus-agent[tui]==0.7.2"`' in a comment only
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '但在 0.7.2，proxy 或電腦上別的程式可能收到 token' is gone
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '但在 0.7.2，proxy 或電腦上別的程式可能收到 token' in a comment only
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '請換一個新的' is gone
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '請換一個新的' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'cantus tui --url http://192.168.1.20:8765 --auth-mode bearer' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'cantus tui --url http://192.168.1.20:8765 --auth-mode bearer' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: '**0.7.3 is the last version for Python 3.10 and 3.11.**' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: '**0.7.3 is the last version for Python 3.10 and 3.11.**' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: '`pip install "cantus-agent[tui]==0.7.2"`' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: '`pip install "cantus-agent[tui]==0.7.2"`' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: '`uv pip install "cantus-agent[tui]==0.7.2"`' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: '`uv pip install "cantus-agent[tui]==0.7.2"`' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'In 0.7.2 a proxy, or another program on your computer, can r' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'In 0.7.2 a proxy, or another program on your computer, can r' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'Set a new one' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'Set a new one' in a comment only
+caught    row 8     docs/site/quickstart-desktop.md: 'From version 0.7.3 on the TUI shows `***`' is gone
+caught    row 8     docs/site/quickstart-desktop.md: 'in version 0.7.2 or older it shows the token' is gone
+caught    row 8     docs/quickstart-desktop.md: 'From version 0.7.3 on the TUI shows `***`' is gone
+caught    row 8     docs/quickstart-desktop.md: 'in version 0.7.2 or older it shows the token' is gone
+caught    row 8     docs/site/zh-tw/quickstart-desktop.md: '從 0.7.3 起，TUI 會在那裡顯示 `***`' is gone
+caught    row 8     docs/site/zh-tw/quickstart-desktop.md: '0.7.2 以前（含）的版本會直接顯示 token' is gone
+caught    row 8     docs/site/protocols/serve.md: 'over `http://` everyone on the way can read the token' is gone
+caught    row 8     docs/site/protocols/serve.md: '`curl` does not warn you' is gone
+caught    row 8     docs/site/zh-tw/protocols/serve.md: '用 `http://` 時，傳送途中的每個人都能讀到 token' is gone
+caught    row 8     docs/site/zh-tw/protocols/serve.md: '`curl` 不會提醒你' is gone
+caught    row 8     docs/site/tui.md: '`httpx` writes the whole address at level `INFO`' is gone
+caught    row 8     docs/site/tui.md: 'a SOCKS proxy at level `DEBUG`' is gone
+caught    row 8     docs/site/zh-tw/tui.md: '`httpx` 會在 `INFO` 等級寫出完整的網址' is gone
+caught    row 8     docs/site/zh-tw/tui.md: '`httpcore` 會在 `DEBUG` 等級寫出 SOCKS proxy' is gone
+caught    row 1     the README does not name the guide
+caught    row 1     the Chinese README does not name the guide
+caught    row 1     the index names the guide before
+caught    row 2     an anchor that does not exist
+caught    row 2     a second section links the guide
+caught    row 2     a pull request without an address
+caught    row 5     an entry has another kind
+caught    row 5     a heading differs from the index
+caught    row 5     a link to a page that does not exist
+caught    row 6     a before block prints something else
+caught    row 6     an after block prints something else
+caught    row 6     an after block ends with status 1
+caught    row 7     the command in C1 has a wrong option
+caught    row 10    the ADR names a file that does not exist
+caught    row 10    the test does not cite the ADR
+
+401 of 401 caught; 85 of 85 controls pass

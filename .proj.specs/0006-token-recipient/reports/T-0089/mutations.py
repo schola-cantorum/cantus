@@ -6,7 +6,6 @@ usage, from the repository root: .venv/bin/python <this file> [row or word ...] 
 
 import importlib.util
 import pathlib
-import runpy
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -23,8 +22,7 @@ MUTATIONS = [  # row, what, file, old, new, test file, test, what the failure ha
 
 
 if __name__ == "__main__":
-    records = HERE / "mutations_of_the_records.py"
-    more = runpy.run_path(str(records))["MUTATIONS"] if records.exists() else []
+    more: list = []  # those of the texts: mutations_of_the_records.py
     spec = importlib.util.spec_from_file_location("t0088", HERE.parent / "T-0088" / "mutations.py")
     source = pathlib.Path(spec.origin).read_text(encoding="utf-8").replace('if __name__ == "__main__":', "if True:\n    MUTATIONS = THEIRS")
     exec(compile(source, spec.origin, "exec"), {"__name__": "t0088", "THEIRS": MUTATIONS + more})

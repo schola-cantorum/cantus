@@ -1,0 +1,3 @@
+as it is: no problem
+mutation, a bullet is out: ["lost or changed: ['- Google Chat 遇到 gRPC 不能使用的 proxy 設定時，會警告一次，並且不經過 proxy 連線。多', '- **安裝頁改為建議 Python 3.13，指令也寫明版本：`uv venv --python 3.13`。** 沒', '- **`openai` extra 要求 `openai>=1.55.3`，`groq` extra 要求 `groq']"]
+mutation, a released section changed: ['a released section differs']

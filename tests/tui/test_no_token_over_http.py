@@ -1,4 +1,4 @@
-"""A token goes over ``http://`` to another computer only when the caller allows it (T-0087).
+"""A token goes over ``http://`` to another computer only when the caller allows it (T-0087). This enforces ADR-0020.
 
 The numbers are the rows of ``.proj.specs/0006-token-recipient/reports/T-0087/test-plan.md``. Where nothing may
 be sent, everybody who must not get the token has a listener here, every connect call is seen, and the resolver notes

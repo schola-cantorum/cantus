@@ -461,3 +461,22 @@ def test_the_page_says_what_is_masked_and_what_is_not(page: str) -> None:
 
 def test_the_limits_on_the_page_are_those_of_the_code() -> None:
     assert (_crash.MESSAGE_LIMIT, _crash.REPORT_LIMIT, _text.LINE_LIMIT, _text.VALUE_LIMIT, _crash._MISTAKES, _text._SHORTEST) == (10_000, 50_000, 80, 500, 10, 8)
+
+
+_TOKEN_SENT_BACK = {
+    "docs/site/quickstart-desktop.md": ("Another server can send your token back.", "From version 0.7.3 on the TUI shows `***`", "in version 0.7.2 or older it shows the token"),
+    "docs/quickstart-desktop.md": ("Another server can send your token back.", "From version 0.7.3 on the TUI shows `***`", "in version 0.7.2 or older it shows the token"),
+    "docs/site/zh-tw/quickstart-desktop.md": ("別的 server 可能把你的 token 送回來。", "從 0.7.3 起，TUI 會在那裡顯示 `***`", "0.7.2 以前（含）的版本會直接顯示 token"),
+    "docs/site/protocols/serve.md": ("The calls that carry a token use", "over `http://` everyone on the way can read the token", "`curl` does not warn you"),
+    "docs/site/zh-tw/protocols/serve.md": ("帶 token 的呼叫用", "用 `http://` 時，傳送途中的每個人都能讀到 token", "`curl` 不會提醒你"),
+    "docs/site/tui.md": ("If you switch on the log of Textual", "`httpx` writes the whole address at level `INFO`", "a SOCKS proxy at level `DEBUG`"),
+    "docs/site/zh-tw/tui.md": ("如果你用 `TEXTUAL_LOG` 變數", "`httpx` 會在 `INFO` 等級寫出完整的網址", "`httpcore` 會在 `DEBUG` 等級寫出 SOCKS proxy"),
+}
+
+
+@pytest.mark.parametrize("page", _TOKEN_SENT_BACK)
+def test_the_other_ways_out_of_a_token_are_told_where_they_begin(page: str) -> None:
+    """T-0089, row 8: in the same paragraph."""
+    start, *said = _TOKEN_SENT_BACK[page]
+    [paragraph] = [line for line in (_ROOT / page).read_text(encoding="utf-8").splitlines() if start in line]
+    assert [one for one in said if one not in paragraph] == []

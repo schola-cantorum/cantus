@@ -1301,6 +1301,9 @@ The other rows were checked on `2e2979f` the same day: no condition holds, for K
 **Evidence.** On `cd95d55` (2026-12-23) no condition holds; for K8, K9 and K10 that rests on the readings above, and the file did not see the Discord page: `.proj.specs/0000-maintenance/reports/T-0059/conditions.md`, which says per chain what was run and what was
 read, and for K1's remainder the two statements quoted above (on `5363667`). Where a reader of 0.7.1 can learn of each: the analysis, decision 4. K8, K12 and K15 are on the pages but not in the CHANGELOG, K15 there only for `allowed_origins`; K1's remainder is on the serve page only.
 
+**K5, read again with epic 0006** (2026-12-30, T-0089): its condition "the way the client gets its credential changes" is met. A client reads the token once, when it is made, so two clients in one program no longer share it. What the row accepts stays: the
+command sends the credential of your own server to whatever `--url` names; over `http://` to another computer only with the flag, over `https://` as before. No page recommends watching several servers. K12 is not touched; a weak token now also shows by its mask (OQ-027, risk 14).
+
 **Blocks.** Nothing.
 
 **Not blocked.** Closing epic 0002, as far as these chains go.
@@ -1314,7 +1317,41 @@ review covers the diff since the last tag and does not mention open questions.
 ## OQ-027 — Where does the work on who receives the credential of `cantus tui` go (K2, K3, K4, K7)?
 
 **Deferred on:** 2026-12-23
-**Status:** open; an exception recorded by the user stands until then
+**Status:** resolved (2026-12-30) by epic `0006-token-recipient`; the risks that stay were accepted by the user, and the terms below stay in force.
+
+**Resolution.** K2 ended, K3 and K7 for the greatest part, J1 and J2 as well, J3 but for the flag, K5 in Python for clients. K4 stands as a risk. From 0.7.3 on:
+
+- a server on this computer is asked directly, never through a proxy (K2, J1);
+- `localhost` is `127.0.0.1`, and `[::1]` only while every attempt of that client was refused (K3, J2);
+- a token goes over `http://` to another computer only when the user allows it (J3; ADR-0020);
+- a client keeps the token that it was made with (K5 in Python);
+- the token is masked where a server sends it back, and a crash report has no variables (K7).
+
+**The risks that stay.** The words of the user, with question and date, and what the user was shown: `.proj.specs/0006-token-recipient/reports/T-0089/risks.md` (the numbers are the same there) and
+`ticket-rules.md`, section 1. The last ten points were put to the user in a shortened table on 2026-12-30: 「要核准合入 PR 155（head `b437046`）並接受它的兩項風險、把五個測試缺口交給 T-0089，同時接受上表 10 項風險嗎？」. Answer: 「核准合入並全部接受」.
+**The column "Reopens when" is the project's condition.** The user was not shown it for these ten points, nor that Textual 8.2.8 does not print variables.
+
+| # | Risk | Accepted | Reopens when |
+|---|---|---|---|
+| 1 | Whoever takes the port of a server that stopped gets the token (K4) | 2026-12-29, 「接受上述風險…」 (#136), and 「B 不會」 | a server can be recognised, or a class uses computers with several people logged in |
+| 2 | With `localhost`, a program on `[::1]` gets it as long as `127.0.0.1` refused every attempt, for each client anew | the same. Windows also refuses when the server's queue is full: point 1, 2026-12-30 | as 1, or a page recommends `localhost` |
+| 3 | The server listens on `[::1]` or the network's address only, and another program is on `127.0.0.1`: that one gets it. On macOS also beside a server on `0.0.0.0` | the macOS half: #153, 「核准合入並全部接受」. The first half: point 1, 2026-12-30 | as 1 |
+| 4 | With the flag, everyone on the way reads the token and can run every tool; nothing on the screen says that the flag is on | 2026-12-29 (#136); that the screen does not say so: #153. The tools: point 2, 2026-12-30 | a page recommends the flag outside a network that the teacher controls, or `cantus serve` gets `https` |
+| 5 | A token that is short, split, shortened or encoded is shown; `FetchResult.data`, widgets and clients of one's own mask nothing | 2026-12-29 (#136) | what is masked, or the shortest length, changes |
+| 6 | A library shortens a text before the mask sees it, and a part of the token stands in a report; needs code of the student's own | 2026-12-30 (#155) | as 5 |
+| 7 | `panic()` and `exit(message=…)` mask nothing; a report has limits | #153, 「核准合入並全部接受」, one of the five things (T-0088's test plan) | what a report shows changes |
+| 8 | Textual's log and its development tools, and `INFO` logging of `httpx`, write messages, a URL and a run id unmasked; with `DEBUG` of `httpcore` the login of a SOCKS proxy | the ten points, 2026-12-30 | the TUI or a page switches one on |
+| 9 | A login without `@host`, with the flag, goes to a computer with the user's name; the same mistake in a proxy's address; a login without a token goes over `http://` as before, and with a URL that has no host it goes to a proxy (C-08 of `security-T-0086.md`) | the ten points, 2026-12-30 | a page shows a login in `--url`, or how a URL is read changes |
+| 10 | A connection made in the moment in which its request is cancelled goes unnoticed, so a later refusal can lead to `[::1]` | the ten points, 2026-12-30 | requests are cancelled more often, or that rule changes |
+| 11 | A server on `[::1]` only is not reached with `localhost` where `127.0.0.1` answers nothing | the rule was confirmed (reading 1, 2026-12-29), this result: point 10, 2026-12-30 | somebody reports it |
+| 12 | Two `CantusTUI(url=…)` in one program use the token of the moment they run | the ten points, 2026-12-30 | a page shows two dashboards in one program |
+| 13 | `localhost` in a proxy's address: a program on `[::1]` can take the proxy's place | the ten points, 2026-12-30 | a page shows a proxy's address |
+| 14 | A word that turns into `***` tells what the token is | the ten points, 2026-12-30 | a placeholder token is seen in real use (K12) |
+| 15 | A later Textual 8.x could hand a report of its own with variables to `panic()` or `exit(message=…)`, or print it through another console, a callback or a thread; cantus would let it through. 8.2.8 does the first already when its keyboard thread fails, without variables. 0.7.3 is the last release for Python 3.10 and 3.11. The committee: named, not built, 3 to 2 | point 8, 2026-12-30 | a new Textual 8.x, by the weekly test |
+| 16 | A tool that prints the variables of a Python frame can show the password of `http://user:12345` | point 4, 2026-12-30 | as 9 |
+| 17 | A report with hundreds of exceptions takes seconds; a circle of causes in a worker never ends, in Textual itself | 2026-12-30 (#155) | the number of exceptions gets a limit |
+
+A reader learns of them on the TUI page, in the guide for 0.7.3 ("What stays a risk") and, those of TR-70, in the CHANGELOG. Not verified: the command on Windows, Linux x86_64, a real proxy product, a second real computer, the real proxy settings of a system.
 
 **Reason.** The four chains need new behaviour in the client: no proxy for a loopback server (K2); no credential to another listener behind `localhost` (K3)
 or to a program that takes the port of a stopped server (K4); hiding the known credential in text that a server sends back (K7). Epic 0005's frozen spec
@@ -1371,7 +1408,7 @@ J3 is among the known issues of 0.7.2 since T-0070 (decision 6).
 
 **Not blocked.** 0.7.1; 0.7.2; closing epic 0002, as far as these chains go; epic 0005, whose scope this does not change. K5 (OQ-026) can join the same work.
 
-**Revisit when.** The first epic after 0.7.1 enters stage 1 or stage 4: by the user's choice the small epic after 0.7.2, `0006-token-recipient`.
+**Revisit when.** A condition in the table above is true. The session that prepares a release reads that table by hand, with those of OQ-026 and OQ-028.
 
 ---
 
@@ -1403,6 +1440,12 @@ the first answer, stood in this table at `ff8c821`, and the question said that t
 **Blocks.** Nothing. Epic 0005 closes with T-0070's landing and the comparison that the coordinating session makes then (the analysis, "The closing").
 
 **Read again with T-0070** (2026-12-27): the condition of J9, "what a trace says", is not met. The steps say what they said; the TUI asks for them less often, and has two new lines for steps that it does not have. J11's "when a request for steps is cancelled" did not change either. J7: what a crash report shows is unchanged, and the pages still say to read it first. J6: the pages and the CHANGELOG now say what goes wrong with a login in `--url` that lacks `@` and the host; they show no such address and recommend none, so "a page shows a login in `--url`" is read as not met. How a URL is read, masked or used is unchanged.
+
+**Read again with epic 0006** (2026-12-30, T-0089). Three conditions are met:
+
+- J6, "how a URL is used": over `http://` the token goes to a machine with the user's name only with the flag, and a login beside a bearer token is refused. A crash report shows no variables, so the password is not in it from there. What stays is risk 9 and 16 of OQ-027.
+- J7, "what a crash report shows": it has no variables and the token is masked in messages. The page still says to read it first. What stays is risk 5 and 6 of OQ-027.
+- J9, "what a trace says": only that a masked token is `***` there. The 1 MiB and the 500 characters did not change, so what J9 accepts stays.
 
 **Not blocked.** Nothing waits for it.
 

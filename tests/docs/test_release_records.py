@@ -1,6 +1,6 @@
-"""The lists of migration guides, and the CHANGELOG sections of 0.7.1 and 0.7.2.
+"""The lists of migration guides, and the CHANGELOG sections of 0.7.1 to 0.7.3.
 
-0.7.1: T-0042, TR-69, D46, D50. 0.7.2: T-0057, TR-61 of epic 0005.
+0.7.1: T-0042, TR-69, D46, D50. 0.7.2: T-0057, TR-61 of epic 0005. 0.7.3: T-0089, TR-72 of epic 0006.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ from tests.docs.pages import ROOT, parse_page
 MIGRATIONS = ROOT / "docs/migrations"
 GUIDE = MIGRATIONS / "MIGRATION_v0.7.0_to_v0.7.1.md"
 GUIDE_0_7_2 = MIGRATIONS / "MIGRATION_v0.7.1_to_v0.7.2.md"
+GUIDE_0_7_3 = MIGRATIONS / "MIGRATION_v0.7.2_to_v0.7.3.md"
 _GUIDE_NAME = re.compile(r"MIGRATION_v[\d.]+_to_v(?P<target>\d+(?:\.\d+)+)\.md")
 
 
@@ -68,7 +69,7 @@ def _section(guide: Path = GUIDE) -> str:
     return found[0]
 
 
-@pytest.mark.parametrize("guide", [GUIDE, GUIDE_0_7_2], ids=["0.7.1", "0.7.2"])
+@pytest.mark.parametrize("guide", [GUIDE, GUIDE_0_7_2, GUIDE_0_7_3], ids=["0.7.1", "0.7.2", "0.7.3"])
 def test_the_changelog_links_into_guides_that_exist_at_headings_that_exist(guide: Path) -> None:
     links = re.findall(r"\[([^\]]+)\]\((docs/migrations/[^)#]+)(?:#([^)]+))?\)", _section(guide))
 
@@ -220,3 +221,114 @@ def test_the_record_names_every_item_of_tr_61(record: str, item: str) -> None:
     shown = re.sub(r"\s+", " ", re.sub(r"<!--.*?-->|^> ", "", whole, flags=re.DOTALL | re.MULTILINE))
 
     assert [token for token in ITEMS_0_7_2[record][item] if token not in shown] == []
+
+
+# TR-72 of epic 0006: the eleven items of the matrix, section 4 (M1 to M11), each with an entry of its own; then the
+# other entries. The words are looked for in the bullets of the CHANGELOG that link the entry, and in the entry itself.
+CLASS_SERVER = "cantus tui --url http://192.168.1.20:8765 --auth-mode bearer --allow-token-over-http"
+ITEMS_0_7_3: dict[str, tuple[str, list[str], list[str]]] = {
+    "M1 a token over http": ("C1", [CLASS_SERVER, "`https://`", "區網位址、電腦名稱與 `0.0.0.0` 都算別台電腦", "結束代碼是 1"], [CLASS_SERVER, "`https://`", "own address in the network, its own name, `0.0.0.0`", "status 1", "begins with `xn--`"]),
+    "M2 the same in Python": ("N1", ["`allow_token_over_http=True`", "只接受 `True` 或 `False`", "`SystemExit(1)`", "`ValueError`"], ["`allow_token_over_http=True`", "Only `True` and `False`", "`SystemExit(1)`", "`ValueError` with the text", "a report with the text"]),
+    "M3 a client keeps its token": ("N2", ["只在建立時讀一次 token", "請先設定變數", "建立新的 client", "不再丟出 `ValueError`"], ["reads the environment variable once", "Set the variable first", "make a new client", "no longer raises `ValueError`"]),
+    "M4 a login": ("C3", ["帳號密碼不能和 bearer token 一起用", "`api-key`"], ["bearer token use the same header", "`--auth-mode api-key`"]),
+    "M5 an unknown mode": ("N3", ["不認得的 `auth_mode`", '`"Bearer"`'], ['`"Bearer"`', "sent no token and said nothing"]),
+    "M6 this computer directly": ("C5", ["不經過 proxy", "`ssh -L`"], ["no longer uses a proxy", "`ssh -L ", "`ssh -D`"]),
+    "M7 localhost": ("C6", ["被拒絕時才改連 `[::1]`", "`http://[::1]:8765`", "約 8 秒"], ["only while `127.0.0.1` refuses", 'cantus tui --url "http://[::1]:8765"', "about 8 seconds", "`timeout` below 2 seconds"]),
+    "M8 the mask": ("C7", ["`***`", "8 個字元以上", "數字裡含有 token", "`FetchResult.data`"], ["`***`", "at least 8 characters", "`9***9`", "Not masked are a shorter token"]),
+    "M9 a crash report": ("C8", ["不再印出變數", "用你自己的 client 時也一樣", "the report was left out because it could show the token"], ["**No variables.**", "with a client of your own", "left out because it could show the token", "Textual's log when a tab fails"]),
+    "M10 a scheme": ("C2", ["`http://` 或 `https://` 開頭", "`ws://`"], ["`ws://…`", "`http:/127.0.0.1:8765`"]),
+    "M11 --a": ("C4", ["`--a` 不再是 `--auth-mode` 的縮寫", "結束代碼是 2"], ["`--a`", "status 2"]),
+    "error": ("N4", ["`FetchResult.error`"], ["`ConnectError: the URL has no host`", "did not refuse another request", "`FetchResult.data` is what the server sent"]),
+    "an app runs once": ("A1", ["不能再執行一次"], ["does not start again", "use the token of the moment they run"]),
+    "a subclass": ("A2", ["`self.panic()`", "`self.exit(message=…)`", "寫到 Textual log 的那一行只有錯誤的類型"], ["`self.panic(…)`", "`App.panic(self, …)`", "`__rich__`", "`app.error_console`"]),
+    "serve": ("S1", ["結束代碼是 1", "結束代碼是 3"], ["status 1", "exited with 3"]),
+    "uvicorn": ("S2", ["`RuntimeError`"], ["`RuntimeError`"]),
+    "send": ("S3", ["`send()` 丟出 `ValueError`"], ["`ValueError`", "`httpx.HTTPError`"]),
+    "Google Chat": ("S4", ["多半會一直連線失敗", "`127%2E0.0.1`", "補零"], ["`127%2E0.0.1`", "zeros in front"]),
+    "models": ("M1", ["`UserWarning`", "`tool_use`"], ["`UserWarning`", "`tool_use`", "16,000"]),
+    "packages": ("I1", ["`websockets>=14.1`", "`openai>=1.55.3`", "2.0.3", "`google-genai>=0.7`"], ["`websockets>=14.1`", "`openai>=1.55.3`", "`pydantic>=2.0.3`", "`google-genai>=0.7`", "`h11>=0.16`"]),
+    "Python": ("I2", ["0.7.3 是支援 3.10 與 3.11 的最後一版"], ["v0.8.0 needs Python 3.12 or later"]),
+}
+
+
+def _plain(text: str) -> str:
+    """Without comments, marks of a quotation and line breaks."""
+    return re.sub(r"\s+", " ", re.sub(r"<!--.*?-->|^> ?", "", text, flags=re.DOTALL | re.MULTILINE))
+
+
+def test_no_two_items_share_an_entry() -> None:
+    known = {i for i in re.findall(r"^### .* \(([A-Z]\d)\)$", GUIDE_0_7_3.read_text(encoding="utf-8"), re.MULTILINE)}
+    named = [entry for entry, _, _ in ITEMS_0_7_3.values()]
+
+    assert len(named) == len(set(named)) and set(named) == known
+
+
+@pytest.mark.parametrize("item", ITEMS_0_7_3)
+def test_the_changelog_names_every_item_of_tr_72(item: str) -> None:
+    entry, words, _ = ITEMS_0_7_3[item]
+    bullets = _plain("\n".join(line for line in _section(GUIDE_0_7_3).splitlines() if line.startswith("- ") and f"[{entry}](" in line))
+
+    assert [word for word in words if word not in bullets] == []
+
+
+@pytest.mark.parametrize("item", ITEMS_0_7_3)
+def test_the_guide_names_every_item_of_tr_72(item: str) -> None:
+    entry, _, words = ITEMS_0_7_3[item]
+    [text] = [part for part in re.split(r"^##+ ", GUIDE_0_7_3.read_text(encoding="utf-8"), flags=re.MULTILINE) if f" ({entry})\n" in part]
+
+    assert [word for word in words if word not in _plain(text)] == []
+
+
+# The risks of TR-70 and what was not verified: in each record by itself, in its part on risks. The TUI page does not
+# stand in for them (the committee on T-0089's plan).
+RISKS_0_7_3 = {
+    "CHANGELOG.md": {
+        "K4": ["**server 停止之後，佔用同一個 port 的程式會收到 token。**"],
+        "localhost, for each client anew": ["**用 `localhost` 時，`[::1]` 上的程式仍可能收到 token**", "每個新的 client 都重新算起"],
+        "the server listens elsewhere": ["**server 只開在別的位址時，`127.0.0.1` 上的程式會收到 token**", "macOS"],
+        "the flag": ["**加了 `--allow-token-over-http` 之後，同一個網路上的人和 proxy 都看得到 token**", "執行每一個 tool"],
+        "a mistyped login": ["**帳號密碼打錯時，token 可能送到別的電腦**"],
+        "a login without a token": ["**網址裡有帳號密碼但沒有 token 時，仍會經由 `http://` 送出，不需要旗標**"],
+        "not verified": ["沒有驗證過：在 Windows 上執行", "真的 proxy 產品", "兩台真的電腦", "真正的 proxy 設定", "只有自動測試"],
+    },
+    GUIDE_0_7_3.name: {
+        "K4": ["**A server that has stopped.** A program that takes its port gets the token."],
+        "localhost, for each client anew": ["a program that listens on `[::1]` gets the token as long as", "Each new client begins anew"],
+        "the server listens elsewhere": ["**Another program on `127.0.0.1`.** When your server listens elsewhere only", "macOS"],
+        "the flag": ["**The flag.** With `--allow-token-over-http` everyone on the way can read the token", "run every tool"],
+        "a mistyped login": ["**A mistyped login.**", "the token goes to a computer with that name"],
+        "a login without a token": ["**A login without a token.**", "No flag is needed for that"],
+        "not verified": ["was not run on Windows", "a real proxy product", "two real computers", "the real proxy settings", "automatic tests only"],
+        # The other risks that the user accepted by name on 2026-12-30.
+        "a cancelled request": ["A request is cancelled in the moment in which it connects"],
+        "localhost in a proxy's address": ["With `localhost` in the address of a **proxy**"],
+        "logs": ["`INFO` logging, `httpx` writes the whole address", "`DEBUG` logging of `httpcore`", "(`TEXTUAL_LOG`)"],
+        "a common word": ["A common word as a token is easy to guess"],
+        "a later Textual": ["A later Textual 8.x may make its crash report in another way"],
+        "debugging tools": ["Some debugging tools, which print variables"],
+        "a busy server on Windows": ["On Windows a server that is too busy refuses as well"],
+    },
+}
+
+
+@pytest.mark.parametrize(("record", "risk"), [(record, risk) for record, risks in RISKS_0_7_3.items() for risk in risks])
+def test_the_record_names_every_risk_that_stays(record: str, risk: str) -> None:
+    if record == "CHANGELOG.md":
+        part = _section(GUIDE_0_7_3).split("### 📌 已知行為")[1]
+    else:
+        part = GUIDE_0_7_3.read_text(encoding="utf-8").split("## What stays a risk")[1].split("\n## ")[0]
+
+    assert [word for word in RISKS_0_7_3[record][risk] if word not in _plain(part)] == []
+
+
+INTRODUCTION_0_7_3 = {
+    "CHANGELOG.md": ["**給老師：**", "`--allow-token-over-http`", "0.7.3 是支援 Python 3.10 和 3.11 的最後一版", '`pip install "cantus-agent[tui]==0.7.2"`', '`uv pip install "cantus-agent[tui]==0.7.2"`', "但在 0.7.2，proxy 或電腦上別的程式可能收到 token", "請換一個新的"],
+    GUIDE_0_7_3.name: [CLASS_SERVER, "**0.7.3 is the last version for Python 3.10 and 3.11.**", '`pip install "cantus-agent[tui]==0.7.2"`', '`uv pip install "cantus-agent[tui]==0.7.2"`', "In 0.7.2 a proxy, or another program on your computer, can receive your token", "Set a new one"],
+}
+
+
+@pytest.mark.parametrize("record", INTRODUCTION_0_7_3)
+def test_the_introduction_says_what_a_teacher_needs(record: str) -> None:
+    text = _section(GUIDE_0_7_3).split("### ")[0] if record == "CHANGELOG.md" else GUIDE_0_7_3.read_text(encoding="utf-8").split("\n## ")[0]
+
+    assert [word for word in INTRODUCTION_0_7_3[record] if word not in _plain(text)] == []
