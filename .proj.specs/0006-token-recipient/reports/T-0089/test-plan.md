@@ -1,8 +1,10 @@
-# T-0089 test plan (draft 2)
+# T-0089 test plan (settled by the committee)
 
 Ticket: `.proj.tickets/0006-token-recipient/T-0089-changelog-guide-and-full-run.md`. Base: `main` with T-0088 (#155) in it; no release text and no test before that. Rules: `../../ticket-rules.md`. The objections of the challenger and the answers: `challenger.md`. Beside this file: `contract-items.md` (what goes where) and `risks.md`.
 
 **Who settles it:** the committee. Question: 「要核准合入 PR 134（`ae76df9`），並且九題都照建議嗎？」, row 3 below it 「之後才開的票，測試計畫也由委員會審定，到 epic 0003 開始為止」; answer 「核准合入，九題都照建議」 (2026-12-29, relayed by the coordinating session; T-0079). What the brief to the author held: the order of work, seven small points collected from other tickets (below), "breaking changes first", two or three sentences for teachers, and the full run; no row of this plan. **The user has not read it.** The user answers for the risks (`risks.md`), not the committee.
+
+**Settled 2026-12-30 at `9da6391`:** approved with changes, 3 (Astra, Sol, Sonnet) to 2 (approved: Neon, Opus). Record: `.proj.specs/_reports/committee-2026-12-30-t-0089/`. The changes are in the text below: row 4, the new row 18, and the question in `risks.md`. **Row 18 waits for the user;** the coordinating session has asked.
 
 ## What is made
 
@@ -33,7 +35,7 @@ Ticket: `.proj.tickets/0006-token-recipient/T-0089-changelog-guide-and-full-run.
 
 ## The close-out
 
-`docs/agents/workflow.md` puts the comparison of pull requests and tickets, the chain analysis, the evidence report and the retrospective **after** the last ticket of the epic is on `main`. So they are not in this pull request. They go on a lightweight ticket of their own, whose file this branch opens and whose number the coordinating session gives. It also takes points 3, 4 and the comment of point 1.
+`docs/agents/workflow.md` puts the comparison of pull requests and tickets, the chain analysis, the evidence report and the retrospective **after** the last ticket of the epic is on `main`. So they are not in this pull request. They go on a lightweight ticket of their own, T-0099, whose file this branch opens. It also takes points 3, 4 and the comment of point 1.
 
 ## Rows
 
@@ -44,7 +46,7 @@ G2 is the new `tests/docs/test_migration_guide_0_7_3.py`, RR is `tests/docs/test
 | 1 | R | The READMEs and `docs/README.md` name the new guide, and "Most recent" is this one | RR, exists | AC-14 | red as soon as the guide exists and the lists do not |
 | 2 | R | One CHANGELOG section links the 0.7.3 guide; its links reach headings that exist, `[C1]` that of C1 | RR, a third case | AC-14 | the cases of 0.7.1 and 0.7.2 stay as they are. Mutations: a wrong anchor; a second section with the link |
 | 3 | R | Each of the eleven items has a heading of its own in the guide and its ID in the CHANGELOG, with words of its own; item 1 has the exact command in both | RR, a table of item, entry and words for each record | AC-14, TR-31, TR-72; V2-17 | the table maps M1 to M11 to the IDs of `contract-items.md`; no two items share a heading. The words are looked for inside the entry, not in the whole file. Mutations: each item's sentence or entry out, one by one; the flag missing in the command; the words in a comment only |
-| 4 | R | The records name what else a reader needs: the other entries (A1, A2, N4, S1 to S4, M1, I1), with their IDs in the CHANGELOG; what `ticket-rules.md`, section 1, lists as the least; what was not verified; the notice on Python; how to stay on 0.7.2 and what that costs. **Every risk that the user is asked about stands in the guide or on the TUI page** | RR, the same table | AC-14, TR-72; O2, O8 | the least: the own address in the network, `ssh -L`, the line in place of a report, a number that is masked, the time on Windows, the log. Mutation: each out, one by one |
+| 4 | R | The records name what else a reader needs: the other entries (A1, A2, N4, S1 to S4, M1, I1), with their IDs in the CHANGELOG; what `ticket-rules.md`, section 1, lists as the least; what was not verified; the notice on Python; how to stay on 0.7.2 and what that costs. **The risks of TR-70 and what was not verified stand in the CHANGELOG and in the guide,** each checked by itself; the TUI page does not replace them. Every other risk of `risks.md` stands in the guide or on the TUI page | RR, the same table; the TUI page for the last | AC-14, TR-70, TR-72; O2, O8; the committee | the least: the own address in the network, `ssh -L`, the line in place of a report, a number that is masked, the time on Windows, the log. The risks of TR-70: K4; `[::1]` with `localhost`, for each client anew; another program on `127.0.0.1` when the server listens elsewhere; the flag; a mistyped login; a login without a token. Mutation: each out, one by one, in each record by itself |
 | 5 | R | The guide has the format; which entries have a series, an exempt block or prose is fixed by ID | G2 | AC-14 | a series: N1, N3, C2, C3, through the client (tried on 0.7.2 from PyPI and on T-0088's build). An exempt block: C1, C4, C6, N2, A1, S3, which need a server, a terminal or a connection. Prose: the others. A change of this list goes into `stage6.md`. Mutation: an entry changes its kind |
 | 6 | R | Every block with a series prints what the guide says | G2 | AC-14 | status, stdout and the last line of stderr separately. Runs while the version is 0.7.2 or 0.7.3, is skipped later. No block opens a connection. Mutations: a changed line of a before and of an after block; an after block that ends with status 1 |
 | 7 | R | The command in C1 goes through the parser of `cantus tui` and is the one of the TUI page | G2 | V2-17 | Mutation: a wrong option |
@@ -60,6 +62,17 @@ G2 is the new `tests/docs/test_migration_guide_0_7_3.py`, RR is `tests/docs/test
 | 16 | stage 8 | the full run, below | `reports/probe/probe.py` | AC-15, TR-74 | below |
 
 Mutations run on a copy, each with an unmutated control that passes.
+
+## Row 18: five gaps in the tests of T-0088 (waits for the user)
+
+Tests only, asked for by the coordinating session's check of #155. The code is taken to be right in all five; each test passes on it when it is written (kind G), so its proof is the mutation. **When one finds the code wrong, the work stops and the coordinating session is told;** `cantus/` does not change here. The sixth point, stopping or skipping in the list of CSS mistakes, gets no test (4:1).
+
+| # | Test intent | Where | AC, TR | Mutation |
+|---|---|---|---|---|
+| 18a | A token with a backslash and a single quote, without a double quote, in a message made with `repr`, is masked | `tests/tui/test_masked.py` | AC-08, TR-46 | `doubled` is not among the forms of `Mask` |
+| 18b | The message of a CSS mistake is masked before its tags are taken out as well: a token such as `tok[b]0123456789abc` | `tests/tui/test_crash_report.py` | AC-08, TR-46; reading 11 | `_TAGS.sub("", message)` without the first masking |
+| 18c | The place in a CSS message is masked, then cut at 500: the token lies across character 500 | the same | AC-08, TR-46; reading 11 | two: no mask; no limit |
+| 18f | The host that is looked up, not `url.host`, decides whom the client connects to. With an `idna` that reads `xn--127-.0.0.1` as `127.0.0.1` (replaced, as in T-0088's test), also with the flag and with `https://`: the connection is looked at, with a listener on `127.0.0.1` and a proxy that is the way for another computer | `tests/tui/test_no_token_over_http.py` | AC-01, AC-03, TR-18 | the rule for this computer reads `url.host` |
 
 ## The full run
 
@@ -83,5 +96,5 @@ Mutations run on a copy, each with an unmutated control that passes.
 ## What waits for somebody
 
 - **The user,** before OQ-027 is called resolved: the table at the end of `risks.md`, with what is left without words.
-- **The coordinating session:** the user's words for the merges of #148, #152, #153 and #155 where `risks.md` says "words needed", **before** the question goes out; the number of the close-out ticket.
+- **The coordinating session:** the user's words about #155 (risks 6 and 17); the answer about row 18; the word that T-0088 is on `main`.
 - If the answer is not there when everything else is done, OQ-027 stays open and says what is missing, the ticket says so, and the pull request is not called finished.
