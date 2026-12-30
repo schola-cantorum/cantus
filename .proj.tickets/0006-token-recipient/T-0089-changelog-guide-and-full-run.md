@@ -67,5 +67,5 @@ AC-15, on one build with the four tickets in it.
   3. Known and not repaired: in a report of a mistake in CSS, `[b]`, `[i]`, `[/]` and the like of the student's own text are missing in the second line. The token stays hidden.
   4. Stage 7 found that the TUI page, since T-0086, advised `ssh -L` without saying how a token can still go to another program. Measured and repaired here, not released before.
   5. Python 3.15 is new in the full run, and everything passes there. It is not declared as supported.
-  6. The tests of the texts were written with the texts, not before them; the mutations are the proof. The fixes had four reviews before the pull request and one after it.
-  7. Point 5 of the ten was told too widely: a proxy does not get a login when the address has no host at all. It does get that of `http://user:12345` (`risks.md`, at the end).
+  6. The tests of the texts were written with the texts, not before them; the mutations are the proof. The fixes had six reviews, two of them after the pull request was opened.
+  7. Point 5 of the ten said too much: a proxy does not get a login when the address has no host at all. It does get that of `http://user:12345` (`risks.md`, at the end).

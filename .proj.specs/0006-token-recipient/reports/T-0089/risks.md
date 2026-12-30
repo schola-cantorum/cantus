@@ -56,4 +56,4 @@ For `OPEN-QUESTIONS.md` and for the user's answer before the epic is closed. "Ac
 >
 > 10 項都接受嗎？如果有不接受的，請告訴我編號；那幾項會另外開票，epic 等它們處理完再關閉。
 
-**Noted on 2026-12-30, after the answer, at point 5:** the user accepted 「網址漏寫主機時，proxy 也會收到」. That is wider than what happens: with no host at all, such as `http://user:pw@/`, the proxy gets a connection and not a byte. It does get the login of `http://user:12345`, where `@` and the host were forgotten. The table above is left as the user's question was made from it.
+**Noted on 2026-12-30, after the answer, at point 5:** the draft above says 「網址漏寫主機時，proxy 也會收到」. The user accepted a shortened table made from it (「核准合入並全部接受」); the coordinating session says that the wider wording stood there. It is wider than what happens: with no host at all, such as `http://user:pw@/`, the proxy gets a connection and not a byte. It does get the login of `http://user:12345`, where `@` and the host were forgotten. The table above is left as the user's question was made from it.

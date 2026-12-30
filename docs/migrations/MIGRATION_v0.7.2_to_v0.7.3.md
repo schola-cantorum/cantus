@@ -51,8 +51,8 @@ says how to avoid these:
   the host. With the flag the token goes to a computer with that name. The same mistake in the address of a proxy sends
   it what the proxy would get. Some debugging tools, which print variables, can show the password.
 - **A login without a token.** A user name and password in an `http://` address are still sent without encryption, to
-  a proxy too. No flag is needed for that. When you forget `@` and the host, as in `http://user:12345`, a proxy still gets the name
-  and the password. Do not put a password there.
+  a proxy too. No flag is needed for that. When you forget `@` and the host and the password is a number that can be a port, as in
+  `http://user:12345`, a proxy still gets the name and the password. Do not put a password there.
 
 - **A token that is shown.** The mask has exceptions, see [C7](#the-screen-shows--in-place-of-your-token-c7) and [C8](#a-crash-report-says-less-and-in-another-form-c8). And two dashboards in one program can
   send the token of one server to the other, see [A1](#cantustui-reads-the-token-when-it-runs-and-does-not-run-again-after-a-crash-a1).

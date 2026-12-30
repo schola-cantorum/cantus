@@ -79,10 +79,22 @@ The coordinating session had #156 checked by two fresh readers at `bd16b48`. No 
 |---|---|---|
 | C-1 (medium) | "Linux x86_64" can go from both records and no test fails | fixed: held in both |
 | C-2 (medium) | The condition on the flag, "a network that you run yourself", can go and no test fails | fixed: held in the introduction and in C1, and its counterpart in the CHANGELOG |
-| C-3 | "A proxy gets the login also when the address has no host" is false. It came from C-08 of `security-T-0086.md`, which nobody had run | right, measured here on two Pythons and two versions of httpx, on 0.7.2 and on the build (`login_without_host.txt`): the proxy gets a connection and not a byte. `http://user:12345` does reach it. Corrected in the guide, both TUI pages, OQ-027 and `risks.md`; the user's question stays as it was, with a note. The record of T-0086 stays |
+| C-3 | "A proxy gets the login also when the address has no host" is false. It came from C-08 of `security-T-0086.md`, which nobody had run | right, measured here on Python 3.13 and 3.10, on the build with httpx 0.29.0 and 0.27.0 and on 0.7.2 with 0.29.0 (`login_without_host.txt`; the coordinating session ran 0.7.2 with 0.27.0 and 0.28.1): the proxy gets a connection and not a byte. `http://user:12345` does reach it. Corrected in the guide, both TUI pages, OQ-027 and `risks.md`; the user's question stays as it was, with a note. The record of T-0086 stays |
 | C-4 | With the other program on `0.0.0.0`, `ssh` goes on without a warning | right, measured (`ssh_forward.txt`). The texts now speak of `127.0.0.1` with that port only |
 | C-5 | Risks 5 and 6, the alias and "8.2.8 does not" are not held | fixed: 5 and 6 in both records, the other two in the guide |
 | C-6 | Records: the five bullets, where the suite ran, the control of one timing case, an old number | fixed in the plan, `stage8.txt` and above |
 | C-7 | The reading of risks 9 and 16 was too kind to itself | fixed: by the letter the condition is met; the risk is unchanged, and the user is told |
 | C-8 | "After version 0.7.2" on channel pages | fixed. The test of version sentences looks for it now, and found three more places |
 
+**Fifth review of the fixes** (H), on `bd16b48..bbbd600`: no P0, 1 P1, 5 P2.
+
+| ID | Finding | Disposition |
+|---|---|---|
+| H-1 (P1) | The note at point 5 gave a sentence of the draft as what the user accepted | fixed: it says that the table was a shortened one, and who says what stood in it |
+| H-2 | `http://user:12345` reaches a proxy only when the password can be a port | fixed at three places |
+| H-3 | The new words on `ssh` are held in the guide only | fixed: also on both TUI pages and in the CHANGELOG |
+| H-4 | `mutations-records.txt` was the run before | replaced by the run on the clean commit |
+| H-5 | Which httpx ran on which version | fixed, above |
+| H-6 | This review was not recorded, and the count was four | fixed |
+
+**Sixth**, on the fixes of the fifth: its result is below. The user is told the count: six.
