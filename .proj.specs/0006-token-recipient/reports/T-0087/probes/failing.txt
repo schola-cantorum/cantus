@@ -1,0 +1,15 @@
+The tests that fail with prototype.diff on 9b94175: 76 cases of 14 tests, of all in tests/tui (macOS, Python 3.13). With an earlier form of the prototype none failed in tests/cli, tests/docs/test_tui_page.py and test_quickstart_environment.py.
+   1 tests/tui/test_app.py::test_the_app_leaves_the_deadline_of_its_client_at_the_default
+   1 tests/tui/test_client.py::test_api_key_sent_from_environment
+   1 tests/tui/test_client.py::test_bearer_token_sent_from_environment
+   1 tests/tui/test_client.py::test_repr_and_error_never_leak_token
+   2 tests/tui/test_crash.py::test_a_crash_ends_with_a_failing_status
+  13 tests/tui/test_crash.py::test_a_crash_prints_its_traceback_without_a_variable
+   7 tests/tui/test_crash.py::test_so_does_one_with_a_client_that_was_given
+   1 tests/tui/test_crash.py::test_textuals_own_report_would_show_the_url
+   1 tests/tui/test_crash.py::test_without_the_replacement_it_does
+   1 tests/tui/test_no_secret.py::test_a_port_that_no_proxy_can_have_is_named_by_its_type
+   2 tests/tui/test_no_secret.py::test_no_result_shows_a_secret
+  42 tests/tui/test_no_secret.py::test_nothing_that_fails_during_a_request_shows_a_secret
+   2 tests/tui/test_no_secret.py::test_nothing_that_fails_while_the_client_is_built_shows_a_secret
+   1 tests/tui/test_no_secret.py::test_without_the_replacement_the_frames_show_the_secrets

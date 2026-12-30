@@ -164,3 +164,48 @@ def test_the_help_says_which_intervals_work(capsys: Any) -> None:
     with pytest.raises(SystemExit):
         main(["tui", "--help"])
     assert "refresh ticks, at least 0.01 (default: 2.0)." in " ".join(capsys.readouterr().out.split())
+
+
+# A token over http:// to another computer (T-0087, row 14).
+
+ALLOW = "--allow-token-over-http"
+ALLOW_HELP = (
+    "Not needed for a server on this computer. Sends the bearer token or API key over http:// to another computer, "
+    "where whoever is on the way, a proxy included, can read it."
+)
+
+
+@pytest.mark.parametrize(("given", "allowed"), [([], False), ([ALLOW], True), (["--allow"], True)])
+def test_the_permission_is_off_until_somebody_asks_for_it(
+    given: list[str], allowed: bool, ran: list[Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """No variable switches it on, or a student could have it without knowing."""
+    from cantus.cli import main
+
+    for place in ("SERVE_", "TUI_", ""):
+        monkeypatch.setenv(f"CANTUS_{place}ALLOW_TOKEN_OVER_HTTP", "true")
+    assert main(["tui", *given]) == 0
+    assert [app._allow_token_over_http for app in ran] == [allowed]
+
+
+@pytest.mark.parametrize("wrong", [[f"{ALLOW}=yes"], ["--a", "bearer"]])
+def test_the_permission_takes_no_value_and_a_short_name_has_to_fit_one_option(
+    wrong: list[str], ran: list[Any], capsys: Any
+) -> None:
+    from cantus.cli import main
+
+    with pytest.raises(SystemExit) as exc_info:
+        main(["tui", *wrong])
+    assert (exc_info.value.code, ran) == (2, [])
+    assert capsys.readouterr().err.startswith("usage: cantus tui ")
+
+
+def test_the_help_says_who_can_read_the_token(capsys: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    from cantus.cli import main
+
+    monkeypatch.setenv("COLUMNS", "80")
+    with pytest.raises(SystemExit):
+        main(["tui", "--help"])
+    out = capsys.readouterr().out
+    assert ALLOW_HELP in " ".join(out.split())
+    assert max(map(len, out.split(ALLOW)[-1].splitlines())) <= 80

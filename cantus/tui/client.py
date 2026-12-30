@@ -29,6 +29,9 @@ A server on this computer, ``localhost`` or a loopback address, is asked directl
 other program could wait; once 127.0.0.1 has accepted a connection, or an attempt there has failed in another way
 or met the deadline, that client never does. An attempt whose request the caller cancelled decides nothing.
 
+A token is refused when the client is made, before anything is looked up or sent, when the URL is an ``http`` one of
+another computer (unless the caller allows it), has another scheme, or has a login beside a bearer token.
+
 Auth credentials are read from the environment (never from disk or the CLI) when a client is made,
 and sent as a header with every request. The client keeps them where nothing that prints it shows them.
 """
@@ -87,7 +90,8 @@ _FIRST, _OTHER = "127.0.0.1", "::1"
 # The variable with the token of each mode that has one.
 _TOKENS = {"bearer": BEARER_TOKEN_ENV, "api-key": API_KEY_ENV}
 
-# Why a client cannot be made. Such an exception says one of these lines and nothing else.
+# Why a client cannot be made. Such an exception says one of these lines and nothing else. One that begins with ``url``
+# gets the two dashes of the option where it is printed.
 _NO_TOKEN = {
     mode: f"{variable} holds a character that cannot be sent in an HTTP header" for mode, variable in _TOKENS.items()
 }
@@ -97,7 +101,19 @@ _NO_PROXY = (
     "also in lower case, and the proxy settings of the system"
 )
 _NO_CERTIFICATES = "the certificates cannot be loaded; check SSL_CERT_FILE and SSL_CERT_DIR"
-_REASONS = frozenset({*_NO_TOKEN.values(), _NO_URL, _NO_PROXY, _NO_CERTIFICATES})
+_NO_MODE = 'auth_mode has to be "none", "bearer" or "api-key"'
+_NO_BOOL = "allow_token_over_http has to be True or False"
+_SCHEME = "url has to begin with http:// or https:// when a token is used"
+_LOGIN = (
+    "url holds a user name or password, which is sent in the same header as the bearer token and would replace it; "
+    "take it out of the address, or use api-key at the server and here"
+)
+_PLAIN = (
+    "a token is not sent over http:// to another computer, because others on the way can read it; for a server on this "
+    "computer use http://127.0.0.1 and its port, else https://, or accept that with --allow-token-over-http "
+    "(in Python: allow_token_over_http=True)"
+)
+_REASONS = frozenset({_NO_MODE, _NO_BOOL, _SCHEME, _LOGIN, _PLAIN, *_NO_TOKEN.values(), _NO_URL, _NO_PROXY, _NO_CERTIFICATES})
 
 # What an exception says when its replacement could not be made.
 _NOT_DESCRIBED = "a failure that could not be described"
@@ -236,6 +252,11 @@ class _Credential:
         self.headers: Callable[[], dict[str, str]] = lambda: {name: value} if token else {}
 
 
+def _raise_if(wrong: bool) -> None:
+    if wrong:
+        raise ValueError
+
+
 def _is_this_machine(host: str) -> bool:
     """Whether ``host``, as httpx reads it from a URL, is this computer: ``localhost`` or a loopback address.
 
@@ -330,6 +351,8 @@ class IntrospectionClient:
             environment now and kept, "no token" included: for a new token make a new client.
             The proxy settings are read at every request to another computer, and never for this one.
         timeout: Seconds that each request has in all, connecting included.
+        allow_token_over_http: With True the token is also sent over ``http`` to another computer. Whoever is on the
+            way there, a proxy included, can read it. Not needed for this computer or over ``https``.
 
     Over ``https``, or through an ``https://`` proxy, a request that was given up can leave a daemon thread
     at work for a moment, also after ``aclose()``. A program that ends just then can in rare cases crash.
@@ -337,9 +360,13 @@ class IntrospectionClient:
     With an ``http`` or ``https`` URL of this computer none of the exceptions below is raised because of a proxy.
 
     Raises:
-        ValueError: ``timeout`` is not a finite int or float above 0; the token of the mode cannot
+        ValueError: ``auth_mode`` is none of the three; ``allow_token_over_http`` is no ``bool``;
+            ``timeout`` is not a finite int or float above 0; the token of the mode cannot
             be sent; ``url`` has a host or a character that cannot be encoded; or a proxy setting cannot be
-            used.
+            used. When there is a token, also: ``url`` has another scheme than ``http`` and ``https``, or none; it
+            has a user name or password and the mode is ``"bearer"``; or it is an ``http`` URL of another computer and
+            ``allow_token_over_http`` is not True. A URL without a host, such as ``http:/127.0.0.1``, is accepted, and
+            every request with a token fails.
         httpx.InvalidURL: ``url`` cannot be parsed or its port is out of range, or the URL of a
             proxy cannot be parsed.
         ImportError: A SOCKS proxy is set, and the package httpx needs for it is missing.
@@ -354,12 +381,17 @@ class IntrospectionClient:
         *,
         auth_mode: str = "none",
         timeout: float = 5.0,
+        allow_token_over_http: bool = False,
     ) -> None:
         # First of all, because some tools show the variables of this frame.
         self._base_url = url
         del url
         self._base_url = self._base_url.rstrip("/")
         self._auth_mode = auth_mode
+        if auth_mode not in ("none", *_TOKENS):
+            raise ValueError(_NO_MODE)
+        if not isinstance(allow_token_over_http, bool):
+            raise ValueError(_NO_BOOL)
         # The upper bound refuses infinity and an int too large for a clock; nan fails both.
         if (
             isinstance(timeout, bool)
@@ -377,10 +409,14 @@ class IntrospectionClient:
         self._threads = Threads()
         # What is found to be unusable fails here, not at the first request. The step that fails tells why:
         # the text of an exception can hold a secret, and its type does not say what setting it was.
+        objections: set[str] = set()  # to sending the token to this URL; the caller can allow the last one
         steps: tuple[tuple[Callable[[], object], tuple[type[Exception], ...], str | None], ...] = (
             (self._read_token, (ValueError,), _NO_TOKEN.get(auth_mode)),
             (self._load_certificates, (OSError,), _NO_CERTIFICATES),
-            (self._try_url, (httpx.InvalidURL, ValueError), _NO_URL),
+            (lambda: objections.update(self._try_url()), (httpx.InvalidURL, ValueError), _NO_URL),
+            (lambda: _raise_if(_SCHEME in objections), (ValueError,), _SCHEME),
+            (lambda: _raise_if(_LOGIN in objections), (ValueError,), _LOGIN),
+            (lambda: _raise_if(_PLAIN in objections and not allow_token_over_http), (ValueError,), _PLAIN),
             (self._http, (httpx.InvalidURL, ValueError, ImportError), _NO_PROXY),  # the URL was good
         )
         for step, expected, reason in steps:
@@ -402,10 +438,11 @@ class IntrospectionClient:
     def _load_certificates(self) -> None:
         self._ssl = httpx.create_ssl_context()  # shared, because it is slow
 
-    def _try_url(self) -> None:
+    def _try_url(self) -> set[str]:
         """Raise when the URL cannot be used, whatever the environment says. Nothing is sent.
 
-        And note what kind of host it has, which ``_http`` and a request go by later.
+        And note what kind of host it has, which ``_http`` and a request go by later. Returns the objections to sending
+        the token to it; none without a token.
         """
         # Building a request also decodes a host that begins with ``xn--``, which the client alone does not.
         url = self._http(trust_env=False).build_request("GET", "/health").url
@@ -416,6 +453,11 @@ class IntrospectionClient:
         # No proxy setting is asked for then, so a broken one does not matter, and no proxy gets the token.
         self._direct = self._nowhere or (web and _is_this_machine(url.host))
         self._localhost = web and url.host == "localhost"
+        if not self._credential.headers():
+            return set()
+        login = self._auth_mode == "bearer" and bool(url.username or url.password)
+        wrong = {_SCHEME: not web, _LOGIN: login, _PLAIN: url.scheme == "http" and not self._direct}
+        return {reason for reason, is_so in wrong.items() if is_so}
 
     def _http(self, *, trust_env: bool = True) -> httpx.AsyncClient:
         """An HTTP client for one request.

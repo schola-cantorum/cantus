@@ -212,6 +212,14 @@ def _build_parser() -> argparse.ArgumentParser:
         default=2.0,
         help="Seconds between automatic refresh ticks, at least 0.01 (default: 2.0).",
     )
+    tui_parser.add_argument(
+        "--allow-token-over-http",
+        action="store_true",
+        help=(
+            "Not needed for a server on this computer. Sends the bearer token or API key over http:// to another "
+            "computer, where whoever is on the way, a proxy included, can read it."
+        ),
+    )
     tui_parser.set_defaults(func=_cmd_tui)
     return parser
 
@@ -517,7 +525,12 @@ def _cmd_tui(args: argparse.Namespace) -> int:
 
     # This blocks in the Textual event loop until the user quits; it leaves
     # KeyboardInterrupt uncaught so Textual can drive its own clean teardown.
-    return _run_to_the_end(args.url, auth_mode=args.auth_mode, poll_interval=args.poll_interval)
+    return _run_to_the_end(
+        args.url,
+        auth_mode=args.auth_mode,
+        poll_interval=args.poll_interval,
+        allow_token_over_http=args.allow_token_over_http,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:

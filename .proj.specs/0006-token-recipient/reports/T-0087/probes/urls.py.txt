@@ -1,0 +1,41 @@
+"""T-0087: which address gets which text, what argparse makes of the flag, and what is sent. usage: urls.py, with the prototype
+installed or on the path and the `serve` extra. Listeners are on this computer; nothing leaves it."""
+import asyncio, contextlib, io, os, sys
+from importlib.metadata import version
+for k in list(os.environ):
+    if k.lower().endswith("_proxy"): del os.environ[k]
+import httpx
+from cantus.config import AuthMode
+from cantus.cli import _build_parser
+from cantus.tui.client import IntrospectionClient
+TOKEN = "t" * 20
+os.environ["CANTUS_SERVE_API_KEY"] = os.environ["CANTUS_SERVE_BEARER_TOKEN"] = TOKEN
+NAMES = {"a token": "PLAIN", "url holds": "LOGIN", "url has": "SCHEME", "auth_mode": "MODE", "allow_tok": "BOOL", "url is not": "the URL"}
+def t(u, m="bearer", **k):
+    try: IntrospectionClient(u, auth_mode=m, **k); return "a client"
+    except Exception as e: return next((n for s, n in NAMES.items() if str(e).startswith(s)), type(e).__name__)
+print("Python", sys.version.split()[0], "httpx", version("httpx"))
+print("modes:", {str(m): t("http://127.0.0.1:9", m) for m in (*AuthMode, "Bearer", "", None, b"bearer", 1)}, "a list:", t("http://127.0.0.1:9", ["bearer"]))
+URLS = ["http://server.invalid", "HTTP://server.invalid", "http://192.0.2.1", "http://[2001:db8::1]", "http://localhost.", "http://x.localhost", "http://0.0.0.0:1", "http://127.1",
+ "http://0x7f.0.0.1", "http://[::1%lo0]:1", "http://127.0.0.1 ", "http://127.0.0.1;", "http://%6cocalhost", "http://stu:12345", "http://stu:12345/ab@host", "http://stu:pw@server.invalid", "http://stu@127.0.0.1", "http://:pw@127.0.0.1",
+ "http://@127.0.0.1", "http://:@127.0.0.1", "https://stu:pw@server.invalid", "http://127.0.0.1\\@evil.test", "http://127\u30020\u30020\u30021:9", "ws://127.0.0.1", "ws://localhost", "WSS://server.invalid", "ftp://x",
+ "192.168.1.20:8765", "localhost:8765", "//server.invalid", "server.invalid", "", " http://127.0.0.1", "http\uff1a//127.0.0.1", "http://", "http://:8765", "https://", "http:/server.invalid", "http:server.invalid", "https://server.invalid", "http://localhost", "http://[::1]"]
+for u in URLS:
+    try: x = httpx.URL(u); s = (x.scheme, x.host)
+    except Exception as e: s = type(e).__name__
+    print(f"{ascii(u):36} {ascii(s):38} bearer {t(u):9} api-key {t(u, 'api-key'):9} with the flag {t(u, allow_token_over_http=True):9} {t(u, 'api-key', allow_token_over_http=True):9} no token {t(u, 'none')}")
+print("the flag:", {repr(v): (t("http://127.0.0.1", allow_token_over_http=v), t("http://127.0.0.1", "none", allow_token_over_http=v)) for v in (True, "False", 1, 0, None)})
+for words in (["--allow-token-over-http"], ["--allow"], [], ["--allow-token-over-http=yes"], ["--a", "bearer"]):
+    err = io.StringIO()
+    with contextlib.redirect_stderr(err):
+        try: said = _build_parser().parse_args(["tui", *words]).allow_token_over_http
+        except SystemExit as e: said = f"status {e.code}: {err.getvalue().strip().splitlines()[-1]}"
+    print("cantus tui", *words, "->", said)
+async def sent():
+    heads = []
+    async def on(r, w): heads.append(await r.readuntil(b"\r\n\r\n")); w.write(b"HTTP/1.1 200 OK\r\ncontent-length: 2\r\n\r\n{}"); await w.drain(); w.close()
+    s = await asyncio.start_server(on, "127.0.0.1", 0); p = s.sockets[0].getsockname()[1]
+    for url, mode in ((f"http://@127.0.0.1:{p}", "bearer"), (f"http://:@127.0.0.1:{p}", "bearer"), (f"http://u:p@127.0.0.1:{p}", "api-key"), (f"http:/127.0.0.1:{p}", "bearer")):
+        heads.clear(); c = IntrospectionClient(url, auth_mode=mode); r = await c.health(); await c.aclose()
+        print(url.replace(str(p), "PORT"), mode, "->", r.error or "ok", [h.decode().replace(TOKEN, "TOKEN") for h in b"".join(heads).split(b"\r\n") if h.lower().startswith((b"auth", b"x-api"))])
+asyncio.run(sent())

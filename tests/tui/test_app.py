@@ -805,4 +805,4 @@ async def test_the_app_leaves_the_deadline_of_its_client_at_the_default(
     async with app.run_test():
         pass
 
-    assert made == [{"url": "http://127.0.0.1:9", "auth_mode": "bearer", "timeout": 5.0}]
+    assert made == [{"url": "http://127.0.0.1:9", "auth_mode": "bearer", "timeout": 5.0, "allow_token_over_http": False}]

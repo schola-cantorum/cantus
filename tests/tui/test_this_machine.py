@@ -1,4 +1,4 @@
-"""Which hosts are this computer for a client of the TUI (T-0086, rows 18 and 19)."""
+"""Which hosts are this computer for a client of the TUI (T-0086, rows 18 and 19; T-0087, rows 10 and 21)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import pytest
 
 pytest.importorskip("textual")
 
-from cantus.tui.client import _is_this_machine
+from cantus.tui.client import IntrospectionClient, _is_this_machine
 
 # What stands between "http://" and the path, and whether that is this computer.
 HOSTS = {
@@ -22,6 +22,7 @@ HOSTS = {
     "127.0.0.1\\@evil.test": False,
     "0x7f.0.0.1": False,
     "127.1": False,
+    "x.localhost": False,
     "localhost.": False,
     "0.0.0.0": False,
     "[::]": False,
@@ -50,3 +51,13 @@ def test_it_is_the_rule_of_cantus_serve() -> None:
 
     assert [host for host in HOSTS if _is_this_machine(parsed(host)) != is_loopback_host(parsed(host))] == []
     assert [is_loopback_host(parsed(host)) for host in ZONES] == [True, True]
+
+
+def test_a_client_takes_the_modes_of_cantus_serve(monkeypatch: pytest.MonkeyPatch) -> None:
+    """T-0087, row 10: a member of ``AuthMode`` is a text too."""
+    from cantus.config import AuthMode
+
+    for variable in ("CANTUS_SERVE_BEARER_TOKEN", "CANTUS_SERVE_API_KEY"):
+        monkeypatch.setenv(variable, "made by the test")
+    kept = [IntrospectionClient("http://127.0.0.1:9", auth_mode=mode)._credential.headers() for mode in AuthMode]
+    assert kept == [{}, {"Authorization": "Bearer made by the test"}, {"X-API-Key": "made by the test"}]
