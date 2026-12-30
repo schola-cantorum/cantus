@@ -8,15 +8,18 @@
 > cantus tui --url http://192.168.1.20:8765 --auth-mode bearer --allow-token-over-http
 > ```
 >
-> With the flag, others in the network can still read the token, and whoever has it can run every tool of the server.
-> `https://` is better, and needs no flag.
+> Do that only in a network that you run yourself. With the flag, others in it can still read the token, and whoever has it
+> can run every tool of the server. `https://` is better, and needs no flag. If your computer uses a proxy, read
+> [C1](#a-token-goes-over-http-to-another-computer-only-with-a-flag-c1) first.
 
 > **0.7.3 is the last version for Python 3.10 and 3.11.** v0.8.0 needs Python 3.12 or later. We recommend Python 3.13.
 
 > To stay where you are, pin the exact version: `pip install "cantus-agent[tui]==0.7.2"`, or in a uv environment
 > `uv pip install "cantus-agent[tui]==0.7.2"`. Pins such as `~=0.7.0` and `>=0.7` allow 0.7.3. In 0.7.2 a proxy, or
 > another program on your computer, can receive your token, and the screen can show it. If you stay, follow the
-> [warning about tokens](../site/tui.md#the-three-authentication-modes).
+> [warning about tokens](../site/tui.md#the-three-authentication-modes). `cantus serve` and the channels of 0.7.2 can also write tokens and the
+> password of a proxy into errors and logs, and an old `h11` with a known weakness can stay installed: the
+> [changelog](../../CHANGELOG.md) lists that under 安全性 (Security).
 
 **Which entries concern you?** C: you use the command `cantus tui`. N and A: your Python code uses
 `IntrospectionClient`, `CantusTUI` or `run_tui`. S: you run `cantus serve` or a channel. M: your code reads the answers
@@ -40,6 +43,8 @@ says how to avoid these:
 - **Another program on `127.0.0.1`.** When your server listens elsewhere only, on `[::1]` or on the computer's address
   in the network, a program on `127.0.0.1` with the same port gets the token. On macOS that can happen beside a server
   on `0.0.0.0` too.
+- **A proxy that opens `https://`.** Some schools and companies make you trust the certificate of their proxy. Such a proxy can read
+  the token over `https://` too.
 - **The flag.** With `--allow-token-over-http` everyone on the way can read the token, a proxy included, and run every
   tool with it. Nothing on the screen says that the flag is on.
 - **A mistyped login.** When `@` and the host are missing after a user name and password, the user name can count as
@@ -49,7 +54,7 @@ says how to avoid these:
   a proxy too, also when the address has no host. No flag is needed for that. Do not put a password there.
 
 - **A token that is shown.** The mask has exceptions, see [C7](#the-screen-shows--in-place-of-your-token-c7) and [C8](#a-crash-report-says-less-and-in-another-form-c8). And two dashboards in one program can
-  send the token of one server to the other, see [A1](#cantustui-reads-the-token-when-it-runs-and-not-again-after-a-crash-a1).
+  send the token of one server to the other, see [A1](#cantustui-reads-the-token-when-it-runs-and-does-not-run-again-after-a-crash-a1).
 
 These need something more unusual:
 
@@ -83,8 +88,11 @@ last line is shown. A block without a "Before" shows a use that no test runs.
 With `--auth-mode bearer` or `api-key` and an `http://` address of another computer, `cantus tui` prints one line,
 draws nothing and exits with status 1. It connects to nobody. 0.7.2 sent the token without telling you.
 
-- **Best:** use `https://`. `cantus serve` has none itself; a tunnel or a reverse proxy has to provide it.
-- **In a network that you trust,** add the flag. Use a token that you use for nothing else, and replace it after the
+- **Best:** use `https://`. `cantus serve` has none itself; a tunnel or a reverse proxy has to provide it. A tunnel
+  makes the server reachable from the whole internet, so keep authentication on and close the tunnel after use.
+- **When you run the network and the server yourself,** such as a teacher in the classroom, you can add the flag. If your computer uses a proxy,
+  first add the server's address to `NO_PROXY`, or the proxy gets the token: the
+  [TUI page](../site/tui.md#another-computer-over-http) says how. Use a token that you use for nothing else, and replace it after the
   class. Do not put the flag into an alias, where you forget it:
 
 <!-- guide:exempt: needs a server on another computer, and draws on your terminal -->
@@ -152,7 +160,8 @@ built
 
 A user name or password in the address and a bearer token use the same header. In 0.7.2 the login replaced the token
 without telling you. Now the start is refused, on every host and with the flag too. Take the login out. If something in front
-of your server needs it, use `--auth-mode api-key` at the server and here: then both are sent, as before.
+of your server needs it, use `--auth-mode api-key` at the server and here: then both are sent, as before. Over `http://` to another computer, both travel without encryption. A password in a command also stays in
+the history of your shell.
 
 **Before (code for v0.7.2):**
 
@@ -216,7 +225,9 @@ computer everything is as before.
 
 If you used a proxy for your own address on purpose, such as `ssh -D` to reach a server on another machine or a debugging proxy,
 it is passed over, and no option brings it back. To reach a server at the other end of `ssh`, forward its port with
-`ssh -L 8765:127.0.0.1:8765 you@machine` and open `http://127.0.0.1:8765`.
+`ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1:8765 you@machine` and open `http://127.0.0.1:8765`. The option makes
+`ssh` stop when the port is already taken on your computer; without it `ssh` only warns, and the program that has the port gets your
+token. Leave the dashboard before you close `ssh`.
 
 ### `localhost` means `127.0.0.1` first (C6)
 
@@ -243,7 +254,7 @@ in place of 4.5; with `127.0.0.1` in the address it is about 4.
 
 <!-- guide:prose: only what is shown changes; code that compares error texts is in N4 -->
 
-When a server sends your token back, every tab, the reason of a refusal and a crash report show `***`. That holds for a
+When a server sends your token back, every tab, the server's reason for refusing a request, and a crash report show `***`. That holds for a
 token of at least 8 characters, spaces at its start not counted, that comes back whole. A number that contains the
 token is masked too: with the token `12345678`, `9123456789` is drawn `9***9`.
 
@@ -256,7 +267,8 @@ is not masked. The TUI page [lists the exceptions](../site/tui.md#when-a-server-
 <!-- guide:prose: a report is for people to read, there is no code to change -->
 
 - **No variables.** You see the kind of the error, its message and notes, the errors that led to it, and the places in the
-  code. That is also so with a client of your own. To see a value, catch the exception and print the value yourself.
+  code with a few lines of your program. Those lines are not masked, so never write a real token into a program: set it in the
+  shell. That is also so with a client of your own. To see a value, catch the exception and print the value yourself.
 - **Masked, and written as on the screen:** your token is `***`, invisible characters are written out, such as `\x1b`,
   and there are no colours. A library that shortens a text first, through code of your own, can still leave a part of the token there,
   so read a report before you share it.
@@ -410,7 +422,7 @@ built
 
 ## The app
 
-### `CantusTUI` reads the token when it runs, and not again after a crash (A1)
+### `CantusTUI` reads the token when it runs, and does not run again after a crash (A1)
 
 - `CantusTUI(url=…)` makes its client when it starts to run, and reads the token then. **Two such apps that are made
   first and run later both use the token of the moment they run,** so one server gets the token of the other. Give each one a client of its
@@ -502,8 +514,9 @@ the cause only. Some of these were a `ValueError` before.
   `end_turn`; it was `error`. The result of a tool goes back with the role `user`, not `function`.
   Python functions in `tools=` are not run by the SDK. They still are when you switch on `automatic_function_calling` in `config`, or give the
   functions in `config` only.
-- **Anthropic:** when you give no `max_tokens`, 16,000 is used; before, the call failed. The model's thinking counts. You pay only for
-  what the model really writes. For a model that allows less, give a smaller `max_tokens` yourself.
+- **Anthropic:** when you give no `max_tokens`, 16,000 is used; before, the call failed. The limit itself costs nothing: output is
+  billed by what the model writes, its thinking included. For a model that allows less, pass a smaller `max_tokens` to `chat()` or `stream()`; an `Agent` has
+  no place for it.
 - **All providers that report it:** `ChatModelAsHandle` gives a `UserWarning` when an answer was cut at the limit. Where your tests
   turn warnings into errors, they fail there.
 
@@ -546,7 +559,7 @@ v0.8.0 needs Python 3.12 or later. If you start a new project, use 3.13: `uv ven
 - [N2](#a-client-keeps-the-token-that-it-was-made-with-n2): A client keeps the token that it was made with
 - [N3](#an-unknown-auth_mode-raises-valueerror-n3): An unknown `auth_mode` raises `ValueError`
 - [N4](#fetchresulterror-is-masked-and-has-new-texts-n4): `FetchResult.error` is masked and has new texts
-- [A1](#cantustui-reads-the-token-when-it-runs-and-not-again-after-a-crash-a1): `CantusTUI` reads the token when it runs, and not again after a crash
+- [A1](#cantustui-reads-the-token-when-it-runs-and-does-not-run-again-after-a-crash-a1): `CantusTUI` reads the token when it runs, and does not run again after a crash
 - [A2](#what-a-subclass-prints-when-it-ends-a2): What a subclass prints when it ends
 - [S1](#cantus-serve-ends-with-status-1-when-its-settings-cannot-be-used-s1): `cantus serve` ends with status 1 when its settings cannot be used
 - [S2](#your-own-uvicorn-gets-a-runtimeerror-s2): Your own uvicorn gets a `RuntimeError`

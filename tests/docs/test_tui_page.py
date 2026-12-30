@@ -480,3 +480,30 @@ def test_the_other_ways_out_of_a_token_are_told_where_they_begin(page: str) -> N
     start, *said = _OTHER_WAYS_OUT[page]
     [paragraph] = [line for line in (_ROOT / page).read_text(encoding="utf-8").splitlines() if start in line]
     assert [one for one in said if one not in paragraph] == []
+
+
+_SAID_SINCE_T_0089 = {
+    "docs/site/tui.md": ["somebody may have received your token: set a new one", "in version 0.7.2 `ws://` sends the token without encryption", "One server can then get the token of the other", "cancelled in the moment in which it connects does not count", "nothing on the screen says that the flag is on", "also when the address has no host"],
+    "docs/site/zh-tw/tui.md": ["token 可能已經被別人收到，請換一個新的", "在 0.7.2，`ws://` 會在沒有加密的情況下送出 token", "一台 server 可能收到另一台的 token", "請求在連上的瞬間被取消時不算", "畫面不會顯示這個旗標已經打開", "網址漏寫主機時也一樣"],
+    "docs/site/quickstart-desktop.md": ["press `q` here first, then stop the tunnel and the server"],
+    "docs/quickstart-desktop.md": ["press `q` here first, then stop the tunnel and the server"],
+    "docs/site/zh-tw/quickstart-desktop.md": ["請先在這裡按 `q` 離開，再停止 tunnel 與伺服器"],
+    "docs/site/protocols/serve.md": ["In version 0.7.2 or older, a log at `INFO` can hold the Telegram bot token"],
+    "docs/site/zh-tw/protocols/serve.md": ["在 0.7.2 以前（含）的版本，`INFO` 等級的 log 可能含有 Telegram bot token"],
+    "llms.txt": ["Write `127.0.0.1`, not `localhost`.", "only with `--allow-token-over-http`; prefer `https://`"],
+}
+
+
+@pytest.mark.parametrize("page", _SAID_SINCE_T_0089)
+def test_what_a_reader_of_an_older_version_needs_is_told(page: str) -> None:
+    text = (_ROOT / page).read_text(encoding="utf-8")
+    assert [one for one in _SAID_SINCE_T_0089[page] if one not in text] == []
+
+
+@pytest.mark.parametrize("page", ["docs/site/protocols/serve.md", "docs/site/zh-tw/protocols/serve.md"])
+def test_the_word_on_proxies_comes_before_the_first_curl_with_a_token(page: str) -> None:
+    """T-0089, stage 6, P-1. Later places lead back to it."""
+    text = (_ROOT / page).read_text(encoding="utf-8")
+    sends = [at.start() for at in re.finditer(r"Authorization: Bearer|X-API-Key: ", text) if "curl" in text[max(0, at.start() - 200) : at.start()]]
+    leads = [at.start() for at in re.finditer(r"(?:proxy|proxy 時).{0,60}\(#enabling-api-key\)|\(#enabling-api-key\).{0,60}`curl` (?:can send|可能把)", text)]
+    assert sends and len(leads) >= 3 and leads[0] < sends[0]

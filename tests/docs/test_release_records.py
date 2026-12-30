@@ -227,15 +227,15 @@ def test_the_record_names_every_item_of_tr_61(record: str, item: str) -> None:
 # other entries. The words are looked for in the bullets of the CHANGELOG that link the entry, and in the entry itself.
 CLASS_SERVER = "cantus tui --url http://192.168.1.20:8765 --auth-mode bearer --allow-token-over-http"
 ITEMS_0_7_3: dict[str, tuple[str, list[str], list[str]]] = {
-    "matrix 1: a token over http": ("C1", [CLASS_SERVER, "`https://`", "區網位址、電腦名稱與 `0.0.0.0` 都算別台電腦", "結束代碼是 1"], [CLASS_SERVER, "`https://`", "own address in the network, its own name, `0.0.0.0`", "status 1", "begins with `xn--`"]),
+    "matrix 1: a token over http": ("C1", [CLASS_SERVER, "`https://`", "區網位址、電腦名稱與 `0.0.0.0` 都算別台電腦", "結束代碼是 1", "加進 `NO_PROXY`"], [CLASS_SERVER, "`https://`", "own address in the network, its own name, `0.0.0.0`", "status 1", "begins with `xn--`", "to `NO_PROXY`, or the proxy gets the token", "the whole internet"]),
     "matrix 2: the same in Python": ("N1", ["`allow_token_over_http=True`", "只接受 `True` 或 `False`", "`SystemExit(1)`", "`ValueError`"], ["`allow_token_over_http=True`", "Only `True` and `False`", "`SystemExit(1)`", "`ValueError` with the text", "a report with the text"]),
     "matrix 3: a client keeps its token": ("N2", ["只在建立時讀一次 token", "請先設定變數", "建立新的 client", "不再丟出 `ValueError`"], ["reads the environment variable once", "Set the variable first", "make a new client", "no longer raises `ValueError`"]),
-    "matrix 4: a login": ("C3", ["帳號密碼不能和 bearer token 一起用", "`api-key`"], ["bearer token use the same header", "`--auth-mode api-key`"]),
+    "matrix 4: a login": ("C3", ["帳號密碼不能和 bearer token 一起用", "`api-key`"], ["bearer token use the same header", "`--auth-mode api-key`", "both travel without encryption"]),
     "matrix 5: an unknown mode": ("N3", ["不認得的 `auth_mode`", '`"Bearer"`'], ['`"Bearer"`', "sent no token and said nothing"]),
-    "matrix 6: this computer directly": ("C5", ["不經過 proxy", "`ssh -L`"], ["no longer uses a proxy", "`ssh -L ", "`ssh -D`"]),
+    "matrix 6: this computer directly": ("C5", ["不經過 proxy", "`ssh -L`", "`-o ExitOnForwardFailure=yes`"], ["no longer uses a proxy", "-L 127.0.0.1:8765:127.0.0.1:8765 you@machine`", "ExitOnForwardFailure=yes", "`ssh -D`"]),
     "matrix 7: localhost": ("C6", ["被拒絕時才改連 `[::1]`", "`http://[::1]:8765`", "約 8 秒"], ["only while `127.0.0.1` refuses", 'cantus tui --url "http://[::1]:8765"', "about 8 seconds", "`timeout` below 2 seconds", "gives no answer at `127.0.0.1` at all", "`respx`"]),
     "matrix 8: the mask": ("C7", ["`***`", "8 個字元以上", "數字裡含有 token", "`FetchResult.data`"], ["`***`", "at least 8 characters", "`9***9`", "Not masked are a shorter token", "as Python quotes it"]),
-    "matrix 9: a crash report": ("C8", ["不再印出變數", "用你自己的 client 時也一樣", "the report was left out because it could show the token"], ["**No variables.**", "with a client of your own", "left out because it could show the token", "Textual's log when a tab fails", "hundreds of errors", "Textual itself still does not end", "500 for the line", "`NOTE: 1 of 2 errors shown.`", "`and N more`", "are printed once", "`SyntaxError()`"]),
+    "matrix 9: a crash report": ("C8", ["不再印出變數", "用你自己的 client 時也一樣", "the report was left out because it could show the token"], ["**No variables.**", "never write a real token into a program", "with a client of your own", "left out because it could show the token", "Textual's log when a tab fails", "hundreds of errors", "Textual itself still does not end", "500 for the line", "`NOTE: 1 of 2 errors shown.`", "`and N more`", "are printed once", "`SyntaxError()`"]),
     "matrix 10: a scheme": ("C2", ["`http://` 或 `https://` 開頭", "`ws://`"], ["`ws://…`", "`http:/127.0.0.1:8765`"]),
     "matrix 11: --a": ("C4", ["`--a` 不再是 `--auth-mode` 的縮寫", "結束代碼是 2"], ["`--a`", "status 2"]),
     "error": ("N4", ["`FetchResult.error`"], ["`ConnectError: the URL has no host`", "did not refuse another request", "`FetchResult.data` is what the server sent"]),
@@ -296,8 +296,10 @@ RISKS_0_7_3 = {
         "localhost, for each client anew": ["**用 `localhost` 時，`[::1]` 上的程式仍可能收到 token**", "每個新的 client 都重新算起"],
         "the server listens elsewhere": ["**server 只開在別的位址時，`127.0.0.1` 上的程式會收到 token**", "macOS"],
         "the flag": ["**加了 `--allow-token-over-http` 之後，同一個網路上的人和 proxy 都看得到 token**", "執行每一個 tool", "畫面不會提醒你"],
+        "a proxy that opens https": ["**會解開 `https://` 的 proxy 看得到 token**"],
         "a mistyped login": ["**帳號密碼打錯時，token 可能送到別的電腦**"],
         "a login without a token": ["**網址裡有帳號密碼但沒有 token 時，仍會經由 `http://` 送出，不需要旗標**"],
+        "a token that is shown, two dashboards": ["**token 仍可能顯示出來，或送給另一台 server**", "先建立兩個 `CantusTUI(url=…)`"],
         "not verified": ["沒有驗證過：在 Windows 上執行", "真的 proxy 產品", "兩台真的電腦", "真正的 proxy 設定", "只有自動測試"],
     },
     GUIDE_0_7_3.name: {
@@ -305,6 +307,7 @@ RISKS_0_7_3 = {
         "localhost, for each client anew": ["a program that listens on `[::1]` gets the token as long as", "Each new client begins anew"],
         "the server listens elsewhere": ["**Another program on `127.0.0.1`.** When your server listens elsewhere only", "macOS"],
         "the flag": ["**The flag.** With `--allow-token-over-http` everyone on the way can read the token", "run every tool", "Nothing on the screen says that the flag is on"],
+        "a proxy that opens https": ["**A proxy that opens `https://`.**"],
         "a mistyped login": ["**A mistyped login.**", "the token goes to a computer with that name"],
         "a login without a token": ["**A login without a token.**", "No flag is needed for that", "also when the address has no host"],
         "not verified": ["was not run on Windows", "a real proxy product", "two real computers", "the real proxy settings", "automatic tests only"],

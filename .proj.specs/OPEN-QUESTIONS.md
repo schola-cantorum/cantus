@@ -1351,6 +1351,9 @@ review covers the diff since the last tag and does not mention open questions.
 | 16 | A tool that prints the variables of a Python frame can show the password of `http://user:12345` | point 4, 2026-12-30 | as 9 |
 | 17 | A report with hundreds of exceptions takes seconds; a circle of causes in a worker never ends, in Textual itself | 2026-12-30 (#155) | the number of exceptions gets a limit |
 
+**Read at the writing of the 0.7.3 guide** (2026-12-30, T-0089, stage 7): its entry C3 shows `http://student:secret@127.0.0.1:8765` as code that is refused, and recommends no login in an address, so "a page shows a login in `--url`" (9, 16) is read as not met. It names a proxy's address as
+`http://proxy.example:3128`, without `localhost`, so 13 is not met either. Beside the table: a proxy whose certificate the computer trusts reads the token over `https://` as well; the spec's table of secrets has it, and the pages, the guide and the CHANGELOG say it.
+
 A reader learns of them on the TUI page, in the guide for 0.7.3 ("What stays a risk") and, those of TR-70, in the CHANGELOG. Not verified: the command on Windows, Linux x86_64, a real proxy product, a second real computer, the real proxy settings of a system.
 
 **Reason.** The four chains need new behaviour in the client: no proxy for a loopback server (K2); no credential to another listener behind `localhost` (K3)

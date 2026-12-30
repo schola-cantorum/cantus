@@ -105,6 +105,11 @@ for page, (start, *words) in pages._OTHER_WAYS_OUT.items():
     for word in words:
         mutate("8", f"{page}: {word[:60]!r} is gone", page, without(word), pages.test_the_other_ways_out_of_a_token_are_told_where_they_begin, page)
 
+for page, words in pages._SAID_SINCE_T_0089.items():
+    for word in words:
+        mutate("8", f"{page}: {word[:60]!r} is gone", page, without(word), pages.test_what_a_reader_of_an_older_version_needs_is_told, page)
+SERVE, FIRST = "docs/site/protocols/serve.md", "If your computer uses a proxy, first do what the last paragraph under [enabling api-key](#enabling-api-key) says"
+mutate("8", "the word on proxies is not in front of the first curl", SERVE, without(FIRST), pages.test_the_word_on_proxies_comes_before_the_first_curl_with_a_token, SERVE)
 mutate("4", "a version in I1 is not that of pyproject.toml", G, swap("`groq>=0.13`", "`groq>=0.12`"), records.test_the_versions_in_the_guide_are_those_of_the_project)
 NAME = records.GUIDE_0_7_3.name
 mutate("1", "the README does not name the guide", "README.md", without(NAME), records.test_every_migration_guide_is_linked_from_the_readme, "README.md")

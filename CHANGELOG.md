@@ -10,27 +10,27 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 >
 > **給老師：** 如果你用 `cantus tui` 看教室裡另一台電腦上的 server，網址是 `http://` 開頭，而且有設 token，升級後要在指令最後加上 `--allow-token-over-http`，不然它不會連線。加了之後，同一個網路上的人仍然可能看到 token，拿到的人也能執行 server 上的每一個 tool，所以能用 `https://` 就用 `https://`。另外，0.7.3 是支援 Python 3.10 和 3.11 的最後一版，新的專案請用 3.13。
 >
-> `~=0.7.0`、`>=0.7` 這類版本條件允許升級到這一版。想繼續使用 0.7.2，請指定完整版本號：`pip install "cantus-agent[tui]==0.7.2"`（uv 環境用 `uv pip install "cantus-agent[tui]==0.7.2"`）。但在 0.7.2，proxy 或電腦上別的程式可能收到 token，畫面上也可能出現 token，請先看 TUI 頁的 [token 警告](docs/site/zh-tw/tui.md#三種認證模式)。
+> `~=0.7.0`、`>=0.7` 這類版本條件允許升級到這一版。想繼續使用 0.7.2，請指定完整版本號：`pip install "cantus-agent[tui]==0.7.2"`（uv 環境用 `uv pip install "cantus-agent[tui]==0.7.2"`）。但在 0.7.2，proxy 或電腦上別的程式可能收到 token，畫面上也可能出現 token，請先看 TUI 頁的 [token 警告](docs/site/zh-tw/tui.md#三種認證模式)。`cantus serve` 與 channel 也有安全性修正，見下面的「安全性」。
 >
 > 如果你在 0.7.2 或更早的版本用過 proxy、`localhost`，或用 `http://` 連過別台電腦，token 可能已經被別人收到，請換一個新的。
 
 ### 💥 Breaking Changes
 
-- **命令列：有 token 時，`cantus tui` 不再經由 `http://` 連到別台電腦**，只印一行說明，結束代碼是 1。以前會直接送出 token。請改用 `https://`；在你信任的網路裡，可以加上旗標：`cantus tui --url http://192.168.1.20:8765 --auth-mode bearer --allow-token-over-http`。server 就在自己電腦上時，請寫 `http://127.0.0.1` 加上 port，不必加旗標。自己電腦的區網位址、電腦名稱與 `0.0.0.0` 都算別台電腦。沒有設定 token 時不受影響（[C1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#a-token-goes-over-http-to-another-computer-only-with-a-flag-c1)）。([#153])
+- **命令列：有 token 時，`cantus tui` 不再經由 `http://` 連到別台電腦**，只印一行說明，結束代碼是 1。以前會直接送出 token。請改用 `https://`；如果網路和 server 都是你自己管理的，可以加上旗標：`cantus tui --url http://192.168.1.20:8765 --auth-mode bearer --allow-token-over-http`。你的電腦有用 proxy 時，請先把 server 的位址加進 `NO_PROXY`，否則 proxy 會收到 token，做法見 [TUI 頁](docs/site/zh-tw/tui.md#another-computer-over-http)。server 就在自己電腦上時，請寫 `http://127.0.0.1` 加上 port，不必加旗標。自己電腦的區網位址、電腦名稱與 `0.0.0.0` 都算別台電腦。沒有設定 token 時不受影響（[C1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#a-token-goes-over-http-to-another-computer-only-with-a-flag-c1)）。([#153])
 - **命令列：有 token 時，網址一定要以 `http://` 或 `https://` 開頭**。`192.168.1.20:8765`、`localhost:8765` 與 `ws://` 會在啟動時被拒絕，加了旗標也一樣（[C2](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#with-a-token-the-address-has-to-begin-with-http-or-https-c2)）。([#153])
-- **命令列：網址裡的帳號密碼不能和 bearer token 一起用**。以前帳號密碼會取代 token，也沒有任何說明。請把帳號密碼拿掉，或在 server 和 `cantus tui` 都改用 `api-key`（[C3](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#a-login-in-the-address-does-not-go-with-a-bearer-token-c3)）。([#153])
+- **命令列：網址裡的帳號密碼不能和 bearer token 一起用**。以前帳號密碼會取代 token，也沒有任何說明。請把帳號密碼拿掉，或在 server 和 `cantus tui` 都改用 `api-key`；但經由 `http://` 連到別台電腦時，key 和密碼都沒有加密（[C3](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#a-login-in-the-address-does-not-go-with-a-bearer-token-c3)）。([#153])
 - **命令列：`--a` 不再是 `--auth-mode` 的縮寫**，會印出用法，結束代碼是 2。請寫完整的 `--auth-mode`（[C4](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#--a-is-no-longer-short-for---auth-mode-c4)）。([#153])
 - **Python：`IntrospectionClient`、`CantusTUI` 與 `run_tui()` 多了 `allow_token_over_http=True`**，作用和旗標相同，只接受 `True` 或 `False`。需要允許卻沒有設定時，`IntrospectionClient` 丟出 `ValueError`，`run_tui()` 印出那一行並丟出 `SystemExit(1)`，自己建立 client 的 `CantusTUI` 會印出錯誤報告，結束代碼是 1（[N1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#in-python-the-permission-is-allow_token_over_http-n1)）。([#153])
 - **Python：`IntrospectionClient` 只在建立時讀一次 token**，之後改環境變數沒有作用。請先設定變數，再建立 client；要換 token，請建立新的 client。建立時還沒有設定變數，就不會送出 token。變數後來變成不能送出的值時，請求也不再丟出 `ValueError`（[N2](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#a-client-keeps-the-token-that-it-was-made-with-n2)）。([#148])
 - **Python：不認得的 `auth_mode` 會丟出 `ValueError`**，例如 `"Bearer"` 或 `None`。以前不會送出 token，也沒有任何說明（[N3](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#an-unknown-auth_mode-raises-valueerror-n3)）。([#153])
-- **Python：同一個 `CantusTUI` 物件當掉之後，不能再執行一次**，`run()` 會馬上結束，不會再畫出畫面。以前會畫出沒有資料的畫面。請建立新的物件（[A1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#cantustui-reads-the-token-when-it-runs-and-not-again-after-a-crash-a1)）。([#148])
+- **Python：同一個 `CantusTUI` 物件當掉之後，不能再執行一次**，`run()` 會馬上結束，不會再畫出畫面。以前會畫出沒有資料的畫面。請建立新的物件（[A1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#cantustui-reads-the-token-when-it-runs-and-does-not-run-again-after-a-crash-a1)）。([#148])
 - **命令列：proxy 設定或憑證不能用時，`cantus serve` 只印一行說明，結束代碼是 1**，以前是一長串錯誤報告，結束代碼是 3。依賴 3 的腳本請修改。常見原因見 [serve 頁](docs/site/zh-tw/protocols/serve.md#proxy-or-certificates)（[S1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#cantus-serve-ends-with-status-1-when-its-settings-cannot-be-used-s1)）。([#145])
 - **Python：同樣的情況，自己用 uvicorn 執行應用程式時，丟出的是 `RuntimeError`**，錯誤報告以同一句話結尾；以前是 `httpx` 或系統的例外（[S2](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#your-own-uvicorn-gets-a-runtimeerror-s2)）。([#145])
 - **Python：LINE 與 Discord 的 token 含有不能放進 HTTP 標頭的字元時，`send()` 丟出 `ValueError`**，並說出是哪個設定。常見的是結尾看不見的換行或空白。以前多半是 `httpx.LocalProtocolError`，所以只攔截 `httpx.HTTPError` 的程式，現在也要攔截 `ValueError`。tab 與其他控制字元也會被拒絕（[S3](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#send-raises-valueerror-for-a-token-that-no-header-can-hold-s3)）。([#145])
 
 ### 🔄 變更 (Changed)
 
-- **自己電腦上的 server，`cantus tui` 一律直接連線，不經過 proxy**，不必再設定 `NO_PROXY`，proxy 設定寫錯也不會擋住它。故意讓 `127.0.0.1` 經過 proxy 的做法（例如 `ssh -D`）不再有效，請改用 `ssh -L`（[C5](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#a-server-on-your-own-computer-is-asked-directly-c5)）。([#152])
+- **自己電腦上的 server，`cantus tui` 一律直接連線，不經過 proxy**，不必再設定 `NO_PROXY`，proxy 設定寫錯也不會擋住它。故意讓 `127.0.0.1` 經過 proxy 的做法（例如 `ssh -D`）不再有效，請改用 `ssh -L`，並加上 `-o ExitOnForwardFailure=yes`，否則 port 被別的程式佔用時，token 會送給那個程式（[C5](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#a-server-on-your-own-computer-is-asked-directly-c5)）。([#152])
 - **`localhost` 現在是 `127.0.0.1`，被拒絕時才改連 `[::1]`**。server 只開在 `[::1]`，而 `127.0.0.1` 上有別的程式時，請寫 `http://[::1]:8765`；server 換到 `[::1]` 之後，請重新啟動 `cantus tui`。在 Windows 上，每次被拒絕要等 2 秒：沒有 server 時，用 `localhost` 刷新一次約 8 秒（以前約 4.5 秒），改寫 `127.0.0.1` 約 4 秒（[C6](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#localhost-means-127001-first-c6)）。([#152])
 - **當掉時的錯誤報告換了樣子**：沒有顏色，太長的訊息會截短並以 `…` 標示，看不見的字元會寫成 `\x1b` 這類代碼；CSS 寫錯時，每個錯誤用三行說明，最多列十個。做不出安全的報告時，只印一行 `cantus tui: error: the app crashed, and the report was left out because it could show the token`（[C8](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#a-crash-report-says-less-and-in-another-form-c8)）。`CantusTUI` 的子類別請改用 `self.panic()` 與 `self.exit(message=…)`；某個分頁出錯時，寫到 Textual log 的那一行只有錯誤的類型（[A2](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#what-a-subclass-prints-when-it-ends-a2)）。([#148], [#155])
 - **模型的回答因為到達輸出上限而被截斷時，`ChatModelAsHandle` 會發出 `UserWarning`**，說明回答可能不完整或是空的。以前 `Agent` 只會說 JSON 解析失敗，看不出原因。適用所有會回報截斷的供應商（`mlx` 不會回報）；回傳的文字不變。同一個警告，Python 通常只顯示一次（[M1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#gemini-and-anthropic-answer-with-other-values-m1)）。([#146])
@@ -69,18 +69,20 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **server 停止之後，佔用同一個 port 的程式會收到 token。** 請先結束 `cantus tui`，再停止 server。
 - **用 `localhost` 時，`[::1]` 上的程式仍可能收到 token**：只要這個 client 每次連 `127.0.0.1` 都被拒絕，例如 server 還沒啟動，就會這樣，而且每個新的 client 都重新算起。在 Windows 上，server 太忙時也會拒絕連線。請改寫 `127.0.0.1`。
 - **server 只開在別的位址時，`127.0.0.1` 上的程式會收到 token**，例如 server 只開在 `[::1]` 或區網位址。在 macOS 上，server 開在 `0.0.0.0` 時也可能發生。
+- **會解開 `https://` 的 proxy 看得到 token**：有些學校或公司會要你信任 proxy 的憑證，就是這種。
 - **加了 `--allow-token-over-http` 之後，同一個網路上的人和 proxy 都看得到 token**，也能用它執行每一個 tool。畫面不會提醒你已經加了這個旗標。
 - **帳號密碼打錯時，token 可能送到別的電腦**：網址裡的帳號密碼後面少了 `@` 和主機，又加了旗標時，名稱剛好和那個帳號相同的電腦會收到 token。proxy 網址這樣打錯時，那台電腦會收到原本給 proxy 的內容。
 - **網址裡有帳號密碼但沒有 token 時，仍會經由 `http://` 送出，不需要旗標**，同一個網路上的人和 proxy 都看得到。請不要這樣放密碼。
+- **token 仍可能顯示出來，或送給另一台 server**：遮蔽有例外（[C7](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#the-screen-shows--in-place-of-your-token-c7)、[C8](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#a-crash-report-says-less-and-in-another-form-c8)）；同一個程式先建立兩個 `CantusTUI(url=…)` 再執行時，一台 server 可能收到另一台的 token（[A1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#cantustui-reads-the-token-when-it-runs-and-does-not-run-again-after-a-crash-a1)）。
 
 這些沒有驗證過：在 Windows 上執行這一版的 `cantus tui` 指令（只測過 client）、x86_64 的 Linux（在 arm64 上執行過）、真的 proxy 產品、兩台真的電腦，以及作業系統真正的 proxy 設定。有些少見的情況只有自動測試，沒有用安裝好的指令執行過。
 
 其他已知行為：
 
-- **兩個 MCP adapter 還不能用。** 搭配 `mcp` 1.30.0 時，`import_mcp_server` 會以 `mcp_handshake_failed` 停止，匯出的 server 執行 `run()` 時也會失敗。0.7.2 也一樣，見 [Adapters 頁](docs/site/zh-tw/protocols/adapters.md)。([#144])
-- **`expose_as_anthropic_memory_tool` 做出來的 dict 不能交給 Anthropic API。** 以前的說明寫錯了，做法沒有改變。要讓模型讀寫 Memory，請用 `AutoMemory(...).tools`。([#144])
 - **自己寫的 Python 程式仍有這個風險**：呼叫 `main()` 或 `run_tui()`，或用 `IntrospectionClient` 連到 `https://` 網址或經過 `https://` proxy，結束時如果 TLS 計算還沒做完，極少數情況下可能會當掉。這些程式的行為沒有改變。用 `runpy` 執行 `cantus`，或從套件的 metadata 載入 `cantus` 指令來執行的程式，則和指令一樣可能直接結束。([#140])
 - **Anthropic 與 Gemini 的修正是用真的 SDK 連到本機的測試 server 確認的，沒有用真的 API key 試過。** 請求現在送得出去，但 `Agent` 預設的 prompt 沒有要求模型用 JSON 回答，真的模型可能不照格式回答。([#146])
+- **兩個 MCP adapter 還不能用。** 搭配 `mcp` 1.30.0 時，`import_mcp_server` 會以 `mcp_handshake_failed` 停止，匯出的 server 執行 `run()` 時也會失敗。0.7.2 也一樣，見 [Adapters 頁](docs/site/zh-tw/protocols/adapters.md)。([#144])
+- **`expose_as_anthropic_memory_tool` 做出來的 dict 不能交給 Anthropic API。** 以前的說明寫錯了，做法沒有改變。要讓模型讀寫 Memory，請用 `AutoMemory(...).tools`。([#144])
 
 ## 🐛 [0.7.2] - 2026-12-27
 
