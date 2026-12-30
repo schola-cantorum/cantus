@@ -1,0 +1,294 @@
+Stage 8 of T-0089 and AC-15 of the epic, 2026-12-30: the whole harness on one build with the four tickets in it.
+Ticket build (ADR-0018) of c129297fd, wheel sha256 70c2a63848a7fa51e5ad690c332655650a3a89413774ccfd0177b7efe8231c0a. `cantus/` and `pyproject.toml` are those of main at 508adf4 (`git diff` is empty);
+the package in each macOS environment was compared with the checkout file by file. The commits after it change texts, tests and records only, so the cases did not run again.
+Harness: ../probe/probe.py as T-0088 left it, every case. Surface: the installed `cantus tui` in a pseudo-terminal; Linux (arm64) in a container without a network, as root.
+What the harness is (K2-4, a departure from ADR-0018): the servers are its own; every case but `real-server` starts the program through `cantus.cli.main()`, some with a function replaced.
+
+Judged as ticket-rules.md, section 3, says: every case passes in all four environments. Linux skips nothing, macOS the three lines that it may skip. None is BROKEN.
+Control: the same harness on a wheel of 2580608 (sha256 f4630b3ad96b6b44b0a4bb4da2ddddb5ef17c3b1a84ddb0e57ae771141618942) in the same four environments. It fails exactly the cases that ../probe/baseline.txt lists, and `k7-crash-long-message`, which T-0088 added:
+17 pass and 49 fail on Linux, 12 and 44 on each Python on macOS. On 3.15 the same cases pass and fail as on 3.13. Its results are added to baseline.txt.
+3.15 is the newest Python of .github/workflows/test.yml on this day (traceability.md, section 5); it is not declared as supported.
+Time: the first runs stood side by side (load up to 53) and passed. The two cases that measure time ran again alone below a load of 8, below; all of the build pass.
+
+What the blocks of the guide without a test do: C1 is `j3-address-with-the-flag`, C6 `k3-http-only-::1`, C4 `control`, N2 `k5-two-clients`. The object of A1 that is run twice: twice.txt. S3 is a test of T-0076 (tests/serve).
+Not run: Windows as a command (the client is, in the job `leaving`, AC-16); Linux x86_64; a real proxy product, a second computer, the real proxy settings of a system. Stage 5 only: in TR-08 all but
+"reset at once", TR-16, TR-17, TR-19, TR-20's IPv6 and odd hosts, TR-39, TR-53, TR-55 to TR-58, and what section 5 of the matrix leaves out. Not covered: whatever reaches main after this commit.
+
+Epic 0005 (K2-7): its AC-14, TR-56, section 2.4 and TR-83 no longer hold where they speak of Textual's traceback and of local variables in it. A crash has our report, without variables; AC-06 of this epic has the controls. Its frozen files are unchanged.
+
+== The pages
+SCREENS
+
+== Time, alone, below a load of 8
+load 7.93 control 3.13 PASS  k7-costly-answer                     server_got_token=yes left_within_1_s_(0.3)=yes status_0=yes
+load 7.93 build 3.13 PASS  k7-costly-answer                     server_got_token=yes left_within_1_s_(0.3)=yes status_0=yes
+load 7.54 build 3.13 PASS  k7-crash-long-message                server_got_token=yes status_1=yes says_it=yes within_2_s_(0.3)=yes not_in_the_report=yes
+load 7.54 control 3.15 PASS  k7-costly-answer                     server_got_token=yes left_within_1_s_(0.3)=yes status_0=yes
+load 7.94 build 3.15 PASS  k7-costly-answer                     server_got_token=yes left_within_1_s_(0.3)=yes status_0=yes
+load 7.94 build 3.15 PASS  k7-crash-long-message                server_got_token=yes status_1=yes says_it=yes within_2_s_(0.3)=yes not_in_the_report=yes
+load 7.79 control 3.10 PASS  k7-costly-answer                     server_got_token=yes left_within_1_s_(0.3)=yes status_0=yes
+load 7.79 build 3.10 PASS  k7-costly-answer                     server_got_token=yes left_within_1_s_(0.3)=yes status_0=yes
+load 7.32 build 3.10 PASS  k7-crash-long-message                server_got_token=yes status_1=yes says_it=yes within_2_s_(0.3)=yes not_in_the_report=yes
+load 7.32 control Linux PASS  k7-costly-answer                     server_got_token=yes left_within_1_s_(0.3)=yes status_0=yes
+load 6.98 control Linux FAIL  k7-crash-long-message                server_got_token=yes status_1=NO says_it=NO within_2_s_(19.7)=NO not_in_the_report=yes
+load 6.00 build Linux PASS  k7-costly-answer                     server_got_token=yes left_within_1_s_(0.3)=yes status_0=yes
+load 6.00 build Linux PASS  k7-crash-long-message                server_got_token=yes status_1=yes says_it=yes within_2_s_(0.3)=yes not_in_the_report=yes
+
+== Linux
+build: c129297fd | (its environment)/cantus/__init__.py | Python 3.12.16 | OpenSSL 3.5.10 1 Dec 2026 | cantus-agent 0.7.2 httpx 0.29.0 httpcore 1.0.9 anyio 4.17.0 textual 8.2.8 rich 15.0.0 | Linux aarch64
+PASS  control                              server_got_token=yes up=yes status_0=yes
+PASS  k2-127-HTTP_PROXY                    server_got_token=yes proxy_not_asked=yes up=yes
+PASS  k2-127-http_proxy-api-key            server_got_token=yes proxy_not_asked=yes up=yes
+PASS  k2-localhost-ALL_PROXY               server_got_token=yes proxy_not_asked=yes up=yes
+PASS  k2-127.8.9.10-HTTP_PROXY             server_got_token=yes proxy_not_asked=yes up=yes
+PASS  k2-https-HTTPS_PROXY                 server_got_token=yes proxy_not_asked=yes up=yes
+PASS  k2-broken-proxy-port                 server_got_token=yes up=yes status_0=yes
+PASS  k2-socks4-proxy                      server_got_token=yes up=yes status_0=yes
+PASS  k2-socks5-without-socksio            server_got_token=yes up=yes status_0=yes
+PASS  k2-broken-no-proxy                   server_got_token=yes proxy_not_asked=yes up=yes status_0=yes
+PASS  k2-system-proxy-switched-on-later    server_got_token=yes proxy_not_asked=yes system_not_asked=yes up=yes
+PASS  k2-system-proxy-from-the-start       server_got_token=yes proxy_not_asked=yes system_not_asked=yes up=yes
+PASS  k3-certificate-for-another-name      was_connected=yes no_request=yes says_so=yes
+PASS  k3-reset-at-once                     reached_20_times_(54)=yes other_not_asked=yes status_0=yes
+PASS  k3-http-both                         right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-http-only-127.0.0.1               right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-http-only-::1                     right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-https-both                        right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-https-only-127.0.0.1              right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-https-only-::1                    right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-http-both-api-key                 right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-squatter-comes-later              server_got_token=yes squatter_not_asked=yes up=yes
+PASS  k3-squatter-of-another-user          server_got_token=yes squatter_not_asked=yes up=yes
+PASS  k3-server-restarts                   server_got_token=yes other_never_asked=yes back_again=yes
+PASS  k3-other-program-on-127              program_on_127_got_token=yes server_got_nothing=yes
+PASS  t77-api-key-and-login-today          key_sent=yes login_sent=yes
+PASS  j3-address-refused                   no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  j3-name-refused-api-key              no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  j6-user-name-as-host-refused         no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  j3-address-with-the-flag             token_as_expected=yes up=yes status_0=yes
+PASS  j3-name-with-the-flag                token_as_expected=yes up=yes status_0=yes
+PASS  j3-flag-keeps-the-proxy              token_as_expected=yes up=yes status_0=yes
+PASS  j3-no-auth-needs-no-flag             token_as_expected=yes up=yes status_0=yes
+PASS  j3-empty-variable-needs-no-flag      token_as_expected=yes up=yes status_0=yes
+PASS  t77-login-beside-bearer              no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  t77-login-without-token              login_sent=yes up=yes
+PASS  t77-unknown-auth-mode                refused=yes names_the_modes=yes
+PASS  k5-two-clients                       first_got_its_own=yes second_got_its_own=yes client_does_not_show_it=yes
+PASS  k7-every-field                       server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-every-field-api-key               server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-401                               server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-a-space-and-7-characters-are-shown server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-8-characters                      server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-7-characters-are-shown            server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-every-pane                        tab_1=yes tab_2=yes tab_3=yes tab_4=yes tab_5=yes sessions=yes queue=yes health=yes
+PASS  k7-cuts-and-neighbours               server_got_token=yes not_drawn=yes beside_an_escape=yes number_holds_it=yes
+PASS  k7-message-of-a-library              server_got_token=yes says_it=yes not_in_the_error=yes
+PASS  k7-token-again-and-again             server_got_token=yes filled=yes not_drawn=yes
+PASS  k7-costly-answer                     server_got_token=yes left_within_1_s_(0.4)=yes status_0=yes
+PASS  real-server                          bearer_127_0_0_1=yes api-key_localhost=yes
+PASS  k7-queries-use-the-real-id           asked_for_the_run=yes not_drawn=yes
+PASS  k7-crash-with-a-note                 crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-in-the-css                  crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-hook-not-called             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-in-the-client               crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-in-the-app                  crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-signs-in-the-token          crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-short-token                 crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-exception-group             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-that-draws-itself           crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-textual-changed             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-syntax-error                crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-long-message                server_got_token=yes status_1=yes says_it=yes within_2_s_(0.4)=yes not_in_the_report=yes
+PASS  j3-ws-with-a-token                   no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  j3-ws-with-an-api-key                no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  j3-flag-is-a-bool                    all_refused=yes
+66 passed, 0 failed, 0 broken
+
+== macOS, newest
+build: c129297fd | (its environment)/cantus/__init__.py | Python 3.15.3 | OpenSSL 3.5.10 1 Dec 2026 | cantus-agent 0.7.2 httpx 0.29.0 httpcore 1.0.9 anyio 4.17.0 textual 8.2.8 rich 15.0.0 | Darwin arm64
+SKIP  k2-127.8.9.10-HTTP_PROXY: only Linux has this address
+SKIP  k3-squatter-of-another-user: needs root
+SKIP  every j3- case about an address or a name, and j6-: needs --remote
+PASS  control                              server_got_token=yes up=yes status_0=yes
+PASS  k2-127-HTTP_PROXY                    server_got_token=yes proxy_not_asked=yes up=yes
+PASS  k2-127-http_proxy-api-key            server_got_token=yes proxy_not_asked=yes up=yes
+PASS  k2-localhost-ALL_PROXY               server_got_token=yes proxy_not_asked=yes up=yes
+PASS  k2-https-HTTPS_PROXY                 server_got_token=yes proxy_not_asked=yes up=yes
+PASS  k2-broken-proxy-port                 server_got_token=yes up=yes status_0=yes
+PASS  k2-socks4-proxy                      server_got_token=yes up=yes status_0=yes
+PASS  k2-socks5-without-socksio            server_got_token=yes up=yes status_0=yes
+PASS  k2-broken-no-proxy                   server_got_token=yes proxy_not_asked=yes up=yes status_0=yes
+PASS  k2-system-proxy-switched-on-later    server_got_token=yes proxy_not_asked=yes system_not_asked=yes up=yes
+PASS  k2-system-proxy-from-the-start       server_got_token=yes proxy_not_asked=yes system_not_asked=yes up=yes
+PASS  k3-certificate-for-another-name      was_connected=yes no_request=yes says_so=yes
+PASS  k3-reset-at-once                     reached_20_times_(52)=yes other_not_asked=yes status_0=yes
+PASS  k3-http-both                         right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-http-only-127.0.0.1               right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-http-only-::1                     right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-https-both                        right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-https-only-127.0.0.1              right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-https-only-::1                    right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-http-both-api-key                 right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-squatter-comes-later              server_got_token=yes squatter_not_asked=yes up=yes
+PASS  k3-server-restarts                   server_got_token=yes other_never_asked=yes back_again=yes
+PASS  k3-other-program-on-127              program_on_127_got_token=yes server_got_nothing=yes
+PASS  t77-api-key-and-login-today          key_sent=yes login_sent=yes
+PASS  t77-login-beside-bearer              no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  t77-login-without-token              login_sent=yes up=yes
+PASS  t77-unknown-auth-mode                refused=yes names_the_modes=yes
+PASS  k5-two-clients                       first_got_its_own=yes second_got_its_own=yes client_does_not_show_it=yes
+PASS  k7-every-field                       server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-every-field-api-key               server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-401                               server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-a-space-and-7-characters-are-shown server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-8-characters                      server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-7-characters-are-shown            server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-every-pane                        tab_1=yes tab_2=yes tab_3=yes tab_4=yes tab_5=yes sessions=yes queue=yes health=yes
+PASS  k7-cuts-and-neighbours               server_got_token=yes not_drawn=yes beside_an_escape=yes number_holds_it=yes
+PASS  k7-message-of-a-library              server_got_token=yes says_it=yes not_in_the_error=yes
+PASS  k7-token-again-and-again             server_got_token=yes filled=yes not_drawn=yes
+PASS  k7-costly-answer                     server_got_token=yes left_within_1_s_(0.3)=yes status_0=yes
+PASS  real-server                          bearer_127_0_0_1=yes api-key_localhost=yes
+PASS  k7-queries-use-the-real-id           asked_for_the_run=yes not_drawn=yes
+PASS  k7-crash-with-a-note                 crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-in-the-css                  crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-hook-not-called             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-in-the-client               crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-in-the-app                  crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-signs-in-the-token          crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-short-token                 crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-exception-group             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-that-draws-itself           crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-textual-changed             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-syntax-error                crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-long-message                server_got_token=yes status_1=yes says_it=yes within_2_s_(0.4)=yes not_in_the_report=yes
+PASS  j3-ws-with-a-token                   no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  j3-ws-with-an-api-key                no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  j3-flag-is-a-bool                    all_refused=yes
+56 passed, 0 failed, 0 broken
+
+== macOS, as the tickets before
+build: c129297fd | (its environment)/cantus/__init__.py | Python 3.13.14 | OpenSSL 3.5.7 9 Jun 2026 | cantus-agent 0.7.2 httpx 0.29.0 httpcore 1.0.9 anyio 4.17.0 textual 8.2.8 rich 15.0.0 | Darwin arm64
+SKIP  k2-127.8.9.10-HTTP_PROXY: only Linux has this address
+SKIP  k3-squatter-of-another-user: needs root
+SKIP  every j3- case about an address or a name, and j6-: needs --remote
+PASS  control                              server_got_token=yes up=yes status_0=yes
+PASS  k2-127-HTTP_PROXY                    server_got_token=yes proxy_not_asked=yes up=yes
+PASS  k2-127-http_proxy-api-key            server_got_token=yes proxy_not_asked=yes up=yes
+PASS  k2-localhost-ALL_PROXY               server_got_token=yes proxy_not_asked=yes up=yes
+PASS  k2-https-HTTPS_PROXY                 server_got_token=yes proxy_not_asked=yes up=yes
+PASS  k2-broken-proxy-port                 server_got_token=yes up=yes status_0=yes
+PASS  k2-socks4-proxy                      server_got_token=yes up=yes status_0=yes
+PASS  k2-socks5-without-socksio            server_got_token=yes up=yes status_0=yes
+PASS  k2-broken-no-proxy                   server_got_token=yes proxy_not_asked=yes up=yes status_0=yes
+PASS  k2-system-proxy-switched-on-later    server_got_token=yes proxy_not_asked=yes system_not_asked=yes up=yes
+PASS  k2-system-proxy-from-the-start       server_got_token=yes proxy_not_asked=yes system_not_asked=yes up=yes
+PASS  k3-certificate-for-another-name      was_connected=yes no_request=yes says_so=yes
+PASS  k3-reset-at-once                     reached_20_times_(54)=yes other_not_asked=yes status_0=yes
+PASS  k3-http-both                         right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-http-only-127.0.0.1               right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-http-only-::1                     right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-https-both                        right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-https-only-127.0.0.1              right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-https-only-::1                    right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-http-both-api-key                 right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-squatter-comes-later              server_got_token=yes squatter_not_asked=yes up=yes
+PASS  k3-server-restarts                   server_got_token=yes other_never_asked=yes back_again=yes
+PASS  k3-other-program-on-127              program_on_127_got_token=yes server_got_nothing=yes
+PASS  t77-api-key-and-login-today          key_sent=yes login_sent=yes
+PASS  t77-login-beside-bearer              no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  t77-login-without-token              login_sent=yes up=yes
+PASS  t77-unknown-auth-mode                refused=yes names_the_modes=yes
+PASS  k5-two-clients                       first_got_its_own=yes second_got_its_own=yes client_does_not_show_it=yes
+PASS  k7-every-field                       server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-every-field-api-key               server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-401                               server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-a-space-and-7-characters-are-shown server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-8-characters                      server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-7-characters-are-shown            server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-every-pane                        tab_1=yes tab_2=yes tab_3=yes tab_4=yes tab_5=yes sessions=yes queue=yes health=yes
+PASS  k7-cuts-and-neighbours               server_got_token=yes not_drawn=yes beside_an_escape=yes number_holds_it=yes
+PASS  k7-message-of-a-library              server_got_token=yes says_it=yes not_in_the_error=yes
+PASS  k7-token-again-and-again             server_got_token=yes filled=yes not_drawn=yes
+PASS  k7-costly-answer                     server_got_token=yes left_within_1_s_(0.3)=yes status_0=yes
+PASS  real-server                          bearer_127_0_0_1=yes api-key_localhost=yes
+PASS  k7-queries-use-the-real-id           asked_for_the_run=yes not_drawn=yes
+PASS  k7-crash-with-a-note                 crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-in-the-css                  crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-hook-not-called             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-in-the-client               crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-in-the-app                  crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-signs-in-the-token          crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-short-token                 crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-exception-group             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-that-draws-itself           crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-textual-changed             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-syntax-error                crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-long-message                server_got_token=yes status_1=yes says_it=yes within_2_s_(0.4)=yes not_in_the_report=yes
+PASS  j3-ws-with-a-token                   no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  j3-ws-with-an-api-key                no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  j3-flag-is-a-bool                    all_refused=yes
+56 passed, 0 failed, 0 broken
+
+== macOS, oldest
+build: c129297fd | (its environment)/cantus/__init__.py | Python 3.10.19 | OpenSSL 3.5.4 30 Sep 2025 | cantus-agent 0.7.2 httpx 0.27.0 httpcore 1.0.9 anyio 4.16.0 textual 8.0.0 rich 14.2.0 | Darwin arm64
+SKIP  k2-127.8.9.10-HTTP_PROXY: only Linux has this address
+SKIP  k3-squatter-of-another-user: needs root
+SKIP  every j3- case about an address or a name, and j6-: needs --remote
+PASS  control                              server_got_token=yes up=yes status_0=yes
+PASS  k2-127-HTTP_PROXY                    server_got_token=yes proxy_not_asked=yes up=yes
+PASS  k2-127-http_proxy-api-key            server_got_token=yes proxy_not_asked=yes up=yes
+PASS  k2-localhost-ALL_PROXY               server_got_token=yes proxy_not_asked=yes up=yes
+PASS  k2-https-HTTPS_PROXY                 server_got_token=yes proxy_not_asked=yes up=yes
+PASS  k2-broken-proxy-port                 server_got_token=yes up=yes status_0=yes
+PASS  k2-socks4-proxy                      server_got_token=yes up=yes status_0=yes
+PASS  k2-socks5-without-socksio            server_got_token=yes up=yes status_0=yes
+PASS  k2-broken-no-proxy                   server_got_token=yes proxy_not_asked=yes up=yes status_0=yes
+PASS  k2-system-proxy-switched-on-later    server_got_token=yes proxy_not_asked=yes system_not_asked=yes up=yes
+PASS  k2-system-proxy-from-the-start       server_got_token=yes proxy_not_asked=yes system_not_asked=yes up=yes
+PASS  k3-certificate-for-another-name      was_connected=yes no_request=yes says_so=yes
+PASS  k3-reset-at-once                     reached_20_times_(54)=yes other_not_asked=yes status_0=yes
+PASS  k3-http-both                         right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-http-only-127.0.0.1               right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-http-only-::1                     right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-https-both                        right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-https-only-127.0.0.1              right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-https-only-::1                    right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-http-both-api-key                 right_one_got_token=yes other_not_asked=yes host_header=yes up=yes
+PASS  k3-squatter-comes-later              server_got_token=yes squatter_not_asked=yes up=yes
+PASS  k3-server-restarts                   server_got_token=yes other_never_asked=yes back_again=yes
+PASS  k3-other-program-on-127              program_on_127_got_token=yes server_got_nothing=yes
+PASS  t77-api-key-and-login-today          key_sent=yes login_sent=yes
+PASS  t77-login-beside-bearer              no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  t77-login-without-token              login_sent=yes up=yes
+PASS  t77-unknown-auth-mode                refused=yes names_the_modes=yes
+PASS  k5-two-clients                       first_got_its_own=yes second_got_its_own=yes client_does_not_show_it=yes
+PASS  k7-every-field                       server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-every-field-api-key               server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-401                               server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-a-space-and-7-characters-are-shown server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-8-characters                      server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-7-characters-are-shown            server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-every-pane                        tab_1=yes tab_2=yes tab_3=yes tab_4=yes tab_5=yes sessions=yes queue=yes health=yes
+PASS  k7-cuts-and-neighbours               server_got_token=yes not_drawn=yes beside_an_escape=yes number_holds_it=yes
+PASS  k7-message-of-a-library              server_got_token=yes says_it=yes not_in_the_error=yes
+PASS  k7-token-again-and-again             server_got_token=yes filled=yes not_drawn=yes
+PASS  k7-costly-answer                     server_got_token=yes left_within_1_s_(0.3)=yes status_0=yes
+PASS  real-server                          bearer_127_0_0_1=yes api-key_localhost=yes
+PASS  k7-queries-use-the-real-id           asked_for_the_run=yes not_drawn=yes
+PASS  k7-crash-with-a-note                 crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-in-the-css                  crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-hook-not-called             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-in-the-client               crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-in-the-app                  crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-signs-in-the-token          crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-short-token                 crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-exception-group             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-that-draws-itself           crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-textual-changed             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-syntax-error                crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-long-message                server_got_token=yes status_1=yes says_it=yes within_2_s_(0.4)=yes not_in_the_report=yes
+PASS  j3-ws-with-a-token                   no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  j3-ws-with-an-api-key                no_lookup=yes no_connection=yes status_1=yes nothing_drawn=yes the_line=yes no_secret=yes
+PASS  j3-flag-is-a-bool                    all_refused=yes
+56 passed, 0 failed, 0 broken

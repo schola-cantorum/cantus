@@ -268,7 +268,7 @@ is not masked. The TUI page [lists the exceptions](../site/tui.md#when-a-server-
 
 - **No variables.** You see the kind of the error, its message and notes, the errors that led to it, and the places in the
   code with a few lines of your program. Those lines are not masked, so never write a real token into a program: set it in the
-  shell. A report with a client of your own has none either. To see a value, catch the exception and print the value yourself.
+  shell. A report with a client of your own shows no variables either. To see a value, catch the exception and print the value yourself.
 - **Masked, and written as on the screen:** your token is `***`, invisible characters are written out, such as `\x1b`,
   and there are no colours. A library that shortens a text first, through code of your own, can still leave a part of the token there,
   so read a report before you share it.
@@ -426,7 +426,8 @@ built
 
 - `CantusTUI(url=…)` makes its client when it starts to run, and reads the token then. **Two such apps that are made
   first and run later both use the token of the moment they run,** so one server gets the token of the other. Give each one a client of its
-  own, as below, or start one dashboard for each program.
+  own, with its token set before you make it, as in [N2](#a-client-keeps-the-token-that-it-was-made-with-n2), or start one dashboard
+  for each program.
 - After a crash the same object does not start again: `run()` returns at once, with status 1. 0.7.2 drew a dashboard without
   data. Make a new object. After `q` it did not start again in 0.7.2 either.
 
@@ -497,7 +498,8 @@ async def reply(channel, message):
 
 It warns once and connects without the proxy. A few addresses that worked in 0.7.2 are passed over now: with a `?`, a `#`
 or an `@` behind the host and the port, with a percent sign in the host (`127%2E0.0.1`), or with zeros in front of the
-port that make it longer than five digits. If you need the proxy, write its address as `http://`, the host, `:` and the port, with nothing behind.
+port that make it longer than five digits. If you need the proxy, write its address as `http://`, a login if it needs one, the host, `:` and the port, with nothing
+behind the port.
 
 When no access token can be fetched, because Google cannot be reached or the key cannot sign, you get a `TransportError` that names the kind of
 the cause only. Some of these were a `ValueError` before.

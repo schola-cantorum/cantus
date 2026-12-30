@@ -483,8 +483,8 @@ def test_the_other_ways_out_of_a_token_are_told_where_they_begin(page: str) -> N
 
 
 _SAID_SINCE_T_0089 = {
-    "docs/site/tui.md": ["somebody may have received your token: set a new one", "in version 0.7.2 `ws://` sends the token without encryption", "One server can then get the token of the other", "cancelled in the moment in which it connects does not count", "nothing on the screen says that the flag is on", "also when the address has no host"],
-    "docs/site/zh-tw/tui.md": ["token 可能已經被別人收到，請換一個新的", "在 0.7.2，`ws://` 會在沒有加密的情況下送出 token", "一台 server 可能收到另一台的 token", "請求在連上的瞬間被取消時不算", "畫面不會顯示這個旗標已經打開", "網址漏寫主機時也一樣"],
+    "docs/site/tui.md": ["somebody may have received your token: set a new one", "in version 0.7.2 `ws://` sends the token without encryption", "One server can then get the token of the other", "cancelled in the moment in which it connects does not count", "nothing on the screen says that the flag is on", "also when the address has no host", "or without the first `127.0.0.1`, `ssh` goes on"],
+    "docs/site/zh-tw/tui.md": ["token 可能已經被別人收到，請換一個新的", "在 0.7.2，`ws://` 會在沒有加密的情況下送出 token", "一台 server 可能收到另一台的 token", "請求在連上的瞬間被取消時不算", "畫面不會顯示這個旗標已經打開", "網址漏寫主機時也一樣", "少了最前面的 `127.0.0.1`"],
     "docs/site/quickstart-desktop.md": ["press `q` here first, then stop the tunnel and the server"],
     "docs/quickstart-desktop.md": ["press `q` here first, then stop the tunnel and the server"],
     "docs/site/zh-tw/quickstart-desktop.md": ["請先在這裡按 `q` 離開，再停止 tunnel 與伺服器"],

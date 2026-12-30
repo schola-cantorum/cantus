@@ -60,3 +60,12 @@ Five fresh `harness-reviewer` contexts on `c129297` (diff against `508adf4`), 20
 | B-1 (P1) | `ExitOnForwardFailure=yes` alone does not help: without the address `ssh` binds `[::1]` and goes on | right, measured (`ssh_forward.txt`); the whole command stands at all four places, and tests hold it |
 | B-2 (P1) | The reading of two reopening conditions was not true to the guide's text | fixed: the guide names no proxy's address any more; the reading about a login is put to the user with the merge |
 | B-3 to B-10 | Neighbouring sentences; tokens in examples; the teacher's paragraph; a tunnel is a public one; three tests too weak | fixed |
+
+**Third** (L), on the texts and tests of `ce1a38c..9e530df`: no P0, 1 P1, 4 P2.
+
+| ID | Finding | Disposition |
+|---|---|---|
+| L-1 (P1) | A1 leads to its own example, which gives two apps the same token | fixed with the reviewer's words: it leads to N2 |
+| L-2 to L-4 | Three sentences whose neighbours had changed | fixed with the reviewer's words |
+| L-5 | `ssh` with the address and without the option was not tried | tried: it goes on (`ssh_forward.txt`) |
+

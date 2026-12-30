@@ -8,7 +8,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 > **0.7.3 是含破壞性變更的 patch release。** `cantus tui` 不再把 token 經由 `http://` 送到別台電腦，除非你明確允許；server 送回來的 token 會顯示成 `***`，當掉時的錯誤報告也不再印出變數。使用 `cantus.tui` Python API、`cantus serve` 的結束代碼或 channel 的 `send()` 的程式，可能要改。要改什麼，請看 [`MIGRATION_v0.7.2_to_v0.7.3.md`](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md)。
 >
-> **給老師：** 如果你用 `cantus tui` 看教室裡另一台電腦上的 server，網址是 `http://` 開頭，而且有設 token，升級後要在指令最後加上 `--allow-token-over-http`，不然它不會連線。只在你自己管理的網路這樣做；電腦有用 proxy 時，請先把 server 的位址加進 `NO_PROXY`。加了之後，同一個網路上的人仍然可能看到 token，拿到的人也能執行 server 上的每一個 tool，所以能用 `https://` 就用 `https://`。另外，0.7.3 是支援 Python 3.10 和 3.11 的最後一版，新的專案請用 3.13。
+> **給老師：** 如果你用 `cantus tui` 看教室裡另一台電腦上的 server，網址是 `http://` 開頭，而且有設 token，升級後要在指令最後加上 `--allow-token-over-http`，不然它不會連線。只在你自己管理的網路這樣做；電腦有用 proxy 時，請先把 server 的位址加進 `NO_PROXY`。加了這個旗標之後，同一個網路上的人仍然可能看到 token，拿到的人也能執行 server 上的每一個 tool，所以能用 `https://` 就用 `https://`。另外，0.7.3 是支援 Python 3.10 和 3.11 的最後一版，新的專案請用 3.13。
 >
 > `~=0.7.0`、`>=0.7` 這類版本條件允許升級到這一版。想繼續使用 0.7.2，請指定完整版本號：`pip install "cantus-agent[tui]==0.7.2"`（uv 環境用 `uv pip install "cantus-agent[tui]==0.7.2"`）。但在 0.7.2，proxy 或電腦上別的程式可能收到 token，畫面上也可能出現 token，請先看 TUI 頁的 [token 警告](docs/site/zh-tw/tui.md#三種認證模式)。`cantus serve` 與 channel 也有安全性修正，見下面的「安全性」。
 >

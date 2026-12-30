@@ -13,6 +13,7 @@ try:
     for name, args in {
         "-L P:127.0.0.1:P": ["-L", f"{taken}:127.0.0.1:{taken}"],
         "ExitOnForwardFailure, -L P:127.0.0.1:P": ["-o", "ExitOnForwardFailure=yes", "-L", f"{taken}:127.0.0.1:{taken}"],
+        "-L 127.0.0.1:P:127.0.0.1:P": ["-L", f"127.0.0.1:{taken}:127.0.0.1:{taken}"],
         "ExitOnForwardFailure, -L 127.0.0.1:P:127.0.0.1:P": ["-o", "ExitOnForwardFailure=yes", "-L", f"127.0.0.1:{taken}:127.0.0.1:{taken}"],
     }.items():
         r = subprocess.run(["ssh", "-F", "none", "-i", str(here / "me"), "-o", "IdentitiesOnly=yes", "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-o", "LogLevel=INFO", "-p", str(port), *args, f"{getpass.getuser()}@127.0.0.1", "echo LOGGED-IN"], capture_output=True, text=True, timeout=20)

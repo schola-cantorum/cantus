@@ -1,0 +1,20 @@
+commit v0.7.2-33-g9e530dfaf, darwin, Python 3.13.14, textual 8.2.8, rich 14.2.0
+
+caught       row 18a        no form with the backslash doubled only (1 failed, 174 deselected)
+             E assert 'unexpected "...'456789" here' == 'unexpected "***" here'
+caught       row 18b        a message is masked only after its tags are out (1 failed, 186 deselected)
+             E assert ('***' in "Expected rule or selector (found 'tok0123456789abc: red').; Did you forget a semicolon at the end of a line?")
+caught       row 18c        the place has no mask (1 failed, 186 deselected)
+             E AssertionError: assert 'some.py in X...4138e47…:1:13' == 'some.py in X...YYYYYYY…:1:13'
+caught       row 18c        the place has no limit (1 failed, 186 deselected)
+             E AssertionError: assert 'some.py in X...YYYYYYYY:1:13' == 'some.py in X...YYYYYYY…:1:13'
+caught       row 18f        the host is `url.host` (12 failed, 4 passed, 436 deselected)
+             E AssertionError: assert (True and (1, ['GET /he...cf7\r\n\r\n']) == (0, [])
+
+The same tests without a change:
+control      tests/tui/test_masked.py -k 'between_double_quotes' (1 passed, 174 deselected)
+control      tests/tui/test_crash_report.py -k 'tag_in_it' (1 passed, 186 deselected)
+control      tests/tui/test_crash_report.py -k 'masked_and_then_cut' (1 passed, 186 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'decides_where' (16 passed, 436 deselected)
+
+5 of 5 caught, 4 of 4 controls pass
