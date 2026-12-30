@@ -35,11 +35,16 @@ have received your token. Set a new one at the server and in the terminal of the
 says how to avoid these:
 
 - **A server that has stopped.** A program that takes its port gets the token. cantus cannot tell a server from
-  another program. Leave the dashboard before you stop the server.
+  another program. Leave the dashboard before you stop or restart the server or a bot. The address of a server on another
+  computer can belong to a different computer later, and a program there with the same port gets the token too: leave the
+  dashboard before the server goes.
+- **`ssh -L`.** On a computer that other people use as well, another program can hold the port at the far end and get the
+  token. When `ssh` ends by itself, a program that takes the port on your own computer gets it. See
+  [C5](#a-server-on-your-own-computer-is-asked-directly-c5).
 - **`localhost` and `[::1]`.** With `localhost`, a program that listens on `[::1]` gets the token as long as every
   attempt of this client at `127.0.0.1` was refused, for example because the server has not started. Each new client
   begins anew, so Python code that makes a client for each request has no protection. On Windows a server that is too
-  busy refuses as well. Write `127.0.0.1`.
+  busy refuses as well, and somebody can make it busy on purpose. Write `127.0.0.1`.
 - **Another program on `127.0.0.1`.** When your server listens elsewhere only, on `[::1]` or on the computer's address
   in the network, a program on `127.0.0.1` with the same port gets the token. On macOS that can happen beside a server
   on `0.0.0.0` too.
@@ -94,7 +99,8 @@ draws nothing and exits with status 1. It connects to nobody. 0.7.2 sent the tok
 - **When you run the network and the server yourself,** such as a teacher in the classroom, you can add the flag. If your computer uses a proxy,
   first add the server's address to `NO_PROXY`, or the proxy gets the token: the
   [TUI page](../site/tui.md#another-computer-over-http) says how. Use a token that you use for nothing else, and replace it after the
-  class. Do not put the flag into an alias, where you forget it:
+  class. Leave the dashboard before the server goes. Do not put the flag into an alias, where you forget it: in another
+  network the same address can be another computer. The command:
 
 <!-- guide:exempt: needs a server on another computer, and draws on your terminal -->
 ```bash
@@ -228,7 +234,9 @@ If you used a proxy for your own address on purpose, such as `ssh -D` to reach a
 it is passed over, and no option brings it back. To reach a server at the other end of `ssh`, forward its port with
 `ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1:8765 you@machine` and open `http://127.0.0.1:8765`. The option and the
 first `127.0.0.1` make `ssh` stop when another program already has `127.0.0.1` with that port. Without one of them `ssh` only warns, and that
-program gets your token. Leave the dashboard before you close `ssh`.
+program gets your token. Do this only with a computer that nobody else uses. Leave the dashboard before you close `ssh`, and at once
+when Health shows `down`, because `ssh` can end by itself. The dashboard refreshes by itself, so if you are not sure whether the token was
+sent, set a new one.
 
 ### `localhost` means `127.0.0.1` first (C6)
 

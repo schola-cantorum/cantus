@@ -141,6 +141,8 @@ python bot.py
 
 按一次 Ctrl-C 就能停掉 bot。如果 `answer()` 還在執行，bot 會等它做完，等的時候不會印出任何訊息；那則訊息不會有回覆，還在 queue 裡的訊息也不會有。
 
+如果 `cantus tui` 還開著，停掉或重新啟動 bot 之前，請先在那裡按 `q` 離開。bot 沒有在跑的時候，別的程式可能佔用它的 port，`cantus tui` 就會把 token 送給那個程式。
+
 啟動後，bot 在 Discord client 上會從 offline 變成 online。連線成功時 cantus 不會印任何訊息；bot token 或 intent 設定錯誤時，會印出關閉代碼（見[常見坑](#_7-常見坑)）。
 
 token 保護的是 server 的路由，例如 `/introspection`、dashboard 和[文件路由](../protocols/serve.md#documentation-routes)。echo bot 不需要從外面連到這些路由，所以不要為它開 tunnel，不用的時候也請把 bot 停掉。
@@ -173,4 +175,5 @@ token 保護的是 server 的路由，例如 `/introspection`、dashboard 和[�
 ## 下一步
 
 - 讓你自己的 agent 來寫回覆：在 `answer()` 裡呼叫它。怎麼做一個 agent，見[組 Agent](../quickstart-agent.md)；那一頁有一個函式也叫 `answer`，請把其中一個改名。bot 一次只處理一則訊息，所以 agent 慢的話，下一個人就要等。
+- 你不會交給陌生人使用的 Tool，就不要給這個 agent。能傳訊息給 bot 的人，決定了 agent 會讀到什麼，也可能用話術讓它使用手上的 Tool。所以，會讀你自己的檔案、會刪除東西或會花錢的 Tool，都不要放。
 - 接 LINE 或 Telegram：看 [LINE cookbook](./line.md) 與 [Telegram](./telegram.md)。

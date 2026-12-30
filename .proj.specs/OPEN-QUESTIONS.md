@@ -1317,7 +1317,7 @@ review covers the diff since the last tag and does not mention open questions.
 ## OQ-027 — Where does the work on who receives the credential of `cantus tui` go (K2, K3, K4, K7)?
 
 **Deferred on:** 2026-12-23
-**Status:** resolved (2026-12-30) by epic `0006-token-recipient`; the 17 risks below were accepted by the user, and the terms below stay in force. Six chains found at the close-out (N1 to N6, `.proj.specs/0006-token-recipient/review/chain-analysis.md`) wait for the user's answer.
+**Status:** resolved (2026-12-30) by epic `0006-token-recipient`; the 23 risks below were accepted by the user, and the terms below stay in force. 18 to 23 are the six chains found at the close-out (N1 to N6, `.proj.specs/0006-token-recipient/review/chain-analysis.md`).
 
 **Resolution.** K2 and J1 ended, J2 while the server is up, K3 and K7 for the greatest part (what is left: risks 2, 3, 5 and 6), J3 but for the flag, K5 in Python for clients. K4 stands as a risk. From 0.7.3 on:
 
@@ -1350,6 +1350,15 @@ review covers the diff since the last tag and does not mention open questions.
 | 15 | A later Textual 8.x could hand a report of its own with variables to `panic()` or `exit(message=…)`, or print it through another console, a callback or a thread; cantus would let it through. 8.2.8 does the first already when its keyboard thread fails, without variables. 0.7.3 is the last release for Python 3.10 and 3.11. The committee: named, not built, 3 to 2 | point 8, 2026-12-30 | a new Textual 8.x, by the weekly test |
 | 16 | A tool that prints the variables of a Python frame can show the password of `http://user:12345` | point 4, 2026-12-30 | as 9 |
 | 17 | A report with hundreds of exceptions takes seconds; a circle of causes in a worker never ends, in Textual itself | 2026-12-30 (#155) | the number of exceptions gets a limit |
+| 18 | N1: the address of a class server, or its name, belongs to another computer later; a program there with the same port gets the token from a dashboard that is still open, or started with the old address | 2026-12-30 (T-0100) | as 1, or as 4 |
+| 19 | N2: `ssh -L`. On a computer that others use as well, whoever holds the port at the far end gets the token; when `ssh` ends, whoever takes the port on this computer | 2026-12-30 (T-0100) | a class reaches a computer that several people use by `ssh`, or a page recommends `ssh -L` for one |
+| 20 | N3: while a bot restarts its port is free, and a program that takes it gets the token from an open dashboard | 2026-12-30 (T-0100) | as 1, or a page shows a bot that restarts by itself |
+| 21 | N4: on Windows somebody can keep a server busy on purpose, so that it refuses; then risk 2 | 2026-12-30 (T-0100) | as 2 |
+| 22 | N5: a proxy that opens `https://`, whose certificate cantus was made to trust, reads the token | 2026-12-30 (T-0100) | the pages no longer say so, or a page tells how to make cantus trust such a certificate |
+| 23 | N6: lines of source in a crash report are not masked, so a token written into the student's own program is in it | 2026-12-30 (T-0100) | as 7, or the page no longer says to read a report before sharing it |
+
+**18 to 23.** The coordinating session asked on 2026-12-30, among other points: 「接受六種剩下的風險，其中四種開 T-0100 寫進頁面。」, with 「都照建議嗎？」 at the end. Answer: 「都照建議」. The six were described to the user in the zh-TW part of the chain analysis; the column "Reopens when" was not shown.
+The user was also asked whether anybody in a class reaches a shared computer by `ssh`, and told that silence is taken as no. They did not speak of it, so 19 rests on that reading. T-0100 wrote 18 to 21 into the TUI page, the guide and the CHANGELOG, and 20 into the bot pages; 22 and 23 stood on the TUI page and in the guide already.
 
 **Read at the writing of the 0.7.3 guide** (2026-12-30, T-0089, stage 7): its entry C3 shows `http://student:secret@127.0.0.1:8765` as Python code that is refused, and allows a login with `api-key` when something in front of the server needs it. By the letter that meets "a page shows a login in `--url`" (9, 16). Looked at again: nothing about the two risks changed, because no address of that kind is recommended and what is sent is what was accepted. The user was told with the merge of T-0089 (#156, 2026-12-30): 「要接受這三件事，並核准在 CI 全綠後合入 PR 156（head `2f62c43`）嗎？」, the second of the three being that an example of a login in the address now stands in the guide and that the acceptance
 stays. Answer: 「核准合入並全部接受」. The first of the three was the second half of risk 5. The user was also told that point 5 of the ten had said too much (risk 9). No page shows a proxy's address (13). Beside the table: a proxy whose certificate cantus was made to trust (`SSL_CERT_FILE`, `SSL_CERT_DIR`) reads the token over `https://` as well; the spec's table of secrets has it, and the pages, the guide and the CHANGELOG say it.

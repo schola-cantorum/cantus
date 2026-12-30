@@ -133,6 +133,8 @@ python bot.py
 
 按一次 Ctrl-C 就能停掉 bot。如果 `answer()` 還在執行，bot 會等它做完，等的時候不會印出任何訊息；那則訊息不會有回覆，還在 queue 裡的訊息也不會有。
 
+如果 `cantus tui` 還開著，停掉或重新啟動 bot 之前，請先在那裡按 `q` 離開。bot 沒有在跑的時候，別的程式可能佔用它的 port，`cantus tui` 就會把 token 送給那個程式。
+
 bearer auth 管不到 `POST /channels/telegram`：這個路由自己檢查 `X-Telegram-Bot-Api-Secret-Token` header。server 的其他路由則會受到保護：`/introspection`、dashboard 和[文件路由](../protocols/serve.md#documentation-routes)。如果你在 `app` 上加了自己的路由，請加上 `dependencies=[Depends(require_auth)]`（`Depends` 來自 `fastapi`，`require_auth` 來自 `cantus.serve`），因為 tunnel 也會公開那個路由。
 
 ## 5. 用 `curl` 自我測試
@@ -186,6 +188,14 @@ curl "https://api.telegram.org/bot${BOT_TOKEN}/deleteWebhook"
 
 打開 Telegram App，對 `@<your_bot_username>` 發一則訊息，幾秒內應該就會收到 `echo: <你剛剛打的字>`。接著把 `answer()` 改成你自己的，每次改完都要重新啟動 bot。
 
+tunnel 連到的是那個 port，不是你的 bot。bot 沒有在跑的時候，如果別的程式佔用了那個 port，從網際網路就連得到它，它也會收到傳給 bot 的訊息和你的 `secret_token`。所以：
+
+- **這台電腦也有別人在用：** 每次重新啟動 bot 之前，先關掉 tunnel，等 bot 準備好再打開。新的 tunnel 會有新的網址，所以要重做第 7 步。
+- **這台電腦只有你在用：** 如果馬上就會重新啟動 bot，可以讓 tunnel 開著。這時風險比較小，但仍然存在。
+- **bot 沒有順利啟動，或你要停止工作了：** 關掉 tunnel。
+
+想少重啟幾次，可以讓 bot 繼續跑，另外開一個終端機，在那裡設好第 2 步和第 4 步的變數，再照第 4 步單獨試新的 `answer()`。
+
 ## 9. 常見地雷
 
 - **`setWebhook` 回報和 HTTPS 或 SSL 有關的錯誤**：Telegram 規定 webhook 一定要走 HTTPS。Cloudflare Tunnel 預設就是 HTTPS，所以這通常代表你不小心把 URL 填成了 `http://...`。
@@ -196,4 +206,5 @@ curl "https://api.telegram.org/bot${BOT_TOKEN}/deleteWebhook"
 ## 下一步
 
 - 讓你自己的 agent 來寫回覆：在 `answer()` 裡呼叫它。怎麼做一個 agent，見[組 Agent](../quickstart-agent.md)；那一頁有一個函式也叫 `answer`，請把其中一個改名。bot 一次只處理一則訊息，所以 agent 慢的話，下一個人就要等。
+- 你不會交給陌生人使用的 Tool，就不要給這個 agent。能傳訊息給 bot 的人，決定了 agent 會讀到什麼，也可能用話術讓它使用手上的 Tool。所以，會讀你自己的檔案、會刪除東西或會花錢的 Tool，都不要放。
 - 接 LINE：[LINE cookbook](./line.md)。

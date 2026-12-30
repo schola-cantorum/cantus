@@ -1,0 +1,32 @@
+The new tests on the pages of main 2946f60 (red):
+FAILED tests/docs/test_tui_page.py::test_the_page_explains_a_token_over_http[docs/site/tui.md]
+FAILED tests/docs/test_tui_page.py::test_the_page_explains_a_token_over_http[docs/site/zh-tw/tui.md]
+FAILED tests/docs/test_channel_pages.py::test_the_page_says_what_to_leave_before_a_restart[line-en]
+FAILED tests/docs/test_channel_pages.py::test_the_page_says_what_to_leave_before_a_restart[line-zh-tw]
+FAILED tests/docs/test_channel_pages.py::test_the_page_says_what_to_leave_before_a_restart[telegram-en]
+FAILED tests/docs/test_channel_pages.py::test_the_page_says_what_to_leave_before_a_restart[telegram-zh-tw]
+FAILED tests/docs/test_channel_pages.py::test_the_page_says_what_to_leave_before_a_restart[discord-en]
+FAILED tests/docs/test_channel_pages.py::test_the_page_says_what_to_leave_before_a_restart[discord-zh-tw]
+FAILED tests/docs/test_channel_pages.py::test_the_page_says_which_tools_the_agent_of_a_bot_gets[line-en]
+FAILED tests/docs/test_channel_pages.py::test_the_page_says_which_tools_the_agent_of_a_bot_gets[line-zh-tw]
+FAILED tests/docs/test_channel_pages.py::test_the_page_says_which_tools_the_agent_of_a_bot_gets[telegram-en]
+FAILED tests/docs/test_channel_pages.py::test_the_page_says_which_tools_the_agent_of_a_bot_gets[telegram-zh-tw]
+FAILED tests/docs/test_channel_pages.py::test_the_page_says_which_tools_the_agent_of_a_bot_gets[discord-en]
+FAILED tests/docs/test_channel_pages.py::test_the_page_says_which_tools_the_agent_of_a_bot_gets[discord-zh-tw]
+FAILED tests/docs/test_serve_reference.py::test_every_command_that_forwards_a_port_is_the_safe_form
+FAILED tests/docs/test_release_records.py::test_the_record_names_every_risk_that_stays[CHANGELOG.md-N1: the address changes hands]
+FAILED tests/docs/test_release_records.py::test_the_record_names_every_risk_that_stays[CHANGELOG.md-N2: ssh -L]
+FAILED tests/docs/test_release_records.py::test_the_record_names_every_risk_that_stays[CHANGELOG.md-N3: a restart]
+FAILED tests/docs/test_release_records.py::test_the_record_names_every_risk_that_stays[CHANGELOG.md-N4: a busy server on Windows]
+FAILED tests/docs/test_release_records.py::test_the_record_names_every_risk_that_stays[MIGRATION_v0.7.2_to_v0.7.3.md-N1: the address changes hands]
+FAILED tests/docs/test_release_records.py::test_the_record_names_every_risk_that_stays[MIGRATION_v0.7.2_to_v0.7.3.md-N2: ssh -L]
+FAILED tests/docs/test_release_records.py::test_the_record_names_every_risk_that_stays[MIGRATION_v0.7.2_to_v0.7.3.md-N3: a restart]
+FAILED tests/docs/test_release_records.py::test_the_record_names_every_risk_that_stays[MIGRATION_v0.7.2_to_v0.7.3.md-N4: a busy server on Windows]
+23 failed, 26 passed, 269 deselected
+
+Mutation: the sentence on closing the tunnel put on the Discord pages (row 2's guard):
+E   AssertionError: this bot has none
+E   AssertionError: this bot has none
+FAILED tests/docs/test_channel_pages.py::test_the_page_says_what_to_leave_before_a_restart[discord-en]
+FAILED tests/docs/test_channel_pages.py::test_the_page_says_what_to_leave_before_a_restart[discord-zh-tw]
+2 failed, 4 passed, 78 deselected

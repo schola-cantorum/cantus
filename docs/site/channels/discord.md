@@ -141,6 +141,8 @@ It is ready when it prints `Uvicorn running on http://127.0.0.1:8765`. `bot.py` 
 
 Press Ctrl-C once to stop the bot. If `answer()` is still at work, the bot waits for it to end, without saying so. That message gets no reply, and neither do the ones still in the queue.
 
+If `cantus tui` is open, press `q` there before you stop or restart the bot. While the bot is down, another program can take its port, and `cantus tui` would send the token to that program.
+
 Once it starts, the bot flips from offline to online in your Discord client. cantus prints nothing when that works; if the bot token or the intent is wrong, it prints the close code (see [Common pitfalls](#_7-common-pitfalls)).
 
 The token protects the server's routes, such as `/introspection`, the dashboard and the [documentation routes](../protocols/serve.md#documentation-routes). An echo bot does not need them from outside, so do not open a tunnel for it, and stop the bot when you are not using it.
@@ -173,4 +175,5 @@ If you want commands without all this, let `answer()` look for a text such as `!
 ## Next steps
 
 - Let your own agent write the reply: call it in `answer()`. [Build an agent](../quickstart-agent.md) shows how to make one; that page has a function that is also called `answer`, so rename one of the two. The bot answers one message at a time, so a slow agent makes the next user wait.
+- Give that agent no Tool that you would not hand to a stranger. Whoever may write to the bot decides what the agent reads, and can try to talk it into using its Tools. So leave out a Tool that reads your own files, deletes something or costs money.
 - Connect LINE or Telegram: see the [LINE cookbook](./line.md) and [Telegram](./telegram.md).

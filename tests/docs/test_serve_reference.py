@@ -93,6 +93,21 @@ def test_the_quickstart_names_every_option_of_cantus_serve(page) -> None:
 
 # --- the final sweep: TR-66's statements, in the wordings the pages used ------------------
 
+_FORWARDS = re.compile(r"`(ssh [^`]*-L \S[^`]*)`")
+_SAFE_FORWARD = re.compile(r"ssh -o ExitOnForwardFailure=yes -L 127\.0\.0\.1:\d+:127\.0\.0\.1:\d+ \S+")
+
+
+def test_every_command_that_forwards_a_port_is_the_safe_form() -> None:
+    """T-0100. Without the option, or without the first address, ``ssh`` goes on when another program has the port."""
+    records = [ROOT / "CHANGELOG.md", ROOT / "docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md"]
+    pages = [path for path in SITE.rglob("*.md") if ".vitepress" not in path.parts]
+    found = {path.relative_to(ROOT).as_posix(): _FORWARDS.findall(path.read_text(encoding="utf-8")) for path in [*pages, *records]}
+
+    named = ["CHANGELOG.md", "docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md", *(f"docs/site/{page}" for page in ("tui.md", "zh-tw/tui.md", "protocols/serve.md", "zh-tw/protocols/serve.md"))]
+    assert [name for name in named if not found[name]] == []
+    assert [command for commands in found.values() for command in commands if not _SAFE_FORWARD.fullmatch(command)] == []
+
+
 _SWEPT = [
     "protocols/serve.md",
     "tui.md",

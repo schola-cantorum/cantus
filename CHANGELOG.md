@@ -66,8 +66,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 `cantus tui` 的 token 仍有這些風險，避免的方法見 [TUI 頁](docs/site/zh-tw/tui.md#三種認證模式)與[升級指南](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md)的「What stays a risk」：
 
-- **server 停止之後，佔用同一個 port 的程式會收到 token。** 請先結束 `cantus tui`，再停止 server。
-- **用 `localhost` 時，`[::1]` 上的程式仍可能收到 token**：只要這個 client 每次連 `127.0.0.1` 都被拒絕，例如 server 還沒啟動，就會這樣，而且每個新的 client 都重新算起。在 Windows 上，server 太忙時也會拒絕連線。請改寫 `127.0.0.1`。
+- **server 停止之後，佔用同一個 port 的程式會收到 token。** 請先結束 `cantus tui`，再停止或重新啟動 server 或 bot。server 在別台電腦上時，它的 IP 位址之後可能換成另一台電腦在用，那裡的程式也可能收到，所以 server 離開之前就要結束 `cantus tui`。
+- **用 `ssh -L` 連遠端電腦時，佔用 port 的程式會收到 token**：遠端電腦有別人在用時，可能是那裡的程式；`ssh` 自己斷線之後，可能是這台電腦上的程式。請只連沒有別人在用的電腦；Health 顯示 `down` 時，馬上結束 `cantus tui`；不確定 token 有沒有送出時，請換一個新的。
+- **用 `localhost` 時，`[::1]` 上的程式仍可能收到 token**：只要這個 client 每次連 `127.0.0.1` 都被拒絕，例如 server 還沒啟動，就會這樣，而且每個新的 client 都重新算起。在 Windows 上，server 太忙時也會拒絕連線，而這也可能是有人故意造成的。請改寫 `127.0.0.1`。
 - **server 只開在別的位址時，`127.0.0.1` 上的程式會收到 token**，例如 server 只開在 `[::1]` 或區網位址。在 macOS 上，server 開在 `0.0.0.0` 時也可能發生。
 - **會解開 `https://` 的 proxy 看得到 token**：有些學校或公司會要你信任 proxy 的憑證，就是這種。
 - **加了 `--allow-token-over-http` 之後，同一個網路上的人和 proxy 都看得到 token**，也能用它執行每一個 tool。畫面不會提醒你已經加了這個旗標。

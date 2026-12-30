@@ -293,6 +293,10 @@ def test_the_guide_names_every_item_of_tr_72(item: str) -> None:
 RISKS_0_7_3 = {
     "CHANGELOG.md": {
         "K4": ["**server 停止之後，佔用同一個 port 的程式會收到 token。**"],
+        "N1: the address changes hands": ["它的 IP 位址之後可能換成另一台電腦在用", "server 離開之前就要結束 `cantus tui`"],
+        "N2: ssh -L": ["**用 `ssh -L` 連遠端電腦時，佔用 port 的程式會收到 token**", "遠端電腦有別人在用", "自己斷線", "馬上結束 `cantus tui`"],
+        "N3: a restart": ["先結束 `cantus tui`，再停止或重新啟動 server 或 bot"],
+        "N4: a busy server on Windows": ["server 太忙時也會拒絕連線，而這也可能是有人故意造成的"],
         "localhost, for each client anew": ["**用 `localhost` 時，`[::1]` 上的程式仍可能收到 token**", "每個新的 client 都重新算起"],
         "the server listens elsewhere": ["**server 只開在別的位址時，`127.0.0.1` 上的程式會收到 token**", "macOS"],
         "the flag": ["**加了 `--allow-token-over-http` 之後，同一個網路上的人和 proxy 都看得到 token**", "執行每一個 tool", "畫面不會提醒你"],
@@ -304,6 +308,10 @@ RISKS_0_7_3 = {
     },
     GUIDE_0_7_3.name: {
         "K4": ["**A server that has stopped.** A program that takes its port gets the token."],
+        "N1: the address changes hands": ["can belong to a different computer later", "leave the dashboard before the server goes"],
+        "N2: ssh -L": ["**`ssh -L`.** On a computer that other people use as well", "When `ssh` ends by itself"],
+        "N3: a restart": ["Leave the dashboard before you stop or restart the server or a bot"],
+        "N4: a busy server on Windows": ["somebody can make it busy on purpose"],
         "localhost, for each client anew": ["a program that listens on `[::1]` gets the token as long as", "Each new client begins anew"],
         "the server listens elsewhere": ["**Another program on `127.0.0.1`.** When your server listens elsewhere only", "macOS"],
         "the flag": ["**The flag.** With `--allow-token-over-http` everyone on the way can read the token", "run every tool", "Nothing on the screen says that the flag is on"],

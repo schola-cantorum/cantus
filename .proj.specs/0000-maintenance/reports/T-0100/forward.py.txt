@@ -1,0 +1,57 @@
+"""T-0100: the ssh command of the serve page's table, run on one computer. Loopback only.
+
+usage, from the repository root, on macOS or Linux with OpenSSH: .venv/bin/python <this file> (kept as .txt so that no tool takes it for code of the project)
+"""
+import getpass, os, pathlib, re, socket, subprocess, sys, tempfile, time
+import httpx
+for name in list(os.environ):
+    if name.lower().endswith("_proxy") or name.startswith("CANTUS_SERVE_"):
+        del os.environ[name]
+
+ROW = next(l for l in pathlib.Path("docs/site/protocols/serve.md").read_text(encoding="utf-8").splitlines() if "local port forwarding to another port" in l)
+COMMAND = re.search(r"`(ssh [^`]+)`", ROW)[1]
+ORIGIN = re.search(r'allowed_origins=\["([^"]+)"\]', ROW)[1]
+
+def free():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0)); return s.getsockname()[1]
+
+def up(port):
+    for _ in range(100):
+        with socket.socket() as s:
+            if s.connect_ex(("127.0.0.1", port)) == 0: return
+        time.sleep(0.1)
+    raise SystemExit(f"nothing on {port}")
+
+APP = "import sys,uvicorn\nfrom cantus import Registry\nfrom cantus.config import Settings\nfrom cantus.serve import serve\nport,*origins=sys.argv[1:]\nuvicorn.run(serve(Registry(),settings=Settings(allowed_origins=origins)),port=int(port),log_level='error')\n"
+with tempfile.TemporaryDirectory() as folder:
+    here, sshd_port, far, near = pathlib.Path(folder), free(), free(), free()
+    for key in ("host", "me"):
+        subprocess.run(["ssh-keygen","-q","-t","ed25519","-N","","-f",here/key],check=True)
+    (here/"auth").write_bytes((here/"me.pub").read_bytes())
+    (here/"cfg").write_text(f"Port {sshd_port}\nListenAddress 127.0.0.1\nHostKey {here}/host\nAuthorizedKeysFile {here}/auth\nStrictModes no\nUsePAM no\nPidFile none\nPasswordAuthentication no\n")
+    # the page's command: only its two ports, the machine and what this test needs to log in are changed
+    options = COMMAND.replace(":9000:", f":{near}:").replace(":8765", f":{far}").replace("you@machine", f"{getpass.getuser()}@127.0.0.1").split()[1:]
+    login = ["-F","none","-N","-i",str(here/"me"),"-o","IdentitiesOnly=yes","-o","StrictHostKeyChecking=no","-o","UserKnownHostsFile=/dev/null","-p",str(sshd_port)]
+    origin = ORIGIN.replace("9000", str(near))
+    running = [subprocess.Popen(["/usr/sbin/sshd","-D","-f",here/"cfg"],stderr=subprocess.DEVNULL)]
+    try:
+        up(sshd_port)
+        print(f"command of the page: {COMMAND}")
+        for allowed in ([], [origin]):
+            server = subprocess.Popen([sys.executable,"-c",APP,str(far),*allowed]); running.append(server); up(far)
+            ssh = subprocess.Popen(["ssh",*login,*options],stderr=subprocess.DEVNULL); running.append(ssh); up(near)
+            page = httpx.get(f"http://127.0.0.1:{near}/docs").status_code
+            post = httpx.post(f"http://127.0.0.1:{near}/tools/none", json={}, headers={"Origin": origin})
+            print(f"allowed_origins {'as the page says' if allowed else 'empty'}: the page {page}, its POST {post.status_code} {post.text}")
+            for one in (ssh, server): one.terminate(); one.wait()
+        with socket.socket() as taken:
+            taken.bind(("127.0.0.1", near)); taken.listen()
+            done = subprocess.run(["ssh",*login,*options],capture_output=True,text=True,timeout=20)
+            print(f"the port is taken: ssh ends with status {done.returncode}")
+            old = [o for o in options if o not in ("-o","ExitOnForwardFailure=yes")]
+            p = subprocess.Popen(["ssh",*login,*old],stderr=subprocess.DEVNULL); running.append(p); time.sleep(3)
+            print(f"the port is taken, without the option (control): ssh {'goes on' if p.poll() is None else 'ends'}")
+    finally:
+        for one in running:
+            if one.poll() is None: one.terminate(); one.wait()

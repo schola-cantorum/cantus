@@ -1,0 +1,19 @@
+# the page's bot runs; another terminal with the variables of steps 2 and 4, and one without, tries answer()
+for page in line telegram; do
+  d=$(mktemp -d); .venv/bin/python - "$page" "$d" <<'PY'
+import sys
+from pathlib import Path
+from tests.docs.fake_platform import script_of
+import inspect
+from tests.docs.pages import SITE, parse_page
+page=parse_page((SITE/"channels"/f"{sys.argv[1]}.md").read_text())
+[b]=[b for b in page.python_blocks if b.lines[0].startswith("# bot.py")]
+Path(sys.argv[2],"bot.py").write_text("\n".join(b.lines)+"\n")
+PY
+  export CANTUS_SERVE_CHANNEL_LINE_SECRET=made-up CANTUS_SERVE_CHANNEL_LINE_ACCESS_TOKEN=made-up CANTUS_SERVE_CHANNEL_TELEGRAM_BOT_TOKEN=123456789:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA CANTUS_SERVE_CHANNEL_TELEGRAM_SECRET_TOKEN=made-up CANTUS_SERVE_CHANNEL_TELEGRAM_SECRET=made-up CANTUS_SERVE_BEARER_TOKEN=made-up CANTUS_SERVE_PORT=48765
+  root=$PWD; (cd $d && PYTHONPATH=$root exec $root/.venv/bin/python bot.py >log 2>&1) & pid=$!; sleep 4
+  echo "$page: bot answers /health with $(curl -s -o /dev/null -w '%{http_code}' --noproxy '*' http://127.0.0.1:48765/health)"
+  (cd $d && PYTHONPATH=$root $root/.venv/bin/python -c "import bot; print(' with the variables:', bot.answer('hi'))")
+  (cd $d && env -i PATH=$PATH HOME=$HOME PYTHONPATH=$root $root/.venv/bin/python -c "import bot; print(bot.answer('hi'))" 2>&1 | tail -1 | cut -c1-120 | sed 's/^/ without them: /')
+  kill -INT $pid 2>/dev/null; kill $pid; wait $pid 2>/dev/null
+done
