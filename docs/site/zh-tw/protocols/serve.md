@@ -150,6 +150,8 @@ export CANTUS_SERVE_BEARER_TOKEN=$(openssl rand -hex 32)
 
 然後在同一個 shell 裡執行 [quick start](#quick-start) 的兩個 Python 區塊：`Settings()` 會讀到你剛才 export 的變數。
 
+如果你的電腦有用 proxy，不管 cantus 是哪一版，都請先照[啟用 api-key](#enabling-api-key) 一節的最後一段做，否則 `curl` 可能把 token 送給 proxy。
+
 呼叫它：
 
 ```bash
@@ -207,11 +209,11 @@ export CANTUS_SERVE_DASHBOARD_REQUIRES_AUTH=false
 >
 > auth 仍然要開，但有些已知問題它擋不住。環境裡 `httptools` 與 `zttp` 都沒有時，uvicorn 用 `h11` 解析 HTTP；`serve` extra 不會安裝這兩個套件。連得到這個 port 的人只要送一個格式不正確的請求，就能讓整個 server 停住幾秒到十幾秒，重複送就會更久，而且發生在 cantus 做任何檢查之前。送出請求的人不需要 token，其他人的請求都要等。有人送出大量請求，而且每個請求的標頭都很長時，也可能讓 server 佔用大量記憶體，同樣不需要 token：在 macOS 上做過兩組實測，第一組約 600 MB，第二組的請求更多、標頭更長，達到 2 GB 以上。在 Linux 上只試過第一組，而且是在一個只跑 uvicorn 與 `h11`、沒有跑 `cantus serve` 本身的 container 裡，記憶體沒有明顯增加；Windows 沒有實測。安裝 `httptools` 或 `zttp` 能不能避開這兩個問題，沒有實測。不要把 port 開放給不信任的網路，tunnel 用完就關掉。掛了 LINE 或 Discord channel 時，很大的 webhook 請求也會讓 server 佔用大量記憶體，因為它會先收完整個請求（沒有大小上限）才檢查簽章。你開著的網頁也可能送得出這種請求（沒有在瀏覽器裡實測），所以只掛你用得到的 channel，不用 server 時就停掉它。細節見[變更紀錄](../changelog.md)裡 0.7.1 的已知問題；0.7.2 也還有這些問題。
 >
-> 在 0.7.2（含）以前的版本，`cantus serve` 啟動失敗，或 Discord 連線出錯時，訊息可能含有 proxy 網址裡的密碼。如果分享過這種訊息，請換掉那個密碼。
+> 在 0.7.2 以前（含）的版本，`cantus serve` 啟動失敗，或 Discord 連線出錯時，訊息可能含有 proxy 網址裡的密碼。如果分享過這種訊息，請換掉那個密碼。
 
 ### proxy 或憑證不能用時 {#proxy-or-certificates}
 
-`cantus serve` 每次啟動都會讀取 proxy 設定與 `SSL_CERT_FILE`，沒有 channel 時也一樣，因為它會建立各個 channel 共用的 HTTP client。設定不能用時，它會印出一行說明，然後以結束代碼 1 退出。這一行不會重複你設定的內容，因為 proxy 網址裡可能有密碼。0.7.2（含）以前的版本會印出一長串錯誤報告，結束代碼是 3。以上只適用於 cantus 自己建立的 client：如果你的 registry 或 channel 模組自己建立 HTTP 或模型的 client 而失敗，會顯示那個套件的錯誤訊息，裡面可能有 proxy 的密碼，分享之前請先看過。
+`cantus serve` 每次啟動都會讀取 proxy 設定與 `SSL_CERT_FILE`，沒有 channel 時也一樣，因為它會建立各個 channel 共用的 HTTP client。設定不能用時，從 0.7.3 起，它會印出一行說明，然後以結束代碼 1 退出。這一行不會重複你設定的內容，因為 proxy 網址裡可能有密碼。0.7.2 以前（含）的版本會印出一長串錯誤報告，結束代碼是 3。以上只適用於 cantus 自己建立的 client：如果你的 registry 或 channel 模組自己建立 HTTP 或模型的 client 而失敗，會顯示那個套件的錯誤訊息，裡面可能有 proxy 的密碼，分享之前請先看過。
 
 | 訊息 | 常見原因 |
 | --- | --- |
@@ -220,7 +222,7 @@ export CANTUS_SERVE_DASHBOARD_REQUIRES_AUTH=false
 
 如果你自己用 uvicorn 執行應用程式，uvicorn 的錯誤報告會以同一句話結尾，接在 `RuntimeError:` 後面。
 
-0.7.2 之後的版本，cantus 與 channel 在 `INFO` 以上等級的 log，同樣不含 proxy 的密碼與 channel 的 token。開到 `DEBUG` 時，套件會記錄它們送出的內容，包括 token，所以不要分享這種 log。channel 的 `last_error` 會保留套件原本的錯誤與完整訊息，分享之前請先看過。
+從 0.7.3 起，cantus 與 channel 在 `INFO` 以上等級的 log，不含 proxy 的密碼與 channel 的 token。在 0.7.2 以前（含）的版本，`INFO` 等級的 log 可能含有 Telegram bot token 或 Discord interaction token，`send()` 的錯誤可能含有 LINE 或 Discord 的 token：請不要分享；已經分享過的話，請換掉 token。開到 `DEBUG` 時，套件會記錄它們送出的內容，包括 token，所以不要分享這種 log。channel 的 `last_error` 會保留套件原本的錯誤與完整訊息，分享之前請先看過。
 
 ### 本機與遠端請求 {#local-and-remote-requests}
 
@@ -293,7 +295,7 @@ app 建立時有開 auth、這台機器上的中繼標記了請求（請求從 l
 
 `auth_mode` 是 `bearer` 或 `api-key` 時，FastAPI 的文件路由 `/docs`、`/openapi.json` 和 `/redoc`，加上 Swagger UI 的 OAuth2 redirect 頁面 `/docs/oauth2-redirect`，都需要跟 tool 路由一樣的憑證。請求沒帶或帶錯時，每個路由都回 `401`，`GET` 和 `HEAD` 都一樣（`GET` 會拿到 `{"detail":"Authentication required"}` 這段內容），跟 `dashboard_requires_auth`、`introspection_requires_auth` 怎麼設無關。`/introspection/permissions` 的 `gated_routes` 會列出其中存在的路由。設了 `dashboard_requires_auth=false` 或 `introspection_requires_auth=false` 時，`/tools` 或 `/introspection/tools` 不帶憑證仍然拿得到同樣的 tool 資料。`auth_mode=none` 時，文件路由跟其他路由一樣，不帶憑證就會回應。
 
-瀏覽器不會帶憑證，所以開了 auth 之後，用瀏覽器打不開 `/docs` 和 `/redoc`，只會看到 `401` 的內容。schema 會列出每個 tool 的名稱、說明與參數 schema，要讀它請用 `curl`：
+瀏覽器不會帶憑證，所以開了 auth 之後，用瀏覽器打不開 `/docs` 和 `/redoc`，只會看到 `401` 的內容。schema 會列出每個 tool 的名稱、說明與參數 schema，要讀它請用 `curl`（電腦有用 proxy 時，[請先看這裡](#enabling-api-key)）：
 
 ```bash
 curl -H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN" http://127.0.0.1:8765/openapi.json
@@ -369,7 +371,7 @@ relayed: 403 Remote access requires authentication
 
 當 `Settings.dashboard is True`（也就是預設值），`serve()` 會額外掛上下面三個唯讀 endpoint。
 
-開了 auth 時，這些 endpoint 也需要憑證，除非把 `dashboard_requires_auth` 設成 false；沒帶憑證會回 `401`。請在下面的範例加上標頭：`-H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN"`，用 `api-key` 時則是 `-H "X-API-Key: $CANTUS_SERVE_API_KEY"`。
+開了 auth 時，這些 endpoint 也需要憑證，除非把 `dashboard_requires_auth` 設成 false；沒帶憑證會回 `401`。請在下面的範例加上標頭：`-H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN"`，用 `api-key` 時則是 `-H "X-API-Key: $CANTUS_SERVE_API_KEY"`。電腦有用 proxy 時，[請先看這裡](#enabling-api-key)。
 
 ### `GET /tools`
 

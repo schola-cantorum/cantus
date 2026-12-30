@@ -37,7 +37,7 @@ def fails(test, *args):
     try:
         test(*args)
     except (AssertionError, SystemExit) as error:  # the parser ends with the second
-        return type(error).__name__
+        return " ".join((str(error) or f"{type(error).__name__}, without a message").split())[:150]
     return ""
 
 
@@ -48,6 +48,17 @@ def without(word, comment=False):
         new = pattern.sub(f"<!-- {word} -->" if comment else "", text)
         assert new != text, f"not found: {word}"
         return new
+
+    return change
+
+
+def elsewhere(word):
+    """Out of its place, and at the end of the section of the CHANGELOG or of the guide."""
+
+    def change(text):
+        new = without(word)(text)
+        end = new.index("\n## 🐛 [0.7.2]") if "\n## 🐛 [0.7.2]" in new else len(new)
+        return f"{new[:end]}\n\n## Elsewhere\n\n{word}\n{new[end:]}"
 
     return change
 
@@ -76,6 +87,8 @@ def words_out(row, file, words, test, *args):
     for word in words:
         mutate(row, f"{file}: {args[-1]}: {word[:60]!r} is gone", file, without(word), test, *args)
         mutate(row, f"{file}: {args[-1]}: {word[:60]!r} in a comment only", file, without(word, True), test, *args)
+        if test is not records.test_the_introduction_says_what_a_teacher_needs:
+            mutate(row, f"{file}: {args[-1]}: {word[:60]!r} stands elsewhere only", file, elsewhere(word), test, *args)
 
 
 for item, (entry, zh, en) in records.ITEMS_0_7_3.items():
@@ -88,10 +101,11 @@ for record, risks in records.RISKS_0_7_3.items():
         words_out("4", LOG if record == LOG else G, words, records.test_the_record_names_every_risk_that_stays, record, risk)
 for record, words in records.INTRODUCTION_0_7_3.items():
     words_out("4", LOG if record == LOG else G, words, records.test_the_introduction_says_what_a_teacher_needs, record)
-for page, (start, *words) in pages._TOKEN_SENT_BACK.items():
+for page, (start, *words) in pages._OTHER_WAYS_OUT.items():
     for word in words:
         mutate("8", f"{page}: {word[:60]!r} is gone", page, without(word), pages.test_the_other_ways_out_of_a_token_are_told_where_they_begin, page)
 
+mutate("4", "a version in I1 is not that of pyproject.toml", G, swap("`groq>=0.13`", "`groq>=0.12`"), records.test_the_versions_in_the_guide_are_those_of_the_project)
 NAME = records.GUIDE_0_7_3.name
 mutate("1", "the README does not name the guide", "README.md", without(NAME), records.test_every_migration_guide_is_linked_from_the_readme, "README.md")
 mutate("1", "the Chinese README does not name the guide", "README.zhTW.md", without(NAME), records.test_every_migration_guide_is_linked_from_the_readme, "README.zhTW.md")
@@ -123,6 +137,6 @@ controls = [(test.__name__, args, fails(test, *args)) for test, args in tests]
 commit = subprocess.run(["git", "describe", "--always", "--dirty", "--abbrev=9"], capture_output=True, text=True).stdout.strip()
 print(f"commit {commit}, Python {sys.version.split()[0]}\n")
 for row, what, said in found:
-    print(f"{'caught' if said else 'SURVIVED':9} row {row:5} {what}")
+    print(f"{'caught' if said else 'SURVIVED':9} row {row:5} {what}\n{'':10}{said}")
 bad = [one for one in controls if one[2]]
 print(f"\n{sum(bool(one[2]) for one in found)} of {len(found)} caught; {len(controls) - len(bad)} of {len(controls)} controls pass", *bad, sep="\n")

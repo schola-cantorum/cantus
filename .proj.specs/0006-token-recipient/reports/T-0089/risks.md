@@ -1,6 +1,6 @@
 # T-0089: the risks that stay, and what the user was told of each
 
-For `OPEN-QUESTIONS.md` and for the user's answer before the epic is closed. "Accepted" quotes the user's words; those of 2026-12-29 with their questions are in `ticket-rules.md`, section 1. Where a ticket named a risk for its merge but no record holds the answer, the cell says so. What was not told then was asked with the question below. The answers at the merges and to that question, relayed by the coordinating session:
+For `OPEN-QUESTIONS.md` and for the user's answer before the epic is closed. "Accepted" quotes the user's answers; those of 2026-12-29 with their questions are in `ticket-rules.md`, section 1. The four risks named there were part of the question, not of the answer. Where a ticket named a risk for its merge but no record holds the answer, the cell says so. What was not told then was asked with the question below. The answers at the merges and to that question, relayed by the coordinating session:
 
 - **#148,** 2026-12-29: 「都照建議並核准合入」.
 - **#152,** 2026-12-29: 「核准合入並啟動」, to 「要核准依序合入 PR 151（`4452795`）、150（`81b5e23`）和 152（`9b94175`），並在合入後啟動新的 session 實作 T-0087 嗎？」.
@@ -9,15 +9,17 @@ For `OPEN-QUESTIONS.md` and for the user's answer before the epic is closed. "Ac
 
 **What the user saw of the ten points:** a shortened table. It said which three parts the committee had not seen, and that each point is on the TUI page or in the guide. It did **not** show the column "when to look again", and point 8 said that a report can print the token without saying that 8.2.8 does not. So the last column of the table here is the project's condition, not the user's words.
 
+**What was told with the questions about the earlier merges,** as the coordinating session relayed it from its transcript on 2026-12-30: with #148, that a token which a server returns can stand in a report until T-0088, that an app object does not start again, and one hang with stderr closed; with #152, about 8 s on Windows with `localhost`, and that a proxy on purpose is passed over; with #153, that with the flag everyone on the way can read the token and the screen does not say so, and that on a Mac, beside a server on `0.0.0.0`, another program can hold `127.0.0.1` and get the token.
+
 **What was told with #155:** a library that shortens a text first, through code of the student's own, can leave a part of the token in a crash report, the built-in tabs do not; a report with three hundred exceptions takes one to two seconds, and a circle of exceptions in a worker stops Textual itself.
 
 | # | Risk | Accepted | Reopens when |
 |---|---|---|---|
-| 1 | Whoever takes the port of a server that stopped gets the token (K4) | 2026-12-29, 「接受上述風險…」 (#136), and 「B 不會」 | a server can be recognised, or a class uses computers with several people logged in |
-| 2 | With `localhost`, a program on `[::1]` gets it as long as `127.0.0.1` refused every attempt, for each client anew | the same. Windows also refuses when the server's queue is full: point 1, 2026-12-30 | as 1, or a page recommends `localhost` |
-| 3 | The server listens on `[::1]` or the network's address only, and another program is on `127.0.0.1`: that one gets it. On macOS also beside a server on `0.0.0.0` | the macOS half: #153, 「核准合入並全部接受」. The first half: point 1, 2026-12-30 | as 1 |
-| 4 | With the flag, everyone on the way reads the token and can run every tool; nothing on the screen says that the flag is on | 2026-12-29 (#136); that the screen does not say so: #153. The tools: point 2, 2026-12-30 | a page recommends the flag outside a network that the teacher controls, or `cantus serve` gets `https` |
-| 5 | A token that is short, split, shortened or encoded is shown; `FetchResult.data`, widgets and clients of one's own mask nothing | 2026-12-29 (#136) | what is masked, or the shortest length, changes |
+| 1 | Whoever takes the port of a server that stopped gets the token (K4) | 2026-12-29 (#136), 「都照建議並核准合入」, and 「B 不會」 | a server can be recognised, or a class uses computers with several people logged in |
+| 2 | With `localhost`, a program on `[::1]` gets it as long as `127.0.0.1` refused every attempt, for each client anew | the same answer. Windows also refuses when the server's queue is full: point 1, 2026-12-30 | as 1, or a page recommends `localhost` |
+| 3 | The server listens on `[::1]` or the network's address only, and another program is on `127.0.0.1`: that one gets it. On macOS also beside a server on `0.0.0.0` | the macOS half was told with the question about #153, 「核准合入並全部接受」. The first half: point 1, 2026-12-30 | as 1 |
+| 4 | With the flag, everyone on the way reads the token and can run every tool; nothing on the screen says that the flag is on | 2026-12-29 (#136), 「都照建議並核准合入」; that the screen does not say so was told with the question about #153, 「核准合入並全部接受」. The tools: point 2, 2026-12-30 | a page recommends the flag outside a network that the teacher controls, or `cantus serve` gets `https` |
+| 5 | A token that is short, split, shortened or encoded is shown; `FetchResult.data`, widgets and clients of one's own mask nothing | the token: 2026-12-29 (#136), 「都照建議並核准合入」. **`FetchResult.data`, widgets and clients of one's own were in no question that a record holds:** named with the merge of T-0089 | what is masked, or the shortest length, changes |
 | 6 | A library shortens a text before the mask sees it, and a part of the token stands in a report; needs code of the student's own | 2026-12-30 (#155) | as 5 |
 | 7 | `panic()` and `exit(message=…)` mask nothing; a report has limits | #153, 「核准合入並全部接受」, one of the five things (T-0088's test plan) | what a report shows changes |
 | 8 | Textual's log and its development tools, and `INFO` logging of `httpx`, write messages, a URL and a run id unmasked; with `DEBUG` of `httpcore` the login of a SOCKS proxy | the ten points, 2026-12-30 | the TUI or a page switches one on |

@@ -1,0 +1,24 @@
+# T-0089, entry A1: the same CantusTUI object is run twice, headless; 'mounted' counts how often it was drawn.
+    import sys, io, contextlib
+    from cantus.tui.app import CantusTUI
+    from cantus.tui.client import IntrospectionClient
+    how=sys.argv[1]; seen=[]
+    class T(CantusTUI):
+        n=0
+        async def on_mount(self):
+            T.n+=1; seen.append(T.n)
+            if how=="crash" and T.n==1: raise RuntimeError("x")
+            self.set_timer(.3, self.exit if how=="exit" or T.n>1 else self.exit)
+    app=T(client=IntrospectionClient("http://127.0.0.1:9"))
+    rc=[]
+    for i in (1,2):
+        try:
+            with contextlib.redirect_stderr(io.StringIO()): app.run(headless=True)
+        except BaseException as e: rc.append(repr(e)[:80])
+        rc.append(app.return_code)
+    print(how,"mounted",seen,"codes",rc)
+
+0.7.2 from PyPI, exit mounted [1] codes [0, 0]
+0.7.2 from PyPI, crash mounted [1, 2] codes [1, 1]
+build of c129297fd, exit mounted [1] codes [0, 0]
+build of c129297fd, crash mounted [1] codes [1, 1]

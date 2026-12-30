@@ -11,7 +11,7 @@ import sys
 old = subprocess.run(["git", "show", f"{sys.argv[1]}:CHANGELOG.md"], capture_output=True, text=True, check=True).stdout
 new = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
 CUT, ADDRESS = "## 🐛 [0.7.2]", re.compile(r"^\[#\d+\]: .*\n", re.MULTILINE)
-CHANGED = ("- Google Chat 遇到 gRPC", "- **安裝頁改為建議 Python 3.13")
+CHANGED = ("- Google Chat 遇到 gRPC", "- **安裝頁改為建議 Python 3.13", "- **Gemini 模型可以搭配", "- Google Chat 連不到 Google")
 
 
 def bare(line):
@@ -31,7 +31,7 @@ def problems(new):
     if [line for line in lost if not line.startswith(CHANGED)]:
         found.append(f"lost or changed: {[line[:60] for line in lost]}")
     if not all(any(line.startswith(start) for line in after) for start in CHANGED):
-        found.append("one of the two bullets that change on purpose is gone")
+        found.append("one of the bullets that change on purpose is gone")
     order = [after.index(line) for line in before if line in after]
     return found + ([] if order == sorted(order) else ["the order of the old bullets changed"])
 

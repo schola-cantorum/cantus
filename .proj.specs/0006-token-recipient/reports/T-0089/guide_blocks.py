@@ -8,9 +8,9 @@ import sys
 import tempfile
 
 sys.path.insert(0, ".")
-from tests.docs.test_migration_guide_0_7_3 import ENDS, entries, script
+from tests.docs.test_migration_guide_0_7_3 import ENDS, entries
 
-ABOUT = "import cantus, sys, hashlib, pathlib, cantus.tui.client as c; print(sys.version.split()[0], cantus.__version__, hashlib.sha256(pathlib.Path(c.__file__).read_bytes()).hexdigest()[:16])"
+ABOUT = "import cantus, sys, hashlib, pathlib, cantus.tui.client as c; p = cantus.__file__.split('site-packages'); print(sys.version.split()[0], cantus.__version__, '(its environment)/site-packages' + p[1] if p[1:] else p, 'client.py', hashlib.sha256(pathlib.Path(c.__file__).read_bytes()).hexdigest()[:16])"
 
 
 def run(python, code):
@@ -22,8 +22,8 @@ bad = 0
 for old, new in zip(sys.argv[1::2], sys.argv[2::2], strict=True):
     print("Python, version, hash of cantus/tui/client.py: before", run(old, ABOUT)[1], "| after", run(new, ABOUT)[1])
     for entry in ENDS:
-        before, printed, refused, after, output = (entries()[entry].series_fences)
-        code = [script(before), script(before), script(after)]
+        before, printed, refused, after, output = entries()[entry].series_fences
+        code = ["\n".join(block.lines) for block in (before, before, after)]
         for what, python, text, said, status in zip(("before, on 0.7.2", "before, on the build", "after, on the build"), (old, new, new), code, (printed, refused, output), (0, 1, 0), strict=True):
             good = run(python, text) == (status, said.lines[-1])
             bad += not good

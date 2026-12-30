@@ -20,7 +20,7 @@ Taken on 2026-12-30 from the contract lists in the Comments of T-0085 to T-0088,
 | N2 | A client reads its token once, when it is made, "no token" too. Set the variable first; a new token needs a new client. A request raises nothing for a token that went bad | M3; 85/1, 85/2 | B | Breaking |
 | N3 | An unknown `auth_mode` is a `ValueError`; before, no token was sent, without a word | M5; 87/5 | B | Breaking |
 | N4 | New texts in `FetchResult.error` for "no host" and "did not refuse another request"; masked values; `FetchResult.data` as the server sent it | 86/6, 86/7; 88/1, 88/2 | C | in C6, C7 |
-| A1 | `CantusTUI(url=…)` reads the token when it runs. After a crash or `q` the same object does not start again | 85/3, 85/10 | B for tests and notebooks | Breaking |
+| A1 | `CantusTUI(url=…)` reads the token when it runs. After a crash the same object does not start again; after `q` it did not in 0.7.2 either (run on both builds, `twice.txt`) | 85/3, 85/10 | B for tests and notebooks | Breaking |
 | A2 | For a subclass: `App.exit(self, message=…)`, `App.panic(self, …)`, `error_console`, `set_styles()`, an exception with `__rich__`, a stderr that takes nothing | 85/5, 85/6, 85/8, 85/9 | C | one bullet, Changed |
 | A2 | The TUI's own line in Textual's log about a pane that failed holds the type of the error only; the message is in the report | 85/11 | C | the same bullet |
 
@@ -37,11 +37,12 @@ These bullets exist. They stay as they are but for order, the correction below, 
 | S3 | `send()` of LINE and Discord: `ValueError` for a token that no header can hold | #145 | B |
 | I1 | higher lowest versions: `websockets`, `uvicorn`, `h11`, `openai`, `groq`, `google-genai`, `pydantic`; a project that needs an older one can get an older cantus | #150, #137 | B for some |
 | I2 | 0.7.3 is the last version for Python 3.10 and 3.11; 3.13 is recommended | ADR-0019, #137 | notice |
-| S4 | Google Chat passes over a proxy address that gRPC cannot use. Some that worked are passed over now: something behind host and port, a percent escape in the host, zeros in front of the port. Write the address plainly | #145 | B for some |
+| S4 | Google Chat passes over a proxy address that gRPC cannot use. Some that worked are passed over now: something behind host and port, a percent escape in the host, zeros in front that make the port longer than five digits. Write the address plainly | #145 | B for some |
 | M1 | Gemini: `stop_reason` is `tool_use` when the model calls a tool, was `end_turn`; `end_turn` without a reason, was `error`; results of tools go back with the role `user`. Anthropic: `max_tokens` is 16,000 when nobody sets it. A cut answer gives a `UserWarning`, which matters where warnings are errors | #146 | B for code that compares |
-| changelog only | what `AutoMemory` tells the model; Discord's log; leaving `cantus tui` with TLS work under way; `chat()` with `system` or `tools` for Gemini | #140, #145 to #147 | nothing to change in code that worked: texts, or calls that failed before. `atexit` functions that no longer run on leaving are named in the changelog |
+| I1 | `dev`, and `all` with it: `pytest-cov>=7.0`, `pyyaml>=6.0.2` | #150 | B for some |
+| changelog only | the two MCP adapters and the dict for Anthropic's memory tool, which never worked as described (#144); what `AutoMemory` tells the model; Discord's log; leaving `cantus tui` with TLS work under way; `chat()` with `system` or `tools` for Gemini | #140, #145 to #147 | nothing to change in code that worked: texts, or calls that failed before. `atexit` functions that no longer run on leaving are named in the changelog |
 
-**To correct:** the Google Chat bullet says that with a badly written host or port gRPC "always failed to connect". Measured by the coordinating session with grpcio 1.86.1: a host with a valid percent escape (`127%2E0.0.1`) and a port with zeros in front did work; both are passed over now, with the warning.
+**To correct:** the Google Chat bullet says that with a badly written host or port gRPC "always failed to connect". Measured by the coordinating session with grpcio 1.86.1: a host with a valid percent escape (`127%2E0.0.1`) and a port with zeros in front did work; the first, and a port that zeros make longer than five digits, are passed over now, with the warning.
 
 ## The known issues of 0.7.2 about the token
 

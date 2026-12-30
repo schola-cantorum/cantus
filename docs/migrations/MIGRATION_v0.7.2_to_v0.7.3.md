@@ -48,6 +48,9 @@ says how to avoid these:
 - **A login without a token.** A user name and password in an `http://` address are still sent without encryption, to
   a proxy too, also when the address has no host. No flag is needed for that. Do not put a password there.
 
+- **A token that is shown.** The mask has exceptions, see [C7](#the-screen-shows--in-place-of-your-token-c7) and [C8](#a-crash-report-says-less-and-in-another-form-c8). And two dashboards in one program can
+  send the token of one server to the other, see [A1](#cantustui-reads-the-token-when-it-runs-and-not-again-after-a-crash-a1).
+
 These need something more unusual:
 
 - A request is cancelled in the moment in which it connects, and the server stops later: then `localhost` can still
@@ -78,7 +81,7 @@ last line is shown. A block without a "Before" shows a use that no test runs.
 ### A token goes over http to another computer only with a flag (C1)
 
 With `--auth-mode bearer` or `api-key` and an `http://` address of another computer, `cantus tui` prints one line,
-draws nothing and exits with status 1. It connects to nobody. 0.7.2 sent the token without a word.
+draws nothing and exits with status 1. It connects to nobody. 0.7.2 sent the token without telling you.
 
 - **Best:** use `https://`. `cantus serve` has none itself; a tunnel or a reverse proxy has to provide it.
 - **In a network that you trust,** add the flag. Use a token that you use for nothing else, and replace it after the
@@ -91,7 +94,7 @@ cantus tui --url http://192.168.1.20:8765 --auth-mode bearer --allow-token-over-
 
 - **When the server is on your own computer,** write `http://127.0.0.1` and the port. That needs no flag.
 
-Your own computer is `localhost`, or an address that begins with `127.` or is `[::1]`. Everything else counts as another
+Your own computer is `localhost`, an address that begins with `127.` (also written `[::ffff:127.0.0.1]`), or `[::1]`. Everything else counts as another
 computer, also when it leads back to yours: your computer's own address in the network, its own name, `0.0.0.0`,
 `localhost.` with a dot, `x.localhost`, the short form `127.1`, `[::1%lo0]`, and a name that begins with `xn--`. Without a
 token nothing changes, and neither does it with `https://`. No environment variable replaces the flag.
@@ -148,7 +151,7 @@ built
 ### A login in the address does not go with a bearer token (C3)
 
 A user name or password in the address and a bearer token use the same header. In 0.7.2 the login replaced the token
-without a word. Now the start is refused, on every host and with the flag too. Take the login out. If something in front
+without telling you. Now the start is refused, on every host and with the flag too. Take the login out. If something in front
 of your server needs it, use `--auth-mode api-key` at the server and here: then both are sent, as before.
 
 **Before (code for v0.7.2):**
@@ -229,6 +232,9 @@ when the computer gives no answer at `127.0.0.1` at all. When a server moves to 
 cantus tui --url "http://[::1]:8765" --auth-mode bearer
 ```
 
+In your own tests, something that catches requests for `http://localhost:…`, such as `respx`, now has to match `127.0.0.1`. The
+`Host` header is still `localhost`.
+
 On Windows a refused connection takes 2 seconds. With `localhost` and a server on `[::1]` only, each request takes about
 2 seconds longer than in 0.7.2, and a `timeout` below 2 seconds never gets there. When no server runs, a refresh takes about 8 seconds
 in place of 4.5; with `127.0.0.1` in the address it is about 4.
@@ -241,8 +247,9 @@ When a server sends your token back, every tab, the reason of a refusal and a cr
 token of at least 8 characters, spaces at its start not counted, that comes back whole. A number that contains the
 token is masked too: with the token `12345678`, `9123456789` is drawn `9***9`.
 
-Not masked are a shorter token, and one that the server split, shortened, wrote in a different case or encoded. Neither is
-what widgets or a client of your own show. The page [lists the exceptions](../site/tui.md#when-a-server-sends-your-token-back).
+Not masked are a shorter token, and one that the server split, shortened, wrote in a different case or encoded. In the message of a library and
+in a crash report the token is also found as Python quotes it and as it is written into a URL. What widgets or a client of your own show
+is not masked. The TUI page [lists the exceptions](../site/tui.md#when-a-server-sends-your-token-back).
 
 ### A crash report says less, and in another form (C8)
 
@@ -254,10 +261,14 @@ what widgets or a client of your own show. The page [lists the exceptions](../si
   and there are no colours. A library that shortens a text first, through code of your own, can still leave a part of the token there,
   so read a report before you share it.
 - **Limits:** 10,000 characters for a message and for all notes of one error, 50,000 for all messages together; after
-  that 80 for each. `…` marks a cut. A report with hundreds of errors can still take some seconds.
-- **A mistake in the CSS of your app** has three lines: the place, what is wrong, and the line. At most ten are listed. Square
+  that 80 for each; 500 for the line that a `SyntaxError` shows. `…` marks a cut. The notes of the outermost error are printed once, not again under each
+  error that led to it. When only some of several errors are shown, the last line gives the numbers: `NOTE: 1 of 2 errors shown.` A report with
+  hundreds of errors can still take some seconds.
+- **A mistake in the CSS of your app** has three lines: the place, what is wrong, and the line. At most ten are listed, then
+  `and N more`. Textual's own drawing with the lines around it and its hints is gone. Square
   brackets such as `[b]` in your own CSS are missing in the second line.
-- Errors that lead back to each other are shown once each; 0.7.2 never ended then. When that happens in a background
+- `SyntaxError()` without a text, and one with a line of `bytes`, have a report now. Errors that lead back to each other are shown once each; in 0.7.2 the
+  program hung. When that happens in a background
   task, Textual itself still does not end.
 - When no safe report can be made, one line stands in its place: `cantus tui: error: the app crashed, and the report was
   left out because it could show the token`.
@@ -399,13 +410,13 @@ built
 
 ## The app
 
-### `CantusTUI` reads the token when it runs, and runs once (A1)
+### `CantusTUI` reads the token when it runs, and not again after a crash (A1)
 
 - `CantusTUI(url=…)` makes its client when it starts to run, and reads the token then. **Two such apps that are made
   first and run later both use the token of the moment they run,** so one server gets the token of the other. Give each one a client of its
   own, as below, or start one dashboard for each program.
-- After a crash or after `q` the same object does not start again: `run()` returns at once, with status 1 after a
-  crash. 0.7.2 drew a dashboard without data. Make a new object.
+- After a crash the same object does not start again: `run()` returns at once, with status 1. 0.7.2 drew a dashboard without
+  data. Make a new object. After `q` it did not start again in 0.7.2 either.
 
 <!-- guide:exempt: draws the dashboard on your terminal until you leave -->
 ```python
@@ -426,8 +437,8 @@ app.run()
 - `self.panic(…)` and `self.exit(message=…)` print your text as before. It is not masked.
 - `App.panic(self, …)` and `App.exit(self, message=…)`, which go past the methods of `CantusTUI`, print the one line of
   [C8](#a-crash-report-says-less-and-in-another-form-c8) in place of your text. Call them on `self`.
-- `exit(return_code=2)` followed by `panic(error)`, while your program handles that `error` and it draws itself, gives a
-  report and status 1.
+- If your code calls `self.exit(return_code=2)` and then `self.panic(error)` while it handles `error`, and that error has a
+  `__rich__` method, you get a report and status 1.
 - An exception with a `__rich__` method gets the same report as any other, not its drawing. A mistake in the text given to
   `set_styles()` is told as in C8.
 - When stderr cannot take the report, `run()` no longer raises `OSError`, `UnicodeEncodeError` or `SystemExit`. `app.error_console`
@@ -441,7 +452,8 @@ app.run()
 <!-- guide:prose: a script that compares the status changes one number -->
 
 When the proxy settings or the certificates cannot be used, `cantus serve` prints one line and exits with status 1. 0.7.2
-printed a long report and exited with 3. Change scripts that look for 3. The
+printed a long report and exited with 3. Change scripts that look for 3. In Python, `cantus.cli.main(["serve", …])` returns 1, where it
+raised `SystemExit(3)`. The
 [serve page](../site/protocols/serve.md) lists the causes under "A proxy or certificates that cannot be used".
 
 ### Your own uvicorn gets a `RuntimeError` (S2)
@@ -477,6 +489,9 @@ It warns once and connects without the proxy. A few addresses that worked in 0.7
 or an `@` behind the host and the port, with a percent sign in the host (`127%2E0.0.1`), or with zeros in front of the
 port that make it longer than five digits. If you need the proxy, write its address plainly, such as `http://proxy.example:3128`.
 
+When no access token can be fetched, because Google cannot be reached or the key cannot sign, you get a `TransportError` that names the kind of
+the cause only. Some of these were a `ValueError` before.
+
 ## The models
 
 ### Gemini and Anthropic answer with other values (M1)
@@ -485,7 +500,10 @@ port that make it longer than five digits. If you need the proxy, write its addr
 
 - **Gemini:** `stop_reason` is `tool_use` when the model asks for a tool; it was `end_turn`. Without a reason in the answer it is
   `end_turn`; it was `error`. The result of a tool goes back with the role `user`, not `function`.
-- **Anthropic:** when you give no `max_tokens`, 16,000 is used; before, the call failed. The model's thinking counts, and you pay for what is written.
+  Python functions in `tools=` are not run by the SDK. They still are when you switch on `automatic_function_calling` in `config`, or give the
+  functions in `config` only.
+- **Anthropic:** when you give no `max_tokens`, 16,000 is used; before, the call failed. The model's thinking counts. You pay only for
+  what the model really writes. For a model that allows less, give a smaller `max_tokens` yourself.
 - **All providers that report it:** `ChatModelAsHandle` gives a `UserWarning` when an answer was cut at the limit. Where your tests
   turn warnings into errors, they fail there.
 
@@ -497,11 +515,12 @@ port that make it longer than five digits. If you need the proxy, write its addr
 
 | Extra | Asks for |
 |---|---|
-| all | `pydantic>=2.0.3` |
+| every installation | `pydantic>=2.0.3` |
 | `serve` | `websockets>=14.1`, `uvicorn>=0.30.3`, `h11>=0.16` |
 | `openai` | `openai>=1.55.3` |
 | `groq` | `groq>=0.13` |
 | `google` | `google-genai>=0.7` |
+| `dev`, which is also in `all` | `pytest-cov>=7.0`, `pyyaml>=6.0.2` |
 
 If another package in your project needs an older one, the two cannot be installed together. An installer may then
 choose an older cantus without saying so: look with `uv pip list` or `pip list`.
@@ -527,7 +546,7 @@ v0.8.0 needs Python 3.12 or later. If you start a new project, use 3.13: `uv ven
 - [N2](#a-client-keeps-the-token-that-it-was-made-with-n2): A client keeps the token that it was made with
 - [N3](#an-unknown-auth_mode-raises-valueerror-n3): An unknown `auth_mode` raises `ValueError`
 - [N4](#fetchresulterror-is-masked-and-has-new-texts-n4): `FetchResult.error` is masked and has new texts
-- [A1](#cantustui-reads-the-token-when-it-runs-and-runs-once-a1): `CantusTUI` reads the token when it runs, and runs once
+- [A1](#cantustui-reads-the-token-when-it-runs-and-not-again-after-a-crash-a1): `CantusTUI` reads the token when it runs, and not again after a crash
 - [A2](#what-a-subclass-prints-when-it-ends-a2): What a subclass prints when it ends
 - [S1](#cantus-serve-ends-with-status-1-when-its-settings-cannot-be-used-s1): `cantus serve` ends with status 1 when its settings cannot be used
 - [S2](#your-own-uvicorn-gets-a-runtimeerror-s2): Your own uvicorn gets a `RuntimeError`

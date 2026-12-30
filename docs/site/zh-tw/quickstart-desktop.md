@@ -182,7 +182,7 @@ uv pip install "cantus-agent[tui]"
 cantus tui --url http://127.0.0.1:8765 --auth-mode bearer
 ```
 
-它會開出五個分頁——**Dashboard**、**Tools**、**Permissions**、**Dataflow**、**Inspector**——用按鍵 `1`–`5` 切換；在 Sessions 清單的某一列上按 `Enter`，就能跳到那次執行的 step trace（在 Inspector 裡看）。`--auth-mode` 要跟伺服器對上：用 `--auth-mode bearer` 時，它會從環境變數讀 `CANTUS_SERVE_BEARER_TOKEN`；用 `--auth-mode api-key` 時則讀 `CANTUS_SERVE_API_KEY`——兩者都當成機密看待，絕對別記進 log，也別分享出去。對方是 `cantus serve` 時，workflow 的 step trace 只會顯示去敏化後的摘要（tool 名稱、參數的 key 名稱，以及結果的型別名稱，不會是它們的值）。別的 server 可能把你的 token 送回來。從 0.7.3 起，TUI 會在那裡顯示 `***`，但[有些例外](./tui.md#when-a-server-sends-your-token-back)；0.7.2 以前（含）的版本會直接顯示 token。所以請只連到自己信任的 server。在 0.7.1，token 也可能出現在當掉之後的錯誤畫面。token 還可能怎麼外洩，見 [Terminal UI](./tui.md#三種認證模式)。完整的 pane 說明請見 [Terminal UI](./tui.md)。
+它會開出五個分頁——**Dashboard**、**Tools**、**Permissions**、**Dataflow**、**Inspector**——用按鍵 `1`–`5` 切換；在 Sessions 清單的某一列上按 `Enter`，就能跳到那次執行的 step trace（在 Inspector 裡看）。`--auth-mode` 要跟伺服器對上：用 `--auth-mode bearer` 時，它會從環境變數讀 `CANTUS_SERVE_BEARER_TOKEN`；用 `--auth-mode api-key` 時則讀 `CANTUS_SERVE_API_KEY`——兩者都當成機密看待，絕對別記進 log，也別分享出去。對方是 `cantus serve` 時，workflow 的 step trace 只會顯示去敏化後的摘要（tool 名稱、參數的 key 名稱，以及結果的型別名稱，不會是它們的值）。別的 server 可能把你的 token 送回來。從 0.7.3 起，TUI 會在那裡顯示 `***`，但[有些例外](./tui.md#when-a-server-sends-your-token-back)；0.7.2 以前（含）的版本會直接顯示 token。所以請只連到自己信任的 server。在 0.7.1，token 也可能出現在當掉之後的錯誤畫面。token 還可能怎麼外洩，見 [Terminal UI](./tui.md#三種認證模式)。用完時，請先在這裡按 `q` 離開，再停止 tunnel 與伺服器；否則之後佔用那個 port 的程式會收到 token。完整的 pane 說明請見 [Terminal UI](./tui.md)。
 
 ## 透過 Ollama 跑本機 LLM
 

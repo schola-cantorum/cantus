@@ -1317,9 +1317,9 @@ review covers the diff since the last tag and does not mention open questions.
 ## OQ-027 — Where does the work on who receives the credential of `cantus tui` go (K2, K3, K4, K7)?
 
 **Deferred on:** 2026-12-23
-**Status:** resolved (2026-12-30) by epic `0006-token-recipient`; the risks that stay were accepted by the user, and the terms below stay in force.
+**Status:** resolved (2026-12-30) by epic `0006-token-recipient`; the risks that stay were accepted by the user but for one half of risk 5, which is named with the merge of T-0089, and the terms below stay in force.
 
-**Resolution.** K2 ended, K3 and K7 for the greatest part, J1 and J2 as well, J3 but for the flag, K5 in Python for clients. K4 stands as a risk. From 0.7.3 on:
+**Resolution.** K2 and J1 ended, J2 while the server is up, K3 and K7 for the greatest part (what is left: risks 2, 3, 5 and 6), J3 but for the flag, K5 in Python for clients. K4 stands as a risk. From 0.7.3 on:
 
 - a server on this computer is asked directly, never through a proxy (K2, J1);
 - `localhost` is `127.0.0.1`, and `[::1]` only while every attempt of that client was refused (K3, J2);
@@ -1333,11 +1333,11 @@ review covers the diff since the last tag and does not mention open questions.
 
 | # | Risk | Accepted | Reopens when |
 |---|---|---|---|
-| 1 | Whoever takes the port of a server that stopped gets the token (K4) | 2026-12-29, 「接受上述風險…」 (#136), and 「B 不會」 | a server can be recognised, or a class uses computers with several people logged in |
-| 2 | With `localhost`, a program on `[::1]` gets it as long as `127.0.0.1` refused every attempt, for each client anew | the same. Windows also refuses when the server's queue is full: point 1, 2026-12-30 | as 1, or a page recommends `localhost` |
-| 3 | The server listens on `[::1]` or the network's address only, and another program is on `127.0.0.1`: that one gets it. On macOS also beside a server on `0.0.0.0` | the macOS half: #153, 「核准合入並全部接受」. The first half: point 1, 2026-12-30 | as 1 |
-| 4 | With the flag, everyone on the way reads the token and can run every tool; nothing on the screen says that the flag is on | 2026-12-29 (#136); that the screen does not say so: #153. The tools: point 2, 2026-12-30 | a page recommends the flag outside a network that the teacher controls, or `cantus serve` gets `https` |
-| 5 | A token that is short, split, shortened or encoded is shown; `FetchResult.data`, widgets and clients of one's own mask nothing | 2026-12-29 (#136) | what is masked, or the shortest length, changes |
+| 1 | Whoever takes the port of a server that stopped gets the token (K4) | 2026-12-29 (#136), 「都照建議並核准合入」, and 「B 不會」 | a server can be recognised, or a class uses computers with several people logged in |
+| 2 | With `localhost`, a program on `[::1]` gets it as long as `127.0.0.1` refused every attempt, for each client anew | the same answer. Windows also refuses when the server's queue is full: point 1, 2026-12-30 | as 1, or a page recommends `localhost` |
+| 3 | The server listens on `[::1]` or the network's address only, and another program is on `127.0.0.1`: that one gets it. On macOS also beside a server on `0.0.0.0` | the macOS half was told with the question about #153, 「核准合入並全部接受」. The first half: point 1, 2026-12-30 | as 1 |
+| 4 | With the flag, everyone on the way reads the token and can run every tool; nothing on the screen says that the flag is on | 2026-12-29 (#136), 「都照建議並核准合入」; that the screen does not say so was told with the question about #153, 「核准合入並全部接受」. The tools: point 2, 2026-12-30 | a page recommends the flag outside a network that the teacher controls, or `cantus serve` gets `https` |
+| 5 | A token that is short, split, shortened or encoded is shown; `FetchResult.data`, widgets and clients of one's own mask nothing | the token: 2026-12-29 (#136), 「都照建議並核准合入」. **`FetchResult.data`, widgets and clients of one's own were in no question that a record holds:** named with the merge of T-0089 | what is masked, or the shortest length, changes |
 | 6 | A library shortens a text before the mask sees it, and a part of the token stands in a report; needs code of the student's own | 2026-12-30 (#155) | as 5 |
 | 7 | `panic()` and `exit(message=…)` mask nothing; a report has limits | #153, 「核准合入並全部接受」, one of the five things (T-0088's test plan) | what a report shows changes |
 | 8 | Textual's log and its development tools, and `INFO` logging of `httpx`, write messages, a URL and a run id unmasked; with `DEBUG` of `httpcore` the login of a SOCKS proxy | the ten points, 2026-12-30 | the TUI or a page switches one on |

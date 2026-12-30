@@ -463,7 +463,7 @@ def test_the_limits_on_the_page_are_those_of_the_code() -> None:
     assert (_crash.MESSAGE_LIMIT, _crash.REPORT_LIMIT, _text.LINE_LIMIT, _text.VALUE_LIMIT, _crash._MISTAKES, _text._SHORTEST) == (10_000, 50_000, 80, 500, 10, 8)
 
 
-_TOKEN_SENT_BACK = {
+_OTHER_WAYS_OUT = {
     "docs/site/quickstart-desktop.md": ("Another server can send your token back.", "From version 0.7.3 on the TUI shows `***`", "in version 0.7.2 or older it shows the token"),
     "docs/quickstart-desktop.md": ("Another server can send your token back.", "From version 0.7.3 on the TUI shows `***`", "in version 0.7.2 or older it shows the token"),
     "docs/site/zh-tw/quickstart-desktop.md": ("別的 server 可能把你的 token 送回來。", "從 0.7.3 起，TUI 會在那裡顯示 `***`", "0.7.2 以前（含）的版本會直接顯示 token"),
@@ -474,9 +474,9 @@ _TOKEN_SENT_BACK = {
 }
 
 
-@pytest.mark.parametrize("page", _TOKEN_SENT_BACK)
+@pytest.mark.parametrize("page", _OTHER_WAYS_OUT)
 def test_the_other_ways_out_of_a_token_are_told_where_they_begin(page: str) -> None:
     """T-0089, row 8: in the same paragraph."""
-    start, *said = _TOKEN_SENT_BACK[page]
+    start, *said = _OTHER_WAYS_OUT[page]
     [paragraph] = [line for line in (_ROOT / page).read_text(encoding="utf-8").splitlines() if start in line]
     assert [one for one in said if one not in paragraph] == []

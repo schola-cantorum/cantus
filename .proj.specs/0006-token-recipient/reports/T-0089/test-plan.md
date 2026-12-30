@@ -26,7 +26,7 @@ Ticket: `.proj.tickets/0006-token-recipient/T-0089-changelog-guide-and-full-run.
 | Point | Where |
 |---|---|
 | 1. Google Chat and badly written proxy addresses | the CHANGELOG bullet: here. The comment and the docstring in `googlechat.py` are T-0076's: the close-out ticket (below), so that `cantus/` stays untouched here |
-| 2. T-0086 on Windows: 2.02 s before, 2.03 and 2.05 s after; TR-06 failed on the old code there (run 52484415501) | here: AC-16 is a criterion of this epic. T-0086's ticket gets a dated line, its plan and `ticket-rules.md` a dated correction beside the old words |
+| 2. T-0086 on Windows: 2.02 s before the pull request was opened, 2.03 and 2.05 s in its CI; TR-06 failed on the old code there (run 52484415501) | here: AC-16 is a criterion of this epic. T-0086's ticket gets a dated line, its plan and `ticket-rules.md` a dated correction beside the old words |
 | 3. T-0093's two records, and the signoff list | close-out ticket. By "one branch, one ticket" a record of another ticket does not travel here |
 | 4. T-0098 to `done` | close-out ticket, for the same reason |
 | 5. `curl` over `http://`; the desktop quickstarts | here, AC-10 |

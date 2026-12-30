@@ -1,0 +1,46 @@
+# T-0089, stage 6: the reviews and what became of each finding
+
+Five fresh `harness-reviewer` contexts on `c129297` (diff against `508adf4`), 2026-12-30: **S** Spec, **D** Standards, **N** a reader of the product diff `v0.7.2..main` who was not shown the author's list (row 12), **P** the pages of TR-71 in both languages (row 14), and later **F**, the fixes. No P0.
+
+## P1
+
+| ID | Finding | Disposition |
+|---|---|---|
+| S-1 | The table of risks quoted a sentence of the question as the user's answer | fixed in `risks.md` and OQ-027: the answer was 「都照建議並核准合入」 |
+| S-2 | Three cells say "accepted" without a record | fixed: what was told with #148, #152 and #153 stands in `risks.md`, as the coordinating session relayed it. For `FetchResult.data`, widgets and clients of one's own (half of risk 5) there is none: the cell says so, and **it is named to the user with this ticket's merge** |
+| S-3, N-9 | A1 says that 0.7.2 draws a dashboard again after `q` | right, run on both builds (`twice.txt`): after `q` neither draws again, after a crash 0.7.2 does. Both records changed. Sibling: T-0085's list, number 10, says it rightly |
+| S-4 | Five items of the lists stand in no record (85/7, 88/5, 88/6, 88/8, 88/9) | fixed in C8, each held by a test |
+| D-1, S-7 | A heading says that the token goes only where the user wants | fixed: "less likely to go to the wrong place", and the known risks are named there |
+| D-2 | No `mutations.txt` for row 18 | fixed: run on the clean commit |
+| D-3 | T-0099 says that every port with zeros is passed over | fixed: only one of more than five digits. The records said it rightly |
+| N-1 | `dev`, and with it `all`, asks for newer packages; no record says so | fixed: CHANGELOG and I1. A new test compares every version in I1 with `pyproject.toml` |
+| P-1 | On the serve page the warning about proxies comes after the first `curl` with a token | fixed in both languages, with a pointer at the two later places. Older than this epic |
+| P-2 | The serve page does not say that a 0.7.2 log at `INFO` can hold channel tokens | fixed |
+
+## P2
+
+| ID | Finding | Disposition |
+|---|---|---|
+| S-5, N-10 | `[::ffff:127.0.0.1]` is this computer too | fixed in C1 |
+| S-6 | A word that can be read as "connection refused" | fixed |
+| S-8, D-5 | Risks 4, 9, 11 and 17 are not held by a test | fixed |
+| S-9 | "What stays a risk" leaves out what is not masked, and two dashboards | fixed: a line that leads there |
+| S-10, N-11 | Encoded tokens are found in messages | fixed in C7 |
+| S-11 | "Before the pull request" can be read as 0.7.2 | fixed, with the commit, and the numbers of the CI log itself: 2.047 s and 2.031 s, run 52494537828 |
+| S-12 | "J2 ended" says too much | fixed |
+| D-4, D-6 | Versions compared with the test's own words only; mutations without the message, and none for a word that stands elsewhere | fixed: 635 mutations, each with its message, a third kind among them |
+| D-7, D-9 | Records from a commit with changes; no path in `guide-blocks.txt` | run again on the clean commit. The hash of the wheel is in `stage8.txt` |
+| D-8 | **Departure from the plan:** rows 1 to 8 are R, but texts and tests were written together, and the red run came afterwards | right. `red-green.txt` is a run of the new tests on the texts before them: 82 fail. Most fail because the guide does not exist, which says little about a single sentence; the mutations are the proof |
+| D-10 to D-15 | Names in tests; wording; a missing link; paths in T-0099 | fixed |
+| N-2, N-3, N-4, N-5, N-6, N-7 | The dict for Anthropic's memory tool; the MCP adapters; when Gemini's SDK still runs functions; `main(["serve"])`; tests that catch requests for `localhost`; a key that cannot sign | fixed: named. The first three are other tickets' (#144, #146); this ticket writes the CHANGELOG, so they are said here |
+| N-8 | A model with a lower limit may refuse 16,000 | not checked against real models. M1 says to give a smaller `max_tokens` for such a model |
+| P-3 to P-11 | A warning on 0.7.2 use; which program to close first; two dashboards; `ws://`; a cancelled request; a login and a proxy; the flag is not shown; version labels; `llms.txt` | fixed, both languages |
+
+## Other departures
+
+- T-0086's ticket, plan and `ticket-rules.md` got dated corrections here, although they are another ticket's: AC-16 belongs to the epic, and the plan says so.
+- The IDs S4 and M1 and the kinds of the entries are as the plan has them; C2 and C3 have a series as planned.
+- Row 5 names "prose: the others"; the lists stand in the test.
+
+## Reviews of the fixes
+

@@ -19,10 +19,10 @@ lightweight_reason: Changes records under `.proj.*`, one sentence of the manual 
 ## Acceptance criteria
 
 1. Every merged ticket since the epic began is `done`, or the close-out says why not.
-2. The chain analysis takes every security finding of T-0085 to T-0089, K2 to K5, K7 (OQ-026, OQ-027), J1 to J4 and J6 to J9 (OQ-028), and says of each whether it ended, stands as accepted with the user's words, or is new. A chain that crosses a trust boundary gets a ticket or goes to the user.
-3. `reports/epic-0006-close-out.html` names for each acceptance criterion the evidence and what limits it.
-4. The retrospective is in `review/retrospective.md`; a proposal is not adopted without the user.
-5. `cantus/serve/channels/googlechat.py`, the comment above `_GRPC_PROXY_ADDRESS` and the docstring of `_grpc_cannot_use_the_proxy`: with grpcio 1.86.1 a host with a valid percent escape (`127%2E0.0.1`) and a port with zeros in front did work before T-0076, and are passed over since. The syntax trees before and after are the same but for the docstring.
+2. The chain analysis, `.proj.specs/0006-token-recipient/review/chain-analysis.md`, takes every security finding of T-0085 to T-0089, K2 to K5, K7 (OQ-026, OQ-027), J1 to J4 and J6 to J9 (OQ-028), and says of each whether it ended, stands as accepted with the user's words, or is new. A chain that crosses a trust boundary gets a ticket or goes to the user.
+3. `.proj.specs/0006-token-recipient/reports/epic-0006-close-out.html` names for each acceptance criterion the evidence and what limits it.
+4. The retrospective is in `.proj.specs/0006-token-recipient/review/retrospective.md`; a proposal is not adopted without the user.
+5. `cantus/serve/channels/googlechat.py`, the comment above `_GRPC_PROXY_ADDRESS` and the docstring of `_grpc_cannot_use_the_proxy`: with grpcio 1.86.1 a host with a valid percent escape (`127%2E0.0.1`) and a port with zeros in front did work before T-0076. Since then the first is passed over, and a port that zeros in front make longer than five digits. The syntax trees before and after are the same but for the docstring.
 6. `security-T-0093.md` (last line) and T-0093's test plan (line 108) say that the job ran on GitHub: run 52480328540.
 7. `docs/DOCS_RELEASE_SIGNOFF.md`: "It stands in" says again what it refers to, the version.
 8. T-0098 is `done`: merged as `2326178` (#154), with 30 green checks, `ruff + mypy` among them.
