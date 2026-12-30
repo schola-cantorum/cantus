@@ -1,4 +1,4 @@
-commit v0.7.2-34-gdd5a6755a, Python 3.13.14
+commit v0.7.2-38-g6be0bd2ff, Python 3.13.14
 
 caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: 'cantus tui --url http://192.168.1.20:8765 --auth-mode bearer' is gone
           AssertionError, without a message
@@ -29,6 +29,12 @@ caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: '加進 `NO_PROXY
 caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: '加進 `NO_PROXY`' in a comment only
           AssertionError, without a message
 caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: '加進 `NO_PROXY`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: '如果網路和 server 都是你自己管理的，可以加上旗標' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: '如果網路和 server 都是你自己管理的，可以加上旗標' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: '如果網路和 server 都是你自己管理的，可以加上旗標' stands elsewhere only
           AssertionError, without a message
 caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'cantus tui --url http://192.168.1.20:8765 --auth-mode bearer' is gone
           AssertionError, without a message
@@ -65,6 +71,18 @@ caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a t
 caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'to `NO_PROXY`, or the proxy gets the token' in a comment only
           AssertionError, without a message
 caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'to `NO_PROXY`, or the proxy gets the token' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: '**When you run the network and the server yourself,**' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: '**When you run the network and the server yourself,**' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: '**When you run the network and the server yourself,**' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'Do not put the flag into an alias' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'Do not put the flag into an alias' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'Do not put the flag into an alias' stands elsewhere only
           AssertionError, without a message
 caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'the whole internet' is gone
           AssertionError, without a message
@@ -254,6 +272,12 @@ caught    row 3, 4  CHANGELOG.md: matrix 6: this computer directly: '不經過 p
           AssertionError, without a message
 caught    row 3, 4  CHANGELOG.md: matrix 6: this computer directly: '不經過 proxy' stands elsewhere only
           AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 6: this computer directly: '別的程式已經佔用 `127.0.0.1` 的同一個 port 時' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 6: this computer directly: '別的程式已經佔用 `127.0.0.1` 的同一個 port 時' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 6: this computer directly: '別的程式已經佔用 `127.0.0.1` 的同一個 port 時' stands elsewhere only
+          AssertionError, without a message
 caught    row 3, 4  CHANGELOG.md: matrix 6: this computer directly: '`ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1' is gone
           AssertionError, without a message
 caught    row 3, 4  CHANGELOG.md: matrix 6: this computer directly: '`ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1' in a comment only
@@ -272,11 +296,11 @@ caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: thi
           AssertionError, without a message
 caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: '`ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1' stands elsewhere only
           AssertionError, without a message
-caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: 'the first `127.0.0.1` make `ssh` stop' is gone
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: 'the first `127.0.0.1` make `ssh` stop when another program a' is gone
           AssertionError, without a message
-caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: 'the first `127.0.0.1` make `ssh` stop' in a comment only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: 'the first `127.0.0.1` make `ssh` stop when another program a' in a comment only
           AssertionError, without a message
-caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: 'the first `127.0.0.1` make `ssh` stop' stands elsewhere only
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: 'the first `127.0.0.1` make `ssh` stop when another program a' stands elsewhere only
           AssertionError, without a message
 caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: '`ssh -D`' is gone
           AssertionError, without a message
@@ -364,11 +388,11 @@ caught    row 3, 4  CHANGELOG.md: matrix 8: the mask: '數字裡含有 token' in
           AssertionError, without a message
 caught    row 3, 4  CHANGELOG.md: matrix 8: the mask: '數字裡含有 token' stands elsewhere only
           AssertionError, without a message
-caught    row 3, 4  CHANGELOG.md: matrix 8: the mask: '`FetchResult.data`' is gone
+caught    row 3, 4  CHANGELOG.md: matrix 8: the mask: '`FetchResult.data`、你自己寫的 widget 與 client 也不會' is gone
           AssertionError, without a message
-caught    row 3, 4  CHANGELOG.md: matrix 8: the mask: '`FetchResult.data`' in a comment only
+caught    row 3, 4  CHANGELOG.md: matrix 8: the mask: '`FetchResult.data`、你自己寫的 widget 與 client 也不會' in a comment only
           AssertionError, without a message
-caught    row 3, 4  CHANGELOG.md: matrix 8: the mask: '`FetchResult.data`' stands elsewhere only
+caught    row 3, 4  CHANGELOG.md: matrix 8: the mask: '`FetchResult.data`、你自己寫的 widget 與 client 也不會' stands elsewhere only
           AssertionError, without a message
 caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: '`***`' is gone
           AssertionError, without a message
@@ -394,6 +418,12 @@ caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the
           AssertionError, without a message
 caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: 'Not masked are a shorter token' stands elsewhere only
           AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: 'What widgets or a client of your own show is not masked' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: 'What widgets or a client of your own show is not masked' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: 'What widgets or a client of your own show is not masked' stands elsewhere only
+          AssertionError, without a message
 caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: 'as Python quotes it' is gone
           AssertionError, without a message
 caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: 'as Python quotes it' in a comment only
@@ -416,6 +446,12 @@ caught    row 3, 4  CHANGELOG.md: matrix 9: a crash report: '用你自己的 cli
           AssertionError, without a message
 caught    row 3, 4  CHANGELOG.md: matrix 9: a crash report: '用你自己的 client 時也一樣' stands elsewhere only
           AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 9: a crash report: '套件先把文字截短，報告裡仍可能留下一部分 token' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 9: a crash report: '套件先把文字截短，報告裡仍可能留下一部分 token' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 9: a crash report: '套件先把文字截短，報告裡仍可能留下一部分 token' stands elsewhere only
+          AssertionError, without a message
 caught    row 3, 4  CHANGELOG.md: matrix 9: a crash report: 'the report was left out because it could show the token' is gone
           AssertionError, without a message
 caught    row 3, 4  CHANGELOG.md: matrix 9: a crash report: 'the report was left out because it could show the token' in a comment only
@@ -433,6 +469,12 @@ caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a c
 caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'never write a real token into a program' in a comment only
           AssertionError, without a message
 caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'never write a real token into a program' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'A library that shortens a text first, through code of your o' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'A library that shortens a text first, through code of your o' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'A library that shortens a text first, through code of your o' stands elsewhere only
           AssertionError, without a message
 caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'with a client of your own shows no variables either' is gone
           AssertionError, without a message
@@ -1020,6 +1062,12 @@ caught    row 4     CHANGELOG.md: not verified: '沒有驗證過：在 Windows �
           AssertionError, without a message
 caught    row 4     CHANGELOG.md: not verified: '沒有驗證過：在 Windows 上執行' stands elsewhere only
           AssertionError, without a message
+caught    row 4     CHANGELOG.md: not verified: 'x86_64 的 Linux' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: not verified: 'x86_64 的 Linux' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: not verified: 'x86_64 的 Linux' stands elsewhere only
+          AssertionError, without a message
 caught    row 4     CHANGELOG.md: not verified: '真的 proxy 產品' is gone
           AssertionError, without a message
 caught    row 4     CHANGELOG.md: not verified: '真的 proxy 產品' in a comment only
@@ -1128,17 +1176,23 @@ caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a login witho
           AssertionError, without a message
 caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a login without a token: 'No flag is needed for that' stands elsewhere only
           AssertionError, without a message
-caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a login without a token: 'also when the address has no host' is gone
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a login without a token: 'the password is a number that can be a port, as in `http://u' is gone
           AssertionError, without a message
-caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a login without a token: 'also when the address has no host' in a comment only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a login without a token: 'the password is a number that can be a port, as in `http://u' in a comment only
           AssertionError, without a message
-caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a login without a token: 'also when the address has no host' stands elsewhere only
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a login without a token: 'the password is a number that can be a port, as in `http://u' stands elsewhere only
           AssertionError, without a message
 caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'was not run on Windows' is gone
           AssertionError, without a message
 caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'was not run on Windows' in a comment only
           AssertionError, without a message
 caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'was not run on Windows' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'Linux on x86_64' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'Linux on x86_64' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'Linux on x86_64' stands elsewhere only
           AssertionError, without a message
 caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'a real proxy product' is gone
           AssertionError, without a message
@@ -1206,6 +1260,12 @@ caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a later Textu
           AssertionError, without a message
 caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a later Textual: 'A later Textual 8.x may make its crash report in another way' stands elsewhere only
           AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a later Textual: 'Textual 8.2.8 does not.' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a later Textual: 'Textual 8.2.8 does not.' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a later Textual: 'Textual 8.2.8 does not.' stands elsewhere only
+          AssertionError, without a message
 caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: debugging tools: 'Some debugging tools, which print variables' is gone
           AssertionError, without a message
 caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: debugging tools: 'Some debugging tools, which print variables' in a comment only
@@ -1266,6 +1326,10 @@ caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.
           AssertionError, without a message
 caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'cantus tui --url http://192.168.1.20:8765 --auth-mode bearer' in a comment only
           AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'Do that only in a network that you run yourself.' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'Do that only in a network that you run yourself.' in a comment only
+          AssertionError, without a message
 caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: '**0.7.3 is the last version for Python 3.10 and 3.11.**' is gone
           AssertionError, without a message
 caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: '**0.7.3 is the last version for Python 3.10 and 3.11.**' in a comment only
@@ -1324,9 +1388,9 @@ caught    row 8     docs/site/tui.md: 'cancelled in the moment in which it conne
           AssertionError, without a message
 caught    row 8     docs/site/tui.md: 'nothing on the screen says that the flag is on' is gone
           AssertionError, without a message
-caught    row 8     docs/site/tui.md: 'also when the address has no host' is gone
+caught    row 8     docs/site/tui.md: 'also when you forget `@` and the host, as in `http://user:12' is gone
           AssertionError, without a message
-caught    row 8     docs/site/tui.md: 'or without the first `127.0.0.1`, `ssh` goes on' is gone
+caught    row 8     docs/site/tui.md: 'or without the first `127.0.0.1`, `ssh` goes on when another' is gone
           AssertionError, without a message
 caught    row 8     docs/site/zh-tw/tui.md: 'token 可能已經被別人收到，請換一個新的' is gone
           AssertionError, without a message
@@ -1338,9 +1402,9 @@ caught    row 8     docs/site/zh-tw/tui.md: '請求在連上的瞬間被取消�
           AssertionError, without a message
 caught    row 8     docs/site/zh-tw/tui.md: '畫面不會顯示這個旗標已經打開' is gone
           AssertionError, without a message
-caught    row 8     docs/site/zh-tw/tui.md: '網址漏寫主機時也一樣' is gone
+caught    row 8     docs/site/zh-tw/tui.md: '忘了寫 `@` 和主機時也一樣，例如 `http://user:12345`，只要密碼是能當 port 的數字' is gone
           AssertionError, without a message
-caught    row 8     docs/site/zh-tw/tui.md: '少了最前面的 `127.0.0.1`' is gone
+caught    row 8     docs/site/zh-tw/tui.md: '少了最前面的 `127.0.0.1`，別的程式已經佔用 `127.0.0.1` 的同一個 port 時' is gone
           AssertionError, without a message
 caught    row 8     docs/site/quickstart-desktop.md: 'press `q` here first, then stop the tunnel and the server' is gone
           AssertionError, without a message
@@ -1355,6 +1419,8 @@ caught    row 8     docs/site/zh-tw/protocols/serve.md: '在 0.7.2 以前（含�
 caught    row 8     llms.txt: 'Write `127.0.0.1`, not `localhost`.' is gone
           AssertionError, without a message
 caught    row 8     llms.txt: 'only with `--allow-token-over-http`; prefer `https://`' is gone
+          AssertionError, without a message
+caught    row 8     a page says `after 0.7.2` again
           AssertionError, without a message
 caught    row 8     the word on proxies is not in front of the first curl
           AssertionError, without a message
@@ -1391,4 +1457,4 @@ caught    row 10    the ADR names a file that does not exist
 caught    row 10    the test does not cite the ADR
           AssertionError, without a message
 
-695 of 695 caught; 99 of 99 controls pass
+728 of 728 caught; 100 of 100 controls pass
