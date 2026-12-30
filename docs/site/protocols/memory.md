@@ -90,6 +90,40 @@ print([t.name for t in auto.tools])             # ['view', 'create', 'str_replac
 
 Every rejection completes **before** the file is opened. A rejected path is never created, opened, or touched by any IO beyond the `stat()` needed to classify it.
 
+## Changing or deleting turns in a `MarkdownMemory` file
+
+Do not change the file with an editor or with a script that rewrites it. cantus reads the `user:` and `assistant:` lines at the top of each turn. The indented text below them is a copy for people: changing or deleting it there changes nothing for the agent. And a change can turn text of an answer into a turn that nobody said, or lose a turn:
+
+- **In a file that cantus 0.7.2 or older has written to,** saving the file or writing it back can be enough, because that can change the line ends.
+- **In a file that only 0.7.3 or later has written to,** changing the line ends to LF or CRLF does no harm. Removing the spaces at the start of lines, breaking long lines, typing a line `---`, deleting all line ends at the end of the file, or running a Markdown formatter over it (format on save) can.
+
+Let cantus 0.7.3 or later write a new file instead. The code below copies the turns into a new file: it leaves out those with a certain text, and shows how to change one. Stop whatever is using the memory file first.
+
+Then check the version: `python -c "import cantus; print(cantus.__version__)"` has to print 0.7.3 or later. With 0.7.2 the code would store a turn that nobody said in the new file as a real one, and nothing could tell them apart any more.
+
+```python
+import dataclasses
+
+from cantus.protocols.memory import MarkdownMemory
+
+old = MarkdownMemory("memo.md", top_k=10**9)
+new = MarkdownMemory("memo-new.md")
+for turn in old.recall(""):
+    if "0912" in turn.user + turn.assistant:  # what you want to drop
+        continue
+    if "Tainan" in turn.user:  # what you want to change
+        turn = dataclasses.replace(turn, user=turn.user.replace("Tainan", "Kaohsiung"))
+    new.remember(turn)
+```
+
+Run it once; a second run adds every turn to the new file again. An old file can hold turns that nobody said, so check the new one before you use it:
+
+1. Print every turn. Do that in a new Python session; do not add it to the code above and run that again. First `from cantus.protocols.memory import MarkdownMemory`, then `for turn in MarkdownMemory("memo-new.md", top_k=10**9).recall(""): print(turn)`. If the text of a turn also stands inside an answer that was printed before it, probably nobody said that turn. Do not only open the file: Chinese that a user wrote is stored there as codes that begin with `\u`.
+2. To drop another turn, add a condition to the code above, delete `memo-new.md` and run the code again.
+3. If `memo.md` was ever damaged or edited, some turns may not be read, or have lost their answer, and nothing says so. Make sure that all you want to keep is in the new file. If the new file is missing or empty, do not delete `memo.md`. If the code ends with `UnicodeDecodeError`, `memo.md` is damaged: keep it, and go on with a new file.
+4. The new file does not keep the permissions of the old one: if only you could read `memo.md`, set that again for `memo-new.md`, on macOS or Linux with `chmod 600 memo-new.md`.
+5. Point your program at `memo-new.md` and delete `memo.md`: until then, what you wanted to drop is still in the old file.
+
 ## `AutoMemory`: autonomous LLM CRUD, and a production warning {#automemory-production-warning}
 
 The four tools returned by `AutoMemory.tools` **let the LLM read and write memory by default**, with no built-in content filter. In a teaching setting that is intentional: students need to see the trade-offs of letting an LLM write on its own. The base `Memory` protocol has no hard delete, so `delete` removes nothing and only reports how many turns `recall(query)` finds, and `str_replace` adds a corrected copy and does not remove the original. **Before any production use**, put a tool of your own in front of a memory tool and give the agent only the tools it needs:
@@ -134,7 +168,7 @@ restored = JsonLinesPersistence("session-001.jsonl").load()
 print(restored)  # [{'action': 'search', ...}, {'observation': ...}]
 ```
 
-You should see, across the four blocks above:
+You should see, across the five blocks above:
 
 ```text
 1
@@ -143,7 +177,7 @@ You should see, across the four blocks above:
 [{'action': 'search', 'query': 'Tainan'}, {'observation': 'found 3 books'}]
 ```
 
-This is the output in an empty folder. `memo.md` and `session-001.jsonl` stay there, so a second run prints more entries.
+This is the output in an empty folder. `memo.md`, `memo-new.md` and `session-001.jsonl` stay there, so a second run prints more entries and stores every turn in `memo-new.md` again.
 
 **Design constraints**:
 

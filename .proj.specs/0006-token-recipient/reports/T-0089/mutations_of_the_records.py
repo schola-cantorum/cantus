@@ -46,7 +46,7 @@ def without(word, comment=False):
     pattern = re.compile(r"\s+(?:> ?)?".join(re.escape(part) for part in word.split()))
 
     def change(text):
-        new = pattern.sub(f"<!-- {word} -->" if comment else "", text)
+        new = pattern.sub(lambda _: f"<!-- {word} -->" if comment else "", text)
         assert new != text, f"not found: {word}"
         return new
 
@@ -102,6 +102,14 @@ for record, risks in records.RISKS_0_7_3.items():
         words_out("4", LOG if record == LOG else G, words, records.test_the_record_names_every_risk_that_stays, record, risk)
 for record, words in records.INTRODUCTION_0_7_3.items():
     words_out("4", LOG if record == LOG else G, words, records.test_the_introduction_says_what_a_teacher_needs, record)
+# T-0090, T-0094, T-0097.
+for word in records.SECURITY_0_7_3:
+    for comment in (False, True):
+        mutate("4", f"{LOG}: under a bullet: {word[:60]!r} {'in a comment only' if comment else 'is gone'}", LOG, without(word, comment), records.test_the_security_section_keeps_what_stands_under_its_bullets)
+for page, words in records.MEMORY_FILE_PAGES.items():
+    for word in words:
+        for comment in (False, True):
+            mutate("8", f"{page}: {word[:60]!r} {'in a comment only' if comment else 'is gone'}", page, without(word, comment), records.test_the_memory_page_says_how_to_change_a_file, page)
 for page, (start, *words) in pages._OTHER_WAYS_OUT.items():
     for word in words:
         mutate("8", f"{page}: {word[:60]!r} is gone", page, without(word), pages.test_the_other_ways_out_of_a_token_are_told_where_they_begin, page)

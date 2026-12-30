@@ -1,0 +1,41 @@
+== row 1, before any code, head_beside
+-- low
+  24 tests/serve/test_channels_exemption.py:526: assert 405 == 403
+  24 tests/serve/test_channels_exemption.py:526: assert 405 == 400
+  24 E   assert 405 == 403
+  24 E   assert 405 == 400
+   1 48 failed, 274 deselected, 25 warnings in 3.45s
+-- new
+  24 tests/serve/test_channels_exemption.py:525: AssertionError: assert ['/channels/demo'] == []
+  24 tests/serve/test_channels_exemption.py:525: AssertionError: assert ['/api/channels/demo'] == []
+  24 E   AssertionError: assert ['/channels/demo'] == []
+  24 E   AssertionError: assert ['/api/channels/demo'] == []
+   1 48 failed, 274 deselected, 25 warnings in 5.04s
+== row 1, after the top-level half, head_beside or one_included
+-- low
+   1 54 passed, 274 deselected, 28 warnings in 5.05s
+-- new
+   3 tests/serve/test_channels_exemption.py:546: AssertionError: assert 200 == 403
+   3 tests/serve/test_channels_exemption.py:546: AssertionError: assert 200 == 400
+   3 E   AssertionError: assert 200 == 403
+   3 E   AssertionError: assert 200 == 400
+   1 6 failed, 48 passed, 274 deselected, 28 warnings in 5.03s
+== rows 1 to 9 on the old guard
+-- low
+   1 30 failed, 214 passed, 319 deselected, 232 warnings in 14.36s
+   6 test_a_middleware_that_turns_head_into_get_does_not_lead_past_the_checks
+   6 test_head_for_a_channels_own_get_route_is_exempt_behind_a_wider_post_route
+   6 test_head_is_checked_when_one_included_router_holds_both_routes
+   3 test_head_is_checked_when_the_app_is_mounted_in_another_application
+   3 test_head_is_checked_when_the_second_look_fails
+   6 test_head_on_a_shipped_channel_is_checked_beside_a_wider_get_route
+-- new
+   1 32 failed, 212 passed, 319 deselected, 233 warnings in 5.59s
+   6 test_a_middleware_that_turns_head_into_get_does_not_lead_past_the_checks
+   6 test_head_for_a_channels_own_get_route_is_exempt_behind_a_wider_post_route
+   6 test_head_is_checked_when_one_included_router_holds_both_routes
+   3 test_head_is_checked_when_the_app_is_mounted_in_another_application
+   3 test_head_is_checked_when_the_second_look_fails
+   6 test_head_on_a_shipped_channel_is_checked_beside_a_wider_get_route
+   1 test_the_guard_agrees_with_the_route_that_runs_for_every_method
+   1 test_the_guard_agrees_with_the_route_that_runs_in_random_applications

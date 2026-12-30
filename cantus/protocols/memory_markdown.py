@@ -1,11 +1,25 @@
 """MarkdownMemory — file-backed lower-tier Memory implementation.
 
 Each `Turn` is serialised as a single chunk: a YAML frontmatter block
-(`timestamp`, `type`, `user`, `assistant` — all JSON-encoded so any
-string round-trips losslessly) followed by an indented body containing
-the assistant content for human readability. Chunks are separated by the
-frontmatter delimiter `---`; the indented body cannot collide with the
-delimiter because it is prefixed with four spaces on every line.
+(`timestamp`, `type`, `user`, `assistant` — all JSON-encoded, on one line
+each) followed by an indented body containing the assistant content for
+human readability. Chunks are separated by the frontmatter delimiter `---`.
+
+The text of an answer cannot become a delimiter or a field, as long as
+nothing but cantus has written the file, one process at a time:
+
+- The writer starts a new line, indented by four spaces, at every line end
+  that `str.splitlines` knows. cantus 0.7.2 and older did so at `\\n` only,
+  so the reader ends a line at `\\n` only.
+- The reader takes no line for a field that four spaces or a tab indent.
+  After damage, such as a typed `---`, it gets back in step at a later
+  chunk; a turn can be lost.
+
+Rewriting a file can make text of an answer look like real fields, and the
+reader cannot tell them apart. In a file of cantus 0.7.2 or older a change of
+line ends is enough; Python's `Path.read_text` followed by `write_text` makes
+one. In a newer file it takes a tool that removes the spaces at the start of
+lines, or one that breaks long lines.
 
 `MarkdownMemory(path, top_k=10)` enforces a resolve-then-classify
 safe-path policy: paths that traverse out of the cwd subtree, resolve
@@ -103,7 +117,9 @@ def _validate_safe_path(path: str | Path) -> Path:
 def _serialize_turn(turn: Turn) -> str:
     """Render a Turn as one frontmatter chunk + indented body + blank line."""
     ts_str: Any = turn.timestamp.isoformat() if turn.timestamp else None
-    body_lines = (turn.assistant or "").split("\n")
+    # Every line end that `str.splitlines` knows; the "." keeps an empty last line.
+    body_lines = ((turn.assistant or "") + ".").splitlines()
+    body_lines[-1] = body_lines[-1][:-1]
     indented_body = "\n".join("    " + line for line in body_lines)
     return (
         "---\n"
@@ -117,10 +133,16 @@ def _serialize_turn(turn: Turn) -> str:
     )
 
 
+_UNREADABLE = object()
+
+
 def _parse_chunks(content: str) -> list[Turn]:
-    """Parse all frontmatter chunks in file order. Malformed chunks are skipped."""
+    """Parse all frontmatter chunks in file order. Malformed chunks are skipped.
+
+    ``content`` has to hold the line ends of the file as they are.
+    """
     turns: list[Turn] = []
-    lines = content.split("\n")
+    lines = [line.rstrip("\r") for line in content.split("\n")]
     i = 0
     while i < len(lines):
         # Scan for opening `---`.
@@ -135,7 +157,8 @@ def _parse_chunks(content: str) -> list[Turn]:
         while i < len(lines) and lines[i] != "---":
             line = lines[i]
             i += 1
-            if ":" not in line:
+            # The writer indents the text of an answer: such a line is no field.
+            if line.startswith(("    ", "\t")) or ":" not in line:
                 continue
             key, _, val = line.partition(":")
             key = key.strip()
@@ -144,18 +167,30 @@ def _parse_chunks(content: str) -> list[Turn]:
                 fm[key] = json.loads(val)
             except json.JSONDecodeError:
                 fm[key] = val
+            except (ValueError, RecursionError):
+                # Too many digits, or nested too deep: a kind that no field has.
+                fm[key] = _UNREADABLE
         if i >= len(lines):
             break
+        if "user" not in fm and "assistant" not in fm:
+            # No turn, so the reader was out of step: this `---` opens the next chunk.
+            continue
         i += 1  # skip closing `---`
 
+        user = fm.get("user") or ""
+        assistant = fm.get("assistant") or ""
+        kind: Any = fm.get("type")
+        if not all(isinstance(value, str) for value in (user, assistant, kind or "")):
+            # A field of the wrong kind: no turn that `remember` has written.
+            continue
         try:
             ts_raw = fm.get("timestamp")
             ts = datetime.fromisoformat(ts_raw) if isinstance(ts_raw, str) else None
             turn = Turn(
-                user=fm.get("user", "") or "",
-                assistant=fm.get("assistant", "") or "",
+                user=user,
+                assistant=assistant,
                 timestamp=ts,
-                type=fm.get("type"),
+                type=kind,
             )
             turns.append(turn)
         except (ValueError, TypeError):
@@ -197,7 +232,8 @@ class MarkdownMemory(Memory):
     def recall(self, query: str) -> list[Turn]:
         if not self.path.exists():
             return []
-        content = self.path.read_text(encoding="utf-8")
+        with open(self.path, encoding="utf-8-sig", newline="") as f:
+            content = f.read()
         all_turns = _parse_chunks(content)
         q_lower = query.lower()
         matched = [

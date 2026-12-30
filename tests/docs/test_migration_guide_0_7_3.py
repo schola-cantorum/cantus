@@ -1,4 +1,4 @@
-"""The 0.7.2 to 0.7.3 migration guide does what it says (T-0089, TR-72 of epic 0006).
+"""The 0.7.2 to 0.7.3 migration guide does what it says (T-0089, TR-72 of epic 0006; S5, F1: T-0090, T-0097).
 
 The format part always runs. The part that runs the blocks is skipped once cantus is neither 0.7.2 nor 0.7.3. What 0.7.2
 printed is checked by hand, against the release on PyPI: `.proj.specs/0006-token-recipient/reports/T-0089/guide_blocks.py`.
@@ -22,7 +22,7 @@ GUIDE = ROOT / "docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md"
 # The entries with code before and after: on 0.7.3 the old code ends with an exception, the new one with status 0.
 ENDS = ["C2", "C3", "N1", "N3"]
 EXEMPT = ["C1", "C4", "C6", "N2", "A1", "S3"]
-PROSE = ["C5", "C7", "C8", "N4", "A2", "S1", "S2", "S4", "M1", "I1", "I2"]
+PROSE = ["C5", "C7", "C8", "N4", "A2", "S1", "S2", "S4", "S5", "M1", "F1", "I1", "I2"]
 CLASS_SERVER = "cantus tui --url http://192.168.1.20:8765 --auth-mode bearer --allow-token-over-http"
 
 

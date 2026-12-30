@@ -55,8 +55,8 @@ def test_serve_extras_pins_fastapi_uvicorn_pydantic_settings() -> None:
     cfg = _load_pyproject()
     serve = cfg["project"]["optional-dependencies"]["serve"]
     flat = " ".join(serve)
-    assert re.search(r"fastapi>=0\.115,<1\b", flat), (
-        f"serve extras must pin fastapi>=0.115,<1; got: {serve}"
+    assert re.search(r"fastapi>=0\.115\.2,<1\b", flat), (
+        f"serve extras must pin fastapi>=0.115.2,<1; got: {serve}"
     )
     assert re.search(r"uvicorn>=0\.30\.3,<1\b", flat), (
         f"serve extras must pin uvicorn>=0.30.3,<1; got: {serve}"

@@ -14,16 +14,20 @@
 
 > **0.7.3 is the last version for Python 3.10 and 3.11.** v0.8.0 needs Python 3.12 or later. We recommend Python 3.13.
 
+> **If you or your students use `MarkdownMemory`,** do not save its old files with an editor, also after the upgrade, and
+> do not let a program rewrite them. If that has happened before, the upgrade does not repair it. [F1](#a-memory-file-is-read-by-stricter-rules-f1) says why, and how to change a file.
+
 > To stay where you are, pin the exact version: `pip install "cantus-agent[tui]==0.7.2"`, or in a uv environment
 > `uv pip install "cantus-agent[tui]==0.7.2"`. Pins such as `~=0.7.0` and `>=0.7` allow 0.7.3. In 0.7.2 a proxy, or
 > another program on your computer, can receive your token, and the screen can show it. If you stay, follow the
 > [warning about tokens](../site/tui.md#the-three-authentication-modes). `cantus serve` and the channels of 0.7.2 can also write tokens and the
-> password of a proxy into errors and logs, and an old `h11` with a known weakness can stay installed: the
-> [changelog](../../CHANGELOG.md) lists that under 安全性 (Security).
+> password of a proxy into errors and logs, an old `h11` with a known weakness can stay installed, and text in a stored
+> answer can come back from a memory file as turns that nobody said. With FastAPI 0.170 or later, a `HEAD` can run a `GET` route
+> of yours that stands behind a channel without any check. The [changelog](../../CHANGELOG.md) lists that under 安全性 (Security).
 
 **Which entries concern you?** C: you use the command `cantus tui`. N and A: your Python code uses
 `IntrospectionClient`, `CantusTUI` or `run_tui`. S: you run `cantus serve` or a channel. M: your code reads the answers
-of a Gemini or Anthropic model. I: everybody who installs. The [index](#index) lists them all, and the
+of a Gemini or Anthropic model. F: your agent keeps its memory in a `MarkdownMemory` file. I: everybody who installs. The [index](#index) lists them all, and the
 [changelog](../../CHANGELOG.md) has the rest.
 
 If you have used 0.7.2 or older with a proxy, with `localhost`, or with `http://` to another computer, somebody may
@@ -513,6 +517,33 @@ behind the port.
 When no access token can be fetched, because Google cannot be reached or the key cannot sign, you get a `TransportError` that names the kind of
 the cause only. Some of these were a `ValueError` before.
 
+### A `HEAD` on a channel's path is checked like any other request (S5)
+
+<!-- guide:prose: only who sends HEAD sees another status, there is no code to change -->
+
+This concerns an application with a channel and, behind it, a wider `GET` route of your own, such as `GET /{path:path}`. From
+FastAPI 0.170 on, a `HEAD` for the channel's path ran your route, and nothing checked its `Host`, its `Origin` or whether it came
+from another computer. Now it is checked as on any other path, and refused with 400 or 403 when a check fails. A monitor whose
+`HEAD` got 200 only because nothing was checked is refused, too.
+
+A `HEAD` for a channel's own `GET` route is no longer refused because a route that does not take `GET` stands before it. cantus' own
+channels alone answer as before.
+
+With a FastAPI before 0.170, which a new installation on Python 3.10 still gets, an ordinary route of yours did not run; there only
+the status can change, between 405 and 400 or 403. One case is different: a foreign `HEAD` that was refused now runs your
+route, if all of this is true:
+
+- the route is a wide one that stands before the channel and does not take `GET`;
+- its class has a `handle()` of its own that ignores the method;
+- the channel has a `GET` route of its own. LINE, Telegram and Discord have only `POST` routes.
+
+Let that `handle()` check the method, or add the route after the channel.
+
+A web page on another site can still make a `GET` route of yours run, with a `GET` or `HEAD` that carries no `Origin`: never let a
+`GET` route change anything, or run a tool or an agent. And a class or a middleware of your own can still lead a request past the checks, for example a middleware
+that rewrites the request, or a route class with its own `matches()` or `handle()`. The
+[serve page](../site/protocols/serve.md) says under "Local and remote requests" how to declare a channel.
+
 ## The models
 
 ### Gemini and Anthropic answer with other values (M1)
@@ -529,6 +560,36 @@ the cause only. Some of these were a `ValueError` before.
 - **All providers that report it:** `ChatModelAsHandle` gives a `UserWarning` when an answer was cut at the limit. Where your tests
   turn warnings into errors, they fail there.
 
+## The memory file
+
+### A memory file is read by stricter rules (F1)
+
+<!-- guide:prose: it changes how files are read, there is no code to change -->
+
+In 0.3.1 to 0.7.2 the text of an answer could be read as turns that nobody said, could hide later turns, or could make every
+`recall` of a `MarkdownMemory` fail. Files that cantus wrote need no conversion: 0.7.3 reads back the turns that were stored.
+Four kinds of file that a person has changed are read in another way than before:
+
+- **Line ends that are a lone `\r`:** nothing is found in such a file.
+- **`user:` or `assistant:` indented by four spaces or more, or by a tab:** the line does not count.
+- **A header block of your own,** between two lines `---`, with a line behind it that begins with `user:` or `assistant:`: you get
+  one turn more, and lose the next one.
+- **A value without quotation marks** that is a number, `true`, a list or `{…}`, such as `assistant: 42`: the turn is left out and nothing
+  says so. Before, `recall` mostly raised `AttributeError`. (`0` and `[]` still count as an empty text.)
+
+**Do not save a file that 0.7.2 or older has written to with an editor, and do not read it and write it back with a program,** also
+after the upgrade. Both can change the line ends, and then nothing tells a false turn from a real one. If an old file has been saved that
+way before, false turns in it may already count as real ones: the upgrade does not remove them, and 0.7.3 can even show some
+that 0.7.2 did not. Do not edit a file of 0.7.3 either: there, new line ends (LF or CRLF) do no harm, but a Markdown formatter (format
+on save), a typed `---` or broken long lines can. To look into an old file, make a
+copy and search it for the five characters `\r---`: an answer that has them can hide false turns. Finding none proves
+nothing. To check, change or drop turns, let 0.7.3 write a new file, as the
+[Memory page](../site/protocols/memory.md#changing-or-deleting-turns-in-a-markdownmemory-file) shows, and print every turn before you use
+it: the agent may have stored a false turn again as an ordinary one.
+
+A damaged file can still lose a turn, or the answer of one. When it breaks off in the middle of a character that is not ASCII, every `recall` raises
+`UnicodeDecodeError`: keep the file and go on with a new one.
+
 ## The installation
 
 ### Some packages have to be newer (I1)
@@ -538,7 +599,7 @@ the cause only. Some of these were a `ValueError` before.
 | Extra | Asks for |
 |---|---|
 | every installation | `pydantic>=2.0.3` |
-| `serve` | `websockets>=14.1`, `uvicorn>=0.30.3`, `h11>=0.16` |
+| `serve` | `fastapi>=0.115.2`, `starlette>=0.40.0`, `websockets>=14.1`, `uvicorn>=0.30.3`, `h11>=0.16` |
 | `openai` | `openai>=1.55.3` |
 | `groq` | `groq>=0.13` |
 | `google` | `google-genai>=0.7` |
@@ -546,6 +607,17 @@ the cause only. Some of these were a `ValueError` before.
 
 If another package in your project needs an older one, the two cannot be installed together. An installer may then
 choose an older cantus without saying so: look with `uv pip list` or `pip list`.
+
+If your environment already has an older one, name the extra when you upgrade, for example
+`pip install -U "cantus-agent[serve]"`, or in a uv environment `uv pip install -U "cantus-agent[serve]"`: without the extra, the older
+package stays. For `serve` this is about security: with Starlette 0.39.0 or older, a request that is not JSON can run a tool when
+`app.root_path` holds a character such as `.`, or when the application is mounted under a path with a parameter, such as `/{tenant}`.
+
+**Does your own application serve files (`StaticFiles` or `FileResponse`), or read forms or uploads (`Form`, `UploadFile`,
+`request.form()`)?** Then also run `pip install -U "fastapi>=0.133" "starlette>=1.3.1"`, or in a uv environment
+`uv pip install -U "fastapi>=0.133" "starlette>=1.3.1"`. Older versions of Starlette have known weaknesses there, one of them on
+Windows. cantus does not use these parts, and a new installation has repaired versions. Do it now if you stay on Python 3.10 or 3.11:
+no later cantus will ask for them there.
 
 ### 0.7.3 is the last version for Python 3.10 and 3.11 (I2)
 
@@ -574,6 +646,8 @@ v0.8.0 needs Python 3.12 or later. If you start a new project, use 3.13: `uv ven
 - [S2](#your-own-uvicorn-gets-a-runtimeerror-s2): Your own uvicorn gets a `RuntimeError`
 - [S3](#send-raises-valueerror-for-a-token-that-no-header-can-hold-s3): `send()` raises `ValueError` for a token that no header can hold
 - [S4](#google-chat-passes-over-a-proxy-address-that-grpc-cannot-use-s4): Google Chat passes over a proxy address that gRPC cannot use
+- [S5](#a-head-on-a-channels-path-is-checked-like-any-other-request-s5): A `HEAD` on a channel's path is checked like any other request
 - [M1](#gemini-and-anthropic-answer-with-other-values-m1): Gemini and Anthropic answer with other values
+- [F1](#a-memory-file-is-read-by-stricter-rules-f1): A memory file is read by stricter rules
 - [I1](#some-packages-have-to-be-newer-i1): Some packages have to be newer
 - [I2](#073-is-the-last-version-for-python-310-and-311-i2): 0.7.3 is the last version for Python 3.10 and 3.11

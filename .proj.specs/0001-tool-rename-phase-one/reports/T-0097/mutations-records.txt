@@ -1,0 +1,2182 @@
+The text of the release commit, Python 3.13.11
+
+caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: 'cantus tui --url http://192.168.1.20:8765 --auth-mode bearer' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: 'cantus tui --url http://192.168.1.20:8765 --auth-mode bearer' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: 'cantus tui --url http://192.168.1.20:8765 --auth-mode bearer' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: '`https://`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: '`https://`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: '`https://`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: '區網位址、電腦名稱與 `0.0.0.0` 都算別台電腦' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: '區網位址、電腦名稱與 `0.0.0.0` 都算別台電腦' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: '區網位址、電腦名稱與 `0.0.0.0` 都算別台電腦' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: '結束代碼是 1' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: '結束代碼是 1' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: '結束代碼是 1' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: '加進 `NO_PROXY`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: '加進 `NO_PROXY`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: '加進 `NO_PROXY`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: '如果網路和 server 都是你自己管理的，可以加上旗標' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: '如果網路和 server 都是你自己管理的，可以加上旗標' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: '如果網路和 server 都是你自己管理的，可以加上旗標' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'cantus tui --url http://192.168.1.20:8765 --auth-mode bearer' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'cantus tui --url http://192.168.1.20:8765 --auth-mode bearer' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'cantus tui --url http://192.168.1.20:8765 --auth-mode bearer' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: '`https://`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: '`https://`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: '`https://`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'own address in the network, its own name, `0.0.0.0`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'own address in the network, its own name, `0.0.0.0`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'own address in the network, its own name, `0.0.0.0`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'status 1' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'status 1' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'status 1' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'begins with `xn--`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'begins with `xn--`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'begins with `xn--`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'to `NO_PROXY`, or the proxy gets the token' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'to `NO_PROXY`, or the proxy gets the token' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'to `NO_PROXY`, or the proxy gets the token' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: '**When you run the network and the server yourself,**' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: '**When you run the network and the server yourself,**' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: '**When you run the network and the server yourself,**' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'Do not put the flag into an alias' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'Do not put the flag into an alias' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'Do not put the flag into an alias' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'Leave the dashboard before the server stops or leaves the ne' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'Leave the dashboard before the server stops or leaves the ne' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'Leave the dashboard before the server stops or leaves the ne' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'can be another computer' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'can be another computer' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'can be another computer' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'the whole internet' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'the whole internet' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 1: a token over http: 'the whole internet' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 1: a token over http: no link to C1
+          AssertionError, without a message
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: C1 has no heading
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 2: the same in Python: '`allow_token_over_http=True`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 2: the same in Python: '`allow_token_over_http=True`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 2: the same in Python: '`allow_token_over_http=True`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 2: the same in Python: '只接受 `True` 或 `False`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 2: the same in Python: '只接受 `True` 或 `False`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 2: the same in Python: '只接受 `True` 或 `False`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 2: the same in Python: '`SystemExit(1)`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 2: the same in Python: '`SystemExit(1)`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 2: the same in Python: '`SystemExit(1)`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 2: the same in Python: '`ValueError`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 2: the same in Python: '`ValueError`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 2: the same in Python: '`ValueError`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 2: the same in Python: '`allow_token_over_http=True`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 2: the same in Python: '`allow_token_over_http=True`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 2: the same in Python: '`allow_token_over_http=True`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 2: the same in Python: 'Only `True` and `False`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 2: the same in Python: 'Only `True` and `False`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 2: the same in Python: 'Only `True` and `False`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 2: the same in Python: '`SystemExit(1)`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 2: the same in Python: '`SystemExit(1)`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 2: the same in Python: '`SystemExit(1)`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 2: the same in Python: '`ValueError` with the text' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 2: the same in Python: '`ValueError` with the text' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 2: the same in Python: '`ValueError` with the text' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 2: the same in Python: 'a report with the text' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 2: the same in Python: 'a report with the text' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 2: the same in Python: 'a report with the text' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 2: the same in Python: no link to N1
+          AssertionError, without a message
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N1 has no heading
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 3: a client keeps its token: '只在建立時讀一次 token' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 3: a client keeps its token: '只在建立時讀一次 token' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 3: a client keeps its token: '只在建立時讀一次 token' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 3: a client keeps its token: '請先設定變數' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 3: a client keeps its token: '請先設定變數' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 3: a client keeps its token: '請先設定變數' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 3: a client keeps its token: '建立新的 client' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 3: a client keeps its token: '建立新的 client' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 3: a client keeps its token: '建立新的 client' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 3: a client keeps its token: '不再丟出 `ValueError`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 3: a client keeps its token: '不再丟出 `ValueError`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 3: a client keeps its token: '不再丟出 `ValueError`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 3: a client keeps its token: 'reads the environment variable once' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 3: a client keeps its token: 'reads the environment variable once' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 3: a client keeps its token: 'reads the environment variable once' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 3: a client keeps its token: 'Set the variable first' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 3: a client keeps its token: 'Set the variable first' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 3: a client keeps its token: 'Set the variable first' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 3: a client keeps its token: 'make a new client' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 3: a client keeps its token: 'make a new client' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 3: a client keeps its token: 'make a new client' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 3: a client keeps its token: 'no longer raises `ValueError`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 3: a client keeps its token: 'no longer raises `ValueError`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 3: a client keeps its token: 'no longer raises `ValueError`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 3: a client keeps its token: no link to N2
+          AssertionError, without a message
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N2 has no heading
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 4: a login: '帳號密碼不能和 bearer token 一起用' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 4: a login: '帳號密碼不能和 bearer token 一起用' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 4: a login: '帳號密碼不能和 bearer token 一起用' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 4: a login: '`api-key`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 4: a login: '`api-key`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 4: a login: '`api-key`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 4: a login: 'bearer token use the same header' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 4: a login: 'bearer token use the same header' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 4: a login: 'bearer token use the same header' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 4: a login: '`--auth-mode api-key`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 4: a login: '`--auth-mode api-key`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 4: a login: '`--auth-mode api-key`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 4: a login: 'both travel without encryption' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 4: a login: 'both travel without encryption' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 4: a login: 'both travel without encryption' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 4: a login: no link to C3
+          AssertionError, without a message
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: C3 has no heading
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 5: an unknown mode: '不認得的 `auth_mode`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 5: an unknown mode: '不認得的 `auth_mode`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 5: an unknown mode: '不認得的 `auth_mode`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 5: an unknown mode: '`"Bearer"`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 5: an unknown mode: '`"Bearer"`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 5: an unknown mode: '`"Bearer"`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 5: an unknown mode: '`"Bearer"`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 5: an unknown mode: '`"Bearer"`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 5: an unknown mode: '`"Bearer"`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 5: an unknown mode: 'sent no token and said nothing' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 5: an unknown mode: 'sent no token and said nothing' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 5: an unknown mode: 'sent no token and said nothing' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 5: an unknown mode: no link to N3
+          AssertionError, without a message
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N3 has no heading
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 6: this computer directly: '不經過 proxy' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 6: this computer directly: '不經過 proxy' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 6: this computer directly: '不經過 proxy' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 6: this computer directly: '別的程式已經佔用 `127.0.0.1` 的同一個 port 時' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 6: this computer directly: '別的程式已經佔用 `127.0.0.1` 的同一個 port 時' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 6: this computer directly: '別的程式已經佔用 `127.0.0.1` 的同一個 port 時' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 6: this computer directly: '`ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 6: this computer directly: '`ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 6: this computer directly: '`ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: 'no longer uses a proxy' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: 'no longer uses a proxy' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: 'no longer uses a proxy' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: '`ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: '`ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: '`ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: 'the first `127.0.0.1` make `ssh` stop when another program a' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: 'the first `127.0.0.1` make `ssh` stop when another program a' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: 'the first `127.0.0.1` make `ssh` stop when another program a' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: '`ssh -D`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: '`ssh -D`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: '`ssh -D`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: 'with a computer that nobody else uses' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: 'with a computer that nobody else uses' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: 'with a computer that nobody else uses' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: 'at once when Health shows `down`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: 'at once when Health shows `down`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: 'at once when Health shows `down`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: 'set a new one' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: 'set a new one' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 6: this computer directly: 'set a new one' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 6: this computer directly: no link to C5
+          AssertionError, without a message
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: C5 has no heading
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 7: localhost: '被拒絕時才改連 `[::1]`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 7: localhost: '被拒絕時才改連 `[::1]`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 7: localhost: '被拒絕時才改連 `[::1]`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 7: localhost: '`http://[::1]:8765`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 7: localhost: '`http://[::1]:8765`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 7: localhost: '`http://[::1]:8765`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 7: localhost: '約 8 秒' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 7: localhost: '約 8 秒' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 7: localhost: '約 8 秒' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 7: localhost: 'only while `127.0.0.1` refuses' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 7: localhost: 'only while `127.0.0.1` refuses' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 7: localhost: 'only while `127.0.0.1` refuses' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 7: localhost: 'cantus tui --url "http://[::1]:8765"' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 7: localhost: 'cantus tui --url "http://[::1]:8765"' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 7: localhost: 'cantus tui --url "http://[::1]:8765"' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 7: localhost: 'about 8 seconds' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 7: localhost: 'about 8 seconds' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 7: localhost: 'about 8 seconds' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 7: localhost: '`timeout` below 2 seconds' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 7: localhost: '`timeout` below 2 seconds' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 7: localhost: '`timeout` below 2 seconds' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 7: localhost: 'gives no answer at `127.0.0.1` at all' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 7: localhost: 'gives no answer at `127.0.0.1` at all' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 7: localhost: 'gives no answer at `127.0.0.1` at all' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 7: localhost: '`respx`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 7: localhost: '`respx`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 7: localhost: '`respx`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 7: localhost: no link to C6
+          AssertionError, without a message
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: C6 has no heading
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 8: the mask: '`***`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 8: the mask: '`***`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 8: the mask: '`***`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 8: the mask: '8 個字元以上' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 8: the mask: '8 個字元以上' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 8: the mask: '8 個字元以上' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 8: the mask: '數字裡含有 token' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 8: the mask: '數字裡含有 token' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 8: the mask: '數字裡含有 token' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 8: the mask: '`FetchResult.data`、你自己寫的 widget 與 client 也不會' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 8: the mask: '`FetchResult.data`、你自己寫的 widget 與 client 也不會' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 8: the mask: '`FetchResult.data`、你自己寫的 widget 與 client 也不會' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: '`***`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: '`***`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: '`***`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: 'at least 8 characters' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: 'at least 8 characters' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: 'at least 8 characters' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: '`9***9`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: '`9***9`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: '`9***9`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: 'Not masked are a shorter token' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: 'Not masked are a shorter token' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: 'Not masked are a shorter token' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: 'What widgets or a client of your own show is not masked' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: 'What widgets or a client of your own show is not masked' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: 'What widgets or a client of your own show is not masked' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: 'as Python quotes it' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: 'as Python quotes it' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 8: the mask: 'as Python quotes it' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 8: the mask: no link to C7
+          AssertionError, without a message
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: C7 has no heading
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 9: a crash report: '不再印出變數' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 9: a crash report: '不再印出變數' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 9: a crash report: '不再印出變數' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 9: a crash report: '用你自己的 client 時也一樣' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 9: a crash report: '用你自己的 client 時也一樣' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 9: a crash report: '用你自己的 client 時也一樣' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 9: a crash report: '套件先把文字截短，報告裡仍可能留下一部分 token' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 9: a crash report: '套件先把文字截短，報告裡仍可能留下一部分 token' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 9: a crash report: '套件先把文字截短，報告裡仍可能留下一部分 token' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 9: a crash report: 'the report was left out because it could show the token' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 9: a crash report: 'the report was left out because it could show the token' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 9: a crash report: 'the report was left out because it could show the token' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: '**No variables.**' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: '**No variables.**' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: '**No variables.**' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'never write a real token into a program' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'never write a real token into a program' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'never write a real token into a program' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'A library that shortens a text first, through code of your o' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'A library that shortens a text first, through code of your o' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'A library that shortens a text first, through code of your o' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'with a client of your own shows no variables either' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'with a client of your own shows no variables either' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'with a client of your own shows no variables either' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'left out because it could show the token' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'left out because it could show the token' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'left out because it could show the token' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: "Textual's log when a tab fails" is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: "Textual's log when a tab fails" in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: "Textual's log when a tab fails" stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'hundreds of errors' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'hundreds of errors' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'hundreds of errors' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'Textual itself still does not end' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'Textual itself still does not end' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'Textual itself still does not end' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: '500 for the line' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: '500 for the line' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: '500 for the line' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: '`NOTE: 1 of 2 errors shown.`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: '`NOTE: 1 of 2 errors shown.`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: '`NOTE: 1 of 2 errors shown.`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: '`and N more`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: '`and N more`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: '`and N more`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'are printed once' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'are printed once' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: 'are printed once' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: '`SyntaxError()`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: '`SyntaxError()`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 9: a crash report: '`SyntaxError()`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 9: a crash report: no link to C8
+          AssertionError, without a message
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: C8 has no heading
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 10: a scheme: '`http://` 或 `https://` 開頭' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 10: a scheme: '`http://` 或 `https://` 開頭' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 10: a scheme: '`http://` 或 `https://` 開頭' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 10: a scheme: '`ws://`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 10: a scheme: '`ws://`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 10: a scheme: '`ws://`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 10: a scheme: '`ws://…`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 10: a scheme: '`ws://…`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 10: a scheme: '`ws://…`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 10: a scheme: '`http:/127.0.0.1:8765`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 10: a scheme: '`http:/127.0.0.1:8765`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 10: a scheme: '`http:/127.0.0.1:8765`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 10: a scheme: no link to C2
+          AssertionError, without a message
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: C2 has no heading
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 11: --a: '`--a` 不再是 `--auth-mode` 的縮寫' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 11: --a: '`--a` 不再是 `--auth-mode` 的縮寫' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 11: --a: '`--a` 不再是 `--auth-mode` 的縮寫' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 11: --a: '結束代碼是 2' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 11: --a: '結束代碼是 2' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 11: --a: '結束代碼是 2' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 11: --a: '`--a`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 11: --a: '`--a`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 11: --a: '`--a`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 11: --a: 'status 2' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 11: --a: 'status 2' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: matrix 11: --a: 'status 2' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: matrix 11: --a: no link to C4
+          AssertionError, without a message
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: C4 has no heading
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: error: '`FetchResult.error`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: error: '`FetchResult.error`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: error: '`FetchResult.error`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: error: '`ConnectError: the URL has no host`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: error: '`ConnectError: the URL has no host`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: error: '`ConnectError: the URL has no host`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: error: 'did not refuse another request' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: error: 'did not refuse another request' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: error: 'did not refuse another request' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: error: '`FetchResult.data` is what the server sent' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: error: '`FetchResult.data` is what the server sent' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: error: '`FetchResult.data` is what the server sent' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: error: no link to N4
+          AssertionError, without a message
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N4 has no heading
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: an app runs once: '當掉之後，不能再執行一次' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: an app runs once: '當掉之後，不能再執行一次' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: an app runs once: '當掉之後，不能再執行一次' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: an app runs once: 'After a crash the same object does not start again' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: an app runs once: 'After a crash the same object does not start again' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: an app runs once: 'After a crash the same object does not start again' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: an app runs once: 'After `q` it did not start again in 0.7.2 either' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: an app runs once: 'After `q` it did not start again in 0.7.2 either' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: an app runs once: 'After `q` it did not start again in 0.7.2 either' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: an app runs once: 'use the token of the moment they run' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: an app runs once: 'use the token of the moment they run' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: an app runs once: 'use the token of the moment they run' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: an app runs once: 'with its token set before you make it, as in [N2]' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: an app runs once: 'with its token set before you make it, as in [N2]' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: an app runs once: 'with its token set before you make it, as in [N2]' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: an app runs once: no link to A1
+          AssertionError, without a message
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: A1 has no heading
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: a subclass: '`self.panic()`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: a subclass: '`self.panic()`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: a subclass: '`self.panic()`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: a subclass: '`self.exit(message=…)`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: a subclass: '`self.exit(message=…)`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: a subclass: '`self.exit(message=…)`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: a subclass: '寫到 Textual log 的那一行只有錯誤的類型' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: a subclass: '寫到 Textual log 的那一行只有錯誤的類型' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: a subclass: '寫到 Textual log 的那一行只有錯誤的類型' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a subclass: '`self.panic(…)`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a subclass: '`self.panic(…)`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a subclass: '`self.panic(…)`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a subclass: '`App.panic(self, …)`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a subclass: '`App.panic(self, …)`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a subclass: '`App.panic(self, …)`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a subclass: '`__rich__`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a subclass: '`__rich__`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a subclass: '`__rich__`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a subclass: '`app.error_console`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a subclass: '`app.error_console`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a subclass: '`app.error_console`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: a subclass: no link to A2
+          AssertionError, without a message
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: A2 has no heading
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: serve: '結束代碼是 1' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: serve: '結束代碼是 1' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: serve: '結束代碼是 1' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: serve: '結束代碼是 3' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: serve: '結束代碼是 3' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: serve: '結束代碼是 3' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: serve: 'status 1' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: serve: 'status 1' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: serve: 'status 1' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: serve: 'exited with 3' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: serve: 'exited with 3' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: serve: 'exited with 3' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: serve: '`SystemExit(3)`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: serve: '`SystemExit(3)`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: serve: '`SystemExit(3)`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: serve: no link to S1
+          AssertionError, without a message
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: S1 has no heading
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: uvicorn: '`RuntimeError`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: uvicorn: '`RuntimeError`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: uvicorn: '`RuntimeError`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: uvicorn: '`RuntimeError`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: uvicorn: '`RuntimeError`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: uvicorn: '`RuntimeError`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: uvicorn: no link to S2
+          AssertionError, without a message
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: S2 has no heading
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: send: '`send()` 丟出 `ValueError`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: send: '`send()` 丟出 `ValueError`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: send: '`send()` 丟出 `ValueError`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: send: '`ValueError`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: send: '`ValueError`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: send: '`ValueError`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: send: '`httpx.HTTPError`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: send: '`httpx.HTTPError`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: send: '`httpx.HTTPError`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: send: no link to S3
+          AssertionError, without a message
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: S3 has no heading
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: Google Chat: '多半會一直連線失敗' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: Google Chat: '多半會一直連線失敗' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: Google Chat: '多半會一直連線失敗' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: Google Chat: '`127%2E0.0.1`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: Google Chat: '`127%2E0.0.1`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: Google Chat: '`127%2E0.0.1`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: Google Chat: '補零' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: Google Chat: '補零' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: Google Chat: '補零' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: Google Chat: '`127%2E0.0.1`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: Google Chat: '`127%2E0.0.1`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: Google Chat: '`127%2E0.0.1`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: Google Chat: 'zeros in front' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: Google Chat: 'zeros in front' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: Google Chat: 'zeros in front' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: Google Chat: '`TransportError`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: Google Chat: '`TransportError`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: Google Chat: '`TransportError`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: Google Chat: no link to S4
+          AssertionError, without a message
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: S4 has no heading
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: HEAD: '`HEAD` 請求不再能跳過來源檢查' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: HEAD: '`HEAD` 請求不再能跳過來源檢查' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: HEAD: '`HEAD` 請求不再能跳過來源檢查' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: HEAD: '`GET /{path:path}`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: HEAD: '`GET /{path:path}`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: HEAD: '`GET /{path:path}`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: HEAD: '回 `400` 或 `403`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: HEAD: '回 `400` 或 `403`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: HEAD: '回 `400` 或 `403`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: HEAD: '可能在 `405` 與 `400`、`403` 之間改變' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: HEAD: '可能在 `405` 與 `400`、`403` 之間改變' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: HEAD: '可能在 `405` 與 `400`、`403` 之間改變' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: HEAD: '不要讓 `GET` 路由修改資料，或執行 tool、agent' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: HEAD: '不要讓 `GET` 路由修改資料，或執行 tool、agent' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: HEAD: '不要讓 `GET` 路由修改資料，或執行 tool、agent' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: HEAD: '前面有一條不收 `GET` 的路由' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: HEAD: '前面有一條不收 `GET` 的路由' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: HEAD: '前面有一條不收 `GET` 的路由' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: HEAD: '自己寫的路由類別有一種例外' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: HEAD: '自己寫的路由類別有一種例外' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: HEAD: '自己寫的路由類別有一種例外' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: '`GET /{path:path}`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: '`GET /{path:path}`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: '`GET /{path:path}`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'ran your route' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'ran your route' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'ran your route' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'refused with 400 or 403' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'refused with 400 or 403' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'refused with 400 or 403' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: "A `HEAD` for a channel's own `GET` route" is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: "A `HEAD` for a channel's own `GET` route" in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: "A `HEAD` for a channel's own `GET` route" stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'before 0.170' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'before 0.170' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'before 0.170' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'between 405 and 400 or 403' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'between 405 and 400 or 403' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'between 405 and 400 or 403' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'a class or a middleware of your own can still' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'a class or a middleware of your own can still' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'a class or a middleware of your own can still' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'never let a `GET` route change anything, or run a tool or an' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'never let a `GET` route change anything, or run a tool or an' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'never let a `GET` route change anything, or run a tool or an' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'a route that does not take `GET` stands before it' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'a route that does not take `GET` stands before it' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'a route that does not take `GET` stands before it' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'a new installation on Python 3.10 still gets' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'a new installation on Python 3.10 still gets' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'a new installation on Python 3.10 still gets' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'a foreign `HEAD` that was refused now runs your route' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'a foreign `HEAD` that was refused now runs your route' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'a foreign `HEAD` that was refused now runs your route' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'a `handle()` of its own that ignores the method' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'a `handle()` of its own that ignores the method' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'a `handle()` of its own that ignores the method' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'Let that `handle()` check the method' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'Let that `handle()` check the method' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: HEAD: 'Let that `handle()` check the method' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: HEAD: no link to S5
+          AssertionError, without a message
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: S5 has no heading
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: models: '`UserWarning`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: models: '`UserWarning`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: models: '`UserWarning`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: models: '`tool_use`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: models: '`tool_use`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: models: '`tool_use`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: models: '`UserWarning`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: models: '`UserWarning`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: models: '`UserWarning`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: models: '`tool_use`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: models: '`tool_use`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: models: '`tool_use`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: models: '16,000' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: models: '16,000' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: models: '16,000' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: models: '`automatic_function_calling`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: models: '`automatic_function_calling`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: models: '`automatic_function_calling`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: models: no link to M1
+          AssertionError, without a message
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: M1 has no heading
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: memory files: '`MarkdownMemory` 讀記憶檔時，不再把回覆裡的文字當成另一筆對話' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: memory files: '`MarkdownMemory` 讀記憶檔時，不再把回覆裡的文字當成另一筆對話' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: memory files: '`MarkdownMemory` 讀記憶檔時，不再把回覆裡的文字當成另一筆對話' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: memory files: '0.3.1 到 0.7.2' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: memory files: '0.3.1 到 0.7.2' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: memory files: '0.3.1 到 0.7.2' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: memory files: '就可能讓 agent 相信假的記憶' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: memory files: '就可能讓 agent 相信假的記憶' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: memory files: '就可能讓 agent 相信假的記憶' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'Files that cantus wrote need no conversion' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'Files that cantus wrote need no conversion' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'Files that cantus wrote need no conversion' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'a lone `\\r`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'a lone `\\r`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'a lone `\\r`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'four spaces or more, or by a tab' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'four spaces or more, or by a tab' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'four spaces or more, or by a tab' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'A header block of your own' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'A header block of your own' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'A header block of your own' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'without quotation marks' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'without quotation marks' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'without quotation marks' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'Do not save a file that 0.7.2 or older has written to with a' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'Do not save a file that 0.7.2 or older has written to with a' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'Do not save a file that 0.7.2 or older has written to with a' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'read it and write it back with a program' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'read it and write it back with a program' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'read it and write it back with a program' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: '`\\r---`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: '`\\r---`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: '`\\r---`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'turns that nobody said' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'turns that nobody said' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'turns that nobody said' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: '`UnicodeDecodeError`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: '`UnicodeDecodeError`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: '`UnicodeDecodeError`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'the upgrade does not remove them' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'the upgrade does not remove them' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'the upgrade does not remove them' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'Do not edit a file of 0.7.3 either' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'Do not edit a file of 0.7.3 either' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'Do not edit a file of 0.7.3 either' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'print every turn before you use it' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'print every turn before you use it' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: memory files: 'print every turn before you use it' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: memory files: no link to F1
+          AssertionError, without a message
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: F1 has no heading
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`starlette>=0.40.0`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`starlette>=0.40.0`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`starlette>=0.40.0`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`fastapi>=0.115.2`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`fastapi>=0.115.2`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`fastapi>=0.115.2`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`websockets>=14.1`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`websockets>=14.1`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`websockets>=14.1`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`openai>=1.55.3`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`openai>=1.55.3`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`openai>=1.55.3`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '2.0.3' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '2.0.3' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '2.0.3' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`google-genai>=0.7`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`google-genai>=0.7`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`google-genai>=0.7`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`groq>=0.13`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`groq>=0.13`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`groq>=0.13`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`uvicorn>=0.30.3`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`uvicorn>=0.30.3`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`uvicorn>=0.30.3`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`h11>=0.16`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`h11>=0.16`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`h11>=0.16`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`pytest-cov>=7.0`' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`pytest-cov>=7.0`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: '`pytest-cov>=7.0`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`starlette>=0.40.0`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`starlette>=0.40.0`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`starlette>=0.40.0`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`fastapi>=0.115.2`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`fastapi>=0.115.2`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`fastapi>=0.115.2`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`pip install -U "fastapi>=0.133" "starlette>=1.3.1"`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`pip install -U "fastapi>=0.133" "starlette>=1.3.1"`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`pip install -U "fastapi>=0.133" "starlette>=1.3.1"`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`StaticFiles` or `FileResponse`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`StaticFiles` or `FileResponse`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`StaticFiles` or `FileResponse`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`UploadFile`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`UploadFile`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`UploadFile`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`uv pip install -U "cantus-agent[serve]"`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`uv pip install -U "cantus-agent[serve]"`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`uv pip install -U "cantus-agent[serve]"`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: 'a request that is not JSON can run a tool' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: 'a request that is not JSON can run a tool' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: 'a request that is not JSON can run a tool' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`websockets>=14.1`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`websockets>=14.1`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`websockets>=14.1`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`openai>=1.55.3`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`openai>=1.55.3`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`openai>=1.55.3`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`pydantic>=2.0.3`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`pydantic>=2.0.3`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`pydantic>=2.0.3`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`google-genai>=0.7`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`google-genai>=0.7`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`google-genai>=0.7`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`h11>=0.16`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`h11>=0.16`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`h11>=0.16`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`groq>=0.13`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`groq>=0.13`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`groq>=0.13`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`uvicorn>=0.30.3`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`uvicorn>=0.30.3`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`uvicorn>=0.30.3`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`pytest-cov>=7.0`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`pytest-cov>=7.0`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`pytest-cov>=7.0`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`pyyaml>=6.0.2`' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`pyyaml>=6.0.2`' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: packages: '`pyyaml>=6.0.2`' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: packages: no link to I1
+          AssertionError, without a message
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: I1 has no heading
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: Python: '0.7.3 是支援 3.10 與 3.11 的最後一版' is gone
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: Python: '0.7.3 是支援 3.10 與 3.11 的最後一版' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: Python: '0.7.3 是支援 3.10 與 3.11 的最後一版' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: Python: 'v0.8.0 needs Python 3.12 or later' is gone
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: Python: 'v0.8.0 needs Python 3.12 or later' in a comment only
+          AssertionError, without a message
+caught    row 3, 4  docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: Python: 'v0.8.0 needs Python 3.12 or later' stands elsewhere only
+          AssertionError, without a message
+caught    row 3, 4  CHANGELOG.md: Python: no link to I2
+          AssertionError, without a message
+caught    row 3     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: I2 has no heading
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: K4: '**server 停止之後，佔用同一個 port 的程式會收到 token。**' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: K4: '**server 停止之後，佔用同一個 port 的程式會收到 token。**' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: K4: '**server 停止之後，佔用同一個 port 的程式會收到 token。**' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N1: the address changes hands: '它的 IP 位址之後可能換成另一台電腦在用' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N1: the address changes hands: '它的 IP 位址之後可能換成另一台電腦在用' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N1: the address changes hands: '它的 IP 位址之後可能換成另一台電腦在用' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N1: the address changes hands: 'server 停止或離開網路之前，就要結束 `cantus tui`' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N1: the address changes hands: 'server 停止或離開網路之前，就要結束 `cantus tui`' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N1: the address changes hands: 'server 停止或離開網路之前，就要結束 `cantus tui`' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N2: ssh -L: '**用 `ssh -L` 連遠端電腦時，佔用 port 的程式會收到 token**' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N2: ssh -L: '**用 `ssh -L` 連遠端電腦時，佔用 port 的程式會收到 token**' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N2: ssh -L: '**用 `ssh -L` 連遠端電腦時，佔用 port 的程式會收到 token**' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N2: ssh -L: '遠端電腦有別人在用' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N2: ssh -L: '遠端電腦有別人在用' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N2: ssh -L: '遠端電腦有別人在用' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N2: ssh -L: '自己斷線' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N2: ssh -L: '自己斷線' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N2: ssh -L: '自己斷線' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N2: ssh -L: '馬上結束 `cantus tui`' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N2: ssh -L: '馬上結束 `cantus tui`' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N2: ssh -L: '馬上結束 `cantus tui`' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N3: a restart: '先結束 `cantus tui`，再停止或重新啟動 server 或 bot' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N3: a restart: '先結束 `cantus tui`，再停止或重新啟動 server 或 bot' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N3: a restart: '先結束 `cantus tui`，再停止或重新啟動 server 或 bot' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N4: a busy server on Windows: 'server 太忙時也會拒絕連線，而這也可能是有人故意造成的' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N4: a busy server on Windows: 'server 太忙時也會拒絕連線，而這也可能是有人故意造成的' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: N4: a busy server on Windows: 'server 太忙時也會拒絕連線，而這也可能是有人故意造成的' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: localhost, for each client anew: '**用 `localhost` 時，`[::1]` 上的程式仍可能收到 token**' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: localhost, for each client anew: '**用 `localhost` 時，`[::1]` 上的程式仍可能收到 token**' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: localhost, for each client anew: '**用 `localhost` 時，`[::1]` 上的程式仍可能收到 token**' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: localhost, for each client anew: '每個新的 client 都重新算起' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: localhost, for each client anew: '每個新的 client 都重新算起' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: localhost, for each client anew: '每個新的 client 都重新算起' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: the server listens elsewhere: '**server 只開在別的位址時，`127.0.0.1` 上的程式會收到 token**' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: the server listens elsewhere: '**server 只開在別的位址時，`127.0.0.1` 上的程式會收到 token**' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: the server listens elsewhere: '**server 只開在別的位址時，`127.0.0.1` 上的程式會收到 token**' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: the server listens elsewhere: 'macOS' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: the server listens elsewhere: 'macOS' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: the server listens elsewhere: 'macOS' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: the flag: '**加了 `--allow-token-over-http` 之後，同一個網路上的人和 proxy 都看得到 token' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: the flag: '**加了 `--allow-token-over-http` 之後，同一個網路上的人和 proxy 都看得到 token' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: the flag: '**加了 `--allow-token-over-http` 之後，同一個網路上的人和 proxy 都看得到 token' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: the flag: '執行每一個 tool' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: the flag: '執行每一個 tool' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: the flag: '執行每一個 tool' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: the flag: '畫面不會提醒你' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: the flag: '畫面不會提醒你' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: the flag: '畫面不會提醒你' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: a proxy that opens https: '**會解開 `https://` 的 proxy 看得到 token**' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: a proxy that opens https: '**會解開 `https://` 的 proxy 看得到 token**' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: a proxy that opens https: '**會解開 `https://` 的 proxy 看得到 token**' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: a mistyped login: '**帳號密碼打錯時，token 可能送到別的電腦**' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: a mistyped login: '**帳號密碼打錯時，token 可能送到別的電腦**' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: a mistyped login: '**帳號密碼打錯時，token 可能送到別的電腦**' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: a login without a token: '**網址裡有帳號密碼但沒有 token 時，仍會經由 `http://` 送出，不需要旗標**' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: a login without a token: '**網址裡有帳號密碼但沒有 token 時，仍會經由 `http://` 送出，不需要旗標**' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: a login without a token: '**網址裡有帳號密碼但沒有 token 時，仍會經由 `http://` 送出，不需要旗標**' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: a token that is shown, two dashboards: '**token 仍可能顯示出來，或送給另一台 server**' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: a token that is shown, two dashboards: '**token 仍可能顯示出來，或送給另一台 server**' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: a token that is shown, two dashboards: '**token 仍可能顯示出來，或送給另一台 server**' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: a token that is shown, two dashboards: '先建立兩個 `CantusTUI(url=…)`' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: a token that is shown, two dashboards: '先建立兩個 `CantusTUI(url=…)`' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: a token that is shown, two dashboards: '先建立兩個 `CantusTUI(url=…)`' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: not verified: '沒有驗證過：在 Windows 上執行' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: not verified: '沒有驗證過：在 Windows 上執行' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: not verified: '沒有驗證過：在 Windows 上執行' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: not verified: 'x86_64 的 Linux' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: not verified: 'x86_64 的 Linux' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: not verified: 'x86_64 的 Linux' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: not verified: '真的 proxy 產品' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: not verified: '真的 proxy 產品' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: not verified: '真的 proxy 產品' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: not verified: '兩台真的電腦' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: not verified: '兩台真的電腦' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: not verified: '兩台真的電腦' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: not verified: '真正的 proxy 設定' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: not verified: '真正的 proxy 設定' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: not verified: '真正的 proxy 設定' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: not verified: '只有自動測試' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: not verified: '只有自動測試' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: not verified: '只有自動測試' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: K4: '**A server that has stopped.** A program that takes its port' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: K4: '**A server that has stopped.** A program that takes its port' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: K4: '**A server that has stopped.** A program that takes its port' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N1: the address changes hands: 'can belong to a different computer later' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N1: the address changes hands: 'can belong to a different computer later' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N1: the address changes hands: 'can belong to a different computer later' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N1: the address changes hands: 'leave the dashboard before the server stops or leaves the ne' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N1: the address changes hands: 'leave the dashboard before the server stops or leaves the ne' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N1: the address changes hands: 'leave the dashboard before the server stops or leaves the ne' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N1: the address changes hands: 'before your own computer goes to another network' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N1: the address changes hands: 'before your own computer goes to another network' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N1: the address changes hands: 'before your own computer goes to another network' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N2: ssh -L: '**`ssh -L`.** On a computer that other people use as well' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N2: ssh -L: '**`ssh -L`.** On a computer that other people use as well' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N2: ssh -L: '**`ssh -L`.** On a computer that other people use as well' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N2: ssh -L: 'When `ssh` ends by itself' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N2: ssh -L: 'When `ssh` ends by itself' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N2: ssh -L: 'When `ssh` ends by itself' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N3: a restart: 'Leave the dashboard before you stop or restart the server or' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N3: a restart: 'Leave the dashboard before you stop or restart the server or' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N3: a restart: 'Leave the dashboard before you stop or restart the server or' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N4: a busy server on Windows: 'somebody can make it busy on purpose' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N4: a busy server on Windows: 'somebody can make it busy on purpose' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: N4: a busy server on Windows: 'somebody can make it busy on purpose' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: localhost, for each client anew: 'a program that listens on `[::1]` gets the token as long as' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: localhost, for each client anew: 'a program that listens on `[::1]` gets the token as long as' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: localhost, for each client anew: 'a program that listens on `[::1]` gets the token as long as' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: localhost, for each client anew: 'Each new client begins anew' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: localhost, for each client anew: 'Each new client begins anew' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: localhost, for each client anew: 'Each new client begins anew' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: the server listens elsewhere: '**Another program on `127.0.0.1`.** When your server listens' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: the server listens elsewhere: '**Another program on `127.0.0.1`.** When your server listens' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: the server listens elsewhere: '**Another program on `127.0.0.1`.** When your server listens' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: the server listens elsewhere: 'macOS' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: the server listens elsewhere: 'macOS' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: the server listens elsewhere: 'macOS' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: the flag: '**The flag.** With `--allow-token-over-http` everyone on the' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: the flag: '**The flag.** With `--allow-token-over-http` everyone on the' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: the flag: '**The flag.** With `--allow-token-over-http` everyone on the' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: the flag: 'run every tool' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: the flag: 'run every tool' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: the flag: 'run every tool' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: the flag: 'Nothing on the screen says that the flag is on' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: the flag: 'Nothing on the screen says that the flag is on' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: the flag: 'Nothing on the screen says that the flag is on' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a proxy that opens https: '**A proxy that opens `https://`.**' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a proxy that opens https: '**A proxy that opens `https://`.**' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a proxy that opens https: '**A proxy that opens `https://`.**' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a proxy that opens https: 'can read the token over `https://` too' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a proxy that opens https: 'can read the token over `https://` too' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a proxy that opens https: 'can read the token over `https://` too' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a mistyped login: '**A mistyped login.**' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a mistyped login: '**A mistyped login.**' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a mistyped login: '**A mistyped login.**' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a mistyped login: 'the token goes to a computer with that name' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a mistyped login: 'the token goes to a computer with that name' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a mistyped login: 'the token goes to a computer with that name' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a login without a token: '**A login without a token.**' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a login without a token: '**A login without a token.**' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a login without a token: '**A login without a token.**' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a login without a token: 'No flag is needed for that' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a login without a token: 'No flag is needed for that' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a login without a token: 'No flag is needed for that' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a login without a token: 'the password is a number that can be a port, as in `http://u' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a login without a token: 'the password is a number that can be a port, as in `http://u' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a login without a token: 'the password is a number that can be a port, as in `http://u' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'was not run on Windows' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'was not run on Windows' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'was not run on Windows' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'Linux on x86_64' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'Linux on x86_64' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'Linux on x86_64' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'a real proxy product' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'a real proxy product' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'a real proxy product' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'two real computers' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'two real computers' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'two real computers' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'the real proxy settings' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'the real proxy settings' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'the real proxy settings' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'automatic tests only' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'automatic tests only' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: not verified: 'automatic tests only' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a cancelled request: 'A request is cancelled in the moment in which it connects' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a cancelled request: 'A request is cancelled in the moment in which it connects' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a cancelled request: 'A request is cancelled in the moment in which it connects' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: localhost in a proxy's address: 'With `localhost` in the address of a **proxy**' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: localhost in a proxy's address: 'With `localhost` in the address of a **proxy**' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: localhost in a proxy's address: 'With `localhost` in the address of a **proxy**' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: logs: '`INFO` logging, `httpx` writes the whole address' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: logs: '`INFO` logging, `httpx` writes the whole address' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: logs: '`INFO` logging, `httpx` writes the whole address' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: logs: '`DEBUG` logging of `httpcore`' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: logs: '`DEBUG` logging of `httpcore`' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: logs: '`DEBUG` logging of `httpcore`' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: logs: '(`TEXTUAL_LOG`)' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: logs: '(`TEXTUAL_LOG`)' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: logs: '(`TEXTUAL_LOG`)' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a common word: 'A common word as a token is easy to guess' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a common word: 'A common word as a token is easy to guess' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a common word: 'A common word as a token is easy to guess' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a later Textual: 'A later Textual 8.x may make its crash report in another way' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a later Textual: 'A later Textual 8.x may make its crash report in another way' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a later Textual: 'A later Textual 8.x may make its crash report in another way' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a later Textual: 'Textual 8.2.8 does not.' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a later Textual: 'Textual 8.2.8 does not.' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a later Textual: 'Textual 8.2.8 does not.' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: debugging tools: 'Some debugging tools, which print variables' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: debugging tools: 'Some debugging tools, which print variables' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: debugging tools: 'Some debugging tools, which print variables' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a token that is shown: '**A token that is shown.** The mask has exceptions' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a token that is shown: '**A token that is shown.** The mask has exceptions' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a token that is shown: '**A token that is shown.** The mask has exceptions' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a token that is shown: 'two dashboards in one program' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a token that is shown: 'two dashboards in one program' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a token that is shown: 'two dashboards in one program' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a busy server on Windows: 'On Windows a server that is too busy refuses as well' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a busy server on Windows: 'On Windows a server that is too busy refuses as well' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: a busy server on Windows: 'On Windows a server that is too busy refuses as well' stands elsewhere only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '**給老師：**' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '**給老師：**' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '`--allow-token-over-http`' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '`--allow-token-over-http`' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '0.7.3 是支援 Python 3.10 和 3.11 的最後一版' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '0.7.3 是支援 Python 3.10 和 3.11 的最後一版' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '只在你自己管理的網路這樣做' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '只在你自己管理的網路這樣做' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '`pip install "cantus-agent[tui]==0.7.2"`' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '`pip install "cantus-agent[tui]==0.7.2"`' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '`uv pip install "cantus-agent[tui]==0.7.2"`' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '`uv pip install "cantus-agent[tui]==0.7.2"`' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '但在 0.7.2，proxy 或電腦上別的程式可能收到 token' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '但在 0.7.2，proxy 或電腦上別的程式可能收到 token' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '請換一個新的' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '請換一個新的' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '**如果你或學生用 `MarkdownMemory`：**' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '**如果你或學生用 `MarkdownMemory`：**' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '升級後也不要用編輯器儲存' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '升級後也不要用編輯器儲存' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '升級不會去掉那些對話' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '升級不會去掉那些對話' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '（`StaticFiles`、`FileResponse`）' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: CHANGELOG.md: '（`StaticFiles`、`FileResponse`）' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'cantus tui --url http://192.168.1.20:8765 --auth-mode bearer' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'cantus tui --url http://192.168.1.20:8765 --auth-mode bearer' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'Do that only in a network that you run yourself.' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'Do that only in a network that you run yourself.' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: '**0.7.3 is the last version for Python 3.10 and 3.11.**' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: '**0.7.3 is the last version for Python 3.10 and 3.11.**' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: '`pip install "cantus-agent[tui]==0.7.2"`' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: '`pip install "cantus-agent[tui]==0.7.2"`' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: '`uv pip install "cantus-agent[tui]==0.7.2"`' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: '`uv pip install "cantus-agent[tui]==0.7.2"`' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'In 0.7.2 a proxy, or another program on your computer, can r' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'In 0.7.2 a proxy, or another program on your computer, can r' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'Set a new one' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'Set a new one' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: '**If you or your students use `MarkdownMemory`,**' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: '**If you or your students use `MarkdownMemory`,**' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'do not save its old files with an editor, also after the upg' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'do not save its old files with an editor, also after the upg' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'the upgrade does not repair it' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'the upgrade does not repair it' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'a `HEAD` can run a `GET` route of yours that stands behind a' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'a `HEAD` can run a `GET` route of yours that stands behind a' in a comment only
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'F: your agent keeps its memory in a `MarkdownMemory` file.' is gone
+          AssertionError, without a message
+caught    row 4     docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md: MIGRATION_v0.7.2_to_v0.7.3.md: 'F: your agent keeps its memory in a `MarkdownMemory` file.' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '只用 `\\r` 換行的檔案' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '只用 `\\r` 換行的檔案' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '縮排四個以上空白或 Tab 的內容，會讀不到' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '縮排四個以上空白或 Tab 的內容，會讀不到' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '會多出一筆，並少掉接下來的那一筆' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '會多出一筆，並少掉接下來的那一筆' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '（例如 `assistant: 42`）時，會跳過那一筆' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '（例如 `assistant: 42`）時，會跳過那一筆' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '`UnicodeDecodeError`' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '`UnicodeDecodeError`' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '不要用編輯器儲存，也不要用自己的程式讀出來再寫回去，升級後也一樣' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '不要用編輯器儲存，也不要用自己的程式讀出來再寫回去，升級後也一樣' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '搜尋 `\\r---` 這五個字元' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '搜尋 `\\r---` 這五個字元' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '升級不會去掉它' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '升級不會去掉它' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: 'agent 可能已經把假對話再存成一般的對話，也請一起檢查' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: 'agent 可能已經把假對話再存成一般的對話，也請一起檢查' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '也請不要直接編輯，或用 Markdown 排版工具整理' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '也請不要直接編輯，或用 Markdown 排版工具整理' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '（`StaticFiles` 或 `FileResponse`）' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '（`StaticFiles` 或 `FileResponse`）' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '`UploadFile`' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '`UploadFile`' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '`pip install -U "fastapi>=0.133" "starlette>=1.3.1"`' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '`pip install -U "fastapi>=0.133" "starlette>=1.3.1"`' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '`uv pip install -U "fastapi>=0.133" "starlette>=1.3.1"`' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '`uv pip install -U "fastapi>=0.133" "starlette>=1.3.1"`' in a comment only
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '不要等下一版' is gone
+          AssertionError, without a message
+caught    row 4     CHANGELOG.md: under a bullet: '不要等下一版' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: '## Changing or deleting turns in a `MarkdownMemory` file' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: '## Changing or deleting turns in a `MarkdownMemory` file' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'Do not change the file with an editor' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'Do not change the file with an editor' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'changing or deleting it there changes nothing for the agent' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'changing or deleting it there changes nothing for the agent' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'running a Markdown formatter over it' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'running a Markdown formatter over it' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'Stop whatever is using the memory file first' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'Stop whatever is using the memory file first' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: '`python -c "import cantus; print(cantus.__version__)"` has t' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: '`python -c "import cantus; print(cantus.__version__)"` has t' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'With 0.7.2 the code would store a turn that nobody said' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'With 0.7.2 the code would store a turn that nobody said' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'Run it once' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'Run it once' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'Print every turn' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'Print every turn' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'do not add it to the code above' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'do not add it to the code above' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'print(turn)' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'print(turn)' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'probably nobody said that turn' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'probably nobody said that turn' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'codes that begin with `\\u`' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'codes that begin with `\\u`' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'may not be read, or have lost their answer' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'may not be read, or have lost their answer' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'Make sure that all you want to keep is in the new file' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'Make sure that all you want to keep is in the new file' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'If the new file is missing or empty, do not delete `memo.md`' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'If the new file is missing or empty, do not delete `memo.md`' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: '`UnicodeDecodeError`, `memo.md` is damaged: keep it' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: '`UnicodeDecodeError`, `memo.md` is damaged: keep it' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'The new file does not keep the permissions of the old one' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'The new file does not keep the permissions of the old one' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'Point your program at `memo-new.md` and delete `memo.md`' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/memory.md: 'Point your program at `memo-new.md` and delete `memo.md`' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: '## Changing or deleting turns in a `MarkdownMemory` file' is gone
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: '## Changing or deleting turns in a `MarkdownMemory` file' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'Do not change the file with an editor' is gone
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'Do not change the file with an editor' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'changing or deleting it there changes nothing for the agent' is gone
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'changing or deleting it there changes nothing for the agent' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'running a Markdown formatter over it' is gone
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'running a Markdown formatter over it' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'Stop whatever is using the memory file first' is gone
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'Stop whatever is using the memory file first' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: '`python -c "import cantus; print(cantus.__version__)"` has t' is gone
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: '`python -c "import cantus; print(cantus.__version__)"` has t' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'With 0.7.2 the code would store a turn that nobody said' is gone
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'With 0.7.2 the code would store a turn that nobody said' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'Run it once' is gone
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'Run it once' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'Print every turn' is gone
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'Print every turn' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'do not add it to the code above' is gone
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'do not add it to the code above' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'print(turn)' is gone
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'print(turn)' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'probably nobody said that turn' is gone
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'probably nobody said that turn' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'codes that begin with `\\u`' is gone
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'codes that begin with `\\u`' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'may not be read, or have lost their answer' is gone
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'may not be read, or have lost their answer' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'Make sure that all you want to keep is in the new file' is gone
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'Make sure that all you want to keep is in the new file' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'If the new file is missing or empty, do not delete `memo.md`' is gone
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'If the new file is missing or empty, do not delete `memo.md`' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: '`UnicodeDecodeError`, `memo.md` is damaged: keep it' is gone
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: '`UnicodeDecodeError`, `memo.md` is damaged: keep it' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'The new file does not keep the permissions of the old one' is gone
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'The new file does not keep the permissions of the old one' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'Point your program at `memo-new.md` and delete `memo.md`' is gone
+          AssertionError, without a message
+caught    row 8     docs/api/protocols/memory.md: 'Point your program at `memo-new.md` and delete `memo.md`' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '## 修改或刪除 `MarkdownMemory` 檔案裡的對話' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '## 修改或刪除 `MarkdownMemory` 檔案裡的對話' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '不要用編輯器修改這個檔案' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '不要用編輯器修改這個檔案' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '在那裡修改或刪除，對 agent 沒有作用' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '在那裡修改或刪除，對 agent 沒有作用' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '用 Markdown 排版工具整理' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '用 Markdown 排版工具整理' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '先停掉正在用這個記憶檔的程式' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '先停掉正在用這個記憶檔的程式' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '`python -c "import cantus; print(cantus.__version__)"` 要印出 0' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '`python -c "import cantus; print(cantus.__version__)"` 要印出 0' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '用 0.7.2 執行的話，沒有人說過的對話會被當成真的存進新檔' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '用 0.7.2 執行的話，沒有人說過的對話會被當成真的存進新檔' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '這段程式只執行一次' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '這段程式只執行一次' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '把每一筆印出來看' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '把每一筆印出來看' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '不要加進上面的程式再跑一次' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '不要加進上面的程式再跑一次' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: 'print(turn)' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: 'print(turn)' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '那一筆很可能沒有人說過' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '那一筆很可能沒有人說過' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '`\\u` 開頭的編碼' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '`\\u` 開頭的編碼' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '有些對話可能讀不到，或少了回覆' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '有些對話可能讀不到，或少了回覆' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '請確認要留的都在新檔裡' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '請確認要留的都在新檔裡' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '如果沒有產生新檔，或新檔是空的，不要刪掉 `memo.md`' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '如果沒有產生新檔，或新檔是空的，不要刪掉 `memo.md`' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '`UnicodeDecodeError`，表示 `memo.md` 已經損壞：請留著它' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '`UnicodeDecodeError`，表示 `memo.md` 已經損壞：請留著它' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '新檔不會保留舊檔的權限' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '新檔不會保留舊檔的權限' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '再刪掉 `memo.md`' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/memory.md: '再刪掉 `memo.md`' in a comment only
+          AssertionError, without a message
+caught    row 8     docs/site/quickstart-desktop.md: 'From version 0.7.3 on the TUI shows `***`' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/quickstart-desktop.md: 'in version 0.7.2 or older it shows the token' is gone
+          AssertionError, without a message
+caught    row 8     docs/quickstart-desktop.md: 'From version 0.7.3 on the TUI shows `***`' is gone
+          AssertionError, without a message
+caught    row 8     docs/quickstart-desktop.md: 'in version 0.7.2 or older it shows the token' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/quickstart-desktop.md: '從 0.7.3 起，TUI 會在那裡顯示 `***`' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/quickstart-desktop.md: '0.7.2 以前（含）的版本會直接顯示 token' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/serve.md: 'over `http://` everyone on the way can read the token' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/serve.md: '`curl` does not warn you' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/serve.md: '用 `http://` 時，傳送途中的每個人都能讀到 token' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/serve.md: '`curl` 不會提醒你' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/tui.md: '`httpx` writes the whole address at level `INFO`' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/tui.md: 'a SOCKS proxy at level `DEBUG`' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/tui.md: '`httpx` 會在 `INFO` 等級寫出完整的網址' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/tui.md: '`httpcore` 會在 `DEBUG` 等級寫出 SOCKS proxy' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/tui.md: 'somebody may have received your token: set a new one' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/tui.md: 'in version 0.7.2 `ws://` sends the token without encryption' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/tui.md: 'One server can then get the token of the other' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/tui.md: 'cancelled in the moment in which it connects does not count' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/tui.md: 'nothing on the screen says that the flag is on' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/tui.md: 'also when you forget `@` and the host, as in `http://user:12' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/tui.md: 'or without the first `127.0.0.1`, `ssh` goes on when another' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/tui.md: 'token 可能已經被別人收到，請換一個新的' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/tui.md: '在 0.7.2，`ws://` 會在沒有加密的情況下送出 token' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/tui.md: '一台 server 可能收到另一台的 token' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/tui.md: '請求在連上的瞬間被取消時不算' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/tui.md: '畫面不會顯示這個旗標已經打開' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/tui.md: '忘了寫 `@` 和主機時也一樣，例如 `http://user:12345`，只要密碼是能當 port 的數字' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/tui.md: '少了最前面的 `127.0.0.1`，別的程式已經佔用 `127.0.0.1` 的同一個 port 時' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/quickstart-desktop.md: 'press `q` here first, then stop the tunnel and the server' is gone
+          AssertionError, without a message
+caught    row 8     docs/quickstart-desktop.md: 'press `q` here first, then stop the tunnel and the server' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/quickstart-desktop.md: '請先在這裡按 `q` 離開，再停止 tunnel 與伺服器' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/protocols/serve.md: 'In version 0.7.2 or older, a log at `INFO` can hold the Tele' is gone
+          AssertionError, without a message
+caught    row 8     docs/site/zh-tw/protocols/serve.md: '在 0.7.2 以前（含）的版本，`INFO` 等級的 log 可能含有 Telegram bot token' is gone
+          AssertionError, without a message
+caught    row 8     llms.txt: 'Write `127.0.0.1`, not `localhost`.' is gone
+          AssertionError, without a message
+caught    row 8     llms.txt: 'only with `--allow-token-over-http`; prefer `https://`' is gone
+          AssertionError, without a message
+caught    row 8     a page says `after 0.7.2` again
+          AssertionError, without a message
+caught    row 8     the word on proxies is not in front of the first curl
+          AssertionError, without a message
+caught    row 4     a version in I1 is not that of pyproject.toml
+          AssertionError, without a message
+caught    row 1     the README does not name the guide
+          AssertionError, without a message
+caught    row 1     the Chinese README does not name the guide
+          AssertionError, without a message
+caught    row 1     the index names the guide before
+          AssertionError, without a message
+caught    row 2     an anchor that does not exist
+          docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md has no heading #a-token-goes-over-http-to-another-computer-only-with-a-flag-c9
+caught    row 2     a second section links the guide
+          2 CHANGELOG sections link MIGRATION_v0.7.2_to_v0.7.3.md
+caught    row 2     a pull request without an address
+          AssertionError, without a message
+caught    row 5     an entry has another kind
+          AssertionError, without a message
+caught    row 5     a heading differs from the index
+          AssertionError, without a message
+caught    row 5     a link to a page that does not exist
+          ../site/protocols/served.md
+caught    row 6     a before block prints something else
+          AssertionError, without a message
+caught    row 6     an after block prints something else
+          AssertionError, without a message
+caught    row 6     an after block ends with status 1
+          AssertionError, without a message
+caught    row 7     the command in C1 has a wrong option
+          AssertionError, without a message
+caught    row 10    the ADR names a file that does not exist
+          AssertionError, without a message
+caught    row 10    the test does not cite the ADR
+          AssertionError, without a message
+
+1089 of 1089 caught; 116 of 116 controls pass
