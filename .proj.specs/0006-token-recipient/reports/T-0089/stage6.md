@@ -44,3 +44,19 @@ Five fresh `harness-reviewer` contexts on `c129297` (diff against `508adf4`), 20
 
 ## Reviews of the fixes
 
+**First** (F), on `c129297..b781fda`, Spec and Standards: no P0, 2 P1, 7 P2.
+
+| ID | Finding | Disposition |
+|---|---|---|
+| F-1 (P1) | This file said "fixed" of records that were not there yet | right: they were made on the clean commit afterwards |
+| F-2 (P1) | Two new bullets in front of an old one changed what "this risk" meant there | fixed; the old bullet says its subject itself now |
+| F-3 to F-8 | The heading of A1; what a limit costs, and that an `Agent` has no place for it; the Chinese page led to the wrong section; two dashboards missing in the CHANGELOG; "refusal" in English; a missing "otherwise" | fixed |
+| F-9 | Sentences added on the pages had no test | fixed: `_SAID_SINCE_T_0089`, and the order of the warning on the serve page |
+
+**Second** (B), on `b781fda..ce1a38c`, with the check of the security candidates (`../../review/security-T-0089.md`): no P0, 2 P1, 8 P2.
+
+| ID | Finding | Disposition |
+|---|---|---|
+| B-1 (P1) | `ExitOnForwardFailure=yes` alone does not help: without the address `ssh` binds `[::1]` and goes on | right, measured (`ssh_forward.txt`); the whole command stands at all four places, and tests hold it |
+| B-2 (P1) | The reading of two reopening conditions was not true to the guide's text | fixed: the guide names no proxy's address any more; the reading about a login is put to the user with the merge |
+| B-3 to B-10 | Neighbouring sentences; tokens in examples; the teacher's paragraph; a tunnel is a public one; three tests too weak | fixed |

@@ -8,7 +8,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 > **0.7.3 是含破壞性變更的 patch release。** `cantus tui` 不再把 token 經由 `http://` 送到別台電腦，除非你明確允許；server 送回來的 token 會顯示成 `***`，當掉時的錯誤報告也不再印出變數。使用 `cantus.tui` Python API、`cantus serve` 的結束代碼或 channel 的 `send()` 的程式，可能要改。要改什麼，請看 [`MIGRATION_v0.7.2_to_v0.7.3.md`](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md)。
 >
-> **給老師：** 如果你用 `cantus tui` 看教室裡另一台電腦上的 server，網址是 `http://` 開頭，而且有設 token，升級後要在指令最後加上 `--allow-token-over-http`，不然它不會連線。加了之後，同一個網路上的人仍然可能看到 token，拿到的人也能執行 server 上的每一個 tool，所以能用 `https://` 就用 `https://`。另外，0.7.3 是支援 Python 3.10 和 3.11 的最後一版，新的專案請用 3.13。
+> **給老師：** 如果你用 `cantus tui` 看教室裡另一台電腦上的 server，網址是 `http://` 開頭，而且有設 token，升級後要在指令最後加上 `--allow-token-over-http`，不然它不會連線。只在你自己管理的網路這樣做；電腦有用 proxy 時，請先把 server 的位址加進 `NO_PROXY`。加了之後，同一個網路上的人仍然可能看到 token，拿到的人也能執行 server 上的每一個 tool，所以能用 `https://` 就用 `https://`。另外，0.7.3 是支援 Python 3.10 和 3.11 的最後一版，新的專案請用 3.13。
 >
 > `~=0.7.0`、`>=0.7` 這類版本條件允許升級到這一版。想繼續使用 0.7.2，請指定完整版本號：`pip install "cantus-agent[tui]==0.7.2"`（uv 環境用 `uv pip install "cantus-agent[tui]==0.7.2"`）。但在 0.7.2，proxy 或電腦上別的程式可能收到 token，畫面上也可能出現 token，請先看 TUI 頁的 [token 警告](docs/site/zh-tw/tui.md#三種認證模式)。`cantus serve` 與 channel 也有安全性修正，見下面的「安全性」。
 >
@@ -30,7 +30,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### 🔄 變更 (Changed)
 
-- **自己電腦上的 server，`cantus tui` 一律直接連線，不經過 proxy**，不必再設定 `NO_PROXY`，proxy 設定寫錯也不會擋住它。故意讓 `127.0.0.1` 經過 proxy 的做法（例如 `ssh -D`）不再有效，請改用 `ssh -L`，並加上 `-o ExitOnForwardFailure=yes`，否則 port 被別的程式佔用時，token 會送給那個程式（[C5](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#a-server-on-your-own-computer-is-asked-directly-c5)）。([#152])
+- **自己電腦上的 server，`cantus tui` 一律直接連線，不經過 proxy**，不必再設定 `NO_PROXY`，proxy 設定寫錯也不會擋住它。故意讓 `127.0.0.1` 經過 proxy 的做法（例如 `ssh -D`）不再有效，請改用 `ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1:8765 you@machine`；少了這個選項或最前面的 `127.0.0.1`，port 已經被別的程式佔用時，token 會送給那個程式（[C5](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#a-server-on-your-own-computer-is-asked-directly-c5)）。([#152])
 - **`localhost` 現在是 `127.0.0.1`，被拒絕時才改連 `[::1]`**。server 只開在 `[::1]`，而 `127.0.0.1` 上有別的程式時，請寫 `http://[::1]:8765`；server 換到 `[::1]` 之後，請重新啟動 `cantus tui`。在 Windows 上，每次被拒絕要等 2 秒：沒有 server 時，用 `localhost` 刷新一次約 8 秒（以前約 4.5 秒），改寫 `127.0.0.1` 約 4 秒（[C6](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#localhost-means-127001-first-c6)）。([#152])
 - **當掉時的錯誤報告換了樣子**：沒有顏色，太長的訊息會截短並以 `…` 標示，看不見的字元會寫成 `\x1b` 這類代碼；CSS 寫錯時，每個錯誤用三行說明，最多列十個。做不出安全的報告時，只印一行 `cantus tui: error: the app crashed, and the report was left out because it could show the token`（[C8](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#a-crash-report-says-less-and-in-another-form-c8)）。`CantusTUI` 的子類別請改用 `self.panic()` 與 `self.exit(message=…)`；某個分頁出錯時，寫到 Textual log 的那一行只有錯誤的類型（[A2](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#what-a-subclass-prints-when-it-ends-a2)）。([#148], [#155])
 - **模型的回答因為到達輸出上限而被截斷時，`ChatModelAsHandle` 會發出 `UserWarning`**，說明回答可能不完整或是空的。以前 `Agent` 只會說 JSON 解析失敗，看不出原因。適用所有會回報截斷的供應商（`mlx` 不會回報）；回傳的文字不變。同一個警告，Python 通常只顯示一次（[M1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#gemini-and-anthropic-answer-with-other-values-m1)）。([#146])
@@ -79,7 +79,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 其他已知行為：
 
-- **自己寫的 Python 程式仍有這個風險**：呼叫 `main()` 或 `run_tui()`，或用 `IntrospectionClient` 連到 `https://` 網址或經過 `https://` proxy，結束時如果 TLS 計算還沒做完，極少數情況下可能會當掉。這些程式的行為沒有改變。用 `runpy` 執行 `cantus`，或從套件的 metadata 載入 `cantus` 指令來執行的程式，則和指令一樣可能直接結束。([#140])
+- **自己寫的 Python 程式，結束時仍可能當掉**：呼叫 `main()` 或 `run_tui()`，或用 `IntrospectionClient` 連到 `https://` 網址或經過 `https://` proxy，結束時如果 TLS 計算還沒做完，極少數情況下可能會當掉。這些程式的行為沒有改變。用 `runpy` 執行 `cantus`，或從套件的 metadata 載入 `cantus` 指令來執行的程式，則和指令一樣可能直接結束。([#140])
 - **Anthropic 與 Gemini 的修正是用真的 SDK 連到本機的測試 server 確認的，沒有用真的 API key 試過。** 請求現在送得出去，但 `Agent` 預設的 prompt 沒有要求模型用 JSON 回答，真的模型可能不照格式回答。([#146])
 - **兩個 MCP adapter 還不能用。** 搭配 `mcp` 1.30.0 時，`import_mcp_server` 會以 `mcp_handshake_failed` 停止，匯出的 server 執行 `run()` 時也會失敗。0.7.2 也一樣，見 [Adapters 頁](docs/site/zh-tw/protocols/adapters.md)。([#144])
 - **`expose_as_anthropic_memory_tool` 做出來的 dict 不能交給 Anthropic API。** 以前的說明寫錯了，做法沒有改變。要讓模型讀寫 Memory，請用 `AutoMemory(...).tools`。([#144])

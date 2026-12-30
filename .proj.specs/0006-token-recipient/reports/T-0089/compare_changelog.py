@@ -11,7 +11,7 @@ import sys
 old = subprocess.run(["git", "show", f"{sys.argv[1]}:CHANGELOG.md"], capture_output=True, text=True, check=True).stdout
 new = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
 CUT, ADDRESS = "## 🐛 [0.7.2]", re.compile(r"^\[#\d+\]: .*\n", re.MULTILINE)
-CHANGED = ("- Google Chat 遇到 gRPC", "- **安裝頁改為建議 Python 3.13", "- **Gemini 模型可以搭配", "- Google Chat 連不到 Google")
+CHANGED = ("- Google Chat 遇到 gRPC", "- **安裝頁改為建議 Python 3.13", "- **Gemini 模型可以搭配", "- Google Chat 連不到 Google", "- **自己寫的 Python 程式")
 
 
 def bare(line):

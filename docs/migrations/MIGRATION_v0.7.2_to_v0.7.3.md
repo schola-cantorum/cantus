@@ -88,8 +88,8 @@ last line is shown. A block without a "Before" shows a use that no test runs.
 With `--auth-mode bearer` or `api-key` and an `http://` address of another computer, `cantus tui` prints one line,
 draws nothing and exits with status 1. It connects to nobody. 0.7.2 sent the token without telling you.
 
-- **Best:** use `https://`. `cantus serve` has none itself; a tunnel or a reverse proxy has to provide it. A tunnel
-  makes the server reachable from the whole internet, so keep authentication on and close the tunnel after use.
+- **Best:** use `https://`. `cantus serve` has none itself; a tunnel or a reverse proxy has to provide it. A public tunnel,
+  such as Cloudflare Tunnel, makes the server reachable from the whole internet, so keep authentication on and close the tunnel after use.
 - **When you run the network and the server yourself,** such as a teacher in the classroom, you can add the flag. If your computer uses a proxy,
   first add the server's address to `NO_PROXY`, or the proxy gets the token: the
   [TUI page](../site/tui.md#another-computer-over-http) says how. Use a token that you use for nothing else, and replace it after the
@@ -225,9 +225,9 @@ computer everything is as before.
 
 If you used a proxy for your own address on purpose, such as `ssh -D` to reach a server on another machine or a debugging proxy,
 it is passed over, and no option brings it back. To reach a server at the other end of `ssh`, forward its port with
-`ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1:8765 you@machine` and open `http://127.0.0.1:8765`. The option makes
-`ssh` stop when the port is already taken on your computer; without it `ssh` only warns, and the program that has the port gets your
-token. Leave the dashboard before you close `ssh`.
+`ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1:8765 you@machine` and open `http://127.0.0.1:8765`. The option and the
+first `127.0.0.1` make `ssh` stop when the port is already taken on your computer. Without one of them `ssh` only warns, and the program that has the
+port gets your token. Leave the dashboard before you close `ssh`.
 
 ### `localhost` means `127.0.0.1` first (C6)
 
@@ -268,7 +268,7 @@ is not masked. The TUI page [lists the exceptions](../site/tui.md#when-a-server-
 
 - **No variables.** You see the kind of the error, its message and notes, the errors that led to it, and the places in the
   code with a few lines of your program. Those lines are not masked, so never write a real token into a program: set it in the
-  shell. That is also so with a client of your own. To see a value, catch the exception and print the value yourself.
+  shell. A report with a client of your own has none either. To see a value, catch the exception and print the value yourself.
 - **Masked, and written as on the screen:** your token is `***`, invisible characters are written out, such as `\x1b`,
   and there are no colours. A library that shortens a text first, through code of your own, can still leave a part of the token there,
   so read a report before you share it.
@@ -362,9 +362,9 @@ import os
 
 from cantus.tui.client import IntrospectionClient
 
-os.environ["CANTUS_SERVE_BEARER_TOKEN"] = "the-token-of-the-first"
+os.environ["CANTUS_SERVE_BEARER_TOKEN"] = os.environ["FIRST_TOKEN"]  # set both in the shell
 first = IntrospectionClient("http://127.0.0.1:8765", auth_mode="bearer")
-os.environ["CANTUS_SERVE_BEARER_TOKEN"] = "the-token-of-the-second"
+os.environ["CANTUS_SERVE_BEARER_TOKEN"] = os.environ["SECOND_TOKEN"]
 second = IntrospectionClient("http://127.0.0.1:8766", auth_mode="bearer")
 ```
 
@@ -432,12 +432,10 @@ built
 
 <!-- guide:exempt: draws the dashboard on your terminal until you leave -->
 ```python
-import os
-
 from cantus.tui.app import CantusTUI
 from cantus.tui.client import IntrospectionClient
 
-os.environ["CANTUS_SERVE_BEARER_TOKEN"] = "an-example-token"
+# The client reads CANTUS_SERVE_BEARER_TOKEN, which you have set in the shell.
 app = CantusTUI(client=IntrospectionClient("http://127.0.0.1:8765", auth_mode="bearer"))
 app.run()
 ```
@@ -499,7 +497,7 @@ async def reply(channel, message):
 
 It warns once and connects without the proxy. A few addresses that worked in 0.7.2 are passed over now: with a `?`, a `#`
 or an `@` behind the host and the port, with a percent sign in the host (`127%2E0.0.1`), or with zeros in front of the
-port that make it longer than five digits. If you need the proxy, write its address plainly, such as `http://proxy.example:3128`.
+port that make it longer than five digits. If you need the proxy, write its address as `http://`, the host, `:` and the port, with nothing behind.
 
 When no access token can be fetched, because Google cannot be reached or the key cannot sign, you get a `TransportError` that names the kind of
 the cause only. Some of these were a `ValueError` before.

@@ -320,7 +320,7 @@ def test_what_a_page_says_of_no_proxy_names_the_versions(page: str) -> None:
                 "one refresh takes about 8 seconds",
                 "for `http://[::1]:8765` in version 0.7.2 or older add `::1`",
                 "write `http://[::1]:8765`",
-                "`ssh -L`",
+                "`ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1:8765 you@machine`",
             ],
         ),
         (
@@ -331,7 +331,7 @@ def test_what_a_page_says_of_no_proxy_names_the_versions(page: str) -> None:
                 "刷新一次約 8 秒",
                 "在 0.7.2 以前（含）的版本用 `http://[::1]:8765` 時，要加 `::1`",
                 "寫 `http://[::1]:8765`",
-                "`ssh -L`",
+                "`ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1:8765 you@machine`",
             ],
         ),
     ],

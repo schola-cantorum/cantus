@@ -232,10 +232,10 @@ ITEMS_0_7_3: dict[str, tuple[str, list[str], list[str]]] = {
     "matrix 3: a client keeps its token": ("N2", ["只在建立時讀一次 token", "請先設定變數", "建立新的 client", "不再丟出 `ValueError`"], ["reads the environment variable once", "Set the variable first", "make a new client", "no longer raises `ValueError`"]),
     "matrix 4: a login": ("C3", ["帳號密碼不能和 bearer token 一起用", "`api-key`"], ["bearer token use the same header", "`--auth-mode api-key`", "both travel without encryption"]),
     "matrix 5: an unknown mode": ("N3", ["不認得的 `auth_mode`", '`"Bearer"`'], ['`"Bearer"`', "sent no token and said nothing"]),
-    "matrix 6: this computer directly": ("C5", ["不經過 proxy", "`ssh -L`", "`-o ExitOnForwardFailure=yes`"], ["no longer uses a proxy", "-L 127.0.0.1:8765:127.0.0.1:8765 you@machine`", "ExitOnForwardFailure=yes", "`ssh -D`"]),
+    "matrix 6: this computer directly": ("C5", ["不經過 proxy", "`ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1:8765 you@machine`"], ["no longer uses a proxy", "`ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1:8765 you@machine`", "the first `127.0.0.1` make `ssh` stop", "`ssh -D`"]),
     "matrix 7: localhost": ("C6", ["被拒絕時才改連 `[::1]`", "`http://[::1]:8765`", "約 8 秒"], ["only while `127.0.0.1` refuses", 'cantus tui --url "http://[::1]:8765"', "about 8 seconds", "`timeout` below 2 seconds", "gives no answer at `127.0.0.1` at all", "`respx`"]),
     "matrix 8: the mask": ("C7", ["`***`", "8 個字元以上", "數字裡含有 token", "`FetchResult.data`"], ["`***`", "at least 8 characters", "`9***9`", "Not masked are a shorter token", "as Python quotes it"]),
-    "matrix 9: a crash report": ("C8", ["不再印出變數", "用你自己的 client 時也一樣", "the report was left out because it could show the token"], ["**No variables.**", "never write a real token into a program", "with a client of your own", "left out because it could show the token", "Textual's log when a tab fails", "hundreds of errors", "Textual itself still does not end", "500 for the line", "`NOTE: 1 of 2 errors shown.`", "`and N more`", "are printed once", "`SyntaxError()`"]),
+    "matrix 9: a crash report": ("C8", ["不再印出變數", "用你自己的 client 時也一樣", "the report was left out because it could show the token"], ["**No variables.**", "never write a real token into a program", "with a client of your own has none either", "left out because it could show the token", "Textual's log when a tab fails", "hundreds of errors", "Textual itself still does not end", "500 for the line", "`NOTE: 1 of 2 errors shown.`", "`and N more`", "are printed once", "`SyntaxError()`"]),
     "matrix 10: a scheme": ("C2", ["`http://` 或 `https://` 開頭", "`ws://`"], ["`ws://…`", "`http:/127.0.0.1:8765`"]),
     "matrix 11: --a": ("C4", ["`--a` 不再是 `--auth-mode` 的縮寫", "結束代碼是 2"], ["`--a`", "status 2"]),
     "error": ("N4", ["`FetchResult.error`"], ["`ConnectError: the URL has no host`", "did not refuse another request", "`FetchResult.data` is what the server sent"]),
@@ -307,7 +307,7 @@ RISKS_0_7_3 = {
         "localhost, for each client anew": ["a program that listens on `[::1]` gets the token as long as", "Each new client begins anew"],
         "the server listens elsewhere": ["**Another program on `127.0.0.1`.** When your server listens elsewhere only", "macOS"],
         "the flag": ["**The flag.** With `--allow-token-over-http` everyone on the way can read the token", "run every tool", "Nothing on the screen says that the flag is on"],
-        "a proxy that opens https": ["**A proxy that opens `https://`.**"],
+        "a proxy that opens https": ["**A proxy that opens `https://`.**", "can read the token over `https://` too"],
         "a mistyped login": ["**A mistyped login.**", "the token goes to a computer with that name"],
         "a login without a token": ["**A login without a token.**", "No flag is needed for that", "also when the address has no host"],
         "not verified": ["was not run on Windows", "a real proxy product", "two real computers", "the real proxy settings", "automatic tests only"],
@@ -335,7 +335,7 @@ def test_the_record_names_every_risk_that_stays(record: str, risk: str) -> None:
 
 
 INTRODUCTION_0_7_3 = {
-    "CHANGELOG.md": ["**給老師：**", "`--allow-token-over-http`", "0.7.3 是支援 Python 3.10 和 3.11 的最後一版", '`pip install "cantus-agent[tui]==0.7.2"`', '`uv pip install "cantus-agent[tui]==0.7.2"`', "但在 0.7.2，proxy 或電腦上別的程式可能收到 token", "請換一個新的"],
+    "CHANGELOG.md": ["**給老師：**", "`--allow-token-over-http`", "0.7.3 是支援 Python 3.10 和 3.11 的最後一版", "只在你自己管理的網路這樣做", '`pip install "cantus-agent[tui]==0.7.2"`', '`uv pip install "cantus-agent[tui]==0.7.2"`', "但在 0.7.2，proxy 或電腦上別的程式可能收到 token", "請換一個新的"],
     GUIDE_0_7_3.name: [CLASS_SERVER, "**0.7.3 is the last version for Python 3.10 and 3.11.**", '`pip install "cantus-agent[tui]==0.7.2"`', '`uv pip install "cantus-agent[tui]==0.7.2"`', "In 0.7.2 a proxy, or another program on your computer, can receive your token", "Set a new one"],
 }
 
