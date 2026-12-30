@@ -1,0 +1,234 @@
+commit v0.7.2-34-gc2b8dd1e5, darwin, Python 3.13.14, textual 8.2.8, rich 14.2.0
+
+caught       row 1          no mask for sessions (1 failed, 173 deselected)
+             E AssertionError: assert [['a-t7877f',...addd-b', '1']] == [['a-***-b', ...-***-b', '1']]
+caught       row 1          no mask for tools (1 failed, 173 deselected)
+             E AssertionError: assert [['a-t1df6144...44b59-b', '']] == [['a-***-b', ...a-***-b', '']]
+caught       row 1          no mask for queue (1 failed, 173 deselected)
+             E AssertionError: assert [['a-teb44a69...15e2-b', '1']] == [['a-***-b', 'a-***-b', '1']]
+caught       row 1          no mask for permissions (1 failed, 173 deselected)
+             E AssertionError: assert 'auth_mode: a...5cd517862f5-b' == 'auth_mode: a...utes: a-***-b'
+caught       row 1          no mask for dataflow (1 failed, 173 deselected)
+             E AssertionError: assert 'a-t14422ee9d...22ee9d70fa-b?' == 'a-***-b [a-*...---> a-***-b?'
+caught       row 1          no mask for inspector (1 failed, 173 deselected)
+             E AssertionError: assert 'run a-t2b336...c684af71593-b' == 'run a-***-b ...-b :: a-***-b'
+caught       row 1          no mask for health (1 failed, 173 deselected)
+             E AssertionError: assert 'up · cantus ...d9951786a288…' == 'up · cantus ... auth a-***-b'
+caught       row 2          a value is cut first (3 failed, 1 passed, 170 deselected)
+             E AssertionError: assert 'up · cantus ...xxxxxxxxxt34…' == 'up · cantus ...xxxxxxxxx***…'
+caught       row 2          an id is cut first (1 failed, 3 passed, 170 deselected)
+             E AssertionError: assert [['xxxxxt35',...xx***y', '1']] == [['xxxxx***',...xx***y', '1']]
+caught       row 2          the header compares raw text (1 failed, 173 deselected)
+             E + zzzzzzzzzzbefore · completed
+caught       row 2          a detail is cut first (24 failed, 150 deselected)
+             E AssertionError: assert 'HTTP 401: **...yyyyyyyyyyyyy' == 'HTTP 401: **...yyyyyyyyyyyyy'
+caught       row 3          a masked number is malformed (3 failed, 171 deselected)
+             E AssertionError: assert [['***', '***..., '***', '?']] == [['***', '***...'***', '***']]
+caught       row 4          the spaces of a token count (3 failed, 8 passed, 163 deselected)
+             E AssertionError: assert [['***', '***', '***', '']] == [[' tok-456',...tok-456', '']]
+caught       row 4          nine characters (4 failed, 7 passed, 163 deselected)
+             E AssertionError: assert [['tok-4567',...ok-4567', '']] == [['***', '***', '***', '']]
+caught       row 5          the whole value is masked first (24 failed, 150 deselected)
+             E assert "[['?', '?', '?', '?']]" == "[['x', 'aaaa...…', '—', '']]"
+caught       row 5          the search starts anew at each character (6 failed, 168 deselected)
+             E assert 129258 <= 1016
+caught       row 5          the pane asks for the whole value (12 failed, 12 passed, 150 deselected)
+             E assert "[['?', '?', '?', '?']]" == "[['x', 'aaaa...…', '—', '']]"
+caught       row 6          the whole value is masked first (1 failed, 173 deselected)
+             E assert 5.188 < 1.0
+caught       row 7          only the plain form in the message of a library (18 failed, 60 passed, 96 deselected)
+             E assert not [0, 1, 2, 3, 4, 5, ...]
+caught       row 7          the type in front is masked too (1 failed, 173 deselected)
+             E + where False = <built-in method startswith of str object at 0x109265770>('RemoteProtocolError: ')
+caught       row 7          `HTTP 401` is masked too (1 failed, 173 deselected)
+             E AssertionError: assert '***: ***' == 'HTTP 401: ***'
+caught       row 7          the message of a library is cut first (60 failed, 18 passed, 96 deselected)
+             E assert not [0, 1, 2, 3, 4]
+caught       row 8          the shortest form first (2 failed, 4 passed, 168 deselected)
+             E assert (2 == 2 and <re.Match object; span=(0, 6), match="'\\''\\'"> and '\\***' not in "<'\\***'|'\\***'>"
+caught       row 8          no form as in a URL (5 failed, 1 passed, 168 deselected)
+             E assert (0 == 2)
+caught       row 9          the app asks for the masked id (1 failed, 173 deselected)
+             E AssertionError: assert '***' == 'tb8949f634b3a4bf3485c8c099'
+caught       row 9          masked names are compared for `active` (1 failed, 173 deselected)
+             E AssertionError: assert [('***', 'act...*', 'active')] == [('***', 'act..., ('***', '')]
+caught       row 9          the edges are joined by masked ids (1 failed, 173 deselected)
+             E AssertionError: assert 'the token []...--> the token' == 'the token []...--> the token'
+caught       row 9          `ended` is read from masked text (1 failed, 5 passed, 168 deselected)
+             E assert ['r0', 'r0', 'r0'] == ['r0']
+caught       row 9          `too large` is read from masked text (2 failed, 4 passed, 168 deselected)
+             E assert ['r0', 'r0', 'r0'] == ['r0']
+caught       row 9          Health counts masked words (2 failed, 4 passed, 168 deselected)
+             E AssertionError: assert 'completed 1' in 'up · cantus ?\nruns 1 · running 0 · completed 0 · error 0\nmax queue depth — · auth ?'
+caught       row 10         the body is masked (1 failed, 173 deselected)
+             E AssertionError: assert FetchResult(o...e, status=200) == FetchResult(o...e, status=200)
+caught       row 11         the mask is for all panes of the process (1 failed, 173 deselected)
+             E AssertionError: assert [['***', 'k', '—']] == [['te536b9b26...a', 'k', '—']]
+caught       row 11         any `_credential` is taken for ours (1 failed, 4 passed, 169 deselected)
+             E AttributeError: 'str' object has no attribute 'mask'
+caught       row 11         the attribute is asked for (1 failed, 4 passed, 169 deselected)
+             E RuntimeError
+caught       row 12         the report has no mask (13 failed, 172 deselected)
+             E AssertionError: assert ('***' in '╭─────────────────────────────── Traceback (most recent call last) ────────────────────────────────╮\n│ /private/var/...──────────────
+caught       row 12         a message is left out (6 failed, 7 passed, 172 deselected)
+             E AssertionError: assert ('***' in '╭─────────────────────────────── Traceback (most recent call last) ────────────────────────────────╮\n│ /private/var/...──────────────
+caught       row 12         notes are left out (2 failed, 11 passed, 172 deselected)
+             E AssertionError: assert ('***' in '╭─────────────────────────────── Traceback (most recent call last) ────────────────────────────────╮\n│ /private/var/...──────────────
+caught       row 12         the message of a `SyntaxError` is left out (1 failed, 12 passed, 172 deselected)
+             E AssertionError: assert ('***' in '╭─────────────────────────────── Traceback (most recent call last) ────────────────────────────────╮\n│ /private/var/...──────────────
+caught       row 12         its line is left out (2 failed, 11 passed, 172 deselected)
+             E AssertionError: assert ('***' in '╭─────────────────────────────── Traceback (most recent call last) ────────────────────────────────╮\n│ /private/var/...──────────────
+caught       row 12         causes are left out (2 failed, 11 passed, 172 deselected)
+             E AssertionError: assert ('***' in 'RuntimeError: a t74c0f8ea00ab3fe137e6a1e8 b\n\nThe above exception was the direct cause of the following exception:\n...──────────────
+caught       row 12         members are left out (4 failed, 9 passed, 172 deselected)
+             E AssertionError: assert ('***' in '╭─────────────────────────────── Traceback (most recent call last) ────────────────────────────────╮\n│ /private/var/... │\n╰─────────
+caught       row 12         the arrow keeps its column (3 failed, 182 deselected)
+             E AssertionError: assert (7 == 10)
+caught       row 12         a message is not escaped (1 failed, 184 deselected)
+             E AssertionError: assert ('[NOTE] \\x1b[31m***\\x07' in ['RuntimeError: t7c7df9e3\x1b[0m8b77c0fa8055d385', 'one', '', 'two three', '', 'The above exception was the direct
+caught       row 13         the finished report is masked (3 failed, 182 deselected)
+             E AssertionError: assert ('Traceback (most recent call last)' in '╭───────────────────────────────────────────────────────────────────────────────────────────────────────
+caught       row 14         Rich gets a plain string (8 failed, 177 deselected)
+             E AssertionError: assert (['copy/tests/tui/test_crash_report.py', 'α 123', 'α 123', 'α 123', 'α 123'] and not ['α 123', 'α 123', 'α 123', 'α 123'])
+caught       row 14         the same, for the line of a `SyntaxError` (2 failed, 6 passed, 177 deselected)
+             E AssertionError: assert (['copy/tests/tui/test_crash_report.py', 'α 123', 'α 123', 'α 123', 'α 123'] and not ['α 123', 'α 123', 'α 123', 'α 123'])
+caught       row 14         a message is cut first (6 failed, 179 deselected)
+             E assert ('cantus tui:...ow the token' not in '╭──────────...3b5d8a8\n…\n'
+caught       row 14         a message has no limit (5 failed, 3 passed, 177 deselected)
+             E AssertionError: assert (10001 == 10000)
+caught       row 14         a report has no limit (1 failed, 184 deselected)
+             E assert ([10000, 10000... 10000, 10000] == [10000, 10000...00, 10000, 80]
+caught       row 14         each note has a limit of its own (1 failed, 184 deselected)
+             E AssertionError: assert (9998 == 9998 and 200 <= 2)
+caught       row 14         a note has 80 at least (1 failed, 184 deselected)
+             E AssertionError: assert (9998 == 9998 and 80 <= 2)
+caught       row 14         an empty note costs nothing (1 failed, 184 deselected)
+             E AssertionError: assert (300000 <= 10001)
+caught       row 14         the notes are drawn again under each cause (1 failed, 184 deselected)
+             E assert (50045, 80) == (10000, 9000)
+caught       row 8          a URL that keeps the slash (1 failed, 5 passed, 168 deselected)
+             E assert (0 == 2)
+caught       row 14         the line of a `SyntaxError` has the limit of a message (3 failed, 182 deselected)
+             E AssertionError: assert (696 == 500)
+caught       row 14         nothing says that a message was cut (3 failed, 5 passed, 177 deselected)
+             E AssertionError: assert (10000 == 10000 and 0 == True)
+caught       row 14         a message is called cut too early (1 failed, 7 passed, 177 deselected)
+             E AssertionError: assert (5000 == 5000 and 1 == False)
+caught       row 15         nobody cuts the link (1 failed, 184 deselected)
+             the report has no end
+caught       row 15         the same, in the running app (1 failed, 184 deselected)
+             the app has no end
+caught       row 15         the link is not put back (2 failed, 183 deselected)
+             E assert '[1, 1] False False' == '[1, 1] True False'
+caught       row 15         it is not put back after a failure (2 failed, 183 deselected)
+             E assert '[0, 0, 0] False True' == '[0, 0, 0] True True'
+caught       row 15         `__suppress_context__` is not put back (2 failed, 183 deselected)
+             E assert '[1, 1, 1] False False' == '[1, 1, 1] True False'
+caught       row 15         the exception can refuse (2 failed, 183 deselected)
+             E assert '[0, 0, 0] True True' == '[1, 1, 1] True False'
+caught       row 15         only the first exception is looked for (2 failed, 183 deselected)
+             E assert '[0, 0, 0] True True' == '[1, 1, 1] True False'
+caught       row 16         only the last word of a panic is allowed (1 failed, 184 deselected)
+             E assert (False)
+caught       row 16         the console reads markup (1 failed, 184 deselected)
+             E AssertionError: assert 'a [bold]message[/bold] of a [program]' in 'a message of a \n'
+caught       row 16         no bell (1 failed, 184 deselected)
+             E assert 0 == 1
+caught       row 17         the mask has the token in an attribute (1 failed, 1 passed, 24 deselected)
+             E assert not ['[\'cc303b69107b3f3528739f38%2B%2F%3D%27%22%5C%2E~\', \'cc303b69107b3f3528739f38%2B%2F%3D%27%22%5C.~\', \'cc303b69107...\\\\\'"\\\\\\\\.~\', \'cc303b69107b3
+caught       row 18         a mistake is cut first (1 failed, 184 deselected)
+             E assert ('cantus tui:...ow the token' not in '╭──────────...72\nd2ef5f\n'
+caught       row 18         not masked again without the tags (5 failed, 180 deselected)
+             E assert 'td131f4ce6e2d29d12f04bcca' not in 'Traceback(m...12f04bcca";}'
+caught       row 18         the tags stay (1 failed, 184 deselected)
+             E assert (True and '[' not in 'Invalid val...[/] property'
+caught       row 18         only the first exception is looked at (2 failed, 183 deselected)
+             E AssertionError: assert ('some.py in Odd.CSS:1:13' in 'StylesheetParseError: <textual.css.stylesheet.StylesheetErrors object at 0x10c4b1550>\n\nThe above exception was t
+caught       row 18         a mistake may be cut (2 failed, 3 passed, 180 deselected)
+             E assert False
+caught       row 18         the wrong number is left out (2 failed, 3 passed, 180 deselected)
+             E AssertionError: assert ['and 1 more'] == ['and 2 more']
+caught       row 18         eleven are listed (1 failed, 4 passed, 180 deselected)
+             E assert False
+caught       row 18         no line of CSS behind the last one (4 failed, 181 deselected)
+             E AssertionError: assert (('some.py in Odd.CSS:3:1', '') == ('some.py in ...'color: red;')
+caught       row 18         a blank line there (2 failed, 2 passed, 181 deselected)
+             E AssertionError: assert (('some.py in Odd.CSS:4:1', '') == ('some.py in ...'color: red;')
+caught       row 18         the place of the variable (1 failed, 184 deselected)
+             E AssertionError: assert ('some.py in ...'$odd: 12px;') == ('some.py in ...lor: $odd; }')
+caught       row 19         the message goes to Rich as it is (3 failed, 3 passed, 179 deselected)
+             E AssertionError: assert ('cantus tui:...ow the token' not in 'cantus tui:...ow the token'
+caught       row 19         a line of `bytes` does (1 failed, 184 deselected)
+             E AssertionError: assert ('cantus tui:...ow the token' not in 'cantus tui:...ow the token'
+caught       row 20         the page does not say what stays visible in Python (1 failed, 58 deselected)
+             E AssertionError: - **Not hidden in Python.**
+caught       row 20         the page has no advice for 0.7.2 (1 failed, 58 deselected)
+             E assert ['0.7.2 以前（含）的版本會照一般文字顯示'] == []
+caught       row #153, 1    the decoded host is judged (6 failed, 430 deselected)
+             E AssertionError: assert FetchResult(ok=False, data=None, error='ConnectError: [Errno 8] no such name', status=None) == 'a token is not sent over http:// to another compu
+caught       row #153, 2    `CantusTUI` allows it by itself (4 failed, 432 deselected)
+             E Failed: DID NOT RAISE ValueError
+caught       row #153, 2    `run_tui` allows it by itself (4 failed, 432 deselected)
+             E Failed: DID NOT RAISE SystemExit
+caught       row #153, 3    a variable allows it (12 failed, 424 deselected)
+             E 'CANTUS_LET_IT_GO'
+
+The same tests without a change:
+control      tests/tui/test_masked.py -k 'every_field and once' (1 passed, 173 deselected)
+control      tests/tui/test_masked.py -k 'every_field and across' (4 passed, 170 deselected)
+control      tests/tui/test_masked.py -k 'header_of' (1 passed, 173 deselected)
+control      tests/tui/test_masked.py -k 'detail_of_a_refusal' (24 passed, 150 deselected)
+control      tests/tui/test_masked.py -k 'a_number' (3 passed, 171 deselected)
+control      tests/tui/test_masked.py -k 'eight_characters' (11 passed, 163 deselected)
+control      tests/tui/test_masked.py -k 'looks_at_no_more' (24 passed, 150 deselected)
+control      tests/tui/test_masked.py -k 'looks_at_no_more and almost' (6 passed, 168 deselected)
+control      tests/tui/test_masked.py -k 'costly_answer' (1 passed, 173 deselected)
+control      tests/tui/test_masked.py -k 'message_of_a_library' (78 passed, 96 deselected)
+control      tests/tui/test_masked.py -k 'words_of_the_client' (1 passed, 173 deselected)
+control      tests/tui/test_masked.py -k 'every_written_form' (6 passed, 168 deselected)
+control      tests/tui/test_masked.py -k 'asks_for_the_run' (1 passed, 173 deselected)
+control      tests/tui/test_masked.py -k 'tool_is_active' (1 passed, 173 deselected)
+control      tests/tui/test_masked.py -k 'word_of_the_dashboard' (6 passed, 168 deselected)
+control      tests/tui/test_masked.py -k 'data_of_a_result' (1 passed, 173 deselected)
+control      tests/tui/test_masked.py -k 'app_does_not_know' (1 passed, 173 deselected)
+control      tests/tui/test_masked.py -k 'without_a_known_token' (5 passed, 169 deselected)
+control      tests/tui/test_crash_report.py -k 'has_the_mask' (13 passed, 172 deselected)
+control      tests/tui/test_crash_report.py -k 'arrow' (3 passed, 182 deselected)
+control      tests/tui/test_crash_report.py -k 'escaped_as_on' (1 passed, 184 deselected)
+control      tests/tui/test_crash_report.py -k 'words_of_a_report' (3 passed, 182 deselected)
+control      tests/tui/test_crash_report.py -k 'look_for_colours' (8 passed, 177 deselected)
+control      tests/tui/test_crash_report.py -k 'across_a_cut' (6 passed, 179 deselected)
+control      tests/tui/test_crash_report.py -k '10000_characters' (8 passed, 177 deselected)
+control      tests/tui/test_crash_report.py -k '50000_characters' (1 passed, 184 deselected)
+control      tests/tui/test_crash_report.py -k 'notes_of_an_exception' (1 passed, 184 deselected)
+control      tests/tui/test_crash_report.py -k 'empty_notes' (1 passed, 184 deselected)
+control      tests/tui/test_crash_report.py -k 'first_exception_are' (1 passed, 184 deselected)
+control      tests/tui/test_crash_report.py -k 'line_of_a_syntax_error_has' (3 passed, 182 deselected)
+control      tests/tui/test_crash_report.py -k 'lead_back and three and cause' (1 passed, 184 deselected)
+control      tests/tui/test_crash_report.py -k 'circle_in_the_running and compose' (1 passed, 184 deselected)
+control      tests/tui/test_crash_report.py -k 'lead_back and two' (2 passed, 183 deselected)
+control      tests/tui/test_crash_report.py -k 'lead_back and fails' (2 passed, 183 deselected)
+control      tests/tui/test_crash_report.py -k 'lead_back and suppressed' (2 passed, 183 deselected)
+control      tests/tui/test_crash_report.py -k 'lead_back and refuses' (2 passed, 183 deselected)
+control      tests/tui/test_crash_report.py -k 'lead_back and behind' (2 passed, 183 deselected)
+control      tests/tui/test_crash_report.py -k 'every_word' (1 passed, 184 deselected)
+control      tests/tui/test_crash_report.py -k 'brackets' (1 passed, 184 deselected)
+control      tests/tui/test_crash_report.py -k 'rings' (1 passed, 184 deselected)
+control      tests/tui/test_token_kept.py -k 'mask_does_not_show' (2 passed, 24 deselected)
+control      tests/tui/test_crash_report.py -k 'across_a_cut and style' (1 passed, 184 deselected)
+control      tests/tui/test_crash_report.py -k 'tag_of_markup' (5 passed, 180 deselected)
+control      tests/tui/test_crash_report.py -k 'three_lines' (1 passed, 184 deselected)
+control      tests/tui/test_crash_report.py -k 'led_to_another' (2 passed, 183 deselected)
+control      tests/tui/test_crash_report.py -k 'ten_whole' (5 passed, 180 deselected)
+control      tests/tui/test_crash_report.py -k 'missing_at_the_end' (4 passed, 181 deselected)
+control      tests/tui/test_crash_report.py -k 'in_a_variable' (1 passed, 184 deselected)
+control      tests/tui/test_crash_report.py -k 'without_words' (6 passed, 179 deselected)
+control      tests/tui/test_crash_report.py -k 'without_words and bytes' (1 passed, 184 deselected)
+control      tests/docs/test_tui_page.py -k 'what_is_masked and not zh' (1 passed, 58 deselected)
+control      tests/docs/test_tui_page.py -k 'what_is_masked and zh' (1 passed, 58 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'judged_as_it' (6 passed, 430 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'without_the_argument and CantusTUI' (4 passed, 432 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'without_the_argument and run_tui' (4 passed, 432 deselected)
+control      tests/tui/test_no_token_over_http.py -k 'without_the_argument' (12 passed, 424 deselected)
+
+86 of 86 caught, 56 of 56 controls pass
