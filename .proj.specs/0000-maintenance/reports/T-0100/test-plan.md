@@ -2,7 +2,7 @@
 
 Ticket: `.proj.tickets/0000-maintenance/T-0100-words-on-the-accepted-risks.md`.
 Status: **settled on 2026-12-30 by the committee that the user named (five models, 5 to 0), with changes, all taken in below. The user has not read this plan.**
-Record: `.proj.specs/_reports/committee-2026-12-30-t-0100/`. The delegation, of 2026-12-29: question 「要啟動這四個 session，並讓委員會審定 epic 0003 之前各票（包括 T-0084 和 T-0072）的測試計畫嗎？」, answer 「啟動，由委員會審定」; for tickets opened later: 「之後才開的票，測試計畫也由委員會審定，到 epic 0003 開始為止」 (T-0079). This ticket's session wrote the plan;
+Record: `.proj.specs/_reports/committee-2026-12-30-t-0100/`. The delegation, of 2026-12-29: question 「要啟動這四個 session，並讓委員會審定 epic 0003 之前各票（包括 T-0084 和 T-0072）的測試計畫嗎？」, answer 「啟動，由委員會審定」; for tickets opened later: 「之後才開的票，測試計畫也由委員會審定，到 epic 0003 開始為止」, a row below the question 「要核准合入 PR 134（`ae76df9`），並且九題都照建議嗎？」, answer 「核准合入，九題都照建議」 (T-0079; `.proj.specs/0006-token-recipient/reports/T-0085/test-plan.md`). This ticket's session wrote the plan;
 the coordinating session, which wrote the ticket's brief, collected the answers and did not vote. The brief named the six risks, what each page has to say, and that the text tests are extended.
 
 Seam: the text of the pages, the CHANGELOG and the guide, as `tests/docs` reads it today. No new helper, no new file.

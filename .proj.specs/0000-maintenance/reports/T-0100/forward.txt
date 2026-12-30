@@ -1,4 +1,4 @@
-main 2946f60 with the pages of T-0100, Darwin arm64, Python 3.13.14, OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-30
+f6fd5b5, Darwin arm64, Python 3.13.11, OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-30 (run again on the pages of the commit that adds this file)
 command of the page: ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:9000:127.0.0.1:8765 you@machine
 allowed_origins empty: the page 200, its POST 403 {"detail":"Origin not allowed"}
 allowed_origins as the page says: the page 200, its POST 404 {"detail":"Not Found"}

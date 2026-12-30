@@ -133,7 +133,7 @@ python bot.py
 
 按一次 Ctrl-C 就能停掉 bot。如果 `answer()` 還在執行，bot 會等它做完，等的時候不會印出任何訊息；那則訊息不會有回覆，還在 queue 裡的訊息也不會有。
 
-如果 `cantus tui` 還開著，停掉或重新啟動 bot 之前，請先在那裡按 `q` 離開。bot 沒有在跑的時候，別的程式可能佔用它的 port，`cantus tui` 就會把 token 送給那個程式。如果忘了先離開，請換一個新的 token，再重新啟動 bot。
+如果 `cantus tui` 還開著，停掉或重新啟動 bot 之前，請先在那裡按 `q` 離開。bot 沒有在跑的時候，別的程式可能佔用它的 port，`cantus tui` 就會把 token 送給那個程式。如果忘了，請現在就按 `q` 離開；bot 在跑的話先停掉，用上面的指令換一個新的 token，再啟動 bot。
 
 bearer auth 管不到 `POST /channels/telegram`：這個路由自己檢查 `X-Telegram-Bot-Api-Secret-Token` header。server 的其他路由則會受到保護：`/introspection`、dashboard 和[文件路由](../protocols/serve.md#documentation-routes)。如果你在 `app` 上加了自己的路由，請加上 `dependencies=[Depends(require_auth)]`（`Depends` 來自 `fastapi`，`require_auth` 來自 `cantus.serve`），因為 tunnel 也會公開那個路由。
 
@@ -192,10 +192,10 @@ tunnel 連到的是那個 port，不是你的 bot。bot 沒有在跑的時候，
 
 - **這台電腦也有別人在用：** 每次重新啟動 bot 之前，先關掉 tunnel，等 bot 準備好再打開。新的 tunnel 會有新的網址，所以要重做第 7 步。
 - **這台電腦只有你在用：** 如果馬上就會重新啟動 bot，可以讓 tunnel 開著。這時風險比較小，但仍然存在。
-- **bot 沒有順利啟動：** 關掉 tunnel。如果是別的程式佔用了 port，還要照第 2 步換一個新的 `secret_token`，再重做第 7 步。
+- **bot 沒有順利啟動：** 關掉 tunnel。如果是別的程式佔用了 port，還要在執行 bot 的終端機照第 2 步換一個新的 `secret_token`。等 port 空出來再啟動 bot；bot 準備好之後，才重開 tunnel，並重做第 7 步。
 - **你要停止工作了：** 先關掉 tunnel，再停掉 bot。
 
-想少重啟幾次，可以讓 bot 繼續跑，另外開一個終端機：先用 `cd` 進到 `bot.py` 的資料夾，啟用同一個 Python 環境，把第 2 步和第 4 步的變數設成相同的值，再照第 4 步單獨試新的 `answer()`。
+想少重啟幾次，可以讓 bot 繼續跑，另外開一個終端機：先用 `cd` 進到 `bot.py` 的資料夾，啟用同一個 Python 環境，把第 2 步和第 4 步的變數設成和執行 bot 的終端機一樣的值，再照第 4 步單獨試新的 `answer()`。
 
 ## 9. 常見地雷
 

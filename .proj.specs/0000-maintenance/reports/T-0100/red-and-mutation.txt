@@ -1,12 +1,42 @@
-The new tests on the pages of main 2946f60 (red):
-FAILED tests/docs/test_tui_page.py::test_the_page_explains_a_token_over_http[docs/site/tui.md]
-FAILED tests/docs/test_tui_page.py::test_the_page_explains_a_token_over_http[docs/site/zh-tw/tui.md]
+The tests of f6fd5b5 on the pages of main 2946f60 (red):
+FAILED tests/docs/test_tui_page.py::test_the_page_explains_a_token_over_http[docs/site/tui.md-- **When the class ends.**]
+FAILED tests/docs/test_tui_page.py::test_the_page_explains_a_token_over_http[docs/site/tui.md->  
+FAILED tests/docs/test_tui_page.py::test_the_page_explains_a_token_over_http[docs/site/tui.md->  
+FAILED tests/docs/test_tui_page.py::test_the_page_explains_a_token_over_http[docs/site/tui.md->
+FAILED tests/docs/test_tui_page.py::test_the_page_explains_a_token_over_http[docs/site/zh-tw/tui.md-- **下課的時候。**]
+FAILED tests/docs/test_tui_page.py::test_the_page_explains_a_token_over_http[docs/site/zh-tw/tui.md->  
+FAILED tests/docs/test_tui_page.py::test_the_page_explains_a_token_over_http[docs/site/zh-tw/tui.md->  
+FAILED tests/docs/test_tui_page.py::test_the_page_explains_a_token_over_http[docs/site/zh-tw/tui.md->
 FAILED tests/docs/test_channel_pages.py::test_the_page_says_what_to_leave_before_a_restart[line-en]
 FAILED tests/docs/test_channel_pages.py::test_the_page_says_what_to_leave_before_a_restart[line-zh-tw]
 FAILED tests/docs/test_channel_pages.py::test_the_page_says_what_to_leave_before_a_restart[telegram-en]
 FAILED tests/docs/test_channel_pages.py::test_the_page_says_what_to_leave_before_a_restart[telegram-zh-tw]
 FAILED tests/docs/test_channel_pages.py::test_the_page_says_what_to_leave_before_a_restart[discord-en]
 FAILED tests/docs/test_channel_pages.py::test_the_page_says_what_to_leave_before_a_restart[discord-zh-tw]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[line-en-The tunnel leads to the port]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[line-en-- **Other people use this computer too:**]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[line-en-- **Only you use this computer:**]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[line-en-- **The bot does not start again:**]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[line-en-- **You stop working:**]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[line-en-To restart less often]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[line-zh-tw-tunnel 連到的是那個 port]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[line-zh-tw-- **這台電腦也有別人在用：**]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[line-zh-tw-- **這台電腦只有你在用：**]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[line-zh-tw-- **bot 沒有順利啟動：**]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[line-zh-tw-- **你要停止工作了：**]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[line-zh-tw-想少重啟幾次]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[telegram-en-The tunnel leads to the port]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[telegram-en-- **Other people use this computer too:**]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[telegram-en-- **Only you use this computer:**]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[telegram-en-- **The bot does not start again:**]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[telegram-en-- **You stop working:**]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[telegram-en-To restart less often]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[telegram-zh-tw-tunnel 連到的是那個 port]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[telegram-zh-tw-- **這台電腦也有別人在用：**]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[telegram-zh-tw-- **這台電腦只有你在用：**]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[telegram-zh-tw-- **bot 沒有順利啟動：**]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[telegram-zh-tw-- **你要停止工作了：**]
+FAILED tests/docs/test_channel_pages.py::test_step_8_says_what_becomes_of_the_tunnel[telegram-zh-tw-想少重啟幾次]
 FAILED tests/docs/test_channel_pages.py::test_the_page_says_which_tools_the_agent_of_a_bot_gets[line-en]
 FAILED tests/docs/test_channel_pages.py::test_the_page_says_which_tools_the_agent_of_a_bot_gets[line-zh-tw]
 FAILED tests/docs/test_channel_pages.py::test_the_page_says_which_tools_the_agent_of_a_bot_gets[telegram-en]
@@ -14,6 +44,10 @@ FAILED tests/docs/test_channel_pages.py::test_the_page_says_which_tools_the_agen
 FAILED tests/docs/test_channel_pages.py::test_the_page_says_which_tools_the_agent_of_a_bot_gets[discord-en]
 FAILED tests/docs/test_channel_pages.py::test_the_page_says_which_tools_the_agent_of_a_bot_gets[discord-zh-tw]
 FAILED tests/docs/test_serve_reference.py::test_every_command_that_forwards_a_port_is_the_safe_form
+FAILED tests/docs/test_serve_reference.py::test_the_row_on_a_forwarded_port_names_the_address_of_its_command[protocols/serve.md]
+FAILED tests/docs/test_serve_reference.py::test_the_row_on_a_forwarded_port_names_the_address_of_its_command[zh-tw/protocols/serve.md]
+FAILED tests/docs/test_release_records.py::test_the_guide_names_every_item_of_tr_72[matrix 1: a token over http]
+FAILED tests/docs/test_release_records.py::test_the_guide_names_every_item_of_tr_72[matrix 6: this computer directly]
 FAILED tests/docs/test_release_records.py::test_the_record_names_every_risk_that_stays[CHANGELOG.md-N1: the address changes hands]
 FAILED tests/docs/test_release_records.py::test_the_record_names_every_risk_that_stays[CHANGELOG.md-N2: ssh -L]
 FAILED tests/docs/test_release_records.py::test_the_record_names_every_risk_that_stays[CHANGELOG.md-N3: a restart]
@@ -22,9 +56,9 @@ FAILED tests/docs/test_release_records.py::test_the_record_names_every_risk_that
 FAILED tests/docs/test_release_records.py::test_the_record_names_every_risk_that_stays[MIGRATION_v0.7.2_to_v0.7.3.md-N2: ssh -L]
 FAILED tests/docs/test_release_records.py::test_the_record_names_every_risk_that_stays[MIGRATION_v0.7.2_to_v0.7.3.md-N3: a restart]
 FAILED tests/docs/test_release_records.py::test_the_record_names_every_risk_that_stays[MIGRATION_v0.7.2_to_v0.7.3.md-N4: a busy server on Windows]
-23 failed, 26 passed, 269 deselected
+57 failed, 99 passed, 225 deselected
 
-Mutation: the sentence on closing the tunnel put on the Discord pages (row 2's guard):
+On f6fd5b5 with a sentence on closing the tunnel put on the Discord pages (row 2's guard):
 E   AssertionError: this bot has none
 E   AssertionError: this bot has none
 FAILED tests/docs/test_channel_pages.py::test_the_page_says_what_to_leave_before_a_restart[discord-en]

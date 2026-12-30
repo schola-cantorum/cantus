@@ -141,7 +141,7 @@ It is ready when it prints `Uvicorn running on http://127.0.0.1:8765`. `bot.py` 
 
 Press Ctrl-C once to stop the bot. If `answer()` is still at work, the bot waits for it to end, without saying so. That message gets no reply, and neither do the ones still in the queue.
 
-If `cantus tui` is open, press `q` there before you stop or restart the bot. While the bot is down, another program can take its port, and `cantus tui` would send the token to that program. If you forgot, set a new token before you start the bot again.
+If `cantus tui` is open, press `q` there before you stop or restart the bot. While the bot is down, another program can take its port, and `cantus tui` would send the token to that program. If you forgot, press `q` now, stop the bot if it runs, set a new token with the command above, and start the bot again.
 
 Once it starts, the bot flips from offline to online in your Discord client. cantus prints nothing when that works; if the bot token or the intent is wrong, it prints the close code (see [Common pitfalls](#_7-common-pitfalls)).
 

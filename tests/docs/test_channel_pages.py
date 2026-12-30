@@ -488,7 +488,7 @@ _RESTART = {
         "- **Only you use this computer:**": ["may leave the tunnel open", "at once", "not gone"],
         "- **The bot does not start again:**": ["close the tunnel"],
         "- **You stop working:**": ["close the tunnel first, then stop the bot"],
-        "To restart less often": ["let the bot run", "another terminal", "folder of `bot.py`", "same Python environment", "steps 2 and 4 to the same values", "as in step 4"],
+        "To restart less often": ["let the bot run", "another terminal", "folder of `bot.py`", "same Python environment", "steps 2 and 4 to the values they have in the terminal of the bot", "as in step 4"],
     },
     "zh-tw": {
         "tunnel 連到的是那個 port": ["從網際網路就連得到它", "它也會收到{}。所以："],
@@ -496,7 +496,7 @@ _RESTART = {
         "- **這台電腦只有你在用：**": ["馬上就會重新啟動", "可以讓 tunnel 開著", "仍然存在"],
         "- **bot 沒有順利啟動：**": ["關掉 tunnel"],
         "- **你要停止工作了：**": ["先關掉 tunnel，再停掉 bot"],
-        "想少重啟幾次": ["讓 bot 繼續跑", "另外開一個終端機", "`bot.py` 的資料夾", "同一個 Python 環境", "第 2 步和第 4 步的變數設成相同的值", "照第 4 步單獨試"],
+        "想少重啟幾次": ["讓 bot 繼續跑", "另外開一個終端機", "`bot.py` 的資料夾", "同一個 Python 環境", "第 2 步和第 4 步的變數設成和執行 bot 的終端機一樣的值", "照第 4 步單獨試"],
     },
 }
 _GETS = {
@@ -526,7 +526,7 @@ def test_step_8_says_what_becomes_of_the_tunnel(page: str, language: str, start:
     [line] = [line for line in _step(text, 8).splitlines() if line.startswith(start)]
     assert [one for one in _RESTART[language][start] if one.format(_GETS[page, language]) not in line] == []
     if page == "telegram" and start in ("- **The bot does not start again:**", "- **bot 沒有順利啟動：**"):
-        assert "`secret_token`" in line, "whoever had the port may have it"
+        assert re.search(r"make a new `secret_token` as in step 2|照第 2 步換一個新的 `secret_token`", line), "whoever had the port may have it"
 
 
 @languages

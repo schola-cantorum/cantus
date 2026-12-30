@@ -93,7 +93,7 @@ def test_the_quickstart_names_every_option_of_cantus_serve(page) -> None:
 
 # --- the final sweep: TR-66's statements, in the wordings the pages used ------------------
 
-_FORWARDS = re.compile(r"\b(ssh (?:[^`\n|]*\s)?-\w*L ?[\w.\[*:]*:\d[^`\n|]*)")
+_FORWARDS = re.compile(r"\b(ssh (?:[^`\n|]*\s)?-\w*L ?[^\s`|]*:[\d<][^`\n|]*)")
 _SAFE_FORWARD = re.compile(r"ssh -o ExitOnForwardFailure=yes -L 127\.0\.0\.1:\d+:127\.0\.0\.1:\d+ \S+")
 
 
@@ -117,7 +117,7 @@ def test_the_row_on_a_forwarded_port_names_the_address_of_its_command(page: str)
 
 @pytest.mark.parametrize(
     ("line", "found"),
-    [("`ssh -L 9000:localhost:8765`", True), ("ssh -NL 9000:localhost:8765 a@b", True), ("ssh -L9000:localhost:8765 a@b", True), ("use `ssh -L` instead", False), ("`ssh -R`, `socat`", False)],
+    [("`ssh -L 9000:localhost:8765`", True), ("ssh -NL 9000:localhost:8765 a@b", True), ("ssh -L9000:localhost:8765 a@b", True), ("ssh -L 9000:my-host:8765 a@b", True), ("ssh -L <port>:localhost:8765 a@b", True), ("use `ssh -L` instead", False), ("`ssh -R`, `socat`", False)],
 )
 def test_the_search_for_forwards_finds_the_usual_spellings(line: str, found: bool) -> None:
     assert bool(_FORWARDS.search(line)) is found
