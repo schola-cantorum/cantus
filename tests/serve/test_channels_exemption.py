@@ -9,6 +9,7 @@ test says otherwise.
 from __future__ import annotations
 
 import logging
+import random
 import re
 
 import pytest
@@ -16,16 +17,18 @@ import pytest
 pytest.importorskip("fastapi")
 
 import fastapi  # noqa: E402
-from fastapi import APIRouter, Depends, FastAPI, Request  # noqa: E402
+from fastapi import APIRouter, Depends, FastAPI, Request, Response  # noqa: E402
+from fastapi.routing import APIRoute  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
-from starlette.routing import BaseRoute, Match  # noqa: E402
+from starlette.responses import PlainTextResponse  # noqa: E402
+from starlette.routing import BaseRoute, Match, Route  # noqa: E402
 from starlette.staticfiles import StaticFiles  # noqa: E402
 from starlette.testclient import WebSocketDenialResponse  # noqa: E402
 from starlette.websockets import WebSocket  # noqa: E402
 
 from cantus.config import Settings  # noqa: E402
 from cantus.core.registry import Registry  # noqa: E402
-from cantus.serve import require_auth, serve  # noqa: E402
+from cantus.serve import LineWebhookChannel, require_auth, serve  # noqa: E402
 from tests.serve.test_remote_access import _app_with_channels, _channel_requests  # noqa: E402
 
 LOOPBACK = "http://127.0.0.1:8765"
@@ -63,12 +66,14 @@ class _Channel:
 def _http(path, methods=("POST",), ran=None, declared=None, **kwargs):
     """Adds one HTTP route at `path`; each run is added to `ran`.
 
-    Its answer names the path it is declared with: `declared`, when a prefix goes in front.
+    Its answer names the path it is declared with: `declared`, when a prefix goes in front. The
+    header says the same, because the answer to a `HEAD` has no body.
     """
 
-    async def endpoint(request: Request):
+    async def endpoint(request: Request, response: Response):
         if ran is not None:
             ran.append(request.url.path)
+        response.headers["x-declared"] = declared or path
         return {"declared": declared or path}
 
     return lambda app: app.add_api_route(path, endpoint, methods=list(methods), **kwargs)
@@ -92,6 +97,20 @@ def _included(prefix, add):
         app.include_router(router, prefix=prefix)
 
     return mount
+
+
+def _authed(path):
+    return _http(path, dependencies=[Depends(require_auth)])
+
+
+def _in_order(*parts):
+    """Adds several routes, the first one first."""
+
+    def add(app):
+        for part in parts:
+            part(app)
+
+    return add
 
 
 def _nested(app):
@@ -492,6 +511,289 @@ def test_without_the_denial_extension_the_websocket_under_channels_is_closed_wit
     assert sent == [{"type": "websocket.close", "code": 1008, "reason": ""}]
 
 
+# --- HEAD, which FastAPI gives to a GET route since 0.170 (T-0090) ------------------------
+
+
+def _fastapi_gives_head_to_get():
+    """Whether the installed FastAPI answers `HEAD` on a plain `GET` route."""
+    app = FastAPI()
+    _http("/plain", ["GET"])(app)
+    return TestClient(app).head("/plain").status_code == 200
+
+
+WIDER = {
+    "catch-all": lambda ran: _http("/{path:path}", ["GET"], ran),
+    "two-parameters": lambda ran: _http("/{a}/{b}", ["GET"], ran),
+    "included": lambda ran: _included("/{a}", _http("/{b}", ["GET"], ran)),
+    "nested": lambda ran: _included("", _included("/{a}", _http("/{b}", ["GET"], ran))),
+}
+
+
+@ROOTS
+@CASES
+@pytest.mark.parametrize("wider", WIDER)
+def test_head_beside_a_wider_get_route_is_checked(wider, auth, kind, root_path, caplog):
+    caplog.set_level(logging.WARNING, logger="cantus.serve")
+    ran = []
+    app = _app(
+        channel=_http("/channels/demo"), student=WIDER[wider](ran), settings=SETTINGS[auth]()
+    )
+
+    response = _send(app, "HEAD", "/channels/demo", FOREIGN[kind], root_path)
+
+    assert ran == []
+    assert response.status_code == REFUSED[auth, kind][0]
+    (record,) = _records(caplog)
+    assert f'HEAD "{root_path}/channels/demo"' in record
+
+
+def _channel_and_wider_in_one_router(ran):
+    def mount(app):
+        router = APIRouter()
+        _http("/channels/demo")(router)
+        _http("/{a}/{b}", ["GET"], ran)(router)
+        app.include_router(router)
+
+    return mount
+
+
+@CASES
+def test_head_is_checked_when_one_included_router_holds_both_routes(auth, kind):
+    ran = []
+    app = _app(channel=_channel_and_wider_in_one_router(ran), settings=SETTINGS[auth]())
+
+    assert _send(app, "HEAD", "/channels/demo", FOREIGN[kind]).status_code == REFUSED[auth, kind][0]
+    assert ran == []
+
+
+@CASES
+def test_head_on_a_shipped_channel_is_checked_beside_a_wider_get_route(auth, kind):
+    ran = []
+    settings = SETTINGS[auth]()
+    app = _app(channel=LineWebhookChannel("s", "t", settings=settings).mount, settings=settings)
+    _http("/{path:path}", ["GET"], ran)(app)
+
+    assert _send(app, "HEAD", "/channels/line", FOREIGN[kind]).status_code == REFUSED[auth, kind][0]
+    assert ran == []
+
+
+@pytest.mark.parametrize("kind", FOREIGN)
+def test_head_is_checked_when_the_app_is_mounted_in_another_application(kind):
+    ran = []
+    parent = FastAPI()
+    parent.mount(
+        "/api", _app(channel=_http("/channels/demo"), student=_http("/{path:path}", ["GET"], ran))
+    )
+
+    refused = _send(parent, "HEAD", "/api/channels/demo", FOREIGN[kind])
+
+    assert refused.status_code == REFUSED["auth-none", kind][0]
+    assert ran == []
+
+
+def _starlette(path, methods, ran):
+    """A route of Starlette's own class, which takes `HEAD` by itself when it takes `GET`."""
+
+    async def endpoint(request):
+        ran.append(request.url.path)
+        return PlainTextResponse("x", headers={"x-declared": path})
+
+    return lambda app: app.router.routes.append(Route(path, endpoint, methods=methods))
+
+
+@CASES
+def test_head_beside_a_wider_starlette_route_is_checked(auth, kind):
+    ran = []
+    app = _app(
+        channel=_http("/channels/demo"),
+        student=_starlette("/{path:path}", ["GET"], ran),
+        settings=SETTINGS[auth](),
+    )
+
+    assert _send(app, "HEAD", "/channels/demo", FOREIGN[kind]).status_code == REFUSED[auth, kind][0]
+    assert ran == []
+
+
+@pytest.mark.parametrize("kind", FOREIGN)
+@pytest.mark.parametrize(
+    "own",
+    [
+        pytest.param(_http("/channels/demo", ["GET"]), id="route"),
+        pytest.param(
+            _included("/channels", _http("/demo", ["GET"])), id="included", marks=needs_listing
+        ),
+    ],
+)
+def test_head_for_a_channels_own_get_route_is_exempt_behind_a_wider_post_route(own, kind):
+    app = _app(channel=_in_order(_http("/{a}/{b}"), own))
+
+    # Without a handler for HEAD the answer is FastAPI's 405, not a refusal.
+    expected = 200 if _fastapi_gives_head_to_get() else 405
+    assert _send(app, "HEAD", "/channels/demo", FOREIGN[kind]).status_code == expected
+
+
+@CASES
+def test_a_middleware_that_turns_head_into_get_does_not_lead_past_the_checks(auth, kind):
+    ran = []
+
+    class HeadAsGet:
+        def __init__(self, app):
+            self.app = app
+
+        async def __call__(self, scope, receive, send):
+            if scope.get("method") == "HEAD":
+                scope = {**scope, "method": "GET"}
+            await self.app(scope, receive, send)
+
+    def student(app):
+        app.add_middleware(HeadAsGet)
+        _http("/{path:path}", ["GET"], ran)(app)
+
+    app = _app(channel=_http("/channels/demo"), student=student, settings=SETTINGS[auth]())
+
+    assert _send(app, "HEAD", "/channels/demo", JSON).status_code == 200  # it does reach the route
+    ran.clear()
+    assert _send(app, "HEAD", "/channels/demo", FOREIGN[kind]).status_code == REFUSED[auth, kind][0]
+    assert ran == []
+
+
+def test_a_relayed_head_without_a_credential_runs_no_open_route():
+    """The first route that matches the path needs a credential, but another one would answer."""
+    ran = []
+    app = _app(
+        student=_in_order(_authed("/bot/run"), _http("/{path:path}", ["GET"], ran)),
+        settings=_bearer(),
+    )
+
+    assert _send(app, "HEAD", "/bot/run", RELAYED).status_code == 400
+    assert ran == []
+
+
+@pytest.mark.parametrize("kind", FOREIGN)
+def test_head_on_a_shipped_channel_alone_gets_its_405(kind):
+    settings = Settings()
+    app = _app(channel=LineWebhookChannel("s", "t", settings=settings).mount, settings=settings)
+
+    assert _send(app, "HEAD", "/channels/line", FOREIGN[kind]).status_code == 405
+
+
+@pytest.mark.parametrize("kind", FOREIGN)
+def test_a_channel_that_takes_head_is_exempt_behind_a_wider_get_route(kind):
+    """A full match counts before a `GET` route, wherever that one stands."""
+    ran = []
+    app = _app(channel=_in_order(_http("/{a}/{b}", ["GET"], ran), _http("/channels/demo", ["HEAD"])))
+
+    assert _send(app, "HEAD", "/channels/demo", FOREIGN[kind]).status_code == 200
+    assert ran == []
+
+
+class _DeclinesOtherMethods(APIRoute):
+    """A route class that leaves a request with another method to the routes behind it."""
+
+    def matches(self, scope):
+        match, child_scope = super().matches(scope)
+        return (match, child_scope) if match is Match.FULL else (Match.NONE, {})
+
+
+def _of_class(route_class, path, methods, ran=None):
+    async def endpoint(response: Response):
+        if ran is not None:
+            ran.append(path)
+        response.headers["x-declared"] = path
+
+    return lambda app: app.router.routes.append(route_class(path, endpoint, methods=methods))
+
+
+def _the_wider_route_would_answer(app, ran):
+    """A permitted `HEAD` runs the wider route where the installed FastAPI gives it one."""
+    status = _send(app, "HEAD", "/channels/demo", JSON).status_code
+    assert (status, len(ran)) == ((200, 1) if _fastapi_gives_head_to_get() else (405, 0))
+    ran.clear()
+
+
+def _declining_in_a_router(app):
+    router = APIRouter(route_class=_DeclinesOtherMethods)
+    _http("/demo", ["GET"])(router)
+    app.include_router(router, prefix="/channels")
+
+
+@CASES
+@pytest.mark.parametrize(
+    "channel",
+    [_of_class(_DeclinesOtherMethods, "/channels/demo", ["GET"]), _declining_in_a_router],
+    ids=["route", "included"],
+)
+def test_a_channels_route_that_declines_head_does_not_open_a_wider_route(channel, auth, kind):
+    ran = []
+    app = _app(
+        channel=channel, student=_http("/{path:path}", ["GET"], ran), settings=SETTINGS[auth]()
+    )
+
+    _the_wider_route_would_answer(app, ran)
+    assert _send(app, "HEAD", "/channels/demo", FOREIGN[kind]).status_code == REFUSED[auth, kind][0]
+    assert ran == []
+
+
+@CASES
+def test_a_channels_route_that_declines_head_does_not_open_a_frontend(auth, kind, site):
+    (site / "channels" / "demo").write_text("a file")
+    app = _app(
+        channel=_of_class(_DeclinesOtherMethods, "/channels/demo", ["GET"]),
+        student=_frontend("/", site),
+        settings=SETTINGS[auth](),
+    )
+
+    assert _send(app, "HEAD", "/channels/demo", JSON).status_code == 200  # the file does answer
+    assert _send(app, "HEAD", "/channels/demo", FOREIGN[kind]).status_code == REFUSED[auth, kind][0]
+
+
+def _starlette_without_head(app):
+    route = Route("/channels/demo", lambda request: PlainTextResponse("x"), methods=["GET"])
+    route.methods.discard("HEAD")
+    app.router.routes.append(route)
+
+
+@CASES
+@pytest.mark.parametrize(
+    "before", [None, _http("/{a}/{b}")], ids=["first", "behind-a-wider-post-route"]
+)
+def test_a_channels_route_of_another_class_does_not_open_a_wider_route(before, auth, kind):
+    """FastAPI gives a `HEAD` to a `GET` route of its own class only."""
+    ran = []
+    channel = _in_order(before, _starlette_without_head) if before else _starlette_without_head
+    app = _app(
+        channel=channel, student=_http("/{path:path}", ["GET"], ran), settings=SETTINGS[auth]()
+    )
+
+    _the_wider_route_would_answer(app, ran)
+    assert _send(app, "HEAD", "/channels/demo", FOREIGN[kind]).status_code == REFUSED[auth, kind][0]
+    assert ran == []
+
+
+class _RaisesForGet(BaseRoute):
+    """An included router, as the guard sees it, that raises only when it is asked for a `GET`."""
+
+    def matches(self, scope):
+        if scope.get("method") == "GET":
+            raise LookupError("matcher failed")
+        return Match.PARTIAL, {}
+
+    async def handle(self, scope, receive, send):
+        raise AssertionError("a refused request reaches no route")
+
+
+@pytest.mark.parametrize("kind", FOREIGN)
+def test_head_is_checked_when_the_second_look_fails(kind, caplog):
+    caplog.set_level(logging.DEBUG, logger="cantus.serve")
+    app = _app(channel=lambda app: app.router.routes.append(_RaisesForGet()))
+
+    response = _send(app, "HEAD", "/channels/demo", FOREIGN[kind])
+
+    assert response.status_code == REFUSED["auth-none", kind][0]
+    debug = [r.getMessage() for r in caplog.records if r.levelno == logging.DEBUG]
+    assert debug == ["route lookup for a /channels/ path failed: LookupError"]
+
+
 # --- a path under /channels/ that no route serves (D52) ----------------------------------
 
 
@@ -567,20 +869,6 @@ def _picky(app):
     router = _PickyRouter()
     _http("/hook", declared="/channels/demo/hook")(router)
     app.include_router(router, prefix="/channels/demo")
-
-
-def _authed(path):
-    return _http(path, dependencies=[Depends(require_auth)])
-
-
-def _in_order(*parts):
-    """Adds several routes, the first one first."""
-
-    def add(app):
-        for part in parts:
-            part(app)
-
-    return add
 
 
 STATIC = "static files at /"  # a student's part that needs the folder of the test
@@ -718,6 +1006,75 @@ def test_the_guard_agrees_with_the_route_that_really_runs(shape, site):
 
     expected = declared.startswith("/channels/") and shape not in ACCEPTED_REFUSALS
     assert exempt is expected, f"the route that ran is declared at {declared}"
+
+
+METHODS = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
+
+
+@pytest.mark.parametrize(
+    "shape",
+    [
+        pytest.param(name, marks=LISTED[name]) if name in LISTED else name
+        for name, (_, _, method, _) in SHAPES.items()
+        if method != "WS"
+    ],
+)
+def test_the_guard_agrees_with_the_route_that_runs_for_every_method(shape, site):
+    """As above, also for the methods the table does not name, where a handler runs for them."""
+    channel, student, method_of_the_shape, path = SHAPES[shape]
+    app = _app(channel=channel, student=_static(site) if student is STATIC else student)
+
+    compared = []
+    for method in METHODS:
+        permitted = _send(app, method, path, JSON)
+        if permitted.status_code != 200:
+            assert permitted.status_code in (404, 405)
+            continue
+        compared.append(method)
+        declared = "/" if student is STATIC else permitted.headers["x-declared"]
+        exempt = _send(app, method, path, FOREIGN_ORIGIN).status_code != 403
+        expected = declared.startswith("/channels/") and shape not in ACCEPTED_REFUSALS
+        assert exempt is expected, f"{method}: the route that ran is declared at {declared}"
+
+    assert method_of_the_shape in compared
+
+
+def _random_part(rng, ran):
+    """One route at random: plain, Starlette's, or on an included router that holds another one too."""
+    path = rng.choice(["/channels/demo", "/channels/{t}", "/{a}/{b}", "/{path:path}"])
+    methods = rng.sample(METHODS, rng.choice([1, 1, 2]))
+    if rng.random() < 0.5:
+        methods = rng.choice([["GET"], ["POST"]])
+    kind = rng.choice(["plain", "plain", "starlette", "included"])  # mostly FastAPI's own
+    if kind == "starlette":
+        return _starlette(path, methods, ran), False
+    if kind == "plain":
+        return _http(path, methods, ran), False
+    other = rng.choice(["/channels/demo", "/{a}/{b}"])
+    both = _in_order(_http(path, methods, ran), _http(other, ["GET"], ran))
+    return _included("", both), True
+
+
+def test_the_guard_agrees_with_the_route_that_runs_in_random_applications():
+    served_outside = 0
+    for seed in range(200):
+        rng, ran = random.Random(seed), []
+        parts = [_random_part(rng, ran) for _ in range(rng.choice([2, 3]))]
+        if any(included for _, included in parts) and (0, 137, 0) <= _FASTAPI < (0, 137, 2):
+            continue
+        app = _app(student=_in_order(*(part for part, _ in parts)))
+        for method in METHODS:
+            permitted = _send(app, method, "/channels/demo", JSON)
+            if permitted.status_code != 200:
+                continue
+            declared = permitted.headers["x-declared"]
+            exempt = _send(app, method, "/channels/demo", FOREIGN_ORIGIN).status_code != 403
+            assert exempt is declared.startswith("/channels/"), (seed, method, declared)
+            if method == "HEAD" and not exempt:
+                # A channel's route takes POST there, so the path has routes on both sides.
+                served_outside += _send(app, "POST", "/channels/demo", FOREIGN_ORIGIN).is_success
+    if _fastapi_gives_head_to_get():
+        assert served_outside >= 5  # the sample has routes on both sides of a HEAD
 
 
 @pytest.mark.parametrize("kind", FOREIGN)

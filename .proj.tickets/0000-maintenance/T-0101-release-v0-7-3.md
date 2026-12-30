@@ -51,8 +51,8 @@ Out of scope: the tag, the GitHub release and the publish; any change of behavio
 | 5. PyPI's trusted publisher still names the environment `pypi` | before | **user looks** (PyPI, project settings, Publishing) | done: the user, 2026-12-30, see Comments |
 | 6. The zh-TW pages read, the site opened in a browser, the list signed (gate 3) | before; what changes later again on the day | **user signs**; session gathers the evidence | pages read and site opened (2026-12-30, see Comments); the signature is open |
 | 7. The date | 2026-12-30 | user chose | done: 2026-12-30, first 2026-12-31; see Comments |
-| 8. `main` is final for 0.7.3 | the day | **user approves** each merge; the coordinating session says when it is final | open |
-| 9. The branch takes `main` in; date; OQ tables read again | the day | session | open |
+| 8. `main` is final for 0.7.3 | the day | **user approves** each merge; the coordinating session says when it is final | done: #159, `f86f106` |
+| 9. The branch takes `main` in; date; OQ tables read again | the day | session | done: `f86f106`; the tables were read again on 2026-12-30 |
 | 10. Gate 1 over `v0.7.2` to the release commit; gate 2 report | begun before, ended on the day | session, fresh reviewers | open |
 | 11. On the final commit: whole suite on 3.13 in parts, ruff, mypy, guards, docs build, wheel, `twine check`, dependencies and OSV | the day | session | open |
 | 12. Stage 8, typed with that wheel | the day | session | open |
@@ -125,6 +125,7 @@ Read on `main` at `2946f60`, 2026-12-30.
 - **The user's three checks for gate 3, 2026-12-30**, relayed by the coordinating session: 「開始發佈，三項檢查都沒問題」. The three are: the Chinese pages read well; PyPI's publishing settings name the environment `pypi`; the last deployment on Cloudflare Pages succeeded and the site opens. The user read what was public then, `main` at `8c6d2e6`: the sentences that this ticket adds to the pages, and the pages of the pull request that lands before it, are shown to the user with the question of the signature. Still open: the signature on the list, and the approvals of the merge, the tag, the GitHub release and the deployment.
 - **The day moved to 2026-12-30.** The user, that evening, relayed by the coordinating session: 「今晚就發」, after 「開始發佈，三項檢查都沒問題」. It sets the day only; the approvals of the merge, the tag, the GitHub release and the deployment are still open. If the tag is made after midnight, the CHANGELOG keeps 2026-12-30.
 - **Step 0, 2026-12-30, 19:50**: `main` at `8c6d2e6`. Every extra resolved and looked up again, 225 resolutions: 345 packages, the same seven versions with advisories. One difference from the run above: FastAPI 0.170.5, on which `tests/serve` had passed. `pillow` is still 13.0.0, `orjson` 3.13.0, `h11` 0.16.0, Textual 8.2.8, Starlette 1.11.2.
+- **The three security fixes are on `main`** (#159, `f86f106`), 2026-12-30. The user, relayed by the coordinating session: 「核准合入」, to 「要核准在 CI 全綠後合入 PR 159（head `8f93894`）嗎？」. This branch took that `main` in without a conflict; `main` is final for 0.7.3 with it, but for this ticket.
 - T-0102 (the five process proposals of epic 0006) and T-0103 are opened here, both for after the release.
 
 What still names 0.7.2 after the version change, with the reason: the lowest version on the LINE, Telegram and Discord pages, which is still true; "upgrade to 0.7.2 or later" on the Discord page, for readers of 0.7.1; sentences on what 0.7.2 does or does not do; the links to the 0.7.2 guide; records and history; tests about the 0.7.2 guide.

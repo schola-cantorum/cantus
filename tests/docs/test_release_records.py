@@ -1,6 +1,6 @@
 """The lists of migration guides, and the CHANGELOG sections of 0.7.1 to 0.7.3.
 
-0.7.1: T-0042, TR-69, D46, D50. 0.7.2: T-0057, TR-61 of epic 0005. 0.7.3: T-0089, TR-72 of epic 0006.
+0.7.1: T-0042, TR-69, D46, D50. 0.7.2: T-0057, TR-61 of epic 0005. 0.7.3: T-0089, TR-72 of epic 0006, and T-0090, T-0094 and T-0097.
 """
 
 from __future__ import annotations
@@ -245,8 +245,10 @@ ITEMS_0_7_3: dict[str, tuple[str, list[str], list[str]]] = {
     "uvicorn": ("S2", ["`RuntimeError`"], ["`RuntimeError`"]),
     "send": ("S3", ["`send()` 丟出 `ValueError`"], ["`ValueError`", "`httpx.HTTPError`"]),
     "Google Chat": ("S4", ["多半會一直連線失敗", "`127%2E0.0.1`", "補零"], ["`127%2E0.0.1`", "zeros in front", "`TransportError`"]),
+    "HEAD": ("S5", ["`HEAD` 請求不再能跳過來源檢查", "`GET /{path:path}`", "回 `400` 或 `403`", "可能在 `405` 與 `400`、`403` 之間改變", "不要讓 `GET` 路由修改資料，或執行 tool、agent", "前面有一條不收 `GET` 的路由", "自己寫的路由類別有一種例外"], ["`GET /{path:path}`", "ran your route", "refused with 400 or 403", "A `HEAD` for a channel's own `GET` route", "before 0.170", "between 405 and 400 or 403", "a class or a middleware of your own can still", "never let a `GET` route change anything, or run a tool or an agent", "a route that does not take `GET` stands before it", "a new installation on Python 3.10 still gets", "a foreign `HEAD` that was refused now runs your route", "a `handle()` of its own that ignores the method", "Let that `handle()` check the method"]),
     "models": ("M1", ["`UserWarning`", "`tool_use`"], ["`UserWarning`", "`tool_use`", "16,000", "`automatic_function_calling`"]),
-    "packages": ("I1", ["`websockets>=14.1`", "`openai>=1.55.3`", "2.0.3", "`google-genai>=0.7`", "`groq>=0.13`", "`uvicorn>=0.30.3`", "`h11>=0.16`", "`pytest-cov>=7.0`"], ["`websockets>=14.1`", "`openai>=1.55.3`", "`pydantic>=2.0.3`", "`google-genai>=0.7`", "`h11>=0.16`", "`groq>=0.13`", "`uvicorn>=0.30.3`", "`pytest-cov>=7.0`", "`pyyaml>=6.0.2`"]),
+    "memory files": ("F1", ["`MarkdownMemory` 讀記憶檔時，不再把回覆裡的文字當成另一筆對話", "0.3.1 到 0.7.2", "就可能讓 agent 相信假的記憶"], ["Files that cantus wrote need no conversion", "a lone `\\r`", "four spaces or more, or by a tab", "A header block of your own", "without quotation marks", "Do not save a file that 0.7.2 or older has written to with an editor", "read it and write it back with a program", "`\\r---`", "turns that nobody said", "`UnicodeDecodeError`", "the upgrade does not remove them", "Do not edit a file of 0.7.3 either", "print every turn before you use it"]),
+    "packages": ("I1", ["`starlette>=0.40.0`", "`fastapi>=0.115.2`", "`websockets>=14.1`", "`openai>=1.55.3`", "2.0.3", "`google-genai>=0.7`", "`groq>=0.13`", "`uvicorn>=0.30.3`", "`h11>=0.16`", "`pytest-cov>=7.0`"], ["`starlette>=0.40.0`", "`fastapi>=0.115.2`", '`pip install -U "fastapi>=0.133" "starlette>=1.3.1"`', "`StaticFiles` or `FileResponse`", "`UploadFile`", '`uv pip install -U "cantus-agent[serve]"`', "a request that is not JSON can run a tool", "`websockets>=14.1`", "`openai>=1.55.3`", "`pydantic>=2.0.3`", "`google-genai>=0.7`", "`h11>=0.16`", "`groq>=0.13`", "`uvicorn>=0.30.3`", "`pytest-cov>=7.0`", "`pyyaml>=6.0.2`"]),
     "Python": ("I2", ["0.7.3 是支援 3.10 與 3.11 的最後一版"], ["v0.8.0 needs Python 3.12 or later"]),
 }
 
@@ -262,7 +264,7 @@ def test_the_versions_in_the_guide_are_those_of_the_project() -> None:
     bounds = re.findall(r"`([\w-]+>=[\d.]+)`", text)
     declared = re.findall(r'"([\w-]+>=[\d.]+)', (ROOT / "pyproject.toml").read_text(encoding="utf-8"))
 
-    assert len(bounds) == 9 and set(bounds) - set(declared) == set()
+    assert len(bounds) == 11 and set(bounds) - set(declared) == set()
 
 
 def test_no_two_items_share_an_entry() -> None:
@@ -278,6 +280,77 @@ def test_the_changelog_names_every_item_of_tr_72(item: str) -> None:
     bullets = _plain("\n".join(line for line in _section(GUIDE_0_7_3).splitlines() if line.startswith("- ") and f"[{entry}](" in line))
 
     assert [word for word in words if word not in bullets] == []
+
+
+# What the paragraphs under a bullet say, which the test above does not read (T-0094, T-0097).
+SECURITY_0_7_3 = [
+    "只用 `\\r` 換行的檔案", "縮排四個以上空白或 Tab 的內容，會讀不到", "會多出一筆，並少掉接下來的那一筆", "（例如 `assistant: 42`）時，會跳過那一筆", "`UnicodeDecodeError`",
+    "不要用編輯器儲存，也不要用自己的程式讀出來再寫回去，升級後也一樣", "搜尋 `\\r---` 這五個字元", "升級不會去掉它", "agent 可能已經把假對話再存成一般的對話，也請一起檢查", "也請不要直接編輯，或用 Markdown 排版工具整理",
+    "（`StaticFiles` 或 `FileResponse`）", "`UploadFile`", '`pip install -U "fastapi>=0.133" "starlette>=1.3.1"`', '`uv pip install -U "fastapi>=0.133" "starlette>=1.3.1"`', "不要等下一版",
+]
+
+
+def test_the_security_section_keeps_what_stands_under_its_bullets() -> None:
+    part = _plain(_section(GUIDE_0_7_3).split("### 🔒 安全性")[1].split("\n### ")[0])
+
+    assert [word for word in SECURITY_0_7_3 if word not in part] == []
+
+
+# How to change a memory file without making it worse (T-0097).
+_MEMORY_FILE_EN = [
+    "## Changing or deleting turns in a `MarkdownMemory` file",
+    "Do not change the file with an editor",
+    "changing or deleting it there changes nothing for the agent",
+    "running a Markdown formatter over it",
+    "Stop whatever is using the memory file first",
+    '`python -c "import cantus; print(cantus.__version__)"` has to print 0.7.3 or later',
+    "With 0.7.2 the code would store a turn that nobody said",
+    "Run it once",
+    "Print every turn",
+    "do not add it to the code above",
+    "print(turn)",
+    "probably nobody said that turn",
+    "codes that begin with `\\u`",
+    "may not be read, or have lost their answer",
+    "Make sure that all you want to keep is in the new file",
+    "If the new file is missing or empty, do not delete `memo.md`",
+    "`UnicodeDecodeError`, `memo.md` is damaged: keep it",
+    "The new file does not keep the permissions of the old one",
+    "Point your program at `memo-new.md` and delete `memo.md`",
+]
+_MEMORY_FILE_ZH = [
+    "## 修改或刪除 `MarkdownMemory` 檔案裡的對話",
+    "不要用編輯器修改這個檔案",
+    "在那裡修改或刪除，對 agent 沒有作用",
+    "用 Markdown 排版工具整理",
+    "先停掉正在用這個記憶檔的程式",
+    '`python -c "import cantus; print(cantus.__version__)"` 要印出 0.7.3 以上的版本',
+    "用 0.7.2 執行的話，沒有人說過的對話會被當成真的存進新檔",
+    "這段程式只執行一次",
+    "把每一筆印出來看",
+    "不要加進上面的程式再跑一次",
+    "print(turn)",
+    "那一筆很可能沒有人說過",
+    "`\\u` 開頭的編碼",
+    "有些對話可能讀不到，或少了回覆",
+    "請確認要留的都在新檔裡",
+    "如果沒有產生新檔，或新檔是空的，不要刪掉 `memo.md`",
+    "`UnicodeDecodeError`，表示 `memo.md` 已經損壞：請留著它",
+    "新檔不會保留舊檔的權限",
+    "再刪掉 `memo.md`",
+]
+MEMORY_FILE_PAGES = {
+    "docs/site/protocols/memory.md": _MEMORY_FILE_EN,
+    "docs/api/protocols/memory.md": _MEMORY_FILE_EN,
+    "docs/site/zh-tw/protocols/memory.md": _MEMORY_FILE_ZH,
+}
+
+
+@pytest.mark.parametrize("page", MEMORY_FILE_PAGES)
+def test_the_memory_page_says_how_to_change_a_file(page: str) -> None:
+    text = _plain((ROOT / page).read_text(encoding="utf-8"))
+
+    assert [word for word in MEMORY_FILE_PAGES[page] if word not in text] == []
 
 
 @pytest.mark.parametrize("item", ITEMS_0_7_3)
@@ -343,8 +416,8 @@ def test_the_record_names_every_risk_that_stays(record: str, risk: str) -> None:
 
 
 INTRODUCTION_0_7_3 = {
-    "CHANGELOG.md": ["**給老師：**", "`--allow-token-over-http`", "0.7.3 是支援 Python 3.10 和 3.11 的最後一版", "只在你自己管理的網路這樣做", '`pip install "cantus-agent[tui]==0.7.2"`', '`uv pip install "cantus-agent[tui]==0.7.2"`', "但在 0.7.2，proxy 或電腦上別的程式可能收到 token", "請換一個新的"],
-    GUIDE_0_7_3.name: [CLASS_SERVER, "Do that only in a network that you run yourself.", "**0.7.3 is the last version for Python 3.10 and 3.11.**", '`pip install "cantus-agent[tui]==0.7.2"`', '`uv pip install "cantus-agent[tui]==0.7.2"`', "In 0.7.2 a proxy, or another program on your computer, can receive your token", "Set a new one"],
+    "CHANGELOG.md": ["**給老師：**", "`--allow-token-over-http`", "0.7.3 是支援 Python 3.10 和 3.11 的最後一版", "只在你自己管理的網路這樣做", '`pip install "cantus-agent[tui]==0.7.2"`', '`uv pip install "cantus-agent[tui]==0.7.2"`', "但在 0.7.2，proxy 或電腦上別的程式可能收到 token", "請換一個新的", "**如果你或學生用 `MarkdownMemory`：**", "升級後也不要用編輯器儲存", "升級不會去掉那些對話", "（`StaticFiles`、`FileResponse`）"],
+    GUIDE_0_7_3.name: [CLASS_SERVER, "Do that only in a network that you run yourself.", "**0.7.3 is the last version for Python 3.10 and 3.11.**", '`pip install "cantus-agent[tui]==0.7.2"`', '`uv pip install "cantus-agent[tui]==0.7.2"`', "In 0.7.2 a proxy, or another program on your computer, can receive your token", "Set a new one", "**If you or your students use `MarkdownMemory`,**", "do not save its old files with an editor, also after the upgrade", "the upgrade does not repair it", "a `HEAD` can run a `GET` route of yours that stands behind a channel without any check", "F: your agent keeps its memory in a `MarkdownMemory` file."],
 }
 
 

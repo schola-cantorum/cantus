@@ -90,6 +90,40 @@ print([t.name for t in auto.tools])             # ['view', 'create', 'str_replac
 
 每一個 rejection 都在開檔**之前**就完成。被拒絕的路徑，除了分類所需的那一次 `stat()` 之外，不會被任何 IO 建立、開啟、或碰到。
 
+## 修改或刪除 `MarkdownMemory` 檔案裡的對話
+
+不要用編輯器修改這個檔案，也不要用程式改寫它。cantus 讀的是每筆對話最上面的 `user:` 和 `assistant:` 那兩行；下面縮排的文字只是給人看的副本，在那裡修改或刪除，對 agent 沒有作用。而且修改檔案可能讓回覆裡的文字變成一筆沒有人說過的對話，或讓某一筆讀不到：
+
+- **cantus 0.7.2 或更早的版本寫過的檔案：** 光是存檔，或讀出來再寫回去，就可能出問題，因為這樣可能會改掉換行。
+- **只由 0.7.3 以上的版本寫過的檔案：** 把換行改成 LF 或 CRLF 沒有關係。但刪掉行首空白、折斷長行、多打一行 `---`、把檔案最後的換行全部刪掉，或用 Markdown 排版工具整理（例如儲存時自動排版），都可能出問題。
+
+請改讓 cantus 0.7.3 以上的版本寫一個新的記憶檔。下面的程式會把對話複製到新檔：含有某段文字的那幾筆不複製，另外示範怎麼改一筆。執行前先停掉正在用這個記憶檔的程式。
+
+接著確認版本：`python -c "import cantus; print(cantus.__version__)"` 要印出 0.7.3 以上的版本。用 0.7.2 執行的話，沒有人說過的對話會被當成真的存進新檔，之後就分不出來了。
+
+```python
+import dataclasses
+
+from cantus.protocols.memory import MarkdownMemory
+
+old = MarkdownMemory("memo.md", top_k=10**9)
+new = MarkdownMemory("memo-new.md")
+for turn in old.recall(""):
+    if "0912" in turn.user + turn.assistant:  # 想去掉的內容
+        continue
+    if "Tainan" in turn.user:  # 想改掉的內容
+        turn = dataclasses.replace(turn, user=turn.user.replace("Tainan", "Kaohsiung"))
+    new.remember(turn)
+```
+
+這段程式只執行一次；再執行一次，新檔裡的每一筆都會多一份。舊檔可能含有沒有人說過的對話，所以用新檔之前請先檢查：
+
+1. 把每一筆印出來看。請另外開一個 Python 執行，不要加進上面的程式再跑一次：先執行 `from cantus.protocols.memory import MarkdownMemory`，再執行 `for turn in MarkdownMemory("memo-new.md", top_k=10**9).recall(""): print(turn)`。如果某一筆的文字，也出現在前面印出的某個回覆裡，那一筆很可能沒有人說過。不要只打開檔案看：使用者說的中文，在檔案裡會存成 `\u` 開頭的編碼。
+2. 還有要去掉的，就在上面的程式加上條件，刪掉 `memo-new.md`，再執行一次。
+3. 如果 `memo.md` 損壞過或手動改過，有些對話可能讀不到，或少了回覆，而且不會提醒。請確認要留的都在新檔裡。如果沒有產生新檔，或新檔是空的，不要刪掉 `memo.md`。如果程式出現 `UnicodeDecodeError`，表示 `memo.md` 已經損壞：請留著它，改用新檔繼續。
+4. 新檔不會保留舊檔的權限：如果 `memo.md` 原本設成只有你能讀，請替 `memo-new.md` 重新設定，在 macOS 或 Linux 上是 `chmod 600 memo-new.md`。
+5. 讓你的程式改用 `memo-new.md`，再刪掉 `memo.md`；在那之前，你想去掉的內容還在舊檔裡。
+
 ## `AutoMemory`：LLM 自主 CRUD 與正式應用警告 {#automemory-production-warning}
 
 `AutoMemory.tools` 回傳的四個 tool，**預設就讓 LLM 讀寫 memory**，而且沒有內建任何內容過濾。在教學情境下這是刻意的：學生需要親眼看到「讓 LLM 自己寫入」會帶來什麼樣的權衡。基礎的 `Memory` protocol 沒有硬刪除，所以 `delete` 什麼都不會移除，只回報 `recall(query)` 找到幾筆；`str_replace` 則是新增一筆修正後的複本，不會移除原本那筆。但是在**任何正式應用之前**，請在 memory tool 前面放一個你自己寫的 tool，並且只把 agent 需要的 tool 交給它：
@@ -134,7 +168,7 @@ restored = JsonLinesPersistence("session-001.jsonl").load()
 print(restored)  # [{'action': 'search', ...}, {'observation': ...}]
 ```
 
-你應該看到，上面四個區塊合起來：
+你應該看到，上面五個區塊合起來：
 
 ```text
 1
@@ -143,7 +177,7 @@ print(restored)  # [{'action': 'search', ...}, {'observation': ...}]
 [{'action': 'search', 'query': 'Tainan'}, {'observation': 'found 3 books'}]
 ```
 
-這是在空資料夾裡執行的輸出。`memo.md` 和 `session-001.jsonl` 會留在資料夾裡，所以第二次執行會印出更多筆。
+這是在空資料夾裡執行的輸出。`memo.md`、`memo-new.md` 和 `session-001.jsonl` 會留在資料夾裡，所以第二次執行會印出更多筆，`memo-new.md` 裡的每一筆也會多一份。
 
 **設計約束**：
 

@@ -122,7 +122,15 @@ openhands = [
 # `cantus.serve.serve(registry)` can expose tool endpoints + Swagger UI and
 # `cantus.config.Settings` can read `CANTUS_SERVE_*` env variables.
 serve = [
-    "fastapi>=0.115,<1",
+    # 0.115.2 is the first that allows the Starlette below (T-0094).
+    "fastapi>=0.115.2,<1",
+    # FastAPI brings it; like FastAPI's newer versions, this sets no upper bound. Up
+    # to 0.39.0 Starlette takes the application's root path for a regular expression,
+    # while the request guard compares it literally, so the two could disagree on what
+    # a Tool call is (T-0094).
+    # 0.40.0 also ends CVE-2024-47874; later advisories need newer versions, which
+    # a fresh install gets.
+    "starlette>=0.40.0",
     # Before 0.30.3 `cantus serve` ends with the status of the signal after Ctrl-C,
     # not with 0 (T-0034).
     "uvicorn>=0.30.3,<1",

@@ -306,3 +306,35 @@ def test_argument_schemas_of_the_memory_tools():
         ),
         "delete": ({"query": "string"}, ["query"]),
     }
+
+
+def test_str_replace_copies_only_turns_that_the_query_finds(tmp_path):
+    backend = MarkdownMemory(tmp_path / "memo.md")
+    backend.remember(Turn(user="tea costs 25", assistant="noted"))
+    backend.remember(Turn(user="noodles cost 25", assistant="noted"))
+
+    assert _tool(backend, "str_replace")(query="noodles", old="25", new="60") == 1
+
+    assert _pairs(backend.recall("")) == [
+        ("tea costs 25", "noted"),
+        ("noodles cost 25", "noted"),
+        ("noodles cost 60", "noted"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("turn", "copy"),
+    [
+        (Turn(user="tea", assistant=""), ("coffee", "")),
+        (Turn(user="", assistant="tea"), ("", "coffee")),
+        (Turn(user="tea or tea", assistant="tea, tea"), ("coffee or coffee", "coffee, coffee")),
+    ],
+    ids=["user-alone", "assistant-alone", "every-occurrence"],
+)
+def test_str_replace_edits_both_fields(turn, copy):
+    backend = ShortTermMemory(n=5)
+    backend.remember(turn)
+
+    assert _tool(backend, "str_replace")(query="tea", old="tea", new="coffee") == 1
+
+    assert _pairs(backend.recall("")) == [(turn.user, turn.assistant), copy]

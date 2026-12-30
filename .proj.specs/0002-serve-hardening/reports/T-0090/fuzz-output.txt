@@ -1,0 +1,21 @@
+run on 3ca7e4d; the commits after it change no line of code in cantus/
+== 1500 applications from seed 700000; Python 3.10.19, fastapi 0.115.0, starlette 0.38.6
+  old: {'no handler: 307 -> 400': 66, 'no handler: 404 -> 400': 1686, 'no handler: 405 -> 400': 7438, 'no handler: 405 -> 405': 3540, 'no handler: None -> 400': 2078, 'no handler: None -> None': 314, 'right': 5878}
+  product: {'no handler: 307 -> 400': 66, 'no handler: 404 -> 400': 1686, 'no handler: 405 -> 400': 7435, 'no handler: 405 -> 405': 3543, 'no handler: None -> 400': 2078, 'no handler: None -> None': 314, 'right': 5878}
+  the product answers otherwise than the old rule: {'HEAD 400 -> 405 (no handler)': 15, 'HEAD 405 -> 400 (no handler)': 12}
+exit 0
+== 1500 applications from seed 700000; Python 3.12.12, fastapi 0.143.1, starlette 1.11.2
+  old: {'no handler: 307 -> 400': 90, 'no handler: 404 -> 400': 1530, 'no handler: 405 -> 400': 7437, 'no handler: 405 -> 405': 3674, 'no handler: None -> 400': 2044, 'no handler: None -> None': 361, 'right': 5864}
+  product: {'no handler: 307 -> 400': 90, 'no handler: 404 -> 400': 1530, 'no handler: 405 -> 400': 7434, 'no handler: 405 -> 405': 3677, 'no handler: None -> 400': 2044, 'no handler: None -> None': 361, 'right': 5864}
+  the product answers otherwise than the old rule: {'HEAD 400 -> 405 (no handler)': 15, 'HEAD 405 -> 400 (no handler)': 12}
+exit 0
+== 1500 applications from seed 700000; Python 3.12.12, fastapi 0.169.1, starlette 1.11.2
+  old: {'no handler: 307 -> 400': 90, 'no handler: 404 -> 400': 1530, 'no handler: 405 -> 400': 7437, 'no handler: 405 -> 405': 3674, 'no handler: None -> 400': 2044, 'no handler: None -> None': 361, 'right': 5864}
+  product: {'no handler: 307 -> 400': 90, 'no handler: 404 -> 400': 1530, 'no handler: 405 -> 400': 7434, 'no handler: 405 -> 405': 3677, 'no handler: None -> 400': 2044, 'no handler: None -> None': 361, 'right': 5864}
+  the product answers otherwise than the old rule: {'HEAD 400 -> 405 (no handler)': 15, 'HEAD 405 -> 400 (no handler)': 12}
+exit 0
+== 1500 applications from seed 700000; Python 3.13.14, fastapi 0.170.1, starlette 1.11.2
+  old: {'HEAD HOLE': 12, 'HEAD own handler refused': 15, 'no handler: 307 -> 400': 90, 'no handler: 404 -> 400': 1530, 'no handler: 405 -> 400': 7130, 'no handler: 405 -> 405': 3524, 'no handler: None -> 400': 2044, 'no handler: None -> None': 361, 'right': 6294}
+  product: {'no handler: 307 -> 400': 90, 'no handler: 404 -> 400': 1530, 'no handler: 405 -> 400': 7130, 'no handler: 405 -> 405': 3524, 'no handler: None -> 400': 2044, 'no handler: None -> None': 361, 'right': 6321}
+  the product answers otherwise than the old rule: {'HEAD 200 -> 400 (outside)': 12, 'HEAD 400 -> 200 (under)': 15}
+exit 0

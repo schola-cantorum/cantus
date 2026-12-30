@@ -300,17 +300,37 @@ def _first_match(routes: Iterable[Any], scope: Scope) -> Any:
     """The route of ``routes`` that routing would pick, or ``None``.
 
     As Starlette and FastAPI choose it: the first full match, else the first partial one (the
-    path matches, the method does not). Routing asks the same matchers again afterwards, so a
-    matcher must not have side effects. ``scope`` is a shallow copy they may write into.
+    path matches, the method does not). From 0.170 FastAPI prefers another partial match for a
+    ``HEAD``: the first of its own routes that takes ``GET``. That one is picked here with every
+    FastAPI. Before 0.170 the first partial match answers 405, unless its class has a ``handle()``
+    of its own that does not look at the method.
+
+    Routing asks the same matchers again afterwards, so a matcher must not have side effects.
+    ``scope`` is a shallow copy they may write into.
     """
-    partial = None
+    partial = []
     for route in routes:
         match, _ = route.matches(scope)
         if match is Match.FULL:
             return route
-        if match is Match.PARTIAL and partial is None:
-            partial = route
-    return partial
+        if match is Match.PARTIAL:
+            partial.append(route)
+    if scope["type"] == "http" and scope.get("method") == "HEAD":
+        as_get = {**scope, "method": "GET"}
+        for route in partial:
+            if _can_answer_head_as_get(route) and route.matches(as_get)[0] is Match.FULL:
+                return route
+    return partial[0] if partial else None
+
+
+def _can_answer_head_as_get(route: Any) -> bool:
+    """Whether FastAPI may give ``route`` a ``HEAD`` that it does not take by itself.
+
+    Only its own class of route and an included router, which has no ``path``. A listed route of
+    an included router says as ``original_route`` what it was made from.
+    """
+    own = getattr(route, "original_route", route)
+    return isinstance(own, fastapi.routing.APIRoute) or not hasattr(route, "path")
 
 
 def _routes_of_included_router(route: Any) -> Iterator[Any]:
@@ -335,7 +355,9 @@ def _declared_under_channels(routes: Iterable[Any], scope: Scope) -> bool:
 
     What this cannot see: inside an included router the listing does not ask a ``matches`` that a
     route class, or a router nested in it, overrides. If such a matcher declines the request, it
-    can be exempt although a wider route of the same router serves it.
+    can be exempt although a wider route of the same router serves it. And for a ``HEAD``, a
+    class whose ``matches`` hides from FastAPI that its route takes ``GET`` can be exempt although
+    a later ``GET`` route serves it.
     """
     route = _first_match(routes, scope)
     if route is not None and not hasattr(route, "path"):

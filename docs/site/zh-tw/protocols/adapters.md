@@ -117,7 +117,7 @@ cantus framework **不會**對 schema 做 normalization（normalization 跟「�
 - 對寫入的內容掃描 PII 與敏感資料（在你自己的程式裡做——這不是 framework 的責任）。
 - 限制一次 `str_replace` 最多能複製幾筆 turn。只檢查 `query` 不夠：例如 `ShortTermMemory` 不看 query，會把每一筆 turn 都交出來。
 
-`delete` 這個 tool 什麼都不會刪：它只回傳 `recall(query)` 找到幾筆 turn。`str_replace` 會新增一筆改過的複本，不會移除原本那筆。cantus 的 Memory 沒有移除單一筆 turn 的方法。想知道 `MarkdownMemory` 裡是否還有某筆資料，請用其中一個少見的詞呼叫它的 `recall("…")`，因為 `recall` 最多只回傳最早的 10 筆符合項目（`top_k`）。不要只在檔案裡搜尋：使用者說的中文，在檔案裡會存成 `\u` 開頭的編碼。如果有資料必須消失，請把 `MarkdownMemory` 的整個檔案刪掉；其他幾種 Memory 只存在記憶體裡，請丟掉那個物件、重新建立一個，再用它建立新的 `AutoMemory`、`Agent`，以及你自己寫的、會用到它的 tool。同樣的內容也可能留在別的地方：某次執行的 EventStream、你另存的檔案、聊天平台的對話紀錄、Git 歷史或備份。
+`delete` 這個 tool 什麼都不會刪：它只回傳 `recall(query)` 找到幾筆 turn。`str_replace` 會新增一筆改過的複本，不會移除原本那筆。cantus 的 Memory 沒有移除單一筆 turn 的方法。想知道 `MarkdownMemory` 裡是否還有某筆資料，請用其中一個少見的詞呼叫它的 `recall("…")`，因為 `recall` 最多只回傳最早的 10 筆符合項目（`top_k`）。不要只在檔案裡搜尋：使用者說的中文，在檔案裡會存成 `\u` 開頭的編碼。如果有資料必須消失，請把 `MarkdownMemory` 的整個檔案刪掉（想保留其他對話，請先照 [Memory 頁](memory.md#修改或刪除-markdownmemory-檔案裡的對話)的做法寫一個新檔）；其他幾種 Memory 只存在記憶體裡，請丟掉那個物件、重新建立一個，再用它建立新的 `AutoMemory`、`Agent`，以及你自己寫的、會用到它的 tool。同樣的內容也可能留在別的地方：某次執行的 EventStream、你另存的檔案、聊天平台的對話紀錄、Git 歷史或備份。
 
 ## 錯誤命名慣例（audit Trap-8 fix）
 

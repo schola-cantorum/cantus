@@ -1200,7 +1200,7 @@ close-out's analysis. What each chain does, and its evidence: `.proj.specs/0002-
 
 | Chain | Accepted risk, in one line | Reopens when |
 |---|---|---|
-| K1, what is left (T-0060's S3; low) | a route under `/channels/` and code of the student's own let a request reach another route unchecked; the three forms are below the table | the serve page no longer says so ("Middleware you add"); how to check, below the table |
+| K1, what is left (T-0060's S3; low) | a route under `/channels/` and code of the student's own let a request reach another route unchecked; the three forms are below the table, with a fourth, accepted on 2026-12-30, that has a condition of its own | the serve page no longer says so ("Middleware you add"); how to check, below the table |
 | K5 (P2) | `cantus tui` sends the credential of your own server to whatever server `--url` names | the way the client gets its credential changes (OQ-027), or a page recommends watching several servers |
 | K8 (P2) | with auth on and `dashboard_requires_auth=False`, `/events` needs no credential and returns stored values as they are | `/events`, persistence or what the dashboard flag opens changes, or a page shows persistence and the flag together; how to check, below |
 | K9 (P1) | auth `none` behind a relay that adds no header: a remote client runs Tools | cantus documents another relay as supported (reading below), or a relay of this kind is measured to carry a usable mark |
@@ -1219,6 +1219,14 @@ close-out's analysis. What each chain does, and its evidence: `.proj.specs/0002-
 - (b) middleware that sends it to another route of the student's, or changes the method (run) or a header (read, `security-T-0060.md` S3) so that another route answers: that route runs, with auth `none` and `bearer`.
 - (c) a route class (run), or a router class nested in the router (read, `cantus/serve/_guard.py`), whose `matches()` declines a request that a wider route of the same included router, such as `/{a}/{b}`, then serves: that
   route runs, with auth `none` and `bearer`. On FastAPI versions that copy an included router's routes this does not happen (read).
+
+**A fourth form, (d), added on 2026-12-30 with T-0090.** It was refused before T-0090, by accident of the old rule, and comes with 0.7.3. All of this has to be true: a FastAPI before 0.170, which a new installation on Python 3.10 still gets; a wide route of the
+student's that stands before the channel and does not take `GET`; its class has a `handle()` of its own that ignores the method; and the channel has a `GET` route of its own (LINE, Telegram and Discord have only `POST` routes). Then a foreign `HEAD` on the channel's path
+runs that wide route. Run in process on FastAPI 0.115.2, with a foreign `Host`, a foreign `Origin` and a relay's header: it runs with auth `none`, and with `bearer` unless the route lists `require_auth`, which then answers 401. The migration guide to 0.7.3 says so (S5).
+
+**(d) accepted by the user on 2026-12-30.** Shown to the user: 「2. 一種很少見的自訂寫法，外來的 `HEAD` 請求以前幾乎都會被擋下，修補後會執行那條路由。（條件：FastAPI 是 0.170 以前的版本；自己寫的 channel 有 `GET` 路由；它前面有一條範圍較廣、不收 `GET` 的路由，而且自訂的 `handle()` 不檢查方法。）如果開了 `bearer`，而且那條路由有列出 `require_auth`，仍然會擋下。」 The first of four points was 「接受上面第 1 項和第 2 項。」, the question 「這四項都同意嗎？」. The user: 「四項都同意」. Relayed by the coordinating session.
+
+(d) reopens when the migration guide to 0.7.3 (S5) no longer names these conditions, or when cantus ships a channel with a `GET` route of its own. This condition is the record's; the user has not been asked about it.
 
 What is skipped is the guard's own checks: remote gate, `Host`, `Origin`, JSON only. The credential check that a route carries itself still runs. So with auth `bearer` a Tool, or a target that lists `require_auth`, answers 401
 to a request without the token.
