@@ -133,7 +133,7 @@ It is ready when it prints `Uvicorn running on http://127.0.0.1:8765`. `bot.py` 
 
 Press Ctrl-C once to stop the bot. If `answer()` is still at work, the bot waits for it to end, without saying so. That message gets no reply, and neither do the ones still in the queue.
 
-If `cantus tui` is open, press `q` there before you stop or restart the bot. While the bot is down, another program can take its port, and `cantus tui` would send the token to that program.
+If `cantus tui` is open, press `q` there before you stop or restart the bot. While the bot is down, another program can take its port, and `cantus tui` would send the token to that program. If you forgot, set a new token before you start the bot again.
 
 Bearer auth does not apply to `POST /channels/telegram`: that route checks the `X-Telegram-Bot-Api-Secret-Token` header itself. It does protect the server's other routes: `/introspection`, the dashboard and the [documentation routes](../protocols/serve.md#documentation-routes). If you add a route of your own to `app`, give it `dependencies=[Depends(require_auth)]` (`Depends` is from `fastapi`, `require_auth` from `cantus.serve`): the tunnel publishes that route too.
 
@@ -192,9 +192,10 @@ The tunnel leads to the port, not to your bot. While the bot is down, another pr
 
 - **Other people use this computer too:** close the tunnel before each restart of the bot, and open it again when the bot is ready. The new tunnel has a new URL, so repeat step 7.
 - **Only you use this computer:** you may leave the tunnel open if you start the bot again at once. The risk is smaller then, but not gone.
-- **The bot does not start again, or you stop working:** close the tunnel.
+- **The bot does not start again:** close the tunnel. If another program has taken the port, also make a new `secret_token` as in step 2 before you repeat step 7.
+- **You stop working:** close the tunnel first, then stop the bot.
 
-To restart less often, let the bot run and open another terminal. Set the variables of steps 2 and 4 there, and try your new `answer()` alone, as in step 4.
+To restart less often, let the bot run and open another terminal. Go to the folder of `bot.py` there, activate the same Python environment, and set the variables of steps 2 and 4 to the same values. Then try your new `answer()` alone, as in step 4.
 
 ## 9. Common pitfalls
 

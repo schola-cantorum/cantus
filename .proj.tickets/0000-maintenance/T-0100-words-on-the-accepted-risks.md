@@ -2,7 +2,7 @@
 id: T-0100
 title: The pages tell of the six accepted risks of epic 0006, and the epic closes
 epic: 0000-maintenance
-status: processing
+status: done
 blocked_by: [T-0099]
 lightweight_reason: Sentences on documentation pages, in the CHANGELOG and the 0.7.3 guide, text tests under tests/docs, and records. No change in cantus/, to a workflow, a dependency or a guard script.
 ---
@@ -43,6 +43,7 @@ The close-out of epic 0006 (T-0099) left six chains, N1 to N6 (`.proj.specs/0006
 
 - N5 and N6 are told on the TUI page, in the guide, and N5 in the CHANGELOG as well, since T-0088 and T-0089; nothing is added for them.
 - **The tunnel at a restart.** The task said to close it every time. A new tunnel has a new URL, so the webhook would have to be set after every change of the program, and the user had not been told. The committee: every time on a shared computer only, 5 to 0. The user confirms it at the merge.
-- Run on macOS: the serve page's `ssh` command (`forward.txt`), and trying `answer()` in a second terminal while the bot runs (`second-terminal.txt`; without the variables of step 2 the import fails). N2 and the client's part of N1 and N3 were run at the close-out (`.proj.specs/0006-token-recipient/reports/close-out/chains.txt`).
+- Run on macOS: the serve page's `ssh` command (`forward.txt`), and trying `answer()` in a second terminal while the bot runs, with the page's own command, from a shell that goes to the folder, activates the environment and sets the variables (`second-terminal.txt`; without the variables of step 2 the import fails). N2 and the client's part of N1 and N3 were run at the close-out (`.proj.specs/0006-token-recipient/reports/close-out/chains.txt`).
 - **Not run:** N1 with two computers; N4 (Windows); whether a program can take the port in the moment of a restart; a real tunnel, LINE or Telegram.
 - The bot pages' sentence on Tools is general advice. The Google Chat page does not get it: it shows no agent, and that bot cannot reply.
+- Stage 6: `.proj.specs/0000-maintenance/reports/T-0100/stage6.md`. Stage 7 does not run: no workflow, dependency, guard script or permission changes.

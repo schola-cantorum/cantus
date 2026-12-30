@@ -141,7 +141,7 @@ python bot.py
 
 按一次 Ctrl-C 就能停掉 bot。如果 `answer()` 還在執行，bot 會等它做完，等的時候不會印出任何訊息；那則訊息不會有回覆，還在 queue 裡的訊息也不會有。
 
-如果 `cantus tui` 還開著，停掉或重新啟動 bot 之前，請先在那裡按 `q` 離開。bot 沒有在跑的時候，別的程式可能佔用它的 port，`cantus tui` 就會把 token 送給那個程式。
+如果 `cantus tui` 還開著，停掉或重新啟動 bot 之前，請先在那裡按 `q` 離開。bot 沒有在跑的時候，別的程式可能佔用它的 port，`cantus tui` 就會把 token 送給那個程式。如果忘了先離開，請換一個新的 token，再重新啟動 bot。
 
 啟動後，bot 在 Discord client 上會從 offline 變成 online。連線成功時 cantus 不會印任何訊息；bot token 或 intent 設定錯誤時，會印出關閉代碼（見[常見坑](#_7-常見坑)）。
 

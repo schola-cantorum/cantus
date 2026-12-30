@@ -37,7 +37,7 @@ says how to avoid these:
 - **A server that has stopped.** A program that takes its port gets the token. cantus cannot tell a server from
   another program. Leave the dashboard before you stop or restart the server or a bot. The address of a server on another
   computer can belong to a different computer later, and a program there with the same port gets the token too: leave the
-  dashboard before the server goes.
+  dashboard before the server stops or leaves the network, and before your own computer goes to another network.
 - **`ssh -L`.** On a computer that other people use as well, another program can hold the port at the far end and get the
   token. When `ssh` ends by itself, a program that takes the port on your own computer gets it. See
   [C5](#a-server-on-your-own-computer-is-asked-directly-c5).
@@ -99,7 +99,7 @@ draws nothing and exits with status 1. It connects to nobody. 0.7.2 sent the tok
 - **When you run the network and the server yourself,** such as a teacher in the classroom, you can add the flag. If your computer uses a proxy,
   first add the server's address to `NO_PROXY`, or the proxy gets the token: the
   [TUI page](../site/tui.md#another-computer-over-http) says how. Use a token that you use for nothing else, and replace it after the
-  class. Leave the dashboard before the server goes. Do not put the flag into an alias, where you forget it: in another
+  class. Leave the dashboard before the server stops or leaves the network. Do not put the flag into an alias, where you forget it: in another
   network the same address can be another computer. The command:
 
 <!-- guide:exempt: needs a server on another computer, and draws on your terminal -->

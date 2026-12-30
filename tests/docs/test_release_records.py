@@ -227,12 +227,12 @@ def test_the_record_names_every_item_of_tr_61(record: str, item: str) -> None:
 # other entries. The words are looked for in the bullets of the CHANGELOG that link the entry, and in the entry itself.
 CLASS_SERVER = "cantus tui --url http://192.168.1.20:8765 --auth-mode bearer --allow-token-over-http"
 ITEMS_0_7_3: dict[str, tuple[str, list[str], list[str]]] = {
-    "matrix 1: a token over http": ("C1", [CLASS_SERVER, "`https://`", "區網位址、電腦名稱與 `0.0.0.0` 都算別台電腦", "結束代碼是 1", "加進 `NO_PROXY`", "如果網路和 server 都是你自己管理的，可以加上旗標"], [CLASS_SERVER, "`https://`", "own address in the network, its own name, `0.0.0.0`", "status 1", "begins with `xn--`", "to `NO_PROXY`, or the proxy gets the token", "**When you run the network and the server yourself,**", "Do not put the flag into an alias", "the whole internet"]),
+    "matrix 1: a token over http": ("C1", [CLASS_SERVER, "`https://`", "區網位址、電腦名稱與 `0.0.0.0` 都算別台電腦", "結束代碼是 1", "加進 `NO_PROXY`", "如果網路和 server 都是你自己管理的，可以加上旗標"], [CLASS_SERVER, "`https://`", "own address in the network, its own name, `0.0.0.0`", "status 1", "begins with `xn--`", "to `NO_PROXY`, or the proxy gets the token", "**When you run the network and the server yourself,**", "Do not put the flag into an alias", "Leave the dashboard before the server stops or leaves the network", "can be another computer", "the whole internet"]),
     "matrix 2: the same in Python": ("N1", ["`allow_token_over_http=True`", "只接受 `True` 或 `False`", "`SystemExit(1)`", "`ValueError`"], ["`allow_token_over_http=True`", "Only `True` and `False`", "`SystemExit(1)`", "`ValueError` with the text", "a report with the text"]),
     "matrix 3: a client keeps its token": ("N2", ["只在建立時讀一次 token", "請先設定變數", "建立新的 client", "不再丟出 `ValueError`"], ["reads the environment variable once", "Set the variable first", "make a new client", "no longer raises `ValueError`"]),
     "matrix 4: a login": ("C3", ["帳號密碼不能和 bearer token 一起用", "`api-key`"], ["bearer token use the same header", "`--auth-mode api-key`", "both travel without encryption"]),
     "matrix 5: an unknown mode": ("N3", ["不認得的 `auth_mode`", '`"Bearer"`'], ['`"Bearer"`', "sent no token and said nothing"]),
-    "matrix 6: this computer directly": ("C5", ["不經過 proxy", "別的程式已經佔用 `127.0.0.1` 的同一個 port 時", "`ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1:8765 you@machine`"], ["no longer uses a proxy", "`ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1:8765 you@machine`", "the first `127.0.0.1` make `ssh` stop when another program already has `127.0.0.1` with that port", "`ssh -D`"]),
+    "matrix 6: this computer directly": ("C5", ["不經過 proxy", "別的程式已經佔用 `127.0.0.1` 的同一個 port 時", "`ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1:8765 you@machine`"], ["no longer uses a proxy", "`ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1:8765 you@machine`", "the first `127.0.0.1` make `ssh` stop when another program already has `127.0.0.1` with that port", "`ssh -D`", "with a computer that nobody else uses", "at once when Health shows `down`", "set a new one"]),
     "matrix 7: localhost": ("C6", ["被拒絕時才改連 `[::1]`", "`http://[::1]:8765`", "約 8 秒"], ["only while `127.0.0.1` refuses", 'cantus tui --url "http://[::1]:8765"', "about 8 seconds", "`timeout` below 2 seconds", "gives no answer at `127.0.0.1` at all", "`respx`"]),
     "matrix 8: the mask": ("C7", ["`***`", "8 個字元以上", "數字裡含有 token", "`FetchResult.data`、你自己寫的 widget 與 client 也不會"], ["`***`", "at least 8 characters", "`9***9`", "Not masked are a shorter token", "What widgets or a client of your own show is not masked", "as Python quotes it"]),
     "matrix 9: a crash report": ("C8", ["不再印出變數", "用你自己的 client 時也一樣", "套件先把文字截短，報告裡仍可能留下一部分 token", "the report was left out because it could show the token"], ["**No variables.**", "never write a real token into a program", "A library that shortens a text first, through code of your own, can still leave a part of the token there", "with a client of your own shows no variables either", "left out because it could show the token", "Textual's log when a tab fails", "hundreds of errors", "Textual itself still does not end", "500 for the line", "`NOTE: 1 of 2 errors shown.`", "`and N more`", "are printed once", "`SyntaxError()`"]),
@@ -293,7 +293,7 @@ def test_the_guide_names_every_item_of_tr_72(item: str) -> None:
 RISKS_0_7_3 = {
     "CHANGELOG.md": {
         "K4": ["**server 停止之後，佔用同一個 port 的程式會收到 token。**"],
-        "N1: the address changes hands": ["它的 IP 位址之後可能換成另一台電腦在用", "server 離開之前就要結束 `cantus tui`"],
+        "N1: the address changes hands": ["它的 IP 位址之後可能換成另一台電腦在用", "server 停止或離開網路之前，就要結束 `cantus tui`"],
         "N2: ssh -L": ["**用 `ssh -L` 連遠端電腦時，佔用 port 的程式會收到 token**", "遠端電腦有別人在用", "自己斷線", "馬上結束 `cantus tui`"],
         "N3: a restart": ["先結束 `cantus tui`，再停止或重新啟動 server 或 bot"],
         "N4: a busy server on Windows": ["server 太忙時也會拒絕連線，而這也可能是有人故意造成的"],
@@ -308,7 +308,7 @@ RISKS_0_7_3 = {
     },
     GUIDE_0_7_3.name: {
         "K4": ["**A server that has stopped.** A program that takes its port gets the token."],
-        "N1: the address changes hands": ["can belong to a different computer later", "leave the dashboard before the server goes"],
+        "N1: the address changes hands": ["can belong to a different computer later", "leave the dashboard before the server stops or leaves the network", "before your own computer goes to another network"],
         "N2: ssh -L": ["**`ssh -L`.** On a computer that other people use as well", "When `ssh` ends by itself"],
         "N3: a restart": ["Leave the dashboard before you stop or restart the server or a bot"],
         "N4: a busy server on Windows": ["somebody can make it busy on purpose"],

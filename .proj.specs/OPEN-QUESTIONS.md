@@ -1327,7 +1327,7 @@ review covers the diff since the last tag and does not mention open questions.
 - a client keeps the token that it was made with (K5 in Python);
 - the token is masked where a server sends it back, and a crash report has no variables (K7).
 
-**The risks that stay.** The words of the user, with question and date, and what the user was shown: `.proj.specs/0006-token-recipient/reports/T-0089/risks.md` (the numbers are the same there) and
+**The risks that stay.** The words of the user, with question and date, and what the user was shown: `.proj.specs/0006-token-recipient/reports/T-0089/risks.md` (1 to 17 have the same numbers there; for 18 to 23 see below the table) and
 `ticket-rules.md`, section 1. The last ten points were put to the user in a shortened table on 2026-12-30: 「要核准合入 PR 155（head `b437046`）並接受它的兩項風險、把五個測試缺口交給 T-0089，同時接受上表 10 項風險嗎？」. Answer: 「核准合入並全部接受」.
 **The column "Reopens when" is the project's condition.** The user was not shown it for these ten points, nor that Textual 8.2.8 does not print variables.
 
@@ -1358,10 +1358,13 @@ review covers the diff since the last tag and does not mention open questions.
 | 23 | N6: lines of source in a crash report are not masked, so a token written into the student's own program is in it | 2026-12-30 (T-0100) | as 7, or the page no longer says to read a report before sharing it |
 
 **18 to 23.** The coordinating session asked on 2026-12-30, among other points: 「接受六種剩下的風險，其中四種開 T-0100 寫進頁面。」, with 「都照建議嗎？」 at the end. Answer: 「都照建議」. The six were described to the user in the zh-TW part of the chain analysis; the column "Reopens when" was not shown.
-The user was also asked whether anybody in a class reaches a shared computer by `ssh`, and told that silence is taken as no. They did not speak of it, so 19 rests on that reading. T-0100 wrote 18 to 21 into the TUI page, the guide and the CHANGELOG, and 20 into the bot pages; 22 and 23 stood on the TUI page and in the guide already.
+The user was also asked whether anybody in a class reaches a shared computer by `ssh`, and told that silence is taken as no. They did not speak of it, so 19 rests on that reading. T-0100 wrote 18, 19 and 21 into the TUI page, the guide and the CHANGELOG, and 20 into the guide, the CHANGELOG and the bot pages; the TUI page had the general case of 20 already. 22 and 23 stood on the TUI page and in the guide already.
+
+**The tunnel at a restart, decided with the merge of T-0100.** While a bot restarts with its tunnel open, a program that takes the port gets the messages to the bot, and on Telegram the `secret_token`. The LINE and Telegram pages say to close the tunnel at every restart on a computer that others use, and leave it to the student on a computer of their own, with the risk named.
+The task had said to close it every time; the committee narrowed it, 5 to 0 (`.proj.specs/_reports/committee-2026-12-30-t-0100/`), because a new tunnel has a new URL. The user is asked for this by name when the merge is asked for. Reopens when a page shows a bot that restarts by itself, or a class shares computers.
 
 **Read at the writing of the 0.7.3 guide** (2026-12-30, T-0089, stage 7): its entry C3 shows `http://student:secret@127.0.0.1:8765` as Python code that is refused, and allows a login with `api-key` when something in front of the server needs it. By the letter that meets "a page shows a login in `--url`" (9, 16). Looked at again: nothing about the two risks changed, because no address of that kind is recommended and what is sent is what was accepted. The user was told with the merge of T-0089 (#156, 2026-12-30): 「要接受這三件事，並核准在 CI 全綠後合入 PR 156（head `2f62c43`）嗎？」, the second of the three being that an example of a login in the address now stands in the guide and that the acceptance
-stays. Answer: 「核准合入並全部接受」. The first of the three was the second half of risk 5. The user was also told that point 5 of the ten had said too much (risk 9). No page shows a proxy's address (13). Beside the table: a proxy whose certificate cantus was made to trust (`SSL_CERT_FILE`, `SSL_CERT_DIR`) reads the token over `https://` as well; the spec's table of secrets has it, and the pages, the guide and the CHANGELOG say it.
+stays. Answer: 「核准合入並全部接受」. The first of the three was the second half of risk 5. The user was also told that point 5 of the ten had said too much (risk 9). No page shows a proxy's address (13). Now risk 22: a proxy whose certificate cantus was made to trust (`SSL_CERT_FILE`, `SSL_CERT_DIR`) reads the token over `https://` as well; the spec's table of secrets has it, and the pages, the guide and the CHANGELOG say it.
 
 A reader learns of them on the TUI page, in the guide for 0.7.3 ("What stays a risk") and, those of TR-70, in the CHANGELOG. Not verified: the command on Windows, Linux x86_64, a real proxy product, a second real computer, the real proxy settings of a system.
 

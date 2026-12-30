@@ -2,7 +2,7 @@
 
 Ticket: `.proj.tickets/0000-maintenance/T-0100-words-on-the-accepted-risks.md`.
 Status: **settled on 2026-12-30 by the committee that the user named (five models, 5 to 0), with changes, all taken in below. The user has not read this plan.**
-Record: `.proj.specs/_reports/committee-2026-12-30-t-0100/`. The delegation is that of `workflow.md`, "The committee" (the user's words of 2026-12-29, T-0079). This ticket's session wrote the plan;
+Record: `.proj.specs/_reports/committee-2026-12-30-t-0100/`. The delegation, of 2026-12-29: question 「要啟動這四個 session，並讓委員會審定 epic 0003 之前各票（包括 T-0084 和 T-0072）的測試計畫嗎？」, answer 「啟動，由委員會審定」; for tickets opened later: 「之後才開的票，測試計畫也由委員會審定，到 epic 0003 開始為止」 (T-0079). This ticket's session wrote the plan;
 the coordinating session, which wrote the ticket's brief, collected the answers and did not vote. The brief named the six risks, what each page has to say, and that the text tests are extended.
 
 Seam: the text of the pages, the CHANGELOG and the guide, as `tests/docs` reads it today. No new helper, no new file.
@@ -29,8 +29,8 @@ Mutations: none are needed for R rows; for row 2's assertion on Discord (a guard
 | Seam | Tests | Measured | Criterion | Uncovered, and why |
 |---|---|---|---|---|
 | row 1, TUI page | `test_the_page_explains_a_token_over_http` | red on `main`, green here | 1, 3 | a sentence turned into its opposite with the same words: stage 6 |
-| row 2, bot pages | `test_the_page_says_what_to_leave_before_a_restart`, `test_the_page_says_which_tools_the_agent_of_a_bot_gets` | red on `main`; the guard on Discord by its mutation | 1, 3 | as above |
-| row 3, commands | `test_every_command_that_forwards_a_port_is_the_safe_form` | red on `main` | 1 to 3 | a command without backquotes |
+| row 2, bot pages | `test_the_page_says_what_to_leave_before_a_restart`, `test_step_8_says_what_becomes_of_the_tunnel`, `test_the_steps_that_step_8_names_are_the_right_ones` (holds on `main` already), `test_the_page_says_which_tools_the_agent_of_a_bot_gets` | red on `main`; the guard on Discord by its mutation | 1, 3 | as above |
+| row 3, commands | `test_every_command_that_forwards_a_port_is_the_safe_form`, `test_the_row_on_a_forwarded_port_names_the_address_of_its_command` | red on `main` | 1 to 3 | a forward written with `-o LocalForward` |
 | row 4, records | `test_the_record_names_every_risk_that_stays` | red on `main` | 1, 3 | as row 1 |
 
 Output: `red-and-mutation.txt`. Lines of `cantus/` are not covered by these tests; none changed.
