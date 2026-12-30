@@ -571,3 +571,12 @@ async def test_every_written_form_of_the_token_is_masked(known: str) -> None:
         assert masked.count("***") == 2 and re.fullmatch(r"""[b'"\\]*""", inside) and "\\***" not in masked, masked
     if known == "tok\\0123456789":
         assert "***" not in Mask(known).everywhere(repr(repr(known)))
+
+
+async def test_the_form_between_double_quotes_is_masked() -> None:
+    """T-0089, row 18a: with a ``'`` and no ``"`` in it Python takes double quotes: ``\\`` is doubled, ``'`` stays."""
+    from cantus.tui._text import Mask
+
+    known = "tok\\0123'456789"
+    assert repr(known) == '"tok\\\\0123\'456789"'
+    assert Mask(known).everywhere(f"unexpected {known!r} here") == 'unexpected "***" here'

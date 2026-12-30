@@ -4,7 +4,7 @@ Ticket: `.proj.tickets/0006-token-recipient/T-0089-changelog-guide-and-full-run.
 
 **Who settles it:** the committee. Question: 「要核准合入 PR 134（`ae76df9`），並且九題都照建議嗎？」, row 3 below it 「之後才開的票，測試計畫也由委員會審定，到 epic 0003 開始為止」; answer 「核准合入，九題都照建議」 (2026-12-29, relayed by the coordinating session; T-0079). What the brief to the author held: the order of work, seven small points collected from other tickets (below), "breaking changes first", two or three sentences for teachers, and the full run; no row of this plan. **The user has not read it.** The user answers for the risks (`risks.md`), not the committee.
 
-**Settled 2026-12-30 at `9da6391`:** approved with changes, 3 (Astra, Sol, Sonnet) to 2 (approved: Neon, Opus). Record: `.proj.specs/_reports/committee-2026-12-30-t-0089/`. The changes are in the text below: row 4, the new row 18, and the question in `risks.md`. **Row 18 waits for the user;** the coordinating session has asked.
+**Settled 2026-12-30 at `9da6391`:** approved with changes, 3 (Astra, Sol, Sonnet) to 2 (approved: Neon, Opus). Record: `.proj.specs/_reports/committee-2026-12-30-t-0089/`. The changes are in the text below: row 4, the new row 18, and the question in `risks.md`. **Row 18 was approved by the user,** 2026-12-30, with the merge of #155; question and answer are in `risks.md`.
 
 ## What is made
 
@@ -63,7 +63,7 @@ G2 is the new `tests/docs/test_migration_guide_0_7_3.py`, RR is `tests/docs/test
 
 Mutations run on a copy, each with an unmutated control that passes.
 
-## Row 18: five gaps in the tests of T-0088 (waits for the user)
+## Row 18: five gaps in the tests of T-0088 (approved by the user, 2026-12-30)
 
 Tests only, asked for by the coordinating session's check of #155. The code is taken to be right in all five; each test passes on it when it is written (kind G), so its proof is the mutation. **When one finds the code wrong, the work stops and the coordinating session is told;** `cantus/` does not change here. The sixth point, stopping or skipping in the list of CSS mistakes, gets no test (4:1).
 
@@ -95,6 +95,6 @@ Tests only, asked for by the coordinating session's check of #155. The code is t
 
 ## What waits for somebody
 
-- **The user,** before OQ-027 is called resolved: the table at the end of `risks.md`, with what is left without words.
-- **The coordinating session:** the user's words about #155 (risks 6 and 17); the answer about row 18; the word that T-0088 is on `main`.
+- **The user** answered on 2026-12-30: all accepted (`risks.md`).
+- **The coordinating session** gave its word on 2026-12-30: T-0088 is on `main` as `508adf4`.
 - If the answer is not there when everything else is done, OQ-027 stays open and says what is missing, the ticket says so, and the pull request is not called finished.

@@ -2,7 +2,7 @@
 id: T-0089
 title: Changelog, migration guide, open questions and one full run for the epic
 epic: 0006-token-recipient
-status: todo
+status: processing
 blocked_by: [T-0085, T-0086, T-0087, T-0088]
 ---
 

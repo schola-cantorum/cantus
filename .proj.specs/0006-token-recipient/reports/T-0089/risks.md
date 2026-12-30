@@ -1,32 +1,37 @@
 # T-0089: the risks that stay, and what the user was told of each
 
-For `OPEN-QUESTIONS.md` and for the user's answer before the epic is closed. "Accepted" quotes the user's words; those of 2026-12-29 with their questions are in `ticket-rules.md`, section 1. Where a ticket named a risk for its merge but no record holds the answer, the cell says so. **What was not told is in the question below.** The answers at the merges, relayed by the coordinating session:
+For `OPEN-QUESTIONS.md` and for the user's answer before the epic is closed. "Accepted" quotes the user's words; those of 2026-12-29 with their questions are in `ticket-rules.md`, section 1. Where a ticket named a risk for its merge but no record holds the answer, the cell says so. What was not told then was asked with the question below. The answers at the merges and to that question, relayed by the coordinating session:
 
 - **#148,** 2026-12-29: 「都照建議並核准合入」.
 - **#152,** 2026-12-29: 「核准合入並啟動」, to 「要核准依序合入 PR 151（`4452795`）、150（`81b5e23`）和 152（`9b94175`），並在合入後啟動新的 session 實作 T-0087 嗎？」.
 - **#153,** 2026-12-30: 「核准合入並全部接受」, to 「要核准合入 PR 153（`77e8534`）、接受 T-0088 的五件事，並啟動新的 session 實作 T-0088 嗎？」.
+- **#155 and the ten points at the end,** 2026-12-30: 「核准合入並全部接受」, to 「要核准合入 PR 155（head `b437046`）並接受它的兩項風險、把五個測試缺口交給 T-0089，同時接受上表 10 項風險嗎？」.
+
+**What the user saw of the ten points:** a shortened table. It said which three parts the committee had not seen, and that each point is on the TUI page or in the guide. It did **not** show the column "when to look again", and point 8 said that a report can print the token without saying that 8.2.8 does not. So the last column of the table here is the project's condition, not the user's words.
+
+**What was told with #155:** a library that shortens a text first, through code of the student's own, can leave a part of the token in a crash report, the built-in tabs do not; a report with three hundred exceptions takes one to two seconds, and a circle of exceptions in a worker stops Textual itself.
 
 | # | Risk | Accepted | Reopens when |
 |---|---|---|---|
 | 1 | Whoever takes the port of a server that stopped gets the token (K4) | 2026-12-29, 「接受上述風險…」 (#136), and 「B 不會」 | a server can be recognised, or a class uses computers with several people logged in |
-| 2 | With `localhost`, a program on `[::1]` gets it as long as `127.0.0.1` refused every attempt, for each client anew | the same. **Not told, asked below:** Windows also refuses when the server's queue is full | as 1, or a page recommends `localhost` |
-| 3 | The server listens on `[::1]` or the network's address only, and another program is on `127.0.0.1`: that one gets it. On macOS also beside a server on `0.0.0.0` | the macOS half: #153, 「核准合入並全部接受」. **The first half: asked below** | as 1 |
-| 4 | With the flag, everyone on the way reads the token and can run every tool; nothing on the screen says that the flag is on | 2026-12-29 (#136); that the screen does not say so: #153. **Asked below:** the tools | a page recommends the flag outside a network that the teacher controls, or `cantus serve` gets `https` |
+| 2 | With `localhost`, a program on `[::1]` gets it as long as `127.0.0.1` refused every attempt, for each client anew | the same. Windows also refuses when the server's queue is full: point 1, 2026-12-30 | as 1, or a page recommends `localhost` |
+| 3 | The server listens on `[::1]` or the network's address only, and another program is on `127.0.0.1`: that one gets it. On macOS also beside a server on `0.0.0.0` | the macOS half: #153, 「核准合入並全部接受」. The first half: point 1, 2026-12-30 | as 1 |
+| 4 | With the flag, everyone on the way reads the token and can run every tool; nothing on the screen says that the flag is on | 2026-12-29 (#136); that the screen does not say so: #153. The tools: point 2, 2026-12-30 | a page recommends the flag outside a network that the teacher controls, or `cantus serve` gets `https` |
 | 5 | A token that is short, split, shortened or encoded is shown; `FetchResult.data`, widgets and clients of one's own mask nothing | 2026-12-29 (#136) | what is masked, or the shortest length, changes |
-| 6 | A library shortens a text before the mask sees it, and a part of the token stands in a report; needs code of the student's own | named in the question about #155; no answer yet | as 5 |
+| 6 | A library shortens a text before the mask sees it, and a part of the token stands in a report; needs code of the student's own | 2026-12-30 (#155) | as 5 |
 | 7 | `panic()` and `exit(message=…)` mask nothing; a report has limits | #153, 「核准合入並全部接受」, one of the five things (T-0088's test plan) | what a report shows changes |
-| 8 | Textual's log and its development tools, and `INFO` logging of `httpx`, write messages, a URL and a run id unmasked; with `DEBUG` of `httpcore` the login of a SOCKS proxy | asked below | the TUI or a page switches one on |
-| 9 | A login without `@host`, with the flag, goes to a computer with the user's name; the same mistake in a proxy's address; a login without a token goes over `http://` as before, and with a URL that has no host it goes to a proxy (C-08 of `security-T-0086.md`) | asked below | a page shows a login in `--url`, or how a URL is read changes |
-| 10 | A connection made in the moment in which its request is cancelled goes unnoticed, so a later refusal can lead to `[::1]` | asked below | requests are cancelled more often, or that rule changes |
-| 11 | A server on `[::1]` only is not reached with `localhost` where `127.0.0.1` answers nothing | the rule was confirmed (reading 1, 2026-12-29), this result asked below | somebody reports it |
-| 12 | Two `CantusTUI(url=…)` in one program use the token of the moment they run | asked below | a page shows two dashboards in one program |
-| 13 | `localhost` in a proxy's address: a program on `[::1]` can take the proxy's place | asked below | a page shows a proxy's address |
-| 14 | A word that turns into `***` tells what the token is | asked below | a placeholder token is seen in real use (K12) |
-| 15 | A later Textual 8.x could hand a report of its own with variables to `panic()` or `exit(message=…)`, or print it through another console, a callback or a thread; cantus would let it through. 8.2.8 does the first already when its keyboard thread fails, without variables. 0.7.3 is the last release for Python 3.10 and 3.11. The committee: named, not built, 3 to 2 | not told with #148; asked below | a new Textual 8.x, by the weekly test |
-| 16 | A tool that prints the variables of a Python frame can show the password of `http://user:12345` | not told with #153; asked below | as 9 |
-| 17 | A report with hundreds of exceptions takes seconds; a circle of causes in a worker never ends, in Textual itself | named in the question about #155; no answer yet | the number of exceptions gets a limit |
+| 8 | Textual's log and its development tools, and `INFO` logging of `httpx`, write messages, a URL and a run id unmasked; with `DEBUG` of `httpcore` the login of a SOCKS proxy | the ten points, 2026-12-30 | the TUI or a page switches one on |
+| 9 | A login without `@host`, with the flag, goes to a computer with the user's name; the same mistake in a proxy's address; a login without a token goes over `http://` as before, and with a URL that has no host it goes to a proxy (C-08 of `security-T-0086.md`) | the ten points, 2026-12-30 | a page shows a login in `--url`, or how a URL is read changes |
+| 10 | A connection made in the moment in which its request is cancelled goes unnoticed, so a later refusal can lead to `[::1]` | the ten points, 2026-12-30 | requests are cancelled more often, or that rule changes |
+| 11 | A server on `[::1]` only is not reached with `localhost` where `127.0.0.1` answers nothing | the rule was confirmed (reading 1, 2026-12-29), this result: point 10, 2026-12-30 | somebody reports it |
+| 12 | Two `CantusTUI(url=…)` in one program use the token of the moment they run | the ten points, 2026-12-30 | a page shows two dashboards in one program |
+| 13 | `localhost` in a proxy's address: a program on `[::1]` can take the proxy's place | the ten points, 2026-12-30 | a page shows a proxy's address |
+| 14 | A word that turns into `***` tells what the token is | the ten points, 2026-12-30 | a placeholder token is seen in real use (K12) |
+| 15 | A later Textual 8.x could hand a report of its own with variables to `panic()` or `exit(message=…)`, or print it through another console, a callback or a thread; cantus would let it through. 8.2.8 does the first already when its keyboard thread fails, without variables. 0.7.3 is the last release for Python 3.10 and 3.11. The committee: named, not built, 3 to 2 | point 8, 2026-12-30 | a new Textual 8.x, by the weekly test |
+| 16 | A tool that prints the variables of a Python frame can show the password of `http://user:12345` | point 4, 2026-12-30 | as 9 |
+| 17 | A report with hundreds of exceptions takes seconds; a circle of causes in a worker never ends, in Textual itself | 2026-12-30 (#155) | the number of exceptions gets a limit |
 
-## 給使用者的問題（由主 session 轉達）
+## 給使用者的問題（主 session 縮短後轉達，2026-12-30 全部接受）
 
 第三稿，依委員會的意見重寫（`.proj.specs/_reports/committee-2026-12-30-t-0089/`）。對應上表：1 是風險 2、3；2 是 4；3 是 8；4 是 9、16；5 是 9；6 是 10、13；7 是 14；8 是 15；9 是 12；10 是 11。風險 6、17 在 #155 的問題裡，不在這裡重問。
 
