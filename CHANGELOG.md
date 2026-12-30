@@ -6,7 +6,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## 🐛 [0.7.3] - 2026-12-30
+## 🐛 [0.7.3] - 2026-12-31
 
 > **0.7.3 是含破壞性變更的 patch release。** `cantus tui` 不再把 token 經由 `http://` 送到別台電腦，除非你明確允許；server 送回來的 token 會顯示成 `***`，當掉時的錯誤報告也不再印出變數。使用 `cantus.tui` Python API、`cantus serve` 的結束代碼或 channel 的 `send()` 的程式，可能要改。要改什麼，請看 [`MIGRATION_v0.7.2_to_v0.7.3.md`](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md)。
 >

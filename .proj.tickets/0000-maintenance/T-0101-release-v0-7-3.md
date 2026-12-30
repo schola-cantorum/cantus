@@ -40,17 +40,17 @@ Out of scope: the tag, the GitHub release and the publish; any change of behavio
 
 ## Run list
 
-The day is open: the user chooses it. Written on 2026-12-30. `pillow` 13.1.0 is planned upstream for **2027-01-02**; from then on `supply-chain.yml` fails on purpose until its entry is gone (T-0047), which is a ticket of its own with stage 7. So before 2 January is easier. "Session" is this ticket's.
+**The day is 2026-12-31**, chosen by the user on 2026-12-30. Written on 2026-12-30. `pillow` 13.1.0 is planned upstream for **2027-01-02**; from then on `supply-chain.yml` fails on purpose until its entry is gone (T-0047), which is a ticket of its own with stage 7. "Session" is this ticket's.
 
 | Step | When | Who | State |
 |---|---|---|---|
-| 1. T-0100 on `main` | before | user approves; coordinating session merges | open |
+| 1. T-0100 on `main` | 2026-12-30 | user approved; coordinating session merged | done: #158, `8c6d2e6` |
 | 2. Dry runs: build, `twine check`, clean installs, dependencies and OSV, docs build | 2026-12-30 | session | done, see Comments |
 | 3. Known issues of 0.7.2 gone through | 2026-12-30 | session | done, see below |
 | 4. Version change and draft of the release notes on a local branch | 2026-12-30 | session | see Comments |
 | 5. PyPI's trusted publisher still names the environment `pypi` | before | **user looks** (PyPI, project settings, Publishing) | open; it did on 2026-12-27 |
 | 6. The zh-TW pages read, the site opened in a browser, the list signed (gate 3) | before; what changes later again on the day | **user signs**; session gathers the evidence | open |
-| 7. The date | before | **user chooses** | open |
+| 7. The date | 2026-12-30 | user chose | done: 2026-12-31 |
 | 8. Everything meant for 0.7.3 is on `main` | the day | **user approves** each merge | open |
 | 9. The branch takes `main` in; date; CHANGELOG and guide complete; OQ tables read again | the day | session | open |
 | 10. Gate 1 over `v0.7.2` to the release commit; gate 2 report | begun before, ended on the day | session, fresh reviewers | open |
@@ -96,7 +96,7 @@ The rows marked "Not in `[Unreleased]`" are added to `[0.7.3]`, as T-0075 did fo
 
 要你做的事：
 
-1. **選日期。** 建議在 2027-01-02 之前，因為那天 `pillow` 預計出新版，相依套件的檢查會因此變紅，要先另外處理。
+1. **日期**：你已經選了 2026-12-31。如果當天沒有完成，請在 2027-01-02 之前：那天 `pillow` 預計出新版，相依套件的檢查會因此變紅，要先另外處理。
 2. **到 PyPI 看一眼**：專案設定的 Publishing 裡，environment 仍然是 `pypi`。
 3. **簽核文件清單**：讀過有改的中文頁面，打開網站看過。
 4. **核准合入**，再**核准打 tag 和發佈**。每次都會列出是哪一個 commit。
@@ -118,7 +118,8 @@ The rows marked "Not in `[Unreleased]`" are added to `[0.7.3]`, as T-0075 did fo
   `orjson` 3.13.0, `pillow` 13.0.0 (12.3.0 on 3.10), `langchain-core` 0.3.86, `langsmith` 0.8.5, and on 3.10 `filelock` 4.1.0 and `transformers` 5.20.2. Nothing for `serve`, `tui`, `mcp`, `dspy` and `providers`. New since then: FastAPI 0.170.4, anyio 4.17.0, langchain-core 1.9.8, langsmith 0.18.4 (the last two are not what cantus's bounds allow). `h11` is still 0.16.0.
 - **SOCKS, run on 2026-12-30** with the 0.7.3 wheel, Python 3.13.14 and `socksio`: a proxy on loopback that breaks off after its greeting, and an address of another computer without a token: the app ends with status 1 and a report.
   - the whole suite on that tree, in four parts (macOS, Python 3.13): 6760 passed, 22 skipped. Afterwards only texts, records and `tests/docs` changed, and `tests/docs` ran again.
-- **From T-0100:** the user's answer on the tunnel at a restart, given with the merge of #158, goes into OQ-027 on this branch ("The tunnel at a restart").
-- **For the user, not a condition of the release:** C4 of `security-T-0093.md` (medium): the publish job installs its build tools without fixed versions. It was so for every release before. It has no ticket yet; the user decides whether it gets one after 0.7.3.
+- **From T-0100:** the user's answer on the tunnel at a restart, given with the merge of #158, stands in OQ-027.
+- **Answers of the user on 2026-12-30**, to a question of three points of the coordinating session that ended with 「三項都照建議嗎？」: 「都照建議」. Beside the merge of #158: the release of 0.7.3 on 2026-12-31, and a ticket of its own for C4 of `security-T-0093.md`, after 0.7.3: T-0103. That chooses the day; the merge of this ticket, the tag, the GitHub release and the deployment each need their own approval.
+- T-0102 (the five process proposals of epic 0006) and T-0103 are opened here, both for after the release.
 
 What still names 0.7.2 after the version change, with the reason: the lowest version on the LINE, Telegram and Discord pages, which is still true; "upgrade to 0.7.2" on the Discord page, for readers of 0.7.1; sentences on what 0.7.2 does or does not do; the links to the 0.7.2 guide; records and history; tests about the 0.7.2 guide.
