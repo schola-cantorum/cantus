@@ -93,6 +93,36 @@ def test_the_quickstart_names_every_option_of_cantus_serve(page) -> None:
 
 # --- the final sweep: TR-66's statements, in the wordings the pages used ------------------
 
+_FORWARDS = re.compile(r"\b(ssh (?:[^`\n|]*\s)?-\w*L ?[^\s`|]*:[\d<][^`\n|]*)")
+_SAFE_FORWARD = re.compile(r"ssh -o ExitOnForwardFailure=yes -L 127\.0\.0\.1:\d+:127\.0\.0\.1:\d+ \S+")
+
+
+def test_every_command_that_forwards_a_port_is_the_safe_form() -> None:
+    """T-0100. Without the option, or without the first address, ``ssh`` goes on when another program has the port."""
+    records = [ROOT / "CHANGELOG.md", ROOT / "docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md"]
+    pages = [path for path in SITE.rglob("*.md") if ".vitepress" not in path.parts]
+    found = {path.relative_to(ROOT).as_posix(): _FORWARDS.findall(path.read_text(encoding="utf-8")) for path in [*pages, *records]}
+
+    named = ["CHANGELOG.md", "docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md", *(f"docs/site/{page}" for page in ("tui.md", "zh-tw/tui.md", "protocols/serve.md", "zh-tw/protocols/serve.md"))]
+    assert [name for name in named if not found[name]] == []
+    assert [command for commands in found.values() for command in commands if not _SAFE_FORWARD.fullmatch(command)] == []
+
+
+@pytest.mark.parametrize("page", ["protocols/serve.md", "zh-tw/protocols/serve.md"])
+def test_the_row_on_a_forwarded_port_names_the_address_of_its_command(page: str) -> None:
+    [row] = [line for line in (SITE / page).read_text(encoding="utf-8").splitlines() if line.startswith("| ") and _FORWARDS.search(line)]
+    [port] = re.findall(r"-L 127\.0\.0\.1:(\d+):", row)
+    assert row.count(f"`http://127.0.0.1:{port}`") == 1 and f'`allowed_origins=["http://127.0.0.1:{port}"]`' in row
+
+
+@pytest.mark.parametrize(
+    ("line", "found"),
+    [("`ssh -L 9000:localhost:8765`", True), ("ssh -NL 9000:localhost:8765 a@b", True), ("ssh -L9000:localhost:8765 a@b", True), ("ssh -L 9000:my-host:8765 a@b", True), ("ssh -L <port>:localhost:8765 a@b", True), ("use `ssh -L` instead", False), ("`ssh -R`, `socat`", False)],
+)
+def test_the_search_for_forwards_finds_the_usual_spellings(line: str, found: bool) -> None:
+    assert bool(_FORWARDS.search(line)) is found
+
+
 _SWEPT = [
     "protocols/serve.md",
     "tui.md",

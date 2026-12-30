@@ -475,6 +475,77 @@ def test_the_page_warns_before_it_opens_a_tunnel(page: str, language: str) -> No
         assert re.search(r"stall|停住", before)
 
 
+def _step(text: str, number: int) -> str:
+    [step] = [part for part in text.split("\n## ") if part.startswith(f"{number}. ")]
+    return step
+
+
+# T-0100: what step 8 says of the tunnel, by how the paragraph begins; ``{}`` is what a program on the port gets.
+_RESTART = {
+    "en": {
+        "The tunnel leads to the port": ["another program that takes the port can be reached from the internet", "it gets {}. So:"],
+        "- **Other people use this computer too:**": ["close the tunnel before each restart", "open it again when the bot is ready", "repeat step 7"],
+        "- **Only you use this computer:**": ["may leave the tunnel open", "at once", "not gone"],
+        "- **The bot does not start again:**": ["close the tunnel"],
+        "- **You stop working:**": ["close the tunnel first, then stop the bot"],
+        "To restart less often": ["let the bot run", "another terminal", "folder of `bot.py`", "same Python environment", "steps 2 and 4 to the values they have in the terminal of the bot", "as in step 4"],
+    },
+    "zh-tw": {
+        "tunnel 連到的是那個 port": ["從網際網路就連得到它", "它也會收到{}。所以："],
+        "- **這台電腦也有別人在用：**": ["每次重新啟動 bot 之前，先關掉 tunnel", "等 bot 準備好再打開", "重做第 7 步"],
+        "- **這台電腦只有你在用：**": ["馬上就會重新啟動", "可以讓 tunnel 開著", "仍然存在"],
+        "- **bot 沒有順利啟動：**": ["關掉 tunnel"],
+        "- **你要停止工作了：**": ["先關掉 tunnel，再停掉 bot"],
+        "想少重啟幾次": ["讓 bot 繼續跑", "另外開一個終端機", "`bot.py` 的資料夾", "同一個 Python 環境", "第 2 步和第 4 步的變數設成和執行 bot 的終端機一樣的值", "照第 4 步單獨試"],
+    },
+}
+_GETS = {
+    ("line", "en"): "the messages to your bot",
+    ("line", "zh-tw"): "傳給 bot 的訊息",
+    ("telegram", "en"): "the messages to your bot and your `secret_token`",
+    ("telegram", "zh-tw"): "傳給 bot 的訊息和你的 `secret_token`",
+}
+
+
+@languages
+@pytest.mark.parametrize("page", ["line", "telegram", "discord"])
+def test_the_page_says_what_to_leave_before_a_restart(page: str, language: str) -> None:
+    text = _text(page, language)
+    [leave] = [line for line in _step(text, 4).splitlines() if line.startswith(("If `cantus tui` is open", "如果 `cantus tui` 還開著"))]
+    assert re.search(r"press `q` there before you stop or restart the bot|停掉或重新啟動 bot 之前，請先在那裡按 `q`", leave)
+    assert re.search(r"another program can take its port, .* the token|別的程式可能佔用它的 port，.*token", leave)
+    assert re.search(r"set a new token|換一個新的 token", leave)
+    if page == "discord":
+        assert not re.search(r"[Cc]lose the tunnel|關掉 tunnel", text), "this bot has none"
+
+
+@pytest.mark.parametrize(("language", "start"), [(language, start) for language, places in _RESTART.items() for start in places])
+@pytest.mark.parametrize("page", ["line", "telegram"])
+def test_step_8_says_what_becomes_of_the_tunnel(page: str, language: str, start: str) -> None:
+    text = _text(page, "" if language == "en" else f"{language}/")
+    [line] = [line for line in _step(text, 8).splitlines() if line.startswith(start)]
+    assert [one for one in _RESTART[language][start] if one.format(_GETS[page, language]) not in line] == []
+    if page == "telegram" and start in ("- **The bot does not start again:**", "- **bot 沒有順利啟動：**"):
+        assert re.search(r"make a new `secret_token` as in step 2|照第 2 步換一個新的 `secret_token`", line), "whoever had the port may have it"
+
+
+@languages
+@pytest.mark.parametrize("page", ["line", "telegram"])
+def test_the_steps_that_step_8_names_are_the_right_ones(page: str, language: str) -> None:
+    text = _text(page, language)
+    assert "export CANTUS_SERVE_CHANNEL_" in _step(text, 2)
+    assert "CANTUS_SERVE_BEARER_TOKEN" in _step(text, 4) and "bot.answer(" in _step(text, 4)
+    assert re.search(r"setWebhook|Webhook URL", _step(text, 7))
+
+
+@languages
+@pytest.mark.parametrize("page", ["line", "telegram", "discord"])
+def test_the_page_says_which_tools_the_agent_of_a_bot_gets(page: str, language: str) -> None:
+    [line] = [line for line in _text(page, language).split("\n## ")[-1].splitlines() if re.search("stranger|陌生人", line)]
+    assert re.search(r"no Tool that you would not hand to a stranger|不會交給陌生人使用的 Tool，就不要給", line)
+    assert re.search(r"Whoever may write to the bot decides what the agent reads|能傳訊息給 bot 的人，決定了 agent 會讀到什麼", line)
+
+
 # --- row 9 ----------------------------------------------------------------------------------
 
 

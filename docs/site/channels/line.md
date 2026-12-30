@@ -142,6 +142,8 @@ It is ready when it prints `Uvicorn running on http://127.0.0.1:8765`. `bot.py` 
 
 Press Ctrl-C once to stop the bot. If `answer()` is still at work, the bot waits for it to end, without saying so. That message gets no reply, and neither do the ones still in the queue.
 
+If `cantus tui` is open, press `q` there before you stop or restart the bot. While the bot is down, another program can take its port, and `cantus tui` would send the token to that program. If you forgot, press `q` now, stop the bot if it runs, set a new token with the command above, and start the bot again.
+
 Bearer auth does not apply to `POST /channels/line`: that route checks LINE's `X-Line-Signature` itself. It does protect the server's other routes: `/introspection`, the dashboard and the [documentation routes](../protocols/serve.md#documentation-routes). If you add a route of your own to `app`, give it `dependencies=[Depends(require_auth)]` (`Depends` is from `fastapi`, `require_auth` from `cantus.serve`): the tunnel publishes that route too.
 
 ## 5. Self-test with `curl`
@@ -188,6 +190,15 @@ On the channel's **Messaging API** tab (from LINE's documentation as well, like 
 
 Message the bot from the LINE app on your phone. Within a few seconds you should see `echo: <whatever you typed>` come back. Then make `answer()` your own, and start the bot again after each change.
 
+The tunnel leads to the port, not to your bot. While the bot is down, another program that takes the port can be reached from the internet, and it gets the messages to your bot. So:
+
+- **Other people use this computer too:** close the tunnel before each restart of the bot, and open it again when the bot is ready. The new tunnel has a new URL, so repeat step 7.
+- **Only you use this computer:** you may leave the tunnel open if you start the bot again at once. The risk is smaller then, but not gone.
+- **The bot does not start again:** close the tunnel.
+- **You stop working:** close the tunnel first, then stop the bot.
+
+To restart less often, let the bot run and open another terminal. Go to the folder of `bot.py` there, activate the same Python environment, and set the variables of steps 2 and 4 to the values they have in the terminal of the bot. Then try your new `answer()` alone, as in step 4.
+
 ## 9. Common pitfalls
 
 - **Verify fails in the LINE Console**: usually `CANTUS_SERVE_CHANNEL_LINE_SECRET` doesn't match the channel secret, or the bot or the tunnel isn't running yet.
@@ -198,4 +209,5 @@ Message the bot from the LINE app on your phone. Within a few seconds you should
 ## Next steps
 
 - Let your own agent write the reply: call it in `answer()`. [Build an agent](../quickstart-agent.md) shows how to make one; that page has a function that is also called `answer`, so rename one of the two. The bot answers one message at a time, so a slow agent makes the next user wait.
+- Give that agent no Tool that you would not hand to a stranger. Whoever may write to the bot decides what the agent reads, and can try to talk it into using its Tools. So leave out a Tool that reads your own files, deletes something or costs money.
 - Connect a Telegram bot: see [Telegram](./telegram.md).

@@ -39,3 +39,4 @@ epic 0006 的最後一張票合入之後，把它正式收尾：核對每一張�
 - **Criterion 5:** the syntax trees of `googlechat.py` before and after were compared by a script, with the docstring of `_grpc_cannot_use_the_proxy` taken out of both: the same. The 93 tests on Google Chat pass.
 - No test code changes, so there is no test plan (`workflow.md`, "Lightweight path"). Stage 7 does not run: no workflow, dependency, guard script or permission changes.
 - Stage 6: `.proj.specs/0000-maintenance/reports/T-0099/stage6.md`. The ticket is `done` with its landing; the epic closes with the answer of the user on N1 to N6, which goes into OQ-027.
+- Answered on 2026-12-30: risks 18 to 23 of OQ-027. T-0100 records it, and with it epic 0006 is closed.

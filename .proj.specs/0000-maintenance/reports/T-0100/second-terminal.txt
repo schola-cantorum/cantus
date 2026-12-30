@@ -1,0 +1,13 @@
+The bots of the LINE and Telegram pages of f6fd5b5, Python 3.13.11, Darwin arm64, made-up secrets, 2026-12-30. 401 without the token: the server is up. (run again on the pages of the commit that adds this file)
+line: the bot answers /health with 401
+  as the page says:        echo: hi
+  without the folder:      ModuleNotFoundError: No module named 'bot'
+  without the environment: bash: python: command not found
+  without the variables:   ValueError: channel secret not configured: line requires channel_line_secret (constructor argument or env)
+  the bot still answers:   401
+telegram: the bot answers /health with 401
+  as the page says:        echo: hi
+  without the folder:      ModuleNotFoundError: No module named 'bot'
+  without the environment: bash: python: command not found
+  without the variables:   ValueError: channel secret not configured: telegram requires channel_telegram_secret_token (constructor argume
+  the bot still answers:   401

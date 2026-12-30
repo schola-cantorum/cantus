@@ -1,0 +1,26 @@
+# T-0100: "open another terminal" of the LINE and Telegram pages. From the repository root, on macOS or Linux: bash <this file>
+# The bot of the page runs; a second shell does what the page says, and then the same without one of the steps.
+root=$PWD
+try='python -c "import bot; print(bot.answer('"'hi'"'))"'   # step 4
+for page in line telegram; do
+  d=$(mktemp -d); "$root/.venv/bin/python" - "$page" "$d" "$try" <<'PY' || exit 1
+import sys
+from pathlib import Path
+from tests.docs.pages import SITE, parse_page
+page = parse_page((SITE / "channels" / f"{sys.argv[1]}.md").read_text(encoding="utf-8"))
+assert sys.argv[3] in "\n".join(line for fence in page.fences for line in fence.lines), "the command is that of the page"
+[block] = [one for one in page.python_blocks if one.lines[0].startswith("# bot.py")]
+Path(sys.argv[2], "bot.py").write_text("\n".join(block.lines) + "\n")
+PY
+  vars="export CANTUS_SERVE_CHANNEL_LINE_SECRET=made-up CANTUS_SERVE_CHANNEL_LINE_ACCESS_TOKEN=made-up CANTUS_SERVE_CHANNEL_TELEGRAM_BOT_TOKEN=123456789:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA CANTUS_SERVE_CHANNEL_TELEGRAM_SECRET_TOKEN=made-up CANTUS_SERVE_BEARER_TOKEN=made-up"
+  folder="cd $d"; env="source $root/.venv/bin/activate"
+  (cd "$d" && eval "$vars" && CANTUS_SERVE_PORT=48765 exec "$root/.venv/bin/python" bot.py > log 2>&1) & pid=$!; sleep 4
+  echo "$page: the bot answers /health with $(curl -s -o /dev/null -w '%{http_code}' --noproxy '*' http://127.0.0.1:48765/health)"
+  shell() { env -i PATH=/usr/bin:/bin HOME="$HOME" bash -c "$1" 2>&1 | tail -1 | cut -c1-110; }
+  echo "  as the page says:        $(shell "$folder; $env; $vars; $try")"
+  echo "  without the folder:      $(shell "$env; $vars; $try")"
+  echo "  without the environment: $(shell "$folder; $vars; $try")"
+  echo "  without the variables:   $(shell "$folder; $env; $try")"
+  echo "  the bot still answers:   $(curl -s -o /dev/null -w '%{http_code}' --noproxy '*' http://127.0.0.1:48765/health)"
+  kill "$pid"; wait "$pid" 2>/dev/null
+done

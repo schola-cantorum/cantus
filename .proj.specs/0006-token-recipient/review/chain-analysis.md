@@ -1,7 +1,7 @@
 # Epic 0006 — vulnerability chain analysis
 
 Close-out step 1 (`docs/agents/review.md`, "Epic close-out: chain analysis"), 2026-12-30, on `main` at `2b0fbbe`, after T-0089, the last ticket.
-**Status: open. Six chains, N1 to N6, wait for the user: a sentence on the pages, or acceptance by name. The epic is not closed before that.**
+**Status: answered on 2026-12-30. The user accepted the six as the end of this file describes them (「都照建議」); they are risks 18 to 23 of OQ-027, with the words and what reopens each. T-0100 wrote N1 to N4 into the pages, and with it the epic is closed.** The text below is as the user read it.
 
 Method: a fresh `harness-reviewer` that had no part in the epic read the five security reports, the specs, the records, the pages and the code, and ran nothing. What can be tried on one computer was then run by the main session: `reports/close-out/chains.txt`. *Run* and *read* are marked. The numbers of risks are those of `reports/T-0089/risks.md`, where the user's words for each stand.
 
