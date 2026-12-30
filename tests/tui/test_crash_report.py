@@ -910,6 +910,18 @@ SHAPES = {
 }  # fmt: skip
 
 
+def in_time(report: Report, error: BaseException) -> str:
+    """The report, if one of three tries takes less than 2 s of the processor: a crowded computer slows that too."""
+    took = []
+    for _ in range(3):
+        begun = time.process_time()
+        said = report(error)
+        took.append(time.process_time() - begun)
+        if took[-1] < 2:
+            return said
+    pytest.fail(f"the report is slow: {took}", pytrace=False)
+
+
 @pytest.mark.parametrize("shape", [*SHAPES, "the token"])
 def test_no_text_makes_a_report_slow(shape: str, token: str, report: Report) -> None:
     """Row 14: 1 MB of it. Seconds of the processor, on Linux and macOS with Python 3.10 to 3.15; most take less than 0.2.
@@ -920,11 +932,8 @@ def test_no_text_makes_a_report_slow(shape: str, token: str, report: Report) -> 
     # CSS of 1 MB takes Textual itself long to read.
     makes |= {"notes": lambda text: noted(text, text, text), "a style": lambda text: WHERE["a style"](text[:200_000])}
     for name, make in makes.items():
-        error = make(text)
-        begun = time.process_time()
-        said = report(error)
-        assert time.process_time() - begun < 2, name
-        assert LEFT_OUT not in said and token not in said
+        said = in_time(report, make(text))
+        assert LEFT_OUT not in said and token not in said, name
 
 
 # --- a circle (row 15) ---
@@ -1104,9 +1113,8 @@ def test_the_token_is_masked_in_each_part_of_a_mistake(token_in: str, make: Any,
 def test_a_megabyte_of_css_has_a_report_in_time(report: Report) -> None:
     """Row 18: seconds of the processor, as above."""
     error = sheet("12px", more=".b { color: red; }\n" * 5000 + ".c { color: " + "x" * 900_000 + "; }\n")
-    begun = time.process_time()
-    said = report(error)
-    assert time.process_time() - begun < 2 and "Odd.CSS:5001:13" in said
+    said = in_time(report, error)
+    assert "Odd.CSS:5001:13" in said
 
 
 @pytest.mark.parametrize("error", [SyntaxError(), SyntaxError(5), syntax(b"some bytes"), syntax(None), syntax("a line", message=None)], ids=["empty", "a number", "bytes", "no line", "no message"])

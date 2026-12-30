@@ -9,7 +9,9 @@ Time that a user waits: `q` ends the program 0.3 s after the key with the costly
   On a busy computer (load above 100, from other work) main took 0.6 to 0.9 s and this build 0.7 to 1.1 s; that run is not judged.
 A report's cost (../T-0088/probes/report_cost.py.txt, public shapes only, on this build): one message of 1 MB at most 0.12 s with the newest packages and 0.13 s with the lowest;
   a chain of 300 exceptions with 1 MB each 0.97 s and 1.96 s; no piece of the token at any cut.
-The inputs that are not public: not verified yet; the coordinating session runs them outside the repository.
+The inputs that are not public: run by the coordinating session outside the repository on this wheel, macOS, 32 inputs at widths of 80 and 100, none LEFT OUT.
+  Python 3.13.14, Rich 15.0.0, Textual 8.2.8: slowest 0.37 s; Python 3.10.19, Rich 14.2.0, Textual 8.0.0: slowest 0.22 s; both on a very busy computer (load 100 to 140).
+  On the build of ab8205286, load 12 to 30: 0.07 s and 0.04 s. Under the heavy load the public shapes took at most 1.3 s, and the chain of 300 6.8 s and 12.5 s.
 Not run: Windows; Linux x86_64; a real terminal program.
 
 == Linux

@@ -66,11 +66,11 @@ server 如果把你的 token 原樣送回來，畫面和當機報告會顯示 `*
   | the pages; rows 20, 21 | `tests/docs/test_tui_page.py` | 2 mutations | AC-10 | the prose was judged in the reviews |
   | rows 22 to 24 | `test_no_token_over_http.py` | 4 mutations | AC-03, AC-04 | `idna` 2.8 was run by hand |
 
-  All tests, macOS, Python 3.13, side by side: 6632 passed, 13 skipped. 86 mutations, 56 controls. The new tests also with the lowest packages (Python 3.10, Rich 14.2.0, Textual 8.0.0, httpx 0.27.0) and with Rich 15.0.0.
+  All tests, macOS, Python 3.13, side by side: 6632 passed, 13 skipped. 87 mutations, 57 controls. The new tests also with the lowest packages (Python 3.10, Rich 14.2.0, Textual 8.0.0, httpx 0.27.0) and with Rich 15.0.0.
 - **To name when the merge is asked for:**
   1. **A library can shorten a text before the mask sees it,** and then a readable part of the token can stand in a crash report. It needs code of the student's own: a widget that reads the server's text as markup, or `int()` of it. The app's own tabs do not do that. The page says so.
   2. The limits, no colours, three lines for a CSS mistake, each exception once, and no mask in `panic()`: accepted on 2026-12-30. New beside them: **the notes of the outermost exception are drawn once** and not again under each cause.
   3. Rows 22 to 24 of the plan came with the brief; the committee has not seen them.
   4. The fixes had three reviews, and the security pass. One old test outside the plan changed (`stage6.md`).
-  5. **Not verified yet:** the inputs that are not public. The coordinating session runs them on the wheel of `c2b8dd1`; `stage8.txt` says so.
-  6. As before: a report with three hundred exceptions takes one to three seconds; a circle in a worker never ends, in Textual itself.
+  5. The inputs that are not public were run by the coordinating session on the wheel of `c2b8dd1`: 32 inputs, at most 0.37 s on a very busy computer.
+  6. As before: a report with three hundred exceptions takes one to three seconds, and 7 to 13 s were seen on a very busy computer; a circle in a worker never ends, in Textual itself.

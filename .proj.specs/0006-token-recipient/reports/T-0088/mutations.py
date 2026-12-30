@@ -68,6 +68,7 @@ MUTATIONS = [  # row, what, file, old, new, test file, test, what the failure ha
     ("14", "the same, for the line of a `SyntaxError`", CRASH, "wrong.line, wrong.msg = _Plain(line)", "wrong.line, wrong.msg = line", C, "look_for_colours", "assert"),
     ("14", "a message is cut first", CRASH, "mask.everywhere(str(message))[: limit + 1]", "mask.everywhere(str(message)[: limit + 1])", C, "across_a_cut", "assert"),
     ("14", "a message has no limit", CRASH, "MESSAGE_LIMIT = 10_000", "MESSAGE_LIMIT = 10**9", C, "10000_characters", "assert"),
+    ("14", "a report takes two seconds more", CRASH, "        _Cleaner(mask).clean(trace)\n", "        _Cleaner(mask).clean(trace)\n        import time\n        begun = time.process_time()\n        while time.process_time() - begun < 2.1:\n            pass\n", C, "slow and digits", "the report is slow"),
     ("14", "a report has no limit", CRASH, "REPORT_LIMIT = 50_000", "REPORT_LIMIT = 10**9", C, "50000_characters", "assert"),
     ("14", "each note has a limit of its own", CRASH, "self.text(note, left)", "self.text(note)", C, "notes_of_an_exception", "assert"),
     ("14", "a note has 80 at least", CRASH, "self.text(note, left)", "self.text(note, max(left, LINE_LIMIT))", C, "notes_of_an_exception", "assert"),
@@ -136,7 +137,7 @@ def tried(changes, file, wanted):
 def mutate(one):
     row, what, path, old, new, file, wanted, message, *more = one
     summary, output = tried([(path, old, new), *more], file, wanted)
-    lines = [line for line in output.splitlines() if line.startswith((">", "E ", "not over", "the report has", "the app has"))]
+    lines = [line for line in output.splitlines() if line.startswith((">", "E ", "not over", "the report ", "the app has"))]
     seen = next((line for line in lines if message in line), None)
     verdict = "SURVIVED" if "failed" not in summary else "caught" if seen else "OTHER REASON"
     return verdict, row, what, summary, seen or "\n".join(lines[:12])
