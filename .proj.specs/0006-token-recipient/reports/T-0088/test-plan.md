@@ -1,13 +1,13 @@
-# T-0088 test plan (settled by the committee; waits for the user's five decisions)
+# T-0088 test plan (settled by the committee; the user accepted the five decisions)
 
-Ticket: `.proj.tickets/0006-token-recipient/T-0088-mask-the-token.md`. Base: `main` with T-0087 in it (T-0086 is there since `3ace1e6`); no code before that. Rules: `../../ticket-rules.md`; readings are its section 2. The objections to both drafts and the answers: `challenger.md`.
+Ticket: `.proj.tickets/0006-token-recipient/T-0088-mask-the-token.md`. Base: `main` at `dc1d806`, with T-0086 and T-0087 in it. Rules: `../../ticket-rules.md`; readings are its section 2. The objections to both drafts and the answers: `challenger.md`.
 
 **Settled by the committee** on 2026-12-29, at `49cf792`: approved 2 (Neon, Sonnet), approved with changes 3 (Astra, Sol, Opus). Its seven changes are in the text below, listed under "Changes of the committee"; the record is `.proj.specs/_reports/committee-2026-12-29-t-0088/`. Question that delegates it: 「要核准合入 PR 134（`ae76df9`），並且九題都照建議嗎？」, row 3 below it 「之後才開的票，測試計畫也由委員會審定，到 epic 0003 開始為止」; answer 「核准合入，九題都照建議」 (2026-12-29, relayed by the coordinating session; T-0079).
 What the briefs to the authors held: the order of the tickets, a reading by a challenger, rows 16 and 17; for draft 2 also a measurement that broke draft 1's report, and the coordinating session's preference among the challenger's alternatives. **The user has not read it.**
 The coordinating session wrote the briefs, so it only collected the votes.
-**It takes effect only when the user has answered the next section,** which is open; until then no test and no product code (`docs/agents/workflow.md`, stage 5: a departure from a spec, a design that users see).
+**It took effect with the user's answer to the next section** (`docs/agents/workflow.md`, stage 5: a departure from a spec, a design that users see), 2026-12-30, relayed by the coordinating session. Question: 「要核准合入 PR 153（`77e8534`）、接受 T-0088 的五件事，並啟動新的 session 實作 T-0088 嗎？」. Answer: 「核准合入並全部接受」. Number 3 as told to the user: three lines for each CSS mistake, ten at most, only whole ones, and how many were left out.
 
-## 要請使用者先決定的事
+## 使用者決定的事（五題都接受，2026-12-30）
 
 第一個測試寫下去之前要回答。這裡說的「當機報告」，是 `cantus tui` 當掉時印在終端機上、學生會貼給別人看的那一段文字。
 

@@ -21,9 +21,8 @@ import pytest
 pytest.importorskip("textual")
 
 from cantus.tui import widgets
-from cantus.tui._text import Mask
 from cantus.tui.app import CantusTUI, _over
-from cantus.tui.client import TOO_LARGE, FetchResult, IntrospectionClient
+from cantus.tui.client import TIMED_OUT, TOO_LARGE, FetchResult, IntrospectionClient
 from cantus.tui.widgets import (
     DataflowPane,
     HealthPane,
@@ -349,13 +348,16 @@ async def test_a_tool_is_active_and_edges_are_joined_by_the_real_names(token: st
     assert seen["DataflowPane"] == "the token []\n  --e--> stars\nstars []\n  --f--> the token"
 
 
-@pytest.mark.parametrize("known", ["completed", "timed out", "response too large", "unreachable", "(loading"])
-async def test_a_token_that_is_a_word_of_the_dashboard_changes_nothing_that_it_does(known: str, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize(
+    ("known", "error"),
+    [("completed", ""), ("completed", TOO_LARGE), (TIMED_OUT, TIMED_OUT), (TOO_LARGE, TOO_LARGE), ("unreachable", ""), ("(loading", "")],
+)
+async def test_a_token_that_is_a_word_of_the_dashboard_changes_nothing_that_it_does(known: str, error: str, monkeypatch: pytest.MonkeyPatch) -> None:
     """Row 9: what the app decides goes by the value that came, and its own words are not masked."""
     monkeypatch.setenv(VARIABLES["bearer"], known)
     client = Echo(StubClient({"sessions": [{"id": "r0", "status": "completed", "source": known}]}, {}, {"steps": []}))
-    if known in ("timed out", "response too large"):
-        client.trace = FetchResult(ok=False, error=known, status=None if known == "timed out" else 200)
+    if error:
+        client.trace = FetchResult(ok=False, error=error, status=None if error == TIMED_OUT else 200)
     app = CantusTUI(client=client, poll_interval=EVERY)
     async with app.run_test(size=(120, 40)) as pilot:
         await settled(app, pilot)
@@ -370,7 +372,7 @@ async def test_a_token_that_is_a_word_of_the_dashboard_changes_nothing_that_it_d
         assert len(client.asked) == 3 and seen["InspectorPane"].endswith("(no recorded steps for this run)")
     else:
         assert client.asked == ["r0"], "asked again"
-        assert f"{known};" in seen["InspectorPane"] and "not asked" in seen["InspectorPane"]
+        assert f"{error};" in seen["InspectorPane"] and "not asked" in seen["InspectorPane"]
 
 
 async def test_the_data_of_a_result_is_as_it_came(token: str) -> None:
@@ -542,6 +544,8 @@ async def test_masking_a_detail_looks_at_no_more_than_its_limit_needs(kind: int,
 @pytest.mark.parametrize("known", SIGNS)
 async def test_every_written_form_of_the_token_is_masked(known: str) -> None:
     """Row 8. A ``repr`` of a ``repr`` is not promised: with a backslash in the token it is not found."""
+    from cantus.tui._text import Mask  # new with this ticket; the other tests can fail for a better reason
+
     coded = quote(known, safe="")
     for text in (known, repr(known), repr(known.encode()), repr(known + "'\""), coded, coded.replace(".", "%2E")):
         masked = Mask(known).everywhere(f"<{text}|{text}>")

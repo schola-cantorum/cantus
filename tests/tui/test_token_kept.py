@@ -171,7 +171,7 @@ def described(one: Any, depth: int = 3) -> list[str]:
 @pytest.mark.parametrize("token", ["~", secrets.token_hex(12) + SIGNS], ids=["short", "long"])
 @limited
 async def test_the_mask_does_not_show_what_it_hides(token: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    """T-0088, row 17: in the client, in the app and in each pane. What a program reads or copies from a pane has ``***``."""
+    """T-0088, row 17: in the client, in the app and in each pane."""
     monkeypatch.setenv(VARIABLES["bearer"], token)
 
     class Refused(IntrospectionClient):
@@ -187,8 +187,15 @@ async def test_the_mask_does_not_show_what_it_hides(token: str, monkeypatch: pyt
         texts = [text for one in (client, client._credential, client._credential.mask, Bounded(client._credential.mask)) for text in described(one)]
         texts += [text for pane in panes for text in (repr(pane), repr(vars(pane)))]
         assert not [text for text in texts if any(form in text for form in forms(token))]
-        if len(token) > 7:
-            dataflow = app.query_one(DataflowPane)
-            dataflow.update_dataflow({"nodes": [{"id": token, "kind": "k"}]})
-            copied = dataflow.get_selection(SELECT_ALL)
-            assert dataflow.body == "*** [k]" and copied is not None and copied[0] == "*** [k]"
+
+
+@limited
+async def test_what_one_reads_or_copies_from_a_pane_has_the_mask(monkeypatch: pytest.MonkeyPatch) -> None:
+    """T-0088, row 17."""
+    token = secrets.token_hex(12)
+    monkeypatch.setenv(VARIABLES["bearer"], token)
+    app = CantusTUI(client=IntrospectionClient("http://127.0.0.1:9", auth_mode="bearer"), poll_interval=EVERY)
+    async with app.run_test():
+        pane = app.query_one(DataflowPane)
+        pane.update_dataflow({"nodes": [{"id": token, "kind": "k"}]})
+        assert (pane.body, pane.get_selection(SELECT_ALL)) == ("*** [k]", ("*** [k]", "\n"))

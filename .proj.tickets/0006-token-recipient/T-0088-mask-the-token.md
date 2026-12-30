@@ -2,7 +2,7 @@
 id: T-0088
 title: A token that a server sends back is shown as ***
 epic: 0006-token-recipient
-status: todo
+status: processing
 blocked_by: [T-0085, T-0087]
 ---
 
