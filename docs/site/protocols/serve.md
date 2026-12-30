@@ -56,7 +56,7 @@ curl http://127.0.0.1:8765/health
 Expected response:
 
 ```json
-{"status":"ok","cantus_version":"0.7.2"}
+{"status":"ok","cantus_version":"0.7.3"}
 ```
 
 Every tool in the registry is automatically mounted at `POST /tools/{spec_for_llm.name}`. Arguments go in the JSON body, and the response shape is `{"result": <jsonable>}`. The Swagger UI is mounted at `/docs` by default, the OpenAPI JSON at `/openapi.json`, and ReDoc at `/redoc`. Each tool's `args_schema` is projected straight into the `requestBody.application/json.schema` of its endpoint, so a student can open the Swagger UI and see exactly how to call any tool. With `auth_mode` `bearer` or `api-key` these three routes need the credential, which a browser does not send: see [documentation routes](#documentation-routes).
@@ -207,7 +207,7 @@ If you set `CANTUS_SERVE_AUTH_MODE=bearer` but forget to set `CANTUS_SERVE_BEARE
 
 > ⚠️ **Production warning**: `auth_mode` defaults to `NONE` to keep the upgrade path backward compatible, **not** because that is a sensible production default. Once you expose cantus serve beyond loopback (binding `0.0.0.0`, attaching a tunnel, deploying to a cloud VM), you **must** switch `auth_mode` to `bearer` or `api-key` and set a high-entropy token (at least 32 random bytes). `cantus serve` acts as a second line of defense: it refuses to start on a non-loopback host while `auth_mode=NONE`, and it answers `403` to requests from other machines or through a relay that marks them; see [Local and remote requests](#local-and-remote-requests). Loopback is not a boundary against your own browser either: a web page you have open can send requests to `127.0.0.1`. The [`Origin` check](#origin-check) and the [JSON-only rule](#json-only) refuse the ones that would run a tool, but they are a second line: turn on bearer auth even when the server binds loopback only.
 >
-> Keep auth on, but it does not stop every known problem. When neither `httptools` nor `zttp` is installed, uvicorn parses HTTP with `h11`. The `serve` extra installs neither. One malformed request from anyone who can reach the port can then stall the whole server for a few seconds to more than ten, longer if it is repeated, before cantus checks anything. The sender needs no token, and everyone else waits. Many requests with very long headers, also without a token, can make the server hold a lot of memory: in our tests on macOS, about 600 MB, and 2 GB or more when there were more requests with longer headers. On Linux only the first of these two tests was tried, in one container that ran uvicorn and `h11` but not `cantus serve` itself, and the memory did not grow noticeably; Windows was not tested. Installing `httptools` or `zttp` was not tested as a way around either problem. Do not open the port to a network you do not trust, and close a tunnel when you are done with it. If you mount a LINE or Discord channel, a large webhook request makes the server hold a lot of memory as well: it reads the whole request, without a size limit, before it checks the signature. A web page you have open may be able to send one too (not tested in a browser), so mount only the channels you use, and stop a server you are not using. The known issues of 0.7.1 in the [changelog](../changelog.md) have the details, in Traditional Chinese; version 0.7.2 still has these problems.
+> Keep auth on, but it does not stop every known problem. When neither `httptools` nor `zttp` is installed, uvicorn parses HTTP with `h11`. The `serve` extra installs neither. One malformed request from anyone who can reach the port can then stall the whole server for a few seconds to more than ten, longer if it is repeated, before cantus checks anything. The sender needs no token, and everyone else waits. Many requests with very long headers, also without a token, can make the server hold a lot of memory: in our tests on macOS, about 600 MB, and 2 GB or more when there were more requests with longer headers. On Linux only the first of these two tests was tried, in one container that ran uvicorn and `h11` but not `cantus serve` itself, and the memory did not grow noticeably; Windows was not tested. Installing `httptools` or `zttp` was not tested as a way around either problem. Do not open the port to a network you do not trust, and close a tunnel when you are done with it. If you mount a LINE or Discord channel, a large webhook request makes the server hold a lot of memory as well: it reads the whole request, without a size limit, before it checks the signature. A web page you have open may be able to send one too (not tested in a browser), so mount only the channels you use, and stop a server you are not using. The known issues of 0.7.1 in the [changelog](../changelog.md) have the details, in Traditional Chinese; version 0.7.3 still has these problems.
 >
 > In 0.7.2 and earlier, the message of a failed start or of a Discord connection error can hold the password from the address of a proxy. If you shared one, change that password.
 
@@ -393,7 +393,7 @@ curl http://127.0.0.1:8765/tools
 A liveness probe; the response is always a two-key dict:
 
 ```json
-{"status": "ok", "cantus_version": "0.7.2"}
+{"status": "ok", "cantus_version": "0.7.3"}
 ```
 
 `cantus_version` is the runtime-resolved `cantus.__version__`. CI and monitoring can use this string to confirm which cantus version is deployed.

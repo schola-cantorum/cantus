@@ -3,7 +3,7 @@
 This walkthrough takes you from zero to a LINE official account that echoes what people write to it: a student sends a message, your bot sends one back. It assumes that you have worked through the [desktop quickstart](../quickstart-desktop.md) and that its environment is active in your terminal.
 
 ::: warning An interim way
-cantus receives the messages, keeps them in a queue and sends your replies. It never decides what to say: handling the messages is your own code, in one file, `bot.py`. This way of starting it works with cantus 0.7.2. A later version may do it differently, and this page makes no promise about that.
+cantus receives the messages, keeps them in a queue and sends your replies. It never decides what to say: handling the messages is your own code, in one file, `bot.py`. This way of starting it works with cantus 0.7.2 and 0.7.3. A later version may do it differently, and this page makes no promise about that.
 
 The script was tried on macOS and Linux against a stand-in for LINE on the same computer, not against LINE itself. It was not tried on Windows.
 :::
@@ -167,7 +167,7 @@ The request carries no message on purpose. The bot is running, so it would answe
 
 ## 6. Open a Cloudflare Tunnel
 
-**Read this first.** The tunnel publishes your whole server, and anyone who learns the URL can send requests to it. Known issue, still there in cantus 0.7.2: the server reads the whole request before it checks the signature, and there is no size limit. So anyone who knows the URL can make your computer hold a lot of memory, without your token or your channel secret. Someone who knows the URL may also be able to stall the server. Authentication does not stop this ([details](../protocols/serve.md#fail-fast-on-a-missing-token); not tested through a tunnel). So open the tunnel only while you use it, and close it with Ctrl-C after class.
+**Read this first.** The tunnel publishes your whole server, and anyone who learns the URL can send requests to it. Known issue, still there in cantus 0.7.3: the server reads the whole request before it checks the signature, and there is no size limit. So anyone who knows the URL can make your computer hold a lot of memory, without your token or your channel secret. Someone who knows the URL may also be able to stall the server. Authentication does not stop this ([details](../protocols/serve.md#fail-fast-on-a-missing-token); not tested through a tunnel). So open the tunnel only while you use it, and close it with Ctrl-C after class.
 
 ```bash
 cloudflared tunnel --url http://127.0.0.1:8765

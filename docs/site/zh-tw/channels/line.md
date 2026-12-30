@@ -3,7 +3,7 @@
 這份教學帶你從零開始，做出一個 LINE 官方帳號：你說什麼，它就照樣回什麼。開始之前，請先做完[桌面版 quickstart](../quickstart-desktop.md)，並在終端機裡啟用它建立的環境。
 
 ::: warning 這是過渡的寫法
-cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。它不會決定要回什麼：處理訊息是你自己寫的程式，全部放在 `bot.py` 這一個檔案裡。這種啟動方式適用於 cantus 0.7.2。之後的版本可能會換一種做法，這一頁不對此做任何保證。
+cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。它不會決定要回什麼：處理訊息是你自己寫的程式，全部放在 `bot.py` 這一個檔案裡。這種啟動方式適用於 cantus 0.7.2 與 0.7.3。之後的版本可能會換一種做法，這一頁不對此做任何保證。
 
 這個腳本在 macOS 與 Linux 上試過，對象是同一台電腦上的假 LINE，沒有連過真正的 LINE；也沒有在 Windows 上試過。
 :::
@@ -167,7 +167,7 @@ curl -i -X POST http://127.0.0.1:8765/channels/line \
 
 ## 6. 開 Cloudflare Tunnel
 
-**開之前先讀這一段。** tunnel 公開的是整個 server，知道 URL 的人都能對它送出請求。已知問題，cantus 0.7.2 也還有：server 會先收完整個請求，才檢查簽章，而且沒有大小上限。所以知道 URL 的人不需要你的 token，也不需要 channel secret，就能讓你的電腦佔用大量記憶體；也可能讓 server 停住。這件事 auth 擋不住（見[說明](../protocols/serve.md#fail-fast-on-a-missing-token)；經過 tunnel 的情況沒有實測）。所以要用的時候才開 tunnel，下課之後就按 Ctrl-C 把它關掉。
+**開之前先讀這一段。** tunnel 公開的是整個 server，知道 URL 的人都能對它送出請求。已知問題，cantus 0.7.3 也還有：server 會先收完整個請求，才檢查簽章，而且沒有大小上限。所以知道 URL 的人不需要你的 token，也不需要 channel secret，就能讓你的電腦佔用大量記憶體；也可能讓 server 停住。這件事 auth 擋不住（見[說明](../protocols/serve.md#fail-fast-on-a-missing-token)；經過 tunnel 的情況沒有實測）。所以要用的時候才開 tunnel，下課之後就按 Ctrl-C 把它關掉。
 
 ```bash
 cloudflared tunnel --url http://127.0.0.1:8765

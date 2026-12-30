@@ -23,7 +23,7 @@ Cantus（拉丁文：*song*、*chant*）是一個以教學為核心的 LLM agent
 
 在 Cantus 裡，你寫的 code 就是詠唱本身——每一個 `Tool`、`Memory`、`Agent` 都是一段詠唱詞，駕馭著 LLM。套件名 `cantus-agent` 把這層意思點出來：你詠唱，agent 回應。
 
-**從這裡開始：**[模型 API Quickstart](https://github.com/schola-cantorum/cantus/blob/v0.7.2/docs/site/zh-tw/quickstart-providers.md)，或[桌面版 Quickstart](https://github.com/schola-cantorum/cantus/blob/v0.7.2/docs/site/zh-tw/quickstart-desktop.md)。Colab 目前暫停支援：0.7.1 之後的版本不支援在 Colab 上使用，Colab 使用者請固定使用 `cantus-agent==0.7.1`；就算用這一版，也不要期待本機的 Gemma 在那裡會回答（[說明](#google-colab暫停支援)）。
+**從這裡開始：**[模型 API Quickstart](https://github.com/schola-cantorum/cantus/blob/v0.7.3/docs/site/zh-tw/quickstart-providers.md)，或[桌面版 Quickstart](https://github.com/schola-cantorum/cantus/blob/v0.7.3/docs/site/zh-tw/quickstart-desktop.md)。Colab 目前暫停支援：0.7.1 之後的版本不支援在 Colab 上使用，Colab 使用者請固定使用 `cantus-agent==0.7.1`；就算用這一版，也不要期待本機的 Gemma 在那裡會回答（[說明](#google-colab暫停支援)）。
 
 ## Install
 
@@ -50,10 +50,10 @@ source .venv/bin/activate
 
 ```bash
 # PyPI（推薦 —— reproducible，不必 clone Git）。Distribution 名稱是 `cantus-agent`；Python import 名稱仍然是 `cantus`。
-uv pip install cantus-agent==0.7.2
+uv pip install cantus-agent==0.7.3
 
 # Git 安裝路徑 —— 用於追蹤 main / feature branch / 特定 commit 的 escape hatch
-uv pip install git+https://github.com/schola-cantorum/cantus@v0.7.2
+uv pip install git+https://github.com/schola-cantorum/cantus@v0.7.3
 uv pip install git+https://github.com/schola-cantorum/cantus@main
 uv pip install git+https://github.com/schola-cantorum/cantus@<commit-sha>
 ```
@@ -61,18 +61,18 @@ uv pip install git+https://github.com/schola-cantorum/cantus@<commit-sha>
 Runtime extras（Gemma 4 + transformers + bitsandbytes）在 Python 3.15 上裝不起來，在 3.14 上只能用 `uv` 裝，用 `pip` 會失敗：它需要的 `outlines-core` 在那裡建置失敗（在 macOS 上試過）。請用上面建立的 3.13 環境安裝：
 
 ```bash
-uv pip install "cantus-agent[runtime]==0.7.2"
+uv pip install "cantus-agent[runtime]==0.7.3"
 ```
 
 Serve extras（v0.4.0 —— FastAPI app factory；會一併安裝 `fastapi`、`uvicorn`、`pydantic-settings`，以及 channel gateway 用的 `httpx`、`pynacl`、`websockets`、`google-cloud-pubsub`）：
 
 ```bash
-uv pip install "cantus-agent[serve]==0.7.2"
+uv pip install "cantus-agent[serve]==0.7.3"
 ```
 
 ## 桌面（Win / macOS / Linux）
 
-桌面與筆電使用者請看[桌面版 Quickstart](https://github.com/schola-cantorum/cantus/blob/v0.7.2/docs/site/zh-tw/quickstart-desktop.md)：五分鐘的 API key 流程，適用於 Windows、macOS 與 Linux（只在 macOS 上實測，沒有用真的 API key），不需要設定本機 LLM。
+桌面與筆電使用者請看[桌面版 Quickstart](https://github.com/schola-cantorum/cantus/blob/v0.7.3/docs/site/zh-tw/quickstart-desktop.md)：五分鐘的 API key 流程，適用於 Windows、macOS 與 Linux（只在 macOS 上實測，沒有用真的 API key），不需要設定本機 LLM。
 
 ## Serve Quickstart（v0.4.0）
 
@@ -86,20 +86,20 @@ app = serve(Registry())
 uvicorn.run(app, host="127.0.0.1", port=8765)
 ```
 
-這個 server 沒有開認證。加入 tool 之後，就算只綁 loopback 也請開 bearer auth：啟動之前，先設好環境變數 `CANTUS_SERVE_AUTH_MODE=bearer` 與 `CANTUS_SERVE_BEARER_TOKEN`（一個夠長的隨機值）。細節見 [`cantus.serve`](https://github.com/schola-cantorum/cantus/blob/v0.7.2/docs/site/zh-tw/protocols/serve.md)。
+這個 server 沒有開認證。加入 tool 之後，就算只綁 loopback 也請開 bearer auth：啟動之前，先設好環境變數 `CANTUS_SERVE_AUTH_MODE=bearer` 與 `CANTUS_SERVE_BEARER_TOKEN`（一個夠長的隨機值）。細節見 [`cantus.serve`](https://github.com/schola-cantorum/cantus/blob/v0.7.3/docs/site/zh-tw/protocols/serve.md)。
 
 打 health endpoint 確認 server 已就緒：
 
 ```bash
 curl http://localhost:8765/health
-# {"status":"ok","cantus_version":"0.7.2"}
+# {"status":"ok","cantus_version":"0.7.3"}
 ```
 
 開了 bearer auth 之後，要一起送出 token。請先在執行 `curl` 的那個終端機，把 `CANTUS_SERVE_BEARER_TOKEN` 設成同一個值。下面的寫法適用於 bash 與 zsh：`curl -H "Authorization: Bearer $CANTUS_SERVE_BEARER_TOKEN" http://127.0.0.1:8765/health`。如果你的電腦有用 proxy，請先在那裡執行 `export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1`，否則 proxy 可能收到 token。
 
 ## 多 provider 快速上手（v0.2.1）
 
-Tier 2 ChatModel adapter 讓同一個 Agent 改接 OpenAI、Anthropic、Google Gemini、Groq 或 NVIDIA NIM，不再侷限於本地 Gemma；另有三個本機後端（Ollama、in-process MLX，以及 omlx / mlx-omni-server 端點）也走同一個 `load_chat_model`。八家的完整步驟見 [`docs/site/zh-tw/quickstart-providers.md`](https://github.com/schola-cantorum/cantus/blob/v0.7.2/docs/site/zh-tw/quickstart-providers.md)；不需要 API key、一塊一塊把 agent 組起來的版本見 [`docs/site/zh-tw/quickstart-agent.md`](https://github.com/schola-cantorum/cantus/blob/v0.7.2/docs/site/zh-tw/quickstart-agent.md)。**把 `ChatModel` 餵給 `Agent` 之前一定要先用 `ChatModelAsHandle` 包一層**——Agent 只認得 Tier 1 `.generate(prompt) -> str` 介面。
+Tier 2 ChatModel adapter 讓同一個 Agent 改接 OpenAI、Anthropic、Google Gemini、Groq 或 NVIDIA NIM，不再侷限於本地 Gemma；另有三個本機後端（Ollama、in-process MLX，以及 omlx / mlx-omni-server 端點）也走同一個 `load_chat_model`。八家的完整步驟見 [`docs/site/zh-tw/quickstart-providers.md`](https://github.com/schola-cantorum/cantus/blob/v0.7.3/docs/site/zh-tw/quickstart-providers.md)；不需要 API key、一塊一塊把 agent 組起來的版本見 [`docs/site/zh-tw/quickstart-agent.md`](https://github.com/schola-cantorum/cantus/blob/v0.7.3/docs/site/zh-tw/quickstart-agent.md)。**把 `ChatModel` 餵給 `Agent` 之前一定要先用 `ChatModelAsHandle` 包一層**——Agent 只認得 Tier 1 `.generate(prompt) -> str` 介面。
 
 OpenAI（`uv pip install "cantus-agent[openai]"`，並設定 `OPENAI_API_KEY`）：
 

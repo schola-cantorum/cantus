@@ -3,7 +3,7 @@
 這份教學帶你從零開始，做出一個 Discord bot：成員在你的伺服器說什麼，它就照樣回什麼。bot 會自己連到 Discord（Gateway WebSocket），所以不需要 tunnel，也不需要公開網址。開始之前，請先做完[桌面版 quickstart](../quickstart-desktop.md)，並在終端機裡啟用它建立的環境。
 
 ::: warning 這是過渡的寫法
-cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。它不會決定要回什麼：處理訊息是你自己寫的程式，全部放在 `bot.py` 這一個檔案裡。這種啟動方式適用於 cantus 0.7.2。之後的版本可能會換一種做法，這一頁不對此做任何保證。
+cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。它不會決定要回什麼：處理訊息是你自己寫的程式，全部放在 `bot.py` 這一個檔案裡。這種啟動方式適用於 cantus 0.7.2 與 0.7.3。之後的版本可能會換一種做法，這一頁不對此做任何保證。
 
 這個腳本在 macOS 與 Linux 上試過，對象是同一台電腦上的假 Discord，沒有連過真正的 Discord；也沒有在 Windows 上試過。
 :::
@@ -153,7 +153,7 @@ token 保護的是 server 的路由，例如 `/introspection`、dashboard 和[�
 
 ## 6. Slash command 和按鈕
 
-這份教學只用一般訊息。`/ping` 這類 slash command 和按鈕事件，Discord 有兩種送法，在 cantus 0.7.2 最多只有其中一種行得通：
+這份教學只用一般訊息。`/ping` 這類 slash command 和按鈕事件，Discord 有兩種送法，在 cantus 0.7.3 最多只有其中一種行得通：
 
 - **走 HTTP，也就是 application 設了 Interactions Endpoint URL 的時候：** 這樣送來的指令，`send()` 沒辦法回覆。cantus 會馬上回 type 5，意思是「稍後再回覆」，然後把 Discord 送來的內容放進 queue，但裡面沒有 `send()` 要的 `interaction` 這個 key；而 `send()` 也沒有「稍後再回覆」的寫法。所以請把 Developer Portal 的這個欄位留空，這樣也就不需要 tunnel。
 - **走 bot 自己的連線，也就是那個欄位空著的時候：** 照 Discord 的文件，指令會以 `INTERACTION_CREATE` 這種 event 送來，而 `send()` 有 Discord 要的那種回覆格式。這只對假的 Discord 試過，沒有驗證過真正的 Discord。上面的 `handle()` 會略過這種 event。

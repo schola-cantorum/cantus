@@ -3,7 +3,7 @@
 This walkthrough takes you from an empty Discord application to a bot that echoes what members write in your server. The bot opens a connection to Discord by itself (the Gateway WebSocket), so you need no tunnel and no public address. It assumes that you have worked through the [desktop quickstart](../quickstart-desktop.md) and that its environment is active in your terminal.
 
 ::: warning An interim way
-cantus receives the messages, keeps them in a queue and sends your replies. It never decides what to say: handling the messages is your own code, in one file, `bot.py`. This way of starting it works with cantus 0.7.2. A later version may do it differently, and this page makes no promise about that.
+cantus receives the messages, keeps them in a queue and sends your replies. It never decides what to say: handling the messages is your own code, in one file, `bot.py`. This way of starting it works with cantus 0.7.2 and 0.7.3. A later version may do it differently, and this page makes no promise about that.
 
 The script was tried on macOS and Linux against a stand-in for Discord on the same computer, not against Discord itself. It was not tried on Windows.
 :::
@@ -153,7 +153,7 @@ Say anything in your Discord server. Within a few seconds you should see `echo: 
 
 ## 6. Slash commands and buttons
 
-This walkthrough uses ordinary messages only. Discord can send a slash command such as `/ping`, or a click on a button, in one of two ways, and with cantus 0.7.2 at most one of them works:
+This walkthrough uses ordinary messages only. Discord can send a slash command such as `/ping`, or a click on a button, in one of two ways, and with cantus 0.7.3 at most one of them works:
 
 - **Over HTTP, when the application has an Interactions Endpoint URL:** `send()` cannot answer such a command. cantus at once answers with type 5, "the reply comes later", and puts what Discord sent on the queue without the key `interaction`, which `send()` wants. There is no form of `send()` for the later reply. So leave that field empty in the Developer Portal; you then need no tunnel either.
 - **Over the bot's own connection, when that field is empty:** by Discord's documentation the command then arrives as an event of the kind `INTERACTION_CREATE`, and for such an event `send()` has the form that Discord asks for. This was tried against a stand-in for Discord only, and not verified with Discord itself. The `handle()` above skips these events.

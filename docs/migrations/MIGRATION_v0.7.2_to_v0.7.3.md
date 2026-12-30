@@ -73,6 +73,16 @@ These need something more unusual:
 - A later Textual 8.x may make its crash report in another way, and then a report could show variables, the token
   among them. Textual 8.2.8 does not. Users of Python 3.10 and 3.11 may not get a repair.
 
+**Known issues of 0.7.2 that 0.7.3 still has.**
+
+- With a SOCKS proxy the dashboard can still crash when the connection breaks, also with `socksio` installed. From 0.7.3 on that
+  concerns a server on another computer only.
+- On Python 3.10.0 to 3.10.6 a hostile server can still stop the keys for about 10 seconds at a time. Use a newer Python.
+- A run with very large steps can still slow the server down for everybody.
+- Outside the dashboard: `h11` can stall `cantus serve` or make it hold a lot of memory, without a token; the LINE and Discord
+  channels read a webhook request of any size before they check it; and some optional packages have known weaknesses, more of them on
+  Python 3.10. The [serve page](../site/protocols/serve.md) describes the first two, the [changelog](../../CHANGELOG.md) all of them.
+
 **What was not tried.**
 
 The command `cantus tui` with these changes was not run on Windows; there only the client was tested. Not tried

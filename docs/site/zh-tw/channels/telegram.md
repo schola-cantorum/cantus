@@ -3,7 +3,7 @@
 這份教學帶你從零開始，做出一個 Telegram bot：你說什麼，它就照樣回什麼。整體流程跟 [LINE cookbook](./line.md) 幾乎一樣，只有一個差別：Telegram 不用 HMAC 簽章。它改用你在 `setWebhook` 時自己挑的 `secret_token`，把這個字串原封不動回傳給你，cantus 再拿來逐字比對 header。開始之前，請先做完[桌面版 quickstart](../quickstart-desktop.md)，並在終端機裡啟用它建立的環境。
 
 ::: warning 這是過渡的寫法
-cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。它不會決定要回什麼：處理訊息是你自己寫的程式，全部放在 `bot.py` 這一個檔案裡。這種啟動方式適用於 cantus 0.7.2。之後的版本可能會換一種做法，這一頁不對此做任何保證。
+cantus 負責收訊息、把訊息放進 queue，再把你的回覆送出去。它不會決定要回什麼：處理訊息是你自己寫的程式，全部放在 `bot.py` 這一個檔案裡。這種啟動方式適用於 cantus 0.7.2 與 0.7.3。之後的版本可能會換一種做法，這一頁不對此做任何保證。
 
 這個腳本在 macOS 與 Linux 上試過，對象是同一台電腦上的假 Telegram，沒有連過真正的 Telegram；也沒有在 Windows 上試過。
 :::
@@ -154,7 +154,7 @@ curl -i -X POST http://127.0.0.1:8765/channels/telegram \
 
 ## 6. 開 Cloudflare Tunnel
 
-**開之前先讀這一段。** tunnel 公開的是整個 server，知道 URL 的人都能對它送出請求。Telegram 靠 `secret_token` header 證明自己的身分，cantus 會先比對這個 header，才讀請求的其餘部分，所以陌生人送來的訊息還沒讀就會被拒絕。已知問題，cantus 0.7.2 也還有：知道 URL 的人不用任何 token，可能也能讓 server 停住，或讓你的電腦佔用大量記憶體。這件事 auth 擋不住（見[說明](../protocols/serve.md#fail-fast-on-a-missing-token)；經過 tunnel 的情況沒有實測）。所以要用的時候才開 tunnel，下課之後就按 Ctrl-C 把它關掉。
+**開之前先讀這一段。** tunnel 公開的是整個 server，知道 URL 的人都能對它送出請求。Telegram 靠 `secret_token` header 證明自己的身分，cantus 會先比對這個 header，才讀請求的其餘部分，所以陌生人送來的訊息還沒讀就會被拒絕。已知問題，cantus 0.7.3 也還有：知道 URL 的人不用任何 token，可能也能讓 server 停住，或讓你的電腦佔用大量記憶體。這件事 auth 擋不住（見[說明](../protocols/serve.md#fail-fast-on-a-missing-token)；經過 tunnel 的情況沒有實測）。所以要用的時候才開 tunnel，下課之後就按 Ctrl-C 把它關掉。
 
 ```bash
 cloudflared tunnel --url http://127.0.0.1:8765

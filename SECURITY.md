@@ -14,7 +14,7 @@ covered.
 
 | Version | Supported |
 | ------- | --------- |
-| newest release (currently 0.7.2) | ✅ |
+| newest release (currently 0.7.3) | ✅ |
 | any earlier version | ❌ — upgrade to the latest release |
 
 Colab is the exception: it is paused at 0.7.1, which receives no fixes. Do not

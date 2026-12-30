@@ -10,7 +10,7 @@
 | `export_as_mcp_server(tools, *, name, version)` | cantus → MCP server | `pip install "cantus-agent[mcp]"` |
 | `import_mcp_server(*, transport, command_or_url)` | MCP server → cantus | `pip install "cantus-agent[mcp]"` |
 
-**兩個 MCP adapter 目前都還不能用。** 在 cantus 0.7.2 搭配 `mcp` 套件 1.30.0 時，`import_mcp_server` 會失敗，錯誤訊息是 `mcp_handshake_failed`；匯出的 server 執行 `run()` 也會失敗，錯誤訊息是 `'Server' object has no attribute 'tool'`。下面介紹它們的段落，說的是設計上應該怎麼運作。
+**兩個 MCP adapter 目前都還不能用。** 在 cantus 0.7.3 搭配 `mcp` 套件 1.30.0 時，`import_mcp_server` 會失敗，錯誤訊息是 `mcp_handshake_failed`；匯出的 server 執行 `run()` 也會失敗，錯誤訊息是 `'Server' object has no attribute 'tool'`。下面介紹它們的段落，說的是設計上應該怎麼運作。
 
 設計原則：
 

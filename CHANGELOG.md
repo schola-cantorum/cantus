@@ -6,6 +6,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## 🐛 [0.7.3] - 2026-12-30
+
 > **0.7.3 是含破壞性變更的 patch release。** `cantus tui` 不再把 token 經由 `http://` 送到別台電腦，除非你明確允許；server 送回來的 token 會顯示成 `***`，當掉時的錯誤報告也不再印出變數。使用 `cantus.tui` Python API、`cantus serve` 的結束代碼或 channel 的 `send()` 的程式，可能要改。要改什麼，請看 [`MIGRATION_v0.7.2_to_v0.7.3.md`](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md)。
 >
 > **給老師：** 如果你用 `cantus tui` 看教室裡另一台電腦上的 server，網址是 `http://` 開頭，而且有設 token，升級後要在指令最後加上 `--allow-token-over-http`，不然它不會連線。只在你自己管理的網路這樣做；電腦有用 proxy 時，請先把 server 的位址加進 `NO_PROXY`。加了這個旗標之後，同一個網路上的人仍然可能看到 token，拿到的人也能執行 server 上的每一個 tool，所以能用 `https://` 就用 `https://`。另外，0.7.3 是支援 Python 3.10 和 3.11 的最後一版，新的專案請用 3.13。
@@ -37,6 +39,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Discord 連線錯誤的 log 只寫類型與代碼**，例如 `Discord Gateway unexpected error: ConnectionRefusedError (errno 61)`；憑證沒有通過驗證時，也會寫出原因。不再寫出套件原本的訊息。proxy 設定不能用時，改印一行說明。([#145])
 - Google Chat 遇到 gRPC 不能使用的 proxy 設定時，會警告一次，並且不經過 proxy 連線。多數情況下以前也是這樣連線；有兩種情況不同：網址是 `http://` 開頭，但主機或 port 的寫法不正確時，以前多半會一直連線失敗，密碼裡的 `/`、`?`、`#` 沒有寫成 `%2F`、`%3F`、`%23` 時多半也是；以前有些能用、現在一律略過的寫法，是主機與 port 後面還接著 `?`、`#`，路徑裡有 `@`，主機裡有 `%`（例如 `127%2E0.0.1`），或 port 前面補零而超過五位數。需要經過 proxy 時，請把網址改成最簡單的寫法（[S4](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#google-chat-passes-over-a-proxy-address-that-grpc-cannot-use-s4)）。([#145])
 - Google Chat 連不到 Google 而取不到 access token 時，丟出的 `TransportError` 只說出原因的類型，不再附上原本的例外；某些 proxy 帳密，或不能用來簽章的金鑰，以前會變成 `ValueError`（[S4](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#google-chat-passes-over-a-proxy-address-that-grpc-cannot-use-s4)）。([#145])
+- **LINE、Telegram 與 Discord 頁改成照著做就會回話的 bot。** 以前的步驟在另一個終端機執行 `worker.py`，那個程式收不到訊息，所以 bot 不會回話。現在只要執行一個檔案 `bot.py`。這是過渡的寫法，只對本機的假平台試過。Google Chat 頁寫明目前只能收訊息，還不能回覆。([#135])
 - **安裝頁改為建議 Python 3.13，指令也寫明版本：`uv venv --python 3.13`。** 沒有寫版本時，`uv` 可能選到更新的 Python，例如 3.15，而 `runtime` extra 在那裡裝不起來。3.10 以上仍然可以用，但有例外：`runtime` 在 3.15 上裝不起來，在 3.14 上用 `pip` 也不行，用 `uv` 可以（在 macOS 上試過）；`openhands` 只能用 3.12。用 3.10 到 3.12 跑起來的專案目前不必重做，但有些相依套件的安全修正不再支援 3.10，而且 0.7.3 是支援 3.10 與 3.11 的最後一版（[I2](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#073-is-the-last-version-for-python-310-and-311-i2)）。([#137])
 - **`google` extra（也包含在 `providers` 與 `all` 裡）要求 `google-genai>=0.7`。** 更舊的版本都已被上游撤回。先裝過舊版的環境，升級時會一併更新（[I1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#some-packages-have-to-be-newer-i1)）。([#150])
 - **`dev` extra 要求 `pytest-cov>=7.0` 與 `pyyaml>=6.0.2`。** `all` 包含 `dev`，所以安裝 `cantus-agent[all]` 時也一樣（[I1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#some-packages-have-to-be-newer-i1)）。([#150])
@@ -62,6 +65,12 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **channel 的 token 不再出現在錯誤與 log 裡**：以前，LINE 與 Discord 的 token 結尾多了換行或空白時，`send()` 的錯誤會寫出整個 token；自己把 log 開到 `INFO` 時，`httpx` 會寫出含有 Telegram bot token 或 Discord interaction token 的網址。如果分享過這種內容，請換掉 LINE 的 channel access token，或 Telegram、Discord 的 bot token。log 開到 `DEBUG` 時，套件仍會寫出 token，請不要分享。([#145])
 - **`serve` extra 要求 `h11>=0.16`。** 0.16.0 之前的 `h11` 有已公開的弱點 `CVE-2025-43859`。新安裝的環境本來就會裝到修正過的版本，但先裝過舊版 `h11` 的環境，加裝或升級 `cantus-agent[serve]` 時可能會留著它；現在會一併更新。用 `uv pip list` 或 `pip list` 可以查目前的版本（[I1](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md#some-packages-have-to-be-newer-i1)）。([#137])
 
+0.7.2 列出的這些問題，0.7.3 也還有。說明、實測數字與避免的方法，見下面 0.7.1 的「安全性」：
+
+- **`h11` 0.16.0**：不需要 token，連得到 server 的人就能讓 `cantus serve` 停住幾秒到十幾秒，或佔用大量記憶體，開 auth 也擋不住。請只綁 `127.0.0.1`，tunnel 用完就關掉。到 2026-12-30 為止，PyPI 上最新的仍是 0.16.0。
+- **LINE 與 Discord channel 沒有限制 webhook 請求的大小**：沒有憑證的人送很大的請求，也能讓 server 佔用大量記憶體。沒有用到的 channel 不要掛。
+- **相依套件**：`orjson` 3.13.0、`pillow` 13.0.0、`langchain-core` 0.3.86 與 `langsmith` 0.8.5，以及在 Python 3.10 上會裝到的舊版 `pillow`、`filelock` 與 `transformers`。2026-12-30 重新查過，會裝到的版本與已知弱點和 0.7.1 列的相同（macOS 以 14 以上為準）。只裝 `serve`、`tui`、`mcp`、`dspy` 或 `providers` 時，沒有查到已公開的弱點通報（上面 `h11` 的問題沒有列在通報裡）。
+
 ### 📌 已知行為 (Known behaviour)
 
 `cantus tui` 的 token 仍有這些風險，避免的方法見 [TUI 頁](docs/site/zh-tw/tui.md#三種認證模式)與[升級指南](docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md)的「What stays a risk」：
@@ -80,6 +89,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 其他已知行為：
 
+- **使用 SOCKS proxy 時，連線中途出錯仍可能讓 `cantus tui` 當掉**，裝了 `socksio` 也一樣。從 0.7.3 起，只有連別台電腦的 server 時才會這樣。請取消指定 SOCKS proxy 的變數（大小寫兩種名稱都要），或在系統設定裡關掉它。
+- **在 Python 3.10.0 到 3.10.6 上，惡意的 server 仍可能讓 `cantus tui` 的按鍵反覆失去反應**，每次約 10 秒。請用較新的 Python。
+- **步驟非常大的 run 仍可能讓 server 變慢**，其他 client 要等。0.7.2 也一樣，說明見下面 0.7.2 的「安全性」。
+- 在 Colab 上載入的 4-bit Gemma E2B，用預設 prompt 時，在每一次有紀錄的執行裡都沒有輸出（OQ-015）；0.7.3 沒有在 Colab 上跑過，行為相同是推論。Colab 請繼續使用 0.7.1。
+- 經由 HTTP 呼叫 tool 時，不會執行 `validate_args`、`pre_hook` 與 `post_hook`（OQ-019）。
 - **自己寫的 Python 程式，結束時仍可能當掉**：呼叫 `main()` 或 `run_tui()`，或用 `IntrospectionClient` 連到 `https://` 網址或經過 `https://` proxy，結束時如果 TLS 計算還沒做完，極少數情況下可能會當掉。這些程式的行為沒有改變。用 `runpy` 執行 `cantus`，或從套件的 metadata 載入 `cantus` 指令來執行的程式，則和指令一樣可能直接結束。([#140])
 - **Anthropic 與 Gemini 的修正是用真的 SDK 連到本機的測試 server 確認的，沒有用真的 API key 試過。** 請求現在送得出去，但 `Agent` 預設的 prompt 沒有要求模型用 JSON 回答，真的模型可能不照格式回答。([#146])
 - **兩個 MCP adapter 還不能用。** 搭配 `mcp` 1.30.0 時，`import_mcp_server` 會以 `mcp_handshake_failed` 停止，匯出的 server 執行 `run()` 時也會失敗。0.7.2 也一樣，見 [Adapters 頁](docs/site/zh-tw/protocols/adapters.md)。([#144])
@@ -1571,6 +1585,7 @@ without calling any skill. v0.1.2 closes that loophole from four angles
 [#128]: https://github.com/schola-cantorum/cantus/pull/128
 [#129]: https://github.com/schola-cantorum/cantus/pull/129
 [#130]: https://github.com/schola-cantorum/cantus/pull/130
+[#135]: https://github.com/schola-cantorum/cantus/pull/135
 [#137]: https://github.com/schola-cantorum/cantus/pull/137
 [#140]: https://github.com/schola-cantorum/cantus/pull/140
 [#144]: https://github.com/schola-cantorum/cantus/pull/144

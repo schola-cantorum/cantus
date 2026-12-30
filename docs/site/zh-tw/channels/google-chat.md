@@ -1,6 +1,6 @@
 # Cookbook：把 cantus 接上 Google Chat（透過 Cloud Pub/Sub，不需要公開 HTTPS）
 
-::: warning 在 cantus 0.7.2，這個 bot 收得到訊息，但不能回覆
+::: warning 在 cantus 0.7.3，這個 bot 收得到訊息，但不能回覆
 - **程式上可以做的：** cantus 會從 Cloud Pub/Sub 拉訊息，放進 channel 的 queue；同一個 process 裡你自己的程式可以用 `receive()` 讀出來。
 - **不能用的：** `send()` 一定會出錯停下來，所以 bot 沒辦法在 space 裡回話（見[說明](#_8-手動-smoke-test-在-chat-space-裡講一句話)）。如果你的 bot 需要回話，目前請改用 [LINE](./line.md)、[Telegram](./telegram.md) 或 [Discord](./discord.md)。
 - **你要做的：** 處理訊息是你自己寫的程式，cantus 不會自己回答。這種程式要怎麼和 `cantus serve` 一起啟動，目前還沒有定案，這一頁不對此做任何保證。目前可以參考 [LINE 頁](./line.md)的 `bot.py`，那是把兩者放在同一個 process 裡的寫法。

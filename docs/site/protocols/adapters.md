@@ -10,7 +10,7 @@
 | `export_as_mcp_server(tools, *, name, version)` | cantus → MCP server | `pip install "cantus-agent[mcp]"` |
 | `import_mcp_server(*, transport, command_or_url)` | MCP server → cantus | `pip install "cantus-agent[mcp]"` |
 
-**The two MCP adapters do not work yet.** With cantus 0.7.2 and version 1.30.0 of the `mcp` package, `import_mcp_server` stops with `mcp_handshake_failed`, and `run()` of an exported server stops with `'Server' object has no attribute 'tool'`. The sections on them below describe how they are meant to work.
+**The two MCP adapters do not work yet.** With cantus 0.7.3 and version 1.30.0 of the `mcp` package, `import_mcp_server` stops with `mcp_handshake_failed`, and `run()` of an exported server stops with `'Server' object has no attribute 'tool'`. The sections on them below describe how they are meant to work.
 
 Design principles:
 

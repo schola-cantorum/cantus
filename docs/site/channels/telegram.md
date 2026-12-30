@@ -3,7 +3,7 @@
 This walkthrough takes you from zero to a Telegram bot that echoes what people write to it. The flow mirrors the [LINE cookbook](./line.md), with one difference: Telegram does not sign requests with HMAC. Instead, it sends back the `secret_token` you choose at `setWebhook` time, and cantus compares that header for equality. It assumes that you have worked through the [desktop quickstart](../quickstart-desktop.md) and that its environment is active in your terminal.
 
 ::: warning An interim way
-cantus receives the messages, keeps them in a queue and sends your replies. It never decides what to say: handling the messages is your own code, in one file, `bot.py`. This way of starting it works with cantus 0.7.2. A later version may do it differently, and this page makes no promise about that.
+cantus receives the messages, keeps them in a queue and sends your replies. It never decides what to say: handling the messages is your own code, in one file, `bot.py`. This way of starting it works with cantus 0.7.2 and 0.7.3. A later version may do it differently, and this page makes no promise about that.
 
 The script was tried on macOS and Linux against a stand-in for Telegram on the same computer, not against Telegram itself. It was not tried on Windows.
 :::
@@ -154,7 +154,7 @@ The request carries no message on purpose. The bot is running, so it would answe
 
 ## 6. Open a Cloudflare Tunnel
 
-**Read this first.** The tunnel publishes your whole server, and anyone who learns the URL can send requests to it. Telegram proves itself with your `secret_token` header. cantus checks that header before it reads the rest of the request, so it refuses a stranger's message without reading it. Known issue, still there in cantus 0.7.2: without any token, someone who knows the URL may be able to stall the server or make your computer hold a lot of memory. Authentication does not stop this ([details](../protocols/serve.md#fail-fast-on-a-missing-token); not tested through a tunnel). So open the tunnel only while you use it, and close it with Ctrl-C after class.
+**Read this first.** The tunnel publishes your whole server, and anyone who learns the URL can send requests to it. Telegram proves itself with your `secret_token` header. cantus checks that header before it reads the rest of the request, so it refuses a stranger's message without reading it. Known issue, still there in cantus 0.7.3: without any token, someone who knows the URL may be able to stall the server or make your computer hold a lot of memory. Authentication does not stop this ([details](../protocols/serve.md#fail-fast-on-a-missing-token); not tested through a tunnel). So open the tunnel only while you use it, and close it with Ctrl-C after class.
 
 ```bash
 cloudflared tunnel --url http://127.0.0.1:8765
