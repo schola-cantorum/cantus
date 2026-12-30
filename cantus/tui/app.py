@@ -31,7 +31,7 @@ from textual.widgets import DataTable, Footer, Header, TabbedContent, TabPane
 from textual.worker import Worker, WorkerError, get_current_worker
 
 from cantus.tui import _check_interval, _crash
-from cantus.tui._text import MALFORMED
+from cantus.tui._text import MALFORMED, NO_MASK, Mask
 from cantus.tui.client import (
     COMPRESSED,
     INVALID_RUN_ID,
@@ -39,6 +39,7 @@ from cantus.tui.client import (
     TOO_LARGE,
     FetchResult,
     IntrospectionClient,
+    _Credential,
 )
 from cantus.tui.widgets import (
     LOADING_TEXT,
@@ -270,9 +271,19 @@ class CantusTUI(App[None]):
         self._inspector = self.query_one(InspectorPane)
         self._queue = self.query_one(QueuePane)
         self._health = self.query_one(HealthPane)
+        mask = self._mask()
+        self._sessions._masked = self._tools._masked = self._queue._masked = mask
+        for pane in (self._permissions, self._dataflow, self._inspector, self._health):
+            pane._masked = mask
         self._set_status()
         self._start_refresh()
         self.set_interval(self._poll_interval, self._tick)
+
+    def _mask(self) -> Mask:
+        """What hides the token of the client; nothing where no token is known, as with a client of one's own."""
+        # Not ``self._client._credential``: a subclass may not have called our constructor, or use that name itself.
+        kept = getattr(self._client, "__dict__", {}).get("_credential")
+        return kept.mask if isinstance(kept, _Credential) else NO_MASK
 
     def _set_status(self) -> None:
         self.sub_title = "PAUSED" if self.paused else f"polling every {self._poll_interval:g}s"
@@ -432,7 +443,7 @@ class CantusTUI(App[None]):
         has below. ``unless_same_header``: not when the header reads as before.
         """
         session = self._sessions.current_session()
-        header = _header_and_cut(run_id, session)
+        header = _header_and_cut(run_id, session, self._inspector._masked)
         if unless_same_header and header == self._header:
             return
         self._header = None  # until it is drawn

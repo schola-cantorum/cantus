@@ -59,7 +59,7 @@ import httpcore
 import httpx
 
 from cantus.tui._framing import Framing, look_at_what_it_reads, refuse_http_2
-from cantus.tui._text import escape
+from cantus.tui._text import Mask, escape
 from cantus.tui._tls import Threads
 
 BEARER_TOKEN_ENV = "CANTUS_SERVE_BEARER_TOKEN"
@@ -240,7 +240,7 @@ class _Credential:
     missing credential surfaces as a server-side 401 rather than a malformed ``Bearer None``.
     """
 
-    __slots__ = ("headers",)
+    __slots__ = ("headers", "mask")
 
     def __init__(self, auth_mode: str) -> None:
         token = os.environ.get(_TOKENS[auth_mode], "") if auth_mode in _TOKENS else ""
@@ -248,6 +248,7 @@ class _Credential:
         if not (token.isascii() and token.isprintable() and token == stripped):
             raise ValueError
         name, value = ("Authorization", f"Bearer {token}") if auth_mode == "bearer" else ("X-API-Key", token)
+        self.mask = Mask(token)
         # A function, because its ``repr`` shows nothing of what it returns.
         self.headers: Callable[[], dict[str, str]] = lambda: {name: value} if token else {}
 
@@ -282,14 +283,16 @@ def _refused(exc: BaseException | None) -> bool:
     return exc is not None
 
 
-def _detail(body: bytes) -> str:
+def _detail(body: bytes, mask: Mask) -> str:
     """``": <detail>"`` from a refusal's JSON body, or nothing when it has no text detail."""
     try:
         data = json.loads(body)
     except (ValueError, RecursionError):
         return ""
     detail = data.get("detail") if isinstance(data, dict) else None
-    return f": {escape(detail, _DETAIL_LIMIT)}" if isinstance(detail, str) else ""
+    if not isinstance(detail, str):
+        return ""
+    return f": {escape(mask.start(detail, _DETAIL_LIMIT), _DETAIL_LIMIT)}"
 
 
 async def _drop_location(resp: httpx.Response) -> None:
@@ -591,7 +594,8 @@ class IntrospectionClient:
             return FetchResult(ok=False, error=wrong)
         except (httpx.HTTPError, ssl.SSLError) as exc:
             # httpx has an error of its own for TLS that fails in the handshake, but not later.
-            return FetchResult(ok=False, error=escape(f"{type(exc).__name__}: {exc}", _MESSAGE_LIMIT))
+            said = self._credential.mask.everywhere(str(exc))
+            return FetchResult(ok=False, error=escape(f"{type(exc).__name__}: {said}", _MESSAGE_LIMIT))
         finally:
             if stream is not None:  # httpcore forgets the one of a cancelled TLS handshake
                 await stream.aclose()
@@ -605,7 +609,7 @@ class IntrospectionClient:
         if isinstance(body, str):
             return FetchResult(ok=False, error=body, status=status)
         if status != 200:
-            return FetchResult(ok=False, error=f"HTTP {status}{_detail(body)}", status=status)
+            return FetchResult(ok=False, error=f"HTTP {status}{_detail(body, self._credential.mask)}", status=status)
         try:
             return FetchResult(ok=True, data=json.loads(body), status=status)
         except (ValueError, RecursionError):  # not JSON, or nested too deeply to read
