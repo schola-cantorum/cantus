@@ -32,4 +32,4 @@ form ***
 form ***
 form NOT MASKED (a repr of a repr is not promised)
 
-Python 3.10.19, rich 14.2.0, the lowest packages: what is not a time is the same; its times of the reports:
+Python 3.10.19, rich 14.2.0, the lowest packages: what is not a time is the same.

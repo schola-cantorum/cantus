@@ -62,7 +62,8 @@ class Mask:
         if len(known) < _SHORTEST:
             known = ""
         doubled, coded = known.replace("\\", "\\\\"), quote(known, safe="")
-        written = {known, doubled, doubled.replace("'", "\\'"), coded, coded.replace(".", "%2E")}
+        written = {known, doubled, doubled.replace("'", "\\'")}
+        written |= {coded, coded.replace(".", "%2E"), quote(known)}
         # The longest first: one form can hold another.
         forms = sorted(filter(None, written), key=len, reverse=True)
 

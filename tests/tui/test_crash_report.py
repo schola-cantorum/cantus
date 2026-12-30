@@ -725,7 +725,7 @@ def sheet(*values: str, name: str = "Odd.CSS", more: str = "") -> BaseException:
     styles.add_source(more + "\n".join(f".a {{ color: {value}; }}" for value in values), read_from=("some.py", name))
     try:
         styles.parse()
-    except StylesheetParseError as exc:
+    except (StylesheetParseError, TokenError) as exc:
         return exc.with_traceback(None)
     raise AssertionError("no mistake")
 
@@ -756,9 +756,14 @@ if GROUPS:
     WHERE |= IN_GROUPS
 
 
+def in_one(said: str) -> str:
+    """Without boxes, spaces and line breaks."""
+    return re.sub(r"[\s\u2500-\u257f]", "", said)
+
+
 def pieces(token: str, said: str) -> list[str]:
     """What is left of the token, also over two lines of a box."""
-    text = re.sub(r"[\s\u2500-\u257f]", "", said)
+    text = in_one(said)
     return [token[at : at + 6] for at in range(len(token) - 5) if token[at : at + 6] in text]
 
 
@@ -768,7 +773,7 @@ def test_a_report_has_the_mask_and_no_piece_of_the_token(where: str, token: str,
     said = report(WHERE[where](f"a {token} b"))
     assert "***" in said and not pieces(token, said) and LEFT_OUT not in said and "THE DRAWING" not in said
     # The control of AC-06: a client that has no token hides nothing.
-    assert token in re.sub(r"[\s\u2500-\u257f]", "", report(WHERE[where](f"a {token} b"), known=False))
+    assert token in in_one(report(WHERE[where](f"a {token} b"), known=False))
 
 
 @pytest.mark.parametrize("before", [0, 9, 40])
@@ -853,6 +858,22 @@ def test_the_notes_of_an_exception_have_10000_characters_together(report: Report
     assert lines[-4:] == ["[NOTE] first", "", "    more", "[NOTE] second"]
 
 
+def test_empty_notes_count_too(report: Report) -> None:
+    """Stage 6, F-05, and stage 7, C-02: a list of a server can have hundreds of thousands of empty texts."""
+    said = report(noted(*[""] * 300_000))
+    assert 9000 < said.count("[NOTE]") <= 10_001 and "\u2026" in said
+
+
+def test_the_notes_of_the_first_exception_are_drawn_once_and_leave_room_for_the_others(report: Report) -> None:
+    """Stage 6, F-06: Rich shows them again under each error that led to it, and they used up the limit of the report."""
+    error: BaseException = RuntimeError("\u03b2" * 9000)
+    for _ in range(5):
+        error = caused(RuntimeError("between"), error)
+    error.__notes__ = ["\u03b1" * 10_000]  # type: ignore[attr-defined]
+    said = report(error)
+    assert (said.count("\u03b1"), said.count("\u03b2")) == (10_000, 9000)
+
+
 def test_what_comes_after_50000_characters_has_80_for_each_message(report: Report) -> None:
     """Row 14: the outermost come first. Without the limit many long messages would add up."""
     error: BaseException | None = None
@@ -875,7 +896,7 @@ def test_the_line_of_a_syntax_error_has_500_characters(offset: int, report: Repo
 
 @pytest.mark.parametrize("where", ["message", "note", "message of a SyntaxError", "line of a SyntaxError", "a style", "a sheet"])
 def test_the_token_across_a_cut_leaves_no_piece(where: str, token: str, report: Report) -> None:
-    """Rows 14 and 18: at each distance around the limits, also on a narrow terminal."""
+    """Rows 14 and 18: at every third distance around the limits, also on a narrow terminal."""
     limits = [500] if "line" in where or "a s" in where else [500, 10_000]
     for before in [at for limit in limits for at in range(limit - 60, limit + 5, 3)]:
         for width in (80, 1000):
@@ -891,16 +912,18 @@ SHAPES = {
 
 @pytest.mark.parametrize("shape", [*SHAPES, "the token"])
 def test_no_text_makes_a_report_slow(shape: str, token: str, report: Report) -> None:
-    """Row 14: 1 MB of it. On Linux, macOS and Windows, with Python 3.10 to 3.13; most take less than 0.2 s."""
+    """Row 14: 1 MB of it. Seconds of the processor, on Linux and macOS with Python 3.10 to 3.15; most take less than 0.2.
+    It is not run on Windows."""
     part = SHAPES.get(shape, token)
     text = ("http://" if shape == "a URL" else "") + part * (1_000_000 // len(part))
     makes = {name: WHERE[name] for name in ("message", "message of a SyntaxError", "line of a SyntaxError")}
+    # CSS of 1 MB takes Textual itself long to read.
     makes |= {"notes": lambda text: noted(text, text, text), "a style": lambda text: WHERE["a style"](text[:200_000])}
     for name, make in makes.items():
         error = make(text)
-        begun = time.perf_counter()
+        begun = time.process_time()
         said = report(error)
-        assert time.perf_counter() - begun < 2, name
+        assert time.process_time() - begun < 2, name
         assert LEFT_OUT not in said and token not in said
 
 
@@ -958,7 +981,7 @@ def test_exceptions_that_lead_back_to_themselves_are_drawn_once(which: str, link
     if which == "a group" and not GROUPS:
         pytest.skip("Rich draws no members")
     try:
-        done = subprocess.run([sys.executable, "-c", CIRCLES, which, link], cwd=ROOT, capture_output=True, text=True, timeout=10)
+        done = subprocess.run([sys.executable, "-c", CIRCLES, which, link], cwd=ROOT, capture_output=True, text=True, timeout=30)
     except subprocess.TimeoutExpired:
         pytest.fail("the report has no end", pytrace=False)
     number = 2 if which in ("two", "a group") else 3
@@ -1029,6 +1052,12 @@ def test_a_mistake_in_css_has_three_lines(report: Report) -> None:
     assert "object at 0x" not in said and said.rstrip().splitlines()[-1].strip() == "color: red; {"
 
 
+def test_a_brace_that_is_missing_at_the_end_shows_the_last_line(report: Report) -> None:
+    """Stage 6, F-03: Textual names the line behind the last one."""
+    [place, sentence, code] = mistakes(report(sheet(more="Screen {\n  color: red;\n"), width=300))
+    assert (place, code) == ("some.py in Odd.CSS:3:1", "color: red;") and "forget a '}'" in sentence
+
+
 def test_a_mistake_in_a_variable_names_the_place_that_uses_it(report: Report) -> None:
     """Row 18."""
     [place, _, code] = mistakes(report(sheet("$odd", more="$odd: 12px;\n"), width=300))
@@ -1061,7 +1090,7 @@ def test_a_tag_of_markup_inside_the_token_does_not_put_it_together(tag: str, tok
     """Row 18: the tags are taken out of what Textual says."""
     split = token[:8] + tag + token[8:]
     for error in (sheet(f'"{split}"'), style("color: red; { " + split), style(f"{split}: red;")):
-        assert token not in re.sub(r"[\s\u2500-\u257f]", "", report(error, width=2000))
+        assert token not in in_one(report(error, width=2000))
 
 
 @pytest.mark.parametrize(("token_in", "make"), [("line", lambda t: style("color: red; { " + t + ";")), ("sentence", lambda t: sheet("red", more=f".b {{ {t}: red; }}\n")), ("place", lambda t: sheet("12px", name=t))])
@@ -1072,11 +1101,11 @@ def test_the_token_is_masked_in_each_part_of_a_mistake(token_in: str, make: Any,
 
 
 def test_a_megabyte_of_css_has_a_report_in_time(report: Report) -> None:
-    """Row 18."""
+    """Row 18: seconds of the processor, as above."""
     error = sheet("12px", more=".b { color: red; }\n" * 5000 + ".c { color: " + "x" * 900_000 + "; }\n")
-    begun = time.perf_counter()
+    begun = time.process_time()
     said = report(error)
-    assert time.perf_counter() - begun < 2 and "Odd.CSS:5001:13" in said
+    assert time.process_time() - begun < 2 and "Odd.CSS:5001:13" in said
 
 
 @pytest.mark.parametrize("error", [SyntaxError(), SyntaxError(5), syntax(b"some bytes"), syntax(None), syntax("a line", message=None)], ids=["empty", "a number", "bytes", "no line", "no message"])

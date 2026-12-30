@@ -19,17 +19,17 @@ TEXT, WIDGETS, CRASH = "cantus/tui/_text.py", "cantus/tui/widgets.py", "cantus/t
 M, C, KEPT = "tests/tui/test_masked.py", "tests/tui/test_crash_report.py", "tests/tui/test_token_kept.py"
 HTTP, PAGE = "tests/tui/test_no_token_over_http.py", "tests/docs/test_tui_page.py"
 EN, ZH = "docs/site/tui.md", "docs/site/zh-tw/tui.md"
-THREE = "        self._sessions._masked = self._tools._masked = self._queue._masked = mask\n"
+THREE = "        self._sessions._mask = self._tools._mask = self._queue._mask = mask\n"
 FOUR = "(self._permissions, self._dataflow, self._inspector, self._health)"
 SAID = "            said = self._credential.mask.everywhere(str(exc))\n"
 FIELDS, BACK = "every_field and once", "lead_back and"
 SLOTS = '    __slots__ = ("everywhere", "start")\n'
 MUTATIONS = [  # row, what, file, old, new, test file, test, what the failure has to say, more changes
-    *(("1", f"no mask for {name}", APP, THREE, THREE.replace(f"self._{name}._masked = ", ""), M, FIELDS, "assert") for name in ("sessions", "tools", "queue")),
+    *(("1", f"no mask for {name}", APP, THREE, THREE.replace(f"self._{name}._mask = ", ""), M, FIELDS, "assert") for name in ("sessions", "tools", "queue")),
     *(("1", f"no mask for {name}", APP, FOUR, FOUR.replace(f"self._{name}, ", "").replace(f", self._{name})", ")"), M, FIELDS, "assert") for name in ("permissions", "dataflow", "inspector", "health")),
     ("2", "a value is cut first", TEXT, "self.mask.start(text, len", "self.mask.start(text[: (limit or 10**9) + 1], len", M, "every_field and across", "assert"),
     ("2", "an id is cut first", WIDGETS, "mask.start(str(value), width)[:width]", "mask.start(str(value)[:width], width)", M, "every_field and across", "assert"),
-    ("2", "the header compares raw text", APP, "session, self._inspector._masked)", "session, NO_MASK)", M, "header_of", "before"),
+    ("2", "the header compares raw text", APP, "session, self._inspector._mask)", "session, NO_MASK)", M, "header_of", "before"),
     ("2", "a detail is cut first", CLIENT, "mask.start(detail, _DETAIL_LIMIT)", "mask.start(detail[:_DETAIL_LIMIT], _DETAIL_LIMIT)", M, "detail_of_a_refusal", "assert"),
     ("3", "a masked number is malformed", TEXT, "if is_count(value) else MALFORMED", 'if is_count(value) and MASK not in self.mask.start(str(value), 500) else MALFORMED', M, "a_number", "'?'"),
     ("4", "the spaces of a token count", TEXT, "known = token.lstrip()", "known = token", M, "eight_characters", "assert"),
@@ -43,7 +43,7 @@ MUTATIONS = [  # row, what, file, old, new, test file, test, what the failure ha
     ("7", "`HTTP 401` is masked too", CLIENT, 'error=f"HTTP {status}{_detail(body, self._credential.mask)}"', 'error=self._credential.mask.everywhere(f"HTTP {status}{_detail(body, self._credential.mask)}")', M, "words_of_the_client", "HTTP 401"),
     ("7", "the message of a library is cut first", CLIENT, SAID, SAID.replace("str(exc)", "str(exc)[:460]"), M, "message_of_a_library", "assert not"),
     ("8", "the shortest form first", TEXT, "key=len, reverse=True", "key=len", M, "every_written_form", "assert"),
-    ("8", "no form as in a URL", TEXT, 'coded, coded.replace(".", "%2E")}', "}", M, "every_written_form", "assert"),
+    ("8", "no form as in a URL", TEXT, '{coded, coded.replace(".", "%2E"), quote(known)}', "set()", M, "every_written_form", "assert"),
     ("9", "the app asks for the masked id", APP, "self._client.workflow(run_id)", "self._client.workflow(self._mask().everywhere(run_id))", M, "asks_for_the_run", "assert"),
     ("9", "masked names are compared for `active`", WIDGETS, "isinstance(name, str) and name in active", "isinstance(name, str) and bounded.text(name) in {bounded.text(one) for one in active}", M, "tool_is_active", "active"),
     ("9", "the edges are joined by masked ids", WIDGETS, 'outgoing.setdefault(_key(e["source"])', 'outgoing.setdefault(_key(bounded.text(e["source"]))', M, "tool_is_active", "the token", (WIDGETS, '_key(as_object(node).get("id"))', '_key(bounded.text(as_object(node).get("id")))')),
@@ -51,7 +51,7 @@ MUTATIONS = [  # row, what, file, old, new, test file, test, what the failure ha
     ("9", "`too large` is read from masked text", APP, "costly = result.error in _NOT_ASKED_AGAIN", "costly = self._mask().everywhere(str(result.error)) in _NOT_ASKED_AGAIN", M, "word_of_the_dashboard", "assert"),
     ("9", "Health counts masked words", WIDGETS, 'counts = session_counts(data.get("sessions", []))', 'counts = session_counts([{"status": bounded.text(s.get("status"))} for s in objects_in(data.get("sessions", []))])', M, "word_of_the_dashboard", "completed 1"),
     ("10", "the body is masked", CLIENT, "FetchResult(ok=True, data=json.loads(body), status=status)", "FetchResult(ok=True, data=json.loads(self._credential.mask.everywhere(body.decode())), status=status)", M, "data_of_a_result", "assert"),
-    ("11", "the mask is for all panes of the process", APP, "        mask = self._mask()\n", "        mask = self._mask()\n        QueuePane._masked = mask\n", M, "app_does_not_know", "assert"),
+    ("11", "the mask is for all panes of the process", APP, "        mask = self._mask()\n", "        mask = self._mask()\n        QueuePane._mask = mask\n", M, "app_does_not_know", "assert"),
     ("11", "any `_credential` is taken for ours", APP, "kept.mask if isinstance(kept, _Credential) else NO_MASK", "kept.mask if kept is not None else NO_MASK", M, "without_a_known_token", "has no attribute 'mask'"),
     ("11", "the attribute is asked for", APP, 'getattr(self._client, "__dict__", {}).get("_credential")', 'getattr(self._client, "_credential", None)', M, "without_a_known_token", "RuntimeError"),
     ("12", "the report has no mask", APP, "_crash.report(self.console, self._mask())", "_crash.report(self.console)", C, "has_the_mask", "assert"),
@@ -71,6 +71,9 @@ MUTATIONS = [  # row, what, file, old, new, test file, test, what the failure ha
     ("14", "a report has no limit", CRASH, "REPORT_LIMIT = 50_000", "REPORT_LIMIT = 10**9", C, "50000_characters", "assert"),
     ("14", "each note has a limit of its own", CRASH, "self.text(note, left)", "self.text(note)", C, "notes_of_an_exception", "assert"),
     ("14", "a note has 80 at least", CRASH, "self.text(note, left)", "self.text(note, max(left, LINE_LIMIT))", C, "notes_of_an_exception", "assert"),
+    ("14", "an empty note costs nothing", CRASH, "left -= len(notes[-1]) + 1", "left -= len(notes[-1])", C, "empty_notes", "assert"),
+    ("14", "the notes are drawn again under each cause", CRASH, "if stack.notes is theirs:", "if False:", C, "first_exception_are", "assert"),
+    ("8", "a URL that keeps the slash", TEXT, '"%2E"), quote(known)}', '"%2E")}', M, "every_written_form", "assert"),
     ("14", "the line of a `SyntaxError` has the limit of a message", CRASH, "_clean(wrong.line.rstrip(), self.mask, VALUE_LIMIT)", "_clean(wrong.line.rstrip(), self.mask, MESSAGE_LIMIT)", C, "line_of_a_syntax_error_has", "assert"),
     ("14", "nothing says that a message was cut", CRASH, '        if cut:\n            return "\\n".join(shown) + CUT\n', '        if cut:\n            return "\\n".join(shown)\n', C, "10000_characters", "assert"),
     ("14", "a message is called cut too early", CRASH, "if left == 0:", "if left <= 1:", C, "10000_characters", "assert"),
@@ -92,11 +95,12 @@ MUTATIONS = [  # row, what, file, old, new, test file, test, what the failure ha
     ("18", "a mistake may be cut", CRASH, "if len(shown) + len(mistake) > MESSAGE_LIMIT - LINE_LIMIT:", "if False:", C, "ten_whole", "assert"),
     ("18", "the wrong number is left out", CRASH, "and {len(found) - whole} more", "and {len(found) - _MISTAKES} more", C, "ten_whole", "assert"),
     ("18", "eleven are listed", CRASH, "_MISTAKES = 10", "_MISTAKES = 11", C, "ten_whole", "assert"),
+    ("18", "no line of CSS behind the last one", CRASH, " or source[-1:]", "", C, "missing_at_the_end", "not enough values"),
     ("18", "the place of the variable", CRASH, "at = token.referenced_by or token", "at = token", C, "in_a_variable", "assert"),
     ("19", "the message goes to Rich as it is", CRASH, "self.text(wrong.msg)", "wrong.msg", C, "without_words", "assert"),
     ("19", "a line of `bytes` does", CRASH, "= _Plain(line), ", "= _Plain(wrong.line), ", C, "without_words and bytes", "assert"),
     ("20", "the page does not say what stays visible in Python", EN, "`FetchResult.data` is what the server sent. ", "", PAGE, "what_is_masked and not zh", "Not hidden in Python"),
-    ("20", "the page has no advice for 0.7.2", ZH, "0.7.2 以前（含）的版本，會照一般文字顯示，", "", PAGE, "what_is_masked and zh", "assert"),
+    ("20", "the page has no advice for 0.7.2", ZH, "0.7.2 以前（含）的版本會照一般文字顯示，", "", PAGE, "what_is_masked and zh", "assert"),
     ("#153, 1", "the decoded host is judged", CLIENT, 'host = url.raw_host.decode("ascii")', "host = url.host", HTTP, "judged_as_it", "assert"),
     ("#153, 2", "`CantusTUI` allows it by itself", APP, "client: _IntrospectionClient | None = None,\n        allow_token_over_http: bool = False", "client: _IntrospectionClient | None = None,\n        allow_token_over_http: bool = True", HTTP, "without_the_argument and CantusTUI", "DID NOT RAISE"),
     ("#153, 2", "`run_tui` allows it by itself", INIT, "    poll_interval: float = 2.0,\n    allow_token_over_http: bool = False,\n) -> None", "    poll_interval: float = 2.0,\n    allow_token_over_http: bool = True,\n) -> None", HTTP, "without_the_argument and run_tui", "DID NOT RAISE"),

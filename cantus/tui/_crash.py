@@ -157,6 +157,7 @@ class _Cleaner:
 
     def clean(self, trace: Trace) -> None:
         """Every place of a report where a message stands. Rich's types say ``str`` there."""
+        theirs: object = None
         for stack in trace.stacks:
             if (wrong := stack.syntax_error) is None:
                 stack.exc_value = self.text(stack.exc_value)  # type: ignore[assignment]
@@ -166,6 +167,9 @@ class _Cleaner:
                 before = _clean(wrong.line[: max(0, wrong.offset - 1)], self.mask, VALUE_LIMIT)
                 wrong.offset = len(os.path.commonprefix([line, before])) + 1
                 wrong.line, wrong.msg = _Plain(line), self.text(wrong.msg)  # type: ignore[assignment]
+            if stack.notes is theirs:  # Rich hands the notes of the first exception to those that led to it as well
+                stack.notes = []
+            theirs = stack.notes or theirs
             notes: list[Any] = []
             left = MESSAGE_LIMIT
             for note in stack.notes:
@@ -173,7 +177,7 @@ class _Cleaner:
                     notes.append(_Plain(CUT))
                     break
                 notes.append(self.text(note, left))
-                left -= len(notes[-1])
+                left -= len(notes[-1]) + 1  # its line break: there can be any number of empty ones
             stack.notes = notes
             for member in stack.exceptions:
                 self.clean(member)
@@ -189,6 +193,7 @@ def _css(error: TokenError | StylesheetParseError, mask: Mask) -> str:
         found = [(error.read_from, error.start, str(error), error.code)]
     else:
         found = []
+        # Each once: a rule with two selectors has the same mistake twice.
         for token, message in dict.fromkeys(one for rule in error.errors.rules for one in rule.errors):
             at = token.referenced_by or token  # a mistake in a variable is told where that is used
             found.append((token.read_from, (at.location[0] + 1, at.location[1] + 1), str(message), at.code))
@@ -198,7 +203,9 @@ def _css(error: TokenError | StylesheetParseError, mask: Mask) -> str:
         # Masked with the tags of markup and again without them: one can stand inside the token.
         said = _TAGS.sub("", mask.everywhere(message))
         lines = [f"{_clean(place, mask, VALUE_LIMIT)}:{line}:{column}", _clean(said, mask, VALUE_LIMIT)]
-        lines += [_clean(one.strip(), mask, VALUE_LIMIT) for one in code.splitlines()[line - 1 : line]]
+        source = code.splitlines()
+        # When something is missing at the end, Textual names the line behind the last one.
+        lines += [_clean(one.strip(), mask, VALUE_LIMIT) for one in source[line - 1 : line] or source[-1:]]
         mistake = "\n" + "\n".join(lines)
         if len(shown) + len(mistake) > MESSAGE_LIMIT - LINE_LIMIT:  # which leaves room for the last line
             break

@@ -282,19 +282,20 @@ async def leave(pilot):
         await asyncio.sleep(0.05)
     else:
         print("not drawn")
-    begun.append(time.perf_counter())
+    begun.append(time.process_time())
+    pilot.app.query_one(DataflowPane).update_dataflow((await pilot.app._client.snapshot()).data["dataflow"])
     await pilot.press("q")
 app = CantusTUI(client=Client("http://127.0.0.1:9", auth_mode="bearer"), poll_interval=0.01)
 app.run(headless=True, auto_pilot=leave)
-print(f"{time.perf_counter() - begun[0]:.3f}")
+print(f"{time.process_time() - begun[0]:.3f}")
 """
 
 
 async def test_the_costly_answer_is_drawn_and_q_ends_the_program_within_a_second() -> None:
     """Row 6: a label of 900,000 characters, nearly the token again and again, that 999 edges have and lead to.
 
-    The app draws it again and again meanwhile. The second holds on Linux and macOS, with Python 3.10 to 3.13, on a
-    computer that is not busy.
+    The app draws it again and again meanwhile, and once more before the key at least. It is a second of the processor, so that a busy computer counts less, on
+    Linux and macOS with Python 3.10 to 3.15. The second that a user waits is measured in stage 8.
     """
     done = subprocess.run([sys.executable, "-c", COSTLY], cwd=ROOT, capture_output=True, text=True, timeout=60)
     assert "not drawn" not in done.stdout and done.returncode == 0, done.stderr[-1500:]
@@ -527,6 +528,18 @@ async def test_the_words_of_the_client_are_not_masked(monkeypatch: pytest.Monkey
         if call:
             await client.aclose()
         assert (await client.snapshot() if call else await client.workflow("")).error == known
+    monkeypatch.setenv(VARIABLES["bearer"], "not connected within")
+
+    async def silent(peer: loopback.Peer) -> None:
+        await peer.until_closed()
+
+    async with loopback.serve(silent) as server:
+        client = IntrospectionClient(f"https://127.0.0.1:{server.port}", auth_mode="bearer", timeout=0.3)
+        assert (await client.snapshot()).error == "ConnectTimeout: not connected within 0.3 s"
+    monkeypatch.setenv(VARIABLES["bearer"], "the proxy settings cannot be used")
+    client = IntrospectionClient("https://server.invalid", auth_mode="bearer")
+    monkeypatch.setenv("HTTPS_PROXY", "http://127.0.0.1:abc")
+    assert (await client.snapshot()).error == "ConnectError: the proxy settings cannot be used"
     monkeypatch.setenv(VARIABLES["bearer"], "the URL has no host")
     assert (await IntrospectionClient("http:/x", auth_mode="bearer").snapshot()).error == "ConnectError: the URL has no host"
 
@@ -544,10 +557,10 @@ async def test_masking_a_detail_looks_at_no_more_than_its_limit_needs(kind: int,
 @pytest.mark.parametrize("known", SIGNS)
 async def test_every_written_form_of_the_token_is_masked(known: str) -> None:
     """Row 8. A ``repr`` of a ``repr`` is not promised: with a backslash in the token it is not found."""
-    from cantus.tui._text import Mask  # new with this ticket; the other tests can fail for a better reason
+    from cantus.tui._text import Mask  # here, so that ``red_green.py`` can run this file on the product without it
 
     coded = quote(known, safe="")
-    for text in (known, repr(known), repr(known.encode()), repr(known + "'\""), coded, coded.replace(".", "%2E")):
+    for text in (known, repr(known), repr(known.encode()), repr(known + "'\""), coded, quote(known), coded.replace(".", "%2E")):
         masked = Mask(known).everywhere(f"<{text}|{text}>")
         inside = masked.replace("***", "").strip("<|>").replace("|", "")
         assert masked.count("***") == 2 and re.fullmatch(r"""[b'"\\]*""", inside) and "\\***" not in masked, masked

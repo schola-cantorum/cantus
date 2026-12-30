@@ -20,7 +20,15 @@ from textual.selection import SELECT_ALL
 from cantus.tui._text import Bounded
 from cantus.tui.app import CantusTUI
 from cantus.tui.client import FetchResult, IntrospectionClient
-from cantus.tui.widgets import DataflowPane, HealthPane, QueuePane, SessionsPane
+from cantus.tui.widgets import (
+    DataflowPane,
+    HealthPane,
+    InspectorPane,
+    PermissionsPane,
+    QueuePane,
+    SessionsPane,
+    ToolsPane,
+)
 from tests.tui import loopback
 from tests.tui.held import EVERY, limited
 from tests.tui.leaks import MODES, VARIABLES
@@ -182,8 +190,8 @@ async def test_the_mask_does_not_show_what_it_hides(token: str, monkeypatch: pyt
     app = CantusTUI(client=client, poll_interval=EVERY)
     async with app.run_test() as pilot:
         await pilot.pause()
-        panes = [app.query_one(cls) for cls in (SessionsPane, QueuePane, HealthPane, DataflowPane)]
-        assert all(pane._masked is client._credential.mask for pane in panes)
+        panes = [app.query_one(cls) for cls in (SessionsPane, ToolsPane, QueuePane, HealthPane, PermissionsPane, DataflowPane, InspectorPane)]
+        assert all(pane._mask is client._credential.mask for pane in panes)
         texts = [text for one in (client, client._credential, client._credential.mask, Bounded(client._credential.mask)) for text in described(one)]
         texts += [text for pane in panes for text in (repr(pane), repr(vars(pane)))]
         assert not [text for text in texts if any(form in text for form in forms(token))]

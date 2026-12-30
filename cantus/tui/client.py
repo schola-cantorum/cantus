@@ -62,7 +62,7 @@ import httpcore
 import httpx
 
 from cantus.tui._framing import Framing, look_at_what_it_reads, refuse_http_2
-from cantus.tui._text import Mask, escape
+from cantus.tui._text import MASK, Mask, escape
 from cantus.tui._tls import Threads
 
 BEARER_TOKEN_ENV = "CANTUS_SERVE_BEARER_TOKEN"
@@ -170,7 +170,7 @@ def _masked(url: str) -> str:
     A password can have a ``/``, so everything up to the last ``@`` counts as the login. What stands before
     ``://`` can be the user name, so only the two schemes that can be used are kept.
     """
-    return re.sub(r"^(https?://)?.*@", r"\1***@", url, flags=re.DOTALL | re.IGNORECASE | re.ASCII)
+    return re.sub(r"^(https?://)?.*@", rf"\1{MASK}@", url, flags=re.DOTALL | re.IGNORECASE | re.ASCII)
 
 
 def _of_type(cls: type[BaseException], text: str, members: list[Exception]) -> Exception:

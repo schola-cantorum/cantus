@@ -168,8 +168,8 @@ class CantusTUI(App[None]):
 
     When it crashes, also because the client that it makes cannot be made, ``run()`` raises nothing: the app prints a
     report with the kind of the error, its message and notes, the errors that led to it and the places in the code, but
-    no variables, and ends with status 1. Messages are printed without colours and cut when they are very long. To see a value, catch the exception and print it. When there can be no report
-    one line says so. After a crash make a new app; the old one does not start again.
+    no variables, and ends with status 1. Messages are printed without colours and cut when they are very long. To see a
+    value, catch the exception and print it. When there can be no report one line says so. After a crash make a new app; the old one does not start again.
 
     The token of an ``IntrospectionClient`` is drawn as ``***`` in the app's own panes and in the messages of that report,
     if it has 8 characters or more and a server sends it back whole. It is not hidden in widgets of your own, in what you
@@ -276,9 +276,10 @@ class CantusTUI(App[None]):
         self._queue = self.query_one(QueuePane)
         self._health = self.query_one(HealthPane)
         mask = self._mask()
-        self._sessions._masked = self._tools._masked = self._queue._masked = mask
+        # In two steps, because the checker of types has no common type for both kinds of pane.
+        self._sessions._mask = self._tools._mask = self._queue._mask = mask
         for pane in (self._permissions, self._dataflow, self._inspector, self._health):
-            pane._masked = mask
+            pane._mask = mask
         self._set_status()
         self._start_refresh()
         self.set_interval(self._poll_interval, self._tick)
@@ -447,7 +448,7 @@ class CantusTUI(App[None]):
         has below. ``unless_same_header``: not when the header reads as before.
         """
         session = self._sessions.current_session()
-        header = _header_and_cut(run_id, session, self._inspector._masked)
+        header = _header_and_cut(run_id, session, self._inspector._mask)
         if unless_same_header and header == self._header:
             return
         self._header = None  # until it is drawn
