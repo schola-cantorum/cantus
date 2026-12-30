@@ -910,7 +910,7 @@ SHAPES = {
 }  # fmt: skip
 
 
-def in_time(report: Report, error: BaseException) -> str:
+def in_time(report: Report, error: BaseException, where: str) -> str:
     """The report, if one of three tries takes less than 2 s of the processor: a crowded computer slows that too."""
     took = []
     for _ in range(3):
@@ -919,7 +919,9 @@ def in_time(report: Report, error: BaseException) -> str:
         took.append(time.process_time() - begun)
         if took[-1] < 2:
             return said
-    pytest.fail(f"the report is slow: {took}", pytrace=False)
+        if took[-1] > 10:
+            break
+    pytest.fail(f"the report is slow, {where}: {took}", pytrace=False)
 
 
 @pytest.mark.parametrize("shape", [*SHAPES, "the token"])
@@ -932,7 +934,7 @@ def test_no_text_makes_a_report_slow(shape: str, token: str, report: Report) -> 
     # CSS of 1 MB takes Textual itself long to read.
     makes |= {"notes": lambda text: noted(text, text, text), "a style": lambda text: WHERE["a style"](text[:200_000])}
     for name, make in makes.items():
-        said = in_time(report, make(text))
+        said = in_time(report, make(text), name)
         assert LEFT_OUT not in said and token not in said, name
 
 
@@ -1113,7 +1115,7 @@ def test_the_token_is_masked_in_each_part_of_a_mistake(token_in: str, make: Any,
 def test_a_megabyte_of_css_has_a_report_in_time(report: Report) -> None:
     """Row 18: seconds of the processor, as above."""
     error = sheet("12px", more=".b { color: red; }\n" * 5000 + ".c { color: " + "x" * 900_000 + "; }\n")
-    said = in_time(report, error)
+    said = in_time(report, error, "a sheet")
     assert "Odd.CSS:5001:13" in said
 
 

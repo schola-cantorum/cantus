@@ -1,23 +1,23 @@
-commit v0.7.2-34-gc2b8dd1e5, darwin, Python 3.13.14, textual 8.2.8, rich 14.2.0
+commit v0.7.2-36-ge96981d57, darwin, Python 3.13.14, textual 8.2.8, rich 14.2.0
 
 caught       row 1          no mask for sessions (1 failed, 173 deselected)
-             E AssertionError: assert [['a-t7877f',...addd-b', '1']] == [['a-***-b', ...-***-b', '1']]
+             E AssertionError: assert [['a-t0fb44',...e3b7-b', '1']] == [['a-***-b', ...-***-b', '1']]
 caught       row 1          no mask for tools (1 failed, 173 deselected)
-             E AssertionError: assert [['a-t1df6144...44b59-b', '']] == [['a-***-b', ...a-***-b', '']]
+             E AssertionError: assert [['a-t07a01e1...8d239-b', '']] == [['a-***-b', ...a-***-b', '']]
 caught       row 1          no mask for queue (1 failed, 173 deselected)
-             E AssertionError: assert [['a-teb44a69...15e2-b', '1']] == [['a-***-b', 'a-***-b', '1']]
+             E AssertionError: assert [['a-t2c0b3cd...39c2-b', '1']] == [['a-***-b', 'a-***-b', '1']]
 caught       row 1          no mask for permissions (1 failed, 173 deselected)
-             E AssertionError: assert 'auth_mode: a...5cd517862f5-b' == 'auth_mode: a...utes: a-***-b'
+             E AssertionError: assert 'auth_mode: a...a-tc92d8db4-b' == 'auth_mode: a...utes: a-***-b'
 caught       row 1          no mask for dataflow (1 failed, 173 deselected)
-             E AssertionError: assert 'a-t14422ee9d...22ee9d70fa-b?' == 'a-***-b [a-*...---> a-***-b?'
+             E AssertionError: assert 'a-t4790f8558...f248e62327-b?' == 'a-***-b [a-*...---> a-***-b?'
 caught       row 1          no mask for inspector (1 failed, 173 deselected)
-             E AssertionError: assert 'run a-t2b336...c684af71593-b' == 'run a-***-b ...-b :: a-***-b'
+             E AssertionError: assert 'run a-t4230f...690dc2b4d82-b' == 'run a-***-b ...-b :: a-***-b'
 caught       row 1          no mask for health (1 failed, 173 deselected)
-             E AssertionError: assert 'up · cantus ...d9951786a288…' == 'up · cantus ... auth a-***-b'
+             E AssertionError: assert 'up · cantus ...073ba6bafe8-b' == 'up · cantus ... auth a-***-b'
 caught       row 2          a value is cut first (3 failed, 1 passed, 170 deselected)
-             E AssertionError: assert 'up · cantus ...xxxxxxxxxt34…' == 'up · cantus ...xxxxxxxxx***…'
+             E AssertionError: assert 'up · cantus ...xxxxxxxxxt60…' == 'up · cantus ...xxxxxxxxx***…'
 caught       row 2          an id is cut first (1 failed, 3 passed, 170 deselected)
-             E AssertionError: assert [['xxxxxt35',...xx***y', '1']] == [['xxxxx***',...xx***y', '1']]
+             E AssertionError: assert [['xxxxxtfd',...xx***y', '1']] == [['xxxxx***',...xx***y', '1']]
 caught       row 2          the header compares raw text (1 failed, 173 deselected)
              E + zzzzzzzzzzbefore · completed
 caught       row 2          a detail is cut first (24 failed, 150 deselected)
@@ -35,11 +35,11 @@ caught       row 5          the search starts anew at each character (6 failed, 
 caught       row 5          the pane asks for the whole value (12 failed, 12 passed, 150 deselected)
              E assert "[['?', '?', '?', '?']]" == "[['x', 'aaaa...…', '—', '']]"
 caught       row 6          the whole value is masked first (1 failed, 173 deselected)
-             E assert 5.188 < 1.0
+             E assert 4.243 < 1.0
 caught       row 7          only the plain form in the message of a library (18 failed, 60 passed, 96 deselected)
              E assert not [0, 1, 2, 3, 4, 5, ...]
 caught       row 7          the type in front is masked too (1 failed, 173 deselected)
-             E + where False = <built-in method startswith of str object at 0x109265770>('RemoteProtocolError: ')
+             E + where False = <built-in method startswith of str object at 0x10ad8d290>('RemoteProtocolError: ')
 caught       row 7          `HTTP 401` is masked too (1 failed, 173 deselected)
              E AssertionError: assert '***: ***' == 'HTTP 401: ***'
 caught       row 7          the message of a library is cut first (60 failed, 18 passed, 96 deselected)
@@ -49,7 +49,7 @@ caught       row 8          the shortest form first (2 failed, 4 passed, 168 des
 caught       row 8          no form as in a URL (5 failed, 1 passed, 168 deselected)
              E assert (0 == 2)
 caught       row 9          the app asks for the masked id (1 failed, 173 deselected)
-             E AssertionError: assert '***' == 'tb8949f634b3a4bf3485c8c099'
+             E AssertionError: assert '***' == 't43b2ac974532a54ee0c02c6c8f'
 caught       row 9          masked names are compared for `active` (1 failed, 173 deselected)
              E AssertionError: assert [('***', 'act...*', 'active')] == [('***', 'act..., ('***', '')]
 caught       row 9          the edges are joined by masked ids (1 failed, 173 deselected)
@@ -63,7 +63,7 @@ caught       row 9          Health counts masked words (2 failed, 4 passed, 168 
 caught       row 10         the body is masked (1 failed, 173 deselected)
              E AssertionError: assert FetchResult(o...e, status=200) == FetchResult(o...e, status=200)
 caught       row 11         the mask is for all panes of the process (1 failed, 173 deselected)
-             E AssertionError: assert [['***', 'k', '—']] == [['te536b9b26...a', 'k', '—']]
+             E AssertionError: assert [['***', 'k', '—']] == [['t15fa7b2', 'k', '—']]
 caught       row 11         any `_credential` is taken for ours (1 failed, 4 passed, 169 deselected)
              E AttributeError: 'str' object has no attribute 'mask'
 caught       row 11         the attribute is asked for (1 failed, 4 passed, 169 deselected)
@@ -79,13 +79,13 @@ caught       row 12         the message of a `SyntaxError` is left out (1 failed
 caught       row 12         its line is left out (2 failed, 11 passed, 172 deselected)
              E AssertionError: assert ('***' in '╭─────────────────────────────── Traceback (most recent call last) ────────────────────────────────╮\n│ /private/var/...──────────────
 caught       row 12         causes are left out (2 failed, 11 passed, 172 deselected)
-             E AssertionError: assert ('***' in 'RuntimeError: a t74c0f8ea00ab3fe137e6a1e8 b\n\nThe above exception was the direct cause of the following exception:\n...──────────────
+             E AssertionError: assert ('***' in 'RuntimeError: a t8b86852058f5855d711da8d4 b\n\nThe above exception was the direct cause of the following exception:\n...──────────────
 caught       row 12         members are left out (4 failed, 9 passed, 172 deselected)
              E AssertionError: assert ('***' in '╭─────────────────────────────── Traceback (most recent call last) ────────────────────────────────╮\n│ /private/var/... │\n╰─────────
 caught       row 12         the arrow keeps its column (3 failed, 182 deselected)
              E AssertionError: assert (7 == 10)
 caught       row 12         a message is not escaped (1 failed, 184 deselected)
-             E AssertionError: assert ('[NOTE] \\x1b[31m***\\x07' in ['RuntimeError: t7c7df9e3\x1b[0m8b77c0fa8055d385', 'one', '', 'two three', '', 'The above exception was the direct
+             E AssertionError: assert ('[NOTE] \\x1b[31m***\\x07' in ['RuntimeError: t548a2380\x1b[0m01ca98e48c4f9c18', 'one', '', 'two three', '', 'The above exception was the direct
 caught       row 13         the finished report is masked (3 failed, 182 deselected)
              E AssertionError: assert ('Traceback (most recent call last)' in '╭───────────────────────────────────────────────────────────────────────────────────────────────────────
 caught       row 14         Rich gets a plain string (8 failed, 177 deselected)
@@ -93,9 +93,11 @@ caught       row 14         Rich gets a plain string (8 failed, 177 deselected)
 caught       row 14         the same, for the line of a `SyntaxError` (2 failed, 6 passed, 177 deselected)
              E AssertionError: assert (['copy/tests/tui/test_crash_report.py', 'α 123', 'α 123', 'α 123', 'α 123'] and not ['α 123', 'α 123', 'α 123', 'α 123'])
 caught       row 14         a message is cut first (6 failed, 179 deselected)
-             E assert ('cantus tui:...ow the token' not in '╭──────────...3b5d8a8\n…\n'
+             E assert ('cantus tui:...ow the token' not in '╭──────────...b7b3649\n…\n'
 caught       row 14         a message has no limit (5 failed, 3 passed, 177 deselected)
              E AssertionError: assert (10001 == 10000)
+caught       row 14         a report takes two seconds more (1 failed, 184 deselected)
+             the report is slow: [2.1882849999999996, 2.2177520000000004, 2.2490569999999996]
 caught       row 14         a report has no limit (1 failed, 184 deselected)
              E assert ([10000, 10000... 10000, 10000] == [10000, 10000...00, 10000, 80]
 caught       row 14         each note has a limit of its own (1 failed, 184 deselected)
@@ -135,15 +137,15 @@ caught       row 16         the console reads markup (1 failed, 184 deselected)
 caught       row 16         no bell (1 failed, 184 deselected)
              E assert 0 == 1
 caught       row 17         the mask has the token in an attribute (1 failed, 1 passed, 24 deselected)
-             E assert not ['[\'cc303b69107b3f3528739f38%2B%2F%3D%27%22%5C%2E~\', \'cc303b69107b3f3528739f38%2B%2F%3D%27%22%5C.~\', \'cc303b69107...\\\\\'"\\\\\\\\.~\', \'cc303b69107b3
+             E assert not ['[\'1c15122e95e55f12f02313cb%2B%2F%3D%27%22%5C%2E~\', \'1c15122e95e55f12f02313cb%2B%2F%3D%27%22%5C.~\', \'1c15122e95e...\\\\\'"\\\\\\\\.~\', \'1c15122e95e55
 caught       row 18         a mistake is cut first (1 failed, 184 deselected)
-             E assert ('cantus tui:...ow the token' not in '╭──────────...72\nd2ef5f\n'
+             E assert ('cantus tui:...ow the token' not in '╭──────────...21\n13c81b\n'
 caught       row 18         not masked again without the tags (5 failed, 180 deselected)
-             E assert 'td131f4ce6e2d29d12f04bcca' not in 'Traceback(m...12f04bcca";}'
+             E assert 't7fe44e35491dba5b501565b3' not in 'Traceback(m...b501565b3";}'
 caught       row 18         the tags stay (1 failed, 184 deselected)
              E assert (True and '[' not in 'Invalid val...[/] property'
 caught       row 18         only the first exception is looked at (2 failed, 183 deselected)
-             E AssertionError: assert ('some.py in Odd.CSS:1:13' in 'StylesheetParseError: <textual.css.stylesheet.StylesheetErrors object at 0x10c4b1550>\n\nThe above exception was t
+             E AssertionError: assert ('some.py in Odd.CSS:1:13' in 'StylesheetParseError: <textual.css.stylesheet.StylesheetErrors object at 0x10cf35550>\n\nThe above exception was t
 caught       row 18         a mistake may be cut (2 failed, 3 passed, 180 deselected)
              E assert False
 caught       row 18         the wrong number is left out (2 failed, 3 passed, 180 deselected)
@@ -199,6 +201,7 @@ control      tests/tui/test_crash_report.py -k 'words_of_a_report' (3 passed, 18
 control      tests/tui/test_crash_report.py -k 'look_for_colours' (8 passed, 177 deselected)
 control      tests/tui/test_crash_report.py -k 'across_a_cut' (6 passed, 179 deselected)
 control      tests/tui/test_crash_report.py -k '10000_characters' (8 passed, 177 deselected)
+control      tests/tui/test_crash_report.py -k 'slow and digits' (1 passed, 184 deselected)
 control      tests/tui/test_crash_report.py -k '50000_characters' (1 passed, 184 deselected)
 control      tests/tui/test_crash_report.py -k 'notes_of_an_exception' (1 passed, 184 deselected)
 control      tests/tui/test_crash_report.py -k 'empty_notes' (1 passed, 184 deselected)
@@ -231,4 +234,4 @@ control      tests/tui/test_no_token_over_http.py -k 'without_the_argument and C
 control      tests/tui/test_no_token_over_http.py -k 'without_the_argument and run_tui' (4 passed, 432 deselected)
 control      tests/tui/test_no_token_over_http.py -k 'without_the_argument' (12 passed, 424 deselected)
 
-86 of 86 caught, 56 of 56 controls pass
+87 of 87 caught, 57 of 57 controls pass
