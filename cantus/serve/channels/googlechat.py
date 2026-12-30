@@ -76,9 +76,9 @@ _GRPC_PROXY_CANNOT_BE_USED = (
 )
 # `http://`, a login that ends at the last `@`, a host, and a port if there is one, which gRPC
 # reads with white space around it. A path is ignored by gRPC. Not taken as an address:
-# - white space or a `%` in the host, or brackets around no IP address: gRPC finds no such host,
-#   and it is mostly a login without one;
-# - a port of more than five digits: gRPC would take zeros in front, but it is rather a password;
+# - white space or a `%` in the host, or brackets around no IP address: it is mostly a login without
+#   a host, and gRPC finds none. A valid escape such as `127%2E0.0.1` did work (grpcio 1.86.1);
+# - a port of more than five digits: it is rather a password. Zeros in front did work there too;
 # - an `@` in the path, which means that the login before it has a raw `/`;
 # - a query or a fragment: gRPC refuses some, and they are mostly a `?` or `#` in a password.
 _GRPC_PROXY_ADDRESS = re.compile(
@@ -92,8 +92,8 @@ def _grpc_cannot_use_the_proxy() -> bool:
     """Whether a proxy is set that gRPC cannot use.
 
     When it cannot read the address, gRPC connects without the proxy and can write the address,
-    with the password, to stderr. When only the host or the port is wrong, each try fails with an
-    error that can name the login.
+    with the password, to stderr. When only the host or the port is wrong, each try mostly
+    fails with an error that can name the login. A few of these addresses did work: see above.
     """
     address = next(
         (os.environ[name] for name in _GRPC_PROXY_VARIABLES if name in os.environ), ""

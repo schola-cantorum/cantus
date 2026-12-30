@@ -105,4 +105,4 @@ TARGET=testpypi, tag v0.7.2:
   status 0
 ```
 
-Not run on GitHub: a run by hand with the target `pypi` waits for a word of the user. Until then, or until the next release, no run on GitHub has shown the job.
+Run on GitHub on 2026-12-29, with the user's approval: run 52480328540 on `9ec04de`, a branch, target `pypi`. `version` failed as it should, and `publish` was skipped. Not shown on GitHub: a run on a tag that goes through. [Corrected on 2026-12-30 by T-0099; the old sentence said that no run had shown the job.]

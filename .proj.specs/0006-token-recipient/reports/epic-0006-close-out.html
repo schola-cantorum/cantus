@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Epic 0006 收尾報告：token 送到哪裡</title><style>
+:root{--bg:#fbfcfd;--fg:#1a1f24;--mut:#59636e;--line:#d3dae0;--head:#e9eff4;--acc:#1f5f8b;--ok:#1c6743;--warn:#805300}
+@media (prefers-color-scheme:dark){:root{--bg:#14181c;--fg:#e4e8ec;--mut:#9ba6b0;--line:#313a42;--head:#1d2329;--acc:#8cc4ea;--ok:#82d0a5;--warn:#e2b662}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.8 -apple-system,"Segoe UI","PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:40px 20px 96px}h1{font-size:1.85rem;line-height:1.35;margin:0}h2{font-size:1.25rem;line-height:1.4;margin:3rem 0 .7rem}
+p,li{max-width:42em}.mut{color:var(--mut);font-size:.92rem}.answer{margin:1.8rem 0;padding:1.1rem 0;border-top:3px solid var(--acc);border-bottom:1px solid var(--line);font-size:1.1rem}
+.answer p{margin:.3rem 0}.wrap{overflow-x:auto;margin:1rem 0}table{border-collapse:collapse;width:100%;min-width:860px;font-size:.87rem;line-height:1.6}
+th,td{padding:9px 12px 9px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;min-width:6.5em;overflow-wrap:anywhere}th{color:var(--mut);font-weight:600;border-bottom:2px solid var(--line)}
+td.n{font-weight:600;min-width:4.6em}td.ok{color:var(--ok)}td.warn{color:var(--warn)}td.bad{color:var(--acc);font-weight:600}
+code{font:.87em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--head);padding:.08em .3em}li{margin:.35em 0}
+@media (max-width:640px){main{padding:24px 16px 64px}h1{font-size:1.5rem}}a{color:var(--acc)}</style></head><body><main>
+<h1>Epic 0006「cantus tui 的 token 送到哪裡」收尾報告</h1>
+<p class="mut">2026-12-30，以 <code>main</code> 的 <code>2b0fbbe</code> 為準。票 T-0085 到 T-0089；收尾是 T-0099。沒有寫資料夾的路徑，都在 <code>.proj.specs/0006-token-recipient/</code> 底下。</p>
+<div class="answer"><p><b>這個 epic 交付了 spec 要求的內容，但還不能關閉：有六種剩下的風險要你決定。</b></p>
+<p>17 條驗收條件中，4 條已驗證，13 條已驗證但有限制。沒有找到嚴重的問題。六種風險的建議是：四種先寫進頁面再接受，兩種直接接受。</p></div>
+<h2>這份報告要回答什麼</h2><p>學生和老師得到了什麼、證據在哪裡、能不能關閉。依規定，跨越信任邊界的風險，要開票或由你逐項接受，epic 才能關閉。</p>
+<h2>學生和老師得到了什麼</h2><ul><li><b>token 不會悄悄送到別台電腦。</b> 網址是 <code>http://</code> 又連到別台電腦時，要自己加旗標才會送出。</li>
+<li><b>連自己電腦上的 server 時，不必擔心 proxy。</b> 不用再設定 <code>NO_PROXY</code>。</li>
+<li><b><code>localhost</code> 不會先連到 <code>[::1]</code> 上的程式。</b> 先連 <code>127.0.0.1</code>，被拒絕才連 <code>[::1]</code>。</li>
+<li><b>server 把 token 送回來時，畫面和錯誤報告顯示 <code>***</code>。</b> token 要有至少 8 個字元，而且原樣送回來；太短、被拆開或換過編碼的仍看得到。</li>
+<li><b>錯誤報告可以比較放心地分享。</b> 不再印出變數；但程式碼行不會遮住，分享前還是要看過。</li>
+<li><b>一份升級指南。</b> 21 個條目，寫出每項改變和該怎麼做。這些都還沒有發佈到 PyPI。</li>
+</ul>
+<h2>要你決定的六種風險</h2><p>都來自同一個原因：TUI 只認得網址，認不出後面是不是你的 server。拿到 token 的人，可以執行 server 上的每一個 tool。</p><p class="mut">port 是一台電腦上的門牌號碼，同一時間只能有一個程式佔用。旗標是 <code>--allow-token-over-http</code>。proxy 是有些學校或公司用來轉送連線的電腦。<code>[::1]</code> 是自己電腦的另一個位址。</p><div class=wrap tabindex=0><table><thead><tr><th scope=col>編號</th><th scope=col>什麼時候會發生</th><th scope=col>誰會拿到 token</th><th scope=col>建議</th></tr></thead><tbody><tr><td class="n">N1</td><td class="">加了旗標看教室的 server，server 關掉後，別台電腦拿到同一個 IP，而 TUI 還開著</td><td class="">那台電腦上，在同一個 port 等著的程式</td><td class="">寫進頁面，然後接受</td></tr>
+<tr><td class="n">N2</td><td class="">照頁面的建議用 <code>ssh -L</code>，但遠端電腦有別人在用，或 <code>ssh</code> 斷線</td><td class="">佔住 port 的程式</td><td class="">寫進頁面，然後接受</td></tr>
+<tr><td class="n">N3</td><td class="">重新啟動 bot 時，TUI 還開著</td><td class="">在那一瞬間搶到 port 的程式</td><td class="">在三個 bot 頁面加一句，然後接受</td></tr>
+<tr><td class="n">N4</td><td class="">在 Windows 上，有人故意讓 server 忙到拒絕連線，而你用 <code>localhost</code> 啟動 TUI</td><td class=""><code>[::1]</code> 上的程式</td><td class="">改一句話，然後接受</td></tr>
+<tr><td class="n">N5</td><td class="">連線經過會解開 <code>https://</code> 的 proxy，而 cantus 信任它的憑證</td><td class="">那個 proxy</td><td class="">接受；頁面已經有寫</td></tr>
+<tr><td class="n">N6</td><td class="">token 直接寫在程式裡，又分享當掉時的錯誤報告</td><td class="">看到報告的人</td><td class="">接受；頁面已經有寫</td></tr>
+</tbody></table></div>
+<h2>驗收條件逐條狀態</h2><p class="mut">「內容」是摘要，原文在 <code>spec.en.md</code>。「有限制」表示有一部分只有自動測試，或在某個環境沒有執行。</p><div class=wrap tabindex=0><table><thead><tr><th scope=col>AC</th><th scope=col>內容</th><th scope=col>狀態</th><th scope=col>票</th><th scope=col>證據</th><th scope=col>限制</th></tr></thead><tbody><tr><td class="n">AC-01</td><td class="">連自己電腦上的 server 不經過 proxy</td><td class="warn">已驗證（有限制）</td><td class="">T-0086（#152）</td><td class=""><code>tests/tui/test_which_server.py</code>；完整執行的 <code>k2-*</code></td><td class="">系統的 proxy 設定是用替代的函式測的</td></tr>
+<tr><td class="n">AC-02</td><td class=""><code>localhost</code> 先連 <code>127.0.0.1</code>，被拒絕才連 <code>[::1]</code></td><td class="warn">已驗證（有限制）</td><td class="">T-0086</td><td class=""><code>test_which_server.py</code>；<code>k3-*</code></td><td class="">取消、多個請求同時進行等情況只有自動測試</td></tr>
+<tr><td class="n">AC-03</td><td class="">沒加旗標，token 不經由 <code>http://</code> 送到別台電腦</td><td class="warn">已驗證（有限制）</td><td class="">T-0087（#153）</td><td class=""><code>test_no_token_over_http.py</code>；<code>j3-*</code>、<code>j6-*</code></td><td class="">TR-20 的 IPv6 與特殊主機只有自動測試；完整執行裡，別台電腦的案例只在 Linux 執行</td></tr>
+<tr><td class="n">AC-04</td><td class="">加了旗標，或不需要旗標時，照常連線</td><td class="warn">已驗證（有限制）</td><td class="">T-0087</td><td class="">同上</td><td class="">TR-23、24、27、28、69 只有自動測試；完整執行裡，別台電腦的案例只在 Linux 執行</td></tr>
+<tr><td class="n">AC-05</td><td class="">client 一直使用建立時的 token</td><td class="warn">已驗證（有限制）</td><td class="">T-0085（#148）</td><td class=""><code>test_token_kept.py</code>；<code>k5-*</code></td><td class="">TR-31、33、34、35、64 只有自動測試</td></tr>
+<tr><td class="n">AC-06</td><td class="">錯誤報告沒有變數，<code>repr</code> 沒有 token</td><td class="warn">已驗證（有限制）</td><td class="">T-0085、T-0088</td><td class=""><code>test_crash_report.py</code>、<code>test_crash.py</code>；<code>k7-crash-*</code></td><td class="">TR-39、TR-53、TR-55 到 TR-58 只有自動測試；以後的 Textual 可能不同</td></tr>
+<tr><td class="n">AC-07</td><td class="">七個 pane 與 <code>error</code> 遮住 token</td><td class="ok">已驗證</td><td class="">T-0088（#155）</td><td class=""><code>test_masked.py</code>；<code>k7-*</code></td><td class="">-</td></tr>
+<tr><td class="n">AC-08</td><td class="">錯誤報告裡的訊息遮住 token</td><td class="warn">已驗證（有限制）</td><td class="">T-0088</td><td class=""><code>test_crash_report.py</code>；<code>k7-crash-*</code></td><td class="">套件先截短文字時，可能留下一部分</td></tr>
+<tr><td class="n">AC-09</td><td class="">遮罩只影響顯示，不影響運作</td><td class="warn">已驗證（有限制）</td><td class="">T-0088</td><td class=""><code>test_masked.py</code>；<code>k7-*</code></td><td class="">TR-49、50 只有自動測試</td></tr>
+<tr><td class="n">AC-10</td><td class="">頁面說的和程式一致，中英文都有</td><td class="warn">已驗證（有限制）</td><td class="">每一張票</td><td class=""><code>tests/docs/test_tui_page.py</code>；審查者讀過</td><td class="">收尾時發現 N1 到 N3 的提醒還沒寫進頁面</td></tr>
+<tr><td class="n">AC-11</td><td class="">不認得的 <code>auth_mode</code> 會被拒絕</td><td class="ok">已驗證</td><td class="">T-0087</td><td class=""><code>test_no_token_over_http.py</code>；<code>t77-unknown-auth-mode</code></td><td class="">-</td></tr>
+<tr><td class="n">AC-12</td><td class="">網址裡的帳號密碼不能和 bearer token 一起用</td><td class="ok">已驗證</td><td class="">T-0087</td><td class="">同上；<code>t77-login-*</code></td><td class="">-</td></tr>
+<tr><td class="n">AC-13</td><td class="">其他選項和 0.7.2 一樣</td><td class="warn">已驗證（有限制）</td><td class="">T-0087</td><td class=""><code>test_no_token_over_http.py</code>、<code>test_cli_tui.py</code></td><td class="">只有自動測試</td></tr>
+<tr><td class="n">AC-14</td><td class="">CHANGELOG 與升級指南寫出每一項改變</td><td class="ok">已驗證</td><td class="">T-0089（#156）</td><td class=""><code>tests/docs/test_release_records.py</code>；728 個 mutation</td><td class="">-</td></tr>
+<tr><td class="n">AC-15</td><td class="">同一個 build 跑完所有案例</td><td class="warn">已驗證（有限制）</td><td class="">T-0089</td><td class=""><code>reports/T-0089/stage8.txt</code>：Linux 66 個，macOS 三個 Python 各 56 個</td><td class="">Linux 只有 arm64</td></tr>
+<tr><td class="n">AC-16</td><td class="">在 Windows 上測試 client</td><td class="warn">已驗證（有限制）</td><td class="">T-0086、T-0089</td><td class="">CI run 52494537828：2.047 秒與 2.031 秒</td><td class="">只測 client，沒有測 <code>cantus tui</code> 指令</td></tr>
+<tr><td class="n">AC-17</td><td class="">四個入口的錯誤方式一致</td><td class="warn">已驗證（有限制）</td><td class="">T-0087</td><td class=""><code>test_crash.py</code>、<code>test_no_token_over_http.py</code></td><td class="">在 Windows 上沒有執行 <code>cantus tui</code></td></tr>
+</tbody></table></div>
+<h2>結論怎麼來的</h2><ul><li>每張票先寫測試計畫，由委員會審定，再實作；每張票都有兩種審查和一次安全審查。</li>
+<li>最後把四張票放進同一個 build，在四個環境跑完所有案例，並用 0.7.2 當對照組，確認測試真的抓得到問題。</li>
+<li>收尾時由一位沒有參與這個 epic 的審查者，把所有小問題重新組合，看能不能串成大問題；能在一台電腦上試的，都實際執行過。</li>
+<li>組合出六種新的或變寬的情況，沒有一種嚴重，但先前你接受的文字沒有涵蓋它們，所以要再問你。</li>
+</ul>
+<h2>代價</h2><ul><li><b>老師要改指令。</b> 用 <code>http://</code> 看教室的 server，要加 <code>--allow-token-over-http</code>。</li>
+<li><b>故意讓 proxy 經手自己電腦的做法不能用了</b>，例如 <code>ssh -D</code>。</li>
+<li><b>在 Windows 上，<code>localhost</code> 比較慢。</b> 沒有 server 時，刷新一次約 8 秒，以前約 4.5 秒。</li>
+<li><b>紀錄很多。</b> 產品程式增加 706 行，紀錄、頁面和量測約 10,300 行；修正的複查有 21 輪。五個改進提案在 <code>review/retrospective.md</code>。</li>
+</ul>
+<h2>證據表</h2><div class=wrap tabindex=0><table><thead><tr><th scope=col>主張</th><th scope=col>等級</th><th scope=col>來源</th></tr></thead><tbody><tr><td class="n">四張程式票與文件票都已合入，27 張相關的票都是 <code>done</code></td><td class="ok">已驗證</td><td class=""><code>gh pr list</code>（#132 到 #156，25 個 PR）與 <code>.proj.tickets/</code>，2026-12-30</td></tr>
+<tr><td class="n">同一個 build 的所有案例通過，0.7.2 的對照組剛好只有該失敗的失敗</td><td class="ok">已驗證</td><td class=""><code>reports/T-0089/stage8.txt</code>，在 <code>c129297fd</code></td></tr>
+<tr><td class="n">整套測試通過：6749 passed、12 skipped</td><td class="ok">已驗證</td><td class="">同一檔案；在 <code>ce1a38c</code>，之後只改了文字、紀錄與 <code>tests/docs</code></td></tr>
+<tr><td class="n">合入前的最後一次 CI：18 項全綠</td><td class="ok">已驗證</td><td class=""><code>gh pr checks 156</code></td></tr>
+<tr><td class="n">N2、N3、N5、N6 會發生</td><td class="ok">已驗證</td><td class=""><code>reports/close-out/chains.txt</code>，在一台 Mac 上執行，用替代的程式；N3 只執行了 client 那一半</td></tr>
+<tr><td class="n">N1：別台電腦拿到同一個 IP 之後，會收到 token</td><td class="warn">推論</td><td class="">由同一個檔案推得：同一個位址換了程式，client 仍會送出。沒有用兩台電腦試過</td></tr>
+<tr><td class="n">Windows 上刷新一次約 8 秒，以前約 4.5 秒</td><td class="ok">已驗證</td><td class="">T-0086 的票，「To name when the merge is asked for」；在 GitHub 的 Windows 上量的</td></tr>
+<tr><td class="n">升級指南有 21 個條目</td><td class="ok">已驗證</td><td class=""><code>docs/migrations/MIGRATION_v0.7.2_to_v0.7.3.md</code> 的索引</td></tr>
+<tr><td class="n">N4 會在 Windows 上發生</td><td class="warn">推論</td><td class="">由 <code>reports/T-0086/probes/runners.txt</code>（佇列滿了會拒絕連線）推得，沒有執行</td></tr>
+<tr><td class="n">N3 的空檔有多常被搶到</td><td class="warn">推論</td><td class="">沒有量過；只知道搶到就會收到 token</td></tr>
+<tr><td class="n">網址完全沒有主機時，proxy 收不到帳號密碼</td><td class="ok">已驗證</td><td class=""><code>reports/T-0089/login_without_host.txt</code></td></tr>
+<tr><td class="n">21 輪修正複查、62 個安全候選、952 個 mutation</td><td class="ok">已驗證</td><td class=""><code>review/retrospective.md</code>；由一位沒有參與的 agent 從紀錄統計</td></tr>
+<tr><td class="n">修正帶來的新錯誤至少 13 個</td><td class="warn">推論</td><td class="">同上；紀錄明說的只有 3 個</td></tr>
+<tr><td class="n">產品程式增加 706 行，測試 4,350 行，其他約 10,300 行</td><td class="ok">已驗證</td><td class=""><code>gh pr view</code>，#148、#152、#153、#155、#156</td></tr>
+</tbody></table></div>
+<h2>這份報告沒有主張的事</h2><ul><li>沒有說 <code>cantus tui</code> 指令在 Windows 上驗證過；只測了 client。x86_64 的 Linux、真的 proxy 產品、兩台真的電腦、系統真正的 proxy 設定，也都沒有執行。</li>
+<li>沒有說 0.7.3 可以發佈；發佈有自己的檢查。</li>
+<li>沒有檢查 <code>cantus serve</code> 和 channel 本身的安全；只看它們和 token 的關係。</li>
+</ul>
+<h2>請你決定</h2><p><b>N1 到 N4 開一張只改文字的票、寫進頁面後接受，N5 和 N6 直接接受，這樣可以嗎？</b></p><p>另外，課堂上會有人用 <code>ssh</code> 連到多人共用的電腦嗎？如果會，N2 要當成更重要的問題處理。你回答之後，epic 就可以關閉；改文字的票在 0.7.3 發佈前完成。</p></main></body></html>

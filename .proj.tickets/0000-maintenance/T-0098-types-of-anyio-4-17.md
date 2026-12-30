@@ -2,7 +2,7 @@
 id: T-0098
 title: mypy rejects cantus/tui/_tls.py with anyio 4.17
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: []
 lightweight_reason: Changes comments and one docstring in cantus/tui/_tls.py; the code is the same (the syntax trees were compared). Neither the runtime behaviour of cantus/ nor its public API changes. No test, workflow, dependency or guard-script change.
 ---
@@ -53,3 +53,4 @@ CI 每次都裝最新版的套件。`anyio` 4.17.0 不再支援 Python 3.10，�
 
 - Stage 6 (2026-12-30): one `harness-reviewer` read a first form of the change, on both axes. No finding on the behaviour. Its five findings are taken: the cause was described wrongly (medium; checked with `--python-version 3.12`), a smaller
   form that leaves the code alone, the docstring that names the versions tried, and two sentences of this ticket. The form that is committed was not reviewed again. Stage 7 does not run: no workflow, dependency or guard script changes.
+- 2026-12-30: merged as `2326178` (#154), 30 checks green, `ruff + mypy` among them. Set to `done` by T-0099, because #154 left it at `review`.
