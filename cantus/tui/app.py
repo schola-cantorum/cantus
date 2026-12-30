@@ -517,7 +517,7 @@ class CantusTUI(App[None]):
     def _fatal_error(self) -> None:
         """Textual calls this, in the handler of an exception that nobody caught, and would print its variables."""
         self.bell()
-        made = _crash.report(self.console)
+        made = _crash.report(self.console, self._mask())
         self._allow(made)
         # Not ``self.exit``: a subclass may have replaced it, and ours is for a user who leaves.
         App.exit(self, self.return_value, 1, made)

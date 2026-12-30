@@ -259,7 +259,7 @@ def _raise_if(wrong: bool) -> None:
 
 
 def _is_this_machine(host: str) -> bool:
-    """Whether ``host``, as httpx reads it from a URL, is this computer: ``localhost`` or a loopback address.
+    """Whether ``host``, as httpx looks it up, is this computer: ``localhost`` or a loopback address.
 
     The rule of ``cantus serve``, written again because that module needs the ``serve`` extra. One difference: an
     address with a zone is another computer. No name is looked up, because the answer can change.
@@ -452,10 +452,13 @@ class IntrospectionClient:
         if not 0 <= (url.port or 0) <= 65535:
             raise httpx.InvalidURL("")
         web = url.scheme in ("http", "https")
-        self._nowhere = web and not url.host and bool(self._credential.headers())
+        # Not ``url.host``: there a name that begins with ``xn--`` is decoded, and with an old version of the package
+        # idna it can read as 127.0.0.1. The raw one is what is looked up.
+        host = url.raw_host.decode("ascii")
+        self._nowhere = web and not host and bool(self._credential.headers())
         # No proxy setting is asked for then, so a broken one does not matter, and no proxy gets the token.
-        self._direct = self._nowhere or (web and _is_this_machine(url.host))
-        self._localhost = web and url.host == "localhost"
+        self._direct = self._nowhere or (web and _is_this_machine(host))
+        self._localhost = web and host == "localhost"
         if not self._credential.headers():
             return set()
         login = self._auth_mode == "bearer" and bool(url.username or url.password)

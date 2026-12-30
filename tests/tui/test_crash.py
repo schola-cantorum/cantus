@@ -109,6 +109,7 @@ import os, ssl, sys
 import pytest
 from rich.console import Console
 from textual.app import App
+from cantus.tui._text import NO_MASK
 from cantus.tui.app import CantusTUI, _over
 from cantus.tui.client import IntrospectionClient
 from tests.tui.leaks import Secrets
@@ -119,6 +120,8 @@ error = (carrying if "PROBE_CARRYING" in os.environ else plain)(secrets)
 patch = pytest.MonkeyPatch()
 if "PROBE_CONTROL" in os.environ:
     switched_off(patch)
+if "PROBE_UNMASKED" in os.environ:
+    patch.setattr(CantusTUI, "_mask", lambda self: NO_MASK)
 if point in BUILDING:
     BUILDING[point](patch, error)
 async def idle(app):  # so that it is always the same request that fails
@@ -244,10 +247,13 @@ def test_the_report_does_not_depend_on_any_secret(point: str, crashes: Crashes) 
 
 
 def test_without_the_replacement_it_does(crashes: Crashes) -> None:
-    """The control of T-0085, row 10: the same exception, let out by the client."""
-    one, other = crashes.pair("sending", PROBE_CONTROL="1")
+    """The control of T-0085, row 10: the same exception, let out by the client. The report still masks the token then
+    (T-0088), but no login and not a token of one character."""
+    one, other = crashes.pair("sending", PROBE_CONTROL="1", PROBE_UNMASKED="1")
     assert one.err != other.err and other.found >= {"token", "user", "password"}
     assert other.out.split() == ["1"]
+    one, other = crashes.pair("sending", PROBE_CONTROL="1")
+    assert one.err != other.err and other.found == {"user", "password"} and "***" in other.err
 
 
 BAD_TOKEN = """
