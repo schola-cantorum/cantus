@@ -97,4 +97,4 @@ The coordinating session had #156 checked by two fresh readers at `bd16b48`. No 
 | H-5 | Which httpx ran on which version | fixed, above |
 | H-6 | This review was not recorded, and the count was four | fixed |
 
-**Sixth**, on the fixes of the fifth: its result is below. The user is told the count: six.
+**Sixth**, on `11259df`, the fixes of the fifth: right, no P0, no P1. One P2: the new condition on the password has no test. Fixed with the reviewer's three strings and proven by the mutations; not reviewed again. The user is told the count: six.

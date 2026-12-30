@@ -309,7 +309,7 @@ RISKS_0_7_3 = {
         "the flag": ["**The flag.** With `--allow-token-over-http` everyone on the way can read the token", "run every tool", "Nothing on the screen says that the flag is on"],
         "a proxy that opens https": ["**A proxy that opens `https://`.**", "can read the token over `https://` too"],
         "a mistyped login": ["**A mistyped login.**", "the token goes to a computer with that name"],
-        "a login without a token": ["**A login without a token.**", "No flag is needed for that", "as in `http://user:12345`, a proxy still gets the name and the password"],
+        "a login without a token": ["**A login without a token.**", "No flag is needed for that", "the password is a number that can be a port, as in `http://user:12345`, a proxy still gets the name and the password"],
         "not verified": ["was not run on Windows", "Linux on x86_64", "a real proxy product", "two real computers", "the real proxy settings", "automatic tests only"],
         # The other risks that the user accepted by name on 2026-12-30.
         "a cancelled request": ["A request is cancelled in the moment in which it connects"],
