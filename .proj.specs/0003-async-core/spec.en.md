@@ -1,11 +1,11 @@
 # Spec: the async core
 
 - Epic: `0003-async-core`
-- Status: revised after review round 1 (`review/round-1.md`), for round 2
+- Status: **paused, not approved for tickets** (2026-12-31, `README.md`). Passed review round 2; the epic was split afterwards, and parts of this spec moved to epic `0007-loop-that-works`
 - Source of truth for rows, terms, shapes and texts: `traceability.md`
 - Requirement: `requirement.md`; its first section, of 2026-12-31, wins over the rest
 - Baseline: `main` `6293b0a5`, whose `cantus/` is that of 0.7.3; changes are described against 0.7.3
-- Release: v0.8.0, published in a school holiday (user, 2026-12-31), through the gate of ADR-0013
+- Release: written for v0.8.0; since the split planned as v0.9.0, in a school holiday (user, 2026-12-31), through the gate of ADR-0013
 
 ## Problem Statement
 

@@ -1,5 +1,7 @@
 # Traceability: the async core
 
+> **2026-12-31: paused, not approved for tickets** (`README.md`). Sections 3.5 to 3.7 and 4 moved to epic `0007-loop-that-works`.
+
 The single source of truth of this epic. `spec.en.md` is derived from it; every row reaches an acceptance criterion (AC). Where the two
 disagree, fix this file first. Decisions: `requirement.md` (its first section wins), `reports/user-questions.md`, ADR-0015, ADR-0016.
 Facts marked *P* were run in `reports/prototype-loop/` (macOS; Python 3.12 to 3.14 unless its files say otherwise). "As in 0.7.3" is always checked by the same test on 0.7.3.

@@ -1,18 +1,18 @@
 ---
 synced_from: spec.en.md
-synced_from_sha: 51a75b1b40c4fb950521dfb1f70f0c84085c6b64
+synced_from_sha: 1a441ddb9971776238d166382d6c3b540c27aeaa
 ---
 
 # 規格：async core
 
-> **2026-12-31：** 規格在第二輪審查後凍結。`ticket-rules.md` 第 2 節與本檔不同的地方，以 `ticket-rules.md` 為準。**目前的建議是把這個 epic 拆成兩個（`ticket-rules.md` 第 4 節），由使用者決定；在那之前不會動程式。** 讀的時候請特別留意：B12 已取消；學生在 `_dispatch_tool` 裡的檢查改用新的 `allow_tool`；`MLXChatModel` 依結束的 token 停止，不裁切文字。
+> **2026-12-31：** 規格在第二輪審查後凍結。`ticket-rules.md` 第 2 節與本檔不同的地方，以 `ticket-rules.md` 為準。**使用者已決定把這個 epic 拆成兩個；本文是紀錄。** 讀的時候請特別留意：B12 已取消；學生在 `_dispatch_tool` 裡的檢查改用新的 `allow_tool`；`MLXChatModel` 依結束的 token 停止，不裁切文字。
 
 - Epic：`0003-async-core`
-- 狀態：依第一輪審查（`review/round-1.md`）修訂，送第二輪
+- 狀態：**已暫停，不能據此開票**（2026-12-31，見 `README.md`）。通過第二輪審查後，這個 epic 拆成兩個，部分內容移到 epic `0007-loop-that-works`
 - 各列、名詞、介面形狀與訊息文字，以 `traceability.md` 為準
 - 需求：`requirement.md`，其中 2026-12-31 的第一節優先於其他部分
 - 比較基準：`main` 的 `6293b0a5`，其中 `cantus/` 就是 0.7.3；以下的改變都是和 0.7.3 相比
-- 發佈：v0.8.0，在寒暑假發佈（使用者，2026-12-31），並通過 ADR-0013 的發版檢查
+- 發佈：本文以 v0.8.0 撰寫；拆分後預計為 v0.9.0，在寒暑假發佈（使用者，2026-12-31），並通過 ADR-0013 的發版檢查
 
 ## 問題
 

@@ -1,5 +1,7 @@
 # Epic 0003 — async core: converged requirement (stage 1)
 
+> **Later on 2026-12-31 the epic was split and paused: `README.md`.** This file is the requirement of the whole as it was before.
+
 ## Changes since 2026-12-05 (written 2026-12-31; wins over everything below)
 
 **The user's words.** Relayed by the coordinating session on 2026-12-31. The question was shown below a table of the scope: async core with

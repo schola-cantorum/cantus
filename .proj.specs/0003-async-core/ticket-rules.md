@@ -1,6 +1,6 @@
 # Epic 0003: rules for its tickets
 
-Every ticket of this epic reads this file first. Section 2 changes the frozen spec (`ad1fe33e`) and wins over it. **Status 2026-12-31: not to be built from.** The user has decided Q4, Q5 and Q8 of section 1. A fresh agent then attacked section 2 (`review/ticket-rules-attack.md`: 0 P0, 10 P1, 23 P2). Its findings are **open**, listed in section 5, and not worked into the rules, because the recommendation is now to split the epic (section 4).
+Every ticket of this epic reads this file first. Section 2 changes the frozen spec (`ad1fe33e`) and wins over it. **Status 2026-12-31: a record, not to be built from.** A fresh agent attacked section 2 (`review/ticket-rules-attack.md`: 0 P0, 10 P1, 23 P2); its findings are open. The user then split the epic (「拆」). Rules 7, 8, 10 to 13, 15 and 17 to 19 are material for epic `0007-loop-that-works`, rules 1 to 6 and 9 for this one when it resumes (`README.md`). Section 3 has lapsed.
 
 ## 1. Decisions of the user
 
@@ -14,7 +14,7 @@ Every ticket of this epic reads this file first. Section 2 changes the frozen sp
 | Q6 | After `pre_hook` only changed values are validated | replaces "validated again"; the inside of an instance is not checked | open |
 | Q7 | The Charter's sentences on Gemma and Colab are marked as deferred | none for the program; the way is rule 19 | open |
 | Q8 | Qwen3 1.7B on this computer until the epic's last check | 984 MB | **yes**, 2026-12-31 |
-| Q9 | One epic with 29 P1 after round 2? | section 4: **the advice is to split** | open |
+| Q9 | One epic with 29 P1 after round 2? | section 4 | **split**, 2026-12-31 |
 | Q10 | All breaking changes: B1 to B17 of the spec without B12, and those of rule 13 | old code has to change | open |
 | Q11 | The rules marked *deviates* | each says what it lets through | open |
 | Q12 | Which holiday, and what happens to 0.7.3 until then | from ticket A on `main` needs Python 3.12. A repair of 0.7.3 then needs a branch from the tag `v0.7.3` | open |
@@ -59,7 +59,7 @@ Every ticket of this epic reads this file first. Section 2 changes the frozen sp
 19. **Records.** *Clarifies.* ADR-0017 gets a note that the Gemma epic of its list has no trigger while Colab is deferred. The Charter is changed through `/grill-with-docs`; the user's words of 2026-12-27 are the content (Q7). OQ-010's resolution points to rule 7, OQ-022 is closed. Pages and errors say "event loop" for the one of asyncio. The guide says that Pydantic AI raises where cantus ends the run, and that
     `generate(str)` drops roles only for now. ADR-0016 says that no seed is set on MLX's thread.
 
-## 3. Cut of the whole epic (only if the user does not split it)
+## 3. Cut of the whole epic (lapsed with the split)
 
 Nine tickets, one above "about 8", so in two batches. Ids from T-0104 on are given when the user has approved. Each brings its pages, its lines of the guide and its stage 8.
 
@@ -79,7 +79,7 @@ Nine tickets, one above "about 8", so in two batches. Ids from T-0104 on are giv
 
 Every P2 of round 2 goes by its id into the ticket that has its row; the ticket files list them.
 
-## 4. One epic? (Q9): the advice is to split
+## 4. One epic? (Q9): the advice was to split; the user did
 
 Before the attack this section said: one epic, unless a fresh agent finds several new faults of behaviour in the rules of the runner; then the runner becomes an epic of its own. It found five P1 there (rules 1 to 6), on top of about 16 of round 2's 29. Each round of repairs has brought new ones. The condition is met.
 

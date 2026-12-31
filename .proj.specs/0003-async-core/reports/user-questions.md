@@ -23,3 +23,17 @@ Before it, about 1, the coordinating session had said in substance (its words in
 Answer: 「都照建議」
 
 **Known since: "two more cases" was too few.** Every reply that holds nothing but the page's object, with closed thinking or a code fence around it, is a call now (`../ticket-rules.md`, rule 11). Passed on to the coordinating session on the same day; whether the user has been told is not recorded here.
+
+## 2026-12-31, the split
+
+Asked and answered in the coordinating session, relayed by it. **The question is here in substance only:** that session passed on what its message named, not the wording; the wording is in its conversation. It named:
+
+- the split as in `../ticket-rules.md`, section 4: a first epic for v0.8.0 (prompt and reading rule, replaceable prompt, validated objects, `max_retries`, `allow_tool`, Python 3.12, about 6 tickets) and a second one (background loop, `arun()`, async Tools, about 4 or 5);
+- the reason: each round of repairs of the async core brought new faults;
+- the cost: two upgrades with breaking changes, bots wait for the second, the first needs a short spec and a review of its own;
+- that the sentence about `allow_tool`, that nothing can change the arguments after the check, was wrong, and that `allow_tool` is asked again with the new spec;
+- that the trial missed its mark in the questions with two Tools: 1 of 4, 2 needed, the same with 1,024 tokens.
+
+Answer: 「拆」
+
+The names `0007-loop-that-works` and `0003-async-core`, the versions v0.8.0 and v0.9.0 and the order 0007, 0003, 0004 were given by the coordinating session on the same day; it says that the user confirmed the order.
