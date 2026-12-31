@@ -37,9 +37,10 @@ None of this has been measured here; revisit it with evidence from real runs.
 
 - **Reviewer.** Use `harness-reviewer` where a stage prescribes independent review.
   It reviews artefacts (a spec, a diff); the challenger reviews the main session's
-  thinking. Keep them separate. It also runs the delta review of a fix made after
-  stage 6 or 7 ([workflow.md](workflow.md#fixes-after-stage-6-or-7)), in a new
-  invocation. It has no shell: when executed output is evidence (test runs, a
+  thinking. Keep them separate. It, or the reviewer that runs things (below), also runs
+  the delta review of a fix made after stage 6 or 7
+  ([workflow.md](workflow.md#fixes-after-stage-6-or-7)), always in a new invocation.
+  `harness-reviewer` has no shell: when executed output is evidence (test runs, a
   stage-8 log, a mutation result), save it to a file and pass the path.
 - **Reviewer that runs things.** When a change can be run, one of the ticket's reviewers
   at stage 6 or 7 is a `general-purpose` agent with a clone of its own: it tries the

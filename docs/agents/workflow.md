@@ -182,11 +182,11 @@ records in `.proj.specs/<epic>/reports/<ticket-id>/` (lightweight: `.proj.specs/
 - `mutations.txt`, when there are G rows: `commit <sha>` in the first line, then a line for each mutation that
   begins with `caught` or `survived`.
 - In the ticket's Comments, when `cantus/` changed: `- **Contract list**, commit <sha>:` with every changed
-  public behaviour as an indented list item below it, or `none`.
+  public behaviour as an indented `- ` or `1.` item below it, or `none` on the same line.
 
-When a file outside `.proj.*` changed after that commit, make the record again, or add a line
-`holds at <sha>: <reason>` to it. The script checks that a record is there and
-current, not that it is complete or true.
+When a file outside `.proj.*` changed after that commit, replace the record (the script reads the first of
+each), or add to it an unbroken line `holds at <sha>: <reason>` with the commit under review. The script
+checks that a record is there and current, not that it is complete or true.
 
 ## Stage 6 — Review the change
 
@@ -327,8 +327,8 @@ tutorial pages, notebooks, examples, tests that only add coverage. Rules:
   reports; for the stage-5 and stage-6 records see stage 5. `0000-maintenance` never has a spec.
 - Stages 1, 4–6, 8 and 9 still run. If the ticket changes test code, the test plan table
   still needs the user's approval (or a delegate's, stage 5). For the check before stage 6, a ticket that
-  changes `cantus/` or `scripts/` but no test (a version number) has the records too; one P row will do, and
-  it is approved in the same way.
+  changes `cantus/` or `scripts/` but no test (a version number) has the same records; its plan may be one
+  P row, approved in the same way.
 - **Security review is not skipped** for changes to `.github/workflows/`, dependency
   declarations in `pyproject.toml`, the guard scripts under `scripts/`, or the permissions, tools,
   hooks, executable commands, MCP servers or approval rules of the agents, in whichever file. They
