@@ -2,7 +2,7 @@
 id: T-0101
 title: Prepare the v0.7.3 release commit and run the ADR-0013 release gate
 epic: 0000-maintenance
-status: processing
+status: done
 blocked_by: [T-0100]
 lightweight_reason: Bumps the version string and refreshes the CHANGELOG, READMEs, llms.txt and pages for the release. The only runtime effect is the version value that /health and the OpenAPI info report; no shape, symbol, flag, route or setting changes. No change to workflows, dependency declarations or guard scripts, so stage 7 does not run on this ticket; gate 1 reviews its diff all the same.
 ---
@@ -49,21 +49,21 @@ Out of scope: the tag, the GitHub release and the publish; any change of behavio
 | 3. Known issues of 0.7.2 gone through | 2026-12-30 | session | done, see below |
 | 4. Version change and draft of the release notes on a local branch | 2026-12-30 | session | see Comments |
 | 5. PyPI's trusted publisher still names the environment `pypi` | before | **user looks** (PyPI, project settings, Publishing) | done: the user, 2026-12-30, see Comments |
-| 6. The zh-TW pages read, the site opened in a browser, the list signed (gate 3) | before; what changes later again on the day | **user signs**; session gathers the evidence | pages read and site opened (2026-12-30, see Comments); the signature is open |
+| 6. The zh-TW pages read, the site opened in a browser, the list signed (gate 3) | before; what changes later again on the day | **user signs**; session gathers the evidence | signed, 2026-12-30 |
 | 7. The date | 2026-12-30 | user chose | done: 2026-12-30, first 2026-12-31; see Comments |
 | 8. `main` is final for 0.7.3 | the day | **user approves** each merge; the coordinating session says when it is final | done: #159, `f86f106` |
 | 9. The branch takes `main` in; date; OQ tables read again | the day | session | done: `f86f106`; the tables were read again on 2026-12-30 |
 | 10. Gate 1 over `v0.7.2` to the release commit; gate 2 report | begun before, ended on the day | session, fresh reviewers | done, 2026-12-30: both reports in `.proj.specs/_reports/` |
 | 11. On the final commit: whole suite on 3.13 in parts, ruff, mypy, guards, docs build, wheel, `twine check`, dependencies and OSV | the day | session | done, see Comments |
 | 12. Stage 8, typed with that wheel | the day | session | done, see Comments |
-| 13. Push, pull request, CI with the three-OS smoke (gate 4) and the audit of that day | the day | session | open |
-| 14. Merge | the day | **user approves** number and head; coordinating session merges | open |
-| 15. CI on `main` green; the tree of `main` is that of the approved head | the day | session | open |
-| 16. Tag `v0.7.3` and GitHub release | the day | **user approves** both, with the commit; a session runs the commands | open |
-| 17. The deployment to `pypi` | the day | **user clicks** in GitHub. No session approves or bypasses it | open |
-| 18. PyPI's two files compared with the tag; `SMOKE_PYTHON=3.13 bash scripts/smoke_install.sh 0.7.3`; the README's install block | after | session | open |
+| 13. Push, pull request, CI with the three-OS smoke (gate 4) and the audit of that day | the day | session | done: #160 |
+| 14. Merge | the day | **user approves** number and head; coordinating session merges | done, 2026-12-30 |
+| 15. CI on `main` green; the tree of `main` is that of the approved head | the day | session | done |
+| 16. Tag `v0.7.3` and GitHub release | the day | **user approves** both, with the commit; a session runs the commands | done, 2026-12-30 |
+| 17. The deployment to `pypi` | the day | **user clicks** in GitHub. No session approves or bypasses it | done by the user, 2026-12-31 |
+| 18. PyPI's two files compared with the tag; `SMOKE_PYTHON=3.13 bash scripts/smoke_install.sh 0.7.3`; the README's install block | after | session | done, 2026-12-31 |
 | 19. The corpus in NotebookLM | after the release, as the user decided on 2026-12-30 | **user uploads** `docs/api/` | open since 0.7.2 |
-| 20. Close-out pull request with approvals, runs and hashes | after | session; **user approves** the merge | open |
+| 20. Close-out pull request with approvals, runs and hashes | after | session; **user approves** the merge | this pull request |
 
 If the day ends before step 14, stop there: the date and steps 11 and 13 are done again on the next day. Between steps 14 and 17 `main` names a version that is not on PyPI: keep that time short.
 
@@ -132,6 +132,34 @@ Read on `main` at `2946f60`, 2026-12-30.
   - quickstarts and READMEs typed with that wheel: 57 steps, 0 failures, up to where a key or a local model is needed;
   - dependencies and OSV: as at step 0;
   - T-0090's `fuzz.py 1500 31230159` on FastAPI 0.170.5 and Starlette 1.11.2: no hole.
+- **Final head before the merge** (2026-12-30): `f651b04`, CI all 30 checks green, the audit of that head included (run 52750856642, started by hand); `main` at `f86f106`.
+- **Approvals of the user, 2026-12-30**, given in the coordinating session and relayed by it:
+  - gate 3, the merge, the tag and the release: 「簽核並全部核准」, to 「兩處文字都沒問題，要簽核這次發佈，並核准上面三個步驟嗎？」. The two texts: the new section of the Memory page, and the new points in "next steps" of the bot pages. The three steps: merge #160 at `f651b04` when its CI is green; when the CI of `main` is green too, tag `v0.7.3` on the merge commit; the GitHub release "cantus v0.7.3".
+  - The boxes of the checklist file stay empty, as for 0.7.1 and 0.7.2; the record is here.
+- **Merge**: #160, squash, `b485e92`, 20:55 (Taiwan), by the coordinating session. Its tree equals that of `f651b04`. The push workflows on `main` passed, `cross-platform-install` among them (run 52754448699).
+- **Release**: annotated tag `v0.7.3` on `b485e92` and the GitHub release "cantus v0.7.3", 21:17, with the notes made from the `[0.7.3]` section by `/tw-emoji-release-note`. In `release.yml` run 52758120799 the job `version` (T-0093) ran for the first time on a release and passed; the deployment then waited overnight for `pypi`, until the user approved it in GitHub on the morning of 2026-12-31 (「按好了」). No session approved it.
+- **PyPI**, 2026-12-31, 08:05 (Taiwan): https://pypi.org/project/cantus-agent/0.7.3/ lists `cantus_agent-0.7.3-py3-none-any.whl` (sha256 `1ebbc79a046d45ceadebc7cb6a17f6f64273303b822c96bcd2da6f9b124bece3`) and `cantus_agent-0.7.3.tar.gz` (sha256 `930689d27ddb9c791322f7e0fc536d959cd1557fa99b8e5375471e7857abb81e`). Every file in both is the same as in a build of the tag on this computer.
+- **Two dates:** the CHANGELOG, the tag and the GitHub release say 2026-12-30; PyPI says 2026-12-31. The heading stays, as said above for a day that turns.
+- **After the publish**, macOS arm64, from PyPI without a cache: `scripts/smoke_install.sh 0.7.3` passes on Python 3.13 and 3.10; both READMEs and the quickstarts, typed with packages from PyPI only: 57 steps, 0 failures, up to where a key or a local model is needed. 0.7.3 is the newest version on PyPI, and `v0.7.3` the latest release on GitHub.
+- **Open after the release**: the corpus in NotebookLM, by the user (nine files of `docs/api/` changed since 0.7.2). T-0102 and T-0103 are open tickets.
 - T-0102 (the five process proposals of epic 0006) and T-0103 are opened here, both for after the release.
 
 What still names 0.7.2 after the version change, with the reason: the lowest version on the LINE, Telegram and Discord pages, which is still true; "upgrade to 0.7.2 or later" on the Discord page, for readers of 0.7.1; sentences on what 0.7.2 does or does not do; the links to the 0.7.2 guide; records and history; tests about the 0.7.2 guide.
+
+## Coverage report
+
+No test code changed, so there are no R or G rows; the criteria are met by existing checks, one-off checks and review.
+
+| AC | Evidence | Result |
+|---|---|---|
+| 1 | the search on the branch; what still names 0.7.2 is listed above | met |
+| 2 | the wheel in clean environments on 3.10 and 3.13 (dry runs), the smoke on both, and `/health` in the typed quickstarts | met |
+| 3 | "What `[0.7.3]` has beyond `[Unreleased]`" above; every `[#NN]` has its link | met |
+| 4 | no notebook in the diff | met |
+| 5 | 7030 passed, 22 skipped, on `1d5d3ae`; CI on `f651b04`: runs 52750858543, 52750858677, 52750858486, 52750858557, 52750858334 | met |
+| 6 | `typed.py.txt` and the run of 2026-12-30: 57 steps, 0 failures; the changed pages of the build of `f651b04` in Chromium at 1360 and 375 px, both languages: 40 views, 650 links on the site, nothing broken (a page with four planted faults as control) | met; not run: what the user was told of |
+| 7 | gates 1 and 2: the two reports; gate 3: the user's answer; gate 4: run 52750858486 on `f651b04`, 52754448699 on `main` | met |
+| 8 | "Read again for release 0.7.3" in OQ-026, OQ-027 and OQ-028 | met |
+| 9 | `stage6.md`, four reviews | met |
+| 10 | `twine check --strict` on the sdist and wheel of `1d5d3ae`; the commit after it, `f651b04`, changes records only | met |
+| 11 | step 0 and steps 11 and 12 above; the audit on `f651b04` | met |
