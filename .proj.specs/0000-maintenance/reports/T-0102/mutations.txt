@@ -1,0 +1,14 @@
+commit 7a966be222c8603a37448c6b2ef4d2bc8ee3e146, darwin, Python 3.13.11
+control | tests/test_reviewer_shell.py | 13 passed in 6.29s
+control | tests/test_collaboration_workflow.py | 29 passed in 0.25s
+caught | row 11 | Bash for harness-reviewer | 1 failed, 28 passed in 0.21s | test_reviewer_roles_are_read_only_per_adr_0008
+caught | row 11 | the Codex role may write | 1 failed, 28 passed in 0.20s | test_reviewer_roles_are_read_only_per_adr_0008
+caught | row 10 | Bash for the role with a shell | 1 failed, 28 passed in 0.22s | test_reviewer_roles_are_read_only_per_adr_0008
+caught | row 9 | writes are free | 4 failed, 9 passed in 6.35s | test_what_leaves_the_copy_is_refused[write beside], test_what_leaves_the_copy_is_refused[write through a link], test_what_leaves_the_copy_is_refused[hard link], test_what_leaves_the_copy_is_refused[push]
+caught | row 9 | the network is free | 1 failed, 12 passed in 6.51s | test_what_leaves_the_copy_is_refused[UDP out]
+caught | row 9 | the wide rule of the prototype | 1 failed, 12 passed in 6.11s | test_what_leaves_the_copy_is_refused[UDP out]
+caught | row 9 | no loopback | 1 failed, 12 passed in 6.19s | test_work_in_the_copy_and_on_loopback_is_possible
+caught | row 9 | the environment of the parent | 1 failed, 12 passed in 6.13s | test_the_commands_get_nothing_from_the_parents_environment
+caught | row 8 | a link is a copy | 1 failed, 12 passed in 6.22s | test_a_copy_that_is_a_link_is_refused
+caught | row 8 | no look for the sandbox | 1 failed, 12 passed in 6.13s | test_without_the_sandbox_nothing_runs
+caught | row 7 | children go on | 1 failed, 12 passed in 6.26s | test_a_command_over_the_limit_ends_with_its_children

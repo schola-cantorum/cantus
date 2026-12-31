@@ -62,3 +62,18 @@ Stage 8: after the merge, once the main checkout is updated, one real call of th
 3. **Systems.** macOS only; elsewhere the tool refuses. Recommended: leave until somebody needs Linux.
 4. **Codex.** No new role: its reviewer already runs commands in a read-only sandbox, so it can try what writes nothing (read, not run). One sentence in `runtime.md`. Recommended.
 5. **ADR-0008** names the control on the reviewer's tools; it gets one sentence on the second role.
+
+## Coverage, commit 7a966be222c8603a37448c6b2ef4d2bc8ee3e146
+
+macOS 27.2.1, Python 3.13.11. Red: `red.txt`. Mutations: `mutations.txt`, 11 of 11 caught. The role in use: `role.txt`.
+
+| Rows | Tests | Measured coverage | Uncovered, and why |
+|---|---|---|---|
+| 1 to 6 | 36 in `tests/test_check_ticket_records.py` | red, then green | whether what a record says is true: the script does not judge that |
+| 7, 8 | 6 in `tests/test_reviewer_shell.py` | red, then green; 3 mutations | a child that starts a session of its own outlives the limit |
+| 9 | 7 there, macOS only | red, then green; 5 mutations; `prototype/tries.txt` | TCP out has no control that succeeds (UDP has); skipped in CI |
+| 10 | 8 cases in `tests/test_collaboration_workflow.py` | red, then green; 1 mutation | – |
+| 11 | `test_reviewer_roles_are_read_only_per_adr_0008` | held before; 2 mutations | – |
+| 12 | – | stage 6 | – |
+
+Not run: the role from its file in a trusted folder (after the merge).
