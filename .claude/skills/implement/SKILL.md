@@ -15,13 +15,12 @@ approved acceptance criteria are covered.
 Run affected tests during the loop and the project's required checks at completion,
 including the full existing test suite once. Run typechecking when the project has
 it configured; do not add a toolchain merely to satisfy this instruction. After a
-failure or further edit, rerun affected checks. Record the coverage report table
-required by workflow.md, including unmeasured or uncovered areas.
+failure or further edit, rerun affected checks.
 
-Use /code-review on the actual change, including staged, unstaged and relevant
-untracked files before committing. Resolve findings within the approved scope;
-raise material scope changes. Follow workflow.md for the stage-5 and stage-6 records,
-the review of fixes made after stage 6 or 7, and the security and end-to-end gates.
+Commit on the ticket branch, write the records of workflow.md stage 5 (the coverage
+report names what is unmeasured or uncovered), pass their check, then use /code-review
+on the change. Resolve findings within the approved scope; raise material scope
+changes. Follow workflow.md for the stage-6 record, the review of fixes made after stage 6 or 7, and the security and end-to-end gates.
 
 For the workflow's commit, load the project /tw-emoji-commit skill and use its
 sanitized UTF-8 message file. A commit is not evidence that later gates or landing

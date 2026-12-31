@@ -118,7 +118,8 @@ local. CLI overrides, managed policy and the active host's permissions take prio
 `.codex/agents/*.toml` defines the Codex Agent roles `harness-reviewer` and `harness-researcher`. Models
 and reasoning effort inherit the session. Read-only sandbox defaults express their
 role, but the active runtime may override them; check effective permissions and keep
-the assignment read-only. The parent captures Git context and writes final reports.
+the assignment read-only. The parent captures Git context and writes final reports. The reviewer that runs
+things (claude-orchestration.md) is here a `harness-reviewer`: it tries what its read-only sandbox lets run.
 Use the available native agent API with these roles where supported; an API without
 custom-role selection can receive the role instructions explicitly.
 

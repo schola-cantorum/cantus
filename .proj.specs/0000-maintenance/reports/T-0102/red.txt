@@ -1,0 +1,132 @@
+T-0102, red runs before each piece of code, 2026-12-31, macOS, Python 3.13
+## row 1: no script
+E   AssertionError: .venv/bin/python: can't open file 'scripts/check_ticket_records.py': [Errno 2] No such file or directory
+tests/test_check_ticket_records.py:81: AssertionError: .venv/bin/python: can't open file 'scripts/check_ticket_records.py': [Errno 2] No such file or directory
+FAILED tests/test_check_ticket_records.py::test_current_records_pass_and_a_later_record_keeps_them_current
+============================== 1 failed in 0.31s ===============================
+## rows 2 and 3: a script that checks nothing
+E   AssertionError: 
+tests/test_check_ticket_records.py:106: AssertionError:
+E   AssertionError: 
+tests/test_check_ticket_records.py:106: AssertionError:
+E   AssertionError: 
+tests/test_check_ticket_records.py:106: AssertionError:
+E   AssertionError: 
+tests/test_check_ticket_records.py:106: AssertionError:
+E   AssertionError: 
+tests/test_check_ticket_records.py:106: AssertionError:
+E   AssertionError: 
+tests/test_check_ticket_records.py:106: AssertionError:
+E   AssertionError: 
+tests/test_check_ticket_records.py:106: AssertionError:
+E   AssertionError: 
+tests/test_check_ticket_records.py:106: AssertionError:
+E   AssertionError: 
+tests/test_check_ticket_records.py:112: AssertionError:
+E   AssertionError: 
+tests/test_check_ticket_records.py:117: AssertionError:
+E   AssertionError: 
+tests/test_check_ticket_records.py:133: AssertionError:
+E   AssertionError: 
+tests/test_check_ticket_records.py:133: AssertionError:
+E   AssertionError: 
+tests/test_check_ticket_records.py:133: AssertionError:
+E   AssertionError: 
+tests/test_check_ticket_records.py:141: AssertionError:
+E   AssertionError: 
+tests/test_check_ticket_records.py:141: AssertionError:
+E   AssertionError: 
+tests/test_check_ticket_records.py:141: AssertionError:
+E   AssertionError: 
+tests/test_check_ticket_records.py:141: AssertionError:
+E   AssertionError: 
+tests/test_check_ticket_records.py:148: AssertionError:
+E   AssertionError: 
+tests/test_check_ticket_records.py:160: AssertionError:
+E   AssertionError: 
+tests/test_check_ticket_records.py:169: AssertionError:
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed0-R, G or P]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed1-R, G or P]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed2-coverage]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed3-coverage]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed4-coverage]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed5-mutation]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed6-contract list]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed7-contract list]
+FAILED tests/test_check_ticket_records.py::test_all_missing_records_are_named_in_one_run
+FAILED tests/test_check_ticket_records.py::test_code_without_a_plan_is_stopped
+FAILED tests/test_check_ticket_records.py::test_code_changed_after_a_record_makes_it_stale[coverage]
+FAILED tests/test_check_ticket_records.py::test_code_changed_after_a_record_makes_it_stale[mutation]
+FAILED tests/test_check_ticket_records.py::test_code_changed_after_a_record_makes_it_stale[contract list]
+FAILED tests/test_check_ticket_records.py::test_a_record_that_names_no_commit_of_the_branch_is_stale[]
+FAILED tests/test_check_ticket_records.py::test_a_record_that_names_no_commit_of_the_branch_is_stale[0123456789]
+FAILED tests/test_check_ticket_records.py::test_a_record_that_names_no_commit_of_the_branch_is_stale[{code}-dirty]
+FAILED tests/test_check_ticket_records.py::test_a_record_that_names_no_commit_of_the_branch_is_stale[v0.7.2-3-g{code}]
+FAILED tests/test_check_ticket_records.py::test_a_commit_that_an_amend_replaced_is_stale
+FAILED tests/test_check_ticket_records.py::test_a_stale_record_holds_only_with_a_reason[holds at {sha}:-1]
+FAILED tests/test_check_ticket_records.py::test_a_record_does_not_hold_past_the_commit_it_names
+========================= 20 failed, 2 passed in 5.32s =========================
+## rows 4 to 6: the script always asks for every record
+E   AssertionError: .proj.specs/0000-maintenance/reports/T-0001/test-plan.md: missing
+tests/test_check_ticket_records.py:177: AssertionError: .proj.specs/0000-maintenance/reports/T-0001/test-plan.md: missing
+E   AssertionError: mutation record: missing
+tests/test_check_ticket_records.py:190: AssertionError: mutation record: missing
+E   AssertionError: mutation record: missing
+tests/test_check_ticket_records.py:196: AssertionError: mutation record: missing
+E   AssertionError: contract list: missing
+tests/test_check_ticket_records.py:203: AssertionError: contract list: missing
+E   AssertionError: 
+tests/test_check_ticket_records.py:214: AssertionError:
+E   AssertionError: 
+tests/test_check_ticket_records.py:214: AssertionError:
+E   AssertionError: Traceback (most recent call last):
+      ValueError: not enough values to unpack (expected 1, got 0)
+tests/test_check_ticket_records.py:60: AssertionError: Traceback (most recent call last):
+E   AssertionError: .proj.specs/0000-maintenance/reports/T-*/test-plan.md: missing
+tests/test_check_ticket_records.py:234: AssertionError: .proj.specs/0000-maintenance/reports/T-*/test-plan.md: missing
+E   AssertionError: 
+tests/test_check_ticket_records.py:234: AssertionError:
+     +  where 1 = CompletedProcess(args=['.venv/bin/python'...CannotTell((ended.stderr.strip().splitlines() or ["git failed"])[-1])\nCannotTell: 致命錯誤: 不是一個 git 版本庫（或者任何
+     +  and   '' = CompletedProcess(args=['.venv/bin/python'...CannotTell((ended.stderr.strip().splitlines() or ["git failed"])[-1])\nCannotTell: 致命錯誤: 不是一個 git 版本庫（或者任
+FAILED tests/test_check_ticket_records.py::test_texts_only_need_no_record - A...
+FAILED tests/test_check_ticket_records.py::test_a_plan_alone_brings_the_check
+FAILED tests/test_check_ticket_records.py::test_no_mutation_record_without_a_g_row
+FAILED tests/test_check_ticket_records.py::test_no_contract_list_when_the_package_did_not_change
+FAILED tests/test_check_ticket_records.py::test_code_that_is_not_committed_is_named[cantus/a.py]
+FAILED tests/test_check_ticket_records.py::test_code_that_is_not_committed_is_named[cantus/new.py]
+FAILED tests/test_check_ticket_records.py::test_it_does_not_pass_what_it_cannot_judge[arguments0]
+FAILED tests/test_check_ticket_records.py::test_it_does_not_pass_what_it_cannot_judge[arguments1]
+FAILED tests/test_check_ticket_records.py::test_it_does_not_pass_what_it_cannot_judge[arguments2]
+FAILED tests/test_check_ticket_records.py::test_outside_a_repository_it_does_not_pass
+======================== 10 failed, 26 passed in 9.94s =========================
+## after stage 6: shapes that passed or failed wrongly (F-03, F-04, F-06)
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed5-coverage]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed7-mutation]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed8-contract list]
+FAILED tests/test_check_ticket_records.py::test_a_stale_record_holds_only_with_a_reason[- holds at {sha}: docs only-0]
+FAILED tests/test_check_ticket_records.py::test_the_shapes_of_a_contract_list[- 2026-12-31, **Contract list**, commit {sha}: `a()` takes no text\n]
+FAILED tests/test_check_ticket_records.py::test_the_shapes_of_a_contract_list[- **Contract list**, commit {old}: none\n  - holds at {sha}: docs only\n]
+FAILED tests/test_check_ticket_records.py::test_on_another_branch_it_does_not_pass
+======================== 7 failed, 37 passed in 13.05s =========================
+## after stage 7: --base as an option of git (F11), a record that is not UTF-8
+FAILED tests/test_check_ticket_records.py::test_the_base_is_a_commit_before_the_branch[--output=../outside]
+FAILED tests/test_check_ticket_records.py::test_the_base_is_a_commit_before_the_branch[HEAD]
+FAILED tests/test_check_ticket_records.py::test_a_record_that_is_not_utf_8_does_not_pass
+======================= 3 failed, 44 deselected in 1.06s =======================
+## after the review of the fixes: names that git quotes, records with a date or two empty tables
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed8-mutation]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed9-coverage]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed11-contract list]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed12-contract list]
+FAILED tests/test_check_ticket_records.py::test_code_tests_and_scripts_need_records[tests/\u6e2c\u8a66.py]
+================= 5 failed, 14 passed, 33 deselected in 6.31s ==================
+## after the second review of the fixes: the strict form
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed11-mutation]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed12-contract list]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed13-contract list]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed14-contract list]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed15-contract list]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed16-contract list]
+FAILED tests/test_check_ticket_records.py::test_the_shapes_of_a_contract_list[- **Contract list**, commit `{old}`:\n  - holds at `{sha}`: docs\n    only\n  1. `a()` takes no text\n]
+FAILED tests/test_check_ticket_records.py::test_the_shapes_of_a_contract_list[- **Contract list**, commit {sha}:\n  - holds at most five sessions\n]
+================= 8 failed, 17 passed, 34 deselected in 9.01s ==================
