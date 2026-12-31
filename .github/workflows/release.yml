@@ -101,7 +101,7 @@ jobs:
       - name: Note the hashes of the files
         id: sums
         run: |
-          sums=$(cd dist && sha256sum -- *)
+          sums=$(cd dist && sha256sum -- ./*)
           printf 'sums<<END_OF_SUMS\n%s\nEND_OF_SUMS\n' "$sums" | tee -a "$GITHUB_OUTPUT"
 
       - name: Hand the files to the job that publishes

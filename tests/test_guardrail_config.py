@@ -604,6 +604,20 @@ def test_a_release_is_checked_before_the_approval_and_the_build() -> None:
     assert build["permissions"] == _READ_ONLY_CONTENTS and "environment" not in build
 
 
+@pytest.mark.parametrize("key", ["container", "services", "strategy"])
+def test_nothing_else_answers_for_the_version_check(key: str) -> None:
+    """A container could bring a `python` of its own, which finds every version right."""
+    assert _check_job_problems(_job("release.yml", "version")) == []
+    assert _check_job_problems({**_job("release.yml", "version"), key: "x"}) == [key]
+
+
+def _check_job_problems(job: dict) -> list[str]:
+    known = {"name", "runs-on", "permissions", "steps"}
+    withs = [step["with"] for step in job["steps"] if "with" in step]
+    problems = [] if withs == [{"persist-credentials": False}, {"python-version": "3.12"}] else ["with"]
+    return problems + sorted(set(job) - known)
+
+
 def test_neither_release_job_names_another_commit() -> None:
     """actions/checkout then takes the ref of the run, and stops when its tag has moved since."""
     for name in ("version", "build"):
@@ -639,7 +653,7 @@ _UPLOADS = [
 
 
 _NOTE_SUMS = """\
-sums=$(cd dist && sha256sum -- *)
+sums=$(cd dist && sha256sum -- ./*)
 printf 'sums<<END_OF_SUMS\\n%s\\nEND_OF_SUMS\\n' "$sums" | tee -a "$GITHUB_OUTPUT"
 """
 _COMPARE = """\
@@ -748,9 +762,13 @@ def test_the_token_check_rejects(change, says: str) -> None:
 
 
 def _requirements(text: str) -> dict[str, str]:
-    """Name to the whole entry, continuation lines joined, of a requirements file."""
-    entries = [e.strip() for e in text.replace("\\\n", " ").splitlines() if e.strip() and not e.strip().startswith("#")]
-    return {re.split(r"[=<>!~ \[;]", entry, maxsplit=1)[0].lower(): entry for entry in entries}
+    """Name to the whole entry of a requirements file: comments go first, as in pip, then lines are joined."""
+    lines = [line for line in text.splitlines() if not line.lstrip().startswith("#")]
+    tools: dict[str, str] = {}
+    for entry in filter(None, map(str.strip, "\n".join(lines).replace("\\\n", " ").splitlines())):
+        name = re.split(r"[=<>!~ \[;]", entry, maxsplit=1)[0].lower()
+        tools[name] = f"{tools[name]} {entry}" if name in tools else entry
+    return tools
 
 
 def _tool_problems(text: str, needed: list[str]) -> list[str]:
@@ -785,6 +803,9 @@ def test_the_package_is_built_with_the_listed_tools_only() -> None:
     assert _tool_problems(text, needed) == []
     assert _tool_problems(text, [*needed, "hatchling>=1"]) == ["hatchling: missing"]
     assert _tool_problems(text + "left-pad==1.0\n", needed) == ["left-pad: no fixed version with a hash"]
+    index = "# a note \\\n--index-url https://example.org/simple\n"
+    assert _tool_problems(index + text, needed), "pip reads the line below a comment, whatever the comment ends in"
+    assert _tool_problems("twine>=1\n" + text, needed), "the same tool twice"
     assert _tool_problems(re.sub(r"(?m)^twine==[\d.]+", "twine>=7", text), needed)
 
 
@@ -798,23 +819,25 @@ def _shell(script: str, folder: Path, **env: str) -> subprocess.CompletedProcess
     [
         (lambda dist: None, True),
         (lambda dist: (dist / "x-1.tar.gz").write_text("changed"), False),
+        (lambda dist: (dist / "-").write_text("changed"), False),
         (lambda dist: (dist / "y-1.whl").write_text("extra"), False),
         (lambda dist: (dist / ".hidden").write_text("extra"), False),
         (lambda dist: (dist / "folder").mkdir(), False),
         (lambda dist: (dist / "x-1.whl").unlink(), False),
     ],
-    ids=["same", "changed", "extra", "hidden", "folder", "missing"],
+    ids=["same", "changed", "changed dash", "extra", "hidden", "folder", "missing"],
 )
 def test_only_the_files_that_were_built_are_uploaded(tmp_path: Path, change, passes: bool) -> None:
     dist = tmp_path / "dist"
     dist.mkdir()
     (dist / "x-1.tar.gz").write_text("source")
     (dist / "x-1.whl").write_text("wheel")
+    (dist / "-").write_text("a name that sha256sum could take for its standard input")
     output = tmp_path / "output"
     [made] = [step["run"] for step in _job("release.yml", "build")["steps"] if step.get("id") == "sums"]
     assert _shell(made, tmp_path, GITHUB_OUTPUT=str(output)).returncode == 0
     first, *sums, last = output.read_text().splitlines()
-    assert first == f"sums<<{last}" and len(sums) == 2
+    assert first == f"sums<<{last}" and len(sums) == 3
     change(dist)
     compare = _job("release.yml", "publish")["steps"][1]["run"]
     ended = _shell(compare, tmp_path, SUMS="\n".join(sums))
