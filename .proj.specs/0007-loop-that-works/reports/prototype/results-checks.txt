@@ -1,22 +1,22 @@
 ## only_true
 true ["ToolObservation('WIPED /x')", "FinalAnswerAction('ok')"]
 false ["ToolErrorObservation('not allowed')", "FinalAnswerAction('ok')"]
-none RAISED TypeError: only_true.<locals>.A.allow_tool() must return True or False, got NoneType. Did you forget "return"?
-one RAISED TypeError: only_true.<locals>.A.allow_tool() must return True or False, got int. Did you forget "return"?
-text RAISED TypeError: only_true.<locals>.A.allow_tool() must return True or False, got str. Did you forget "return"?
-empty RAISED TypeError: only_true.<locals>.A.allow_tool() must return True or False, got str. Did you forget "return"?
-obj RAISED TypeError: only_true.<locals>.A.allow_tool() must return True or False, got object. Did you forget "return"?
+none RAISED TypeError: A.allow_tool() must return True or False, got NoneType. Did you forget "return"?
+one RAISED TypeError: A.allow_tool() must return True or False, got int. Did you forget "return"?
+text RAISED TypeError: A.allow_tool() must return True or False, got str. Did you forget "return"?
+empty RAISED TypeError: A.allow_tool() must return True or False, got str. Did you forget "return"?
+obj RAISED TypeError: A.allow_tool() must return True or False, got object. Did you forget "return"?
 raises RAISED OSError: db gone
 wrong signature RAISED TypeError: only_true.<locals>.W.allow_tool() takes 2 positional arguments but 3 were given
 sys.exit RAISED SystemExit: 3
 ## async_shapes
 async def RAISED TypeError: A.allow_tool has to be a plain method: def allow_tool(self, tool_name, args)
-def returns coroutine RAISED TypeError: async_shapes.<locals>.B.allow_tool() must return True or False, got coroutine. Did you forget "return"?
-super() returns coroutine RAISED TypeError: async_shapes.<locals>.B.allow_tool() must return True or False, got coroutine. Did you forget "return"?
-super() returns 'n' RAISED TypeError: async_shapes.<locals>.T.allow_tool() must return True or False, got str. Did you forget "return"?
-async behind a def decorator RAISED TypeError: async_shapes.<locals>.D.allow_tool() must return True or False, got coroutine. Did you forget "return"?
-  and super() of it RAISED TypeError: async_shapes.<locals>.D.allow_tool() must return True or False, got coroutine. Did you forget "return"?
-a decorated copy of another class's RAISED TypeError: async_shapes.<locals>.T.allow_tool() must return True or False, got str. Did you forget "return"?
+def returns coroutine RAISED TypeError: B.allow_tool() must return True or False, got coroutine. Did you forget "return"?
+super() returns coroutine RAISED TypeError: B.allow_tool() must return True or False, got coroutine. Did you forget "return"?
+super() returns 'n' RAISED TypeError: T.allow_tool() must return True or False, got str. Did you forget "return"?
+async behind a def decorator RAISED TypeError: D.allow_tool() must return True or False, got coroutine. Did you forget "return"?
+  and super() of it RAISED TypeError: D.allow_tool() must return True or False, got coroutine. Did you forget "return"?
+a decorated copy of another class's RAISED TypeError: T.allow_tool() must return True or False, got str. Did you forget "return"?
 own helper, await forgotten ["ToolObservation('WIPED /x')", "FinalAnswerAction('ok')"]
 set on the class later RAISED TypeError: H.allow_tool() must return True or False, got coroutine. Did you forget "return"?
 set on the object, False ["ToolErrorObservation('not allowed')", "FinalAnswerAction('ok')"]
@@ -38,14 +38,14 @@ RAISED RecursionError times the Tool ran: 0
 {'book': Book(title='A', copies=1), 'l': [1], 'd': {'k': [1]}, 'b2': Book(title='def', copies=1), 'n': 5} | the very objects: True
 a default object is shared by two calls: False
 ## hook_shapes
-hook leaves out a default: check sees {'path': '/safe', 'force': True} | ["ToolObservation('/safe True')", "FinalAnswerAction('ok')"]
+hook leaves out a default: check sees {'force': True, 'path': '/safe'} | ["ToolObservation('/safe True')", "FinalAnswerAction('ok')"]
 hook returns no dict: check sees {'path': '/only', 'force': True} | ["ToolObservation('/only True')", "FinalAnswerAction('ok')"]
-hook leaves out a required one: check sees NOT ASKED | ['ToolErrorObservation("TypeError: missing a required argument: \'path\'")', "FinalAnswerAction('ok')"]
-hook adds an unknown name: check sees NOT ASKED | ['ToolErrorObservation("TypeError: got an unexpected keyword argument \'extra\'")', "FinalAnswerAction('ok')"]
+hook leaves out a required one: check sees {'force': False} | ['ToolErrorObservation("TypeError: hook_shapes.<locals>.c() missing 1 required positional argument: \'path\'")', "FinalAnswerAction('ok')"]
+hook adds an unknown name: check sees {'path': '/x', 'extra': 1} | ['ToolErrorObservation("TypeError: hook_shapes.<locals>.d() got an unexpected keyword argument \'extra\'")', "FinalAnswerAction('ok')"]
 hook adds a name, **kwargs: check sees {'path': '/x', 'extra': 1} | ['ToolObservation("/x {\'extra\': 1}")', "FinalAnswerAction('ok')"]
-hook changes the type (not validated): check sees {'path': 7} | ["ToolObservation('7')", "FinalAnswerAction('ok')"]
-hook returns no dict, keyword-only Tool: check sees NOT ASKED | ["ToolErrorObservation('TypeError: too many positional arguments')", "FinalAnswerAction('ok')"]
-hook returns None, Tool without parameters: check sees NOT ASKED | ["ToolErrorObservation('TypeError: too many positional arguments')", "FinalAnswerAction('ok')"]
+hook changes the type (not validated): check sees NOT ASKED | ["ToolArgumentsErrorObservation('args validation failed after pre_hook: ValidationError: 1 validation error for FArgs\\npath\\n  Input should be a valid string [type=string_t", "FinalAnswerAction('ok')"]
+hook returns no dict, keyword-only Tool: check sees {'path': ('a', 'b'), 'force': True} | ["ToolErrorObservation('TypeError: hook_shapes.<locals>.g() takes 0 positional arguments but 1 positional argument (and 1 keyword-only argument) were given')", "FinalAnswerAction('ok')"]
+hook returns None, Tool without parameters: check sees {'_pre_hook_value': None} | ["ToolErrorObservation('TypeError: hook_shapes.<locals>.h() takes 0 positional arguments but 1 was given')", "FinalAnswerAction('ok')"]
 Tool without parameters: check sees {} | ["ToolObservation('i')", "FinalAnswerAction('ok')"]
 imported Tool: check sees {'path': '/x', 'deep': {'a': 1}} | ["ToolObservation({'path': '/x', 'deep': {'a': 1}})", "FinalAnswerAction('ok')"]
 class-first Tool: check sees {'path': '/x', 'force': False} | ["ToolObservation('/x False')", "FinalAnswerAction('ok')"]
@@ -55,7 +55,7 @@ del args['path'] RAISED TypeError: A.allow_tool() must not change args; use a pr
 args['l'].append ["ToolObservation('/x [1, 9] None')", "FinalAnswerAction('ok')"]
 args['b'].title = ... ['ToolObservation("/x [1] title=\'Z\' copies=1")', "FinalAnswerAction('ok')"]
 the default list afterwards: ["ToolObservation('/x [1] None')", "FinalAnswerAction('ok')"]
-in the stream, imported Tool that changes its argument: {'d': {'k': 1}}
+in the stream, imported Tool that changes its argument: {'d': {'k': 'changed'}}
 in the stream: {'path': '/x', 'l': ['3']}
 ## shared_object
 same object: asked about, wiped: ['/tmp/a', '/etc']
@@ -71,7 +71,7 @@ book: another object: a Tool that is to fill it fills the copy
 100 ["ToolObservation('ran')", "FinalAnswerAction('ok')"]
 200 ["ToolObservation('ran')", "FinalAnswerAction('ok')"]
 300 ["ToolObservation('ran')", "FinalAnswerAction('ok')"]
-600 ["ToolArgumentsErrorObservation('args validation failed: RecursionError: maxi", "FinalAnswerAction('ok')"]
+600 ["ToolObservation('ran')", "FinalAnswerAction('ok')"]
 2000 ["ToolArgumentsErrorObservation('args validation failed: RecursionError: maxi", "FinalAnswerAction('ok')"]
 50000 ["ValidationErrorObservation('')", "FinalAnswerAction('ok')"]
 ## as_before
@@ -82,8 +82,8 @@ override of step ["FinalAnswerAction('own step')"]
 _build_prompt RAISED TypeError: X defines _build_prompt, which cantus 0.8.0 no longer calls
 ## async_tools
 async Tool ['ToolErrorObservation(\'TypeError: the Tool \\\'a\\\' is "async def", which cantus does not run yet. Write it with "def".\')', "FinalAnswerAction('ok')"] []
-async pre_hook ['ToolErrorObservation(\'pre_hook TypeError: the pre_hook is "async def", which cantus does not run yet. Write it with "def".\')', "FinalAnswerAction('ok')"] []
-async post_hook ['ToolErrorObservation(\'post_hook TypeError: the post_hook is "async def", which cantus does not run yet. Write it with "def".\')', "FinalAnswerAction('ok')"]
+async pre_hook ['ToolErrorObservation(\'TypeError: the pre_hook of \\\'b\\\' is "async def", which cantus does not run yet. Write it with "def".\')', "FinalAnswerAction('ok')"] []
+async post_hook ['ToolErrorObservation(\'TypeError: the post_hook of \\\'c\\\' is "async def", which cantus does not run yet. Write it with "def".\')', "FinalAnswerAction('ok')"]
 called directly: 3
 async assemble RAISED TypeError: P2.assemble() must return a non-empty list of Message, got coroutine
 ## values
@@ -130,8 +130,8 @@ list                                       ValidationErrorObservation  ['detail:
 fenced list                                ValidationErrorObservation  ['detail: expected JSON object, got JSONDecodeError: Expecting value']  grammar: RAISED GrammarError
 cut off                                    ValidationErrorObservation  ["detail: expected JSON object, got JSONDecodeError: Expecting ',' delimiter"]  grammar: RAISED GrammarError
 empty                                      ValidationErrorObservation  ['detail: expected JSON object, got JSONDecodeError: Expecting value']  grammar: RAISED GrammarError
-None                                       ValidationErrorObservation  ['detail: expected JSON object, got NoneType']  grammar: RAISED GrammarError
-bytes                                      ValidationErrorObservation  ['detail: expected JSON object, got bytes']  grammar: RAISED GrammarError
+None                                       RAISED TypeError: the JSON object must be str, bytes or bytearray, not NoneType  []  grammar: RAISED TypeError
+bytes                                      CallToolAction  []  grammar: ParsedToolCall
 long number                                ValidationErrorObservation  ['detail: expected JSON object, got ValueError']  grammar: RAISED GrammarError
 deep                                       ValidationErrorObservation  ['detail: expected JSON object, got RecursionError']  grammar: RAISED GrammarError
 thinking quotes the page's object          FinalAnswerAction  []  grammar: ParsedToolCall
@@ -146,7 +146,7 @@ user | 1 | "Where is Dune?"
 assistant | 1 | "{\"thought\": \"t\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"Du\\nne\\n\"}}}"
 user | 2 | "Error from find_book: 'a\\nb'\nReply with one JSON object."
 user | 4 | "Your last reply was not accepted. error_type: json_syntax\ndetail: d\nraw_output_preview: a\\nb\\nc\\nd\\ne\nReply with one JSON object."
-user | 2 | "The check isbn failed: 'bad\\nsum'\nReply with one JSON object."
+user | 2 | "The validator isbn rejected the result: 'bad\\nsum'\nReply with one JSON object."
 user | 2 | "Result of find_book: 1\\n2\\n3\\n4\nReply with one JSON object."
 user | 2 | "MaxRetriesObservation(tool_name='find_book', failures=4, message='m')\nReply with one JSON object."
 [('system', 'S\n\nTalk like a pirate.\n\nAlways'), ('user', 'q')] ["The model's answer was cut off at the ou"]
@@ -157,13 +157,24 @@ None RAISED TypeError: Mine.assemble() must return a non-empty list of Message, 
 'x' RAISED TypeError: Mine.assemble() must return a non-empty list of Message, got str
 [1] RAISED TypeError: Mine.assemble() must return a non-empty list of Message, got a list with a int
 (Message(role='user', content='x', tool_ RAISED TypeError: Mine.assemble() must return a non-empty list of Message, got tuple
-[Message(role='user', content=None, tool RAISED TypeError: Mine.assemble() must return a non-empty list of Message, got a Message with role 'user' and content of type NoneType
-[Message(role='boss', content='x', tool_ RAISED TypeError: Mine.assemble() must return a non-empty list of Message, got a Message with role 'boss' and content of type str
+[Message(role='user', content=None, tool RAISED TypeError: Mine.assemble() must return a non-empty list of Message, got a Message whose content is no str
+[Message(role='boss', content='x', tool_ RAISED TypeError: Mine.assemble() must return a non-empty list of Message, got a Message whose role is not system, user, assistant or tool
 class RAISED TypeError: prompt_assembler must be an object with a method assemble(context), got <class '__main__.assembler.<locals>.Pirate'> | object RAISED TypeError: prompt_assembler must be an object with a method assemble(context), 
 DefaultPromptAssembler ['model', 'tools', 'soul', 'prompt_assembler'] True False
 Pirate Pirate Pirate
-DefaultPromptAssembler Pirate RAISED AttributeError: 'Agent' object has no attribute '_build_prompt'
+DefaultPromptAssembler Pirate RAISED TypeError: cantus 0.8.0 has no _build_prompt; use agent.prompt_assembler.assemble(PromptContext(state, agent.registry, agent.soul))
 ## hostile_dispatch
-900 ["ToolArgumentsErrorObservation('args validation failed: Recur", "FinalAnswerAction('ok')"]
+900 ["ToolObservation('ran')", "FinalAnswerAction('ok')"]
 5000 ["ToolArgumentsErrorObservation('args validation failed: Recur", "FinalAnswerAction('ok')"]
 50000 ["ValidationErrorObservation('')", "FinalAnswerAction('ok')"]
+## after_round_1
+long number in a fence detail: expected JSON object, got ValueError
+deep in a fence detail: expected JSON object, got RecursionError
+own _parse_action ['ToolObservation(1)', "FinalAnswerAction('ok')"] used 2
+a copied step RAISED TypeError: cantus 0.8.0 has no _build_prompt; use agent.prompt_assembler.assemble(PromptContext(state, agent.registry, agent.soul))
+allow_tools ['ToolObservation(1)', "FinalAnswerAction('ok')"]
+set on the object, then replace: 1
+  asked about: {'p': Pay(to='bob', note=SecretStr('')), 'l': ValidatorIterator(index=0, schema=Some(Str(S
+validator says no ['ValidationErrorObservation', 'ValidationErrorObservation', 'ValidationErrorObservation', 'ValidationErrorObservation'] MaxRetriesObservation
+the check of an inner agent raises: ["ToolErrorObservation('OSError: inner text')", "FinalAnswerAction('ok')"]
+{"n": 1} ['system', 'user']

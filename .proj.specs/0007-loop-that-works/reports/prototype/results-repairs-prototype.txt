@@ -1,0 +1,57 @@
+== what a pre_hook receives
+["ToolObservation('x')"] ["{'t': {'path': '/a', 'force': False, 'admin': None}, 'l': [{'path': '', 'force': False, 'admin': None}], 'o': None, 'd': {'x': 1}, 'b': 'aGk=', 'n': 3, 'a': {'k': [1]}, 'df': {'path': 'def', 'force': False, 'admin': None}}"]
+== post_hook: a Tool that returns what it received
+['ToolObservation("{\'path\': \'a\', \'force\': False}")']
+['ToolObservation("{\'path\': \'a\', \'force\': False, \'admin\': None}")']
+['ToolObservation("[{\'path\': \'a\', \'force\': False, \'admin\': None}]")']
+['ToolObservation("{\'x\': 1}")']
+== validate_args called, and overridden
+{'t': {'path': 'a', 'force': False, 'admin': None}}
+["ToolArgumentsErrorObservation('args validation failed: PermissionError: blocked')", "ToolObservation('dict')"]
+== live objects put in by a hook or an override
+["ToolObservation('(7,)')"] ['a'] ['a']
+== hooks that change little
+["ToolObservation('/safe')"]
+["ToolObservation('212.0 [1]')"]
+## the Tool gets objects behind each hook
+none ['ToolObservation("Target(path=\'/etc\', force=False, admin=None)")']
+unchanged ['ToolObservation("Target(path=\'/etc\', force=False, admin=None)")']
+in_place ['ToolObservation("Target(path=\'/safe\', force=False, admin=None)")']
+new_dict ['ToolObservation("Target(path=\'/n\', force=False, admin=None)")']
+instance ['ToolObservation("Target(path=\'/i\', force=False, admin=None)")']
+left_out ['ToolObservation("Target(path=\'d\', force=False, admin=None)")']
+changed to '7': ["ToolObservation('7')"] | to 'x': ["ToolArgumentsErrorObservation('args validation failed after pre_hook: ValidationError: 1 validation error for NumArgs\\nn\\n  Input should be a v')"]
+## one Tool, by an agent and called with plain data
+["ToolObservation('a')"] a
+## _build_prompt replaced later; called
+on the object RAISED TypeError: Agent replaces _build_prompt, which cantus 0.8.0 no longer calls
+on the class RAISED TypeError: Q replaces _build_prompt, which cantus 0.8.0 no longer calls
+on Agent RAISED TypeError: Agent replaces _build_prompt, which cantus 0.8.0 no longer calls
+called: cantus 0.8.0 has no _build_prompt; use agent.prompt_assembler.assemble(PromptContext(state, agent.registry, agent.soul))
+## names, surrogates
+["ToolObservation('ok')"]
+lines that a name opened: 0
+the prompt can be sent
+a hook called action_parse opens a line: False
+## async def, before anything runs
+Tool ['ToolErrorObservation(\'TypeError: the Tool \\\'at\\\' is "async def", which cantus does not run yet. Write it with "def".\')'] []
+async generator ['ToolErrorObservation(\'TypeError: the Tool \\\'gen\\\' is "async def", which cantus does not run yet. Write it with "def".\')']
+def that returns a coroutine ['ToolErrorObservation(\'TypeError: the Tool \\\'back\\\' returned a coroutine, which cantus does not run yet. Write it with "def".\')']
+@validator async ['ToolErrorObservation(\'TypeError: the post_hook of \\\'num2\\\' is "async def", which cantus does not run yet. Write it with "def".\')'] []
+## generate: patched, no str
+the patched one is used: True | provider asked: 0
+afterwards the provider: 1
+NoneType RAISED TypeError: Script.generate() must return a str, got NoneType
+bytes RAISED TypeError: Script.generate() must return a str, got bytes
+## only 0.8.0
+[debug] registered Rm 'Rm'
+[debug] spec={"name": "Rm", "description": "Rm.", "args_schema": {"properties": {"path": {"title": "Path", "type": "string"}, "force": {"default": true, "title": "Force", "type": "boolean"}}, "required": ["path"], "title": "RmArgs", "type": "object"}}
+  the check sees {'force': True, 'path': '/x'}
+[debug] Rm thought='' args=[]/{"force": true, "path": "/x"} result="/x True"
+[debug] registered Rm 'Rm'
+[debug] spec={"name": "Rm", "description": "Rm.", "args_schema": {"properties": {"path": {"title": "Path", "type": "string"}, "force": {"default": true, "title": "Force", "type": "boolean"}}, "required": ["path"], "title": "RmArgs", "type": "object"}}
+  the check sees {'path': '/other', 'force': True}
+[debug] Rm thought='' args=["/other"]/{"force": true} result="/other True"
+a default that a hook leaves out is shared by two calls: False [1, 2]
+X.prompt_assembler: pass the assembler to the agent, prompt_assembler=...
+changes args and says no: RAISED TypeError: Both.allow_tool() must not change args; use a pre_hook for that

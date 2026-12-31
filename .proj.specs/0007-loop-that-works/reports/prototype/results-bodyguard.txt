@@ -1,0 +1,39 @@
+0.7.3
+as it is
+  target in BANNED             PermissionError: blocked
+  target == {...}              PermissionError: blocked
+  isinstance(t, dict) and ...  PermissionError: blocked
+  "'path': '/etc'" in str(t)   PermissionError: blocked
+  'path' in t and ...          PermissionError: blocked
+  hasattr(t, 'get') and ...    PermissionError: blocked
+  t['path'] == ...             PermissionError: blocked
+  in t.values()                PermissionError: blocked
+with target = Target.model_validate(target).model_dump() in front
+  target in BANNED             PermissionError: blocked
+  target == {...}              PermissionError: blocked
+  isinstance(t, dict) and ...  PermissionError: blocked
+  "'path': '/etc'" in str(t)   PermissionError: blocked
+  'path' in t and ...          PermissionError: blocked
+  hasattr(t, 'get') and ...    PermissionError: blocked
+  t['path'] == ...             PermissionError: blocked
+  in t.values()                PermissionError: blocked
+
+prototype
+as it is
+  target in BANNED             WIPED
+  target == {...}              WIPED
+  isinstance(t, dict) and ...  WIPED
+  "'path': '/etc'" in str(t)   WIPED
+  'path' in t and ...          WIPED
+  hasattr(t, 'get') and ...    WIPED
+  t['path'] == ...             TypeError: 'Target' object is not subscriptable
+  in t.values()                AttributeError: 'Target' object has no attribute 'values'
+with target = Target.model_validate(target).model_dump() in front
+  target in BANNED             PermissionError: blocked
+  target == {...}              PermissionError: blocked
+  isinstance(t, dict) and ...  PermissionError: blocked
+  "'path': '/etc'" in str(t)   PermissionError: blocked
+  'path' in t and ...          PermissionError: blocked
+  hasattr(t, 'get') and ...    PermissionError: blocked
+  t['path'] == ...             PermissionError: blocked
+  in t.values()                PermissionError: blocked

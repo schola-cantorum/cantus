@@ -13,21 +13,25 @@ sub("cantus/grammar/tool_call.py",
 ("class GrammarError(ValueError):", '''_LINE_ENDS = re.compile("\\r\\n|[\\n\\r\\v\\f\\x1c\\x1d\\x1e\\x85\\u2028\\u2029]")
 
 
+_SURROGATES = re.compile("[\\ud800-\\udfff]")
+
+
 def _one_line(text: str) -> str:
-    """Show every line break of ``text`` as the two characters ``\\\\n``."""
-    return _LINE_ENDS.sub(r"\\\\n", text)
+    """Line breaks as backslash-n, lone surrogates as their escape."""
+    text = _LINE_ENDS.sub(r"\\\\n", text)
+    return _SURROGATES.sub(lambda m: f"\\\\u{ord(m[0]):04x}", text)
 
 
 def _read_reply(raw: Any) -> Any:
     """Read the JSON value of a model's reply; raises ValueError with the reason (rule N+)."""
-    if not isinstance(raw, str):
-        raise ValueError(f"expected JSON object, got {type(raw).__name__}")
     try:
         return json.loads(raw)
     except json.JSONDecodeError as exc:
         first = exc
     except (ValueError, RecursionError) as exc:
         raise ValueError(f"expected JSON object, got {type(exc).__name__}") from exc
+    if not isinstance(raw, str):
+        raise ValueError(f"expected JSON object, got JSONDecodeError: {first.msg}")
     text = raw.lstrip()
     if text.startswith("<think>"):
         _, end, text = text.partition("</think>")
@@ -37,8 +41,10 @@ def _read_reply(raw: Any) -> Any:
     if text.startswith("{"):
         try:
             value, stop = json.JSONDecoder().raw_decode(text)
-        except (ValueError, RecursionError):
+        except json.JSONDecodeError:
             pass
+        except (ValueError, RecursionError) as exc:
+            raise ValueError(f"expected JSON object, got {type(exc).__name__}") from exc
         else:
             rest = text[stop:].rstrip().removesuffix("```")
             if not rest.strip("}]" + string.whitespace) or all(c.isspace() or c in "}]" for c in rest):
@@ -51,11 +57,6 @@ class GrammarError(ValueError):'''),
 ('''        data = json.loads(raw)
     except json.JSONDecodeError as exc:''', '''        data = _read_reply(raw)
     except ValueError as exc:'''))
-
-# --- validated objects
-sub("cantus/protocols/tool.py",
-('''        dumped: dict[str, Any] = self._args_model(**args).model_dump()
-        return dumped''', '''        return dict(self._args_model(**args))'''))
 
 # --- observations
 sub("cantus/core/observation.py",
@@ -121,21 +122,23 @@ class DefaultPromptAssembler:
         if context.soul is not None:
             system = context.soul.to_system_prompt() + "\\n\\n" + system
         messages = [Message("system", system), Message("user", context.state.query)]
+        before = None
         for event in context.state.stream:
+            called, before = isinstance(before, CallToolAction), event
             if isinstance(event, CallToolAction):
                 messages.append(Message("assistant", _json({"thought": event.thought, "action": {"tool_name": event.tool_name, "args": event.args}})))
             elif isinstance(event, FinalAnswerAction):
                 messages.append(Message("assistant", _json({"thought": event.thought, "action": {"final_answer": event.answer}})))
             else:
                 if isinstance(event, ToolObservation):
-                    text = f"Result of {event.tool_name}: {_one_line(repr(event.result))}"
+                    text = f"Result of {_one_line(event.tool_name)}: {_one_line(repr(event.result))}"
                 elif isinstance(event, ToolErrorObservation):
-                    text = f"Error from {event.tool_name}: {_one_line(repr(event.message))}"
+                    text = f"Error from {_one_line(event.tool_name)}: {_one_line(repr(event.message))}"
                 elif isinstance(event, ValidationErrorObservation):
-                    if event.validator_name in ("action_parse", "non_empty_final_answer"):
+                    if not called and event.validator_name in ("action_parse", "non_empty_final_answer"):
                         text = f"Your last reply was not accepted. {event.feedback}"
                     else:
-                        text = f"The check {event.validator_name} failed: {_one_line(repr(event.feedback))}"
+                        text = f"The validator {_one_line(event.validator_name)} rejected the result: {_one_line(repr(event.feedback))}"
                 else:
                     text = _one_line(repr(event))
                 messages.append(Message("user", text + "\\nReply with one JSON object."))
@@ -155,7 +158,7 @@ def _checked_messages(assembler: Any, value: Any) -> list[Message]:
             if not isinstance(m, Message):
                 wrong = f"a list with a {type(m).__name__}"
             elif not isinstance(m.content, str) or m.role not in ("system", "user", "assistant", "tool"):
-                wrong = f"a Message with role {m.role!r} and content of type {type(m.content).__name__}"
+                wrong = "a Message whose content is no str" if not isinstance(m.content, str) else "a Message whose role is not system, user, assistant or tool"
             if wrong:
                 break
     if wrong:
@@ -175,7 +178,11 @@ def _joined(messages: list[Message]) -> list[Message]:
 
 
 def _takes_messages(model: Any) -> bool:
+    from cantus.model.bridge import _GENERATE, ChatModelAsHandle
+
     if "generate" in getattr(model, "__dict__", {}):
+        return False
+    if isinstance(model, ChatModelAsHandle) and type(model).generate is not _GENERATE:
         return False
     for cls in type(model).__mro__:
         if "generate_messages" in vars(cls):
@@ -188,8 +195,14 @@ def _takes_messages(model: Any) -> bool:
 def _ask(model: Any, messages: list[Message]) -> Any:
     messages = _joined(messages)
     if _takes_messages(model):
-        return model.generate_messages(messages)
-    return model.generate("\\n\\n".join(m.content for m in messages))
+        name, raw = "generate_messages", model.generate_messages(messages)
+    else:
+        name, raw = "generate", model.generate("\\n\\n".join(m.content for m in messages))
+    if not isinstance(raw, str):
+        if hasattr(raw, "close"):
+            raw.close()
+        raise TypeError(f"{type(model).__name__}.{name}() must return a str, got {type(raw).__name__}")
+    return raw
 ''')
 
 sub("cantus/model/bridge.py", ('''        messages: list[Message] = []
@@ -212,12 +225,16 @@ sub("cantus/model/bridge.py", ('''        messages: list[Message] = []
                 messages.insert(0, Message(role="system", content=self._system))
         response = self._chat.chat(messages, **kwargs)
 '''), ("stacklevel=2", "stacklevel=3"))
+q = R/"cantus/model/bridge.py"; q.write_text(q.read_text() + "\n\n_GENERATE = ChatModelAsHandle.generate\n")
+sub("cantus/serve/introspection.py", ('return f"ToolErrorObservation tool={event.tool_name!r}"', 'return f"{type(event).__name__} tool={event.tool_name!r}"\n    if isinstance(event, MaxRetriesObservation):\n        return f"MaxRetriesObservation tool={event.tool_name!r} failures={event.failures}"'),
+("from cantus.core.observation import ToolErrorObservation, ToolObservation", "from cantus.core.observation import MaxRetriesObservation, ToolErrorObservation, ToolObservation"))
 
 # --- the agent
 sub("cantus/core/agent.py",
 ("from cantus.grammar.tool_call import _action_name\n", '''from cantus.core.prompt import DefaultPromptAssembler, PromptContext, _ask, _checked_messages
 from cantus.grammar.tool_call import _action_name, _one_line, _read_reply
 from cantus.core.observation import MaxRetriesObservation, ToolArgumentsErrorObservation
+import dataclasses
 import functools
 import inspect
 '''),
@@ -235,7 +252,7 @@ import inspect
         obj.__dict__["_cantus_prompt_assembler"] = value
 
 
-def _checked(fn: Any) -> Any:
+def _checked(fn: Any, owner: str) -> Any:
     """Wrap one class's allow_tool, so that super() too can only give True or False."""
     @functools.wraps(fn)
     def allow_tool(self: Any, *a: Any, **k: Any) -> bool:
@@ -244,30 +261,90 @@ def _checked(fn: Any) -> Any:
             return bool(answer)
         if inspect.iscoroutine(answer):
             answer.close()
-        raise TypeError(f"{fn.__qualname__}() must return True or False, got {type(answer).__name__}. Did you forget \\"return\\"?")
+        raise TypeError(f"{owner}.allow_tool() must return True or False, got {type(answer).__name__}. Did you forget \\"return\\"?")
     allow_tool._cantus_checked = allow_tool  # type: ignore[attr-defined]
     return allow_tool
 
 
-def _named(tool: Any, args: tuple[Any, ...], kwargs: dict[str, Any]) -> dict[str, Any]:
-    """What the Tool will receive, by name, with the defaults it fills in itself."""
-    sig = inspect.signature(getattr(type(tool), "_fn", None) or tool.run)
-    bound = sig.bind(*args, **kwargs)
-    bound.apply_defaults()
-    out: dict[str, Any] = {}
-    for name, value in bound.arguments.items():
-        if sig.parameters[name].kind is inspect.Parameter.VAR_KEYWORD:
-            out.update(value)
-        else:
-            out[name] = value
-    return out
+def _plain_copy(value: Any) -> Any:
+    """Copy dicts and lists, as JSON makes them; every other object stays the same one."""
+    if type(value) is dict:
+        return {k: _plain_copy(v) for k, v in value.items()}
+    if type(value) is list:
+        return [_plain_copy(v) for v in value]
+    return value
+
+
+def _same(a: Any, b: Any) -> bool:
+    try:
+        return a is b or (type(a) is type(b) and bool(a == b))
+    except Exception:
+        return False
+
+
+class _Args:
+    """The arguments of one call, as objects for the Tool and as plain data for its hooks."""
+
+    def __init__(self, tool: Any, raw: dict[str, Any]) -> None:
+        self.model = tool._args_model
+        self.first = self.model(**_plain_copy(raw))
+        self.objects = dict(self.first)
+
+    def plain(self) -> dict[str, Any]:
+        out: dict[str, Any] = self.first.model_dump()
+        return out
+
+    def after(self, given: dict[str, Any], untouched: dict[str, Any]) -> dict[str, Any]:
+        """What the pre_hook returned: unchanged values as objects, changed ones read like the model's."""
+        fields = self.model.model_fields
+        out: dict[str, Any] = {}
+        for k, v in given.items():
+            if k not in fields:
+                out[k] = v
+            elif k in untouched and _same(v, untouched[k]):
+                out[k] = self.objects[k]
+            else:
+                read = self.first.model_copy()
+                self.model.__pydantic_validator__.validate_assignment(read, k, v)
+                new = getattr(read, k) if k not in read.__dict__ else read.__dict__[k]
+                out[k] = v if _same(new, v) else new
+        return {**self.defaults(set(given)), **out}
+
+    def defaults(self, given: set[str]) -> dict[str, Any]:
+        return {k: f.get_default(call_default_factory=True) for k, f in self.model.model_fields.items() if k not in given and not f.is_required()}
+
+    def back(self, args: dict[str, Any], result: Any) -> Any:
+        """A Tool that returns an object it received: hand it on as plain data, as in 0.7.3."""
+        if not (hasattr(result, "model_dump") or dataclasses.is_dataclass(result) or isinstance(result, (list, tuple, set, frozenset, dict))):
+            return result
+        for k, v in args.items():
+            if v is result and k in self.model.model_fields:
+                return self.model.model_construct(**{k: v}).model_dump(include={k}, warnings=False)[k]
+        return result
 
 
 def _no_coroutine(value: Any, what: str) -> Any:
     if inspect.iscoroutine(value):
         value.close()
-        raise TypeError(f"{what} is \\"async def\\", which cantus does not run yet. Write it with \\"def\\".")
+        raise TypeError(f"{what} returned a coroutine, which cantus does not run yet. Write it with \\"def\\".")
     return value
+
+
+def _refuse_async(tool: Any) -> str | None:
+    def is_async(f: Any) -> bool:
+        f = getattr(f, "run", None) or f
+        return inspect.iscoroutinefunction(f) or inspect.isasyncgenfunction(f)
+    if is_async(getattr(type(tool), "_fn", None) or tool):
+        return f"the Tool '{tool.name}' is \\"async def\\", which cantus does not run yet. Write it with \\"def\\"."
+    for role in ("pre_hook", "post_hook"):
+        hook = getattr(tool, "_" + role, None)
+        fn = getattr(type(hook), "_fn", None) or hook
+        if hook is not None and is_async(fn):
+            return f"the {role} of '{tool.name}' is \\"async def\\", which cantus does not run yet. Write it with \\"def\\"."
+    return None
+
+
+_REMOVED = "cantus 0.8.0 no longer calls _build_prompt"
 
 
 def _both_keywords_allowed('''),
@@ -277,8 +354,11 @@ def _both_keywords_allowed('''),
 '''),
 ('''        super().__init_subclass__(**kwargs)
 ''', '''        super().__init_subclass__(**kwargs)
-        if hasattr(cls, "_build_prompt"):
+        if cls._build_prompt is not Agent._build_prompt:
             raise TypeError(f"{cls.__name__} defines _build_prompt, which cantus 0.8.0 no longer calls")
+        for c in cls.__mro__[: cls.__mro__.index(Agent)]:
+            if "prompt_assembler" in vars(c):
+                raise TypeError(f"{c.__name__}.prompt_assembler: pass the assembler to the agent, prompt_assembler=...")
         mro = cls.__mro__
         for i, c in enumerate(mro):
             fn = vars(c).get("allow_tool")
@@ -289,7 +369,7 @@ def _both_keywords_allowed('''),
             if not inspect.isfunction(fn) or inspect.iscoroutinefunction(fn):
                 raise TypeError(f"{c.__name__}.allow_tool has to be a plain method: def allow_tool(self, tool_name, args)")
             if getattr(fn, "_cantus_checked", None) is not fn:
-                setattr(c, "allow_tool", _checked(fn))
+                setattr(c, "allow_tool", _checked(fn, c.__name__))
 '''),
 ('''        soul: "Soul | None" = None,
         registry''', '''        soul: "Soul | None" = None,
@@ -299,9 +379,14 @@ def _both_keywords_allowed('''),
 ('''        prompt = self._build_prompt(state)
         raw = self.model.generate(prompt)
         return self._parse_action(raw)
-''', '''        assembler = self.prompt_assembler
+''', '''        if "_build_prompt" in self.__dict__ or type(self)._build_prompt is not _BUILD_PROMPT:
+            raise TypeError(f"{type(self).__name__} replaces _build_prompt, which cantus 0.8.0 no longer calls")
+        assembler = self.prompt_assembler
         messages = assembler.assemble(PromptContext(state, self.registry, self.soul))
         return self._parse_action(_ask(self.model, _checked_messages(assembler, messages)))
+
+    def _build_prompt(self, state: AgentState) -> str:
+        raise TypeError("cantus 0.8.0 has no _build_prompt; use agent.prompt_assembler.assemble(PromptContext(state, agent.registry, agent.soul))")
 
     def allow_tool(self, tool_name: str, args: dict[str, Any]) -> bool:
         """Say whether a Tool call may run. Override it; the default allows every call."""
@@ -343,44 +428,82 @@ def _both_keywords_allowed('''),
                         return state
 '''))
 p = R/"cantus/core/agent.py"; s = p.read_text()
-a = s.index("    def _build_prompt(self"); b = s.index("    def _parse_action(self"); s = s[:a] + s[b:]
+a = s.index("    def _build_prompt(self, state: AgentState) -> str:\n        # Minimal"); b = s.index("    def _parse_action(self"); s = s[:a] + s[b:]
 s = s.replace('''            data = json.loads(raw)
         except json.JSONDecodeError as exc:''', '''            data = _read_reply(raw)
-        except ValueError as exc:''').replace('detail=f"expected JSON object, got JSONDecodeError: {exc.msg}",\n                    raw=raw,', 'detail=str(exc),\n                    raw=raw if isinstance(raw, str) else repr(raw),')
+        except ValueError as exc:''').replace('detail=f"expected JSON object, got JSONDecodeError: {exc.msg}",', 'detail=str(exc),')
 s = s.replace('preview.replace("\\n", "\\\\n")', "_one_line(preview)")
-a = s.index("            return ToolErrorObservation(\n                tool_name=action.tool_name,\n                message=f\"args validation"); s = s[:a] + s[a:].replace("ToolErrorObservation(", "ToolArgumentsErrorObservation(", 1)
-s = s.replace("pre_out = pre_hook(**args) if isinstance(args, dict) else pre_hook(args)", 'pre_out = _no_coroutine(pre_hook(**args), "the pre_hook")')
-a = s.index('            args = pre_out if isinstance(pre_out, dict)'); b = s.index("        post_hook = getattr(instance")
-s = s[:a] + '''            call = ((), pre_out) if isinstance(pre_out, dict) else ((pre_out,), {})
-        else:
-            call = ((), args)
+a = s.index("        try:\n            args = (\n                instance.validate_args"); b = s.index("        if isinstance(result, Result):")
+s = s[:a] + '''        refused = _refuse_async(instance)
+        if refused:
+            return ToolErrorObservation(tool_name=action.tool_name, message=f"TypeError: {refused}")
 
+        own = getattr(type(instance), "validate_args", None) is not _VALIDATE or "validate_args" in instance.__dict__
         try:
-            named = _named(instance, *call)
-        except TypeError as exc:
-            return ToolErrorObservation(tool_name=action.tool_name, message=f"TypeError: {exc}")
-        shown = dict(named)
+            if own:
+                call = None
+                args = instance.validate_args(action.args) if hasattr(instance, "validate_args") else action.args
+            else:
+                call = _Args(instance, action.args)
+                args = call.objects
+        except Exception as exc:
+            return ToolArgumentsErrorObservation(tool_name=action.tool_name, message=f"args validation failed: {type(exc).__name__}: {exc}")
+
+        single: tuple[Any, ...] = ()
+        pre_hook = getattr(instance, "_pre_hook", None)
+        if pre_hook is not None:
+            if getattr(pre_hook, "_debug_enabled", False):
+                _emit_hook_debug_label("pre_hook", pre_hook, action.tool_name)
+            try:
+                given = call.plain() if call else args
+                untouched = call.plain() if call else {}
+                out = _no_coroutine(pre_hook(**given) if isinstance(given, dict) else pre_hook(given), f"the pre_hook of '{action.tool_name}'")
+            except Exception as exc:
+                return ToolErrorObservation(tool_name=action.tool_name, message=f"pre_hook {type(exc).__name__}: {exc}")
+            if isinstance(out, dict):
+                try:
+                    args = call.after(out, untouched) if call else out
+                except Exception as exc:
+                    return ToolArgumentsErrorObservation(tool_name=action.tool_name, message=f"args validation failed after pre_hook: {type(exc).__name__}: {exc}")
+            else:
+                single = (out,)
+                name = next(iter(call.model.model_fields), "_pre_hook_value") if call else "_pre_hook_value"
+                args = {name: out, **(call.defaults({name}) if call else {})}
+        if not isinstance(args, dict):
+            return ToolArgumentsErrorObservation(tool_name=action.tool_name, message=f"args validation failed: TypeError: validate_args() must return a dict, got {type(args).__name__}")
+
+        shown = dict(args)
         allowed = self.allow_tool(action.tool_name, shown)
-        if shown.keys() != named.keys() or any(shown[k] is not named[k] for k in named):
-            raise TypeError(f"{type(self).__name__}.allow_tool() must not change args; use a pre_hook for that")
-        if allowed is False:
-            return ToolErrorObservation(tool_name=action.tool_name, message="not allowed")
-        if allowed is not True:
+        if allowed is not True and allowed is not False:
             if inspect.iscoroutine(allowed):
                 allowed.close()
             raise TypeError(f"{type(self).__name__}.allow_tool() must return True or False, got {type(allowed).__name__}. Did you forget \\"return\\"?")
+        if shown.keys() != args.keys() or any(shown[k] is not args[k] for k in args):
+            raise TypeError(f"{type(self).__name__}.allow_tool() must not change args; use a pre_hook for that")
+        if allowed is False:
+            return ToolErrorObservation(tool_name=action.tool_name, message="not allowed")
 
         try:
-            result = _no_coroutine(instance(*call[0], **call[1]), f"the Tool '{action.tool_name}'")
+            rest = dict(args)
+            if single:
+                rest.pop(next(iter(rest)))
+            result = _no_coroutine(instance(*single, **rest), f"the Tool '{action.tool_name}'")
         except Exception as exc:
-            return ToolErrorObservation(
-                tool_name=action.tool_name,
-                message=f"{type(exc).__name__}: {exc}",
-            )
+            return ToolErrorObservation(tool_name=action.tool_name, message=f"{type(exc).__name__}: {exc}")
+        if call:
+            result = call.back(args, result)
+
+        post_hook = getattr(instance, "_post_hook", None)
+        if post_hook is not None:
+            if getattr(post_hook, "_debug_enabled", False):
+                _emit_hook_debug_label("post_hook", post_hook, action.tool_name)
+            try:
+                result = _no_coroutine(post_hook(result), f"the post_hook of '{action.tool_name}'")
+            except Exception as exc:
+                return ToolErrorObservation(tool_name=action.tool_name, message=f"post_hook {type(exc).__name__}: {exc}")
 
 ''' + s[b:]
-a = "instance.validate_args(action.args)"; assert s.count(a) == 1; s = s.replace(a, "instance.validate_args(copy.deepcopy(action.args))")
-s = s.replace("result = post_hook(result)", 'result = _no_coroutine(post_hook(result), "the post_hook")')
+s += "\n\n_BUILD_PROMPT = Agent._build_prompt\nfrom cantus.protocols.tool import Tool as _Tool  # noqa\n_VALIDATE = _Tool.validate_args\n"
 p.write_text(s)
 s = (R/"cantus/__init__.py").read_text()
 s = s.replace("from cantus.core.registry import Registry, get", "from cantus.core.observation import MaxRetriesObservation, ToolArgumentsErrorObservation  # noqa\nfrom cantus.core.prompt import DefaultPromptAssembler, PromptAssembler, PromptContext  # noqa\nfrom cantus.core.registry import Registry, get", 1)

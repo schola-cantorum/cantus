@@ -4,7 +4,7 @@ import asyncio, copy, dataclasses, functools, json, sqlite3, sys, threading, war
 from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Iterable, Literal, Optional
-from pydantic import BaseModel, Base64Str, Json
+from pydantic import BaseModel, Base64Str, Field, Json, SecretStr
 import cantus
 from cantus import *
 from cantus.hooks import analyzer, validator
@@ -380,7 +380,7 @@ def assembler():
     b = dataclasses.replace(a, prompt_assembler=Pirate()); print(type(b.prompt_assembler).__name__, type(dataclasses.replace(b, soul=None).prompt_assembler).__name__, type(copy.deepcopy(b).prompt_assembler).__name__)
     @dataclass
     class Sub(Agent): extra: int = 0
-    print(type(Sub(None, []).prompt_assembler).__name__, type(Sub(None, [], prompt_assembler=Pirate()).prompt_assembler).__name__, attempt(lambda: a._build_prompt))
+    print(type(Sub(None, []).prompt_assembler).__name__, type(Sub(None, [], prompt_assembler=Pirate()).prompt_assembler).__name__, attempt(lambda: a._build_prompt(None)))
 
 @case
 def hostile_dispatch():
@@ -390,5 +390,40 @@ def hostile_dispatch():
     for d in (900, 5000, 50000):
         raw = '{"thought":"","action":{"tool_name":"t","args":{"x":' + "[" * d + "]" * d + "}}}"
         r = ran(Agent, t, raw); print(d, r if isinstance(r, str) else [x[:60] for x in r])
+
+@case
+def after_round_1():
+    @tool
+    def a(n: int) -> int: return n
+    ag = Agent(None, tools=[a])
+    for k, r in {"long number in a fence": '```json\n{"a":' + "9" * 5000 + "}\n```", "deep in a fence": "```json\n" + '{"a":' + "[" * 200000 + "\n```"}.items(): print(k, ag._parse_action(r).feedback.split("\n")[1])
+    seen = []
+    class P(Agent):
+        def _parse_action(self, raw): seen.append(1); return super()._parse_action(raw.replace("<x>", ""))
+    print("own _parse_action", ran(P, a, "<x>" + call("a", n=1)), "used", len(seen))
+    class Copied(Agent):
+        def step(self, state): return self._parse_action(self.model.generate(self._build_prompt(state)))
+    print("a copied step", ran(Copied, a, call("a", n=1)))
+    class Typo(Agent):
+        def allow_tools(self, n, x): return False
+    print("allow_tools", ran(Typo, a, call("a", n=1)))
+    o = Agent(Script(call("a", n=1), final()), tools=[a]); o.allow_tool = lambda n, x: False
+    print("set on the object, then replace:", [str(getattr(e, "message", getattr(e, "result", ""))) for e in dataclasses.replace(o, soul=None).run("q").stream][1])
+    class Pay(BaseModel): to: str; amount: int = Field(default=1, repr=False); note: SecretStr = SecretStr("")
+    @tool
+    def pay(p: Pay, l: Iterable[str]) -> str: return "paid"
+    class Shows(Agent):
+        def allow_tool(self, n, x): print("  asked about:", str(x)[:90]); return True
+    ran(Shows, pay, call("pay", p={"to": "bob", "amount": 9999}, l=["/etc"]))
+    def no(x): return Result.failure("try again")
+    @tool(post_hook=no)
+    def riddle(n: int) -> int: return n
+    print("validator says no", [type(e).__name__ for e in Agent(Script(*[call("riddle", n=i) for i in range(9)]), tools=[riddle]).run("q").stream][1::2], [type(e).__name__ for e in Agent(Script(*[call("riddle", n=i) for i in range(9)]), tools=[riddle]).run("q").stream][-1])
+    class Inner(Agent):
+        def allow_tool(self, n, x): raise OSError("inner text")
+    @tool
+    def outer() -> str: Inner(Script(call("a", n=1)), tools=[a]).run("q"); return "x"
+    print("the check of an inner agent raises:", ran(Agent, outer, call("outer")))
+    print(json.dumps(a.validate_args({"n": "1"})), [r.role for r in Agent(None, tools=[a]).prompt_assembler.assemble(PromptContext(AgentState(query="q"), ag.registry))])
 
 for n in sys.argv[1:] or CASES: print("##", n); CASES[n]()

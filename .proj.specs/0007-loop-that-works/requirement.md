@@ -27,10 +27,13 @@ Questions and answers word for word: `reports/user-questions.md`.
 |---|---|---|---|
 | U1 | "Nothing can change the arguments after the check" | the sentence of the spec, section "The check" | the old one was false |
 | U2 | an override of `step` raises | it goes on working in 0.8.0; the guide says that it ends with 0.9.0 | the reason was that the loop would no longer call it. This loop does |
-| U3 | after a `pre_hook` the arguments are validated again (2026-12-05) | they are not, as in 0.7.3 | validating twice converts twice, 100 °C to 212 to 413.6 (epic 0003, `values.py`, run). The hook is the student's own code, and what it returns as a single value was never to be validated. One breaking change less |
+| U3 | a `pre_hook` receives the validated values, and afterwards the arguments are validated again (2026-12-05) | hooks receive what they receive in 0.7.3, dicts; afterwards only what the hook changed is read again | with objects in hooks six of eight usual guards let a call through without a word (run, `review/round-1.md`); reading everything again converts some values twice |
 | U4 | not decided | an `async def` Tool or hook is an error that the model and the student can read | in 0.7.3 it reports success and never runs. 0.9.0 is to run it, so nothing breaks twice |
 | U5 | not decided | `MLXChatModel` allows 1,024 new tokens, and `max_tokens=` changes that | with 256 the thinking of Qwen was cut in 21 of 65 replies, without a word |
-| U6 | the mark for two Tools in a row, 2 of 4 questions, was missed: 1 | it is measured again and told on the pages, but does not stop the release | the wording was not tuned on these questions, and is not to be. More tokens did not help |
+| U6 | the mark for two Tools in a row, 2 of 4 questions, was missed: 1 | the mark is not lowered: it is measured again, and the pages say that small models often do not manage it. It does not stop the release | the wording was not tuned on these questions, and is not to be. More tokens did not help |
+| U7 | not decided | an exception inside `allow_tool` ends the run | the model cannot repair the student's check, and its text is not to go to a provider |
+| U8 | the published guide of 0.7.3: no later repair for Python 3.10 and 3.11 | a security repair 0.7.4 stays possible, from a branch of its own | `main` needs 3.12 and waits for a holiday |
+| U9 | Tools receive objects (2026-12-05) | that stays, with a consequence that was not known: a guard **inside** a Tool that was written for a dict stops guarding without an error in six of eight usual ways of writing it. One line at the top of the Tool repairs all eight, on 0.7.3 too | the guide, the page on Tools and the CHANGELOG say it first |
 
 ## Out of scope
 
