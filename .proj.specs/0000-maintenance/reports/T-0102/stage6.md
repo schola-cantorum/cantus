@@ -39,3 +39,25 @@ A fresh `general-purpose` agent with a clone, under the new rule, on `c9616fdc..
 | 3: a row without its last bar, `## Coverage goals` before the report, an earlier list item with the same label | dropped: it stops, and says which record it did not find |
 | 4 to 8: five places in the rules | fixed |
 | 9 to 12: the plan, the ticket and this file | fixed |
+
+The fixes of this table are in the commit that follows `e70dbeb5`.
+
+## Second review of the fixes
+
+A fresh `harness-reviewer`, read only: 1 P1, 9 P2. The P1, a step back made by the first round: an earlier colon in the label let an empty contract list pass. It and the P2 on the script and its tests (2 to 6) are fixed in `e9c25027`, red first: the script takes the form that the rule names. The four on texts (7 to 10): fixed.
+
+## Third review of the fixes
+
+A fresh `general-purpose` agent with a clone, on `e9c25027`; by its report about 50 shapes tried and every limit kept. 1 P1, the rest P2.
+
+| Finding | Disposition |
+|---|---|
+| P1: a record added below an old one is not seen, and the rule did not say "replace" | fixed in the rule; the script is unchanged |
+| `none` on the next line, `*` or `1)` as the marker, a broken `holds at` line | the rule names the form now; the script stops and names the record |
+| a commit in round brackets or with a full stop in the first line | dropped: it stops, and the rule names the form |
+| an empty contract list passes with a second colon and words after the commit, or when a later paragraph has an indented list | dropped: rare, and the reviewers of stage 6 read the list |
+| two sentences in the rules | fixed |
+
+## Fourth review, of those texts
+
+A fresh `harness-reviewer`, read only: no P0, no P1, 4 P2. Three taken in (who reviews a fix, "always in a new invocation", which commit `holds at` names). One dropped: that the record in `test-plan.md` is the section `## Coverage`, which the list above that sentence says. Not reviewed again.

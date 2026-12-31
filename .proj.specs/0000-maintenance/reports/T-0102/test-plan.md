@@ -56,12 +56,12 @@ As settled first, W-2 was a second role whose one tool ran commands in a macOS s
 
 F4 met the condition for giving the role up that the rule itself named. The committee voted again and chose the written rule, 3:2 (its README, last section). The server, its tests and its prototype were removed; rows 7 to 10 fell away.
 
-## Coverage, commit 64f41c0a7bc8480adf49abac58a1bcc39bb24a16
+## Coverage, commit 38807961c5570dfd0bde612908677c5308e71899
 
 macOS 27.2.1, Python 3.13.11. Red: `red.txt`. Mutations: `mutations.txt`. Criterion 2 on this branch: `check.txt`.
 
 | Seam | Tests | Measured coverage | Criterion | Uncovered, and why |
 |---|---|---|---|---|
-| the script as a process, rows 1 to 6 | 47 in `tests/test_check_ticket_records.py` | red, then green; four cases held when written, shown by 4 mutations | 2 | whether a record is true: the script does not judge that; changes hidden from git (F12) |
+| the script as a process, rows 1 to 6 | 59 in `tests/test_check_ticket_records.py` | red, then green; four cases held when written, shown by 4 mutations | 2 | whether a record is true: the script does not judge that; changes hidden from git (F12) |
 | the reviewer roles, row 11 | `test_reviewer_roles_are_read_only_per_adr_0008` | held before; 2 mutations | 3 | a second file with the same role name (F13) |
 | texts, row 12 | – | stage 6 | 1, 3 | – |

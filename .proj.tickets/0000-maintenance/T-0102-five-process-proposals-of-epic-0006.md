@@ -2,7 +2,7 @@
 id: T-0102
 title: Write the five adopted process proposals of epic 0006 into the rules
 epic: 0000-maintenance
-status: review
+status: done
 blocked_by: [T-0101]
 lightweight_reason: Process documents and one small check script. No change to cantus/, its public API or a dependency. W-2 lets a reviewer run things and W-4 adds a guard script, so stage 7 runs for both (ADR-0012).
 ---
@@ -32,3 +32,4 @@ The retrospective of epic 0006 (`.proj.specs/0006-token-recipient/review/retrosp
 ## Comments
 
 - Opened by T-0101's session on 2026-12-30; the number was given by the coordinating session.
+- 2026-12-31: done. Plan, coverage and why W-2 changed: `.proj.specs/0000-maintenance/reports/T-0102/`; stage 7: `.proj.specs/0000-maintenance/review/security-T-0102.md`; committee: `.proj.specs/_reports/committee-2026-12-31-t-0102/`. Stage 8: no surface of ADR-0018; the script was run on this branch (`check.txt`). Fixes were reviewed four times. The user is told with the merge: the limits of a reviewer that runs things rest on trust; F12 and F13 are accepted.
