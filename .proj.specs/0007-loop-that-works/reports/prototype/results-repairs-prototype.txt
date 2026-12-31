@@ -58,6 +58,13 @@ query a dict: ['FinalAnswerAction'] {"q": 1}
 a cycle in the arguments: ToolArgumentsErrorObservation('args validation failed: RecursionError: maximum recursion depth excee
 set of a model: ["ToolObservation('{Fz(x=1)}')"]
 a hook added to a Tool for objects: ['ToolErrorObservation("AttributeError: \'dict\' object has no attribute \'path\'")']
+## after the attack
+  the check sees {'name': 'a', 'path': FieldInfo(annotation=NoneType, required=False, default='/tmp/safe')}
+["ToolObservation('FieldInfo')"]
+  the check sees {'_pre_hook_value': '/etc', 'mode': 'dry-run'}
+['ToolObservation("(\'/etc\',) dry-run")']
+the hook's dict is changed while the check waits: ["ToolObservation('deleted /safe')"]
+async run behind an own __call__: ["ToolObservation('2')"]
 ## only 0.8.0
 [debug] registered Rm 'Rm'
 [debug] spec={"name": "Rm", "description": "Rm.", "args_schema": {"properties": {"path": {"title": "Path", "type": "string"}, "force": {"default": true, "title": "Force", "type": "boolean"}}, "required": ["path"], "title": "RmArgs", "type": "object"}}

@@ -15,10 +15,11 @@
     RESULT Careful bare deleted: [] last: FinalAnswerAction
   run() from two threads, each Tool on its own: [('T0', 'T0'), ('T1', 'T1')]
   setup                              
+  identity of the kernel             3.13.14 repo cantus __init__.py
   sqlite3 of another cell, in a Tool ToolObservation(tool_name='read', result=7)
     control: from another thread     ['ProgrammingError']
   sqlite3 in a pre_hook              ToolObservation(tool_name='uses', result=7)
-  sqlite3 in the check               ToolObservation(tool_name='read', result=7)
+  sqlite3 in the check               (ToolObservation(tool_name='read', result=7), ['asked'])
   sqlite3 in an assembler            1
   step overridden                    (ToolObservation(tool_name='read', result=7), ['own step', 'own step'])
     control: step not overridden     (ToolObservation(tool_name='read', result=7), [])

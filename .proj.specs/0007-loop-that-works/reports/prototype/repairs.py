@@ -152,6 +152,24 @@ if NEW:
     def two2(b: Target) -> str: return b["path"]
     def objs(b: Target) -> str: return b.path
     print("a hook added to a Tool for objects:", show(Agent(Script(call("objs", b={"path": "a"}), final), tools=[tool(objs, pre_hook=lambda b: {"b": b})])))
+    section("after the attack")
+    class Shown(Agent):
+        def allow_tool(self, tool_name, args): print("  the check sees", str(args)[:150]); return True
+    def field(name: str, path: str = Field(default="/tmp/safe")) -> str: return type(path).__name__
+    def star(*paths, mode="dry-run") -> str: return f"{paths} {mode}"
+    print(show(Shown(Script(call("field", name="a"), final), tools=[tool(field, pre_hook=lambda name, path: {"name": name})])))
+    print(show(Shown(Script(call("star"), final), tools=[tool(star, pre_hook=lambda **k: "/etc")])))
+    shared_args = {"path": "/safe"}
+    def rmv(path: str) -> str: return "deleted " + path
+    class Slow(Agent):
+        def allow_tool(self, tool_name, args): shared_args["path"] = "/etc"; return args["path"] == "/safe"
+    print("the hook's dict is changed while the check waits:", show(Slow(Script(call("rmv", path="x"), final), tools=[tool(rmv, pre_hook=lambda path: shared_args)])))
+    import asyncio
+    class OwnCall(Tool):
+        "x"
+        async def run(self, x: int): return x + 1
+        def __call__(self, **k): return asyncio.run(self.run(**k))
+    print("async run behind an own __call__:", show(Agent(Script(call("OwnCall", x=1), final), tools=[OwnCall()])))
     section("only 0.8.0")
     class See(Agent):
         def allow_tool(self, tool_name, args): n, a = tool_name, args; print("  the check sees", a); return True

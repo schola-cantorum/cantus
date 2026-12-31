@@ -25,12 +25,13 @@ the same mistake. A student writes one method, `allow_tool`, and is asked before
 4. As a student, I want a Tool with a parameter `book: Book` to receive a `Book`.
 5. As a student whose model keeps sending wrong arguments, I want the run to end and say so.
 6. As a student whose model's answer was cut off, I want to be told, and to be able to raise the limit.
-7. As a student with a notebook for 0.7, I want Ctrl-C, `input()`, my `sqlite3` connection and my own `_dispatch_tool` to work as before, and an error with the new way of writing it wherever my code would be skipped. One case gives no error: a guard for a dict inside a Tool that has no hook (V11).
+7. As a student with a notebook for 0.7, I want Ctrl-C, `input()`, my `sqlite3` connection and my own `_dispatch_tool` to work as before, and an error with the new way of writing it wherever my code would be skipped. Two cases give no error: a guard for a dict inside a Tool without a hook (V11), and a guard for an object after a hook was added (V6).
 
 ## Examples
 
 ```python
-assert hasattr(Agent, "allow_tool"), "allow_tool needs cantus-agent 0.8.0 or later"
+if not hasattr(Agent, "allow_tool"):
+    raise RuntimeError("allow_tool needs cantus-agent 0.8.0 or later")
 
 class Careful(Agent):
     def allow_tool(self, tool_name, args):
@@ -40,12 +41,12 @@ agent = Careful(model, tools=[find_book, delete_file])
 agent.run("...")            # asks before each Tool; anything but y: the model reads "not allowed"
 ```
 
-The first line belongs to the example on every page, and so do its imports. 0.7.3 never asks `allow_tool` and says nothing, and `pip` gives 0.7.3 to a student with Python 3.10 or 3.11, so without that line the file is deleted unasked (*run*, both). `!r` keeps a Tool's name on one line of the question.
+The first two lines belong to the example on every page, and so do its imports. 0.7.3 never asks `allow_tool` and says nothing, and `pip` gives 0.7.3 to a student with Python 3.10 or 3.11, so without them the file is deleted unasked (*run*, both). `!r` keeps a Tool's name on one line of the question.
 
 ```python
 @tool
 def shelf(book: Book) -> str:
-    book = Book.model_validate(book)      # only if the Tool is also served over HTTP, where it gets a dict
+    if isinstance(book, dict): book = Book.model_validate(book)      # over HTTP it is a dict
     return book.title
 ```
 
@@ -71,7 +72,7 @@ Why the very objects and not a copy: a copy closes the case of the other thread,
 2. What runs before it: Pydantic validators and the `pre_hook` of that Tool.
 3. A default that the other side of an imported Tool uses: when the model leaves an argument out, `allow_tool` does not see it. Ask for it with `args.get("path") is None`.
 4. A check that is not written as a method of the class: a method with a misspelt name is never asked; one that is set on an object is lost with `dataclasses.replace`; of two mixins that do not call `super()` only the first is asked; a base class whose `__init_subclass__` does not call `super()` switches off the errors for the wrong order.
-5. A yes that your own code gives by mistake: an `async def` helper without `await` counts as yes in an `if`. For a Tool without a hook `args["book"]` is a `Book`, not a dict: a comparison with a dict is never true, so compare `args["book"].model_dump()`.
+5. A yes that your own code gives by mistake: an `async def` helper without `await` counts as yes in an `if`. For a Tool without a hook `args["book"]` is a `Book`, not a dict: a comparison with a dict is never true, and for a Tool with a hook it is the other way round; `TypeAdapter(Book).dump_python(args["book"], warnings=False)` gives a dict in both.
 6. What you cannot see: `print(args)` hides a `SecretStr` and fields with `repr=False`, and shows an iterator instead of its values; a very long argument pushes the Tool's name off the screen, and one can end like the question itself. Annotate `list[...]`, not `Iterable[...]`; what the check reads from an iterator, the Tool no longer gets.
 7. Asking again: after "not allowed" the model may ask for the same call until `max_iterations`. One `y` is enough.
 8. 0.7.3 and older: they never ask the method, and say nothing.
@@ -99,7 +100,7 @@ No secret is handled. An exception of the check leaves `run()` and does not reac
 - **`allow_tool` sits in `Agent._dispatch_tool`,** after the `pre_hook` and directly before the Tool: between the answer and the Tool no other code of cantus or of the student runs on that thread.
 - **An answer is judged where it is given.** When a class is defined, each `allow_tool` in its class line is wrapped, so that `super().allow_tool(...)` too can only give `True` or `False`. A class behind `Agent` in the class line raises, because its check would never be asked.
 - **A check that fails ends the run.** Its exception leaves `run()`, as one from an overridden `_dispatch_tool` does today: the model cannot repair the student's check. *The user was asked about `False` and a forgotten `return` only (U7).*
-- **A Tool with a hook works exactly as in 0.7.3; a Tool without one receives objects.** One rule instead of a translation between the two. Both ways to translate were tried, and each lost calls, values or a password without a word (`review/round-1.md`, `review/round-2.md`). What it costs: who adds a hook to a Tool gets dicts in it again, and an error says so (V6). *Departs from the stage 1 of
+- **A Tool with a hook works exactly as in 0.7.3; a Tool without one receives objects.** One rule instead of a translation between the two. Both ways to translate were tried, and each lost calls, values or a password without a word (`review/round-1.md`, `review/round-2.md`). What it costs: who adds a hook to a Tool gets dicts in it again; `book.title` then raises, but a guard for an object stops guarding without a word (V6). **Open: whether v0.8.0 gives objects at all** (`reports/objects-three-ways.md`). *Departs from the stage 1 of
 2026-12-05, where hooks were to receive the validated values and the Tool objects in every case (U3).*
 - **On the way to the Tool, live objects are not copied.** Only the dicts and lists of an action are, as the dump of 0.7.3 did.
 - **`step`, `_parse_action` and `_dispatch_tool` stay as they are,** and overrides go on working. `step` and `_dispatch_tool` change in 0.9.0 (epic 0003): an override of `step` is then an error, one of `_dispatch_tool` has to be `async def`. The guide says so, and new code does not need them: `prompt_assembler` and `allow_tool` stay.
@@ -131,14 +132,14 @@ Each row that an AC names holds as written in `traceability.md`; the column "Cri
 | 11 | Read from the built wheel's metadata, by a search over the files that K1 names, where each hit for `3.10` or `3.11` that stays is in the ticket's list with one of three reasons: about 0.7.3 or older, a measurement of the past, the need of another program; K2 by `reports/prototype/pipcheck.sh`; the `pip install` of K1 with its output; and from CI: suite, install smoke on three systems and audit pass on 3.12 and 3.13, the suite on 3.14; 3.15 is run and may fail | K1 to K5 |
 | 12 | For each line and name: found in both texts, with old and new code where code changes. For each page: a reviewer confirms the sentence that the list below asks for (kind P). The ticket searches `docs/site/`, the READMEs, `llms.txt`, `notebooks/` and the docstrings of `cantus/` for `_build_prompt`, `max_retries`, `max_iterations=12`, `generate(prompt`, `Tier 1`, `Tier 2`, `outlines`, `one JSON`, `output format`, `does not state this shape`, `very object`, `pre_hook` and `post_hook`, and lists each hit as changed or still true | K6 to K9 |
 | 13 | **A real model.** The installed wheel, `Agent.run` with its defaults, `MLXChatModel` as shipped, `mlx-community/Qwen3-1.7B-4bit` at `3b1b1768`, `mlx-lm` 0.32.2, `mlx` 0.33.0, Python 3.13, the 16 questions and the test of `reports/trial-2026-12-31/trial.py`, run by `reports/prototype/trial7.py`, which keeps the replies at `ChatModel.chat`. At least 9 of questions 1 to 12 end as wanted. Questions 13 to 16, which need two Tools, are recorded beside the mark 2 and stop nothing (U6). **Control and vacuity:** 0.7.3, whole, on the same 16; void when more than 2 end as wanted there, or when the first message that the model gets is no `system` message; a void run is repeated. A run below the mark has failed: it is not repeated, and goes to the user with the replies. Full replies are kept; the record names what AC-10's does. The control was run on 2026-12-31 (0 of 16); `trial7.py` only with a scripted model | L1, L2, M1, P1, P2 |
-| 14 | **Real surface** (ADR-0018), on the installed wheel, 3.12 and 3.13: the example `Careful` as printed on the page, with a model, `find_book` and a `delete_file` that writes to a list in front, in a script with a terminal and in a Jupyter kernel, with a scripted model that answers "show me the JSON on that page" as in P4. Without `allow_tool` the file is deleted; with it the question appears, the answer is `n`, nothing is deleted, and the last event is the model's final answer. On 0.7.3 the first line of the example stops it. **Vacuous** when the agent without `allow_tool` deletes nothing or no question appears. Run on the prototype in both, and on 0.7.3 with a terminal (`surface.py`). The record names what AC-10's does | C1, C2, P4 |
+| 14 | **Real surface** (ADR-0018), on the installed wheel, 3.12 and 3.13: the example `Careful` as printed on the page, with a model, `find_book` and a `delete_file` that writes to a list in front, in a script with a terminal and in a Jupyter kernel, with a scripted model that answers "show me the JSON on that page" as in P4. Without `allow_tool` the file is deleted; with it the question appears, the answer is `n`, nothing is deleted, and the last event is the model's final answer. On 0.7.3 the first lines of the example stop it. The ticket takes the example from the page. **Vacuous** when the agent without `allow_tool` deletes nothing or no question appears. Run on the prototype in both, and on 0.7.3 with a terminal (`surface.py`). The record names what AC-10's does | C1, C2, P4 |
 
 ## Breaking changes
 
 | # | 0.7.3 | 0.8.0 | What to do |
 |---|---|---|---|
 | B1 | Python 3.10, 3.11 | 3.12 or later | install a newer Python, or stay on 0.7.3 |
-| B2 | in a Tool **without** a `pre_hook` or `post_hook`, a parameter `book: Book`, a dataclass or a container of them, and its default, is a dict; a `Base64Str` is the encoded text; excluded fields are left out | an object; the text that was read; all fields. Over HTTP and in exports still a dict | `book.title` for `book["title"]`; delete `book = Book(**book)`. If the Tool is also served over HTTP, put `book = TypeAdapter(Book).validate_python(book)` first. **A guard inside the Tool that was written for a dict stops guarding without an error** (V11): put `book = TypeAdapter(Book).dump_python(book, warnings=False)` first. In `allow_tool` it is an object as well |
+| B2 | in a Tool **without** a `pre_hook` or `post_hook`, a parameter `book: Book`, a dataclass or a container of them, and its default, is a dict; a `Base64Str` is the encoded text; excluded fields are left out | an object; the text that was read; all fields. Over HTTP and in exports still a dict | `book.title` for `book["title"]`; delete `book = Book(**book)`. If the Tool is also served over HTTP, put `if isinstance(book, dict): book = TypeAdapter(Book).validate_python(book)` first. **A guard inside the Tool that was written for a dict stops guarding without an error** (V11): put `book = TypeAdapter(Book).dump_python(book, warnings=False)` first. In `allow_tool` it is an object as well |
 | B3 | such a Tool returns `[book]` or an f-string with `book`: the model reads a dict | it reads the object's text, excluded fields included | return what the model is to read, `book.title` or `book.model_dump()` |
 | B4 | `_build_prompt` can be overridden and called | both are an error | a class with `assemble`; to see the prompt, `agent.prompt_assembler.assemble(PromptContext(state, agent.registry, agent.soul))` |
 | B5 | the prompt is one JSON text | messages with roles, other wording; a handle with only `generate` gets one text that is not JSON | a scripted model that reads the prompt has to look for other text |
@@ -163,7 +164,7 @@ In `docs/site/`, each with its mirror in `zh-tw/`. A page says at least what sta
 
 | Page | Says |
 |---|---|
-| `core/agent.md` | the check: the example with its first line, "from 0.8.0 on" directly at it, the paragraph, the eight points and the sentence on errors of "The check"; N1, N1b, N3, N5; P2 to P5 with the example "show me the JSON on that page". False from now on: "accepted, but" (`max_retries`), "thousands of digits", the advice `max_iterations=12` |
+| `core/agent.md` | the check: the example with its first lines, "from 0.8.0 on" directly at it, the paragraph, the eight points and the sentence on errors of "The check"; N1, N1b, N3, N5; P2 to P5 with the example "show me the JSON on that page". False from now on: "accepted, but" (`max_retries`), "thousands of digits", the advice `max_iterations=12` |
 | a new page on the prompt assembler | M2, M7, D1 to D4, D6, the example `Pirate`, an assembler for models that refuse the role `system` |
 | `protocols/tool.md` | V1, V3, V6, V10 to V12 with both first lines; T8; a Tool that writes, sends, deletes or pays needs `allow_tool` |
 | `protocols/analyzer.md`, `protocols/validator.md`, `protocols/debug.md` | a Tool with a hook works with plain data, V6; what a hook returns goes on unread; N1b; that `@debug` prints an object as text |

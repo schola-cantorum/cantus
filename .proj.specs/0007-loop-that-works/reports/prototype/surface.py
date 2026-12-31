@@ -37,7 +37,7 @@ def uses(q: str, v: int = 0) -> int: return v
 uses = tool(uses, pre_hook=lambda q, v: hooked(q))
 sql = lambda n: json.dumps({"thought": "", "action": {"tool_name": n, "args": {"q": "select x from t"}}})
 class SqlCheck(Agent):
-    def allow_tool(self, tool_name, args): n, a = tool_name, args; return db.execute("select x from t").fetchone()[0] == 7
+    def allow_tool(self, tool_name, args): n, a = tool_name, args; steps.append("asked"); return db.execute("select x from t").fetchone()[0] == 7
 class OwnParse(Agent):
     def _parse_action(self, raw): steps.append("own parse"); return super()._parse_action(raw)
 class OwnStep(Agent):
@@ -74,8 +74,8 @@ def kernel():
                 return out
     show = lambda n, o: print(f"  {n:34s}", " | ".join(x for x in o if x), flush=True)
     try:
-        show("setup", cell(SETUP)); show("sqlite3 of another cell, in a Tool", cell("go(Agent, 'read')")); show("  control: from another thread", cell("r=[]\ndef f():\n    try: r.append(read())\n    except Exception as e: r.append(type(e).__name__)\nt=threading.Thread(target=f); t.start(); t.join(); r"))
-        show("sqlite3 in a pre_hook", cell("Agent(Script(sql('uses'), final), tools=[uses]).run('q').stream[1]")); show("sqlite3 in the check", cell("go(SqlCheck, 'read')"))
+        show("setup", cell(SETUP)); show("identity of the kernel", cell("import sys; print(sys.version.split()[0], *cantus.__file__.split('/')[-3:])")); show("sqlite3 of another cell, in a Tool", cell("go(Agent, 'read')")); show("  control: from another thread", cell("r=[]\ndef f():\n    try: r.append(read())\n    except Exception as e: r.append(type(e).__name__)\nt=threading.Thread(target=f); t.start(); t.join(); r"))
+        show("sqlite3 in a pre_hook", cell("Agent(Script(sql('uses'), final), tools=[uses]).run('q').stream[1]")); show("sqlite3 in the check", cell("steps.clear(); go(SqlCheck, 'read'), steps"))
         if NEW: show("sqlite3 in an assembler", cell("from cantus import DefaultPromptAssembler, Message\nclass P(DefaultPromptAssembler):\n    def assemble(self, c): return [Message('system', str(db.execute('select x from t').fetchone())), *super().assemble(c)]\nm = Script(final); Agent(m, tools=[], prompt_assembler=P()).run('q'); m.i"))
         show("step overridden", cell("steps.clear(); go(OwnStep, 'read'), steps")); show("  control: step not overridden", cell("steps.clear(); go(Agent, 'read'), steps")); show("_parse_action overridden", cell("steps.clear(); go(OwnParse, 'read'), steps")); show("step(state) called", cell("from cantus import AgentState\n[type(Agent(Script(r), tools=[read]).step(AgentState(query='q'))).__name__ for r in (call('read'), final, 'x')]")); show("an agent in a Tool", cell("go(Agent, 'nested')"))
         show("input() in a Tool", cell("go(Agent, 'ask')"))
@@ -96,7 +96,7 @@ def script(send):
     t = time.monotonic()
     if send: p.send_signal(signal.SIGINT)
     print("  script,", "Ctrl-C:" if send else "control, no signal:", p.stdout.readline().strip(), "| within 1 s" if time.monotonic() - t < 1 else "| after more than 1 s", "| exit", p.wait()); os.unlink(f.name)
-GUARD = 'assert hasattr(Agent, "allow_tool"), "allow_tool needs cantus-agent 0.8.0 or later"'
+GUARD = 'if not hasattr(Agent, "allow_tool"): raise RuntimeError("allow_tool needs cantus-agent 0.8.0 or later")'
 CAREFUL = """
 import json
 from cantus import Agent, tool
@@ -133,7 +133,7 @@ def terminal():
             if b"(y/n) " in b: os.write(fd, b"n\n")
         os.waitpid(pid, 0); os.unlink(f.name); print("  terminal,", "with the line for old versions" if guard else "without it")
         for l in out.decode().splitlines():
-            if l.startswith(("RESULT", "Run ", "AssertionError")): print("   ", l)
+            if l.startswith(("RESULT", "Run ", "RuntimeError")): print("   ", l)
 def nested():
     ns = {}; exec(SETUP, ns); out = []
     ns["db"].close(); A, call, final, Script, tool = ns["Agent"], ns["call"], ns["final"], ns["Script"], ns["tool"]

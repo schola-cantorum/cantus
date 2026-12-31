@@ -14,4 +14,5 @@ srv = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level=
 while not srv.started: time.sleep(0.05)
 body = urllib.request.urlopen(f"http://127.0.0.1:{port}/introspection/workflows/{i}").read().decode()
 for x in json.loads(body)["steps"]: print(x["type"], "|", x["summary"])
+import cantus, platform; print("identity:", cantus.__version__, *cantus.__file__.split("/")[-3:], platform.python_version())
 print("a value in the answer:", "SECRET" in body); srv.should_exit = True; th.join()

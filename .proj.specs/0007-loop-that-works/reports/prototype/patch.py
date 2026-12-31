@@ -278,10 +278,25 @@ def _plain_copy(value: Any) -> Any:
     return value
 
 
+def _signature(tool: Any) -> Any:
+    """The parameters of the function that is really called, or none when it does not show them."""
+    try:
+        return inspect.signature(getattr(type(tool), "_fn", None) or type(tool).run, follow_wrapped=False).parameters
+    except (AttributeError, TypeError, ValueError):
+        return {}
+
+
 def _defaults(tool: Any, given: Any) -> dict[str, Any]:
     """The default values that Python itself fills in: the very objects, for the check to see."""
-    fields = getattr(getattr(tool, "_args_model", None), "model_fields", {})
-    return {k: f.default for k, f in fields.items() if k not in given and not f.is_required()}
+    return {k: p.default for k, p in _signature(tool).items() if k not in given and p.default is not p.empty}
+
+
+def _first(tool: Any) -> str:
+    """The name of the parameter that takes a single positional value."""
+    for k, p in _signature(tool).items():
+        if k != "self":
+            return k if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD) else "_pre_hook_value"
+    return "_pre_hook_value"
 
 
 def _back(tool: Any, args: dict[str, Any], result: Any) -> Any:
@@ -302,8 +317,15 @@ def _no_coroutine(value: Any, what: str) -> Any:
 
 
 def _refuse_async(tool: Any) -> str | None:
+    from cantus.protocols.analyzer import Analyzer
+    from cantus.protocols.tool import Tool
+    from cantus.protocols.validator import Validator
+
     def is_async(f: Any) -> bool:
-        f = getattr(f, "run", None) or f
+        if isinstance(f, (Tool, Analyzer, Validator)):
+            if type(f).__call__ not in (Tool.__call__, Analyzer.__call__, Validator.__call__):
+                return False  # it has its own way to run; A2 judges what comes out
+            f = f.run
         return inspect.iscoroutinefunction(f) or inspect.isasyncgenfunction(f)
     if is_async(getattr(type(tool), "_fn", None) or tool):
         return f"the Tool '{tool.name}' is \\"async def\\", which cantus does not run yet. Write it with \\"def\\"."
@@ -428,17 +450,18 @@ s = s[:a] + '''        refused = _refuse_async(instance)
                 out = _no_coroutine(pre_hook(**args) if isinstance(args, dict) else pre_hook(args), f"the pre_hook of '{action.tool_name}'")
             except Exception as exc:
                 return ToolErrorObservation(tool_name=action.tool_name, message=f"pre_hook {type(exc).__name__}: {exc}")
-            if isinstance(out, dict):
-                args = out
+            if isinstance(out, dict) and "_pre_hook_value" not in out:
+                args = dict(out)
+            elif isinstance(out, dict):
+                single, args = (out["_pre_hook_value"],), {}
             else:
                 single = (out,)
                 args = {}
-        if not isinstance(args, dict):
+        try:
+            args = dict(args)
+        except (TypeError, ValueError):
             return ToolErrorObservation(tool_name=action.tool_name, message=f"TypeError: validate_args() must return a dict, got {type(args).__name__}")
-        named = dict(args)
-        if single:
-            names = getattr(getattr(instance, "_args_model", None), "model_fields", {})
-            named = {next(iter(names), "_pre_hook_value"): single[0]}
+        named = {_first(instance): single[0]} if single else dict(args)
         named.update(_defaults(instance, named))
 
         shown = dict(named)
@@ -473,3 +496,4 @@ p.write_text(s)
 s = (R/"cantus/__init__.py").read_text()
 s = s.replace("from cantus.core.registry import Registry, get", "from cantus.core.observation import MaxRetriesObservation, ToolArgumentsErrorObservation  # noqa\nfrom cantus.core.prompt import DefaultPromptAssembler, PromptAssembler, PromptContext  # noqa\nfrom cantus.core.registry import Registry, get", 1)
 (R/"cantus/__init__.py").write_text(s)
+s = (R/"pyproject.toml").read_text(); (R/"pyproject.toml").write_text(s.replace("requires-python = \">=3.10\"", "requires-python = \">=3.12\""))

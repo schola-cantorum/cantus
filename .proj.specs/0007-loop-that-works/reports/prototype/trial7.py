@@ -27,4 +27,4 @@ for i, (q, need, facts) in enumerate(ns["Q"][a - 1:b], a):
     ok = isinstance(last, FinalAnswerAction) and all(used.count(t) >= n for t, n in need.items()) and all(f.lower() in last.answer.lower() for f in facts)
     res.append(dict(n=i, question=q, as_wanted=ok, tools=used, ends=type(last).__name__, first_roles=k.roles, replies=k.replies)); json.dump(res, open(out, "w"), ensure_ascii=False, indent=1)
     print(i, "ok " if ok else "NO ", "calls", len(k.replies), used, type(last).__name__, flush=True)
-print(cantus.__version__, f"{a}-{b}:", sum(r["as_wanted"] for r in res), "of", len(res), "| cut off:", sum(x[1] == "max_tokens" for r in res for x in r["replies"]), "| void:", NEW and any(r["first_roles"][0] != "system" for r in res))
+print(cantus.__version__, f"{a}-{b}:", sum(r["as_wanted"] for r in res), "of", len(res), "| cut off:", sum(x[1] == "max_tokens" for r in res for x in r["replies"]), "| void:", (not NEW and sum(r["as_wanted"] for r in res) > 2) or NEW and any(r["first_roles"][0] != "system" for r in res))
