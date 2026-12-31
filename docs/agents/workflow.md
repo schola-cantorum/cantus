@@ -135,8 +135,7 @@ Each row has a kind:
 - **G (guard)**: a test, or an existing check, whose assertion already holds when it is written,
   because one mechanism serves several rows or the behaviour exists. It is proven by a mutation: a
   deliberate change to the code or document under test that must make it fail, with the failing line
-  naming the claimed assertion, and an unmutated control that passes. Mutations run again after
-  review fixes.
+  naming the claimed assertion, and an unmutated control that passes.
 - **P (prose)**: a criterion judged by a reviewer at stage 6, such as the wording of a page.
 
 **A delegated approval.** The user may delegate the approval of test plans in words that name the tickets
@@ -151,13 +150,17 @@ protection, or accepts a security finding: a plan that contains one goes to the 
 before any test, and so does an objection of the challenger that would be set aside. In doubt, it goes to
 the user. Without such words, or outside them, the user approves.
 
+**A question that the user decides**, at any stage, is stored word for word as it was sent, with the answer, on
+the same day: in the ticket, or before there is one in that stage's record. Two exceptions: one about an
+unpublished security finding stays out of the repository until that is public, and the approval of a merge is
+not committed, because that would change the head it names (hard rule 6).
+
 **Between the tables — the red → green loop, governed by `/tdd`.** For R rows: one seam, one failing
 test, one minimal implementation, repeat. Writing every test up front is the horizontal-slicing
 anti-pattern: bulk tests verify imagined behaviour. Coverage is not a meaningful number here, because
 the code under test does not exist yet.
 
-**When the ticket closes — the coverage report table.** Now the numbers are real. Stage 6 gets a
-provisional one, with the mutation record as it stands.
+**When the ticket closes — the coverage report table.** Now the numbers are real.
 
 | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
 |---|---|---|---|---|
@@ -169,11 +172,21 @@ the lowest and the newest supported Python; before it goes to the user, a fresh 
 another person, tries to beat it. A test that asserts a time or an amount of memory names the systems
 and Pythons it holds on.
 
-**Gate:** test plan table approved before the loop starts; provisional coverage report table before
-stage 6, the final one before the PR opens. The approved table is committed as
-`.proj.specs/<epic>/reports/<ticket-id>/test-plan.md`
-(lightweight tickets: `.proj.specs/0000-maintenance/reports/<ticket-id>/`), with the rows as approved
-and the date of approval, and who gave it.
+**Gate:** test plan table approved before the loop starts; before stage 6,
+`.venv/bin/python scripts/check_ticket_records.py <ticket-id>` passes, on the ticket's branch with everything
+outside `.proj.*` committed. A ticket that has a plan, or changes `cantus/`, `tests/` or `scripts/`, has these
+records in `.proj.specs/<epic>/reports/<ticket-id>/` (lightweight: `.proj.specs/0000-maintenance/reports/<ticket-id>/`):
+
+- `test-plan.md`: the rows as approved, the date of approval and who gave it; below,
+  `## Coverage, commit <sha>` with the coverage report table, final before the PR opens.
+- `mutations.txt`, when there are G rows: `commit <sha>` in the first line, then a line for each mutation that
+  begins with `caught` or `survived`.
+- In the ticket's Comments, when `cantus/` changed: `- **Contract list**, commit <sha>:` with every changed
+  public behaviour as an indented `- ` or `1.` item below it, or `none` on the same line.
+
+When a file outside `.proj.*` changed after that commit, replace the record (the script reads the first of
+each), or add to it an unbroken line `holds at <sha>: <reason>` with the commit under review. The script
+checks that a record is there and current, not that it is complete or true.
 
 ## Stage 6 — Review the change
 
@@ -182,7 +195,7 @@ and does it match what the spec asked for. Direction and requirement are what ma
 Quality-only cleanup is a separate optional task; use a host-provided simplify
 command when available or review the proposed cleanup directly.
 
-Each finding gets a disposition: fixed (with the commit), moved to a ticket (with its id), or dropped
+Findings are marked *run* or *read* ([review.md](review.md#run-or-read)). Each finding gets a disposition: fixed (with the commit), moved to a ticket (with its id), or dropped
 (with the reason). A disposition about behaviour, that of a dropped or moved finding too, names its
 siblings: the other inputs, modes and callers of the same code, and whether each was checked. The
 findings and their dispositions are committed as `reports/<ticket-id>/stage6.md` next to the test plan
@@ -196,22 +209,22 @@ that depend on it, and names a changed one to the user.
 
 ## Stage 7 — Security review
 
-Load the active runtime's project `security-review/SKILL.md` on the diff. The cross-cutting chain analysis is not part of this stage; it
+Load the active runtime's project `security-review/SKILL.md` on the diff; findings are marked as in stage 6. The cross-cutting chain analysis is not part of this stage; it
 runs at epic close-out. See [review.md](review.md).
 
 ### Fixes after stage 6 or 7
 
 A fix made after stage 6 or stage 7 that changes a shipped file, meaning any file outside `.proj.*`,
-gets one fresh-context review of the fix diff alone (one `harness-reviewer` invocation, or the Codex
-equivalent), on the axis the finding came from; a fix an automated CI fixer pushed is reviewed on
-stage 6's Spec axis. This review runs before the push, or before the merge
+gets one fresh-context review of the fix diff alone (one `harness-reviewer` invocation, the reviewer
+that runs things, or the Codex equivalent), on the axis the finding came from; a fix an automated CI fixer
+pushed is reviewed on stage 6's Spec axis. This review runs before the push, or before the merge
 when the fix is a commit an automated CI fixer pushed (stage 9). Commits that only change files under
 `.proj.*` need none.
 
-An exception for later rounds: a fix of what that review finds gets another review only when it changes
-code, tests, a workflow or a dependency, or what a shipped text says about behaviour; otherwise the record
-says that it was not reviewed again. From the third round on the main session also tells the user the
-count; the rule stays the same.
+Fixes of texts (pages, rules, comments, messages) are collected and reviewed once, together, each with its
+whole paragraph. After that, a fix gets another review only when it changes code, tests, a workflow, a
+dependency or an agent's tools, or mends a text that the reviewer graded P0 or P1: a reader who follows it goes
+wrong. Ask the reviewer for that grade. Otherwise the record says that it was not reviewed again. From the third round on the main session also tells the user the count.
 
 ## Stage 8 — End-to-end
 
@@ -313,7 +326,9 @@ tutorial pages, notebooks, examples, tests that only add coverage. Rules:
   `.proj.specs/0000-maintenance/review/security-<ticket-id>.md`. That directory holds only such
   reports; for the stage-5 and stage-6 records see stage 5. `0000-maintenance` never has a spec.
 - Stages 1, 4–6, 8 and 9 still run. If the ticket changes test code, the test plan table
-  still needs the user's approval (or a delegate's, stage 5).
+  still needs the user's approval (or a delegate's, stage 5). For the check before stage 6, a ticket that
+  changes `cantus/` or `scripts/` but no test (a version number) has the same records; its plan may be one
+  P row, approved in the same way.
 - **Security review is not skipped** for changes to `.github/workflows/`, dependency
   declarations in `pyproject.toml`, the guard scripts under `scripts/`, or the permissions, tools,
   hooks, executable commands, MCP servers or approval rules of the agents, in whichever file. They
