@@ -611,6 +611,9 @@ def test_neither_release_job_names_another_commit() -> None:
         assert not {"ref", "repository"} & set(checkout["with"]), f"'{name}' checks out something else"
 
 
+_in_bash = pytest.mark.skipif(sys.platform == "win32", reason="the step runs in bash on Linux")
+
+
 # --- Nothing that can change without a commit here runs beside the token (T-0103)
 
 _PINNED = re.compile(r"[\w-]+/[\w./-]+@[0-9a-f]{40}|docker://[\w./-]+@sha256:[0-9a-f]{64}")
@@ -635,6 +638,18 @@ _UPLOADS = [
 ]
 
 
+_NOTE_SUMS = """\
+sums=$(cd dist && sha256sum -- *)
+printf 'sums<<END_OF_SUMS\\n%s\\nEND_OF_SUMS\\n' "$sums" | tee -a "$GITHUB_OUTPUT"
+"""
+_COMPARE = """\
+test -n "$SUMS"
+printf '%s\\n' "$SUMS" > sums.txt
+(cd dist && sha256sum --check --strict ../sums.txt)
+test "$(find dist -mindepth 1 | wc -l)" -eq "$(wc -l < sums.txt)"
+"""
+
+
 def _may_publish(permissions: object) -> bool:
     if isinstance(permissions, dict):
         return "id-token" in permissions
@@ -643,7 +658,7 @@ def _may_publish(permissions: object) -> bool:
 
 def _token_problems(workflow: dict) -> list[str]:
     """Every way in which something that nobody here committed could run beside the token."""
-    problems = []
+    problems = [] if "permissions" not in workflow else ["the workflow: permissions belong to each job"]
     for name, job in workflow["jobs"].items():
         for step in job["steps"]:
             if "uses" in step and not _PINNED.fullmatch(step["uses"]):
@@ -653,7 +668,8 @@ def _token_problems(workflow: dict) -> list[str]:
     publish = workflow["jobs"]["publish"]
     if publish.get("permissions") != {"id-token": "write"}:
         problems.append("publish: other permissions than the token")
-    if {"env", "defaults", "container", "services", "strategy"} & set(publish):
+    odd = {"env", "defaults", "container", "services", "strategy"} & set(publish)
+    if odd or publish["runs-on"] != "ubuntu-latest":
         problems.append("publish: something changes how its steps run")
     if len(publish["steps"]) != 4:
         return [*problems, "publish: other steps than download, compare and the two uploads"]
@@ -662,10 +678,11 @@ def _token_problems(workflow: dict) -> list[str]:
         problems.append("publish: the first step does not download")
     elif download["with"] != {"name": "dist", "path": "dist"}:
         problems.append("publish: the download is another one")
-    if set(compare) != {"name", "env", "run"} or compare["env"] != {"SUMS": "${{ needs.build.outputs.sums }}"}:
-        problems.append("publish: the second step does not compare")
-    elif "${{" in compare["run"]:
-        problems.append("publish: a value is written into the script")
+    sums = {"SUMS": "${{ needs.build.outputs.sums }}"}
+    if {key: compare[key] for key in compare if key != "name"} != {"env": sums, "run": _COMPARE}:
+        problems.append("publish: the second step does not compare, or does more")
+    if len({step.get("uses") for step in uploads}) != 1:
+        problems.append("publish: the trial uses another image")
     for step, (condition, url) in zip(uploads, _UPLOADS):
         if set(step) != {"name", "if", "uses", "with"} or not step["uses"].startswith(_PYPI_IMAGE):
             problems.append("publish: an upload is something else than PyPA's image by its digest")
@@ -681,31 +698,53 @@ def test_only_what_is_committed_here_runs_beside_the_token() -> None:
 _COMMIT = "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086"
 
 
-@pytest.mark.parametrize(
-    "change",
-    [
-        lambda w: w["jobs"]["publish"]["steps"].insert(0, {"name": "x", "run": "pip install twine"}),
-        lambda w: w["jobs"]["publish"]["steps"].pop(1),
-        lambda w: w["jobs"]["publish"]["steps"].append(w["jobs"]["publish"]["steps"].pop(1)),
-        lambda w: w["jobs"]["publish"]["steps"][1].update({"continue-on-error": True}),
-        lambda w: w["jobs"]["publish"]["steps"][1].update(run="echo '${{ needs.build.outputs.sums }}'"),
-        lambda w: w["jobs"]["publish"]["steps"][0].update(uses="actions/download-artifact@v8"),
-        lambda w: w["jobs"]["publish"]["steps"][2].update(uses=_COMMIT),
-        lambda w: w["jobs"]["publish"]["steps"][2].update(uses=_PYPI_IMAGE.replace("@sha256:", ":v1.14.3")),
-        lambda w: w["jobs"]["publish"]["steps"][2]["with"].pop("password"),
-        lambda w: w["jobs"]["publish"]["steps"][3]["with"].update({"repository-url": _UPLOADS[0][1]}),
-        lambda w: w["jobs"]["publish"].update(container="python:3.12"),
-        lambda w: w["jobs"]["build"]["steps"][0].update(uses="actions/checkout@main"),
-        lambda w: w["jobs"]["build"]["steps"][0].update(uses="actions/checkout@d23441a"),
-        lambda w: w["jobs"]["build"]["permissions"].update({"id-token": "write"}),
-        lambda w: w["jobs"]["build"].pop("permissions"),
-        lambda w: w["jobs"]["build"].update(permissions="write-all"),
-    ],
-)
-def test_the_token_check_rejects(change) -> None:
+def _publish(w: dict) -> dict:
+    return w["jobs"]["publish"]
+
+
+def _step(w: dict, number: int) -> dict:
+    return _publish(w)["steps"][number]
+
+
+# What is changed in a copy of the workflow, and what the check has to say about it.
+_WEAKER = {
+    "a step more": (lambda w: _publish(w)["steps"].insert(0, {"name": "x", "run": "true"}), "other steps than"),
+    "no comparison": (lambda w: _publish(w)["steps"].pop(1), "other steps than"),
+    "the comparison last": (lambda w: _publish(w)["steps"].append(_publish(w)["steps"].pop(1)), "does not compare"),
+    "the comparison may fail": (lambda w: _step(w, 1).update({"continue-on-error": True}), "does not compare"),
+    "a line more in the comparison": (lambda w: _step(w, 1).update(run=_COMPARE + "true\n"), "does not compare"),
+    "a value in the script": (
+        lambda w: _step(w, 1).update(run="echo '${{ needs.build.outputs.sums }}'"),
+        "does not compare",
+    ),
+    "download by tag": (lambda w: _step(w, 0).update(uses="actions/download-artifact@v8"), "can change"),
+    "the action by commit": (lambda w: _step(w, 2).update(uses=_COMMIT), "something else than PyPA's image"),
+    "the image by tag": (lambda w: _step(w, 2).update(uses=_PYPI_IMAGE.replace("@sha256:", ":v1.14.3")), "can change"),
+    "another image for the trial": (
+        lambda w: _step(w, 3).update(uses=_PYPI_IMAGE + "0" * 64),
+        "the trial uses another image",
+    ),
+    "an input left out": (lambda w: _step(w, 2)["with"].pop("password"), "other inputs"),
+    "the trial goes to PyPI": (
+        lambda w: _step(w, 3)["with"].update({"repository-url": _UPLOADS[0][1]}),
+        "other inputs",
+    ),
+    "a container": (lambda w: _publish(w).update(container="python:3.12"), "how its steps run"),
+    "another runner": (lambda w: _publish(w).update({"runs-on": "self-hosted"}), "how its steps run"),
+    "a branch": (lambda w: w["jobs"]["build"]["steps"][0].update(uses="actions/checkout@main"), "can change"),
+    "a short commit": (lambda w: w["jobs"]["build"]["steps"][0].update(uses="actions/checkout@d23441a"), "can change"),
+    "the token for build": (lambda w: w["jobs"]["build"]["permissions"].update({"id-token": "write"}), "ask for the token"),
+    "build declares nothing": (lambda w: w["jobs"]["build"].pop("permissions"), "ask for the token"),
+    "build may write all": (lambda w: w["jobs"]["build"].update(permissions="write-all"), "ask for the token"),
+    "the token for the workflow": (lambda w: w.update(permissions={"id-token": "write"}), "the workflow"),
+}
+
+
+@pytest.mark.parametrize(("change", "says"), _WEAKER.values(), ids=_WEAKER)
+def test_the_token_check_rejects(change, says: str) -> None:
     workflow = _load_workflow("release.yml")
     change(workflow)
-    assert _token_problems(workflow)
+    assert any(says in problem for problem in _token_problems(workflow)), _token_problems(workflow)
 
 
 def _requirements(text: str) -> dict[str, str]:
@@ -727,12 +766,19 @@ def _tool_problems(text: str, needed: list[str]) -> list[str]:
 
 def test_the_package_is_built_with_the_listed_tools_only() -> None:
     build = _job("release.yml", "build")
-    assert _every_step_runs_and_counts(build) and not {"env", "defaults", "container"} & set(build)
-    assert _run_steps(build)[:3] == [
-        "python -m pip install --require-hashes --only-binary :all: -r .github/release-tools.txt",
-        "python -m build --no-isolation",
-        "twine check --strict dist/*",
-    ]
+    assert build["runs-on"] == "ubuntu-latest" and not {"env", "defaults", "container", "services"} & set(build)
+    steps = [{key: step[key] for key in step if key != "name"} for step in build["steps"]]
+    for step in steps:
+        step["uses" if "uses" in step else "run"] = step.get("uses", step.get("run", "")).partition("@")[0]
+    assert steps == [
+        {"uses": "actions/checkout", "with": {"persist-credentials": False}},
+        {"uses": "actions/setup-python", "with": {"python-version": "3.12"}},
+        {"run": "python -m pip install --require-hashes --only-binary :all: -r .github/release-tools.txt"},
+        {"run": "python -m build --no-isolation"},
+        {"run": "twine check --strict dist/*"},
+        {"id": "sums", "run": _NOTE_SUMS},
+        {"uses": "actions/upload-artifact", "with": {"name": "dist", "path": "dist/", "if-no-files-found": "error"}},
+    ], "whatever is added here can change the package"
     assert build["outputs"] == {"sums": "${{ steps.sums.outputs.sums }}"}
     needed = tomllib.loads(_PYPROJECT.read_text(encoding="utf-8"))["build-system"]["requires"]
     text = _TOOLS.read_text(encoding="utf-8")
@@ -746,6 +792,7 @@ def _shell(script: str, folder: Path, **env: str) -> subprocess.CompletedProcess
     return subprocess.run(["bash", "-e", "-c", script], cwd=folder, env={**os.environ, **env}, capture_output=True, text=True)
 
 
+@_in_bash
 @pytest.mark.parametrize(
     ("change", "passes"),
     [
@@ -753,9 +800,10 @@ def _shell(script: str, folder: Path, **env: str) -> subprocess.CompletedProcess
         (lambda dist: (dist / "x-1.tar.gz").write_text("changed"), False),
         (lambda dist: (dist / "y-1.whl").write_text("extra"), False),
         (lambda dist: (dist / ".hidden").write_text("extra"), False),
+        (lambda dist: (dist / "folder").mkdir(), False),
         (lambda dist: (dist / "x-1.whl").unlink(), False),
     ],
-    ids=["same", "changed", "extra", "hidden", "missing"],
+    ids=["same", "changed", "extra", "hidden", "folder", "missing"],
 )
 def test_only_the_files_that_were_built_are_uploaded(tmp_path: Path, change, passes: bool) -> None:
     dist = tmp_path / "dist"
@@ -794,7 +842,6 @@ def _on(kind: str | None, name: str | None, target: str = "pypi") -> dict[str, s
     return {key: value for key, value in run.items() if value is not None}
 
 
-_in_bash = pytest.mark.skipif(sys.platform == "win32", reason="the step runs in bash on Linux")
 
 
 @_in_bash

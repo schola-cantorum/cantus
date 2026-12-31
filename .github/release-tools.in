@@ -1,8 +1,22 @@
-# What the job `build` of release.yml installs. To raise the versions, run this from the
-# repository root, read the diff of release-tools.txt, and commit both files:
+# What the job `build` of release.yml installs, and how to raise everything that release.yml fixes.
+# On a ticket of its own, before the tag of a release:
 #
-#   uv pip compile --upgrade --generate-hashes --only-binary :all: --python-version 3.12 \
-#     --python-platform x86_64-manylinux_2_28 .github/release-tools.in -o .github/release-tools.txt
+# 1. This list. From the repository root; read the diff of release-tools.txt, commit both files.
+#      uv pip compile --upgrade --generate-hashes --only-binary :all: --python-version 3.12 \
+#        --python-platform x86_64-manylinux_2_28 .github/release-tools.in -o .github/release-tools.txt
+# 2. The actions: the commit of a release, with its version in the comment.
+#      gh api repos/actions/checkout/commits/v6.1.0 --jq .sha
+# 3. The image of pypa/gh-action-pypi-publish. Its commit C as in 2, then the digest of the image
+#    that has this commit as its tag; both upload steps get the same one.
+#      I=pypa/gh-action-pypi-publish
+#      T=$(curl -s "https://ghcr.io/token?scope=repository:$I:pull" | cut -d'"' -f4)
+#      curl -sI -H "Authorization: Bearer $T" "https://ghcr.io/v2/$I/manifests/$C" \
+#        -H "Accept: application/vnd.docker.distribution.manifest.v2+json, application/vnd.oci.image.index.v1+json"
+#    Read twine-upload.sh of that commit: every input that it uses has to stand in `with:`.
+# 4. A trial. It counts when the upload succeeds and test.pypi.org shows the attestations of both
+#    files. TestPyPI takes a version once: when it is used up, give a branch that is not merged a
+#    version X.Y.Z.devN for the trial.
+#      gh workflow run release.yml --ref <branch> -f target=testpypi
 #
 # setuptools and wheel stand in [build-system] of pyproject.toml too: the package is built
 # without isolation, so that they come from here and not from PyPI at that moment.

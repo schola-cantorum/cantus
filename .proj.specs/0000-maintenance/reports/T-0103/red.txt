@@ -33,3 +33,10 @@ FAILED tests/test_guardrail_config.py::test_only_the_files_that_were_built_are_u
 FAILED tests/test_guardrail_config.py::test_only_the_files_that_were_built_are_uploaded[hidden]
 FAILED tests/test_guardrail_config.py::test_only_the_files_that_were_built_are_uploaded[missing]
 ======================== 16 failed, 134 passed in 6.06s ========================
+## after stage 6: weaker workflows that the check let pass (S1, S3, S4, S5)
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[a line more in the comparison]
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[a value in the script]
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[another image for the trial]
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[another runner]
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[the token for the workflow]
+======================== 5 failed, 149 passed in 5.89s =========================

@@ -18,15 +18,14 @@ This is an operator runbook, kept in English only.
 
 - [ ] **Check the version markers.** The version to be released is a plain `X.Y.Z` (no `.devN`), and the tag will be `v` and that version: `release.yml` stops anything else, but when a GitHub release starts it, the tag exists already. A run on a tag or a branch from before T-0093 has no such check: there only the approval of `pypi` is left. The version stands in `pyproject.toml`, `cantus/__init__.py`, `README.md`, `README.zhTW.md`, `llms.txt`, `SECURITY.md`, `AGENTS.md`, and `docs/site/protocols/serve.md` and `docs/site/tui.md` with their zh-tw mirrors; the four channel pages and `docs/site/protocols/adapters.md`, with their mirrors, say what a version still cannot do; `docs/README.md` names the newest migration guide. History, minimum versions and deliberate pins (Colab, 0.7.1) keep theirs.
 
-- [ ] **Look at the tools that publish.** `release.yml` runs fixed versions only; a release goes on with them unless one has a known fault or is too old for PyPI. To raise them, on a ticket of its own before the tag:
-  - Build tools: the command in `.github/release-tools.in`. Actions: the commit of the new release, its version in the comment.
-  - The image of `pypa/gh-action-pypi-publish`: take the commit of the new release (`gh api repos/pypa/gh-action-pypi-publish/commits/vX.Y.Z --jq .sha`), then the digest of the image with that commit as its tag (`docker buildx imagetools inspect ghcr.io/pypa/gh-action-pypi-publish:<commit>`). Write both into the two upload steps. Read `twine-upload.sh` of that commit: every input that it uses has to stand in `with:`.
-  - Then run `gh workflow run release.yml --ref <branch> -f target=testpypi`. It counts when the upload succeeds and the files on test.pypi.org show their attestations. TestPyPI takes a version only once.
-
-  When the release run itself fails, look first at what PyPI has received. If nothing is there and the cause was outside, run the failed jobs again. A change of the workflow needs a new version: the old tag runs the old workflow.
+- [ ] **Look at the tools that publish.** `release.yml` runs tools of fixed versions. Run `uvx pip-audit --disable-pip -r .github/release-tools.txt`, and look for advisories on `pypa/gh-action-pypi-publish` and the actions in `release.yml`. With none, the release goes on with them; otherwise raise them first, as `.github/release-tools.in` says.
 
 - [ ] **Read the accepted risks again.** OQ-026, OQ-027 and OQ-028 in `.proj.specs/OPEN-QUESTIONS.md` say what the user accepted and what reopens it. For every row, check whether its condition holds now, and for OQ-027 whether its deadline has passed. If so, it goes to the user before the release.
 
 - [ ] **Confirm the documentation-layout decisions still hold.** Check that superseded legacy `docs/` pages remain redirect stubs (not re-grown duplicates) and that the `llms.txt` references in `docs/llms-txt.md` still point at real files. These are judgement calls that drift silently if no one watches them.
+
+## When the release run fails
+
+Look first at what PyPI has received. With no file there, or one of the two, and a cause outside this repository, use "Re-run failed jobs" on GitHub: it sends the same two files again. If PyPI refuses them, or the cause is in the workflow or the package, publish the next version: the old tag always runs the old workflow.
 
 The interactive manual is not published at present, so it has no step here; see [`docs/interactive/README.md`](interactive/README.md).

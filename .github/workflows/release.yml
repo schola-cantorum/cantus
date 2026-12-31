@@ -68,7 +68,8 @@ jobs:
           PY
 
   # Whatever builds the package runs here, without a token that could publish (T-0103).
-  # A bad tool could still change the package, so the tools are fixed by version and hash.
+  # A bad tool could still change the package, so the tools are fixed by version and hash. Not
+  # fixed: GitHub's runner, its Python 3.12 and the pip in it.
   build:
     needs: version
     name: Build the package
@@ -110,11 +111,10 @@ jobs:
           path: dist/
           if-no-files-found: error
 
-  # Only this job can publish, and nothing that can change without a commit here runs in it:
-  # tests/test_guardrail_config.py knows its four steps. PyPA's action is called by the digest
-  # of its image, because the action itself takes the image by a tag, which can move. Its
-  # defaults do not apply then, so every input is written out. How to raise the image:
-  # docs/DOCS_RELEASE_SIGNOFF.md.
+  # Only this job can publish. Beside GitHub's runner nothing runs in it that can change without a
+  # commit here: tests/test_guardrail_config.py knows its four steps. PyPA's action is called by the
+  # digest of its image, because the action itself takes the image by a tag, which can move. Its
+  # defaults do not apply then, so every input is written out. To raise it: release-tools.in.
   publish:
     needs: [version, build]
     name: Publish to ${{ github.event_name == 'release' && 'pypi' || inputs.target }}

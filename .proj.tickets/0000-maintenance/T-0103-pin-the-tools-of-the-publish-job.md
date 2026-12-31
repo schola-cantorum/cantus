@@ -2,9 +2,9 @@
 id: T-0103
 title: The publish job uses build tools of fixed versions
 epic: 0000-maintenance
-status: processing
+status: review
 blocked_by: [T-0101]
-lightweight_reason: Changes .github/workflows/release.yml and its guard tests only. No change to cantus/ or its public API. Stage 7 runs, because a workflow changes (ADR-0012).
+lightweight_reason: Changes .github/workflows/release.yml, the list of its tools, its guard tests and the release checklist only. No change to cantus/ or its public API. Stage 7 runs, because a workflow changes (ADR-0012).
 ---
 
 ## Context
