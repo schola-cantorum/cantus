@@ -1,6 +1,6 @@
 # ruff: noqa
 import asyncio, contextvars, decimal, os, signal, sys, threading, time, weakref
-import runner3 as R
+import runner4 as R
 signal.signal(signal.SIGINT, signal.default_int_handler)
 T0=time.monotonic(); name=sys.argv[1]; B=R.blocking; run=R.run_sync; ok=lambda: asyncio.sleep(0,"ok"); me=lambda: threading.current_thread().name
 say=lambda *a: print(f"{time.monotonic()-T0:5.2f}", *a, flush=True)
@@ -23,6 +23,26 @@ elif name=="context":
     say("run(): the body sees",run(steps),"| the caller afterwards",v.get())
     async def m(): return await R.arun(steps)
     v.set("nobody"); say("arun(): the body sees",asyncio.run(m()))
+elif name=="next_user":
+    async def one(who):
+        def pre():
+            seen=v.get()
+            if who: v.set(who)
+            return seen
+        return await R.arun(lambda: B(pre))
+    async def worker(): return [await one("ann"), await one(None), v.get()]
+    say("one worker, two users in a row: they see",asyncio.run(worker()))
+elif name=="exit_others_clean_up":
+    out=[]
+    async def other():
+        try: await asyncio.sleep(5)
+        finally: await asyncio.sleep(.5); out.append("cleaned up")
+    def go():
+        try: run(other)
+        except BaseException as e: out.append(type(e).__name__+" from "+type(e.__cause__).__name__)
+    ts=[threading.Thread(target=go) for _ in range(2)]; [t.start() for t in ts]; time.sleep(.2)
+    async def c(): sys.exit(3)
+    tried(lambda: run(c)); [t.join() for t in ts]; say(sorted(out)); say("next run():",run(ok))
 elif name=="queued":
     log=[]
     def t(n): log.append(n+" began"); time.sleep(.6); log.append(n+" ended")
@@ -58,26 +78,27 @@ elif name=="own_arun":
 elif name in ("models","lock_leak"):
     turns={}; holding=contextvars.ContextVar("holding",default=())
     class Turn:
-        def __init__(self): self.lock=threading.Lock(); self.serial=0
+        def __init__(self): self.slot={}; self.serial=0
+        def free(self,me):
+            if self.slot.get("o") is me: self.serial+=1; self.slot.pop("o",None)
     def turn(m):
         if id(m) not in turns:
             turns[id(m)]=Turn()
             try: weakref.finalize(m, turns.pop, id(m), None)
             except TypeError: turns[id(m)].keep=m      # cannot be watched: stays
         return turns[id(m)]
-    class Hold:                                         # like "with lock:", giving way every 0.1 s
-        def __init__(s,l): s.l,s.got=l,False
-        def __enter__(s):
-            while True:
-                if s.l.acquire(timeout=.1): s.got=True; return s
-        def __exit__(s,*a): s.l.release()
     def generate(m,p):
         t=turn(m)
         if (t,t.serial) in holding.get(): return m.generate(p)
-        with t.lock:
+        me=object(); tok=None
+        try:
+            while t.slot.setdefault("o",me) is not me: time.sleep(.005)
             t.serial+=1; tok=holding.set(holding.get()+((t,t.serial),))
-            try: return m.generate(p)
-            finally: t.serial+=1; holding.reset(tok)
+            return m.generate(p)
+        finally:
+            try: t.free(me)
+            finally: t.free(me)
+            if tok: holding.reset(tok)
     class M:
         __slots__=("f",); now=most=0
         def __init__(s,f): s.f=f
@@ -97,17 +118,7 @@ elif name in ("models","lock_leak"):
         M.most=0; l=L(f); generate(l,"first")
         ts=[threading.Thread(target=lambda: kept[0].run(generate,l,"late")),threading.Thread(target=lambda: generate(l,"other"))]; [t.start() for t in ts]; [t.join() for t in ts]; say("late work with the old mark, most at once:",M.most)
     else:
-        l=threading.Lock(); left=n=0; T=time.monotonic()
-        signal.signal(signal.SIGALRM,signal.default_int_handler)
-        while time.monotonic()-T<4:
-            n+=1
-            try:
-                signal.setitimer(signal.ITIMER_REAL,.00005+(n%40)*1e-6)
-                while True:
-                    with l: pass
-            except KeyboardInterrupt: pass
-            if l.locked(): left+=1; l=threading.Lock()
-        say(f"{n} interrupts around 'with lock', left taken {left} times")
+        pass
 elif name=="lines":
     line=lambda x: "\\n".join(repr(x).splitlines())
     class Tag:

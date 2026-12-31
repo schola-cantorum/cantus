@@ -1,5 +1,5 @@
 # ruff: noqa
-"""Third throwaway prototype: also the repairs of review round 2. Nothing here catches SystemExit or KeyboardInterrupt without raising it
+"""Fourth throwaway prototype: also what the challenger found. Nothing here catches SystemExit or KeyboardInterrupt without raising it
 again (ADR-0002). run() = run_sync(coroutine function); the same coroutine awaited on another loop = arun()."""
 import asyncio, contextvars, functools, os, queue, signal, threading, time
 
@@ -21,8 +21,9 @@ class Home:
         try: self.loop.run_forever()
         except BaseException as e:      # sys.exit() in async code: tell the callers, clean up, let it go on
             self.error = e
-            for t in asyncio.all_tasks(self.loop): t.cancel()
-            self.loop.run_until_complete(asyncio.sleep(0))
+            left = asyncio.all_tasks(self.loop)
+            for t in left: t.cancel()
+            if left: self.loop.run_until_complete(asyncio.wait(left, timeout=GRACE))   # the others may clean up
             raise
     def answers(self):
         if self.pid != os.getpid() or self.error is not None or not self.thread.is_alive(): return False
@@ -110,10 +111,12 @@ async def blocking(fn, *a, **k):
 
 
 async def arun(make):
-    r = Run(); tok = _run.set(r)
-    try: return await make()
-    except BaseException: r.over = True; raise
-    finally: _run.reset(tok)
+    """In a task of its own, so that no context variable stays behind in the caller's task for the next user."""
+    async def main():
+        r = Run(); _run.set(r)
+        try: return await make()
+        except BaseException: r.over = True; raise
+    return await asyncio.get_running_loop().create_task(main())
 
 
 def run_sync(make):
@@ -140,7 +143,7 @@ def run_sync(make):
         fut = contextvars.copy_context().run(asyncio.run_coroutine_threadsafe, main(), h.loop)
         fut.add_done_callback(lambda f: caller.q.put(None))
         while not fut.done():
-            if not h.thread.is_alive():
+            if h.error is not None and stopped.is_set() or not h.thread.is_alive():
                 t = box.get("task")
                 raise h.error if h.error is not None else RunCancelled("the loop ended")
             try: item = caller.q.get(timeout=POLL)

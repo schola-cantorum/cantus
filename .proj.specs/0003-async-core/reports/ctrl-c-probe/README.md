@@ -15,4 +15,4 @@ deleted after the run. `ubuntu-latest` and `windows-latest`, Python 3.12 and 3.1
 | 0.7.3, `tool` | the baseline | as `tool` |
 | `to_thread` | the rejected design | the Tool goes on for 90 steps and holds the process for 9 s |
 
-The odd one: `runner2.py` waits for the clean-up in one piece (`stopped.wait(2)`), and on Windows such a wait does not notice a signal on 3.12. The wait has to come in pieces of 0.1 s, as the other one does; `runner3.py` does so since. That has not been tried on Windows.
+The odd one: `runner2.py` waits for the clean-up in one piece (`stopped.wait(2)`), and on Windows such a wait does not notice a signal on 3.12. The wait has to come in pieces of 0.1 s, as the other one does; `../prototype-loop/round-2/runner4.py` does so since. That has not been tried on Windows.

@@ -33,7 +33,7 @@
 
 ## Where each finding went
 
-"Rule n" is `ticket-rules.md`, section 2. *Run* means that `reports/prototype-loop/runner3.py` with `child4.py` shows the repair on Python 3.12, 3.13 and 3.14 (macOS). None of the rules has been read by a reviewer.
+"Rule n" is `ticket-rules.md`, section 2. *Run* means that `reports/prototype-loop/round-2/` shows the repair on Python 3.12, 3.13 and 3.14 (macOS). None of the rules has been read by a reviewer.
 
 | P1 | Subject | Went to |
 |---|---|---|

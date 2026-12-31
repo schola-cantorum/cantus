@@ -73,8 +73,7 @@ The first run of these cases showed two faults of the prototype (a run could sta
 
 ## The repairs of review round 2
 
-`runner3.py`, `child4.py`; output in `results-repairs-2.txt`, with the 18 cases of before, on Python 3.12, 3.13 and 3.14. ADR-0002's guard finds nothing in it. Work that a Tool started may ask an agent after the run; context variables pass on; a handler that raises, SIGALRM, a queued Tool of a cancelled run, an own `arun` that calls `run`, one lock per
-identity with 33,000 interrupts around it, and a `repr` of several lines all end as `../../ticket-rules.md`, section 2, says. Not built: one kept thread per model.
+In `round-2/`, with a README of its own.
 
 ## MLX
 

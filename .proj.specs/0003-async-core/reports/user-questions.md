@@ -11,3 +11,15 @@ Asked and answered in the coordinating session, relayed by it. The wording is th
 Answer: 「三項都照建議」
 
 The four questions that opened the epic, with their answer, are at the top of `../requirement.md`.
+
+## 2026-12-31, after review round 2
+
+Asked and answered in the coordinating session, relayed by it.
+
+> 集中的檢查函式也有具體的設計了，還沒寫進規格，等你同意。學生大概會這樣寫：`class MyAgent(Agent): def allow_tool(self, tool_name, args): return input(f"要執行 {tool_name} 嗎？(y/n) ") == "y"`。每次執行工具前都會先問過它；回傳 `True` 才執行，回傳 `False` 就不執行，並讓模型知道「不允許」。忘了寫 `return` 會直接報錯，不會默默放行。檢查之後，沒有東西能再改工具的參數。以後做完整的權限功能時，學生寫的這個函式仍然能用。它管不到兩種情況：從 HTTP 呼叫工具，以及學生自己直接呼叫工具。說明會寫清楚。這三項仍等你決定，我都建議同意：1. 採用嚴格的規則讀模型的回答。2. 新增上面這個集中的檢查函式。3. 重新下載 Qwen3 1.7B（984 MB），保留到 epic 0003 驗證完。三項都照建議嗎？
+
+Before it, about 1, the coordinating session had said in substance (its words in brackets, not the question): (會先思考的模型才能用，網頁內容被誤當成工具呼叫的情況會多兩種，說明頁會提醒。)
+
+Answer: 「都照建議」
+
+**Known since: "two more cases" was too few.** Every reply that holds nothing but the page's object, with closed thinking or a code fence around it, is a call now (`../ticket-rules.md`, rule 11). Passed on to the coordinating session on the same day; whether the user has been told is not recorded here.

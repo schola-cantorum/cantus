@@ -1,67 +1,88 @@
 # Epic 0003: rules for its tickets
 
-Every ticket of this epic reads this file first. Section 2 changes the frozen spec and wins over it. **Status 2026-12-31: proposal. The user has not yet confirmed section 1 or the cut in section 3, and no reviewer has read section 2.**
+Every ticket of this epic reads this file first. Section 2 changes the frozen spec (`ad1fe33e`) and wins over it. **Status 2026-12-31: proposal.** The user has decided Q4, Q5 and Q8 of section 1; the rest, every rule marked *deviates*, and the cut in section 3 wait for the user.
 
-## 1. What the user still decides
+## 1. Decisions of the user
 
-| # | Point | In the spec | State |
+| # | Point | What a yes costs | State |
 |---|---|---|---|
-| Q1 | A model that does not say `in_process = False` answers one call at a time; remote ones side by side | yes | to be confirmed |
-| Q2 | No cooperative stop for Hugging Face generation | yes | to be confirmed |
-| Q3 | Synchronous hooks, seam methods and the model call run like Tools, not on the loop | yes | to be confirmed |
-| Q4 | What may stand around the JSON object of a reply (N+; the committee: 5 to 0) | yes, with a list of consequences that rule 11 corrects | asked by the coordinating session |
-| Q5 | A central place for a student's check, `allow_tool` (the committee: 3 to 2 for a central place) | no: rule 8 | asked by the coordinating session |
-| Q6 | After `pre_hook` only changed values are validated | yes | to be confirmed |
-| Q7 | The Charter's sentences on Gemma and Colab are marked as deferred, by a ticket | K9 | to be confirmed, with the way (rule 19) |
-| Q8 | Download of Qwen3 1.7B, about 1 GB, kept until the epic's last check | AC-14 | asked by the coordinating session |
-| Q9 | 29 P1 after round 2, threshold 5: keep one epic? | `review/round-2.md` | to be asked |
+| Q1 | A model that does not say `in_process = False` answers one call at a time; remote ones side by side | a student's own handle for a server without that line serves one user at a time; T9 says so | open |
+| Q2 | No cooperative stop for Hugging Face generation | a generation that never ends holds up every user of that model until a restart. *Read*, never tried with such a model | open |
+| Q3 | Synchronous hooks, seam methods, validation and the model call run like Tools, not on the loop | replaces "no thread hop" of 2026-12-05; under `arun()` a seam cannot use the notebook's connection | open |
+| Q4 | What may stand around the JSON object of a reply | rule 11: a reply that only repeats a page's object is a call in more shapes than the bare one | **yes**, 2026-12-31, on a list of consequences that was too short |
+| Q5 | `allow_tool` | one more public name that the permissions epic has to keep; stage 3 has not seen it | **yes**, 2026-12-31 |
+| Q6 | After `pre_hook` only changed values are validated | replaces "validated again"; the inside of an instance is not checked | open |
+| Q7 | The Charter's sentences on Gemma and Colab are marked as deferred | none for the program; the way is rule 19 | open |
+| Q8 | Qwen3 1.7B on this computer until the epic's last check | 984 MB | **yes**, 2026-12-31 |
+| Q9 | One epic with 29 P1 after round 2? | section 4 | open |
+| Q10 | All breaking changes: B1 to B17 of the spec without B12, and those of rule 13 | old code has to change | open |
+| Q11 | The rules marked *deviates* | each says what it lets through | open |
+| Q12 | Which holiday, and what happens to 0.7.3 until then | from ticket A on `main` needs Python 3.12. A repair of 0.7.3 then needs a branch from the tag `v0.7.3` | open |
+| Q13 | A higher limit of tokens for `MLXChatModel` | rule 12: slower replies when a model does not stop | open |
 
 ## 2. Changes to the frozen spec
 
-1. **Over (I19, "A run is over").** A run ends what it started only when it was interrupted, cancelled or failed. After a normal return, work that a Tool started goes on and may ask agents; its synchronous code then gets threads, because the caller is gone. A call that is still queued when its own run is over does not begin.
-2. **Context variables (W10, B12).** What synchronous code sets is seen by the following steps of the run and, under `run()`, by the caller afterwards, as in 0.7.3. B12 falls away. A `Token` cannot be reset in another step; the guide says so.
-3. **While `run()` waits (I1, I4, B16).** Any exception that is raised in the caller's thread, by a handler of SIGINT, SIGALRM or SIGTERM too, cancels the run, gives asynchronous code its 2 s and then leaves `run()` as it is. So a handler that calls `sys.exit()` ends in `SystemExit`; only a handler that returns ends in `KeyboardInterrupt`. While a synchronous Tool runs, an
-   `Exception` from a handler is that Tool's error, as in 0.7.3. A handler that a Tool installs during the run stays installed. The wait for the clean-up comes in pieces of 0.1 s; one piece made Windows on Python 3.12 miss a second Ctrl-C (`reports/ctrl-c-probe/`). `sys.exit()` in one run cancels the others on the same loop; they have the same 2 s and get T2.
-4. **A subclass's own `arun` (O6).** When it calls `run()` of the same object, `run()` raises `RuntimeError`: `<Class>.arun calls run(), which calls arun() again. Call "await super().arun(...)" instead.` New line of the breaking changes.
-5. **In-process models (W1, W3, W5, W7, W11, R11).** The columns "under `arun()`" hold for an `arun()` that is not inside a `run()` on the loop; inside one, R11 decides: the caller. Locks and threads belong to the identity of the model object, never to `==` or `hash`: the loader's `ModelHandle` has no hash. They are not stored on it, so `deepcopy` of an agent goes on working.
-   An object that cannot be watched keeps its lock until the process ends. A call from inside a generation of the same object does not use the kept thread, and its right to pass ends with that generation. The lock is held by a `with` statement or an equal that leaves no gap for an interrupt. Known limits: two handles around one `.model`; two models that ask each other
-   from two threads wait for ever. T9 ends with: `If this model is on a server, set in_process = False on it.` "Once per wait" is what cantus issues; Python's filter may show it once.
-6. **Ctrl-C under `arun()` (new rows).** In `asyncio.run(agent.arun(...))`: `KeyboardInterrupt` at once, a synchronous Tool goes on until the process ends. In a Jupyter cell with `await`: the numbers are in `reports/prototype-loop/results-kernel.txt`, last part; the page gives what the finished code shows. R12 holds where the thread has no running loop; in a notebook a Tool uses `other.run()`.
-7. **After `pre_hook` (V4, V5, V8).** A Tool whose class overrides `validate_args`, an imported one included, gets the whole dict through that method again; only the default validates value by value. An argument with a default that the hook leaves out gets the default unconverted. The rule for values is one: the body receives the attribute of the validated model. For a type in neither V1 nor V2,
-   and for one with a serializer, that can differ from 0.7.3 (B2). A returned instance stays an instance in the stream (B13).
-8. **A central check, if the user wants it (Q5).** `Agent.allow_tool(self, tool_name: str, args: dict) -> bool`, `def` or `async def`, called for each Tool call after validation and `pre_hook`, before the Tool; the default returns `True`. It is synchronous code in the sense of the terms. `True`: the Tool runs. `False`: `ToolErrorObservation`, `not allowed`, not counted. An `Exception`: `ToolErrorObservation`, as from
-   `pre_hook`. Anything else: `TypeError` out of `run()`. T5 and B5 then name it in place of `pre_hook`. Limits: not over HTTP, not for a direct call, not in an overridden `_dispatch_tool` without `super()`, not for an agent inside a Tool. ADR-0015's permission seam can call it as its default. **If the user does not want it,** T5, B5 and the guide say instead: a `pre_hook` belongs on every Tool, must
-   return the arguments, and cannot be put on an imported Tool.
-9. **T10 (O7, O8).** It is raised for a result that, once awaited if it can be, is no `Observation`. A `def` that was set later and returns an `Observation` or the coroutine of `super()` works.
-10. **Rows 5 and 8 of section 4.** The text is `"\\n".join(repr(x).splitlines())`, so that no object can open a new line. The trust boundary "with line breaks escaped" holds with that. Fixture: an object whose `repr` has four lines.
-11. **What becomes a call (P4, trust boundaries).** Every reply that holds nothing but the page's object, with thinking, a fence or stray brackets around it, is a call; 0.7.3 took only the bare object. The two shapes that the spec names are not the only ones, and the likeliest is the fence. The pages say that reading a reply is no check of permission.
-12. **Where MLX replies end (3.5a, P4).** `MLXChatModel` stops at the model's end tokens, `chat` and `stream` alike, and cuts no text; the ticket finds out how `mlx-lm` takes them. A marker as text inside an answer stays. New line of the breaking changes.
-13. **Breaking changes that the table lacks:** what `validate_args` returns; rules 4 and 12; `StopIteration` of a model (I17); replies in P8, `bytes` among them; async callables in `cantus.workflows` (A7); a warning on `fork` after the first `run()`. B9: not "in a row" but "without a success of that Tool in between". The page on Tools says first that `async def` needs 0.8.0: 0.7.3 reports success and never runs it.
-14. **Criteria.** Times count from the moment the signal is sent; the limits are those of `reports/ctrl-c-probe/` plus 0.5 s. "Grows by at most one" holds for I1 to I5, I18 to I20, watched for ten steps. I20: 500 tries, of which at least 100 must end in `KeyboardInterrupt`. A thread is told by its object, kept alive, not by its number. T9 is watched for 11 s. A model's thread is gone 1 s after its object. `step()` is
-   tested for R3, W1, W3, I1, I2, M4 and T1. AC-08's first half allows 1.5 s. Its control and that of AC-04 are scripts of `reports/ctrl-c-probe/`, not changes of the runner. "Equal streams": the types' names and the fields, for a failed validation without the type. The other gaps of round 2, F13 to F27 of axis 2, are listed in the test plan of the ticket that meets them.
-   The trial on Linux and Windows is done.
-15. **AC-14 (b).** The twelve questions of `reports/prompt-trial/loop.py`, and four for two Tools in a row: "Add 12 and 30, then add 8 to the result." (50); "Find the shelf of Emma, then the shelf of Dune." (B-09, C-12); "How warm is it in Kaohsiung, and how warm in Hualien?" (27, 20); "加 5 和 6，再把結果加 9。" (20). As wanted: a final answer that holds the facts, after
-   the Tools were used as often as needed. Limit: at least 9 of the 12 and 2 of the 4; 0.7.3 must stay at 2 or fewer of the 16. If the trial before the tickets misses it, the user hears that before any ticket starts.
-16. **Real surfaces (AC-21).** (c) the cell without an interrupt runs on for 3 s; `interrupt_kernel` counts as sent when it returns. (d) 0.7.3 answers the same request with an error. (e) the question is the first of `loop.py`, three tries, two must hold "27". uvicorn's handler is not part of I4. A7 for MCP is tested with a stand-in for the SDK. AC-19 searches for `3.10` and `3.11` in the files of K1 and lists each hit that stays, with its reason.
-17. **Pages.** Before a page is written, the ticket's test plan lists its sentences; the reviewer judges against that list. "Its code runs in CI" holds for pages that are in the CI list today and for the new one; ADR-0003's skips stay. Also to change: `core/agent.md:58` and `:74`, `cookbook/errors.md:216`, `:236-246` and `:254`, `README.md:61`, `quickstart-agent.md:9`, `protocols/tool.md:7`, `protocols/workflows.md:113` and `:215`, the table in `protocols/serve.md`.
-   3.12 is the minimum, 3.13 stays the recommendation (ADR-0019). The advice `max_iterations=12` leaves the docstring and its test (OQ-015). The dashboards name both new observations with their Tool.
-18. **Small rules.** T8 covers any async callable in `cantus.workflows`. D4: system messages of the assembler that do not stand first stay where they are. `Message` with a `content` that is no `str`, or an unknown role: T6. An `async def assemble` in a subclass calls `super().assemble(context)` without `await`; the page shows it.
-19. **Records.** ADR-0017 gets a note that the Gemma epic of its list has no trigger while Colab is deferred. The Charter is changed through `/grill-with-docs`; the user's words of 2026-12-27 are the content (Q7). OQ-010's resolution points to rule 7, OQ-022 is closed. Pages and errors say "event loop" for the one of asyncio. The difference to Pydantic AI (it raises when retries are used up, cantus ends the run) and that
-   roles are dropped for `generate(str)` only for now stand in the guide. ADR-0016 says that no seed is set on MLX's thread.
+*Deviates*: the spec says something else. *Clarifies*: it leaves the point open or contradicts itself. "Lets through" is the adverse case that stays.
+
+1. **Over (I19).** *Deviates.* A run ends what it started only when it was interrupted, cancelled or failed. After a normal return, work that a Tool started goes on and may ask agents; its synchronous code then gets threads, because the caller is gone. A call that is still queued when its own run is over does not begin.
+   Lets through: a forgotten background task goes on asking the model after `run()` has returned.
+2. **Context variables (W10, B12).** *Deviates.* What synchronous code sets is seen by the following steps of the run and, after `run()`, by the caller, as in 0.7.3; B12 falls away. After `arun()` the caller's task does not see it, so that a bot's worker does not carry one user's value to the next. Lets through: a `Token` cannot be reset in another step (new breaking change).
+3. **While `run()` waits (I1, I4, I14, B16).** *Deviates.* Any exception raised in the caller's thread, by a handler of SIGINT, SIGALRM or SIGTERM too, cancels the run, gives asynchronous code its 2 s and then leaves `run()` as it is. So a handler that calls `sys.exit()` ends in `SystemExit`; only one that returns ends in `KeyboardInterrupt`. A handler that a Tool installs during the run stays installed.
+   The wait for the clean-up comes in pieces of 0.1 s; one piece made Windows on Python 3.12 miss a second Ctrl-C. `sys.exit()` in one run cancels the others on the loop; they have 2 s and get T2. Lets through: while a synchronous Tool runs, an `Exception` from a handler is that Tool's error, as in 0.7.3.
+4. **A subclass's own `arun` (O6).** *Deviates.* When it calls `run()` of the same object, `run()` raises `RuntimeError`: `<Class>.arun calls run(), which calls arun() again. Call "await super().arun(...)" instead.` Lets through: none known; code that did this in 0.7 has to change.
+5. **In-process models (W1, W3, W5, W7, W11, R11).** *Clarifies.* The columns "under `arun()`" hold for an `arun()` that is not inside a `run()` on the loop; inside one, R11 decides: the caller. Locks and threads belong to the identity of the model object, never to `==` or `hash` (the loader's `ModelHandle` has no hash), and are not stored on it, so `deepcopy` of an agent works.
+   A call from inside a generation of the same object does not use the kept thread, and its right to pass ends with that generation. **The lock names its owner; it is claimed inside the `try` and freed only by its owner, twice.** Neither `with lock` nor `acquire(timeout=...)` before `try` will do: an interrupt left them taken thousands of times. T9 ends with: `If this model is on a server, set in_process = False on it.`
+   Lets through: two handles around one `.model` generate at once; two models that ask each other from two threads wait for ever; an object that cannot be watched is kept until the process ends; Python's filter may show T9 only once.
+6. **Ctrl-C under `arun()`.** *Clarifies.* In `asyncio.run(agent.arun(...))`: `KeyboardInterrupt` at once. In a Jupyter cell with `await`, the stop button takes effect when the running synchronous Tool has ended (2.7 s for a Tool of 2.5 s, *run*). R12 holds where the thread has no running loop; in a notebook a Tool uses `other.run()`. Lets through: in both cases a synchronous Tool goes on.
+7. **After `pre_hook` (V4, V5, V8).** *Deviates.* A Tool whose class overrides `validate_args`, an imported one included, gets the whole dict through that method again; only the default validates value by value. An argument with a default that the hook leaves out gets the default unconverted. The body receives the attribute of the validated model; for a type in neither V1 nor V2, and for one with a
+   serializer, that can differ from 0.7.3 (B2). Lets through: with an overridden `validate_args` a field that converts is converted twice.
+8. **`allow_tool` (Q5).** *Deviates: new.* `Agent.allow_tool(self, tool_name: str, args: dict) -> bool`, `def` or `async def`, called for each Tool call after validation and `pre_hook`, before the Tool. The default returns `True`. It is synchronous code in the sense of the terms: under `run()` on the caller, so `input()` and the notebook's `sqlite3` work.
+   - `True`: the Tool runs, unless the run is over by then. `False`: `ToolErrorObservation`, `not allowed`, not counted. An `Exception`: `ToolErrorObservation`, `allow_tool <type>: <text>`; the Tool does not run. Anything else: `TypeError` out of `run()`: `<Class>.allow_tool() must return True or False, got <type>. Did you forget "return" or "await"?`
+   - `args` are copies; changing them changes nothing for the Tool. When the class is defined, `TypeError` for something that is no method, that does not take `(self, tool_name, args)`, or when more than one class in the chain defines it and one of them is `async def`: a forgotten `await` on `super()` would count as yes.
+   - T5 and B5 name it in place of `pre_hook`. The permission seam of ADR-0015 can call it as its default.
+   - Lets through: Tools over HTTP, direct calls, an overridden `_dispatch_tool` without `super()`, an agent inside a Tool (it has its own check), a value that cannot be copied and is changed in the check, a method set on the class after its definition.
+9. **T10 (O7, O8).** *Clarifies.* It is raised for a result that, once awaited if it can be, is no `Observation`. A `def` that was set later and returns an `Observation` or the coroutine of `super()` works.
+10. **Rows 5 and 8 of section 4.** *Deviates.* The text is `"\\n".join(repr(x).splitlines())`, so that no object can open a new line. Fixture: an object whose `repr` has four lines. Lets through: the text itself, on one line.
+11. **What becomes a call (P4, trust boundaries).** *Clarifies.* Every reply that holds nothing but one object, with closed thinking, a fence or stray brackets around it, is read, whoever wrote the object. 0.7.3 took only the bare one. Lets through: a student asks "show me the JSON on that page", the model answers with it in a fence, the Tool runs. The pages say that reading a reply is no check of permission, and that
+    a Tool that writes, sends, deletes or pays asks first (`allow_tool`).
+12. **`MLXChatModel` (3.5a, P4).** *Deviates.* It stops at the end tokens of the model, `chat` and `stream` alike, and cuts no text. The token is the first one that the chat template puts behind an assistant's text; `tokenizer.eos_token_ids` of `mlx-lm` takes it (*run* on Qwen3: with that token alone it stops, with none it runs on; not run on Gemma, whose own list lacks it). Where the template gives none,
+    nothing is cut. **It allows 1,024 new tokens by default instead of `mlx-lm`'s 256 and reports `max_tokens` when they are used up,** so that the warning of D6 comes (Q13): with 256 Qwen's thinking was cut in three of eight failed runs, without a word.
+13. **Breaking changes that the table lacks.** *Clarifies.* What `validate_args` returns; rules 2 (`Token`), 4 and 12; `StopIteration` of a model (I17); replies in P8, `bytes` among them; async callables in `cantus.workflows` (A7); a warning on `fork` after the first `run()`; a subclass that already has a method or attribute `allow_tool`. B9: not "in a row" but "without a success of that Tool in between". The page on Tools
+    says first that `async def` needs 0.8.0: 0.7.3 reports success and never runs it.
+14. **Criteria.** *Clarifies.* Times count from the moment the signal is sent; the limits are those of `reports/ctrl-c-probe/` plus 0.5 s. "Grows by at most one" holds for I1 to I5 and I18 to I20, watched for ten steps. I20: 500 tries, of which at least 100 end in `KeyboardInterrupt`. A thread is told by its object, kept alive, not by its number. T9 is watched for 11 s. A model's thread is gone 1 s after its object. `step()` is
+    tested for R3, W1, W3, I1, I2, M4 and T1. AC-08's first half allows 1.5 s. The controls of AC-04 and AC-08 are scripts, not changes of the runner. "Equal streams": the types' names and the fields, for a failed validation without the type. **What ran on several Pythons is compared by a script, and the record holds its verdict.**
+15. **AC-14 (b).** *Deviates.* `reports/final-trial/` holds the questions, the needed Tools with their counts, the facts and the replies. Limit, fixed before the first run: at least 9 of questions 1 to 12 and 2 of 13 to 16; 0.7.3 at 2 or fewer of 16. **The trial before the tickets reached 11 and 1: the second half is missed.** The ticket that changes the prompt repeats it on the finished code with the same limit.
+16. **Real surfaces (AC-21).** *Clarifies.* (c) the cell without an interrupt runs on for 3 s; `interrupt_kernel` counts as sent when it returns. (d) 0.7.3 answers the same request with an error. (e) the first three questions of the trial, one run each; two must end as wanted. uvicorn's handler is not part of I4. A7 for MCP is tested with a stand-in for the SDK. AC-19 lists each hit for `3.10` and `3.11` that stays, with its reason.
+17. **Pages.** *Clarifies.* They travel with the behaviour: each ticket changes the pages of its rows, and a new sentence says "from 0.8.0 on". Its test plan lists the sentences first; the reviewer judges against that list. "Its code runs in CI" holds for pages that are in the CI list today and for the new one; ADR-0003's skips stay. Also to change: `core/agent.md:58` and `:74`, `cookbook/errors.md:216`, `:236-246`, `:254`,
+    `README.md:61`, `quickstart-agent.md:9`, `protocols/tool.md:7`, `protocols/workflows.md:113` and `:215`, the table in `protocols/serve.md`. 3.12 is the minimum, 3.13 stays the recommendation (ADR-0019). The advice `max_iterations=12` leaves the docstring and its test (OQ-015). The dashboards name both new observations with their Tool.
+18. **Small rules.** *Clarifies.* T8 covers any async callable in `cantus.workflows`. D4: system messages of the assembler that do not stand first stay where they are. `Message` with a `content` that is no `str`, or an unknown role: T6. An `async def assemble` in a subclass calls `super().assemble(context)` without `await`; the page shows it.
+19. **Records.** *Clarifies.* ADR-0017 gets a note that the Gemma epic of its list has no trigger while Colab is deferred. The Charter is changed through `/grill-with-docs`; the user's words of 2026-12-27 are the content (Q7). OQ-010's resolution points to rule 7, OQ-022 is closed. Pages and errors say "event loop" for the one of asyncio. The guide says that Pydantic AI raises where cantus ends the run, and that
+    `generate(str)` drops roles only for now. ADR-0016 says that no seed is set on MLX's thread.
 
 ## 3. Proposed cut (stage 4, not approved)
 
-Names, order and what each shows. Ids from T-0104 on are given when the user has approved.
+Nine tickets, one above "about 8", so in two batches. Ids from T-0104 on are given when the user has approved. Each brings its pages, its lines of the guide and its stage 8.
 
-| | Ticket | Shows | Rows and rules | After |
-|---|---|---|---|---|
-| A | Python 3.12, `outlines` apart, `0.8.0.dev0` | the wheel installs on 3.12 to 3.14 with `pip`; CI is green | K1 to K4, K7, K8 | |
-| B | The loop behind `run()` and `arun()` | Ctrl-C, notebook, nested agents, one Tool with `sqlite3` | R, W1, W4, W7 to W13, I; rules 1 to 4, 6, 14 | A |
-| C | Models: turns, threads, messages | two agents on one MLX model; a server with a remote one | W3, W5, W6, W11, W12, W15, D; rules 5, 12 | B |
-| D | `async def` Tools and hooks, the check | an async Tool in an agent, over HTTP, refused by an adapter | A, O1, O2, O5 to O8; rules 8, 9, 18 | B |
-| E | Validated values, `max_retries` | a `Book` in a Tool; a run that ends after four mistakes | V, N; rule 7 | B |
-| F | The prompt assembler, the default prompt, reading a reply | **a local model answers with a Tool, for the first time** | M, O3, O4, P, section 4; rules 10, 11, 15 | C |
-| G | Ctrl-C and Jupyter on real systems | the finished wheel on Linux, macOS, Windows, in a kernel | AC-21 a to d; rule 16 | D, E, F |
-| H | Pages, guide, CHANGELOG, records, the whole run | the epic's last check | K5, K6, K9; rules 13, 17, 19; AC-21 e | G |
+| | Ticket | Shows | Rows and rules | Criteria | After |
+|---|---|---|---|---|---|
+| | **First batch: a model answers, and nothing old breaks unseen** | | | | |
+| A | Python 3.12, `outlines` apart, `0.8.0.dev0` | the wheel installs on 3.12 to 3.14 with `pip` | K1 to K4, K7, K8 | 19 | |
+| B | Reading a reply; the format rule in today's prompt; `MLXChatModel`'s end and limit | **a local model ends a run, for the first time** | P; rules 11, 12, 15 | 22, first trial of 14 | A |
+| C | The loop behind `run()` and `arun()`, synchronous code | Ctrl-C on Linux, macOS and Windows; `sqlite3`; an agent in a Tool. `step` and a `def` `_dispatch_tool` are still called, so no override is skipped | R1 to R5, R8 to R10, R12, W1, W7 to W10, W13, I1, I4 to I8, I10, I15 to I20, I22; rules 1 to 4, 6 | 01 to 04, 07, 08, 21 a, b | A |
+| D | Asynchronous code: `async def` Tools and hooks, `_dispatch_tool`, the errors for old overrides | an async Tool; a loop that survives it | A1 to A5, A8, O1 to O3, O5 to O8, R6, R7, R11, W4, W16, I2, I3, I9, I11 to I14, I21; rule 9 | 05, 06, 10, 16, 17 | C |
+| | **Second batch** | | | | |
+| E | `allow_tool`; async Tools over HTTP, in adapters and workflows | a Tool that asks before it deletes | rule 8; A6, A7 | 11, 21 d | D |
+| F | Models take turns | two agents on one MLX model; a server with a remote one | W3, W5, W6, W11, W12, W15; rule 5 | 09 | C |
+| G | The prompt assembler and the conversation layout | a pirate; the trial again | M, D, O4, section 4; rules 10, 18 | 12 to 14 | D, F |
+| H | Validated values, `max_retries` | a `Book` in a Tool; a run that ends after four mistakes | V, N; rule 7 | 15, 18 | D |
+| I | Guide and CHANGELOG as a whole, records, Jupyter, the last run | the epic's last check | K5, K6, K9; A9, M9, V11; rules 13, 16, 17, 19 | 20, 21 c, e, 23 | all |
 
-Eight tickets, at the limit of "about 8". B is the largest and holds what the others stand on.
+Every P2 of round 2 goes by its id into the ticket that has its row; the ticket files list them.
+
+## 4. One epic? (Q9)
+
+**For keeping it.** The user confirmed one spec. A split would leave the signal on the same half: about 16 of the 29 P1 touch behaviour, and most of those the runner, its locks and interrupts. Tickets C, D and F hold them.
+
+**Against.** Repairs made new faults: at least eight P1 of round 2 hit rows that round 1 had written or changed, and one repair of round 2 was wrong until the challenger read its output. A split would give the runner a spec and two reviews of its own.
+
+**Recommendation.** One epic, and the first batch decides: when the review by a fresh agent that attacks section 2, or ticket C, finds several new faults of behaviour, the runner becomes an epic of its own and starts again at stage 1.
