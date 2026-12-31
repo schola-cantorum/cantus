@@ -1,0 +1,40 @@
+ ⭘                                                    cantus tui — polling every 2s
+ Dashboard  Tools  Permissions  Dataflow  Inspector
+╸━━━━━━━━━╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+╭─ Sessions ────────────────────────────────────────╮╭─ Queue ─────────────────────────────────────────────────────────────────────────────╮
+│ run   source                                      ││ channel  kind  depth                                                                │
+│ r0    \x7f\x7f\x7f\x7f\x7f\x7f\x7f\x7f\x7f\x7f\x▇▇││                                                                                     │
+│ r1    ssss                                        ││                                                                                     │
+│ r2    ssss                                        ││                                                                                     │
+│ r3    ssss                                        ││                                                                                     │
+│ r4    ssss                                        ││                                                                                     │
+│ r5    ssss                                        ││                                                                                     │
+│ r6    ssss                                        ││                                                                                     │
+│ r7    ssss                                        ││                                                                                     │
+│ r8    ssss                                        ││                                                                                     │
+│ r9    ssss                                        ││                                                                                     │
+│ r10   ssss                                        ││                                                                                     │
+│ r11   ssss                                        ││                                                                                     │
+│ r12   ssss                                        ││                                                                                     │
+│ r13   ssss                                        ││                                                                                     │
+│ r14   ssss                                        ││                                                                                     │
+│ r15   ssss                                        ││                                                                                     │
+│ r16   ssss                                        ││                                                                                     │
+│ r17   ssss                                        ││                                                                                     │
+│ r18   ssss                                        ││                                                                                     │
+│ r19   ssss                                        ││                                                                                     │
+│ r20   ssss                                        ││                                                                                     │
+│ r21   ssss                                        ││                                                                                     │
+│ r22   ssss                                        ││                                                                                     │
+│ r23   ssss                                        ││                                                                                     │
+│ r24   ssss                                        ││                                                                                     │
+│ r25   ssss                                        ││                                                                                     │
+│ r26   ssss                                        │╰─────────────────────────────────────────────────────────────────────────────────────╯
+│ r27   ssss                                        │╭─ Health ────────────────────────────────────────────────────────────────────────────╮
+│ r28   ssss                                        ││up · cantus stub                                                                     │
+│ r29   ssss                                        ││runs 1000 · running 0 · completed 1000 · error 0                                     │
+│ r30   ssss                                        ││max queue depth — · auth ?                                                           │
+│ r31   ssss                                        ││                                                                                     │
+│                                                   ││                                                                                     │
+╰───────────────────────────────────────────────────╯╰─────────────────────────────────────────────────────────────────────────────────────╯
+ 1 Dashboard  2 Tools  3 Permissions  4 Dataflow  5 Inspector  r Refresh  p Pause/Resume  q Quit                                ▏^p palette

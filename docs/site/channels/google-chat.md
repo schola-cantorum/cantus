@@ -1,14 +1,21 @@
 # Cookbook: Connect cantus to Google Chat (over Cloud Pub/Sub, no public HTTPS)
 
-This walkthrough takes a Google Chat app from zero to a working echo bot on `cantus serve`: a member says something in a space, and the bot replies. Google Chat asks for more GCP setup than LINE, Telegram, or Discord, but it drops the requirement those three share: because cantus pulls from Cloud Pub/Sub, your laptop never needs a public HTTPS endpoint, so there is no Cloudflare Tunnel to run. A service account with Pub/Sub Subscriber access is enough.
+::: warning With cantus 0.7.3 this bot can listen, but it cannot reply
+- **Works in the code:** cantus pulls messages from Cloud Pub/Sub and puts them in the channel's queue, where your own code in the same process can read them with `receive()`.
+- **Does not work:** `send()` always stops with an error, so the bot cannot reply in the space ([details](#_8-manual-smoke-test-say-something-in-the-chat-space)). If your bot has to reply, use [LINE](./line.md), [Telegram](./telegram.md) or [Discord](./discord.md) for now.
+- **Your part:** handling the messages is your own code; cantus never answers by itself. How you start such code next to `cantus serve` is not settled yet, and this page makes no promise about it. For now see `bot.py` on the [LINE page](./line.md) for a way that puts both in one process.
+- **Not verified:** the steps on this page in Google Cloud and Google Chat were not run against Google itself.
+:::
 
-> Design tradeoff: Google Chat also offers an HTTPS webhook mode with RS256 JWT signing, but cantus does not support that path. RS256 plus JWKS public-key rotation would pull `pyjwt` and `cryptography` into `cantus[serve]`, and it would still need a public endpoint. Pub/Sub pull authenticates with an IAM service account, which fits the student scenario (a laptop behind NAT) cleanly.
+This walkthrough takes a Google Chat app from zero to the point where `cantus serve` receives what a member says in a space. Google Chat asks for more GCP setup than LINE, Telegram, or Discord. Because cantus pulls from Cloud Pub/Sub, your laptop never needs a public HTTPS endpoint, so there is no Cloudflare Tunnel to run. A service account with Pub/Sub Subscriber access is enough.
+
+> Design tradeoff: Google Chat also offers an HTTPS webhook mode with RS256 JWT signing, but cantus does not support that path. RS256 plus JWKS public-key rotation would pull `pyjwt` and `cryptography` into `cantus-agent[serve]`, and it would still need a public endpoint. Pub/Sub pull authenticates with an IAM service account, which fits the student scenario (a laptop behind NAT) cleanly.
 
 ## 0. What you'll need
 
 - A [Google Cloud](https://console.cloud.google.com/) account (Google Workspace or a regular Gmail account both work).
 - A [Google Chat space](https://chat.google.com/) you can administer, to use as the test target.
-- `cantus-agent[serve]>=0.7.0` installed.
+- `cantus-agent[serve]` 0.7.1 or later installed (`pip install "cantus-agent[serve]>=0.7.1"`, or in a uv environment `uv pip install "cantus-agent[serve]>=0.7.1"`).
 - A laptop on any OS. `google-cloud-pubsub` and its transitive dependency `grpcio` ship prebuilt wheels for Linux x86_64, macOS arm64 and x86_64, and Windows AMD64.
 - **No** `cloudflared`, `ngrok`, or any tunnel.
 
@@ -101,36 +108,39 @@ export CANTUS_SERVE_CHANNEL_GOOGLE_CHAT_SPACE=spaces/YOUR_SPACE_ID
 
 ## 7. Run `cantus serve`
 
+Start the server from the folder that holds `mytools/`. As in the [desktop quickstart](../quickstart-desktop.md#serve-via-cli), `PYTHONPATH=.` lets `--registry-import` find that folder, because the `cantus` command does not add the current directory by itself:
+
 ```bash
+export PYTHONPATH=.
 cantus serve \
   --registry-import mytools.app:registry \
   --channels mytools.app:google_chat_channel
 ```
 
-Expected log (cantus startup lines omitted above it):
-
-```
-INFO cantus.serve.channels GoogleChatPubSubChannel connected: projects/.../subscriptions/cantus-chat-sub
-```
+cantus prints no line of its own when the connection to Pub/Sub works.
 
 ## 8. Manual smoke test: say something in the Chat space
 
 Go to your Google Chat space and say `hello`. cantus should:
 
 1. Pull a `google.workspace.chat.message.v1.created` event from Pub/Sub.
-2. Put the event on an internal queue (your worker, a loop like the one in the [LINE cookbook](./line.md), can `receive` it for processing).
-3. Assuming your worker calls `channel.send({"data": {"text": "hello back"}})`, the bot replies `hello back` in the same space.
+2. Put the event on the channel's queue, in the memory of the `cantus serve` process. Only code in that process can `receive()` it: a worker in another terminal never sees it.
+
+There is no reply. `send()` stops with `RuntimeError: GoogleChatPubSubChannel.send requires an app-scoped http_client`, also in the server's own process, because `serve()` does not connect this channel to its HTTP client. This needs a change in cantus.
+
+cantus prints nothing when an event arrives, and `cantus tui` cannot show the depth of this channel's queue. To see that messages reach Pub/Sub at all, stop `cantus serve` and use the first command below.
 
 If no events arrive, check in order:
-- `gcloud pubsub subscriptions pull cantus-chat-sub --auto-ack --limit=10` to see whether the topic actually has messages. If not, the Workspace Events API subscription may have failed.
+- `gcloud pubsub subscriptions pull cantus-chat-sub --auto-ack --limit=10` to see whether the Pub/Sub subscription actually has messages. If not, the Workspace Events API subscription may have failed.
 - Whether the SA has `roles/pubsub.subscriber` on that subscription.
-- Whether the `cantus serve` log shows backoff retries. After 10 consecutive failures it records `self.last_error` and stops reconnecting, but the rest of the server keeps running — the channel gives up without crashing the lifespan.
+- Whether the credentials and the subscription are right: cantus prints no line for a failed connection. The channel's `last_error` holds the most recent failure; after 10 consecutive failures the channel stops reconnecting, but the rest of the server keeps running — the channel gives up without crashing the lifespan. `last_error` can hold the password from the address of a proxy, so read it before you share it.
+- Whether the log says `Google Chat: the proxy settings cannot be used, so the connection is made without a proxy; check grpc_proxy, https_proxy and http_proxy: the address begins with http://`. The connection that receives events reads only these three names, in lower case, and takes the first one that is set; `no_proxy` lists what is reached directly. It needs an address that begins with `http://`, with an `@` and the host after the password and a port that is a number; a `/`, `?` or `#` in the password is written as `%2F`, `%3F` or `%23`, and no `?` or `#` may follow the port; a proxy with `https://` or `socks5://` cannot be used here. Without a proxy the connection fails where the network does not allow it. The line comes from version 0.7.3 on; version 0.7.2 and earlier can print the address of the proxy, with the password.
 
 ## 9. Shutdown
 
 `Ctrl+C` stops `cantus serve`. The lifespan then:
 1. Calls `channel.disconnect()` to cancel the Pub/Sub pull.
-2. Closes the app-scoped `httpx.AsyncClient`. The order matters: outbound `send` must still work before `disconnect` runs.
+2. Closes the app-scoped `httpx.AsyncClient`.
 
 Clean up the Pub/Sub resources (optional):
 

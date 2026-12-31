@@ -1,0 +1,10 @@
+== the wheel of 36ab2a8, installed outside the checkout
+cantus-agent 0.7.2 from site-packages: True; Python 3.13.14
+anthropic/claude-sonnet-4-6: status 0, prints 'ok', last line of stderr '', requests 1
+   sent to /v1/messages {"max_tokens": 16000, "model": "claude-sonnet-4-6", "system": "You are terse."}
+google/gemini-3.6-flash: status 0, prints 'ok', last line of stderr '', requests 1
+   sent to /v1beta/models/gemini-3.6-flash:generateContent {"systemInstruction": {"parts": [{"text": "You are terse."}], "role": "user"}, "generationConfig": {}}
+== control: 0.7.2 from PyPI, the same blocks
+cantus-agent 0.7.2 from site-packages: True; Python 3.13.14
+anthropic/claude-sonnet-4-6: status 1, prints '', last line of stderr "TypeError: Missing required arguments; Expected either ('max_tokens', 'messages' and 'model') or ('max_tokens', 'messages', 'model' and 'stream') arguments to be given", requests 0
+google/gemini-3.6-flash: status 1, prints '', last line of stderr "TypeError: Models.generate_content() got an unexpected keyword argument 'system_instruction'", requests 0

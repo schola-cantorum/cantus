@@ -18,6 +18,9 @@ a local `--no-ff` merge, happens only when the user approves that specific chang
 one change does not carry over to the next. This matches the maintainer's standing rule that work
 always happens on a branch and never lands on `main` directly.
 
+**Amended 2026-12-29 (T-0079):** the approval of a test plan can be delegated (`docs/agents/workflow.md`, "A
+delegated approval"); landing cannot. Hard rule 6 says what an approval to land names.
+
 Two consequences follow from the user performing the merge. An epic's spec, traceability, review
 records and tickets (stages 2–4) are committed on a `specs/<NNNN-epic-slug>` branch and land through
 their own approved PR before ticket branches start. And the agent sets a ticket's `status: done` in

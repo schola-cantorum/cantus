@@ -1,0 +1,19 @@
+# macOS-27.2.1-arm64-arm-64bit-Mach-O arm, Python 3.13.11, textual 8.2.8 rich 14.2.0; limit of the build
+all panes full, Inspector        longest 0.20  in all 0.30
+the same, 80x24                  longest 0.21  in all 0.37
+all panes full, Dashboard        longest 0.20  in all 0.24
+all panes full, Permissions      longest 0.21  in all 0.60
+all panes full, Dataflow         longest 0.20  in all 0.48
+the cursor on row 3, Inspector   longest 0.21  in all 0.37
+the cursor on row 3, 80x24       longest 0.23  in all 0.43
+the same in words, 30x10         longest 0.18  in all 0.52
+many cells and words, 30x10      longest 0.27  in all 0.64
+all panes full of escapes        longest 0.09  in all 0.16
+a trace of 270,000               longest 0.16  in all 0.32
+one cell of 900,000 escapes      longest 0.02  in all 0.00
+auth_mode of 1,000,000 escapes   longest 0.01  in all 0.00
+gated_routes, 200,000 escapes    longest 0.03  in all 0.05
+sideways: letters, selectors     longest 0.04  in all 0.07; a step sideways 0.13
+sideways: accents                longest 0.04  in all 0.07; a step sideways 0.13
+sideways: wide, then accents     longest 0.04  in all 0.07; a step sideways 0.08
+sideways: old Hangul             longest 0.04  in all 0.07; a step sideways 0.16

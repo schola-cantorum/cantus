@@ -1,0 +1,42 @@
+login_without_host.py.txt, macOS arm64, 2026-12-30, loopback only. The first two are builds of this epic (the code of main at 508adf4), the last two 0.7.2 from PyPI.
+Python 3.13.14, cantus 0.7.2, httpx 0.29.0
+  http://user:pw@other.example:8765    connections 1, bytes  207, login header yes, name and password in the request line no ; HTTP 502
+  http://user:pw@/                     connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http://user:pw@                      connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http://user:pw@:8765                 connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http:/user:pw@h                      connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http:user:pw@h                       connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http:///user:pw@h                    connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http://user:12345                    connections 1, bytes  156, login header no , name and password in the request line yes; HTTP 502
+  http://user:pw                       connections 0, bytes    0, login header no , name and password in the request line no ; no client: InvalidURL
+Python 3.10.19, cantus 0.7.2, httpx 0.27.0
+  http://user:pw@other.example:8765    connections 1, bytes  207, login header yes, name and password in the request line no ; HTTP 502
+  http://user:pw@/                     connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http://user:pw@                      connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http://user:pw@:8765                 connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http:/user:pw@h                      connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http:user:pw@h                       connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http:///user:pw@h                    connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http://user:12345                    connections 1, bytes  156, login header no , name and password in the request line yes; HTTP 502
+  http://user:pw                       connections 0, bytes    0, login header no , name and password in the request line no ; no client: InvalidURL
+0.7.2 from PyPI:
+Python 3.13.14, cantus 0.7.2, httpx 0.29.0
+  http://user:pw@other.example:8765    connections 1, bytes  207, login header yes, name and password in the request line no ; HTTP 502
+  http://user:pw@/                     connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http://user:pw@                      connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http://user:pw@:8765                 connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http:/user:pw@h                      connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http:user:pw@h                       connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http:///user:pw@h                    connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http://user:12345                    connections 1, bytes  156, login header no , name and password in the request line yes; HTTP 502
+  http://user:pw                       connections 0, bytes    0, login header no , name and password in the request line no ; no client: InvalidURL
+Python 3.10.19, cantus 0.7.2, httpx 0.29.0
+  http://user:pw@other.example:8765    connections 1, bytes  207, login header yes, name and password in the request line no ; HTTP 502
+  http://user:pw@/                     connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http://user:pw@                      connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http://user:pw@:8765                 connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http:/user:pw@h                      connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http:user:pw@h                       connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http:///user:pw@h                    connections 1, bytes    0, login header no , name and password in the request line no ; LocalProtocolError: Missing mandatory Host: header
+  http://user:12345                    connections 1, bytes  156, login header no , name and password in the request line yes; HTTP 502
+  http://user:pw                       connections 0, bytes    0, login header no , name and password in the request line no ; no client: InvalidURL

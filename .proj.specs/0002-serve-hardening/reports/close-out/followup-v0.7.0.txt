@@ -1,0 +1,38 @@
+request guard present: False
+== F1 what a page reaches under /channels/, auth none
+  GET /bot/ (control)                                        200 ran=['student middleware', 'route /{one}/'] {"one":"bot"}
+  GET /channels/                                             200 ran=['student middleware', 'route /{one}/'] {"one":"channels"}
+  POST /bot/included (control)                               200 ran=['student middleware', 'included route'] {"agent":"bot"}
+  POST /channels/included                                    200 ran=['student middleware', 'included route'] {"agent":"channels"}
+  GET /bot/sub/hello (control)                               200 ran=['student middleware', 'sub-application'] {"hello":"sub"}
+  GET /channels/sub/hello                                    200 ran=['student middleware', 'sub-application'] {"hello":"sub"}
+  GET /bot/sub/openapi.json (control)                        200 ran=['student middleware'] {"openapi":"3.1.0","info":{"title":"FastAPI","version":"0.1.0"},"paths
+  GET /channels/sub/openapi.json                             200 ran=['student middleware'] {"openapi":"3.1.0","info":{"title":"FastAPI","version":"0.1.0"},"paths
+  GET /nope (control)                                        307 ran=['student middleware'] 
+  GET /channels/nope                                         200 ran=['student middleware', '404 handler'] student 404 page
+== F1 what a page reaches under /channels/, auth bearer
+  GET /bot/ (control)                                        200 ran=['student middleware', 'route /{one}/'] {"one":"bot"}
+  GET /channels/                                             200 ran=['student middleware', 'route /{one}/'] {"one":"channels"}
+  POST /bot/included (control)                               200 ran=['student middleware', 'included route'] {"agent":"bot"}
+  POST /channels/included                                    200 ran=['student middleware', 'included route'] {"agent":"channels"}
+  GET /bot/sub/hello (control)                               200 ran=['student middleware', 'sub-application'] {"hello":"sub"}
+  GET /channels/sub/hello                                    200 ran=['student middleware', 'sub-application'] {"hello":"sub"}
+  GET /bot/sub/openapi.json (control)                        200 ran=['student middleware'] {"openapi":"3.1.0","info":{"title":"FastAPI","version":"0.1.0"},"paths
+  GET /channels/sub/openapi.json                             200 ran=['student middleware'] {"openapi":"3.1.0","info":{"title":"FastAPI","version":"0.1.0"},"paths
+  GET /nope (control)                                        307 ran=['student middleware'] 
+  GET /channels/nope                                         200 ran=['student middleware', '404 handler'] student 404 page
+== F2 a student's CORSMiddleware(allow_origins=['*']), auth bearer, JSON from another origin
+  OPTIONS /bot/question                                      200 ran=[] OK | allow-origin *
+  POST /bot/question                                         200 ran=['route question'] {"agent":"bot"} | allow-origin *
+  OPTIONS /channels/question                                 200 ran=[] OK | allow-origin *
+  POST /channels/question                                    200 ran=['route question'] {"agent":"channels"} | allow-origin *
+  OPTIONS /tools/add                                         200 ran=[] OK | allow-origin *
+  POST /tools/add                                            401 ran=[] {"detail":"Authentication required"} | allow-origin *
+== F4 the app's routes moved into another FastAPI application, foreign Host, JSON tool call
+  none: outer.include_router(app.router)                     200 ran=['tool add'] {"result":3}
+  none: the same, cross-site text/plain                      200 ran=['tool add'] {"result":3}
+  none: outer.mount('/api', app)                             200 ran=['tool add'] {"result":3}
+  bearer: outer.include_router(app.router)                   500 ran=[] Internal Server Error
+  bearer: the same, cross-site text/plain                    500 ran=[] Internal Server Error
+  bearer: the same, with the token                           500 ran=[] Internal Server Error
+  bearer: outer.mount('/api', app)                           401 ran=[] {"detail":"Authentication required"}

@@ -1,0 +1,65 @@
+"""Every TUI tab against (a) a real `cantus serve` app with bearer auth, runs whose arguments, result and error text hold
+marker values, and (b) a server that returns the credential in fields it controls. argv: <label>. Run with the venv under test."""
+import fcntl, http.server, json, os, pty, select, struct, subprocess, sys, termios, threading, time, socket, urllib.request, urllib.error
+TOK, ARG, RES, ERR = "tok-THROWAWAY-0001", "ARGVALUE-1", "RESULTVALUE-1", "ERRORTEXT-1"
+V, LABEL = os.path.dirname(os.path.dirname(sys.executable)), sys.argv[1]
+def drive(port, name):
+    e = {"PATH": "/usr/bin:/bin", "HOME": os.environ["HOME"], "TERM": "xterm-256color", "CANTUS_SERVE_BEARER_TOKEN": TOK, "NO_PROXY": "127.0.0.1"}
+    m, sl = pty.openpty(); fcntl.ioctl(sl, termios.TIOCSWINSZ, struct.pack("HHHH", 60, 200, 0, 0))
+    p = subprocess.Popen([f"{V}/bin/cantus", "tui", "--url", f"http://127.0.0.1:{port}", "--auth-mode", "bearer", "--poll-interval", "1"], stdin=sl, stdout=sl, stderr=sl, env=e, start_new_session=True); os.close(sl)
+    out = {}
+    def rd(s):
+        end, b = time.time() + s, b""
+        while time.time() < end:
+            if select.select([m], [], [], .1)[0]:
+                try: b += os.read(m, 65536)
+                except OSError: break
+        return b
+    out["1 Dashboard"] = rd(6)
+    for k, t in (("2", "Tools"), ("3", "Permissions"), ("4", "Dataflow"), ("5", "Inspector")): os.write(m, k.encode()); out[f"{k} {t}"] = rd(1.5)
+    os.write(m, b"1"); rd(1); os.write(m, b"\x1b[B"); rd(1); os.write(m, b"5"); out["5 Inspector, next run"] = rd(2)
+    os.write(m, b"q"); rd(1)
+    if p.poll() is None: p.kill()
+    p.wait(); import re
+    for t, b in out.items():
+        x = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", b.decode("utf8", "replace"))
+        open(f"tabs-{LABEL}-{name}-{t[0]}.txt", "a").write(x)
+        print(LABEL, name, f"{t:22}", "shows:", [n for n, w in dict(token=TOK, argument=ARG, result=RES, error_text=ERR, tool_name="lookup").items() if w in x])
+# (a) real server
+import uvicorn
+from cantus import tool, Registry
+from cantus.config import Settings
+from cantus.serve import serve
+@tool
+def lookup(q: str) -> str:
+    """Look up."""
+    if q.startswith("bad"): raise ValueError(ERR + q)
+    return RES
+s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
+srv = uvicorn.Server(uvicorn.Config(serve(Registry(tools=[lookup]), settings=Settings(port=port, auth_mode="bearer", bearer_token=TOK)), host="127.0.0.1", port=port, log_level="critical"))
+threading.Thread(target=srv.run, daemon=True).start()
+while not srv.started: time.sleep(.05)
+def req(path, tok, data=None):
+    h = {"Content-Type": "application/json"} | ({"Authorization": f"Bearer {TOK}"} if tok else {})
+    try: r = urllib.request.build_opener(urllib.request.ProxyHandler({})).open(urllib.request.Request(f"http://127.0.0.1:{port}{path}", data=data, headers=h)); return r.status, r.read().decode()
+    except urllib.error.HTTPError as x: return x.code, x.read().decode()
+for q in (ARG, "bad" + ARG): req("/tools/lookup", True, json.dumps({"q": q}).encode())
+for path in ("/tools", "/events?limit=20&offset=0", "/health"): print(LABEL, "real GET", path, "no credential", req(path, False), "| with token", req(path, True)[0])
+snap = req("/introspection", True)[1]; ids = [x["id"] for x in json.loads(snap)["sessions"]]
+TRACE = req(f"/introspection/workflows/{ids[0]}", True)[1]
+assert "steps" in TRACE or "lookup" in TRACE, TRACE
+for i in ids: print(LABEL, "real trace", req(f"/introspection/workflows/{i}", True)[1])
+drive(port, "real"); srv.should_exit = True
+# (b) the same answers with the credential put where the server decides
+for where in ("summary", "detail", "permissions"):
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a): pass
+        def do_GET(self):
+            code, c = 200, self.headers.get("Authorization"); d = json.loads(snap)
+            if "workflows" in self.path:
+                if where == "detail": code, d = 401, {"detail": c}
+                else: d = json.loads(TRACE.replace("lookup", c if where == "summary" else "lookup"))
+            elif self.path == "/health": d = {"status": "ok", "cantus_version": "0"}
+            elif where == "permissions": d["permissions"]["gated_routes"] = [c]
+            b = json.dumps(d).encode(); self.send_response(code); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+    f = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=f.serve_forever, daemon=True).start(); drive(f.server_port, f"echo-{where}")

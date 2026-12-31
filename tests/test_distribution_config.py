@@ -16,11 +16,14 @@ from importlib.resources import files
 from pathlib import Path
 
 import pytest
+from packaging.requirements import Requirement  # pytest itself needs it
 
 if sys.version_info < (3, 11):
     pytest.skip("tomllib requires Python 3.11+", allow_module_level=True)
 
 import tomllib
+
+from tests.version_form import is_release_or_dev
 
 _PYPROJECT = Path(__file__).resolve().parent.parent / "pyproject.toml"
 
@@ -167,13 +170,11 @@ def test_mypy_strict_rejects_untyped_def_regression(tmp_path: Path) -> None:
     )
 
 
-def test_pyproject_version_is_valid_semver() -> None:
-    import re
-
+def test_pyproject_version_is_a_release_or_a_development_version() -> None:
     cfg = _load_pyproject()
     version = cfg["project"]["version"]
-    assert re.fullmatch(r"\d+\.\d+\.\d+", version), (
-        f"pyproject.toml [project].version must match X.Y.Z semver; got {version!r}"
+    assert is_release_or_dev(version), (
+        f"pyproject.toml [project].version must be X.Y.Z or X.Y.Z.devN; got {version!r}"
     )
 
 
@@ -184,3 +185,60 @@ def test_dunder_version_aligned_with_pyproject() -> None:
     assert cantus.__version__ == cfg["project"]["version"], (
         "cantus.__version__ must equal pyproject.toml [project].version"
     )
+
+
+def test_serve_asks_for_a_starlette_that_reads_a_root_path_literally() -> None:
+    """Up to 0.39.0 it is a regular expression there, and the request guard reads it literally (T-0094)."""
+    serve = _load_pyproject()["project"]["optional-dependencies"]["serve"]
+    starlette = [r for r in map(Requirement, serve) if r.name == "starlette"]
+
+    assert len(starlette) == 1 and starlette[0].marker is None
+    assert not starlette[0].specifier.contains("0.39.2")
+    assert starlette[0].specifier.contains("0.40.0") and starlette[0].specifier.contains("9.0")
+
+
+def test_serve_asks_for_an_h11_without_the_known_flaw() -> None:
+    """uvicorn accepts older ones, so an old environment kept an h11 with CVE-2025-43859 (T-0072)."""
+    serve = _load_pyproject()["project"]["optional-dependencies"]["serve"]
+    h11 = [r for r in map(Requirement, serve) if r.name == "h11"]
+
+    assert len(h11) == 1 and h11[0].marker is None
+    assert not h11[0].specifier.contains("0.15.0")
+    assert h11[0].specifier.contains("0.16.0") and h11[0].specifier.contains("0.99")
+
+
+def test_the_classifiers_name_3_13_and_nothing_newer() -> None:
+    """ADR-0019 says what a new version has to pass before it stands here; 3.14 and 3.15 have not (T-0072)."""
+    prefix = "Programming Language :: Python :: 3."
+    classifiers = _load_pyproject()["project"]["classifiers"]
+    declared = [c.removeprefix(prefix) for c in classifiers if c.startswith(prefix)]
+    assert declared == ["10", "11", "12", "13"]
+
+
+@pytest.mark.parametrize(
+    ("extra", "name", "too_old", "lowest"),
+    [
+        # Below it `import google.genai` fails. None: a dependency of the core.
+        (None, "pydantic", "2.0.2", "2.0.3"),
+        # Below it a Discord bot takes over 20 seconds to end after Ctrl-C.
+        ("serve", "websockets", "14.0", "14.1"),
+        # Below it `cantus serve` ends with the status of the signal after Ctrl-C, not with 0.
+        ("serve", "uvicorn", "0.30.2", "0.30.3"),
+        # Below them no client can be made with httpx 0.28 or newer.
+        ("openai", "openai", "1.55.2", "1.55.3"),
+        ("groq", "groq", "0.12.0", "0.13.0"),
+        # Upstream has withdrawn everything below it.
+        ("google", "google-genai", "0.6.0", "0.7.0"),
+        # Below it there is no build for Python 3.13, and 6.0 has none for 3.12 either.
+        ("dev", "pyyaml", "6.0.1", "6.0.2"),
+        # Below it the interpreters that tests start are measured too, and the run breaks off.
+        ("dev", "pytest-cov", "6.3.0", "7.0.0"),
+    ],
+)
+def test_a_bound_starts_where_the_package_works(extra: str | None, name: str, too_old: str, lowest: str) -> None:
+    """Found when the suite first ran on the lowest declared versions (T-0034)."""
+    project = _load_pyproject()["project"]
+    declared = project["optional-dependencies"][extra] if extra else project["dependencies"]
+    [requirement] = [r for r in map(Requirement, declared) if r.name.lower() == name]
+    assert not requirement.specifier.contains(too_old)
+    assert requirement.specifier.contains(lowest)

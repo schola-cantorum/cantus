@@ -184,8 +184,12 @@ def test_hooks_given_to_the_legacy_entries_run_when_dispatched():
 _STAR_SCRIPT = '''\
 import warnings
 
+from cantus._deprecation import CantusDeprecationWarning
+
+# Only cantus's own warnings fail the script: third-party imports pulled in by
+# the star import (fastapi -> opentelemetry) may warn on their own schedule.
 with warnings.catch_warnings():
-    warnings.simplefilter("error")
+    warnings.simplefilter("error", CantusDeprecationWarning)
     from cantus import *
 
 print("SKILL_IN_NAMESPACE", "Skill" in dir())

@@ -1,0 +1,158 @@
+Failing output of each R row, before its code (base 95525d7). Then the same rows after it.
+### rows 1, 2, 3b, on the unchanged code (row 3, a guard, runs with them)
+E   AssertionError: assert 2 == 1
+     +  where 2 = Outcome(logins=[2, 2], connections=2, waits=[1.0, 2.0], still_running=True, last_error=_ResumableError('WebSocket iterator exhausted')).connections
+tests/serve/channels/test_realtime_reconnect.py:118: AssertionError: assert 2 == 1
+E   AssertionError: assert 2 == 1
+     +  where 2 = Outcome(logins=[2, 2], connections=2, waits=[1.0, 2.0], still_running=True, last_error=_ResumableError('WebSocket iterator exhausted')).connections
+tests/serve/channels/test_realtime_reconnect.py:118: AssertionError: assert 2 == 1
+E   AssertionError: assert 2 == 1
+     +  where 2 = Outcome(logins=[2, 2], connections=2, waits=[1.0, 2.0], still_running=True, last_error=_ResumableError('WebSocket iterator exhausted')).connections
+tests/serve/channels/test_realtime_reconnect.py:118: AssertionError: assert 2 == 1
+E   AssertionError: assert 2 == 1
+     +  where 2 = Outcome(logins=[2, 2], connections=2, waits=[1.0, 2.0], still_running=True, last_error=_ResumableError('WebSocket iterator exhausted')).connections
+tests/serve/channels/test_realtime_reconnect.py:118: AssertionError: assert 2 == 1
+E   AssertionError: assert 2 == 1
+     +  where 2 = Outcome(logins=[2, 2], connections=2, waits=[1.0, 2.0], still_running=True, last_error=_ResumableError('WebSocket iterator exhausted')).connections
+tests/serve/channels/test_realtime_reconnect.py:118: AssertionError: assert 2 == 1
+E   AssertionError: assert 2 == 1
+     +  where 2 = Outcome(logins=[2, 2], connections=2, waits=[1.0, 2.0], still_running=True, last_error=_ResumableError('WebSocket iterator exhausted')).connections
+tests/serve/channels/test_realtime_reconnect.py:118: AssertionError: assert 2 == 1
+E   AssertionError: assert not True
+     +  where True = Outcome(logins=[2], connections=2, waits=[1.0, 2.0], still_running=True, last_error=_ResumableError('WebSocket iterator exhausted')).still_running
+tests/serve/channels/test_realtime_reconnect.py:138: AssertionError: assert not True
+E   AssertionError: assert not True
+     +  where True = Outcome(logins=[2, 6, 6], connections=3, waits=[1.0, 2.0, 4.0], still_running=True, last_error=_ResumableError('WebSocket iterator exhausted')).still_running
+tests/serve/channels/test_realtime_reconnect.py:138: AssertionError: assert not True
+E   AssertionError: assert not True
+     +  where True = Outcome(logins=[2, 6], connections=2, waits=[1.0, 2.0], still_running=True, last_error=_ResumableError('WebSocket iterator exhausted')).still_running
+tests/serve/channels/test_realtime_reconnect.py:138: AssertionError: assert not True
+E   assert True is False
+FAILED tests/serve/channels/test_realtime_reconnect.py::test_a_code_that_forbids_reconnecting_ends_the_client[asyncio-4004]
+FAILED tests/serve/channels/test_realtime_reconnect.py::test_a_code_that_forbids_reconnecting_ends_the_client[asyncio-4010]
+FAILED tests/serve/channels/test_realtime_reconnect.py::test_a_code_that_forbids_reconnecting_ends_the_client[asyncio-4011]
+FAILED tests/serve/channels/test_realtime_reconnect.py::test_a_code_that_forbids_reconnecting_ends_the_client[asyncio-4012]
+FAILED tests/serve/channels/test_realtime_reconnect.py::test_a_code_that_forbids_reconnecting_ends_the_client[asyncio-4013]
+FAILED tests/serve/channels/test_realtime_reconnect.py::test_a_code_that_forbids_reconnecting_ends_the_client[asyncio-4014]
+FAILED tests/serve/channels/test_realtime_reconnect.py::test_a_refused_token_ends_the_client_at_any_point[asyncio-instead of HELLO]
+FAILED tests/serve/channels/test_realtime_reconnect.py::test_a_refused_token_ends_the_client_at_any_point[asyncio-in answer to RESUME]
+FAILED tests/serve/channels/test_realtime_reconnect.py::test_a_refused_token_ends_the_client_at_any_point[asyncio-after READY]
+FAILED tests/serve/channels/test_realtime_reconnect.py::test_only_the_received_close_code_counts[asyncio-4004 crosses the close after a missed heartbeat]
+======================== 10 failed, 15 passed in 0.47s =========================
+### the same after slice 1
+E   assert True is False
+FAILED test_only_the_received_close_code_counts[asyncio-4004 crosses the close after a missed heartbeat]
+========================= 1 failed, 24 passed in 0.76s =========================
+### row 4, before the messages
+E   AssertionError: []
+FAILED test_a_stop_prints_one_line_with_the_cause_and_the_remedy[asyncio-4004-remedy0]
+FAILED test_a_stop_prints_one_line_with_the_cause_and_the_remedy[asyncio-4010-remedy1]
+FAILED test_a_stop_prints_one_line_with_the_cause_and_the_remedy[asyncio-4011-remedy2]
+FAILED test_a_stop_prints_one_line_with_the_cause_and_the_remedy[asyncio-4012-remedy3]
+FAILED test_a_stop_prints_one_line_with_the_cause_and_the_remedy[asyncio-4013-remedy4]
+FAILED test_a_stop_prints_one_line_with_the_cause_and_the_remedy[asyncio-4014-remedy5]
+======================= 6 failed, 25 deselected in 0.54s =======================
+### row 4 after its slice, with rows 1 to 3b
+E   assert True is False
+FAILED test_only_the_received_close_code_counts[asyncio-4004 crosses the close after a missed heartbeat]
+========================= 1 failed, 30 passed in 0.58s =========================
+### row 3b again: the case above was red because the test built the exception wrongly; corrected, on the unchanged code
+E   assert True is False
+FAILED test_only_the_received_close_code_counts[asyncio-4004 crosses the close after a missed heartbeat]
+================== 1 failed, 2 passed, 28 deselected in 0.75s ==================
+### rows 1 to 4 on the code of slices 1 and 4
+============================== 31 passed in 0.53s ==============================
+### row 5, before its slice
+E   OverflowError: int too large to convert to float
+FAILED test_no_number_of_disconnects_ends_the_client[asyncio]
+======================= 1 failed, 31 deselected in 2.33s =======================
+### row 5 after its slice
+======================= 1 passed, 31 deselected in 2.14s =======================
+### row 6, before its slice
+E   AssertionError: assert False
+FAILED test_only_refusals_in_a_row_end_the_client[asyncio-a session that Discord ends]
+FAILED test_only_refusals_in_a_row_end_the_client[asyncio-a session that is lost and cannot be resumed]
+======================= 2 failed, 32 deselected in 0.49s =======================
+### row 6 after its slice
+E   AssertionError: assert 21 == (19 + 1)
+FAILED test_only_refusals_in_a_row_end_the_client[asyncio-a session that Discord ends]
+================== 1 failed, 1 passed, 32 deselected in 0.40s ==================
+### row 7, a guard
+======================= 9 passed, 34 deselected in 0.56s =======================
+### row 7 on the unchanged code
+======================= 9 passed, 34 deselected in 0.92s =======================
+### row 8a, before its slice
+E   assert [2, 6] == [2, 2]
+FAILED test_a_session_that_discord_ends_is_neither_a_refusal_nor_resumed[asyncio]
+======================= 1 failed, 43 deselected in 0.52s =======================
+### row 8a on the unchanged code
+E   assert [2, 6] == [2, 2]
+FAILED test_a_session_that_discord_ends_is_neither_a_refusal_nor_resumed[asyncio]
+======================= 1 failed, 43 deselected in 0.44s =======================
+### rows 6 and 8a after the id is dropped
+======================= 3 passed, 41 deselected in 0.48s =======================
+### row 8b to 8d, before the warning (c and d are guards)
+E   AssertionError: []
+FAILED test_a_login_that_starts_over_is_visible[asyncio-op 9 true to IDENTIFY]
+FAILED test_a_login_that_starts_over_is_visible[asyncio-op 9 false after READY]
+FAILED test_a_login_that_starts_over_is_visible[asyncio-op 9 false to RESUME]
+FAILED test_a_login_that_starts_over_is_visible[asyncio-1000 before READY]
+FAILED test_a_login_that_starts_over_is_visible[asyncio-op 7 before READY]
+================== 5 failed, 4 passed, 44 deselected in 0.39s ==================
+### row 8 after its slice
+====================== 10 passed, 43 deselected in 0.55s =======================
+### row 9, before its slice
+E   assert [2, 6] == [2, 2]
+E   assert [2, 6, 6] == [2, 6, 2]
+FAILED test_a_code_that_asks_for_a_new_session_starts_one[asyncio-right after READY-4007]
+FAILED test_a_code_that_asks_for_a_new_session_starts_one[asyncio-right after READY-4009]
+FAILED test_a_code_that_asks_for_a_new_session_starts_one[asyncio-to RESUME-4007]
+FAILED test_a_code_that_asks_for_a_new_session_starts_one[asyncio-to RESUME-4009]
+======================= 4 failed, 53 deselected in 0.59s =======================
+### row 9 after its slice, all rows so far
+============================== 57 passed in 2.32s ==============================
+### row 10, before its slice
+E   AssertionError: assert 1001 <= 726
+E   AssertionError: assert 964 <= 726
+FAILED test_logins_stay_below_the_limit_of_a_day[asyncio-4000 before READY]
+FAILED test_logins_stay_below_the_limit_of_a_day[asyncio-ended right after READY]
+FAILED test_logins_stay_below_the_limit_of_a_day[asyncio-ended 30 s after READY]
+======================= 3 failed, 57 deselected in 6.25s =======================
+### row 11a, before the slice
+E   assert 60.0 == 90
+FAILED test_the_interval_runs_from_the_last_login[asyncio]
+======================= 1 failed, 60 deselected in 0.47s =======================
+### rows 10 and 11a after the slice (raising=False is gone)
+======================= 4 passed, 57 deselected in 2.92s =======================
+### rows 10b, 11b, 12, 13 (guards) and 14 on the finished client
+====================== 29 passed, 61 deselected in 8.19s =======================
+### row 14 on the unchanged code; rows 12 and 13 with it
+E   assert [] == [None]
+FAILED test_a_refused_token_leaves_the_server_running[asyncio]
+================= 1 failed, 19 passed, 70 deselected in 0.64s ==================
+### row 15, before the pages
+E   AssertionError: assert 'IDENTIFY → READY' not in '# Cookbook:...s manager.\n'
+E   AssertionError: assert 'IDENTIFY → READY' not in '# Cookbook：...anager 管理。\n'
+E   AssertionError: docs/site/channels/discord.md: 0 points quote 'Discord bot stopped' in their heading
+E   AssertionError: docs/site/zh-tw/channels/discord.md: 0 points quote 'Discord bot stopped' in their heading
+E   AssertionError: docs/site/channels/discord.md: 0 points quote 'there is no session to continue, so the bot logs in again' in their heading
+E   AssertionError: docs/site/zh-tw/channels/discord.md: 0 points quote 'there is no session to continue, so the bot logs in again' in their heading
+E   AssertionError: docs/site/channels/discord.md: 0 points quote 'Discord Gateway unexpected error: received 4004' in their heading
+E   AssertionError: docs/site/zh-tw/channels/discord.md: 0 points quote 'Discord Gateway unexpected error: received 4004' in their heading
+FAILED tests/docs/test_discord_page.py::test_the_page_promises_no_line_for_a_connection_that_works[docs/site/channels/discord.md]
+FAILED tests/docs/test_discord_page.py::test_the_page_promises_no_line_for_a_connection_that_works[docs/site/zh-tw/channels/discord.md]
+FAILED tests/docs/test_discord_page.py::test_the_page_quotes_what_the_client_prints[asyncio-4004-docs/site/channels/discord.md]
+FAILED tests/docs/test_discord_page.py::test_the_page_quotes_what_the_client_prints[asyncio-4004-docs/site/zh-tw/channels/discord.md]
+FAILED tests/docs/test_discord_page.py::test_the_page_quotes_what_the_client_prints[asyncio-4014-docs/site/channels/discord.md]
+FAILED tests/docs/test_discord_page.py::test_the_page_quotes_what_the_client_prints[asyncio-4014-docs/site/zh-tw/channels/discord.md]
+FAILED tests/docs/test_discord_page.py::test_the_page_quotes_what_the_client_prints[asyncio-ten refusals-docs/site/channels/discord.md]
+FAILED tests/docs/test_discord_page.py::test_the_page_quotes_what_the_client_prints[asyncio-ten refusals-docs/site/zh-tw/channels/discord.md]
+FAILED tests/docs/test_discord_page.py::test_the_page_quotes_what_the_client_prints[asyncio-a login that starts over-docs/site/channels/discord.md]
+FAILED tests/docs/test_discord_page.py::test_the_page_quotes_what_the_client_prints[asyncio-a login that starts over-docs/site/zh-tw/channels/discord.md]
+FAILED tests/docs/test_discord_page.py::test_the_page_says_how_to_cure_a_stop[docs/site/channels/discord.md]
+FAILED tests/docs/test_discord_page.py::test_the_page_says_how_to_cure_a_stop[docs/site/zh-tw/channels/discord.md]
+FAILED tests/docs/test_discord_page.py::test_the_old_behaviour_stands_only_in_the_point_about_old_versions[docs/site/channels/discord.md]
+FAILED tests/docs/test_discord_page.py::test_the_old_behaviour_stands_only_in_the_point_about_old_versions[docs/site/zh-tw/channels/discord.md]
+============================== 14 failed in 0.59s ==============================
+### row 15 after the pages
+============================== 14 passed in 0.74s ==============================

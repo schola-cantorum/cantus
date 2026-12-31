@@ -1,0 +1,30 @@
+commit: a65ba7536c4fe5f15c1fb3e7be040fe146f1f04b
+cantus.__file__: <env>/lib/python3.13/site-packages/cantus/__init__.py
+wheel: cantus_agent-0.7.1-py3-none-any.whl sha256 767ea5f0826357683a8d07aec1f4b9772a8db6ad322ff2f7537e3a37acda490a
+versions: Python 3.13.11, textual 8.2.8, httpx 0.29.0
+ok   q     status 0, 0.30 s after the key, terminal as before True, threads at work at the end 1, printed after it: nothing, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py
+ok   q     status 0, 0.27 s after the key, terminal as before True, threads at work at the end 1, printed after it: nothing, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py
+ok   q     status 0, 0.27 s after the key, terminal as before True, threads at work at the end 1, printed after it: nothing, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py
+ok   q     status 0, 0.28 s after the key, terminal as before True, threads at work at the end 1, printed after it: nothing, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py
+ok   q     status 0, 0.28 s after the key, terminal as before True, threads at work at the end 1, printed after it: nothing, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py
+ok   crash status 1, 0.27 s after the key, terminal as before True, threads at work at the end 1, printed after it: 1 traceback, the test's own: True, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py
+ok   crash status 1, 0.28 s after the key, terminal as before True, threads at work at the end 1, printed after it: 1 traceback, the test's own: True, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py
+ok   crash status 1, 0.28 s after the key, terminal as before True, threads at work at the end 1, printed after it: 1 traceback, the test's own: True, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py
+ok   crash status 1, 0.27 s after the key, terminal as before True, threads at work at the end 1, printed after it: 1 traceback, the test's own: True, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py
+ok   crash status 1, 0.28 s after the key, terminal as before True, threads at work at the end 1, printed after it: 1 traceback, the test's own: True, cantus <env>/lib/python3.13/site-packages/cantus/__init__.py
+
+commit: a65ba7536c4fe5f15c1fb3e7be040fe146f1f04b
+cantus.__file__: <env>/lib/python3.10/site-packages/cantus/__init__.py
+wheel: cantus_agent-0.7.1-py3-none-any.whl sha256 767ea5f0826357683a8d07aec1f4b9772a8db6ad322ff2f7537e3a37acda490a
+versions: Python 3.10.19, textual 8.2.8, httpx 0.27.0
+ok   q     status 0, 0.28 s after the key, terminal as before True, threads at work at the end 1, printed after it: nothing, cantus <env>/lib/python3.10/site-packages/cantus/__init__.py
+ok   q     status 0, 0.29 s after the key, terminal as before True, threads at work at the end 1, printed after it: nothing, cantus <env>/lib/python3.10/site-packages/cantus/__init__.py
+ok   q     status 0, 0.27 s after the key, terminal as before True, threads at work at the end 1, printed after it: nothing, cantus <env>/lib/python3.10/site-packages/cantus/__init__.py
+ok   q     status 0, 0.27 s after the key, terminal as before True, threads at work at the end 1, printed after it: nothing, cantus <env>/lib/python3.10/site-packages/cantus/__init__.py
+ok   q     status 0, 0.27 s after the key, terminal as before True, threads at work at the end 1, printed after it: nothing, cantus <env>/lib/python3.10/site-packages/cantus/__init__.py
+ok   crash status 1, 0.28 s after the key, terminal as before True, threads at work at the end 1, printed after it: 1 traceback, the test's own: True, cantus <env>/lib/python3.10/site-packages/cantus/__init__.py
+ok   crash status 1, 0.27 s after the key, terminal as before True, threads at work at the end 1, printed after it: 1 traceback, the test's own: True, cantus <env>/lib/python3.10/site-packages/cantus/__init__.py
+ok   crash status 1, 0.29 s after the key, terminal as before True, threads at work at the end 1, printed after it: 1 traceback, the test's own: True, cantus <env>/lib/python3.10/site-packages/cantus/__init__.py
+ok   crash status 1, 0.29 s after the key, terminal as before True, threads at work at the end 1, printed after it: 1 traceback, the test's own: True, cantus <env>/lib/python3.10/site-packages/cantus/__init__.py
+ok   crash status 1, 0.28 s after the key, terminal as before True, threads at work at the end 1, printed after it: 1 traceback, the test's own: True, cantus <env>/lib/python3.10/site-packages/cantus/__init__.py
+

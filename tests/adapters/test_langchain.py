@@ -95,7 +95,7 @@ def test_import_without_langchain_sdk_raises_actionable_error(monkeypatch):
             del sys.modules[mod_name]
     monkeypatch.setitem(sys.modules, "langchain_core", None)
 
-    with pytest.raises(ImportError, match=r"pip install cantus\[langchain\]"):
+    with pytest.raises(ImportError, match=r'pip install "cantus-agent\[langchain\]"'):
         importlib.import_module("cantus.adapters.langchain")
 
 

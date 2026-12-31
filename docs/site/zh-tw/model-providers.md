@@ -17,7 +17,7 @@ Cantus 用一個 `provider/model` 字串，透過 `load_chat_model` 載入聊天
 | `mlx` | Apple Silicon 上 in-process 的 `mlx-lm` | `mlx` | 不需要 | 無（跑在你的程序裡） | 不支援 |
 | `omlx` | 本機 omlx 或 mlx-omni-server（OpenAI 相容） | `openai` | 不需要 | 無：`base_url` 必填 | 支援 |
 
-用 `pip install "cantus-agent[<extra>]"` 安裝 extra。`cantus-agent[providers]` 會一次裝好 `openai`、`anthropic`、`google`、`groq` 四個 extra。沒有 `nvidia`、`ollama`、`omlx` 這三個 extra：這三個 adapter 都跑在 OpenAI SDK 上。
+用 `pip install "cantus-agent[<extra>]"` 安裝 extra。`cantus-agent[providers]` 會一次裝好 `openai`、`anthropic`、`google`、`groq` 四個 extra。`ollama` 與 `omlx` 這兩個 extra 是 `openai` 的別名。沒有 `nvidia` 這個 extra：要用 NVIDIA NIM，請裝 `openai`。`nvidia`、`ollama`、`omlx` 這三個 adapter 都跑在 OpenAI SDK 上。
 
 「Tool use」指的是 adapter 的 `supports_tool_use` 屬性，也就是 `chat()` 收不收 `tools=` 引數。`MLXChatModel` 收到非空的 `tools` 會丟出 `NotImplementedError`。這不影響 `Agent`：agent loop 是用純文字向模型要 JSON，所以每一家（包含 `mlx`）都能驅動 agent。
 
@@ -38,7 +38,7 @@ chat = load_chat_model("openai/gpt-4o-mini")
 - `api_key=` 會蓋過環境變數。兩者都沒有時，雲端的 adapter 會丟出 `MissingAPIKeyError`，訊息裡寫明它找的是哪個變數。`ollama` 與 `omlx` 不需要 key。
 - `base_url=` 讓 OpenAI 相容的 adapter（`openai`、`nvidia`、`ollama`、`omlx`）改連另一個端點，例如另一台主機上的 Ollama daemon。
 
-spec 沒有斜線、或前綴不認得時，會丟出 `ValueError`。每個 adapter 都是延遲匯入自己的 SDK；SDK 沒裝時，`load_chat_model` 會丟出 `ImportError`，訊息裡寫明要裝哪個 extra。
+spec 沒有斜線、或前綴不認得時，會丟出 `ValueError`。SDK 沒裝時會怎樣，要看是哪個 provider。`ollama`、`omlx` 與 `mlx`：`load_chat_model` 會丟出 `ImportError`，訊息裡寫明要裝哪個 extra。`openai`、`anthropic`、`google`、`groq` 與 `nvidia`：設好 API key 時，`load_chat_model` 會照常回傳 model，等你第一次呼叫這個 model 時才失敗，丟出的是 Python 自己的匯入錯誤，不會寫要裝哪個 extra。請裝 `cantus-agent[openai]`（`nvidia` 也是）、`cantus-agent[anthropic]`、`cantus-agent[google]` 或 `cantus-agent[groq]`，不要照錯誤訊息猜套件名稱。
 
 ## 把模型交給 Agent
 
@@ -68,4 +68,14 @@ response = chat.chat([
 print(response.message.content)
 ```
 
+`chat()` 與 `stream()` 的其他關鍵字引數會跟著請求送給供應商，例如 Claude 和 Gemini 的 `stop_sequences=["END"]`。模型接受哪些引數由供應商決定：較新的 Claude 模型幾乎不接受 `temperature`，請不要傳。給 Gemini 的這些引數會放進 `config`；你自己傳的 `config=` 會和它們合併。這次呼叫寫到的欄位，會整個取代 `config` 裡的同一個欄位。
+
 model id 由供應商決定，而且會隨時間變動；這一頁出現的都只是範例。
+
+## 回答被截斷時
+
+回答到達輸出上限時，供應商會讓模型停下來。這時 `ChatResponse.stop_reason` 是 `max_tokens`，`ChatModelAsHandle` 會警告你，回答可能不完整或是空的。同一個警告，Python 在一個程式或 notebook 裡通常只顯示一次。只有 `ChatModelAsHandle` 會警告：自己呼叫 `chat()` 時請看 `stop_reason`；`stream()` 只給你文字；`mlx` 不會回報這個原因，所以用 `mlx` 時永遠不會警告。`Agent` 讀的是 JSON，所以被截斷的回答通常算是這一步失敗。把任務縮小，或要求回答短一點，會有幫助。
+
+Claude 的每個請求都要有上限。你沒有給的時候，cantus 會把上限設為 16,000 個 token；模型回答前的思考也算在內。計費看的是模型實際寫出的 token，不是上限。最壞的情況是 `Agent` 的八個步驟都到達上限，共輸出 128,000 個 token；以每百萬 token 10 美元計算，大約是 1.28 美元，輸入另計。如果陌生人也能傳訊息給你的 bot，請在供應商的帳號設定花費上限。
+
+直接呼叫模型時，你可以自己設定上限：Claude 在 `chat.chat(...)` 裡加上 `max_tokens=8000`，Gemini 加上 `max_output_tokens=8000`。記得替模型的思考留空間。`Agent` 沒有這個設定。

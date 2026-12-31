@@ -1,0 +1,266 @@
+commit: 85bf1ed97654a3fee2d0e84a41f4d7db46d201b7
+cantus.__file__: <scratch>/env-t55/lib/python3.13/site-packages/cantus/__init__.py
+wheel: cantus_agent-0.7.1-py3-none-any.whl sha256 5f5b8aa3966fbf1b1ae4e00af56c94a97d3d8790b190866f199f6d5e835b3527
+versions: Python 3.13.11, textual 8.2.8, httpx 0.29.0
+machine: macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40
+stray processes of earlier runs: []
+
+startup         31 digit presses, slowest 0.07 s
+                request: start 1798107151.294 1 drip-introspection /introspection; texts read 5.4 s after it
+                ended 0.35 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51014; auth none
+                server: <repo>/.venv/bin/python server.py 51014 startup.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 4 1 3 1 q
+                screens: startup.1.txt to startup.2.txt, startup.presses.txt
+startup-health  31 digit presses, slowest 0.07 s
+                request: start 1798107151.303 2 drip-health /health; texts read 5.5 s after it
+                ended 0.33 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51013; auth none
+                server: <repo>/.venv/bin/python server.py 51013 startup-health.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 4 1 3 1 q
+                screens: startup-health.1.txt to startup-health.2.txt, startup-health.presses.txt
+refresh         31 digit presses, slowest 0.06 s
+                request: start 1798107151.797 4 drip-introspection /introspection; texts read 5.4 s after it
+                ended 0.34 s after q, with the request in flight; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51016; auth none
+                server: <repo>/.venv/bin/python server.py 51016 refresh.mode
+                keys: p r 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 4 1 3 1 r q
+                screens: refresh.1.txt to refresh.2.txt, refresh.presses.txt
+quit-startup    request: start 1798107158.080 1 drip-introspection /introspection
+                ended 0.32 s after q, with the request in flight; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51100; auth none
+                server: <repo>/.venv/bin/python server.py 51100 quit-startup.mode
+                keys: q
+                screens: quit-startup.1.txt to quit-startup.2.txt
+gzip            29 digit presses, slowest 0.08 s
+                request: start 1798107153.189 4 gzip /introspection
+                ended 0.35 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51024; auth none
+                server: <repo>/.venv/bin/python server.py 51024 gzip.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 4 1 q
+                screens: gzip.1.txt to gzip.2.txt, gzip.presses.txt
+select          31 digit presses, slowest 0.07 s
+                request: start 1798107151.854 4 drip-r0 /introspection/workflows/r0; texts read 5.4 s after it
+                ended 0.39 s after q, with the request in flight; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51019; auth none
+                server: <repo>/.venv/bin/python server.py 51019 select.mode
+                keys: p Tab Enter 5 1 5 1 2 1 5 1 5 1 3 1 5 1 5 1 4 1 5 1 5 1 2 1 5 1 5 1 3 1 5 5 1 Tab Tab Enter q
+                screens: select.1.txt to select.2.txt, select.presses.txt
+toolarge        29 digit presses, slowest 0.07 s
+                request: start 1798107153.396 4 toolarge /introspection
+                ended 0.38 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51017; auth none
+                server: <repo>/.venv/bin/python server.py 51017 toolarge.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 4 1 q
+                screens: toolarge.1.txt to toolarge.2.txt, toolarge.presses.txt
+poll-slow       31 digit presses, slowest 0.06 s
+                request: start 1798107153.180 4 drip-introspection /introspection; texts read 5.4 s after it
+                ended 0.39 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51018; auth none
+                server: <repo>/.venv/bin/python server.py 51018 poll-slow.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 4 1 3 1 q
+                screens: poll-slow.1.txt to poll-slow.2.txt, poll-slow.presses.txt
+highlight       31 digit presses, slowest 0.05 s
+                request: start 1798107151.947 4 drip-r1 /introspection/workflows/r1; texts read 5.4 s after it
+                ended 0.40 s after q, with the request in flight; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51015; auth none
+                server: <repo>/.venv/bin/python server.py 51015 highlight.mode
+                keys: p Tab Down 5 1 5 1 2 1 5 1 5 1 3 1 5 1 5 1 4 1 5 1 5 1 2 1 5 1 5 1 3 1 5 5 1 Tab Tab Up Down q
+                screens: highlight.1.txt to highlight.2.txt, highlight.presses.txt
+quit-refresh    request: start 1798107159.306 4 drip-introspection /introspection
+                ended 0.41 s after q, with the request in flight; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51117; auth none
+                server: <repo>/.venv/bin/python server.py 51117 quit-refresh.mode
+                keys: p r q
+                screens: quit-refresh.1.txt to quit-refresh.2.txt
+quit-poll       request: start 1798107160.040 4 drip-introspection /introspection
+                ended 0.35 s after q, with the request in flight; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51101; auth none
+                server: <repo>/.venv/bin/python server.py 51101 quit-poll.mode
+                keys: q
+                screens: quit-poll.1.txt to quit-poll.2.txt
+bad-token       token printed True
+                ended 1.48 s after its start; exit status 0, traceback True
+                tui: cantus tui --url http://127.0.0.1:51150 --auth-mode bearer; auth bearer
+                server: <repo>/.venv/bin/python server.py 51150 bad-token.mode
+                keys: -
+                screens: bad-token.1.txt to bad-token.1.txt
+quit-trace      request: start 1798107160.501 4 drip-r1 /introspection/workflows/r1
+                ended 0.32 s after q, with the request in flight; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51131; auth none
+                server: <repo>/.venv/bin/python server.py 51131 quit-trace.mode
+                keys: p Tab Down q
+                screens: quit-trace.1.txt to quit-trace.2.txt
+redirect        the credential is not in the output
+                requests: 1
+                ended 0.32 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51171 --auth-mode api-key; auth api-key
+                server: <repo>/.venv/bin/python server.py 51171 redirect.mode
+                keys: q
+                screens: redirect.1.txt to redirect.2.txt
+loading         request: start 1798107161.937 4 drip-r1 /introspection/workflows/r1; Down pressed at 1798107161.907, the Inspector read 0.08 s later
+                ended 0.30 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51146; auth none
+                server: <repo>/.venv/bin/python server.py 51146 loading.mode
+                keys: p Tab 5 1 Tab Tab Down 5 q
+                screens: loading.1.txt to loading.3.txt
+real-server     Tool calls answered [200, 500]
+                ended 0.31 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51157 --auth-mode bearer; auth bearer
+                server: cantus serve --registry-import probe_registry:registry --port 51157 --auth-mode bearer
+                keys: 2 3 4 1 Tab 5 1 Tab Tab Down 5 q
+                screens: real-server.1.txt to real-server.7.txt
+late-answer     late request: start 1798107162.175 6 late-r0 /introspection/workflows/r0; Down pressed at 1798107162.176
+                Inspector showed ['r1']
+                ended 0.30 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51137; auth none
+                server: <repo>/.venv/bin/python server.py 51137 late-answer.mode
+                keys: Tab Down 5 q
+                screens: late-answer.1.txt to late-answer.17.txt
+control         27 digit presses, slowest 0.08 s
+                request: start 1798107167.794 1 fast /introspection
+                ended 0.30 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51243; auth none
+                server: <repo>/.venv/bin/python server.py 51243 control.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 q
+                screens: control.1.txt to control.2.txt, control.presses.txt
+chunks          20 digit presses, slowest 0.47 s
+                request: start 1798107176.163 4 chunks /introspection
+                ended 0.52 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51257; auth none
+                server: <repo>/.venv/bin/python server.py 51257 chunks.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 q
+                screens: chunks.1.txt to chunks.2.txt, chunks.presses.txt
+informational   20 digit presses, slowest 0.26 s
+                request: start 1798107186.166 4 informational /introspection; texts read 5.5 s after it
+                ended 0.42 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51276; auth none
+                server: <repo>/.venv/bin/python server.py 51276 informational.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 q
+                screens: informational.1.txt to informational.2.txt, informational.presses.txt
+spaces          26 digit presses, slowest 0.08 s
+                request: start 1798107195.770 4 spaces /introspection
+                ended 0.31 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51288; auth none
+                server: <repo>/.venv/bin/python server.py 51288 spaces.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 q
+                screens: spaces.1.txt to spaces.2.txt, spaces.presses.txt
+chunk-spaces    27 digit presses, slowest 0.08 s
+                request: start 1798107203.994 4 chunk-spaces /introspection
+                ended 0.29 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51305; auth none
+                server: <repo>/.venv/bin/python server.py 51305 chunk-spaces.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 q
+                screens: chunk-spaces.1.txt to chunk-spaces.2.txt, chunk-spaces.presses.txt
+tiny            26 digit presses, slowest 0.10 s
+                request: start 1798107212.340 4 tiny /introspection
+                ended 0.32 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51323; auth none
+                server: <repo>/.venv/bin/python server.py 51323 tiny.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 q
+                screens: tiny.1.txt to tiny.2.txt, tiny.presses.txt
+product         26 digit presses, slowest 0.09 s
+                request: start 1798107220.522 4 product /introspection
+                ended 0.30 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51337; auth none
+                server: <repo>/.venv/bin/python server.py 51337 product.mode
+                keys: 4 1 4 1 2 1 4 1 4 1 3 1 4 1 4 1 5 1 4 1 4 1 2 1 4 1 4 q
+                screens: product.1.txt to product.2.txt, product.presses.txt
+collide         27 digit presses, slowest 0.08 s
+                request: start 1798107228.702 4 collide /introspection
+                ended 0.30 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51354; auth none
+                server: <repo>/.venv/bin/python server.py 51354 collide.mode
+                keys: 4 1 4 1 2 1 4 1 4 1 3 1 4 1 4 1 5 1 4 1 4 1 2 1 4 1 4 4 q
+                screens: collide.1.txt to collide.2.txt, collide.presses.txt
+label-small     27 digit presses, slowest 0.09 s
+                request: start 1798107236.930 4 label-small /introspection
+                ended 0.30 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51372; auth none
+                server: <repo>/.venv/bin/python server.py 51372 label-small.mode
+                keys: 4 1 4 1 2 1 4 1 4 1 3 1 4 1 4 1 5 1 4 1 4 1 2 1 4 1 4 4 q
+                screens: label-small.1.txt to label-small.2.txt, label-small.presses.txt
+wide            26 digit presses, slowest 0.11 s
+                request: start 1798107245.194 4 wide /introspection
+                ended 0.32 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51389; auth none
+                server: <repo>/.venv/bin/python server.py 51389 wide.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 2 q
+                screens: wide.1.txt to wide.3.txt, wide.presses.txt
+wide-inspector  25 digit presses, slowest 0.11 s
+                request: start 1798107253.523 6 wide /introspection/workflows/r0
+                ended 0.32 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51406; auth none
+                server: <repo>/.venv/bin/python server.py 51406 wide-inspector.mode
+                keys: 5 1 5 1 2 1 5 1 5 1 3 1 5 1 5 1 4 1 5 1 5 1 2 1 5 5 q
+                screens: wide-inspector.1.txt to wide-inspector.2.txt, wide-inspector.presses.txt
+wide-cell       27 digit presses, slowest 0.13 s
+                request: start 1798107261.713 4 wide-cell /introspection
+                ended 0.33 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51423; auth none
+                server: <repo>/.venv/bin/python server.py 51423 wide-cell.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 q
+                screens: wide-cell.1.txt to wide-cell.2.txt, wide-cell.presses.txt
+wide-cell-del   26 digit presses, slowest 0.13 s
+                request: start 1798107270.086 4 wide-cell-del /introspection
+                ended 0.34 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51440; auth none
+                server: <repo>/.venv/bin/python server.py 51440 wide-cell-del.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 q
+                screens: wide-cell-del.1.txt to wide-cell-del.2.txt, wide-cell-del.presses.txt
+wide-text       20 digit presses, slowest 0.31 s
+                request: start 1798107278.631 6 wide-text /introspection/workflows/r0
+                ended 0.34 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51457; auth none
+                server: <repo>/.venv/bin/python server.py 51457 wide-text.mode
+                keys: 5 1 5 1 2 1 5 1 5 1 3 1 5 1 5 1 4 1 5 1 5 q
+                screens: wide-text.1.txt to wide-text.2.txt, wide-text.presses.txt
+wide-permissions 20 digit presses, slowest 0.42 s
+                request: start 1798107288.689 4 wide-text /introspection
+                ended 0.34 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51477; auth none
+                server: <repo>/.venv/bin/python server.py 51477 wide-permissions.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 4 q
+                screens: wide-permissions.1.txt to wide-permissions.3.txt, wide-permissions.presses.txt
+many-cells      20 digit presses, slowest 0.46 s
+                request: start 1798107298.654 5 many-cells /introspection
+                ended 0.49 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:51497; auth none
+                server: <repo>/.venv/bin/python server.py 51497 many-cells.mode
+                keys: Tab Down 5 1 5 1 2 1 5 1 5 1 3 1 5 1 5 1 4 1 5 1 5 q
+                screens: many-cells.1.txt to many-cells.3.txt, many-cells.presses.txt
+
+Verdicts
+startup         PASS
+startup-health  PASS
+poll-slow       PASS
+refresh         PASS
+highlight       PASS
+select          PASS
+gzip            PASS
+toolarge        PASS
+quit-poll       PASS
+quit-startup    PASS
+quit-refresh    PASS
+quit-trace      PASS
+late-answer     PASS
+loading         PASS
+bad-token       FAIL: the token is on the screen; the message is missing; exit status 0, not 1; a traceback
+real-server     PASS
+redirect        PASS
+control         PASS
+chunks          PASS
+informational   PASS
+spaces          PASS
+chunk-spaces    PASS
+tiny            PASS
+product         PASS
+collide         PASS
+label-small     PASS
+wide            PASS
+wide-inspector  PASS
+wide-cell       PASS
+wide-cell-del   PASS
+wide-text       PASS
+wide-permissions PASS
+many-cells      PASS

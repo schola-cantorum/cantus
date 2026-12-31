@@ -7,7 +7,7 @@ The strategy: temporarily mark one of the serve SDKs (`fastapi`,
 `uvicorn`, or `pydantic_settings`) as missing via ``sys.modules`` patching,
 then drop the relevant cantus modules from cache and re-import. The
 ImportError raised by the gate must contain the literal substring
-``"pip install cantus[serve]"``.
+``pip install "cantus-agent[serve]"``.
 """
 
 from __future__ import annotations
@@ -72,7 +72,7 @@ def test_import_cantus_serve_fails_without_fastapi(
     _purge_serve_modules: None,
 ) -> None:
     _block_module(monkeypatch, "fastapi")
-    with pytest.raises(ImportError, match=r"pip install cantus\[serve\]"):
+    with pytest.raises(ImportError, match=r'pip install "cantus-agent\[serve\]"'):
         importlib.import_module("cantus.serve")
 
 
@@ -81,7 +81,7 @@ def test_import_cantus_serve_fails_without_uvicorn(
     _purge_serve_modules: None,
 ) -> None:
     _block_module(monkeypatch, "uvicorn")
-    with pytest.raises(ImportError, match=r"pip install cantus\[serve\]"):
+    with pytest.raises(ImportError, match=r'pip install "cantus-agent\[serve\]"'):
         importlib.import_module("cantus.serve")
 
 
@@ -90,7 +90,7 @@ def test_import_cantus_serve_fails_without_pydantic_settings(
     _purge_serve_modules: None,
 ) -> None:
     _block_module(monkeypatch, "pydantic_settings")
-    with pytest.raises(ImportError, match=r"pip install cantus\[serve\]"):
+    with pytest.raises(ImportError, match=r'pip install "cantus-agent\[serve\]"'):
         importlib.import_module("cantus.serve")
 
 
@@ -102,7 +102,7 @@ def test_import_cantus_config_fails_without_pydantic_settings(
     _purge_serve_modules: None,
 ) -> None:
     _block_module(monkeypatch, "pydantic_settings")
-    with pytest.raises(ImportError, match=r"pip install cantus\[serve\]"):
+    with pytest.raises(ImportError, match=r'pip install "cantus-agent\[serve\]"'):
         importlib.import_module("cantus.config")
 
 

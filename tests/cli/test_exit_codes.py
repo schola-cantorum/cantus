@@ -9,6 +9,8 @@ signal convention」 — three error paths from the spec map to exit code 1:
    matching token field unset).
 3. `import uvicorn` failure (missing `[serve]` extras).
 
+The last test is about the end of `cantus serve` itself: status 0, and Python's clean-up runs.
+
 argparse-driven errors (exit 2) and signal-driven shutdown (exit 0 / ≥130)
 are covered by `test_serve_args.py` and `test_signal_handling.py`
 respectively.
@@ -17,6 +19,8 @@ respectively.
 from __future__ import annotations
 
 import io
+import os
+import subprocess
 import sys
 from contextlib import redirect_stderr
 
@@ -106,9 +110,9 @@ def test_missing_uvicorn_exits_1(monkeypatch):
 
     Scenario: missing serve extras exits 1.
 
-    Hides `uvicorn` from the import system for the duration of the test so
-    that `_cmd_serve`'s lazy import raises ImportError exactly as in a
-    truly missing-extras environment.
+    Hides `uvicorn` from the import system for the duration of the test, so
+    `_cmd_serve`'s check of the serve modules fails. An install without the
+    whole extra is covered by `tests/test_install_hints.py` (T-0036).
     """
     # Force the lazy `import uvicorn` inside `_cmd_serve` to fail.
     monkeypatch.setitem(sys.modules, "uvicorn", None)
@@ -123,4 +127,49 @@ def test_missing_uvicorn_exits_1(monkeypatch):
             ]
         )
     assert rc == 1
-    assert "cantus[serve] not installed" in err.getvalue()
+    assert "the serve extra is not installed" in err.getvalue()
+    assert 'pip install "cantus-agent[serve]"' in err.getvalue()
+
+
+def test_the_end_of_tui_is_not_the_end_of_serve(tmp_path):
+    """T-0080, row 11b: a registry module that uses the TUI's client can leave a TLS call at work; `serve` ends as before."""
+    (tmp_path / "bot.py").write_text(
+        """
+import asyncio, atexit, os, pathlib, threading
+import uvicorn
+from cantus import Registry
+from cantus.tui._tls import Threads
+
+def at_work():
+    return sum(thread.name == "cantus-tui-tls" for thread in threading.enumerate())
+
+def note(way):
+    with open(pathlib.Path(__file__).with_name("notes"), "a") as file:
+        file.write(f"{way} {at_work()}\\n")
+
+def _exit(status, real=os._exit):
+    note("os._exit")
+    real(status)
+
+async def give_up():
+    try:
+        await asyncio.wait_for(Threads().run(threading.Event().wait), 0.05)
+    except asyncio.TimeoutError:
+        pass
+
+asyncio.run(give_up())
+note("loaded")
+atexit.register(note, "atexit")
+os._exit = _exit
+uvicorn.run = lambda *args, **kwargs: note("served")
+registry = Registry()
+""",
+        encoding="utf-8",
+    )
+    kept = {name: value for name, value in os.environ.items() if not name.startswith("CANTUS_SERVE")}
+    done = subprocess.run(
+        [sys.executable, "-m", "cantus", "serve", "--registry-import", "bot:registry"],
+        capture_output=True, text=True, timeout=60, env={**kept, "PYTHONPATH": str(tmp_path)},
+    )  # fmt: skip
+    assert done.returncode == 0, done.stderr
+    assert (tmp_path / "notes").read_text().splitlines() == ["loaded 1", "served 1", "atexit 1"]

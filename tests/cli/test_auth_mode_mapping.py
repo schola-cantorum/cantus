@@ -14,17 +14,23 @@ from contextlib import redirect_stderr
 
 import pytest
 
-from cantus.cli import _AUTH_MODE_BY_CLI_VALUE, main
-from cantus.config import AuthMode, Settings
+from cantus.cli import _AUTH_MODE_CLI_VALUES, main
 
 
-def test_mapping_table_matches_enum():
-    """Dict literally maps `none` / `bearer` / `api-key` to enum members."""
-    assert _AUTH_MODE_BY_CLI_VALUE == {
-        "none": AuthMode.NONE,
-        "bearer": AuthMode.BEARER,
-        "api-key": AuthMode.API_KEY,
-    }
+def test_cli_values_are_the_enum_values():
+    """`--auth-mode` offers `none` / `bearer` / `api-key`, each the value of an enum member.
+
+    The CLI keeps plain strings so that `import cantus.cli` needs no serve extra (T-0036, D32);
+    `_cmd_serve` turns the value into `AuthMode(value)`.
+    """
+    from cantus.config import AuthMode
+
+    assert _AUTH_MODE_CLI_VALUES == ("none", "bearer", "api-key")
+    assert [AuthMode(value) for value in _AUTH_MODE_CLI_VALUES] == [
+        AuthMode.NONE,
+        AuthMode.BEARER,
+        AuthMode.API_KEY,
+    ]
 
 
 def _no_op_serve_capturing_settings(captured: dict):
@@ -38,6 +44,14 @@ def _no_op_serve_capturing_settings(captured: dict):
         return object()
 
     return fake_serve
+
+
+def _assert_settings_with(settings: object, mode: str) -> None:
+    # Looked up now: tests that reload `cantus.config` leave other classes there than an import at the top would hold.
+    from cantus.config import AuthMode, Settings
+
+    assert isinstance(settings, Settings)
+    assert settings.auth_mode is AuthMode[mode]
 
 
 def _no_op_uvicorn_run(*args, **kwargs):
@@ -74,9 +88,7 @@ def test_bearer_kebab_maps_to_bearer_enum(monkeypatch):
         ]
     )
     assert rc == 0
-    settings = captured["settings"]
-    assert isinstance(settings, Settings)
-    assert settings.auth_mode == AuthMode.BEARER
+    _assert_settings_with(captured["settings"], "BEARER")
 
 
 def test_api_key_kebab_maps_to_api_key_enum(monkeypatch):
@@ -102,7 +114,7 @@ def test_api_key_kebab_maps_to_api_key_enum(monkeypatch):
         ]
     )
     assert rc == 0
-    assert captured["settings"].auth_mode == AuthMode.API_KEY
+    _assert_settings_with(captured["settings"], "API_KEY")
 
 
 def test_uppercase_enum_name_rejected(monkeypatch):

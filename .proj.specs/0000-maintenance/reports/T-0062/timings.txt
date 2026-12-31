@@ -1,0 +1,32 @@
+# raw output of the T-0062 measurements, 2026-12-23; the script is not committed (research.md, Measured)
+== main at d89843b
+idle: another client waits 0.041 s, HTTP/1.1 200 OK
+ 16000 bytes: its own answer 0.82 s, HTTP/1.1 400 Bad Request; another client with the token waited 0.72 s, HTTP/1.1 200 OK
+ 30000 bytes: its own answer 3.05 s, HTTP/1.1 400 Bad Request; another client with the token waited 2.94 s, HTTP/1.1 200 OK
+ 45000 bytes: its own answer 7.02 s, HTTP/1.1 400 Bad Request; another client with the token waited 6.91 s, HTTP/1.1 200 OK
+ 60000 bytes: its own answer 14.25 s, HTTP/1.1 400 Bad Request; another client with the token waited 14.16 s, HTTP/1.1 200 OK
+control, 60000 ordinary bytes: 0.003 s, HTTP/1.1 401 Unauthorized
+refusal records: 0
+== five at once, main
+uvicorn 0.58.0 h11 0.16.0 Python 3.13.11
+parser uvicorn picks: H11Protocol
+idle: another client waits 0.061 s, HTTP/1.1 200 OK
+five such requests of 30000 characters at once: another client with the token waited 20.8 s, HTTP/1.1 200 OK
+afterwards: another client waits 0.004 s, HTTP/1.1 200 OK
+refusal records: 0
+== the source of v0.7.0, same dependencies
+idle: another client waits 0.051 s, HTTP/1.1 200 OK
+ 30000 bytes: its own answer 3.71 s, HTTP/1.1 400 Bad Request; another client with the token waited 3.61 s, HTTP/1.1 200 OK
+control, 60000 ordinary bytes: 0.003 s, HTTP/1.1 401 Unauthorized
+refusal records: 0
+== parser alone, 30000 spaces placed as in the browser test, given to it untrimmed
+spaces, VT: 3.59 s, refused
+spaces, NUL: 3.25 s, refused
+x, spaces, VT: 0.00 s, refused
+VT, spaces, VT: 0.00 s, refused
+== Chromium 156.0.8078.129, fetch from the server's own origin (copied from the browser's answer)
+spaces then VT: HTTP 400 in 2 ms
+spaces then NUL: TypeError, invalid value
+x, spaces, VT: HTTP 400 in 4 ms
+VT, spaces, VT: HTTP 400 in 2 ms
+spaces then x: HTTP 200 in 28 ms

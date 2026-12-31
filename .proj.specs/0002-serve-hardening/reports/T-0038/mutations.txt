@@ -1,0 +1,564 @@
+T-0038 mutations (43 in all). Tree: the index and working tree on top of 4e86a9a, after the stage-6, stage-7 and both delta-review fixes. Each mutation is applied alone and reverted.
+
+OK  M1 allowed_hosts validator rejects every ':' (V2-F13)
+  file: cantus/config.py
+    -     if isinstance(entry, str) and "%" not in entry:
+    +     if isinstance(entry, str) and "%" not in entry and ":" not in entry:
+  select: pytest tests/serve/test_host_check.py -k valid_allowed_hosts_entries
+  control: 7 passed, 162 deselected in 0.34s
+  mutated: 2 failed, 5 passed, 162 deselected in 0.36s
+    FAILED tests/serve/test_host_check.py::test_host_names_and_ip_literals_are_valid_allowed_hosts_entries[::1]
+    FAILED tests/serve/test_host_check.py::test_host_names_and_ip_literals_are_valid_allowed_hosts_entries[[fd00::1]]
+    E   pydantic_core._pydantic_core.ValidationError: 1 validation error for Settings
+    E   allowed_hosts
+
+OK  M2 no allowed_hosts entry validator (C2-14)
+  file: cantus/config.py
+    -         return _checked_allowed_hosts(entries)
+    +         return entries
+  select: pytest tests/cli/test_serve_allowed_hosts.py -k json_list_with_an_invalid_entry
+  control: 1 passed, 18 deselected in 0.33s
+  mutated: 1 failed, 18 deselected in 0.34s
+    FAILED tests/cli/test_serve_allowed_hosts.py::test_a_json_list_with_an_invalid_entry_is_reported_as_a_cli_error
+    E   assert False
+    E    +  where False = <built-in method startswith of str object at 0x10bf87030>('cantus serve: error: invalid settings: ')
+
+OK  M3 Host port must equal 8765 (TR-09)
+  file: cantus/serve/_guard.py
+    -     if colon and not _PORT.fullmatch(port):
+    -         return False
+    +     if colon and port != "8765":
+    +         return False
+  select: pytest tests/serve/test_host_check.py -k loopback_names_are_allowed
+  control: 8 passed, 161 deselected, 8 warnings in 0.46s
+  mutated: 1 failed, 7 passed, 161 deselected, 8 warnings in 0.49s
+    FAILED tests/serve/test_host_check.py::test_loopback_names_are_allowed_on_any_port_and_in_any_case[127.0.0.1:9000]
+    E   assert 400 == 200
+
+OK  M4 Host name compared case-sensitively (TR-09)
+  file: cantus/serve/_guard.py
+    -     name = name.lower()
+  select: pytest tests/serve/test_host_check.py -k loopback_names_are_allowed
+  control: 8 passed, 161 deselected, 8 warnings in 0.46s
+  mutated: 1 failed, 7 passed, 161 deselected, 8 warnings in 0.50s
+    FAILED tests/serve/test_host_check.py::test_loopback_names_are_allowed_on_any_port_and_in_any_case[LOCALHOST:8765]
+    E   assert 400 == 200
+
+OK  M5 only IPv4 literals and names: bracketed values refused (TR-09)
+  file: cantus/serve/_guard.py
+    -     if value.startswith("["):
+    -         literal, bracket, rest
+    +     if value.startswith("["):
+    +         return False
+    +     if False:
+    +         literal, bracket, rest
+  select: pytest tests/serve/test_host_check.py -k loopback_names_are_allowed
+  control: 8 passed, 161 deselected, 8 warnings in 0.46s
+  mutated: 3 failed, 5 passed, 161 deselected, 8 warnings in 0.51s
+    FAILED tests/serve/test_host_check.py::test_loopback_names_are_allowed_on_any_port_and_in_any_case[[::1]:8765]
+    FAILED tests/serve/test_host_check.py::test_loopback_names_are_allowed_on_any_port_and_in_any_case[[::ffff:127.0.0.1]:8765]
+    FAILED tests/serve/test_host_check.py::test_loopback_names_are_allowed_on_any_port_and_in_any_case[[0:0:0:0:0:0:0:1]]
+    E   assert 400 == 200
+    E   assert 400 == 200
+
+OK  M6 Host check only under /tools/ (TR-11)
+  file: cantus/serve/_guard.py
+    -         if host_checked and not self._host_allowed(scope):
+    +         if host_checked and app_path(scope).startswith("/tools/") and not self._host_allowed(scope):
+  select: pytest tests/serve/test_host_check.py tests/legacy/test_host_guard_aliases.py -k every_kind_of_path or local_request_to_an_alias
+  control: 17 passed, 156 deselected, 17 warnings in 0.54s
+  mutated: 17 failed, 156 deselected, 17 warnings in 0.70s
+    FAILED tests/serve/test_host_check.py::test_every_kind_of_path_refuses_a_foreign_host[/openapi.json]
+    FAILED tests/serve/test_host_check.py::test_every_kind_of_path_refuses_a_foreign_host[/docs]
+    FAILED tests/serve/test_host_check.py::test_every_kind_of_path_refuses_a_foreign_host[/redoc]
+    FAILED tests/serve/test_host_check.py::test_every_kind_of_path_refuses_a_foreign_host[/tools]
+    FAILED tests/serve/test_host_check.py::test_every_kind_of_path_refuses_a_foreign_host[/health]
+    FAILED tests/serve/test_host_check.py::test_every_kind_of_path_refuses_a_foreign_host[/events]
+    FAILED tests/serve/test_host_check.py::test_every_kind_of_path_refuses_a_foreign_host[/introspection]
+    FAILED tests/serve/test_host_check.py::test_every_kind_of_path_refuses_a_foreign_host[/introspection/sessions]
+    FAILED tests/serve/test_host_check.py::test_every_kind_of_path_refuses_a_foreign_host[/introspection/workflows/x]
+    FAILED tests/serve/test_host_check.py::test_every_kind_of_path_refuses_a_foreign_host[/introspection/tools]
+    FAILED tests/serve/test_host_check.py::test_every_kind_of_path_refuses_a_foreign_host[/introspection/permissions]
+    FAILED tests/serve/test_host_check.py::test_every_kind_of_path_refuses_a_foreign_host[/introspection/queues]
+    FAILED tests/serve/test_host_check.py::test_every_kind_of_path_refuses_a_foreign_host[/introspection/dataflow]
+    FAILED tests/serve/test_host_check.py::test_every_kind_of_path_refuses_a_foreign_host[/nope]
+    FAILED tests/legacy/test_host_guard_aliases.py::test_a_host_refused_local_request_to_an_alias_route_is_not_marked[GET-/skills]
+    FAILED tests/legacy/test_host_guard_aliases.py::test_a_host_refused_local_request_to_an_alias_route_is_not_marked[GET-/introspection/skills]
+    FAILED tests/legacy/test_host_guard_aliases.py::test_a_host_refused_local_request_to_an_alias_route_is_not_marked[POST-/skills/add]
+    E   assert (200, b'{"ope...ne run."}}}}') == (400, b'{"det...ot allowed"}')
+    E     
+
+OK  M7 no /channels/ exemption (TR-14)
+  file: cantus/serve/_guard.py
+    - return scope["type"] in ("http", "websocket") and not app_path(scope).startswith(
+    -         UNGUARDED_PREFIX
+    -     )
+    + return scope["type"] in ("http", "websocket")
+  select: pytest tests/serve/test_host_check.py -k paths_under_channels_are_not_host_checked
+  control: 1 passed, 168 deselected, 1 warning in 0.50s
+  mutated: 1 failed, 168 deselected, 1 warning in 0.52s
+    FAILED tests/serve/test_host_check.py::test_paths_under_channels_are_not_host_checked
+    E   assert [400, 400, 400] == [200, 200, 200]
+    E     
+
+OK  M8 Host check only for paths registered when serve() built the app (TR-15)
+  file: cantus/serve/app.py
+    -     return app
+    +     app.state.paths_at_build = {getattr(r, 'path', None) for r in app.router.routes}
+    +     return app
+  file: cantus/serve/_guard.py
+    -         if host_checked and not self._host_allowed(scope):
+    +         if host_checked and app_path(scope) in self._state.paths_at_build and not self._host_allowed(scope):
+  select: pytest tests/serve/test_host_check.py -k routes_added_after_serve_and_channels_outside
+  control: 1 passed, 168 deselected, 1 warning in 0.48s
+  mutated: 1 failed, 168 deselected, 1 warning in 0.51s
+    FAILED tests/serve/test_host_check.py::test_routes_added_after_serve_and_channels_outside_channels_are_host_checked
+    E   AssertionError: assert 200 == 400
+    E    +  where 200 = <Response [200 OK]>.status_code
+
+OK  M9 /channels/ exemption matched on the raw path (R2-F2)
+  file: cantus/serve/_guard.py
+    - not app_path(scope).startswith(
+    -         UNGUARDED_PREFIX
+    -     )
+    + not str(scope.get("path", "")).startswith(
+    +         UNGUARDED_PREFIX
+    +     )
+  select: pytest tests/serve/test_host_check.py -k under_a_root_path_the_host_check
+  control: 1 passed, 168 deselected, 1 warning in 0.47s
+  mutated: 1 failed, 168 deselected, 1 warning in 0.51s
+    FAILED tests/serve/test_host_check.py::test_under_a_root_path_the_host_check_follows_the_app_path
+    E   assert 400 == 401
+    E    +  where 400 = <Response [400 Bad Request]>.status_code
+
+OK  M10 the opt-out skips the local Host check (C2-11)
+  file: cantus/serve/_guard.py
+    -             host_checked = True
+    +             host_checked = not self._state.settings.allow_unauthenticated_remote
+  select: pytest tests/serve/test_host_check.py -k opt_out_keeps_the_host_check_for_local
+  control: 1 passed, 168 deselected, 2 warnings in 0.48s
+  mutated: 1 failed, 168 deselected, 2 warnings in 0.50s
+    FAILED tests/serve/test_host_check.py::test_the_opt_out_keeps_the_host_check_for_local_requests
+    E   AssertionError: assert 200 == 400
+    E    +  where 200 = <Response [200 OK]>.status_code
+
+OK  M11a a local request with a valid credential skips the Host check (TR-27)
+  file: cantus/serve/_guard.py
+    -             host_checked = True
+    +             host_checked = not _credential_accepted(self._state.settings, Headers(scope=scope))
+  select: pytest tests/serve/test_host_check.py -k local_foreign_host_is_refused_before_anything_else
+  control: 3 passed, 166 deselected in 0.48s
+  mutated: 1 failed, 2 passed, 166 deselected in 0.51s
+    FAILED tests/serve/test_host_check.py::test_with_auth_on_a_local_foreign_host_is_refused_before_anything_else[valid-token]
+    E   assert (200, b'{"result":3}') == (400, b'{"det...ot allowed"}')
+    E     
+
+OK  M11b local Host check skipped when auth is attached (TR-27)
+  file: cantus/serve/_guard.py
+    -             host_checked = True
+    +             host_checked = not self._built().auth_attached
+  select: pytest tests/serve/test_host_check.py -k local_foreign_host_is_refused_before_anything_else
+  control: 3 passed, 166 deselected in 0.48s
+  mutated: 3 failed, 166 deselected in 0.54s
+    FAILED tests/serve/test_host_check.py::test_with_auth_on_a_local_foreign_host_is_refused_before_anything_else[no-token]
+    FAILED tests/serve/test_host_check.py::test_with_auth_on_a_local_foreign_host_is_refused_before_anything_else[valid-token]
+    FAILED tests/serve/test_host_check.py::test_with_auth_on_a_local_foreign_host_is_refused_before_anything_else[every-check-fails]
+    E   assert (401, b'{"det...n required"}') == (400, b'{"det...ot allowed"}')
+    E     
+
+OK  M12 Host refusal sent after routing has run (TR-32, K2-F5)
+  file: cantus/serve/_guard.py
+    -             await refuse(scope, receive, send, 400, HOST_DETAIL)
+    -             return
+    +             async def _drop(message: Message) -> None:
+    +                 return None
+    + 
+    +             await self._app(scope, receive, _drop)
+    +             await refuse(scope, receive, send, 400, HOST_DETAIL)
+    +             return
+  select: pytest tests/legacy/test_host_guard_aliases.py -k local_request_to_an_alias
+  control: 3 passed, 1 deselected, 3 warnings in 0.43s
+  mutated: 3 failed, 1 deselected, 3 warnings in 0.46s
+    FAILED tests/legacy/test_host_guard_aliases.py::test_a_host_refused_local_request_to_an_alias_route_is_not_marked[GET-/skills]
+    FAILED tests/legacy/test_host_guard_aliases.py::test_a_host_refused_local_request_to_an_alias_route_is_not_marked[GET-/introspection/skills]
+    FAILED tests/legacy/test_host_guard_aliases.py::test_a_host_refused_local_request_to_an_alias_route_is_not_marked[POST-/skills/add]
+    E   assert 'deprecation' not in Headers({'content-type': 'application/json', 'content-length': '29', 'deprecation': '@1794441600', 'link': '<https://g...-cantorum/cantus/
+    E    +  where Headers({'content-type': 'application/json', 'content-length': '29', 'deprecation': '@1794441600', 'link': '<https://g...-cantorum/cantus/blob/v0.7.0/docs/m
+
+OK  M13 Host check only for http scopes (C2-10-b)
+  file: cantus/serve/_guard.py
+    -         if host_checked and not self._host_allowed(scope):
+    +         if host_checked and scope["type"] == "http" and not self._host_allowed(scope):
+  select: pytest tests/serve/test_host_check.py -k websocket_handshake_naming_a_foreign_host or denial_extension_the_websocket
+  control: 2 passed, 167 deselected, 2 warnings in 0.48s
+  mutated: 2 failed, 167 deselected, 2 warnings in 0.55s
+    FAILED tests/serve/test_host_check.py::test_a_local_websocket_handshake_naming_a_foreign_host_gets_the_http_refusal
+    FAILED tests/serve/test_host_check.py::test_without_the_denial_extension_the_websocket_is_closed_with_1008
+    E   Failed: DID NOT RAISE WebSocketDenialResponse
+    E   AssertionError: assert [{'type': 'we...'reason': ''}] == [{'type': 'we...'reason': ''}]
+
+OK  M14 every guarded WebSocket refused (C2-10-b)
+  file: cantus/serve/_guard.py
+    -         if host_checked and not self._host_allowed(scope):
+    +         if host_checked and (scope["type"] == "websocket" or not self._host_allowed(scope)):
+  select: pytest tests/serve/test_host_check.py -k these_local_websockets_reach_their_route
+  control: 3 passed, 166 deselected, 3 warnings in 0.48s
+  mutated: 2 failed, 1 passed, 166 deselected, 3 warnings in 0.53s
+    FAILED tests/serve/test_host_check.py::test_these_local_websockets_reach_their_route[loopback-host]
+    FAILED tests/serve/test_host_check.py::test_these_local_websockets_reach_their_route[localhost-other-port]
+    E   starlette.testclient.WebSocketDenialResponse
+    E   starlette.testclient.WebSocketDenialResponse
+
+OK  M15 Host check before the remote gate for by-header requests (D9 order)
+  file: cantus/serve/_guard.py
+    -         if is_remote(scope):
+    -             if not self._remote_allowed():
+    +         if is_remote(scope) and remote_by_address(scope) or is_remote(scope) and self._host_allowed(scope):
+    +             if not self._remote_allowed():
+  select: pytest tests/serve/test_host_check.py -k remote_gate_answers_before_the_host_check
+  control: 1 passed, 168 deselected, 1 warning in 0.42s
+  mutated: 1 failed, 168 deselected, 1 warning in 0.46s
+    FAILED tests/serve/test_host_check.py::test_the_remote_gate_answers_before_the_host_check
+    E   assert (400, b'{"det...ot allowed"}') == (403, b'{"det...entication"}')
+    E     
+
+OK  M16 Host check for every by-header request (TR-05, TR-06)
+  file: cantus/serve/_guard.py
+    -             host_checked = not arrived_on_remote_ip(scope) and not self._relayed_exempt(scope)
+    +             host_checked = not arrived_on_remote_ip(scope)
+  select: pytest tests/serve/test_host_check.py -k gated_route_is_left_to_the_route
+  control: 1 passed, 168 deselected in 0.44s
+  mutated: 1 failed, 168 deselected in 0.46s
+    FAILED tests/serve/test_host_check.py::test_a_relayed_request_to_a_gated_route_is_left_to_the_route
+    E   assert 400 == 401
+
+OK  M17 route looked up on the raw path (root_path)
+  file: cantus/serve/_guard.py
+    -         probe = dict(scope)
+    +         probe = dict(scope)
+    +         probe["root_path"] = ""
+  select: pytest tests/serve/test_host_check.py -k looked_up_with_the_root_path_removed
+  control: 1 passed, 168 deselected in 0.44s
+  mutated: 1 failed, 168 deselected in 0.48s
+    FAILED tests/serve/test_host_check.py::test_the_route_is_looked_up_with_the_root_path_removed
+    E   assert 400 == 401
+
+OK  M18 an unmatched request counts as demanding a credential (H2)
+  file: cantus/serve/_guard.py
+    -             return False
+    -         return False
+    - 
+    -     def _host_allowed
+    +             return False
+    +         return True
+    + 
+    +     def _host_allowed
+  select: pytest tests/serve/test_host_check.py -k ungated_paths_meet_the_host_check
+  control: 6 passed, 163 deselected in 0.46s
+  mutated: 2 failed, 4 passed, 163 deselected in 0.50s
+    FAILED tests/serve/test_host_check.py::test_relayed_requests_without_a_credential_to_ungated_paths_meet_the_host_check[GET-/nope]
+    FAILED tests/serve/test_host_check.py::test_relayed_requests_without_a_credential_to_ungated_paths_meet_the_host_check[GET-/tools/add]
+    E   assert (404, b'{"det..."Not Found"}') == (400, b'{"det...ot allowed"}')
+    E     
+
+OK  M19 routes without dependencies are skipped and the lookup goes on (first match decides)
+  file: cantus/serve/_guard.py
+    -                     dependencies = getattr(route, "dependencies", None) or []
+    +                     dependencies = getattr(route, "dependencies", None) or []
+    +                     if not dependencies:
+    +                         continue
+  select: pytest tests/serve/test_host_check.py -k first_matching_route_decides
+  control: 1 passed, 168 deselected in 0.43s
+  mutated: 1 failed, 168 deselected in 0.48s
+    FAILED tests/serve/test_host_check.py::test_the_first_matching_route_decides_whatever_its_type
+    E   assert (404, b'Not Found') == (400, b'{"det...ot allowed"}')
+    E     
+
+OK  M20 the lookup stores the matched route in the request's scope (H-c)
+  file: cantus/serve/_guard.py
+    -                 match, _ = route.matches(probe)
+    -                 if match is Match.FULL:
+    +                 match, _ = route.matches(probe)
+    +                 if match is Match.FULL:
+    +                     scope["route"] = route
+  select: pytest tests/legacy/test_host_guard_aliases.py -k relayed_request_to_an_alias
+  control: 1 passed, 3 deselected in 0.44s
+  mutated: 1 failed, 3 deselected in 0.44s
+    FAILED tests/legacy/test_host_guard_aliases.py::test_a_host_refused_relayed_request_to_an_alias_route_is_not_marked
+    E   AssertionError: assert b'deprecation' not in {b'content-length', b'content-type', b'deprecation', b'link'}
+
+OK  M21 Host check for every request, by address too (TR-05, TR-08, R2-F4)
+  file: cantus/serve/_guard.py
+    -             host_checked = not arrived_on_remote_ip(scope) and not self._relayed_exempt(scope)
+    +             host_checked = True
+  select: pytest tests/serve/test_host_check.py -k remote_by_address_skip_the_host_check
+  control: 1 passed, 168 deselected in 0.44s
+  mutated: 1 failed, 168 deselected in 0.47s
+    FAILED tests/serve/test_host_check.py::test_requests_remote_by_address_skip_the_host_check
+    E   assert 400 == 200
+
+OK  M22 guard installed as the innermost user middleware (C2-17, K2-F8)
+  file: cantus/serve/_aliases.py
+    -         guarded = RequestGuard(super().build_middleware_stack(), self)
+    -         return AliasNotice(guarded, self.state.alias_state)
+    +         from starlette.middleware import Middleware
+    + 
+    +         self.user_middleware.append(Middleware(RequestGuard, owner=self))
+    +         return AliasNotice(super().build_middleware_stack(), self.state.alias_state)
+  select: pytest tests/serve/test_host_check.py -k student_middleware_added_after_serve_never_sees_a_host_refusal
+  control: 1 passed, 168 deselected, 1 warning in 0.49s
+  mutated: 1 failed, 168 deselected, 1 warning in 0.53s
+    FAILED tests/serve/test_host_check.py::test_student_middleware_added_after_serve_never_sees_a_host_refusal
+    E   AssertionError: assert ['attacker.ex...calhost:8765'] == ['localhost:8765']
+    E     
+
+OK  M23 require_auth overridden still exempts the route (challenger A3)
+  file: cantus/serve/_guard.py
+    - if scope["type"] != "http" or require_auth in self._owner.dependency_overrides:
+    + if scope["type"] != "http":
+  select: pytest tests/serve/test_host_check.py -k overridden_require_auth
+  control: 1 passed, 168 deselected in 0.47s
+  mutated: 1 failed, 168 deselected in 0.47s
+    FAILED tests/serve/test_host_check.py::test_an_overridden_require_auth_does_not_exempt_a_route
+    E   assert (200, b'{"result":3}') == (400, b'{"det...ot allowed"}')
+    E     
+
+OK  M24 an empty expected secret accepts an empty credential (challenger A4)
+  file: cantus/serve/security.py
+    -     return bool(expected) and _check_token(provided, expected)
+    +     return _check_token(provided, expected)
+  select: pytest tests/serve/test_host_check.py -k unset_secret_accepts_no_credential
+  control: 1 passed, 168 deselected in 0.46s
+  mutated: 1 failed, 168 deselected in 0.47s
+    FAILED tests/serve/test_host_check.py::test_an_unset_secret_accepts_no_credential
+    E   assert (404, b'{"det..."Not Found"}') == (400, b'{"det...ot allowed"}')
+    E     
+
+OK  M25 allowed_hosts read from current settings only (D10)
+  file: cantus/serve/_guard.py
+    -         allowed = [entry for entry in self._built().allowed_hosts if entry in still_listed]
+    +         allowed = sorted(still_listed)
+  select: pytest tests/serve/test_host_check.py -k after_build_can_only_tighten
+  control: 1 passed, 168 deselected, 1 warning in 0.48s
+  mutated: 1 failed, 168 deselected, 1 warning in 0.48s
+    FAILED tests/serve/test_host_check.py::test_changing_allowed_hosts_after_build_can_only_tighten_the_check
+    E   AssertionError: assert 200 == 400
+    E    +  where 200 = <Response [200 OK]>.status_code
+
+OK  M26 a leading '<' in a header value is not escaped (DP-1)
+  file: cantus/serve/_guard.py
+    -     if header and value.startswith("<"):
+    +     if False:
+  select: pytest tests/serve/test_host_check.py -k refused_host_value_is_written_escaped
+  control: 9 passed, 160 deselected, 9 warnings in 0.43s
+  mutated: 3 failed, 6 passed, 160 deselected, 9 warnings in 0.48s
+    FAILED tests/serve/test_host_check.py::test_the_refused_host_value_is_written_escaped[forged-missing]
+    FAILED tests/serve/test_host_check.py::test_the_refused_host_value_is_written_escaped[forged-duplicate]
+    FAILED tests/serve/test_host_check.py::test_the_refused_host_value_is_written_escaped[duplicate-whose-first-is-forged]
+    E   assert ' host="\\x3cmissing>" forwarding=' in 'refused host: POST "/tools/add" host="<missing>" forwarding="none" advice="open http://localhost:8765 or http://127.0.0
+    E    +  where 'refused host: POST "/tools/add" host="<missing>" forwarding="none" advice="open http://localhost:8765 or http://127.0.0.1:8765; a name of your own for this
+
+OK  M27 relayed request with a valid credential still Host-checked where the lookup is blind (D9 rule 2)
+  file: cantus/serve/_guard.py
+    -         if _credential_accepted(self._state.settings, Headers(scope=scope)):
+    -             return True
+  select: pytest tests/serve/test_host_check.py -k route_lookup_is_blind or relayed_websocket_needs or opened_by_a_flag
+  control: 7 passed, 162 deselected in 0.49s
+  mutated: 7 failed, 162 deselected in 0.59s
+    FAILED tests/serve/test_host_check.py::test_a_route_opened_by_a_flag_keeps_the_host_check_for_relayed_requests[dashboard_requires_auth-/tools]
+    FAILED tests/serve/test_host_check.py::test_a_route_opened_by_a_flag_keeps_the_host_check_for_relayed_requests[dashboard_requires_auth-/health]
+    FAILED tests/serve/test_host_check.py::test_a_route_opened_by_a_flag_keeps_the_host_check_for_relayed_requests[dashboard_requires_auth-/events]
+    FAILED tests/serve/test_host_check.py::test_a_route_opened_by_a_flag_keeps_the_host_check_for_relayed_requests[introspection_requires_auth-/introspection/tools]
+    FAILED tests/serve/test_host_check.py::test_a_credential_exempts_a_relayed_request_where_the_route_lookup_is_blind[/included]
+    FAILED tests/serve/test_host_check.py::test_a_credential_exempts_a_relayed_request_where_the_route_lookup_is_blind[/extra-param]
+    FAILED tests/serve/test_host_check.py::test_a_relayed_websocket_needs_a_credential_or_an_allowed_host
+    E   assert 400 == 200
+    E   assert 400 == 200
+
+OK  M28 a zone identifier in a bracketed Host is accepted (stage 6, P-8)
+  file: cantus/serve/_guard.py
+    - if not bracket or "%" in literal:
+    + if not bracket:
+  select: pytest tests/serve/test_host_check.py -k do_not_name_a_loopback_host
+  control: 21 passed, 148 deselected, 21 warnings in 0.49s
+  mutated: 2 failed, 19 passed, 148 deselected, 21 warnings in 0.53s
+    FAILED tests/serve/test_host_check.py::test_host_values_that_do_not_name_a_loopback_host_are_refused[[::1%eth0]]
+    FAILED tests/serve/test_host_check.py::test_host_values_that_do_not_name_a_loopback_host_are_refused[[::1%25eth0]:8765]
+    E   assert (200, b'{"result":3}') == (400, b'{"det...ot allowed"}')
+    E     
+
+OK  M29 the route lookup also exempts WebSocket routes (stage 6, P-18)
+  file: cantus/serve/_guard.py
+    - if scope["type"] != "http" or require_auth in self._owner.dependency_overrides:
+    + if require_auth in self._owner.dependency_overrides:
+  select: pytest tests/serve/test_host_check.py -k even_if_its_route_lists_require_auth
+  control: 1 passed, 168 deselected in 0.45s
+  mutated: 1 failed, 168 deselected in 0.68s
+    FAILED tests/serve/test_host_check.py::test_a_relayed_websocket_is_host_checked_even_if_its_route_lists_require_auth
+    E   anyio._core._exceptions.ClosedResourceError
+    E   TypeError: require_auth() missing 1 required positional argument: 'request'
+
+OK  M30 serve() takes allowed_hosts without checking it again (stage 6, P-9)
+  file: cantus/serve/app.py
+    - tuple(_checked_allowed_hosts(effective_settings.allowed_hosts))
+    + tuple(effective_settings.allowed_hosts)
+  select: pytest tests/serve/test_host_check.py -k assigned_after_construction
+  control: 5 passed, 164 deselected, 1 warning in 0.49s
+  mutated: 5 failed, 164 deselected, 5 warnings in 0.56s
+    FAILED tests/serve/test_host_check.py::test_allowed_hosts_assigned_after_construction_is_checked_when_the_app_is_built[dev.local]
+    FAILED tests/serve/test_host_check.py::test_allowed_hosts_assigned_after_construction_is_checked_when_the_app_is_built[value1]
+    FAILED tests/serve/test_host_check.py::test_allowed_hosts_assigned_after_construction_is_checked_when_the_app_is_built[value2]
+    FAILED tests/serve/test_host_check.py::test_allowed_hosts_assigned_after_construction_is_checked_when_the_app_is_built[value3]
+    FAILED tests/serve/test_host_check.py::test_an_entry_assigned_after_construction_is_lower_cased_when_the_app_is_built
+    E   Failed: DID NOT RAISE ValueError
+    E   Failed: DID NOT RAISE ValueError
+
+OK  M31 the CLI line is printed even when the bind address is an allowed host (stage 6, P-2)
+  file: cantus/cli.py
+    -     if any(_same_address(entry, address) for entry in allowed_hosts):
+    -         return None
+  select: pytest tests/cli/test_serve_allowed_hosts.py -k bind_address_is_an_allowed_host
+  control: 3 passed, 16 deselected in 0.38s
+  mutated: 3 failed, 16 deselected in 0.44s
+    FAILED tests/cli/test_serve_allowed_hosts.py::test_no_line_when_the_bind_address_is_an_allowed_host[0.0.0.0-0.0.0.0]
+    FAILED tests/cli/test_serve_allowed_hosts.py::test_no_line_when_the_bind_address_is_an_allowed_host[::-[::]]
+    FAILED tests/cli/test_serve_allowed_hosts.py::test_no_line_when_the_bind_address_is_an_allowed_host[::-::]
+    E   AssertionError: assert 'on this machine, open' not in 'cantus serv...t allowed)\n'
+    E     
+
+OK  M32 only the strings 0.0.0.0 and :: count as unspecified (stage 6, P-17)
+  file: cantus/cli.py
+    -     if not address.is_unspecified or getattr(address, "ipv4_mapped", None) is not None:
+    +     if host not in ("0.0.0.0", "::"):
+  select: pytest tests/cli/test_serve_allowed_hosts.py -k other_spellings
+  control: 2 passed, 17 deselected in 0.43s
+  mutated: 2 failed, 17 deselected in 0.45s
+    FAILED tests/cli/test_serve_allowed_hosts.py::test_other_spellings_of_the_unspecified_address_print_the_line_too[::0-http://[::1]:8765]
+    FAILED tests/cli/test_serve_allowed_hosts.py::test_other_spellings_of_the_unspecified_address_print_the_line_too[0:0:0:0:0:0:0:0-http://[::1]:8765]
+    E   AssertionError: assert 'cantus serve: on this machine, open http://[::1]:8765 (http://[::0]:8765 is refused' in ''
+    E   AssertionError: assert 'cantus serve: on this machine, open http://[::1]:8765 (http://[0:0:0:0:0:0:0:0]:8765 is refused' in ''
+
+OK  M33 allowed_hosts entries are matched case-insensitively against a Kelvin sign: non-ASCII letters accepted (stage 6, P-10)
+  file: cantus/config.py
+    - _HOST_NAME = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?")
+    + _HOST_NAME = re.compile(r"[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?", re.IGNORECASE)
+  select: pytest tests/serve/test_host_check.py -k invalid_allowed_hosts_entry
+  control: 18 passed, 151 deselected in 0.34s
+  mutated: 1 failed, 17 passed, 151 deselected in 0.36s
+    FAILED tests/serve/test_host_check.py::test_an_invalid_allowed_hosts_entry_raises_naming_the_field[\u212adev.local]
+    E   Failed: DID NOT RAISE ValidationError
+
+OK  M34 an allowed_hosts entry with a zone identifier is accepted (stage 6, P-1)
+  file: cantus/config.py
+    -     if isinstance(entry, str) and "%" not in entry:
+    +     if isinstance(entry, str):
+  select: pytest tests/serve/test_host_check.py -k invalid_allowed_hosts_entry
+  control: 18 passed, 151 deselected in 0.30s
+  mutated: 2 failed, 16 passed, 151 deselected in 0.34s
+    FAILED tests/serve/test_host_check.py::test_an_invalid_allowed_hosts_entry_raises_naming_the_field[::1%eth0]
+    FAILED tests/serve/test_host_check.py::test_an_invalid_allowed_hosts_entry_raises_naming_the_field[[::1% ]]
+    E   Failed: DID NOT RAISE ValidationError
+    E   Failed: DID NOT RAISE ValidationError
+
+OK  M35 entries of the current settings are compared without lower-casing (stage 6, P-9)
+  file: cantus/serve/_guard.py
+    - {entry.lower() for entry in current if isinstance(entry, str)}
+    + {entry for entry in current if isinstance(entry, str)}
+  select: pytest tests/serve/test_host_check.py -k lower_cased_when_the_app_is_built
+  control: 1 passed, 168 deselected, 1 warning in 0.44s
+  mutated: 1 failed, 168 deselected, 1 warning in 0.47s
+    FAILED tests/serve/test_host_check.py::test_an_entry_assigned_after_construction_is_lower_cased_when_the_app_is_built
+    E   AssertionError: assert 400 == 200
+    E    +  where 400 = <Response [400 Bad Request]>.status_code
+
+OK  M36 any non-loopback connection address skips the Host check (stage 7, SEC-3)
+  file: cantus/serve/_guard.py
+    -             host_checked = not arrived_on_remote_ip(scope) and not self._relayed_exempt(scope)
+    +             host_checked = not remote_by_address(scope) and not self._relayed_exempt(scope)
+  select: pytest tests/serve/test_host_check.py -k not_a_remote_ip or such_an_address
+  control: 14 passed, 155 deselected, 14 warnings in 0.49s
+  mutated: 14 failed, 155 deselected, 14 warnings in 0.59s
+    FAILED tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[name]
+    FAILED tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[unix-socket]
+    FAILED tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[unspecified-v4]
+    FAILED tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[unspecified-v6]
+    FAILED tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[mapped-unspecified]
+    FAILED tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[empty]
+    FAILED tests/serve/test_host_check.py::test_a_connection_address_that_is_not_a_remote_ip_keeps_the_host_check[non-string-host]
+    FAILED tests/serve/test_host_check.py::test_under_the_opt_out_such_an_address_keeps_the_host_check_too[name]
+    FAILED tests/serve/test_host_check.py::test_under_the_opt_out_such_an_address_keeps_the_host_check_too[unix-socket]
+    FAILED tests/serve/test_host_check.py::test_under_the_opt_out_such_an_address_keeps_the_host_check_too[unspecified-v4]
+    FAILED tests/serve/test_host_check.py::test_under_the_opt_out_such_an_address_keeps_the_host_check_too[unspecified-v6]
+    FAILED tests/serve/test_host_check.py::test_under_the_opt_out_such_an_address_keeps_the_host_check_too[mapped-unspecified]
+    FAILED tests/serve/test_host_check.py::test_under_the_opt_out_such_an_address_keeps_the_host_check_too[empty]
+    FAILED tests/serve/test_host_check.py::test_under_the_opt_out_such_an_address_keeps_the_host_check_too[non-string-host]
+    E   assert (200, b'[{"na...:"object"}}]') == (400, b'{"det...ot allowed"}')
+    E     
+
+OK  M37 a route matcher that raises is not caught (stage 7, SEC-9)
+  file: cantus/serve/_guard.py
+    -         except Exception:
+    +         except ZeroDivisionError:
+  select: pytest tests/serve/test_host_check.py -k matcher_raises
+  control: 1 passed, 168 deselected in 0.39s
+  mutated: 1 failed, 168 deselected in 0.45s
+    FAILED tests/serve/test_host_check.py::test_a_route_whose_matcher_raises_counts_as_demanding_no_credential
+    E   ValueError: too many digits
+
+OK  M38 a no-break space is not escaped (stage 7, SEC-7)
+  file: cantus/serve/_guard.py
+    -  or (char != " " and char.isspace()):
+    + :
+  select: pytest tests/serve/test_host_check.py -k refused_host_value_is_written_escaped
+  control: 9 passed, 160 deselected, 9 warnings in 0.43s
+  mutated: 1 failed, 8 passed, 160 deselected, 9 warnings in 0.48s
+    FAILED tests/serve/test_host_check.py::test_the_refused_host_value_is_written_escaped[no-break-space-before-a-forged-placeholder]
+    E   assert ' host="\\u00a0<missing>" forwarding=' in 'refused host: POST "/tools/add" host="\xa0<missing>" forwarding="none" advice="open http://localhost:8765 or http://
+    E    +  where 'refused host: POST "/tools/add" host="\xa0<missing>" forwarding="none" advice="open http://localhost:8765 or http://127.0.0.1:8765; a name of your own for 
+
+OK  M39 an IPv4-mapped unspecified address prints the loopback line (delta review, D-6)
+  file: cantus/cli.py
+    -  or getattr(address, "ipv4_mapped", None) is not None:
+    + :
+  select: pytest tests/cli/test_serve_allowed_hosts.py -k other_binds_print_no_loopback_url_line
+  control: 5 passed, 14 deselected in 0.41s
+  mutated: 1 failed, 4 passed, 14 deselected in 0.41s
+    FAILED tests/cli/test_serve_allowed_hosts.py::test_other_binds_print_no_loopback_url_line[::ffff:0.0.0.0]
+    E   AssertionError: assert 'on this machine, open' not in 'cantus serv...t allowed)\n'
+    E     
+
+OK  M40 allowed_hosts is checked after the opt-out warning (delta review, D-15)
+  file: cantus/serve/app.py
+    -     allowed_hosts = tuple(_checked_allowed_hosts(effective_settings.allowed_hosts))
+  file: cantus/serve/app.py
+    -         allowed_hosts=allowed_hosts,
+    +         allowed_hosts=tuple(_checked_allowed_hosts(effective_settings.allowed_hosts)),
+  select: pytest tests/serve/test_host_check.py -k refused_before_the_opt_out_warning
+  control: 1 passed, 168 deselected in 0.53s
+  mutated: 1 failed, 168 deselected in 0.43s
+    FAILED tests/serve/test_host_check.py::test_an_invalid_allowed_hosts_value_is_refused_before_the_opt_out_warning
+    E   AssertionError: assert ['cantus.serv...k you trust.'] == []
+    E     
+
+OK  M41 the relay advice for every remote request, forwarding header or not (delta review, E-7)
+  file: cantus/serve/_guard.py
+    -             advice = RELAY_ADVICE if remote_by_header(scope) else _local_advice(scope)
+    +             advice = RELAY_ADVICE
+  select: pytest tests/serve/test_host_check.py -k advice_follows_the_forwarding_header
+  control: 1 passed, 168 deselected in 0.41s
+  mutated: 1 failed, 168 deselected in 0.43s
+    FAILED tests/serve/test_host_check.py::test_the_advice_follows_the_forwarding_header_not_the_connection_address
+    E   assert ['"this reque...tication on"'] == ['"open http:...tication on"']
+    E     
+
+OK  M42 only IPv4 loopback counts as loopback for a connection address (second delta review follow-up, F-1)
+  file: cantus/serve/_guard.py
+    -     return not ip.is_unspecified and not ip.is_loopback
+    +     return not ip.is_unspecified and not (ip.version == 4 and ip.is_loopback)
+  select: pytest tests/serve/test_host_check.py -k on_any_loopback_address
+  control: 4 passed, 165 deselected, 8 warnings in 0.41s
+  mutated: 2 failed, 2 passed, 165 deselected, 8 warnings in 0.46s
+    FAILED tests/serve/test_host_check.py::test_a_relayed_request_on_any_loopback_address_keeps_the_host_check[server0]
+    FAILED tests/serve/test_host_check.py::test_a_relayed_request_on_any_loopback_address_keeps_the_host_check[server1]
+    E   assert (200, b'{"result":3}') == (400, b'{"det...ot allowed"}')
+    E     

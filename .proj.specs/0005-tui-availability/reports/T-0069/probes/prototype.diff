@@ -1,0 +1,229 @@
+--- a/cantus/tui/client.py
++++ b/cantus/tui/client.py
+@@ -38,6 +38,7 @@
+ from collections.abc import Callable
+ from contextlib import suppress
+ from dataclasses import dataclass
++from functools import partial
+ from http.cookiejar import CookieJar, DefaultCookiePolicy
+ from traceback import walk_tb
+ from typing import Any
+@@ -49,6 +50,7 @@
+ 
+ from cantus.tui._framing import Framing, look_at_what_it_reads, refuse_http_2
+ from cantus.tui._text import escape
++from cantus.tui._tls import Threads
+ 
+ BEARER_TOKEN_ENV = "CANTUS_SERVE_BEARER_TOKEN"
+ API_KEY_ENV = "CANTUS_SERVE_API_KEY"
+@@ -316,6 +318,7 @@
+         self._timeout = timeout
+         self._running: dict[asyncio.Task[FetchResult], anyio.CancelScope] = {}
+         self._closed = False
++        self._threads = Threads()
+         # What is found to be unusable fails here, not at the first request. The step that fails tells why:
+         # the text of an exception can hold a secret, and its type does not say what setting it was.
+         steps: tuple[tuple[Callable[[], object], tuple[type[Exception], ...], str | None], ...] = (
+@@ -416,9 +419,11 @@
+             if name.endswith("connect_tcp.complete"):
+                 stream = info["return_value"]
+                 framing = _looked_at(stream)
++                stream.start_tls = partial(self._threads.start_tls, stream)
+             elif name.endswith("start_tls.complete"):
+                 refuse_http_2(info["return_value"])
+                 framing, tls = _looked_at(info["return_value"]), True
++                info["return_value"].start_tls = partial(self._threads.start_tls, info["return_value"])  # inside of a proxy's
+             elif name.endswith("send_request_headers.started"):
+                 request = info["request"]
+                 if framing is None or (request.url.scheme == b"https" and not tls):
+--- a/cantus/tui/_framing.py
++++ b/cantus/tui/_framing.py
+@@ -19,6 +19,7 @@
+ 
+ from __future__ import annotations
+ 
++import asyncio
+ import re
+ from typing import Any
+ 
+@@ -56,6 +57,7 @@
+         self._data = bytearray()  # of the part so far
+         self._looked = 0  # how much of it was looked at before
+         self._line = 0  # where its last line begins, which can go on
++        self._gaps = 0  # the spaces and tabs of that line that were looked at
+         self._lines = 0  # how many it has, without its last one
+         self._chunk = 0  # what is still to come of a chunk
+         self.seen = False  # whether any of it was looked at
+@@ -74,33 +76,33 @@
+                 del self._data[:passed]
+                 continue
+             end = self._end()
+-            framing = bytes(self._data if end is None else self._data[:end])
+-            if self._costly(framing) or _SPACES.search(framing, max(0, self._looked - _TOO_MANY)):
++            until = len(self._data) if end is None else end
++            if self._costly(until) or _SPACES.search(self._data, max(0, self._looked - _TOO_MANY), until):
+                 raise httpcore.RemoteProtocolError("an answer that would cost too much to read")
+             if end is None:
+                 self._looked = len(self._data)
+                 return
++            framing = bytes(self._data[:end])
+             del self._data[:end]
+-            self._looked = self._line = self._lines = 0
++            self._looked = self._line = self._gaps = self._lines = 0
+             self._next(framing)
+         if self._part == "rest":
+             self._data.clear()
+ 
+-    def _costly(self, framing: bytes) -> bool:
++    def _costly(self, until: int) -> bool:
+         """Whether this part has too many lines, or a line that is too long or has too many spaces."""
+         if self._part == "chunk line":
+-            return len(framing) > _LONGEST_CHUNK_LINE
+-        ends = [end.end() for end in _NEXT_LINE.finditer(framing, max(0, self._looked - 1))]
++            return until > _LONGEST_CHUNK_LINE
++        ends = [end.end() for end in _NEXT_LINE.finditer(self._data, max(0, self._looked - 1), until)]
+         self._lines += len(ends)
+         if self._lines >= _MOST_LINES:
+             return True
+-        for begin, end in zip([self._line, *ends], [*ends, len(framing)]):
+-            self._line = begin
+-            if begin == 0 and self._part == "head":
+-                costly = end > _LONGEST_STATUS_LINE
+-            else:
+-                costly = framing.count(b" ", begin, end) + framing.count(b"\t", begin, end) > _MOST_SPACES
+-            if costly:
++        new = self._looked  # only what is new is counted
++        for begin, end in zip([self._line, *ends], [*ends, until]):
++            if begin != self._line:
++                self._line, self._gaps, new = begin, 0, begin
++            self._gaps += self._data.count(b" ", new, end) + self._data.count(b"\t", new, end)
++            if end > _LONGEST_STATUS_LINE if begin == 0 and self._part == "head" else self._gaps > _MOST_SPACES:
+                 return True
+         return False
+ 
+@@ -136,6 +138,7 @@
+     async def checked(max_bytes: int, timeout: float | None = None) -> bytes:
+         data: bytes = await read(max_bytes, timeout)
+         framing.look_at(data)
++        await asyncio.sleep(0)  # what has arrived already is read without a pause otherwise
+         return data
+ 
+     stream.read = checked
+--- /dev/null
++++ b/cantus/tui/_tls.py
+@@ -0,0 +1,115 @@
++"""cantus.tui._tls — TLS whose work runs in threads, so that it cannot hold the event loop.
++
++OpenSSL works for as long as the other side makes it: a key exchange with a long group takes most of a
++second. It does so without Python's lock, so in a thread it leaves the event loop alone.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import ssl
++import threading
++from collections.abc import Callable
++from contextlib import suppress
++from typing import Any
++
++import anyio
++import httpcore
++from anyio.streams.tls import TLSStream
++
++_BUSY = "the last TLS connection is still being worked on"
++_AGAIN = object()
++
++# How long a call waits for one that was given up. A usual one ends within milliseconds.
++_PATIENCE = 1.0
++
++
++class Threads:
++    """Runs one call at a time, each in a thread of its own.
++
++    A call that was given up goes on, because nothing can end it. Until it ends, every later one fails at once.
++    """
++
++    def __init__(self) -> None:
++        self._given_up: threading.Thread | None = None
++        self._loop: asyncio.AbstractEventLoop | None = None
++        self.stream = type("ThreadedTLSStream", (_ThreadedTLSStream,), {"threads": self})
++
++    async def run(self, func: Callable[..., Any], *args: Any) -> Callable[[], Any]:
++        """What ``func`` did: a function that returns or raises the same."""
++        loop = asyncio.get_running_loop()
++        if self._loop is not loop:  # a client can be used in one loop after the other, a lock cannot
++            self._loop, self._turn = loop, asyncio.Lock()
++        async with self._turn:
++            patient = loop.time() + _PATIENCE
++            while self._given_up is not None and self._given_up.is_alive():
++                if loop.time() > patient:
++                    raise httpcore.ConnectError(_BUSY)
++                await asyncio.sleep(0.01)
++            done: asyncio.Future[Callable[[], Any]] = loop.create_future()
++
++            def tell(outcome: Callable[[], Any]) -> None:
++                if not done.done():
++                    done.set_result(outcome)
++
++            def work() -> None:
++                outcome = _outcome(func, *args)
++                with suppress(RuntimeError):  # the loop is closed: the program has left
++                    loop.call_soon_threadsafe(tell, outcome)
++
++            # A daemon, and no pool: Python waits for any other thread when it ends.
++            thread = threading.Thread(target=work, name="cantus-tui-tls", daemon=True)
++            try:
++                thread.start()
++            except RuntimeError as exc:  # the system has no thread left
++                raise httpcore.ConnectError(exc) from exc
++            try:
++                return await done
++            except BaseException:
++                self._given_up = thread
++                raise
++
++    async def start_tls(
++        self, stream: Any, ssl_context: ssl.SSLContext, server_hostname: str | None = None, timeout: float | None = None
++    ) -> Any:
++        """In place of the ``start_tls`` of ``stream``, a connection of httpcore, whose errors it raises."""
++        try:
++            with anyio.fail_after(timeout):
++                secured = await self.stream.wrap(
++                    stream._stream, ssl_context=ssl_context, hostname=server_hostname, standard_compatible=False, server_side=False
++                )
++        except BaseException as exc:
++            await stream.aclose()
++            if isinstance(exc, TimeoutError):
++                raise httpcore.ConnectTimeout(exc) from exc
++            if isinstance(exc, (anyio.BrokenResourceError, anyio.EndOfStream, ssl.SSLError)):
++                raise httpcore.ConnectError(exc) from exc
++            raise
++        return type(stream)(secured)
++
++
++def _outcome(func: Callable[..., Any], *args: Any) -> Callable[[], Any]:
++    try:
++        result = func(*args)
++    except BaseException as exc:
++        failed = exc
++
++        def again() -> Any:
++            raise failed
++
++        return again
++    return lambda: result
++
++
++class _ThreadedTLSStream(TLSStream):
++    """anyio's stream; only its calls into OpenSSL are made in a thread."""
++
++    threads: Threads
++
++    async def _call_sslobject_method(self, func: Callable[..., Any], *args: Any) -> Any:
++        while True:
++            told = [lambda: _AGAIN, await self.threads.run(func, *args)]
++            # anyio does with the outcome what it does with the call: it sends, receives, or turns it into its error.
++            result = await super()._call_sslobject_method(lambda: told.pop()())
++            if result is not _AGAIN:
++                return result

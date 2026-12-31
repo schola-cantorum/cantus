@@ -1,0 +1,312 @@
+commit: 945850b97d6fea8639e3619816607cc671572e44
+cantus.__file__: <scratch>/env-base/lib/python3.13/site-packages/cantus/__init__.py
+wheel: cantus_agent-0.7.1-py3-none-any.whl sha256 22111023f7f24ba978431bbdd0044be8cafd886468ca5fd6cc84838764ec0aa5
+versions: Python 3.13.11, textual 8.2.8, httpx 0.29.0
+machine: macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40
+stray processes of earlier runs: []
+
+redirect-bearer the credential is not in the output
+                requests: 1
+                ended 0.42 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:52154 --auth-mode bearer; auth bearer
+                server: <repo>/.venv/bin/python server.py 52154 redirect-bearer.mode
+                keys: q
+                screens: redirect-bearer.1.txt to redirect-bearer.2.txt
+bad-token       token printed True
+                ended 2.82 s after its start; exit status 0, traceback True
+                tui: cantus tui --url http://127.0.0.1:52152 --auth-mode bearer; auth bearer
+                server: <repo>/.venv/bin/python server.py 52152 bad-token.mode
+                keys: -
+                screens: bad-token.1.txt to bad-token.1.txt
+token-wide-bearer environment: CANTUS_SERVE_BEARER_TOKEN, CANTUS_SERVE_API_KEY
+                times in the output: token 5, user 0, password 0
+                ended 2.82 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
+                server: <repo>/.venv/bin/python server.py 52166 token-wide-bearer.mode
+                keys: -
+                screens: token-wide-bearer.1.txt to token-wide-bearer.1.txt
+url-login-bearer environment: -
+                times in the output: token 2, user 14, password 14
+                ended 2.81 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
+                server: <repo>/.venv/bin/python server.py 52169 url-login-bearer.mode
+                keys: -
+                screens: url-login-bearer.1.txt to url-login-bearer.1.txt
+url-port-bearer environment: -
+                times in the output: token 2, user 0, password 0
+                ended 2.83 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
+                server: <repo>/.venv/bin/python server.py 52171 url-port-bearer.mode
+                keys: -
+                screens: url-port-bearer.1.txt to url-port-bearer.1.txt
+redirect        the credential is not in the output
+                requests: 1
+                ended 0.38 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:52153 --auth-mode api-key; auth api-key
+                server: <repo>/.venv/bin/python server.py 52153 redirect.mode
+                keys: q
+                screens: redirect.1.txt to redirect.2.txt
+url-address-bearer environment: -
+                times in the output: token 2, user 0, password 0
+                ended 2.98 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
+                server: <repo>/.venv/bin/python server.py 52177 url-address-bearer.mode
+                keys: -
+                screens: url-address-bearer.1.txt to url-address-bearer.1.txt
+url-xn-bearer   environment: -
+                times in the output: token 0, user 8, password 5
+                ended 3.39 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
+                server: <repo>/.venv/bin/python server.py 52184 url-xn-bearer.mode
+                keys: -
+                screens: url-xn-bearer.1.txt to url-xn-bearer.1.txt
+token-wide-api-key environment: CANTUS_SERVE_BEARER_TOKEN, CANTUS_SERVE_API_KEY
+                times in the output: token 5, user 0, password 0
+                ended 2.51 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
+                server: <repo>/.venv/bin/python server.py 52229 token-wide-api-key.mode
+                keys: -
+                screens: token-wide-api-key.1.txt to token-wide-api-key.1.txt
+url-port-api-key environment: -
+                times in the output: token 2, user 0, password 0
+                ended 2.57 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
+                server: <repo>/.venv/bin/python server.py 52238 url-port-api-key.mode
+                keys: -
+                screens: url-port-api-key.1.txt to url-port-api-key.1.txt
+proxy-socks5-bearer environment: ALL_PROXY
+                times in the output: token 1, user 3, password 0
+                ended 2.63 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
+                server: <repo>/.venv/bin/python server.py 52234 proxy-socks5-bearer.mode
+                keys: -
+                screens: proxy-socks5-bearer.1.txt to proxy-socks5-bearer.1.txt
+proxy-socks4-bearer environment: ALL_PROXY
+                times in the output: token 1, user 2, password 0
+                ended 2.54 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
+                server: <repo>/.venv/bin/python server.py 52254 proxy-socks4-bearer.mode
+                keys: -
+                screens: proxy-socks4-bearer.1.txt to proxy-socks4-bearer.1.txt
+url-login-api-key environment: -
+                times in the output: token 2, user 14, password 14
+                ended 2.77 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
+                server: <repo>/.venv/bin/python server.py 52226 url-login-api-key.mode
+                keys: -
+                screens: url-login-api-key.1.txt to url-login-api-key.1.txt
+url-address-api-key environment: -
+                times in the output: token 2, user 0, password 0
+                ended 2.62 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
+                server: <repo>/.venv/bin/python server.py 52251 url-address-api-key.mode
+                keys: -
+                screens: url-address-api-key.1.txt to url-address-api-key.1.txt
+url-xn-api-key  environment: -
+                times in the output: token 1, user 8, password 5
+                ended 2.65 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
+                server: <repo>/.venv/bin/python server.py 52265 url-xn-api-key.mode
+                keys: -
+                screens: url-xn-api-key.1.txt to url-xn-api-key.1.txt
+proxy-exception-bearer environment: NO_PROXY
+                times in the output: token 1, user 0, password 0
+                ended 2.09 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
+                server: <repo>/.venv/bin/python server.py 52274 proxy-exception-bearer.mode
+                keys: -
+                screens: proxy-exception-bearer.1.txt to proxy-exception-bearer.1.txt
+proxy-socks4-api-key environment: ALL_PROXY
+                times in the output: token 1, user 2, password 0
+                ended 1.99 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
+                server: <repo>/.venv/bin/python server.py 52289 proxy-socks4-api-key.mode
+                keys: -
+                screens: proxy-socks4-api-key.1.txt to proxy-socks4-api-key.1.txt
+url-address-none environment: -
+                times in the output: token 0, user 0, password 0
+                ended 2.00 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL"; auth none
+                server: <repo>/.venv/bin/python server.py 52298 url-address-none.mode
+                keys: -
+                screens: url-address-none.1.txt to url-address-none.1.txt
+url-port-none   environment: -
+                times in the output: token 0, user 0, password 0
+                ended 2.28 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL"; auth none
+                server: <repo>/.venv/bin/python server.py 52279 url-port-none.mode
+                keys: -
+                screens: url-port-none.1.txt to url-port-none.1.txt
+url-login-none  environment: -
+                times in the output: token 0, user 14, password 14
+                ended 2.13 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL"; auth none
+                server: <repo>/.venv/bin/python server.py 52295 url-login-none.mode
+                keys: -
+                screens: url-login-none.1.txt to url-login-none.1.txt
+proxy-socks5-api-key environment: ALL_PROXY
+                times in the output: token 1, user 3, password 0
+                ended 2.30 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
+                server: <repo>/.venv/bin/python server.py 52282 proxy-socks5-api-key.mode
+                keys: -
+                screens: proxy-socks5-api-key.1.txt to proxy-socks5-api-key.1.txt
+url-xn-none     environment: -
+                times in the output: token 0, user 8, password 5
+                ended 2.47 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL"; auth none
+                server: <repo>/.venv/bin/python server.py 52309 url-xn-none.mode
+                keys: -
+                screens: url-xn-none.1.txt to url-xn-none.1.txt
+proxy-socks4-none environment: ALL_PROXY
+                times in the output: token 0, user 2, password 0
+                ended 2.03 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL"; auth none
+                server: <repo>/.venv/bin/python server.py 52320 proxy-socks4-none.mode
+                keys: -
+                screens: proxy-socks4-none.1.txt to proxy-socks4-none.1.txt
+cert-missing-bearer environment: SSL_CERT_FILE
+                times in the output: token 0, user 0, password 0
+                ended 1.90 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
+                server: <repo>/.venv/bin/python server.py 52338 cert-missing-bearer.mode
+                keys: -
+                screens: cert-missing-bearer.1.txt to cert-missing-bearer.1.txt
+proxy-exception-api-key environment: NO_PROXY
+                times in the output: token 1, user 0, password 0
+                ended 2.22 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
+                server: <repo>/.venv/bin/python server.py 52316 proxy-exception-api-key.mode
+                keys: -
+                screens: proxy-exception-api-key.1.txt to proxy-exception-api-key.1.txt
+cert-empty-bearer environment: SSL_CERT_FILE
+                times in the output: token 0, user 0, password 0
+                ended 1.95 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
+                server: <repo>/.venv/bin/python server.py 52342 cert-empty-bearer.mode
+                keys: -
+                screens: cert-empty-bearer.1.txt to cert-empty-bearer.1.txt
+proxy-password-bearer environment: HTTP_PROXY
+                times in the output: token 1, user 10, password 10
+                ended 2.14 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
+                server: <repo>/.venv/bin/python server.py 52329 proxy-password-bearer.mode
+                keys: -
+                screens: proxy-password-bearer.1.txt to proxy-password-bearer.1.txt
+proxy-socks5-none environment: ALL_PROXY
+                times in the output: token 0, user 3, password 0
+                ended 2.09 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL"; auth none
+                server: <repo>/.venv/bin/python server.py 52333 proxy-socks5-none.mode
+                keys: -
+                screens: proxy-socks5-none.1.txt to proxy-socks5-none.1.txt
+cert-missing-api-key environment: SSL_CERT_FILE
+                times in the output: token 0, user 0, password 0
+                ended 1.37 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
+                server: <repo>/.venv/bin/python server.py 52367 cert-missing-api-key.mode
+                keys: -
+                screens: cert-missing-api-key.1.txt to cert-missing-api-key.1.txt
+cert-empty-api-key environment: SSL_CERT_FILE
+                times in the output: token 0, user 0, password 0
+                ended 1.41 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
+                server: <repo>/.venv/bin/python server.py 52376 cert-empty-api-key.mode
+                keys: -
+                screens: cert-empty-api-key.1.txt to cert-empty-api-key.1.txt
+proxy-exception-none environment: NO_PROXY
+                times in the output: token 0, user 0, password 0
+                ended 1.46 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL"; auth none
+                server: <repo>/.venv/bin/python server.py 52370 proxy-exception-none.mode
+                keys: -
+                screens: proxy-exception-none.1.txt to proxy-exception-none.1.txt
+proxy-password-api-key environment: HTTP_PROXY
+                times in the output: token 1, user 10, password 10
+                ended 1.49 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
+                server: <repo>/.venv/bin/python server.py 52383 proxy-password-api-key.mode
+                keys: -
+                screens: proxy-password-api-key.1.txt to proxy-password-api-key.1.txt
+proxy-port-bearer environment: HTTP_PROXY
+                times in the output: token 1, user 1, password 1
+                ended 2.81 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
+                server: <repo>/.venv/bin/python server.py 52362 proxy-port-bearer.mode
+                keys: -
+                screens: proxy-port-bearer.1.txt to proxy-port-bearer.1.txt
+token-space-bearer environment: CANTUS_SERVE_BEARER_TOKEN, CANTUS_SERVE_API_KEY
+                times in the output: token 0, user 0, password 0
+                did not end; exit status -, traceback False
+                tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
+                server: <repo>/.venv/bin/python server.py 52220 token-space-bearer.mode
+                keys: -
+                screens: token-space-bearer.1.txt to token-space-bearer.1.txt
+cert-missing-none environment: SSL_CERT_FILE
+                times in the output: token 0, user 0, password 0
+                ended 1.30 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL"; auth none
+                server: <repo>/.venv/bin/python server.py 52392 cert-missing-none.mode
+                keys: -
+                screens: cert-missing-none.1.txt to cert-missing-none.1.txt
+cert-empty-none environment: SSL_CERT_FILE
+                times in the output: token 0, user 0, password 0
+                ended 1.27 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL"; auth none
+                server: <repo>/.venv/bin/python server.py 52397 cert-empty-none.mode
+                keys: -
+                screens: cert-empty-none.1.txt to cert-empty-none.1.txt
+proxy-password-none environment: HTTP_PROXY
+                times in the output: token 0, user 10, password 10
+                ended 1.36 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL"; auth none
+                server: <repo>/.venv/bin/python server.py 52404 proxy-password-none.mode
+                keys: -
+                screens: proxy-password-none.1.txt to proxy-password-none.1.txt
+proxy-port-api-key environment: HTTP_PROXY
+                times in the output: token 1, user 1, password 1
+                ended 1.97 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
+                server: <repo>/.venv/bin/python server.py 52410 proxy-port-api-key.mode
+                keys: -
+                screens: proxy-port-api-key.1.txt to proxy-port-api-key.1.txt
+proxy-port-none environment: HTTP_PROXY
+                times in the output: token 0, user 1, password 1
+                ended 1.84 s after its start; exit status 0, traceback True
+                tui: cantus tui --url "$PROBE_URL"; auth none
+                server: <repo>/.venv/bin/python server.py 52425 proxy-port-none.mode
+                keys: -
+                screens: proxy-port-none.1.txt to proxy-port-none.1.txt
+token-space-api-key environment: CANTUS_SERVE_BEARER_TOKEN, CANTUS_SERVE_API_KEY
+                times in the output: token 0, user 0, password 0
+                did not end; exit status -, traceback False
+                tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
+                server: <repo>/.venv/bin/python server.py 52418 token-space-api-key.mode
+                keys: -
+                screens: token-space-api-key.1.txt to token-space-api-key.1.txt
+control         28 digit presses, slowest 0.06 s
+                request: start 1798228623.826 1 fast /introspection
+                ended 0.28 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:52439; auth none
+                server: <repo>/.venv/bin/python server.py 52439 control.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 q
+                screens: control.1.txt to control.2.txt, control.presses.txt
+
+Verdicts
+bad-token       FAIL: the token is on the screen; the message is missing; exit status 0, not 1; a traceback
+redirect        PASS
+redirect-bearer PASS
+url-address     FAIL: bearer: token 2 times; bearer: the line is missing; bearer: a traceback; bearer: exit status 0, not 1; api-key: token 2 times; api-key: the line is missing; api-key: a traceback; api-key: exit status 0, not 1; none: the line is missing; none: a traceback; none: exit status 0, not 1
+url-port        FAIL: bearer: token 2 times; bearer: the line is missing; bearer: a traceback; bearer: exit status 0, not 1; api-key: token 2 times; api-key: the line is missing; api-key: a traceback; api-key: exit status 0, not 1; none: the line is missing; none: a traceback; none: exit status 0, not 1
+url-login       FAIL: bearer: token 2 times; bearer: user 14 times; bearer: password 14 times; bearer: the line is missing; bearer: a traceback; bearer: exit status 0, not 1; api-key: token 2 times; api-key: user 14 times; api-key: password 14 times; api-key: the line is missing; api-key: a traceback; api-key: exit status 0, not 1; none: user 14 times; none: password 14 times; none: the line is missing; none: a traceback; none: exit status 0, not 1
+url-xn          FAIL: bearer: user 8 times; bearer: password 5 times; bearer: the line is missing; bearer: a traceback; bearer: exit status 0, not 1; api-key: token 1 times; api-key: user 8 times; api-key: password 5 times; api-key: the line is missing; api-key: a traceback; api-key: exit status 0, not 1; none: user 8 times; none: password 5 times; none: the line is missing; none: a traceback; none: exit status 0, not 1
+token-wide      FAIL: bearer: token 5 times; bearer: the line is missing; bearer: a traceback; bearer: exit status 0, not 1; api-key: token 5 times; api-key: the line is missing; api-key: a traceback; api-key: exit status 0, not 1
+token-space     FAIL: bearer: the line is missing; bearer: the program did not end; api-key: the line is missing; api-key: the program did not end
+proxy-socks5    FAIL: bearer: token 1 times; bearer: user 3 times; bearer: the line is missing; bearer: a traceback; bearer: exit status 0, not 1; api-key: token 1 times; api-key: user 3 times; api-key: the line is missing; api-key: a traceback; api-key: exit status 0, not 1; none: user 3 times; none: the line is missing; none: a traceback; none: exit status 0, not 1
+proxy-socks4    FAIL: bearer: token 1 times; bearer: user 2 times; bearer: the line is missing; bearer: a traceback; bearer: exit status 0, not 1; api-key: token 1 times; api-key: user 2 times; api-key: the line is missing; api-key: a traceback; api-key: exit status 0, not 1; none: user 2 times; none: the line is missing; none: a traceback; none: exit status 0, not 1
+proxy-exception FAIL: bearer: token 1 times; bearer: the line is missing; bearer: a traceback; bearer: exit status 0, not 1; api-key: token 1 times; api-key: the line is missing; api-key: a traceback; api-key: exit status 0, not 1; none: the line is missing; none: a traceback; none: exit status 0, not 1
+proxy-password  FAIL: bearer: token 1 times; bearer: user 10 times; bearer: password 10 times; bearer: the line is missing; bearer: a traceback; bearer: exit status 0, not 1; api-key: token 1 times; api-key: user 10 times; api-key: password 10 times; api-key: the line is missing; api-key: a traceback; api-key: exit status 0, not 1; none: user 10 times; none: password 10 times; none: the line is missing; none: a traceback; none: exit status 0, not 1
+cert-missing    FAIL: bearer: the line is missing; bearer: a traceback; bearer: exit status 0, not 1; api-key: the line is missing; api-key: a traceback; api-key: exit status 0, not 1; none: the line is missing; none: a traceback; none: exit status 0, not 1
+cert-empty      FAIL: bearer: the line is missing; bearer: a traceback; bearer: exit status 0, not 1; api-key: the line is missing; api-key: a traceback; api-key: exit status 0, not 1; none: the line is missing; none: a traceback; none: exit status 0, not 1
+proxy-port      FAIL: bearer: token 1 times; bearer: user 1 times; bearer: password 1 times; bearer: exit status 0, not 1; api-key: token 1 times; api-key: user 1 times; api-key: password 1 times; api-key: exit status 0, not 1; none: user 1 times; none: password 1 times; none: exit status 0, not 1
+control         PASS

@@ -1,0 +1,229 @@
+build complete in 4.89s.
+port 62962 free
+commit 9a3f57ea8693ddd46cb70075c8dd5b3642e37e67; server pid 73539, listener 73539
+== protocols/serve
+{
+  "browser": "Chrome/150.0.0.0",
+  "links": 61,
+  "newRows": [
+    "allow_unauthenticated_remote | bool | False | Opt-out: with auth_mode none, lets",
+    "allowed_hosts | list[str] | [] | Extra names a request may give in Host: host na",
+    "allowed_origins | list[str] | [] | Extra origins a browser page may send request"
+  ],
+  "output": [
+    "allowed: 200 hi",
+    "foreign Host: 400 Host not allowed",
+    "foreign Origin: 403 Origin not allowed",
+    "wrong type: 415 Content-Type must be application/json",
+    "relayed: 403 Remote access requires authentication"
+  ],
+  "page": "/protocols/serve",
+  "section": "Testing your server",
+  "skipMarkerVisible": false,
+  "targets": {
+    "#authentication": "H2 at 110 px, address ok",
+    "#channel-protocol": "H2 at 110 px, address ok",
+    "#configuration": "H2 at 110 px, address ok",
+    "#dashboard-endpoints": "H2 at 110 px, address ok",
+    "#documentation-routes": "H3 at 134 px, address ok",
+    "#host-check": "H3 at 134 px, address ok",
+    "#introspection-endpoints": "H2 at 110 px, address ok",
+    "#json-only": "H3 at 134 px, address ok",
+    "#local-and-remote-requests": "H3 at 134 px, address ok",
+    "#origin-check": "H3 at 134 px, address ok",
+    "#quick-start": "H2 at 110 px, address ok",
+    "#testing-your-server": "H2 at 110 px, address ok"
+  }
+}
+== zh-tw/protocols/serve
+{
+  "browser": "Chrome/150.0.0.0",
+  "links": 61,
+  "newRows": [
+    "allow_unauthenticated_remote | bool | False | Opt-out：auth_mode 是 none 時，讓 serve",
+    "allowed_hosts | list[str] | [] | 請求的 Host 還可以使用的名稱：主機名稱或 IP 位址，不帶 port，也不能用 *。見 ",
+    "allowed_origins | list[str] | [] | 瀏覽器網頁還可以從哪些 origin 送請求：http://host[:port] 或 h"
+  ],
+  "output": [
+    "allowed: 200 hi",
+    "foreign Host: 400 Host not allowed",
+    "foreign Origin: 403 Origin not allowed",
+    "wrong type: 415 Content-Type must be application/json",
+    "relayed: 403 Remote access requires authentication"
+  ],
+  "page": "/zh-tw/protocols/serve",
+  "section": "測試你的伺服器",
+  "skipMarkerVisible": false,
+  "targets": {
+    "#authentication": "H2 at 110 px, address ok",
+    "#channel-protocol": "H2 at 110 px, address ok",
+    "#configuration": "H2 at 110 px, address ok",
+    "#dashboard-endpoints": "H2 at 110 px, address ok",
+    "#documentation-routes": "H3 at 134 px, address ok",
+    "#host-check": "H3 at 134 px, address ok",
+    "#introspection-endpoints": "H2 at 110 px, address ok",
+    "#json-only": "H3 at 134 px, address ok",
+    "#local-and-remote-requests": "H3 at 134 px, address ok",
+    "#origin-check": "H3 at 134 px, address ok",
+    "#quick-start": "H2 at 110 px, address ok",
+    "#testing-your-server": "H2 at 110 px, address ok"
+  }
+}
+== changelog
+{
+  "changelogLinks": [
+    "/changelog",
+    "/en/1.1.0/",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog",
+    "/changelog"
+  ],
+  "guideLinks": [
+    "https://github.com/schola-cantorum/cantus/blob/main/docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md",
+    "https://github.com/schola-cantorum/cantus/blob/main/docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#a-public-address-needs-authentication-s1",
+    "https://github.com/schola-cantorum/cantus/blob/main/docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#remote-requests-need-authentication-r1",
+    "https://github.com/schola-cantorum/cantus/blob/main/docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#unix-sockets-count-as-remote-r2",
+    "https://github.com/schola-cantorum/cantus/blob/main/docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#a-local-request-must-name-the-server-by-an-allowed-host-h1",
+    "https://github.com/schola-cantorum/cantus/blob/main/docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#open-routes-behind-a-relay-check-the-host-name-r3",
+    "https://github.com/schola-cantorum/cantus/blob/main/docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#a-web-page-must-come-from-an-allowed-origin-h2",
+    "https://github.com/schola-cantorum/cantus/blob/main/docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#tool-calls-must-be-applicationjson-j1",
+    "https://github.com/schola-cantorum/cantus/blob/main/docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#the-checks-run-before-your-middleware-and-cover-routes-added-later-m1",
+    "https://github.com/schola-cantorum/cantus/blob/main/docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#corsmiddleware-origins-go-in-allowed_origins-too-m2",
+    "https://github.com/schola-cantorum/cantus/blob/main/docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#websocket-handshakes-are-checked-w1",
+    "https://github.com/schola-cantorum/cantus/blob/main/docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#the-documentation-routes-need-the-credential-d1",
+    "https://github.com/schola-cantorum/cantus/blob/main/docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#documentation-urls-must-be-fixed-and-outside-channels-s2",
+    "https://github.com/schola-cantorum/cantus/blob/main/docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#custom-webhook-channels-belong-under-channels-c1",
+    "https://github.com/schola-cantorum/cantus/blob/main/docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#test-clients-need-a-loopback-base-url-x1",
+    "https://github.com/schola-cantorum/cantus/blob/main/docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#install-hints-read-differently-i1",
+    "https://github.com/schola-cantorum/cantus/blob/main/docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#fetchresult-has-a-status-and-error-says-more-t1",
+    "https://github.com/schola-cantorum/cantus/blob/main/docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#update_healthreachable-means-something-answered-t4",
+    "https://github.com/schola-cantorum/cantus/blob/main/docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#refused-requests-are-logged-l1"
+  ]
+}
+== tui
+{
+  "changelogLinks": [
+    "/changelog"
+  ],
+  "guideLinks": []
+}
+== zh-tw/tui
+{
+  "changelogLinks": [
+    "/zh-tw/changelog"
+  ],
+  "guideLinks": []
+}
+.proj.specs/0002-serve-hardening/reports/T-0042/stage8/s8_site.sh: line 19: 73539 Terminated: 15          node_modules/.bin/vitepress preview docs/site --port $P --host 127.0.0.1 > "$W/preview.log" 2>&1
+port 62962 closed; pid 73539 stopped

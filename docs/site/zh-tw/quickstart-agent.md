@@ -6,8 +6,31 @@
 
 ## 需求
 
-- Python 3.10 以上
-- 已安裝 `cantus-agent`。這一頁不需要任何 extra，也不需要 API key。
+- 建議 Python 3.13，3.10 以上都可以用，但有些相依套件的安全修正不再支援 3.10。不必自己先裝 3.13：電腦上沒有時，下一項的 `uv` 會自動下載。已經用 3.10 到 3.12 跑起來的專案目前不必重做
+- 裝好 [`uv`](https://docs.astral.sh/uv/)：macOS 上用 `brew install uv`，多數系統用 `pipx install uv`，或是走[官方安裝程式](https://docs.astral.sh/uv/getting-started/installation/)
+
+## 安裝 cantus
+
+先為你的專案建立一個空資料夾，在裡面開終端機，並建立虛擬環境；少了它，`uv pip install` 會停下來，顯示 `No virtual environment found`：
+
+```bash
+uv venv --python 3.13
+```
+
+接著啟用它，這個終端機裡的 `python` 和 `cantus` 才會是環境裡的那一份。這份教學裡每開一個新的終端機，都要再啟用一次（Windows 的兩行沒有實測；PowerShell 不肯執行這個 script 時，請改用 cmd）：
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+
+# Windows PowerShell
+.venv\Scripts\activate
+
+# Windows cmd
+.venv\Scripts\activate.bat
+```
+
+然後安裝套件。第 1 到第 6 步不需要任何 extra，也不需要 API key：
 
 ```bash
 uv pip install cantus-agent
@@ -47,7 +70,7 @@ def answer(text):
 
 ## 2. 工具
 
-寫一個有型別標註、有 docstring 的 Python 函式，再在上面加 `@tool`。`@tool` 會把函式變成 tool，但不會把它加到任何地方：你要在下一步把 tool 交給 agent，agent 再把每個 tool 的名稱、說明與引數 schema 給模型看。
+寫一個有型別標註、有 docstring 的 Python 函式，再在上面加 `@tool`。`@tool` 會把函式變成 tool，但不會把它加到任何地方：你要在下一步把 tool 交給 agent，agent 再把每個 tool 的名稱、說明與引數 schema 給模型看。說明就是 docstring 的第一段；`Args:` 底下的幾行是寫給讀程式碼的人看的，模型目前還看不到。
 
 ```python
 from cantus import tool
@@ -206,6 +229,8 @@ print(chat(agent, "What is my name?"))
 print("My name is Mei." in model.prompts[-1])  # 第二個 prompt 帶著第一輪的內容
 ```
 
+這份記憶屬於整個程式，不屬於某一個人。好幾個人和同一個 agent 說話時，例如聊天機器人，請讓每個人各有一份記憶，不然一個人說的話會出現在下一個人的 prompt 裡。
+
 六步跑完，你應該看到：
 
 ```text
@@ -237,13 +262,14 @@ agent = Agent(model=model, tools=[menu_price, add], soul=soul)
 print(chat(agent, "How much is tea?"))
 ```
 
-`load_chat_model` 需要該 provider 的 extra 和一把 API key；[Quickstart（模型 API）](./quickstart-providers.md)列出八個 provider 各自的安裝指令、key 與 model spec，包含不需要 key 的本機後端。在 Colab 上，[Colab 版 Quickstart](./quickstart.md) 的 `mount_drive_and_load()` 回傳的就是可以直接交給 `Agent` 的 model handle。
+`load_chat_model` 需要該 provider 的 extra 和一把 API key；[Quickstart（模型 API）](./quickstart-providers.md)列出八個 provider 各自的安裝指令、key 與 model spec，包含不需要 key 的本機後端。在 Colab 上，`mount_drive_and_load()` 回傳的就是可以直接交給 `Agent` 的 model handle；不過 Colab 目前暫停支援，而且在 Colab 上每一次有紀錄的執行，4-bit Gemma E2B 走預設 prompt 都沒有輸出，請先讀 [Colab 版 Quickstart](./quickstart.md) 開頭的說明。
 
-真正的模型會自己寫回覆，所以它會做出腳本從來不會做的事：點錯 tool、傳錯引數，或是什麼都沒回答。loop 會把這些情況各自變成一個 observation，讓模型在下一輪讀到。想知道一次 run 裡發生了什麼，就把它重播出來：
+真正的模型會自己寫回覆，所以它會做出腳本從來不會做的事：點錯 tool、傳錯引數，或是什麼都沒回答。loop 會把這些情況各自變成一個 observation，讓模型在下一輪讀到。想知道一次 run 裡發生了什麼，你需要 `run` 回傳的 state；上面的 `chat` 只回傳回覆的文字。下面的程式會再執行一次 agent，並重播這次執行的過程。它會再問模型一次，所以答案可能不同；它也沒有經過 `chat`，所以 prompt 裡不會有之前的對話：
 
 ```python
 from cantus import Inspector
 
+state = agent.run("How much is tea?")
 Inspector(state.stream).summary()  # action 與 observation 的數量
 Inspector(state.stream).replay()   # 每個事件一行
 ```

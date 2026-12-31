@@ -44,9 +44,15 @@ _TRACEBACK_FRAME = re.compile(r'^\s*File ".*page\.py", line (?P<line>\d+)', re.M
 
 # A.2.10 preamble. (a) Sockets raise, as an anti-accident measure only — a
 # page that reaches for the network fails loudly instead of depending on the
-# runner's connectivity. (b) The script directory leaves ``sys.path`` by value,
-# so a page cannot import a file it just wrote whether or not the interpreter
-# honours PYTHONSAFEPATH (3.11+). (c) ``cantus_docs_model`` answers every
+# runner's connectivity. ``socket.socket`` stays a class (``ssl`` subclasses it)
+# whose constructor refuses unless it is given a ``fileno``: ``socket.socket()``
+# makes no new socket, while an event loop's socket pair, which wraps existing
+# descriptors, works, and with it ``asyncio`` and an in-process ``TestClient``
+# (T-0042, D43). ``socket.SocketType``, subprocesses, DNS and C libraries that
+# open their own sockets (``grpc``) are not covered: this is not an egress
+# control. (b) The script directory leaves ``sys.path`` by value, so a page
+# cannot import a file it just wrote whether or not the interpreter honours
+# PYTHONSAFEPATH (3.11+). (c) ``cantus_docs_model`` answers every
 # ``generate`` call with a final answer.
 # Names in the preamble carry a ``_vv_`` prefix (verification and validation,
 # the harness's job) so they cannot collide with a page's own names; every
@@ -59,7 +65,14 @@ import os as _vv_os, socket as _vv_socket, sys as _vv_sys
 def _vv_no_network(*args, **kwargs):
     raise RuntimeError("docs harness: network access is disabled (socket patched)")
 
-_vv_socket.socket = _vv_no_network
+def _vv_socket_class(real, refuse):
+    def __init__(self, family=-1, type=-1, proto=-1, fileno=None):
+        if fileno is None:
+            refuse()
+        real.__init__(self, family, type, proto, fileno)
+    return type("socket", (real,), {"__init__": __init__})
+
+_vv_socket.socket = _vv_socket_class(_vv_socket.socket, _vv_no_network)
 _vv_socket.create_connection = _vv_no_network
 _vv_script_dir = _vv_os.path.realpath(_vv_os.path.dirname(_vv_os.path.abspath(__file__)))
 _vv_sys.path[:] = [
@@ -76,7 +89,7 @@ class _VvScriptedModel:
 def cantus_docs_model():
     return _VvScriptedModel()
 
-del _vv_os, _vv_socket, _vv_sys, _vv_script_dir, _vv_no_network
+del _vv_os, _vv_socket, _vv_sys, _vv_script_dir, _vv_no_network, _vv_socket_class
 '''
 
 

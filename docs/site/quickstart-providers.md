@@ -2,7 +2,7 @@
 
 cantus loads a chat model from one string, `"<provider>/<model_id>"`. This page runs the same small agent against each of the eight providers cantus ships: five hosted APIs that need a key, and three local backends that do not. Between providers only three things change: the extra you install, the key you export, and the string you pass to `load_chat_model`.
 
-If you are on Google Colab and want 4-bit Gemma from Google Drive, read the [Colab quickstart](./quickstart.md). For a longer desktop walkthrough that also covers `cantus serve`, tunnels and the TUI, read the [Desktop quickstart](./quickstart-desktop.md).
+For a longer desktop walkthrough that also covers `cantus serve`, tunnels and the TUI, read the [Desktop quickstart](./quickstart-desktop.md). Colab support is paused; the [Colab quickstart](./quickstart.md) says what that means.
 
 ## At a glance
 
@@ -10,7 +10,7 @@ If you are on Google Colab and want 4-bit Gemma from Google Drive, read the [Col
 | --- | --- | --- | --- |
 | OpenAI | `cantus-agent[openai]` | `OPENAI_API_KEY` | `openai/gpt-4o-mini` |
 | Anthropic | `cantus-agent[anthropic]` | `ANTHROPIC_API_KEY` | `anthropic/claude-sonnet-5-5` |
-| Google Gemini | `cantus-agent[google]` | `GOOGLE_API_KEY` | `google/gemini-2.5-flash` |
+| Google Gemini | `cantus-agent[google]` | `GOOGLE_API_KEY` | `google/gemini-3.6-flash` |
 | Groq | `cantus-agent[groq]` | `GROQ_API_KEY` | `groq/llama-3.3-70b-versatile` |
 | NVIDIA NIM | `cantus-agent[openai]` | `NVIDIA_API_KEY` | `nvidia/meta/llama-3.1-8b-instruct` |
 | Ollama (local) | `cantus-agent[openai]` | none | `ollama/gemma3:4b` |
@@ -20,6 +20,38 @@ If you are on Google Colab and want 4-bit Gemma from Google Drive, read the [Col
 Model ids belong to the provider and change over time. The ones on this page are examples; use any id from your provider's model list. Everything after the first slash is passed through untouched, which is why the NVIDIA and MLX specs contain a second slash.
 
 `cantus-agent[providers]` installs the OpenAI, Anthropic, Google and Groq SDKs in one go.
+
+## Requirements
+
+- Python 3.13 is recommended; 3.10 or newer works, but some dependencies no longer publish security fixes for 3.10. You need not install 3.13 yourself: `uv`, the next item, downloads it when it is missing. A project that already runs with 3.10 to 3.12 can stay as it is for now
+- [`uv`](https://docs.astral.sh/uv/) installed — `brew install uv` on macOS, `pipx install uv` on most systems, or the [official installer](https://docs.astral.sh/uv/getting-started/installation/)
+
+## Install cantus
+
+Create an empty folder for your project and open a terminal in it. Create a virtual environment there; without one, `uv pip install` stops with `No virtual environment found`:
+
+```bash
+uv venv --python 3.13
+```
+
+Activate it, so that `python` and `cantus` in this terminal are the ones inside it. Do this again in every new terminal you open for this walkthrough (the Windows lines were not tested; if PowerShell refuses to run the script, use cmd):
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+
+# Windows PowerShell
+.venv\Scripts\activate
+
+# Windows cmd
+.venv\Scripts\activate.bat
+```
+
+Then install the package. Each section below adds the extra its provider needs:
+
+```bash
+uv pip install cantus-agent
+```
 
 ## The agent you will reuse
 
@@ -62,6 +94,9 @@ export OPENAI_API_KEY="sk-..."
 
 # Windows PowerShell
 $env:OPENAI_API_KEY = "sk-..."
+
+# Windows cmd
+set OPENAI_API_KEY=sk-...
 ```
 
 Replace the variable name with the one for your provider. Keep keys out of source files and notebooks you share; if a key is missing, `load_chat_model` raises `MissingAPIKeyError` naming the variable it looked for.
@@ -88,6 +123,8 @@ model = ChatModelAsHandle(load_chat_model("anthropic/claude-sonnet-5-5"))  # und
 print("anthropic:", ask(model))
 ```
 
+What cantus has tested is an agent without tools that gets one answer from a stand-in for the API. The `add` tool of this page was not part of that, and nobody has tried a real key yet.
+
 ### Google Gemini
 
 ```bash
@@ -95,9 +132,11 @@ uv pip install "cantus-agent[google]"
 ```
 
 ```python
-model = ChatModelAsHandle(load_chat_model("google/gemini-2.5-flash"))  # under docs tests: cantus_docs_model()
+model = ChatModelAsHandle(load_chat_model("google/gemini-3.6-flash"))  # under docs tests: cantus_docs_model()
 print("google:", ask(model))
 ```
+
+What cantus has tested is an agent without tools that gets one answer from a stand-in for the API. The `add` tool of this page was not part of that, and nobody has tried a real key yet.
 
 The `google` extra installs the `google-genai` SDK, and the key comes from Google AI Studio.
 

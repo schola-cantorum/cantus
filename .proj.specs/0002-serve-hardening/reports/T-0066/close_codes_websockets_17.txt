@@ -1,0 +1,7 @@
+op 7 after READY | ops [2, 6, 6] | close code the gateway received [1011, 1011, 1011] | gave up by itself: False | _ResumableError('server requested reconnect (op 7)')
+op 9 true after READY | ops [2, 2, 2] | close code the gateway received [1011, 1011, 1011] | gave up by itself: False | _ResumableError('invalid session (retryable)')
+active session invalidated each time (READY then op 9 false) | ops [2, 6, 2, 6, 2, 6, 2, 6, 2, 6, 2, 6, 2, 6, 2, 6, 2, 6, 2] | close code the gateway received [1011, 1011, 1011, 1011, 1011, 1011, 1011, 1011, 1011, 1011, 1011, 1011, 1011, 1011, 1011, 1011, 1011, 1011, 1011] | gave up by itself: True | _IdentifyRejectedError('IDENTIFY rejected by Discord (op 9 d=false)')
+event above 1 MiB | ops [2, 6, 6] | close code the gateway received [1009, 1009, 1009] | gave up by itself: False | ConnectionClosedError(None, Close(code=<CloseCode.MESSAGE_TOO_BIG: 1009>, reason='frame exceeds limit of 10485
+4004 on RESUME | ops [2, 6, 6, 6] | close code the gateway received [4000, 4004, 4004, 4004] | gave up by itself: False | ConnectionClosedError(Close(code=4004, reason='Authentication failed.'), Close(code=4004, reason='Authenticati
+googlechat, quiet subscription, every stream fails | sleeps [1, 2, 4, 8, 16, 32, 60, 60, 60] | gave up, last_error RuntimeError('stream broke')
+googlechat, stream ends normally by itself | reopened in 1 s: 28365

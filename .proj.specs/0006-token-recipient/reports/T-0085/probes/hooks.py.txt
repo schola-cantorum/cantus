@@ -1,0 +1,85 @@
+"""T-0085: ways in which Textual ends with something to print, and a small app that prints only what it put in line itself.
+
+usage: hooks.py; one process for each way. The report goes through the public `App.exit(message=)`, so `_fatal_error` is
+the only private name. A line with CANARY in a variable tells whether variables were printed: `seen = '...'`.
+"""
+import os, subprocess, sys
+from importlib.metadata import version
+from rich.console import Console
+from rich.segment import Segments
+from rich.traceback import Traceback
+from textual.app import App
+from textual.message_pump import MessagePump
+
+LEFT_OUT = "LEFT-OUT"
+
+class End(Console):
+    def __init__(self, app):
+        super().__init__(markup=False, highlight=False, stderr=True)
+        self.app = app
+    def print(self, *objects, **how):
+        for one in objects:
+            if isinstance(one, str):
+                many = "errors shown" in one
+                super().print("NOTE: more errors" if many else one, soft_wrap=True)
+            elif any(one is mine for mine in self.app.ours): super().print(one)
+            else: super().print(LEFT_OUT, soft_wrap=True)
+
+class A(App):
+    def __init__(self, what):
+        super().__init__()
+        self.what, self.ours = what, []
+        self.error_console = End(self)
+    def on_mount(self):
+        if hasattr(self, self.what): getattr(self, self.what)()
+    def report(self, kind, exc, frames):
+        return Segments(list(self.console.render(Traceback(Traceback.extract(kind, exc, frames), width=None))))
+    def _fatal_error(self):
+        own = self.report(*sys.exc_info())
+        self.ours.append(own)
+        App.exit(self, return_code=1, message=own)
+    def panic(self, *shown):
+        errors = [one for one in shown if isinstance(one, BaseException)]
+        if errors: return self._fatal_error()
+        super().panic(*shown)
+        self.ours += getattr(self, "_exit_renderables", [])[-len(shown):]
+    def exit(self, result=None, return_code=0, message=None):
+        if message is not None: self.ours.append(message)
+        super().exit(result, return_code, message)
+    def crash(self):
+        seen = os.environ["CANARY"]
+        raise ValueError("one")
+    def later(self): self.call_later(self.crash)
+    def timer(self): self.set_timer(0.01, self.crash)
+    def worker(self):
+        async def work(): self.crash()
+        self.run_worker(work())
+    def two(self):
+        for _ in range(2): self.worker()
+    def text(self): self.panic("a text of a subclass")
+    def message(self): self.exit(message="bye", return_code=3)
+    def css(self): self.set_styles("color: x {")
+    def value(self): self.stylesheet.add_source("X { color: 12px; }"); self.stylesheet.parse()
+    def past(self):
+        seen = os.environ["CANARY"]
+        try: raise ValueError("one")
+        except ValueError:
+            self._return_code = 1
+            self._exit_renderables.append(Segments(self.console.render(Traceback(show_locals=True))))
+            self._close_messages_no_wait()
+
+WAYS = ("crash", "later", "timer", "worker", "two", "text", "message", "css", "value", "past", "unhooked", "no-close", "panic-report")
+if len(sys.argv) > 1:
+    way = sys.argv[1]
+    if way == "unhooked": del A._fatal_error; way = "worker"
+    if way == "no-close": del MessagePump._close_messages_no_wait; way = "worker"
+    if way == "panic-report":  # a later Textual that hands its own report to the public method
+        def handle(self, error): self._return_code = 1; self.panic(Traceback(show_locals=True))
+        App._handle_exception = handle; way = "worker"
+    a = A(way); a.run(headless=True); print("status", a.return_code); sys.exit()
+print("textual", version("textual"))
+for way in WAYS:
+    try: d = subprocess.run([sys.executable, "-I", __file__, way], capture_output=True, text=True, timeout=10, env={**os.environ, "CANARY": "c4n4ry"})
+    except subprocess.TimeoutExpired: print(f"{way:13} DID NOT END"); continue
+    e = d.stderr
+    print(f"{way:13} {d.stdout.strip():12} variables={'c4n4ry' in e} left_out={LEFT_OUT in e} tracebacks={e.count('Traceback (')} place={'in crash' in e} | {' '.join(e.split())[-75:]}")

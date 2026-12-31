@@ -1,0 +1,569 @@
+T-0042 mutations, run on 9a3f57e after the review fixes. Each ran alone in a throwaway clone of that commit, after an
+unmutated control of the same check; every failing test id is listed.
+
+M2 [row 2: the CLI catches RuntimeError] cantus/cli.py
+  - except (ValueError, _DocumentationRoutesError) as exc:
+  + except (ValueError, RuntimeError) as exc:
+  check: tests/cli/test_serve_documentation_check.py
+  control: exit=0 2 passed, 1 warning in 0.56s
+  mutated: exit=1 1 failed, 1 passed, 1 warning in 0.48s -> KILLED
+  | FAILED tests/cli/test_serve_documentation_check.py::test_another_runtime_error_while_the_app_is_built_is_not_caught
+  | E   Failed: DID NOT RAISE RuntimeError
+
+M3 [row 3: the private class derives from Exception] cantus/serve/app.py
+  - class _DocumentationRoutesError(RuntimeError):
+  + class _DocumentationRoutesError(Exception):
+  check: tests/serve/test_documentation_routes.py
+  control: exit=0 46 passed, 16 warnings in 2.31s
+  mutated: exit=1 3 failed, 43 passed, 13 warnings in 2.35s -> KILLED
+  | FAILED tests/serve/test_documentation_routes.py::test_serve_refuses_to_build_with_auth_on_when_fastapi_registers_other_documentation_routes[_moved-['/docs', '/docs/oauth2-redirect', '/elsewhere.json', '/redoc']]
+  | FAILED tests/serve/test_documentation_routes.py::test_serve_refuses_to_build_with_auth_on_when_fastapi_registers_other_documentation_routes[_none_registered-are []]
+  | FAILED tests/serve/test_documentation_routes.py::test_serve_refuses_to_build_with_auth_on_when_fastapi_registers_other_documentation_routes[_without_a_handler-['/docs', '/docs/oauth2-redirect', '/openapi.json', '/redoc']]
+  | E   cantus.serve.app._DocumentationRoutesError: cantus.serve cannot put the documentation routes behind authentication: the settings call for ['/docs', '/docs/oauth2-redirect', '/openapi.json', '/redoc'], but the routes found on the new application are ['/docs
+  | E   cantus.serve.app._DocumentationRoutesError: cantus.serve cannot put the documentation routes behind authentication: the settings call for ['/docs', '/docs/oauth2-redirect', '/openapi.json', '/redoc'], but the routes found on the new application are [], or 
+  | E   cantus.serve.app._DocumentationRoutesError: cantus.serve cannot put the documentation routes behind authentication: the settings call for ['/docs', '/docs/oauth2-redirect', '/openapi.json', '/redoc'], but the routes found on the new application are ['/docs
+
+M5a [row 5: the subclass's check removed] tests/docs/runner.py
+  -         if fileno is None:
+  -             refuse()
+  check: tests/docs/test_page_runner.py
+  control: exit=0 34 passed in 2.41s
+  mutated: exit=1 3 failed, 31 passed in 2.43s -> KILLED
+  | FAILED tests/docs/test_page_runner.py::test_socket_constructor_raises_inside_the_subprocess[tcp]
+  | FAILED tests/docs/test_page_runner.py::test_socket_constructor_raises_inside_the_subprocess[udp]
+  | FAILED tests/docs/test_page_runner.py::test_socket_constructor_raises_inside_the_subprocess[unix]
+  | E   AssertionError: ["<page>:8: expected-output line not found in stdout (in order): 'never'
+  | E   assert False
+
+M5b [row 5: the create_connection patch removed] tests/docs/runner.py
+  - _vv_socket.create_connection = _vv_no_network
+  check: tests/docs/test_page_runner.py
+  control: exit=0 34 passed in 2.50s
+  mutated: exit=1 1 failed, 33 passed in 2.59s -> KILLED
+  | FAILED tests/docs/test_page_runner.py::test_opening_a_socket_raises_inside_the_subprocess
+  | E   AssertionError: ['<page>: page script exited with status 1 in block 0 (fence at <page>:1)
+  | E     socket.gaierror: [Errno 8] nodename nor servname provided, or not known
+  | E   assert False
+
+M6 [row 6: the preamble's last del names a helper that does not exist] tests/docs/runner.py
+  - _vv_no_network, _vv_socket_class
+  + _vv_no_network, _vv_socket_class, _vv_missing
+  check: tests/docs/test_in_scope_pages.py
+  control: exit=0 45 passed in 3.86s
+  mutated: exit=1 15 failed, 30 passed in 0.88s -> KILLED
+  | FAILED tests/docs/test_in_scope_pages.py::test_in_scope_page_runs_and_prints_its_expected_output[quickstart-desktop.md]
+  | FAILED tests/docs/test_in_scope_pages.py::test_in_scope_page_runs_and_prints_its_expected_output[quickstart-providers.md]
+  | FAILED tests/docs/test_in_scope_pages.py::test_in_scope_page_runs_and_prints_its_expected_output[quickstart-agent.md]
+  | FAILED tests/docs/test_in_scope_pages.py::test_in_scope_page_runs_and_prints_its_expected_output[core/agent.md]
+  | FAILED tests/docs/test_in_scope_pages.py::test_in_scope_page_runs_and_prints_its_expected_output[core/event-stream.md]
+  | FAILED tests/docs/test_in_scope_pages.py::test_in_scope_page_runs_and_prints_its_expected_output[core/inspector.md]
+  | FAILED tests/docs/test_in_scope_pages.py::test_in_scope_page_runs_and_prints_its_expected_output[protocols/tool.md]
+  | FAILED tests/docs/test_in_scope_pages.py::test_in_scope_page_runs_and_prints_its_expected_output[protocols/memory.md]
+  | FAILED tests/docs/test_in_scope_pages.py::test_in_scope_page_runs_and_prints_its_expected_output[protocols/analyzer.md]
+  | FAILED tests/docs/test_in_scope_pages.py::test_in_scope_page_runs_and_prints_its_expected_output[protocols/validator.md]
+  | FAILED tests/docs/test_in_scope_pages.py::test_in_scope_page_runs_and_prints_its_expected_output[protocols/workflows.md]
+  | FAILED tests/docs/test_in_scope_pages.py::test_in_scope_page_runs_and_prints_its_expected_output[protocols/serve.md]
+  | FAILED tests/docs/test_in_scope_pages.py::test_in_scope_page_runs_and_prints_its_expected_output[cookbook/patterns.md]
+  | FAILED tests/docs/test_in_scope_pages.py::test_in_scope_page_runs_and_prints_its_expected_output[cookbook/errors.md]
+  | FAILED tests/docs/test_in_scope_pages.py::test_in_scope_page_runs_and_prints_its_expected_output[cookbook/tips.md]
+  | E   AssertionError: docs/site/quickstart-desktop.md: page script exited with status 1
+  | E       File "/var/folders/z3/gp_vxt9j4vv4gmf09pmkprvr0000gn/T/cantus-docs-4yncucat/page.py", line 30, in <module>
+  | E     NameError: name '_vv_missing' is not defined
+  | E   assert False
+  | E    +  where False = PageOutcome(ok=False, problems=['docs/site/quickstart-desktop.md: page script exited with status 1\n--- stderr ---\nTr...                                      ^^^^^^^^^^^\nNameError: name \'_vv_missing\' is not defined\n', timed_out=False
+  | E   AssertionError: docs/site/quickstart-providers.md: page script exited with status 1
+
+M8a [row 8: the serve page's skips booked on another page's entry] tests/docs/vv_skip_baseline.json
+  -     "quickstart-desktop.md": 3,
+  -     "core/agent.md": 1,
+  -     "core/event-stream.md": 1,
+  -     "core/inspector.md": 1,
+  -     "protocols/workflows.md": 5,
+  -     "protocols/serve.md": 2,
+  +     "quickstart-desktop.md": 5,
+  +     "core/agent.md": 1,
+  +     "core/event-stream.md": 1,
+  +     "core/inspector.md": 1,
+  +     "protocols/workflows.md": 5,
+  check: tests/docs/test_skip_ratchet.py
+  control: exit=0 7 passed in 0.19s
+  mutated: exit=1 1 failed, 6 passed in 0.08s -> KILLED
+  | FAILED tests/docs/test_skip_ratchet.py::test_no_page_has_more_skips_than_its_entry_in_the_baseline
+  | E   AssertionError: pages above their entry in the baseline's `pages` map: {'protocols/serve.md': '2 skipped, its entry allows 0'}
+  | E   assert not {'protocols/serve.md': '2 skipped, its entry allows 0'}
+
+M8b [row 8: a third skip marker on the page] docs/site/protocols/serve.md
+  - ```python
+  - from fastapi.testclient import TestClient
+  + <!-- vv:skip: a third skip marker -->
+  + ```python
+  + from fastapi.testclient import TestClient
+  check: tests/docs/test_skip_ratchet.py
+  control: exit=0 7 passed in 0.11s
+  mutated: exit=1 2 failed, 5 passed in 0.11s -> KILLED
+  | FAILED tests/docs/test_skip_ratchet.py::test_total_skipped_blocks_does_not_exceed_the_baseline
+  | FAILED tests/docs/test_skip_ratchet.py::test_no_page_has_more_skips_than_its_entry_in_the_baseline
+  | E   AssertionError: 16 skipped blocks across in-scope pages, baseline allows 15. Per page: {'quickstart-desktop.md': 3, 'quickstart-providers.md': 0, 'quickstart-agent.md': 0, 'core/agent.md': 1, 'core/event-stream.md': 1, 'core/inspector.md': 1, 'protocols/to
+  | E   assert 16 <= 15
+  | E   AssertionError: pages above their entry in the baseline's `pages` map: {'protocols/serve.md': '3 skipped, its entry allows 2'}
+  | E   assert not {'protocols/serve.md': '3 skipped, its entry allows 2'}
+
+M9a [row 9: the Host check off] cantus/serve/_guard.py
+  -         if host_checked and not self._host_allowed(scope):
+  +         if False and host_checked and not self._host_allowed(scope):
+  check: tests/docs/test_in_scope_pages.py -k runs_and_prints and serve
+  control: exit=0 1 passed, 44 deselected in 1.20s
+  mutated: exit=1 1 failed, 44 deselected in 1.43s -> KILLED
+  | FAILED tests/docs/test_in_scope_pages.py::test_in_scope_page_runs_and_prints_its_expected_output[protocols/serve.md]
+  | E   AssertionError: docs/site/protocols/serve.md:332: expected-output line not found in stdout (in order): 'foreign Host: 400 Host not allowed'
+  | E     ValueError: Tool name 'health' collides with a reserved dashboard path (reserved dashboard path)
+  | E     IndexError: LocalMockReceiver queue is empty
+  | E   assert False
+
+M9b [row 9: the Origin check off] cantus/serve/_guard.py
+  -         if origin_checked and not self._origin_allowed(scope):
+  +         if False and origin_checked and not self._origin_allowed(scope):
+  check: tests/docs/test_in_scope_pages.py -k runs_and_prints and serve
+  control: exit=0 1 passed, 44 deselected in 1.30s
+  mutated: exit=1 1 failed, 44 deselected in 5.84s -> KILLED
+  | FAILED tests/docs/test_in_scope_pages.py::test_in_scope_page_runs_and_prints_its_expected_output[protocols/serve.md]
+  | E   AssertionError: docs/site/protocols/serve.md:332: expected-output line not found in stdout (in order): 'foreign Origin: 403 Origin not allowed'
+  | E     ValueError: Tool name 'health' collides with a reserved dashboard path (reserved dashboard path)
+  | E     IndexError: LocalMockReceiver queue is empty
+  | E   assert False
+
+M9c [row 9: the media-type check off] cantus/serve/_guard.py
+  -         if is_tool_call(scope) and not sends_json(scope):
+  +         if False and is_tool_call(scope) and not sends_json(scope):
+  check: tests/docs/test_in_scope_pages.py -k runs_and_prints and serve
+  control: exit=0 1 passed, 44 deselected in 3.69s
+  mutated: exit=1 1 failed, 44 deselected in 5.37s -> KILLED
+  | FAILED tests/docs/test_in_scope_pages.py::test_in_scope_page_runs_and_prints_its_expected_output[protocols/serve.md]
+  | E   AssertionError: docs/site/protocols/serve.md:332: expected-output line not found in stdout (in order): 'wrong type: 415 Content-Type must be application/json'
+  | E     ValueError: Tool name 'health' collides with a reserved dashboard path (reserved dashboard path)
+  | E     IndexError: LocalMockReceiver queue is empty
+  | E   assert False
+
+M9d [row 9: the remote gate off] cantus/serve/_guard.py
+  -             if not self._remote_allowed():
+  +             if False and not self._remote_allowed():
+  check: tests/docs/test_in_scope_pages.py -k runs_and_prints and serve
+  control: exit=0 1 passed, 44 deselected in 4.72s
+  mutated: exit=1 1 failed, 44 deselected in 5.03s -> KILLED
+  | FAILED tests/docs/test_in_scope_pages.py::test_in_scope_page_runs_and_prints_its_expected_output[protocols/serve.md]
+  | E   AssertionError: docs/site/protocols/serve.md:332: expected-output line not found in stdout (in order): 'relayed: 403 Remote access requires authentication'
+  | E     ValueError: Tool name 'health' collides with a reserved dashboard path (reserved dashboard path)
+  | E     IndexError: LocalMockReceiver queue is empty
+  | E   assert False
+
+M13a [row 13: X1's before block swapped with its after block] docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md
+  - ### Test clients need a loopback base URL (X1)
+  - 
+  - `TestClient`'s default base URL is `http://testserver`, which is not a loopback address, so its
+  - requests count as remote: with `auth_mode` `none` they get
+  - `403 Remote access requires authentication`, and with the opt-out `400 Host not allowed`. Use
+  - `localhost` or a loopback IP address. The same
+  - holds for `httpx.ASGITransport`, where the base URL's host decides in the same way.
+  - 
+  - **Before (code for v0.7.0):**
+  - 
+  - ```python before
+  - from fastapi.testclient import TestClient
+  - 
+  - from cantus import tool
+  - from cantus.core.registry import Registry
+  - from cantus.serve import serve
+  - 
+  - 
+  - @tool
+  - def echo(value: str) -> str:
+  -     """Return the text it was given."""
+  -     return value
+  - 
+  - 
+  - client = TestClient(serve(Registry(tools=[echo])))
+  - answer = client.post("/tools/echo", json={"value": "hi"})
+  - print(answer.status_code, answer.json().get("result") or answer.json()["detail"])
+  - ```
+  - 
+  - What v0.7.0 prints:
+  - 
+  - ```text output
+  - 200 hi
+  - ```
+  - 
+  - What v0.7.1 prints for the same code:
+  - 
+  - ```text refused
+  - 403 Remote access requires authentication
+  - ```
+  - 
+  - **After (v0.7.1):**
+  - 
+  - ```python after
+  - from fastapi.testclient import TestClient
+  - 
+  - from cantus import tool
+  - from cantus.core.registry import Registry
+  - from cantus.serve import serve
+  - 
+  - 
+  - @tool
+  - def echo(value: str) -> str:
+  -     """Return the text it was given."""
+  -     return value
+  - 
+  - 
+  - client = TestClient(serve(Registry(tools=[echo])), base_url="http://127.0.0.1:8765")
+  - answer = client.post("/tools/echo", json={"value": "hi"})
+  - print(answer.status_code, answer.json().get("result") or answer.json()["detail"])
+  - ```
+  - 
+  - What v0.7.1 prints:
+  - 
+  - ```text output
+  - 200 hi
+  - ```
+  + ### Test clients need a loopback base URL (X1)
+  + 
+  + `TestClient`'s default base URL is `http://testserver`, which is not a loopback address, so its
+  + requests count as remote: with `auth_mode` `none` they get
+  + `403 Remote access requires authentication`, and with the opt-out `400 Host not allowed`. Use
+  + `localhost` or a loopback IP address. The same
+  + holds for `httpx.ASGITransport`, where the base URL's host decides in the same way.
+  + 
+  + **Before (code for v0.7.0):**
+  + 
+  + ```python before
+  + from fastapi.testclient import TestClient
+  + 
+  + from cantus import tool
+  + from cantus.core.registry import Registry
+  + from cantus.serve import serve
+  + 
+  + 
+  + @tool
+  + def echo(value: str) -> str:
+  +     """Return the text it was given."""
+  +     return value
+  + 
+  + 
+  + client = TestClient(serve(Registry(tools=[echo])), base_url="http://127.0.0.1:8765")
+  + answer = client.post("/tools/echo", json={"value": "hi"})
+  + print(answer.status_code, answer.json().get("result") or answer.json()["detail"])
+  + ```
+  + 
+  + What v0.7.0 prints:
+  + 
+  + ```text output
+  + 200 hi
+  + ```
+  + 
+  + What v0.7.1 prints for the same code:
+  + 
+  + ```text refused
+  + 403 Remote access requires authentication
+  + ```
+  + 
+  + **After (v0.7.1):**
+  + 
+  + ```python after
+  + from fastapi.testclient import TestClient
+  + 
+  + from cantus import tool
+  + from cantus.core.registry import Registry
+  + from cantus.serve import serve
+  + 
+  + 
+  + @tool
+  + def echo(value: str) -> str:
+  +     """Return the text it was given."""
+  +     return value
+  + 
+  + 
+  + client = TestClient(serve(Registry(tools=[echo])))
+  + answer = client.post("/tools/echo", json={"value": "hi"})
+  + print(answer.status_code, answer.json().get("result") or answer.json()["detail"])
+  + ```
+  + 
+  + What v0.7.1 prints:
+  + 
+  + ```text output
+  + 200 hi
+  + ```
+  check: tests/docs/test_migration_guide.py
+  control: exit=0 20 passed in 24.45s
+  mutated: exit=1 1 failed, 19 passed in 18.75s -> KILLED
+  | FAILED tests/docs/test_migration_guide.py::test_the_guides_blocks_print_what_it_says_on_this_build
+  | E   AssertionError: X1: line 1003: 'python before' printed ['200 hi'], the guide says ['403 Remote access requires authentication']
+  | E     X1: line 1036: 'python after' printed ['403 Remote access requires authentication'], the guide says ['200 hi']
+  | E   assert not ["X1: line 1003: 'python before' printed ['200 hi'], the guide says ['403 Remote access requires authentication']", "X1: line 1036: 'python after' printed ['403 Remote access requires authentication'], the guide says ['200 hi']"]
+
+M13b [row 13: the status in H1's text refused block changed] docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md
+  - ### A local request must name the server by an allowed host (H1)
+  - 
+  - A local request needs exactly one `Host` header that names `localhost`, a loopback IP address
+  - (`127.0.0.1`, `[::1]`) or an entry of the new setting `allowed_hosts`; the port does not matter.
+  - Anything else gets `400 Host not allowed`. If you mapped a name of your own to this machine, list it
+  - in `allowed_hosts` (`CANTUS_SERVE_ALLOWED_HOSTS='["dev.local"]'`), and map it in your own hosts file:
+  - anyone on the network can answer for a `.local` name. A request that arrives on another
+  - IP address of the machine is remote and skips this check.
+  - 
+  - **Before (code for v0.7.0):**
+  - 
+  - ```python before
+  - from fastapi.testclient import TestClient
+  - 
+  - from cantus import tool
+  - from cantus.core.registry import Registry
+  - from cantus.serve import serve
+  - 
+  - 
+  - @tool
+  - def echo(value: str) -> str:
+  -     """Return the text it was given."""
+  -     return value
+  - 
+  - 
+  - client = TestClient(serve(Registry(tools=[echo])), base_url="http://127.0.0.1:8765")
+  - answer = client.post("/tools/echo", json={"value": "hi"}, headers={"Host": "dev.local:8765"})
+  - print(answer.status_code, answer.json().get("result") or answer.json()["detail"])
+  - ```
+  - 
+  - What v0.7.0 prints:
+  - 
+  - ```text output
+  - 200 hi
+  - ```
+  - 
+  - What v0.7.1 prints for the same code:
+  - 
+  - ```text refused
+  - 400 Host not allowed
+  - ```
+  - 
+  - **After (v0.7.1):**
+  + ### A local request must name the server by an allowed host (H1)
+  + 
+  + A local request needs exactly one `Host` header that names `localhost`, a loopback IP address
+  + (`127.0.0.1`, `[::1]`) or an entry of the new setting `allowed_hosts`; the port does not matter.
+  + Anything else gets `400 Host not allowed`. If you mapped a name of your own to this machine, list it
+  + in `allowed_hosts` (`CANTUS_SERVE_ALLOWED_HOSTS='["dev.local"]'`), and map it in your own hosts file:
+  + anyone on the network can answer for a `.local` name. A request that arrives on another
+  + IP address of the machine is remote and skips this check.
+  + 
+  + **Before (code for v0.7.0):**
+  + 
+  + ```python before
+  + from fastapi.testclient import TestClient
+  + 
+  + from cantus import tool
+  + from cantus.core.registry import Registry
+  + from cantus.serve import serve
+  + 
+  + 
+  + @tool
+  + def echo(value: str) -> str:
+  +     """Return the text it was given."""
+  +     return value
+  + 
+  + 
+  + client = TestClient(serve(Registry(tools=[echo])), base_url="http://127.0.0.1:8765")
+  + answer = client.post("/tools/echo", json={"value": "hi"}, headers={"Host": "dev.local:8765"})
+  + print(answer.status_code, answer.json().get("result") or answer.json()["detail"])
+  + ```
+  + 
+  + What v0.7.0 prints:
+  + 
+  + ```text output
+  + 200 hi
+  + ```
+  + 
+  + What v0.7.1 prints for the same code:
+  + 
+  + ```text refused
+  + 403 Host not allowed
+  + ```
+  + 
+  + **After (v0.7.1):**
+  check: tests/docs/test_migration_guide.py
+  control: exit=0 20 passed in 23.68s
+  mutated: exit=1 1 failed, 19 passed in 18.76s -> KILLED
+  | FAILED tests/docs/test_migration_guide.py::test_the_guides_blocks_print_what_it_says_on_this_build
+  | E   AssertionError: H1: line 358: 'python before' printed ['400 Host not allowed'], the guide says ['403 Host not allowed']
+  | E   assert not ["H1: line 358: 'python before' printed ['400 Host not allowed'], the guide says ['403 Host not allowed']"]
+
+M13c [row 13: an exemption removed] docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md
+  - <!-- guide:exempt: starts a server that keeps running -->
+  check: tests/docs/test_migration_guide.py
+  control: exit=0 20 passed in 21.02s
+  mutated: exit=1 1 failed, 19 passed in 18.29s -> KILLED
+  | FAILED tests/docs/test_migration_guide.py::test_the_guide_follows_the_format
+  | E   AssertionError: assert ['line 104: b... in an entry'] == []
+  | E     Left contains one more item: 'line 104: bash fence without an exemption in an entry'
+
+M15a [row 15: a link to a missing file] CHANGELOG.md
+  - docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md#websocket-handshakes-are-checked-w1
+  + docs/migrations/MIGRATION_v0.7.0_to_v0.7.2.md#websocket-handshakes-are-checked-w1
+  check: tests/docs/test_release_records.py
+  control: exit=0 6 passed in 0.44s
+  mutated: exit=1 1 failed, 5 passed in 0.35s -> KILLED
+  | FAILED tests/docs/test_release_records.py::test_the_changelog_links_into_guides_that_exist_at_headings_that_exist
+  | E   AssertionError: docs/migrations/MIGRATION_v0.7.0_to_v0.7.2.md does not exist
+  | E   assert False
+
+M15b [row 15: a link to a missing heading] CHANGELOG.md
+  - #websocket-handshakes-are-checked-w1
+  + #websocket-handshakes-w1
+  check: tests/docs/test_release_records.py
+  control: exit=0 6 passed in 0.29s
+  mutated: exit=1 1 failed, 5 passed in 0.25s -> KILLED
+  | FAILED tests/docs/test_release_records.py::test_the_changelog_links_into_guides_that_exist_at_headings_that_exist
+  | E   AssertionError: docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md has no heading #websocket-handshakes-w1
+  | E   assert 'websocket-handshakes-w1' in {'a-local-request-must-name-the-server-by-an-allowed-host-h1', 'a-public-address-needs-authentication-s1', 'a-web-page...', 'custom-webhook-channels-belong-under-channels-c1', 'documentation-urls-must-be-fixed-and-outsid
+
+M15c [row 15: one token deleted from the guide] docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md
+  - `refused remote:`, `refused host:`
+  + `refused host:`
+  check: tests/docs/test_release_records.py
+  control: exit=0 6 passed in 0.27s
+  mutated: exit=1 1 failed, 5 passed in 0.38s -> KILLED
+  | FAILED tests/docs/test_release_records.py::test_the_record_names_every_item_of_tr_69[MIGRATION_v0.7.0_to_v0.7.1.md]
+  | E   AssertionError: assert ['refused remote:'] == []
+  | E     Left contains one more item: 'refused remote:'
+
+M15d [row 15: `Forwarded` deleted from the CHANGELOG] CHANGELOG.md
+  - 或帶有 `Forwarded`、`X-Forwarded-For`
+  + 或帶有 `X-Forwarded-For`
+  check: tests/docs/test_release_records.py
+  control: exit=0 6 passed in 0.28s
+  mutated: exit=1 1 failed, 5 passed in 0.33s -> KILLED
+  | FAILED tests/docs/test_release_records.py::test_the_record_names_every_item_of_tr_69[CHANGELOG.md]
+  | E   AssertionError: assert ['Forwarded'] == []
+  | E     Left contains one more item: 'Forwarded'
+
+M17a [documentation routes public, en] docs/site/tui.md
+  - | `--url`
+  + | `--url` (its `/docs` stays public)
+  check: tests/docs --deselect tests/docs/test_migration_guide.py --deselect tests/docs/test_zz_tree_unchanged.py
+  control: exit=0 367 passed, 21 deselected in 19.51s
+  mutated: exit=1 1 failed, 366 passed, 21 deselected in 11.18s -> KILLED
+  | FAILED tests/docs/test_serve_reference.py::test_no_swept_page_makes_the_old_statement[en-documentation routes are public]
+  | E   AssertionError: assert {'docs/site/t...stays public'} == {}
+  | E     Left contains 1 more item:
+
+M17b [documentation routes public, zh-tw] docs/site/zh-tw/tui.md
+  - | `--url`
+  + | `--url`（`/docs` 仍然公開）
+  check: tests/docs --deselect tests/docs/test_migration_guide.py --deselect tests/docs/test_zz_tree_unchanged.py
+  control: exit=0 367 passed, 21 deselected in 19.66s
+  mutated: exit=1 1 failed, 366 passed, 21 deselected in 11.29s -> KILLED
+  | FAILED tests/docs/test_serve_reference.py::test_no_swept_page_makes_the_old_statement[zh-tw-documentation routes are public]
+  | E   AssertionError: assert {'docs/site/z...i.md': '仍然公開'} == {}
+  | E     Left contains 1 more item:
+
+M17c [Host not checked, en] docs/site/tui.md
+  - | `--url`
+  + | `--url` (the server does not check the `Host` header)
+  check: tests/docs --deselect tests/docs/test_migration_guide.py --deselect tests/docs/test_zz_tree_unchanged.py
+  control: exit=0 367 passed, 21 deselected in 19.30s
+  mutated: exit=1 1 failed, 366 passed, 21 deselected in 11.20s -> KILLED
+  | FAILED tests/docs/test_serve_reference.py::test_no_swept_page_makes_the_old_statement[en-Host is not checked]
+  | E   AssertionError: assert {'docs/site/t...ck the `Host'} == {}
+  | E     Left contains 1 more item:
+
+M17d [Host not checked, zh-tw] docs/site/zh-tw/tui.md
+  - | `--url`
+  + | `--url`（`cantus serve` 不會替你檢查 `Host`）
+  check: tests/docs --deselect tests/docs/test_migration_guide.py --deselect tests/docs/test_zz_tree_unchanged.py
+  control: exit=0 367 passed, 21 deselected in 11.14s
+  mutated: exit=1 1 failed, 366 passed, 21 deselected in 11.26s -> KILLED
+  | FAILED tests/docs/test_serve_reference.py::test_no_swept_page_makes_the_old_statement[zh-tw-Host is not checked]
+  | E   AssertionError: assert {'docs/site/z...md': '不會替你檢查'} == {}
+  | E     Left contains 1 more item:
+
+M17e [old install command, en] docs/site/tui.md
+  - pip install "cantus-agent[tui]"
+  + pip install cantus[tui]
+  check: tests/docs --deselect tests/docs/test_migration_guide.py --deselect tests/docs/test_zz_tree_unchanged.py
+  control: exit=0 367 passed, 21 deselected in 11.10s
+  mutated: exit=1 1 failed, 366 passed, 21 deselected in 11.31s -> KILLED
+  | FAILED tests/docs/test_serve_reference.py::test_no_swept_page_makes_the_old_statement[en-the old install command]
+  | E   AssertionError: assert {'docs/site/t...tall cantus['} == {}
+  | E     Left contains 1 more item:
+
+M17f [old install command, zh-tw] docs/site/zh-tw/tui.md
+  - pip install "cantus-agent[tui]"
+  + pip install cantus[tui]
+  check: tests/docs --deselect tests/docs/test_migration_guide.py --deselect tests/docs/test_zz_tree_unchanged.py
+  control: exit=0 367 passed, 21 deselected in 10.97s
+  mutated: exit=1 1 failed, 366 passed, 21 deselected in 11.09s -> KILLED
+  | FAILED tests/docs/test_serve_reference.py::test_no_swept_page_makes_the_old_statement[zh-tw-the old install command]
+  | E   AssertionError: assert {'docs/site/z...tall cantus['} == {}
+  | E     Left contains 1 more item:
+
+M17g [cantus tui on a tunnel without --auth-mode, en] docs/site/tui.md
+  - trycloudflare.com --auth-mode bearer
+  + trycloudflare.com
+  check: tests/docs --deselect tests/docs/test_migration_guide.py --deselect tests/docs/test_zz_tree_unchanged.py
+  control: exit=0 367 passed, 21 deselected in 11.13s
+  mutated: exit=1 1 failed, 366 passed, 21 deselected in 13.85s -> KILLED
+  | FAILED tests/docs/test_serve_reference.py::test_no_swept_page_makes_the_old_statement[en-cantus tui on a tunnel without auth]
+  | E   AssertionError: assert {'docs/site/t... 'cantus tui'} == {}
+  | E     Left contains 1 more item:
+
+M17h [cantus tui on a tunnel without --auth-mode, zh-tw] docs/site/zh-tw/tui.md
+  - trycloudflare.com --auth-mode bearer
+  + trycloudflare.com
+  check: tests/docs --deselect tests/docs/test_migration_guide.py --deselect tests/docs/test_zz_tree_unchanged.py
+  control: exit=0 367 passed, 21 deselected in 11.30s
+  mutated: exit=1 1 failed, 366 passed, 21 deselected in 13.40s -> KILLED
+  | FAILED tests/docs/test_serve_reference.py::test_no_swept_page_makes_the_old_statement[zh-tw-cantus tui on a tunnel without auth]
+  | E   AssertionError: assert {'docs/site/z... 'cantus tui'} == {}
+  | E     Left contains 1 more item:
+
+M10 [row 10: the type of allowed_hosts written wrong in the table] docs/site/protocols/serve.md
+  - | `allowed_hosts` | `list[str]` |
+  + | `allowed_hosts` | `str` |
+  check: tests/docs/test_serve_reference.py
+  control: exit=0 16 passed in 2.79s
+  mutated: exit=1 1 failed, 15 passed in 2.25s -> KILLED
+  | FAILED tests/docs/test_serve_reference.py::test_the_configuration_table_has_every_settings_field_as_it_is[]
+  | E   AssertionError: assert [('allow_unau... 'None'), ...] == [('allow_unau... 'None'), ...]
+
+M12 [serve page: the error it quotes is not the one its block prints] docs/site/protocols/serve.md
+  - It prints `ValueError: Tool name 'health' collides
+  + It prints `ValueError: Tool name 'health' clashes
+  check: tests/docs/test_serve_reference.py
+  control: exit=0 16 passed in 2.70s
+  mutated: exit=1 1 failed, 15 passed in 3.49s -> KILLED
+  | FAILED tests/docs/test_serve_reference.py::test_the_page_quotes_the_reserved_name_error_its_block_prints[]
+  | E   assert "`ValueError: Tool name 'health' collides with a reserved dashboard path (reserved dashboard path)`" in '# `cantus.serve` core\n\n`cantus.serve` is the HTTP entry point for cantus. It takes the tool registry you have alrea... serve release. Adding a
+
+M13d [row 13: a link inside the guide names no heading] docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md
+  - ([M2](#corsmiddleware-origins-go-in-allowed_origins-too-m2)).
+  + ([M2](#corsmiddleware-m2)).
+  check: tests/docs/test_migration_guide.py
+  control: exit=0 20 passed in 12.44s
+  mutated: exit=1 1 failed, 19 passed in 9.73s -> KILLED
+  | FAILED tests/docs/test_migration_guide.py::test_the_guide_follows_the_format
+  | E   AssertionError: assert ['no heading ...iddleware-m2'] == []
+  | E     Left contains one more item: 'no heading for the link #corsmiddleware-m2'
+
+M13e [row 13: an entry whose before block prints the same on both versions] docs/migrations/MIGRATION_v0.7.0_to_v0.7.1.md
+  - ```text output
+  - 200 /tools/echo
+  - ```
+  - 
+  - What v0.7.1 prints for the same code:
+  + ```text output
+  + 401 Authentication required
+  + ```
+  + 
+  + What v0.7.1 prints for the same code:
+  check: tests/docs/test_migration_guide.py
+  control: exit=0 20 passed in 12.29s
+  mutated: exit=1 1 failed, 19 passed in 9.70s -> KILLED
+  | FAILED tests/docs/test_migration_guide.py::test_the_guide_follows_the_format
+  | E   AssertionError: assert ['D1: line 84...hing changed'] == []
+  | E     Left contains one more item: 'D1: line 842: nothing changed'

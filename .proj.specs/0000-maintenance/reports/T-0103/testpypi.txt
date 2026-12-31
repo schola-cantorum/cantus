@@ -1,0 +1,21 @@
+The trial on TestPyPI (criterion 3), 2026-12-31, run once: https://github.com/schola-cantorum/cantus/actions/runs/52883058945
+gh workflow run release.yml --ref tickets/T-0103/pinned-publish-tools -f target=testpypi, on 5a4749c584d8f95c727df23663174be2486b0e83
+
+Jobs: "Check the version for testpypi", "Build the package", "Publish to testpypi": success. "Publish to PyPI (production)": skipped.
+Image: Digest: sha256:411241df99067c98b6d08fd8e26d14e86740a22460599c2af571e6dc26e27ffc, called by that digest.
+Inputs in the log: user __token__, repository-url https://test.pypi.org/legacy/, packages-dir dist, verify-metadata true, skip-existing false,
+verbose true, print-hash true, attestations true. The empty password is not listed; INPUT_PASSWORD is handed to the container.
+Comparison: ./cantus_agent-0.7.3-py3-none-any.whl: OK, ./cantus_agent-0.7.3.tar.gz: OK (GNU sha256sum on ubuntu-latest).
+Upload: "Generating and uploading digital attestations"; both files: 200 OK. No warning and no error of GitHub in the log, no text that looks like a token.
+
+From outside, afterwards:
+cantus_agent-0.7.3-py3-none-any.whl 918e15f350400cbc62a892574278ce6a9fc36dcaf9324d5e1a75078fd3a05d08 as the index says: True | same bytes as the artifact: True
+  publisher: {'kind': 'GitHub', 'repository': 'schola-cantorum/cantus', 'workflow': 'release.yml', 'environment': 'testpypi'}
+  attests: https://docs.pypi.org/attestations/publish/v1 [('cantus_agent-0.7.3-py3-none-any.whl', True)]
+cantus_agent-0.7.3.tar.gz bad13e31256722203898727f98edcc5df4123eeb86bd23821da54989e6e9c395 as the index says: True | same bytes as the artifact: True
+  publisher: {'kind': 'GitHub', 'repository': 'schola-cantorum/cantus', 'workflow': 'release.yml', 'environment': 'testpypi'}
+  attests: https://docs.pypi.org/attestations/publish/v1 [('cantus_agent-0.7.3.tar.gz', True)]
+Installed from that wheel, dependencies from PyPI, in a new environment: cantus-agent 0.7.3 on Python 3.13.14; `cantus --help` answers.
+PyPI is as before: 0.7.3 with wheel 1ebbc79a and sdist 930689d2.
+
+Not done: the signatures of the attestations were not verified here; only what they say was read. The approval of `pypi` was not part of this run.

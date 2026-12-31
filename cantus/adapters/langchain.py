@@ -13,13 +13,15 @@ from __future__ import annotations
 
 from typing import Any
 
+from cantus._install_hint import install_command
+
 try:  # SDK gate — fail loud the moment this module is imported.
     import langchain_core
     from langchain_core.tools import BaseTool
 except ImportError as exc:
     raise ImportError(
         "cantus.adapters.langchain requires the langchain-core SDK. "
-        "Run: pip install cantus[langchain]"
+        f"Run: {install_command('langchain')}"
     ) from exc
 
 from cantus.adapters._arguments import resolve_tool

@@ -1,0 +1,116 @@
+== 0.7.2 from PyPI: cantus 0.7.2 fastapi 0.170.1 starlette 1.11.2 Python 3.13.14
+  none   control: permitted     HEAD /channels/line   200 HANDLER RAN
+  none   control: permitted     GET  /page            200 HANDLER RAN
+  none   foreign Host           HEAD /channels/line   200 HANDLER RAN
+  none   foreign Host           GET  /channels/line   400 -
+  none   foreign Host           HEAD /page            400 -
+  none   foreign Origin         HEAD /channels/line   200 HANDLER RAN
+  none   foreign Origin         GET  /channels/line   403 -
+  none   foreign Origin         HEAD /page            403 -
+  none   relayed                HEAD /channels/line   200 HANDLER RAN
+  none   relayed                GET  /channels/line   403 -
+  none   relayed                HEAD /page            403 -
+  none   webhook, signed        POST /channels/line   200 -
+  none   webhook, wrong         POST /channels/line   401 -
+  none   refusal records: 6
+  bearer control: permitted     HEAD /channels/line   200 HANDLER RAN
+  bearer control: permitted     GET  /page            200 HANDLER RAN
+  bearer foreign Host           HEAD /channels/line   200 HANDLER RAN
+  bearer foreign Host           GET  /channels/line   400 -
+  bearer foreign Host           HEAD /page            400 -
+  bearer foreign Origin         HEAD /channels/line   200 HANDLER RAN
+  bearer foreign Origin         GET  /channels/line   403 -
+  bearer foreign Origin         HEAD /page            403 -
+  bearer relayed                HEAD /channels/line   200 HANDLER RAN
+  bearer relayed                GET  /channels/line   400 -
+  bearer relayed                HEAD /page            400 -
+  bearer webhook, signed        POST /channels/line   200 -
+  bearer webhook, wrong         POST /channels/line   401 -
+  bearer refusal records: 6
+== wheel of 8bb6eea: cantus 0.7.2 fastapi 0.170.1 starlette 1.11.2 Python 3.13.14
+  none   control: permitted     HEAD /channels/line   200 HANDLER RAN
+  none   control: permitted     GET  /page            200 HANDLER RAN
+  none   foreign Host           HEAD /channels/line   400 -
+  none   foreign Host           GET  /channels/line   400 -
+  none   foreign Host           HEAD /page            400 -
+  none   foreign Origin         HEAD /channels/line   403 -
+  none   foreign Origin         GET  /channels/line   403 -
+  none   foreign Origin         HEAD /page            403 -
+  none   relayed                HEAD /channels/line   403 -
+  none   relayed                GET  /channels/line   403 -
+  none   relayed                HEAD /page            403 -
+  none   webhook, signed        POST /channels/line   200 -
+  none   webhook, wrong         POST /channels/line   401 -
+  none   refusal records: 9
+  bearer control: permitted     HEAD /channels/line   200 HANDLER RAN
+  bearer control: permitted     GET  /page            200 HANDLER RAN
+  bearer foreign Host           HEAD /channels/line   400 -
+  bearer foreign Host           GET  /channels/line   400 -
+  bearer foreign Host           HEAD /page            400 -
+  bearer foreign Origin         HEAD /channels/line   403 -
+  bearer foreign Origin         GET  /channels/line   403 -
+  bearer foreign Origin         HEAD /page            403 -
+  bearer relayed                HEAD /channels/line   400 -
+  bearer relayed                GET  /channels/line   400 -
+  bearer relayed                HEAD /page            400 -
+  bearer webhook, signed        POST /channels/line   200 -
+  bearer webhook, wrong         POST /channels/line   401 -
+  bearer refusal records: 9
+== wheel of 8bb6eea: cantus 0.7.2 fastapi 0.169.1 starlette 1.11.2 Python 3.12.12
+  none   control: permitted     HEAD /channels/line   405 -
+  none   control: permitted     GET  /page            200 HANDLER RAN
+  none   foreign Host           HEAD /channels/line   400 -
+  none   foreign Host           GET  /channels/line   400 -
+  none   foreign Host           HEAD /page            400 -
+  none   foreign Origin         HEAD /channels/line   403 -
+  none   foreign Origin         GET  /channels/line   403 -
+  none   foreign Origin         HEAD /page            403 -
+  none   relayed                HEAD /channels/line   403 -
+  none   relayed                GET  /channels/line   403 -
+  none   relayed                HEAD /page            403 -
+  none   webhook, signed        POST /channels/line   200 -
+  none   webhook, wrong         POST /channels/line   401 -
+  none   refusal records: 9
+  bearer control: permitted     HEAD /channels/line   405 -
+  bearer control: permitted     GET  /page            200 HANDLER RAN
+  bearer foreign Host           HEAD /channels/line   400 -
+  bearer foreign Host           GET  /channels/line   400 -
+  bearer foreign Host           HEAD /page            400 -
+  bearer foreign Origin         HEAD /channels/line   403 -
+  bearer foreign Origin         GET  /channels/line   403 -
+  bearer foreign Origin         HEAD /page            403 -
+  bearer relayed                HEAD /channels/line   400 -
+  bearer relayed                GET  /channels/line   400 -
+  bearer relayed                HEAD /page            400 -
+  bearer webhook, signed        POST /channels/line   200 -
+  bearer webhook, wrong         POST /channels/line   401 -
+  bearer refusal records: 9
+== wheel of 8bb6eea: cantus 0.7.2 fastapi 0.115.0 starlette 0.38.6 Python 3.10.19
+  none   control: permitted     HEAD /channels/line   405 -
+  none   control: permitted     GET  /page            200 HANDLER RAN
+  none   foreign Host           HEAD /channels/line   400 -
+  none   foreign Host           GET  /channels/line   400 -
+  none   foreign Host           HEAD /page            400 -
+  none   foreign Origin         HEAD /channels/line   403 -
+  none   foreign Origin         GET  /channels/line   403 -
+  none   foreign Origin         HEAD /page            403 -
+  none   relayed                HEAD /channels/line   403 -
+  none   relayed                GET  /channels/line   403 -
+  none   relayed                HEAD /page            403 -
+  none   webhook, signed        POST /channels/line   200 -
+  none   webhook, wrong         POST /channels/line   401 -
+  none   refusal records: 9
+  bearer control: permitted     HEAD /channels/line   405 -
+  bearer control: permitted     GET  /page            200 HANDLER RAN
+  bearer foreign Host           HEAD /channels/line   400 -
+  bearer foreign Host           GET  /channels/line   400 -
+  bearer foreign Host           HEAD /page            400 -
+  bearer foreign Origin         HEAD /channels/line   403 -
+  bearer foreign Origin         GET  /channels/line   403 -
+  bearer foreign Origin         HEAD /page            403 -
+  bearer relayed                HEAD /channels/line   400 -
+  bearer relayed                GET  /channels/line   400 -
+  bearer relayed                HEAD /page            400 -
+  bearer webhook, signed        POST /channels/line   200 -
+  bearer webhook, wrong         POST /channels/line   401 -
+  bearer refusal records: 9

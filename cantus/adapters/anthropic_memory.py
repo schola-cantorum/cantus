@@ -1,24 +1,20 @@
-"""expose_as_anthropic_memory_tool — cantus Memory → Anthropic Memory tool dict.
+"""expose_as_anthropic_memory_tool — cantus Memory → dict of memory commands.
 
 Returns a pure Python `dict` (no callables, no Memory instance references)
-matching the Anthropic Memory tool spec: a 4-action surface (`view`,
-`create`, `str_replace`, `delete`) over a Tool-shaped command schema. The
-returned dict round-trips through `json.dumps` so host code can feed it
-straight into `client.messages.create(tools=[...])`.
+that describes four commands (`view`, `create`, `str_replace`, `delete`),
+each with a fixed argument schema. It round-trips through `json.dumps`.
 
-The adapter does NOT wire the LLM's tool_use callbacks back into the
-Memory backend — that's host code's responsibility. The returned dict is
-opaque to the Memory instance; the host pattern is:
+Do not send the dict to the Anthropic API. The tool entry that Anthropic
+documents for its memory tool is
 
-    1. send `tool_dict` to Anthropic via `tools=[...]`
-    2. when Claude emits `tool_use` with `name="memory"`, dispatch the
-       `command` argument back into the appropriate `memory.recall` /
-       `memory.remember` call
+    {"type": "memory_20250818", "name": "memory"}
 
-Foot-gun warning carry-over (v0.3.1 audit Trap-10): under this tool_use
-loop, the LLM has full CRUD access to the memory backend with no built-in
-filter. For production, wrap individual commands with validation in the
-host dispatch layer.
+and the commands of that tool work on files, not on the turns of a cantus
+Memory.
+
+To let a model read and write a Memory, give the tools of `AutoMemory` to an
+agent: `Agent(model, tools=AutoMemory(backend=memory).tools)`. The model can
+then write to the backend with no built-in filter; see `AutoMemory.tools`.
 """
 
 from __future__ import annotations
@@ -67,7 +63,17 @@ _DELETE_SCHEMA: dict[str, Any] = {
 
 
 def expose_as_anthropic_memory_tool(memory: Memory | AutoMemory) -> dict[str, Any]:
-    """Return a JSON-serialisable Anthropic Memory tool dict for the given Memory."""
+    """Return a JSON-serialisable dict of memory commands (not for the Anthropic API).
+
+    Args:
+        memory: A Memory or an AutoMemory; only its class name is used.
+
+    Returns:
+        A dict with the keys ``type``, ``name``, ``description`` and ``commands``.
+
+    Raises:
+        TypeError: If ``memory`` is neither a Memory nor an AutoMemory.
+    """
     if not isinstance(memory, (Memory, AutoMemory)):
         raise TypeError(
             f"expose_as_anthropic_memory_tool expects Memory or AutoMemory, "
@@ -87,11 +93,19 @@ def expose_as_anthropic_memory_tool(memory: Memory | AutoMemory) -> dict[str, An
             "args_schema": _CREATE_SCHEMA,
         },
         "str_replace": {
-            "description": "Find matching turns and replace `old` with `new` in their fields.",
+            "description": (
+                "Asks to replace `old` with `new` in stored turns. A cantus Memory cannot "
+                "edit or delete the original turns on request, so the old text can remain; "
+                "the program that runs this command decides what happens."
+            ),
             "args_schema": _STR_REPLACE_SCHEMA,
         },
         "delete": {
-            "description": "Mark stored turns matching the query as deleted (backend-dependent).",
+            "description": (
+                "Asks to delete the stored turns that match the query. A cantus Memory cannot "
+                "delete turns; the program that runs this command decides what happens. Do not "
+                "tell the user that anything was deleted unless the result says so."
+            ),
             "args_schema": _DELETE_SCHEMA,
         },
     }

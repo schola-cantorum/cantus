@@ -1,0 +1,13 @@
+"""T-0086, C1: what a client sees when a server listens, does not accept, and its queue is full. This computer only."""
+import socket, sys, time
+from collections import Counter
+print(sys.platform, sys.version.split()[0])
+for backlog in (1, 5, 100):  # 100 is what uvicorn and asyncio use, 2048 uvicorn's own
+    s = socket.socket(); s.bind(("127.0.0.1", 0)); s.listen(backlog); held, seen = [], Counter()
+    for n in range(backlog * 2 + 40):
+        c = socket.socket(); c.settimeout(3); t = time.time()
+        try: c.connect(s.getsockname()); held.append(c); seen["connected"] += 1
+        except OSError as e:
+            seen[f"{type(e).__name__} after {time.time() - t:.0f} s"] += 1; c.close()
+            if sum(v for k, v in seen.items() if k != "connected") > 3: break
+    print("backlog", backlog, dict(seen)); [c.close() for c in held]; s.close()

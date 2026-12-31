@@ -52,3 +52,23 @@ def test_json_dumps_succeeds():
 def test_rejects_non_memory_input(bad):
     with pytest.raises(TypeError, match="expects Memory or AutoMemory"):
         expose_as_anthropic_memory_tool(bad)
+
+
+@pytest.mark.parametrize(
+    "memory",
+    [ShortTermMemory(n=1), AutoMemory(backend=ShortTermMemory(n=1))],
+    ids=["memory", "auto-memory"],
+)
+def test_delete_and_str_replace_claim_nothing_that_a_memory_cannot_do(memory):
+    """The program that runs the command decides, so the texts promise no deletion."""
+    commands = expose_as_anthropic_memory_tool(memory)["commands"]
+    assert commands["delete"]["description"] == (
+        "Asks to delete the stored turns that match the query. A cantus Memory cannot delete "
+        "turns; the program that runs this command decides what happens. Do not tell the user "
+        "that anything was deleted unless the result says so."
+    )
+    assert commands["str_replace"]["description"] == (
+        "Asks to replace `old` with `new` in stored turns. A cantus Memory cannot edit or "
+        "delete the original turns on request, so the old text can remain; the program that "
+        "runs this command decides what happens."
+    )

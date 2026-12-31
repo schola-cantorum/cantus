@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>T-0060 stage 8: a page on another port</title>
+<h1>page origin: <span id="o"></span></h1><pre id="log"></pre>
+<script>
+// Opened as http://localhost:<own port>/attacker.html#<port of cantus serve>
+const port = location.hash.slice(1), log = document.getElementById("log");
+document.getElementById("o").textContent = location.origin;
+const say = text => { log.textContent += text + "\n"; };
+const post = path => fetch(`http://127.0.0.1:${port}${path}`, {method: "POST", mode: "no-cors", body: "{}"})
+  .then(() => say(`POST ${path}: sent, answer opaque`), error => say(`POST ${path}: ${error}`));
+const talk = path => new Promise(done => {
+  const socket = new WebSocket(`ws://127.0.0.1:${port}${path}`);
+  let read = "";
+  socket.onmessage = event => { read = event.data; };
+  socket.onclose = () => { say(`WS ${path}: ` + (read ? `page read: ${read}` : "refused")); done(); };
+});
+(async () => { for (const p of ["/bot/run", "/channels/run"]) await post(p);
+  for (const p of ["/bot/ws", "/channels/ws"]) await talk(p); say("done"); })();
+</script>

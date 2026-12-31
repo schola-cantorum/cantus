@@ -1,0 +1,14 @@
+commit 4999f15c20f0fe6a9902ce3c1b06a9325bd2981d, darwin, Python 3.13.11, tests/test_guardrail_config.py
+holds at 590e135980482d22294f94ac1b7bc30cdf6224d2: since then only comments in release-tools.in, the release checklist and T-0102 from main
+control | 159 passed in 3.40s
+caught | row 2 | publish does not wait for the version | 1 failed, 158 passed in 3.45s | test_a_release_is_checked_before_the_approval_and_the_build
+caught | row 2 | publish runs always | 1 failed, 158 passed in 3.53s | test_a_release_is_checked_before_the_approval_and_the_build
+caught | row 2 | build does not wait for the version | 1 failed, 158 passed in 3.37s | test_a_release_is_checked_before_the_approval_and_the_build
+caught | row 2 | build takes another commit | 2 failed, 157 passed in 3.36s | test_neither_release_job_names_another_commit, test_the_package_is_built_with_the_listed_tools_only
+caught | row 2 | publish without the environment | 1 failed, 158 passed in 3.41s | test_a_release_is_checked_before_the_approval_and_the_build
+caught | row 3 | tools without their hashes | 1 failed, 158 passed in 3.42s | test_the_package_is_built_with_the_listed_tools_only
+caught | row 3 | the backend comes from PyPI at that moment | 1 failed, 158 passed in 3.38s | test_the_package_is_built_with_the_listed_tools_only
+caught | row 4 | the number of files is not compared | 4 failed, 155 passed in 3.38s | test_only_what_is_committed_here_runs_beside_the_token, test_only_the_files_that_were_built_are_uploaded[extra], test_only_the_files_that_we
+caught | row 1 | a line more beside the token | 1 failed, 158 passed in 4.57s | test_only_what_is_committed_here_runs_beside_the_token
+caught | row 3 | one tool more in the build | 1 failed, 158 passed in 4.29s | test_the_package_is_built_with_the_listed_tools_only
+caught | row 4 | the hashes are not compared | 3 failed, 156 passed in 3.43s | test_only_what_is_committed_here_runs_beside_the_token, test_only_the_files_that_were_built_are_uploaded[changed], test_only_the_files_that_

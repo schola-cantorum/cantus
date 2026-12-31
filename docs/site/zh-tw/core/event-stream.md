@@ -1,6 +1,6 @@
 # EventStream：一次執行的單一紀錄
 
-`EventStream` 記錄 agent 在一次執行裡做過的每一件事。它 **append-only（只能往後加）**、嚴格按時間先後排序，而且隨時可以重播。OpenHands 管這叫 event stream；LangGraph 叫它 trace。在 cantus 裡，它就是包在 list 外面薄薄一層 wrapper，如此而已。
+`EventStream` 記錄 agent 在一次執行裡做過的每一件事。它 **append-only（只能往後加）**、嚴格按時間先後排序，而且在你的程式結束之前都可以重播。OpenHands 管這叫 event stream；LangGraph 叫它 trace。在 cantus 裡，它就是包在 list 外面薄薄一層 wrapper，如此而已。
 
 ## 介面
 
@@ -40,12 +40,14 @@ except TypeError as exc:
 
 ```text
 2
+[0] Action :: CallToolAction :: CallToolAction(thought='add them', tool_name='add', args={'a': 1, 'b': 2})
+[1] Observation :: ToolObservation :: ToolObservation(tool_name='add', result=3)
 EventStream only accepts Action or Observation, got str
 ```
 
 ## Action 階層
 
-每個 `Action` 都是 `frozen` 的 dataclass。跑過就定型、不能再改，所以整條 stream 忠實記下「實際發生過什麼」，而不是一張可以隨手塗改的草稿紙。
+每個 `Action` 都是 `frozen` 的 dataclass：欄位不能重新指定。stream 的用途是記下「發生過什麼」，不是一張可以隨手塗改的草稿紙。
 
 ```
 Action (base, thought: str)
@@ -70,4 +72,6 @@ Observation (base, frozen)
 
 ## 為什麼要 frozen
 
-frozen 的 dataclass 會逼著這個 stream 只能 append-only：沒有任何 helper 能「修補」既有的歷史。所以當你過了一個禮拜重新打開 notebook，`Inspector(stream).replay()` 仍然會吐出一模一樣的 trace。放到課堂上，這代表學生今天跑的結果，明天還能原封不動地重現出來；而在抓 bug 的時候，這代表你盯著看的那段 trace，就是當初真正跑過的那段。
+frozen 的事件建立之後，欄位就不能再重新指定；`EventStream` 也沒有任何方法能更改或移除事件。這樣可以擋掉一些不小心的修改，但不是全部：事件裡的 list 或 dict，內容仍然改得動。最常見的是 tool 的回傳值，因為 stream 裡放的就是 tool 回傳的那個物件。如果你的程式之後改了它，`Inspector(stream).replay()` 顯示的會是改過的值。想避免這種情況，請讓 tool 回傳一份複本（裡面還有其他 list 或 dict 時，用 `copy.deepcopy`）。
+
+stream 只存在記憶體裡：程式結束或 notebook 重新啟動之後就沒了。想改天再看，請照[實務小技巧第 6 節](../cookbook/tips.md)的做法，把 trace 存成檔案。

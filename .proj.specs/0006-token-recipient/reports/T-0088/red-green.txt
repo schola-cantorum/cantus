@@ -1,0 +1,88 @@
+== slice the panes and `error`, rows 1 to 11: product of dc1d806, tests of this checkout: 118 failed, 56 passed
+  9 x test_every_field_of_every_pane_is_drawn_with_the_mask
+      AssertionError: assert [['t88a626e',...178c05', '1']] == [['***', '***..., '***', '1']]
+  1 x test_the_header_of_the_inspector_follows_what_is_drawn
+      AssertionError: assert 'run r0 · tf4...… · completed' == 'run r0 · ***...e · completed'
+  3 x test_a_number_is_masked_as_its_text
+      AssertionError: assert [['12345678',..., '12345678']] == [['***', '***...'***', '***']]
+  4 x test_a_token_of_eight_characters_is_masked
+      AssertionError: assert [['tok-4567',...ok-4567', '']] == [['***', '***', '***', '']]
+  12 x test_masking_looks_at_no_more_than_the_limit_needs
+      assert "[['?', '?', '?', '?']]" == "[['x', 'aaaa...…', '—', '']]"
+  1 x test_the_costly_answer_is_drawn_and_q_ends_the_program_within_a_second
+      subprocess.TimeoutExpired: Command '['./.venv/bin/python', '-c', '\nimport async ... eave)\nprint(f"{time.process_time() - begun[0]:.3f}")\n']' timed out after 60 seconds
+  1 x test_the_app_asks_for_the_run_and_tells_runs_apart_by_the_real_id
+      AssertionError: assert 'xxxxxxtf' == 'xxxxxx**'
+  1 x test_a_tool_is_active_and_edges_are_joined_by_the_real_names
+      AssertionError: assert [('t36d02d17d..., ('***', '')] == [('***', 'act..., ('***', '')]
+  6 x test_a_token_that_is_a_word_of_the_dashboard_changes_nothing_that_it_does
+      AssertionError: assert [['r0', 'comp...ed', '', '0']] == [['r0', '***'...**', '', '0']]
+  1 x test_a_pane_that_the_app_does_not_know_masks_nothing
+      AssertionError: assert 't6d46e194356e997536ae42897' == '***'
+  24 x test_the_detail_of_a_refusal_is_masked_before_it_is_cut
+      AssertionError: assert 'HTTP 401: to...yyyyyyyyyyyyy' == 'HTTP 401: **...yyyyyyyyyyyyy'
+  36 x test_the_message_of_a_library_is_masked_before_it_is_cut
+      AssertionError: RemoteProtocolError: illegal header line: bytearray(b'tok-012345 ... yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+  1 x test_the_words_of_the_client_are_not_masked
+      AssertionError: assert 'HTTP 401: HTTP 401' == 'HTTP 401: ***'
+  12 x test_masking_a_detail_looks_at_no_more_than_its_limit_needs
+      AssertionError: AssertionError at cantus.tui.client:510 > cantus.tui.client:608 > cantus.tui.client:292 > cantus.tui._text:49 > cantus.tui._text:56 > test_masked:210
+  6 x test_every_written_form_of_the_token_is_masked
+      ImportError: cannot import name 'Mask' from 'cantus.tui._text' (/private./cantus/tui/_text.py)
+
+== slice the report, rows 12 to 14 and 16 to 19: product of dc1d806, tests of this checkout: 57 failed, 9 passed, 119 deselected
+  13 x test_a_report_has_the_mask_and_no_piece_of_the_token
+      AssertionError: assert ('***' in ' Traceback (most recent call last) \n /private/var/...\nRuntimeError: a t0e9175fc2cd7f5690c8a66a3 b\n')
+  3 x test_the_arrow_of_a_syntax_error_stays_under_its_character
+      AssertionError: assert (29 == 29 and '***' in ' t0ce4f51778d35e359d0e62d9 α y ')
+  1 x test_a_message_is_escaped_as_on_the_screen
+      AssertionError: assert ('[NOTE] \\x1b[31m***\\x07' in ['RuntimeError: t119c0213\ ... e362e', 'one', '', 'two three', '[NOTE] \x1b[31mt119c0213f8ffcd36a2ee362e', '', ...])
+  3 x test_the_words_of_a_report_are_not_masked
+      AssertionError: assert ('RuntimeError: <***>' in '...\nRuntimeError: <Traceback>\n' and '<Traceback>' not in '...Traceback>\n'
+  8 x test_rich_does_not_look_for_colours_in_a_message
+      AssertionError: assert (['/private./tests/tui/test_crash_report.py', 'α 123', 'α 123', 'α 123', 'α 123'] and not ['α 123', 'α 123', 'α 123', 'α 123'])
+  5 x test_a_message_has_10000_characters_at_most
+      AssertionError: assert (10001 == 10000)
+  1 x test_the_notes_of_an_exception_have_10000_characters_together
+      AssertionError: assert (9998 == 9998 and 200 <= 2)
+  1 x test_what_comes_after_50000_characters_has_80_for_each_message
+      assert ([20000, 20000... 20000, 20000] == [10000, 10000...00, 10000, 80]
+  3 x test_the_line_of_a_syntax_error_has_500_characters
+      AssertionError: assert (696 == 500)
+  1 x test_a_mistake_in_css_has_three_lines
+      ValueError: too many values to unpack (expected 3)
+  1 x test_a_mistake_in_a_variable_names_the_place_that_uses_it
+      ValueError: too many values to unpack (expected 3)
+  5 x test_ten_whole_mistakes_are_listed_and_the_others_counted
+      AssertionError: assert ['The color p...r: red;', ...] == []
+  2 x test_a_mistake_in_css_that_led_to_another_error_is_told_too
+      AssertionError: assert ('some.py in Odd.CSS:1:13' in 'StylesheetParseError: <tex ... rs object at 0x10bc05b50>\n\nThe above exception was the ...\nRuntimeError: outer\n')
+  3 x test_a_tag_of_markup_inside_the_token_does_not_put_it_together
+      assert 't486bc3b6ff556e15b338e3f7' not in 'Traceback(m...instylesheet'
+  3 x test_the_token_is_masked_in_each_part_of_a_mistake
+      AssertionError: line
+  4 x test_a_syntax_error_without_words_has_a_report
+      AssertionError: assert ('cantus tui:...ow the token' not in 'cantus tui:...ow the token'
+
+== slice a circle, row 15: product of dc1d806, tests of this checkout: 4 failed, 3 passed, 178 deselected
+  2 x test_exceptions_that_lead_back_to_themselves_are_drawn_once
+      Command '['./.venv/bin/python', '-c', '\nimport io, sys\nfrom rich.console impor ... ) == before, said == _crash.LEFT_OUT)\n', 'two', 'cause']' timed out after 30 seconds
+  2 x test_a_circle_in_the_running_app_has_its_report
+      Command '['./.venv/bin/python', '-c', '\nimport asyncio, io, os, sys\nfrom rich. ... int("status", app.return_code)\n', 'a circle', 'the app']' timed out after 20 seconds
+
+== slice what a pane keeps, row 17: product of dc1d806, tests of this checkout: 1 failed, 25 deselected
+  1 x test_what_one_reads_or_copies_from_a_pane_has_the_mask
+      AssertionError: assert ('390590126dc...f [k]', '\n')) == ('*** [k]', ('*** [k]', '\n'))
+
+== slice the pages, row 20: product of dc1d806, tests of this checkout: 2 failed, 57 deselected
+  2 x test_the_page_says_what_is_masked_and_what_is_not
+      AssertionError: > - **On the screen.**
+
+== slice the three points of the check of #153: product of dc1d806, tests of this checkout: 6 failed, 12 passed, 418 deselected
+  6 x test_a_host_is_judged_as_it_is_looked_up
+      AssertionError: assert FetchResult(ok=False, data=None, error='ConnectError: [Er ...  or accept that with --allow-token-over-http (in Python: allow_token_over_http=True)'
+
+
+== by hand, idna 2.8 (httpx 0.29.0), a client for http://xn--127-.0.0.1:9 with a token; lookups are recorded and refused
+product of dc1d806: client made; looked up b'xn--127-.0.0.1' (URL.host reads 127.0.0.1)
+this checkout: refused: a token is not sent over http:// to another computer, ...

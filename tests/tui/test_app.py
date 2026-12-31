@@ -75,11 +75,16 @@ def _snapshot(
 
 
 def _app(client: FakeClient) -> Any:
-    from cantus.tui.app import CantusTUI
+    from tests.tui.held import EVERY, ByHand
 
     # Large poll interval so the auto-timer never fires mid-test; refreshes are
-    # driven explicitly for deterministic call counts.
-    return CantusTUI(url="http://x", client=client, poll_interval=999)
+    # driven explicitly for deterministic call counts, and a tick comes from ``app.tick()``.
+    return ByHand(url="http://x", client=client, poll_interval=EVERY)
+
+
+def _cells(table: Any, row: int) -> tuple[str, ...]:
+    """The text of each cell in a row; cells are rich ``Text`` objects (T-0041)."""
+    return tuple(cell.plain for cell in table.get_row_at(row))
 
 
 # --- pure formatting helpers (no Textual runtime) ------------------------
@@ -175,7 +180,7 @@ def test_format_dataflow_isolated_node_prints_header_and_label_falls_back_to_id(
     assert "lonely [tool]" in format_dataflow(graph)
 
 
-def test_format_replay_renders_steps_in_order_untruncated() -> None:
+def test_format_replay_renders_steps_in_order_with_an_ordinary_summary_in_full() -> None:
     from cantus.tui.widgets import format_replay
 
     long_summary = "hi there " * 12
@@ -186,7 +191,7 @@ def test_format_replay_renders_steps_in_order_untruncated() -> None:
     lines = format_replay(steps).splitlines()
     assert "CallToolAction" in lines[0]
     assert "ToolObservation" in lines[1]
-    # Untruncated: the full long summary survives intact.
+    # 108 characters are far below the limit of one value.
     assert long_summary in format_replay(steps)
 
 
@@ -270,8 +275,8 @@ async def test_tools_tab_lists_tools_and_marks_active() -> None:
         await pilot.pause()
         table = app.query_one(ToolsPane)
         assert table.row_count == 2
-        assert tuple(table.get_row_at(0)) == ("echo", "echo back", "text", "active")
-        assert tuple(table.get_row_at(1)) == ("sum", "add numbers", "—", "")
+        assert _cells(table, 0) == ("echo", "echo back", "text", "active")
+        assert _cells(table, 1) == ("sum", "add numbers", "—", "")
 
         # A snapshot with no tools empties the table.
         client.snapshot_result = _snapshot(sessions=[], tools=[])
@@ -284,7 +289,7 @@ async def test_tools_tab_lists_tools_and_marks_active() -> None:
         await pilot.press("r")
         await pilot.pause()
         assert table.row_count == 1
-        assert tuple(table.get_row_at(0)) == ("sum", "add numbers", "—", "")
+        assert _cells(table, 0) == ("sum", "add numbers", "—", "")
 
 
 @pytest.mark.anyio("asyncio")
@@ -315,11 +320,11 @@ async def test_update_tools_rebuilds_the_rows() -> None:
         pane = app.query_one(ToolsPane)
         pane.update_tools(tools, {"echo"})
         assert pane.row_count == 2
-        assert tuple(pane.get_row_at(0)) == ("echo", "echo back", "text", "active")
-        assert tuple(pane.get_row_at(1)) == ("sum", "add numbers", "—", "")
+        assert _cells(pane, 0) == ("echo", "echo back", "text", "active")
+        assert _cells(pane, 1) == ("sum", "add numbers", "—", "")
         pane.update_tools(tools[:1], set())
         assert pane.row_count == 1
-        assert tuple(pane.get_row_at(0)) == ("echo", "echo back", "text", "")
+        assert _cells(pane, 0) == ("echo", "echo back", "text", "")
 
 
 @pytest.mark.anyio("asyncio")
@@ -516,7 +521,7 @@ async def test_sessions_pane_lists_runs() -> None:
         await pilot.pause()
         table = app.query_one(SessionsPane)
         assert table.row_count == 1
-        row = table.get_row_at(0)
+        row = _cells(table, 0)
         assert "tool:echo" in row
         assert "completed" in row
 
@@ -539,8 +544,8 @@ async def test_queue_pane_depth_and_null_placeholder() -> None:
         await pilot.pause()
         table = app.query_one(QueuePane)
         assert table.row_count == 2
-        assert "2" in table.get_row_at(0)
-        assert PLACEHOLDER in table.get_row_at(1)
+        assert "2" in _cells(table, 0)
+        assert PLACEHOLDER in _cells(table, 1)
 
 
 @pytest.mark.anyio("asyncio")
@@ -586,13 +591,22 @@ async def test_pause_halts_polling_and_manual_refresh_fetches() -> None:
         assert app.paused is True
 
         # An automatic tick while paused does not fetch.
-        await app._tick()
+        app.tick()
+        await pilot.pause()
+        await pilot.pause()
         assert client.snapshot_calls == baseline
 
         # Manual refresh fetches once regardless of pause/timer.
         await pilot.press("r")
         await pilot.pause()
         assert client.snapshot_calls == baseline + 1
+
+        # Without the pause the same tick does fetch.
+        await pilot.press("p")
+        app.tick()
+        await pilot.pause()
+        await pilot.pause()
+        assert client.snapshot_calls == baseline + 2
 
 
 @pytest.mark.anyio("asyncio")
@@ -615,7 +629,8 @@ async def test_unreachable_server_degrades_then_recovers() -> None:
         # Server goes unreachable.
         client.snapshot_result = FetchResult(ok=False, error="ConnectError: refused")
         client.health_result = FetchResult(ok=False, error="ConnectError: refused")
-        await app._fetch()
+        await pilot.press("r")
+        await pilot.pause()
         assert "down" in health.body
         # Prior rows are retained, not blanked.
         assert sessions.row_count == 1
@@ -628,7 +643,8 @@ async def test_unreachable_server_degrades_then_recovers() -> None:
             ]
         )
         client.health_result = FetchResult(ok=True, data={"status": "ok", "cantus_version": "0.4.8"})
-        await app._fetch()
+        await pilot.press("r")
+        await pilot.pause()
         assert "up" in health.body
         assert sessions.row_count == 2
 
@@ -666,9 +682,11 @@ async def test_new_tabs_retain_last_good_data_on_outage() -> None:
         # Server goes unreachable on a later poll.
         client.snapshot_result = FetchResult(ok=False, error="ConnectError: refused")
         client.health_result = FetchResult(ok=False, error="ConnectError: refused")
-        await app._fetch()
+        await pilot.press("r")
+        await pilot.pause()
 
         # The new tabs retain their last-good content: no blanking, no crash.
+        assert client.snapshot_calls == client.health_calls == 2
         assert tools.row_count == 1
         assert "bearer" in permissions.body
         assert "serve [app]" in dataflow.body
@@ -692,13 +710,22 @@ async def test_pause_works_on_non_dashboard_tab() -> None:
         await pilot.press("p")
         await pilot.pause()
         assert app.paused is True
-        await app._tick()
+        app.tick()
+        await pilot.pause()
+        await pilot.pause()
         assert client.snapshot_calls == baseline
 
         # And a manual refresh still fetches regardless of the active tab.
         await pilot.press("r")
         await pilot.pause()
         assert client.snapshot_calls == baseline + 1
+
+        # Without the pause the same tick does fetch.
+        await pilot.press("p")
+        app.tick()
+        await pilot.pause()
+        await pilot.pause()
+        assert client.snapshot_calls == baseline + 2
 
 
 def test_tools_names_are_in_all() -> None:
@@ -753,3 +780,29 @@ async def test_a_poll_raises_no_deprecation_warning() -> None:
             await pilot.pause()
             await pilot.press("r")
             await pilot.pause()
+            assert client.snapshot_calls == client.health_calls == 2
+
+
+@pytest.mark.anyio("asyncio")
+async def test_the_app_leaves_the_deadline_of_its_client_at_the_default(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import inspect
+
+    from cantus.tui import app as app_module
+    from cantus.tui.client import IntrospectionClient
+
+    made = []
+
+    def build(*args: Any, **kwargs: Any) -> Any:
+        call = inspect.signature(IntrospectionClient).bind(*args, **kwargs)
+        call.apply_defaults()
+        made.append(call.arguments)
+        return FakeClient()
+
+    monkeypatch.setattr(app_module, "IntrospectionClient", build)
+    app = app_module.CantusTUI(url="http://127.0.0.1:9", auth_mode="bearer")
+    async with app.run_test():
+        pass
+
+    assert made == [{"url": "http://127.0.0.1:9", "auth_mode": "bearer", "timeout": 5.0, "allow_token_over_http": False}]

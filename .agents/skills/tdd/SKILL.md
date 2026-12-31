@@ -19,7 +19,7 @@ See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking g
 
 A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
 
-**Test only at pre-agreed seams.** Use the approved test plan table and seams. If either is missing or a seam materially changes, obtain the user's approval before writing the affected tests. An existing approval remains valid; do not ask again for unchanged seams. Agreeing seams focuses testing on critical paths and complex logic.
+**Test only at pre-agreed seams.** Use the approved test plan table and seams. If either is missing or a seam materially changes, obtain the user's approval before writing the affected tests (a delegated one only as workflow.md, stage 5, allows). An existing approval remains valid; do not ask again for unchanged seams. Agreeing seams focuses testing on critical paths and complex logic.
 
 For an unresolved seam, ask: "What's the public interface, and which seams should we test?"
 
@@ -33,6 +33,6 @@ When the shape of that interface is itself in question (how deep the module is, 
 
 ## Rules of the loop
 
-- **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
-- **One slice at a time.** One seam, one test, one minimal implementation per cycle.
+- **Red before green.** For an R row, write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features. G rows (proven by mutation) and P rows (judged at review) follow `docs/agents/workflow.md`, stage 5.
+- **One slice at a time.** One seam, one test, one minimal implementation per cycle (R rows).
 - **Refactoring is not part of the loop.** It belongs to the review stage (see the `code-review` skill), not the red → green implementation cycle.

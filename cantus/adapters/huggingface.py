@@ -1,9 +1,9 @@
 """HuggingFace adapter — bidirectional cantus <-> ``smolagents.Tool``.
 
-The module gates on ``smolagents`` at import time (``pip install
-cantus[huggingface]``) so a missing SDK surfaces immediately as a clear
-``ImportError`` instead of a confusing ``AttributeError`` deep inside
-:func:`expose_as_hf_tool` / :func:`import_hf_tool`. ``smolagents`` is the
+The module gates on ``smolagents`` at import time
+(``pip install "cantus-agent[huggingface]"``) so a missing SDK surfaces
+immediately as a clear ``ImportError`` instead of a confusing ``AttributeError``
+deep inside :func:`expose_as_hf_tool` / :func:`import_hf_tool`. ``smolagents`` is the
 successor to the pre-migration target ``transformers.Tool``, which was removed
 in transformers 4.53. Both directions preserve the v0.3.0
 cantus ``Tool.spec_for_llm()`` JSON shape — every field declared in a HF Tool's
@@ -35,13 +35,15 @@ import inspect
 import keyword
 from typing import Any
 
+from cantus._install_hint import install_command
+
 
 try:  # SDK gate.
     from smolagents import Tool as SmolagentsTool
 except ImportError as exc:
     raise ImportError(
         "cantus.adapters.huggingface requires the smolagents SDK. "
-        "Run: pip install cantus[huggingface]"
+        f"Run: {install_command('huggingface')}"
     ) from exc
 
 from cantus.adapters._arguments import resolve_tool

@@ -1,0 +1,35 @@
+mask.py with prototype.diff, which stands on T-0087's prototype. Times: a Mac with other work on it.
+Python 3.13.14 rich 14.2.0
+n   8 limit  80 almost, again and again          looked at    88 (bound   176) ok, 81 long, 0.002 ms
+n   8 limit 500 almost, again and again          looked at   508 (bound  1016) ok, 501 long, 0.004 ms
+n   8 limit  80 nothing but tokens               looked at   216 (bound   224) ok, 81 long, 0.009 ms
+n   8 limit 500 nothing but tokens               looked at  1336 (bound  1344) ok, 501 long, 0.057 ms
+n   8 limit  80 almost, whole periods            looked at    88 (bound   176) ok, 81 long, 0.002 ms
+n   8 limit 500 almost, whole periods            looked at   508 (bound  1016) ok, 501 long, 0.003 ms
+n   8 limit  80 a token at the end of the limit  looked at    88 (bound   176) ok, 81 long, 0.002 ms
+n   8 limit 500 a token at the end of the limit  looked at   511 (bound  1016) ok, 501 long, 0.002 ms
+n  32 limit  80 almost, again and again          looked at   112 (bound   224) ok, 81 long, 0.002 ms
+n  32 limit 500 almost, again and again          looked at   532 (bound  1064) ok, 501 long, 0.004 ms
+n  32 limit  80 nothing but tokens               looked at   864 (bound   896) ok, 81 long, 0.011 ms
+n  32 limit 500 nothing but tokens               looked at  5344 (bound  5376) ok, 501 long, 0.060 ms
+n  32 limit  80 almost, whole periods            looked at   112 (bound   224) ok, 81 long, 0.002 ms
+n  32 limit 500 almost, whole periods            looked at   532 (bound  1064) ok, 501 long, 0.003 ms
+n  32 limit  80 a token at the end of the limit  looked at   112 (bound   224) ok, 81 long, 0.002 ms
+n  32 limit 500 a token at the end of the limit  looked at   559 (bound  1064) ok, 501 long, 0.002 ms
+n 200 limit  80 almost, again and again          looked at   280 (bound   560) ok, 81 long, 0.003 ms
+n 200 limit 500 almost, again and again          looked at   700 (bound  1400) ok, 501 long, 0.005 ms
+n 200 limit  80 nothing but tokens               looked at  5400 (bound  5600) ok, 81 long, 0.017 ms
+n 200 limit 500 nothing but tokens               looked at 33400 (bound 33600) ok, 501 long, 0.104 ms
+n 200 limit  80 almost, whole periods            looked at   280 (bound   560) ok, 81 long, 0.003 ms
+n 200 limit 500 almost, whole periods            looked at   700 (bound  1400) ok, 501 long, 0.004 ms
+n 200 limit  80 a token at the end of the limit  looked at   280 (bound   560) ok, 81 long, 0.003 ms
+n 200 limit 500 a token at the end of the limit  looked at   895 (bound  1400) ok, 501 long, 0.004 ms
+['***', '***', '9***9', 'xxxxxxxxxxxxxxxxxxxx***', 'xxxxxxxxxxxxxxxxxxxxxxx*…', '\\x1b***\\x1b', '1234567'] ***
+form ***
+form '***'
+form b'***'
+form ***
+form ***
+form NOT MASKED (a repr of a repr is not promised)
+
+Python 3.10.19, rich 14.2.0, the lowest packages: what is not a time is the same.

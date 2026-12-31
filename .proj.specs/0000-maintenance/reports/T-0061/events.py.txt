@@ -1,0 +1,24 @@
+"""K8: what GET /events returns. Auth on and off."""
+import json, os, sys, tempfile
+from cantus import tool, Agent, Registry, JsonLinesPersistence
+from cantus.config import Settings
+from cantus.serve import serve
+from starlette.testclient import TestClient
+@tool
+def lookup(name: str) -> str:
+    """Look up."""
+    return "RESULTVALUE-1"
+class Model:
+    n = 0
+    def generate(self, prompt, **k):
+        self.n += 1
+        return json.dumps({"thought": "t", "action": {"tool_name": "lookup", "args": {"name": "ARGVALUE-1"}} if self.n == 1 else {"final_answer": "done"}})
+R = Registry(tools=[lookup]); path = tempfile.mktemp(suffix=".jsonl"); store = JsonLinesPersistence(path)
+def client(mode, **kw):
+    app = serve(R, settings=Settings(auth_mode=mode, bearer_token="tok-THROWAWAY-0001", **kw)); app.state.event_persistence = store
+    return TestClient(app, base_url="http://127.0.0.1:8765")
+c = client("none"); c.post("/tools/lookup", json={"name": "ARGVALUE-1"}); print(sys.argv[1], "after one tool call over HTTP:", c.get("/events").text)
+state = Agent(model=Model(), tools=[lookup]).run("QUESTION-1")
+for e in state.stream: store.append({"type": type(e).__name__, **__import__("dataclasses").asdict(e)})
+r = c.get("/events"); print(sys.argv[1], "after storing an agent run, auth none:", r.status_code, r.text[:700])
+print(sys.argv[1], "bearer, no credential:", client("bearer").get("/events").status_code, "| bearer, dashboard_requires_auth=False, no credential:", "ARGVALUE-1" in (t := client("bearer", dashboard_requires_auth=False).get("/events").text), "RESULTVALUE-1" in t)

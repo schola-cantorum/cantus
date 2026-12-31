@@ -1,0 +1,11 @@
+   1 30 failed, 34 passed, 357 deselected, 50 warnings in 15.30s
+   3 test_a_channels_route_of_another_class_does_not_open_a_wider_route[behind-a-wider-post-route-auth-bearer]
+   3 test_a_channels_route_of_another_class_does_not_open_a_wider_route[behind-a-wider-post-route-auth-none]
+   3 test_a_channels_route_of_another_class_does_not_open_a_wider_route[first-auth-bearer]
+   3 test_a_channels_route_of_another_class_does_not_open_a_wider_route[first-auth-none]
+   3 test_a_channels_route_that_declines_head_does_not_open_a_frontend[auth-bearer]
+   3 test_a_channels_route_that_declines_head_does_not_open_a_frontend[auth-none]
+   3 test_a_channels_route_that_declines_head_does_not_open_a_wider_route[included-auth-bearer]
+   3 test_a_channels_route_that_declines_head_does_not_open_a_wider_route[included-auth-none]
+   3 test_a_channels_route_that_declines_head_does_not_open_a_wider_route[route-auth-bearer]
+   3 test_a_channels_route_that_declines_head_does_not_open_a_wider_route[route-auth-none]

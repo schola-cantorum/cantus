@@ -1,0 +1,27 @@
+On 3a76edcb286f1548f57d621f6ff53c5eb823b118, macOS, Python 3.12.12, 2026-12-31: build_twice.py in two fresh clones. First run:
+
+Install the listed build tools: status 0
+    Installing collected packages: urllib3, setuptools, rfc3986, pyproject-hooks, pygments, pycparser, packaging, nh3, more-itertools, mdurl, jeepney, jaraco-context, idna, docutils, charset-normalizer, certifi, wheel, requests, readme-renderer, markdown-it-py, jaraco-functools, jaraco-classes, id, cffi, build, rich, requests-toolbelt, keyring, cryptography, twine, secretstorage
+    
+    Successfully installed build-1.6.1 certifi-2026.11.20 cffi-2.1.1 charset-normalizer-3.5.3 cryptography-51.0.1 docutils-0.23.2 id-1.6.1 idna-3.22 jaraco-classes-3.4.0 jaraco-context-6.1.2 jaraco-functools-4.6.0 jeepney-0.9.0 keyring-25.7.0 markdown-it-py-4.4.0 mdurl-0.1.2 more-itertools-11.2.1 nh3-0.3.8 packaging-26.4 pycparser-3.12 pygments-2.21.1 pyproject-hooks-1.3.3 readme-renderer-46.0 requests-2.34.2 requests-toolbelt-1.0.0 rfc3986-2.0.0 rich-15.0.0 secretstorage-3.5.0 setuptools-84.2.1 twine-7.0.0 urllib3-2.8.1 wheel-0.48.0
+Build sdist and wheel: status 0
+    adding 'cantus_agent-0.7.3.dist-info/RECORD'
+    removing build/bdist.macosx-11.0-arm64/wheel
+    Successfully built cantus_agent-0.7.3.tar.gz and cantus_agent-0.7.3-py3-none-any.whl
+Verify metadata with twine check --strict: status 0
+    Checking dist/cantus_agent-0.7.3-py3-none-any.whl: PASSED
+    Checking dist/cantus_agent-0.7.3.tar.gz: PASSED
+Note the hashes of the files: status 0
+    e290ac6b3833957c575e57e3eaaa0a0f6663d54ec5210d649104f7680b036da8  ./cantus_agent-0.7.3-py3-none-any.whl
+    e0aa445c5b35295da81b2b7d3b933624bc10c783bc2076333980b32df5a2ec59  ./cantus_agent-0.7.3.tar.gz
+    END_OF_SUMS
+Compare them with the hashes from the build: status 0
+    ./cantus_agent-0.7.3-py3-none-any.whl: OK
+    ./cantus_agent-0.7.3.tar.gz: OK
+
+Second run: the same 32 packages (31 and pip), every status 0. The hashes of the files differ between two builds.
+The wheel against that of 0.7.3 on PyPI, without RECORD: 102 files here, 102 on PyPI; only on one side: [] ; different: []
+
+The line of twine-upload.sh that reads the password, under set -u: without INPUT_PASSWORD 'unbound variable', with an empty one it goes on.
+
+Later commits up to 2f767eea change comments in release-tools.in, a test and the release checklist, not release.yml or the list of tools.

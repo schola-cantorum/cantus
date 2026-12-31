@@ -1,0 +1,25 @@
+commit: e4d69570c4692f008152eb2ccd756e87ba4d1dc0
+cantus.__file__: <env>/lib/python3.13/site-packages/cantus/__init__.py
+wheel: cantus_agent-0.7.0-py3-none-any.whl sha256 021c0c0b9a518877b3d8b67dd3fcd0d4aa48d92fdf2719c318619b7b45fe9bc4
+versions: Python 3.13.11, textual 8.2.8, httpx 0.29.0
+machine: macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40
+stray processes of earlier runs: []
+
+control         31 digit presses, slowest 0.06 s
+                request: start 1797994575.154 1 fast /introspection
+                ended 0.34 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:58479; auth none
+                server: <env>/bin/python server.py 58479 control.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 4 1 3 1 q
+                screens: control.1.txt to control.2.txt, control.presses.txt
+many-cells      20 digit presses, slowest 0.97 s
+                request: start 1797994584.318 6 many-cells /introspection
+                ended 0.66 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:58487; auth none
+                server: <env>/bin/python server.py 58487 many-cells.mode
+                keys: Tab Down 5 1 5 1 2 1 5 1 5 1 3 1 5 1 5 1 4 1 5 1 5 q
+                screens: many-cells.1.txt to many-cells.3.txt, many-cells.presses.txt
+
+Verdicts
+control         PASS
+many-cells      FAIL: tab 5 does not show ' hidden'

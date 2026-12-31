@@ -1,0 +1,148 @@
+commit v0.7.2-29-gd5fad633b, darwin, Python 3.13.14, textual 8.2.8, rich 14.2.0
+
+caught       row 1          the token is read at every request (8 failed, 15 deselected)
+             E AssertionError: assert (['c74f458ab2...a989157a8c0']) == (['fbc75e923b...58ab293ae4b'])
+caught       row 2          a missing token is looked for later (4 failed, 2 passed, 17 deselected)
+             E AssertionError: assert ['91a2b103271...b10327130861'] == [None, None, None]
+caught       row 3          the check reads the variable once more (1 failed, 1 passed, 21 deselected)
+             E + where 2 = len(['CANTUS_SERVE_BEARER_TOKEN', 'CANTUS_SERVE_BEARER_TOKEN'])
+caught       row 4          a bad token is told at the first request only (2 failed, 90 deselected)
+             E AssertionError: assert '╭───────────....client:360\n' == 'cantus tui: ...HTTP header\n'
+caught       row 5          one HTTP client for all requests (1 failed, 22 deselected)
+             E + where False = FetchResult(ok=False, data=None, error='ConnectError: [Errno 8] nodename nor servname provided, or not known', status=None).ok
+caught       row 6          an app reads the token when it is made (2 failed, 21 deselected)
+             E AssertionError: assert ({'made with this one'} == {'the first'}
+caught       row 7          the check of `timeout` comes after the token (1 failed, 56 deselected)
+             E AssertionError: Regex pattern did not match.
+caught       row 7          a `bool` is a `timeout` (1 failed, 11 passed, 45 deselected)
+             E Failed: DID NOT RAISE ValueError
+caught       row 8          the header is a plain dict (4 failed, 19 deselected)
+             E assert not ["{'Authorization': 'Bearer ~'}"]
+caught       row 9          the report has variables (3 failed, 89 deselected)
+             E AssertionError: a variable, or the URL
+caught       row 9          the same, for the app's own code (5 failed, 71 deselected)
+             E assert ('Traceback' in '╭───────────────────────────────────────────────────────────────────────────────── Traceback (most recent call last) ...────────────────────────
+caught       row 9          the message of the client has its URL (3 failed, 89 deselected)
+             E AssertionError: a variable, or the URL
+caught       row 10         the client lets the exception of the library out (1 failed, 91 deselected)
+             E assert '╭───────────...bebff5fc487\n' == '╭───────────...bf5a349135c\n'
+caught       row 11         our own drawing is told by its type (2 failed, 74 deselected)
+             E assert ('status 1\n'... the message') == ('status 1\n'...ow the token')
+caught       row 11         the line is broken at 80 columns (1 failed, 75 deselected)
+             E AssertionError: assert ('status 1\n'...ow the token') == ('status 1\n'...ow the token')
+caught       row 11, 12     a crash without a report ends with status 0 (4 failed, 72 deselected)
+             E AssertionError: assert ('status 0\n'...ow the token') == ('status 1\n'...ow the token')
+caught       row 12         the report is drawn at the end (2 failed, 74 deselected)
+             E AssertionError: assert ('status 1\n', '') == ('status 1\n'...ow the token')
+caught       row 12b        the report goes through an `exit()` of the subclass (1 failed, 75 deselected)
+             E + where '' = Ended(out='status 1\n', err='', canary='c4nd3399e866f99').err
+caught       row 13         an exception that draws itself is printed as it wants (1 failed, 2 passed, 73 deselected)
+             E AssertionError: assert ('Traceback' in 'THE DRAWING the message\n')
+caught       row 14         a CSS mistake has its message only (2 failed, 2 passed, 72 deselected)
+             E assert "Invalid value ('12') for the" in 'Traceback (most recent call last) ./... 406 self._require_parse = False StylesheetParseError: <textual.css.stylesheet.Styleshe
+caught       row 14         a CSS mistake goes to `panic()` directly (2 failed, 2 passed, 72 deselected)
+             E assert ('Traceback' in '\n╭─ Error at <unknown> in Tried.CSS:8:12 ───────────────────────────────────────────────────────────────────────────... \n\n CSS parsing failed
+caught       row 15         the report is of what Textual hands over (1 failed, 75 deselected)
+             E assert ('Traceback' in "WorkerFailed: Worker raised exception: ValueError('the message')\n")
+caught       row 17         only our report is let through (6 failed, 70 deselected)
+             E AssertionError: assert ('said by a subclass' in 'cantus tui: error: the app crashed, and the report was left out because it could show the token\n')
+caught       row 17         a message of `exit()` is not let through (2 failed, 74 deselected)
+             E AssertionError: assert ('said by a subclass' in 'cantus tui: error: the app crashed, and the report was left out because it could show the token\n')
+caught       row 17b        the caller is not looked at (4 failed, 72 deselected)
+             E AssertionError: assert ('a text of the program' in 'cantus tui: error: the app crashed, and the report was left out because it could show the token\ncantus tui: error: 
+caught       row 18         Textual's note is printed whole (1 failed, 75 deselected)
+             E AssertionError: assert 'NOTE: 1 of 2 errors shown.' in 'Traceback (most recent call last) ./...fails:41 ValueError: the message [b]NOTE:[/b] 1 of 2 errors shown. Run wi
+caught       row 19         an interrupt is caught in the app (1 failed, 75 deselected)
+             E AssertionError: assert ((0, 'status 7\n') == (0, 'status None\n')
+caught       row 20         variables are taken out by the console (2 failed, 74 deselected)
+             E assert ('Traceback' in '╭───────────────────────────────────────────────────────────────────────────────── Traceback (most recent call last) ...────────────────────────
+caught       row 21         an error of the console leaves (4 failed, 72 deselected)
+             E AssertionError: assert 'left run(): OSError 1\n' == 'status 1\n'
+caught       row 22         Textual's bookkeeping is skipped (5 failed, 150 deselected)
+             E Failed: DID NOT RAISE WorkerFailed
+caught       row 22         an earlier result is dropped (1 failed, 75 deselected)
+             E AssertionError: assert ('status 1 None\n' == 'status 1 a result\n'
+caught       row 23         the message is logged (1 failed, 75 deselected)
+             E assert ('QueuePane: ValueError' in "---\nloop=<_UnixSelectorEventLoop running=True closed=False debug=False>\nfeatures=frozenset()\nWriting logs to '/pri...>> Tried(tit
+caught       row 24         variables again, and no `_Kept` (1 failed, 91 deselected)
+             E AssertionError: assert ('Traceback' in 'cantus tui: error: the app crashed, and the report was left out because it could show the token\n')
+caught       row 25         the line has other words (1 failed, 36 deselected)
+             E AssertionError: docs/site/tui.md
+caught       row stage 6, 7 an exception that a program shows counts as a crash (1 failed, 75 deselected)
+             E AssertionError: assert (1 == 2)
+caught       row stage 6, 7 `log()` names our line (2 failed, 74 deselected)
+             E AssertionError: assert 'test_crash_report.py:523' in '[15:06:43] x _crash.py:96\n'
+caught       row stage 6, 7 a callback counts as Textual (1 failed, 1 passed, 74 deselected)
+             E At index 1 diff: 'cantus tui: error: the app crashed, and the report was left out because it could show the token\n' != 'said by a subclass\n'
+caught       row stage 6, 7 the function of a thread worker counts as Textual (1 failed, 1 passed, 74 deselected)
+             E At index 1 diff: 'cantus tui: error: the app crashed, and the report was left out because it could show the token\n' != 'said by a subclass\n'
+caught       row stage 6, 7 Rich between Textual and us hides Textual (1 failed, 2 passed, 73 deselected)
+             E AssertionError: assert (('c4n4ry' in '╭───────────────────── Traceback (most recent call last) ──────────────────────╮\n│ in show:4 ... │\n╰────────────────────────────
+caught       row stage 6, 7 `log()` is not guarded (1 failed, 2 passed, 73 deselected)
+             E AssertionError: assert (('c4n4ry' in '[15:06:45] x <string>:7\n ╭───────────── locals ──... │ \n ╰───────────────────────────────────╯ \n') is False)
+caught       row stage 6, 7 any words are taken for a note (2 failed, 74 deselected)
+             E AssertionError: assert 'c4n4ry' not in '\nNOTE: 1 o...ors shown.\n'
+caught       row stage 6, 7 a broken pipe is left to Rich (1 failed, 75 deselected)
+             E AssertionError: assert '' == 'status 1\n'
+caught       row stage 6, 7 `panic()` looks at who calls it (3 failed, 3 passed, 70 deselected)
+             E AssertionError: assert ('said by a subclass' in 'cantus tui: error: the app crashed, and the report was left out because it could show the token\n')
+caught       row stage 6, 7 the same, and a subclass passes an exception on (1 failed, 75 deselected)
+             E AssertionError: assert ('Traceback' in 'THE DRAWING the message\n')
+caught       row stage 6, 7 an error leaves `log()` (1 failed, 75 deselected)
+             E OSError: no room
+caught       row stage 6, 7 a crashed app starts again (1 failed, 75 deselected)
+             E + mounted again
+caught       row stage 6, 7 `panic()` without words lets all through (1 failed, 75 deselected)
+             E AssertionError: assert (True and 'of Textual' not in ['of Textual'])
+caught       row stage 6, 7 the drawing of a CSS mistake has colours (1 failed, 75 deselected)
+             E assert ('color: red; {' in "\x1b[1;31m Error in stylesheet:\x1b[0m\nset_styles:\x1b[1;92m1:13\x1b[0m\n\x1b[31m\x1b[0m\n\x1b[31m\x1b[0m \x1b[31m❱ ...m\x1b[32m'\x1b[0m\x1
+caught       row stage 6, 7 the drawing has no line numbers (8 failed, 4 passed, 64 deselected)
+             E assert 'Tried.CSS:8:5' in "Traceback (most recent call last) ./...lour: red; 9 } 10 Invalid CSS property 'colour'. Did you mean 'color'? CSS parsing failed: 1 error fou
+
+The same tests without a change:
+control      tests/tui/test_token_kept.py -k 'each_server_gets' (8 passed, 15 deselected)
+control      tests/tui/test_token_kept.py -k 'without_a_token' (6 passed, 17 deselected)
+control      tests/tui/test_token_kept.py -k 'what_was_checked' (2 passed, 21 deselected)
+control      tests/tui/test_crash.py -k 'one_line and main and token' (2 passed, 90 deselected)
+control      tests/tui/test_token_kept.py -k 'proxy_settings_are_read' (1 passed, 22 deselected)
+control      tests/tui/test_token_kept.py -k 'starts_to_run' (2 passed, 21 deselected)
+control      tests/tui/test_client_deadline.py -k 'blamed_before' (1 passed, 56 deselected)
+control      tests/tui/test_client_deadline.py -k 'timeout' (12 passed, 45 deselected)
+control      tests/tui/test_token_kept.py -k 'nothing_that_describes' (4 passed, 19 deselected)
+control      tests/tui/test_crash.py -k 'without_a_variable and sending' (3 passed, 89 deselected)
+control      tests/tui/test_crash_report.py -k 'the_place_and_no_variable' (5 passed, 71 deselected)
+control      tests/tui/test_crash.py -k 'depend_on_any_secret and sending' (1 passed, 91 deselected)
+control      tests/tui/test_crash_report.py -k 'textual_makes_is_left_out and past' (2 passed, 74 deselected)
+control      tests/tui/test_crash_report.py -k '80_columns' (1 passed, 75 deselected)
+control      tests/tui/test_crash_report.py -k 'cannot_be_made' (4 passed, 72 deselected)
+control      tests/tui/test_crash_report.py -k 'cannot_be_made and notes' (2 passed, 74 deselected)
+control      tests/tui/test_crash_report.py -k 'overrides_exit and app' (1 passed, 75 deselected)
+control      tests/tui/test_crash_report.py -k 'draws_itself' (3 passed, 73 deselected)
+control      tests/tui/test_crash_report.py -k 'mistake_in_css and value and CSS' (4 passed, 72 deselected)
+control      tests/tui/test_crash_report.py -k 'the_place_and_no_variable and refresh' (1 passed, 75 deselected)
+control      tests/tui/test_crash_report.py -k 'subclass_says and panic' (6 passed, 70 deselected)
+control      tests/tui/test_crash_report.py -k 'subclass_says and exit' (2 passed, 74 deselected)
+control      tests/tui/test_crash_report.py -k 'prints_there_itself' (4 passed, 72 deselected)
+control      tests/tui/test_crash_report.py -k 'are_counted' (1 passed, 75 deselected)
+control      tests/tui/test_crash_report.py -k 'interrupt_from_outside' (1 passed, 75 deselected)
+control      tests/tui/test_crash_report.py -k 'plain_console' (2 passed, 74 deselected)
+control      tests/tui/test_crash_report.py -k 'takes_nothing' (4 passed, 72 deselected)
+control      tests/tui/test_background.py -k 'crash_is_still_a_crash' (5 passed, 150 deselected)
+control      tests/tui/test_crash_report.py -k 'result_from_before' (1 passed, 75 deselected)
+control      tests/tui/test_crash_report.py -k 'log_has_the_type' (1 passed, 75 deselected)
+control      tests/tui/test_crash.py -k 'cannot_be_printed' (1 passed, 91 deselected)
+control      tests/docs/test_tui_page.py -k 'in_place_of_a_report' (1 passed, 36 deselected)
+control      tests/tui/test_crash_report.py -k 'is_no_crash' (1 passed, 75 deselected)
+control      tests/tui/test_crash_report.py -k 'its_own_line' (2 passed, 74 deselected)
+control      tests/tui/test_crash_report.py -k 'callback_of_textual' (2 passed, 74 deselected)
+control      tests/tui/test_crash_report.py -k 'no_method_of_the_console' (3 passed, 73 deselected)
+control      tests/tui/test_crash_report.py -k 'numbers_of_a_note' (2 passed, 74 deselected)
+control      tests/tui/test_crash_report.py -k 'nobody_reads' (1 passed, 75 deselected)
+control      tests/tui/test_crash_report.py -k 'passes_a_panic' (1 passed, 75 deselected)
+control      tests/tui/test_crash_report.py -k 'place_of_a_log' (1 passed, 75 deselected)
+control      tests/tui/test_crash_report.py -k 'start_again' (1 passed, 75 deselected)
+control      tests/tui/test_crash_report.py -k 'without_words' (1 passed, 75 deselected)
+control      tests/tui/test_crash_report.py -k 'no_colour_code' (1 passed, 75 deselected)
+control      tests/tui/test_crash_report.py -k 'mistake_in_css and CSS' (12 passed, 64 deselected)
+
+49 of 49 caught, 44 of 44 controls pass

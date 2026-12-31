@@ -61,7 +61,7 @@ prepare the environment (mirroring model weights, pinning notebooks). Operators 
 **Out of scope.** Course syllabus, slides, exercises and the assessment platform live outside this
 repository. Multi-tenant serving and teacher dashboards are deferred.
 
-**Status.** v0.7.0 is on PyPI. Round 0 is satisfied by the existing codebase (ADR-0010).
+**Status.** v0.7.3 is on PyPI. Round 0 is satisfied by the existing codebase (ADR-0010).
 
 **Gate (product work):** satisfied. The Charter was filled in on 2026-11-10 and round 0 is the
 existing codebase ([ADR-0010](docs/adr/0010-existing-codebase-satisfies-round-zero.md)); no walking
@@ -97,8 +97,9 @@ before the harness-agile migration ([ADR-0010](docs/adr/0010-existing-codebase-s
 Stage detail, gates, exceptions, and the epic close-out: **[docs/agents/workflow.md](docs/agents/workflow.md)**.
 
 **Lightweight path (cantus).** A change that alters neither the runtime behaviour of `cantus/` nor
-its public API may skip stages 2, 3 and 7; changes to workflows, dependencies or guard scripts still
-get stage 7. Tickets live in `.proj.tickets/0000-maintenance/`. Criteria:
+its public API may skip stages 2, 3 and 7; changes to workflows, dependencies, guard scripts, or
+what agents can run or approve still get stage 7 (the criteria have the list). Tickets live in
+`.proj.tickets/0000-maintenance/`. Criteria:
 [workflow.md](docs/agents/workflow.md#lightweight-path-cantus-override),
 [ADR-0012](docs/adr/0012-lightweight-path.md).
 
@@ -115,13 +116,17 @@ upstream examples; use the existing configuration without asking to set it up ag
    In cantus an epic's spec, traceability, review records and tickets land first on
    `specs/<NNNN-epic-slug>` (see [workflow.md](docs/agents/workflow.md#stage-4--break-into-tickets)).
    Ticket ids are global, sequential, and permanent — branch names depend on them never changing.
+   What else a ticket branch may carry: [workflow.md](docs/agents/workflow.md#stage-9--land-it), "One branch, one ticket".
 2. **Two tables gate a ticket's tests.** A **test plan table** before the first test is written, which
-   the user approves; a **coverage report table** when the ticket closes. Between them, `/tdd` governs
-   the loop: one seam, one test, one minimal implementation per cycle.
+   the user approves, or another session where the user has delegated that, within the limits of
+   [workflow.md](docs/agents/workflow.md#stage-5--implement); a **coverage report table** when the ticket closes. Between them, `/tdd` governs
+   the loop: for R rows, one seam, one test, one minimal implementation per cycle. Row kinds and their evidence:
+   [workflow.md](docs/agents/workflow.md#stage-5--implement).
 3. **Adversarial review runs a frozen prompt in fresh contexts.** Each axis in each round uses a new
    reviewer conversation without the parent transcript. Round 2 replays round 1's prompt verbatim; only the
    spec version changes. Two rounds is the ceiling. P0 findings surviving round 2 mean the epic is
-   too large: split it and restart at stage 1.
+   too large: split it and restart at stage 1. The softer size signals (P1 count at stage 3, ticket
+   count at stage 4) are in [workflow.md](docs/agents/workflow.md).
 4. **Verify against the surface that actually runs the behaviour.** `/agent-browser` drives
    Chrome/Chromium and Electron over CDP, so it verifies browser-reachable surfaces only. Any other
    surface — a native client, a daemon, a CLI, a game server — needs a harness this project supplies.
@@ -133,7 +138,11 @@ upstream examples; use the existing configuration without asking to set it up ag
 6. **Landing needs the user's go-ahead (cantus).** Agents may commit on a ticket branch or on an epic's
    `specs/<NNNN-epic-slug>` branch. Merging into
    `main` (a PR merge or a local merge) happens only when the user approves that specific change;
-   earlier approvals do not carry over. See [ADR-0014](docs/adr/0014-commit-and-landing-authority.md).
+   earlier approvals do not carry over. The approval names the PR (or branch) and its head
+   commit, in the question or in the answer. The session that merges reads both at their source, not in a
+   relayed quote, and asks the user when it cannot or when the head has changed. See
+   [ADR-0014](docs/adr/0014-commit-and-landing-authority.md).
+   Automated CI fixing on a ticket PR has limits: [workflow.md](docs/agents/workflow.md#stage-9--land-it).
 
 ## Language
 
@@ -154,7 +163,8 @@ Document language and bilingual sync rules: [docs/agents/language.md](docs/agent
     review/prompt.md              the frozen adversarial-review prompt
     review/round-N.md             findings, graded P0 / P1 / P2
     reports/*.html                standalone evidence reports
-  _reports/*.html                 project-level reports
+    reports/T-NNNN/               a ticket's approved test plan and stage-6 dispositions
+  _reports/                       project-level reports and committee records
 .proj.handoffs/                   session handoffs; local only, gitignored
 .proj.tickets/
   NNNN-<epic-slug>/
@@ -180,16 +190,17 @@ PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest -q   # CLI tests spawn `c
 .venv/bin/ruff check .
 .venv/bin/mypy cantus
 bash scripts/check_no_dev_paths.sh
-python3 scripts/verify-project.py   # collaboration structure; needs Python 3.11+
+<path of a Python 3.11 or later> scripts/verify-project.py   # collaboration structure
 npm run docs:build                  # VitePress documentation site
 ```
 
 Run Python from the repository root with `.venv/bin/python`: a bare `python -c` there can import
-the local `cantus/` source instead of the installed package.
+the local `cantus/` source instead of the installed package. `python` and `python3` can be shell aliases
+(for example of `uv run`, which makes an environment of its own), so call an interpreter by its path.
 
 ## Reference
 
-- **[docs/agents/workflow.md](docs/agents/workflow.md)** — the nine stages in full: entry conditions, gates, the walking-skeleton exemption, epic close-out, branching and landing.
+- **[docs/agents/workflow.md](docs/agents/workflow.md)** — the nine stages in full: entry conditions, gates, the walking-skeleton exemption, epic close-out, the committee, branching and landing.
 - **[docs/agents/issue-tracker.md](docs/agents/issue-tracker.md)** — where specs and tickets live, ticket frontmatter, the six status views, how blocking is derived.
 - **[docs/agents/review.md](docs/agents/review.md)** — the four adversarial-review axes, P0/P1/P2 grading, and the two-stage security review.
 - **[docs/agents/language.md](docs/agents/language.md)** — which documents are English, which are Traditional Chinese, and how the bilingual spec stays in sync.

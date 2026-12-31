@@ -1,7 +1,8 @@
 # Cantus Documentation
 
 A table of contents for everything under `docs/`. New here? Start with the
-[Overview](site/overview.md), then the [Quickstart](site/quickstart.md).
+[Overview](site/overview.md), then the
+[model API quickstart](site/quickstart-providers.md).
 
 > The polished, bilingual reading experience is the **VitePress site** under
 > [`site/`](site/) (build with `npm run docs:build`; the `docs.yml` workflow
@@ -14,16 +15,16 @@ A table of contents for everything under `docs/`. New here? Start with the
 ## Getting started
 
 - [Overview](site/overview.md) — architecture and design philosophy
-- [Quickstart](site/quickstart.md) — from zero to first agent in 10 minutes
 - [Desktop quickstart](site/quickstart-desktop.md) — API-key-backed walkthrough for Windows / macOS / Linux (a plain copy also lives at [quickstart-desktop.md](quickstart-desktop.md))
 - [Quickstart: model APIs](site/quickstart-providers.md) — the same agent on each of the eight providers, hosted and local
 - [Quickstart: build an agent](site/quickstart-agent.md) — tools, identity, guardrail and memory, one piece at a time, with no API key
 - [Model providers](site/model-providers.md) — reference for the eight `load_chat_model` prefixes
+- [Colab quickstart](site/quickstart.md) — Colab support is paused; the page says what that means
 
 ## Core concepts
 
 - [Agent](site/core/agent.md) — the agent runtime loop
-- [Event stream](site/core/event-stream.md) — actions, observations, and persistence
+- [Event stream](site/core/event-stream.md) — actions, observations, and replay
 - [Inspector](site/core/inspector.md) — read-only runtime introspection
 
 ## Protocols
@@ -61,7 +62,7 @@ A table of contents for everything under `docs/`. New here? Start with the
 The [changelog](../CHANGELOG.md) is also published on the site as [`site/changelog.md`](site/changelog.md), which includes the root file rather than copying it.
 
 Per-version migration guides live in [`migrations/`](migrations/). Most recent:
-[v0.6.0 → v0.7.0](migrations/MIGRATION_v0.6.0_to_v0.7.0.md).
+[v0.7.2 → v0.7.3](migrations/MIGRATION_v0.7.2_to_v0.7.3.md).
 
 ## Decisions and release process
 

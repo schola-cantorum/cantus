@@ -394,7 +394,7 @@ async def test_matrix_w17_update_skills(tmp_path, statement):
             module.call(pane, rows)
         records = cantus_records(caught)
         _assert_five(records, caught, [EXPECTED["W17"]], path, 2)
-        assert tuple(pane.get_row_at(0)) == ("echo", "echo back", "text", "active")
+        assert tuple(map(str, pane.get_row_at(0))) == ("echo", "echo back", "text", "active")
 
 
 # --- row 7: W18 --------------------------------------------------------------------------

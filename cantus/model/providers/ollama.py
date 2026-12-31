@@ -18,9 +18,9 @@ openai exception types propagate unchanged so callers can distinguish
 "auth misconfigured" (``openai.AuthenticationError``).
 
 Because the runtime SDK is ``openai``, there is intentionally NO
-``cantus[ollama]`` extras dependency closure beyond a documentary alias;
-install via ``pip install cantus[openai]`` (or the documentary
-``pip install cantus[ollama]`` alias, which resolves to the same set).
+``cantus-agent[ollama]`` extras dependency closure beyond a documentary alias;
+install via ``pip install "cantus-agent[openai]"`` (or the documentary
+``pip install "cantus-agent[ollama]"`` alias, which resolves to the same set).
 """
 
 from __future__ import annotations

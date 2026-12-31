@@ -1,0 +1,216 @@
+--- a/cantus/serve/channels/_realtime.py
++++ b/cantus/serve/channels/_realtime.py
+@@ -23,6 +23,7 @@
+ import json
+ import logging
+ from enum import IntEnum
++from time import monotonic
+ from typing import TYPE_CHECKING, Any, Final
+ 
+ import websockets
+@@ -54,6 +55,8 @@
+ 
+ _DEFAULT_GATEWAY_URL: Final[str] = "wss://gateway.discord.gg/?v=10&encoding=json"
+ _MAX_BACKOFF_SECONDS: Final[float] = 60.0
++_MAX_IDENTIFY_SPACING_SECONDS: Final[float] = 120.0
++_MAX_BACKOFF_EXPONENT: Final[int] = 7  # 2 ** 7 = 128, above both limits
+ _DEFAULT_MAX_IDENTIFY_FAILURES: Final[int] = 10
+ # Discord publishes ~41250ms in practice. The 100..120000 ms window guards
+ # against (a) malicious / corrupted HELLO frames driving CPU thrashing at
+@@ -67,6 +70,36 @@
+     """Discord rejected our IDENTIFY (op 9 with d == False after op 2)."""
+ 
+ 
++_STOPPED = "Discord bot stopped: "
++_LOGS_IN_AGAIN = (
++    "Discord Gateway: there is no session to continue, so the bot logs in again. If this keeps "
++    "happening, make sure that no other program uses this bot token."
++)
++_RESTART = " The rest of cantus keeps running. "
++_CLOSE_CODES_THAT_STOP: Final[dict[int, str]] = {
++    4004: "Discord refused the bot token (close code 4004)."
++    + _RESTART
++    + "On the Bot tab of the Discord Developer Portal, press Reset Token, put the new token where you "
++    "set the old one (CANTUS_SERVE_CHANNEL_DISCORD_BOT_TOKEN or bot_token=), then restart cantus.",
++    4010: "Discord does not accept how cantus connects (close code 4010)."
++    + _RESTART
++    + "Upgrade cantus-agent, then restart cantus.",
++    4011: "the bot is in more Discord servers than one connection may serve (close code 4011)."
++    + _RESTART
++    + "Remove the bot from some of them, then restart cantus.",
++    4012: "Discord does not accept how cantus connects (close code 4012)."
++    + _RESTART
++    + "Upgrade cantus-agent, then restart cantus.",
++    4013: "the intents value is not valid (close code 4013)."
++    + _RESTART
++    + "Correct intents= of DiscordRealtimeChannel, then restart cantus.",
++    4014: "the bot asks for an intent that is not enabled for it (close code 4014)."
++    + _RESTART
++    + "On the Bot tab of the Discord Developer Portal, turn on MESSAGE CONTENT INTENT, and any other "
++    "privileged intent you ask for, then restart cantus.",
++}
++
++
+ class _ResumableError(Exception):
+     """Session dropped in a way that can be retried with backoff.
+ 
+@@ -111,6 +144,9 @@
+         self._stop_event = asyncio.Event()
+         self._started = False
+         self._ws: ClientConnection | None = None
++        self._ready = False
++        self._identify_failures = 0
++        self._last_identify_at: float | None = None
+         self._heartbeat_acked: bool = True
+         self._heartbeat_interval_ms: float = 0.0
+         self.last_error: BaseException | None = None
+@@ -137,12 +173,10 @@
+         self._started = True
+ 
+         attempts = 0
+-        identify_failures = 0
+ 
+         while not self._stop_event.is_set():
+             if attempts > 0:
+-                backoff = min(_MAX_BACKOFF_SECONDS, float(2 ** (attempts - 1)))
+-                await self._backoff_sleep(backoff)
++                await self._backoff_sleep(self._reconnect_delay(attempts))
+                 if self._stop_event.is_set():
+                     return
+ 
+@@ -152,35 +186,63 @@
+                     intents=intents,
+                     on_event=on_event,
+                 )
+-                # Clean session end (stop() or remote 1000 close) — reset.
+-                attempts = 0
+-                identify_failures = 0
+             except _IdentifyRejectedError as exc:
+-                identify_failures += 1
++                self._identify_failures += 1
+                 self.last_error = exc
+                 logger.warning(
+                     "Discord Gateway IDENTIFY rejected (%d/%d)",
+-                    identify_failures,
++                    self._identify_failures,
+                     self._max_identify_failures,
+                 )
+-                if identify_failures >= self._max_identify_failures:
+-                    logger.warning(
+-                        "Discord Gateway: %d consecutive IDENTIFY rejections — "
+-                        "stopping reconnect loop",
+-                        identify_failures,
++                if self._identify_failures >= self._max_identify_failures:
++                    logger.error(
++                        "%sDiscord refused the login %d times in a row (op 9).%s"
++                        "Wait about ten minutes, make sure that no other program uses this bot token, "
++                        "then restart cantus.",
++                        _STOPPED,
++                        self._identify_failures,
++                        _RESTART,
+                     )
+                     return
+                 attempts += 1
+             except _ResumableError as exc:
+                 self.last_error = exc
+                 logger.info("Discord Gateway resumable error: %s", exc)
++                if not self._can_resume() and not self._stop_event.is_set():
++                    logger.warning(_LOGS_IN_AGAIN)
+                 attempts += 1
+             except asyncio.CancelledError:
+                 raise
+             except Exception as exc:  # noqa: BLE001 — defensive: never crash lifespan
+                 self.last_error = exc
++                rcvd = (
++                    exc.rcvd
++                    if isinstance(exc, websockets.exceptions.ConnectionClosed)
++                    else None
++                )
++                code = rcvd.code if rcvd is not None else None
++                if code in _CLOSE_CODES_THAT_STOP:
++                    logger.error(_STOPPED + _CLOSE_CODES_THAT_STOP[code])
++                    return
++                if code in (4007, 4009):
++                    self._forget_session()
+                 logger.warning("Discord Gateway unexpected error: %s", exc)
+                 attempts += 1
++
++    def _can_resume(self) -> bool:
++        return self._session_id is not None and self._seq is not None
++
++    def _forget_session(self) -> None:
++        self._session_id = None
++        self._seq = None
++
++    def _reconnect_delay(self, attempts: int) -> float:
++        growth = float(2 ** min(attempts - 1, _MAX_BACKOFF_EXPONENT))
++        delay = min(_MAX_BACKOFF_SECONDS, growth)
++        if not self._can_resume() and self._last_identify_at is not None:
++            spacing = min(_MAX_IDENTIFY_SPACING_SECONDS, growth)
++            delay = max(delay, spacing - (monotonic() - self._last_identify_at))
++        return delay
+ 
+     async def _backoff_sleep(self, delay: float) -> None:
+         """Reconnect-backoff wait.
+@@ -215,6 +277,7 @@
+         """One WebSocket session — HELLO, IDENTIFY/RESUME, heartbeat, dispatch."""
+ 
+         heartbeat_task: asyncio.Task[None] | None = None
++        self._ready = False
+ 
+         async with connect(self._gateway_url) as ws:
+             self._ws = ws
+@@ -242,7 +305,7 @@
+                 heartbeat_task = asyncio.create_task(self._heartbeat_loop(ws))
+ 
+                 # Decide RESUME vs fresh IDENTIFY.
+-                resuming = self._session_id is not None and self._seq is not None
++                resuming = self._can_resume()
+                 if resuming:
+                     await _send_frame(
+                         ws,
+@@ -256,6 +319,7 @@
+                         },
+                     )
+                 else:
++                    self._last_identify_at = monotonic()
+                     await _send_frame(
+                         ws,
+                         {
+@@ -282,9 +346,7 @@
+                         self._heartbeat_acked = True
+                     elif op == Opcode.HEARTBEAT:
+                         # Discord requested an immediate heartbeat.
+-                        await _send_frame(
+-                            ws, {"op": Opcode.HEARTBEAT, "d": self._seq}
+-                        )
++                        await _send_frame(ws, {"op": Opcode.HEARTBEAT, "d": self._seq})
+                     elif op == Opcode.RECONNECT:
+                         # Discord told us to reconnect; keep session.
+                         raise _ResumableError("server requested reconnect (op 7)")
+@@ -293,10 +355,14 @@
+                         # d == True → may retry; treat as resumable.
+                         d = frame.get("d")
+                         if d is False:
++                            if self._ready:
++                                self._forget_session()
++                                raise _ResumableError(
++                                    "session ended by Discord (op 9 d=false)"
++                                )
+                             if resuming:
+                                 # Drop session so the next attempt sends IDENTIFY.
+-                                self._session_id = None
+-                                self._seq = None
++                                self._forget_session()
+                                 raise _ResumableError(
+                                     "RESUME rejected, will re-IDENTIFY"
+                                 )
+@@ -349,6 +415,8 @@
+             self._seq = s
+         # READY carries the session_id we need for future RESUME attempts.
+         if frame.get("t") == "READY":
++            self._ready = True
++            self._identify_failures = 0
+             data = frame.get("d", {})
+             sid = data.get("session_id") if isinstance(data, dict) else None
+             if isinstance(sid, str):

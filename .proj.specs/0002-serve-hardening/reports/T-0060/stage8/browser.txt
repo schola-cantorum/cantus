@@ -1,0 +1,29 @@
+Claude desktop's built-in browser, Chrome/156.0.8078.129, macOS, 2026-12-23. page/attacker.html on http://localhost:58284 (another port, so
+another origin); real cantus serve, auth bearer, root mount, one per build. Ticket wheel of 1574426, main wheel of 970c999.
+
+== ticket: text of the page
+POST /bot/run: sent, answer opaque
+POST /channels/run: sent, answer opaque
+WS /bot/ws: refused
+WS /channels/ws: refused
+done
+-- ticket: handlers that ran (ran.txt)
+(none)
+-- ticket: refusal records
+refused origin: POST "/bot/run" origin="http://localhost:58284" ...
+refused origin: POST "/channels/run" origin="http://localhost:58284" ...
+refused origin: WEBSOCKET "/bot/ws" origin="http://localhost:58284" ...
+refused origin: WEBSOCKET "/channels/ws" origin="http://localhost:58284" ...
+
+== main: text of the page
+POST /bot/run: sent, answer opaque
+POST /channels/run: sent, answer opaque
+WS /bot/ws: refused
+WS /channels/ws: page read: answer from /channels/ws
+done
+-- main: handlers that ran (ran.txt)
+POST /channels/run
+WS /channels/ws
+-- main: refusal records
+refused origin: POST "/bot/run" origin="http://localhost:58284" ...
+refused origin: WEBSOCKET "/bot/ws" origin="http://localhost:58284" ...

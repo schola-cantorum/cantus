@@ -1,6 +1,6 @@
 # Cookbook：常見的組合範式
 
-這一頁把 cantus 各個零件在真實任務裡常見的搭配方式整理起來。每個 recipe 都附了程式碼，你可以直接貼進 Colab cell 就跑得起來。
+這一頁把 cantus 各個零件在真實任務裡常見的搭配方式整理起來。每個 recipe 都附了程式碼，你可以直接貼進 Python 檔或 notebook cell 就跑得起來。
 
 進到 recipe 之前先快速建立一個座標。cantus 只有兩種 protocol kind：**Tool** 是 agent 可以呼叫的東西，**Memory** 則是有狀態的，所以只能用 class 形式寫。`analyzer` 和 `validator` 不是 protocol kind，它們是 **hook helper**，以 `pre_hook` 或 `post_hook` 的身分掛在某個 Tool 上。多步驟的組合則住在 `cantus.workflows`，它給你五個純 Python 的 building block：`PromptChain`、`Router`、`Parallel`、`OrchestratorWorker`、`EvaluatorOptimizer`。
 

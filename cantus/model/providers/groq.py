@@ -3,7 +3,7 @@
 Groq's `client.chat.completions.create` exposes an OpenAI-compatible wire
 shape, so this adapter directly reuses `to_openai_messages` /
 `from_openai_response` from `_translate.py` — there is intentionally NO
-`to_groq_messages`. SDK pin (`groq>=0.11,<1`) gives a per-cassette
+`to_groq_messages`. SDK pin (`groq>=0.13,<1`) gives a per-cassette
 re-recording cadence as Groq evolves the tool-use schema.
 """
 

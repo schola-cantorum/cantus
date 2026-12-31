@@ -4,7 +4,7 @@
 
 A tool is a single action the agent can call mid-reasoning: query a database, send an HTTP request, solve an equation. Turn a function into a tool when you want the model to call it directly. Keep internal helpers as plain functions and the model never sees them.
 
-An agent sees only the tools you give it: `Agent(model, tools=[...])`. It serializes each tool's `spec_for_llm()` output into the system prompt so the model knows which tools it can choose from. Tool arguments are modeled with Pydantic. When an agent calls a tool, `validate_args()` checks their types once before the call runs; calling the tool yourself, from a workflow, or through `cantus serve` runs it directly, without that check and without the tool's hooks.
+An agent sees only the tools you give it: `Agent(model, tools=[...])`. It serializes each tool's `spec_for_llm()` output into the prompt so the model knows which tools it can choose from. Tool arguments are modeled with Pydantic. When an agent calls a tool, `validate_args()` checks their types once before the call runs; calling the tool yourself, from a workflow, or through `cantus serve` runs it directly, without that check and without the tool's hooks.
 
 ## Three ways to write it (same `search_book`)
 
@@ -188,7 +188,7 @@ cantus 0.7.0 renames Skill to Tool. During the alias period most old names keep 
 | `GET /skills` | `GET /tools` |
 | `GET /introspection/skills` | `GET /introspection/tools` |
 
-A legacy route has the same handler, authentication, status codes and body as its primary route. OpenAPI marks it deprecated, and its responses carry two extra headers: `Deprecation: @1794441600` and `Link: <https://github.com/schola-cantorum/cantus/blob/v0.7.0/docs/migrations/MIGRATION_v0.6.0_to_v0.7.0.md>; rel="deprecation"; type="text/markdown"`. The first request to each legacy route template (for example `/skills/{name}`, shared by every tool) in one `serve()` application logs one WARNING record on the `cantus.serve` logger. `GET /introspection` returns the tool list twice, under `tools` and under `skills`; `gated_routes` in the permissions snapshot lists both route families when authentication applies. Both `tools` and `skills` are reserved dashboard names, so no tool may use either.
+A legacy route has the same handler, authentication, status codes and body as its primary route. OpenAPI marks it deprecated, and the route's responses carry two extra headers (a request that [the server's checks](./serve.md#local-and-remote-requests) refuse gets neither): `Deprecation: @1794441600` and `Link: <https://github.com/schola-cantorum/cantus/blob/v0.7.0/docs/migrations/MIGRATION_v0.6.0_to_v0.7.0.md>; rel="deprecation"; type="text/markdown"`. The first request to each legacy route template (for example `/skills/{name}`, shared by every tool) in one `serve()` application logs one WARNING record on the `cantus.serve` logger. `GET /introspection` returns the tool list twice, under `tools` and under `skills`; `gated_routes` in the permissions snapshot lists both route families when authentication applies. Both `tools` and `skills` are reserved dashboard names, so no tool may use either.
 
 **For operators.** A reverse proxy, tunnel, WAF rule or deny-list written for `/skills` paths no longer covers every tool route. Extend it to `/tools`, `/tools/*` and `/introspection/tools`. The other way round, during the alias period a rule written for the `/tools` paths must also cover the legacy paths above, which still answer.
 

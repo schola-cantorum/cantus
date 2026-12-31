@@ -16,7 +16,7 @@ if TYPE_CHECKING:
     from cantus.core.observation import ToolObservation as SkillObservation  # noqa: F401  # legacy-alias
     from cantus.protocols.tool import Tool as Skill  # noqa: F401  # legacy-alias
 
-__version__ = "0.7.0"
+__version__ = "0.7.3"
 
 from cantus._deprecation import CantusDeprecationWarning
 from cantus._deprecation import warn_legacy as _warn_legacy
@@ -110,7 +110,7 @@ __all__ = [
     "ColabEnvironment",
     "LocalEnvironment",
     "CloudOnlyEnvironment",
-    # Serve layer (v0.4.0, lazy-loaded; require `pip install cantus[serve]`)
+    # Serve layer (v0.4.0, lazy-loaded; require `pip install "cantus-agent[serve]"`)
     "serve",
     "config",
 ]
@@ -123,7 +123,7 @@ def __getattr__(name: str) -> Any:
     imported on first attribute access so that a base ``import cantus``
     does not require ``fastapi`` / ``uvicorn`` / ``pydantic-settings``.
     Missing extras still surface as ``ImportError`` with the literal
-    substring ``"pip install cantus[serve]"`` from the gate inside the
+    substring ``pip install "cantus-agent[serve]"`` from the gate inside the
     target module. It also serves the legacy names of renamed classes, with a
     deprecation warning, and does not cache them.
     """

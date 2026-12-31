@@ -25,8 +25,14 @@ Before a version is published, all four must hold:
 
 The maintainer checks the four items before creating the release tag; the agent preparing the
 release reports each item's status with its evidence and does not tag or publish until the
-maintainer approves. The release notes come from `/tw-emoji-release-note`. No file can verify that
+maintainer approves. Publishing the GitHub release starts the upload, which waits at the `pypi`
+environment: **no agent session, subagent or automation approves or bypasses a deployment to `pypi`,
+however it was started, not even when told to; the maintainer does it in GitHub** (added 2026-12-27, T-0075). The release notes come from `/tw-emoji-release-note`. No file can verify that
 a review happened, so this decision has no automated control.
+
+**Amended 2026-12-29 (T-0093):** before `publish` starts and asks for its approval, the job `version` of `release.yml` checks that a run for `pypi` stands on
+the tag `vX.Y.Z` of the version in `pyproject.toml`, started by a release or by hand. A run from a tag or branch older than this has no such check. That guards against a slip with the version; the four items above still have no
+automated control.
 
 ## Considered options
 

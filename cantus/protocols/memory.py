@@ -24,6 +24,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Literal
 
+from cantus._install_hint import install_command
+
 _ALLOWED_TURN_TYPES = ("user", "assistant")
 
 
@@ -113,7 +115,7 @@ class BM25Memory(Memory):
         except ImportError as exc:
             raise RuntimeError(
                 "BM25Memory requires the `rank-bm25` package. "
-                "Install with: pip install 'cantus[memory]'"
+                f"Install with: {install_command('memory')}"
             ) from exc
         if self._index is None:
             tokenized = [_tokenize(t.user + " " + t.assistant) for t in self._turns]
@@ -144,7 +146,7 @@ class EmbeddingMemory(Memory):
             except ImportError as exc:
                 raise RuntimeError(
                     "EmbeddingMemory requires `sentence-transformers`. "
-                    "Install with: pip install 'cantus[memory]'"
+                    f"Install with: {install_command('memory')}"
                 ) from exc
             self._model = SentenceTransformer(self.model_name)
         return self._model

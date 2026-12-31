@@ -1,0 +1,397 @@
+# T-0061 raw measurements, 2026-12-23. Every credential is a throwaway value.
+# main = wheel built from 970c999; v070 = cantus-agent 0.7.0 from PyPI; socksio = main plus httpx[socks].
+# macOS 27.2.1, one user account, curl 8.7.1. Scripts: tui_cases.py (pty), http_cases.py, floor.py, extra_cases.py,
+# all beside this file with .txt added. http_cases.py calls curl with --noproxy '*'; extra_cases.py does not.
+# To rerun: a harness venv with pyte, a cantus venv passed as the first argument (tabs_cases.py and http_cases.py run
+# with that venv's own python), an ev/ folder beside the scripts, and for extra_cases.py a self-signed ev/t.crt, ev/t.key.
+# floor.py measures the version floor of the channel pages, reported to the coordinating session, not used by this ticket's text.
+# extra_cases.py ran in venvs holding sitecustomize.py, which stands in for a macOS system HTTP proxy.
+
+main 0.7.0 site-packages/cantus/__init__.py 0.29.0 8.2.8 3.13.11
+v070 0.7.0 site-packages/cantus/__init__.py 0.29.0 8.2.8 3.13.11
+
+## tui-main
+main noproxy-env exit 0  up | proxy cred False | server req 12 | set()
+main http_proxy exit 0  up | proxy cred True | server req 0 | set()
+main http_proxy-lower exit 0  up | proxy cred True | server req 0 | set()
+main all_proxy exit 0  up | proxy cred True | server req 0 | set()
+main https_proxy-only exit 0  up | proxy cred False | server req 12 | set()
+main http_proxy-apikey exit 0  up | proxy cred True | server req 0 | set()
+main http_proxy-localhost exit 0  up | proxy cred True | server req 0 | set()
+main no_proxy-localhost exit 0  up | proxy cred True | server req 0 | set()
+main no_proxy-127 exit 0  up | proxy cred False | server req 14 | set()
+main no_proxy-both exit 0  up | proxy cred False | server req 14 | set()
+main no_proxy-127-url-localhost exit 0  up | proxy cred True | server req 0 | set()
+main no_proxy-localhost-url-localhost exit 0  up | proxy cred False | server req 14 | set()
+main crash-socks-bearer exit 0  crashed | proxy cred False | server req 0 | {'token', 'server_addr', 'server_port'}
+main crash-socks-apikey exit 0  crashed | proxy cred False | server req 0 | {'api_key', 'server_addr', 'server_port'}
+main crash-socks-none exit 0  crashed | proxy cred False | server req 0 | {'server_addr', 'server_port'}
+main crash-socks4-none exit 0  crashed | proxy cred False | server req 0 | {'server_addr', 'server_port'}
+main crash-badport-none exit 0  crashed | proxy cred False | server req 0 | {'server_port', 'server_addr', 'proxy_password'}
+main crash-noproxyval-none exit 0  crashed | proxy cred False | server req 0 | {'server_addr', 'server_port'}
+main crash-cert-none exit 0  crashed | proxy cred False | server req 0 | {'server_addr', 'server_port'}
+main echo401-bearer exit 0  up | proxy cred False | server req 14 | {'token'}
+main echo401-apikey exit 0  up | proxy cred False | server req 14 | {'api_key'}
+main echoversion-bearer exit 0  up | proxy cred False | server req 14 | {'token'}
+main echoversion-apikey exit 0  up | proxy cred False | server req 14 | {'api_key'}
+
+## tui-v070
+v070 noproxy-env exit 0  up | proxy cred False | server req 12 | set()
+v070 http_proxy exit 0  up | proxy cred True | server req 0 | set()
+v070 http_proxy-lower exit 0  up | proxy cred True | server req 0 | set()
+v070 all_proxy exit 0  up | proxy cred True | server req 0 | set()
+v070 https_proxy-only exit 0  up | proxy cred False | server req 12 | set()
+v070 http_proxy-apikey exit 0  up | proxy cred True | server req 0 | set()
+v070 http_proxy-localhost exit 0  up | proxy cred True | server req 0 | set()
+v070 no_proxy-localhost exit 0  up | proxy cred True | server req 0 | set()
+v070 no_proxy-127 exit 0  up | proxy cred False | server req 14 | set()
+v070 no_proxy-both exit 0  up | proxy cred False | server req 14 | set()
+v070 no_proxy-127-url-localhost exit 0  up | proxy cred True | server req 0 | set()
+v070 no_proxy-localhost-url-localhost exit 0  up | proxy cred False | server req 14 | set()
+v070 crash-socks-bearer exit 0  crashed | proxy cred False | server req 0 | {'token', 'server_port', 'server_addr'}
+v070 crash-socks-apikey exit 0  crashed | proxy cred False | server req 0 | {'server_port', 'server_addr', 'api_key'}
+v070 crash-socks-none exit 0  crashed | proxy cred False | server req 0 | {'server_port', 'server_addr'}
+v070 crash-socks4-none exit 0  crashed | proxy cred False | server req 0 | {'server_port', 'server_addr'}
+v070 crash-badport-none exit 0  crashed | proxy cred False | server req 0 | {'server_port', 'proxy_password', 'server_addr'}
+v070 crash-noproxyval-none exit 0  crashed | proxy cred False | server req 0 | {'server_port', 'server_addr'}
+v070 crash-cert-none exit 0  crashed | proxy cred False | server req 0 | {'server_port', 'server_addr'}
+v070 echo401-bearer exit 0  up | proxy cred False | server req 14 | set()
+v070 echo401-apikey exit 0  up | proxy cred False | server req 14 | set()
+v070 echoversion-bearer exit 0  up | proxy cred False | server req 16 | {'token'}
+v070 echoversion-apikey exit 0  up | proxy cred False | server req 16 | {'api_key'}
+
+## tui-main-extra
+main no_proxy-lower-wins exit 0  up | proxy cred True | socks cred False | server req 0 | set()
+main no_proxy-lower-only exit 0  up | proxy cred False | socks cred False | server req 14 | set()
+main tabs-bearer exit 0  up | proxy cred False | socks cred False | server req 16 | set()
+main tabs-apikey exit 0  up | proxy cred False | socks cred False | server req 16 | set()
+main badport-bearer exit 0  crashed | proxy cred False | socks cred False | server req 0 | {'server_port', 'proxy_password', 'server_addr', 'token'}
+main badhost-none exit 0  crashed | proxy cred False | socks cred False | server req 0 | {'proxy_password', 'server_addr', 'server_port'}
+
+## tui-v070-extra
+v070 no_proxy-lower-wins exit 0  up | proxy cred True | socks cred False | server req 0 | set()
+v070 no_proxy-lower-only exit 0  up | proxy cred False | socks cred False | server req 14 | set()
+v070 tabs-bearer exit 0  up | proxy cred False | socks cred False | server req 16 | set()
+v070 tabs-apikey exit 0  up | proxy cred False | socks cred False | server req 16 | set()
+v070 badport-bearer exit 0  crashed | proxy cred False | socks cred False | server req 0 | {'token', 'server_addr', 'proxy_password', 'server_port'}
+v070 badhost-none exit 0  crashed | proxy cred False | socks cred False | server req 0 | {'server_addr', 'proxy_password', 'server_port'}
+
+## tui-socksio
+socksio socks exit 0  up | proxy cred False | socks cred True | server req 0 | set()
+socksio socks-no_proxy exit 0  up | proxy cred False | socks cred False | server req 12 | set()
+
+## http_cases.py on main
+== item 4: HTTP
+body {'n': 5} -> {"result":"10"} [200 via 127.0.0.1] | ran: ['body n=5']
+body {'n': 'ab'} -> {"result":"'abab'"} [200 via 127.0.0.1] | ran: ["body n='ab'"]
+body {'n': 5, 'extra': 1} -> Internal Server Error [500 via 127.0.0.1] | ran: []
+body {} -> Internal Server Error [500 via 127.0.0.1] | ran: []
+== item 4: Agent dispatch, same tool
+args {'n': 5} -> ToolObservation(tool_name='twice', result='POST:2010') | ran: ['validate_args', 'pre_hook', 'body n=1005', 'post_hook']
+args {'n': 'ab'} -> ToolErrorObservation(tool_name='twice', message="args validation failed: ValidationError: 1 validation error for TwiceArgs\nn\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='ab', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing") | ran: ['validate_args']
+== item 3: listener on [::1], real server on 127.0.0.1, same port
+curl localhost -> {"result":"10"} [200 via ::1] | listener got token: True | requests: 1
+curl 127.0.0.1 -> {"result":"10"} [200 via 127.0.0.1] | listener got token: False | requests: 0
+
+## http_cases.py on v070
+== item 4: HTTP
+body {'n': 5} -> {"result":"10"} [200 via 127.0.0.1] | ran: ['body n=5']
+body {'n': 'ab'} -> {"result":"'abab'"} [200 via 127.0.0.1] | ran: ["body n='ab'"]
+body {'n': 5, 'extra': 1} -> Internal Server Error [500 via 127.0.0.1] | ran: []
+body {} -> Internal Server Error [500 via 127.0.0.1] | ran: []
+== item 4: Agent dispatch, same tool
+args {'n': 5} -> ToolObservation(tool_name='twice', result='POST:2010') | ran: ['validate_args', 'pre_hook', 'body n=1005', 'post_hook']
+args {'n': 'ab'} -> ToolErrorObservation(tool_name='twice', message="args validation failed: ValidationError: 1 validation error for TwiceArgs\nn\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='ab', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing") | ran: ['validate_args']
+== item 3: listener on [::1], real server on 127.0.0.1, same port
+curl localhost -> {"result":"10"} [200 via ::1] | listener got token: True | requests: 1
+curl 127.0.0.1 -> {"result":"10"} [200 via 127.0.0.1] | listener got token: False | requests: 0
+
+## floor.py
+## main
+none relayed tool call 403
+none /docs no credential 200
+none /openapi.json no credential 200
+none /redoc no credential 200
+bearer relayed tool call 401
+bearer /docs no credential 401
+bearer /openapi.json no credential 401
+bearer /redoc no credential 401
+## v070
+none relayed tool call 200
+none /docs no credential 200
+none /openapi.json no credential 200
+none /redoc no credential 200
+bearer relayed tool call 401
+bearer /docs no credential 200
+bearer /openapi.json no credential 200
+bearer /redoc no credential 200
+
+## screens with an echoing server (main), lines holding the credential
+— /health answered HTTP 401: bad credential key-THROWAWAY-0002
+/introspection answered HTTP 401: bad credential key-THROWAWAY-0002
+— /health answered HTTP 401: bad credential Bearer tok-THROWAWAY-0001
+/introspection answered HTTP 401: bad credential Bearer tok-THROWAWAY-0001
+up · cantus key-THROWAWAY-0002
+up · cantus Bearer tok-THROWAWAY-0001
+
+## crash screen, invalid proxy port, --auth-mode bearer (main), lines holding a credential
+│ 212 │ │ │ url = 'http://user:pw-THROWAWAY-0003@127.0.0.1:abc' │ │
+│ │ authority = 'user:pw-THROWAWAY-0003@127.0.0.1:abc' │ │
+│ │ authority_dict = {'userinfo': 'user:pw-THROWAWAY-0003', 'host': '127.0.0.1', 'port': 'abc'} │ │
+│ │ authority_match = <re.Match object; span=(0, 36), match='user:pw-THROWAWAY-0003@127.0.0.1:abc'> │ │
+│ │ headers = {'Authorization': 'Bearer tok-THROWAWAY-0001'} │ │
+│ │ parsed_userinfo = 'user:pw-THROWAWAY-0003' │ │
+│ ❱ 117 │ │ │ self._uri_reference = urlparse(url, **kwargs) │ url = 'http://user:pw-THROWAWAY-0003@127.0.0.1:abc' │ │
+
+## extra_cases.py (after the challenger's report)
+main tui  system proxy, no variables         up | token to: proxy True, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+main tui  system proxy, NO_PROXY set         up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+main tui  socks5, no socksio, NO_PROXY set   crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+main tui  all_proxy lowercase                up | token to: proxy True, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+main tui  localhost, [::1] listener          up | token to: proxy False, server False, [::1] listener True | proxy saw CONNECT False | on screen: token False, password False
+main tui  127.0.0.1, [::1] listener          up | token to: proxy False, server True, [::1] listener False | proxy saw CONNECT False | on screen: token False, password False
+main tui  https, HTTPS_PROXY                 up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT True | on screen: token False, password False
+main tui  https, ALL_PROXY                   up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT True | on screen: token False, password False
+main tui  password in --url, bad proxy port  crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password True
+main curl http_proxy                         200 | token to: proxy True, server False
+main curl HTTP_PROXY uppercase               200 | token to: proxy False, server True
+main curl ALL_PROXY                          200 | token to: proxy True, server False
+main curl all_proxy                          200 | token to: proxy True, server False
+main curl http_proxy, NO_PROXY=127.0.0.1     200 | token to: proxy False, server True
+main curl http_proxy, NO_PROXY=localhost     200 | token to: proxy True, server False
+main curl http_proxy, both hosts in NO_PROXY 200 | token to: proxy False, server True
+v070 tui  system proxy, no variables         up | token to: proxy True, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  system proxy, NO_PROXY set         up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  socks5, no socksio, NO_PROXY set   crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+v070 tui  all_proxy lowercase                up | token to: proxy True, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  localhost, [::1] listener          up | token to: proxy False, server False, [::1] listener True | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  127.0.0.1, [::1] listener          up | token to: proxy False, server True, [::1] listener False | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  https, HTTPS_PROXY                 up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT True | on screen: token False, password False
+v070 tui  https, ALL_PROXY                   up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT True | on screen: token False, password False
+v070 tui  password in --url, bad proxy port  crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password True
+v070 curl http_proxy                         200 | token to: proxy True, server False
+v070 curl HTTP_PROXY uppercase               200 | token to: proxy False, server True
+v070 curl ALL_PROXY                          200 | token to: proxy True, server False
+v070 curl all_proxy                          200 | token to: proxy True, server False
+v070 curl http_proxy, NO_PROXY=127.0.0.1     200 | token to: proxy False, server True
+v070 curl http_proxy, NO_PROXY=localhost     200 | token to: proxy True, server False
+v070 curl http_proxy, both hosts in NO_PROXY 200 | token to: proxy False, server True
+
+## extra2_cases.py (after the stage-6 reviews): the export command as typed, a password in --url
+main /bin/bash NO_PROXY=... without export                          | token to: proxy True, server False
+main /bin/bash export NO_PROXY only                                 | token to: proxy False, server True
+main /bin/bash export NO_PROXY only, no_proxy=localhost inherited   | token to: proxy True, server False
+main /bin/bash export both, no_proxy=localhost inherited            | token to: proxy False, server True
+main /bin/zsh export both, no_proxy=localhost inherited            | token to: proxy False, server True
+main tui  both names set                     up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+main tui  both names set, bad proxy port     crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+main tui  no_proxy=fe80 value, NO_PROXY good crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+main tui  both names set over fe80 value     up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+main tui  password in --url, no auth mode, proxy up | token to: proxy True, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+main tui  password in --url, no auth mode, [::1] up | token to: proxy False, server False, [::1] listener True | proxy saw CONNECT False | on screen: token False, password False
+v070 /bin/bash NO_PROXY=... without export                          | token to: proxy True, server False
+v070 /bin/bash export NO_PROXY only                                 | token to: proxy False, server True
+v070 /bin/bash export NO_PROXY only, no_proxy=localhost inherited   | token to: proxy True, server False
+v070 /bin/bash export both, no_proxy=localhost inherited            | token to: proxy False, server True
+v070 /bin/zsh export both, no_proxy=localhost inherited            | token to: proxy False, server True
+v070 tui  both names set                     up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  both names set, bad proxy port     crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+v070 tui  no_proxy=fe80 value, NO_PROXY good crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+v070 tui  both names set over fe80 value     up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  password in --url, no auth mode, proxy up | token to: proxy True, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  password in --url, no auth mode, [::1] up | token to: proxy False, server False, [::1] listener True | proxy saw CONNECT False | on screen: token False, password False
+
+## tabs_cases.py: every tab against a real `cantus serve` (real) and servers that put the credential in an answer (echo-*)
+main real GET /tools no credential (401, '{"detail":"Authentication required"}') | with token 200
+main real GET /events?limit=20&offset=0 no credential (401, '{"detail":"Authentication required"}') | with token 200
+main real GET /health no credential (401, '{"detail":"Authentication required"}') | with token 200
+main real trace {"run_id":"2e031eab8e3a41ae883bb9b47ed01509","steps":[{"index":0,"kind":"action","type":"CallToolAction","summary":"CallToolAction tool='lookup' arg_keys=['q']"},{"index":1,"kind":"observation","type":"ToolObservation","summary":"ToolObservation tool='lookup' result_type=str"}]}
+main real trace {"run_id":"e909ddd9f4534c68b9ac2ce05f9dda06","steps":[{"index":0,"kind":"action","type":"CallToolAction","summary":"CallToolAction tool='lookup' arg_keys=['q']"},{"index":1,"kind":"observation","type":"ToolErrorObservation","summary":"ToolErrorObservation tool='lookup'"}]}
+main real 1 Dashboard            shows: ['tool_name']
+main real 2 Tools                shows: ['tool_name']
+main real 3 Permissions          shows: ['tool_name']
+main real 4 Dataflow             shows: ['tool_name']
+main real 5 Inspector            shows: ['tool_name']
+main real 5 Inspector, next run  shows: ['tool_name']
+main echo-summary 1 Dashboard            shows: ['tool_name']
+main echo-summary 2 Tools                shows: ['tool_name']
+main echo-summary 3 Permissions          shows: ['tool_name']
+main echo-summary 4 Dataflow             shows: ['tool_name']
+main echo-summary 5 Inspector            shows: ['token', 'tool_name']
+main echo-summary 5 Inspector, next run  shows: ['token', 'tool_name']
+main echo-detail 1 Dashboard            shows: ['tool_name']
+main echo-detail 2 Tools                shows: ['tool_name']
+main echo-detail 3 Permissions          shows: ['tool_name']
+main echo-detail 4 Dataflow             shows: ['tool_name']
+main echo-detail 5 Inspector            shows: ['token', 'tool_name']
+main echo-detail 5 Inspector, next run  shows: ['token', 'tool_name']
+main echo-permissions 1 Dashboard            shows: ['tool_name']
+main echo-permissions 2 Tools                shows: ['tool_name']
+main echo-permissions 3 Permissions          shows: ['token']
+main echo-permissions 4 Dataflow             shows: ['tool_name']
+main echo-permissions 5 Inspector            shows: ['tool_name']
+main echo-permissions 5 Inspector, next run  shows: ['tool_name']
+v070 real GET /tools no credential (401, '{"detail":"Authentication required"}') | with token 200
+v070 real GET /events?limit=20&offset=0 no credential (401, '{"detail":"Authentication required"}') | with token 200
+v070 real GET /health no credential (401, '{"detail":"Authentication required"}') | with token 200
+v070 real trace {"run_id":"55df4f96c8ff4aed8b00a25a26566299","steps":[{"index":0,"kind":"action","type":"CallToolAction","summary":"CallToolAction tool='lookup' arg_keys=['q']"},{"index":1,"kind":"observation","type":"ToolObservation","summary":"ToolObservation tool='lookup' result_type=str"}]}
+v070 real trace {"run_id":"32d7ea7840bf477dae9cbd8c4d510431","steps":[{"index":0,"kind":"action","type":"CallToolAction","summary":"CallToolAction tool='lookup' arg_keys=['q']"},{"index":1,"kind":"observation","type":"ToolErrorObservation","summary":"ToolErrorObservation tool='lookup'"}]}
+v070 real 1 Dashboard            shows: ['tool_name']
+v070 real 2 Tools                shows: ['tool_name']
+v070 real 3 Permissions          shows: ['tool_name']
+v070 real 4 Dataflow             shows: ['tool_name']
+v070 real 5 Inspector            shows: ['tool_name']
+v070 real 5 Inspector, next run  shows: ['tool_name']
+v070 echo-summary 1 Dashboard            shows: ['tool_name']
+v070 echo-summary 2 Tools                shows: ['tool_name']
+v070 echo-summary 3 Permissions          shows: ['tool_name']
+v070 echo-summary 4 Dataflow             shows: ['tool_name']
+v070 echo-summary 5 Inspector            shows: ['token', 'tool_name']
+v070 echo-summary 5 Inspector, next run  shows: ['token', 'tool_name']
+v070 echo-detail 1 Dashboard            shows: ['tool_name']
+v070 echo-detail 2 Tools                shows: ['tool_name']
+v070 echo-detail 3 Permissions          shows: ['tool_name']
+v070 echo-detail 4 Dataflow             shows: ['tool_name']
+v070 echo-detail 5 Inspector            shows: ['tool_name']
+v070 echo-detail 5 Inspector, next run  shows: ['tool_name']
+v070 echo-permissions 1 Dashboard            shows: ['tool_name']
+v070 echo-permissions 2 Tools                shows: ['tool_name']
+v070 echo-permissions 3 Permissions          shows: ['token']
+v070 echo-permissions 4 Dataflow             shows: ['tool_name']
+v070 echo-permissions 5 Inspector            shows: ['tool_name']
+v070 echo-permissions 5 Inspector, next run  shows: ['tool_name']
+
+## qs.sh: the first steps of the desktop quickstart, empty folder, clean shell, macOS, cantus-agent 0.7.0 from PyPI
+[page before: install only] zsh exit 2
+    error: No virtual environment found; run `uv venv` to create an environment, or pass `--system` to install into a non-virtual environment
+[uv venv, install, no activation] zsh exit 0
+     + pydantic-core==2.50.5
+     + typing-extensions==4.16.0
+     + typing-inspection==0.4.5
+    cantus and python: not found
+[uv venv, activate, install] zsh exit 0
+     + pydantic==2.14.4
+     + pydantic-core==2.50.5
+     + typing-extensions==4.16.0
+     + typing-inspection==0.4.5
+    …/.venv/bin/cantus
+    0.7.0
+    43
+[page before: install only] bash exit 2
+    error: No virtual environment found; run `uv venv` to create an environment, or pass `--system` to install into a non-virtual environment
+[uv venv, install, no activation] bash exit 0
+     + pydantic-core==2.50.5
+     + typing-extensions==4.16.0
+     + typing-inspection==0.4.5
+    cantus and python: not found
+[uv venv, activate, install] bash exit 0
+     + pydantic==2.14.4
+     + pydantic-core==2.50.5
+     + typing-extensions==4.16.0
+     + typing-inspection==0.4.5
+    …/.venv/bin/cantus
+    0.7.0
+    43
+
+## frame.py: headers of /docs on main
+auth none GET /docs 200 {'content-length': '1005', 'content-type': 'text/html; charset=utf-8'} | has Swagger UI: True
+auth bearer GET /docs 401 {'content-length': '36', 'content-type': 'application/json'} | has Swagger UI: False
+
+## read, not run: 0.7.0's own messages, for example cantus/adapters/mcp.py:21 "Run: pip install cantus[mcp]"; `cantus` on PyPI
+# lists another author (https://pypi.org/pypi/cantus/json, 2026-12-23)
+
+## qs5.py: steps 3 to 5 of the desktop quickstart, fresh environments, cantus-agent from PyPI, a fake OpenAI endpoint on 127.0.0.1
+== cantus-agent
+step 3
+42
+step 4
+step 5
+Traceback (most recent call last):
+ModuleNotFoundError: No module named 'openai'
+== cantus-agent[openai]
+step 3
+42
+step 4
+step 5
+42
+
+## more_cases.py: F4 include_router and mount, F3 a page that echoes its input (chrome-headless-shell), K4 a program that takes the port
+main F4 none include_router lifespan auto -> uvicorn did not start
+main F4 none include_router lifespan off {'foreign Host': (200, 'tool ran'), 'foreign Origin': (200, 'tool ran'), 'text/plain': (200, 'tool ran'), 'plain call': (200, 'tool ran')}
+main F4 none mount lifespan auto {'foreign Host': (400, 'did not run'), 'foreign Origin': (403, 'did not run'), 'text/plain': (415, 'did not run'), 'plain call': (200, 'tool ran')}
+main F4 bearer include_router lifespan auto -> uvicorn did not start
+main F4 bearer include_router lifespan off {'foreign Host': (500, 'did not run'), 'foreign Origin': ('ReadError', 'did not run'), 'text/plain': (500, 'did not run'), 'plain call': (500, 'did not run')}
+main F4 bearer mount lifespan auto {'foreign Host': (400, 'did not run'), 'foreign Origin': (403, 'did not run'), 'text/plain': (415, 'did not run'), 'plain call': (401, 'did not run')}
+main F3 none input as it is | page on another port navigated there | tool calls: [(20, 22)]
+main F3 none input escaped | page on another port navigated there | tool calls: []
+main F3 bearer input as it is | page on another port navigated there | tool calls: []
+main F3 bearer input escaped | page on another port navigated there | tool calls: []
+main K4 server stopped, another program took the port | requests: 9 | from cantus tui with the token: 8 | from curl with the token: True
+v070 F4 none include_router lifespan auto -> uvicorn did not start
+v070 F4 none include_router lifespan off {'foreign Host': (200, 'tool ran'), 'foreign Origin': (200, 'tool ran'), 'text/plain': (200, 'tool ran'), 'plain call': (200, 'tool ran')}
+v070 F4 none mount lifespan auto {'foreign Host': (200, 'tool ran'), 'foreign Origin': (200, 'tool ran'), 'text/plain': (200, 'tool ran'), 'plain call': (200, 'tool ran')}
+v070 F4 bearer include_router lifespan auto -> uvicorn did not start
+v070 F4 bearer include_router lifespan off {'foreign Host': (500, 'did not run'), 'foreign Origin': ('ReadError', 'did not run'), 'text/plain': (500, 'did not run'), 'plain call': (500, 'did not run')}
+v070 F4 bearer mount lifespan auto {'foreign Host': (401, 'did not run'), 'foreign Origin': (401, 'did not run'), 'text/plain': (401, 'did not run'), 'plain call': (401, 'did not run')}
+v070 F3 none input as it is | page on another port navigated there | tool calls: [(20, 22)]
+v070 F3 none input escaped | page on another port navigated there | tool calls: []
+v070 F3 bearer input as it is | page on another port navigated there | tool calls: []
+v070 F3 bearer input escaped | page on another port navigated there | tool calls: []
+v070 K4 server stopped, another program took the port | requests: 9 | from cantus tui with the token: 8 | from curl with the token: True
+
+## the version floor of the channel pages (D-8): uv pip install --dry-run 'cantus-agent[serve]>=0.7.1', 2026-12-23
+  ╰─▶ Because only cantus-agent[serve]<=0.7.0 is available and you require
+      cantus-agent[serve]>=0.7.1, we can conclude that your requirements are
+      unsatisfiable.
+
+## extra3_cases.py (after the third delta review): more values that crash the TUI, --auth-mode bearer
+main tui  NO_PROXY holds [::1]               crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+main tui  NO_PROXY holds ::1                 up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+main tui  --url, invalid IP address          crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+main tui  --url, port not a number           crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+main tui  token with a non-ASCII character   crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+v070 tui  NO_PROXY holds [::1]               crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+v070 tui  NO_PROXY holds ::1                 up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  --url, invalid IP address          crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+v070 tui  --url, port not a number           crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+v070 tui  token with a non-ASCII character   crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+# The crash on a broken redirect: .proj.specs/0002-serve-hardening/review/security-T-0041.md and T-0042's stage6.md, not rerun here.
+
+## outer.py: include_router on an outer application that sets app.state.channels, auth none
+main outer.state.channels set, default lifespan: started True | foreign Host and Origin: 200 tool ran 1
+v070 outer.state.channels set, default lifespan: started True | foreign Host and Origin: 200 tool ran 1
+
+## extra4_cases.py, outer2.py (after the fourth delta review)
+main tui  NO_PROXY adds [fd00::1]            crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+main tui  NO_PROXY adds fd00::1              up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  NO_PROXY adds [fd00::1]            crashed | token to: proxy False, server False, [::1] listener - | proxy saw CONNECT False | on screen: token True, password False
+v070 tui  NO_PROXY adds fd00::1              up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+main outer.state.channels set, default lifespan: started True | text/plain from a foreign Origin: 200 tool ran 1
+v070 outer.state.channels set, default lifespan: started True | text/plain from a foreign Origin: 200 tool ran 1
+
+## extra5_cases.py (after the fifth delta review): a server on an IPv6 address
+main tui  http://[::1], NO_PROXY without it  up | token to: proxy True, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+main tui  http://[::1], NO_PROXY adds ::1    up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+main curl http://[::1], NO_PROXY adds ::1    200 | token to: proxy False, server True
+main curl http://[::1], NO_PROXY adds [::1]  200 | token to: proxy True, server False
+v070 tui  http://[::1], NO_PROXY without it  up | token to: proxy True, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  http://[::1], NO_PROXY adds ::1    up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+v070 curl http://[::1], NO_PROXY adds ::1    200 | token to: proxy False, server True
+v070 curl http://[::1], NO_PROXY adds [::1]  200 | token to: proxy True, server False
+
+## events.py: GET /events after storing an agent's run
+main after one tool call over HTTP: []
+main after storing an agent run, auth none: 200 [{"type":"CallToolAction","thought":"t","tool_name":"lookup","args":{"name":"ARGVALUE-1"}},{"type":"ToolObservation","tool_name":"lookup","result":"RESULTVALUE-1"},{"type":"FinalAnswerAction","thought":"t","answer":"done"}]
+main bearer, no credential: 401 | bearer, dashboard_requires_auth=False, no credential: True True
+v070 after one tool call over HTTP: []
+v070 after storing an agent run, auth none: 200 [{"type":"CallToolAction","thought":"t","tool_name":"lookup","args":{"name":"ARGVALUE-1"}},{"type":"ToolObservation","tool_name":"lookup","result":"RESULTVALUE-1"},{"type":"FinalAnswerAction","thought":"t","answer":"done"}]
+v070 bearer, no credential: 401 | bearer, dashboard_requires_auth=False, no credential: True True
+# The variable cantus tui reads is the server's own: cantus/tui/client.py BEARER_TOKEN_ENV and API_KEY_ENV; tui_cases.py sent it to an unrelated server.
+
+## extra6_cases.py (after the verification of PR 108): another server, here on [::1], from a new terminal that inherits HTTP_PROXY
+main tui  new terminal: token only           up | token to: proxy True, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+main tui  new terminal: token, NO_PROXY of tui.md:92 up | token to: proxy True, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+main tui  new terminal: token, both names with the host up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  new terminal: token only           up | token to: proxy True, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  new terminal: token, NO_PROXY of tui.md:92 up | token to: proxy True, server False, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False
+v070 tui  new terminal: token, both names with the host up | token to: proxy False, server True, [::1] listener - | proxy saw CONNECT False | on screen: token False, password False

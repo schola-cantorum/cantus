@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import sys
 import types
 from typing import Any
@@ -27,49 +28,46 @@ class _FakeAdapter:
         raise NotImplementedError
 
 
-def _install_fake_module(name: str, class_attr: str) -> None:
+def _install_fake_module(monkeypatch: pytest.MonkeyPatch, name: str, class_attr: str) -> None:
+    """``monkeypatch`` puts the real module back: imported a second time, its classes are others."""
     mod = types.ModuleType(name)
     setattr(mod, class_attr, _FakeAdapter)
-    sys.modules[name] = mod
+    monkeypatch.setitem(sys.modules, name, mod)
 
 
-def _uninstall_fake_module(name: str) -> None:
-    sys.modules.pop(name, None)
-
-
-@pytest.fixture
-def fake_openai_module():
-    _install_fake_module("cantus.model.providers.openai", "OpenAIChatModel")
-    yield
-    _uninstall_fake_module("cantus.model.providers.openai")
-
-
-@pytest.fixture
-def fake_anthropic_module():
-    _install_fake_module("cantus.model.providers.anthropic", "AnthropicChatModel")
-    yield
-    _uninstall_fake_module("cantus.model.providers.anthropic")
+def test_the_real_module_is_back_after_a_fake_one() -> None:
+    """tests/providers compares classes, and an old pytest runs it after this file (T-0034)."""
+    name = "cantus.model.providers.openai"
+    real = importlib.import_module(name)
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        _install_fake_module(monkeypatch, name, "OpenAIChatModel")
+        assert sys.modules[name] is not real
+    assert sys.modules[name] is real
 
 
 @pytest.fixture
-def fake_google_module():
-    _install_fake_module("cantus.model.providers.google", "GoogleChatModel")
-    yield
-    _uninstall_fake_module("cantus.model.providers.google")
+def fake_openai_module(monkeypatch):
+    _install_fake_module(monkeypatch, "cantus.model.providers.openai", "OpenAIChatModel")
 
 
 @pytest.fixture
-def fake_groq_module():
-    _install_fake_module("cantus.model.providers.groq", "GroqChatModel")
-    yield
-    _uninstall_fake_module("cantus.model.providers.groq")
+def fake_anthropic_module(monkeypatch):
+    _install_fake_module(monkeypatch, "cantus.model.providers.anthropic", "AnthropicChatModel")
 
 
 @pytest.fixture
-def fake_nvidia_module():
-    _install_fake_module("cantus.model.providers.nvidia", "NvidiaChatModel")
-    yield
-    _uninstall_fake_module("cantus.model.providers.nvidia")
+def fake_google_module(monkeypatch):
+    _install_fake_module(monkeypatch, "cantus.model.providers.google", "GoogleChatModel")
+
+
+@pytest.fixture
+def fake_groq_module(monkeypatch):
+    _install_fake_module(monkeypatch, "cantus.model.providers.groq", "GroqChatModel")
+
+
+@pytest.fixture
+def fake_nvidia_module(monkeypatch):
+    _install_fake_module(monkeypatch, "cantus.model.providers.nvidia", "NvidiaChatModel")
 
 
 def test_unknown_provider_prefix_raises_value_error_naming_supported():
@@ -136,7 +134,7 @@ def test_missing_provider_extras_raises_import_error_with_install_hint(monkeypat
     with pytest.raises(ImportError) as exc:
         load_chat_model("openai/gpt-4o-mini")
     msg = str(exc.value)
-    assert "pip install cantus[openai]" in msg
+    assert 'pip install "cantus-agent[openai]"' in msg
 
 
 def test_returns_object_that_satisfies_chat_model_protocol(fake_openai_module):
@@ -183,7 +181,7 @@ def test_missing_google_extras_hint_points_to_cantus_google(monkeypatch):
 
     with pytest.raises(ImportError) as exc:
         load_chat_model("google/gemini-2.0-flash")
-    assert "pip install cantus[google]" in str(exc.value)
+    assert 'pip install "cantus-agent[google]"' in str(exc.value)
 
 
 def test_missing_groq_extras_hint_points_to_cantus_groq(monkeypatch):
@@ -201,7 +199,7 @@ def test_missing_groq_extras_hint_points_to_cantus_groq(monkeypatch):
 
     with pytest.raises(ImportError) as exc:
         load_chat_model("groq/llama-3.3-70b-versatile")
-    assert "pip install cantus[groq]" in str(exc.value)
+    assert 'pip install "cantus-agent[groq]"' in str(exc.value)
 
 
 def test_missing_nvidia_extras_hint_points_to_cantus_openai_not_nvidia(monkeypatch):
@@ -221,8 +219,8 @@ def test_missing_nvidia_extras_hint_points_to_cantus_openai_not_nvidia(monkeypat
     with pytest.raises(ImportError) as exc:
         load_chat_model("nvidia/meta/llama-3.3-70b-instruct")
     msg = str(exc.value)
-    assert "pip install cantus[openai]" in msg
-    assert "cantus[nvidia]" not in msg
+    assert 'pip install "cantus-agent[openai]"' in msg
+    assert "cantus-agent[nvidia]" not in msg
 
 
 # ---------- ollama provider (v0.4.4 cantus-local-llm-and-desktop-walkthrough)
@@ -264,8 +262,8 @@ def test_missing_ollama_extras_hint_points_to_cantus_openai_not_ollama(monkeypat
     with pytest.raises(ImportError) as exc:
         load_chat_model("ollama/gemma3:4b")
     msg = str(exc.value)
-    assert "pip install cantus[openai]" in msg
-    assert "cantus[ollama]" not in msg
+    assert 'pip install "cantus-agent[openai]"' in msg
+    assert "cantus-agent[ollama]" not in msg
 
 
 # ---------- L1 (gate-a-audit-hardening): version-agnostic factory messages -
@@ -361,17 +359,15 @@ def test_missing_mlx_extras_hint_points_to_cantus_mlx(monkeypatch):
 
     with pytest.raises(ImportError) as exc:
         load_chat_model("mlx/mlx-community/Mistral-7B-Instruct-v0.3-4bit")
-    assert "pip install cantus[mlx]" in str(exc.value)
+    assert 'pip install "cantus-agent[mlx]"' in str(exc.value)
 
 
 # ---------- omlx provider (cantus-local-llm-omlx-server) --------------------
 
 
 @pytest.fixture
-def fake_omlx_module():
-    _install_fake_module("cantus.model.providers.omlx", "OmlxChatModel")
-    yield
-    _uninstall_fake_module("cantus.model.providers.omlx")
+def fake_omlx_module(monkeypatch):
+    _install_fake_module(monkeypatch, "cantus.model.providers.omlx", "OmlxChatModel")
 
 
 def test_omlx_in_registry():
@@ -421,5 +417,5 @@ def test_missing_omlx_extras_hint_points_to_cantus_openai_not_omlx(monkeypatch):
     with pytest.raises(ImportError) as exc:
         load_chat_model("omlx/qwen2.5-coder-7b", base_url="http://localhost:8000/v1")
     msg = str(exc.value)
-    assert "pip install cantus[openai]" in msg
-    assert "cantus[omlx]" not in msg
+    assert 'pip install "cantus-agent[openai]"' in msg
+    assert "cantus-agent[omlx]" not in msg

@@ -1,7 +1,8 @@
 # Runtime adapters
 
 Use the shared contract and active-runtime section for skills, delegation and tools;
-read the handoff section when writing or resuming from a handoff. Reuse unchanged context already loaded.
+read the handoff section when writing or resuming from a handoff, and the shell and tool pitfalls
+before running commands. Reuse unchanged context already loaded.
 The shared rules live in `AGENTS.md`. This document contains the operational rules
 needed by an adopted project and is independent of removable template history.
 
@@ -36,8 +37,8 @@ must be preserved or reapplied during updates.
 A skill present in both trees keeps one invocation policy: Claude
 `disable-model-invocation: true` pairs with Codex `agents/openai.yaml`
 `policy.allow_implicit_invocation: false`. Ask for the
-user's explicit invocation when required; an existing explicit instruction carries
-forward. Other skills remain discoverable. Do not interpret Claude-specific shell
+user's explicit invocation when required, rather than carrying out the skill's steps by hand;
+an existing explicit instruction carries forward. Other skills remain discoverable. Do not interpret Claude-specific shell
 injection syntax or frontmatter as a Codex permission grant.
 
 Shared product state belongs in AGENTS.md. If an older skill calls the Charter or
@@ -46,12 +47,27 @@ keep CLAUDE.md as the import adapter. Tracker conventions override upstream `.sc
 examples. Skills that explicitly require a particular output destination retain it
 unless a project adapter or the user states otherwise.
 
+### Shell and tool pitfalls
+
+Seen repeatedly in this project's sessions; each cost a wrong result that looked like a product
+failure or a lost edit.
+
+- A shell heredoc whose delimiter is unquoted runs backticks and `$(...)` inside it. Quote the
+  delimiter (`<<'EOF'`) or write the file with an editing tool.
+- `cd` inside a command can move the session's working directory for later commands. Use absolute
+  paths or `git -C <path>`.
+- zsh does not split an unquoted `$var` into words, and `$var:x` is a modifier, not text: a loop over
+  a space-separated list runs once, silently. Use arrays, `${var}` or `bash -c`.
+- Running Python from the repository root: see AGENTS.md, "Build and test commands".
+- Some editing tools refuse to overwrite a file that a script changed since the tool last read it;
+  read it again first.
+
 ## Claude Code
 
 `CLAUDE.md` imports `@AGENTS.md`; use `/memory` to inspect loaded instructions.
 Use `/skills` and `/agents` to inspect discovery after a fresh session. Project
 skills are real directories in `.claude/skills/`, tuned for Claude; edit them in place
-and run `python3 scripts/verify-project.py`. Existing user or managed
+and run `scripts/verify-project.py` as AGENTS.md shows. Existing user or managed
 permissions continue to apply; the template does not enable permission bypass.
 
 Project roles in `.claude/agents/`:
@@ -81,6 +97,8 @@ CLAUDE.md loading, supply the necessary rules explicitly; that option is not a
 new minimum-version requirement. Keep the role's existing model and read tools.
 If a fresh conversation cannot be established, report stage 3 as incomplete.
 
+Auto-fix on a pull request follows the limits in [workflow.md](workflow.md#stage-9--land-it).
+
 For security review, explicitly read `.claude/skills/security-review/SKILL.md`.
 The built-in `/security-review` remains a host capability, not proof that this
 project's adapted skill was loaded. Optional built-ins and installed MCP tools can
@@ -100,7 +118,8 @@ local. CLI overrides, managed policy and the active host's permissions take prio
 `.codex/agents/*.toml` defines the Codex Agent roles `harness-reviewer` and `harness-researcher`. Models
 and reasoning effort inherit the session. Read-only sandbox defaults express their
 role, but the active runtime may override them; check effective permissions and keep
-the assignment read-only. The parent captures Git context and writes final reports.
+the assignment read-only. The parent captures Git context and writes final reports. The reviewer that runs
+things (claude-orchestration.md) is here a `harness-reviewer`: it tries what its read-only sandbox lets run.
 Use the available native agent API with these roles where supported; an API without
 custom-role selection can receive the role instructions explicitly.
 
@@ -155,7 +174,8 @@ pid and log files never enter Git.
 
 One writer owns a ticket checkout. Concurrent implementations use separate ticket
 branches/worktrees. Independent readers may share a checkout only while the writer
-keeps its captured review surface stable. Do not automatically create a reviewer
+keeps its captured review surface stable; a mutation run is a write, so it waits until every reviewer of
+the checkout has reported, or runs in a copy. Do not automatically create a reviewer
 worktree: its default starting ref might omit the change being reviewed.
 
 Use the project `handoff` skill to create the transfer document in `.proj.handoffs/`.
@@ -168,6 +188,13 @@ instead of copying their contents. Include:
 - Checks actually run, results, unverified areas, remaining actions and blockers.
 - Project skills needed next, using the receiving host's invocation syntax.
 
+A session handoff carries state only: where the work stands, what is open and what was decided. Procedure,
+role rules and pitfalls that hold beyond one session belong in the committed documents (this file,
+[workflow.md](workflow.md), [claude-orchestration.md](claude-orchestration.md)); a handoff that finds
+one missing names it as an open item rather than carrying it forward. A handoff never refers the
+reader to an archived or expired handoff, and facts such as commit ranges, owners and counts are
+re-derived with the command that produced them, not copied from an earlier handoff.
+
 The receiving agent first checks the handoff's frontmatter. It is expired once the
 current time is past `expires.at`, or once `sessions_used` has reached
 `expires.sessions`; report an expired handoff to the user and resume from it only
@@ -177,7 +204,7 @@ Do not transfer credentials or assume conversation history crosses products.
 
 ## Verification and updates
 
-Run `python3 scripts/verify-project.py` before handing a copy to another runtime.
+Run `scripts/verify-project.py` (interpreter: AGENTS.md) before handing a copy to another runtime.
 It checks local structure and portability, not model quality or pipeline completion.
 In cantus, `tests/` is the product test suite (see `AGENTS.md`); the template's own
 initialization tests are not present. Fresh sessions should confirm skills

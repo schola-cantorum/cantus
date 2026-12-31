@@ -1,0 +1,295 @@
+--- cantus/tui/_text.py
++++ cantus/tui/_text.py
+@@ -16,10 +16,14 @@
+ from collections.abc import Callable, Collection, Iterable
+ from itertools import islice
+ from typing import Any, TypeVar
++from urllib.parse import quote
+ 
+ # Shown in place of a value whose shape is not the expected one.
+ MALFORMED = "?"
+ 
++# Stands for the token of the client.
++MASK = "***"
++
+ # Follows a value that was cut, and a list on one line that goes on.
+ CUT = "…"
+ 
+@@ -39,6 +43,52 @@
+ _INVISIBLE = frozenset({"Cc", "Cf", "Cs", "Zl", "Zp"})
+ 
+ 
++class Mask:
++    """Puts ``***`` where the token of a client stands. Nothing that prints this shows the token.
++
++    A token of fewer than 8 characters, without the spaces at its start, is not masked: it could be any word.
++    """
++
++    __slots__ = ("everywhere", "start")
++
++    def __init__(self, token: str = "") -> None:
++        known = token.lstrip()
++        if len(known) < 8:
++            known = ""
++        doubled, coded = known.replace("\\", "\\\\"), quote(known, safe="")
++        written = {known, doubled, doubled.replace("'", "\\'"), coded, coded.replace(".", "%2E")}
++        forms = sorted(filter(None, written), key=len, reverse=True)
++
++        def start(text: str, limit: int) -> str:
++            """At least ``limit`` characters of the masked text, or all of it. Looks at no more than they need."""
++            if not known:
++                return text
++            shown: list[str] = []
++            size = at = 0
++            while at < len(text) and size < limit:
++                end = at + limit - size
++                hit = text.find(known, at, end + len(known) - 1)
++                piece = text[at : end if hit < 0 else hit]
++                shown.append(piece)
++                size, at = size + len(piece), at + len(piece)
++                if hit >= 0:
++                    shown.append(MASK)
++                    size, at = size + len(MASK), at + len(known)
++            return "".join(shown)
++
++        def everywhere(text: str) -> str:
++            """The whole text, with every written form of the token masked: as it is, as in a ``repr`` and in a URL."""
++            for form in forms:
++                text = text.replace(form, MASK)
++            return text
++
++        self.start: Callable[[str, int], str] = start
++        self.everywhere: Callable[[str], str] = everywhere
++
++
++NO_MASK = Mask()
++
++
+ def escape(text: str, limit: int | None = None) -> str:
+     r"""Show each invisible character of ``text`` as ``\xNN``, ``\uNNNN`` or ``\UNNNNNNNN``.
+ 
+@@ -83,7 +133,8 @@
+     ``hidden`` counts whole rows, lines or routes; ``cut`` says that a value ended early.
+     """
+ 
+-    def __init__(self) -> None:
++    def __init__(self, mask: Mask = NO_MASK) -> None:
++        self.mask = mask
+         self.hidden = 0
+         self.cut = False
+ 
+@@ -93,7 +144,8 @@
+             return ""
+         if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+             return MALFORMED
+-        shown, cut = _escape(str(value), limit)
++        text = str(value)
++        shown, cut = _escape(self.mask.start(text, len(text) if limit is None else limit + 1), limit)
+         if cut:
+             self.cut = True
+             shown += CUT
+--- cantus/tui/app.py
++++ cantus/tui/app.py
+@@ -31,6 +31,7 @@
+ from textual.worker import Worker, WorkerError, get_current_worker
+ 
+ from cantus.tui import _check_interval, _crash
++from cantus.tui._text import NO_MASK, Mask
+ from cantus.tui._text import MALFORMED
+ from cantus.tui.client import (
+     COMPRESSED,
+@@ -265,10 +266,16 @@
+         self._inspector = self.query_one(InspectorPane)
+         self._queue = self.query_one(QueuePane)
+         self._health = self.query_one(HealthPane)
++        for pane in (self._sessions, self._tools, self._permissions, self._dataflow, self._inspector, self._queue, self._health):
++            pane._masked = self._mask()
+         self._set_status()
+         self._start_refresh()
+         self.set_interval(self._poll_interval, self._tick)
+ 
++    def _mask(self) -> Mask:
++        credential = getattr(self._client, "_credential", None) if isinstance(self._client, IntrospectionClient) else None
++        return NO_MASK if credential is None else credential.mask
++
+     def _set_status(self) -> None:
+         self.sub_title = "PAUSED" if self.paused else f"polling every {self._poll_interval:g}s"
+ 
+@@ -501,7 +508,7 @@
+     def _fatal_error(self) -> None:
+         """Textual calls this, in the handler of an exception that nobody caught, and would print its variables."""
+         self.bell()
+-        made = _crash.report(self.console)
++        made = _crash.report(self.console, self._mask())
+         self._allow(made)
+         # Not ``self.exit``: a subclass may have replaced it, and ours is for a user who leaves.
+         App.exit(self, self.return_value, 1, made)
+--- cantus/tui/client.py
++++ cantus/tui/client.py
+@@ -56,7 +56,7 @@
+ import httpx
+ 
+ from cantus.tui._framing import Framing, look_at_what_it_reads, refuse_http_2
+-from cantus.tui._text import escape
++from cantus.tui._text import Mask, escape
+ from cantus.tui._tls import Threads
+ 
+ BEARER_TOKEN_ENV = "CANTUS_SERVE_BEARER_TOKEN"
+@@ -236,7 +236,7 @@
+     missing credential surfaces as a server-side 401 rather than a malformed ``Bearer None``.
+     """
+ 
+-    __slots__ = ("headers",)
++    __slots__ = ("headers", "mask")
+ 
+     def __init__(self, auth_mode: str) -> None:
+         token = os.environ.get(_TOKENS[auth_mode], "") if auth_mode in _TOKENS else ""
+@@ -244,6 +244,7 @@
+         if not (token.isascii() and token.isprintable() and token == stripped):
+             raise ValueError
+         name, value = ("Authorization", f"Bearer {token}") if auth_mode == "bearer" else ("X-API-Key", token)
++        self.mask = Mask(token)
+         # A function, because its ``repr`` shows nothing of what it returns.
+         self.headers: Callable[[], dict[str, str]] = lambda: {name: value} if token else {}
+ 
+@@ -273,14 +274,14 @@
+     return exc is not None
+ 
+ 
+-def _detail(body: bytes) -> str:
++def _detail(body: bytes, mask: Mask) -> str:
+     """``": <detail>"`` from a refusal's JSON body, or nothing when it has no text detail."""
+     try:
+         data = json.loads(body)
+     except (ValueError, RecursionError):
+         return ""
+     detail = data.get("detail") if isinstance(data, dict) else None
+-    return f": {escape(detail, _DETAIL_LIMIT)}" if isinstance(detail, str) else ""
++    return f": {escape(mask.start(detail, _DETAIL_LIMIT + 1), _DETAIL_LIMIT)}" if isinstance(detail, str) else ""
+ 
+ 
+ async def _drop_location(resp: httpx.Response) -> None:
+@@ -575,7 +576,7 @@
+             return FetchResult(ok=False, error=wrong)
+         except (httpx.HTTPError, ssl.SSLError) as exc:
+             # httpx has an error of its own for TLS that fails in the handshake, but not later.
+-            return FetchResult(ok=False, error=escape(f"{type(exc).__name__}: {exc}", _MESSAGE_LIMIT))
++            return FetchResult(ok=False, error=escape(f"{type(exc).__name__}: {self._credential.mask.everywhere(str(exc))}", _MESSAGE_LIMIT))
+         finally:
+             if stream is not None:  # httpcore forgets the one of a cancelled TLS handshake
+                 await stream.aclose()
+@@ -589,7 +590,7 @@
+         if isinstance(body, str):
+             return FetchResult(ok=False, error=body, status=status)
+         if status != 200:
+-            return FetchResult(ok=False, error=f"HTTP {status}{_detail(body)}", status=status)
++            return FetchResult(ok=False, error=f"HTTP {status}{_detail(body, self._credential.mask)}", status=status)
+         try:
+             return FetchResult(ok=True, data=json.loads(body), status=status)
+         except (ValueError, RecursionError):  # not JSON, or nested too deeply to read
+--- cantus/tui/widgets.py
++++ cantus/tui/widgets.py
+@@ -33,6 +33,8 @@
+ 
+ from cantus._deprecation import warn_legacy
+ from cantus.tui._text import (
++    NO_MASK,
++    Mask,
+     HEALTH_LIMIT,
+     LINE_LIMIT,
+     MALFORMED,
+@@ -68,8 +70,12 @@
+ 
+     Cut first and escaped after, so that an escape is never cut in half.
+     """
++    return _short(value, NO_MASK, width)
++
++
++def _short(value: Any, mask: Mask, width: int = 8) -> str:
+     cuttable = isinstance(value, (str, int, float)) and not isinstance(value, bool)
+-    return as_text(str(value)[:width] if cuttable else value)
++    return as_text(mask.start(str(value), width)[:width] if cuttable else value)
+ 
+ 
+ def _or_unknown(value: Any, bounded: Bounded, limit: int = VALUE_LIMIT) -> str:
+@@ -227,7 +233,7 @@
+ 
+ 
+ def _header(run_id: str, session: Any, bounded: Bounded) -> str:
+-    parts = [f"run {short_id(run_id)}"]
++    parts = [f"run {_short(run_id, bounded.mask)}"]
+     if isinstance(session, dict):
+         source = bounded.text(session.get("source"), LINE_LIMIT)
+         status = bounded.text(session.get("status"), LINE_LIMIT)
+@@ -264,6 +270,8 @@
+ class _Table(DataTable[Text]):
+     """A pane of rows."""
+ 
++    _masked = NO_MASK  # the app gives its panes the mask of its client
++
+     DEFAULT_CSS = "_Table { border: round $accent; }"
+ 
+     def _fill(
+@@ -274,7 +282,7 @@
+             self.mark_malformed()
+             return []
+         self.clear()
+-        bounded = Bounded()
++        bounded = Bounded(self._masked)
+         malformed = (MALFORMED,) * len(self.columns)
+         rows = (cells(i, bounded) if isinstance(i, dict) else malformed for i in items)
+         for row in bounded.rows(rows, len(items)):
+@@ -292,6 +300,8 @@
+ class _TextPane(Static):
+     """A pane of plain lines; ``body`` is the text on screen."""
+ 
++    _masked = NO_MASK  # the app gives its panes the mask of its client
++
+     DEFAULT_CSS = "_TextPane { border: round $accent; }"
+ 
+     body: str
+@@ -387,7 +397,7 @@
+     @staticmethod
+     def _cells(session: dict[str, Any], bounded: Bounded) -> tuple[str, ...]:
+         return (
+-            short_id(session.get("id")),
++            _short(session.get("id"), bounded.mask),
+             bounded.text(session.get("source")),
+             bounded.text(session.get("status")),
+             bounded.text(session.get("started_at")),
+@@ -557,7 +567,7 @@
+         if run_id is None:
+             self._show(NO_SELECTION_TEXT)
+             return
+-        bounded = Bounded()
++        bounded = Bounded(self._masked)
+         header = _header(run_id, session, bounded)
+         if problem is not None:
+             trace = escape(problem)
+@@ -588,7 +598,7 @@
+         Only the explicit, safe keys are read — the payload is never echoed
+         wholesale — so no token or unexpected field can leak through this pane.
+         """
+-        bounded = Bounded()
++        bounded = Bounded(self._masked)
+         posture = as_object(permissions)
+         auth_mode = _or_unknown(posture.get("auth_mode"), bounded)
+         dashboard = as_flag(posture.get("dashboard_requires_auth"))
+@@ -618,7 +628,7 @@
+         self._show(NO_DATAFLOW_TEXT)
+ 
+     def update_dataflow(self, graph: dict[str, Any]) -> None:
+-        bounded = Bounded()
++        bounded = Bounded(self._masked)
+         self._show(_dataflow(graph, bounded), bounded)
+ 
+ 
+@@ -649,7 +659,7 @@
+         if not reachable:
+             self._show(f"{PLACEHOLDER} down (server unreachable)")
+             return
+-        bounded = Bounded()
++        bounded = Bounded(self._masked)
+         if health_problem is None:
+             version = as_object(health).get("cantus_version")
+             first = f"up · cantus {_or_unknown(version, bounded, HEALTH_LIMIT)}"

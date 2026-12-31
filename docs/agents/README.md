@@ -33,12 +33,20 @@ cantus 導入 harness-agile 時新增的決策：
 
 - [ADR-0010](../adr/0010-existing-codebase-satisfies-round-zero.md)：既有的 v0.6.0 程式碼視同 round 0 已完成，不另建 walking skeleton。
 - [ADR-0011](../adr/0011-remove-spectra-and-openspec.md)：移除 Spectra 與 openspec；舊契約保存在 tag `pre-harness-migration`。
-- [ADR-0012](../adr/0012-lightweight-path.md)：不改執行行為、也不動公開 API 的變更走輕量路徑；workflow、依賴與 guard 的變更仍要做 security review。
+- [ADR-0012](../adr/0012-lightweight-path.md)：不改執行行為、也不動公開 API 的變更走輕量路徑；部分變更（例如 workflow、依賴、guard，以及 agent 的權限與核准規則）仍要做 security review，清單見 `workflow.md`。
 - [ADR-0013](../adr/0013-release-gate.md)：發版前的 release gate（人工把關）。
 - [ADR-0014](../adr/0014-commit-and-landing-authority.md)：agent 可以在 ticket branch 上 commit，合併進 main 每次都要使用者核准（人工把關）。
 
-cantus 原有的 ADR-0001～0004 屬於產品決策，見 [ADR 目錄](../adr/)。2026-11-12 新增三份產品架構決策（目前都是 proposed）：
+cantus 原有的 ADR-0001～0004 屬於產品決策，見 [ADR 目錄](../adr/)。2026-11-12 新增三份產品架構決策（ADR-0015、ADR-0016 仍是 proposed；ADR-0017 於 2026-12-05 改為 accepted）：
 
 - [ADR-0015](../adr/0015-seams-with-mainstream-defaults.md)：harness 行為透過 seam 擴充，每個 seam 都附一個對齊主流做法的預設實作；並定下生命週期事件清單。
 - [ADR-0016](../adr/0016-async-core-with-sync-run-wrapper.md)：agent 核心改成 async，同步的 `run()` 交給單一常駐背景 loop 執行，不依賴 nest_asyncio。
-- [ADR-0017](../adr/0017-rename-skill-to-tool.md)：可呼叫的 Skill 分兩階段改名為 Tool，把 Skill 這個名字留給 Agent Skill。
+- [ADR-0017](../adr/0017-rename-skill-to-tool.md)：可呼叫的 Skill 分兩階段改名為 Tool，把 Skill 這個名字留給 Agent Skill；Amendment 依 epic 名稱列出交付順序（人工把關）。
+
+epic 0001 期間新增的流程決策：
+
+- [ADR-0018](../adr/0018-stage-8-runs-the-real-process.md)：stage 8 在安裝好的 build 上跑真實行程；2026-12-05 起成為通用規則，符合條件的 CI job 也可以當證據（人工把關）。
+
+T-0072 新增：
+
+- [ADR-0019](../adr/0019-python-versions.md)：Python 版本何時測試、宣告、建議與移除（人工把關）。

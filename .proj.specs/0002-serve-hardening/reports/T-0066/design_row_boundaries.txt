@@ -1,0 +1,11 @@
+design: passes every boundary
+reset-at-RESUMED: caught by: row 5, exact waits; row 11b, RESUME refused just now, last IDENTIFY 10 h ago
+no-reset-at-READY: caught by: row 6, nine, READY, lost, RESUME refused, nine
+refused-RESUME-counts: caught by: row 6, nine, READY, lost, RESUME refused, nine
+op9-true-counts: caught by: row 7, op 9 true after each of nine; row 7, op 9 true, the tenth stops
+resumable-resets: caught by: row 7, 1000, the tenth stops; row 7, op 7, the tenth stops; row 7, op 9 true, the tenth stops
+other-codes-reset: caught by: row 7, lost, the tenth stops; row 7, 4000, the tenth stops
+N2-only-after-RESUME: caught by: row 9, 4007 right after READY; row 9, 4009 right after READY
+RESUME-stamped: caught by: row 11b, RESUME refused just now, last IDENTIFY 10 h ago
+INFO-only: caught by: row 8, one WARNING: op 9 true after IDENTIFY (got 0); row 8, one WARNING: op 9 false after READY (got 0); row 8, one WARNING: op 7 before READY (got 0); row 8, one WARNING: 1000 before READY (got 0); row 8, one WARNING each: lost, then RESUME refused (got 1)
+design, websockets 17.4: passes every boundary

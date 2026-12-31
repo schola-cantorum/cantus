@@ -1,8 +1,8 @@
 """Verify the public import surface of cantus v0.3.0."""
 
-import re
-
 import pytest
+
+from tests.version_form import is_release_or_dev
 
 
 # --- Tool and core entries (top-level) ---------------------------------
@@ -303,7 +303,7 @@ def test_v032_mcp_gate_requires_extras(monkeypatch):
             del sys.modules[mod_name]
     monkeypatch.setitem(sys.modules, "mcp", None)
 
-    with pytest.raises(ImportError, match=r"pip install cantus\[mcp\]"):
+    with pytest.raises(ImportError, match=r'pip install "cantus-agent\[mcp\]"'):
         import cantus.adapters.mcp  # noqa: F401
 
 
@@ -364,19 +364,37 @@ def test_v033_batch2_gates_require_extras(monkeypatch, module_name, extras):
             monkeypatch.delitem(sys.modules, mod_name)
     monkeypatch.setitem(sys.modules, sdk_module, None)
 
-    with pytest.raises(ImportError, match=rf"pip install cantus\[{extras}\]"):
+    with pytest.raises(ImportError, match=rf'pip install "cantus-agent\[{extras}\]"'):
         importlib.import_module(module_name)
 
 
 # --- version stamp ------------------------------------------------------
 
 
-def test_version_is_valid_semver() -> None:
+def test_the_version_is_a_release_or_a_development_version() -> None:
     import cantus
 
-    assert re.fullmatch(r"\d+\.\d+\.\d+", cantus.__version__), (
-        f"cantus.__version__ must match X.Y.Z semver; got {cantus.__version__!r}"
+    assert is_release_or_dev(cantus.__version__), (
+        f"cantus.__version__ must be X.Y.Z or X.Y.Z.devN; got {cantus.__version__!r}"
     )
+
+
+@pytest.mark.parametrize("version", ["0.7.2", "0.10.0", "0.8.0.dev0", "0.8.0.dev12"])
+def test_x_y_z_and_x_y_z_dev_n_are_accepted(version: str) -> None:
+    assert is_release_or_dev(version)
+
+
+@pytest.mark.parametrize(
+    "version",
+    [
+        "", "0.8", "0.8.0.1", "v0.8.0", "0.8.0\n", "0.8.0.dev", "0.8.0a1", "0.8.0rc1", "0.8.0.post1", "0.8.0.dev0+x",
+        # Packaging tools take these and write them in another way.
+        "0.8.0dev0", "0.8.0-dev0", "0.8.0.DEV0", "0.8.0.dev01",
+        "00.8.0", "0.08.0", "0.8.00", "0.08.0.dev0", "0.8.0.dev\uff11", "0.\uff18.0",
+    ],
+)  # fmt: skip
+def test_any_other_version_text_is_refused(version: str) -> None:
+    assert not is_release_or_dev(version)
 
 
 # --- T-0009: the event classes are CallToolAction / ToolObservation ------------

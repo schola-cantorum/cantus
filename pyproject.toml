@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cantus-agent"
-version = "0.7.0"
+version = "0.7.3"
 description = "Cantus — A polyphonic framework for composing LLM agent harnesses (教學用)"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -21,12 +21,14 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Intended Audience :: Education",
     "Topic :: Education",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
-    "pydantic>=2.0",
+    # Before 2.0.3 `import google.genai` fails (T-0034).
+    "pydantic>=2.0.3",
 ]
 
 [project.urls]
@@ -37,7 +39,7 @@ Issues = "https://github.com/schola-cantorum/cantus/issues"
 Changelog = "https://github.com/schola-cantorum/cantus/blob/main/CHANGELOG.md"
 
 [project.scripts]
-cantus = "cantus.cli:main"
+cantus = "cantus.cli:_command"
 
 [project.optional-dependencies]
 runtime = [
@@ -60,16 +62,19 @@ memory = [
 # The legacy `google-generativeai` SDK is intentionally NOT used; the `google`
 # extras pulls in `google-genai` exclusively (the new unified Gemini API SDK).
 openai = [
-    "openai>=1.50,<2",
+    # Before 1.55.3 no client can be made with httpx 0.28 or newer (T-0034).
+    "openai>=1.55.3,<2",
 ]
 anthropic = [
     "anthropic>=0.40,<1",
 ]
 google = [
-    "google-genai>=0.3,<1",
+    # Upstream has withdrawn (yanked) everything before 0.7.0.
+    "google-genai>=0.7,<1",
 ]
 groq = [
-    "groq>=0.11,<1",
+    # Before 0.13.0 no client can be made with httpx 0.28 or newer (T-0034).
+    "groq>=0.13,<1",
 ]
 # v0.3.2 — `cantus.adapters.mcp` requires the official Anthropic MCP SDK.
 # The range covers both the 0.1.x betas and the 1.x stable line, capped
@@ -106,7 +111,7 @@ openhands = [
     # uv resolution succeeds on the wider `requires-python = ">=3.10"`
     # surface (py3.10 / 3.11 / 3.13 see an empty extras group rather than an
     # unsatisfiable requirement). Users on those interpreters who want the
-    # openhands adapter must upgrade their interpreter to 3.12 first; the
+    # openhands adapter need an environment with Python 3.12; the
     # cantus.adapters.openhands lazy-import gate emits a clear ImportError
     # if the SDK is missing at runtime.
     "openhands>=1.16,<2; python_version >= '3.12' and python_version < '3.13'",
@@ -117,8 +122,22 @@ openhands = [
 # `cantus.serve.serve(registry)` can expose tool endpoints + Swagger UI and
 # `cantus.config.Settings` can read `CANTUS_SERVE_*` env variables.
 serve = [
-    "fastapi>=0.115,<1",
-    "uvicorn>=0.30,<1",
+    # 0.115.2 is the first that allows the Starlette below (T-0094).
+    "fastapi>=0.115.2,<1",
+    # FastAPI brings it; like FastAPI's newer versions, this sets no upper bound. Up
+    # to 0.39.0 Starlette takes the application's root path for a regular expression,
+    # while the request guard compares it literally, so the two could disagree on what
+    # a Tool call is (T-0094).
+    # 0.40.0 also ends CVE-2024-47874; later advisories need newer versions, which
+    # a fresh install gets.
+    "starlette>=0.40.0",
+    # Before 0.30.3 `cantus serve` ends with the status of the signal after Ctrl-C,
+    # not with 0 (T-0034).
+    "uvicorn>=0.30.3,<1",
+    # uvicorn's HTTP parser, which uvicorn itself accepts from 0.8 on. Before
+    # 0.16.0 it has CVE-2025-43859, and an environment that already holds an older one
+    # may keep it when only uvicorn asks (T-0072).
+    "h11>=0.16",
     "pydantic-settings>=2.4,<3",
     # v0.4.5 cantus-channel-gateway-webhook — outbound reply HTTP client
     # shared by webhook channels (LINE Messaging API / Telegram Bot API).
@@ -135,8 +154,9 @@ serve = [
     # pulls openhands-sdk→fastmcp which pins websockets>=15. Both splits are
     # already separated by [tool.uv].conflicts (all ↔ openhands), so no new
     # conflict entry is needed; each split resolves to a websockets version
-    # satisfying its own provider constraint.
-    "websockets>=13",
+    # satisfying its own provider constraint. Before 14.1 a Discord bot takes over
+    # 20 seconds to end after Ctrl-C (T-0034).
+    "websockets>=14.1",
     # v0.4.7 cantus-channel-gateway-pubsub — Google Chat over Cloud Pub/Sub
     # streaming pull (inbound) plus OAuth2 service-account access token
     # minting via the transitively-pulled google-auth (NOT pinned explicitly).
@@ -191,9 +211,19 @@ providers = [
 # so this extra keeps the "no source builds" install property on every
 # supported target. No new [tool.uv] conflicts entry is needed: neither
 # Textual nor httpx participates in the websockets resolution split.
+# rich, anyio and httpcore come with Textual and httpx, but the TUI uses them
+# itself. rich: table cells, the floor is Textual's own. anyio: the deadline of
+# a request; before 4.16 a request cancelled while its connection is being made
+# can leave the socket open. httpcore: its trace events tell a slow server from
+# one that was never reached; before 1.0.3 they fail behind a SOCKS proxy,
+# before 1.0.6 a bad certificate raises a bare ssl.SSLError, and 1.0.9 is the
+# first that asks for an h11 without CVE-2025-43859.
 tui = [
     "textual>=8,<9",
     "httpx>=0.27,<1",
+    "rich>=14.2",
+    "anyio>=4.16,<5",
+    "httpcore>=1.0.9,<2",
 ]
 # v0.6.0 cantus-local-llm-mlx-path — in-process local LLM via Apple's mlx-lm.
 # `MLXChatModel` (provider prefix `mlx`) loads weights with mlx_lm.load and
@@ -212,14 +242,21 @@ mlx = [
 ]
 dev = [
     "pytest>=7.0",
-    "pytest-cov>=4.0",
+    # Before 7.0 it measures the interpreters that tests start as well: that slows a
+    # test with a time limit, and breaks off the run at its end (T-0034).
+    "pytest-cov>=7.0",
     "pytest-recording>=0.13",
     "respx>=0.21",
+    # Makes the certificate of the TLS servers in tests/tui/loopback.py. The
+    # floor is the lowest that google-auth sets (it asks for more on Python 3.14),
+    # because `all` includes this extra and should not ask for more than that.
+    "cryptography>=38.0.3",
     "mypy>=1.10",
     "ruff>=0.5",
     # Read by tests/test_guardrail_config.py, which parses the CI
-    # workflows to assert the guardrails those workflows claim to run.
-    "pyyaml>=6",
+    # workflows to assert the guardrails those workflows claim to run. 6.0.2 is the
+    # first with a build for Python 3.13.
+    "pyyaml>=6.0.2",
 ]
 all = ["cantus-agent[runtime,memory,providers,dev]"]
 
@@ -340,14 +377,14 @@ conflicts = [
     [{ extra = "groq" }, { extra = "openhands" }],
     # `ollama` is a documentary alias for `openai` (the local Ollama daemon
     # exposes an OpenAI-compatible endpoint), so it inherits the same
-    # transitive openai>=1.50,<2 pin and the same incompatibility with the
+    # transitive openai>=1.55.3,<2 pin and the same incompatibility with the
     # `openhands` extras (whose transitive litellm pulls openai>=2.20.0).
     # uv does not auto-propagate alias-target conflicts, so this entry is
     # required for `uv sync` universal resolution to succeed.
     [{ extra = "ollama" }, { extra = "openhands" }],
     # v0.6.0 cantus-local-llm-omlx-server — `omlx` is a documentary alias for
     # `openai` (it targets a local OpenAI-compatible MLX server), so it inherits
-    # the same transitive openai>=1.50,<2 pin and the same incompatibility with
+    # the same transitive openai>=1.55.3,<2 pin and the same incompatibility with
     # `openhands`. Mirrors the `ollama`↔`openhands` entry above.
     [{ extra = "omlx" }, { extra = "openhands" }],
     # No entry names `mlx`: since `cantus[huggingface]` depends on smolagents
@@ -372,3 +409,5 @@ select = ["E4", "E7", "E9", "F"]
 # An evidence record: the program as it ran in Colab, kept byte-identical to the
 # notebook cell it was written from (its sha256 is in the folder's README).
 ".proj.specs/0001-tool-rename-phase-one/reports/T-0020-colab/t0020_colab.py" = ["E401"]
+# Evidence of the committee of 2026-12-29, kept as it ran.
+".proj.specs/_reports/committee-2026-12-29-before-0003/evidence/*.py" = ["E401", "E402", "E701", "E702", "E741"]

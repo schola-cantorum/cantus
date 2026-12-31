@@ -30,6 +30,7 @@ from cantus.serve.introspection import (  # noqa: E402
     ToolEntry,
     register_introspection_routes,
 )
+from tests.serve_helpers import LOOPBACK_BASE_URL  # noqa: E402
 
 DEPRECATION = "@1794441600"
 LINK = (
@@ -135,7 +136,11 @@ def _headers(mode: str, which: str) -> dict[str, str]:
 
 
 def _client(mode: str = "none", **kwargs: Any) -> TestClient:
-    return TestClient(serve(_registry(), settings=_settings(mode, **kwargs)), raise_server_exceptions=False)
+    return TestClient(
+        serve(_registry(), settings=_settings(mode, **kwargs)),
+        raise_server_exceptions=False,
+        base_url=LOOPBACK_BASE_URL,
+    )
 
 
 def _serve_records(caplog) -> list[logging.LogRecord]:
@@ -232,7 +237,9 @@ def test_alias_responses_carry_both_headers_on_200_401_and_500():
     assert boom.status_code == 500
     _assert_notice(boom)
 
-    bad_json = _client().post("/skills/add", content=b"{not json")
+    bad_json = _client().post(
+        "/skills/add", content=b"{not json", headers={"Content-Type": "application/json"}
+    )
     assert bad_json.status_code == 500
     _assert_notice(bad_json)
 
@@ -241,7 +248,7 @@ def test_alias_405_responses_carry_both_headers():
     client = _client()
     responses = [
         client.get("/skills/add"),
-        client.head("/skills"),
+        client.head("/skills/add"),
         client.options("/skills/add"),
         client.post("/skills", json={}),
         client.post("/introspection/skills", json={}),
@@ -257,7 +264,7 @@ def test_primary_and_other_responses_carry_neither_header():
     responses = [
         client.post("/tools/add", json={"a": 3, "b": 4}),
         client.post("/tools/boom", json={"x": 1}),
-        client.post("/tools/add", content=b"{not json"),
+        client.post("/tools/add", content=b"{not json", headers={"Content-Type": "application/json"}),
         bearer.post("/tools/add", json={"a": 3, "b": 4}),
         client.get("/tools/add"),
         client.head("/tools"),
@@ -288,7 +295,7 @@ def test_host_exception_handler_still_shapes_the_alias_response():
         return JSONResponse({"custom": 1}, status_code=500)
 
     app.add_exception_handler(Exception, handler)
-    client = TestClient(app, raise_server_exceptions=False)
+    client = TestClient(app, raise_server_exceptions=False, base_url=LOOPBACK_BASE_URL)
 
     a = client.post("/skills/boom", json={"x": 1})
     p = client.post("/tools/boom", json={"x": 1})
@@ -340,7 +347,7 @@ def test_a_tool_without_a_docstring_has_the_tool_fallback_description_on_both_fa
         return value
 
     app = serve(Registry(tools=[tool(nodoc)]), settings=_settings())
-    paths = TestClient(app).get("/openapi.json").json()["paths"]
+    paths = TestClient(app, base_url=LOOPBACK_BASE_URL).get("/openapi.json").json()["paths"]
 
     assert paths["/skills/nodoc"]["post"]["description"] == "Invoke cantus Tool 'nodoc'"
     assert paths["/tools/nodoc"]["post"]["description"] == "Invoke cantus Tool 'nodoc'"
@@ -403,7 +410,7 @@ def test_401_then_200_logs_one_record_in_total(caplog):
     assert [r.getMessage() for r in _serve_records(caplog)] == [LOG_INVOKE]
 
 
-def test_a_first_request_that_fails_with_500_or_405_still_logs(caplog):
+def test_a_first_request_logs_whatever_its_status(caplog):
     caplog.set_level(logging.WARNING)
     assert _client().post("/skills/boom", json={"x": 1}).status_code == 500
     assert [r.getMessage() for r in _serve_records(caplog)] == [LOG_INVOKE]
@@ -413,7 +420,9 @@ def test_a_first_request_that_fails_with_500_or_405_still_logs(caplog):
     assert [r.getMessage() for r in _serve_records(caplog)] == [LOG_INVOKE]
 
     caplog.clear()
-    assert _client().head("/skills").status_code == 405
+    client = _client()
+    assert client.head("/skills").status_code == _head_on_a_get_route()
+    client.head("/skills")
     assert [r.getMessage() for r in _serve_records(caplog)] == [LOG_DASHBOARD]
 
     caplog.clear()
@@ -426,6 +435,77 @@ def test_a_404_from_a_disabled_group_logs_nothing(caplog):
     assert _client(dashboard=False).get("/skills").status_code == 404
     assert _client(introspection=False).get("/introspection/skills").status_code == 404
     assert _serve_records(caplog) == []
+
+
+# --- HEAD (T-0084) ---------------------------------------------------------
+
+# FastAPI answers HEAD on a GET route since 0.170.0 and refuses it before. cantus leaves that to
+# FastAPI, so the tests ask the installed one instead of comparing versions. FastAPI's own pages
+# answered HEAD before: tests/serve/test_documentation_routes.py has them.
+
+_FOREIGN = [({"Host": "evil.example"}, 400), ({"Origin": "http://evil.example"}, 403)]
+
+
+def _head_on_a_get_route() -> int:
+    """What the installed FastAPI answers to HEAD on a plain GET route: 200 or 405."""
+    bare = FastAPI()
+    bare.add_api_route("/", lambda: "x", methods=["GET"])
+    status = TestClient(bare).head("/").status_code
+    assert status in (200, 405)
+    return status
+
+
+def _credentials(mode: str) -> list[str]:
+    return ["right"] if mode == "none" else ["none", "wrong", "right"]
+
+
+def _own_get_paths(client: TestClient) -> list[str]:
+    """Every GET route that cantus adds, old names included, read from the application."""
+    paths = [
+        route.path
+        for route in client.app.routes
+        if "GET" in route.methods and route.path not in _DOCS
+    ]
+    assert sorted(paths) == sorted(_DASHBOARD + _INTROSPECTION)
+    return [path.replace("{run_id}", "no-such-run") for path in paths]
+
+
+@pytest.mark.parametrize("mode", ["none", "bearer", "api-key"])
+def test_head_on_a_get_route_is_refused_or_gated_like_get(mode):
+    client = _client(mode)
+    answered = _head_on_a_get_route() == 200
+    for path in _own_get_paths(client):
+        for which in _credentials(mode):
+            get = client.get(path, headers=_headers(mode, which))
+            head = client.head(path, headers=_headers(mode, which))
+            served = 404 if path.endswith("/no-such-run") else 200
+            assert get.status_code == (served if which == "right" else 401), (path, which)
+            assert head.status_code == (get.status_code if answered else 405), (path, which)
+            if path in ("/skills", "/introspection/skills"):
+                _assert_notice(head)
+            else:
+                assert not _has_notice(head), path
+
+
+@pytest.mark.parametrize("mode", ["none", "bearer", "api-key"])
+def test_head_on_a_route_that_takes_only_post_is_405(mode):
+    client = _client(mode)
+    for which in _credentials(mode):
+        old = client.head("/skills/add", headers=_headers(mode, which))
+        new = client.head("/tools/add", headers=_headers(mode, which))
+        assert (old.status_code, new.status_code) == (405, 405), which
+        _assert_notice(old)
+        assert not _has_notice(new)
+
+
+@pytest.mark.parametrize("mode", ["none", "bearer", "api-key"])
+@pytest.mark.parametrize("foreign,status", _FOREIGN, ids=["host", "origin"])
+def test_the_guard_refuses_head_like_get(foreign, status, mode):
+    client = _client(mode)
+    headers = {**_headers(mode, "right"), **foreign}
+    for path in [*_own_get_paths(client), "/skills/add", "/tools/add"]:
+        get, head = (client.request(method, path, headers=headers) for method in ("GET", "HEAD"))
+        assert (get.status_code, head.status_code) == (status, status), path
 
 
 # --- Row 28: no secrets in the record -------------------------------------
@@ -465,7 +545,7 @@ def test_fifty_concurrent_first_requests_log_exactly_once(caplog):
 
     async def run() -> list[int]:
         transport = httpx.ASGITransport(app=app)
-        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        async with httpx.AsyncClient(transport=transport, base_url=LOOPBACK_BASE_URL) as client:
             responses = await asyncio.gather(*[client.get("/skills") for _ in range(50)])
         return [r.status_code for r in responses]
 
@@ -498,7 +578,9 @@ def test_alias_invoke_runs_no_hooks():
         calls.append("post")
 
     app = serve(Registry(tools=[tool(echo, pre_hook=pre, post_hook=post)]), settings=_settings())
-    response = TestClient(app).post("/skills/echo", json={"value": "hi"})
+    response = TestClient(app, base_url=LOOPBACK_BASE_URL).post(
+        "/skills/echo", json={"value": "hi"}
+    )
     assert response.status_code == 200
     assert response.json() == {"result": "hi"}
     assert calls == []
@@ -595,6 +677,9 @@ def test_snapshot_keeps_both_lists_as_given_when_they_differ():
 
 # --- Row 32: gated routes ---------------------------------------------------
 
+# With auth on the documentation routes demand the credential too (T-0040), so every
+# expected list for `bearer` and `api-key` below holds them.
+_DOCS = ["/docs", "/docs/oauth2-redirect", "/openapi.json", "/redoc"]
 _INVOKE = ["/skills/add", "/skills/multiply", "/tools/add", "/tools/multiply"]
 _DASHBOARD = ["/events", "/health", "/skills", "/tools"]
 _INTROSPECTION = [
@@ -613,7 +698,9 @@ def _gated(mode: str, **kwargs: Any) -> list[str]:
     registry = Registry(tools=[_make("add"), _make("multiply")])
     app = serve(registry, settings=_settings(mode, **kwargs))
     headers = _headers(mode, "right") if mode != "none" else {}
-    response = TestClient(app).get("/introspection/permissions", headers=headers)
+    response = TestClient(app, base_url=LOOPBACK_BASE_URL).get(
+        "/introspection/permissions", headers=headers
+    )
     assert response.status_code == 200
     gated: list[str] = response.json()["gated_routes"]
     return gated
@@ -630,16 +717,16 @@ def _make(name: str):
 
 def test_gated_routes_lists_the_alias_paths_beside_the_primaries():
     assert _gated("none") == []
-    both = sorted(_INVOKE + _DASHBOARD + _INTROSPECTION)
+    both = sorted(_DOCS + _INVOKE + _DASHBOARD + _INTROSPECTION)
     assert _gated("bearer") == both
     assert _gated("api-key") == both
     off = {"dashboard_requires_auth": False, "introspection_requires_auth": False}
-    assert _gated("bearer", **off) == _INVOKE
+    assert _gated("bearer", **off) == sorted(_DOCS + _INVOKE)
     only_dash = {"dashboard_requires_auth": True, "introspection_requires_auth": False}
-    assert _gated("bearer", **only_dash) == sorted(_INVOKE + _DASHBOARD)
+    assert _gated("bearer", **only_dash) == sorted(_DOCS + _INVOKE + _DASHBOARD)
     only_intro = {"dashboard_requires_auth": False, "introspection_requires_auth": True}
-    assert _gated("bearer", **only_intro) == sorted(_INVOKE + _INTROSPECTION)
-    assert _gated("bearer", dashboard=False) == sorted(_INVOKE + _INTROSPECTION)
+    assert _gated("bearer", **only_intro) == sorted(_DOCS + _INVOKE + _INTROSPECTION)
+    assert _gated("bearer", dashboard=False) == sorted(_DOCS + _INVOKE + _INTROSPECTION)
 
 
 def test_gated_routes_with_introspection_off_lists_the_invoke_and_dashboard_paths():
@@ -648,7 +735,7 @@ def test_gated_routes_with_introspection_off_lists_the_invoke_and_dashboard_path
     settings = _settings("bearer", introspection=False)
     app = serve(Registry(tools=[_make("add"), _make("multiply")]), settings=settings)
 
-    assert collect_permissions(app, settings).gated_routes == sorted(_INVOKE + _DASHBOARD)
+    assert collect_permissions(app, settings).gated_routes == sorted(_DOCS + _INVOKE + _DASHBOARD)
 
 
 # --- Row 13, legacy half ----------------------------------------------------
@@ -688,7 +775,7 @@ def test_alias_routes_work_on_an_app_not_built_by_serve(caplog):
     app.state.session_tracker = SessionTracker()
     register_introspection_routes(app, _registry(), settings)
     register_dashboard_routes(app, _registry(), settings)
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
 
     introspection = client.get("/introspection/skills")
     assert introspection.status_code == 200
@@ -710,7 +797,7 @@ def test_an_application_mounted_under_a_prefix_still_marks_and_logs_its_aliases(
     caplog.set_level(logging.WARNING)
     parent = FastAPI()
     parent.mount("/api", serve(_registry(), settings=_settings()))
-    client = TestClient(parent)
+    client = TestClient(parent, base_url=LOOPBACK_BASE_URL)
 
     alias = client.get("/api/skills")
     primary = client.get("/api/tools")

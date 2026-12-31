@@ -1,0 +1,33 @@
+## build
+<s8>/venv/lib/python3.13/site-packages/cantus/__init__.py 0.7.0 3.13.11
+cloudflared version 2026.6.0 (built 2026-06-08T18:16:09Z)
+## strays before
+none
+
+## A. cantus serve with LINE mounted, auth none
+server pid 11051 bound 18765
+control, direct loopback POST /tools/add: 200
+tunnel: https://<quick-tunnel-host>
+resolved over DoH: yes
+through tunnel POST /tools/add: 403 {"detail":"Remote access requires authentication"}
+through tunnel POST /channels/line (bad signature): 401 {"detail":"Authentication required"}
+server log, refusals and requests:
+refused remote: POST "/tools/add" address="<ip>:18765" forwarding="cf-connecting-ip,x-forwarded-for,x-forwarded-proto"
+
+## B. cantus serve --auth-mode bearer (throwaway token), TUI through the tunnel
+server pid 12287 bound 18765
+through tunnel GET /health without token: 401 {"detail":"Authentication required"}
+through tunnel GET /health with token (Authorization: <redacted>): 200 {"status":"ok","cantus_version":"0.7.0"}
+system resolver knows the tunnel host: yes
+command: cantus tui --url https://<quick-tunnel-host> --auth-mode bearer --poll-interval 2.0 (pseudo-terminal, 12 s, then q)
+raw bytes: 50708
+'up · cantus': 7 occurrence(s) …─────────────────────────────────────────────────────── ╮ │ up · cantus 0.7.0 │ │ runs 0 · running 0 · completed 0 · error 0 │ │ max queue depth — · a…
+'server unreachable': 0 occurrence(s) 
+'403': 0 occurrence(s) 
+'401': 0 occurrence(s) 
+'Remote access': 0 occurrence(s) 
+server log (requests through the tunnel):
+
+## strays after
+none
+port 18765 free

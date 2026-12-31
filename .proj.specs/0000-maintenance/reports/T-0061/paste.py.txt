@@ -1,0 +1,12 @@
+"""Stage 8: paste the macOS lines of each corrected quickstart, from the top to the first install, into a clean shell."""
+import os, re, shutil, subprocess, sys, tempfile
+for page in ("docs/site/quickstart-desktop.md", "docs/site/zh-tw/quickstart-desktop.md", "docs/quickstart-desktop.md"):
+    blocks = re.findall(r"```bash\n(.*?)```", open(page, encoding="utf8").read(), re.S); lines = []
+    for b in blocks:
+        lines += b.split("\n# Windows")[0].splitlines()
+        if "uv pip install" in b: break
+    lines = [l + " --dry-run" if l.startswith("uv pip install") else l for l in lines if l]
+    for sh in (["/bin/zsh", "-f"], ["/bin/bash", "--norc"]):
+        d = tempfile.mkdtemp(); env = {"HOME": os.environ["HOME"], "PATH": os.path.dirname(shutil.which("uv")) + ":/usr/bin:/bin", "TERM": "xterm"}
+        r = subprocess.run(sh, input="setopt interactivecomments 2>/dev/null\n" * ("zsh" in sh[0]) + "\n".join(lines) + "\necho ENV=${VIRTUAL_ENV##*/}\n", cwd=d, env=env, capture_output=True, text=True)
+        print(page, sh[0], "exit", r.returncode, "| pasted:", lines, "|", [l for l in (r.stdout + r.stderr).splitlines() if re.search("error|Would install|cantus-agent|ENV=", l)])

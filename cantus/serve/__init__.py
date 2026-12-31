@@ -1,12 +1,14 @@
 """cantus.serve — FastAPI app factory for cantus Tool registry.
 
-Importing this module triggers the FastAPI SDK import. When `cantus[serve]`
+Importing this module triggers the FastAPI SDK import. When `cantus-agent[serve]`
 is not installed, the import fails with an actionable :class:`ImportError`
 pointing to the install command. Task 7.2 refines the gate to also cover
 `uvicorn` and `pydantic_settings`.
 """
 
 from __future__ import annotations
+
+from cantus._install_hint import install_command
 
 try:
     import fastapi as _fastapi  # noqa: F401
@@ -15,7 +17,7 @@ try:
 except ImportError as exc:
     raise ImportError(
         "cantus.serve requires the FastAPI, Uvicorn, and pydantic-settings SDKs. "
-        "Run: pip install cantus[serve]"
+        f"Run: {install_command('serve')}"
     ) from exc
 
 from typing import Any

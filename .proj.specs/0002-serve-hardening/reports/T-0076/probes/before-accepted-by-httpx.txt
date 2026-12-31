@@ -1,0 +1,4 @@
+('websockets', 'ValueError', False) 262 ('http://u:12SEC[RET@h:9', 'Invalid IPv6 URL')
+('requests', 'LocationParseError', True) 150 ('https://u:SEC|\\RET@127.0.0.1:9', "Failed to parse: 'u:SEC|' is not a valid host or port")
+('requests', 'InvalidProxyURL', False) 893 ("u:SEC['RET@127.0.0.1:9", 'Please check proxy URL. It is malformed and could be missing the host.')
+('websockets', 'InvalidProxy', True) 890 ("u:SEC['RET@127.0.0.1:9", "u:SEC['RET@127.0.0.1:9 isn't a valid proxy: scheme u isn't supported")

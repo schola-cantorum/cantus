@@ -1,0 +1,12 @@
+You are one of five members of a decision committee (five different AI models) for the open-source project cantus (PyPI `cantus-agent`), a teaching framework for LLM agents for senior-high-school students. You work ALONE in this round; if the members differ on something that matters, a discussion follows. Your answer is recorded word for word.
+
+The working directory is a public clone (`main` at 2580608). READ ONLY: no edits, installs, network, or `python` commands. `PLANS/` is not part of `main`: tickets, test plans and the earlier resolutions of this committee. No test and no product code of these plans exists yet. Look things up in the code; cite `path:line`; mark what you infer.
+
+The user gave the committee the approval of these test plans (question and answer are quoted in the plans). What stays with the user: merges, releases, and changes of a public interface. A plan is approved when a competent engineer may start with it. Ask for a change only when, without it, a wrong result would pass, something the ticket needs would be missing, students or teachers would be harmed, or the work is needlessly large. Later review stages still follow. No style remarks, no wishes. At most three changes for each plan, each with the exact change.
+
+Decide:
+A. `PLANS/T-0080-plan.md` (crash at the end of `cantus tui`): `approve`, `approve with changes`, `reject`. And: (a1) accept that CI will no longer watch for the old crash; (a2) your advice on question 1 of the plan, whether the target of the `cantus` script in `pyproject.toml` is a public interface (the user decides); (a3) the wait of 0.1 s.
+B. `PLANS/T-0081-plan.md` with the drafts beside it (channel pages): the same verdict. And its five choices in the draft, `yes` or `no` each: (1) the loop's task is created just before the server starts; (2) one file, empty `Registry()`; (3) Discord loses tunnel, interactions URL and `/ping`; (4) `bearer` in the script; (5) the pages ask for 0.7.2. (b6) Your advice on K10 of OQ-026, read as not met (the user decides). (b7) Can a student of 16 to 18 years with half a year of Python read the LINE script? What would you take out?
+
+Traditional Chinese as used in Taiwan, at most about 2500 characters. End with one JSON code block and nothing after it:
+{"A":{"verdict":"","changes":[],"a1":"yes/no","a2":"public/not public","a3":"yes/no"},"B":{"verdict":"","changes":[],"1":"","2":"","3":"","4":"","5":"","b6":"not met/met","b7":""}}

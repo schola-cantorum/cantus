@@ -1,0 +1,14 @@
+inside  "../x" -> /work/dist/x; without the rule: /work/x
+inside  "../../x" -> /work/dist/x; without the rule: /x
+inside  "a/../../x" -> /work/dist/a/x; without the rule: /work/x
+inside  "/../x" -> /work/dist/x; without the rule: /work/x
+inside  "/etc/x" -> /work/dist/etc/x; without the rule: /work/dist/etc/x
+inside  "....//x" -> /work/dist/x; without the rule: /work/dist/..../x
+inside  "a/.." -> /work/dist/a; without the rule: /work/dist
+inside  ".." -> /work/dist; without the rule: /work
+inside  "./../x" -> /work/dist/x; without the rule: /work/x
+inside  "a//..//..//x" -> /work/dist/a/x; without the rule: /work/x
+inside  "\\..\\x" -> /work/dist/\.\x; without the rule: /work/dist/\..\x
+inside  "..\\..\\x" -> /work/dist/.\.\x; without the rule: /work/dist/..\..\x
+inside  "x-1.whl" -> /work/dist/x-1.whl; without the rule: /work/dist/x-1.whl
+0 of 13 outside

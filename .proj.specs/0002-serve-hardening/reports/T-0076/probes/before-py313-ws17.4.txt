@@ -1,0 +1,45 @@
+3.13.14 ws 17.4 httpx 0.29.0 fastapi 0.170.1
+
+no @host                           st=3 lines=46 {'pw': 2, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      ValueError: invalid literal for int() with base 10: '<PW>'
+      httpx.InvalidURL: Invalid port: '<PW>'
+port abc                           st=3 lines=46 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      ERROR:    Application startup failed. Exiting.
+raw / in pw                        st=3 lines=46 {'pw': 2, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      ValueError: invalid literal for int() with base 10: 'x<PW>'
+      httpx.InvalidURL: Invalid port: 'x<PW>'
+socks4                             st=3 lines=31 {'pw': 0, 'user': 1, 'b64': 0, 'tok': 0, 'tok8': 0}
+      ValueError: Unknown scheme for proxy URL URL('socks4://<USER>:[secure]@127.0.0.1:9')
+socks5 no socksio                  st=3 lines=44 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      ERROR:    Application startup failed. Exiting.
+no_proxy v6                        st=3 lines=44 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      ERROR:    Application startup failed. Exiting.
+SSL_CERT_FILE                      st=3 lines=47 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      ERROR:    Application startup failed. Exiting.
+disc no scheme                     st=runs lines=13 {'pw': 2, 'user': 4, 'b64': 0, 'tok': 0, 'tok8': 0}
+      Discord Gateway unexpected error: <USER>:<PW>@127.0.0.1:60367 isn't a valid proxy: scheme <USER> isn't supported
+      Discord Gateway unexpected error: <USER>:<PW>@127.0.0.1:60367 isn't a valid proxy: scheme <USER> isn't supported
+disc query                         st=runs lines=13 {'pw': 2, 'user': 2, 'b64': 0, 'tok': 0, 'tok8': 0}
+      Discord Gateway unexpected error: http://<USER>:<PW>@127.0.0.1:60369/?x isn't a valid proxy: query is meaningless
+      Discord Gateway unexpected error: http://<USER>:<PW>@127.0.0.1:60369/?x isn't a valid proxy: query is meaningless
+disc WSS_PROXY port                st=runs lines=14 {'pw': 3, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      Discord Gateway unexpected error: Port could not be cast to integer value as '<PW>'
+      Discord Gateway unexpected error: Port could not be cast to integer value as '<PW>'
+disc WSS_PROXY sch                 st=runs lines=14 {'pw': 3, 'user': 6, 'b64': 0, 'tok': 0, 'tok8': 0}
+      Discord Gateway unexpected error: <USER>:<PW>@127.0.0.1:1 isn't a valid proxy: scheme <USER> isn't supported
+      Discord Gateway unexpected error: <USER>:<PW>@127.0.0.1:1 isn't a valid proxy: scheme <USER> isn't supported
+disc user only                     st=runs lines=14 {'pw': 3, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      Discord Gateway unexpected error: http://<PW>@127.0.0.1:60395 isn't a valid proxy: username provided without password
+      Discord Gateway unexpected error: http://<PW>@127.0.0.1:60395 isn't a valid proxy: username provided without password
+disc closed port                   st=runs lines=14 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      Discord Gateway unexpected error: [Errno 61] Connect call failed ('127.0.0.1', 60398)
+disc 407                           st=runs lines=13 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      Discord Gateway unexpected error: proxy rejected connection: HTTP 407
+disc junk TLS                      st=runs lines=33 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      Discord Gateway unexpected error: 
+disc port 99999                    st=runs lines=14 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      Discord Gateway unexpected error: Port out of range 0-65535
+disc socks WSS                     st=runs lines=13 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      Discord Gateway unexpected error: connecting through a SOCKS proxy requires python-socks
+disc 407 DEBUG                     st=runs lines=14 {'pw': 0, 'user': 0, 'b64': 0, 'tok': 0, 'tok8': 0}
+      WARNING:cantus.serve.channels:Discord Gateway unexpected error: proxy rejected connection: HTTP 407

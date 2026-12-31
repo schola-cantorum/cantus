@@ -1,0 +1,27 @@
+"""T-0088: what masking looks at, usage: mask.py, with the prototype on the path."""
+import sys, time, io
+from importlib.metadata import version
+from rich.console import Console
+from cantus.tui._text import Mask, Bounded, escape
+from cantus.tui import _crash
+print("Python", sys.version.split()[0], "rich", version("rich"))
+class Counted(str):
+    """Counts the characters that a search has to look at: up to the end of the hit, or its whole window."""
+    looked = 0
+    def find(self, what, start, end):
+        hit = str.find(self, what, start, end); Counted.looked += (hit + len(what) if hit >= 0 else min(end, len(self))) - start; return hit
+    def __getitem__(self, part): return str.__getitem__(self, part)
+for n in (8, 32, 200):
+    token = "a" * (n - 1) + "b"
+    for name, value in (("almost, again and again", "a" * 900_000), ("nothing but tokens", token * (900_000 // n)), ("almost, whole periods", (token[:-1] + "c") * (900_000 // n)), ("a token at the end of the limit", "x" * 495 + token * 9)):
+        for limit in (80, 500):
+            Counted.looked = 0; out = Mask(token).start(Counted(value), limit + 1); t = time.perf_counter()
+            for _ in range(100): Mask(token).start(value, limit + 1)
+            bound = (limit // 3 + 2) * n if name.startswith("nothing") else 2 * (limit + n)
+            print(f"n {n:3} limit {limit:3} {name:32} looked at {Counted.looked:5} (bound {bound:5}) {'ok' if Counted.looked <= bound else 'OVER'}, {len(out)} long, {(time.perf_counter() - t) * 10:.3f} ms")
+b = Bounded(Mask("12345678"))
+print([b.text(v, 24) for v in ("12345678", 12345678, 9123456789, "x" * 20 + "12345678", "x" * 23 + "12345678", "\x1b12345678\x1b", "1234567")], b.count(12345678))
+token = "tok\\'+/=\".~x"
+import urllib.parse
+for shown in (token, repr(token), repr(token.encode()), urllib.parse.quote(token, safe=""), urllib.parse.quote(token, safe="").replace(".", "%2E"), repr(repr(token))):
+    out = Mask(token).everywhere(shown); print("form", out if "***" in out else "NOT MASKED (a repr of a repr is not promised)")

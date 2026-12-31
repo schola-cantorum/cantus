@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import inspect
+import json
 import re
 import textwrap
 import warnings
 
+import pytest
+
 from cantus import Agent, CantusDeprecationWarning
 from cantus.core.observation import ToolErrorObservation, ValidationErrorObservation
-from cantus.protocols.memory import Memory, ShortTermMemory, Turn
+from cantus.protocols.memory import MarkdownMemory, Memory, ShortTermMemory, Turn
 from cantus.protocols.memory_auto import AutoMemory
 from cantus.protocols.tool import Tool
 from tests.agent_helpers import (
@@ -177,3 +180,161 @@ def test_tools_docstring_example_runs_and_refuses_password():
     assert tool_results(stream) == [("remember", "ok")]
     assert backend.writes == [("hi", "yo")]
     assert [(t.user, t.assistant) for t in backend.recall("hi")] == [("hi", "yo")]
+
+
+def _description_in_prompt(name):
+    """The description of one memory tool, as the model reads it in the agent's prompt."""
+    model = ScriptedModel([final_json()])
+    Agent(model, tools=AutoMemory(backend=ShortTermMemory(n=5)).tools).run("q")
+    catalog = json.loads(model.prompts[0])["tools"]["tool"]
+    return {tool["name"]: tool["description"] for tool in catalog}[name]
+
+
+def test_the_model_reads_that_delete_deletes_nothing():
+    assert _description_in_prompt("delete") == (
+        "Deletes nothing. Looks up stored turns with the query and only returns how many "
+        "came back. That number can include turns that do not contain the query. Do not tell "
+        "the user that anything was deleted."
+    )
+
+
+def test_the_model_reads_that_str_replace_leaves_the_original():
+    assert _description_in_prompt("str_replace") == (
+        "Looks up stored turns with the query. For each one that contains `old`, stores an "
+        "edited copy with `old` replaced by `new`. Stores no copy if `old` is empty or if the "
+        "copy would be blank or unchanged. Does not edit or delete the original turn, so the "
+        "old text can still be in the memory. Do not tell the user that the old text is gone. "
+        "Returns how many copies were stored."
+    )
+
+
+def _tool(backend, name):
+    return {tool.name: tool for tool in AutoMemory(backend=backend).tools}[name]
+
+
+def _pairs(turns):
+    return [(turn.user, turn.assistant) for turn in turns]
+
+
+def test_delete_leaves_short_term_memory_as_it_was():
+    backend = ShortTermMemory(n=5)
+    backend.remember(Turn(user="my phone is 0912", assistant="noted"))
+    backend.remember(Turn(user="tea", assistant="25 dollars"))
+
+    # The query is in no turn: short-term memory gives back every turn all the same.
+    assert _tool(backend, "delete")(query="zzz") == 2
+
+    assert _pairs(backend.recall("")) == [("my phone is 0912", "noted"), ("tea", "25 dollars")]
+
+
+@pytest.mark.parametrize(("query", "found"), [("zzz", 0), ("phone", 1)])
+def test_delete_leaves_the_markdown_file_as_it_was(tmp_path, query, found):
+    backend = MarkdownMemory(tmp_path / "memo.md")
+    backend.remember(Turn(user="my phone is 0912", assistant="noted"))
+    backend.remember(Turn(user="tea", assistant="25 dollars"))
+    before = backend.path.read_bytes()
+
+    assert _tool(backend, "delete")(query=query) == found
+
+    assert backend.path.read_bytes() == before
+
+
+def test_str_replace_adds_a_copy_beside_the_original():
+    backend = ShortTermMemory(n=5)
+    backend.remember(Turn(user="my phone is 0912", assistant="noted"))
+    backend.remember(Turn(user="tea", assistant="25 dollars"))
+
+    copies = _tool(backend, "str_replace")(query="phone", old="0912", new="***")
+
+    # "tea" came back from recall as well, but does not contain the old text.
+    assert _pairs(backend.recall("")) == [
+        ("my phone is 0912", "noted"),
+        ("tea", "25 dollars"),
+        ("my phone is ***", "noted"),
+    ]
+    assert copies == 1
+
+
+@pytest.mark.parametrize(
+    ("turn", "old", "new"),
+    [
+        (Turn(user="tea", assistant="25"), "", "x"),
+        (Turn(user="tea", assistant="25"), "tea", "tea"),
+        (Turn(user="tea", assistant="tea"), "tea", " "),
+    ],
+    ids=["old-is-empty", "copy-unchanged", "copy-blank"],
+)
+def test_str_replace_stores_no_copy(turn, old, new):
+    backend = ShortTermMemory(n=5)
+    backend.remember(turn)
+
+    copies = _tool(backend, "str_replace")(query="tea", old=old, new=new)
+
+    assert _pairs(backend.recall("")) == [(turn.user, turn.assistant)]
+    assert copies == 0
+
+
+def test_a_copy_can_push_the_original_out_of_a_full_short_term_memory():
+    """Why the text says that the old text "can" still be in the memory, not that it is."""
+    backend = ShortTermMemory(n=1)
+    backend.remember(Turn(user="my phone is 0912", assistant="noted"))
+
+    copies = _tool(backend, "str_replace")(query="phone", old="0912", new="***")
+
+    assert _pairs(backend.recall("")) == [("my phone is ***", "noted")]
+    assert copies == 1
+
+
+def test_argument_schemas_of_the_memory_tools():
+    schemas = {
+        tool.name: tool.spec_for_llm()["args_schema"]
+        for tool in AutoMemory(backend=ShortTermMemory(n=5)).tools
+    }
+    arguments = {
+        name: (
+            {key: value["type"] for key, value in schema["properties"].items()},
+            schema["required"],
+        )
+        for name, schema in schemas.items()
+    }
+    assert arguments == {
+        "view": ({"query": "string"}, ["query"]),
+        "create": ({"user": "string", "assistant": "string"}, ["user", "assistant"]),
+        "str_replace": (
+            {"query": "string", "old": "string", "new": "string"},
+            ["query", "old", "new"],
+        ),
+        "delete": ({"query": "string"}, ["query"]),
+    }
+
+
+def test_str_replace_copies_only_turns_that_the_query_finds(tmp_path):
+    backend = MarkdownMemory(tmp_path / "memo.md")
+    backend.remember(Turn(user="tea costs 25", assistant="noted"))
+    backend.remember(Turn(user="noodles cost 25", assistant="noted"))
+
+    assert _tool(backend, "str_replace")(query="noodles", old="25", new="60") == 1
+
+    assert _pairs(backend.recall("")) == [
+        ("tea costs 25", "noted"),
+        ("noodles cost 25", "noted"),
+        ("noodles cost 60", "noted"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("turn", "copy"),
+    [
+        (Turn(user="tea", assistant=""), ("coffee", "")),
+        (Turn(user="", assistant="tea"), ("", "coffee")),
+        (Turn(user="tea or tea", assistant="tea, tea"), ("coffee or coffee", "coffee, coffee")),
+    ],
+    ids=["user-alone", "assistant-alone", "every-occurrence"],
+)
+def test_str_replace_edits_both_fields(turn, copy):
+    backend = ShortTermMemory(n=5)
+    backend.remember(turn)
+
+    assert _tool(backend, "str_replace")(query="tea", old="tea", new="coffee") == 1
+
+    assert _pairs(backend.recall("")) == [(turn.user, turn.assistant), copy]

@@ -42,7 +42,7 @@ mem.remember(Turn(user="Explain recursion.", assistant="A function calling itsel
 print(len(mem.recall("Tainan snacks")))
 ```
 
-An implementation only needs to override two methods: `remember(turn)` and `recall(query)`. `Turn` is a frozen dataclass, `Turn(user: str, assistant: str)`.
+An implementation only needs to override two methods: `remember(turn)` and `recall(query)`. `Turn` is a frozen dataclass, `Turn(user: str, assistant: str)`, with two more fields that you can leave out (`timestamp` and `type`).
 
 ## Trade-offs across the four built-in implementations
 
@@ -60,7 +60,7 @@ The teaching progression maps neatly onto four levels: data structure (deque) â†
 cantus splits Memory into two tiers: the lower tier of four explicit `Memory` implementations, and the upper-tier `AutoMemory` that exposes four LLM-facing tools.
 
 - **Lower tier**: host code calls `mem.recall(query)` and `mem.remember(turn)` itself. The student controls exactly when each retrieval and each write happens, which suits teaching and deterministic flows.
-- **Upper tier**: `AutoMemory(backend=mem)` wraps any lower-tier memory into four cantus tools (`view`, `create`, `str_replace`, `delete`), aligned with the Anthropic Memory tool spec. Pass them with `Agent(model, tools=auto.tools)` and the LLM decides for itself when to read and write.
+- **Upper tier**: `AutoMemory(backend=mem)` wraps any lower-tier memory into four cantus tools (`view`, `create`, `str_replace`, `delete`). The names are those of commands in Anthropic's memory tool, but these tools work on turns, not on files. Pass them with `Agent(model, tools=auto.tools)` and the LLM decides for itself when to read and write.
 
 ```python
 from cantus.protocols.memory import MarkdownMemory, AutoMemory, Turn
@@ -90,9 +90,43 @@ print([t.name for t in auto.tools])             # ['view', 'create', 'str_replac
 
 Every rejection completes **before** the file is opened. A rejected path is never created, opened, or touched by any IO beyond the `stat()` needed to classify it.
 
+## Changing or deleting turns in a `MarkdownMemory` file
+
+Do not change the file with an editor or with a script that rewrites it. cantus reads the `user:` and `assistant:` lines at the top of each turn. The indented text below them is a copy for people: changing or deleting it there changes nothing for the agent. And a change can turn text of an answer into a turn that nobody said, or lose a turn:
+
+- **In a file that cantus 0.7.2 or older has written to,** saving the file or writing it back can be enough, because that can change the line ends.
+- **In a file that only 0.7.3 or later has written to,** changing the line ends to LF or CRLF does no harm. Removing the spaces at the start of lines, breaking long lines, typing a line `---`, deleting all line ends at the end of the file, or running a Markdown formatter over it (format on save) can.
+
+Let cantus 0.7.3 or later write a new file instead. The code below copies the turns into a new file: it leaves out those with a certain text, and shows how to change one. Stop whatever is using the memory file first.
+
+Then check the version: `python -c "import cantus; print(cantus.__version__)"` has to print 0.7.3 or later. With 0.7.2 the code would store a turn that nobody said in the new file as a real one, and nothing could tell them apart any more.
+
+```python
+import dataclasses
+
+from cantus.protocols.memory import MarkdownMemory
+
+old = MarkdownMemory("memo.md", top_k=10**9)
+new = MarkdownMemory("memo-new.md")
+for turn in old.recall(""):
+    if "0912" in turn.user + turn.assistant:  # what you want to drop
+        continue
+    if "Tainan" in turn.user:  # what you want to change
+        turn = dataclasses.replace(turn, user=turn.user.replace("Tainan", "Kaohsiung"))
+    new.remember(turn)
+```
+
+Run it once; a second run adds every turn to the new file again. An old file can hold turns that nobody said, so check the new one before you use it:
+
+1. Print every turn. Do that in a new Python session; do not add it to the code above and run that again. First `from cantus.protocols.memory import MarkdownMemory`, then `for turn in MarkdownMemory("memo-new.md", top_k=10**9).recall(""): print(turn)`. If the text of a turn also stands inside an answer that was printed before it, probably nobody said that turn. Do not only open the file: Chinese that a user wrote is stored there as codes that begin with `\u`.
+2. To drop another turn, add a condition to the code above, delete `memo-new.md` and run the code again.
+3. If `memo.md` was ever damaged or edited, some turns may not be read, or have lost their answer, and nothing says so. Make sure that all you want to keep is in the new file. If the new file is missing or empty, do not delete `memo.md`. If the code ends with `UnicodeDecodeError`, `memo.md` is damaged: keep it, and go on with a new file.
+4. The new file does not keep the permissions of the old one: if only you could read `memo.md`, set that again for `memo-new.md`, on macOS or Linux with `chmod 600 memo-new.md`.
+5. Point your program at `memo-new.md` and delete `memo.md`: until then, what you wanted to drop is still in the old file.
+
 ## `AutoMemory`: autonomous LLM CRUD, and a production warning {#automemory-production-warning}
 
-The four tools returned by `AutoMemory.tools` **let the LLM read and write memory by default**, with no built-in content filter. In a teaching setting that is intentional: students need to see the trade-offs of letting an LLM write on its own. The base `Memory` protocol has no hard delete, so `delete` only reports how many turns matched, and `str_replace` remembers a corrected copy next to the original. **Before any production use**, put a tool of your own in front of a memory tool and give the agent only the tools it needs:
+The four tools returned by `AutoMemory.tools` **let the LLM read and write memory by default**, with no built-in content filter. In a teaching setting that is intentional: students need to see the trade-offs of letting an LLM write on its own. The base `Memory` protocol has no hard delete, so `delete` removes nothing and only reports how many turns `recall(query)` finds, and `str_replace` adds a corrected copy and does not remove the original. **Before any production use**, put a tool of your own in front of a memory tool and give the agent only the tools it needs:
 
 ```python
 from cantus import Agent, AutoMemory, ChatModelAsHandle, load_chat_model, tool
@@ -106,13 +140,17 @@ view, create, str_replace, delete = memory.tools
 
 @tool
 def remember(user: str, assistant: str) -> str:
-    """Save one turn, refusing anything that looks like a password."""
+    """Save one turn, unless it contains the word password."""
     if "password" in f"{user} {assistant}".lower():
         raise ValueError("refusing to store a password")
     return create(user=user, assistant=assistant)
 
 agent = Agent(model, tools=[view, remember])
 ```
+
+The check is only an example. It looks for the word `password`; it does not notice a password such as `hunter2`.
+
+Treat what `view` gives back as text you cannot trust. If a stranger's message was stored, the model reads it again later, and the message can hold instructions for the model.
 
 ## EventStream JSON-Lines persistence
 
@@ -130,23 +168,26 @@ restored = JsonLinesPersistence("session-001.jsonl").load()
 print(restored)  # [{'action': 'search', ...}, {'observation': ...}]
 ```
 
-You should see, across the four blocks above:
+You should see, across the five blocks above:
 
 ```text
 1
+[Turn(user='q', assistant='a', timestamp=None, type='assistant')]
 ['view', 'create', 'str_replace', 'delete']
 [{'action': 'search', 'query': 'Tainan'}, {'observation': 'found 3 books'}]
 ```
+
+This is the output in an empty folder. `memo.md`, `memo-new.md` and `session-001.jsonl` stay there, so a second run prints more entries and stores every turn in `memo-new.md` again.
 
 **Design constraints**:
 
 - `json.dumps` runs **before** `open()`. A non-serializable event raises `TypeError("... not JSON serializable ...")`, and the file is neither created (cold start) nor modified (existing file).
 - A newly created file uses POSIX mode `0o600`, so other users on a shared machine cannot read sensitive conversation logs.
-- Every `append` calls fsync. The teaching positioning assumes a single-digit number of events per second, where the performance cost is negligible. For production-scale persistence, wait for a later release.
+- Every `append` calls fsync. The teaching positioning assumes a single-digit number of events per second, where the performance cost is negligible. At hundreds of events per second the fsync can become the bottleneck: use a real database for that, not this file plug.
 
 ## Common mistakes
 
 - **Forgetting to initialize the internal container in `__init__`**, so the first call to `recall` raises `AttributeError`.
 - **Assuming you can register with `@memory`**: the package surface raises ImportError directly. Use a class instead.
 - **Putting an LLM call inside `recall`**: memory should be pure retrieval. For summarization, split it into a tool or a workflow, then let memory store the result.
-- **Using `BM25Memory` or `EmbeddingMemory` without installing the extras**: at runtime you will be told to run `pip install 'cantus[memory]'`.
+- **Using `BM25Memory` or `EmbeddingMemory` without installing the extras**: at runtime you will be told to run `pip install "cantus-agent[memory]"` (in a uv environment, `uv pip install "cantus-agent[memory]"`).

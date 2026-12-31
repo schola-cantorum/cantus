@@ -11,6 +11,8 @@ from typing import Any
 
 import pytest
 
+from tests.serve_helpers import LOOPBACK_BASE_URL
+
 
 def _registry_with_two_tools() -> tuple[Any, Any, Any]:
     from cantus import Registry, tool
@@ -38,7 +40,7 @@ def test_get_tools_returns_byte_identical_spec_list() -> None:
 
     registry, s1, s2 = _registry_with_two_tools()
     app = serve(registry)
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     resp = client.get("/tools")
     assert resp.status_code == 200
     body = resp.json()
@@ -61,7 +63,7 @@ def test_get_health_returns_status_and_cantus_version() -> None:
     from cantus.serve import serve
 
     app = serve(Registry())
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     resp = client.get("/health")
     assert resp.status_code == 200
     body = resp.json()
@@ -79,7 +81,7 @@ def test_get_events_returns_empty_list_when_no_persistence() -> None:
     from cantus.serve import serve
 
     app = serve(Registry())
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     resp = client.get("/events")
     assert resp.status_code == 200
     assert resp.json() == []
@@ -102,7 +104,7 @@ def test_get_events_reads_from_app_state_persistence(tmp_path: Any) -> None:
     app = serve(Registry())
     app.state.event_persistence = persistence
 
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     resp = client.get("/events")
     assert resp.status_code == 200
     body = resp.json()
@@ -126,7 +128,7 @@ def test_get_events_respects_limit_query(tmp_path: Any) -> None:
     app = serve(Registry())
     app.state.event_persistence = persistence
 
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
     resp = client.get("/events?limit=3")
     assert resp.status_code == 200
     body = resp.json()
@@ -152,7 +154,7 @@ def test_dashboard_disabled_404s_three_endpoints_but_tool_invoke_works() -> None
     registry = Registry(tools=[tool(echo)])
 
     app = serve(registry, settings=Settings(dashboard=False))
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
 
     assert client.get("/tools").status_code == 404
     assert client.get("/health").status_code == 404
@@ -269,7 +271,7 @@ def test_dashboard_routes_coexist_with_discord_interactions_route() -> None:
         application_id="100",
     )
     app = serve(Registry(), channels=[channel])
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
 
     # Dashboard endpoints respond exactly as v0.4.5 documented.
     assert client.get("/tools").status_code == 200
@@ -315,7 +317,7 @@ def test_dashboard_requires_auth_default_true_gates_endpoints(
 
     registry, _s1, _s2 = _registry_with_two_tools()
     app = serve(registry, settings=Settings())
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
 
     for path in ("/tools", "/health", "/events"):
         resp = client.get(path)
@@ -356,7 +358,7 @@ def test_dashboard_requires_auth_false_opens_endpoints(
 
     registry, s1, _s2 = _registry_with_two_tools()
     app = serve(registry, settings=Settings())
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOOPBACK_BASE_URL)
 
     for path in ("/tools", "/health", "/events"):
         resp = client.get(path)
@@ -387,7 +389,9 @@ def test_get_tools_lists_literal_specs_sorted_by_name() -> None:
         """Double."""
         return n * 2
 
-    client = TestClient(serve(Registry(tools=[tool(zeta), tool(alpha)])))
+    client = TestClient(
+        serve(Registry(tools=[tool(zeta), tool(alpha)])), base_url=LOOPBACK_BASE_URL
+    )
     resp = client.get("/tools")
 
     assert resp.status_code == 200
@@ -421,7 +425,7 @@ def test_get_tools_on_an_empty_registry_is_an_empty_list() -> None:
     from cantus import Registry
     from cantus.serve import serve
 
-    resp = TestClient(serve(Registry())).get("/tools")
+    resp = TestClient(serve(Registry()), base_url=LOOPBACK_BASE_URL).get("/tools")
 
     assert resp.status_code == 200
     assert resp.json() == []
@@ -433,7 +437,11 @@ def test_get_tools_openapi_summary_and_operation_id() -> None:
     from cantus import Registry
     from cantus.serve import serve
 
-    operation = TestClient(serve(Registry())).get("/openapi.json").json()["paths"]["/tools"]["get"]
+    operation = (
+        TestClient(serve(Registry()), base_url=LOOPBACK_BASE_URL)
+        .get("/openapi.json")
+        .json()["paths"]["/tools"]["get"]
+    )
 
     assert operation["summary"] == "List registered Tools"
     assert operation["operationId"] == "dashboard_list_tools_tools_get"
@@ -451,7 +459,10 @@ def test_get_tools_with_the_dashboard_off_is_404_and_invoke_still_works() -> Non
         """Echo back."""
         return value
 
-    client = TestClient(serve(Registry(tools=[tool(echo)]), settings=Settings(dashboard=False)))
+    client = TestClient(
+        serve(Registry(tools=[tool(echo)]), settings=Settings(dashboard=False)),
+        base_url=LOOPBACK_BASE_URL,
+    )
 
     assert client.get("/tools").status_code == 404
     assert client.post("/tools/echo", json={"value": "hi"}).json() == {"result": "hi"}

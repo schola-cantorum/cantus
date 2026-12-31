@@ -1,0 +1,57 @@
+commit: e4d69570c4692f008152eb2ccd756e87ba4d1dc0
+cantus.__file__: <env>/lib/python3.13/site-packages/cantus/__init__.py
+wheel: cantus_agent-0.7.0-py3-none-any.whl sha256 021c0c0b9a518877b3d8b67dd3fcd0d4aa48d92fdf2719c318619b7b45fe9bc4
+versions: Python 3.13.11, textual 8.2.8, httpx 0.29.0
+machine: macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40
+stray processes of earlier runs: []
+
+control         31 digit presses, slowest 0.06 s
+                request: start 1797991143.662 1 fast /introspection
+                ended 0.29 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:52391; auth none
+                server: <repo>/.venv/bin/python server.py 52391 control.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 4 1 3 1 q
+                screens: control.1.txt to control.2.txt, control.presses.txt
+wide            22 digit presses, slowest 0.34 s
+                request: start 1797991152.125 5 wide /introspection
+                ended 0.72 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:52400; auth none
+                server: <repo>/.venv/bin/python server.py 52400 wide.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 q
+                screens: wide.1.txt to wide.3.txt, wide.presses.txt
+wide-cell       20 digit presses, slowest 0.88 s
+                request: start 1797991161.830 5 wide-cell /introspection
+                ended 0.88 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:52407; auth none
+                server: <repo>/.venv/bin/python server.py 52407 wide-cell.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 q
+                screens: wide-cell.1.txt to wide-cell.2.txt, wide-cell.presses.txt
+wide-cell-del   20 digit presses, slowest 3.48 s
+                request: start 1797991174.155 5 wide-cell-del /introspection
+                ended 0.35 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:52414; auth none
+                server: <repo>/.venv/bin/python server.py 52414 wide-cell-del.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 q
+                screens: wide-cell-del.1.txt to wide-cell-del.2.txt, wide-cell-del.presses.txt
+wide-text       20 digit presses, slowest 0.66 s
+                request: start 1797991195.544 7 wide-text /introspection/workflows/r0
+                ended 0.80 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:52426; auth none
+                server: <repo>/.venv/bin/python server.py 52426 wide-text.mode
+                keys: 5 1 5 1 2 1 5 1 5 1 3 1 5 1 5 1 4 1 5 1 5 q
+                screens: wide-text.1.txt to wide-text.2.txt, wide-text.presses.txt
+wide-permissions 20 digit presses, slowest 0.47 s
+                request: start 1797991211.071 5 wide-text /introspection
+                ended 0.45 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:52439; auth none
+                server: <repo>/.venv/bin/python server.py 52439 wide-permissions.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 4 q
+                screens: wide-permissions.1.txt to wide-permissions.3.txt, wide-permissions.presses.txt
+
+Verdicts
+control         PASS
+wide            FAIL: tab 1 does not show 'Sessions · '; tab 2 does not show 'Tools · '; tab 2 does not show 'dddddddd'
+wide-cell       FAIL: tab 1 does not show '· long text cut'
+wide-cell-del   FAIL: tab 1 does not show '· long text cut'; key 1 took 3.48 s
+wide-text       FAIL: tab 5 does not show 'Inspector · 572 hidden'
+wide-permissions FAIL: tab 3 does not show 'Permissions · '; tab 4 does not show 'Dataflow · '

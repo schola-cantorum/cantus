@@ -1,0 +1,12 @@
+== old-0.7.2 cantus 0.7.2 fastapi 0.115.0 starlette 0.38.6 uvicorn 0.54.0
+  text/plain POST /api/v1.0/tools/add    415 -
+  text/plain POST /api/v1x0/tools/add    200 the route RAN
+  text/plain POST /tools/add             415 -
+== upgraded cantus 0.7.2 fastapi 0.162.5 starlette 1.7.0 uvicorn 0.54.0
+  text/plain POST /api/v1.0/tools/add    415 -
+  text/plain POST /api/v1x0/tools/add    404 -
+  text/plain POST /tools/add             415 -
+== fresh cantus 0.7.2 fastapi 0.170.1 starlette 1.11.2 uvicorn 0.58.0
+  text/plain POST /api/v1.0/tools/add    415 -
+  text/plain POST /api/v1x0/tools/add    404 -
+  text/plain POST /tools/add             415 -

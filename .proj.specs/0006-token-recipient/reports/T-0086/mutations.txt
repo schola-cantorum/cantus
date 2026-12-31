@@ -1,0 +1,117 @@
+commit v0.7.2-31-g1f09d4f02, darwin, Python 3.13.14, textual 8.2.8, rich 14.2.0
+
+caught       row 1          proxy settings are asked for at a request (7 failed, 87 deselected)
+             E AssertionError: assert ([FetchResult...atus=502)], 2) == ([FetchResult...atus=200)], 0)
+caught       row 2          the system is asked, and its answer not used (1 failed, 93 deselected)
+             E assert (6, 0) == (0, 0)
+caught       row 3          a broken setting stops the client when it is made (4 failed, 90 deselected)
+             E httpx.InvalidURL: the proxy settings cannot be used; check HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY, also in lower case, and the proxy settings of the system
+caught       row 4          no proxy setting is asked for at all (2 failed, 165 deselected)
+             E + where False = <built-in method startswith of str object at 0x10cdfd3e0>('ProxyError: ')
+caught       row 4          the same, for a setting that cannot be used (2 failed, 509 deselected)
+             E Failed: DID NOT RAISE BaseException
+caught       row 5, 17      the name is left to the library (9 failed, 85 deselected)
+             E AssertionError: assert (['::1', '127...0.1', ...], 0) == (['127.0.0.1'...0.1', ...], 0)
+caught       row 17         the same, for the resolver (2 failed, 92 deselected)
+             E AssertionError: assert (FetchResult(...], ['::1'], 1) == (FetchResult(...27.0.0.1'], 0)
+caught       row 6          after [::1] it stays the first (1 failed, 93 deselected)
+             E AssertionError: assert (['127.0.0.1',...', '::1', ...] == ['127.0.0.1',...', '::1', ...]
+caught       row 7          only a connection sets the flag (2 failed, 92 deselected)
+             E AssertionError: assert (None == 'ConnectError: All connection attempts failed')
+caught       row 7          only an `OSError` sets it (1 failed, 93 deselected)
+             E AssertionError: assert (None == 'ConnectError: All connection attempts failed')
+caught       row 7          a refusal that the caller is handling counts (1 failed, 93 deselected)
+             E AssertionError: assert None == 'ConnectError: All connection attempts failed'
+caught       row 7          a connection does not set it (1 failed, 93 deselected)
+             E AssertionError: assert (None == 'ConnectError: All connection attempts failed')
+caught       row 8          [::1] is asked after any failure to connect (1 failed, 93 deselected)
+             E AssertionError: assert 'ConnectError... nothing more' == 'ConnectError...tempts failed'
+caught       row 9          a deadline decides nothing (1 failed, 93 deselected)
+             E + where False = <built-in method startswith of str object at 0x107e875d0>('ConnectError: ')
+caught       row 9          a deadline at [::1] decides too (1 failed, 93 deselected)
+             E AssertionError: assert (FetchResult(o..., status=None) == FetchResult(o...e, status=200)
+caught       row 9          the second attempt has a deadline of its own (1 failed, 93 deselected)
+             E AssertionError: assert None == 'ConnectTimeout: not connected within 2 s'
+caught       row 10         every end without a connection sets the flag (3 failed, 91 deselected)
+             E AssertionError: assert FetchResult(o..., status=None) == FetchResult(o...e, status=200)
+caught       row 10         a cancellation after the deadline counts as one (1 failed, 93 deselected)
+             E AssertionError: assert FetchResult(o..., status=None) == FetchResult(o...e, status=200)
+caught       row 10         a cancellation takes the deadline away (1 failed, 93 deselected)
+             E AssertionError: assert None == 'ConnectError: All connection attempts failed'
+caught       row 22         the line on proxies without its versions (1 failed, 4 passed, 42 deselected)
+             E AssertionError: | `cantus tui: error: the proxy settings
+caught       row 11         nobody looks (7 failed, 87 deselected)
+             E + where False = not_sent(FetchResult(ok=True, data={}, error=None, status=200))
+caught       row 11         one look, before the head is handed over (2 failed, 92 deselected)
+             E + where False = not_sent(FetchResult(ok=True, data={}, error=None, status=200))
+caught       row 11         the flag is set when the other request has succeeded (1 failed, 93 deselected)
+             E + where False = not_sent(FetchResult(ok=True, data={}, error=None, status=200))
+caught       row 12         the flag belongs to the class (1 failed, 93 deselected)
+             E AssertionError: assert (FetchResult(o..., status=None) == FetchResult(o...e, status=200)
+caught       row 13         a failure at [::1] sets the flag (3 failed, 91 deselected)
+             E AssertionError: assert False
+caught       row 14         an exception of the second attempt gets out (1 failed, 93 deselected)
+             E RuntimeError: RuntimeError at cantus.tui.client:467 > cantus.tui.client:538
+caught       row 15         TLS asks for the address (4 failed, 90 deselected)
+             E AssertionError: assert [None] == ['localhost']
+caught       row 16         the address stands in `Host` (14 failed, 80 deselected)
+             E At index 1 diff: '127.0.0.1:60589' != 'localhost:60589'
+caught       row 18         a name that begins like the address (2 failed, 19 passed, 1 deselected)
+             E AssertionError: assert True is False
+caught       row 18         brackets of a mapped address (2 failed, 10 passed, 82 deselected)
+             E AssertionError: assert [('127.0.0.1', 9)] == [('::1', 8765)]
+caught       row 19         a mapped address is another computer (1 failed, 21 deselected)
+             E AssertionError: assert ['[::ffff:127.0.0.1]'] == []
+caught       row 19         a zone is not looked at (2 failed, 19 passed, 1 deselected)
+             E AssertionError: assert True is False
+caught       row 21         only the request is stopped, and the setting read (3 failed, 1 passed, 90 deselected)
+             E AssertionError: assert (not False and True and FetchResult(o..., status=None) == FetchResult(o..., status=None)
+caught       row 22         a page has the old advice (1 failed, 1 passed, 45 deselected)
+             E AssertionError: assert ['If your com...wn computer.'] == []
+caught       row 22         one more sentence without a version (1 failed, 4 passed, 42 deselected)
+             E AssertionError: assert ['Always set `NO_PROXY`.'] == []
+caught       row 21         no host counts without a token too (1 failed, 93 deselected)
+             E AssertionError: assert ([], 0) == ([('127.0.0.1', 60637)], 1)
+caught       row 21         the rule is for every scheme (1 failed, 2 passed, 91 deselected)
+             E Failed: DID NOT RAISE ValueError
+caught       row 24         a refresh sends nothing (1 failed, 22 deselected)
+             not over within 8 s, at test_an_app_uses_the_token_of_the_moment_it_starts_to_run:133
+
+The same tests without a change:
+control      tests/tui/test_which_server.py -k 'past_the_proxy' (7 passed, 87 deselected)
+control      tests/tui/test_which_server.py -k 'system_is_not_asked' (1 passed, 93 deselected)
+control      tests/tui/test_which_server.py -k 'cannot_be_used and before' (4 passed, 90 deselected)
+control      tests/tui/test_client_answers.py -k 'proxy_that_refuses' (2 passed, 165 deselected)
+control      tests/tui/test_no_secret.py -k 'a_proxy_that_cannot_be_used and HTTP_PROXY and abc and none' (2 passed, 509 deselected)
+control      tests/tui/test_which_server.py -k 'only_127_0_0_1' (9 passed, 85 deselected)
+control      tests/tui/test_which_server.py -k 'resolver_is_not_asked' (2 passed, 92 deselected)
+control      tests/tui/test_which_server.py -k 'after_a_refusal_the_other' (1 passed, 93 deselected)
+control      tests/tui/test_which_server.py -k 'after_anything_but and (socket or odd)' (2 passed, 92 deselected)
+control      tests/tui/test_which_server.py -k 'after_anything_but and odd' (1 passed, 93 deselected)
+control      tests/tui/test_which_server.py -k 'caller_is_handling' (1 passed, 93 deselected)
+control      tests/tui/test_which_server.py -k 'after_anything_but and answers' (1 passed, 93 deselected)
+control      tests/tui/test_which_server.py -k 'after_anything_but and socket' (1 passed, 93 deselected)
+control      tests/tui/test_which_server.py -k 'deadline_at_the_first' (1 passed, 93 deselected)
+control      tests/tui/test_which_server.py -k 'deadline_at_the_other' (1 passed, 93 deselected)
+control      tests/tui/test_which_server.py -k 'cancelled_decides_nothing' (3 passed, 91 deselected)
+control      tests/tui/test_which_server.py -k 'cancelled_decides_nothing and after' (1 passed, 93 deselected)
+control      tests/tui/test_which_server.py -k 'caller_cancels_just_then' (1 passed, 93 deselected)
+control      tests/docs/test_tui_page.py -k 'no_proxy and not zh' (5 passed, 42 deselected)
+control      tests/tui/test_which_server.py -k 'nothing_more_is_sent or with_tls' (7 passed, 87 deselected)
+control      tests/tui/test_which_server.py -k 'with_tls and (before or after)' (2 passed, 92 deselected)
+control      tests/tui/test_which_server.py -k 'nothing_more_is_sent and connected' (1 passed, 93 deselected)
+control      tests/tui/test_which_server.py -k 'one_client_reached' (1 passed, 93 deselected)
+control      tests/tui/test_which_server.py -k 'failure_at_the_other' (3 passed, 91 deselected)
+control      tests/tui/test_which_server.py -k 'neither_address' (1 passed, 93 deselected)
+control      tests/tui/test_which_server.py -k 'certificate_has_to_be' (4 passed, 90 deselected)
+control      tests/tui/test_which_server.py -k 'one_of_0_7_2 or usual_port' (14 passed, 80 deselected)
+control      tests/tui/test_this_machine.py -k 'rule_for_this_computer' (21 passed, 1 deselected)
+control      tests/tui/test_which_server.py -k 'written_oddly' (12 passed, 82 deselected)
+control      tests/tui/test_this_machine.py -k 'rule_of_cantus_serve' (1 passed, 21 deselected)
+control      tests/tui/test_which_server.py -k 'no_host' (4 passed, 90 deselected)
+control      tests/docs/test_tui_page.py -k 'no_proxy and site and quickstart' (2 passed, 45 deselected)
+control      tests/tui/test_which_server.py -k 'no_token_and_no_host' (1 passed, 93 deselected)
+control      tests/tui/test_which_server.py -k 'another_scheme' (3 passed, 91 deselected)
+control      tests/tui/test_token_kept.py -k 'starts_to_run and bearer' (1 passed, 22 deselected)
+
+38 of 38 caught, 35 of 35 controls pass

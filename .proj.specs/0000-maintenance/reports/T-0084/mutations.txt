@@ -1,0 +1,128 @@
+# T-0084 mutations, 2026-12-29, commit 3f2a176, macOS arm64. Each in a copy of the commit; tests/legacy/test_alias_routes.py.
+# FastAPI 0.162.5 on Python 3.10, 0.169.1 and 0.170.1 on 3.13. Mutation | FastAPI | result | cantus imported from the copy
+control | 0.162.5 | 52 passed, 34 warnings in 3.73s | own copy: yes
+control | 0.169.1 | 52 passed, 34 warnings in 3.50s | own copy: yes
+control | 0.170.1 | 52 passed, 34 warnings in 3.30s | own copy: yes
+bare-answer-turned | 0.162.5 | 4 failed, 48 passed, 33 warnings in 3.14s | own copy: yes
+    failed: test_a_first_request_logs_whatever_its_status - AssertionError: assert 405 == 200
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[none] - AssertionError: ('/tools', 'right')
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[bearer] - AssertionError: ('/tools', 'none')
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[api-key] - AssertionError: ('/tools', 'none')
+bare-answer-turned | 0.169.1 | 4 failed, 48 passed, 33 warnings in 3.13s | own copy: yes
+    failed: test_a_first_request_logs_whatever_its_status - AssertionError: assert 405 == 200
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[none] - AssertionError: ('/tools', 'right')
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[bearer] - AssertionError: ('/tools', 'none')
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[api-key] - AssertionError: ('/tools', 'none')
+bare-answer-turned | 0.170.1 | 4 failed, 48 passed, 33 warnings in 2.51s | own copy: yes
+    failed: test_a_first_request_logs_whatever_its_status - AssertionError: assert 200 == 405
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[none] - AssertionError: ('/tools', 'right')
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[bearer] - AssertionError: ('/tools', 'none')
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[api-key] - AssertionError: ('/tools', 'none')
+guard-lets-head-through | 0.162.5 | 6 failed, 46 passed, 34 warnings in 3.26s | own copy: yes
+    failed: test_the_guard_refuses_head_like_get[host-none] - AssertionError: /tools
+    failed: test_the_guard_refuses_head_like_get[host-bearer] - AssertionError: /tools
+    failed: test_the_guard_refuses_head_like_get[host-api-key] - AssertionError: /tools
+    failed: test_the_guard_refuses_head_like_get[origin-none] - AssertionError: /tools
+    failed: test_the_guard_refuses_head_like_get[origin-bearer] - AssertionError: /tools
+    failed: test_the_guard_refuses_head_like_get[origin-api-key] - AssertionError: /tools
+guard-lets-head-through | 0.169.1 | 6 failed, 46 passed, 34 warnings in 3.11s | own copy: yes
+    failed: test_the_guard_refuses_head_like_get[host-none] - AssertionError: /tools
+    failed: test_the_guard_refuses_head_like_get[host-bearer] - AssertionError: /tools
+    failed: test_the_guard_refuses_head_like_get[host-api-key] - AssertionError: /tools
+    failed: test_the_guard_refuses_head_like_get[origin-none] - AssertionError: /tools
+    failed: test_the_guard_refuses_head_like_get[origin-bearer] - AssertionError: /tools
+    failed: test_the_guard_refuses_head_like_get[origin-api-key] - AssertionError: /tools
+guard-lets-head-through | 0.170.1 | 6 failed, 46 passed, 34 warnings in 2.88s | own copy: yes
+    failed: test_the_guard_refuses_head_like_get[host-none] - AssertionError: /tools
+    failed: test_the_guard_refuses_head_like_get[host-bearer] - AssertionError: /tools
+    failed: test_the_guard_refuses_head_like_get[host-api-key] - AssertionError: /tools
+    failed: test_the_guard_refuses_head_like_get[origin-none] - AssertionError: /tools
+    failed: test_the_guard_refuses_head_like_get[origin-bearer] - AssertionError: /tools
+    failed: test_the_guard_refuses_head_like_get[origin-api-key] - AssertionError: /tools
+head-on-post-routes | 0.162.5 | 5 failed, 47 passed, 52 warnings in 3.73s | own copy: yes
+    failed: test_alias_405_responses_carry_both_headers - assert 500 == 405
+    failed: test_openapi_marks_alias_operations_deprecated_with_literal_ids_and_summaries - AssertionError: assert 'invoke_skill...ills_add_head' == 'invoke_skill...ills_add_post'
+    failed: test_head_on_a_route_that_takes_only_post_is_405[none] - AssertionError: right
+    failed: test_head_on_a_route_that_takes_only_post_is_405[bearer] - AssertionError: none
+    failed: test_head_on_a_route_that_takes_only_post_is_405[api-key] - AssertionError: none
+head-on-post-routes | 0.169.1 | 5 failed, 47 passed, 52 warnings in 3.54s | own copy: yes
+    failed: test_alias_405_responses_carry_both_headers - assert 500 == 405
+    failed: test_openapi_marks_alias_operations_deprecated_with_literal_ids_and_summaries - AssertionError: assert [('/introspec... 'post'), ...] == [('/introspec...ing', 'post')]
+    failed: test_head_on_a_route_that_takes_only_post_is_405[none] - AssertionError: right
+    failed: test_head_on_a_route_that_takes_only_post_is_405[bearer] - AssertionError: none
+    failed: test_head_on_a_route_that_takes_only_post_is_405[api-key] - AssertionError: none
+head-on-post-routes | 0.170.1 | 5 failed, 47 passed, 52 warnings in 3.25s | own copy: yes
+    failed: test_alias_405_responses_carry_both_headers - assert 500 == 405
+    failed: test_openapi_marks_alias_operations_deprecated_with_literal_ids_and_summaries - AssertionError: assert 'invoke_skill...ills_add_head' == 'invoke_skill...ills_add_post'
+    failed: test_head_on_a_route_that_takes_only_post_is_405[none] - AssertionError: right
+    failed: test_head_on_a_route_that_takes_only_post_is_405[bearer] - AssertionError: none
+    failed: test_head_on_a_route_that_takes_only_post_is_405[api-key] - AssertionError: none
+head-on-skills-204 | 0.162.5 | 5 failed, 47 passed, 33 warnings in 3.36s | own copy: yes
+    failed: test_alias_405_responses_carry_both_headers - KeyError: 'deprecation'
+    failed: test_a_first_request_logs_whatever_its_status - AssertionError: assert 204 == 405
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[none] - AssertionError: ('/skills', 'right')
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[bearer] - AssertionError: ('/skills', 'none')
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[api-key] - AssertionError: ('/skills', 'none')
+head-on-skills-204 | 0.169.1 | 5 failed, 47 passed, 33 warnings in 2.98s | own copy: yes
+    failed: test_alias_405_responses_carry_both_headers - KeyError: 'deprecation'
+    failed: test_a_first_request_logs_whatever_its_status - AssertionError: assert 204 == 405
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[none] - AssertionError: ('/skills', 'right')
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[bearer] - AssertionError: ('/skills', 'none')
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[api-key] - AssertionError: ('/skills', 'none')
+head-on-skills-204 | 0.170.1 | 5 failed, 47 passed, 33 warnings in 2.82s | own copy: yes
+    failed: test_alias_405_responses_carry_both_headers - KeyError: 'deprecation'
+    failed: test_a_first_request_logs_whatever_its_status - AssertionError: assert 204 == 200
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[none] - AssertionError: ('/skills', 'right')
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[bearer] - KeyError: 'deprecation'
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[api-key] - KeyError: 'deprecation'
+no-log-for-head | 0.162.5 | 1 failed, 51 passed, 33 warnings in 3.78s | own copy: yes
+    failed: test_a_first_request_logs_whatever_its_status - AssertionError: assert [] == ['Legacy rout...to_v0.7.0.md']
+no-log-for-head | 0.169.1 | 1 failed, 51 passed, 33 warnings in 4.20s | own copy: yes
+    failed: test_a_first_request_logs_whatever_its_status - AssertionError: assert [] == ['Legacy rout...to_v0.7.0.md']
+no-log-for-head | 0.170.1 | 1 failed, 51 passed, 33 warnings in 3.04s | own copy: yes
+    failed: test_a_first_request_logs_whatever_its_status - AssertionError: assert [] == ['Legacy rout...to_v0.7.0.md']
+no-notice-for-head | 0.162.5 | 8 failed, 44 passed, 33 warnings in 3.41s | own copy: yes
+    failed: test_alias_405_responses_carry_both_headers - KeyError: 'deprecation'
+    failed: test_a_first_request_logs_whatever_its_status - AssertionError: assert [] == ['Legacy rout...to_v0.7.0.md']
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[none] - KeyError: 'deprecation'
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[bearer] - KeyError: 'deprecation'
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[api-key] - KeyError: 'deprecation'
+    failed: test_head_on_a_route_that_takes_only_post_is_405[none] - KeyError: 'deprecation'
+    failed: test_head_on_a_route_that_takes_only_post_is_405[bearer] - KeyError: 'deprecation'
+    failed: test_head_on_a_route_that_takes_only_post_is_405[api-key] - KeyError: 'deprecation'
+no-notice-for-head | 0.169.1 | 8 failed, 44 passed, 33 warnings in 2.92s | own copy: yes
+    failed: test_alias_405_responses_carry_both_headers - KeyError: 'deprecation'
+    failed: test_a_first_request_logs_whatever_its_status - AssertionError: assert [] == ['Legacy rout...to_v0.7.0.md']
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[none] - KeyError: 'deprecation'
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[bearer] - KeyError: 'deprecation'
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[api-key] - KeyError: 'deprecation'
+    failed: test_head_on_a_route_that_takes_only_post_is_405[none] - KeyError: 'deprecation'
+    failed: test_head_on_a_route_that_takes_only_post_is_405[bearer] - KeyError: 'deprecation'
+    failed: test_head_on_a_route_that_takes_only_post_is_405[api-key] - KeyError: 'deprecation'
+no-notice-for-head | 0.170.1 | 8 failed, 44 passed, 33 warnings in 2.67s | own copy: yes
+    failed: test_alias_405_responses_carry_both_headers - KeyError: 'deprecation'
+    failed: test_a_first_request_logs_whatever_its_status - AssertionError: assert [] == ['Legacy rout...to_v0.7.0.md']
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[none] - KeyError: 'deprecation'
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[bearer] - KeyError: 'deprecation'
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[api-key] - KeyError: 'deprecation'
+    failed: test_head_on_a_route_that_takes_only_post_is_405[none] - KeyError: 'deprecation'
+    failed: test_head_on_a_route_that_takes_only_post_is_405[bearer] - KeyError: 'deprecation'
+    failed: test_head_on_a_route_that_takes_only_post_is_405[api-key] - KeyError: 'deprecation'
+open-head-on-skills | 0.162.5 | 5 failed, 47 passed, 33 warnings in 3.20s | own copy: yes
+    failed: test_alias_405_responses_carry_both_headers - KeyError: 'deprecation'
+    failed: test_a_first_request_logs_whatever_its_status - AssertionError: assert 200 == 405
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[none] - AssertionError: ('/skills', 'right')
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[bearer] - AssertionError: ('/skills', 'none')
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[api-key] - AssertionError: ('/skills', 'none')
+open-head-on-skills | 0.169.1 | 5 failed, 47 passed, 33 warnings in 3.02s | own copy: yes
+    failed: test_alias_405_responses_carry_both_headers - KeyError: 'deprecation'
+    failed: test_a_first_request_logs_whatever_its_status - AssertionError: assert 200 == 405
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[none] - AssertionError: ('/skills', 'right')
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[bearer] - AssertionError: ('/skills', 'none')
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[api-key] - AssertionError: ('/skills', 'none')
+open-head-on-skills | 0.170.1 | 5 failed, 47 passed, 33 warnings in 2.90s | own copy: yes
+    failed: test_alias_405_responses_carry_both_headers - KeyError: 'deprecation'
+    failed: test_a_first_request_logs_whatever_its_status - AssertionError: assert [] == ['Legacy rout...to_v0.7.0.md']
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[none] - KeyError: 'deprecation'
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[bearer] - AssertionError: ('/skills', 'none')
+    failed: test_head_on_a_get_route_is_refused_or_gated_like_get[api-key] - AssertionError: ('/skills', 'none')

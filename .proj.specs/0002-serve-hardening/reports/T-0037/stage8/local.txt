@@ -1,0 +1,71 @@
+## build
+<s8>/venv/lib/python3.13/site-packages/cantus/__init__.py
+0.7.0 3.13.11 macOS-27.2.1-arm64-arm-64bit-Mach-O
+## strays before
+none
+
+## 1. cantus serve --host 0.0.0.0 (auth none)
+exit status: 1
+stderr:
+cantus serve: error: host '0.0.0.0' is not a loopback address and auth_mode is none, so other machines could run every Tool without authentication. Turn authentication on: --auth-mode bearer with CANTUS_SERVE_BEARER_TOKEN, or --auth-mode api-key with CANTUS_SERVE_API_KEY. To run an open server on purpose, set the opt-out: the setting allow_unauthenticated_remote, the variable CANTUS_SERVE_ALLOW_UNAUTHENTICATED_REMOTE=true, or the flag --allow-unauthenticated-remote.
+uvicorn start lines in stderr: 0
+port 18765 not listening
+
+## 2. cantus serve --host 127.0.0.1 --allow-unauthenticated-remote
+pid 9522 bound 18765
+local POST /tools/add: 200 {"result":3}
+relayed POST /tools/add (X-Forwarded-For): 200 {"result":3}
+stderr:
+<s8>/venv/lib/python3.13/site-packages/cantus/cli.py:352: UserWarning: cantus.serve: the /introspection endpoints are enabled and reachable without authentication (auth_mode=none). Anyone who can reach this server can read its introspection data. Set auth_mode to bearer or api-key to require credentials.
+  app = _build_app(registry, channels=channels, settings=settings)
+cantus serve: WARNING: allow_unauthenticated_remote is set and auth_mode is none: other machines, and web pages through DNS rebinding, can run every Tool without authentication. Turn authentication on (--auth-mode bearer or api-key) unless this server runs on a network you trust.
+cantus serve: WARNING: auth-mode=none AND dashboard=on — server is unauthenticated and exposes dashboard endpoints. Set --auth-mode (bearer|api-key) or CANTUS_SERVE_DASHBOARD=false for production deployment.
+INFO:     Started server process [9522]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18765 (Press CTRL+C to quit)
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [9522]
+opt-out warning count: 1
+
+## 3. uvicorn.run(app, host="0.0.0.0") with default Settings; LAN address <lan-ip>
+pid 9548 bound 18765
+POST http://<lan-ip>:18765/tools/add: 403 {"detail":"Remote access requires authentication"}
+POST http://127.0.0.1:18765/tools/add: 200 {"result":3}
+
+## 4. real WebSocket handshakes against the same process
+connected; first message: hello
+handshake refused: HTTP 403 {"detail":"Remote access requires authentication"}
+  curl> HTTP/1.1 403 Forbidden
+  curl> content-type: application/json
+  curl> content-length: 50
+  curl> Date: Thu, 10 Dec 2026 13:52:30 GMT
+  curl> Connection: close
+  curl> 
+  curl> {"detail":"Remote access requires authentication"}
+server stderr:
+<s8>/run/s8_uvicorn_any.py:10: UserWarning: cantus.serve: the /introspection endpoints are enabled and reachable without authentication (auth_mode=none). Anyone who can reach this server can read its introspection data. Set auth_mode to bearer or api-key to require credentials.
+  app = serve(registry)
+INFO:     Started server process [9548]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:18765 (Press CTRL+C to quit)
+refused remote: POST "/tools/add" address="<lan-ip>:18765" forwarding="none"
+INFO:     <client> - "WebSocket /ws" [accepted]
+INFO:     connection open
+refused remote: WEBSOCKET "/ws" address="127.0.0.1:18765" forwarding="x-forwarded-for"
+INFO:     1.2.3.4:0 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+refused remote: WEBSOCKET "/ws" address="127.0.0.1:18765" forwarding="x-forwarded-for"
+INFO:     1.2.3.4:0 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [9548]
+
+## strays after
+none
+port 18765 free

@@ -1,0 +1,129 @@
+-         none (control)                             155 passed in 94.92s (0:01:34)
+7         the refresh in the default group           3 failed, 80 passed in 44.70s
+          test_leaving_with_work_on_its_way
+          test_the_work_of_a_subclass_disturbs_neither
+7         the trace in the default group             3 failed, 83 passed in 46.88s
+          test_leaving_with_work_on_its_way
+          test_the_work_of_a_subclass_disturbs_neither
+5b        no slot for the refresh                    3 failed, 7 passed in 16.36s
+          test_what_comes_during_a_refresh_is_dropped
+6a        the slot is never free                     3 failed, 4 passed in 11.20s
+          test_the_keys_work_during_a_refresh
+          test_without_a_first_answer_no_trace_is_asked_for
+15        the slot of the trace is free only when finished 1 failed, 154 passed in 94.99s (0:01:34)
+          test_a_trace_that_is_cancelled_before_it_begins_blocks_nothing
+6b, 15    free only when the worker has finished     3 failed, 19 passed in 19.97s
+          test_a_refresh_in_the_handler_that_cancels
+          test_a_refresh_that_is_cancelled_before_it_begins_blocks_nothing
+5a        a second refresh is queued                 3 failed, 7 passed in 15.99s
+          test_what_comes_during_a_refresh_is_dropped
+6b, 16    goes on after a cancelled snapshot         3 failed, 23 passed in 21.03s
+          test_a_cancelled_refresh_that_is_answered_does_nothing_more
+6b, 16    goes on after a cancelled health           3 failed, 27 passed in 22.24s
+          test_a_cancelled_refresh_whose_health_is_answered_draws_nothing
+11, 15    a cancelled trace is drawn                 3 failed, 136 passed in 82.78s (0:01:22)
+          test_a_cancelled_trace_that_is_answered_is_not_drawn
+          test_an_answer_after_exit_does_nothing_more
+          test_two_rows_with_one_id_are_two_selections
+11        an answer for another run is drawn         1 failed, 154 passed in 93.58s (0:01:33)
+          test_an_answer_between_the_cursor_and_its_event_is_not_drawn
+13        the header of the time of asking           1 failed, 154 passed in 94.44s (0:01:34)
+          test_refreshes_leave_the_trace_on_its_way_alone
+8b        the timer starts after the first refresh   3 failed, 5 passed in 15.62s
+          test_the_keys_work_during_the_first_refresh
+          test_what_comes_during_a_refresh_is_dropped
+9         the timer refreshes while paused           1 failed, 154 passed in 94.06s (0:01:34)
+          test_a_pause_during_a_refresh
+12        a rebuild posts events                     3 failed, 30 passed in 23.36s
+          test_a_cancelled_refresh_whose_health_is_answered_draws_nothing
+          test_a_slow_trace_does_not_stop_the_refreshes
+12        a failing pane posts events                1 failed, 154 passed in 92.83s (0:01:32)
+          test_a_sessions_pane_that_fails_posts_no_event
+2, 10     no event for the whole refresh             3 failed, 33 passed in 21.87s
+          test_a_pause_during_a_refresh
+          test_the_keys_work_while_a_trace_is_on_its_way
+          test_the_work_of_a_subclass_disturbs_neither
+13        a rebuild asks again for the same run      2 failed, 153 passed in 93.07s (0:01:33)
+          test_a_slow_trace_does_not_stop_the_refreshes
+          test_refreshes_leave_the_trace_on_its_way_alone
+13, 14    a rebuild leaves any request alone         3 failed, 51 passed in 35.15s
+          test_nothing_to_ask_for
+          test_the_selected_run_goes_while_its_trace_is_on_its_way
+3, 11     Enter on the same run asks nothing         3 failed, 37 passed in 28.66s
+          test_never_more_than_one_of_each
+          test_two_rows_with_one_id_are_two_selections
+10, 11    a selection cancels nothing                3 failed, 36 passed in 26.14s
+          test_never_more_than_one_of_each
+          test_the_answer_to_an_earlier_selection_is_not_drawn
+12        the trace of the first row                 3 failed, 34 passed in 25.52s
+          test_a_pause_during_a_refresh
+          test_never_more_than_one_of_each
+          test_the_work_of_a_subclass_disturbs_neither
+14        nothing is drawn without a run             3 failed, 51 passed in 34.36s
+          test_a_sessions_pane_that_fails_posts_no_event
+          test_nothing_to_ask_for
+14        nothing is drawn without a usable id       3 failed, 58 passed in 37.25s
+          test_nothing_to_ask_for
+16        the client is closed first                 3 failed, 76 passed in 43.14s
+          test_leaving_with_work_on_its_way
+16        closed twice                               3 failed, 70 passed in 41.25s
+          test_leaving_with_work_on_its_way
+16        not waited for                             3 failed, 76 passed in 42.40s
+          test_leaving_with_work_on_its_way
+16        waited for without a limit                 2 failed, 153 passed in 103.28s (0:01:43)
+          test_a_client_that_does_not_stop_cannot_hold_the_app
+16        only the newest are waited for             1 failed, 154 passed in 92.74s (0:01:32)
+          test_a_replaced_request_is_waited_for_as_well
+16        cancelled by the app as well               3 failed, 116 passed in 64.64s (0:01:04)
+          test_a_client_that_does_not_stop_cannot_hold_the_app
+          test_a_client_that_fails_when_the_user_leaves_changes_nothing
+16        the errors of the wait come out            3 failed, 19 passed in 20.06s
+          test_a_refresh_in_the_handler_that_cancels
+          test_a_refresh_that_is_cancelled_before_it_begins_blocks_nothing
+17a       a failure does not end the app             3 failed, 106 passed in 60.84s (0:01:00)
+          test_a_client_that_fails_when_the_user_leaves_changes_nothing
+17a       a failure of a trace does not end the app  3 failed, 110 passed in 62.80s (0:01:02)
+          test_a_client_that_fails_when_the_user_leaves_changes_nothing
+16        a failure while the user leaves ends the app 3 failed, 106 passed in 61.49s (0:01:01)
+          test_a_client_that_fails_when_the_user_leaves_changes_nothing
+16        a failure after any cancellation is dropped 1 failed, 154 passed in 92.89s (0:01:32)
+          test_a_client_that_fails_when_another_run_is_selected_ends_the_app
+17a       every failure is dropped                   3 failed, 126 passed in 78.11s (0:01:18)
+          test_a_client_that_fails_when_another_run_is_selected_ends_the_app
+          test_leaving_after_a_crash_is_still_a_crash
+          test_what_a_crash_cancels_does_not_replace_the_crash
+16        leaving is noticed only at the unmount     3 failed, 108 passed in 62.74s (0:01:02)
+          test_a_client_that_fails_when_the_user_leaves_changes_nothing
+16        leaving without exit() is not noticed      3 failed, 109 passed in 62.91s (0:01:02)
+          test_a_client_that_fails_when_the_user_leaves_changes_nothing
+16        dropped without a word in the log          3 failed, 106 passed in 61.27s (0:01:01)
+          test_a_client_that_fails_when_the_user_leaves_changes_nothing
+16        the repr of what is dropped                3 failed, 106 passed in 61.65s (0:01:01)
+          test_a_client_that_fails_when_the_user_leaves_changes_nothing
+16        an exit after a crash loses what it was given 1 failed, 154 passed in 93.43s (0:01:33)
+          test_leaving_after_a_crash_is_still_a_crash
+16        leaving after a crash gives 0              3 failed, 128 passed in 79.06s (0:01:19)
+          test_leaving_after_a_crash_is_still_a_crash
+16        no leaving after a crash                   1 failed, 154 passed in 93.73s (0:01:33)
+          test_leaving_after_a_crash_is_still_a_crash
+18        the id of the run in the description       1 failed, 154 passed in 94.10s (0:01:34)
+          test_a_subclass_hears_of_the_two_workers
+16        only the cancelling is looked at, not the leaving 3 failed, 136 passed in 82.16s (0:01:22)
+          test_an_answer_after_exit_does_nothing_more
+17a       a crash without a repr is left to Textual  3 failed, 132 passed in 80.34s (0:01:20)
+          test_an_exception_without_a_repr_ends_the_app_as_well
+16        no closing when the wait is cancelled      2 failed, 153 passed in 94.09s (0:01:34)
+          test_the_client_is_closed_when_the_wait_is_cancelled
+16        closed when the wait is cancelled, but no traceback 1 failed, 154 passed in 94.13s (0:01:34)
+          test_the_client_is_closed_when_the_wait_is_cancelled
+16        waited for 4 seconds                       2 failed, 153 passed in 101.66s (0:01:41)
+          test_a_client_that_does_not_stop_cannot_hold_the_app
+10        others get a turn before the trace         1 failed, 154 passed in 94.81s (0:01:34)
+          test_nobody_sees_half_a_refresh
+10        others get a turn before the panes         1 failed, 154 passed in 94.92s (0:01:34)
+          test_nobody_sees_half_a_refresh
+8b        the timer calls the action of the key      1 failed, 154 passed in 94.71s (0:01:34)
+          test_the_timer_does_not_call_the_action_of_the_key
+2         a move in any table selects a run          2 failed, 153 passed in 96.43s (0:01:36)
+          test_only_the_sessions_table_selects_a_run
+53 mutations; as expected

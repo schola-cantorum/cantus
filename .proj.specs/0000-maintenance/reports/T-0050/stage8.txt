@@ -1,0 +1,62 @@
+T-0050 stage 8, 2026-12-22. Surface: Claude Code 2.1.354 in the desktop app, the session that edited the role files.
+Role files edited 10:56:30 (+08:00); delegations sent about 11:01:36. No model or effort argument was passed;
+no CLAUDE_CODE_SUBAGENT_MODEL*, CLAUDE_CODE_EFFORT_LEVEL or ANTHROPIC_*MODEL variable was set.
+Files: ~/.claude/projects/<project folder of this worktree>/99c8ba3d-da61-45e1-9304-49a014f5b74e/subagents/agent-<id>.{meta.json,jsonl}
+
+Attached as an additional directory: another checkout of this repository whose role files name the old models.
+
+RESULT: not met. All three ran the previous models.
+
+agent-aeea6b34139a8b5fc
+  expected: harness-reviewer claude-opus-5-6 high
+  meta.json: {"agentType":"harness-reviewer","isBuiltIn":false,"launchedWithDefaults":true,"description":"T-0050 review of the stage 6 fixes","toolUseId":"toolu_01MBgawZt9dD4RmLgGPVbGME","spawnDepth":1,"requestShape":"background","requestNonInteractive":true,"model":"claude-opus-5-5","modelNotNamed":true,"pickedEffortModel":"claude-opus-5-6","finished":true}
+  jsonl, 67 assistant records from 2026-12-22T03:01:38.324Z: model=claude-opus-5-5 effort=high version=2.1.354
+
+agent-aa1c075b684b5dd9a
+  expected: harness-challenger claude-opus-5-6 xhigh
+  meta.json: {"agentType":"harness-challenger","isBuiltIn":false,"launchedWithDefaults":true,"description":"Challenge the drafted oversight section","toolUseId":"toolu_01HudS1K4V5sHm2w9mxpiVn9","spawnDepth":1,"requestShape":"background","requestNonInteractive":true,"model":"claude-opus-5-5","modelNotNamed":true,"pickedEffortModel":"claude-opus-5-6","finished":true}
+  jsonl, 22 assistant records from 2026-12-22T03:01:38.704Z: model=claude-opus-5-5 effort=xhigh version=2.1.354
+
+agent-a774ce823b2062f7e
+  expected: harness-executor claude-sonnet-5-6 medium
+  meta.json: {"agentType":"harness-executor","isBuiltIn":false,"launchedWithDefaults":true,"description":"Run named checks for T-0050","toolUseId":"toolu_01DVJUYkQy8xV3oA59gvRnuq","spawnDepth":1,"requestShape":"background","requestNonInteractive":true,"model":"claude-sonnet-5-5","modelNotNamed":true,"pickedEffortModel":"claude-opus-5-6","finished":true}
+  jsonl, 3 assistant records from 2026-12-22T03:01:39.286Z: model=claude-sonnet-5-5 effort=medium version=2.1.354
+
+========================================================================
+Later runs. Run 1 is the record above, unchanged. No delegation below passed a model or effort argument
+(meta.json: launchedWithDefaults and modelNotNamed are true). Files are at ~/.claude/projects/<worktree's project folder>/
+<session transcript id>/subagents/agent-<id>.{meta.json,jsonl}; values below were read from the jsonl.
+Which role files were new or old at the time of runs 2 to 4 is as reported by the session that ran them, not re-read afterwards.
+
+RUN 2, 2026-12-23. NOT MET. Session transcript 968e98f0-2756-4572-b2cc-547f147158c3, worktree distracted-elion-f91030, HEAD 60371a8.
+  Role files on disk: this worktree new; main checkout (tickets/T-0031, 2ea0886) old.
+  Before the fourth delegation the attached directory recursing-ellis-ddeba6 was also new, so only the main checkout was old.
+  agent-a5486d2541ca40d8e harness-reviewer 2026-12-23T01:49:28.175Z: model=claude-opus-5-5 effort=high version=2.1.354
+  agent-adede9e3dda7a4167 harness-challenger 2026-12-23T01:49:28.795Z: model=claude-opus-5-5 effort=xhigh version=2.1.354
+  agent-a789ca49190b53d7e harness-executor 2026-12-23T01:49:26.494Z: model=claude-sonnet-5-5 effort=medium version=2.1.354
+  agent-a96951ab83d3f88f0 harness-reviewer 2026-12-23T01:51:15.841Z: model=claude-opus-5-5 effort=high version=2.1.354
+
+RUN 3, 2026-12-23. NOT MET (reviewer only). Session transcript a1b3eee1-b976-46bb-b9bb-67beef679dd2, worktree elated-leakey-cfe7b4, HEAD 60371a8.
+  Role files on disk when the session started: this worktree and recursing-ellis-ddeba6 new; main checkout old.
+  This rules out an old copy cached from the attached directory at start.
+  agent-af7e4114709826376 harness-reviewer 2026-12-23T02:56:46.691Z: model=claude-opus-5-5 effort=high version=2.1.354
+
+MAIN CHECKOUT switched from tickets/T-0031 (2ea0886) to main (60371a8) at 2026-12-23T03:22:54Z (git reflog), on the user's instruction.
+  About 13 seconds later (first record 03:23:07Z) a session already running in worktree nifty-jones-d24def (HEAD e4d6957) still ran the old model.
+  That worktree's own role files are old too, so this alone does not show whether a running process reloads them.
+  agent-a436bbb19cd69f176 harness-reviewer 2026-12-23T03:23:09.644Z: model=claude-opus-5-5 effort=high version=2.1.354
+
+RUN 4, 2026-12-23. MET. Session transcript 8a30ab80-2587-40e4-a2fe-935a0b095b37, started 03:23:45Z, worktree nervous-haibt-adadb0, HEAD 60371a8.
+  Role files on disk: this worktree, recursing-ellis-ddeba6 and the main checkout new.
+  agent-ab9a29e0cde0b9d76 harness-reviewer 2026-12-23T03:23:57.843Z: model=claude-opus-5-6 effort=high version=2.1.354
+  agent-a22c7f5d4c849ed4e harness-challenger 2026-12-23T03:23:57.887Z: model=claude-opus-5-6 effort=xhigh version=2.1.354
+  agent-ab372a5ecfdae67cc harness-executor 2026-12-23T03:23:57.233Z: model=claude-sonnet-5-6 effort=medium version=2.1.354
+
+DIAGNOSTIC, 2026-12-23, not part of AC 4. The conversation of run 1, whose Claude Code process had restarted at 03:24:40Z, after the switch.
+  Every role file concerned was new. The same conversation that ran the old models in run 1 now ran the new one.
+  agent-a5302c032d30206e5 harness-reviewer 2026-12-23T03:25:16.804Z: model=claude-opus-5-6 effort=high version=2.1.354
+
+INFERENCE, not observation. Runs 3 and 4 differ, among the role files checked, only in the main checkout's copy. That strongly
+supports: these worktree sessions took their role definitions from the main checkout's .claude/agents/, ahead of the worktree's own copy. No record shows the load path directly. Not told apart: whether the main checkout is
+reached as the project root or through .proj.handoffs, a directory inside it that all these sessions had attached. Whether a running process picks up a change
+is not settled; a process started after the change does.

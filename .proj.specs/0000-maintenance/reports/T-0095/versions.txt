@@ -1,0 +1,81 @@
+The three test files of this ticket, on the code named; macOS arm64. The failures of 68e8193 are listed once, for the lowest versions.
+Python 3.10.19 anthropic 0.40.0 google-genai 0.3.0 | code of 68e8193
+FAILED tests/providers/test_real_sdks.py::test_the_readme_way_works_with_claude[None]
+FAILED tests/providers/test_real_sdks.py::test_the_readme_way_works_with_claude[be brief]
+FAILED tests/providers/test_real_sdks.py::test_claude_streams_without_max_tokens
+FAILED tests/providers/test_real_sdks.py::test_the_other_arguments_go_to_claude_too
+FAILED tests/providers/test_real_sdks.py::test_claude_gets_tools_and_their_results
+FAILED tests/providers/test_real_sdks.py::test_the_readme_way_works_with_gemini[be brief]
+FAILED tests/providers/test_real_sdks.py::test_gemini_gets_system_text_tools_and_arguments_where_the_api_wants_them[chat]
+FAILED tests/providers/test_real_sdks.py::test_gemini_gets_system_text_tools_and_arguments_where_the_api_wants_them[stream]
+FAILED tests/providers/test_real_sdks.py::test_gemini_gets_each_of_them_alone[system-chat]
+FAILED tests/providers/test_real_sdks.py::test_gemini_gets_each_of_them_alone[system-stream]
+FAILED tests/providers/test_real_sdks.py::test_gemini_gets_each_of_them_alone[tools-chat]
+FAILED tests/providers/test_real_sdks.py::test_gemini_gets_each_of_them_alone[tools-stream]
+FAILED tests/providers/test_real_sdks.py::test_gemini_gets_each_of_them_alone[temperature-chat]
+FAILED tests/providers/test_real_sdks.py::test_gemini_gets_each_of_them_alone[temperature-stream]
+FAILED tests/providers/test_real_sdks.py::test_the_callers_config_for_gemini_is_merged[dict-chat]
+FAILED tests/providers/test_real_sdks.py::test_the_callers_config_for_gemini_is_merged[dict-stream]
+FAILED tests/providers/test_real_sdks.py::test_the_callers_config_for_gemini_is_merged[camelCase-chat]
+FAILED tests/providers/test_real_sdks.py::test_the_callers_config_for_gemini_is_merged[camelCase-stream]
+FAILED tests/providers/test_real_sdks.py::test_the_callers_config_for_gemini_is_merged[object-chat]
+FAILED tests/providers/test_real_sdks.py::test_the_callers_config_for_gemini_is_merged[object-stream]
+FAILED tests/providers/test_real_sdks.py::test_model_and_contents_can_still_be_given_in_the_call[chat]
+FAILED tests/providers/test_real_sdks.py::test_model_and_contents_can_still_be_given_in_the_call[stream]
+FAILED tests/providers/test_real_sdks.py::test_an_argument_that_gemini_does_not_know_is_refused_without_its_value[chat]
+FAILED tests/providers/test_real_sdks.py::test_an_argument_that_gemini_does_not_know_is_refused_without_its_value[stream]
+FAILED tests/providers/test_real_sdks.py::test_tools_make_the_sdk_log_no_warning[declaration]
+FAILED tests/providers/test_real_sdks.py::test_tools_make_the_sdk_log_no_warning[function]
+FAILED tests/providers/test_real_sdks.py::test_a_python_function_among_the_tools_is_offered_and_not_run
+FAILED tests/providers/test_real_sdks.py::test_the_sdk_runs_functions_when_the_callers_config_asks_for_it
+FAILED tests/providers/test_real_sdks.py::test_answers_of_gemini_are_read[cut off while thinking]
+FAILED tests/providers/test_real_sdks.py::test_answers_of_gemini_are_read[no counts]
+FAILED tests/providers/test_real_sdks.py::test_answers_of_gemini_are_read[no reason]
+FAILED tests/providers/test_real_sdks.py::test_answers_of_gemini_are_read[neither text nor call]
+FAILED tests/providers/test_real_sdks.py::test_answers_of_gemini_are_read[a thought]
+FAILED tests/providers/test_real_sdks.py::test_answers_of_gemini_are_read[a call]
+FAILED tests/providers/test_real_sdks.py::test_answers_of_gemini_are_read[Gemini 3]
+FAILED tests/providers/test_real_sdks.py::test_gemini_streams_the_answer_only
+FAILED tests/providers/test_real_sdks.py::test_the_result_of_a_tool_goes_to_gemini_as_a_user
+FAILED tests/providers/test_real_sdks.py::test_an_answer_that_was_cut_off_warns[claude-{"action": {"final_]
+FAILED tests/providers/test_real_sdks.py::test_an_answer_that_was_cut_off_warns[claude-]
+FAILED tests/providers/test_real_sdks.py::test_an_answer_that_was_cut_off_warns[gemini-{"action": {"final_]
+FAILED tests/providers/test_real_sdks.py::test_an_answer_that_was_cut_off_warns[gemini-]
+FAILED tests/providers/test_real_sdks.py::test_an_agent_that_is_cut_off_on_every_turn_says_so_once
+FAILED tests/providers/test_real_sdks.py::test_another_reason_to_stop_does_not_warn[end_turn]
+FAILED tests/providers/test_real_sdks.py::test_another_reason_to_stop_does_not_warn[stop_sequence]
+FAILED tests/providers/test_real_sdks.py::test_another_reason_to_stop_does_not_warn[refusal]
+FAILED tests/providers/test_translate.py::test_to_google_messages_translates_tool_role_to_function_response_part
+FAILED tests/providers/test_translate.py::test_from_google_response_extracts_function_call_as_tool_call
+47 failed, 52 passed in 2.21s
+Python 3.10.19 anthropic 0.40.0 google-genai 0.3.0 | code of this branch
+99 passed in 1.59s
+Python 3.13.14 anthropic 0.125.0 google-genai 0.8.0 | code of 68e8193
+47 failed, 52 passed in 2.62s
+Python 3.13.14 anthropic 0.125.0 google-genai 0.8.0 | code of this branch
+99 passed in 2.02s
+
+The whole of tests/providers, with the test corrected after CI run 52463744546 was red on Python 3.10 (the code of 44bb737, pydantic 2.14.4, macOS arm64):
+Python 3.10, google-genai 0.3.0, anthropic 0.40.0: 174 passed in 3.42s; an unknown finish reason is refused by the SDK (ValidationError)
+Python 3.10, google-genai 0.8.0, anthropic 0.125.0: 174 passed in 4.38s; an unknown finish reason is refused by the SDK (ValidationError)
+Python 3.11, google-genai 0.3.0, anthropic 0.40.0: 174 passed in 3.20s; an unknown finish reason is refused by the SDK (ValidationError)
+Python 3.11, google-genai 0.8.0, anthropic 0.125.0: 174 passed in 4.07s; an unknown finish reason is read, so cantus says error
+Python 3.13, google-genai 0.3.0, anthropic 0.40.0: 174 passed in 3.39s; an unknown finish reason is refused by the SDK (ValidationError)
+Python 3.13, google-genai 0.8.0, anthropic 0.125.0: 174 passed in 4.09s; an unknown finish reason is read, so cantus says error
+
+The versions between, asked for GenerateContentResponse.model_validate with the finish reason MISSING_THOUGHT_SIGNATURE (class or list: what types.FinishReason is):
+3.10.19 google-genai 0.4.0 pydantic 2.14.4 list| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.10.19 google-genai 0.5.0 pydantic 2.14.4 list| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.10.19 google-genai 0.6.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.10.19 google-genai 0.7.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.11.14 google-genai 0.4.0 pydantic 2.14.4 list| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.11.14 google-genai 0.5.0 pydantic 2.14.4 list| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.11.14 google-genai 0.6.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.11.14 google-genai 0.7.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.12.12 google-genai 0.6.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.12.12 google-genai 0.7.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.13.14 google-genai 0.6.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.13.14 google-genai 0.7.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.14.3 google-genai 0.7.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: ValidationError
+3.14.3 google-genai 0.8.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: FinishReason bool=False
+3.12.12 google-genai 0.8.0 pydantic 2.14.4 class| MISSING_THOUGHT_SIGNATURE: FinishReason bool=False

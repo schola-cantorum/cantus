@@ -1,0 +1,88 @@
+## main auth=bearer root_mount=0 port=65248 pid=13311
+request                               plain   origin  host    relay   
+POST /bot/run                         200     403     400     400     
+POST /channels/run                    200     200     200     200     
+POST /%63hannels/run                  200     200     200     200     
+POST /channels%2Frun                  200     200     200     200     
+WS /room/ws                           101     403     400     400     
+WS /channels/ws                       101     101     101     101     
+GET /index.html                       404     403     400     400     
+GET /channels/..%2Findex.html         404     404     404     404     
+GET /channels/%2e%2e%2findex.html     404     404     404     404     
+GET /channels/../index.html           404     404     404     404     
+POST /channels/nope                   404     404     404     404     
+POST /channels/demo/                  307     307     307     307     
+GET /channels/demo                    405     405     405     405     
+POST /channels/demo                   200     200     200     200     
+WS /channels/live                     101     101     101     101     
+LINE signed                           200     200     200     200     
+LINE bad signature                    401     401     401     401     
+handlers that ran: POST /bot/run x1, POST /channels/demo x4, POST /channels/run x12, WS /channels/live x4, WS /channels/ws x4, WS /room/ws x1
+refusal records naming /channels/: 0
+
+## main auth=bearer root_mount=1 port=65250 pid=13312
+request                               plain   origin  host    relay   
+POST /bot/run                         200     403     400     400     
+POST /channels/run                    200     200     200     200     
+POST /%63hannels/run                  200     200     200     200     
+POST /channels%2Frun                  200     200     200     200     
+WS /room/ws                           101     403     400     400     
+WS /channels/ws                       101     101     101     101     
+GET /index.html                       200     403     400     400     
+GET /channels/..%2Findex.html         200     200     200     200     
+GET /channels/%2e%2e%2findex.html     200     200     200     200     
+GET /channels/../index.html           200     200     200     200     
+POST /channels/nope                   405     405     405     405     
+POST /channels/demo/                  405     405     405     405     
+GET /channels/demo                    404     404     404     404     
+POST /channels/demo                   200     200     200     200     
+WS /channels/live                     101     101     101     101     
+LINE signed                           200     200     200     200     
+LINE bad signature                    401     401     401     401     
+handlers that ran: POST /bot/run x1, POST /channels/demo x4, POST /channels/run x12, WS /channels/live x4, WS /channels/ws x4, WS /room/ws x1
+refusal records naming /channels/: 0
+
+## main auth=none root_mount=0 port=65235 pid=13306
+request                               plain   origin  host    relay   
+POST /bot/run                         200     403     400     403     
+POST /channels/run                    200     200     200     200     
+POST /%63hannels/run                  200     200     200     200     
+POST /channels%2Frun                  200     200     200     200     
+WS /room/ws                           101     403     400     403     
+WS /channels/ws                       101     101     101     101     
+GET /index.html                       404     403     400     403     
+GET /channels/..%2Findex.html         404     404     404     404     
+GET /channels/%2e%2e%2findex.html     404     404     404     404     
+GET /channels/../index.html           404     404     404     404     
+POST /channels/nope                   404     404     404     404     
+POST /channels/demo/                  307     307     307     307     
+GET /channels/demo                    405     405     405     405     
+POST /channels/demo                   200     200     200     200     
+WS /channels/live                     101     101     101     101     
+LINE signed                           200     200     200     200     
+LINE bad signature                    401     401     401     401     
+handlers that ran: POST /bot/run x1, POST /channels/demo x4, POST /channels/run x12, WS /channels/live x4, WS /channels/ws x4, WS /room/ws x1
+refusal records naming /channels/: 0
+
+## main auth=none root_mount=1 port=65243 pid=13310
+request                               plain   origin  host    relay   
+POST /bot/run                         200     403     400     403     
+POST /channels/run                    200     200     200     200     
+POST /%63hannels/run                  200     200     200     200     
+POST /channels%2Frun                  200     200     200     200     
+WS /room/ws                           101     403     400     403     
+WS /channels/ws                       101     101     101     101     
+GET /index.html                       200     403     400     403     
+GET /channels/..%2Findex.html         200     200     200     200     
+GET /channels/%2e%2e%2findex.html     200     200     200     200     
+GET /channels/../index.html           200     200     200     200     
+POST /channels/nope                   405     405     405     405     
+POST /channels/demo/                  405     405     405     405     
+GET /channels/demo                    404     404     404     404     
+POST /channels/demo                   200     200     200     200     
+WS /channels/live                     101     101     101     101     
+LINE signed                           200     200     200     200     
+LINE bad signature                    401     401     401     401     
+handlers that ran: POST /bot/run x1, POST /channels/demo x4, POST /channels/run x12, WS /channels/live x4, WS /channels/ws x4, WS /room/ws x1
+refusal records naming /channels/: 0
+

@@ -4,6 +4,13 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Nothing here is locked, so every job but `lowest` installs the newest versions
+  # that pyproject.toml allows. Once a week this runs without a push, to notice a
+  # change in a dependency before a reader does (T-0072).
+  schedule:
+    # Mondays, 04:41 UTC, after supply-chain.yml.
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
 
 # Gate D audit M6: state the token scope explicitly; this workflow only verifies.
 # ADR-0003 execution context: this workflow runs untrusted pull-request code
@@ -46,10 +53,13 @@ jobs:
   test:
     name: pytest on Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
+    # The newest Python is tried early: its job turns red when a test fails, the
+    # workflow does not. When a version is declared in pyproject.toml: ADR-0019.
+    continue-on-error: ${{ matrix.python-version == '3.15' }}
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12"]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
       - name: Checkout source
         uses: actions/checkout@v6
@@ -68,3 +78,109 @@ jobs:
 
       - name: Run pytest
         run: pytest
+
+  # The suite on the lowest versions that pyproject.toml declares, on the lowest
+  # Python: every other job installs the newest (T-0034). It fails when a bound is
+  # too low. Then raise the bound; v0.8.0 raises the Python of this job as well.
+  lowest:
+    name: pytest on the lowest declared versions, Python 3.10
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v8.1.0
+        with:
+          enable-cache: false
+
+      - name: Install the lowest declared versions
+        run: uv pip install --system --resolution lowest-direct -e ".[dev,serve,providers,tui,huggingface]"
+
+      # The suite skips a module whose import fails, so the imports come first.
+      - name: Compare with the declared bounds and import each package
+        run: python scripts/lowest_versions.py dev serve providers tui huggingface
+
+      # Beside `serve` pydantic never gets down to its own bound. So the core and
+      # then the providers, which use it too, are tried without `serve`: imported,
+      # and their clients made, beside the newest httpx.
+      - name: Run a tool and import the providers with the lowest pydantic
+        run: |
+          uv venv --python "$(command -v python)" core
+          uv pip install --python core/bin/python --resolution lowest-direct .
+          core/bin/python scripts/lowest_versions.py --core
+          uv pip install --python core/bin/python --resolution lowest-direct ".[providers]"
+          core/bin/python scripts/lowest_versions.py --core providers
+
+      - name: Run pytest
+        run: pytest
+
+  # The limits on what h11 keeps of an answer in the TUI (T-0053) are there for an
+  # effect that was found on macOS only, so the job above skips their tests. All
+  # CASES have to pass here, the controls included; none may be skipped (T-0072).
+  #
+  # uv installs the Python. With the 3.10.11 that setup-python has for macOS, in
+  # python.org's build, the controls kept 45 and 25 MB in this job, not over 100:
+  # the effect did not show, so the limits would pass whatever they are.
+  memory:
+    name: memory tests of the TUI on macOS, Python ${{ matrix.python-version }}
+    runs-on: macos-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.13"]
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v8.1.0
+        with:
+          # So that no other workflow restores what this job downloaded.
+          enable-cache: false
+
+      - name: Install the tui extra and what the tests need into an environment of uv's Python
+        env:
+          UV_PYTHON_PREFERENCE: only-managed
+          WANTED_PYTHON: ${{ matrix.python-version }}
+        run: |
+          uv venv --python "$WANTED_PYTHON" env
+          uv pip install --python env/bin/python ".[tui,dev]"
+
+      - name: Check that it is uv's build of the version of this job
+        env:
+          WANTED_PYTHON: ${{ matrix.python-version }}
+        run: |
+          env/bin/python - "$WANTED_PYTHON" "$(uv python dir)" <<'PY'
+          import sys
+          from pathlib import Path
+          wanted, managed = sys.argv[1], Path(sys.argv[2]).resolve()
+          print(sys.version, sys.base_prefix, sep="\n")
+          sys.exit("%d.%d" % sys.version_info[:2] != wanted or managed not in Path(sys.base_prefix).resolve().parents)
+          PY
+
+      # `addopts` of the project measures coverage, which nothing here uses.
+      - name: Run the memory tests and count them
+        env:
+          CASES: 8
+        run: |
+          env/bin/python -m pytest -o addopts= -rA -k memory --junitxml=memory.xml tests/tui/test_client_answers.py
+          env/bin/python - "$CASES" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          suite = next(ET.parse("memory.xml").iter("testsuite"))
+          counts = {name: int(suite.get(name)) for name in ("tests", "errors", "failures", "skipped")}
+          print(counts)
+          sys.exit(counts != {"tests": int(sys.argv[1]), "errors": 0, "failures": 0, "skipped": 0})
+          PY

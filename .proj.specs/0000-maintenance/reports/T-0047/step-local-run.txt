@@ -1,0 +1,87 @@
+# T-0047: the audit step run locally, 2026-12-22
+
+The step's script as the YAML parser returns it from .github/workflows/supply-chain.yml, run with
+`/bin/bash -eo pipefail` (bash 3.2, macOS) in throwaway Python 3.12 environments holding only the named
+packages, pip-audit 2.10.1 and a current pip. This exercises the acknowledgement and version-check
+logic, not the groups' full closures: the workflow run on the PR is the real surface. Tracebacks from
+the version lookup of an absent package are left out, and the table of case 3 is shortened. The
+"ignored" count is pip-audit's own and is higher than the number of ids (orjson's four ids give 8);
+the reason was not traced, and T-0045 saw 4.
+
+## control: orjson 3.13.0 and pillow 13.0.0, the matrix entry's five entries
+```
+Group-scoped acknowledgements: 5
+No known vulnerabilities found, 9 ignored
+exit 0
+```
+
+## mutation: the pillow entry removed
+```
+Group-scoped acknowledgements: 4
+Found 1 known vulnerability, ignored 8 in 1 package
+Name   Version ID              Fix Versions
+------ ------- --------------- ------------
+pillow 13.0.0  CVE-2026-137940
+exit 1
+```
+
+## mutation: pillow 12.3.0 installed
+```
+Group-scoped acknowledgements: 5
+Found 42 known vulnerabilities, ignored 9 in 1 package
+Name   Version ID                  Fix Versions
+------ ------- ------------------- ------------
+(42 rows for pillow 12.3.0)
+::error::Acknowledgements to correct on this group's matrix entry: Written for pillow==13.0.0, installed: 12.3.0. Delete those entries from 'acknowledged', or rewrite them if the installed version is still affected (see its comment).
+exit 1
+```
+
+## mutation: orjson 3.12.0 installed
+```
+Group-scoped acknowledgements: 5
+No known vulnerabilities found, 9 ignored
+::error::Acknowledgements to correct on this group's matrix entry: Written for orjson==3.13.0, installed: 3.12.0. Delete those entries from 'acknowledged', or rewrite them if the installed version is still affected (see its comment).
+exit 1
+```
+
+## mutation: pillow not installed
+```
+Group-scoped acknowledgements: 5
+No known vulnerabilities found, 8 ignored
+::error::Acknowledgements to correct on this group's matrix entry: Written for pillow==13.0.0, installed: none. Delete those entries from 'acknowledged', or rewrite them if the installed version is still affected (see its comment).
+exit 1
+```
+
+## mutation: neither package installed
+```
+Group-scoped acknowledgements: 5
+No known vulnerabilities found
+::error::Acknowledgements to correct on this group's matrix entry: Written for orjson==3.13.0, installed: none. Written for pillow==13.0.0, installed: none. Delete those entries from 'acknowledged', or rewrite them if the installed version is still affected (see its comment).
+exit 1
+```
+
+## mutation: `CVE-2026-137940` without its package and version
+```
+Group-scoped acknowledgements: 4
+Found 1 known vulnerability, ignored 8 in 1 package
+Name   Version ID              Fix Versions
+------ ------- --------------- ------------
+pillow 13.0.0  CVE-2026-137940
+::error::Acknowledgements to correct on this group's matrix entry: 'CVE-2026-137940' is not '<package>==<version>:<ID>'. Delete those entries from 'acknowledged', or rewrite them if the installed version is still affected (see its comment).
+exit 1
+```
+
+## mutation: `pillow==none:CVE-2026-137940`, pillow not installed
+```
+Group-scoped acknowledgements: 4
+No known vulnerabilities found, 8 ignored
+::error::Acknowledgements to correct on this group's matrix entry: 'pillow==none:CVE-2026-137940' is not '<package>==<version>:<ID>'. Delete those entries from 'acknowledged', or rewrite them if the installed version is still affected (see its comment).
+exit 1
+```
+
+## control: no entries, as in the mlx group (neither package installed)
+```
+Group-scoped acknowledgements: 0
+No known vulnerabilities found
+exit 0
+```

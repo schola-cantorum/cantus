@@ -1,0 +1,49 @@
+# report_cost.py with the prototype of the settled plan, one Apple M1. What is given to it as a file is not in the repository.
+Python 3.13.14 rich 15.0.0 textual 8.2.8 limit 10000
+one message of 1 MB, or a short crafted one; the slowest: 0.18 s a URL in css, 0.17 s emoji in css, 0.17 s markup in css, 0.15 s tabs in css, 0.14 s the token in css
+a chain of 30, raised, with 1 MB each: 0.20 s
+10,000 notes: 0.02 s
+a group of 100 members, raised, with 1 MB each: 0.51 s
+5 groups in each other, a long message each: 0.06 s; at 80 columns 0.10 s
+15 groups in each other, a long message each: 0.10 s; at 80 columns 0.08 s
+25 groups in each other, a long message each: 0.17 s; at 80 columns 0.14 s
+40 groups in each other, a long message each: 0.16 s; at 80 columns 0.11 s
+a chain of 300, 1 MB each: 1.38 s
+widths 1, 2, 300: [0.09, 0.04, 0.03] s
+a circle: [True, True] and as it was: True
+a circle of contexts: [True, True] True False
+raise e from e: True
+cut at the limit only: [0, 0, 1] [0, 0, 1]
+notes keep their lines: ['[NOTE] first', '', '    more', '[NOTE] second']
+a CSS mistake as a cause: True True
+one that refuses: LEFT OUT and as it was: True
+SyntaxError() and SyntaxError(5): [True, True]
+the token across any cut leaves a piece at: none
+['StylesheetParseError: ', 'some.py in Odd.CSS:2:10', "Invalid value ('12') for the color property", 'color: 12px;']
+['TokenError: ', 'set_styles:1:13', "Expected rule declaration (found '{').; Did you forget a semicolon at the end of a line?", 'color: red; {']
+╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ x ***( y                                                                                         │
+│      ▲                                                                                           │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+Python 3.10.19 rich 14.2.0 textual 8.0.0 limit 10000
+one message of 1 MB, or a short crafted one; the slowest: 0.18 s < in css, 0.17 s a URL in css, 0.17 s markup in css, 0.17 s escapes in css, 0.17 s letters in css
+a chain of 30, raised, with 1 MB each: 0.29 s
+10,000 notes: 0.01 s
+a chain of 300, 1 MB each: 2.67 s
+widths 1, 2, 300: [0.11, 0.06, 0.02] s
+a circle: [True, True] and as it was: True
+a circle of contexts: [True, True] True False
+raise e from e: True
+cut at the limit only: [0, 0, 1] [0, 0, 1]
+notes keep their lines: ['[NOTE] first', '', '    more', '[NOTE] second']
+a CSS mistake as a cause: True True
+one that refuses: LEFT OUT and as it was: True
+SyntaxError() and SyntaxError(5): [True, True]
+the token across any cut leaves a piece at: none
+['StylesheetParseError: ', 'some.py in Odd.CSS:2:10', "Invalid value ('12') for the color property", 'color: 12px;']
+['TokenError: ', 'set_styles:1:13', "Expected rule declaration (found '{').; Did you forget a semicolon at the end of a line?", 'color: red; {']
+╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ x ***( y                                                                                         │
+│      ▲                                                                                           │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯

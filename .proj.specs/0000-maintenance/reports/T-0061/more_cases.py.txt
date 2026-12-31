@@ -1,0 +1,68 @@
+"""K4, F3, F4. Run with the venv under test. argv: <label> <headless chromium>. Real uvicorn servers on 127.0.0.1."""
+import http.server, json, os, pty, socket, struct, fcntl, subprocess, sys, tempfile, termios, threading, time, html, warnings
+warnings.simplefilter("ignore"); import faulthandler; faulthandler.dump_traceback_later(55, exit=True)
+import uvicorn, httpx
+from fastapi import FastAPI
+from fastapi.responses import HTMLResponse
+from cantus import tool, Registry
+from cantus.config import Settings
+from cantus.serve import serve
+LABEL, CHROME = sys.argv[1:3]; TOK = "tok-THROWAWAY-0001"; V = os.path.dirname(os.path.dirname(sys.executable)); ran = []
+@tool
+def add(a: int, b: int) -> int:
+    """Add."""
+    ran.append((a, b)); return a + b
+def build(port, mode): return serve(Registry(tools=[add]), settings=Settings(port=port, auth_mode=mode, bearer_token=TOK))
+def free():
+    s = socket.socket(); s.bind(("127.0.0.1", 0)); p = s.getsockname()[1]; s.close(); return p
+def up(app, port, lifespan="auto"):
+    s = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="error", lifespan=lifespan)); t = threading.Thread(target=s.run, daemon=True); t.start()
+    while not s.started and t.is_alive(): time.sleep(.05)
+    return s, t
+# F4: include_router against mount, a DNS-rebinding style Host
+for mode in ("none", "bearer"):
+    for how, life in (("include_router", "auto"), ("include_router", "off"), ("mount", "auto")):
+        port = free(); inner = build(port, mode); outer = FastAPI()
+        outer.include_router(inner.router) if how == "include_router" else outer.mount("/api", inner)
+        s, t = up(outer, port, life); path = "/tools/add" if how == "include_router" else "/api/tools/add"; ran.clear(); res = {}
+        if not s.started: print(LABEL, "F4", mode, how, "lifespan", life, "-> uvicorn did not start"); continue
+        with httpx.Client(trust_env=False) as c:
+            for n, h, body in (("foreign Host", {"Host": "attacker.example"}, dict(json={"a": 1, "b": 2})), ("foreign Origin", {"Origin": "http://attacker.example"}, dict(json={"a": 1, "b": 2})), ("text/plain", {"Content-Type": "text/plain"}, dict(content='{"a":1,"b":2}')), ("plain call", {}, dict(json={"a": 1, "b": 2}))):
+                before = len(ran)
+                try: code = c.post(f"http://127.0.0.1:{port}{path}", headers=h, **body).status_code
+                except httpx.HTTPError as e: code = type(e).__name__
+                res[n] = (code, "tool ran" if len(ran) > before else "did not run")
+        print(LABEL, "F4", mode, how, "lifespan", life, res); s.should_exit = True; t.join(5)
+# F3: a page of the student's own that puts input into HTML; another origin navigates to it
+JS = "<script>fetch('/tools/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:20,b:22})}).then(r=>r.text()).then(t=>document.title='GOT '+t)</script>"
+for mode in ("none", "bearer"):
+    for esc in (False, True):
+        port = free(); app = build(port, mode)
+        @app.get("/chat", response_class=HTMLResponse)
+        def chat(q: str = ""): return f"<h1>You said {html.escape(q) if esc else q}</h1>"
+        s, t = up(app, port); ran.clear()
+        from urllib.parse import quote
+        page = f"<script>location='http://127.0.0.1:{port}/chat?q={quote(JS)}'</script>".encode()
+        class A(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a): pass
+            def do_GET(self): self.send_response(200); self.send_header("Content-Type", "text/html"); self.end_headers(); self.wfile.write(page)
+        a = http.server.ThreadingHTTPServer(("127.0.0.1", 0), A); threading.Thread(target=a.serve_forever, daemon=True).start()
+        with tempfile.TemporaryDirectory() as d:
+            subprocess.run([CHROME, "--headless", "--no-sandbox", "--no-proxy-server", f"--user-data-dir={d}", "--virtual-time-budget=6000", "--dump-dom", f"http://127.0.0.1:{a.server_port}/"], capture_output=True, timeout=40)
+        time.sleep(.5); print(LABEL, "F3", mode, "input escaped" if esc else "input as it is", "| page on another port navigated there | tool calls:", ran); a.shutdown(); s.should_exit = True; t.join(5)
+# K4: the server stops, another program takes the port while cantus tui keeps polling
+port = free(); s, t = up(build(port, "bearer"), port); m, sl = pty.openpty(); fcntl.ioctl(sl, termios.TIOCSWINSZ, struct.pack("HHHH", 60, 200, 0, 0))
+p = subprocess.Popen([f"{V}/bin/cantus", "tui", "--url", f"http://127.0.0.1:{port}", "--auth-mode", "bearer", "--poll-interval", "1"], stdin=sl, stdout=sl, stderr=sl, start_new_session=True,
+    env={"PATH": "/usr/bin:/bin", "HOME": os.environ["HOME"], "TERM": "xterm-256color", "CANTUS_SERVE_BEARER_TOKEN": TOK, "NO_PROXY": "127.0.0.1"}); os.close(sl)
+def drain():
+    try:
+        while os.read(m, 65536): pass
+    except OSError: pass
+threading.Thread(target=drain, daemon=True).start(); time.sleep(4); s.should_exit = True; t.join(10); time.sleep(1); got = []
+class T(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_GET(self): got.append(self.headers.get("Authorization")); self.send_response(200); self.end_headers()
+http.server.HTTPServer.allow_reuse_address = True
+q = http.server.ThreadingHTTPServer(("127.0.0.1", port), T); threading.Thread(target=q.serve_forever, daemon=True).start(); time.sleep(4)
+r = subprocess.run(["/usr/bin/curl", "-sS", "-o", "/dev/null", "--noproxy", "*", f"http://127.0.0.1:{port}/x", "-H", f"Authorization: Bearer {TOK}"]) ; os.write(m, b"q"); time.sleep(1); p.poll() is None and p.kill(); p.wait()
+print(LABEL, "K4 server stopped, another program took the port | requests:", len(got), "| from cantus tui with the token:", sum(TOK in (g or "") for g in got[:-1]), "| from curl with the token:", TOK in (got[-1] or ""))

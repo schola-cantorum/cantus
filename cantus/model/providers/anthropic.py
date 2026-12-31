@@ -6,8 +6,9 @@ extract it before constructing the request. Tool use uses content-block
 shapes (`type: "tool_use"` / `type: "tool_result"`) — the translator hides
 that from callers; cantus `Message` + `ToolCall` are the API.
 
-`max_tokens` is required by the Anthropic API. Callers MUST pass it via
-kwargs; the adapter does not silently inject a default.
+`max_tokens` is required by the Anthropic API. When the caller passes none,
+the adapter sends 16,000: thinking counts toward it, and newer SDKs refuse more
+than 21,333 without streaming.
 """
 
 from __future__ import annotations
@@ -21,6 +22,8 @@ from cantus.model.providers._translate import (
     from_anthropic_response,
     to_anthropic_messages,
 )
+
+_DEFAULT_MAX_TOKENS = 16_000
 
 
 class AnthropicChatModel:
@@ -46,6 +49,25 @@ class AnthropicChatModel:
             self._client = Anthropic(api_key=self._api_key, **self._client_kwargs)
         return self._client
 
+    def _request(
+        self,
+        messages: list[Message],
+        tools: list[dict[str, Any]] | None,
+        kwargs: dict[str, Any],
+    ) -> dict[str, Any]:
+        system, translated = to_anthropic_messages(messages)
+        request: dict[str, Any] = {
+            "model": self.model_id,
+            "messages": translated,
+            "max_tokens": _DEFAULT_MAX_TOKENS,
+            **kwargs,
+        }
+        if system is not None:
+            request["system"] = system
+        if tools:
+            request["tools"] = tools
+        return request
+
     def chat(
         self,
         messages: list[Message],
@@ -53,17 +75,7 @@ class AnthropicChatModel:
         **kwargs: Any,
     ) -> ChatResponse:
         client = self._get_client()
-        system, translated = to_anthropic_messages(messages)
-        request_kwargs: dict[str, Any] = {
-            "model": self.model_id,
-            "messages": translated,
-            **kwargs,
-        }
-        if system is not None:
-            request_kwargs["system"] = system
-        if tools:
-            request_kwargs["tools"] = tools
-        raw = client.messages.create(**request_kwargs)
+        raw = client.messages.create(**self._request(messages, tools, kwargs))
         return from_anthropic_response(raw)
 
     def stream(
@@ -73,16 +85,6 @@ class AnthropicChatModel:
         **kwargs: Any,
     ) -> Iterator[str]:
         client = self._get_client()
-        system, translated = to_anthropic_messages(messages)
-        request_kwargs: dict[str, Any] = {
-            "model": self.model_id,
-            "messages": translated,
-            **kwargs,
-        }
-        if system is not None:
-            request_kwargs["system"] = system
-        if tools:
-            request_kwargs["tools"] = tools
-        with client.messages.stream(**request_kwargs) as stream:
+        with client.messages.stream(**self._request(messages, tools, kwargs)) as stream:
             for text in stream.text_stream:
                 yield text

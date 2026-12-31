@@ -46,7 +46,7 @@ for ev in state.stream:
 # -> detail: tool_name 'serch_book' not in current tool registry; available: ['search_book']
 ```
 
-Fix: add the correct name to an example in the system prompt, or raise `max_retries` so the LLM can correct itself.
+Fix: often nothing. The LLM sees that list and can use the right name on its next turn. If it keeps getting the name wrong, give the tool a simpler name, or raise `max_iterations` so that it gets more turns.
 
 ## 2. Pydantic argument validation fails
 
@@ -68,7 +68,7 @@ Fix: print `search_book.spec_for_llm()["args_schema"]` and check which field the
 
 ```python
 print(search_book.spec_for_llm()["args_schema"])
-# -> {"properties": {"topic": {"type": "string"}, "n": {"type": "integer", "default": 5}}, ...}
+# -> {"properties": {"topic": {"title": "Topic", "type": "string"}, "n": {"default": 5, "title": "N", "type": "integer"}}, "required": ["topic"], ...}
 ```
 
 ## 3. Validator doesn't return a Result
@@ -185,7 +185,7 @@ agent = Agent(model=ScriptedModel([
 state = agent.run("query", max_iterations=8)
 if isinstance(state.stream[-1], MaxIterationsObservation):
     print("Hit the cap after", state.stream[-1].iterations, "iterations")
-    print("Last action:", state.stream[-1].last_action_summary)
+    print("Last event:", state.stream[-1].last_action_summary)
 ```
 
 Two ways to fix it:
@@ -233,7 +233,7 @@ missing required keys 'thought' or 'action'
 
 ### Known limitation: empty output on the default prompt path (OQ-015)
 
-With 4-bit Gemma 4 E2B loaded through `mount_drive_and_load`, the default prompt path produced no output at all in every recorded run on Colab. Every model output was the empty string, every turn became an `action_parse` error of type `json_syntax`, and `agent.run` ended with `MaxIterationsObservation`, without a tool call or a final answer. This is a different failure from the empty `final_answer` that the safeguards below handle: here the model's whole output is empty, so nothing parses. cantus 0.6.0 and the Tool-rename builds tested have it. cantus 0.7.0 ships with it as a known limitation: the prompt assembly (`cantus/core/agent.py`, with the tool specs from `cantus/core/registry.py`), the grammar (`cantus/grammar/`) and the loader (`cantus/model/`) are unchanged since the build tested on the T4 (verified with `git diff fdf6359..0427e97`), so 0.7.0 behaves the same (inferred; 0.7.0 itself was not run on Colab).
+With 4-bit Gemma 4 E2B loaded through `mount_drive_and_load`, the default prompt path produced no output at all in every recorded run on Colab. Every model output was the empty string, every turn became an `action_parse` error of type `json_syntax`, and `agent.run` ended with `MaxIterationsObservation`, without a tool call or a final answer. This is a different failure from the empty `final_answer` that the safeguards below handle: here the model's whole output is empty, so nothing parses. cantus 0.6.0 and the Tool-rename builds tested have it. cantus 0.7.0 ships with it as a known limitation: the prompt assembly (`cantus/core/agent.py`, with the tool specs from `cantus/core/registry.py`), the grammar (`cantus/grammar/`) and the loader (`cantus/model/`) are unchanged since the build tested on the T4 (verified with `git diff fdf6359..0427e97`), so 0.7.0 behaves the same (inferred; 0.7.0 itself was not run on Colab). cantus 0.7.1 has it too (also inferred, not run on Colab): since 0.7.0 those files are unchanged, except for install hints, docstrings and one type annotation in `cantus/model/`.
 
 - **Verified** on a Colab L4 and a Colab T4 (transformers 5.22.1, torch 2.14.1, greedy decoding, five queries with `max_iterations=12`): all 120 outputs of each run were empty, on `cantus-agent==0.6.0` and on the Tool-rename builds tested (`c7a4888` on the L4, `fdf6359` on the T4).
 - **Verified on the L4, for one prompt:** the first generated token is the end-of-turn token with probability 0.94, so greedy decoding returns nothing, and five runs with the model's default sampling returned nothing either. Wrapped in the tokenizer's chat template, the same prompt got an answer in the model's own tool-call shape, which cantus's parser does not accept; with one instruction line appended and no chat template, it got a JSON object.
@@ -273,11 +273,10 @@ With a small model that does produce output, for example Gemma 4 E2B (2B paramet
    agent = Agent(model=handle, tools=[search_book])
    state = agent.run("Find a poetry collection", max_iterations=12)
    print(state.stream.replay())
-   # [0] Action      :: CallToolAction(tool_name='search_book', ...)
-   # [1] Observation :: ValidationErrorObservation(validator_name='non_empty_final_answer', feedback='FinalAnswerAction.answer must be non-empty...')
-   # [2] Action      :: CallToolAction(tool_name='search_book', ...)
-   # [3] Observation :: ToolObservation(tool_name='search_book', result=[Book(title=...), ...])
-   # [4] Action      :: FinalAnswerAction(answer='I recommend "Universe Zero" — ...')
+   # [0] Action :: CallToolAction :: CallToolAction(thought='...', tool_name='search_book', args={'topic': 'poetry'})
+   # [1] Observation :: ToolObservation :: ToolObservation(tool_name='search_book', result='5 books about poetry')
+   # [2] Observation :: ValidationErrorObservation :: ValidationErrorObservation(validator_name='non_empty_final_answer', feedback='FinalAnswerAction.answer must be non-empty ...')
+   # [3] Action :: FinalAnswerAction :: FinalAnswerAction(thought='...', answer='There are 5 books about poetry.')
    ```
 
 A single `ValidationErrorObservation(validator_name="non_empty_final_answer", ...)` in the EventStream means the next iteration shows the model the feedback; nothing is re-run automatically (see the Agent page). If every turn instead ends in `action_parse` with `json_syntax` and the raw output is empty, you are seeing the known limitation above, which neither E4B nor more retries is expected to fix (inferred). For a model that does produce output, if three or more `non_empty_final_answer` entries appear in a row within the same `agent.run`, switching to a larger model that does produce output is usually more practical than adding more retries. Until the known limitation is fixed, that does not include E4B through `mount_drive_and_load` (inferred).

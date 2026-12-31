@@ -1,0 +1,26 @@
+Row 13 (messages) before cantus/serve/app.py changed, 2026-12-23.
+E   assert 'Routes declared under /channels/ skip the remote gate' in "docs_url='/channels/docs' (CANTUS_SERVE_DOCS_URL) puts a documentation route under /channels/. Requests to paths unde...e gate and the Host and Origin checks, 
+E   assert 'Routes declared under /channels/ skip the remote gate' in "openapi_url='/channels/openapi.json' (CANTUS_SERVE_OPENAPI_URL) puts a documentation route under /channels/. Requests...e gate and the Host and Origin checks, 
+E   assert 'Routes declared under /channels/ skip the remote gate' in "redoc_url='/channels/redoc' (CANTUS_SERVE_REDOC_URL) puts a documentation route under /channels/. Requests to paths u...e gate and the Host and Origin checks, 
+E   assert 'Routes declared under /channels/ skip the remote gate' in "docs_url='/channels/docs' (CANTUS_SERVE_DOCS_URL) puts a documentation route under /channels/. Requests to paths unde...e gate and the Host and Origin checks, 
+E   assert 'Routes declared under /channels/ skip the remote gate' in "openapi_url='/channels/openapi.json' (CANTUS_SERVE_OPENAPI_URL) puts a documentation route under /channels/. Requests...e gate and the Host and Origin checks, 
+E   assert 'Routes declared under /channels/ skip the remote gate' in "redoc_url='/channels/redoc' (CANTUS_SERVE_REDOC_URL) puts a documentation route under /channels/. Requests to paths u...e gate and the Host and Origin checks, 
+E   assert '/channels/' not in "docs_url='/... the braces."
+E   AssertionError: assert '/channels/' not in 'openapi_url... the braces.'
+E   assert '/channels/' not in "redoc_url='... the braces."
+E   assert '/channels/' not in "docs_url='/... the braces."
+E   AssertionError: assert '/channels/' not in 'openapi_url... the braces.'
+E   assert '/channels/' not in "redoc_url='... the braces."
+FAILED tests/serve/test_documentation_routes.py::test_serve_refuses_a_documentation_url_under_channels[auth-none-docs_url-/channels/docs]
+FAILED tests/serve/test_documentation_routes.py::test_serve_refuses_a_documentation_url_under_channels[auth-none-openapi_url-/channels/openapi.json]
+FAILED tests/serve/test_documentation_routes.py::test_serve_refuses_a_documentation_url_under_channels[auth-none-redoc_url-/channels/redoc]
+FAILED tests/serve/test_documentation_routes.py::test_serve_refuses_a_documentation_url_under_channels[auth-bearer-docs_url-/channels/docs]
+FAILED tests/serve/test_documentation_routes.py::test_serve_refuses_a_documentation_url_under_channels[auth-bearer-openapi_url-/channels/openapi.json]
+FAILED tests/serve/test_documentation_routes.py::test_serve_refuses_a_documentation_url_under_channels[auth-bearer-redoc_url-/channels/redoc]
+FAILED tests/serve/test_documentation_routes.py::test_serve_refuses_a_documentation_url_with_a_path_parameter[auth-none-docs_url-/{p}/docs]
+FAILED tests/serve/test_documentation_routes.py::test_serve_refuses_a_documentation_url_with_a_path_parameter[auth-none-openapi_url-/{p:path}/openapi.json]
+FAILED tests/serve/test_documentation_routes.py::test_serve_refuses_a_documentation_url_with_a_path_parameter[auth-none-redoc_url-/redoc/{anything}]
+FAILED tests/serve/test_documentation_routes.py::test_serve_refuses_a_documentation_url_with_a_path_parameter[auth-bearer-docs_url-/{p}/docs]
+FAILED tests/serve/test_documentation_routes.py::test_serve_refuses_a_documentation_url_with_a_path_parameter[auth-bearer-openapi_url-/{p:path}/openapi.json]
+FAILED tests/serve/test_documentation_routes.py::test_serve_refuses_a_documentation_url_with_a_path_parameter[auth-bearer-redoc_url-/redoc/{anything}]
+======================== 12 failed, 275 passed in 3.36s ========================

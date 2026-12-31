@@ -1,0 +1,59 @@
+"""Follow-up cases after the fifth delta review: a server on an IPv6 address. argv: <venv dir> <label>. Reuses tui_cases.py's pty idea, smaller."""
+import concurrent.futures as cf, fcntl, os, pty, re, select, socket, ssl, struct, subprocess, sys, termios, threading, time
+V, LABEL = sys.argv[1], sys.argv[2]; HERE = os.path.dirname(os.path.abspath(__file__)); TOK, PW = "tok-THROWAWAY-0001", "pw-THROWAWAY-0003"
+BODY = b'{"status":"ok","cantus_version":"0","sessions":[],"queues":{},"permissions":{},"dataflow":{"nodes":[],"edges":[]},"tools":[],"skills":[]}'
+CRT, KEY = f"{HERE}/ev/t.crt", f"{HERE}/ev/t.key"
+class Srv:
+    """Plain or TLS HTTP server, or a proxy; keeps every byte it receives."""
+    def __init__(s, host="127.0.0.1", port=0, tls=False):
+        s.got = b""; s.tls = tls; f = socket.AF_INET6 if ":" in host else socket.AF_INET
+        s.l = socket.create_server((host, port), family=f); s.port = s.l.getsockname()[1]
+        threading.Thread(target=s.loop, daemon=True).start()
+    def loop(s):
+        while True: threading.Thread(target=s.one, args=(s.l.accept()[0],), daemon=True).start()
+    def one(s, c):
+        try:
+            if s.tls: x = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); x.load_cert_chain(CRT, KEY); c = x.wrap_socket(c, server_side=True)
+            while d := c.recv(65536):
+                s.got += d
+                if d.startswith(b"CONNECT"):
+                    h, p = d.split()[1].decode().rsplit(":", 1); u = socket.create_connection((h, int(p)))
+                    c.sendall(b"HTTP/1.1 200 ok\r\n\r\n")
+                    def back():
+                        while y := u.recv(65536): c.sendall(y)
+                    threading.Thread(target=back, daemon=True).start()
+                    while y := c.recv(65536): s.got += y; u.sendall(y)
+                    return
+                c.sendall(b"HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: %d\r\n\r\n" % len(BODY) + BODY)
+        except OSError: pass
+    def has(s): return TOK.encode() in s.got
+def tui(name, url, env, squat=False, tls=False, auth=True):
+    srv, prx = Srv('::1'), Srv(); sq = Srv("::1", srv.port) if squat else None
+    e = {"PATH": "/usr/bin:/bin", "HOME": os.environ["HOME"], "TERM": "xterm-256color", "CANTUS_SERVE_BEARER_TOKEN": TOK}
+    e |= {k: v.format(P=prx.port, PW=PW, CRT=CRT) for k, v in env.items()}
+    m, sl = pty.openpty(); fcntl.ioctl(sl, termios.TIOCSWINSZ, struct.pack("HHHH", 60, 200, 0, 0))
+    p = subprocess.Popen([f"{V}/bin/cantus", "tui", "--url", url.format(S=srv.port, PW=PW), "--poll-interval", "1"] + (["--auth-mode", "bearer"] if auth else []),
+                         stdin=sl, stdout=sl, stderr=sl, env=e, start_new_session=True); os.close(sl)
+    raw, t0, q = b"", time.time(), False
+    while time.time() - t0 < 20:
+        if select.select([m], [], [], .2)[0]:
+            try: d = os.read(m, 65536)
+            except OSError: break
+            if not d: break
+            raw += d
+        elif p.poll() is not None: break
+        if not q and time.time() - t0 > 8: os.write(m, b"q"); q = True
+    if p.poll() is None: p.kill()
+    p.wait(); txt = re.sub(rb"\x1b\[[0-9;?]*[A-Za-z]", b"", raw).decode("utf8", "replace")
+    return f"tui  {name:34} {'up' if q else 'crashed'} | token to: proxy {prx.has()}, server {srv.has()}, [::1] listener {sq.has() if sq else '-'} | proxy saw CONNECT {b'CONNECT' in prx.got} | on screen: token {TOK in txt}, password {PW in txt}"
+def curl(name, host, env):
+    srv, prx = Srv('::1'), Srv(); e = {"PATH": "/usr/bin:/bin"} | {k: v.format(P=prx.port) for k, v in env.items()}
+    r = subprocess.run(["/usr/bin/curl", "-sS", "-m", "5", "-o", "/dev/null", "-w", "%{http_code}", f"http://{host}:{srv.port}/tools/my_tool", "-H", f"Authorization: Bearer {TOK}",
+                        "-H", "Content-Type: application/json", "-d", '{"value":"hi"}'], env=e, capture_output=True, text=True)
+    return f"curl {name:34} {r.stdout}{r.stderr.strip()} | token to: proxy {prx.has()}, server {srv.has()}"
+L, X = "http://127.0.0.1:{S}", "http://127.0.0.1:{P}"; NP = {"NO_PROXY": "localhost,127.0.0.1"}; SY = {"T0061_SYSPROXY": X}
+V6 = "http://[::1]:{S}"
+J = [(tui, "http://[::1], NO_PROXY without it", V6, {"HTTP_PROXY": X} | NP), (tui, "http://[::1], NO_PROXY adds ::1", V6, {"HTTP_PROXY": X, "NO_PROXY": "localhost,127.0.0.1,::1"}),
+     (curl, "http://[::1], NO_PROXY adds ::1", "[::1]", {"http_proxy": X, "NO_PROXY": "localhost,127.0.0.1,::1"}), (curl, "http://[::1], NO_PROXY adds [::1]", "[::1]", {"http_proxy": X, "NO_PROXY": "localhost,127.0.0.1,[::1]"})]
+with cf.ThreadPoolExecutor(5) as ex:
+    for f in [ex.submit(j[0], *j[1:]) for j in J]: print(LABEL, f.result())

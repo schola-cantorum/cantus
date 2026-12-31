@@ -1,0 +1,20 @@
+test_only_a_proxy_that_grpc_cannot_use_is_switched_off[{'grpc_proxy': 'http://student:2024/x@h'}-True]
+test_only_a_proxy_that_grpc_cannot_use_is_switched_off[{'grpc_proxy': 'http://student:2024/x/y@h:9'}-True]
+test_only_a_proxy_that_grpc_cannot_use_is_switched_off[{'grpc_proxy': 'http://student:x@h:9 '}-False]
+test_only_a_proxy_that_grpc_cannot_use_is_switched_off[{'grpc_proxy': 'http://student:x@h:9\\r\\n'}-False]
+test_only_a_proxy_that_grpc_cannot_use_is_switched_off[{'grpc_proxy': 'http://student:x@h: 9\\t/'}-False]
+test_only_a_proxy_that_grpc_cannot_use_is_switched_off[{'grpc_proxy': 'http://student:x@h:+0009'}-False]
+test_the_log_of_httpx_keeps_every_other_address[asyncio-https://school.example/bot123:abc/sendMessage]
+test_the_log_of_httpx_keeps_every_other_address[asyncio-https://school.example/api/v10/interactions/7/abc/callback]
+test_the_log_of_httpx_keeps_every_other_address[asyncio-https://api.telegram.org/file/x]
+test_the_log_of_httpx_keeps_every_other_address[asyncio-https://discord.com.school.example/api/webhooks/7/abc]
+test_the_log_of_httpx_keeps_every_other_address[asyncio-https://discord.com/api/v10/channels/7/messages]
+11 failed, 79 passed in 7.07s
+== after the fifth review, tests first
+test_only_a_proxy_that_grpc_cannot_use_is_switched_off[{'grpc_proxy': 'http://student:x@h:'}-False]
+test_only_a_proxy_that_grpc_cannot_use_is_switched_off[{'grpc_proxy': 'http://student:x@h\\n'}-True]
+test_only_a_proxy_that_grpc_cannot_use_is_switched_off[{'grpc_proxy': 'http://student:x@h :9'}-True]
+test_only_a_proxy_that_grpc_cannot_use_is_switched_off[{'grpc_proxy': 'http://student%3Ax'}-True]
+test_only_a_proxy_that_grpc_cannot_use_is_switched_off[{'grpc_proxy': 'http://[student:x]'}-True]
+test_only_a_proxy_that_grpc_cannot_use_is_switched_off[{'grpc_proxy': 'http://student:010203'}-True]
+6 failed, 36 passed, 9 deselected in 2.44s

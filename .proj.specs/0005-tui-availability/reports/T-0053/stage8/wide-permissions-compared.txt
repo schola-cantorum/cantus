@@ -1,0 +1,35 @@
+# `wide-permissions` with and without this ticket, 2026-12-24, Apple M1; the slowest of 20 presses in seconds, run in turns.
+# Why: in the run of all scenarios on 52111d1 (merged-build.txt) it failed once with 1.41 s, while other programs ran.
+
+== nothing else started by us
+without T-0053 (7b1af9e)  0.41   load 3.54
+with it (52111d1)       0.46   load 3.07
+without T-0053 (7b1af9e)  0.43   load 3.37
+with it (52111d1)       0.41   load 4.15
+without T-0053 (7b1af9e)  0.54   load 3.60
+with it (52111d1)       0.43   load 3.17
+without T-0053 (7b1af9e)  0.42   load 2.83
+with it (52111d1)       0.43   load 2.74
+without T-0053 (7b1af9e)  0.63   load 2.64
+with it (52111d1)       0.46   load 4.56
+
+== with three other TUIs that read answers of 1 MiB
+without T-0053 (7b1af9e)  0.42   load 6.92
+with it (52111d1)       0.40   load 5.55
+without T-0053 (7b1af9e)  0.41   load 3.85
+with it (52111d1)       1.72   load 3.56
+without T-0053 (7b1af9e)  0.45   load 7.76
+with it (52111d1)       0.48   load 7.25
+without T-0053 (7b1af9e)  0.50   load 7.72
+with it (52111d1)       0.54   load 5.85
+
+== with five programs that keep a core busy each (stopped after these runs)
+with it (52111d1)       1.25
+without T-0053 (7b1af9e)  1.78
+with it (52111d1)       1.13
+without T-0053 (7b1af9e)  1.19
+with it (52111d1)       0.84
+without T-0053 (7b1af9e)  1.30
+with it (52111d1)       1.16
+
+So the presses over 1 s come with a busy machine, and as much without this ticket. Processor time of the client for an answer of 1.0 MB: 2.8 ms without, 2.9 ms with it (median of 40).

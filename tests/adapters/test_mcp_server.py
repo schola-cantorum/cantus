@@ -181,7 +181,7 @@ def test_import_without_mcp_sdk_raises_actionable_error(monkeypatch):
             del sys.modules[mod_name]
     monkeypatch.setitem(sys.modules, "mcp", None)
 
-    with pytest.raises(ImportError, match=r"pip install cantus\[mcp\]"):
+    with pytest.raises(ImportError, match=r'pip install "cantus-agent\[mcp\]"'):
         from cantus.adapters.mcp import McpServer  # noqa: F401
 
 

@@ -1,0 +1,8 @@
+# A.out (uvicorn access log, auth none run)
+INFO:     <client> - "POST /tools/add HTTP/1.1" 200 OK
+INFO:     <client> - "POST /tools/add HTTP/1.1" 403 Forbidden
+INFO:     <client> - "POST /channels/line HTTP/1.1" 401 Unauthorized
+# B.out (uvicorn access log, bearer run; counts)
+   7 INFO:     <client> - "GET /health HTTP/1.1" 200 OK
+   1 INFO:     <client> - "GET /health HTTP/1.1" 401 Unauthorized
+   6 INFO:     <client> - "GET /introspection HTTP/1.1" 200 OK

@@ -1,0 +1,15 @@
+ssh_forward.py.txt: another program has ADDRESS:P; does ssh go on? A private sshd on loopback with keys made for the run (host, me, auth beside the script), 2026-12-30, macOS arm64.
+
+The other program listens on 127.0.0.1, port P
+OpenSSH_10.5p1, LibreSSL 3.3.6
+-L P:127.0.0.1:P: goes on, status 0; ['bind [127.0.0.1]:P: Address already in use']
+ExitOnForwardFailure, -L P:127.0.0.1:P: goes on, status 0; ['bind [127.0.0.1]:P: Address already in use']
+-L 127.0.0.1:P:127.0.0.1:P: goes on, status 0; ['bind [127.0.0.1]:P: Address already in use', 'Could not request local forwarding.']
+ExitOnForwardFailure, -L 127.0.0.1:P:127.0.0.1:P: stops, status 255; ['bind [127.0.0.1]:P: Address already in use', 'Could not request local forwarding.']
+
+The other program listens on 0.0.0.0, port P
+OpenSSH_10.5p1, LibreSSL 3.3.6
+-L P:127.0.0.1:P: goes on, status 0; []
+ExitOnForwardFailure, -L P:127.0.0.1:P: goes on, status 0; []
+-L 127.0.0.1:P:127.0.0.1:P: goes on, status 0; []
+ExitOnForwardFailure, -L 127.0.0.1:P:127.0.0.1:P: goes on, status 0; []

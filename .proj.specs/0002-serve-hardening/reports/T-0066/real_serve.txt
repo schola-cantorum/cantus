@@ -1,0 +1,30 @@
+=== healthy
+{"status":"ok","cantus_version":"0.7.1"}
+[{"channel":"DiscordRealtimeChannel","kind":"webhook+realtime","depth":null}]
+connect() before Ctrl-C: running
+log lines about the gateway or an error, before Ctrl-C:
+exit 0; such lines added at shutdown:
+=== 4004
+{"status":"ok","cantus_version":"0.7.1"}
+[{"channel":"DiscordRealtimeChannel","kind":"webhook+realtime","depth":null}]
+connect() before Ctrl-C: running
+log lines about the gateway or an error, before Ctrl-C:
+Discord Gateway unexpected error: received 4004 (private use) Authentication failed.; then sent 4004 (private use) Authentication failed.
+Discord Gateway unexpected error: received 4004 (private use) Authentication failed.; then sent 4004 (private use) Authentication failed.
+Discord Gateway unexpected error: received 4004 (private use) Authentication failed.; then sent 4004 (private use) Authentication failed.
+exit 0; such lines added at shutdown:
+=== 4014
+{"status":"ok","cantus_version":"0.7.1"}
+[{"channel":"DiscordRealtimeChannel","kind":"webhook+realtime","depth":null}]
+connect() before Ctrl-C: running
+log lines about the gateway or an error, before Ctrl-C:
+Discord Gateway unexpected error: received 4014 (private use) Disallowed intent(s).; then sent 4014 (private use) Disallowed intent(s).
+Discord Gateway unexpected error: received 4014 (private use) Disallowed intent(s).; then sent 4014 (private use) Disallowed intent(s).
+Discord Gateway unexpected error: received 4014 (private use) Disallowed intent(s).; then sent 4014 (private use) Disallowed intent(s).
+exit 0; such lines added at shutdown:
+=== overflow
+{"status":"ok","cantus_version":"0.7.1"}
+[{"channel":"DiscordRealtimeChannel","kind":"webhook+realtime","depth":null}]
+connect() before Ctrl-C: OverflowError('int too large to convert to float')
+log lines about the gateway or an error, before Ctrl-C:
+exit 0; such lines added at shutdown:

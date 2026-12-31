@@ -1,0 +1,11 @@
+import sys, time
+from cantus.tui import widgets, _text
+token = "t" * 31 + "x"; label = "t" * 900_000
+graph = {"nodes": [{"id": "a", "label": label, "kind": "k"}, {"id": "b", "label": "b", "kind": "k"}], "edges": [{"source": "b", "target": "a", "label": label}] * 999}
+def run(*mask):
+    best = []
+    for _ in range(15):
+        b = _text.Bounded(*mask); t = time.perf_counter(); widgets._dataflow(graph, b); best.append(time.perf_counter() - t)
+    return f"{min(best) * 1000:.1f} ms (median {sorted(best)[7] * 1000:.1f})"
+print("no mask", run()); 
+if hasattr(_text, "Mask"): print("mask", run(_text.Mask(token)))

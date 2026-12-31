@@ -1,0 +1,7 @@
+commit v0.7.2-27-g51f201c7c, darwin, Python 3.13.14
+N1, N3: the server gets the token; it stops (ConnectError); the program that takes the port next gets the token, no restart of the client
+N2a: a program that holds the port at the far end of `ssh -L` gets the token; the client asks for no permission
+N2b: ssh ends; the program that takes the port on this computer gets the token
+N5: a proxy that opens https, its certificate trusted by SSL_CERT_FILE: it gets the token
+N5: a proxy that opens https, its certificate not trusted: it gets no token
+N6: the report has the token in 2 line(s) of source; in the message it is masked

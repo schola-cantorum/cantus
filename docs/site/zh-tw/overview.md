@@ -28,7 +28,7 @@
 | -------------------------- | --------------------------------------------------------------------------------- | ----------------- |
 | `tool`（protocol kind）    | 一個原子能力，例如查表或呼叫某個 API                                              | 任意值            |
 | `memory`（protocol kind）  | 對話狀態與檢索記憶（ShortTermMemory、BM25Memory、EmbeddingMemory、MarkdownMemory，加上 AutoMemory 包裝）            | 對應的 memory 介面 |
-| `analyzer`（hook helper）  | 掛在某個 tool 上的 `pre_hook`：在 tool 本體執行前，把引數轉成結構化的值 | dataclass / dict  |
+| `analyzer`（hook helper）  | 掛在某個 tool 上的 `pre_hook`：在 tool 本體執行前，先整理或轉換引數 | dict，或單一值 |
 | `validator`（hook helper） | 掛在某個 tool 上的 `post_hook`：判斷 tool 的回傳值，並可把 feedback 送回給模型 | `Result(ok, ...)` |
 | `cantus.workflows`         | 一個命名空間，裡面放的是把 tool 組合成流程的 building block                       | 任意值            |
 
@@ -51,32 +51,32 @@ cantus 剛好只有兩個 protocol kind：`tool`（可呼叫）與 `memory`（�
 
 ## Channel
 
-cantus 可以把一個 agent 透過四種訊息通道對外服務：
+channel 把聊天平台的訊息帶進你自己的程式，要怎麼處理，由你的程式決定；cantus 不會自己回答。一共有四種：
 
 - **LINE** 與 **Telegram** — webhook 通道，從 HTTP 收進來的訊息。
-- **Discord** — realtime gateway 連線，搭配 Ed25519 驗證的 interaction 請求。
-- **Google Chat** — 透過 Pub/Sub 傳遞。
+- **Discord** — realtime gateway 連線，搭配 Ed25519 驗證的 interaction 請求（這種請求還不能回覆）。
+- **Google Chat** — 透過 Pub/Sub 傳遞；收得到訊息，還不能回覆。
 
 ## 命令列工具
 
-- **`cantus serve`** 把一個 agent 變成 FastAPI app。這個 app factory 支援三種 auth 模式（`none`、`bearer`、`api-key`），並內建唯讀的 introspection 端點，讓你能檢視正在跑的 session。
+- **`cantus serve`** 把一個 tool registry 變成 FastAPI app。這個 app factory 支援三種 auth 模式（`none`、`bearer`、`api-key`），並內建唯讀的 introspection 端點，讓你能檢視正在跑的 session。
 - **`cantus tui`** 是一個 Textual 儀表板，讓你直接在終端機裡盯著 session、tool、權限與 event stream 的動態。
 
 ## 與 OpenHands、smolagents、LangGraph 的關係
 
-- **OpenHands**：我們原封不動沿用 `Action` / `Observation` / `EventStream` 的設計，並把錯誤包成 observation，這樣 exception 永遠不會跳出 loop。
+- **OpenHands**：我們原封不動沿用 `Action` / `Observation` / `EventStream` 的設計，並把 tool、hook、引數與模型回覆的錯誤包成 observation，所以這些錯誤通常不會中斷 loop；模型本身拋出的例外會中斷 loop。
 - **smolagents**：decorator-first 的順手感來自這裡，但我們沒有採用 CodeAgent 那種直接執行 LLM 寫出來的程式碼的做法，改走顯式 dispatch。
-- **LangGraph**：我們略過了 graph 的編譯步驟，但把「可重播」這個承諾留在核心。`Inspector(stream).replay()` 能在任何時間點重建完整的歷史。
+- **LangGraph**：我們略過了 graph 的編譯步驟，但把「可重播」這個承諾留在核心。一次執行結束之後，到你的程式結束之前，`Inspector(state.stream).replay()` 都能印出它的完整歷史；有哪些限制，見 [EventStream 頁](./core/event-stream.md#為什麼要-frozen)。
 
-整個 core runtime 不到 800 行 Python，執行期只相依 `pydantic`，所以只要一句 `pip install` 就能直接放進 notebook 裡用。
+只安裝 cantus 本體（不加任何 extra）時，唯一的相依套件是 `pydantic`，所以只要一句 `pip install` 就能直接放進 notebook 裡用。
 
 ## 文件地圖
 
 - `overview.md`（本頁）：四層架構、兩個 protocol kind 加上 hook helper 與 workflow building block，以及與相關專案的比較。
-- `quickstart.md`：在 Colab 上從 `import` 一路到你的第一次 agent run。
-- `quickstart-desktop.md`：在 Windows、macOS 或 Linux 上做同一件事，外加 serve 與 tunnel。
+- `quickstart-desktop.md`：在 Windows、macOS 或 Linux 上，從空資料夾一路到你的第一次 agent run，外加 serve 與 tunnel。
 - `quickstart-providers.md`：同一個 agent，換上八種模型 API 各跑一次。
 - `quickstart-agent.md`：一塊一塊把 agent 組起來——工具、身分、防護、記憶。
+- `quickstart.md`：Colab 版 Quickstart。Colab 目前暫停支援，說明在該頁開頭。
 - `protocols/{tool,analyzer,validator,memory,debug}.md`：兩個 protocol kind（`tool` / `memory`）與兩個 hook helper（`analyzer` / `validator`）的三個入口範例與常見陷阱；組合用的範本則住在 `cantus.workflows` 的 building block 裡。
 - `core/{agent,event-stream,inspector}.md`：runtime 內部的資料結構。
 - `cookbook/{patterns,errors,tips}.md`：常見的組合方式與排錯。

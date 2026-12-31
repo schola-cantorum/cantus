@@ -1,0 +1,55 @@
+urls.py with prototype.diff on 9b94175. The lowest packages (Python 3.10.19, httpx 0.27.0) give the same lines.
+Python 3.13.14 httpx 0.29.0
+modes: {'AuthMode.NONE': 'a client', 'AuthMode.BEARER': 'a client', 'AuthMode.API_KEY': 'a client', 'Bearer': 'MODE', '': 'MODE', 'None': 'MODE', "b'bearer'": 'MODE', '1': 'MODE'} a list: MODE
+'http://server.invalid'              ('http', 'server.invalid')             bearer PLAIN     api-key PLAIN     with the flag a client  a client  no token a client
+'HTTP://server.invalid'              ('http', 'server.invalid')             bearer PLAIN     api-key PLAIN     with the flag a client  a client  no token a client
+'http://192.0.2.1'                   ('http', '192.0.2.1')                  bearer PLAIN     api-key PLAIN     with the flag a client  a client  no token a client
+'http://[2001:db8::1]'               ('http', '2001:db8::1')                bearer PLAIN     api-key PLAIN     with the flag a client  a client  no token a client
+'http://localhost.'                  ('http', 'localhost.')                 bearer PLAIN     api-key PLAIN     with the flag a client  a client  no token a client
+'http://x.localhost'                 ('http', 'x.localhost')                bearer PLAIN     api-key PLAIN     with the flag a client  a client  no token a client
+'http://0.0.0.0:1'                   ('http', '0.0.0.0')                    bearer PLAIN     api-key PLAIN     with the flag a client  a client  no token a client
+'http://127.1'                       ('http', '127.1')                      bearer PLAIN     api-key PLAIN     with the flag a client  a client  no token a client
+'http://0x7f.0.0.1'                  ('http', '0x7f.0.0.1')                 bearer PLAIN     api-key PLAIN     with the flag a client  a client  no token a client
+'http://[::1%lo0]:1'                 ('http', '::1%lo0')                    bearer PLAIN     api-key PLAIN     with the flag a client  a client  no token a client
+'http://127.0.0.1 '                  ('http', '127.0.0.1%20')               bearer PLAIN     api-key PLAIN     with the flag a client  a client  no token a client
+'http://127.0.0.1;'                  ('http', '127.0.0.1;')                 bearer PLAIN     api-key PLAIN     with the flag a client  a client  no token a client
+'http://%6cocalhost'                 ('http', '%6cocalhost')                bearer PLAIN     api-key PLAIN     with the flag a client  a client  no token a client
+'http://stu:12345'                   ('http', 'stu')                        bearer PLAIN     api-key PLAIN     with the flag a client  a client  no token a client
+'http://stu:12345/ab@host'           ('http', 'stu')                        bearer PLAIN     api-key PLAIN     with the flag a client  a client  no token a client
+'http://stu:pw@server.invalid'       ('http', 'server.invalid')             bearer LOGIN     api-key PLAIN     with the flag LOGIN     a client  no token a client
+'http://stu@127.0.0.1'               ('http', '127.0.0.1')                  bearer LOGIN     api-key a client  with the flag LOGIN     a client  no token a client
+'http://:pw@127.0.0.1'               ('http', '127.0.0.1')                  bearer LOGIN     api-key a client  with the flag LOGIN     a client  no token a client
+'http://@127.0.0.1'                  ('http', '127.0.0.1')                  bearer a client  api-key a client  with the flag a client  a client  no token a client
+'http://:@127.0.0.1'                 ('http', '127.0.0.1')                  bearer a client  api-key a client  with the flag a client  a client  no token a client
+'https://stu:pw@server.invalid'      ('https', 'server.invalid')            bearer LOGIN     api-key a client  with the flag LOGIN     a client  no token a client
+'http://127.0.0.1\\@evil.test'       ('http', 'evil.test')                  bearer LOGIN     api-key PLAIN     with the flag LOGIN     a client  no token a client
+'http://127\u30020\u30020\u30021:9'  ('http', '127.0.0.1')                  bearer a client  api-key a client  with the flag a client  a client  no token a client
+'ws://127.0.0.1'                     ('ws', '127.0.0.1')                    bearer SCHEME    api-key SCHEME    with the flag SCHEME    SCHEME    no token a client
+'ws://localhost'                     ('ws', 'localhost')                    bearer SCHEME    api-key SCHEME    with the flag SCHEME    SCHEME    no token a client
+'WSS://server.invalid'               ('wss', 'server.invalid')              bearer SCHEME    api-key SCHEME    with the flag SCHEME    SCHEME    no token a client
+'ftp://x'                            ('ftp', 'x')                           bearer SCHEME    api-key SCHEME    with the flag SCHEME    SCHEME    no token a client
+'192.168.1.20:8765'                  ('', '')                               bearer SCHEME    api-key SCHEME    with the flag SCHEME    SCHEME    no token a client
+'localhost:8765'                     ('localhost', '')                      bearer SCHEME    api-key SCHEME    with the flag SCHEME    SCHEME    no token a client
+'//server.invalid'                   ('', 'server.invalid')                 bearer SCHEME    api-key SCHEME    with the flag SCHEME    SCHEME    no token a client
+'server.invalid'                     ('', '')                               bearer SCHEME    api-key SCHEME    with the flag SCHEME    SCHEME    no token a client
+''                                   ('', '')                               bearer SCHEME    api-key SCHEME    with the flag SCHEME    SCHEME    no token a client
+' http://127.0.0.1'                  ('', '')                               bearer SCHEME    api-key SCHEME    with the flag SCHEME    SCHEME    no token a client
+'http\uff1a//127.0.0.1'              ('', '')                               bearer SCHEME    api-key SCHEME    with the flag SCHEME    SCHEME    no token a client
+'http://'                            ('http', '')                           bearer a client  api-key a client  with the flag a client  a client  no token a client
+'http://:8765'                       ('http', '')                           bearer a client  api-key a client  with the flag a client  a client  no token a client
+'https://'                           ('https', '')                          bearer a client  api-key a client  with the flag a client  a client  no token a client
+'http:/server.invalid'               ('http', '')                           bearer a client  api-key a client  with the flag a client  a client  no token a client
+'http:server.invalid'                ('http', '')                           bearer a client  api-key a client  with the flag a client  a client  no token a client
+'https://server.invalid'             ('https', 'server.invalid')            bearer a client  api-key a client  with the flag a client  a client  no token a client
+'http://localhost'                   ('http', 'localhost')                  bearer a client  api-key a client  with the flag a client  a client  no token a client
+'http://[::1]'                       ('http', '::1')                        bearer a client  api-key a client  with the flag a client  a client  no token a client
+the flag: {'True': ('a client', 'a client'), "'False'": ('BOOL', 'BOOL'), '1': ('BOOL', 'BOOL'), '0': ('BOOL', 'BOOL'), 'None': ('BOOL', 'BOOL')}
+cantus tui --allow-token-over-http -> True
+cantus tui --allow -> True
+cantus tui -> False
+cantus tui --allow-token-over-http=yes -> status 2: cantus tui: error: argument --allow-token-over-http: ignored explicit argument 'yes'
+cantus tui --a bearer -> status 2: cantus tui: error: ambiguous option: --a could match --auth-mode, --allow-token-over-http
+http://@127.0.0.1:PORT bearer -> ok ['Authorization: Bearer TOKEN']
+http://:@127.0.0.1:PORT bearer -> ok ['Authorization: Bearer TOKEN']
+http://u:p@127.0.0.1:PORT api-key -> ok ['X-API-Key: TOKEN', 'Authorization: Basic dTpw']
+http:/127.0.0.1:PORT bearer -> ConnectError: the URL has no host []

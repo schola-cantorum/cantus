@@ -1,0 +1,10 @@
+test_a_failed_token_request_shows_no_part_of_the_proxys_address[asyncio-no-latin-1]
+test_grpc_prints_no_address_of_a_proxy[https_proxy-http://{user}:2024#{password}^1@127.0.0.1:9]
+test_grpc_prints_no_address_of_a_proxy[http_proxy-http://{user}:{password}@127.0.0.1:9/?]
+test_only_a_proxy_that_grpc_cannot_use_is_switched_off[{'grpc_proxy': 'http://student:2024#x^1@h:9'}-True]
+test_only_a_proxy_that_grpc_cannot_use_is_switched_off[{'grpc_proxy': 'http://student:2024?x^1@h:9'}-True]
+test_only_a_proxy_that_grpc_cannot_use_is_switched_off[{'grpc_proxy': 'http://student:x@h:9/?'}-True]
+test_only_a_proxy_that_grpc_cannot_use_is_switched_off[{'grpc_proxy': 'http://student:x@h:9/#a b'}-True]
+test_the_log_shows_no_token_when_own_code_uses_the_client[asyncio-https://api.telegram.org/file/bot123:SECRET/photo.jpg-https://api.telegram.org/file/bot***/photo.jpg]
+test_the_log_shows_no_token_when_own_code_uses_the_client[asyncio-https://discord.com/api/v10/webhooks/7/SECRET/messages-https://discord.com/api/v10/webhooks/7/***/messages]
+9 failed, 53 passed in 6.91s

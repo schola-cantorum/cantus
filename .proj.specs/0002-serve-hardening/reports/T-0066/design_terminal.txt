@@ -1,0 +1,25 @@
+== healthy: /health {"status":"ok","cantus_version":"0.7.1"} exit 0; connect(): returned
+== 4004: /health {"status":"ok","cantus_version":"0.7.1"} exit 0; connect(): returned
+Discord bot stopped: Discord refused the bot token (close code 4004). The rest of cantus keeps running. On the Bot tab of the Discord Developer Portal, press Reset Token, put the new token where you set the old one (CANTUS_SERVE_CHANNEL_DISCORD_BOT_TOKEN or bot_token=), then restart cantus.
+== 4014: /health {"status":"ok","cantus_version":"0.7.1"} exit 0; connect(): returned
+Discord bot stopped: the bot asks for an intent that is not enabled for it (close code 4014). The rest of cantus keeps running. On the Bot tab of the Discord Developer Portal, turn on MESSAGE CONTENT INTENT, and any other privileged intent you ask for, then restart cantus.
+== invalidated: /health {"status":"ok","cantus_version":"0.7.1"} exit 0; connect(): CancelledError()
+Discord Gateway: there is no session to continue, so the bot logs in again. If this keeps happening, make sure that no other program uses this bot token.
+Discord Gateway: there is no session to continue, so the bot logs in again. If this keeps happening, make sure that no other program uses this bot token.
+Discord Gateway: there is no session to continue, so the bot logs in again. If this keeps happening, make sure that no other program uses this bot token.
+== op9true: /health {"status":"ok","cantus_version":"0.7.1"} exit 0; connect(): CancelledError()
+Discord Gateway: there is no session to continue, so the bot logs in again. If this keeps happening, make sure that no other program uses this bot token.
+Discord Gateway: there is no session to continue, so the bot logs in again. If this keeps happening, make sure that no other program uses this bot token.
+Discord Gateway: there is no session to continue, so the bot logs in again. If this keeps happening, make sure that no other program uses this bot token.
+== refused: /health {"status":"ok","cantus_version":"0.7.1"} exit 0; connect(): returned
+Discord Gateway IDENTIFY rejected (1/10)
+Discord Gateway IDENTIFY rejected (2/10)
+Discord Gateway IDENTIFY rejected (3/10)
+Discord Gateway IDENTIFY rejected (4/10)
+Discord Gateway IDENTIFY rejected (5/10)
+Discord Gateway IDENTIFY rejected (6/10)
+Discord Gateway IDENTIFY rejected (7/10)
+Discord Gateway IDENTIFY rejected (8/10)
+Discord Gateway IDENTIFY rejected (9/10)
+Discord Gateway IDENTIFY rejected (10/10)
+Discord bot stopped: Discord refused the login 10 times in a row (op 9). The rest of cantus keeps running. Wait about ten minutes, make sure that no other program uses this bot token, then restart cantus.

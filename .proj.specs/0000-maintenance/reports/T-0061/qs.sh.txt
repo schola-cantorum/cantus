@@ -1,0 +1,13 @@
+# T-0061: the first steps of the desktop quickstart in an empty folder and a clean shell. $1: folder of cases.
+UVBIN=$(dirname "$(command -v uv)"); mkdir -p "$1"
+run() { d=$(mktemp -d "$1/XXXXXX"); out=$(cd "$d" && env -i HOME="$HOME" PATH="$UVBIN:/usr/bin:/bin" TERM=xterm "$2" $3 -c "$5" 2>&1); rc=$?; echo "[$4] $(basename $2) exit $rc"; echo "$out" | sed -E 's#/[^ ]*/(site-packages|python3[^ ]*|\.venv)#…/\1#g; s/^/    /' | tail -${6:-4}; }
+Z="/bin/zsh -f"
+for sh in "/bin/zsh -f" "/bin/bash --norc"; do set -- "$1" $sh
+run "$1" $2 $3 "page before: install only" 'uv pip install --dry-run cantus-agent'
+run "$1" $2 $3 "uv venv, install, no activation" 'uv venv && uv pip install cantus-agent && { command -v cantus python || echo "cantus and python: not found"; }'
+run "$1" $2 $3 "uv venv, activate, install" 'uv venv
+source .venv/bin/activate
+uv pip install cantus-agent
+command -v cantus && python -c "import cantus; print(cantus.__version__)"
+python -c "import secrets; print(len(secrets.token_urlsafe(32)))"' 7
+done

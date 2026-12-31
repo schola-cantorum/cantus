@@ -1,12 +1,13 @@
 # cantus
 
-> A Python framework for writing LLM agent harnesses, designed for teaching on Google Colab and usable from any desktop with an API key. Students compose two protocol kinds (`Tool`, `Memory`), two hook helpers (`Analyzer`, `Validator`) and five `cantus.workflows` building blocks over either a local Gemma 4 model or a cloud `ChatModel`. This file is a single-shot context for *external* LLMs (Claude, GPT, Gemini, NotebookLM) so they can produce framework-style code on request.
+> A Python framework for writing LLM agent harnesses, designed for teaching and usable from any desktop with an API key. Students compose two protocol kinds (`Tool`, `Memory`), two hook helpers (`Analyzer`, `Validator`) and five `cantus.workflows` building blocks over either a local Gemma 4 model or a cloud `ChatModel`. This file is a single-shot context for *external* LLMs (Claude, GPT, Gemini, NotebookLM) so they can produce framework-style code on request.
 
 ## Versioning
 
-- Current release: `v0.7.0` (PyPI name `cantus-agent`, import name `cantus`). Install with `pip install cantus-agent==0.7.0`; add extras as needed: `cantus-agent[runtime]` (local Gemma 4 loader), `cantus-agent[providers]` (openai + anthropic + google + groq), `cantus-agent[serve]` (FastAPI server + channels), `cantus-agent[tui]` (terminal dashboard).
-- Git install: `pip install git+https://github.com/schola-cantorum/cantus@v0.7.0`.
-- Notebooks: open `notebooks/task_template.ipynb` in Colab via `https://colab.research.google.com/github/schola-cantorum/cantus/blob/v0.7.0/notebooks/task_template.ipynb`. The companion `notebooks/admin_setup.ipynb` mirrors Gemma 4 weights to Drive once per installation.
+- Current release: `v0.7.3` (PyPI name `cantus-agent`, import name `cantus`). Install with `pip install cantus-agent==0.7.3` (in an environment made by `uv venv --python 3.13`: `uv pip install cantus-agent==0.7.3`; Python 3.13 is recommended, 3.10 or newer works); add extras as needed: `cantus-agent[runtime]` (local Gemma 4 loader; use Python 3.13 or older: on 3.15 it does not install, on 3.14 only with `uv`, not with plain `pip` (tried on macOS)), `cantus-agent[providers]` (openai + anthropic + google + groq), `cantus-agent[serve]` (FastAPI server + channels), `cantus-agent[tui]` (terminal dashboard).
+- Git install: `pip install git+https://github.com/schola-cantorum/cantus@v0.7.3`.
+- Colab support is paused: versions after 0.7.1 are not supported there for now, so Colab users stay on `cantus-agent==0.7.1`, which gets no later fixes, security fixes included. Do not expect local Gemma to answer there: 4-bit E2B gave no output on the default prompt in every recorded run, and E4B was never run (OQ-015, below). Suggest running cantus on the user's own computer instead, with a model API or a local model.
+- Notebooks (Colab, pinned to 0.7.1): open `notebooks/task_template.ipynb` in Colab via `https://colab.research.google.com/github/schola-cantorum/cantus/blob/v0.7.1/notebooks/task_template.ipynb`. The companion `notebooks/admin_setup.ipynb` mirrors Gemma 4 weights to Drive once per installation.
 
 ## When to use this file
 
@@ -120,7 +121,7 @@ books = pipeline.run("sci-fi")
 
 Each class takes `Tool` instances (or any callable) in its constructor and exposes `.run(input) -> output`. `Router(routes, classifier)` picks a branch; `Parallel(branches)` runs every branch (sequentially, in-process) and returns the list; `OrchestratorWorker(orchestrator, workers)` hands sub-tasks to workers round-robin; `EvaluatorOptimizer(generator, evaluator, max_iters=3)` loops until the evaluator accepts. Workflows never register themselves and never appear in the registry's LLM-facing spec.
 
-## Memory — class-only, five built-in implementations
+## Memory — class-only, four built-in implementations and a wrapper
 
 ```python
 from cantus import Memory
@@ -139,13 +140,13 @@ class TopicMemory(Memory):
         return [Turn(user=t, assistant="") for t in self.topics if query in t]
 ```
 
-Built-in implementations:
+Built-in implementations, and `AutoMemory`, which is not a `Memory` itself:
 
 - `ShortTermMemory(n=10)` — most recent N turns (`collections.deque`)
 - `BM25Memory(top_k=5)` — keyword retrieval (requires `cantus-agent[memory]`)
 - `EmbeddingMemory(top_k=5)` — semantic retrieval (requires `cantus-agent[memory]`)
 - `MarkdownMemory(path)` — turns persisted as Markdown chunks on disk
-- `AutoMemory(backend)` — wraps any `Memory` and exposes `view` / `create` / `str_replace` / `delete` tools (`auto.tools`; give them to the agent with `Agent(model, tools=auto.tools)`) so the LLM can read and add to its memory (`delete` only counts matches and `str_replace` stores an edited copy)
+- `AutoMemory(backend)` — wraps any `Memory` and exposes `view` / `create` / `str_replace` / `delete` tools (`auto.tools`; give them to the agent with `Agent(model, tools=auto.tools)`) so the LLM can read and add to its memory (`delete` removes nothing, it only counts what `recall` finds, and `str_replace` stores an edited copy)
 
 ## Tool-call grammar (for reference)
 
@@ -201,7 +202,15 @@ app = serve(registry)                # each tool -> POST /tools/<name>; GET /hea
 uvicorn.run(app, host="127.0.0.1", port=8765)
 ```
 
-Or from the shell: `cantus serve --registry-import my_module:registry`, then `cantus tui` for the read-only terminal dashboard.
+This server has no authentication. For real tools, set `CANTUS_SERVE_AUTH_MODE=bearer` and `CANTUS_SERVE_BEARER_TOKEN` (a long random value) in the environment before you start it.
+
+To start it from the shell instead, let `my_module` define only the tools and `registry`, without the `serve` and `uvicorn.run` lines above: importing the module would run them first. Then, with the same two variables and `PYTHONPATH=.` set:
+
+```bash
+cantus serve --auth-mode bearer --registry-import my_module:registry
+```
+
+The read-only terminal dashboard (requires cantus-agent[tui]) runs in a second shell with the same token: `cantus tui --url http://127.0.0.1:8765 --auth-mode bearer`. With version 0.7.2 or older on a computer that uses a proxy, set `NO_PROXY=localhost,127.0.0.1` (and `no_proxy`) in that shell first; otherwise the proxy can receive the token. From version 0.7.3 on that is not needed for `127.0.0.1`, `localhost` and `[::1]`. Write `127.0.0.1`, not `localhost`. From version 0.7.3 on, a token goes over `http://` to another computer only with `--allow-token-over-http`; prefer `https://`.
 
 ## Common patterns
 
@@ -211,7 +220,7 @@ from cantus import debug, tool
 @debug
 @tool
 def traced_search(title: str) -> str: ...
-# stdout will include: [debug] traced_search args=... result=...
+# each call prints: [debug] traced_search thought='' args=[]/{"title": ...} result=...
 
 # Give the agent a personality from a SOUL.md file
 from cantus import Agent, Soul

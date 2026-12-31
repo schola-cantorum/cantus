@@ -78,7 +78,7 @@ The class-first form suits cases where the validator needs to carry state of its
 
 ## `spec_for_llm()` and dispatch behavior
 
-- Like an analyzer, a validator does **not** appear directly in the LLM's system prompt. It is attached to a tool, and that tool's spec JSON keeps the same shape — still just the three keys `{"name", "description", "args_schema"}`.
+- Like an analyzer, a validator does **not** appear directly in the prompt that the LLM gets. It is attached to a tool, and that tool's spec JSON keeps the same shape — still just the three keys `{"name", "description", "args_schema"}`.
 - The post-hook runs after the tool body returns successfully, taking the tool's return value as its input.
 - `Result(ok=True, value=v)` produces `ToolObservation(result=v)`. `Result(ok=True)` with no `value` produces `ToolObservation(result=None)`, so always pass the value along: `Result.success(v)`. `Result(ok=False, feedback=...)` produces `ValidationErrorObservation(validator_name="<post_hook function name>", feedback=...)` and emits **no** `ToolObservation`.
 - A `@validator` (or a `Validator` subclass) must return a `Result`. Anything else raises `TypeError`, which reaches the model as `ToolErrorObservation(message="post_hook TypeError: ...")`. A plain callable passed as `post_hook` is not checked: whatever it returns becomes the tool's new `result`.

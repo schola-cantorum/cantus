@@ -1,0 +1,13 @@
+request guard present: True
+== auth none
+  include_router, plain outer app                                uvicorn did not start
+  include_router, plain outer app, uvicorn lifespan off          (200, '{"result":3}') tool calls [(1, 2)]
+  include_router, outer app sets app.state.channels              (200, '{"result":3}') tool calls [(1, 2)]
+refused host: POST "/api/tools/add" host="evil.example" forwarding="none" advice="open http://localhost:63700 or http://127.0.0.1:63700; a name of your own for this machine can go in allowed_hosts"
+  mount (control)                                                (400, '{"detail":"Host not allowed"}') tool calls []
+== auth bearer
+  include_router, plain outer app                                uvicorn did not start
+  include_router, plain outer app, uvicorn lifespan off          (500, 'Internal Server Error') tool calls []
+  include_router, outer app sets app.state.channels              (500, 'Internal Server Error') tool calls []
+refused host: POST "/api/tools/add" host="evil.example" forwarding="none" advice="open http://localhost:63714 or http://127.0.0.1:63714; a name of your own for this machine can go in allowed_hosts"
+  mount (control)                                                (400, '{"detail":"Host not allowed"}') tool calls []

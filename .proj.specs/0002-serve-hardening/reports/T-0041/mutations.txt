@@ -1,0 +1,368 @@
+# T-0041 mutation evidence
+
+Run on 048a012, after the last change under cantus/, tests/ and docs/. Each mutation is applied alone in a
+clone of that commit: the named check first runs unmutated (control, must pass), then mutated (must
+fail). Paths are relative to the repository root. "Green on base" marks a case of an R* row that
+already passed before this ticket; its mutation is what proves it.
+
+M1 [text panes given a str (markup parsed)] cantus/tui/widgets.py
+  -         self.update(Content(text))
+  +         self.update(text)
+  check: tests/tui/test_server_values.py -k clicking
+  control: exit=0 4 passed, 46 deselected in 1.90s
+  mutated: exit=1 1 failed, 46 deselected in 0.78s -> KILLED
+  | FAILED tests/tui/test_server_values.py::test_clicking_a_pane_does_not_run_an_action_a_server_wrote[asyncio-health]
+  | tests/tui/test_server_values.py:217: in test_clicking_a_pane_does_not_run_an_action_a_server_wrote
+  | E   AssertionError: assert True is False
+  | E    +  where True = CantusTUI(title='cantus tui', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'})._exit
+
+M2 [table cells given a str (markup parsed)] cantus/tui/widgets.py
+  - Text(cell, no_wrap=True, end="")
+  + cell
+  check: tests/tui/test_server_values.py -k bold and every_pane
+  control: exit=0 1 passed, 49 deselected in 0.49s
+  mutated: exit=1 1 failed, 49 deselected in 0.48s -> KILLED
+  | FAILED tests/tui/test_server_values.py::test_every_pane_shows_a_server_string_as_plain_text[asyncio-bold]
+  | tests/tui/test_server_values.py:151: in test_every_pane_shows_a_server_string_as_plain_text
+  | tests/tui/test_server_values.py:130: in _drawn_rows
+  | E   AssertionError: [<text 'b[' [Span(0, 2, 'bold')] ''>, <text 'b' [Span(0, 1, 'bold')] ''>, <text 'b' [Span(0, 1, 'bold')] ''>, <text 'b' [Span(0, 1, 'bold')] ''>, <text '1' [] ''>]
+  | E   assert [[Span(0, 2, ... 'bold')], []] == [[], [], [], [], []]
+  | E     
+
+M2b [table cells as Content (cut to the header's width)] cantus/tui/widgets.py
+  - Text(cell, no_wrap=True, end="")
+  + Content(cell)
+  check: tests/tui/test_server_values.py -k wide_enough
+  control: exit=0 1 passed, 49 deselected in 1.05s
+  mutated: exit=1 1 failed, 49 deselected in 1.19s -> KILLED
+  | FAILED tests/tui/test_server_values.py::test_table_columns_are_wide_enough_for_their_values[asyncio]
+  | tests/tui/test_server_values.py:270: in test_table_columns_are_wide_enough_for_their_values
+  | E   assert {<class 'cant...tom', 'city']} == {<class 'cant... 'city, day']}
+  | E     
+  | E     Differing items:
+
+M3 [newline not escaped] cantus/tui/_text.py
+  -     if category not in _INVISIBLE:
+  +     if category not in _INVISIBLE or character == '\n':
+  check: tests/tui/test_server_values.py -k newline
+  control: exit=0 2 passed, 48 deselected in 0.47s
+  mutated: exit=1 1 failed, 48 deselected in 0.49s -> KILLED
+  | FAILED tests/tui/test_server_values.py::test_every_pane_shows_a_server_string_as_plain_text[asyncio-newline]
+  | tests/tui/test_server_values.py:151: in test_every_pane_shows_a_server_string_as_plain_text
+  | E   AssertionError: assert [['a\nb', 'a\... 'a\nb', '1']] == [['a\\x0ab', ...\\x0ab', '1']]
+  | E     
+  | E     At index 0 diff: ['a\nb', 'a\nb', 'a\nb', 'a\nb', '1'] != ['a\\x0ab', 'a\\x0ab', 'a\\x0ab', 'a\\x0ab', '1']
+
+M4 [format characters not escaped] cantus/tui/_text.py
+  - "Cc", "Cf", "Cs"
+  + "Cc", "Cs"
+  check: tests/tui/test_server_values.py -k bidi or zero_width or zero-width
+  control: exit=0 4 passed, 46 deselected in 0.68s
+  mutated: exit=1 1 failed, 46 deselected in 0.56s -> KILLED
+  | FAILED tests/tui/test_server_values.py::test_every_pane_shows_a_server_string_as_plain_text[asyncio-bidi-override]
+  | tests/tui/test_server_values.py:151: in test_every_pane_shows_a_server_string_as_plain_text
+  | E   AssertionError: assert [['a\u202eb',...u202eb', '1']] == [['a\\u202eb'...u202eb', '1']]
+  | E     
+  | E     At index 0 diff: ['a\u202eb', 'a\u202eb', 'a\u202eb', 'a\u202eb', '1'] != ['a\\u202eb', 'a\\u202eb', 'a\\u202eb', 'a\\u202eb', '1']
+
+M5 [run id escaped before it is cut] cantus/tui/widgets.py
+  - return as_text(str(value)[:width] if cuttable else value)
+  + return as_text(value)[:width]
+  check: tests/tui/test_server_values.py -k cut_before
+  control: exit=0 1 passed, 49 deselected in 0.29s
+  mutated: exit=1 1 failed, 49 deselected in 0.39s -> KILLED
+  | FAILED tests/tui/test_server_values.py::test_a_run_id_is_cut_before_it_is_escaped
+  | tests/tui/test_server_values.py:236: in test_a_run_id_is_cut_before_it_is_escaped
+  | E   AssertionError: assert '\\x1b\\x1b' == '\\x1b\\x1b\\...x1b\\x1b\\x1b'
+  | E     
+  | E     - \x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b
+
+M6 [backslash escaped] cantus/tui/_text.py
+  -     for character in text:
+  +     for character in text.replace('\\', '\\\\'):
+  check: tests/tui/test_server_values.py -k backslash
+  control: exit=0 2 passed, 48 deselected in 0.51s
+  mutated: exit=1 1 failed, 48 deselected in 0.58s -> KILLED
+  | FAILED tests/tui/test_server_values.py::test_every_pane_shows_a_server_string_as_plain_text[asyncio-backslash]
+  | tests/tui/test_server_values.py:151: in test_every_pane_shows_a_server_string_as_plain_text
+  | E   AssertionError: assert [['C:\\\\new\...\\\x1b', '1']] == [['C:\\new\\x...w\\x1b', '1']]
+  | E     
+  | E     At index 0 diff: ['C:\\\\new\\\\x', 'C:\\\\new\\\\x1b', 'C:\\\\new\\\\x1b', 'C:\\\\new\\\\x1b', '1'] != ['C:\\new\\x', 'C:\\new\\x1b', 'C:\\new\\x1b', 'C:\\new\\x1b', '1']
+
+M7 [bool taken for a count] cantus/tui/_text.py
+  - return isinstance(value, int) and not isinstance(value, bool)
+  + return isinstance(value, int)
+  check: tests/tui/test_malformed_data.py -k events-true or depth-true
+  control: exit=0 2 passed, 78 deselected in 0.99s
+  mutated: exit=1 1 failed, 78 deselected in 0.67s -> KILLED
+  | FAILED tests/tui/test_malformed_data.py::test_a_malformed_part_changes_only_what_shows_it[asyncio-events-true]
+  | tests/tui/test_malformed_data.py:214: in test_a_malformed_part_changes_only_what_shows_it
+  | E   AssertionError: assert {<class 'cant... /tools', ...} == {<class 'cant... /tools', ...}
+  | E     
+  | E     Omitting 6 identical items, use -vv to show
+
+M8 [bool taken for text] cantus/tui/_text.py
+  - if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+  + if not isinstance(value, (str, int, float)):
+  check: tests/tui/test_malformed_data.py -k status-true
+  control: exit=0 1 passed, 79 deselected in 0.72s
+  mutated: exit=1 1 failed, 79 deselected in 0.61s -> KILLED
+  | FAILED tests/tui/test_malformed_data.py::test_a_malformed_part_changes_only_what_shows_it[asyncio-status-true]
+  | tests/tui/test_malformed_data.py:214: in test_a_malformed_part_changes_only_what_shows_it
+  | E   AssertionError: assert {<class 'cant... /tools', ...} == {<class 'cant... /tools', ...}
+  | E     
+  | E     Omitting 5 identical items, use -vv to show
+
+M9 [a number in a text field refused (green on base: started-number)] cantus/tui/_text.py
+  - not isinstance(value, (str, int, float))
+  + not isinstance(value, str)
+  check: tests/tui/test_malformed_data.py -k started-number
+  control: exit=0 1 passed, 79 deselected in 0.60s
+  mutated: exit=1 1 failed, 79 deselected in 0.58s -> KILLED
+  | FAILED tests/tui/test_malformed_data.py::test_a_malformed_part_changes_only_what_shows_it[asyncio-started-number]
+  | tests/tui/test_malformed_data.py:206: in test_a_malformed_part_changes_only_what_shows_it
+  | E   AssertionError: assert {<class 'cant... /tools', ...} == {<class 'cant... /tools', ...}
+  | E     
+  | E     Omitting 6 identical items, use -vv to show
+
+M10 [unknown edge target dropped (green on base)] cantus/tui/widgets.py
+  -                 target_label = as_text(target)
+  +                 target_label = MALFORMED
+  check: tests/tui/test_malformed_data.py -k edge-target-unknown
+  control: exit=0 1 passed, 79 deselected in 0.61s
+  mutated: exit=1 1 failed, 79 deselected in 0.61s -> KILLED
+  | FAILED tests/tui/test_malformed_data.py::test_a_malformed_part_changes_only_what_shows_it[asyncio-edge-target-unknown]
+  | tests/tui/test_malformed_data.py:214: in test_a_malformed_part_changes_only_what_shows_it
+  | E   AssertionError: assert {<class 'cant... /tools', ...} == {<class 'cant... /tools', ...}
+  | E     
+  | E     Omitting 6 identical items, use -vv to show
+
+M11 [null permissions treated as malformed (green on base)] cantus/tui/app.py
+  - {} if permissions is None else permissions
+  + permissions
+  check: tests/tui/test_malformed_data.py -k permissions-null
+  control: exit=0 1 passed, 79 deselected in 0.58s
+  mutated: exit=1 1 failed, 79 deselected in 0.56s -> KILLED
+  | FAILED tests/tui/test_malformed_data.py::test_a_malformed_part_changes_only_what_shows_it[asyncio-permissions-null]
+  | tests/tui/test_malformed_data.py:214: in test_a_malformed_part_changes_only_what_shows_it
+  | E   AssertionError: assert {<class 'cant...utes: ?', ...} == {<class 'cant...utes: —', ...}
+  | E     
+  | E     Omitting 6 identical items, use -vv to show
+
+M12 [null args_schema treated as malformed (green on base)] cantus/tui/widgets.py
+  -     if properties is None:
+  -         return PLACEHOLDER
+  check: tests/tui/test_malformed_data.py -k properties-null
+  control: exit=0 1 passed, 79 deselected in 0.68s
+  mutated: exit=1 1 failed, 79 deselected in 0.56s -> KILLED
+  | FAILED tests/tui/test_malformed_data.py::test_a_malformed_part_changes_only_what_shows_it[asyncio-properties-null]
+  | tests/tui/test_malformed_data.py:214: in test_a_malformed_part_changes_only_what_shows_it
+  | E   AssertionError: assert {<class 'cant... /tools', ...} == {<class 'cant... /tools', ...}
+  | E     
+  | E     Omitting 6 identical items, use -vv to show
+
+M13 [null depth treated as malformed (green on base)] cantus/tui/widgets.py
+  - PLACEHOLDER if depth is None else as_count(depth)
+  + as_count(depth)
+  check: tests/tui/test_malformed_data.py -k depth-null
+  control: exit=0 1 passed, 79 deselected in 0.67s
+  mutated: exit=1 1 failed, 79 deselected in 0.53s -> KILLED
+  | FAILED tests/tui/test_malformed_data.py::test_a_malformed_part_changes_only_what_shows_it[asyncio-depth-null]
+  | tests/tui/test_malformed_data.py:214: in test_a_malformed_part_changes_only_what_shows_it
+  | E   AssertionError: assert {<class 'cant... /tools', ...} == {<class 'cant... /tools', ...}
+  | E     
+  | E     Omitting 6 identical items, use -vv to show
+
+M14 [backstop removed] cantus/tui/app.py
+  -         except Exception as exc:
+  +         except ZeroDivisionError as exc:
+  check: tests/tui/test_malformed_data.py -k unforeseen
+  control: exit=0 7 passed, 73 deselected in 2.35s
+  mutated: exit=1 1 failed, 73 deselected in 0.60s -> KILLED
+  | FAILED tests/tui/test_malformed_data.py::test_an_unforeseen_error_stays_in_its_pane[asyncio-SessionsPane-update_sessions-shown0]
+  | tests/tui/test_malformed_data.py:294: in test_an_unforeseen_error_stays_in_its_pane
+  | tests/tui/test_malformed_data.py:290: in fail
+  | E   RuntimeError: unforeseen
+
+M15 [G: cursor not restored after a poll] cantus/tui/widgets.py
+  -                 self.move_cursor(row=ids.index(previous))
+  +                 pass
+  check: tests/tui/test_malformed_data.py -k keeps_the_cursor
+  control: exit=0 1 passed, 79 deselected in 0.59s
+  mutated: exit=1 1 failed, 79 deselected in 0.80s -> KILLED
+  | FAILED tests/tui/test_malformed_data.py::test_a_poll_keeps_the_cursor_on_the_selected_run[asyncio]
+  | tests/tui/test_malformed_data.py:265: in test_a_poll_keeps_the_cursor_on_the_selected_run
+  | E   AssertionError: assert 'new' == 'b'
+  | E     
+  | E     - b
+
+M16 [G: panes blanked on an outage] cantus/tui/app.py
+  - snapshot = snap.data if snap.ok and isinstance(snap.data, dict) else None
+  + snapshot = snap.data if snap.ok and isinstance(snap.data, dict) else {}
+  check: tests/tui/test_app.py -k degrades_then_recovers
+  control: exit=0 1 passed, 35 deselected in 0.50s
+  mutated: exit=1 1 failed, 35 deselected in 0.61s -> KILLED
+  | FAILED tests/tui/test_app.py::test_unreachable_server_degrades_then_recovers[asyncio]
+  | tests/tui/test_app.py:626: in test_unreachable_server_degrades_then_recovers
+  | E   AssertionError: assert 0 == 1
+  | E    +  where 0 = SessionsPane(id='sessions').row_count
+
+M17 [G: panes blanked on an outage (other tabs)] cantus/tui/app.py
+  - snapshot = snap.data if snap.ok and isinstance(snap.data, dict) else None
+  + snapshot = snap.data if snap.ok and isinstance(snap.data, dict) else {}
+  check: tests/tui/test_app.py -k retain_last_good
+  control: exit=0 1 passed, 35 deselected in 0.59s
+  mutated: exit=1 1 failed, 35 deselected in 0.66s -> KILLED
+  | FAILED tests/tui/test_app.py::test_new_tabs_retain_last_good_data_on_outage[asyncio]
+  | tests/tui/test_app.py:677: in test_new_tabs_retain_last_good_data_on_outage
+  | E   AssertionError: assert 0 == 1
+  | E    +  where 0 = ToolsPane(id='skills-table').row_count
+
+M18 [dots left in the run id] cantus/tui/client.py
+  - .replace(".", "%2E")
+  check: tests/tui/test_client.py -k one_path_segment
+  control: exit=0 7 passed, 43 deselected in 0.12s
+  mutated: exit=1 1 failed, 1 passed, 43 deselected in 0.09s -> KILLED
+  | FAILED tests/tui/test_client.py::test_a_run_id_stays_one_path_segment[asyncio-../x?y#z%2F-%2E%2E%2Fx%3Fy%23z%252F]
+  | tests/tui/test_client.py:265: in test_a_run_id_stays_one_path_segment
+  | E   AssertionError: assert [b'/introspec...3Fy%23z%252F'] == [b'/introspec...3Fy%23z%252F']
+  | E     
+  | E     At index 0 diff: b'/introspection/workflows/..%2Fx%3Fy%23z%252F' != b'/introspection/workflows/%2E%2E%2Fx%3Fy%23z%252F'
+
+M19 [run id error not caught] cantus/tui/client.py
+  - except (UnicodeEncodeError, httpx.InvalidURL):
+  + except httpx.InvalidURL:
+  check: tests/tui/test_client.py -k cannot_be_in_a_url
+  control: exit=0 3 passed, 47 deselected in 0.07s
+  mutated: exit=1 1 failed, 1 passed, 47 deselected in 0.10s -> KILLED
+  | FAILED tests/tui/test_client.py::test_a_run_id_that_cannot_be_in_a_url_is_not_asked_about[asyncio-lone-surrogate]
+  | tests/tui/test_client.py:274: in test_a_run_id_that_cannot_be_in_a_url_is_not_asked_about
+  | tests/tui/test_client.py:243: in _workflow
+  | E   UnicodeEncodeError: 'utf-8' codec can't encode character '\ud800' in position 0: surrogates not allowed
+
+M20 [detail cut before it is escaped (ten times as long on screen)] cantus/tui/client.py
+  - escape(detail, _DETAIL_LIMIT)
+  + escape(detail[:_DETAIL_LIMIT])
+  check: tests/tui/test_client.py -k cut_between
+  control: exit=0 1 passed, 49 deselected in 0.06s
+  mutated: exit=1 1 failed, 49 deselected in 0.11s -> KILLED
+  | FAILED tests/tui/test_client.py::test_a_detail_is_escaped_and_cut_between_characters[asyncio]
+  | tests/tui/test_client.py:215: in test_a_detail_is_escaped_and_cut_between_characters
+  | E   AssertionError: assert 'HTTP 400: a\...x1b\\x1b\\x1b' == 'HTTP 400: a\...x1b\\x1b\\x1b'
+  | E     
+  | E     Skipping 116 identical leading characters in diff, use -v to show
+
+M20b [detail cut inside an escape] cantus/tui/client.py
+  - escape(detail, _DETAIL_LIMIT)
+  + escape(detail)[:_DETAIL_LIMIT]
+  check: tests/tui/test_client.py -k cut_between
+  control: exit=0 1 passed, 49 deselected in 0.06s
+  mutated: exit=1 1 failed, 49 deselected in 0.09s -> KILLED
+  | FAILED tests/tui/test_client.py::test_a_detail_is_escaped_and_cut_between_characters[asyncio]
+  | tests/tui/test_client.py:215: in test_a_detail_is_escaped_and_cut_between_characters
+  | E   AssertionError: assert 'HTTP 400: a\...\x1b\\x1b\\x1' == 'HTTP 400: a\...x1b\\x1b\\x1b'
+  | E     
+  | E     Skipping 116 identical leading characters in diff, use -v to show
+
+M21 [detail not escaped] cantus/tui/client.py
+  - escape(detail, _DETAIL_LIMIT)
+  + detail[:_DETAIL_LIMIT]
+  check: tests/tui/test_client.py -k cut_between
+  control: exit=0 1 passed, 49 deselected in 0.06s
+  mutated: exit=1 1 failed, 49 deselected in 0.08s -> KILLED
+  | FAILED tests/tui/test_client.py::test_a_detail_is_escaped_and_cut_between_characters[asyncio]
+  | tests/tui/test_client.py:215: in test_a_detail_is_escaped_and_cut_between_characters
+  | E   AssertionError: assert 'HTTP 400: a\...b\x1b\x1b\x1b' == 'HTTP 400: a\...x1b\\x1b\\x1b'
+  | E     
+  | E     - HTTP 400: a\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b\x1b
+
+M22 [deep JSON not caught] cantus/tui/client.py
+  -         except (ValueError, RecursionError):  # not JSON
+  +         except ValueError:  # not JSON
+  check: tests/tui/test_client.py -k a_200_that
+  control: exit=0 4 passed, 46 deselected in 0.08s
+  mutated: exit=1 1 failed, 2 passed, 46 deselected in 0.12s -> KILLED
+  | FAILED tests/tui/test_client.py::test_a_200_that_is_not_json_is_an_error_with_its_status[asyncio-body2]
+  | tests/tui/test_client.py:222: in test_a_200_that_is_not_json_is_an_error_with_its_status
+  | tests/tui/test_client.py:174: in _fetch_one
+  | E   RecursionError: maximum recursion depth exceeded while decoding a JSON array from a unicode string
+
+M23 [workflow 404 as an error (green on base)] cantus/tui/client.py
+  - if result.status == 404:
+  + if result.status == 410:
+  check: tests/tui/test_client.py -k other_than_404 or 404_maps or no_trace or workflow
+  control: exit=0 3 passed, 47 deselected in 0.10s
+  mutated: exit=1 1 failed, 1 passed, 47 deselected in 0.07s -> KILLED
+  | FAILED tests/tui/test_client.py::test_workflow_404_maps_to_none_data[asyncio]
+  | tests/tui/test_client.py:90: in test_workflow_404_maps_to_none_data
+  | E   AssertionError: assert False is True
+  | E    +  where False = FetchResult(ok=False, data=None, error='HTTP 404: not found', status=404).ok
+
+M24 [transport failure given a status (green on base)] cantus/tui/client.py
+  - error=escape(f"{type(exc).__name__}: {exc}"))
+  + error=escape(f"{type(exc).__name__}: {exc}"), status=0)
+  check: tests/tui/test_client.py -k no_answer
+  control: exit=0 1 passed, 49 deselected in 0.06s
+  mutated: exit=1 1 failed, 49 deselected in 0.07s -> KILLED
+  | FAILED tests/tui/test_client.py::test_no_answer_has_no_status[asyncio] - asse...
+  | tests/tui/test_client.py:231: in test_no_answer_has_no_status
+  | E   assert (False, 0) == (False, None)
+  | E     
+  | E     At index 1 diff: 0 != None
+
+M25 [one endpoint down reported as the server down] cantus/tui/app.py
+  - reachable=_answered(snap) or _answered(health)
+  + reachable=_answered(snap) and _answered(health)
+  check: tests/tui/test_failed_answers.py -k names_what_failed
+  control: exit=0 14 passed, 5 deselected in 3.48s
+  mutated: exit=1 1 failed, 3 passed, 5 deselected in 1.02s -> KILLED
+  | FAILED tests/tui/test_failed_answers.py::test_the_health_pane_names_what_failed[asyncio-health-ok-snapshot-down]
+  | tests/tui/test_failed_answers.py:86: in test_the_health_pane_names_what_failed
+  | E   AssertionError: assert {<class 'cant... /tools', ...} == {<class 'cant... /tools', ...}
+  | E     
+  | E     Omitting 6 identical items, use -vv to show
+
+M26 [a non-string source counted as an active tool (green on base)] cantus/tui/widgets.py
+  - if isinstance(source, str) and source.startswith
+  + if source.startswith
+  check: tests/tui/test_app.py tests/tui/test_malformed_data.py -k active_tool or malformed_entries or helpers_never
+  control: exit=0 16 passed, 100 deselected in 0.36s
+  mutated: exit=1 1 failed, 4 passed, 100 deselected in 0.42s -> KILLED
+  | FAILED tests/tui/test_app.py::test_active_tool_names_skips_sessions_that_do_not_count[session3]
+  | tests/tui/test_app.py:137: in test_active_tool_names_skips_sessions_that_do_not_count
+  | E   AttributeError: 'int' object has no attribute 'startswith'
+
+M27 [docs: a quoted line changed] docs/site/zh-tw/tui.md
+  - `— /health unreachable`
+  + `/health unreachable`
+  check: tests/docs/test_tui_page.py
+  control: exit=0 9 passed in 1.24s
+  mutated: exit=1 1 failed, 3 passed in 0.93s -> KILLED
+  | FAILED tests/docs/test_tui_page.py::test_the_page_quotes_a_line_the_health_pane_draws[asyncio-\u2014 /health unreachable]
+  | tests/docs/test_tui_page.py:47: in test_the_page_quotes_a_line_the_health_pane_draws
+  | E   AssertionError: docs/site/zh-tw/tui.md
+  | E   assert '| `— /health unreachable` |' in '# `cantus tui` — 終端機觀測儀表板\n\n`cantus tui` 是一個**唯讀**的終端機儀表板（Textual TUI）。它透過 server 的 `/introspection` 與 `/health` end...ack，也請讓 server 用 `bearer` 或 `api-ke
+  | E    +  where '# `cantus tui` — 終端機觀測儀表板\n\n`cantus tui` 是一個**唯讀**的終端機儀表板（Textual TUI）。它透過 server 的 `/introspection` 與 `/health` end...ack，也請讓 server 用 `bearer` 或 `api-key` 啟動：其他網站的網頁讀不到 `/introspecti
+
+M28 [a null workflow body taken for a missing trace] cantus/tui/app.py
+  - result.ok and result.status == 200 and result.data is None
+  + False
+  check: tests/tui/test_malformed_data.py -k workflow-null
+  control: exit=0 1 passed, 79 deselected in 0.59s
+  mutated: exit=1 1 failed, 79 deselected in 0.54s -> KILLED
+  | FAILED tests/tui/test_malformed_data.py::test_a_malformed_part_changes_only_what_shows_it[asyncio-workflow-null]
+  | tests/tui/test_malformed_data.py:214: in test_a_malformed_part_changes_only_what_shows_it
+  | E   AssertionError: assert {<class 'cant... /tools', ...} == {<class 'cant... /tools', ...}
+  | E     
+  | E     Omitting 6 identical items, use -vv to show
+
+M29 [an empty id not restored after a poll] cantus/tui/widgets.py
+  -         if previous is not None:
+  +         if previous:
+  check: tests/tui/test_malformed_data.py -k same_id
+  control: exit=0 1 passed, 79 deselected in 0.95s
+  mutated: exit=1 1 failed, 79 deselected in 0.90s -> KILLED
+  | FAILED tests/tui/test_malformed_data.py::test_sessions_with_the_same_id_are_separate_rows[asyncio]
+  | tests/tui/test_malformed_data.py:247: in test_sessions_with_the_same_id_are_separate_rows
+  | E   AssertionError: assert 0 == 3
+  | E    +  where 0 = SessionsPane(id='sessions').cursor_row

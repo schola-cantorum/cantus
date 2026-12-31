@@ -1,0 +1,84 @@
+command: cantus serve --host 127.0.0.1 --port <free port> --registry-import stage8_bot:registry --channels stage8_bot:channel, auth none
+
+== healthy
+/health 200 {"status":"ok","cantus_version":"0.7.1"}  /introspection 200, 632 bytes
+logins at (s): 1:IDENTIFY 0.0
+connect(): still running
+terminal, 0 lines about the bot or an error:
+exit status after Ctrl-C: 0; other lines at shutdown: none
+token in the terminal output: False
+
+== 4004
+/health 200 {"status":"ok","cantus_version":"0.7.1"}  /introspection 200, 632 bytes
+logins at (s): 1:IDENTIFY 0.0
+connect(): {'connect': 'returned', 'last_error': "ConnectionClosedError(Close(code=4004, reason='from the gateway'), Close(code=4004, reason"}
+terminal, 1 lines about the bot or an error:
+  1 x Discord bot stopped: Discord refused the bot token (close code 4004). The rest of cantus keeps running. On the Bot tab of the Discord Developer Portal, press Reset Token, put the new token where you set the old one (CANTUS_SERVE_CHANNEL_DISCORD_BOT_TOKEN or bot_token=), then restart cantus.
+exit status after Ctrl-C: 0; other lines at shutdown: none
+token in the terminal output: False
+
+== 4014
+/health 200 {"status":"ok","cantus_version":"0.7.1"}  /introspection 200, 632 bytes
+logins at (s): 1:IDENTIFY 0.0
+connect(): {'connect': 'returned', 'last_error': "ConnectionClosedError(Close(code=4014, reason='from the gateway'), Close(code=4014, reason"}
+terminal, 1 lines about the bot or an error:
+  1 x Discord bot stopped: the bot asks for an intent that is not enabled for it (close code 4014). The rest of cantus keeps running. On the Bot tab of the Discord Developer Portal, turn on every privileged intent that you ask for (by default MESSAGE CONTENT INTENT), then restart cantus.
+exit status after Ctrl-C: 0; other lines at shutdown: none
+token in the terminal output: False
+
+== ten-refusals
+/health 200 {"status":"ok","cantus_version":"0.7.1"}  /introspection 200, 632 bytes
+logins at (s): 1:IDENTIFY 0.0, 2:IDENTIFY 0.0, 3:IDENTIFY 0.0, 4:IDENTIFY 0.0, 5:IDENTIFY 0.0, 6:IDENTIFY 0.0, 7:IDENTIFY 0.0, 8:IDENTIFY 0.0, 9:IDENTIFY 0.0, 10:IDENTIFY 0.0
+connect(): {'connect': 'returned', 'last_error': "_IdentifyRejectedError('IDENTIFY rejected by Discord (op 9 d=false)')"}
+terminal, 11 lines about the bot or an error:
+  1 x Discord Gateway IDENTIFY rejected (1/10)
+  1 x Discord Gateway IDENTIFY rejected (2/10)
+  1 x Discord Gateway IDENTIFY rejected (3/10)
+  1 x Discord Gateway IDENTIFY rejected (4/10)
+  1 x Discord Gateway IDENTIFY rejected (5/10)
+  1 x Discord Gateway IDENTIFY rejected (6/10)
+  1 x Discord Gateway IDENTIFY rejected (7/10)
+  1 x Discord Gateway IDENTIFY rejected (8/10)
+  1 x Discord Gateway IDENTIFY rejected (9/10)
+  1 x Discord Gateway IDENTIFY rejected (10/10)
+  1 x Discord bot stopped: Discord refused the login 10 times in a row (op 9). The rest of cantus keeps running. Wait about ten minutes, make sure that no other program uses this bot token, then restart cantus.
+exit status after Ctrl-C: 0; other lines at shutdown: none
+token in the terminal output: False
+
+== four-refusals-real-waits
+/health 200 {"status":"ok","cantus_version":"0.7.1"}  /introspection 200, 632 bytes
+logins at (s): 1:IDENTIFY 0.0, 2:IDENTIFY 1.0, 3:IDENTIFY 3.0, 4:IDENTIFY 7.0, 5:IDENTIFY 15.0
+connect(): still running
+terminal, 4 lines about the bot or an error:
+  1 x Discord Gateway IDENTIFY rejected (1/10)
+  1 x Discord Gateway IDENTIFY rejected (2/10)
+  1 x Discord Gateway IDENTIFY rejected (3/10)
+  1 x Discord Gateway IDENTIFY rejected (4/10)
+exit status after Ctrl-C: 0; other lines at shutdown: none
+token in the terminal output: False
+
+== op9-after-READY
+/health 200 {"status":"ok","cantus_version":"0.7.1"}  /introspection 200, 632 bytes
+logins at (s): 1:IDENTIFY 0.0, 2:IDENTIFY 1.0, 3:IDENTIFY 3.0, 4:IDENTIFY 7.0, 5:IDENTIFY 15.0
+connect(): still running
+terminal, 5 lines about the bot or an error:
+  5 x Discord Gateway: there is no session to continue, so the bot logs in again. If this keeps happening, make sure that no other program uses this bot token.
+exit status after Ctrl-C: 0; other lines at shutdown: none
+token in the terminal output: False
+
+== op9-true
+/health 200 {"status":"ok","cantus_version":"0.7.1"}  /introspection 200, 632 bytes
+logins at (s): 1:IDENTIFY 0.0, 2:IDENTIFY 1.0, 3:IDENTIFY 3.0, 4:IDENTIFY 7.0, 5:IDENTIFY 15.0
+connect(): still running
+terminal, 5 lines about the bot or an error:
+  5 x Discord Gateway: there is no session to continue, so the bot logs in again. If this keeps happening, make sure that no other program uses this bot token.
+exit status after Ctrl-C: 0; other lines at shutdown: none
+token in the terminal output: False
+
+== 1100-sessions
+/health 200 {"status":"ok","cantus_version":"0.7.1"}  /introspection 200, 632 bytes
+logins at (s): 1:IDENTIFY 0.0, 2:RESUME 0.0, 1024:RESUME 1.5, 1025:RESUME 1.6, 1026:RESUME 1.6, 1101:RESUME 1.7
+connect(): still running
+terminal, 0 lines about the bot or an error:
+exit status after Ctrl-C: 0; other lines at shutdown: none
+token in the terminal output: False

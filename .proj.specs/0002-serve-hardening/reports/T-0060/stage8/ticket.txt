@@ -1,0 +1,88 @@
+## ticket auth=bearer root_mount=0 port=65241 pid=13309
+request                               plain   origin  host    relay   
+POST /bot/run                         200     403     400     400     
+POST /channels/run                    200     403     400     400     
+POST /%63hannels/run                  200     403     400     400     
+POST /channels%2Frun                  200     403     400     400     
+WS /room/ws                           101     403     400     400     
+WS /channels/ws                       101     403     400     400     
+GET /index.html                       404     403     400     400     
+GET /channels/..%2Findex.html         404     403     400     400     
+GET /channels/%2e%2e%2findex.html     404     403     400     400     
+GET /channels/../index.html           404     403     400     400     
+POST /channels/nope                   404     403     400     400     
+POST /channels/demo/                  307     403     400     400     
+GET /channels/demo                    405     405     405     405     
+POST /channels/demo                   200     200     200     200     
+WS /channels/live                     101     101     101     101     
+LINE signed                           200     200     200     200     
+LINE bad signature                    401     401     401     401     
+handlers that ran: POST /bot/run x1, POST /channels/demo x4, POST /channels/run x3, WS /channels/live x4, WS /channels/ws x1, WS /room/ws x1
+refusal records naming /channels/: 27
+
+## ticket auth=bearer root_mount=1 port=65239 pid=13308
+request                               plain   origin  host    relay   
+POST /bot/run                         200     403     400     400     
+POST /channels/run                    200     403     400     400     
+POST /%63hannels/run                  200     403     400     400     
+POST /channels%2Frun                  200     403     400     400     
+WS /room/ws                           101     403     400     400     
+WS /channels/ws                       101     403     400     400     
+GET /index.html                       200     403     400     400     
+GET /channels/..%2Findex.html         200     403     400     400     
+GET /channels/%2e%2e%2findex.html     200     403     400     400     
+GET /channels/../index.html           200     403     400     400     
+POST /channels/nope                   405     403     400     400     
+POST /channels/demo/                  405     403     400     400     
+GET /channels/demo                    404     403     400     400     
+POST /channels/demo                   200     200     200     200     
+WS /channels/live                     101     101     101     101     
+LINE signed                           200     200     200     200     
+LINE bad signature                    401     401     401     401     
+handlers that ran: POST /bot/run x1, POST /channels/demo x4, POST /channels/run x3, WS /channels/live x4, WS /channels/ws x1, WS /room/ws x1
+refusal records naming /channels/: 30
+
+## ticket auth=none root_mount=0 port=65231 pid=13304
+request                               plain   origin  host    relay   
+POST /bot/run                         200     403     400     403     
+POST /channels/run                    200     403     400     403     
+POST /%63hannels/run                  200     403     400     403     
+POST /channels%2Frun                  200     403     400     403     
+WS /room/ws                           101     403     400     403     
+WS /channels/ws                       101     403     400     403     
+GET /index.html                       404     403     400     403     
+GET /channels/..%2Findex.html         404     403     400     403     
+GET /channels/%2e%2e%2findex.html     404     403     400     403     
+GET /channels/../index.html           404     403     400     403     
+POST /channels/nope                   404     403     400     403     
+POST /channels/demo/                  307     403     400     403     
+GET /channels/demo                    405     405     405     405     
+POST /channels/demo                   200     200     200     200     
+WS /channels/live                     101     101     101     101     
+LINE signed                           200     200     200     200     
+LINE bad signature                    401     401     401     401     
+handlers that ran: POST /bot/run x1, POST /channels/demo x4, POST /channels/run x3, WS /channels/live x4, WS /channels/ws x1, WS /room/ws x1
+refusal records naming /channels/: 27
+
+## ticket auth=none root_mount=1 port=65229 pid=13303
+request                               plain   origin  host    relay   
+POST /bot/run                         200     403     400     403     
+POST /channels/run                    200     403     400     403     
+POST /%63hannels/run                  200     403     400     403     
+POST /channels%2Frun                  200     403     400     403     
+WS /room/ws                           101     403     400     403     
+WS /channels/ws                       101     403     400     403     
+GET /index.html                       200     403     400     403     
+GET /channels/..%2Findex.html         200     403     400     403     
+GET /channels/%2e%2e%2findex.html     200     403     400     403     
+GET /channels/../index.html           200     403     400     403     
+POST /channels/nope                   405     403     400     403     
+POST /channels/demo/                  405     403     400     403     
+GET /channels/demo                    404     403     400     403     
+POST /channels/demo                   200     200     200     200     
+WS /channels/live                     101     101     101     101     
+LINE signed                           200     200     200     200     
+LINE bad signature                    401     401     401     401     
+handlers that ran: POST /bot/run x1, POST /channels/demo x4, POST /channels/run x3, WS /channels/live x4, WS /channels/ws x1, WS /room/ws x1
+refusal records naming /channels/: 30
+

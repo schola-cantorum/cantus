@@ -95,7 +95,7 @@ async def _table_rows(data):
         async with app.run_test() as pilot:
             await pilot.pause()
             table = app.query_one(cantus.tui.widgets.ToolsPane)
-            return [tuple(table.get_row_at(i)) for i in range(table.row_count)]
+            return [tuple(map(str, table.get_row_at(i))) for i in range(table.row_count)]
 
 
 @pytest.mark.anyio("asyncio")

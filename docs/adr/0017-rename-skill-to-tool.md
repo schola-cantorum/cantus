@@ -1,5 +1,6 @@
 ---
-status: proposed
+status: accepted
+enforcement: manual
 date: 2026-11-12
 ---
 
@@ -41,6 +42,12 @@ related event names, and in which phase each is renamed or kept, is decided by t
 spec. The rename epic writes an internal migration document with an agent prompt for that
 work in its spec folder, in English with a Traditional Chinese summary.
 
+## Enforcement
+
+The delivery order is a planning decision; no file can check it. At each epic's stage 1 the main
+session reads the order in the Amendment below and names the epic's place in it, and the user confirms it at that stage's
+gate. Phase one's behaviour is covered by the alias tests under `tests/legacy/`.
+
 ## Considered options
 
 - **Rename in one release.** Rejected: code written for v0.6 would silently get a different
@@ -58,6 +65,34 @@ work in its spec folder, in English with a Traditional Chinese summary.
   (7) Agent Skill loading together with alias removal, at least one release after (1); (8)
   subagents; (9) lifecycle hook implementation. The order students learn these in is decided by the
   tutorial, not by this list.
+  The Amendment below restates this order by epic.
 - ADR-0004's six practice-world actions keep their names and parameters; only the way they are
   registered changes. The capstone swap becomes "change only the tools passed to the agent", and
   ADR-0004 and the glossary say so.
+
+## Amendment (2026-12-05, T-0031)
+
+Phase one (the rename with aliases) landed in v0.7.0; phase two, alias removal together with Agent
+Skill loading, is still pending. Epic 0001's retrospective (decision 3) moved this ADR to accepted on
+that basis, and the user decided it at the 2026-12-05 stage 1 of epics 0002 and 0003. ADR-0015 and
+ADR-0016 stay proposed until `0003-async-core` lands.
+
+The same stage 1 restated the delivery order with named epics, adding `0002-serve-hardening`,
+`0004-async-surfaces`, a conditional Gemma epic and OQ-011's worker epic. The order is now:
+
+1. `0001-tool-rename-phase-one` (done).
+2. `0002-serve-hardening`.
+3. `0003-async-core`: the background-loop runner, loop steps, seam injection and the
+   prompt-assembly seam (ADR-0015, ADR-0016).
+4. `0004-async-surfaces`: MCP adapters and HTTP dispatch through the dispatch loop step.
+5. A Gemma prompt epic, only if the prompt-assembly default of `0003-async-core` cannot make Gemma
+   run the loop (OQ-015).
+6. OQ-011's worker epic.
+7. Then tool calling, context, permissions, session, Agent Skill loading together with alias removal
+   (at least one release after phase one), subagents, and lifecycle hook implementation.
+
+The async-core work is still expected to ship as v0.8.0. ADR-0016 still gives the MCP adapters fix
+and the cookbook worker update to the async-core epic until its own amendment (on branch
+`specs/0003-async-core`) lands. Records written before this amendment refer to epics by their position in the original list under Consequences ("third in
+ADR-0017's order" is tool calling, "seventh" is Agent Skill loading with alias removal); read those
+positions against that list, not this one.

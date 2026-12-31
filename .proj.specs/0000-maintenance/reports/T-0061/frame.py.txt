@@ -1,0 +1,4 @@
+from cantus import Registry; from cantus.config import Settings; from cantus.serve import serve; from starlette.testclient import TestClient
+for m in ("none", "bearer"):
+    r = TestClient(serve(Registry(tools=[]), settings=Settings(auth_mode=m, bearer_token="tok-THROWAWAY-0001")), base_url="http://127.0.0.1:8765").get("/docs")
+    print("auth", m, "GET /docs", r.status_code, dict(r.headers), "| has Swagger UI:", "SwaggerUIBundle" in r.text)

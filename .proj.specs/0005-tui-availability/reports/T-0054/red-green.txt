@@ -1,0 +1,128 @@
+T-0054, red and green. Each block: the tests of a slice on the code before it, then after it; the messages are the distinct first lines.
+== slice 1, before (rows 1, 3, 3b, 3c, 4b, 4c at the constructor)
+  10 E   AssertionError: assert {'password', 'token', 'user'} set()
+   9 E   AttributeError: <module 'cantus.tui.client' from 'cantus/tui/client.py'> has n
+   6 E   AssertionError: assert {'password', 'user'} set()
+   3 E   AssertionError: assert False
+   1 E   AssertionError: assert <class 'test_no_secret.OwnArguments'> is <class 'ValueError'>
+   1 E   AssertionError: assert <class 'test_no_secret.NoText'> is <class 'OSError'>
+   1 E   AssertionError: assert <class 'test_no_secret.NoArguments'> is <class 'LookupError'>
+   1 E   AssertionError: assert <class 'UnicodeEncodeError'> is <class 'UnicodeError'>
+   1 E   AssertionError: assert (InvalidURL('tok…') is not InvalidURL('tok…'))
+   1 E   AssertionError: assert (<class 'test_no_secret.NoNumber'> is RuntimeError)
+   1 E   AssertionError: assert (<class 'ExceptionGroup'> is RuntimeError)
+   1 35 failed, 1 passed, 2 skipped
+== slice 1, the replacement without a guard and made inside except
+  16 AssertionError: assert {'password', 'user'} == set()
+   6 AssertionError: assert (<class 'ZeroDivisionError'> is RuntimeError)
+   4 AssertionError: assert [KeyboardInte...by the test')] == [KeyboardInterrupt()]
+   1 AssertionError: assert [ZeroDivision...b154596472d')] == [MemoryError(... second one')]
+   1 AssertionError: assert '[OverflowError at tests.tui.test_no_secret:' in 'ExceptionGroup at cantus.tui.client:261 > cantus.tui.client:274 > httpx._client:1402 > test_no_se
+     28 failed, 8 passed, 2 skipped
+== rows 6 and 6b, before (taken here, because the URL is in the variables of every case of slice 1)
+   2 AssertionError: assert {'password', 'user'} == set()
+     12 failed, 2 passed, 38 deselected
+== rows 6 and 6b, after; slice 1 as before
+   6 AssertionError: assert (<class 'ZeroDivisionError'> is RuntimeError)
+   4 AssertionError: assert [KeyboardInte...by the test')] == [KeyboardInterrupt()]
+   1 AssertionError: assert [ZeroDivision...b588fc8bac2')] == [MemoryError(... second one')]
+     11 failed, 39 passed, 2 skipped
+== slice 1, after
+     50 passed, 2 skipped
+== slice 2 before (row 2; rows 3, 3b, 3c, 4b, 4c at a request)
+  47 AssertionError: assert {'password', 'token', 'user'} == set()
+  33 AssertionError: assert False
+  22 AssertionError: assert {'login', 'pa...oken', 'user'} == set()
+  12 AssertionError: assert {'login'} == set()
+   7 AssertionError: assert {'password', 'user'} == set()
+   6 AssertionError: assert {'login', 'token'} == set()
+   4 AssertionError: assert (<class 'MemoryError'> is RuntimeError)
+   4 AssertionError: assert [MemoryError(...by the test')] == [KeyboardInterrupt()]
+   4 AssertionError: assert {'token', 'user'} == set()
+   2 AssertionError: assert {'login', 'password', 'user'} == set()
+   2 AssertionError: assert {'user'} == set()
+   1 AssertionError: assert (InvalidURL('tok…') is not InvalidURL('tok…'))
+     151 failed, 53 deselected, 6 warnings
+== slice 2, after
+     202 passed, 2 skipped, 6 warnings
+== row 5 without its token cases, on the code of 945850b
+   5 AssertionError: assert {'login', 'token'} == set()
+   2 AssertionError: assert {'login'} == set()
+   1 AssertionError: assert {'password', 'user'} == set()
+   1 AssertionError: assert {'token', 'user'} == set()
+   2 AssertionError: assert 'MemoryError at ' in '… MemoryError: made by the test '
+     11 failed
+== row 5 without its token cases, after slices 1 and 2
+     11 passed
+== slice 4 before (rows 7, 7d, 3b with a reason, the token cases of 5, the test that changes)
+  20 Failed: DID NOT RAISE ValueError
+  11 AssertionError:
+   4 AssertionError: assert (<class 'Unic...x._models:82') == (<class 'Valu... HTTP header')
+   2 AssertionError: assert 'ValueError: CANTUS_SERVE_BEARER_TOKEN holds a character that cannot be sent in an HTTP header' in '╭──────────────────────────────────────────────
+   2 AssertionError: assert 'ValueError: CANTUS_SERVE_API_KEY holds a character that cannot be sent in an HTTP header' in '╭───────────────────────────────────────────────────
+   1 Failed: DID NOT RAISE BaseException
+     40 failed, 8 passed, 2 skipped, 262 deselected
+== slice 4, after
+     251 passed, 2 skipped, 3 warnings
+== row 10, before
+   1 AssertionError: assert (<class 'File...35 > ssl:717') == (<class 'File...SSL_CERT_DIR')
+   1 AssertionError: assert (<class 'ssl....35 > ssl:717') == (<class 'ssl....SSL_CERT_DIR')
+   1 AssertionError: assert (<class 'IsAD...35 > ssl:717') == (<class 'IsAD...SSL_CERT_DIR')
+   1 AssertionError: assert (<class 'Perm...35 > ssl:717') == (<class 'Perm...SSL_CERT_DIR')
+     4 failed, 230 deselected
+== row 10, after
+     10 passed, 224 deselected
+== row 8 with step (c) of row 1, before
+  27 Failed: DID NOT RAISE BaseException
+  12 AssertionError: assert (True and 'UnicodeEncod..._urlparse:479' == 'url is not a... and the port'
+   6 AssertionError: assert (True and 'InvalidURL a..._urlparse:361' == 'url is not a... and the port'
+   6 AssertionError: assert (True and 'InvalidURL a..._urlparse:411' == 'url is not a... and the port'
+   6 AssertionError: assert (True and 'InvalidURL a..._urlparse:392' == 'url is not a... and the port'
+   1 AssertionError: assert ('InvalidURL a..._urlparse:411' == 'url is not a... and the port'
+     58 failed, 27 passed, 220 deselected
+== row 8 with step (c) of row 1, after
+  12 AttributeError: AttributeError at cantus.tui.client:305 > cantus.tui.client:320
+   2 AssertionError: assert False
+     14 failed, 289 passed, 2 skipped, 4 warnings
+== rows 9, 9b and 11, before
+  56 AssertionError: assert (<class 'http...urlparse:411') == (<class 'http...f the system')
+  18 AssertionError: assert (<class 'Valu...._config:214') == (<class 'Valu...f the system')
+  18 AssertionError: assert (<class 'Impo....default:335') == (<class 'Impo...f the system')
+   1 AssertionError: assert 'InvalidURL a..._urlparse:411' == 'the proxy se...of the system'
+     96 failed, 305 deselected
+== rows 9, 9b and 11, after
+  12 AttributeError: AttributeError at cantus.tui.client:309 > cantus.tui.client:324
+   2 AssertionError: assert False
+     14 failed, 385 passed, 2 skipped, 6 warnings
+== rows 3d, 4 (guards), 4b after row 8
+     415 passed, 2 skipped, 5 warnings
+== rows 12 to 15, before
+   6 AssertionError: assert 0 == 1
+   4 AssertionError: assert '╭───────────...HTTP header\n' == 'cantus tui: ...HTTP header\n'
+   2 AssertionError: assert '╭───────────...nd the port\n' == 'cantus tui: ...nd the port\n'
+   2 AssertionError: assert '╭───────────... the system\n' == 'cantus tui: ... the system\n'
+   2 AssertionError: assert '╭───────────...SL_CERT_DIR\n' == 'cantus tui: ...SL_CERT_DIR\n'
+     22 failed, 2 passed, 23 deselected
+== rows 12 to 14, after; row 15 before
+   5 AssertionError: assert '' == 'returned 1\n'
+   2 AssertionError: ──────────────────────────────────────────────────────────────────────────── locals ──────────────────────────────────────────────────────────────────────
+   2 MemoryError: MemoryError at cantus.tui.client:379 > cantus.tui.client:423 > contextlib:214 > httpx._client:1583 > httpx._client:1629 > httpx._client:1657 > httpx._client:
+   1 AssertionError: health = self.query_one(HealthPane)                                        ╰──────────────────────────────────────────────────────────────────────────────
+   1 MemoryError
+   1 AssertionError:                                                            │                                         │
+   1 MemoryError: MemoryError at cantus.tui.client:310 > cantus.tui.client:321 > __main__:19
+   1 AssertionError: ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+     10 failed, 14 passed, 23 deselected
+== row 15, after
+     47 passed
+== row 17, before
+   5 AssertionError: docs/site/tui.md
+     5 failed, 22 passed
+== row 17, after
+     27 passed
+== stage 7, S1, and the control of TR-56, before the fix of S1
+     1 failed, 9 passed, 54 deselected
+== stage 7, S1, before the fix
+     1 failed, 63 deselected
+== stage 7, S1, after the fix
+     4 passed, 60 deselected

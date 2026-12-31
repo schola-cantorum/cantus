@@ -1,0 +1,5 @@
+1000 steps, lines of 80 characters: 617 drawn
+1000 steps, lines of 120 characters: 413 drawn
+1000 tools, a name of 9, a description of 80 and 11 characters of arguments: 500 drawn
+1000 tools, a name of 9, a description of 200 and 11 characters of arguments: 227 drawn
+1000 tools, a name of 9, a description of 500 and 11 characters of arguments: 96 drawn

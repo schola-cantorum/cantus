@@ -1,0 +1,7 @@
+cancelled before it began: [] state RUNNING finished False is_cancelled True in workers False
+q client ends 0 s after: ['began', 'cancelled', 'ended', 'unmount: worker CANCELLED, is_cancelled True', "waited: ['WorkerCancelled'] late 0", 'aclose'] rc 0
+q client ends 0.2 s after: ['began', 'cancelled', 'unmount: worker RUNNING, is_cancelled True', 'ended', "waited: ['WorkerCancelled'] late 0", 'aclose'] rc 0
+q client ends 5 s after: ['began', 'cancelled', 'unmount: worker RUNNING, is_cancelled True', 'waited: [] late 1', 'aclose'] rc 0
+leave client ends 0 s after: ['began', 'unmount: worker RUNNING, is_cancelled False', 'cancelled', 'ended', "waited: ['WorkerCancelled'] late 0", 'aclose'] rc None
+leave client ends 0.2 s after: ['began', 'unmount: worker RUNNING, is_cancelled False', 'cancelled', 'ended', "waited: ['WorkerCancelled'] late 0", 'aclose'] rc None
+leave client ends 5 s after: ['began', 'unmount: worker RUNNING, is_cancelled False', 'cancelled', 'waited: [] late 1', 'aclose'] rc None

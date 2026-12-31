@@ -8,14 +8,18 @@ maintained by volunteers.
 
 ## Supported versions
 
-Security fixes land on the latest released minor version. Older versions do not
+Security fixes land in the newest release only. Older versions do not
 receive backports — upgrade to the newest `cantus-agent` release to stay
 covered.
 
 | Version | Supported |
 | ------- | --------- |
-| latest released minor (currently 0.7.x) | ✅ |
+| newest release (currently 0.7.3) | ✅ |
 | any earlier version | ❌ — upgrade to the latest release |
+
+Colab is the exception: it is paused at 0.7.1, which receives no fixes. Do not
+write credentials into a notebook, and do not run `cantus serve` on Colab without
+authentication.
 
 Because cantus versions are immutable Git tags, a fix always ships as a new tag,
 never as a moved one.
@@ -47,6 +51,6 @@ channel involved, and the smallest example that triggers the problem.
 
 - Treat any API keys, bearer tokens, or channel secrets as secrets: never commit
   them, and never paste them into issues or advisories.
-- The pre-publication audit gate scans the repository for leaked credentials,
-  hardcoded paths, and recorded HTTP cassettes that may contain authorization
-  material before any release is pushed.
+- CI checks tracked files for developer paths, and the documentation site for
+  some shapes of credentials. It does not find every secret, so check your own
+  changes before you push them.

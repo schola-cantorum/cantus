@@ -1,0 +1,21 @@
+Enter at the start
+    enter: ContentTabs, dashboard, +0
+the way to the Inspector and back
+    tab: SessionsPane, dashboard, +0
+    enter: nothing, inspector, +1
+    enter: nothing, inspector, +0
+    1: nothing, dashboard, +0
+    enter: nothing, dashboard, +0
+back with Tab
+    tab: SessionsPane, dashboard, +0
+    enter: nothing, inspector, +1
+    1: nothing, dashboard, +0
+    tab: ContentTabs, dashboard, +0
+    tab: SessionsPane, dashboard, +0
+    enter: nothing, inspector, +1
+the Inspector by its number
+    5: ContentTabs, inspector, +0
+    enter: ContentTabs, inspector, +0
+the mouse
+    click: SessionsPane, dashboard, +1
+    click: nothing, inspector, +1

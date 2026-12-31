@@ -1,0 +1,229 @@
+cantus 0.7.1
+computed wait before the 1000th attempt: 59643 s = 16.6 h
+== close4000-before-READY
+    LOG WARNING Discord Gateway unexpected error: received 4000 (private use) Unknown error; then sent 4000 (private use) Unknown error
+    LOG WARNING Discord Gateway unexpected error: received 4000 (private use) Unknown error; then sent 4000 (private use) Unknown error
+    LOG WARNING Discord Gateway unexpected error: received 4000 (private use) Unknown error; then sent 4000 (private use) Unknown error
+  ops sent: [2, 2, 2] 
+  backoffs: [1.0, 2.0, 4.0] 
+  states: [('ConnectionClosedError', 'received 4000 (private use) Unknown error; then sent 4000 (private use) Unknown error', None, None), ('ConnectionClosedError', 'received 4000 (private use) Unknown error; then sent 4000 (private use) Unknown error', None, None), ('ConnectionClosedError', 'received 4000 (private use) Unknown error; then sent 4000 (private use) Unknown error', None, None)] 
+  end last_error: ConnectionClosedError(Close(code=4000, reason='Unknown error'), Close(code=4000, reason='Unknown error'), True) stopped_by_harness: True
+== close4001-before-READY
+    LOG WARNING Discord Gateway unexpected error: received 4001 (private use) Unknown opcode; then sent 4001 (private use) Unknown opcode
+    LOG WARNING Discord Gateway unexpected error: received 4001 (private use) Unknown opcode; then sent 4001 (private use) Unknown opcode
+    LOG WARNING Discord Gateway unexpected error: received 4001 (private use) Unknown opcode; then sent 4001 (private use) Unknown opcode
+  ops sent: [2, 2, 2] 
+  backoffs: [1.0, 2.0, 4.0] 
+  states: [('ConnectionClosedError', 'received 4001 (private use) Unknown opcode; then sent 4001 (private use) Unknown opcode', None, None), ('ConnectionClosedError', 'received 4001 (private use) Unknown opcode; then sent 4001 (private use) Unknown opcode', None, None), ('ConnectionClosedError', 'received 4001 (private use) Unknown opcode; then sent 4001 (private use) Unknown opcode', None, None)] 
+  end last_error: ConnectionClosedError(Close(code=4001, reason='Unknown opcode'), Close(code=4001, reason='Unknown opcode'), True) stopped_by_harness: True
+== close4002-before-READY
+    LOG WARNING Discord Gateway unexpected error: received 4002 (private use) Decode error; then sent 4002 (private use) Decode error
+    LOG WARNING Discord Gateway unexpected error: received 4002 (private use) Decode error; then sent 4002 (private use) Decode error
+    LOG WARNING Discord Gateway unexpected error: received 4002 (private use) Decode error; then sent 4002 (private use) Decode error
+  ops sent: [2, 2, 2] 
+  backoffs: [1.0, 2.0, 4.0] 
+  states: [('ConnectionClosedError', 'received 4002 (private use) Decode error; then sent 4002 (private use) Decode error', None, None), ('ConnectionClosedError', 'received 4002 (private use) Decode error; then sent 4002 (private use) Decode error', None, None), ('ConnectionClosedError', 'received 4002 (private use) Decode error; then sent 4002 (private use) Decode error', None, None)] 
+  end last_error: ConnectionClosedError(Close(code=4002, reason='Decode error'), Close(code=4002, reason='Decode error'), True) stopped_by_harness: True
+== close4003-before-READY
+    LOG WARNING Discord Gateway unexpected error: received 4003 (private use) Not authenticated; then sent 4003 (private use) Not authenticated
+    LOG WARNING Discord Gateway unexpected error: received 4003 (private use) Not authenticated; then sent 4003 (private use) Not authenticated
+    LOG WARNING Discord Gateway unexpected error: received 4003 (private use) Not authenticated; then sent 4003 (private use) Not authenticated
+  ops sent: [2, 2, 2] 
+  backoffs: [1.0, 2.0, 4.0] 
+  states: [('ConnectionClosedError', 'received 4003 (private use) Not authenticated; then sent 4003 (private use) Not authentica', None, None), ('ConnectionClosedError', 'received 4003 (private use) Not authenticated; then sent 4003 (private use) Not authentica', None, None), ('ConnectionClosedError', 'received 4003 (private use) Not authenticated; then sent 4003 (private use) Not authentica', None, None)] 
+  end last_error: ConnectionClosedError(Close(code=4003, reason='Not authenticated'), Close(code=4003, reason='Not authenticated'), True) stopped_by_harness: True
+== close4004-before-READY
+    LOG WARNING Discord Gateway unexpected error: received 4004 (private use) Authentication failed.; then sent 4004 (private use) Authentication failed.
+    LOG WARNING Discord Gateway unexpected error: received 4004 (private use) Authentication failed.; then sent 4004 (private use) Authentication failed.
+    LOG WARNING Discord Gateway unexpected error: received 4004 (private use) Authentication failed.; then sent 4004 (private use) Authentication failed.
+  ops sent: [2, 2, 2] 
+  backoffs: [1.0, 2.0, 4.0] 
+  states: [('ConnectionClosedError', 'received 4004 (private use) Authentication failed.; then sent 4004 (private use) Authentic', None, None), ('ConnectionClosedError', 'received 4004 (private use) Authentication failed.; then sent 4004 (private use) Authentic', None, None), ('ConnectionClosedError', 'received 4004 (private use) Authentication failed.; then sent 4004 (private use) Authentic', None, None)] 
+  end last_error: ConnectionClosedError(Close(code=4004, reason='Authentication failed.'), Close(code=4004, reason='Authentication failed. stopped_by_harness: True
+== close4005-before-READY
+    LOG WARNING Discord Gateway unexpected error: received 4005 (private use) Already authenticated; then sent 4005 (private use) Already authenticated
+    LOG WARNING Discord Gateway unexpected error: received 4005 (private use) Already authenticated; then sent 4005 (private use) Already authenticated
+    LOG WARNING Discord Gateway unexpected error: received 4005 (private use) Already authenticated; then sent 4005 (private use) Already authenticated
+  ops sent: [2, 2, 2] 
+  backoffs: [1.0, 2.0, 4.0] 
+  states: [('ConnectionClosedError', 'received 4005 (private use) Already authenticated; then sent 4005 (private use) Already au', None, None), ('ConnectionClosedError', 'received 4005 (private use) Already authenticated; then sent 4005 (private use) Already au', None, None), ('ConnectionClosedError', 'received 4005 (private use) Already authenticated; then sent 4005 (private use) Already au', None, None)] 
+  end last_error: ConnectionClosedError(Close(code=4005, reason='Already authenticated'), Close(code=4005, reason='Already authenticated') stopped_by_harness: True
+== close4007-before-READY
+    LOG WARNING Discord Gateway unexpected error: received 4007 (private use) Invalid seq; then sent 4007 (private use) Invalid seq
+    LOG WARNING Discord Gateway unexpected error: received 4007 (private use) Invalid seq; then sent 4007 (private use) Invalid seq
+    LOG WARNING Discord Gateway unexpected error: received 4007 (private use) Invalid seq; then sent 4007 (private use) Invalid seq
+  ops sent: [2, 2, 2] 
+  backoffs: [1.0, 2.0, 4.0] 
+  states: [('ConnectionClosedError', 'received 4007 (private use) Invalid seq; then sent 4007 (private use) Invalid seq', None, None), ('ConnectionClosedError', 'received 4007 (private use) Invalid seq; then sent 4007 (private use) Invalid seq', None, None), ('ConnectionClosedError', 'received 4007 (private use) Invalid seq; then sent 4007 (private use) Invalid seq', None, None)] 
+  end last_error: ConnectionClosedError(Close(code=4007, reason='Invalid seq'), Close(code=4007, reason='Invalid seq'), True) stopped_by_harness: True
+== close4008-before-READY
+    LOG WARNING Discord Gateway unexpected error: received 4008 (private use) Rate limited; then sent 4008 (private use) Rate limited
+    LOG WARNING Discord Gateway unexpected error: received 4008 (private use) Rate limited; then sent 4008 (private use) Rate limited
+    LOG WARNING Discord Gateway unexpected error: received 4008 (private use) Rate limited; then sent 4008 (private use) Rate limited
+  ops sent: [2, 2, 2] 
+  backoffs: [1.0, 2.0, 4.0] 
+  states: [('ConnectionClosedError', 'received 4008 (private use) Rate limited; then sent 4008 (private use) Rate limited', None, None), ('ConnectionClosedError', 'received 4008 (private use) Rate limited; then sent 4008 (private use) Rate limited', None, None), ('ConnectionClosedError', 'received 4008 (private use) Rate limited; then sent 4008 (private use) Rate limited', None, None)] 
+  end last_error: ConnectionClosedError(Close(code=4008, reason='Rate limited'), Close(code=4008, reason='Rate limited'), True) stopped_by_harness: True
+== close4009-before-READY
+    LOG WARNING Discord Gateway unexpected error: received 4009 (private use) Session timed out; then sent 4009 (private use) Session timed out
+    LOG WARNING Discord Gateway unexpected error: received 4009 (private use) Session timed out; then sent 4009 (private use) Session timed out
+    LOG WARNING Discord Gateway unexpected error: received 4009 (private use) Session timed out; then sent 4009 (private use) Session timed out
+  ops sent: [2, 2, 2] 
+  backoffs: [1.0, 2.0, 4.0] 
+  states: [('ConnectionClosedError', 'received 4009 (private use) Session timed out; then sent 4009 (private use) Session timed ', None, None), ('ConnectionClosedError', 'received 4009 (private use) Session timed out; then sent 4009 (private use) Session timed ', None, None), ('ConnectionClosedError', 'received 4009 (private use) Session timed out; then sent 4009 (private use) Session timed ', None, None)] 
+  end last_error: ConnectionClosedError(Close(code=4009, reason='Session timed out'), Close(code=4009, reason='Session timed out'), True) stopped_by_harness: True
+== close4010-before-READY
+    LOG WARNING Discord Gateway unexpected error: received 4010 (private use) Invalid shard; then sent 4010 (private use) Invalid shard
+    LOG WARNING Discord Gateway unexpected error: received 4010 (private use) Invalid shard; then sent 4010 (private use) Invalid shard
+    LOG WARNING Discord Gateway unexpected error: received 4010 (private use) Invalid shard; then sent 4010 (private use) Invalid shard
+  ops sent: [2, 2, 2] 
+  backoffs: [1.0, 2.0, 4.0] 
+  states: [('ConnectionClosedError', 'received 4010 (private use) Invalid shard; then sent 4010 (private use) Invalid shard', None, None), ('ConnectionClosedError', 'received 4010 (private use) Invalid shard; then sent 4010 (private use) Invalid shard', None, None), ('ConnectionClosedError', 'received 4010 (private use) Invalid shard; then sent 4010 (private use) Invalid shard', None, None)] 
+  end last_error: ConnectionClosedError(Close(code=4010, reason='Invalid shard'), Close(code=4010, reason='Invalid shard'), True) stopped_by_harness: True
+== close4011-before-READY
+    LOG WARNING Discord Gateway unexpected error: received 4011 (private use) Sharding required; then sent 4011 (private use) Sharding required
+    LOG WARNING Discord Gateway unexpected error: received 4011 (private use) Sharding required; then sent 4011 (private use) Sharding required
+    LOG WARNING Discord Gateway unexpected error: received 4011 (private use) Sharding required; then sent 4011 (private use) Sharding required
+  ops sent: [2, 2, 2] 
+  backoffs: [1.0, 2.0, 4.0] 
+  states: [('ConnectionClosedError', 'received 4011 (private use) Sharding required; then sent 4011 (private use) Sharding requi', None, None), ('ConnectionClosedError', 'received 4011 (private use) Sharding required; then sent 4011 (private use) Sharding requi', None, None), ('ConnectionClosedError', 'received 4011 (private use) Sharding required; then sent 4011 (private use) Sharding requi', None, None)] 
+  end last_error: ConnectionClosedError(Close(code=4011, reason='Sharding required'), Close(code=4011, reason='Sharding required'), True) stopped_by_harness: True
+== close4012-before-READY
+    LOG WARNING Discord Gateway unexpected error: received 4012 (private use) Invalid API version; then sent 4012 (private use) Invalid API version
+    LOG WARNING Discord Gateway unexpected error: received 4012 (private use) Invalid API version; then sent 4012 (private use) Invalid API version
+    LOG WARNING Discord Gateway unexpected error: received 4012 (private use) Invalid API version; then sent 4012 (private use) Invalid API version
+  ops sent: [2, 2, 2] 
+  backoffs: [1.0, 2.0, 4.0] 
+  states: [('ConnectionClosedError', 'received 4012 (private use) Invalid API version; then sent 4012 (private use) Invalid API ', None, None), ('ConnectionClosedError', 'received 4012 (private use) Invalid API version; then sent 4012 (private use) Invalid API ', None, None), ('ConnectionClosedError', 'received 4012 (private use) Invalid API version; then sent 4012 (private use) Invalid API ', None, None)] 
+  end last_error: ConnectionClosedError(Close(code=4012, reason='Invalid API version'), Close(code=4012, reason='Invalid API version'), Tr stopped_by_harness: True
+== close4013-before-READY
+    LOG WARNING Discord Gateway unexpected error: received 4013 (private use) Invalid intent(s); then sent 4013 (private use) Invalid intent(s)
+    LOG WARNING Discord Gateway unexpected error: received 4013 (private use) Invalid intent(s); then sent 4013 (private use) Invalid intent(s)
+    LOG WARNING Discord Gateway unexpected error: received 4013 (private use) Invalid intent(s); then sent 4013 (private use) Invalid intent(s)
+  ops sent: [2, 2, 2] 
+  backoffs: [1.0, 2.0, 4.0] 
+  states: [('ConnectionClosedError', 'received 4013 (private use) Invalid intent(s); then sent 4013 (private use) Invalid intent', None, None), ('ConnectionClosedError', 'received 4013 (private use) Invalid intent(s); then sent 4013 (private use) Invalid intent', None, None), ('ConnectionClosedError', 'received 4013 (private use) Invalid intent(s); then sent 4013 (private use) Invalid intent', None, None)] 
+  end last_error: ConnectionClosedError(Close(code=4013, reason='Invalid intent(s)'), Close(code=4013, reason='Invalid intent(s)'), True) stopped_by_harness: True
+== close4014-before-READY
+    LOG WARNING Discord Gateway unexpected error: received 4014 (private use) Disallowed intent(s).; then sent 4014 (private use) Disallowed intent(s).
+    LOG WARNING Discord Gateway unexpected error: received 4014 (private use) Disallowed intent(s).; then sent 4014 (private use) Disallowed intent(s).
+    LOG WARNING Discord Gateway unexpected error: received 4014 (private use) Disallowed intent(s).; then sent 4014 (private use) Disallowed intent(s).
+  ops sent: [2, 2, 2] 
+  backoffs: [1.0, 2.0, 4.0] 
+  states: [('ConnectionClosedError', 'received 4014 (private use) Disallowed intent(s).; then sent 4014 (private use) Disallowed', None, None), ('ConnectionClosedError', 'received 4014 (private use) Disallowed intent(s).; then sent 4014 (private use) Disallowed', None, None), ('ConnectionClosedError', 'received 4014 (private use) Disallowed intent(s).; then sent 4014 (private use) Disallowed', None, None)] 
+  end last_error: ConnectionClosedError(Close(code=4014, reason='Disallowed intent(s).'), Close(code=4014, reason='Disallowed intent(s).') stopped_by_harness: True
+== close1000-after-READY
+    LOG INFO Discord Gateway resumable error: WebSocket iterator exhausted
+    LOG INFO Discord Gateway resumable error: WebSocket iterator exhausted
+    LOG INFO Discord Gateway resumable error: WebSocket iterator exhausted
+  ops sent: [2, 6, 6] 
+  backoffs: [1.0, 2.0, 4.0] 
+  states: [('_ResumableError', 'WebSocket iterator exhausted', 'S1', 1), ('_ResumableError', 'WebSocket iterator exhausted', 'S1', 2), ('_ResumableError', 'WebSocket iterator exhausted', 'S1', 2)] 
+  end last_error: _ResumableError('WebSocket iterator exhausted') stopped_by_harness: True
+== close1001-after-READY
+    LOG INFO Discord Gateway resumable error: WebSocket iterator exhausted
+    LOG INFO Discord Gateway resumable error: WebSocket iterator exhausted
+    LOG INFO Discord Gateway resumable error: WebSocket iterator exhausted
+  ops sent: [2, 6, 6] 
+  backoffs: [1.0, 2.0, 4.0] 
+  states: [('_ResumableError', 'WebSocket iterator exhausted', 'S1', 1), ('_ResumableError', 'WebSocket iterator exhausted', 'S1', 2), ('_ResumableError', 'WebSocket iterator exhausted', 'S1', 2)] 
+  end last_error: _ResumableError('WebSocket iterator exhausted') stopped_by_harness: True
+== close4007-after-READY
+    LOG WARNING Discord Gateway unexpected error: received 4007 (private use) Invalid seq; then sent 4007 (private use) Invalid seq
+    LOG WARNING Discord Gateway unexpected error: received 4007 (private use) Invalid seq; then sent 4007 (private use) Invalid seq
+    LOG WARNING Discord Gateway unexpected error: received 4007 (private use) Invalid seq; then sent 4007 (private use) Invalid seq
+  ops sent: [2, 6, 6] 
+  backoffs: [1.0, 2.0, 4.0] 
+  states: [('ConnectionClosedError', 'received 4007 (private use) Invalid seq; then sent 4007 (private use) Invalid seq', 'S1', 1), ('ConnectionClosedError', 'received 4007 (private use) Invalid seq; then sent 4007 (private use) Invalid seq', 'S1', 2), ('ConnectionClosedError', 'received 4007 (private use) Invalid seq; then sent 4007 (private use) Invalid seq', 'S1', 2)] 
+  end last_error: ConnectionClosedError(Close(code=4007, reason='Invalid seq'), Close(code=4007, reason='Invalid seq'), True) stopped_by_harness: True
+== close4009-after-READY
+    LOG WARNING Discord Gateway unexpected error: received 4009 (private use) Session timed out; then sent 4009 (private use) Session timed out
+    LOG WARNING Discord Gateway unexpected error: received 4009 (private use) Session timed out; then sent 4009 (private use) Session timed out
+    LOG WARNING Discord Gateway unexpected error: received 4009 (private use) Session timed out; then sent 4009 (private use) Session timed out
+  ops sent: [2, 6, 6] 
+  backoffs: [1.0, 2.0, 4.0] 
+  states: [('ConnectionClosedError', 'received 4009 (private use) Session timed out; then sent 4009 (private use) Session timed ', 'S1', 1), ('ConnectionClosedError', 'received 4009 (private use) Session timed out; then sent 4009 (private use) Session timed ', 'S1', 2), ('ConnectionClosedError', 'received 4009 (private use) Session timed out; then sent 4009 (private use) Session timed ', 'S1', 2)] 
+  end last_error: ConnectionClosedError(Close(code=4009, reason='Session timed out'), Close(code=4009, reason='Session timed out'), True) stopped_by_harness: True
+== tcp-abort-after-READY
+    LOG WARNING Discord Gateway unexpected error: no close frame received or sent
+    LOG WARNING Discord Gateway unexpected error: no close frame received or sent
+    LOG WARNING Discord Gateway unexpected error: no close frame received or sent
+  ops sent: [2, 6, 6] 
+  backoffs: [1.0, 2.0, 4.0] 
+  states: [('ConnectionClosedError', 'no close frame received or sent', 'S1', 1), ('ConnectionClosedError', 'no close frame received or sent', 'S1', 2), ('ConnectionClosedError', 'no close frame received or sent', 'S1', 2)] 
+  end last_error: ConnectionClosedError(None, None, None) stopped_by_harness: True
+== op7-after-READY
+    LOG INFO Discord Gateway resumable error: server requested reconnect (op 7)
+    LOG INFO Discord Gateway resumable error: server requested reconnect (op 7)
+    LOG INFO Discord Gateway resumable error: server requested reconnect (op 7)
+  ops sent: [2, 6, 6] 
+  backoffs: [1.0, 2.0, 4.0] 
+  states: [('_ResumableError', 'server requested reconnect (op 7)', 'S1', 1), ('_ResumableError', 'server requested reconnect (op 7)', 'S1', 2), ('_ResumableError', 'server requested reconnect (op 7)', 'S1', 2)] 
+  end last_error: _ResumableError('server requested reconnect (op 7)') stopped_by_harness: True
+== op9false-after-READY-or-RESUME
+    LOG WARNING Discord Gateway IDENTIFY rejected (1/10)
+    LOG INFO Discord Gateway resumable error: RESUME rejected, will re-IDENTIFY
+    LOG WARNING Discord Gateway IDENTIFY rejected (2/10)
+    LOG INFO Discord Gateway resumable error: RESUME rejected, will re-IDENTIFY
+  ops sent: [2, 6, 2, 6] 
+  backoffs: [1.0, 2.0, 4.0, 8.0] 
+  states: [('_IdentifyRejectedError', 'IDENTIFY rejected by Discord (op 9 d=false)', 'S1', 1), ('_ResumableError', 'RESUME rejected, will re-IDENTIFY', None, None), ('_IdentifyRejectedError', 'IDENTIFY rejected by Discord (op 9 d=false)', 'S1', 1), ('_ResumableError', 'RESUME rejected, will re-IDENTIFY', None, None)] 
+  end last_error: _ResumableError('RESUME rejected, will re-IDENTIFY') stopped_by_harness: True
+== op9true-after-READY
+    LOG INFO Discord Gateway resumable error: invalid session (retryable)
+    LOG INFO Discord Gateway resumable error: invalid session (retryable)
+    LOG INFO Discord Gateway resumable error: invalid session (retryable)
+  ops sent: [2, 2, 2] 
+  backoffs: [1.0, 2.0, 4.0] 
+  states: [('_ResumableError', 'invalid session (retryable)', None, None), ('_ResumableError', 'invalid session (retryable)', None, None), ('_ResumableError', 'invalid session (retryable)', None, None)] 
+  end last_error: _ResumableError('invalid session (retryable)') stopped_by_harness: True
+== op9false-to-IDENTIFY
+    LOG WARNING Discord Gateway IDENTIFY rejected (1/10)
+    LOG WARNING Discord Gateway IDENTIFY rejected (2/10)
+    LOG WARNING Discord Gateway IDENTIFY rejected (3/10)
+    LOG WARNING Discord Gateway IDENTIFY rejected (4/10)
+    LOG WARNING Discord Gateway IDENTIFY rejected (5/10)
+    LOG WARNING Discord Gateway IDENTIFY rejected (6/10)
+    LOG WARNING Discord Gateway IDENTIFY rejected (7/10)
+    LOG WARNING Discord Gateway IDENTIFY rejected (8/10)
+    LOG WARNING Discord Gateway IDENTIFY rejected (9/10)
+    LOG WARNING Discord Gateway IDENTIFY rejected (10/10)
+    LOG WARNING Discord Gateway: 10 consecutive IDENTIFY rejections — stopping reconnect loop
+  ops sent: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2] 
+  backoffs: [1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 60.0, 60.0, 60.0] 
+  states: [('_IdentifyRejectedError', 'IDENTIFY rejected by Discord (op 9 d=false)', None, None), ('_IdentifyRejectedError', 'IDENTIFY rejected by Discord (op 9 d=false)', None, None), ('_IdentifyRejectedError', 'IDENTIFY rejected by Discord (op 9 d=false)', None, None), ('_IdentifyRejectedError', 'IDENTIFY rejected by Discord (op 9 d=false)', None, None), ('_IdentifyRejectedError', 'IDENTIFY rejected by Discord (op 9 d=false)', None, None), ('_IdentifyRejectedError', 'IDENTIFY rejected by Discord (op 9 d=false)', None, None), ('_IdentifyRejectedError', 'IDENTIFY rejected by Discord (op 9 d=false)', None, None), ('_IdentifyRejectedError', 'IDENTIFY rejected by Discord (op 9 d=false)', None, None), ('_IdentifyRejectedError', 'IDENTIFY rejected by Discord (op 9 d=false)', None, None)] 
+  end last_error: _IdentifyRejectedError('IDENTIFY rejected by Discord (op 9 d=false)') stopped_by_harness: False
+== ack-miss-after-READY
+    LOG WARNING Discord Gateway heartbeat ACK missed; closing with 1011
+    LOG WARNING Discord Gateway unexpected error: sent 1011 (internal error) heartbeat ack missed; then received 1011 (internal error) heartbeat ack missed
+    LOG WARNING Discord Gateway heartbeat ACK missed; closing with 1011
+    LOG WARNING Discord Gateway unexpected error: sent 1011 (internal error) heartbeat ack missed; then received 1011 (internal error) heartbeat ack missed
+  ops sent: [2, 6] 
+  backoffs: [1.0, 2.0] 
+  states: [('ConnectionClosedError', 'sent 1011 (internal error) heartbeat ack missed; then received 1011 (internal error) heart', 'S1', 1), ('ConnectionClosedError', 'sent 1011 (internal error) heartbeat ack missed; then received 1011 (internal error) heart', 'S1', 2)] 
+  end last_error: ConnectionClosedError(Close(code=1011, reason='heartbeat ack missed'), Close(code=1011, reason='heartbeat ack missed'),  stopped_by_harness: True
+== first-frame-not-HELLO
+    LOG INFO Discord Gateway resumable error: expected op 10 HELLO, got op 0
+    LOG INFO Discord Gateway resumable error: expected op 10 HELLO, got op 0
+  ops sent: [] 
+  backoffs: [1.0, 2.0] 
+  states: [('_ResumableError', 'expected op 10 HELLO, got op 0', None, None), ('_ResumableError', 'expected op 10 HELLO, got op 0', None, None)] 
+  end last_error: _ResumableError('expected op 10 HELLO, got op 0') stopped_by_harness: True
+== invalid-JSON-first
+    LOG WARNING Discord Gateway unexpected error: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+    LOG WARNING Discord Gateway unexpected error: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+  ops sent: [] 
+  backoffs: [1.0, 2.0] 
+  states: [('JSONDecodeError', 'Expecting property name enclosed in double quotes: line 1 column 2 (char 1)', None, None), ('JSONDecodeError', 'Expecting property name enclosed in double quotes: line 1 column 2 (char 1)', None, None)] 
+  end last_error: JSONDecodeError('Expecting property name enclosed in double quotes: line 1 column 2 (char 1)') stopped_by_harness: True
+== nothing-listening
+    LOG WARNING Discord Gateway unexpected error: [Errno 61] Connect call failed ('127.0.0.1', 1)
+    LOG WARNING Discord Gateway unexpected error: [Errno 61] Connect call failed ('127.0.0.1', 1)
+    LOG WARNING Discord Gateway unexpected error: [Errno 61] Connect call failed ('127.0.0.1', 1)
+  backoffs: [1.0, 2.0, 4.0] ConnectionRefusedError(61, "Connect call failed ('127.0.0.1', 1)")
+== stop()-during-60s-backoff
+    LOG WARNING Discord Gateway unexpected error: [Errno 61] Connect call failed ('127.0.0.1', 1)
+  task done 1 s after stop(): False
+== healthy-sessions-forever
+  sessions opened: 1025 backoffs: 1024 first [1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 60.0, 60.0] last 60.0 
+  start() ended with: OverflowError('int too large to convert to float') last_error: _ResumableError('WebSocket iterator exhausted')

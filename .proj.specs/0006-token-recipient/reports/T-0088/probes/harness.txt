@@ -1,0 +1,61 @@
+# The harness with the prototype of draft 2 on main 3ace1e6, macOS, both sets of packages beside each other; then k7-costly-answer three times alone on the lowest.
+== Python 3.13.14 rich 15.0.0 textual 8.2.8
+PASS  k7-every-field                       server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-every-field-api-key               server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-401                               server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-a-space-and-7-characters-are-shown server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-8-characters                      server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-7-characters-are-shown            server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-every-pane                        tab_1=yes tab_2=yes tab_3=yes tab_4=yes tab_5=yes sessions=yes queue=yes health=yes
+PASS  k7-cuts-and-neighbours               server_got_token=yes not_drawn=yes beside_an_escape=yes number_holds_it=yes
+PASS  k7-message-of-a-library              server_got_token=yes says_it=yes not_in_the_error=yes
+PASS  k7-token-again-and-again             server_got_token=yes filled=yes not_drawn=yes
+PASS  k7-costly-answer                     server_got_token=yes left_within_1_s_(0.3)=yes status_0=yes
+PASS  k7-queries-use-the-real-id           asked_for_the_run=yes not_drawn=yes
+PASS  k7-crash-with-a-note                 crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-in-the-css                  crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-hook-not-called             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-in-the-client               crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-in-the-app                  crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-signs-in-the-token          crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-short-token                 crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-exception-group             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-that-draws-itself           crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-textual-changed             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-syntax-error                crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+23 passed, 0 failed, 0 broken
+== Python 3.10.19 rich 14.2.0 textual 8.0.0
+PASS  k7-every-field                       server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-every-field-api-key               server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-401                               server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-a-space-and-7-characters-are-shown server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-8-characters                      server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-7-characters-are-shown            server_got_token=yes token_drawn_is_as_expected=yes mask_is_there=yes
+PASS  k7-every-pane                        tab_1=yes tab_2=yes tab_3=yes tab_4=yes tab_5=yes sessions=yes queue=yes health=yes
+PASS  k7-cuts-and-neighbours               server_got_token=yes not_drawn=yes beside_an_escape=yes number_holds_it=yes
+PASS  k7-message-of-a-library              server_got_token=yes says_it=yes not_in_the_error=yes
+PASS  k7-token-again-and-again             server_got_token=yes filled=yes not_drawn=yes
+PASS  k7-costly-answer                     server_got_token=yes left_within_1_s_(0.3)=yes status_0=yes
+PASS  k7-queries-use-the-real-id           asked_for_the_run=yes not_drawn=yes
+PASS  k7-crash-with-a-note                 crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-in-the-css                  crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-hook-not-called             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-in-the-client               crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-in-the-app                  crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-signs-in-the-token          crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-short-token                 crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-exception-group             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-that-draws-itself           crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-textual-changed             crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+PASS  k7-crash-syntax-error                crashed=yes no_variables=yes places=yes server_got_token=yes the_right_crash=yes not_in_the_report=yes
+23 passed, 0 failed, 0 broken
+FAIL  k7-costly-answer                     server_got_token=yes left_within_1_s_(1.4)=NO status_0=yes
+PASS  k7-costly-answer                     server_got_token=yes left_within_1_s_(0.7)=yes status_0=yes
+PASS  k7-costly-answer                     server_got_token=yes left_within_1_s_(0.6)=yes status_0=yes
+
+# In turn with main 3ace1e6 without a mask, lowest packages, on a computer with a load of 56 to 76 on 8 cores (it was not noted for the three above):
+load 76.44  mask within_1_s_(0.8)  main within_1_s_(0.3)
+load 76.77  mask within_1_s_(0.3)  main within_1_s_(0.4)
+load 71.42  mask within_1_s_(0.7)  main within_1_s_(0.4)
+load 63.51  mask within_1_s_(0.7)  main within_1_s_(0.5)
+load 56.30  mask within_1_s_(0.6)  main within_1_s_(0.3)

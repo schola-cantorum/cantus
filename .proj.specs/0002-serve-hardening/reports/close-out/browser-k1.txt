@@ -1,0 +1,17 @@
+Chromium 156.0.8078.129 (the desktop app's browser pane), 2026-12-23. attacker_page.html served on http://localhost:51413,
+student_app.py on 127.0.0.1:51412 with auth bearer, main at 76aec0f (cantus/ unchanged on this branch).
+
+== text the page wrote
+page origin http://localhost:51413
+POST /bot/run sent, answer opaque
+POST /channels/run sent, answer opaque
+WS /bot/ws refused
+WS /channels/ws page read: answer from the agent: secret-channels
+done
+
+== server output
+version 0.7.0 has guard True
+refused origin: POST "/bot/run" origin="http://localhost:51413" advice="a web page at this origin sent the request; if the page is yours, add its origin to allowed_origins (a page on another origin also needs CORS middleware of your own); otherwise nothing needs changing"
+ROUTE RAN run agent=channels
+refused origin: WEBSOCKET "/bot/ws" origin="http://localhost:51413" advice="a web page at this origin sent the request; if the page is yours, add its origin to allowed_origins (a page on another origin also needs CORS middleware of your own); otherwise nothing needs changing"
+ROUTE RAN ws room=channels message=hello from http://localhost:51413

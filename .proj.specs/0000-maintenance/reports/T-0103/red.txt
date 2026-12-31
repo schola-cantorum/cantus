@@ -1,0 +1,58 @@
+T-0103, red runs, 2026-12-31, macOS, Python 3.13
+## rows 1 to 4 on the release.yml of main
+E   AssertionError: another job could publish without the check
+E   AssertionError: release.yml has no job 'build'
+E   AssertionError: assert ['version: ac... change', ...] == []
+E   KeyError: 'with'
+E   KeyError: 'with'
+E   KeyError: 'build'
+E   KeyError: 'build'
+E   KeyError: 'build'
+E   KeyError: 'build'
+E   KeyError: 'build'
+E   AssertionError: release.yml has no job 'build'
+E   AssertionError: release.yml has no job 'build'
+E   AssertionError: release.yml has no job 'build'
+E   AssertionError: release.yml has no job 'build'
+E   AssertionError: release.yml has no job 'build'
+E   AssertionError: release.yml has no job 'build'
+FAILED tests/test_guardrail_config.py::test_a_release_is_checked_before_the_approval_and_the_build
+FAILED tests/test_guardrail_config.py::test_neither_release_job_names_another_commit
+FAILED tests/test_guardrail_config.py::test_only_what_is_committed_here_runs_beside_the_token
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[<lambda>8]
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[<lambda>9]
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[<lambda>11]
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[<lambda>12]
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[<lambda>13]
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[<lambda>14]
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[<lambda>15]
+FAILED tests/test_guardrail_config.py::test_the_package_is_built_with_the_listed_tools_only
+FAILED tests/test_guardrail_config.py::test_only_the_files_that_were_built_are_uploaded[same]
+FAILED tests/test_guardrail_config.py::test_only_the_files_that_were_built_are_uploaded[changed]
+FAILED tests/test_guardrail_config.py::test_only_the_files_that_were_built_are_uploaded[extra]
+FAILED tests/test_guardrail_config.py::test_only_the_files_that_were_built_are_uploaded[hidden]
+FAILED tests/test_guardrail_config.py::test_only_the_files_that_were_built_are_uploaded[missing]
+======================== 16 failed, 134 passed in 6.06s ========================
+## after stage 6: weaker workflows that the check let pass (S1, S3, S4, S5)
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[a line more in the comparison]
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[a value in the script]
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[another image for the trial]
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[another runner]
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[the token for the workflow]
+======================== 5 failed, 149 passed in 5.89s =========================
+## after the second round: a container for the version check, two lists that pip reads otherwise, a file named -
+E   AssertionError: assert [] == ['container']
+E   AssertionError: assert [] == ['services']
+E   AssertionError: assert [] == ['strategy']
+E   AssertionError: pip reads the line below a comment, whatever the comment ends in
+E   AssertionError: -: OK
+FAILED tests/test_guardrail_config.py::test_nothing_else_answers_for_the_version_check[container]
+FAILED tests/test_guardrail_config.py::test_nothing_else_answers_for_the_version_check[services]
+FAILED tests/test_guardrail_config.py::test_nothing_else_answers_for_the_version_check[strategy]
+FAILED tests/test_guardrail_config.py::test_the_package_is_built_with_the_listed_tools_only
+FAILED tests/test_guardrail_config.py::test_only_the_files_that_were_built_are_uploaded[changed dash]
+======================== 5 failed, 154 passed in 4.81s =========================
+## after the third round: a comment inside an entry
+E   AssertionError: for pip a comment ends the entry before it
+FAILED tests/test_guardrail_config.py::test_the_package_is_built_with_the_listed_tools_only
+======================== 1 failed, 158 passed in 5.74s =========================

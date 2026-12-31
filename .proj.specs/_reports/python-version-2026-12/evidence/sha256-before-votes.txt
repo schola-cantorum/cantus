@@ -1,0 +1,4 @@
+083b27163e080d9ca828fc96391edf4a896b7a1d543039a4da35573b1bae05b9  sealed/author-position.md
+39442eb2f7baef02ea1f07ece7a9e577ea462529958c4a14496999792f9881b5  committee/assessment.md
+b569cb7720dd7dc3b794036bb3813398589b8baf9957469d39236a4f8fd593a2  committee/facts.md
+38df82d2ca4a60bfb8e75b8e6aadb3eff53d3ecb91e851866fba8e9e68aa59b0  committee/prompts/round-1.md

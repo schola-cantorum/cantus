@@ -1,0 +1,41 @@
+21:34  up 5 days,  2:24, 1 user, load averages: 2.04 2.69 2.55
+commit: 092fe536d9d27ae6b7b4756bf945f97868fc7ebb
+cantus.__file__: <env>/lib/python3.13/site-packages/cantus/__init__.py
+wheel: cantus_agent-0.7.1-py3-none-any.whl sha256 1d0756df61719cd22d77dffb95ad60099d880ae9fd6df3050f84613d7c3e15c7
+versions: Python 3.13.11, textual 8.2.8, httpx 0.29.0
+machine: macOS-27.2.1-arm64-arm-64bit-Mach-O arm64 Apple M1, tmux 3.6b, 140x40
+stray processes of earlier runs: []
+
+socks-crash-bearer environment: ALL_PROXY
+                times in the output: token 0, user 0, password 0
+                ended 1.50 s after its start; exit status 1, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode bearer; auth bearer
+                server: <checkout>/.venv/bin/python server.py 52175 socks-crash-bearer.mode
+                keys: -
+                screens: socks-crash-bearer.1.txt to socks-crash-bearer.1.txt
+socks-crash-api-key environment: ALL_PROXY
+                times in the output: token 0, user 0, password 0
+                ended 1.16 s after its start; exit status 1, traceback True
+                tui: cantus tui --url "$PROBE_URL" --auth-mode api-key; auth api-key
+                server: <checkout>/.venv/bin/python server.py 52181 socks-crash-api-key.mode
+                keys: -
+                screens: socks-crash-api-key.1.txt to socks-crash-api-key.1.txt
+socks-crash-none environment: ALL_PROXY
+                times in the output: token 0, user 0, password 0
+                ended 1.16 s after its start; exit status 1, traceback True
+                tui: cantus tui --url "$PROBE_URL"; auth none
+                server: <checkout>/.venv/bin/python server.py 52187 socks-crash-none.mode
+                keys: -
+                screens: socks-crash-none.1.txt to socks-crash-none.1.txt
+control         27 digit presses, slowest 0.08 s
+                request: start 1798292104.509 1 fast /introspection
+                ended 0.30 s after q; exit status 0, traceback False
+                tui: cantus tui --url http://127.0.0.1:52193; auth none
+                server: <checkout>/.venv/bin/python server.py 52193 control.mode
+                keys: 3 1 3 1 2 1 3 1 3 1 4 1 3 1 3 1 5 1 3 1 3 1 2 1 3 1 3 1 q
+                screens: control.1.txt to control.2.txt, control.presses.txt
+
+Verdicts
+socks-crash     PASS
+control         PASS
+exit 0
