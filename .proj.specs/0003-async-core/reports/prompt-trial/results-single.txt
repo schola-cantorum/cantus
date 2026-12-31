@@ -1,0 +1,16 @@
+Qwen3-1.7B-4bit      today          | as is 0/0/0 =  0 | stopped at the end marker 0/0/0 =  0 | object at the start counts 0/0/0 =  0
+Qwen3-1.7B-4bit      rule_after     | as is 2/0/0 =  2 | stopped at the end marker 2/0/0 =  2 | object at the start counts 8/0/0 =  8
+Qwen3-1.7B-4bit      example_after  | as is 5/8/3 = 16 | stopped at the end marker 5/8/3 = 16 | object at the start counts 7/8/3 = 18
+Qwen3-1.7B-4bit      turns_rule     | as is 5/5/4 = 14 | stopped at the end marker 5/5/4 = 14 | object at the start counts 6/7/4 = 17
+Qwen3-1.7B-4bit      turns_example  | as is 4/8/4 = 16 | stopped at the end marker 4/8/4 = 16 | object at the start counts 7/8/4 = 19
+Qwen3-1.7B-4bit      turns_remind   | as is 4/8/4 = 16 | stopped at the end marker 4/8/4 = 16 | object at the start counts 7/8/4 = 19
+Qwen3-1.7B-4bit      plain_sig      | as is 2/8/4 = 14 | stopped at the end marker 2/8/4 = 14 | object at the start counts 4/8/4 = 16
+Qwen3-1.7B-4bit      plain_call     | as is 4/8/4 = 16 | stopped at the end marker 4/8/4 = 16 | object at the start counts 6/8/4 = 18
+gemma-3-1b-it-4bit   today          | as is 0/0/0 =  0 | stopped at the end marker 0/0/0 =  0 | object at the start counts 0/0/0 =  0
+gemma-3-1b-it-4bit   rule_after     | as is 0/0/0 =  0 | stopped at the end marker 2/0/0 =  2 | object at the start counts 2/0/0 =  2
+gemma-3-1b-it-4bit   example_after  | as is 0/0/0 =  0 | stopped at the end marker 0/0/0 =  0 | object at the start counts 0/0/0 =  0
+gemma-3-1b-it-4bit   turns_rule     | as is 0/0/0 =  0 | stopped at the end marker 0/1/1 =  2 | object at the start counts 0/1/1 =  2
+gemma-3-1b-it-4bit   turns_example  | as is 0/0/0 =  0 | stopped at the end marker 3/3/2 =  8 | object at the start counts 3/3/2 =  8
+gemma-3-1b-it-4bit   turns_remind   | as is 0/0/0 =  0 | stopped at the end marker 3/6/2 = 11 | object at the start counts 3/6/2 = 11
+gemma-3-1b-it-4bit   plain_sig      | as is 0/0/0 =  0 | stopped at the end marker 0/2/0 =  2 | object at the start counts 2/2/0 =  4
+gemma-3-1b-it-4bit   plain_call     | as is 0/0/0 =  0 | stopped at the end marker 1/5/1 =  7 | object at the start counts 2/5/1 =  8

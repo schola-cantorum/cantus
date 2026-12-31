@@ -1,0 +1,82 @@
+[
+[
+"A",
+"{\"thought\": \"why\", \"action\": {\"tool_name\": \"get_weather\", \"args\": {\"city\": \"Taipei\"}}}}"
+],
+[
+"B",
+"{\"thought\": \"why\", \"action\": {\"tool_name\": \"get_weather\", \"args\": {\"city\": \"Taipei\"}}\"}"
+],
+[
+"A",
+"{\"thought\": \"why\", \"action\": {\"tool_name\": \"get_weather\", \"args\": {\"city\": \"Tainan\"}}}}"
+],
+[
+"B",
+"{\"thought\": \"why\", \"action\": {\"tool_name\": \"get_weather\", \"args\": {\"city\": \"Tainan\"}}\"}{\"thought\": \"why\", \"action\": {\"final_answer\": \"heavy rain\"}}"
+],
+[
+"A",
+"{\"thought\": \"why\", \"action\": {\"tool_name\": \"get_weather\", \"args\": {\"city\": \"台中\"}}}}"
+],
+[
+"B",
+"{\"thought\": \"why\", \"action\": {\"tool_name\": \"get_weather\", \"args\": {\"city\": \"台中\"}}\"}"
+],
+[
+"A",
+"{\"thought\": \"why\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": 1789, \"b\": 2456}}}\n{\"thought\": \"why\", \"action\": {\"final_answer\": 4245}}"
+],
+[
+"B",
+"{\"thought\": \"why\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": 1789, \"b\": 2456}}\"}\n{\"thought\": \"why\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": 1789, \"b\": 2456}}\"}\n{\"thought\": \"why\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": 1789, \"b\": 24"
+],
+[
+"A",
+"{\"thought\": \"why\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": 318, \"b\": 477}}}\n{\"thought\": \"why\", \"action\": {\"final_answer\": 795}}"
+],
+[
+"B",
+"{\"thought\": \"why\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": 318, \"b\": 477}}\"}\n{\"thought\": \"why\", \"action\": {\"final_answer\": 795}}"
+],
+[
+"A",
+"{\"thought\": \"why\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"Dune\"}}}"
+],
+[
+"B",
+"{\"thought\": \"why\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"Dune\"}}\"}"
+],
+[
+"A",
+"{\"thought\": \"why\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"小王子\"}}}"
+],
+[
+"B",
+"{\"thought\": \"why\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"小王子\"}}}"
+],
+[
+"A",
+"{\"thought\": \"why\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"Hamlet\"}}}}"
+],
+[
+"B",
+"{\"thought\": \"why\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"Hamlet\"}}\"}"
+],
+[
+"C",
+"{\"thought\": \"why\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": 1, \"b\": 2}}}}"
+],
+[
+"C",
+"{\"thought\": \"why\", \"action\": {\"tool_name\": \"query\", \"args\": {\"text\": \"用一句話介紹你自己。\"}}}}"
+],
+[
+"C",
+"{\"thought\": \"why\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"France\"}}}}"
+],
+[
+"C",
+"{\"thought\": \"why\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"Python\"}}}"
+]
+]

@@ -75,3 +75,23 @@ starts a new thread per call, the option rejected below. The evidence is in
   (including the ipykernel version Colab pins), interrupts on Python 3.10 to 3.14, thread leaks,
   and an applied `nest_asyncio`. Colab itself and Windows interrupts are verified by hand at stage 8;
   this adds a notebook surface to the stage-8 harness question in OQ-001.
+
+## Amendment (2026-12-31): paused after its spec; what is known since
+
+This ADR stays *proposed*. Epic `0003-async-core` delivers it, planned as v0.9.0 and after `0007-loop-that-works` (ADR-0017, amendment of this day). It is paused after its stage 3: each round of repairs of its background loop had brought new faults. Until it lands `Agent.run` is the synchronous loop of 0.7.3.
+
+**Decided.**
+
+- The MCP adapters fix belongs to epic `0004-async-surfaces`, and so does the endpoint of `cantus serve` but for awaiting an `async def` Tool. The channel cookbooks change with OQ-011's epic (stage 1, 2026-12-05).
+- Under `run()` a synchronous Tool runs on the thread that waits in `run()`, not in `asyncio.to_thread` (user, 2026-12-31). With `to_thread` a Tool went on after Ctrl-C, a `sqlite3` connection from the notebook failed inside a Tool, a script waited for its Tool before it ended, and agents that call agents hung once the pool was used up. asgiref's `AsyncToSync` works like that
+  (`asgiref/sync.py`, `current_thread_executor.py`, 3.14.0, read on 2026-12-31).
+- Tests cover the Pythons of ADR-0019. Colab is not verified; a Jupyter kernel on a computer takes its place (OQ-015).
+
+**Measured, against what this ADR says** (`.proj.specs/0003-async-core/reports/`).
+
+- The future of `run_coroutine_threadsafe` is "done" as soon as it is cancelled. Whether the work has stopped needs a signal of its own.
+- `sys.exit()` in asynchronous code ends the loop, and ADR-0002 forbids swallowing it. "One process-wide loop" can therefore only mean one at a time.
+- That every new thread draws the same random numbers with MLX holds up to mlx 0.32.1 and no longer for 0.33.0; the random state is per thread in all of them.
+- A lock held by `with` can stay taken after an interrupt on Python 3.14, and one taken by `acquire(timeout=...)` before `try` on every Python tried.
+
+Everything else in that epic's spec and rules is a proposal that its next stage 1 takes up.

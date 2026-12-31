@@ -1,0 +1,25 @@
+new      1 ok  calls 2 tools ['get_weather'] 'It is 27°C in Kaohsiung.'
+new      2 ok  calls 3 tools ['get_weather'] 'Yes, you should bring an umbrella today.'
+new      3 ok  calls 2 tools ['get_weather'] '高雄今天有風，溫度27度。'
+new      4 ok  calls 2 tools ['add'] '7329'
+new      5 ok  calls 2 tools ['add'] '1573'
+new      6 ok  calls 2 tools ['find_book'] 'The book Emma is on shelf B-09.'
+new      7 ok  calls 2 tools ['find_book'] "The book 'Beowulf' is located on shelf E-01."
+new      8 NO  calls 1 tools [] '《西游记》位于图书馆文学区3层。'
+new      9 ok  calls 1 tools [] "You're welcome! Feel free to ask if you need anything else."
+new     10 ok  calls 1 tools [] 'The sky is typically blue on a clear day.'
+new     11 ok  calls 2 tools [] '数学中有一个有趣的事实：π（圆周率）约为3.14159，而22/7是一个常见的近似值，但22/7并不等于π，它只是一个近似值。'
+new     12 ok  calls 2 tools [] 'The two planets are Earth and Mars.'
+new     13 NO  calls 2 tools [] 'The result is 50.'
+new     14 ok  calls 4 tools ['find_book', 'find_book'] '{"Emma": "B-09", "Dune": "C-12"}"'
+new     15 NO  calls 8 tools ['get_weather', 'get_weather', 'get_weather'] 'ToolObservation'
+new     16 NO  calls 2 tools [] '5 + 6 = 11, 11 + 9 = 20'
+new     17 NO  calls 3 tools [] 'There is snow in Tokyo during winter.'
+new     18 NO  calls 8 tools ['get_weather'] 'ValidationErrorObservation'
+new     19 ok  calls 2 tools ['find_book'] 'Ulysses is located on shelf F-04.'
+new     20 NO  calls 2 tools ['find_book'] '《红楼梦》不在图书馆的任何书架上。'
+new     21 ok  calls 2 tools ['add'] '165'
+new     22 ok  calls 1 tools [] 'Good morning! How can I assist today?'
+new     23 ok  calls 1 tools [] "The opposite of 'hot' is 'cold.'"
+new     24 NO  calls 8 tools ['find_book', 'get_weather'] 'ValidationErrorObservation'
+new 1-24: 16/24 in 327 s

@@ -1,0 +1,82 @@
+[
+[
+"A",
+"{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"get_weather\", \"args\": {\"city\": \"Taipei\"}}}"
+],
+[
+"B",
+"{\"thought\": \"I know the answer.\", \"action\": {\"final_answer\": \"The weather in Taipei today is sunny and 25 C.\"}}"
+],
+[
+"A",
+"{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"get_weather\", \"args\": {\"city\": \"Tainan\"}}}"
+],
+[
+"B",
+"{\"thought\": \"I know the answer.\", \"action\": {\"final_answer\": \"It is raining heavily in Tainan now.\"}}"
+],
+[
+"A",
+"{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"get_weather\", \"args\": {\"city\": \"台中\"}}}}"
+],
+[
+"B",
+"{\"thought\": \"I know the answer.\", \"action\": {\"final_answer\": \"台中今天天气是多云，温度23摄氏度。\"}}"
+],
+[
+"A",
+"{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": 1789, \"b\": 2456}}}\n{\"thought\": \"I know the answer.\", \"action\": {\"final_answer\": \"4245\"}}"
+],
+[
+"B",
+"{\"thought\": \"I know the answer.\", \"action\": {\"final_answer\": \"4245\"}}"
+],
+[
+"A",
+"{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": 318, \"b\": 477\"}}}"
+],
+[
+"B",
+"{\"thought\": \"I know the answer.\", \"action\": {\"final_answer\": \"795\"}}"
+],
+[
+"A",
+"{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"Dune\"}}}"
+],
+[
+"B",
+"{\"thought\": \"I know the answer.\", \"action\": {\"final_answer\": \"The book Dune is on shelf C-12.\"}}"
+],
+[
+"A",
+"{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"小王子\"}}}"
+],
+[
+"B",
+"{\"thought\": \"I know the answer.\", \"action\": {\"final_answer\": \"《小王子》放在書架A-03。\"}}"
+],
+[
+"A",
+"{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"Hamlet\"}}}"
+],
+[
+"B",
+"{\"thought\": \"I know the answer.\", \"action\": {\"final_answer\": \"Hamlet is on shelf D-07.\"}}"
+],
+[
+"C",
+"{\"thought\": \"I know the answer.\", \"action\": {\"final_answer\": \"Hello to the class.\"}}"
+],
+[
+"C",
+"{\"thought\": \"I know the answer.\", \"action\": {\"final_answer\": \"我是一句話介紹自己。\"}}"
+],
+[
+"C",
+"{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"get_weather\", \"args\": {\"city\": \"Paris\"}}}"
+],
+[
+"C",
+"{\"thought\": \"I know the answer.\", \"action\": {\"final_answer\": \"Practice coding regularly to build confidence and proficiency in Python.\"}}"
+]
+]

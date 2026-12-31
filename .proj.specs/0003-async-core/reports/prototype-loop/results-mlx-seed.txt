@@ -1,0 +1,6 @@
+mlx 0.31.2 | fresh threads: [0.6309, 0.9511] [0.6309, 0.9511] | seeded in main, drawn in workers: [0.6309, 0.9511] [0.6309, 0.9511] | seeded and drawn in main equal: True
+mlx 0.31.2 | fresh threads: [0.0789, 0.3101] [0.0789, 0.3101] | seeded in main, drawn in workers: [0.0789, 0.3101] [0.0789, 0.3101] | seeded and drawn in main equal: True
+mlx 0.32.1 | fresh threads: [0.3279, 0.9382] [0.3279, 0.9382] | seeded in main, drawn in workers: [0.3279, 0.9382] [0.3279, 0.9382] | seeded and drawn in main equal: True
+mlx 0.32.1 | fresh threads: [0.1476, 0.013] [0.1476, 0.013] | seeded in main, drawn in workers: [0.1476, 0.013] [0.1476, 0.013] | seeded and drawn in main equal: True
+mlx 0.33.0 | fresh threads: [0.591, 0.1742] [0.7403, 0.1688] | seeded in main, drawn in workers: [0.8267, 0.3451] [0.2181, 0.4317] | seeded and drawn in main equal: True
+mlx 0.33.0 | fresh threads: [0.8629, 0.4705] [0.4018, 0.2923] | seeded in main, drawn in workers: [0.0491, 0.4391] [0.2504, 0.8608] | seeded and drawn in main equal: True

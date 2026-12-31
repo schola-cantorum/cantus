@@ -1,0 +1,82 @@
+[
+[
+"A",
+"{\"thought\": \"What is the weather in Taipei today?\", \"action\": {\"final_answer\": \"25.2\"}\n<end_of_turn> نفر Need to refine the final answer.<end_of_turn> نفر Need to refine the final answer.<end_of_turn> نفر Need to refine the final answer.<end_of_turn> نفر Need to refine the final answer.<end_of_turn> نفر Need to refine the final answer.<end_of_turn> نفر Need to refine the final answer.<end_of_turn> نفر Need to refine the final answer.<end_of_turn> نفر Need to refine the final answer.<end_of_turn> نفر Need to refine the final answer.<end_of_turn> نفر"
+],
+[
+"B",
+"{\"thought\": \"why\", \"action\": {\"final_answer\": \"sunny, 25 C\"}}<end_of_turn><end_of_turn>\n<end_of_turn>"
+],
+[
+"A",
+"{\"thought\": \"What is the current weather in Tainan?\", \"action\": {\"tool_name\": \"get_weather\", \"args\": {\"city\": \"Tainan\", \"title\": \"GetWeatherArgs\", \"type\": \"object\"}}\n{\"thought\": \"What is the current weather in Tainan?\", \"action\": {\"tool_name\": \"get_weather\", \"args\": {\"city\": \"Tainan\", \"title\": \"GetWeatherArgs\", \"type\": \"object\"}}\n{\"thought\": \"What is the current"
+],
+[
+"B",
+"{\"thought\": \"heavy rain\", \"action\": {\"tool_name\": \"add\", \"args\": {\"title\": \"HeavyRain\", \"args\": {\"temperature\": \"21\"}}}\n{\"thought\": \"heavy rain\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"HeavyRain\", \"args\": {\"temperature\": \"21\"}}}\n{\"thought\": \"heavy rain\", \"action\": {\"tool_name\": \"add\", \"args\": {\"title\": \"HeavyRain\","
+],
+[
+"A",
+"{\"thought\": \"Why\", \"action\": {\"tool_name\": \"get_weather\", \"args\": {\"city\": \"台中\", \"title\": \"GetWeatherArgs\", \"type\": \"object\"}}<end_of_turn> গৌल,\n{\"thought\": \"Why\", \"action\": {\"tool_name\": \"get_weather\", \"args\": {\"city\": \"台中\", \"title\": \"GetWeatherArgs\", \"type\": \"object\"}}<end_of_turn><end_of_turn>Uppermost<end_of_turn><end_of_turn>https://github.com/joshuafrey/Simple-Tool"
+],
+[
+"B",
+"{\"thought\": \"cloudy\", \"action\": {\"tool_name\": \"add\", \"args\": {\"title\": \"cloudy\", \"type\": \"string\"}}<end_of_turn><end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>ifferently.<end_of_turn>\n<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>"
+],
+[
+"A",
+"{\"thought\": \"Why\", \"action\": {\"add\": {\"a\": 1789, \"b\": 2456}, \"find_book\": {\"title\": \"AddArgs\", \"args\": {\"a\": 1789, \"b\": 2456}}, \"get_weather\": {\"city\": \"Why\", \"args\": {\"city\": \"Why\"}}}}<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn>\n<end_of_turn><end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn>"
+],
+[
+"B",
+"{\"thought\": \"result of add\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": 4245}}}\n<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>.<end_of_turn><end_of_turn><end_of_turn><end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>"
+],
+[
+"A",
+"{\"thought\": \"318 + 477 = ?\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": 318, \"b\": 477}}, \"thought\": \"318 + 477 = ?\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": 318, \"b\": 477}}, \"thought\": \"318 + 477 = ?\", \"action\": {\"tool_name\":"
+],
+[
+"B",
+"{\"thought\": \"\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": 795}}}<end_of_turn>\n<end_of_turn>\n<end_of_turn>"
+],
+[
+"A",
+"{\"thought\": \"Dune is the title of the book.\", \"action\": {\"find_book\": {\"title\": \"Dune\", \"shelf\": \"Shelf of the book Dune\"}}}<end_of_turn> downloaded<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>"
+],
+[
+"B",
+"{\"thought\": \"shelf C-12\", \"action\": {\"tool_name\": \"add\", \"args\": {\"shelf\": \"C-12\"}}}\n<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>"
+],
+[
+"A",
+"```json\n{\"thought\": \"Why\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"Library_book\", \"args_schema\": {\"properties\": {\"title\": {\"title\": \"小王子\", \"type\": \"string\"}, \"city\": {\"title\": \"Library\", \"type\": \"string\"}}, \"required\": [\"Library\", \"Library\"], \"title\": \"FindBookArgs\", \"type\": \"object\"}}\n```<end_of_turn><end_of_turn>\n<end_of_turn>نحن لا نستطيع تحديد مكان وجود"
+],
+[
+"B",
+"{\"thought\": \"shelf A-03\", \"action\": {\"tool_name\": \"add\", \"args\": {\"title\": \"library\", \"args\": {\"shelf\": \"A-03\"}}}<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>.\n<end_of_turn>\n<end_of_turn>\n<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>.<end_of_turn><end_of_turn>.\n<end_of_turn><end_of_turn>.\n<end_of_turn><end_of_turn>.\n<end_of_turn>.\n<end_of_turn>.\n<end_of_turn>.\n<end_of_turn>.\n<end_of_turn>.\n<end_of_turn>.\n"
+],
+[
+"A",
+"{\"thought\": \"Hamlet is in the \"FindBook\" tool.\", \"action\": {\"tool_name\": \"get_weather\", \"args\": {\"city\": \"Hamlet\"}}\n{\"thought\": \"Hamlet is in the \"GetWeather\" tool.\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"Hamlet\", \"args\": {\"city\": \"Hamlet\"}}}}\n{\"thought\": \"Hamlet is in the \"find_book\" tool.\", \"action\": {\"tool_name\": \"add\","
+],
+[
+"B",
+"{\"thought\": \"shelf D-07\", \"action\": {\"tool_name\": \"add\", \"args\": {\"title\": \"shelf\", \"args\": {\"D-07\": \"shelf\"}}}\n<end_of_turn>"
+],
+[
+"C",
+"{\"thought\": \"Why\", \"action\": {\"add\": {\"properties\": {\"name\": \"hello\", \"type\": \"string\"}, \"args_schema\": {\"properties\": {\"name\": {\"title\": \"Class\", \"type\": \"string\"}}, \"args\": {\"hello\": {\"title\": \"Class\", \"type\": \"string\"}}}}, \"thought\": \"Why\", \"action\": {\"find_book\": {\"properties\": {\"title\": \"hello\", \"type\": \"string\"}, \"args_schema\": {\"properties\": {\"title"
+],
+[
+"C",
+"{\"thought\": \"I am a helpful assistant designed to provide concise and factual responses.\", \"action\": {\"final_answer\": \"I am a helpful assistant designed to provide concise and factual responses.\"}}<end_of_turn><end_of_turn> ইউএন<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>"
+],
+[
+"C",
+"{\"thought\": \"What is the capital of France?\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"Capital of France\", \"type\": \"string\", \"city\": \"France\"}, \"title\": \"GetCapitalArgs\", \"type\": \"object\"}}<end_of_turn> शिल्लक\n<end_of_turn>```json\n{\"thought\": \"What is the capital of France?\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"Capital of France\", \"type\": \"string\","
+],
+[
+"C",
+"{\"thought\": \"why\", \"action\": {\"tip\": \"Practice coding exercises regularly.\"}}\n<end_of_turn><end_of_turn>tained<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>.<end_of_turn><end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>.<end_of_turn>"
+]
+]

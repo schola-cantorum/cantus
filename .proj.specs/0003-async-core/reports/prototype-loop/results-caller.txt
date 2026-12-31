@@ -1,0 +1,59 @@
+#### arun_cancel
+ 3.11 KeyboardInterrupt, Tool at step 30
+#### arun_pool
+ 0.01 arun, 20 deep: bottom
+#### arun_side_by_side
+ 2.01 40 sync Tools of 0.5 s took 2.0 s, threads 13
+#### async_blocks_forever
+ 2.71 KeyboardInterrupt
+ 2.71 next run(): ok
+#### async_seam_calls_run
+ 0.00 RuntimeError: run() was called on cantus's own event loop; use `await agent.arun(...)` here
+#### async_tool
+ 0.11 async Tool that awaits: another run() waited 0.0 s
+ 2.01 async Tool that blocks: another run() waited 0.9 s
+#### async_tool_exits
+ 0.00 raised SystemExit
+ 0.21 loop thread alive: True
+ 0.21 next run(): ok
+#### cancel_while_sync
+ 2.00 timeout seen by the run - run() came back only now
+#### ctrl_c_under_asyncio_run_in_tool
+ 2.09 raised KeyboardInterrupt Tool at step 20 of 20
+#### gather_two_sync
+ 1.01 two 0.5 s calls together took 1.0 s
+#### own_task_exits
+ 0.20 run went on
+ 0.20 next run(): ok
+Task exception was never retrieved
+future: <Task finished name='Task-2' coro=<c.<locals>.x() done, defined at ./child2.py:75> exception=S
+    try: loop.run_forever(); return
+    handle._run()
+SystemExit: 3
+#### system_exit
+ 0.00 raised SystemExit
+#### tool_calls_run
+ 0.00 inner work ran on MainThread
+#### tool_swallows_ctrl_c
+ 0.51 run() returned: swallowed
+#### two_threads
+ 0.52 each on its own thread: {'two': {'two'}, 'one': {'one'}} (5 x 0.1 s each, side by side)
+
+######## under arun(): a daemon thread per call (daemon) against asyncio.to_thread (thread)
+#### daemon-arun_cancel.txt
+ 1.01 KeyboardInterrupt, Tool at step 9
+[exit 0]
+#### daemon-arun_pool.txt
+ 0.01 arun, 20 deep: bottom
+[exit 0]
+#### daemon-arun_side_by_side.txt
+ 0.51 40 sync Tools of 0.5 s took 0.5 s, threads 1
+[exit 0]
+#### daemon-arun_stuck_tools.txt
+ 0.10 14th call answered: ok after 0.00 s
+ 0.10 end of main code
+[exit 0]
+#### thread-arun_stuck_tools.txt
+ 2.10 14th call: no answer in 2 s
+ 8.01 HANGS
+[exit 3]

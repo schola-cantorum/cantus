@@ -86,3 +86,14 @@ for this loop.
   CHANGELOG entry and a migration guide.
 - `Agent`'s constructor grows one optional argument per seam. Every seam argument is optional, so
   `Agent(model=..., tools=[...])` (ADR-0017) stays the first thing students write.
+
+## Amendment (2026-12-31): loop steps, prompt assembly, `RunEnd`, delivery
+
+Settled at the stage 1 of 2026-12-05 and by the user on 2026-12-31, when epic `0003-async-core` was split (ADR-0017, amendment of that day):
+
+- The parts of the loop are called **loop steps** (`CONTEXT.md`); "stage" under Consequences means a loop step, since "stage" names the delivery pipeline's stages.
+- Splitting the loop does not wait for the async core. Epic `0007-loop-that-works` delivers the first seam, prompt assembly, on today's synchronous loop: `Agent(..., prompt_assembler=...)`, Protocol `PromptAssembler`, default `DefaultPromptAssembler`, input one `PromptContext` object, output `list[Message]`.
+  Its methods are synchronous there; `0003-async-core` adds asynchronous ones.
+- Its default states the answer format that the parser accepts (user, 2026-12-31). The wording is that epic's.
+- `RunEnd` also fires when a Tool's `max_retries` budget is used up, which ends the run with a terminal observation.
+- "Must run the full agent loop with 4-bit Gemma E2B on a Colab T4" stays the aim and is deferred with Colab (user, 2026-12-27; OQ-015). Until then no default is called verified there.

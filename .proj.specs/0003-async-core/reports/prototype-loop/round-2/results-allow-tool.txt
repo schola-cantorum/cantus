@@ -1,0 +1,68 @@
+#### Python 3.12
+no check                                     run  Tool ran: True  deleted
+True                                         run  Tool ran: True  deleted
+False                                        run  Tool ran: False not allowed
+async, False                                 run  Tool ran: False not allowed
+forgotten return                             run  Tool ran: False TypeError: Mine.allow_tool() must return True or False, got NoneType. Did you forget "return" or "await"?
+'yes'                                        run  Tool ran: False TypeError: Mine.allow_tool() must return True or False, got str. Did you forget "return" or "await"?
+1                                            run  Tool ran: False TypeError: Mine.allow_tool() must return True or False, got int. Did you forget "return" or "await"?
+raises                                       run  Tool ran: False allow_tool ZeroDivisionError: division by zero
+async, forgotten await inside                run  Tool ran: False TypeError: Mine.allow_tool() must return True or False, got coroutine. Did you forget "return" or "await"?
+changes args                                 run  Tool ran: True  deleted
+     the Tool got [('a', [1])]
+sqlite3 of the main thread                   run  Tool ran: True  deleted
+no check                                     arun Tool ran: True  deleted
+True                                         arun Tool ran: True  deleted
+False                                        arun Tool ran: False not allowed
+async, False                                 arun Tool ran: False not allowed
+forgotten return                             arun Tool ran: False TypeError: Mine.allow_tool() must return True or False, got NoneType. Did you forget "return" or "await"?
+'yes'                                        arun Tool ran: False TypeError: Mine.allow_tool() must return True or False, got str. Did you forget "return" or "await"?
+1                                            arun Tool ran: False TypeError: Mine.allow_tool() must return True or False, got int. Did you forget "return" or "await"?
+raises                                       arun Tool ran: False allow_tool ZeroDivisionError: division by zero
+async, forgotten await inside                arun Tool ran: False TypeError: Mine.allow_tool() must return True or False, got coroutine. Did you forget "return" or "await"?
+changes args                                 arun Tool ran: True  deleted
+     the Tool got [('a', [1])]
+sqlite3 of the main thread                   arun Tool ran: False allow_tool ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 8382731008 a
+one parameter too few                        run  Tool ran: False TypeError: Mine.allow_tool has to take (self, tool_name, args)
+a bool instead of a method                   run  Tool ran: False TypeError: Mine.allow_tool has to be a method: def allow_tool(self, tool_name, args)
+staticmethod                                 run  Tool ran: False TypeError: Mine.allow_tool has to be a method: def allow_tool(self, tool_name, args)
+def child of an async parent                 run  Tool ran: False TypeError: C: when several classes define allow_tool, each has to be a "def"; a forgotten await would count as yes
+async mixin before a def                     run  Tool ran: False TypeError: C: when several classes define allow_tool, each has to be a "def"; a forgotten await would count as yes
+async mixin alone                            run  Tool ran: False not allowed
+def child asks its def parent                run  Tool ran: False not allowed
+arun() cancelled while the check waits, then yes: Tool ran: False
+run() interrupted while the check waits, then yes: Tool ran: False
+#### Python 3.13
+no check                                     run  Tool ran: True  deleted
+True                                         run  Tool ran: True  deleted
+False                                        run  Tool ran: False not allowed
+async, False                                 run  Tool ran: False not allowed
+forgotten return                             run  Tool ran: False TypeError: Mine.allow_tool() must return True or False, got NoneType. Did you forget "return" or "await"?
+'yes'                                        run  Tool ran: False TypeError: Mine.allow_tool() must return True or False, got str. Did you forget "return" or "await"?
+1                                            run  Tool ran: False TypeError: Mine.allow_tool() must return True or False, got int. Did you forget "return" or "await"?
+raises                                       run  Tool ran: False allow_tool ZeroDivisionError: division by zero
+async, forgotten await inside                run  Tool ran: False TypeError: Mine.allow_tool() must return True or False, got coroutine. Did you forget "return" or "await"?
+changes args                                 run  Tool ran: True  deleted
+     the Tool got [('a', [1])]
+sqlite3 of the main thread                   run  Tool ran: True  deleted
+no check                                     arun Tool ran: True  deleted
+True                                         arun Tool ran: True  deleted
+False                                        arun Tool ran: False not allowed
+async, False                                 arun Tool ran: False not allowed
+forgotten return                             arun Tool ran: False TypeError: Mine.allow_tool() must return True or False, got NoneType. Did you forget "return" or "await"?
+'yes'                                        arun Tool ran: False TypeError: Mine.allow_tool() must return True or False, got str. Did you forget "return" or "await"?
+1                                            arun Tool ran: False TypeError: Mine.allow_tool() must return True or False, got int. Did you forget "return" or "await"?
+raises                                       arun Tool ran: False allow_tool ZeroDivisionError: division by zero
+async, forgotten await inside                arun Tool ran: False TypeError: Mine.allow_tool() must return True or False, got coroutine. Did you forget "return" or "await"?
+changes args                                 arun Tool ran: True  deleted
+     the Tool got [('a', [1])]
+sqlite3 of the main thread                   arun Tool ran: False allow_tool ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 8382731008 a
+one parameter too few                        run  Tool ran: False TypeError: Mine.allow_tool has to take (self, tool_name, args)
+a bool instead of a method                   run  Tool ran: False TypeError: Mine.allow_tool has to be a method: def allow_tool(self, tool_name, args)
+staticmethod                                 run  Tool ran: False TypeError: Mine.allow_tool has to be a method: def allow_tool(self, tool_name, args)
+def child of an async parent                 run  Tool ran: False TypeError: C: when several classes define allow_tool, each has to be a "def"; a forgotten await would count as yes
+async mixin before a def                     run  Tool ran: False TypeError: C: when several classes define allow_tool, each has to be a "def"; a forgotten await would count as yes
+async mixin alone                            run  Tool ran: False not allowed
+def child asks its def parent                run  Tool ran: False not allowed
+arun() cancelled while the check waits, then yes: Tool ran: False
+run() interrupted while the check waits, then yes: Tool ran: False

@@ -1,0 +1,227 @@
+#### ctrl_c_tool, Python 3.12
+ 0.51 raised KeyboardInterrupt  | cause: NoneType
+ 1.52 log grew in 1 s by 0
+ 1.52 next run(): ok
+[exit 0]
+#### ctrl_c_twice_blocked, Python 3.12
+ 1.01 raised KeyboardInterrupt  | cause: NoneType
+ 1.22 next run(): ok
+[exit 0]
+#### ctrl_c_asyncio_run, Python 3.12
+ 1.06 raised KeyboardInterrupt  | cause: NoneType
+ 2.07 log grew in 1 s by 0
+ 2.07 next run(): ok
+[exit 0]
+#### swallows_cancel, Python 3.12
+ 2.51 raised KeyboardInterrupt  | cause: NoneType
+ 6.51 ['cleaned']
+[exit 0]
+#### inner_run_in_thread, Python 3.12
+ 0.50 raised KeyboardInterrupt  | cause: NoneType
+ 1.51 log grew in 1 s by 1
+ 1.51 next run(): ok
+[exit 0]
+#### cancel_arun_with_inner_run, Python 3.12
+ 0.50 CancelledError
+ 1.50 inner went on by 1
+[exit 0]
+#### tool_asyncio_run_arun, Python 3.12
+ 0.00 Tool with asyncio.run(arun()): cantus-call
+[exit 0]
+#### nested_arun_on_loop, Python 3.12
+ 0.00 arun() awaited in an async Tool: MainThread
+[exit 0]
+#### exit_async, Python 3.12
+ 0.00 raised SystemExit 3 | cause: NoneType
+ 0.00 next run(): ok
+[exit 0]
+#### exit_own_task, Python 3.12
+ 0.00 raised RunCancelled The run was cancelled from inside | cause: SystemExit
+ 0.00 next run(): ok
+[exit 0]
+#### exit_other_run, Python 3.12
+ 0.21 raised SystemExit 3 | cause: NoneType
+ 0.21 a run() in another thread: ['RunCancelled']
+[exit 0]
+#### exit_sync, Python 3.12
+ 0.00 raised SystemExit 3 | cause: NoneType
+ 0.00 next run(): ok
+[exit 0]
+#### exit_arun_sync, Python 3.12
+ 0.00 raised SystemExit 3 | cause: NoneType
+[exit 0]
+#### stopiter, Python 3.12
+ 0.00 sync: (False, StopIteration())
+ 0.00 raised RuntimeError synchronous code raised StopIteration | cause: StopIteration
+[exit 0]
+#### deep, Python 3.12
+ 0.00 20 deep, run: cantus-loop
+ 0.00 20 deep, arun: cantus-loop
+[exit 0]
+#### fork, Python 3.12
+ 0.00 child ok
+[exit 0]
+#### cost, Python 3.12
+ 0.04 0.08 ms per run() with one call, threads 3
+[exit 0]
+#### early_ctrl_c, Python 3.12
+ 6.00 648 interrupts near the start, 0 times the work still ran to its end after KeyboardInterrupt
+ 6.00 next run(): ok
+[exit 0]
+#### ctrl_c_tool, Python 3.13
+ 0.51 raised KeyboardInterrupt  | cause: NoneType
+ 1.52 log grew in 1 s by 0
+ 1.52 next run(): ok
+[exit 0]
+#### ctrl_c_twice_blocked, Python 3.13
+ 1.01 raised KeyboardInterrupt  | cause: NoneType
+ 1.22 next run(): ok
+[exit 0]
+#### ctrl_c_asyncio_run, Python 3.13
+ 1.05 raised KeyboardInterrupt  | cause: NoneType
+ 2.06 log grew in 1 s by 0
+ 2.06 next run(): ok
+[exit 0]
+#### swallows_cancel, Python 3.13
+ 2.51 raised KeyboardInterrupt  | cause: NoneType
+ 6.52 ['cleaned']
+[exit 0]
+#### inner_run_in_thread, Python 3.13
+ 0.51 raised KeyboardInterrupt  | cause: NoneType
+ 1.52 log grew in 1 s by 1
+ 1.52 next run(): ok
+[exit 0]
+#### cancel_arun_with_inner_run, Python 3.13
+ 0.50 CancelledError
+ 1.50 inner went on by 1
+[exit 0]
+#### tool_asyncio_run_arun, Python 3.13
+ 0.00 Tool with asyncio.run(arun()): cantus-call
+[exit 0]
+#### nested_arun_on_loop, Python 3.13
+ 0.00 arun() awaited in an async Tool: MainThread
+[exit 0]
+#### exit_async, Python 3.13
+ 0.00 raised SystemExit 3 | cause: NoneType
+ 0.00 next run(): ok
+[exit 0]
+#### exit_own_task, Python 3.13
+ 0.00 raised RunCancelled The run was cancelled from inside | cause: SystemExit
+ 0.00 next run(): ok
+[exit 0]
+#### exit_other_run, Python 3.13
+ 0.21 raised SystemExit 3 | cause: NoneType
+ 0.21 a run() in another thread: ['RunCancelled']
+[exit 0]
+#### exit_sync, Python 3.13
+ 0.00 raised SystemExit 3 | cause: NoneType
+ 0.00 next run(): ok
+[exit 0]
+#### exit_arun_sync, Python 3.13
+ 0.00 raised SystemExit 3 | cause: NoneType
+[exit 0]
+#### stopiter, Python 3.13
+ 0.00 sync: (False, StopIteration())
+ 0.00 raised RuntimeError synchronous code raised StopIteration | cause: StopIteration
+[exit 0]
+#### deep, Python 3.13
+ 0.00 20 deep, run: cantus-loop
+ 0.00 20 deep, arun: cantus-loop
+[exit 0]
+#### fork, Python 3.13
+ 0.00 child ok
+[exit 0]
+#### cost, Python 3.13
+ 0.04 0.09 ms per run() with one call, threads 3
+[exit 0]
+#### early_ctrl_c, Python 3.13
+ 6.01 653 interrupts near the start, 0 times the work still ran to its end after KeyboardInterrupt
+ 6.01 next run(): ok
+[exit 0]
+#### ctrl_c_tool, Python 3.14
+ 0.51 raised KeyboardInterrupt  | cause: NoneType
+ 1.52 log grew in 1 s by 0
+ 1.52 next run(): ok
+[exit 0]
+#### ctrl_c_twice_blocked, Python 3.14
+ 1.01 raised KeyboardInterrupt  | cause: NoneType
+ 1.22 next run(): ok
+[exit 0]
+#### ctrl_c_asyncio_run, Python 3.14
+ 1.06 raised KeyboardInterrupt  | cause: NoneType
+ 2.06 log grew in 1 s by 0
+ 2.06 next run(): ok
+[exit 0]
+#### swallows_cancel, Python 3.14
+ 2.51 raised KeyboardInterrupt  | cause: NoneType
+ 6.52 ['cleaned']
+[exit 0]
+#### inner_run_in_thread, Python 3.14
+ 0.51 raised KeyboardInterrupt  | cause: NoneType
+ 1.51 log grew in 1 s by 1
+ 1.51 next run(): ok
+[exit 0]
+#### cancel_arun_with_inner_run, Python 3.14
+ 0.50 CancelledError
+ 1.50 inner went on by 1
+[exit 0]
+#### tool_asyncio_run_arun, Python 3.14
+ 0.00 Tool with asyncio.run(arun()): cantus-call
+[exit 0]
+#### nested_arun_on_loop, Python 3.14
+ 0.00 arun() awaited in an async Tool: MainThread
+[exit 0]
+#### exit_async, Python 3.14
+ 0.00 raised SystemExit 3 | cause: NoneType
+ 0.00 next run(): ok
+[exit 0]
+#### exit_own_task, Python 3.14
+ 0.00 raised RunCancelled The run was cancelled from inside | cause: SystemExit
+ 0.00 next run(): ok
+[exit 0]
+#### exit_other_run, Python 3.14
+ 0.21 raised SystemExit 3 | cause: NoneType
+ 0.21 a run() in another thread: ['RunCancelled']
+[exit 0]
+#### exit_sync, Python 3.14
+ 0.00 raised SystemExit 3 | cause: NoneType
+ 0.00 next run(): ok
+[exit 0]
+#### exit_arun_sync, Python 3.14
+ 0.00 raised SystemExit 3 | cause: NoneType
+[exit 0]
+#### stopiter, Python 3.14
+ 0.00 sync: (False, StopIteration())
+ 0.00 raised RuntimeError synchronous code raised StopIteration | cause: StopIteration
+[exit 0]
+#### deep, Python 3.14
+ 0.00 20 deep, run: cantus-loop
+ 0.01 20 deep, arun: cantus-loop
+[exit 0]
+#### fork, Python 3.14
+ 0.00 child ok
+[exit 0]
+#### cost, Python 3.14
+ 0.04 0.09 ms per run() with one call, threads 3
+[exit 0]
+#### early_ctrl_c, Python 3.14
+ 6.00 657 interrupts near the start, 0 times the work still ran to its end after KeyboardInterrupt
+ 6.00 next run(): ok
+[exit 0]
+#### values.py, Python 3.12 and 3.14
+c->f       first 212.0, hook returns the same: 212.0
+Json       first [1, 2], hook returns the same: [1, 2]
+Base64Str  first 'hello', hook returns the same: 'hello'
+{'book': 'Book', 'p': 'P', 'b': 'Book', 'l': 'list', 'n': 'int'} Book
+changes n to '7'   7 Book(title='Dune', copies=1)
+changes n to 'x'   ValidationError 1 validation error for Args
+a dict for book    3 Book(title='New', copies=1)
+leaves out n       ValueError missing: ['n']
+raw arguments after the Tool changed its own: {'a': [1], 'd': {'k': [1]}, 'l': [1]}
+#### locks.py, Python 3.13
+two arun(), most at once: 1
+run() beside arun(), most at once: 1
+critic that asks its own model: inner | inner
+run() on the user's loop while the model is busy: short
+   (warning: waiting for the model)
+cancelling the call that waits: after 0.00 s
