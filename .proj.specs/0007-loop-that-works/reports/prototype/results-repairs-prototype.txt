@@ -13,14 +13,23 @@
 == hooks that change little
 ["ToolObservation('/safe')"]
 ["ToolObservation('212.0 [1]')"]
-## the Tool gets objects behind each hook
+== a Tool with a hook, case by case (round 2)
+alias ['ToolObservation("{\'path\': \'/safe\'}")']
+defaultdict ["ToolObservation('saved')"] 1
+shelve ["ToolObservation('saved')"] 1
+list subclass ["ToolObservation('saved')"] 1
+empty list ["ToolObservation('saved')"] 1
+["ToolObservation('found')"] password in a prompt: False
+post_hook, [t] ["ValidationErrorObservation('blocked')"]
+the recipe of patterns.md ['ToolObservation("title=\'Dune\' isbn=\'9780441013593\'")']
+## the Tool gets what each hook returns, unread
 none ['ToolObservation("Target(path=\'/etc\', force=False, admin=None)")']
-unchanged ['ToolObservation("Target(path=\'/etc\', force=False, admin=None)")']
-in_place ['ToolObservation("Target(path=\'/safe\', force=False, admin=None)")']
-new_dict ['ToolObservation("Target(path=\'/n\', force=False, admin=None)")']
+unchanged ['ToolObservation("{\'path\': \'/etc\', \'force\': False, \'admin\': None}")']
+in_place ['ToolObservation("{\'path\': \'/safe\', \'force\': False, \'admin\': None}")']
+new_dict ['ToolObservation("{\'path\': \'/n\'}")']
 instance ['ToolObservation("Target(path=\'/i\', force=False, admin=None)")']
 left_out ['ToolObservation("Target(path=\'d\', force=False, admin=None)")']
-changed to '7': ["ToolObservation('7')"] | to 'x': ["ToolArgumentsErrorObservation('args validation failed after pre_hook: ValidationError: 1 validation error for NumArgs\\nn\\n  Input should be a v')"]
+changed to '7': ['ToolObservation("\'7\'")'] | to 'x': ['ToolObservation("\'x\'")']
 ## one Tool, by an agent and called with plain data
 ["ToolObservation('a')"] a
 ## _build_prompt replaced later; called
@@ -36,22 +45,28 @@ a hook called action_parse opens a line: False
 ## async def, before anything runs
 Tool ['ToolErrorObservation(\'TypeError: the Tool \\\'at\\\' is "async def", which cantus does not run yet. Write it with "def".\')'] []
 async generator ['ToolErrorObservation(\'TypeError: the Tool \\\'gen\\\' is "async def", which cantus does not run yet. Write it with "def".\')']
-def that returns a coroutine ['ToolErrorObservation(\'TypeError: the Tool \\\'back\\\' returned a coroutine, which cantus does not run yet. Write it with "def".\')']
+def that returns a coroutine ['ToolErrorObservation("TypeError: the Tool \'back\' returned something to await (coroutine), which cantus does not do yet. Write it wit")']
 @validator async ['ToolErrorObservation(\'TypeError: the post_hook of \\\'num2\\\' is "async def", which cantus does not run yet. Write it with "def".\')'] []
 ## generate: patched, no str
 the patched one is used: True | provider asked: 0
 afterwards the provider: 1
 NoneType RAISED TypeError: Script.generate() must return a str, got NoneType
 bytes RAISED TypeError: Script.generate() must return a str, got bytes
+## round 2, only 0.8.0
+the two names in the other order: ["ToolObservation('ran')"] ["ToolErrorObservation('not allowed')"]
+query a dict: ['FinalAnswerAction'] {"q": 1}
+a cycle in the arguments: ToolArgumentsErrorObservation('args validation failed: RecursionError: maximum recursion depth excee
+set of a model: ["ToolObservation('{Fz(x=1)}')"]
+a hook added to a Tool for objects: ['ToolErrorObservation("AttributeError: \'dict\' object has no attribute \'path\'")']
 ## only 0.8.0
 [debug] registered Rm 'Rm'
 [debug] spec={"name": "Rm", "description": "Rm.", "args_schema": {"properties": {"path": {"title": "Path", "type": "string"}, "force": {"default": true, "title": "Force", "type": "boolean"}}, "required": ["path"], "title": "RmArgs", "type": "object"}}
-  the check sees {'force': True, 'path': '/x'}
-[debug] Rm thought='' args=[]/{"force": true, "path": "/x"} result="/x True"
+  the check sees {'path': '/x', 'force': True}
+[debug] Rm thought='' args=[]/{"path": "/x"} result="/x True"
 [debug] registered Rm 'Rm'
 [debug] spec={"name": "Rm", "description": "Rm.", "args_schema": {"properties": {"path": {"title": "Path", "type": "string"}, "force": {"default": true, "title": "Force", "type": "boolean"}}, "required": ["path"], "title": "RmArgs", "type": "object"}}
   the check sees {'path': '/other', 'force': True}
-[debug] Rm thought='' args=["/other"]/{"force": true} result="/other True"
-a default that a hook leaves out is shared by two calls: False [1, 2]
+[debug] Rm thought='' args=["/other"]/{} result="/other True"
+a default that a hook leaves out is shared by two calls: True [1, 2, 2]
 X.prompt_assembler: pass the assembler to the agent, prompt_assembler=...
 changes args and says no: RAISED TypeError: Both.allow_tool() must not change args; use a pre_hook for that

@@ -1,0 +1,10 @@
+== base
+CallToolAction | CallToolAction tool='a' arg_keys=['n']
+ToolErrorObservation | ToolErrorObservation tool='a'
+MaxIterationsObservation | MaxIterationsObservation
+a value in the answer: False
+== repo
+CallToolAction | CallToolAction tool='a' arg_keys=['n']
+ToolArgumentsErrorObservation | ToolArgumentsErrorObservation tool='a'
+MaxRetriesObservation | MaxRetriesObservation tool='a' failures=1
+a value in the answer: False

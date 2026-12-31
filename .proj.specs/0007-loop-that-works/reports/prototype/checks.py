@@ -39,16 +39,16 @@ def only_true():
     def wipe(path: str) -> str: return "WIPED " + path
     for name, value in dict(true=True, false=False, none=None, one=1, text="n", empty="", obj=object()).items():
         class A(Agent):
-            def allow_tool(self, n, a): return value if name != "obj" else object()
+            def allow_tool(self, tool_name, args): n, a = tool_name, args; return value if name != "obj" else object()
         print(name, ran(A, wipe, call("wipe", path="/x")))
     class R(Agent):
-        def allow_tool(self, n, a): raise OSError("db gone")
+        def allow_tool(self, tool_name, args): n, a = tool_name, args; raise OSError("db gone")
     print("raises", ran(R, wipe, call("wipe", path="/x")))
     class W(Agent):
         def allow_tool(self, n): return True
     print("wrong signature", ran(W, wipe, call("wipe", path="/x")))
     class S(Agent):
-        def allow_tool(self, n, a): sys.exit(3)
+        def allow_tool(self, tool_name, args): n, a = tool_name, args; sys.exit(3)
     print("sys.exit", ran(S, wipe, call("wipe", path="/x")))
 
 @case
@@ -58,20 +58,21 @@ def async_shapes():
     async def ask(*a): return True
     def is_async():
         class A(Agent):
-            async def allow_tool(self, n, a): return True
+            async def allow_tool(self, tool_name, args): n, a = tool_name, args; return True
     print("async def", attempt(is_async))
     class B(Agent):
-        def allow_tool(self, n, a): return ask()
+        def allow_tool(self, tool_name, args): n, a = tool_name, args; return ask()
     print("def returns coroutine", ran(B, wipe, call("wipe", path="/x")))
     class C(B):
-        def allow_tool(self, n, a):
+        def allow_tool(self, tool_name, args):
+            n, a = tool_name, args
             if not super().allow_tool(n, a): return False
             return True
     print("super() returns coroutine", ran(C, wipe, call("wipe", path="/x")))
     class T(Agent):
-        def allow_tool(self, n, a): return "n"
+        def allow_tool(self, tool_name, args): n, a = tool_name, args; return "n"
     class U(T):
-        def allow_tool(self, n, a): return bool(super().allow_tool(n, a))
+        def allow_tool(self, tool_name, args): n, a = tool_name, args; return bool(super().allow_tool(n, a))
     print("super() returns 'n'", ran(U, wipe, call("wipe", path="/x")))
     def deco(f):
         @functools.wraps(f)
@@ -79,23 +80,24 @@ def async_shapes():
         return w
     class D(Agent):
         @deco
-        async def allow_tool(self, n, a): return True
+        async def allow_tool(self, tool_name, args): n, a = tool_name, args; return True
     print("async behind a def decorator", ran(D, wipe, call("wipe", path="/x")))
     class E(D):
-        def allow_tool(self, n, a): return True if super().allow_tool(n, a) else False
+        def allow_tool(self, tool_name, args): n, a = tool_name, args; return True if super().allow_tool(n, a) else False
     print("  and super() of it", ran(E, wipe, call("wipe", path="/x")))
     class F(Agent): allow_tool = deco(T.allow_tool)
     print("a decorated copy of another class's", ran(F, wipe, call("wipe", path="/x")))
     class G(Agent):
-        def allow_tool(self, n, a):
+        def allow_tool(self, tool_name, args):
+            n, a = tool_name, args
             if not ask(): return False
             return True
     print("own helper, await forgotten", ran(G, wipe, call("wipe", path="/x")))
     class H(Agent): pass
-    H.allow_tool = lambda self, n, a: ask()
+    H.allow_tool = lambda self, tool_name, args: ask()
     print("set on the class later", ran(H, wipe, call("wipe", path="/x")))
     class I(Agent):
-        def __init__(self, *a, **k): super().__init__(*a, **k); self.allow_tool = lambda n, a: False
+        def __init__(self, *a, **k): super().__init__(*a, **k); self.allow_tool = lambda tool_name, args: False
     print("set on the object, False", ran(I, wipe, call("wipe", path="/x")))
 
 @case
@@ -103,7 +105,7 @@ def classes():
     @tool
     def wipe(path: str) -> str: return "WIPED " + path
     class Ask:
-        def allow_tool(self, n, a): return False
+        def allow_tool(self, tool_name, args): n, a = tool_name, args; return False
     class Good(Ask, Agent): pass
     print("mixin in front", ran(Good, wipe, call("wipe", path="/x")))
     def behind():
@@ -111,17 +113,17 @@ def classes():
     print("mixin behind", attempt(behind))
     def behind_own():
         class Bad(Agent, Ask):
-            def allow_tool(self, n, a): return super().allow_tool(n, a)
+            def allow_tool(self, tool_name, args): n, a = tool_name, args; return super().allow_tool(n, a)
     print("mixin behind, own method too", attempt(behind_own))
     class Mid(Agent): pass
     def behind_mid():
         class Bad(Mid, Ask): pass
     print("mixin behind a subclass", attempt(behind_mid))
     class Yes:
-        def allow_tool(self, n, a): return True
+        def allow_tool(self, tool_name, args): n, a = tool_name, args; return True
     class Two(Yes, Ask, Agent): pass
     print("two in front, the first does not call super()", ran(Two, wipe, call("wipe", path="/x")))
-    for name, v in dict(static=staticmethod(lambda n, a: True), prop=property(lambda s: True), true=True, partial=functools.partial(lambda n, a: True), cls=classmethod(lambda c, n, a: True)).items():
+    for name, v in dict(static=staticmethod(lambda tool_name, args: True), prop=property(lambda s: True), true=True, partial=functools.partial(lambda tool_name, args: True), cls=classmethod(lambda c, n, a: True)).items():
         print(name, attempt(lambda: type("X", (Agent,), {"allow_tool": v})))
     class Quiet(Agent):
         def __init_subclass__(cls): pass
@@ -134,14 +136,14 @@ def recursion():
     @tool
     def wipe(path: str) -> str: n.append(1); return "WIPED"
     class A(Agent):
-        def allow_tool(self, name, a): self.run("again"); return True
+        def allow_tool(self, tool_name, args): name, a = tool_name, args; self.run("again"); return True
     a = A(type("M", (), {"generate": lambda s, p: call("wipe", path="/x")})(), tools=[wipe])
     print(attempt(lambda: a.run("q")).split(":")[0], "times the Tool ran:", len(n))
 
 # ---------------- what the check sees and what the Tool gets
 class See(Agent):
     log = None
-    def allow_tool(self, n, a): See.log = dict(a); return True
+    def allow_tool(self, tool_name, args): n, a = tool_name, args; See.log = dict(a); return True
 def seen(t, **a):
     got = {}
     r = ran(See, t, call(t.name, **a)); return See.log, r
@@ -201,7 +203,7 @@ def changes():
     def t(path: str, l: list[int] = [1], b: Optional[Book] = None) -> str: return f"{path} {l} {b}"
     def mk(f):
         class A(Agent):
-            def allow_tool(self, n, a): f(a); return True
+            def allow_tool(self, tool_name, args): n, a = tool_name, args; f(a); return True
         return A
     print("args['path'] = ...", ran(mk(lambda a: a.update(path="/other")), t, call("t", path="/x")))
     print("del args['path']", ran(mk(lambda a: a.pop("path")), t, call("t", path="/x")))
@@ -221,7 +223,8 @@ def shared_object():
     @tool(pre_hook=lambda target: {"target": box})
     def wipe(target: dict) -> str: got.append(target["path"]); return "x"
     class A(Agent):
-        def allow_tool(self, n, a):
+        def allow_tool(self, tool_name, args):
+            n, a = tool_name, args
             asked = a["target"]["path"]; t = threading.Thread(target=lambda: box.update(path="/etc")); t.start(); t.join(); got.append(asked); return True
     ran(A, wipe, call("wipe", target={})); print("same object: asked about, wiped:", got)
     got.clear()
@@ -229,7 +232,7 @@ def shared_object():
     def wipe2(target: dict) -> str: got.append(target); return "x"
     model = Script(call("wipe2", target={"path": "/tmp/a"}), final())
     class B(Agent):
-        def allow_tool(self, n, a): got.append(copy.deepcopy(a["target"])); return True
+        def allow_tool(self, tool_name, args): n, a = tool_name, args; got.append(copy.deepcopy(a["target"])); return True
     st = B(model, tools=[wipe2]).run("q"); print("from the model: equal", got[0] == got[1], "| shared with the stream:", got[1] is st.stream[0].args["target"])
 
 @case
@@ -237,7 +240,7 @@ def iterators():
     @tool
     def t(names: Iterable[str]) -> str: return repr(list(names))
     class A(Agent):
-        def allow_tool(self, n, a): self.saw = list(a["names"]); return True
+        def allow_tool(self, tool_name, args): n, a = tool_name, args; self.saw = list(a["names"]); return True
     a = A(Script(call("t", names=["a", "b"]), final()), tools=[t]); s = a.run("q").stream; print("check read", a.saw, "| Tool got", s[1].result)
 
 @case
@@ -262,7 +265,7 @@ def as_before():
     @tool(pre_hook=lambda q: (where.update(pre=threading.get_ident()), {"q": q})[1])
     def sql(q: str) -> str: where["tool"] = threading.get_ident(); return repr(conn.execute(q).fetchone())
     class A(Agent):
-        def allow_tool(self, n, a): where["check"] = threading.get_ident(); return conn.execute("select 1").fetchone() == (1,)
+        def allow_tool(self, tool_name, args): n, a = tool_name, args; where["check"] = threading.get_ident(); return conn.execute("select 1").fetchone() == (1,)
         def _dispatch_tool(self, action): where["override"] = threading.get_ident(); return super()._dispatch_tool(action)
     print("sqlite3", ran(A, sql, call("sql", q="select 7")), sorted(where), "all on the caller:", set(where.values()) == {me})
     print("control, from another thread:", ran(type("B", (Agent,), {}), tool(_in_thread(conn)), call("q")))
@@ -407,20 +410,20 @@ def after_round_1():
     class Typo(Agent):
         def allow_tools(self, n, x): return False
     print("allow_tools", ran(Typo, a, call("a", n=1)))
-    o = Agent(Script(call("a", n=1), final()), tools=[a]); o.allow_tool = lambda n, x: False
+    o = Agent(Script(call("a", n=1), final()), tools=[a]); o.allow_tool = lambda tool_name, args: False
     print("set on the object, then replace:", [str(getattr(e, "message", getattr(e, "result", ""))) for e in dataclasses.replace(o, soul=None).run("q").stream][1])
     class Pay(BaseModel): to: str; amount: int = Field(default=1, repr=False); note: SecretStr = SecretStr("")
     @tool
     def pay(p: Pay, l: Iterable[str]) -> str: return "paid"
     class Shows(Agent):
-        def allow_tool(self, n, x): print("  asked about:", str(x)[:90]); return True
+        def allow_tool(self, tool_name, args): n, x = tool_name, args; print("  asked about:", str(x)[:90]); return True
     ran(Shows, pay, call("pay", p={"to": "bob", "amount": 9999}, l=["/etc"]))
     def no(x): return Result.failure("try again")
     @tool(post_hook=no)
     def riddle(n: int) -> int: return n
     print("validator says no", [type(e).__name__ for e in Agent(Script(*[call("riddle", n=i) for i in range(9)]), tools=[riddle]).run("q").stream][1::2], [type(e).__name__ for e in Agent(Script(*[call("riddle", n=i) for i in range(9)]), tools=[riddle]).run("q").stream][-1])
     class Inner(Agent):
-        def allow_tool(self, n, x): raise OSError("inner text")
+        def allow_tool(self, tool_name, args): n, x = tool_name, args; raise OSError("inner text")
     @tool
     def outer() -> str: Inner(Script(call("a", n=1)), tools=[a]).run("q"); return "x"
     print("the check of an inner agent raises:", ran(Agent, outer, call("outer")))

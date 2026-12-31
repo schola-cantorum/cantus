@@ -24,6 +24,16 @@ c, tok = model(J + "<|im_end|> says the page", own_stops=set()); r = c.chat(U); 
 c, _ = model(J + "<|im_end|>", own_stops=set()); print("stream stops there too:", "".join(c.stream(U)) == J)
 c, tok = model("no end"); r = c.chat(U); print("no end:", r.stop_reason, "tokens:", c._model.i)
 c, _ = model("no end"); r = c.chat(U, max_tokens=8); print("max_tokens=8 in the call:", r.stop_reason, c._model.i)
+for f in (lambda: c.chat(U, verbose=True),):
+    c, _ = model(J + "<|im_end|>")
+    try: print("verbose=True:", type(f()).__name__)
+    except TypeError as e: print("verbose=True: TypeError", str(e)[:90])
+real = mlx_lm.stream_generate; last = []
+def watch(*a, **k):
+    for r in real(*a, **k): last[:] = [r.generation_tokens, r.finish_reason]; yield r
+mlx_lm.stream_generate = watch
+for k in ({}, {"max_tokens": 8}): c, _ = model("no end"); c.chat(U, **k); print("generation_tokens", k, last)
+n = len(tok.encode(J, add_special_tokens=False)); c, _ = model(J + "<|im_end|>", max_tokens=n); print("the text fills the limit:", c.chat(U).stop_reason, last)
 c, _ = model("no end", max_tokens=16); r = c.chat(U); print("max_tokens=16 on the model:", r.stop_reason, c._model.i)
 n = len(tok.encode(J, add_special_tokens=False)); c, _ = model(J + "<|im_end|>", max_tokens=n + 1); r = c.chat(U); print("ends with the last token allowed:", r.stop_reason, r.message.content == J)
 with warnings.catch_warnings(record=True) as w:

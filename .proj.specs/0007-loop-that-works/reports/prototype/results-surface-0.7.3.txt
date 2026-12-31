@@ -1,3 +1,4 @@
+
   script, Ctrl-C: KeyboardInterrupt, stopped early: True | steps after it: 0 | next run: ToolObservation(tool_name='read', result=7) | within 1 s | exit 0
   script, control, no signal: ENDED ToolObservation(tool_name='slow', result='done') 40 | after more than 1 s | exit 0
   terminal, without it
@@ -14,6 +15,8 @@
   sqlite3 in the check               ToolObservation(tool_name='read', result=7)
   step overridden                    (ToolObservation(tool_name='read', result=7), ['own step', 'own step'])
     control: step not overridden     (ToolObservation(tool_name='read', result=7), [])
+  _parse_action overridden           (ToolObservation(tool_name='read', result=7), ['own parse', 'own parse'])
+  step(state) called                 ['CallToolAction', 'FinalAnswerAction', 'ValidationErrorObservation']
   an agent in a Tool                 ToolObservation(tool_name='nested', result=7)
   input() in a Tool                  [asked name?] | ToolObservation(tool_name='ask', result='y')
   Override, answer y                 [asked allow read?] | ToolObservation(tool_name='read', result=7)
@@ -25,3 +28,4 @@
   stop button in a slow Tool         BEGUN | KeyboardInterrupt:  | within 1 s of the signal
     the Tool afterwards              (True, 0)
   next run                           ToolObservation(tool_name='read', result=7)
+  the example, fence, answer n       AssertionError: allow_tool needs cantus-agent 0.8.0 or later

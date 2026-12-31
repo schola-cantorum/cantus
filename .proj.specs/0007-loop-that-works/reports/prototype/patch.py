@@ -112,7 +112,10 @@ class PromptAssembler(Protocol):
 
 
 def _json(value: Any) -> str:
-    return _one_line(json.dumps(value, ensure_ascii=False, default=str))
+    try:
+        return _one_line(json.dumps(value, ensure_ascii=False, default=str))
+    except (TypeError, ValueError, RecursionError):
+        return _one_line(repr(value))
 
 
 class DefaultPromptAssembler:
@@ -121,7 +124,7 @@ class DefaultPromptAssembler:
         system = RULE + "\\n\\nTools:\\n" + "\\n".join(tools)
         if context.soul is not None:
             system = context.soul.to_system_prompt() + "\\n\\n" + system
-        messages = [Message("system", system), Message("user", context.state.query)]
+        messages = [Message("system", system), Message("user", context.state.query if isinstance(context.state.query, str) else _json(context.state.query))]
         before = None
         for event in context.state.stream:
             called, before = isinstance(before, CallToolAction), event
@@ -275,58 +278,26 @@ def _plain_copy(value: Any) -> Any:
     return value
 
 
-def _same(a: Any, b: Any) -> bool:
-    try:
-        return a is b or (type(a) is type(b) and bool(a == b))
-    except Exception:
-        return False
+def _defaults(tool: Any, given: Any) -> dict[str, Any]:
+    """The default values that Python itself fills in: the very objects, for the check to see."""
+    fields = getattr(getattr(tool, "_args_model", None), "model_fields", {})
+    return {k: f.default for k, f in fields.items() if k not in given and not f.is_required()}
 
 
-class _Args:
-    """The arguments of one call, as objects for the Tool and as plain data for its hooks."""
-
-    def __init__(self, tool: Any, raw: dict[str, Any]) -> None:
-        self.model = tool._args_model
-        self.first = self.model(**_plain_copy(raw))
-        self.objects = dict(self.first)
-
-    def plain(self) -> dict[str, Any]:
-        out: dict[str, Any] = self.first.model_dump()
-        return out
-
-    def after(self, given: dict[str, Any], untouched: dict[str, Any]) -> dict[str, Any]:
-        """What the pre_hook returned: unchanged values as objects, changed ones read like the model's."""
-        fields = self.model.model_fields
-        out: dict[str, Any] = {}
-        for k, v in given.items():
-            if k not in fields:
-                out[k] = v
-            elif k in untouched and _same(v, untouched[k]):
-                out[k] = self.objects[k]
-            else:
-                read = self.first.model_copy()
-                self.model.__pydantic_validator__.validate_assignment(read, k, v)
-                new = getattr(read, k) if k not in read.__dict__ else read.__dict__[k]
-                out[k] = v if _same(new, v) else new
-        return {**self.defaults(set(given)), **out}
-
-    def defaults(self, given: set[str]) -> dict[str, Any]:
-        return {k: f.get_default(call_default_factory=True) for k, f in self.model.model_fields.items() if k not in given and not f.is_required()}
-
-    def back(self, args: dict[str, Any], result: Any) -> Any:
-        """A Tool that returns an object it received: hand it on as plain data, as in 0.7.3."""
-        if not (hasattr(result, "model_dump") or dataclasses.is_dataclass(result) or isinstance(result, (list, tuple, set, frozenset, dict))):
-            return result
+def _back(tool: Any, args: dict[str, Any], result: Any) -> Any:
+    """A Tool that returns an object it received: hand it on as plain data, as in 0.7.3."""
+    if hasattr(result, "model_dump") or dataclasses.is_dataclass(result) or isinstance(result, (list, tuple, set, frozenset, dict)):
         for k, v in args.items():
-            if v is result and k in self.model.model_fields:
-                return self.model.model_construct(**{k: v}).model_dump(include={k}, warnings=False)[k]
-        return result
+            if v is result and k in tool._args_model.model_fields:
+                return tool._args_model.model_construct(**{k: v}).model_dump(include={k}, warnings=False)[k]
+    return result
 
 
 def _no_coroutine(value: Any, what: str) -> Any:
-    if inspect.iscoroutine(value):
-        value.close()
-        raise TypeError(f"{what} returned a coroutine, which cantus does not run yet. Write it with \\"def\\".")
+    if inspect.isawaitable(value) or inspect.isasyncgen(value):
+        if inspect.iscoroutine(value):
+            value.close()
+        raise TypeError(f"{what} returned something to await ({type(value).__name__}), which cantus does not do yet. Write it with \\"def\\".")
     return value
 
 
@@ -438,62 +409,56 @@ s = s[:a] + '''        refused = _refuse_async(instance)
         if refused:
             return ToolErrorObservation(tool_name=action.tool_name, message=f"TypeError: {refused}")
 
+        pre_hook, post_hook = getattr(instance, "_pre_hook", None), getattr(instance, "_post_hook", None)
         own = getattr(type(instance), "validate_args", None) is not _VALIDATE or "validate_args" in instance.__dict__
+        objects = pre_hook is None and post_hook is None and not own
         try:
-            if own:
-                call = None
-                args = instance.validate_args(action.args) if hasattr(instance, "validate_args") else action.args
+            if objects:
+                args = dict(instance._args_model(**_plain_copy(action.args)))
             else:
-                call = _Args(instance, action.args)
-                args = call.objects
+                args = instance.validate_args(action.args) if hasattr(instance, "validate_args") else action.args
         except Exception as exc:
             return ToolArgumentsErrorObservation(tool_name=action.tool_name, message=f"args validation failed: {type(exc).__name__}: {exc}")
 
         single: tuple[Any, ...] = ()
-        pre_hook = getattr(instance, "_pre_hook", None)
         if pre_hook is not None:
             if getattr(pre_hook, "_debug_enabled", False):
                 _emit_hook_debug_label("pre_hook", pre_hook, action.tool_name)
             try:
-                given = call.plain() if call else args
-                untouched = call.plain() if call else {}
-                out = _no_coroutine(pre_hook(**given) if isinstance(given, dict) else pre_hook(given), f"the pre_hook of '{action.tool_name}'")
+                out = _no_coroutine(pre_hook(**args) if isinstance(args, dict) else pre_hook(args), f"the pre_hook of '{action.tool_name}'")
             except Exception as exc:
                 return ToolErrorObservation(tool_name=action.tool_name, message=f"pre_hook {type(exc).__name__}: {exc}")
             if isinstance(out, dict):
-                try:
-                    args = call.after(out, untouched) if call else out
-                except Exception as exc:
-                    return ToolArgumentsErrorObservation(tool_name=action.tool_name, message=f"args validation failed after pre_hook: {type(exc).__name__}: {exc}")
+                args = out
             else:
                 single = (out,)
-                name = next(iter(call.model.model_fields), "_pre_hook_value") if call else "_pre_hook_value"
-                args = {name: out, **(call.defaults({name}) if call else {})}
+                args = {}
         if not isinstance(args, dict):
-            return ToolArgumentsErrorObservation(tool_name=action.tool_name, message=f"args validation failed: TypeError: validate_args() must return a dict, got {type(args).__name__}")
+            return ToolErrorObservation(tool_name=action.tool_name, message=f"TypeError: validate_args() must return a dict, got {type(args).__name__}")
+        named = dict(args)
+        if single:
+            names = getattr(getattr(instance, "_args_model", None), "model_fields", {})
+            named = {next(iter(names), "_pre_hook_value"): single[0]}
+        named.update(_defaults(instance, named))
 
-        shown = dict(args)
-        allowed = self.allow_tool(action.tool_name, shown)
+        shown = dict(named)
+        allowed = self.allow_tool(tool_name=action.tool_name, args=shown)
         if allowed is not True and allowed is not False:
             if inspect.iscoroutine(allowed):
                 allowed.close()
             raise TypeError(f"{type(self).__name__}.allow_tool() must return True or False, got {type(allowed).__name__}. Did you forget \\"return\\"?")
-        if shown.keys() != args.keys() or any(shown[k] is not args[k] for k in args):
+        if shown.keys() != named.keys() or any(shown[k] is not named[k] for k in named):
             raise TypeError(f"{type(self).__name__}.allow_tool() must not change args; use a pre_hook for that")
         if allowed is False:
             return ToolErrorObservation(tool_name=action.tool_name, message="not allowed")
 
         try:
-            rest = dict(args)
-            if single:
-                rest.pop(next(iter(rest)))
-            result = _no_coroutine(instance(*single, **rest), f"the Tool '{action.tool_name}'")
+            result = _no_coroutine(instance(*single, **args), f"the Tool '{action.tool_name}'")
         except Exception as exc:
             return ToolErrorObservation(tool_name=action.tool_name, message=f"{type(exc).__name__}: {exc}")
-        if call:
-            result = call.back(args, result)
+        if objects:
+            result = _back(instance, args, result)
 
-        post_hook = getattr(instance, "_post_hook", None)
         if post_hook is not None:
             if getattr(post_hook, "_debug_enabled", False):
                 _emit_hook_debug_label("post_hook", post_hook, action.tool_name)

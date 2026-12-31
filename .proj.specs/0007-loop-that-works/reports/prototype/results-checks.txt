@@ -7,7 +7,7 @@ text RAISED TypeError: A.allow_tool() must return True or False, got str. Did yo
 empty RAISED TypeError: A.allow_tool() must return True or False, got str. Did you forget "return"?
 obj RAISED TypeError: A.allow_tool() must return True or False, got object. Did you forget "return"?
 raises RAISED OSError: db gone
-wrong signature RAISED TypeError: only_true.<locals>.W.allow_tool() takes 2 positional arguments but 3 were given
+wrong signature RAISED TypeError: only_true.<locals>.W.allow_tool() got an unexpected keyword argument 'tool_name'
 sys.exit RAISED SystemExit: 3
 ## async_shapes
 async def RAISED TypeError: A.allow_tool has to be a plain method: def allow_tool(self, tool_name, args)
@@ -38,13 +38,13 @@ RAISED RecursionError times the Tool ran: 0
 {'book': Book(title='A', copies=1), 'l': [1], 'd': {'k': [1]}, 'b2': Book(title='def', copies=1), 'n': 5} | the very objects: True
 a default object is shared by two calls: False
 ## hook_shapes
-hook leaves out a default: check sees {'force': True, 'path': '/safe'} | ["ToolObservation('/safe True')", "FinalAnswerAction('ok')"]
+hook leaves out a default: check sees {'path': '/safe', 'force': True} | ["ToolObservation('/safe True')", "FinalAnswerAction('ok')"]
 hook returns no dict: check sees {'path': '/only', 'force': True} | ["ToolObservation('/only True')", "FinalAnswerAction('ok')"]
 hook leaves out a required one: check sees {'force': False} | ['ToolErrorObservation("TypeError: hook_shapes.<locals>.c() missing 1 required positional argument: \'path\'")', "FinalAnswerAction('ok')"]
 hook adds an unknown name: check sees {'path': '/x', 'extra': 1} | ['ToolErrorObservation("TypeError: hook_shapes.<locals>.d() got an unexpected keyword argument \'extra\'")', "FinalAnswerAction('ok')"]
 hook adds a name, **kwargs: check sees {'path': '/x', 'extra': 1} | ['ToolObservation("/x {\'extra\': 1}")', "FinalAnswerAction('ok')"]
-hook changes the type (not validated): check sees NOT ASKED | ["ToolArgumentsErrorObservation('args validation failed after pre_hook: ValidationError: 1 validation error for FArgs\\npath\\n  Input should be a valid string [type=string_t", "FinalAnswerAction('ok')"]
-hook returns no dict, keyword-only Tool: check sees {'path': ('a', 'b'), 'force': True} | ["ToolErrorObservation('TypeError: hook_shapes.<locals>.g() takes 0 positional arguments but 1 positional argument (and 1 keyword-only argument) were given')", "FinalAnswerAction('ok')"]
+hook changes the type (not validated): check sees {'path': 7} | ["ToolObservation('7')", "FinalAnswerAction('ok')"]
+hook returns no dict, keyword-only Tool: check sees {'path': ('a', 'b'), 'force': True} | ["ToolErrorObservation('TypeError: hook_shapes.<locals>.g() takes 0 positional arguments but 1 was given')", "FinalAnswerAction('ok')"]
 hook returns None, Tool without parameters: check sees {'_pre_hook_value': None} | ["ToolErrorObservation('TypeError: hook_shapes.<locals>.h() takes 0 positional arguments but 1 was given')", "FinalAnswerAction('ok')"]
 Tool without parameters: check sees {} | ["ToolObservation('i')", "FinalAnswerAction('ok')"]
 imported Tool: check sees {'path': '/x', 'deep': {'a': 1}} | ["ToolObservation({'path': '/x', 'deep': {'a': 1}})", "FinalAnswerAction('ok')"]

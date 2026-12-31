@@ -8,7 +8,7 @@ as it is
   hasattr(t, 'get') and ...    PermissionError: blocked
   t['path'] == ...             PermissionError: blocked
   in t.values()                PermissionError: blocked
-with target = Target.model_validate(target).model_dump() in front
+with target = TypeAdapter(Target).dump_python(target, warnings=False) in front
   target in BANNED             PermissionError: blocked
   target == {...}              PermissionError: blocked
   isinstance(t, dict) and ...  PermissionError: blocked
@@ -17,6 +17,18 @@ with target = Target.model_validate(target).model_dump() in front
   hasattr(t, 'get') and ...    PermissionError: blocked
   t['path'] == ...             PermissionError: blocked
   in t.values()                PermissionError: blocked
+the two lines on other types: what the Tool then holds
+  dataclass          to a dict     {'x': 1}
+  dataclass          to an object  P(x=1)
+  list[Target]       to a dict     [{'path': '/a', 'force': False}]
+  list[Target]       to an object  [Target(path='/a', force=False)]
+  Optional, None     to a dict     None
+  Optional, None     to an object  None
+  dict[str, Target]  to a dict     {'k': {'path': '/a', 'force': False}}
+  dict[str, Target]  to an object  {'k': Target(path='/a', force=False)}
+  alias              to a dict     {'path': '/a'}
+  alias              to an object  A(path='/')
+the same guards in allow_tool
 
 prototype
 as it is
@@ -28,7 +40,7 @@ as it is
   hasattr(t, 'get') and ...    WIPED
   t['path'] == ...             TypeError: 'Target' object is not subscriptable
   in t.values()                AttributeError: 'Target' object has no attribute 'values'
-with target = Target.model_validate(target).model_dump() in front
+with target = TypeAdapter(Target).dump_python(target, warnings=False) in front
   target in BANNED             PermissionError: blocked
   target == {...}              PermissionError: blocked
   isinstance(t, dict) and ...  PermissionError: blocked
@@ -37,3 +49,31 @@ with target = Target.model_validate(target).model_dump() in front
   hasattr(t, 'get') and ...    PermissionError: blocked
   t['path'] == ...             PermissionError: blocked
   in t.values()                PermissionError: blocked
+the two lines on other types: what the Tool then holds
+  dataclass          to a dict     {'x': 1}
+  dataclass          to an object  P(x=1)
+  list[Target]       to a dict     [{'path': '/a', 'force': False}]
+  list[Target]       to an object  [Target(path='/a', force=False)]
+  Optional, None     to a dict     None
+  Optional, None     to an object  None
+  dict[str, Target]  to a dict     {'k': {'path': '/a', 'force': False}}
+  dict[str, Target]  to an object  {'k': Target(path='/a', force=False)}
+  alias              to a dict     {'path': '/a'}
+  alias              to an object  A(path='/a')
+the same guards in allow_tool
+  args['target']               target in BANNED             WIPED
+  args['target']               target == {...}              WIPED
+  args['target']               isinstance(t, dict) and ...  WIPED
+  args['target']               "'path': '/etc'" in str(t)   WIPED
+  args['target']               'path' in t and ...          WIPED
+  args['target']               hasattr(t, 'get') and ...    WIPED
+  args['target']               t['path'] == ...             out of run(): TypeError
+  args['target']               in t.values()                out of run(): AttributeError
+  args['target'].model_dump()  target in BANNED             not allowed
+  args['target'].model_dump()  target == {...}              not allowed
+  args['target'].model_dump()  isinstance(t, dict) and ...  not allowed
+  args['target'].model_dump()  "'path': '/etc'" in str(t)   not allowed
+  args['target'].model_dump()  'path' in t and ...          not allowed
+  args['target'].model_dump()  hasattr(t, 'get') and ...    not allowed
+  args['target'].model_dump()  t['path'] == ...             not allowed
+  args['target'].model_dump()  in t.values()                not allowed
