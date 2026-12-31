@@ -1,4 +1,4 @@
-On 59fb13fca9db5ebfcb35311609a096e1a72a41f1, macOS, Python 3.12.12, 2026-12-31: build_twice.py in two fresh clones. First run:
+On 3a76edcb286f1548f57d621f6ff53c5eb823b118, macOS, Python 3.12.12, 2026-12-31: build_twice.py in two fresh clones. First run:
 
 Install the listed build tools: status 0
     Installing collected packages: urllib3, setuptools, rfc3986, pyproject-hooks, pygments, pycparser, packaging, nh3, more-itertools, mdurl, jeepney, jaraco-context, idna, docutils, charset-normalizer, certifi, wheel, requests, readme-renderer, markdown-it-py, jaraco-functools, jaraco-classes, id, cffi, build, rich, requests-toolbelt, keyring, cryptography, twine, secretstorage
@@ -12,14 +12,16 @@ Verify metadata with twine check --strict: status 0
     Checking dist/cantus_agent-0.7.3-py3-none-any.whl: PASSED
     Checking dist/cantus_agent-0.7.3.tar.gz: PASSED
 Note the hashes of the files: status 0
-    e74b0050c4672bd2b97082b10e57c6e616742e31ab48a42b72b4109aaa4d684d  cantus_agent-0.7.3-py3-none-any.whl
-    e1ff57c97dfa84f4df4d5284475d218b5a98e8b79d6dd6f577c1a95657b54a97  cantus_agent-0.7.3.tar.gz
+    e290ac6b3833957c575e57e3eaaa0a0f6663d54ec5210d649104f7680b036da8  ./cantus_agent-0.7.3-py3-none-any.whl
+    e0aa445c5b35295da81b2b7d3b933624bc10c783bc2076333980b32df5a2ec59  ./cantus_agent-0.7.3.tar.gz
     END_OF_SUMS
 Compare them with the hashes from the build: status 0
-    cantus_agent-0.7.3-py3-none-any.whl: OK
-    cantus_agent-0.7.3.tar.gz: OK
+    ./cantus_agent-0.7.3-py3-none-any.whl: OK
+    ./cantus_agent-0.7.3.tar.gz: OK
 
-Second run: every status 0, the same 32 packages (31 and pip). The hashes of the files differ between two builds (times in the archives).
+Second run: the same 32 packages (31 and pip), every status 0. The hashes of the files differ between two builds.
 The wheel against that of 0.7.3 on PyPI, without RECORD: 102 files here, 102 on PyPI; only on one side: [] ; different: []
 
 The line of twine-upload.sh that reads the password, under set -u: without INPUT_PASSWORD 'unbound variable', with an empty one it goes on.
+
+Later commits up to 2f767eea change comments in release-tools.in, a test and the release checklist, not release.yml or the list of tools.
