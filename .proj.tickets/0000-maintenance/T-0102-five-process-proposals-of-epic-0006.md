@@ -2,7 +2,7 @@
 id: T-0102
 title: Write the five adopted process proposals of epic 0006 into the rules
 epic: 0000-maintenance
-status: todo
+status: processing
 blocked_by: [T-0101]
 lightweight_reason: Process documents and one small check script. No change to cantus/, its public API or a dependency. W-2 changes the tools of a reviewer role and W-4 adds a guard script, so stage 7 runs for both (ADR-0012).
 ---
