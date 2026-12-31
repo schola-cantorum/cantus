@@ -39,4 +39,4 @@ independent review an observable requirement instead of an undocumented intentio
 
 ## Control in cantus
 
-Added when cantus adopted harness-agile (2026-11-10). `tests/test_collaboration_workflow.py` fails when the Claude `harness-reviewer` role gains a tool beyond Read, Glob and Grep, or the Codex role leaves `sandbox_mode = "read-only"`. Whether a reviewer really ran in a fresh context is recorded per round in `review/round-N.md` and is not checkable from the repository.
+Added when cantus adopted harness-agile (2026-11-10). `tests/test_collaboration_workflow.py` fails when the Claude `harness-reviewer` role gains a tool beyond Read, Glob and Grep, or the Codex role leaves `sandbox_mode = "read-only"`. For `harness-reviewer-shell` (T-0102, stages 6 and 7 only) it allows one tool more, the sandboxed `run` of `scripts/reviewer_shell.py`. Whether a reviewer really ran in a fresh context is recorded per round in `review/round-N.md` and is not checkable from the repository.

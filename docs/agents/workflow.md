@@ -173,12 +173,13 @@ another person, tries to beat it. A test that asserts a time or an amount of mem
 and Pythons it holds on.
 
 **Gate:** test plan table approved before the loop starts; before stage 6,
-`python scripts/check_ticket_records.py <ticket-id>` passes. In `.proj.specs/<epic>/reports/<ticket-id>/`
+`.venv/bin/python scripts/check_ticket_records.py <ticket-id>` passes. In `.proj.specs/<epic>/reports/<ticket-id>/`
 (lightweight tickets: `.proj.specs/0000-maintenance/reports/<ticket-id>/`) it wants `test-plan.md`, with the
 rows as approved, the date of approval and who gave it, and under `## Coverage, commit <sha>` the
 coverage report table, final before the PR opens; for G rows `mutations.txt`, with `commit <sha>` in its first line.
-When `cantus/` changed, the ticket's Comments have `**Contract list**, commit <sha>`: every changed public
-behaviour, or "none". Nothing outside `.proj.*` may have changed since the commit that a record names.
+When `cantus/` changed, the ticket's Comments have `- **Contract list**, commit <sha>:` with every changed
+public behaviour, or `none`. When a file outside `.proj.*` changed after that commit, make the record again,
+or add a line `holds at <sha>: <reason>` to it.
 
 ## Stage 6 — Review the change
 

@@ -145,7 +145,7 @@ Use the project `security-review` skill (`.claude/skills/` or `.agents/skills/`)
 findings and verify those fixes; a fix that changes a shipped file also gets the delta review in
 [workflow.md](workflow.md#fixes-after-stage-6-or-7). Claude's built-in command has the same name;
 explicitly load the project file so both runtimes apply the same scope and policy.
-The parent captures the diff and persists the report; delegated reviewers stay read-only.
+The parent captures the diff and persists the report; delegated reviewers change nothing in the checkout.
 
 A check about credentials covers every auth mode. A note that a defect is "pre-existing"
 gets a disposition like a finding, before the PR opens.

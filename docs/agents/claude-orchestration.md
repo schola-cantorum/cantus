@@ -10,6 +10,7 @@ settings in [codex.md](codex.md); nothing here applies to it.
 |---|---|---|---|
 | Main session | the conversation | the session's current model (the user's selection; no model ID is fixed here) | planning, cognition, discussion: understanding, decisions, synthesis, user communication; loads the project skills |
 | `harness-reviewer` | `.claude/agents/` | `claude-opus-5-6`, effort `high` | red teaming: spec-review axes (stage 3), code-review axes (stage 6), security candidate and false-positive passes (stage 7) |
+| `harness-reviewer-shell` | `.claude/agents/` | `claude-opus-5-6`, effort `high` | one of the reviewers of stage 6 or 7: tries claims in a copy |
 | `harness-challenger` | `.claude/agents/` | `claude-opus-5-6`, effort `xhigh` | metacognition: examines the main session's plans, decisions and findings and the reasoning behind them; does none of the work |
 | `harness-executor` | `.claude/agents/` | `claude-sonnet-5-6`, effort `medium` | applying an approved, fully specified change and running the named checks |
 | `harness-researcher` | `.claude/agents/` | inherit | primary-source research that feeds the main session |
@@ -41,6 +42,23 @@ None of this has been measured here; revisit it with evidence from real runs.
   stage 6 or 7 ([workflow.md](workflow.md#fixes-after-stage-6-or-7)), in a new
   invocation. It has no shell: when executed output is evidence (test runs, a
   stage-8 log, a mutation result), save it to a file and pass the path.
+- **Reviewer with a shell.** One reviewer of stage 6 or 7 is `harness-reviewer-shell`: it
+  tries the claims that matter most, the others only read. Its one tool
+  (`scripts/reviewer_shell.py`) runs commands in `.scratch/review-copy/`, in the sandbox of
+  macOS: no write outside, no network but loopback.
+  - Before the call, commit, then `git clone --no-hardlinks . .scratch/review-copy`,
+    `git -C .scratch/review-copy remote remove origin`, and in the copy the `uv sync` of
+    AGENTS.md; the sandbox cannot fetch anything. Afterwards delete the copy and run nothing
+    in it.
+  - When the tool or the sandbox is missing (another system, a folder that Claude Code does
+    not trust), the review stops. Nobody gives the role Bash instead.
+  - It is for our own changes, not for a stranger's code (an outside pull request, an
+    unknown package): a command can read what the user can read, and reach every program
+    that listens on this computer.
+  - CI skips the tests of the sandbox. Run `tests/test_reviewer_shell.py` on macOS when the
+    script changes and before a release, and record it.
+  - Give the role up when macOS drops `sandbox-exec` or a way out is found that a line of the
+    profile does not close; ask the user when two epics have hardly used it.
 - **Metacognition gates.** Run `harness-challenger` only at these points, and
   resolve everything else in the main session:
   - stage 1, after the requirement converges and before the user confirms it;

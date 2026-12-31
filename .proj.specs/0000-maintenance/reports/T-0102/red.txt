@@ -87,7 +87,7 @@ tests/test_check_ticket_records.py:234: AssertionError: .proj.specs/0000-mainten
 E   AssertionError: 
 tests/test_check_ticket_records.py:234: AssertionError:
      +  where 1 = CompletedProcess(args=['.venv/bin/python'...CannotTell((ended.stderr.strip().splitlines() or ["git failed"])[-1])\nCannotTell: 致命錯誤: 不是一個 git 版本庫（或者任何
-     +  and   '' = CompletedProcess(args=['.venv/bin/python'...CannotTell((ended.stderr.strip().splitlines() or ["git failed"])[-1])\nCannotTell: 致命錯誤: 不是一個 git 版本庫（或者任�
+     +  and   '' = CompletedProcess(args=['.venv/bin/python'...CannotTell((ended.stderr.strip().splitlines() or ["git failed"])[-1])\nCannotTell: 致命錯誤: 不是一個 git 版本庫（或者任
 FAILED tests/test_check_ticket_records.py::test_texts_only_need_no_record - A...
 FAILED tests/test_check_ticket_records.py::test_a_plan_alone_brings_the_check
 FAILED tests/test_check_ticket_records.py::test_no_mutation_record_without_a_g_row
@@ -99,3 +99,29 @@ FAILED tests/test_check_ticket_records.py::test_it_does_not_pass_what_it_cannot_
 FAILED tests/test_check_ticket_records.py::test_it_does_not_pass_what_it_cannot_judge[arguments2]
 FAILED tests/test_check_ticket_records.py::test_outside_a_repository_it_does_not_pass
 ======================== 10 failed, 26 passed in 9.94s =========================
+## row 7: no script
+E   FileNotFoundError: [Errno 2] No such file or directory: 'scripts/reviewer_shell.py'
+## rows 7 to 9: a server that runs the command without a sandbox
+FAILED tests/test_reviewer_shell.py::test_output_and_status_come_back
+FAILED tests/test_reviewer_shell.py::test_a_command_over_the_limit_ends_with_its_children
+FAILED tests/test_reviewer_shell.py::test_without_a_copy_nothing_runs
+FAILED tests/test_reviewer_shell.py::test_a_copy_that_is_a_link_is_refused
+FAILED tests/test_reviewer_shell.py::test_without_the_sandbox_nothing_runs
+FAILED tests/test_reviewer_shell.py::test_what_leaves_the_copy_is_refused[write beside]
+FAILED tests/test_reviewer_shell.py::test_what_leaves_the_copy_is_refused[write through a link]
+FAILED tests/test_reviewer_shell.py::test_what_leaves_the_copy_is_refused[hard link]
+FAILED tests/test_reviewer_shell.py::test_what_leaves_the_copy_is_refused[push]
+FAILED tests/test_reviewer_shell.py::test_what_leaves_the_copy_is_refused[UDP out]
+FAILED tests/test_reviewer_shell.py::test_work_in_the_copy_and_on_loopback_is_possible
+FAILED tests/test_reviewer_shell.py::test_the_commands_get_nothing_from_the_parents_environment
+========================= 12 failed, 1 passed in 5.71s =========================
+## row 10: the control does not look at the second role
+FAILED tests/test_collaboration_workflow.py::test_the_reviewer_with_a_shell_has_one_tool_more_and_nothing_else[mcp__copy__run\n-mcp__copy__run, Bash\n]
+FAILED tests/test_collaboration_workflow.py::test_the_reviewer_with_a_shell_has_one_tool_more_and_nothing_else[tools: Read, Glob, Grep, mcp__copy__run\n-]
+FAILED tests/test_collaboration_workflow.py::test_the_reviewer_with_a_shell_has_one_tool_more_and_nothing_else[command: python3-command: bash]
+FAILED tests/test_collaboration_workflow.py::test_the_reviewer_with_a_shell_has_one_tool_more_and_nothing_else[scripts/reviewer_shell.py-scripts/another.py]
+FAILED tests/test_collaboration_workflow.py::test_the_reviewer_with_a_shell_has_one_tool_more_and_nothing_else[mcpServers:\n-mcpServers:\n 
+FAILED tests/test_collaboration_workflow.py::test_the_reviewer_with_a_shell_has_one_tool_more_and_nothing_else[description: d\n-description: d\npermissionMode: bypassPermissions\n]
+FAILED tests/test_collaboration_workflow.py::test_the_reviewer_with_a_shell_has_one_tool_more_and_nothing_else[description: d\n-description: d\nmemory: project\n]
+FAILED tests/test_collaboration_workflow.py::test_the_reviewer_with_a_shell_has_one_tool_more_and_nothing_else[---\nname---\nname]
+========================= 8 failed, 21 passed in 0.25s =========================

@@ -1,6 +1,7 @@
 # T-0102 test plan
 
-Ticket: `.proj.tickets/0000-maintenance/T-0102-five-process-proposals-of-epic-0006.md`. Status: **draft, not settled. The user has not read it.**
+Ticket: `.proj.tickets/0000-maintenance/T-0102-five-process-proposals-of-epic-0006.md`. Status: **settled on 2026-12-31 by the committee that the user named, with changes. The user has not read it.**
+Record: `.proj.specs/_reports/committee-2026-12-31-t-0102/`. W-4 4:1, W-2 as drafted 3:2 after a run-off, loopback 3:2, the rest 5:0.
 Delegation: question 「要核准合入 PR 134（`ae76df9`），並且九題都照建議嗎？」, below a table with 「之後才開的票，測試計畫也由委員會審定，到 epic 0003 開始為止」; answer 「核准合入，九題都照建議」 (2026-12-29, T-0079).
 The brief to the author held: the ticket, "small, standard library only" for W-4, and for W-2 "must not give a reviewer the network, a push, or writes outside its copy".
 
@@ -48,7 +49,13 @@ Criterion 2 also asks that the script passes on "the last ticket that follows th
 
 Stage 8: after the merge, once the main checkout is updated, one real call of the role in a fresh session. Before that, the role by `--agents` in a throwaway repository. Until the first of the two is done, no stage uses the role.
 
-## Points to decide
+## Changes by the committee
+
+- Rows 2 and 4: `scripts/` or an existing plan bring the check too. A plan without a readable R, G or P row, and a record without content, count as missing.
+- Row 3: a line `holds at <sha>: <reason>` keeps a record; without a reason it fails.
+- W-2: the rule names the environment made before, the copy without `origin`, the stop when the tool is missing, no stranger's code, what the sandbox does not stop, when row 9 runs by hand, and when to give it up.
+
+## Points as put to the committee
 
 1. **Loopback.** `cantus serve` and the false claim C-08 can only be tried with it. It also reaches whatever already listens on this computer, such as a local proxy or a browser's debugging port. Recommended: allow, and name the risk to the user.
 2. **Reading.** The role can read what the user can, as `harness-reviewer` can today; its report goes to the main session only. Recommended: leave.

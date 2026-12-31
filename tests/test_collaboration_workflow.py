@@ -19,7 +19,7 @@ Controls in this module:
 - ADR-0006: ticket status lives in frontmatter, ids are global and permanent,
   and ``blocked`` is derived rather than written.
 - ADR-0007: a spec review keeps its frozen prompt and stops at two rounds.
-- ADR-0008: the reviewer roles cannot write.
+- ADR-0008: the reviewer roles cannot write; the one with a shell writes in its copy only.
 - ADR-0009: the structure check runs in CI (see also
   ``.github/workflows/repo-hygiene.yml``).
 - ADR-0010: the Project Charter is filled in.
@@ -183,6 +183,9 @@ def _review_problems(root: Path) -> list[str]:
 # --- ADR-0008, ADR-0009: reviewer roles and the CI structure check ------------
 
 
+_SHELL_SERVERS = [{"copy": {"type": "stdio", "command": "python3", "args": ["-I", "scripts/reviewer_shell.py"]}}]
+
+
 def _reviewer_role_problems(root: Path) -> list[str]:
     problems = []
     claude = root / ".claude/agents/harness-reviewer.md"
@@ -192,6 +195,13 @@ def _reviewer_role_problems(root: Path) -> list[str]:
         problems.append(".claude/agents/harness-reviewer.md declares no tools allow-list")
     elif not tools <= {"Read", "Glob", "Grep"}:
         problems.append(f".claude/agents/harness-reviewer.md grants {sorted(tools - {'Read', 'Glob', 'Grep'})}")
+    shell = root / ".claude/agents/harness-reviewer-shell.md"
+    if shell.is_file():
+        role = _frontmatter(shell.read_text(encoding="utf-8")) or {}
+        if role.get("tools") != "Read, Glob, Grep, mcp__copy__run" or role.get("mcpServers") != _SHELL_SERVERS:
+            problems.append(f"{shell.name} has other tools than reading and the sandboxed `run`")
+        if more := set(role) - {"name", "description", "tools", "model", "effort", "mcpServers"}:
+            problems.append(f"{shell.name} sets {sorted(more)}, which could give it more")
     codex = root / ".codex/agents/harness-reviewer.toml"
     try:
         config = tomllib.loads(codex.read_text(encoding="utf-8")) if codex.is_file() else {}
@@ -408,6 +418,45 @@ def test_the_reviewer_role_control_rejects_a_writable_reviewer(tmp_path: Path) -
     assert "is not sandbox_mode" in problems
     _write(tmp_path, ".claude/agents/harness-reviewer.md", "---\nname: harness-reviewer\n---\n")
     assert "declares no tools allow-list" in "\n".join(_reviewer_role_problems(tmp_path))
+
+
+_SHELL_ROLE = """---
+name: harness-reviewer-shell
+description: d
+tools: Read, Glob, Grep, mcp__copy__run
+mcpServers:
+  - copy:
+      type: stdio
+      command: python3
+      args: ["-I", "scripts/reviewer_shell.py"]
+---
+"""
+
+
+def _shell_role_problems(root: Path, text: str) -> str:
+    _write(root, ".claude/agents/harness-reviewer.md", "---\nname: harness-reviewer\ntools: Read\n---\n")
+    _write(root, ".codex/agents/harness-reviewer.toml", 'sandbox_mode = "read-only"\n')
+    _write(root, ".claude/agents/harness-reviewer-shell.md", text)
+    return "\n".join(_reviewer_role_problems(root))
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("mcp__copy__run\n", "mcp__copy__run, Bash\n"),
+        ("tools: Read, Glob, Grep, mcp__copy__run\n", ""),
+        ("command: python3", "command: bash"),
+        ("scripts/reviewer_shell.py", "scripts/another.py"),
+        ("mcpServers:\n", "mcpServers:\n  - github\n"),
+        ("description: d\n", "description: d\npermissionMode: bypassPermissions\n"),
+        ("description: d\n", "description: d\nmemory: project\n"),
+        ("---\nname", "--\nname"),
+    ],
+)
+def test_the_reviewer_with_a_shell_has_one_tool_more_and_nothing_else(tmp_path: Path, old: str, new: str) -> None:
+    assert _shell_role_problems(tmp_path, _SHELL_ROLE) == ""
+    assert old in _SHELL_ROLE
+    assert "harness-reviewer-shell.md" in _shell_role_problems(tmp_path, _SHELL_ROLE.replace(old, new, 1))
 
 
 def test_the_ci_control_rejects_a_missing_or_neutered_step(tmp_path: Path) -> None:
