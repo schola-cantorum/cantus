@@ -1,6 +1,6 @@
 # T-0102, stage 6
 
-Two fresh `harness-reviewer`s on `92879eeb..c9616fdc`, 2026-12-31, read only. No P0. Standards: 6 P1, 16 P2; Spec: 2 P1, 18 P2. Fixes: `35b9c92a` and the commits after it. What concerned only the sandbox of W-2 fell away with it.
+Two fresh `harness-reviewer`s on `92879eeb..c9616fdc`, 2026-12-31, read only. No P0. Standards: 6 P1, 16 P2; Spec: 2 P1, 18 P2. Fixes: `35b9c92a` and the commits after it. What concerned only the sandbox of W-2 fell away with it. "Red first" is *run* (`red.txt`); what is said about texts is *read*.
 
 | Finding | Disposition |
 |---|---|
@@ -11,9 +11,9 @@ Two fresh `harness-reviewer`s on `92879eeb..c9616fdc`, 2026-12-31, read only. No
 | S5 (P1), F-12, F-13, F-15, F-16, S16: the sandboxed role | fell away |
 | S6 (P1), F-08: what is only *read* could not be shown to the user at all | fixed: what cannot be run here is shown with the mark |
 | F-02 (P1): no output for criterion 2 | fixed: `check.txt` |
-| F-03: a contract list with a label only, a mutation record "to do", a row with one cell passed | fixed, red first |
+| F-03: a contract list with a label only, a mutation record "to do", a row with one cell passed | fixed, red first; two siblings were found later, see below |
 | F-04: some shapes of real records failed | fixed, red first: `- holds at`, a date before the label. Dropped: two rounds in one file and `git describe` names; make the record again |
-| F-05, S14: the rule said more than the script checks, and not when it asks | fixed |
+| F-05, S14: the rule said more than the script checks, and not when it asks | fixed; the review of the fixes found a rest, see below |
 | F-06: status 0 on another branch | fixed, red first |
 | F-07: words after the commit in the first line are not judged | dropped: the script does not judge what a record says; siblings: all three records |
 | S7 to S11, S13, S15, F-10, F-11, F-14, F-17: other files that repeat a rule; questions before there is a ticket | fixed |
@@ -25,3 +25,17 @@ Two fresh `harness-reviewer`s on `92879eeb..c9616fdc`, 2026-12-31, read only. No
 | S21: may the committee settle W-2? | the limits of W-2 are named to the user with the merge |
 | S22: small smells | fixed |
 | F-18: four cases of rows 4 and 5 were never red | true; four mutations now show them |
+
+## Review of the fixes
+
+A fresh `general-purpose` agent with a clone, under the new rule, on `c9616fdc..e70dbeb5`, 2026-12-31. It reported that it kept every limit; `git status` here showed no change. No P0, 2 P1, 10 P2.
+
+| Finding | Disposition |
+|---|---|
+| 1 (P1): git quotes a name like `tests/測試.py`, and the change was not seen | fixed, red first. Siblings: the list of uncommitted files only prints names |
+| 2 (P1): an empty contract list with a date, or with `holds at` over two lines, passed | fixed, red first |
+| 3: two empty tables, a commit in backticks with `-dirty` | fixed, red first |
+| 3: a base that has the change already; a made-up commit beside a good `holds at` | dropped: both need somebody who wants to deceive the check |
+| 3: a row without its last bar, `## Coverage goals` before the report, an earlier list item with the same label | dropped: it stops, and says which record it did not find |
+| 4 to 8: five places in the rules | fixed |
+| 9 to 12: the plan, the ticket and this file | fixed |

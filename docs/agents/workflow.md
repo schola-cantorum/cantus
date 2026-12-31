@@ -177,15 +177,16 @@ and Pythons it holds on.
 outside `.proj.*` committed. A ticket that has a plan, or changes `cantus/`, `tests/` or `scripts/`, has these
 records in `.proj.specs/<epic>/reports/<ticket-id>/` (lightweight: `.proj.specs/0000-maintenance/reports/<ticket-id>/`):
 
-- `test-plan.md`: the rows as approved, the date of approval and who gave it (the script does not check
-  these two); below, `## Coverage, commit <sha>` with the coverage report table, final before the PR opens.
+- `test-plan.md`: the rows as approved, the date of approval and who gave it; below,
+  `## Coverage, commit <sha>` with the coverage report table, final before the PR opens.
 - `mutations.txt`, when there are G rows: `commit <sha>` in the first line, then a line for each mutation that
   begins with `caught` or `survived`.
 - In the ticket's Comments, when `cantus/` changed: `- **Contract list**, commit <sha>:` with every changed
   public behaviour, indented below it, or `none`.
 
 When a file outside `.proj.*` changed after that commit, make the record again, or add a line
-`holds at <sha>: <reason>` to it.
+`holds at <sha>: <reason>` to it. The script checks that a record is there and
+current, not that it is complete or true.
 
 ## Stage 6 — Review the change
 
@@ -325,7 +326,8 @@ tutorial pages, notebooks, examples, tests that only add coverage. Rules:
   `.proj.specs/0000-maintenance/review/security-<ticket-id>.md`. That directory holds only such
   reports; for the stage-5 and stage-6 records see stage 5. `0000-maintenance` never has a spec.
 - Stages 1, 4–6, 8 and 9 still run. If the ticket changes test code, the test plan table
-  still needs the user's approval (or a delegate's, stage 5).
+  still needs the user's approval (or a delegate's, stage 5). One that changes `cantus/` or `scripts/` without
+  a test (a version number) has a plan of one P row, for the check before stage 6.
 - **Security review is not skipped** for changes to `.github/workflows/`, dependency
   declarations in `pyproject.toml`, the guard scripts under `scripts/`, or the permissions, tools,
   hooks, executable commands, MCP servers or approval rules of the agents, in whichever file. They

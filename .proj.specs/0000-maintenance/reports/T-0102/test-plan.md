@@ -8,6 +8,7 @@ The brief to the author held: the ticket, "small, standard library only" for W-4
 ## Design
 
 **W-4, `scripts/check_ticket_records.py T-NNNN`**, run before stage 6. It compares the branch with `--base` (default `origin/main`).
+(As drafted; "Changes by the committee" below changes when it asks and what counts as empty.)
 If neither `cantus/` nor `tests/` changed, no record is needed. Otherwise it asks for:
 
 | Record | Where | When |

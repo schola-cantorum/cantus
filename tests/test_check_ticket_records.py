@@ -95,7 +95,11 @@ def test_current_records_pass_and_a_later_record_keeps_them_current(repository: 
         ({"coverage": "\n## Coverage, commit {sha}\n\n| Seam | Tests |\n|---|---|\n| 1 |  |\n"}, "coverage"),
         ({"mutations": "commit {sha}\n\n"}, "mutation"),
         ({"mutations": "commit {sha}\nto do\ncontrol | 3 passed\n"}, "mutation"),
+        ({"mutations": "commit `{sha}`-dirty\ncaught | row 2\n"}, "mutation"),
+        ({"coverage": "\n## Coverage, commit {sha}\n" + "\n| Seam | Tests |\n|---|---|\n" * 2}, "coverage"),
         ({"contract": "- **Contract list** (for T-0009), commit {sha}:\n"}, "contract list"),
+        ({"contract": "- **Contract list**, commit {sha}, 2026-12-31:\n"}, "contract list"),
+        ({"contract": "- **Contract list**, commit {sha}:\n  - holds at {sha}: docs\n    only\n"}, "contract list"),
         ({"contract": ""}, "contract list"),
         ({"contract": "- **Contract list**, commit {sha}:\n- another comment\n"}, "contract list"),
     ],
@@ -196,7 +200,7 @@ def test_texts_only_need_no_record(repository: Repository) -> None:
     assert status == 0 and "no record" in output, output
 
 
-@pytest.mark.parametrize("name", ["cantus/a.py", "tests/test_a.py", "scripts/a.sh"])
+@pytest.mark.parametrize("name", ["cantus/a.py", "tests/test_a.py", "scripts/a.sh", "tests/測試.py"])
 def test_code_tests_and_scripts_need_records(repository: Repository, name: str) -> None:
     repository.commit({name: "2\n"})
     assert repository.check()[0] == 1

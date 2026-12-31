@@ -59,8 +59,16 @@ def kinds(plan: str) -> set[str]:
 
 
 def has_row(coverage: str) -> bool:
-    rows = [cells(line) for line in coverage.splitlines() if line.lstrip().startswith("|")]
-    return any(sum(bool(re.search(r"\w", cell)) for cell in row) > 1 for row in rows[2:])
+    """A row with two filled cells stands below the line that ends a table's head."""
+    below = False
+    for line in coverage.splitlines():
+        if not line.lstrip().startswith("|"):
+            below = False
+        elif re.fullmatch(r"[\s|:-]+", line):
+            below = True
+        elif below and sum(bool(re.search(r"\w", cell)) for cell in cells(line)) > 1:
+            return True
+    return False
 
 
 def has_result(mutations: str) -> bool:
@@ -68,9 +76,10 @@ def has_result(mutations: str) -> bool:
 
 
 def has_item(entry: str) -> bool:
-    """Something stands after the label, beside what it is for, its commit and `holds at`."""
-    entry = entry.partition("**Contract list**")[2]
-    return bool(re.search(r"\w", re.sub(r"holds at .*|\([^)]*\)|commit `?[0-9a-f]+`?", "", entry)))
+    """Something stands after the colon of the label or below it, beside `holds at`."""
+    label, _, below = entry.partition("**Contract list**")[2].partition("\n")
+    items = label.partition(":")[2] + "\n" + below
+    return bool(re.search(r"\w", re.sub(r"holds at .*?(?=^\s*- |\Z)", "", items, flags=re.MULTILINE | re.DOTALL)))
 
 
 def problem(name: str, record: str, filled: bool) -> str | None:
@@ -79,7 +88,7 @@ def problem(name: str, record: str, filled: bool) -> str | None:
         return f"{name}: missing"
     if not filled:
         return f"{name}: no content in the form that workflow.md, stage 5, names"
-    made = re.findall(r"\bcommit `?([0-9a-f]{7,40})(?![\w-])", record.splitlines()[0])[:1]
+    made = re.findall(r"\bcommit `?([0-9a-f]{7,40})(?!`?[\w-])", record.splitlines()[0])[:1]
     held = re.findall(r"^\s*(?:- )?holds at `?([0-9a-f]{7,40})`?: *\S", record, re.MULTILINE)
     if not made:
         return f"{name}: its first line does not name a `commit <sha>`"
@@ -108,7 +117,7 @@ def problems(ticket_id: str, base: str) -> list[str]:
     start = git("rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}").strip()
     if start == git("rev-parse", "HEAD").strip():
         raise CannotTell(f"{base} is the commit under review itself")
-    changed = git("diff", "--name-only", "--no-renames", f"{start}...HEAD").splitlines()
+    changed = git("diff", "--name-only", "--no-renames", "-z", f"{start}...HEAD").split("\0")
     pending = git("-C", str(root), "status", "--porcelain", "-uall", "--", *SHIPPED).splitlines()
     found: list[str | None] = [f"not committed: {line[3:]}" for line in pending]
     reports = root / ".proj.specs" / tickets[0].parent.name / "reports" / ticket_id

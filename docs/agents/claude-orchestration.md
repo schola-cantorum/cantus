@@ -43,8 +43,8 @@ None of this has been measured here; revisit it with evidence from real runs.
   stage-8 log, a mutation result), save it to a file and pass the path.
 - **Reviewer that runs things.** When a change can be run, one of the ticket's reviewers
   at stage 6 or 7 is a `general-purpose` agent with a clone of its own: it tries the
-  claims that matter most, the others only read. Make the clone and its environment
-  first. Its limits are an agreement, not a technical barrier, so it never runs a
+  claims that matter most, the others only read. It has the model of
+  `harness-reviewer`. First make the clone, at the commit under review, and its environment. Its limits are an agreement, not a technical barrier, so it never runs a
   stranger's code (an outside pull request, an unknown package). Its brief says:
   - Write only in the clone, whose `origin` is removed. No push, and no network beyond
     this computer.
