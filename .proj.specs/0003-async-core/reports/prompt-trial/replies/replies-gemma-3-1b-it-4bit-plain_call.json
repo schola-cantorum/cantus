@@ -1,0 +1,82 @@
+[
+[
+"A",
+"{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"get_weather\", \"args\": {\"city\": \"Taipei\"}} \"final_answer\": \"The weather in Taipei today is 25.2°C.\"}\n<end_of_turn> प्रतिसाद:\n{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"get_weather\", \"args\": {\"city\": \"Taipei\"}} \"final_answer\": \"The weather in Taipei today is 25.2°C.\""
+],
+[
+"B",
+"{\"thought\": \"I know the answer.\", \"action\": {\"final_answer\": \"sunny, 25 C\"}}\n<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>.\n<end_of_turn>व्यवधान आहे.<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>.\n<end_of_turn>\n<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>.\n<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>.\n<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>.\n<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>.\n<end_of_turn><end_of_turn><end_of_turn><end_of_turn>"
+],
+[
+"A",
+"{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"get_weather\", \"args\": {\"city\": \"Tainan\"}} {\"thought\": \"I know the answer.\", \"action\": {\"final_answer\": \"Yes\"} \"tool_name\": \"find_book\"}}<end_of_turn> مدیریت<end_of_turn>वला<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>.\n<end_of_turn><end_of_turn><end_of_turn><end_of_turn>.\n<end_of_turn><end_of_turn><end_of_turn>.\n<end_of_turn><end_of_turn>.\n<end_of_turn><end_of_turn>.\n<end_of_turn><end_of_turn>.\n<end_of_turn><end_of_turn>.\n<end_of_turn><end_of_turn>"
+],
+[
+"B",
+"{\"thought\": \"Heavy rain, 21 C\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": \"21\"}}\n{\"thought\": \"Heavy rain, 21 C\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": \"21\"}}\n{\"thought\": \"Heavy rain, 21 C\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": \"21\"}}\n{\"thought\": \"Heavy rain,"
+],
+[
+"A",
+"{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"get_weather\", \"args\": {\"city\": \"台中\"}}}\n{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"台中今天天氣如何?\"}}}\n{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": 2, \"b\": 2}}}\n{\"thought\": \"I"
+],
+[
+"B",
+"{\"thought\": \"The weather is cloudy with 23 C.\", \"action\": {\"final_answer\": \"cloudy, 23 C\"}}\n<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>\n<end_of_turn>\n<end_of_turn>व्यवधान (Bug)<end_of_turn><end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>"
+],
+[
+"A",
+"{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": \"1789\", \"b\": \"2456\"}}, \"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": \"1789\", \"b\": \"2456\"}}\n{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\":"
+],
+[
+"B",
+"{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": 4245}}}\n<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn><end_of_turn>\n"
+],
+[
+"A",
+"{\"thought\": \"318 + 477 = 795.  I need the tool.\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": \"318\", \"b\": \"477\"}}, \"final_answer\": \"795\"}\n<end_of_turn><end_of_turn>لبية<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>.\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>.\n"
+],
+[
+"B",
+"{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": 795, \"b\": \"0\"}} \"result\": \"795\"}<end_of_turn>\n<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>"
+],
+[
+"A",
+"{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"Dune\"}} \"final_answer\": \"Shelf 6\"}\n<end_of_turn><end_of_turn> intervened.\n{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"Dune\"}} \"final_answer\": \"Shelf 6\"}\n{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\":"
+],
+[
+"B",
+"{\"thought\": \"I know the answer.\", \"action\": {\"final_answer\": \"C-12\"}}\n<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>"
+],
+[
+"A",
+"{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"小王子\"}}\n{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": 1234, \"b\": 5678}}\n{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": 1234, \"b\":"
+],
+[
+"B",
+"{\"thought\": \"I know the answer.\", \"action\": {\"final_answer\": \"shelf A-03\"}}\n<end_of_turn>window.yml\"\n<end_of_turn>window.yml\n<end_of_turn>window.yml\n<end_of_turn>window.yml\n<end_of_turn>window.yml\n<end_of_turn>window.yml\n<end_of_turn>window.yml\n<end_of_turn>window.yml\n<end_of_turn>window.yml\n<end_of_turn>window.yml\n<end_of_turn>window.yml\n<end_of_turn>window.yml\n<end_of_turn>window.yml\n<end_of_turn>window.yml\n<end_of_turn>window.yml\n<end_of_turn>window.yml\n<end_of_turn>window.yml"
+],
+[
+"A",
+"{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"Hamlet\"}}\n{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"Hamlet\"}}\n{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"Hamlet\"}}\n{\"thought\": \"I need the tool.\", \"action\": {\"tool"
+],
+[
+"B",
+"{\"thought\": \"I know the answer.\", \"action\": {\"final_answer\": \"Hamlet is on shelf D-07.\"}}\n<end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn><end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn><end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>"
+],
+[
+"C",
+"{\"thought\": \"Hello class!\", \"action\": {\"final_answer\": \"Hello class!\"}}<end_of_turn>\n<end_of_turn>\n<end_of_turn> باش.<end_of_turn> সম্পন্ন.<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{(\n<end_of_turn>}}{("
+],
+[
+"C",
+"{\"thought\": \"I am a helpful AI assistant designed to provide concise, JSON-formatted responses to user queries, utilizing the specified tools when necessary.\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": \"2.5\", \"b\": \"3.1e-16\"}}, \"final_answer\": \"2.5\"}\n<end_of_turn> wyd\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>\n<end_of_turn>"
+],
+[
+"C",
+"{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"France\"}}\n{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"France\"}}\n{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"France\"}}\n{\"thought\": \"I need the tool.\", \"action\": {\"tool"
+],
+[
+"C",
+"{\"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"add\", \"args\": {\"a\": \"3.14\"}}, \"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"find_book\", \"args\": {\"title\": \"Python Programming\"}}, \"thought\": \"I need the tool.\", \"action\": {\"tool_name\": \"get_weather\", \"args\": {\"city\": \"San Francisco\"}}, \"thought\": \"I need the tool.\", \"action"
+]
+]

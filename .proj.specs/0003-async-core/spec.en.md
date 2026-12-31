@@ -54,6 +54,19 @@ state = agent.run("Where is Dune?")            state = agent.run("Where is Dune?
                                                state = await agent.arun("Where is Dune?")   # server
 ```
 
+A seam whose method uses something of the notebook's thread:
+
+```python
+class Notes(DefaultPromptAssembler):
+    def assemble(self, context):                       # db was opened in the cell above
+        row = db.execute("select text from notes").fetchone()
+        return [Message("system", row[0]), *super().assemble(context)]
+
+agent.run("...")            # works: assemble runs on the thread that waits, the one that opened db
+await agent.arun("...")     # sqlite3.ProgrammingError out of arun: assemble runs on another thread.
+                            # Open the connection inside assemble, or write "async def assemble" with an async client
+```
+
 ## Trust boundaries and secrets
 
 | Boundary | What this epic does there |
@@ -71,19 +84,27 @@ No secret is handled. No text of an error of this epic holds an argument, a prom
 - **One rule for students' code** (terms, section 1): a call is made on the thread that waits in `run()`; what is awaitable is then awaited on the loop. It holds for Tools, hooks, seam methods and the model. So a thread-bound object
   of the notebook works, Ctrl-C reaches the code that runs, and a class with a slow or endless `def` method cannot block the loop. Under `arun` nobody waits, so each such call gets a daemon thread of its own (ADR-0016, amendment of 2026-12-31).
 - **The loop steps** run in this order each turn: assemble the prompt, call the model, parse, and for a Tool call: look up, validate, `pre_hook`, validate again, run, `post_hook`. The steps are not public; `prompt_assembler` and `_dispatch_tool` are the two places to change something. Later epics add seams.
-- **In-process models take turns** by a lock and, under `arun`, one thread per model; MLX keeps its random state per thread. Models behind HTTP do not take turns. *This narrows the requirement ("one lock per model handle"): with a lock on every handle, a server would answer one user at a time. For the user to confirm.*
-- **No cooperative stop for Hugging Face generation.** Under `run()` the interrupt reaches `generate` itself. After a cancelled `arun()` one generation runs to its end and the next waits for it. *This drops a line of the requirement that the change of threads made mostly pointless, and that cannot be verified here. For the user to confirm.*
+- **In-process models take turns** by a lock and, under `arun`, one thread per model, because MLX keeps its random state per thread. **A model counts as in-process unless it says `in_process = False`.** So a wrong guess costs time and never correctness: a remote model of a student's own that says nothing answers
+  one call at a time, while the other way round two generations could use one set of weights at once and mix their state without an error. The page about models tells who writes a handle for a server to say `False`.
+  *Changes the requirement of 2026-12-05 ("one lock per model handle"): a lock on every handle would let a server answer one user at a time. For the user to confirm.*
+- **No cooperative stop for Hugging Face generation.** Under `run()` the interrupt reaches `generate` itself. After a cancelled `arun()` that one generation runs to its end. The next call of the same model waits for it, without a limit, with a warning after 5 s, and can itself be cancelled. **One generation that never ends
+  therefore holds up every user of that model in a server** until the process is restarted; calls of other models and Tools go on. *Changes the requirement of 2026-12-05, whose reason was mostly gone with the change of threads. Not verified with a real Hugging Face model. For the user to confirm.*
+- **Seam methods follow the same rule as Tools.** A `def` method runs on the thread that waits in `run()`, and under `arun()` on a daemon thread of its own per call, never on the loop. A seam may rely on this: within one run its calls come in the order of the loop steps and never two at once. It may not rely on
+  the same thread under `arun()`, nor on being alone when one object serves several runs. *Replaces "with no thread hop" of the requirement of 2026-12-05: on the loop, one endless `def` method would block every run of the process. For the user to confirm.*
 - **The model receives messages where it can.** `generate_messages` is looked up on the type, and `generate` wins when it was overridden later in the class chain, so a student's own wrapper is never passed by.
 - **Overrides that would be skipped raise when the class is defined,** looked up through the whole class, mixins included.
 - **Validated values come from the model's attributes,** not from a dump. The arguments stored in the stream stay the raw ones of the model's reply.
 - **A failed validation gets a class of its own,** a subclass of `ToolErrorObservation`, so that counting needs no reading of texts and old `isinstance` tests hold.
+- **A reply may have something behind its JSON object.** Both models of the trial name the right Tool and then add a `}`, a second object or an end marker, and today's parser throws the reply away. The object at the start of the reply counts from now on; text in front of it is still refused, because a reply that quotes a Tool's result
+  could otherwise become a call. *Not in the requirement. In whole runs Qwen3 1.7B ends 11 of 12 as wanted with it and none without. For the user to confirm.*
 - **`_action_name` stays** in the grammar module and private (OQ-022 is closed by this).
 - **`cantus serve` awaits an `async def` Tool; the export adapters refuse one.** Otherwise a new kind of Tool would return a coroutine there.
 - **Packaging** (ADR-0019): Python 3.12 and later. `outlines>=1.0` in an extra of the same name, outside `all`; no code of cantus imports it. `main` carries `0.8.0.dev0` from the first merge on.
 
 ## The default messages
 
-See `traceability.md`, section 4.
+`traceability.md`, section 4. The wording and the layout come from a trial with two small models (`reports/prompt-trial/`): 20 fixed single replies for each of eight wordings, then whole runs on questions that no wording was tuned on. Two results shape it. A rule with filled-in examples beats one with placeholders. The run as a
+conversation with a reminder beats one JSON text on Gemma, and equals it on Qwen.
 
 ## Acceptance Criteria
 
@@ -93,18 +114,18 @@ See `traceability.md`, section 4.
 |---|---|---|
 | 01 | `run()` and `arun()` give equal streams for the same scripted model, on each Tool path of 0.7.3 (answer, call, unknown Tool, failed validation, raising body and hooks, `Result(ok=False)`, `max_iterations`). 500 calls of `run()` leave at most two threads more than before the first | R1, R2, R9 |
 | 02 | `run()` returns the same result in each place of the rows; where a row says T1, that text is raised within 1 s | R3 to R8 |
-| 03 | Under `run()` a Tool, both hooks, an assembler and `generate` each report the caller as their thread; the `sqlite3` Tool returns its value; `input()` in a Tool gets the answer in a Jupyter kernel | W1 to W3, W7, W8 |
+| 03 | Under `run()` a Tool, both hooks, an assembler and `generate` each report the caller as their thread; the `sqlite3` Tool returns its value; `input()` in a Tool gets the answer in a Jupyter kernel | W1 to W3, W7, W8, W13 |
 | 04 | With an interrupt sent 1 s after the start, each row's outcome holds; `KeyboardInterrupt` arrives within 1 s of the signal in I1 and I5, within 3 s in I2 and I3; in I8 the process has ended 1 s after the interrupt although the Tool would take 10 s. **Vacuous** unless a control without a signal is still running after 3 s and the child reports that the signal arrived | I1 to I8, I15 |
 | 05 | The rows hold; the cause is the original object | I11, I12 |
 | 06 | After each row's event, a second `run()` in the same process returns its result within 1 s | I3, I13, I14 |
 | 07 | The rows hold for `run()` and `arun()` | W9, W10, I17 |
-| 08 | Under `arun()`: forty Tools of 0.5 s started together end within 2 s; with thirteen Tools that never return, a fourteenth call of another agent answers within 1 s, and the process ends within 1 s of the end of its main code; after a cancel no further step runs | W1, W2, W7, I9, I10, I16 |
-| 09 | A model with `in_process = True` never has two generations at once, for two `arun()` and for `run()` beside `arun()`; one without the attribute has two at once. Under `arun()` all calls of one in-process model report one thread | W3, W5, W6 |
+| 08 | Under `arun()`: forty Tools of 0.5 s started together end within 2 s; with thirteen Tools that never return, a fourteenth call of another agent answers within 1 s, and the process ends within 1 s of the end of its main code; after a cancel no further step runs | W1, W2, W7, W13, I9, I10, I16 |
+| 09 | A model with `in_process` set to `True` or missing never has two generations at once, for two `arun()` and for `run()` beside `arun()`; one with `False` has two at once. Under `arun()` all calls of one in-process model report one thread. T9 comes once, between 5 and 6 s of waiting; the value of the attribute of each shipped adapter is tested | W3, W5, W6, W11, W12 |
 | 10 | Each row holds under `run()` and `arun()` | A1 to A5, A8, W4 |
 | 11 | Each row holds; T8 names the Tool | A6, A7 |
-| 12 | Each row holds; T6 is raised without a call of the model | M1 to M8 |
+| 12 | Each row holds; T6 is raised without a call of the model | M1 to M8, W14 |
 | 13 | Each row holds; the messages that reach the chat model are compared as a list | D1 to D6 |
-| 14 | The default messages equal section 4's for its fixed streams, character by character. A trial with `reports/prompt-trial/` against the finished code gives, for each of the two models, at least the counts recorded there minus one per part. **Vacuous** when the control with 0.7.3's prompt scores more than 0 in the first part | M1 |
+| 14 | The default messages equal section 4's for its fixed streams, character by character. With the finished code and Qwen3 1.7B, `reports/prompt-trial/loop.py`'s twelve questions end as wanted in at least 9 runs; the same with Gemma 3 1B is recorded, without a limit. The user is asked again before the models are downloaded; without them this half is not verified. **Vacuous** when the control on 0.7.3 ends any run as wanted | M1 |
 | 15 | Each row holds; V1 is tested by `type(...) is` in the body | V1 to V9 |
 | 16 | Each row holds; T5's advice, typed as written, works | O1, O2, O5, O6 |
 | 17 | Each row holds; T3 and T4 are raised for a mixin too | O3, O4, O7, R10 |
@@ -112,6 +133,7 @@ See `traceability.md`, section 4.
 | 19 | Metadata of the built wheel shows each row; the suite, the smoke on three systems and the audit pass on 3.12 and 3.13; on 3.14 the suite passes | K1 to K4 |
 | 20 | Each line of the next table is in the CHANGELOG and in the guide, with old and new code; each page of the list is changed, and its mirror | K5, K6 |
 | 21 | **Real surfaces**, on the installed wheel: AC-02, 03 and 04 in a script on macOS and on Linux; a CI job on `windows-latest` for I1, I2 and I8 with its control; a Jupyter kernel on this computer, with and without `nest_asyncio`, for R3, W7, W8 and I1; one complete run with a real model through `run()` and one through `arun()` | the rows named |
+| 22 | Each row holds, for `Agent` and `parse_tool_call` | P1 to P9 |
 
 ## Breaking changes
 
@@ -132,6 +154,7 @@ Each is a line of the CHANGELOG and a section of the guide.
 | B11 | the extra `runtime` installs `outlines` | the extra `outlines` does | install `cantus-agent[outlines]` |
 | B12 | a context variable that a Tool sets is seen after `run()` | it is not | return the value |
 | B13 | a Tool's object whose text enters the prompt: a dict | the instance, if the Tool returns what it received | return a dict or text |
+| B14 | a reply with something behind its JSON object is an error | the object counts, the rest is ignored | nothing |
 
 Not breaking, but named in the guide: seams and hooks may be `async def`; `run()` on the loop's own thread raises T1; under `arun()` a synchronous Tool runs on another thread, so thread-bound objects fail there and a cancelled run leaves it running.
 
@@ -160,9 +183,10 @@ A page about the prompt assembler is new. Pages that name Colab say that it was 
 ## Not verified by this epic
 
 - Colab, on any version, and Gemma 4 with 4 bits there (OQ-015). ADR-0015's aim stays deferred.
+- That Gemma works: Gemma 3 1B ended 3 of 12 runs as wanted.
 - The default prompt with a model behind HTTP (Ollama, OpenAI, Anthropic, Google) or with any model but the two of the trial. A chat template that refuses the role `system` makes the model raise; the guide shows an assembler without it.
 - Jupyter's stop button on Windows and Linux; Ctrl-C in an interactive Python on Windows.
-- Hugging Face generation under `run()` and `arun()` on a GPU.
+- Hugging Face generation under `run()` and `arun()`, what an interrupt does inside it, and how long a cancelled one goes on.
 - A GUI toolkit (`turtle`, `tkinter`) in a Tool under `arun()`: such toolkits want the main thread (*read*).
 
 ## Out of Scope

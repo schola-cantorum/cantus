@@ -13,7 +13,7 @@ Facts marked *P* were run in `reports/prototype-loop/`.
 | **Synchronous code** | a call the agent makes into other code: the body of a Tool, a hook, a seam method, `model.generate` or `generate_messages`. The call is always made off the loop's thread; when it returns something awaitable, that is then awaited on the loop |
 | **Asynchronous code** | what is awaited there: the body of an `async def` Tool, hook or seam method |
 | **Interrupt** | SIGINT (Ctrl-C, Jupyter's stop button) that arrives in the main thread while it is the caller |
-| **In-process model** | a model whose handle, or whose chat model inside `ChatModelAsHandle`, has the attribute `in_process` set to `True`: `MLXChatModel` and the loader's `ModelHandle` |
+| **In-process model** | every model that does not say otherwise. The handle, or the chat model inside `ChatModelAsHandle`, says it with the attribute `in_process`; only the value `False` makes it a **remote model**. The adapters that cantus ships for models behind HTTP say `False`; `MLXChatModel` and the loader's `ModelHandle` say `True`; a student's own handle that says nothing counts as in-process |
 | **Counted failure** | an observation from dispatch that is a `ToolArgumentsErrorObservation` or a `ValidationErrorObservation` |
 | **Success** | an observation from dispatch that is a `ToolObservation` |
 | **0.7.3** | the behaviour of `6293b0a5` |
@@ -49,6 +49,8 @@ Facts marked *P* were run in `reports/prototype-loop/`.
 | T7 | `ValueError` | `max_retries must be 0 or more, got <value>` |
 | T8 | `TypeError` | `<function> cannot expose the async Tool '<name>': <framework> calls it without awaiting it. Write it with "def".` |
 
+| T9 | `RuntimeWarning` | `Waiting for the model: another generation of it is still running. Models that run in this program answer one at a time.` |
+
 The existing message for `_dispatch_skill` shows T5's form of the method. `<guide>` is the address of the migration guide on the tag `v0.8.0`.
 
 ## 3. Matrix
@@ -73,11 +75,15 @@ The existing message for `_dispatch_skill` shows T5's form of the method. `<guid
 | # | Code | under `run()` | under `arun()` | AC |
 |---|---|---|---|---|
 | W1 | synchronous Tool, hook, seam method | the caller, one after the other | a daemon thread of its own for each call | 03, 08 |
-| W2 | `generate` of a model that is not in-process | the caller | as W1 | 03, 08 |
+| W2 | `generate` of a remote model | the caller | as W1 | 03, 08 |
 | W3 | `generate` of an in-process model | the caller | one daemon thread kept for that model, which also loads it when it is not loaded | 03, 09 |
 | W4 | asynchronous code | the loop's thread | the user's loop | 10 |
-| W5 | two generations of one in-process model at once, `run()` and `arun()` mixed | one after the other | the same | 09 |
-| W6 | two generations of a model that is not in-process | side by side | side by side | 09 |
+| W5 | two generations of one in-process model at once, `run()` and `arun()` mixed | one after the other. The later one waits without a limit; after 5 s it warns once with T9 | the same | 09 |
+| W6 | two generations of a remote model | side by side | side by side | 09 |
+| W11 | a handle of a student's own without `in_process`; with `in_process = False` | as W5; as W6 | the same | 09 |
+| W12 | a generation is still running after its `arun()` was cancelled | an interrupt ends the wait of the next call | cancelling ends the wait of the next call; the others of that model go on waiting | 09 |
+| W13 | seam methods of one run | in the order of the loop steps, never two at once, all on the caller | in that order, never two at once, possibly each on another thread | 03, 08 |
+| W14 | one seam object shared by two runs at once | may be called by both at once: its own state is the student's to protect | the same | 12 |
 | W7 | `sqlite3` connection of the notebook's main thread in a synchronous Tool | works; *P* | `ToolErrorObservation` with `ProgrammingError`; *P*, named in the pages | 03, 08 |
 | W8 | `input()` in a synchronous Tool, in a kernel | works; *P* | works; not run, not promised | 03 |
 | W9 | a context variable set by the caller before | seen by all code of the run; *P* | seen | 07 |
@@ -137,6 +143,22 @@ The existing message for `_dispatch_skill` shows T5's form of the method. `<guid
 | D5 | a `Mock`, or a proxy that forwards by `__getattr__` | `generate` is used: the method is looked up on the type | 13 |
 | D6 | the answer was cut off at the output limit | the warning of 0.7.3 also from `generate_messages` | 13 |
 
+### 3.5a Reading a reply
+
+What stands in front of the object may only be, in this order: white space, one block `<think>...</think>`, white space, the start of a code fence (three backticks, with or without `json`), white space.
+
+| # | The reply | Expected | AC |
+|---|---|---|---|
+| P1 | one JSON object | as in 0.7.3 | 22 |
+| P2 | an object, then anything: a closing fence, an end marker, one `}` too many, a second object | the first object counts, the rest is ignored | 22 |
+| P3 | a thinking block or a fence in front | the object behind it counts | 22 |
+| P4 | other text in front of an object | not accepted: `json_syntax`, as in 0.7.3. A reply that quotes an object from a Tool's result does not become a call | 22 |
+| P5 | a thinking block that is not closed | not accepted, likewise | 22 |
+| P6 | an object that is not complete; a list, a number, a string, no text at all | the observation and text of 0.7.3 | 22 |
+| P7 | an object with neither key, an unknown Tool, an empty answer, `final_answer` beside `tool_name` | as in 0.7.3 | 22 |
+| P8 | an object that Python's JSON reader refuses with another error (nested too deeply, a number of thousands of digits) | `json_syntax` (0.7.3: the error left `run()`) | 22 |
+| P9 | the same replies through `cantus.grammar.tool_call.parse_tool_call` | the same objects count; what does not is a `GrammarError` as in 0.7.3 | 22 |
+
 ### 3.6 Dispatch
 
 | # | Input | Expected | AC |
@@ -184,7 +206,7 @@ The existing message for `_dispatch_skill` shows T5's form of the method. `<guid
 
 ## 4. The default messages
 
-From the wording `turns_example` of `reports/prompt-trial/`. `DefaultPromptAssembler` shows the run as a conversation:
+From the wording `turns_remind` of `reports/prompt-trial/`. `DefaultPromptAssembler` shows the run as a conversation:
 
 | # | From | Role | Content |
 |---|---|---|---|
@@ -197,7 +219,7 @@ From the wording `turns_example` of `reports/prompt-trial/`. `DefaultPromptAssem
 | 7 | `ValidationErrorObservation` | `user` | `Your last reply was not accepted. <feedback>` when `validator_name` is `action_parse` or `non_empty_final_answer`; else `The check <validator_name> failed: <feedback>` |
 | 8 | any other event | `user` | its `repr` |
 
-Messages that follow each other with the same role become one, with an empty line between them: some chat templates demand that the roles alternate.
+A message of the rows 5 to 8 ends with a line of its own, `Reply with one JSON object.` Messages that follow each other with the same role become one, with an empty line between them: some chat templates demand that the roles alternate.
 The rule stands behind the Soul, so that it has the last word when the Soul's own output format says something else. The rule, exactly:
 
 ```text
