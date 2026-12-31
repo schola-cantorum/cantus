@@ -58,6 +58,19 @@ The user chose `caller` on 2026-12-31 (`../user-questions.md`). `child2.py` trie
 
 `results-script.txt` is the run after the repair, with the results of before.
 
+## The repairs of review round 1
+
+`runner2.py`, `child3.py`, `values.py`, `locks.py`; output in `results-repairs.txt`, 18 cases on Python 3.12, 3.13 and 3.14.
+
+- Nothing in it swallows `SystemExit` or `KeyboardInterrupt`: the function that ADR-0002's test uses (`_find_non_reraising_base_tier_catches`) reports three places in `runner.py` and none in `runner2.py`. So `sys.exit()` in async code ends the loop, and the next `run()` starts a new one.
+- A second Ctrl-C during the clean-up, and one in the first ms (about 660 tries per Python), leave no work behind; the next `run()` works.
+- After an interrupt or a cancelled `arun()`, a run inside the run begins no further step. `log grew by 1` is the step that was running.
+- `asyncio.run(agent.arun())` in a synchronous Tool no longer hangs: only the loop of a `run()` may use its caller.
+- `values.py`: validating only what a hook changed avoids the double conversion; a deep copy keeps the stream's arguments as the model sent them.
+- `locks.py`: one lock per model object, taken and given back by the generating thread; neither a model that asks itself nor `run()` on a busy user's loop hangs.
+
+The first run of these cases showed two faults of the prototype (a run could start on a loop that was just ending; the cause was not attached); the output is that of the repaired one.
+
 ## MLX
 
 On mlx 0.31.2 and 0.32.1 every fresh thread draws the same numbers, as ADR-0016 says; on 0.33.0 it does not. On all three the random state is per

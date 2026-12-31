@@ -25,7 +25,7 @@ Corrections on the way: the first judge refused arguments with additional names,
 
 ## Whole runs on new questions (`loop.py`, `results-loop.txt`)
 
-Twelve questions that no wording was tuned on, at most five turns, through cantus's `MLXChatModel` as it is on `main`: 256 tokens for a reply, Qwen's thinking on. Here "first" is an earlier form of the reading rule, the first object behind a thinking block, wherever it stands.
+Twelve questions that no wording was tuned on, at most five turns, through cantus's `MLXChatModel` as it is on `main`: 256 tokens for a reply, Qwen's thinking on. Here "first" is an earlier and looser reading rule: everything up to the last `</think>` is dropped, then the first object counts, wherever it stands. **The rule of the spec has not been measured in whole runs**, and the full replies of these runs were not kept. The row "0.7.3" is the parser of 0.7.3 with the new wording, not 0.7.3 as a whole.
 
 | Model | Parser | Runs that end as wanted | Calls of the model |
 |---|---|---|---|
@@ -34,7 +34,7 @@ Twelve questions that no wording was tuned on, at most five turns, through cantu
 | Gemma 3 1B | 0.7.3 | 0 of 12 | 60 |
 | Gemma 3 1B | first | 3 of 12 | 51 |
 
-So the wording alone does not make either model run through `MLXChatModel`; the reading rule does it for Qwen, whose thinking stands in front of every reply. Gemma 3 1B stays too weak: it calls a Tool for "Name two planets" and puts the schema into the arguments.
+So the wording alone does not make either model run through `MLXChatModel`; a rule that passes over the thinking does it for Qwen, whose thinking stands in front of every reply. Gemma 3 1B stays too weak: it calls a Tool for "Name two planets" and puts the schema into the arguments.
 
 ## Limits
 
