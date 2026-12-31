@@ -52,3 +52,7 @@ FAILED tests/test_guardrail_config.py::test_nothing_else_answers_for_the_version
 FAILED tests/test_guardrail_config.py::test_the_package_is_built_with_the_listed_tools_only
 FAILED tests/test_guardrail_config.py::test_only_the_files_that_were_built_are_uploaded[changed dash]
 ======================== 5 failed, 154 passed in 4.81s =========================
+## after the third round: a comment inside an entry
+E   AssertionError: for pip a comment ends the entry before it
+FAILED tests/test_guardrail_config.py::test_the_package_is_built_with_the_listed_tools_only
+======================== 1 failed, 158 passed in 5.74s =========================

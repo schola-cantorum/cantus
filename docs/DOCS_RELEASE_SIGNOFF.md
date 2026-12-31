@@ -18,7 +18,7 @@ This is an operator runbook, kept in English only.
 
 - [ ] **Check the version markers.** The version to be released is a plain `X.Y.Z` (no `.devN`), and the tag will be `v` and that version: `release.yml` stops anything else, but when a GitHub release starts it, the tag exists already. A run on a tag or a branch from before T-0093 has no such check: there only the approval of `pypi` is left. The version stands in `pyproject.toml`, `cantus/__init__.py`, `README.md`, `README.zhTW.md`, `llms.txt`, `SECURITY.md`, `AGENTS.md`, and `docs/site/protocols/serve.md` and `docs/site/tui.md` with their zh-tw mirrors; the four channel pages and `docs/site/protocols/adapters.md`, with their mirrors, say what a version still cannot do; `docs/README.md` names the newest migration guide. History, minimum versions and deliberate pins (Colab, 0.7.1) keep theirs.
 
-- [ ] **Look at the tools that publish.** `release.yml` runs tools of fixed versions. Run `uvx pip-audit --disable-pip -r .github/release-tools.txt`, and look at the Security tab on GitHub of `pypa/gh-action-pypi-publish` and of the actions in `release.yml`. With none, the release goes on with them; otherwise raise them first, as `.github/release-tools.in` says.
+- [ ] **Look at the tools that publish.** `release.yml` runs tools of fixed versions. Run `uvx pip-audit --disable-pip -r .github/release-tools.txt`, and look on GitHub, in the Security tab of `pypa/gh-action-pypi-publish` and of each action in `release.yml`, for advisories that affect the version fixed here. With none from either, the release goes on with these versions; otherwise raise them first, as `.github/release-tools.in` says.
 
 - [ ] **Read the accepted risks again.** OQ-026, OQ-027 and OQ-028 in `.proj.specs/OPEN-QUESTIONS.md` say what the user accepted and what reopens it. For every row, check whether its condition holds now, and for OQ-027 whether its deadline has passed. If so, it goes to the user before the release.
 
@@ -28,4 +28,4 @@ The interactive manual is not published at present, so it has no step here; see 
 
 ## When the release run fails
 
-Look first at what PyPI has received. With both files there, the release is out. With none or one, and a cause outside this repository, use "Re-run failed jobs" on GitHub within 30 days: it sends the same two files again. Not "Re-run all jobs", which builds other files. If PyPI refuses them, or the cause is in the workflow or the package, publish the next version: the old tag always runs the old workflow.
+Look first at what PyPI has received. With both files there, the release is out. With none or one, and a cause outside this repository, use "Re-run failed jobs" on GitHub within 30 days: when the build had succeeded, it sends the same two files again. Not "Re-run all jobs", which builds other files. If PyPI refuses them, the 30 days are over, or the cause is in the workflow or the package, publish the next version: the old tag always runs the old workflow.

@@ -606,9 +606,13 @@ def test_a_release_is_checked_before_the_approval_and_the_build() -> None:
 
 @pytest.mark.parametrize("key", ["container", "services", "strategy"])
 def test_nothing_else_answers_for_the_version_check(key: str) -> None:
-    """A container could bring a `python` of its own, which finds every version right."""
+    """A container could bring a `python` of its own, which finds every version right. Any key that is
+    new here fails, a harmless one too: whoever adds it reads this first."""
     assert _check_job_problems(_job("release.yml", "version")) == []
     assert _check_job_problems({**_job("release.yml", "version"), key: "x"}) == [key]
+    other = _job("release.yml", "version")
+    other["steps"][0]["with"]["path"] = "elsewhere"
+    assert _check_job_problems(other) == ["with"]
 
 
 def _check_job_problems(job: dict) -> list[str]:
@@ -762,12 +766,17 @@ def test_the_token_check_rejects(change, says: str) -> None:
 
 
 def _requirements(text: str) -> dict[str, str]:
-    """Name to the whole entry of a requirements file: comments go first, as in pip, then lines are joined."""
-    lines = [line for line in text.splitlines() if not line.lstrip().startswith("#")]
+    """Name to the whole entry of a requirements file. As for pip, a line that ends in a backslash goes
+    on in the next one, but a comment ends the entry before it and never goes on."""
     tools: dict[str, str] = {}
-    for entry in filter(None, map(str.strip, "\n".join(lines).replace("\\\n", " ").splitlines())):
-        name = re.split(r"[=<>!~ \[;]", entry, maxsplit=1)[0].lower()
-        tools[name] = f"{tools[name]} {entry}" if name in tools else entry
+    entry = ""
+    for line in [*text.splitlines(), ""]:
+        comment = line.lstrip().startswith("#")
+        entry += "" if comment else line.removesuffix("\\")
+        if (comment or not line.endswith("\\")) and entry.strip():
+            name = re.split(r"[=<>!~ \[;]", entry.strip(), maxsplit=1)[0].lower()
+            tools[name] = f"{tools.get(name, '')} {entry}".strip()
+            entry = ""
     return tools
 
 
@@ -806,6 +815,8 @@ def test_the_package_is_built_with_the_listed_tools_only() -> None:
     index = "# a note \\\n--index-url https://example.org/simple\n"
     assert _tool_problems(index + text, needed), "pip reads the line below a comment, whatever the comment ends in"
     assert _tool_problems("twine>=1\n" + text, needed), "the same tool twice"
+    split = "x==1 \\\n# a note\n--hash=sha256:" + "0" * 64 + "\n"
+    assert _tool_problems(split + text, needed), "for pip a comment ends the entry before it"
     assert _tool_problems(re.sub(r"(?m)^twine==[\d.]+", "twine>=7", text), needed)
 
 
