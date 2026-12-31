@@ -151,13 +151,16 @@ protection, or accepts a security finding: a plan that contains one goes to the 
 before any test, and so does an objection of the challenger that would be set aside. In doubt, it goes to
 the user. Without such words, or outside them, the user approves.
 
+**A question to the user**, at any stage, is stored word for word as it was sent, with the answer, in the ticket
+on the same day; one about an unpublished security finding waits in the private notes until that is public.
+
 **Between the tables — the red → green loop, governed by `/tdd`.** For R rows: one seam, one failing
 test, one minimal implementation, repeat. Writing every test up front is the horizontal-slicing
 anti-pattern: bulk tests verify imagined behaviour. Coverage is not a meaningful number here, because
 the code under test does not exist yet.
 
 **When the ticket closes — the coverage report table.** Now the numbers are real. Stage 6 gets a
-provisional one, with the mutation record as it stands.
+provisional one.
 
 | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
 |---|---|---|---|---|
@@ -169,11 +172,13 @@ the lowest and the newest supported Python; before it goes to the user, a fresh 
 another person, tries to beat it. A test that asserts a time or an amount of memory names the systems
 and Pythons it holds on.
 
-**Gate:** test plan table approved before the loop starts; provisional coverage report table before
-stage 6, the final one before the PR opens. The approved table is committed as
-`.proj.specs/<epic>/reports/<ticket-id>/test-plan.md`
-(lightweight tickets: `.proj.specs/0000-maintenance/reports/<ticket-id>/`), with the rows as approved
-and the date of approval, and who gave it.
+**Gate:** test plan table approved before the loop starts; before stage 6,
+`python scripts/check_ticket_records.py <ticket-id>` passes. In `.proj.specs/<epic>/reports/<ticket-id>/`
+(lightweight tickets: `.proj.specs/0000-maintenance/reports/<ticket-id>/`) it wants `test-plan.md`, with the
+rows as approved, the date of approval and who gave it, and under `## Coverage, commit <sha>` the
+coverage report table, final before the PR opens; for G rows `mutations.txt`, with `commit <sha>` in its first line.
+When `cantus/` changed, the ticket's Comments have `**Contract list**, commit <sha>`: every changed public
+behaviour, or "none". Nothing outside `.proj.*` may have changed since the commit that a record names.
 
 ## Stage 6 — Review the change
 
@@ -182,7 +187,8 @@ and does it match what the spec asked for. Direction and requirement are what ma
 Quality-only cleanup is a separate optional task; use a host-provided simplify
 command when available or review the proposed cleanup directly.
 
-Each finding gets a disposition: fixed (with the commit), moved to a ticket (with its id), or dropped
+Statements about behaviour are marked *run* or *read*, here and in stage 7
+([review.md](review.md#run-or-read)). Each finding gets a disposition: fixed (with the commit), moved to a ticket (with its id), or dropped
 (with the reason). A disposition about behaviour, that of a dropped or moved finding too, names its
 siblings: the other inputs, modes and callers of the same code, and whether each was checked. The
 findings and their dispositions are committed as `reports/<ticket-id>/stage6.md` next to the test plan
@@ -208,10 +214,10 @@ stage 6's Spec axis. This review runs before the push, or before the merge
 when the fix is a commit an automated CI fixer pushed (stage 9). Commits that only change files under
 `.proj.*` need none.
 
-An exception for later rounds: a fix of what that review finds gets another review only when it changes
-code, tests, a workflow or a dependency, or what a shipped text says about behaviour; otherwise the record
-says that it was not reviewed again. From the third round on the main session also tells the user the
-count; the rule stays the same.
+Fixes of texts are collected and reviewed once, together, each with its whole paragraph. After that, a fix
+gets another review only when it changes code, tests, a workflow or a dependency, or when it mends a text
+for a finding that the reviewer graded P0 or P1 (a reader who follows the text goes wrong); otherwise the
+record says that it was not reviewed again. From the third round on the main session also tells the user the count.
 
 ## Stage 8 — End-to-end
 

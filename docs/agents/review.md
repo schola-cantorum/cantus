@@ -4,6 +4,13 @@ Two review mechanisms with different scopes: adversarial review reads the **spec
 exists (pipeline stage 3); security review reads the **code** after it does (stage 7, plus a
 chain analysis at epic close-out).
 
+## Run or read
+
+A statement about what the program or a system does, in a finding, a disposition or a record, is marked
+*run*, with the file that shows it, or *read*. What is only *read* goes into no page, guide or question to
+the user until somebody has run it. A rejection that rests on "no path does this" and is only *read* is
+taken up by the next chain analysis or release review.
+
 ## Adversarial review
 
 Four independent reviewers, one fresh conversation per axis per round, at most two
@@ -140,9 +147,7 @@ findings and verify those fixes; a fix that changes a shipped file also gets the
 explicitly load the project file so both runtimes apply the same scope and policy.
 The parent captures the diff and persists the report; delegated reviewers stay read-only.
 
-A rejection that rests on "no path does this" has been run by the main session, or is recorded in the
-report as "read only": triaged for this ticket, and taken up by the next chain analysis or release
-review. A check about credentials covers every auth mode. A note that a defect is "pre-existing"
+A check about credentials covers every auth mode. A note that a defect is "pre-existing"
 gets a disposition like a finding, before the PR opens.
 
 If this project's domain makes some findings expected rather than defects — a security-training
@@ -163,5 +168,6 @@ trust boundary?
 
 **Output:** written to `.proj.specs/<epic>/review/chain-analysis.md`. A chain that crosses a trust
 boundary opens a ticket before the epic is called done, or the user accepts it, by name, as an
-exception. The exception goes into `OPEN-QUESTIONS.md` with what the user was told, what holds, where a
-reader of the product learns of it, and what reopens it.
+exception. The exception goes into `OPEN-QUESTIONS.md` with the question and the answer as the ticket has
+them ([workflow.md](workflow.md#stage-5--implement)), what holds, where a reader of the product learns
+of it, and what reopens it.
