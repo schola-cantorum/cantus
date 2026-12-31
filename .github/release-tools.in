@@ -17,11 +17,11 @@
 #    Read twine-upload.sh of that commit: every input that it uses has to stand in `with:`,
 #    and in _UPLOAD of tests/test_guardrail_config.py.
 # 4. A trial, from a pushed branch with the new versions. TestPyPI has to know this repository as a
-#    trusted publisher (release.yml, environment testpypi); the maintainer sees that there.
+#    trusted publisher (release.yml, environment testpypi); the maintainer sees that there. It
+#    takes a version of cantus once: when the present one is used up, set the version of cantus in
+#    pyproject.toml to the next X.Y.Z.devN first, for the trial only, on a branch that is not merged.
 #      gh workflow run release.yml --ref <branch> -f target=testpypi
-#    The trial counts when the upload succeeds and test.pypi.org shows the attestations of both
-#    files. TestPyPI takes a version of cantus once: when it is used up, set the version of cantus
-#    in pyproject.toml to the next X.Y.Z.devN, for the trial only, on a branch that is not merged.
+#    The trial counts when the upload succeeds and test.pypi.org shows the attestations of both files.
 #
 # setuptools and wheel stand in [build-system] of pyproject.toml too: the package is built
 # without isolation, so that they come from here and not from PyPI at that moment.
