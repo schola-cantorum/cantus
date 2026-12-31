@@ -22,8 +22,8 @@ empty list ["ToolObservation('saved')"] 1
 ["ToolObservation('found')"] password in a prompt: False
 post_hook, [t] ["ValidationErrorObservation('blocked')"]
 the recipe of patterns.md ['ToolObservation("title=\'Dune\' isbn=\'9780441013593\'")']
-## the Tool gets what each hook returns, unread
-none ['ToolObservation("Target(path=\'/etc\', force=False, admin=None)")']
+== the Tool gets what each hook returns, unread
+none ['ToolObservation("{\'path\': \'/etc\', \'force\': False, \'admin\': None}")']
 unchanged ['ToolObservation("{\'path\': \'/etc\', \'force\': False, \'admin\': None}")']
 in_place ['ToolObservation("{\'path\': \'/safe\', \'force\': False, \'admin\': None}")']
 new_dict ['ToolObservation("{\'path\': \'/n\'}")']
@@ -55,24 +55,23 @@ bytes RAISED TypeError: Script.generate() must return a str, got bytes
 ## round 2, only 0.8.0
 the two names in the other order: ["ToolObservation('ran')"] ["ToolErrorObservation('not allowed')"]
 query a dict: ['FinalAnswerAction'] {"q": 1}
-a cycle in the arguments: ToolArgumentsErrorObservation('args validation failed: RecursionError: maximum recursion depth excee
-set of a model: ["ToolObservation('{Fz(x=1)}')"]
+a cycle in the arguments: ToolArgumentsErrorObservation('args validation failed: TypeError: keywords must be strings')
 a hook added to a Tool for objects: ['ToolErrorObservation("AttributeError: \'dict\' object has no attribute \'path\'")']
 ## after the attack
-  the check sees {'name': 'a', 'path': FieldInfo(annotation=NoneType, required=False, default='/tmp/safe')}
+  the check sees {'path': FieldInfo(annotation=NoneType, required=False, default='/tmp/safe'), 'name': 'a'}
 ["ToolObservation('FieldInfo')"]
-  the check sees {'_pre_hook_value': '/etc', 'mode': 'dry-run'}
+  the check sees {'mode': 'dry-run', '_pre_hook_value': '/etc'}
 ['ToolObservation("(\'/etc\',) dry-run")']
 the hook's dict is changed while the check waits: ["ToolObservation('deleted /safe')"]
 async run behind an own __call__: ["ToolObservation('2')"]
 ## only 0.8.0
 [debug] registered Rm 'Rm'
 [debug] spec={"name": "Rm", "description": "Rm.", "args_schema": {"properties": {"path": {"title": "Path", "type": "string"}, "force": {"default": true, "title": "Force", "type": "boolean"}}, "required": ["path"], "title": "RmArgs", "type": "object"}}
-  the check sees {'path': '/x', 'force': True}
+  the check sees {'force': True, 'path': '/x'}
 [debug] Rm thought='' args=[]/{"path": "/x"} result="/x True"
 [debug] registered Rm 'Rm'
 [debug] spec={"name": "Rm", "description": "Rm.", "args_schema": {"properties": {"path": {"title": "Path", "type": "string"}, "force": {"default": true, "title": "Force", "type": "boolean"}}, "required": ["path"], "title": "RmArgs", "type": "object"}}
-  the check sees {'path': '/other', 'force': True}
+  the check sees {'force': True, 'path': '/other'}
 [debug] Rm thought='' args=["/other"]/{} result="/other True"
 a default that a hook leaves out is shared by two calls: True [1, 2, 2]
 X.prompt_assembler: pass the assembler to the agent, prompt_assembler=...

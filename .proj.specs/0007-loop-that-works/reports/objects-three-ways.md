@@ -1,5 +1,7 @@
 # Shall a Tool receive a `Book` instead of a dict in v0.8.0? Three ways
 
+> **Decided on 2026-12-31: C.** The committee voted 5:0 for it (`.proj.specs/_reports/committee-2026-12-31-epic-0007/`), the user answered 「維持 dict」 (`user-questions.md`). Two sentences below were corrected by the committee and then run (`prototype/dictline.py`): what the check shows is not "the same as the model sent", and the line runs the validation a second time.
+
 Written on 2026-12-31 for the committee and the user. The question concerns only Tools with a parameter that is a Pydantic model, a dataclass, or a container of them. `str`, `int`, `list[str]` and the like are not affected.
 
 **Who uses it (*run*, `prototype/count_params.py`, with a control that finds two):** no Tool of ours. 45 Tools on the English pages, 43 on the Chinese ones, 50 in the migration guides, 216 in the tests, 1 in the notebook, 1 in the package: none has such a parameter. The quickstarts teach `str`, `int` and defaults. The pages do teach a `Book` as the **result** of a Tool or of a `pre_hook` (`cookbook/patterns.md`, `cookbook/errors.md`, `protocols/validator.md`); that works today and does not change in A and C.
@@ -17,7 +19,7 @@ Not known: what students wrote on their own, and ludus.
 | Rows and tickets | 109 rows, six tickets | about 109, six tickets; more pages | about 15 rows fewer, B2, B3, U3 and U9 fall away; what is left of ticket D fits beside `allow_tool`, so five tickets |
 | Reviewed | the attack after round 2: findings 1, 2 and 4 of its five P1 come from this rule | round 1 found its fault | it is 0.7.3 |
 
-**The line for C.** Not `Book(**book)`: it works today and raises `TypeError` on the day a `Book` arrives. `Book.model_validate(book)` works with both (*run*). For a dataclass `P(**p)`, for a list `TypeAdapter(list[Book]).validate_python(books)`. One trap exists today and stays: a model with an alias. The dict has the field's name, so `Book(**book)` and `model_validate` both miss the value and fall back to its default without an error (*run*, `optC.py`); `ConfigDict(populate_by_name=True)` on the model avoids it (*run*).
+**The line for C.** Not `Book(**book)`: it works today and raises `TypeError` on the day a `Book` arrives. `Book.model_validate(book)` works with both (*run*). For a dataclass `P(**p)`, for a list `TypeAdapter(list[Book]).validate_python(books)`. One trap exists today and stays: a model with an alias. The dict has the field's name, so `Book(**book)` and `model_validate` both miss the value and fall back to its default without an error (*run*, `prototype/dictline.py`); `ConfigDict(populate_by_name=True)` on the model avoids it (*run*).
 
 **For A or B.** The annotation tells the truth, and `book.title` is what a student expects to write. It was agreed on 2026-12-05 and again on 2026-12-31, before anybody had run what it does to old guards.
 

@@ -39,14 +39,39 @@ Answer: 「都照建議」
 
 ## 2026-12-31, the split
 
-Asked and answered in the coordinating session, relayed by it. **The question is here in substance only:** that session passed on what its message named, not the wording; the wording is in its conversation. It named:
+Asked and answered in the coordinating session, relayed by it. The text is word for word; a link to a session is replaced by `[session]`.
 
-- the split as in `../ticket-rules.md`, section 4: a first epic for v0.8.0 (prompt and reading rule, replaceable prompt, validated objects, `max_retries`, `allow_tool`, Python 3.12, about 6 tickets) and a second one (background loop, `arun()`, async Tools, about 4 or 5);
-- the reason: each round of repairs of the async core brought new faults;
-- the cost: two upgrades with breaking changes, bots wait for the second, the first needs a short spec and a review of its own;
-- that the sentence about `allow_tool`, that nothing can change the arguments after the check, was wrong, and that `allow_tool` is asked again with the new spec;
-- that the trial missed its mark in the questions with two Tools: 1 of 4, 2 needed, the same with 1,024 tokens.
+> epic 0003 的規格審查做完了，草稿 [PR 164](https://github.com/schola-cantorum/cantus/pull/164) 已開，沒有動到產品程式。正式的兩輪審查沒有留下最嚴重的問題，但之後實際攻擊新設計時，又找到 10 個重要問題，其中 5 個在 async 的核心。我讀過完整的攻擊報告，證據很充分。
+>
+> **[session] 正在等你決定要不要把 epic 拆成兩個。我也建議拆。**
+>
+> 你昨天決定不拆，是順序上的考量；現在多了新的事實：**async 核心每修一輪，就冒出新的錯誤**，例如取消之後工具仍然執行，或在 Python 3.14 上偶爾卡死。學生最需要的部分已經實測有用，不必等它。
+>
+> | | 第一個 epic（v0.8.0） | 第二個 epic（async） |
+> |---|---|---|
+> | 內容 | 新的 prompt 和讀法、可替換的 prompt、驗證過的物件、`max_retries`、`allow_tool`、最低 Python 3.12 | 背景執行、`agent.arun()`、`async` 的工具 |
+> | 對學生的好處 | **本機模型真的能用工具**（現在是 0 題，新版 16 題完成 12 題） | bot 能同時回答好幾個人 |
+> | 票數 | 約 6 張 | 約 4 到 5 張 |
+>
+> **代價：** 學生會遇到兩次有破壞性變更的升級；bot 要等第二個 epic；第一個 epic 要另寫一份較短的規格，再審一次。
+>
+> **另外有兩件事要更正或讓你知道：**
+>
+> - **`allow_tool`：** 我說過「檢查之後，沒有東西能再改工具的參數」，這不對。如果參數是共用的物件，檢查後仍可能被別的程式改掉；某些寫法的檢查也可能從沒被呼叫。拆開後，第一版沒有 async，這個功能會單純很多。我建議保留，等新規格寫清楚限制後，再請你重新確認。
+> - **模型測試有一項沒及格：** 需要連用兩次工具的 4 題只完成 1 題，標準是 2 題。提高回答長度上限後，結果一樣。這個小模型做簡單的題目可以，連續兩步還不行，說明頁會照實寫。
+>
+> 你可以到那個 session 回答，也可以直接在這裡告訴我「拆」或「不拆」，我會轉達。拆的話，它會先寫第一個 epic 的短規格；不拆的話，要先修好 async 的規則，才能拆票。
 
 Answer: 「拆」
 
 The names `0007-loop-that-works` and `0003-async-core`, the versions v0.8.0 and v0.9.0 and the order 0007, 0003, 0004 were given by the coordinating session on the same day; it says that the user confirmed the order.
+
+## 2026-12-31, Tools and objects
+
+Asked and answered in the coordinating session, relayed by it; `…` stands where that session shortened its own words. Before the question:
+
+> **委員會 5:0 選 C，我也建議 C：這一版不改，工具照舊收到 dict。** 為什麼不改：改了之後，學生舊的安全檢查可能默默失效…；我們的說明頁、升級指南、測試和 notebook 裡，沒有一個工具用到這種參數；三輪審查裡，最嚴重的問題每次都出在這一點。代價：標註寫的是 `Book`，實際收到的卻是 dict…說明頁會寫明，並教一行轉換：`book = Book.model_validate(book)`；這一行會讓驗證再跑一次。如果欄位用了別名，或驗證時會改值，結果可能和原來不同；以後要改會比較難。…這會取代你先前的決定。你在 12 月 5 日和今天都同意過「工具收到物件」，當時還不知道會影響舊的檢查，所以要請你明確同意拿掉。
+
+> 要同意 v0.8.0 不做「工具收到物件」，維持現在的 dict 嗎？
+
+Answer: 「維持 dict」

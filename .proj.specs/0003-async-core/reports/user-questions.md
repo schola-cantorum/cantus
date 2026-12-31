@@ -52,3 +52,15 @@ Asked and answered in the coordinating session, relayed by it. The text is word 
 Answer: 「拆」
 
 The names `0007-loop-that-works` and `0003-async-core`, the versions v0.8.0 and v0.9.0 and the order 0007, 0003, 0004 were given by the coordinating session on the same day; it says that the user confirmed the order.
+
+## 2026-12-31, Tools and objects
+
+Asked and answered in the coordinating session, relayed by it; `…` stands where that session shortened its own words. Before the question:
+
+> **委員會 5:0 選 C，我也建議 C：這一版不改，工具照舊收到 dict。** 為什麼不改：改了之後，學生舊的安全檢查可能默默失效…；我們的說明頁、升級指南、測試和 notebook 裡，沒有一個工具用到這種參數；三輪審查裡，最嚴重的問題每次都出在這一點。代價：標註寫的是 `Book`，實際收到的卻是 dict…說明頁會寫明，並教一行轉換：`book = Book.model_validate(book)`；這一行會讓驗證再跑一次。如果欄位用了別名，或驗證時會改值，結果可能和原來不同；以後要改會比較難。…這會取代你先前的決定。你在 12 月 5 日和今天都同意過「工具收到物件」，當時還不知道會影響舊的檢查，所以要請你明確同意拿掉。
+
+> 要同意 v0.8.0 不做「工具收到物件」，維持現在的 dict 嗎？
+
+Answer: 「維持 dict」
+
+This replaces the yes to "Tools receive validated objects" in the opening questions of this epic and at its stage 1 of 2026-12-05. Epic `0007-loop-that-works` carries it; the whole comparison is in its `reports/objects-three-ways.md`.

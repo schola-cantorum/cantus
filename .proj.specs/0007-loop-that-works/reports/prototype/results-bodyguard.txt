@@ -1,5 +1,14 @@
 0.7.3
-as it is
+pre_hook
+  target in BANNED             pre_hook PermissionError: blocked
+  target == {...}              pre_hook PermissionError: blocked
+  isinstance(t, dict) and ...  pre_hook PermissionError: blocked
+  "'path': '/etc'" in str(t)   pre_hook PermissionError: blocked
+  'path' in t and ...          pre_hook PermissionError: blocked
+  hasattr(t, 'get') and ...    pre_hook PermissionError: blocked
+  t['path'] == ...             pre_hook PermissionError: blocked
+  in t.values()                pre_hook PermissionError: blocked
+Tool
   target in BANNED             PermissionError: blocked
   target == {...}              PermissionError: blocked
   isinstance(t, dict) and ...  PermissionError: blocked
@@ -8,39 +17,18 @@ as it is
   hasattr(t, 'get') and ...    PermissionError: blocked
   t['path'] == ...             PermissionError: blocked
   in t.values()                PermissionError: blocked
-with target = TypeAdapter(Target).dump_python(target, warnings=False) in front
-  target in BANNED             PermissionError: blocked
-  target == {...}              PermissionError: blocked
-  isinstance(t, dict) and ...  PermissionError: blocked
-  "'path': '/etc'" in str(t)   PermissionError: blocked
-  'path' in t and ...          PermissionError: blocked
-  hasattr(t, 'get') and ...    PermissionError: blocked
-  t['path'] == ...             PermissionError: blocked
-  in t.values()                PermissionError: blocked
-the two lines on other types: what the Tool then holds
-  dataclass          to a dict     {'x': 1}
-  dataclass          to an object  P(x=1)
-  list[Target]       to a dict     [{'path': '/a', 'force': False}]
-  list[Target]       to an object  [Target(path='/a', force=False)]
-  Optional, None     to a dict     None
-  Optional, None     to an object  None
-  dict[str, Target]  to a dict     {'k': {'path': '/a', 'force': False}}
-  dict[str, Target]  to an object  {'k': Target(path='/a', force=False)}
-  alias              to a dict     {'path': '/a'}
-  alias              to an object  A(path='/')
-the same guards in allow_tool
 
 prototype
-as it is
-  target in BANNED             WIPED
-  target == {...}              WIPED
-  isinstance(t, dict) and ...  WIPED
-  "'path': '/etc'" in str(t)   WIPED
-  'path' in t and ...          WIPED
-  hasattr(t, 'get') and ...    WIPED
-  t['path'] == ...             TypeError: 'Target' object is not subscriptable
-  in t.values()                AttributeError: 'Target' object has no attribute 'values'
-with target = TypeAdapter(Target).dump_python(target, warnings=False) in front
+pre_hook
+  target in BANNED             pre_hook PermissionError: blocked
+  target == {...}              pre_hook PermissionError: blocked
+  isinstance(t, dict) and ...  pre_hook PermissionError: blocked
+  "'path': '/etc'" in str(t)   pre_hook PermissionError: blocked
+  'path' in t and ...          pre_hook PermissionError: blocked
+  hasattr(t, 'get') and ...    pre_hook PermissionError: blocked
+  t['path'] == ...             pre_hook PermissionError: blocked
+  in t.values()                pre_hook PermissionError: blocked
+Tool
   target in BANNED             PermissionError: blocked
   target == {...}              PermissionError: blocked
   isinstance(t, dict) and ...  PermissionError: blocked
@@ -49,31 +37,12 @@ with target = TypeAdapter(Target).dump_python(target, warnings=False) in front
   hasattr(t, 'get') and ...    PermissionError: blocked
   t['path'] == ...             PermissionError: blocked
   in t.values()                PermissionError: blocked
-the two lines on other types: what the Tool then holds
-  dataclass          to a dict     {'x': 1}
-  dataclass          to an object  P(x=1)
-  list[Target]       to a dict     [{'path': '/a', 'force': False}]
-  list[Target]       to an object  [Target(path='/a', force=False)]
-  Optional, None     to a dict     None
-  Optional, None     to an object  None
-  dict[str, Target]  to a dict     {'k': {'path': '/a', 'force': False}}
-  dict[str, Target]  to an object  {'k': Target(path='/a', force=False)}
-  alias              to a dict     {'path': '/a'}
-  alias              to an object  A(path='/a')
-the same guards in allow_tool
-  args['target']               target in BANNED             WIPED
-  args['target']               target == {...}              WIPED
-  args['target']               isinstance(t, dict) and ...  WIPED
-  args['target']               "'path': '/etc'" in str(t)   WIPED
-  args['target']               'path' in t and ...          WIPED
-  args['target']               hasattr(t, 'get') and ...    WIPED
-  args['target']               t['path'] == ...             out of run(): TypeError
-  args['target']               in t.values()                out of run(): AttributeError
-  args['target'].model_dump()  target in BANNED             not allowed
-  args['target'].model_dump()  target == {...}              not allowed
-  args['target'].model_dump()  isinstance(t, dict) and ...  not allowed
-  args['target'].model_dump()  "'path': '/etc'" in str(t)   not allowed
-  args['target'].model_dump()  'path' in t and ...          not allowed
-  args['target'].model_dump()  hasattr(t, 'get') and ...    not allowed
-  args['target'].model_dump()  t['path'] == ...             not allowed
-  args['target'].model_dump()  in t.values()                not allowed
+allow_tool
+  target in BANNED             not allowed
+  target == {...}              not allowed
+  isinstance(t, dict) and ...  not allowed
+  "'path': '/etc'" in str(t)   not allowed
+  'path' in t and ...          not allowed
+  hasattr(t, 'get') and ...    not allowed
+  t['path'] == ...             not allowed
+  in t.values()                not allowed

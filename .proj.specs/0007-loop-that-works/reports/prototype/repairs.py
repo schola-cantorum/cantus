@@ -85,7 +85,7 @@ def ensure_isbn(book: Rec) -> Result: return Result.success(book) if len(book.is
 @tool(pre_hook=parse_book, post_hook=ensure_isbn)
 def lookup_book(text: str) -> Rec: return text
 print("the recipe of patterns.md", show(Agent(Script(call("lookup_book", text="Dune|9780441013593"), final), tools=[lookup_book])))
-section("the Tool gets what each hook returns, unread")
+section("= the Tool gets what each hook returns, unread")
 for n, h in dict(none=None, unchanged=lambda t: {"t": t}, in_place=tidy, new_dict=lambda t: {"t": {"path": "/n"}}, instance=lambda t: {"t": Target(path="/i")}, left_out=lambda t: {}).items():
     def typed(t: Target = Target(path="d")) -> str: return repr(t)
     print(n, show(Agent(Script(call("typed", t={"path": "/etc"}), final), tools=[tool(typed, pre_hook=h)])))
@@ -148,7 +148,6 @@ if NEW:
     print("a cycle in the arguments:", show(Cyc(Script(call("two", path="/x"), final), tools=[tool(two)]))[0][:100])
     class Fz(BaseModel, frozen=True): x: int
     def sets(s: set[Fz]) -> str: return repr(s)
-    print("set of a model:", show(Agent(Script(call("sets", s=[{"x": 1}]), final), tools=[tool(sets)])))
     def two2(b: Target) -> str: return b["path"]
     def objs(b: Target) -> str: return b.path
     print("a hook added to a Tool for objects:", show(Agent(Script(call("objs", b={"path": "a"}), final), tools=[tool(objs, pre_hook=lambda b: {"b": b})])))

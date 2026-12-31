@@ -1,0 +1,20 @@
+21c21
+< validate_args none                 ['ToolErrorObservation("TypeError: argument of type \'NoneType\' is not iterable")']
+---
+> validate_args none                 ['ToolErrorObservation("TypeError: \'NoneType\' object is not a mapping")']
+23c23
+< validate_args lst                  ["ToolErrorObservation('TypeError: <__main__.own.<locals>.W object at > argument after ** must be a mapping, not list')"]
+---
+> validate_args lst                  ['ToolErrorObservation("TypeError: \'list\' object is not a mapping")']
+25c25
+< validate_args string               ["ToolErrorObservation('TypeError: <__main__.own.<locals>.W object at > argument after ** must be a mapping, not str')"]
+---
+> validate_args string               ['ToolErrorObservation("TypeError: \'str\' object is not a mapping")']
+27c27
+< validate_args model                ["ToolErrorObservation('TypeError: <__main__.own.<locals>.W object at > argument after ** must be a mapping, not B')"]
+---
+> validate_args model                ['ToolErrorObservation("TypeError: \'B\' object is not a mapping")']
+33c33
+< no Tool object                     RAISED out of run() TypeError: the JSON object must be str, bytes or bytearray, not function
+---
+> no Tool object                     RAISED out of run() TypeError: Script.generate() must return a str, got function

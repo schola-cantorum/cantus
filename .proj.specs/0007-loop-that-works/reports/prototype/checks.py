@@ -208,7 +208,6 @@ def changes():
     print("args['path'] = ...", ran(mk(lambda a: a.update(path="/other")), t, call("t", path="/x")))
     print("del args['path']", ran(mk(lambda a: a.pop("path")), t, call("t", path="/x")))
     print("args['l'].append", ran(mk(lambda a: a["l"].append(9)), t, call("t", path="/x")))
-    print("args['b'].title = ...", ran(mk(lambda a: setattr(a["b"], "title", "Z")), t, call("t", path="/x", b={"title": "A"})))
     print("the default list afterwards:", ran(Agent, t, call("t", path="/x")))
     from cantus.adapters._remote_tool import _RemoteToolBase
     class Remote(_RemoteToolBase):

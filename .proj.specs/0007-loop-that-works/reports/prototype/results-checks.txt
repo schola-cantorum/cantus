@@ -35,16 +35,16 @@ a base that swallows __init_subclass__, mixin behind ["ToolObservation('WIPED /x
 ## recursion
 RAISED RecursionError times the Tool ran: 0
 ## same_objects
-{'book': Book(title='A', copies=1), 'l': [1], 'd': {'k': [1]}, 'b2': Book(title='def', copies=1), 'n': 5} | the very objects: True
+{'book': {'title': 'A', 'copies': 1}, 'l': [1], 'd': {'k': [1]}, 'b2': {'title': 'def', 'copies': 1}, 'n': 5} | the very objects: True
 a default object is shared by two calls: False
 ## hook_shapes
-hook leaves out a default: check sees {'path': '/safe', 'force': True} | ["ToolObservation('/safe True')", "FinalAnswerAction('ok')"]
-hook returns no dict: check sees {'path': '/only', 'force': True} | ["ToolObservation('/only True')", "FinalAnswerAction('ok')"]
+hook leaves out a default: check sees {'force': True, 'path': '/safe'} | ["ToolObservation('/safe True')", "FinalAnswerAction('ok')"]
+hook returns no dict: check sees {'force': True, 'path': '/only'} | ["ToolObservation('/only True')", "FinalAnswerAction('ok')"]
 hook leaves out a required one: check sees {'force': False} | ['ToolErrorObservation("TypeError: hook_shapes.<locals>.c() missing 1 required positional argument: \'path\'")', "FinalAnswerAction('ok')"]
 hook adds an unknown name: check sees {'path': '/x', 'extra': 1} | ['ToolErrorObservation("TypeError: hook_shapes.<locals>.d() got an unexpected keyword argument \'extra\'")', "FinalAnswerAction('ok')"]
 hook adds a name, **kwargs: check sees {'path': '/x', 'extra': 1} | ['ToolObservation("/x {\'extra\': 1}")', "FinalAnswerAction('ok')"]
 hook changes the type (not validated): check sees {'path': 7} | ["ToolObservation('7')", "FinalAnswerAction('ok')"]
-hook returns no dict, keyword-only Tool: check sees {'_pre_hook_value': ('a', 'b'), 'force': True} | ["ToolErrorObservation('TypeError: hook_shapes.<locals>.g() takes 0 positional arguments but 1 was given')", "FinalAnswerAction('ok')"]
+hook returns no dict, keyword-only Tool: check sees {'force': True, '_pre_hook_value': ('a', 'b')} | ["ToolErrorObservation('TypeError: hook_shapes.<locals>.g() takes 0 positional arguments but 1 was given')", "FinalAnswerAction('ok')"]
 hook returns None, Tool without parameters: check sees {'_pre_hook_value': None} | ["ToolErrorObservation('TypeError: hook_shapes.<locals>.h() takes 0 positional arguments but 1 was given')", "FinalAnswerAction('ok')"]
 Tool without parameters: check sees {} | ["ToolObservation('i')", "FinalAnswerAction('ok')"]
 imported Tool: check sees {'path': '/x', 'deep': {'a': 1}} | ["ToolObservation({'path': '/x', 'deep': {'a': 1}})", "FinalAnswerAction('ok')"]
@@ -53,7 +53,6 @@ class-first Tool: check sees {'path': '/x', 'force': False} | ["ToolObservation(
 args['path'] = ... RAISED TypeError: A.allow_tool() must not change args; use a pre_hook for that
 del args['path'] RAISED TypeError: A.allow_tool() must not change args; use a pre_hook for that
 args['l'].append ["ToolObservation('/x [1, 9] None')", "FinalAnswerAction('ok')"]
-args['b'].title = ... ['ToolObservation("/x [1] title=\'Z\' copies=1")', "FinalAnswerAction('ok')"]
 the default list afterwards: ["ToolObservation('/x [1] None')", "FinalAnswerAction('ok')"]
 in the stream, imported Tool that changes its argument: {'d': {'k': 'changed'}}
 in the stream: {'path': '/x', 'l': ['3']}
@@ -72,7 +71,7 @@ book: another object: a Tool that is to fill it fills the copy
 200 ["ToolObservation('ran')", "FinalAnswerAction('ok')"]
 300 ["ToolObservation('ran')", "FinalAnswerAction('ok')"]
 600 ["ToolObservation('ran')", "FinalAnswerAction('ok')"]
-2000 ["ToolArgumentsErrorObservation('args validation failed: RecursionError: maxi", "FinalAnswerAction('ok')"]
+2000 ["ToolObservation('ran')", "FinalAnswerAction('ok')"]
 50000 ["ValidationErrorObservation('')", "FinalAnswerAction('ok')"]
 ## as_before
 sqlite3 ["ToolObservation('(7,)')", "FinalAnswerAction('ok')"] ['check', 'override', 'pre', 'tool'] all on the caller: True
@@ -88,7 +87,7 @@ called directly: 3
 async assemble RAISED TypeError: P2.assemble() must return a non-empty list of Message, got coroutine
 ## values
 ["ToolObservation('x')", "FinalAnswerAction('ok')"]
-{'b': "Book(title='A', copies=1)", 'p': 'P(x=1)', 'u': "Book(title='U', copies=1)", 'o': "Book(title='O', copies=1)", 'l': "[Book(title='L', copies=1)]", 'tu': "(Book(title='T', copies=1), 1)", 'd': "{'k': Book(title='K', copies=1)}", 'j': '[1]', 'b6': "'hi'", 'e': '<C.R: 1>', 'li': "'a'", 'n': '3', 'any': "{'title': 'x'}", 's': '{1}', 'db': "Book(title='D', copies=1)"}
+{'b': "{'title': 'A', 'copies': 1}", 'p': "{'x': 1}", 'u': "{'title': 'U', 'copies': 1}", 'o': "{'title': 'O', 'copies': 1}", 'l': "[{'title': 'L', 'copies': 1}]", 'tu': "({'title': 'T', 'copies': 1}, 1)", 'd': "{'k': {'title': 'K', 'copies': 1}}", 'j': '[1]', 'b6': "'aGk='", 'e': '<C.R: 1>', 'li': "'a'", 'n': '3', 'any': "{'title': 'x'}", 's': '{1}', 'db': "{'title': 'D', 'copies': 1}"}
 fields named like pydantic's methods ["ToolObservation('1 2 s')", "FinalAnswerAction('ok')"]
 ## retries
 4 bad ['ToolArgumentsError', 'ToolArgumentsError', 'ToolArgumentsError', 'ToolArgumentsError', 'MaxRetries']
@@ -165,7 +164,7 @@ Pirate Pirate Pirate
 DefaultPromptAssembler Pirate RAISED TypeError: cantus 0.8.0 has no _build_prompt; use agent.prompt_assembler.assemble(PromptContext(state, agent.registry, agent.soul))
 ## hostile_dispatch
 900 ["ToolObservation('ran')", "FinalAnswerAction('ok')"]
-5000 ["ToolArgumentsErrorObservation('args validation failed: Recur", "FinalAnswerAction('ok')"]
+5000 ["ToolObservation('ran')", "FinalAnswerAction('ok')"]
 50000 ["ValidationErrorObservation('')", "FinalAnswerAction('ok')"]
 ## after_round_1
 long number in a fence detail: expected JSON object, got ValueError
@@ -174,7 +173,7 @@ own _parse_action ['ToolObservation(1)', "FinalAnswerAction('ok')"] used 2
 a copied step RAISED TypeError: cantus 0.8.0 has no _build_prompt; use agent.prompt_assembler.assemble(PromptContext(state, agent.registry, agent.soul))
 allow_tools ['ToolObservation(1)', "FinalAnswerAction('ok')"]
 set on the object, then replace: 1
-  asked about: {'p': Pay(to='bob', note=SecretStr('')), 'l': ValidatorIterator(index=0, schema=Some(Str(S
+  asked about: {'p': {'to': 'bob', 'amount': 9999, 'note': SecretStr('')}, 'l': SerializationIterator(ind
 validator says no ['ValidationErrorObservation', 'ValidationErrorObservation', 'ValidationErrorObservation', 'ValidationErrorObservation'] MaxRetriesObservation
 the check of an inner agent raises: ["ToolErrorObservation('OSError: inner text')", "FinalAnswerAction('ok')"]
 {"n": 1} ['system', 'user']

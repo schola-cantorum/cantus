@@ -1,5 +1,7 @@
 # Attack on what changed after round 2
 
+> Later on 2026-12-31 the user took "Tools receive objects" out (「維持 dict」). The rows V1 to V14, C24, B2 and B3, and U3 and U9 that this file names are those of before; section 3.4 has four rows now, and the breaking changes and U10 moved up.
+
 2026-12-31, commit `a8ef6b742de2278c9054862eb80b9030913ad0e9`, by a fresh agent (`claude-opus-5-6`) with a clone and a shell, asked for by the coordinating session. Not a third round of the review. **0 P0, 5 P1, 8 P2.** It found nothing that also threatens users of 0.7.3.
 
 **What it means.** Its first finding is the third fault in a row at the same point: adding any hook to a Tool switches off guards that were written for objects, without a word. Whether Tools receive objects in v0.8.0 at all is now a question of its own (`../reports/objects-three-ways.md`): A as written, B, or C, leaving it out. **Findings 1, 2, 4 and 9 and a part of 6 exist only with A or B.** The others were worked in; they hold for each way.

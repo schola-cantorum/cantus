@@ -22,7 +22,7 @@ empty list ["ToolObservation('saved')"] 1
 ["ToolObservation('found')"] password in a prompt: False
 post_hook, [t] ["ValidationErrorObservation('blocked')"]
 the recipe of patterns.md ['ToolObservation("title=\'Dune\' isbn=\'9780441013593\'")']
-## the Tool gets what each hook returns, unread
+== the Tool gets what each hook returns, unread
 none ['ToolObservation("{\'path\': \'/etc\', \'force\': False, \'admin\': None}")']
 unchanged ['ToolObservation("{\'path\': \'/etc\', \'force\': False, \'admin\': None}")']
 in_place ['ToolObservation("{\'path\': \'/safe\', \'force\': False, \'admin\': None}")']

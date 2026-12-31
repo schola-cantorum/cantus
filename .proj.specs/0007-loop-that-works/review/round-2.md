@@ -1,5 +1,7 @@
 # Review round 2
 
+> Later on 2026-12-31 the user took "Tools receive objects" out (「維持 dict」). The rows V1 to V14, C24, B2 and B3, and U3 and U9 that this file names are those of before; section 3.4 has four rows now, and the breaking changes and U10 moved up.
+
 - Epic `0007-loop-that-works`, 2026-12-31. Packet: commit `226d3ef3b57affa41810fe40cf1066aabe73b9ac`, a clean checkout that nobody changed until the last reviewer had reported. Prompt: byte for byte that of round 1 (SHA-256 `bdbac9be…`). It names U1 to U6 as open; U7 to U9 were added after it was frozen.
 - Four new reviewers on `claude-opus-5-6`, launched as in round 1; axis 4 with a shell and a new clone at this commit. The transcripts show no access to a round record.
 - All four **complete**. Reports: `round-2-reports/`, paths of this computer replaced, nothing withheld.

@@ -1,5 +1,7 @@
 # Review round 1
 
+> Later on 2026-12-31 the user took "Tools receive objects" out (「維持 dict」). The rows V1 to V14, C24, B2 and B3, and U3 and U9 that this file names are those of before; section 3.4 has four rows now, and the breaking changes and U10 moved up.
+
 - Epic `0007-loop-that-works`, 2026-12-31. Packet: commit `da2cfa28354b25707fcd88f65131e14676c77769`, a clean checkout that nobody changed until the last reviewer had reported. Prompt: `review/prompt.md`, SHA-256 `bdbac9beda010fa1f4f46ccad5e5ca8282874a5a4fcf07206f3b293fdf259ff4`, frozen before.
 - Four new reviewers on `claude-opus-5-6`, one axis each, started without this session's conversation. Axes 1 to 3 as `harness-reviewer` (reading only), axis 4 as `general-purpose` with a shell and a clone at that commit, whose `origin` was removed. The transcripts show no access to a round record. The project's instructions and memory index were loaded by the host, as always.
 - All four **complete**. Reports: `round-1-reports/`; paths of this computer were replaced. **One finding of axis 4 (F20, P2) is withheld** from the repository: it concerns 0.7.3 as well and is not public. The coordinating session has it and tells the user.

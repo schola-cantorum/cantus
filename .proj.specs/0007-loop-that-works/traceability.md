@@ -9,15 +9,12 @@ The single source of truth of this epic. `spec.en.md` is derived from it; every 
 |---|---|
 | **The check** | the method `allow_tool` of an agent |
 | **Dispatch** | `Agent._dispatch_tool`: look up, refuse `async def` (A1), validate, `pre_hook`, the check, run the Tool, `post_hook`. In `CONTEXT.md` these are several loop steps |
-| **Plain data** | what 0.7.3 hands on: `model_dump()` of the validated arguments, so a dict for a `Book`, the encoded text for a `Base64Str` |
-| **Object** | the attribute of the validated model: a `Book` for `book: Book` |
 | **Counted failure** | an observation from dispatch that is a `ToolArgumentsErrorObservation` or a `ValidationErrorObservation` |
 | **Success** | an observation from dispatch that is a `ToolObservation` |
 | **Line break** | `\n`, `\r`, `\r\n`, and U+000B, U+000C, U+001C to U+001E, U+0085, U+2028, U+2029: what `str.splitlines` splits at |
 | **On one line** | every line break is shown as the two characters `\n`, and half of a surrogate pair as its escape, `\ud83d` |
 | `<type>` in a text | `__name__` of the type |
 | `<Class>` in a text | `__name__` of the class whose body holds the method or value (T1, T2, T11), else of the agent's class (T4, T5); for a class that is just being defined, that one |
-| **A Tool with a hook** | one that has a `pre_hook` or a `post_hook` |
 
 ## 2. Interface shapes
 
@@ -34,7 +31,6 @@ New names can be imported from `cantus`.
 | `generate_messages(messages: list[Message], **kwargs) -> str` | optional on a model handle; `ChatModelAsHandle` has it | new |
 | `MaxRetriesObservation(tool_name: str, failures: int, message: str)` | an `Observation`; `message` is the text of the last counted failure | new |
 | `ToolArgumentsErrorObservation(ToolErrorObservation)` | no field of its own | new |
-| `Tool.validate_args(args) -> dict` | as in 0.7.3, plain data. A Tool that defines its own receives what that returns | |
 | `MLXChatModel(model_id, *, max_tokens=1024, **kwargs)` | also through `load_chat_model("mlx/...", max_tokens=...)` | one keyword |
 
 ### 2.1 Texts
@@ -63,18 +59,18 @@ The rows are checked for the whole text. `<guide>` is `https://github.com/schola
 
 | # | Case | Expected | AC |
 |---|---|---|---|
-| C1 | the check returns `True` | the Tool runs, and **receives the very objects that the check was given** (`is`, tried with fresh lists and instances), as `args` was when the check was asked, also when the hook's own dict changes meanwhile; *P* | 01, 14 |
+| C1 | the check returns `True` | the Tool runs, and **receives the very objects that the check was given** (`is`, tried with fresh lists and with objects from a hook), as `args` was when the check was asked, also when the hook's own dict changes meanwhile; *P* | 01, 14 |
 | C2 | returns `False` | `ToolErrorObservation(message="not allowed")`; Tool and `post_hook` do not run; it is no counted failure and no success. A model that repeats the call is asked about again, until `max_iterations`; *P* | 01, 14 |
 | C3 | returns anything else: `None`, `1`, `"n"`, `""`, a coroutine, another awaitable | T1 out of `run()`; the Tool does not run; *P* | 01 |
 | C4 | raises: any exception, `KeyboardInterrupt` and `SystemExit` included; does not take `tool_name` and `args`; calls `self.run()` without an end | that exception out of `run()`, for one that the check raised itself the same object; the Tool does not run; *P* | 01 |
 | C5 | in a class that the agent's class consists of, `allow_tool` is an `async def`, or no function (a `staticmethod`, `classmethod`, `property`, `partial`, a value) | T2 when the class is defined; *P* | 02 |
 | C6 | a class that defines `allow_tool` stands behind `Agent` in the class line, with or without an own `allow_tool` in front | T3 when the class is defined, also where C5 would hold; *P* | 02 |
 | C7 | a check calls `super().allow_tool(...)`, whose answer is one of C3, an `async def` behind a `def` decorator included | T1, naming the class above; nothing lets it count as yes; *P*. For this the method of a mixin is wrapped in place, so it answers with T1 outside an agent too | 01 |
-| C8 | what `args` holds | a `dict` with every argument that the Tool will receive, by the name of the parameter: after `pre_hook`, the defaults that Python fills in included, taken from the function that is called. A `pre_hook` that returns no `dict`: that value under the name of the first parameter, or under `_pre_hook_value` when the Tool has none that takes it by position (`*args`). `**kwargs`: each name for itself. No parameter: `{}`. With `@debug` the same. Names that the model sent and the Tool does not know: not there, as they are dropped; *P* | 01 |
-| C9 | the Tool is not in the Registry, validation fails, `pre_hook` raises, A1 | the check is not asked; *P* but for the first. Arguments that the Tool then refuses, because a `pre_hook` left out a required one or added an unknown one, are shown to it; the Tool does not run | 01 |
+| C8 | what `args` holds | a `dict` with every argument that the Tool will receive, by the name of the parameter: what validation and the `pre_hook` made of the model's arguments, so a dict for a `book: Book`, with the names of its fields in place of an alias and without excluded fields; and the defaults that Python fills in, taken from the function that is called. A `pre_hook` that returns no `dict`: that value under the name of the first parameter, or under `_pre_hook_value` when the Tool has none that takes it by position (`*args`). `**kwargs`: each name for itself. No parameter: `{}`. With `@debug` the same. Names that the model sent and the Tool does not know: not there, as they are dropped; *P* | 01 |
+| C9 | the Tool is not in the Registry, validation fails, `pre_hook` raises, a `validate_args` of the student's own returns no mapping, A1 | the check is not asked; *P* but for the first. Arguments that the Tool then refuses, because a `pre_hook` left out a required one or added an unknown one, are shown to it; the Tool does not run | 01 |
 | C10 | the check gives a key of `args` another object, adds or deletes one | T4 out of `run()`, whether it answers `True` or `False`; T1 when it answers neither; the Tool does not run; *P* | 01 |
 | C11 | the check changes the inside of an argument | the Tool receives the changed object, because it is the same one; *P* | 01 |
-| C12 | an argument that came from the model, to a Tool without a hook | no other call holds it, and the stream does not; *P*. For V4 the stream may share it, as in 0.7.3 | 01 |
+| C12 | an argument that came from the model | no other call holds it, and the stream does not; *P*. An imported Tool, or one with its own `validate_args`, may share it with the stream, as in 0.7.3 | 01 |
 | C13 | the check is asked by code that is not dispatch | never. Tried: `cantus serve`; `expose_as_langchain_tool`, `expose_as_dspy_tool`, `expose_as_hf_tool` and the MCP export with a stand-in for the SDK (the export is broken with the real one, ADR-0016); each class of `cantus.workflows` that calls a Tool; a direct call; a Tool that calls a Tool; an override of `_dispatch_tool` without `super()` | 03 |
 | C14 | *lets through:* another thread that holds the same object changes it while the check waits | the Tool receives the changed object; *P* | 03 |
 | C15 | *lets through:* a parameter annotated `Iterable[...]` | the check sees an iterator, not the values. What it reads, the Tool does not get; *P* | 03 |
@@ -83,10 +79,9 @@ The rows are checked for the whole text. `<guide>` is `https://github.com/schola
 | C18 | *lets through:* `allow_tool` is set on the class or the object after the definition, or a class in between has an `__init_subclass__` that does not call `super()` | C1 to C4 hold for what is called; C5 to C7 are not checked. `dataclasses.replace` makes an agent without a check that was set on the object; *P* | 03 |
 | C19 | *lets through:* what runs before the check: Pydantic validators and the `pre_hook` of the Tool | they have run when the answer is no, and may have kept an object | 03 |
 | C20 | *lets through:* a method with another name, `allow_tools` | an ordinary method, never asked; *P* | 03 |
-| C21 | *lets through:* the check prints its arguments: `SecretStr`, a field with `repr=False`, an iterator; an argument of thousands of characters, or one that looks like the end of the question | the text hides what is in them, or pushes the Tool's name off the screen, and the student says yes to it; *P* | 03 |
+| C21 | *lets through:* the check prints its arguments: `SecretStr`, an iterator; an argument of thousands of characters, or one that looks like the end of the question | the text hides what is in them, or pushes the Tool's name off the screen, and the student says yes to it; *P* | 03 |
 | C22 | an agent in a Tool asks its own check, and that raises an `Exception` | it leaves the inner `run()` and becomes the `ToolErrorObservation` of the outer Tool, text included, so the outer model reads it; *P*. `KeyboardInterrupt` and `SystemExit` leave both | 03 |
 | C23 | *lets through:* an imported Tool, or one with its own `validate_args`, whose argument the model left out; a default that a decorator with `functools.wraps` hides | the check does not see the default that the other side uses; *P* | 03 |
-| C24 | *lets through:* a guard for a dict in the check of a Tool without a hook | as V11: six of eight say nothing. With `TypeAdapter(Book).dump_python(args["book"], warnings=False)` all eight work, for a Tool with a hook too; it does not show excluded fields | 03 |
 
 ### 3.2 Reading a reply
 
@@ -136,24 +131,14 @@ In front of the object only this may stand, in this order: white space, one bloc
 
 ### 3.4 Arguments and results
 
-**A Tool with a hook works exactly as in 0.7.3; a Tool without one receives objects.** Nothing is translated between the two. Both other designs were tried and dropped: with objects in hooks, usual guards let calls through without a word (round 1); with plain data for hooks and objects for the Tool behind them, values were converted twice, reset to their default, copied, or sent to the provider in an error (round 2).
+**A Tool goes on receiving what it receives in 0.7.3:** a dict for a parameter `book: Book` (user, 2026-12-31: 「維持 dict」). Two ways to hand over objects were tried and dropped; each switched off students' old guards without a word (`reports/objects-three-ways.md`).
 
 | # | Input | Expected | AC |
 |---|---|---|---|
-| V1 | a Tool without a hook, a parameter annotated with a Pydantic model or a dataclass, alone, in a `Union`, `Optional`, list, tuple, set or dict; a default that is such an object | the Tool and the check receive objects (0.7.3: dicts); *P* | 07 |
-| V2 | `str`, `int`, `float`, `bool`, enums, `Literal`, `Any`, no annotation, containers of these; parameters called `copy`, `json`, `schema` | the values of 0.7.3; *P* | 07 |
-| V3 | without a hook, a type or field that Pydantic writes differently than it reads: `Base64Str`, `exclude=True`, a serializer | the value that was read, `"hi"` for `"aGk="`, excluded fields included (0.7.3: encoded again, left out); *P* | 07 |
-| V4 | a Tool with a hook; a Tool with a `validate_args` of its own, an imported one; an object in the Registry that is no `Tool` | **as in 0.7.3 in all points** but for the check, A1, A2, section 3.5 and the names of new observations: what hooks and Tool receive, what a hook returns, live objects, results; *P* for the first two kinds and for imported ones | 07 |
-| V5 | examples of V4 that have to go on working | the eight guards of the red team in a `pre_hook` stop the call; a `post_hook` that removes a field removes it, from `return book` and `return [book]`; a connection, a `shelve`, a `defaultdict` and an empty list from a hook are the ones that the Tool fills; the first recipe of `cookbook/patterns.md`, where the `pre_hook` makes a `Book` and the `post_hook` reads `book.isbn`; *P* but for the recipe | 07 |
-| V6 | adding a hook to a Tool that was written for objects | the Tool and the check receive a dict. `book.title` raises. *Lets through:* a guard for an object, six of eight usual ways (`isinstance(book, Book) and ...`, `book in BANNED`, `book == Book(...)`, `hasattr`, `getattr(book, "path", "")`, a search in `str(book)`), stops nothing any more, in the Tool and in `allow_tool`, and says nothing; *run* by the attack | 07 |
-| V7 | validation fails | `ToolArgumentsErrorObservation` with the message of 0.7.3; `isinstance(x, ToolErrorObservation)` holds, and the legacy keyword works | 07 |
-| V8 | without a hook, the check or the Tool changes its arguments in place | the arguments in the stream stay as the model sent them; *P* | 07 |
-| V9 | without a hook, a live object that an override of `step` or `_dispatch_tool` puts into the action | the Tool receives that very object, but a `dict` or `list` as a copy, as in 0.7.3; *P* | 07 |
-| V10 | without a hook, a Tool returns an object that it received | the stream and the model get it as plain data, as in 0.7.3, without excluded fields; *P*. When that cannot be made (`set[Book]`, a cycle), the object itself. *Lets through:* one inside something else (`[book]`, `book.author`, an f-string) stays an object, or its text, excluded fields included | 07 |
-| V11 | *lets through:* a guard for a dict inside a Tool without a hook: `if book in BANNED`, `book == {...}`, `isinstance(book, dict) and ...`, a search in `str(book)`, `"path" in book`, `hasattr(book, "get")`, `match` with a dict pattern, `isinstance(book, Mapping)`; `for key in book` gives pairs | does not stop the call any more, and says nothing. `book["path"]`, `book.values()` and `Book(**book)` raise. The first line `book = TypeAdapter(Book).dump_python(book, warnings=False)` makes all eight stop it; it works on 0.7.3 too, for dataclasses, `Optional[Book]`, `list[Book]` and `dict[str, Book]` with that type in place of `Book`, and with an alias; *P* | 07 |
-| V12 | the same Tool over HTTP, through an export, in `cantus.workflows`, called directly | receives what the caller sends, so dicts over HTTP, as in 0.7.3. The first line `if isinstance(book, dict): book = TypeAdapter(Book).validate_python(book)` gives an object in each case; *P* without the `if`, for a direct call. Not for a model with an alias or an excluded field behind a hook: the field falls back to its default without an error | 07 |
-| V13 | arguments nested 300 deep; 2,000 deep; 50,000 deep | the Tool runs, as in 0.7.3; V7 with `RecursionError`; V7 or, where Python's reader already refuses it, `json_syntax`; *P* | 07 |
-| V14 | a Tool returns a `Result` itself | as in 0.7.3; `Result.failure` is a counted failure under the Tool's name | 07, 08 |
+| V1 | what a Tool, its hooks and `validate_args` receive; what a hook returns; defaults; live objects from a hook or an override; results, also a `Result` | **as in 0.7.3 in all points** but for the check, A1, A2, section 3.5, the name of the observation in V2, and the words of the error when a `validate_args` returns no mapping; *P*: the scripts of the red team and of the attack print the same on both versions | 07 |
+| V2 | validation fails | `ToolArgumentsErrorObservation` with the message of 0.7.3; `isinstance(x, ToolErrorObservation)` holds, and the legacy keyword works; *P* | 07 |
+| V3 | the first line `book = Book.model_validate(book)`, in a Tool with and without a hook, and over HTTP | gives a `Book`; *P*. For a dataclass `p = P(**p)`, for a list `TypeAdapter(list[Book]).validate_python(books)` | 07 |
+| V4 | *lets through:* the same line for a model with special fields | the check runs a second time, so a validator that changes a value changes it twice (3 to 300 to 30,000). A field with an alias falls back to its default without an error, unless the model has `ConfigDict(populate_by_name=True)`. A field with `exclude=True` falls back to its default, or raises when it has none; *P* | 07 |
 | A1 | the Tool, its `pre_hook` or its `post_hook` is an `async def`, with `yield` or without, also under `@validator` or `@analyzer`; not a class with a `__call__` of its own that is a `def` (A2) | `ToolErrorObservation`, `TypeError: ` and T8, before validation, hooks and check: nothing has run (0.7.3: a coroutine counted as success); *P* | 08 |
 | A2 | one that cannot be recognised before: a `def` that returns a coroutine, a `Task`, any other awaitable, or an async generator | T8 with "returned something to await", behind `pre_hook TypeError: ` or `post_hook TypeError: ` for a hook, behind `TypeError: ` for a Tool; after a `pre_hook` the Tool does not run; *P* | 08 |
 | A3 | an `async def` Tool that the student's own code calls and awaits | as in 0.7.3; *P* | 08 |
@@ -216,7 +201,7 @@ Each with a control that shows that the test would notice a change. All are *P* 
 | K7 | each page in the spec's list | says what the list names, with its mirror. Code that is new on a page runs in CI (ADR-0003); the new page joins the list that CI runs. `Careful` is defined there and its agent answers without a Tool, because the runner cannot answer `input()`; that it asks is shown by AC-14 | 12 |
 | K10 | the new names of section 2 | can be imported from `cantus` and stand in `cantus.__all__` | 05 |
 | K8 | the Charter's two sentences on Gemma and Colab (`AGENTS.md`, "What it must do", 1 and 2) | say that Colab and 4-bit Gemma there are deferred, OQ-015; through `/grill-with-docs` | 12 |
-| K9 | OQ-010, OQ-013, OQ-015, OQ-022; ADR-0015; ADR-0017 | OQ-010: `max_retries` takes effect (3.5), the schema comes from the Tool, a Tool without a hook receives objects, nothing is validated again. OQ-013: `_dispatch_tool` stays a `def`; the guard against `_dispatch_skill` stays, and its text sends a check to `allow_tool`. OQ-022: `_action_name` stays where it is, private. OQ-015's leftovers go: the advice `max_iterations=12` in the docstring of `run`, on two pages and in a notebook, its test, and the comment in `_parse_action` about a grammar. ADR-0015 is accepted with the first seam, with its `## Enforcement`, and names `allow_tool` as the check that exists beside its list. ADR-0017's advice to ludus not to pin `cantus<0.8` is looked at again: v0.8.0 now breaks more than it assumed | 12 |
+| K9 | OQ-010, OQ-013, OQ-015, OQ-022; ADR-0015; ADR-0017 | OQ-010: `max_retries` takes effect (3.5), the schema comes from the Tool, a Tool goes on receiving a dict, and what a `pre_hook` returns is not validated. OQ-013: `_dispatch_tool` stays a `def`; the guard against `_dispatch_skill` stays, and its text sends a check to `allow_tool`. OQ-022: `_action_name` stays where it is, private. OQ-015's leftovers go: the advice `max_iterations=12` in the docstring of `run`, on two pages and in a notebook, its test, and the comment in `_parse_action` about a grammar. ADR-0015 is accepted with the first seam, with its `## Enforcement`, and names `allow_tool` as the check that exists beside its list. ADR-0017's advice to ludus not to pin `cantus<0.8` is looked at again: v0.8.0 now breaks more than it assumed | 12 |
 
 ## 4. The default messages
 
@@ -228,7 +213,7 @@ The wording was tried with two small models (`reports/trial-2026-12-31/`; in the
 | 2 | the query | `user` | the query as it is; M12 |
 | 3 | `CallToolAction` | `assistant` | `{"thought": ..., "action": {"tool_name": ..., "args": {...}}}` |
 | 4 | `FinalAnswerAction` | `assistant` | `{"thought": ..., "action": {"final_answer": ...}}` |
-| 5 | `ToolObservation` | `user` | `Result of <tool>: <repr of the result>`, the result as V10 hands it on |
+| 5 | `ToolObservation` | `user` | `Result of <tool>: <repr of the result>` |
 | 6 | `ToolErrorObservation` and its subclass | `user` | `Error from <tool>: <repr of the message>` |
 | 7 | `ValidationErrorObservation` | `user` | from the parser, which means that no `CallToolAction` stands directly before it, and named `action_parse` or `non_empty_final_answer`: `Your last reply was not accepted. <feedback>`. Else: `The validator <validator_name> rejected the result: <repr of the feedback>` |
 | 8 | any other event | `user` | its `repr` |

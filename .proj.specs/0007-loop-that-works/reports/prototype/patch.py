@@ -269,15 +269,6 @@ def _checked(fn: Any, owner: str) -> Any:
     return allow_tool
 
 
-def _plain_copy(value: Any) -> Any:
-    """Copy dicts and lists, as JSON makes them; every other object stays the same one."""
-    if type(value) is dict:
-        return {k: _plain_copy(v) for k, v in value.items()}
-    if type(value) is list:
-        return [_plain_copy(v) for v in value]
-    return value
-
-
 def _signature(tool: Any) -> Any:
     """The parameters of the function that is really called, or none when it does not show them."""
     try:
@@ -297,15 +288,6 @@ def _first(tool: Any) -> str:
         if k != "self":
             return k if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD) else "_pre_hook_value"
     return "_pre_hook_value"
-
-
-def _back(tool: Any, args: dict[str, Any], result: Any) -> Any:
-    """A Tool that returns an object it received: hand it on as plain data, as in 0.7.3."""
-    if hasattr(result, "model_dump") or dataclasses.is_dataclass(result) or isinstance(result, (list, tuple, set, frozenset, dict)):
-        for k, v in args.items():
-            if v is result and k in tool._args_model.model_fields:
-                return tool._args_model.model_construct(**{k: v}).model_dump(include={k}, warnings=False)[k]
-    return result
 
 
 def _no_coroutine(value: Any, what: str) -> Any:
@@ -432,17 +414,11 @@ s = s[:a] + '''        refused = _refuse_async(instance)
             return ToolErrorObservation(tool_name=action.tool_name, message=f"TypeError: {refused}")
 
         pre_hook, post_hook = getattr(instance, "_pre_hook", None), getattr(instance, "_post_hook", None)
-        own = getattr(type(instance), "validate_args", None) is not _VALIDATE or "validate_args" in instance.__dict__
-        objects = pre_hook is None and post_hook is None and not own
         try:
-            if objects:
-                args = dict(instance._args_model(**_plain_copy(action.args)))
-            else:
-                args = instance.validate_args(action.args) if hasattr(instance, "validate_args") else action.args
+            args = instance.validate_args(action.args) if hasattr(instance, "validate_args") else action.args
         except Exception as exc:
             return ToolArgumentsErrorObservation(tool_name=action.tool_name, message=f"args validation failed: {type(exc).__name__}: {exc}")
 
-        single: tuple[Any, ...] = ()
         if pre_hook is not None:
             if getattr(pre_hook, "_debug_enabled", False):
                 _emit_hook_debug_label("pre_hook", pre_hook, action.tool_name)
@@ -450,19 +426,17 @@ s = s[:a] + '''        refused = _refuse_async(instance)
                 out = _no_coroutine(pre_hook(**args) if isinstance(args, dict) else pre_hook(args), f"the pre_hook of '{action.tool_name}'")
             except Exception as exc:
                 return ToolErrorObservation(tool_name=action.tool_name, message=f"pre_hook {type(exc).__name__}: {exc}")
-            if isinstance(out, dict) and "_pre_hook_value" not in out:
-                args = dict(out)
-            elif isinstance(out, dict):
-                single, args = (out["_pre_hook_value"],), {}
-            else:
-                single = (out,)
-                args = {}
+            args = out if isinstance(out, dict) else {"_pre_hook_value": out}
         try:
-            args = dict(args)
-        except (TypeError, ValueError):
-            return ToolErrorObservation(tool_name=action.tool_name, message=f"TypeError: validate_args() must return a dict, got {type(args).__name__}")
-        named = {_first(instance): single[0]} if single else dict(args)
-        named.update(_defaults(instance, named))
+            args = {**args}  # a copy, so that a hook that holds its dict cannot change it any more
+        except TypeError as exc:
+            return ToolErrorObservation(tool_name=action.tool_name, message=f"TypeError: {exc}")
+        single: tuple[Any, ...] = ()
+        named = args
+        if "_pre_hook_value" in args:
+            single, args = (args["_pre_hook_value"],), {}
+            named = {_first(instance): single[0]}
+        named = {**_defaults(instance, named), **named}
 
         shown = dict(named)
         allowed = self.allow_tool(tool_name=action.tool_name, args=shown)
@@ -479,9 +453,6 @@ s = s[:a] + '''        refused = _refuse_async(instance)
             result = _no_coroutine(instance(*single, **args), f"the Tool '{action.tool_name}'")
         except Exception as exc:
             return ToolErrorObservation(tool_name=action.tool_name, message=f"{type(exc).__name__}: {exc}")
-        if objects:
-            result = _back(instance, args, result)
-
         if post_hook is not None:
             if getattr(post_hook, "_debug_enabled", False):
                 _emit_hook_debug_label("post_hook", post_hook, action.tool_name)
@@ -491,7 +462,7 @@ s = s[:a] + '''        refused = _refuse_async(instance)
                 return ToolErrorObservation(tool_name=action.tool_name, message=f"post_hook {type(exc).__name__}: {exc}")
 
 ''' + s[b:]
-s += "\n\n_BUILD_PROMPT = Agent._build_prompt\nfrom cantus.protocols.tool import Tool as _Tool  # noqa\n_VALIDATE = _Tool.validate_args\n"
+s += "\n\n_BUILD_PROMPT = Agent._build_prompt\n"
 p.write_text(s)
 s = (R/"cantus/__init__.py").read_text()
 s = s.replace("from cantus.core.registry import Registry, get", "from cantus.core.observation import MaxRetriesObservation, ToolArgumentsErrorObservation  # noqa\nfrom cantus.core.prompt import DefaultPromptAssembler, PromptAssembler, PromptContext  # noqa\nfrom cantus.core.registry import Registry, get", 1)
