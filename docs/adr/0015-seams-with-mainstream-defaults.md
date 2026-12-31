@@ -100,3 +100,10 @@ Settled at stage 1 of epic `0003-async-core` (`.proj.specs/0003-async-core/requi
 - `RunEnd` also fires when a Tool's `max_retries` budget is exhausted, which ends the run with a
   terminal observation.
 - Seam methods may be synchronous or asynchronous; the loop awaits a result that is awaitable.
+
+## Amendment (2026-12-31): the default prompt, Colab
+
+- The default of `DefaultPromptAssembler` states the answer format that the parser accepts (user, 2026-12-31). It no longer follows a Colab
+  probe; that sentence of the amendment above is void.
+- "Must run the full agent loop with 4-bit Gemma E2B on a Colab T4" stays the aim and is deferred with Colab (user, 2026-12-27; OQ-015). Until
+  then no default is called verified there.

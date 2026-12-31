@@ -1,5 +1,49 @@
 # Epic 0003 — async core: converged requirement (stage 1)
 
+## Changes since 2026-12-05 (written 2026-12-31; wins over everything below)
+
+**The user's words.** Relayed by the coordinating session on 2026-12-31. The question was shown below a table of the scope: async core with
+`agent.run()` as before, Ctrl-C and Jupyter; Tools as `def` or `async`; the way the prompt is put together can be replaced; Tools receive
+validated objects, not a dict, which breaks old code; `max_retries` takes effect; minimum Python 3.12 and `outlines` optional; not included:
+MCP and Tools over HTTP (epic 0004), the bot interface. Question:
+
+> 1. **預設 prompt 要不要告訴模型「請用 JSON 回答」？** 現在沒有寫，所以真的模型可能不照格式回答，agent 就跑不起來。**建議要**，並用本機模型實測；手邊有 API key 的話，也可以由你試一次。
+> 2. **v0.8.0 什麼時候發佈？** 它會放棄舊版 Python，也會影響舊程式。**建議排在寒暑假**，不在學期中；做好但還沒放假，就先等。
+> 3. **測試計畫要不要繼續由委員會審定？** 你先前的授權只到 epic 0003 開始為止。**建議繼續**；規格、會影響舊程式的改變、合入和發佈，仍由你決定。
+> 4. **原本要在 Colab 上做的驗證怎麼辦？** Colab 已延後。**建議改在這台電腦的 Jupyter 上測**，並在說明裡寫明 Colab 沒有驗證過。
+>
+> 你同意後，下一步是寫規格並做對抗式審查，完成後再請你確認，那時仍然不會動程式。這幾項會一起放進同一份規格；如果拆票時超過約 8 張，我會先問你要不要分批。
+> 四件事都照建議，並開始寫 epic 0003 的規格嗎？
+
+Answer: 「都照建議，開始寫」.
+
+**What no longer holds below**, each line compared with `main` at `6293b0a5`:
+
+| Below | Now | Source |
+|---|---|---|
+| v0.8.0 waits for the default loop on Colab | It does not. It is published in a school holiday; if the work is ready earlier, it waits | user, 2026-12-27 and 2026-12-31 |
+| The default prompt follows the user's Colab probe; else a Gemma epic | No probe, no Gemma epic. The default prompt states the answer format, tried with models on a computer | user, 2026-12-31 |
+| "Reproduces today's prompt" as the other branch | Falls away with the probe | the same |
+| Stage 8 on Colab | A real Jupyter kernel on this computer. Colab is named as not verified | user, 2026-12-31 |
+| CI matrix gets 3.13 and 3.14 | 3.13 to 3.15 are there. A Windows job for Ctrl-C is still missing | `.github/workflows/test.yml:62`; T-0072 |
+| (absent) | Minimum Python 3.12; `outlines` in an extra of its own with a lower bound above the release of 2024 | ADR-0019 |
+| Correct `errors.md:49` ("raise `max_retries`" for `unknown_tool`) | Done: the page says `max_iterations`. What has to change now is every sentence that says `max_retries` does not bound the loop (`docs/site/core/agent.md:64`, `docs/site/quickstart.md:55`, their mirrors) | *read* |
+| `max_iterations=12` docstring at `agent.py:235-240` | Unchanged in content, line 240. The advice was never seen to help (OQ-015) | *read* |
+| Test plans: approved by the user | Settled by the committee, for this epic's tickets | user, 2026-12-31 |
+| ADR-0016: tests on Python 3.10 to 3.14 | 3.12 to 3.15 | ADR-0019 |
+| ADR-0016: `Thread.is_alive()` is wrong before 3.13 | Still true for 3.12 | *read* |
+
+Everything else below still describes what is on `main`: the loop, `validate_args`, the hooks and the dispatch guard have not changed in
+behaviour since 2026-12-05. Install hints were done by epic 0002 (OQ-012) and were never part of this file.
+
+**What the prototypes showed** (`reports/prototype-loop/`, all *run*). They support the design of the background loop and raise a question
+about one part of it, where synchronous Tools run; see that folder's README.
+
+**Gaps found in this file.** It does not say what happens to `Agent.step`, which is public and documented as the decision function, or to a
+subclass that overrides `step` or `_build_prompt`. `docs/site/protocols/identity.md:115` teaches a call of `_build_prompt`.
+
+---
+
 Converged in a `/grill-with-docs` session on 2026-12-05; the user confirmed shared understanding on
 2026-12-05 after a `harness-challenger` gate whose objections were all taken up below. This file is
 the input to `/to-spec`; it does not replace the spec. Where it says "the spec states", the spec must
