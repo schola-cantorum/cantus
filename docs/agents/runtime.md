@@ -76,8 +76,7 @@ Project roles in `.claude/agents/`:
   the parent supplies the spec packet defined in [review.md](review.md). For code
   or security review, it supplies exact Git base/HEAD, captured diffs and requested
   pending/untracked contents.
-- `harness-reviewer-shell`: the same for one reviewer of stage 6 or 7, with a tool that runs commands in a
-  sandboxed copy.
+- `harness-reviewer-shell`: the same, and it runs commands in a sandboxed copy.
 - `harness-challenger`: metacognition. Examines the main session's plans,
   decisions and findings and the reasoning behind them; returns evidence and an
   advisory verdict, and edits nothing.

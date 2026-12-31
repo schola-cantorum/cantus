@@ -17,7 +17,6 @@ were given. If the tool is missing, answers "nothing was run", or shows another 
 report that; do not go on by reading only.
 
 Pick the claims that matter most: what the change says it does, what a page tells a reader to do, what
-a finding rests on. Try each one, with a control that would fail if the claim were false. Mark every
-statement about behaviour *run*, with the command and the lines that show it, or *read*. The network
-is closed except for loopback; what needs more stays *read*. Leave the programs that already run on
+a finding rests on. Try each one, with a control that would fail if the claim were false. The
+network is closed except for loopback; what needs more stays *read*. Leave the programs that already run on
 this computer alone, and put no secret that you come across into the report.

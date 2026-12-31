@@ -21,7 +21,7 @@ class Repository:
         self.root = root
         self.git("init", "-q", "-b", "main")
         self.commit({"cantus/a.py": "1\n", "tests/test_a.py": "1\n", "docs/a.md": "1\n", TICKET: "ticket\n"})
-        self.git("switch", "-q", "-c", "ticket")
+        self.git("switch", "-q", "-c", "tickets/T-0001/a-ticket")
 
     def git(self, *arguments: str) -> str:
         who = ("-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false")
@@ -92,7 +92,10 @@ def test_current_records_pass_and_a_later_record_keeps_them_current(repository: 
         ({"coverage": ""}, "coverage"),
         ({"coverage": "\n## Coverage, commit {sha}\n\nto do\n"}, "coverage"),
         ({"coverage": "\n## Coverage, commit {sha}\n\n| Seam | Tests |\n|---|---|\n|  |  |\n"}, "coverage"),
+        ({"coverage": "\n## Coverage, commit {sha}\n\n| Seam | Tests |\n|---|---|\n| 1 |  |\n"}, "coverage"),
         ({"mutations": "commit {sha}\n\n"}, "mutation"),
+        ({"mutations": "commit {sha}\nto do\ncontrol | 3 passed\n"}, "mutation"),
+        ({"contract": "- **Contract list** (for T-0009), commit {sha}:\n"}, "contract list"),
         ({"contract": ""}, "contract list"),
         ({"contract": "- **Contract list**, commit {sha}:\n- another comment\n"}, "contract list"),
     ],
@@ -147,7 +150,7 @@ def test_a_commit_that_an_amend_replaced_is_stale(repository: Repository, code: 
     assert status == 1 and "coverage" in output, output
 
 
-@pytest.mark.parametrize(("line", "status"), [("holds at {sha}: docs only", 0), ("holds at {sha}:", 1)])
+@pytest.mark.parametrize(("line", "status"), [("holds at {sha}: docs only", 0), ("- holds at {sha}: docs only", 0), ("holds at {sha}:", 1)])
 def test_a_stale_record_holds_only_with_a_reason(
     repository: Repository, code: str, line: str, status: int
 ) -> None:
@@ -166,6 +169,22 @@ def test_a_record_does_not_hold_past_the_commit_it_names(repository: Repository,
     repository.commit(repository.records(latest, mutations=text))
     status, output = repository.check()
     assert status == 1 and "mutation" in output, output
+
+
+@pytest.mark.parametrize(
+    "contract",
+    [
+        "- 2026-12-31, **Contract list**, commit {sha}: `a()` takes no text\n",
+        "- **Contract list** (for T-0009), commit {sha}:\n  - `a()` takes no text\n- another comment\n",
+        "- **Contract list**, commit {old}: none\n  - holds at {sha}: docs only\n",
+    ],
+)
+def test_the_shapes_of_a_contract_list(repository: Repository, code: str, contract: str) -> None:
+    sha = repository.commit({"docs/a.md": "2\n"})
+    text = contract.replace("{sha}", sha).replace("{old}", code)
+    repository.commit(repository.records(sha, contract=text))
+    status, output = repository.check()
+    assert status == 0, output
 
 
 # Row 4
@@ -232,6 +251,25 @@ def test_it_does_not_pass_what_it_cannot_judge(
     repository.commit(repository.records(code))
     status, output = repository.check(*arguments)
     assert status == 1 and output.startswith("cannot tell: "), output
+
+
+def test_on_another_branch_it_does_not_pass(repository: Repository, code: str) -> None:
+    repository.git("switch", "-q", "main")
+    status, output = repository.check()
+    assert status == 1 and "tickets/T-0001/" in output, output
+
+
+@pytest.mark.parametrize("base", ["--output=../outside", "HEAD"])
+def test_the_base_is_a_commit_before_the_branch(repository: Repository, code: str, base: str) -> None:
+    status, output = repository.check("T-0001", f"--base={base}")
+    assert status == 1 and output.startswith("cannot tell: "), output
+    assert not list(repository.root.parent.glob("outside*"))
+
+
+def test_a_record_that_is_not_utf_8_does_not_pass(repository: Repository, code: str) -> None:
+    repository.commit(repository.records(code))
+    (repository.root / REPORTS / "mutations.txt").write_bytes(b"\xff\xfe")
+    assert repository.check()[0] == 1
 
 
 def test_outside_a_repository_it_does_not_pass(tmp_path: Path) -> None:

@@ -4,8 +4,8 @@
     python scripts/check_ticket_records.py T-NNNN [--base origin/main]
 
 Python 3.10+, read-only and offline; run it on the ticket's branch. What it wants, and where, is in
-docs/agents/workflow.md, stage 5. It looks at no content beyond "there is some". Status 0: every
-record that the ticket needs is there. Status 1: the lines say what is missing, or why it cannot tell.
+docs/agents/workflow.md, stage 5. It does not judge what a record says. Status 0: every record that
+the ticket needs is there. Status 1: the lines say what is missing, or why it cannot tell.
 """
 
 from __future__ import annotations
@@ -58,19 +58,19 @@ def kinds(plan: str) -> set[str]:
     return found
 
 
-def has_row(section: str) -> bool:
-    rows = [cells(line) for line in section.splitlines() if line.lstrip().startswith("|")]
-    return any(any(re.search(r"\w", cell) for cell in row) for row in rows[2:])
+def has_row(coverage: str) -> bool:
+    rows = [cells(line) for line in coverage.splitlines() if line.lstrip().startswith("|")]
+    return any(sum(bool(re.search(r"\w", cell)) for cell in row) > 1 for row in rows[2:])
 
 
-def has_result(record: str) -> bool:
-    lines = [line for line in record.splitlines()[1:] if not line.startswith(("holds at ", "#"))]
-    return any(re.search(r"\w", line) for line in lines)
+def has_result(mutations: str) -> bool:
+    return bool(re.search(r"^(caught|survived)\b", mutations, re.MULTILINE | re.IGNORECASE))
 
 
 def has_item(entry: str) -> bool:
-    entry = re.sub(r"holds at .*|\*\*Contract list\*\*|commit `?[0-9a-f]+`?", "", entry)
-    return bool(re.search(r"\w", entry))
+    """Something stands after the label, beside what it is for, its commit and `holds at`."""
+    entry = entry.partition("**Contract list**")[2]
+    return bool(re.search(r"\w", re.sub(r"holds at .*|\([^)]*\)|commit `?[0-9a-f]+`?", "", entry)))
 
 
 def problem(name: str, record: str, filled: bool) -> str | None:
@@ -78,9 +78,9 @@ def problem(name: str, record: str, filled: bool) -> str | None:
     if not record.strip():
         return f"{name}: missing"
     if not filled:
-        return f"{name}: empty"
-    made = re.findall(r"\bcommit `?([0-9a-f]{7,40})(?![\w-])", record.splitlines()[0])
-    held = re.findall(r"^\s*holds at `?([0-9a-f]{7,40})`?: *\S", record, re.MULTILINE)
+        return f"{name}: no content in the form that workflow.md, stage 5, names"
+    made = re.findall(r"\bcommit `?([0-9a-f]{7,40})(?![\w-])", record.splitlines()[0])[:1]
+    held = re.findall(r"^\s*(?:- )?holds at `?([0-9a-f]{7,40})`?: *\S", record, re.MULTILINE)
     if not made:
         return f"{name}: its first line does not name a `commit <sha>`"
     if not any(current(sha) for sha in made + held):
@@ -94,34 +94,40 @@ def section(text: str, start: str, end: str) -> str:
 
 
 def read(path: Path) -> str:
-    return path.read_text(encoding="utf-8") if path.is_file() else ""
+    return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
 
 
-def problems(ticket_id: str, base: str) -> list[str] | None:
-    """What is wrong with the ticket's records; None when it needs none."""
+def problems(ticket_id: str, base: str) -> list[str]:
+    """What is wrong with the ticket's records."""
     root = Path(git("rev-parse", "--show-toplevel").strip())
     tickets = list(root.glob(f".proj.tickets/[0-9]*/{ticket_id}-*.md"))
     if not re.fullmatch(r"T-\d{4}", ticket_id) or len(tickets) != 1:
         raise CannotTell(f"no ticket, or more than one, has the id {ticket_id}")
-    open_changes = git("-C", str(root), "status", "--porcelain", "-uall", "--", *SHIPPED).splitlines()
-    changed = git("diff", "--name-only", "--no-renames", f"{base}...HEAD").splitlines()
+    if not git("branch", "--show-current").startswith(f"tickets/{ticket_id}/"):
+        raise CannotTell(f"this is not a branch tickets/{ticket_id}/...")
+    start = git("rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}").strip()
+    if start == git("rev-parse", "HEAD").strip():
+        raise CannotTell(f"{base} is the commit under review itself")
+    changed = git("diff", "--name-only", "--no-renames", f"{start}...HEAD").splitlines()
+    pending = git("-C", str(root), "status", "--porcelain", "-uall", "--", *SHIPPED).splitlines()
+    found: list[str | None] = [f"not committed: {line[3:]}" for line in pending]
     reports = root / ".proj.specs" / tickets[0].parent.name / "reports" / ticket_id
     plan = read(reports / "test-plan.md")
-    found: list[str | None] = [f"not committed: {line[3:]}" for line in open_changes]
-    if not plan and not any(name.startswith(("cantus/", "tests/", "scripts/")) for name in changed):
-        return [line for line in found if line] or None
-    if not plan:
-        return [line for line in found if line] + ["test-plan.md: missing"]
-    if not kinds(plan):
-        found.append("test-plan.md: no table with R, G or P in a column `Kind`")
-    coverage = section(plan, "## Coverage", "## ")
-    found.append(problem("coverage report", coverage, has_row(coverage)))
-    if "G" in kinds(plan):
-        mutations = read(reports / "mutations.txt")
-        found.append(problem("mutation record", mutations, has_result(mutations)))
-    if any(name.startswith("cantus/") for name in changed):
-        contract = section(read(tickets[0]), r"- \*\*Contract list\*\*", "(?:- |#)")
-        found.append(problem("contract list", contract, has_item(contract)))
+    if plan:
+        if not kinds(plan):
+            found.append("test-plan.md: no table with R, G or P in a column `Kind`")
+        coverage = section(plan, "## Coverage", "## ")
+        found.append(problem("coverage report", coverage, has_row(coverage)))
+        if "G" in kinds(plan):
+            mutations = read(reports / "mutations.txt")
+            found.append(problem("mutation record", mutations, has_result(mutations)))
+        if any(name.startswith("cantus/") for name in changed):
+            contract = section(read(tickets[0]), r"- [^\n]*\*\*Contract list\*\*", "(?:- (?!holds at)|#)")
+            found.append(problem("contract list", contract, has_item(contract)))
+    elif any(name.startswith(("cantus/", "tests/", "scripts/")) for name in changed):
+        found.append("test-plan.md: missing")
+    elif not found:
+        print("no record needed: no change in cantus/, tests/ or scripts/, and no test plan")
     return [line for line in found if line]
 
 
@@ -135,9 +141,7 @@ def main() -> int:
     except CannotTell as reason:
         print(f"cannot tell: {reason}")
         return 1
-    if found is None:
-        print("no record needed: no change in cantus/, tests/ or scripts/, and no test plan")
-    for line in found or ():
+    for line in found:
         print(line)
     return 1 if found else 0
 

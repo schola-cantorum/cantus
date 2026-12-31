@@ -125,3 +125,17 @@ FAILED tests/test_collaboration_workflow.py::test_the_reviewer_with_a_shell_has_
 FAILED tests/test_collaboration_workflow.py::test_the_reviewer_with_a_shell_has_one_tool_more_and_nothing_else[description: d\n-description: d\nmemory: project\n]
 FAILED tests/test_collaboration_workflow.py::test_the_reviewer_with_a_shell_has_one_tool_more_and_nothing_else[---\nname---\nname]
 ========================= 8 failed, 21 passed in 0.25s =========================
+## after stage 6: shapes that passed or failed wrongly (F-03, F-04, F-06)
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed5-coverage]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed7-mutation]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed8-contract list]
+FAILED tests/test_check_ticket_records.py::test_a_stale_record_holds_only_with_a_reason[- holds at {sha}: docs only-0]
+FAILED tests/test_check_ticket_records.py::test_the_shapes_of_a_contract_list[- 2026-12-31, **Contract list**, commit {sha}: `a()` takes no text\n]
+FAILED tests/test_check_ticket_records.py::test_the_shapes_of_a_contract_list[- **Contract list**, commit {old}: none\n  - holds at {sha}: docs only\n]
+FAILED tests/test_check_ticket_records.py::test_on_another_branch_it_does_not_pass
+======================== 7 failed, 37 passed in 13.05s =========================
+## after stage 7: --base as an option of git (F11), a record that is not UTF-8
+FAILED tests/test_check_ticket_records.py::test_the_base_is_a_commit_before_the_branch[--output=../outside]
+FAILED tests/test_check_ticket_records.py::test_the_base_is_a_commit_before_the_branch[HEAD]
+FAILED tests/test_check_ticket_records.py::test_a_record_that_is_not_utf_8_does_not_pass
+======================= 3 failed, 44 deselected in 1.06s =======================

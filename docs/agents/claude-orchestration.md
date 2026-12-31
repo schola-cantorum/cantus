@@ -42,21 +42,22 @@ None of this has been measured here; revisit it with evidence from real runs.
   stage 6 or 7 ([workflow.md](workflow.md#fixes-after-stage-6-or-7)), in a new
   invocation. It has no shell: when executed output is evidence (test runs, a
   stage-8 log, a mutation result), save it to a file and pass the path.
-- **Reviewer with a shell.** One reviewer of stage 6 or 7 is `harness-reviewer-shell`: it
-  tries the claims that matter most, the others only read. Its one tool
+- **Reviewer with a shell.** When a change can be run, one of the ticket's reviewers at
+  stage 6 or 7 is `harness-reviewer-shell`: it tries the claims that matter most, the
+  others only read. Its one tool
   (`scripts/reviewer_shell.py`) runs commands in `.scratch/review-copy/`, in the sandbox of
   macOS: no write outside, no network but loopback.
   - Before the call, commit, then `git clone --no-hardlinks . .scratch/review-copy`,
     `git -C .scratch/review-copy remote remove origin`, and in the copy the `uv sync` of
-    AGENTS.md; the sandbox cannot fetch anything. Afterwards delete the copy and run nothing
-    in it.
+    AGENTS.md. Afterwards delete the copy and run nothing in it.
   - When the tool or the sandbox is missing (another system, a folder that Claude Code does
-    not trust), the review stops. Nobody gives the role Bash instead.
+    not trust), it stops. Then `harness-reviewer` takes the axis, and the record says that
+    nothing was run. Nobody gives the role Bash instead.
   - It is for our own changes, not for a stranger's code (an outside pull request, an
     unknown package): a command can read what the user can read, and reach every program
     that listens on this computer.
-  - CI skips the tests of the sandbox. Run `tests/test_reviewer_shell.py` on macOS when the
-    script changes and before a release, and record it.
+  - Run `tests/test_reviewer_shell.py` on macOS when the script changes, and record it: CI
+    skips the cases of the sandbox.
   - Give the role up when macOS drops `sandbox-exec` or a way out is found that a line of the
     profile does not close; ask the user when two epics have hardly used it.
 - **Metacognition gates.** Run `harness-challenger` only at these points, and

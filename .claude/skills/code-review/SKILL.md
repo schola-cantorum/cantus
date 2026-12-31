@@ -38,7 +38,7 @@ documented repository standards override them. Skip checks already enforced by t
 
 ## 3. Run independent reviews
 
-Run Standards and Spec as parallel read-only subagents: the `Agent` tool with
+Run Standards and Spec as parallel subagents: the `Agent` tool with
 `harness-reviewer`, one axis each; docs/agents/claude-orchestration.md says when one
 of them is `harness-reviewer-shell`.
 Give both the same captured diffs, relevant file contents, scope manifest,

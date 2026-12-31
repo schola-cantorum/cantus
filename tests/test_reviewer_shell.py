@@ -87,7 +87,7 @@ def module(copy: Path):
 
 @on_macos
 def test_a_command_over_the_limit_ends_with_its_children(module, copy: Path, monkeypatch) -> None:
-    monkeypatch.setattr(module, "LIMIT", 1, raising=False)
+    monkeypatch.setattr(module, "LIMIT", 1)
     begin = time.monotonic()
     text = module.run("(sleep 4; touch late) & echo begun; sleep 5")
     assert "begun" in text and "[stopped after 1 s]" in text and time.monotonic() - begin < 3
@@ -111,7 +111,7 @@ def test_a_copy_that_is_a_link_is_refused(copy: Path, tmp_path: Path) -> None:
 
 
 def test_without_the_sandbox_nothing_runs(module, copy: Path, monkeypatch) -> None:
-    monkeypatch.setattr(module, "SANDBOX", copy / "gone", raising=False)
+    monkeypatch.setattr(module, "SANDBOX", copy / "gone")
     assert "nothing was run" in module.run("touch here")
     assert not (copy / "here").exists()
 

@@ -7,8 +7,9 @@ chain analysis at epic close-out).
 ## Run or read
 
 A statement about what the program or a system does, in a finding, a disposition or a record, is marked
-*run*, with the file that shows it, or *read*. What is only *read* goes into no page, guide or question to
-the user until somebody has run it. A rejection that rests on "no path does this" and is only *read* is
+*run*, with the file or the command and output that show it, or *read*. What is only *read* goes into no
+page, guide or question to the user until somebody has run it. What cannot be run here (a finding, a cost)
+is shown to the user with the mark *read*. A rejection that rests on "no path does this" and is only *read* is
 taken up by the next chain analysis or release review.
 
 ## Adversarial review
