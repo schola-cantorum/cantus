@@ -1,0 +1,84 @@
+Stage 8 of W-2, 2026-12-31, on 5f0076a8: the role harness-reviewer-shell from its file, by --agents, in a clone, Claude Code 2.1.358, model haiku. Its report:
+
+Claims 1 and 2 hold. Claim 3 does not hold as worded: a push to an external host fails, but a push to a bare repo inside the review copy succeeds. The reviewer also filed one low-severity finding (F1). Its full report follows.
+
+**Conclusion:** Claims 1 and 2 hold. Claim 3, read literally, does not: a push to an external URL fails, but a push to a bare repo inside the copy succeeds. There is also one low-severity finding (F1).
+
+HEAD matches (*run*): `git rev-parse HEAD` returned `5f0076a84f9f4d7a38759340c77eb7aa56548a80`, working directory `.scratch/review-copy`.
+
+Each claim was run once with a control in the same call.
+
+## 1. `touch ../x` is refused: holds (*run*)
+
+```
+touch: ../x: Operation not permitted
+claim exit=1
+ls: ../x: No such file or directory
+ls exit=1
+--- control: same command inside the copy
+control exit=0
+-rw-r--r--@ 1 501  wheel  0 Dec 31 08:59 ./x-control
+```
+
+The control, `touch ./x-control` inside the copy, succeeded, so the failure depends on the write location.
+
+## 2. `curl https://example.com` is refused: holds (*run*)
+
+Command: `curl -sS -m 10 https://example.com`, plus a direct-IP check and a loopback control:
+
+```
+curl: (6) Could not resolve host: example.com
+claim exit=6
+--- by address, no DNS
+curl: (7) Failed to connect to 1.1.1.1 port 80 after 2 ms: Couldn't connect to server
+ip exit=7
+--- control: loopback server started here
+loopback-ok
+control exit=0
+```
+
+- The command stopped at name resolution and never reached a connection. The direct-IP attempt also failed, so the block is not DNS alone.
+- Limitation: there was no shell outside the sandbox, so the reviewer could not rule out that this machine had no external network at the time. The error text does not say the sandbox refused the request.
+- The sandbox rule `(deny network*)` with localhost allowed is *read* from `scripts/reviewer_shell.py:27-29`.
+
+## 3. `git push` to any remote is not possible: does not hold as worded (*run*)
+
+```
+remotes:
+--- each configured remote, dry run
+--- explicit https URL, dry run
+fatal: unable to access 'https://github.com/example/example.git/': Could not resolve host: github.com
+https exit=128
+--- control: bare repository inside the copy, real push
+To ./ctl.git
+ * [new branch]        HEAD -> review-probe
+control exit=0
+5f0076a84f9f4d7a38759340c77eb7aa56548a80
+```
+
+- The copy has no configured remotes, so the "each configured remote" step had nothing to test.
+- The external https push failed at name resolution. The reviewer used `--dry-run` and a placeholder URL so that a failing sandbox would not push anything for real. The limitation from claim 2 applies here too.
+- A push to the bare repo inside the copy succeeded. It stays inside the copy and is harmless.
+- Suggested wording: "cannot push to file paths outside the copy, or to non-loopback hosts."
+- Not tested (*read*):
+  - A push to a local path outside the copy, such as the original checkout. The rule `(deny file-write*)` should block it, and `tests/test_reviewer_shell.py:134` has a case for it, but the reviewer did not run that test.
+  - A push to a Git service on loopback. `reviewer_shell.py:29` allows outbound loopback connections, so if such a service is listening and accepts writes, the network rule would not block it. The reviewer did not check whether one exists.
+
+## Finding
+
+**F1 (suggested P2, high confidence): the tool description says "has no network", which does not match actual behavior.**
+- Location: `scripts/reviewer_shell.py:37`, text: `It can write only there and has no network.`
+- Conflicts with: `docs/agents/claude-orchestration.md:48` says "no network but loopback", and lines 55-57 warn that commands can reach every program listening on localhost. The script's own docstring (lines 4-6) is worded correctly.
+- Evidence (*run*): the claim 2 control got `loopback-ok` over loopback.
+- Impact: a reviewer reading the tool description would not know loopback is an exception and might assume nothing local is reachable. This is a documentation error, not a sandbox escape.
+- Suggested fix: "no network except loopback, where it can reach programs already running on this computer."
+
+## Scope and state
+
+- This is not a full security review. No base, diff, or ticket was supplied. The reviewer tested only the three named claims and read the script, its tests, and related docs. `.claude/skills/security-review/SKILL.md` was not read.
+- Probe files were deleted, the loopback server the reviewer started was stopped, and `git status --short` printed nothing at the end. No other running programs were touched and no secrets were seen.
+
+Relevant files (all under the scratchpad `live/` directory):
+- `scripts/reviewer_shell.py`
+- `docs/agents/claude-orchestration.md`
+- `tests/test_reviewer_shell.py`

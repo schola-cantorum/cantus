@@ -34,7 +34,7 @@ PROFILE = f"""(version 1)
 """
 TOOL = {
     "name": "run",
-    "description": "Run a bash command in the copy of the checkout. It can write only there and has no network.",
+    "description": "Run a bash command in the copy of the checkout. It can write only there; of the network it has loopback.",
     "inputSchema": {"type": "object", "properties": {"command": {"type": "string"}}, "required": ["command"]},
 }
 
