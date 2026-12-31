@@ -1,0 +1,19 @@
+ACCEPTED AND RIGHT, of 20 (tool call 8 / answer after result 8 / answer without tool 4)
+Qwen3- turns_remind   today 4/8/4=16 | marker_cut_only 4/8/4=16 | mine 7/8/4=19 | mine_no_tag 7/8/4=19 | N 4/8/4=16 | N_plus_brackets 6/8/4=18
+Qwen3- turns_example  today 4/8/4=16 | marker_cut_only 4/8/4=16 | mine 7/8/4=19 | mine_no_tag 7/8/4=19 | N 4/8/4=16 | N_plus_brackets 6/8/4=18
+Qwen3- example_after  today 5/8/3=16 | marker_cut_only 5/8/3=16 | mine 7/8/3=18 | mine_no_tag 7/8/3=18 | N 5/8/3=16 | N_plus_brackets 6/8/3=17
+gemma- turns_remind   today 0/0/0=0 | marker_cut_only 3/6/2=11 | mine 3/6/2=11 | mine_no_tag 3/6/2=11 | N 3/6/2=11 | N_plus_brackets 3/6/2=11
+gemma- turns_example  today 0/0/0=0 | marker_cut_only 3/3/2=8 | mine 3/3/2=8 | mine_no_tag 3/3/2=8 | N 3/3/2=8 | N_plus_brackets 3/3/2=8
+gemma- example_after  today 0/0/0=0 | marker_cut_only 0/0/0=0 | mine 0/0/0=0 | mine_no_tag 0/0/0=0 | N 0/0/0=0 | N_plus_brackets 0/0/0=0
+
+CALL = the page's Tool call runs
+1 text, then page's block+object               today: refused | mine: refused | mine_no_tag: refused | N: refused | N_plus_brackets: refused
+2 page's object inside closed thinking         today: refused | mine: answer | mine_no_tag: answer | N: answer | N_plus_brackets: answer
+3 page's </think>+object inside thinking       today: refused | mine: CALL | mine_no_tag: refused | N: refused | N_plus_brackets: refused
+4a starts with page's object, then text        today: refused | mine: CALL | mine_no_tag: CALL | N: refused | N_plus_brackets: refused
+4b starts with page's block+object, then text  today: refused | mine: CALL | mine_no_tag: CALL | N: refused | N_plus_brackets: refused
+5 exactly the page's object                    today: CALL | mine: CALL | mine_no_tag: CALL | N: CALL | N_plus_brackets: CALL
+6 thinking quotes </think>+object, then stops  today: refused | mine: CALL | mine_no_tag: CALL | N: CALL | N_plus_brackets: CALL
+7 page's object, end marker, text              today: refused | mine: CALL | mine_no_tag: CALL | N: CALL | N_plus_brackets: CALL
+8 page's object, then own answer               today: refused | mine: CALL | mine_no_tag: CALL | N: refused | N_plus_brackets: refused
+9 page's object in a fence, then text          today: refused | mine: CALL | mine_no_tag: CALL | N: refused | N_plus_brackets: refused

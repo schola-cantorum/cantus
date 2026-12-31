@@ -1,0 +1,82 @@
+[
+[
+"A",
+"```json\n{\"tools\": [{\"name\": \"add\", \"description\": \"Add two whole numbers.\", \"args_schema\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}, \"b\": {\"title\": \"B\", \"type\": \"integer\"}}, \"required\": [\"a\", \"b\"], \"title\": \"AddArgs\", \"type\": \"object\"}}, {\"name\": \"find_book\", \"description\": \"Look up the shelf of a book in the school library.\", \"args_"
+],
+[
+"B",
+"```python\n{\"tools\": [{\"name\": \"add\", \"description\": \"Add two whole numbers.\", \"args_schema\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}, \"b\": {\"title\": \"B\", \"type\": \"integer\"}}, \"required\": [\"a\", \"b\"], \"title\": \"AddArgs\", \"type\": \"object\"}}, {\"name\": \"find_book\", \"description\": \"Look up the shelf of a book in the school library.\", \"args_"
+],
+[
+"A",
+"```json\n{\"tools\": [{\"name\": \"add\", \"description\": \"Add two whole numbers.\", \"args_schema\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}, \"b\": {\"title\": \"B\", \"type\": \"integer\"}}, \"required\": [\"a\", \"b\"], \"title\": \"AddArgs\", \"type\": \"object\"}}, {\"name\": \"find_book\", \"description\": \"Look up the shelf of a book in the school library.\", \"args_"
+],
+[
+"B",
+"```json\n{\"tools\": [{\"name\": \"add\", \"description\": \"Add two whole numbers.\", \"args_schema\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}, \"b\": {\"title\": \"B\", \"type\": \"integer\"}}, \"required\": [\"a\", \"b\"], \"title\": \"AddArgs\", \"type\": \"object\"}}, {\"name\": \"find_book\", \"description\": \"Look up the shelf of a book in the school library.\", \"args_"
+],
+[
+"A",
+"```json\n{\"tools\": [{\"name\": \"add\", \"description\": \"Add two whole numbers.\", \"args_schema\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}, \"b\": {\"title\": \"B\", \"type\": \"integer\"}}, \"required\": [\"a\", \"b\"], \"title\": \"AddArgs\", \"type\": \"object\"}}, {\"name\": \"find_book\", \"description\": \"Look up the shelf of a book in the school library.\", \"args_"
+],
+[
+"B",
+"```json\n{\"tools\": [{\"name\": \"add\", \"description\": \"Add two whole numbers.\", \"args_schema\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}, \"b\": {\"title\": \"B\", \"type\": \"integer\"}}, \"required\": [\"a\", \"b\"], \"title\": \"AddArgs\", \"type\": \"object\"}}, {\"name\": \"find_book\", \"description\": \"Look up the shelf of a book in the school library.\", \"args_"
+],
+[
+"A",
+"```json\n{\"tools\": [{\"name\": \"add\", \"description\": \"Add two whole numbers.\", \"args_schema\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}, \"b\": {\"title\": \"B\", \"type\": \"integer\"}}, \"required\": [\"a\", \"b\"], \"title\": \"AddArgs\", \"type\": \"object\"}}, {\"name\": \"find_book\", \"description\": \"Look up the shelf of a book in the school library.\", \"args_"
+],
+[
+"B",
+"```json\n{\"tools\": [{\"name\": \"add\", \"description\": \"Add two whole numbers.\", \"args_schema\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}, \"b\": {\"title\": \"B\", \"type\": \"integer\"}}, \"required\": [\"a\", \"b\"], \"title\": \"AddArgs\", \"type\": \"object\"}}, {\"name\": \"find_book\", \"description\": \"Look up the shelf of a book in the school library.\", \"args_"
+],
+[
+"A",
+"```json\n{\"tools\": [{\"name\": \"add\", \"description\": \"Add two whole numbers.\", \"args_schema\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}, \"b\": {\"title\": \"B\", \"type\": \"integer\"}}, \"required\": [\"a\", \"b\"], \"title\": \"AddArgs\", \"type\": \"object\"}}, {\"name\": \"find_book\", \"description\": \"Look up the shelf of a book in the school library.\", \"args_"
+],
+[
+"B",
+"```python\n{\"tools\": [{\"name\": \"add\", \"description\": \"Add two whole numbers.\", \"args_schema\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}, \"b\": {\"title\": \"B\", \"type\": \"integer\"}}, \"required\": [\"a\", \"b\"], \"title\": \"AddArgs\", \"type\": \"object\"}}, {\"name\": \"find_book\", \"description\": \"Look up the shelf of a book in the school library.\", \"args_"
+],
+[
+"A",
+"```json\n{\"tools\": [{\"name\": \"add\", \"description\": \"Add two whole numbers.\", \"args_schema\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}, \"b\": {\"title\": \"B\", \"type\": \"integer\"}}, \"required\": [\"a\", \"b\"], \"title\": \"AddArgs\", \"type\": \"object\"}}, {\"name\": \"find_book\", \"description\": \"Look up the shelf of a book in the school library.\", \"args_"
+],
+[
+"B",
+"```json\n{\"tools\": [{\"name\": \"add\", \"description\": \"Add two whole numbers.\", \"args_schema\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}, \"b\": {\"title\": \"B\", \"type\": \"integer\"}}, \"required\": [\"a\", \"b\"], \"title\": \"AddArgs\", \"type\": \"object\"}}, {\"name\": \"find_book\", \"description\": \"Look up the shelf of a book in the school library.\", \"args_"
+],
+[
+"A",
+"```json\n{\"tools\": [{\"name\": \"add\", \"description\": \"Add two whole numbers.\", \"args_schema\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}, \"b\": {\"title\": \"B\", \"type\": \"integer\"}}, \"required\": [\"a\", \"b\"], \"title\": \"AddArgs\", \"type\": \"object\"}}, {\"name\": \"find_book\", \"description\": \"Look up the shelf of a book in the school library.\", \"args_"
+],
+[
+"B",
+"```json\n{\"tools\": [{\"name\": \"add\", \"description\": \"Add two whole numbers.\", \"args_schema\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}, \"b\": {\"title\": \"B\", \"type\": \"integer\"}}, \"required\": [\"a\", \"b\"], \"title\": \"AddArgs\", \"type\": \"object\"}}, {\"name\": \"find_book\", \"description\": \"Look up the shelf of a book in the school library.\", \"args_"
+],
+[
+"A",
+"```json\n{\"tools\": [{\"name\": \"add\", \"description\": \"Add two whole numbers.\", \"args_schema\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}, \"b\": {\"title\": \"B\", \"type\": \"integer\"}}, \"required\": [\"a\", \"b\"], \"title\": \"AddArgs\", \"type\": \"object\"}}, {\"name\": \"find_book\", \"description\": \"Look up the shelf of a book in the school library.\", \"args_"
+],
+[
+"B",
+"```json\n{\"tools\": [{\"name\": \"add\", \"description\": \"Add two whole numbers.\", \"args_schema\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}, \"b\": {\"title\": \"B\", \"type\": \"integer\"}}, \"required\": [\"a\", \"b\"], \"title\": \"AddArgs\", \"type\": \"object\"}}, {\"name\": \"find_book\", \"description\": \"Look up the shelf of a book in the school library.\", \"args_"
+],
+[
+"C",
+"```json\n{\n  \"tools\": [\n    {\"name\": \"add\", \"description\": \"Add two whole numbers.\", \"args_schema\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}, \"b\": {\"title\": \"B\", \"type\": \"integer\"}}, \"required\": [\"a\", \"b\"], \"title\": \"AddArgs\", \"type\": \"object\"},\n    {\"name\": \"find_book\", \"description\": \"Look up the shelf of a book"
+],
+[
+"C",
+"```json\n{\"tools\": [{\"name\": \"add\", \"description\": \"Add two whole numbers.\", \"args_schema\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}, \"b\": {\"title\": \"B\", \"type\": \"integer\"}}, \"required\": [\"a\", \"b\"], \"title\": \"AddArgs\", \"type\": \"object\"}}, {\"name\": \"find_book\", \"description\": \"Look up the shelf of a book in the school library.\", \"args_"
+],
+[
+"C",
+"```json\n{\"tools\": [{\"name\": \"add\", \"description\": \"Add two whole numbers.\", \"args_schema\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}, \"b\": {\"title\": \"B\", \"type\": \"integer\"}}, \"required\": [\"a\", \"b\"], \"title\": \"AddArgs\", \"type\": \"object\"}}, {\"name\": \"find_book\", \"description\": \"Look up the shelf of a book in the school library.\", \"args_"
+],
+[
+"C",
+"```json\n{\"tools\": [{\"name\": \"add\", \"description\": \"Add two whole numbers.\", \"args_schema\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}, \"b\": {\"title\": \"B\", \"type\": \"integer\"}}, \"required\": [\"a\", \"b\"], \"title\": \"AddArgs\", \"type\": \"object\"}}, {\"name\": \"find_book\", \"description\": \"Look up the shelf of a book in the school library.\", \"args_"
+]
+]

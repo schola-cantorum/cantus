@@ -1,0 +1,9 @@
+3.12.12  by_with   53579 interrupts, left taken 0
+3.12.12  by_poll   52143 interrupts, left taken 42554
+3.12.12  by_claim  51660 interrupts, left taken 0
+3.13.14  by_with   53567 interrupts, left taken 0
+3.13.14  by_poll   52168 interrupts, left taken 41585
+3.13.14  by_claim  51663 interrupts, left taken 0
+3.14.3   by_with   53582 interrupts, left taken 20218
+3.14.3   by_poll   52162 interrupts, left taken 38184
+3.14.3   by_claim  51653 interrupts, left taken 0

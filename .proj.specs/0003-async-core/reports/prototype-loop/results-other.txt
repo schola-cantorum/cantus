@@ -1,0 +1,25 @@
+#### baseline.py, cantus as on main (0.7.3)
+today's Agent.run raised KeyboardInterrupt after 1.0 s
+Tool went on by 0
+
+#### mlxp.py, mlx 0.33.0, mlx-lm 0.32.2
+load_fresh_gen_other_fresh     same=False
+   1: 'Some have not even been told: stories about mothbloss'
+   2: 'I think one story here I see is that your plot of'
+load_main_gen_fresh_threads    same=False
+   1: 'Using stories, I proved that, every dictionary number of our'
+   2: "Imagine you're a guest at a party. There are many"
+load_main_gen_one_worker       same=False
+   1: 'Imagine yourself as a coin. Now suppose you flip it again'
+   2: 'Simon finds anxious, quiet, and untraditional. Up'
+main                           same=False
+   1: 'Imagine a magic crystal with black and red dots, covering a'
+   2: '"Perhaps you were sitting in a train and wanted to go'
+one_worker_for_all             same=False
+   1: 'Imagine you want to pick a phone with insight (soromet'
+   2: 'Imagine yourself wearing a suitbox with jeans, shorts, and'
+
+#### prompts.py, SmolLM-135M-Instruct-4bit
+today        first reply parses 0/3, run ends as wanted 0/3; first raw: 'We can use a dictionary comprehension to iterate through the arguments and their properties, and check each ar'
+rule_after   first reply parses 0/3, run ends as wanted 0/3; first raw: 'The answer can be formatted as follows:\n$$<what is the weather in Taipei?>$$\n$$<what is the weather in Taipei?'
+rule_system  first reply parses 0/3, run ends as wanted 0/3; first raw: '<Messages>\n<Messages>\n<Messages>\n<Messaggin><Messaggin><Messaggin><Messaggin><Messaggin><Messaggin><Messaggin>'

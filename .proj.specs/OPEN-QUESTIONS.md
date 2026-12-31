@@ -377,7 +377,9 @@ Nor does a model learn that a lookup can miss turns (`top_k`), or that copies ca
 ## OQ-010 — What do `max_retries` and a `pre_hook` promise once the loop is split into stages?
 
 **Deferred on:** 2026-11-17
-**Status:** open
+**Status:** resolved (2026-12-05)
+
+**Resolution.** Settled at stage 1 of epic `0003-async-core` (`.proj.specs/0003-async-core/requirement.md`, "Dispatch and validation" and "`max_retries`"). `max_retries` is enforced, counted per Tool name and reset by that Tool's success; `validate_args` failures and `post_hook` `Result(ok=False)` count, parse failures and exceptions raised by `pre_hook` or the body do not; `max_retries=0` ends the run at the first counted failure; exhaustion ends the run with a terminal observation. Bodies receive validated Pydantic instances; `pre_hook(**args)` keeps its signature and its dict-replaces-arguments contract, and the arguments are validated again after it. The schema always comes from the Tool. Carried by epic `0007-loop-that-works` since the split of 2026-12-31 (ADR-0017). Its stage 1 confirms how far "validated again" goes: the drafts of 0003 found that validating every value converts some of them twice.
 
 **Reason.** Both are behaviour of the agent loop that the async-core epic rewrites when it splits the
 loop into stages (ADR-0015, ADR-0016). `max_retries` is a public parameter and the hook call is
@@ -505,7 +507,9 @@ stage 1 (`Args:` descriptions).
 ## OQ-013 — How does the split loop keep a student's private dispatch override from being skipped silently?
 
 **Deferred on:** 2026-11-18
-**Status:** open
+**Status:** resolved (2026-12-05)
+
+**Resolution.** Settled at stage 1 of epic `0003-async-core` (`.proj.specs/0003-async-core/requirement.md`). `_dispatch_tool(self, action)` keeps its signature, becomes `async def` and stays the supported override point until the permissions epic; a sync override raises `TypeError` at class definition with the async form in its message. The `_dispatch_skill` guard stays and its message is updated in the same change. **Since the split of 2026-12-31 (ADR-0017) this happens in `0003-async-core`, planned as v0.9.0; in v0.8.0 `_dispatch_tool` stays a `def` and overrides go on working.**
 
 **Reason.** Epic 1 renames the private method `Agent._dispatch_skill` to `_dispatch_tool` with no
 shim (X8). A subclass that still defines the old method would lose its override silently, and
@@ -629,12 +633,7 @@ and needs a spec; a script or an agent prompt may fit the lightweight path (ADR-
 complete without a codemod); the async-core epic's requirement, which its stage 1 converges together
 with this question.
 
-**Revisit when.** The next epic (expected: async core) starts stage 1: decide there, before its spec
-is written, whether the codemod is built, in which form, on which path, and whether it goes first.
-Superseded condition: this entry first said "Epic 1 closes: decide at the retrospective"; on
-2026-11-28 the user deferred retrospective decision 17 to the next epic's stage 1 (see OQ-016). The
-user's preference to consider the codemod before the async-core work starts is kept by deciding it at
-that stage 1.
+**Revisit when.** The alias-removal epic starts stage 1. Decided on 2026-12-05 at stage 1 of epic `0003-async-core` (`.proj.specs/0003-async-core/requirement.md`): no codemod is built before the async-core work, because the aliases keep v0.6 code working through v0.8 and later epics may add rename rules.
 
 ---
 
@@ -739,6 +738,11 @@ Choices still open:
 **Not blocked.** The Tool rename itself: both builds behave alike on empty output, and the W2 warning
 was shown on Colab. Work on local providers is not held up by this question, which is not a claim
 that they were verified. The codemod question (OQ-014).
+
+**Progress (2026-12-05), replaced in part.** Stage 1 of epic `0003-async-core` decided that the default of the
+prompt-assembler seam follows a Colab probe, and that "runs the full loop on Colab" gates v0.8.0. Both fell away on 2026-12-27
+(above); on 2026-12-31 the user decided that the default prompt states the answer format, tried with models on a computer
+(`.proj.specs/0003-async-core/requirement.md`, "Changes since 2026-12-05"). Epic `0007-loop-that-works` carries that prompt since the split of 2026-12-31. What stays: ADR-0015's "no open question" sentence is amended.
 
 **Revisit when.** The user takes up Colab again. (Until 2026-12-27: the async-core epic reaches stage 1.
 The alternative trigger, a ticket for a fix before the v0.7.0 release, fell away on 2026-11-28 with
@@ -925,7 +929,9 @@ switch them off (verified: T-0027's diff).
 ## OQ-019 — Should HTTP dispatch (`POST /tools/{name}`) run `validate_args` and the tool's hooks?
 
 **Deferred on:** 2026-11-29
-**Status:** open
+**Status:** resolved (2026-12-05)
+
+**Resolution.** Settled at stage 1 of epic `0003-async-core` (`.proj.specs/0003-async-core/requirement.md`, "Epic map"): HTTP dispatch goes through the same dispatch loop step as the agent (validate, `pre_hook`, run, `post_hook`); a validation failure answers 422, and the spec of epic `0004-async-surfaces`, which carries it, states the status of every other failure. `tests/serve/test_app.py:294` is inverted there. A student's `_dispatch_tool` override does not apply on the HTTP path (`serve()` takes a Registry, not an Agent); the serve page says so.
 
 **Reason.** This is the R2-5 family. Running validation or hooks over HTTP changes what a served tool
 does (verified: see Evidence). The hook-call contract itself is open in OQ-010, which waits for the
@@ -1053,6 +1059,8 @@ have no owner"; the other half of that candidate, hooks and `validate_args` over
 the dispatch loop step of 0003; leave it.
 
 **Not blocked.** Epics 0002 and 0003.
+
+**Note, 2026-12-31.** The drafts of `0003-async-core` leave the function where it is and private. Not decided by the user; since the split, epic `0007-loop-that-works` is the first that touches the parser.
 
 **Revisit when.** The epic that introduces the dispatch loop step (`0003-async-core`) starts stage 2,
 or the alias-removal epic removes `skill_name`.
