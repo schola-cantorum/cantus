@@ -14,7 +14,7 @@ Questions and answers word for word: `reports/user-questions.md`.
 | v0.8.0 is published in a school holiday; if it is ready earlier, it waits | 2026-12-31 |
 | A real Jupyter kernel on this computer takes the place of Colab, which is named as not verified | 2026-12-31 |
 | The committee settles test plans; the spec, breaking changes, merges and releases stay with the user | 2026-12-31, for epic 0003; whether it covers this epic is asked |
-| How a reply is read: the rule N+ (`traceability.md`, 3.2) | 2026-12-31 |
+| How a reply is read: the rule N+ (`traceability.md`, 3.2) | 2026-12-31, on a list of consequences that was too short: U10 |
 | A central check, `allow_tool(tool_name, args)`: only `True` runs the Tool, `False` tells the model "not allowed", a forgotten `return` is an error | 2026-12-31, on a question with one false sentence, so it is asked again |
 | Old overrides of `step` and `_build_prompt` raise when the class is defined | 2026-12-31, for a version whose loop calls neither |
 | **Tools go on receiving a dict; no objects in v0.8.0.** Replaces the yes to objects of 2026-12-05 and of earlier on 2026-12-31 | 2026-12-31, 「維持 dict」, after a committee (5:0) |
@@ -33,8 +33,15 @@ Questions and answers word for word: `reports/user-questions.md`.
 | U5 | not decided | `MLXChatModel` allows 1,024 new tokens, and `max_tokens=` changes that | with 256 the thinking of Qwen was cut in 21 of 65 replies, without a word |
 | U6 | the mark for two Tools in a row, 2 of 4 questions, was missed: 1 | the mark is not lowered: it is measured again, and the pages say that small models often do not manage it. It does not stop the release | the wording was not tuned on these questions, and is not to be. More tokens did not help |
 | U7 | not decided | an exception inside `allow_tool` ends the run | the model cannot repair the student's check, and its text is not to go to a provider |
-| U8 | the published guide of 0.7.3: no later repair for Python 3.10 and 3.11 | a security repair 0.7.4 stays possible, from a branch of its own | `main` needs 3.12 and waits for a holiday |
+| U8 | the published guide of 0.7.3: no later repair for Python 3.10 and 3.11 | nothing now; when there is a security finding, the user decides whether a 0.7.4 goes beyond that promise | `main` needs 3.12 and waits for a holiday; the way is written down |
 | U9 | the reading rule N+, "and the model's end marker" | the marker as text is refused; `MLXChatModel` ends the reply there instead | the committee asked for the token instead of the text; the trial used this form |
+| U10 | "two more cases" become calls | every reply that holds nothing but one object, with closed thinking, a fence or stray brackets around it, whoever wrote it: "show me the JSON on that page" runs the Tool | otherwise a model that thinks first cannot use Tools at all; `allow_tool` is the answer to it |
+
+## Still to be answered by the user
+
+- Does the committee settle the test plans of this epic too? The words of 2026-12-31 name epic 0003.
+- In which holiday is v0.8.0 published, and what is left out first if time is short?
+- Is the epic split again, with 25 P1 after round 2 against a threshold of 5 (`review/round-2.md`)?
 
 ## Out of scope
 

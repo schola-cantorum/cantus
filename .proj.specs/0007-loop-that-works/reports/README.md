@@ -19,6 +19,7 @@ Throwaway; not under review and not the implementation. `patch.py <folder>` turn
 | `repairs.py` | V1, V2, A1, A2, C1, C8, M10 to M13, D3, D8, names and surrogates in the prompt | `results-repairs-*.txt`. The sections marked `==` print the same on 0.7.3 and on the prototype, but for the name of the observation of a failed validation; the same on three Pythons by `cmp` |
 | `bodyguard.py` | V1: the eight guards of the red team in a `pre_hook`, inside the Tool and in the check | `results-bodyguard.txt`: all 24 stop the call; the first two places on 0.7.3 too |
 | `as-before/` | V1: the scripts with which the attack looked for differences, Tools with a hook and without one | `diff-hook.txt`, `diff-nohook.txt`: 0.7.3 against the prototype. Without a hook none; with one only the words of two errors |
+| `sysrole.py <folder with a tokenizer>` | D10: a chat template that refuses the role `system`, with `mlx-lm` and a scripted reply | `results-sysrole.txt`: 0.7.3, the prototype before the repair, and after it. The template is written here in the manner of published ones; no such model was downloaded |
 | `dictline.py` | V3, V4 and what the check shows; the committee's points 1, 2, 3 and 6 | `results-dictline.txt`, the same on 0.7.3 but for the line on the check. Point 4, by hand: `mypy --strict` takes `Book.model_validate(book)` and calls `book["title"]` an error |
 | `pipcheck.sh` | K2 with two controls, without a network | `results-pip.txt` |
 | `intro.py` | E1 over HTTP from a real `uvicorn` | `results-introspection.txt` |

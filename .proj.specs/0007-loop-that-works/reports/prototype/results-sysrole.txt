@@ -1,0 +1,9 @@
+== 0.7.3
+no system= | FinalAnswerAction | roles in the last prompt: ['user'] | begins: '[user]{"tools": {"tool": [{"name": "add", "descrip'
+system='Be brief.' | RAISED out of run(): TemplateError Conversation roles must alternate user/assistant/user/assistant/...
+== prototype before the repair
+no system= | RAISED out of run(): TemplateError Conversation roles must alternate user/assistant/user/assistant/...
+system='Be brief.' | RAISED out of run(): TemplateError Conversation roles must alternate user/assistant/user/assistant/...
+== prototype
+no system= | FinalAnswerAction | roles in the last prompt: ['user', 'assistant'] | begins: '[user]Always reply with exactly one JSON object an'
+system='Be brief.' | FinalAnswerAction | roles in the last prompt: ['user', 'assistant'] | begins: '[user]Be brief.\n\nAlways reply with exactly one JSO'

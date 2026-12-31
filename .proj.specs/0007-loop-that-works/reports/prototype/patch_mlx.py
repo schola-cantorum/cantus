@@ -31,5 +31,15 @@ r('''        text = mlx_lm.generate(self._model, self._tokenizer, prompt, **kwar
             message=Message(role="assistant", content="".join(parts)),
             stop_reason="max_tokens" if reason == "length" else "end_turn",
         )''')
+r('''        return self._tokenizer.apply_chat_template(
+            conversation, add_generation_prompt=True
+        )''', '''        try:
+            return self._tokenizer.apply_chat_template(conversation, add_generation_prompt=True)
+        except Exception:
+            # Some templates refuse the role `system`: its text goes in front of the first question.
+            if [m["role"] for m in conversation[:2]] != ["system", "user"]:
+                raise
+            first = {"role": "user", "content": conversation[0]["content"] + "\\n\\n" + conversation[1]["content"]}
+            return self._tokenizer.apply_chat_template([first, *conversation[2:]], add_generation_prompt=True)''')
 r("    def _stream_impl(self, prompt: Any, **kwargs: Any) -> Iterator[str]:\n", "    def _stream_impl(self, prompt: Any, **kwargs: Any) -> Iterator[str]:\n        kwargs.setdefault(\"max_tokens\", self._max_tokens)\n")
 p.write_text(s)

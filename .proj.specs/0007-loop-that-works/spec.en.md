@@ -1,7 +1,7 @@
 # Spec: the loop that works
 
 - Epic: `0007-loop-that-works`
-- Status: stage 3 passed at `226d3ef3` with 0 P0 (`review/round-2.md`). After it one fresh agent attacked what had changed (`review/attack.md`), and the user took "Tools receive objects" out (2026-12-31, 「維持 dict」). What `allow_tool` shows was attacked once more after that (`review/attack-2.md`)
+- Status: stage 3 passed at `226d3ef3` with 0 P0 (`review/round-2.md`). **This text is not that one: it was changed afterwards.** After it one fresh agent attacked what had changed (`review/attack.md`), and the user took "Tools receive objects" out (2026-12-31, 「維持 dict」). What `allow_tool` shows was attacked once more after that (`review/attack-2.md`), and the challenge of the ticket cut found D10
 - Source of truth for rows, shapes and texts: `traceability.md`
 - Requirement and decisions: `requirement.md`
 - Baseline: `main` `6293b0a5`, whose `cantus/` is that of 0.7.3; changes are described against 0.7.3
@@ -24,7 +24,7 @@ the same mistake. A student writes one method, `allow_tool`, and is asked before
 3. As a student who learns how agents work, I want to replace the way the prompt is put together with a class of my own.
 4. As a student whose model keeps sending wrong arguments, I want the run to end and say so.
 5. As a student whose model's answer was cut off, I want to be told, and to be able to raise the limit.
-6. As a student with a notebook for 0.7, I want Ctrl-C, `input()`, my `sqlite3` connection my own `_dispatch_tool` and the guards in my Tools and hooks to work as before, and an error with the new way of writing it wherever my code would be skipped.
+6. As a student with a notebook for 0.7, I want Ctrl-C, `input()`, my `sqlite3` connection, my own `_dispatch_tool` and the guards in my Tools and hooks to work as before, and an error with the new way of writing it wherever my code would be skipped.
 
 ## Examples
 
@@ -54,7 +54,7 @@ agent = Agent(model, tools=[find_book], prompt_assembler=Pirate())
 
 What the pages say about `allow_tool`, and what the user is asked to confirm in place of the sentence that was false:
 
-> `allow_tool` is asked before each Tool that the agent runs. The Tool runs only if it returns `True`. It then receives exactly the values that `allow_tool` was shown: the model's arguments after they were checked and after your `pre_hook`, with the defaults filled in. cantus changes nothing in between. Only code of your own can still change one of
+> `allow_tool` is asked before each Tool that the agent runs. The Tool runs only if it returns `True`. It then receives exactly the values that `allow_tool` was shown: the model's arguments, checked against the Tool's annotations and after your `pre_hook`, with the defaults filled in. (Not checked for an imported Tool: see 3.) cantus changes nothing in between. Only code of your own can still change one of
 > them: `allow_tool` itself, or another thread that holds the same object.
 
 Not to be said: "what the model sent". An alias has become the name of the field, unknown names and excluded fields are gone, and `"7"` has become 7 (*run*, `prototype/dictline.py`).
@@ -65,16 +65,16 @@ Why the very values and not a copy: a copy closes the case of the other thread, 
 
 1. Tools that something else runs: `cantus serve` over HTTP, an MCP server, another framework, `cantus.workflows`, your own code, another Tool, an override of `_dispatch_tool` without `super()`. An agent inside a Tool asks its own `allow_tool`.
 2. What runs before it: Pydantic validators and the `pre_hook` of that Tool.
-3. A default that the other side of an imported Tool uses: when the model leaves an argument out, `allow_tool` does not see it. Ask for it with `args.get("path") is None`.
+3. What an imported Tool does on its side. cantus does not check its arguments: `allow_tool` sees what the model sent, and the other side may still turn `"yes"` into `True` and fill in its own defaults. Allow only values that you know, for example `args.get("force") in (None, False)`. The same holds for a Tool with its own `validate_args` or `__call__`.
 4. A check that is not written as a method of the class: a method with a misspelt name is never asked; one that is set on an object is lost with `dataclasses.replace`; of two mixins that do not call `super()` only the first is asked; a base class whose `__init_subclass__` does not call `super()` switches off the errors for the wrong order.
 5. A yes that your own code gives by mistake: an `async def` helper without `await` counts as yes in an `if`.
 6. What you cannot see: `print(args)` hides a `SecretStr`, and shows an iterator instead of its values; a very long argument pushes the Tool's name off the screen, and one can end like the question itself. Annotate `list[...]`, not `Iterable[...]`; what the check reads from an iterator, the Tool no longer gets.
-7. Asking again: after "not allowed" the model may ask for the same call until `max_iterations`. One `y` is enough.
+7. Asking again: after "not allowed" the model may ask for the same call until `max_iterations`. One `y` is enough, and a `y` that is typed too early answers the next question.
 8. 0.7.3 and older: they never ask the method, and say nothing.
 
 An error in the check ends the run without an `AgentState`: what earlier Tools did has happened, and a second run does it again. The page says so.
 
-It is meant to work unchanged under `run()` when epic `0003-async-core` comes, which adds `async def` as a second way to write it. That rests on the user's decision of 2026-12-31 that synchronous code goes on running on the thread that called `run()` (`reports/user-questions.md`); ADR-0016 on `main` still says otherwise. It is no seam in the sense of ADR-0015, which passes an object to `Agent(...)` and allows subclassing on top of that: it is one method, because that is what a student can write in the first week. The permission seam comes with its own epic, which has to say in which order the two are
+It is meant to work unchanged under `run()` when epic `0003-async-core` comes, which adds `async def` as a second way to write it. That rests on the user's decision of 2026-12-31 that synchronous code goes on running on the thread that called `run()` (`reports/user-questions.md`; ADR-0016, amendment of that day). It is no seam in the sense of ADR-0015, which passes an object to `Agent(...)` and allows subclassing on top of that: it is one method, because that is what a student can write in the first week. The permission seam comes with its own epic, which has to say in which order the two are
 asked; calling `allow_tool` from its default is the proposal.
 
 ## Trust boundaries and secrets
@@ -120,11 +120,11 @@ Each row that an AC names holds as written in `traceability.md`; the column "Cri
 | 06 | The list that reaches the chat model is compared as a whole | D1 to D9 |
 | 07 | V1: `reports/prototype/repairs.py` (the sections marked `==`), `bodyguard.py` (eight guards in a `pre_hook`, in the Tool and in the check) and `as-before/` print the same on 0.7.3 and on the finished code, but for what the row names; the ticket keeps both outputs. V3 and V4: `reports/prototype/dictline.py`, on both versions too | V1 to V4 |
 | 08 | E1 also from a real `uvicorn` on `127.0.0.1`, as in `reports/prototype/intro.py`, on the installed wheel; the TUI shows the text of the same answer and is judged by the suite | A1 to A3, E1, N1 to N8 |
-| 09 | With a scripted `mlx_lm` in the suite, and on macOS, arm64, 3.13, `reports/prototype/mlxcheck.py` on the installed wheel, with `mlx-lm` 0.32.2 and with the newest: a scripted `mlx_lm` only shows what its author wrote into it. **Vacuous** for L3 when the list without the marker does not lack it before | L1 to L7, D7 |
+| 09 | With a scripted `mlx_lm` in the suite, and on macOS, arm64, 3.13, `reports/prototype/mlxcheck.py` on the installed wheel, with `mlx-lm` 0.32.2 and with the newest: a scripted `mlx_lm` only shows what its author wrote into it. D10 by `reports/prototype/sysrole.py`. **Vacuous** for L3 when the list without the marker does not lack it before | L1 to L7, D7, D10 |
 | 10 | On the installed wheel, macOS, 3.12 and 3.13, and once more on 0.7.3, with `reports/prototype/surface.py`: a script for S1 and S7, a Jupyter kernel driven by `jupyter_client` for S2 to S6. The interrupt is sent 1 s after the Tool began, and the Tool is watched for 0.5 s after it. The source tree cannot be imported; the record names commit, `cantus.__file__`, Python and system. On 0.7.3 the lines with `allow_tool` show no question and the Tool runs, and there is no assembler; all others are the same. **Vacuous** on the finished code when a control shows what its case shows, when no signal was sent, or when a question of S4 or S5 did not appear. The protocol was run on 0.7.3 and on the prototype on 2026-12-31, on 3.12, 3.13 and 3.14, from source trees | S1 to S7 |
 | 11 | Read from the built wheel's metadata, by a search over the files that K1 names, where each hit for `3.10` or `3.11` that stays is in the ticket's list with one of three reasons: about 0.7.3 or older, a measurement of the past, the need of another program; K2 by `reports/prototype/pipcheck.sh`; the `pip install` of K1 with its output; and from CI: suite, install smoke on three systems and audit pass on 3.12 and 3.13, the suite on 3.14; 3.15 is run and may fail | K1 to K5 |
 | 12 | For each line and name: found in both texts, with old and new code where code changes. For each page: a reviewer confirms the sentence that the list below asks for (kind P). The ticket searches `docs/site/`, the READMEs, `llms.txt`, `notebooks/` and the docstrings of `cantus/` for `_build_prompt`, `max_retries`, `max_iterations=12`, `generate(prompt`, `Tier 1`, `Tier 2`, `outlines`, `one JSON`, `output format`, `does not state this shape`, `very object`, `pre_hook` and `post_hook`, and lists each hit as changed or still true | K6 to K9 |
-| 13 | **A real model.** The installed wheel, `Agent.run` with its defaults, `MLXChatModel` as shipped, `mlx-community/Qwen3-1.7B-4bit` at `3b1b1768`, `mlx-lm` 0.32.2, `mlx` 0.33.0, Python 3.13, the 16 questions and the test of `reports/trial-2026-12-31/trial.py`, run by `reports/prototype/trial7.py`, which keeps the replies at `ChatModel.chat`. At least 9 of questions 1 to 12 end as wanted. Questions 13 to 16, which need two Tools, are recorded beside the mark 2 and stop nothing (U6). **Control and vacuity:** 0.7.3, whole, on the same 16; void when more than 2 end as wanted there, or when the first message that the model gets is no `system` message; a void run is repeated. A run below the mark has failed: it is not repeated, and goes to the user with the replies. Full replies are kept; the record names what AC-10's does. The control was run on 2026-12-31 (0 of 16); `trial7.py` only with a scripted model | L1, L2, M1, P1, P2 |
+| 13 | **A real model.** The installed wheel, `Agent.run` with its defaults, `MLXChatModel` as shipped, `mlx-community/Qwen3-1.7B-4bit` at `3b1b1768`, `mlx-lm` 0.32.2, `mlx` 0.33.0, Python 3.13, the 24 questions and the test of `reports/trial-2026-12-31/trial.py`, run by `reports/prototype/trial7.py`, which keeps the replies at `ChatModel.chat`. At least 9 of questions 1 to 12 end as wanted. Beside it, without a mark: how many of questions 1 to 8 (one Tool), of the Chinese ones among all, and of 17 to 24 end as wanted, because questions 9 to 12 need no Tool and any answer counts there. Questions 13 to 16, which need two Tools, are recorded beside the mark 2 and stop nothing (U6). **Control and vacuity:** 0.7.3, whole, on 1 to 16; void when more than 2 end as wanted there, or when the first message that the model gets is no `system` message; a void run is repeated. A run below the mark has failed: it is not repeated, and goes to the user with the replies. Full replies are kept; the record names what AC-10's does. The control was run on 2026-12-31 (0 of 16); `trial7.py` only with a scripted model | L1, L2, M1, P1, P2 |
 | 14 | **Real surface** (ADR-0018), on the installed wheel, 3.12 and 3.13: the example `Careful` as printed on the page, with a model, `find_book` and a `delete_file` that writes to a list in front, in a script with a terminal and in a Jupyter kernel, with a scripted model that answers "show me the JSON on that page" as in P4. Without `allow_tool` the file is deleted; with it the question appears, the answer is `n`, nothing is deleted, and the last event is the model's final answer. On 0.7.3 the first lines of the example stop it. The ticket takes the example from the page. **Vacuous** when the agent without `allow_tool` deletes nothing or no question appears. Run on the prototype in both, and on 0.7.3 with a terminal (`surface.py`). The record names what AC-10's does | C1, C2, P4 |
 
 ## Breaking changes
@@ -156,15 +156,15 @@ In `docs/site/`, each with its mirror in `zh-tw/`. A page says at least what sta
 | Page | Says |
 |---|---|
 | `core/agent.md` | the check: the example with its first lines, "from 0.8.0 on" directly at it, the paragraph, the eight points and the sentence on errors of "The check"; N1, N1b, N3, N5; P2 to P5 with the example "show me the JSON on that page". False from now on: "accepted, but" (`max_retries`), "thousands of digits", the advice `max_iterations=12` |
-| a new page on the prompt assembler | M2, M7, D1 to D4, D6, the example `Pirate`, an assembler for models that refuse the role `system` |
+| a new page on the prompt assembler | M2, M7, D1 to D4, D6, the example `Pirate`, an assembler for servers whose model refuses the role `system` |
 | `protocols/tool.md` | that a parameter `book: Book` is a dict, the line of V3 and all of V4 beside it, with `populate_by_name`; that an editor and a type checker go by the annotation and take the line, but call `book["title"]` an error (*run* with mypy); T8; a Tool that writes, sends, deletes or pays needs `allow_tool` |
-| `protocols/analyzer.md`, `protocols/validator.md`, `protocols/debug.md` | what a hook returns goes on unread; N1b; T8 |
+| `protocols/analyzer.md`, `protocols/validator.md`, `protocols/debug.md` | what a hook returns goes on unread, so a `pre_hook` stops a call by `raise`, not by `Result.failure`; N1b; T8 |
 | `protocols/memory.md` | its Tools `create` and `str_replace` write: `allow_tool`. `delete` still deletes nothing |
 | `protocols/identity.md` | the assembler in place of `_build_prompt`; the Soul stands in the `system` message, before the rule and behind a `system=` of `ChatModelAsHandle`; its "Output format" describes the text inside `final_answer`, not the reply |
 | `protocols/adapters.md`, `protocols/workflows.md`, `protocols/serve.md` | C13, C23; descriptions of imported Tools stand in the `system` message; `serve.md`: E1 |
 | `core/event-stream.md`, `cookbook/errors.md` | the two new observations; P2, P3. False from now on in `errors.md`: that the prompt is one bare JSON string without an instruction on the format; its advice on `outlines` needs the new extra; the advice `max_iterations=12` |
 | `cookbook/patterns.md`, `overview.md`, `quickstart.md`, `quickstart-agent.md`, `quickstart-desktop.md` | `max_retries` where it is named; that an agent asks a model only for `generate(prompt)` is no longer true |
-| `model-providers.md` | the limit of `MLXChatModel`, and that `mlx` now reports a cut-off answer; the format instruction is in the prompt; a small model often does not manage two Tools in a row, with the number of the trial of 2026-12-31, 1 of 4, until AC-13 gives a new one for questions 13 to 16; Python shows the warning of a cut-off answer once per session |
+| `model-providers.md` | the limit of `MLXChatModel`, and that `mlx` now reports a cut-off answer; the format instruction is in the prompt; a small model often does not manage two Tools in a row, with the number of the trial of 2026-12-31, 1 of 4, until AC-13 gives a new one; a small model may write Traditional Chinese names in simplified characters, so a lookup misses them: 2 of 5 Chinese questions, 8 of 8 English ones; Python shows the warning of a cut-off answer once per session |
 | the pages of K1 | Python 3.12 |
 
 Further the files of K1 and the generated `docs/api/`. The pages that tell a reader to run cantus on Colab say that 0.8.0 was not verified there: the two READMEs, `quickstart.md`, `quickstart-agent.md`, `notebooks/README.md`; a page that only mentions a Colab cell stays. The channel pages stay (OQ-011).
@@ -177,16 +177,17 @@ Further the files of K1 and the generated `docs/api/`. The pages that tell a rea
 
 ## Repairs of 0.7.3 while `main` is ahead
 
-From the first merge of this epic on `main` needs Python 3.12 and holds breaking changes, and v0.8.0 waits for a holiday. A security repair of 0.7.3 therefore gets a branch `release/0.7.x`. It starts from the last commit of `main` before that merge, not from the tag `v0.7.3`: `cantus/` and `pyproject.toml` are the same in both (*run*, `git diff`), but only the
+From the first merge of this epic's code on `main` needs Python 3.12 and holds breaking changes, and v0.8.0 waits for a holiday. A security repair of 0.7.3 therefore gets a branch `release/0.7.x`, made on the day it is needed. It starts from the last commit of `main` before that merge, which the first ticket writes down, not from the tag `v0.7.3`: `cantus/` and `pyproject.toml` are the same in both (*run*, `git diff`), but only the
 later one has the release workflow that T-0103 made safe. The repair is a ticket branch from there with a pull request against it; the workflows for tests, audit and hygiene run on every pull request, with the Python versions of that branch (*read*). Then version 0.7.4, the gate of ADR-0013 with the diff since `v0.7.3`, after it the tag on that branch,
 and the same repair on `main` in a pull request of its own. Both merges and the release need the user, as always.
 
-**This goes beyond what was published.** The CHANGELOG and the guide of 0.7.3 call it the last version for Python 3.10 and 3.11, and the guide says that this means "no later repair either". A 0.7.4 for them would be more than was promised, and would correct both texts. The user decides (U8); without a yes there is no 0.7.4, and a security finding is repaired in v0.8.0.
+**This goes beyond what was published.** The CHANGELOG and the guide of 0.7.3 call it the last version for Python 3.10 and 3.11, and the guide says that this means "no later repair either". A 0.7.4 for them would be more than was promised, and would correct both texts. The user decides when there is such a finding (U8); without a yes it is repaired in v0.8.0.
 
 ## Not verified by this epic
 
 - Colab, and Gemma 4 with 4 bits there (OQ-015). ADR-0015's aim stays deferred.
-- The default prompt with a model behind HTTP, or with any model but the two of the trials; Gemma 3 1B ended 3 of 12 runs as wanted under an earlier rule. A chat template that refuses the role `system` makes the model raise. A template that itself opens the thinking leaves a reply with only `</think>`, which is refused (P3).
+- The default prompt with a model behind HTTP, or with any model but the two of the trials; Gemma 3 1B ended 3 of 12 runs as wanted under an earlier rule. So Ollama, which the pages recommend on every system, is not tried. A server whose model refuses the role `system` answers with its own error (D10 is for `MLXChatModel`). A template that itself opens the thinking leaves a reply with only `</think>`, which is refused (P3).
+- Traditional Chinese: with one Tool needed, Qwen3 1.7B ended 8 of 8 English questions and 2 of 5 Chinese ones as wanted (1,024 tokens). In the three that failed it had written the name in simplified characters. Whether a larger model does that is not known.
 - How often a model repeats a page's object in a shape that becomes a call.
 - L3 with a model whose own list lacks the token (Gemma 3): run with Qwen's tokenizer only.
 - ludus, which depends on cantus: nobody has tried it with this version (K9).

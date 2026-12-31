@@ -429,8 +429,8 @@ s = s[:a] + '''        refused = _refuse_async(instance)
             args = out if isinstance(out, dict) else {"_pre_hook_value": out}
         try:
             args = {**args}  # a copy, so that a hook that holds its dict cannot change it any more
-        except TypeError as exc:
-            return ToolErrorObservation(tool_name=action.tool_name, message=f"TypeError: {exc}")
+        except Exception as exc:
+            return ToolErrorObservation(tool_name=action.tool_name, message=f"{type(exc).__name__}: {exc}")
         single: tuple[Any, ...] = ()
         named = args
         if "_pre_hook_value" in args:

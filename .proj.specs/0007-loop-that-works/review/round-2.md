@@ -24,6 +24,8 @@
 
 Against it: the simplification was made after the last round, so no reviewer of stage 3 has read it. One fresh agent attacks it (`attack.md`), as was done for epic 0003, where that attack found what the rounds had not. Answer of the user: *outstanding*.
 
+**Corrected on the same day, after the challenge of the ticket cut.** The first reason above was not true when it was written: the attack found the same cause a third time. It is gone since the user took "Tools receive objects" out. And 4-F1 was behaviour, not a gap of one sentence; it is gone for the same reason. What speaks against a split now: 12 of the 25 had to do with objects (1-1 to 1-4, 3-1, 3-2, 4-F1 to F6); the other 13 are about judging, pages and one sentence, and the ticket cut keeps the one part that had new findings each time, `allow_tool`, in a ticket of its own. What speaks for it: 13 is still above 5.
+
 | Input | SHA-256 (start) |
 |---|---|
 | `spec.en.md` | `69d6f891585b6951` |
