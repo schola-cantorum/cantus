@@ -1,0 +1,8 @@
+On 64f41c0a7bc8 and the records of this folder, 2026-12-31:
+
+$ .venv/bin/python scripts/check_ticket_records.py T-0102
+status 0
+
+Control, without mutations.txt:
+mutation record: missing
+status 1

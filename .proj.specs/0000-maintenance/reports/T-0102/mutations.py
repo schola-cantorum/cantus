@@ -37,4 +37,4 @@ for row, name, file, old, new, path in MUTATIONS:
     target.write_text(text.replace(old, new), encoding="utf-8")
     failed, summary = tests(path)
     target.write_text(text, encoding="utf-8")
-    print(f"{'caught' if failed else 'SURVIVED'} | {row} | {name} | {summary} | {', '.join(failed)}")
+    print(f"{'caught' if failed else 'SURVIVED'} | {row} | {name} | {summary} | {', '.join(failed)[:120]}")
