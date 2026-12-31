@@ -1,0 +1,27 @@
+# T-0102, stage 6
+
+Two fresh `harness-reviewer`s on `92879eeb..c9616fdc`, 2026-12-31, read only. No P0. Standards: 6 P1, 16 P2; Spec: 2 P1, 18 P2. Fixes: `35b9c92a` and the commits after it. What concerned only the sandbox of W-2 fell away with it.
+
+| Finding | Disposition |
+|---|---|
+| S1 (P1): commit before the review, but both `implement` skills said review first | fixed in both |
+| S2, F-01 (P1): the approval of a merge, stored in the ticket, changes the head it names | fixed: an exception in W-5 |
+| S3 (P1), F-09: W-3 rests on P0 and P1, which reviewers of stage 6 are not asked for | fixed: defined there, and "ask for that grade" |
+| S4 (P1): "mutations run again after review fixes" against `holds at` | fixed: the old sentence is gone |
+| S5 (P1), F-12, F-13, F-15, F-16, S16: the sandboxed role | fell away |
+| S6 (P1), F-08: what is only *read* could not be shown to the user at all | fixed: what cannot be run here is shown with the mark |
+| F-02 (P1): no output for criterion 2 | fixed: `check.txt` |
+| F-03: a contract list with a label only, a mutation record "to do", a row with one cell passed | fixed, red first |
+| F-04: some shapes of real records failed | fixed, red first: `- holds at`, a date before the label. Dropped: two rounds in one file and `git describe` names; make the record again |
+| F-05, S14: the rule said more than the script checks, and not when it asks | fixed |
+| F-06: status 0 on another branch | fixed, red first |
+| F-07: words after the commit in the first line are not judged | dropped: the script does not judge what a record says; siblings: all three records |
+| S7 to S11, S13, S15, F-10, F-11, F-14, F-17: other files that repeat a rule; questions before there is a ticket | fixed |
+| S12, F-11: the new role in `CLAUDE.md` | fell away |
+| S17: what counts as a text | fixed: named in the rule |
+| S18: rows were red in groups, not one by one | true. Each group failed for the reasons its rows name; later rows were red on code that only the earlier ones had asked for |
+| S19, F-20: columns of the tables | the coverage table has the criterion; the plan stays as settled |
+| S20, F-19: `role.txt` older than the code | fell away |
+| S21: may the committee settle W-2? | the limits of W-2 are named to the user with the merge |
+| S22: small smells | fixed |
+| F-18: four cases of rows 4 and 5 were never red | true; four mutations now show them |

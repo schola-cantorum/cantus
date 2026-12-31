@@ -76,7 +76,6 @@ Project roles in `.claude/agents/`:
   the parent supplies the spec packet defined in [review.md](review.md). For code
   or security review, it supplies exact Git base/HEAD, captured diffs and requested
   pending/untracked contents.
-- `harness-reviewer-shell`: the same, and it runs commands in a sandboxed copy.
 - `harness-challenger`: metacognition. Examines the main session's plans,
   decisions and findings and the reasoning behind them; returns evidence and an
   advisory verdict, and edits nothing.
@@ -119,8 +118,8 @@ local. CLI overrides, managed policy and the active host's permissions take prio
 `.codex/agents/*.toml` defines the Codex Agent roles `harness-reviewer` and `harness-researcher`. Models
 and reasoning effort inherit the session. Read-only sandbox defaults express their
 role, but the active runtime may override them; check effective permissions and keep
-the assignment read-only. The parent captures Git context and writes final reports. Codex has no
-`harness-reviewer-shell`: one `harness-reviewer` of stage 6 or 7 tries what its read-only sandbox lets run.
+the assignment read-only. The parent captures Git context and writes final reports. The reviewer that runs
+things (claude-orchestration.md) is here a `harness-reviewer`: it tries what its read-only sandbox lets run.
 Use the available native agent API with these roles where supported; an API without
 custom-role selection can receive the role instructions explicitly.
 

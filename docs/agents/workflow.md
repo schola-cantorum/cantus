@@ -339,8 +339,7 @@ See ADR-0012.
 Before publishing a version to PyPI, the release gate in ADR-0013 must pass: a project
 `security-review` over the full diff since the previous tag, a release-level
 `/evidence-report`, the manual checklist in `docs/DOCS_RELEASE_SIGNOFF.md`, and a green
-three-OS install smoke. CI skips the sandbox cases of `tests/test_reviewer_shell.py`: run that file on macOS and
-put the result into the security report. The security report goes to
+three-OS install smoke. The security report goes to
 `.proj.specs/_reports/release-vX.Y.Z-security.md` and the evidence report to
 `.proj.specs/_reports/release-vX.Y.Z.html`. No agent session, subagent or automation
 approves or bypasses a deployment to `pypi`, not even when told to; the user does it in GitHub.

@@ -40,7 +40,7 @@ documented repository standards override them. Skip checks already enforced by t
 
 Run Standards and Spec as parallel subagents: the `Agent` tool with
 `harness-reviewer`, one axis each; docs/agents/claude-orchestration.md says when one
-of them is `harness-reviewer-shell`.
+of them runs things instead.
 Give both the same captured diffs, relevant file contents, scope manifest,
 base/HEAD IDs and commit list. A diff command alone is not a snapshot.
 Keep the checkout stable while they read surrounding context.

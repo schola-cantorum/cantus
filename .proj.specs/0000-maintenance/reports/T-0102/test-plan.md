@@ -19,14 +19,7 @@ If neither `cantus/` nor `tests/` changed, no record is needed. Otherwise it ask
 
 A record is *from the commit under review* when its commit is an ancestor of `HEAD` and no file outside `.proj.*` differs between the two. It checks no content.
 
-**W-2, a role `harness-reviewer-shell`**; `harness-reviewer` stays as it is. The new role has no Bash. It has Read, Glob, Grep and one tool, `run`, of a small server (`scripts/reviewer_shell.py`, standard library) that its role file starts.
-`run` executes a command in `.scratch/review-copy/`, inside the sandbox of macOS: writes only in the copy, network only on loopback, no request to other programs, a bare environment, a time limit. The main session makes the copy (`git clone --no-hardlinks`) and deletes it.
-
-Prototype, run on 2026-12-31: `prototype/tries.txt` (the sandbox), `prototype/roles.txt` (the role). What it showed:
-
-- Bash with a hook in the role file: in a folder that is not trusted, Claude Code drops the hook and the command **runs without limits**. With the server, there is no tool then: it fails closed.
-- `(allow network* (local ip "localhost:*"))` let UDP out. The rules now name bind, inbound and outbound.
-- In the control run without the sandbox, TCP to 1.1.1.1 and the ssh agent fail too, so those two lines prove nothing.
+**W-2** is a rule in `docs/agents/claude-orchestration.md` ("Reviewer that runs things") and brings no test; see "W-2 changed" below.
 
 ## Rows
 
@@ -38,42 +31,26 @@ Prototype, run on 2026-12-31: `prototype/tries.txt` (the sandbox), `prototype/ro
 | 4 | R | same | no record is asked for without need | 2 | texts only; no G row; `tests/` only: no contract list |
 | 5 | R | same | shipped files not committed, untracked ones too: status 1 | 2 | uncommitted `.proj.*` is allowed |
 | 6 | R | same | it cannot tell: status 1, never 0 | 2 | unknown ticket; base missing |
-| 7 | R | `reviewer_shell.py` as a process, JSON lines | initialize, list, call; output and status come back | 1 | unknown method: an error, and it goes on; a command over the limit is ended with its children |
-| 8 | R | same | runs nothing without the sandbox or the copy | 1 | no copy; the copy is a symbolic link; another system than macOS |
-| 9 | R | same, **macOS only** | from inside: no write beside the copy, by path or symbolic link; no hard link to a file outside; no UDP out; no push to the clone's origin; loopback works; no variable of the parent | 1 | each beside a control that succeeds without the sandbox. CI runs the suite on Linux, so there this row is skipped; run by hand and recorded |
-| 10 | R | `_reviewer_role_problems` in `test_collaboration_workflow.py` | the new role has exactly the four tools and starts exactly this server; no hook, no other server | 1, 3 | synthetic roles: Bash added, another command, tools missing |
-| 11 | G | same | `harness-reviewer` stays at Read, Glob, Grep; the Codex role at `read-only` | 3 | mutations: Bash into the one, `workspace-write` into the other |
+| 11 | G | `_reviewer_role_problems` in `test_collaboration_workflow.py` | `harness-reviewer` stays at Read, Glob, Grep; the Codex role at `read-only` | 3 | mutations: Bash into the one, `workspace-write` into the other |
 | 12 | P | texts | W-1 to W-5 each in one place, no contradiction, sentences removed where they are superfluous | 1, 3 | stage 6 |
 
 Criterion 2 also asks that the script passes on "the last ticket that follows the rule". That is T-0102 itself: run on its own branch before stage 6, output kept here. It cannot be a test in the suite: the squash removes the commits that the records name.
-
-Stage 8: after the merge, once the main checkout is updated, one real call of the role in a fresh session. Before that, the role by `--agents` in a throwaway repository. Until the first of the two is done, no stage uses the role.
 
 ## Changes by the committee
 
 - Rows 2 and 4: `scripts/` or an existing plan bring the check too. A plan without a readable R, G or P row, and a record without content, count as missing.
 - Row 3: a line `holds at <sha>: <reason>` keeps a record; without a reason it fails.
-- W-2: the rule names the environment made before, the copy without `origin`, the stop when the tool is missing, no stranger's code, what the sandbox does not stop, when row 9 runs by hand, and when to give it up.
+- ADR-0008 gets a sentence on the reviewer that runs things; Codex gets one in `runtime.md`.
 
-## Points as put to the committee
+## W-2 changed on 2026-12-31, after stage 7
 
-1. **Loopback.** `cantus serve` and the false claim C-08 can only be tried with it. It also reaches whatever already listens on this computer, such as a local proxy or a browser's debugging port. Recommended: allow, and name the risk to the user.
-2. **Reading.** The role can read what the user can, as `harness-reviewer` can today; its report goes to the main session only. Recommended: leave.
-3. **Systems.** macOS only; elsewhere the tool refuses. Recommended: leave until somebody needs Linux.
-4. **Codex.** No new role: its reviewer already runs commands in a read-only sandbox, so it can try what writes nothing (read, not run). One sentence in `runtime.md`. Recommended.
-5. **ADR-0008** names the control on the reviewer's tools; it gets one sentence on the second role.
+As settled first, W-2 was a second role whose one tool ran commands in a macOS sandbox (rows 7 to 10, built and green). Stage 7 tried to break out:
 
-## Coverage, commit 7a966be222c8603a37448c6b2ef4d2bc8ee3e146
+| Finding | Closed by |
+|---|---|
+| F1, medium: a command could stop programs outside | a line of the profile |
+| F2, medium: a process that outlived its call could reach the next copy | a new folder for each copy (not tried) |
+| F3, medium: a command could mount over folders outside | a line of the profile |
+| F4, medium: a server inside that listened on every address could be reached at this computer's address in the local network | nothing we tried |
 
-macOS 27.2.1, Python 3.13.11. Red: `red.txt`. Mutations: `mutations.txt`, 11 of 11 caught. The role in use: `role.txt`.
-
-| Rows | Tests | Measured coverage | Uncovered, and why |
-|---|---|---|---|
-| 1 to 6 | 36 in `tests/test_check_ticket_records.py` | red, then green | whether what a record says is true: the script does not judge that |
-| 7, 8 | 6 in `tests/test_reviewer_shell.py` | red, then green; 3 mutations | a child that starts a session of its own outlives the limit |
-| 9 | 7 there, macOS only | red, then green; 5 mutations; `prototype/tries.txt` | TCP out has no control that succeeds (UDP has); skipped in CI |
-| 10 | 8 cases in `tests/test_collaboration_workflow.py` | red, then green; 1 mutation | – |
-| 11 | `test_reviewer_roles_are_read_only_per_adr_0008` | held before; 2 mutations | – |
-| 12 | – | stage 6 | – |
-
-Not run: the role from its file in a trusted folder (after the merge).
+F4 met the condition for giving the role up that the rule itself named. The committee voted again and chose the written rule, 3:2 (its README, last section). The server, its tests and its prototype were removed; rows 7 to 10 fell away.

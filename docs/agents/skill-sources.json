@@ -222,7 +222,7 @@
   },
   "local_adaptations": {
     "setup-matt-pocock-skills": "Prefer shared AGENTS.md and preserve configured tracker conventions.",
-    "code-review": "Capture committed and pending layers with a shared snapshot; disclose smell reference on demand. cantus (2026-12-31, T-0102): the Claude tree points at claude-orchestration.md for the reviewer with a shell, as security-review does.",
+    "code-review": "Capture committed and pending layers with a shared snapshot; disclose smell reference on demand. cantus (2026-12-31, T-0102): the Claude tree points at claude-orchestration.md for the reviewer that runs things, as security-review does.",
     "grilling": "Bound question batches and factual delegation; carry forward approvals while retaining final confirmation.",
     "to-spec": "Use configured tracker and traceability; replace length and seam-count preferences with coverage.",
     "implement": "Preserve TDD gates, scope checks to configured tools and commit before the review (cantus, 2026-12-31, T-0102, for scripts/check_ticket_records.py). cantus (2026-12-06, T-0031): both trees point R/G/P rows, the stage-5/6 records and the review of post-review fixes at workflow.md.",

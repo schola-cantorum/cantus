@@ -34,3 +34,21 @@ W-2，規則要寫明（五位在第二輪列出的條件）：
 - sonnet 與 opus 認為 A 對單一維護者太重，C 就夠；neon 在第二輪也認為 B 較划算，決選時才選 A。這個結果很接近，如果一兩個 epic 之後這個角色很少用到，應該重新檢討。
 - astra 與 sol 要 loopback 只開測試指定的 port。
 - `sandbox-exec` 已被 Apple 標為不建議使用（neon）。
+
+## 後來的改變：放棄 sandbox（同一天，stage 7 之後）
+
+安全審查找到四個中等的漏洞，其中 F4（sandbox 裡聽 `0.0.0.0` 的 server，用這台電腦的區網位址連得到）沒有一行 profile 能關掉。這符合事先寫好的放棄條件，所以再表決一次：題目在 [round-3-prompt.md](round-3-prompt.md)，回答在 [round-3-answers.md](round-3-answers.md)。
+
+| | astra | sol | neon | sonnet | opus | 結果 |
+|---|---|---|---|---|---|---|
+| A 保留，F4 寫進規則；B 保留但完全沒有網路；C 放棄，只寫規則 | C | C | A | A | C | **C，3:2** |
+
+上面 W-2 的第 5 到 10 點因此失效。規則要寫明：
+
+1. 這是約定，不是技術隔離；絕不拿來執行陌生人的程式碼，例如外來的 PR 或不明的套件（五位）。
+2. 只在自己那份移除了 `origin` 的 clone 內寫入（opus、astra）。
+3. 只用 PID 停止自己啟動的程式，不用名稱；測試用的 server 只聽 `127.0.0.1`，結束前全部停掉（neon、opus、sonnet）。
+4. 遇到超出授權的操作就停下並回報（sol）。
+5. 主 session 不在那份 clone 裡執行 git；採用結果之前，親自檢查 clone 以外有沒有被更動（opus；astra、sol、sonnet 也要求檢查）。
+
+少數意見（neon、sonnet）：C 不會讓 F4 消失，F1 到 F3 也不再有技術上的限制；做這次安全審查的審查者只靠書面規則，就違反過一次限制。這個風險由使用者知情接受。
