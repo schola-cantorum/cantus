@@ -6,10 +6,12 @@
 
 | | 1 to 12 | 13 to 16 (two Tools) | 17 to 24 |
 |---|---|---|---|
-| New | **11** | **1: the limit is missed** | 4 |
+| New, 256 tokens | **11** | **1: the limit is missed** | 4 |
+| 0.7.3, 256 tokens (control) | 0 | 0 | not run |
+| New, 1,024 tokens (exploratory, after the miss) | 11 | 1 | 6 |
 
 Of the eight that failed: in 15, 18 and 24 the thinking was cut off at 256 tokens again and again, and `MLXChatModel` does not say so; 13 and 16 have the right number but no Tool was used; 8, 17 and 20 are wrong answers of the model. Of all 65 replies, 21 were cut off inside the thinking and 4 inside the JSON behind it; one finished reply was refused, for a stray quotation mark behind its object (question 15).
 
-The control and an exploratory run with 1,024 tokens follow in this file when they have ended.
+The control used all 8 turns in every question and never ran a Tool: each of its 128 replies begins with thinking, which 0.7.3 does not accept. With 1,024 tokens the thinking was cut off in 6 of 54 replies instead of 21 of 65; questions 15 and 17 came right, 14 went wrong, and **the second half still misses the limit**. So more tokens help, and two Tools in a row stay beyond this model with this prompt.
 
 `endtoken.py`: the first token that the chat template puts behind an assistant's text is `<|im_end|>` for both models here; with it alone as a stop Qwen ends its reply, with none it runs on.

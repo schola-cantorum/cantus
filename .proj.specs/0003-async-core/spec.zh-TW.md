@@ -5,7 +5,7 @@ synced_from_sha: 51a75b1b40c4fb950521dfb1f70f0c84085c6b64
 
 # 規格：async core
 
-> **2026-12-31：** 規格在第二輪審查後凍結。`ticket-rules.md` 第 2 節與本檔不同的地方，以 `ticket-rules.md` 為準。讀的時候請特別留意：B12 已取消；學生在 `_dispatch_tool` 裡的檢查改用新的 `allow_tool`；`MLXChatModel` 依結束的 token 停止，不裁切文字。
+> **2026-12-31：** 規格在第二輪審查後凍結。`ticket-rules.md` 第 2 節與本檔不同的地方，以 `ticket-rules.md` 為準。**目前的建議是把這個 epic 拆成兩個（`ticket-rules.md` 第 4 節），由使用者決定；在那之前不會動程式。** 讀的時候請特別留意：B12 已取消；學生在 `_dispatch_tool` 裡的檢查改用新的 `allow_tool`；`MLXChatModel` 依結束的 token 停止，不裁切文字。
 
 - Epic：`0003-async-core`
 - 狀態：依第一輪審查（`review/round-1.md`）修訂，送第二輪

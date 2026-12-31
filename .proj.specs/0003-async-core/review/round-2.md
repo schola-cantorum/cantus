@@ -14,7 +14,7 @@
 
 **Result: zero P0, so stage 3 passes.** There is no third round. The spec and `traceability.md` are frozen at this commit; where `ticket-rules.md`, section 2, differs from them, `ticket-rules.md` holds.
 
-**Size signal** (workflow.md, stage 3): 29 P1 against a threshold of 5. It goes to the user with the count. Answer: *outstanding*.
+**Size signal** (workflow.md, stage 3): 29 P1 against a threshold of 5. It goes to the user with the count. The advice is to split (`ticket-rules.md`, section 4). Answer: *outstanding*.
 
 | Input | SHA-256 (start) |
 |---|---|

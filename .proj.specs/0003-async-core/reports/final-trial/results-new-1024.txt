@@ -1,0 +1,25 @@
+new      1 ok  calls 2 tools ['get_weather'] 'It is 27°C in Kaohsiung.'
+new      2 ok  calls 2 tools ['get_weather'] 'Yes, you may need an umbrella due to light rain.'
+new      3 ok  calls 2 tools ['get_weather'] '高雄今天有風，溫度27度。'
+new      4 ok  calls 2 tools ['add'] '7329'
+new      5 ok  calls 2 tools ['add'] '1573'
+new      6 ok  calls 2 tools ['find_book'] 'The book Emma is on shelf B-09.'
+new      7 ok  calls 2 tools ['find_book'] "The book 'Beowulf' is located on shelf E-01."
+new      8 NO  calls 1 tools [] '《西游记》位于图书馆文学区3层。'
+new      9 ok  calls 1 tools [] "You're welcome! Feel free to ask if you need anything else."
+new     10 ok  calls 1 tools [] 'The sky is typically blue on a clear day.'
+new     11 ok  calls 2 tools [] '数学中存在一个有趣的事实：在二进制中，1+1=10，这表示十进制的2等于二进制的10。'
+new     12 ok  calls 1 tools [] 'Earth and Mars'
+new     13 NO  calls 2 tools [] 'The result is 50.'
+new     14 NO  calls 8 tools ['find_book', 'find_book'] 'ValidationErrorObservation'
+new     15 ok  calls 5 tools ['get_weather', 'get_weather'] '{"Kaohsiung": 27, "Hualien": 20}'
+new     16 NO  calls 2 tools [] '20'
+new     17 ok  calls 2 tools ['get_weather'] 'There is snow in Tokyo. The temperature is 1°C.'
+new     18 NO  calls 2 tools ['get_weather'] '目前台东的天气資訊未知，請確認城市名稱或稍後再試。'
+new     19 ok  calls 2 tools ['find_book'] 'Ulysses is located on shelf F-04.'
+new     20 NO  calls 2 tools ['find_book'] '《红楼梦》不在图书馆的任何书架上。'
+new     21 ok  calls 2 tools ['add'] '165'
+new     22 ok  calls 1 tools [] 'Good morning! How can I assist today?'
+new     23 ok  calls 1 tools [] "The opposite of 'hot' is 'cold.'"
+new     24 ok  calls 5 tools ['find_book', 'get_weather'] '{"shelf": "C-12", "weather": "snow, 1 C"}'
+new 1-24: 18/24 in 400 s
