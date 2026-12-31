@@ -8,7 +8,7 @@
 |---|---|---|---|
 | New | **11** | **1: the limit is missed** | 4 |
 
-Of the eight that failed: in 15, 18 and 24 the thinking was cut off at 256 tokens again and again, and `MLXChatModel` does not say so; 13 and 16 have the right number but no Tool was used; 8, 17 and 20 are wrong answers of the model. The reading rule refused no finished reply in them that held one object.
+Of the eight that failed: in 15, 18 and 24 the thinking was cut off at 256 tokens again and again, and `MLXChatModel` does not say so; 13 and 16 have the right number but no Tool was used; 8, 17 and 20 are wrong answers of the model. Of all 65 replies, 21 were cut off inside the thinking and 4 inside the JSON behind it; one finished reply was refused, for a stray quotation mark behind its object (question 15).
 
 The control and an exploratory run with 1,024 tokens follow in this file when they have ended.
 
