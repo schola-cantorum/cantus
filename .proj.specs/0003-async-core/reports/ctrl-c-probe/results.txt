@@ -1,0 +1,64 @@
+run 52910291957, commit f84cf9e121f80af45ba4b536d4f4eab86adfff17
+completed success
+probe (ubuntu-latest, 3.15)	success	163805851580
+probe (windows-latest, 3.15)	success	163805851820
+probe (ubuntu-latest, 3.12)	success	163805852123
+probe (windows-latest, 3.12)	success	163805852217
+#### job 163805851580
+{"python": "3.15.3", "system": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43", "cpus": 4}
+{"design": "caller", "case": "tool", "signal": "none sent", "still_running_after_4_s": true, "steps": 39}
+{"design": "caller", "case": "async", "signal": "none sent", "still_running_after_4_s": true, "steps": 0}
+{"design": "caller", "case": "tool", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 0.0, "steps_after": 0, "cleaned_up": false, "next_run": null, "process_ended_after_s": 0.01, "exit": 0, "stderr": []}
+{"design": "caller", "case": "async", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 1.5, "steps_after": 0, "cleaned_up": true, "next_run": "ok", "process_ended_after_s": 2.52, "exit": 0, "stderr": []}
+{"design": "caller", "case": "blocks", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 2.0, "steps_after": 0, "cleaned_up": false, "next_run": "ok", "process_ended_after_s": 3.21, "exit": 0, "stderr": []}
+{"design": "caller", "case": "twice", "signal": "sent 2", "outcome": "RAISED KeyboardInterrupt", "after_s": 0.0, "steps_after": 0, "cleaned_up": false, "next_run": "ok", "process_ended_after_s": 1.21, "exit": 0, "stderr": []}
+{"design": "caller", "case": "inner", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": -0.0, "steps_after": 0, "cleaned_up": false, "next_run": "ok", "process_ended_after_s": 1.01, "exit": 0, "stderr": []}
+{"design": "caller", "case": "under_asyncio_run", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 0.99, "steps_after": 0, "cleaned_up": false, "next_run": "ok", "process_ended_after_s": 2.0, "exit": 0, "stderr": []}
+{"design": "0.7.3", "case": "tool", "signal": "none sent", "still_running_after_4_s": true, "steps": 40}
+{"design": "0.7.3", "case": "tool", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 0.0, "steps_after": 0, "cleaned_up": false, "next_run": null, "process_ended_after_s": 0.03, "exit": 0, "stderr": []}
+{"design": "to_thread", "case": "tool", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 0.0, "steps_after": 90, "cleaned_up": false, "next_run": null, "process_ended_after_s": 9.01, "exit": 0, "stderr": []}
+{"design": "to_thread", "case": "inner", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 0.0, "steps_after": 11, "cleaned_up": false, "next_run": "ok", "process_ended_after_s": 1.11, "exit": 0, "stderr": []}
+#### job 163805851820
+{"python": "3.15.3", "system": "Windows-2025Server-10.0.26100-SP0", "cpus": 4}
+{"design": "caller", "case": "tool", "signal": "none sent", "still_running_after_4_s": true, "steps": 39}
+{"design": "caller", "case": "async", "signal": "none sent", "still_running_after_4_s": true, "steps": 0}
+{"design": "caller", "case": "tool", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 0.0, "steps_after": 0, "cleaned_up": false, "next_run": null, "process_ended_after_s": 0.02, "exit": 0, "stderr": []}
+{"design": "caller", "case": "async", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 1.5, "steps_after": 0, "cleaned_up": true, "next_run": "ok", "process_ended_after_s": 2.52, "exit": 0, "stderr": []}
+{"design": "caller", "case": "blocks", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 2.01, "steps_after": 0, "cleaned_up": false, "next_run": "ok", "process_ended_after_s": 3.23, "exit": 0, "stderr": []}
+{"design": "caller", "case": "twice", "signal": "sent 2", "outcome": "RAISED KeyboardInterrupt", "after_s": 0.0, "steps_after": 0, "cleaned_up": false, "next_run": "ok", "process_ended_after_s": 1.22, "exit": 0, "stderr": []}
+{"design": "caller", "case": "inner", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 0.0, "steps_after": 0, "cleaned_up": false, "next_run": "ok", "process_ended_after_s": 1.02, "exit": 0, "stderr": []}
+{"design": "caller", "case": "under_asyncio_run", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 1.0, "steps_after": 0, "cleaned_up": false, "next_run": "ok", "process_ended_after_s": 2.02, "exit": 0, "stderr": []}
+{"design": "0.7.3", "case": "tool", "signal": "none sent", "still_running_after_4_s": true, "steps": 39}
+{"design": "0.7.3", "case": "tool", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 0.0, "steps_after": 0, "cleaned_up": false, "next_run": null, "process_ended_after_s": 0.03, "exit": 0, "stderr": []}
+{"design": "to_thread", "case": "tool", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 0.0, "steps_after": 90, "cleaned_up": false, "next_run": null, "process_ended_after_s": 9.06, "exit": 0, "stderr": []}
+{"design": "to_thread", "case": "inner", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 0.0, "steps_after": 10, "cleaned_up": false, "next_run": "ok", "process_ended_after_s": 1.02, "exit": 0, "stderr": []}
+#### job 163805852123
+{"python": "3.12.16", "system": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43", "cpus": 4}
+{"design": "caller", "case": "tool", "signal": "none sent", "still_running_after_4_s": true, "steps": 40}
+{"design": "caller", "case": "async", "signal": "none sent", "still_running_after_4_s": true, "steps": 0}
+{"design": "caller", "case": "tool", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 0.0, "steps_after": 0, "cleaned_up": false, "next_run": null, "process_ended_after_s": 0.01, "exit": 0, "stderr": []}
+{"design": "caller", "case": "async", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 1.5, "steps_after": 0, "cleaned_up": true, "next_run": "ok", "process_ended_after_s": 2.51, "exit": 0, "stderr": []}
+{"design": "caller", "case": "blocks", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 2.0, "steps_after": 0, "cleaned_up": false, "next_run": "ok", "process_ended_after_s": 3.21, "exit": 0, "stderr": []}
+{"design": "caller", "case": "twice", "signal": "sent 2", "outcome": "RAISED KeyboardInterrupt", "after_s": 0.0, "steps_after": 0, "cleaned_up": false, "next_run": "ok", "process_ended_after_s": 1.21, "exit": 0, "stderr": []}
+{"design": "caller", "case": "inner", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 0.0, "steps_after": 0, "cleaned_up": false, "next_run": "ok", "process_ended_after_s": 1.01, "exit": 0, "stderr": []}
+{"design": "caller", "case": "under_asyncio_run", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 0.99, "steps_after": 0, "cleaned_up": false, "next_run": "ok", "process_ended_after_s": 2.0, "exit": 0, "stderr": []}
+{"design": "0.7.3", "case": "tool", "signal": "none sent", "still_running_after_4_s": true, "steps": 40}
+{"design": "0.7.3", "case": "tool", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": -0.0, "steps_after": 0, "cleaned_up": false, "next_run": null, "process_ended_after_s": 0.02, "exit": 0, "stderr": []}
+{"design": "to_thread", "case": "tool", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": -0.0, "steps_after": 90, "cleaned_up": false, "next_run": null, "process_ended_after_s": 9.01, "exit": 0, "stderr": []}
+{"design": "to_thread", "case": "inner", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": -0.0, "steps_after": 11, "cleaned_up": false, "next_run": "ok", "process_ended_after_s": 1.02, "exit": 0, "stderr": []}
+#### job 163805852217
+{"python": "3.12.10", "system": "Windows-2025Server-10.0.26100-SP0", "cpus": 4}
+{"design": "caller", "case": "tool", "signal": "none sent", "still_running_after_4_s": true, "steps": 39}
+{"design": "caller", "case": "async", "signal": "none sent", "still_running_after_4_s": true, "steps": 0}
+{"design": "caller", "case": "tool", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": -0.0, "steps_after": 0, "cleaned_up": false, "next_run": null, "process_ended_after_s": 0.01, "exit": 0, "stderr": []}
+{"design": "caller", "case": "async", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 1.53, "steps_after": 0, "cleaned_up": true, "next_run": "ok", "process_ended_after_s": 2.54, "exit": 0, "stderr": []}
+{"design": "caller", "case": "blocks", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 2.03, "steps_after": 0, "cleaned_up": false, "next_run": "ok", "process_ended_after_s": 3.25, "exit": 0, "stderr": []}
+{"design": "caller", "case": "twice", "signal": "sent 2", "outcome": "RAISED KeyboardInterrupt", "after_s": 1.56, "steps_after": 0, "cleaned_up": false, "next_run": "ok", "process_ended_after_s": 2.78, "exit": 0, "stderr": []}
+{"design": "caller", "case": "inner", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 0.0, "steps_after": 0, "cleaned_up": false, "next_run": "ok", "process_ended_after_s": 1.03, "exit": 0, "stderr": []}
+{"design": "caller", "case": "under_asyncio_run", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 0.99, "steps_after": 0, "cleaned_up": false, "next_run": "ok", "process_ended_after_s": 2.01, "exit": 0, "stderr": []}
+{"design": "0.7.3", "case": "tool", "signal": "none sent", "still_running_after_4_s": true, "steps": 39}
+{"design": "0.7.3", "case": "tool", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": -0.0, "steps_after": 0, "cleaned_up": false, "next_run": null, "process_ended_after_s": 0.02, "exit": 0, "stderr": []}
+{"design": "to_thread", "case": "tool", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 0.02, "steps_after": 90, "cleaned_up": false, "next_run": null, "process_ended_after_s": 9.04, "exit": 0, "stderr": []}
+{"design": "to_thread", "case": "inner", "signal": "sent 1", "outcome": "RAISED KeyboardInterrupt", "after_s": 0.06, "steps_after": 11, "cleaned_up": false, "next_run": "ok", "process_ended_after_s": 1.13, "exit": 0, "stderr": []}
+
+[exited with code 0]
