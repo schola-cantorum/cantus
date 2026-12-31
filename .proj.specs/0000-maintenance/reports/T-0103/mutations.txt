@@ -1,0 +1,11 @@
+commit 59fb13fca9db5ebfcb35311609a096e1a72a41f1, darwin, Python 3.13.11, tests/test_guardrail_config.py
+control | 150 passed in 3.35s
+caught | row 2 | publish does not wait for the version | 1 failed, 149 passed in 3.35s | test_a_release_is_checked_before_the_approval_and_the_build
+caught | row 2 | publish runs always | 1 failed, 149 passed in 4.73s | test_a_release_is_checked_before_the_approval_and_the_build
+caught | row 2 | build does not wait for the version | 1 failed, 149 passed in 3.51s | test_a_release_is_checked_before_the_approval_and_the_build
+caught | row 2 | build takes another commit | 1 failed, 149 passed in 3.33s | test_neither_release_job_names_another_commit
+caught | row 2 | publish without the environment | 1 failed, 149 passed in 3.42s | test_a_release_is_checked_before_the_approval_and_the_build
+caught | row 3 | tools without their hashes | 1 failed, 149 passed in 3.48s | test_the_package_is_built_with_the_listed_tools_only
+caught | row 3 | the backend comes from PyPI at that moment | 1 failed, 149 passed in 3.27s | test_the_package_is_built_with_the_listed_tools_only
+caught | row 4 | the number of files is not compared | 2 failed, 148 passed in 3.34s | test_only_the_files_that_were_built_are_uploaded[extra], test_only_the_files_that_were_built_are_uploaded[hidden]
+caught | row 4 | the hashes are not compared | 1 failed, 149 passed in 5.83s | test_only_the_files_that_were_built_are_uploaded[changed]

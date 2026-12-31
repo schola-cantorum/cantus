@@ -15,7 +15,7 @@ MUTATIONS = [
     ("row 2", "publish without the environment", FLOW, "    environment:", "    # environment:"),
     ("row 3", "tools without their hashes", FLOW, "--require-hashes ", ""),
     ("row 3", "the backend comes from PyPI at that moment", FLOW, " --no-isolation", ""),
-    ("row 4", "an empty list is not looked for, nor the number of files", FLOW, '          test "$(find dist', '          : "$(find dist'),
+    ("row 4", "the number of files is not compared", FLOW, '          test "$(find dist', '          : "$(find dist'),
     ("row 4", "the hashes are not compared", FLOW, "sha256sum --check --strict ../sums.txt", "true"),
 ]
 
