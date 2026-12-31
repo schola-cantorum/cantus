@@ -1,5 +1,5 @@
 commit 4999f15c20f0fe6a9902ce3c1b06a9325bd2981d, darwin, Python 3.13.11, tests/test_guardrail_config.py
-holds at 2f767eeaddb12dd7b1a62684397d1fac7806e797: only comments in release-tools.in and docs/DOCS_RELEASE_SIGNOFF.md changed
+holds at 590e135980482d22294f94ac1b7bc30cdf6224d2: since then only comments in release-tools.in, the release checklist and T-0102 from main
 control | 159 passed in 3.40s
 caught | row 2 | publish does not wait for the version | 1 failed, 158 passed in 3.45s | test_a_release_is_checked_before_the_approval_and_the_build
 caught | row 2 | publish runs always | 1 failed, 158 passed in 3.53s | test_a_release_is_checked_before_the_approval_and_the_build

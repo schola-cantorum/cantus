@@ -50,14 +50,14 @@ Stage 8: on this computer, the steps of `build` with Python 3.12, twice: the sam
 
 The run uploads the wheel and the source package of the branch to test.pypi.org, a public test site. A version there cannot be uploaded twice. TestPyPI has only 0.4.2 of `cantus-agent` (read on 2026-12-31), so 0.7.3 is free. Not known: whether TestPyPI has this repository as a trusted publisher with the environment `testpypi`; only the user can see that. The job for `testpypi` asks for no approval on GitHub.
 
-## Coverage, commit 2f767eeaddb12dd7b1a62684397d1fac7806e797
+## Coverage, commit 590e135980482d22294f94ac1b7bc30cdf6224d2
 
 macOS 27.2.1, Python 3.13.11 (tests), 3.12.12 (build). Red: `red.txt`. Mutations: `mutations.txt`, 11 of 11 caught.
 
 | Seam | Tests in `tests/test_guardrail_config.py` | Measured coverage | Criterion | Uncovered, and why |
 |---|---|---|---|---|
-| `release.yml`, rows 1, 1b, 2 | `..._runs_beside_the_token`, `test_the_token_check_rejects` (20), `test_nothing_else_answers_for_the_version_check`, T-0093's | red, then green; 20 changed copies rejected, each with the message meant; 6 mutations | 1, 2 | what GitHub does with it: only a run shows that. Whether a commit or digest is the right one: the reader of the diff |
+| `release.yml`, rows 1, 1b, 2 | `..._runs_beside_the_token`, `test_the_token_check_rejects` (20), `test_nothing_else_answers_for_the_version_check`, T-0093's | red, then green; 20 changed copies rejected, each with the message meant; 6 mutations | 1, 2 | the way of a real release (the approval of `pypi`, the upload to PyPI). Whether a commit or digest is the right one: the reader of the diff |
 | the list of tools, row 3 | `test_the_package_is_built_with_the_listed_tools_only` | red, then green; 3 mutations; `build.txt` | 1 | a listed version that is bad itself |
 | the comparison, row 4 | `test_only_the_files_that_were_built_are_uploaded` (7) | red, then green; 2 mutations; `build.txt` | 1 | – |
 
-Not run yet: the upload by image digest (criterion 3).
+Criterion 3: run on TestPyPI, `testpypi.txt`.
