@@ -1,0 +1,12 @@
+== base
+CallToolAction | CallToolAction tool='a' arg_keys=['n']
+ToolErrorObservation | ToolErrorObservation tool='a'
+MaxIterationsObservation | MaxIterationsObservation
+identity: 0.7.3 base cantus __init__.py 3.13.14
+a value in the answer: False
+== repo
+CallToolAction | CallToolAction tool='a' arg_keys=['n']
+ToolArgumentsErrorObservation | ToolArgumentsErrorObservation tool='a'
+MaxRetriesObservation | MaxRetriesObservation tool='a' failures=1
+identity: 0.7.3 repo cantus __init__.py 3.13.14
+a value in the answer: False

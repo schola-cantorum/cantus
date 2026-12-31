@@ -1,0 +1,54 @@
+== what a pre_hook receives
+["ToolObservation('x')"] ["{'t': {'path': '/a', 'force': False, 'admin': None}, 'l': [{'path': '', 'force': False, 'admin': None}], 'o': None, 'd': {'x': 1}, 'b': 'aGk=', 'n': 3, 'a': {'k': [1]}, 'df': {'path': 'def', 'force': False, 'admin': None}}"]
+== post_hook: a Tool that returns what it received
+['ToolObservation("{\'path\': \'a\', \'force\': False}")']
+['ToolObservation("{\'path\': \'a\', \'force\': False, \'admin\': None}")']
+['ToolObservation("[{\'path\': \'a\', \'force\': False, \'admin\': None}]")']
+['ToolObservation("{\'x\': 1}")']
+== validate_args called, and overridden
+{'t': {'path': 'a', 'force': False, 'admin': None}}
+["ToolErrorObservation('args validation failed: PermissionError: blocked')", "ToolObservation('dict')"]
+== live objects put in by a hook or an override
+["ToolObservation('(7,)')"] ['a'] ['a']
+== hooks that change little
+["ToolObservation('/safe')"]
+["ToolObservation('212.0 [1]')"]
+== a Tool with a hook, case by case (round 2)
+alias ['ToolObservation("{\'path\': \'/safe\'}")']
+defaultdict ["ToolObservation('saved')"] 1
+shelve ["ToolObservation('saved')"] 1
+list subclass ["ToolObservation('saved')"] 1
+empty list ["ToolObservation('saved')"] 1
+["ToolObservation('found')"] password in a prompt: False
+post_hook, [t] ["ValidationErrorObservation('blocked')"]
+the recipe of patterns.md ['ToolObservation("title=\'Dune\' isbn=\'9780441013593\'")']
+== the Tool gets what each hook returns, unread
+none ['ToolObservation("{\'path\': \'/etc\', \'force\': False, \'admin\': None}")']
+unchanged ['ToolObservation("{\'path\': \'/etc\', \'force\': False, \'admin\': None}")']
+in_place ['ToolObservation("{\'path\': \'/safe\', \'force\': False, \'admin\': None}")']
+new_dict ['ToolObservation("{\'path\': \'/n\'}")']
+instance ['ToolObservation("Target(path=\'/i\', force=False, admin=None)")']
+left_out ['ToolObservation("Target(path=\'d\', force=False, admin=None)")']
+changed to '7': ['ToolObservation("\'7\'")'] | to 'x': ['ToolObservation("\'x\'")']
+## one Tool, by an agent and called with plain data
+["ToolObservation('a')"] a
+## _build_prompt replaced later; called
+on the object []
+on the class []
+on Agent []
+{"tools": {"tool": []}, "query": "q", "e
+## names, surrogates
+["ToolObservation('ok')"]
+lines that a name opened: 0
+the prompt can be sent
+a hook called action_parse opens a line: False
+## async def, before anything runs
+Tool ["ToolObservation('<coroutine object at>')"] ['hook']
+async generator ["ToolObservation('<async_generator object gen>')"]
+def that returns a coroutine ["ToolObservation('<coroutine object at>')"]
+@validator async ["ToolErrorObservation('post_hook TypeError: Validator ok must return Result, got coroutine')"] ['hook', 'num2']
+## generate: patched, no str
+the patched one is used: True | provider asked: 0
+afterwards the provider: 1
+NoneType RAISED TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+bytes RAISED TypeError: a bytes-like object is required, not 'str'

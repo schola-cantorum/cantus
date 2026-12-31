@@ -1,0 +1,10 @@
+== base
+1 NO  calls 8 [] MaxIterationsObservation
+2 NO  calls 8 [] MaxIterationsObservation
+3 NO  calls 8 [] MaxIterationsObservation
+0.7.3 1-3: 0 of 3 | cut off: 0 | void: False
+== repo
+1 ok  calls 2 ['get_weather'] FinalAnswerAction
+2 ok  calls 2 ['get_weather'] FinalAnswerAction
+3 ok  calls 2 ['get_weather'] FinalAnswerAction
+0.7.3 1-3: 3 of 3 | cut off: 0 | void: False

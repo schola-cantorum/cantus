@@ -1,0 +1,6 @@
+Qwen3-1.7B-4bit | behind the text: '<|im_end|>\n' | first token: 151645 '<|im_end|>' | one of mlx-lm's stops: True
+   no stop           200 tokens, ends 'know if you want to chat or help with something!<|im_end|>\n\n'
+   only that token   125 tokens, ends 'hat should work.\n</think>\n\nHello! How are you doing today? 😊'
+SmolLM-135M-Instruct-4bit | behind the text: '<|im_end|>\n' | first token: 2 '<|im_end|>' | one of mlx-lm's stops: True
+   no stop           200 tokens, ends 'w+w$$\n$$+w=w+w$$\n$$+w=w+w$$\n$$+w=w+w$$\n$$+w=w+w$$\n$$+w=w+w$$'
+   only that token   200 tokens, ends 'w+w$$\n$$+w=w+w$$\n$$+w=w+w$$\n$$+w=w+w$$\n$$+w=w+w$$\n$$+w=w+w$$'

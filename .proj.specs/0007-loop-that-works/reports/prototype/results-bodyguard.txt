@@ -1,0 +1,48 @@
+0.7.3
+pre_hook
+  target in BANNED             pre_hook PermissionError: blocked
+  target == {...}              pre_hook PermissionError: blocked
+  isinstance(t, dict) and ...  pre_hook PermissionError: blocked
+  "'path': '/etc'" in str(t)   pre_hook PermissionError: blocked
+  'path' in t and ...          pre_hook PermissionError: blocked
+  hasattr(t, 'get') and ...    pre_hook PermissionError: blocked
+  t['path'] == ...             pre_hook PermissionError: blocked
+  in t.values()                pre_hook PermissionError: blocked
+Tool
+  target in BANNED             PermissionError: blocked
+  target == {...}              PermissionError: blocked
+  isinstance(t, dict) and ...  PermissionError: blocked
+  "'path': '/etc'" in str(t)   PermissionError: blocked
+  'path' in t and ...          PermissionError: blocked
+  hasattr(t, 'get') and ...    PermissionError: blocked
+  t['path'] == ...             PermissionError: blocked
+  in t.values()                PermissionError: blocked
+
+prototype
+pre_hook
+  target in BANNED             pre_hook PermissionError: blocked
+  target == {...}              pre_hook PermissionError: blocked
+  isinstance(t, dict) and ...  pre_hook PermissionError: blocked
+  "'path': '/etc'" in str(t)   pre_hook PermissionError: blocked
+  'path' in t and ...          pre_hook PermissionError: blocked
+  hasattr(t, 'get') and ...    pre_hook PermissionError: blocked
+  t['path'] == ...             pre_hook PermissionError: blocked
+  in t.values()                pre_hook PermissionError: blocked
+Tool
+  target in BANNED             PermissionError: blocked
+  target == {...}              PermissionError: blocked
+  isinstance(t, dict) and ...  PermissionError: blocked
+  "'path': '/etc'" in str(t)   PermissionError: blocked
+  'path' in t and ...          PermissionError: blocked
+  hasattr(t, 'get') and ...    PermissionError: blocked
+  t['path'] == ...             PermissionError: blocked
+  in t.values()                PermissionError: blocked
+allow_tool
+  target in BANNED             not allowed
+  target == {...}              not allowed
+  isinstance(t, dict) and ...  not allowed
+  "'path': '/etc'" in str(t)   not allowed
+  'path' in t and ...          not allowed
+  hasattr(t, 'get') and ...    not allowed
+  t['path'] == ...             not allowed
+  in t.values()                not allowed

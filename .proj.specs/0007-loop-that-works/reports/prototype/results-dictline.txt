@@ -1,0 +1,11 @@
+plain:              {'title': 'Dune', 'pages': 7} -> Book(title='Dune', pages=7)
+book.title:         AttributeError: 'dict' object has no attribute 'title'
+with a pre_hook:    {'title': 'E', 'pages': 1} -> Book(title='E', pages=1)
+1 value changed twice: {'price': 300} -> Cents(price=30000)
+2 excluded, default: {'name': 'a'} -> Hidden(name='a', level=0)
+2 excluded, needed: ValidationError: 1 validation error for HiddenNeeded level Field required [type=missing, input_value={'name': 'a'}, input_type=dict] For further information visit https:/
+6 alias:            {'path': '/etc'} -> Alias(path='/')
+6 populate_by_name: {'path': '/etc'} -> AliasBoth(path='/etc')
+SecretStr:          {'user': 'u', 'key': SecretStr('**********')} -> Secret(user='u', key=SecretStr('**********'))
+dataclass P(**p):   {'x': 1} -> P(x=1) | list: [{'title': 'A', 'pages': 1}] -> [Book(title='A', pages=1)] | Optional, None: None -> None
+3 the model sent {'folder': '/etc', ...}; the check sees {'book': {'path': '/etc'}, 'n': 5}
