@@ -182,7 +182,7 @@ records in `.proj.specs/<epic>/reports/<ticket-id>/` (lightweight: `.proj.specs/
 - `mutations.txt`, when there are G rows: `commit <sha>` in the first line, then a line for each mutation that
   begins with `caught` or `survived`.
 - In the ticket's Comments, when `cantus/` changed: `- **Contract list**, commit <sha>:` with every changed
-  public behaviour, indented below it, or `none`.
+  public behaviour as an indented list item below it, or `none`.
 
 When a file outside `.proj.*` changed after that commit, make the record again, or add a line
 `holds at <sha>: <reason>` to it. The script checks that a record is there and
@@ -215,9 +215,9 @@ runs at epic close-out. See [review.md](review.md).
 ### Fixes after stage 6 or 7
 
 A fix made after stage 6 or stage 7 that changes a shipped file, meaning any file outside `.proj.*`,
-gets one fresh-context review of the fix diff alone (one `harness-reviewer` invocation, or the Codex
-equivalent), on the axis the finding came from; a fix an automated CI fixer pushed is reviewed on
-stage 6's Spec axis. This review runs before the push, or before the merge
+gets one fresh-context review of the fix diff alone (one `harness-reviewer` invocation, the reviewer
+that runs things, or the Codex equivalent), on the axis the finding came from; a fix an automated CI fixer
+pushed is reviewed on stage 6's Spec axis. This review runs before the push, or before the merge
 when the fix is a commit an automated CI fixer pushed (stage 9). Commits that only change files under
 `.proj.*` need none.
 
@@ -326,8 +326,9 @@ tutorial pages, notebooks, examples, tests that only add coverage. Rules:
   `.proj.specs/0000-maintenance/review/security-<ticket-id>.md`. That directory holds only such
   reports; for the stage-5 and stage-6 records see stage 5. `0000-maintenance` never has a spec.
 - Stages 1, 4–6, 8 and 9 still run. If the ticket changes test code, the test plan table
-  still needs the user's approval (or a delegate's, stage 5). One that changes `cantus/` or `scripts/` without
-  a test (a version number) has a plan of one P row, for the check before stage 6.
+  still needs the user's approval (or a delegate's, stage 5). For the check before stage 6, a ticket that
+  changes `cantus/` or `scripts/` but no test (a version number) has the records too; one P row will do, and
+  it is approved in the same way.
 - **Security review is not skipped** for changes to `.github/workflows/`, dependency
   declarations in `pyproject.toml`, the guard scripts under `scripts/`, or the permissions, tools,
   hooks, executable commands, MCP servers or approval rules of the agents, in whichever file. They

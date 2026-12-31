@@ -16,6 +16,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+SHA = "[0-9a-f]{7,40}"
 SHIPPED = (":(top)", ":(top,exclude).proj.*")
 
 
@@ -76,10 +77,11 @@ def has_result(mutations: str) -> bool:
 
 
 def has_item(entry: str) -> bool:
-    """Something stands after the colon of the label or below it, beside `holds at`."""
-    label, _, below = entry.partition("**Contract list**")[2].partition("\n")
-    items = label.partition(":")[2] + "\n" + below
-    return bool(re.search(r"\w", re.sub(r"holds at .*?(?=^\s*- |\Z)", "", items, flags=re.MULTILINE | re.DOTALL)))
+    """Words stand after the colon that follows the commit, or in a list item indented below."""
+    label, *below = entry.splitlines() or [""]
+    items = re.findall(rf"\bcommit `?{SHA}`?[^:]*:(.*)", label)
+    items += [line for line in below if re.match(rf"\s+(-|\d+\.) (?!holds at `?{SHA})", line)]
+    return any(re.search(r"[^\W\d_]", item) for item in items)
 
 
 def problem(name: str, record: str, filled: bool) -> str | None:
@@ -88,8 +90,9 @@ def problem(name: str, record: str, filled: bool) -> str | None:
         return f"{name}: missing"
     if not filled:
         return f"{name}: no content in the form that workflow.md, stage 5, names"
-    made = re.findall(r"\bcommit `?([0-9a-f]{7,40})(?!`?[\w-])", record.splitlines()[0])[:1]
-    held = re.findall(r"^\s*(?:- )?holds at `?([0-9a-f]{7,40})`?: *\S", record, re.MULTILINE)
+    named = re.search(r"\bcommit (\S+)", record.splitlines()[0])
+    made = re.findall(rf"^{SHA}$", named[1].strip("`,:;")) if named else []
+    held = re.findall(rf"^\s*(?:- )?holds at `?({SHA})`?: *\S", record, re.MULTILINE)
     if not made:
         return f"{name}: its first line does not name a `commit <sha>`"
     if not any(current(sha) for sha in made + held):

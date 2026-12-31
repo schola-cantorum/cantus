@@ -120,3 +120,13 @@ FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_nam
 FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed12-contract list]
 FAILED tests/test_check_ticket_records.py::test_code_tests_and_scripts_need_records[tests/\u6e2c\u8a66.py]
 ================= 5 failed, 14 passed, 33 deselected in 6.31s ==================
+## after the second review of the fixes: the strict form
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed11-mutation]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed12-contract list]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed13-contract list]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed14-contract list]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed15-contract list]
+FAILED tests/test_check_ticket_records.py::test_a_missing_or_empty_record_is_named[changed16-contract list]
+FAILED tests/test_check_ticket_records.py::test_the_shapes_of_a_contract_list[- **Contract list**, commit `{old}`:\n  - holds at `{sha}`: docs\n    only\n  1. `a()` takes no text\n]
+FAILED tests/test_check_ticket_records.py::test_the_shapes_of_a_contract_list[- **Contract list**, commit {sha}:\n  - holds at most five sessions\n]
+================= 8 failed, 17 passed, 34 deselected in 9.01s ==================
