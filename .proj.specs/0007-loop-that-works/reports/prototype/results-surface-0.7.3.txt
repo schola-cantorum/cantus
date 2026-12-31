@@ -1,0 +1,15 @@
+  script, Ctrl-C: KeyboardInterrupt, stopped early: True | steps after it: 0 | next run: ToolObservation(tool_name='read', result=7) | within 1 s | exit 0
+  script, control, no signal: ENDED ToolObservation(tool_name='slow', result='done') 40 | after more than 1 s | exit 0
+  setup                              
+  sqlite3 of another cell, in a Tool ToolObservation(tool_name='read', result=7)
+    control: from another thread     ['ProgrammingError']
+  input() in a Tool                  [asked name?] | ToolObservation(tool_name='ask', result='y')
+  Override, answer y                 [asked allow read?] | ToolObservation(tool_name='read', result=7)
+  Override, answer n                 [asked allow read?] | ToolErrorObservation(tool_name='read', message='own: no')
+  Check, answer y                    ToolObservation(tool_name='read', result=7)
+  Check, answer n                    ToolObservation(tool_name='read', result=7)
+  Agent, no check                    ToolObservation(tool_name='read', result=7)
+    control: slow Tool, no signal    BEGUN | ToolObservation(tool_name='slow', result='done')
+  stop button in a slow Tool         BEGUN | KeyboardInterrupt:  | within 1 s of the signal
+    the Tool afterwards              (True, 0)
+  next run                           ToolObservation(tool_name='read', result=7)

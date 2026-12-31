@@ -32,6 +32,17 @@ agent harnesses.
 _Avoid_: extension point, plugin slot, hook (a hook observes or intercepts an
 event; a seam replaces a strategy)
 
+**Loop step**:
+One of the parts the agent loop is divided into, such as assembling the
+prompt, calling the model, parsing its output, validating arguments and
+dispatching a Tool; the loop runs its steps in a fixed order on every turn.
+_Avoid_: stage (a stage is one of the nine delivery-pipeline stages), phase
+
+**Prompt assembler**:
+The seam that turns the agent's current state, its Tools and its Soul into
+the messages the model receives.
+_Avoid_: prompt builder, prompt template, "the prompt" (for the component)
+
 **Channel gateway**:
 A shipped component that connects one chat platform to cantus: it queues the
 platform's inbound messages and sends replies back.

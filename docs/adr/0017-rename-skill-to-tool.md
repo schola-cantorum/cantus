@@ -96,3 +96,14 @@ and the cookbook worker update to the async-core epic until its own amendment (o
 `specs/0003-async-core`) lands. Records written before this amendment refer to epics by their position in the original list under Consequences ("third in
 ADR-0017's order" is tool calling, "seventh" is Agent Skill loading with alias removal); read those
 positions against that list, not this one.
+
+## Amendment (2026-12-31): the async core is split
+
+After the stage 3 of `0003-async-core` the user decided to split it (「拆」, `.proj.specs/0003-async-core/reports/user-questions.md`). The order from item 3 on is now:
+
+3. `0007-loop-that-works`, planned as v0.8.0: Python 3.12, the default prompt and how a reply is read, the prompt-assembly seam, validated objects for Tools, `max_retries`, a central check before each Tool. All on the synchronous loop.
+4. `0003-async-core`, planned as v0.9.0: the background loop, `arun()`, `async def` Tools, hooks and seam methods (ADR-0016).
+5. `0004-async-surfaces`, as before.
+
+The Gemma prompt epic (item 5 of the list above) has no trigger while Colab is deferred (OQ-015). What follows it keeps its order. ADR-0015 can be accepted when `0007-loop-that-works` lands its first seam; ADR-0016 waits for
+`0003-async-core`. Where this ADR says that the async core ships as v0.8.0, read v0.9.0; what it says about ludus and the aliases holds for both.

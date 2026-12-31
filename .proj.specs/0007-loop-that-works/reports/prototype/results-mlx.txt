@@ -1,0 +1,13 @@
+mlxrepo 0.32.2 0.33.0
+own list: end_turn True
+list without the marker: end_turn True ['<|im_end|>']
+stream stops there too: True
+no end: max_tokens tokens: 1025
+max_tokens=8 in the call: max_tokens 9
+max_tokens=16 on the model: max_tokens 17
+ends with the last token allowed: end_turn True
+agent: ['ValidationErrorObservation', 'ValidationErrorObservation', 'MaxIterationsObservation'] warnings: 2 prompt.py
+template '{% for m in messages %}{{ m.content }}\n{% endfor %}' -> []
+template "{{ raise_exception('no') }}" -> []
+template '{% for m in messages %}{{ m.content[:2] }}{% endfor ' -> []
+template '{% for m in messages %}{{ m.content }}{% endfor %}' -> []

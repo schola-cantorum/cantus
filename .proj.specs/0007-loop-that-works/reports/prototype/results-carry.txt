@@ -1,0 +1,2 @@
+replies of whole runs: 247 read the same: 247 with an object: 90
+prompts in them: 119 the same, letter by letter: 119
