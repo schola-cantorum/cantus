@@ -26,12 +26,12 @@ jobs:
       contents: read
     steps:
       - name: Checkout source
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
 
@@ -67,42 +67,101 @@ jobs:
               sys.exit(f"For PyPI the run has to stand on the tag v{version}, not on the {kind} {ref!r}.")
           PY
 
-  publish:
+  # Whatever builds the package runs here, without a token that could publish (T-0103).
+  # A bad tool could still change the package, so the tools are fixed by version and hash.
+  build:
     needs: version
-    name: Build and publish to ${{ github.event_name == 'release' && 'pypi' || inputs.target }}
+    name: Build the package
     runs-on: ubuntu-latest
-    environment: ${{ github.event_name == 'release' && 'pypi' || inputs.target }}
     permissions:
-      id-token: write
       contents: read
+    outputs:
+      sums: ${{ steps.sums.outputs.sums }}
     steps:
       - name: Checkout source
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
 
-      - name: Install build toolchain
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install build twine
+      - name: Install the listed build tools
+        run: "python -m pip install --require-hashes --only-binary :all: -r .github/release-tools.txt"
 
       - name: Build sdist and wheel
-        run: python -m build
+        run: python -m build --no-isolation
 
       - name: Verify metadata with twine check --strict
         run: twine check --strict dist/*
 
+      - name: Note the hashes of the files
+        id: sums
+        run: |
+          sums=$(cd dist && sha256sum -- *)
+          printf 'sums<<END_OF_SUMS\n%s\nEND_OF_SUMS\n' "$sums" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Hand the files to the job that publishes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  # Only this job can publish, and nothing that can change without a commit here runs in it:
+  # tests/test_guardrail_config.py knows its four steps. PyPA's action is called by the digest
+  # of its image, because the action itself takes the image by a tag, which can move. Its
+  # defaults do not apply then, so every input is written out. How to raise the image:
+  # docs/DOCS_RELEASE_SIGNOFF.md.
+  publish:
+    needs: [version, build]
+    name: Publish to ${{ github.event_name == 'release' && 'pypi' || inputs.target }}
+    runs-on: ubuntu-latest
+    environment: ${{ github.event_name == 'release' && 'pypi' || inputs.target }}
+    permissions:
+      id-token: write
+    steps:
+      - name: Fetch the files that were built
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+
+      - name: Compare them with the hashes from the build
+        env:
+          SUMS: ${{ needs.build.outputs.sums }}
+        run: |
+          test -n "$SUMS"
+          printf '%s\n' "$SUMS" > sums.txt
+          (cd dist && sha256sum --check --strict ../sums.txt)
+          test "$(find dist -mindepth 1 | wc -l)" -eq "$(wc -l < sums.txt)"
+
       - name: Publish to PyPI (production)
         if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.target == 'pypi')
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: docker://ghcr.io/pypa/gh-action-pypi-publish@sha256:411241df99067c98b6d08fd8e26d14e86740a22460599c2af571e6dc26e27ffc # v1.14.3, 7245906f
+        with:
+          user: __token__
+          password: ""
+          repository-url: https://upload.pypi.org/legacy/
+          packages-dir: dist
+          verify-metadata: "true"
+          skip-existing: "false"
+          verbose: "true"
+          print-hash: "true"
+          attestations: "true"
 
       - name: Publish to TestPyPI (dry-run)
         if: github.event_name == 'workflow_dispatch' && inputs.target == 'testpypi'
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: docker://ghcr.io/pypa/gh-action-pypi-publish@sha256:411241df99067c98b6d08fd8e26d14e86740a22460599c2af571e6dc26e27ffc # v1.14.3, 7245906f
         with:
+          user: __token__
+          password: ""
           repository-url: https://test.pypi.org/legacy/
+          packages-dir: dist
+          verify-metadata: "true"
+          skip-existing: "false"
+          verbose: "true"
+          print-hash: "true"
+          attestations: "true"

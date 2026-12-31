@@ -580,12 +580,12 @@ def test_a_release_is_checked_before_the_approval_and_the_build() -> None:
     """`version` comes first and holds nothing that could publish. An environment asks for its
     approval before the job starts, so a step inside `publish` would come too late."""
     workflow = _load_workflow("release.yml")
-    assert set(workflow["jobs"]) == {"version", "publish"}, "a third job could publish without the check"
+    assert set(workflow["jobs"]) == {"version", "build", "publish"}, "another job could publish without the check"
     assert not {"env", "defaults"} & set(workflow), "they could change how the check runs"
-    check, publish = workflow["jobs"]["version"], workflow["jobs"]["publish"]
+    check, build, publish = (workflow["jobs"][name] for name in ("version", "build", "publish"))
 
-    assert publish["needs"] == "version"
-    for job in (check, publish):  # `if: always()` would run a job although the one before it failed
+    assert build["needs"] == "version" and publish["needs"] == ["version", "build"]
+    for job in (check, build, publish):  # `if: always()` would run a job although the one before it failed
         assert not {"if", "continue-on-error"} & set(job)
     assert check["permissions"] == _READ_ONLY_CONTENTS and "environment" not in check
     assert _every_step_runs_and_counts(check)
@@ -593,7 +593,7 @@ def test_a_release_is_checked_before_the_approval_and_the_build() -> None:
     used = [step["uses"].partition("@")[0] for step in check["steps"] if "uses" in step]
     step = _version_check()
     assert used == ["actions/checkout", "actions/setup-python"] and _run_steps(check) == [step["run"]], (
-        "`version` only checks: whatever builds or uploads belongs into `publish`"
+        "`version` only checks: whatever builds or uploads belongs into another job"
     )
     assert "uses" in check["steps"][0] and check["steps"][-1] == step, "it needs the checkout and Python 3.11"
 
@@ -601,24 +601,177 @@ def test_a_release_is_checked_before_the_approval_and_the_build() -> None:
     assert "${{" not in step["run"], "the ref is read from the environment, not written into the script"
     assert publish["environment"] == _RELEASE_TARGET
     assert all(_RELEASE_TARGET in job["name"] for job in (check, publish))
+    assert build["permissions"] == _READ_ONLY_CONTENTS and "environment" not in build
 
 
 def test_neither_release_job_names_another_commit() -> None:
     """actions/checkout then takes the ref of the run, and stops when its tag has moved since."""
-    for name in ("version", "publish"):
+    for name in ("version", "build"):
         [(_, checkout)] = _checkout_steps({"jobs": {name: _job("release.yml", name)}})
         assert not {"ref", "repository"} & set(checkout["with"]), f"'{name}' checks out something else"
 
 
-def test_only_the_target_pypi_uploads_to_pypi() -> None:
-    uploads = [s for s in _job("release.yml", "publish")["steps"] if "pypi-publish" in s.get("uses", "")]
-    assert [(step["if"], step.get("with")) for step in uploads] == [
-        ("github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.target == 'pypi')", None),
-        (
-            "github.event_name == 'workflow_dispatch' && inputs.target == 'testpypi'",
-            {"repository-url": "https://test.pypi.org/legacy/"},
-        ),
-    ], "read both conditions again before you change this list: a version on PyPI cannot be replaced"
+# --- Nothing that can change without a commit here runs beside the token (T-0103)
+
+_PINNED = re.compile(r"[\w-]+/[\w./-]+@[0-9a-f]{40}|docker://[\w./-]+@sha256:[0-9a-f]{64}")
+_PYPI_IMAGE = "docker://ghcr.io/pypa/gh-action-pypi-publish@sha256:"
+_TOOLS = _ROOT / ".github" / "release-tools.txt"
+# The step names the image and not the action, so no default of the action applies, and the
+# script in the image stops at a variable that is not set and takes a missing switch as "on".
+_UPLOAD = {
+    "user": "__token__",
+    "password": "",
+    "packages-dir": "dist",
+    "verify-metadata": "true",
+    "skip-existing": "false",
+    "verbose": "true",
+    "print-hash": "true",
+    "attestations": "true",
+}
+_UPLOADS = [
+    ("github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.target == 'pypi')",
+     "https://upload.pypi.org/legacy/"),
+    ("github.event_name == 'workflow_dispatch' && inputs.target == 'testpypi'", "https://test.pypi.org/legacy/"),
+]
+
+
+def _may_publish(permissions: object) -> bool:
+    if isinstance(permissions, dict):
+        return "id-token" in permissions
+    return permissions != "read-all"  # not declared: whatever the repository's setting gives
+
+
+def _token_problems(workflow: dict) -> list[str]:
+    """Every way in which something that nobody here committed could run beside the token."""
+    problems = []
+    for name, job in workflow["jobs"].items():
+        for step in job["steps"]:
+            if "uses" in step and not _PINNED.fullmatch(step["uses"]):
+                problems.append(f"{name}: {step['uses']} can change")
+        if name != "publish" and _may_publish(job.get("permissions", workflow.get("permissions"))):
+            problems.append(f"{name}: may ask for the token")
+    publish = workflow["jobs"]["publish"]
+    if publish.get("permissions") != {"id-token": "write"}:
+        problems.append("publish: other permissions than the token")
+    if {"env", "defaults", "container", "services", "strategy"} & set(publish):
+        problems.append("publish: something changes how its steps run")
+    if len(publish["steps"]) != 4:
+        return [*problems, "publish: other steps than download, compare and the two uploads"]
+    download, compare, *uploads = publish["steps"]
+    if set(download) != {"name", "uses", "with"} or not download["uses"].startswith("actions/download-artifact@"):
+        problems.append("publish: the first step does not download")
+    elif download["with"] != {"name": "dist", "path": "dist"}:
+        problems.append("publish: the download is another one")
+    if set(compare) != {"name", "env", "run"} or compare["env"] != {"SUMS": "${{ needs.build.outputs.sums }}"}:
+        problems.append("publish: the second step does not compare")
+    elif "${{" in compare["run"]:
+        problems.append("publish: a value is written into the script")
+    for step, (condition, url) in zip(uploads, _UPLOADS):
+        if set(step) != {"name", "if", "uses", "with"} or not step["uses"].startswith(_PYPI_IMAGE):
+            problems.append("publish: an upload is something else than PyPA's image by its digest")
+        elif (step["if"], step["with"]) != (condition, {**_UPLOAD, "repository-url": url}):
+            problems.append("publish: an upload has another condition or other inputs")
+    return problems
+
+
+def test_only_what_is_committed_here_runs_beside_the_token() -> None:
+    assert _token_problems(_load_workflow("release.yml")) == []
+
+
+_COMMIT = "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086"
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda w: w["jobs"]["publish"]["steps"].insert(0, {"name": "x", "run": "pip install twine"}),
+        lambda w: w["jobs"]["publish"]["steps"].pop(1),
+        lambda w: w["jobs"]["publish"]["steps"].append(w["jobs"]["publish"]["steps"].pop(1)),
+        lambda w: w["jobs"]["publish"]["steps"][1].update({"continue-on-error": True}),
+        lambda w: w["jobs"]["publish"]["steps"][1].update(run="echo '${{ needs.build.outputs.sums }}'"),
+        lambda w: w["jobs"]["publish"]["steps"][0].update(uses="actions/download-artifact@v8"),
+        lambda w: w["jobs"]["publish"]["steps"][2].update(uses=_COMMIT),
+        lambda w: w["jobs"]["publish"]["steps"][2].update(uses=_PYPI_IMAGE.replace("@sha256:", ":v1.14.3")),
+        lambda w: w["jobs"]["publish"]["steps"][2]["with"].pop("password"),
+        lambda w: w["jobs"]["publish"]["steps"][3]["with"].update({"repository-url": _UPLOADS[0][1]}),
+        lambda w: w["jobs"]["publish"].update(container="python:3.12"),
+        lambda w: w["jobs"]["build"]["steps"][0].update(uses="actions/checkout@main"),
+        lambda w: w["jobs"]["build"]["steps"][0].update(uses="actions/checkout@d23441a"),
+        lambda w: w["jobs"]["build"]["permissions"].update({"id-token": "write"}),
+        lambda w: w["jobs"]["build"].pop("permissions"),
+        lambda w: w["jobs"]["build"].update(permissions="write-all"),
+    ],
+)
+def test_the_token_check_rejects(change) -> None:
+    workflow = _load_workflow("release.yml")
+    change(workflow)
+    assert _token_problems(workflow)
+
+
+def _requirements(text: str) -> dict[str, str]:
+    """Name to the whole entry, continuation lines joined, of a requirements file."""
+    entries = [e.strip() for e in text.replace("\\\n", " ").splitlines() if e.strip() and not e.strip().startswith("#")]
+    return {re.split(r"[=<>!~ \[;]", entry, maxsplit=1)[0].lower(): entry for entry in entries}
+
+
+def _tool_problems(text: str, needed: list[str]) -> list[str]:
+    tools = _requirements(text)
+    problems = [
+        f"{name}: no fixed version with a hash"
+        for name, entry in tools.items()
+        if not re.fullmatch(r"[\w.-]+==[\w.]+( +--hash=sha256:[0-9a-f]{64})+", entry)
+    ]
+    wanted = {"build", "twine", *(re.split(r"[=<>!~ \[;]", n, maxsplit=1)[0].lower() for n in needed)}
+    return problems + [f"{name}: missing" for name in sorted(wanted - set(tools))]
+
+
+def test_the_package_is_built_with_the_listed_tools_only() -> None:
+    build = _job("release.yml", "build")
+    assert _every_step_runs_and_counts(build) and not {"env", "defaults", "container"} & set(build)
+    assert _run_steps(build)[:3] == [
+        "python -m pip install --require-hashes --only-binary :all: -r .github/release-tools.txt",
+        "python -m build --no-isolation",
+        "twine check --strict dist/*",
+    ]
+    assert build["outputs"] == {"sums": "${{ steps.sums.outputs.sums }}"}
+    needed = tomllib.loads(_PYPROJECT.read_text(encoding="utf-8"))["build-system"]["requires"]
+    text = _TOOLS.read_text(encoding="utf-8")
+    assert _tool_problems(text, needed) == []
+    assert _tool_problems(text, [*needed, "hatchling>=1"]) == ["hatchling: missing"]
+    assert _tool_problems(text + "left-pad==1.0\n", needed) == ["left-pad: no fixed version with a hash"]
+    assert _tool_problems(re.sub(r"(?m)^twine==[\d.]+", "twine>=7", text), needed)
+
+
+def _shell(script: str, folder: Path, **env: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["bash", "-e", "-c", script], cwd=folder, env={**os.environ, **env}, capture_output=True, text=True)
+
+
+@pytest.mark.parametrize(
+    ("change", "passes"),
+    [
+        (lambda dist: None, True),
+        (lambda dist: (dist / "x-1.tar.gz").write_text("changed"), False),
+        (lambda dist: (dist / "y-1.whl").write_text("extra"), False),
+        (lambda dist: (dist / ".hidden").write_text("extra"), False),
+        (lambda dist: (dist / "x-1.whl").unlink(), False),
+    ],
+    ids=["same", "changed", "extra", "hidden", "missing"],
+)
+def test_only_the_files_that_were_built_are_uploaded(tmp_path: Path, change, passes: bool) -> None:
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "x-1.tar.gz").write_text("source")
+    (dist / "x-1.whl").write_text("wheel")
+    output = tmp_path / "output"
+    [made] = [step["run"] for step in _job("release.yml", "build")["steps"] if step.get("id") == "sums"]
+    assert _shell(made, tmp_path, GITHUB_OUTPUT=str(output)).returncode == 0
+    first, *sums, last = output.read_text().splitlines()
+    assert first == f"sums<<{last}" and len(sums) == 2
+    change(dist)
+    compare = _job("release.yml", "publish")["steps"][1]["run"]
+    ended = _shell(compare, tmp_path, SUMS="\n".join(sums))
+    assert (ended.returncode == 0) is passes, ended.stdout + ended.stderr
+    assert _shell(compare, tmp_path, SUMS="").returncode != 0, "an empty list compares nothing"
 
 
 def _check_version(folder: Path, version: str | None, **run: str) -> subprocess.CompletedProcess:

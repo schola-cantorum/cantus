@@ -1,0 +1,35 @@
+T-0103, red runs, 2026-12-31, macOS, Python 3.13
+## rows 1 to 4 on the release.yml of main
+E   AssertionError: another job could publish without the check
+E   AssertionError: release.yml has no job 'build'
+E   AssertionError: assert ['version: ac... change', ...] == []
+E   KeyError: 'with'
+E   KeyError: 'with'
+E   KeyError: 'build'
+E   KeyError: 'build'
+E   KeyError: 'build'
+E   KeyError: 'build'
+E   KeyError: 'build'
+E   AssertionError: release.yml has no job 'build'
+E   AssertionError: release.yml has no job 'build'
+E   AssertionError: release.yml has no job 'build'
+E   AssertionError: release.yml has no job 'build'
+E   AssertionError: release.yml has no job 'build'
+E   AssertionError: release.yml has no job 'build'
+FAILED tests/test_guardrail_config.py::test_a_release_is_checked_before_the_approval_and_the_build
+FAILED tests/test_guardrail_config.py::test_neither_release_job_names_another_commit
+FAILED tests/test_guardrail_config.py::test_only_what_is_committed_here_runs_beside_the_token
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[<lambda>8]
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[<lambda>9]
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[<lambda>11]
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[<lambda>12]
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[<lambda>13]
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[<lambda>14]
+FAILED tests/test_guardrail_config.py::test_the_token_check_rejects[<lambda>15]
+FAILED tests/test_guardrail_config.py::test_the_package_is_built_with_the_listed_tools_only
+FAILED tests/test_guardrail_config.py::test_only_the_files_that_were_built_are_uploaded[same]
+FAILED tests/test_guardrail_config.py::test_only_the_files_that_were_built_are_uploaded[changed]
+FAILED tests/test_guardrail_config.py::test_only_the_files_that_were_built_are_uploaded[extra]
+FAILED tests/test_guardrail_config.py::test_only_the_files_that_were_built_are_uploaded[hidden]
+FAILED tests/test_guardrail_config.py::test_only_the_files_that_were_built_are_uploaded[missing]
+======================== 16 failed, 134 passed in 6.06s ========================

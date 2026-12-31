@@ -1,0 +1,12 @@
+# What the job `build` of release.yml installs. To raise the versions, run this from the
+# repository root, read the diff of release-tools.txt, and commit both files:
+#
+#   uv pip compile --upgrade --generate-hashes --only-binary :all: --python-version 3.12 \
+#     --python-platform x86_64-manylinux_2_28 .github/release-tools.in -o .github/release-tools.txt
+#
+# setuptools and wheel stand in [build-system] of pyproject.toml too: the package is built
+# without isolation, so that they come from here and not from PyPI at that moment.
+build
+setuptools>=68
+twine
+wheel
