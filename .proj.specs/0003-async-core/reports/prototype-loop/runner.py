@@ -20,10 +20,22 @@ def get_loop():
     with _lock:
         if _loop is None or _pid != os.getpid():
             _loop = asyncio.new_event_loop()
-            _thread = threading.Thread(target=_loop.run_forever, name="cantus-loop", daemon=True)
+            _thread = threading.Thread(target=_serve, args=(_loop,), name="cantus-loop", daemon=True)
             _thread.start()
             _pid = os.getpid()
         return _loop
+
+
+def _serve(loop):
+    while True:                 # sys.exit() in a task that a Tool started ends run_forever; go on
+        try: loop.run_forever(); return
+        except BaseException: pass
+
+
+def abandon(loop):
+    global _loop
+    with _lock:
+        if _loop is loop: _loop = None
 
 
 class Caller:
@@ -71,7 +83,11 @@ def run_sync(make_coro):
     async def main():
         box["task"] = asyncio.current_task()
         try:
-            return await make_coro()
+            return True, await make_coro()
+        except asyncio.CancelledError:
+            raise
+        except BaseException as e:   # never let SystemExit or KeyboardInterrupt reach the loop
+            return False, e
         finally:
             stopped.set()
 
@@ -109,15 +125,21 @@ def run_sync(make_coro):
                 r = (False, e)
             lp.call_soon_threadsafe(_set, done, *r)
         try:
-            return fut.result()
+            ok, value = fut.result()
         except (asyncio.CancelledError, __import__("concurrent.futures").futures.CancelledError) as e:
             if asked:
                 raise KeyboardInterrupt from None
             raise RunCancelled("the run was cancelled from inside") from e
+        if ok:
+            return value
+        raise value
     except BaseException as e:
         if not stopped.is_set() and not fut.done():
             cancel()
-            box["stopped_in_time"] = stopped.wait(GRACE)
+            if not stopped.wait(GRACE):
+                alive = threading.Event(); loop.call_soon_threadsafe(alive.set)
+                if not alive.wait(0.2):
+                    abandon(loop)    # async code blocks it; the next run() gets a new loop
         raise
     finally:
         caller.open = False

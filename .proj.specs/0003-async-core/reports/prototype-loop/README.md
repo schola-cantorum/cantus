@@ -5,8 +5,8 @@ real Jupyter kernel (ipykernel 7.4.0, driven by `jupyter_client`). Everything he
 of MLX older than 0.33.0 only the random numbers.
 
 `runner.py` has one background loop and three ways to run a synchronous Tool: `thread` is `asyncio.to_thread` (ADR-0016 as written), `daemon`
-is a fresh daemon thread per call, `caller` hands the call back to the thread that is blocked in `run()`. asgiref's `async_to_sync` with
-`thread_sensitive=True` is the known form of `caller` (*read*, from memory; check before citing).
+is a fresh daemon thread per call, `caller` hands the call back to the thread that is blocked in `run()`. asgiref's `AsyncToSync` does
+the same as `caller` (`asgiref/sync.py:229-240` and `current_thread_executor.py`, 3.14.0, *read*).
 
 ## The same in all three ways
 
@@ -36,6 +36,27 @@ the loop is made again for its process id. One call costs 0.1 to 0.2 ms.
   the future whether the work has stopped; the prototype needed an event that the task sets at its end.
 - A harness that starts its child in the background of a shell script has SIGINT ignored. The first run of the interrupt scenarios was
   empty for that reason; `child.py` now restores the handler. An interrupt test needs a control that shows that the signal arrived.
+
+## What `caller` brings with it
+
+The user chose `caller` on 2026-12-31 (`../user-questions.md`). `child2.py` tried what follows from it (`results-caller.txt`, Python 3.13):
+
+| Question | Result |
+|---|---|
+| A Tool or hook on the caller's thread calls `run()` | works; the inner Tool runs on the same thread |
+| Async code calls `run()` | `RuntimeError` at once |
+| Two threads call `run()` at once | side by side, each Tool on its own thread |
+| An `async def` Tool that awaits; one that blocks | another `run()` waits 0.0 s; 0.9 s of its 1 s |
+| Two synchronous calls at once in one run | one after the other |
+| `arun()`, 20 agents deep; 40 Tools of 0.5 s at once | works; 2.0 s, because `asyncio.to_thread` has 12 threads here. A thread of its own per call has no such limit |
+| `arun()` in a script, Ctrl-C in a synchronous Tool | `asyncio.run` waits until the Tool is done, with `to_thread` |
+| A Tool that catches everything | swallows Ctrl-C; the run goes on |
+| Ctrl-C while `run()` is inside `asyncio.run` and a synchronous Tool runs | the Tool ends first, then `KeyboardInterrupt` |
+| `sys.exit()` in an `async def` Tool | **ended the loop, and the next `run()` hung.** Repaired in `runner.py`: such errors travel as values, and the thread goes on |
+| `sys.exit()` in a task that a Tool started | the run goes on, the next `run()` works |
+| Async code that never returns, Ctrl-C | `KeyboardInterrupt` after 2.2 s; the next `run()` gets a new loop |
+
+`results-script.txt` is the run after the repair, with the results of before.
 
 ## MLX
 

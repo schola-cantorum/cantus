@@ -93,3 +93,24 @@ Settled at stage 1 of epic `0003-async-core` (`.proj.specs/0003-async-core/requi
 - Windows interrupts are verified by a `windows-latest` CI job on the installed build in a real
   process (feasibility probe of 2026-12-05 in the requirement file), under ADR-0018 as amended by
   T-0031; manual Windows verification is not done.
+
+## Amendment (2026-12-31): synchronous code goes back to the caller
+
+The user decided this on 2026-12-31 (`.proj.specs/0003-async-core/reports/user-questions.md`), after prototypes
+(`.proj.specs/0003-async-core/reports/prototype-loop/`). It replaces the parts of this ADR that it names.
+
+- **Under `run()`, synchronous code runs on the thread that waits in `run()`,** not in `asyncio.to_thread`: Tools, hooks, seam methods and the
+  model call. That thread is idle anyway. With `to_thread` a Tool went on after Ctrl-C, a `sqlite3` connection from the notebook failed inside a
+  Tool, a script waited for its Tool before it ended, and agents that call agents hung once the pool of threads was used up. Django's
+  asgiref does the same: `AsyncToSync` lets the calling thread run the synchronous work while it waits
+  (`asgiref/sync.py`, `current_thread_executor.py`, version 3.14.0, read on 2026-12-31).
+- **Under `arun()` nobody waits,** so synchronous code runs on a daemon thread of its own per call. A pool can be filled by Tools that never
+  return, and the interpreter waits for a pool's threads when it ends. The limits of threads stay there and the documentation names them.
+- **Whether cancelled work has stopped** is told by a signal that the task sets at its end. The future of `run_coroutine_threadsafe` is
+  "done" as soon as it is cancelled, so "decide from the future" above is not enough.
+- **The loop outlives what runs on it.** `SystemExit` and `KeyboardInterrupt` raised by asynchronous code are carried to the caller as values, and the loop's
+  thread goes on. Without that, `sys.exit()` in an `async def` Tool ended the loop and the next `run()` hung. A loop that no longer answers after an
+  interrupt is replaced by a new one for the next `run()`.
+- **MLX.** That every new thread draws the same random numbers holds up to mlx 0.32.1 and no longer for 0.33.0; the random state is per thread
+  in all of them. Under `run()` nothing changes against 0.7.3. The one dedicated thread is needed under `arun()` only.
+- Tests cover Python 3.12 to 3.15 (ADR-0019). Colab is not verified; a Jupyter kernel on a computer takes its place (OQ-015).

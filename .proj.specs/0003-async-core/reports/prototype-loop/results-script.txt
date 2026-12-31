@@ -1,13 +1,13 @@
 == plain | thread | v3.12
  0.00 ('inside', 'cantus-loop') caller still sees outside
  0.00 context in the run and in sync work: ('outside', 'outside')
- 0.14 per call 0.27 ms, threads 3
+ 0.17 per call 0.33 ms, threads 3
    [exit 0, 0.3 s]
 == plain | thread | v3.13
  0.00 ('inside', 'cantus-loop') caller still sees outside
  0.00 context in the run and in sync work: ('outside', 'outside')
- 0.12 per call 0.25 ms, threads 3
-   [exit 0, 0.2 s]
+ 0.17 per call 0.33 ms, threads 3
+   [exit 0, 0.3 s]
 == plain | thread | v3.14
  0.00 ('inside', 'cantus-loop') caller still sees outside
  0.00 context in the run and in sync work: ('outside', 'outside')
@@ -16,33 +16,33 @@
 == plain | daemon | v3.12
  0.00 ('inside', 'cantus-loop') caller still sees outside
  0.00 context in the run and in sync work: ('outside', 'outside')
- 0.15 per call 0.31 ms, threads 2
+ 0.19 per call 0.37 ms, threads 2
    [exit 0, 0.3 s]
 == plain | daemon | v3.13
  0.00 ('inside', 'cantus-loop') caller still sees outside
  0.00 context in the run and in sync work: ('outside', 'outside')
- 0.15 per call 0.30 ms, threads 2
-   [exit 0, 0.2 s]
+ 0.18 per call 0.36 ms, threads 2
+   [exit 0, 0.3 s]
 == plain | daemon | v3.14
  0.00 ('inside', 'cantus-loop') caller still sees outside
  0.00 context in the run and in sync work: ('outside', 'outside')
- 0.20 per call 0.40 ms, threads 2
-   [exit 0, 0.4 s]
+ 0.25 per call 0.49 ms, threads 2
+   [exit 0, 0.5 s]
 == plain | caller | v3.12
  0.00 ('inside', 'cantus-loop') caller still sees outside
  0.00 context in the run and in sync work: ('outside', 'outside')
- 0.12 per call 0.23 ms, threads 2
-   [exit 0, 0.2 s]
+ 0.15 per call 0.29 ms, threads 2
+   [exit 0, 0.3 s]
 == plain | caller | v3.13
  0.00 ('inside', 'cantus-loop') caller still sees outside
  0.00 context in the run and in sync work: ('outside', 'outside')
- 0.11 per call 0.22 ms, threads 2
+ 0.15 per call 0.30 ms, threads 2
    [exit 0, 0.2 s]
 == plain | caller | v3.14
  0.00 ('inside', 'cantus-loop') caller still sees outside
  0.00 context in the run and in sync work: ('outside', 'outside')
- 0.18 per call 0.35 ms, threads 2
-   [exit 0, 0.3 s]
+ 0.43 per call 0.86 ms, threads 2
+   [exit 0, 0.5 s]
 == error | thread | v3.12
  0.00 ValueError boom
    [exit 0, 0.1 s]
@@ -128,22 +128,22 @@
  0.00 cantus-loop
    [exit 0, 0.1 s]
 == running_loop | thread | v3.13
- 0.00 cantus-loop
+ 0.01 cantus-loop
    [exit 0, 0.1 s]
 == running_loop | thread | v3.14
  0.00 cantus-loop
-   [exit 0, 0.1 s]
+   [exit 0, 0.2 s]
 == running_loop | daemon | v3.12
  0.00 cantus-loop
    [exit 0, 0.1 s]
 == running_loop | daemon | v3.13
- 0.00 cantus-loop
+ 0.01 cantus-loop
    [exit 0, 0.1 s]
 == running_loop | daemon | v3.14
  0.00 cantus-loop
    [exit 0, 0.1 s]
 == running_loop | caller | v3.12
- 0.00 cantus-loop
+ 0.01 cantus-loop
    [exit 0, 0.1 s]
 == running_loop | caller | v3.13
  0.00 cantus-loop
@@ -198,39 +198,39 @@
    [exit 0, 0.1 s]
 == int_steps | thread | v3.12
  1.01 raised KeyboardInterrupt
- 2.02 steps then / 1 s later: 4 4
+ 2.01 steps then / 1 s later: 4 4
    [exit 0, 2.1 s]
 == int_steps | thread | v3.13
- 1.01 raised KeyboardInterrupt
- 2.02 steps then / 1 s later: 4 4
+ 1.00 raised KeyboardInterrupt
+ 2.01 steps then / 1 s later: 4 4
    [exit 0, 2.1 s]
 == int_steps | thread | v3.14
- 1.01 raised KeyboardInterrupt
- 2.02 steps then / 1 s later: 4 4
+ 1.00 raised KeyboardInterrupt
+ 2.01 steps then / 1 s later: 4 4
    [exit 0, 2.1 s]
 == int_steps | daemon | v3.12
  1.01 raised KeyboardInterrupt
  2.02 steps then / 1 s later: 4 4
    [exit 0, 2.1 s]
 == int_steps | daemon | v3.13
- 1.01 raised KeyboardInterrupt
- 2.02 steps then / 1 s later: 4 4
+ 1.00 raised KeyboardInterrupt
+ 2.00 steps then / 1 s later: 4 4
    [exit 0, 2.1 s]
 == int_steps | daemon | v3.14
- 1.01 raised KeyboardInterrupt
- 2.02 steps then / 1 s later: 4 4
-   [exit 0, 2.1 s]
-== int_steps | caller | v3.12
  1.00 raised KeyboardInterrupt
  2.01 steps then / 1 s later: 4 4
    [exit 0, 2.1 s]
+== int_steps | caller | v3.12
+ 1.00 raised KeyboardInterrupt
+ 2.00 steps then / 1 s later: 4 4
+   [exit 0, 2.1 s]
 == int_steps | caller | v3.13
  1.01 raised KeyboardInterrupt
- 2.02 steps then / 1 s later: 4 4
+ 2.01 steps then / 1 s later: 4 4
    [exit 0, 2.1 s]
 == int_steps | caller | v3.14
  1.00 raised KeyboardInterrupt
- 2.00 steps then / 1 s later: 4 4
+ 2.01 steps then / 1 s later: 4 4
    [exit 0, 2.1 s]
 == int_in_asyncio_run | thread | v3.12
  1.01 raised KeyboardInterrupt
@@ -238,60 +238,60 @@
    [exit 0, 2.1 s]
 == int_in_asyncio_run | thread | v3.13
  1.01 raised KeyboardInterrupt
- 2.02 steps then / 1 s later: 4 4
+ 2.01 steps then / 1 s later: 4 4
    [exit 0, 2.1 s]
 == int_in_asyncio_run | thread | v3.14
  1.01 raised KeyboardInterrupt
- 2.02 steps then / 1 s later: 4 4
-   [exit 0, 2.1 s]
+ 2.01 steps then / 1 s later: 4 4
+   [exit 0, 2.2 s]
 == int_in_asyncio_run | daemon | v3.12
- 1.00 raised KeyboardInterrupt
+ 1.01 raised KeyboardInterrupt
  2.01 steps then / 1 s later: 4 4
    [exit 0, 2.1 s]
 == int_in_asyncio_run | daemon | v3.13
- 1.01 raised KeyboardInterrupt
- 2.02 steps then / 1 s later: 4 4
+ 1.00 raised KeyboardInterrupt
+ 2.01 steps then / 1 s later: 4 4
    [exit 0, 2.1 s]
 == int_in_asyncio_run | daemon | v3.14
  1.01 raised KeyboardInterrupt
- 2.02 steps then / 1 s later: 4 4
+ 2.01 steps then / 1 s later: 4 4
    [exit 0, 2.1 s]
 == int_in_asyncio_run | caller | v3.12
- 1.03 raised KeyboardInterrupt
- 2.04 steps then / 1 s later: 4 4
+ 1.02 raised KeyboardInterrupt
+ 2.03 steps then / 1 s later: 4 4
    [exit 0, 2.1 s]
 == int_in_asyncio_run | caller | v3.13
- 1.03 raised KeyboardInterrupt
- 2.04 steps then / 1 s later: 4 4
+ 1.01 raised KeyboardInterrupt
+ 2.02 steps then / 1 s later: 4 4
    [exit 0, 2.1 s]
 == int_in_asyncio_run | caller | v3.14
- 1.04 raised KeyboardInterrupt
- 2.05 steps then / 1 s later: 4 4
+ 1.01 raised KeyboardInterrupt
+ 2.02 steps then / 1 s later: 4 4
    [exit 0, 2.1 s]
 == int_async_wait | thread | v3.12
- 1.01 async work cleaned up
- 1.01 raised KeyboardInterrupt
+ 1.00 async work cleaned up
+ 1.00 raised KeyboardInterrupt
  2.01 steps then / 1 s later: 0 0
    [exit 0, 2.1 s]
 == int_async_wait | thread | v3.13
  1.01 async work cleaned up
  1.01 raised KeyboardInterrupt
- 2.02 steps then / 1 s later: 0 0
+ 2.01 steps then / 1 s later: 0 0
    [exit 0, 2.1 s]
 == int_async_wait | thread | v3.14
  1.00 async work cleaned up
  1.00 raised KeyboardInterrupt
- 2.01 steps then / 1 s later: 0 0
+ 2.00 steps then / 1 s later: 0 0
    [exit 0, 2.1 s]
 == int_async_wait | daemon | v3.12
  1.01 async work cleaned up
  1.01 raised KeyboardInterrupt
- 2.02 steps then / 1 s later: 0 0
+ 2.01 steps then / 1 s later: 0 0
    [exit 0, 2.1 s]
 == int_async_wait | daemon | v3.13
  1.01 async work cleaned up
  1.01 raised KeyboardInterrupt
- 2.02 steps then / 1 s later: 0 0
+ 2.01 steps then / 1 s later: 0 0
    [exit 0, 2.1 s]
 == int_async_wait | daemon | v3.14
  1.01 async work cleaned up
@@ -299,55 +299,55 @@
  2.01 steps then / 1 s later: 0 0
    [exit 0, 2.1 s]
 == int_async_wait | caller | v3.12
- 1.01 async work cleaned up
- 1.01 raised KeyboardInterrupt
- 2.02 steps then / 1 s later: 0 0
+ 1.00 async work cleaned up
+ 1.00 raised KeyboardInterrupt
+ 2.00 steps then / 1 s later: 0 0
    [exit 0, 2.1 s]
 == int_async_wait | caller | v3.13
- 1.01 async work cleaned up
- 1.01 raised KeyboardInterrupt
+ 1.00 async work cleaned up
+ 1.00 raised KeyboardInterrupt
  2.01 steps then / 1 s later: 0 0
    [exit 0, 2.1 s]
 == int_async_wait | caller | v3.14
  1.01 async work cleaned up
  1.01 raised KeyboardInterrupt
- 2.02 steps then / 1 s later: 0 0
+ 2.01 steps then / 1 s later: 0 0
    [exit 0, 2.1 s]
 == int_nested | thread | v3.12
  1.01 raised KeyboardInterrupt
- 2.02 steps then / 1 s later: 4 9
+ 2.01 steps then / 1 s later: 4 9
    [exit 0, 2.1 s]
 == int_nested | thread | v3.13
- 1.01 raised KeyboardInterrupt
+ 1.00 raised KeyboardInterrupt
  2.01 steps then / 1 s later: 4 9
-   [exit 0, 2.2 s]
+   [exit 0, 2.1 s]
 == int_nested | thread | v3.14
  1.01 raised KeyboardInterrupt
- 2.02 steps then / 1 s later: 4 9
-   [exit 0, 2.2 s]
+ 2.01 steps then / 1 s later: 4 9
+   [exit 0, 2.1 s]
 == int_nested | daemon | v3.12
- 1.00 raised KeyboardInterrupt
+ 1.01 raised KeyboardInterrupt
  2.01 steps then / 1 s later: 4 9
    [exit 0, 2.1 s]
 == int_nested | daemon | v3.13
- 1.01 raised KeyboardInterrupt
- 2.02 steps then / 1 s later: 4 9
+ 1.00 raised KeyboardInterrupt
+ 2.01 steps then / 1 s later: 4 9
    [exit 0, 2.1 s]
 == int_nested | daemon | v3.14
- 1.01 raised KeyboardInterrupt
- 2.02 steps then / 1 s later: 4 9
-   [exit 0, 2.1 s]
+ 1.00 raised KeyboardInterrupt
+ 2.01 steps then / 1 s later: 4 9
+   [exit 0, 2.2 s]
 == int_nested | caller | v3.12
- 1.01 raised KeyboardInterrupt
- 2.02 steps then / 1 s later: 4 4
+ 1.00 raised KeyboardInterrupt
+ 2.00 steps then / 1 s later: 4 4
    [exit 0, 2.1 s]
 == int_nested | caller | v3.13
  1.00 raised KeyboardInterrupt
- 2.02 steps then / 1 s later: 4 4
+ 2.00 steps then / 1 s later: 4 4
    [exit 0, 2.1 s]
 == int_nested | caller | v3.14
  1.01 raised KeyboardInterrupt
- 2.02 steps then / 1 s later: 4 4
+ 2.01 steps then / 1 s later: 4 4
    [exit 0, 2.1 s]
 == int_long_tool_exit | thread | v3.12
    tool still working
@@ -357,15 +357,15 @@
    tool still working
    [exit 0, 4.1 s]
 == int_long_tool_exit | thread | v3.13
-   tool still working
  1.01 KeyboardInterrupt, script ends here
+   tool still working
    tool still working
    tool still working
    tool still working
    [exit 0, 4.1 s]
 == int_long_tool_exit | thread | v3.14
+ 1.00 KeyboardInterrupt, script ends here
    tool still working
- 1.01 KeyboardInterrupt, script ends here
    tool still working
    tool still working
    tool still working
@@ -376,21 +376,21 @@
    [exit 0, 1.1 s]
 == int_long_tool_exit | daemon | v3.13
    tool still working
- 1.01 KeyboardInterrupt, script ends here
+ 1.00 KeyboardInterrupt, script ends here
    [exit 0, 1.1 s]
 == int_long_tool_exit | daemon | v3.14
    tool still working
  1.01 KeyboardInterrupt, script ends here
    [exit 0, 1.1 s]
 == int_long_tool_exit | caller | v3.12
-   tool still working
- 1.00 KeyboardInterrupt, script ends here
+ 1.01 KeyboardInterrupt, script ends here
    [exit 0, 1.1 s]
 == int_long_tool_exit | caller | v3.13
- 1.01 KeyboardInterrupt, script ends here
+ 1.00 KeyboardInterrupt, script ends here
    [exit 0, 1.1 s]
 == int_long_tool_exit | caller | v3.14
- 1.01 KeyboardInterrupt, script ends here
+   tool still working
+ 1.00 KeyboardInterrupt, script ends here
    [exit 0, 1.1 s]
 == fork | thread | v3.12
  0.00 child: ok
@@ -407,7 +407,7 @@
 == fork | daemon | v3.12
  0.00 child: ok
  0.00 child status 0
-   [exit 0, 0.0 s]
+   [exit 0, 0.1 s]
 == fork | daemon | v3.13
  0.00 child: ok
  0.00 child status 0
@@ -419,7 +419,7 @@
 == fork | caller | v3.12
  0.00 child: ok
  0.00 child status 0
-   [exit 0, 0.0 s]
+   [exit 0, 0.1 s]
 == fork | caller | v3.13
  0.00 child: ok
  0.00 child status 0
@@ -429,25 +429,25 @@
  0.00 child status 0
    [exit 0, 0.1 s]
 == sqlite | thread | v3.12
- 0.70 ToolErrorObservation(tool_name='read', message='ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 8382731008 and this is thread id 6135541760.')
-   [exit 0, 0.8 s]
-== sqlite | thread | v3.13
- 0.15 ToolErrorObservation(tool_name='read', message='ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 8382731008 and this is thread id 6126415872.')
-   [exit 0, 0.2 s]
-== sqlite | thread | v3.14
- 0.42 ToolErrorObservation(tool_name='read', message='ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 8382731008 and this is thread id 6191837184.')
-   [exit 0, 0.5 s]
-== sqlite | daemon | v3.12
- 0.21 ToolErrorObservation(tool_name='read', message='ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 8382731008 and this is thread id 6136770560.')
+ 0.24 ToolErrorObservation(tool_name='read', message='ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 8382731008 and this is thread id 6122483712.')
    [exit 0, 0.3 s]
+== sqlite | thread | v3.13
+ 0.21 ToolErrorObservation(tool_name='read', message='ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 8382731008 and this is thread id 6202355712.')
+   [exit 0, 0.3 s]
+== sqlite | thread | v3.14
+ 0.34 ToolErrorObservation(tool_name='read', message='ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 8382731008 and this is thread id 6162001920.')
+   [exit 0, 0.4 s]
+== sqlite | daemon | v3.12
+ 0.17 ToolErrorObservation(tool_name='read', message='ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 8382731008 and this is thread id 6134607872.')
+   [exit 0, 0.2 s]
 == sqlite | daemon | v3.13
- 0.20 ToolErrorObservation(tool_name='read', message='ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 8382731008 and this is thread id 6200930304.')
+ 0.21 ToolErrorObservation(tool_name='read', message='ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 8382731008 and this is thread id 6190460928.')
    [exit 0, 0.3 s]
 == sqlite | daemon | v3.14
- 0.23 ToolErrorObservation(tool_name='read', message='ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 8382731008 and this is thread id 6163771392.')
+ 0.24 ToolErrorObservation(tool_name='read', message='ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 8382731008 and this is thread id 6124843008.')
    [exit 0, 0.3 s]
 == sqlite | caller | v3.12
- 0.21 ToolObservation(tool_name='read', result=7)
+ 0.20 ToolObservation(tool_name='read', result=7)
    [exit 0, 0.3 s]
 == sqlite | caller | v3.13
  0.20 ToolObservation(tool_name='read', result=7)
